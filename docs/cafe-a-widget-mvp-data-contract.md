@@ -97,7 +97,9 @@ Type-specific settings:
 - `text`: `textAlign`, `placement`
 - `image_text`: `aspectRatio`, `objectFit`, `textAlign`, `placement`, optional `altText`
 
-`placement` is `flow` or `bottom`. `flow` follows the mixed category/widget order. `bottom` is collected into the final desktop/tablet column and the mobile content end, immediately above footer notices when present. Missing legacy values normalize to `bottom`, so the previous trailing-widget behavior remains compatible without a DB migration.
+All widget-capable Basic and Dining templates use freely editable mixed category/widget order. Widgets move before, between and after whole categories. The editor exposes no placement selector or movement lock. New drafts/starters and authorized saves persist `flow`; legacy `bottom` remains accepted JSON but normalizes to `flow` without changing source order. Missing legacy values also mean `flow`. The shared editor/server normalizer is idempotent and does not mutate loaded customer objects or run a data migration.
+
+Basic notices follow final content naturally, except ordinary centered top-row designs retain their upper/right anchor; left-logo top-row designs use the content footer. There is no viewport-bottom widget dock. Dining widgets cannot split a course heading/description/prices/items; insertion occurs only outside a complete category on that page. Dining notices belong to the cover bottom rather than category content. Ratios, text/image formatting and per-page limits stay unchanged.
 
 The stored `aspectRatio` is the presentation ratio on PC, tablet, and mobile. The editor explains that one saved choice applies to every device.
 
@@ -150,7 +152,7 @@ Example final sequence:
 
 The stable sort policy is:
 
-- Sort by `sortOrder` ascending.
+- Stable-sort category/widget blocks by `sortOrder` ascending in both Basic and Dining. Never partition by legacy placement.
 - If sort values are equal, preserve input order.
 - Do not sort by name or ID as a hidden fallback.
 

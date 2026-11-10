@@ -33,6 +33,7 @@ export default function MenuWidgetStructureRow({
 
   return (
     <div
+      data-widget-structure-row={block.id}
       onDragOver={(event) => {
         if (!onDragOver && !onDrop) return;
         event.preventDefault();
@@ -51,6 +52,7 @@ export default function MenuWidgetStructureRow({
         <button
           type="button"
           draggable={!dragDisabled}
+          disabled={dragDisabled}
           onDragStart={(event) => {
             event.stopPropagation();
             if (dragDisabled) {
@@ -71,10 +73,7 @@ export default function MenuWidgetStructureRow({
         >
           <DragHandleIcon />
         </button>
-        <Badge
-          aria-hidden="true"
-
-        >
+        <Badge aria-hidden="true">
           위젯
         </Badge>
         <button type="button" onClick={onSelect} className="min-w-0 flex-1 text-left">

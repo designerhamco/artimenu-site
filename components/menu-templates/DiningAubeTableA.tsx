@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 import CafeAWidgetBlock, { toCafeAWidgetPreview } from "./CafeAWidgetBlock";
+import { getMenuNoticeRows } from "@/lib/menu-notices";
 import { formatMenuMoney } from "@/lib/menu-ui-copy";
 import type { SupportedLocale } from "@/lib/locales";
 import { useMenuLocale, useMenuText } from "@/components/menu-templates/shared/MenuLocaleScope";
@@ -330,6 +331,7 @@ export default function DiningAubeTableA({
         .sort((left, right) => left.sort_order - right.sort_order)
     : [];
   const pageWidgets = (data.widgets ?? []).filter(widget => widget.visible !== false && widget.menuPageId === activePage?.id).sort((a, b) => a.sortOrder - b.sortOrder);
+  const pageContent = [...courses.map(course => ({ type: "category" as const, order: course.sort_order, value: course })), ...pageWidgets.map(widget => ({ type: "widget" as const, order: widget.sortOrder, value: widget }))].sort((a, b) => a.order - b.order);
   const pageAlignment = normalizeAubeTableTextAlignment(activePage?.text_alignment);
   const pageColumns = normalizeAubeTableLayoutColumns(activePage?.layout_columns);
   const coverColor = normalizeAubeTableCoverBackgroundColor(data.pageSettings.multi_page_cover_background_color);
@@ -338,7 +340,76 @@ export default function DiningAubeTableA({
   const coverTitle = data.menuSite.menu_cover_title || data.menuSite.restaurant_name || data.menuSite.name;
   const coverDescription = data.menuSite.menu_cover_description || data.menuSite.brand_description || data.menuSite.description;
   const useCoverLogo = shouldUseAubeTableCoverLogo(data.menuSite.logo_url, failedCoverLogoUrl);
+  const coverNotices = getMenuNoticeRows(data.menuSite);
+  // Observe the mounted cover; fixed pagination never moves with notice length.
+  const measureCoverBottom = useCallback((bottom: HTMLDivElement | null) => {
+    const root = bottom?.closest<HTMLElement>(".aube-table-root");
+    const cover = bottom?.closest<HTMLElement>(".aube-table-cover");
+    const win = root?.ownerDocument.defaultView;
+    if (!bottom || !root || !cover || !win) return;
+    const shell = root.closest<HTMLElement>("[data-menu-interaction-shell]");
+    const pagination = root.querySelector<HTMLElement>(".aube-table-pagination");
+    const dock = shell?.querySelector<HTMLElement>("[data-table-mobile-dock]");
+    const update = () => {
+      const frame = cover.getBoundingClientRect();
+      const noticesHeight = bottom.getBoundingClientRect().height;
+      const pageBottom = Math.min(frame.bottom, win.innerHeight, dock?.getBoundingClientRect().top ?? Infinity);
+      const noticeEnd = Math.min(pageBottom - 24, pagination ? pagination.getBoundingClientRect().top - 20 : Infinity);
+      root.style.setProperty("--aube-cover-notice-bottom", `${Math.max(24, frame.bottom - noticeEnd)}px`);
+      // Bound the height budget to the viewport so oversized cover copy cannot feed back into measurement.
+      root.style.setProperty("--aube-cover-bottom-height", `${Math.max(0, Math.min(frame.bottom, win.innerHeight) - noticeEnd) + noticesHeight}px`);
+      shell?.style.setProperty("--dining-cover-call-clearance", `${win.innerHeight - noticeEnd + noticesHeight + 20}px`);
+    };
+    const observer = new ResizeObserver(update);
+    for (const element of [bottom, cover, pagination, dock]) if (element) observer.observe(element);
+    win.addEventListener("resize", update);
+    update();
+    return () => {
+      observer.disconnect();
+      win.removeEventListener("resize", update);
+      root.style.removeProperty("--aube-cover-notice-bottom");
+      root.style.removeProperty("--aube-cover-bottom-height");
+      shell?.style.removeProperty("--dining-cover-call-clearance");
+    };
+  }, []);
   if (!activeUnit) return null;
+  const pagination = !usesSidebarNavigation && units.length > 1 ? (
+        <nav className="aube-table-pagination" aria-label={t("메뉴 페이지 이동")}>
+          <button
+            type="button"
+            className="aube-table-pagination-direction aube-table-pagination-prev"
+            aria-label={t("이전 메뉴 페이지")}
+            disabled={safeActiveIndex === 0}
+            onClick={() => selectUnit(safeActiveIndex - 1)}
+          >
+            <span className="aube-table-pagination-arrow" aria-hidden="true" />
+            <ScriptAwareText text="Prev" />
+          </button>
+          <div className="aube-table-pagination-dots">
+            {units.map((unit, index) => (
+              <button
+                type="button"
+                className="aube-table-pagination-dot"
+                key={unit.id}
+                aria-label={t("{0} 페이지로 이동", unit.label)}
+                aria-current={index === safeActiveIndex ? "page" : undefined}
+                data-active={index === safeActiveIndex ? "true" : "false"}
+                onClick={() => selectUnit(index)}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            className="aube-table-pagination-direction aube-table-pagination-next"
+            aria-label={t("다음 메뉴 페이지")}
+            disabled={safeActiveIndex === units.length - 1}
+            onClick={() => selectUnit(safeActiveIndex + 1)}
+          >
+            <ScriptAwareText text="Next" />
+            <span className="aube-table-pagination-arrow" aria-hidden="true" />
+          </button>
+        </nav>
+      ) : null;
 
   return (
     <>
@@ -416,7 +487,7 @@ export default function DiningAubeTableA({
           onDragEnd={onSwipeEnd}
         >
       {activeUnit.type === "cover" ? (
-        <section className="aube-table-cover" style={{ backgroundColor: coverColor }} data-aube-table-cover="" data-default-cover-image={defaultDesign && data.pageSettings.cover_image_visible !== false && data.menuSite.cover_image_url ? "true" : undefined}>
+        <section className="aube-table-cover" style={{ backgroundColor: coverColor }} data-aube-table-cover="" data-cover-notices={coverNotices.length ? "true" : undefined} data-default-cover-image={defaultDesign && data.pageSettings.cover_image_visible !== false && data.menuSite.cover_image_url ? "true" : undefined}>
           {data.pageSettings.cover_image_visible !== false && data.menuSite.cover_image_url ? (
             <img className="aube-table-cover-image" src={data.menuSite.cover_image_url} alt="" />
           ) : null}
@@ -445,6 +516,11 @@ export default function DiningAubeTableA({
             {coverTitle && !(defaultDesign && useCoverLogo) ? <motion.h1 variants={AUBE_TABLE_COVER_REVEAL_ITEM}><ScriptAwareText text={coverTitle} /></motion.h1> : null}
             {coverDescription ? <motion.p className="aube-table-cover-description" variants={AUBE_TABLE_COVER_REVEAL_ITEM}><ScriptAwareText text={coverDescription} /></motion.p> : null}
           </motion.div>
+          {coverNotices.length ? <div className="aube-table-cover-bottom" ref={measureCoverBottom}>
+            <div className="aube-table-cover-notices" data-dining-cover-notices data-notice-count={coverNotices.length}>
+              {coverNotices.map((notice, index) => <p key={index}><ScriptAwareText text={notice} /></p>)}
+            </div>
+          </div> : null}
         </section>
       ) : activePage ? (
         <div ref={scrollRef} className="aube-table-page-scroll" data-aube-table-page-scroll="">
@@ -471,13 +547,12 @@ export default function DiningAubeTableA({
               initial={prefersReducedMotion ? false : "hidden"}
               animate="visible"
             >
-              {courses.map((course) => <CourseBlock key={course.id} course={course} priceOptions={data.priceOptions} onOpenImage={openImage} />)}
+              {pageContent.map(block => block.type === "category" ? <CourseBlock key={block.value.id} course={block.value} priceOptions={data.priceOptions} onOpenImage={openImage} /> : <section key={block.value.id} className="aube-table-widgets" data-aube-table-widgets data-dining-widget={block.value.id}><CafeAWidgetBlock widget={toCafeAWidgetPreview(block.value)} /></section>)}
               {directItems.length > 0 ? (
                 <motion.section className="aube-table-direct-items" data-separated={courses.length ? "true" : undefined} variants={AUBE_TABLE_COURSE_REVEAL_ITEMS}>
                   {directItems.map((item) => <MenuItemRow key={item.id} item={item} priceOptions={data.priceOptions} onOpenImage={openImage} />)}
                 </motion.section>
               ) : null}
-              {pageWidgets.length ? <section className="aube-table-widgets" data-aube-table-widgets>{pageWidgets.map(widget => <CafeAWidgetBlock key={widget.id} widget={toCafeAWidgetPreview(widget)} />)}</section> : null}
             </motion.div>
           </main>
         </div>
@@ -485,43 +560,7 @@ export default function DiningAubeTableA({
         </motion.div>
       </AnimatePresence>
 
-      {!usesSidebarNavigation && units.length > 1 ? (
-        <nav className="aube-table-pagination" aria-label={t("메뉴 페이지 이동")}>
-          <button
-            type="button"
-            className="aube-table-pagination-direction aube-table-pagination-prev"
-            aria-label={t("이전 메뉴 페이지")}
-            disabled={safeActiveIndex === 0}
-            onClick={() => selectUnit(safeActiveIndex - 1)}
-          >
-            <span className="aube-table-pagination-arrow" aria-hidden="true" />
-            <ScriptAwareText text="Prev" />
-          </button>
-          <div className="aube-table-pagination-dots">
-            {units.map((unit, index) => (
-              <button
-                type="button"
-                className="aube-table-pagination-dot"
-                key={unit.id}
-                aria-label={t("{0} 페이지로 이동", unit.label)}
-                aria-current={index === safeActiveIndex ? "page" : undefined}
-                data-active={index === safeActiveIndex ? "true" : "false"}
-                onClick={() => selectUnit(index)}
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            className="aube-table-pagination-direction aube-table-pagination-next"
-            aria-label={t("다음 메뉴 페이지")}
-            disabled={safeActiveIndex === units.length - 1}
-            onClick={() => selectUnit(safeActiveIndex + 1)}
-          >
-            <ScriptAwareText text="Next" />
-            <span className="aube-table-pagination-arrow" aria-hidden="true" />
-          </button>
-        </nav>
-      ) : null}
+      {pagination}
 
       {!usesSidebarNavigation && activeUnit.type === "page" ? <div className="aube-table-bottom-fade" aria-hidden="true" /> : null}
 
@@ -603,6 +642,10 @@ export default function DiningAubeTableA({
         .aube-table-cover-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
         .aube-table-cover-overlay { position: absolute; inset: 0; z-index: -1; }
         .aube-table-cover-copy { width: min(92vw, 1240px); padding: var(--aube-cover-padding-top) var(--aube-cover-padding-inline) var(--aube-cover-padding-bottom); text-align: center; color: #fff; }
+        .aube-table-cover-bottom { position: absolute; z-index: 2; bottom: var(--aube-cover-notice-bottom, max(24px, env(safe-area-inset-bottom))); inset-inline: var(--aube-cover-padding-inline); }
+        .aube-table-cover-notices { --cafe-a-script-ko-font: var(--menu-font-ko); --cafe-a-script-en-font: var(--menu-font-ko); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: clamp(12px, 2vw, 24px); color: var(--dining-cover-notice-ink, #fff); font-family: var(--menu-font-ko), sans-serif; font-size: var(--aube-type-item-body); font-weight: var(--menu-role-supporting-font-weight, 400); line-height: 1.5; text-align: center; }
+        .aube-table-cover-notices p { min-width: 0; margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+        .aube-table-cover[data-cover-notices="true"] .aube-table-cover-copy { padding-bottom: max(var(--aube-cover-padding-bottom), calc(var(--aube-cover-bottom-height, 0px) + 48px)); }
         .aube-table-cover-logo { display: block; width: auto; height: auto; max-width: min(300px, 46vw); max-height: 104px; margin: 0 auto clamp(22px, 2.2vw, 32px); object-fit: contain; }
         .aube-table-cover h1 { --cafe-a-script-ko-font: var(--menu-role-brand-font-ko, var(--menu-font-ko)); --cafe-a-script-en-font: var(--menu-role-brand-font-en, var(--menu-font-en)); margin: 0; color: var(--menu-role-brand-color, var(--aube-accent)); font-family: var(--menu-role-brand-font-family, var(--menu-font-en)); font-size: clamp(60px, 7.5vw, 112px); font-weight: var(--menu-role-brand-font-weight, 400); line-height: .96; letter-spacing: .13em; text-indent: .13em; }
         .aube-table-cover-description { --cafe-a-script-ko-font: var(--menu-role-supporting-font-ko, var(--menu-font-ko)); --cafe-a-script-en-font: var(--menu-role-supporting-font-en, var(--menu-font-en)); max-width: 820px; margin: clamp(22px, 2.2vw, 32px) auto 0; font-family: var(--menu-role-supporting-font-family, var(--menu-font-ko)); font-size: clamp(18px, 1.8vw, 27px); font-weight: var(--menu-role-supporting-font-weight, 400); line-height: 1.5; letter-spacing: .02em; opacity: .88; }
@@ -729,6 +772,7 @@ export default function DiningAubeTableA({
             --aube-mobile-tab-padding-bottom: clamp(12px, 3.6vw, 14px);
           }
           .aube-table-cover-copy { width: min(92vw, 680px); }
+          .aube-table-cover-notices { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 0; }
           .aube-table-language-control { top: max(8px, env(safe-area-inset-top)); left: 16px; right: auto; }
           :global([data-public-menu-entry-layer]) .aube-table-language-control { display: none; }
           .aube-table-cover-logo { max-width: min(230px, 58vw); max-height: 84px; margin-bottom: clamp(18px, 5.6vw, 22px); }

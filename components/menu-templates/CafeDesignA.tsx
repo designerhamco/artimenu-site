@@ -30,9 +30,9 @@ import CanvasBrandTitle from "@/components/menu-templates/shared/CanvasBrandTitl
 import { applyOnePageChipLayout, applyOnePageChipLayouts } from "@/components/menu-templates/one-page-chip-layout";
 import type { PublicMenuTemplateProps } from "@/components/menu-templates/types";
 import MenuOrderAddButton from "@/components/public-menu/order-call/MenuOrderAddButton";
-import { useDefaultDesign, useDefaultDesignLogoImage } from "@/components/menu-templates/defaults/DefaultDesignScope";
+import upperLeftStyles from "./defaults/UpperLeftRepresentative.module.css";
+import { useDefaultDesign, useDefaultDesignLayout, useDefaultDesignLogoImage } from "@/components/menu-templates/defaults/DefaultDesignScope";
 import { OnePageCallButton, OnePageMobileCallBar, OnePageMobileCallDock, OnePageCallPalette, useOnePageCallActions } from "@/components/menu-templates/one-page/OnePageCallControls";
-import { createCafeAOrderedBalancedColumnFromBlocks } from "@/components/menu-templates/cafe-a-balanced-layout";
 import { BASIC_RIGHT_EDGE_SAFETY_GAP_PX } from "@/lib/basic-template-constants";
 import { getCafeAMenuWrapScaleCandidates, hasCafeAMenuWrapDensityImproved, type CafeAMenuWrapDensityDecision } from "@/lib/cafe-a-wrap-density";
 import { DEFAULT_LOCALE } from "@/lib/locales";
@@ -171,7 +171,6 @@ import {
   getBalancedMeasurementFromColumns,
   getBalancedMenuColumns,
   getBoostedFitState,
-  getBottomWidgetBlocks,
   getCafeAActualDomCropMeasurement,
   getCafeAClippingBottom,
   getCafeAFooterInfo,
@@ -963,10 +962,7 @@ function getVisibleMenuPageGroups(data: PublicMenuTemplateProps): MenuPageGroup[
         .map((block, index) => ({ block, index }))
         .sort((left, right) => left.block.sortOrder - right.block.sortOrder || left.index - right.index)
         .map(({ block }) => block);
-      const placementOrderedBlocks = [
-        ...sortedBlocks.filter((block) => block.blockType !== "widget" || block.widget.placement !== "bottom"),
-        ...sortedBlocks.filter((block) => block.blockType === "widget" && block.widget.placement === "bottom"),
-      ];
+      const placementOrderedBlocks = sortedBlocks;
       const blocks = placementOrderedBlocks.map((block, blockIndex): CafeDesignAContentBlock => {
         const previousVisibleBlockType = placementOrderedBlocks[blockIndex - 1]?.blockType ?? null;
         const nextVisibleBlockType = placementOrderedBlocks[blockIndex + 1]?.blockType ?? null;
@@ -1015,7 +1011,7 @@ function getCafeAWidgetPreview(widget: PublicMenuWidget): CafeAWidgetPreview | n
       aspectRatio: widget.settings.aspectRatio,
       objectFit: widget.settings.objectFit,
       objectPosition: widget.settings.objectPosition,
-      placement: widget.settings.placement,
+      placement: "flow",
     };
   }
 
@@ -1027,7 +1023,7 @@ function getCafeAWidgetPreview(widget: PublicMenuWidget): CafeAWidgetPreview | n
       title: widget.title ?? "",
       body: widget.description,
       textAlign: widget.settings.textAlign,
-      placement: widget.settings.placement,
+      placement: "flow",
     };
   }
 
@@ -1043,7 +1039,7 @@ function getCafeAWidgetPreview(widget: PublicMenuWidget): CafeAWidgetPreview | n
     objectFit: widget.settings.objectFit,
     objectPosition: widget.settings.objectPosition,
     textAlign: widget.settings.textAlign,
-    placement: widget.settings.placement,
+    placement: "flow",
   };
 }
 
@@ -1196,29 +1192,6 @@ function syncOrderedFitColumnStartCategoryDividers(menuElement: HTMLElement, tem
 
     element.removeAttribute("data-cafe-a-category-divider-desktop-suppressed");
   });
-}
-
-
-function dockBottomWidgetMeasurements(columns: CafeDesignABalancedSimulatedColumn[]) {
-  if (columns.length === 0) return columns;
-  const orderedBlocks = columns.flatMap((column) => column.blocks);
-  const bottomWidgets = getBottomWidgetBlocks(orderedBlocks);
-  if (bottomWidgets.length === 0) return columns;
-
-  const bottomWidgetKeys = new Set(bottomWidgets.map((block) => block.key));
-  const nextColumns = columns.map((column) =>
-    createCafeAOrderedBalancedColumnFromBlocks(
-      column.blocks.filter((block) => !bottomWidgetKeys.has(block.key)),
-    ),
-  );
-  const lastColumn = nextColumns[nextColumns.length - 1];
-  if (!lastColumn) return columns;
-
-  nextColumns[nextColumns.length - 1] = createCafeAOrderedBalancedColumnFromBlocks([
-    ...lastColumn.blocks,
-    ...bottomWidgets,
-  ]);
-  return nextColumns;
 }
 
 
@@ -3662,6 +3635,29 @@ function CafeNoirA({ data }: { data: PublicMenuTemplateProps }) {
 }
 
 
+/** Neutral corner identity shares its photo composition on every device. */
+export function CafeAUpperLeftIntro({ data, density = "default", mobileReading = false }: { data: PublicMenuTemplateProps; density?: MenuLayoutDensity; mobileReading?: boolean }) {
+  const capabilities = getTemplateCapabilities(data.menuSite.template_key);
+  const call = useOnePageCallActions();
+  const device = mobileReading ? "mobile" : data.previewDevice ?? "pc";
+  const showCover = data.pageSettings.menu_cover_enabled !== false && isMenuCoverVisibleOnDevice(data.pageSettings, device);
+  const slides = showCover ? getFeaturedHeroSlides(data, capabilities) : [];
+  const custom = getCustomTypographySettings(data.menuSite.settings, data.menuSite.page_settings);
+  const controls = <div className={upperLeftStyles.controls} data-corner-controls>
+    {mobileReading && call.enabled ? <OnePageMobileCallBar languageControl={<CafeLanguageHoverControl data={data} iconOnly menuAlign="left" />} /> : <CafeLanguageHoverControl data={data} iconOnly menuAlign="left" />}
+  </div>;
+  const identity = <div className={upperLeftStyles.identity} data-representative-copy data-corner-identity>
+    <StoreIdentity data={data} capabilities={capabilities} titleClassName="cafe-a-store-title cafe-a-panel-brand" logoClassName="cafe-a-store-logo" mobileAutoFit={mobileReading} layoutShell="brand_panel_flow" />
+    {(data.menuSite.brand_description || data.menuSite.description) && <p className="cafe-a-description-text cafe-a-menu-description cafe-a-store-description"><ScriptAwareText text={data.menuSite.brand_description || data.menuSite.description || ""} /></p>}
+  </div>;
+  return <div className={upperLeftStyles.intro} data-upper-left-intro data-photo={slides.length ? "true" : "false"} data-mobile-call={mobileReading && call.enabled ? "true" : undefined}
+    style={slides.length && (!custom?.typography_roles?.brand?.color || custom.typography_roles.brand.color.toLowerCase() === "#191c1b") ? { "--menu-role-brand-color": "#ffffff", "--menu-design-brand-ink": "#ffffff", "--menu-role-supporting-color": "#ffffff" } as CSSProperties : undefined}>
+    {slides.length ? <CoverHero data={data} featuredSlides={slides} capabilities={capabilities} density={density}
+      customBadgeStyles={getCustomBadgeStyles(data.menuSite.settings, data.menuSite.page_settings)}
+      priceDisplayMode={getPriceDisplayModeFromSettings(data.menuSite.settings, data.menuSite.template_key)} identity={<>{controls}{identity}</>} /> : <>{controls}{identity}</>}
+  </div>;
+}
+
 function PanelFlowIntro({ data, density, mobileReading = false }: { data: PublicMenuTemplateProps; density: MenuLayoutDensity; mobileReading?: boolean }) {
   const capabilities = getTemplateCapabilities(data.menuSite.template_key);
   const call = useOnePageCallActions();
@@ -3830,33 +3826,6 @@ function SundayLineMobileNotices({
 }
 
 
-function RoundFocusMobileNotices({
-  data,
-  capabilities,
-  density,
-}: {
-  data: CafeDesignAProps;
-  capabilities: TemplateCapabilities;
-  density: MenuLayoutDensity;
-}) {
-  const infoRows = getCafeAFooterInfo(data, capabilities);
-  const descriptionSizeClassName = getMenuDescriptionSizeClassName(density);
-  if (infoRows.length === 0) return null;
-
-  return (
-    <aside className="cafe-a-round-focus-mobile-notices min-w-0 text-left text-[#3f4945]" data-cafe-a-round-focus-mobile-notices="">
-      <div className="cafe-a-round-focus-notice-list">
-        {infoRows.map((row, index) => (
-          <p key={`${index}-${row}`} className={`cafe-a-round-focus-notice cafe-a-description-text cafe-a-menu-description cafe-a-menu-description-wrap break-keep ${descriptionSizeClassName}`}>
-            <ScriptAwareText text={row} />
-          </p>
-        ))}
-      </div>
-    </aside>
-  );
-}
-
-
 function DesktopToplineFeaturedSlot({
   data,
   featuredSlides,
@@ -3917,7 +3886,6 @@ function DesktopFixedRail({
   const site = data.menuSite;
   const description = site.brand_description || site.description;
   const isCenterColumn = variant === "brand_center_column";
-  const infoRows = isCenterColumn ? getCafeAFooterInfo(data, capabilities) : [];
   const isAubeCoffee = data.menuSite.template_key === "cafe_design_a";
   const descriptionSizeClassName = getMenuDescriptionSizeClassName(density);
   const mochaPanelAttributes = isMochaForestSkin(data.templateSkin)
@@ -3962,17 +3930,6 @@ function DesktopFixedRail({
             </div>
           ) : null}
           <div className="cafe-a-round-focus-footer-cluster" data-cafe-a-round-focus-footer-cluster="">
-            {infoRows.length > 0 ? (
-              <div className="cafe-a-round-focus-notices text-[#3f4945]" data-cafe-a-round-focus-notices="">
-                <div className="cafe-a-round-focus-notice-list">
-                  {infoRows.map((row, index) => (
-                    <p key={`${index}-${row}`} className={`cafe-a-round-focus-notice cafe-a-description-text cafe-a-menu-description cafe-a-menu-description-wrap break-keep ${descriptionSizeClassName}`}>
-                      <ScriptAwareText text={row} />
-                    </p>
-                  ))}
-                </div>
-              </div>
-            ) : null}
             {!hideLanguageControl ? <CafeLanguageHoverControl
               data={data}
               className="cafe-a-round-focus-language-control"
@@ -4107,7 +4064,6 @@ function MenuWidgetContentBlock({
   itemStackSpacing,
   visualNextBlockType,
   balancedSourceOrder,
-  dockToBottom = false,
 }: {
   block: CafeDesignAWidgetContentBlock;
   data: PublicMenuTemplateProps;
@@ -4115,7 +4071,6 @@ function MenuWidgetContentBlock({
   itemStackSpacing: string;
   visualNextBlockType?: CafeDesignAContentBlockType | null;
   balancedSourceOrder?: number;
-  dockToBottom?: boolean;
 }) {
   const balancedAttributes =
     balancedSourceOrder == null
@@ -4137,8 +4092,7 @@ function MenuWidgetContentBlock({
       data-cafe-a-previous-block-type={block.previousVisibleBlockType ?? undefined}
       data-cafe-a-next-block-type={block.nextVisibleBlockType ?? undefined}
       data-cafe-a-visual-next-block-type={visualNextBlockType ?? undefined}
-      data-cafe-a-widget-dock-bottom={dockToBottom ? "true" : undefined}
-      data-cafe-a-widget-placement={block.widget.placement ?? "bottom"}
+      data-cafe-a-widget-placement="flow"
       {...balancedAttributes}
     >
       <CafeAWidgetBlock widget={block.widget} />
@@ -4160,7 +4114,6 @@ function MenuContentBlock({
   suppressDesktopColumnStartDivider,
   visualNextBlockType,
   balancedSourceOrder,
-  dockWidgetToBottom,
 }: {
   block: CafeDesignAContentBlock;
   density: MenuLayoutDensity;
@@ -4174,7 +4127,6 @@ function MenuContentBlock({
   suppressDesktopColumnStartDivider?: boolean;
   visualNextBlockType?: CafeDesignAContentBlockType | null;
   balancedSourceOrder?: number;
-  dockWidgetToBottom?: boolean;
 }) {
   if (block.key === PANEL_INTRO_KEY) {
     return <section className="cafe-a-panel-intro-block" data-cafe-a-panel-intro-block="" data-cafe-a-balanced-atomic-block=""
@@ -4193,7 +4145,6 @@ function MenuContentBlock({
         itemStackSpacing={itemStackSpacing}
         visualNextBlockType={visualNextBlockType}
         balancedSourceOrder={balancedSourceOrder}
-        dockToBottom={dockWidgetToBottom}
       />
     );
   }
@@ -4320,7 +4271,6 @@ function BalancedExperimentalMenuGrid({
 }) {
   const orderedBlocks = useMemo(() => getFlatContentBlocks(pageGroups), [pageGroups]);
   const blockOrderByKey = useMemo(() => new Map(orderedBlocks.map((block, index) => [block.key, index])), [orderedBlocks]);
-  const bottomWidgetStackStartKey = getBottomWidgetBlocks(orderedBlocks)[0]?.key ?? null;
   const balancedColumns = useMemo(
     () => getBalancedMenuColumns({ pageGroups, columns, data, capabilities, variant }),
     [capabilities, columns, data, pageGroups, variant]
@@ -4358,7 +4308,6 @@ function BalancedExperimentalMenuGrid({
                 suppressDesktopColumnStartDivider={block.blockType === "category" && blockIndex === 0}
                 visualNextBlockType={column.blocks[blockIndex + 1]?.blockType ?? null}
                 balancedSourceOrder={blockOrderByKey.get(block.key) ?? 0}
-                dockWidgetToBottom={columnIndex === balancedColumns.length - 1 && block.key === bottomWidgetStackStartKey}
               />
             );
           })}
@@ -4408,7 +4357,6 @@ function OrderedBalancedFitMenuGrid({
 }) {
   const orderedBlocks = useMemo(() => getFlatContentBlocks(pageGroups), [pageGroups]);
   const blockOrderByKey = useMemo(() => new Map(orderedBlocks.map((block, index) => [block.key, index])), [orderedBlocks]);
-  const bottomWidgetStackStartKey = getBottomWidgetBlocks(orderedBlocks)[0]?.key ?? null;
   const orderedBalancedColumns = useMemo(
     () => getOrderedBalancedMenuColumns({ pageGroups, columns, data, capabilities, orderedBalancedBreaks }),
     [capabilities, columns, data, orderedBalancedBreaks, pageGroups],
@@ -4447,7 +4395,6 @@ function OrderedBalancedFitMenuGrid({
                 suppressDesktopColumnStartDivider={block.blockType === "category" && blockIndex === 0}
                 visualNextBlockType={column.blocks[blockIndex + 1]?.blockType ?? null}
                 balancedSourceOrder={blockOrderByKey.get(block.key) ?? 0}
-                dockWidgetToBottom={columnIndex === orderedBalancedColumns.length - 1 && block.key === bottomWidgetStackStartKey}
               />
             );
           })}
@@ -4496,7 +4443,6 @@ function CenterRailMenuGrid({
 }) {
   const orderedBlocks = useMemo(() => getFlatContentBlocks(pageGroups), [pageGroups]);
   const blockOrderByKey = useMemo(() => new Map(orderedBlocks.map((block, index) => [block.key, index])), [orderedBlocks]);
-  const bottomWidgetStackStartKey = getBottomWidgetBlocks(orderedBlocks)[0]?.key ?? null;
   const centerRailColumns = useMemo(() => {
     if (columnsVariant === "sourceSequential") {
       return getOrderedBalancedMenuColumns({
@@ -4536,7 +4482,6 @@ function CenterRailMenuGrid({
               suppressDesktopColumnStartDivider={block.blockType === "category" && blockIndex === 0}
               visualNextBlockType={column[blockIndex + 1]?.blockType ?? null}
               balancedSourceOrder={blockOrderByKey.get(block.key) ?? 0}
-              dockWidgetToBottom={columnIndex === centerRailColumns.length - 1 && block.key === bottomWidgetStackStartKey}
             />
           ))}
           {columnIndex === centerRailColumns.length - 1 && footerInfo}
@@ -4680,6 +4625,8 @@ function CafeDesignAClassic(data: CafeDesignAProps) {
   const categoryEnglishFontKey = typographySettings.typography_roles.category.font_en_key ?? typographySettings.english_font_key;
   const isMochaForest = isMochaForestSkin(data.templateSkin);
   const isSundayLine = isSundayLineSkin(data.templateSkin);
+  const defaultDesignLayout = useDefaultDesignLayout();
+  const mobileTopNotices = defaultDesignLayout ? defaultDesignLayout === "basic-top-row" : isSundayLine;
   const isRoundFocus = isRoundFocusSkin(data.templateSkin);
   const cafeASkinAttribute = getCafeASkinAttribute(data.templateSkin);
   const skinStyle = isMochaForest
@@ -4690,7 +4637,7 @@ function CafeDesignAClassic(data: CafeDesignAProps) {
       } as CSSProperties)
     : {};
   const shouldRenderToplineFeaturedHero = isSundayLine && shouldRenderMenuCoverSection && featuredHeroSlides.length > 0;
-  const footerInfo = <CafeAFooterInfo data={data} capabilities={capabilities} density={density} callOnly={isSundayLine || isRoundFocus} />;
+  const footerInfo = <CafeAFooterInfo data={data} capabilities={capabilities} density={density} callOnly={isSundayLine} />;
   const initialNowMs = normalizeInitialNowMs(data.initialNowMs);
   const timeSaleBoundaryNowMs = useTimeSaleBoundaryNowMs(data.timeSales, data.menuSite.template_key, initialNowMs);
   useNextTimeSaleStartRefresh(data.nextTimeSaleStartAt, isCafeDesignATimeSaleTemplate(data.menuSite.template_key));
@@ -5723,9 +5670,7 @@ function CafeDesignAClassic(data: CafeDesignAProps) {
           const fitsWidth = fitMenuElement.scrollWidth <= fitMenuElement.clientWidth + 1;
 
           for (const variant of layoutVariants) {
-            const simulatedColumns = dockBottomWidgetMeasurements(
-              createBalancedSimulatedColumns(blockMeasurements, columns, variant),
-            );
+            const simulatedColumns = createBalancedSimulatedColumns(blockMeasurements, columns, variant);
             const measurement = getBalancedMeasurementFromColumns({
               boardElement: fitBoardElement,
               menuElement: fitMenuElement,
@@ -6055,7 +6000,7 @@ function CafeDesignAClassic(data: CafeDesignAProps) {
             targetHeight,
             isCandidateRejected,
             columnTargetHeights,
-          ).map(dockBottomWidgetMeasurements);
+          );
 
           for (const simulatedColumns of simulatedColumnCandidates) {
             const orderedBalancedBreaks = getOrderedBalancedBreaksFromColumns(simulatedColumns);
@@ -6381,15 +6326,13 @@ function CafeDesignAClassic(data: CafeDesignAProps) {
               : undefined;
           const orderedBalancedFallbackColumns =
             layoutMode === "orderedBalancedFit"
-              ? dockBottomWidgetMeasurements(
-                  getOrderedBalancedContiguousColumns(
+              ? getOrderedBalancedContiguousColumns(
                     orderedBalancedFallbackBlocks,
                     fallbackColumns,
                     orderedBalancedFallbackTargetHeight,
                     isOrderedBalancedFallbackCandidateRejected,
                     orderedBalancedFallbackColumnTargetHeights,
-                  ),
-                )
+                  )
               : [];
           const orderedBalancedFallbackMeasurement =
             layoutMode === "orderedBalancedFit"
@@ -6716,9 +6659,7 @@ function CafeDesignAClassic(data: CafeDesignAProps) {
       let bestScore = Number.POSITIVE_INFINITY;
 
       for (const breakIndices of candidateBreakSets) {
-        const simulatedColumns = dockBottomWidgetMeasurements(
-          createOrderedBalancedColumnsFromBreakIndices(blocks, baseState.columns, breakIndices),
-        );
+        const simulatedColumns = createOrderedBalancedColumnsFromBreakIndices(blocks, baseState.columns, breakIndices);
         if (hasOrderedBalancedAtomicBlockOverflow(simulatedColumns, targetHeight, ORDERED_BALANCED_CROP_TOLERANCE, columnTargetHeights)) continue;
 
         const orderedBalancedBreaks = getOrderedBalancedBreaksFromColumns(simulatedColumns);
@@ -7624,7 +7565,11 @@ function CafeDesignAClassic(data: CafeDesignAProps) {
         <OnePageCallPalette />
         <OnePageMobileCallDock />
         <div className="flex min-h-screen w-full max-w-none min-w-0 flex-col lg:h-full lg:min-h-0 lg:overflow-y-hidden">
-          {isPanelFlow ? (
+          {defaultDesignLayout === "basic-upper-left" ? (
+            <section className="lg:hidden" data-upper-left-mobile-intro>
+              <CafeAUpperLeftIntro data={data} density={density} mobileReading />
+            </section>
+          ) : isPanelFlow ? (
             <section className="cafe-a-panel-mobile-intro lg:hidden">
               <PanelFlowIntro data={data} density={density} mobileReading />
             </section>
@@ -7643,7 +7588,6 @@ function CafeDesignAClassic(data: CafeDesignAProps) {
                   />
                 </div>
               )}
-              <RoundFocusMobileNotices data={data} capabilities={capabilities} density={density} />
             </section>
           ) : isMochaForest && onePageRhythmMode === "mobile" ? (
             <section className="cafe-a-mobile-upper-box" data-cafe-a-mobile-upper-box="">
@@ -7653,11 +7597,11 @@ function CafeDesignAClassic(data: CafeDesignAProps) {
           ) : (
             <>
               <HeaderBlock data={data} density={density} className="lg:hidden" mobileReading={onePageRhythmMode === "mobile"} templateSkin={data.templateSkin} />
-              {isSundayLine ? <SundayLineMobileNotices data={data} capabilities={capabilities} density={density} mobileReading={onePageRhythmMode === "mobile"} /> : null}
+              {mobileTopNotices ? <SundayLineMobileNotices data={data} capabilities={capabilities} density={density} mobileReading={onePageRhythmMode === "mobile"} /> : null}
             </>
           )}
           <div data-cafe-a-scroll-content="" className={`grid min-w-0 px-[var(--cafe-a-page-inline)] pt-[var(--cafe-a-page-block-start)] pb-[var(--cafe-a-page-block-end)] md:grid-cols-2 lg:hidden ${isRoundFocus ? "cafe-a-round-focus-mobile-menu-grid" : ""} ${outerGridGapClassName}`}>
-            {!isPanelFlow && !isRoundFocus && !(isMochaForest && onePageRhythmMode === "mobile") && shouldRenderMenuCoverSection && (
+            {defaultDesignLayout !== "basic-upper-left" && !isPanelFlow && !isRoundFocus && !(isMochaForest && onePageRhythmMode === "mobile") && shouldRenderMenuCoverSection && (
               <CoverHero
                 data={data}
                 featuredSlides={featuredHeroSlides}
@@ -7685,7 +7629,7 @@ function CafeDesignAClassic(data: CafeDesignAProps) {
                 timeSaleByItemId={timeSaleByItemId}
                 priceDisplayMode={priceDisplayMode}
                 onOpenImage={openMenuImagePreview}
-                footerInfo={isSundayLine || isRoundFocus ? undefined : <CafeAFooterInfo data={data} capabilities={capabilities} density={density} placement="mobile" mobileReading={onePageRhythmMode === "mobile"} />}
+                footerInfo={mobileTopNotices ? undefined : <CafeAFooterInfo data={data} capabilities={capabilities} density={density} placement="mobile" mobileReading={onePageRhythmMode === "mobile"} />}
                 templateSkin={data.templateSkin}
               />
             )}
@@ -7796,7 +7740,7 @@ function CafeDesignAClassic(data: CafeDesignAProps) {
               )
             ) : onePageLayoutShell === "brand_center_rail" || onePageLayoutShell === "brand_center_column" ? (
               <>
-                {renderDesktopMenuGrid({ centerRail: true, includeFooter: onePageCall.enabled || onePageLayoutShell === "brand_center_rail" })}
+                {renderDesktopMenuGrid({ centerRail: true, includeFooter: true })}
                 <DesktopFixedRail
                   data={data}
                   density={density}
