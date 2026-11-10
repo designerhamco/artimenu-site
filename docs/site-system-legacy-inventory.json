@@ -117,13 +117,6 @@
       "78f263ec03d40202"
     ]
   },
-  "app/mypage/menus/[menuId]/calls/CallDashboard.tsx": {
-    "control-appearance": [
-      "3d17c36d4cdecf61",
-      "3d17c36d4cdecf61",
-      "c2fc116cd629dbbb"
-    ]
-  },
   "app/mypage/menus/[menuId]/convert/page.tsx": {
     "shared-heading": [
       "fda998200295f68e"
@@ -162,10 +155,6 @@
   "app/mypage/menus/[menuId]/orders/OrderDashboard.tsx": {
     "shared-heading": [
       "51cb4692c2dbd20a"
-    ],
-    "control-appearance": [
-      "eb6f09cff2661265",
-      "074b42b050029072"
     ]
   },
   "app/mypage/menus/[menuId]/pickup/PickupQueueDashboard.tsx": {
@@ -189,19 +178,7 @@
       "78f263ec03d40202"
     ]
   },
-  "app/mypage/staff/StaffInvitationForm.tsx": {
-    "control-appearance": [
-      "72ed710a062469f1",
-      "72ed710a062469f1"
-    ]
-  },
   "app/mypage/staff/page.tsx": {
-    "heading-spacing": [
-      "bced5faae68340a1"
-    ],
-    "control-appearance": [
-      "8fd46d42370e2e2a"
-    ],
     "page-shell": [
       "78f263ec03d40202"
     ]
@@ -285,14 +262,6 @@
       "75aaf3b5a9f46608"
     ]
   },
-  "components/mypage/BillingHistoryPanel.tsx": {
-    "control-appearance": [
-      "af18335bc11d92c4",
-      "af18335bc11d92c4",
-      "af18335bc11d92c4",
-      "af18335bc11d92c4"
-    ]
-  },
   "components/mypage/BusinessPlanConvertPanel.tsx": {
     "control-appearance": [
       "6e28b62cfc4bf8d9"
@@ -319,11 +288,6 @@
     "control-appearance": [
       "a0025f958c4f6f98",
       "a0025f958c4f6f98"
-    ]
-  },
-  "components/mypage/QrAddressActions.tsx": {
-    "control-appearance": [
-      "b5b1f1f783045ef8"
     ]
   },
   "components/mypage/SubscriptionManagementModal.tsx": {
@@ -433,51 +397,6 @@
     ]
   },
   "app/guides/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/mypage/menus/[menuId]/calls/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/mypage/menus/[menuId]/calls/settings/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/mypage/menus/[menuId]/orders/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/mypage/menus/[menuId]/orders/settings/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/mypage/menus/[menuId]/pickup/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/mypage/menus/[menuId]/qr/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/mypage/menus/[menuId]/sales/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/mypage/menus/[menuId]/tables/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/mypage/operations/page.tsx": {
     "page-shell": [
       "78f263ec03d40202"
     ]

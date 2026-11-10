@@ -54,7 +54,9 @@ test("content panels and semantic composition reject private spacing and unregis
   for (const content of ['<p className="mt-3 type-body-sm">설명</p>', '<div className="md:gap-5"/>', '<div style={{padding:20}}/>', '<p className="font-medium leading-relaxed">본문</p>']) {
     assert.ok(audit([["components/NewView.tsx", view(content)]]).some(item => item.rule === "content-composition"), content);
   }
-  assert.ok(audit([["components/NewView.tsx", '<div className="site-field-stack gap-3"/>']]).some(item => item.rule === "content-composition"));
+  for (const role of ["field-stack", "detail-grid", "detail-field", "checkbox-grid", "checkbox-field", "field-grid", "data-row", "record-heading", "record-actions"]) {
+    assert.ok(audit([["components/NewView.tsx", `<div className="site-${role} gap-3"/>`]]).some(item => item.rule === "content-composition"), role);
+  }
   assert.ok(audit([["components/NewView.tsx", '<p className="type-meta">날짜</p>']]).some(item => item.rule === "type-role"));
   for (const css of ['.page .site-content-panel {padding:20px}', '.page {--site-panel-inset:20px}', '.page .site-indicator-icon {width:40px}']) {
     assert.ok(audit([["components/view.css", css]]).length > 0, css);
@@ -105,4 +107,26 @@ test("migrated legacy exceptions must be removed instead of leaving a reusable b
   const baseline: SiteSystemBaseline = { "components/OldView.tsx": { "shared-heading": [old[0].fingerprint] } };
   assert.deepEqual(staleSiteSystemAllowances(old, baseline), []);
   assert.equal(staleSiteSystemAllowances([], baseline).length, 1);
+});
+
+
+test("standalone ghost text actions are rejected while outlined actions and icon tools retain their roles", () => {
+  for (const content of ['<button className="site-button site-button-ghost">변경 취소</button>', '<a className="site-button site-button-ghost" href="/guides">공식 도움말</a>', '<Action variant="ghost">취소</Action>', '<Action variant="danger-ghost">영구 삭제</Action>']) {
+    const source = `import {Button as Action} from "@/app/components/ui/button"; export default function View(){return ${content}}`;
+    assert.ok(audit([["components/NewAction.tsx",source]]).some(item => item.rule === "action-affordance"),content);
+  }
+  for (const content of ['<button className="site-button site-button-outline">변경 취소</button>', '<Action variant="outline">취소</Action>', '<Action variant="ghost" size="icon" aria-label="닫기"><Icon/></Action>', '<button className="site-button site-button-ghost site-button-icon" aria-label="닫기"><Icon/></button>']) {
+    const source = `import {Button as Action} from "@/app/components/ui/button"; export default function View(){return ${content}}`;
+    assert.deepEqual(audit([["components/NewAction.tsx",source]]),[],content);
+  }
+});
+
+
+test("page introductions require an explicit purpose while title-only pages stay the default", () => {
+  for (const name of ["SitePage", "SitePageHeader"]) {
+    assert.ok(audit([["components/NewPage.tsx", `import ${name} from '@/components/layout/${name}'; export default function Page(){return <${name} title="제목" description="내용"/>}`]]).some(item => item.rule === "copy-purpose"));
+    assert.deepEqual(audit([["components/NewPage.tsx", `import ${name} from '@/components/layout/${name}'; export default function Page(){return <${name} title="제목"/>}`]]), []);
+    for (const purpose of ["requested", "state", "essential", "content"]) assert.deepEqual(audit([["components/NewPage.tsx", `import ${name} from '@/components/layout/${name}'; export default function Page(){return <${name} title="제목" description="내용" descriptionPurpose="${purpose}"/>}`]]), []);
+  }
+  assert.ok(audit([["components/NewPage.tsx", `import Intro from '@/components/layout/SitePageHeader'; export default function Page(){return <Intro title="제목" description="중복 소개"/>}`]]).some(item => item.rule === "copy-purpose"));
 });

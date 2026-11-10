@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getTableTerminalMenuPath, registerTableTerminal, revokeTableTerminalConnection, TableTerminalConnectionError, unregisterTableTerminal } from "@/lib/server/table-terminal-service";
 import { TABLE_VISIT_SESSION_COOKIE, TABLE_VISIT_SESSION_COOKIE_SECURITY, getTableVisitSessionCookieMaxAge, isValidTableAccessToken } from "@/lib/table-qr-session-tokens";
 
+import { requireMenuSitePermission } from "@/lib/server/menu-site-access-service";
+import { ORDER_POINT_DUPLICATE_NAME_MESSAGE } from "@/lib/order-point-name";
 import { MenuSiteAccessError } from "@/lib/menu-site-permissions";
 import {
   archiveMenuTable,
@@ -14,6 +16,7 @@ import {
   MenuTableManagementError,
   rotateMenuTableToken,
   restoreMenuTable,
+  resumeMenuTable,
   updateMenuTable,
   setOrderPointFeature,
   previewOrderPointDeletion,
@@ -23,7 +26,7 @@ import type { OrderPointChannel, OrderPointFeature } from "@/lib/order-point-pol
 import { initialMenuTableActionState, type MenuTableActionState } from "./action-state";
 
 function revalidateTableOperations(menuSiteId: string) {
-  for (const section of ["tables", "qr", "orders", "calls", "orders/settings", "calls/settings"]) {
+  for (const section of ["tables", "kiosks", "qr", "orders", "calls", "orders/settings", "calls/settings"]) {
     revalidatePath(`/mypage/menus/${menuSiteId}/${section}`);
   }
   revalidatePath("/mypage/operations");
@@ -52,7 +55,10 @@ export async function createMenuTableAction(
 ): Promise<MenuTableActionState> {
   const menuSiteId = getFormString(formData, "menuSiteId");
   try {
+    const roomId = getFormString(formData, "roomId");
+    if (!roomId) throw new MenuTableManagementError("ROOM_REQUIRED", "등록할 룸을 먼저 선택해 주세요.", 409);
     const result = await createMenuTable({
+      roomId,
       menuSiteId,
       label: getFormString(formData, "label"),
       kind: getFormString(formData, "kind") === "kiosk" ? "kiosk" : "table",
@@ -63,6 +69,7 @@ export async function createMenuTableAction(
       message: `${result.table.label}을 만들었습니다.`,
       tableId: result.table.id,
       qrPath: result.qrPath,
+      registrationRoomId: roomId,
     };
   } catch (error) {
     return actionError(error);
@@ -78,18 +85,34 @@ export async function mutateMenuTableAction(
   const intent = getFormString(formData, "intent");
 
   if (intent === "register-terminal") {
-    let path: string;
     try {
+      const enableFeature = getFormString(formData, "enableFeature");
+      const expectedEnabled = getFormString(formData, "enableExpectedEnabled");
+      const pointStatus = getFormString(formData, "pointStatus");
+      if (enableFeature) {
+        if (!["orders", "calls"].includes(enableFeature) || !["true", "false"].includes(expectedEnabled) || !["active", "disabled"].includes(pointStatus)) throw new TableTerminalConnectionError("사용할 주문·호출 설정을 다시 선택해 주세요.");
+        const permission = await requireMenuSitePermission(menuSiteId, "menu.edit");
+        if (!permission.isOwner) throw new TableTerminalConnectionError("주문·호출 허용 설정은 사장님만 변경할 수 있습니다.");
+      }
       const previous=(await cookies()).get(TABLE_VISIT_SESSION_COOKIE)?.value;
       let deviceInfo: unknown;
       try { const raw = getFormString(formData, "deviceInfo"); if (raw.length <= 2048) deviceInfo = JSON.parse(raw); } catch {}
+      if (getFormString(formData, "pointStatus") === "disabled") await resumeMenuTable({ menuSiteId, tableId });
       const result=await registerTableTerminal(menuSiteId,tableId,(await headers()).get("user-agent") ?? "",isValidTableAccessToken(previous)?previous:undefined,deviceInfo);
-      const { error } = await (await createClient()).auth.signOut({ scope: "local" });
-      if (error) throw new TableTerminalConnectionError("관리자 로그아웃을 완료하지 못했습니다. 태블릿 연결을 다시 시도해 주세요.");
+      if (enableFeature) {
+        try {
+          await setOrderPointFeature({ menuSiteId, tableId, channel: "terminal", feature: enableFeature as OrderPointFeature, enabled: true, expectedEnabled: pointStatus === "disabled" ? false : expectedEnabled === "true", expectedStatus: "active" });
+        } catch (error) {
+          revalidateTableOperations(menuSiteId);
+          try { await unregisterTableTerminal(menuSiteId, tableId, result.token, (await headers()).get("user-agent") ?? ""); }
+          catch { throw new TableTerminalConnectionError("설정을 켜지 못했고 새 기기 연결을 해제하지 못했습니다. 연결 상태를 새로고침해 확인해 주세요."); }
+          throw new TableTerminalConnectionError(`설정을 켜지 못해 새 기기 연결을 해제했습니다. ${error instanceof Error ? error.message : "다시 시도해 주세요."}`);
+        }
+      }
       (await cookies()).set(TABLE_VISIT_SESSION_COOKIE,result.token,{...TABLE_VISIT_SESSION_COOKIE_SECURITY,expires:new Date(result.expiresAt),maxAge:getTableVisitSessionCookieMaxAge(result.expiresAt,new Date(),"terminal")});
-      path = result.path;
+      revalidateTableOperations(menuSiteId);
+      return { ...initialMenuTableActionState, status: "success", tableId, message: enableFeature ? `기기를 연결하고 ${enableFeature === "orders" ? "주문" : "호출"}을 켰습니다.` : "기기를 연결했습니다." };
     } catch(error) { return {...initialMenuTableActionState,status:"error",message:error instanceof Error ? error.message : "공용 단말 연결에 실패했습니다."}; }
-    redirect(path);
   }
   if (intent === "open-terminal-menu") {
     let path: string;
@@ -125,9 +148,11 @@ export async function mutateMenuTableAction(
 
   try {
     if (intent === "restore") {
-      const table = await restoreMenuTable({ menuSiteId, tableId, label: getFormString(formData, "label") });
+      const roomId=getFormString(formData,"roomId");
+      if(!roomId)throw new MenuTableManagementError("ROOM_REQUIRED","복원할 룸을 먼저 추가하고 선택해 주세요.",409);
+      const table = await restoreMenuTable({ menuSiteId, tableId, roomId, label: getFormString(formData, "label") });
       revalidateTableOperations(menuSiteId);
-      return { ...initialMenuTableActionState, status: "success", message: `${table.label}을 비활성 상태로 복원했습니다. 사용할 때 상태를 사용 중으로 바꿔 주세요.`, tableId: table.id };
+      return { ...initialMenuTableActionState, status: "success", message: `${table.label}을 복원했습니다. 주문·호출은 모두 OFF이며 각 설정에서 켤 수 있습니다.`, tableId: table.id, registrationRoomId:roomId };
     }
     if (intent === "rotate-token") {
       const result = await rotateMenuTableToken({ menuSiteId, tableId });
@@ -150,12 +175,11 @@ export async function mutateMenuTableAction(
       };
     }
 
-    if (intent === "update") {
+    if (intent === "rename") {
       const table = await updateMenuTable({
         menuSiteId,
         tableId,
         label: getFormString(formData, "label"),
-        status: getFormString(formData, "status"),
       });
       revalidateTableOperations(menuSiteId);
       return {
@@ -172,13 +196,15 @@ export async function mutateMenuTableAction(
       message: "올바른 테이블 작업을 선택해 주세요.",
     };
   } catch (error) {
-    return actionError(error);
+    const state = actionError(error);
+    if (intent === "restore" && error instanceof MenuTableManagementError && error.code === "TABLE_CONFLICT") return { ...state, tableId, labelError: { value: getFormString(formData, "label"), message: ORDER_POINT_DUPLICATE_NAME_MESSAGE } };
+    return state;
   }
 }
 
 export async function updateOrderPointFeature(input: {
   menuSiteId: string; tableId: string; channel: OrderPointChannel; feature: OrderPointFeature;
-  enabled: boolean; expectedEnabled: boolean;
+  enabled: boolean; expectedEnabled: boolean; expectedStatus?: "active" | "disabled";
 }): Promise<{ status: "success" | "error"; message: string }> {
   try {
     await setOrderPointFeature(input);

@@ -17,7 +17,7 @@ const verticalUtility = /^(?:!?-?(?:p[ytb]|m[ytb]|p|m|space-y|gap-y|translate-y|
 const verticalProperty = /^(?:margin(?:-(?:top|bottom|block(?:-start|-end)?))?|padding(?:-(?:top|bottom|block(?:-start|-end)?))?|row-gap|gap|top|bottom|translate|transform)$/;
 const appearanceProperty = /^(?:padding(?:-.+)?|font(?:-.+)?|line-height|color|background(?:-.+)?|border(?:-.+)?|(?:min-|max-)?height|box-shadow|opacity)$/;
 const protectedSelector = /(?:\.site-(?:area-tab(?:s|s-root)?|page-tabs|topic-tab(?:s)?|tab(?:s)?|button|field|chip|indicator-icon)\b|\[data-slot=["']?tabs(?:-list|-trigger)?["']?\])/;
-const compositionSelector = /\.site-(?:content-panel|stack-title|field-stack|form-row|action-row|content-divider|content-heading-row|notice-layout)\b/;
+const compositionSelector = /\.site-(?:content-panel|stack-title|field-stack|form-row|action-row|content-divider|content-heading-row|notice-layout|detail-grid|detail-field|checkbox-grid|checkbox-field|field-grid|data-row|record-heading|record-actions)\b/;
 const compositionUtility = /^(?:-?(?:p[trblxyse]?|m[trblxyse]?|gap(?:-[xy])?|space-[xy])-|font-|leading-|tracking-)/;
 const typeRoles = new Set<string>(SITE_TYPE_ROLES.map(role => role.className));
 
@@ -137,6 +137,20 @@ export function auditSiteSystem(files: FileMap): SiteSystemViolation[] {
         if (name === "Tabs" && attrs.some(attr => attr.name.getText(tree) === "variant") && !designPreview && !file.startsWith("app/components/ui/")) add(file, "tab-purpose", "Choose a semantic tab purpose instead of a private visual variant.", node.getText(tree), line);
         if (attrs.some(attr => attr.name.getText(tree) === "role" && /^(?:tab|tablist)$/.test(strings(attr)[0] ?? "")) && !file.startsWith("app/components/ui/") && !designPreview) add(file, "tab-purpose", "Use Tabs/NavigationTabs instead of a private tab implementation.", node.getText(tree), line);
         const classes = attrs.find(attr => attr.name.getText(tree) === "className");
+        if (!file.startsWith("app/components/ui/") && ["Button", "button", "a"].includes(name) && ts.isJsxOpeningElement(node)) {
+          const tokens = new Set(classes ? strings(classes).flatMap(value => value.split(/\s+/)) : []);
+          const variant = attrs.find(attr => attr.name.getText(tree) === "variant");
+          const size = attrs.find(attr => attr.name.getText(tree) === "size");
+          const ghost = tokens.has("site-button-ghost") || tokens.has("site-button-danger-ghost") || (variant && strings(variant).some(value => value === "ghost" || value === "danger-ghost"));
+          const icon = tokens.has("site-button-icon") || (size && strings(size).includes("icon"));
+          const visibleText = (child: ts.Node): boolean => {
+            if (ts.isJsxText(child)) return Boolean(child.text.trim());
+            if (ts.isJsxExpression(child)) return strings(child).some(value => value.trim());
+            if (ts.isJsxElement(child)) return child.children.some(visibleText);
+            return false;
+          };
+          if (ghost && !icon && ts.isJsxElement(node.parent) && node.parent.children.some(visibleText)) add(file, "action-affordance", "Standalone text actions need outline/secondary; ghost is for icon tools, not floating text buttons.", node.getText(tree), line);
+        }
         if (classes && !file.startsWith("app/components/ui/")) {
           const unknownRoles = strings(classes).flatMap(value => value.split(/\s+/)).filter(value => /^type-/.test(value) && !typeRoles.has(value));
           if (unknownRoles.length) add(file, "type-role", `Use a registered typography role, not ${unknownRoles.join(" ")}.`, classes.getText(tree), line);
@@ -151,7 +165,7 @@ export function auditSiteSystem(files: FileMap): SiteSystemViolation[] {
           }
           panel = panel.parent;
         }
-        const semanticComposition = classes && strings(classes).some(value => /\bsite-(?:content-panel|stack-title|field-stack|form-row|action-row|content-divider|content-heading-row|notice-layout)\b/.test(value));
+        const semanticComposition = classes && strings(classes).some(value => /\bsite-(?:content-panel|stack-title|field-stack|form-row|action-row|content-divider|content-heading-row|notice-layout|detail-grid|detail-field|checkbox-grid|checkbox-field|field-grid|data-row|record-heading|record-actions)\b/.test(value));
         if (!file.startsWith("app/components/ui/") && (composed || semanticComposition)) {
           if (classes) {
             const overrides = strings(classes).flatMap(value => value.split(/\s+/)).filter(value => compositionUtility.test(utilityValue(value)) || /^\[(?:margin|padding|gap|font|line-height|letter-spacing):/.test(utilityValue(value)));
@@ -171,6 +185,12 @@ export function auditSiteSystem(files: FileMap): SiteSystemViolation[] {
             }
             if (prop === "style" && /(?:padding|font|color|background|border|height|opacity|shadow|lineHeight)/i.test(attr.getText(tree))) add(file, "control-appearance", "Do not override control appearance inline.", attr.getText(tree), line);
           }
+        }
+        if (headingNames.has(name) && !infrastructure.has(file)) {
+          const description = attrs.find(attr => attr.name.getText(tree) === "description");
+          const purpose = attrs.find(attr => attr.name.getText(tree) === "descriptionPurpose");
+          if (description && !purpose) add(file, "copy-purpose", "Default to a title only. A necessary description must declare requested/state/essential/content purpose.", node.getText(tree), line);
+          if (purpose && strings(purpose).some(value => !["requested", "state", "essential", "content"].includes(value))) add(file, "copy-purpose", "Choose a registered reason for keeping the page description.", purpose.getText(tree), line);
         }
         if (headingNames.has(name) || (raw === "h1" && file === "components/layout/SitePageHeader.tsx")) {
           let current: ts.Node | undefined = node;

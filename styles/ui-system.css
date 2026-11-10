@@ -6,6 +6,9 @@
   --ui-control-height-md: 2.5rem;
   --ui-control-height-header: 2.75rem;
   --ui-control-height-lg: 3rem;
+  --ui-button-group-divider-height: 1.5rem;
+  --ui-edit-icon-size: 1rem;
+  --ui-button-boundary: var(--ui-border);
   --ui-radius-control-rounded: .5rem;
   --ui-tab-rail-height: 3rem;
   --ui-control-gap: .5rem;
@@ -291,7 +294,7 @@
 }
 
 .site-button-secondary {
-  border-color: transparent;
+  border-color: var(--ui-button-boundary);
   background: var(--ui-surface-soft);
   color: var(--ui-text);
 }
@@ -328,6 +331,12 @@
 .site-button-ghost:is(:hover, [data-ui-state="hover"]):not(:disabled):not([aria-disabled="true"]) {
   background: var(--ui-surface-soft);
   color: var(--ui-text);
+}
+
+/* A functional outline keeps opaque disabled actions visible on matching surfaces.
+   Native :disabled includes controls disabled by an ancestor fieldset. */
+.site-button:is(:disabled, [aria-disabled="true"]):not(.site-button-ghost, .site-button-danger-ghost, .site-button-link) {
+  border-color: var(--ui-button-boundary);
 }
 
 /* Text/icon navigation keeps its ghost surface when unavailable. */
@@ -1264,7 +1273,132 @@ textarea.site-field[data-field-size="lg"], textarea[data-field-size="lg"] { min-
 .site-dialog :is(.type-body, .type-body-sm, .text-copy, .text-support) { font-weight: 400; }
 .site-dialog :is([data-slot="form-description"], [data-slot="form-message"]),
 [data-slot="form-description"], [data-slot="form-message"] { font-size: var(--type-footnote-size); font-weight: 400; line-height: 1.6; }
+[data-slot="form-message"] { color: var(--ui-danger); }
 
 /* User-approved floating notification action; keeps shared control type and states. */
 .site-button-notification-read-all { width: var(--ui-notification-read-all-width); border-radius: var(--ui-notification-read-all-radius); border-color: var(--ui-text-muted); box-shadow: var(--ui-notification-read-all-shadow); }
 .site-button-notification-read-all:is(:disabled, [aria-disabled="true"]) { box-shadow: none; }
+
+/* Compact help in narrow summary cards retains the default icon control on PC. */
+@media (max-width: 639px) {
+  .site-button-icon.site-button-icon-compact-mobile {
+    width: var(--ui-control-height-compact);
+    min-width: var(--ui-control-height-compact);
+    height: var(--ui-control-height-compact);
+    min-height: var(--ui-control-height-compact);
+  }
+}
+
+/* Canvas objects own their geometry; site controls and type roles remain shared. */
+.site-floor-canvas { position: relative; width: 100%; min-width: 0; overflow: hidden; isolation: isolate; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-surface); background-color: var(--ui-surface); background-image: radial-gradient(var(--ui-border) 1px, transparent 1px); background-size: 5% 5%; }
+.site-floor-canvas[data-drawing="true"], .site-floor-canvas[data-editing="true"] .site-floor-object { touch-action: none; }
+.site-floor-canvas[data-drawing="true"] { cursor: crosshair; }
+.site-floor-object { position: absolute; display: grid; place-items: center; overflow: hidden; border: 0; border-radius: var(--ui-radius-control-rounded); background: var(--ui-surface-soft); color: var(--ui-text); user-select: none; }
+.site-floor-canvas[data-editing="true"] .site-floor-object { cursor: move; }
+.site-floor-object[data-selected="true"] { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.site-floor-object:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.site-floor-object[data-disabled="true"] { color: var(--ui-text-muted); }
+.site-floor-object-label .site-label-icon { margin-inline-end: var(--site-space-copy); }
+.site-floor-object-label { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+.site-floor-object-resize { position: absolute; right: var(--site-space-copy); bottom: var(--site-space-copy); display: grid; width: 2rem; height: 2rem; place-items: center; cursor: nwse-resize; color: var(--ui-text-muted); }
+.site-floor-object-resize > svg { width: 1rem; height: 1rem; pointer-events: none; }
+
+/* Shared compact label icons inherit ink and have no decorative tile. */
+.site-label-icon { display: inline-flex; flex: 0 0 auto; width: 1.125rem; height: 1.125rem; vertical-align: middle; color: inherit; }
+.site-label-icon > svg { display: block; width: 100%; height: 100%; }
+
+/* Shared short-name editing retains the standard field and control geometry. */
+.site-inline-name-editor { display: inline-grid; min-width: 0; max-width: 100%; align-items: center; gap: var(--site-space-copy); }
+.site-inline-name-editor[data-editing="true"] { width: 12rem; }
+
+/* Operational maps share the editor geometry; summaries remain bounded and full details open on selection. */
+.site-floor-object[data-summary="true"] { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; padding: var(--site-space-copy); gap: var(--site-space-copy); }
+.site-floor-object-summary { display: grid; gap: 0; width: 100%; min-width: 0; pointer-events: none; }
+.site-floor-object-summary > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-floor-object-summary > [data-order-card="metadata"] { white-space: normal; overflow: visible; text-overflow: clip; }
+.site-floor-object-summary > [data-order-card="products"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+.site-floor-object-summary > [data-order-card="options"] { white-space: nowrap; }
+.site-floor-object-summary > [data-order-card="detail"] { text-decoration: underline; }
+
+
+.site-floor-object[data-summary="true"] > .site-floor-object-label, .site-floor-object-summary { flex: none; }
+
+/* Keep this divider inside the following shape group so wrapping cannot orphan it. */
+.site-button-group-divider {
+  display: block;
+  flex: 0 0 auto;
+  align-self: center;
+  inline-size: 1px;
+  block-size: var(--ui-button-group-divider-height);
+  background: var(--ui-border);
+  pointer-events: none;
+}
+
+/* Edit glyph size belongs to the action, not to a tab or button container. */
+svg.site-edit-icon {
+  width: var(--ui-edit-icon-size);
+  height: var(--ui-edit-icon-size);
+  flex: none;
+  pointer-events: none;
+}
+
+
+/* Connected editing workspace: controls use the same panel inset and rhythm. */
+.site-content-panel[data-layout="canvas"] { padding: 0; gap: 0; overflow: clip; }
+.site-content-panel[data-layout="canvas"] > .site-floor-canvas { border: 0; border-radius: 0; }
+.site-floor-workspace-tools, .site-floor-workspace-footer { display: grid; min-width: 0; gap: var(--site-space-block); padding: var(--site-panel-inset); }
+.site-floor-workspace-tools { border-bottom: 1px solid var(--ui-border); }
+.site-floor-workspace-footer { border-top: 1px solid var(--ui-border); background: var(--ui-surface-soft); }
+.site-floor-workspace-placement { flex: 1 1 28rem; max-inline-size: 44rem; }
+.site-floor-workspace-transfer { display: flex; min-width: 0; flex: 1 1 28rem; max-inline-size: 44rem; align-items: center; gap: var(--site-space-block); }
+.site-floor-workspace-transfer > label { flex: 0 0 auto; }
+.site-floor-workspace-transfer > .site-field-action-row { flex: 1; }
+.site-floor-workspace-actions { margin-inline-start: auto; }
+.site-floor-object-interaction { position: absolute; inset: 0; display: grid; place-items: start; padding: var(--site-space-copy); outline: none; }
+.site-floor-object-interaction > .site-floor-object-label { max-width: 100%; padding-inline-end: calc(var(--ui-control-height-md) + var(--site-space-copy)); }
+.site-floor-object-actions { position: absolute; inset-block-start: var(--site-space-copy); inset-inline-end: var(--site-space-copy); display: flex; cursor: default; }
+.site-floor-object:has(> .site-floor-object-interaction:focus-visible) { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+@media (min-width: 768px) { .site-floor-workspace-tools, .site-floor-workspace-footer { padding: var(--site-panel-inset-wide); } }
+
+/* One reserved row keeps canvas coordinates stable when an object is selected. */
+.site-floor-workspace-selection { display: flex; align-items: center; min-block-size: calc(var(--ui-control-height-header) + var(--site-space-copy) * 2); padding: var(--site-space-copy) var(--site-panel-inset); border-bottom: 1px solid var(--ui-border); overflow-x: auto; }
+.site-floor-workspace-selection > p { margin: 0; white-space: nowrap; }
+/* Categories use stronger shared headings and functional dividers, without cards. */
+.site-control-category-row { display: flex; inline-size: 100%; min-inline-size: max-content; min-block-size: var(--ui-control-height-header); align-items: center; gap: var(--site-space-block); white-space: nowrap; }
+.site-control-category-row > * { flex: 0 0 auto; margin-block: 0; }
+.site-control-category-row > * + * { padding-inline-start: var(--site-space-block); border-inline-start: 1px solid var(--ui-border); }
+.site-control-category { display: flex; min-block-size: var(--ui-control-height-header); align-items: center; gap: var(--site-space-block); }
+.site-control-category > h4 { margin: 0; }
+.site-control-category .site-action-row { flex-wrap: nowrap; }
+@media (min-width: 768px) { .site-floor-workspace-selection { padding-inline: var(--site-panel-inset-wide); } }
+
+.site-order-point-toggles { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--site-space-block); }
+.site-order-point-toggle { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: var(--site-space-copy); }
+.site-order-point-toggle > label { white-space: nowrap; }
+
+
+/* Compact tracks keep a full 44px touch/focus target. */
+.site-switch[data-size="sm"] { --ui-switch-width: 2.25rem; --ui-switch-track-height: 1.25rem; --ui-switch-thumb-size: .75rem; --ui-switch-travel: 1rem; width: var(--ui-control-height-header); }
+.site-registration-row { display: grid; min-width: 0; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--site-space-block); }
+.site-registration-kind, .site-registration-name { display: flex; min-width: 0; align-items: center; gap: var(--site-space-copy); white-space: nowrap; }
+.site-registration-name > input { min-width: 0; width: 100%; }
+@media (max-width: 639px) { .site-registration-row { grid-template-columns: minmax(0, 1fr); } .site-registration-kind > select { flex: 1; } }
+.site-floor-workspace-canvas { position: relative; min-width: 0; }
+.site-floor-workspace-canvas > .site-floor-canvas { border: 0; border-radius: 0; }
+.site-floor-canvas-actions { position: absolute; inset-block-start: var(--site-panel-inset); inset-inline-end: var(--site-panel-inset); z-index: 1; }
+.site-floor-object-management { position: absolute; inset-block-end: var(--site-space-copy); inset-inline-start: var(--site-space-copy); cursor: default; }
+
+/* Mobile control surfaces keep reading/control sizes and use compact shared inset. */
+@media (max-width: 767px) {
+  .site-floor-workspace-tools, .site-floor-workspace-footer { padding: var(--site-panel-inset-compact); }
+  .site-floor-workspace-transfer { display: grid; gap: var(--site-space-copy); }
+}
+
+/* Read-only order maps become equal readable cards on phones; saved coordinates stay intact. */
+@media (max-width: 767px) {
+  .site-floor-canvas[data-order-cards="true"] { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: var(--site-space-block); padding: var(--site-panel-inset-compact); aspect-ratio: auto !important; }
+  .site-floor-canvas[data-order-cards="true"] > .site-floor-object { position: relative; inset: auto !important; width: auto !important; height: auto !important; }
+}
+@media (min-width: 640px) and (max-width: 767px) {
+  .site-floor-canvas[data-order-cards="true"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

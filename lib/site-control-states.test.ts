@@ -213,3 +213,120 @@ test("tab hierarchy keeps service navigation, embedded catalog lists and notific
     assert.match(read(`app/${route}/page.tsx`), /<h1 className="type-page-title"/);
   }
 });
+
+test("문서형은 기존 영역형을 유지하며 추가 행동을 선택 탭과 구분한다", async () => {
+  const { createElement: h } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { Tabs, TabsList, TabsTrigger, TabsAction } = await import("../app/components/ui/tabs");
+  const old = renderToStaticMarkup(h(Tabs, { purpose: "section", defaultValue: "first" }, h(TabsList, { "aria-label": "기존 영역" }, h(TabsTrigger, { value: "first" }, "첫 영역"))));
+  assert.match(old, /class="site-area-tabs/); assert.doesNotMatch(old, /site-document-tabs/);
+  const html = renderToStaticMarkup(h(Tabs, { purpose: "section", appearance: "document", defaultValue: "first" },
+    h(TabsList, { "aria-label": "룸", action: h(TabsAction, null, "룸 추가") }, h(TabsTrigger, { value: "first", accessory: h("button", { type: "button", "aria-label": "이름 수정" }, "연필") }, "룸 1"))));
+  assert.match(html, /aria-selected="true"/); assert.match(html, /site-document-tabs/);
+  const actions = html.split("<button").slice(1).map(part => part.split("</button>")[0]);
+  assert.equal(actions.length, 3);
+  const add = actions.find(part => part.includes("룸 추가"))!;
+  assert.match(add, /type="button"/); assert.doesNotMatch(add, /role="tab"|data-slot="tabs-trigger"/);
+  const edit = actions.find(part => part.includes("이름 수정"))!;
+  assert.doesNotMatch(edit, /role="tab"|data-slot="tabs-trigger"/);
+});
+
+
+test("only edit pencils share the small glyph size, independent of tabs and without shrinking controls", () => {
+  assert.match(css, /--ui-edit-icon-size: 1rem;/);
+  assert.match(css, /svg\.site-edit-icon \{[^}]*width: var\(--ui-edit-icon-size\);[^}]*height: var\(--ui-edit-icon-size\);/);
+  assert.doesNotMatch(tabCss, /--site-tab-icon-size|\[data-slot="tabs-trigger"\] svg/);
+  assert.match(read("app/components/ui/edit-icon.tsx"), /<Pencil className="site-edit-icon" aria-hidden="true"/);
+  for (const file of ["app/components/ui/inline-name-editor.tsx", "components/design-system/ManagementTableExamples.tsx"]) {
+    assert.match(read(file), /<EditIcon \/>/);
+    assert.doesNotMatch(read(file), /<Pencil\b/);
+  }
+  assert.match(read("app/components/ui/tabs.tsx"), /className="site-document-tab-accessory">\{accessory\}/);
+  assert.match(read("app/components/ui/inline-name-editor.tsx"), /iconOnly \? "site-button site-button-ghost site-button-icon"/);
+  const iconBox = css.match(/\.site-button-icon \{([^}]+)\}/)![1];
+  for (const dimension of ["width", "height", "min-width"]) assert.match(iconBox, new RegExp(`${dimension}: var\\(--ui-control-height-md\\);`));
+});
+
+
+test("opaque disabled actions retain a functional edge on matching backgrounds without changing disabled behavior", () => {
+  assert.match(css, /--ui-button-boundary: var\(--ui-border\);/);
+  assert.match(css, /\.site-button-secondary \{[^}]*border-color: var\(--ui-button-boundary\);/);
+  assert.match(css, /\.site-button:is\(:disabled, \[aria-disabled="true"\]\):not\(\.site-button-ghost, \.site-button-danger-ghost, \.site-button-link\) \{\s*border-color: var\(--ui-button-boundary\);\s*\}/);
+  const gallery = read("components/design-system/ControlStateExamples.tsx");
+  assert.match(gallery, /id="button-surface-boundaries"/);
+  assert.match(gallery, /<fieldset disabled className="site-form-row" data-alignment="center"/);
+  assert.match(gallery, /<Button variant="outline">이동<\/Button>/);
+});
+
+
+test("editable floor objects keep their selection surface and X actions as separate interactive siblings", async () => {
+  const { FloorPlanObject, FloorPlanWorkspace } = await import("../app/components/ui/floor-plan-canvas");
+  const item = createElement(FloorPlanObject, { rect: { x: 4, y: 4, width: 20, height: 16 }, label: "테이블 1", editing: true, actions: createElement("button", { type: "button", "aria-label": "테이블 1 배치 해제" }, "X") });
+  const html = renderToStaticMarkup(item);
+  assert.match(html, /class="site-floor-object-interaction"/);
+  assert.match(html, /<\/div><div class="site-floor-object-actions"><button/);
+  assert.equal((html.match(/role="button"/g) ?? []).length, 1);
+  assert.match(html, /data-resize-handle/);
+  assert.match(html, /lucide-move-diagonal-2/);
+  const readonly = renderToStaticMarkup(createElement(FloorPlanObject, { rect: { x: 4, y: 4, width: 20, height: 16 }, label: "테이블 1" }));
+  assert.doesNotMatch(readonly, /site-floor-object-actions|site-floor-object-interaction/);
+  const workspace = renderToStaticMarkup(createElement(FloorPlanWorkspace, { tools: "도구", selection: "선택 항목 정보", footer: "이동·저장" }, item));
+  assert.match(workspace, /data-layout="canvas"/);
+  assert.ok(workspace.indexOf("도구") < workspace.indexOf("선택 항목 정보"));
+  assert.ok(workspace.indexOf("선택 항목 정보") < workspace.indexOf("테이블 1"));
+  assert.ok(workspace.indexOf("테이블 1") < workspace.indexOf("이동·저장"));
+});
+
+
+test("리스트와 배치도는 동일한 기기별 Switch와 연결 팝업 진입을 공유한다", async () => {
+  const { OrderPointFeatureControls, OrderPointSelectionDetails, OrderPointConnectionControl } = await import("../components/mypage/OrderPointControls");
+  const point = { id: "point", label: "창가", status: "active" as const, kind: "table" as const, policyAvailable: true, policy: { terminalOrderEnabled: true, customerOrderEnabled: false, terminalCallEnabled: false, customerCallEnabled: true } };
+  const onUpdate = async () => ({status: "success" as const, message: "예시"}), onConnect = () => {};
+  const connectionState = {available: true, connections: [{tableId: point.id, device: null}]};
+  for (const feature of ["orders", "calls"] as const) {
+    const html = renderToStaticMarkup(createElement(OrderPointFeatureControls, { menuSiteId: "store", point, feature, connectionState, onUpdate }));
+    assert.equal((html.match(/role="switch"/g) ?? []).length, 2);
+    assert.equal((html.match(/aria-checked="true"/g) ?? []).length, 1);
+    assert.match(html, /태블릿/); assert.match(html, /모바일/);
+    assert.doesNotMatch(html, />(?:ON|OFF)<|설정<|href=/);
+    assert.equal((html.match(/data-size="sm"/g) ?? []).length, 2);
+  }
+  const kiosk = renderToStaticMarkup(createElement(OrderPointFeatureControls, { menuSiteId: "store", point: {...point, kind: "kiosk"}, feature: "orders", connectionState, onUpdate }));
+  assert.equal((kiosk.match(/role="switch"/g) ?? []).length, 1); assert.doesNotMatch(kiosk, /모바일/);
+  for (const override of [{ policyAvailable: false }, { status: "disabled" as const }]) {
+    const html = renderToStaticMarkup(createElement(OrderPointFeatureControls, { menuSiteId: "store", point: {...point, ...override}, feature: "orders", onUpdate }));
+    assert.doesNotMatch(html, /aria-checked="true"/);
+    if ("policyAvailable" in override) assert.match(html, /확인 필요/);
+    assert.doesNotMatch(html, /운영 재개|기존 사용 중지/);
+  }
+  const selected = renderToStaticMarkup(createElement(OrderPointSelectionDetails, { menuSiteId: "store", point, connectionState: {available: true, connections: []}, disabled: false, onUpdate, onConnect }));
+  assert.equal((selected.match(/role="switch"/g) ?? []).length, 4);
+  assert.doesNotMatch(selected, /보관|운영 재개/);
+  for (const [state, text] of [[{available: true, connections: []}, "연결하기"], [{available: false, connections: []}, "연결 확인"], [{available: true, connections: [{tableId: "point", device: null}, {tableId: "point", device: null}]}, "연결 관리"]] as const) {
+    const html = renderToStaticMarkup(createElement(OrderPointConnectionControl, { point, state: { ...state, connections: [...state.connections] }, onConnect }));
+    if (state.available && !state.connections.length) { assert.match(html, /해당 없음/); assert.match(html, /aria-label="창가 기기 연결 안내"/); assert.doesNotMatch(html, /창가 연결하기/); }
+    else assert.match(html, new RegExp(`창가 ${text}`));
+    assert.doesNotMatch(html, /href=/);
+  }
+  const manager = read("app/mypage/menus/[menuId]/tables/MenuTableManager.tsx");
+  assert.equal((manager.match(/<OrderPointConnectionDialog /g) ?? []).length, 1);
+  assert.match(manager, /<TableHead>주문<\/TableHead>/); assert.match(manager, /<TableHead>호출<\/TableHead>/);
+  const editor = read("components/mypage/floor-plan/FloorPlanEditor.tsx");
+  assert.doesNotMatch(editor, /사각형 그리기|setDrawing|사각형을 선택하면/);
+  assert.match(editor, /테이블·키오스크 영역을 선택하면/);
+  assert.match(editor, /managementActions=\{selected\?\.pointId[^\n]*renderSelectedActions/);
+  assert.match(editor, /마지막으로 저장한 배치로 되돌립니다/);
+  assert.doesNotMatch(read("app/mypage/menus/[menuId]/tables/actions.ts"), /intent === "resume"|export async function updateOrderPointStatus/);
+});
+
+
+test("등록은 룸이 있을 때만 활성화하고 취소를 제공하지 않는다", async () => {
+  const { default: Registration } = await import("../components/mypage/OrderPointRegistrationForm");
+  for (const roomReady of [false, true]) {
+    const html = renderToStaticMarkup(createElement(Registration, { menuSiteId: "example", kind: "table", onKindChange: () => {}, name: "1번 테이블", onNameChange: () => {}, roomReady, kioskAvailable: true, action: () => {} }));
+    assert.doesNotMatch(html, />취소</);
+    assert.equal((html.match(/disabled=""/g) ?? []).length, roomReady ? 0 : 3);
+    if (!roomReady) assert.match(html, /룸을 먼저 추가/);
+  }
+
+});

@@ -3,18 +3,51 @@
 import * as React from "react";
 
 import { cn } from "./utils";
+import { getSiteTableLayout, type SiteTableColumn } from "@/lib/site-table";
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+type TableProps = React.ComponentProps<"table"> & { variant?: "default"; label?: never; columns?: never }
+  | Omit<React.ComponentProps<"table">, "className" | "style"> & { variant: "management"; label: string; columns?: readonly SiteTableColumn[]; className?: never; style?: never };
+
+function Table({ className, style, variant = "default", label, columns, children, ...props }: TableProps) {
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const [overflowRight, setOverflowRight] = React.useState(false);
+  React.useEffect(() => {
+    const viewport = scrollRef.current;
+    const table = viewport?.querySelector("table");
+    if (!viewport || !table) return;
+    let active = true;
+    const measure = () => {
+      if (active) setOverflowRight(viewport.clientWidth > 0 && table.getBoundingClientRect().right > viewport.getBoundingClientRect().right + 1);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport); observer.observe(table);
+    viewport.addEventListener("scroll", measure, { passive: true });
+    void document.fonts.ready.then(measure);
+    return () => { active = false; observer.disconnect(); viewport.removeEventListener("scroll", measure); };
+  }, [children]);
+  const layout = columns?.length ? getSiteTableLayout(columns) : null;
+  const items = layout ? React.Children.toArray(children) : [];
+  const isCaption = (child: React.ReactNode) => React.isValidElement(child) && child.type === TableCaption;
   return (
     <div
+      ref={scrollRef}
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      data-overflow-right={overflowRight || undefined}
+      className={cn("site-table-overflow relative w-full overflow-x-auto", variant === "management" && "site-table-scroll")}
+      role={variant === "management" ? "region" : undefined}
+      aria-label={variant === "management" ? label : undefined}
+      tabIndex={variant === "management" ? 0 : undefined}
     >
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-copy", className)}
+        data-layout={layout ? "columns" : undefined}
+        className={cn("w-full caption-bottom text-copy", variant === "management" && "site-management-table type-body-sm", className)}
+        style={layout ? { "--site-table-min-width": `${layout.minWidthRem}rem` } as React.CSSProperties : style}
         {...props}
-      />
+      >
+        {layout ? <>{items.filter(isCaption)}<colgroup>{layout.widths.map((width, index) => <col key={index} style={{ width: `${width}%` }} />)}</colgroup>{items.filter(child => !isCaption(child))}</> : children}
+      </table>
     </div>
   );
 }
@@ -65,10 +98,12 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   );
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+function TableHead({ className, scope = "col", align = "start", ...props }: Omit<React.ComponentProps<"th">, "align"> & { align?: "start" | "center" | "end" }) {
   return (
     <th
       data-slot="table-head"
+      data-align={align}
+      scope={scope}
       className={cn(
         "text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className,
@@ -78,10 +113,13 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   );
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+function TableCell({ className, primary = false, nowrap = false, align = "start", ...props }: Omit<React.ComponentProps<"td">, "align"> & { primary?: boolean; nowrap?: boolean; align?: "start" | "center" | "end" }) {
   return (
     <td
       data-slot="table-cell"
+      data-cell={primary ? "primary" : undefined}
+      data-nowrap={nowrap || undefined}
+      data-align={align}
       className={cn(
         "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className,

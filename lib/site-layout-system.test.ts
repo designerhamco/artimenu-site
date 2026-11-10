@@ -44,7 +44,8 @@ test("주요 공개·인증·고객지원 화면은 공통 페이지 간격을 �
 test("마이페이지 본체는 공통 카드·탭·피드백 표면을 사용한다", () => {
   const source = readSource("../app/mypage/page.tsx");
 
-  assert.match(source, /site-gutter site-page-spacing-compact/);
+  assert.match(source, /<AccountPageContent sidebar=/);
+  assert.match(readSource("../components/mypage/AccountPageContent.tsx"), /className="site-container"/);
   assert.match(source, /<NavigationTabs label="내 메뉴판 탭"/);
   assert.match(source, /site-notice site-notice-success/);
   assert.match(source, /site-notice site-notice-warning/);
@@ -70,7 +71,7 @@ test("활성 메뉴판 관리 화면은 공통 여백과 무그림자 표면을 
     "../components/mypage/StoreOperationsShell.tsx",
   ]) {
     const source = readSource(path);
-    assert.match(source, /site-card|site-page-spacing-compact/);
+    assert.match(source, /<SitePage\b|site-card|site-page-spacing-compact/);
     assert.doesNotMatch(source, /shadow-(?:sm|md|lg|xl|2xl)/);
   }
 });
@@ -156,6 +157,8 @@ test("content layout examples and documented spacing match the canonical token c
     ["--site-space-title-copy", "--site-space-title-copy"],
     ["--site-space-block", "--site-space-block"],
     ["--site-space-copy", "--site-space-copy"],
+    ["--site-space-group", "--site-space-group"],
+    ["--site-space-copy", "--site-space-copy"],
     ["--site-space-copy", "--site-space-copy"],
   ];
   assert.equal(SITE_CONTENT_COMPOSITION.length, tokens.length);
@@ -164,4 +167,15 @@ test("content layout examples and documented spacing match the canonical token c
     assert.equal(item.wide, resolvePx(tokens[index][1]), item.role);
   });
   assert.match(readSource("../components/design-system/SiteSpacingRules.tsx"), /SITE_CONTENT_COMPOSITION.map/);
+});
+
+
+test("adjacent controls opt into center alignment while labeled forms and mobile stacking retain their defaults", () => {
+  const spacing = readSource("../styles/site-spacing.css");
+  assert.match(spacing, /\.site-form-row \{[^}]*flex-direction: column;[^}]*align-items: stretch;/);
+  assert.match(spacing, /@media \(min-width: 640px\) \{\s*\.site-form-row \{ flex-direction: row; align-items: flex-end; \}\s*\.site-form-row\[data-alignment="center"\] \{ align-items: center; \}/);
+  const editor = readSource("../components/mypage/floor-plan/FloorPlanEditor.tsx");
+  assert.match(editor, /className="site-floor-workspace-placement"><FieldActionRow field=/);
+  assert.match(readSource("../components/design-system/SiteSpacingRules.tsx"), /htmlFor="control-row-address"/);
+  assert.match(readSource("../components/design-system/SiteSpacingRules.tsx"), /data-alignment="center"/);
 });

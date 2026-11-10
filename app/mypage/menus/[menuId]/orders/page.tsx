@@ -1,3 +1,5 @@
+import type { OrderHistorySearch } from "@/lib/order-history-query";
+import { loadOperationsFloorPlan } from "@/lib/server/operations-floor-plan-service";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
@@ -22,17 +24,19 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function OrderDashboardPage({
-  params,
+  params, searchParams,
 }: {
   params: Promise<{ menuId: string }>;
+  searchParams: Promise<OrderHistorySearch>;
 }) {
   if (!isStoreOperationsAvailable()) redirect("/mypage?tab=menus");
 
   const { menuId } = await params;
+  const query=await searchParams;
   let data;
 
   try {
-    data = await listOrderDashboard(menuId);
+    data = await listOrderDashboard(menuId,query);
   } catch (error) {
     if (error instanceof MenuSiteAccessError) {
       if (error.code === "AUTH_REQUIRED") {
@@ -58,19 +62,19 @@ export default async function OrderDashboardPage({
     redirect("/mypage/operations");
   }
 
+  const floorPlan = await loadOperationsFloorPlan(menuId, "orders");
+
   return (
     <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="orders">
-      <div className="space-y-8">
-        <header>
-          <p className="text-support font-medium uppercase tracking-[0.18em] text-emerald-700">{data.menuSite.name}</p>
-          <h2 className="type-subsection-title mt-2">주문관리</h2>
-          <p className="mt-3 max-w-3xl break-keep text-copy font-medium leading-relaxed text-zinc-500">
-            접수부터 제공까지의 상태와 외부 카드 단말기·현금 결제 완료를 관리합니다. ArtiMenu는 이 후불 흐름에서 카드 승인을 수행하지 않습니다.
-          </p>
+      <div className="site-stack-content">
+        <header className="site-stack-title">
+          <p className="type-label site-copy-muted">{data.menuSite.name}</p>
+          <h2 className="type-subsection-title">주문관리</h2>
+          <p className="type-body-sm site-copy-muted" data-copy-purpose="essential">ArtiMenu는 이 후불 흐름에서 카드 승인을 수행하지 않습니다.</p>
         </header>
 
-        <OperationFeatureNavigation menuId={menuId} feature="orders" settings={false} historyAvailable={selectedSite.operationAccess.orders} canConfigure={selectedSite.isOwner} canManageDevices={selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage")} />
-        <OrderDashboard menuSiteId={data.menuSite.id} menuSiteName={data.menuSite.name} orders={data.orders} permissions={data.permissions} />
+        <OperationFeatureNavigation menuId={menuId} feature="orders" settings={false} orderHistory={data.view?.kind === "history"} historyAvailable={selectedSite.operationAccess.orders} canConfigure={selectedSite.isOwner} canManageDevices={selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage")} />
+        <OrderDashboard floorPlan={floorPlan} menuSiteId={data.menuSite.id} menuSiteName={data.menuSite.name} orders={data.orders} view={data.view} permissions={data.permissions} />
       </div>
     </StoreOperationsShell>
   );

@@ -7,8 +7,8 @@ import { MenuSiteAccessError } from "./menu-site-permissions";
 
 const menuId = "11111111-1111-4111-8111-111111111111";
 
-function loadPage(section: "tables" | "qr", context: () => Promise<unknown>) {
-  const source = readFileSync(new URL(`../app/mypage/menus/[menuId]/${section}/page.tsx`, import.meta.url), "utf8");
+function loadPage(section: "tables" | "kiosks" | "qr", context: () => Promise<unknown>) {
+  const source = readFileSync(new URL(section === "qr" ? "../app/mypage/menus/[menuId]/qr/page.tsx" : "../components/mypage/OrderPointManagementPage.tsx", import.meta.url), "utf8");
   const output = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
@@ -41,7 +41,10 @@ function loadPage(section: "tables" | "qr", context: () => Promise<unknown>) {
     "@/lib/server/menu-qr-management-service": {
       async getMenuQrManagementPageData() { privateReads++; throw new Error("Unexpected QR read"); },
     },
-    "./MenuTableManager": {},
+    "@/lib/server/menu-floor-plan-service": { async loadMenuFloorPlan() { privateReads++; throw new Error("Unexpected floor-plan read"); } },
+    "@/lib/menu-floor-plan": {},
+    "@/app/mypage/menus/[menuId]/tables/floor-plan-actions": {},
+    "@/app/mypage/menus/[menuId]/tables/MenuTableManager": {},
     "./MenuTableQrManager": {},
   };
   new Function("require", "module", "exports", output)((name: string) => {
@@ -49,7 +52,7 @@ function loadPage(section: "tables" | "qr", context: () => Promise<unknown>) {
     return dependencies[name];
   }, loaded, loaded.exports);
   return {
-    run: (loaded.exports as { default: (props: { params: Promise<{ menuId: string }> }) => Promise<unknown> }).default,
+    run: (props: { params: Promise<{ menuId: string }> }) => (loaded.exports as { default: (props: { params: Promise<{ menuId: string }>; kind?: string }) => Promise<unknown> }).default({ ...props, kind: section === "kiosks" ? "kiosk" : "table" }),
     getPrivateReads: () => privateReads,
   };
 }
@@ -80,3 +83,12 @@ for (const section of ["tables", "qr"] as const) {
     assert.equal(page.getPrivateReads(), 0);
   });
 }
+
+// The old URL resolves before private reads, then the canonical page applies the normal gate.
+test("기존 키오스크 진입은 비공개 데이터를 읽지 않고 통합 경로로 연결한다", async () => {
+  const page = loadPage("kiosks", async () => { throw new Error("Legacy redirect must not read context"); });
+  await assert.rejects(page.run({ params: Promise.resolve({ menuId }) }), (error: unknown) => {
+    assert.deepEqual(error, { redirect: `/mypage/menus/${menuId}/tables` }); return true;
+  });
+  assert.equal(page.getPrivateReads(), 0);
+});

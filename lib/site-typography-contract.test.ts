@@ -144,10 +144,11 @@ test("마이페이지와 편집·운영 화면은 동일한 관리 화면 타이
   }
 });
 
-test("인증 화면은 페이지 소개보다 계정 보조 링크를 작게 표시한다", () => {
+test("인증 화면은 제목만 허용하며 계정 보조 링크는 기존 읽기 역할을 유지한다", () => {
   for (const route of ["sign-in", "sign-up", "forgot-password", "find-account", "reset-password", "auth/recovery"]) {
     const source = readFileSync(join(appRoot, route, "page.tsx"), "utf8");
-    assert.match(source, /<div className="site-auth-header">[\s\S]*?<h1 className="type-page-title"[\s\S]*?<p className="type-page-description /);
+    assert.match(source, /<div className="site-auth-header">[\s\S]*?<h1 className="type-page-title"/);
+    if (route === "find-account") assert.match(source, /<p className="type-page-description /);
   }
 
   const signInSource = readFileSync(join(appRoot, "sign-in/page.tsx"), "utf8");
@@ -170,7 +171,7 @@ test("디자인 시스템은 글자 역할 이름과 화면 예시를 같은 계
   assert.doesNotMatch(typographySource, /\.type-body-lg,\s*\n\.site-body\s*\{/);
 });
 
-test("일반 페이지의 h1 바로 아래 설명은 화면 종류와 무관하게 같은 역할을 쓴다", () => {
+test("일반 페이지는 공통 제목을 쓰며 필요한 설명만 같은 읽기 역할을 쓴다", () => {
   const pageDescriptionFiles = [
     "sign-in/page.tsx",
     "templates/page.tsx",
@@ -193,7 +194,7 @@ test("일반 페이지의 h1 바로 아래 설명은 화면 종류와 무관하�
     const source = readFileSync(join(appRoot, route), "utf8");
     assert.match(
       source,
-      /<SitePage(?:Header)?\b|<h1 className="type-page-title[^\"]*"[\s\S]{0,320}?<p className="type-page-description/,
+      /<SitePage(?:Header)?\b|<h1 className="type-page-title[^\"]*"/,
       `${route}의 페이지 제목 설명이 공통 역할을 사용하지 않습니다.`,
     );
   }
@@ -210,14 +211,14 @@ test("일반 페이지의 h1 바로 아래 설명은 화면 종류와 무관하�
   assert.match(detailSource, /<h1 className="type-page-title"[\s\S]{0,180}?type-page-description/);
 });
 
-test("마이페이지와 매장 운영의 최상위 설명은 관리 영역 안에서도 기능 설명 크기를 유지한다", () => {
-  const mypageSource = readFileSync(join(appRoot, "mypage/page.tsx"), "utf8");
-  const staffSource = readFileSync(join(appRoot, "mypage/staff/page.tsx"), "utf8");
+test("마이페이지와 직원 관리는 같은 제목 경계를 사용하고 매장 운영은 공통 헤더를 유지한다", () => {
+  const accountShell = readFileSync(join(componentsRoot, "mypage/AccountPageContent.tsx"), "utf8");
+  assert.match(accountShell, /<SitePageHeader title="마이페이지" align="start"/);
+  for (const path of ["mypage/page.tsx", "mypage/staff/page.tsx"]) {
+    assert.match(readFileSync(join(appRoot, path), "utf8"), /<AccountPageContent sidebar=/);
+  }
   const operationsShellSource = readFileSync(join(componentsRoot, "mypage/StoreOperationsShell.tsx"), "utf8");
-
-  assert.match(mypageSource, /<SitePage(?:Header)?\b|<h1 className="type-page-title"[\s\S]*?<p className="type-page-description/);
-  assert.match(staffSource, /<SitePage(?:Header)?\b|<h1 className="type-page-title[^\"]*"[\s\S]*?<p className="type-page-description/);
-  assert.match(operationsShellSource, /<SitePage(?:Header)?\b|<h1 className="type-page-title"[\s\S]*?<p className="type-page-description/);
+  assert.match(operationsShellSource, /<SitePage(?:Header)?\b/);
 });
 
 test("활성 사이트 UI의 h1부터 h6까지 승인된 의미 기반 타이포 역할만 사용한다", () => {

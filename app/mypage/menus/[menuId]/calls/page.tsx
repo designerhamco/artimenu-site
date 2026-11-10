@@ -1,3 +1,4 @@
+import { loadOperationsFloorPlan } from "@/lib/server/operations-floor-plan-service";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
@@ -57,18 +58,17 @@ export default async function CallDashboardPage({
     redirect("/mypage/operations");
   }
 
+  const floorPlan = await loadOperationsFloorPlan(menuId, "calls");
+
   return (
     <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="calls">
-      <div className="space-y-8">
-        <header>
-          <p className="type-label text-zinc-500">{data.menuSite.name}</p>
-          <h2 className="type-subsection-title mt-2">호출관리</h2>
-          <p className="type-body-sm mt-3 max-w-3xl break-keep text-zinc-500">
-            테이블의 직원 호출을 접수 확인하고 완료합니다. 손님이 취소한 호출과 완료 이력도 함께 확인할 수 있습니다.
-          </p>
+      <div className="site-stack-content">
+        <header className="site-stack-title">
+          <p className="type-label site-copy-muted">{data.menuSite.name}</p>
+          <h2 className="type-subsection-title">호출관리</h2>
         </header>
         <OperationFeatureNavigation menuId={menuId} feature="calls" settings={false} historyAvailable={selectedSite.operationAccess.calls} canConfigure />
-        <CallDashboard menuSiteId={data.menuSite.id} calls={data.calls} />
+        <CallDashboard floorPlan={floorPlan} menuSiteId={data.menuSite.id} calls={data.calls} />
       </div>
     </StoreOperationsShell>
   );

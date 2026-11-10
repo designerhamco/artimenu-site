@@ -23,7 +23,7 @@
     "qa:authenticated-surfaces": "node --env-file-if-exists=.env.qa.local scripts/qa-authenticated-surfaces.mjs",
     "supabase:types": "node scripts/generate-supabase-types.mjs",
     "seed:display-qa": "node --env-file=.env.local scripts/seed-display-qa-menu-site.mjs",
-    "check:site-ui": "npm run check:site-system && node --import ./scripts/register-test-css.mjs --import tsx --test lib/site-system-contract.test.ts lib/site-typography-contract.test.ts lib/site-layout-system.test.ts lib/site-control-states.test.ts lib/site-switch-contrast.test.ts lib/indicator-icon-surface.test.ts lib/public-design-system.test.ts lib/public-accessibility-contrast.test.ts lib/menu-preview-fit.test.ts lib/menu-preview-devices.test.ts lib/saved-menu-preview.test.ts",
+    "check:site-ui": "npm run check:site-system && node --import ./scripts/register-test-css.mjs --import tsx --test lib/site-system-contract.test.ts lib/account-surface-system.test.ts lib/site-copy-policy.test.ts lib/site-typography-contract.test.ts lib/site-layout-system.test.ts lib/site-table.test.ts lib/site-control-states.test.ts lib/site-switch-contrast.test.ts lib/indicator-icon-surface.test.ts lib/public-design-system.test.ts lib/public-accessibility-contrast.test.ts lib/menu-preview-fit.test.ts lib/menu-preview-devices.test.ts lib/saved-menu-preview.test.ts",
     "prebuild": "npm run check:site-ui",
     "prebuild:turbo": "npm run check:site-ui",
     "prebuild:debug-memory": "npm run check:site-ui",
