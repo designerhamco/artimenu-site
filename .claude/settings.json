@@ -21,7 +21,7 @@
       "Bash(npm run build)"
     ],
     "ask": [
-      "Bash(npm ci)",
+      "Bash(npm ci *)",
       "Bash(npm install *)",
       "Bash(npm uninstall *)",
       "Bash(npm update *)",

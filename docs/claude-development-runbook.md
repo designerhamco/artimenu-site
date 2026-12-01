@@ -23,9 +23,14 @@ git clone --branch tablescene-next \
   https://github.com/designerhamco/tablescene-menu-site2.git \
   tablescene-next-claude
 cd tablescene-next-claude
-npm ci
+npm ci --legacy-peer-deps
 claude --permission-mode plan
 ```
+
+현재 `react-day-picker@8.10.1`의 선언된 peer 범위가 React 19를 포함하지 않아
+npm 11의 깨끗한 `npm ci`는 `ERESOLVE`로 중단된다. 의존성 버전을 임의로
+바꾸거나 `--force`를 사용하지 말고, 잠금파일을 그대로 설치하는 위 명령을
+사용한다. 이 예외는 `react-day-picker` 호환 버전 전환을 별도 검증한 뒤 제거한다.
 
 Claude Code를 처음 설치하는 경우에는 공식 설치 명령과 최신 요구사항을
 [Claude Code 공식 문서](https://code.claude.com/docs/en/overview)에서 다시

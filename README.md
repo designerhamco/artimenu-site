@@ -24,13 +24,18 @@
 ## 로컬 개발 시작
 
 ```bash
-npm ci
+npm ci --legacy-peer-deps
 npm run dev
 ```
 
 브라우저에서 [http://localhost:3000](http://localhost:3000)을 엽니다. 실제 값은
 `.env.example`의 설명을 참고해 커밋되지 않는 `.env.local`에 필요한 항목만
 설정합니다. Production 비밀값은 일반 로컬 개발에 사용하지 않습니다.
+
+현재 `react-day-picker@8.10.1`의 peer 선언이 React 19를 포함하지 않아 npm 11의
+일반 `npm ci`는 `ERESOLVE`로 중단됩니다. `--force`로 새 의존성 해석을 만들지
+말고 위 명령으로 `package-lock.json`을 그대로 설치합니다. 라이브러리 호환 버전
+전환은 별도 작업에서 검증합니다.
 
 ## 변경 검증
 
