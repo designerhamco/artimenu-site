@@ -160,6 +160,7 @@ import { Badge } from "@/app/components/ui/badge";
 import { AmCard, AmField, AmInput, AmTextarea } from "@/components/renewal";
 import AmSwitchField from "@/components/renewal/AmSwitchField";
 import AmEditorHeader from "@/components/renewal/AmEditorHeader";
+import AmEditorShell from "@/components/renewal/AmEditorShell";
 
 type MenuSite = Pick<
   Database["public"]["Tables"]["menu_sites"]["Row"],
@@ -2321,6 +2322,46 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     />
   );
 
+  const renewedStepIndex = visibleEditorTabs.findIndex((item) => item.key === activeTab);
+  const renewedNextStep = renewedStepIndex >= 0 ? visibleEditorTabs.slice(renewedStepIndex + 1).find((item) => !item.disabledReason) : undefined;
+  const renewedShell = renewedEditorTab ? (
+    <AmEditorShell
+      name={site.name}
+      status={{ label: headerStatusLabel, tone: headerStatusTone }}
+      meta={`베이직 · ${templateDisplayName}${staffRoleLabel ? ` · 직원 · ${staffRoleLabel}` : ""}`}
+      address={publicUrl}
+      copyButton={<PublicAddressCopyButton url={publicUrl} appearance="renewal" />}
+      preview={canPreview ? { href: previewUrl } : { disabledReason: "미리보기를 사용할 수 없는 상태입니다." }}
+      publicMenu={canViewPublic ? { href: publicUrl } : { disabledReason: "공개 중인 활성 메뉴판에서만 사용할 수 있습니다." }}
+      qr={canViewPublic && canDownloadQr ? { href: qrDownloadUrl } : canViewPublic ? null : { disabledReason: "공개 중인 메뉴판에서만 QR을 다운로드할 수 있습니다." }}
+      importMenu={accessContext.isOwner && site.status === "draft" && !isReadOnly ? { href: `/mypage/menus/${site.id}/import` } : accessContext.isOwner ? { disabledReason: "편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있습니다." } : null}
+      credit={accessContext.isOwner && accessState?.canUseAi ? (
+        <AiCreditRechargePanel
+          menuSiteId={site.id}
+          menuName={site.name}
+          userId={user.id}
+          userEmail={user.email}
+          storeId={portOneConfig.storeId ?? undefined}
+          channelKey={portOneConfig.channelKey ?? undefined}
+          initialBalance={aiCreditBalance}
+          link
+        />
+      ) : undefined}
+      notices={editorNotices}
+      steps={visibleEditorTabs.map((item) => ({
+        label: item.status === "todo" ? `${item.label} (준비 중)` : item.label,
+        href: `/mypage/menus/${menuId}/edit?tab=${item.key}`,
+        active: activeTab === item.key,
+        disabledReason: item.disabledReason,
+      }))}
+      next={renewedNextStep ? { label: renewedNextStep.label, href: `/mypage/menus/${menuId}/edit?tab=${renewedNextStep.key}` } : undefined}
+    >
+      <div className={isReadOnly ? "pointer-events-none opacity-60" : undefined} aria-disabled={isReadOnly || undefined}>
+        {activeTab === "basic" ? basicInfoForm : basicCoverForm}
+      </div>
+    </AmEditorShell>
+  ) : null;
+
   return (
     <>
       <OfficialSiteNavbar />
@@ -2328,6 +2369,9 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
         <MenuEditorScrollRestoration menuId={menuId} />
         <MenuEditorToastBridge message={bannerMessage} error={finalSaveError} description={saveToastDescription} />
         <div className="site-container">
+        {renewedEditorTab ? (
+          <CafeAStarterResetProvider menuId={site.id}>{renewedShell}</CafeAStarterResetProvider>
+        ) : (<>
         {useBasicEditorLayout ? basicEditorHeader : (
         <header className="site-editor-workspace-header site-stack-block">
           <SiteBreadcrumb items={[{ label: "마이페이지", href: "/mypage" }, { label: "내 메뉴판", href: "/mypage?tab=menus" }, { label: "메뉴판 편집" }]} />
@@ -3059,6 +3103,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
         </div>
         </div>
         </CafeAStarterResetProvider>
+        </>)}
         </div>
       </main>
       {!useBasicEditorLayout && <Footer />}
