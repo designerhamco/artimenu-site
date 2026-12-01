@@ -3058,7 +3058,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
         </CafeAStarterResetProvider>
         </div>
       </main>
-      <Footer />
+      {!useBasicEditorLayout && <Footer />}
     </>
   );
 }
