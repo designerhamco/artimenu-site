@@ -2,7 +2,10 @@ import SiteBreadcrumb from "@/components/layout/SiteBreadcrumb";
 import { readPreviewDesign, serializePreviewDesign } from "@/lib/menu-preview-design";
 import { getMenuItemImageVisibility } from "@/lib/menu-item-image-visibility";
 import { ArrowLeft } from "@/app/components/ui/site-arrow";
-import { Check } from "@/app/components/ui/site-icon";
+import { Check, Eye, Globe, QrCode } from "@/app/components/ui/site-icon";
+import { NewWindowIndicator } from "@/app/components/ui/new-window-indicator";
+import InfoTooltip from "@/components/ui/InfoTooltip";
+import PublicAddressCopyButton from "@/components/mypage/menu-editor/PublicAddressCopyButton";
 import { readMenuTextColors } from "@/lib/menu-text-colors";
 import { getSavedMenuDesign } from "@/lib/menu-design-identity";
 import { getDefaultDesignReview } from "@/lib/menu-design-policy";
@@ -156,6 +159,7 @@ import {
 } from "@/lib/template-typography-presets";
 import { formatMenuPrice, mergePageSettings, type FeaturedSlideSettings } from "@/types/menu";
 import { Badge } from "@/app/components/ui/badge";
+import { FieldMessage } from "@/app/components/ui/field-message";
 
 type MenuSite = Pick<
   Database["public"]["Tables"]["menu_sites"]["Row"],
@@ -1072,9 +1076,9 @@ function SubmitButton({
   );
 }
 
-function FinalActionRow({ children }: { children: ReactNode }) {
+function FinalActionRow({ children, ...props }: { children: ReactNode; countChanges?: boolean; cancelLabel?: string; layout?: "split" }) {
   return (
-    <MenuEditorActionBar>{children}</MenuEditorActionBar>
+    <MenuEditorActionBar {...props}>{children}</MenuEditorActionBar>
   );
 }
 
@@ -1098,6 +1102,39 @@ function SectionCard({ title, action, children }: { title: string; action?: Reac
     </div>
     {children}
   </ContentPanel>;
+}
+
+/** Basic 기본 정보 card: title with a who-sees-this tag (2026-12-01 시안 A). */
+function BasicInfoCard({ title, audience, children }: { title: string; audience: "customer" | "owner"; children: ReactNode }) {
+  return <ContentPanel>
+    <div className="site-content-heading-row" data-layout="toolbar">
+      <h2 className="type-subsection-title">{title}</h2>
+      <Badge tone={audience === "customer" ? "paid" : "neutral"}>{audience === "customer" ? "손님에게 보여요" : "나만 보여요"}</Badge>
+    </div>
+    {children}
+  </ContentPanel>;
+}
+
+/** Label row with optional InfoTooltip on the left and the live character counter on the right. */
+function BasicFieldLabel({ htmlFor, name, required = false, initialValue = "", maxLength, help, children }: {
+  htmlFor: string;
+  name: string;
+  required?: boolean;
+  initialValue?: string;
+  maxLength?: number;
+  help?: ReactNode;
+  children: string;
+}) {
+  return <div className="site-basic-field-label-row">
+    <span className="site-basic-field-label">
+      <label htmlFor={htmlFor} className="type-label">
+        {children}
+        {required && <span className="site-basic-field-required" aria-hidden="true"> *</span>}
+      </label>
+      {help && <InfoTooltip label={`${children} 안내`}>{help}</InfoTooltip>}
+    </span>
+    {maxLength ? <span className="type-caption site-copy-muted site-basic-field-counter"><LiveCharacterCounter fieldName={name} initialLength={initialValue.length} maxLength={maxLength} /></span> : null}
+  </div>;
 }
 
 function CustomEditorUnavailable({ siteName }: { siteName: string }) {
@@ -1932,19 +1969,223 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     </div>
   );
 
+  const editorTitle = <h1 className="type-page-title">{site.name}</h1>;
+  const basicNoticeFields = [
+    { index: 1, name: "footer_notice_1", value: footerNotice1, error: basicFooterNotice1Error, placeholder: "예: Wi-Fi REAL_MATCHA · PW 1234-5678" },
+    { index: 2, name: "footer_notice_2", value: footerNotice2, error: basicFooterNotice2Error, placeholder: "예: Instagram @artimenu.official" },
+    { index: 3, name: "footer_notice_3", value: footerNotice3, error: basicFooterNotice3Error, placeholder: "예: 포장 주문 가능" },
+  ];
+  const basicInfoForm = (
+    <form id="basic-info-form" action={updateMenuSiteAction} className="site-basic-info-form">
+      <HiddenMenuId menuId={site.id} />
+      <BasicInfoCard title="매장 정보" audience="customer">
+        <div className="site-basic-info-grid">
+          <div className="site-field-stack">
+            <BasicFieldLabel htmlFor="editor-restaurant-name" name="restaurant_name" required initialValue={site.restaurant_name ?? ""} maxLength={templateContentLimits.restaurantName}>매장명</BasicFieldLabel>
+            <input
+              name="restaurant_name"
+              id="editor-restaurant-name"
+              className="site-field site-input"
+              defaultValue={site.restaurant_name ?? ""}
+              required
+              maxLength={templateContentLimits.restaurantName}
+              aria-invalid={basicRestaurantNameError ? true : undefined}
+              aria-describedby={basicRestaurantNameError ? "editor-restaurant-name-error" : undefined}
+            />
+            {basicRestaurantNameError && <FieldMessage id="editor-restaurant-name-error">{basicRestaurantNameError}</FieldMessage>}
+          </div>
+          {supportsBrandLogo && (
+            <div className="site-field-stack" data-editor-field="logo">
+              <ImageUploadField
+                label="로고"
+                editorLayout
+                guidanceInTooltip
+                labelAction={supportsBrandLogoReplacesName ? (
+                  <div>
+                    <input type="hidden" name="logo_replaces_name_present" value="1" />
+                    <SwitchField name="logo_replaces_name" compact label="매장명 대신 로고 표시" defaultChecked={logoReplacesName} onText="로고 표시" offText="매장명 표시" />
+                  </div>
+                ) : undefined}
+                menuId={site.id}
+                target="site-logo-draft"
+                currentUrl={site.logo_url}
+                description="메뉴판에 표시될 로고를 등록하세요. 등록하지 않는 경우 매장명이 노출됩니다."
+                fileGuidance="PNG, JPG, WebP · 최대 2MB. 가로 512px 이상의 투명 배경 이미지를 권장해요."
+                optimizationGuidance=""
+                deferredDeleteName="delete_logo_image"
+                draftImageUrlInputName="draft_logo_image_url"
+                draftImagePathInputName="draft_logo_image_path"
+                uploadSuccessMessage="새 로고 이미지는 저장 후 공개 메뉴판에 반영됩니다."
+                deleteSuccessMessage="로고 이미지가 임시 삭제되었습니다. 저장 후 공개 메뉴판에 반영됩니다."
+                deleteConfirmTitle="이 로고 이미지를 삭제할까요?"
+                deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않습니다."
+              />
+            </div>
+          )}
+          {supportsBasicBrandDescription && (
+            <div className="site-field-stack" data-editor-span="full">
+              <BasicFieldLabel
+                htmlFor="editor-brand-description"
+                name="brand_description"
+                initialValue={site.brand_description ?? ""}
+                maxLength={templateContentLimits.brandDescription}
+                help={usesTopRowCopyLimit ? "메뉴판 상단에 표시되는 소개 문구예요. PC·태블릿에서는 최대 3줄까지 표시되며, 문구가 길면 …으로 표시될 수 있습니다." : "메뉴판 상단에 표시되는 소개 문구예요."}
+              >매장 소개</BasicFieldLabel>
+              <textarea
+                name="brand_description"
+                id="editor-brand-description"
+                className="site-field site-input"
+                rows={3}
+                defaultValue={site.brand_description ?? ""}
+                maxLength={templateContentLimits.brandDescription}
+                placeholder="예: 신선한 재료와 정성스러운 서비스로 매일의 시간을 더 특별하게 만드는 공간입니다."
+                aria-invalid={basicBrandDescriptionError ? true : undefined}
+                aria-describedby={basicBrandDescriptionError ? "editor-brand-description-error" : undefined}
+              />
+              {basicBrandDescriptionError && <FieldMessage id="editor-brand-description-error">{basicBrandDescriptionError}</FieldMessage>}
+            </div>
+          )}
+        </div>
+      </BasicInfoCard>
+      {supportsFooterStoreInfo && (
+        <BasicInfoCard title="안내사항" audience="customer">
+          <p className="type-body-sm site-copy-muted">
+            와이파이, SNS, 포장 안내처럼 짧은 문구를 적어주세요.{usesTopRowCopyLimit ? " PC·태블릿에서는 세 개를 합쳐 3줄까지 보이고, 길면 …으로 표시돼요." : ""}
+          </p>
+          <div className="site-basic-notice-grid">
+            {basicNoticeFields.map((notice) => (
+              <div key={notice.name} className="site-field-stack">
+                <BasicFieldLabel htmlFor={`editor-notice-${notice.index}`} name={notice.name} initialValue={notice.value} maxLength={templateContentLimits.footerNotice}>{`안내사항 ${notice.index}`}</BasicFieldLabel>
+                <textarea
+                  name={notice.name}
+                  id={`editor-notice-${notice.index}`}
+                  className="site-field site-input"
+                  data-field-lines="single"
+                  rows={1}
+                  defaultValue={notice.value}
+                  maxLength={templateContentLimits.footerNotice}
+                  placeholder={notice.placeholder}
+                  aria-invalid={notice.error ? true : undefined}
+                  aria-describedby={notice.error ? `editor-notice-${notice.index}-error` : undefined}
+                />
+                {notice.error && <FieldMessage id={`editor-notice-${notice.index}-error`}>{notice.error}</FieldMessage>}
+              </div>
+            ))}
+          </div>
+        </BasicInfoCard>
+      )}
+      <BasicInfoCard title="관리 정보" audience="owner">
+        <div className="site-field-stack site-basic-info-narrow">
+          <BasicFieldLabel htmlFor="editor-menu-name" name="name" required initialValue={site.name} maxLength={MENU_FIELD_LIMITS.menuSites.name}>{`관리용 ${templateEditorLabels.pageLabel} 이름`}</BasicFieldLabel>
+          <input
+            name="name"
+            id="editor-menu-name"
+            className="site-field site-input"
+            defaultValue={site.name}
+            required
+            maxLength={MENU_FIELD_LIMITS.menuSites.name}
+            aria-invalid={basicNameError ? true : undefined}
+            aria-describedby={basicNameError ? "editor-menu-name-error editor-menu-name-help" : "editor-menu-name-help"}
+          />
+          <p id="editor-menu-name-help" className="type-caption site-copy-muted">내 메뉴판 목록에서 구분하는 이름이에요.</p>
+          {basicNameError && <FieldMessage id="editor-menu-name-error">{basicNameError}</FieldMessage>}
+        </div>
+      </BasicInfoCard>
+      <FinalActionRow countChanges cancelLabel="수정 취소" layout="split">
+        <SubmitButton tone="final" dirtyFormId="basic-info-form" disabled={isReadOnly} data-editor-save-action>저장</SubmitButton>
+        <FinalSaveFeedback error={finalSaveError} />
+      </FinalActionRow>
+    </form>
+  );
+
+  const importAction = accessContext.isOwner && site.status === "draft" && !isReadOnly ? (
+    <Link href={`/mypage/menus/${site.id}/import`} className="site-button site-button-outline" data-editor-action="import">
+      <span data-label="full">메뉴 가져오기·연결</span><span data-label="short" aria-hidden="true">가져오기</span>
+    </Link>
+  ) : accessContext.isOwner ? (
+    <button type="button" disabled className="site-button site-button-outline" data-editor-action="import" title="편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있습니다.">
+      <span data-label="full">메뉴 가져오기·연결</span><span data-label="short" aria-hidden="true">가져오기</span>
+    </button>
+  ) : null;
+  const basicEditorHeader = (
+    <header className="site-editor-workspace-header site-stack-block" data-editor-header="basic">
+      <SiteBreadcrumb items={[{ label: "마이페이지", href: "/mypage" }, { label: "내 메뉴판", href: "/mypage?tab=menus" }, { label: "메뉴판 편집" }]} />
+      <div className="site-editor-summary">
+        <div className="site-editor-summary-identity site-stack-copy">
+          <div className="site-action-row site-editor-status">
+            {editorTitle}
+            <Badge>{headerStatusLabel}</Badge>
+          </div>
+          <p className="type-body-sm site-editor-meta">
+            <span>베이직 · {templateDisplayName} 템플릿{staffRoleLabel ? ` · 직원 · ${staffRoleLabel}` : ""} · </span>
+            <span className="site-editor-meta-address">{publicUrl}</span>
+            <PublicAddressCopyButton url={publicUrl} />
+          </p>
+        </div>
+        <div className="site-editor-header-actions" data-layout="basic">
+          {canPreview ? (
+            <Link href={previewUrl} target="_blank" rel="noopener noreferrer" className="site-button site-button-primary" data-editor-action="preview">
+              <Eye size={16} aria-hidden="true" />미리보기<NewWindowIndicator />
+            </Link>
+          ) : (
+            <button type="button" disabled className="site-button site-button-primary" data-editor-action="preview">
+              <Eye size={16} aria-hidden="true" />미리보기
+            </button>
+          )}
+          <div className="site-editor-header-secondary">
+            {canViewPublic ? (
+              <Link href={publicUrl} target="_blank" rel="noopener noreferrer" className="site-button site-button-outline">
+                <Globe size={16} aria-hidden="true" />공개 메뉴판<NewWindowIndicator showIcon={false} />
+              </Link>
+            ) : (
+              <button type="button" disabled title="공개 중인 활성 메뉴판에서만 사용할 수 있습니다." className="site-button site-button-outline">
+                <Globe size={16} aria-hidden="true" />공개 메뉴판
+              </button>
+            )}
+            {canViewPublic && canDownloadQr ? (
+              <a href={qrDownloadUrl} download className="site-button site-button-outline" aria-label="QR 다운로드">
+                <QrCode size={16} aria-hidden="true" />QR
+              </a>
+            ) : canViewPublic ? null : (
+              <button type="button" disabled title="공개 중인 메뉴판에서만 QR을 다운로드할 수 있습니다." className="site-button site-button-outline" aria-label="QR 다운로드">
+                <QrCode size={16} aria-hidden="true" />QR
+              </button>
+            )}
+            {importAction}
+          </div>
+          {accessContext.isOwner && accessState?.canUseAi && (
+            <div className="site-editor-header-credit">
+              <AiCreditRechargePanel
+                menuSiteId={site.id}
+                menuName={site.name}
+                userId={user.id}
+                userEmail={user.email}
+                storeId={portOneConfig.storeId ?? undefined}
+                channelKey={portOneConfig.channelKey ?? undefined}
+                initialBalance={aiCreditBalance}
+                link
+              />
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+
   return (
     <>
       <OfficialSiteNavbar />
-      <main className="site-management-scope site-page-spacing-compact site-editor-workspace min-h-screen text-zinc-950" data-editor-layout="workspace">
+      <main className="site-management-scope site-page-spacing-compact site-editor-workspace min-h-screen text-zinc-950" data-editor-layout="workspace" data-page-canvas={useBasicEditorLayout ? "muted" : undefined}>
         <MenuEditorScrollRestoration menuId={menuId} />
         <MenuEditorToastBridge message={bannerMessage} error={finalSaveError} description={saveToastDescription} />
         <div className="site-container">
+        {useBasicEditorLayout ? basicEditorHeader : (
         <header className="site-editor-workspace-header site-stack-block">
           <SiteBreadcrumb items={[{ label: "마이페이지", href: "/mypage" }, { label: "내 메뉴판", href: "/mypage?tab=menus" }, { label: "메뉴판 편집" }]} />
           <div className="site-editor-summary">
             <div className="site-editor-summary-identity site-stack-copy">
               <div className="site-action-row site-editor-status">
-                <h1 className="type-page-title">{site.name}</h1>
+                {editorTitle}
                 <Badge>
                   {headerStatusLabel}
                 </Badge>
@@ -2036,6 +2277,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
             </div>
           </div>
         </header>
+        )}
 
         {!accessContext.isOwner && (
           <div className="site-notice site-notice-info mb-5 p-4 text-copy font-medium leading-relaxed">
@@ -2075,7 +2317,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
         <MenuEditorNavigation menuId={menuId} activeTab={activeTab} tabs={visibleEditorTabs} />
 
         <div className={`site-editor-section-content site-stack-group ${isReadOnly ? "pointer-events-none opacity-60" : ""}`} aria-disabled={isReadOnly}>
-            {activeTab === "basic" && (
+            {activeTab === "basic" && useBasicEditorLayout && basicInfoForm}
+            {activeTab === "basic" && !useBasicEditorLayout && (
               <>
                 <SectionCard title={useBasicEditorLayout ? "기본 정보 입력" : "기본 정보"}>
                   <form id="basic-info-form" action={updateMenuSiteAction} className={useBasicEditorLayout ? "site-basic-editor-fields site-basic-identity-form" : "grid gap-5 md:grid-cols-2"}>
