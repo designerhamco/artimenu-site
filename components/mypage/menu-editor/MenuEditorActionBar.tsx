@@ -29,7 +29,7 @@ export function getChangedFieldCount(baseline: Array<[string, string]>, current:
   return count;
 }
 
-export default function MenuEditorActionBar({ children, pending: externalPending = false, dirty: externalDirty, formId, onCancel, countChanges = false, cancelLabel = "미저장 수정 취소", layout }: {
+export default function MenuEditorActionBar({ children, pending: externalPending = false, dirty: externalDirty, formId, onCancel, countChanges = false, cancelLabel = "미저장 수정 취소", layout, appearance }: {
   children: ReactNode;
   pending?: boolean;
   dirty?: boolean;
@@ -40,6 +40,8 @@ export default function MenuEditorActionBar({ children, pending: externalPending
   cancelLabel?: string;
   /** "split": mobile shows status above an equal-height cancel/save row (Basic 기본 정보). */
   layout?: "split";
+  /** "renewal": the 2026-12 renewal bar (components/renewal/renewal.css), with no shared site-* paint. */
+  appearance?: "renewal";
 }) {
   const workspaceDirty = useContext(MenuEditorDirtyContext);
   const workspaceActions = useContext(MenuEditorWorkspaceActionsContext);
@@ -117,33 +119,49 @@ export default function MenuEditorActionBar({ children, pending: externalPending
   }
 
   const dirtyLabel = countChanges && changeCount > 0 ? `저장하지 않은 변경 ${changeCount}개` : "저장하지 않은 변경사항";
+  const renewal = appearance === "renewal";
+  const statusLabel = pending ? "저장 중…" : hasError ? "입력값과 저장 결과를 확인해 주세요" : dirty ? dirtyLabel : "모든 변경사항이 저장됨";
+  const cancelDialog = dirty && <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
+    <DialogTrigger asChild><button type="button" className={renewal ? "am-btn" : "site-button site-button-outline"} data-editor-cancel disabled={!dirty || pending}>{cancelLabel}</button></DialogTrigger>
+    <DialogContent className="site-management-scope">
+      <div className="site-stack-group">
+        <div className="site-stack-title">
+          <DialogTitle>미저장 수정을 취소할까요?</DialogTitle>
+          <DialogDescription>현재 탭에서 저장하지 않은 수정만 버리고 마지막 저장 상태로 돌아갑니다. 템플릿 샘플로 바꾸는 작업과는 별개입니다.</DialogDescription>
+        </div>
+        <div className="site-action-row" data-distribution="end">
+          <DialogClose asChild><button type="button" className="site-button site-button-outline">계속 편집</button></DialogClose>
+          <button type="button" className="site-button site-button-primary" disabled={pending} onClick={cancelChanges}>미저장 수정 취소</button>
+        </div>
+      </div>
+    </DialogContent>
+  </Dialog>;
+  if (renewal) {
+    return <div ref={ref} className="am-savebar" data-state={state} aria-label="편집 작업">
+      <div className="site-container">
+        <div className="am-savebar-inner">
+          <p className="am-savebar-status" role="status" aria-live="polite">{statusLabel}</p>
+          <div className="am-savebar-controls">
+            {cancelDialog}
+            {children}
+          </div>
+        </div>
+      </div>
+    </div>;
+  }
   return <div ref={ref} className="site-editor-action-bar" data-state={state} data-layout={layout} aria-label="편집 작업">
     <div className="site-container">
       <div className="site-editor-action-bar-inner">
         <div className="site-editor-action-bar-leading">
           <p className="site-editor-save-status type-body-sm" role="status" aria-live="polite">
             <span aria-hidden="true" />
-            {pending ? "저장 중…" : hasError ? "입력값과 저장 결과를 확인해 주세요" : dirty ? dirtyLabel : "모든 변경사항이 저장됨"}
+            {statusLabel}
           </p>
           {workspaceActions && <fieldset className="site-action-row" disabled={pending} aria-label="메뉴판 구성 공통 작업">{workspaceActions}</fieldset>}
         </div>
         <div className="site-editor-action-bar-controls">
           {children}
-          {dirty && <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
-            <DialogTrigger asChild><button type="button" className="site-button site-button-outline" data-editor-cancel disabled={!dirty || pending}>{cancelLabel}</button></DialogTrigger>
-            <DialogContent className="site-management-scope">
-              <div className="site-stack-group">
-                <div className="site-stack-title">
-                  <DialogTitle>미저장 수정을 취소할까요?</DialogTitle>
-                  <DialogDescription>현재 탭에서 저장하지 않은 수정만 버리고 마지막 저장 상태로 돌아갑니다. 템플릿 샘플로 바꾸는 작업과는 별개입니다.</DialogDescription>
-                </div>
-                <div className="site-action-row" data-distribution="end">
-                  <DialogClose asChild><button type="button" className="site-button site-button-outline">계속 편집</button></DialogClose>
-                  <button type="button" className="site-button site-button-primary" disabled={pending} onClick={cancelChanges}>미저장 수정 취소</button>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>}
+          {cancelDialog}
         </div>
       </div>
     </div>

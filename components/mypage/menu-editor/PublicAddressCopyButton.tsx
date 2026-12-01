@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Check, Copy } from "@/app/components/ui/site-icon";
 
 /** Copies the absolute public menu address shown in the editor header meta line. */
-export default function PublicAddressCopyButton({ url }: { url: string }) {
+export default function PublicAddressCopyButton({ url, appearance }: { url: string; appearance?: "renewal" }) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -24,8 +24,8 @@ export default function PublicAddressCopyButton({ url }: { url: string }) {
     <button
       type="button"
       onClick={copy}
-      className="site-button site-button-outline site-button-icon"
-      data-icon-size="compact"
+      className={appearance === "renewal" ? "am-btn am-btn-icon" : "site-button site-button-outline site-button-icon"}
+      data-icon-size={appearance === "renewal" ? undefined : "compact"}
       aria-label={copied ? "공개 주소 복사 완료" : "공개 주소 복사"}
     >
       {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}

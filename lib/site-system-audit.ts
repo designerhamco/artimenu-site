@@ -45,7 +45,7 @@ function selectorTargets(selector: string) {
 }
 
 export function isSiteSystemFile(file: string) {
-  return /^(?:app|components|styles)\//.test(file) && !/^(?:app\/(?:api|qa|%5F%5Fqa|menu|m|pickup|table)(?:\/|$)|components\/(?:menu-templates|public-menu)\/)/.test(file)
+  return /^(?:app|components|styles)\//.test(file) && !/^(?:app\/(?:api|qa|%5F%5Fqa|menu|m|pickup|table)(?:\/|$)|components\/(?:menu-templates|public-menu|renewal)\/)/.test(file)
     && !/^(?:app\/templates\/\[templateKey\]\/preview\/|app\/templates\/cafe_design_a\/widget-lab\/|app\/components\/home\/preview-ui\/)/.test(file);
 }
 

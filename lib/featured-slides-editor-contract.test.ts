@@ -36,17 +36,26 @@ test("representative image editor explains the recommended source and crop behav
   assert.match(editorSource, /중앙 기준으로 일부 잘릴 수 있습니다/);
 });
 
-test("Basic 대표 영역 renders 표시 설정 / 대표 이미지·상품 cards and saves only from the bottom bar (2026-12-01)", () => {
+test("Basic 대표 영역 renders 표시 설정 / 대표 이미지·상품 renewal cards and saves only from the bottom bar (2026-12-01)", () => {
   const toggleSource = readFileSync(new URL("../components/mypage/menu-editor/CoverDraftToggleSection.tsx", import.meta.url), "utf8");
   const pageSource = readFileSync(new URL("../app/mypage/menus/[menuId]/edit/page.tsx", import.meta.url), "utf8");
   assert.match(toggleSource, /title="표시 설정" audience="customer"/);
-  assert.match(toggleSource, /<fieldset className="site-cover-lock" disabled=\{!enabled\}/);
+  assert.match(toggleSource, /<fieldset className="am-lock" disabled=\{!enabled\}/);
   assert.match(editorSource, /title="대표 이미지·상품"/);
   assert.match(editorSource, /count=\{`\$\{slides\.length\}\/\$\{effectiveMaxSlides\}`\}/);
   assert.match(editorSource, /disabled=\{Boolean\(editing\) \|\| slides\.length >= effectiveMaxSlides\}/);
   assert.match(editorSource, /disabled=\{takenItems\.has\(item\.id\)\}/);
-  const basicCover = pageSource.slice(pageSource.indexOf("const basicCoverForm"), pageSource.indexOf("const importAction"));
+  const basicCover = pageSource.slice(pageSource.indexOf("const basicCoverForm"), pageSource.indexOf("const editorNotices"));
   assert.match(basicCover, /<CoverSampleResetButton formId="menu-cover-form"/);
-  assert.match(basicCover, /<FinalActionRow countChanges cancelLabel="수정 취소" layout="split">/);
+  assert.match(basicCover, /<FinalActionRow countChanges cancelLabel="수정 취소" appearance="renewal">/);
   assert.doesNotMatch(basicCover, /대표 영역 저장/);
+});
+
+test("Basic editor renewal parts stay isolated from the shared site-* system", () => {
+  const css = readFileSync(new URL("../components/renewal/renewal.css", import.meta.url), "utf8");
+  const parts = readFileSync(new URL("../components/renewal/index.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(parts, /className="(?:site-|type-)/);
+  for (const rule of css.match(/^[^@\s/*}][^{]*\{/gm) ?? []) assert.match(rule, /^(?:\.am\b|\.am-savebar)/, `unscoped renewal rule: ${rule}`);
+  assert.match(css, /\.am \.am-card \{[^}]*border-radius: 16px/);
+  assert.match(css, /\.am \.am-input,[\s\S]*min-height: 48px/);
 });

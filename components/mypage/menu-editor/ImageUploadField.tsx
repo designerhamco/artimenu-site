@@ -23,8 +23,8 @@ type ImageUploadFieldProps = {
   barePicker?: boolean;
   /** Editor layout only: move description and file guidance into the label tooltip. */
   guidanceInTooltip?: boolean;
-  /** Editor layout only: one bordered row (thumbnail · file name · 변경 · delete) instead of the file field + large preview. */
-  compactRow?: boolean;
+  /** "renewal": 2026-12 renewal field (components/renewal) — label row + one image row (thumbnail · file name · 변경 · delete). */
+  appearance?: "renewal";
   menuId: string;
   target: ImageUploadTarget;
   recordId?: string;
@@ -72,7 +72,7 @@ export default function ImageUploadField({
   hideDelete = false,
   barePicker = false,
   guidanceInTooltip = false,
-  compactRow = false,
+  appearance,
   menuId,
   target,
   recordId,
@@ -248,7 +248,7 @@ export default function ImageUploadField({
   );
 
   return (
-    <div className={editorLayout ? "site-stack-copy" : "site-section site-editor-subpanel p-4"}>
+    <div className={appearance === "renewal" ? "am-field" : editorLayout ? "site-stack-copy" : "site-section site-editor-subpanel p-4"}>
       {deferredDeleteName && isMarkedForDeferredDelete && <input type="hidden" name={deferredDeleteName} value="on" />}
       {draftImageUrlInputName && draftImageUrl && <input type="hidden" name={draftImageUrlInputName} value={draftImageUrl} />}
       {draftImagePathInputName && draftImagePath && <input type="hidden" name={draftImagePathInputName} value={draftImagePath} />}
@@ -263,7 +263,38 @@ export default function ImageUploadField({
           if (file) void uploadFile(file);
         }}
       />
-      {editorLayout ? (
+      {appearance === "renewal" ? (
+        <>
+          <div className="am-label-row">
+            <span className="am-label">
+              <label htmlFor={fileNameId}>{label}</label>
+              <HelpTooltip label={`${label} 업로드 주의사항`} hover>
+                {description && <>{description}<br /></>}
+                {fileGuidance ?? uploadPolicy.label}<br />
+                본인이 촬영했거나 사용 권한이 있는 이미지만 업로드해 주세요. 타인의 사진, 로고, 캐릭터, 상표를 무단으로 사용할 경우 서비스 이용이 제한될 수 있습니다.
+              </HelpTooltip>
+            </span>
+            {labelAction && <span className="am-label-action">{labelAction}</span>}
+          </div>
+          <div className="am-image-row" data-fit={isLogoUpload ? "contain" : "cover"}>
+            <span className="am-image-thumb" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {previewUrl ? <img src={previewUrl} alt="" /> : <ImageIcon size={20} />}
+            </span>
+            <input id={fileNameId} className="am-image-name" readOnly value={previewUrl ? fileName || "등록된 이미지" : ""} placeholder="선택한 파일 없음" />
+            <button type="button" disabled={isLoading || disabled} onClick={() => inputRef.current?.click()} className="am-btn am-btn-sm">
+              {isLoading && <LoadingSpinner className="h-3 w-3" />}
+              {isLoading ? "업로드 중..." : previewUrl ? "변경" : "파일 선택"}
+            </button>
+            {previewUrl && !hideDelete && !isConfirmingDelete && (
+              <button type="button" className="am-btn am-btn-icon" aria-label={`${label} 삭제`} disabled={isLoading} onClick={() => setIsConfirmingDelete(true)}>
+                <X size={16} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          {status}
+        </>
+      ) : editorLayout ? (
         <>
           {barePicker ? <label htmlFor={fileNameId} className="sr-only">{label}</label> : (
             <div className="site-content-heading-row" data-layout={labelAction ? "toolbar" : undefined} data-editor-upload-heading={labelAction ? "" : undefined}>
@@ -280,31 +311,11 @@ export default function ImageUploadField({
               {labelAction}
             </div>
           )}
-          {compactRow ? (
-            <div className="site-editor-upload-row" data-fit={isLogoUpload ? "contain" : "cover"}>
-              <span className="site-editor-upload-thumb" aria-hidden="true">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {previewUrl ? <img src={previewUrl} alt="" /> : <ImageIcon size={20} />}
-              </span>
-              <input id={fileNameId} className="site-editor-upload-name" readOnly value={previewUrl ? fileName || "등록된 이미지" : ""} placeholder="선택한 파일 없음" />
-              <button type="button" disabled={isLoading || disabled} onClick={() => inputRef.current?.click()} className="site-button site-button-outline site-button-compact">
-                {isLoading && <LoadingSpinner className="h-3 w-3" />}
-                {isLoading ? "업로드 중..." : previewUrl ? "변경" : "파일 선택"}
-              </button>
-              {previewUrl && !hideDelete && !isConfirmingDelete && (
-                <button type="button" className="site-button site-button-outline site-button-icon" data-icon-size="compact"
-                  aria-label={`${label} 삭제`} disabled={isLoading} onClick={() => setIsConfirmingDelete(true)}>
-                  <X aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          ) : (
           <div className="site-editor-file-row">
             <input id={fileNameId} className="site-field site-input" readOnly value={previewUrl ? fileName || "등록된 이미지" : ""} placeholder="선택한 파일 없음" />
             {uploadButton}
           </div>
-          )}
-          {!compactRow && !hidePreview && (previewUrl || emptyPreview) && (
+          {!hidePreview && (previewUrl || emptyPreview) && (
             <div className="site-editor-image-preview">
               {previewUrl ? (
                 <>

@@ -67,18 +67,15 @@ PC·태블릿·모바일은 모두 해당 기기의 가용 폭과 입력 방식�
 - 저장: 카드 안 저장 버튼 없이 하단 고정 바(`MenuEditorActionBar` `countChanges` `layout="split"`)에서 `저장하지 않은 변경 N개` + 수정 취소 + 검정 저장. 로고 초안의 url/path/삭제 입력은 변경 1개로 센다. 모바일 바는 상태 줄 아래 수정 취소 1 : 저장 2 비율이다.
 - 바탕: main에 `data-page-canvas="muted"`를 선언한다.
 
-## 메뉴판 편집 리뉴얼 스킨 (2026-12-01)
+## 리뉴얼 컴포넌트 (2026-12-01)
 
-사용자가 "디자인 시스템보다 시안이 훨씬 예쁘다, 시안대로 새로 정의"라고 결정했다. 베이직 편집 화면은 main에 `data-editor-renewal="basic"`을 선언하고, 그 범위 안에서는 공통 관리 화면 토큰 대신 시안 값을 그대로 쓴다(`styles/site-design.css`의 renewal skin 블록).
+사용자 결정: 시안이 기존 디자인 시스템보다 훨씬 예쁘니, 기존 컴포넌트 위에 덧칠하지 말고 시안 전용 새 컴포넌트로 다시 만든다. 기존 스타일은 화면을 옮길 때마다 안 쓰이게 된 것부터 지운다.
 
-- 색: 글자 #15181e, 보조 #686e78, 옅은 보조 #8a8f98, 카드 선 #eceef1, 입력 선 #dbdee3, 바탕 #f7f8fa.
-- 헤더: 흰 띠, 위 24px, 브레드크럼 14px(PC에서도 표시) → 제목 32px/700/-0.05em → 설명 14px. 헤더 버튼 44px·8px 모서리·15px/600.
-- 탭: 18px(태블릿 16px, 모바일 15px), 간격 28px, 위아래 12px, 선택은 600 + 2px 밑줄.
-- 카드: 흰 바탕, 1px #eceef1, 16px 모서리, 안쪽 24px(모바일 20px), 카드 사이 20px(모바일 12px), 제목 18px/600.
-- 태그(손님에게 보여요/나만 보여요): 12px/600, 3px 8px, 6px 모서리.
-- 입력: 높이 48px, 좌우 14px, 12px 모서리, 16px 글자. 라벨 14px/500, 글자 수 13px #8a8f98.
-- 이미지(로고·대표 이미지): `ImageUploadField compactRow` 한 줄(36px 썸네일 · 파일명 · 변경 · 삭제).
-- 하단 바: 위 선 #eceef1 + 옅은 그림자, 버튼 44px·15px/600.
+- 위치: `components/renewal/` — `index.tsx`(AmCard, AmField, AmLabelRow, AmInput, AmTextarea, AmSelect, AmButton/amButtonClass, AmTag, AmAudienceTag, AmStatus), `AmSwitchField.tsx`, `AmEditorHeader.tsx`, `renewal.css`.
+- 범위: `.am` 안에서만 적용(편집 화면 main에 `am am-editor`). 모든 규칙은 `.am .am-*` 두 클래스로 써서 전역 입력/버튼 초기화보다 우선한다. `site-*`·`type-*` 클래스를 섞지 않는다.
+- 검사: `components/renewal/`은 `check:site-system`과 예전 글자 크기 검사에서 제외한다(새 기준). 대신 `lib/featured-slides-editor-contract.test.ts`가 범위 밖 규칙·`site-*` 혼용을 막는다.
+- 공용 컴포넌트 연결: `MenuEditorActionBar`, `ImageUploadField`, `PublicAddressCopyButton`, `CoverSampleResetButton`은 `appearance="renewal"`로 새 모양을 쓰고 동작은 그대로다.
+- 값(시안 그대로): 글자 #15181e / 보조 #686e78 / 옅은 #8a8f98, 선 #eceef1, 입력 선 #dbdee3, 바탕 #f7f8fa. 제목 32px/700(태블릿 28, 모바일 26), 탭 18px·간격 28px(16/24, 15/20), 카드 16px 모서리·24px 안쪽(모바일 20), 카드 제목 18px/600, 태그 12px/600, 입력 48px·12px 모서리·16px 글자, 라벨 14px/500, 글자 수 13px, 버튼 44px·8px 모서리·15px/600(작은 버튼 36px·14px), 스위치 44×24, 하단 바 흰색·옅은 그림자.
 
 ## 메뉴판 편집 대표 영역 (2026-12-01)
 

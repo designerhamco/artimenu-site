@@ -4,9 +4,9 @@ import { COVER_DRAFT_RESET_EVENT } from "@/lib/menu-editor-events";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { useCafeAStarterResetCoordinator } from "@/components/mypage/menu-editor/CafeAStarterResetCoordinator";
-import { ContentPanel } from "@/app/components/ui/content-panel";
 import SwitchField from "@/components/mypage/menu-editor/SwitchField";
-import BasicEditorCard from "@/components/mypage/menu-editor/BasicEditorCard";
+import { AmCard } from "@/components/renewal";
+import AmSwitchField from "@/components/renewal/AmSwitchField";
 
 type CoverDraftToggleSectionProps = {
   name: string;
@@ -72,14 +72,14 @@ export default function CoverDraftToggleSection({
     // Locked sections stay visible but disabled: their inputs are not submitted, exactly as when they were unmounted.
     return (
       <>
-        <BasicEditorCard title="표시 설정" audience="customer" help={<>대표 영역을 끄거나 기기에서 숨겨도 등록한 이미지와 대표 상품은 지워지지 않아요.<br />바꾼 설정은 저장을 눌러야 미리보기와 공개 메뉴판에 반영돼요.</>}>
-          <ContentPanel surface="muted" density="compact">
-            <div className="site-cover-master-row">{toggle}</div>
-          </ContentPanel>
-          {!enabled && <p className="type-body-sm site-copy-muted">{inactiveMessage}</p>}
-          {devices && <fieldset className="site-cover-lock" disabled={!enabled} data-locked={!enabled}>{devices}</fieldset>}
-        </BasicEditorCard>
-        <fieldset className="site-cover-lock" disabled={!enabled} data-locked={!enabled}>{children}</fieldset>
+        <AmCard title="표시 설정" audience="customer" help={<>대표 영역을 끄거나 기기에서 숨겨도 등록한 이미지와 대표 상품은 지워지지 않아요.<br />바꾼 설정은 저장을 눌러야 미리보기와 공개 메뉴판에 반영돼요.</>}>
+          <div className="am-panel">
+            <AmSwitchField key={resetVersion} name={name} emphasis label="대표 영역 사용" description="메뉴판 위쪽에 대표 이미지와 추천 상품을 보여줘요." defaultChecked={enabled} onCheckedChange={setEnabled} />
+          </div>
+          {!enabled && <p className="am-note">{inactiveMessage}</p>}
+          {devices && <fieldset className="am-lock" disabled={!enabled} data-locked={!enabled}>{devices}</fieldset>}
+        </AmCard>
+        <fieldset className="am-lock" disabled={!enabled} data-locked={!enabled}>{children}</fieldset>
       </>
     );
   }

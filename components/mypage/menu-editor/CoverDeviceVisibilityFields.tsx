@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { useCafeAStarterResetCoordinator } from "@/components/mypage/menu-editor/CafeAStarterResetCoordinator";
 import SwitchField from "@/components/mypage/menu-editor/SwitchField";
+import AmSwitchField from "@/components/renewal/AmSwitchField";
 
 type CoverDeviceVisibilityFieldsProps = {
   basic?: boolean;
@@ -48,25 +49,24 @@ export default function CoverDeviceVisibilityFields({
     ] as const;
 
     return (
-      <section className="site-stack-copy" aria-labelledby="cover-device-visibility-title">
-        <h3 id="cover-device-visibility-title" className="type-label">기기별 표시</h3>
+      <div className="am-field" role="group" aria-labelledby="cover-device-visibility-title">
+        <div className="am-label-row"><span className="am-label" id="cover-device-visibility-title">기기별 표시</span></div>
         <input type="hidden" name="menu_cover_device_visibility_present" value="true" />
-        <div className="site-cover-device-list">
+        <div className="am-devices">
           {devices.map(({ key, label }) => (
-            <div key={key} className="site-cover-device-tile" data-visible={visibility[key]}>
-              <SwitchField
+            <div key={key} className="am-device" data-visible={visibility[key]}>
+              <AmSwitchField
                 key={resetVersion}
-                compact
                 name={`menu_cover_visible_${key}`}
                 label={label}
                 defaultChecked={visibility[key]}
                 onCheckedChange={(checked) => setVisibility((current) => ({ ...current, [key]: checked }))}
               />
-              <div className="site-cover-device-sketch" data-device={key} data-visible={visibility[key]} aria-hidden="true"><i /></div>
+              <div className="am-device-sketch" data-device={key} aria-hidden="true"><i /><i /></div>
             </div>
           ))}
         </div>
-      </section>
+      </div>
     );
   }
 
