@@ -1,5 +1,6 @@
 "use client";
 
+import { EDITOR_SAVED_EVENT } from "@/lib/menu-editor-events";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
@@ -55,7 +56,7 @@ export default function MenuEditorActionBar({ children, pending: externalPending
     scope.addEventListener("input", refresh);
     scope.addEventListener("change", refresh);
     scope.addEventListener("reset", reset);
-    window.addEventListener("tablescene:editor-saved", reset);
+    window.addEventListener(EDITOR_SAVED_EVENT, reset);
     refresh();
     return () => {
       cancelAnimationFrame(frame);
@@ -66,7 +67,7 @@ export default function MenuEditorActionBar({ children, pending: externalPending
       scope.removeEventListener("input", refresh);
       scope.removeEventListener("change", refresh);
       scope.removeEventListener("reset", reset);
-      window.removeEventListener("tablescene:editor-saved", reset);
+      window.removeEventListener(EDITOR_SAVED_EVENT, reset);
     };
   }, [formId]);
 

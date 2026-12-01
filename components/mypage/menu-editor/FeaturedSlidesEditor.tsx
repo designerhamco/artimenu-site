@@ -1,5 +1,6 @@
 "use client";
 
+import { FEATURED_SLIDES_RESET_EVENT } from "@/lib/menu-editor-events";
 import { useEffect, useRef, useState } from "react";
 
 import { CafeAStarterFeaturedEnabledSwitch } from "@/components/mypage/menu-editor/CafeAStarterCoverDraftFields";
@@ -112,8 +113,8 @@ export default function FeaturedSlidesEditor({
       setEditing(null);
     }
 
-    window.addEventListener("tablescene:featured-slides-reset", handleReset);
-    return () => window.removeEventListener("tablescene:featured-slides-reset", handleReset);
+    window.addEventListener(FEATURED_SLIDES_RESET_EVENT, handleReset);
+    return () => window.removeEventListener(FEATURED_SLIDES_RESET_EVENT, handleReset);
   }, [formId]);
 
   const effectiveMaxSlides = Math.max(1, Math.min(5, Math.trunc(maxSlides)));

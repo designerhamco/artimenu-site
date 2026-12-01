@@ -1,5 +1,6 @@
 "use client";
 
+import { COVER_DRAFT_RESET_EVENT, FEATURED_SLIDES_RESET_EVENT, IMAGE_UPLOAD_DRAFT_RESET_EVENT } from "@/lib/menu-editor-events";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -35,13 +36,13 @@ export default function CoverSampleResetButton({ formId, sampleDraft, representa
     if (!sampleDraft) return;
 
     window.dispatchEvent(
-      new CustomEvent("tablescene:cover-draft-reset", {
+      new CustomEvent(COVER_DRAFT_RESET_EVENT, {
         detail: { formId, draft: sampleDraft, menuCoverEnabled: sampleDraft.menuCoverEnabled },
       })
     );
 
     window.dispatchEvent(
-      new CustomEvent("tablescene:image-upload-draft-reset", {
+      new CustomEvent(IMAGE_UPLOAD_DRAFT_RESET_EVENT, {
         detail: {
           draftImageUrlInputName: "draft_cover_image_url",
           imageUrl: sampleDraft.coverImageUrl ?? null,
@@ -52,7 +53,7 @@ export default function CoverSampleResetButton({ formId, sampleDraft, representa
     );
 
     window.dispatchEvent(
-      new CustomEvent("tablescene:featured-slides-reset", {
+      new CustomEvent(FEATURED_SLIDES_RESET_EVENT, {
         detail: {
           formId,
           slides: sampleDraft.featuredSlides ?? [],

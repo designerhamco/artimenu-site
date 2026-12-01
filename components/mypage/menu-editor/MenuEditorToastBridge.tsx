@@ -1,5 +1,6 @@
 "use client";
 
+import { EDITOR_SAVED_EVENT } from "@/lib/menu-editor-events";
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -27,7 +28,7 @@ export default function MenuEditorToastBridge({ message, error, description }: {
 
     if (message) {
       toast.success(message, { description });
-      window.dispatchEvent(new Event("tablescene:editor-saved"));
+      window.dispatchEvent(new Event(EDITOR_SAVED_EVENT));
     }
   }, [message, error, description]);
 
