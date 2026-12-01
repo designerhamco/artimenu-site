@@ -10,16 +10,26 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  redirects() {
+    return [
+      { source: "/apply/order", destination: "/apply", permanent: true },
+      { source: "/services/order", destination: "/", permanent: true },
+      { source: "/services/pro-v1", destination: "/", permanent: true },
+      { source: "/services/qr-order", destination: "/", permanent: true },
+      { source: "/services/smart-call", destination: "/", permanent: true },
+      { source: "/services/custom", destination: "/apply/custom", permanent: true },
+      { source: "/services/design-customizing", destination: "/apply/custom", permanent: true },
+      { source: "/branding/visual-studio", destination: "/apply/custom", permanent: true },
+      { source: "/branding/goods-package", destination: "/apply/custom", permanent: true },
+      { source: "/branding/food-visual-art", destination: "/apply/custom", permanent: true },
+      { source: "/store", destination: "/", permanent: true },
+      { source: "/notifications", destination: "/mypage?tab=notifications", permanent: true },
+    ];
+  },
   images: {
     deviceSizes: [360, 640, 768, 1024, 1280, 1536],
     imageSizes: [48, 96, 160, 256, 384],
     minimumCacheTTL: 60 * 60 * 24 * 30,
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-    ],
   },
   experimental: {
     preloadEntriesOnStart: false,

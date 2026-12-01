@@ -44,11 +44,6 @@
       "78f263ec03d40202"
     ]
   },
-  "app/components/services/OrderServiceReviewContent.tsx": {
-    "shared-heading": [
-      "d44b9033fa2b1884"
-    ]
-  },
   "app/custom/page.tsx": {
     "shared-heading": [
       "6015117cec5846a1"
@@ -148,11 +143,6 @@
     ]
   },
   "app/mypage/staff/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/notifications/page.tsx": {
     "page-shell": [
       "78f263ec03d40202"
     ]
@@ -318,16 +308,6 @@
       "78f263ec03d40202"
     ]
   },
-  "app/branding/goods-package/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/branding/visual-studio/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
   "app/design-system/page.tsx": {
     "page-shell": [
       "78f263ec03d40202"
@@ -359,41 +339,6 @@
     ]
   },
   "app/privacy/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/services/custom/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/services/design-customizing/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/services/order/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/services/pro-v1/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/services/qr-order/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/services/smart-call/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
-  "app/store/page.tsx": {
     "page-shell": [
       "78f263ec03d40202"
     ]

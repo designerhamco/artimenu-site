@@ -55,7 +55,7 @@ try {
   await page.getByRole('button',{name:'팝업 글자 확인',exact:true}).click();
   const dialog=page.getByRole('dialog').filter({hasText:'안내를 확인해 주세요'});await expect(dialog).toBeVisible();
   await expect(dialog.locator('svg[data-site-icon="close-line"]')).toBeVisible();await page.keyboard.press('Escape');await expect(dialog).toBeHidden();
-  for(const route of ['/templates','/support/chat','/services/order']) {
+  for(const route of ['/templates','/support/chat','/services/basic']) {
    await page.goto(`${base}${route}`,{waitUntil:'networkidle'});
    assert.equal(await page.locator('svg[class*="lucide-"]').count(),0,route);
    assert.ok(await page.locator('[data-site-icon]').count()>0,route);

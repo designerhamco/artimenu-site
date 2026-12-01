@@ -39,7 +39,7 @@
 | 캡션 | `type-caption`, `text-meta` | 13px | 14px (태블릿 13px) | 날짜·짧은 메타 정보 |
 
 - 토큰과 클래스의 단일 기준: `styles/typography.css`
-- 마케팅 설명 섹션의 공통 구현: `app/components/home/MarketingSectionCopy.tsx`
+- 마케팅 설명 섹션은 현재 `components/marketing/MarketingPages.tsx`의 공통 제목·본문 역할을 사용한다.
 - 제목은 역할에 맞는 클래스를 반드시 사용하고, 개별 페이지에서 임의의 `text-*`, `font-black` 조합으로 다시 정의하지 않는다.
 - 문구는 위치가 아니라 역할로 고른다. 로그인·서비스·고객센터·신청·템플릿 목록의 페이지 소개는 `type-page-description`을 사용한다. 템플릿 상세의 디자인 설명과 개별 기능 소개문은 `type-body`를 사용한다.
 - 읽는 문구는 페이지 설명·강조 본문·일반 본문·보조 본문·캡션 중 하나를 선택한다. 섹션의 짧은 소개에는 `type-body-lg`를 사용한다.
