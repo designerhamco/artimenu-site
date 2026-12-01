@@ -35,3 +35,18 @@ test("representative image editor explains the recommended source and crop behav
   assert.match(editorSource, /미리보기에서 표시 영역을 확인/);
   assert.match(editorSource, /중앙 기준으로 일부 잘릴 수 있습니다/);
 });
+
+test("Basic 대표 영역 renders 표시 설정 / 대표 이미지·상품 cards and saves only from the bottom bar (2026-12-01)", () => {
+  const toggleSource = readFileSync(new URL("../components/mypage/menu-editor/CoverDraftToggleSection.tsx", import.meta.url), "utf8");
+  const pageSource = readFileSync(new URL("../app/mypage/menus/[menuId]/edit/page.tsx", import.meta.url), "utf8");
+  assert.match(toggleSource, /title="표시 설정" audience="customer"/);
+  assert.match(toggleSource, /<fieldset className="site-cover-lock" disabled=\{!enabled\}/);
+  assert.match(editorSource, /title="대표 이미지·상품"/);
+  assert.match(editorSource, /count=\{`\$\{slides\.length\}\/\$\{effectiveMaxSlides\}`\}/);
+  assert.match(editorSource, /disabled=\{Boolean\(editing\) \|\| slides\.length >= effectiveMaxSlides\}/);
+  assert.match(editorSource, /disabled=\{takenItems\.has\(item\.id\)\}/);
+  const basicCover = pageSource.slice(pageSource.indexOf("const basicCoverForm"), pageSource.indexOf("const importAction"));
+  assert.match(basicCover, /<CoverSampleResetButton formId="menu-cover-form"/);
+  assert.match(basicCover, /<FinalActionRow countChanges cancelLabel="수정 취소" layout="split">/);
+  assert.doesNotMatch(basicCover, /대표 영역 저장/);
+});

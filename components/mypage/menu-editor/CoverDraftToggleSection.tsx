@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useCafeAStarterResetCoordinator } from "@/components/mypage/menu-editor/CafeAStarterResetCoordinator";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import SwitchField from "@/components/mypage/menu-editor/SwitchField";
+import BasicEditorCard from "@/components/mypage/menu-editor/BasicEditorCard";
 
 type CoverDraftToggleSectionProps = {
   name: string;
@@ -58,7 +59,8 @@ export default function CoverDraftToggleSection({
           key={resetVersion}
           compact={basic}
           name={name}
-          label={basic ? "사용 여부" : label}
+          label={basic ? "대표 영역 사용" : label}
+          description={basic ? "메뉴판 위쪽에 대표 이미지와 추천 상품을 보여줘요." : undefined}
           defaultChecked={enabled}
           onText="사용 중"
           offText="사용 안 함"
@@ -67,23 +69,18 @@ export default function CoverDraftToggleSection({
   );
 
   if (basic) {
+    // Locked sections stay visible but disabled: their inputs are not submitted, exactly as when they were unmounted.
     return (
-      <div className="site-stack-group md:col-span-2">
-        <div className="site-basic-editor-cover-grid">
-          <section className="site-stack-copy">
-            <h3 className="type-label">대표 영역 사용 여부</h3>
-            <ContentPanel surface="muted" density="compact">
-              <div className="site-cover-master-panel">
-                {toggle}
-                <div className="site-cover-device-sketch" data-device="pc" data-visible={enabled} aria-hidden="true"><i /></div>
-              </div>
-            </ContentPanel>
-          </section>
-          {enabled && devices}
-        </div>
-        {hasDraftToggleChange && <p className="type-body-sm">최종 저장을 눌러야 미리보기와 공개 메뉴판에 반영됩니다.</p>}
-        {enabled ? children : <p className="type-body-sm site-copy-muted">{inactiveMessage}</p>}
-      </div>
+      <>
+        <BasicEditorCard title="표시 설정" audience="customer" help={<>대표 영역을 끄거나 기기에서 숨겨도 등록한 이미지와 대표 상품은 지워지지 않아요.<br />바꾼 설정은 저장을 눌러야 미리보기와 공개 메뉴판에 반영돼요.</>}>
+          <ContentPanel surface="muted" density="compact">
+            <div className="site-cover-master-row">{toggle}</div>
+          </ContentPanel>
+          {!enabled && <p className="type-body-sm site-copy-muted">{inactiveMessage}</p>}
+          {devices && <fieldset className="site-cover-lock" disabled={!enabled} data-locked={!enabled}>{devices}</fieldset>}
+        </BasicEditorCard>
+        <fieldset className="site-cover-lock" disabled={!enabled} data-locked={!enabled}>{children}</fieldset>
+      </>
     );
   }
 

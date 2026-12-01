@@ -2098,6 +2098,199 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     </form>
   );
 
+  const coverToggleSectionProps = {
+    name: "menu_cover_enabled",
+    label: coverToggleLabel,
+    defaultChecked: menuCoverEnabled,
+    inactiveMessage: `${coverToggleLabel}을 켜면 아래 설정을 편집할 수 있습니다. 꺼도 기존 입력값은 삭제되지 않습니다.`,
+  };
+  const coverFields = (
+    <>
+                    {!useBasicEditorLayout && supportsMenuCoverDeviceVisibility && (
+                      <CoverDeviceVisibilityFields
+                        defaultPcVisible={pageSettings.menu_cover_visible_pc !== false}
+                        defaultTabletVisible={pageSettings.menu_cover_visible_tablet !== false}
+                        defaultMobileVisible={pageSettings.menu_cover_visible_mobile !== false}
+                      />
+                    )}
+                    {menuCoverCapabilities.usesCoverTitle && (
+                      <div className="md:col-span-2">
+                        <FieldLabel required>커버 제목</FieldLabel>
+                        <CafeAStarterCoverTextInput
+                          name="menu_cover_title"
+                          defaultValue={site.menu_cover_title ?? ""}
+                          formId="menu-cover-form"
+                          required
+                          maxLength={MENU_FIELD_LIMITS.menuSites.menuCoverTitle}
+                          placeholder={isPriceListTemplate ? "예: 우리 매장의 대표 서비스 안내" : "예: 오늘의 대표 메뉴"}
+                          helperText={isPriceListTemplate ? "가격표 상단에 표시할 대표 제목입니다." : "메뉴 영역 상단에 표시되는 제목입니다."}
+                        />
+                      </div>
+                    )}
+                    {menuCoverCapabilities.usesCoverDescription && (
+                      <div className="md:col-span-2">
+                        <FieldLabel required>커버 설명</FieldLabel>
+                        <CafeAStarterCoverTextArea
+                          name="menu_cover_description"
+                          defaultValue={site.menu_cover_description ?? ""}
+                          formId="menu-cover-form"
+                          required
+                          maxLength={MENU_FIELD_LIMITS.menuSites.menuCoverDescription}
+                          placeholder={isPriceListTemplate ? "예: 기본 관리부터 프리미엄 케어까지, 필요한 서비스를 한눈에 확인해보세요." : "예: 매장의 대표 메뉴와 추천 구성을 소개해보세요."}
+                          helperText={`${isPriceListTemplate ? "가격표 소개 문구" : "메뉴 소개 문구"}를 입력해주세요. 최대 ${MENU_FIELD_LIMITS.menuSites.menuCoverDescription}자까지 입력할 수 있습니다.`}
+                        />
+                      </div>
+                    )}
+                    {isAubeTable && (
+                      <div className="site-section site-editor-subpanel md:col-span-2 p-4">
+                        <FieldLabel>커버 배경색</FieldLabel>
+                        <div className="mt-2 flex flex-wrap items-center gap-3">
+                          <input
+                            type="color"
+                            name="multi_page_cover_background_color"
+                            defaultValue={pageSettings.multi_page_cover_background_color}
+                            className="h-12 w-16 cursor-pointer rounded-lg border border-zinc-200 bg-white p-1"
+                            aria-label="커버 배경색 선택"
+                          />
+                          <p className="break-keep text-support font-medium leading-relaxed text-zinc-400">
+                            이미지가 없으면 커버 전체에 표시되고, 이미지가 있으면 이미지 위에 겹쳐집니다.
+                          </p>
+                        </div>
+                        <div className="mt-5 border-t border-zinc-100 pt-4">
+                          <FieldLabel>배경색 불투명도</FieldLabel>
+                          <CoverBackgroundOpacityField
+                            defaultValue={pageSettings.multi_page_cover_background_opacity}
+                          />
+                        </div>
+                      </div>
+                    )}
+                    {menuCoverCapabilities.usesCoverImage && coverMode === "page" && (
+                      <div className="site-section site-editor-subpanel md:col-span-2 p-4">
+                        <Checkbox
+                          name="cover_image_visible"
+                          label="커버 이미지 표시"
+                          defaultChecked={coverImageVisible}
+                        />
+                        <p className="mt-2 break-keep type-footnote text-zinc-600">
+                          꺼도 등록된 커버 이미지는 삭제되지 않습니다. 다시 켜면 저장된 이미지를 그대로 사용할 수 있습니다.
+                        </p>
+                      </div>
+                    )}
+                    {menuCoverCapabilities.usesCoverImage && !canUseFeaturedSlides && (
+                      <div className="md:col-span-2">
+                        <ImageUploadField
+                          label="커버 이미지"
+                          menuId={site.id}
+                          target="site-cover-draft"
+                          currentUrl={site.cover_image_url}
+                          description={isPriceListTemplate ? "매장 분위기, 대표 시술, 서비스 이미지를 등록해주세요." : "메뉴판 첫 화면이나 상단 영역에 사용할 이미지를 등록해주세요."}
+                          deferredDeleteName="delete_cover_image"
+                          draftImageUrlInputName="draft_cover_image_url"
+                          draftImagePathInputName="draft_cover_image_path"
+                          uploadSuccessMessage="새 커버 이미지는 저장 후 공개 메뉴판에 반영됩니다."
+                          deleteConfirmTitle="이 커버 이미지를 삭제할까요?"
+                          deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않습니다."
+                        />
+                      </div>
+                    )}
+                    {canUseFeaturedSlides ? (
+                      <div className="md:col-span-2">
+                        <FeaturedSlidesEditor
+                          templateKey={site.template_key}
+                          basic={useBasicEditorLayout}
+                          menuId={site.id}
+                          formId="menu-cover-form"
+                          initialSlides={featuredSlideDrafts}
+                          itemOptions={featuredItemOptions}
+                          maxSlides={featuredSlideMaxSlides}
+                          defaultFeaturedItemEnabled={pageSettings.featured_item_enabled}
+                        />
+                      </div>
+                    ) : canUseFeaturedItemCover && (
+                      <div className="site-section site-editor-subpanel md:col-span-2 p-5">
+                        <div className="mb-4">
+                          <h3 className="type-content-title text-zinc-950">대표 추천 메뉴</h3>
+                          <p className="mt-2 break-keep text-copy font-semibold leading-relaxed text-zinc-500">
+                            대표 추천 메뉴는 일부 템플릿에서 커버 이미지 영역의 메뉴 정보로 표시됩니다. 커버 이미지는 별도로 등록한 이미지만 사용합니다.
+                          </p>
+                        </div>
+                        <div className="grid gap-5">
+                          <CafeAStarterFeaturedEnabledSwitch
+                            defaultChecked={pageSettings.featured_item_enabled}
+                            formId="menu-cover-form"
+                            label="대표 추천 메뉴 사용"
+                          />
+                          <div>
+                            <FieldLabel required>대표 추천 메뉴</FieldLabel>
+                            <Select
+                              name="featured_item_id"
+                              defaultValue={pageSettings.featured_item_id ?? ""}
+                              helperText={
+                                <>
+                                  대표 추천 메뉴 사용을 켠 경우 필수입니다. 메뉴 이미지는 커버 이미지 대체로 사용되지 않습니다.
+                                  {coverFeaturedItemError && <span className="mt-1 block text-red-600">{coverFeaturedItemError}</span>}
+                                </>
+                              }
+                            >
+                              <option value="">대표로 보여줄 메뉴를 선택해주세요</option>
+                              {selectedFeaturedItemInactive && selectedFeaturedItem && (
+                                <option value={selectedFeaturedItem.id} disabled>
+                                  {selectedFeaturedItem.name} · 숨김 처리됨
+                                </option>
+                              )}
+                              {featuredItemOptions.map((item) => (
+                                <option key={item.id} value={item.id}>
+                                  {item.label} · {item.categoryName} · {item.price} · {item.imageStatus}
+                                </option>
+                              ))}
+                            </Select>
+                            {selectedFeaturedItemInactive && (
+                              <p className="site-notice site-notice-warning mt-3 break-keep p-4 text-copy font-medium leading-relaxed">
+                                {selectedFeaturedItem
+                                  ? `선택한 대표 추천 메뉴 “${selectedFeaturedItem.name}”이 숨김 처리되어 공개 메뉴판에는 표시되지 않습니다.`
+                                  : "선택한 대표 추천 메뉴가 삭제되었거나 존재하지 않아 공개 메뉴판에는 표시되지 않습니다."}{" "}
+                                선택을 해제하려면 “대표 추천 메뉴 사용”을 끄거나 선택값을 비운 뒤 저장해주세요.
+                              </p>
+                            )}
+                          </div>
+                          {!templateCapabilities.featuredItemHero && (
+                            <p className="site-notice site-notice-warning break-keep p-4 text-copy font-medium leading-relaxed">
+                              현재 선택한 템플릿은 대표 추천 메뉴 영역을 사용하지 않습니다. 설정값은 저장되지만 공개 메뉴판에는 표시되지 않을 수 있습니다.
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    )}
+    </>
+  );
+  /** Basic 대표 영역 (2026-12-01): 표시 설정 / 대표 이미지·상품 cards, sample reset below, save only in the bottom bar. */
+  const basicCoverForm = (
+    <form id="menu-cover-form" action={updateMenuCoverAction} className="site-basic-info-form">
+      <HiddenMenuId menuId={site.id} />
+      <CoverDraftToggleSection
+        {...coverToggleSectionProps}
+        basic
+        devices={supportsMenuCoverDeviceVisibility ? (
+          <CoverDeviceVisibilityFields
+            basic
+            defaultPcVisible={pageSettings.menu_cover_visible_pc !== false}
+            defaultTabletVisible={pageSettings.menu_cover_visible_tablet !== false}
+            defaultMobileVisible={pageSettings.menu_cover_visible_mobile !== false}
+          />
+        ) : undefined}
+      >
+        {coverFields}
+      </CoverDraftToggleSection>
+      <div className="site-action-row" data-distribution="end">
+        <CoverSampleResetButton formId="menu-cover-form" sampleDraft={coverSampleDraft} representativeArea={menuCoverCapabilities.coverMode === "section"} />
+      </div>
+      <FinalActionRow countChanges cancelLabel="수정 취소" layout="split">
+        <SubmitButton tone="final" dirtyFormId="menu-cover-form" disabled={isReadOnly} data-editor-save-action>저장</SubmitButton>
+        <FinalSaveFeedback error={finalSaveError} />
+      </FinalActionRow>
+    </form>
+  );
+
   const importAction = accessContext.isOwner && site.status === "draft" && !isReadOnly ? (
     <Link href={`/mypage/menus/${site.id}/import`} className="site-button site-button-outline" data-editor-action="import">
       <span data-label="full">메뉴 가져오기·연결</span><span data-label="short" aria-hidden="true">가져오기</span>
@@ -2507,7 +2700,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
               </SectionCard>
             )}
 
-            {activeTab === "cover" && (
+            {activeTab === "cover" && useBasicEditorLayout && basicCoverForm}
+            {activeTab === "cover" && !useBasicEditorLayout && (
               <SectionCard
                 title={useBasicEditorLayout ? "사용 여부" : coverTabLabel ?? "커버 이미지"}
 
@@ -2539,161 +2733,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                       />
                     ) : undefined}
                   >
-                    {!useBasicEditorLayout && supportsMenuCoverDeviceVisibility && (
-                      <CoverDeviceVisibilityFields
-                        defaultPcVisible={pageSettings.menu_cover_visible_pc !== false}
-                        defaultTabletVisible={pageSettings.menu_cover_visible_tablet !== false}
-                        defaultMobileVisible={pageSettings.menu_cover_visible_mobile !== false}
-                      />
-                    )}
-                    {menuCoverCapabilities.usesCoverTitle && (
-                      <div className="md:col-span-2">
-                        <FieldLabel required>커버 제목</FieldLabel>
-                        <CafeAStarterCoverTextInput
-                          name="menu_cover_title"
-                          defaultValue={site.menu_cover_title ?? ""}
-                          formId="menu-cover-form"
-                          required
-                          maxLength={MENU_FIELD_LIMITS.menuSites.menuCoverTitle}
-                          placeholder={isPriceListTemplate ? "예: 우리 매장의 대표 서비스 안내" : "예: 오늘의 대표 메뉴"}
-                          helperText={isPriceListTemplate ? "가격표 상단에 표시할 대표 제목입니다." : "메뉴 영역 상단에 표시되는 제목입니다."}
-                        />
-                      </div>
-                    )}
-                    {menuCoverCapabilities.usesCoverDescription && (
-                      <div className="md:col-span-2">
-                        <FieldLabel required>커버 설명</FieldLabel>
-                        <CafeAStarterCoverTextArea
-                          name="menu_cover_description"
-                          defaultValue={site.menu_cover_description ?? ""}
-                          formId="menu-cover-form"
-                          required
-                          maxLength={MENU_FIELD_LIMITS.menuSites.menuCoverDescription}
-                          placeholder={isPriceListTemplate ? "예: 기본 관리부터 프리미엄 케어까지, 필요한 서비스를 한눈에 확인해보세요." : "예: 매장의 대표 메뉴와 추천 구성을 소개해보세요."}
-                          helperText={`${isPriceListTemplate ? "가격표 소개 문구" : "메뉴 소개 문구"}를 입력해주세요. 최대 ${MENU_FIELD_LIMITS.menuSites.menuCoverDescription}자까지 입력할 수 있습니다.`}
-                        />
-                      </div>
-                    )}
-                    {isAubeTable && (
-                      <div className="site-section site-editor-subpanel md:col-span-2 p-4">
-                        <FieldLabel>커버 배경색</FieldLabel>
-                        <div className="mt-2 flex flex-wrap items-center gap-3">
-                          <input
-                            type="color"
-                            name="multi_page_cover_background_color"
-                            defaultValue={pageSettings.multi_page_cover_background_color}
-                            className="h-12 w-16 cursor-pointer rounded-lg border border-zinc-200 bg-white p-1"
-                            aria-label="커버 배경색 선택"
-                          />
-                          <p className="break-keep text-support font-medium leading-relaxed text-zinc-400">
-                            이미지가 없으면 커버 전체에 표시되고, 이미지가 있으면 이미지 위에 겹쳐집니다.
-                          </p>
-                        </div>
-                        <div className="mt-5 border-t border-zinc-100 pt-4">
-                          <FieldLabel>배경색 불투명도</FieldLabel>
-                          <CoverBackgroundOpacityField
-                            defaultValue={pageSettings.multi_page_cover_background_opacity}
-                          />
-                        </div>
-                      </div>
-                    )}
-                    {menuCoverCapabilities.usesCoverImage && coverMode === "page" && (
-                      <div className="site-section site-editor-subpanel md:col-span-2 p-4">
-                        <Checkbox
-                          name="cover_image_visible"
-                          label="커버 이미지 표시"
-                          defaultChecked={coverImageVisible}
-                        />
-                        <p className="mt-2 break-keep type-footnote text-zinc-600">
-                          꺼도 등록된 커버 이미지는 삭제되지 않습니다. 다시 켜면 저장된 이미지를 그대로 사용할 수 있습니다.
-                        </p>
-                      </div>
-                    )}
-                    {menuCoverCapabilities.usesCoverImage && !canUseFeaturedSlides && (
-                      <div className="md:col-span-2">
-                        <ImageUploadField
-                          label="커버 이미지"
-                          menuId={site.id}
-                          target="site-cover-draft"
-                          currentUrl={site.cover_image_url}
-                          description={isPriceListTemplate ? "매장 분위기, 대표 시술, 서비스 이미지를 등록해주세요." : "메뉴판 첫 화면이나 상단 영역에 사용할 이미지를 등록해주세요."}
-                          deferredDeleteName="delete_cover_image"
-                          draftImageUrlInputName="draft_cover_image_url"
-                          draftImagePathInputName="draft_cover_image_path"
-                          uploadSuccessMessage="새 커버 이미지는 저장 후 공개 메뉴판에 반영됩니다."
-                          deleteConfirmTitle="이 커버 이미지를 삭제할까요?"
-                          deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않습니다."
-                        />
-                      </div>
-                    )}
-                    {canUseFeaturedSlides ? (
-                      <div className="md:col-span-2">
-                        <FeaturedSlidesEditor
-                          templateKey={site.template_key}
-                          basic={useBasicEditorLayout}
-                          menuId={site.id}
-                          formId="menu-cover-form"
-                          initialSlides={featuredSlideDrafts}
-                          itemOptions={featuredItemOptions}
-                          maxSlides={featuredSlideMaxSlides}
-                          defaultFeaturedItemEnabled={pageSettings.featured_item_enabled}
-                        />
-                      </div>
-                    ) : canUseFeaturedItemCover && (
-                      <div className="site-section site-editor-subpanel md:col-span-2 p-5">
-                        <div className="mb-4">
-                          <h3 className="type-content-title text-zinc-950">대표 추천 메뉴</h3>
-                          <p className="mt-2 break-keep text-copy font-semibold leading-relaxed text-zinc-500">
-                            대표 추천 메뉴는 일부 템플릿에서 커버 이미지 영역의 메뉴 정보로 표시됩니다. 커버 이미지는 별도로 등록한 이미지만 사용합니다.
-                          </p>
-                        </div>
-                        <div className="grid gap-5">
-                          <CafeAStarterFeaturedEnabledSwitch
-                            defaultChecked={pageSettings.featured_item_enabled}
-                            formId="menu-cover-form"
-                            label="대표 추천 메뉴 사용"
-                          />
-                          <div>
-                            <FieldLabel required>대표 추천 메뉴</FieldLabel>
-                            <Select
-                              name="featured_item_id"
-                              defaultValue={pageSettings.featured_item_id ?? ""}
-                              helperText={
-                                <>
-                                  대표 추천 메뉴 사용을 켠 경우 필수입니다. 메뉴 이미지는 커버 이미지 대체로 사용되지 않습니다.
-                                  {coverFeaturedItemError && <span className="mt-1 block text-red-600">{coverFeaturedItemError}</span>}
-                                </>
-                              }
-                            >
-                              <option value="">대표로 보여줄 메뉴를 선택해주세요</option>
-                              {selectedFeaturedItemInactive && selectedFeaturedItem && (
-                                <option value={selectedFeaturedItem.id} disabled>
-                                  {selectedFeaturedItem.name} · 숨김 처리됨
-                                </option>
-                              )}
-                              {featuredItemOptions.map((item) => (
-                                <option key={item.id} value={item.id}>
-                                  {item.label} · {item.categoryName} · {item.price} · {item.imageStatus}
-                                </option>
-                              ))}
-                            </Select>
-                            {selectedFeaturedItemInactive && (
-                              <p className="site-notice site-notice-warning mt-3 break-keep p-4 text-copy font-medium leading-relaxed">
-                                {selectedFeaturedItem
-                                  ? `선택한 대표 추천 메뉴 “${selectedFeaturedItem.name}”이 숨김 처리되어 공개 메뉴판에는 표시되지 않습니다.`
-                                  : "선택한 대표 추천 메뉴가 삭제되었거나 존재하지 않아 공개 메뉴판에는 표시되지 않습니다."}{" "}
-                                선택을 해제하려면 “대표 추천 메뉴 사용”을 끄거나 선택값을 비운 뒤 저장해주세요.
-                              </p>
-                            )}
-                          </div>
-                          {!templateCapabilities.featuredItemHero && (
-                            <p className="site-notice site-notice-warning break-keep p-4 text-copy font-medium leading-relaxed">
-                              현재 선택한 템플릿은 대표 추천 메뉴 영역을 사용하지 않습니다. 설정값은 저장되지만 공개 메뉴판에는 표시되지 않을 수 있습니다.
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    )}
+                    {coverFields}
                   </CoverDraftToggleSection>
                   <div className="md:col-span-2">
                     <FinalActionRow>

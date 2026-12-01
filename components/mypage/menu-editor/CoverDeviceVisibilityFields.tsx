@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 
 import { useCafeAStarterResetCoordinator } from "@/components/mypage/menu-editor/CafeAStarterResetCoordinator";
-import { ContentPanel } from "@/app/components/ui/content-panel";
 import SwitchField from "@/components/mypage/menu-editor/SwitchField";
 
 type CoverDeviceVisibilityFieldsProps = {
@@ -49,26 +48,24 @@ export default function CoverDeviceVisibilityFields({
     ] as const;
 
     return (
-      <section className="site-stack-copy">
-        <h3 className="type-label">기기별 사용 여부</h3>
-        <ContentPanel surface="muted" density="compact">
-          <input type="hidden" name="menu_cover_device_visibility_present" value="true" />
-          <div className="site-cover-device-list">
-            {devices.map(({ key, label }) => (
-              <div key={key}>
-                <SwitchField
-                  key={resetVersion}
-                  compact
-                  name={`menu_cover_visible_${key}`}
-                  label={label}
-                  defaultChecked={visibility[key]}
-                  onCheckedChange={(checked) => setVisibility((current) => ({ ...current, [key]: checked }))}
-                />
-                <div className="site-cover-device-sketch" data-device={key} data-visible={visibility[key]} aria-hidden="true"><i /></div>
-              </div>
-            ))}
-          </div>
-        </ContentPanel>
+      <section className="site-stack-copy" aria-labelledby="cover-device-visibility-title">
+        <h3 id="cover-device-visibility-title" className="type-label">기기별 표시</h3>
+        <input type="hidden" name="menu_cover_device_visibility_present" value="true" />
+        <div className="site-cover-device-list">
+          {devices.map(({ key, label }) => (
+            <div key={key} className="site-cover-device-tile" data-visible={visibility[key]}>
+              <SwitchField
+                key={resetVersion}
+                compact
+                name={`menu_cover_visible_${key}`}
+                label={label}
+                defaultChecked={visibility[key]}
+                onCheckedChange={(checked) => setVisibility((current) => ({ ...current, [key]: checked }))}
+              />
+              <div className="site-cover-device-sketch" data-device={key} data-visible={visibility[key]} aria-hidden="true"><i /></div>
+            </div>
+          ))}
+        </div>
       </section>
     );
   }
