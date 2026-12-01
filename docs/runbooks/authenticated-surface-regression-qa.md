@@ -9,7 +9,7 @@
 ```dotenv
 AUTHENTICATED_SURFACE_QA_EMAIL=qa@example.com
 AUTHENTICATED_SURFACE_QA_PASSWORD=replace-with-qa-password
-AUTHENTICATED_SURFACE_QA_BASE_URL=https://tablescene-menu-site2.vercel.app
+AUTHENTICATED_SURFACE_QA_BASE_URL=https://artimenu-site.vercel.app
 ```
 
 특정 메뉴판을 고정하려면 `AUTHENTICATED_SURFACE_QA_MENU_ID`를 추가한다. 생략하면 로그인 계정의 첫 번째 편집 가능한 메뉴판을 읽기 전용 대상으로 사용한다.

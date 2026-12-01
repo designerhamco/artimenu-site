@@ -53,7 +53,7 @@ npm run build
 
 ## Claude Code로 시작
 
-기존 수정 폴더를 공유하지 말고 최신 `origin/tablescene-next`에서 깨끗한 clone
+기존 수정 폴더를 공유하지 말고 최신 `origin/main`에서 깨끗한 clone
 또는 worktree를 만듭니다. 처음에는 Plan 모드에서 문서와 현행 구조를 조사하고,
 초기 작업은 PR/Preview까지 진행한 뒤 merge·Production 배포 전에 멈춥니다.
 상세 절차와 첫 프롬프트는

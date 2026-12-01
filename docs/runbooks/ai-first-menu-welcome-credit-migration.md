@@ -41,7 +41,7 @@
 2. 아래 postcheck로 함수·index·권한을 확인한다. — 완료
 3. 공식 생성 스크립트로 generated types를 갱신한다. — 완료
 4. 애플리케이션 검증을 다시 실행한다.
-5. PR을 Ready 처리하고 `tablescene-next`에 병합한다.
+5. PR을 Ready 처리하고 `main`에 병합한다.
 6. Vercel 배포 성공과 공개 route를 확인한다.
 7. 별도 승인을 받은 신규 QA 계정에서 실제 첫 메뉴·추가 메뉴 동작을 확인한다.
 
