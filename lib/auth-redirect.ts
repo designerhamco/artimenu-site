@@ -8,9 +8,9 @@ export function getSafeAuthRedirectPath(value: string | null | undefined) {
   }
 
   try {
-    const parsedUrl = new URL(path, "http://tablescene.local");
+    const parsedUrl = new URL(path, "http://artimenu.local");
 
-    if (parsedUrl.origin !== "http://tablescene.local") {
+    if (parsedUrl.origin !== "http://artimenu.local") {
       return DEFAULT_AUTH_REDIRECT_PATH;
     }
 

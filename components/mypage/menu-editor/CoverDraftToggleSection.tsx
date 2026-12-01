@@ -1,5 +1,6 @@
 "use client";
 
+import { COVER_DRAFT_RESET_EVENT } from "@/lib/menu-editor-events";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { useCafeAStarterResetCoordinator } from "@/components/mypage/menu-editor/CafeAStarterResetCoordinator";
@@ -48,8 +49,8 @@ export default function CoverDraftToggleSection({
       setResetVersion((version) => version + 1);
     }
 
-    window.addEventListener("tablescene:cover-draft-reset", handleCoverDraftReset);
-    return () => window.removeEventListener("tablescene:cover-draft-reset", handleCoverDraftReset);
+    window.addEventListener(COVER_DRAFT_RESET_EVENT, handleCoverDraftReset);
+    return () => window.removeEventListener(COVER_DRAFT_RESET_EVENT, handleCoverDraftReset);
   }, []);
 
   const toggle = (

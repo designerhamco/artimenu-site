@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "./Icon";
 
@@ -68,15 +67,6 @@ export function Navbar() {
     >
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-6">
         <a href="#hero" className="group z-50 flex shrink-0 items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F8E731] transition-transform duration-300 group-hover:scale-105 md:h-10 md:w-10 md:rounded-xl">
-            <Image
-              src="/assets/tablescene-symbol.png"
-              alt="ArtiMenu Symbol"
-              width={24}
-              height={24}
-              className="h-5 w-5 rotate-45 object-contain md:h-6 md:w-6"
-            />
-          </span>
           <span className="flex flex-col leading-none">
             <span className={`text-xl font-bold tracking-tighter transition-colors duration-300 md:text-2xl ${darkNav ? "text-black" : "text-white"}`}>
               ArtiMenu

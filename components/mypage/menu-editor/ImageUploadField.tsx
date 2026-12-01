@@ -1,5 +1,6 @@
 "use client";
 
+import { IMAGE_UPLOAD_DRAFT_RESET_EVENT } from "@/lib/menu-editor-events";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -128,8 +129,8 @@ export default function ImageUploadField({
       setState({ type: "success", message: "샘플 이미지가 임시 반영되었습니다. 저장을 눌러야 공개 메뉴판에 반영됩니다." });
     }
 
-    window.addEventListener("tablescene:image-upload-draft-reset", handleDraftReset);
-    return () => window.removeEventListener("tablescene:image-upload-draft-reset", handleDraftReset);
+    window.addEventListener(IMAGE_UPLOAD_DRAFT_RESET_EVENT, handleDraftReset);
+    return () => window.removeEventListener(IMAGE_UPLOAD_DRAFT_RESET_EVENT, handleDraftReset);
   }, [draftImageUrlInputName]);
 
   async function uploadFile(file: File) {

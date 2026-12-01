@@ -1,5 +1,6 @@
 "use client";
 
+import { AI_CREDIT_BALANCE_UPDATED_EVENT } from "@/lib/menu-editor-events";
 import MenuEditorActionBar from "./MenuEditorActionBar";
 import MenuEditorSaveFeedback from "./MenuEditorSaveFeedback";
 
@@ -61,7 +62,6 @@ type TranslationTargetGroup = EditableTranslationField["group"];
 const BASIC_LANGUAGE_LABELS = { en: "영어", zh: "중국어", ja: "일본어" } as const;
 
 const STALE_TRANSLATION_JOB_MS = 5 * 60 * 1000;
-const AI_CREDIT_BALANCE_UPDATED_EVENT = "tablescene:ai-credit-balance-updated";
 
 function notifyAiCreditBalanceUpdated(usage?: { used: number; limit: number } | null) {
   if (!usage || typeof window === "undefined") return;

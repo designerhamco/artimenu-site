@@ -1,5 +1,6 @@
 "use client";
 
+import { AI_CREDIT_BALANCE_UPDATED_EVENT } from "@/lib/menu-editor-events";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -20,7 +21,6 @@ type AiCreditRechargePanelProps = {
   accountSummaryOnly?: boolean;
 };
 
-const AI_CREDIT_BALANCE_UPDATED_EVENT = "tablescene:ai-credit-balance-updated";
 
 type AiCreditBalanceUpdatedEventDetail = {
   usedCredits: number;

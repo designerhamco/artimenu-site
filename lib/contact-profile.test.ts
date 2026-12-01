@@ -91,7 +91,7 @@ test("validateContactProfileInput rejects invalid phone numbers", () => {
 });
 
 test("validateContactProfileInput validates notification email", () => {
-  for (const notificationEmail of ["designernami90@gmail.com", "hello+tablescene@gmail.com", "admin@dndcommerce.co.kr", "designernami90@gmail.com"]) {
+  for (const notificationEmail of ["designernami90@gmail.com", "hello+artimenu@gmail.com", "admin@dndcommerce.co.kr", "designernami90@gmail.com"]) {
     assert.equal(
       validateContactProfileInput({
         contactName: "디자이너샵",

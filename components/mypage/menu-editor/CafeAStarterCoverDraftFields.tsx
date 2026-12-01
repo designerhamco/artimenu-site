@@ -1,5 +1,6 @@
 "use client";
 
+import { COVER_DRAFT_RESET_EVENT } from "@/lib/menu-editor-events";
 import { useEffect, useState, type ReactNode } from "react";
 
 import LiveCharacterCounter from "@/components/mypage/menu-editor/LiveCharacterCounter";
@@ -66,8 +67,8 @@ export function CafeAStarterCoverTextInput({
       setValue(detail.draft.menuCoverTitle ?? "");
     }
 
-    window.addEventListener("tablescene:cover-draft-reset", handleCoverDraftReset);
-    return () => window.removeEventListener("tablescene:cover-draft-reset", handleCoverDraftReset);
+    window.addEventListener(COVER_DRAFT_RESET_EVENT, handleCoverDraftReset);
+    return () => window.removeEventListener(COVER_DRAFT_RESET_EVENT, handleCoverDraftReset);
   }, [formId]);
 
   return (
@@ -118,8 +119,8 @@ export function CafeAStarterCoverTextArea({
       setValue(detail.draft.menuCoverDescription ?? "");
     }
 
-    window.addEventListener("tablescene:cover-draft-reset", handleCoverDraftReset);
-    return () => window.removeEventListener("tablescene:cover-draft-reset", handleCoverDraftReset);
+    window.addEventListener(COVER_DRAFT_RESET_EVENT, handleCoverDraftReset);
+    return () => window.removeEventListener(COVER_DRAFT_RESET_EVENT, handleCoverDraftReset);
   }, [formId]);
 
   return (
@@ -171,8 +172,8 @@ export function CafeAStarterFeaturedEnabledSwitch({
       setResetVersion((version) => version + 1);
     }
 
-    window.addEventListener("tablescene:cover-draft-reset", handleCoverDraftReset);
-    return () => window.removeEventListener("tablescene:cover-draft-reset", handleCoverDraftReset);
+    window.addEventListener(COVER_DRAFT_RESET_EVENT, handleCoverDraftReset);
+    return () => window.removeEventListener(COVER_DRAFT_RESET_EVENT, handleCoverDraftReset);
   }, [formId]);
 
   return (

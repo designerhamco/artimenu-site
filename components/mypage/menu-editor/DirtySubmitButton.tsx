@@ -1,5 +1,6 @@
 "use client";
 
+import { COVER_DRAFT_RESET_EVENT, IMAGE_UPLOAD_DRAFT_RESET_EVENT } from "@/lib/menu-editor-events";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
@@ -83,15 +84,15 @@ export default function DirtySubmitButton({
 
     const events = ["input", "change", "click", "keyup", "pointerup"];
     events.forEach((eventName) => formElement.addEventListener(eventName, updateDirtyState, true));
-    window.addEventListener("tablescene:cover-draft-reset", updateDirtyState);
-    window.addEventListener("tablescene:image-upload-draft-reset", updateDirtyState);
+    window.addEventListener(COVER_DRAFT_RESET_EVENT, updateDirtyState);
+    window.addEventListener(IMAGE_UPLOAD_DRAFT_RESET_EVENT, updateDirtyState);
 
     return () => {
       window.cancelAnimationFrame(frameId);
       observer.disconnect();
       events.forEach((eventName) => formElement.removeEventListener(eventName, updateDirtyState, true));
-      window.removeEventListener("tablescene:cover-draft-reset", updateDirtyState);
-      window.removeEventListener("tablescene:image-upload-draft-reset", updateDirtyState);
+      window.removeEventListener(COVER_DRAFT_RESET_EVENT, updateDirtyState);
+      window.removeEventListener(IMAGE_UPLOAD_DRAFT_RESET_EVENT, updateDirtyState);
     };
   }, [formId, ignoredNames]);
 
