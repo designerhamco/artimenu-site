@@ -7,9 +7,7 @@ import { CafeAStarterFeaturedEnabledSwitch } from "@/components/mypage/menu-edit
 import { useCafeAStarterResetCoordinator } from "@/components/mypage/menu-editor/CafeAStarterResetCoordinator";
 import { ArrowDown, ArrowUp } from "@/app/components/ui/site-arrow";
 import { ImageIcon, Plus } from "@/app/components/ui/site-icon";
-import { Badge } from "@/app/components/ui/badge";
-import { FieldMessage } from "@/app/components/ui/field-message";
-import BasicEditorCard from "@/components/mypage/menu-editor/BasicEditorCard";
+import { AmButton, AmCard, AmSelect, AmTag } from "@/components/renewal";
 import HelpTooltip from "@/components/ui/HelpTooltip";
 import MenuEditorSaveFeedback from "./MenuEditorSaveFeedback";
 import ImageUploadField from "@/components/mypage/menu-editor/ImageUploadField";
@@ -154,23 +152,23 @@ export default function FeaturedSlidesEditor({
     }
 
     const editorPanel = editing && (
-      <div className="site-featured-slide-editor site-stack-block">
-        <fieldset className="site-field-stack">
-          <legend className="type-label site-editor-choice-legend">표시 방식</legend>
-          <div className="site-tabs site-tabs-outline site-tab-size-md" data-purpose="state" role="group" aria-label="표시 방식">
-            <button type="button" className="site-tab" aria-pressed={editing.mode === "image"}
+      <div className="am-slide-editor">
+        <div className="am-field">
+          <div className="am-label-row"><span className="am-label" id="featured-mode-label">표시 방식</span></div>
+          <div className="am-segment" role="group" aria-labelledby="featured-mode-label">
+            <button type="button" aria-pressed={editing.mode === "image"}
               onClick={() => setEditing((current) => current && { ...current, mode: "image" })}>이미지만</button>
-            <button type="button" className="site-tab" aria-pressed={editing.mode === "linked"}
+            <button type="button" aria-pressed={editing.mode === "linked"}
               onClick={() => setEditing((current) => current && { ...current, mode: "linked" })}>이미지 + 대표 상품</button>
           </div>
-        </fieldset>
-        <div className="site-basic-editor-fields">
-          <div className="site-field-stack" data-editor-span={editing.mode === "image" ? "full" : undefined}>
+        </div>
+        <div className="am-grid-2">
+          <div className={editing.mode === "image" ? "am-field am-span-full" : "am-field"}>
             <ImageUploadField
               key={editing.id}
+              appearance="renewal"
               editorLayout
               guidanceInTooltip
-              compactRow
               label={`대표 이미지 ${displayIndex}`}
               menuId={menuId}
               target="site-cover-draft"
@@ -184,14 +182,16 @@ export default function FeaturedSlidesEditor({
               onDraftImageChange={({ imageUrl, imagePath }) => setEditing((current) =>
                 current?.id === editing.id ? { ...current, imageUrl, imagePath } : current)}
             />
-            <p className="type-caption site-copy-muted">PNG, JPG, WebP · 최대 5MB · 1:1 권장</p>
+            <p className="am-caption">PNG, JPG, WebP · 최대 5MB · 1:1 권장</p>
           </div>
-          {editing.mode === "linked" && <div className="site-field-stack">
-            <div className="site-action-row">
-              <label className="type-label" htmlFor="basic-featured-item">{`대표 상품 ${displayIndex}`}</label>
-              <HelpTooltip label="대표 상품 도움말">상품을 고르면 대표 이미지 위에 상품명, 설명, 배지, 가격이 함께 표시됩니다. 같은 상품은 한 번만 연결할 수 있어요.</HelpTooltip>
+          {editing.mode === "linked" && <div className="am-field">
+            <div className="am-label-row">
+              <span className="am-label">
+                <label htmlFor="basic-featured-item">{`대표 상품 ${displayIndex}`}<b aria-hidden="true"> *</b></label>
+                <HelpTooltip label="대표 상품 도움말">상품을 고르면 대표 이미지 위에 상품명, 설명, 배지, 가격이 함께 표시됩니다. 같은 상품은 한 번만 연결할 수 있어요.</HelpTooltip>
+              </span>
             </div>
-            <select id="basic-featured-item" className="site-field site-input" value={editing.featuredItemId ?? ""}
+            <AmSelect id="basic-featured-item" value={editing.featuredItemId ?? ""}
               aria-invalid={itemUnavailable || itemTaken ? true : undefined}
               onChange={(event) => setEditing({ ...editing, featuredItemId: event.target.value || null })}>
               <option value="">{effectiveItemOptions.length ? "대표 상품을 선택하세요" : "연결할 수 있는 상품이 없어요"}</option>
@@ -201,26 +201,26 @@ export default function FeaturedSlidesEditor({
                   {items.map((item) => <option key={item.id} value={item.id} disabled={takenItems.has(item.id)}>{item.label}</option>)}
                 </optgroup>
               ))}
-            </select>
-            {itemUnavailable && <FieldMessage>선택한 상품을 표시할 수 없습니다. 다른 상품을 고르거나 이미지만 표시하세요.</FieldMessage>}
-            {itemTaken && <FieldMessage>다른 대표 이미지에 연결된 상품입니다.</FieldMessage>}
+            </AmSelect>
+            {itemUnavailable && <p className="am-error">선택한 상품을 표시할 수 없습니다. 다른 상품을 고르거나 이미지만 표시하세요.</p>}
+            {itemTaken && <p className="am-error">다른 대표 이미지에 연결된 상품입니다.</p>}
           </div>}
         </div>
-        <div className="site-action-row" data-distribution="end">
+        <div className="am-slide-editor-actions">
           <MenuEditorSaveFeedback issues={[
             ...(!editing.imageUrl ? [{ message: "대표 이미지를 등록해 주세요." }] : []),
             ...(editing.mode === "linked" && !linkedItemId ? [{ message: "연결할 대표 상품을 선택해 주세요." }] : []),
             ...(itemUnavailable ? [{ message: "선택한 상품을 사용할 수 없습니다. 다른 상품을 선택해 주세요." }] : []),
             ...(itemTaken ? [{ message: "이미 다른 이미지에 연결된 상품입니다. 다른 상품을 선택해 주세요." }] : []),
           ]} />
-          <button type="button" className="site-button site-button-outline" disabled={uploadPending} onClick={() => setEditing(null)}>취소</button>
+          <AmButton disabled={uploadPending} onClick={() => setEditing(null)}>취소</AmButton>
           {registered && (
-            <button type="button" className="site-button site-button-outline-danger" disabled={uploadPending} onClick={() => {
+            <AmButton variant="danger" disabled={uploadPending} onClick={() => {
               setSlides((current) => normalizeSlides(current.filter((entry) => entry.id !== editing.id)));
               setEditing(null);
-            }}>삭제</button>
+            }}>삭제</AmButton>
           )}
-          <button type="button" className="site-button site-button-primary" disabled={uploadPending || !editing.imageUrl || (editing.mode === "linked" && !linkedItemId) || itemUnavailable || itemTaken}
+          <AmButton variant="primary" disabled={uploadPending || !editing.imageUrl || (editing.mode === "linked" && !linkedItemId) || itemUnavailable || itemTaken}
             onClick={() => {
               const slide: FeaturedSlideDraft = {
                 id: editing.id,
@@ -234,7 +234,7 @@ export default function FeaturedSlidesEditor({
                 return current.length < effectiveMaxSlides ? normalizeSlides([...current, slide]) : current;
               });
               setEditing(null);
-            }}>{registered ? "적용" : "추가"}</button>
+            }}>{registered ? "적용" : "추가"}</AmButton>
         </div>
       </div>
     );
@@ -244,30 +244,30 @@ export default function FeaturedSlidesEditor({
       const linked = isNew ? (slide as FeaturedSlideEdit).mode === "linked" : Boolean(slide.featuredItemId);
       const title = isNew ? "새 대표 이미지" : item?.label ?? (slide.featuredItemId ? "숨겨졌거나 삭제된 상품" : "대표 이미지");
       return (
-        <div className="site-featured-slide-row" data-editing={isEditing || undefined}>
+        <div className="am-slide-row" data-new={isNew || undefined}>
           {!isNew && (
-            <div className="site-featured-slide-order">
-              <button type="button" className="site-button site-button-outline site-button-icon" data-icon-size="compact" aria-label={`대표 이미지 ${index + 1} 위로`} disabled={index === 0 || Boolean(editing)} onClick={() => moveSlide(index, -1)}><ArrowUp aria-hidden /></button>
-              <button type="button" className="site-button site-button-outline site-button-icon" data-icon-size="compact" aria-label={`대표 이미지 ${index + 1} 아래로`} disabled={index === slides.length - 1 || Boolean(editing)} onClick={() => moveSlide(index, 1)}><ArrowDown aria-hidden /></button>
+            <div className="am-slide-order">
+              <AmButton size="icon" aria-label={`대표 이미지 ${index + 1} 위로`} disabled={index === 0 || Boolean(editing)} onClick={() => moveSlide(index, -1)}><ArrowUp size={16} aria-hidden /></AmButton>
+              <AmButton size="icon" aria-label={`대표 이미지 ${index + 1} 아래로`} disabled={index === slides.length - 1 || Boolean(editing)} onClick={() => moveSlide(index, 1)}><ArrowDown size={16} aria-hidden /></AmButton>
             </div>
           )}
-          <div className="site-featured-slide-thumb" aria-hidden="true">
+          <div className="am-slide-thumb" aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {slide.imageUrl ? <img src={slide.imageUrl} alt="" /> : <ImageIcon size={20} />}
           </div>
-          <div className="site-featured-slide-copy site-stack-detail">
-            <p className="type-item-title">{index + 1}. {title}</p>
-            <p className="site-featured-slide-meta type-body-sm site-copy-muted">
-              <Badge tone={linked ? "tag" : "neutral"}>{linked ? "이미지 + 대표 상품" : "이미지만"}</Badge>
+          <div className="am-slide-copy">
+            <p className="am-slide-title">{index + 1}. {title}</p>
+            <p className="am-slide-meta">
+              <AmTag tone={linked ? "link" : "neutral"}>{linked ? "이미지 + 대표 상품" : "이미지만"}</AmTag>
               {item && <span>{item.categoryName} · {item.price}</span>}
             </p>
           </div>
           {isEditing ? (
-            <p className="type-label site-featured-slide-state">{isNew ? "추가 중" : "수정 중"}</p>
+            <span className="am-slide-state">{isNew ? "추가 중" : "수정 중"}</span>
           ) : (
-            <div className="site-action-row site-featured-slide-actions" data-wrap="nowrap">
-              <button type="button" className="site-button site-button-outline site-button-compact" disabled={Boolean(editing)} onClick={() => setEditing({ ...slide, mode: slide.featuredItemId ? "linked" : "image" })}>수정</button>
-              <button type="button" className="site-button site-button-outline-danger site-button-compact" disabled={Boolean(editing)} onClick={() => setSlides((current) => normalizeSlides(current.filter((entry) => entry.id !== slide.id)))}>삭제</button>
+            <div className="am-slide-actions">
+              <AmButton size="sm" disabled={Boolean(editing)} onClick={() => setEditing({ ...slide, mode: slide.featuredItemId ? "linked" : "image" })}>수정</AmButton>
+              <AmButton size="sm" variant="danger" disabled={Boolean(editing)} onClick={() => setSlides((current) => normalizeSlides(current.filter((entry) => entry.id !== slide.id)))}>삭제</AmButton>
             </div>
           )}
         </div>
@@ -275,41 +275,41 @@ export default function FeaturedSlidesEditor({
     };
 
     return (
-      <BasicEditorCard
+      <AmCard
         title="대표 이미지·상품"
         audience="customer"
         count={`${slides.length}/${effectiveMaxSlides}`}
         data-featured-image-editor=""
         tools={(
-          <button type="button" className="site-button site-button-outline site-button-compact" data-featured-slide-add=""
+          <AmButton size="sm" data-featured-slide-add=""
             disabled={Boolean(editing) || slides.length >= effectiveMaxSlides}
             onClick={() => setEditing({ mode: "image", id: createSlideId(), imageUrl: null, imagePath: null, featuredItemId: null, sortOrder: slides.length })}>
             <Plus size={16} aria-hidden="true" />추가
-          </button>
+          </AmButton>
         )}
       >
         <input ref={hiddenInputRef} type="hidden" name="featured_slides" value={JSON.stringify(slides)} readOnly />
         <input type="hidden" name="featured_slides_product_mode" value="per-slide" />
-        {slides.length === 0 && !editing ? <p className="type-body-sm site-copy-muted">아직 등록된 대표 이미지가 없어요.</p> : (
-          <ol className="site-featured-slide-list">
+        {slides.length === 0 && !editing ? <p className="am-note">아직 등록된 대표 이미지가 없어요.</p> : (
+          <ol className="am-slides">
             {slides.map((slide, index) => {
               const isEditing = editing?.id === slide.id;
               return (
-                <li key={slide.id} className="site-featured-slide" data-editing={isEditing || undefined}>
+                <li key={slide.id} className="am-slide" data-editing={isEditing || undefined}>
                   {slideRow(slide, index, isEditing)}
                   {isEditing && editorPanel}
                 </li>
               );
             })}
             {editing && !registered && (
-              <li className="site-featured-slide" data-editing="true">
+              <li className="am-slide" data-editing="true">
                 {slideRow(editing, slides.length, true, true)}
                 {editorPanel}
               </li>
             )}
           </ol>
         )}
-      </BasicEditorCard>
+      </AmCard>
     );
   }
 

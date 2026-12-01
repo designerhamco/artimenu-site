@@ -38,6 +38,8 @@ const excludedMenuRenderPrefixes = ["m/", "menu/"];
 const excludedComponentPrefixes = [
   "menu-templates/",
   "public-menu/",
+  // 2026-12 renewal parts follow the approved canvas scale, not the old type roles.
+  "renewal/",
 ];
 const excludedComponentFiles = new Set([
   "menu/MenuPreviewDeviceFrame.tsx",
@@ -500,7 +502,8 @@ test("UI CSS cannot introduce private or fluid font sizes outside the reference 
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       const file = join(directory, entry.name);
       const local = relative(projectRoot, file);
-      if (entry.isDirectory()) { if (!/menu-templates|public-menu/.test(local)) walk(file); continue; }
+      // components/renewal owns the 2026-12 renewal scale copied from the approved canvas, outside the old site scale.
+      if (entry.isDirectory()) { if (!/menu-templates|public-menu|components\/renewal/.test(local)) walk(file); continue; }
       if (!file.endsWith(".css") || ["app/globals.css", "styles/fonts.css", "styles/theme.css", "styles/tailwind.css"].includes(local)) continue;
       const sheet = postcss.parse(readFileSync(file, "utf8"));
       if (local !== "styles/typography.css") sheet.walkDecls(/^--site-type-\d+$/, decl => { failures.push(`${local} overrides shared ${decl.prop}`); });

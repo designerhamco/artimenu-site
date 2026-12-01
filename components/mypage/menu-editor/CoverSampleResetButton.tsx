@@ -1,5 +1,7 @@
 "use client";
 
+import { RotateCcw } from "@/app/components/ui/site-arrow";
+
 import { COVER_DRAFT_RESET_EVENT, FEATURED_SLIDES_RESET_EVENT, IMAGE_UPLOAD_DRAFT_RESET_EVENT } from "@/lib/menu-editor-events";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -27,7 +29,7 @@ type CoverSampleResetButtonProps = {
   representativeArea?: boolean;
 };
 
-export default function CoverSampleResetButton({ formId, sampleDraft, representativeArea = false }: CoverSampleResetButtonProps) {
+export default function CoverSampleResetButton({ formId, sampleDraft, representativeArea = false, appearance }: CoverSampleResetButtonProps & { appearance?: "renewal" }) {
   const [open, setOpen] = useState(false);
   const disabled = !sampleDraft;
   const settingLabel = representativeArea ? "대표 영역" : "커버 이미지";
@@ -76,8 +78,9 @@ export default function CoverSampleResetButton({ formId, sampleDraft, representa
         }}
         disabled={disabled}
         title={disabled ? `이 템플릿의 ${settingLabel} 샘플을 찾을 수 없습니다.` : undefined}
-        className="site-button site-button-outline inline-flex items-center justify-center"
+        className={appearance === "renewal" ? "am-btn am-btn-sm" : "site-button site-button-outline inline-flex items-center justify-center"}
       >
+        {appearance === "renewal" && <RotateCcw size={16} aria-hidden="true" />}
         {settingLabel} 샘플로 되돌리기
       </button>
 
