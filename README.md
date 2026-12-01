@@ -19,43 +19,50 @@
 - [스타터 번역·문구 수정 기준](docs/starter-translations-qa.md): 4개 언어 동시 수정, 미리보기·신규 구매 번역 동등성, 검수 방법
 - [메뉴 템플릿 구조](docs/menu-template-architecture.md): 렌더러와 공통 모듈의 역할
 - [공식 사이트 디자인 시스템](docs/site-design-system.md): 사이트 UI의 공통 구성 기준
+- [Claude Code 개발 인계·안전 운영 가이드](docs/claude-development-runbook.md): 깨끗한 작업 폴더, 권한 경계, PC 우선 반응형 검증, PR/Preview 초기 절차
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
-## 개발 서버 실행
-
-First, run the development server:
+## 로컬 개발 시작
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+브라우저에서 [http://localhost:3000](http://localhost:3000)을 엽니다. 실제 값은
+`.env.example`의 설명을 참고해 커밋되지 않는 `.env.local`에 필요한 항목만
+설정합니다. Production 비밀값은 일반 로컬 개발에 사용하지 않습니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 변경 검증
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run check:site-ui
+npm test
+./node_modules/.bin/tsc --noEmit --incremental false
+npm run lint -- <changed-files>
+npm run build
+```
 
-## 프레임워크 참고 자료
+`next.config.ts`가 build 중 TypeScript 오류를 별도로 무시하므로 독립 `tsc`
+검사를 반드시 실행합니다. 전체 lint의 기존 baseline과 새 오류를 구분해
+보고하며, 새 변경 파일은 lint를 통과해야 합니다.
 
-To learn more about Next.js, take a look at the following resources:
+## Claude Code로 시작
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+기존 수정 폴더를 공유하지 말고 최신 `origin/tablescene-next`에서 깨끗한 clone
+또는 worktree를 만듭니다. 처음에는 Plan 모드에서 문서와 현행 구조를 조사하고,
+초기 작업은 PR/Preview까지 진행한 뒤 merge·Production 배포 전에 멈춥니다.
+상세 절차와 첫 프롬프트는
+[Claude Code 개발 인계·안전 운영 가이드](docs/claude-development-runbook.md)를
+따릅니다.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+저장소의 Next.js 버전에는 일반 지식과 다른 규칙이 있을 수 있습니다. 구현 전에
+`node_modules/next/dist/docs/`의 관련 문서를 확인합니다.
 
-## 배포 참고 자료
+## 프레임워크·배포 참고 자료
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Next.js Documentation](https://nextjs.org/docs)
+- [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying)
+- [Claude Code Documentation](https://code.claude.com/docs/en/overview)
 
 ## 인증 이메일의 비밀번호 재설정 경로
 
