@@ -55,7 +55,7 @@ test("Basic editor renewal parts stay isolated from the shared site-* system", (
   const css = readFileSync(new URL("../components/renewal/renewal.css", import.meta.url), "utf8");
   const parts = readFileSync(new URL("../components/renewal/index.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(parts, /className="(?:site-|type-)/);
-  for (const rule of css.match(/^[^@\s/*}][^{]*\{/gm) ?? []) assert.match(rule, /^(?:\.am\b|\.am-savebar)/, `unscoped renewal rule: ${rule}`);
+  for (const rule of css.match(/^[^@\s/*}][^{]*\{/gm) ?? []) assert.match(rule, /^(?:\.am\b|\.am-savebar|body:has\(\.am\.am-editor\))/, `unscoped renewal rule: ${rule}`);
   assert.match(css, /\.am \.am-card \{[^}]*border-radius: 16px/);
   assert.match(css, /\.am \.am-input,[\s\S]*min-height: 48px/);
 });

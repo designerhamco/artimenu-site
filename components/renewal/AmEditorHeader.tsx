@@ -25,15 +25,15 @@ export default function AmEditorHeader({ title, status, meta, address, copyButto
   return (
     <>
       <header className="am-header">
-        <nav aria-label="현재 위치">
-          <ol className="am-crumbs">
-            <li><Link href="/mypage">마이페이지</Link></li>
-            <li><Link href="/mypage?tab=menus">내 메뉴판</Link></li>
-            <li aria-current="page">메뉴판 편집</li>
-          </ol>
-        </nav>
         <div className="am-header-row">
           <div className="am-header-identity">
+            <nav aria-label="현재 위치">
+              <ol className="am-crumbs">
+                <li><Link href="/mypage">마이페이지</Link></li>
+                <li><Link href="/mypage?tab=menus">내 메뉴판</Link></li>
+                <li aria-current="page">메뉴판 편집</li>
+              </ol>
+            </nav>
             <div className="am-title-row">
               <h1 className="am-title">{title}</h1>
               <AmStatus tone={status.tone}>{status.label}</AmStatus>

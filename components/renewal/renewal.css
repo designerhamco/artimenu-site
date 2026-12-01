@@ -30,14 +30,17 @@
   font-family: var(--am-font);
   color: var(--am-ink);
   letter-spacing: normal;
+  line-height: normal;
 }
+/* The canvas uses the browser's normal line height everywhere; children inherit it instead of site roles. */
+.am :where(h1, h2, h3, p, span, label, a, button, li, nav, ol, ul) { line-height: inherit; }
 .am.am-editor { padding-block: 0; }
 
 /* ---------- Text ---------- */
 .am .am-muted { color: var(--am-muted); }
-.am .am-caption { margin: 0; font-size: 13px; line-height: 1.5; color: var(--am-muted); }
-.am .am-note { margin: 0; font-size: 14px; line-height: 1.5; color: var(--am-muted); }
-.am .am-error { margin: 0; font-size: 13px; line-height: 1.5; color: var(--am-danger); }
+.am .am-caption { margin: 0; font-size: 13px; color: var(--am-muted); }
+.am .am-note { margin: 0; font-size: 14px; color: var(--am-muted); }
+.am .am-error { margin: 0; font-size: 13px; color: var(--am-danger); }
 
 /* ---------- Buttons ---------- */
 .am .am-btn {
@@ -89,7 +92,6 @@
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
-  line-height: 1.4;
   white-space: nowrap;
 }
 .am .am-tag[data-tone="customer"] { background: var(--am-live-bg); color: var(--am-live-ink); }
@@ -117,6 +119,7 @@
 
 /* ---------- Editor header ---------- */
 .am .am-header { position: relative; isolation: isolate; display: grid; gap: 16px; padding-top: 24px; }
+.am .am-header > .am-header-row { gap: 16px; }
 .am .am-header::before,
 .am .am-tabs-band::before {
   content: "";
@@ -134,8 +137,8 @@
 .am .am-crumbs a:hover { color: var(--am-ink); }
 .am .am-crumbs li + li::before { content: "›"; margin-right: 6px; color: var(--am-subtle); }
 .am .am-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.am .am-title { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.25; letter-spacing: -0.05em; overflow-wrap: anywhere; }
-.am .am-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-size: 14px; line-height: 1.5; color: var(--am-muted); }
+.am .am-title { margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.05em; overflow-wrap: anywhere; }
+.am .am-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-size: 14px; color: var(--am-muted); }
 .am .am-meta-address { color: var(--am-ink-2); overflow-wrap: anywhere; }
 .am .am-meta .am-btn-icon { width: 28px; min-height: 28px; height: 28px; border-radius: 6px; }
 .am .am-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -180,7 +183,6 @@
   font: inherit;
   font-size: 18px;
   font-weight: 400;
-  line-height: 1.4;
   white-space: nowrap;
   text-decoration: none;
 }
@@ -233,7 +235,7 @@
 }
 .am .am-card-head { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 12px; }
 .am .am-card-title { display: flex; min-width: 0; align-items: center; gap: 8px; }
-.am .am-card-title > h2 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.4; letter-spacing: -0.02em; }
+.am .am-card-title > h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
 .am .am-card-count { font-size: 14px; font-weight: 400; color: var(--am-subtle); font-variant-numeric: tabular-nums; }
 .am .am-card-tools { display: flex; flex: none; align-items: center; gap: 12px; }
 .am .am-card-head + .am-note { margin-top: -8px; }
@@ -257,8 +259,8 @@
 
 /* ---------- Fields ---------- */
 .am .am-field { display: grid; min-width: 0; gap: 8px; align-content: start; }
-.am .am-label-row { display: flex; min-width: 0; min-height: 24px; align-items: center; justify-content: space-between; gap: 8px; }
-.am .am-label { display: inline-flex; min-width: 0; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--am-ink); }
+.am .am-label-row { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; }
+.am .am-label { display: inline-flex; min-width: 0; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 500; color: var(--am-ink); }
 .am .am-label > b { color: var(--am-danger); font-weight: 500; }
 .am .am-counter { flex: none; font-size: 13px; color: var(--am-subtle); font-variant-numeric: tabular-nums; }
 .am .am-label-row .am-label-action { display: flex; align-items: center; gap: 8px; }
@@ -277,12 +279,12 @@
   font: inherit;
   font-size: 16px;
   font-weight: 400;
-  line-height: 1.5;
+  line-height: normal;
   box-sizing: border-box;
   box-shadow: none;
   transition: border-color .15s;
 }
-.am .am-textarea { min-height: 96px; padding: 12px 14px; resize: none; }
+.am .am-textarea { min-height: 96px; padding: 12px 14px; line-height: 1.5; resize: none; }
 .am .am-textarea[rows="1"] { min-height: 48px; padding-block: 11px; }
 .am .am-select { appearance: none; padding-right: 40px; background-image: url("/icons/site-chevron-down.svg"); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px; }
 .am .am-input::placeholder, .am .am-textarea::placeholder { color: var(--am-faint); }
@@ -303,7 +305,7 @@
 .am .am-switch-copy { display: grid; min-width: 0; gap: 4px; }
 .am .am-switch-label { font-size: 14px; font-weight: 500; color: var(--am-ink); }
 .am .am-switch-row[data-emphasis="true"] .am-switch-label { font-size: 16px; font-weight: 600; }
-.am .am-switch-desc { font-size: 13px; line-height: 1.5; color: var(--am-muted); }
+.am .am-switch-desc { font-size: 13px; color: var(--am-muted); }
 .am .am-switch {
   position: relative;
   flex: none;
@@ -522,3 +524,36 @@
   .am [data-featured-image-editor] [data-featured-slide-add] { order: 3; flex: 1 0 100%; min-height: 44px; height: 44px; }
 }
 .am .am-card-title > h2 { white-space: nowrap; }
+
+/* Editor page chrome (2026-12-01): the shared GNB is transparent until scrolled; on the renewal editor it is
+ * always a white bar with a hairline, like the canvas. The page has no footer (removed in the page). */
+body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: inset 0 -1px 0 #f0f1f3; }
+
+/* Canvas gutters: 48px PC, 24px tablet, 16px phone (the shared container uses 40/32/20). */
+.am.am-editor > .site-container,
+.am-savebar > .site-container { padding-inline: 48px; box-sizing: border-box; }
+@media (max-width: 1023px) {
+  .am.am-editor > .site-container, .am-savebar > .site-container { padding-inline: 24px; }
+  .am .am-form { gap: 16px; }
+}
+@media (max-width: 639px) {
+  .am.am-editor > .site-container, .am-savebar > .site-container { padding-inline: 16px; }
+  .am .am-form { gap: 12px; }
+}
+
+/* ⓘ help triggers are 20px glyph buttons in the canvas; keep a 36px invisible hit area around them. */
+.am :is(.am-label, .am-card-title, .am-label-row) :is(.site-button-icon, [data-slot="tooltip-trigger"]) {
+  position: relative;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--am-subtle);
+}
+.am :is(.am-label, .am-card-title, .am-label-row) :is(.site-button-icon, [data-slot="tooltip-trigger"])::before { content: ""; position: absolute; inset: -8px; }
+.am :is(.am-label, .am-card-title, .am-label-row) :is(.site-button-icon, [data-slot="tooltip-trigger"]) svg { width: 16px; height: 16px; }
+.am :is(.am-label, .am-card-title, .am-label-row) .site-help-anchor { display: inline-flex; height: 20px; align-items: center; }
+.am .am-image-row { height: 48px; padding: 0 6px; }
