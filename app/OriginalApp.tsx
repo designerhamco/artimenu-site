@@ -61,6 +61,7 @@ export default function App() {
             <Route path="/services/signature" element={<MarketingServicePage service="basic" />} />
             <Route path="/services/full-option" element={<DisplayServicePage />} />
             <Route path="/services/pro-v1" element={<OrderServiceReviewContent />} />
+            <Route path="/artimenu-pro" element={<DisplayServicePage />} />
             <Route path="/tablescene-pro" element={<DisplayServicePage />} />
             <Route path="/services/design-customizing" element={<CustomServicePage />} />
             <Route path="/branding/visual-studio" element={<VisualStudioPage />} />

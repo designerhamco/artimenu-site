@@ -1,16 +1,22 @@
 "use client";
 
 import { useEffect } from "react";
+import {
+  artimenuSessionStorageKeys,
+  readCompatibleSessionStorage,
+  removeCompatibleSessionStorage,
+  writeCompatibleSessionStorage,
+} from "@/lib/artimenu-session-storage";
 
-const SCROLL_KEY_PREFIX = "tablescene:menu-editor:scroll";
 const MAX_RESTORE_AGE_MS = 60_000;
 
 export function saveMenuEditorScrollPosition(menuId: string) {
   if (typeof window === "undefined") return;
 
   try {
-    window.sessionStorage.setItem(
-      `${SCROLL_KEY_PREFIX}:${menuId}`,
+    writeCompatibleSessionStorage(
+      window.sessionStorage,
+      artimenuSessionStorageKeys.menuEditorScroll(menuId),
       JSON.stringify({
         path: window.location.pathname,
         scrollY: window.scrollY,
@@ -24,7 +30,7 @@ export function saveMenuEditorScrollPosition(menuId: string) {
 
 export default function MenuEditorScrollRestoration({ menuId }: { menuId: string }) {
   useEffect(() => {
-    const key = `${SCROLL_KEY_PREFIX}:${menuId}`;
+    const storageKeys = artimenuSessionStorageKeys.menuEditorScroll(menuId);
 
     function saveFromSubmit() {
       saveMenuEditorScrollPosition(menuId);
@@ -33,7 +39,7 @@ export default function MenuEditorScrollRestoration({ menuId }: { menuId: string
     document.addEventListener("submit", saveFromSubmit, true);
 
     try {
-      const rawValue = window.sessionStorage.getItem(key);
+      const rawValue = readCompatibleSessionStorage(window.sessionStorage, storageKeys);
       if (!rawValue) return () => document.removeEventListener("submit", saveFromSubmit, true);
 
       const value = JSON.parse(rawValue) as { path?: string; scrollY?: number; savedAt?: number };
@@ -48,9 +54,9 @@ export default function MenuEditorScrollRestoration({ menuId }: { menuId: string
         window.setTimeout(restore, 240);
       }
 
-      window.sessionStorage.removeItem(key);
+      removeCompatibleSessionStorage(window.sessionStorage, storageKeys);
     } catch {
-      window.sessionStorage.removeItem(key);
+      removeCompatibleSessionStorage(window.sessionStorage, storageKeys);
     }
 
     return () => document.removeEventListener("submit", saveFromSubmit, true);
