@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
@@ -95,16 +94,6 @@ function BrandLogo({ isSolid }: { isSolid: boolean }) {
 
   return (
     <Link href="/" aria-label="ArtiMenu 홈" className="flex shrink-0 items-center gap-3">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F8E731]">
-        <Image
-          src="/assets/artimenu-symbol.png"
-          alt=""
-          width={24}
-          height={24}
-          className="rotate-45 object-contain"
-          priority
-        />
-      </span>
       <span className="flex flex-col leading-none">
         <span className={`text-xl font-bold tracking-tight transition-colors ${logoTextClass}`}>ArtiMenu</span>
         <span className={`mt-0.5 text-support font-semibold uppercase tracking-[0.28em] transition-colors ${logoSubTextClass}`}>Studio</span>
