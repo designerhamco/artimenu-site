@@ -1,6 +1,11 @@
 "use client";
 
 import { getDiningTemplateFeatures } from "@/lib/dining-product-tiers";
+import {
+  artimenuSessionStorageKeys,
+  readCompatibleSessionStorage,
+  writeCompatibleSessionStorage,
+} from "@/lib/artimenu-session-storage";
 import { parseMenuOrderCustomization, readMenuOrderCustomization, type MenuOrderCustomization } from "@/lib/menu-order-customization";
 import MenuProductOptionsField, { OrderRequestSwitch } from "./MenuProductOptionsField";
 import { ArrowUp, ArrowDown, ChevronUp, ChevronDown } from "@/app/components/ui/site-arrow";
@@ -631,7 +636,6 @@ function getPriceOptionSortOrder(option: DraftPriceOption | MenuItemPriceOption)
 }
 
 const MOBILE_ITEM_EDITOR_QUERY = "(width < 64rem)";
-const MENU_BUILDER_STATE_KEY_PREFIX = "tablescene:menu-editor:builder";
 const PC_TABLET_LAYOUT_MODE_OPTION_LABELS = {
   orderedBalancedFit: {
     title: "묶음형 자동 배치",
@@ -657,7 +661,10 @@ function readMenuBuilderState(menuId: string): MenuBuilderSavedState {
   if (typeof window === "undefined") return {};
 
   try {
-    const rawValue = window.sessionStorage.getItem(`${MENU_BUILDER_STATE_KEY_PREFIX}:${menuId}`);
+    const rawValue = readCompatibleSessionStorage(
+      window.sessionStorage,
+      artimenuSessionStorageKeys.menuEditorBuilder(menuId),
+    );
     return rawValue ? (JSON.parse(rawValue) as MenuBuilderSavedState) : {};
   } catch {
     return {};
@@ -6339,8 +6346,9 @@ export default function MenuManagementSection({
 
   useEffect(() => {
     try {
-      window.sessionStorage.setItem(
-        `${MENU_BUILDER_STATE_KEY_PREFIX}:${menuId}`,
+      writeCompatibleSessionStorage(
+        window.sessionStorage,
+        artimenuSessionStorageKeys.menuEditorBuilder(menuId),
         JSON.stringify({
           selectedPageId: visiblePageId,
           selectedCategoryId: visibleCategoryId,

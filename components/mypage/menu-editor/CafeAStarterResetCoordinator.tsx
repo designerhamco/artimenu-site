@@ -11,6 +11,12 @@ import {
 } from "react";
 
 import type { CafeAStarterResetSnapshot } from "@/lib/cafe-a-starter-reset";
+import {
+  artimenuSessionStorageKeys,
+  readCompatibleSessionStorage,
+  removeCompatibleSessionStorage,
+  writeCompatibleSessionStorage,
+} from "@/lib/artimenu-session-storage";
 
 type CafeAStarterResetState = {
   snapshot: CafeAStarterResetSnapshot | null;
@@ -21,10 +27,6 @@ type CafeAStarterResetState = {
 };
 
 const CafeAStarterResetContext = createContext<CafeAStarterResetState | null>(null);
-
-function getStorageKey(menuId: string) {
-  return `tablescene:cafe-a-starter-reset:${menuId}`;
-}
 
 function isReloadNavigation() {
   if (typeof window === "undefined") return false;
@@ -37,13 +39,13 @@ export function CafeAStarterResetProvider({ menuId, children }: { menuId: string
   const [resetVersion, setResetVersion] = useState(0);
 
   useEffect(() => {
-    const storageKey = getStorageKey(menuId);
+    const storageKeys = artimenuSessionStorageKeys.cafeAStarterReset(menuId);
     if (isReloadNavigation()) {
-      window.sessionStorage.removeItem(storageKey);
+      removeCompatibleSessionStorage(window.sessionStorage, storageKeys);
       return;
     }
 
-    const stored = window.sessionStorage.getItem(storageKey);
+    const stored = readCompatibleSessionStorage(window.sessionStorage, storageKeys);
     if (!stored) return;
 
     let frameId = 0;
@@ -56,7 +58,7 @@ export function CafeAStarterResetProvider({ menuId, children }: { menuId: string
         });
       }
     } catch {
-      window.sessionStorage.removeItem(storageKey);
+      removeCompatibleSessionStorage(window.sessionStorage, storageKeys);
     }
 
     return () => window.cancelAnimationFrame(frameId);
@@ -66,8 +68,9 @@ export function CafeAStarterResetProvider({ menuId, children }: { menuId: string
     setSnapshot(nextSnapshot);
     setResetVersion((current) => {
       const nextVersion = current + 1;
-      window.sessionStorage.setItem(
-        getStorageKey(menuId),
+      writeCompatibleSessionStorage(
+        window.sessionStorage,
+        artimenuSessionStorageKeys.cafeAStarterReset(menuId),
         JSON.stringify({
           resetVersion: nextVersion,
           snapshot: nextSnapshot,
@@ -80,7 +83,10 @@ export function CafeAStarterResetProvider({ menuId, children }: { menuId: string
   const clearSnapshot = useCallback(() => {
     setSnapshot(null);
     setResetVersion(0);
-    window.sessionStorage.removeItem(getStorageKey(menuId));
+    removeCompatibleSessionStorage(
+      window.sessionStorage,
+      artimenuSessionStorageKeys.cafeAStarterReset(menuId),
+    );
   }, [menuId]);
 
   const value = useMemo<CafeAStarterResetState>(

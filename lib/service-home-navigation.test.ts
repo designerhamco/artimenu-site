@@ -31,7 +31,8 @@ test("all existing service introduction URLs permanently redirect to their home 
   const routes = [
     ["services/basic", "basic"], ["services/dining", "dining"], ["services/display", "display"],
     ["services/menu", "basic"], ["services/signature", "basic"],
-    ["services/screen", "display"], ["services/full-option", "display"], ["tablescene-pro", "display"],
+    ["services/screen", "display"], ["services/full-option", "display"],
+    ["artimenu-pro", "display"], ["tablescene-pro", "display"],
   ] as const;
   for (const [path, service] of routes) {
     const route = await import(`../app/${path}/page.tsx`);
