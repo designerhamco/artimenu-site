@@ -4,7 +4,7 @@
 
 ## 범위
 
-- 대상 프로젝트: `designerhamco/tablescene-menu-site2`
+- 대상 프로젝트: `designerhamco/artimenu-site`
 - 변경 없이 Vercel Dashboard의 환경변수 이름·적용 범위와 Cron 등록 상태만 확인
 - 환경변수 값과 비밀키는 열거나 복사하지 않음
 - Cron의 `Run` 버튼과 인증된 실행 요청은 호출하지 않음

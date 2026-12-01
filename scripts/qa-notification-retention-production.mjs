@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import ts from 'typescript';
 import {createClient} from '@supabase/supabase-js';
-const base=process.env.ORDER_QA_BASE||'https://tablescene-menu-site2.vercel.app';
+const base=process.env.ORDER_QA_BASE||'https://artimenu-site.vercel.app';
 assert.ok(process.env.CRON_SECRET,'existing cron credentials required');
 const db=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false}});
 async function counts(){const values=await Promise.all(['notification_events','notification_delivery_keys'].map(table=>db.from(table).select('id',{count:'exact',head:true})));for(const result of values)assert.equal(result.error,null);return values.map(r=>r.count);}

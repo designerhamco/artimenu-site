@@ -7,7 +7,7 @@
 ## 1. 시작 원칙
 
 - 기존에 수정 중인 작업 폴더를 그대로 열지 않습니다. 최신
-  `origin/tablescene-next`에서 깨끗한 clone 또는 별도 worktree를 만듭니다.
+  `origin/main`에서 깨끗한 clone 또는 별도 worktree를 만듭니다.
 - 처음에는 Plan 모드로 저장소와 관련 계약을 읽고, 분석 결과와 변경 범위를 먼저
   제안합니다. 승인 전에는 구현하지 않습니다.
 - 한 브랜치를 Claude와 다른 에이전트가 동시에 수정하지 않습니다.
@@ -19,10 +19,10 @@
 예시:
 
 ```bash
-git clone --branch tablescene-next \
-  https://github.com/designerhamco/tablescene-menu-site2.git \
-  tablescene-next-claude
-cd tablescene-next-claude
+git clone --branch main \
+  https://github.com/designerhamco/artimenu-site.git \
+  artimenu-site-claude
+cd artimenu-site-claude
 npm ci --legacy-peer-deps
 claude --permission-mode plan
 ```
@@ -146,7 +146,7 @@ Production 배포가 별도로 승인·완료된 경우 Claude는 배포 revisio
 
 다음 프롬프트로 시작하고, 첫 응답은 분석만 받습니다.
 
-> 최신 `origin/tablescene-next`에서 만든 깨끗한 작업 폴더인지 먼저 확인해줘.
+> 최신 `origin/main`에서 만든 깨끗한 작업 폴더인지 먼저 확인해줘.
 > `CLAUDE.md`, `AGENTS.md`, `docs/claude-development-runbook.md`와 변경
 > 영역의 계약 문서를 모두 읽어. 이번에는 구현하지 말고 현재 구조, 문제 원인,
 > 공통 디자인 시스템에서 고쳐야 할 지점, 영향을 받는 페이지와 상태, PC 우선 및
