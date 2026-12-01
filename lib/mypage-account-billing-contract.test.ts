@@ -30,6 +30,15 @@ test("My Menu restores its account summary above desktop and tablet navigation",
   assert.match(sidebarSource, /<MypageNavigationRail/);
 });
 
+test("a non-white page canvas continues behind the transparent shared footer", () => {
+  const footerCss = readFileSync(new URL("../app/components/layout/Footer.module.css", import.meta.url), "utf8");
+  assert.match(mypageSource, /data-page-canvas=\{activeTab === "menus" \? "muted" : undefined\}/);
+  assert.match(siteDesignSource, /body:has\(\[data-page-canvas="muted"\]\) \{ background-color: var\(--ui-surface-muted\); \}/);
+  assert.match(siteDesignSource, /main\[data-page-canvas\] \{ background-color: transparent; \}/);
+  assert.doesNotMatch(siteDesignSource, /data-account-canvas/);
+  assert.match(footerCss, /\.footer \{[^}]*background: transparent;/);
+});
+
 test("mypage navigation uses a sticky phone rail and a shared wider-screen sidebar", () => {
   assert.match(sidebarSource, /<MypageNavigationRail activeKey=\{active\}>/);
   assert.match(navigationRailSource, /querySelector<HTMLElement>\('\[aria-current="page"\]'\)/);
