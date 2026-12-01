@@ -26,10 +26,17 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
     redirect(`/mypage/menus/${menuId}/tables`);
   }
   const { operations, site, data, canManageDevices } = await loadOperationSettingsPage(menuId, "orders", { includeDevices: false });
-  const channel = site.isOwner ? await loadMerchantChannelPage(menuId) : {
-    available: false, connection: null, categories: [], message: "매장 채널은 사장님만 연결할 수 있습니다.",
-  };
-  const wallet = site.isOwner ? await loadAlimtalkWallet(menuId).catch(() => null) : null;
+  const [channel, wallet] = site.isOwner
+    ? await Promise.all([
+        loadMerchantChannelPage(menuId),
+        loadAlimtalkWallet(menuId).catch(() => null),
+      ])
+    : [{
+        available: false,
+        connection: null,
+        categories: [],
+        message: "매장 채널은 사장님만 연결할 수 있습니다.",
+      }, null];
   return <StoreOperationsShell sites={operations.sites} selectedSite={site} activeSection="order-settings">
     <div className="site-stack-content">
       <SectionHeader titleHidden title="주문 관리"/>

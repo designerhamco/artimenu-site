@@ -6,6 +6,11 @@ import * as jsxRuntime from "react/jsx-runtime";
 import ts from "typescript";
 
 async function renderDashboard(menuSiteId: string) {
+  class MenuSiteAccessError extends Error {
+    constructor(public code: string) {
+      super(code);
+    }
+  }
   const CurrentTabletConnectionPanel = () => null;
   const OperationStatusCards = () => null;
   const AllMenuOperationsDashboard = () => null;
@@ -37,6 +42,7 @@ async function renderDashboard(menuSiteId: string) {
     "@/lib/menu-url": { getConfiguredPublicMenuOrigin: () => "https://example.test", getPublicMenuPath: () => "/menu/test-store" },
     "@/lib/server/table-terminal-service": { getCurrentTableTerminalId: async () => null }, "@/lib/table-qr-session-tokens": { TABLE_VISIT_SESSION_COOKIE: "test" },
     "@/lib/operations-dashboard": { isStoreOperationsTemplate: () => true },
+    "@/lib/menu-site-permissions": { MenuSiteAccessError },
     "@/lib/server/menu-order-settings-service": { loadMenuOrderSettings: async () => ({ settings: { orderEnabled: false, callEnabled: false }, runtime: { orders: true, calls: true, tables: true } }) },
     "@/lib/korean-date-time": { formatKoreanDateTime: () => "" }, "@/lib/product-focus-policy": { isStoreOperationsAvailable: () => true },
     "@/lib/server/call-management-service": { listCallDashboard: async () => ({ calls: [] }) },

@@ -26,9 +26,13 @@ export default async function KitchenDashboardPage({ params }: {
 
   const { menuId } = await params;
   const operationsHref = `/mypage/operations?site=${encodeURIComponent(menuId)}`;
-  let data, floor;
+  let data, floor, operationsContext;
   try {
-    [data, floor] = await Promise.all([listKitchenDashboard(menuId), loadOperationsFloorPlan(menuId, "orders")]);
+    [data, floor, operationsContext] = await Promise.all([
+      listKitchenDashboard(menuId),
+      loadOperationsFloorPlan(menuId, "orders"),
+      getStoreOperationsContext(menuId),
+    ]);
   } catch (error) {
     if (error instanceof MenuSiteAccessError) {
       if (error.code === "AUTH_REQUIRED") {
@@ -46,7 +50,7 @@ export default async function KitchenDashboardPage({ params }: {
     throw error;
   }
 
-  const { sites } = await getStoreOperationsContext(menuId);
+  const { sites } = operationsContext;
   const selectedSite = sites.find(site => site.menuSiteId === menuId);
   if (!selectedSite?.operationAccess.orders) redirect("/mypage/operations");
 

@@ -98,7 +98,7 @@ import { getPublicPortOneConfig } from "@/lib/portone";
 import { getAiCreditBalanceForMenuSite } from "@/lib/server/ai-credits-service";
 import { getDisplayVideoUploadAccess } from "@/lib/server/display-video-upload-access";
 import {
-  getMenuSiteAccessContext,
+  getMenuSiteAccessContextForAuthenticatedActor,
   getMenuSiteAccessStateForMenuSite,
   type MenuSiteAccessState,
 } from "@/lib/server/menu-site-access-service";
@@ -1162,9 +1162,13 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     redirect(`/sign-in?next=/mypage/menus/${menuId}/edit`);
   }
 
-  let accessContext: Awaited<ReturnType<typeof getMenuSiteAccessContext>>;
+  let accessContext: Awaited<ReturnType<typeof getMenuSiteAccessContextForAuthenticatedActor>>;
   try {
-    accessContext = await getMenuSiteAccessContext(menuId);
+    accessContext = await getMenuSiteAccessContextForAuthenticatedActor({
+      supabase: authSupabase,
+      actorUserId: user.id,
+      menuSiteId: menuId,
+    });
   } catch (accessError) {
     if (accessError instanceof MenuSiteAccessError && accessError.code === "AUTH_REQUIRED") {
       redirect(`/sign-in?next=/mypage/menus/${menuId}/edit`);
@@ -1203,10 +1207,14 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   }
 
   const site = menuSite as MenuSite;
-  const menuDesignPlan = requestedActiveTab === "design" && accessContext.isOwner ? await getMenuPlanEntitlement(createDesignAdminClient(), menuId, user.id) : null;
+  const [menuDesignPlan, accessState] = await Promise.all([
+    requestedActiveTab === "design" && accessContext.isOwner
+      ? getMenuPlanEntitlement(createDesignAdminClient(), menuId, user.id)
+      : Promise.resolve(null),
+    getMenuSiteAccessStateForMenuSite({ menuSiteId: site.id }),
+  ]);
   const savedMenuDesignId = site.settings && typeof site.settings === "object" && !Array.isArray(site.settings) && typeof site.settings.menu_design_id === "string" ? site.settings.menu_design_id : site.template_key ?? "";
   const isAubeTable = isAubeTableTemplate(site.template_key);
-  const accessState = await getMenuSiteAccessStateForMenuSite({ menuSiteId: site.id });
   if (!accessState?.canEdit) {
     return <LockedMenuEditorScreen site={site} accessState={accessState} />;
   }

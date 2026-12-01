@@ -101,32 +101,34 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
     redirect("/mypage?tab=menus&message=staff-management-permission-required");
   }
   const menuSiteIds = menuSites.map((menuSite) => menuSite.id);
-  const invitationResult = menuSiteIds.length > 0
-    ? await supabase
-      .from("menu_site_invitations")
-      .select("id, invite_batch_id, menu_site_id, email_normalized, role, expires_at, created_at")
-      .in("menu_site_id", menuSiteIds)
-      .eq("status", "pending")
-      .order("created_at", { ascending: false })
-    : { data: [], error: null };
+  const [invitationResult, membershipResult, acceptedInvitationResult] = menuSiteIds.length > 0
+    ? await Promise.all([
+        supabase
+          .from("menu_site_invitations")
+          .select("id, invite_batch_id, menu_site_id, email_normalized, role, expires_at, created_at")
+          .in("menu_site_id", menuSiteIds)
+          .eq("status", "pending")
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("menu_site_members")
+          .select("id, menu_site_id, user_id, role, permission_overrides, accepted_at, updated_at")
+          .in("menu_site_id", menuSiteIds)
+          .eq("status", "active")
+          .order("updated_at", { ascending: false }),
+        supabase
+          .from("menu_site_invitations")
+          .select("menu_site_id, accepted_by, email_normalized, accepted_at")
+          .in("menu_site_id", menuSiteIds)
+          .eq("status", "accepted")
+          .not("accepted_by", "is", null)
+          .order("accepted_at", { ascending: false }),
+      ])
+    : [
+        { data: [], error: null },
+        { data: [], error: null },
+        { data: [], error: null },
+      ];
   const pendingInvitations = invitationResult.data ?? [];
-  const membershipResult = menuSiteIds.length > 0
-    ? await supabase
-      .from("menu_site_members")
-      .select("id, menu_site_id, user_id, role, permission_overrides, accepted_at, updated_at")
-      .in("menu_site_id", menuSiteIds)
-      .eq("status", "active")
-      .order("updated_at", { ascending: false })
-    : { data: [], error: null };
-  const acceptedInvitationResult = menuSiteIds.length > 0
-    ? await supabase
-      .from("menu_site_invitations")
-      .select("menu_site_id, accepted_by, email_normalized, accepted_at")
-      .in("menu_site_id", menuSiteIds)
-      .eq("status", "accepted")
-      .not("accepted_by", "is", null)
-      .order("accepted_at", { ascending: false })
-    : { data: [], error: null };
   const activeMemberships = membershipResult.data ?? [];
   const menuSiteNameById = new Map(menuSites.map((menuSite) => [menuSite.id, menuSite.name]));
   const memberEmailBySiteAndUser = new Map<string, string>();

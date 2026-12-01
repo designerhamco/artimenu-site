@@ -33,8 +33,12 @@ export default async function CallDashboardPage({
 
   const { menuId } = await params;
   let data;
+  let operationsContext;
   try {
-    data = await listCallDashboard(menuId);
+    [data, operationsContext] = await Promise.all([
+      listCallDashboard(menuId),
+      getStoreOperationsContext(menuId),
+    ]);
   } catch (error) {
     if (error instanceof MenuSiteAccessError) {
       if (error.code === "AUTH_REQUIRED") {
@@ -54,7 +58,6 @@ export default async function CallDashboardPage({
     throw error;
   }
 
-  const operationsContext = await getStoreOperationsContext(menuId);
   const selectedSite = operationsContext.sites.find((site) => site.menuSiteId === menuId) ?? null;
   if (!selectedSite?.operationAccess.calls) {
     redirect("/mypage/operations");
