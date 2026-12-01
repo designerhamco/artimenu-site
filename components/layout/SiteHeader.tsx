@@ -97,7 +97,7 @@ function BrandLogo({ isSolid }: { isSolid: boolean }) {
     <Link href="/" aria-label="ArtiMenu 홈" className="flex shrink-0 items-center gap-3">
       <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F8E731]">
         <Image
-          src="/assets/tablescene-symbol.png"
+          src="/assets/artimenu-symbol.png"
           alt=""
           width={24}
           height={24}

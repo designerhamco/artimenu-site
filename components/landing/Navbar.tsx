@@ -70,7 +70,7 @@ export function Navbar() {
         <a href="#hero" className="group z-50 flex shrink-0 items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F8E731] transition-transform duration-300 group-hover:scale-105 md:h-10 md:w-10 md:rounded-xl">
             <Image
-              src="/assets/tablescene-symbol.png"
+              src="/assets/artimenu-symbol.png"
               alt="ArtiMenu Symbol"
               width={24}
               height={24}
