@@ -34,14 +34,6 @@ const excludedSurfacePrefixes = [
   "templates/cafe_design_a/widget-lab/",
   "components/home/preview-ui/",
 ];
-const activeOriginalSurfaceFiles = new Set([
-  "original-pages/Store.tsx",
-  "original-pages/branding/GoodsPackagePage.tsx",
-  "original-pages/branding/VisualStudioPage.tsx",
-  "original-pages/services/ComingSoonServicePage.tsx",
-  "original-pages/services/CustomServicePage.tsx",
-]);
-
 const excludedMenuRenderPrefixes = ["m/", "menu/"];
 const excludedComponentPrefixes = [
   "menu-templates/",
@@ -71,10 +63,6 @@ function collectTsxFiles(directory: string): string[] {
 function isSiteUiFile(path: string) {
   const routePath = relative(appRoot, path);
 
-  if (routePath.startsWith("original-pages/")) {
-    return activeOriginalSurfaceFiles.has(routePath);
-  }
-
   if (excludedSurfacePrefixes.some((prefix) => routePath.startsWith(prefix))) {
     return false;
   }
@@ -98,16 +86,6 @@ const siteUiFiles = [
   ...collectTsxFiles(componentsRoot).filter(isSiteUiComponent),
 ];
 const approvedHeadingRole = /type-(?:display|page-title|section-title|subsection-title|content-title|item-title|card-title|label)/;
-
-test("현재 OriginalApp 라우트의 활성 페이지를 전역 타이포 계약에 포함한다", () => {
-  const routerSource = readFileSync(join(appRoot, "OriginalApp.tsx"), "utf8");
-  for (const path of activeOriginalSurfaceFiles) {
-    assert.ok(siteUiFiles.includes(join(appRoot, path)), `${path}가 사이트 타이포 검사에서 빠졌습니다.`);
-  }
-  for (const route of ["/services/custom", "/services/design-customizing", "/services/pro-v1", "/services/qr-order", "/services/smart-call", "/branding/visual-studio", "/branding/goods-package", "/store"]) {
-    assert.ok(routerSource.includes(`path=\"${route}\"`), `${route}의 활성 라우트 계약이 바뀌었습니다.`);
-  }
-});
 
 test("마이페이지와 편집·운영 화면은 동일한 관리 화면 타이포 범위를 사용한다", () => {
   for (const role of SITE_MANAGEMENT_TYPE_ROLES) {
@@ -203,7 +181,6 @@ test("일반 페이지는 공통 제목을 쓰며 필요한 설명만 같은 읽
     "support/chat/page.tsx",
     "success/page.tsx",
     "design-review/page.tsx",
-    "original-pages/services/CustomServicePage.tsx",
   ];
 
   for (const route of pageDescriptionFiles) {
@@ -523,7 +500,7 @@ test("UI CSS cannot introduce private or fluid font sizes outside the reference 
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       const file = join(directory, entry.name);
       const local = relative(projectRoot, file);
-      if (entry.isDirectory()) { if (!/menu-templates|public-menu|original-pages/.test(local)) walk(file); continue; }
+      if (entry.isDirectory()) { if (!/menu-templates|public-menu/.test(local)) walk(file); continue; }
       if (!file.endsWith(".css") || ["app/globals.css", "styles/fonts.css", "styles/theme.css", "styles/tailwind.css"].includes(local)) continue;
       const sheet = postcss.parse(readFileSync(file, "utf8"));
       if (local !== "styles/typography.css") sheet.walkDecls(/^--site-type-\d+$/, decl => { failures.push(`${local} overrides shared ${decl.prop}`); });

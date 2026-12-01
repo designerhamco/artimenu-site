@@ -14,11 +14,6 @@ const templateGallerySource = readFileSync(
 );
 const globalStylesSource = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 const typographyStylesSource = readFileSync(new URL("../styles/typography.css", import.meta.url), "utf8");
-const marketingSectionCopySource = readFileSync(
-  new URL("../app/components/home/MarketingSectionCopy.tsx", import.meta.url),
-  "utf8",
-);
-
 test("만들기와 디자인 템플릿 목록은 서로 다른 진입 화면을 사용한다", () => {
   assert.doesNotMatch(applyPageSource, /TemplateGallery/);
   assert.match(applyPageSource, /어떤 메뉴판을 만들까요/);
@@ -36,7 +31,6 @@ test("만들기와 디자인 템플릿 목록은 서로 다른 진입 화면을 
 test("일반 페이지 타이틀과 본문은 홈과 같은 디자인 시스템 규칙을 쓴다", () => {
   assert.match(applyPageSource, /SitePage(?:Header)?|type-page-title/);
   assert.match(applyPageSource, /site-body/);
-  assert.match(marketingSectionCopySource, /type-section-title/);
   assert.match(globalStylesSource, /styles\/typography\.css/);
   assert.match(typographyStylesSource, /\.type-page-title/);
   assert.match(typographyStylesSource, /\.type-section-title/);

@@ -23,8 +23,8 @@ test("읽음 동기화는 90일 경계를 포함하고 이전 기록·잘못된 
   assert.ok(rows.every(row => row.read_at === null), "does not mutate original notification rows");
 });
 
-test("헤더·별도 알림·마이페이지의 목록과 배지는 같은 기준 시각으로 각각90일을 제한한다", () => {
-  for (const file of ["app/components/layout/Navbar.tsx", "app/notifications/page.tsx", "app/mypage/page.tsx"]) {
+test("헤더 알림 레이어와 마이페이지의 목록과 배지는 같은 기준 시각으로 각각90일을 제한한다", () => {
+  for (const file of ["app/components/layout/Navbar.tsx", "app/mypage/page.tsx"]) {
     const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
     assert.equal([...source.matchAll(/\.gte\(['"]created_at['"](?: as never)?, displaySince(?: as never)?\)/g)].length, 2, file);
     assert.equal([...source.matchAll(/const displaySince = getNotificationDisplaySince\(\)/g)].length, 1, file);

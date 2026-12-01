@@ -1,5 +1,0 @@
-import OriginalAppNoSsr from "../../OriginalAppNoSsr";
-
-export default function CustomServiceRoutePage() {
-  return <OriginalAppNoSsr />;
-}
