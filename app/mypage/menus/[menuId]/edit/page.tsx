@@ -2000,6 +2000,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                 label="로고"
                 editorLayout
                 guidanceInTooltip
+                compactRow
                 labelAction={supportsBrandLogoReplacesName ? (
                   <div>
                     <input type="hidden" name="logo_replaces_name_present" value="1" />
@@ -2368,7 +2369,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   return (
     <>
       <OfficialSiteNavbar />
-      <main className="site-management-scope site-page-spacing-compact site-editor-workspace min-h-screen text-zinc-950" data-editor-layout="workspace" data-page-canvas={useBasicEditorLayout ? "muted" : undefined}>
+      <main className="site-management-scope site-page-spacing-compact site-editor-workspace min-h-screen text-zinc-950" data-editor-layout="workspace" data-page-canvas={useBasicEditorLayout ? "muted" : undefined} data-editor-renewal={useBasicEditorLayout ? "basic" : undefined}>
         <MenuEditorScrollRestoration menuId={menuId} />
         <MenuEditorToastBridge message={bannerMessage} error={finalSaveError} description={saveToastDescription} />
         <div className="site-container">
