@@ -34,22 +34,27 @@ test("filled site chip tokens preserve at least AA contrast against their displa
     const rgb = hex.match(/../g)!.map(value => parseInt(value, 16) / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
     return .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
   };
-  const colors = [...css.matchAll(/--ui-chip-([a-z]+):\s*#([0-9a-f]{6})/g)];
+  // Soft chips (2026-12-01): every tinted fill pairs with its own ink token.
+  const fills = [...css.matchAll(/--ui-chip-([a-z]+):\s*#([0-9a-f]{6})/g)];
   const siteText = css.match(/--ui-text:\s*#([0-9a-f]{6})/)?.[1];
   assert.ok(siteText);
-  assert.match(css, /\.site-chip-create\s*\{[^}]*color:\s*var\(--ui-text\)/);
-  assert.ok(colors.length >= 10);
-  for (const [, tone, fill] of colors) {
-    const textLightness = luminance(tone === "create" ? siteText : "ffffff");
+  assert.match(css, /\.site-chip-create\s*\{[^}]*--ui-chip-ink:\s*var\(--ui-text\)/);
+  assert.ok(fills.length >= 10);
+  for (const [, tone, fill] of fills) {
+    const ink = tone === "create" ? siteText : css.match(new RegExp(`--ui-chip-${tone}-ink:\\s*#([0-9a-f]{6})`))?.[1] ?? css.match(/--ui-chip-neutral-ink:\s*#([0-9a-f]{6})/)?.[1];
+    assert.ok(ink, tone);
+    const textLightness = luminance(ink);
     const fillLightness = luminance(fill);
     const contrast = (Math.max(textLightness, fillLightness) + .05) / (Math.min(textLightness, fillLightness) + .05);
     assert.ok(contrast >= 4.5, tone);
   }
 });
 
-test("non-status chips use one borderless dark neutral treatment", () => {
+test("chips are borderless soft rounded rectangles and only visibility states add a dot", () => {
   const css = readFileSync(new URL("../styles/ui-system.css", import.meta.url), "utf8");
-  assert.match(css, /\.site-chip \{[\s\S]*?border: 0;[\s\S]*?color: #fff;/);
-  assert.match(css, /\.site-chip-new,[\s\S]*?\.site-chip-role \{ --ui-chip-fill: var\(--ui-chip-neutral\); \}/);
+  assert.match(css, /\.site-chip \{[\s\S]*?border: 0;[\s\S]*?border-radius: var\(--ui-radius-chip\);[\s\S]*?color: var\(--ui-chip-ink, var\(--ui-chip-neutral-ink\)\);/);
+  assert.match(css, /--ui-radius-chip: \.5rem;/);
+  assert.match(css, /\.site-chip-new,[\s\S]*?\.site-chip-role \{ --ui-chip-fill: var\(--ui-chip-neutral\); --ui-chip-ink: var\(--ui-chip-neutral-ink\); \}/);
+  assert.match(css, /\.site-chip:where\(\.site-chip-active, \.site-chip-private, \.site-chip-draft\)::before/);
   assert.doesNotMatch(css, /\.site-chip-role \{[^}]*border:/);
 });

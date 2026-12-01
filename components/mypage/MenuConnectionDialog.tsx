@@ -104,7 +104,7 @@ export default function MenuConnectionDialog(props: ConnectionProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button type="button" size="icon" iconSize="compact" variant="ghost" className="site-menu-card-connection"
+        <Button type="button" size="icon" iconSize="compact" iconAppearance="framed" variant="outline" className="site-menu-card-connection"
           data-menu-linked={linked}
           aria-label={`${props.menu.name} 메뉴판 연결${linked ? ` (${props.connections.length}개 연결됨)` : ""}`}
           title={linked ? `메뉴판 ${props.connections.length}개 연결됨` : "메뉴판 연결"}>
