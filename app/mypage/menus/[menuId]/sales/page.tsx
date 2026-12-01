@@ -30,9 +30,13 @@ export default async function SalesSummaryPage({
 
   const { menuId } = await params;
   let data;
+  let operationsContext;
 
   try {
-    data = await getSalesSummaryDashboard(menuId);
+    [data, operationsContext] = await Promise.all([
+      getSalesSummaryDashboard(menuId),
+      getStoreOperationsContext(menuId),
+    ]);
   } catch (error) {
     if (error instanceof MenuSiteAccessError) {
       if (error.code === "AUTH_REQUIRED") {
@@ -52,7 +56,6 @@ export default async function SalesSummaryPage({
     throw error;
   }
 
-  const operationsContext = await getStoreOperationsContext(menuId);
   const selectedSite = operationsContext.sites.find((site) => site.menuSiteId === menuId) ?? null;
   if (!selectedSite?.operationAccess.sales) {
     redirect("/mypage/operations");

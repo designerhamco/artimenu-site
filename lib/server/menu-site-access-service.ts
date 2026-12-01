@@ -405,6 +405,88 @@ async function listBusinessSubscriptions(menuSiteId: string) {
   return (data ?? []) as unknown as BusinessSubscriptionRow[];
 }
 
+export async function getMenuSiteAccessStatesForMenuSites({
+  menuSiteIds,
+}: {
+  menuSiteIds: readonly string[];
+}): Promise<Map<string, MenuSiteAccessState | null>> {
+  const uniqueMenuSiteIds = [...new Set(menuSiteIds.filter(Boolean))];
+  if (uniqueMenuSiteIds.length === 0) return new Map();
+
+  const adminSupabase = createAdminClient();
+  const [menuSitesResult, entitlementsResult, subscriptionsResult] = await Promise.all([
+    adminSupabase
+      .from("menu_sites")
+      .select("id, user_id, slug, status, settings")
+      .in("id", uniqueMenuSiteIds),
+    adminSupabase
+      .from("service_entitlements")
+      .select("id, menu_site_id, plan_type, status, access_expires_at, data_retention_until, deleted_scheduled_at, created_at")
+      .in("menu_site_id", uniqueMenuSiteIds)
+      .order("created_at", { ascending: false }),
+    adminSupabase
+      .from("business_subscriptions" as never)
+      .select("id, menu_site_id, status, current_period_end, next_billing_at, created_at")
+      .in("menu_site_id" as never, uniqueMenuSiteIds as never)
+      .order("created_at" as never, { ascending: false } as never),
+  ]);
+
+  if (menuSitesResult.error) {
+    console.warn("[menu-access] failed to load menu sites", {
+      count: uniqueMenuSiteIds.length,
+      message: menuSitesResult.error.message,
+      code: menuSitesResult.error.code,
+    });
+    return new Map(uniqueMenuSiteIds.map((menuSiteId) => [menuSiteId, null]));
+  }
+
+  if (entitlementsResult.error) {
+    console.warn("[menu-access] failed to load service entitlements", {
+      count: uniqueMenuSiteIds.length,
+      message: entitlementsResult.error.message,
+      code: entitlementsResult.error.code,
+    });
+  }
+  if (subscriptionsResult.error) {
+    console.warn("[menu-access] failed to load business subscriptions", {
+      count: uniqueMenuSiteIds.length,
+      message: subscriptionsResult.error.message,
+      code: subscriptionsResult.error.code,
+    });
+  }
+
+  const entitlementsByMenuSiteId = new Map<string, ServiceEntitlementRow[]>();
+  for (const entitlement of (entitlementsResult.data ?? []) as ServiceEntitlementRow[]) {
+    const entries = entitlementsByMenuSiteId.get(entitlement.menu_site_id) ?? [];
+    entries.push(entitlement);
+    entitlementsByMenuSiteId.set(entitlement.menu_site_id, entries);
+  }
+  const subscriptionsByMenuSiteId = new Map<string, BusinessSubscriptionRow[]>();
+  for (const subscription of (subscriptionsResult.data ?? []) as unknown as BusinessSubscriptionRow[]) {
+    if (!subscription.menu_site_id) continue;
+    const entries = subscriptionsByMenuSiteId.get(subscription.menu_site_id) ?? [];
+    entries.push(subscription);
+    subscriptionsByMenuSiteId.set(subscription.menu_site_id, entries);
+  }
+  const menuSiteById = new Map(
+    ((menuSitesResult.data ?? []) as MenuSiteRow[]).map((menuSite) => [menuSite.id, menuSite]),
+  );
+
+  return new Map(uniqueMenuSiteIds.map((menuSiteId) => {
+    const menuSite = menuSiteById.get(menuSiteId);
+    return [
+      menuSiteId,
+      menuSite
+        ? buildAccessState(
+            menuSite,
+            entitlementsByMenuSiteId.get(menuSiteId) ?? [],
+            subscriptionsByMenuSiteId.get(menuSiteId) ?? [],
+          )
+        : null,
+    ];
+  }));
+}
+
 export async function getMenuSiteAccessStateForMenuSite({
   menuSiteId,
   userId,
@@ -412,11 +494,14 @@ export async function getMenuSiteAccessStateForMenuSite({
   menuSiteId: string;
   userId?: string;
 }) {
+  if (!userId) {
+    const accessStates = await getMenuSiteAccessStatesForMenuSites({ menuSiteIds: [menuSiteId] });
+    return accessStates.get(menuSiteId) ?? null;
+  }
+
   const adminSupabase = createAdminClient();
   let query = adminSupabase.from("menu_sites").select("id, user_id, slug, status, settings").eq("id", menuSiteId);
-  if (userId) {
-    query = query.eq("user_id", userId);
-  }
+  query = query.eq("user_id", userId);
 
   const { data: menuSite, error } = await query.maybeSingle();
   if (error) {
@@ -499,12 +584,18 @@ async function requireAuthenticatedAccessClient() {
   return { supabase, user };
 }
 
-export async function getMenuSiteAccessContext(menuSiteId: string): Promise<MenuSiteAccessContext> {
-  const { supabase, user } = await requireAuthenticatedAccessClient();
-
+export async function getMenuSiteAccessContextForAuthenticatedActor({
+  supabase,
+  actorUserId,
+  menuSiteId,
+}: {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  actorUserId: string;
+  menuSiteId: string;
+}): Promise<MenuSiteAccessContext> {
   return resolveMenuSiteAccessContextForActor({
     menuSiteId,
-    actorUserId: user.id,
+    actorUserId,
     loaders: {
       async findOwnedMenuSite(actorUserId, targetMenuSiteId) {
         const { data, error } = await supabase
@@ -541,6 +632,16 @@ export async function getMenuSiteAccessContext(menuSiteId: string): Promise<Menu
         return toLifecycleSnapshot(await getMenuSiteAccessStateForMenuSite({ menuSiteId: targetMenuSiteId }));
       },
     },
+  });
+}
+
+export async function getMenuSiteAccessContext(menuSiteId: string): Promise<MenuSiteAccessContext> {
+  const { supabase, user } = await requireAuthenticatedAccessClient();
+
+  return getMenuSiteAccessContextForAuthenticatedActor({
+    supabase,
+    actorUserId: user.id,
+    menuSiteId,
   });
 }
 
@@ -646,12 +747,25 @@ export async function getAccessibleMenuSiteIds() {
   });
 }
 
-export async function getAccessibleMenuSiteList(): Promise<AccessibleMenuSiteListItem[]> {
-  const { supabase, user } = await requireAuthenticatedAccessClient();
-  const accessEntries = await resolveAccessibleMenuSiteListAccessForActor({
-    actorUserId: user.id,
+type AuthenticatedAccessClient = Awaited<ReturnType<typeof createClient>>;
+
+async function resolveAccessibleMenuSiteListForAuthenticatedActor({
+  supabase,
+  actorUserId,
+  ownedMenuSiteIds,
+}: {
+  supabase: AuthenticatedAccessClient;
+  actorUserId: string;
+  ownedMenuSiteIds?: readonly string[];
+}) {
+  return resolveAccessibleMenuSiteListAccessForActor({
+    actorUserId,
     loaders: {
       async listOwnedMenuSiteIds(actorUserId) {
+        if (ownedMenuSiteIds) {
+          return [...ownedMenuSiteIds];
+        }
+
         const { data, error } = await supabase
           .from("menu_sites")
           .select("id")
@@ -682,6 +796,11 @@ export async function getAccessibleMenuSiteList(): Promise<AccessibleMenuSiteLis
       },
     },
   });
+}
+
+async function loadAccessibleMenuSiteList(
+  accessEntries: Awaited<ReturnType<typeof resolveAccessibleMenuSiteListForAuthenticatedActor>>,
+): Promise<AccessibleMenuSiteListItem[]> {
 
   if (accessEntries.length === 0) {
     return [];
@@ -719,4 +838,32 @@ export async function getAccessibleMenuSiteList(): Promise<AccessibleMenuSiteLis
     })
     .filter((entry): entry is AccessibleMenuSiteListItem => entry !== null)
     .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
+}
+
+export async function getAccessibleStaffMenuSiteListForAuthenticatedActor({
+  supabase,
+  actorUserId,
+  ownedMenuSiteIds,
+}: {
+  supabase: AuthenticatedAccessClient;
+  actorUserId: string;
+  ownedMenuSiteIds: readonly string[];
+}): Promise<AccessibleMenuSiteListItem[]> {
+  const accessEntries = await resolveAccessibleMenuSiteListForAuthenticatedActor({
+    supabase,
+    actorUserId,
+    ownedMenuSiteIds,
+  });
+
+  return loadAccessibleMenuSiteList(accessEntries.filter((entry) => !entry.isOwner));
+}
+
+export async function getAccessibleMenuSiteList(): Promise<AccessibleMenuSiteListItem[]> {
+  const { supabase, user } = await requireAuthenticatedAccessClient();
+  const accessEntries = await resolveAccessibleMenuSiteListForAuthenticatedActor({
+    supabase,
+    actorUserId: user.id,
+  });
+
+  return loadAccessibleMenuSiteList(accessEntries);
 }

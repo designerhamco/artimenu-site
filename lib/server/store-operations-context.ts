@@ -13,7 +13,7 @@ import {
 } from "@/lib/operations-dashboard";
 import {
   getAccessibleMenuSiteList,
-  getMenuSiteAccessStateForMenuSite,
+  getMenuSiteAccessStatesForMenuSites,
   type AccessibleMenuSiteListItem,
 } from "@/lib/server/menu-site-access-service";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -40,12 +40,12 @@ export async function getStoreOperationsContext(
   const candidates = accessibleMenuSites.filter(
     (site) => isStoreOperationsTemplate(site.templateKey) || isPickupQueueTemplate(site.templateKey) || site.permissions.includes("qr.manage"),
   );
-  const lifecycleStates = await Promise.all(
-    candidates.map((site) => getMenuSiteAccessStateForMenuSite({ menuSiteId: site.menuSiteId })),
-  );
+  const lifecycleStateByMenuSiteId = await getMenuSiteAccessStatesForMenuSites({
+    menuSiteIds: candidates.map((site) => site.menuSiteId),
+  });
 
-  const sites = candidates.flatMap((site, index): StoreOperationsSite[] => {
-    const lifecycle = lifecycleStates[index];
+  const sites = candidates.flatMap((site): StoreOperationsSite[] => {
+    const lifecycle = lifecycleStateByMenuSiteId.get(site.menuSiteId) ?? null;
     if (!lifecycle || !isCurrentStoreOperationsMenu({ status: site.status, lifecycleState: lifecycle.lifecycleState, canPreview: lifecycle.canPreview })) return [];
     const orderDashboardEnabled = isOrderDashboardRuntimeEnabledForSite(site.menuSiteId);
     const tableManagementEnabled = isTableManagementRuntimeEnabledForSite(site.menuSiteId);
@@ -114,12 +114,17 @@ export async function getStoreOperationsContext(
   // Only authenticated, paid supported sites with enabled table runtime reach this query.
   // Return readiness only; staff without table.manage never receive table identifiers or QR paths.
   const tableSites = sites.filter(site => site.tableSetupAvailable);
-  await Promise.all(tableSites.map(async site => {
+  if (tableSites.length > 0) {
     const { data, error } = await createAdminClient().from("menu_tables")
-      .select("menu_site_id").eq("menu_site_id", site.menuSiteId).eq("status", "active").limit(1).maybeSingle();
+      .select("menu_site_id")
+      .in("menu_site_id", tableSites.map((site) => site.menuSiteId))
+      .eq("status", "active");
     if (error) console.warn("[store-operations] table readiness unavailable");
-    site.activeTablesReady = error ? null : Boolean(data);
-  }));
+    const activeTableMenuSiteIds = new Set((data ?? []).map((table) => table.menu_site_id));
+    for (const site of tableSites) {
+      site.activeTablesReady = error ? null : activeTableMenuSiteIds.has(site.menuSiteId);
+    }
+  }
 
   return {
     sites,

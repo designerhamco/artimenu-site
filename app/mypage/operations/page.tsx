@@ -17,6 +17,7 @@ import OperationsDashboardRefresh from "@/components/mypage/OperationsDashboardR
 import OperationStatusCards from "@/components/mypage/OperationStatusCards";
 import { isStoreOperationsTemplate } from "@/lib/operations-dashboard";
 import { loadMenuOrderSettings, loadOperationReceptionSummary } from "@/lib/server/menu-order-settings-service";
+import { MenuSiteAccessError } from "@/lib/menu-site-permissions";
 import { formatKoreanDateTime } from "@/lib/korean-date-time";
 import { isStoreOperationsAvailable } from "@/lib/product-focus-policy";
 import { listCallDashboard } from "@/lib/server/call-management-service";
@@ -24,7 +25,6 @@ import { listOrderDashboard } from "@/lib/server/order-management-service";
 import { listMenuTables } from "@/lib/server/menu-table-management-service";
 import { listPickupQueueDashboard } from "@/lib/server/pickup-queue-service";
 import { getStoreOperationsContext } from "@/lib/server/store-operations-context";
-import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "매장 운영 | 아티메뉴",
@@ -89,15 +89,6 @@ async function loadOptionalDashboard<T>(
 export default async function StoreOperationsPage({ searchParams }: { searchParams: SearchParams }) {
   if (!isStoreOperationsAvailable()) redirect("/mypage?tab=menus");
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect(`/sign-in?next=${encodeURIComponent("/mypage/operations")}`);
-  }
-
   const resolvedSearchParams = await searchParams;
   const requestedSiteId = getSingleSearchParam(resolvedSearchParams.site);
   const messageCode = getSingleSearchParam(resolvedSearchParams.message);
@@ -105,7 +96,15 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   const permissionNotice = messageCode === "permission-denied"
     ? `${getOperationFeatureLabel(requestedFeature)}에 접근할 권한이 없습니다. 사장에게 직원 역할 변경을 요청해 주세요.`
     : null;
-  const operationsContext = await getStoreOperationsContext(requestedSiteId);
+  let operationsContext;
+  try {
+    operationsContext = await getStoreOperationsContext(requestedSiteId);
+  } catch (error) {
+    if (error instanceof MenuSiteAccessError && error.code === "AUTH_REQUIRED") {
+      redirect(`/sign-in?next=${encodeURIComponent("/mypage/operations")}`);
+    }
+    throw error;
+  }
   if (requestedSiteId === "all") return <AllMenuOperationsDashboard sites={operationsContext.sites}/>;
   const selectedSite = operationsContext.selectedSite;
 

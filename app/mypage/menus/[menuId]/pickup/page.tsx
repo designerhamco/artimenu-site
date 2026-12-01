@@ -26,8 +26,12 @@ export default async function PickupQueuePage({ params }: { params: Promise<{ me
 
   const { menuId } = await params;
   let data;
+  let operationsContext;
   try {
-    data = await listPickupQueueDashboard(menuId);
+    [data, operationsContext] = await Promise.all([
+      listPickupQueueDashboard(menuId),
+      getStoreOperationsContext(menuId),
+    ]);
   } catch (error) {
     if (error instanceof MenuSiteAccessError) {
       if (error.code === "AUTH_REQUIRED") {
@@ -45,7 +49,6 @@ export default async function PickupQueuePage({ params }: { params: Promise<{ me
     throw error;
   }
 
-  const operationsContext = await getStoreOperationsContext(menuId);
   const selectedSite = operationsContext.sites.find((site) => site.menuSiteId === menuId) ?? null;
   if (!selectedSite?.operationAccess.pickup) redirect("/mypage/operations");
 

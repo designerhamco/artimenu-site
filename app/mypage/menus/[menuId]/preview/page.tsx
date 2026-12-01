@@ -27,7 +27,6 @@ import {
 } from "@/lib/menu-preview-devices";
 import { hasMenuSitePermission, MenuSiteAccessError, type MenuSiteMemberRole } from "@/lib/menu-site-permissions";
 import { type MenuSiteAccessState } from "@/lib/server/menu-site-access-service";
-import { createClient } from "@/lib/supabase/server";
 import { sortMenuPages } from "@/types/menu";
 import { Badge } from "@/app/components/ui/badge";
 
@@ -139,21 +138,15 @@ export default async function MenuPreviewPage({ params, searchParams }: PageProp
   const orientation = normalizeMenuPreviewOrientation(getSearchParamValue(query.orientation));
   const previewQuery = Object.fromEntries(Object.entries(query).map(([key, value]) => [key, getSearchParamValue(value)])) as MenuPreviewQuery;
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    const previewPath = buildMenuPreviewUrl(menuId, {}, { designEditor: isDesignEditor });
-    redirect(`/sign-in?next=${encodeURIComponent(previewPath)}`);
-  }
-
   let preview: Awaited<ReturnType<typeof getAuthorizedPreviewMenuPageData>>;
   try {
     preview = await getAuthorizedPreviewMenuPageData(menuId, { locale });
   } catch (error) {
     if (error instanceof MenuSiteAccessError) {
+      if (error.code === "AUTH_REQUIRED") {
+        const previewPath = buildMenuPreviewUrl(menuId, {}, { designEditor: isDesignEditor });
+        redirect(`/sign-in?next=${encodeURIComponent(previewPath)}`);
+      }
       redirect("/mypage?error=menu-preview-not-allowed");
     }
 

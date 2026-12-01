@@ -117,14 +117,14 @@ function contextFixture({ ready = true, error = false, runtime = true } = {}) {
     "@/lib/operations-dashboard": operationPolicy,
     "@/lib/server/menu-site-access-service": {
       getAccessibleMenuSiteList: async () => sites,
-      getMenuSiteAccessStateForMenuSite: async ({ menuSiteId }: { menuSiteId: string }) => ({
+      getMenuSiteAccessStatesForMenuSites: async ({ menuSiteIds }: { menuSiteIds: string[] }) => new Map(menuSiteIds.map(menuSiteId => [menuSiteId, {
         lifecycleState: menuSiteId === "expired" ? "expired_holding" : "active", reason: "active", canPreview: menuSiteId !== "expired",
         planType: "business_basic", canEdit: true, canUseWriteActions: true,
-      }),
+      }])),
     },
     "@/lib/supabase/admin": { createAdminClient: () => ({ from() {
-      let id = "";
-      return { select(value: string) { assert.equal(value, "menu_site_id"); return this; }, eq(key: string, value: string) { if (key === "menu_site_id") { id = value; queried.push(value); } else assert.deepEqual([key, value], ["status", "active"]); return this; }, limit(value: number) { assert.equal(value, 1); return this; }, async maybeSingle() { return { data: ready ? { menu_site_id: id } : null, error: error ? { code: "error" } : null }; } };
+      let ids: string[] = [];
+      return { select(value: string) { assert.equal(value, "menu_site_id"); return this; }, in(key: string, values: string[]) { assert.equal(key, "menu_site_id"); ids = values; queried.push(...values); return this; }, eq(key: string, value: string) { assert.deepEqual([key, value], ["status", "active"]); return this; }, then(resolve: (value: unknown) => unknown) { return Promise.resolve(resolve({ data: ready ? ids.map(menu_site_id => ({ menu_site_id })) : [], error: error ? { code: "error" } : null })); } };
     } }) },
     "@/lib/order-dashboard-runtime": { isOrderDashboardRuntimeEnabledForSite: () => runtime },
     "@/lib/call-runtime": { isCallRuntimeEnabledForSite: () => runtime },

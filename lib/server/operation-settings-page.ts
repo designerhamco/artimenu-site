@@ -14,13 +14,16 @@ export async function loadOperationSettingsPage(menuId: string, feature: "orders
   if (!isStoreOperationsAvailable()) redirect("/mypage?tab=menus");
   const path = `/mypage/menus/${menuId}/${feature}/settings`;
   try {
-    const access = await requireMenuSitePermission(menuId, feature === "calls" ? "call.manage" : "menu.read").catch(error => {
+    const accessPromise = requireMenuSitePermission(menuId, feature === "calls" ? "call.manage" : "menu.read").catch(error => {
       // Moving connections must not remove the existing table.manage capability.
       if (feature === "calls" && error instanceof MenuSiteAccessError && error.code === "MENU_SITE_PERMISSION_DENIED")
         return requireMenuSitePermission(menuId, "table.manage");
       throw error;
     });
-    const operations = await getStoreOperationsContext(menuId);
+    const [access, operations] = await Promise.all([
+      accessPromise,
+      getStoreOperationsContext(menuId),
+    ]);
     const site = operations.sites.find(item => item.menuSiteId === menuId);
     if (!site || !isStoreOperationsTemplate(site.templateKey)) notFound();
     const canManageDevices = site.tableSetupAvailable && site.permissions?.includes("table.manage") === true;

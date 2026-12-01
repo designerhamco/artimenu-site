@@ -53,7 +53,7 @@ import { getPublicPortOneConfig } from "@/lib/portone";
 import { getMenuPlanChangeDetail, menuPlanChangeLedgerReady } from "@/lib/server/menu-plan-change-service";
 import { getAiCreditBalanceForUser } from "@/lib/server/ai-credits-service";
 import {
-  getAccessibleMenuSiteList,
+  getAccessibleStaffMenuSiteListForAuthenticatedActor,
   type AccessibleMenuSiteListItem,
 } from "@/lib/server/menu-site-access-service";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -99,6 +99,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const MYPAGE_QUERY_TIMEOUT_MS = 5000;
+const MYPAGE_SLOW_QUERY_LOG_MS = 750;
 
 type MyPageTab = "menus" | "payments" | "inquiries" | "notifications" | "account" | "favorites";
 type MenuTab = "active" | "holding" | "deleted";
@@ -292,6 +293,7 @@ function withTimeout<T>(promise: PromiseLike<T>, timeoutMs: number, label: strin
 }
 
 async function runMypageQuery<T>(label: string, promise: PromiseLike<T>) {
+  const startedAt = Date.now();
   try {
     return await withTimeout(promise, MYPAGE_QUERY_TIMEOUT_MS, label);
   } catch (error) {
@@ -300,6 +302,11 @@ async function runMypageQuery<T>(label: string, promise: PromiseLike<T>) {
       message: error instanceof Error ? error.message : "unknown",
     });
     return null;
+  } finally {
+    const durationMs = Date.now() - startedAt;
+    if (durationMs >= MYPAGE_SLOW_QUERY_LOG_MS) {
+      console.info("[mypage] slow query", { label, durationMs });
+    }
   }
 }
 
@@ -1283,15 +1290,124 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   );
 
   const sites = (menuSites ?? []) as MenuSite[];
+  const menuSiteIds = sites
+    .map((site) => getSafeString(site.id))
+    .filter(Boolean);
   const shouldLoadMenuConnections = activeTab === "menus" && sites.length > 0;
-  const menuConnectionsResult = shouldLoadMenuConnections ? await runMypageQuery(
-    "menu_site_content_links",
-    supabase.from("menu_site_content_links")
-      .select("source_menu_site_id, target_menu_site_id")
-      .eq("owner_user_id", user.id)
-      .eq("mode", "linked")
-      .eq("status", "active"),
-  ) : null;
+  const shouldLoadServiceEntitlements = activeTab === "menus" || activeTab === "payments";
+  const shouldLoadAiCreditBalance = activeTab === "menus"
+    || (activeTab === "payments" && activeBillingTab === "ai-credits");
+  const shouldLoadBusinessProfiles = activeTab === "menus" || activeTab === "payments" || activeTab === "account";
+  const shouldLoadContactProfile = activeTab === "account";
+  const shouldLoadBusinessSubscriptions = activeTab === "menus" || activeTab === "payments" || activeTab === "account";
+  const shouldLoadAccountStaffCount = activeTab === "menus"
+    && isStaffManagementAvailable()
+    && !menuSitesError
+    && menuSiteIds.length > 0;
+  const adminSupabase = createAdminClient();
+  const displaySince = getNotificationDisplaySince();
+  const [
+    menuConnectionsResult,
+    accessibleMenuSitesResult,
+    serviceEntitlementsResult,
+    accountAiCreditBalanceResult,
+    businessProfilesResult,
+    contactProfileResult,
+    unreadNotificationsResult,
+    notificationEventsResult,
+    businessSubscriptionsForCardsResult,
+    accountStaffMembershipsResult,
+  ] = await Promise.all([
+    shouldLoadMenuConnections
+      ? runMypageQuery(
+          "menu_site_content_links",
+          supabase.from("menu_site_content_links")
+            .select("source_menu_site_id, target_menu_site_id")
+            .eq("owner_user_id", user.id)
+            .eq("mode", "linked")
+            .eq("status", "active"),
+        )
+      : Promise.resolve(null),
+    runMypageQuery(
+      "accessible_staff_menu_sites",
+      getAccessibleStaffMenuSiteListForAuthenticatedActor({
+        supabase,
+        actorUserId: user.id,
+        ownedMenuSiteIds: menuSiteIds,
+      }),
+    ),
+    shouldLoadServiceEntitlements
+      ? getServiceEntitlementsForMenuSites(supabase, menuSiteIds)
+      : Promise.resolve({ data: [] as ServiceEntitlement[], error: null }),
+    shouldLoadAiCreditBalance
+      ? runMypageQuery("ai_credit_balance", getAiCreditBalanceForUser(user.id))
+      : Promise.resolve(null),
+    shouldLoadBusinessProfiles
+      ? runMypageQuery(
+          "business_profiles",
+          supabase
+            .from("business_profiles")
+            .select("id, business_registration_number, business_name, representative_name, business_status, tax_type, verification_status, verified_at, last_verified_at")
+            .eq("user_id", user.id)
+            .eq("verification_status", "verified")
+            .order("last_verified_at", { ascending: false }),
+        )
+      : Promise.resolve(null),
+    shouldLoadContactProfile
+      ? runMypageQuery(
+          "user_contact_profiles",
+          (supabase as unknown as SupabaseContactProfileReader)
+            .from("user_contact_profiles")
+            .select("user_id, contact_name, contact_phone, notification_email, updated_at")
+            .eq("user_id", user.id)
+            .maybeSingle(),
+        )
+      : Promise.resolve(null),
+    runMypageQuery(
+      "notification_events_unread_count",
+      adminSupabase
+        .from("notification_events" as never)
+        .select("id", { count: "exact", head: true })
+        .eq("user_id" as never, user.id as never)
+        .in("channel" as never, NOTIFICATION_VISIBLE_CHANNELS as unknown as string[])
+        .neq("status" as never, "skipped" as never)
+        .gte("created_at" as never, displaySince as never)
+        .is("read_at" as never, null),
+    ),
+    activeTab === "notifications"
+      ? runMypageQuery(
+          "notification_events",
+          adminSupabase
+            .from("notification_events" as never)
+            .select("id, title, message, status, channel, sent_at, read_at, created_at, metadata")
+            .eq("user_id" as never, user.id as never)
+            .in("channel" as never, NOTIFICATION_VISIBLE_CHANNELS as unknown as string[])
+            .neq("status" as never, "skipped" as never)
+            .gte("created_at" as never, displaySince as never)
+            .order("created_at" as never, { ascending: false } as never)
+            .limit(50),
+        )
+      : Promise.resolve(null),
+    shouldLoadBusinessSubscriptions
+      ? runMypageQuery(
+          "business_subscriptions_for_mypage",
+          adminSupabase
+            .from("business_subscriptions" as never)
+            .select("id, menu_site_id, business_profile_id, product_key, plan_type, billing_cycle, status, amount, menu_design_access, menu_plan_version, currency, portone_payment_id, next_billing_at, last_paid_at, cancel_at_period_end, cancel_requested_at, canceled_at, cancellation_reason, current_period_start, current_period_end, created_at")
+            .eq("user_id" as never, user.id as never)
+            .order("created_at" as never, { ascending: false } as never),
+        )
+      : Promise.resolve(null),
+    shouldLoadAccountStaffCount
+      ? runMypageQuery(
+          "account_staff_count",
+          supabase.from("menu_site_members").select("user_id")
+            .in("menu_site_id", menuSiteIds).eq("status", "active")
+            .neq("user_id", user.id),
+        )
+      : Promise.resolve(null),
+  ]);
+
   const ownedMenuChoices = new Map(sites.flatMap(({ id, name, status }) => id ? [[
     id, { id, name: getSafeString(name) || "이름 없는 메뉴판", status },
   ] as const] : []));
@@ -1312,19 +1428,15 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
     menu => menu.status !== "archived" && !incomingMenuConnectionIds.has(menu.id),
   );
   const menuConnectionsAvailable = Boolean(menuConnectionsResult && !menuConnectionsResult.error);
-  const accessibleMenuSitesResult = await runMypageQuery(
-    "accessible_menu_sites",
-    getAccessibleMenuSiteList(),
-  );
   const accessibleMenuSites = accessibleMenuSitesResult ?? [];
   const staffMenuSites = accessibleMenuSites
-    .filter((menuSite) => !menuSite.isOwner && menuSite.memberRole) as Array<
+    .filter((menuSite) => menuSite.memberRole) as Array<
       AccessibleMenuSiteListItem & { isOwner: false; memberRole: MenuSiteMemberRole }
     >;
   const staffMenuSitesError = accessibleMenuSitesResult === null
     ? { message: "직원으로 참여한 메뉴판 목록을 불러오는 데 시간이 오래 걸려 건너뛰었습니다." }
     : null;
-  const hasOwnedMenuSites = sites.length > 0 || accessibleMenuSites.some((menuSite) => menuSite.isOwner);
+  const hasOwnedMenuSites = sites.length > 0;
   const isStaffOnlyAccount = staffMenuSites.length > 0 && !hasOwnedMenuSites;
 
   // Personal wallet access survives menu deletion/transfer. It never reads the employer's wallet.
@@ -1335,103 +1447,34 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
     redirect("/mypage?tab=menus&menuTab=active&message=owner-menu-lifecycle-permission-required");
   }
 
-  const menuSiteIds = sites
-    .map((site) => getSafeString(site.id))
-    .filter(Boolean);
-  const { data: serviceEntitlements, error: serviceEntitlementsError } = await getServiceEntitlementsForMenuSites(supabase, menuSiteIds);
+  const { data: serviceEntitlements, error: serviceEntitlementsError } = serviceEntitlementsResult;
   const portOneConfig = getPublicPortOneConfig();
-  let accountAiCreditBalance: AiCreditBalance | null = null;
-
-  try {
-    accountAiCreditBalance = await runMypageQuery(
-      "ai_credit_balance",
-      getAiCreditBalanceForUser(user.id)
-    );
-  } catch (error) {
-    console.error("[mypage] AI credit balance query failed", {
-      userId: user.id,
-      message: error instanceof Error ? error.message : "unknown",
-    });
-    accountAiCreditBalance = null;
-  }
+  const accountAiCreditBalance: AiCreditBalance | null = accountAiCreditBalanceResult;
   const aiCreditContextMenuSite = sites.find((site) => site.id && site.name);
-  const businessProfilesResult = await runMypageQuery(
-    "business_profiles",
-    supabase
-      .from("business_profiles")
-      .select("id, business_registration_number, business_name, representative_name, business_status, tax_type, verification_status, verified_at, last_verified_at")
-      .eq("user_id", user.id)
-      .eq("verification_status", "verified")
-      .order("last_verified_at", { ascending: false })
-  );
   const businessProfiles = businessProfilesResult?.data ?? [];
   const businessProfilesError = businessProfilesResult?.error ?? null;
-  const contactProfileResult = await runMypageQuery(
-    "user_contact_profiles",
-    (supabase as unknown as SupabaseContactProfileReader)
-      .from("user_contact_profiles")
-      .select("user_id, contact_name, contact_phone, notification_email, updated_at")
-      .eq("user_id", user.id)
-      .maybeSingle()
-  );
   const contactProfile = contactProfileResult?.error && !isMissingOptionalMypageRelation(contactProfileResult.error)
     ? null
     : contactProfileResult?.data ?? null;
   const contactProfileError = contactProfileResult?.error ?? null;
-  let notificationEvents: MypageNotificationEvent[] = [];
   let unreadNotificationCount = 0;
-
-  try {
-    const adminSupabase = createAdminClient();
-    const displaySince = getNotificationDisplaySince();
-    const unreadNotificationsResult = await runMypageQuery(
-      "notification_events_unread_count",
-      adminSupabase
-        .from("notification_events" as never)
-        .select("id", { count: "exact", head: true })
-        .eq("user_id" as never, user.id as never)
-        .in("channel" as never, NOTIFICATION_VISIBLE_CHANNELS as unknown as string[])
-        .neq("status" as never, "skipped" as never)
-        .gte("created_at" as never, displaySince as never)
-        .is("read_at" as never, null)
-    );
-
-    if (!unreadNotificationsResult?.error) {
-      unreadNotificationCount = unreadNotificationsResult?.count ?? 0;
-    } else if (!isMissingOptionalMypageRelation(unreadNotificationsResult.error)) {
-      console.error("[mypage] notification unread count query failed", {
-        userId: user.id,
-        code: unreadNotificationsResult.error.code,
-        message: unreadNotificationsResult.error.message,
-      });
-    }
-
-    const notificationEventsResult = activeTab === "notifications" ? await runMypageQuery(
-      "notification_events",
-      adminSupabase
-        .from("notification_events" as never)
-        .select("id, title, message, status, channel, sent_at, read_at, created_at, metadata")
-        .eq("user_id" as never, user.id as never)
-        .in("channel" as never, NOTIFICATION_VISIBLE_CHANNELS as unknown as string[])
-        .neq("status" as never, "skipped" as never)
-        .gte("created_at" as never, displaySince as never)
-        .order("created_at" as never, { ascending: false } as never)
-        .limit(50)
-    ) : null;
-
-    if (!notificationEventsResult?.error) {
-      notificationEvents = (notificationEventsResult?.data ?? []) as unknown as MypageNotificationEvent[];
-    } else if (!isMissingOptionalMypageRelation(notificationEventsResult.error)) {
-      console.error("[mypage] notification events query failed", {
-        userId: user.id,
-        code: notificationEventsResult.error.code,
-        message: notificationEventsResult.error.message,
-      });
-    }
-  } catch (notificationError) {
+  if (!unreadNotificationsResult?.error) {
+    unreadNotificationCount = unreadNotificationsResult?.count ?? 0;
+  } else if (!isMissingOptionalMypageRelation(unreadNotificationsResult.error)) {
+    console.error("[mypage] notification unread count query failed", {
+      userId: user.id,
+      code: unreadNotificationsResult.error.code,
+      message: unreadNotificationsResult.error.message,
+    });
+  }
+  let notificationEvents: MypageNotificationEvent[] = [];
+  if (!notificationEventsResult?.error) {
+    notificationEvents = (notificationEventsResult?.data ?? []) as unknown as MypageNotificationEvent[];
+  } else if (!isMissingOptionalMypageRelation(notificationEventsResult.error)) {
     console.error("[mypage] notification events query failed", {
       userId: user.id,
-      message: notificationError instanceof Error ? notificationError.message : "unknown",
+      code: notificationEventsResult.error.code,
+      message: notificationEventsResult.error.message,
     });
   }
 
@@ -1543,56 +1586,44 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   let refundRequests: RefundRequestRecord[] = [];
   const paymentsErrors: string[] = [];
 
-  try {
-    const adminSupabase = createAdminClient();
-    const businessSubscriptionsResult = await runMypageQuery(
-      "business_subscriptions_for_menu_cards",
+  if (!businessSubscriptionsForCardsResult && shouldLoadBusinessSubscriptions) {
+    if (activeTab === "payments") {
+      paymentsErrors.push("구독 정보를 불러오는 데 시간이 오래 걸려 건너뛰었습니다.");
+    }
+  } else if (!businessSubscriptionsForCardsResult?.error) {
+    businessSubscriptions = (businessSubscriptionsForCardsResult?.data ?? []) as unknown as BusinessSubscription[];
+  } else if (businessSubscriptionsForCardsResult.error.code === "42703") {
+    const fallbackResult = await runMypageQuery(
+      "business_subscriptions_for_mypage_fallback",
       adminSupabase
         .from("business_subscriptions" as never)
-        .select("id, menu_site_id, business_profile_id, product_key, plan_type, billing_cycle, status, amount, menu_design_access, menu_plan_version, currency, portone_payment_id, next_billing_at, last_paid_at, cancel_at_period_end, cancel_requested_at, canceled_at, cancellation_reason, current_period_start, current_period_end, created_at")
+        .select("id, menu_site_id, business_profile_id, product_key, plan_type, billing_cycle, status, amount, menu_design_access, menu_plan_version, currency, portone_payment_id, next_billing_at, last_paid_at, created_at")
         .eq("user_id" as never, user.id as never)
-        .order("created_at" as never, { ascending: false } as never)
+        .order("created_at" as never, { ascending: false } as never),
     );
-
-    if (!businessSubscriptionsResult?.error) {
-      businessSubscriptions = (businessSubscriptionsResult?.data ?? []) as unknown as BusinessSubscription[];
-    } else if (businessSubscriptionsResult.error?.code === "42703") {
-      const fallbackResult = await runMypageQuery(
-        "business_subscriptions_for_menu_cards_fallback",
-        adminSupabase
-          .from("business_subscriptions" as never)
-          .select("id, menu_site_id, business_profile_id, product_key, plan_type, billing_cycle, status, amount, menu_design_access, menu_plan_version, currency, portone_payment_id, next_billing_at, last_paid_at, created_at")
-          .eq("user_id" as never, user.id as never)
-          .order("created_at" as never, { ascending: false } as never)
-      );
-
-      businessSubscriptions = (fallbackResult?.data ?? []) as unknown as BusinessSubscription[];
+    businessSubscriptions = (fallbackResult?.data ?? []) as unknown as BusinessSubscription[];
+    if (activeTab === "payments") {
+      paymentsErrors.push("구독 관리 컬럼 migration 적용 전이라 해지 예약 기능은 비활성화됩니다.");
     }
-  } catch (subscriptionError) {
-    console.error("[mypage] business subscription menu card query failed", {
+  } else if (!isMissingRelationError(businessSubscriptionsForCardsResult.error, "business_subscriptions")) {
+    console.error("[mypage] business subscription query failed", {
       userId: user.id,
-      message: subscriptionError instanceof Error ? subscriptionError.message : "unknown",
+      code: businessSubscriptionsForCardsResult.error.code,
+      message: businessSubscriptionsForCardsResult.error.message,
     });
+    if (activeTab === "payments") {
+      paymentsErrors.push("구독 정보를 불러오는 중 문제가 발생했습니다. 잠시 후 다시 시도해주세요.");
+    }
   }
 
   if (activeTab === "payments" && activeBillingTab !== "alimtalk") {
     try {
-      const adminSupabase = createAdminClient();
       const [
-        businessSubscriptionsResult,
         paymentsResult,
         ordersResult,
         aiCreditTransactionsResult,
         refundRequestsResult,
       ] = await Promise.all([
-        runMypageQuery(
-          "business_subscriptions",
-          adminSupabase
-            .from("business_subscriptions" as never)
-            .select("id, menu_site_id, business_profile_id, product_key, plan_type, billing_cycle, status, amount, menu_design_access, menu_plan_version, currency, portone_payment_id, next_billing_at, last_paid_at, cancel_at_period_end, cancel_requested_at, canceled_at, cancellation_reason, current_period_start, current_period_end, created_at")
-            .eq("user_id" as never, user.id as never)
-            .order("created_at" as never, { ascending: false } as never)
-        ),
         runMypageQuery(
           "payments",
           supabase
@@ -1626,29 +1657,6 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
             .order("created_at" as never, { ascending: false } as never)
         ),
       ]);
-
-      if (!businessSubscriptionsResult) {
-        paymentsErrors.push("구독 정보를 불러오는 데 시간이 오래 걸려 건너뛰었습니다.");
-      } else if (businessSubscriptionsResult.error?.code === "42703") {
-        const fallbackResult = await runMypageQuery(
-          "business_subscriptions_fallback",
-          adminSupabase
-            .from("business_subscriptions" as never)
-            .select("id, menu_site_id, business_profile_id, product_key, plan_type, billing_cycle, status, amount, menu_design_access, menu_plan_version, currency, portone_payment_id, next_billing_at, last_paid_at, created_at")
-            .eq("user_id" as never, user.id as never)
-            .order("created_at" as never, { ascending: false } as never)
-        );
-
-        businessSubscriptions = (fallbackResult?.data ?? []) as unknown as BusinessSubscription[];
-        paymentsErrors.push("구독 관리 컬럼 migration 적용 전이라 해지 예약 기능은 비활성화됩니다.");
-      } else if (businessSubscriptionsResult.error && !isMissingRelationError(businessSubscriptionsResult.error, "business_subscriptions")) {
-        console.error("[mypage/payments] business subscriptions query failed", {
-          userId: user.id,
-          code: businessSubscriptionsResult.error.code,
-          message: businessSubscriptionsResult.error.message,
-        });
-        paymentsErrors.push("구독 정보를 불러오는 중 문제가 발생했습니다. 잠시 후 다시 시도해주세요.");
-      }
 
       if (!paymentsResult) {
         paymentsErrors.push("결제 내역을 불러오는 데 시간이 오래 걸려 건너뛰었습니다.");
@@ -1698,9 +1706,6 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
         refundRequests = (refundRequestsResult.data ?? []) as unknown as RefundRequestRecord[];
       }
 
-      if (businessSubscriptions.length === 0) {
-        businessSubscriptions = (businessSubscriptionsResult?.data ?? []) as unknown as BusinessSubscription[];
-      }
       payments = (paymentsResult?.data ?? []) as PaymentRecord[];
       orders = (ordersResult?.data ?? []) as OrderRecord[];
       aiCreditTransactions = (aiCreditTransactionsResult?.data ?? []) as unknown as AiCreditTransaction[];
@@ -2390,19 +2395,13 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   const totalMenuCardCount = sites.length + staffMenuCardViewModels.length;
   const canShowOwnerCommerce = !isStaffOnlyAccount;
   const activeNavigationKey: MypageNavigationKey = activeTab;
-  let accountStaffCount: number | undefined;
-  if (activeTab === "menus" && canShowOwnerCommerce && isStaffManagementAvailable() && !menuSitesError) {
-    if (menuSiteIds.length === 0) {
-      accountStaffCount = 0;
-    } else {
-      const memberships = await runMypageQuery(
-        "account_staff_count",
-        supabase.from("menu_site_members").select("user_id")
-          .in("menu_site_id", menuSiteIds).eq("status", "active").neq("user_id", user.id),
-      );
-      if (memberships?.data) accountStaffCount = new Set(memberships.data.map(({ user_id }) => user_id)).size;
-    }
-  }
+  const accountStaffCount = activeTab === "menus" && canShowOwnerCommerce && isStaffManagementAvailable() && !menuSitesError
+    ? menuSiteIds.length === 0
+      ? 0
+      : accountStaffMembershipsResult?.data
+        ? new Set(accountStaffMembershipsResult.data.map(({ user_id }) => user_id)).size
+        : undefined
+    : undefined;
   const pageTitle = { menus: "내 메뉴판", payments: "구독/결제 내역", inquiries: "문의 내역", notifications: "알림 내역", favorites: "좋아요한 템플릿", account: "계정 정보" }[activeTab];
   function menuBillingHref(publicPath: string, title: string) {
     return `/mypage?${new URLSearchParams({ tab: "payments", billingTab: "history", billingQuery: publicPath.startsWith("/menu/") ? publicPath : title })}`;

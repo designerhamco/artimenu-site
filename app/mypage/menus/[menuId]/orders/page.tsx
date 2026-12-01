@@ -42,9 +42,13 @@ export default async function OrderDashboardPage({
   const { menuId } = await params;
   const query=await searchParams;
   let data;
+  let operationsContext;
 
   try {
-    data = await listOrderDashboard(menuId, query, "hall", { includeTableDetail: true, includeCompletedToday: true });
+    [data, operationsContext] = await Promise.all([
+      listOrderDashboard(menuId, query, "hall", { includeTableDetail: true, includeCompletedToday: true }),
+      getStoreOperationsContext(menuId),
+    ]);
   } catch (error) {
     if (error instanceof MenuSiteAccessError) {
       if (error.code === "AUTH_REQUIRED") {
@@ -64,7 +68,6 @@ export default async function OrderDashboardPage({
     throw error;
   }
 
-  const operationsContext = await getStoreOperationsContext(menuId);
   const selectedSite = operationsContext.sites.find((site) => site.menuSiteId === menuId) ?? null;
   if (!selectedSite?.operationAccess.orders) {
     redirect("/mypage/operations");
