@@ -44,21 +44,6 @@
       "78f263ec03d40202"
     ]
   },
-  "app/components/display/DisplayProductStory.tsx": {
-    "shared-heading": [
-      "65b15623235a7665"
-    ]
-  },
-  "app/components/home/Hero.tsx": {
-    "shared-heading": [
-      "c196ae8772210b0b"
-    ]
-  },
-  "app/components/home/HomeProductStory.tsx": {
-    "shared-heading": [
-      "fdd101dc67fdc273"
-    ]
-  },
   "app/components/services/OrderServiceReviewContent.tsx": {
     "shared-heading": [
       "d44b9033fa2b1884"
@@ -228,11 +213,6 @@
       "78f263ec03d40202"
     ]
   },
-  "components/landing/Hero.tsx": {
-    "shared-heading": [
-      "89385749b2031b95"
-    ]
-  },
   "components/mypage/AccountDeletionPanel.tsx": {
     "control-appearance": [
       "75aaf3b5a9f46608"
@@ -326,13 +306,6 @@
       "52b2d4f3f900d5e7",
       "52b2d4f3f900d5e7",
       "a32ebf2403455af7"
-    ]
-  },
-  "components/mypage/menu-editor/OptionalContentSections.tsx": {
-    "control-appearance": [
-      "9ffe93d7faaa014e",
-      "b8ad26e1c5085630",
-      "9ffe93d7faaa014e"
     ]
   },
   "app/apply/basic/page.tsx": {

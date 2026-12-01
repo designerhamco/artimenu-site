@@ -165,8 +165,6 @@ test("content and view controls share three sizes without promoting nested guide
   const nav = read("app/components/ui/navigation-tabs.tsx");
   assert.match(nav, /size\?: TabsSize/);
   assert.doesNotMatch(nav, /site-topic-tabs-lg/);
-  assert.match(read("app/components/home/TemplateShowcase.tsx"), /site-filter-group mb-8/);
-  assert.match(read("app/components/home/HomeProductStory.tsx"), /site-tabs-outline site-tab-size-sm/);
   const guide = read("components/guides/UsageGuidePage.tsx");
   assert.match(guide, /size="lg" aria-label="플랜별 사용가이드"/);
   assert.match(guide, /className="site-action-row"\s+data-distribution="center"/);
@@ -349,6 +347,7 @@ test("룸 탭은 연결형 작업 패널과 고정 추가 행동을 공유한다
   const { RoomTabs } = await import("../app/components/ui/room-tabs");
   const rooms = [{ id: "main", name: "메인", emoji: "🏠" }, { id: "terrace", name: "테라스" }];
   const action = createElement("button", { type: "button", "aria-label": "룸 추가" }, "+");
+  // eslint-disable-next-line react/no-children-prop -- React.createElement requires this component's mandatory children in the typed props object.
   const html = renderToStaticMarkup(createElement(RoomTabs, {
     label: "룸 선택", value: "main", onValueChange: () => {}, rooms, action,
     includeAll: true, children: "룸 작업 내용",

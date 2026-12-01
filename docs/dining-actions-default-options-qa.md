@@ -54,4 +54,4 @@ The following records describe earlier checkpoints; the latest refinement above 
 
 ## Remaining rollout
 
-The first two neutral designs remain the visual review boundary. The other four designs, structure-specific Basic scroll rollout, design-switch entitlements, editor/operations integration and purchase flow follow `docs/default-design-rollout.md`.
+The first two neutral designs remain the visual review boundary. The other four designs, structure-specific Basic scroll rollout, design-switch entitlements, editor/operations integration and purchase flow follow `docs/archive/rollouts/default-design-rollout.md`.

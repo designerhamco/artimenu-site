@@ -15,7 +15,6 @@ const termsSource = readSource("../app/terms/page.tsx");
 const privacySource = readSource("../app/privacy/page.tsx");
 const faqSource = readSource("../components/support/SupportCenter.tsx");
 const faqComponentSource = readSource("../app/components/common/FAQ.tsx");
-const homeProductStorySource = readSource("../app/components/home/HomeProductStory.tsx");
 const applySource = readSource("../app/apply/page.tsx");
 const templatesSource = readSource("../app/templates/page.tsx");
 const templateGallerySource = readSource("../components/apply/TemplateGallery.tsx");
@@ -31,8 +30,6 @@ const mypageEditSource = readSource("../app/mypage/menus/[menuId]/edit/page.tsx"
 const mypageImportSource = readSource("../app/mypage/menus/[menuId]/import/page.tsx");
 const mypageConvertSource = readSource("../app/mypage/menus/[menuId]/convert/page.tsx");
 const mypagePreviewSource = readSource("../app/mypage/menus/[menuId]/preview/page.tsx");
-const displayProductStorySource = readSource("../app/components/display/DisplayProductStory.tsx");
-const templateShowcaseSource = readSource("../app/components/home/TemplateShowcase.tsx");
 const operationPageSources = [
   "calls",
   "orders",
@@ -109,13 +106,9 @@ test("전역 여백은 최대 폭 요소 안에 중복 적용하지 않는다", 
   assert.doesNotMatch(mypageNewMenuSource, /site-gutter[^"\n]*max-w/);
   assert.match(mypageNewMenuSource, /site-gutter w-full/);
   assert.match(mypageNewMenuSource, /mx-auto w-full max-w-\[var\(--site-content-width\)\]/);
-  assert.doesNotMatch(displayProductStorySource, /site-gutter[^"\n]*max-w/);
-  assert.match(displayProductStorySource, /site-container absolute/);
-  assert.doesNotMatch(templateShowcaseSource, /site-gutter[^"\n]*max-w/);
 });
 
-test("공개 페이지의 검정 CTA는 홈과 같은 표면 규칙을 공유한다", () => {
-  assert.match(homeProductStorySource, /className="site-dark-cta/);
+test("공개 신청 페이지의 검정 CTA는 지원 화면과 구분된다", () => {
   assert.doesNotMatch(faqSource, /className="site-dark-cta/);
   assert.match(applySource, /className="site-dark-cta/);
   assert.match(templatesSource, /className="site-dark-cta/);

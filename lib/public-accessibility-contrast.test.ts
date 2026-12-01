@@ -33,16 +33,14 @@ test("public product and support surfaces keep secondary copy at accessible cont
   assert.ok((luminance("--footer-muted") + 0.05) / (luminance("--footer-surface") + 0.05) >= 4.5);
 });
 
-test("auth consent and compact product previews avoid low-opacity essential copy", () => {
+test("auth consent avoids low-opacity essential copy", () => {
   const oauth = readSource("../components/auth/OAuthButtons.tsx");
   const signUp = readSource("../app/sign-up/page.tsx");
   const consent = readSource("../components/consent/ConsentAgreementBox.tsx");
-  const productStory = readSource("../app/components/home/HomeProductStory.tsx");
 
   assert.match(oauth, /text-support font-medium text-zinc-600/);
   assert.match(signUp, /text-support font-medium text-zinc-600/);
   assert.match(consent, /site-button-outline/);
-  assert.doesNotMatch(productStory, /text-black\/35|text-black\/40/);
 });
 
 test("display starter badges use AA-safe foreground and background pairs", () => {
@@ -59,13 +57,13 @@ test("display starter badges use AA-safe foreground and background pairs", () =>
 });
 
 test("homepage autoplay previews pause when reduced motion is requested", () => {
-  const productStory = readSource("../app/components/home/HomeProductStory.tsx");
-  const autoplayCount = productStory.match(/window\.setInterval/g)?.length ?? 0;
-  const reducedMotionGuardCount = productStory.match(/if \(prefersReducedMotion\) return;/g)?.length ?? 0;
+  const story = readSource("../components/marketing/ServiceFeatureStory.tsx");
+  const liveMenu = readSource("../components/marketing/HeroLiveMenu.tsx");
 
-  assert.match(productStory, /import \{ AnimatePresence, motion, useReducedMotion \} from "motion\/react"/);
-  assert.equal(autoplayCount, 5);
-  assert.equal(reducedMotionGuardCount, autoplayCount);
+  assert.match(story, /useReducedMotion/);
+  assert.match(story, /const running=visible && !reduced && !!feature/);
+  assert.match(liveMenu, /if\(reduced\)return/);
+  assert.match(liveMenu, /if\(!active\|\|!ready\|\|reduced\)return/);
 });
 
 test("Aube swipe attributes stay hydration-stable when reduced motion differs", () => {

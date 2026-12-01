@@ -40,8 +40,6 @@ const activeOriginalSurfaceFiles = new Set([
   "original-pages/branding/VisualStudioPage.tsx",
   "original-pages/services/ComingSoonServicePage.tsx",
   "original-pages/services/CustomServicePage.tsx",
-  "original-pages/services/DiningServicePage.tsx",
-  "original-pages/services/DisplayComingSoonPage.tsx",
 ]);
 
 const excludedMenuRenderPrefixes = ["m/", "menu/"];
@@ -54,10 +52,6 @@ const excludedComponentFiles = new Set([
   "menu/MenuPreviewRenderer.tsx",
 ]);
 const visualPreviewFiles = new Set([
-  "app/components/display/DisplayProductStory.tsx",
-  "app/components/home/HomeProductStory.tsx",
-  "app/components/home/Portfolio.tsx",
-  "app/components/ui/NavigationDots.tsx",
   "components/apply/ApplyOrderForm.tsx",
   "components/templates/TemplateCard.tsx",
 ]);
@@ -110,7 +104,7 @@ test("현재 OriginalApp 라우트의 활성 페이지를 전역 타이포 계�
   for (const path of activeOriginalSurfaceFiles) {
     assert.ok(siteUiFiles.includes(join(appRoot, path)), `${path}가 사이트 타이포 검사에서 빠졌습니다.`);
   }
-  for (const route of ["/services/custom", "/services/design-customizing", "/services/qr-order", "/services/smart-call", "/branding/visual-studio", "/branding/food-visual-art", "/branding/goods-package", "/store"]) {
+  for (const route of ["/services/custom", "/services/design-customizing", "/services/pro-v1", "/services/qr-order", "/services/smart-call", "/branding/visual-studio", "/branding/goods-package", "/store"]) {
     assert.ok(routerSource.includes(`path=\"${route}\"`), `${route}의 활성 라우트 계약이 바뀌었습니다.`);
   }
 });
@@ -203,7 +197,6 @@ test("일반 페이지는 공통 제목을 쓰며 필요한 설명만 같은 읽
     "pricing/page.tsx",
     "apply/page.tsx",
     "apply/_components/PaidApplyPage.tsx",
-    "apply/_components/ConsultingApplyPage.tsx",
     "apply/custom/page.tsx",
     "apply/display/page.tsx",
     "products/[slug]/page.tsx",
@@ -211,8 +204,6 @@ test("일반 페이지는 공통 제목을 쓰며 필요한 설명만 같은 읽
     "success/page.tsx",
     "design-review/page.tsx",
     "original-pages/services/CustomServicePage.tsx",
-    "original-pages/services/DiningServicePage.tsx",
-    "original-pages/services/DisplayComingSoonPage.tsx",
   ];
 
   for (const route of pageDescriptionFiles) {
