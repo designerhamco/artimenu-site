@@ -2248,6 +2248,9 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     </form>
   );
 
+  // Renewed Basic tabs drop the shared management scope entirely (its type roles and tabular numerals
+  // override the canvas); tabs not yet renewed keep it until they move to components/renewal.
+  const renewedEditorTab = useBasicEditorLayout && (activeTab === "basic" || activeTab === "cover");
   const editorNotices = (
     <>
         {!accessContext.isOwner && (
@@ -2321,7 +2324,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   return (
     <>
       <OfficialSiteNavbar />
-      <main className={`site-management-scope site-page-spacing-compact site-editor-workspace min-h-screen text-zinc-950${useBasicEditorLayout ? " am am-editor" : ""}`} data-editor-layout="workspace" data-page-canvas={useBasicEditorLayout ? "muted" : undefined}>
+      <main className={renewedEditorTab ? "site-editor-workspace min-h-screen am am-editor" : `site-management-scope site-page-spacing-compact site-editor-workspace min-h-screen text-zinc-950${useBasicEditorLayout ? " am am-editor" : ""}`} data-editor-layout="workspace" data-page-canvas={useBasicEditorLayout ? "muted" : undefined}>
         <MenuEditorScrollRestoration menuId={menuId} />
         <MenuEditorToastBridge message={bannerMessage} error={finalSaveError} description={saveToastDescription} />
         <div className="site-container">
