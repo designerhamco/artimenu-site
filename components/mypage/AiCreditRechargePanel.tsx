@@ -18,6 +18,8 @@ type AiCreditRechargePanelProps = {
   initialBalance: AiCreditBalance | null;
   compact?: boolean;
   inline?: boolean;
+  /** Text link for the editor header: "AI 크레딧 N · 충전". Opens the same purchase dialog. */
+  link?: boolean;
   accountSummaryOnly?: boolean;
 };
 
@@ -37,6 +39,7 @@ export default function AiCreditRechargePanel({
   initialBalance,
   compact = false,
   inline = false,
+  link = false,
   accountSummaryOnly = false,
 }: AiCreditRechargePanelProps) {
   const router = useRouter();
@@ -111,6 +114,19 @@ export default function AiCreditRechargePanel({
         }}
         onError={(nextMessage) => setMessage(nextMessage || null)}
       />);
+
+  if (link) {
+    const remaining = Math.max(0, Math.floor(totalRemainingCredits)).toLocaleString("ko-KR");
+    return (
+      <>
+        <button type="button" onClick={() => setIsOpen(true)} className="site-editor-credit-link type-body-sm" aria-label={`AI 크레딧 ${remaining}개 보유, 충전하기`}>
+          AI 크레딧 <strong>{remaining}</strong> · 충전
+        </button>
+        {message && <p className="type-body-sm site-editor-credit-message" role="status">{message}</p>}
+        {purchaseModal}
+      </>
+    );
+  }
 
   if (inline) {
     return (

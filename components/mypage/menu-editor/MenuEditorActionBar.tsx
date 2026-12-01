@@ -9,12 +9,37 @@ export const MenuEditorDirtyContext = createContext(false);
 export const MenuEditorWorkspaceActionsContext = createContext<ReactNode>(null);
 
 /** Keep the original buttons inside their form, including native validation and Server Actions. */
-export default function MenuEditorActionBar({ children, pending: externalPending = false, dirty: externalDirty, formId, onCancel }: {
+/** Groups paired draft inputs (draft_x_url/draft_x_path/delete_x) into one user-facing change. */
+export function getChangedFieldCount(baseline: Array<[string, string]>, current: Array<[string, string]>) {
+  const group = (key: string) => key.replace(/^(draft_|delete_)/, "").replace(/_(url|path|present)$/, "");
+  const collect = (entries: Array<[string, string]>) => {
+    const map = new Map<string, string[]>();
+    for (const [key, value] of entries) {
+      const name = group(key);
+      map.set(name, [...(map.get(name) ?? []), `${key}=${value}`]);
+    }
+    return map;
+  };
+  const before = collect(baseline);
+  const after = collect(current);
+  let count = 0;
+  for (const name of new Set([...before.keys(), ...after.keys()])) {
+    if (JSON.stringify((before.get(name) ?? []).sort()) !== JSON.stringify((after.get(name) ?? []).sort())) count += 1;
+  }
+  return count;
+}
+
+export default function MenuEditorActionBar({ children, pending: externalPending = false, dirty: externalDirty, formId, onCancel, countChanges = false, cancelLabel = "미저장 수정 취소", layout }: {
   children: ReactNode;
   pending?: boolean;
   dirty?: boolean;
   formId?: string;
   onCancel?: () => void;
+  /** Show "저장하지 않은 변경 N개" from the owning form's field differences. */
+  countChanges?: boolean;
+  cancelLabel?: string;
+  /** "split": mobile shows status above an equal-height cancel/save row (Basic 기본 정보). */
+  layout?: "split";
 }) {
   const workspaceDirty = useContext(MenuEditorDirtyContext);
   const workspaceActions = useContext(MenuEditorWorkspaceActionsContext);
@@ -23,6 +48,7 @@ export default function MenuEditorActionBar({ children, pending: externalPending
   const [cancelOpen, setCancelOpen] = useState(false);
   const [edited, setEdited] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const [changeCount, setChangeCount] = useState(0);
   const pending = externalPending || formPending;
 
   useEffect(() => {
@@ -41,16 +67,19 @@ export default function MenuEditorActionBar({ children, pending: externalPending
     const scope = bar.closest("[data-basic-editor-management]") ?? bar.closest("[data-basic-item-form]") ?? form ?? bar.parentElement;
     if (!scope) return;
     let frame = 0;
-    const signature = () => form instanceof HTMLFormElement ? JSON.stringify(Array.from(new FormData(form).entries()).filter(([key]) => !key.startsWith("$ACTION_")).map(([key, value]) => [key, typeof value === "string" ? value : value.name])) : "";
+    const entries = (): Array<[string, string]> => form instanceof HTMLFormElement ? Array.from(new FormData(form).entries()).filter(([key]) => !key.startsWith("$ACTION_")).map(([key, value]) => [key, typeof value === "string" ? value : value.name]) : [];
+    const signature = () => form instanceof HTMLFormElement ? JSON.stringify(entries()) : "";
     let baseline = signature();
+    let baselineEntries = entries();
     const refresh = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         setEdited(scope.getAttribute("data-editor-dirty") === "true" || signature() !== baseline);
+        if (countChanges) setChangeCount(getChangedFieldCount(baselineEntries, entries()));
         setHasError(Boolean(bar.querySelector('.site-editor-save-feedback:not([hidden])')));
       });
     };
-    const reset = () => { baseline = signature(); refresh(); };
+    const reset = () => { baseline = signature(); baselineEntries = entries(); refresh(); };
     const observer = new MutationObserver(refresh);
     observer.observe(scope, { subtree: true, childList: true, attributes: true, attributeFilter: ["value", "checked", "hidden", "data-editor-dirty", "disabled"] });
     scope.addEventListener("input", refresh);
@@ -69,7 +98,7 @@ export default function MenuEditorActionBar({ children, pending: externalPending
       scope.removeEventListener("reset", reset);
       window.removeEventListener(EDITOR_SAVED_EVENT, reset);
     };
-  }, [formId]);
+  }, [formId, countChanges]);
 
   const dirty = Boolean(workspaceDirty || externalDirty || edited);
   const state = pending ? "pending" : hasError ? "error" : dirty ? "dirty" : "saved";
@@ -87,20 +116,21 @@ export default function MenuEditorActionBar({ children, pending: externalPending
     }
   }
 
-  return <div ref={ref} className="site-editor-action-bar" data-state={state} aria-label="편집 작업">
+  const dirtyLabel = countChanges && changeCount > 0 ? `저장하지 않은 변경 ${changeCount}개` : "저장하지 않은 변경사항";
+  return <div ref={ref} className="site-editor-action-bar" data-state={state} data-layout={layout} aria-label="편집 작업">
     <div className="site-container">
       <div className="site-editor-action-bar-inner">
         <div className="site-editor-action-bar-leading">
           <p className="site-editor-save-status type-body-sm" role="status" aria-live="polite">
             <span aria-hidden="true" />
-            {pending ? "저장 중…" : hasError ? "입력값과 저장 결과를 확인해 주세요" : dirty ? "저장하지 않은 변경사항" : "모든 변경사항이 저장됨"}
+            {pending ? "저장 중…" : hasError ? "입력값과 저장 결과를 확인해 주세요" : dirty ? dirtyLabel : "모든 변경사항이 저장됨"}
           </p>
           {workspaceActions && <fieldset className="site-action-row" disabled={pending} aria-label="메뉴판 구성 공통 작업">{workspaceActions}</fieldset>}
         </div>
         <div className="site-editor-action-bar-controls">
           {children}
           {dirty && <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
-            <DialogTrigger asChild><button type="button" className="site-button site-button-outline" data-editor-cancel disabled={!dirty || pending}>미저장 수정 취소</button></DialogTrigger>
+            <DialogTrigger asChild><button type="button" className="site-button site-button-outline" data-editor-cancel disabled={!dirty || pending}>{cancelLabel}</button></DialogTrigger>
             <DialogContent className="site-management-scope">
               <div className="site-stack-group">
                 <div className="site-stack-title">

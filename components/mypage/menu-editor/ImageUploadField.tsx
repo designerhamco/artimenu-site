@@ -21,6 +21,8 @@ type ImageUploadFieldProps = {
   disabled?: boolean;
   hideDelete?: boolean;
   barePicker?: boolean;
+  /** Editor layout only: move description and file guidance into the label tooltip. */
+  guidanceInTooltip?: boolean;
   menuId: string;
   target: ImageUploadTarget;
   recordId?: string;
@@ -67,6 +69,7 @@ export default function ImageUploadField({
   disabled = false,
   hideDelete = false,
   barePicker = false,
+  guidanceInTooltip = false,
   menuId,
   target,
   recordId,
@@ -264,6 +267,10 @@ export default function ImageUploadField({
               <div className="site-action-row">
                 <label htmlFor={fileNameId} className="type-label">{label}</label>
                 <HelpTooltip label={`${label} 업로드 주의사항`} hover>
+                  {guidanceInTooltip && <>
+                    {description && <>{description}<br /></>}
+                    {fileGuidance ?? uploadPolicy.label}<br />
+                  </>}
                   본인이 촬영했거나 사용 권한이 있는 이미지만 업로드해 주세요. 타인의 사진, 로고, 캐릭터, 상표를 무단으로 사용할 경우 서비스 이용이 제한될 수 있습니다.
                 </HelpTooltip>
               </div>
@@ -295,7 +302,7 @@ export default function ImageUploadField({
               <button type="button" className="site-button site-button-outline-danger" disabled={isLoading} onClick={() => setIsConfirmingDelete(true)}>이미지 삭제</button>
             </div>
           )}
-          {!barePicker && <div className="site-stack-detail type-caption site-copy-muted">
+          {!barePicker && !guidanceInTooltip && <div className="site-stack-detail type-caption site-copy-muted">
             {description && <p>{description}</p>}
             <p>{fileGuidance ?? uploadPolicy.label}</p>
             {optimizationGuidance && <p>{optimizationGuidance}</p>}
