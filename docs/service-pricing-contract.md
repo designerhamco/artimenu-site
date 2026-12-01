@@ -45,7 +45,7 @@ Basic/Dining 원본은 [menu-plan-pricing.ts](../lib/menu-plan-pricing.ts)의 `m
 
 가격 원본, 서버 견적/결제 검증, 상품 상세/목록/신청/요금/FAQ 안내, 관련 약관/동의의 영향 범위와 이 문서를 함께 확인한다. 가격이 안내 컴포넌트에 직접 들어간 경우도 검색한다. 과거 문서/영수증을 일괄 재계산하지 않는다. 내부 상품키의 single/multi는 고객 서비스 명칭을 바꾸는 이유로 수정하지 않는다.
 
-관련 자료: [서비스 명칭 기준](service-category-copy-contract.md), [이용권 도입·운영 적용 기록](runbooks/menu-design-subscription-contract.md), [주문·호출 계약](order-call-product-contract.md), [약관·개인정보 검토 현황](legal-policy-review.md).
+관련 자료: [서비스 명칭 기준](service-category-copy-contract.md), [이용권 도입·운영 적용 기록](archive/rollouts/menu-design-subscription-contract.md), [주문·호출 계약](order-call-product-contract.md), [약관·개인정보 검토 현황](legal-policy-review.md).
 
 2026-11-11 문서 대조에서는 현재 가격 코드를 읽고 공개 `/pricing`, `/terms`, `/privacy`의 HTTP 200 응답과 주요 안내 존재를 확인했다. 실제 결제·환불·구독 변경·고객 데이터 쓰기는 하지 않았다. 모든 가격 표시 경로의 회귀 검수나 실제 청구 검증 완료를 뜻하지 않는다.
 

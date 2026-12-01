@@ -24,7 +24,7 @@ The selected column count is an output of the engine. It is not the design goal.
 
 ## 3. What must be reused
 
-CafeB should reuse the Basic rules documented in `docs/basic-template-engine-rules.md`.
+CafeB should reuse the historical Basic rules documented in `docs/archive/compatibility/basic-template-engine-rules.md`.
 
 Reusable areas:
 
@@ -235,8 +235,8 @@ Do not run full screenshot QA for every small change. Use full visual sweeps onl
 
 Use this checklist before asking Codex to restart CafeB.
 
-- Read `docs/basic-template-engine-rules.md` first.
-- Read `docs/cafe-b-restart-checklist.md` first.
+- Read `docs/archive/compatibility/basic-template-engine-rules.md` first.
+- Read `docs/archive/experiments/cafe-b-restart-checklist.md` first.
 - Treat CafeA as the stable Basic engine baseline.
 - Build CafeB as CafeA Basic engine plus CafeB skin tokens plus CafeB starter/demo data.
 - Do not create a new CafeB layout engine.

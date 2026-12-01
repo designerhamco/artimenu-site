@@ -15,7 +15,7 @@ Baseline: Production `b7852d6c88ad280dc34a7749269dbbed1489727f` (PR #260).
 
 `DiningAubeTableA.tsx` binds cover title to `--menu-role-brand-color`; page title plus ordinary/course category title to `--menu-role-category-color`. Cover background color and opacity are already editable in the menu editor cover section and saved through `multi_page_cover_background_color` / `_opacity`. Cover supporting copy still inherits the template-specific cover foreground.
 
-Follow-up in the editor/operations stage: other-text color for both services, a separate optional cover-description color with template-preserving fallback, visit-scoped customer history and atomic customer cancellation checks. Details in `docs/default-design-rollout.md` and `docs/task-queue.md`.
+Follow-up in the editor/operations stage: other-text color for both services, a separate optional cover-description color with template-preserving fallback, visit-scoped customer history and atomic customer cancellation checks. Details in `docs/archive/rollouts/default-design-rollout.md` and `docs/task-queue.md`.
 
 ## Verification
 

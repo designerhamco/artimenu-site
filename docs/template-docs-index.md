@@ -98,12 +98,12 @@ Basic 앨범은 카테고리 가격열을 제외하고 일반 가격을 유지�
 
 다음은 당시 단계와 검수 결과를 보존하는 이력이다. 문서 이름에 기본 디자인/engine이 있어도 그대로 신규 템플릿의 현행 설계서로 복사하지 않는다.
 
-- [기본 디자인 rollout](default-design-rollout.md), [구조 검수](default-design-structure-qa.md), [6종 완료 검수](default-design-completion-qa.md): 당시 4개 Basic 구조/6개 기본 디자인, 미판매 검토 단계, 예전 이미지 비율 등이 포함된다.
-- [기본 배치 보완](default-layout-refinement-qa.md): 과거 4:5·4:6 비율 및 당시 크기 조정 기록. 현재 대표영역 규칙은 공통 계약의 후속 승인 절이 우선한다.
-- [Basic 초기 엔진 기록](basic-template-engine-rules.md): 보존된 canvas-fit, 축소/채우기 탐색과 과거 bottom 위젯 규칙. 현재 active contained reading·자유 위젯 흐름의 근거로 쓰지 않는다.
+- [기본 디자인 rollout](archive/rollouts/default-design-rollout.md), [구조 검수](archive/rollouts/default-design-structure-qa.md), [6종 완료 검수](archive/rollouts/default-design-completion-qa.md): 당시 4개 Basic 구조/6개 기본 디자인, 미판매 검토 단계, 예전 이미지 비율 등이 포함된다.
+- [기본 배치 보완](archive/rollouts/default-layout-refinement-qa.md): 과거 4:5·4:6 비율 및 당시 크기 조정 기록. 현재 대표영역 규칙은 공통 계약의 후속 승인 절이 우선한다.
+- [Basic 초기 엔진 기록](archive/compatibility/basic-template-engine-rules.md): 보존된 canvas-fit, 축소/채우기 탐색과 과거 bottom 위젯 규칙. 현재 active contained reading·자유 위젯 흐름의 근거로 쓰지 않는다.
 - [보기옵션 최초 검수](template-preview-display-options.md): 현행 요약 아래에 2026-10-20 당시 검수 개수/동작 기록을 보존한다.
 - [다이닝 제품 계약](aube-table-multi-page-template-contract.md): 초기 상태/가격/서비스 제한은 당시 기록이며 최신 카탈로그/서비스 정책과 공통 계약이 우선한다.
-- [Brew Chapter 계약](multi-page-template-product-contract.md): 은퇴 renderer의 호환 기록이며 신규 Dining 설계가 아니다.
+- [Brew Chapter 계약](archive/compatibility/multi-page-template-product-contract.md): 은퇴 renderer의 호환 기록이며 신규 Dining 설계가 아니다.
 
 ## 신규/수정 템플릿의 문서 완료 기준
 

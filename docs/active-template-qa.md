@@ -53,7 +53,7 @@ Display 출시 대상:
 - 리얼 맛차 대표 슬라이드, 배지, 품절, 타임세일과 단일 가격이 fixture에서 렌더링된다. 일반 메뉴 썸네일과 HOT/ICE 가격 열은 현재 스타터에서 사용하지 않는다.
 - 리얼 맛차 starter reset 기대값을 현재 5개 category 계약에 맞추고, widget 길이 fixture를 실제 입력 제한인 제목 30자·본문 120자 안에서 경계 테스트하도록 복구했다.
 - 일본어 연속문자, 이미지+텍스트 widget 3개, 제목 30자·본문 120자 최대 입력을 1440×900에서 검사했으며 페이지·가로 overflow와 깨진 이미지는 없었다.
-- 브루 챕터의 커버와 6개 페이지 이동 control이 렌더링된다. `MAISON ECLAT` starter는 `docs/multi-page-template-product-contract.md`에 확정된 계약이다.
+- 브루 챕터의 커버와 6개 페이지 이동 control이 렌더링된다. `MAISON ECLAT` starter는 `docs/archive/compatibility/multi-page-template-product-contract.md`에 보존된 호환 계약을 따른다.
 - 썸머 블루 Display의 4개 페이지 전환이 동작하고 선택 페이지가 URL `page` query에 반영된다.
 - 2026-09-09 썸머 블루 Display의 이미지 프로모션·분할 메뉴·전체 메뉴·동영상 프로모션 4개 페이지를 Production과 로컬에서 재검증했다. 동영상은 MP4 직접 업로드 계약에 따라 `muted`·`loop`·`playsInline` 자동 재생되며, 1920×1080과 1366×768에서 fit `settled`, 콘텐츠 overflow 없음, 콘솔 오류 없음으로 확인했다. 2026-09-16부터 미리보기 하단 페이지 제어는 포인터가 화면 아래 18% 영역에 들어올 때만 나타나고 멀어지면 즉시 숨는다.
 - 2026-09-14 메종 마레 공개 QA 메뉴판을 1440×900·1180×820·390×844로 다시 캡처하고 커버·`Seasonal Plates` 실제 메뉴 페이지를 확인했다. 좌측 행 탐색, 우측 2열 본문, 모바일 가로 탭, 버건디·아이보리 색상과 Noto Serif KR·Cormorant Garamond 계층이 안정적이며 콘솔 오류가 없었다.
