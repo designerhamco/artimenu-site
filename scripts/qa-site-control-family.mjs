@@ -71,7 +71,7 @@ try {
     await page.goto(`${base}/templates`, { waitUntil: "load" });
     await expect(page.locator('[data-site-control-kit="standard"]')).toHaveCount(0);
     const catalogSearch = page.locator(".site-catalog-search .site-search-field");
-    if (await catalogSearch.isVisible()) await expect(catalogSearch).toHaveCSS("border-radius", "9999px");
+    if (await catalogSearch.isVisible()) await expect(catalogSearch).toHaveCSS("border-radius", "12px");
     await expect(page.getByRole("tablist", { name: "템플릿 종류 선택" })).toHaveClass(/site-area-tabs/);
 
     await page.goto(`${base}/templates/cafe_real_matcha_a`, { waitUntil: "load" });

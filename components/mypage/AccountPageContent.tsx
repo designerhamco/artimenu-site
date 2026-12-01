@@ -8,7 +8,7 @@ export default function AccountPageContent({ sidebar, children, title, actions }
     <div className="site-container">
       <SiteAccountLayout
         heading={<SitePageHeader title={title} align="start" actions={actions} breadcrumbs={[{ label: "마이페이지", href: "/mypage" }, { label: title }]} />}
-        sidebar={<aside className="site-account-sidebar min-w-0">{sidebar}</aside>}
+        sidebar={<aside className="site-account-sidebar min-w-0" data-sidebar-style="panel">{sidebar}</aside>}
       >
         <div className="site-stack-content">{children}</div>
       </SiteAccountLayout>

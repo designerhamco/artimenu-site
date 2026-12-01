@@ -16,14 +16,17 @@ test("My Menu restores its account summary above desktop and tablet navigation",
   assert.match(mypageSource, /activeTab === "menus" \? \(\s*<MypageAccountCard[\s\S]*?<MypageNavigation/);
   assert.match(mypageSource, /aiCredits=\{canShowOwnerCommerce \?/);
   assert.match(mypageSource, /from\("menu_site_members"\)\.select\("user_id"\)\s*\.in\("menu_site_id", menuSiteIds\)\.eq\("status", "active"\)/);
-  assert.match(sidebarSource, /<ContentPanel surface="muted"[^>]+data-mypage-account-summary/);
-  assert.match(siteDesignSource, /@media \(max-width: 767px\) \{\s*\.site-content-panel\[data-mypage-account-summary\] \{ display: none; \}/);
+  // Sidebar S1 (2026-12-01): the summary sits inside one white rounded sidebar panel.
+  assert.match(sidebarSource, /<ContentPanel density="compact"[^>]+data-mypage-account-summary/);
+  assert.match(siteDesignSource, /@media \(max-width: 767px\) \{\s*\.site-content-panel\[data-mypage-account-summary\], \.site-mypage-sign-out \{ display: none; \}/);
+  assert.match(siteDesignSource, /\.site-account-sidebar\[data-sidebar-style="panel"\] \{[^}]*border-radius: var\(--ui-radius-surface-lg\);[^}]*background: var\(--ui-surface\);/);
+  assert.match(mypageSource, /<MypageNavigation[\s\S]*?\/>\s*\{activeTab === "menus" \? <MypageSignOut \/> : null\}/);
   assert.match(menu, /account\.name/);
   assert.match(menu, /account\.email/);
   assert.match(menu, /AI 크레딧/);
   assert.match(menu, /billingTab=ai-credits/);
   assert.match(menu, /직원 계정/);
-  assert.match(sidebarSource, /<form action=\{signOutAction\} className="site-action-row" data-distribution="end">\s*<Button type="submit" variant="link" data-purpose="navigation">로그아웃/);
+  assert.match(sidebarSource, /<form action=\{signOutAction\} className="site-mypage-sign-out" data-mypage-sign-out>\s*<Button type="submit" variant="link" data-purpose="navigation">로그아웃/);
   assert.match(sidebarSource, /<MypageNavigationRail/);
 });
 
@@ -61,16 +64,22 @@ test("mypage menu cards use compact shared work panels and keep owner and staff 
   assert.match(card, /className="site-menu-card-media">\{thumbnail\}/);
   assert.match(card, /className="site-menu-card-title-row">\s*<h2[^>]*>\{name\}<\/h2>\s*\{titleAction\}/);
   const connectionDialog = readFileSync(new URL("../components/mypage/MenuConnectionDialog.tsx", import.meta.url), "utf8");
-  assert.match(connectionDialog, /size="icon" iconSize="compact" variant="ghost"/);
+  // Approved card (2026-12-01): white outline connection action, one meta line, two detail rows,
+  // one primary action above an equal-width row of outline secondary actions.
+  assert.match(connectionDialog, /size="icon" iconSize="compact" iconAppearance="framed" variant="outline"/);
   assert.match(connectionDialog, /data-menu-linked=\{linked\}/);
-  assert.doesNotMatch(card, /site-menu-card-meta|이용 기간 종료일|복구 기한/);
+  assert.match(card, /className="type-caption site-copy-muted site-menu-card-meta"/);
+  assert.doesNotMatch(card, /이용 기간 종료일|복구 기한/);
   assert.match(mypageSource, /<MenuRecoveryGuide menuName=\{card.title\} deadlineLabel=\{card.recoveryDeadlineLabel\}/);
   assert.match(mypageSource, /className="site-button site-button-outline">결제내역<\/Link>/);
-  assert.match(card, /supportingDetails.map/);
+  assert.match(card, /details.map/);
   assert.doesNotMatch(card, /publicPath|MenuLinkCopyButton/);
   assert.match(card, /className="site-menu-card-actions"/);
-  assert.match(siteDesignSource, /\.site-menu-card-actions \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[^}]*grid-auto-rows: 1fr/);
-  assert.match(siteDesignSource, /\.site-menu-card-media \{[^}]*overflow: hidden;[^}]*border-radius: calc\(var\(--ui-radius-surface\) - var\(--site-space-detail\)\)/);
+  assert.match(siteDesignSource, /\.site-menu-card-actions \{[^}]*grid-template-columns: repeat\(auto-fit, minmax\(0, 1fr\)\);[^}]*grid-auto-flow: column;/);
+  assert.match(siteDesignSource, /\.site-content-panel\[data-menu-card\] \{[^}]*border-radius: var\(--ui-radius-surface-lg\);[^}]*padding: 0;/);
+  assert.match(siteDesignSource, /\.site-menu-card-media \{[^}]*aspect-ratio: 16 \/ 10;[^}]*overflow: hidden;/);
+  assert.match(mypageSource, /getMenuConnectionSummary\(card.siteId, connections\)/);
+  assert.match(mypageSource, /meta=\{`\$\{card.service.label\} · \$\{card.roleLabel\}로 참여`\}/);
   assert.match(mypageSource, /label: "공개 메뉴판"[^}]*icon: <Globe/);
   assert.doesNotMatch(mypageSource, /<MenuQrDownloadModal showIcon=\{false\}/);
   assert.match(list, /className="site-menu-card-list"/);

@@ -82,8 +82,8 @@ test("compact menu records keep status and history actions without dates", async
   const { default: MenuSummaryCard } = await import("../components/mypage/MenuSummaryCard");
   const name = "아주 긴 메뉴판 이름 Very Long Store Menu";
   const html = render(h(MenuSummaryCard, {
-    cardKey: "ended-menu", name, serviceLabel: "베이직", lifecycle: "deleted",
-    thumbnail: h("span", null, "메뉴판 썸네일"), badges: h("span", null, "종료됨"),
+    cardKey: "ended-menu", name, meta: "베이직", lifecycle: "deleted",
+    thumbnail: h("span", null, "메뉴판 썸네일"), chips: h("span", null, "종료됨"),
     status: "보관 기간이 종료되어 복구할 수 없습니다.",
     billingAction: h("a", { href: "/mypage?tab=payments&billingQuery=%2Fmenu%2Fended-menu", className: "site-button site-button-outline" }, "결제내역"),
   }));
@@ -119,17 +119,22 @@ test("menu card action rows preserve order, public navigation and disabled QR ac
   const { default: MenuSummaryCard } = await import("../components/mypage/MenuSummaryCard");
   const { default: MenuQrDownloadModal } = await import("../components/mypage/MenuQrDownloadModal");
   const html = render(h(MenuSummaryCard, {
-    cardKey: "actions", name: "가게", serviceLabel: "다이닝", lifecycle: "active",
-    thumbnail: h("span", null, "썸네일"), badges: null,
-    actions: h(Fragment, null,
-      h("button", null, "편집하기"), h("button", null, "미리보기"),
+    cardKey: "actions", name: "가게", meta: "다이닝 · 원본: 본점", lifecycle: "active",
+    thumbnail: h("span", null, "썸네일"),
+    details: [{ label: "시작일", value: "2026. 10. 02." }, { label: "다음 결제일", value: "-" }],
+    primaryAction: h("button", null, "편집하기"),
+    secondaryActions: h(Fragment, null,
+      h("button", null, "미리보기"),
       h("a", { href: "/menu/shop", target: "_blank", rel: "noopener noreferrer" }, "공개 메뉴판 보기"),
       h(MenuQrDownloadModal, { menuSiteId: "menu", menuName: "가게", disabled: true, disabledReason: "공개 후 이용할 수 있습니다." })),
   }));
   const labels = ["편집하기", "미리보기", "공개 메뉴판 보기", "QR 관리"];
   assert.deepEqual(labels.map(label => html.indexOf(label)), labels.map(label => html.indexOf(label)).sort((a, b) => a - b));
-  assert.match(html, /<p class="type-caption site-copy-muted">다이닝<\/p>/);
-  assert.doesNotMatch(html, /site-menu-card-meta|주소 복사/);
+  // One supporting line carries service and connection text; the public address is not repeated.
+  assert.match(html, /<p class="type-caption site-copy-muted site-menu-card-meta" title="다이닝 · 원본: 본점">다이닝 · 원본: 본점<\/p>/);
+  assert.match(html, /<dt>시작일<\/dt><dd>2026\. 10\. 02\.<\/dd>/);
+  assert.match(html, /<div class="site-menu-card-actions">[\s\S]*미리보기[\s\S]*QR 관리/);
+  assert.doesNotMatch(html, /주소 복사/);
   assert.match(html, /href="\/menu\/shop" target="_blank" rel="noopener noreferrer"/);
   assert.match(html, /disabled="" title="공개 후 이용할 수 있습니다\."/);
   assert.match(html, /data-site-icon="qr-code-line"/);
@@ -138,8 +143,8 @@ test("menu card action rows preserve order, public navigation and disabled QR ac
   assert.match(qr, /aria-haspopup="dialog"/);
   assert.doesNotMatch(qr, /<svg/);
   const ended = render(h(MenuSummaryCard, {
-    cardKey: "ended-actions", name: "종료", serviceLabel: "디스플레이", lifecycle: "deleted",
-    thumbnail: null, badges: null, actions: h(Fragment, null, h("button", null, "편집하기"), h("button", null, "QR 관리")),
+    cardKey: "ended-actions", name: "종료", meta: "디스플레이", lifecycle: "deleted",
+    thumbnail: null, primaryAction: h("button", null, "편집하기"), secondaryActions: h("button", null, "QR 관리"),
   }));
   assert.doesNotMatch(ended, /편집하기|QR 관리/);
 });

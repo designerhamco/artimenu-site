@@ -10,7 +10,8 @@ test("사이트 입력·선택·본문 입력은 공통 컨트롤 토큰을 사�
   assert.match(uiSource, /border: 1px solid var\(--ui-border\)/);
   assert.match(uiSource, /border-radius: var\(--ui-radius-field\)/);
   assert.match(uiSource, /--ui-radius-field: \.75rem;/);
-  assert.match(uiSource, /\.site-field\.site-input-group\.site-search-field \{[^}]*border-radius: var\(--ui-radius-control\);/);
+  // Search fields share the 12px rounded-rectangle field radius (2026-12-01).
+  assert.match(uiSource, /\.site-field\.site-input-group\.site-search-field \{[^}]*border-radius: var\(--ui-radius-field\);/);
   assert.match(uiSource, /font-size: var\(--ui-field-font-size\);/);
   assert.match(uiSource, /box-shadow: none/);
 });

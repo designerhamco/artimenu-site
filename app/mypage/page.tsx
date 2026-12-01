@@ -8,6 +8,7 @@ import MenuSummaryCard from "@/components/mypage/MenuSummaryCard";
 import MenuConnectionDialog, { type MenuConnection } from "@/components/mypage/MenuConnectionDialog";
 import { canImportIntoMenuCatalogTarget } from "@/lib/menu-catalog";
 import MenuRecoveryGuide from "@/components/mypage/MenuRecoveryGuide";
+import InfoTooltip from "@/components/ui/InfoTooltip";
 import { EditIcon } from "@/app/components/ui/edit-icon";
 import { Eye, Globe } from "@/app/components/ui/site-icon";
 import AccountPageContent from "@/components/mypage/AccountPageContent";
@@ -30,7 +31,7 @@ import BillingHistoryPanel, { type BillingHistoryEntry } from "@/components/mypa
 import NotificationHistorySection, { type MypageNotificationEvent } from "@/components/mypage/NotificationHistorySection";
 import PaymentDetailModal from "@/components/mypage/PaymentDetailModal";
 import MenuQrDownloadModal from "@/components/mypage/MenuQrDownloadModal";
-import { MypageAccountCard, MypageNavigation, type MypageNavigationKey } from "@/components/mypage/MypageSidebar";
+import { MypageAccountCard, MypageNavigation, MypageSignOut, type MypageNavigationKey } from "@/components/mypage/MypageSidebar";
 import { isStaffManagementAvailable } from "@/lib/product-focus-policy";
 import SubscriptionManagementModal from "@/components/mypage/SubscriptionManagementModal";
 import { TemplateThumbnail } from "@/components/templates/TemplateCard";
@@ -338,6 +339,13 @@ function formatDate(date: string | null) {
     month: "2-digit",
     day: "2-digit",
   }).format(new Date(date));
+}
+
+function formatMonthDay(date: string) {
+  const parts = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit" }).formatToParts(new Date(date));
+  const month = parts.find(part => part.type === "month")?.value ?? "";
+  const day = parts.find(part => part.type === "day")?.value ?? "";
+  return `${month}.${day}`;
 }
 
 function formatDateTime(date: string | null) {
@@ -2247,10 +2255,22 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       }
     }
 
+    const startedAt = entitlement?.access_starts_at ?? (activeBusinessSubscription ?? anyBusinessSubscription)?.created_at ?? site.created_at ?? null;
+    const nextBillingAt = activeBusinessSubscription?.next_billing_at ?? null;
+    const cardDates = [
+      { label: "시작일", value: formatDate(startedAt) },
+      billingDates[0] ?? { label: "다음 결제일", value: formatDate(nextBillingAt) },
+    ];
+    const accessChipLabel = isCancelScheduledActive && periodEnd
+      ? `해지 예약 · ${formatMonthDay(periodEnd)} 종료`
+      : accessLabel;
+
     return {
       key: siteId || `${slug || "menu-site"}-${site.created_at ?? "unknown"}`,
       section,
       siteId,
+      cardDates,
+      accessChipLabel,
       title: getSafeString(site.name) || "이름 없는 메뉴판",
       slug,
       publicPath,
@@ -2402,28 +2422,40 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
     return <Button type="button" variant="outline" buttonWidth="full" disabled title={reason} aria-label={`${accessibleLabel} 비활성화: ${reason}`}>{content}</Button>;
   }
 
+  function getMenuConnectionSummary(siteId: string | null, connections: MenuConnection[]) {
+    if (!siteId) return null;
+    const incoming = connections.find(({ target }) => target.id === siteId);
+    if (incoming) return `원본: ${incoming.source.name}`;
+    const outgoingCount = connections.filter(({ source }) => source.id === siteId).length;
+    return outgoingCount > 0 ? `원본 메뉴판 · ${outgoingCount.toLocaleString("ko-KR")}곳 연결` : null;
+  }
+
   function renderMenuCard(card: (typeof menuCardViewModels)[number]) {
     const connections = card.siteId ? menuConnectionsById.get(card.siteId) ?? [] : [];
-    return <MenuSummaryCard key={card.key} cardKey={card.key} name={card.title} serviceLabel={card.service.label} lifecycle={card.section}
+    const meta = [card.service.label, getMenuConnectionSummary(card.siteId, connections)].filter(Boolean).join(" · ");
+    const showAccessGuide = card.section === "active" && Boolean(card.accessChipLabel && card.primaryMessage);
+    return <MenuSummaryCard key={card.key} cardKey={card.key} name={card.title} meta={meta} lifecycle={card.section}
       thumbnail={<TemplateThumbnail template={card.template} design={card.design} />}
       titleAction={card.siteId && menuConnectionsAvailable ? (
         <MenuConnectionDialog menu={{ id: card.siteId, name: card.title }} connections={connections}
           canConnect={card.canConnect}
           sourceOptions={card.canConnect && !connections.length ? originalMenuOptions.filter(menu => menu.id !== card.siteId) : []} />
       ) : undefined}
-      badges={<>
+      chips={<>
         {card.section === "active" ? <Badge>{card.visibility ? MENU_CARD_VISIBILITY_LABELS[card.visibility] : "공개 상태 확인 필요"}</Badge> : null}
-        {card.accessLabel ? <Badge>{card.accessLabel}</Badge> : null}
+        {card.accessChipLabel ? <Badge>{card.accessChipLabel}</Badge> : null}
+        {showAccessGuide ? <InfoTooltip label={`${card.accessChipLabel} 안내`}><p>{card.primaryMessage}</p></InfoTooltip> : null}
       </>}
-      status={card.section === "holding" ? undefined : card.primaryMessage || undefined}
+      details={card.section === "active" ? card.cardDates : card.billingDates}
+      status={card.section === "deleted" ? card.primaryMessage || undefined : undefined}
       billingAction={card.recoveryDeadlineLabel ? (
         <MenuRecoveryGuide menuName={card.title} deadlineLabel={card.recoveryDeadlineLabel} message={card.primaryMessage}
           billingHref={menuBillingHref(card.publicPath, card.title)} />
       ) : card.section === "deleted" ? (
         <Link href={menuBillingHref(card.publicPath, card.title)} className="site-button site-button-outline">결제내역</Link>
       ) : undefined}
-      actions={card.section === "deleted" ? undefined : <>
-        {card.section === "active" ? renderActionButton({ label: "편집하기", href: card.siteId ? `/mypage/menus/${card.siteId}/edit` : null, enabled: card.actions.canEdit, disabledReason: card.actions.editDisabledReason, primary: true, icon: <EditIcon /> }) : null}
+      primaryAction={card.section === "active" ? renderActionButton({ label: "편집하기", href: card.siteId ? `/mypage/menus/${card.siteId}/edit` : null, enabled: card.actions.canEdit, disabledReason: card.actions.editDisabledReason, primary: true, icon: <EditIcon /> }) : undefined}
+      secondaryActions={card.section === "deleted" ? undefined : <>
         {renderActionButton({ label: "미리보기", href: card.siteId ? `/mypage/menus/${card.siteId}/preview` : null, enabled: card.actions.canOwnerPreview, disabledReason: card.actions.previewDisabledReason, newWindow: true, icon: <Eye aria-hidden="true" /> })}
         {card.section === "active" ? <>
           {renderActionButton({ label: "공개 메뉴판", accessibleLabel: "공개 메뉴판 보기", href: card.publicPath, enabled: card.actions.canViewPublic, disabledReason: card.actions.publicDisabledReason, newWindow: true, icon: <Globe aria-hidden="true" /> })}
@@ -2433,12 +2465,12 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   }
 
   function renderStaffMenuCard(card: (typeof staffMenuCardViewModels)[number]) {
-    return <MenuSummaryCard key={card.key} cardKey={card.key} name={card.title} serviceLabel={card.service.label} lifecycle="active"
+    return <MenuSummaryCard key={card.key} cardKey={card.key} name={card.title} meta={`${card.service.label} · ${card.roleLabel}로 참여`} lifecycle="active"
       thumbnail={<TemplateThumbnail template={card.template} design={card.design} />}
-      badges={<><Badge>{card.visibility ? MENU_CARD_VISIBILITY_LABELS[card.visibility] : "공개 상태 확인 필요"}</Badge><Badge>직원 참여</Badge><Badge tone="role">{card.roleLabel}</Badge></>}
-      supportingDetails={[{ label: "사용 가능한 기능", value: card.permissionSummary }]}
-      actions={<>
-        {renderActionButton({ label: "메뉴 편집", href: `/mypage/menus/${card.siteId}/edit`, enabled: card.canEdit, disabledReason: "현재 직원 역할에는 메뉴 편집 권한이 없습니다.", primary: true, icon: <EditIcon /> })}
+      chips={<Badge>{card.visibility ? MENU_CARD_VISIBILITY_LABELS[card.visibility] : "공개 상태 확인 필요"}</Badge>}
+      details={[{ label: "사용 가능한 기능", value: card.permissionSummary }]}
+      primaryAction={renderActionButton({ label: "메뉴 편집", href: `/mypage/menus/${card.siteId}/edit`, enabled: card.canEdit, disabledReason: "현재 직원 역할에는 메뉴 편집 권한이 없습니다.", primary: true, icon: <EditIcon /> })}
+      secondaryActions={<>
         {renderActionButton({ label: "미리보기", href: `/mypage/menus/${card.siteId}/preview`, enabled: true, newWindow: true, icon: <Eye aria-hidden="true" /> })}
         {renderActionButton({ label: "공개 메뉴판", accessibleLabel: "공개 메뉴판 보기", href: card.publicPath, enabled: card.canViewPublic, disabledReason: "현재 메뉴판이 공개되지 않아 손님용 페이지를 열 수 없습니다.", newWindow: true, icon: <Globe aria-hidden="true" /> })}
         <MenuQrDownloadModal menuSiteId={card.siteId} menuName={card.title} disabled={!card.canManageQr} disabledReason={card.qrDisabledReason} />
@@ -2466,7 +2498,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
         message={mypageNotice}
         tone={messageCode === "staff-invitation-accepted" ? "success" : "warning"}
       />
-      <main className="site-management-scope site-account-page site-page-spacing-compact min-h-screen bg-white text-zinc-950">
+      <main className="site-management-scope site-account-page site-page-spacing-compact min-h-screen bg-white text-zinc-950" data-account-canvas={activeTab === "menus" ? "muted" : undefined}>
         <AccountPageContent sidebar={<>
             {activeTab === "menus" ? (
               <MypageAccountCard
@@ -2485,6 +2517,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
               canShowOwnerCommerce={canShowOwnerCommerce}
               unreadNotificationCount={unreadNotificationCount}
             />
+            {activeTab === "menus" ? <MypageSignOut /> : null}
           </>} title={pageTitle}>
             {activeTab === "menus" ? (
               <section id="my-menus" className="site-stack-group scroll-mt-28">
