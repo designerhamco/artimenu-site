@@ -170,6 +170,7 @@ export default function FeaturedSlidesEditor({
               key={editing.id}
               editorLayout
               guidanceInTooltip
+              compactRow
               label={`대표 이미지 ${displayIndex}`}
               menuId={menuId}
               target="site-cover-draft"

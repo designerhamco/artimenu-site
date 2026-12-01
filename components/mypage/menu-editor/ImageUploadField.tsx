@@ -4,7 +4,7 @@ import { IMAGE_UPLOAD_DRAFT_RESET_EVENT } from "@/lib/menu-editor-events";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { X } from "@/app/components/ui/site-icon";
+import { ImageIcon, X } from "@/app/components/ui/site-icon";
 
 import { saveMenuEditorScrollPosition } from "@/components/mypage/menu-editor/MenuEditorScrollRestoration";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
@@ -23,6 +23,8 @@ type ImageUploadFieldProps = {
   barePicker?: boolean;
   /** Editor layout only: move description and file guidance into the label tooltip. */
   guidanceInTooltip?: boolean;
+  /** Editor layout only: one bordered row (thumbnail · file name · 변경 · delete) instead of the file field + large preview. */
+  compactRow?: boolean;
   menuId: string;
   target: ImageUploadTarget;
   recordId?: string;
@@ -70,6 +72,7 @@ export default function ImageUploadField({
   hideDelete = false,
   barePicker = false,
   guidanceInTooltip = false,
+  compactRow = false,
   menuId,
   target,
   recordId,
@@ -277,11 +280,31 @@ export default function ImageUploadField({
               {labelAction}
             </div>
           )}
+          {compactRow ? (
+            <div className="site-editor-upload-row" data-fit={isLogoUpload ? "contain" : "cover"}>
+              <span className="site-editor-upload-thumb" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {previewUrl ? <img src={previewUrl} alt="" /> : <ImageIcon size={20} />}
+              </span>
+              <input id={fileNameId} className="site-editor-upload-name" readOnly value={previewUrl ? fileName || "등록된 이미지" : ""} placeholder="선택한 파일 없음" />
+              <button type="button" disabled={isLoading || disabled} onClick={() => inputRef.current?.click()} className="site-button site-button-outline site-button-compact">
+                {isLoading && <LoadingSpinner className="h-3 w-3" />}
+                {isLoading ? "업로드 중..." : previewUrl ? "변경" : "파일 선택"}
+              </button>
+              {previewUrl && !hideDelete && !isConfirmingDelete && (
+                <button type="button" className="site-button site-button-outline site-button-icon" data-icon-size="compact"
+                  aria-label={`${label} 삭제`} disabled={isLoading} onClick={() => setIsConfirmingDelete(true)}>
+                  <X aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          ) : (
           <div className="site-editor-file-row">
             <input id={fileNameId} className="site-field site-input" readOnly value={previewUrl ? fileName || "등록된 이미지" : ""} placeholder="선택한 파일 없음" />
             {uploadButton}
           </div>
-          {!hidePreview && (previewUrl || emptyPreview) && (
+          )}
+          {!compactRow && !hidePreview && (previewUrl || emptyPreview) && (
             <div className="site-editor-image-preview">
               {previewUrl ? (
                 <>
