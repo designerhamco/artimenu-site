@@ -2498,7 +2498,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
         message={mypageNotice}
         tone={messageCode === "staff-invitation-accepted" ? "success" : "warning"}
       />
-      <main className="site-management-scope site-account-page site-page-spacing-compact min-h-screen bg-white text-zinc-950" data-account-canvas={activeTab === "menus" ? "muted" : undefined}>
+      <main className="site-management-scope site-account-page site-page-spacing-compact min-h-screen bg-white text-zinc-950" data-page-canvas={activeTab === "menus" ? "muted" : undefined}>
         <AccountPageContent sidebar={<>
             {activeTab === "menus" ? (
               <MypageAccountCard
