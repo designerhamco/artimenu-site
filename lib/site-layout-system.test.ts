@@ -93,8 +93,9 @@ test("메뉴 편집기의 탭과 구조 편집 패널도 공통 무그림자 표
 
   assert.match(navigation, /site-editor-navigation/);
   assert.match(editor, /function FinalActionRow[\s\S]*?<MenuEditorActionBar[\s>]/);
-  assert.match(management, /<section className="site-card site-editor-panel p-5 sm:p-6">/);
-  assert.match(management, /<section className="site-card site-editor-panel site-card-compact min-w-0 p-4 lg:p-6">/);
+  // Basic renews this surface with components/renewal (am-menu-root); other services keep the shared panel.
+  assert.match(management, /<section className=\{basicEditor \? "am-menu-root" : "site-card site-editor-panel p-5 sm:p-6"\}>/);
+  assert.match(management, /<section className=\{basicEditor \? "am-menu-editor" : "site-card site-editor-panel site-card-compact min-w-0 p-4 lg:p-6"\}>/);
   assert.match(management, /function FinalActionRow[\s\S]*?<MenuEditorActionBar>/);
   assert.match(uiSystemSource, /\.site-editor-action-row \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\)/);
   assert.match(uiSystemSource, /\.site-editor-action-row > :is\(button, a\) \{[\s\S]*?width: 100%/);

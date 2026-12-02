@@ -4,7 +4,7 @@ import {
   type MenuWidgetContentBlockDraft,
 } from "@/lib/menu-widget-editor-draft";
 import type { MenuWidgetDraft } from "@/lib/menu-widgets";
-import { Menu } from "@/app/components/ui/site-icon";
+import { LayoutTemplate, Menu } from "@/app/components/ui/site-icon";
 
 type MenuWidgetStructureRowProps = {
   block: MenuWidgetContentBlockDraft;
@@ -26,7 +26,8 @@ export default function MenuWidgetStructureRow({
   onDragStart,
   onDragOver,
   onDrop,
-}: MenuWidgetStructureRowProps) {
+  basic = false,
+}: MenuWidgetStructureRowProps & { basic?: boolean }) {
   const hidden = block.visible === false || widget?.visible === false;
   const displayName = getMenuWidgetEditorDisplayName(widget);
   const typeLabel = getMenuWidgetEditorTypeLabel(widget?.type ?? "");
@@ -45,7 +46,8 @@ export default function MenuWidgetStructureRow({
         event.preventDefault();
         onDrop();
       }}
-      className={`site-editor-tree-row w-full min-w-0 rounded-md text-left transition ${
+      data-active={basic && selected ? "true" : undefined}
+      className={basic ? "am-tree-row am-tree-widget" : `site-editor-tree-row w-full min-w-0 rounded-md text-left transition ${
         selected ? "bg-zinc-950 text-white" : "text-zinc-600 hover:bg-zinc-100"
       }`}
     >
@@ -76,8 +78,13 @@ export default function MenuWidgetStructureRow({
           <Menu className="h-4 w-4" aria-hidden="true" />
         </button>
         <button type="button" onClick={onSelect} aria-label={`${rowLabel} · ${displayName}`} title={displayName} className="flex min-w-0 flex-1 items-center gap-1.5 text-left">
-          <span className={`min-w-0 truncate text-support font-medium ${selected ? "text-white" : "text-zinc-700"}`}>{rowLabel}</span>
-          {hidden && (
+          {basic ? (
+            <>
+              <LayoutTemplate size={18} aria-hidden="true" className="am-tree-widget-icon" />
+              <span className="min-w-0 truncate">위젯 · {displayName}</span>
+            </>
+          ) : <span className={`min-w-0 truncate text-support font-medium ${selected ? "text-white" : "text-zinc-700"}`}>{rowLabel}</span>}
+          {hidden && basic ? <span className="am-tag" data-tone="neutral">숨김</span> : hidden && (
             <span className={`shrink-0 rounded-full px-2 py-0.5 text-support font-medium ${selected ? "bg-zinc-800 text-zinc-300" : "bg-zinc-100 text-zinc-600"}`}>
               숨김
             </span>
