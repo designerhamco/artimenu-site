@@ -29,6 +29,7 @@ import {
 import { hasMenuSitePermission, MenuSiteAccessError, type MenuSiteMemberRole } from "@/lib/menu-site-permissions";
 import { type MenuSiteAccessState } from "@/lib/server/menu-site-access-service";
 import { sortMenuPages } from "@/types/menu";
+import { normalizeMenuPageDisplaySettings } from "@/lib/display-page-settings";
 import { Badge } from "@/app/components/ui/badge";
 
 type PageProps = {
@@ -166,7 +167,8 @@ export default async function MenuPreviewPage({ params, searchParams }: PageProp
   const { data, design, features } = buildSavedMenuPreview(savedData);
   const editHref = `/mypage/menus/${menuId}/edit?tab=design`;
   const templateKey = data.menuSite.template_key;
-  if (isDesignEditor && (!templateKey || !isTemplateSupportedForService(templateKey, "basic")
+  const isDisplayDesignEditor = isDesignEditor && templateKey === "display_menu_a";
+  if (isDesignEditor && (!templateKey || !(isTemplateSupportedForService(templateKey, "basic") || isDisplayDesignEditor)
       || !accessState.canEdit || !accessState.canUseWriteActions || !hasMenuSitePermission(accessContext, "menu.edit"))) {
     redirect(editHref);
   }
@@ -183,8 +185,9 @@ export default async function MenuPreviewPage({ params, searchParams }: PageProp
     );
     data.menuSite.page_settings = pageSettings as typeof data.menuSite.page_settings;
   }
-  const usesDevicePreviewFrame = shouldUseMenuPreviewDeviceFrame(data.menuSite.template_key);
-  const device = normalizeMenuPreviewDevice(requestedDevice, usesDevicePreviewFrame ? "tablet" : "pc");
+  // Display normally previews full-screen; its design editor uses the frame workspace with the options panel.
+  const usesDevicePreviewFrame = shouldUseMenuPreviewDeviceFrame(data.menuSite.template_key) || isDisplayDesignEditor;
+  const device = isDisplayDesignEditor ? "pc" : normalizeMenuPreviewDevice(requestedDevice, usesDevicePreviewFrame ? "tablet" : "pc");
 
   if (!isActualView && usesDevicePreviewFrame) {
     return (
@@ -196,6 +199,7 @@ export default async function MenuPreviewPage({ params, searchParams }: PageProp
         menuDesignId={design?.id}
         savedPatternBandsAvailable={!isDesignEditor && Boolean(resolveMenuPatternBands(data.menuSite.template_key, data.menuSite.settings, data.menuSite.page_settings, data.pagePresentation))}
         previewDesignDefaults={isDesignEditor ? previewDesignDefaults(data) : undefined}
+        displayPages={isDisplayDesignEditor ? sortMenuPages(data.pages.filter((page) => page.visible)).map((page) => ({ id: page.id, title: page.title, split: normalizeMenuPageDisplaySettings(page.display_settings).menuLayoutType === "split_image_menu" })) : undefined}
         designEditor={editorDraft ? {
           initialDraft: editorDraft,
           backHref: designTabHref,

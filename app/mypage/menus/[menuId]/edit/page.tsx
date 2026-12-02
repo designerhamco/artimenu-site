@@ -1731,8 +1731,10 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   const visiblePageSettingKeys = pageSettingKeys.filter((key) => key !== "menu_cover_enabled" || supportsMenuCover);
   const useBasicEditorLayout =
     !isAubeTable && editorServiceType !== "screen" && isTemplateSupportedForService(site.template_key, "basic");
-  const pendingDesign = useBasicEditorLayout ? serializePreviewDesign(readPreviewDesign(designDraft)) : undefined;
-  const pendingDesignReset = useBasicEditorLayout && !isReadOnly && designReset === "1";
+  // The design-editor draft/reset flow is shared by Basic and Display (2026-12-03).
+  const usesDesignEditor = useBasicEditorLayout || site.template_key === "display_menu_a";
+  const pendingDesign = usesDesignEditor ? serializePreviewDesign(readPreviewDesign(designDraft)) : undefined;
+  const pendingDesignReset = usesDesignEditor && !isReadOnly && designReset === "1";
   const savedPatternBands = supportsMenuPatternBands(site.template_key, site.settings)
     ? getMenuPatternBands(site.template_key, pendingDesignReset ? undefined : site.page_settings) : undefined;
   const patternBands = savedPatternBands ? { ...savedPatternBands, enabled: readPreviewDesign(pendingDesign).decorations?.patternBands ?? savedPatternBands.enabled } : undefined;
@@ -2341,11 +2343,33 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     </form>
   );
 
+  // Display 디자인 tab (2026-12-03, DispDesign canvas): same launch card + template picker as Basic; the background colour,
+  // fonts and text size are edited and saved inside the design editor window.
+  const displayDesignForm = (
+    <form id="design-settings-form" data-editor-dirty={pendingDesign || pendingDesignReset ? "true" : undefined} action={updateDesignSettingsAction} className="am-form">
+      <HiddenMenuId menuId={site.id} />
+      <input type="hidden" name="basic_design_editor" value="1" />
+      {pendingDesignReset && <input type="hidden" name="basic_design_reset" value="1" />}
+      {pendingDesign && <input type="hidden" name="basic_design_draft" value={pendingDesign} />}
+      <BasicDesignWorkspace appearance="renewal" thumbnail={getCatalogDesign(savedMenuDesignId)?.image} savedAtLabel={designSavedAtLabel} menuId={site.id} pendingDesign={pendingDesign} pendingReset={pendingDesignReset} disabled={isReadOnly} canPreview={canPreview}
+        copy="배경색, 글꼴, 글자 크기는 실제 화면을 보면서 바꾸고, 그 화면에서 바로 저장해요." chips={["배경색", "한글·영문 글꼴", "글자 크기"]} />
+      <MenuDesignSwitcher
+        key={savedMenuDesignId} menuId={site.id} current={savedMenuDesignId}
+        service="display" access={menuDesignPlan?.access ?? "standard"} basic disabled={isReadOnly || !menuDesignPlan}
+      />
+      <FinalActionRow countChanges cancelLabel="수정 취소" appearance="renewal"
+        leading={<ResetTabActionButton menuId={site.id} kind="design" appearance="renewal" disabled={isReadOnly || (pendingDesignReset && !pendingDesign)} draftHref={`/mypage/menus/${encodeURIComponent(site.id)}/edit?tab=design&designReset=1`} />}>
+        <SubmitButton tone="renewal" dirtyFormId={pendingDesign || pendingDesignReset ? undefined : "design-settings-form"} disabled={isReadOnly} data-editor-save-action>저장</SubmitButton>
+        <FinalSaveFeedback error={finalSaveError} />
+      </FinalActionRow>
+    </form>
+  );
+
   // Renewed Basic tabs drop the shared management scope entirely (its type roles and tabular numerals
   // override the canvas); tabs not yet renewed keep it until they move to components/renewal.
   // Display (2026-12-02): tabs move into the renewal shell one by one; 기본 정보 first, the rest keep the old layout.
   const isDisplayEditor = site.template_key === "display_menu_a";
-  const renewedEditorTab = useBasicEditorLayout || (isDisplayEditor && (activeTab === "basic" || activeTab === "menu"));
+  const renewedEditorTab = useBasicEditorLayout || (isDisplayEditor && (activeTab === "basic" || activeTab === "menu" || activeTab === "design"));
   const renewedMenuManagement = useBasicEditorLayout || isDisplayEditor;
   const renewedAdsTab = activeTab === "advertising" && site.template_key !== "display_menu_a";
   const renewedFormTab = activeTab === "basic" || activeTab === "cover" || activeTab === "design" || renewedAdsTab || activeTab === "localization" || activeTab === "publish";
@@ -3066,7 +3090,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
       preview={canPreview ? { href: previewUrl } : { disabledReason: "미리보기를 사용할 수 없는 상태입니다." }}
       publicMenu={canViewPublic ? { href: publicUrl } : { disabledReason: "공개 중인 활성 메뉴판에서만 사용할 수 있습니다." }}
       qr={canViewPublic && canDownloadQr ? { href: qrDownloadUrl } : canViewPublic ? null : { disabledReason: "공개 중인 메뉴판에서만 QR을 다운로드할 수 있습니다." }}
-      importMenu={isDisplayEditor ? null : accessContext.isOwner && site.status === "draft" && !isReadOnly ? { href: `/mypage/menus/${site.id}/import` } : accessContext.isOwner ? { disabledReason: "편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있습니다." } : null}
+      importMenu={accessContext.isOwner && site.status === "draft" && !isReadOnly ? { href: `/mypage/menus/${site.id}/import` } : accessContext.isOwner ? { disabledReason: "편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있습니다." } : null}
       credit={accessContext.isOwner && accessState?.canUseAi ? (
         <AiCreditRechargePanel
           menuSiteId={site.id}
@@ -3093,7 +3117,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     >
       {renewedFormTab ? (
         <div className={isReadOnly ? "pointer-events-none opacity-60" : undefined} aria-disabled={isReadOnly || undefined}>
-          {activeTab === "basic" ? basicInfoForm : activeTab === "cover" ? basicCoverForm : activeTab === "design" ? basicDesignForm : activeTab === "publish" ? basicPublishForm : activeTab === "localization" ? (
+          {activeTab === "basic" ? basicInfoForm : activeTab === "cover" ? basicCoverForm : activeTab === "design" ? isDisplayEditor ? displayDesignForm : basicDesignForm : activeTab === "publish" ? basicPublishForm : activeTab === "localization" ? (
             <div className="am-form">
               {accessState?.canUseAi && !accessContext.isOwner ? <p className="am-note">AI 번역은 소유자의 크레딧을 사용해요. 충전은 소유자에게 요청해 주세요.</p>
                 : !accessState?.canUseAi ? <p className="am-warn">서비스 이용 기간이 끝나 AI 번역을 사용할 수 없어요.</p> : null}

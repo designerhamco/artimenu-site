@@ -49,7 +49,7 @@ export default function MenuDesignSwitcher({ menuId, current, service, basic = f
     }
   }
 
-  if (basic) return <BasicTemplatePicker current={current} choices={choices} currentDesign={currentDesign ?? undefined}
+  if (basic) return <BasicTemplatePicker current={current} choices={choices} currentDesign={currentDesign ?? undefined} service={service}
     pending={pending} disabled={disabled} errorMessage={errorMessage} onApply={(id) => { setSelection(id); void applyDesign(id); }} />;
 
   return <ContentPanel><div className="site-stack-copy"><div className="site-action-row"><h3 className="type-content-title">디자인 교체</h3><HelpTooltip label="디자인 교체 도움말">{help}</HelpTooltip></div>
@@ -67,7 +67,8 @@ export default function MenuDesignSwitcher({ menuId, current, service, basic = f
  */
 const PAGE_SIZE = 8;
 const KIND_FILTERS = [{ key: 'all', label: '전체' }, { key: 'standard', label: '기본 디자인' }, { key: 'designer', label: '디자인 템플릿' }] as const;
-function BasicTemplatePicker({ current, choices, currentDesign, pending, disabled, errorMessage, onApply }: {
+function BasicTemplatePicker({ current, choices, currentDesign, pending, disabled, errorMessage, onApply, service }: {
+  service: MenuTemplateService;
   current: string;
   choices: CatalogDesign[];
   currentDesign?: CatalogDesign;
@@ -92,8 +93,11 @@ function BasicTemplatePicker({ current, choices, currentDesign, pending, disable
   const visible = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
   const confirmTarget = all.find((candidate) => candidate.id === confirmId);
   const reset = (apply: () => void) => { apply(); setPage(1); };
+  // Display (2026-12-03): same picker; while it has a single template the list explains there is nothing to switch to.
+  const serviceLabel = service === 'display' ? '디스플레이' : service === 'dining' ? '다이닝' : '베이직';
+  const onlyCurrent = all.length <= 1;
   return (
-    <AmCard title="템플릿" collapsible count={all.length} help="모든 베이직 템플릿으로 추가 요금 없이 바꿀 수 있어요. 메뉴·사진·공개 주소는 그대로예요." data-menu-design-switcher="">
+    <AmCard title="템플릿" collapsible count={all.length} help={`모든 ${serviceLabel} 템플릿으로 추가 요금 없이 바꿀 수 있어요. 메뉴·사진·공개 주소는 그대로예요.`} data-menu-design-switcher="">
       <div className="am-template-filters">
         <div className="am-segment" role="group" aria-label="템플릿 종류">
           {KIND_FILTERS.map((filter) => <button key={filter.key} type="button" aria-pressed={kind === filter.key} onClick={() => reset(() => setKind(filter.key))}>{filter.label}</button>)}
@@ -107,7 +111,7 @@ function BasicTemplatePicker({ current, choices, currentDesign, pending, disable
           <Heart size={18} filled={likedOnly} aria-hidden="true" />좋아요만
         </button>
       </div>
-      {disabled && <p className="am-note">이 메뉴판에서는 템플릿을 바꿀 수 없어요.</p>}
+      {disabled && !onlyCurrent && <p className="am-note">이 메뉴판에서는 템플릿을 바꿀 수 없어요.</p>}
       {visible.length === 0 ? <p className="am-empty">{likedOnly ? '좋아요한 템플릿이 없어요. 하트를 눌러 모아 보세요.' : '조건에 맞는 템플릿이 없어요.'}</p> : (
         <ul className="am-template-grid">
           {visible.map((candidate) => {
@@ -135,6 +139,12 @@ function BasicTemplatePicker({ current, choices, currentDesign, pending, disable
               </li>
             );
           })}
+          {onlyCurrent && (
+            <li className="am-template-none">
+              <strong>바꿀 수 있는 다른 템플릿이 아직 없어요</strong>
+              <span>{serviceLabel} 템플릿이 새로 나오면 여기에 보여요.</span>
+            </li>
+          )}
         </ul>
       )}
       {pageCount > 1 && (

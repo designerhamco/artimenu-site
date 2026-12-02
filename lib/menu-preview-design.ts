@@ -4,7 +4,7 @@ import { REPRESENTATIVE_ALIGNMENTS, type RepresentativeAlignment } from "./menu-
 import type { MenuPageData } from "./menu-page-data";
 import { isKoreanFontValue, isEnglishFontValue, getSafeEnglishFontValueForTemplate, type KoreanFontValue, type EnglishFontValue } from "./font-options";
 import { ALBUM_IMAGE_RATIOS, CHIP_SHAPES, IMAGE_RADIUS_KEYS, MAX_IMAGE_RADIUS, readMenuAppearance, resolveMenuAppearance, type MenuAppearance } from "./menu-appearance";
-import { getCustomTypographySettings, mergeTypographySettings, withCommonTypographyFonts, type TypographyRoleKey } from "./template-typography-presets";
+import { getCustomTypographySettings, mergeTypographySettings, withCommonTypographyFonts, type FontSizeScaleKey, type TypographyRoleKey } from "./template-typography-presets";
 import { getMenuDesignBackgrounds, getResolvedBackgroundColor, normalizeBackgroundColor } from "./template-background-colors";
 import { getCustomBadgeStyles, mergeBadgeStyles } from "./template-badge-styles";
 import { DEFAULT_TIME_SALE_BADGE_BACKGROUND_COLOR, getTemplateTimeSaleBadgeTextColor } from "./menu-time-sales";
@@ -35,6 +35,8 @@ export type PreviewDesign = {
   chipShape?: MenuAppearance["chipShape"];
   chipColors?: PreviewChipColors;
   albumImageRatio?: MenuAppearance["albumImageRatio"];
+  /** Display design editor (2026-12-03): the S/M/L text size is part of the saved draft. */
+  fontSizeScale?: FontSizeScaleKey;
 };
 const record = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 export function readPreviewDesign(raw: unknown): PreviewDesign {
@@ -72,6 +74,7 @@ export function readPreviewDesign(raw: unknown): PreviewDesign {
   for (const key of IMAGE_RADIUS_KEYS) if (typeof radii[key] === "number" && Number.isInteger(radii[key]) && radii[key] >= 0 && radii[key] <= MAX_IMAGE_RADIUS) (result.imageRadii ??= {})[key] = radii[key];
   if (CHIP_SHAPES.includes(source.chipShape as MenuAppearance["chipShape"])) result.chipShape = source.chipShape as MenuAppearance["chipShape"];
   if (ALBUM_IMAGE_RATIOS.includes(source.albumImageRatio as MenuAppearance["albumImageRatio"])) result.albumImageRatio = source.albumImageRatio as MenuAppearance["albumImageRatio"];
+  if (source.fontSizeScale === "s" || source.fontSizeScale === "m" || source.fontSizeScale === "l") result.fontSizeScale = source.fontSizeScale;
   return result;
 }
 export function serializePreviewDesign(value: PreviewDesign) { const clean = readPreviewDesign(value); return Object.keys(clean).length ? JSON.stringify(clean) : undefined; }
@@ -101,6 +104,7 @@ export function previewDesignDefaults(data: MenuPageData) {
       information: typography.typography_roles.supporting.color ?? "#191C1B",
     },
     fontFamily: { ko: typography.korean_font_key, en: typography.english_font_key },
+    ...(key === "display_menu_a" ? { fontSizeScale: typography.font_size_scale_key } : {}),
     chipColors: { generalBackground: savedChips.generalBackground ?? badge.background_color, generalText: savedChips.generalText ?? badge.text_color, saleBackground, saleText: savedChips.saleText ?? getTemplateTimeSaleBadgeTextColor(key, saleBackground) },
     fonts: Object.fromEntries(PREVIEW_FONT_GROUPS.map(group => {
       const role = typography.typography_roles[group === "other" ? "supporting" : group];

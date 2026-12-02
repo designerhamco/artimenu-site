@@ -10,6 +10,16 @@ import { supportsMenuDecorations } from "./menu-decorations";
 export function applyBasicEditorPreviewDesign(pageSettings: unknown, settings: unknown, templateKey: string, raw: unknown, album: boolean) {
   const draft = readPreviewDesign(raw);
   let page = menuSurfaceRecord(pageSettings);
+  if (templateKey === "display_menu_a") {
+    // Display design editor (2026-12-03): the same saved keys as the old Display 디자인 form
+    // (design.backgroundColor / koreanFont / englishFont / fontSizeScale). Display owns the rest of its palette.
+    const design = menuSurfaceRecord(page.design);
+    if (draft.pageBackground) design.backgroundColor = draft.pageBackground;
+    if (draft.fontFamily?.ko) design.koreanFont = draft.fontFamily.ko;
+    if (draft.fontFamily?.en) design.englishFont = getSafeEnglishFontValueForTemplate(templateKey, draft.fontFamily.en);
+    if (draft.fontSizeScale) design.fontSizeScale = draft.fontSizeScale;
+    return Object.keys(design).length ? { ...page, design } : page;
+  }
   if (draft.pageBackground || draft.auxiliaryBackground || draft.representativeAlignment) {
     page = withMenuSurfaceSettings(page, settings, templateKey, {
       ...readMenuSurfaceSettings(page),

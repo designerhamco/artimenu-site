@@ -7,7 +7,13 @@ import DesignEditorLaunchLink from "./DesignEditorLaunchLink";
 import { Palette } from "@/app/components/ui/site-icon";
 import { AmCard } from "@/components/renewal";
 
-export default function BasicDesignWorkspace({ menuId, disabled, canPreview, pendingDesign, pendingReset = false, appearance, thumbnail, savedAtLabel }: {
+const BASIC_COPY = "색상, 글꼴, 장식선은 실제 메뉴판을 보면서 바꾸고, 그 화면에서 바로 저장해요.";
+const BASIC_CHIPS = ["배경·글자 색", "한글·영문 글꼴", "글자 크기", "장식선"];
+
+export default function BasicDesignWorkspace({ menuId, disabled, canPreview, pendingDesign, pendingReset = false, appearance, thumbnail, savedAtLabel, copy = BASIC_COPY, chips = BASIC_CHIPS }: {
+  /** Other services (Display, 2026-12-03) describe what their design editor can change. */
+  copy?: string;
+  chips?: string[];
   /** Formatted time of the last design save ("12월 2일 14:20"); omitted when never recorded. */
   savedAtLabel?: string;
   /** Basic renewal (2026-12-02): 디자인 편집 card. Saving happens inside the design editor page. */
@@ -36,9 +42,9 @@ export default function BasicDesignWorkspace({ menuId, disabled, canPreview, pen
           {thumbnail ? <img src={thumbnail} alt="" /> : null}
         </span>
         <div className="am-design-launch-body">
-          <p className="am-design-launch-copy">색상, 글꼴, 장식선은 실제 메뉴판을 보면서 바꾸고, 그 화면에서 바로 저장해요.</p>
+          <p className="am-design-launch-copy">{copy}</p>
           <div className="am-chip-row" aria-label="바꿀 수 있는 항목">
-            <span className="am-soft-chip">배경·글자 색</span><span className="am-soft-chip">한글·영문 글꼴</span><span className="am-soft-chip">글자 크기</span><span className="am-soft-chip">장식선</span>
+            {chips.map((chip) => <span key={chip} className="am-soft-chip">{chip}</span>)}
           </div>
           {!(pendingReset || pendingDesign) && savedAtLabel ? <p className="am-saved-at">마지막 저장 · {savedAtLabel}</p> : null}
           {pendingReset || pendingDesign ? <p className="am-pending" role="status">{pendingReset ? "템플릿 샘플 디자인이 임시로 반영되어 있어요. 아래 저장을 누르면 적용돼요." : "디자인 변경이 임시로 반영되어 있어요. 아래 저장을 누르면 적용돼요."}</p> : null}
