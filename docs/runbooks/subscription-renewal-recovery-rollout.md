@@ -1,0 +1,234 @@
+# 구독 갱신 유예·복구 운영 적용 런북
+
+기준일: 2026-12-03  
+대상 migration: `supabase/migrations/20261202145314_subscription_renewal_recovery_lifecycle.sql`
+
+이 문서는 자동 갱신 실패 뒤 **7일 서비스 유예 → 30일 복구 보관 → 내 메뉴판 목록 종료** 흐름을 운영에 안전하게 적용하기 위한 절차다. 정상 갱신 완료는 주문·결제 원장, 구독 기간, 이용권을 한 트랜잭션으로 확정한다. 고객이 보는 메뉴판 템플릿과 저장된 메뉴 콘텐츠는 이 작업 범위가 아니다.
+
+## 현재 준비 상태
+
+- 애플리케이션 코드, migration, 단위 검사, 타입 검사, 변경 파일 lint, `check:site-ui`, 전체 테스트와 Production build를 통과했다.
+- 실제 migration 파일을 PGlite 0.6.1의 격리 PostgreSQL에서 실행했다.
+- 격리 검증에서 migration 실행, 유료 갱신 원자성, 같은 결제 ID 재적용 안전성, 결제 문제 보관 전환 원자성, 보관 전환 재적용 안전성, 기존 계약 만료 뒤 복구용 `pending` 계약 생성, 이른 보관 전환 거부와 트랜잭션 rollback을 확인했다.
+- Vercel Preview build는 성공했다.
+- Production Supabase에는 Preview branch가 없다. 용도를 확인하지 못한 별도 비활성 프로젝트는 사용하거나 깨우지 않았다.
+- 실제 카드 승인·실패, Production SQL, 고객 구독/이용권/메뉴 상태, Production Cron 실행 설정은 변경하지 않았다.
+
+격리 검증은 SQL의 문법·constraint·함수 트랜잭션 계약을 확인하지만 Production schema와 실제 결제사의 통합 검증을 대체하지 않는다.
+
+## 적용 전 불변조건
+
+다음 중 하나라도 충족하지 않으면 다음 단계로 넘어가지 않는다.
+
+1. `ENABLE_SUBSCRIPTION_CRON_EXECUTE`는 `false` 또는 미설정 상태다.
+2. Production 변경 직전 별도의 명시적 승인이 있다.
+3. 적용 대상은 위 migration 파일 한 건뿐이다. 과거 migration 전체를 `db push` 또는 linked `migration up`으로 재실행하지 않는다.
+4. 조회 결과에는 고객 이름, 이메일, 전화번호, 빌링키, 결제 ID, 주문 ID, 원문 payload를 출력하지 않는다.
+5. 기존 결제·구독·이용권·메뉴판 수를 식별정보 없는 집계값으로 기록한다.
+6. 동일 결제 시도에는 안정적인 기존 결제 ID만 사용한다. timeout, 외부 상태 불명, PAID 뒤 내부 반영 실패를 새 결제 ID로 우회하지 않는다.
+
+## 1. Production 읽기 전용 사전 점검
+
+### 1.1 대상 객체 상태
+
+아래 결과를 기록한다. 새 컬럼이나 함수가 일부만 존재하거나 정의가 예상과 다르면 적용하지 않고 원인을 먼저 확인한다.
+
+```sql
+select column_name, data_type, is_nullable, column_default
+from information_schema.columns
+where table_schema = 'public'
+  and table_name = 'business_subscriptions'
+  and column_name in (
+    'renewal_failure_started_at',
+    'renewal_grace_ends_at',
+    'renewal_next_retry_at',
+    'renewal_last_attempt_at',
+    'renewal_attempt_count',
+    'renewal_failure_kind',
+    'renewal_last_error_code'
+  )
+order by column_name;
+
+select conname, pg_get_constraintdef(oid) as definition
+from pg_constraint
+where conrelid = 'public.business_subscriptions'::regclass
+  and conname in (
+    'business_subscriptions_status_check',
+    'business_subscriptions_renewal_attempt_count_check',
+    'business_subscriptions_renewal_failure_kind_check'
+  )
+order by conname;
+
+select indexname, indexdef
+from pg_indexes
+where schemaname = 'public'
+  and indexname in (
+    'business_subscriptions_active_menu_site_idx',
+    'business_subscriptions_renewal_retry_due_idx'
+  )
+order by indexname;
+
+select p.proname, pg_get_function_identity_arguments(p.oid) as arguments
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public'
+  and p.proname in (
+    'finalize_paid_subscription_renewal',
+    'start_subscription_payment_issue_retention'
+  )
+order by p.proname;
+```
+
+### 1.2 기존 데이터 집계
+
+이 조회는 상태 분포만 기록하며 행 식별자를 출력하지 않는다.
+
+```sql
+select status, count(*)
+from public.business_subscriptions
+group by status
+order by status;
+
+select status, count(*)
+from public.service_entitlements
+group by status
+order by status;
+
+select status, count(*)
+from public.menu_sites
+group by status
+order by status;
+
+select
+  count(*) filter (
+    where status = 'active'
+      and next_billing_at is not null
+      and next_billing_at <= now()
+  ) as due_active_subscriptions,
+  count(*) filter (
+    where status in ('past_due', 'payment_failed', 'failed', 'needs_action')
+  ) as existing_payment_issue_subscriptions,
+  count(*) filter (
+    where status = 'active'
+      and cancel_at_period_end is true
+      and current_period_end is not null
+      and current_period_end <= now()
+  ) as due_cancellations
+from public.business_subscriptions;
+
+select count(*) as active_subscription_without_active_entitlement
+from public.business_subscriptions s
+where s.status = 'active'
+  and not exists (
+    select 1
+    from public.service_entitlements e
+    where e.subscription_id = s.id
+      and e.user_id = s.user_id
+      and e.status = 'active'
+  );
+```
+
+`active_subscription_without_active_entitlement`가 0이 아니면 자동 실행을 켜지 않는다. 기존 결제 문제 상태가 있다면 각각의 외부 승인 상태와 내부 원장 정합성을 별도 검토하기 전에는 새 결제를 보내지 않는다.
+
+## 2. 승인된 migration 한 건 적용
+
+1. 위 사전 점검과 변경 승인을 같은 작업 기록에 남긴다.
+2. `20261202145314_subscription_renewal_recovery_lifecycle.sql` 전체를 하나의 트랜잭션으로 정확히 한 번 실행한다.
+3. 오류가 나면 트랜잭션이 rollback됐는지 확인하고 중단한다. SQL 일부를 떼어 임의로 재실행하지 않는다.
+4. 과거 migration을 함께 적용하지 않는다.
+
+이 migration은 갱신 실패 메타데이터 컬럼과 constraint/index를 추가하고 다음 두 service-role 전용 RPC를 만든다.
+
+- `finalize_paid_subscription_renewal`: 결제사 PAID·금액을 서버가 확인한 뒤 주문, 결제, 구독 기간, 이용권을 원자적으로 확정한다.
+- `start_subscription_payment_issue_retention`: 7일 유예 종료 뒤 구독 만료, 이용권 만료·30일 보관, 메뉴판 보관을 원자적으로 반영한다.
+
+## 3. 적용 직후 검증
+
+1절의 객체 조회와 상태 집계를 다시 실행한다. 기존 상태별 건수가 migration 전과 같아야 한다. migration 적용만으로 고객 구독·이용권·메뉴판 상태가 바뀌면 안 된다.
+
+추가로 함수 실행 권한을 확인한다.
+
+```sql
+select
+  has_function_privilege(
+    'anon',
+    'public.finalize_paid_subscription_renewal(uuid,text,integer,timestamptz,timestamptz,text,jsonb)',
+    'execute'
+  ) as anon_finalize,
+  has_function_privilege(
+    'authenticated',
+    'public.finalize_paid_subscription_renewal(uuid,text,integer,timestamptz,timestamptz,text,jsonb)',
+    'execute'
+  ) as authenticated_finalize,
+  has_function_privilege(
+    'service_role',
+    'public.finalize_paid_subscription_renewal(uuid,text,integer,timestamptz,timestamptz,text,jsonb)',
+    'execute'
+  ) as service_role_finalize,
+  has_function_privilege(
+    'anon',
+    'public.start_subscription_payment_issue_retention(uuid,timestamptz,timestamptz)',
+    'execute'
+  ) as anon_retention,
+  has_function_privilege(
+    'authenticated',
+    'public.start_subscription_payment_issue_retention(uuid,timestamptz,timestamptz)',
+    'execute'
+  ) as authenticated_retention,
+  has_function_privilege(
+    'service_role',
+    'public.start_subscription_payment_issue_retention(uuid,timestamptz,timestamptz)',
+    'execute'
+  ) as service_role_retention;
+```
+
+기대값은 `anon_* = false`, `authenticated_* = false`, `service_role_* = true`다. Supabase Security Advisor도 다시 확인한다. 새 오류가 있으면 코드 배포로 넘어가지 않는다.
+
+## 4. 코드 배포와 무과금 dry-run
+
+1. migration 검증 뒤 승인된 애플리케이션 PR을 병합·배포한다.
+2. `ENABLE_SUBSCRIPTION_CRON_EXECUTE`는 계속 `false` 또는 미설정으로 둔다.
+3. Production 배포 revision과 Ready 상태를 확인한다.
+4. 예약 GET 또는 인증된 POST `{ "execute": false, "dryRun": true }` 결과를 확인한다. 비밀값은 문서나 로그에 복사하지 않는다.
+5. 응답에서 `execute=false`, `lifecycleErrors=0`을 확인하고 `dueCount`, `failed`, `paymentIssueRetentionStarted`, `lifecycleAnomalies`를 기록한다. dry-run은 실제 청구·취소·보관 전환을 수행하지 않아야 한다.
+6. `lifecycleAnomalies`가 0이 아니면 항목을 읽기 전용으로 분류하고, 자동 실행을 켜기 전에 처리 방침을 정한다.
+7. 내 메뉴판에서 정상 이용 중, 결제 확인 필요, 복구 가능 상태와 편집/미리보기 접근을 확인한다. 고객 메뉴판 렌더러의 디자인은 변경하지 않는다.
+
+## 5. 실제 자동 갱신 활성화 게이트
+
+아래는 별도의 최종 운영 승인이 있어야만 진행한다.
+
+1. Production 읽기 점검과 dry-run이 모두 통과했다.
+2. 현재 결제 예정 대상 수, 예상 총 청구액, 취소 예정 수, 기존 결제 문제 건수를 식별정보 없이 운영자에게 보고했다.
+3. 실제 카드 자동결제와 실패 처리 시작에 대한 명시적 승인을 받았다.
+4. 승인 뒤에만 Production의 `ENABLE_SUBSCRIPTION_CRON_EXECUTE=true`를 설정하고 재배포한다.
+5. 첫 실행 구간의 Vercel 로그에서 `lifecycleErrors=0`과 처리 건수를 확인한다. 외부 상태 불명, 금액 불일치, PAID 뒤 내부 반영 실패가 하나라도 있으면 즉시 실행 게이트를 닫고 같은 결제 ID를 기준으로 대조한다.
+
+실제 결제 승인 여부는 PortOne 상태가 원본이다. 애플리케이션 오류만 보고 미청구로 단정하거나 새 ID로 재청구하지 않는다.
+
+## 중단과 rollback
+
+- **migration 적용 전:** PR을 병합하지 않고 중단한다.
+- **migration 실행 오류:** 트랜잭션 rollback을 확인하고 중단한다. 일부 객체를 수동 보정하지 않는다.
+- **migration 적용 후, Cron 활성화 전:** `ENABLE_SUBSCRIPTION_CRON_EXECUTE`를 닫은 채 이전 애플리케이션 revision으로 되돌릴 수 있다. 새 컬럼·constraint·함수는 즉시 삭제하지 않는다.
+- **코드 배포 뒤 dry-run 오류:** 실행 게이트를 계속 닫고 이전 revision으로 rollback한다. Production schema의 additive 객체는 원인 분석 전 보존한다.
+- **실행 활성화 뒤 오류:** 가장 먼저 `ENABLE_SUBSCRIPTION_CRON_EXECUTE=false`로 되돌리고 재배포한다. 자동 재시도·자동 환불·새 결제 ID 생성을 하지 않는다.
+- **외부 PAID, 내부 미반영:** 기존 결제 ID의 상태·금액·구독 소유권을 다시 확인한 뒤 같은 ID로 원자 확정 RPC를 재적용한다.
+- **결제 실패 오분류:** 결제사 결과와 내부 실패 종류를 대조한 뒤 수정한다. 고객 이용권이나 메뉴판 상태를 임의 SQL로 먼저 바꾸지 않는다.
+
+장애 중에는 컬럼·constraint·index·RPC를 삭제하지 않는다. schema rollback은 고객 결제/구독 상태와 별개의 고위험 변경이므로 별도 계획과 승인이 필요하다.
+
+## 완료 기록
+
+운영 적용을 실제로 진행한 날에는 이 문서에 다음 항목만 추가한다.
+
+- 적용 일시와 승인 범위
+- 적용한 migration 파일명
+- 전후 식별정보 없는 상태 집계
+- 함수 권한과 Security Advisor 결과
+- 배포 revision과 Ready 상태
+- dry-run 요약
+- 실행 게이트 최종 상태
+- 첫 실제 실행 요약 또는 실행 보류 사유
+
+결제 ID, 고객 식별정보, 빌링키, 비밀키, 원문 결제 payload는 기록하지 않는다.
