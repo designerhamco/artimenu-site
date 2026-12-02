@@ -895,3 +895,30 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
   .am .am-option-order { grid-column: 1 / -1; order: 2; }
   .am .am-edit-actions .am-btn-sm { padding: 0 10px; }
 }
+
+/* ---------- Unsaved changes (2026-12-02): orange tree dots + "저장하지 않은 변경 n개 ⌃" list ---------- */
+.am .am-unsaved-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--am-warn-dot); }
+.am-savebar .am-savebar-leading { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.am-savebar .am-savebar-tools { display: contents; }
+.am-savebar .am-savebar-link { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent; color: #4b515b; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.am-savebar .am-savebar-link:disabled { color: #a6abb3; cursor: not-allowed; }
+.am-savebar .am-savebar-link:focus-visible, .am-savebar .am-changes-toggle:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 4px; }
+.am-savebar .am-changes { position: relative; }
+.am-savebar .am-changes-toggle { padding: 0; border: 0; background: transparent; font: inherit; font-size: 14px; cursor: pointer; }
+.am-savebar .am-changes-toggle > svg { transition: transform .15s; }
+.am-savebar .am-changes-toggle[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.am-savebar .am-changes-panel { position: absolute; bottom: calc(100% + 14px); left: 0; z-index: 2; display: grid; gap: 8px; width: min(360px, calc(100vw - 32px)); max-height: min(60vh, 420px); overflow-y: auto; padding: 16px; border: 1px solid #eceef1; border-radius: 16px; background: #fff; box-shadow: 0 12px 32px rgb(21 24 30 / .12); }
+.am-savebar .am-changes-title { margin: 0; font-size: 14px; font-weight: 600; color: #15181e; }
+.am-savebar .am-changes-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.am-savebar .am-changes-row { display: flex; width: 100%; min-height: 40px; align-items: center; gap: 8px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: #33373e; font: inherit; font-size: 14px; text-align: left; }
+.am-savebar button.am-changes-row { cursor: pointer; }
+.am-savebar button.am-changes-row:hover { background: #f7f8fa; }
+.am-savebar .am-changes-status { flex: none; padding: 2px 6px; border-radius: 6px; background: #fff4e5; color: #8a4b08; font-size: 12px; font-weight: 600; }
+.am-savebar .am-changes-status[data-status="추가"] { background: #e9f7ee; color: #166534; }
+.am-savebar .am-changes-status[data-status="삭제"] { background: #fdecec; color: #b42318; }
+.am-savebar .am-changes-kind { flex: none; color: #8a8f98; font-size: 13px; }
+.am-savebar .am-changes-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 639px) {
+  .am-savebar .am-savebar-leading { justify-content: space-between; }
+  .am-savebar .am-changes-panel { position: fixed; left: 16px; right: 16px; bottom: calc(var(--menu-editor-action-bar-height, 120px) + 8px); width: auto; }
+}

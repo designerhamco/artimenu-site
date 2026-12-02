@@ -10,6 +10,8 @@ type MenuWidgetStructureRowProps = {
   block: MenuWidgetContentBlockDraft;
   widget: MenuWidgetDraft | null;
   selected?: boolean;
+  /** Basic renewal: the widget has changes that are not saved yet (orange dot). */
+  unsaved?: boolean;
   dragDisabled?: boolean;
   onSelect?: () => void;
   onDragStart?: () => void;
@@ -21,6 +23,7 @@ export default function MenuWidgetStructureRow({
   block,
   widget,
   selected = false,
+  unsaved = false,
   dragDisabled = false,
   onSelect,
   onDragStart,
@@ -47,6 +50,7 @@ export default function MenuWidgetStructureRow({
         onDrop();
       }}
       data-active={basic && selected ? "true" : undefined}
+      data-unsaved={basic && unsaved ? "true" : undefined}
       className={basic ? "am-tree-row am-tree-widget" : `site-editor-tree-row w-full min-w-0 rounded-md text-left transition ${
         selected ? "bg-zinc-950 text-white" : "text-zinc-600 hover:bg-zinc-100"
       }`}
@@ -82,6 +86,7 @@ export default function MenuWidgetStructureRow({
             <>
               <LayoutTemplate size={18} aria-hidden="true" className="am-tree-widget-icon" />
               <span className="min-w-0 truncate">위젯 · {displayName}</span>
+              {unsaved && <span className="am-unsaved-dot" role="img" aria-label="저장 안 됨" />}
             </>
           ) : <span className={`min-w-0 truncate text-support font-medium ${selected ? "text-white" : "text-zinc-700"}`}>{rowLabel}</span>}
           {hidden && basic ? <span className="am-tag" data-tone="neutral">숨김</span> : hidden && (
