@@ -1101,6 +1101,7 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
   /* The left card keeps only the steps; everything sticky sits below the store bar. */
   .am .am-side .am-side-identity, .am .am-side .am-side-actions { display: none; }
   .am .am-side { padding: 12px; gap: 0; }
+  .am .am-side .am-steps-nav { padding-top: 0; border-top: 0; }
   .am .am-shell { padding-top: 24px; }
   .am .am-side, .am .am-rail-wrap, .am .am-tree { top: calc(var(--site-header-height, 72px) + var(--am-storebar-height) + 24px); }
   .am .am-tree { max-height: calc(100dvh - var(--site-header-height, 72px) - var(--am-storebar-height) - 24px - var(--menu-editor-action-bar-height, 80px) - 20px); }
