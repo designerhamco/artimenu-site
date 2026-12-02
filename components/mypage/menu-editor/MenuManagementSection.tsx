@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles } from "@/app/components/ui/site-icon";
+import { Info, Sparkles } from "@/app/components/ui/site-icon";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { AmCard, AmEditHead, AmStepTitle } from "@/components/renewal";
 import InfoTooltip from "@/components/ui/InfoTooltip";
@@ -9757,8 +9757,8 @@ export default function MenuManagementSection({
               )}
             </div>
             {hasActiveWidgetEditorChanges && (
-              <p className="site-notice site-notice-warning mt-3 px-3 py-2 text-support font-medium leading-relaxed">
-                {basicEditor ? "메뉴판 구성 저장을 누른 뒤 위젯 순서를 변경해 주세요." : "현재 위젯의 수정 내용을 반영하거나 취소한 뒤 순서를 변경해주세요."}
+              basicEditor ? <p className="am-tree-note" role="status"><Info size={16} aria-hidden="true" />위젯 수정을 저장한 뒤 순서를 바꿀 수 있어요.</p> : <p className="site-notice site-notice-warning mt-3 px-3 py-2 text-support font-medium leading-relaxed">
+                현재 위젯의 수정 내용을 반영하거나 취소한 뒤 순서를 변경해주세요.
               </p>
             )}
             {!basicEditor && menuWidgetCapability.enabled && (
