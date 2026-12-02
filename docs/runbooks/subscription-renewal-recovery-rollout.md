@@ -30,13 +30,30 @@
 
 이 스냅샷 기준으로 전역 실행 게이트를 켜면 여러 구독이 한꺼번에 처리될 수 있다. 따라서 migration과 코드 배포 뒤에도 전역 실행은 닫아 두고, 허용된 단일 TEST 구독의 dry-run과 TEST 채널 검수를 먼저 완료한다.
 
+### 2026-12-03 Production migration 이력 대조
+
+- Production 이력에는 `20261103093145_payment_terminal_preparation.sql`이 적용된 것으로 기록되어 있고 실제 테이블·함수도 존재하지만, 기준 브랜치에는 해당 파일이 빠져 있었다. 운영에 적용했던 커밋의 원본과 blob hash가 같은 파일을 이 변경에 복원했다.
+- `20261127070123_add_ai_support_account_usage.sql`은 Production 이력에만 빠져 있다. 실제 테이블 컬럼·제약·RLS·역할별 권한·함수 signature·`search_path`와 함수 본문 3개를 파일과 대조했고 모두 일치했다. 따라서 이 SQL을 다시 실행하지 않고, 별도 승인 뒤 해당 버전만 `applied`로 이력 복구한다.
+- 전체 migration 디렉터리의 `supabase db push --linked --dry-run`은 과거에 수동 적용된 옛 migration 다수를 `--include-all`로 실행하라고 요구한다. 이 명령을 따르지 않는다. 오래된 migration 전체의 재실행은 현재 작업 범위가 아니며 장애 위험이 있다.
+
+승인 뒤 Production schema를 적용할 때는 다음 순서를 지킨다.
+
+1. AI 지원 객체의 파일 일치 결과를 다시 확인하고 `supabase migration repair --linked --status applied 20261127070123`로 **이력만** 복구한다.
+2. `supabase migration list --linked`에서 `20261127070123`의 Local·Remote 버전이 일치하는지 확인한다.
+3. `supabase db query --linked --file supabase/migrations/20261202145314_subscription_renewal_recovery_lifecycle.sql`로 승인된 파일 한 건만 실행한다. 파일 자체의 `begin`/`commit`을 보존한다.
+4. 1절과 3절의 조회로 객체·권한과 기존 상태 집계가 예상대로인지 확인한다. 실행 오류 또는 검증 불일치가 있으면 `20261202145314`를 이력에 기록하지 않고 중단한다.
+5. 검증이 끝난 뒤에만 `supabase migration repair --linked --status applied 20261202145314`로 적용 이력을 기록한다.
+6. `supabase migration list --linked`에서 두 버전이 일치하는지 최종 확인한다.
+
+`migration repair`는 schema를 만들거나 고치는 명령이 아니다. 실제 객체가 파일과 일치한다는 증거 없이 `applied`로 표시하지 않는다. 반대로 정확한 migration 파일 실행이 끝났더라도 이력 기록을 생략한 채 다음 배포로 넘어가지 않는다.
+
 ## 적용 전 불변조건
 
 다음 중 하나라도 충족하지 않으면 다음 단계로 넘어가지 않는다.
 
 1. `ENABLE_SUBSCRIPTION_CRON_EXECUTE`는 `false` 또는 미설정 상태다.
 2. Production 변경 직전 별도의 명시적 승인이 있다.
-3. 적용 대상은 위 migration 파일 한 건뿐이다. 과거 migration 전체를 `db push` 또는 linked `migration up`으로 재실행하지 않는다.
+3. schema 적용 대상은 위 migration 파일 한 건뿐이다. 이미 적용된 AI 지원 migration에는 이력 복구만 수행한다. 과거 migration 전체를 `db push --include-all` 또는 linked `migration up`으로 재실행하지 않는다.
 4. 조회 결과에는 고객 이름, 이메일, 전화번호, 빌링키, 결제 ID, 주문 ID, 원문 payload를 출력하지 않는다.
 5. 기존 결제·구독·이용권·메뉴판 수를 식별정보 없는 집계값으로 기록한다.
 6. 동일 결제 시도에는 안정적인 기존 결제 ID만 사용한다. timeout, 외부 상태 불명, PAID 뒤 내부 반영 실패를 새 결제 ID로 우회하지 않는다.
@@ -155,10 +172,12 @@ where s.status = 'active'
 
 ## 2. 승인된 migration 한 건 적용
 
-1. 위 사전 점검과 변경 승인을 같은 작업 기록에 남긴다.
-2. `20261202145314_subscription_renewal_recovery_lifecycle.sql` 전체를 하나의 트랜잭션으로 정확히 한 번 실행한다.
-3. 오류가 나면 트랜잭션이 rollback됐는지 확인하고 중단한다. SQL 일부를 떼어 임의로 재실행하지 않는다.
-4. 과거 migration을 함께 적용하지 않는다.
+1. 위 사전 점검, migration 이력 대조와 변경 승인을 같은 작업 기록에 남긴다.
+2. 위 이력 대조 절차에 따라 이미 적용된 AI 지원 migration의 이력만 먼저 복구한다.
+3. `20261202145314_subscription_renewal_recovery_lifecycle.sql` 전체를 하나의 트랜잭션으로 정확히 한 번 실행한다.
+4. 오류가 나면 트랜잭션이 rollback됐는지 확인하고 중단한다. SQL 일부를 떼어 임의로 재실행하거나 적용 이력을 먼저 기록하지 않는다.
+5. 적용 직후 검증이 끝난 뒤에만 `20261202145314`를 적용 이력으로 기록한다.
+6. 과거 migration을 함께 적용하지 않는다.
 
 이 migration은 갱신 실패 메타데이터 컬럼과 constraint/index를 추가하고 다음 두 service-role 전용 RPC를 만든다.
 
