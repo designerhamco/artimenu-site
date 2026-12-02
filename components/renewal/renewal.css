@@ -1191,3 +1191,34 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
   .am .am-l10n-tools { display: grid; }
   .am .am-l10n-view { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------- 공개 설정 tab (2026-12-02, PublishB canvas) ---------- */
+.am .am-publish-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.am .am-publish-option { display: grid; align-content: start; gap: 10px; padding: 18px; border: 1px solid var(--am-field-line); border-radius: 14px; background: #fff; cursor: pointer; }
+.am .am-publish-option:has(:checked) { padding: 17px; border: 2px solid var(--am-ink); }
+.am .am-publish-option:has(:focus-visible) { outline: 2px solid var(--am-focus); outline-offset: 2px; }
+.am .am-publish-options:disabled .am-publish-option { cursor: not-allowed; opacity: .6; }
+.am .am-publish-option-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.am .am-publish-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--am-line-2); color: var(--am-ink-3); }
+.am .am-publish-option:has(:checked) .am-publish-icon { background: var(--am-ink); color: #fff; }
+.am .am-publish-radio { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--am-ink); cursor: inherit; }
+.am .am-publish-option > strong { font-size: 17px; font-weight: 600; }
+.am .am-publish-desc { font-size: 14px; line-height: 1.5; color: var(--am-muted); }
+.am .am-publish-address { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 12px; background: var(--am-canvas); }
+.am .am-publish-address-label { font-size: 13px; color: var(--am-muted); }
+.am .am-publish-address > strong { flex: 1; min-width: 0; overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.am .am-publish-address-actions { display: inline-flex; align-items: center; gap: 8px; }
+.am .am-progress { height: 6px; overflow: hidden; border-radius: 3px; background: var(--am-line-2); }
+.am .am-progress > i { display: block; height: 100%; border-radius: 3px; background: var(--am-live-dot); }
+.am .am-check-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.am .am-check-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 4px; font-size: 15px; }
+.am .am-check-row + .am-check-row { border-top: 1px solid var(--am-line-2); }
+.am .am-check-mark { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff1de; color: var(--am-warn-ink); font-size: 13px; font-weight: 700; }
+.am .am-check-row[data-ok] .am-check-mark { background: var(--am-live-bg); color: var(--am-live-ink); }
+.am .am-check-go { margin-left: auto; color: var(--am-ink); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.am .am-tip { display: flex; gap: 10px; margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--am-canvas); color: var(--am-ink-3); font-size: 14px; line-height: 1.55; }
+.am .am-tip > svg { flex: none; margin-top: 2px; color: var(--am-subtle); }
+@media (max-width: 639px) {
+  .am .am-publish-options { grid-template-columns: minmax(0, 1fr); }
+  .am .am-publish-address > strong { flex-basis: 100%; }
+}

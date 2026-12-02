@@ -3,7 +3,7 @@ import SiteBreadcrumb from "@/components/layout/SiteBreadcrumb";
 import { readPreviewDesign, serializePreviewDesign } from "@/lib/menu-preview-design";
 import { getMenuItemImageVisibility } from "@/lib/menu-item-image-visibility";
 import { ArrowLeft } from "@/app/components/ui/site-arrow";
-import { Check } from "@/app/components/ui/site-icon";
+import { Check, Globe, Info, Lock, QrCode } from "@/app/components/ui/site-icon";
 import PublicAddressCopyButton from "@/components/mypage/menu-editor/PublicAddressCopyButton";
 import { readMenuTextColors } from "@/lib/menu-text-colors";
 import { getSavedMenuDesign } from "@/lib/menu-design-identity";
@@ -160,7 +160,7 @@ import {
 } from "@/lib/template-typography-presets";
 import { formatMenuPrice, mergePageSettings, type FeaturedSlideSettings } from "@/types/menu";
 import { Badge } from "@/app/components/ui/badge";
-import { AmCard, AmField, AmInput, AmTextarea } from "@/components/renewal";
+import { AmCard, AmField, AmInput, AmStatus, AmTextarea } from "@/components/renewal";
 import AmSwitchField from "@/components/renewal/AmSwitchField";
 import AmEditorHeader from "@/components/renewal/AmEditorHeader";
 import AmEditorShell from "@/components/renewal/AmEditorShell";
@@ -2250,6 +2250,68 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     </form>
   );
 
+  // Basic 공개 설정 tab (2026-12-02, PublishB canvas): 공개 상태 choice + address, and a 공개 전 확인 checklist
+  // whose missing items link to the tab that fixes them.
+  const checklistTabs = ["basic", null, "menu", "menu", "menu"] as const;
+  const checklistDone = checklist.filter((item) => item.ok).length;
+  const basicPublishForm = (
+    <form id="publish-settings-form" action={updatePublishSettingsAction} className="am-form">
+      <HiddenMenuId menuId={site.id} />
+      <AmCard title="공개 상태" help="공개 상태는 저장을 눌러야 바뀌어요."
+        tools={<AmStatus tone={site.status === "published" ? "live" : "draft"}>{site.status === "published" ? "지금 공개 중" : "지금 비공개"}</AmStatus>}>
+        <fieldset className="am-publish-options" disabled={isReadOnly}>
+          <legend className="am-visually-hidden">공개 상태</legend>
+          {([
+            { value: "draft", label: "비공개", description: "로그인해서 미리보기로만 볼 수 있어요. 주소와 QR로 들어온 손님에게는 보이지 않아요.", Icon: Lock, checked: site.status !== "published" },
+            { value: "published", label: "공개", description: "공개 주소와 QR로 손님이 메뉴판을 볼 수 있어요.", Icon: Globe, checked: site.status === "published" },
+          ] as const).map(({ value, label, description, Icon, checked }) => (
+            <label key={value} className="am-publish-option">
+              <span className="am-publish-option-top">
+                <span className="am-publish-icon"><Icon size={22} aria-hidden="true" /></span>
+                <input type="radio" name="status" value={value} defaultChecked={checked} className="am-publish-radio" />
+              </span>
+              <strong>{label}</strong>
+              <span className="am-publish-desc">{description}</span>
+            </label>
+          ))}
+        </fieldset>
+        {site.status === "archived" && <p className="am-warn">보관된 메뉴판이라 비공개로 표시돼요.</p>}
+        {isReadOnly && <p className="am-warn">체험 기간이 끝나 공개 상태를 바꿀 수 없어요. 월 구독으로 전환한 뒤 다시 이용해 주세요.</p>}
+        <div className="am-publish-address">
+          <span className="am-publish-address-label">공개 주소</span>
+          <strong>{publicUrl}</strong>
+          <span className="am-publish-address-actions">
+            <PublicAddressCopyButton url={publicUrl} appearance="renewal" />
+            {canViewPublic && canDownloadQr && <a href={qrDownloadUrl} download className="am-btn am-btn-sm"><QrCode size={16} aria-hidden="true" />QR 다운로드</a>}
+          </span>
+        </div>
+      </AmCard>
+      <AmCard title="공개 전 확인" tools={<span className="am-card-count">{checklistDone}/{checklist.length} 완료</span>}>
+        <div className="am-progress" role="progressbar" aria-label="공개 전 확인" aria-valuemin={0} aria-valuemax={checklist.length} aria-valuenow={checklistDone}>
+          <i style={{ width: `${checklist.length ? (checklistDone / checklist.length) * 100 : 0}%` }} />
+        </div>
+        <ul className="am-check-list">
+          {checklist.map((item, index) => {
+            const tab = checklistTabs[index];
+            return (
+              <li key={item.label} className="am-check-row" data-ok={item.ok || undefined}>
+                <span className="am-check-mark" aria-hidden="true">{item.ok ? "✓" : "!"}</span>
+                <span>{item.label}<span className="am-visually-hidden">{item.ok ? " · 완료" : " · 필요"}</span></span>
+                {!item.ok && tab && <Link href={`/mypage/menus/${site.id}/edit?tab=${tab}`} className="am-check-go">{tab === "basic" ? "기본 정보로" : "메뉴판 구성으로"} →</Link>}
+              </li>
+            );
+          })}
+        </ul>
+        {optionalChecklist.length > 0 && <p className="am-caption">선택 · {optionalChecklist.map((item) => `${item.label} ${item.ok ? "사용 중" : "미사용"}`).join(" · ")}</p>}
+        <p className="am-tip"><Info size={18} aria-hidden="true" />메뉴명·가격·영업시간·이벤트·원산지·알레르기 정보와 AI로 만든 문구·번역이 실제 매장 정보와 맞는지 꼭 확인해 주세요.</p>
+      </AmCard>
+      <FinalActionRow countChanges cancelLabel="수정 취소" appearance="renewal">
+        <SubmitButton tone="renewal" dirtyFormId="publish-settings-form" disabled={isReadOnly} data-editor-save-action>저장</SubmitButton>
+        <FinalSaveFeedback error={finalSaveError} />
+      </FinalActionRow>
+    </form>
+  );
+
   // Basic 디자인 tab (2026-12-02, DesignB canvas): 디자인 편집 (saved inside the design editor) / PC·태블릿 배치 /
   // 템플릿 / 상·하단 패턴 띠, one bottom save for the layout mode and pattern bands.
   const designSavedAtRaw = site.page_settings && typeof site.page_settings === "object" && !Array.isArray(site.page_settings)
@@ -2283,7 +2345,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   // override the canvas); tabs not yet renewed keep it until they move to components/renewal.
   const renewedEditorTab = useBasicEditorLayout;
   const renewedAdsTab = activeTab === "advertising" && site.template_key !== "display_menu_a";
-  const renewedFormTab = activeTab === "basic" || activeTab === "cover" || activeTab === "design" || renewedAdsTab || activeTab === "localization";
+  const renewedFormTab = activeTab === "basic" || activeTab === "cover" || activeTab === "design" || renewedAdsTab || activeTab === "localization" || activeTab === "publish";
   // Only 메뉴판 구성 needs the extra width, so only it folds the step card into the rail.
   const renewedWideTab = activeTab === "menu";
   const editorNotices = (
@@ -3028,7 +3090,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     >
       {renewedFormTab ? (
         <div className={isReadOnly ? "pointer-events-none opacity-60" : undefined} aria-disabled={isReadOnly || undefined}>
-          {activeTab === "basic" ? basicInfoForm : activeTab === "cover" ? basicCoverForm : activeTab === "design" ? basicDesignForm : activeTab === "localization" ? (
+          {activeTab === "basic" ? basicInfoForm : activeTab === "cover" ? basicCoverForm : activeTab === "design" ? basicDesignForm : activeTab === "publish" ? basicPublishForm : activeTab === "localization" ? (
             <div className="am-form">
               {accessState?.canUseAi && !accessContext.isOwner ? <p className="am-note">AI 번역은 소유자의 크레딧을 사용해요. 충전은 소유자에게 요청해 주세요.</p>
                 : !accessState?.canUseAi ? <p className="am-warn">서비스 이용 기간이 끝나 AI 번역을 사용할 수 없어요.</p> : null}
