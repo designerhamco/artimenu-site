@@ -13,6 +13,8 @@
 - Vercel Preview build는 성공했다.
 - Production Supabase에는 Preview branch가 없다. 용도를 확인하지 못한 별도 비활성 프로젝트는 사용하거나 깨우지 않았다.
 - 실제 카드 승인·실패, Production SQL, 고객 구독/이용권/메뉴 상태, Production Cron 실행 설정은 변경하지 않았다.
+- 2026-11-25 계정 확인 기록은 PortOne LIVE 채널 0개·TEST 채널 4개이며, 운영 PG 계약 완료 상태가 아니다. 실행 직전 PortOne 콘솔에서 이 상태를 다시 확인한다.
+- 전역 Cron을 켜지 않고도 정확한 구독 UUID 한 건만 dry-run하거나 TEST 채널로 검수할 수 있는 별도 실행 게이트를 코드에 추가했다. 게이트와 허용 목록은 현재 설정하지 않았고, TEST 청구도 실행하지 않았다.
 
 격리 검증은 SQL의 문법·constraint·함수 트랜잭션 계약을 확인하지만 Production schema와 실제 결제사의 통합 검증을 대체하지 않는다.
 
@@ -26,6 +28,7 @@
 4. 조회 결과에는 고객 이름, 이메일, 전화번호, 빌링키, 결제 ID, 주문 ID, 원문 payload를 출력하지 않는다.
 5. 기존 결제·구독·이용권·메뉴판 수를 식별정보 없는 집계값으로 기록한다.
 6. 동일 결제 시도에는 안정적인 기존 결제 ID만 사용한다. timeout, 외부 상태 불명, PAID 뒤 내부 반영 실패를 새 결제 ID로 우회하지 않는다.
+7. 개별 갱신 검수는 `ENABLE_SUBSCRIPTION_RENEWAL_QA_EXECUTE=true`와 `SUBSCRIPTION_RENEWAL_QA_ALLOWED_IDS=<정확한 구독 UUID>`가 함께 설정된 한 건에만 허용한다. 서버는 청구 전 빌링키가 설정된 TEST 채널에서 발급됐는지, 청구 후 결제가 TEST 채널인지 다시 확인하고 하나라도 확인되지 않으면 실패 폐쇄한다.
 
 ## 1. Production 읽기 전용 사전 점검
 
@@ -193,6 +196,30 @@ select
 5. 응답에서 `execute=false`, `lifecycleErrors=0`을 확인하고 `dueCount`, `failed`, `paymentIssueRetentionStarted`, `lifecycleAnomalies`를 기록한다. dry-run은 실제 청구·취소·보관 전환을 수행하지 않아야 한다.
 6. `lifecycleAnomalies`가 0이 아니면 항목을 읽기 전용으로 분류하고, 자동 실행을 켜기 전에 처리 방침을 정한다.
 7. 내 메뉴판에서 정상 이용 중, 결제 확인 필요, 복구 가능 상태와 편집/미리보기 접근을 확인한다. 고객 메뉴판 렌더러의 디자인은 변경하지 않는다.
+
+## 4.1 TEST 채널 단일 대상 자동 갱신 검수
+
+PortOne 테스트 채널은 실제 금전 이동 없이 빌링키 발급과 빌링키 결제 API를 검수할 수 있다. 다만 이는 **TEST 채널 통합 검수**이며 LIVE 카드 승인, 잔액 부족·분실 카드 같은 실제 발급사 거절, 운영 정산을 증명하지 않는다. 아티메뉴는 PortOne 구독 상품 API가 아니라 자체 Cron에서 빌링키 결제 API를 호출하므로, PortOne 구독 상품의 `charge-test`가 아니라 아래 단일 대상 경로를 사용한다.
+
+공식 참고:
+
+- [PortOne 테스트 연동 준비](https://developers.portone.io/opi/ko/integration/ready/readme?v=v2)
+- [NHN KCP V2 빌링키 발급·결제](https://developers.portone.io/opi/ko/integration/pg/v2/kcp-v2)
+- [PortOne 빌링키 결제 API](https://developers.portone.io/api/rest-v2/payment.billingKey)
+- [PortOne 결제 응답과 LIVE/TEST 채널 타입](https://developers.portone.io/api/rest-v2/payment)
+
+아래 순서를 모두 지킨다.
+
+1. migration과 애플리케이션 코드가 먼저 배포·검증되어 있어야 한다. `ENABLE_SUBSCRIPTION_CRON_EXECUTE`는 계속 `false` 또는 미설정으로 둔다.
+2. 읽기 전용 조회로 테스트 소유 계정의 메뉴판과 구독 UUID, 상태, 결제 예정일, 이용권 연결을 확인한다. 빌링키나 결제 ID는 출력하지 않는다.
+3. `POST /api/cron/process-subscriptions`에 `{ "execute": false, "dryRun": true, "targetSubscriptionId": "<uuid>" }`를 보내 한 건만 `would_charge`인지 확인한다. 이 단계는 별도 QA 실행 게이트 없이 읽기 전용이다.
+4. 대상, 예상 TEST 결제 금액, 갱신될 기간, 변경될 구독·주문·결제·이용권 행을 보고하고 별도의 실행 승인을 받는다.
+5. 승인 뒤에만 `ENABLE_SUBSCRIPTION_RENEWAL_QA_EXECUTE=true`와 `SUBSCRIPTION_RENEWAL_QA_ALLOWED_IDS=<uuid>`를 설정하고 재배포한다. 허용 목록에는 한 번에 한 UUID만 둔다.
+6. 같은 요청을 `{ "execute": true, "dryRun": false, "targetSubscriptionId": "<uuid>" }`로 한 번 호출한다. 서버는 청구 전 발급 빌링키의 설정 채널이 TEST인지 확인하고, PAID 응답도 TEST인지 확인한 뒤에만 원자 확정한다.
+7. PortOne TEST 결제 한 건, 내부 주문·결제 한 건, 구독 기간과 이용권 기간, 내 메뉴판 편집 접근을 대조한다. 결제 ID나 원문 payload는 운영 기록에 남기지 않는다.
+8. 즉시 `ENABLE_SUBSCRIPTION_RENEWAL_QA_EXECUTE`와 허용 목록을 제거하고 재배포한다. 전역 Cron은 계속 비활성 상태로 유지한다.
+
+실제 TEST 실행도 Production의 QA 구독·주문·결제·이용권·메뉴 접근 기간을 변경한다. Preview가 Production DB나 PortOne 환경을 공유할 수 있으므로 Preview 주소라고 안전하다고 가정하지 않는다. 카드 실패 분기는 결제사 테스트 카드 시나리오가 공식적으로 확인된 경우에만 별도 검수하고, 고객 빌링키를 손상시키거나 임의 실패 상태를 Production에 주입하지 않는다.
 
 ## 5. 실제 자동 갱신 활성화 게이트
 

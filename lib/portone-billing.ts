@@ -6,6 +6,14 @@ type PortOnePaymentResponse = {
   id?: string;
   paymentId?: string;
   status?: string;
+  channel?: {
+    type?: string;
+    key?: string;
+  };
+  selectedChannel?: {
+    type?: string;
+    key?: string;
+  };
   amount?: number | {
     total?: number;
     paid?: number;
@@ -15,6 +23,18 @@ type PortOnePaymentResponse = {
   paidAmount?: number;
   cancelledAmount?: number;
   canceledAmount?: number;
+};
+
+type PortOneBillingKeyInfo = {
+  status?: string;
+  channels?: Array<{
+    type?: string;
+    key?: string;
+  }>;
+};
+
+type PortOneBillingKeyInfoResponse = PortOneBillingKeyInfo & {
+  billingKeyInfo?: PortOneBillingKeyInfo;
 };
 
 type PortOneCancellationResponse = {
@@ -179,6 +199,10 @@ function sanitizePortOneMessage(value: string | undefined) {
     .slice(0, 500);
 }
 
+function sanitizePortOnePath(value: string) {
+  return value.replace(/\/billing-keys\/[^/?]+/g, "/billing-keys/***");
+}
+
 function logPortOneBillingDebug(event: string, debug: PortOneSafeDebug) {
   if (process.env.NODE_ENV === "production") return;
 
@@ -221,7 +245,7 @@ async function requestPortOne(
   errorMessage = "PortOne 빌링키 첫 결제 요청에 실패했습니다."
 ) {
   const apiSecret = requirePortOneApiSecret();
-  const safeRequestSummary = { ...requestSummary, path };
+  const safeRequestSummary = { ...requestSummary, path: sanitizePortOnePath(path) };
   logPortOneBillingDebug("request_start", safeRequestSummary);
   const response = await fetch(`https://api.portone.io${path}`, {
     ...init,
@@ -241,6 +265,57 @@ async function requestPortOne(
 
   logPortOneBillingDebug("request_success", { ...safeRequestSummary, portoneStatus: response.status });
   return response;
+}
+
+export async function assertPortOneBillingKeyUsesConfiguredTestChannel({ billingKey }: { billingKey: string }) {
+  const configuredChannelKey = portOneBillingChannelKey;
+  const requestSummary = {
+    hasBillingKey: Boolean(billingKey),
+    hasChannelKey: Boolean(configuredChannelKey),
+  } satisfies PortOneSafeDebug;
+
+  if (!configuredChannelKey) {
+    throw new PortOneBillingError("PortOne 정기결제 채널 환경변수가 필요합니다.", requestSummary, 500);
+  }
+
+  const response = await requestPortOne(
+    `/billing-keys/${encodeURIComponent(billingKey)}`,
+    { method: "GET" },
+    requestSummary,
+    "PortOne 빌링키 채널을 확인하지 못했습니다.",
+  );
+  const payload = (await response.json()) as PortOneBillingKeyInfoResponse;
+  const billingKeyInfo = payload.billingKeyInfo ?? payload;
+  const configuredChannel = (billingKeyInfo.channels ?? []).find(
+    (channel) => channel.key === configuredChannelKey,
+  );
+
+  if (billingKeyInfo.status !== "ISSUED" || configuredChannel?.type !== "TEST") {
+    throw new PortOneBillingError(
+      "개별 갱신 검수는 발급 상태의 PortOne TEST 채널 빌링키에서만 실행할 수 있습니다.",
+      {
+        ...requestSummary,
+        portoneType: configuredChannel?.type ?? "UNKNOWN",
+      },
+      409,
+    );
+  }
+}
+
+export function assertPortOnePaymentUsesTestChannel(payment: PortOnePaymentResponse) {
+  const selectedChannel = payment.channel ?? payment.selectedChannel;
+
+  if (selectedChannel?.type !== "TEST") {
+    throw new PortOneBillingError(
+      "개별 갱신 검수 결제가 PortOne TEST 채널인지 확인하지 못했습니다.",
+      {
+        paymentStatus: payment.status,
+        paymentAmount: getPaymentAmount(payment) ?? undefined,
+        portoneType: selectedChannel?.type ?? "UNKNOWN",
+      },
+      409,
+    );
+  }
 }
 
 export function getPortOnePaymentAmountSummary(payment: PortOnePaymentResponse) {

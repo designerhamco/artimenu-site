@@ -13,6 +13,8 @@ import {
   getPaymentFailedPeriodKey,
 } from "@/lib/notification-events";
 import {
+  assertPortOneBillingKeyUsesConfiguredTestChannel,
+  assertPortOnePaymentUsesTestChannel,
   getPaidBillingPayment,
   payWithBillingKey,
   PortOneBillingError,
@@ -36,6 +38,10 @@ import {
   isSubscriptionRenewalRetryDue,
   type SubscriptionRenewalFailureKind,
 } from "@/lib/subscription-renewal-retry-policy";
+import {
+  getSubscriptionRenewalQaAllowedIds,
+  resolveSubscriptionRenewalPostExecution,
+} from "@/lib/subscription-renewal-qa-execution";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -43,6 +49,7 @@ export const runtime = "nodejs";
 type ProcessSubscriptionsRequest = {
   dryRun?: unknown;
   execute?: unknown;
+  targetSubscriptionId?: unknown;
 };
 
 type ProcessSubscriptionsOptions = {
@@ -50,6 +57,8 @@ type ProcessSubscriptionsOptions = {
   execute: boolean;
   trigger: "get" | "post";
   planChangeExecute?: boolean;
+  targetSubscriptionId?: string | null;
+  requireTestBillingChannel?: boolean;
 };
 
 type DueSubscription = {
@@ -179,6 +188,10 @@ function getBoolean(value: unknown, fallback: boolean) {
 
 function isSubscriptionCronExecuteEnabled() {
   return process.env.ENABLE_SUBSCRIPTION_CRON_EXECUTE === "true";
+}
+
+function isSubscriptionRenewalQaExecuteEnabled() {
+  return process.env.ENABLE_SUBSCRIPTION_RENEWAL_QA_EXECUTE === "true";
 }
 
 async function parseRequestBody(request: Request): Promise<ProcessSubscriptionsRequest> {
@@ -637,19 +650,27 @@ async function startRetentionForPaymentIssueSubscriptions({
   dryRun,
   execute,
   now,
+  targetSubscriptionId,
 }: {
   adminSupabase: ReturnType<typeof createAdminClient>;
   dryRun: boolean;
   execute: boolean;
   now: Date;
+  targetSubscriptionId?: string | null;
 }): Promise<RetentionMaintenanceResult> {
   const result = createEmptyRetentionMaintenanceResult();
   const nowIso = now.toISOString();
-  const { data, error } = await adminSupabase
+  let subscriptionQuery = adminSupabase
     .from("business_subscriptions" as never)
     .select("id, user_id, menu_site_id, business_profile_id, product_key, plan_type, billing_cycle, billing_key_ref, status, amount, currency, portone_payment_id, next_billing_at, last_paid_at, cancel_at_period_end, current_period_start, current_period_end, renewal_failure_started_at, renewal_grace_ends_at, renewal_next_retry_at, renewal_last_attempt_at, renewal_attempt_count, renewal_failure_kind, renewal_last_error_code, created_at")
     .in("status" as never, [...PAYMENT_ISSUE_STATUSES] as never)
     .in("product_key" as never, [...SUBSCRIPTION_PRODUCT_KEYS] as never);
+
+  if (targetSubscriptionId) {
+    subscriptionQuery = subscriptionQuery.eq("id" as never, targetSubscriptionId as never);
+  }
+
+  const { data, error } = await subscriptionQuery;
 
   if (error) {
     result.errors.push(`결제 이슈 구독 조회 실패: ${error.message}`);
@@ -732,19 +753,27 @@ async function markRetentionEndedBusinessEntitlements({
   dryRun,
   execute,
   now,
+  targetSubscriptionId,
 }: {
   adminSupabase: ReturnType<typeof createAdminClient>;
   dryRun: boolean;
   execute: boolean;
   now: Date;
+  targetSubscriptionId?: string | null;
 }): Promise<RetentionMaintenanceResult> {
   const result = createEmptyRetentionMaintenanceResult();
   const nowIso = now.toISOString();
-  const { data, error } = await adminSupabase
+  let entitlementQuery = adminSupabase
     .from("service_entitlements")
     .select("id, user_id, menu_site_id, subscription_id, plan_type, product_key, billing_type, status, access_expires_at, expired_at, data_retention_until, deleted_scheduled_at")
     .in("plan_type", [...BUSINESS_PLAN_TYPES])
     .in("status", ["expired", "archived", "payment_failed", "past_due", "failed", "pending_delete"]);
+
+  if (targetSubscriptionId) {
+    entitlementQuery = entitlementQuery.eq("subscription_id", targetSubscriptionId);
+  }
+
+  const { data, error } = await entitlementQuery;
 
   if (error) {
     result.errors.push(`유료 보관 종료 entitlement 조회 실패: ${error.message}`);
@@ -824,8 +853,12 @@ async function markRetentionEndedBusinessEntitlements({
   return result;
 }
 
-async function findStaleActiveEntitlementAnomalies(adminSupabase: ReturnType<typeof createAdminClient>, now: Date) {
-  const { data, error } = await adminSupabase
+async function findStaleActiveEntitlementAnomalies(
+  adminSupabase: ReturnType<typeof createAdminClient>,
+  now: Date,
+  targetSubscriptionId?: string | null,
+) {
+  let entitlementQuery = adminSupabase
     .from("service_entitlements")
     .select("id, user_id, menu_site_id, subscription_id, plan_type, product_key, billing_type, status, access_expires_at, expired_at, data_retention_until, deleted_scheduled_at")
     .eq("status", "active")
@@ -833,6 +866,12 @@ async function findStaleActiveEntitlementAnomalies(adminSupabase: ReturnType<typ
     .lte("access_expires_at", now.toISOString())
     .is("data_retention_until", null)
     .is("deleted_scheduled_at", null);
+
+  if (targetSubscriptionId) {
+    entitlementQuery = entitlementQuery.eq("subscription_id", targetSubscriptionId);
+  }
+
+  const { data, error } = await entitlementQuery;
 
   if (error) {
     return {
@@ -859,6 +898,7 @@ async function processDueSubscription({
   dryRun,
   execute,
   planChangeExecute,
+  requireTestBillingChannel,
   now,
 }: {
   adminSupabase: ReturnType<typeof createAdminClient>;
@@ -866,6 +906,7 @@ async function processDueSubscription({
   dryRun: boolean;
   execute: boolean;
   planChangeExecute: boolean;
+  requireTestBillingChannel: boolean;
   now: Date;
 }): Promise<CronItem> {
   if (subscription.status === "active" && menuPlanChangeLedgerReady()) {
@@ -954,6 +995,10 @@ async function processDueSubscription({
   const businessProfile = await getBusinessProfile(adminSupabase, subscription.business_profile_id);
   let billingPayment: PortOneBillingPaymentResult;
   try {
+    if (requireTestBillingChannel) {
+      await assertPortOneBillingKeyUsesConfiguredTestChannel({ billingKey: billingKeyRef });
+    }
+
     billingPayment = await hasExistingPayment(adminSupabase, paymentId)
       ? await getPaidBillingPayment({
           paymentId,
@@ -970,6 +1015,10 @@ async function processDueSubscription({
             name: businessProfile?.business_name ?? undefined,
           },
         });
+
+    if (requireTestBillingChannel) {
+      assertPortOnePaymentUsesTestChannel(billingPayment.rawPayment);
+    }
   } catch (error) {
     const failureMessage = getSafePortOneMessage(error);
     const failureKind = error instanceof PortOneBillingError
@@ -1059,17 +1108,30 @@ async function processDueSubscription({
   };
 }
 
-async function processSubscriptions({ dryRun, execute, trigger, planChangeExecute = false }: ProcessSubscriptionsOptions) {
+async function processSubscriptions({
+  dryRun,
+  execute,
+  trigger,
+  planChangeExecute = false,
+  targetSubscriptionId = null,
+  requireTestBillingChannel = false,
+}: ProcessSubscriptionsOptions) {
   const now = new Date();
   const adminSupabase = createAdminClient();
 
-  const { data, error } = await adminSupabase
+  let subscriptionQuery = adminSupabase
     .from("business_subscriptions" as never)
     .select("id, user_id, menu_site_id, business_profile_id, product_key, plan_type, billing_cycle, billing_key_ref, status, amount, menu_design_access, menu_plan_version, currency, portone_payment_id, next_billing_at, last_paid_at, cancel_at_period_end, current_period_start, current_period_end, renewal_failure_started_at, renewal_grace_ends_at, renewal_next_retry_at, renewal_last_attempt_at, renewal_attempt_count, renewal_failure_kind, renewal_last_error_code, created_at")
     .in("status" as never, ["active", "past_due"] as never)
     .lte("next_billing_at" as never, now.toISOString() as never)
     .in("product_key" as never, [...SUBSCRIPTION_PRODUCT_KEYS] as never)
     .order("next_billing_at" as never, { ascending: true } as never);
+
+  if (targetSubscriptionId) {
+    subscriptionQuery = subscriptionQuery.eq("id" as never, targetSubscriptionId as never);
+  }
+
+  const { data, error } = await subscriptionQuery;
 
   if (error) {
     console.error("[cron/process-subscriptions] due subscription query failed", {
@@ -1092,7 +1154,15 @@ async function processSubscriptions({ dryRun, execute, trigger, planChangeExecut
   const items: CronItem[] = [];
 
   for (const subscription of dueSubscriptions) {
-    const item = await processDueSubscription({ adminSupabase, subscription, dryRun, execute, planChangeExecute, now });
+    const item = await processDueSubscription({
+      adminSupabase,
+      subscription,
+      dryRun,
+      execute,
+      planChangeExecute,
+      requireTestBillingChannel,
+      now,
+    });
     items.push(item);
   }
 
@@ -1101,14 +1171,16 @@ async function processSubscriptions({ dryRun, execute, trigger, planChangeExecut
     dryRun,
     execute,
     now,
+    targetSubscriptionId,
   });
   const retentionEndedResult = await markRetentionEndedBusinessEntitlements({
     adminSupabase,
     dryRun,
     execute,
     now,
+    targetSubscriptionId,
   });
-  const staleActiveResult = await findStaleActiveEntitlementAnomalies(adminSupabase, now);
+  const staleActiveResult = await findStaleActiveEntitlementAnomalies(adminSupabase, now, targetSubscriptionId);
   const lifecycleAnomalies = [
     ...paymentIssueRetentionResult.anomalies,
     ...retentionEndedResult.anomalies,
@@ -1127,6 +1199,8 @@ async function processSubscriptions({ dryRun, execute, trigger, planChangeExecut
     legacyDryRun: dryRun,
     legacyExecute: execute,
     planChangeExecute,
+    targeted: Boolean(targetSubscriptionId),
+    requireTestBillingChannel,
     executeEnabledForGet: isSubscriptionCronExecuteEnabled(),
     dueCount: dueSubscriptions.length,
     processed: items.length,
@@ -1183,13 +1257,37 @@ export async function POST(request: Request) {
   }
 
   const body = await parseRequestBody(request);
-  const execute = getBoolean(body.execute, false);
-  const dryRun = execute ? getBoolean(body.dryRun, false) : true;
+  const requestedExecute = getBoolean(body.execute, false);
+  const requestedDryRun = requestedExecute ? getBoolean(body.dryRun, false) : true;
+  const execution = resolveSubscriptionRenewalPostExecution({
+    requestedExecute,
+    requestedDryRun,
+    rawTargetSubscriptionId: body.targetSubscriptionId,
+    globalExecuteEnabled: isSubscriptionCronExecuteEnabled(),
+    qaExecuteEnabled: isSubscriptionRenewalQaExecuteEnabled(),
+    qaAllowedSubscriptionIds: getSubscriptionRenewalQaAllowedIds(
+      process.env.SUBSCRIPTION_RENEWAL_QA_ALLOWED_IDS,
+    ),
+  });
+
+  if (!execution.ok) {
+    return jsonResponse({ ok: false, message: execution.message }, execution.status);
+  }
 
   return processSubscriptions({
     trigger: "post",
-    execute,
-    dryRun,
-    planChangeExecute: resolvePlanChangeRenewalExecution({trigger:"post",ledgerReady:menuPlanChangeLedgerReady(),enabled:menuPlanChangeRenewalsEnabled(),execute,dryRun}),
+    execute: execution.execute,
+    dryRun: execution.dryRun,
+    targetSubscriptionId: execution.targetSubscriptionId,
+    requireTestBillingChannel: execution.requireTestBillingChannel,
+    planChangeExecute: execution.targetSubscriptionId
+      ? false
+      : resolvePlanChangeRenewalExecution({
+          trigger: "post",
+          ledgerReady: menuPlanChangeLedgerReady(),
+          enabled: menuPlanChangeRenewalsEnabled(),
+          execute: execution.execute,
+          dryRun: execution.dryRun,
+        }),
   });
 }
