@@ -14,6 +14,103 @@ test("keeps the KST D-Day active through the displayed calendar day", () => {
   assert.equal(getRemainingDaysUntilKst("2026-08-17T00:00:00.000Z", NOW), -1);
 });
 
+test("uses the exact access timestamp even when the KST display date is still D-Day", () => {
+  const state = resolveServiceLifecycle({
+    entitlement: { status: "active", access_expires_at: "2026-08-18T02:59:59.000Z" },
+    now: NOW,
+  });
+
+  assert.equal(getRemainingDaysUntilKst("2026-08-18T02:59:59.000Z", NOW), 0);
+  assert.equal(state.hasExpiredEntitlementAccess, true);
+  assert.equal(state.hasCurrentAccess, false);
+});
+
+test("keeps a renewing subscription usable during the bounded processing grace", () => {
+  const state = resolveServiceLifecycle({
+    entitlement: { status: "active", access_expires_at: "2026-08-18T02:30:00.000Z" },
+    subscription: {
+      status: "active",
+      plan_type: "business_basic",
+      current_period_end: "2026-08-18T02:30:00.000Z",
+    },
+    now: NOW,
+  });
+
+  assert.equal(state.isRenewalProcessing, true);
+  assert.equal(state.isRenewalOverdue, false);
+  assert.equal(state.renewalGraceEndsAt, Date.parse("2026-08-18T21:00:00.000Z"));
+  assert.equal(state.hasExpiredAccessWindow, false);
+  assert.equal(state.hasCurrentAccess, true);
+  assert.equal(getServiceLifecycleBucket({
+    entitlement: { status: "active", access_expires_at: "2026-08-18T02:30:00.000Z" },
+    subscription: {
+      status: "active",
+      plan_type: "business_basic",
+      current_period_end: "2026-08-18T02:30:00.000Z",
+    },
+    now: NOW,
+  }), "active");
+});
+
+test("does not let renewal processing hide an older inconsistent entitlement expiry", () => {
+  const state = resolveServiceLifecycle({
+    entitlement: { status: "active", access_expires_at: "2026-07-30T02:30:00.000Z" },
+    subscription: {
+      status: "active",
+      plan_type: "business_basic",
+      current_period_end: "2026-08-18T02:30:00.000Z",
+    },
+    now: NOW,
+  });
+
+  assert.equal(state.isRenewalProcessing, true);
+  assert.equal(state.hasExpiredEntitlementAccess, true);
+  assert.equal(state.hasCurrentAccess, false);
+});
+
+test("routes an unrenewed active subscription to review after the grace window", () => {
+  const state = resolveServiceLifecycle({
+    entitlement: { status: "active", access_expires_at: "2026-08-17T18:59:59.000Z" },
+    subscription: {
+      status: "active",
+      plan_type: "business_basic",
+      current_period_end: "2026-08-17T18:59:59.000Z",
+    },
+    now: NOW,
+  });
+
+  assert.equal(state.isRenewalProcessing, false);
+  assert.equal(state.isRenewalOverdue, true);
+  assert.equal(state.hasPaymentIssue, true);
+  assert.equal(state.hasCurrentAccess, false);
+  assert.equal(getServiceLifecycleBucket({
+    entitlement: { status: "active", access_expires_at: "2026-08-17T18:59:59.000Z" },
+    subscription: {
+      status: "active",
+      plan_type: "business_basic",
+      current_period_end: "2026-08-17T18:59:59.000Z",
+    },
+    now: NOW,
+  }), "needs_review");
+});
+
+test("does not grant renewal grace to personal trials", () => {
+  const state = resolveServiceLifecycle({
+    entitlement: { status: "active", access_expires_at: "2026-08-18T02:30:00.000Z" },
+    subscription: {
+      status: "active",
+      plan_type: "personal_trial",
+      current_period_end: "2026-08-18T02:30:00.000Z",
+    },
+    now: NOW,
+  });
+
+  assert.equal(state.isRenewalProcessing, false);
+  assert.equal(state.isRenewalOverdue, false);
+  assert.equal(state.hasExpiredAccessWindow, true);
+  assert.equal(state.hasCurrentAccess, false);
+});
+
 test("accepts a current entitlement even when a legacy subscription row is missing", () => {
   const state = resolveServiceLifecycle({
     entitlement: { status: "active", access_expires_at: "2027-06-03T07:49:26.055Z" },
@@ -30,7 +127,7 @@ test("accepts a current entitlement even when a legacy subscription row is missi
   }), "active");
 });
 
-test("does not treat a stale active string as current access after its access date", () => {
+test("routes a stale renewable active string to review after its access date", () => {
   const state = resolveServiceLifecycle({
     entitlement: { status: "active", access_expires_at: "2026-07-30T02:45:10.504Z" },
     subscription: {
@@ -46,11 +143,12 @@ test("does not treat a stale active string as current access after its access da
   assert.equal(state.hasActiveSubscription, false);
   assert.equal(state.hasExpiredAccessWindow, true);
   assert.equal(state.hasCurrentAccess, false);
+  assert.equal(state.isRenewalOverdue, true);
   assert.equal(getServiceLifecycleBucket({
     entitlement: { status: "active", access_expires_at: "2026-07-30T02:45:10.504Z" },
     subscription: { status: "active", current_period_end: "2026-07-30T02:45:10.504Z" },
     now: NOW,
-  }), "unrecoverable");
+  }), "needs_review");
 });
 
 test("requires linked entitlement and subscription rows to agree when both exist", () => {
@@ -97,6 +195,8 @@ test("distinguishes an active cancellation reservation from an ended one", () =>
     now: NOW,
   }), "cancel_scheduled");
   assert.equal(ended.isPastCancelScheduled, true);
+  assert.equal(ended.isRenewalProcessing, false);
+  assert.equal(ended.isRenewalOverdue, false);
   assert.equal(ended.hasCurrentAccess, false);
 });
 

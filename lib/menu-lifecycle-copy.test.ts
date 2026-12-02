@@ -17,3 +17,12 @@ test("메뉴판 상태 탭에는 과격한 삭제됨 명칭을 노출하지 않�
   assert.doesNotMatch(mypageSource, />\s*삭제됨\s*</);
   assert.doesNotMatch(accessServiceSource, /statusLabel: "삭제됨"/);
 });
+
+test("자동 갱신 대기와 지연을 종료 상태와 구분한다", () => {
+  assert.match(mypageSource, /accessLabel = "갱신 처리 중"/);
+  assert.match(mypageSource, /accessLabel = "갱신 확인 필요"/);
+  assert.match(accessServiceSource, /resolveServiceLifecycle/);
+  assert.match(accessServiceSource, /statusLabel: lifecycle\.isRenewalProcessing/);
+  assert.match(accessServiceSource, /"갱신 확인 필요" : "결제 확인 필요"/);
+  assert.match(accessServiceSource, /canOwnerPreview: true/);
+});

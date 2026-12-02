@@ -739,6 +739,24 @@ function getBillingServiceStatus({
     };
   }
 
+  if (lifecycle.isRenewalProcessing && lifecycle.hasCurrentAccess) {
+    return {
+      bucket: "active",
+      label: "갱신 처리 중",
+      tone: "warning",
+      message: "자동 결제를 처리 중입니다. 편집과 공개는 계속 이용할 수 있습니다.",
+    };
+  }
+
+  if (lifecycle.isRenewalOverdue) {
+    return {
+      bucket: "needs_review",
+      label: "갱신 확인 필요",
+      tone: "warning",
+      message: "자동 갱신 처리가 지연되고 있습니다. 추가 결제나 재구독 없이 구독/결제 내역에서 상태를 확인해 주세요.",
+    };
+  }
+
   if (lifecycleBucket === "cancel_scheduled") {
     return {
       bucket: "cancel_scheduled",
@@ -2132,6 +2150,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       subscription: activeBusinessSubscription ?? anyBusinessSubscription,
       menuSite: site,
     });
+    const isRenewalProcessing = lifecycle.isRenewalProcessing && lifecycle.hasCurrentAccess;
     const cancelAtPeriodEnd = Boolean(activeBusinessSubscription?.cancel_at_period_end);
     const isPublished = site.status === "published";
     const isMenuArchived = site.status === "archived";
@@ -2155,33 +2174,39 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       lifecycle.hasCurrentAccess;
     const isAccessRestricted = isMenuArchived || !hasActiveEntitlement || hasInactiveEntitlement || isTrialExpired || !hasValidBusinessWindow;
     const canOpenPublicPage = isPublished && Boolean(slug) && !isAccessRestricted && !hasPaymentIssue;
-    const canOwnerPreview = Boolean(siteId) && (!isAccessRestricted || isRecoveryWindowOpen);
+    const canOwnerPreview = Boolean(siteId) && (!isAccessRestricted || isRecoveryWindowOpen || lifecycle.isRenewalOverdue);
     const canUseMenuActions = Boolean(siteId) && !isAccessRestricted && !hasPaymentIssue && !isTrialPendingDelete;
     const isCancelScheduledActive = lifecycle.isCancelScheduled && lifecycle.hasCurrentAccess;
     const isCancelScheduledEnded = isPastCancelScheduledSubscription(activeBusinessSubscription ?? anyBusinessSubscription, accessExpiresAt);
     const isRecoveryUnavailable = isAccessRestricted && !isRecoveryWindowOpen;
     const isAdminArchived = (isMenuArchived || entitlementStatus === "archived") && !hasPaymentIssue && !isCancelScheduledEnded && !(isPersonalTrial && isTrialExpired);
-    const archivedDisplayState = getArchivedDisplayState({
-      isRetentionDue: isTrialPendingDelete || isRetentionDue || isRecoveryUnavailable,
-      hasPaymentIssue,
-      isCancelScheduledEnded,
-      isTrialEnded: isPersonalTrial && isTrialExpired,
-      isAdminArchived,
-      isAccessRestricted,
-      siteId,
-      ddayInfo: retentionDdayInfo,
-    });
+    const archivedDisplayState = isRenewalProcessing || lifecycle.isRenewalOverdue
+      ? null
+      : getArchivedDisplayState({
+          isRetentionDue: isTrialPendingDelete || isRetentionDue || isRecoveryUnavailable,
+          hasPaymentIssue,
+          isCancelScheduledEnded,
+          isTrialEnded: isPersonalTrial && isTrialExpired,
+          isAdminArchived,
+          isAccessRestricted,
+          siteId,
+          ddayInfo: retentionDdayInfo,
+        });
     const isRetentionEnded = isTrialPendingDelete || (dataRetentionUntil ? daysUntilRetentionEnds !== null && daysUntilRetentionEnds < 0 : false);
     const service = getMenuService({
       productKey: entitlement?.product_key ?? activeBusinessSubscription?.product_key ?? anyBusinessSubscription?.product_key ?? null,
       planType: planType || activeBusinessSubscription?.plan_type || anyBusinessSubscription?.plan_type || null,
       templateKey: site.template_key,
     });
-    const section: MenuTab = isAccessRestricted || hasPaymentIssue || isTrialExpired || hasInactiveEntitlement
-      ? isRecoveryWindowOpen ? "holding" : "deleted"
-      : "active";
+    const section: MenuTab = isRenewalProcessing || lifecycle.isRenewalOverdue
+      ? "active"
+      : isAccessRestricted || hasPaymentIssue || isTrialExpired || hasInactiveEntitlement
+        ? isRecoveryWindowOpen ? "holding" : "deleted"
+        : "active";
     const visibility = section === "active" ? getMenuCardVisibility(site.status, site.published_at, canOpenPublicPage) : null;
-    const unavailableActionReason = isTrialPendingDelete
+    const unavailableActionReason = lifecycle.isRenewalOverdue
+      ? "자동 갱신 상태를 확인하는 동안에는 사용할 수 없습니다. 추가 결제 없이 구독/결제 내역을 확인해 주세요."
+      : isTrialPendingDelete
       ? "복구 가능 기간이 종료되어 사용할 수 없습니다."
       : section === "deleted"
         ? "종료된 메뉴판은 사용할 수 없습니다."
@@ -2192,7 +2217,9 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
     const noMenuSiteReason = "메뉴판 정보를 확인할 수 없어 사용할 수 없습니다.";
     const isBusinessFreeTrial = isActiveBusinessFreeTrial(activeBusinessSubscription);
     let accessLabel: string | null = null;
-    if (isCancelScheduledActive) accessLabel = "해지 예약";
+    if (isRenewalProcessing) accessLabel = "갱신 처리 중";
+    else if (lifecycle.isRenewalOverdue) accessLabel = "갱신 확인 필요";
+    else if (isCancelScheduledActive) accessLabel = "해지 예약";
     else if (archivedDisplayState) accessLabel = archivedDisplayState.label;
     else if (isPersonalTrial && !isTrialExpired) accessLabel = "체험 중";
     else if (section === "active" && isBusinessFreeTrial) accessLabel = "30일 무료 체험";
@@ -2201,7 +2228,11 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
     const billingDates: Array<{ label: string; value: string }> = [];
     let primaryMessage = "";
 
-    if (archivedDisplayState && !isCancelScheduledActive) {
+    if (isRenewalProcessing) {
+      primaryMessage = "자동 결제를 처리 중입니다. 편집과 공개는 계속 이용할 수 있습니다.";
+    } else if (lifecycle.isRenewalOverdue) {
+      primaryMessage = "자동 갱신 처리가 지연되고 있습니다. 추가 결제나 재구독 없이 구독/결제 내역에서 상태를 확인해 주세요.";
+    } else if (archivedDisplayState && !isCancelScheduledActive) {
       primaryMessage = archivedDisplayState.message;
       if (retentionEndDate && section === "deleted") {
         billingDates.push({ label: "보관 종료일", value: formatDate(retentionEndDate) });

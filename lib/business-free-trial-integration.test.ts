@@ -4,6 +4,9 @@ import test from "node:test";
 
 const startRoute = readFileSync(new URL("../app/api/business-subscriptions/start/route.ts", import.meta.url), "utf8");
 const renewalRoute = readFileSync(new URL("../app/api/cron/process-subscriptions/route.ts", import.meta.url), "utf8");
+const vercelConfig = JSON.parse(
+  readFileSync(new URL("../vercel.json", import.meta.url), "utf8"),
+) as { crons?: Array<{ path?: string; schedule?: string }> };
 const migration = readFileSync(
   new URL("../supabase/migrations/20260828114923_add_business_subscription_free_trial.sql", import.meta.url),
   "utf8",
@@ -24,6 +27,11 @@ test("free trial ends at the existing renewal boundary and cancellation wins ove
     renewalRoute.indexOf('renewalDisposition === "expire_at_period_end"')
       < renewalRoute.indexOf('renewalDisposition === "skip_missing_billing_key"'),
   );
+});
+
+test("subscription renewal polling stays aligned with the daily Vercel Hobby schedule", () => {
+  const renewalCron = vercelConfig.crons?.find((cron) => cron.path === "/api/cron/process-subscriptions");
+  assert.equal(renewalCron?.schedule, "0 19 * * *");
 });
 
 test("database records one valid free-trial period per account", () => {
