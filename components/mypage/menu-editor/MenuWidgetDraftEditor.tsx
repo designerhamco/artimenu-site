@@ -3,10 +3,11 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
-import { ContentPanel } from "@/app/components/ui/content-panel";
-import { Switch } from "@/app/components/ui/switch";
+import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { AlignLeft, AlignCenter, AlignRight } from "@/app/components/ui/site-icon";
 import HelpTooltip from "@/components/ui/HelpTooltip";
+import InfoTooltip from "@/components/ui/InfoTooltip";
+import { AmCard, AmEditHead } from "@/components/renewal";
 
 import MenuEditorActionBar from "@/components/mypage/menu-editor/MenuEditorActionBar";
 import MenuEditorSaveFeedback from "./MenuEditorSaveFeedback";
@@ -85,6 +86,12 @@ const GRID_POSITION_LABELS: Record<NonNullable<MenuWidgetDraft["settings"]["obje
   "bottom-center": "하단 가운데",
   "bottom-right": "하단 오른쪽",
 };
+
+const WIDGET_TYPE_OPTIONS: Array<{ value: MenuWidgetType; label: string }> = [
+  { value: "image", label: "이미지" },
+  { value: "text", label: "텍스트" },
+  { value: "image_text", label: "이미지 + 텍스트" },
+];
 
 const TEXT_ALIGN_LABELS: Record<string, string> = {
   left: "왼쪽",
@@ -192,104 +199,105 @@ export default function MenuWidgetDraftEditor({
 
   if (basicEditor) {
     const busy = imagePending || finalSavePending;
-    const imageSettingFields = <>
-      <div className="site-field-stack">
-        <div className="site-action-row"><label htmlFor={`${fieldId}-ratio`} className="type-label">이미지 비율</label>
-          <HelpTooltip label="이미지 비율 도움말" hover>선택한 비율이 PC·태블릿·모바일에 동일하게 적용됩니다.</HelpTooltip>
-        </div>
-        <select id={`${fieldId}-ratio`} className="site-field site-select" value={draft.settings.aspectRatio}
-          onChange={event => patchSettings({ aspectRatio: event.currentTarget.value as MenuWidgetDraft["settings"]["aspectRatio"] })}>
-          {!MENU_WIDGET_ASPECT_RATIOS.some(ratio => ratio === draft.settings.aspectRatio) && <option value={draft.settings.aspectRatio}>{draft.settings.aspectRatio}</option>}
-          {MENU_WIDGET_ASPECT_RATIOS.map(ratio => <option key={ratio} value={ratio}>{ASPECT_RATIO_LABELS[ratio]}</option>)}
-        </select>
-      </div>
-      <div className="site-field-stack">
-        <div className="site-action-row"><label htmlFor={`${fieldId}-fit`} className="type-label">이미지 맞춤</label>
-          <HelpTooltip label="이미지 맞춤 도움말" hover>원본 비율을 유지하며 크기를 자동으로 맞춥니다. 채우기는 영역을 빈틈없이 채워 이미지 일부가 잘릴 수 있고, 전체 보이기는 여백이 생길 수 있습니다.</HelpTooltip>
-        </div>
-        <select id={`${fieldId}-fit`} className="site-field site-select" value={draft.settings.objectFit}
-          onChange={event => patchSettings({ objectFit: event.currentTarget.value as MenuWidgetDraft["settings"]["objectFit"] })}>
-          {MENU_WIDGET_OBJECT_FITS.map(fit => <option key={fit} value={fit}>{OBJECT_FIT_LABELS[fit]}</option>)}
-        </select>
-      </div>
-    </>;
     const feedbackId = `${fieldId}-save-feedback`;
     const issueFieldIds: Record<string, string> = { title: `${fieldId}-title`, description: `${fieldId}-body`, imageUrl: `${fieldId}-image-choose`, "settings.aspectRatio": `${fieldId}-ratio`, "settings.objectFit": `${fieldId}-fit` };
+    const titleInvalid = validationErrors.some(error => error.field === "title");
+    const bodyInvalid = validationErrors.some(error => error.field === "description");
+    const amPositionField = positionOptions.length > 0 && <div className="am-field am-span-full">
+      <div className="am-label-row"><span className="am-label"><span>{draft.settings.objectFit === "cover" ? "잘림 기준" : "정렬 위치"}</span>
+        <InfoTooltip label="이미지 기준 위치 안내">
+          {draft.settings.objectFit === "cover" ? "이미지와 위젯 비율에 따라 잘리는 방향이 자동으로 정해집니다. 남길 부분의 기준 위치를 선택하세요." : "이미지 전체를 표시한 뒤 여백 안의 위치를 선택하세요. 여백이 없는 방향은 선택해도 위치가 달라지지 않을 수 있습니다."}
+        </InfoTooltip>
+      </span></div>
+      <div className={usesPositionGrid ? "am-position-grid" : "am-segment"} role="group" aria-label="이미지 기준 위치">
+        {positionOptions.map(position => <button key={position} type="button"
+          aria-label={usesPositionGrid ? GRID_POSITION_LABELS[position] : undefined}
+          title={usesPositionGrid ? GRID_POSITION_LABELS[position] : undefined}
+          aria-pressed={selectedPosition === position}
+          onClick={() => patchSettings({ objectPosition: position })}>
+          {usesPositionGrid ? <span aria-hidden="true" /> : OBJECT_POSITION_LABELS[position]}
+        </button>)}
+      </div>
+    </div>;
 
-    return <div className="site-stack-group" data-basic-widget-form>
-      <h3 className="type-subsection-title">위젯 설정</h3>
-      <fieldset disabled={busy} className="site-stack-block" aria-busy={busy}>
-        <ContentPanel surface="muted" aria-labelledby={`${fieldId}-type`}>
-          <div className="site-content-heading-row" data-layout="toolbar">
-            <div className="site-action-row">
-              <span className="type-label" id={`${fieldId}-type`}>위젯 유형</span>
-              <HelpTooltip label="위젯 유형 도움말" hover>이미지, 텍스트 또는 이미지와 텍스트를 함께 표시할 수 있습니다.</HelpTooltip>
+    return <div className="am-item-form" data-basic-widget-form>
+      <AmEditHead
+        kicker={mode === "edit" ? "위젯" : mode === "copy" ? "위젯 복사" : "새 위젯"}
+        title={draft.title.trim() || (draft.type === "image" ? "이미지 위젯" : "새 위젯")}
+        onBack={onCancel}
+        actions={mode === "edit" ? <>
+          {onCopy && <button type="button" className="am-btn am-btn-sm" aria-label="위젯 복사" disabled={widgetCount >= maxWidgetCount} onClick={onCopy}>복사</button>}
+          {onRequestDelete && <button type="button" className="am-btn am-btn-sm am-btn-danger" aria-label="위젯 삭제" onClick={onRequestDelete}>삭제</button>}
+        </> : undefined}
+      />
+      {isConfirmingDelete && <div className="am-confirm" role="alert">
+        <span>이 위젯을 삭제할까요?</span>
+        <button type="button" className="am-btn am-btn-sm am-btn-danger" onClick={onConfirmDelete}>위젯 삭제</button>
+        <button type="button" className="am-btn am-btn-sm" onClick={onCancelDelete}>취소</button>
+      </div>}
+      <fieldset disabled={busy} className="am-fieldset" aria-busy={busy}>
+        <AmCard title="위젯" audience="customer" help="이미지, 텍스트 또는 이미지와 텍스트를 함께 표시할 수 있습니다."
+          tools={<SwitchPrimitive.Root aria-label="위젯 사용 여부" className="am-switch" checked={draft.visible} onCheckedChange={visible => patchDraft({ visible })}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>}>
+          <div className="am-field">
+            <div className="am-label-row"><span className="am-label"><span id={`${fieldId}-type`}>유형</span></span></div>
+            <div className="am-segment" role="group" aria-labelledby={`${fieldId}-type`}>
+              {WIDGET_TYPE_OPTIONS.map(option => <button key={option.value} type="button" aria-pressed={draft.type === option.value} onClick={() => changeType(option.value)}>{option.label}</button>)}
             </div>
-            <label className="site-action-row"><span className="type-label">사용 여부</span>
-              <Switch size="sm" aria-label="위젯 사용 여부" checked={draft.visible} onCheckedChange={visible => patchDraft({ visible })} />
-            </label>
           </div>
-          <MenuWidgetTypePicker value={draft.type} onChange={changeType} compact />
-        </ContentPanel>
-        {usesImage && <ContentPanel surface="muted" aria-label="위젯 이미지 설정">
-          <MenuWidgetImageField invalid={validationErrors.some(error => error.field === "imageUrl")} errorId={feedbackId} inputId={`${fieldId}-image`} menuSiteId={menuSiteId} menuPageId={draft.menuPageId} widgetId={draft.id}
+        </AmCard>
+        {usesImage && <AmCard title="이미지" audience="customer">
+          <MenuWidgetImageField appearance="renewal" invalid={validationErrors.some(error => error.field === "imageUrl")} errorId={feedbackId} inputId={`${fieldId}-image`} menuSiteId={menuSiteId} menuPageId={draft.menuPageId} widgetId={draft.id}
             widgetType={draft.type === "image_text" ? "image_text" : "image"} imageUrl={draft.imageUrl}
-            imagePath={draft.imagePath} persistedImagePath={persistedImagePath} editorLayout
+            imagePath={draft.imagePath} persistedImagePath={persistedImagePath}
             onPendingChange={setImagePending} onChange={image => patchDraft(image)} />
-          <div className="site-content-divider">
-            <div className="site-basic-editor-fields">
-              {imageSettingFields}
-              {positionField}
+          <div className="am-cols-2">
+            <div className="am-field">
+              <div className="am-label-row"><span className="am-label"><label htmlFor={`${fieldId}-ratio`}>비율</label><InfoTooltip label="이미지 비율 안내">선택한 비율이 PC·태블릿·모바일에 동일하게 적용됩니다.</InfoTooltip></span></div>
+              <select id={`${fieldId}-ratio`} className="am-select" value={draft.settings.aspectRatio}
+                onChange={event => patchSettings({ aspectRatio: event.currentTarget.value as MenuWidgetDraft["settings"]["aspectRatio"] })}>
+                {!MENU_WIDGET_ASPECT_RATIOS.some(ratio => ratio === draft.settings.aspectRatio) && <option value={draft.settings.aspectRatio}>{draft.settings.aspectRatio}</option>}
+                {MENU_WIDGET_ASPECT_RATIOS.map(ratio => <option key={ratio} value={ratio}>{ASPECT_RATIO_LABELS[ratio]}</option>)}
+              </select>
             </div>
-          </div>
-        </ContentPanel>}
-        {usesText && <ContentPanel surface="muted" aria-label="위젯 텍스트 설정">
-          <div className="site-stack-block">
-            <div className="site-field-stack">
-              <label htmlFor={`${fieldId}-title`} className="type-label">위젯 제목 텍스트</label>
-              <input id={`${fieldId}-title`} aria-invalid={validationErrors.some(error => error.field === "title") || undefined} aria-describedby={validationErrors.some(error => error.field === "title") ? feedbackId : undefined} className="site-field site-input" value={draft.title} maxLength={MAX_MENU_WIDGET_TITLE_LENGTH}
-                onChange={event => patchDraft({ title: event.currentTarget.value })} placeholder="예: 매장 이용 안내" />
-              <p className="type-caption site-copy-muted text-right">{draft.title.length}/{MAX_MENU_WIDGET_TITLE_LENGTH}</p>
-            </div>
-            <div className="site-field-stack">
-              <label htmlFor={`${fieldId}-body`} className="type-label">위젯 본문 텍스트</label>
-              <textarea id={`${fieldId}-body`} aria-invalid={validationErrors.some(error => error.field === "description") || undefined} aria-describedby={validationErrors.some(error => error.field === "description") ? feedbackId : undefined} className="site-field site-textarea" rows={3} value={draft.description} maxLength={MAX_MENU_WIDGET_DESCRIPTION_LENGTH}
-                onChange={event => patchDraft({ description: event.currentTarget.value })} placeholder="예: 계절 메뉴와 매장 소식을 확인해 주세요." />
-              <p className="type-caption site-copy-muted text-right">{draft.description.length}/{MAX_MENU_WIDGET_DESCRIPTION_LENGTH}</p>
-            </div>
-            <div className="site-field-stack">
-              <span className="type-label">텍스트 정렬</span>
-              <div className="site-action-row site-editor-widget-choices" role="group" aria-label="텍스트 정렬">
-                {MENU_WIDGET_TEXT_ALIGNS.map(align => {
-                  const Icon = { left: AlignLeft, center: AlignCenter, right: AlignRight }[align];
-                  return <button key={align} type="button" className="site-choice site-choice-control"
-                    aria-pressed={draft.settings.textAlign === align} onClick={() => patchSettings({ textAlign: align })}>
-                    <Icon />{TEXT_ALIGN_LABELS[align]} 정렬
-                  </button>;
-                })}
+            <div className="am-field">
+              <div className="am-label-row"><span className="am-label"><span id={`${fieldId}-fit-label`}>맞춤</span><InfoTooltip label="이미지 맞춤 안내">채우기는 영역을 빈틈없이 채워 이미지 일부가 잘릴 수 있고, 전체 보이기는 여백이 생길 수 있습니다.</InfoTooltip></span></div>
+              <div id={`${fieldId}-fit`} className="am-segment" role="group" aria-labelledby={`${fieldId}-fit-label`}>
+                {MENU_WIDGET_OBJECT_FITS.map(fit => <button key={fit} type="button" aria-pressed={draft.settings.objectFit === fit} onClick={() => patchSettings({ objectFit: fit })}>{OBJECT_FIT_LABELS[fit]}</button>)}
               </div>
             </div>
+            {amPositionField}
           </div>
-        </ContentPanel>}
-        <MenuEditorActionBar pending={finalSavePending} dirty={hasChanges}>
-          <button type="button" className="site-button site-button-primary" data-editor-save-action disabled={finalSaveDisabled || validationErrors.length > 0 || countExceeded}
-            onClick={onFinalSave}>{finalSavePending ? "저장 중…" : "메뉴판 구성 저장"}</button>
-          {mode === "edit" && onCopy && <button type="button" className="site-button site-button-outline"
-            disabled={widgetCount >= maxWidgetCount} onClick={onCopy}>위젯 복사</button>}
-          {mode === "edit" && onRequestDelete && !isConfirmingDelete && <button type="button"
-            className="site-button site-button-outline-danger" onClick={onRequestDelete}>위젯 삭제</button>}
-          {mode !== "edit" && <button type="button" className="site-button site-button-outline" onClick={onCancel}>{mode === "copy" ? "위젯 복사 취소" : "위젯 추가 취소"}</button>}
+        </AmCard>}
+        {usesText && <AmCard title="텍스트" audience="customer">
+          <div className="am-field">
+            <div className="am-label-row"><span className="am-label"><label htmlFor={`${fieldId}-title`}>제목</label></span><span className="am-counter">{draft.title.length}/{MAX_MENU_WIDGET_TITLE_LENGTH}</span></div>
+            <input id={`${fieldId}-title`} aria-invalid={titleInvalid || undefined} aria-describedby={titleInvalid ? feedbackId : undefined} className="am-input" value={draft.title} maxLength={MAX_MENU_WIDGET_TITLE_LENGTH}
+              onChange={event => patchDraft({ title: event.currentTarget.value })} placeholder="예: 매장 이용 안내" />
+          </div>
+          <div className="am-field">
+            <div className="am-label-row"><span className="am-label"><label htmlFor={`${fieldId}-body`}>본문</label></span><span className="am-counter">{draft.description.length}/{MAX_MENU_WIDGET_DESCRIPTION_LENGTH}</span></div>
+            <textarea id={`${fieldId}-body`} aria-invalid={bodyInvalid || undefined} aria-describedby={bodyInvalid ? feedbackId : undefined} className="am-textarea" rows={3} value={draft.description} maxLength={MAX_MENU_WIDGET_DESCRIPTION_LENGTH}
+              onChange={event => patchDraft({ description: event.currentTarget.value })} placeholder="예: 계절 메뉴와 매장 소식을 확인해 주세요." />
+          </div>
+          <div className="am-field">
+            <div className="am-label-row"><span className="am-label"><span id={`${fieldId}-align`}>정렬</span></span></div>
+            <div className="am-segment" role="group" aria-labelledby={`${fieldId}-align`}>
+              {MENU_WIDGET_TEXT_ALIGNS.map(align => {
+                const Icon = { left: AlignLeft, center: AlignCenter, right: AlignRight }[align];
+                return <button key={align} type="button" aria-pressed={draft.settings.textAlign === align} aria-label={`${TEXT_ALIGN_LABELS[align]} 정렬`} onClick={() => patchSettings({ textAlign: align })}><Icon size={18} aria-hidden="true" /></button>;
+              })}
+            </div>
+          </div>
+        </AmCard>}
+        <MenuEditorActionBar pending={finalSavePending} dirty={hasChanges} appearance="renewal" cancelLabel="수정 취소">
+          <button type="button" className="am-btn am-btn-primary" data-editor-save-action disabled={finalSaveDisabled || validationErrors.length > 0 || countExceeded}
+            onClick={onFinalSave}>{finalSavePending ? "저장 중…" : "저장"}</button>
+          {mode !== "edit" && <button type="button" className="am-btn" onClick={onCancel}>{mode === "copy" ? "복사 취소" : "추가 취소"}</button>}
         <MenuEditorSaveFeedback id={feedbackId} error={finalSaveError} issues={[
           ...validationErrors.map(error => ({ message: error.message, fieldId: issueFieldIds[error.field] })),
           ...(countExceeded ? [{ message: `한 페이지에는 위젯을 최대 ${maxWidgetCount}개까지 등록할 수 있습니다.` }] : []),
         ]} />
         </MenuEditorActionBar>
-        {isConfirmingDelete && <div className="site-action-row" role="alert">
-          <span className="type-body-sm">이 위젯을 삭제할까요?</span>
-          <button type="button" className="site-button site-button-danger" onClick={onConfirmDelete}>위젯 삭제</button>
-          <button type="button" className="site-button site-button-outline" onClick={onCancelDelete}>취소</button>
-        </div>}
-
       </fieldset>
     </div>;
   }

@@ -72,6 +72,7 @@ PC·태블릿·모바일은 모두 해당 기기의 가용 폭과 입력 방식�
 사용자 결정: 시안이 기존 디자인 시스템보다 훨씬 예쁘니, 기존 컴포넌트 위에 덧칠하지 말고 시안 전용 새 컴포넌트로 다시 만든다. 기존 스타일은 화면을 옮길 때마다 안 쓰이게 된 것부터 지운다.
 
 - 위치: `components/renewal/` — `index.tsx`(AmCard, AmField, AmLabelRow, AmInput, AmTextarea, AmSelect, AmButton/amButtonClass, AmTag, AmAudienceTag, AmStatus), `AmSwitchField.tsx`, `AmEditorHeader.tsx`, `renewal.css`.
+- 메뉴판 구성 편집 화면(2026-12-02): `AmEditHead`(위치 · 이름 · 복사/삭제, 1024px 미만은 ‹ 뒤로 + 전체 화면)와 카드 순서 — 메뉴 아이템: 노출 → 기본 정보 → 가격 → 이미지·배지 → 주문 옵션 → 타임 세일 / 카테고리: 카테고리 정보 → 가격 옵션 컬럼 → 이 카테고리의 메뉴 아이템 / 위젯: 위젯 → 이미지 → 텍스트. 2열 행은 `am-cols-2`(셸의 `am-grid-2`는 1열 고정이라 별도), 배지는 `am-chip`, 선택형은 `am-segment`, 목록은 `am-option-row`·`am-list-row`. 아직 안 한 것: 단일 저장 모델(반영 단계 제거), 트리의 미저장 점, "변경 n개" 목록.
 - 범위: `.am` 안에서만 적용(편집 화면 main에 `am am-editor`). 모든 규칙은 `.am .am-*` 두 클래스로 써서 전역 입력/버튼 초기화보다 우선한다. `site-*`·`type-*` 클래스를 섞지 않는다.
 - 검사: `components/renewal/`은 `check:site-system`과 예전 글자 크기 검사에서 제외한다(새 기준). 대신 `lib/featured-slides-editor-contract.test.ts`가 범위 밖 규칙·`site-*` 혼용을 막는다.
 - 공용 컴포넌트 연결: `MenuEditorActionBar`, `ImageUploadField`, `PublicAddressCopyButton`, `CoverSampleResetButton`은 `appearance="renewal"`로 새 모양을 쓰고 동작은 그대로다.

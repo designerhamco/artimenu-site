@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
+import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { Switch } from "@/app/components/ui/switch";
 
 type SwitchFieldProps = {
@@ -16,6 +17,9 @@ type SwitchFieldProps = {
   canTurnOn?: boolean;
   blockedMessage?: ReactNode;
   onCheckedChange?: (checked: boolean) => void;
+  /** Basic editor renewal (components/renewal): am-switch row, optionally drawn as a bordered tile. */
+  appearance?: "renewal";
+  variant?: "row" | "tile";
 };
 
 export default function SwitchField({
@@ -31,12 +35,49 @@ export default function SwitchField({
   canTurnOn = true,
   blockedMessage,
   onCheckedChange,
+  appearance,
+  variant = "row",
 }: SwitchFieldProps) {
   const id = useId();
   const [checked, setChecked] = useState(defaultChecked && canTurnOn);
   const [blocked, setBlocked] = useState(false);
   const effectiveChecked = canTurnOn && checked;
   const showBlockedMessage = blocked && !canTurnOn && blockedMessage;
+  const handleCheckedChange = (nextChecked: boolean) => {
+    if (nextChecked && !canTurnOn) {
+      setChecked(false);
+      setBlocked(true);
+      return;
+    }
+    setBlocked(false);
+    setChecked(nextChecked);
+    onCheckedChange?.(nextChecked);
+  };
+
+  if (appearance === "renewal") {
+    return (
+      <label htmlFor={id} className="am-switch-row" data-variant={variant === "tile" ? "tile" : undefined}>
+        <span className="am-switch-copy">
+          <span id={`${id}-label`} className="am-switch-label">{label}</span>
+          {description && <span id={`${id}-description`} className="am-switch-desc">{description}</span>}
+          {showBlockedMessage && <span id={`${id}-blocked`} className="am-switch-warn" aria-live="polite">{blockedMessage}</span>}
+        </span>
+        <SwitchPrimitive.Root
+          id={id}
+          name={name}
+          form={form}
+          checked={effectiveChecked}
+          disabled={disabled}
+          aria-labelledby={`${id}-label`}
+          aria-describedby={[description && `${id}-description`, showBlockedMessage && `${id}-blocked`].filter(Boolean).join(" ") || undefined}
+          className={compact ? "am-switch am-switch-sm" : "am-switch"}
+          onCheckedChange={handleCheckedChange}
+        >
+          <SwitchPrimitive.Thumb className="am-switch-thumb" />
+        </SwitchPrimitive.Root>
+      </label>
+    );
+  }
 
   return (
     <label
@@ -69,17 +110,7 @@ export default function SwitchField({
         aria-describedby={[description && `${id}-description`, showBlockedMessage && `${id}-blocked`].filter(Boolean).join(" ") || undefined}
         checked={effectiveChecked}
         disabled={disabled}
-        onCheckedChange={(nextChecked) => {
-          if (nextChecked && !canTurnOn) {
-            setChecked(false);
-            setBlocked(true);
-            return;
-          }
-
-          setBlocked(false);
-          setChecked(nextChecked);
-          onCheckedChange?.(nextChecked);
-        }}
+        onCheckedChange={handleCheckedChange}
       />
     </label>
   );

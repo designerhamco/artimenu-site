@@ -2,8 +2,9 @@
 
 import { useId, useRef, useState } from "react";
 
-import { X } from "@/app/components/ui/site-icon";
+import { ImageIcon, X } from "@/app/components/ui/site-icon";
 import HelpTooltip from "@/components/ui/HelpTooltip";
+import InfoTooltip from "@/components/ui/InfoTooltip";
 
 import type { MenuWidgetType } from "@/lib/menu-widgets";
 
@@ -29,6 +30,8 @@ type MenuWidgetImageFieldProps = {
   onChange: (value: { imageUrl: string | null; imagePath: string | null }) => void;
   onError?: (message: string) => void;
   editorLayout?: boolean;
+  /** Basic editor renewal: am-field with one image row (thumbnail · file name · 변경 · delete). */
+  appearance?: "renewal";
   onPendingChange?: (pending: boolean) => void;
 };
 
@@ -46,6 +49,7 @@ export default function MenuWidgetImageField({
   onChange,
   onError,
   editorLayout = false,
+  appearance,
   onPendingChange,
 }: MenuWidgetImageFieldProps) {
   const generatedId = useId();
@@ -130,6 +134,33 @@ export default function MenuWidgetImageField({
 
     setFileName("");
     onChange({ imageUrl: null, imagePath: null });
+  }
+
+  if (appearance === "renewal") {
+    return <div className="am-field">
+      <div className="am-label-row">
+        <span className="am-label">
+          <label htmlFor={fileNameId}>위젯 이미지</label>
+          <InfoTooltip label="위젯 이미지 안내">
+            PNG, JPG, WebP · 최대 5MB. 업로드된 이미지는 화면에 맞게 자동 최적화될 수 있습니다. 본인이 촬영했거나 사용 권한이 있는 이미지만 업로드해 주세요.
+          </InfoTooltip>
+        </span>
+      </div>
+      <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
+        disabled={isUploading || isRemoving} aria-label="위젯 이미지 파일 선택"
+        onChange={event => { const file = event.currentTarget.files?.[0]; if (file) void uploadImage(file); }} />
+      <div className="am-image-row" data-fit="cover">
+        <span className="am-image-thumb" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {hasImage && imageUrl ? <img src={imageUrl} alt="" /> : <ImageIcon size={20} />}
+        </span>
+        <input id={fileNameId} className="am-image-name" aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined} readOnly value={hasImage ? fileName || "등록된 이미지" : ""} placeholder="선택한 파일 없음" />
+        <button id={`${fileNameId}-choose`} aria-describedby={invalid ? errorId : undefined} type="button" className="am-btn am-btn-sm" disabled={isUploading || isRemoving}
+          onClick={() => fileInputRef.current?.click()}>{isUploading ? "업로드 중…" : hasImage ? "변경" : "파일 선택"}</button>
+        {hasImage && <button type="button" className="am-btn am-btn-icon" aria-label="위젯 이미지 삭제" disabled={isUploading || isRemoving} onClick={() => void removeImage()}><X size={16} aria-hidden="true" /></button>}
+      </div>
+      {localError && <p role="alert" className="am-error">{localError}</p>}
+    </div>;
   }
 
   if (editorLayout) {
