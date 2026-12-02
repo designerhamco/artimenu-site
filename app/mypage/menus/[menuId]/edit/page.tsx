@@ -2283,7 +2283,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   // override the canvas); tabs not yet renewed keep it until they move to components/renewal.
   const renewedEditorTab = useBasicEditorLayout;
   const renewedAdsTab = activeTab === "advertising" && site.template_key !== "display_menu_a";
-  const renewedFormTab = activeTab === "basic" || activeTab === "cover" || activeTab === "design" || renewedAdsTab;
+  const renewedFormTab = activeTab === "basic" || activeTab === "cover" || activeTab === "design" || renewedAdsTab || activeTab === "localization";
   // Only 메뉴판 구성 needs the extra width, so only it folds the step card into the rail.
   const renewedWideTab = activeTab === "menu";
   const editorNotices = (
@@ -3028,7 +3028,15 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     >
       {renewedFormTab ? (
         <div className={isReadOnly ? "pointer-events-none opacity-60" : undefined} aria-disabled={isReadOnly || undefined}>
-          {activeTab === "basic" ? basicInfoForm : activeTab === "cover" ? basicCoverForm : activeTab === "design" ? basicDesignForm
+          {activeTab === "basic" ? basicInfoForm : activeTab === "cover" ? basicCoverForm : activeTab === "design" ? basicDesignForm : activeTab === "localization" ? (
+            <div className="am-form">
+              {accessState?.canUseAi && !accessContext.isOwner ? <p className="am-note">AI 번역은 소유자의 크레딧을 사용해요. 충전은 소유자에게 요청해 주세요.</p>
+                : !accessState?.canUseAi ? <p className="am-warn">서비스 이용 기간이 끝나 AI 번역을 사용할 수 없어요.</p> : null}
+              <LocalizationSection finalSaveError={finalSaveError} basic menuId={site.id} enabledLocales={enabledLocales} aiUsage={aiUsage}
+                latestTranslationJob={latestTranslationJob} recoverableAutoTranslationJob={recoverableAutoTranslationJob}
+                editableTranslationFields={editableTranslationFields} localizationStructure={localizationStructure} />
+            </div>
+          )
             : <MenuPopupSettingsForm key={JSON.stringify(readMenuPopupSettings(site.settings))} menuId={site.id} settings={readMenuPopupSettings(site.settings)} disabled={isReadOnly} basic finalSaveError={finalSaveError} />}
         </div>
       ) : (

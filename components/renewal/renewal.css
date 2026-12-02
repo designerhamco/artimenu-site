@@ -1148,3 +1148,46 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
   .am .am-ad-thumb { width: 48px; height: 48px; }
   .am .am-ad-actions { grid-column: 1 / -1; justify-content: flex-end; }
 }
+
+/* ---------- 다국어 tab (2026-12-02, LangB canvas) ---------- */
+.am .am-lang-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.am .am-lang-tile { display: grid; align-content: start; gap: 10px; padding: 14px 16px; border: 1px solid var(--am-field-line); border-radius: 14px; background: #fff; }
+.am .am-lang-tile[data-on] { padding: 13px 15px; border: 2px solid var(--am-ink); }
+.am .am-lang-tile[data-base] { border-color: var(--am-line); background: var(--am-canvas); }
+.am .am-lang-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+.am .am-lang-tile[data-base] .am-lang-top { cursor: default; }
+.am .am-lang-name { display: grid; gap: 2px; min-width: 0; }
+.am .am-lang-name > strong { font-size: 16px; font-weight: 600; }
+.am .am-lang-name > span { font-size: 12px; color: var(--am-subtle); }
+.am .am-lang-check { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--am-ink); cursor: pointer; }
+.am .am-lang-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
+.am .am-lang-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 8px; background: var(--am-line-2); color: var(--am-muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.am .am-lang-chip[data-tone="draft"] { background: #fff4e5; color: var(--am-warn-ink); }
+.am .am-lang-chip[data-tone="done"] { background: var(--am-live-bg); color: var(--am-live-ink); }
+.am .am-lang-chip[data-tone="fail"] { background: #fdecec; color: #b42318; }
+.am .am-l10n-seg-note { margin-left: 6px; font-size: 12px; font-style: normal; color: var(--am-warn-ink); }
+.am .am-l10n-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.am .am-chip > em { margin-left: 4px; font-size: 12px; font-style: normal; opacity: .7; }
+.am .am-l10n-view > button > em { margin-left: 4px; font-size: 12px; font-style: normal; color: var(--am-subtle); }
+.am .am-l10n-view .am-l10n-need-count { display: inline-grid; min-width: 18px; height: 18px; place-items: center; padding: 0 5px; border-radius: 9px; background: #fff1de; color: var(--am-warn-ink); font-weight: 700; box-sizing: border-box; }
+.am .am-l10n-view .am-l10n-need-count[data-zero] { background: var(--am-line-2); color: var(--am-subtle); }
+.am .am-l10n-list, .am .am-l10n-category { display: grid; min-width: 0; }
+.am .am-l10n-category-title { margin: 12px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--am-line); font-size: 13px; font-weight: 700; color: var(--am-ink-3); }
+.am .am-l10n-entity { display: grid; padding: 4px 0; }
+.am .am-l10n-entity + .am-l10n-entity { border-top: 1px solid var(--am-line-2); }
+.am .am-l10n-entity-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; }
+.am .am-l10n-entity-head > strong { font-size: 15px; font-weight: 600; }
+.am .am-l10n-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; padding: 12px 0; }
+.am .am-l10n-orig, .am .am-l10n-input { display: grid; min-width: 0; gap: 6px; }
+.am .am-l10n-k { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--am-muted); }
+.am .am-l10n-v { font-size: 15px; line-height: 1.5; color: var(--am-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.am .am-l10n-need { display: inline-flex; align-items: center; gap: 4px; color: var(--am-warn-ink); }
+.am .am-l10n-need::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--am-warn-dot); }
+.am .am-l10n-input [data-empty] { border-color: #f3c98b; background: #fffaf2; }
+.am .am-l10n-input .am-textarea { min-height: 72px; }
+@media (max-width: 1023px) { .am .am-lang-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) {
+  .am .am-l10n-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .am .am-l10n-tools { display: grid; }
+  .am .am-l10n-view { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
