@@ -2367,9 +2367,10 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
 
   // Renewed Basic tabs drop the shared management scope entirely (its type roles and tabular numerals
   // override the canvas); tabs not yet renewed keep it until they move to components/renewal.
-  // Display (2026-12-02): tabs move into the renewal shell one by one; 기본 정보 first, the rest keep the old layout.
+  // Display (2026-12-03): all five tabs (기본 정보 · 메뉴판 구성 · 디자인 · 다국어 · 공개 설정) use the renewal shell; 다국어 and
+  // 공개 설정 reuse the Basic forms unchanged.
   const isDisplayEditor = site.template_key === "display_menu_a";
-  const renewedEditorTab = useBasicEditorLayout || (isDisplayEditor && (activeTab === "basic" || activeTab === "menu" || activeTab === "design"));
+  const renewedEditorTab = useBasicEditorLayout || isDisplayEditor;
   const renewedMenuManagement = useBasicEditorLayout || isDisplayEditor;
   const renewedAdsTab = activeTab === "advertising" && site.template_key !== "display_menu_a";
   const renewedFormTab = activeTab === "basic" || activeTab === "cover" || activeTab === "design" || renewedAdsTab || activeTab === "localization" || activeTab === "publish";
