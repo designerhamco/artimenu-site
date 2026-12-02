@@ -127,7 +127,7 @@ function BasicTemplatePicker({ current, choices, currentDesign, pending, disable
                     <Heart size={18} filled={liked} aria-hidden="true" />
                   </button>
                 </span>
-                <span className="am-template-meta">{candidate.kind === 'standard' ? '모든 업종에 어울리는 기본 구성' : `${candidate.categoryLabel} · ${candidate.structureLabel}`}</span>
+                {(() => { const meta = candidate.kind === 'standard' ? '모든 업종에 어울리는 기본 구성' : `${candidate.categoryLabel} · ${candidate.structureLabel}`; return <span className="am-template-meta" title={meta}>{meta}</span>; })()}
                 <span className="am-template-actions" data-single={isCurrent || undefined}>
                   <Link href={candidate.previewHref} target="_blank" rel="noopener noreferrer" className="am-btn am-btn-sm">미리보기<ArrowUpRight size={16} aria-hidden="true" /></Link>
                   {!isCurrent && <button type="button" className="am-btn am-btn-sm" disabled={pending || disabled} onClick={() => setConfirmId(candidate.id)}>교체</button>}
