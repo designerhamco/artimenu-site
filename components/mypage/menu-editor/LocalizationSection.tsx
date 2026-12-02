@@ -4,7 +4,8 @@ import { AI_CREDIT_BALANCE_UPDATED_EVENT } from "@/lib/menu-editor-events";
 import MenuEditorActionBar from "./MenuEditorActionBar";
 import MenuEditorSaveFeedback from "./MenuEditorSaveFeedback";
 
-import { Check } from "@/app/components/ui/site-icon";
+import { Check, Sparkles } from "@/app/components/ui/site-icon";
+import { AmCard } from "@/components/renewal";
 import { ChevronDown, ChevronRight } from "@/app/components/ui/site-arrow";
 
 import type { ReactNode } from "react";
@@ -139,7 +140,7 @@ function HiddenMenuId({ menuId }: { menuId: string }) {
   return <input type="hidden" name="menuId" value={menuId} />;
 }
 
-function LocalizationSaveButton({ disabled = false, children = "저장" }: { disabled?: boolean; children?: ReactNode }) {
+function LocalizationSaveButton({ disabled = false, children = "저장", renewal = false }: { disabled?: boolean; children?: ReactNode; renewal?: boolean }) {
   const { pending, action } = useFormStatus();
   const isPending = pending && action === updateLocalizationSettingsAction;
 
@@ -147,7 +148,8 @@ function LocalizationSaveButton({ disabled = false, children = "저장" }: { dis
     <button
       type="submit"
       disabled={disabled || isPending}
-      className="site-button site-button-primary shrink-0"
+      data-editor-save-action={renewal ? "" : undefined}
+      className={renewal ? "am-btn am-btn-primary" : "site-button site-button-primary shrink-0"}
     >
       {isPending ? (
         <>
@@ -604,7 +606,10 @@ function LocalizationSectionContent({
     limit: initialAiCreditUsage.limit,
   });
   const [selectedLocales, setSelectedLocales] = useState<SupportedLocale[]>(enabledLocales);
-  const [activeLocale, setActiveLocale] = useState<SupportedLocale>("ko");
+  const [activeLocale, setActiveLocale] = useState<SupportedLocale>(() => basic ? enabledLocales.find((locale) => locale !== "ko") ?? "en" : "ko");
+  // "번역 필요" view keeps the rows that were empty when it was chosen, so a row does not vanish while typing in it.
+  const [rowFilter, setRowFilter] = useState<"all" | "needed">("all");
+  const [neededKeys, setNeededKeys] = useState<Set<string>>(() => new Set());
   const [activeTargetGroup, setActiveTargetGroup] = useState<TranslationTargetGroup>("site");
   const [draftValues, setDraftValues] = useState(() => buildInitialDraft(editableTranslationFields));
   const [pendingTranslationRun, setPendingTranslationRun] = useState<"all" | EditableTranslationLocale | null>(null);
@@ -675,6 +680,12 @@ function LocalizationSectionContent({
     .join(" / ");
 
   function toggleLocale(locale: EditableTranslationLocale) {
+    if (basic && selectedLocales.includes(locale) && activeLocale === locale) {
+      const next = selectedLocales.find((item) => item !== "ko" && item !== locale);
+      if (next) setActiveLocale(next);
+    } else if (basic && !selectedLocales.includes(locale) && !selectedLocales.some((item) => item !== "ko")) {
+      setActiveLocale(locale);
+    }
     setSelectedLocales((current) => {
       if (current.includes(locale)) {
         return current.filter((item) => item !== locale);
@@ -913,6 +924,197 @@ function LocalizationSectionContent({
     }
 
     void runPartialTranslation(fields);
+  }
+
+  if (basic) {
+    // Basic 다국어 tab (2026-12-02, LangB canvas): one card for languages + status + AI, one card for checking/editing.
+    const targetLocales = selectedLocales.filter((locale): locale is EditableTranslationLocale => locale !== "ko");
+    const editLocale = (activeLocale !== "ko" && targetLocales.includes(activeLocale as EditableTranslationLocale) ? activeLocale : targetLocales[0]) as EditableTranslationLocale | undefined;
+    const valueOf = (field: EditableTranslationField, locale: EditableTranslationLocale) => draftValues[getFieldKey(field)]?.[locale] ?? "";
+    const localeChip = (locale: EditableTranslationLocale): { tone: string; label: string } => {
+      if (!selectedLocales.includes(locale)) return { tone: "none", label: "사용 안 함" };
+      const state = localeTranslationStates[locale];
+      if (state.status === "running") return { tone: "draft", label: "번역 중" };
+      if (state.status === "failed") return { tone: "fail", label: "번역 실패" };
+      const total = editableTranslationFields.length;
+      const filled = editableTranslationFields.filter((field) => valueOf(field, locale).trim()).length;
+      const changed = editableTranslationFields.some((field) => valueOf(field, locale) !== (initialDraftValues[getFieldKey(field)]?.[locale] ?? ""));
+      if (changed) return { tone: "draft", label: "초안 · 저장 필요" };
+      if (total > 0 && filled === total) return { tone: "done", label: "저장됨" };
+      if (filled > 0) return { tone: "none", label: `일부 번역 ${filled}/${total}` };
+      return { tone: "none", label: "번역 전" };
+    };
+    const groupFields = fieldsByGroup[activeTargetGroup] ?? [];
+    const neededFields = editLocale ? groupFields.filter((field) => !valueOf(field, editLocale).trim()) : [];
+    const visibleFields = rowFilter === "needed" ? groupFields.filter((field) => neededKeys.has(getFieldKey(field))) : groupFields;
+    const fullCost = AI_FEATURE_CREDIT_COSTS.full_translation;
+    const entityBlocks = (fields: EditableTranslationField[]) => groupFieldsByEntity(fields).map((group) => {
+      const entityType = group.fields[0]?.entityType;
+      const canPartial = entityType === "site" || entityType === "category" || entityType === "item";
+      const pendingKey = `${entityType}:${group.entityId}`;
+      return (
+        <div key={group.entityId} className="am-l10n-entity">
+          <div className="am-l10n-entity-head">
+            <strong>{group.groupLabel}</strong>
+            {canPartial && editLocale && (
+              <button type="button" className="am-ai-link" disabled={Boolean(pendingPartialEntityKey) || localPartialUsage.used >= localPartialUsage.limit}
+                onClick={() => requestPartialTranslation(group.fields)}>
+                {pendingPartialEntityKey === pendingKey ? <><LoadingSpinner className="h-3 w-3" />번역 중…</> : <><Sparkles size={14} aria-hidden="true" />AI 번역 · {AI_FEATURE_CREDIT_COSTS.partial_translation}</>}
+              </button>
+            )}
+          </div>
+          {group.fields.map((field) => {
+            const key = getFieldKey(field);
+            const value = editLocale ? valueOf(field, editLocale) : "";
+            const Input = field.multiline ? "textarea" : "input";
+            const empty = !value.trim();
+            return (
+              <div key={key} className="am-l10n-row">
+                <div className="am-l10n-orig">
+                  <span className="am-l10n-k">{field.label} · 한국어</span>
+                  <span className="am-l10n-v">{field.sourceText}</span>
+                </div>
+                <label className="am-l10n-input">
+                  <span className="am-l10n-k">
+                    {empty ? <span className="am-l10n-need">번역 필요</span> : <span>{editLocale ? LOCALE_LABELS[editLocale] : ""}</span>}
+                    {field.maxLength ? <span className="am-counter">{value.length}/{field.maxLength}</span> : null}
+                  </span>
+                  <Input value={value} maxLength={field.maxLength} rows={field.multiline ? 2 : undefined}
+                    className={field.multiline ? "am-textarea" : "am-input"} data-empty={empty || undefined}
+                    aria-label={`${group.groupLabel} ${field.label} ${editLocale ? LOCALE_LABELS[editLocale] : ""} 번역`}
+                    placeholder="번역을 입력하세요"
+                    onChange={(event) => updateDraft(field, event.target.value)} />
+                </label>
+              </div>
+            );
+          })}
+        </div>
+      );
+    });
+    const itemsByCategory = activeTargetGroup === "items"
+      ? [...visibleFields.reduce((map, field) => map.set(field.parentGroupLabel ?? "기타", [...(map.get(field.parentGroupLabel ?? "기타") ?? []), field]), new Map<string, EditableTranslationField[]>()).entries()]
+      : [];
+
+    return (
+      <div className="am-form">
+        <form id="localization-settings-form" action={updateLocalizationSettingsAction} className="am-form">
+          <HiddenMenuId menuId={menuId} />
+          <input type="hidden" name="localization_save_mode" value={localizationSaveMode} />
+          <input type="hidden" name="translation_draft" value={JSON.stringify(translationDraftPayload)} />
+          {appliedRecoveryJobId ? <input type="hidden" name="translation_recovery_job_id" value={appliedRecoveryJobId} /> : null}
+          <AmCard title="언어" data-l10n-languages=""
+            help={<>한국어는 기본 언어예요. 언어를 꺼도 저장된 번역은 지워지지 않아요. 전체 AI 번역은 {fullCost}크레딧, 언어별·항목별 AI 번역은 {AI_FEATURE_CREDIT_COSTS.partial_translation}크레딧이에요. 빈 칸부터 채우고, 이미 입력한 번역은 바꾸지 않아요.</>}
+            tools={<button type="button" className="am-btn am-btn-sm site-button-ai" disabled={isTranslationDisabled} onClick={() => void runTranslationDraft({ mode: "all" })}>
+              {pendingTranslationRun === "all" ? <><LoadingSpinner className="h-3 w-3" />번역 중…</> : <><Sparkles size={16} aria-hidden="true" />선택한 언어 모두 AI 번역 · {fullCost}</>}
+            </button>}>
+            <div className="am-lang-tiles">
+              <div className="am-lang-tile" data-base="">
+                <span className="am-lang-top"><span className="am-lang-name"><strong>한국어</strong><span>기본 언어</span></span><span className="am-lang-chip" data-tone="none">고정</span></span>
+              </div>
+              {TRANSLATABLE_LOCALES.map((locale) => {
+                const enabled = selectedLocales.includes(locale);
+                const chip = localeChip(locale);
+                const state = localeTranslationStates[locale];
+                const isPending = pendingTranslationRun === locale;
+                return (
+                  <div key={locale} className="am-lang-tile" data-on={enabled || undefined}>
+                    <label className="am-lang-top">
+                      <span className="am-lang-name"><strong>{BASIC_LANGUAGE_LABELS[locale]}</strong><span>{LOCALE_LABELS[locale]}</span></span>
+                      <input type="checkbox" name="enabled_locales" value={locale} checked={enabled} onChange={() => toggleLocale(locale)} className="am-lang-check" />
+                    </label>
+                    <span className="am-lang-bottom">
+                      <span className="am-lang-chip" data-tone={chip.tone}>{chip.label}</span>
+                      {enabled && (
+                        <button type="button" className="am-ai-link" disabled={isGeneratingFullDraft || localPartialUsage.used >= localPartialUsage.limit}
+                          onClick={() => void runTranslationDraft({ mode: state.status === "failed" ? "retry_failed" : "single", locale, retryOfJobId: state.status === "failed" ? state.jobId ?? null : null })}>
+                          {isPending ? <><LoadingSpinner className="h-3 w-3" />번역 중…</> : <><Sparkles size={14} aria-hidden="true" />{state.status === "failed" ? "다시 시도" : "AI 번역"} · {AI_FEATURE_CREDIT_COSTS.partial_translation}</>}
+                        </button>
+                      )}
+                    </span>
+                    {state.status === "failed" && state.message ? <p className="am-error">{state.message}</p> : null}
+                  </div>
+                );
+              })}
+            </div>
+            <p className="am-note">AI 번역은 초안이에요. 저장을 눌러야 손님 메뉴판에 반영돼요.</p>
+            {isGeneratingFullDraft && <p className="am-warn" role="status">AI가 메뉴판을 번역하고 있어요. 메뉴 수에 따라 1~3분 걸릴 수 있으니 이 화면을 닫지 말아 주세요.</p>}
+            {(localFullUsage.used >= localFullUsage.limit || localPartialUsage.used >= localPartialUsage.limit) && <p className="am-warn">AI 크레딧이 부족하면 AI 번역을 실행할 수 없어요.</p>}
+          </AmCard>
+
+          {recoverableAutoTranslationJob && appliedRecoveryJobId !== recoverableAutoTranslationJob.jobId ? (
+            <div className="am-confirm am-confirm-neutral" role="status">
+              <span>최근 AI 번역 결과 {recoverableAutoTranslationJob.applicableRowCount}개를 다시 불러올 수 있어요. 비어 있는 칸만 채워요.</span>
+              <button type="button" className="am-btn am-btn-sm" onClick={() => applyRecoverableTranslationDraft(recoverableAutoTranslationJob)}>불러오기</button>
+            </div>
+          ) : null}
+
+          <AmCard title="번역 확인·수정" data-l10n-editor=""
+            help="한국어 원문은 기본 정보·메뉴판 구성 탭에서 고쳐요. 여기서는 번역만 확인하고 고쳐요.">
+            {!editLocale ? (
+              <p className="am-empty">번역할 언어를 위에서 먼저 골라 주세요.</p>
+            ) : editableTranslationFields.length === 0 ? (
+              <p className="am-empty">번역할 문구가 없어요. 한국어 메뉴 정보를 먼저 저장해 주세요.</p>
+            ) : (
+              <>
+                <div className="am-segment" role="group" aria-label="번역 언어">
+                  {targetLocales.map((locale) => {
+                    const chip = localeChip(locale);
+                    return <button key={locale} type="button" aria-pressed={editLocale === locale} onClick={() => { setActiveLocale(locale); setRowFilter("all"); }}>
+                      {LOCALE_LABELS[locale]}{chip.tone === "draft" && chip.label !== "번역 중" ? <em className="am-l10n-seg-note">초안</em> : null}
+                    </button>;
+                  })}
+                </div>
+                <div className="am-l10n-tools">
+                  <div className="am-chip-row" role="group" aria-label="번역 항목">
+                    {translationTargetGroups.map((group) => (
+                      <button key={group} type="button" className="am-chip" aria-pressed={activeTargetGroup === group} onClick={() => { setActiveTargetGroup(group); setRowFilter("all"); }}>
+                        {translationTargetLabels[group]} <em>{fieldsByGroup[group].length}</em>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="am-segment am-l10n-view" role="group" aria-label="보기">
+                    <button type="button" aria-pressed={rowFilter === "all"} onClick={() => setRowFilter("all")}>전체 <em>{groupFields.length}</em></button>
+                    <button type="button" aria-pressed={rowFilter === "needed"} onClick={() => { setNeededKeys(new Set(neededFields.map(getFieldKey))); setRowFilter("needed"); }}>번역 필요 <em className="am-l10n-need-count" data-zero={neededFields.length === 0 || undefined}>{neededFields.length}</em></button>
+                  </div>
+                </div>
+                {visibleFields.length === 0 ? (
+                  <p className="am-empty">{rowFilter === "needed" ? "이 항목은 모두 번역했어요." : "이 항목에 번역할 문구가 없어요."}</p>
+                ) : activeTargetGroup === "items" ? (
+                  itemsByCategory.map(([category, fields]) => (
+                    <section key={category} className="am-l10n-category">
+                      <p className="am-l10n-category-title" role="heading" aria-level={3}>{category}</p>
+                      {entityBlocks(fields)}
+                    </section>
+                  ))
+                ) : (
+                  <div className="am-l10n-list">{entityBlocks(visibleFields)}</div>
+                )}
+              </>
+            )}
+          </AmCard>
+
+          <MenuEditorActionBar appearance="renewal" dirty={hasLocaleChanges || hasTranslationChanges} cancelLabel="수정 취소">
+            <LocalizationSaveButton renewal disabled={!hasLocaleChanges && !hasTranslationChanges}>저장</LocalizationSaveButton>
+            <MenuEditorSaveFeedback error={finalSaveError} />
+          </MenuEditorActionBar>
+        </form>
+
+        {overwriteRequest ? (
+          <div className="site-management-scope site-dialog-overlay fixed inset-0 z-50 flex items-center justify-center px-4">
+            <div role="dialog" aria-modal="true" aria-label="기존 번역 교체 확인" className="site-dialog site-dialog-panel w-full max-w-sm p-5">
+              <h3 className="type-content-title text-zinc-950">기존 번역을 AI 번역으로 바꿀까요?</h3>
+              <p className="site-dialog-description mt-3 break-keep font-bold leading-relaxed">저장 전까지 손님 메뉴판에는 반영되지 않아요.</p>
+              <div className="mt-5 flex justify-end gap-2">
+                <button type="button" onClick={() => setOverwriteRequest(null)} disabled={Boolean(pendingPartialEntityKey)} className="site-button site-button-outline">취소</button>
+                <button type="button" onClick={() => void runPartialTranslation(overwriteRequest)} disabled={Boolean(pendingPartialEntityKey)} className="site-button site-button-primary inline-flex items-center justify-center">
+                  {pendingPartialEntityKey ? <><LoadingSpinner className="h-4 w-4" />번역 중...</> : "AI 번역으로 바꾸기 · 1크레딧"}
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    );
   }
 
   return (
