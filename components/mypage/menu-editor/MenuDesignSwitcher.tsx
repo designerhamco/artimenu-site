@@ -93,7 +93,7 @@ function BasicTemplatePicker({ current, choices, currentDesign, pending, disable
   const confirmTarget = all.find((candidate) => candidate.id === confirmId);
   const reset = (apply: () => void) => { apply(); setPage(1); };
   return (
-    <AmCard title="템플릿" count={all.length} help="모든 베이직 템플릿으로 추가 요금 없이 바꿀 수 있어요. 메뉴·사진·공개 주소는 그대로예요." data-menu-design-switcher="">
+    <AmCard title="템플릿" collapsible count={all.length} help="모든 베이직 템플릿으로 추가 요금 없이 바꿀 수 있어요. 메뉴·사진·공개 주소는 그대로예요." data-menu-design-switcher="">
       <div className="am-template-filters">
         <div className="am-segment" role="group" aria-label="템플릿 종류">
           {KIND_FILTERS.map((filter) => <button key={filter.key} type="button" aria-pressed={kind === filter.key} onClick={() => reset(() => setKind(filter.key))}>{filter.label}</button>)}

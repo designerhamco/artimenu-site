@@ -2892,7 +2892,7 @@ function MenuCategoryForm({
             {supportsDescription && (
               <div className="am-field">
                 <AmFieldHead htmlFor={`${formId}-description`} label={`${labels.categoryLabel} 설명`} help="사용을 꺼도 입력한 설명은 지워지지 않고, 공개 메뉴판에만 표시되지 않습니다." length={description.length} max={MENU_FIELD_LIMITS.menuCategories.description}
-                  action={<label className="am-inline-switch"><span>사용</span><SwitchPrimitive.Root name="category_description_visible" aria-label={`${labels.categoryLabel} 설명 사용`} className="am-switch am-switch-sm" checked={descriptionVisible} onCheckedChange={(checked) => { setDescriptionVisible(checked); onDraftChange?.({ descriptionVisible: checked }); }}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root></label>} />
+                  action={<label className="am-inline-switch"><SwitchPrimitive.Root name="category_description_visible" aria-label={`${labels.categoryLabel} 설명 사용`} className="am-switch am-switch-sm" checked={descriptionVisible} onCheckedChange={(checked) => { setDescriptionVisible(checked); onDraftChange?.({ descriptionVisible: checked }); }}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root></label>} />
                 <input id={`${formId}-description`} className="am-input" name="category_description" value={description} placeholder={`${labels.categoryLabel} 설명을 입력하세요`} maxLength={MENU_FIELD_LIMITS.menuCategories.description} disabled={!descriptionVisible}
                   onChange={(event) => { setDescription(event.target.value); onDraftChange?.({ description: event.target.value }); }} />
               </div>
@@ -4182,7 +4182,7 @@ function MenuItemForm({
             editorLayout
             disabled={!imageEnabled}
             onUploadPendingChange={setImageUploadPending}
-            labelAction={<label className="am-inline-switch"><span>사용</span><SwitchPrimitive.Root aria-label="상품 이미지 사용 여부" className="am-switch am-switch-sm" checked={imageEnabled} onCheckedChange={checked => { setImageEnabled(checked); updateDraftItem({ imageEnabled: checked }); }}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root></label>}
+            labelAction={<label className="am-inline-switch"><SwitchPrimitive.Root aria-label="상품 이미지 사용 여부" className="am-switch am-switch-sm" checked={imageEnabled} onCheckedChange={checked => { setImageEnabled(checked); updateDraftItem({ imageEnabled: checked }); }}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root></label>}
             menuId={menuId}
             target="menu-item-draft"
             recordId={item?.id ?? "new-item"}

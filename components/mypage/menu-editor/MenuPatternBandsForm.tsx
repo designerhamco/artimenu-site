@@ -24,7 +24,7 @@ export default function MenuPatternBandsForm({ menuId, initial, hasDefault, disa
   const [uploadPending, setUploadPending] = useState(false);
   const [thickness, setThickness] = useState<string>(initial.thickness == null ? "" : String(initial.thickness));
   if (basic) return (
-    <AmCard title="상·하단 패턴 띠" audience="customer" help="메뉴판 위아래에 반복해서 표시할 정사각형 패턴 이미지예요." data-menu-pattern-editor=""
+    <AmCard title="상·하단 패턴 띠" collapsible help="메뉴판 위아래에 반복해서 표시할 정사각형 패턴 이미지예요." data-menu-pattern-editor=""
       tools={<SwitchPrimitive.Root aria-label="상·하단 패턴 띠 사용" className="am-switch" checked={enabled} disabled={disabled} onCheckedChange={value => { setEnabled(value); setEnabledChanged(true); }}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>}>
       <fieldset disabled={disabled} className="am-fieldset">
         <input type="hidden" name="pattern_bands_present" value="1" />
