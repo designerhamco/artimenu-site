@@ -1,5 +1,6 @@
 "use client";
 
+import { RotateCcw } from "@/app/components/ui/site-arrow";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
@@ -17,6 +18,8 @@ type ResetTabActionButtonProps = {
   kind: ResetKind;
   disabled?: boolean;
   draftHref?: string;
+  /** Basic renewal: underlined text link with the reset icon instead of a filled button. */
+  appearance?: "renewal";
 };
 
 const resetCopy: Record<
@@ -57,7 +60,7 @@ const resetActions = {
   design: resetDesignSettingsToTemplateDefaultAction,
 } satisfies Record<ResetKind, (formData: FormData) => void | Promise<void>>;
 
-export default function ResetTabActionButton({ menuId, kind, disabled: readOnly = false, draftHref }: ResetTabActionButtonProps) {
+export default function ResetTabActionButton({ menuId, kind, disabled: readOnly = false, draftHref, appearance }: ResetTabActionButtonProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -93,8 +96,9 @@ export default function ResetTabActionButton({ menuId, kind, disabled: readOnly 
         }}
         disabled={disabled}
         title={kind === "menu" ? "샘플 복원 기능은 안전한 draft 저장 구조 적용 후 사용할 수 있습니다." : undefined}
-        className="site-button site-button-secondary"
+        className={appearance === "renewal" ? "am-link-button" : "site-button site-button-secondary"}
       >
+        {appearance === "renewal" && <RotateCcw size={16} aria-hidden="true" />}
         {copy.buttonLabel}
       </button>
 

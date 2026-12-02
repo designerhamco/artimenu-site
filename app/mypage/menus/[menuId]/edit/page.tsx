@@ -35,6 +35,8 @@ import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
 import AiCreditRechargePanel from "@/components/mypage/AiCreditRechargePanel";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import BasicDesignWorkspace from "@/components/mypage/menu-editor/BasicDesignWorkspace";
+import PcTabletLayoutModeField from "@/components/mypage/menu-editor/PcTabletLayoutModeField";
+import { getCatalogDesign } from "@/lib/catalog-designs";
 import { getTemplateCategoryLabel } from "@/lib/templates";
 import BackgroundColorSettingsForm from "@/components/mypage/menu-editor/BackgroundColorSettingsForm";
 import { CafeAStarterResetProvider } from "@/components/mypage/menu-editor/CafeAStarterResetCoordinator";
@@ -2249,10 +2251,32 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     </form>
   );
 
+  // Basic 디자인 tab (2026-12-02, DesignB canvas): 디자인 편집 (saved inside the design editor) / PC·태블릿 배치 /
+  // 템플릿 / 상·하단 패턴 띠, one bottom save for the layout mode and pattern bands.
+  const basicDesignForm = (
+    <form id="design-settings-form" data-editor-dirty={pendingDesign || pendingDesignReset ? "true" : undefined} action={updateDesignSettingsAction} className="am-form">
+      <HiddenMenuId menuId={site.id} />
+      <input type="hidden" name="basic_design_editor" value="1" />
+      {pendingDesignReset && <input type="hidden" name="basic_design_reset" value="1" />}
+      {pendingDesign && <input type="hidden" name="basic_design_draft" value={pendingDesign} />}
+      <BasicDesignWorkspace appearance="renewal" thumbnail={getCatalogDesign(savedMenuDesignId)?.image} menuId={site.id} pendingDesign={pendingDesign} pendingReset={pendingDesignReset} disabled={isReadOnly} canPreview={canPreview} />
+      {canConfigurePcTabletLayoutMode && <PcTabletLayoutModeField key={pcTabletLayoutMode} initial={pcTabletLayoutMode} disabled={isReadOnly} />}
+      <MenuDesignSwitcher
+        key={savedMenuDesignId} menuId={site.id} current={savedMenuDesignId}
+        service="basic" access={menuDesignPlan?.access ?? "standard"} basic disabled={isReadOnly || !menuDesignPlan}
+      />
+      {patternBands ? <MenuPatternBandsForm key={JSON.stringify([pendingDesignReset, patternBands])} menuId={site.id} initial={patternBands} hasDefault={site.template_key === "fast_food_loop_bagel_a"} disabled={isReadOnly} basic /> : null}
+      <FinalActionRow countChanges cancelLabel="수정 취소" appearance="renewal">
+        <SubmitButton tone="renewal" dirtyFormId={pendingDesign || pendingDesignReset ? undefined : "design-settings-form"} disabled={isReadOnly} data-editor-save-action>저장</SubmitButton>
+        <FinalSaveFeedback error={finalSaveError} />
+      </FinalActionRow>
+    </form>
+  );
+
   // Renewed Basic tabs drop the shared management scope entirely (its type roles and tabular numerals
   // override the canvas); tabs not yet renewed keep it until they move to components/renewal.
   const renewedEditorTab = useBasicEditorLayout;
-  const renewedFormTab = activeTab === "basic" || activeTab === "cover";
+  const renewedFormTab = activeTab === "basic" || activeTab === "cover" || activeTab === "design";
   const renewedWideTab = activeTab === "menu" || activeTab === "design";
   const editorNotices = (
     <>
@@ -2608,7 +2632,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     itemImageVisibility={getMenuItemImageVisibility(site.settings)}
                     editorLabels={templateEditorLabels}
                     starterPreset={menuManagementStarterPreset}
-                    canConfigurePcTabletLayoutMode={canConfigurePcTabletLayoutMode}
+                    canConfigurePcTabletLayoutMode={!useBasicEditorLayout && canConfigurePcTabletLayoutMode}
                     pcTabletLayoutMode={pcTabletLayoutMode}
                     canUseDisplayVideoUpload={displayVideoUploadAccess.canUse}
                     finalSaveMessage={bannerMessage}
@@ -2993,7 +3017,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     >
       {renewedFormTab ? (
         <div className={isReadOnly ? "pointer-events-none opacity-60" : undefined} aria-disabled={isReadOnly || undefined}>
-          {activeTab === "basic" ? basicInfoForm : basicCoverForm}
+          {activeTab === "basic" ? basicInfoForm : activeTab === "cover" ? basicCoverForm : basicDesignForm}
         </div>
       ) : (
         // Tabs not yet rebuilt with components/renewal keep their shared management styling inside the shell.

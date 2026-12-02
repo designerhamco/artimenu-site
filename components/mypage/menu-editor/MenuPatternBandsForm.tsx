@@ -9,6 +9,8 @@ import {
   type MenuPatternBands,
 } from "@/lib/menu-pattern-bands";
 import ImageUploadField from "./ImageUploadField";
+import * as SwitchPrimitive from "@radix-ui/react-switch";
+import { AmCard } from "@/components/renewal";
 
 export default function MenuPatternBandsForm({ menuId, initial, hasDefault, disabled, basic = false }: {
   menuId: string;
@@ -20,6 +22,38 @@ export default function MenuPatternBandsForm({ menuId, initial, hasDefault, disa
   const [enabled, setEnabled] = useState(initial.enabled);
   const [enabledChanged, setEnabledChanged] = useState(false);
   const [uploadPending, setUploadPending] = useState(false);
+  const [thickness, setThickness] = useState<string>(initial.thickness == null ? "" : String(initial.thickness));
+  if (basic) return (
+    <AmCard title="상·하단 패턴 띠" audience="customer" help="메뉴판 위아래에 반복해서 표시할 정사각형 패턴 이미지예요." data-menu-pattern-editor=""
+      tools={<SwitchPrimitive.Root aria-label="상·하단 패턴 띠 사용" className="am-switch" checked={enabled} disabled={disabled} onCheckedChange={value => { setEnabled(value); setEnabledChanged(true); }}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>}>
+      <fieldset disabled={disabled} className="am-fieldset">
+        <input type="hidden" name="pattern_bands_present" value="1" />
+        <input type="hidden" name="pattern_bands_enabled" value={enabled ? "1" : "0"} />
+        <input type="hidden" name="pattern_bands_enabled_changed" value={enabledChanged ? "1" : "0"} />
+        <input type="hidden" name="pattern_bands_upload_pending" value={uploadPending ? "1" : "0"} />
+        <input type="hidden" name="pattern_bands_thickness" value={thickness} />
+        <ImageUploadField
+          label="패턴 이미지"
+          appearance="renewal"
+          menuId={menuId}
+          target="menu-pattern-band-draft"
+          currentUrl={initial.image?.imageUrl}
+          deferredDeleteName="pattern_bands_remove_image"
+          draftImagePathInputName="pattern_bands_image_path"
+          description="정사각형 JPG, PNG, WebP · 최대 2MB"
+          onUploadPendingChange={setUploadPending}
+          onDraftImageChange={({ imageAction }) => { if (imageAction === "delete" && !hasDefault) { setEnabled(false); setEnabledChanged(true); } }}
+        />
+        <div className="am-field">
+          <div className="am-label-row"><span className="am-label"><span id="menu-pattern-thickness-label">띠 두께</span></span></div>
+          <div className="am-chip-row" role="radiogroup" aria-labelledby="menu-pattern-thickness-label">
+            <button type="button" role="radio" aria-checked={thickness === ""} className="am-chip" onClick={() => setThickness("")}>{hasDefault ? "템플릿 기본" : `기본 · ${MENU_PATTERN_DEFAULT_THICKNESS}px`}</button>
+            {MENU_PATTERN_BAND_THICKNESSES.map(value => <button key={value} type="button" role="radio" aria-checked={thickness === String(value)} className="am-chip" onClick={() => setThickness(String(value))}>{value}px</button>)}
+          </div>
+        </div>
+      </fieldset>
+    </AmCard>
+  );
   const usage = (
     <div className="site-action-row" data-wrap="nowrap">
       <label htmlFor="menu-pattern-bands-enabled" className="type-label">{basic ? "사용 여부" : "패턴 띠 사용"}</label>

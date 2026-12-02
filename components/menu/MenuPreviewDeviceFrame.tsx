@@ -2,6 +2,7 @@
 
 import { useEffect, useOptimistic, useRef, useState, useSyncExternalStore, useTransition, type CSSProperties } from "react";
 import Link from "next/link";
+import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp } from "@/app/components/ui/site-arrow";
 import PreviewActualView from "./PreviewActualView";
@@ -99,7 +100,16 @@ type DesignEditor = {
   backHref: string;
   returnDraft?: string;
   reset?: boolean;
+  /** Saves the draft directly (updateDesignSettingsAction), passed from the server page. */
+  saveAction?: (formData: FormData) => Promise<void>;
 };
+
+function DesignEditorSaveButton({ disabled, tabIndex }: { disabled: boolean; tabIndex?: number }) {
+  const { pending } = useFormStatus();
+  return <button type="submit" className="site-preview-control" data-design-editor-save-action="" tabIndex={tabIndex} disabled={disabled || pending} aria-busy={pending || undefined}>
+    {pending ? "저장 중…" : "저장"}
+  </button>;
+}
 
 function designEditorHref(backHref: string, draft?: string) {
   return draft ? `${backHref}&${new URLSearchParams({ designDraft: draft })}` : backHref;
@@ -400,14 +410,15 @@ export default function MenuPreviewDeviceFrame(
                 ))}
               </div>
             ) : null}
-            {designEditor && (
-              <div className="site-preview-control-group">
-                <button type="button" className="site-preview-control" tabIndex={showToolbar ? undefined : -1}
-                  disabled={serializedEditorDraft === designEditor.returnDraft}
-                  onClick={() => router.push(designEditorHref(designEditor.backHref, serializedEditorDraft))}>
-                  디자인 반영
-                </button>
-              </div>
+            {designEditor?.saveAction && props.menuId && (
+              // Basic 디자인 편집 (2026-12-02): save right here — the owner decides while looking at the result.
+              <form action={designEditor.saveAction} className="site-preview-control-group" data-design-editor-save="">
+                <input type="hidden" name="menuId" value={props.menuId} />
+                <input type="hidden" name="basic_design_editor" value="1" />
+                {designEditor.reset && <input type="hidden" name="basic_design_reset" value="1" />}
+                <input type="hidden" name="basic_design_draft" value={serializedEditorDraft ?? ""} />
+                <DesignEditorSaveButton tabIndex={showToolbar ? undefined : -1} disabled={!serializedEditorDraft && !designEditor.reset} />
+              </form>
             )}
             <PreviewActualView href={detachedUrl} tabIndex={showToolbar ? undefined : -1} />
             {isDisplayPreview ? <DisplayPreviewGuide tabIndex={showToolbar ? undefined : -1} /> : null}

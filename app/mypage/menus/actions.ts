@@ -3025,6 +3025,11 @@ export async function updateDesignSettingsAction(formData: FormData) {
       designSettings.patternBands = { enabled, ...(thickness === undefined ? {} : { thickness }), ...(image ? { image } : {}) };
     }
   }
+  // Basic 디자인 tab (2026-12-02): PC·태블릿 배치 moved here from 메뉴판 구성.
+  const pcTabletLayoutModeInput = formData.get("pc_tablet_layout_mode");
+  if (isBasicEditor && typeof pcTabletLayoutModeInput === "string" && supportsPcTabletLayoutMode(menuSite.template_key)) {
+    designSettings.pcTabletLayoutMode = normalizePcTabletLayoutMode(pcTabletLayoutModeInput);
+  }
   if (!isBasicEditor) {
     if (formData.get("menu_surfaces_present") !== "1" && backgroundColor) designSettings.backgroundColor = backgroundColor;
 
