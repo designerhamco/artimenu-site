@@ -1,3 +1,4 @@
+import { updateDesignSettingsAction } from "@/app/mypage/menus/actions";
 import { applyPreviewDesign, previewDesignDefaults, readPreviewDesign, serializePreviewDesign } from "@/lib/menu-preview-design";
 import { applyBasicEditorPreviewDesign } from "@/lib/basic-editor-preview-design";
 import { buildMenuDesignReset } from "@/lib/menu-design-mutation";
@@ -200,6 +201,7 @@ export default async function MenuPreviewPage({ params, searchParams }: PageProp
           backHref: designTabHref,
           reset: designReset,
           returnDraft: serializePreviewDesign(readPreviewDesign(getSearchParamValue(query.designReturnDraft))),
+          saveAction: updateDesignSettingsAction,
         } : undefined}
         query={previewQuery}
       /><MobilePreviewEntryNotice /></>
