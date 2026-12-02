@@ -1,5 +1,7 @@
 const KST_TIME_ZONE = "Asia/Seoul";
 const DAY_MS = 1000 * 60 * 60 * 24;
+export const SUBSCRIPTION_RENEWAL_PROCESSING_GRACE_MS = 2 * 60 * 60 * 1000;
+const SUBSCRIPTION_RENEWAL_CRON_HOUR_UTC = 19;
 
 export type LifecycleMenuSite = {
   status?: string | null;
@@ -14,10 +16,16 @@ export type LifecycleEntitlement = {
 
 export type LifecycleSubscription = {
   status?: string | null;
+  plan_type?: string | null;
   cancel_at_period_end?: boolean | null;
   current_period_end?: string | null;
   next_billing_at?: string | null;
 } | null | undefined;
+
+const NON_RENEWING_PERSONAL_TRIAL_PLAN_TYPES = new Set([
+  "personal_trial",
+  "personal_trial_basic_1month",
+]);
 
 function getKstDateParts(date: Date) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -69,6 +77,67 @@ export function getLifecycleSubscriptionPeriodEnd(subscription: LifecycleSubscri
   return subscription?.current_period_end ?? subscription?.next_billing_at ?? null;
 }
 
+function getTimestamp(value: string | null | undefined) {
+  if (!value) return null;
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? timestamp : null;
+}
+
+function getRenewalGraceEndsAt(periodEndTimestamp: number) {
+  const periodEnd = new Date(periodEndTimestamp);
+  let nextCronTimestamp = Date.UTC(
+    periodEnd.getUTCFullYear(),
+    periodEnd.getUTCMonth(),
+    periodEnd.getUTCDate(),
+    SUBSCRIPTION_RENEWAL_CRON_HOUR_UTC,
+  );
+
+  if (periodEndTimestamp > nextCronTimestamp) {
+    nextCronTimestamp += DAY_MS;
+  }
+
+  return nextCronTimestamp + SUBSCRIPTION_RENEWAL_PROCESSING_GRACE_MS;
+}
+
+export function getSubscriptionRenewalTiming(
+  subscription: LifecycleSubscription,
+  now: Date = new Date(),
+) {
+  const periodEnd = getLifecycleSubscriptionPeriodEnd(subscription);
+  const periodEndTimestamp = getTimestamp(periodEnd);
+  const nowTimestamp = now.getTime();
+  const isActiveSubscription = subscription?.status === "active";
+  const isRenewingSubscription = !NON_RENEWING_PERSONAL_TRIAL_PLAN_TYPES.has(subscription?.plan_type ?? "");
+  const isCancelAtPeriodEnd = subscription?.cancel_at_period_end === true;
+  const isCancelScheduled = isActiveSubscription
+    && isCancelAtPeriodEnd
+    && periodEndTimestamp !== null
+    && periodEndTimestamp > nowTimestamp;
+  const isPastCancelScheduled = isCancelAtPeriodEnd
+    && (periodEndTimestamp === null || periodEndTimestamp <= nowTimestamp);
+  const isRenewalDue = isActiveSubscription
+    && isRenewingSubscription
+    && !isCancelAtPeriodEnd
+    && periodEndTimestamp !== null
+    && periodEndTimestamp <= nowTimestamp;
+  const renewalGraceEndsAt = isRenewalDue && periodEndTimestamp !== null
+    ? getRenewalGraceEndsAt(periodEndTimestamp)
+    : null;
+  const isRenewalProcessing = renewalGraceEndsAt !== null && nowTimestamp < renewalGraceEndsAt;
+  const isRenewalOverdue = renewalGraceEndsAt !== null && nowTimestamp >= renewalGraceEndsAt;
+
+  return {
+    periodEnd,
+    periodEndTimestamp,
+    renewalGraceEndsAt,
+    isCancelScheduled,
+    isPastCancelScheduled,
+    isRenewalDue,
+    isRenewalProcessing,
+    isRenewalOverdue,
+  };
+}
+
 export function hasCurrentOrFutureKstDate(value: string | null | undefined, now: Date = new Date()) {
   if (!value) return false;
   const days = getRemainingDaysUntilKst(value, now);
@@ -87,33 +156,36 @@ export function resolveServiceLifecycle({
   now?: Date;
 }) {
   const subscriptionPeriodEnd = getLifecycleSubscriptionPeriodEnd(subscription);
-  const entitlementAccessDays = entitlement?.access_expires_at
-    ? getRemainingDaysUntilKst(entitlement.access_expires_at, now)
-    : null;
-  const subscriptionAccessDays = subscriptionPeriodEnd
-    ? getRemainingDaysUntilKst(subscriptionPeriodEnd, now)
-    : null;
+  const nowTimestamp = now.getTime();
+  const entitlementAccessTimestamp = getTimestamp(entitlement?.access_expires_at);
+  const subscriptionTiming = getSubscriptionRenewalTiming(subscription, now);
+  const isEntitlementCoveredByRenewalProcessing = subscriptionTiming.isRenewalProcessing
+    && entitlementAccessTimestamp !== null
+    && subscriptionTiming.periodEndTimestamp !== null
+    && entitlementAccessTimestamp >= subscriptionTiming.periodEndTimestamp;
   const retentionEndsAt = entitlement?.data_retention_until ?? entitlement?.deleted_scheduled_at ?? null;
   const retentionDays = retentionEndsAt ? getRemainingDaysUntilKst(retentionEndsAt, now) : null;
-  const hasExpiredEntitlementAccess = typeof entitlementAccessDays === "number" && entitlementAccessDays < 0;
-  const hasExpiredSubscriptionAccess = typeof subscriptionAccessDays === "number" && subscriptionAccessDays < 0;
+  const hasExpiredEntitlementAccess = entitlementAccessTimestamp !== null
+    && entitlementAccessTimestamp <= nowTimestamp
+    && !isEntitlementCoveredByRenewalProcessing;
+  const hasExpiredSubscriptionAccess = subscriptionTiming.periodEndTimestamp !== null
+    && subscriptionTiming.periodEndTimestamp <= nowTimestamp
+    && !subscriptionTiming.isRenewalProcessing;
   const hasActiveEntitlement = entitlement?.status === "active"
     && (!entitlement?.access_expires_at || !hasExpiredEntitlementAccess);
   const hasActiveSubscription = subscription?.status === "active"
     && Boolean(subscriptionPeriodEnd)
     && !hasExpiredSubscriptionAccess;
-  const hasPaymentIssue = subscription?.status === "failed"
+  const hasPaymentIssue = subscriptionTiming.isRenewalOverdue
+    || subscription?.status === "failed"
     || subscription?.status === "payment_failed"
     || subscription?.status === "past_due"
     || subscription?.status === "needs_action";
   const isMenuArchived = menuSite?.status === "archived";
   const isEntitlementInactive = Boolean(entitlement?.status && entitlement.status !== "active");
   const isSubscriptionInactive = Boolean(subscription?.status && subscription.status !== "active");
-  const isCancelScheduled = subscription?.status === "active"
-    && Boolean(subscription.cancel_at_period_end)
-    && hasCurrentOrFutureKstDate(subscriptionPeriodEnd, now);
-  const isPastCancelScheduled = Boolean(subscription?.cancel_at_period_end)
-    && !hasCurrentOrFutureKstDate(subscriptionPeriodEnd ?? entitlement?.access_expires_at, now);
+  const isCancelScheduled = subscriptionTiming.isCancelScheduled;
+  const isPastCancelScheduled = subscriptionTiming.isPastCancelScheduled;
   const hasActiveRetention = typeof retentionDays === "number" && retentionDays >= 0;
   const hasCurrentAccess = !isMenuArchived
     && !hasPaymentIssue
@@ -134,6 +206,9 @@ export function resolveServiceLifecycle({
     hasExpiredSubscriptionAccess,
     hasExpiredAccessWindow: hasExpiredEntitlementAccess || hasExpiredSubscriptionAccess,
     hasPaymentIssue,
+    isRenewalProcessing: subscriptionTiming.isRenewalProcessing,
+    isRenewalOverdue: subscriptionTiming.isRenewalOverdue,
+    renewalGraceEndsAt: subscriptionTiming.renewalGraceEndsAt,
     isMenuArchived,
     isEntitlementInactive,
     isSubscriptionInactive,

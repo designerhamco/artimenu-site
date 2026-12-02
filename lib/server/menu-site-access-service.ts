@@ -23,6 +23,7 @@ import {
   type AuditedMenuSiteWritePermission,
   type MenuSiteWriteSurface,
 } from "@/lib/staff-write-audit";
+import { resolveServiceLifecycle } from "@/lib/mypage-service-lifecycle";
 
 type MenuSiteRow = Pick<
   Database["public"]["Tables"]["menu_sites"]["Row"],
@@ -43,7 +44,9 @@ type ServiceEntitlementRow = {
 type BusinessSubscriptionRow = {
   id: string;
   menu_site_id: string | null;
+  plan_type: string | null;
   status: string | null;
+  cancel_at_period_end: boolean | null;
   current_period_end: string | null;
   next_billing_at: string | null;
   created_at: string | null;
@@ -55,6 +58,7 @@ export type MenuSiteAccessReason =
   | "personal_trial_expired"
   | "personal_trial_pending_delete"
   | "inactive_entitlement"
+  | "renewal_overdue"
   | "no_menu_site";
 
 export type MenuSiteLifecycleState =
@@ -116,12 +120,6 @@ const INACTIVE_STATUSES = new Set(["expired", "archived", "pending_delete", "can
 const PAYMENT_BLOCKED_SUBSCRIPTION_STATUSES = new Set(["failed", "payment_failed", "past_due"]);
 const KST_TIME_ZONE = "Asia/Seoul";
 const DAY_MS = 1000 * 60 * 60 * 24;
-
-function toTime(value: string | null | undefined) {
-  if (!value) return null;
-  const time = Date.parse(value);
-  return Number.isNaN(time) ? null : time;
-}
 
 function getKstDateParts(date: Date) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -230,28 +228,20 @@ function pickRelevantSubscription(subscriptions: BusinessSubscriptionRow[]) {
   return subscriptions.find((subscription) => PAYMENT_BLOCKED_SUBSCRIPTION_STATUSES.has(subscription.status ?? "")) ?? subscriptions[0] ?? null;
 }
 
-function getSubscriptionAccessTime(subscription: BusinessSubscriptionRow | null | undefined) {
-  return toTime(subscription?.current_period_end) ?? toTime(subscription?.next_billing_at);
-}
-
 function buildAccessState(menuSite: MenuSiteRow, entitlements: ServiceEntitlementRow[], subscriptions: BusinessSubscriptionRow[]): MenuSiteAccessState {
-  const now = Date.now();
+  const now = new Date();
   const entitlement = pickRelevantEntitlement(entitlements);
   const subscription = pickRelevantSubscription(subscriptions);
   const settingsPlanType = getSettingsPlanType(menuSite.settings);
   const planType = entitlement?.plan_type ?? settingsPlanType;
   const entitlementStatus = entitlement?.status ?? null;
   const subscriptionStatus = subscription?.status ?? null;
-  const accessExpiresAt = toTime(entitlement?.access_expires_at);
-  const subscriptionAccessExpiresAt = getSubscriptionAccessTime(subscription);
+  const lifecycle = resolveServiceLifecycle({ entitlement, subscription, menuSite, now });
   const retentionWindow = getRetentionWindowState(entitlement);
   const isArchivedMenuSite = menuSite.status === "archived";
   const isPendingDelete = retentionWindow.isExpiredOrDue || (entitlementStatus === "pending_delete" && !retentionWindow.isOpen);
-  const hasPaymentIssue = PAYMENT_BLOCKED_SUBSCRIPTION_STATUSES.has(subscriptionStatus ?? "");
-  const isAccessExpired = accessExpiresAt !== null && accessExpiresAt <= now;
-  const hasValidAccessWindow = accessExpiresAt === null
-    ? subscriptionStatus === "active" && subscriptionAccessExpiresAt !== null && subscriptionAccessExpiresAt > now
-    : !isAccessExpired;
+  const hasPaymentIssue = lifecycle.hasPaymentIssue;
+  const isAccessExpired = lifecycle.hasExpiredEntitlementAccess;
   const isExpiredPersonalTrial =
     isPersonalTrialPlan(planType) &&
     (isPendingDelete ||
@@ -263,7 +253,7 @@ function buildAccessState(menuSite: MenuSiteRow, entitlements: ServiceEntitlemen
     !hasPaymentIssue &&
     Boolean(entitlement) &&
     entitlementStatus === "active" &&
-    hasValidAccessWindow &&
+    lifecycle.hasCurrentAccess &&
     !isPendingDelete &&
     !isExpiredPersonalTrial;
 
@@ -289,6 +279,39 @@ function buildAccessState(menuSite: MenuSiteRow, entitlements: ServiceEntitlemen
       ctaLabel: null,
       lifecycleState: "pending_delete",
       reason: "personal_trial_pending_delete",
+    };
+  }
+
+  const hasReviewablePaymentIssue = Boolean(entitlement)
+    && entitlementStatus === "active"
+    && hasPaymentIssue
+    && !isArchivedMenuSite;
+
+  if (hasReviewablePaymentIssue) {
+    const isRenewalOverdue = lifecycle.isRenewalOverdue;
+    return {
+      menuSiteId: menuSite.id,
+      menuSiteStatus: menuSite.status,
+      entitlementStatus: isRenewalOverdue ? entitlementStatus : subscriptionStatus,
+      planType,
+      canEdit: false,
+      canUseWriteActions: false,
+      canOwnerPreview: true,
+      canPreview: true,
+      canPublish: false,
+      canViewPublic: false,
+      canDownloadQr: false,
+      canUseAi: false,
+      canConvertToBusiness: false,
+      isReadOnly: true,
+      isPendingDelete: false,
+      statusLabel: isRenewalOverdue ? "갱신 확인 필요" : "결제 확인 필요",
+      message: isRenewalOverdue
+        ? "자동 갱신 처리가 지연되고 있습니다. 추가 결제나 재구독을 진행하지 말고 구독/결제 내역에서 상태를 확인해 주세요."
+        : "결제 상태를 확인하는 동안 편집과 공개가 제한됩니다. 추가 결제를 진행하지 말고 구독/결제 내역에서 상태를 확인해 주세요.",
+      ctaLabel: null,
+      lifecycleState: "payment_issue",
+      reason: isRenewalOverdue ? "renewal_overdue" : "inactive_entitlement",
     };
   }
 
@@ -365,8 +388,16 @@ function buildAccessState(menuSite: MenuSiteRow, entitlements: ServiceEntitlemen
     canConvertToBusiness: false,
     isReadOnly: !hasActiveService,
     isPendingDelete: false,
-    statusLabel: menuSite.status === "published" ? "공개중" : menuSite.status === "draft" ? "작성중" : "보관 중",
-    message: null,
+    statusLabel: lifecycle.isRenewalProcessing
+      ? "갱신 처리 중"
+      : menuSite.status === "published"
+        ? "공개중"
+        : menuSite.status === "draft"
+          ? "작성중"
+          : "보관 중",
+    message: lifecycle.isRenewalProcessing
+      ? "자동 결제를 처리 중입니다. 편집과 공개는 계속 이용할 수 있습니다."
+      : null,
     ctaLabel: null,
     lifecycleState: "active",
     reason: "active",
@@ -393,7 +424,7 @@ async function listBusinessSubscriptions(menuSiteId: string) {
   const adminSupabase = createAdminClient();
   const { data, error } = await adminSupabase
     .from("business_subscriptions" as never)
-    .select("id, menu_site_id, status, current_period_end, next_billing_at, created_at")
+    .select("id, menu_site_id, plan_type, status, cancel_at_period_end, current_period_end, next_billing_at, created_at")
     .eq("menu_site_id" as never, menuSiteId as never)
     .order("created_at" as never, { ascending: false } as never);
 
@@ -426,7 +457,7 @@ export async function getMenuSiteAccessStatesForMenuSites({
       .order("created_at", { ascending: false }),
     adminSupabase
       .from("business_subscriptions" as never)
-      .select("id, menu_site_id, status, current_period_end, next_billing_at, created_at")
+      .select("id, menu_site_id, plan_type, status, cancel_at_period_end, current_period_end, next_billing_at, created_at")
       .in("menu_site_id" as never, uniqueMenuSiteIds as never)
       .order("created_at" as never, { ascending: false } as never),
   ]);
