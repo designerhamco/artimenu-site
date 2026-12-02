@@ -44,12 +44,10 @@ export default function ShapedTabExamples() {
       <Tabs purpose="state" defaultValue="active">
         <TabsList size="lg" aria-label="상태값 변경 예시">
           <TabsTrigger value="active" count={8}>이용 중</TabsTrigger>
-          <TabsTrigger value="holding" count={0}>만료·보관</TabsTrigger>
-          <TabsTrigger value="ended" count={13}>종료됨</TabsTrigger>
+          <TabsTrigger value="holding" count={0}>복구 가능</TabsTrigger>
         </TabsList>
         <TabsContent value="active" className="type-body-sm">이용 중인 메뉴판</TabsContent>
-        <TabsContent value="holding" className="type-body-sm">보관 중인 메뉴판</TabsContent>
-        <TabsContent value="ended" className="type-body-sm">종료된 메뉴판</TabsContent>
+        <TabsContent value="holding" className="type-body-sm">복구 기한 안의 메뉴판</TabsContent>
       </Tabs>
     </div>
     <div><HintBubble>완성된 디자인으로 시작</HintBubble><p className="type-body-sm mt-4 text-zinc-600">상시 안내는 공통 말풍선의 한 줄형을 사용합니다. 같은 둥근 모서리·꼬리·그림자를 공유하며, 조작 없이 계속 보이고 설명할 버튼과 연결합니다.</p></div>

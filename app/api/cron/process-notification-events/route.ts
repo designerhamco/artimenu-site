@@ -383,7 +383,7 @@ async function getActiveBusinessSubscriptionMenuSiteIds(adminSupabase: ReturnTyp
     .from("business_subscriptions" as never)
     .select("menu_site_id")
     .in("menu_site_id" as never, menuSiteIds as never)
-    .in("status" as never, ["active", "past_due"] as never);
+    .in("status" as never, ["active", "past_due", "payment_failed", "needs_action"] as never);
 
   if (error && error.code !== "42P01") {
     throw new Error(`사업자 구독 전환 여부 조회 실패: ${error.message}`);

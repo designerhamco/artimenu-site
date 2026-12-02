@@ -35,7 +35,7 @@ export default function SelectionControlExamples() {
         <tr><td>화면 전환</td><td>글자 너비의 검정 밑줄</td><td>Tabs / NavigationTabs · page</td><td>주문 관리, 결제·AI 내역, 편집 설정</td></tr>
         <tr><td>목록의 주제 분류</td><td>같은 3px 밑줄 · 보조 크기</td><td>CategoryFilter / Tabs · category</td><td>고객센터 주제, 전체·읽지 않은 알림</td></tr>
         <tr><td>작업 영역 전환</td><td>흰 선택 탭을 아래 작업 영역에 연결</td><td>Tabs · section + document</td><td>테이블·키오스크 관리의 룸</td></tr>
-        <tr><td>상태 필터</td><td>회색 레일 · 선택한 값에 검정 채움</td><td>NavigationTabs · state</td><td>내 메뉴판의 이용 중·만료·보관·종료됨</td></tr>
+        <tr><td>상태 필터</td><td>회색 레일 · 선택한 값에 검정 채움</td><td>NavigationTabs · state</td><td>내 메뉴판의 이용 중·복구 가능</td></tr>
       </tbody></table></div>
       <div className={styles.hierarchyMap}>
         <section className={styles.hierarchyLevel} aria-label="템플릿 페이지 포함 관계 예시">

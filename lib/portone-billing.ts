@@ -43,7 +43,7 @@ export type PortOnePaymentCancellationResult = {
   rawCancellation: PortOneCancellationResponse;
 };
 
-type PortOneSafeDebug = {
+export type PortOneSafeDebug = {
   path?: string;
   paymentId?: string;
   portoneStatus?: number;
@@ -114,17 +114,32 @@ function assertPaidPayment({
 
   if (verifiedPaymentId !== paymentId) {
     logPortOneBillingDebug("portone_first_payment_failed", { ...requestSummary, portoneMessage: "payment id mismatch" });
-    throw new Error("PortOne billing payment id mismatch.");
+    throw new PortOneBillingError("PortOne billing payment id mismatch.", {
+      ...requestSummary,
+      paymentStatus: payment.status,
+      paymentAmount: paidAmount ?? undefined,
+      portoneMessage: "payment id mismatch",
+    });
   }
 
   if (payment.status !== "PAID") {
     logPortOneBillingDebug("portone_first_payment_failed", { ...requestSummary, portoneMessage: `payment is not paid: ${payment.status ?? "unknown"}` });
-    throw new Error(`PortOne billing payment is not paid: ${payment.status ?? "unknown"}`);
+    throw new PortOneBillingError(`PortOne billing payment is not paid: ${payment.status ?? "unknown"}`, {
+      ...requestSummary,
+      paymentStatus: payment.status,
+      paymentAmount: paidAmount ?? undefined,
+      portoneMessage: requestSummary.portoneMessage ?? `payment is not paid: ${payment.status ?? "unknown"}`,
+    });
   }
 
   if (paidAmount !== amount) {
     logPortOneBillingDebug("portone_first_payment_failed", { ...requestSummary, portoneMessage: `amount mismatch: ${paidAmount ?? "unknown"}` });
-    throw new Error(`PortOne billing amount mismatch: ${paidAmount ?? "unknown"}`);
+    throw new PortOneBillingError(`PortOne billing amount mismatch: ${paidAmount ?? "unknown"}`, {
+      ...requestSummary,
+      paymentStatus: payment.status,
+      paymentAmount: paidAmount ?? undefined,
+      portoneMessage: `amount mismatch: ${paidAmount ?? "unknown"}`,
+    });
   }
 }
 
@@ -455,7 +470,10 @@ export async function payWithBillingKey({
     }
   }
 
-  assertPaidPayment({ payment, paymentId, amount, requestSummary });
+  const verificationSummary = firstPaymentRequestError instanceof PortOneBillingError
+    ? { ...requestSummary, ...firstPaymentRequestError.safeDebug }
+    : requestSummary;
+  assertPaidPayment({ payment, paymentId, amount, requestSummary: verificationSummary });
 
   if (firstPaymentRequestError) {
     logPortOneBillingDebug("portone_first_payment_verify_after_failure_paid", { ...requestSummary, portoneStatus: 200 });

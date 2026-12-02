@@ -36,10 +36,11 @@ test('legacy and annual subscriptions keep service access without opting into an
   assert.equal(resolveMenuTemplateEntitlement({ ...base, product_key: 'business_basic_multi_yearly' }, { ...site, template_key: 'dining_aube_table_b' }, 'owner', now)?.service, 'dining');
   assert.equal(resolveMenuTemplateEntitlement({ ...base, product_key: 'business_display_yearly' }, { ...site, template_key: 'display_menu_a' }, 'owner', now)?.service, 'display');
   assert.equal(resolveMenuTemplateEntitlement({ ...base, status: 'trialing', current_period_end: null, trial_ends_at: '2026-12-01T00:00:00Z' }, site, 'owner', now)?.access, 'all');
+  assert.equal(resolveMenuTemplateEntitlement({ ...base, status: 'past_due', current_period_end: new Date(now).toISOString(), renewal_grace_ends_at: '2026-12-01T00:00:00Z' }, site, 'owner', now)?.access, 'all');
 });
 
 test('owner, menu binding, service, validity and unknown-product checks still fail closed', () => {
-  for (const override of [{ user_id: 'foreign' }, { menu_site_id: 'foreign' }, { product_key: 'business_basic_multi_monthly' }, { product_key: 'business_display_monthly' }, { product_key: 'forged' }, { status: 'past_due' }, { status: 'pending' }, { status: 'canceled' }, { current_period_end: null }, { current_period_end: 'bad-date' }, { current_period_end: new Date(now).toISOString() }, { status: 'trialing', trial_ends_at: null }]) {
+  for (const override of [{ user_id: 'foreign' }, { menu_site_id: 'foreign' }, { product_key: 'business_basic_multi_monthly' }, { product_key: 'business_display_monthly' }, { product_key: 'forged' }, { status: 'past_due' }, { status: 'past_due', renewal_grace_ends_at: new Date(now).toISOString() }, { status: 'pending' }, { status: 'canceled' }, { current_period_end: null }, { current_period_end: 'bad-date' }, { current_period_end: new Date(now).toISOString() }, { status: 'trialing', trial_ends_at: null }]) {
     assert.equal(resolveMenuTemplateEntitlement({ ...base, ...override }, site, 'owner', now), null, JSON.stringify(override));
   }
   for (const override of [{ user_id: 'foreign' }, { id: 'foreign' }, { template_key: 'dining_aube_table_a' }, { template_key: 'unknown' }, { template_key: null }]) assert.equal(resolveMenuTemplateEntitlement(base, { ...site, ...override }, 'owner', now), null);

@@ -20,11 +20,22 @@ export type LifecycleSubscription = {
   cancel_at_period_end?: boolean | null;
   current_period_end?: string | null;
   next_billing_at?: string | null;
+  renewal_failure_started_at?: string | null;
+  renewal_grace_ends_at?: string | null;
+  renewal_next_retry_at?: string | null;
+  renewal_attempt_count?: number | null;
+  renewal_failure_kind?: string | null;
 } | null | undefined;
 
 const NON_RENEWING_PERSONAL_TRIAL_PLAN_TYPES = new Set([
   "personal_trial",
   "personal_trial_basic_1month",
+]);
+const PAYMENT_ISSUE_SUBSCRIPTION_STATUSES = new Set([
+  "failed",
+  "payment_failed",
+  "past_due",
+  "needs_action",
 ]);
 
 function getKstDateParts(date: Date) {
@@ -107,6 +118,14 @@ export function getSubscriptionRenewalTiming(
   const periodEndTimestamp = getTimestamp(periodEnd);
   const nowTimestamp = now.getTime();
   const isActiveSubscription = subscription?.status === "active";
+  const isPaymentIssueStatus = PAYMENT_ISSUE_SUBSCRIPTION_STATUSES.has(subscription?.status ?? "");
+  const paymentGraceEndsAt = getTimestamp(subscription?.renewal_grace_ends_at);
+  const isPaymentGraceActive = isPaymentIssueStatus
+    && paymentGraceEndsAt !== null
+    && nowTimestamp < paymentGraceEndsAt;
+  const isPaymentGraceExpired = isPaymentIssueStatus
+    && paymentGraceEndsAt !== null
+    && nowTimestamp >= paymentGraceEndsAt;
   const isRenewingSubscription = !NON_RENEWING_PERSONAL_TRIAL_PLAN_TYPES.has(subscription?.plan_type ?? "");
   const isCancelAtPeriodEnd = subscription?.cancel_at_period_end === true;
   const isCancelScheduled = isActiveSubscription
@@ -135,6 +154,10 @@ export function getSubscriptionRenewalTiming(
     isRenewalDue,
     isRenewalProcessing,
     isRenewalOverdue,
+    isPaymentIssueStatus,
+    paymentGraceEndsAt,
+    isPaymentGraceActive,
+    isPaymentGraceExpired,
   };
 }
 
@@ -159,7 +182,9 @@ export function resolveServiceLifecycle({
   const nowTimestamp = now.getTime();
   const entitlementAccessTimestamp = getTimestamp(entitlement?.access_expires_at);
   const subscriptionTiming = getSubscriptionRenewalTiming(subscription, now);
-  const isEntitlementCoveredByRenewalProcessing = subscriptionTiming.isRenewalProcessing
+  const isEntitlementCoveredByRenewalProcessing = (
+    subscriptionTiming.isRenewalProcessing || subscriptionTiming.isPaymentGraceActive
+  )
     && entitlementAccessTimestamp !== null
     && subscriptionTiming.periodEndTimestamp !== null
     && entitlementAccessTimestamp >= subscriptionTiming.periodEndTimestamp;
@@ -170,20 +195,23 @@ export function resolveServiceLifecycle({
     && !isEntitlementCoveredByRenewalProcessing;
   const hasExpiredSubscriptionAccess = subscriptionTiming.periodEndTimestamp !== null
     && subscriptionTiming.periodEndTimestamp <= nowTimestamp
-    && !subscriptionTiming.isRenewalProcessing;
+    && !subscriptionTiming.isRenewalProcessing
+    && !subscriptionTiming.isPaymentGraceActive;
   const hasActiveEntitlement = entitlement?.status === "active"
     && (!entitlement?.access_expires_at || !hasExpiredEntitlementAccess);
-  const hasActiveSubscription = subscription?.status === "active"
+  const hasActiveSubscription = (subscription?.status === "active" || subscriptionTiming.isPaymentGraceActive)
     && Boolean(subscriptionPeriodEnd)
     && !hasExpiredSubscriptionAccess;
   const hasPaymentIssue = subscriptionTiming.isRenewalOverdue
-    || subscription?.status === "failed"
-    || subscription?.status === "payment_failed"
-    || subscription?.status === "past_due"
-    || subscription?.status === "needs_action";
+    || (subscriptionTiming.isPaymentIssueStatus && !subscriptionTiming.isPaymentGraceActive);
+  const hasPaymentWarning = subscriptionTiming.isPaymentIssueStatus;
   const isMenuArchived = menuSite?.status === "archived";
   const isEntitlementInactive = Boolean(entitlement?.status && entitlement.status !== "active");
-  const isSubscriptionInactive = Boolean(subscription?.status && subscription.status !== "active");
+  const isSubscriptionInactive = Boolean(
+    subscription?.status
+    && subscription.status !== "active"
+    && !subscriptionTiming.isPaymentGraceActive,
+  );
   const isCancelScheduled = subscriptionTiming.isCancelScheduled;
   const isPastCancelScheduled = subscriptionTiming.isPastCancelScheduled;
   const hasActiveRetention = typeof retentionDays === "number" && retentionDays >= 0;
@@ -206,9 +234,13 @@ export function resolveServiceLifecycle({
     hasExpiredSubscriptionAccess,
     hasExpiredAccessWindow: hasExpiredEntitlementAccess || hasExpiredSubscriptionAccess,
     hasPaymentIssue,
+    hasPaymentWarning,
     isRenewalProcessing: subscriptionTiming.isRenewalProcessing,
     isRenewalOverdue: subscriptionTiming.isRenewalOverdue,
     renewalGraceEndsAt: subscriptionTiming.renewalGraceEndsAt,
+    isPaymentGraceActive: subscriptionTiming.isPaymentGraceActive,
+    isPaymentGraceExpired: subscriptionTiming.isPaymentGraceExpired,
+    paymentGraceEndsAt: subscriptionTiming.paymentGraceEndsAt,
     isMenuArchived,
     isEntitlementInactive,
     isSubscriptionInactive,

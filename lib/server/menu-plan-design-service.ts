@@ -19,7 +19,7 @@ export async function initializePurchasedMenuDesign(admin:Admin,menuId:string,id
 }
 export async function getMenuPlanEntitlement(admin:Admin,menuId:string,userId:string) {
   const [subscriptionResult,siteResult]=await Promise.all([
-    admin.from('business_subscriptions').select('id,user_id,menu_site_id,product_key,status,current_period_end,trial_ends_at').eq('menu_site_id',menuId).eq('user_id',userId).in('status',['active','trialing']).order('created_at',{ascending:false}).limit(1).maybeSingle(),
+    admin.from('business_subscriptions').select('id,user_id,menu_site_id,product_key,status,current_period_end,trial_ends_at,renewal_grace_ends_at').eq('menu_site_id',menuId).eq('user_id',userId).in('status',['active','trialing','past_due','payment_failed','needs_action']).order('created_at',{ascending:false}).limit(1).maybeSingle(),
     admin.from('menu_sites').select('id,user_id,template_key').eq('id',menuId).eq('user_id',userId).maybeSingle(),
   ]);
   if(subscriptionResult.error||siteResult.error||!subscriptionResult.data||!siteResult.data)return null;

@@ -19,7 +19,6 @@ test("authenticated surface QA covers every mypage group, discovered editor tabs
   for (const route of [
     "/mypage?tab=menus&menuTab=active",
     "/mypage?tab=menus&menuTab=holding",
-    "/mypage?tab=menus&menuTab=deleted",
     "/mypage?tab=payments&billingTab=history",
     "/mypage?tab=payments&billingTab=ai-credits",
     "/mypage?tab=inquiries",
