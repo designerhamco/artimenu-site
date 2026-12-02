@@ -2282,7 +2282,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   // Renewed Basic tabs drop the shared management scope entirely (its type roles and tabular numerals
   // override the canvas); tabs not yet renewed keep it until they move to components/renewal.
   const renewedEditorTab = useBasicEditorLayout;
-  const renewedFormTab = activeTab === "basic" || activeTab === "cover" || activeTab === "design";
+  const renewedAdsTab = activeTab === "advertising" && site.template_key !== "display_menu_a";
+  const renewedFormTab = activeTab === "basic" || activeTab === "cover" || activeTab === "design" || renewedAdsTab;
   // Only 메뉴판 구성 needs the extra width, so only it folds the step card into the rail.
   const renewedWideTab = activeTab === "menu";
   const editorNotices = (
@@ -3027,7 +3028,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     >
       {renewedFormTab ? (
         <div className={isReadOnly ? "pointer-events-none opacity-60" : undefined} aria-disabled={isReadOnly || undefined}>
-          {activeTab === "basic" ? basicInfoForm : activeTab === "cover" ? basicCoverForm : basicDesignForm}
+          {activeTab === "basic" ? basicInfoForm : activeTab === "cover" ? basicCoverForm : activeTab === "design" ? basicDesignForm
+            : <MenuPopupSettingsForm key={JSON.stringify(readMenuPopupSettings(site.settings))} menuId={site.id} settings={readMenuPopupSettings(site.settings)} disabled={isReadOnly} basic finalSaveError={finalSaveError} />}
         </div>
       ) : (
         // Tabs not yet rebuilt with components/renewal keep their shared management styling inside the shell.

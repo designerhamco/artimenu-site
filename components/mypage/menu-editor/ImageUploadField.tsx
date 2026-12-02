@@ -21,6 +21,9 @@ type ImageUploadFieldProps = {
   disabled?: boolean;
   hideDelete?: boolean;
   barePicker?: boolean;
+  /** Renewal lists (광고, 2026-12-02): render only the hidden file input (+ status); outside labels open it via fileInputId. */
+  pickerOnly?: boolean;
+  fileInputId?: string;
   /** Editor layout only: move description and file guidance into the label tooltip. */
   guidanceInTooltip?: boolean;
   /** "renewal": 2026-12 renewal field (components/renewal) — label row + one image row (thumbnail · file name · 변경 · delete). */
@@ -71,6 +74,8 @@ export default function ImageUploadField({
   disabled = false,
   hideDelete = false,
   barePicker = false,
+  pickerOnly = false,
+  fileInputId,
   guidanceInTooltip = false,
   appearance,
   menuId,
@@ -241,9 +246,30 @@ export default function ImageUploadField({
       {isLoading ? "업로드 중..." : uploadButtonLabel ?? (previewUrl ? "이미지 교체" : editorLayout ? "파일 선택" : "이미지 등록")}
     </button>
   );
-  const status = state.message && (
+  const status = state.message && (appearance === "renewal" || pickerOnly ? (
+    <p className={state.type === "error" ? "am-error" : "am-caption"} role="status">{state.message}</p>
+  ) : (
     <div className={`mt-4 rounded-lg border p-3 text-support font-medium leading-relaxed ${getStateClassName(state.type)}`} role="status">
       {state.message}
+    </div>
+  ));
+  if (pickerOnly) return (
+    <div className="am-picker-only">
+      <input
+        ref={inputRef}
+        id={fileInputId}
+        type="file"
+        disabled={disabled}
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        aria-label={label}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) void uploadFile(file);
+          event.target.value = "";
+        }}
+      />
+      {status}
     </div>
   );
 
@@ -254,6 +280,7 @@ export default function ImageUploadField({
       {draftImagePathInputName && draftImagePath && <input type="hidden" name={draftImagePathInputName} value={draftImagePath} />}
       <input
         ref={inputRef}
+        id={fileInputId}
         type="file"
         disabled={disabled}
         accept="image/jpeg,image/png,image/webp"

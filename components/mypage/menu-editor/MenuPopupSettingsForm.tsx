@@ -1,13 +1,13 @@
 "use client";
+import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { useState } from "react";
+import { AmCard } from "@/components/renewal";
 import { updateMenuPopupSettingsAction } from "@/app/mypage/menus/actions";
 import { MAX_MENU_POPUP_IMAGES, type MenuPopupSettings } from "@/lib/menu-popup";
 import ImageUploadField from "./ImageUploadField";
 import { X } from "@/app/components/ui/site-icon";
 import { ArrowUp, ArrowDown } from "@/app/components/ui/site-arrow";
 import { getImageUploadPolicy } from "@/lib/image-upload-policy";
-import HelpTooltip from "@/components/ui/HelpTooltip";
-import SwitchField from "./SwitchField";
 import MenuEditorActionBar from "./MenuEditorActionBar";
 import MenuEditorSaveFeedback from "./MenuEditorSaveFeedback";
 import DirtySubmitButton from "./DirtySubmitButton";
@@ -42,81 +42,98 @@ export default function MenuPopupSettingsForm({ menuId, settings, disabled, basi
       onDraftImageChange={(draft) => setImages((current) => current.map((entry) => entry.key === image.key ? { ...entry, imageUrl: draft.imageUrl ?? "", imagePath: draft.imagePath } : entry))} />
   );
 
-  if (basic) return (
-    <form id="menu-popup-settings-form" action={updateMenuPopupSettingsAction}>
-      <fieldset disabled={disabled} className="site-stack-group">
-        <input type="hidden" name="menuId" value={menuId} />
-        <input type="hidden" name="popup_images" value={payload} />
-        <div className="site-stack-copy">
-          <div className="site-content-heading-row" data-layout="toolbar">
-            <div className="site-action-row">
-              <h3 className="type-label">광고 이미지 등록</h3>
-              <HelpTooltip label="광고 이미지 도움말">메뉴판을 처음 열 때 등록 순서대로 표시됩니다. 긴 이미지는 일부 잘릴 수 있으니 미리보기에서 확인해 주세요. 본인이 촬영했거나 사용 권한이 있는 이미지만 등록할 수 있습니다.</HelpTooltip>
-            </div>
-            <SwitchField name="popup_enabled" label="사용 여부" defaultChecked={enabled} onCheckedChange={setEnabled} compact disabled={disabled} />
-          </div>
-          <p className="type-caption site-copy-muted">광고 이미지는 최대 {MAX_MENU_POPUP_IMAGES}개까지 등록할 수 있습니다.</p>
-          <ImageUploadField
-            key={selectedImage ?? "add"}
-            uploadButtonLabel={selectedImage ? "이미지 교체" : "파일 선택"}
-            label={selectedIndex < 0 ? "광고 이미지 파일" : `광고 이미지 ${selectedIndex + 1} 교체`}
-            menuId={menuId}
-            editorLayout
-            hidePreview
-            hideDelete
-            barePicker
-            target="menu-popup-image-draft"
-            recordId={String(selectedIndex < 0 ? images.length : selectedIndex)}
-            currentUrl={images[selectedIndex]?.imageUrl}
-            disabled={disabled || (isFull && selectedIndex < 0)}
-            onUploadPendingChange={setUploadPending}
-            uploadSuccessMessage="광고 이미지를 등록했습니다. 광고 설정 저장을 눌러 반영해 주세요."
-            onDraftImageChange={({ imageUrl, imagePath }) => {
-              if (!imageUrl) return;
-              const newImage = { key: crypto.randomUUID(), imageUrl, imagePath };
-              setImages((current) => selectedImage
-                ? current.map((image) => image.key === selectedImage ? { ...newImage, key: selectedImage } : image)
-                : current.length < MAX_MENU_POPUP_IMAGES ? [...current, newImage] : current);
-            }}
-          />
-          {selectedImage && <div className="site-action-row" data-distribution="end"><button type="button" className="site-button site-button-outline site-button-compact" disabled={uploadPending} onClick={() => setSelectedImage(null)}>이미지 추가로 돌아가기</button></div>}
-        </div>
-        {images.length > 0 && (
-          <ol className="site-basic-editor-cards">
-            {images.map((image, index) => (
-              <li key={image.key} className="site-stack-copy">
-                <div className="site-editor-ad-thumbnail">
-                  <button type="button" className="site-editor-ad-select" disabled={uploadPending}
-                    aria-label={`광고 이미지 ${index + 1} 교체`} aria-pressed={image.key === selectedImage} onClick={() => setSelectedImage(image.key)}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={image.imageUrl} alt={`광고 이미지 ${index + 1}`} />
-                  </button>
-                  <button type="button" className="site-button site-button-outline site-button-icon" data-icon-size="compact" disabled={uploadPending}
-                    aria-label={`광고 이미지 ${index + 1} 제외`} onClick={() => {
-                      setImages((current) => current.filter((entry) => entry.key !== image.key));
-                      if (image.key === selectedImage) setSelectedImage(null);
-                    }}><X aria-hidden /></button>
-                </div>
-                <div className="site-action-row" data-distribution="between">
-                  <span className="type-caption">노출 순서 {index + 1}/{images.length}</span>
-                  <div className="site-action-row" data-wrap="nowrap">
-                    <button type="button" className="site-button site-button-outline site-button-icon" data-icon-size="compact" disabled={uploadPending || index === 0} onClick={() => moveImage(index, -1)} aria-label={`광고 이미지 ${index + 1} 앞으로`}><ArrowUp aria-hidden /></button>
-                    <button type="button" className="site-button site-button-outline site-button-icon" data-icon-size="compact" disabled={uploadPending || index === images.length - 1} onClick={() => moveImage(index, 1)} aria-label={`광고 이미지 ${index + 1} 뒤로`}><ArrowDown aria-hidden /></button>
+  if (basic) {
+    const pickerId = "menu-popup-image-picker";
+    const fileName = (image: typeof images[number], index: number) => image.imagePath?.split("/").pop() || `광고 이미지 ${index + 1}`;
+    return (
+      <form id="menu-popup-settings-form" action={updateMenuPopupSettingsAction} className="am-form">
+        <fieldset disabled={disabled} className="am-fieldset">
+          <input type="hidden" name="menuId" value={menuId} />
+          <input type="hidden" name="popup_images" value={payload} />
+          {enabled && <input type="hidden" name="popup_enabled" value="on" />}
+          <AmCard title="광고 팝업" help="본인이 촬영했거나 사용 권한이 있는 이미지만 등록할 수 있어요. 긴 이미지는 일부가 잘릴 수 있으니 미리보기에서 확인해 주세요." data-menu-popup-editor=""
+            tools={<SwitchPrimitive.Root aria-label="광고 팝업 표시" className="am-switch" checked={enabled} disabled={disabled} onCheckedChange={setEnabled}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>}>
+            <p className="am-note am-card-lead">손님이 메뉴판을 처음 열 때 등록한 순서대로 넘겨 보여줘요.</p>
+            <div className="am-ad-layout">
+              <div className="am-ad-list">
+                <ImageUploadField
+                  key={selectedImage ?? "add"}
+                  pickerOnly
+                  fileInputId={pickerId}
+                  label={selectedIndex < 0 ? "광고 이미지 추가" : `광고 이미지 ${selectedIndex + 1} 변경`}
+                  menuId={menuId}
+                  target="menu-popup-image-draft"
+                  recordId={String(selectedIndex < 0 ? images.length : selectedIndex)}
+                  disabled={disabled || (isFull && selectedIndex < 0)}
+                  onUploadPendingChange={setUploadPending}
+                  uploadSuccessMessage="광고 이미지를 올렸어요. 저장을 눌러야 적용돼요."
+                  onDraftImageChange={({ imageUrl, imagePath }) => {
+                    if (!imageUrl) return;
+                    const newImage = { key: crypto.randomUUID(), imageUrl, imagePath };
+                    setImages((current) => selectedImage
+                      ? current.map((image) => image.key === selectedImage ? { ...newImage, key: selectedImage } : image)
+                      : current.length < MAX_MENU_POPUP_IMAGES ? [...current, newImage] : current);
+                    setSelectedImage(null);
+                  }}
+                />
+                {images.length > 0 && (
+                  <ol className="am-ad-rows">
+                    {images.map((image, index) => (
+                      <li key={image.key} className="am-ad-row">
+                        <span className="am-ad-num" aria-hidden="true">{index + 1}</span>
+                        <span className="am-ad-thumb">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={image.imageUrl} alt="" />
+                        </span>
+                        <span className="am-ad-name" title={fileName(image, index)}>{fileName(image, index)}</span>
+                        <span className="am-ad-actions">
+                          <button type="button" className="am-btn am-btn-icon am-btn-sm" disabled={uploadPending || index === 0} onClick={() => moveImage(index, -1)} aria-label={`광고 이미지 ${index + 1} 앞으로`}><ArrowUp size={16} aria-hidden /></button>
+                          <button type="button" className="am-btn am-btn-icon am-btn-sm" disabled={uploadPending || index === images.length - 1} onClick={() => moveImage(index, 1)} aria-label={`광고 이미지 ${index + 1} 뒤로`}><ArrowDown size={16} aria-hidden /></button>
+                          <label htmlFor={pickerId} className="am-btn am-btn-sm" aria-disabled={uploadPending || undefined} onClick={() => setSelectedImage(image.key)}>변경</label>
+                          <button type="button" className="am-btn am-btn-icon am-btn-sm" disabled={uploadPending} aria-label={`광고 이미지 ${index + 1} 빼기`} onClick={() => {
+                            setImages((current) => current.filter((entry) => entry.key !== image.key));
+                            if (image.key === selectedImage) setSelectedImage(null);
+                          }}><X size={16} aria-hidden /></button>
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                {!isFull && (
+                  <label htmlFor={pickerId} className="am-ad-add" aria-disabled={uploadPending || disabled || undefined} onClick={() => setSelectedImage(null)}>
+                    {uploadPending ? "올리는 중…" : <>+ 이미지 추가 <span>{images.length}/{MAX_MENU_POPUP_IMAGES}</span></>}
+                  </label>
+                )}
+                {missingImage && <p className="am-warn" role="status">광고 이미지를 한 장 이상 등록해야 손님에게 보여요.</p>}
+              </div>
+              <div className="am-ad-preview" aria-hidden="true">
+                <div className="am-ad-phone">
+                  <div className="am-ad-screen">
+                    <div className="am-ad-menu">{Array.from({ length: 12 }, (_, line) => <i key={line} />)}</div>
+                    {enabled && images[0]?.imageUrl ? <>
+                      <div className="am-ad-dim" />
+                      <div className="am-ad-pop">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={images[0].imageUrl} alt="" />
+                        <span className="am-ad-close">✕</span>
+                        <span className="am-ad-dots">{images.map((image, dot) => <i key={image.key} data-on={dot === 0 || undefined} />)}</span>
+                      </div>
+                    </> : null}
                   </div>
                 </div>
-              </li>
-            ))}
-          </ol>
-        )}
-        <p className="type-caption site-copy-muted">{getImageUploadPolicy("menu-popup-image-draft").label} · 업로드된 이미지는 화면에 맞게 자동 최적화될 수 있습니다.</p>
-        <MenuEditorActionBar>
-          <DirtySubmitButton formId="menu-popup-settings-form" className="site-button site-button-primary" disabled={uploadPending || missingImage}>광고 설정 저장</DirtySubmitButton>
-          <MenuEditorSaveFeedback error={finalSaveError} issues={missingImage ? [{ message: "광고를 사용하려면 이미지를 한 장 이상 등록해 주세요." }] : []} />
-      </MenuEditorActionBar>
-
-      </fieldset>
-    </form>
-  );
+                <span className="am-caption">손님 화면 예시</span>
+              </div>
+            </div>
+            <p className="am-caption">{getImageUploadPolicy("menu-popup-image-draft").label} · 화면에 맞게 자동 최적화될 수 있어요.</p>
+          </AmCard>
+          <MenuEditorActionBar appearance="renewal" countChanges cancelLabel="수정 취소" formId="menu-popup-settings-form">
+            <DirtySubmitButton formId="menu-popup-settings-form" className="am-btn am-btn-primary" data-editor-save-action disabled={uploadPending || missingImage}>저장</DirtySubmitButton>
+            <MenuEditorSaveFeedback error={finalSaveError} issues={missingImage ? [{ message: "광고를 사용하려면 이미지를 한 장 이상 등록해 주세요." }] : []} />
+          </MenuEditorActionBar>
+        </fieldset>
+      </form>
+    );
+  }
 
   return <form id="menu-popup-settings-form" action={updateMenuPopupSettingsAction}>
     <fieldset disabled={disabled} className="space-y-5">
