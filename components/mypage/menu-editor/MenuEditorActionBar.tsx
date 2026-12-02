@@ -180,7 +180,8 @@ export default function MenuEditorActionBar({ children, pending: externalPending
                   </ul>
                 </div>}
               </div>
-            ) : <p className="am-savebar-status" role="status" aria-live="polite">{statusLabel}</p>}
+            ) : !hasError && <p className="am-savebar-status" role="status" aria-live="polite">{statusLabel}</p>}
+            <div className="am-savebar-issues" />
             {workspaceActions && <fieldset className="am-savebar-tools" disabled={pending} aria-label="메뉴판 구성 공통 작업">{workspaceActions}</fieldset>}
           </div>
           <div className="am-savebar-controls">

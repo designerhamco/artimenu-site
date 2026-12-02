@@ -266,7 +266,7 @@
 .am .am-field { display: grid; min-width: 0; gap: 8px; align-content: start; }
 .am .am-label-row { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; }
 .am .am-label { display: inline-flex; min-width: 0; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 500; color: var(--am-ink); }
-.am .am-label > b { color: var(--am-danger); font-weight: 500; }
+.am .am-label b { color: var(--am-danger); font-weight: 500; }
 .am .am-counter { flex: none; font-size: 13px; color: var(--am-subtle); }
 .am .am-label-row .am-label-action { display: flex; align-items: center; gap: 8px; }
 .am .am-input,
@@ -729,6 +729,11 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-tree {
   position: sticky;
   top: calc(var(--site-header-height, 72px) + 28px);
+  /* Taller trees scroll inside the card; the sticky card never runs under the fixed save bar. */
+  max-height: calc(100dvh - var(--site-header-height, 72px) - 28px - var(--menu-editor-action-bar-height, 80px) - 20px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   display: grid;
   gap: 14px;
   min-width: 0;
@@ -786,7 +791,7 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-menu-editor { display: grid; gap: 20px; min-width: 0; max-width: 900px; }
 @media (max-width: 1023px) {
   .am .am-menu-grid { grid-template-columns: 252px minmax(0, 1fr); gap: 16px; }
-  .am .am-tree { position: static; padding: 16px; gap: 12px; }
+  .am .am-tree { position: static; max-height: none; overflow: visible; padding: 16px; gap: 12px; }
   .am .am-tree-title { display: none; }
 }
 @media (max-width: 767px) {
@@ -921,4 +926,26 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 @media (max-width: 639px) {
   .am-savebar .am-savebar-leading { justify-content: space-between; }
   .am-savebar .am-changes-panel { position: fixed; left: 16px; right: 16px; bottom: calc(var(--menu-editor-action-bar-height, 120px) + 8px); width: auto; }
+}
+
+/* ---------- 2026-12-02 polish: ⋯ actions, tree note, save-bar issues, clearance ---------- */
+.am .am-edit-menu { position: relative; display: flex; flex: none; }
+.am .am-edit-more { display: none; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--am-field-line); border-radius: 10px; background: #fff; color: var(--am-ink); cursor: pointer; }
+.am .am-edit-more:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
+.am .am-tree-note { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: 13px; line-height: 1.45; color: var(--am-warn-ink); }
+.am .am-tree-note > svg { flex: none; margin-top: 1px; }
+.am-savebar .am-savebar-issues:empty { display: none; }
+.am-savebar .am-savebar-issue-list { display: grid; gap: 2px; }
+.am-savebar .am-savebar-issue-list > p { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: #c41010; }
+.am-savebar .am-savebar-issue-list > p::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #c41010; }
+.am-savebar .am-savebar-issue-link { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.am-savebar .site-editor-save-feedback[data-portaled] { display: none; }
+.am .am-item-editor { padding-bottom: calc(var(--menu-editor-action-bar-height, 8rem) + 24px); }
+@media (min-width: 1024px) { .am .am-item-editor { padding-bottom: 0; } }
+@media (max-width: 639px) {
+  .am .am-edit-more { display: grid; }
+  .am .am-edit-actions { position: absolute; top: calc(100% + 6px); right: 0; z-index: 5; display: grid; min-width: 160px; gap: 4px; padding: 6px; border: 1px solid var(--am-line); border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgb(21 24 30 / .12); visibility: hidden; }
+  .am .am-edit-actions[data-open] { visibility: visible; }
+  .am .am-edit-actions .site-dialog-overlay, .am .am-edit-actions [role="dialog"] { visibility: visible; }
+  .am .am-edit-actions > .am-btn, .am .am-edit-actions > button { justify-content: flex-start; width: 100%; height: 44px; min-height: 44px; padding: 0 12px; border: 0; }
 }

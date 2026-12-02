@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 export type MenuEditorSaveIssue = { message: string; fieldId?: string; fieldName?: string };
 const NO_ISSUES: readonly MenuEditorSaveIssue[] = [];
@@ -30,6 +31,11 @@ export default function MenuEditorSaveFeedback({ error, issues = NO_ISSUES, form
   const generatedId = useId();
   const id = providedId ?? generatedId;
   const [nativeIssues, setNativeIssues] = useState<NativeIssue[]>([]);
+  // Renewal save bar (2026-12-02): show the issues on the bar's left side, where the status line lives.
+  const [slot, setSlot] = useState<Element | null>(null);
+  useEffect(() => {
+    setSlot(ref.current?.closest(".am-savebar")?.querySelector(".am-savebar-issues") ?? null);
+  }, []);
   const attempted = useRef(false);
 
   useEffect(() => {
@@ -94,10 +100,20 @@ export default function MenuEditorSaveFeedback({ error, issues = NO_ISSUES, form
     return null;
   }
 
-  return <div ref={ref} id={id} hidden={allIssues.length === 0} role="alert" className="site-editor-save-feedback type-body-sm">
-    {allIssues.map(issue => <p key={issue.message}>
-      {issue.fieldId || issue.fieldName || "target" in issue ? <button type="button" className="site-editor-save-error-link"
-        onClick={() => { const target = findTarget(issue); if (target) { target.focus({ preventScroll: true }); target.scrollIntoView({ block: "center", behavior: "instant" }); } }}>{issue.message}</button> : issue.message}
-    </p>)}
-  </div>;
+  function pickIssue(issue: MenuEditorSaveIssue & { target?: Field }) {
+    const target = findTarget(issue);
+    if (target) { target.focus({ preventScroll: true }); target.scrollIntoView({ block: "center", behavior: "instant" }); }
+  }
+  return <>
+    <div ref={ref} id={id} hidden={allIssues.length === 0} role={slot ? undefined : "alert"} data-portaled={slot ? "" : undefined} className="site-editor-save-feedback type-body-sm">
+      {slot ? null : <IssueList issues={allIssues} linkClassName="site-editor-save-error-link" onPick={pickIssue} />}
+    </div>
+    {slot && allIssues.length > 0 && createPortal(<div role="alert" className="am-savebar-issue-list"><IssueList issues={allIssues} linkClassName="am-savebar-issue-link" onPick={pickIssue} /></div>, slot)}
+  </>;
+}
+
+function IssueList({ issues, linkClassName, onPick }: { issues: Array<MenuEditorSaveIssue & { target?: Field }>; linkClassName: string; onPick: (issue: MenuEditorSaveIssue & { target?: Field }) => void }) {
+  return <>{issues.map(issue => <p key={issue.message}>
+    {issue.fieldId || issue.fieldName || issue.target ? <button type="button" className={linkClassName} onClick={() => onPick(issue)}>{issue.message}</button> : issue.message}
+  </p>)}</>;
 }
