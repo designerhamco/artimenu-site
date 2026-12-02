@@ -25,7 +25,6 @@ const viewports = [
 const baseRoutes = [
   "/mypage?tab=menus&menuTab=active",
   "/mypage?tab=menus&menuTab=holding",
-  "/mypage?tab=menus&menuTab=deleted",
   "/mypage?tab=payments&billingTab=history",
   "/mypage?tab=payments&billingTab=ai-credits",
   "/mypage?tab=inquiries",

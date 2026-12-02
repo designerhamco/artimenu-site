@@ -49,6 +49,11 @@ type BusinessSubscriptionRow = {
   cancel_at_period_end: boolean | null;
   current_period_end: string | null;
   next_billing_at: string | null;
+  renewal_failure_started_at: string | null;
+  renewal_grace_ends_at: string | null;
+  renewal_next_retry_at: string | null;
+  renewal_attempt_count: number | null;
+  renewal_failure_kind: string | null;
   created_at: string | null;
 };
 
@@ -117,7 +122,7 @@ export const MENU_SITE_INACTIVE_AI_MESSAGE =
 const PERSONAL_TRIAL_PLAN_TYPES = new Set(["personal_trial", "personal_trial_basic_1month"]);
 const BUSINESS_PLAN_TYPES = new Set(["business_basic", "business_display"]);
 const INACTIVE_STATUSES = new Set(["expired", "archived", "pending_delete", "canceled", "cancelled", "failed", "payment_failed", "past_due"]);
-const PAYMENT_BLOCKED_SUBSCRIPTION_STATUSES = new Set(["failed", "payment_failed", "past_due"]);
+const PAYMENT_BLOCKED_SUBSCRIPTION_STATUSES = new Set(["failed", "payment_failed", "past_due", "needs_action"]);
 const KST_TIME_ZONE = "Asia/Seoul";
 const DAY_MS = 1000 * 60 * 60 * 24;
 
@@ -388,15 +393,21 @@ function buildAccessState(menuSite: MenuSiteRow, entitlements: ServiceEntitlemen
     canConvertToBusiness: false,
     isReadOnly: !hasActiveService,
     isPendingDelete: false,
-    statusLabel: lifecycle.isRenewalProcessing
-      ? "갱신 처리 중"
+    statusLabel: lifecycle.isPaymentGraceActive
+      ? subscription?.renewal_failure_kind === "technical_unknown" || subscription?.renewal_failure_kind === "persistence"
+        ? "결제 상태 확인 중"
+        : "결제수단 확인 필요"
+      : lifecycle.isRenewalProcessing
+        ? "갱신 처리 중"
       : menuSite.status === "published"
         ? "공개중"
         : menuSite.status === "draft"
           ? "작성중"
           : "보관 중",
-    message: lifecycle.isRenewalProcessing
-      ? "자동 결제를 처리 중입니다. 편집과 공개는 계속 이용할 수 있습니다."
+    message: lifecycle.isPaymentGraceActive
+      ? "결제가 완료되지 않았지만 7일 유예 기간에는 편집과 공개를 계속 이용할 수 있습니다. 구독/결제 내역에서 상태를 확인해 주세요."
+      : lifecycle.isRenewalProcessing
+        ? "자동 결제를 처리 중입니다. 편집과 공개는 계속 이용할 수 있습니다."
       : null,
     ctaLabel: null,
     lifecycleState: "active",
@@ -424,7 +435,7 @@ async function listBusinessSubscriptions(menuSiteId: string) {
   const adminSupabase = createAdminClient();
   const { data, error } = await adminSupabase
     .from("business_subscriptions" as never)
-    .select("id, menu_site_id, plan_type, status, cancel_at_period_end, current_period_end, next_billing_at, created_at")
+    .select("id, menu_site_id, plan_type, status, cancel_at_period_end, current_period_end, next_billing_at, renewal_failure_started_at, renewal_grace_ends_at, renewal_next_retry_at, renewal_attempt_count, renewal_failure_kind, created_at")
     .eq("menu_site_id" as never, menuSiteId as never)
     .order("created_at" as never, { ascending: false } as never);
 
@@ -457,7 +468,7 @@ export async function getMenuSiteAccessStatesForMenuSites({
       .order("created_at", { ascending: false }),
     adminSupabase
       .from("business_subscriptions" as never)
-      .select("id, menu_site_id, plan_type, status, cancel_at_period_end, current_period_end, next_billing_at, created_at")
+      .select("id, menu_site_id, plan_type, status, cancel_at_period_end, current_period_end, next_billing_at, renewal_failure_started_at, renewal_grace_ends_at, renewal_next_retry_at, renewal_attempt_count, renewal_failure_kind, created_at")
       .in("menu_site_id" as never, uniqueMenuSiteIds as never)
       .order("created_at" as never, { ascending: false } as never),
   ]);

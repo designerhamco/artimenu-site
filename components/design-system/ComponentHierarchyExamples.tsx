@@ -7,10 +7,9 @@ function WorkExample() {
   return <Tabs purpose="state" defaultValue="active">
     <TabsList size="lg" aria-label="위계 예시 메뉴판 상태">
       <TabsTrigger value="active" count={8}>이용 중</TabsTrigger>
-      <TabsTrigger value="holding" count={0}>만료·보관</TabsTrigger>
-      <TabsTrigger value="ended" count={13}>종료됨</TabsTrigger>
+      <TabsTrigger value="holding" count={0}>복구 가능</TabsTrigger>
     </TabsList>
-    {(["active", "holding", "ended"] as const).map(value => <TabsContent key={value} value={value}>
+    {(["active", "holding"] as const).map(value => <TabsContent key={value} value={value}>
       <ContentPanel>
         <div className="site-action-row" data-distribution="between"><h3 className="type-content-title">메뉴판 설정 예시</h3><Button type="button" size="compact" variant="outline"><Copy />복사 예시</Button></div>
         <label className="site-field-stack"><span className="type-label">메뉴판 이름</span><input className="site-field" defaultValue="우리 매장 메뉴판" /></label>

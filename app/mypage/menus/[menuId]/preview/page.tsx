@@ -86,8 +86,8 @@ function LockedMenuPreview({ menuId, accessState }: { menuId: string; accessStat
   return (
     <main className="site-management-scope site-gutter site-page-spacing-compact min-h-screen bg-white text-zinc-950">
       <section className="mx-auto flex min-h-[70vh] w-full max-w-2xl flex-col justify-center">
-        <Link href="/mypage?tab=menus&menuTab=deleted" className="mb-5 inline-block text-copy font-medium text-zinc-400 hover:text-zinc-950">
-          <ArrowLeft size={16} className="inline-block align-text-bottom" aria-hidden="true" /> 메뉴판 목록으로
+        <Link href="/mypage?tab=payments&billingTab=history" className="mb-5 inline-block text-copy font-medium text-zinc-400 hover:text-zinc-950">
+          <ArrowLeft size={16} className="inline-block align-text-bottom" aria-hidden="true" /> 구독/결제 내역으로
         </Link>
         <div className="site-card p-6 sm:p-8">
           <Badge>미리보기 제한</Badge>
@@ -99,7 +99,7 @@ function LockedMenuPreview({ menuId, accessState }: { menuId: string; accessStat
                 구독을 시작하고 복구
               </Link>
             ) : null}
-            <Link href="/mypage?tab=payments&billingTab=deleted" className="site-button site-button-outline">
+            <Link href="/mypage?tab=payments&billingTab=history" className="site-button site-button-outline">
               구독/결제 상태 확인
             </Link>
           </div>

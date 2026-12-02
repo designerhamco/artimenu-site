@@ -346,6 +346,13 @@ export type Database = {
           plan_type: string
           portone_payment_id: string | null
           product_key: string
+          renewal_attempt_count: number
+          renewal_failure_kind: string | null
+          renewal_failure_started_at: string | null
+          renewal_grace_ends_at: string | null
+          renewal_last_attempt_at: string | null
+          renewal_last_error_code: string | null
+          renewal_next_retry_at: string | null
           status: string
           trial_ends_at: string | null
           trial_started_at: string | null
@@ -375,6 +382,13 @@ export type Database = {
           plan_type?: string
           portone_payment_id?: string | null
           product_key: string
+          renewal_attempt_count?: number
+          renewal_failure_kind?: string | null
+          renewal_failure_started_at?: string | null
+          renewal_grace_ends_at?: string | null
+          renewal_last_attempt_at?: string | null
+          renewal_last_error_code?: string | null
+          renewal_next_retry_at?: string | null
           status?: string
           trial_ends_at?: string | null
           trial_started_at?: string | null
@@ -404,6 +418,13 @@ export type Database = {
           plan_type?: string
           portone_payment_id?: string | null
           product_key?: string
+          renewal_attempt_count?: number
+          renewal_failure_kind?: string | null
+          renewal_failure_started_at?: string | null
+          renewal_grace_ends_at?: string | null
+          renewal_last_attempt_at?: string | null
+          renewal_last_error_code?: string | null
+          renewal_next_retry_at?: string | null
           status?: string
           trial_ends_at?: string | null
           trial_started_at?: string | null
@@ -3803,6 +3824,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      finalize_paid_subscription_renewal: {
+        Args: {
+          p_subscription_id: string
+          p_payment_id: string
+          p_amount: number
+          p_period_start: string
+          p_period_end: string
+          p_order_name: string
+          p_payment: Json
+        }
+        Returns: Json
+      }
+      start_subscription_payment_issue_retention: {
+        Args: {
+          p_subscription_id: string
+          p_restriction_started_at: string
+          p_data_retention_until: string
+        }
+        Returns: Json
+      }
       get_ai_support_account_quota: {
         Args: {
           p_account_id: string

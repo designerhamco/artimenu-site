@@ -233,3 +233,60 @@ test("routes payment failures to review before retention or deletion labels", ()
     now: NOW,
   }), "needs_review");
 });
+
+test("keeps service usable for seven days after a confirmed renewal failure", () => {
+  const state = resolveServiceLifecycle({
+    entitlement: {
+      status: "active",
+      access_expires_at: "2026-08-17T03:00:00.000Z",
+    },
+    subscription: {
+      status: "past_due",
+      plan_type: "business_basic",
+      current_period_end: "2026-08-17T03:00:00.000Z",
+      renewal_grace_ends_at: "2026-08-24T03:00:00.000Z",
+      renewal_attempt_count: 1,
+      renewal_failure_kind: "soft_decline",
+    },
+    now: NOW,
+  });
+
+  assert.equal(state.isPaymentGraceActive, true);
+  assert.equal(state.hasPaymentWarning, true);
+  assert.equal(state.hasPaymentIssue, false);
+  assert.equal(state.hasCurrentAccess, true);
+  assert.equal(getServiceLifecycleBucket({
+    entitlement: { status: "active", access_expires_at: "2026-08-17T03:00:00.000Z" },
+    subscription: {
+      status: "past_due",
+      current_period_end: "2026-08-17T03:00:00.000Z",
+      renewal_grace_ends_at: "2026-08-24T03:00:00.000Z",
+    },
+    now: NOW,
+  }), "active");
+});
+
+test("blocks service after the payment grace ends", () => {
+  const state = resolveServiceLifecycle({
+    entitlement: { status: "active", access_expires_at: "2026-08-10T03:00:00.000Z" },
+    subscription: {
+      status: "past_due",
+      current_period_end: "2026-08-10T03:00:00.000Z",
+      renewal_grace_ends_at: "2026-08-17T03:00:00.000Z",
+    },
+    now: NOW,
+  });
+
+  assert.equal(state.isPaymentGraceExpired, true);
+  assert.equal(state.hasPaymentIssue, true);
+  assert.equal(state.hasCurrentAccess, false);
+  assert.equal(getServiceLifecycleBucket({
+    entitlement: { status: "active", access_expires_at: "2026-08-10T03:00:00.000Z" },
+    subscription: {
+      status: "past_due",
+      current_period_end: "2026-08-10T03:00:00.000Z",
+      renewal_grace_ends_at: "2026-08-17T03:00:00.000Z",
+    },
+    now: NOW,
+  }), "needs_review");
+});

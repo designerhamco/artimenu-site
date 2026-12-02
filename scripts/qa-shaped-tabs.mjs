@@ -96,7 +96,7 @@ try {
     const stateList = page.getByRole("tablist", { name: "상태값 변경 예시" });
     await expect(stateList).toHaveAttribute("data-purpose", "state");
     await expect(stateList).toHaveClass(/site-tabs-outline/);
-    await stateList.getByRole("tab", { name: /^만료·보관/ }).click();
+    await stateList.getByRole("tab", { name: /^복구 가능/ }).click();
     await page.mouse.move(0, 0);
     const activeState = stateList.getByRole("tab", { selected: true });
     await expect(activeState).toHaveCSS("background-color", "rgb(21, 24, 30)");

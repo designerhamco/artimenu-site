@@ -50,7 +50,7 @@ async function cancelBusinessSubscriptions({
     .from("business_subscriptions" as never)
     .update(updatePayload as never)
     .eq("user_id" as never, userId as never)
-    .in("status" as never, ["pending", "active", "past_due"] as never);
+    .in("status" as never, ["pending", "active", "past_due", "payment_failed", "needs_action"] as never);
 
   if (!error) return;
 
@@ -62,7 +62,7 @@ async function cancelBusinessSubscriptions({
     .from("business_subscriptions" as never)
     .update(({ status: "canceled", next_billing_at: null }) as never)
     .eq("user_id" as never, userId as never)
-    .in("status" as never, ["pending", "active", "past_due"] as never);
+    .in("status" as never, ["pending", "active", "past_due", "payment_failed", "needs_action"] as never);
 
   if (fallbackError) {
     throw new Error(`구독 자동갱신 중단 실패: ${fallbackError.message}`);

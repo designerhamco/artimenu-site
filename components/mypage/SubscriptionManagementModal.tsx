@@ -146,7 +146,7 @@ export default function SubscriptionManagementModal({
     setRefundConfirmState(initialRefundConfirmState);
     setRefundReason("");
     if (defaultOpen) {
-      router.replace("/mypage?tab=payments&billingTab=active", { scroll: false });
+      router.replace("/mypage?tab=payments&billingTab=history", { scroll: false });
     }
   }
 
