@@ -2343,7 +2343,9 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
 
   // Renewed Basic tabs drop the shared management scope entirely (its type roles and tabular numerals
   // override the canvas); tabs not yet renewed keep it until they move to components/renewal.
-  const renewedEditorTab = useBasicEditorLayout;
+  // Display (2026-12-02): tabs move into the renewal shell one by one; 기본 정보 first, the rest keep the old layout.
+  const isDisplayEditor = site.template_key === "display_menu_a";
+  const renewedEditorTab = useBasicEditorLayout || (isDisplayEditor && activeTab === "basic");
   const renewedAdsTab = activeTab === "advertising" && site.template_key !== "display_menu_a";
   const renewedFormTab = activeTab === "basic" || activeTab === "cover" || activeTab === "design" || renewedAdsTab || activeTab === "localization" || activeTab === "publish";
   // Only 메뉴판 구성 needs the extra width, so only it folds the step card into the rail.
@@ -3057,13 +3059,13 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     <AmEditorShell
       name={site.name}
       status={{ label: headerStatusLabel, tone: headerStatusTone }}
-      meta={`베이직 · ${templateDisplayName}${staffRoleLabel ? ` · 직원 · ${staffRoleLabel}` : ""}`}
+      meta={`${isDisplayEditor ? "디스플레이" : "베이직"} · ${templateDisplayName}${staffRoleLabel ? ` · 직원 · ${staffRoleLabel}` : ""}`}
       address={publicUrl}
       copyButton={<PublicAddressCopyButton url={publicUrl} appearance="renewal" />}
       preview={canPreview ? { href: previewUrl } : { disabledReason: "미리보기를 사용할 수 없는 상태입니다." }}
       publicMenu={canViewPublic ? { href: publicUrl } : { disabledReason: "공개 중인 활성 메뉴판에서만 사용할 수 있습니다." }}
       qr={canViewPublic && canDownloadQr ? { href: qrDownloadUrl } : canViewPublic ? null : { disabledReason: "공개 중인 메뉴판에서만 QR을 다운로드할 수 있습니다." }}
-      importMenu={accessContext.isOwner && site.status === "draft" && !isReadOnly ? { href: `/mypage/menus/${site.id}/import` } : accessContext.isOwner ? { disabledReason: "편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있습니다." } : null}
+      importMenu={isDisplayEditor ? null : accessContext.isOwner && site.status === "draft" && !isReadOnly ? { href: `/mypage/menus/${site.id}/import` } : accessContext.isOwner ? { disabledReason: "편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있습니다." } : null}
       credit={accessContext.isOwner && accessState?.canUseAi ? (
         <AiCreditRechargePanel
           menuSiteId={site.id}
@@ -3111,7 +3113,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   return (
     <>
       <OfficialSiteNavbar />
-      <main className={renewedEditorTab ? "site-editor-workspace min-h-screen am am-editor" : `site-management-scope site-page-spacing-compact site-editor-workspace min-h-screen text-zinc-950${useBasicEditorLayout ? " am am-editor" : ""}`} data-editor-layout="workspace" data-page-canvas={useBasicEditorLayout ? "muted" : undefined}>
+      <main className={renewedEditorTab ? "site-editor-workspace min-h-screen am am-editor" : `site-management-scope site-page-spacing-compact site-editor-workspace min-h-screen text-zinc-950${useBasicEditorLayout ? " am am-editor" : ""}`} data-editor-layout="workspace" data-page-canvas={renewedEditorTab ? "muted" : undefined}>
         <MenuEditorScrollRestoration menuId={menuId} />
         <MenuEditorToastBridge message={bannerMessage} error={finalSaveError} description={saveToastDescription} />
         <div className="site-container">
