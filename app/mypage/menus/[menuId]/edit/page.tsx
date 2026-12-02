@@ -3059,7 +3059,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     <AmEditorShell
       name={site.name}
       status={{ label: headerStatusLabel, tone: headerStatusTone }}
-      meta={`${isDisplayEditor ? "디스플레이" : "베이직"} · ${templateDisplayName}${staffRoleLabel ? ` · 직원 · ${staffRoleLabel}` : ""}`}
+      meta={`${isDisplayEditor ? "디스플레이" : "베이직"} · ${templateDisplayName.replace(/^디스플레이\s*\/\s*/, "")}${staffRoleLabel ? ` · 직원 · ${staffRoleLabel}` : ""}`}
       address={publicUrl}
       copyButton={<PublicAddressCopyButton url={publicUrl} appearance="renewal" />}
       preview={canPreview ? { href: previewUrl } : { disabledReason: "미리보기를 사용할 수 없는 상태입니다." }}
