@@ -126,6 +126,9 @@ export default function MenuPreviewDeviceFrame(
   const isTemplatePreview = typeof props.templateKey === "string";
   const templateKey = props.templateKey ?? props.menuTemplateKey;
   const isDisplayPreview = isTemplatePreview && templateKey === "display_menu_a";
+  // Saved Display 디자인 편집 (2026-12-03): same page controls and Display options; every value lives in the draft.
+  const isDisplayEditor = !isTemplatePreview && templateKey === "display_menu_a" && Boolean(designEditor);
+  const showsDisplayControls = isDisplayPreview || isDisplayEditor;
   const designParam = props.menuId ? props.menuDesignId : (query as TemplatePreviewQuery).design;
   const defaultDesign = templateKey ? getDefaultDesignReview(Array.isArray(designParam) ? designParam[0] : designParam, templateKey) : undefined;
   const supportsTabletOrientation = shouldUseMenuPreviewDeviceFrame(templateKey);
@@ -153,6 +156,8 @@ export default function MenuPreviewDeviceFrame(
   if (isTemplatePreview && legacyRatio && !initialDesign.albumImageRatio) initialDesign.albumImageRatio = legacyRatio;
   const [previewDesign, setDesignOptions] = useOptimistic(initialDesign);
   const [editorDraft, setEditorDraft] = useState(designEditor?.initialDraft ?? {});
+  // Display editor: a design change reloads the frame; reopen it on the page the owner was looking at.
+  const [editorDisplayPage, setEditorDisplayPage] = useState<number>();
   const designOptions = designEditor ? editorDraft : previewDesign;
   const serializedEditorDraft = designEditor ? serializePreviewDesign({
     ...editorDraft,
@@ -229,7 +234,7 @@ export default function MenuPreviewDeviceFrame(
   };
   const layoutMode = normalizePcTabletLayoutMode(Array.isArray(query.layoutMode) ? query.layoutMode[0] : query.layoutMode, templateKey);
   const frame = getMenuPreviewFrame(device, orientation);
-  const previewLabel = isDisplayPreview ? "디스플레이" : frame.label;
+  const previewLabel = showsDisplayControls ? "디스플레이" : frame.label;
   const fittedFrame = fitMenuPreviewFrame({ ...canvasSize, device }, frame);
   const orientationLabel =
     device === "tablet" ? MENU_PREVIEW_ORIENTATIONS[orientation] : null;
@@ -260,7 +265,7 @@ export default function MenuPreviewDeviceFrame(
     }
 
     if (typeof props.menuId === "string") {
-      return buildMenuPreviewUrl(props.menuId, nextQuery as MenuPreviewQuery, {
+      return buildMenuPreviewUrl(props.menuId, (isDisplayEditor && options.embedded && editorDisplayPage ? { ...nextQuery, page: String(editorDisplayPage) } : nextQuery) as MenuPreviewQuery, {
         ...options,
         designEditor: Boolean(designEditor),
         designReset: designEditor?.reset,
@@ -303,6 +308,7 @@ export default function MenuPreviewDeviceFrame(
     if (!hasDisplayOptions) return;
     if (serializePreviewDesign(next) === serializePreviewDesign(designOptions)) return;
     if (designEditor) {
+      if (isDisplayEditor && displayNavigation.page) setEditorDisplayPage(displayNavigation.page);
       setEditorDraft(next);
       return;
     }
@@ -357,7 +363,7 @@ export default function MenuPreviewDeviceFrame(
                 닫기
               </Link>
             )}
-            {isDisplayPreview ? <nav aria-label="디스플레이 페이지 이동" className={`${styles.displayPages} flex min-w-0 flex-1 items-center justify-center`}>
+            {showsDisplayControls ? <nav aria-label="디스플레이 페이지 이동" className={`${styles.displayPages} flex min-w-0 flex-1 items-center justify-center`}>
               <button type="button" className="site-preview-control" aria-label="이전 페이지" title="이전 페이지" tabIndex={showToolbar ? undefined : -1} disabled={!displayNavigation.ready || displayNavigation.page <= 1 || isPending} onClick={() => displayNavigation.select(displayNavigation.page - 1)}><ChevronLeft className="h-4 w-4" aria-hidden="true" /><span className="hidden min-[640px]:inline">이전 페이지</span></button>
               <span role="status" aria-live="polite" aria-label={`전체 ${props.displayPages?.length ?? 0}페이지 중 ${displayNavigation.page}페이지`} className="type-caption tabular-nums" data-display-page-count="">{displayNavigation.page} / {props.displayPages?.length ?? 0}</span>
               <button type="button" className="site-preview-control" aria-label="다음 페이지" title="다음 페이지" tabIndex={showToolbar ? undefined : -1} disabled={!displayNavigation.ready || displayNavigation.page >= (props.displayPages?.length ?? 0) || isPending} onClick={() => displayNavigation.select(displayNavigation.page + 1)}><span className="hidden min-[640px]:inline">다음 페이지</span><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>
@@ -445,7 +451,7 @@ export default function MenuPreviewDeviceFrame(
             onClick={() => setIsToolbarOpen((open) => !open)}
             aria-expanded={showToolbar}
             aria-label={
-              isDisplayPreview ? (showToolbar ? "디스플레이 도구 닫기" : "디스플레이 도구 열기") : showToolbar ? "기기 선택 도구 닫기" : "기기 선택 도구 열기"
+              showsDisplayControls ? (showToolbar ? "디스플레이 도구 닫기" : "디스플레이 도구 열기") : showToolbar ? "기기 선택 도구 닫기" : "기기 선택 도구 열기"
             }
             className="site-icon-control site-preview-control site-preview-toolbar-toggle"
             data-icon-appearance="bare"
@@ -460,7 +466,7 @@ export default function MenuPreviewDeviceFrame(
         {hasDisplayOptions && templateKey ? <MenuPreviewOptionsPanel device={device} designOnly={Boolean(designEditor)} open={areDisplayOptionsOpen} onToggle={() => setDisplayOptionsOpenOverride(!areDisplayOptionsOpen)} tab={optionsTab} onTabChange={changeOptionsTab}
           patternBandsAvailable={patternBandsAvailable} groups={displayGroups} values={displayOptions} onFeatureChange={changeDisplayOption} onFeatureReset={resetDisplayOptions} canResetFeatures={canResetFeatures} pending={isPending} templateKey={templateKey} defaults={props.previewDesignDefaults} renderedDesign={renderedDesign} design={designOptions} onDesignChange={changeDesign} alignmentDisabled={device !== "mobile" && hasFixedHeaderAlignment(templateKey, { menu_design_id: defaultDesign?.id })} album={defaultDesign?.itemLayout === "album"}
           featureContent={isDisplayPreview && props.displayPages?.[displayNavigation.page - 1]?.split ? <label className="site-field-stack type-label"><span>이미지 위치</span><select className="site-field" aria-label="디스플레이 이미지 위치" value={templateQuery.displayImagePosition === "right" ? "right" : "left"} disabled={isPending} onChange={event => changeDisplayQuery({ displayImagePosition: event.target.value })}><option value="left">왼쪽</option><option value="right">오른쪽</option></select></label> : undefined}
-          designContent={isDisplayPreview && props.previewDesignDefaults ? <DisplayPreviewOptions value={designOptions} defaults={props.previewDesignDefaults} scale={fontSizeScale} pending={isPending} onChange={changeDesign} onScaleChange={scale => changeDisplayQuery({ fontSizeScale: scale })} onReset={() => changeDisplayQuery({ designPreview: undefined, fontSizeScale: undefined })} /> : undefined} /> : null}
+          designContent={showsDisplayControls && props.previewDesignDefaults ? <DisplayPreviewOptions editor={isDisplayEditor} value={designOptions} defaults={props.previewDesignDefaults} scale={fontSizeScale} pending={isPending} onChange={changeDesign} onScaleChange={scale => changeDisplayQuery({ fontSizeScale: scale })} onReset={() => isDisplayEditor ? changeDesign({}) : changeDisplayQuery({ designPreview: undefined, fontSizeScale: undefined })} /> : undefined} /> : null}
       </div>
 
       <section className={styles.stage} data-preview-stage=""

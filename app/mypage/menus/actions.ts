@@ -2948,8 +2948,8 @@ export async function updateDesignSettingsAction(formData: FormData) {
   const previewDraft = serializePreviewDesign(readPreviewDesign(getString(formData, "basic_design_draft")));
   const isBasicEditor = formData.get("basic_design_editor") === "1";
   const resetDesign = isBasicEditor && formData.get("basic_design_reset") === "1";
-  if ((previewDraft || isBasicEditor) && !isTemplateSupportedForService(menuSite.template_key, "basic")) {
-    redirectToTabEditWithError(menuId, "design", "이 메뉴판은 베이직 디자인 편집을 지원하지 않습니다.");
+  if ((previewDraft || isBasicEditor) && !isTemplateSupportedForService(menuSite.template_key, "basic") && menuSite.template_key !== "display_menu_a") {
+    redirectToTabEditWithError(menuId, "design", "이 메뉴판은 디자인 편집을 지원하지 않습니다.");
   }
   const fail = (message: string): never => {
     if (!previewDraft && !resetDesign) redirectToTabEditWithError(menuId, "design", message);
