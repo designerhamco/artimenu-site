@@ -65,7 +65,12 @@ export default function AmRail({ steps, preview, publicMenu, qr, children }: {
         <RailIcon action={publicMenu} label="공개 메뉴판 (새 창)"><Globe size={20} aria-hidden="true" /></RailIcon>
         <RailIcon action={qr} label="QR 다운로드" download><QrCode size={20} aria-hidden="true" /></RailIcon>
       </nav>
-      {open && <div ref={panelRef} className="am-rail-panel">{children}</div>}
+      {open && <div ref={panelRef} className="am-rail-panel" role="dialog" aria-label="편집 단계">
+        <button type="button" className="am-rail-collapse" aria-label="단계 메뉴 접기" onClick={() => { setOpen(false); toggleRef.current?.focus(); }}>
+          <ChevronsLeft size={20} aria-hidden="true" />접기
+        </button>
+        {children}
+      </div>}
     </div>
   );
 }

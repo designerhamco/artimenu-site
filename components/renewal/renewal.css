@@ -570,6 +570,10 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-side {
   position: sticky;
   top: calc(var(--site-header-height, 72px) + 28px);
+  max-height: calc(100dvh - var(--site-header-height, 72px) - 28px - var(--menu-editor-action-bar-height, 80px) - 20px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   display: grid;
   gap: 16px;
   padding: 20px;
@@ -635,8 +639,12 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-rail-step[aria-disabled="true"] { color: var(--am-faint); }
 .am .am-rail-step[data-label]:hover::after, .am .am-rail-step[data-label]:focus-visible::after { content: attr(data-label); position: absolute; left: 52px; top: 50%; transform: translateY(-50%); padding: 6px 10px; border-radius: 8px; background: var(--am-ink); color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; pointer-events: none; }
 .am :is(.am-rail-toggle, .am-rail-icon, .am-rail-step):focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
-.am .am-rail-panel { position: absolute; left: 0; top: 0; width: 280px; }
-.am .am-rail-panel > .am-side { position: static; box-shadow: 0 12px 32px rgb(21 24 30 / .12); }
+/* The open panel covers the rail, so it carries its own 접기 button and scrolls above the fixed save bar. */
+.am .am-rail-panel { position: absolute; left: 0; top: 0; display: grid; gap: 8px; width: 280px; max-height: calc(100dvh - var(--site-header-height, 72px) - 28px - var(--menu-editor-action-bar-height, 80px) - 20px); overflow-y: auto; overscroll-behavior: contain; padding: 8px; border-radius: 20px; background: #fff; box-shadow: 0 12px 32px rgb(21 24 30 / .12); box-sizing: border-box; scrollbar-width: thin; }
+.am .am-rail-collapse { display: inline-flex; align-items: center; justify-self: start; gap: 6px; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--am-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.am .am-rail-collapse:hover { background: var(--am-canvas); }
+.am .am-rail-collapse:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
+.am .am-rail-panel > .am-side { position: static; max-height: none; overflow: visible; box-shadow: none; }
 
 /* Tablet/phone step bar (hidden on PC) */
 .am .am-stepbar { display: none; }
@@ -663,7 +671,7 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
   .am .am-stepbar-tab[aria-current="step"] .am-stepbar-num { background: var(--am-ink); color: #fff; }
   .am .am-stepbar-tab[aria-disabled="true"] { color: var(--am-faint); }
   .am .am-stepbar-compact { display: none; }
-  .am .am-side { position: static; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 16px 20px; }
+  .am .am-side { position: static; max-height: none; overflow: visible; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 16px 20px; }
   .am .am-side .am-steps-nav { display: none; }
   .am .am-side-identity { gap: 4px; }
   .am .am-side-address { display: none; }
