@@ -1,5 +1,7 @@
 "use client";
 
+import { Sparkles } from "@/app/components/ui/site-icon";
+
 import { getDiningTemplateFeatures } from "@/lib/dining-product-tiers";
 import {
   artimenuSessionStorageKeys,
@@ -4363,7 +4365,7 @@ function MenuItemForm({
                       작성 중...
                     </>
                   ) : (
-                    "AI 설명 작성 · 1크레딧"
+                    <>{basicEditor && <Sparkles size={16} aria-hidden="true" />}AI 설명 작성 · 1크레딧</>
                   )}
                 </button>
               </div>
@@ -9168,6 +9170,7 @@ export default function MenuManagementSection({
       disabled={localAiMenuCleanupUsage.used >= localAiMenuCleanupUsage.limit}
       className={basicEditor ? "site-button site-button-ai site-button-compact" : "site-button site-button-outline"}
     >
+      {basicEditor && <Sparkles size={16} aria-hidden="true" />}
       AI 메뉴 정리 · 3크레딧
     </button>
   );

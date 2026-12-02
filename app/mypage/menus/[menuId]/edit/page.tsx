@@ -2251,7 +2251,9 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
 
   // Renewed Basic tabs drop the shared management scope entirely (its type roles and tabular numerals
   // override the canvas); tabs not yet renewed keep it until they move to components/renewal.
-  const renewedEditorTab = useBasicEditorLayout && (activeTab === "basic" || activeTab === "cover");
+  const renewedEditorTab = useBasicEditorLayout;
+  const renewedFormTab = activeTab === "basic" || activeTab === "cover";
+  const renewedWideTab = activeTab === "menu" || activeTab === "design";
   const editorNotices = (
     <>
         {!accessContext.isOwner && (
@@ -2322,159 +2324,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     />
   );
 
-  const renewedStepIndex = visibleEditorTabs.findIndex((item) => item.key === activeTab);
-  const renewedNextStep = renewedStepIndex >= 0 ? visibleEditorTabs.slice(renewedStepIndex + 1).find((item) => !item.disabledReason) : undefined;
-  const renewedShell = renewedEditorTab ? (
-    <AmEditorShell
-      name={site.name}
-      status={{ label: headerStatusLabel, tone: headerStatusTone }}
-      meta={`베이직 · ${templateDisplayName}${staffRoleLabel ? ` · 직원 · ${staffRoleLabel}` : ""}`}
-      address={publicUrl}
-      copyButton={<PublicAddressCopyButton url={publicUrl} appearance="renewal" />}
-      preview={canPreview ? { href: previewUrl } : { disabledReason: "미리보기를 사용할 수 없는 상태입니다." }}
-      publicMenu={canViewPublic ? { href: publicUrl } : { disabledReason: "공개 중인 활성 메뉴판에서만 사용할 수 있습니다." }}
-      qr={canViewPublic && canDownloadQr ? { href: qrDownloadUrl } : canViewPublic ? null : { disabledReason: "공개 중인 메뉴판에서만 QR을 다운로드할 수 있습니다." }}
-      importMenu={accessContext.isOwner && site.status === "draft" && !isReadOnly ? { href: `/mypage/menus/${site.id}/import` } : accessContext.isOwner ? { disabledReason: "편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있습니다." } : null}
-      credit={accessContext.isOwner && accessState?.canUseAi ? (
-        <AiCreditRechargePanel
-          menuSiteId={site.id}
-          menuName={site.name}
-          userId={user.id}
-          userEmail={user.email}
-          storeId={portOneConfig.storeId ?? undefined}
-          channelKey={portOneConfig.channelKey ?? undefined}
-          initialBalance={aiCreditBalance}
-          link
-        />
-      ) : undefined}
-      notices={editorNotices}
-      steps={visibleEditorTabs.map((item) => ({
-        label: item.status === "todo" ? `${item.label} (준비 중)` : item.label,
-        href: `/mypage/menus/${menuId}/edit?tab=${item.key}`,
-        active: activeTab === item.key,
-        disabledReason: item.disabledReason,
-      }))}
-      next={renewedNextStep ? { label: renewedNextStep.label, href: `/mypage/menus/${menuId}/edit?tab=${renewedNextStep.key}` } : undefined}
-    >
-      <div className={isReadOnly ? "pointer-events-none opacity-60" : undefined} aria-disabled={isReadOnly || undefined}>
-        {activeTab === "basic" ? basicInfoForm : basicCoverForm}
-      </div>
-    </AmEditorShell>
-  ) : null;
-
-  return (
-    <>
-      <OfficialSiteNavbar />
-      <main className={renewedEditorTab ? "site-editor-workspace min-h-screen am am-editor" : `site-management-scope site-page-spacing-compact site-editor-workspace min-h-screen text-zinc-950${useBasicEditorLayout ? " am am-editor" : ""}`} data-editor-layout="workspace" data-page-canvas={useBasicEditorLayout ? "muted" : undefined}>
-        <MenuEditorScrollRestoration menuId={menuId} />
-        <MenuEditorToastBridge message={bannerMessage} error={finalSaveError} description={saveToastDescription} />
-        <div className="site-container">
-        {renewedEditorTab ? (
-          <CafeAStarterResetProvider menuId={site.id}>{renewedShell}</CafeAStarterResetProvider>
-        ) : (<>
-        {useBasicEditorLayout ? basicEditorHeader : (
-        <header className="site-editor-workspace-header site-stack-block">
-          <SiteBreadcrumb items={[{ label: "마이페이지", href: "/mypage" }, { label: "내 메뉴판", href: "/mypage?tab=menus" }, { label: "메뉴판 편집" }]} />
-          <div className="site-editor-summary">
-            <div className="site-editor-summary-identity site-stack-copy">
-              <div className="site-action-row site-editor-status">
-                {editorTitle}
-                <Badge>
-                  {headerStatusLabel}
-                </Badge>
-                <Badge>{useBasicEditorLayout ? "베이직" : templateTypeLabel}</Badge>
-                {staffRoleLabel ? (
-                  <Badge>직원 · {staffRoleLabel}</Badge>
-                ) : null}
-                {!useBasicEditorLayout && editorTemplateLabel}
-              </div>
-              {useBasicEditorLayout && editorTemplateLabel}
-              <p className="type-body-sm site-editor-public-address">
-                <span>{publicUrl}</span>
-                <HelpTooltip label="공개 주소 도움말">손님이 공개 메뉴판을 볼 때 사용하는 주소입니다.</HelpTooltip>
-              </p>
-            </div>
-            {useBasicEditorLayout && accessContext.isOwner && accessState?.canUseAi && (
-              <div className="site-basic-editor-credit">
-                <AiCreditRechargePanel
-                  menuSiteId={site.id}
-                  menuName={site.name}
-                  userId={user.id}
-                  userEmail={user.email}
-                  storeId={portOneConfig.storeId ?? undefined}
-                  channelKey={portOneConfig.channelKey ?? undefined}
-                  initialBalance={aiCreditBalance}
-                  inline
-                />
-              </div>
-            )}
-            <div className="site-editor-summary-shortcuts">
-              <div className="site-editor-header-actions">
-                {accessContext.isOwner && site.status === "draft" && !isReadOnly ? (
-                  <Link
-                    href={`/mypage/menus/${site.id}/import`}
-                    className="site-button site-button-secondary"
-                  >
-                    메뉴 가져오기·연결
-                  </Link>
-                ) : useBasicEditorLayout && accessContext.isOwner ? (
-                  <button type="button" disabled className="site-button site-button-secondary" title="편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있습니다.">
-                    메뉴 가져오기·연결
-                  </button>
-                ) : null}
-                {canPreview ? (
-                  <Link
-                    href={previewUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="site-button site-button-primary"
-                  >
-                    미리보기
-                  </Link>
-                ) : (
-                  <button type="button" disabled className="site-button site-button-primary">
-                    미리보기
-                  </button>
-                )}
-                {canViewPublic ? (
-                  <>
-                    <Link
-                      href={publicUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="site-button site-button-outline"
-                    >
-                      공개 메뉴판 보기
-                    </Link>
-                    {canDownloadQr ? (
-                      <a
-                        href={qrDownloadUrl}
-                        download
-                        className="site-button site-button-outline"
-                      >
-                        QR 다운로드
-                      </a>
-                    ) : null}
-                  </>
-                ) : (
-                  <>
-                    <button type="button" disabled title="공개 중인 활성 메뉴판에서만 사용할 수 있습니다." className="site-button site-button-outline">
-                      공개 메뉴판 보기
-                    </button>
-                    <button type="button" disabled title="공개 중인 메뉴판에서만 QR을 다운로드할 수 있습니다." className="site-button site-button-outline">
-                      QR 다운로드
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-        </header>
-        )}
-
-        {!useBasicEditorLayout && editorNotices}
-
-        <CafeAStarterResetProvider menuId={site.id}>
+  const legacySections = (
         <div className="site-editor-sections" data-editor-layout="workspace">
         {!useBasicEditorLayout && <MenuEditorNavigation menuId={menuId} activeTab={activeTab} tabs={visibleEditorTabs} />}
 
@@ -3102,6 +2952,168 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
             )}
         </div>
         </div>
+  );
+
+  const renewedStepIndex = visibleEditorTabs.findIndex((item) => item.key === activeTab);
+  const renewedNextStep = renewedStepIndex >= 0 ? visibleEditorTabs.slice(renewedStepIndex + 1).find((item) => !item.disabledReason) : undefined;
+  const renewedShell = renewedEditorTab ? (
+    <AmEditorShell
+      name={site.name}
+      status={{ label: headerStatusLabel, tone: headerStatusTone }}
+      meta={`베이직 · ${templateDisplayName}${staffRoleLabel ? ` · 직원 · ${staffRoleLabel}` : ""}`}
+      address={publicUrl}
+      copyButton={<PublicAddressCopyButton url={publicUrl} appearance="renewal" />}
+      preview={canPreview ? { href: previewUrl } : { disabledReason: "미리보기를 사용할 수 없는 상태입니다." }}
+      publicMenu={canViewPublic ? { href: publicUrl } : { disabledReason: "공개 중인 활성 메뉴판에서만 사용할 수 있습니다." }}
+      qr={canViewPublic && canDownloadQr ? { href: qrDownloadUrl } : canViewPublic ? null : { disabledReason: "공개 중인 메뉴판에서만 QR을 다운로드할 수 있습니다." }}
+      importMenu={accessContext.isOwner && site.status === "draft" && !isReadOnly ? { href: `/mypage/menus/${site.id}/import` } : accessContext.isOwner ? { disabledReason: "편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있습니다." } : null}
+      credit={accessContext.isOwner && accessState?.canUseAi ? (
+        <AiCreditRechargePanel
+          menuSiteId={site.id}
+          menuName={site.name}
+          userId={user.id}
+          userEmail={user.email}
+          storeId={portOneConfig.storeId ?? undefined}
+          channelKey={portOneConfig.channelKey ?? undefined}
+          initialBalance={aiCreditBalance}
+          link
+        />
+      ) : undefined}
+      notices={editorNotices}
+      steps={visibleEditorTabs.map((item) => ({
+        label: item.status === "todo" ? `${item.label} (준비 중)` : item.label,
+        href: `/mypage/menus/${menuId}/edit?tab=${item.key}`,
+        active: activeTab === item.key,
+        disabledReason: item.disabledReason,
+      }))}
+      wide={renewedWideTab}
+      next={renewedNextStep ? { label: renewedNextStep.label, href: `/mypage/menus/${menuId}/edit?tab=${renewedNextStep.key}` } : undefined}
+    >
+      {renewedFormTab ? (
+        <div className={isReadOnly ? "pointer-events-none opacity-60" : undefined} aria-disabled={isReadOnly || undefined}>
+          {activeTab === "basic" ? basicInfoForm : basicCoverForm}
+        </div>
+      ) : (
+        // Tabs not yet rebuilt with components/renewal keep their shared management styling inside the shell.
+        <div className="site-management-scope am-legacy">{legacySections}</div>
+      )}
+    </AmEditorShell>
+  ) : null;
+
+  return (
+    <>
+      <OfficialSiteNavbar />
+      <main className={renewedEditorTab ? "site-editor-workspace min-h-screen am am-editor" : `site-management-scope site-page-spacing-compact site-editor-workspace min-h-screen text-zinc-950${useBasicEditorLayout ? " am am-editor" : ""}`} data-editor-layout="workspace" data-page-canvas={useBasicEditorLayout ? "muted" : undefined}>
+        <MenuEditorScrollRestoration menuId={menuId} />
+        <MenuEditorToastBridge message={bannerMessage} error={finalSaveError} description={saveToastDescription} />
+        <div className="site-container">
+        {renewedEditorTab ? (
+          <CafeAStarterResetProvider menuId={site.id}>{renewedShell}</CafeAStarterResetProvider>
+        ) : (<>
+        {useBasicEditorLayout ? basicEditorHeader : (
+        <header className="site-editor-workspace-header site-stack-block">
+          <SiteBreadcrumb items={[{ label: "마이페이지", href: "/mypage" }, { label: "내 메뉴판", href: "/mypage?tab=menus" }, { label: "메뉴판 편집" }]} />
+          <div className="site-editor-summary">
+            <div className="site-editor-summary-identity site-stack-copy">
+              <div className="site-action-row site-editor-status">
+                {editorTitle}
+                <Badge>
+                  {headerStatusLabel}
+                </Badge>
+                <Badge>{useBasicEditorLayout ? "베이직" : templateTypeLabel}</Badge>
+                {staffRoleLabel ? (
+                  <Badge>직원 · {staffRoleLabel}</Badge>
+                ) : null}
+                {!useBasicEditorLayout && editorTemplateLabel}
+              </div>
+              {useBasicEditorLayout && editorTemplateLabel}
+              <p className="type-body-sm site-editor-public-address">
+                <span>{publicUrl}</span>
+                <HelpTooltip label="공개 주소 도움말">손님이 공개 메뉴판을 볼 때 사용하는 주소입니다.</HelpTooltip>
+              </p>
+            </div>
+            {useBasicEditorLayout && accessContext.isOwner && accessState?.canUseAi && (
+              <div className="site-basic-editor-credit">
+                <AiCreditRechargePanel
+                  menuSiteId={site.id}
+                  menuName={site.name}
+                  userId={user.id}
+                  userEmail={user.email}
+                  storeId={portOneConfig.storeId ?? undefined}
+                  channelKey={portOneConfig.channelKey ?? undefined}
+                  initialBalance={aiCreditBalance}
+                  inline
+                />
+              </div>
+            )}
+            <div className="site-editor-summary-shortcuts">
+              <div className="site-editor-header-actions">
+                {accessContext.isOwner && site.status === "draft" && !isReadOnly ? (
+                  <Link
+                    href={`/mypage/menus/${site.id}/import`}
+                    className="site-button site-button-secondary"
+                  >
+                    메뉴 가져오기·연결
+                  </Link>
+                ) : useBasicEditorLayout && accessContext.isOwner ? (
+                  <button type="button" disabled className="site-button site-button-secondary" title="편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있습니다.">
+                    메뉴 가져오기·연결
+                  </button>
+                ) : null}
+                {canPreview ? (
+                  <Link
+                    href={previewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="site-button site-button-primary"
+                  >
+                    미리보기
+                  </Link>
+                ) : (
+                  <button type="button" disabled className="site-button site-button-primary">
+                    미리보기
+                  </button>
+                )}
+                {canViewPublic ? (
+                  <>
+                    <Link
+                      href={publicUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="site-button site-button-outline"
+                    >
+                      공개 메뉴판 보기
+                    </Link>
+                    {canDownloadQr ? (
+                      <a
+                        href={qrDownloadUrl}
+                        download
+                        className="site-button site-button-outline"
+                      >
+                        QR 다운로드
+                      </a>
+                    ) : null}
+                  </>
+                ) : (
+                  <>
+                    <button type="button" disabled title="공개 중인 활성 메뉴판에서만 사용할 수 있습니다." className="site-button site-button-outline">
+                      공개 메뉴판 보기
+                    </button>
+                    <button type="button" disabled title="공개 중인 메뉴판에서만 QR을 다운로드할 수 있습니다." className="site-button site-button-outline">
+                      QR 다운로드
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </header>
+        )}
+
+        {!useBasicEditorLayout && editorNotices}
+
+        <CafeAStarterResetProvider menuId={site.id}>
+        {legacySections}
         </CafeAStarterResetProvider>
         </>)}
         </div>
