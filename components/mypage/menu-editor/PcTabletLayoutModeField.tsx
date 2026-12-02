@@ -49,7 +49,7 @@ function LayoutPicture({ columns }: { columns: Block[][] }) {
 export default function PcTabletLayoutModeField({ initial, disabled = false }: { initial: PcTabletLayoutMode; disabled?: boolean }) {
   const [mode, setMode] = useState<PcTabletLayoutMode>(initial);
   return (
-    <AmCard title="PC·태블릿 배치" audience="customer" help="PC와 태블릿 화면에서 메뉴를 여러 칸으로 나눠 배치하는 방식이에요." data-am-layout-mode="">
+    <AmCard title="PC·태블릿 배치" collapsible help="PC와 태블릿 화면에서 메뉴를 여러 칸으로 나눠 배치하는 방식이에요." data-am-layout-mode="">
       <input type="hidden" name="pc_tablet_layout_mode" value={mode} />
       <div className="am-layout-options" role="radiogroup" aria-label="PC·태블릿 배치">
         {OPTIONS.map(option => (

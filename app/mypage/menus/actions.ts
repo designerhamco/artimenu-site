@@ -3070,6 +3070,9 @@ export async function updateDesignSettingsAction(formData: FormData) {
     pageSettings.design = designSettings;
   }
 
+  // Basic 디자인 tab shows when the design was last saved (2026-12-02).
+  if (isBasicEditor) pageSettings.design_saved_at = new Date().toISOString();
+
   const { error } = await supabase
     .from("menu_sites")
     .update({

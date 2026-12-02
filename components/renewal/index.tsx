@@ -4,6 +4,7 @@ import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAt
 
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import LiveCharacterCounter from "@/components/mypage/menu-editor/LiveCharacterCounter";
+import AmCollapsibleCard from "./AmCollapsibleCard";
 
 /*
  * ArtiMenu renewal components (2026-12-01). Markup + `am-*` classes only; styles live in renewal.css and
@@ -26,27 +27,36 @@ export function AmStatus({ tone, children }: { tone: "live" | "draft" | "neutral
   return <span className="am-status" data-tone={tone}>{children}</span>;
 }
 
-/** White 16px card: title (+ count / help), who-sees-this tag and optional tools. */
-export function AmCard({ title, audience, help, count, tools, children, ...data }: {
+/**
+ * White 16px card: title (+ count / help) and optional tools.
+ * Visibility rule (2026-12-02): almost everything in the editor is shown to customers, so only owner-only cards carry
+ * a tag ("나만 보여요"). Show/hide is expressed by a bare switch in the card head or label row, never by a tag.
+ * `collapsible`: optional cards start folded on phones.
+ */
+export function AmCard({ title, audience, help, count, tools, collapsible = false, children, ...data }: {
   title: string;
   audience?: AmAudience;
   help?: ReactNode;
   count?: ReactNode;
   tools?: ReactNode;
+  collapsible?: boolean;
   children: ReactNode;
 } & DataAttributes) {
-  return <section className="am-card" {...data}>
-    <div className="am-card-head">
-      <div className="am-card-title">
-        <h2>{title}</h2>
-        {count != null && <span className="am-card-count">{count}</span>}
-        {help && <InfoTooltip label={`${title} 안내`}>{help}</InfoTooltip>}
-      </div>
-      {(audience || tools) && <div className="am-card-tools">
-        {audience && <AmAudienceTag audience={audience} />}
-        {tools}
-      </div>}
+  const ownerOnly = audience === "owner";
+  const head = <>
+    <div className="am-card-title">
+      <h2>{title}</h2>
+      {count != null && <span className="am-card-count">{count}</span>}
+      {help && <InfoTooltip label={`${title} 안내`}>{help}</InfoTooltip>}
     </div>
+    {(ownerOnly || tools) && <div className="am-card-tools">
+      {ownerOnly && <AmAudienceTag audience="owner" />}
+      {tools}
+    </div>}
+  </>;
+  if (collapsible) return <AmCollapsibleCard head={head} {...data}>{children}</AmCollapsibleCard>;
+  return <section className="am-card" {...data}>
+    <div className="am-card-head">{head}</div>
     {children}
   </section>;
 }

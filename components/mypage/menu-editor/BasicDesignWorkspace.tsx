@@ -5,7 +5,9 @@ import ResetTabActionButton from "./ResetTabActionButton";
 import { Palette } from "@/app/components/ui/site-icon";
 import { AmCard } from "@/components/renewal";
 
-export default function BasicDesignWorkspace({ menuId, disabled, canPreview, pendingDesign, pendingReset = false, appearance, thumbnail }: {
+export default function BasicDesignWorkspace({ menuId, disabled, canPreview, pendingDesign, pendingReset = false, appearance, thumbnail, savedAtLabel }: {
+  /** Formatted time of the last design save ("12월 2일 14:20"); omitted when never recorded. */
+  savedAtLabel?: string;
   /** Basic renewal (2026-12-02): 디자인 편집 card. Saving happens inside the design editor page. */
   appearance?: "renewal";
   thumbnail?: string;
@@ -35,6 +37,7 @@ export default function BasicDesignWorkspace({ menuId, disabled, canPreview, pen
           <div className="am-chip-row" aria-label="바꿀 수 있는 항목">
             <span className="am-soft-chip">배경·글자 색</span><span className="am-soft-chip">한글·영문 글꼴</span><span className="am-soft-chip">글자 크기</span><span className="am-soft-chip">장식선</span>
           </div>
+          {!(pendingReset || pendingDesign) && savedAtLabel ? <p className="am-saved-at">마지막 저장 · {savedAtLabel}</p> : null}
           {pendingReset || pendingDesign ? <p className="am-pending" role="status">{pendingReset ? "템플릿 샘플 디자인이 임시로 반영되어 있어요. 아래 저장을 누르면 적용돼요." : "디자인 변경이 임시로 반영되어 있어요. 아래 저장을 누르면 적용돼요."}</p> : null}
           <div className="am-design-launch-actions">
             {!disabled && canPreview ? (

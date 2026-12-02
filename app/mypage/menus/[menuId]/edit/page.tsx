@@ -2253,13 +2253,19 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
 
   // Basic 디자인 tab (2026-12-02, DesignB canvas): 디자인 편집 (saved inside the design editor) / PC·태블릿 배치 /
   // 템플릿 / 상·하단 패턴 띠, one bottom save for the layout mode and pattern bands.
+  const designSavedAtRaw = site.page_settings && typeof site.page_settings === "object" && !Array.isArray(site.page_settings)
+    ? (site.page_settings as Record<string, unknown>).design_saved_at : undefined;
+  const designSavedAt = typeof designSavedAtRaw === "string" ? new Date(designSavedAtRaw) : undefined;
+  const designSavedAtLabel = designSavedAt && !Number.isNaN(designSavedAt.getTime())
+    ? new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" }).format(designSavedAt)
+    : undefined;
   const basicDesignForm = (
     <form id="design-settings-form" data-editor-dirty={pendingDesign || pendingDesignReset ? "true" : undefined} action={updateDesignSettingsAction} className="am-form">
       <HiddenMenuId menuId={site.id} />
       <input type="hidden" name="basic_design_editor" value="1" />
       {pendingDesignReset && <input type="hidden" name="basic_design_reset" value="1" />}
       {pendingDesign && <input type="hidden" name="basic_design_draft" value={pendingDesign} />}
-      <BasicDesignWorkspace appearance="renewal" thumbnail={getCatalogDesign(savedMenuDesignId)?.image} menuId={site.id} pendingDesign={pendingDesign} pendingReset={pendingDesignReset} disabled={isReadOnly} canPreview={canPreview} />
+      <BasicDesignWorkspace appearance="renewal" thumbnail={getCatalogDesign(savedMenuDesignId)?.image} savedAtLabel={designSavedAtLabel} menuId={site.id} pendingDesign={pendingDesign} pendingReset={pendingDesignReset} disabled={isReadOnly} canPreview={canPreview} />
       {canConfigurePcTabletLayoutMode && <PcTabletLayoutModeField key={pcTabletLayoutMode} initial={pcTabletLayoutMode} disabled={isReadOnly} />}
       <MenuDesignSwitcher
         key={savedMenuDesignId} menuId={site.id} current={savedMenuDesignId}
