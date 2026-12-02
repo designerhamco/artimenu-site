@@ -2343,7 +2343,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     </form>
   );
 
-  // Display 디자인 tab (2026-12-03, DispDesign canvas): same launch card + template picker as Basic; the background colour,
+  // Display 디자인 tab (2026-12-03, DispDesign canvas): same launch card + template picker as Basic; the
   // fonts and text size are edited and saved inside the design editor window.
   const displayDesignForm = (
     <form id="design-settings-form" data-editor-dirty={pendingDesign || pendingDesignReset ? "true" : undefined} action={updateDesignSettingsAction} className="am-form">
@@ -2352,7 +2352,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
       {pendingDesignReset && <input type="hidden" name="basic_design_reset" value="1" />}
       {pendingDesign && <input type="hidden" name="basic_design_draft" value={pendingDesign} />}
       <BasicDesignWorkspace appearance="renewal" thumbnail={getCatalogDesign(savedMenuDesignId)?.image} savedAtLabel={designSavedAtLabel} menuId={site.id} pendingDesign={pendingDesign} pendingReset={pendingDesignReset} disabled={isReadOnly} canPreview={canPreview}
-        copy="배경색, 글꼴, 글자 크기는 실제 화면을 보면서 바꾸고, 그 화면에서 바로 저장해요." chips={["배경색", "한글·영문 글꼴", "글자 크기"]} />
+        copy="글꼴과 글자 크기는 실제 화면을 보면서 바꾸고, 그 화면에서 바로 저장해요." chips={["한글·영문 글꼴", "글자 크기"]} />
       <MenuDesignSwitcher
         key={savedMenuDesignId} menuId={site.id} current={savedMenuDesignId}
         service="display" access={menuDesignPlan?.access ?? "standard"} basic disabled={isReadOnly || !menuDesignPlan}

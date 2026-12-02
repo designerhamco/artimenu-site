@@ -12,9 +12,8 @@ export function applyBasicEditorPreviewDesign(pageSettings: unknown, settings: u
   let page = menuSurfaceRecord(pageSettings);
   if (templateKey === "display_menu_a") {
     // Display design editor (2026-12-03): the same saved keys as the old Display 디자인 form
-    // (design.backgroundColor / koreanFont / englishFont / fontSizeScale). Display owns the rest of its palette.
+    // (design.koreanFont / englishFont / fontSizeScale). Display owns its palette, so colours are not editable.
     const design = menuSurfaceRecord(page.design);
-    if (draft.pageBackground) design.backgroundColor = draft.pageBackground;
     if (draft.fontFamily?.ko) design.koreanFont = draft.fontFamily.ko;
     if (draft.fontFamily?.en) design.englishFont = getSafeEnglishFontValueForTemplate(templateKey, draft.fontFamily.en);
     if (draft.fontSizeScale) design.fontSizeScale = draft.fontSizeScale;
