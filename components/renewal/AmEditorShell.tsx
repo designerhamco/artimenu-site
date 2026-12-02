@@ -24,6 +24,8 @@ export type AmEditorShellProps = {
   next?: { label: string; href: string };
   /** Wide tabs (메뉴판 구성, 디자인): PC collapses the step card into a 64px rail and drops the content cap. */
   wide?: boolean;
+  /** Wide tabs: start with the rail expanded (remembered in a cookie by AmRail). */
+  railOpen?: boolean;
   /** Hide the "n / 7 단계" title when the tab renders its own heading (메뉴판 구성 puts it in the structure card). */
   hideHead?: boolean;
   children: ReactNode;
@@ -92,19 +94,13 @@ export default function AmEditorShell(props: AmEditorShellProps) {
       {props.credit && <div className="am-side-credit am-pc-only">{props.credit}</div>}
     </div>
   );
-  const railCard = (
-    <div className="am-side" data-floating="true">
-      {identity}
-      {stepList}
-      {fullActions}
-    </div>
-  );
+  const railCard = <>{identity}{stepList}{fullActions}</>;
 
   return (
     <div className="am-shell" data-layout={props.wide ? "wide" : undefined}>
       <AmStepBar steps={props.steps} />
       {props.wide && (
-        <AmRail steps={props.steps} preview={props.preview} publicMenu={props.publicMenu} qr={props.qr}>{railCard}</AmRail>
+        <AmRail steps={props.steps} preview={props.preview} publicMenu={props.publicMenu} qr={props.qr} initialOpen={props.railOpen}>{railCard}</AmRail>
       )}
       <aside className="am-side" aria-label="메뉴판 편집">
         {identity}

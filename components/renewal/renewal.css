@@ -575,10 +575,6 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-side {
   position: sticky;
   top: calc(var(--site-header-height, 72px) + 28px);
-  max-height: calc(100dvh - var(--site-header-height, 72px) - 28px - var(--menu-editor-action-bar-height, 80px) - 20px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
   display: grid;
   gap: 16px;
   padding: 20px;
@@ -644,12 +640,9 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-rail-step[aria-disabled="true"] { color: var(--am-faint); }
 .am .am-rail-step[data-label]:hover::after, .am .am-rail-step[data-label]:focus-visible::after { content: attr(data-label); position: absolute; left: 52px; top: 50%; transform: translateY(-50%); padding: 6px 10px; border-radius: 8px; background: var(--am-ink); color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; pointer-events: none; }
 .am :is(.am-rail-toggle, .am-rail-icon, .am-rail-step):focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
-/* The open panel covers the rail, so it carries its own 접기 button and scrolls above the fixed save bar. */
-.am .am-rail-panel { position: absolute; left: 0; top: 0; display: grid; gap: 8px; width: 280px; max-height: calc(100dvh - var(--site-header-height, 72px) - 28px - var(--menu-editor-action-bar-height, 80px) - 20px); overflow-y: auto; overscroll-behavior: contain; padding: 8px; border-radius: 20px; background: #fff; box-shadow: 0 12px 32px rgb(21 24 30 / .12); box-sizing: border-box; scrollbar-width: thin; }
 .am .am-rail-collapse { display: inline-flex; align-items: center; justify-self: start; gap: 6px; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--am-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .am .am-rail-collapse:hover { background: var(--am-canvas); }
 .am .am-rail-collapse:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
-.am .am-rail-panel > .am-side { position: static; max-height: none; overflow: visible; box-shadow: none; }
 
 /* Tablet/phone step bar (hidden on PC) */
 .am .am-stepbar { display: none; }
@@ -742,12 +735,11 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-tree {
   position: sticky;
   top: calc(var(--site-header-height, 72px) + 28px);
-  /* Taller trees scroll inside the card; the sticky card never runs under the fixed save bar. */
+  /* The page scrolls normally; this card stays in view and only its category/menu/widget list scrolls (2026-12-02). */
   max-height: calc(100dvh - var(--site-header-height, 72px) - 28px - var(--menu-editor-action-bar-height, 80px) - 20px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  display: grid;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   gap: 14px;
   min-width: 0;
   padding: 20px;
@@ -805,6 +797,7 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 @media (max-width: 1023px) {
   .am .am-menu-grid { grid-template-columns: 252px minmax(0, 1fr); gap: 16px; }
   .am .am-tree { position: static; max-height: none; overflow: visible; padding: 16px; gap: 12px; }
+  .am .am-tree > [data-editor-structure-tree] { overflow: visible; }
   .am .am-tree-title { display: none; }
 }
 @media (max-width: 767px) {
@@ -1064,3 +1057,22 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 }
 .am .am-saved-at { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--am-muted); }
 .am .am-saved-at::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--am-live-dot); }
+
+/* ---------- Scrolling + rail expansion (2026-12-02) ---------- */
+.am .am-tree > * { flex: none; }
+.am .am-tree > [data-editor-structure-tree] { flex: 1 1 auto; min-height: 96px; margin-top: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+/* Step card / rail follow the page only when they fit; on short screens they scroll with the page (no inner scroll). */
+@media (min-width: 1024px) and (max-height: 859px) {
+  .am .am-side, .am .am-rail-wrap { position: static; }
+}
+/* The rail expands in place: the column grows from 64px to the full step card and the content column narrows. */
+@media (min-width: 1024px) { .am .am-shell[data-layout="wide"] { grid-template-columns: auto minmax(0, 1fr); } }
+.am .am-rail-wrap { width: 64px; transition: width .2s ease; }
+.am .am-rail-wrap[data-open] { width: 260px; }
+.am .am-rail-wrap[data-open] > .am-side { position: relative; min-width: 260px; padding-top: 52px; }
+.am .am-rail-wrap > .am-side .am-rail-collapse { position: absolute; top: 12px; left: 12px; }
+@media (prefers-reduced-motion: reduce) { .am .am-rail-wrap { transition: none; } }
+/* The page wrapper inside the list must keep its full height so the list (not the wrapper) scrolls. */
+.am .am-tree > [data-editor-structure-tree] > * { min-height: auto; overflow: visible; }
+/* The expanded rail card is taller (it adds the 접기 row), so it needs a taller screen to stay pinned. */
+@media (min-width: 1024px) and (max-height: 959px) { .am .am-rail-wrap[data-open] { position: static; } }
