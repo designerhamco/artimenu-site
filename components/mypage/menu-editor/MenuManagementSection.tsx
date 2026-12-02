@@ -1,6 +1,7 @@
 "use client";
 
 import { Sparkles } from "@/app/components/ui/site-icon";
+import { AmStepTitle } from "@/components/renewal";
 
 import { getDiningTemplateFeatures } from "@/lib/dining-product-tiers";
 import {
@@ -226,6 +227,8 @@ type MenuManagementSectionProps = {
   itemImageVisibility?: Record<string, boolean>;
   menuId: string;
   templateKey: string;
+  /** Basic renewal: step position shown at the top of the structure card, e.g. "3 / 7 단계". */
+  stepLabel?: string;
   basicEditor?: boolean;
   menuPages: MenuPage[];
   categories: MenuCategory[];
@@ -5560,6 +5563,7 @@ function DraftPriceOptionsEditor({
 export default function MenuManagementSection({
   menuId,
   templateKey,
+  stepLabel,
   basicEditor = false,
   menuPages,
   categories,
@@ -9278,8 +9282,8 @@ export default function MenuManagementSection({
       data-basic-editor-management={basicEditor ? "" : undefined}
       data-editor-dirty={menuManagementDirty || Object.keys(pendingItemDrafts).length > 0 ? "true" : "false"}
     >
-      <section className="site-card site-editor-panel p-5 sm:p-6">
-        <div className="mb-6 border-b border-zinc-100 pb-5 sm:mb-8 sm:pb-6" data-editor-legacy-heading={basicEditor ? "" : undefined}>
+      <section className={basicEditor ? "am-menu-root" : "site-card site-editor-panel p-5 sm:p-6"}>
+        {!basicEditor && <div className="mb-6 border-b border-zinc-100 pb-5 sm:mb-8 sm:pb-6">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div className="min-w-0">
               <h2 className="type-subsection-title flex min-w-0 items-center gap-2">
@@ -9313,7 +9317,7 @@ export default function MenuManagementSection({
               </div>
             )}
           </div>
-        </div>
+        </div>}
 
         {isAubeTable && canManagePages ? (
           <nav className="sticky top-16 z-20 -mx-2 mb-6 overflow-x-auto border-y border-zinc-100 bg-white px-2 py-3" aria-label="다이닝 메뉴 설정">
@@ -9362,27 +9366,28 @@ export default function MenuManagementSection({
           </nav>
         ) : null}
 
-        <div className="site-editor-menu-grid grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start">
-          <aside ref={structureRef} tabIndex={basicEditor ? -1 : undefined} aria-label={basicEditor ? "메뉴판 구조" : undefined} className="site-editor-panel min-w-0 p-4 lg:sticky lg:top-24">
-            <div className="mb-4 min-w-0">
-              <h3 className="type-content-title mt-1 flex min-w-0 items-center gap-2 text-zinc-950">
-                <span className="min-w-0 truncate">메뉴판 구조</span>
+        <div className={basicEditor ? "am-menu-grid" : "site-editor-menu-grid grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start"}>
+          <aside ref={structureRef} tabIndex={basicEditor ? -1 : undefined} aria-label={basicEditor ? "메뉴판 구조" : undefined} className={basicEditor ? "am-tree" : "site-editor-panel min-w-0 p-4 lg:sticky lg:top-24"}>
+            {basicEditor && stepLabel && <AmStepTitle step={stepLabel} title="메뉴판 구성" />}
+            <div className={basicEditor ? "am-tree-head" : "mb-4 min-w-0"}>
+              <h3 className={basicEditor ? "am-tree-heading" : "type-content-title mt-1 flex min-w-0 items-center gap-2 text-zinc-950"}>
+                <span className="min-w-0 truncate">{basicEditor ? "구조" : "메뉴판 구조"}</span>
                 <HelpTooltip label="메뉴판 구조 도움말">
                   {canManagePages
                     ? `${labels.pageLabel} 안에 ${labels.categoryLabel}가 있고, ${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어갑니다.`
                     : `${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어갑니다.`} 왼쪽 순서 이동 아이콘을 드래그하거나, 아래의 위/아래 버튼으로 선택한 항목의 순서를 바꿀 수 있습니다. 페이지를 닫으면 하위 카테고리와 메뉴 아이템이 접혀서 숨겨집니다. 변경사항은 저장 후 공개 메뉴판에 반영됩니다.
                 </HelpTooltip>
               </h3>
+              {basicEditor && menuCleanupButton}
             </div>
             {!basicEditor && pcTabletLayoutSettings && <div className="mb-4">{pcTabletLayoutSettings}</div>}
-            <div className="site-action-row" data-editor-structure-tools={basicEditor ? "" : undefined} data-distribution={basicEditor ? undefined : "end"}>
-              {basicEditor && menuCleanupButton}
+            <div className={basicEditor ? "am-tree-tools" : "site-action-row"} data-editor-structure-tools={basicEditor ? "" : undefined} data-distribution={basicEditor ? undefined : "end"}>
               {shouldShowPageCreateButton && (
                 <button
                   type="button"
                   onClick={startCreatePage}
                   disabled={reachedPageLimit}
-                  className="site-button site-button-outline"
+                  className={basicEditor ? "am-btn am-btn-sm" : "site-button site-button-outline"}
                 >
                   + {labels.pageLabel}
                 </button>
@@ -9392,7 +9397,7 @@ export default function MenuManagementSection({
                   type="button"
                   onClick={startCreateCategory}
                   disabled={reachedCategoryLimit}
-                  className="site-button site-button-outline"
+                  className={basicEditor ? "am-btn am-btn-sm" : "site-button site-button-outline"}
                 >
                   + {labels.categoryLabel}
                 </button>
@@ -9403,7 +9408,7 @@ export default function MenuManagementSection({
                   onClick={startCreateWidget}
                   disabled={reachedWidgetLimit}
                   title={reachedWidgetLimit ? `한 페이지에는 위젯을 최대 ${maxMenuWidgetsPerPage}개까지 등록할 수 있습니다.` : undefined}
-                  className="site-button site-button-outline"
+                  className={basicEditor ? "am-btn am-btn-sm" : "site-button site-button-outline"}
                 >
                   + 위젯
                 </button>
@@ -9413,9 +9418,9 @@ export default function MenuManagementSection({
                   type="button"
                   onClick={() => startCreateItem()}
                   disabled={reachedItemLimit}
-                  className="site-button site-button-outline"
+                  className={basicEditor ? "am-btn am-btn-sm" : "site-button site-button-outline"}
                 >
-                  + {labels.itemLabel}
+                  + {basicEditor ? "메뉴" : labels.itemLabel}
                 </button>
               )}
             </div>
@@ -9536,6 +9541,7 @@ export default function MenuManagementSection({
                             if (!menuWidgetCapability.enabled) return null;
                             return (
                               <MenuWidgetStructureRow
+                                basic={basicEditor}
                                 key={`widget:${block.id}`}
                                 block={block}
                                 widget={widgetDraftsById[block.id] ?? null}
@@ -9563,7 +9569,8 @@ export default function MenuManagementSection({
                               className="min-w-0"
                             >
                               <div
-                                className={`flex min-w-0 items-center gap-1 rounded-md ${basicEditor ? "site-editor-tree-row" : "px-2 py-1.5"} transition ${
+                                data-active={basicEditor && categoryActive ? "true" : undefined}
+                                className={basicEditor ? "am-tree-row am-tree-cat" : `flex min-w-0 items-center gap-1 rounded-md px-2 py-1.5 transition ${
                                   categoryActive ? "bg-zinc-950 text-white" : "text-zinc-600 hover:bg-zinc-100"
                                 }`}
                               >
@@ -9592,7 +9599,7 @@ export default function MenuManagementSection({
                                 </button>
                                 <button type="button" onClick={() => selectCategory(page.id, category.id)} className="flex min-w-0 flex-1 items-center gap-1 text-left text-support font-medium">
                                   <span className="min-w-0 truncate">{category.name}</span>
-                                  <span className={`shrink-0 ${categoryActive ? "text-zinc-300" : "text-zinc-600"}`}>({categoryItems.length})</span>
+                                  {basicEditor ? <span className="am-tree-count">{categoryItems.length}</span> : <span className={`shrink-0 ${categoryActive ? "text-zinc-300" : "text-zinc-600"}`}>({categoryItems.length})</span>}
                                 </button>
                                 {categoryCanCollapse && (
                                   <button
@@ -9615,7 +9622,7 @@ export default function MenuManagementSection({
                                 </div>
                               )}
                               {categoryExpanded && categoryItems.length > 0 && (
-                                <div className="ml-3 mt-1 grid min-w-0 gap-1 border-l border-zinc-100 pl-3">
+                                <div className={basicEditor ? "am-tree-items" : "ml-3 mt-1 grid min-w-0 gap-1 border-l border-zinc-100 pl-3"}>
                                   {categoryItems.map((item) => (
                                     <div
                                       key={item.id}
@@ -9633,8 +9640,9 @@ export default function MenuManagementSection({
                                       }}
                                       role="button"
                                       tabIndex={0}
-                                      className={`flex min-w-0 cursor-pointer items-center gap-1 rounded-md ${basicEditor ? "site-editor-tree-row" : "px-3 py-1.5"} text-left text-support font-semibold transition ${
-                                        item.id === editingItemId ? basicEditor ? "bg-zinc-950 text-white" : "bg-zinc-100 text-zinc-950" : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-700"
+                                      data-active={basicEditor && item.id === editingItemId ? "true" : undefined}
+                                      className={basicEditor ? "am-tree-row am-tree-item" : `flex min-w-0 cursor-pointer items-center gap-1 rounded-md px-3 py-1.5 text-left text-support font-semibold transition ${
+                                        item.id === editingItemId ? "bg-zinc-100 text-zinc-950" : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-700"
                                       }`}
                                     >
                                       <button
@@ -9651,9 +9659,21 @@ export default function MenuManagementSection({
                                       >
                                         <DragHandleIcon />
                                       </button>
+                                      {basicEditor && (
+                                        <span className="am-tree-thumb" aria-hidden="true">
+                                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                                          {item.image_url ? <img src={item.image_url} alt="" /> : null}
+                                        </span>
+                                      )}
                                       <span className="min-w-0 flex-1 truncate text-left">
                                         {item.name}
                                       </span>
+                                      {basicEditor && (
+                                        item.is_sold_out ? <span className="am-tag" data-tone="sold">품절</span>
+                                          : !item.visible ? <span className="am-tag" data-tone="neutral">숨김</span>
+                                          : item.price_visible !== false && Number(item.price) > 0 ? <span className="am-tree-price">{Number(item.price).toLocaleString("ko-KR")}</span>
+                                          : null
+                                      )}
                                     </div>
                                   ))}
                                 </div>
@@ -9667,8 +9687,8 @@ export default function MenuManagementSection({
                 })}
               </div>
             )}
-            <div className="mt-3 flex items-center justify-end gap-1.5" data-editor-structure-reorder={basicEditor ? "" : undefined}>
-              {basicEditor && <span className="type-caption">순서 이동</span>}
+            <div className={basicEditor ? "am-tree-reorder" : "mt-3 flex items-center justify-end gap-1.5"} data-editor-structure-reorder={basicEditor ? "" : undefined}>
+              {basicEditor && <span className="am-tree-reorder-label">선택한 항목 순서</span>}
               <button
                 type="button"
                 onClick={() => moveSelectedOrder(-1)}
@@ -9676,7 +9696,7 @@ export default function MenuManagementSection({
                 aria-label="위로 이동"
                 title="위로 이동"
                 data-icon-size={basicEditor ? "compact" : undefined}
-                className="site-button site-button-outline inline-flex items-center justify-center site-button-icon"
+                className={basicEditor ? "am-btn am-btn-icon" : "site-button site-button-outline inline-flex items-center justify-center site-button-icon"}
               >
                 <ArrowUp size={16} className="inline-block align-text-bottom" aria-hidden="true" />
               </button>
@@ -9687,15 +9707,15 @@ export default function MenuManagementSection({
                 aria-label="아래로 이동"
                 title="아래로 이동"
                 data-icon-size={basicEditor ? "compact" : undefined}
-                className="site-button site-button-outline inline-flex items-center justify-center site-button-icon"
+                className={basicEditor ? "am-btn am-btn-icon" : "site-button site-button-outline inline-flex items-center justify-center site-button-icon"}
               >
                 <ArrowDown size={16} className="inline-block align-text-bottom" aria-hidden="true" />
               </button>
             </div>
-            {basicEditor && pcTabletLayoutSettings && <div className="site-basic-editor-layout-settings">{pcTabletLayoutSettings}</div>}
+            {basicEditor && pcTabletLayoutSettings && <div className="site-basic-editor-layout-settings am-tree-layout">{pcTabletLayoutSettings}</div>}
           </aside>
 
-          <section className="site-card site-editor-panel site-card-compact min-w-0 p-4 lg:p-6">
+          <section className={basicEditor ? "am-menu-editor" : "site-card site-editor-panel site-card-compact min-w-0 p-4 lg:p-6"}>
             {canManagePages && isCreatingPage ? (
               <div>
                 <PanelHeader title={`새 ${labels.pageLabel} 추가`} description={`${labels.pageLabel}를 추가하면 왼쪽 구조 트리에 새 구역이 생깁니다.`} />

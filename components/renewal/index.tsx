@@ -107,3 +107,8 @@ export function amButtonClass({ variant = "outline", size = "md", block = false 
 export function AmButton({ variant, size, block, type = "button", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & Parameters<typeof amButtonClass>[0]) {
   return <button type={type} {...props} className={amButtonClass({ variant, size, block })} />;
 }
+
+/** Step position + tab title shown inside a tab's own first card (메뉴판 구성 structure card). */
+export function AmStepTitle({ step, title }: { step: string; title: string }) {
+  return <div className="am-tree-title"><p>{step}</p><h1>{title}</h1></div>;
+}

@@ -722,3 +722,76 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
   .am .am-side-actions > .am-side-action { width: 100%; }
   .am .am-side-actions-row { justify-content: flex-end; }
 }
+
+/* ---------- 메뉴판 구성: structure tree (2026-12-02, 시안 MenuB) ---------- */
+.am .am-menu-root { display: block; }
+.am .am-menu-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
+.am .am-tree {
+  position: sticky;
+  top: calc(var(--site-header-height, 72px) + 28px);
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--am-line);
+  border-radius: 16px;
+  background: #fff;
+  box-sizing: border-box;
+}
+.am .am-tree-title { display: grid; gap: 4px; }
+.am .am-tree-title > p { margin: 0; font-size: 13px; color: var(--am-muted); }
+.am .am-tree-title > h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.04em; }
+.am .am-tree-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.am .am-tree-heading { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 16px; font-weight: 600; }
+.am .am-tree-head .site-button-ai { min-height: 36px; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 600; gap: 4px; }
+.am .am-tree-tools { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.am .am-tree-tools > .am-btn { min-width: 0; padding: 0 6px; }
+.am [data-editor-structure-tree] { display: grid; gap: 2px; margin: 0; }
+.am .am-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 8px 0 4px;
+  border-radius: 8px;
+  color: var(--am-ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.am .am-tree-row:hover { background: var(--am-canvas); }
+.am .am-tree-row > button { display: inline-flex; align-items: center; gap: 6px; min-width: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.am .am-tree-row .site-icon-control { width: 24px; min-width: 24px; height: 24px; min-height: 24px; color: var(--am-faint); }
+.am .am-tree-cat { font-weight: 600; color: var(--am-ink); }
+.am .am-tree-cat[data-active="true"] { background: var(--am-canvas); }
+.am .am-tree-cat > button:nth-of-type(2) { flex: 1; }
+.am .am-tree-count { margin-left: auto; color: var(--am-subtle); font-size: 13px; font-weight: 400; }
+.am .am-tree-cat > button:last-child { color: var(--am-muted); }
+.am .am-tree-items { display: grid; gap: 2px; margin: 2px 0 4px; padding-left: 20px; }
+.am .am-tree-item { color: var(--am-ink-2); }
+.am .am-tree-item[data-active="true"] { background: var(--am-line-2); color: var(--am-ink); font-weight: 600; }
+.am .am-tree-item:focus-visible, .am .am-tree-row:focus-within { outline: none; }
+.am .am-tree-item:focus-visible { box-shadow: 0 0 0 2px var(--am-focus); }
+.am .am-tree-thumb { display: block; flex: none; width: 24px; height: 24px; overflow: hidden; border-radius: 6px; background: #e7ded3; }
+.am .am-tree-thumb > img { width: 100%; height: 100%; object-fit: cover; }
+.am .am-tree-price { flex: none; color: var(--am-subtle); font-size: 13px; font-weight: 400; }
+.am .am-tag[data-tone="sold"] { background: #fdecec; color: #b42318; }
+.am .am-tree-widget { color: var(--am-muted); }
+.am .am-tree-widget[data-active="true"] { background: var(--am-line-2); color: var(--am-ink); }
+.am .am-tree-widget > div { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+.am .am-tree-widget-icon { flex: none; color: var(--am-subtle); }
+.am .am-tree-reorder { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.am .am-tree-reorder-label { margin-right: auto; font-size: 13px; color: var(--am-muted); }
+.am .am-tree-layout { padding-top: 14px; border-top: 1px solid var(--am-line); }
+.am .am-menu-editor { display: grid; gap: 20px; min-width: 0; max-width: 900px; }
+@media (max-width: 1023px) {
+  .am .am-menu-grid { grid-template-columns: 252px minmax(0, 1fr); gap: 16px; }
+  .am .am-tree { position: static; padding: 16px; gap: 12px; }
+  .am .am-tree-title { display: none; }
+}
+@media (max-width: 767px) {
+  .am .am-menu-grid { grid-template-columns: minmax(0, 1fr); }
+  .am .am-tree-items { padding-left: 12px; }
+  .am .am-tree-row { min-height: 52px; font-size: 15px; }
+  .am .am-tree-thumb { width: 40px; height: 40px; border-radius: 8px; }
+}

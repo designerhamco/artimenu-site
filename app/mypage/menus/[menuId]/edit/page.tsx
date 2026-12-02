@@ -2581,6 +2581,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     menuId={site.id}
                     templateKey={site.template_key}
                     basicEditor={useBasicEditorLayout}
+                    stepLabel={useBasicEditorLayout ? `${Math.max(1, visibleEditorTabs.findIndex((item) => item.key === "menu") + 1)} / ${visibleEditorTabs.length} 단계` : undefined}
                     menuPages={menuPages}
                     categories={categories}
                     items={items}
@@ -2987,6 +2988,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
         disabledReason: item.disabledReason,
       }))}
       wide={renewedWideTab}
+      hideHead={activeTab === "menu"}
       next={renewedNextStep ? { label: renewedNextStep.label, href: `/mypage/menus/${menuId}/edit?tab=${renewedNextStep.key}` } : undefined}
     >
       {renewedFormTab ? (
