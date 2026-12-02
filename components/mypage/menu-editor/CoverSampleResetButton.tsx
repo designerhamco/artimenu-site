@@ -78,10 +78,10 @@ export default function CoverSampleResetButton({ formId, sampleDraft, representa
         }}
         disabled={disabled}
         title={disabled ? `이 템플릿의 ${settingLabel} 샘플을 찾을 수 없습니다.` : undefined}
-        className={appearance === "renewal" ? "am-btn am-btn-sm" : "site-button site-button-outline inline-flex items-center justify-center"}
+        className={appearance === "renewal" ? "am-savebar-link" : "site-button site-button-outline inline-flex items-center justify-center"}
       >
         {appearance === "renewal" && <RotateCcw size={16} aria-hidden="true" />}
-        {settingLabel} 샘플로 되돌리기
+        {appearance === "renewal" ? "템플릿 샘플로 되돌리기" : `${settingLabel} 샘플로 되돌리기`}
       </button>
 
       {open && (

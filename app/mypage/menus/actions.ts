@@ -3085,6 +3085,10 @@ export async function updateDesignSettingsAction(formData: FormData) {
   if (error) fail(`디자인 설정 저장에 실패했습니다: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
+  // Saved from the design editor window (2026-12-02): stay there; the 디자인 tab refreshes itself.
+  if (isBasicEditor && formData.get("return_to") === "editor") {
+    redirect(`/mypage/menus/${encodeURIComponent(menuId)}/preview?editDesign=1&designSaved=1`);
+  }
   redirectAfterEditorSave(menuId, "design", "디자인 설정이 저장되었습니다.");
 }
 

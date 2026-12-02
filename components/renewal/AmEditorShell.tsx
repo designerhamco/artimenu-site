@@ -5,6 +5,7 @@ import { Eye, Globe, MoreHorizontal, QrCode } from "@/app/components/ui/site-ico
 import { amButtonClass, AmStatus } from "@/components/renewal";
 import AmRail from "@/components/renewal/AmRail";
 import AmStepBar from "@/components/renewal/AmStepBar";
+import AmStickyFit from "@/components/renewal/AmStickyFit";
 
 type ShellAction = { href: string } | { disabledReason: string } | null;
 
@@ -99,6 +100,7 @@ export default function AmEditorShell(props: AmEditorShellProps) {
   return (
     <div className="am-shell" data-layout={props.wide ? "wide" : undefined}>
       <AmStepBar steps={props.steps} />
+      <AmStickyFit key={props.wide ? "wide" : "narrow"} />
       {props.wide && (
         <AmRail steps={props.steps} preview={props.preview} publicMenu={props.publicMenu} qr={props.qr} initialOpen={props.railOpen}>{railCard}</AmRail>
       )}

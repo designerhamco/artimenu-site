@@ -34,7 +34,9 @@ export function getChangedFieldCount(baseline: Array<[string, string]>, current:
   return count;
 }
 
-export default function MenuEditorActionBar({ children, pending: externalPending = false, dirty: externalDirty, formId, onCancel, countChanges = false, cancelLabel = "미저장 수정 취소", layout, appearance }: {
+export default function MenuEditorActionBar({ children, pending: externalPending = false, dirty: externalDirty, formId, onCancel, countChanges = false, cancelLabel = "미저장 수정 취소", layout, appearance, leading }: {
+  /** Renewal bar: tab-level actions on the left, next to the status (템플릿 샘플로 되돌리기). */
+  leading?: ReactNode;
   children: ReactNode;
   pending?: boolean;
   dirty?: boolean;
@@ -182,7 +184,7 @@ export default function MenuEditorActionBar({ children, pending: externalPending
               </div>
             ) : !hasError && <p className="am-savebar-status" role="status" aria-live="polite">{statusLabel}</p>}
             <div className="am-savebar-issues" />
-            {workspaceActions && <fieldset className="am-savebar-tools" disabled={pending} aria-label="메뉴판 구성 공통 작업">{workspaceActions}</fieldset>}
+            {(leading ?? workspaceActions) && <fieldset className="am-savebar-tools" disabled={pending} aria-label="탭 공통 작업">{leading ?? workspaceActions}</fieldset>}
           </div>
           <div className="am-savebar-controls">
             {cancelDialog}
