@@ -1222,3 +1222,49 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
   .am .am-publish-options { grid-template-columns: minmax(0, 1fr); }
   .am .am-publish-address > strong { flex-basis: 100%; }
 }
+
+/* ---------- Display 메뉴판 구성 (2026-12-02, DispMenu canvas) ---------- */
+/* TV sketch: full menu (three list columns), split (image + list), promotion (one image). */
+.am .am-tv { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); flex: none; gap: 2px; width: 34px; height: 20px; padding: 2px; border-radius: 4px; background: var(--am-ink); box-sizing: border-box; }
+.am .am-tv > i { border-radius: 1px; background: #3a404a; }
+.am .am-tv > i[data-fill="list"] { background: repeating-linear-gradient(#6b727d 0 1px, transparent 1px 4px) #262b33; }
+.am .am-tv > i[data-fill="image"] { background: linear-gradient(135deg, #d9c7a6, #b88f5c); }
+.am .am-tv[data-size="md"] { width: 100%; max-width: 200px; height: auto; aspect-ratio: 16 / 9; gap: 4px; padding: 6px; border-radius: 8px; }
+.am .am-tv[data-size="md"] > i { border-radius: 3px; }
+.am .am-tv[data-size="md"] > i[data-fill="list"] { background: repeating-linear-gradient(#6b727d 0 2px, transparent 2px 8px) #262b33; }
+
+.am .am-tree-page { min-height: 52px; padding: 4px 8px 4px 4px; color: var(--am-ink); }
+.am .am-tree-page[data-active="true"] { background: var(--am-ink); color: #fff; }
+.am .am-tree-page[data-active="true"] .site-icon-control,
+.am .am-tree-page[data-active="true"] .am-tree-count,
+.am .am-tree-page[data-active="true"] > button:last-child { color: #c4c8cf; }
+.am .am-tree-page[data-active="true"] .am-tv { background: #2f343c; }
+.am .am-tree-page > .am-tree-page-main { flex: 1; gap: 10px; }
+.am .am-tree-page-copy { display: grid; min-width: 0; gap: 1px; }
+.am .am-tree-page-name { overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.am .am-tree-page-meta { overflow: hidden; font-size: 12px; font-weight: 500; color: var(--am-subtle); text-overflow: ellipsis; white-space: nowrap; }
+.am .am-tree-page[data-active="true"] .am-tree-page-meta { color: #c4c8cf; }
+.am .am-tree-page > button:last-child { flex: none; color: var(--am-muted); }
+.am .am-tree-page-children { display: grid; gap: 2px; margin: 2px 0 6px 18px; padding-left: 8px; border-left: 1px solid var(--am-line); }
+
+.am .am-dpage-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.am .am-dpage-tile { display: grid; align-content: start; gap: 10px; padding: 14px; border: 1px solid var(--am-field-line); border-radius: 14px; background: #fff; color: var(--am-ink); font: inherit; text-align: left; cursor: pointer; }
+.am .am-dpage-tile[aria-pressed="true"] { padding: 13px; border: 2px solid var(--am-ink); }
+.am .am-dpage-tile:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
+.am .am-dpage-tile:disabled { cursor: not-allowed; opacity: .6; }
+.am .am-dpage-tile-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.am .am-dpage-tile-top > strong { font-size: 15px; font-weight: 600; }
+.am .am-dpage-radio { flex: none; width: 18px; height: 18px; border: 1.5px solid #c4c8cf; border-radius: 50%; box-sizing: border-box; }
+.am .am-dpage-tile[aria-pressed="true"] .am-dpage-radio { border: 5px solid var(--am-ink); }
+.am .am-dpage-tile-desc { font-size: 13px; line-height: 1.5; color: var(--am-muted); }
+.am .am-dpage-sub { display: grid; gap: 16px; padding: 16px; border-radius: 12px; background: var(--am-canvas); }
+.am .am-dpage-video { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--am-field-line); border-radius: 12px; background: #fff; }
+.am .am-dpage-video-copy { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.am .am-dpage-video-copy > strong { font-size: 14px; font-weight: 600; }
+.am .am-dpage-video-copy > span { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--am-muted); }
+.am .am-dpage-cats { display: grid; }
+.am .am-dpage-cats > .am-list-row + .am-list-row { border-top: 1px solid var(--am-line-2); border-radius: 0; }
+.am .am-dpage-cat-count { flex: none; font-size: 13px; color: var(--am-subtle); }
+@media (max-width: 639px) {
+  .am .am-dpage-tiles { grid-template-columns: minmax(0, 1fr); }
+}

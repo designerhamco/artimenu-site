@@ -2345,7 +2345,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   // override the canvas); tabs not yet renewed keep it until they move to components/renewal.
   // Display (2026-12-02): tabs move into the renewal shell one by one; 기본 정보 first, the rest keep the old layout.
   const isDisplayEditor = site.template_key === "display_menu_a";
-  const renewedEditorTab = useBasicEditorLayout || (isDisplayEditor && activeTab === "basic");
+  const renewedEditorTab = useBasicEditorLayout || (isDisplayEditor && (activeTab === "basic" || activeTab === "menu"));
+  const renewedMenuManagement = useBasicEditorLayout || isDisplayEditor;
   const renewedAdsTab = activeTab === "advertising" && site.template_key !== "display_menu_a";
   const renewedFormTab = activeTab === "basic" || activeTab === "cover" || activeTab === "design" || renewedAdsTab || activeTab === "localization" || activeTab === "publish";
   // Only 메뉴판 구성 needs the extra width, so only it folds the step card into the rail.
@@ -2665,9 +2666,9 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
               templateType === "schedule" ? (
                 <SchedulePlaceholder />
               ) : (
-                <div className={useBasicEditorLayout ? "site-basic-menu-management" : "space-y-5"}>
-                  {!useBasicEditorLayout && menuEditorCreditSummary}
-                  {!useBasicEditorLayout && (
+                <div className={renewedMenuManagement ? "site-basic-menu-management" : "space-y-5"}>
+                  {!renewedMenuManagement && menuEditorCreditSummary}
+                  {!renewedMenuManagement && (
                     <div className="site-card site-editor-panel site-card-compact p-4 text-support font-medium leading-relaxed text-zinc-500">
                       메뉴명, 가격, 원산지, 알레르기, 이벤트 정보는 실제 매장 운영 기준과 일치하는지 반드시 확인해주세요. 잘못 입력된 정보로 인한 소비자 분쟁은 메뉴판 운영자에게 책임이 있습니다.
                     </div>
@@ -2676,8 +2677,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     key={site.id}
                     menuId={site.id}
                     templateKey={site.template_key}
-                    basicEditor={useBasicEditorLayout}
-                    stepLabel={useBasicEditorLayout ? `${Math.max(1, visibleEditorTabs.findIndex((item) => item.key === "menu") + 1)} / ${visibleEditorTabs.length} 단계` : undefined}
+                    basicEditor={renewedMenuManagement}
+                    stepLabel={renewedMenuManagement ? `${Math.max(1, visibleEditorTabs.findIndex((item) => item.key === "menu") + 1)} / ${visibleEditorTabs.length} 단계` : undefined}
                     menuPages={menuPages}
                     categories={categories}
                     items={items}
@@ -2710,7 +2711,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     finalSaveMessage={bannerMessage}
                     finalSaveError={finalSaveError}
                   />
-                  {useBasicEditorLayout && (!accessContext.isOwner || !accessState?.canUseAi) && <div className="site-menu-editor-credit-summary">{menuEditorCreditSummary}</div>}
+                  {renewedMenuManagement && (!accessContext.isOwner || !accessState?.canUseAi) && <div className="site-menu-editor-credit-summary">{menuEditorCreditSummary}</div>}
                 </div>
               )
             )}

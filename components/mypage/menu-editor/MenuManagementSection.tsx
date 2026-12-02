@@ -97,6 +97,8 @@ import {
   normalizeMenuPageDisplaySettings,
   type MenuPageDisplaySettings,
 } from "@/lib/display-page-settings";
+import { getDisplayVideoValidationMessage, uploadDisplayVideo } from "./display-video-upload";
+import DisplayPagePane, { DisplayPagePaneHost, DisplayPageSketchIcon, getDisplayPageMeta, getDisplayPageSketch } from "./DisplayPagePane";
 import {
   DISPLAY_VIDEO_UPLOAD_ACCEPTED_MIME_TYPES,
   DISPLAY_VIDEO_UPLOAD_MAX_ACTIVE_FILES,
@@ -1968,21 +1970,6 @@ function MenuPageForm({
     updateDisplaySettings({ promotion: { ...displaySettings.promotion, ...patch } });
   }
 
-  function getDisplayVideoClientValidationMessage(file: File) {
-    const acceptedMimeTypes = DISPLAY_VIDEO_UPLOAD_ACCEPTED_MIME_TYPES as readonly string[];
-    const isMp4 = acceptedMimeTypes.includes(file.type) && file.name.trim().toLowerCase().endsWith(".mp4");
-
-    if (!isMp4) {
-      return "MP4 파일만 업로드할 수 있습니다.";
-    }
-
-    if (file.size > DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB * 1024 * 1024) {
-      return `동영상 파일은 최대 ${DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB}MB까지 업로드할 수 있습니다.`;
-    }
-
-    return "";
-  }
-
   async function uploadDisplayVideoFile(file: File) {
     if (!canUploadDisplayVideoForPage || !page?.id) {
       setDisplayVideoUploadState({ type: "error", message: "이 페이지를 먼저 저장한 뒤 동영상을 업로드할 수 있습니다." });
@@ -1992,7 +1979,7 @@ function MenuPageForm({
       return;
     }
 
-    const validationMessage = getDisplayVideoClientValidationMessage(file);
+    const validationMessage = getDisplayVideoValidationMessage(file);
 
     if (validationMessage) {
       setDisplayVideoUploadState({ type: "error", message: validationMessage });
@@ -2002,46 +1989,10 @@ function MenuPageForm({
       return;
     }
 
-    const formData = new FormData();
-    formData.set("file", file);
-    formData.set("menuId", menuId);
-    formData.set("pageId", page.id);
-
     setDisplayVideoUploadState({ type: "loading", message: "동영상을 업로드하고 있습니다." });
 
     try {
-      const response = await fetch("/api/menu-videos", {
-        method: "POST",
-        body: formData,
-      });
-      const result = (await response.json().catch(() => null)) as {
-        ok?: boolean;
-        message?: string;
-        error?: string;
-        path?: string | null;
-        publicUrl?: string | null;
-      } | null;
-      const serverErrorMessage = result?.message ?? result?.error;
-
-      if (!response.ok || !result?.ok) {
-        if (response.status === 401 || response.status === 403) {
-          throw new Error("동영상 파일 직접 업로드 권한이 없습니다.");
-        }
-
-        if (response.status === 413) {
-          throw new Error(`동영상 파일은 최대 ${DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB}MB까지 업로드할 수 있습니다.`);
-        }
-
-        if (serverErrorMessage) {
-          throw new Error(serverErrorMessage);
-        }
-
-        throw new Error("동영상 업로드 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
-      }
-
-      if (!result.path || !result.publicUrl) {
-        throw new Error("동영상 업로드 응답이 올바르지 않습니다.");
-      }
+      const result = await uploadDisplayVideo({ file, menuId, pageId: page.id });
 
       updatePromotion({
         mediaType: "video",
@@ -7835,6 +7786,10 @@ export default function MenuManagementSection({
     if (reachedPageLimit) return;
     if (!confirmDiscardDraft()) return;
     resetModes();
+    if (basicEditor) {
+      addPageDraft(`새 ${labels.pageLabel} ${sortedPages.length + 1}`, DEFAULT_MENU_PAGE_DISPLAY_SETTINGS);
+      return;
+    }
     setDraftTarget({
       type: "page",
       title: "",
@@ -7848,6 +7803,52 @@ export default function MenuManagementSection({
     if (!confirmDiscardDraft()) return;
     resetModes();
     setEditingPageId(pageId);
+  }
+
+  // Shared by the old "페이지 추가" form and the renewal editor's + 페이지 (which adds the page right away).
+  function addPageDraft(title: string, displaySettings: MenuPageDisplaySettings, extra?: { description?: string; descriptionVisible?: boolean; visible?: boolean; layoutColumns?: 1 | 2; textAlignment?: "left" | "center" }) {
+    const draftCount = Object.values(pageBasicDrafts).filter((draft) => draft.isNew).length;
+    const draftId = `temp-page-${draftCount + 1}`;
+    setPageBasicDrafts((currentDrafts) => ({
+      ...sortedPages.reduce<Record<string, PageBasicDraft>>((drafts, page, index) => {
+        drafts[page.id] = {
+          title: currentDrafts[page.id]?.title ?? page.title,
+          description: currentDrafts[page.id]?.description ?? page.description ?? "",
+          descriptionVisible: currentDrafts[page.id]?.descriptionVisible ?? page.description_visible,
+          visible: currentDrafts[page.id]?.visible ?? page.visible,
+          sortOrder: index + 1,
+          isNew: currentDrafts[page.id]?.isNew,
+          displaySettings: currentDrafts[page.id]?.displaySettings ?? normalizeMenuPageDisplaySettings(page.display_settings),
+          layoutColumns: currentDrafts[page.id]?.layoutColumns ?? normalizeAubeTableLayoutColumns(page.layout_columns),
+          textAlignment: currentDrafts[page.id]?.textAlignment ?? normalizeAubeTableTextAlignment(page.text_alignment),
+        };
+        return drafts;
+      }, {}),
+      [draftId]: {
+        isNew: true,
+        title,
+        description: extra?.description ?? "",
+        descriptionVisible: extra?.descriptionVisible ?? false,
+        visible: extra?.visible ?? true,
+        sortOrder: basicEditor ? sortedPages.length + 1 : 0,
+        displaySettings,
+        layoutColumns: extra?.layoutColumns ?? 1,
+        textAlignment: extra?.textAlignment ?? "left",
+      },
+    }));
+    setSelectedPageId(draftId);
+    setSelectedCategoryId("");
+    setExpandedPageIds(new Set([draftId]));
+    setExpandedCategoryIds(new Set());
+    setContentBlockDraftsByPageId((currentDrafts) => addPageContentBlockList(currentDrafts, draftId));
+    setDraftTarget(null);
+    setIsCreatingPage(false);
+    markMenuManagementDirty();
+    if (basicEditor) {
+      setEditingPageId(draftId);
+      return;
+    }
+    toast.success(`${labels.pageLabel}가 임시 추가되었습니다. 저장 후 공개 메뉴판에 반영됩니다.`);
   }
 
   function commitPageDraft() {
@@ -7867,45 +7868,7 @@ export default function MenuManagementSection({
         setPageDraftFeedback(`프로모션 페이지는 최대 ${MENU_LIMITS.maxPromotionPagesPerSite}개까지 추가할 수 있습니다.`);
         return;
       }
-      const draftCount = Object.values(pageBasicDrafts).filter((draft) => draft.isNew).length;
-      const draftId = `temp-page-${draftCount + 1}`;
-      setPageBasicDrafts((currentDrafts) => ({
-        ...sortedPages.reduce<Record<string, PageBasicDraft>>((drafts, page, index) => {
-          drafts[page.id] = {
-            title: currentDrafts[page.id]?.title ?? page.title,
-            description: currentDrafts[page.id]?.description ?? page.description ?? "",
-            descriptionVisible: currentDrafts[page.id]?.descriptionVisible ?? page.description_visible,
-            visible: currentDrafts[page.id]?.visible ?? page.visible,
-            sortOrder: index + 1,
-            isNew: currentDrafts[page.id]?.isNew,
-            displaySettings: currentDrafts[page.id]?.displaySettings ?? normalizeMenuPageDisplaySettings(page.display_settings),
-            layoutColumns: currentDrafts[page.id]?.layoutColumns ?? normalizeAubeTableLayoutColumns(page.layout_columns),
-            textAlignment: currentDrafts[page.id]?.textAlignment ?? normalizeAubeTableTextAlignment(page.text_alignment),
-          };
-          return drafts;
-        }, {}),
-        [draftId]: {
-          isNew: true,
-          title,
-          description: draftTarget?.type === "page" ? draftTarget.description ?? "" : "",
-          descriptionVisible: draftTarget?.type === "page" ? draftTarget.descriptionVisible ?? false : false,
-          visible: draftTarget?.type === "page" ? draftTarget.visible ?? true : true,
-          sortOrder: 0,
-          displaySettings,
-          layoutColumns: draftTarget?.type === "page" ? draftTarget.layoutColumns ?? 1 : 1,
-          textAlignment: draftTarget?.type === "page" ? draftTarget.textAlignment ?? "left" : "left",
-        },
-      }));
-      setSelectedPageId(draftId);
-      setSelectedCategoryId("");
-      setExpandedPageIds(new Set([draftId]));
-      setExpandedCategoryIds(new Set());
-      setContentBlockDraftsByPageId((currentDrafts) => addPageContentBlockList(currentDrafts, draftId));
-      setDraftTarget(null);
-      setIsCreatingPage(false);
-      markMenuManagementDirty();
-      const message = `${labels.pageLabel}가 임시 추가되었습니다. 저장 후 공개 메뉴판에 반영됩니다.`;
-      toast.success(message);
+      addPageDraft(title, displaySettings, draftTarget?.type === "page" ? draftTarget : undefined);
       return;
     }
 
@@ -8686,6 +8649,7 @@ export default function MenuManagementSection({
     resetModes();
     setSelectedPageId(pageId);
     setSelectedCategoryId("");
+    if (basicEditor && canManagePages) setEditingPageId(pageId);
   }
 
   function selectCategory(pageId: string, categoryId: string) {
@@ -9794,9 +9758,33 @@ export default function MenuManagementSection({
                       onDrop={() => {
                         if (canManagePages) handlePageDrop(page.id);
                       }}
-                      className="min-w-0 overflow-hidden"
+                      className={basicEditor ? "min-w-0" : "min-w-0 overflow-hidden"}
                       >
-                      {canManagePages && <div className={`flex min-w-0 items-center gap-1 rounded-md border px-2 py-2 transition ${pageActive ? "border-zinc-950 bg-zinc-950 text-white" : "border-zinc-100 bg-white text-zinc-800 hover:border-zinc-200 hover:bg-zinc-100"}`}>
+                      {canManagePages && basicEditor && (
+                        <div className="am-tree-row am-tree-page" data-active={pageActive ? "true" : undefined} data-unsaved={unsavedIds.has(page.id) ? "true" : undefined}>
+                          <button type="button" draggable data-icon-size="compact" className="site-icon-control inline-flex shrink-0 cursor-grab select-none items-center justify-center active:cursor-grabbing"
+                            aria-label={`${labels.pageLabel} 순서 이동`} onClick={(event) => event.stopPropagation()}
+                            onDragStart={(event) => { event.stopPropagation(); setDragState({ type: "page", id: page.id }); }}>
+                            <DragHandleIcon />
+                          </button>
+                          <button type="button" className="am-tree-page-main" onClick={() => selectPage(page.id)}>
+                            {canConfigureDisplayPages && <DisplayPageSketchIcon kind={getDisplayPageSketch(pageDisplaySettings)} />}
+                            <span className="am-tree-page-copy">
+                              <span className="am-tree-page-name">{getMenuPageTitle(page)}</span>
+                              {canConfigureDisplayPages && <span className="am-tree-page-meta">{getDisplayPageMeta(pageDisplaySettings)}</span>}
+                            </span>
+                          </button>
+                          {unsavedIds.has(page.id) && <span className="am-unsaved-dot" role="img" aria-label="저장 안 됨" />}
+                          {pageCanCollapse && <span className="am-tree-count">{pageCategories.length}</span>}
+                          {pageCanCollapse && (
+                            <button type="button" aria-expanded={pageExpanded} aria-label={pageExpanded ? "페이지 접기" : "페이지 펼치기"}
+                              onClick={(event) => { event.stopPropagation(); toggleExpandedPage(page.id); }}>
+                              {pageExpanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
+                            </button>
+                          )}
+                        </div>
+                      )}
+                      {canManagePages && !basicEditor && <div className={`flex min-w-0 items-center gap-1 rounded-md border px-2 py-2 transition ${pageActive ? "border-zinc-950 bg-zinc-950 text-white" : "border-zinc-100 bg-white text-zinc-800 hover:border-zinc-200 hover:bg-zinc-100"}`}>
                         <button
                           type="button"
                           draggable
@@ -9840,7 +9828,7 @@ export default function MenuManagementSection({
                           </button>
                         )}
                       </div>}
-                      {!pageIsPromotion && pageExpanded && <div className={canManagePages ? "mt-1.5 grid min-w-0 gap-1 border-l border-zinc-200 pl-3" : "grid min-w-0 gap-1"}>
+                      {!pageIsPromotion && pageExpanded && <div className={canManagePages ? basicEditor ? "am-tree-page-children" : "mt-1.5 grid min-w-0 gap-1 border-l border-zinc-200 pl-3" : "grid min-w-0 gap-1"}>
                         {draftTarget?.type === "category" && draftTarget.pageId === page.id && (
                           <DraftNameInput
                             value={draftTarget.title}
@@ -10053,7 +10041,55 @@ export default function MenuManagementSection({
           </aside>
 
           <section className={basicEditor ? "am-menu-editor" : "site-card site-editor-panel site-card-compact min-w-0 p-4 lg:p-6"}>
-            {canManagePages && isCreatingPage ? (
+            {basicEditor && canManagePages && selectedPage && isPageSelectedOnly && !isCreatingPage && !isCreatingCategory ? (
+              <DisplayPagePaneHost open={editingPageId === selectedPage.id}>
+                <DisplayPagePane
+                  key={selectedPage.id}
+                  menuId={menuId}
+                  pageId={selectedPage.id}
+                  pageLabel={labels.pageLabel}
+                  persisted={!selectedPage.id.startsWith("temp-")}
+                  title={pageBasicDrafts[selectedPage.id]?.title ?? selectedPage.title}
+                  settings={selectedPageDisplaySettings}
+                  onTitleChange={(title) => { updatePageBasicDraft(selectedPage.id, { title }); markMenuManagementDirty(); }}
+                  onSettingsChange={(displaySettings) => {
+                    if (isPromotionDisplayPage(displaySettings) && !selectedPageIsPromotion &&
+                      getPromotionPageCountWithPatch(selectedPage.id, displaySettings) > MENU_LIMITS.maxPromotionPagesPerSite) {
+                      setPageDraftFeedback(`프로모션 페이지는 최대 ${MENU_LIMITS.maxPromotionPagesPerSite}개까지 만들 수 있어요.`);
+                      return;
+                    }
+                    setPageDraftFeedback("");
+                    updatePageBasicDraft(selectedPage.id, { displaySettings });
+                    markMenuManagementDirty();
+                  }}
+                  supportsPromotionPages={canConfigureDisplayPages && supportsDisplayPromotionPages}
+                  supportsLayoutTypes={canConfigureDisplayPages && supportsDisplayMenuLayoutTypes}
+                  supportsSplitImageText={capabilities.splitImageText}
+                  supportsPromotionText={capabilities.promotionText}
+                  canUseVideoUpload={canUseDisplayVideoUpload}
+                  typeError={pageDraftFeedback || undefined}
+                  qualityNotice={selectedPageDisplayQualityNotice ? <DisplayMenuQualityNoticeBox notice={selectedPageDisplayQualityNotice} /> : null}
+                  categories={categoriesForPage.map((category) => ({ id: category.id, name: category.name, itemCount: draftedItems.filter((item) => item.category_id === category.id).length }))}
+                  onSelectCategory={(categoryId) => selectCategory(selectedPage.id, categoryId)}
+                  onAddCategory={startCreateCategory}
+                  addCategoryDisabledReason={reachedCategoryLimit ? `이 ${labels.pageLabel}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있습니다.` : undefined}
+                  onBack={resetModes}
+                  actions={<>
+                    <button type="button" className="am-btn am-btn-sm" disabled={Boolean(selectedPageCopyDisabledReason)} title={selectedPageCopyDisabledReason || undefined}
+                      aria-label={`${labels.pageLabel} 복사`} onClick={() => copyPageDraft(selectedPage.id)}>복사</button>
+                    <DraftDeleteConfirmButton label={`${labels.pageLabel} 삭제`}
+                      title={`${labels.pageLabel}를 삭제할까요?`}
+                      description={`이 ${labels.pageLabel}에 포함된 ${labels.categoryLabel}과 ${labels.itemLabel}도 함께 삭제됩니다. 저장 전까지 실제 데이터에는 반영되지 않습니다.`}
+                      disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${labels.pageLabel}는 필요합니다.` : undefined}
+                      isConfirming={confirmingDeleteKey === `page:${selectedPage.id}`}
+                      onRequestConfirm={() => startConfirmDelete(`page:${selectedPage.id}`)}
+                      onConfirm={() => deletePageDraft(selectedPage.id)}
+                      onCancel={() => setConfirmingDeleteKey("")}
+                    />
+                  </>}
+                />
+              </DisplayPagePaneHost>
+            ) : canManagePages && isCreatingPage ? (
               <div>
                 <PanelHeader title={`새 ${labels.pageLabel} 추가`} description={`${labels.pageLabel}를 추가하면 왼쪽 구조 트리에 새 구역이 생깁니다.`} />
                 <MenuPageForm
