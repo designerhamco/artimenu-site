@@ -97,7 +97,37 @@ export default function AmEditorShell(props: AmEditorShellProps) {
   );
   const railCard = <>{identity}{stepList}{fullActions}</>;
 
+  // PC (2026-12-02, 추천 A): store identity and shortcuts live in one bar under the GNB; the left card keeps only the steps.
+  const barButton = (action: ShellAction, children: ReactNode, opts: { primary?: boolean; label?: string; download?: boolean; newWindow?: boolean } = {}) => {
+    if (!action) return null;
+    const className = amButtonClass({ variant: opts.primary ? "primary" : "outline", size: "sm" });
+    if ("disabledReason" in action) return <button type="button" disabled title={action.disabledReason} className={className} aria-label={opts.label}>{children}</button>;
+    if (opts.download) return <a href={action.href} download className={className} aria-label={opts.label}>{children}</a>;
+    return <Link href={action.href} className={className} aria-label={opts.label} {...(opts.newWindow ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{children}</Link>;
+  };
+  const storeBar = (
+    <div className="am-storebar" data-layout={props.wide ? "wide" : undefined}>
+      <div className="am-storebar-in">
+        <div className="am-storebar-id">
+          <strong className="am-storebar-name">{props.name}</strong>
+          <AmStatus tone={props.status.tone}>{props.status.label}</AmStatus>
+          <span className="am-storebar-meta">{props.meta}</span>
+          <span className="am-storebar-addr"><span>{props.address}</span>{props.copyButton}</span>
+        </div>
+        <div className="am-storebar-actions">
+          {props.credit && <span className="am-storebar-credit">{props.credit}</span>}
+          {barButton(props.importMenu, "가져오기")}
+          {barButton(props.qr, <><QrCode size={16} aria-hidden="true" />QR</>, { download: true, label: "QR 다운로드" })}
+          {barButton(props.publicMenu, <><Globe size={16} aria-hidden="true" />공개 메뉴판</>, { newWindow: true, label: "공개 메뉴판 (새 창)" })}
+          {barButton(props.preview, <><Eye size={16} aria-hidden="true" />미리보기<span aria-hidden="true">↗</span></>, { primary: true, newWindow: true, label: "미리보기 (새 창)" })}
+        </div>
+      </div>
+    </div>
+  );
+
   return (
+    <>
+    {storeBar}
     <div className="am-shell" data-layout={props.wide ? "wide" : undefined}>
       <AmStepBar steps={props.steps} />
       <AmStickyFit key={props.wide ? "wide" : "narrow"} />
@@ -121,5 +151,6 @@ export default function AmEditorShell(props: AmEditorShellProps) {
         {props.next && <div className="am-next"><Link href={props.next.href} className={amButtonClass()}>다음: {props.next.label} →</Link></div>}
       </div>
     </div>
+    </>
   );
 }

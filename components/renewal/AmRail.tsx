@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
 import { ChevronsLeft, ChevronsRight } from "@/app/components/ui/site-arrow";
-import { Eye, Globe, QrCode } from "@/app/components/ui/site-icon";
 import type { AmStep } from "@/components/renewal/AmStepBar";
 
 type RailAction = { href: string } | { disabledReason: string } | null;
@@ -12,19 +11,12 @@ type RailAction = { href: string } | { disabledReason: string } | null;
 /** Cookie the editor page reads so an expanded rail stays expanded across tabs and reloads. */
 const AM_RAIL_COOKIE = "am_rail_open";
 
-function RailIcon({ action, label, children, primary = false, download = false }: { action: RailAction; label: string; children: ReactNode; primary?: boolean; download?: boolean }) {
-  if (!action) return null;
-  const className = primary ? "am-rail-icon am-rail-icon-primary" : "am-rail-icon";
-  if ("disabledReason" in action) return <button type="button" disabled className={className} aria-label={label} title={action.disabledReason}>{children}</button>;
-  if (download) return <a href={action.href} download className={className} aria-label={label} title={label}>{children}</a>;
-  return <Link href={action.href} target="_blank" rel="noopener noreferrer" className={className} aria-label={label} title={label}>{children}</Link>;
-}
-
 /**
  * PC step rail for wide tabs (메뉴판 구성, 디자인), 2026-12-02: a 64px column with numbered steps that expands in place
  * into the full step card. The content column narrows instead of being covered, and the choice is remembered.
  */
-export default function AmRail({ steps, preview, publicMenu, qr, initialOpen = false, children }: {
+/** preview/publicMenu/qr are kept for callers; the shortcuts now live in the top store bar. */
+export default function AmRail({ steps, initialOpen = false, children }: {
   steps: AmStep[];
   preview: RailAction;
   publicMenu: RailAction;
@@ -65,10 +57,6 @@ export default function AmRail({ steps, preview, publicMenu, qr, initialOpen = f
               </li>
             ))}
           </ol>
-          <span className="am-rail-divider" aria-hidden="true" />
-          <RailIcon action={preview} label="미리보기 (새 창)" primary><Eye size={20} aria-hidden="true" /></RailIcon>
-          <RailIcon action={publicMenu} label="공개 메뉴판 (새 창)"><Globe size={20} aria-hidden="true" /></RailIcon>
-          <RailIcon action={qr} label="QR 다운로드" download><QrCode size={20} aria-hidden="true" /></RailIcon>
         </nav>
       )}
     </div>
