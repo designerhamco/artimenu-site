@@ -1,12 +1,17 @@
 "use client";
 
 import { EDITOR_SAVED_EVENT } from "@/lib/menu-editor-events";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
+import { ChevronUp } from "@/app/components/ui/site-arrow";
 
 export const MenuEditorDirtyContext = createContext(false);
 export const MenuEditorWorkspaceActionsContext = createContext<ReactNode>(null);
+
+/** One unsaved entity in the Basic 메뉴판 구성 tab, listed from the renewal save bar ("변경 n개 ⌃"). */
+export type MenuEditorChange = { key: string; id: string; kind: string; status: "추가" | "수정" | "삭제"; label: string; target?: { type: "item" | "category" | "widget"; pageId?: string; categoryId?: string } };
+export const MenuEditorChangesContext = createContext<{ changes: MenuEditorChange[]; onSelect: (change: MenuEditorChange) => void } | null>(null);
 
 /** Keep the original buttons inside their form, including native validation and Server Actions. */
 /** Groups paired draft inputs (draft_x_url/draft_x_path/delete_x) into one user-facing change. */
@@ -45,6 +50,20 @@ export default function MenuEditorActionBar({ children, pending: externalPending
 }) {
   const workspaceDirty = useContext(MenuEditorDirtyContext);
   const workspaceActions = useContext(MenuEditorWorkspaceActionsContext);
+  const changesContext = useContext(MenuEditorChangesContext);
+  const changes = changesContext?.changes;
+  const [changesOpen, setChangesOpen] = useState(false);
+  const changesRef = useRef<HTMLDivElement>(null);
+  const changesListId = useId();
+  useEffect(() => {
+    if (!changesOpen) return;
+    const close = (event: Event) => {
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !changesRef.current?.contains(event.target as Node)) setChangesOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", close); };
+  }, [changesOpen]);
   const ref = useRef<HTMLDivElement>(null);
   const { pending: formPending } = useFormStatus();
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -102,7 +121,7 @@ export default function MenuEditorActionBar({ children, pending: externalPending
     };
   }, [formId, countChanges]);
 
-  const dirty = Boolean(workspaceDirty || externalDirty || edited);
+  const dirty = Boolean(workspaceDirty || externalDirty || edited || (changes && changes.length > 0));
   const state = pending ? "pending" : hasError ? "error" : dirty ? "dirty" : "saved";
   function cancelChanges() {
     if (pending || !dirty) return;
@@ -137,10 +156,33 @@ export default function MenuEditorActionBar({ children, pending: externalPending
     </DialogContent>
   </Dialog>;
   if (renewal) {
+    const listedChanges = !pending && !hasError && changes && changes.length > 0 ? changes : null;
     return <div ref={ref} className="am-savebar" data-state={state} aria-label="편집 작업">
       <div className="site-container">
         <div className="am-savebar-inner">
-          <p className="am-savebar-status" role="status" aria-live="polite">{statusLabel}</p>
+          <div className="am-savebar-leading">
+            {listedChanges ? (
+              <div ref={changesRef} className="am-changes">
+                <button type="button" className="am-savebar-status am-changes-toggle" aria-expanded={changesOpen} aria-controls={changesListId} onClick={() => setChangesOpen(open => !open)}>
+                  <span role="status" aria-live="polite">저장하지 않은 변경 {listedChanges.length}개</span>
+                  <ChevronUp size={16} aria-hidden="true" />
+                </button>
+                {changesOpen && <div id={changesListId} className="am-changes-panel" role="dialog" aria-label="저장하지 않은 변경">
+                  <p className="am-changes-title">저장하지 않은 변경 {listedChanges.length}개</p>
+                  <ul className="am-changes-list">
+                    {listedChanges.map(change => <li key={change.key}>
+                      {change.target ? <button type="button" className="am-changes-row" onClick={() => { setChangesOpen(false); changesContext?.onSelect(change); }}>
+                        <span className="am-changes-status" data-status={change.status}>{change.status}</span><span className="am-changes-kind">{change.kind}</span><span className="am-changes-label">{change.label}</span>
+                      </button> : <span className="am-changes-row">
+                        <span className="am-changes-status" data-status={change.status}>{change.status}</span><span className="am-changes-kind">{change.kind}</span><span className="am-changes-label">{change.label}</span>
+                      </span>}
+                    </li>)}
+                  </ul>
+                </div>}
+              </div>
+            ) : <p className="am-savebar-status" role="status" aria-live="polite">{statusLabel}</p>}
+            {workspaceActions && <fieldset className="am-savebar-tools" disabled={pending} aria-label="메뉴판 구성 공통 작업">{workspaceActions}</fieldset>}
+          </div>
           <div className="am-savebar-controls">
             {cancelDialog}
             {children}

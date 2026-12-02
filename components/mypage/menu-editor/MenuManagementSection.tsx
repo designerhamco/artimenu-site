@@ -13,7 +13,7 @@ import {
 } from "@/lib/artimenu-session-storage";
 import { parseMenuOrderCustomization, readMenuOrderCustomization, type MenuOrderCustomization } from "@/lib/menu-order-customization";
 import MenuProductOptionsField, { OrderRequestSwitch } from "./MenuProductOptionsField";
-import { ArrowUp, ArrowDown, ChevronUp, ChevronDown, ChevronRight } from "@/app/components/ui/site-arrow";
+import { ArrowUp, ArrowDown, ChevronUp, ChevronDown, ChevronRight, RotateCcw } from "@/app/components/ui/site-arrow";
 import { getEffectiveWidgetPlacement, orderWidgetContentBlocks } from "@/lib/menu-widget-placement";
 
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
@@ -33,7 +33,7 @@ import {
 } from "@/app/mypage/menus/actions";
 import AiUsageMeter from "@/components/mypage/menu-editor/AiUsageMeter";
 import ImageUploadField from "@/components/mypage/menu-editor/ImageUploadField";
-import MenuEditorActionBar, { MenuEditorDirtyContext, MenuEditorWorkspaceActionsContext } from "@/components/mypage/menu-editor/MenuEditorActionBar";
+import MenuEditorActionBar, { MenuEditorChangesContext, MenuEditorDirtyContext, MenuEditorWorkspaceActionsContext, type MenuEditorChange } from "@/components/mypage/menu-editor/MenuEditorActionBar";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import MenuEditorSaveFeedback from "@/components/mypage/menu-editor/MenuEditorSaveFeedback";
 import MenuWidgetDraftEditor from "@/components/mypage/menu-editor/MenuWidgetDraftEditor";
@@ -5949,6 +5949,28 @@ export default function MenuManagementSection({
   const [deletedPageIds, setDeletedPageIds] = useState<Set<string>>(() => new Set());
   const [deletedCategoryIds, setDeletedCategoryIds] = useState<Set<string>>(() => new Set());
   const [deletedItemIds, setDeletedItemIds] = useState<Set<string>>(() => new Set());
+  /*
+   * Unsaved-change baseline (Basic 메뉴판 구성, 2026-12-02): draft maps replace an entry's object only when it is
+   * edited, so comparing references against this snapshot finds what changed since the last saved state. The snapshot
+   * is retaken whenever the server data or the save result changes (after a save or a reload).
+   */
+  const changeBaselineDeps = [items, categories, menuPages, initialMenuWidgets, finalSaveMessage] as const;
+  const takeChangeSnapshot = () => ({
+    deps: changeBaselineDeps,
+    items: itemBasicDrafts,
+    categories: categoryBasicDrafts,
+    pages: pageBasicDrafts,
+    widgets: widgetDraftsById,
+    blocks: contentBlockDraftsByPageId,
+    deletedItems: deletedItemIds,
+    deletedCategories: deletedCategoryIds,
+    deletedPages: deletedPageIds,
+    deletedWidgets: deletedWidgetIds,
+    layout: pcTabletLayoutModeDraft,
+    priceDisplay: priceDisplayModeDraft,
+  });
+  const [changeBaseline, setChangeBaseline] = useState(takeChangeSnapshot);
+  if (changeBaselineDeps.some((value, index) => value !== changeBaseline.deps[index])) setChangeBaseline(takeChangeSnapshot());
   const draftedPages = useMemo(
     () => {
       const existingPages = menuPages
@@ -9401,7 +9423,66 @@ export default function MenuManagementSection({
       AI 메뉴 정리 · 3크레딧
     </button>
   );
-  const sampleResetButton = (
+  function openUnsavedChange(change: MenuEditorChange) {
+    const target = change.target;
+    if (target?.type === "item") selectItem(target.pageId ?? "", target.categoryId ?? "", change.id);
+    else if (target?.type === "category") selectCategory(target.pageId ?? "", change.id);
+    else if (target?.type === "widget") startEditWidget(change.id);
+  }
+  const unsavedChanges: MenuEditorChange[] = [];
+  if (basicEditor) {
+    const base = changeBaseline;
+    const itemById = new Map(draftedItems.map(item => [item.id, item]));
+    const categoryById = new Map(draftedCategories.map(category => [category.id, category]));
+    const baseItemName = (id: string) => base.items[id]?.name ?? items.find(item => item.id === id)?.name ?? "";
+    for (const id of new Set([...Object.keys(itemBasicDrafts), ...Object.keys(pendingItemDrafts), ...deletedItemIds])) {
+      if (deletedItemIds.has(id)) {
+        if (!base.deletedItems.has(id) && id in base.items) unsavedChanges.push({ key: `item:${id}`, id, kind: "메뉴", status: "삭제", label: baseItemName(id) });
+        continue;
+      }
+      const item = itemById.get(id);
+      if (!item) continue;
+      const status = !(id in base.items) ? "추가" : pendingItemDrafts[id] || itemBasicDrafts[id] !== base.items[id] ? "수정" : null;
+      if (status) unsavedChanges.push({ key: `item:${id}`, id, kind: labels.itemLabel, status, label: pendingItemDrafts[id]?.name || item.name, target: { type: "item", pageId: item.menu_page_id ?? "", categoryId: item.category_id ?? "" } });
+    }
+    for (const id of new Set([...Object.keys(categoryBasicDrafts), ...deletedCategoryIds])) {
+      if (deletedCategoryIds.has(id)) {
+        if (!base.deletedCategories.has(id) && id in base.categories) unsavedChanges.push({ key: `category:${id}`, id, kind: labels.categoryLabel, status: "삭제", label: base.categories[id]?.name ?? "" });
+        continue;
+      }
+      const category = categoryById.get(id);
+      if (!category) continue;
+      const status = !(id in base.categories) ? "추가" : categoryBasicDrafts[id] !== base.categories[id] ? "수정" : null;
+      if (status) unsavedChanges.push({ key: `category:${id}`, id, kind: labels.categoryLabel, status, label: category.name, target: { type: "category", pageId: category.menu_page_id ?? "" } });
+    }
+    for (const id of new Set([...Object.keys(widgetDraftsById), ...deletedWidgetIds])) {
+      if (deletedWidgetIds.has(id)) {
+        if (!base.deletedWidgets.has(id) && id in base.widgets) unsavedChanges.push({ key: `widget:${id}`, id, kind: "위젯", status: "삭제", label: base.widgets[id]?.title || "위젯" });
+        continue;
+      }
+      const widget = widgetDraftsById[id];
+      const status = !(id in base.widgets) ? "추가" : widget !== base.widgets[id] ? "수정" : null;
+      if (status) unsavedChanges.push({ key: `widget:${id}`, id, kind: "위젯", status, label: widget.title || "위젯", target: { type: "widget" } });
+    }
+    if (activeWidgetEditor && hasWidgetEditorChanges(activeWidgetEditor) && !unsavedChanges.some(change => change.key === `widget:${activeWidgetEditor.draft.id}`)) {
+      const draft = activeWidgetEditor.draft;
+      unsavedChanges.push({ key: `widget:${draft.id}`, id: draft.id, kind: "위젯", status: draft.id in base.widgets ? "수정" : "추가", label: draft.title || "위젯", target: { type: "widget" } });
+    }
+    for (const id of Object.keys(pageBasicDrafts)) {
+      if (id in base.pages && pageBasicDrafts[id] !== base.pages[id] && !deletedPageIds.has(id)) unsavedChanges.push({ key: `page:${id}`, id, kind: "페이지", status: "수정", label: pageBasicDrafts[id].title || "메뉴 페이지" });
+    }
+    if (contentBlockDraftsByPageId !== base.blocks && !unsavedChanges.some(change => change.status !== "수정")) {
+      unsavedChanges.push({ key: "order", id: "order", kind: "순서", status: "수정", label: `${labels.categoryLabel}·위젯 순서` });
+    }
+    if (pcTabletLayoutModeDraft !== base.layout) unsavedChanges.push({ key: "layout", id: "layout", kind: "설정", status: "수정", label: "PC·태블릿 배치" });
+    if (priceDisplayModeDraft !== base.priceDisplay) unsavedChanges.push({ key: "price-display", id: "price-display", kind: "설정", status: "수정", label: "가격 표시 형식" });
+  }
+  const unsavedIds = new Set(unsavedChanges.filter(change => change.status !== "삭제").map(change => change.id));
+  const sampleResetButton = basicEditor ? (
+    <button type="button" className="am-savebar-link" onClick={() => setIsSampleResetConfirming(true)} disabled={Boolean(sampleResetDisabledReason)} title={sampleResetDisabledReason || undefined}>
+      <RotateCcw size={16} aria-hidden="true" />템플릿 샘플로 되돌리기
+    </button>
+  ) : (
     <button
       type="button"
       onClick={() => setIsSampleResetConfirming(true)}
@@ -9520,6 +9601,7 @@ export default function MenuManagementSection({
   return (
     <MenuEditorDirtyContext.Provider value={menuManagementDirty || Object.keys(pendingItemDrafts).length > 0}>
     <MenuEditorWorkspaceActionsContext.Provider value={sampleResetButton}>
+    <MenuEditorChangesContext.Provider value={basicEditor ? { changes: unsavedChanges, onSelect: openUnsavedChange } : null}>
     <AmFieldsContext.Provider value={basicEditor}>
     <div
       className="space-y-6"
@@ -9796,6 +9878,7 @@ export default function MenuManagementSection({
                                 block={block}
                                 widget={widgetDraftsById[block.id] ?? null}
                                 selected={block.id === selectedWidgetId}
+                                unsaved={basicEditor && unsavedIds.has(block.id)}
                                 dragDisabled={contentDragDisabled}
                                 onSelect={() => startEditWidget(block.id)}
                                 onDragStart={() => setDragState({ type: "contentBlock", sortableId: contentSortableId, pageId: page.id })}
@@ -9820,6 +9903,7 @@ export default function MenuManagementSection({
                             >
                               <div
                                 data-active={basicEditor && categoryActive ? "true" : undefined}
+                                data-unsaved={basicEditor && unsavedIds.has(category.id) ? "true" : undefined}
                                 className={basicEditor ? "am-tree-row am-tree-cat" : `flex min-w-0 items-center gap-1 rounded-md px-2 py-1.5 transition ${
                                   categoryActive ? "bg-zinc-950 text-white" : "text-zinc-600 hover:bg-zinc-100"
                                 }`}
@@ -9849,6 +9933,7 @@ export default function MenuManagementSection({
                                 </button>
                                 <button type="button" onClick={() => selectCategory(page.id, category.id)} className="flex min-w-0 flex-1 items-center gap-1 text-left text-support font-medium">
                                   <span className="min-w-0 truncate">{category.name}</span>
+                                  {basicEditor && unsavedIds.has(category.id) && <span className="am-unsaved-dot" role="img" aria-label="저장 안 됨" />}
                                   {basicEditor ? <span className="am-tree-count">{categoryItems.length}</span> : <span className={`shrink-0 ${categoryActive ? "text-zinc-300" : "text-zinc-600"}`}>({categoryItems.length})</span>}
                                 </button>
                                 {categoryCanCollapse && (
@@ -9891,6 +9976,7 @@ export default function MenuManagementSection({
                                       role="button"
                                       tabIndex={0}
                                       data-active={basicEditor && item.id === editingItemId ? "true" : undefined}
+                                      data-unsaved={basicEditor && unsavedIds.has(item.id) ? "true" : undefined}
                                       className={basicEditor ? "am-tree-row am-tree-item" : `flex min-w-0 cursor-pointer items-center gap-1 rounded-md px-3 py-1.5 text-left text-support font-semibold transition ${
                                         item.id === editingItemId ? "bg-zinc-100 text-zinc-950" : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-700"
                                       }`}
@@ -9918,6 +10004,7 @@ export default function MenuManagementSection({
                                       <span className="min-w-0 flex-1 truncate text-left">
                                         {item.name}
                                       </span>
+                                      {basicEditor && unsavedIds.has(item.id) && <span className="am-unsaved-dot" role="img" aria-label="저장 안 됨" />}
                                       {basicEditor && (
                                         item.is_sold_out ? <span className="am-tag" data-tone="sold">품절</span>
                                           : !item.visible ? <span className="am-tag" data-tone="neutral">숨김</span>
@@ -10869,6 +10956,7 @@ export default function MenuManagementSection({
       </section>
     </div>
     </AmFieldsContext.Provider>
+    </MenuEditorChangesContext.Provider>
     </MenuEditorWorkspaceActionsContext.Provider>
     </MenuEditorDirtyContext.Provider>
   );
