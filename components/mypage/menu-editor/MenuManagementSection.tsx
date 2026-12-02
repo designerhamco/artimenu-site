@@ -1,7 +1,9 @@
 "use client";
 
 import { Sparkles } from "@/app/components/ui/site-icon";
-import { AmStepTitle } from "@/components/renewal";
+import * as SwitchPrimitive from "@radix-ui/react-switch";
+import { AmCard, AmEditHead, AmStepTitle } from "@/components/renewal";
+import InfoTooltip from "@/components/ui/InfoTooltip";
 
 import { getDiningTemplateFeatures } from "@/lib/dining-product-tiers";
 import {
@@ -11,10 +13,10 @@ import {
 } from "@/lib/artimenu-session-storage";
 import { parseMenuOrderCustomization, readMenuOrderCustomization, type MenuOrderCustomization } from "@/lib/menu-order-customization";
 import MenuProductOptionsField, { OrderRequestSwitch } from "./MenuProductOptionsField";
-import { ArrowUp, ArrowDown, ChevronUp, ChevronDown } from "@/app/components/ui/site-arrow";
+import { ArrowUp, ArrowDown, ChevronUp, ChevronDown, ChevronRight } from "@/app/components/ui/site-arrow";
 import { getEffectiveWidgetPlacement, orderWidgetContentBlocks } from "@/lib/menu-widget-placement";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { createPortal, useFormStatus } from "react-dom";
 import { toast } from "sonner";
 
@@ -37,7 +39,6 @@ import MenuEditorSaveFeedback from "@/components/mypage/menu-editor/MenuEditorSa
 import MenuWidgetDraftEditor from "@/components/mypage/menu-editor/MenuWidgetDraftEditor";
 import MenuWidgetStructureRow from "@/components/mypage/menu-editor/MenuWidgetStructureRow";
 import { Switch } from "@/app/components/ui/switch";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/app/components/ui/accordion";
 import SwitchField from "@/components/mypage/menu-editor/SwitchField";
 import { useCafeAStarterResetCoordinator } from "@/components/mypage/menu-editor/CafeAStarterResetCoordinator";
 import HelpTooltip from "@/components/ui/HelpTooltip";
@@ -970,7 +971,28 @@ function areDraftPriceOptionsEqual(left?: DraftPriceOption[], right?: DraftPrice
   return JSON.stringify(normalizeDraftPriceOptions(left)) === JSON.stringify(normalizeDraftPriceOptions(right));
 }
 
+/** Basic editor renewal: file-local field helpers render components/renewal markup (am-*) inside this provider. */
+const AmFieldsContext = createContext(false);
+const useAmFields = () => useContext(AmFieldsContext);
+
+function AmCountText({ length, max }: { length: number; max: number }) {
+  return <span className="am-counter" data-over={length > max || undefined}>{length}/{max}</span>;
+}
+
+function AmFieldHead({ htmlFor, label, required, help, length, max, action }: { htmlFor?: string; label: ReactNode; required?: boolean; help?: ReactNode; length?: number; max?: number; action?: ReactNode }) {
+  const text = <>{label}{required && <b aria-hidden="true"> *</b>}</>;
+  return <div className="am-label-row">
+    <span className="am-label">
+      {htmlFor ? <label htmlFor={htmlFor}>{text}</label> : <span>{text}</span>}
+      {help && <InfoTooltip label={`${typeof label === "string" ? label : "입력"} 안내`}>{help}</InfoTooltip>}
+    </span>
+    {(action || typeof max === "number") && <span className="am-label-action">{action}{typeof max === "number" && <AmCountText length={length ?? 0} max={max} />}</span>}
+  </div>;
+}
+
 function FieldLabel({ children, required = false }: { children: ReactNode; required?: boolean }) {
+  const renewal = useAmFields();
+  if (renewal) return <span className="am-label am-field-label">{children}{required && <b aria-hidden="true"> *</b>}</span>;
   return (
     <label className="text-support font-medium uppercase text-zinc-600">
       {children}
@@ -1001,6 +1023,11 @@ function LabelWithHelp({ children, help }: { children: ReactNode; help: ReactNod
 function TextInput({ helperText, className, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { helperText?: ReactNode }) {
   const initialValue = props.value ?? props.defaultValue ?? "";
   const [currentLength, setCurrentLength] = useState(String(initialValue).length);
+  const renewal = useAmFields();
+  if (renewal) return <>
+    <input {...props} className="am-input" onChange={(event) => { setCurrentLength(event.target.value.length); props.onChange?.(event); }} />
+    {(helperText || props.maxLength) && <div className="am-field-foot"><span className="am-caption">{helperText}</span>{props.maxLength && <AmCountText length={currentLength} max={props.maxLength} />}</div>}
+  </>;
 
   return (
     <>
@@ -1027,6 +1054,11 @@ function TextInput({ helperText, className, ...props }: React.InputHTMLAttribute
 function TextArea({ helperText, className, ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { helperText?: ReactNode }) {
   const initialValue = props.value ?? props.defaultValue ?? "";
   const [currentLength, setCurrentLength] = useState(String(initialValue).length);
+  const renewal = useAmFields();
+  if (renewal) return <>
+    <textarea {...props} className="am-textarea" onChange={(event) => { setCurrentLength(event.target.value.length); props.onChange?.(event); }} />
+    {(helperText || props.maxLength) && <div className="am-field-foot"><span className="am-caption">{helperText}</span>{props.maxLength && <AmCountText length={currentLength} max={props.maxLength} />}</div>}
+  </>;
 
   return (
     <>
@@ -1089,6 +1121,17 @@ function ValidatedTextInput({
   const isTooLong = typeof maxLength === "number" && value.length > maxLength;
   const isMissing = Boolean(required && !value.trim());
   const hasError = Boolean(errorText) || isTooLong || isMissing;
+  const renewal = useAmFields();
+  const inputId = useId();
+  if (renewal) {
+    const message = errorText ?? (isMissing ? `${label}은 필수 입력입니다.` : isTooLong ? `최대 ${maxLength}자까지 입력 가능합니다.` : "");
+    return <div className="am-field">
+      {label && <AmFieldHead htmlFor={inputId} label={label} required={Boolean(required || requiredIndicator)} help={helperText} length={value.length} max={maxLength} />}
+      <input id={inputId} name={name} aria-label={label ? undefined : name} form={form} type={type} value={value} min={min} max={max} step={step} inputMode={inputMode} maxLength={maxLength} placeholder={placeholder} required={required} aria-invalid={hasError || undefined} aria-describedby={message ? `${inputId}-error` : undefined} className="am-input"
+        onChange={(event) => { setValue(event.target.value); onValueChange?.(event.target.value); }} />
+      {message && <p id={`${inputId}-error`} className="am-error">{message}</p>}
+    </div>;
+  }
 
   return (
     <div>
@@ -1148,6 +1191,15 @@ function ValidatedTextArea({
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue ?? "");
   const value = controlledValue ?? uncontrolledValue;
   const isTooLong = value.length > maxLength;
+  const renewal = useAmFields();
+  const inputId = useId();
+  if (renewal) return <div className="am-field">
+    {label && <AmFieldHead htmlFor={inputId} label={label} help={helperText} length={value.length} max={maxLength} />}
+    <textarea id={inputId} name={name} aria-label={label ? undefined : name} form={form} value={value} maxLength={maxLength} placeholder={placeholder} aria-invalid={isTooLong || undefined} className="am-textarea"
+      onChange={(event) => { if (controlledValue === undefined) setUncontrolledValue(event.target.value); onValueChange?.(event.target.value); }} />
+    {!label && <div className="am-field-foot"><span className="am-caption">{helperText}</span><AmCountText length={value.length} max={maxLength} /></div>}
+    {isTooLong && <p className="am-error">최대 {maxLength}자까지 입력 가능합니다.</p>}
+  </div>;
 
   return (
     <div>
@@ -1176,6 +1228,8 @@ function ValidatedTextArea({
 }
 
 function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  const renewal = useAmFields();
+  if (renewal) return <select {...props} className="am-select" />;
   return (
     <select
       {...props}
@@ -1198,6 +1252,7 @@ function Checkbox({
   canTurnOn,
   blockedMessage,
   onCheckedChange,
+  variant,
 }: {
   name: string;
   defaultChecked?: boolean;
@@ -1210,9 +1265,13 @@ function Checkbox({
   canTurnOn?: boolean;
   blockedMessage?: ReactNode;
   onCheckedChange?: (checked: boolean) => void;
+  variant?: "row" | "tile";
 }) {
+  const renewal = useAmFields();
   return (
     <SwitchField
+      appearance={renewal ? "renewal" : undefined}
+      variant={variant}
       name={name}
       compact={compact}
       form={form}
@@ -1246,6 +1305,7 @@ function SubmitButton({
 }) {
   const { pending } = useFormStatus();
   const wasPendingRef = useRef(false);
+  const renewal = useAmFields();
   const enabledClassName = {
     dark: "site-button-primary",
     light: "site-button-secondary",
@@ -1286,7 +1346,7 @@ function SubmitButton({
       type="submit"
       disabled={buttonDisabled}
       {...props}
-      className={`site-button ${enabledClassName} ${customClassName ?? ""}`}
+      className={renewal ? ["am-btn", (tone === "dark" || tone === "final") && "am-btn-primary", tone === "danger" && "am-btn-danger", customClassName].filter(Boolean).join(" ") : `site-button ${enabledClassName} ${customClassName ?? ""}`}
     >
       {isLoading ? (
         <>
@@ -1307,7 +1367,8 @@ function FinalActionRow({ children }: { children: ReactNode }) {
 }
 
 function MenuEditorFormActions({ dock, pending, dirty, formId, children }: { dock: boolean; pending?: boolean; dirty?: boolean; formId?: string; children: ReactNode }) {
-  return dock ? <MenuEditorActionBar pending={pending} dirty={dirty} formId={formId}>{children}</MenuEditorActionBar> : <div className="site-action-row" data-distribution="end">{children}</div>;
+  const renewal = useAmFields();
+  return dock ? <MenuEditorActionBar pending={pending} dirty={dirty} formId={formId} appearance={renewal ? "renewal" : undefined} cancelLabel={renewal ? "수정 취소" : undefined}>{children}</MenuEditorActionBar> : <div className="site-action-row" data-distribution="end">{children}</div>;
 }
 
 function HiddenMenuId({ menuId, form }: { menuId: string; form?: string }) {
@@ -1328,6 +1389,14 @@ function BadgeSelect({
   variant?: "menu" | "price_list";
 }) {
   const options = variant === "price_list" ? PRICE_LIST_BADGE_OPTIONS : MENU_BADGE_OPTIONS;
+  const renewal = useAmFields();
+  if (renewal) {
+    const current = value ?? (defaultValue || "none");
+    return <div className="am-chip-row" role="group" aria-label="메뉴아이템 배지">
+      <input type="hidden" name="item_badge_label" form={form} value={current} />
+      {options.map((option) => <button key={option.value} type="button" className="am-chip" aria-pressed={current === option.value} onClick={() => onChange?.(option.value)}>{option.label}</button>)}
+    </div>;
+  }
 
   return (
     <Select
@@ -1399,7 +1468,7 @@ function BadgeColorInlineSettings({
   onColorChange?: (patch: Pick<ItemBasicDraft, "badgeStyleKey" | "badgeBackgroundColor" | "badgeTextColor">) => void;
 }) {
   if (!selectedBadgeLabel && !forceStyleKey) {
-    return <p className="mt-2 break-keep type-footnote text-zinc-600">배지를 선택하면 색상을 조정할 수 있습니다.</p>;
+    return inline ? null : <p className="mt-2 break-keep type-footnote text-zinc-600">배지를 선택하면 색상을 조정할 수 있습니다.</p>;
   }
 
   const styleKey = forceStyleKey ?? getBadgeStyleKey(selectedBadgeLabel);
@@ -1435,6 +1504,7 @@ function BadgeColorFields({
 }) {
   const [backgroundColor, setBackgroundColor] = useState(selectedStyle.background_color);
   const [textColor, setTextColor] = useState(selectedStyle.text_color);
+  const renewal = useAmFields();
   const previewStyle: BadgeStyle = {
     background_color: backgroundColor,
     text_color: textColor,
@@ -1444,6 +1514,21 @@ function BadgeColorFields({
       ? "기타 배지 기본 색상에 적용됩니다."
       : `${BADGE_STYLE_LABELS[styleKey]} 색상을 변경하면 모든 ${BADGE_STYLE_LABELS[styleKey]} 배지에 공통 적용됩니다.`;
 
+  if (inline && renewal) return (
+    <div className="am-badge-colors">
+      <input type="hidden" name="badge_style_key" value={styleKey} form={formId} />
+      <label className="am-color"><span>배경색</span><input type="color" aria-label="배지 배경색" form={formId} name="badge_background_color" value={backgroundColor} onChange={event => {
+        setBackgroundColor(event.target.value);
+        onColorChange?.({ badgeStyleKey: styleKey, badgeBackgroundColor: event.target.value, badgeTextColor: textColor });
+      }} /></label>
+      <label className="am-color"><span>글자색</span><input type="color" aria-label="배지 글자색" form={formId} name="badge_text_color" value={textColor} onChange={event => {
+        setTextColor(event.target.value);
+        onColorChange?.({ badgeStyleKey: styleKey, badgeBackgroundColor: backgroundColor, badgeTextColor: event.target.value });
+      }} /></label>
+      <span className="am-badge-preview" style={getBadgeStyleCss(previewStyle)}>{displayLabel}</span>
+      <InfoTooltip label="배지 색상 적용 범위">{guideText}</InfoTooltip>
+    </div>
+  );
   if (inline) return (
     <div className="site-editor-badge-colors">
       <input type="hidden" name="badge_style_key" value={styleKey} form={formId} />
@@ -1741,14 +1826,16 @@ function DraftDeleteConfirmButton({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const renewal = useAmFields();
   return (
     <>
       <button
         type="button"
         onClick={onRequestConfirm}
-        className="site-button site-button-outline-danger inline-flex items-center justify-center"
+        aria-label={renewal ? label : undefined}
+        className={renewal ? "am-btn am-btn-sm am-btn-danger" : "site-button site-button-outline-danger inline-flex items-center justify-center"}
       >
-        {label}
+        {renewal ? "삭제" : label}
       </button>
       {isConfirming && (
         <div className="site-management-scope site-dialog-overlay fixed inset-0 z-[80] flex items-center justify-center p-4">
@@ -2769,7 +2856,7 @@ function MenuCategoryForm({
       id={formId}
       action={draftOnly ? undefined : category ? updateCategoryAction : createCategoryAction}
       onSubmit={draftOnly ? (event) => event.preventDefault() : undefined}
-      className={basicEditor ? "site-basic-category-form" : "mt-4 space-y-4 rounded-lg border border-zinc-100 bg-zinc-50 p-4"}
+      className={basicEditor ? "am-item-form" : "mt-4 space-y-4 rounded-lg border border-zinc-100 bg-zinc-50 p-4"}
       data-basic-category-form={basicEditor ? "" : undefined}
     >
       <HiddenMenuId menuId={menuId} />
@@ -2777,22 +2864,40 @@ function MenuCategoryForm({
       <input type="hidden" name="category_menu_page_id" value={category?.menu_page_id ?? pageId} />
       {basicEditor ? (
         <>
-          <ContentPanel surface="muted"><div className="site-basic-category-name-order">{nameField}{sortOrderField}</div></ContentPanel>
-          {supportsDescription && (
-            <ContentPanel surface="muted" aria-label={`${labels.categoryLabel} 설명`}>
-              <div className="site-content-heading-row" data-layout="toolbar">
-                <label className="type-label" htmlFor={`${formId}-description`}>{labels.categoryLabel} 설명</label>
-                {descriptionToggle}
+          <AmEditHead
+            kicker={category ? labels.categoryLabel : `새 ${labels.categoryLabel}`}
+            title={nameValue.trim() || `새 ${labels.categoryLabel}`}
+            onBack={onCancel}
+            actions={category && (copyAction || deleteAction) ? <>{copyAction}{deleteAction}</> : undefined}
+          />
+          <AmCard title={`${labels.categoryLabel} 정보`} audience="customer" data-am-category-info="">
+            <div className="am-grid-name-order">
+              <div className="am-field">
+                <AmFieldHead htmlFor={`${formId}-name`} label={`${labels.categoryLabel} 이름`} required length={nameValue.length} max={MENU_FIELD_LIMITS.menuCategories.name} />
+                <input id={`${formId}-name`} className="am-input" name="category_name" value={nameValue} maxLength={MENU_FIELD_LIMITS.menuCategories.name} placeholder={labels.categoryNamePlaceholder} required aria-invalid={nameInvalid || undefined}
+                  onChange={(event) => { setName(event.target.value); onDraftNameChange?.(event.target.value); onDraftChange?.({ name: event.target.value }); }} />
+                {nameInvalid && <p className="am-error">{!nameValue.trim() ? "이름은 필수 입력입니다" : `최대 ${MENU_FIELD_LIMITS.menuCategories.name}자까지 입력 가능합니다`}</p>}
               </div>
-              <input id={`${formId}-description`} className="site-field site-input" name="category_description"
-                value={description} placeholder={`${labels.categoryLabel} 설명을 입력하세요`} maxLength={MENU_FIELD_LIMITS.menuCategories.description}
-                onChange={(event) => {
-                  setDescription(event.target.value);
-                  if (!category || basicEditor) onDraftChange?.({ description: event.target.value });
-                }} />
-              <p className="type-caption site-copy-muted" data-editor-count>{description.length} / {MENU_FIELD_LIMITS.menuCategories.description}</p>
-            </ContentPanel>
-          )}
+              <div className="am-field">
+                <AmFieldHead htmlFor={`${formId}-order`} label="순서" />
+                <select id={`${formId}-order`} className="am-select" value={category ? Math.max(0, categoryOrder.indexOf(category.id)) : categoryOrder.length} onChange={event => {
+                  const index = Number(event.target.value);
+                  setSortOrder(index);
+                  onCategoryOrderChange?.(index);
+                }}>
+                  {Array.from({ length: Math.max(1, categoryOrder.length + (category ? 0 : 1)) }, (_, index) => <option key={index} value={index}>{index + 1}번째</option>)}
+                </select>
+              </div>
+            </div>
+            {supportsDescription && (
+              <div className="am-field">
+                <AmFieldHead htmlFor={`${formId}-description`} label={`${labels.categoryLabel} 설명`} help="사용을 꺼도 입력한 설명은 지워지지 않고, 공개 메뉴판에만 표시되지 않습니다." length={description.length} max={MENU_FIELD_LIMITS.menuCategories.description}
+                  action={<label className="am-inline-switch"><span>사용</span><SwitchPrimitive.Root name="category_description_visible" aria-label={`${labels.categoryLabel} 설명 사용`} className="am-switch am-switch-sm" checked={descriptionVisible} onCheckedChange={(checked) => { setDescriptionVisible(checked); onDraftChange?.({ descriptionVisible: checked }); }}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root></label>} />
+                <input id={`${formId}-description`} className="am-input" name="category_description" value={description} placeholder={`${labels.categoryLabel} 설명을 입력하세요`} maxLength={MENU_FIELD_LIMITS.menuCategories.description} disabled={!descriptionVisible}
+                  onChange={(event) => { setDescription(event.target.value); onDraftChange?.({ description: event.target.value }); }} />
+              </div>
+            )}
+          </AmCard>
         </>
       ) : (
         <>{nameField}{descriptionField}{sortOrderField}</>
@@ -2916,72 +3021,53 @@ function MenuCategoryForm({
         </section>
       )}
       {basicEditor && supportBasicPriceColumns && effectiveMaxCategoryPriceColumns > 0 && (
-        <ContentPanel surface="muted">
-          <div className="site-content-heading-row" data-layout="toolbar">
-            <div className="site-action-row">
-              <h4 className="type-label">가격 옵션 컬럼</h4>
-              <HelpTooltip label="가격 옵션 컬럼 도움말">이 카테고리의 메뉴에 공통으로 적용할 가격 옵션입니다. 최대 {effectiveMaxCategoryPriceColumns}개까지 등록할 수 있습니다.</HelpTooltip>
-            </div>
-            <div className="site-action-row" data-wrap="nowrap">
-              <span className="type-label">사용 여부</span>
-              <Switch aria-label="가격 옵션 컬럼 사용 여부" size="sm" checked={hasVisiblePriceColumns} disabled={categoryPriceColumns.length === 0 || Boolean(editingPriceColumn)} onCheckedChange={(checked) => {
-                const nextColumns = categoryPriceColumns.map((column) => ({ ...column, visible: checked }));
-                setCategoryPriceColumns(nextColumns);
-                if (!category || basicEditor) onDraftChange?.({ priceColumns: normalizeCategoryPriceColumnDrafts(nextColumns) });
-              }} />
-            </div>
-          </div>
-          <div className="site-stack-copy">
-            <div className="site-field-action-row">
-              <input className="site-field site-input" aria-label="추가할 가격 옵션 컬럼" aria-describedby="category-price-column-hint"
-                maxLength={MENU_FIELD_LIMITS.menuItemPriceOptions.label} value={newPriceColumnLabel} onChange={(event) => setNewPriceColumnLabel(event.target.value)} />
-              <button type="button" className="site-button site-button-primary" disabled={!newPriceColumnLabel.trim() || categoryPriceColumns.length >= effectiveMaxCategoryPriceColumns || Boolean(editingPriceColumn)} onClick={() => {
-                addCategoryPriceColumn(newPriceColumnLabel.trim());
-                setNewPriceColumnLabel("");
-              }}>{categoryPriceColumns.length}/{effectiveMaxCategoryPriceColumns} 추가</button>
-            </div>
-            <div className="site-editor-field-hint type-caption site-copy-muted">
-              <span id="category-price-column-hint">예: HOT, ICE, LARGE</span>
-              <span data-editor-count>{newPriceColumnLabel.length} / {MENU_FIELD_LIMITS.menuItemPriceOptions.label}</span>
-            </div>
-            {categoryPriceColumnValidationMessage && <p role="status" className="type-caption text-red-600">{categoryPriceColumnValidationMessage}</p>}
-          </div>
+        <AmCard title="가격 옵션 컬럼" count={`${categoryPriceColumns.length}/${effectiveMaxCategoryPriceColumns}`} audience="customer" data-am-category-price-columns=""
+          help={`이 카테고리의 메뉴에 공통으로 적용할 가격 옵션입니다. 예: HOT, ICE, LARGE. 최대 ${effectiveMaxCategoryPriceColumns}개까지 등록할 수 있습니다.`}
+          tools={<SwitchPrimitive.Root aria-label="가격 옵션 컬럼 사용" className="am-switch" checked={hasVisiblePriceColumns} disabled={categoryPriceColumns.length === 0 || Boolean(editingPriceColumn)} onCheckedChange={(checked) => {
+            const nextColumns = categoryPriceColumns.map((column) => ({ ...column, visible: checked }));
+            setCategoryPriceColumns(nextColumns);
+            onDraftChange?.({ priceColumns: normalizeCategoryPriceColumnDrafts(nextColumns) });
+          }}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>}>
           {categoryPriceColumns.length > 0 && (
-            <ol className="site-stack-copy">
+            <ol className="am-option-list">
               {categoryPriceColumns.map((column, index) => {
                 const editing = editingPriceColumn?.index === index;
                 return (
-                  <li key={column.id ?? `new-price-column-${index}`} className="site-featured-registration-row">
-                    <div className="site-action-row" data-wrap="nowrap">
-                      <button type="button" className="site-button site-button-outline site-button-icon" data-icon-size="compact" disabled={index === 0 || Boolean(editingPriceColumn)} aria-label={`${column.label} 위로 이동`} onClick={() => moveCategoryPriceColumn(index, -1)}><ArrowUp aria-hidden /></button>
-                      <button type="button" className="site-button site-button-outline site-button-icon" data-icon-size="compact" disabled={index === categoryPriceColumns.length - 1 || Boolean(editingPriceColumn)} aria-label={`${column.label} 아래로 이동`} onClick={() => moveCategoryPriceColumn(index, 1)}><ArrowDown aria-hidden /></button>
-                    </div>
+                  <li key={column.id ?? `new-price-column-${index}`} className="am-option-row">
+                    <span className="am-option-order">
+                      <button type="button" className="am-btn am-btn-icon am-btn-sm" disabled={index === 0 || Boolean(editingPriceColumn)} aria-label={`${column.label} 위로 이동`} onClick={() => moveCategoryPriceColumn(index, -1)}><ArrowUp size={16} aria-hidden /></button>
+                      <button type="button" className="am-btn am-btn-icon am-btn-sm" disabled={index === categoryPriceColumns.length - 1 || Boolean(editingPriceColumn)} aria-label={`${column.label} 아래로 이동`} onClick={() => moveCategoryPriceColumn(index, 1)}><ArrowDown size={16} aria-hidden /></button>
+                    </span>
                     {editing ? (
-                      <input className="site-field site-input" aria-label={`${index + 1}번 컬럼 이름`} value={editingPriceColumn.label} maxLength={MENU_FIELD_LIMITS.menuItemPriceOptions.label}
-                        onChange={(event) => setEditingPriceColumn({ index, label: event.target.value })} />
-                    ) : <input className="site-field site-input" aria-label={`가격 옵션 컬럼 ${index + 1}`} value={column.label} readOnly />}
-                    <div className="site-action-row" data-distribution="end">
+                      <input className="am-input" aria-label={`${index + 1}번 컬럼 이름`} value={editingPriceColumn.label} maxLength={MENU_FIELD_LIMITS.menuItemPriceOptions.label} onChange={(event) => setEditingPriceColumn({ index, label: event.target.value })} />
+                    ) : <input className="am-input" aria-label={`가격 옵션 컬럼 ${index + 1}`} value={column.label} readOnly />}
+                    <span className="am-option-actions">
                       {editing ? (
                         <>
-                          <button type="button" className="site-button site-button-primary site-button-compact" disabled={!editingPriceColumn.label.trim()} onClick={() => {
-                            updateCategoryPriceColumn(index, { label: editingPriceColumn.label.trim() });
-                            setEditingPriceColumn(null);
-                          }}>등록</button>
-                          <button type="button" className="site-button site-button-outline site-button-compact" onClick={() => setEditingPriceColumn(null)}>취소</button>
+                          <button type="button" className="am-btn am-btn-sm am-btn-primary" disabled={!editingPriceColumn.label.trim()} onClick={() => { updateCategoryPriceColumn(index, { label: editingPriceColumn.label.trim() }); setEditingPriceColumn(null); }}>등록</button>
+                          <button type="button" className="am-btn am-btn-sm" onClick={() => setEditingPriceColumn(null)}>취소</button>
                         </>
                       ) : (
                         <>
-                          <button type="button" className="site-button site-button-outline site-button-compact" disabled={Boolean(editingPriceColumn)} onClick={() => setEditingPriceColumn({ index, label: column.label })}>수정</button>
-                          <button type="button" className="site-button site-button-outline-danger site-button-compact" disabled={Boolean(editingPriceColumn)} onClick={() => removeCategoryPriceColumn(index)}>삭제</button>
+                          <button type="button" className="am-btn am-btn-sm" disabled={Boolean(editingPriceColumn)} onClick={() => setEditingPriceColumn({ index, label: column.label })}>수정</button>
+                          <button type="button" className="am-btn am-btn-sm am-btn-danger" disabled={Boolean(editingPriceColumn)} onClick={() => removeCategoryPriceColumn(index)}>삭제</button>
                         </>
                       )}
-                    </div>
+                    </span>
                   </li>
                 );
               })}
             </ol>
           )}
-        </ContentPanel>
+          <div className="am-field">
+            <div className="am-label-row"><span className="am-label"><label htmlFor={`${formId}-new-price-column`}>컬럼 추가</label></span><AmCountText length={newPriceColumnLabel.length} max={MENU_FIELD_LIMITS.menuItemPriceOptions.label} /></div>
+            <div className="am-inline-row">
+              <input id={`${formId}-new-price-column`} className="am-input" placeholder="예: HOT, ICE, LARGE" maxLength={MENU_FIELD_LIMITS.menuItemPriceOptions.label} value={newPriceColumnLabel} onChange={(event) => setNewPriceColumnLabel(event.target.value)} />
+              <button type="button" className="am-btn" disabled={!newPriceColumnLabel.trim() || categoryPriceColumns.length >= effectiveMaxCategoryPriceColumns || Boolean(editingPriceColumn)} onClick={() => { addCategoryPriceColumn(newPriceColumnLabel.trim()); setNewPriceColumnLabel(""); }}>추가</button>
+            </div>
+            {categoryPriceColumnValidationMessage && <p role="status" className="am-error">{categoryPriceColumnValidationMessage}</p>}
+          </div>
+        </AmCard>
       )}
       {!basicEditor && supportBasicPriceColumns && effectiveMaxCategoryPriceColumns > 0 && (
         <section className="site-section site-editor-subpanel p-4">
@@ -3083,7 +3169,7 @@ function MenuCategoryForm({
             disabled={finalSavePending || nameInvalid || Boolean(editingPriceColumn) || Boolean(categoryPriceColumnValidationMessage) || (!basicEditor && Boolean(category) && !categoryFormDirty)}
             onClick={() => { handleDraftCommit(); if (basicEditor) onFinalSave?.(); }}
           >
-            {basicEditor ? finalSavePending ? "저장 중..." : "메뉴판 구성 저장" : draftActionLabel ?? (category ? "수정 내용 반영" : `${labels.categoryLabel} 추가`)}
+            {basicEditor ? finalSavePending ? "저장 중..." : "저장" : draftActionLabel ?? (category ? "수정 내용 반영" : `${labels.categoryLabel} 추가`)}
           </SubmitButton>
         ) : (
           <SubmitButton tone="final" disabled={nameInvalid}>
@@ -3095,8 +3181,8 @@ function MenuCategoryForm({
             {cancelLabel}
           </button>
         )}
-        {copyAction}
-        {deleteAction}
+        {!basicEditor && copyAction}
+        {!basicEditor && deleteAction}
       <MenuEditorSaveFeedback error={finalSaveError} issues={[
         ...(nameInvalid ? [{ message: `${labels.categoryLabel} 이름을 입력해 주세요.`, fieldName: "category_name" }] : []),
         ...(editingPriceColumn ? [{ message: "수정 중인 가격 옵션을 먼저 등록해 주세요." }] : []),
@@ -3127,7 +3213,7 @@ function BasicItemEditorPortal({ enabled, children }: { enabled: boolean; childr
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, [enabled]);
-  return enabled && mobile ? createPortal(children, document.body) : children;
+  return enabled && mobile ? createPortal(children, document.querySelector(".am.am-editor") ?? document.body) : children;
 }
 
 function MenuItemForm({
@@ -3174,7 +3260,9 @@ function MenuItemForm({
   supportsPriceNoteWithPriceColumns = false,
   priceDisplayMode,
   onPriceDisplayModeChange,
+  editBackRef,
 }: {
+  editBackRef?: React.Ref<HTMLButtonElement>;
   menuId: string;
   basicEditor?: boolean;
   onFinalSave?: () => void;
@@ -3952,20 +4040,15 @@ function MenuItemForm({
   }
 
   const itemBadgeFields = basicEditor && capabilities.itemBadges ? (
-    <section className="site-field-stack">
-      <FieldLabel>메뉴아이템 배지</FieldLabel>
-      <div className="site-editor-badge-row">
-        <BadgeSelect form={formId} value={selectedBadgeLabel} onChange={value => { setSelectedBadgeLabel(value); updateBadgeDraft(value); }} variant={badgeVariant} />
-        {isCustomBadge && <input className="site-field site-input" aria-label="배지 문구" aria-describedby="basic-badge-copy-hint" form={formId} name="item_custom_badge_label" value={customBadgeLabel} maxLength={MENU_BADGE_MAX_LENGTH} placeholder="예: SIGNATURE" onChange={event => { setCustomBadgeLabel(event.target.value); updateBadgeDraft(selectedBadgeLabel, event.target.value); }} />}
-        {capabilities.itemBadgeColorControl !== false && <BadgeColorInlineSettings formId={formId} selectedBadgeLabel={visibleBadgeLabel} forceStyleKey={isCustomBadge ? "default" : undefined} badgeStyles={badgeStyles} inline onColorChange={patch => updateDraftItem(patch)} />}
-      </div>
-      {isCustomBadge && (
-        <div className="site-editor-field-hint type-caption site-copy-muted">
-          <span id="basic-badge-copy-hint">배지 문구를 직접 입력하세요.</span>
-          <span data-editor-count>{customBadgeLabel.length} / {MENU_BADGE_MAX_LENGTH}</span>
-        </div>
-      )}
-    </section>
+    <div className="am-field" data-editor-item-badge="">
+      <div className="am-label-row"><span className="am-label"><span>배지</span></span></div>
+      <BadgeSelect form={formId} value={selectedBadgeLabel} onChange={value => { setSelectedBadgeLabel(value); updateBadgeDraft(value); }} variant={badgeVariant} />
+      {isCustomBadge && <>
+        <div className="am-label-row"><span className="am-label"><label htmlFor={`${formId}-badge-copy`}>배지 문구</label></span><AmCountText length={customBadgeLabel.length} max={MENU_BADGE_MAX_LENGTH} /></div>
+        <input id={`${formId}-badge-copy`} className="am-input" form={formId} name="item_custom_badge_label" value={customBadgeLabel} maxLength={MENU_BADGE_MAX_LENGTH} placeholder="예: SIGNATURE" onChange={event => { setCustomBadgeLabel(event.target.value); updateBadgeDraft(selectedBadgeLabel, event.target.value); }} />
+      </>}
+      {capabilities.itemBadgeColorControl !== false && <BadgeColorInlineSettings formId={formId} selectedBadgeLabel={visibleBadgeLabel} forceStyleKey={isCustomBadge ? "default" : undefined} badgeStyles={badgeStyles} inline onColorChange={patch => updateDraftItem(patch)} />}
+    </div>
   ) : capabilities.itemBadges ? (
             <div className="min-w-0">
               <FieldLabel>{labels.itemLabel} 배지</FieldLabel>
@@ -4030,12 +4113,12 @@ function MenuItemForm({
             <input type="hidden" name="item_badge_label" value={item ? getMenuItemBadgeLabel(item) || "none" : "none"} form={formId} />
           );
   const priceVisibility = (
-    <div className={basicEditor ? undefined : "mt-4"}>
+    <div className={basicEditor ? "am-tile-cell" : "mt-4"}>
           <Checkbox
             form={formId}
             name="item_price_visible"
-            compact={basicEditor}
-            label={basicEditor ? "가격 노출 여부" : `공개 메뉴판에 ${labels.priceLabel} 표시`}
+            variant={basicEditor ? "tile" : undefined}
+            label={basicEditor ? "가격 표시" : `공개 메뉴판에 ${labels.priceLabel} 표시`}
             description={basicEditor ? undefined : `끄면 공개 메뉴판에서 이 ${labels.itemLabel}의 ${labels.priceLabel} 정보가 숨겨집니다.`}
             defaultChecked={priceVisibleValue}
             onCheckedChange={(checked) => {
@@ -4046,13 +4129,14 @@ function MenuItemForm({
         </div>
   );
   const basicPriceDisplayField = basicEditor && supportsPriceDisplayMode && priceDisplayMode && onPriceDisplayModeChange && !isDirectPriceTextMode && (
-    <label className="site-field-stack type-label">
-      가격 표시 형식
-      <select className="site-field site-input" value={priceDisplayMode} onChange={(event) => onPriceDisplayModeChange(normalizePriceDisplayMode(event.target.value, null))}>
-        <option value="compact_decimal">간단 표기 · 4.5</option>
-        <option value="krw">원화 표기 · 4,500원</option>
-      </select>
-    </label>
+    <div className="am-field">
+      <AmFieldHead label="표시 형식" help="이 메뉴판의 숫자 가격을 공개 메뉴판에 표시하는 형식입니다. 모든 메뉴에 함께 적용됩니다." />
+      <div className="am-segment" role="group" aria-label="가격 표시 형식">
+        {([{ value: "compact_decimal", label: "간단 · 4.5" }, { value: "krw", label: "원화 · 4,500원" }] as const).map(option => (
+          <button key={option.value} type="button" aria-pressed={priceDisplayMode === option.value} onClick={() => onPriceDisplayModeChange(normalizePriceDisplayMode(option.value, null))}>{option.label}</button>
+        ))}
+      </div>
+    </div>
   );
   const timeSaleDisplayField = (
     <div>
@@ -4090,7 +4174,30 @@ function MenuItemForm({
       </p>}
     </div>
   );
-  const itemImageSection = capabilities.menuItemImages && (
+  const itemImageSection = capabilities.menuItemImages && basicEditor ? (
+          <ImageUploadField
+            key={item?.id ?? "new-item"}
+            label="상품 이미지"
+            appearance="renewal"
+            editorLayout
+            disabled={!imageEnabled}
+            onUploadPendingChange={setImageUploadPending}
+            labelAction={<label className="am-inline-switch"><span>사용</span><SwitchPrimitive.Root aria-label="상품 이미지 사용 여부" className="am-switch am-switch-sm" checked={imageEnabled} onCheckedChange={checked => { setImageEnabled(checked); updateDraftItem({ imageEnabled: checked }); }}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root></label>}
+            menuId={menuId}
+            target="menu-item-draft"
+            recordId={item?.id ?? "new-item"}
+            currentUrl={displayImageUrl}
+            description="메뉴판에 표시할 상품 이미지를 등록하세요. 사용을 끄면 이미지만 숨기고, 등록한 이미지는 보관됩니다."
+            fileGuidance="PNG, JPG, WebP · 최대 5MB"
+            uploadSuccessMessage="새 상품 이미지를 불러왔습니다."
+            deleteConfirmTitle="이 메뉴 이미지를 삭제할까요?"
+            deleteConfirmDescription="삭제해도 하단의 저장을 누르기 전까지 공개 메뉴판에는 반영되지 않습니다."
+            onDraftImageChange={(draft) => {
+              setDraftImageState(draft);
+              updateDraftItem({ imageUrl: draft.imageUrl, imagePath: draft.imagePath, imageAction: draft.imageAction });
+            }}
+          />
+  ) : capabilities.menuItemImages && (
         <section className="site-section site-editor-subpanel p-4">
           {!basicEditor && <>
           <h4 className="type-label inline-flex items-center gap-2 text-zinc-950">
@@ -4132,7 +4239,18 @@ function MenuItemForm({
           </div>
         </section>
       );
-  const visibilitySection = (
+  const visibilitySection = basicEditor ? (
+      <AmCard title="노출" audience="customer" data-am-item-visibility="">
+        <input form={formId} type="hidden" name="item_sort_order" value={sortOrderValue} />
+        {visibleValue && <input type="hidden" form={formId} name="item_visible" value="on" />}
+        <div className="am-tiles">
+          {priceVisibility}
+          <div className="am-tile-cell">
+            <Checkbox form={formId} name="item_is_sold_out" variant="tile" label="품절" defaultChecked={soldOutValue} onCheckedChange={(checked) => { setSoldOutValue(checked); updateDraftItem({ isSoldOut: checked }); }} />
+          </div>
+        </div>
+      </AmCard>
+  ) : (
       <section className="site-section site-editor-subpanel p-4">
         <h4 className={basicEditor ? "type-content-title" : "type-label text-zinc-950"}>{basicEditor ? "노출 방식" : "노출 설정"}</h4>
         <div className="mt-4 grid gap-4 md:grid-cols-2" data-editor-item-visibility={basicEditor ? "" : undefined}>
@@ -4188,67 +4306,150 @@ function MenuItemForm({
       </section>
   );
 
-  const basicTimeSaleFields = canManageTimeSales && (
-    <section className="site-section site-editor-subpanel p-4">
-      <h4 className="type-content-title">타임 세일</h4>
-      <div className="site-content-heading-row" data-layout="toolbar">
-        <div className="site-action-row"><span className="type-label">타임세일 기능</span><HelpTooltip label="타임세일 도움말">숫자 가격 메뉴에 적용할 수 있습니다. 메뉴판당 최대 {MAX_TIME_SALES_PER_MENU_SITE}개까지 등록할 수 있습니다.</HelpTooltip></div>
-        <Checkbox form={formId} name="item_time_sale_enabled" compact label="사용 여부" defaultChecked={effectiveTimeSaleEnabled} canTurnOn={timeSaleEligible || effectiveTimeSaleEnabled} blockedMessage={timeSaleBlockedMessage} onCheckedChange={checked => {
-          setTimeSaleEnabled(checked); setTimeSaleActive(checked); updateDraftItem({ timeSale: { enabled: checked, active: checked } });
-        }} />
+  const nameMax = MENU_FIELD_LIMITS.menuItems.name;
+  const descriptionMax = MENU_FIELD_LIMITS.menuItems.description;
+  const basicIdentityCard = basicEditor && (
+    <AmCard title="기본 정보" audience="customer" data-am-item-identity="">
+      <div className="am-field">
+        <AmFieldHead htmlFor={`${formId}-category`} label={labels.categoryLabel} required={!allowDirectItem} />
+        <Select id={`${formId}-category`} name="item_category_id" form={formId} value={categoryId} required={!allowDirectItem} aria-invalid={categoryInvalid || undefined}
+          onChange={(event) => { setCategoryId(event.target.value); updateDraftItem({ categoryId: event.target.value }); }}>
+          {allowDirectItem && <option value="">코스 없이 단독 메뉴</option>}
+          {!allowDirectItem && categories.length === 0 && <option value="">{labels.categoryLabel}을 선택하세요</option>}
+          {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+        </Select>
+        {categoryInvalid && <p className="am-error">{labels.categoryLabel}을 선택해주세요.</p>}
       </div>
-      {isDirectPriceTextMode && <p className="type-body-sm site-copy-muted">숫자 가격을 선택하면 타임세일을 사용할 수 있습니다.</p>}
+      <div className="am-field">
+        <AmFieldHead htmlFor={`${formId}-name`} label={labels.itemNameLabel} required length={nameValue.length} max={nameMax} />
+        <input id={`${formId}-name`} className="am-input" name="item_name" form={formId} value={nameValue} maxLength={nameMax} placeholder={labels.itemNamePlaceholder} required aria-invalid={nameInvalid || undefined}
+          onChange={(event) => {
+            setName(event.target.value);
+            onDraftCommitMessageClear?.();
+            if (item) updateDraftItem({ name: event.target.value });
+            if (!item) onDraftNameChange?.(event.target.value);
+          }} />
+        {nameInvalid && <p className="am-error">{!nameValue.trim() ? `${labels.itemNameLabel}을 입력해주세요.` : `최대 ${nameMax}자까지 입력 가능합니다`}</p>}
+      </div>
+      <div className="am-field">
+        <AmFieldHead htmlFor={`${formId}-set-name`} label="보조 언어명" help="한국어 메뉴명 아래에 작게 함께 표시됩니다." length={setNameValue.length} max={MENU_FIELD_LIMITS.menuItems.setName} />
+        <input id={`${formId}-set-name`} className="am-input" name="item_set_name" form={formId} value={setNameValue} maxLength={MENU_FIELD_LIMITS.menuItems.setName} placeholder="예: BASIL CREAM LATTE"
+          onChange={(event) => { setSetNameValue(event.target.value); updateDraftItem({ setName: event.target.value }); }} />
+      </div>
+      {capabilities.itemDescription ? (
+        <div className="am-field">
+          <AmFieldHead htmlFor={`${formId}-description`} label={labels.itemDescriptionLabel} help="보조 언어명 하단에 표시됩니다. AI가 작성한 문구는 참고용 초안이니 실제 메뉴 정보와 맞는지 확인해 주세요." length={descriptionValue.length} max={descriptionMax}
+            action={<button type="button" className="am-ai-link" disabled={isGeneratingDescription || aiDescriptionUsageExceeded} onClick={requestAiDescriptionGeneration} aria-label="AI 설명 작성 · 1크레딧">
+              {isGeneratingDescription ? <><LoadingSpinner className="h-3 w-3" />작성 중...</> : <><Sparkles size={14} aria-hidden="true" />AI로 작성 · 1</>}
+            </button>} />
+          <textarea id={`${formId}-description`} className="am-textarea" name="item_description" form={formId} value={descriptionValue} maxLength={descriptionMax} placeholder={labels.itemDescriptionPlaceholder} rows={2} aria-invalid={descriptionValue.length > descriptionMax || undefined}
+            onChange={(event) => { setDescriptionValue(event.target.value); updateDraftItem({ description: event.target.value }); }} />
+        </div>
+      ) : <input type="hidden" name="item_description" value="" form={formId} />}
+      {capabilities.originInfo && (
+        <div className="am-field">
+          <AmFieldHead htmlFor={`${formId}-origin`} label="원산지 정보" help="원산지 및 알레르기 정보는 실제 제공 상품 기준으로 직접 확인 후 입력해주세요. 예: 원두 브라질/콜롬비아, 돼지고기 국내산" length={originInfoValue.length} max={MENU_FIELD_LIMITS.menuItems.originInfo} />
+          <textarea id={`${formId}-origin`} className="am-textarea" name="item_origin_info" form={formId} value={originInfoValue} maxLength={MENU_FIELD_LIMITS.menuItems.originInfo} placeholder="원산지나 주요 재료 정보를 입력하세요"
+            onChange={(event) => { setOriginInfoValue(event.target.value); updateDraftItem({ originInfo: event.target.value }); }} />
+        </div>
+      )}
+    </AmCard>
+  );
+  const basicPriceInputModeField = basicEditor && isSingleMode && canManageCategoryPriceColumns && (
+    <div className="am-field">
+      <AmFieldHead label="입력 방식" help="숫자 가격은 4500처럼 입력하면 표시 형식으로 자동 변환합니다. 직접 문구는 4.5/5.5처럼 그대로 보여줄 문구를 입력합니다." />
+      <div className="am-segment" role="group" aria-label="가격 입력 방식">
+        {([{ value: "number", label: "숫자 가격" }, { value: "text", label: "직접 문구" }] as const).map((option) => (
+          <button key={option.value} type="button" aria-pressed={singlePriceInputMode === option.value} onClick={() => {
+            setSinglePriceInputMode(option.value);
+            if (option.value === "number") {
+              setPriceLabelValue("");
+              updateDraftItem({ singlePriceInputMode: "number", priceLabel: "" });
+            } else {
+              setPriceValue("");
+              updateDraftItem({ singlePriceInputMode: "text", price: "" });
+            }
+          }}>{option.label}</button>
+        ))}
+      </div>
+    </div>
+  );
+  const renderPriceCard = (body: ReactNode) => basicEditor ? (
+    <AmCard title="가격" audience="customer" help="단일 가격은 하나의 가격을, 옵션별 가격은 HOT/ICE나 사이즈처럼 여러 가격을 보여줍니다." data-editor-item-price="">{body}</AmCard>
+  ) : (
+    <section className="site-section site-editor-subpanel p-4">
+      <h4 className="type-label inline-flex items-center gap-2 text-zinc-950">
+        가격 설정
+        <HelpTooltip label="가격 설정 도움말">
+          단일 가격은 하나의 가격을 보여줄 때 사용하고, 옵션별 가격은 HOT/ICE나 사이즈별 가격처럼 여러 가격을 보여줄 때 사용합니다.
+        </HelpTooltip>
+      </h4>
+      {body}
+    </section>
+  );
+  const basicTimeSaleFields = canManageTimeSales && (
+    <AmCard title="타임 세일" help={`숫자 가격 메뉴에 적용할 수 있습니다. 메뉴판당 최대 ${MAX_TIME_SALES_PER_MENU_SITE}개까지 등록할 수 있습니다.`} data-editor-item-time-sale=""
+      tools={<Checkbox form={formId} name="item_time_sale_enabled" label={<span className="am-visually-hidden">타임 세일 사용</span>} defaultChecked={effectiveTimeSaleEnabled} canTurnOn={timeSaleEligible || effectiveTimeSaleEnabled} blockedMessage={timeSaleBlockedMessage} onCheckedChange={checked => {
+        setTimeSaleEnabled(checked); setTimeSaleActive(checked); updateDraftItem({ timeSale: { enabled: checked, active: checked } });
+      }} />}>
+      {isDirectPriceTextMode && <p className="am-note">숫자 가격을 선택하면 타임 세일을 사용할 수 있습니다.</p>}
       {effectiveTimeSaleEnabled && <>
         <input type="hidden" form={formId} name="item_time_sale_name" value={timeSaleName} />
         {timeSaleActive && <input type="hidden" form={formId} name="item_time_sale_active" value="on" />}
         <input type="hidden" form={formId} name="item_time_sale_schedule_type" value={timeSaleScheduleType} />
-        <div className="site-field-stack">
-          <FieldLabel>할인 일정</FieldLabel>
-          <div className="site-form-row" data-alignment="center">
-            {([{ value: "once", label: "한 번만 적용", help: "시작 일시부터 종료 일시까지 한 번 적용합니다." }, { value: "daily_window", label: "매일 정해진 시간에 적용", help: "행사 기간 안에서 매일 같은 시간대에 적용합니다." }] as const).map(option => <div key={option.value} className="site-editor-choice-row">
-              <button type="button" className="site-choice site-choice-control" aria-pressed={timeSaleScheduleType === option.value} onClick={() => { setTimeSaleScheduleType(option.value); updateDraftItem({ timeSale: { scheduleType: option.value } }); }}><span className="type-label">{option.label}</span></button>
-              <HelpTooltip label={`${option.label} 도움말`}>{option.help}</HelpTooltip>
-            </div>)}
+        <div className="am-field">
+          <AmFieldHead label="할인 일정" help="한 번만 적용은 시작 일시부터 종료 일시까지 한 번, 매일 적용은 행사 기간 안에서 매일 같은 시간대에 적용합니다." />
+          <div className="am-segment" role="group" aria-label="할인 일정">
+            {([{ value: "once", label: "한 번만" }, { value: "daily_window", label: "매일 같은 시간" }] as const).map(option => <button key={option.value} type="button" aria-pressed={timeSaleScheduleType === option.value} onClick={() => { setTimeSaleScheduleType(option.value); updateDraftItem({ timeSale: { scheduleType: option.value } }); }}>{option.label}</button>)}
           </div>
         </div>
-        <div className="site-form-row" data-alignment="center" data-basic-sale-schedule>
+        <div className="am-cols-2">
           <ValidatedTextInput form={formId} name="item_time_sale_starts_at" label="시작 일시" type="datetime-local" defaultValue={timeSaleStartsAt} placeholder="" onValueChange={value => { setTimeSaleStartsAt(value); updateDraftItem({ timeSale: { startsAt: value } }); }} />
           <ValidatedTextInput form={formId} name="item_time_sale_ends_at" label="종료 일시" type="datetime-local" defaultValue={timeSaleEndsAt} placeholder="" onValueChange={value => { setTimeSaleEndsAt(value); updateDraftItem({ timeSale: { endsAt: value } }); }} />
-          {timeSaleDisplayField}
         </div>
-        {timeSaleScheduleType === "daily_window" && <div className="site-form-row" data-alignment="center">
-          <ValidatedTextInput form={formId} name="item_time_sale_daily_start_time" label="매일 시작 시간" type="time" defaultValue={timeSaleDailyStartTime} placeholder="" onValueChange={value => { setTimeSaleDailyStartTime(value); updateDraftItem({ timeSale: { dailyStartTime: value } }); }} />
-          <ValidatedTextInput form={formId} name="item_time_sale_daily_end_time" label="매일 종료 시간" type="time" defaultValue={timeSaleDailyEndTime} placeholder="" onValueChange={value => { setTimeSaleDailyEndTime(value); updateDraftItem({ timeSale: { dailyEndTime: value } }); }} />
+        {timeSaleScheduleType === "daily_window" && <div className="am-cols-2">
+          <ValidatedTextInput form={formId} name="item_time_sale_daily_start_time" label="매일 시작" type="time" defaultValue={timeSaleDailyStartTime} placeholder="" onValueChange={value => { setTimeSaleDailyStartTime(value); updateDraftItem({ timeSale: { dailyStartTime: value } }); }} />
+          <ValidatedTextInput form={formId} name="item_time_sale_daily_end_time" label="매일 종료" type="time" defaultValue={timeSaleDailyEndTime} placeholder="" onValueChange={value => { setTimeSaleDailyEndTime(value); updateDraftItem({ timeSale: { dailyEndTime: value } }); }} />
         </div>}
-        {!hasVisiblePriceColumnValue ? <ValidatedTextInput form={formId} name="item_time_sale_price" label="할인가" inputMode="decimal" defaultValue={timeSalePrice} placeholder="예: 4.5" onValueChange={value => { setTimeSalePrice(value); updateDraftItem({ timeSale: { salePrice: value } }); }} /> : <div className="site-field-stack">
-          {visiblePriceColumnTimeSaleRows.map(row => <label key={row.priceColumnId} className="site-form-row" data-alignment="center"><span className="type-label">{row.label} 할인가 ({row.originalPrice})</span><input className="site-field site-input" aria-label={`${row.label} 할인가`} inputMode="decimal" value={row.salePrice} onChange={event => {
-            const targets = [...timeSaleTargets.filter(target => target.priceColumnId !== row.priceColumnId), { priceColumnId: row.priceColumnId, salePrice: event.target.value, salePriceLabel: null, visible: Boolean(event.target.value.trim()) }];
-            setTimeSaleTargets(targets); updateDraftItem({ timeSale: { targets } });
-          }} /></label>)}
+        {!hasVisiblePriceColumnValue ? <ValidatedTextInput form={formId} name="item_time_sale_price" label="할인가" requiredIndicator inputMode="decimal" defaultValue={timeSalePrice} placeholder="예: 4.5" onValueChange={value => { setTimeSalePrice(value); updateDraftItem({ timeSale: { salePrice: value } }); }} /> : <div className="am-cols-2">
+          {visiblePriceColumnTimeSaleRows.map(row => <div key={row.priceColumnId} className="am-field">
+            <div className="am-label-row"><span className="am-label"><label htmlFor={`${formId}-sale-${row.priceColumnId}`}>{row.label} 할인가</label></span><span className="am-counter">정가 {row.originalPrice}</span></div>
+            <input id={`${formId}-sale-${row.priceColumnId}`} className="am-input" inputMode="decimal" value={row.salePrice} onChange={event => {
+              const targets = [...timeSaleTargets.filter(target => target.priceColumnId !== row.priceColumnId), { priceColumnId: row.priceColumnId, salePrice: event.target.value, salePriceLabel: null, visible: Boolean(event.target.value.trim()) }];
+              setTimeSaleTargets(targets); updateDraftItem({ timeSale: { targets } });
+            }} />
+          </div>)}
         </div>}
-        {(timeSaleDisplayMode === "message" || timeSaleDisplayMode === "message_and_countdown") && <ValidatedTextInput form={formId} name="item_time_sale_display_text" label="표시 문구" defaultValue={timeSaleDisplayText} maxLength={TIME_SALE_DISPLAY_TEXT_MAX_LENGTH} placeholder="예: 오늘만 특별 할인가" onValueChange={value => { setTimeSaleDisplayText(value); updateDraftItem({ timeSale: { displayText: value } }); }} />}
-        <div className="site-field-stack">
-          <FieldLabel>타임세일 배지 문구</FieldLabel>
-          <div className="site-editor-sale-badge-row">
-            <input className="site-field site-input" form={formId} name="item_time_sale_badge_text" aria-label="타임세일 배지 문구" aria-describedby="basic-time-sale-badge-hint" value={timeSaleBadgeText} maxLength={TIME_SALE_BADGE_TEXT_MAX_LENGTH} onChange={event => { setTimeSaleBadgeText(event.target.value); updateDraftItem({ timeSale: { badgeText: event.target.value } }); }} />
-            <div className="site-editor-badge-colors">
-              <label className="site-action-row" data-wrap="nowrap"><span className="type-caption">배경색</span><input type="color" form={formId} name="item_time_sale_badge_background_color" aria-label="타임세일 배지 배경색" value={timeSaleBadgeBackgroundColor} onChange={event => { setTimeSaleBadgeBackgroundColor(event.target.value); updateDraftItem({ timeSale: { badgeBackgroundColor: event.target.value } }); }} /></label>
-              <label className="site-action-row" data-wrap="nowrap"><span className="type-caption">글자색</span><input type="color" aria-label="타임세일 배지 글자색" value={timeSaleBadgeTextColor ?? getReadableTextColorForTimeSaleBadge(timeSaleBadgeBackgroundColor)} onChange={event => { setTimeSaleBadgeTextColor(event.target.value); updateDraftItem({ timeSale: { badgeTextColor: event.target.value } }); }} /></label>
-              <span className="site-badge type-caption" style={{ backgroundColor: timeSaleBadgeBackgroundColor, color: timeSaleBadgeTextColor ?? getReadableTextColorForTimeSaleBadge(timeSaleBadgeBackgroundColor) }}>{timeSaleBadgeText || DEFAULT_TIME_SALE_BADGE_TEXT}</span>
-            </div>
+        {timeSaleDisplayField}
+        <div className="am-grid-sale-copy">
+          <div className="am-field">
+            <AmFieldHead htmlFor={`${formId}-sale-badge`} label="배지 문구" help="예: 타임세일, HAPPY HOUR" length={timeSaleBadgeText.length} max={TIME_SALE_BADGE_TEXT_MAX_LENGTH} />
+            <input id={`${formId}-sale-badge`} className="am-input" form={formId} name="item_time_sale_badge_text" value={timeSaleBadgeText} maxLength={TIME_SALE_BADGE_TEXT_MAX_LENGTH} onChange={event => { setTimeSaleBadgeText(event.target.value); updateDraftItem({ timeSale: { badgeText: event.target.value } }); }} />
           </div>
-          <div className="site-editor-field-hint type-caption site-copy-muted">
-            <span id="basic-time-sale-badge-hint">예: 타임세일, HAPPY HOUR</span>
-            <span data-editor-count>{timeSaleBadgeText.length} / {TIME_SALE_BADGE_TEXT_MAX_LENGTH}</span>
-          </div>
+          {(timeSaleDisplayMode === "message" || timeSaleDisplayMode === "message_and_countdown") && <ValidatedTextInput form={formId} name="item_time_sale_display_text" label="표시 문구" defaultValue={timeSaleDisplayText} maxLength={TIME_SALE_DISPLAY_TEXT_MAX_LENGTH} placeholder="예: 오늘만 특별 할인가" onValueChange={value => { setTimeSaleDisplayText(value); updateDraftItem({ timeSale: { displayText: value } }); }} />}
         </div>
-        {timeSaleInvalidReason && <p role="alert" className="type-body-sm text-red-600">{timeSaleInvalidReason}</p>}
+        <div className="am-badge-colors">
+          <label className="am-color"><span>배경색</span><input type="color" form={formId} name="item_time_sale_badge_background_color" aria-label="타임세일 배지 배경색" value={timeSaleBadgeBackgroundColor} onChange={event => { setTimeSaleBadgeBackgroundColor(event.target.value); updateDraftItem({ timeSale: { badgeBackgroundColor: event.target.value } }); }} /></label>
+          <label className="am-color"><span>글자색</span><input type="color" aria-label="타임세일 배지 글자색" value={timeSaleBadgeTextColor ?? getReadableTextColorForTimeSaleBadge(timeSaleBadgeBackgroundColor)} onChange={event => { setTimeSaleBadgeTextColor(event.target.value); updateDraftItem({ timeSale: { badgeTextColor: event.target.value } }); }} /></label>
+          <span className="am-badge-preview" style={{ backgroundColor: timeSaleBadgeBackgroundColor, color: timeSaleBadgeTextColor ?? getReadableTextColorForTimeSaleBadge(timeSaleBadgeBackgroundColor) }}>{timeSaleBadgeText || DEFAULT_TIME_SALE_BADGE_TEXT}</span>
+        </div>
+        {timeSaleInvalidReason && <p role="alert" className="am-error">{timeSaleInvalidReason}</p>}
       </>}
-    </section>
+    </AmCard>
   );
 
   return (
-    <div className={basicEditor ? "site-basic-item-form" : "mt-4 grid gap-4 rounded-lg border border-zinc-100 bg-zinc-50 p-4"} data-basic-item-form={basicEditor ? "" : undefined}>
+    <div className={basicEditor ? "am-item-form" : "mt-4 grid gap-4 rounded-lg border border-zinc-100 bg-zinc-50 p-4"} data-basic-item-form={basicEditor ? "" : undefined}>
+      {basicEditor && <AmEditHead
+        kicker={<>{categories.find(category => category.id === categoryId)?.name ?? (allowDirectItem ? "단독 메뉴" : labels.categoryLabel)} › {item ? labels.itemLabel : `새 ${labels.itemLabel}`}</>}
+        title={nameValue.trim() || `새 ${labels.itemLabel}`}
+        onBack={onCancel}
+        backRef={editBackRef}
+        actions={item ? <>
+          {onDraftCopy && <button type="button" className="am-btn am-btn-sm" aria-label={`${labels.itemLabel} 복사`} disabled={finalSavePending || itemDraftSaveDisabled} onClick={handleDraftCopy}>복사</button>}
+          {deleteAction}
+        </> : undefined}
+      />}
       <form
         id={formId}
         action={draftOnly ? undefined : item ? updateMenuItemAction : createMenuItemAction}
@@ -4267,7 +4468,8 @@ function MenuItemForm({
         </span>
       ))}
 
-      <section className="site-section site-editor-subpanel p-4">
+      {basicEditor && visibilitySection}
+      {basicEditor ? basicIdentityCard : <section className="site-section site-editor-subpanel p-4">
         <h4 className={basicEditor ? "type-content-title" : "type-label text-zinc-950"}>{basicEditor ? "메뉴 아이템 기본 설정" : "기본 정보"}</h4>
         {!basicEditor && <p className="mt-1 break-keep text-support font-semibold leading-relaxed text-zinc-600">
           {labels.itemLabel}의 소속, 이름, 설명, 원산지 정보를 입력합니다.
@@ -4419,19 +4621,13 @@ function MenuItemForm({
           )}
         </div>
         {basicEditor && itemBadgeFields}
-      </section>
+      </section>}
 
-      {basicEditor && itemImageSection}
       {!basicEditor && visibilitySection}
 
-      <section className="site-section site-editor-subpanel p-4">
-        <h4 className={basicEditor ? "type-content-title" : "type-label inline-flex items-center gap-2 text-zinc-950"}>
-          {basicEditor ? "메뉴 가격 설정" : "가격 설정"}
-          <HelpTooltip label="가격 설정 도움말">
-            단일 가격은 하나의 가격을 보여줄 때 사용하고, 옵션별 가격은 HOT/ICE나 사이즈별 가격처럼 여러 가격을 보여줄 때 사용합니다.
-          </HelpTooltip>
-        </h4>
-        {isSingleMode && canManageCategoryPriceColumns && (
+      {renderPriceCard(<>
+        {basicEditor && (basicPriceInputModeField || basicPriceDisplayField) && <div className="am-price-modes">{basicPriceInputModeField}{basicPriceDisplayField}</div>}
+        {!basicEditor && isSingleMode && canManageCategoryPriceColumns && (
           <div className="site-section site-editor-subpanel mt-4 p-4">
             <h5 className="type-label text-zinc-950">가격 입력 방식</h5>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -4536,9 +4732,9 @@ function MenuItemForm({
             </div>
           </>
         )}
-        {!isSingleMode && basicPriceDisplayField}
+        {!basicEditor && !isSingleMode && basicPriceDisplayField}
         {isSingleMode && (
-          <div className="mt-4" data-basic-price-row={basicPriceDisplayField ? "" : undefined}>
+          <div className={basicEditor ? "am-price-row" : "mt-4"} data-basic-price-row={!basicEditor && basicPriceDisplayField ? "" : undefined}>
             {isDirectPriceTextMode ? (
               <ValidatedTextInput
                 form={formId}
@@ -4575,9 +4771,9 @@ function MenuItemForm({
                 }}
               />
             )}
-            {basicPriceDisplayField}
+            {!basicEditor && basicPriceDisplayField}
             {isDirectPriceTextMode ? (
-              <p className="mt-2 break-keep text-support font-medium leading-relaxed text-amber-700">
+              <p className={basicEditor ? "am-warn" : "mt-2 break-keep text-support font-medium leading-relaxed text-amber-700"}>
                 직접 표시 문구는 할인 계산에 사용할 수 없어 타임세일을 적용할 수 없습니다.
               </p>
             ) : null}
@@ -4588,7 +4784,30 @@ function MenuItemForm({
             기존 옵션별 가격 데이터가 있습니다. 새 가격 구조에서는 카테고리 옵션 컬럼 사용을 권장합니다.
           </p>
         )}
-        {canManageCategoryPriceColumns && currentCategoryPriceColumns.length > 0 && (
+        {basicEditor && canManageCategoryPriceColumns && currentCategoryPriceColumns.length > 0 && (
+          <div className="am-field" data-editor-item-price-columns="">
+            <AmFieldHead label="옵션별 가격" help="이 메뉴가 속한 카테고리의 공통 가격 옵션입니다. 가격을 입력한 옵션만 공개 메뉴판에 표시됩니다." />
+            <div className="am-cols-2">
+              {effectiveDraftPriceColumnValues.map((value, index) => {
+                const column = currentCategoryPriceColumns.find((entry) => entry.id === value.priceColumnId);
+                const columnLabel = column?.label || `옵션 ${index + 1}`;
+                return (
+                  <div key={value.priceColumnId} className="am-field">
+                    <div className="am-label-row"><span className="am-label"><label htmlFor={`${formId}-price-column-${index}`}>{columnLabel}</label></span></div>
+                    <input id={`${formId}-price-column-${index}`} className="am-input" form={formId} name={`item_price_column_${index}_price`} type="number" min={0} step={1} defaultValue={value.price} placeholder="4500"
+                      aria-invalid={(attemptedItemSubmit && priceColumnValueInvalid) || undefined}
+                      onChange={(event) => {
+                        const price = event.target.value.replace(/[^0-9]/g, "");
+                        updateDraftPriceColumnValue(value.priceColumnId, { price, visible: Boolean(price), sortOrder: index });
+                      }} />
+                  </div>
+                );
+              })}
+            </div>
+            {attemptedItemSubmit && priceColumnValueInvalid ? <p className="am-error">옵션 가격을 하나 이상 입력해주세요.</p> : null}
+          </div>
+        )}
+        {!basicEditor && canManageCategoryPriceColumns && currentCategoryPriceColumns.length > 0 && (
           <div className="mt-4 rounded-lg bg-zinc-50 p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -4720,7 +4939,7 @@ function MenuItemForm({
           </div>
         ) : null}
         {canEditPriceNote && isSingleMode && (
-          <div className="mt-4">
+          <div className={basicEditor ? "am-field-wrap" : "mt-4"}>
             <ValidatedTextInput
               form={formId}
               name="item_price_note"
@@ -4737,7 +4956,12 @@ function MenuItemForm({
           </div>
         )}
         {!basicEditor && priceVisibility}
-      </section>
+      </>)}
+
+      {basicEditor && (itemImageSection || itemBadgeFields) && <AmCard title="이미지·배지" audience="customer" data-editor-item-media="">
+        {itemImageSection}
+        {itemBadgeFields}
+      </AmCard>}
 
       {supportsOrderCustomization && (
         <MenuProductOptionsField basicEditor={basicEditor} onEditingChange={setProductOptionEditing} value={orderCustomization} error={orderCustomizationError}
@@ -5216,7 +5440,6 @@ function MenuItemForm({
       )}
 
       {!basicEditor && itemImageSection}
-      {basicEditor && visibilitySection}
 
       <MenuEditorFormActions dock={basicEditor} pending={finalSavePending} dirty={itemFormDirty || hasPendingItemChanges} formId={formId}>
         {draftOnly ? (
@@ -5232,19 +5455,19 @@ function MenuItemForm({
                 if (basicEditor) onFinalSave?.();
               }}
             >
-              {basicEditor ? finalSavePending ? "저장 중..." : "메뉴판 구성 저장" : itemDraftActionLabel}
+              {basicEditor ? finalSavePending ? "저장 중..." : "저장" : itemDraftActionLabel}
             </SubmitButton>
             {!basicEditor && onCancel && (
               <button type="button" onClick={onCancel} className="site-button site-button-outline">
                 {cancelLabel}
               </button>
             )}
-            {item && onDraftCopy && (
+            {!basicEditor && item && onDraftCopy && (
               <SubmitButton type="button" tone="light" disabled={finalSavePending || itemDraftSaveDisabled} onClick={handleDraftCopy}>
                 {labels.itemLabel} 복사
               </SubmitButton>
             )}
-            {deleteAction}
+            {!basicEditor && deleteAction}
 
           </>
         ) : (
@@ -9235,20 +9458,46 @@ export default function MenuManagementSection({
         ))}
       </div>
   );
-  const registeredItems = itemsForCategory.length > 0 && (basicEditor ? (
-    <Accordion key={selectedCategory?.id} type="single" collapsible className="site-content-divider" data-editor-registered-items>
-      <AccordionItem value="registered-items" className="border-0">
-        <AccordionTrigger>등록된 {labels.itemPluralLabel}</AccordionTrigger>
-        <AccordionContent>{registeredItemsList}</AccordionContent>
-      </AccordionItem>
-    </Accordion>
-  ) : (
+  const registeredItems = basicEditor ? (
+    <AmCard title={`이 ${labels.categoryLabel}의 ${labels.itemLabel}`} count={itemsForCategory.length} data-editor-registered-items=""
+      tools={<button type="button" className="am-btn am-btn-sm" disabled={reachedItemsPerSiteLimit} onClick={() => startCreateItem()}>+ {labels.itemLabel}</button>}>
+      {itemsForCategory.length > 0 ? (
+        <ul className="am-list">
+          {itemsForCategory.map((item) => (
+            <li key={item.id}>
+              <button type="button" className="am-list-row" onClick={(event) => startEditItem(item.id, event.currentTarget)}>
+                <span className="am-tree-thumb" aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {item.image_url ? <img src={item.image_url} alt="" /> : null}
+                </span>
+                <span className="am-list-name">{item.name}</span>
+                {item.is_sold_out ? <span className="am-tag" data-tone="sold">품절</span>
+                  : !item.visible ? <span className="am-tag" data-tone="neutral">숨김</span>
+                  : item.price_visible !== false && Number(item.price) > 0 ? <span className="am-tree-price">{Number(item.price).toLocaleString("ko-KR")}</span>
+                  : null}
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="am-note">아직 등록된 {labels.itemLabel}가 없습니다.</p>}
+    </AmCard>
+  ) : itemsForCategory.length > 0 && (
     <section className="site-content-divider site-stack-block">
       <h3 className="type-item-title text-zinc-950">등록된 {labels.itemPluralLabel}</h3>
       {registeredItemsList}
     </section>
-  ));
-  const pcTabletLayoutSettings = canConfigurePcTabletLayoutMode && (
+  );
+  const pcTabletLayoutSettings = canConfigurePcTabletLayoutMode && basicEditor ? (
+    <>
+      <span className="am-label">PC·태블릿 배치<InfoTooltip label="PC·태블릿 배치 안내">{PC_TABLET_LAYOUT_MODE_OPTIONS.map(option => <span key={option.value} style={{ display: "block" }}>{option.title}: {option.description}</span>)}모바일은 등록 순서대로 표시됩니다.</InfoTooltip></span>
+      <div className="am-segment" role="group" aria-label="PC·태블릿 배치">
+        {PC_TABLET_LAYOUT_MODE_OPTIONS.map((option) => (
+          <button key={option.value} type="button" aria-pressed={pcTabletLayoutModeDraft === option.value} onClick={() => updatePcTabletLayoutModeDraft(option.value)}>{option.title.replace(/ 자동 배치| 배치/, "")}</button>
+        ))}
+      </div>
+    </>
+  ) : canConfigurePcTabletLayoutMode && (
     <ContentPanel surface="muted">
       <div className="site-action-row">
         <h4 className="type-content-title">PC/태블릿 배치 방식</h4>
@@ -9271,6 +9520,7 @@ export default function MenuManagementSection({
   return (
     <MenuEditorDirtyContext.Provider value={menuManagementDirty || Object.keys(pendingItemDrafts).length > 0}>
     <MenuEditorWorkspaceActionsContext.Provider value={sampleResetButton}>
+    <AmFieldsContext.Provider value={basicEditor}>
     <div
       className="space-y-6"
       data-menu-widgets-enabled={menuWidgetCapability.enabled ? "true" : "false"}
@@ -9712,7 +9962,7 @@ export default function MenuManagementSection({
                 <ArrowDown size={16} className="inline-block align-text-bottom" aria-hidden="true" />
               </button>
             </div>
-            {basicEditor && pcTabletLayoutSettings && <div className="site-basic-editor-layout-settings am-tree-layout">{pcTabletLayoutSettings}</div>}
+            {basicEditor && pcTabletLayoutSettings && <div className="am-tree-layout">{pcTabletLayoutSettings}</div>}
           </aside>
 
           <section className={basicEditor ? "am-menu-editor" : "site-card site-editor-panel site-card-compact min-w-0 p-4 lg:p-6"}>
@@ -9885,14 +10135,14 @@ export default function MenuManagementSection({
               </div>
             ) : isCreatingCategory && selectedPage ? (
               <div data-basic-category-pane={basicEditor ? "" : undefined}>
-                <PanelHeader
+                {!basicEditor && <PanelHeader
                   title={`새 ${labels.categoryLabel} 추가`}
                   description={
                     canManagePages
                       ? `${getMenuPageTitle(selectedPage)} 안에 새 ${labels.categoryLabel}을 추가합니다.`
                       : `메뉴판에 새 ${labels.categoryLabel}을 추가합니다.`
                   }
-                />
+                />}
                 <MenuCategoryForm
                   menuId={menuId}
                   pageId={selectedPage.id}
@@ -9926,14 +10176,14 @@ export default function MenuManagementSection({
                   const isCopiedCategory = selectedCategory.id.startsWith("temp-category-copy-") || selectedCategory.id.startsWith("temp-category-page-copy-");
                   return (
                     <>
-                <PanelHeader
-                  title={basicEditor ? "카테고리 설정" : `${labels.categoryLabel} 수정`}
+                {!basicEditor && <PanelHeader
+                  title={`${labels.categoryLabel} 수정`}
                   description={
-                    basicEditor ? undefined : capabilities.categoryDescription
+                    capabilities.categoryDescription
                       ? `${labels.categoryLabel}의 이름, 설명, 표시 여부를 수정합니다.`
                       : `${labels.categoryLabel}의 이름과 표시 여부를 수정합니다.`
                   }
-                />
+                />}
                 <MenuCategoryForm
                   key={selectedCategory.id}
                   menuId={menuId}
@@ -9970,8 +10220,8 @@ export default function MenuManagementSection({
                   cancelLabel={isCopiedCategory ? "목록으로" : "취소"}
                   beforeActions={basicEditor ? registeredItems : undefined}
                   copyAction={basicEditor ? (
-                    <button type="button" className="site-button site-button-outline" disabled={reachedCategoryLimit || reachedItemsPerSiteLimit} onClick={() => copyCategoryDraft(selectedCategory.id)}>
-                      {labels.categoryLabel} 복사
+                    <button type="button" className="am-btn am-btn-sm" aria-label={`${labels.categoryLabel} 복사`} disabled={reachedCategoryLimit || reachedItemsPerSiteLimit} onClick={() => copyCategoryDraft(selectedCategory.id)}>
+                      복사
                     </button>
                   ) : undefined}
                   deleteAction={
@@ -10005,16 +10255,15 @@ export default function MenuManagementSection({
               </div>
             ) : (selectedCategory || (isAubeTable && editingItemId && pendingItemDrafts[editingItemId]?.pageId === visiblePageId)) && isCreatingItem ? (
               <BasicItemEditorPortal enabled={basicEditor}>
-              <div ref={newItemFormRef} data-basic-item-editor={basicEditor ? "" : undefined} className="site-management-scope fixed inset-0 z-50 overflow-y-auto bg-white p-5 lg:static lg:p-0">
-                {basicEditor && <div data-basic-item-back><button type="button" className="site-button site-button-outline lg:hidden" onClick={() => { if (editingItemId) cancelPendingItemDraft(editingItemId); }}>목록으로</button></div>}
-                <PanelHeader
+              <div ref={newItemFormRef} data-basic-item-editor={basicEditor ? "" : undefined} className={basicEditor ? "am-item-editor" : "site-management-scope fixed inset-0 z-50 overflow-y-auto bg-white p-5 lg:static lg:p-0"}>
+                {!basicEditor && <PanelHeader
                   title={`새 ${labels.itemLabel} 추가`}
                   description={
                     selectedCategory
                       ? `현재 선택한 ${labels.categoryLabel}에 새 ${labels.itemLabel}을 추가합니다.`
                       : `현재 메뉴 페이지에 코스 없이 표시되는 새 ${labels.itemLabel}을 추가합니다.`
                   }
-                />
+                />}
                 <MenuItemForm
                   supportsOrderCustomization={supportsOrderCustomization}
                   basicEditor={basicEditor}
@@ -10619,6 +10868,7 @@ export default function MenuManagementSection({
         )}
       </section>
     </div>
+    </AmFieldsContext.Provider>
     </MenuEditorWorkspaceActionsContext.Provider>
     </MenuEditorDirtyContext.Provider>
   );
@@ -10742,18 +10992,19 @@ function MenuItemCard({
 
   const content = (
     <article
-      className={isEditing ? "site-management-scope fixed inset-0 z-50 overflow-y-auto bg-white p-5 lg:static lg:rounded-lg lg:border lg:border-zinc-100 lg:p-5" : basicEditor ? "site-editor-registered-item" : "rounded-lg border border-zinc-100 p-4"}
+      className={isEditing ? basicEditor ? "am-item-editor" : "site-management-scope fixed inset-0 z-50 overflow-y-auto bg-white p-5 lg:static lg:rounded-lg lg:border lg:border-zinc-100 lg:p-5" : basicEditor ? "site-editor-registered-item" : "rounded-lg border border-zinc-100 p-4"}
       data-basic-item-editor={basicEditor && isEditing ? "" : undefined}
     >
       {isEditing ? (
         <>
-          <div className="mb-4 min-w-0 border-b border-zinc-100 pb-4" data-basic-item-back={basicEditor ? "" : undefined}>
-            {!basicEditor && <h4 className="type-content-title mt-1 line-clamp-2 break-words">{labels.itemLabel} 수정</h4>}
+          {!basicEditor && <div className="mb-4 min-w-0 border-b border-zinc-100 pb-4">
+            <h4 className="type-content-title mt-1 line-clamp-2 break-words">{labels.itemLabel} 수정</h4>
             <button ref={returnButtonRef} type="button" onClick={onCancel} className="site-button site-button-outline mt-3 inline-flex lg:hidden">
               {isCopiedDraftItem ? "목록으로" : cancelLabel}
             </button>
-          </div>
+          </div>}
           <MenuItemForm
+            editBackRef={basicEditor ? returnButtonRef : undefined}
             supportsOrderCustomization={supportsOrderCustomization}
             basicEditor={basicEditor}
             onFinalSave={onFinalSave}
@@ -10860,7 +11111,7 @@ function MenuItemCard({
       )}
     </article>
   );
-  return basicEditor && isEditing && mobileEditor ? createPortal(content, document.body) : content;
+  return basicEditor && isEditing && mobileEditor ? createPortal(content, document.querySelector(".am.am-editor") ?? document.body) : content;
 }
 
 function MenuItemTraitSlots({

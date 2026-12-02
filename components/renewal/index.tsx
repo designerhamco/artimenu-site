@@ -1,6 +1,6 @@
 import "./renewal.css";
 
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, Ref, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import LiveCharacterCounter from "@/components/mypage/menu-editor/LiveCharacterCounter";
@@ -106,6 +106,27 @@ export function amButtonClass({ variant = "outline", size = "md", block = false 
 
 export function AmButton({ variant, size, block, type = "button", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & Parameters<typeof amButtonClass>[0]) {
   return <button type={type} {...props} className={amButtonClass({ variant, size, block })} />;
+}
+
+/**
+ * Title row of a 메뉴판 구성 edit pane: location kicker ("MATCHA SIGNATURE › 메뉴") + name, copy/delete on the right.
+ * Below 1024px the pane is a full-screen layer, so an icon-only back button leads the row.
+ */
+export function AmEditHead({ kicker, title, onBack, backLabel = "구조로 돌아가기", backRef, actions }: {
+  kicker: ReactNode;
+  title: ReactNode;
+  onBack?: () => void;
+  backLabel?: string;
+  backRef?: Ref<HTMLButtonElement>;
+  actions?: ReactNode;
+}) {
+  return <div className="am-edit-head">
+    {onBack && <button ref={backRef} type="button" className="am-edit-back" aria-label={backLabel} onClick={onBack}>
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m10.828 12l4.95 4.95l-1.414 1.415L8 12l6.364-6.364l1.414 1.414z" /></svg>
+    </button>}
+    <div className="am-edit-title"><p>{kicker}</p><h2>{title}</h2></div>
+    {actions && <div className="am-edit-actions">{actions}</div>}
+  </div>;
 }
 
 /** Step position + tab title shown inside a tab's own first card (메뉴판 구성 structure card). */
