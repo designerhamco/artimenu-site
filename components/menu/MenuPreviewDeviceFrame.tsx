@@ -2,6 +2,8 @@
 
 import { useEffect, useOptimistic, useRef, useState, useSyncExternalStore, useTransition, type CSSProperties } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
+import { DESIGN_SAVED_STORAGE_KEY } from "@/components/mypage/menu-editor/DesignSavedRefresher";
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp } from "@/app/components/ui/site-arrow";
@@ -102,6 +104,8 @@ type DesignEditor = {
   reset?: boolean;
   /** Saves the draft directly (updateDesignSettingsAction), passed from the server page. */
   saveAction?: (formData: FormData) => Promise<void>;
+  /** The page was reached right after a successful save. */
+  saved?: boolean;
 };
 
 function DesignEditorSaveButton({ disabled, tabIndex }: { disabled: boolean; tabIndex?: number }) {
@@ -127,6 +131,16 @@ export default function MenuPreviewDeviceFrame(
   const supportsTabletOrientation = shouldUseMenuPreviewDeviceFrame(templateKey);
   const orientation = supportsTabletOrientation ? props.orientation : "landscape";
   const router = useRouter();
+  const designSaved = Boolean(designEditor?.saved);
+  useEffect(() => {
+    if (!designSaved) return;
+    // Tell the 디자인 tab (the window that opened this editor) to refresh, then drop the flag from the URL.
+    try { window.localStorage.setItem(DESIGN_SAVED_STORAGE_KEY, String(Date.now())); } catch { /* storage unavailable */ }
+    toast.success("디자인을 저장했어요.", { description: "디자인 탭에도 바로 반영돼요. 이 창은 닫아도 돼요." });
+    const url = new URL(window.location.href);
+    url.searchParams.delete("designSaved");
+    window.history.replaceState(null, "", url);
+  }, [designSaved]);
   const [isPending, startTransition] = useTransition();
   const [isToolbarOpen, setIsToolbarOpen] = useState(true);
   const wideOptions = useSyncExternalStore(subscribeWideOptions, getWideOptions, getServerWideOptions);
@@ -336,9 +350,11 @@ export default function MenuPreviewDeviceFrame(
               <Link href={designEditorHref(designEditor.backHref, designEditor.returnDraft)} className="site-preview-control"
                 tabIndex={showToolbar ? undefined : -1} onClick={event => {
                   if (serializedEditorDraft !== designEditor.returnDraft
-                    && !window.confirm("이번에 편집한 디자인을 취소하고 돌아갈까요?")) event.preventDefault();
+                    && !window.confirm("저장하지 않은 디자인 변경이 있어요. 닫을까요?")) { event.preventDefault(); return; }
+                  // Opened from the 디자인 tab in its own window: close it and return to that tab.
+                  if (window.opener && !window.opener.closed) { event.preventDefault(); window.opener.focus(); window.close(); }
                 }}>
-                편집기로 돌아가기
+                닫기
               </Link>
             )}
             {isDisplayPreview ? <nav aria-label="디스플레이 페이지 이동" className={`${styles.displayPages} flex min-w-0 flex-1 items-center justify-center`}>
@@ -415,6 +431,7 @@ export default function MenuPreviewDeviceFrame(
               <form action={designEditor.saveAction} className="site-preview-control-group" data-design-editor-save="">
                 <input type="hidden" name="menuId" value={props.menuId} />
                 <input type="hidden" name="basic_design_editor" value="1" />
+                <input type="hidden" name="return_to" value="editor" />
                 {designEditor.reset && <input type="hidden" name="basic_design_reset" value="1" />}
                 <input type="hidden" name="basic_design_draft" value={serializedEditorDraft ?? ""} />
                 <DesignEditorSaveButton tabIndex={showToolbar ? undefined : -1} disabled={!serializedEditorDraft && !designEditor.reset} />

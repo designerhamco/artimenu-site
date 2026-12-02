@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowUpRight } from "@/app/components/ui/site-arrow";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import ResetTabActionButton from "./ResetTabActionButton";
+import DesignSavedRefresher from "./DesignSavedRefresher";
+import DesignEditorLaunchLink from "./DesignEditorLaunchLink";
 import { Palette } from "@/app/components/ui/site-icon";
 import { AmCard } from "@/components/renewal";
 
@@ -26,7 +28,8 @@ export default function BasicDesignWorkspace({ menuId, disabled, canPreview, pen
   const editorHref = `/mypage/menus/${menuId}/preview?${query}`;
   const resetHref = `/mypage/menus/${encodeURIComponent(menuId)}/edit?tab=design&designReset=1`;
   if (appearance === "renewal") return (
-    <AmCard title="디자인 편집" audience="customer" data-basic-design-launch="">
+    <AmCard title="디자인 편집" data-basic-design-launch="">
+      <DesignSavedRefresher />
       <div className="am-design-launch">
         <span className="am-design-thumb" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -41,11 +44,10 @@ export default function BasicDesignWorkspace({ menuId, disabled, canPreview, pen
           {pendingReset || pendingDesign ? <p className="am-pending" role="status">{pendingReset ? "템플릿 샘플 디자인이 임시로 반영되어 있어요. 아래 저장을 누르면 적용돼요." : "디자인 변경이 임시로 반영되어 있어요. 아래 저장을 누르면 적용돼요."}</p> : null}
           <div className="am-design-launch-actions">
             {!disabled && canPreview ? (
-              <Link href={editorHref} className="am-btn am-btn-primary"><Palette size={20} aria-hidden="true" />디자인 편집 열기</Link>
+              <DesignEditorLaunchLink href={editorHref} className="am-btn am-btn-primary"><Palette size={20} aria-hidden="true" />디자인 편집 열기<ArrowUpRight size={16} aria-hidden="true" /></DesignEditorLaunchLink>
             ) : (
               <button type="button" className="am-btn am-btn-primary" disabled><Palette size={20} aria-hidden="true" />디자인 편집 열기</button>
             )}
-            <ResetTabActionButton menuId={menuId} kind="design" appearance="renewal" disabled={disabled || (pendingReset && !pendingDesign)} draftHref={resetHref} />
           </div>
         </div>
       </div>

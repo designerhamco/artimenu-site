@@ -23,6 +23,9 @@ export default function MenuPatternBandsForm({ menuId, initial, hasDefault, disa
   const [enabledChanged, setEnabledChanged] = useState(false);
   const [uploadPending, setUploadPending] = useState(false);
   const [thickness, setThickness] = useState<string>(initial.thickness == null ? "" : String(initial.thickness));
+  // Image-backed toggle (2026-12-02): the switch stays usable; without an image it explains right away, and
+  // uploading an image turns the band on. Saving still refuses an enabled band without an image.
+  const [hasImage, setHasImage] = useState(Boolean(initial.image?.imageUrl));
   if (basic) return (
     <AmCard title="상·하단 패턴 띠" collapsible help="메뉴판 위아래에 반복해서 표시할 정사각형 패턴 이미지예요." data-menu-pattern-editor=""
       tools={<SwitchPrimitive.Root aria-label="상·하단 패턴 띠 사용" className="am-switch" checked={enabled} disabled={disabled} onCheckedChange={value => { setEnabled(value); setEnabledChanged(true); }}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>}>
@@ -42,8 +45,17 @@ export default function MenuPatternBandsForm({ menuId, initial, hasDefault, disa
           draftImagePathInputName="pattern_bands_image_path"
           description="정사각형 JPG, PNG, WebP · 최대 2MB"
           onUploadPendingChange={setUploadPending}
-          onDraftImageChange={({ imageAction }) => { if (imageAction === "delete" && !hasDefault) { setEnabled(false); setEnabledChanged(true); } }}
+          onDraftImageChange={({ imageAction }) => {
+            if (imageAction === "replace") {
+              setHasImage(true);
+              if (!enabled) { setEnabled(true); setEnabledChanged(true); }
+            } else {
+              setHasImage(false);
+              if (!hasDefault) { setEnabled(false); setEnabledChanged(true); }
+            }
+          }}
         />
+        {enabled && !hasImage && !hasDefault && <p className="am-warn" role="status">패턴 이미지를 등록해야 메뉴판에 띠가 보여요.</p>}
         <div className="am-field">
           <div className="am-label-row"><span className="am-label"><span id="menu-pattern-thickness-label">띠 두께</span></span></div>
           <div className="am-chip-row" role="radiogroup" aria-labelledby="menu-pattern-thickness-label">

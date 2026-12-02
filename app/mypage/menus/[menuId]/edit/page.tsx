@@ -1081,7 +1081,7 @@ function SubmitButton({
   );
 }
 
-function FinalActionRow({ children, ...props }: { children: ReactNode; countChanges?: boolean; cancelLabel?: string; layout?: "split"; appearance?: "renewal" }) {
+function FinalActionRow({ children, ...props }: { children: ReactNode; countChanges?: boolean; cancelLabel?: string; layout?: "split"; appearance?: "renewal"; leading?: ReactNode }) {
   return (
     <MenuEditorActionBar {...props}>{children}</MenuEditorActionBar>
   );
@@ -2242,10 +2242,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
       >
         {coverFields}
       </CoverDraftToggleSection>
-      <div className="am-actions-end">
-        <CoverSampleResetButton formId="menu-cover-form" sampleDraft={coverSampleDraft} representativeArea={menuCoverCapabilities.coverMode === "section"} appearance="renewal" />
-      </div>
-      <FinalActionRow countChanges cancelLabel="수정 취소" appearance="renewal">
+      <FinalActionRow countChanges cancelLabel="수정 취소" appearance="renewal"
+        leading={<CoverSampleResetButton formId="menu-cover-form" sampleDraft={coverSampleDraft} representativeArea={menuCoverCapabilities.coverMode === "section"} appearance="renewal" />}>
         <SubmitButton tone="renewal" dirtyFormId="menu-cover-form" disabled={isReadOnly} data-editor-save-action>저장</SubmitButton>
         <FinalSaveFeedback error={finalSaveError} />
       </FinalActionRow>
@@ -2273,7 +2271,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
         service="basic" access={menuDesignPlan?.access ?? "standard"} basic disabled={isReadOnly || !menuDesignPlan}
       />
       {patternBands ? <MenuPatternBandsForm key={JSON.stringify([pendingDesignReset, patternBands])} menuId={site.id} initial={patternBands} hasDefault={site.template_key === "fast_food_loop_bagel_a"} disabled={isReadOnly} basic /> : null}
-      <FinalActionRow countChanges cancelLabel="수정 취소" appearance="renewal">
+      <FinalActionRow countChanges cancelLabel="수정 취소" appearance="renewal"
+        leading={<ResetTabActionButton menuId={site.id} kind="design" appearance="renewal" disabled={isReadOnly || (pendingDesignReset && !pendingDesign)} draftHref={`/mypage/menus/${encodeURIComponent(site.id)}/edit?tab=design&designReset=1`} />}>
         <SubmitButton tone="renewal" dirtyFormId={pendingDesign || pendingDesignReset ? undefined : "design-settings-form"} disabled={isReadOnly} data-editor-save-action>저장</SubmitButton>
         <FinalSaveFeedback error={finalSaveError} />
       </FinalActionRow>
@@ -2284,7 +2283,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   // override the canvas); tabs not yet renewed keep it until they move to components/renewal.
   const renewedEditorTab = useBasicEditorLayout;
   const renewedFormTab = activeTab === "basic" || activeTab === "cover" || activeTab === "design";
-  const renewedWideTab = activeTab === "menu" || activeTab === "design";
+  // Only 메뉴판 구성 needs the extra width, so only it folds the step card into the rail.
+  const renewedWideTab = activeTab === "menu";
   const editorNotices = (
     <>
         {!accessContext.isOwner && (

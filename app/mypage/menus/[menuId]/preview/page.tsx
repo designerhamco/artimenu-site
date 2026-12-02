@@ -202,6 +202,7 @@ export default async function MenuPreviewPage({ params, searchParams }: PageProp
           reset: designReset,
           returnDraft: serializePreviewDesign(readPreviewDesign(getSearchParamValue(query.designReturnDraft))),
           saveAction: updateDesignSettingsAction,
+          saved: getSearchParamValue(query.designSaved) === "1",
         } : undefined}
         query={previewQuery}
       /><MobilePreviewEntryNotice /></>

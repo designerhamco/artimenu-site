@@ -96,7 +96,7 @@ export default function ResetTabActionButton({ menuId, kind, disabled: readOnly 
         }}
         disabled={disabled}
         title={kind === "menu" ? "샘플 복원 기능은 안전한 draft 저장 구조 적용 후 사용할 수 있습니다." : undefined}
-        className={appearance === "renewal" ? "am-link-button" : "site-button site-button-secondary"}
+        className={appearance === "renewal" ? "am-savebar-link" : "site-button site-button-secondary"}
       >
         {appearance === "renewal" && <RotateCcw size={16} aria-hidden="true" />}
         {copy.buttonLabel}

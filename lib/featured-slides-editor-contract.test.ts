@@ -47,7 +47,8 @@ test("Basic 대표 영역 renders 표시 설정 / 대표 이미지·상품 renew
   assert.match(editorSource, /disabled=\{takenItems\.has\(item\.id\)\}/);
   const basicCover = pageSource.slice(pageSource.indexOf("const basicCoverForm"), pageSource.indexOf("const editorNotices"));
   assert.match(basicCover, /<CoverSampleResetButton formId="menu-cover-form"/);
-  assert.match(basicCover, /<FinalActionRow countChanges cancelLabel="수정 취소" appearance="renewal">/);
+  // 템플릿 샘플로 되돌리기 sits in the save bar's left slot (2026-12-02).
+  assert.match(basicCover, /<FinalActionRow countChanges cancelLabel="수정 취소" appearance="renewal"\s+leading=\{<CoverSampleResetButton/);
   assert.doesNotMatch(basicCover, /대표 영역 저장/);
 });
 
