@@ -18,6 +18,18 @@
 
 격리 검증은 SQL의 문법·constraint·함수 트랜잭션 계약을 확인하지만 Production schema와 실제 결제사의 통합 검증을 대체하지 않는다.
 
+### 2026-12-03 Production 읽기 전용 스냅샷
+
+- 갱신 수명주기 컬럼 7개와 RPC 2개는 아직 존재하지 않는다. 이 migration은 Production에 적용되지 않은 상태다.
+- 구독 상태: `active` 19건, `failed` 5건, `pending` 1건, `canceled` 3건.
+- 이용권 상태: `active` 31건, `archived` 5건, `pending_delete` 2건.
+- 메뉴판 상태: `draft` 33건, `published` 14건, `archived` 3건.
+- 결제 예정일이 지난 활성 구독 17건, 기존 결제 문제 상태 5건, 기간 종료 해지 예정 1건이다.
+- 동일 메뉴판의 활성 계약 중복은 0건이고, 활성 구독에 활성 이용권이 없는 불일치도 0건이다.
+- Health Advisor는 오류·경고 0건이다. Security Advisor는 오류 0건, 기존 함수 관련 경고 23건이다. 새 RPC는 아직 없으므로 migration 적용 뒤 다시 검사한다.
+
+이 스냅샷 기준으로 전역 실행 게이트를 켜면 여러 구독이 한꺼번에 처리될 수 있다. 따라서 migration과 코드 배포 뒤에도 전역 실행은 닫아 두고, 허용된 단일 TEST 구독의 dry-run과 TEST 채널 검수를 먼저 완료한다.
+
 ## 적용 전 불변조건
 
 다음 중 하나라도 충족하지 않으면 다음 단계로 넘어가지 않는다.
