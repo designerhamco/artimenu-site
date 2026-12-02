@@ -119,6 +119,14 @@ select
   ) as due_cancellations
 from public.business_subscriptions;
 
+-- migration이 다시 만드는 활성 메뉴판 고유 index가 충돌 없이 생성되는지 확인한다.
+select menu_site_id, count(*) as active_contract_count
+from public.business_subscriptions
+where menu_site_id is not null
+  and status in ('pending', 'active', 'past_due', 'payment_failed', 'needs_action')
+group by menu_site_id
+having count(*) > 1;
+
 select count(*) as active_subscription_without_active_entitlement
 from public.business_subscriptions s
 where s.status = 'active'
@@ -131,7 +139,7 @@ where s.status = 'active'
   );
 ```
 
-`active_subscription_without_active_entitlement`가 0이 아니면 자동 실행을 켜지 않는다. 기존 결제 문제 상태가 있다면 각각의 외부 승인 상태와 내부 원장 정합성을 별도 검토하기 전에는 새 결제를 보내지 않는다.
+활성 계약 중복 조회는 0행이어야 한다. 결과가 있으면 migration의 unique index 생성이 실패하므로 대상 계약을 임의로 지우거나 합치지 말고 원인을 먼저 조사한다. `active_subscription_without_active_entitlement`가 0이 아니면 자동 실행을 켜지 않는다. 기존 결제 문제 상태가 있다면 각각의 외부 승인 상태와 내부 원장 정합성을 별도 검토하기 전에는 새 결제를 보내지 않는다.
 
 ## 2. 승인된 migration 한 건 적용
 
