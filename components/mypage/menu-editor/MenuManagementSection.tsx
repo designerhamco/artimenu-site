@@ -7072,6 +7072,13 @@ export default function MenuManagementSection({
 
   function confirmDiscardDraft() {
     if (activeWidgetEditor && hasWidgetEditorChanges(activeWidgetEditor)) {
+      if (basicEditor) {
+        // Like menus and categories, a complete widget keeps its edits when you move on; only an incomplete one asks.
+        const draft = cloneMenuWidgetDraft(activeWidgetEditor.draft);
+        draft.settings.placement = getEffectiveWidgetPlacement(templateKey, draft.settings.placement);
+        if (validateMenuWidgetDraft(draft).valid && commitActiveWidgetEditor(false)) return true;
+        return window.confirm("이 위젯에는 아직 채워야 할 내용이 있어요. 이동하면 입력한 내용이 사라져요.");
+      }
       return window.confirm("저장하지 않은 위젯 수정 내용이 있습니다. 이동하면 입력 내용이 사라집니다.");
     }
     if (!draftTarget) return true;
@@ -9769,7 +9776,14 @@ export default function MenuManagementSection({
                   const pageIsPromotion = canConfigureDisplayPages && isPromotionDisplayPage(pageDisplaySettings);
                   const pageCategories = pageIsPromotion ? [] : sortCategories(draftedCategories.filter((category) => category.menu_page_id === page.id));
                   const pageCategoryById = new Map(pageCategories.map((category) => [category.id, category]));
-                  const pageContentBlocks = pageIsPromotion ? [] : getStructureContentBlocksForPage(page.id, pageCategories);
+                  const savedContentBlocks = pageIsPromotion ? [] : getStructureContentBlocksForPage(page.id, pageCategories);
+                  // Renewal editor (2026-12-03): a widget being created shows up in the structure at once, at the place
+                  // it will be inserted, like new menus and categories. It joins the saved drafts once it is valid.
+                  const pendingWidgetEditor = basicEditor && activeWidgetEditor && activeWidgetEditor.mode !== "edit"
+                    && activeWidgetEditor.draft.menuPageId === page.id && !widgetDraftsById[activeWidgetEditor.draft.id] ? activeWidgetEditor : null;
+                  const pageContentBlocks = pendingWidgetEditor
+                    ? addWidgetContentBlock({ [page.id]: savedContentBlocks }, { pageId: page.id, widgetId: pendingWidgetEditor.draft.id, visible: pendingWidgetEditor.draft.visible, afterBlockId: pendingWidgetEditor.afterBlockId })[page.id] ?? savedContentBlocks
+                    : savedContentBlocks;
                   const pageDirectItems = isAubeTable
                     ? sortItems(draftedItems.filter((item) => !item.category_id && item.menu_page_id === page.id))
                     : [];
@@ -9889,11 +9903,11 @@ export default function MenuManagementSection({
                                 basic={basicEditor}
                                 key={`widget:${block.id}`}
                                 block={block}
-                                widget={widgetDraftsById[block.id] ?? null}
+                                widget={(basicEditor && activeWidgetEditor?.draft.id === block.id ? activeWidgetEditor.draft : widgetDraftsById[block.id]) ?? null}
                                 selected={block.id === selectedWidgetId}
                                 unsaved={basicEditor && unsavedIds.has(block.id)}
-                                dragDisabled={contentDragDisabled}
-                                onSelect={() => startEditWidget(block.id)}
+                                dragDisabled={contentDragDisabled || pendingWidgetEditor?.draft.id === block.id}
+                                onSelect={() => { if (pendingWidgetEditor?.draft.id !== block.id) startEditWidget(block.id); }}
                                 onDragStart={() => setDragState({ type: "contentBlock", sortableId: contentSortableId, pageId: page.id })}
                                 onDrop={() => handleContentBlockDrop(page.id, contentSortableId)}
                               />

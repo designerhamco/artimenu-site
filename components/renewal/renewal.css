@@ -1280,3 +1280,7 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .site-editor-credit-charge { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; background: linear-gradient(#fff, #fff) padding-box, var(--site-ai-gradient, linear-gradient(105deg, #7d35ff 0%, #4f5df7 52%, #0074df 100%)) border-box; color: #6350c7; font-size: 13px; font-weight: 600; }
 .am .site-editor-credit-link:hover .site-editor-credit-charge { background: linear-gradient(#f7f5ff, #f7f5ff) padding-box, var(--site-ai-gradient-hover, linear-gradient(105deg, #7130ef 0%, #4552e8 52%, #0068cd 100%)) border-box; }
 .am .site-editor-credit-link strong { color: var(--am-ink); font-weight: 600; }
+
+/* Disabled AI actions must look off: the AI gradient border otherwise hides the disabled state (2026-12-03). */
+.am .site-button-ai:disabled { background: var(--am-line-2) !important; border-color: transparent !important; color: var(--am-faint) !important; cursor: not-allowed; }
+.am .am-ai-link:disabled { color: var(--am-faint); cursor: not-allowed; text-decoration: none; }
