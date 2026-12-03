@@ -164,6 +164,7 @@ import { AmCard, AmField, AmInput, AmStatus, AmTextarea } from "@/components/ren
 import AmSwitchField from "@/components/renewal/AmSwitchField";
 import AmEditorHeader from "@/components/renewal/AmEditorHeader";
 import AmEditorShell from "@/components/renewal/AmEditorShell";
+import AmHeaderAutoHide from "@/components/renewal/AmHeaderAutoHide";
 
 type MenuSite = Pick<
   Database["public"]["Tables"]["menu_sites"]["Row"],
@@ -3237,6 +3238,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
       <OfficialSiteNavbar />
       <main className={renewedEditorTab ? "site-editor-workspace min-h-screen am am-editor" : `site-management-scope site-page-spacing-compact site-editor-workspace min-h-screen text-zinc-950${useBasicEditorLayout ? " am am-editor" : ""}`} data-editor-layout="workspace" data-page-canvas={renewedEditorTab ? "muted" : undefined}>
         <MenuEditorScrollRestoration menuId={menuId} />
+        {renewedEditorTab && <AmHeaderAutoHide />}
         <MenuEditorToastBridge message={bannerMessage} error={finalSaveError} description={saveToastDescription} />
         <div className="site-container">
         {renewedEditorTab ? (

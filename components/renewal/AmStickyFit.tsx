@@ -30,10 +30,12 @@ export default function AmStickyFit() {
     const bar = document.querySelector(".am-savebar");
     if (bar) resize.observe(bar);
     window.addEventListener("resize", fit);
+    window.addEventListener("am-header-toggle", fit);
     fit();
     return () => {
       resize.disconnect();
       window.removeEventListener("resize", fit);
+      window.removeEventListener("am-header-toggle", fit);
       elements.forEach((element) => element.style.removeProperty("top"));
     };
   }, []);

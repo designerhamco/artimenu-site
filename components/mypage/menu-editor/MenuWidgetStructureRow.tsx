@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   getMenuWidgetEditorDisplayName,
   getMenuWidgetEditorTypeLabel,
@@ -12,6 +13,8 @@ type MenuWidgetStructureRowProps = {
   selected?: boolean;
   /** Basic renewal: the widget has changes that are not saved yet (orange dot). */
   unsaved?: boolean;
+  /** Basic renewal: ↑↓ shown on the selected row (2026-12-04). */
+  moveControls?: ReactNode;
   dragDisabled?: boolean;
   onSelect?: () => void;
   onDragStart?: () => void;
@@ -24,6 +27,7 @@ export default function MenuWidgetStructureRow({
   widget,
   selected = false,
   unsaved = false,
+  moveControls = null,
   dragDisabled = false,
   onSelect,
   onDragStart,
@@ -95,6 +99,7 @@ export default function MenuWidgetStructureRow({
             </span>
           )}
         </button>
+        {basic && moveControls}
       </div>
     </div>
   );
