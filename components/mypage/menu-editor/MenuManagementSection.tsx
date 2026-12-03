@@ -8015,32 +8015,41 @@ export default function MenuManagementSection({
     const draftCount = Object.keys(itemBasicDrafts).filter((id) => id.startsWith(`temp-item-new-${targetKey}-`)).length;
     const draftId = `temp-item-new-${targetKey}-${draftCount + 1}`;
     const draftName = labels.itemLabel === "서비스" ? "새 서비스" : "새 메뉴 아이템";
-    setPendingItemDrafts((currentDrafts) => ({
-      ...currentDrafts,
-      [draftId]: {
-        categoryId: createDirectItem ? undefined : visibleCategoryId,
-        pageId: visiblePageId,
-        isNew: true,
-        name: draftName,
-        setName: "",
-        description: "",
-        originInfo: "",
-        price: "",
-        priceLabel: "",
-        badgeLabel: "",
-        imageUrl: null,
-        imagePath: null,
-        imageAction: "keep",
-        visible: true,
-        isSoldOut: false,
-        sortOrder: 0,
-        priceVisible: true,
-        portionLabel: "",
-        portionVisible: true,
-        traitsVisible: true,
-        traitDrafts: [],
-      },
-    }));
+    const newDraft: ItemBasicDraft = {
+    categoryId: createDirectItem ? undefined : visibleCategoryId,
+    pageId: visiblePageId,
+    isNew: true,
+    name: draftName,
+    setName: "",
+    description: "",
+    originInfo: "",
+    price: "",
+    priceLabel: "",
+    badgeLabel: "",
+    imageUrl: null,
+    imagePath: null,
+    imageAction: "keep",
+    visible: true,
+    isSoldOut: false,
+    sortOrder: 0,
+    priceVisible: true,
+    portionLabel: "",
+    portionVisible: true,
+    traitsVisible: true,
+    traitDrafts: [],
+  };
+    if (basicEditor) {
+      // Renewal editor (2026-12-03): like + 카테고리 / + 페이지 / + 위젯, the new menu shows up in the structure at once
+      // (last in its category) and is edited in place; there is no separate "추가" step.
+      const siblingOrders = draftedItems.filter((item) => (createDirectItem ? !item.category_id && item.menu_page_id === visiblePageId : item.category_id === visibleCategoryId)).map((item) => item.sort_order ?? 0);
+      setItemBasicDrafts((currentDrafts) => ({ ...currentDrafts, [draftId]: { ...newDraft, sortOrder: Math.max(0, ...siblingOrders) + 1 } }));
+      setExpandedPageIds((expanded) => new Set([...expanded, visiblePageId]));
+      if (!createDirectItem) setExpandedCategoryIds((expanded) => new Set([...expanded, visibleCategoryId]));
+      markMenuManagementDirty();
+      setEditingItemId(draftId);
+      return;
+    }
+    setPendingItemDrafts((currentDrafts) => ({ ...currentDrafts, [draftId]: newDraft }));
     setEditingItemId(draftId);
     setIsCreatingItem(true);
   }
@@ -10029,7 +10038,7 @@ export default function MenuManagementSection({
                                         </span>
                                       )}
                                       <span className="min-w-0 flex-1 truncate text-left">
-                                        {item.name}
+                                        {(basicEditor && pendingItemDrafts[item.id]?.name) || item.name}
                                       </span>
                                       {basicEditor && unsavedIds.has(item.id) && <span className="am-unsaved-dot" role="img" aria-label="저장 안 됨" />}
                                       {basicEditor && (
