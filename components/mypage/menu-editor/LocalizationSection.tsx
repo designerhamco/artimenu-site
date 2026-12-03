@@ -32,7 +32,7 @@ import type {
   PartialTranslationResult,
   RecoverableAutoTranslationJob,
 } from "@/lib/menu-localization-draft";
-import { AI_FEATURE_CREDIT_COSTS } from "@/lib/ai-credits";
+import { AI_FEATURE_CREDIT_COSTS, getFullTranslationCreditCost } from "@/lib/ai-credits";
 import { getSafeTranslationErrorMessage } from "@/lib/menu-translation-errors";
 import { getLocalizationSaveMode } from "@/lib/menu-localization-save-mode";
 import { Badge } from "@/app/components/ui/badge";
@@ -779,7 +779,7 @@ function LocalizationSectionContent({
     }
 
     const usage = isAllRun ? localFullUsage : localPartialUsage;
-    const cost = isAllRun ? AI_FEATURE_CREDIT_COSTS.full_translation : AI_FEATURE_CREDIT_COSTS.partial_translation;
+    const cost = isAllRun ? getFullTranslationCreditCost(targetLocales.length) : AI_FEATURE_CREDIT_COSTS.partial_translation;
     if (usage.used >= usage.limit) {
       toast.error(`AI 크레딧이 부족합니다. ${isAllRun ? "전체 자동 번역" : "언어별 자동 번역"}은 ${cost}크레딧이 필요합니다. 현재 보유 AI 크레딧: ${Math.max(0, usage.limit - usage.used)}개`);
       return;
@@ -947,7 +947,9 @@ function LocalizationSectionContent({
     const groupFields = fieldsByGroup[activeTargetGroup] ?? [];
     const neededFields = editLocale ? groupFields.filter((field) => !valueOf(field, editLocale).trim()) : [];
     const visibleFields = rowFilter === "needed" ? groupFields.filter((field) => neededKeys.has(getFieldKey(field))) : groupFields;
-    const fullCost = AI_FEATURE_CREDIT_COSTS.full_translation;
+    // One credit per language (2026-12-03). AI translation runs only on saved languages, so the buttons wait for a save.
+    const fullCost = getFullTranslationCreditCost(targetLocales.length);
+    const mustSaveLocales = hasLocaleChanges;
     const entityBlocks = (fields: EditableTranslationField[]) => groupFieldsByEntity(fields).map((group) => {
       const entityType = group.fields[0]?.entityType;
       const canPartial = entityType === "site" || entityType === "category" || entityType === "item";
@@ -1003,8 +1005,8 @@ function LocalizationSectionContent({
           <input type="hidden" name="translation_draft" value={JSON.stringify(translationDraftPayload)} />
           {appliedRecoveryJobId ? <input type="hidden" name="translation_recovery_job_id" value={appliedRecoveryJobId} /> : null}
           <AmCard title="언어" data-l10n-languages=""
-            help={<>한국어는 기본 언어예요. 언어를 꺼도 저장된 번역은 지워지지 않아요. 전체 AI 번역은 {fullCost}크레딧, 언어별·항목별 AI 번역은 {AI_FEATURE_CREDIT_COSTS.partial_translation}크레딧이에요. 빈 칸부터 채우고, 이미 입력한 번역은 바꾸지 않아요.</>}
-            tools={<button type="button" className="am-btn am-btn-sm site-button-ai" disabled={isTranslationDisabled} onClick={() => void runTranslationDraft({ mode: "all" })}>
+            help={<>한국어는 기본 언어예요. 언어를 꺼도 저장된 번역은 지워지지 않아요. AI 번역은 언어 하나당 {AI_FEATURE_CREDIT_COSTS.partial_translation}크레딧이에요(선택한 언어 모두 번역도 언어 수만큼). 항목별 AI 번역도 {AI_FEATURE_CREDIT_COSTS.partial_translation}크레딧이에요. 언어를 새로 고르면 먼저 저장한 뒤 번역할 수 있어요. 빈 칸부터 채우고, 이미 입력한 번역은 바꾸지 않아요.</>}
+            tools={<button type="button" className="am-btn am-btn-sm site-button-ai" disabled={isTranslationDisabled || mustSaveLocales} onClick={() => void runTranslationDraft({ mode: "all" })}>
               {pendingTranslationRun === "all" ? <><LoadingSpinner className="h-3 w-3" />번역 중…</> : <><Sparkles size={16} aria-hidden="true" />선택한 언어 모두 AI 번역 · {fullCost}</>}
             </button>}>
             <div className="am-lang-tiles">
@@ -1025,7 +1027,7 @@ function LocalizationSectionContent({
                     <span className="am-lang-bottom">
                       <span className="am-lang-chip" data-tone={chip.tone}>{chip.label}</span>
                       {enabled && (
-                        <button type="button" className="am-ai-link" disabled={isGeneratingFullDraft || localPartialUsage.used >= localPartialUsage.limit}
+                        <button type="button" className="am-ai-link" disabled={isGeneratingFullDraft || mustSaveLocales || localPartialUsage.used >= localPartialUsage.limit}
                           onClick={() => void runTranslationDraft({ mode: state.status === "failed" ? "retry_failed" : "single", locale, retryOfJobId: state.status === "failed" ? state.jobId ?? null : null })}>
                           {isPending ? <><LoadingSpinner className="h-3 w-3" />번역 중…</> : <><Sparkles size={14} aria-hidden="true" />{state.status === "failed" ? "다시 시도" : "AI 번역"} · {AI_FEATURE_CREDIT_COSTS.partial_translation}</>}
                         </button>
@@ -1036,6 +1038,7 @@ function LocalizationSectionContent({
                 );
               })}
             </div>
+            {mustSaveLocales && <p className="am-warn" role="status">언어 선택이 바뀌었어요. 아래 저장을 누른 뒤 AI 번역을 쓸 수 있어요.</p>}
             <p className="am-note">AI 번역은 초안이에요. 저장을 눌러야 손님 메뉴판에 반영돼요.</p>
             {isGeneratingFullDraft && <p className="am-warn" role="status">AI가 메뉴판을 번역하고 있어요. 메뉴 수에 따라 1~3분 걸릴 수 있으니 이 화면을 닫지 말아 주세요.</p>}
             {(localFullUsage.used >= localFullUsage.limit || localPartialUsage.used >= localPartialUsage.limit) && <p className="am-warn">AI 크레딧이 부족하면 AI 번역을 실행할 수 없어요.</p>}
