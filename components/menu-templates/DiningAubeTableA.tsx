@@ -49,6 +49,7 @@ import { getMenuImageRadius } from "./shared/menu-image-radius";
 import { CafeMenuImageLightbox } from "./CafeDesignA";
 import { useDefaultAlbum, useDefaultDesign, useDefaultDesignLogoImage } from "./defaults/DefaultDesignScope";
 import type { CafeMenuImagePreview } from "./shared/cafe-template-types";
+import { DINING_PREVIEW_REQUEST, DINING_PREVIEW_SELECT, DINING_PREVIEW_STATE } from "@/lib/dining-preview";
 
 type OpenItemImage = (preview: CafeMenuImagePreview, trigger: HTMLElement) => void;
 
@@ -267,7 +268,11 @@ export default function DiningAubeTableA({
   );
   const coverEnabled = data.pageSettings.menu_cover_enabled !== false;
   const units = useMemo(() => buildAubeTableNavigationUnits(coverEnabled, visiblePages), [coverEnabled, visiblePages]);
-  const [activeIndex, setActiveIndex] = useState(0);
+  // Saved design editor (2026-12-03, preview only): reopen on the page the owner was looking at.
+  const [activeIndex, setActiveIndex] = useState(() => {
+    if (data.mode !== "preview" || !data.initialPreviewPageId) return 0;
+    return Math.max(0, units.findIndex((unit) => unit.type === "page" && unit.pageId === data.initialPreviewPageId));
+  });
   const [imagePreview, setImagePreview] = useState<CafeMenuImagePreview | null>(null);
   const imageTrigger = useRef<HTMLElement | null>(null);
   const openImage = useCallback<OpenItemImage>((preview, trigger) => {
@@ -312,6 +317,29 @@ export default function DiningAubeTableA({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [safeActiveIndex, selectUnit]);
+
+  // Saved design editor (2026-12-03, preview only): report the current page to the editor toolbar and follow its
+  // page buttons. Public menus and detached/actual previews never answer.
+  useEffect(() => {
+    if (data.mode !== "preview" || window.parent === window) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("embedded") !== "1" || params.get("detached") === "1") return;
+    const unit = units[safeActiveIndex];
+    const report = () => window.parent.postMessage({
+      type: DINING_PREVIEW_STATE,
+      index: safeActiveIndex,
+      labels: units.map((candidate) => candidate.label),
+      ...(unit?.type === "page" ? { page: visiblePages.findIndex((page) => page.id === unit.pageId) + 1 } : {}),
+    }, window.location.origin);
+    const receive = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== window.parent) return;
+      if (event.data?.type === DINING_PREVIEW_REQUEST) report();
+      if (event.data?.type === DINING_PREVIEW_SELECT && Number.isInteger(event.data.index)) selectUnit(event.data.index);
+    };
+    window.addEventListener("message", receive);
+    report();
+    return () => window.removeEventListener("message", receive);
+  }, [data.mode, units, visiblePages, safeActiveIndex, selectUnit]);
 
   function onSwipeEnd(_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) {
     const nextIndex = getAubeTableSwipeTargetIndex({

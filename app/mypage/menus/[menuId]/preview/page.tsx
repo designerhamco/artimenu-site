@@ -3,7 +3,7 @@ import { applyPreviewDesign, previewDesignDefaults, readPreviewDesign, serialize
 import { applyBasicEditorPreviewDesign } from "@/lib/basic-editor-preview-design";
 import { buildMenuDesignReset } from "@/lib/menu-design-mutation";
 import { isTemplateSupportedForService } from "@/lib/template-types";
-import { isAubeTableTemplate } from "@/lib/aube-table";
+import { isAubeTableTemplate, sortAubeTablePages } from "@/lib/aube-table";
 import { resolveMenuPatternBands } from "@/lib/menu-pattern-bands";
 import { ArrowLeft } from "@/app/components/ui/site-arrow";
 import { buildSavedMenuPreview } from "@/lib/saved-menu-preview";
@@ -66,7 +66,10 @@ const STAFF_ROLE_LABELS: Record<MenuSiteMemberRole, string> = {
 };
 
 function getDisplayPreviewInitialPageId(data: MenuPageData, requestedPageIndex: number | null) {
-  if (data.menuSite.template_key !== "display_menu_a" || requestedPageIndex === null) return null;
+  if (requestedPageIndex === null) return null;
+  // Dining design editor (2026-12-03): the frame reopens on the page the owner was looking at; no page means the cover.
+  if (isAubeTableTemplate(data.menuSite.template_key)) return sortAubeTablePages(data.pages.filter((page) => page.visible !== false))[requestedPageIndex]?.id ?? null;
+  if (data.menuSite.template_key !== "display_menu_a") return null;
 
   return sortMenuPages(data.pages.filter((page) => page.visible))[requestedPageIndex]?.id ?? null;
 }
