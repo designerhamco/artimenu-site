@@ -3350,7 +3350,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
         </>)}
         </div>
       </main>
-      {!useBasicEditorLayout && <Footer />}
+      {/* The renewal editor has no footer (2026-12-01); Dining and Display use the same shell. */}
+      {!renewedEditorTab && <Footer />}
     </>
   );
 }
