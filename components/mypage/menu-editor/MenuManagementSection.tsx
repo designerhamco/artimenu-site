@@ -9407,6 +9407,7 @@ export default function MenuManagementSection({
     if (target?.type === "item") selectItem(target.pageId ?? "", target.categoryId ?? "", change.id);
     else if (target?.type === "category") selectCategory(target.pageId ?? "", change.id);
     else if (target?.type === "widget") startEditWidget(change.id);
+    else if (target?.type === "page") selectPage(change.id);
   }
   const unsavedChanges: MenuEditorChange[] = [];
   if (basicEditor) {
@@ -9447,8 +9448,17 @@ export default function MenuManagementSection({
       const draft = activeWidgetEditor.draft;
       unsavedChanges.push({ key: `widget:${draft.id}`, id: draft.id, kind: "위젯", status: draft.id in base.widgets ? "수정" : "추가", label: draft.title || "위젯", target: { type: "widget" } });
     }
-    for (const id of Object.keys(pageBasicDrafts)) {
-      if (id in base.pages && pageBasicDrafts[id] !== base.pages[id] && !deletedPageIds.has(id)) unsavedChanges.push({ key: `page:${id}`, id, kind: "페이지", status: "수정", label: pageBasicDrafts[id].title || "메뉴 페이지" });
+    // Pages (Display): added, edited and deleted pages are all listed, and a row opens its page pane.
+    for (const id of new Set([...Object.keys(pageBasicDrafts), ...deletedPageIds])) {
+      if (deletedPageIds.has(id)) {
+        if (!base.deletedPages.has(id) && (id in base.pages || menuPages.some(page => page.id === id))) unsavedChanges.push({ key: `page:${id}`, id, kind: "페이지", status: "삭제", label: base.pages[id]?.title || menuPages.find(page => page.id === id)?.title || "메뉴 페이지" });
+        continue;
+      }
+      // Single-page services never list an untouched page; only page-managing editors count a first edit.
+      const status = pageBasicDrafts[id].isNew && !(id in base.pages) ? "추가"
+        : id in base.pages ? (pageBasicDrafts[id] !== base.pages[id] ? "수정" : null)
+        : canManagePages ? "수정" : null;
+      if (status) unsavedChanges.push({ key: `page:${id}`, id, kind: "페이지", status, label: pageBasicDrafts[id].title || "메뉴 페이지", target: canManagePages ? { type: "page" } : undefined });
     }
     if (contentBlockDraftsByPageId !== base.blocks && !unsavedChanges.some(change => change.status !== "수정")) {
       unsavedChanges.push({ key: "order", id: "order", kind: "순서", status: "수정", label: `${labels.categoryLabel}·위젯 순서` });

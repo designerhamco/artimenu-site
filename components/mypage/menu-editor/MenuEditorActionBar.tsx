@@ -10,7 +10,7 @@ export const MenuEditorDirtyContext = createContext(false);
 export const MenuEditorWorkspaceActionsContext = createContext<ReactNode>(null);
 
 /** One unsaved entity in the Basic 메뉴판 구성 tab, listed from the renewal save bar ("변경 n개 ⌃"). */
-export type MenuEditorChange = { key: string; id: string; kind: string; status: "추가" | "수정" | "삭제"; label: string; target?: { type: "item" | "category" | "widget"; pageId?: string; categoryId?: string } };
+export type MenuEditorChange = { key: string; id: string; kind: string; status: "추가" | "수정" | "삭제"; label: string; target?: { type: "item" | "category" | "widget" | "page"; pageId?: string; categoryId?: string } };
 export const MenuEditorChangesContext = createContext<{ changes: MenuEditorChange[]; onSelect: (change: MenuEditorChange) => void } | null>(null);
 
 /** Keep the original buttons inside their form, including native validation and Server Actions. */
