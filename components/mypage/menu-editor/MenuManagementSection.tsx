@@ -74,6 +74,7 @@ import {
   updateCategoryContentBlockVisibility,
   updateWidgetContentBlockVisibility,
   type InitialMenuWidgetEditorDraft,
+  getMenuWidgetEditorDisplayName,
 } from "@/lib/menu-widget-editor-draft";
 import {
   buildCopiedMenuWidgetTitle,
@@ -100,6 +101,7 @@ import {
 import { getDisplayVideoValidationMessage, uploadDisplayVideo } from "./display-video-upload";
 import HexColorField from "./HexColorField";
 import DisplayPagePane, { DisplayPagePaneHost, DisplayPageSketchIcon, getDisplayPageMeta, getDisplayPageSketch } from "./DisplayPagePane";
+import DiningPagePane, { DiningPageSketchIcon, getDiningPageMeta, type DiningPagePart } from "./DiningPagePane";
 import {
   DISPLAY_VIDEO_UPLOAD_ACCEPTED_MIME_TYPES,
   DISPLAY_VIDEO_UPLOAD_MAX_ACTIVE_FILES,
@@ -333,7 +335,15 @@ type CategoryBasicDraft = {
   coursePriceVisible?: boolean;
   coursePriceDescription?: string;
   coursePriceDescriptionVisible?: boolean;
+  /** Renewal Dining editor only (not sent): the owner picked 코스 (true) or 일반 카테고리 (false) in the pane. */
+  courseKind?: boolean;
 };
+
+// Dining keeps one kind of group in the data; the renewal editor shows it as a 코스 when it carries a course price.
+function isDiningCourseCategory(category: Pick<MenuCategory, "course_price" | "course_price_label">, draft?: Pick<CategoryBasicDraft, "courseKind">) {
+  if (draft?.courseKind !== undefined) return draft.courseKind;
+  return category.course_price != null || Boolean(category.course_price_label?.trim());
+}
 
 type CategoryPriceColumnDraft = {
   id?: string;
@@ -1363,10 +1373,11 @@ function SubmitButton({
   );
 }
 
-function FinalActionRow({ children }: { children: ReactNode }) {
-  return (
-    <MenuEditorActionBar>{children}</MenuEditorActionBar>
-  );
+function FinalActionRow({ children, pending, dirty }: { children: ReactNode; pending?: boolean; dirty?: boolean }) {
+  const renewal = useAmFields();
+  return renewal
+    ? <MenuEditorActionBar appearance="renewal" cancelLabel="수정 취소" pending={pending} dirty={dirty}>{children}</MenuEditorActionBar>
+    : <MenuEditorActionBar>{children}</MenuEditorActionBar>;
 }
 
 function MenuEditorFormActions({ dock, pending, dirty, formId, children }: { dock: boolean; pending?: boolean; dirty?: boolean; formId?: string; children: ReactNode }) {
@@ -2537,6 +2548,7 @@ function MenuCategoryForm({
   priceColumns,
   supportsDescription = true,
   supportsCourseFields = false,
+  courseKind,
   supportCategoryPriceOptionColumns = false,
   supportBasicPriceColumns = false,
   maxPriceOptionColumns = MENU_LIMITS.maxPriceOptionsPerItem,
@@ -2570,6 +2582,8 @@ function MenuCategoryForm({
   priceColumns?: CategoryPriceColumnDraft[];
   supportsDescription?: boolean;
   supportsCourseFields?: boolean;
+  /** Renewal Dining editor: whether this group is a 코스 (course price, ordered as a whole) or an 일반 카테고리. */
+  courseKind?: boolean;
   supportCategoryPriceOptionColumns?: boolean;
   supportBasicPriceColumns?: boolean;
   maxPriceOptionColumns?: number;
@@ -2600,6 +2614,23 @@ function MenuCategoryForm({
   const [coursePriceDescriptionVisible, setCoursePriceDescriptionVisible] = useState(
     category?.course_price_description_visible ?? true
   );
+  const [isCourse, setIsCourse] = useState(courseKind ?? false);
+  const renewalCourse = basicEditor && supportsCourseFields;
+  const kindLabel = renewalCourse ? (isCourse ? "코스" : "카테고리") : labels.categoryLabel;
+  const coursePriceNumber = Number(coursePrice.replace(/,/g, ""));
+  const coursePriceInvalid = renewalCourse && isCourse && (!coursePrice.trim() || !Number.isInteger(coursePriceNumber) || coursePriceNumber <= 0);
+  // 일반 카테고리 drops the course price so the customer menu shows each menu's photo and price again; 코스 always shows
+  // its price and uses the number itself (the old free-text price label is cleared).
+  function chooseKind(nextIsCourse: boolean) {
+    if (nextIsCourse === isCourse) return;
+    setIsCourse(nextIsCourse);
+    if (nextIsCourse) {
+      onDraftChange?.({ courseKind: true, coursePrice, coursePriceLabel: "", coursePriceVisible: true });
+    } else {
+      setCoursePrice("");
+      onDraftChange?.({ courseKind: false, coursePrice: "", coursePriceLabel: "" });
+    }
+  }
   const [categoryPriceOptionLabels, setCategoryPriceOptionLabels] = useState(() =>
     normalizeDraftPriceOptionLabels(priceOptionLabels, maxPriceOptionColumns)
   );
@@ -2817,15 +2848,29 @@ function MenuCategoryForm({
       {basicEditor ? (
         <>
           <AmEditHead
-            kicker={category ? labels.categoryLabel : `새 ${labels.categoryLabel}`}
-            title={nameValue.trim() || `새 ${labels.categoryLabel}`}
+            kicker={category ? kindLabel : `새 ${kindLabel}`}
+            title={nameValue.trim() || `새 ${kindLabel}`}
             onBack={onCancel}
             actions={category && (copyAction || deleteAction) ? <>{copyAction}{deleteAction}</> : undefined}
           />
-          <AmCard title={`${labels.categoryLabel} 정보`} audience="customer" data-am-category-info="">
+          {renewalCourse && (
+            <AmCard title="종류" help="코스는 코스 전체를 한 번에 주문받아요. 일반 카테고리는 메뉴마다 주문받아요." data-am-category-kind="">
+              <div className="am-dpage-tiles" role="group" aria-label="종류">
+                <button type="button" className="am-dpage-tile" aria-pressed={!isCourse} onClick={() => chooseKind(false)}>
+                  <span className="am-dpage-tile-top"><strong>일반 카테고리</strong><span className="am-dpage-radio" aria-hidden="true" /></span>
+                  <span className="am-dpage-tile-desc">메뉴를 묶기만 해요. 메뉴마다 사진과 가격이 보여요.</span>
+                </button>
+                <button type="button" className="am-dpage-tile" aria-pressed={isCourse} onClick={() => chooseKind(true)}>
+                  <span className="am-dpage-tile-top"><strong>코스</strong><span className="am-dpage-radio" aria-hidden="true" /></span>
+                  <span className="am-dpage-tile-desc">코스 이름 옆에 코스 가격이 보여요. 메뉴 사진은 숨겨져요.</span>
+                </button>
+              </div>
+            </AmCard>
+          )}
+          <AmCard title={`${kindLabel} 정보`} audience="customer" data-am-category-info="">
             <div className="am-grid-name-order">
               <div className="am-field">
-                <AmFieldHead htmlFor={`${formId}-name`} label={`${labels.categoryLabel} 이름`} required length={nameValue.length} max={MENU_FIELD_LIMITS.menuCategories.name} />
+                <AmFieldHead htmlFor={`${formId}-name`} label={`${kindLabel} 이름`} required length={nameValue.length} max={MENU_FIELD_LIMITS.menuCategories.name} />
                 <input id={`${formId}-name`} className="am-input" name="category_name" value={nameValue} maxLength={MENU_FIELD_LIMITS.menuCategories.name} placeholder={labels.categoryNamePlaceholder} required aria-invalid={nameInvalid || undefined}
                   onChange={(event) => { setName(event.target.value); onDraftNameChange?.(event.target.value); onDraftChange?.({ name: event.target.value }); }} />
                 {nameInvalid && <p className="am-error">{!nameValue.trim() ? "이름은 필수 입력입니다" : `최대 ${MENU_FIELD_LIMITS.menuCategories.name}자까지 입력 가능합니다`}</p>}
@@ -2843,18 +2888,38 @@ function MenuCategoryForm({
             </div>
             {supportsDescription && (
               <div className="am-field">
-                <AmFieldHead htmlFor={`${formId}-description`} label={`${labels.categoryLabel} 설명`} help="사용을 꺼도 입력한 설명은 지워지지 않고, 공개 메뉴판에만 표시되지 않습니다." length={description.length} max={MENU_FIELD_LIMITS.menuCategories.description}
-                  action={<label className="am-inline-switch"><SwitchPrimitive.Root name="category_description_visible" aria-label={`${labels.categoryLabel} 설명 사용`} className="am-switch am-switch-sm" checked={descriptionVisible} onCheckedChange={(checked) => { setDescriptionVisible(checked); onDraftChange?.({ descriptionVisible: checked }); }}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root></label>} />
-                <input id={`${formId}-description`} className="am-input" name="category_description" value={description} placeholder={`${labels.categoryLabel} 설명을 입력하세요`} maxLength={MENU_FIELD_LIMITS.menuCategories.description} disabled={!descriptionVisible}
+                <AmFieldHead htmlFor={`${formId}-description`} label={`${kindLabel} 설명`} help="사용을 꺼도 입력한 설명은 지워지지 않고, 공개 메뉴판에만 표시되지 않습니다." length={description.length} max={MENU_FIELD_LIMITS.menuCategories.description}
+                  action={<label className="am-inline-switch"><SwitchPrimitive.Root name="category_description_visible" aria-label={`${kindLabel} 설명 사용`} className="am-switch am-switch-sm" checked={descriptionVisible} onCheckedChange={(checked) => { setDescriptionVisible(checked); onDraftChange?.({ descriptionVisible: checked }); }}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root></label>} />
+                <input id={`${formId}-description`} className="am-input" name="category_description" value={description} placeholder={`${kindLabel} 설명을 입력하세요`} maxLength={MENU_FIELD_LIMITS.menuCategories.description} disabled={!descriptionVisible}
                   onChange={(event) => { setDescription(event.target.value); onDraftChange?.({ description: event.target.value }); }} />
               </div>
             )}
           </AmCard>
+          {renewalCourse && isCourse && (
+            <AmCard title="코스 가격" audience="customer" data-am-course-price="">
+              <div className="am-field">
+                <AmFieldHead htmlFor={`${formId}-course-price`} label="코스 가격" required help="손님이 코스를 주문하면 이 금액으로 계산돼요. 숫자만 입력하면 언어에 맞는 통화 형식으로 보여요." />
+                <div className="am-input-unit">
+                  <input id={`${formId}-course-price`} className="am-input" inputMode="numeric" value={coursePrice} placeholder="180000" aria-invalid={coursePriceInvalid || undefined}
+                    onChange={(event) => { const value = event.target.value.replace(/[^0-9]/g, ""); setCoursePrice(value); onDraftChange?.({ courseKind: true, coursePrice: value, coursePriceLabel: "", coursePriceVisible: true }); }} />
+                  <span aria-hidden="true">원</span>
+                </div>
+                {coursePriceInvalid ? <p className="am-error">코스 가격을 입력해 주세요.</p>
+                  : <p className="am-caption">메뉴판에 {coursePriceNumber.toLocaleString("ko-KR")}원으로 보이고, 코스를 주문하면 이 금액으로 계산돼요.</p>}
+              </div>
+              <div className="am-field">
+                <AmFieldHead htmlFor={`${formId}-course-price-description`} label="가격 안내" length={coursePriceDescription.length} max={120}
+                  action={<label className="am-inline-switch"><SwitchPrimitive.Root aria-label="가격 안내 사용" className="am-switch am-switch-sm" checked={coursePriceDescriptionVisible} onCheckedChange={(checked) => { setCoursePriceDescriptionVisible(checked); onDraftChange?.({ coursePriceDescriptionVisible: checked }); }}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root></label>} />
+                <input id={`${formId}-course-price-description`} className="am-input" value={coursePriceDescription} maxLength={120} placeholder="예: 1인 기준 · 와인 페어링 +90,000원" disabled={!coursePriceDescriptionVisible}
+                  onChange={(event) => { setCoursePriceDescription(event.target.value); onDraftChange?.({ coursePriceDescription: event.target.value }); }} />
+              </div>
+            </AmCard>
+          )}
         </>
       ) : (
         <>{nameField}{descriptionField}{sortOrderField}</>
       )}
-      {supportsCourseFields && (
+      {supportsCourseFields && !basicEditor && (
         <section className="site-section site-editor-subpanel p-4">
           <h4 className="type-label text-zinc-950">코스 가격</h4>
           <p className="mt-2 break-keep type-footnote text-zinc-600">
@@ -2924,14 +2989,41 @@ function MenuCategoryForm({
           </div>
         </section>
       )}
-      {supportsCourseFields && (
+      {supportsCourseFields && !basicEditor && (
         <OrderRequestSwitch label="코스 요청사항 직접 입력 허용" checked={allowCourseOrderRequest}
           onCheckedChange={checked => {
             setAllowCourseOrderRequest(checked);
             if (!category || basicEditor) onDraftChange?.({ allowCourseOrderRequest: checked });
           }} />
       )}
-      {supportCategoryPriceOptionColumns && (
+      {supportCategoryPriceOptionColumns && basicEditor && (
+        <AmCard title="가격 옵션 컬럼" count={`${categoryPriceOptionLabels.length}/${maxPriceOptionColumns}`} data-am-category-price-option-labels=""
+          help={`이 ${kindLabel}의 메뉴가 함께 쓰는 가격 열 이름이에요. 예: HOT, ICE, LARGE. 최대 ${maxPriceOptionColumns}개까지 등록할 수 있어요.`}
+          tools={<button type="button" className="am-btn am-btn-sm" disabled={categoryPriceOptionLabels.length >= maxPriceOptionColumns} onClick={addCategoryPriceOptionLabel}>+ 옵션 열 추가</button>}>
+          {categoryPriceOptionLabels.length ? (
+            <ol className="am-option-list">
+              {categoryPriceOptionLabels.map((label, index) => (
+                <li key={`category-price-option-label-${index}`} className="am-option-row">
+                  <input className="am-input" name={`category_price_option_label_${index}`} aria-label={`옵션 열 ${index + 1}`} defaultValue={label}
+                    placeholder={index === 0 ? "HOT" : index === 1 ? "ICE" : "LARGE"} maxLength={MENU_FIELD_LIMITS.menuItemPriceOptions.label}
+                    onChange={(event) => updateCategoryPriceOptionLabel(index, event.target.value)} />
+                  <button type="button" className="am-btn am-btn-sm" onClick={() => removeCategoryPriceOptionLabel(index)}>삭제</button>
+                </li>
+              ))}
+            </ol>
+          ) : <p className="am-note">등록한 가격 열이 없어요. 메뉴마다 가격 하나만 보여요.</p>}
+        </AmCard>
+      )}
+      {renewalCourse && isCourse && (
+        <AmCard title="주문" data-am-course-order="">
+          <label className="am-switch-row" data-variant="muted" htmlFor={`${formId}-course-request`}>
+            <span className="am-switch-copy"><span className="am-switch-label">코스 요청사항 받기</span></span>
+            <SwitchPrimitive.Root id={`${formId}-course-request`} className="am-switch" checked={allowCourseOrderRequest}
+              onCheckedChange={(checked) => { setAllowCourseOrderRequest(checked); onDraftChange?.({ allowCourseOrderRequest: checked }); }}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>
+          </label>
+        </AmCard>
+      )}
+      {supportCategoryPriceOptionColumns && !basicEditor && (
         <section className="site-section site-editor-subpanel p-4">
           <h4 className="type-label text-zinc-950">가격 옵션 열</h4>
           <p className="mt-2 break-keep type-footnote text-zinc-600">
@@ -3266,6 +3358,10 @@ function MenuItemForm({
   const [selectedBadgeLabel, setSelectedBadgeLabel] = useState(initialBadgeLabel ? initialDefaultBadgeLabel ?? MENU_BADGE_CUSTOM_VALUE : "none");
   const [customBadgeLabel, setCustomBadgeLabel] = useState(initialDefaultBadgeLabel ? "" : initialBadgeLabel);
   const [categoryId, setCategoryId] = useState(draftItem?.categoryId ?? item?.category_id ?? selectedCategoryId);
+  // Renewal Dining editor: a menu inside a priced course is ordered with the course, so its own options and request
+  // switch are hidden (the values are kept and come back if the menu moves to an 일반 카테고리).
+  const currentCourse = categories.find((category) => category.id === categoryId);
+  const orderedWithCourse = basicEditor && Number(currentCourse?.course_price) > 0 && currentCourse?.course_price_visible !== false;
   const currentCategoryPriceColumns = useMemo(
     () =>
       canManageCategoryPriceColumns
@@ -4266,7 +4362,7 @@ function MenuItemForm({
         <AmFieldHead htmlFor={`${formId}-category`} label={labels.categoryLabel} required={!allowDirectItem} />
         <Select id={`${formId}-category`} name="item_category_id" form={formId} value={categoryId} required={!allowDirectItem} aria-invalid={categoryInvalid || undefined}
           onChange={(event) => { setCategoryId(event.target.value); updateDraftItem({ categoryId: event.target.value }); }}>
-          {allowDirectItem && <option value="">코스 없이 단독 메뉴</option>}
+          {allowDirectItem && <option value="">{labels.categoryLabel} 없이 단독 메뉴</option>}
           {!allowDirectItem && categories.length === 0 && <option value="">{labels.categoryLabel}을 선택하세요</option>}
           {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
         </Select>
@@ -4439,7 +4535,7 @@ function MenuItemForm({
                 updateDraftItem({ categoryId: event.target.value });
               }}
             >
-              {allowDirectItem && <option value="">코스 없이 단독 메뉴</option>}
+              {allowDirectItem && <option value="">{labels.categoryLabel} 없이 단독 메뉴</option>}
               {!allowDirectItem && categories.length === 0 && <option value="">{labels.categoryLabel}을 선택하세요</option>}
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>
@@ -4915,7 +5011,7 @@ function MenuItemForm({
         {itemBadgeFields}
       </AmCard>}
 
-      {supportsOrderCustomization && (
+      {supportsOrderCustomization && !orderedWithCourse && (
         <MenuProductOptionsField basicEditor={basicEditor} onEditingChange={setProductOptionEditing} value={orderCustomization} error={orderCustomizationError}
           priceColumns={pricedColumnsForProductOptions}
           canScopeToPrices={hasCategoryPriceColumns && (pricedColumnsForProductOptions.length > 0 || Boolean(orderCustomization.priceColumnIds))}
@@ -5974,12 +6070,16 @@ export default function MenuManagementSection({
           sort_order: categoryBasicDrafts[category.id]?.sortOrder ?? category.sort_order,
           priceColumns: categoryBasicDrafts[category.id]?.priceColumns ?? normalizeCategoryPriceColumnDrafts(category.priceColumns),
           allow_course_order_request: categoryBasicDrafts[category.id]?.allowCourseOrderRequest ?? category.allow_course_order_request,
-          course_price: categoryBasicDrafts[category.id]?.coursePrice?.trim()
-            ? Number(categoryBasicDrafts[category.id]?.coursePrice)
+          course_price: categoryBasicDrafts[category.id]?.coursePrice !== undefined
+            ? categoryBasicDrafts[category.id]?.coursePrice?.trim() ? Number(categoryBasicDrafts[category.id]?.coursePrice) : null
             : category.course_price ?? null,
-          course_price_label: categoryBasicDrafts[category.id]?.coursePriceLabel?.trim() || category.course_price_label || null,
+          course_price_label: categoryBasicDrafts[category.id]?.coursePriceLabel !== undefined
+            ? categoryBasicDrafts[category.id]?.coursePriceLabel?.trim() || null
+            : category.course_price_label || null,
           course_price_visible: categoryBasicDrafts[category.id]?.coursePriceVisible ?? category.course_price_visible ?? true,
-          course_price_description: categoryBasicDrafts[category.id]?.coursePriceDescription?.trim() || category.course_price_description || null,
+          course_price_description: categoryBasicDrafts[category.id]?.coursePriceDescription !== undefined
+            ? categoryBasicDrafts[category.id]?.coursePriceDescription?.trim() || null
+            : category.course_price_description || null,
           course_price_description_visible: categoryBasicDrafts[category.id]?.coursePriceDescriptionVisible ?? category.course_price_description_visible ?? true,
         }));
       const createdCategories: MenuCategory[] = Object.entries(categoryBasicDrafts)
@@ -6156,6 +6256,44 @@ export default function MenuManagementSection({
     !capabilities.promotionText
   );
 
+  // Renewal Dining structure (2026-12-03): one kind of group, shown as 코스 when it carries a course price.
+  function getDraftedDiningPageColumns(page: MenuPage) {
+    return pageBasicDrafts[page.id]?.layoutColumns ?? normalizeAubeTableLayoutColumns(page.layout_columns);
+  }
+  function getDraftedDiningPageAlignment(page: MenuPage) {
+    return pageBasicDrafts[page.id]?.textAlignment ?? normalizeAubeTableTextAlignment(page.text_alignment);
+  }
+  function isDiningCourse(category: MenuCategory) {
+    return isDiningCourseCategory(category, categoryBasicDrafts[category.id]);
+  }
+  function getDiningPageParts(pageId: string): DiningPagePart[] {
+    const pageCategories = sortCategories(draftedCategories.filter((category) => category.menu_page_id === pageId));
+    const categoryById = new Map(pageCategories.map((category) => [category.id, category]));
+    const parts: DiningPagePart[] = [];
+    for (const block of getStructureContentBlocksForPage(pageId, pageCategories)) {
+      if (block.blockType === "widget") {
+        if (!menuWidgetCapability.enabled) continue;
+        const widget = widgetDraftsById[block.id] ?? null;
+        parts.push({ kind: "widget", id: block.id, name: getMenuWidgetEditorDisplayName(widget), hidden: block.visible === false || widget?.visible === false });
+        continue;
+      }
+      const category = categoryById.get(block.id);
+      if (!category) continue;
+      const count = draftedItems.filter((item) => item.category_id === category.id).length;
+      const course = isDiningCourse(category);
+      parts.push({
+        kind: course ? "course" : "category", id: category.id, name: category.name, hidden: category.visible === false,
+        meta: `메뉴 ${count}${course && category.course_price != null ? ` · ${category.course_price.toLocaleString("ko-KR")}원` : ""}`,
+      });
+    }
+    for (const item of sortItems(draftedItems.filter((item) => !item.category_id && item.menu_page_id === pageId))) {
+      parts.push({
+        kind: "item", id: item.id, name: pendingItemDrafts[item.id]?.name || item.name, hidden: item.visible === false,
+        meta: item.price_visible !== false && Number(item.price) > 0 ? `${Number(item.price).toLocaleString("ko-KR")}원` : undefined,
+      });
+    }
+    return parts;
+  }
   const categoriesForPage =
     visiblePageId && !selectedPageIsPromotion
       ? sortCategories(draftedCategories.filter((category) => category.menu_page_id === visiblePageId))
@@ -6379,13 +6517,14 @@ export default function MenuManagementSection({
           priceColumns: canManageCategoryPriceColumns ? getCategoryPriceColumns(category.id) : undefined,
           allowCourseOrderRequest: isAubeTable ? categoryBasicDrafts[category.id]?.allowCourseOrderRequest : undefined,
           coursePrice: isAubeTable ? (categoryBasicDrafts[category.id]?.coursePrice ?? (category.course_price == null ? "" : String(category.course_price))) : undefined,
-          coursePriceLabel: isAubeTable ? (categoryBasicDrafts[category.id]?.coursePriceLabel ?? category.course_price_label ?? "") : undefined,
-          coursePriceVisible: isAubeTable ? (categoryBasicDrafts[category.id]?.coursePriceVisible ?? category.course_price_visible ?? true) : undefined,
+          // Renewal Dining editor: a course edited here always shows its number price (no free-text price label, no hidden price).
+          coursePriceLabel: isAubeTable ? (basicEditor && categoryBasicDrafts[category.id] && isDiningCourseCategory(category, categoryBasicDrafts[category.id]) ? "" : categoryBasicDrafts[category.id]?.coursePriceLabel ?? category.course_price_label ?? "") : undefined,
+          coursePriceVisible: isAubeTable ? (basicEditor && categoryBasicDrafts[category.id] && isDiningCourseCategory(category, categoryBasicDrafts[category.id]) ? true : categoryBasicDrafts[category.id]?.coursePriceVisible ?? category.course_price_visible ?? true) : undefined,
           coursePriceDescription: isAubeTable ? (categoryBasicDrafts[category.id]?.coursePriceDescription ?? category.course_price_description ?? "") : undefined,
           coursePriceDescriptionVisible: isAubeTable ? (categoryBasicDrafts[category.id]?.coursePriceDescriptionVisible ?? category.course_price_description_visible ?? true) : undefined,
         }))
       ),
-    [canManageCategoryPriceColumns, categoryBasicDrafts, draftedCategories, getCategoryPriceColumns, getCategoryPriceOptionLabels, isAubeTable, usesLegacyCategoryPriceOptionColumns]
+    [basicEditor, canManageCategoryPriceColumns, categoryBasicDrafts, draftedCategories, getCategoryPriceColumns, getCategoryPriceOptionLabels, isAubeTable, usesLegacyCategoryPriceOptionColumns]
   );
   const itemBasicDraftPayload = useMemo(
     () =>
@@ -6600,6 +6739,15 @@ export default function MenuManagementSection({
 
   function requestBasicFinalSave() {
     if (basicFinalSavePending) return;
+    if (isAubeTable && basicEditor) {
+      // A 코스 is ordered as a whole for its price, so an edited course needs a price above 0 before saving.
+      const unpricedCourse = draftedCategories.find((category) => categoryBasicDrafts[category.id] && isDiningCourse(category) && !(Number(category.course_price) > 0));
+      if (unpricedCourse) {
+        toast.error(`'${unpricedCourse.name}' 코스의 가격을 입력해 주세요. 가격 없이 쓰려면 종류를 일반 카테고리로 바꿔 주세요.`);
+        selectCategory(unpricedCourse.menu_page_id ?? visiblePageId, unpricedCourse.id);
+        return;
+      }
+    }
     setBasicFinalSavePending(true);
     setItemBasicDrafts(current => ({
       ...current,
@@ -7510,7 +7658,9 @@ export default function MenuManagementSection({
 
   function handleItemDrop(categoryId: string, targetItemId: string) {
     if (dragState?.type !== "item" || dragState.categoryId !== categoryId) return;
-    const categoryItemIds = sortItems(draftedItems.filter((item) => item.category_id === categoryId)).map((item) => item.id);
+    // categoryId "" = Dining menus placed on the page without a category; they reorder among their own page.
+    const draggedPageId = draftedItems.find((item) => item.id === dragState.id)?.menu_page_id;
+    const categoryItemIds = sortItems(draftedItems.filter((item) => categoryId ? item.category_id === categoryId : !item.category_id && item.menu_page_id === draggedPageId)).map((item) => item.id);
     const orderedIds = moveId(categoryItemIds, dragState.id, targetItemId);
     setDragState(null);
     applyItemOrderDraft(orderedIds);
@@ -9546,7 +9696,7 @@ export default function MenuManagementSection({
       </div>
   );
   const registeredItems = basicEditor ? (
-    <AmCard title={`이 ${labels.categoryLabel}의 ${labels.itemLabel}`} count={itemsForCategory.length} data-editor-registered-items=""
+    <AmCard title={`이 ${isAubeTable && selectedCategory && isDiningCourse(selectedCategory) ? "코스" : labels.categoryLabel}의 ${labels.itemLabel}`} count={itemsForCategory.length} data-editor-registered-items=""
       tools={<button type="button" className="am-btn am-btn-sm" disabled={reachedItemsPerSiteLimit} onClick={() => startCreateItem()}>+ {labels.itemLabel}</button>}>
       {itemsForCategory.length > 0 ? (
         <ul className="am-list">
@@ -9657,7 +9807,7 @@ export default function MenuManagementSection({
           </div>
         </div>}
 
-        {isAubeTable && canManagePages ? (
+        {isAubeTable && canManagePages && !basicEditor ? (
           <nav className="sticky top-16 z-20 -mx-2 mb-6 overflow-x-auto border-y border-zinc-100 bg-white px-2 py-3" aria-label="다이닝 메뉴 설정">
             <div className="flex min-w-max items-center gap-2">
               <a
@@ -9818,9 +9968,11 @@ export default function MenuManagementSection({
                           </button>
                           <button type="button" className="am-tree-page-main" onClick={() => selectPage(page.id)}>
                             {canConfigureDisplayPages && <DisplayPageSketchIcon kind={getDisplayPageSketch(pageDisplaySettings)} />}
+                            {isAubeTable && <DiningPageSketchIcon columns={getDraftedDiningPageColumns(page)} />}
                             <span className="am-tree-page-copy">
                               <span className="am-tree-page-name">{getMenuPageTitle(page)}</span>
                               {canConfigureDisplayPages && <span className="am-tree-page-meta">{getDisplayPageMeta(pageDisplaySettings)}</span>}
+                              {isAubeTable && <span className="am-tree-page-meta">{getDiningPageMeta(getDraftedDiningPageColumns(page), getDraftedDiningPageAlignment(page))}</span>}
                             </span>
                           </button>
                           {unsavedIds.has(page.id) && <span className="am-unsaved-dot" role="img" aria-label="저장 안 됨" />}
@@ -9886,7 +10038,39 @@ export default function MenuManagementSection({
                             level="category"
                           />
                         )}
-                        {pageDirectItems.length > 0 && (
+                        {basicEditor && pageDirectItems.length > 0 && (
+                          <div className="am-tree-items" data-dining-direct-items="">
+                            <p className="am-tree-group-label">단독 메뉴</p>
+                            {pageDirectItems.map((item) => (
+                              <div key={item.id} role="button" tabIndex={0}
+                                onDragOver={(event) => event.preventDefault()}
+                                onDrop={() => handleItemDrop("", item.id)}
+                                onPointerUp={(event) => { if (event.pointerType === "mouse" && event.button !== 0) return; selectItem(page.id, "", item.id, event.currentTarget); }}
+                                onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectItem(page.id, "", item.id, event.currentTarget); } }}
+                                data-active={item.id === editingItemId ? "true" : undefined}
+                                data-unsaved={unsavedIds.has(item.id) ? "true" : undefined}
+                                className="am-tree-row am-tree-item">
+                                <button type="button" draggable data-icon-size="compact" aria-label={`${labels.itemLabel} 순서 이동`}
+                                  onDragStart={(event) => { event.stopPropagation(); setDragState({ type: "item", id: item.id, categoryId: "" }); }}
+                                  onClick={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
+                                  className="site-icon-control inline-flex shrink-0 cursor-grab select-none items-center justify-center text-zinc-300 hover:text-zinc-600 active:cursor-grabbing">
+                                  <DragHandleIcon />
+                                </button>
+                                <span className="am-tree-thumb" aria-hidden="true">
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  {item.image_url ? <img src={item.image_url} alt="" /> : null}
+                                </span>
+                                <span className="min-w-0 flex-1 truncate text-left">{pendingItemDrafts[item.id]?.name || item.name}</span>
+                                {unsavedIds.has(item.id) && <span className="am-unsaved-dot" role="img" aria-label="저장 안 됨" />}
+                                {item.is_sold_out ? <span className="am-tag" data-tone="sold">품절</span>
+                                  : !item.visible ? <span className="am-tag" data-tone="neutral">숨김</span>
+                                  : item.price_visible !== false && Number(item.price) > 0 ? <span className="am-tree-price">{Number(item.price).toLocaleString("ko-KR")}</span>
+                                  : null}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        {!basicEditor && pageDirectItems.length > 0 && (
                           <div className="mb-1 grid min-w-0 gap-1 rounded-md bg-white p-2">
                             <p className="px-2 text-support font-medium uppercase tracking-[0.08em] text-zinc-600">단독 메뉴</p>
                             {pageDirectItems.map((item) => (
@@ -9970,6 +10154,7 @@ export default function MenuManagementSection({
                                 </button>
                                 <button type="button" onClick={() => selectCategory(page.id, category.id)} className="flex min-w-0 flex-1 items-center gap-1 text-left text-support font-medium">
                                   <span className="min-w-0 truncate">{category.name}</span>
+                                  {basicEditor && isAubeTable && isDiningCourse(category) && <span className="am-tag" data-tone="course">코스</span>}
                                   {basicEditor && unsavedIds.has(category.id) && <span className="am-unsaved-dot" role="img" aria-label="저장 안 됨" />}
                                   {basicEditor ? <span className="am-tree-count">{categoryItems.length}</span> : <span className={`shrink-0 ${categoryActive ? "text-zinc-300" : "text-zinc-600"}`}>({categoryItems.length})</span>}
                                 </button>
@@ -10090,7 +10275,48 @@ export default function MenuManagementSection({
           </aside>
 
           <section className={basicEditor ? "am-menu-editor" : "site-card site-editor-panel site-card-compact min-w-0 p-4 lg:p-6"}>
-            {basicEditor && canManagePages && selectedPage && isPageSelectedOnly && !isCreatingPage && !isCreatingCategory ? (
+            {basicEditor && isAubeTable && canManagePages && selectedPage && isPageSelectedOnly && !isCreatingPage && !isCreatingCategory ? (
+              <DisplayPagePaneHost open={editingPageId === selectedPage.id}>
+                <DiningPagePane
+                  key={selectedPage.id}
+                  pageId={selectedPage.id}
+                  pageLabel={labels.pageLabel}
+                  title={pageBasicDrafts[selectedPage.id]?.title ?? selectedPage.title}
+                  description={pageBasicDrafts[selectedPage.id]?.description ?? selectedPage.description ?? ""}
+                  descriptionVisible={pageBasicDrafts[selectedPage.id]?.descriptionVisible ?? selectedPage.description_visible ?? false}
+                  supportsDescription={capabilities.pageDescription}
+                  columns={getDraftedDiningPageColumns(selectedPage)}
+                  alignment={getDraftedDiningPageAlignment(selectedPage)}
+                  onChange={(patch) => { updatePageBasicDraft(selectedPage.id, patch); markMenuManagementDirty(); }}
+                  parts={getDiningPageParts(selectedPage.id)}
+                  onSelectPart={(part) => {
+                    if (part.kind === "widget") startEditWidget(part.id);
+                    else if (part.kind === "item") selectItem(selectedPage.id, "", part.id);
+                    else selectCategory(selectedPage.id, part.id);
+                  }}
+                  onAddCategory={startCreateCategory}
+                  onAddItem={() => startCreateItem({ direct: true })}
+                  onAddWidget={menuWidgetCapability.enabled ? startCreateWidget : undefined}
+                  addCategoryDisabledReason={reachedCategoryLimit ? `이 ${labels.pageLabel}에는 ${labels.categoryLabel}를 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있습니다.` : undefined}
+                  addItemDisabledReason={reachedItemsPerSiteLimit ? `${labels.itemLabel}은 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 추가할 수 있습니다.` : undefined}
+                  addWidgetDisabledReason={reachedWidgetLimit ? `한 페이지에는 위젯을 최대 ${maxMenuWidgetsPerPage}개까지 등록할 수 있습니다.` : undefined}
+                  onBack={resetModes}
+                  actions={<>
+                    <button type="button" className="am-btn am-btn-sm" disabled={Boolean(selectedPageCopyDisabledReason)} title={selectedPageCopyDisabledReason || undefined}
+                      aria-label={`${labels.pageLabel} 복사`} onClick={() => copyPageDraft(selectedPage.id)}>복사</button>
+                    <DraftDeleteConfirmButton label={`${labels.pageLabel} 삭제`}
+                      title={`${labels.pageLabel}를 삭제할까요?`}
+                      description={`이 ${labels.pageLabel}에 포함된 ${labels.categoryLabel}와 ${labels.itemLabel}도 함께 삭제됩니다. 저장 전까지 실제 데이터에는 반영되지 않습니다.`}
+                      disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${labels.pageLabel}는 필요합니다.` : undefined}
+                      isConfirming={confirmingDeleteKey === `page:${selectedPage.id}`}
+                      onRequestConfirm={() => startConfirmDelete(`page:${selectedPage.id}`)}
+                      onConfirm={() => deletePageDraft(selectedPage.id)}
+                      onCancel={() => setConfirmingDeleteKey("")}
+                    />
+                  </>}
+                />
+              </DisplayPagePaneHost>
+            ) : basicEditor && canManagePages && selectedPage && isPageSelectedOnly && !isCreatingPage && !isCreatingCategory ? (
               <DisplayPagePaneHost open={editingPageId === selectedPage.id}>
                 <DisplayPagePane
                   key={selectedPage.id}
@@ -10379,6 +10605,7 @@ export default function MenuManagementSection({
                   priceColumns={getCategoryPriceColumns(selectedCategory.id)}
                   supportsDescription={capabilities.categoryDescription}
                   supportsCourseFields={isAubeTable}
+                  courseKind={isAubeTable ? isDiningCourse(selectedCategory) : undefined}
                   supportCategoryPriceOptionColumns={usesLegacyCategoryPriceOptionColumns}
                   supportBasicPriceColumns={canManageCategoryPriceColumns}
                   maxPriceOptionColumns={maxCategoryPriceOptionColumns}
@@ -10774,10 +11001,18 @@ export default function MenuManagementSection({
               </div>
             ) : null}
 
-            {(!basicEditor || (!showCategorySettings && !editingItemId && !isCreatingCategory && !isCreatingItem && !activeWidgetEditor)) && <FinalActionRow>
-              <SubmitButton tone="final" disabled={!menuManagementDirty || timeSaleLimitExceeded} onSuccessfulSubmit={markMenuManagementApplied}>
-                {finalSaveLabel}
-              </SubmitButton>
+            {(!basicEditor || (!showCategorySettings && !editingItemId && !isCreatingCategory && !isCreatingItem && !activeWidgetEditor)) && <FinalActionRow pending={basicEditor ? basicFinalSavePending : undefined} dirty={basicEditor ? menuManagementDirty : undefined}>
+              {basicEditor ? (
+                // Renewal: the same 저장 as the item/category panes, so the course-price check runs before submitting.
+                <SubmitButton type="button" tone="final" data-editor-save-action disabled={basicFinalSavePending || !menuManagementDirty || timeSaleLimitExceeded}
+                  onClick={requestBasicFinalSave}>
+                  {basicFinalSavePending ? "저장 중..." : "저장"}
+                </SubmitButton>
+              ) : (
+                <SubmitButton tone="final" disabled={!menuManagementDirty || timeSaleLimitExceeded} onSuccessfulSubmit={markMenuManagementApplied}>
+                  {finalSaveLabel}
+                </SubmitButton>
+              )}
               <MenuEditorSaveFeedback error={menuFinalSaveError} issues={timeSaleLimitExceeded ? [{ message: timeSaleLimitMessage }] : []} />
             </FinalActionRow>}
           </form>

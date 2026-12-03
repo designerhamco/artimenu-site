@@ -8462,6 +8462,22 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
   const categoryError = categoryResults.find((result) => result.error)?.error;
   if (categoryError) categorySaveEnd("error", getSafeSupabaseErrorFields(categoryError));
   if (categoryError) redirectToMenuEditWithError(menuId, `카테고리 draft 저장에 실패했습니다: ${categoryError.message}`);
+  if (isAubeTable) {
+    // The renewal Dining editor clears a course's free-text price label so the number price shows. Translated copies of
+    // that label would otherwise keep replacing the price in other languages, so they are cleared with it.
+    const clearedLabelCategoryIds = categoryDrafts
+      .filter((category) => category.isNew !== true && !normalizeDraftString(category.coursePriceLabel))
+      .map((category) => normalizeDraftString(category.id))
+      .filter((id) => id && !categoryIdDeleteSet.has(id));
+    if (clearedLabelCategoryIds.length > 0) {
+      const { error: labelTranslationError } = await supabase
+        .from("menu_category_translations")
+        .update({ course_price_label: null } as never)
+        .in("category_id", clearedLabelCategoryIds)
+        .not("course_price_label", "is", null);
+      if (labelTranslationError) redirectToMenuEditWithError(menuId, `코스 가격 번역 정리에 실패했습니다: ${labelTranslationError.message}`);
+    }
+  }
   categorySaveEnd("success", {
     newCategoryCount: newCategoryDrafts.length,
     updateCategoryCount: categoryResults.length,
