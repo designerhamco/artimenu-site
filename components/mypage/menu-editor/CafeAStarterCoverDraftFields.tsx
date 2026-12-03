@@ -11,6 +11,9 @@ import SwitchField from "@/components/mypage/menu-editor/SwitchField";
 type CafeAStarterCoverTextInputProps = {
   name: "menu_cover_title";
   defaultValue: string;
+  /** Renewal editor: render only the control (am-* class); AmField supplies the label, counter and hint. */
+  appearance?: "renewal";
+  id?: string;
   formId?: string;
   required?: boolean;
   maxLength?: number;
@@ -21,6 +24,9 @@ type CafeAStarterCoverTextInputProps = {
 type CafeAStarterCoverTextAreaProps = {
   name: "menu_cover_description";
   defaultValue: string;
+  /** Renewal editor: render only the control (am-* class); AmField supplies the label, counter and hint. */
+  appearance?: "renewal";
+  id?: string;
   formId?: string;
   required?: boolean;
   maxLength?: number;
@@ -48,6 +54,8 @@ export function CafeAStarterCoverTextInput({
   maxLength,
   placeholder,
   helperText,
+  appearance,
+  id,
 }: CafeAStarterCoverTextInputProps) {
   const coordinator = useCafeAStarterResetCoordinator();
   const [value, setValue] = useState(defaultValue);
@@ -70,6 +78,8 @@ export function CafeAStarterCoverTextInput({
     window.addEventListener(COVER_DRAFT_RESET_EVENT, handleCoverDraftReset);
     return () => window.removeEventListener(COVER_DRAFT_RESET_EVENT, handleCoverDraftReset);
   }, [formId]);
+
+  if (appearance === "renewal") return <input id={id} name={name} value={value} required={required} maxLength={maxLength} placeholder={placeholder} onChange={(event) => setValue(event.target.value)} className="am-input" />;
 
   return (
     <>
@@ -100,6 +110,8 @@ export function CafeAStarterCoverTextArea({
   maxLength,
   placeholder,
   helperText,
+  appearance,
+  id,
 }: CafeAStarterCoverTextAreaProps) {
   const coordinator = useCafeAStarterResetCoordinator();
   const [value, setValue] = useState(defaultValue);
@@ -122,6 +134,8 @@ export function CafeAStarterCoverTextArea({
     window.addEventListener(COVER_DRAFT_RESET_EVENT, handleCoverDraftReset);
     return () => window.removeEventListener(COVER_DRAFT_RESET_EVENT, handleCoverDraftReset);
   }, [formId]);
+
+  if (appearance === "renewal") return <textarea id={id} name={name} value={value} required={required} maxLength={maxLength} placeholder={placeholder} rows={3} onChange={(event) => setValue(event.target.value)} className="am-textarea" />;
 
   return (
     <>

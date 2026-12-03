@@ -29,10 +29,10 @@ type CoverSampleResetButtonProps = {
   representativeArea?: boolean;
 };
 
-export default function CoverSampleResetButton({ formId, sampleDraft, representativeArea = false, appearance }: CoverSampleResetButtonProps & { appearance?: "renewal" }) {
+export default function CoverSampleResetButton({ formId, sampleDraft, representativeArea = false, appearance, settingLabel: settingLabelOverride }: CoverSampleResetButtonProps & { appearance?: "renewal"; settingLabel?: string }) {
   const [open, setOpen] = useState(false);
   const disabled = !sampleDraft;
-  const settingLabel = representativeArea ? "대표 영역" : "커버 이미지";
+  const settingLabel = settingLabelOverride ?? (representativeArea ? "대표 영역" : "커버 이미지");
 
   function applySampleDraft() {
     if (!sampleDraft) return;

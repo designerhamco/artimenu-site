@@ -7,6 +7,7 @@ import { useCafeAStarterResetCoordinator } from "@/components/mypage/menu-editor
 import SwitchField from "@/components/mypage/menu-editor/SwitchField";
 import { AmCard } from "@/components/renewal";
 import AmSwitchField from "@/components/renewal/AmSwitchField";
+import * as SwitchPrimitive from "@radix-ui/react-switch";
 
 type CoverDraftToggleSectionProps = {
   name: string;
@@ -16,6 +17,11 @@ type CoverDraftToggleSectionProps = {
   children: ReactNode;
   basic?: boolean;
   devices?: ReactNode;
+  /**
+   * Dining 커버 페이지 (2026-12-03, DiningCover canvas): the switch sits bare in the card head; the card holds the
+   * cover copy fields and `children` are the following cards. Turning it off locks both (values are kept, not submitted).
+   */
+  renewalCard?: { title: string; lead: string; help?: ReactNode; fields: ReactNode };
 };
 
 export default function CoverDraftToggleSection({
@@ -26,6 +32,7 @@ export default function CoverDraftToggleSection({
   children,
   basic = false,
   devices,
+  renewalCard,
 }: CoverDraftToggleSectionProps) {
   const coordinator = useCafeAStarterResetCoordinator();
   const [enabled, setEnabled] = useState(defaultChecked);
@@ -67,6 +74,19 @@ export default function CoverDraftToggleSection({
           onCheckedChange={setEnabled}
         />
   );
+
+  if (renewalCard) {
+    return (
+      <>
+        <AmCard title={renewalCard.title} help={renewalCard.help} data-am-cover-page=""
+          tools={<SwitchPrimitive.Root key={resetVersion} name={name} aria-label={label} className="am-switch" checked={enabled} onCheckedChange={setEnabled}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>}>
+          <p className="am-note">{renewalCard.lead}</p>
+          <fieldset className="am-lock" disabled={!enabled} data-locked={!enabled}>{renewalCard.fields}</fieldset>
+        </AmCard>
+        <fieldset className="am-lock" disabled={!enabled} data-locked={!enabled}>{children}</fieldset>
+      </>
+    );
+  }
 
   if (basic) {
     // Locked sections stay visible but disabled: their inputs are not submitted, exactly as when they were unmounted.
