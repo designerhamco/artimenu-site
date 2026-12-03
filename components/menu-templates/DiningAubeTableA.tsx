@@ -155,18 +155,21 @@ function MenuItemRow({
   item,
   priceOptions,
   showImage = true,
+  showPrice = true,
   onOpenImage,
 }: {
   item: PublicMenuItem;
   priceOptions: PublicMenuItemPriceOption[];
   showImage?: boolean;
+  /** Menus inside a priced course are ordered through the course price, so their own prices stay hidden. */
+  showPrice?: boolean;
   onOpenImage: OpenItemImage;
 }) {
   const t = useMenuText();
   const locale = useMenuLocale();
   const album = useDefaultAlbum();
-  const options = item.price_visible === false ? [] : getPriceOptions(item, priceOptions, locale);
-  const price = item.price_visible === false ? "" : options.length ? options.map(option => option.text).join(" · ") : formatMenuPrice(item);
+  const options = !showPrice || item.price_visible === false ? [] : getPriceOptions(item, priceOptions, locale);
+  const price = !showPrice || item.price_visible === false ? "" : options.length ? options.map(option => option.text).join(" · ") : formatMenuPrice(item);
   return (
     <article className="aube-table-item" data-aube-table-item="" data-cafe-a-sold-out={item.is_sold_out ? "true" : undefined}>
       {showImage && item.image_url ? <button type="button" className="aube-table-image-trigger" aria-label={t("{0} 이미지 크게 보기", item.name)}
@@ -228,6 +231,7 @@ function CourseBlock({ course, priceOptions, onOpenImage }: { course: CourseWith
             item={item}
             priceOptions={priceOptions}
             showImage={showItemImages}
+            showPrice={showItemImages}
             onOpenImage={onOpenImage}
           />
         ))}

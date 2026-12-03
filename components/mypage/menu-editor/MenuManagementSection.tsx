@@ -2996,7 +2996,8 @@ function MenuCategoryForm({
             if (!category || basicEditor) onDraftChange?.({ allowCourseOrderRequest: checked });
           }} />
       )}
-      {supportCategoryPriceOptionColumns && basicEditor && (
+      {/* A 코스 is ordered for its one course price, so per-menu price columns have no use there (values are kept). */}
+      {supportCategoryPriceOptionColumns && basicEditor && !(renewalCourse && isCourse) && (
         <AmCard title="가격 옵션 컬럼" count={`${categoryPriceOptionLabels.length}/${maxPriceOptionColumns}`} data-am-category-price-option-labels=""
           help={`이 ${kindLabel}의 메뉴가 함께 쓰는 가격 열 이름이에요. 예: HOT, ICE, LARGE. 최대 ${maxPriceOptionColumns}개까지 등록할 수 있어요.`}
           tools={<button type="button" className="am-btn am-btn-sm" disabled={categoryPriceOptionLabels.length >= maxPriceOptionColumns} onClick={addCategoryPriceOptionLabel}>+ 옵션 열 추가</button>}>
@@ -3389,7 +3390,8 @@ function MenuItemForm({
   const isOptionsMode = usesLegacyCategoryPriceOptionColumns ? normalizedCategoryPriceOptionLabels.length > 0 : !canManageCategoryPriceColumns && currentPriceMode === "options";
   const isSingleMode = !isOptionsMode;
   const supportsPortionLabel = capabilities.itemPortionLabel;
-  const canEditPortionLabel = supportsPortionLabel && !canManageCategoryPriceColumns;
+  // 제공량 is not shown by any current customer menu, so the renewal editor hides it; saved values pass through unchanged.
+  const canEditPortionLabel = supportsPortionLabel && !canManageCategoryPriceColumns && !basicEditor;
   const priceOptionLimitMessage = getPriceOptionLimitMessage(labels, maxPriceOptionsPerItem);
   const formId = item ? `menu-item-form-${item.id}` : "menu-item-form-new";
   const [productOptionEditing, setProductOptionEditing] = useState(false);
@@ -3845,7 +3847,7 @@ function MenuItemForm({
       ...(supportsPortionLabel
         ? {
             portionLabel: String(formData?.get("item_portion_label") ?? portionLabelValue),
-            portionVisible: formData ? formData.has("item_portion_visible") : portionVisibleValue,
+            portionVisible: formData && canEditPortionLabel ? formData.has("item_portion_visible") : portionVisibleValue,
           }
         : {}),
       traitsVisible: formData ? formData.has("item_traits_visible") : traitsVisibleValue,
@@ -4089,7 +4091,7 @@ function MenuItemForm({
 
   const itemBadgeFields = basicEditor && capabilities.itemBadges ? (
     <div className="am-field" data-editor-item-badge="">
-      <div className="am-label-row"><span className="am-label"><span>배지</span></span></div>
+      <div className="am-label-row"><span className="am-label"><span>배지 종류</span></span></div>
       <BadgeSelect form={formId} value={selectedBadgeLabel} onChange={value => { setSelectedBadgeLabel(value); updateBadgeDraft(value); }} variant={badgeVariant} />
       {isCustomBadge && <>
         <div className="am-label-row"><span className="am-label"><label htmlFor={`${formId}-badge-copy`}>배지 문구</label></span><AmCountText length={customBadgeLabel.length} max={MENU_BADGE_MAX_LENGTH} /></div>
@@ -4423,7 +4425,10 @@ function MenuItemForm({
     </div>
   );
   const renderPriceCard = (body: ReactNode) => basicEditor ? (
-    <AmCard title="가격" audience="customer" help="단일 가격은 하나의 가격을, 옵션별 가격은 HOT/ICE나 사이즈처럼 여러 가격을 보여줍니다." data-editor-item-price="">{body}</AmCard>
+    <AmCard title="가격" audience="customer" help="단일 가격은 하나의 가격을, 옵션별 가격은 HOT/ICE나 사이즈처럼 여러 가격을 보여줍니다." data-editor-item-price="">
+      {orderedWithCourse && <p className="am-note">코스 안에서는 이 가격이 손님에게 보이지 않고, 주문은 코스 가격({Number(currentCourse?.course_price).toLocaleString("ko-KR")}원)으로 돼요. 일반 카테고리로 옮기면 이 가격으로 보이고 주문돼요.</p>}
+      {body}
+    </AmCard>
   ) : (
     <section className="site-section site-editor-subpanel p-4">
       <h4 className="type-label inline-flex items-center gap-2 text-zinc-950">
@@ -5006,8 +5011,11 @@ function MenuItemForm({
         {!basicEditor && priceVisibility}
       </>)}
 
-      {basicEditor && (itemImageSection || itemBadgeFields) && <AmCard title="이미지·배지" audience="customer" data-editor-item-media="">
+      {basicEditor && itemImageSection && <AmCard title="이미지" audience="customer" data-editor-item-media="">
+        {orderedWithCourse && <p className="am-note">코스 안에서는 메뉴 사진이 손님에게 보이지 않아요. 일반 카테고리로 옮기면 보여요.</p>}
         {itemImageSection}
+      </AmCard>}
+      {basicEditor && itemBadgeFields && <AmCard title="배지" audience="customer" data-editor-item-badge-card="">
         {itemBadgeFields}
       </AmCard>}
 
@@ -6745,6 +6753,32 @@ export default function MenuManagementSection({
       if (unpricedCourse) {
         toast.error(`'${unpricedCourse.name}' 코스의 가격을 입력해 주세요. 가격 없이 쓰려면 종류를 일반 카테고리로 바꿔 주세요.`);
         selectCategory(unpricedCourse.menu_page_id ?? visiblePageId, unpricedCourse.id);
+        return;
+      }
+      // Outside a priced course a menu is ordered for its own price, so an edited menu there needs one (a 0원 menu would
+      // show no price yet be orderable for free, e.g. after moving it out of a course).
+      const pricedCourseIds = new Set(draftedCategories.filter((category) => isDiningCourse(category) && Number(category.course_price) > 0).map((category) => category.id));
+      const unpricedItemId = Array.from(new Set([...Object.keys(itemBasicDrafts), ...Object.keys(pendingItemDrafts)])).find((id) => {
+        const draft = pendingItemDrafts[id] ?? itemBasicDrafts[id];
+        if (!draft || deletedItemIds.has(id)) return false;
+        if (draft.categoryId && pricedCourseIds.has(draft.categoryId)) return false;
+        if (draft.priceVisible === false || draft.priceLabel.trim()) return false;
+        if (draft.priceOptions?.some((option) => Number(option.price) > 0 || option.priceLabel.trim())) return false;
+        return !(Number(draft.price) > 0);
+      });
+      if (unpricedItemId) {
+        const draft = pendingItemDrafts[unpricedItemId] ?? itemBasicDrafts[unpricedItemId];
+        toast.error(`'${draft.name || "이름 없는 메뉴"}'의 가격을 입력해 주세요. 코스 밖의 메뉴는 이 가격으로 주문돼요.`);
+        selectItem(draft.pageId ?? visiblePageId, draft.categoryId ?? "", unpricedItemId);
+        return;
+      }
+      // Same for untouched menus of a group that was just changed from 코스 to 일반 카테고리.
+      const unpricedMovedItem = draftedItems.find((item) => item.category_id && categoryBasicDrafts[item.category_id] && !pricedCourseIds.has(item.category_id)
+        && !itemBasicDrafts[item.id] && !pendingItemDrafts[item.id] && item.price_visible !== false && !item.price_label?.trim()
+        && !priceOptions.some((option) => option.menu_item_id === item.id) && !(Number(item.price) > 0));
+      if (unpricedMovedItem) {
+        toast.error(`'${unpricedMovedItem.name}'의 가격을 입력해 주세요. 일반 카테고리의 메뉴는 이 가격으로 주문돼요.`);
+        selectItem(unpricedMovedItem.menu_page_id ?? visiblePageId, unpricedMovedItem.category_id ?? "", unpricedMovedItem.id);
         return;
       }
     }
