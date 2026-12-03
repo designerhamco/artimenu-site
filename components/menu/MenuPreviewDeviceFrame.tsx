@@ -342,6 +342,7 @@ export default function MenuPreviewDeviceFrame(
         <header ref={toolbarRef}
           data-preview-device-toolbar=""
           data-design-editor-toolbar={designEditor ? "" : undefined}
+          data-dining-editor-toolbar={isDiningEditor ? "" : undefined}
           data-preview-service-controls={supportsLayoutPreview && device !== "mobile" ? "layout" : supportsCallPreview || supportsOrderPreview ? "services" : undefined}
           data-toolbar-open={showToolbar ? "true" : "false"}
           className={`${styles.toolbar} pointer-events-auto relative min-w-0 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/90 p-2 text-white backdrop-blur-[2px] transition-[width,transform] duration-300 ease-out`}
@@ -424,11 +425,11 @@ export default function MenuPreviewDeviceFrame(
               const nav = diningNavigation.state, count = nav?.labels.length ?? 0, index = nav?.index ?? 0;
               const disabled = !diningNavigation.ready || isPending;
               return <nav aria-label="메뉴판 페이지 이동" className={`${styles.displayPages} flex min-w-0 items-center justify-center`} data-dining-editor-pages="">
-                <button type="button" className="site-preview-control" aria-label="이전 페이지" title="이전 페이지" tabIndex={showToolbar ? undefined : -1} disabled={disabled || index <= 0} onClick={() => diningNavigation.select(index - 1)}><ChevronLeft className="h-4 w-4" aria-hidden="true" /><span className="hidden min-[1280px]:inline">이전 페이지</span></button>
+                <button type="button" className="site-icon-control site-preview-control site-preview-control-icon" data-icon-appearance="bare" aria-label="이전 페이지" title="이전 페이지" tabIndex={showToolbar ? undefined : -1} disabled={disabled || index <= 0} onClick={() => diningNavigation.select(index - 1)}><ChevronLeft className="h-4 w-4" aria-hidden="true" /></button>
                 <span role="status" aria-live="polite" aria-label={count ? `전체 ${count}쪽 중 ${index + 1}쪽, ${nav?.labels[index] ?? ""}` : "페이지 확인 중"} className="type-caption whitespace-nowrap" data-dining-page-count="">
-                  {count ? <><span className="hidden max-w-[8rem] truncate align-bottom min-[960px]:inline-block">{nav?.labels[index]}</span><span className="hidden min-[960px]:inline"> · </span><span className="tabular-nums">{index + 1} / {count}</span></> : "…"}
+                  {count ? <><span className="inline-block max-w-[9rem] truncate align-bottom">{nav?.labels[index]}</span> · <span className="tabular-nums">{index + 1} / {count}</span></> : "…"}
                 </span>
-                <button type="button" className="site-preview-control" aria-label="다음 페이지" title="다음 페이지" tabIndex={showToolbar ? undefined : -1} disabled={disabled || index >= count - 1} onClick={() => diningNavigation.select(index + 1)}><span className="hidden min-[1280px]:inline">다음 페이지</span><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>
+                <button type="button" className="site-icon-control site-preview-control site-preview-control-icon" data-icon-appearance="bare" aria-label="다음 페이지" title="다음 페이지" tabIndex={showToolbar ? undefined : -1} disabled={disabled || index >= count - 1} onClick={() => diningNavigation.select(index + 1)}><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>
               </nav>;
             })() : null}
             {supportsCallPreview || supportsOrderPreview ? <div className="site-preview-control-group" role="group" aria-label="호출·주문 기능 미리보기">
