@@ -38,7 +38,7 @@ import {
   isAiUsageExceeded,
   normalizeMenuLinkPlanKey,
 } from "@/lib/menu-ai-usage";
-import { AI_FEATURE_CREDIT_COSTS } from "@/lib/ai-credits";
+import { AI_FEATURE_CREDIT_COSTS, getFullTranslationCreditCost } from "@/lib/ai-credits";
 import { getAiCreditBalanceForMenuSite, spendAiCredits } from "@/lib/server/ai-credits-service";
 import {
   requireMenuSiteWriteAccess,
@@ -1498,7 +1498,8 @@ export async function generateMenuSiteTranslationDraftAction(input: {
     const aiUsagePlanKey = normalizeMenuLinkPlanKey(productKey);
     const isFullRun = mode === "all";
     const featureKey = isFullRun ? "full_translation" : "partial_translation";
-    const creditCost = AI_FEATURE_CREDIT_COSTS[featureKey];
+    // Full runs cost one credit per requested language (2026-12-03); single-language runs keep the partial price.
+    const creditCost = isFullRun ? getFullTranslationCreditCost(uniqueTargetLocales.length) : AI_FEATURE_CREDIT_COSTS[featureKey];
     const usageType = isFullRun ? "ai_translate_full" : "ai_translate_partial";
     const legacyUsage = getAiUsage(menuSite.settings, aiUsagePlanKey, usageType);
     const accountCreditBalance = await getAiCreditBalanceForMenuSite(menuId);
@@ -1636,10 +1637,13 @@ export async function generateMenuSiteTranslationDraftAction(input: {
 
     let usage = currentUsage;
     let creditCharged = false;
+    let chargedCost: number = creditCost;
 
     if (result.translatedEntities > 0) {
       const usedAt = new Date();
-      const creditSpend = await spendAiCredits({ userId: menuSite.user_id, menuSiteId: menuId, featureKey });
+      // Charge only for the languages that actually produced a draft, never more than the price shown on the button.
+      if (isFullRun) chargedCost = getFullTranslationCreditCost(localeResults.filter((localeResult) => localeResult.status === "success").length);
+      const creditSpend = await spendAiCredits({ userId: menuSite.user_id, menuSiteId: menuId, featureKey, cost: chargedCost });
       usage = getAiUsageFromCreditSpend(usageType, creditSpend.usedCredits, creditSpend.totalCredits, usedAt);
       creditCharged = true;
     }
@@ -1683,7 +1687,7 @@ export async function generateMenuSiteTranslationDraftAction(input: {
       credit: {
         charged: creditCharged,
         transactionType: creditCharged ? featureKey : null,
-        amount: creditCharged ? creditCost : 0,
+        amount: creditCharged ? chargedCost : 0,
       },
     };
   } catch (error) {

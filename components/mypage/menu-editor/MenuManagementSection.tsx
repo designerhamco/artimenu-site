@@ -7898,6 +7898,11 @@ export default function MenuManagementSection({
     if (!visiblePageId || selectedPageIsPromotion || reachedCategoryLimit) return;
     if (!confirmDiscardDraft()) return;
     resetModes();
+    if (basicEditor) {
+      // Same as + 메뉴 / + 페이지: the row appears in the structure at once and is renamed in the pane.
+      addCategoryDraft(visiblePageId, `새 ${labels.categoryLabel} ${categoriesForPage.length + 1}`);
+      return;
+    }
     setDraftTarget({ type: "category", pageId: visiblePageId, title: "" });
     setIsCreatingCategory(true);
   }
@@ -7908,70 +7913,78 @@ export default function MenuManagementSection({
     setEditingCategoryId(categoryId);
   }
 
+  // Shared by the old "카테고리 추가" form and the renewal editor's + 카테고리, which adds the row right away (2026-12-03).
+  function addCategoryDraft(pageId: string, title: string, source?: Extract<DraftTarget, { type: "category" }>) {
+    const draftCount = Object.values(categoryBasicDrafts).filter((draft) => draft.isNew).length;
+    const draftId = `temp-category-${draftCount + 1}`;
+    setCategoryBasicDrafts((currentDrafts) => ({
+      ...currentDrafts,
+      ...categoriesForPage.reduce<Record<string, CategoryBasicDraft>>((drafts, category, index) => {
+        drafts[category.id] = {
+          isNew: currentDrafts[category.id]?.isNew,
+          pageId: currentDrafts[category.id]?.pageId ?? category.menu_page_id ?? undefined,
+          name: currentDrafts[category.id]?.name ?? category.name,
+          description: currentDrafts[category.id]?.description ?? category.description ?? "",
+          descriptionVisible: currentDrafts[category.id]?.descriptionVisible ?? category.description_visible,
+          visible: currentDrafts[category.id]?.visible ?? category.visible,
+          sortOrder: index + 1,
+          priceColumns: currentDrafts[category.id]?.priceColumns ?? normalizeCategoryPriceColumnDrafts(category.priceColumns),
+          allowCourseOrderRequest: currentDrafts[category.id]?.allowCourseOrderRequest ?? category.allow_course_order_request,
+          coursePrice: currentDrafts[category.id]?.coursePrice ?? (category.course_price == null ? "" : String(category.course_price)),
+          coursePriceLabel: currentDrafts[category.id]?.coursePriceLabel ?? category.course_price_label ?? "",
+          coursePriceVisible: currentDrafts[category.id]?.coursePriceVisible ?? category.course_price_visible ?? true,
+          coursePriceDescription: currentDrafts[category.id]?.coursePriceDescription ?? category.course_price_description ?? "",
+          coursePriceDescriptionVisible:
+            currentDrafts[category.id]?.coursePriceDescriptionVisible ?? category.course_price_description_visible ?? true,
+        };
+        return drafts;
+      }, {}),
+      [draftId]: {
+        isNew: true,
+        pageId,
+        name: title,
+        description: source?.description ?? "",
+        descriptionVisible: source?.descriptionVisible ?? false,
+        visible: source?.visible ?? true,
+        sortOrder: basicEditor ? categoriesForPage.length + 1 : 0,
+        priceOptionLabels: source?.priceOptionLabels ?? undefined,
+        priceColumns: source ? normalizeCategoryPriceColumnDrafts(source.priceColumns) : undefined,
+        allowCourseOrderRequest: source?.allowCourseOrderRequest ?? false,
+        coursePrice: source?.coursePrice ?? "",
+        coursePriceLabel: source?.coursePriceLabel ?? "",
+        coursePriceVisible: source?.coursePriceVisible ?? true,
+        coursePriceDescription: source?.coursePriceDescription ?? "",
+        coursePriceDescriptionVisible:
+          source?.coursePriceDescriptionVisible ?? true,
+      },
+    }));
+    setContentBlockDraftsByPageId((currentDrafts) =>
+      addCategoryContentBlock(currentDrafts, {
+        pageId,
+        categoryId: draftId,
+        visible: source?.visible ?? true,
+      })
+    );
+    setSelectedPageId(pageId);
+    setSelectedCategoryId(draftId);
+    setExpandedPageIds((expanded) => new Set(basicEditor ? [...expanded, pageId] : [pageId]));
+    setExpandedCategoryIds((expanded) => new Set(basicEditor ? [...expanded, draftId] : [draftId]));
+    setDraftTarget(null);
+    setIsCreatingCategory(false);
+    markMenuManagementDirty();
+    if (basicEditor) {
+      setEditingCategoryId(draftId);
+      return;
+    }
+    toast.success(`${labels.categoryLabel}가 임시 추가되었습니다. 저장 후 공개 메뉴판에 반영됩니다.`);
+  }
+
   function commitCategoryDraft() {
     if (isCreatingCategory) {
       const title = draftTarget?.type === "category" ? draftTarget.title.trim() : "";
       const pageId = draftTarget?.type === "category" ? draftTarget.pageId : visiblePageId;
       if (!title || !pageId) return;
-      const draftCount = Object.values(categoryBasicDrafts).filter((draft) => draft.isNew).length;
-      const draftId = `temp-category-${draftCount + 1}`;
-      setCategoryBasicDrafts((currentDrafts) => ({
-        ...currentDrafts,
-        ...categoriesForPage.reduce<Record<string, CategoryBasicDraft>>((drafts, category, index) => {
-          drafts[category.id] = {
-            isNew: currentDrafts[category.id]?.isNew,
-            pageId: currentDrafts[category.id]?.pageId ?? category.menu_page_id ?? undefined,
-            name: currentDrafts[category.id]?.name ?? category.name,
-            description: currentDrafts[category.id]?.description ?? category.description ?? "",
-            descriptionVisible: currentDrafts[category.id]?.descriptionVisible ?? category.description_visible,
-            visible: currentDrafts[category.id]?.visible ?? category.visible,
-            sortOrder: index + 1,
-            priceColumns: currentDrafts[category.id]?.priceColumns ?? normalizeCategoryPriceColumnDrafts(category.priceColumns),
-            allowCourseOrderRequest: currentDrafts[category.id]?.allowCourseOrderRequest ?? category.allow_course_order_request,
-            coursePrice: currentDrafts[category.id]?.coursePrice ?? (category.course_price == null ? "" : String(category.course_price)),
-            coursePriceLabel: currentDrafts[category.id]?.coursePriceLabel ?? category.course_price_label ?? "",
-            coursePriceVisible: currentDrafts[category.id]?.coursePriceVisible ?? category.course_price_visible ?? true,
-            coursePriceDescription: currentDrafts[category.id]?.coursePriceDescription ?? category.course_price_description ?? "",
-            coursePriceDescriptionVisible:
-              currentDrafts[category.id]?.coursePriceDescriptionVisible ?? category.course_price_description_visible ?? true,
-          };
-          return drafts;
-        }, {}),
-        [draftId]: {
-          isNew: true,
-          pageId,
-          name: title,
-          description: draftTarget?.type === "category" ? draftTarget.description ?? "" : "",
-          descriptionVisible: draftTarget?.type === "category" ? draftTarget.descriptionVisible ?? false : false,
-          visible: draftTarget?.type === "category" ? draftTarget.visible ?? true : true,
-          sortOrder: 0,
-          priceOptionLabels: draftTarget?.type === "category" ? draftTarget.priceOptionLabels : undefined,
-          priceColumns: draftTarget?.type === "category" ? normalizeCategoryPriceColumnDrafts(draftTarget.priceColumns) : undefined,
-          allowCourseOrderRequest: draftTarget?.type === "category" ? draftTarget.allowCourseOrderRequest ?? false : false,
-          coursePrice: draftTarget?.type === "category" ? draftTarget.coursePrice ?? "" : "",
-          coursePriceLabel: draftTarget?.type === "category" ? draftTarget.coursePriceLabel ?? "" : "",
-          coursePriceVisible: draftTarget?.type === "category" ? draftTarget.coursePriceVisible ?? true : true,
-          coursePriceDescription: draftTarget?.type === "category" ? draftTarget.coursePriceDescription ?? "" : "",
-          coursePriceDescriptionVisible:
-            draftTarget?.type === "category" ? draftTarget.coursePriceDescriptionVisible ?? true : true,
-        },
-      }));
-      setContentBlockDraftsByPageId((currentDrafts) =>
-        addCategoryContentBlock(currentDrafts, {
-          pageId,
-          categoryId: draftId,
-          visible: draftTarget?.type === "category" ? draftTarget.visible ?? true : true,
-        })
-      );
-      setSelectedPageId(pageId);
-      setSelectedCategoryId(draftId);
-      setExpandedPageIds(new Set([pageId]));
-      setExpandedCategoryIds(new Set([draftId]));
-      setDraftTarget(null);
-      setIsCreatingCategory(false);
-      markMenuManagementDirty();
-      const message = `${labels.categoryLabel}가 임시 추가되었습니다. 저장 후 공개 메뉴판에 반영됩니다.`;
-      if (!basicEditor) toast.success(message);
+      addCategoryDraft(pageId, title, draftTarget?.type === "category" ? draftTarget : undefined);
       return;
     }
 

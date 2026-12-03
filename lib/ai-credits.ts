@@ -10,6 +10,15 @@ export const AI_FEATURE_CREDIT_COSTS = {
   full_translation: 3,
 } as const satisfies Record<AiFeatureKey, number>;
 
+/**
+ * "선택한 언어 모두 AI 번역" (2026-12-03): one credit per language, so one or two languages cost the same as
+ * translating them one by one, and all three languages cost the full-translation price.
+ */
+export function getFullTranslationCreditCost(localeCount: number) {
+  const count = Math.max(1, Math.floor(localeCount));
+  return Math.min(AI_FEATURE_CREDIT_COSTS.full_translation, count * AI_FEATURE_CREDIT_COSTS.partial_translation);
+}
+
 export const AI_CREDIT_PACKS = {
   ai_credit_pack_10: {
     productKey: "ai_credit_pack_10",

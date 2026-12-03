@@ -120,7 +120,7 @@ export default function AiCreditRechargePanel({
     return (
       <>
         <button type="button" onClick={() => setIsOpen(true)} className="site-editor-credit-link type-body-sm" aria-label={`AI 크레딧 ${remaining}개 보유, 충전하기`}>
-          AI 크레딧 <strong>{remaining}</strong> · 충전
+          <span>AI 크레딧 <strong>{remaining}</strong></span><span className="site-editor-credit-charge">충전</span>
         </button>
         {message && <p className="type-body-sm site-editor-credit-message" role="status">{message}</p>}
         {purchaseModal}

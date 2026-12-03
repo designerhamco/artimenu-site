@@ -3090,7 +3090,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
       copyButton={<PublicAddressCopyButton url={publicUrl} appearance="renewal" />}
       preview={canPreview ? { href: previewUrl } : { disabledReason: "미리보기를 사용할 수 없는 상태입니다." }}
       publicMenu={canViewPublic ? { href: publicUrl } : { disabledReason: "공개 중인 활성 메뉴판에서만 사용할 수 있습니다." }}
-      qr={canViewPublic && canDownloadQr ? { href: qrDownloadUrl } : canViewPublic ? null : { disabledReason: "공개 중인 메뉴판에서만 QR을 다운로드할 수 있습니다." }}
+      qr={null /* 2026-12-03: QR lives in 공개 설정 and the My Menu card, not in the editor's store bar. */}
       importMenu={accessContext.isOwner && site.status === "draft" && !isReadOnly ? { href: `/mypage/menus/${site.id}/import` } : accessContext.isOwner ? { disabledReason: "편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있습니다." } : null}
       credit={accessContext.isOwner && accessState?.canUseAi ? (
         <AiCreditRechargePanel

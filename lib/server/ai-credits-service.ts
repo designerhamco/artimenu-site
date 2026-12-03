@@ -335,12 +335,16 @@ export async function spendAiCredits({
   userId,
   menuSiteId,
   featureKey,
+  cost: costOverride,
 }: {
   userId: string;
   menuSiteId: string;
   featureKey: AiFeatureKey;
+  /** Only for features priced by quantity (full translation = one credit per language); never above the listed price. */
+  cost?: number;
 }) {
-  const cost = AI_FEATURE_CREDIT_COSTS[featureKey];
+  const listedCost = AI_FEATURE_CREDIT_COSTS[featureKey];
+  const cost = typeof costOverride === "number" && Number.isInteger(costOverride) && costOverride >= 1 ? Math.min(listedCost, costOverride) : listedCost;
   const adminSupabase = createAdminClient();
   const accessState = await getMenuSiteAccessStateForMenuSite({ menuSiteId, userId });
   if (!accessState?.canUseAi) {
