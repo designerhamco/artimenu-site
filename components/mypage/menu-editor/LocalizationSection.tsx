@@ -1007,7 +1007,7 @@ function LocalizationSectionContent({
           <AmCard title="언어" data-l10n-languages=""
             help={<>한국어는 기본 언어예요. 언어를 꺼도 저장된 번역은 지워지지 않아요. AI 번역은 언어 하나당 {AI_FEATURE_CREDIT_COSTS.partial_translation}크레딧이에요(선택한 언어 모두 번역도 언어 수만큼). 항목별 AI 번역도 {AI_FEATURE_CREDIT_COSTS.partial_translation}크레딧이에요. 언어를 새로 고르면 먼저 저장한 뒤 번역할 수 있어요. 빈 칸부터 채우고, 이미 입력한 번역은 바꾸지 않아요.</>}
             tools={<button type="button" className="am-btn am-btn-sm site-button-ai" disabled={isTranslationDisabled || mustSaveLocales} onClick={() => void runTranslationDraft({ mode: "all" })}>
-              {pendingTranslationRun === "all" ? <><LoadingSpinner className="h-3 w-3" />번역 중…</> : <><Sparkles size={16} aria-hidden="true" />선택한 언어 모두 AI 번역 · {fullCost}</>}
+              {pendingTranslationRun === "all" ? <><LoadingSpinner className="h-3 w-3" />번역 중…</> : <><Sparkles size={16} aria-hidden="true" />선택한 언어 모두 AI 번역{targetLocales.length > 0 ? ` · ${fullCost}` : ""}</>}
             </button>}>
             <div className="am-lang-tiles">
               <div className="am-lang-tile" data-base="">
