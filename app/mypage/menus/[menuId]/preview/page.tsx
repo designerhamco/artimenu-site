@@ -3,6 +3,7 @@ import { applyPreviewDesign, previewDesignDefaults, readPreviewDesign, serialize
 import { applyBasicEditorPreviewDesign } from "@/lib/basic-editor-preview-design";
 import { buildMenuDesignReset } from "@/lib/menu-design-mutation";
 import { isTemplateSupportedForService } from "@/lib/template-types";
+import { isAubeTableTemplate } from "@/lib/aube-table";
 import { resolveMenuPatternBands } from "@/lib/menu-pattern-bands";
 import { ArrowLeft } from "@/app/components/ui/site-arrow";
 import { buildSavedMenuPreview } from "@/lib/saved-menu-preview";
@@ -168,7 +169,9 @@ export default async function MenuPreviewPage({ params, searchParams }: PageProp
   const editHref = `/mypage/menus/${menuId}/edit?tab=design`;
   const templateKey = data.menuSite.template_key;
   const isDisplayDesignEditor = isDesignEditor && templateKey === "display_menu_a";
-  if (isDesignEditor && (!templateKey || !(isTemplateSupportedForService(templateKey, "basic") || isDisplayDesignEditor)
+  // Dining 디자인 편집 (2026-12-03): the same window as Basic; Dining options plus 커버 배경색 진하기.
+  const isDiningDesignEditor = isDesignEditor && isAubeTableTemplate(templateKey);
+  if (isDesignEditor && (!templateKey || !(isTemplateSupportedForService(templateKey, "basic") || isDisplayDesignEditor || isDiningDesignEditor)
       || !accessState.canEdit || !accessState.canUseWriteActions || !hasMenuSitePermission(accessContext, "menu.edit"))) {
     redirect(editHref);
   }

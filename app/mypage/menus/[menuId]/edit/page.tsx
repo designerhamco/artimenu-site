@@ -47,7 +47,7 @@ import {
   CafeAStarterCoverTextInput,
 } from "@/components/mypage/menu-editor/CafeAStarterCoverDraftFields";
 import CoverSampleResetButton from "@/components/mypage/menu-editor/CoverSampleResetButton";
-import CoverBackgroundOpacityField, { CoverBackgroundColorField, CoverImageVisibleSwitch } from "@/components/mypage/menu-editor/CoverBackgroundOpacityField";
+import CoverBackgroundOpacityField, { CoverImageVisibleSwitch } from "@/components/mypage/menu-editor/CoverBackgroundOpacityField";
 import MenuEditorSaveFeedback from "@/components/mypage/menu-editor/MenuEditorSaveFeedback";
 import DirtySubmitButton from "@/components/mypage/menu-editor/DirtySubmitButton";
 import FeaturedSlidesEditor, { type FeaturedSlideDraft } from "@/components/mypage/menu-editor/FeaturedSlidesEditor";
@@ -1705,7 +1705,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
         featuredItemId: canUseFeaturedItemCover ? sampleFeaturedItem?.id ?? null : null,
         ...(isAubeTable ? (() => {
           const starterPage = getStarterPageSettings(menuManagementStarterPreset) as { multi_page_cover_background_color?: string; multi_page_cover_background_opacity?: number; cover_image_visible?: boolean };
-          return { coverBackgroundColor: starterPage.multi_page_cover_background_color, coverBackgroundOpacity: starterPage.multi_page_cover_background_opacity, coverImageVisible: starterPage.cover_image_visible !== false };
+          // 커버 배경색·진하기 live in the design editor now (2026-12-03); the 디자인 tab's reset restores them.
+          return { coverImageVisible: starterPage.cover_image_visible !== false };
         })() : {}),
         featuredSlides:
           canUseFeaturedSlides
@@ -2308,12 +2309,6 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
               deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않습니다."
             />
           )}
-          <AmField label="커버 배경색" help="이미지가 없으면 커버 전체에 보이고, 이미지가 있으면 이미지 위에 겹쳐져요.">
-            <CoverBackgroundColorField defaultValue={pageSettings.multi_page_cover_background_color} />
-          </AmField>
-          <AmField htmlFor="editor-cover-opacity" label="배경색 진하기" help="이미지 위에 배경색이 겹쳐지는 정도예요." hint="0%는 이미지만, 100%는 배경색만 보여요.">
-            <CoverBackgroundOpacityField renewal id="editor-cover-opacity" defaultValue={pageSettings.multi_page_cover_background_opacity} />
-          </AmField>
         </AmCard>
       </CoverDraftToggleSection>
       <FinalActionRow countChanges cancelLabel="수정 취소" appearance="renewal"
@@ -2424,10 +2419,32 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
       {pendingDesignReset && <input type="hidden" name="basic_design_reset" value="1" />}
       {pendingDesign && <input type="hidden" name="basic_design_draft" value={pendingDesign} />}
       <BasicDesignWorkspace appearance="renewal" thumbnail={getCatalogDesign(savedMenuDesignId)?.image} savedAtLabel={designSavedAtLabel} menuId={site.id} pendingDesign={pendingDesign} pendingReset={pendingDesignReset} disabled={isReadOnly} canPreview={canPreview}
-        copy="글꼴과 글자 크기는 실제 화면을 보면서 바꾸고, 그 화면에서 바로 저장해요." chips={["한글·영문 글꼴", "글자 크기"]} />
+        copy="글꼴은 실제 화면을 보면서 바꾸고, 그 화면에서 바로 저장해요." chips={["한글·영문 글꼴"]} />
       <MenuDesignSwitcher
         key={savedMenuDesignId} menuId={site.id} current={savedMenuDesignId}
         service="display" access={menuDesignPlan?.access ?? "standard"} basic disabled={isReadOnly || !menuDesignPlan}
+      />
+      <FinalActionRow countChanges cancelLabel="수정 취소" appearance="renewal"
+        leading={<ResetTabActionButton menuId={site.id} kind="design" appearance="renewal" disabled={isReadOnly || (pendingDesignReset && !pendingDesign)} draftHref={`/mypage/menus/${encodeURIComponent(site.id)}/edit?tab=design&designReset=1`} />}>
+        <SubmitButton tone="renewal" dirtyFormId={pendingDesign || pendingDesignReset ? undefined : "design-settings-form"} disabled={isReadOnly} data-editor-save-action>저장</SubmitButton>
+        <FinalSaveFeedback error={finalSaveError} />
+      </FinalActionRow>
+    </form>
+  );
+
+  // Dining 디자인 tab (2026-12-03, DiningDesign canvas): the Basic launch card + shared template picker. Colours, 커버 배경색
+  // 진하기 (moved from 커버 페이지), fonts, text colours and corner rounding are edited and saved in the design editor window.
+  const diningDesignForm = (
+    <form id="design-settings-form" data-editor-dirty={pendingDesign || pendingDesignReset ? "true" : undefined} action={updateDesignSettingsAction} className="am-form">
+      <HiddenMenuId menuId={site.id} />
+      <input type="hidden" name="basic_design_editor" value="1" />
+      {pendingDesignReset && <input type="hidden" name="basic_design_reset" value="1" />}
+      {pendingDesign && <input type="hidden" name="basic_design_draft" value={pendingDesign} />}
+      <BasicDesignWorkspace appearance="renewal" thumbnail={getCatalogDesign(savedMenuDesignId)?.image} savedAtLabel={designSavedAtLabel} menuId={site.id} pendingDesign={pendingDesign} pendingReset={pendingDesignReset} disabled={isReadOnly} canPreview={canPreview}
+        copy="커버·본문 배경색, 글꼴, 글자색은 실제 메뉴판을 보면서 바꾸고, 그 화면에서 바로 저장해요." chips={["배경색", "커버 배경 진하기", "한글·영문 글꼴", "글자색", "라운드"]} />
+      <MenuDesignSwitcher
+        key={savedMenuDesignId} menuId={site.id} current={savedMenuDesignId}
+        service="dining" access={menuDesignPlan?.access ?? "standard"} basic disabled={isReadOnly || !menuDesignPlan}
       />
       <FinalActionRow countChanges cancelLabel="수정 취소" appearance="renewal"
         leading={<ResetTabActionButton menuId={site.id} kind="design" appearance="renewal" disabled={isReadOnly || (pendingDesignReset && !pendingDesign)} draftHref={`/mypage/menus/${encodeURIComponent(site.id)}/edit?tab=design&designReset=1`} />}>
@@ -2443,9 +2460,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   // 공개 설정 reuse the Basic forms unchanged.
   const isDisplayEditor = site.template_key === "display_menu_a";
   // Dining (2026-12-03): tabs that match Basic field for field (기본 정보 · 광고 · 다국어 · 공개 설정) use the Basic forms
-  // in the renewal shell now; 커버 페이지 (#906) and 메뉴판 구성 (2026-12-03, DiningMenu canvas) followed; 디자인 keeps the old
-  // layout until its mockup is approved.
-  const diningSharedTab = isAubeTable && (activeTab === "basic" || activeTab === "cover" || activeTab === "menu" || activeTab === "advertising" || activeTab === "localization" || activeTab === "publish");
+  // in the renewal shell now; 커버 페이지 (#906), 메뉴판 구성 (2026-12-03, DiningMenu canvas) and 디자인 (DiningDesign canvas) followed.
+  const diningSharedTab = isAubeTable;
   const renewedEditorTab = useBasicEditorLayout || isDisplayEditor || diningSharedTab;
   const renewedMenuManagement = useBasicEditorLayout || isDisplayEditor || isAubeTable;
   // The renewal Dining structure calls every group a 카테고리 and lets the owner pick 일반 카테고리 / 코스 in its pane.
@@ -3198,7 +3214,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     >
       {renewedFormTab ? (
         <div className={isReadOnly ? "pointer-events-none opacity-60" : undefined} aria-disabled={isReadOnly || undefined}>
-          {activeTab === "basic" ? basicInfoForm : activeTab === "cover" ? isAubeTable ? diningCoverForm : basicCoverForm : activeTab === "design" ? isDisplayEditor ? displayDesignForm : basicDesignForm : activeTab === "publish" ? basicPublishForm : activeTab === "localization" ? (
+          {activeTab === "basic" ? basicInfoForm : activeTab === "cover" ? isAubeTable ? diningCoverForm : basicCoverForm : activeTab === "design" ? isDisplayEditor ? displayDesignForm : isAubeTable ? diningDesignForm : basicDesignForm : activeTab === "publish" ? basicPublishForm : activeTab === "localization" ? (
             <div className="am-form">
               {accessState?.canUseAi && !accessContext.isOwner ? <p className="am-note">AI 번역은 소유자의 크레딧을 사용해요. 충전은 소유자에게 요청해 주세요.</p>
                 : !accessState?.canUseAi ? <p className="am-warn">서비스 이용 기간이 끝나 AI 번역을 사용할 수 없어요.</p> : null}
