@@ -1286,12 +1286,11 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-ai-link:disabled { color: var(--am-faint); cursor: not-allowed; text-decoration: none; }
 
 /* ---------- Dining 커버 페이지 (2026-12-03, DiningCover canvas) ---------- */
-.am .am-color-row { display: flex; align-items: center; gap: 10px; }
-.am .am-color { flex: none; width: 48px; height: 48px; padding: 3px; border: 1px solid var(--am-field-line); border-radius: 12px; background: #fff; cursor: pointer; }
-.am .am-color::-webkit-color-swatch-wrapper { padding: 0; }
-.am .am-color::-webkit-color-swatch { border: 0; border-radius: 8px; }
-.am .am-color::-moz-color-swatch { border: 0; border-radius: 8px; }
-.am .am-color-code { display: inline-flex; align-items: center; height: 48px; min-width: 120px; padding: 0 14px; border: 1px solid var(--am-field-line); border-radius: 12px; background: #fff; font-size: 16px; }
 .am .am-range-row { display: flex; align-items: center; gap: 12px; }
 .am .am-range { flex: 1; min-width: 0; height: 24px; accent-color: var(--am-ink); cursor: pointer; }
 .am .am-range-value { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 64px; height: 48px; border: 1px solid var(--am-field-line); border-radius: 12px; background: #fff; font-size: 16px; }
+
+/* HEX-first colour control in renewal screens (2026-12-03): the shared picker + its code. */
+.am .am-hex-color { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.am .am-hex-color [data-preview-color-field] { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--am-ink-3); }
+.am .am-hex-code { font-size: 14px; color: var(--am-muted); font-variant-numeric: tabular-nums; }

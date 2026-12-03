@@ -98,6 +98,7 @@ import {
   type MenuPageDisplaySettings,
 } from "@/lib/display-page-settings";
 import { getDisplayVideoValidationMessage, uploadDisplayVideo } from "./display-video-upload";
+import HexColorField from "./HexColorField";
 import DisplayPagePane, { DisplayPagePaneHost, DisplayPageSketchIcon, getDisplayPageMeta, getDisplayPageSketch } from "./DisplayPagePane";
 import {
   DISPLAY_VIDEO_UPLOAD_ACCEPTED_MIME_TYPES,
@@ -1519,14 +1520,14 @@ function BadgeColorFields({
   if (inline && renewal) return (
     <div className="am-badge-colors">
       <input type="hidden" name="badge_style_key" value={styleKey} form={formId} />
-      <label className="am-color"><span>배경색</span><input type="color" aria-label="배지 배경색" form={formId} name="badge_background_color" value={backgroundColor} onChange={event => {
-        setBackgroundColor(event.target.value);
-        onColorChange?.({ badgeStyleKey: styleKey, badgeBackgroundColor: event.target.value, badgeTextColor: textColor });
-      }} /></label>
-      <label className="am-color"><span>글자색</span><input type="color" aria-label="배지 글자색" form={formId} name="badge_text_color" value={textColor} onChange={event => {
-        setTextColor(event.target.value);
-        onColorChange?.({ badgeStyleKey: styleKey, badgeBackgroundColor: backgroundColor, badgeTextColor: event.target.value });
-      }} /></label>
+      <HexColorField label="배경색" accessibleLabel="배지 배경색" form={formId} name="badge_background_color" value={backgroundColor} onChange={next => {
+        setBackgroundColor(next);
+        onColorChange?.({ badgeStyleKey: styleKey, badgeBackgroundColor: next, badgeTextColor: textColor });
+      }} />
+      <HexColorField label="글자색" accessibleLabel="배지 글자색" form={formId} name="badge_text_color" value={textColor} onChange={next => {
+        setTextColor(next);
+        onColorChange?.({ badgeStyleKey: styleKey, badgeBackgroundColor: backgroundColor, badgeTextColor: next });
+      }} />
       <span className="am-badge-preview" style={getBadgeStyleCss(previewStyle)}>{displayLabel}</span>
       <InfoTooltip label="배지 색상 적용 범위">{guideText}</InfoTooltip>
     </div>
@@ -4380,8 +4381,8 @@ function MenuItemForm({
           {(timeSaleDisplayMode === "message" || timeSaleDisplayMode === "message_and_countdown") && <ValidatedTextInput form={formId} name="item_time_sale_display_text" label="표시 문구" defaultValue={timeSaleDisplayText} maxLength={TIME_SALE_DISPLAY_TEXT_MAX_LENGTH} placeholder="예: 오늘만 특별 할인가" onValueChange={value => { setTimeSaleDisplayText(value); updateDraftItem({ timeSale: { displayText: value } }); }} />}
         </div>
         <div className="am-badge-colors">
-          <label className="am-color"><span>배경색</span><input type="color" form={formId} name="item_time_sale_badge_background_color" aria-label="타임세일 배지 배경색" value={timeSaleBadgeBackgroundColor} onChange={event => { setTimeSaleBadgeBackgroundColor(event.target.value); updateDraftItem({ timeSale: { badgeBackgroundColor: event.target.value } }); }} /></label>
-          <label className="am-color"><span>글자색</span><input type="color" aria-label="타임세일 배지 글자색" value={timeSaleBadgeTextColor ?? getReadableTextColorForTimeSaleBadge(timeSaleBadgeBackgroundColor)} onChange={event => { setTimeSaleBadgeTextColor(event.target.value); updateDraftItem({ timeSale: { badgeTextColor: event.target.value } }); }} /></label>
+          <HexColorField label="배경색" accessibleLabel="타임세일 배지 배경색" form={formId} name="item_time_sale_badge_background_color" value={timeSaleBadgeBackgroundColor} onChange={next => { setTimeSaleBadgeBackgroundColor(next); updateDraftItem({ timeSale: { badgeBackgroundColor: next } }); }} />
+          <HexColorField label="글자색" accessibleLabel="타임세일 배지 글자색" value={timeSaleBadgeTextColor ?? getReadableTextColorForTimeSaleBadge(timeSaleBadgeBackgroundColor)} onChange={next => { setTimeSaleBadgeTextColor(next); updateDraftItem({ timeSale: { badgeTextColor: next } }); }} />
           <span className="am-badge-preview" style={{ backgroundColor: timeSaleBadgeBackgroundColor, color: timeSaleBadgeTextColor ?? getReadableTextColorForTimeSaleBadge(timeSaleBadgeBackgroundColor) }}>{timeSaleBadgeText || DEFAULT_TIME_SALE_BADGE_TEXT}</span>
         </div>
         {timeSaleInvalidReason && <p role="alert" className="am-error">{timeSaleInvalidReason}</p>}
