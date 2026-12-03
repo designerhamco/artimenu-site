@@ -2370,7 +2370,10 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   // Display (2026-12-03): all five tabs (기본 정보 · 메뉴판 구성 · 디자인 · 다국어 · 공개 설정) use the renewal shell; 다국어 and
   // 공개 설정 reuse the Basic forms unchanged.
   const isDisplayEditor = site.template_key === "display_menu_a";
-  const renewedEditorTab = useBasicEditorLayout || isDisplayEditor;
+  // Dining (2026-12-03): tabs that match Basic field for field (기본 정보 · 광고 · 다국어 · 공개 설정) use the Basic forms
+  // in the renewal shell now; 커버 페이지 · 메뉴판 구성 · 디자인 keep the old layout until their own mockups are approved.
+  const diningSharedTab = isAubeTable && (activeTab === "basic" || activeTab === "advertising" || activeTab === "localization" || activeTab === "publish");
+  const renewedEditorTab = useBasicEditorLayout || isDisplayEditor || diningSharedTab;
   const renewedMenuManagement = useBasicEditorLayout || isDisplayEditor;
   const renewedAdsTab = activeTab === "advertising" && site.template_key !== "display_menu_a";
   const renewedFormTab = activeTab === "basic" || activeTab === "cover" || activeTab === "design" || renewedAdsTab || activeTab === "localization" || activeTab === "publish";
@@ -3085,7 +3088,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     <AmEditorShell
       name={site.name}
       status={{ label: headerStatusLabel, tone: headerStatusTone }}
-      meta={`${isDisplayEditor ? "디스플레이" : "베이직"} · ${templateDisplayName.replace(/^디스플레이\s*\/\s*/, "")}${staffRoleLabel ? ` · 직원 · ${staffRoleLabel}` : ""}`}
+      meta={`${isDisplayEditor ? "디스플레이" : isAubeTable ? "다이닝" : "베이직"} · ${templateDisplayName.replace(/^(디스플레이|다이닝|베이직)\s*\/\s*/, "")}${staffRoleLabel ? ` · 직원 · ${staffRoleLabel}` : ""}`}
       address={publicUrl}
       copyButton={<PublicAddressCopyButton url={publicUrl} appearance="renewal" />}
       preview={canPreview ? { href: previewUrl } : { disabledReason: "미리보기를 사용할 수 없는 상태입니다." }}
