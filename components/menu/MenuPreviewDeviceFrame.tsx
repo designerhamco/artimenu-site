@@ -11,6 +11,8 @@ import PreviewActualView from "./PreviewActualView";
 import { usePreviewRenderedDesign } from "./usePreviewRenderedDesign";
 import DisplayPreviewGuide from "./DisplayPreviewGuide";
 import DisplayPreviewOptions from "./DisplayPreviewOptions";
+import { useDiningPreviewNavigation } from "./useDiningPreviewNavigation";
+import { isAubeTableTemplate } from "@/lib/aube-table";
 import { useDisplayPreviewNavigation } from "./useDisplayPreviewNavigation";
 import { ChevronLeft, ChevronRight } from "@/app/components/ui/site-arrow";
 import type { DisplayPreviewPage } from "@/lib/display-preview";
@@ -129,6 +131,8 @@ export default function MenuPreviewDeviceFrame(
   // Saved Display 디자인 편집 (2026-12-03): same page controls and Display options; every value lives in the draft.
   const isDisplayEditor = !isTemplatePreview && templateKey === "display_menu_a" && Boolean(designEditor);
   const showsDisplayControls = isDisplayPreview || isDisplayEditor;
+  // Saved Dining 디자인 편집 (2026-12-03): page buttons turn the framed menu; a design change reopens the same page.
+  const isDiningEditor = !isTemplatePreview && isAubeTableTemplate(templateKey) && Boolean(designEditor);
   const designParam = props.menuId ? props.menuDesignId : (query as TemplatePreviewQuery).design;
   const defaultDesign = templateKey ? getDefaultDesignReview(Array.isArray(designParam) ? designParam[0] : designParam, templateKey) : undefined;
   const supportsTabletOrientation = shouldUseMenuPreviewDeviceFrame(templateKey);
@@ -158,6 +162,7 @@ export default function MenuPreviewDeviceFrame(
   const [editorDraft, setEditorDraft] = useState(designEditor?.initialDraft ?? {});
   // Display editor: a design change reloads the frame; reopen it on the page the owner was looking at.
   const [editorDisplayPage, setEditorDisplayPage] = useState<number>();
+  const [editorDiningPage, setEditorDiningPage] = useState<number>();
   const designOptions = designEditor ? editorDraft : previewDesign;
   const serializedEditorDraft = designEditor ? serializePreviewDesign({
     ...editorDraft,
@@ -265,7 +270,8 @@ export default function MenuPreviewDeviceFrame(
     }
 
     if (typeof props.menuId === "string") {
-      return buildMenuPreviewUrl(props.menuId, (isDisplayEditor && options.embedded && editorDisplayPage ? { ...nextQuery, page: String(editorDisplayPage) } : nextQuery) as MenuPreviewQuery, {
+      const editorPage = options.embedded ? isDisplayEditor ? editorDisplayPage : isDiningEditor ? editorDiningPage : undefined : undefined;
+      return buildMenuPreviewUrl(props.menuId, (editorPage ? { ...nextQuery, page: String(editorPage) } : nextQuery) as MenuPreviewQuery, {
         ...options,
         designEditor: Boolean(designEditor),
         designReset: designEditor?.reset,
@@ -297,6 +303,7 @@ export default function MenuPreviewDeviceFrame(
     device,
     orientation,
   });
+  const diningNavigation = useDiningPreviewNavigation(iframeRef, isDiningEditor, embeddedUrl);
   const renderedDesign = usePreviewRenderedDesign(iframeRef, embeddedUrl, hasDisplayOptions && areDisplayOptionsOpen && (optionsTab === "design" || optionsTab === "decorations"));
   const detachedUrl = buildPreviewUrl({
     actual: true,
@@ -309,6 +316,7 @@ export default function MenuPreviewDeviceFrame(
     if (serializePreviewDesign(next) === serializePreviewDesign(designOptions)) return;
     if (designEditor) {
       if (isDisplayEditor && displayNavigation.page) setEditorDisplayPage(displayNavigation.page);
+      if (isDiningEditor && diningNavigation.ready) setEditorDiningPage(diningNavigation.state?.page);
       setEditorDraft(next);
       return;
     }
@@ -412,6 +420,17 @@ export default function MenuPreviewDeviceFrame(
                 </Link>
               ) : null}
             </nav>}
+            {isDiningEditor ? (() => {
+              const nav = diningNavigation.state, count = nav?.labels.length ?? 0, index = nav?.index ?? 0;
+              const disabled = !diningNavigation.ready || isPending;
+              return <nav aria-label="메뉴판 페이지 이동" className={`${styles.displayPages} flex min-w-0 items-center justify-center`} data-dining-editor-pages="">
+                <button type="button" className="site-preview-control" aria-label="이전 페이지" title="이전 페이지" tabIndex={showToolbar ? undefined : -1} disabled={disabled || index <= 0} onClick={() => diningNavigation.select(index - 1)}><ChevronLeft className="h-4 w-4" aria-hidden="true" /><span className="hidden min-[1280px]:inline">이전 페이지</span></button>
+                <span role="status" aria-live="polite" aria-label={count ? `전체 ${count}쪽 중 ${index + 1}쪽, ${nav?.labels[index] ?? ""}` : "페이지 확인 중"} className="type-caption whitespace-nowrap" data-dining-page-count="">
+                  {count ? <><span className="hidden max-w-[8rem] truncate align-bottom min-[960px]:inline-block">{nav?.labels[index]}</span><span className="hidden min-[960px]:inline"> · </span><span className="tabular-nums">{index + 1} / {count}</span></> : "…"}
+                </span>
+                <button type="button" className="site-preview-control" aria-label="다음 페이지" title="다음 페이지" tabIndex={showToolbar ? undefined : -1} disabled={disabled || index >= count - 1} onClick={() => diningNavigation.select(index + 1)}><span className="hidden min-[1280px]:inline">다음 페이지</span><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>
+              </nav>;
+            })() : null}
             {supportsCallPreview || supportsOrderPreview ? <div className="site-preview-control-group" role="group" aria-label="호출·주문 기능 미리보기">
             {supportsCallPreview ? (
               <CallPreviewToggle checked={features.call} disabled={!showToolbar || isPending}
