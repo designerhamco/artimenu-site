@@ -2448,7 +2448,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
 
   const legacySections = (
         <div className="site-editor-sections" data-editor-layout="workspace">
-        {!useBasicEditorLayout && <MenuEditorNavigation menuId={menuId} activeTab={activeTab} tabs={visibleEditorTabs} />}
+        {!renewedEditorTab && <MenuEditorNavigation menuId={menuId} activeTab={activeTab} tabs={visibleEditorTabs} />}
 
         <div className={`site-editor-section-content site-stack-group ${isReadOnly ? "pointer-events-none opacity-60" : ""}`} aria-disabled={isReadOnly}>
             {activeTab === "basic" && useBasicEditorLayout && basicInfoForm}
