@@ -5,6 +5,8 @@
 }
 .toolbar { container-type: inline-size; width: clamp(30rem, 36vw, 36rem); padding: .375rem; }
 .toolbar[data-design-editor-toolbar] { width: 44rem; }
+/* Dining design editor (2026-12-03): device choices + page buttons need more room on one row. */
+.toolbar[data-dining-editor-toolbar] { width: 56rem; }
 .toolbar[data-preview-service-controls="services"] { width: 43rem; }
 .toolbar[data-preview-service-controls="layout"] { width: 53rem; }
 .toolbarContent .deviceNav { flex: 1 1 auto; flex-wrap: wrap; min-width: 0; }
@@ -36,6 +38,11 @@
   .workspace[data-toolbar-open="false"] [data-preview-options-panel] { display: none; }
 }
 
+@container (max-width: 880px) {
+  .toolbar[data-dining-editor-toolbar] .toolbarContent { flex-wrap: wrap; padding-inline-end: 0; }
+  .toolbar[data-dining-editor-toolbar] .deviceNav { flex-basis: 100%; }
+  .toolbar[data-dining-editor-toolbar] :global(.site-preview-toolbar-toggle[aria-expanded="true"]) { top: .375rem; transform: none; }
+}
 @container (max-width: 672px) {
   .toolbar[data-design-editor-toolbar] .toolbarContent { flex-wrap: wrap; padding-inline-end: 0; }
   .toolbar[data-design-editor-toolbar] .deviceNav { flex-basis: 100%; }
