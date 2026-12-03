@@ -1294,3 +1294,29 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-hex-color { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .am .am-hex-color [data-preview-color-field] { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--am-ink-3); }
 .am .am-hex-code { font-size: 14px; color: var(--am-muted); font-variant-numeric: tabular-nums; }
+
+/* Dining 메뉴판 구성 (2026-12-03, DiningMenu canvas): page sketch (1/2 columns), course tag, page-parts tools. */
+.am .am-dsheet { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); flex: none; gap: 2px; width: 22px; height: 16px; padding: 2px; border: 1px solid #c4c8cf; border-radius: 3px; background: #fff; box-sizing: border-box; }
+.am .am-dsheet > i { background: repeating-linear-gradient(#8a8f98 0 1px, transparent 1px 4px); }
+.am .am-dsheet[data-size="md"] { width: 100%; max-width: 132px; height: auto; aspect-ratio: 4 / 3; gap: 8px; padding: 10px; border-color: var(--am-line); border-radius: 8px; background: var(--am-canvas); }
+.am .am-dsheet[data-size="md"][data-columns="1"] > i { margin: 0 18%; }
+.am .am-dsheet[data-size="md"] > i { background: repeating-linear-gradient(#c4c8cf 0 3px, transparent 3px 11px); }
+.am .am-tree-page-main > .am-dsheet { margin: 0 6px; }
+.am .am-tree-page[data-active="true"] .am-dsheet { border-color: #686e78; background: var(--am-ink); }
+.am .am-tree-page[data-active="true"] .am-dsheet > i { background: repeating-linear-gradient(#c4c8cf 0 1px, transparent 1px 4px); }
+.am .am-tag[data-tone="course"] { background: #f3eee6; color: #7a5a2b; }
+.am .am-tree-row[data-active="true"] .am-tag[data-tone="course"] { background: #3a3128; color: #ead9bd; }
+.am .am-dining-parts-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.am .am-tree-group-label { padding: 8px 10px 2px; font-size: 12px; font-weight: 600; color: var(--am-subtle); }
+@media (width < 40rem) {
+  .am .am-card-head:has(.am-dining-parts-tools) { flex-wrap: wrap; }
+  .am .am-card-head:has(.am-dining-parts-tools) .am-card-tools { width: 100%; }
+  .am .am-dining-parts-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+}
+.am .am-input-unit { position: relative; display: block; }
+.am .am-input-unit > .am-input { padding-right: 44px; }
+.am .am-input-unit > span { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); font-size: 15px; color: var(--am-muted); pointer-events: none; }
+/* Nested page → category → menu rows shrink to the structure card instead of pushing it sideways (names truncate). */
+.am .am-tree-page-children, .am .am-tree-page-children .am-tree-items { grid-template-columns: minmax(0, 1fr); }
+.am .am-tree-page-children .am-tree-row { min-width: 0; }
+.am [data-am-category-price-option-labels] .am-option-row { grid-template-columns: minmax(0, 1fr) auto; }

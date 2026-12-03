@@ -2443,10 +2443,15 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   // 공개 설정 reuse the Basic forms unchanged.
   const isDisplayEditor = site.template_key === "display_menu_a";
   // Dining (2026-12-03): tabs that match Basic field for field (기본 정보 · 광고 · 다국어 · 공개 설정) use the Basic forms
-  // in the renewal shell now; 커버 페이지 · 메뉴판 구성 · 디자인 keep the old layout until their own mockups are approved.
-  const diningSharedTab = isAubeTable && (activeTab === "basic" || activeTab === "cover" || activeTab === "advertising" || activeTab === "localization" || activeTab === "publish");
+  // in the renewal shell now; 커버 페이지 (#906) and 메뉴판 구성 (2026-12-03, DiningMenu canvas) followed; 디자인 keeps the old
+  // layout until its mockup is approved.
+  const diningSharedTab = isAubeTable && (activeTab === "basic" || activeTab === "cover" || activeTab === "menu" || activeTab === "advertising" || activeTab === "localization" || activeTab === "publish");
   const renewedEditorTab = useBasicEditorLayout || isDisplayEditor || diningSharedTab;
-  const renewedMenuManagement = useBasicEditorLayout || isDisplayEditor;
+  const renewedMenuManagement = useBasicEditorLayout || isDisplayEditor || isAubeTable;
+  // The renewal Dining structure calls every group a 카테고리 and lets the owner pick 일반 카테고리 / 코스 in its pane.
+  const menuManagementLabels = isAubeTable && renewedMenuManagement
+    ? { ...templateEditorLabels, pageLabel: "페이지", categoryLabel: "카테고리", categoryPluralLabel: "카테고리", categoryNamePlaceholder: "예: Starters, 시그니처 코스" }
+    : templateEditorLabels;
   const renewedAdsTab = activeTab === "advertising" && site.template_key !== "display_menu_a";
   const renewedFormTab = activeTab === "basic" || activeTab === "cover" || activeTab === "design" || renewedAdsTab || activeTab === "localization" || activeTab === "publish";
   // Only 메뉴판 구성 needs the extra width, so only it folds the step card into the rail.
@@ -2803,7 +2808,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     aiMenuCleanupUsage={aiUsage.ai_menu_cleanup}
                     badgeStyles={badgeStyles}
                     itemImageVisibility={getMenuItemImageVisibility(site.settings)}
-                    editorLabels={templateEditorLabels}
+                    editorLabels={menuManagementLabels}
                     starterPreset={menuManagementStarterPreset}
                     canConfigurePcTabletLayoutMode={!useBasicEditorLayout && canConfigurePcTabletLayoutMode}
                     pcTabletLayoutMode={pcTabletLayoutMode}
