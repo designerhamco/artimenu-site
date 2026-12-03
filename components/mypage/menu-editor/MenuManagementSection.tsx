@@ -7810,7 +7810,8 @@ export default function MenuManagementSection({
     const draftCount = Object.values(pageBasicDrafts).filter((draft) => draft.isNew).length;
     const draftId = `temp-page-${draftCount + 1}`;
     setPageBasicDrafts((currentDrafts) => ({
-      ...sortedPages.reduce<Record<string, PageBasicDraft>>((drafts, page, index) => {
+      ...(basicEditor ? currentDrafts : {}),
+      ...(basicEditor ? [] : sortedPages).reduce<Record<string, PageBasicDraft>>((drafts, page, index) => {
         drafts[page.id] = {
           title: currentDrafts[page.id]?.title ?? page.title,
           description: currentDrafts[page.id]?.description ?? page.description ?? "",
@@ -7830,7 +7831,7 @@ export default function MenuManagementSection({
         description: extra?.description ?? "",
         descriptionVisible: extra?.descriptionVisible ?? false,
         visible: extra?.visible ?? true,
-        sortOrder: basicEditor ? sortedPages.length + 1 : 0,
+        sortOrder: basicEditor ? Math.max(0, ...sortedPages.map((page) => page.sort_order ?? 0)) + 1 : 0,
         displaySettings,
         layoutColumns: extra?.layoutColumns ?? 1,
         textAlignment: extra?.textAlignment ?? "left",
@@ -7917,9 +7918,10 @@ export default function MenuManagementSection({
   function addCategoryDraft(pageId: string, title: string, source?: Extract<DraftTarget, { type: "category" }>) {
     const draftCount = Object.values(categoryBasicDrafts).filter((draft) => draft.isNew).length;
     const draftId = `temp-category-${draftCount + 1}`;
+    // The renewal editor leaves the other categories untouched, so only the new row counts as an unsaved change.
     setCategoryBasicDrafts((currentDrafts) => ({
       ...currentDrafts,
-      ...categoriesForPage.reduce<Record<string, CategoryBasicDraft>>((drafts, category, index) => {
+      ...(basicEditor ? [] : categoriesForPage).reduce<Record<string, CategoryBasicDraft>>((drafts, category, index) => {
         drafts[category.id] = {
           isNew: currentDrafts[category.id]?.isNew,
           pageId: currentDrafts[category.id]?.pageId ?? category.menu_page_id ?? undefined,
@@ -7946,7 +7948,7 @@ export default function MenuManagementSection({
         description: source?.description ?? "",
         descriptionVisible: source?.descriptionVisible ?? false,
         visible: source?.visible ?? true,
-        sortOrder: basicEditor ? categoriesForPage.length + 1 : 0,
+        sortOrder: basicEditor ? Math.max(0, ...categoriesForPage.map((category) => category.sort_order ?? 0)) + 1 : 0,
         priceOptionLabels: source?.priceOptionLabels ?? undefined,
         priceColumns: source ? normalizeCategoryPriceColumnDrafts(source.priceColumns) : undefined,
         allowCourseOrderRequest: source?.allowCourseOrderRequest ?? false,
