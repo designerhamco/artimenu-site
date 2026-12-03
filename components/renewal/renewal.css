@@ -740,19 +740,32 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   min-width: 0;
-  padding: 20px;
+  padding: 16px;
   border: 1px solid var(--am-line);
   border-radius: 16px;
   background: #fff;
   box-sizing: border-box;
 }
-.am .am-tree-title { display: grid; gap: 4px; }
-.am .am-tree-title > p { margin: 0; font-size: 13px; color: var(--am-muted); }
-.am .am-tree-title > h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.04em; }
-.am .am-tree-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-.am .am-tree-heading { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 16px; font-weight: 600; }
+/* Title, step and AI action share one row (2026-12-04, taller structure list). */
+.am .am-tree-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 36px; }
+.am .am-tree-heading { display: flex; min-width: 0; align-items: center; gap: 6px; margin: 0; }
+.am .am-tree-heading > h1 { overflow: hidden; margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.04em; text-overflow: ellipsis; white-space: nowrap; }
+.am .am-tree-heading-sm { display: none; font-size: 16px; font-weight: 600; }
+.am .am-tree-step { flex: none; font-size: 13px; color: var(--am-muted); }
+/* ↑↓ on the selected row; they take the place of its count/price. */
+.am .am-tree-move { display: inline-flex; flex: none; gap: 2px; margin-left: auto; }
+.am .am-tree-move > button { display: grid; width: 28px; height: 28px; place-items: center; padding: 0; border: 0; border-radius: 6px; background: var(--am-ink); color: #fff; cursor: pointer; }
+.am .am-tree-move > button:hover:not(:disabled) { background: #2f343c; }
+.am .am-tree-move > button:disabled { background: var(--am-line); color: var(--am-faint); cursor: not-allowed; }
+.am .am-tree-move > button:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 1px; }
+.am .am-tree-page[data-active="true"] .am-tree-move > button { background: #fff; color: var(--am-ink); }
+.am .am-tree-page[data-active="true"] .am-tree-move > button:hover:not(:disabled) { background: var(--am-line-2); }
+.am .am-tree-page[data-active="true"] .am-tree-move > button:disabled { background: #2f343c; color: #6b7280; }
+.am .am-tree-row:has(.am-tree-move) .am-tree-count,
+.am .am-tree-row:has(.am-tree-move) .am-tree-price { display: none; }
+.am .am-tree-move + .am-tree-count { margin-left: 0; }
 .am .am-tree-head .site-button-ai { min-height: 36px; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 600; gap: 4px; }
 .am .am-tree-tools { display: flex; gap: 6px; }
 .am .am-tree-tools > .am-btn { flex: 1 1 0; min-width: 0; width: auto; padding: 0 6px; }
@@ -790,15 +803,14 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-tree-widget[data-active="true"] { background: var(--am-line-2); color: var(--am-ink); }
 .am .am-tree-widget > div { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
 .am .am-tree-widget-icon { flex: none; color: var(--am-subtle); }
-.am .am-tree-reorder { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-.am .am-tree-reorder-label { margin-right: auto; font-size: 13px; color: var(--am-muted); }
 .am .am-tree-layout { padding-top: 14px; border-top: 1px solid var(--am-line); }
 .am .am-menu-editor { display: grid; gap: 20px; min-width: 0; max-width: 900px; }
 @media (max-width: 1023px) {
   .am .am-menu-grid { grid-template-columns: 252px minmax(0, 1fr); gap: 16px; }
   .am .am-tree { position: static; max-height: none; overflow: visible; padding: 16px; gap: 12px; }
   .am .am-tree > [data-editor-structure-tree] { overflow: visible; }
-  .am .am-tree-title { display: none; }
+  .am .am-tree-heading > h1, .am .am-tree-step { display: none; }
+  .am .am-tree-heading-sm { display: inline; }
 }
 @media (max-width: 767px) {
   .am .am-menu-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1109,6 +1121,16 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
   .am .am-storebar-meta, .am .am-storebar-credit { display: none; }
+}
+/* Menu editor, PC: the site header slides away while scrolling down (AmHeaderAutoHide, 2026-12-04). */
+@media (min-width: 1024px) {
+  html:has(.am-editor) [data-site-header] { transition: transform 200ms ease, background-color 240ms ease, color 240ms ease; }
+  html[data-am-header-hidden] [data-site-header] { transform: translateY(-100%); }
+  html[data-am-header-hidden] .am-editor { --site-header-height: 0px; }
+  .am-editor .am-storebar, .am-editor .am-side, .am-editor .am-rail-wrap, .am-editor .am-tree { transition: top 200ms ease, max-height 200ms ease; }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  html:has(.am-editor) [data-site-header], .am-editor .am-storebar, .am-editor .am-side, .am-editor .am-rail-wrap, .am-editor .am-tree { transition: none; }
 }
 
 /* ---------- 광고 tab (2026-12-02, AdsB canvas) ---------- */

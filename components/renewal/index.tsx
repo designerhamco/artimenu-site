@@ -125,7 +125,15 @@ export function AmButton({ variant, size, block, type = "button", ...props }: Bu
 
 export { default as AmEditHead } from "./AmEditHead";
 
-/** Step position + tab title shown inside a tab's own first card (메뉴판 구성 structure card). */
-export function AmStepTitle({ step, title }: { step: string; title: string }) {
-  return <div className="am-tree-title"><p>{step}</p><h1>{title}</h1></div>;
+/** 메뉴판 구성 structure card heading: tab title + step + help in one row (2026-12-04). Below 1024px only the short label shows. */
+export function AmTreeHeading({ title, shortTitle, step, help }: { title: string; shortTitle: string; step?: string; help?: ReactNode }) {
+  return (
+    <div className="am-tree-heading">
+      <h1>{title}</h1>
+      <span className="am-tree-heading-sm">{shortTitle}</span>
+      {step && <span className="am-tree-step">{step}</span>}
+      {help}
+    </div>
+  );
 }
+

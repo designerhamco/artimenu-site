@@ -2,7 +2,7 @@
 
 import { Info, Sparkles } from "@/app/components/ui/site-icon";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
-import { AmCard, AmEditHead, AmNotice, AmStepTitle } from "@/components/renewal";
+import { AmCard, AmEditHead, AmNotice, AmTreeHeading } from "@/components/renewal";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 
 import { getDiningTemplateFeatures } from "@/lib/dining-product-tiers";
@@ -9613,6 +9613,13 @@ export default function MenuManagementSection({
     );
   }
 
+  const structureHelp = (
+    <HelpTooltip label="메뉴판 구조 도움말">
+      {canManagePages
+        ? `${labels.pageLabel} 안에 ${labels.categoryLabel}가 있고, ${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어갑니다.`
+        : `${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어갑니다.`} 왼쪽 순서 이동 아이콘을 드래그하거나, 선택한 줄의 위/아래 버튼으로 순서를 바꿀 수 있습니다. 페이지를 닫으면 하위 카테고리와 메뉴 아이템이 접혀서 숨겨집니다. 변경사항은 저장 후 공개 메뉴판에 반영됩니다.
+    </HelpTooltip>
+  );
   const menuCleanupButton = (
     <button
       type="button"
@@ -9621,12 +9628,27 @@ export default function MenuManagementSection({
         setIsMenuCleanupOpen(true);
       }}
       disabled={localAiMenuCleanupUsage.used >= localAiMenuCleanupUsage.limit}
+      aria-label={basicEditor ? "AI 메뉴 정리 · 3크레딧" : undefined}
+      title={basicEditor ? "AI 메뉴 정리 · 3크레딧" : undefined}
       className={basicEditor ? "site-button site-button-ai site-button-compact" : "site-button site-button-outline"}
     >
       {basicEditor && <Sparkles size={16} aria-hidden="true" />}
-      AI 메뉴 정리 · 3크레딧
+      {basicEditor ? "AI 정리" : "AI 메뉴 정리 · 3크레딧"}
     </button>
   );
+  // Renewal tree (2026-12-04): the selected row carries its own ↑↓ instead of a separate "선택한 항목 순서" row.
+  const showRowMoveControls = basicEditor && selectedOrderMoveTarget != null && selectedOrderMoveIndex >= 0 && selectedOrderMoveTarget.siblingIds.length > 1;
+  const rowMoveControls = showRowMoveControls ? (
+    <span className="am-tree-move" role="group" aria-label={`선택한 ${selectedOrderMoveTarget.label} 순서`}
+      onClick={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
+      <button type="button" onClick={() => moveSelectedOrder(-1)} disabled={!canMoveSelectedOrderUp} aria-label="위로 이동" title="위로 이동">
+        <ArrowUp size={14} aria-hidden="true" />
+      </button>
+      <button type="button" onClick={() => moveSelectedOrder(1)} disabled={!canMoveSelectedOrderDown} aria-label="아래로 이동" title="아래로 이동">
+        <ArrowDown size={14} aria-hidden="true" />
+      </button>
+    </span>
+  ) : null;
   function openUnsavedChange(change: MenuEditorChange) {
     const target = change.target;
     if (target?.type === "item") selectItem(target.pageId ?? "", target.categoryId ?? "", change.id);
@@ -9914,16 +9936,19 @@ export default function MenuManagementSection({
 
         <div className={basicEditor ? "am-menu-grid" : "site-editor-menu-grid grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start"}>
           <aside ref={structureRef} tabIndex={basicEditor ? -1 : undefined} aria-label={basicEditor ? "메뉴판 구조" : undefined} className={basicEditor ? "am-tree" : "site-editor-panel min-w-0 p-4 lg:sticky lg:top-24"}>
-            {basicEditor && stepLabel && <AmStepTitle step={stepLabel} title="메뉴판 구성" />}
             <div className={basicEditor ? "am-tree-head" : "mb-4 min-w-0"}>
-              <h3 className={basicEditor ? "am-tree-heading" : "type-content-title mt-1 flex min-w-0 items-center gap-2 text-zinc-950"}>
-                <span className="min-w-0 truncate">{basicEditor ? "구조" : "메뉴판 구조"}</span>
+              {basicEditor ? (
+                <AmTreeHeading title="메뉴판 구성" shortTitle="구조" step={stepLabel?.replace(/\s*단계$/, "")} help={structureHelp} />
+              ) : (
+              <h3 className="type-content-title mt-1 flex min-w-0 items-center gap-2 text-zinc-950">
+                <span className="min-w-0 truncate">메뉴판 구조</span>
                 <HelpTooltip label="메뉴판 구조 도움말">
                   {canManagePages
                     ? `${labels.pageLabel} 안에 ${labels.categoryLabel}가 있고, ${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어갑니다.`
                     : `${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어갑니다.`} 왼쪽 순서 이동 아이콘을 드래그하거나, 아래의 위/아래 버튼으로 선택한 항목의 순서를 바꿀 수 있습니다. 페이지를 닫으면 하위 카테고리와 메뉴 아이템이 접혀서 숨겨집니다. 변경사항은 저장 후 공개 메뉴판에 반영됩니다.
                 </HelpTooltip>
               </h3>
+              )}
               {basicEditor && menuCleanupButton}
             </div>
             {!basicEditor && pcTabletLayoutSettings && <div className="mb-4">{pcTabletLayoutSettings}</div>}
@@ -9987,7 +10012,7 @@ export default function MenuManagementSection({
                 <EmptyState>{labels.pageLabel}가 없습니다</EmptyState>
               </div>
             ) : (
-              <div className="mt-5 grid gap-1.5" data-editor-structure-tree={basicEditor ? "" : undefined}>
+              <div className={basicEditor ? "grid gap-1.5" : "mt-5 grid gap-1.5"} data-editor-structure-tree={basicEditor ? "" : undefined}>
                 {canManagePages && draftTarget?.type === "page" && <DraftNameInput value={draftTarget.title} onChange={updateDraftTitle} placeholder={labels.pageLabel === "가격표 페이지" ? "새 가격표 페이지명 입력" : "새 페이지명 입력"} level="page" />}
                 {visibleStructurePages.map((page) => {
                   const pageDisplaySettings = getDraftedPageDisplaySettings(page);
@@ -10034,6 +10059,7 @@ export default function MenuManagementSection({
                             </span>
                           </button>
                           {unsavedIds.has(page.id) && <span className="am-unsaved-dot" role="img" aria-label="저장 안 됨" />}
+                          {pageActive && rowMoveControls}
                           {pageCanCollapse && <span className="am-tree-count">{pageCategories.length}</span>}
                           {pageCanCollapse && (
                             <button type="button" aria-expanded={pageExpanded} aria-label={pageExpanded ? "페이지 접기" : "페이지 펼치기"}
@@ -10120,6 +10146,7 @@ export default function MenuManagementSection({
                                 </span>
                                 <span className="min-w-0 flex-1 truncate text-left">{pendingItemDrafts[item.id]?.name || item.name}</span>
                                 {unsavedIds.has(item.id) && <span className="am-unsaved-dot" role="img" aria-label="저장 안 됨" />}
+                                {item.id === editingItemId && rowMoveControls}
                                 {item.is_sold_out ? <span className="am-tag" data-tone="sold">품절</span>
                                   : !item.visible ? <span className="am-tag" data-tone="neutral">숨김</span>
                                   : item.price_visible !== false && Number(item.price) > 0 ? <span className="am-tree-price">{Number(item.price).toLocaleString("ko-KR")}</span>
@@ -10157,6 +10184,7 @@ export default function MenuManagementSection({
                                 block={block}
                                 widget={(basicEditor && activeWidgetEditor?.draft.id === block.id ? activeWidgetEditor.draft : widgetDraftsById[block.id]) ?? null}
                                 selected={block.id === selectedWidgetId}
+                                moveControls={block.id === selectedWidgetId ? rowMoveControls : null}
                                 unsaved={basicEditor && unsavedIds.has(block.id)}
                                 dragDisabled={contentDragDisabled || pendingWidgetEditor?.draft.id === block.id}
                                 onSelect={() => { if (pendingWidgetEditor?.draft.id !== block.id) startEditWidget(block.id); }}
@@ -10216,6 +10244,7 @@ export default function MenuManagementSection({
                                   {basicEditor && unsavedIds.has(category.id) && <span className="am-unsaved-dot" role="img" aria-label="저장 안 됨" />}
                                   {basicEditor ? <span className="am-tree-count">{categoryItems.length}</span> : <span className={`shrink-0 ${categoryActive ? "text-zinc-300" : "text-zinc-600"}`}>({categoryItems.length})</span>}
                                 </button>
+                                {categoryActive && rowMoveControls}
                                 {categoryCanCollapse && (
                                   <button
                                     type="button"
@@ -10285,6 +10314,7 @@ export default function MenuManagementSection({
                                         {(basicEditor && pendingItemDrafts[item.id]?.name) || item.name}
                                       </span>
                                       {basicEditor && unsavedIds.has(item.id) && <span className="am-unsaved-dot" role="img" aria-label="저장 안 됨" />}
+                                      {basicEditor && item.id === editingItemId && rowMoveControls}
                                       {basicEditor && (
                                         item.is_sold_out ? <span className="am-tag" data-tone="sold">품절</span>
                                           : !item.visible ? <span className="am-tag" data-tone="neutral">숨김</span>
@@ -10304,16 +10334,14 @@ export default function MenuManagementSection({
                 })}
               </div>
             )}
-            <div className={basicEditor ? "am-tree-reorder" : "mt-3 flex items-center justify-end gap-1.5"} data-editor-structure-reorder={basicEditor ? "" : undefined}>
-              {basicEditor && <span className="am-tree-reorder-label">선택한 항목 순서</span>}
+            {!basicEditor && <div className="mt-3 flex items-center justify-end gap-1.5">
               <button
                 type="button"
                 onClick={() => moveSelectedOrder(-1)}
                 disabled={!canMoveSelectedOrderUp}
                 aria-label="위로 이동"
                 title="위로 이동"
-                data-icon-size={basicEditor ? "compact" : undefined}
-                className={basicEditor ? "am-btn am-btn-icon" : "site-button site-button-outline inline-flex items-center justify-center site-button-icon"}
+                className="site-button site-button-outline inline-flex items-center justify-center site-button-icon"
               >
                 <ArrowUp size={16} className="inline-block align-text-bottom" aria-hidden="true" />
               </button>
@@ -10323,12 +10351,11 @@ export default function MenuManagementSection({
                 disabled={!canMoveSelectedOrderDown}
                 aria-label="아래로 이동"
                 title="아래로 이동"
-                data-icon-size={basicEditor ? "compact" : undefined}
-                className={basicEditor ? "am-btn am-btn-icon" : "site-button site-button-outline inline-flex items-center justify-center site-button-icon"}
+                className="site-button site-button-outline inline-flex items-center justify-center site-button-icon"
               >
                 <ArrowDown size={16} className="inline-block align-text-bottom" aria-hidden="true" />
               </button>
-            </div>
+            </div>}
             {basicEditor && pcTabletLayoutSettings && <div className="am-tree-layout">{pcTabletLayoutSettings}</div>}
           </aside>
 
