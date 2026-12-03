@@ -47,7 +47,7 @@ import {
   CafeAStarterCoverTextInput,
 } from "@/components/mypage/menu-editor/CafeAStarterCoverDraftFields";
 import CoverSampleResetButton from "@/components/mypage/menu-editor/CoverSampleResetButton";
-import CoverBackgroundOpacityField from "@/components/mypage/menu-editor/CoverBackgroundOpacityField";
+import CoverBackgroundOpacityField, { CoverBackgroundColorField } from "@/components/mypage/menu-editor/CoverBackgroundOpacityField";
 import MenuEditorSaveFeedback from "@/components/mypage/menu-editor/MenuEditorSaveFeedback";
 import DirtySubmitButton from "@/components/mypage/menu-editor/DirtySubmitButton";
 import FeaturedSlidesEditor, { type FeaturedSlideDraft } from "@/components/mypage/menu-editor/FeaturedSlidesEditor";
@@ -1762,7 +1762,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     }
 
     if (item.key === "cover" && coverTabLabel) {
-      return [{ ...item, label: coverTabLabel }];
+      // Dining (2026-12-03): the step is always called 커버 페이지.
+      return [{ ...item, label: isAubeTable ? "커버 페이지" : coverTabLabel }];
     }
 
     return [item];
@@ -2252,6 +2253,73 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     </form>
   );
 
+  // Dining 커버 페이지 tab (2026-12-03, DiningCover canvas): card 커버 페이지 (bare head switch, title, description) and
+  // card 커버 배경 (image row + 이미지 표시 switch, colour, 배경색 진하기). Same form id, field names and action as before.
+  // The colour and 진하기 stay here only until the Dining design editor takes them over.
+  const diningCoverForm = (
+    <form id="menu-cover-form" action={updateMenuCoverAction} className="am-form">
+      <HiddenMenuId menuId={site.id} />
+      <CoverDraftToggleSection
+        {...coverToggleSectionProps}
+        label="커버 페이지 사용"
+        renewalCard={{
+          title: "커버 페이지",
+          lead: "메뉴판을 열면 맨 처음 보이는 화면이에요. 끄면 손님은 바로 메뉴 페이지부터 봐요.",
+          help: "커버 페이지를 꺼도 입력한 제목·설명·이미지는 지워지지 않아요. 바꾼 내용은 저장을 눌러야 반영돼요.",
+          fields: <>
+            {menuCoverCapabilities.usesCoverTitle && (
+              <AmField htmlFor="editor-cover-title" label="커버 제목" required counter={{ name: "menu_cover_title", initialLength: (site.menu_cover_title ?? "").length, maxLength: MENU_FIELD_LIMITS.menuSites.menuCoverTitle }}>
+                <CafeAStarterCoverTextInput appearance="renewal" id="editor-cover-title" name="menu_cover_title" defaultValue={site.menu_cover_title ?? ""} formId="menu-cover-form" required
+                  maxLength={MENU_FIELD_LIMITS.menuSites.menuCoverTitle} placeholder="예: 오늘의 대표 메뉴" />
+              </AmField>
+            )}
+            {menuCoverCapabilities.usesCoverDescription && (
+              <AmField htmlFor="editor-cover-description" label="커버 설명" required counter={{ name: "menu_cover_description", initialLength: (site.menu_cover_description ?? "").length, maxLength: MENU_FIELD_LIMITS.menuSites.menuCoverDescription }}>
+                <CafeAStarterCoverTextArea appearance="renewal" id="editor-cover-description" name="menu_cover_description" defaultValue={site.menu_cover_description ?? ""} formId="menu-cover-form" required
+                  maxLength={MENU_FIELD_LIMITS.menuSites.menuCoverDescription} placeholder="예: 매장의 대표 메뉴와 추천 구성을 소개해보세요." />
+              </AmField>
+            )}
+          </>,
+        }}
+      >
+        <AmCard title="커버 배경">
+          {menuCoverCapabilities.usesCoverImage && (
+            <ImageUploadField
+              label="커버 이미지"
+              appearance="renewal"
+              editorLayout
+              guidanceInTooltip
+              labelAction={coverMode === "page" ? <AmSwitchField name="cover_image_visible" size="sm" label="이미지 표시" defaultChecked={coverImageVisible} /> : undefined}
+              menuId={site.id}
+              target="site-cover-draft"
+              currentUrl={site.cover_image_url}
+              description="커버 화면에 보여줄 이미지예요. 이미지 표시를 꺼도 등록한 이미지는 지워지지 않아요."
+              fileGuidance="JPG, PNG, WebP · 최대 5MB"
+              optimizationGuidance=""
+              deferredDeleteName="delete_cover_image"
+              draftImageUrlInputName="draft_cover_image_url"
+              draftImagePathInputName="draft_cover_image_path"
+              uploadSuccessMessage="새 커버 이미지는 저장 후 공개 메뉴판에 반영됩니다."
+              deleteConfirmTitle="이 커버 이미지를 삭제할까요?"
+              deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않습니다."
+            />
+          )}
+          <AmField htmlFor="editor-cover-background" label="커버 배경색" help="이미지가 없으면 커버 전체에 보이고, 이미지가 있으면 이미지 위에 겹쳐져요.">
+            <CoverBackgroundColorField id="editor-cover-background" defaultValue={pageSettings.multi_page_cover_background_color} />
+          </AmField>
+          <AmField htmlFor="editor-cover-opacity" label="배경색 진하기" help="이미지 위에 배경색이 겹쳐지는 정도예요." hint="0%는 이미지만, 100%는 배경색만 보여요.">
+            <CoverBackgroundOpacityField renewal id="editor-cover-opacity" defaultValue={pageSettings.multi_page_cover_background_opacity} />
+          </AmField>
+        </AmCard>
+      </CoverDraftToggleSection>
+      <FinalActionRow countChanges cancelLabel="수정 취소" appearance="renewal"
+        leading={<CoverSampleResetButton formId="menu-cover-form" sampleDraft={coverSampleDraft} appearance="renewal" settingLabel="커버 페이지" />}>
+        <SubmitButton tone="renewal" dirtyFormId="menu-cover-form" disabled={isReadOnly} data-editor-save-action>저장</SubmitButton>
+        <FinalSaveFeedback error={finalSaveError} />
+      </FinalActionRow>
+    </form>
+  );
+
   // Basic 공개 설정 tab (2026-12-02, PublishB canvas): 공개 상태 choice + address, and a 공개 전 확인 checklist
   // whose missing items link to the tab that fixes them.
   const checklistTabs = ["basic", null, "menu", "menu", "menu"] as const;
@@ -2304,7 +2372,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
             );
           })}
         </ul>
-        {optionalChecklist.length > 0 && <p className="am-caption">선택 · {optionalChecklist.map((item) => `${item.label} ${item.ok ? "사용 중" : "미사용"}`).join(" · ")}</p>}
+        {optionalChecklist.length > 0 && <p className="am-caption">선택 · {optionalChecklist.map((item) => `${item.label.replace(/ 사용$/, "")} ${item.ok ? "사용 중" : "미사용"}`).join(" · ")}</p>}
         <p className="am-tip"><Info size={18} aria-hidden="true" />메뉴명·가격·영업시간·이벤트·원산지·알레르기 정보와 AI로 만든 문구·번역이 실제 매장 정보와 맞는지 꼭 확인해 주세요.</p>
       </AmCard>
       <FinalActionRow countChanges cancelLabel="수정 취소" appearance="renewal">
@@ -2372,7 +2440,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   const isDisplayEditor = site.template_key === "display_menu_a";
   // Dining (2026-12-03): tabs that match Basic field for field (기본 정보 · 광고 · 다국어 · 공개 설정) use the Basic forms
   // in the renewal shell now; 커버 페이지 · 메뉴판 구성 · 디자인 keep the old layout until their own mockups are approved.
-  const diningSharedTab = isAubeTable && (activeTab === "basic" || activeTab === "advertising" || activeTab === "localization" || activeTab === "publish");
+  const diningSharedTab = isAubeTable && (activeTab === "basic" || activeTab === "cover" || activeTab === "advertising" || activeTab === "localization" || activeTab === "publish");
   const renewedEditorTab = useBasicEditorLayout || isDisplayEditor || diningSharedTab;
   const renewedMenuManagement = useBasicEditorLayout || isDisplayEditor;
   const renewedAdsTab = activeTab === "advertising" && site.template_key !== "display_menu_a";
@@ -3121,7 +3189,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     >
       {renewedFormTab ? (
         <div className={isReadOnly ? "pointer-events-none opacity-60" : undefined} aria-disabled={isReadOnly || undefined}>
-          {activeTab === "basic" ? basicInfoForm : activeTab === "cover" ? basicCoverForm : activeTab === "design" ? isDisplayEditor ? displayDesignForm : basicDesignForm : activeTab === "publish" ? basicPublishForm : activeTab === "localization" ? (
+          {activeTab === "basic" ? basicInfoForm : activeTab === "cover" ? isAubeTable ? diningCoverForm : basicCoverForm : activeTab === "design" ? isDisplayEditor ? displayDesignForm : basicDesignForm : activeTab === "publish" ? basicPublishForm : activeTab === "localization" ? (
             <div className="am-form">
               {accessState?.canUseAi && !accessContext.isOwner ? <p className="am-note">AI 번역은 소유자의 크레딧을 사용해요. 충전은 소유자에게 요청해 주세요.</p>
                 : !accessState?.canUseAi ? <p className="am-warn">서비스 이용 기간이 끝나 AI 번역을 사용할 수 없어요.</p> : null}
