@@ -951,19 +951,12 @@ function LocalizationSectionContent({
     const fullCost = getFullTranslationCreditCost(targetLocales.length);
     const mustSaveLocales = hasLocaleChanges;
     const entityBlocks = (fields: EditableTranslationField[]) => groupFieldsByEntity(fields).map((group) => {
-      const entityType = group.fields[0]?.entityType;
-      const canPartial = entityType === "site" || entityType === "category" || entityType === "item";
-      const pendingKey = `${entityType}:${group.entityId}`;
+      // 2026-12-03: no per-phrase AI button here. A language's AI 번역 fills every empty phrase for one credit, so a
+      // one-credit button per phrase made no sense; phrases are corrected by typing.
       return (
         <div key={group.entityId} className="am-l10n-entity">
           <div className="am-l10n-entity-head">
             <strong>{group.groupLabel}</strong>
-            {canPartial && editLocale && (
-              <button type="button" className="am-ai-link" disabled={Boolean(pendingPartialEntityKey) || localPartialUsage.used >= localPartialUsage.limit}
-                onClick={() => requestPartialTranslation(group.fields)}>
-                {pendingPartialEntityKey === pendingKey ? <><LoadingSpinner className="h-3 w-3" />번역 중…</> : <><Sparkles size={14} aria-hidden="true" />AI 번역 · {AI_FEATURE_CREDIT_COSTS.partial_translation}</>}
-              </button>
-            )}
           </div>
           {group.fields.map((field) => {
             const key = getFieldKey(field);
@@ -1005,7 +998,7 @@ function LocalizationSectionContent({
           <input type="hidden" name="translation_draft" value={JSON.stringify(translationDraftPayload)} />
           {appliedRecoveryJobId ? <input type="hidden" name="translation_recovery_job_id" value={appliedRecoveryJobId} /> : null}
           <AmCard title="언어" data-l10n-languages=""
-            help={<>한국어는 기본 언어예요. 언어를 꺼도 저장된 번역은 지워지지 않아요. AI 번역은 언어 하나당 {AI_FEATURE_CREDIT_COSTS.partial_translation}크레딧이에요(선택한 언어 모두 번역도 언어 수만큼). 항목별 AI 번역도 {AI_FEATURE_CREDIT_COSTS.partial_translation}크레딧이에요. 언어를 새로 고르면 먼저 저장한 뒤 번역할 수 있어요. 빈 칸부터 채우고, 이미 입력한 번역은 바꾸지 않아요.</>}
+            help={<>한국어는 기본 언어예요. 언어를 꺼도 저장된 번역은 지워지지 않아요. AI 번역은 언어 하나당 {AI_FEATURE_CREDIT_COSTS.partial_translation}크레딧이에요(선택한 언어 모두 번역도 언어 수만큼). 번역에 실패한 언어는 크레딧이 차감되지 않고 다시 시도할 수 있어요. 언어를 새로 고르면 먼저 저장한 뒤 번역할 수 있어요. 빈 칸부터 채우고, 이미 입력한 번역은 바꾸지 않아요.</>}
             tools={<button type="button" className="am-btn am-btn-sm site-button-ai" disabled={isTranslationDisabled || mustSaveLocales} onClick={() => void runTranslationDraft({ mode: "all" })}>
               {pendingTranslationRun === "all" ? <><LoadingSpinner className="h-3 w-3" />번역 중…</> : <><Sparkles size={16} aria-hidden="true" />선택한 언어 모두 AI 번역{targetLocales.length > 0 ? ` · ${fullCost}` : ""}</>}
             </button>}>
