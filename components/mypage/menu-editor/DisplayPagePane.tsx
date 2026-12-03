@@ -142,7 +142,7 @@ export default function DisplayPagePane({
           <input id={`display-page-title-${pageId}`} className="am-input" value={title} maxLength={titleMax} required aria-invalid={titleInvalid || undefined}
             placeholder={`${pageLabel} 이름을 입력하세요`} onChange={(event) => onTitleChange(event.target.value)} />
           {titleInvalid ? <p className="am-error">{!title.trim() ? "이름은 필수 입력입니다" : `최대 ${titleMax}자까지 입력 가능합니다`}</p>
-            : <p className="am-caption">순서는 구조에서 ⋮⋮를 끌어서 바꿔요.</p>}
+            : <p className="am-caption">순서는 구조에서 줄 왼쪽의 손잡이(≡)를 끌거나, 아래 ↑↓ 버튼으로 바꿔요.</p>}
         </div>
       </AmCard>
 
