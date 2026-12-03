@@ -2,7 +2,7 @@
 
 import { Info, Sparkles } from "@/app/components/ui/site-icon";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
-import { AmCard, AmEditHead, AmStepTitle } from "@/components/renewal";
+import { AmCard, AmEditHead, AmNotice, AmStepTitle } from "@/components/renewal";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 
 import { getDiningTemplateFeatures } from "@/lib/dining-product-tiers";
@@ -4426,7 +4426,7 @@ function MenuItemForm({
   );
   const renderPriceCard = (body: ReactNode) => basicEditor ? (
     <AmCard title="가격" audience="customer" help="단일 가격은 하나의 가격을, 옵션별 가격은 HOT/ICE나 사이즈처럼 여러 가격을 보여줍니다." data-editor-item-price="">
-      {orderedWithCourse && <p className="am-note">코스 안에서는 이 가격이 손님에게 보이지 않고, 주문은 코스 가격({Number(currentCourse?.course_price).toLocaleString("ko-KR")}원)으로 돼요. 일반 카테고리로 옮기면 이 가격으로 보이고 주문돼요.</p>}
+      {orderedWithCourse && <AmNotice>코스 안에서는 이 가격이 손님에게 보이지 않고, 주문은 코스 가격({Number(currentCourse?.course_price).toLocaleString("ko-KR")}원)으로 돼요. 일반 카테고리로 옮기면 이 가격으로 보이고 주문돼요.</AmNotice>}
       {body}
     </AmCard>
   ) : (
@@ -4923,7 +4923,31 @@ function MenuItemForm({
             ) : null}
           </div>
         )}
-        {usesLegacyCategoryPriceOptionColumns ? (
+        {usesLegacyCategoryPriceOptionColumns && basicEditor ? (
+          // Renewal: option prices only when the category has price columns; otherwise the single price above is all there is.
+          normalizedCategoryPriceOptionLabels.length > 0 ? (
+            <div className="am-field" data-editor-item-option-prices="">
+              <div className="am-label-row"><span className="am-label"><span>옵션별 가격</span>
+                <InfoTooltip label="옵션별 가격 안내">카테고리의 가격 옵션 컬럼마다 가격을 넣어요. 제공하지 않는 옵션은 비워 두세요. 표시용 가격을 넣으면 그 문구가 대신 보여요.</InfoTooltip></span></div>
+              <ol className="am-option-list">
+                {effectiveDraftPriceOptions.map((option, index) => (
+                  <li key={`${option.label}-${index}`} className="am-option-row" data-variant="price">
+                    <span className="am-option-label">{option.label}</span>
+                    <span className="am-input-unit">
+                      <input className="am-input" form={formId} name={`display_price_option_${index}_price`} inputMode="numeric" aria-label={`${option.label} 가격`} defaultValue={option.price} placeholder="6500"
+                        onChange={(event) => updateDraftPriceOption(option.id, { label: option.label, price: event.target.value.replace(/[^0-9]/g, ""), sortOrder: index })} />
+                      <span aria-hidden="true">원</span>
+                    </span>
+                    <input className="am-input" form={formId} name={`display_price_option_${index}_price_label`} aria-label={`${option.label} 표시용 가격`} defaultValue={option.priceLabel} placeholder="표시용 가격 (예: 문의)"
+                      maxLength={MENU_FIELD_LIMITS.menuItemPriceOptions.priceLabel}
+                      onChange={(event) => updateDraftPriceOption(option.id, { label: option.label, priceLabel: event.target.value, sortOrder: index })} />
+                  </li>
+                ))}
+              </ol>
+              {(draftPriceOptionLimitExceeded || optionsPriceInvalid) && <p className="am-error">{draftPriceOptionLimitExceeded ? priceOptionLimitMessage : "옵션 가격을 1개 이상 입력해주세요."}</p>}
+            </div>
+          ) : null
+        ) : usesLegacyCategoryPriceOptionColumns ? (
           <div className="mt-4 rounded-lg bg-zinc-50 p-4">
             <p className="break-keep text-support font-medium leading-relaxed text-zinc-600">
               이 메뉴는 카테고리에 설정된 가격 옵션 열만 사용할 수 있습니다. 옵션명을 바꾸려면 카테고리의 “가격 옵션 열”을 수정해주세요.
@@ -5012,7 +5036,7 @@ function MenuItemForm({
       </>)}
 
       {basicEditor && itemImageSection && <AmCard title="이미지" audience="customer" data-editor-item-media="">
-        {orderedWithCourse && <p className="am-note">코스 안에서는 메뉴 사진이 손님에게 보이지 않아요. 일반 카테고리로 옮기면 보여요.</p>}
+        {orderedWithCourse && <AmNotice>코스 안에서는 메뉴 사진이 손님에게 보이지 않아요. 일반 카테고리로 옮기면 보여요.</AmNotice>}
         {itemImageSection}
       </AmCard>}
       {basicEditor && itemBadgeFields && <AmCard title="배지" audience="customer" data-editor-item-badge-card="">

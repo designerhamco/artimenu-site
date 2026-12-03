@@ -114,7 +114,14 @@
   --ui-action-hover: #24282f;
   --ui-action-pressed: #4b515b;
   --ui-action-soft-pressed: #e2e5e9;
-  --ui-notice-surface: #fff8d6;
+  /* Notice boxes (2026-12-03, NoticeSystem canvas A): faint state tint + matching Remix Line icon, dark-gray copy. */
+  --ui-notice-surface: #f3f5f8;
+  --ui-notice-info-surface: #f3f5f8;
+  --ui-notice-warning-surface: #fff4e5;
+  --ui-notice-error-surface: #fdeeee;
+  --ui-notice-success-surface: #ecf8f0;
+  --ui-notice-ink: #33373e;
+  --ui-notice-radius: 12px;
   /* Soft status chips (2026-12-01): tinted fill + readable ink; only visibility states add a dot. */
   --ui-chip-neutral: #f0f1f3;
   --ui-chip-neutral-ink: #33373e;
@@ -895,32 +902,37 @@ textarea.site-field,
  */
 .site-notice {
   border: 0;
-  border-radius: .375rem;
-  background: var(--ui-notice-surface);
-  color: var(--ui-text);
+  border-radius: var(--ui-notice-radius);
+  padding: 14px 16px 14px 44px;
+  background: var(--ui-notice-info-surface) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23686e78%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16M11 7h2v2h-2zm0 4h2v6h-2z%22/%3E%3C/svg%3E") no-repeat 16px calc(14px + .8em - 9px) / 18px 18px;
+  color: var(--ui-notice-ink);
   font-size: var(--type-body-size);
   font-weight: var(--font-weight-medium);
   line-height: 1.6;
 }
 
 .site-notice-success {
-  background: var(--ui-notice-surface);
-  color: var(--ui-text);
+  background-color: var(--ui-notice-success-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%2316a34a%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16m-.997-4L6.76 11.757l1.414-1.414l2.829 2.829l5.656-5.657l1.415 1.414z%22/%3E%3C/svg%3E");
+  color: var(--ui-notice-ink);
 }
 
 .site-notice-warning {
-  background: var(--ui-notice-surface);
-  color: var(--ui-text);
+  background-color: var(--ui-notice-warning-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23e08a00%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16m-1-5h2v2h-2zm0-8h2v6h-2z%22/%3E%3C/svg%3E");
+  color: var(--ui-notice-ink);
 }
 
 .site-notice-error {
-  background: var(--ui-notice-surface);
-  color: var(--ui-text);
+  background-color: var(--ui-notice-error-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23c41010%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16m0-9.414l2.828-2.829l1.415 1.415L13.414 12l2.829 2.828l-1.415 1.415L12 13.414l-2.828 2.829l-1.415-1.415L10.586 12L7.757 9.172l1.415-1.415z%22/%3E%3C/svg%3E");
+  color: var(--ui-notice-ink);
 }
 
 .site-notice-info {
-  background: var(--ui-notice-surface);
-  color: var(--ui-text);
+  background-color: var(--ui-notice-info-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23686e78%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16M11 7h2v2h-2zm0 4h2v6h-2z%22/%3E%3C/svg%3E");
+  color: var(--ui-notice-ink);
 }
 
 .site-notice :is(strong, [data-notice-important]) { color: var(--ui-danger); }
