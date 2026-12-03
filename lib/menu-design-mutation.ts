@@ -28,6 +28,11 @@ export function buildMenuDesignMutation(input:{settings:unknown;pageSettings:unk
 export function buildMenuDesignReset(templateKey: string, savedSettings: unknown, savedPageSettings: unknown) {
   const settings = menuSurfaceRecord(savedSettings);
   const pageSettings = withMenuSurfaceSettings(savedPageSettings, savedSettings, templateKey, {});
+  // Dining 커버 배경색 진하기 belongs to the design editor (2026-12-03): restore the starter value with the colours.
+  if (isAubeTableTemplate(templateKey)) {
+    const designId = menuSurfaceRecord(savedSettings).menu_design_id;
+    pageSettings.multi_page_cover_background_opacity = getDefaultDesignReview(typeof designId === "string" ? designId : undefined, templateKey) ? 90 : 75;
+  }
 
   delete settings.badge_styles;
   delete settings.typography;

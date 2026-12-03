@@ -2952,7 +2952,7 @@ export async function updateDesignSettingsAction(formData: FormData) {
   const previewDraft = serializePreviewDesign(readPreviewDesign(getString(formData, "basic_design_draft")));
   const isBasicEditor = formData.get("basic_design_editor") === "1";
   const resetDesign = isBasicEditor && formData.get("basic_design_reset") === "1";
-  if ((previewDraft || isBasicEditor) && !isTemplateSupportedForService(menuSite.template_key, "basic") && menuSite.template_key !== "display_menu_a") {
+  if ((previewDraft || isBasicEditor) && !isTemplateSupportedForService(menuSite.template_key, "basic") && menuSite.template_key !== "display_menu_a" && !isAubeTableTemplate(menuSite.template_key)) {
     redirectToTabEditWithError(menuId, "design", "이 메뉴판은 디자인 편집을 지원하지 않습니다.");
   }
   const fail = (message: string): never => {
@@ -3582,10 +3582,11 @@ export async function updateMenuCoverAction(formData: FormData) {
       ? getBoolean(formData, "menu_cover_visible_mobile")
       : currentSettings.menu_cover_visible_mobile,
   };
-  const coverBackgroundColor = isAubeTable
+  // Dining 커버 배경색·진하기 moved to the design editor (2026-12-03): a cover form without them keeps the saved values.
+  const coverBackgroundColor = isAubeTable && formData.has("multi_page_cover_background_color")
     ? normalizeAubeTableCoverBackgroundColor(getString(formData, "multi_page_cover_background_color"))
     : currentSettings.multi_page_cover_background_color;
-  const coverBackgroundOpacity = isAubeTable
+  const coverBackgroundOpacity = isAubeTable && formData.has("multi_page_cover_background_opacity")
     ? normalizeAubeTableCoverBackgroundOpacity(getString(formData, "multi_page_cover_background_opacity"))
     : currentSettings.multi_page_cover_background_opacity;
   const supportsCoverImageVisibility = menuCoverCapabilities.usesCoverImage && menuCoverCapabilities.coverMode === "page";

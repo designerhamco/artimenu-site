@@ -10,6 +10,7 @@ import { getCustomBadgeStyles, mergeBadgeStyles } from "./template-badge-styles"
 import { DEFAULT_TIME_SALE_BADGE_BACKGROUND_COLOR, getTemplateTimeSaleBadgeTextColor } from "./menu-time-sales";
 import { readPreviewChipColors, type PreviewChipColors } from "./menu-preview-chip-colors";
 import { getDiningTextColorDefaults, normalizeMenuTextColors, resolvedMenuTextColors, type MenuTextColors } from "./menu-text-colors";
+import { normalizeAubeTableCoverBackgroundOpacity } from "./aube-table";
 import { MOCHA_FOREST_PANEL_COLORS } from "./mocha-forest-panels";
 import { MENU_DECORATION_LINES, nativeMenuDecorationVisible, normalizeMenuDecorations, readMenuDecorations, supportsMenuDecorations, type MenuDecorationLine, type MenuDecorations } from "./menu-decorations";
 import { getMenuPatternBands, supportsMenuPatternBands } from "./menu-pattern-bands";
@@ -26,6 +27,8 @@ export type PreviewDesign = {
   pageBackground?: string;
   auxiliaryBackground?: string;
   coverBackground?: string;
+  /** Dining design editor (2026-12-03): 커버 배경색 진하기, moved from the 커버 페이지 tab (0–100). */
+  coverBackgroundOpacity?: number;
   sidebarBackground?: string;
   coverDescriptionColor?: string;
   representativeAlignment?: RepresentativeAlignment;
@@ -51,6 +54,7 @@ export function readPreviewDesign(raw: unknown): PreviewDesign {
   for (const key of ["pageBackground", "auxiliaryBackground", "coverBackground", "sidebarBackground", "coverDescriptionColor"] as const) {
     const color = normalizeBackgroundColor(source[key]); if (color) result[key] = color;
   }
+  if (typeof source.coverBackgroundOpacity === "number" && Number.isInteger(source.coverBackgroundOpacity) && source.coverBackgroundOpacity >= 0 && source.coverBackgroundOpacity <= 100) result.coverBackgroundOpacity = source.coverBackgroundOpacity;
   if (REPRESENTATIVE_ALIGNMENTS.includes(source.representativeAlignment as RepresentativeAlignment)) result.representativeAlignment = source.representativeAlignment as RepresentativeAlignment;
   const fonts = record(source.fonts);
   const shared = record(source.fontFamily), family: Omit<PreviewFontChoice, "color"> = {};
@@ -113,6 +117,7 @@ export function previewDesignDefaults(data: MenuPageData) {
     })) as Record<PreviewFontGroup, Required<PreviewFontChoice>>,
     colors: { page, auxiliary: backgrounds.auxiliary ?? (key === "cafe_mocha_forest_a" ? MOCHA_FOREST_PANEL_COLORS.brown : key === "cafe_round_focus_a" ? page : null),
       cover: normalizeBackgroundColor(data.pageSettings.multi_page_cover_background_color) ?? "#FFFFFF",
+      coverOpacity: normalizeAubeTableCoverBackgroundOpacity(data.pageSettings.multi_page_cover_background_opacity),
       sidebar: backgrounds.sidebar ?? (neutral ? "#F4F5F3" : "#401E24"),
       coverDescription: normalizeBackgroundColor(record(record(data.menuSite.page_settings).design).coverDescriptionColor) ?? (neutral ? "#606561" : "#FFFFFF") },
     ...(resolveMenuPatternBands(key, data.menuSite.settings, data.menuSite.page_settings, data.pagePresentation) ? { patternBandsAvailable: true } : {}),
@@ -178,6 +183,7 @@ export function applyPreviewDesign(source: MenuPageData, value: unknown, album: 
   if (overrides.auxiliaryBackground) design.auxiliaryBackgroundColor = overrides.auxiliaryBackground;
   if (overrides.sidebarBackground) design.sidebarBackgroundColor = overrides.sidebarBackground;
   if (overrides.coverBackground) { data.pageSettings.multi_page_cover_background_color = overrides.coverBackground; page.multi_page_cover_background_color = overrides.coverBackground; }
+  if (overrides.coverBackgroundOpacity !== undefined) { data.pageSettings.multi_page_cover_background_opacity = overrides.coverBackgroundOpacity; page.multi_page_cover_background_opacity = overrides.coverBackgroundOpacity; }
   const typography = mergeTypographySettings(data.menuSite.template_key, getCustomTypographySettings(data.menuSite.settings, data.menuSite.page_settings));
   const roles = overrides.fontFamily ? withCommonTypographyFonts(typography.typography_roles) : typography.typography_roles;
   if (overrides.fontFamily) {

@@ -5,6 +5,7 @@ import { readPreviewChipColors } from "./menu-preview-chip-colors";
 import { resolvedMenuTextColors } from "./menu-text-colors";
 import { getSafeEnglishFontValueForTemplate } from "./font-options";
 import { supportsMenuDecorations } from "./menu-decorations";
+import { isAubeTableTemplate } from "./aube-table";
 
 /** Use the same settings for the editable preview and its final save. */
 export function applyBasicEditorPreviewDesign(pageSettings: unknown, settings: unknown, templateKey: string, raw: unknown, album: boolean) {
@@ -19,7 +20,21 @@ export function applyBasicEditorPreviewDesign(pageSettings: unknown, settings: u
     if (draft.fontSizeScale) design.fontSizeScale = draft.fontSizeScale;
     return Object.keys(design).length ? { ...page, design } : page;
   }
-  if (draft.pageBackground || draft.auxiliaryBackground || draft.representativeAlignment) {
+  const dining = isAubeTableTemplate(templateKey);
+  if (dining && (draft.pageBackground || draft.coverBackground || draft.sidebarBackground || draft.coverDescriptionColor)) {
+    // Dining design editor (2026-12-03): the same surface keys as the old Dining 디자인 form.
+    const saved = readMenuSurfaceSettings(page);
+    page = withMenuSurfaceSettings(page, settings, templateKey, {
+      ...saved,
+      ...(draft.pageBackground && { pageBackground: draft.pageBackground }),
+      ...(draft.coverBackground && { coverBackground: draft.coverBackground }),
+      ...(draft.sidebarBackground && { sidebarBackground: draft.sidebarBackground }),
+      ...(draft.coverDescriptionColor && { coverDescriptionColor: draft.coverDescriptionColor }),
+    });
+  }
+  // 커버 배경색 진하기 moved here from the 커버 페이지 tab; same key as before.
+  if (dining && draft.coverBackgroundOpacity !== undefined) page = { ...page, multi_page_cover_background_opacity: draft.coverBackgroundOpacity };
+  if (!dining && (draft.pageBackground || draft.auxiliaryBackground || draft.representativeAlignment)) {
     page = withMenuSurfaceSettings(page, settings, templateKey, {
       ...readMenuSurfaceSettings(page),
       ...(draft.pageBackground && { pageBackground: draft.pageBackground }),
@@ -36,10 +51,18 @@ export function applyBasicEditorPreviewDesign(pageSettings: unknown, settings: u
     if (draft.fontFamily.en) design.englishFont = getSafeEnglishFontValueForTemplate(templateKey, draft.fontFamily.en);
   }
   if (draft.textColors) {
-    design.textColors = { ...resolvedMenuTextColors(page, false), ...draft.textColors };
+    design.textColors = { ...resolvedMenuTextColors(page, dining), ...draft.textColors };
     design.textColorGroupsVersion = 2;
+    if (dining) {
+      // Same independent Dining groups as the preview (version 3): obsolete sectionDescription is dropped.
+      design.diningTextColorGroupsVersion = 3;
+      const colors = design.textColors as Record<string, unknown>;
+      delete colors.sectionDescription;
+      if (!draft.textColors.supporting) delete colors.supporting;
+      if (!draft.textColors.price) delete colors.price;
+    }
   }
-  if (draft.chipColors) {
+  if (draft.chipColors && !dining) {
     design.chipColors = { ...readPreviewChipColors(design.chipColors), ...draft.chipColors };
   }
   if (draft.imageRadii || draft.chipShape || (album && draft.albumImageRatio)) {

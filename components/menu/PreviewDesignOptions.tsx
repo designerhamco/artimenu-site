@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ALBUM_IMAGE_RATIOS, withUnifiedAppearanceRadius } from "@/lib/menu-appearance";
 import type { PreviewRenderedDesign } from "@/lib/menu-preview-rendered-design";
 import { KOREAN_FONT_OPTIONS, getAvailableEnglishFontsForTemplate, getEnglishFontOption, getKoreanFontOption } from "@/lib/font-options";
@@ -14,7 +14,7 @@ import ImageRadiusSelect from "./ImageRadiusSelect";
 import PreviewColorPicker from "./PreviewColorPicker";
 import styles from "./PreviewDesignOptions.module.css";
 
-export default function PreviewDesignOptions({ value, defaults, renderedDesign, templateKey, album, dining, disabled, alignmentDisabled = false, onChange, children, resetLabel = "디자인 초기화", savedFallback = false }: {
+export default function PreviewDesignOptions({ value, defaults, renderedDesign, templateKey, album, dining, disabled, alignmentDisabled = false, onChange, children, resetLabel = "디자인 초기화", savedFallback = false, coverOpacity = false }: {
   value: PreviewDesign;
   defaults: PreviewDesignDefaults;
   renderedDesign?: PreviewRenderedDesign;
@@ -27,6 +27,8 @@ export default function PreviewDesignOptions({ value, defaults, renderedDesign, 
   children?: ReactNode;
   resetLabel?: string;
   savedFallback?: boolean;
+  /** Saved Dining design editor only: 커버 배경색 진하기 lives here instead of the 커버 페이지 tab. */
+  coverOpacity?: boolean;
 }) {
   const set = (patch: Partial<PreviewDesign>) => onChange({ ...value, ...patch });
   const textColor = (group: MenuTextColorGroup, color?: string) => set({
@@ -54,7 +56,10 @@ export default function PreviewDesignOptions({ value, defaults, renderedDesign, 
         <PreviewColorPicker savedFallback={savedFallback} label="커버 배경색" value={value.coverBackground} defaultColor={defaults.colors.cover} onChange={coverBackground => set({ coverBackground })} disabled={disabled} />
         {templateKey.endsWith("_b") ? <PreviewColorPicker savedFallback={savedFallback} label="좌측 메뉴열 배경색" value={value.sidebarBackground} defaultColor={defaults.colors.sidebar} onChange={sidebarBackground => set({ sidebarBackground })} disabled={disabled} /> : null}
       </> : <PreviewColorPicker savedFallback={savedFallback} label="보조 배경색" value={value.auxiliaryBackground} defaultColor={defaults.colors.auxiliary} onChange={auxiliaryBackground => set({ auxiliaryBackground })} disabled={disabled} />}
-    </div></fieldset>
+    </div>
+      {dining && coverOpacity ? <CoverOpacityRange key={value.coverBackgroundOpacity ?? defaults.colors.coverOpacity} value={value.coverBackgroundOpacity ?? defaults.colors.coverOpacity} disabled={disabled}
+        onCommit={coverBackgroundOpacity => set({ coverBackgroundOpacity })} /> : null}
+    </fieldset>
     <fieldset data-preview-common-fonts><legend className={styles.legend}>공통 서체</legend><div className={styles.backgrounds}>
       <div className={styles.option}><span>한글 서체</span><FontSelect label="공통 한글 서체" script="ko" options={KOREAN_FONT_OPTIONS} defaultOption={getKoreanFontOption(defaults.fontFamily.ko)!} value={value.fontFamily?.ko ?? ""} disabled={disabled} className={styles.select} size="sm" defaultLabel="기본값" onChange={ko => set({fontFamily:{...value.fontFamily,ko:ko || undefined}})} /></div>
       <div className={styles.option}><span>영문 서체</span><FontSelect label="공통 영문 서체" script="en" options={getAvailableEnglishFontsForTemplate(templateKey)} defaultOption={getEnglishFontOption(defaults.fontFamily.en)!} value={value.fontFamily?.en ?? ""} disabled={disabled} className={styles.select} size="sm" defaultLabel="기본값" onChange={en => set({fontFamily:{...value.fontFamily,en:en || undefined}})} /></div>
@@ -91,4 +96,19 @@ export default function PreviewDesignOptions({ value, defaults, renderedDesign, 
     </fieldset>
     {children}
   </div>;
+}
+
+/** Dining 커버 배경색 진하기 (2026-12-03, moved from the 커버 페이지 tab). The frame reloads on each draft change,
+ * so the value is committed when the drag or key press ends, not on every step. */
+function CoverOpacityRange({ value, disabled, onCommit }: { value: number; disabled: boolean; onCommit: (value: number) => void }) {
+  const [current, setCurrent] = useState(value);
+  const commit = () => { if (current !== value) onCommit(current); };
+  return <label className={`${styles.option} ${styles.range}`} data-preview-cover-opacity>
+    <span>커버 배경색 진하기<InfoTooltip layer="preview" label="커버 배경색 진하기 안내">커버 이미지 위에 배경색이 겹쳐지는 정도예요. 0%는 이미지만, 100%는 배경색만 보여요.</InfoTooltip></span>
+    <span className={styles.rangeRow}>
+      <input type="range" min={0} max={100} step={1} value={current} disabled={disabled} aria-label="커버 배경색 진하기"
+        onChange={event => setCurrent(Number(event.target.value))} onPointerUp={commit} onKeyUp={commit} onBlur={commit} />
+      <output className="tabular-nums">{current}%</output>
+    </span>
+  </label>;
 }
