@@ -1320,3 +1320,14 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-tree-page-children, .am .am-tree-page-children .am-tree-items { grid-template-columns: minmax(0, 1fr); }
 .am .am-tree-page-children .am-tree-row { min-width: 0; }
 .am [data-am-category-price-option-labels] .am-option-row { grid-template-columns: minmax(0, 1fr) auto; }
+/* Option prices (Dining / Display category price columns) in the renewal item price card */
+.am .am-option-row[data-variant="price"] { grid-template-columns: minmax(56px, auto) minmax(0, 1fr) minmax(0, 1fr); }
+.am .am-option-label { font-size: 14px; font-weight: 600; color: var(--am-ink-2); }
+@media (width < 40rem) { .am .am-option-row[data-variant="price"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .am .am-option-row[data-variant="price"] .am-option-label { grid-column: 1 / -1; } }
+
+/* ---------- Notice box (2026-12-03, NoticeSystem canvas A) ---------- */
+.am .am-notice { margin: 0; padding: 14px 16px 14px 44px; border-radius: 12px; background: #f3f5f8 url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23686e78%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16M11 7h2v2h-2zm0 4h2v6h-2z%22/%3E%3C/svg%3E") no-repeat 16px 16px / 18px 18px; color: var(--am-ink-2); font-size: 14px; line-height: 1.55; }
+.am .am-notice[data-tone="warning"] { background-color: #fff4e5; background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23e08a00%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16m-1-5h2v2h-2zm0-8h2v6h-2z%22/%3E%3C/svg%3E"); }
+.am .am-notice[data-tone="error"] { background-color: #fdeeee; background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23c41010%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16m0-9.414l2.828-2.829l1.415 1.415L13.414 12l2.829 2.828l-1.415 1.415L12 13.414l-2.828 2.829l-1.415-1.415L10.586 12L7.757 9.172l1.415-1.415z%22/%3E%3C/svg%3E"); }
+.am .am-notice[data-tone="success"] { background-color: #ecf8f0; background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%2316a34a%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16m-.997-4L6.76 11.757l1.414-1.414l2.829 2.829l5.656-5.657l1.415 1.414z%22/%3E%3C/svg%3E"); }
+.am .am-notice strong { font-weight: 600; color: var(--am-ink); }

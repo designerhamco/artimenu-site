@@ -239,7 +239,7 @@
 .site-record { border-bottom: 1px solid var(--site-divider); padding-block: 1.5rem; }
 .site-record-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .site-record-details > div { min-width: 0; }
-.site-supporting-note { border: 0; border-radius: .375rem; padding: .75rem 1rem; background: var(--ui-notice-surface); color: var(--ui-text); font-size: var(--type-body-sm-size); font-weight: var(--font-weight-medium); line-height: 1.6; }
+.site-supporting-note { border: 0; border-radius: var(--ui-notice-radius); padding: .75rem 1rem; background: var(--ui-notice-surface); color: var(--ui-text); font-size: var(--type-body-sm-size); font-weight: var(--font-weight-medium); line-height: 1.6; }
 .site-empty-state { border: 0; background: transparent; }
 .site-detail-section { border-top: 1px solid var(--site-divider); padding-top: 1.5rem; }
 .site-account-layout { display: grid; gap: var(--site-space-group); align-items: start; }

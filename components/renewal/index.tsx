@@ -23,6 +23,11 @@ export function AmAudienceTag({ audience }: { audience: AmAudience }) {
   return <AmTag tone={audience}>{audience === "customer" ? "손님에게 보여요" : "나만 보여요"}</AmTag>;
 }
 
+/** Notice box (2026-12-03, NoticeSystem canvas A): faint state tint + matching icon; same look as the site's `site-notice`. */
+export function AmNotice({ tone = "info", children, role }: { tone?: "info" | "warning" | "error" | "success"; children: ReactNode; role?: "status" | "alert" | "note" }) {
+  return <div className="am-notice" data-tone={tone} role={role}>{children}</div>;
+}
+
 export function AmStatus({ tone, children }: { tone: "live" | "draft" | "neutral"; children: ReactNode }) {
   return <span className="am-status" data-tone={tone}>{children}</span>;
 }
