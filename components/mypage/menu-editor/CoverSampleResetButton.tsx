@@ -14,6 +14,10 @@ export type CoverSampleDraft = {
   coverImagePath?: string | null;
   featuredItemEnabled: boolean;
   featuredItemId?: string | null;
+  /** Dining cover (2026-12-03): the sample also restores these. */
+  coverBackgroundColor?: string;
+  coverBackgroundOpacity?: number;
+  coverImageVisible?: boolean;
   featuredSlides?: Array<{
     id: string;
     imageUrl: string | null;
@@ -64,7 +68,7 @@ export default function CoverSampleResetButton({ formId, sampleDraft, representa
     );
 
     toast.success(`${settingLabel} 샘플을 임시 반영했어요.`, {
-      description: `${settingLabel} 저장을 누르면 적용돼요.`,
+      description: appearance === "renewal" ? "아래 저장을 누르면 적용돼요." : `${settingLabel} 저장을 누르면 적용돼요.`,
     });
     setOpen(false);
   }
@@ -98,7 +102,7 @@ export default function CoverSampleResetButton({ formId, sampleDraft, representa
             <p className="site-dialog-description mt-3 break-keep font-semibold leading-relaxed">
               {representativeArea
                 ? "대표 영역 설정과 등록된 이미지·상품이 템플릿 샘플로 바뀝니다. 대표 영역 저장을 눌러야 적용돼요."
-                : "커버 이미지 설정이 템플릿 샘플로 바뀝니다. 커버 이미지 저장을 눌러야 적용돼요."}
+                : `${settingLabel} 설정이 템플릿 샘플로 바뀝니다. 저장을 눌러야 적용돼요.`}
             </p>
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button

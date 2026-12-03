@@ -47,7 +47,7 @@ import {
   CafeAStarterCoverTextInput,
 } from "@/components/mypage/menu-editor/CafeAStarterCoverDraftFields";
 import CoverSampleResetButton from "@/components/mypage/menu-editor/CoverSampleResetButton";
-import CoverBackgroundOpacityField, { CoverBackgroundColorField } from "@/components/mypage/menu-editor/CoverBackgroundOpacityField";
+import CoverBackgroundOpacityField, { CoverBackgroundColorField, CoverImageVisibleSwitch } from "@/components/mypage/menu-editor/CoverBackgroundOpacityField";
 import MenuEditorSaveFeedback from "@/components/mypage/menu-editor/MenuEditorSaveFeedback";
 import DirtySubmitButton from "@/components/mypage/menu-editor/DirtySubmitButton";
 import FeaturedSlidesEditor, { type FeaturedSlideDraft } from "@/components/mypage/menu-editor/FeaturedSlidesEditor";
@@ -73,7 +73,7 @@ import AboutDraftSections, { EventDraftSections } from "@/components/mypage/menu
 import { MENU_FIELD_LIMITS } from "@/lib/menu-limits";
 import { getTemplateContentLimits } from "@/lib/template-content-limits";
 import type { AiCreditBalance } from "@/lib/ai-credits";
-import { getFirstCompleteStarterFeaturedSlide, getStarterPreset, resolveStarterFeaturedSlides } from "@/lib/menu-starter-presets";
+import { getFirstCompleteStarterFeaturedSlide, getStarterPageSettings, getStarterPreset, resolveStarterFeaturedSlides } from "@/lib/menu-starter-presets";
 import CoverDraftToggleSection from "@/components/mypage/menu-editor/CoverDraftToggleSection";
 import CoverDeviceVisibilityFields from "@/components/mypage/menu-editor/CoverDeviceVisibilityFields";
 import {
@@ -1703,6 +1703,10 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
           : null,
         featuredItemEnabled: Boolean(canUseFeaturedItemCover && sampleFeaturedItem),
         featuredItemId: canUseFeaturedItemCover ? sampleFeaturedItem?.id ?? null : null,
+        ...(isAubeTable ? (() => {
+          const starterPage = getStarterPageSettings(menuManagementStarterPreset) as { multi_page_cover_background_color?: string; multi_page_cover_background_opacity?: number; cover_image_visible?: boolean };
+          return { coverBackgroundColor: starterPage.multi_page_cover_background_color, coverBackgroundOpacity: starterPage.multi_page_cover_background_opacity, coverImageVisible: starterPage.cover_image_visible !== false };
+        })() : {}),
         featuredSlides:
           canUseFeaturedSlides
             ? sampleFeaturedSlideDrafts.length > 0
@@ -2289,7 +2293,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
               appearance="renewal"
               editorLayout
               guidanceInTooltip
-              labelAction={coverMode === "page" ? <AmSwitchField name="cover_image_visible" size="sm" label="이미지 표시" defaultChecked={coverImageVisible} /> : undefined}
+              labelAction={coverMode === "page" ? <CoverImageVisibleSwitch defaultChecked={coverImageVisible} /> : undefined}
               menuId={site.id}
               target="site-cover-draft"
               currentUrl={site.cover_image_url}
@@ -2304,8 +2308,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
               deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않습니다."
             />
           )}
-          <AmField htmlFor="editor-cover-background" label="커버 배경색" help="이미지가 없으면 커버 전체에 보이고, 이미지가 있으면 이미지 위에 겹쳐져요.">
-            <CoverBackgroundColorField id="editor-cover-background" defaultValue={pageSettings.multi_page_cover_background_color} />
+          <AmField label="커버 배경색" help="이미지가 없으면 커버 전체에 보이고, 이미지가 있으면 이미지 위에 겹쳐져요.">
+            <CoverBackgroundColorField defaultValue={pageSettings.multi_page_cover_background_color} />
           </AmField>
           <AmField htmlFor="editor-cover-opacity" label="배경색 진하기" help="이미지 위에 배경색이 겹쳐지는 정도예요." hint="0%는 이미지만, 100%는 배경색만 보여요.">
             <CoverBackgroundOpacityField renewal id="editor-cover-opacity" defaultValue={pageSettings.multi_page_cover_background_opacity} />
