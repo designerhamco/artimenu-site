@@ -12,7 +12,7 @@ import { RadioGroup, RadioGroupItem } from "@/app/components/ui/radio-group";
 import { Minus, Plus, ShoppingCart, Trash2 } from "@/app/components/ui/site-icon";
 import type { PostpayOrderCatalogItem } from "@/components/public-menu/order-call/types";
 import type { ManualOrderActions, ManualOrderCategory } from "@/lib/manual-order";
-import { getApplicableOrderCustomization, isOrderCustomizationValid, ORDER_LINE_REQUEST_LIMIT } from "@/lib/menu-order-customization";
+import { getApplicableOrderCustomization, getApplicableOrderOptionGroups, isOrderCustomizationValid, resolveOrderOptionChoices, ORDER_LINE_REQUEST_LIMIT } from "@/lib/menu-order-customization";
 import { normalizeOrderPhone } from "@/lib/order-session-policy";
 import { POSTPAY_ORDER_MAX_LINES, POSTPAY_ORDER_MAX_LINE_UNITS, POSTPAY_ORDER_MAX_TOTAL_UNITS, type PostpayOrderLineInput } from "@/lib/postpay-order-payload";
 
@@ -40,6 +40,7 @@ function ItemDialog({ item, remaining, close, add, restoreFocus }: {
   const [selected, setSelected] = useState<string[]>([]);
   const [productOption, setProductOption] = useState("");
   const [request, setRequest] = useState("");
+  const [choiceIds, setChoiceIds] = useState<string[]>([]);
   const fieldId = useId();
   const groupsValid = item.optionGroups.every(group => {
     const count = group.values.filter(value => selected.includes(value.id)).length;
@@ -48,9 +49,12 @@ function ItemDialog({ item, remaining, close, add, restoreFocus }: {
   const chosen = item.optionGroups.flatMap(group => group.values.filter(value => selected.includes(value.id)));
   const priceColumn = chosen.find(value => value.priceColumnId)?.priceColumnId;
   const config = getApplicableOrderCustomization(item.customization, priceColumn);
-  const unitPrice = item.price + chosen.reduce((sum, value) => sum + value.priceDelta, 0);
+  const choiceGroups = getApplicableOrderOptionGroups(item.customization, priceColumn);
+  const applicableChoiceIds = choiceIds.filter(id => choiceGroups.some(group => group.choices.some(choice => choice.id === id)));
+  const picked = resolveOrderOptionChoices(choiceGroups, applicableChoiceIds);
+  const unitPrice = item.price + chosen.reduce((sum, value) => sum + value.priceDelta, 0) + (picked?.price ?? 0);
   const trimmed = request.trim();
-  const valid = groupsValid && isOrderCustomizationValid(config, productOption || null, trimmed || null);
+  const valid = groupsValid && Boolean(picked) && isOrderCustomizationValid(config, productOption || null, trimmed || null);
 
   function replaceGroup(groupIds: string[], current: string) {
     const newPriceColumn = item.optionGroups.flatMap(group => group.values).find(value => value.id === current)?.priceColumnId;
@@ -73,10 +77,11 @@ function ItemDialog({ item, remaining, close, add, restoreFocus }: {
           if (!valid || remaining < quantity) return;
           add({
             id: crypto.randomUUID(), name: item.name, unitPrice,
-            labels: [...chosen.map(option => option.name), `${productOption}${trimmed ? `${productOption ? " " : ""}(${trimmed})` : ""}`].filter(Boolean),
+            labels: [...chosen.map(option => option.name), ...(picked?.lines ?? []).map(line => line.choice + (line.price > 0 ? ` (+${won(line.price)})` : "")), `${productOption}${trimmed ? `${productOption ? " " : ""}(${trimmed})` : ""}`].filter(Boolean),
             input: {
               ...(item.id.startsWith("course:") ? { menuCategoryId: item.id.slice(7) } : { menuItemId: item.id }),
               quantity, optionValueIds: selected, productOption: productOption || null, lineRequest: trimmed || null,
+              ...(applicableChoiceIds.length ? { optionChoiceIds: applicableChoiceIds } : {}),
             },
           });
         }}>
@@ -105,6 +110,32 @@ function ItemDialog({ item, remaining, close, add, restoreFocus }: {
                   <Checkbox checked={selected.includes(value.id)} disabled={!selected.includes(value.id) && chosenIds.length >= group.maxSelections}
                     onCheckedChange={checked => setSelected(previous => checked === true ? [...previous, value.id] : previous.filter(id => id !== value.id))} />
                   {value.name}{value.delta !== 0 && ` (${value.delta > 0 ? "+" : ""}${won(value.delta)})`}
+                </label>)}
+              </fieldset>
+            );
+          })}
+          {choiceGroups.map(group => {
+            const groupChoiceIds = group.choices.map(choice => choice.id);
+            const chosenIds = applicableChoiceIds.filter(id => groupChoiceIds.includes(id));
+            const title = group.name + (group.required ? " (필수)" : " (선택)");
+            return group.max === 1 ? (
+              <div key={group.id} className="site-field-stack">
+                <p id={fieldId + group.id} className="type-label">{title}</p>
+                <RadioGroup aria-labelledby={fieldId + group.id} value={chosenIds[0] ?? "none"}
+                  onValueChange={value => setChoiceIds(previous => [...previous.filter(id => !groupChoiceIds.includes(id)), ...(value === "none" ? [] : [value])])}>
+                  {!group.required && <label className="site-action-row type-body-sm"><RadioGroupItem value="none" /> 선택 안 함</label>}
+                  {group.choices.map(choice => <label key={choice.id} className="site-action-row type-body-sm">
+                    <RadioGroupItem value={choice.id} /> {choice.name}{choice.price > 0 && ` (+${won(choice.price)})`}
+                  </label>)}
+                </RadioGroup>
+              </div>
+            ) : (
+              <fieldset key={group.id} className="site-field-stack min-w-0">
+                <legend className="type-label">{title} · 최대 {group.max}개</legend>
+                {group.choices.map(choice => <label key={choice.id} className="site-action-row type-body-sm">
+                  <Checkbox checked={chosenIds.includes(choice.id)} disabled={!chosenIds.includes(choice.id) && chosenIds.length >= group.max}
+                    onCheckedChange={checked => setChoiceIds(previous => checked === true ? [...previous, choice.id] : previous.filter(id => id !== choice.id))} />
+                  {choice.name}{choice.price > 0 && ` (+${won(choice.price)})`}
                 </label>)}
               </fieldset>
             );

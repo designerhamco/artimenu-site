@@ -531,6 +531,27 @@ function copyCategoryPriceColumnDrafts(columns: readonly Partial<CategoryPriceCo
 
 function copyScopedItemOptions(item: MenuItem, draft: ItemBasicDraft | undefined, columnIds: ReadonlyMap<string, string>) {
   const customization = draft?.orderCustomization ?? readMenuOrderCustomization(item.order_customization);
+  if (customization.groups?.length) {
+    const priceColumnValues = customization.groups.some(group => group.priceColumnIds)
+      ? copyItemPriceColumnValueDrafts(draft?.priceColumnValues ?? item.priceColumnValues).flatMap(value => {
+          const id = columnIds.get(value.priceColumnId);
+          return id ? [{ ...value, priceColumnId: id }] : [];
+        })
+      : [];
+    return {
+      orderCustomization: {
+        ...customization,
+        groups: customization.groups.map(({ priceColumnIds, ...group }) => {
+          const ids = priceColumnIds?.flatMap(id => {
+            const copy = columnIds.get(id);
+            return copy ? [copy] : [];
+          });
+          return ids?.length ? { ...group, priceColumnIds: ids } : group;
+        }),
+      },
+      priceColumnValues,
+    };
+  }
   if (!customization.priceColumnIds) return { orderCustomization: customization, priceColumnValues: [] };
 
   const priceColumnValues = copyItemPriceColumnValueDrafts(draft?.priceColumnValues ?? item.priceColumnValues).flatMap(value => {
@@ -3496,6 +3517,11 @@ function MenuItemForm({
     priceColumnIds: hasCategoryPriceColumns && hasProductOptions
       ? orderCustomization.priceColumnIds?.filter(id => pricedColumnsForProductOptions.some(column => column.id === id))
       : undefined,
+    groups: orderCustomization.groups?.map(({ priceColumnIds, ...group }) => {
+      if (!priceColumnIds || !hasCategoryPriceColumns) return group;
+      const ids = priceColumnIds.filter(id => pricedColumnsForProductOptions.some(column => column.id === id));
+      return ids.length > 0 || priceColumnIds.length === 0 ? { ...group, priceColumnIds: ids } : group;
+    }),
   };
   const visiblePriceColumnTimeSaleRows = effectiveDraftPriceColumnValues
     .filter((value) => value.visible && normalizeDraftText(value.price))
@@ -8629,7 +8655,7 @@ export default function MenuManagementSection({
     const nextOrderedIds = [draftId, ...categoryItems.map((item) => item.id)];
     const sourceDraft = draftPatch ? { ...itemBasicDrafts[itemId], ...draftPatch } : itemBasicDrafts[itemId];
     const sourceCustomization = sourceDraft?.orderCustomization ?? readMenuOrderCustomization(sourceItem.order_customization);
-    const copiedOrderFields = sourceCustomization.priceColumnIds
+    const copiedOrderFields = sourceCustomization.priceColumnIds || sourceCustomization.groups?.some(group => group.priceColumnIds)
       ? copyScopedItemOptions(sourceItem, sourceDraft, new Map(
           getCategoryPriceColumns(sourceDraft?.categoryId ?? sourceItem.category_id ?? "")
             .flatMap(column => column.visible && column.id ? [[column.id, column.id] as const] : [])

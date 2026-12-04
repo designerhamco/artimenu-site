@@ -128,3 +128,14 @@ test("course orders use one category identity and reject mixed identities or ite
   assert.throws(()=>parsePostpayOrderPayload({menuSiteId,clientRequestId,lines:[{...line,menuItemId:category}]}));
   assert.throws(()=>parsePostpayOrderPayload({menuSiteId,clientRequestId,lines:[{...line,optionValueIds:[category]}]}));
 });
+
+test("order lines carry picked option-group choice ids", () => {
+  const base = { menuSiteId: "11111111-1111-4111-8111-111111111111", clientRequestId: "22222222-2222-4222-8222-222222222222" };
+  const line = { menuItemId: "33333333-3333-4333-8333-333333333333", quantity: 1, optionValueIds: [] };
+  assert.deepEqual(parsePostpayOrderPayload({ ...base, lines: [{ ...line, optionChoiceIds: ["c1", "c2"] }] }).lines[0].optionChoiceIds, ["c1", "c2"]);
+  assert.equal("optionChoiceIds" in parsePostpayOrderPayload({ ...base, lines: [line] }).lines[0], false);
+  for (const optionChoiceIds of [["c1", "c1"], ["bad id"], "c1", [1]]) {
+    assert.throws(() => parsePostpayOrderPayload({ ...base, lines: [{ ...line, optionChoiceIds }] }), InvalidPostpayOrderPayloadError);
+  }
+  assert.throws(() => parsePostpayOrderPayload({ ...base, lines: [{ menuCategoryId: line.menuItemId, quantity: 1, optionChoiceIds: ["c1"] }] }), InvalidPostpayOrderPayloadError);
+});
