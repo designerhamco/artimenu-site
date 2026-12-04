@@ -89,11 +89,6 @@
       "fda998200295f68e"
     ]
   },
-  "app/mypage/inquiries/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
   "app/mypage/menus/[menuId]/convert/page.tsx": {
     "page-shell": [
       "78f263ec03d40202"
@@ -218,16 +213,6 @@
       "76ed7ea05189c93f",
       "76ed7ea05189c93f",
       "76ed7ea05189c93f"
-    ]
-  },
-  "components/mypage/InquirySection.tsx": {
-    "control-appearance": [
-      "e5a7a752a7f7b7a8",
-      "e5a7a752a7f7b7a8",
-      "44f9466790c80d7d",
-      "e5a7a752a7f7b7a8",
-      "e5a7a752a7f7b7a8",
-      "44f9466790c80d7d"
     ]
   },
   "components/mypage/menu-editor/AboutDraftSections.tsx": {

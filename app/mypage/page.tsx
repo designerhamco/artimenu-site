@@ -49,6 +49,7 @@ import {
   normalizeInquiryStatus,
   type InquirySectionInquiry,
 } from "@/components/mypage/InquirySection";
+import { InquiryCreateDialog } from "@/components/mypage/InquiryDialogs";
 import { isDeletedAccountStatus } from "@/lib/account-status";
 import { maskBusinessRegistrationNumber } from "@/lib/business-verification";
 import { getPublicMenuPath } from "@/lib/menu-url";
@@ -96,6 +97,7 @@ type SearchParams = Promise<{
   inquiryStatus?: string | string[];
   subscriptionId?: string | string[];
   modal?: string | string[];
+  compose?: string | string[];
 }>;
 
 export const dynamic = "force-dynamic";
@@ -1267,7 +1269,7 @@ async function getServiceEntitlementsForMenuSites(
 }
 
 export default async function MyPage({ searchParams }: { searchParams: SearchParams }) {
-  const { tab, menuTab, billingTab, billingQuery, error, message, inquiryPage, inquiryQuery, inquiryStatus, subscriptionId, modal } = await searchParams;
+  const { tab, menuTab, billingTab, billingQuery, error, message, inquiryPage, inquiryQuery, inquiryStatus, subscriptionId, modal, compose } = await searchParams;
   const yearlyRefundConfirmEnabled = isYearlyRefundConfirmQaEnabled();
   const restoreSubscriptionQaEnabled = isRestoreSubscriptionQaEnabled();
   const activeTab = getActiveTab(tab);
@@ -1584,6 +1586,14 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   }
 
   const inquiryTotalPages = Math.max(1, Math.ceil(inquiryTotalCount / inquiryPageSize));
+  const inquiryReturnPath = `/mypage?${new URLSearchParams({
+    tab: "inquiries",
+    ...(activeInquiryPage > 1 ? { inquiryPage: String(activeInquiryPage) } : {}),
+    ...(activeInquiryQuery ? { inquiryQuery: activeInquiryQuery } : {}),
+    ...(activeInquiryStatus !== "all" ? { inquiryStatus: activeInquiryStatus } : {}),
+  }).toString()}`;
+  // "1:1 문의" links land here through /mypage/inquiries with compose=1 and open the form at once.
+  const openInquiryComposer = (Array.isArray(compose) ? compose[0] : compose) === "1";
   const businessProfile = businessProfilesError ? null : ((businessProfiles ?? [])[0] as BusinessProfile | undefined ?? null);
   const businessProfileById = new Map<string, BusinessProfile>();
   const entitlementByMenuSiteId = new Map<string, ServiceEntitlement>();
@@ -2559,7 +2569,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
         message={mypageNotice}
         tone={messageCode === "staff-invitation-accepted" ? "success" : "warning"}
       />
-      <main className="site-management-scope site-account-page site-page-spacing-compact min-h-screen bg-white text-zinc-950" data-page-canvas={activeTab === "menus" || activeTab === "payments" ? "muted" : undefined}>
+      <main className="site-management-scope site-account-page site-page-spacing-compact min-h-screen bg-white text-zinc-950" data-page-canvas={activeTab === "menus" || activeTab === "payments" || activeTab === "inquiries" ? "muted" : undefined}>
         <AccountPageContent sidebar={<>
             {activeTab === "menus" ? (
               <MypageAccountCard
@@ -2579,7 +2589,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
               unreadNotificationCount={unreadNotificationCount}
             />
             {activeTab === "menus" ? <MypageSignOut /> : null}
-          </>} title={pageTitle}>
+          </>} title={pageTitle} actions={activeTab === "inquiries" ? <InquiryCreateDialog returnTo={inquiryReturnPath} defaultOpen={openInquiryComposer} /> : undefined}>
             {activeTab === "menus" ? (
               <section id="my-menus" className="site-stack-group scroll-mt-28">
                 <MenuCardList key={activeMenuTab} allowVisibilityFilter={activeMenuTab === "active"}
@@ -3065,22 +3075,16 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
 
             {activeTab === "inquiries" ? (
               <section id="inquiry-history" className="scroll-mt-28">
-                <InquirySection showIntro={false}
+                <InquirySection
                   inquiries={inquiries}
                   activeInquiryPage={activeInquiryPage}
                   inquiryTotalPages={inquiryTotalPages}
                   inquiryTotalCount={inquiryTotalCount}
-                  inquiryFrom={inquiryFrom}
                   noticeMessage={getInquiryNoticeMessage(message)}
                   errorMessage={getInquiryErrorMessage(error)}
                   inquiriesErrorMessage={inquiriesErrorMessage}
                   paginationBasePath="/mypage?tab=inquiries"
-                  returnToPath={`/mypage?${new URLSearchParams({
-                    tab: "inquiries",
-                    ...(activeInquiryPage > 1 ? { inquiryPage: String(activeInquiryPage) } : {}),
-                    ...(activeInquiryQuery ? { inquiryQuery: activeInquiryQuery } : {}),
-                    ...(activeInquiryStatus !== "all" ? { inquiryStatus: activeInquiryStatus } : {}),
-                  }).toString()}`}
+                  returnToPath={inquiryReturnPath}
                   inquiryQuery={activeInquiryQuery}
                   inquiryStatus={activeInquiryStatus}
                 />
