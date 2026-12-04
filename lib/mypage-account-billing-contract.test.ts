@@ -8,19 +8,20 @@ const billingPanelSource = readFileSync(new URL("../components/mypage/BillingHis
 const mypageSource = readFileSync(new URL("../app/mypage/page.tsx", import.meta.url), "utf8");
 const siteDesignSource = readFileSync(new URL("../styles/site-design.css", import.meta.url), "utf8");
 
-test("My Menu restores its account summary above desktop and tablet navigation", () => {
+// 2026-12-04 (user choice, My Page canvas): the summary and sign-out show on every My Page tab and on 직원 관리.
+test("My Page shows its account summary above desktop and tablet navigation on every tab", () => {
   const operations = readFileSync(new URL("../components/mypage/StoreOperationsShell.tsx", import.meta.url), "utf8");
   const staff = readFileSync(new URL("../app/mypage/staff/page.tsx", import.meta.url), "utf8");
   const menu = readFileSync(new URL("../components/account/AccountMenuPanel.tsx", import.meta.url), "utf8");
-  for (const source of [operations, staff]) assert.doesNotMatch(source, /MypageAccountCard/);
-  assert.match(mypageSource, /activeTab === "menus" \? \(\s*<MypageAccountCard[\s\S]*?<MypageNavigation/);
+  assert.doesNotMatch(operations, /MypageAccountCard/);
+  for (const source of [mypageSource, staff]) assert.match(source, /<MypageAccountCard[\s\S]*?<MypageNavigation[\s\S]*?<MypageSignOut \/>/);
+  assert.doesNotMatch(mypageSource, /activeTab === "menus" \? \(\s*<MypageAccountCard/);
   assert.match(mypageSource, /aiCredits=\{canShowOwnerCommerce \?/);
   assert.match(mypageSource, /from\("menu_site_members"\)\.select\("user_id"\)\s*\.in\("menu_site_id", menuSiteIds\)\.eq\("status", "active"\)/);
   // Sidebar S1 (2026-12-01): the summary sits inside one white rounded sidebar panel.
   assert.match(sidebarSource, /<ContentPanel density="compact"[^>]+data-mypage-account-summary/);
   assert.match(siteDesignSource, /@media \(max-width: 767px\) \{\s*\.site-content-panel\[data-mypage-account-summary\], \.site-mypage-sign-out \{ display: none; \}/);
   assert.match(siteDesignSource, /\.site-account-sidebar\[data-sidebar-style="panel"\] \{[^}]*border-radius: var\(--ui-radius-surface-lg\);[^}]*background: var\(--ui-surface\);/);
-  assert.match(mypageSource, /<MypageNavigation[\s\S]*?\/>\s*\{activeTab === "menus" \? <MypageSignOut \/> : null\}/);
   assert.match(menu, /account\.name/);
   assert.match(menu, /account\.email/);
   assert.match(menu, /AI 크레딧/);
@@ -122,10 +123,10 @@ test("AI history loads and renders credit usage as well as purchases", () => {
 });
 
 
-test("staff management keeps account metrics in the shared header API", () => {
+test("staff management shows the account summary and keeps account metrics in the shared header API", () => {
   const source = readFileSync(new URL("../app/mypage/staff/page.tsx", import.meta.url), "utf8");
   const navigation = readFileSync(new URL("../app/api/account/navigation/route.ts", import.meta.url), "utf8");
-  assert.doesNotMatch(source, /MypageAccountCard/);
+  assert.match(source, /<MypageAccountCard/);
   assert.match(source, /<MypageNavigation/);
   assert.match(navigation, /getAiCreditBalanceForUser\(user.id\)/);
   assert.match(navigation, /staffCount = new Set/);
