@@ -51,7 +51,11 @@ export async function updateSession(request: NextRequest) {
   });
 
   try {
-    await withTimeout(supabase.auth.getUser(), SESSION_SYNC_TIMEOUT_MS, "Supabase session sync");
+    // Keeps the session cookie fresh on every request. getClaims() refreshes an expired session like getUser(),
+    // but checks the token against the project's public signing keys instead of calling the Auth server each
+    // time (it falls back to that call for tokens it cannot verify locally). This proxy grants no access:
+    // pages and actions still verify the user themselves.
+    await withTimeout(supabase.auth.getClaims(), SESSION_SYNC_TIMEOUT_MS, "Supabase session sync");
   } catch (error) {
     console.warn("[supabase/proxy] session sync skipped", {
       pathname: request.nextUrl.pathname,
