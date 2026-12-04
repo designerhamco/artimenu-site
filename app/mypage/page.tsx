@@ -1333,13 +1333,12 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
     .filter(Boolean);
   const shouldLoadMenuConnections = activeTab === "menus" && sites.length > 0;
   const shouldLoadServiceEntitlements = activeTab === "menus" || activeTab === "payments";
-  const shouldLoadAiCreditBalance = activeTab === "menus"
-    || (activeTab === "payments" && activeBillingTab === "ai-credits");
-  const shouldLoadBusinessProfiles = activeTab === "menus" || activeTab === "payments" || activeTab === "account";
+  // The sidebar account summary (name, AI credits, staff count) shows on every tab since 2026-12-04.
+  const shouldLoadAiCreditBalance = true;
+  const shouldLoadBusinessProfiles = true;
   const shouldLoadContactProfile = activeTab === "account";
   const shouldLoadBusinessSubscriptions = activeTab === "menus" || activeTab === "payments" || activeTab === "account";
-  const shouldLoadAccountStaffCount = activeTab === "menus"
-    && isStaffManagementAvailable()
+  const shouldLoadAccountStaffCount = isStaffManagementAvailable()
     && !menuSitesError
     && menuSiteIds.length > 0;
   const adminSupabase = createAdminClient();
@@ -2468,7 +2467,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       { label: "알림톡", href: "/mypage?tab=payments&billingTab=alimtalk", active: activeBillingTab === "alimtalk" },
     ]} />
   );
-  const accountStaffCount = activeTab === "menus" && canShowOwnerCommerce && isStaffManagementAvailable() && !menuSitesError
+  const accountStaffCount = canShowOwnerCommerce && isStaffManagementAvailable() && !menuSitesError
     ? menuSiteIds.length === 0
       ? 0
       : accountStaffMembershipsResult?.data
@@ -2574,7 +2573,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       />
       <main className="site-management-scope site-account-page site-page-spacing-compact min-h-screen bg-white text-zinc-950" data-page-canvas={activeTab === "menus" || activeTab === "payments" || activeTab === "inquiries" || activeTab === "notifications" || activeTab === "favorites" || activeTab === "account" ? "muted" : undefined}>
         <AccountPageContent sidebar={<>
-            {activeTab === "menus" ? (
+            {(
               <MypageAccountCard
                 userId={user.id}
                 avatarUrl={getAccountAvatarUrl(user.id, user.user_metadata)}
@@ -2584,14 +2583,14 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                 aiCredits={canShowOwnerCommerce ? accountAiCreditBalance?.totalRemainingCredits : undefined}
                 staffCount={accountStaffCount}
               />
-            ) : null}
+            )}
             <MypageNavigation
               active={activeNavigationKey}
               totalMenuCount={totalMenuCardCount}
               canShowOwnerCommerce={canShowOwnerCommerce}
               unreadNotificationCount={unreadNotificationCount}
             />
-            {activeTab === "menus" ? <MypageSignOut /> : null}
+            <MypageSignOut />
           </>} title={pageTitle} actions={activeTab === "inquiries" ? <InquiryCreateDialog returnTo={inquiryReturnPath} defaultOpen={openInquiryComposer} /> : undefined}>
             {activeTab === "menus" ? (
               <section id="my-menus" className="site-stack-group scroll-mt-28">

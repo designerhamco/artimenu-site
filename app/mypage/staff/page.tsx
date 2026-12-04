@@ -6,7 +6,9 @@ import { redirect } from "next/navigation";
 import Footer from "@/app/components/layout/Footer";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
-import { MypageNavigation } from "@/components/mypage/MypageSidebar";
+import { MypageAccountCard, MypageNavigation, MypageSignOut } from "@/components/mypage/MypageSidebar";
+import { getAccountAvatarUrl } from "@/lib/account-profile";
+import { getAiCreditBalanceForUser } from "@/lib/server/ai-credits-service";
 import { isDeletedAccountStatus } from "@/lib/account-status";
 import { isStaffManagementAvailable } from "@/lib/product-focus-policy";
 import {
@@ -159,6 +161,17 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
   }>()).values()];
   const invitationDeliveryEnabled = isStaffInvitationCreationEnabled();
 
+  // Sidebar account summary, the same card as every other My Page tab (2026-12-04). A failed read only hides its value.
+  const [businessNameResult, aiCreditBalance] = await Promise.all([
+    supabase.from("business_profiles").select("business_name").eq("user_id", user.id).eq("verification_status", "verified")
+      .order("last_verified_at", { ascending: false }).limit(1),
+    getAiCreditBalanceForUser(user.id).catch(() => null),
+  ]);
+  const metadata = (user.user_metadata ?? {}) as Record<string, unknown>;
+  const metadataName = ["display_name", "full_name", "name", "nickname"].map(key => metadata[key]).find((value): value is string => typeof value === "string" && value.trim().length > 0)?.trim();
+  const accountName = businessNameResult.data?.[0]?.business_name?.trim() || metadataName || "내 계정";
+  const accountStaffCount = membershipResult.error ? undefined : new Set(activeMemberships.map(({ user_id }) => user_id).filter(id => id !== user.id)).size;
+
   const roleDefaults = Object.fromEntries(STAFF_INVITATION_ROLES.map(role => [
     role,
     MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS.filter(permission => resolvePermissionsForAccessRole(role, null).has(permission)),
@@ -180,7 +193,10 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
       <OfficialSiteNavbar />
       <main className="site-management-scope site-account-page site-page-spacing-compact min-h-screen bg-white text-zinc-950" data-page-canvas="muted">
         <AccountPageContent sidebar={<>
+            <MypageAccountCard userId={user.id} avatarUrl={getAccountAvatarUrl(user.id, user.user_metadata)} name={accountName} email={user.email}
+              role="사장" aiCredits={aiCreditBalance?.totalRemainingCredits} staffCount={accountStaffCount} />
             <MypageNavigation active="staff" totalMenuCount={menuSites.length} canShowOwnerCommerce />
+            <MypageSignOut />
           </>} title="직원 관리" actions={invitationForm}>
         <ActionFeedbackToast
           message={resultNotice?.message}
