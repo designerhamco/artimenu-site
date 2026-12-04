@@ -32,7 +32,7 @@ test("My Menu restores its account summary above desktop and tablet navigation",
 
 test("a non-white page canvas continues behind the transparent shared footer", () => {
   const footerCss = readFileSync(new URL("../app/components/layout/Footer.module.css", import.meta.url), "utf8");
-  assert.match(mypageSource, /data-page-canvas=\{activeTab === "menus" \? "muted" : undefined\}/);
+  assert.match(mypageSource, /data-page-canvas=\{activeTab === "menus" \|\| activeTab === "payments" \? "muted" : undefined\}/);
   assert.match(siteDesignSource, /body:has\(\[data-page-canvas="muted"\]\) \{ background-color: var\(--ui-surface-muted\); \}/);
   assert.match(siteDesignSource, /main\[data-page-canvas\] \{ background-color: transparent; \}/);
   assert.doesNotMatch(siteDesignSource, /data-account-canvas/);
@@ -69,6 +69,8 @@ test("mypage menu cards use compact shared work panels and keep owner and staff 
   const card = readFileSync(new URL("../components/mypage/MenuSummaryCard.tsx", import.meta.url), "utf8");
   const list = readFileSync(new URL("../components/mypage/MenuCardList.tsx", import.meta.url), "utf8");
   assert.match(card, /<ContentPanel as="article" aria-labelledby=/);
+  // A density padding would win the cascade over the card's padding: 0 and inset the full-bleed thumbnail.
+  assert.doesNotMatch(card, /density=/);
   assert.match(card, /className="site-menu-card"/);
   assert.match(card, /className="site-menu-card-media">\{thumbnail\}/);
   assert.match(card, /className="site-menu-card-title-row">\s*<h2[^>]*>\{name\}<\/h2>\s*\{titleAction\}/);
@@ -136,7 +138,7 @@ test("기존 변경 예약만 관리 버튼 다음의 독립 창으로 연다", 
   assert.match(mypageSource, /detail\?\.pending/);
   assert.match(management, /canChangePlan && canManage && status === "active" && !cancelAtPeriodEnd && !restoredNotice/);
   assert.doesNotMatch(management, /<MenuPlanChangePanel/);
-  assert.match(modal, /<DialogTrigger asChild>/);
-  assert.match(modal, /<DialogTitle>기존 변경 예약<\/DialogTitle>/);
+  assert.match(modal, /aria-haspopup="dialog" onClick=\{\(\) => setOpen\(true\)\}>기존 변경 예약<\/button>/);
+  assert.match(modal, /<AmDialog open=\{open\} onOpenChange=\{setOpen\} title="기존 변경 예약"/);
   assert.match(modal, /<MenuPlanChangePanel subscriptionId=\{subscriptionId\}/);
 });

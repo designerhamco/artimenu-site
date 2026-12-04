@@ -215,7 +215,7 @@ test("tab hierarchy keeps service navigation, embedded catalog lists and notific
   assert.match(read("components/mypage/NotificationHistorySection.tsx"), /<NotificationPanel items=/);
   assert.match(read("app/components/ui/navigation-tabs.tsx"), /data-purpose=\{purpose\}/);
   assert.match(read("app/mypage/page.tsx"), /label="메뉴판 이용 상태 필터" purpose="state"/);
-  assert.match(read("app/mypage/page.tsx"), /purpose="page" label="구독\/결제 내역 탭"/);
+  assert.match(read("app/mypage/page.tsx"), /<AmSegTabs label="구독\/결제 내역 탭"/);
   for (const route of ["sign-in", "sign-up", "forgot-password", "reset-password", "find-account", "auth/recovery"]) {
     assert.match(read(`app/${route}/page.tsx`), /<h1 className="type-page-title"/);
   }

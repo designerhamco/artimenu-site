@@ -61,12 +61,15 @@ const entry: BillingHistoryEntry = {
 
 test("billing records render every existing field and action at management body size instead of catalog card size", () => {
   const html = render(h(BillingHistoryPanel, { entries: [entry] }));
-  for (const text of ["아티메뉴 베이직", "2026. 11. 01.", "가게 A", "/menu/shop-a", "월결제", "₩9,900", "결제 완료", "2026. 12. 01.", "정기결제", "환불금액", "₩1,000", "카드 결제", "구독 상태 안내", "결제 상세"]) assert.ok(html.includes(text), text);
-  assert.doesNotMatch(html, /site-record-card-main|site-record-card\b|site-offer-body/);
-  assert.match(html, /site-detail-grid/);
-  assert.match(html, /site-field-grid/);
-  assert.match(html, /결제 시작일/);
-  assert.match(html, /필터 초기화/);
+  // 2026-12-04 renewal: one row per payment; the remaining facts (갱신일, 결제수단, 정기결제…) open in 결제 상세.
+  for (const text of ["아티메뉴 베이직", "2026. 11. 01.", "가게 A", "/menu/shop-a", "월결제", "₩9,900", "결제 완료", "환불금액", "₩1,000", "구독 상태 안내", "결제 상세"]) assert.ok(html.includes(text), text);
+  assert.doesNotMatch(html, /site-record-card-main|site-record-card\b|site-offer-body|site-detail-grid|site-field-grid/);
+  assert.match(html, /class="am-rows-item"/);
+  assert.match(html, /aria-label="결제 시작일"/);
+  assert.match(html, /aria-label="결제 종료일"/);
+  assert.doesNotMatch(html, /필터 초기화/);
+  const source = read("components/mypage/BillingHistoryPanel.tsx");
+  for (const text of ["entry.renewalDateLabel", "entry.paymentMethodLabel", "이전 체험 상품", "필터 초기화"]) assert.ok(source.includes(text), text);
 });
 
 test("shared layouts define bounded columns and wrapping; favorites add no empty status row", () => {

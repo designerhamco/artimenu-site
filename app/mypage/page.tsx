@@ -8,6 +8,7 @@ import MenuSummaryCard from "@/components/mypage/MenuSummaryCard";
 import MenuConnectionDialog, { type MenuConnection } from "@/components/mypage/MenuConnectionDialog";
 import { canImportIntoMenuCatalogTarget } from "@/lib/menu-catalog";
 import MenuRecoveryGuide from "@/components/mypage/MenuRecoveryGuide";
+import type { CSSProperties } from "react";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import { EditIcon } from "@/app/components/ui/edit-icon";
 import { Eye, Globe } from "@/app/components/ui/site-icon";
@@ -28,6 +29,8 @@ import ProfileImageEditor from "@/components/mypage/ProfileImageEditor";
 import { getAccountAvatarUrl } from "@/lib/account-profile";
 import MarketingConsentSettings from "@/components/mypage/MarketingConsentSettings";
 import BillingHistoryPanel, { type BillingHistoryEntry } from "@/components/mypage/BillingHistoryPanel";
+import { AmNotice } from "@/components/renewal";
+import { AmBalance, AmPill, AmScope, AmSectionTitle, AmSegTabs } from "@/components/renewal/account";
 import NotificationHistorySection, { type MypageNotificationEvent } from "@/components/mypage/NotificationHistorySection";
 import PaymentDetailModal from "@/components/mypage/PaymentDetailModal";
 import MenuQrDownloadModal from "@/components/mypage/MenuQrDownloadModal";
@@ -78,7 +81,7 @@ import { isYearlyRefundConfirmQaEnabled } from "@/lib/yearly-refund-confirm-qa";
 import { isRestoreSubscriptionQaEnabled } from "@/lib/restore-subscription-qa";
 import { NavigationTabs } from "@/app/components/ui/navigation-tabs";
 import { EmptyState } from "@/app/components/ui/empty-state";
-import { PanelsTopLeft, Coins } from "@/app/components/ui/site-icon";
+import { PanelsTopLeft } from "@/app/components/ui/site-icon";
 import { Badge } from "@/app/components/ui/badge";
 
 type SearchParams = Promise<{
@@ -2556,7 +2559,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
         message={mypageNotice}
         tone={messageCode === "staff-invitation-accepted" ? "success" : "warning"}
       />
-      <main className="site-management-scope site-account-page site-page-spacing-compact min-h-screen bg-white text-zinc-950" data-page-canvas={activeTab === "menus" ? "muted" : undefined}>
+      <main className="site-management-scope site-account-page site-page-spacing-compact min-h-screen bg-white text-zinc-950" data-page-canvas={activeTab === "menus" || activeTab === "payments" ? "muted" : undefined}>
         <AccountPageContent sidebar={<>
             {activeTab === "menus" ? (
               <MypageAccountCard
@@ -2605,21 +2608,22 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
             ) : null}
 
             {activeTab === "payments" ? (
-              <section id="payment-history" className="site-stack-group">
-                <NavigationTabs purpose="page" label="구독/결제 내역 탭" items={[
+              <section id="payment-history">
+                <AmScope>
+                <AmSegTabs label="구독/결제 내역 탭" items={[
                   { label: "결제내역", href: "/mypage?tab=payments&billingTab=history", active: activeBillingTab === "history", disabledReason: canShowOwnerCommerce ? undefined : "구독과 결제 내역은 사장 계정에서 관리합니다." },
-                  { label: "AI 충전/사용내역", href: "/mypage?tab=payments&billingTab=ai-credits", active: activeBillingTab === "ai-credits", disabledReason: canShowOwnerCommerce ? undefined : "AI 충전·사용내역은 사장 계정에서 관리합니다." },
-                  { label: "알림톡 충전/사용내역", href: "/mypage?tab=payments&billingTab=alimtalk", active: activeBillingTab === "alimtalk" },
+                  { label: "AI 크레딧", href: "/mypage?tab=payments&billingTab=ai-credits", active: activeBillingTab === "ai-credits", disabledReason: canShowOwnerCommerce ? undefined : "AI 충전·사용내역은 사장 계정에서 관리합니다." },
+                  { label: "알림톡", href: "/mypage?tab=payments&billingTab=alimtalk", active: activeBillingTab === "alimtalk" },
                 ]} />
 
                 {activeBillingTab === "alimtalk" ? <AccountAlimtalkSection /> : null}
 
                 {paymentsErrors.length > 0 ? (
-                  <ContentPanel surface="notice" density="compact">
+                  <AmNotice tone="warning">
                     {Array.from(new Set(paymentsErrors)).map((paymentsError) => (
-                      <p key={paymentsError} className="type-body-sm">{paymentsError}</p>
+                      <p key={paymentsError}>{paymentsError}</p>
                     ))}
-                  </ContentPanel>
+                  </AmNotice>
                 ) : null}
 
                 {activeBillingTab === "history" ? (
@@ -2974,28 +2978,27 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                     accountSummaryOnly
                   />
                 ) : (
-                  <ContentPanel as="article">
-                    <h3 className="type-item-title text-zinc-950">보유 AI 크레딧 0개</h3>
-                    <p className="type-body text-zinc-600">
-                      충전한 AI 크레딧은 내 계정의 모든 메뉴판에서 사용할 수 있습니다.
-                    </p>
-                  </ContentPanel>
+                  <section className="am-card">
+                    <AmBalance label="보유 AI 크레딧" value="0" unit="개" />
+                    <p className="am-fine">충전한 AI 크레딧은 내 계정의 모든 메뉴판에서 사용할 수 있습니다.</p>
+                  </section>
                 )}
-                <section className="site-stack-group">
-                  <div className="site-content-heading-row">
-                    <div className="site-stack-title">
-                      <h3 className="type-subsection-title">AI 크레딧 충전/사용 내역</h3>
-                      <p className="type-body-sm text-amber-700">
-                        AI 크레딧은 계정 공용으로 충전되며, 지급 후 단순 변심에 따른 취소/환불이 제한됩니다. 중복 결제 또는 미지급 건은 고객지원으로 문의해주세요.
-                      </p>
-                    </div>
+                <section className="am-card" data-flush="" aria-labelledby="ai-credit-history-title">
+                  <div className="am-row-between am-card-bar">
+                    <AmSectionTitle id="ai-credit-history-title">
+                      <span className="sr-only">AI 크레딧 충전/사용 내역</span><span aria-hidden="true">충전·사용 내역</span>
+                      <InfoTooltip label="AI 크레딧 환불 안내"><p>AI 크레딧은 계정 공용으로 충전되며, 지급 후 단순 변심에 따른 취소/환불이 제한됩니다. 중복 결제 또는 미지급 건은 고객지원으로 문의해주세요.</p></InfoTooltip>
+                    </AmSectionTitle>
                     {aiCreditTransactions.length > displayedAiCreditTransactions.length ? (
-                      <p className="type-body-sm text-zinc-600">최근 {displayedAiCreditTransactions.length.toLocaleString("ko-KR")}건 표시</p>
+                      <span className="am-count">최근 {displayedAiCreditTransactions.length.toLocaleString("ko-KR")}건 표시</span>
                     ) : null}
                   </div>
 
                   {displayedAiCreditTransactions.length > 0 ? (
-                    <div>
+                    <div className="am-rows" style={{ "--am-rows-columns": "minmax(0, 1.6fr) 190px 96px 80px 96px 150px" } as CSSProperties}>
+                      <div className="am-rows-head" aria-hidden="true">
+                        <span>내용</span><span>일시</span><span data-align="end">결제금액</span><span data-align="end">크레딧</span><span data-align="end">사용 후 잔여</span><span />
+                      </div>
                       {displayedAiCreditTransactions.map((transaction) => {
                         const isPurchase = transaction.transaction_type === "purchase";
                         const product = isPurchase ? getAiCreditPack(transaction.product_key) : null;
@@ -3013,29 +3016,19 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                         const creditAmountLabel = `${creditAmount > 0 ? "+" : ""}${creditAmount.toLocaleString("ko-KR")}개`;
 
                         return (
-                          <article key={transaction.id ?? `${transaction.transaction_type}-${transaction.created_at}`} className="site-data-row site-stack-group">
-                            <div className="site-content-heading-row">
-                              <div className="site-stack-copy min-w-0">
-                                <h4 className="type-item-title text-zinc-950">{transactionName}</h4>
-                                <p className="type-body-sm text-zinc-600">
-                                  {formatDateTime(transaction.created_at)}
-                                  {menuSite?.name ? ` · ${menuSite.name}` : " · 계정 공용"}
-                                </p>
-                                {isPurchase && paymentId ? (
-                                  <p className="type-caption text-zinc-600">결제번호 {maskPaymentId(paymentId)}</p>
-                                ) : null}
-                              </div>
-                              <div className="site-stack-copy text-left md:text-right">
-                                {isPurchase ? <p className="type-body text-zinc-950">{product ? formatKrw(product.amount) : "-"}</p> : null}
-                                <p className={`type-body ${creditAmount < 0 ? "text-zinc-700" : "text-emerald-700"}`}>{creditAmountLabel}</p>
-                                <p className="type-body-sm text-zinc-600">
-                                  사용 후 잔여 {typeof transaction.balance_after === "number" ? `${transaction.balance_after.toLocaleString("ko-KR")}개` : "-"}
-                                </p>
-                                {isPurchase ? (
-                                  <div className="site-action-row" data-distribution="end">
-                                    <Badge>
-                                      {getPaymentStatusLabel(paymentStatus)}
-                                    </Badge>
+                          <article key={transaction.id ?? `${transaction.transaction_type}-${transaction.created_at}`} className="am-rows-item">
+                            <div className="am-two" data-cell="wide">
+                              <b>{transactionName}</b>
+                              <span>{menuSite?.name ?? "계정 공용"}{isPurchase && paymentId ? ` · 결제번호 ${maskPaymentId(paymentId)}` : ""}</span>
+                            </div>
+                            <span className="am-date" data-cell="wide">{formatDateTime(transaction.created_at)}</span>
+                            <span className="am-num" data-align="end" data-cell="hide-narrow">{isPurchase ? (product ? formatKrw(product.amount) : "-") : ""}</span>
+                            <span className={`am-num ${creditAmount < 0 ? "am-minus" : "am-plus"}`} data-align="end">{creditAmountLabel}</span>
+                            <span className="am-num" data-align="end" data-label="사용 후 잔여">{typeof transaction.balance_after === "number" ? `${transaction.balance_after.toLocaleString("ko-KR")}개` : "-"}</span>
+                            <div className="am-row-actions">
+                              {isPurchase ? (
+                                <>
+                                  <AmPill tone={getPaymentStatusTone(paymentStatus)}>{getPaymentStatusLabel(paymentStatus)}</AmPill>
                                   <PaymentDetailModal
                                     productName={transactionName}
                                     statusLabel={getPaymentStatusLabel(paymentStatus)}
@@ -3048,20 +3041,23 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                                     menuName={null}
                                     isAiCreditPurchase
                                   />
-                                  </div>
-                                ) : null}
-                              </div>
+                                </>
+                              ) : null}
                             </div>
                           </article>
                         );
                       })}
                     </div>
                   ) : (
-                    <EmptyState headingLevel={4} icon={<Coins />} title="아직 AI 크레딧 내역이 없습니다" description={<>AI 크레딧을 지급받거나 충전·사용하면 이곳에 기록됩니다.</>} />
+                    <div className="am-blank">
+                      <b>아직 AI 크레딧 내역이 없습니다</b>
+                      <span>AI 크레딧을 지급받거나 충전·사용하면 이곳에 기록됩니다.</span>
+                    </div>
                   )}
                 </section>
                   </>
                 ) : null}
+                </AmScope>
               </section>
             ) : null}
 

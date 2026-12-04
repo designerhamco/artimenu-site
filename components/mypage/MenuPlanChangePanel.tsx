@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { LoadingState } from '@/app/components/ui/loading-state';
-import { ContentPanel } from '@/app/components/ui/content-panel';
+import { AmNotice, amButtonClass } from '@/components/renewal';
+import { AmKv, AmPill, AmSummary } from '@/components/renewal/account';
 type Pending = { id: string; state: 'pending' | 'processing'; canCancel: boolean; designId: string; amount: number; effectiveAt: string };
 type Detail = { options: { id: string; name: string }[]; pending: Pending | null };
 const money = (amount: number) => new Intl.NumberFormat('ko-KR').format(amount) + '원';
@@ -32,15 +32,19 @@ export default function MenuPlanChangePanel({ subscriptionId }: { subscriptionId
     } catch (error) { setError(error instanceof Error ? error.message : '변경 예약을 취소하지 못했습니다.'); }
     finally { setBusy(false); }
   }
-  if (!detail && !error) return <LoadingState label="변경 예약을 불러오고 있습니다." />;
+  if (!detail && !error) return <p className="am-fine" role="status">변경 예약을 불러오고 있습니다.</p>;
   const pending = detail?.pending;
-  return <div className="site-stack-block">
-    {pending ? <ContentPanel surface="muted" aria-label="기존 변경 예약"><div className="site-stack-copy">
-      <p className="type-item-title">{pending.state === 'processing' ? '기존 예약 결제 처리 중' : '기존 변경 예약'}</p>
-      <p className="type-body">{date(pending.effectiveAt)}부터 월 {money(pending.amount)}</p>
-      <p className="type-body">{detail.options.find(design => design.id === pending.designId)?.name}</p>
-      {pending.canCancel && pending.state !== 'processing' ? <div className="site-action-row"><button type="button" className="site-button site-button-outline" disabled={busy} onClick={() => void cancel()}>변경 예약 취소</button></div> : null}
-    </div></ContentPanel> : detail && !notice ? <p className="type-body site-copy-muted">등록된 변경 예약이 없습니다.</p> : null}
-    {notice && <p role="status" className="type-body">{notice}</p>}{error && <p role="alert" className="type-body text-destructive">{error}</p>}
-  </div>;
+  return <>
+    {pending ? <>
+      <AmSummary
+        title={detail.options.find(design => design.id === pending.designId)?.name ?? "변경 예약"}
+        chip={<AmPill tone={pending.state === 'processing' ? 'warning' : 'info'}>{pending.state === 'processing' ? '기존 예약 결제 처리 중' : '기존 변경 예약'}</AmPill>}
+        amount={money(pending.amount)}
+        unit="/ 월"
+      />
+      <AmKv rows={[{ label: '적용 시작일', value: date(pending.effectiveAt) }]} />
+      {pending.canCancel && pending.state !== 'processing' ? <div className="am-row-actions"><button type="button" className={amButtonClass({ variant: 'danger' })} disabled={busy} onClick={() => void cancel()}>변경 예약 취소</button></div> : null}
+    </> : detail && !notice ? <p className="am-fine">등록된 변경 예약이 없습니다.</p> : null}
+    {notice && <AmNotice tone="success" role="status">{notice}</AmNotice>}{error && <AmNotice tone="error" role="alert">{error}</AmNotice>}
+  </>;
 }

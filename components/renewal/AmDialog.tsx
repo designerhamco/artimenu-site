@@ -1,0 +1,51 @@
+"use client";
+
+import "./renewal.css";
+import "./account.css";
+
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import type { ReactNode } from "react";
+
+import { ChevronLeft } from "@/app/components/ui/site-arrow";
+import { X } from "@/app/components/ui/site-icon";
+
+/**
+ * Renewal dialog (2026-12-04, 구독/결제 팝업 canvas). One layout for every account popup:
+ * title (+ one subject line) at the top left, a single X at the top right, the content, then the
+ * actions at the bottom right. Below 640px it becomes a bottom sheet with full-width actions.
+ * The portal leaves the page's `.am` scope, so the overlay and the panel carry `.am` themselves.
+ */
+export default function AmDialog({ open, onOpenChange, title, subtitle, onBack, size = "md", busy = false, children, footer }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  /** What the dialog is about: a menu or product name. */
+  subtitle?: ReactNode;
+  /** Shows a back arrow before the title (second step inside the same dialog). */
+  onBack?: () => void;
+  size?: "sm" | "md" | "lg";
+  /** While a request runs the dialog cannot be dismissed. */
+  busy?: boolean;
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
+  return (
+    <DialogPrimitive.Root open={open} onOpenChange={next => { if (!busy || next) onOpenChange(next); }}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="am am-dialog-overlay" />
+        <DialogPrimitive.Content className="am am-dialog" data-size={size} aria-describedby={undefined}>
+          <div className="am-dialog-head">
+            {onBack ? <button type="button" className="am-dialog-icon" data-edge="start" aria-label="뒤로" disabled={busy} onClick={onBack}><ChevronLeft aria-hidden="true" /></button> : null}
+            <div className="am-dialog-heading">
+              <DialogPrimitive.Title className="am-dialog-title">{title}</DialogPrimitive.Title>
+              {subtitle ? <p className="am-dialog-subtitle">{subtitle}</p> : null}
+            </div>
+            <DialogPrimitive.Close className="am-dialog-icon" aria-label="닫기" disabled={busy}><X aria-hidden="true" /></DialogPrimitive.Close>
+          </div>
+          <div className="am-dialog-body">{children}</div>
+          {footer ? <div className="am-dialog-foot">{footer}</div> : null}
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  );
+}

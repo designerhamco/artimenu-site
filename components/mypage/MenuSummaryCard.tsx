@@ -7,6 +7,7 @@ type MenuDetail = { label: string; value: string };
  * My Menu card (2026-12-01): full-bleed thumbnail, title with connection action,
  * one supporting line, at most two status chips, two detail rows and one primary
  * action above an equal-width row of outline actions.
+ * No ContentPanel density here: the density padding rule loads after the card rule and would inset the thumbnail.
  */
 export default function MenuSummaryCard({ cardKey, name, meta, thumbnail, titleAction, chips, details = [], status, primaryAction, secondaryActions, billingAction, lifecycle }: {
   cardKey: string;
@@ -28,7 +29,7 @@ export default function MenuSummaryCard({ cardKey, name, meta, thumbnail, titleA
     primaryAction = undefined;
     secondaryActions = undefined;
   }
-  return <ContentPanel as="article" aria-labelledby={headingId} data-menu-lifecycle={lifecycle} data-menu-card density="compact">
+  return <ContentPanel as="article" aria-labelledby={headingId} data-menu-lifecycle={lifecycle} data-menu-card>
     <div className="site-menu-card">
       <div className="site-menu-card-media">{thumbnail}</div>
       <div className="site-menu-card-body">
