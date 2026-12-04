@@ -28,8 +28,8 @@ export default function PreviewDecorationOptions({ value, defaults, renderedDesi
     return value.textColors?.[group] ?? defaults.textColors[group] ?? renderedDesign?.nativeTextColors[group] ?? defaults.textColorDefaults[group];
   };
   const tips: Partial<Record<MenuDecorationLine, string>> = dining ? {
-    categorySideLine: "왼쪽 정렬 페이지는 카테고리명 오른쪽의 긴 선, 가운데 정렬 페이지와 코스는 이름 아래 짧은 선으로 표시됩니다.",
-    categoryUnderline: "카테고리 폭 전체에 표시됩니다. 가운데 정렬 페이지와 코스에서 옆 선과 함께 켜면 아래 선만 표시됩니다.",
+    categorySideLine: "왼쪽 정렬 페이지에서 카테고리명 오른쪽에 긴 선으로 표시됩니다. 가운데 정렬 페이지와 코스에는 옆 선이 없습니다.",
+    categoryUnderline: "가운데 정렬 페이지와 코스는 이름 아래 짧은 선으로, 왼쪽 정렬 페이지는 카테고리 폭 전체에 표시됩니다.",
     columnDivider: "PC·태블릿의 2열 페이지에서 두 열 사이에 표시됩니다. 코스의 두 메뉴 열 사이에도 표시됩니다.",
     categoryDivider: "카테고리와 카테고리 사이에만 표시됩니다. 2열 페이지에서는 한 줄 아래에 긴 선으로 표시되며, 위젯 앞뒤와 마지막에는 표시하지 않습니다.",
     priceLeader: "메뉴명과 가격이 나란히 놓인 리스트형에 표시됩니다.",
