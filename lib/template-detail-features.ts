@@ -2,7 +2,8 @@ import { getCatalogDesign } from "./catalog-designs";
 import { getTemplateCapabilities } from "./template-capabilities";
 import { getTemplateDetailInfo, type PublicTemplateDetail } from "./template-details";
 
-export type DetailFeatureSlide = { title: string; description: string; image: string };
+/** One slide of a feature: a still image, or a muted looping clip (`video`) with the image as its poster. */
+export type DetailFeatureSlide = { title: string; description: string; image: string; video?: string };
 // Temporary local photos. Replace each image here when the final artwork is supplied.
 const photos = {
   matcha: "/menu-templates/cafe_design_a/real-matcha-menu-featured.jpg",
@@ -21,8 +22,8 @@ const photos = {
 
 export const DETAIL_FEATURES = [
   { id: "cover", label: "대표 영역", title: "대표 영역으로 우리 매장의 시그니처를 홍보해보세요", description: "인기 상품과 새롭게 선보이는 메뉴를 사진으로 소개해보세요.", summary: "인기 메뉴를 사진으로 소개해요.", steps: [
-    { title: "메뉴에 시선을 모으세요", description: "대표 영역 없이 메뉴를 간결하게 안내할 수 있어요.", image: photos.coffee },
-    { title: "대표 상품을 크게 소개하세요", description: "대표 영역을 켜고 인기 상품의 사진을 포스터처럼 보여주세요.", image: photos.matcha },
+    { title: "스위치 하나로 대표 영역 켜기", description: "메뉴판 맨 위에 대표 사진 자리가 생겨요.", image: photos.coffee },
+    { title: "사진을 여러 장 올리기", description: "올린 사진이 차례로 넘어가며 인기 메뉴를 소개해요.", image: photos.matcha },
   ] },
   { id: "images", label: "상품 이미지", title: "작은 썸네일부터 크게 보는 사진까지", description: "메뉴의 맛과 분위기를 사진으로 먼저 전해보세요.", summary: "사진과 확대 보기로 생생하게.", steps: [
     { title: "텍스트로 간결하게 안내", description: "상품 사진을 끄면 메뉴 이름과 설명을 중심으로 보여줄 수 있어요.", image: photos.dining },
@@ -93,4 +94,33 @@ export function getDetailFeaturePresentation(template: PublicTemplateDetail) {
     order: info.features.order,
   };
   return { album, supported, info };
+}
+
+export type DetailHighlight = { id: "design" | "languages" | "sale" | "promo" | "service" | "cover" | "screens"; label: string; value: string };
+/**
+ * Up to four things worth pointing out about a template (2026-12-04, TplDetail canvas). Only what the template really
+ * supports is listed; obvious facts (it is a menu, it opens on a phone) are left out.
+ */
+export function getDetailHighlights(template: PublicTemplateDetail): DetailHighlight[] {
+  const { info, supported } = getDetailFeaturePresentation(template);
+  const items: DetailHighlight[] = [
+    { id: "design", label: "직접 바꿀 수 있어요", value: info.display ? "한글 · 영문 글꼴" : "글꼴 · 색상 · 장식선" },
+    { id: "languages", label: "언어", value: "한 · 영 · 중 · 일 4개 언어" },
+  ];
+  if (info.display) items.push({ id: "screens", label: "화면 구성", value: "메뉴 · 이미지 · 영상 페이지" });
+  if (supported.sale) items.push({ id: "sale", label: "기간 할인", value: "정해진 시간에만 할인 가격" });
+  if (supported.ads || supported.widgets) items.push({ id: "promo", label: supported.ads && supported.widgets ? "광고 · 위젯" : supported.ads ? "광고" : "위젯",
+    value: supported.ads && supported.widgets ? "팝업과 사진으로 매장 소식" : supported.ads ? "팝업으로 매장 소식" : "사진과 글로 매장 소식" });
+  if (supported.call || supported.order) items.push({ id: "service", label: supported.call && supported.order ? "호출 · 주문" : supported.call ? "호출" : "주문", value: "테이블에서 바로 요청" });
+  if (supported.cover) items.push({ id: "cover", label: "대표 영역", value: "인기 메뉴를 사진으로 먼저" });
+  return items.slice(0, 4);
+}
+
+/** Note shown under a feature the selected template does not offer (same wording as before the renewal). */
+export function getDetailFeatureNote(template: PublicTemplateDetail, feature: DetailFeatureId): string | null {
+  const { info, album, supported } = getDetailFeaturePresentation(template);
+  if (supported[feature]) return feature === "call" || feature === "order" ? "이용 가능한 매장에서 테이블 설정 후 사용할 수 있습니다." : null;
+  if (info.display) return feature === "call" || feature === "order" ? "디스플레이에서는 호출·주문을 제공하지 않습니다. 베이직·다이닝의 공통 기능 안내입니다." : "베이직·다이닝의 공통 기능 안내입니다. 디스플레이의 구성은 실제 미리보기에서 확인해보세요.";
+  if (feature === "prices" && album && !info.multiPage) return "베이직 앨범형에서는 가격 옵션 열을 제공하지 않습니다. 베이직 리스트형의 기능 안내입니다.";
+  return "선택한 디자인에서는 이 기능을 제공하지 않습니다. 베이직 메뉴판의 공통 기능 안내입니다.";
 }

@@ -1,5 +1,8 @@
 # 디자인 템플릿 상세페이지
 
+> 2026-12-04: 템플릿 상세 페이지가 리뉴얼(TplDetail 시안)로 바뀌었습니다. 아래 내용은 이전 구조(도킹 사이드바·기능 아코디언)의 검수 이력이며 현행 사양이 아닙니다. 현행 규칙은 AGENTS.md의 "Approved template detail page (2026-12-04)" 항목을 따릅니다. `scripts/qa-template-details.mjs`, `scripts/qa-template-detail-features.mjs`는 이전 구조용이라 새 구조에 맞춘 갱신이 필요합니다(TODO).
+
+
 2026-10-19 사용자 제공 상세페이지 이미지의 2열 구성을 기존 ArtiMenu 사이트 시스템에 적용했다.
 
 ## 화면과 동작
