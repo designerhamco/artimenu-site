@@ -6784,7 +6784,13 @@ export default function MenuManagementSection({
         if (!draft || deletedItemIds.has(id)) return false;
         if (draft.categoryId && pricedCourseIds.has(draft.categoryId)) return false;
         if (draft.priceVisible === false || draft.priceLabel.trim()) return false;
-        if (draft.priceOptions?.some((option) => Number(option.price) > 0 || option.priceLabel.trim())) return false;
+        // Read option prices the way the save does: Glass / Bottle style columns fall back to the saved option prices
+        // when the draft holds none of its own.
+        const sourceItem = draftedItems.find((item) => item.id === id);
+        const optionPrices = sourceItem
+          ? getCategoryPriceOptionsForItem(sourceItem, draft, usesLegacyCategoryPriceOptionColumns ? getCategoryPriceOptionLabels(draft.categoryId ?? sourceItem.category_id ?? "") : [])
+          : draft.priceOptions;
+        if (optionPrices?.some((option) => Number(option.price) > 0 || option.priceLabel.trim())) return false;
         // Categories with price option columns (e.g. Glass / Bottle) keep their prices in priceColumnValues, not priceOptions.
         if (draft.priceColumnValues?.some((value) => Number(value.price) > 0)) return false;
         return !(Number(draft.price) > 0);
