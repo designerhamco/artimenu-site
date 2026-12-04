@@ -133,6 +133,8 @@ export default function MenuPreviewDeviceFrame(
   const showsDisplayControls = isDisplayPreview || isDisplayEditor;
   // Saved Dining 디자인 편집 (2026-12-03): page buttons turn the framed menu; a design change reopens the same page.
   const isDiningEditor = !isTemplatePreview && isAubeTableTemplate(templateKey) && Boolean(designEditor);
+  // Every Dining preview (catalog, saved, design editor) reopens its frame on the page being viewed (2026-12-04).
+  const isDiningPreview = isAubeTableTemplate(templateKey);
   const designParam = props.menuId ? props.menuDesignId : (query as TemplatePreviewQuery).design;
   const defaultDesign = templateKey ? getDefaultDesignReview(Array.isArray(designParam) ? designParam[0] : designParam, templateKey) : undefined;
   const supportsTabletOrientation = shouldUseMenuPreviewDeviceFrame(templateKey);
@@ -162,7 +164,6 @@ export default function MenuPreviewDeviceFrame(
   const [editorDraft, setEditorDraft] = useState(designEditor?.initialDraft ?? {});
   // Display editor: a design change reloads the frame; reopen it on the page the owner was looking at.
   const [editorDisplayPage, setEditorDisplayPage] = useState<number>();
-  const [editorDiningPage, setEditorDiningPage] = useState<number>();
   const designOptions = designEditor ? editorDraft : previewDesign;
   const serializedEditorDraft = designEditor ? serializePreviewDesign({
     ...editorDraft,
@@ -270,7 +271,7 @@ export default function MenuPreviewDeviceFrame(
     }
 
     if (typeof props.menuId === "string") {
-      const editorPage = options.embedded ? isDisplayEditor ? editorDisplayPage : isDiningEditor ? editorDiningPage : undefined : undefined;
+      const editorPage = options.embedded ? isDisplayEditor ? editorDisplayPage : undefined : undefined;
       return buildMenuPreviewUrl(props.menuId, (editorPage ? { ...nextQuery, page: String(editorPage) } : nextQuery) as MenuPreviewQuery, {
         ...options,
         designEditor: Boolean(designEditor),
@@ -297,15 +298,28 @@ export default function MenuPreviewDeviceFrame(
       );
     });
   };
-  const embeddedUrl = buildPreviewUrl({
+  const baseEmbeddedUrl = buildPreviewUrl({
     actual: true,
     embedded: true,
     device,
     orientation,
   });
-  const diningNavigation = useDiningPreviewNavigation(iframeRef, isDiningEditor, embeddedUrl);
+  // The frame reloads whenever an option changes its address. The Dining page is pinned at that moment, not while
+  // the visitor turns pages, so turning a page never reloads the frame. No page means the cover.
+  const diningNavigation = useDiningPreviewNavigation(iframeRef, isDiningPreview, baseEmbeddedUrl);
+  const [diningPin, setDiningPin] = useState<{ base: string; page?: number }>({ base: baseEmbeddedUrl });
+  if (diningPin.base !== baseEmbeddedUrl) {
+    setDiningPin({ base: baseEmbeddedUrl, page: diningNavigation.state?.source === diningPin.base ? diningNavigation.state.page : diningPin.page });
+  }
+  const withDiningPage = (url: string) => {
+    if (!isDiningPreview || !diningPin.page) return url;
+    const [path, search = ""] = url.split("?"), params = new URLSearchParams(search);
+    params.set("page", String(diningPin.page));
+    return `${path}?${params}`;
+  };
+  const embeddedUrl = withDiningPage(baseEmbeddedUrl);
   const renderedDesign = usePreviewRenderedDesign(iframeRef, embeddedUrl, hasDisplayOptions && areDisplayOptionsOpen && (optionsTab === "design" || optionsTab === "decorations"));
-  const detachedUrl = buildPreviewUrl({
+  const detachedUrl = isDiningEditor ? withDiningPage(buildPreviewUrl({ actual: true, embedded: true, detached: true })) : buildPreviewUrl({
     actual: true,
     embedded: true,
     detached: true,
@@ -316,7 +330,6 @@ export default function MenuPreviewDeviceFrame(
     if (serializePreviewDesign(next) === serializePreviewDesign(designOptions)) return;
     if (designEditor) {
       if (isDisplayEditor && displayNavigation.page) setEditorDisplayPage(displayNavigation.page);
-      if (isDiningEditor && diningNavigation.ready) setEditorDiningPage(diningNavigation.state?.page);
       setEditorDraft(next);
       return;
     }
