@@ -199,7 +199,8 @@ function MenuItemRow({
               {index > 0 ? <span className="aube-table-option-separator"><ScriptAwareText text=" · " /></span> : null}
               <span className="aube-table-option-price"><ScriptAwareText text={option.text} /></span>
             </span>) : <ScriptAwareText text={price} />}</p> : null}
-            {!item.is_sold_out ? <MenuOrderAddButton itemId={item.id} itemName={item.name} /> : null}
+            {/* Inside a priced 코스 the course is what gets ordered, so its menus carry no cart. */}
+            {showPrice && !item.is_sold_out ? <MenuOrderAddButton itemId={item.id} itemName={item.name} /> : null}
           </div>
         </div>
         {item.set_name ? <p className="aube-table-item-secondary"><ScriptAwareText text={item.set_name} /></p> : null}
