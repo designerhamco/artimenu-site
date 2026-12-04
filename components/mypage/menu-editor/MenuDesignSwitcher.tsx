@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { ArrowUpRight, ChevronDown } from '@/app/components/ui/site-arrow';
-import { Heart } from '@/app/components/ui/site-icon';
-import { AmCard } from '@/components/renewal';
+import { ChevronDown } from '@/app/components/ui/site-arrow';
+import { Eye, Heart } from '@/app/components/ui/site-icon';
+import { AmCard, amButtonClass } from '@/components/renewal';
+import { AmTemplateCard, AmTemplateGrid } from '@/components/renewal/AmTemplateCard';
+import { templateCardChips, templateCardMeta } from '@/components/templates/template-card-copy';
 import useTemplateFavorites from '@/components/templates/useTemplateFavorites';
 import HelpTooltip from '@/components/ui/HelpTooltip';
 import { CATALOG_INDUSTRIES, catalogDesigns, getCatalogDesign, getSelectableCatalogDesign, type CatalogDesign, type CatalogIndustry } from '@/lib/catalog-designs';
@@ -64,6 +66,8 @@ export default function MenuDesignSwitcher({ menuId, current, service, basic = f
 /*
  * Basic 디자인 tab template list (2026-12-02): every Basic template can be chosen regardless of industry or kind,
  * so the list is filtered by kind (기본 디자인 / 디자인 템플릿), industry and likes, 8 per page on PC.
+ * Cards are the common template card (`AmTemplateCard`, 2026-12-04) with 미리보기 + 교체; the name is not a link here,
+ * so nobody leaves the editor by accident.
  */
 const PAGE_SIZE = 8;
 const KIND_FILTERS = [{ key: 'all', label: '전체' }, { key: 'standard', label: '기본 디자인' }, { key: 'designer', label: '디자인 템플릿' }] as const;
@@ -113,39 +117,39 @@ function BasicTemplatePicker({ current, choices, currentDesign, pending, disable
       </div>
       {disabled && !onlyCurrent && <p className="am-note">이 메뉴판에서는 템플릿을 바꿀 수 없어요.</p>}
       {visible.length === 0 ? <p className="am-empty">{likedOnly ? '좋아요한 템플릿이 없어요. 하트를 눌러 모아 보세요.' : '조건에 맞는 템플릿이 없어요.'}</p> : (
-        <ul className="am-template-grid">
+        <AmTemplateGrid>
           {visible.map((candidate) => {
             const isCurrent = candidate.id === current;
-            const liked = favorites.includes(candidate.id);
             return (
-              <li key={candidate.id} className="am-template" data-current={isCurrent || undefined}>
-                <span className="am-template-img">
+              <AmTemplateCard
+                key={candidate.id}
+                data-current={isCurrent ? '' : undefined}
+                media={<>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={candidate.image} alt="" loading="lazy" />
                   {isCurrent && <span className="am-template-current">현재 사용 중</span>}
-                  <span className="am-template-kind">{candidate.kind === 'standard' ? '기본 디자인' : '디자인 템플릿'}</span>
-                </span>
-                <span className="am-template-name">
-                  <strong>{candidate.name}</strong>
-                  <button type="button" className="am-heart" aria-pressed={liked} aria-label={`${candidate.name} 좋아요`} disabled={busy} onClick={() => void toggle(candidate.id)}>
-                    <Heart size={18} filled={liked} aria-hidden="true" />
-                  </button>
-                </span>
-                {(() => { const meta = candidate.kind === 'standard' ? '모든 업종에 어울리는 기본 구성' : `${candidate.categoryLabel} · ${candidate.structureLabel}`; return <span className="am-template-meta" title={meta}>{meta}</span>; })()}
-                <span className="am-template-actions" data-single={isCurrent || undefined}>
-                  <Link href={candidate.previewHref} target="_blank" rel="noopener noreferrer" className="am-btn am-btn-sm">미리보기<ArrowUpRight size={16} aria-hidden="true" /></Link>
-                  {!isCurrent && <button type="button" className="am-btn am-btn-sm" disabled={pending || disabled} onClick={() => setConfirmId(candidate.id)}>교체</button>}
-                </span>
-              </li>
+                </>}
+                meta={templateCardMeta(candidate)}
+                name={candidate.name}
+                liked={favorites.includes(candidate.id)}
+                likeDisabled={busy}
+                onToggleLike={() => void toggle(candidate.id)}
+                chips={templateCardChips(candidate)}
+                description={candidate.description}
+                actions={<>
+                  <Link href={candidate.previewHref} target="_blank" rel="noopener noreferrer" className={amButtonClass()} aria-label={`${candidate.name} 템플릿 미리보기 (새 창)`}><Eye aria-hidden="true" />미리보기</Link>
+                  {!isCurrent && <button type="button" className={amButtonClass({ variant: 'primary' })} disabled={pending || disabled} onClick={() => setConfirmId(candidate.id)}>교체</button>}
+                </>}
+              />
             );
           })}
           {onlyCurrent && (
-            <li className="am-template-none">
+            <div className="am-template-none">
               <strong>바꿀 수 있는 다른 템플릿이 아직 없어요</strong>
               <span>{serviceLabel} 템플릿이 새로 나오면 여기에 보여요.</span>
-            </li>
+            </div>
           )}
-        </ul>
+        </AmTemplateGrid>
       )}
       {pageCount > 1 && (
         <nav className="am-pagination" aria-label="템플릿 목록 페이지">
