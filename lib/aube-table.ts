@@ -96,10 +96,10 @@ export function shouldShowAubeTableCourseItemImages(course: AubeTableCourseDispl
 /** Where a Dining page's blocks land in its grid. A priced 코스 and every block of a 1-column page take a whole row;
  * ordinary categories of a 2-column page pair up. `dividerBefore` marks two adjacent categories (never a widget) and
  * `rowBoundary` says whether that pair also starts a new row on a 2-column page (phones always stack, so every
- * `dividerBefore` is a boundary there). */
+ * `dividerBefore` is a boundary there). `columnRule` places the 2-column 세로선 (see below). */
 export function planAubeTablePageBlocks(blocks: readonly { type: "category" | "widget"; full?: boolean }[], columns: 1 | 2) {
   let filled = 0, previous: { category: boolean; full: boolean } | undefined;
-  return blocks.map(block => {
+  const plan = blocks.map(block => {
     const category = block.type === "category", full = !category || columns === 1 || block.full === true;
     const dividerBefore = category && previous?.category === true;
     const rowBoundary = dividerBefore && (full || previous!.full || filled === 0);
@@ -107,6 +107,14 @@ export function planAubeTablePageBlocks(blocks: readonly { type: "category" | "w
     filled = full ? 0 : (filled + 1) % 2;
     previous = { category, full };
     return { column, dividerBefore, rowBoundary };
+  });
+  // 열 사이 세로선 runs as one line through consecutive paired rows: "through" reaches across the gap to the next
+  // row, "row" ends the line, and "tail" continues it beside a last category that has no partner on its right.
+  return plan.map((block, index) => {
+    const next = plan[index + 1], previous = plan[index - 1];
+    const columnRule = block.column === 2 ? (next?.column === 1 ? "through" as const : "row" as const)
+      : block.column === 1 && next?.column !== 2 && previous?.column === 2 ? "tail" as const : null;
+    return { ...block, columnRule };
   });
 }
 
