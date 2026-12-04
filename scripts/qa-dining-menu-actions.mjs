@@ -30,7 +30,7 @@ try {
       if (!dining) {
         await p.locator(c.device === 'mobile' ? '[data-mobile-brand-fit="ready"]' : c.key === 'cafe_design_a' ? '[data-paged-ready="true"]' : '[data-fit-presentation-state="ready"]').first().waitFor();
         assert.ok(await p.locator('.lucide-concierge-bell').filter({ visible: true }).count() > 0, 'Basic uses service bell');
-        assert.equal(await p.locator('[data-menu-order-icon="document"]').count(), 0, 'Basic keeps cart glyph');
+        assert.equal(await p.locator('[data-menu-order-icon="fine"]').count(), 0, 'Basic keeps its own cart stroke');
       } else {
         await settle(p);
         const toolbar = p.locator('[data-dining-menu-toolbar]').filter({ visible: true });
@@ -67,11 +67,10 @@ try {
           assert.ok(await header.getByText('Table 1', { exact: true }).isVisible());
         }
         if (c.call) assert.ok(await p.locator('.lucide-concierge-bell').filter({ visible: true }).count() > 0);
-        if (c.order) assert.equal(await p.locator('.lucide-shopping-cart').filter({ visible: true }).count(), 0);
         if (c.order) {
-          const cartEntry = p.locator('[data-table-menu-actions] [data-menu-order-icon="document"]').filter({ visible: true });
+          const cartEntry = p.locator('[data-table-menu-actions] [data-menu-order-icon="fine"]').filter({ visible: true });
           assert.equal(await cartEntry.getAttribute('data-menu-order-purpose'), 'view');
-          assert.equal(await cartEntry.locator('circle').count(), 0, 'opening an order has no add badge');
+          assert.ok(await cartEntry.evaluate(element => element.classList.contains('lucide-shopping-cart')), 'Dining uses the ordinary cart glyph');
         }
         if (c.call && c.order) {
           const pages = p.locator('.aube-table-pagination-dots button,.aube-table-sidebar-list button,.aube-table-mobile-page-tabs button').filter({ visible: true });
@@ -81,7 +80,7 @@ try {
             const measurements = await p.locator('.aube-table-course-purchase:has([data-menu-order-add]),.aube-table-item-purchase:has([data-menu-order-add])').evaluateAll(els => els.map(e => {
               const button = e.querySelector('button'), price = e.querySelector('p');
               const b = button.getBoundingClientRect(), r = price?.getBoundingClientRect(), item = e.closest('.aube-table-item')?.getBoundingClientRect();
-              return { icon: !!button.querySelector('[data-menu-order-icon="document"][data-menu-order-purpose="add"] circle'), button: { x: b.x, right: b.right, y: b.y, bottom: b.bottom }, price: r && { right: r.right, y: r.y, bottom: r.bottom }, itemRight: item?.right };
+              return { icon: !!button.querySelector('.lucide-shopping-cart[data-menu-order-icon="fine"][data-menu-order-purpose="add"]'), button: { x: b.x, right: b.right, y: b.y, bottom: b.bottom }, price: r && { right: r.right, y: r.y, bottom: r.bottom }, itemRight: item?.right };
             }));
             for (const m of measurements) {
               assert.ok(m.icon);
