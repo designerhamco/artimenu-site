@@ -1180,9 +1180,12 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-ad-dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 4px; }
 .am .am-ad-dots > i { width: 6px; height: 6px; border-radius: 50%; background: rgb(255 255 255 / .5); }
 .am .am-ad-dots > i[data-on] { background: #fff; }
+.am .am-ad-pager { display: flex; align-items: center; gap: 10px; color: var(--am-ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
 @media (max-width: 767px) {
   .am .am-ad-layout { grid-template-columns: minmax(0, 1fr); }
-  .am .am-ad-preview { display: none; }
+  .am .am-ad-phone { width: 160px; height: 320px; padding: 6px; border-radius: 24px; }
+  .am .am-ad-screen { border-radius: 18px; }
+  .am .am-ad-pop { inset: 54px 12px 70px; }
   .am .am-ad-row { grid-template-columns: 24px 48px minmax(0, 1fr); }
   .am .am-ad-thumb { width: 48px; height: 48px; }
   .am .am-ad-actions { grid-column: 1 / -1; justify-content: flex-end; }

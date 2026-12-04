@@ -51,7 +51,7 @@ test("page-level floor-plan guidance moves into the existing help without removi
   const connection = read("components/mypage/OrderPointConnectionDialog.tsx");
   assert.match(connection, /aria-describedby=\{undefined\}/);
   assert.doesNotMatch(connection, /<DialogDescription>/);
-  assert.match(read("components/mypage/MenuQrDownloadModal.tsx"), /<DialogDescription[^>]*>\{menuName\}<\/DialogDescription>/);
+  assert.match(read("components/mypage/MenuQrDownloadModal.tsx"), /<AmDialog[^>]*subtitle=\{menuName\}/);
 });
 
 
