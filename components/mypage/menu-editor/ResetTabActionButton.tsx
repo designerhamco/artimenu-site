@@ -1,5 +1,6 @@
 "use client";
 
+import AmLayer from "@/components/renewal/AmLayer";
 import { RotateCcw } from "@/app/components/ui/site-arrow";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -103,44 +104,14 @@ export default function ResetTabActionButton({ menuId, kind, disabled: readOnly 
       </button>
 
       {open && (
-        <div className="site-management-scope site-dialog-overlay fixed inset-0 z-50 flex items-center justify-center px-5 py-8" role="presentation">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={`reset-${kind}-title`}
-            className="site-dialog site-dialog-panel w-full max-w-md p-6"
-          >
-            <h2 id={`reset-${kind}-title`} className="type-content-title break-keep text-zinc-950">
-              {copy.title}
-            </h2>
-            <p className="site-dialog-description mt-3 break-keep font-semibold leading-relaxed">{copy.description}{draftHref ? " 최종 저장을 누르면 적용됩니다." : null}</p>
-            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                onClick={closeDialog}
-                disabled={isPending}
-                className="site-button site-button-outline"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={handleReset}
-                disabled={isPending}
-                className="site-button site-button-danger"
-              >
-                {isPending ? (
-                  <>
-                    <LoadingSpinner className="h-4 w-4" />
-                    적용 중...
-                  </>
-                ) : (
-                  copy.submitLabel
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
+        <AmLayer title={copy.title} size="md" onClose={closeDialog} busy={isPending} footer={<>
+          <button type="button" onClick={closeDialog} disabled={isPending} className="am-btn">취소</button>
+          <button type="button" onClick={handleReset} disabled={isPending} className="am-btn am-btn-danger-fill">
+            {isPending ? <><LoadingSpinner className="h-4 w-4" />적용 중...</> : copy.submitLabel}
+          </button>
+        </>}>
+          <p className="am-dialog-text">{copy.description}{draftHref ? " 최종 저장을 누르면 적용됩니다." : null}</p>
+        </AmLayer>
       )}
     </>
   );

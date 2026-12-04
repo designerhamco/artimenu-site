@@ -1,5 +1,6 @@
 "use client";
 
+import AmLayer from "@/components/renewal/AmLayer";
 import { useMemo, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { toast } from "sonner";
 
@@ -244,27 +245,12 @@ function DraftDeleteConfirmButton({
         삭제
       </button>
       {isConfirming && (
-        <div className="site-management-scope site-dialog-overlay fixed inset-0 z-50 flex items-center justify-center px-5">
-          <div role="dialog" aria-modal="true" aria-label={title} className="site-dialog site-dialog-panel w-full max-w-sm p-6">
-            <h4 className="type-content-title text-zinc-950">{title}</h4>
-            <p className="site-dialog-description mt-3 break-keep font-semibold leading-relaxed">{description}</p>
-            <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
-              <button type="button" onClick={onCancel} className="site-button site-button-outline">
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onConfirm();
-                  onCancel();
-                }}
-                className="site-button site-button-danger"
-              >
-                삭제 확정
-              </button>
-            </div>
-          </div>
-        </div>
+        <AmLayer title={title} onClose={onCancel} footer={<>
+          <button type="button" onClick={onCancel} className="am-btn">취소</button>
+          <button type="button" onClick={() => { onConfirm(); onCancel(); }} className="am-btn am-btn-danger-fill">삭제</button>
+        </>}>
+          <p className="am-dialog-text">{description}</p>
+        </AmLayer>
       )}
     </>
   );

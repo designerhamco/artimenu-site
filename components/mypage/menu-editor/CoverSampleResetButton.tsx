@@ -1,5 +1,6 @@
 "use client";
 
+import AmLayer from "@/components/renewal/AmLayer";
 import { RotateCcw } from "@/app/components/ui/site-arrow";
 
 import { COVER_DRAFT_RESET_EVENT, FEATURED_SLIDES_RESET_EVENT, IMAGE_UPLOAD_DRAFT_RESET_EVENT } from "@/lib/menu-editor-events";
@@ -89,39 +90,16 @@ export default function CoverSampleResetButton({ formId, sampleDraft, representa
       </button>
 
       {open && (
-        <div className="site-management-scope site-dialog-overlay fixed inset-0 z-50 flex items-center justify-center px-5 py-8" role="presentation">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="cover-sample-reset-title"
-            className="site-dialog site-dialog-panel w-full max-w-md p-6"
-          >
-            <h2 id="cover-sample-reset-title" className="type-content-title break-keep text-zinc-950">
-              {settingLabel} 설정을 샘플로 되돌릴까요?
-            </h2>
-            <p className="site-dialog-description mt-3 break-keep font-semibold leading-relaxed">
-              {representativeArea
-                ? "대표 영역 설정과 등록된 이미지·상품이 템플릿 샘플로 바뀝니다. 대표 영역 저장을 눌러야 적용돼요."
-                : `${settingLabel} 설정이 템플릿 샘플로 바뀝니다. 저장을 눌러야 적용돼요.`}
-            </p>
-            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="site-button site-button-outline inline-flex items-center justify-center"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={applySampleDraft}
-                className="site-button site-button-outline"
-              >
-                {settingLabel} 샘플로 되돌리기
-              </button>
-            </div>
-          </div>
-        </div>
+        <AmLayer title={`${settingLabel} 설정을 샘플로 되돌릴까요?`} size="md" onClose={() => setOpen(false)} footer={<>
+          <button type="button" onClick={() => setOpen(false)} className="am-btn">취소</button>
+          <button type="button" onClick={applySampleDraft} className="am-btn am-btn-primary">샘플로 되돌리기</button>
+        </>}>
+          <p className="am-dialog-text">
+            {representativeArea
+              ? "대표 영역 설정과 등록된 이미지·상품이 템플릿 샘플로 바뀝니다. 대표 영역 저장을 눌러야 적용돼요."
+              : `${settingLabel} 설정이 템플릿 샘플로 바뀝니다. 저장을 눌러야 적용돼요.`}
+          </p>
+        </AmLayer>
       )}
     </>
   );
