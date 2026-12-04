@@ -230,12 +230,6 @@
       "44f9466790c80d7d"
     ]
   },
-  "components/mypage/SubscriptionManagementModal.tsx": {
-    "control-appearance": [
-      "39fa4d3131095e0c",
-      "016517dc8923cf4c"
-    ]
-  },
   "components/mypage/menu-editor/AboutDraftSections.tsx": {
     "control-appearance": [
       "9ffe93d7faaa014e",

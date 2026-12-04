@@ -3,6 +3,9 @@
 import * as PortOne from "@portone/browser-sdk/v2";
 import { useState } from "react";
 
+import { AmNotice, amButtonClass } from "@/components/renewal";
+import AmDialog from "@/components/renewal/AmDialog";
+import { AmOption } from "@/components/renewal/account";
 import { AI_CREDIT_PACKS, type AiCreditBalance, type AiCreditPackKey } from "@/lib/ai-credits";
 
 type AiCreditPurchaseModalProps = {
@@ -64,8 +67,8 @@ export default function AiCreditPurchaseModal({
 }: AiCreditPurchaseModalProps) {
   const [localError, setLocalError] = useState<string | null>(null);
   const [refundPolicyAgreed, setRefundPolicyAgreed] = useState(false);
-
-  if (!open) return null;
+  const packs = Object.values(AI_CREDIT_PACKS);
+  const [selectedProductKey, setSelectedProductKey] = useState<AiCreditPackKey>(() => (packs[1] ?? packs[0]).productKey);
 
   const isPortOneReady = Boolean(storeId && channelKey);
 
@@ -166,82 +169,47 @@ export default function AiCreditPurchaseModal({
     }
   }
 
+  const selected = AI_CREDIT_PACKS[selectedProductKey];
+  const busy = Boolean(pendingProductKey);
+
+  // 2026-12-04 renewal: pick a pack, tick the required agreement, then one pay button.
   return (
-    <div className="site-dialog-overlay fixed inset-0 z-50 flex items-center justify-center px-4 py-8">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="ai-credit-modal-title"
-        className="site-dialog site-dialog-panel w-full max-w-2xl p-6"
-      >
-        <div className="flex items-start justify-between gap-5">
-          <div>
-            <h2 id="ai-credit-modal-title" className="type-subsection-title text-zinc-950">
-              계정에 충전할 크레딧을 선택하세요
-            </h2>
-            <p className="site-dialog-description mt-3 break-keep font-bold leading-relaxed">
-              충전한 AI 크레딧은 내 계정의 모든 메뉴판에서 사용할 수 있습니다.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={closeModal}
-            disabled={Boolean(pendingProductKey)}
-            className="site-button site-button-secondary inline-flex shrink-0 items-center justify-center site-button-icon"
-            aria-label="AI 크레딧 충전 닫기"
-          >
-            ×
-          </button>
-        </div>
-
-        <div className="mt-6 grid gap-3 md:grid-cols-3">
-          {Object.values(AI_CREDIT_PACKS).map((product) => {
-            const isPending = pendingProductKey === product.productKey;
-
-            return (
-              <button
-                key={product.productKey}
-                type="button"
-                disabled={Boolean(pendingProductKey) || !refundPolicyAgreed}
-                onClick={() => startPurchase(product.productKey)}
-                className="site-choice bg-zinc-50 p-5 text-left transition-colors hover:border-zinc-500 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <span className="block text-copy font-medium text-zinc-950">{product.name}</span>
-                <span className="mt-3 block text-2xl font-bold text-zinc-950">{product.amount.toLocaleString("ko-KR")}원</span>
-                <span className="mt-4 inline-flex rounded-full bg-zinc-950 px-3 py-1 text-support font-medium text-white">
-                  {isPending ? "결제 진행 중" : refundPolicyAgreed ? "선택하기" : "동의 후 선택"}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="site-notice site-notice-warning mt-5 p-4">
-          <p className="break-keep text-copy font-medium leading-relaxed text-amber-800">
-            AI 크레딧은 결제 완료 즉시 계정에 지급되는 디지털 소모성 상품입니다. 크레딧 지급 후에는 단순 변심에 따른 취소/환불이 불가합니다. 중복 결제 또는 크레딧 미지급이 발생한 경우 고객지원으로 문의해주세요.
-          </p>
-          <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl bg-white/70 p-3 text-copy font-medium text-amber-950">
-            <input
-              type="checkbox"
-              checked={refundPolicyAgreed}
-              disabled={Boolean(pendingProductKey)}
-              onChange={(event) => setRefundPolicyAgreed(event.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-amber-300 accent-zinc-950"
-            />
-            <span>[필수] AI 크레딧 충전 후 취소/환불 제한 정책에 동의합니다.</span>
-          </label>
-        </div>
-
-        {localError ? (
-          <p className="site-notice site-notice-error mt-5 break-keep p-4 text-copy font-medium leading-relaxed">
-            {localError}
-          </p>
-        ) : null}
-
-        <p className="mt-5 break-keep rounded-2xl bg-zinc-50 p-4 text-support font-medium leading-relaxed text-zinc-500">
-          AI 설명 작성 1크레딧 · 부분 자동 번역 1크레딧 · AI 메뉴 정리 3크레딧 · 전체 자동 번역 3크레딧. 충전한 AI 크레딧은 내 계정의 모든 메뉴판에서 사용할 수 있습니다.
-        </p>
+    <AmDialog
+      open={open}
+      onOpenChange={next => { if (!next) closeModal(); }}
+      title="AI 크레딧 충전"
+      subtitle="충전한 AI 크레딧은 내 계정의 모든 메뉴판에서 사용할 수 있습니다."
+      size="lg"
+      busy={busy}
+      footer={<>
+        <button type="button" className={amButtonClass()} disabled={busy} onClick={closeModal}>취소</button>
+        <button type="button" className={amButtonClass({ variant: "primary" })} disabled={busy || !refundPolicyAgreed} onClick={() => startPurchase(selectedProductKey)}>
+          {busy ? "결제 진행 중" : `${selected.amount.toLocaleString("ko-KR")}원 결제하기`}
+        </button>
+      </>}
+    >
+      <div className="am-options" role="group" aria-label="충전할 크레딧">
+        {packs.map(product => (
+          <AmOption
+            key={product.productKey}
+            selected={selectedProductKey === product.productKey}
+            disabled={busy}
+            onSelect={() => setSelectedProductKey(product.productKey)}
+            title={product.name}
+            price={`${product.amount.toLocaleString("ko-KR")}원`}
+            description={`1개당 ${Math.round(product.amount / product.credits).toLocaleString("ko-KR")}원`}
+          />
+        ))}
       </div>
-    </div>
+      <AmNotice tone="warning">
+        AI 크레딧은 결제 완료 즉시 계정에 지급되는 디지털 소모성 상품입니다. 크레딧 지급 후에는 단순 변심에 따른 취소/환불이 불가합니다. 중복 결제 또는 크레딧 미지급이 발생한 경우 고객지원으로 문의해주세요.
+      </AmNotice>
+      <label className="am-agree">
+        <input type="checkbox" checked={refundPolicyAgreed} disabled={busy} onChange={event => setRefundPolicyAgreed(event.target.checked)} />
+        <span>[필수] AI 크레딧 충전 후 취소/환불 제한 정책에 동의합니다.</span>
+      </label>
+      {localError ? <AmNotice tone="error" role="alert">{localError}</AmNotice> : null}
+      <p className="am-fine">AI 설명 작성 1크레딧 · 부분 자동 번역 1크레딧 · AI 메뉴 정리 3크레딧 · 전체 자동 번역 3크레딧</p>
+    </AmDialog>
   );
 }

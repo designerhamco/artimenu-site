@@ -1,20 +1,16 @@
 "use client";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/app/components/ui/accordion";
-import { DateField } from "@/app/components/ui/date-field";
-import { SearchField } from "@/app/components/ui/search-field";
-import { ContentPanel } from "@/app/components/ui/content-panel";
-import { DetailGrid, DetailField } from "@/app/components/ui/detail-grid";
-import { EmptyState } from "@/app/components/ui/empty-state";
-import { CreditCard } from "@/app/components/ui/site-icon";
-
 
 import * as PortOne from "@portone/browser-sdk/v2";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { ChevronDown } from "@/app/components/ui/site-arrow";
+import { Search, SlidersHorizontal } from "@/app/components/ui/site-icon";
 import PaymentDetailModal from "@/components/mypage/PaymentDetailModal";
 import SubscriptionManagementModal from "@/components/mypage/SubscriptionManagementModal";
-import { Badge } from "@/app/components/ui/badge";
+import { AmNotice, AmSelect, amButtonClass } from "@/components/renewal";
+import AmDialog from "@/components/renewal/AmDialog";
+import { AmKv, AmOption, AmPill, AmPoints, AmSectionTitle } from "@/components/renewal/account";
 
 export type BillingHistoryEntry = {
   id: string;
@@ -169,32 +165,31 @@ function isInDateRange(value: string | null, from: string, to: string) {
   return true;
 }
 
-function FilterSelect({
-  label,
-  value,
-  onChange,
-  options,
-}: {
+const serviceStatusFilterOptions = [
+  { value: "all", label: "전체" },
+  { value: "active", label: "이용중" },
+  { value: "cancel_scheduled", label: "해지예약중" },
+  { value: "refund_processing", label: "환불처리중" },
+  { value: "archived", label: "보관중" },
+  { value: "restored", label: "재구독 완료" },
+  { value: "unrecoverable", label: "복구불가" },
+  { value: "needs_review", label: "처리확인 필요" },
+];
+
+function FilterSelect({ label, value, onChange, options }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   options: Array<{ value: string; label: string }>;
 }) {
+  const id = useId();
   return (
-    <label className="site-field-stack">
-      <span className="type-label site-copy-muted">{label}</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="site-field w-full"
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div className="am-field">
+      <span className="am-label"><label htmlFor={id}>{label}</label></span>
+      <AmSelect id={id} value={value} onChange={event => onChange(event.target.value)}>
+        {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </AmSelect>
+    </div>
   );
 }
 
@@ -391,145 +386,68 @@ function RestoreSubscriptionModal({
     }
   }
 
+  const preflightTone = preflightState.status === "error" || preflightState.canRestore === false ? "error" : preflightState.status === "success" ? "success" : "info";
+  const starting = startState.status === "loading";
+
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="site-button site-button-primary inline-flex items-center justify-center"
-      >
-        구독 관리
+      <button type="button" onClick={() => setOpen(true)} className={amButtonClass({ variant: "primary", size: "sm" })} aria-haspopup="dialog">
+        재구독·복구
       </button>
 
-      {open ? (
-        <div className="site-management-scope site-dialog-overlay fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
-          <div role="dialog" aria-modal="true" aria-label="재구독하고 복구" className="site-dialog site-dialog-panel max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h3 className="type-subsection-title break-keep text-zinc-950">재구독하고 복구</h3>
-                <p className="site-dialog-description mt-2 break-keep font-normal leading-relaxed">
-                  기존 메뉴판을 복구할 구독 상품을 선택해주세요.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="site-button site-button-secondary inline-flex shrink-0 items-center justify-center site-button-icon"
-                aria-label="복구 안내 닫기"
-              >
-                ×
-              </button>
-            </div>
-
-            <div className="site-notice site-notice-warning mt-5 p-4 text-copy font-medium leading-relaxed">
-              <p>{restore.retentionLabel}</p>
-              <p className="mt-2">보관 기간 안에 재구독하면 기존 메뉴판을 다시 사용할 수 있습니다.</p>
-              <p className="mt-2">
-                새 구독은 결제 완료일 기준으로 시작되며, 기존 환불 내역과 결제 내역은 그대로 보관됩니다.
-              </p>
-              <p className="mt-2">재구독으로 AI 웰컴 크레딧은 추가되지 않으며 기존 보유 잔액은 유지됩니다.</p>
-            </div>
-
-            <dl className="mt-5 grid gap-3 rounded-2xl border border-zinc-100 bg-zinc-50 p-4 text-copy md:grid-cols-2">
-              <div>
-                <dt className="text-support font-medium text-zinc-600">복구 대상</dt>
-                <dd className="mt-1 break-keep font-bold text-zinc-900">{restore.menuName}</dd>
-              </div>
-              <div>
-                <dt className="text-support font-medium text-zinc-600">서비스</dt>
-                <dd className="mt-1 font-bold text-zinc-900">{restore.serviceTypeLabel}</dd>
-              </div>
-              <div className="md:col-span-2">
-                <dt className="text-support font-medium text-zinc-600">공개 주소</dt>
-                <dd className="mt-1 break-all font-bold text-zinc-900">{restore.menuPath}</dd>
-              </div>
-            </dl>
-
-            <div className="mt-5 grid gap-3 md:grid-cols-2">
-              {restore.options.map((option) => (
-                <button
-                  key={option.productKey}
-                  type="button"
-                  onClick={() => setSelectedProductKey(option.productKey)}
-                  aria-pressed={selectedProductKey === option.productKey}
-                  className={`site-choice rounded-xl border bg-white p-4 text-left transition-colors ${
-                    selectedProductKey === option.productKey
-                      ? "border-zinc-950 ring-2 ring-zinc-950/10"
-                      : "border-zinc-200 hover:border-zinc-400"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h4 className="type-item-title break-keep text-zinc-950">{option.label}</h4>
-                      <p className="type-price-compact mt-2 text-zinc-950">{option.amountLabel}</p>
-                    </div>
-                    <span className={`rounded-full px-3 py-1 text-support font-medium ${
-                      selectedProductKey === option.productKey ? "bg-zinc-950 text-white" : "bg-zinc-100 text-zinc-600"
-                    }`}>
-                      {selectedProductKey === option.productKey ? "선택됨" : "현재가"}
-                    </span>
-                  </div>
-                  <p className="mt-3 break-keep text-support font-normal leading-relaxed text-zinc-600">{option.renewalDescription}</p>
-                </button>
-              ))}
-            </div>
-
-            <div className={`site-notice mt-5   p-4 text-copy font-medium leading-relaxed ${
-              preflightState.status === "error" || preflightState.canRestore === false
-                ? "site-notice-error"
-                : preflightState.status === "loading"
-                  ? " bg-zinc-50 text-zinc-600"
-                  : "site-notice-success"
-            }`}>
-              <p>{preflightState.message ?? "복구할 구독 상품을 선택해주세요."}</p>
-              {preflightState.nextBillingDescription ? (
-                <p className="mt-2">다음 결제 예정일: {preflightState.nextBillingDescription}</p>
-              ) : null}
-            </div>
-
-            <button
-              type="button"
-              disabled={!canStartRestore}
-              onClick={startRestoreCheckout}
-              data-button-width="full" className="site-button site-button-primary mt-5"
-            >
-              {startState.status === "loading"
-                ? "재구독 결제 진행 중"
-                : restoreCheckoutEnabled
-                  ? "선택한 요금제로 재구독"
-                  : "결제 연결 준비 중"}
-            </button>
-
-            {startState.message ? (
-              <div className={`site-notice mt-3   p-4 text-copy font-medium leading-relaxed ${
-                startState.status === "error"
-                  ? "site-notice-error"
-                  : startState.status === "success"
-                    ? "site-notice-success"
-                    : " bg-zinc-50 text-zinc-600"
-              }`}>
-                {startState.message}
-              </div>
-            ) : null}
-
-            <div className="site-section mt-5 p-4 text-support font-medium leading-relaxed text-zinc-600">
-              {restoreCheckoutEnabled
-                ? "QA 환경에서만 복구 전용 결제 흐름이 활성화됩니다. 결제 완료 후 보관 중인 메뉴판이 다시 이용 가능한 상태로 전환됩니다."
-                : "이번 단계에서는 실제 결제를 실행하지 않습니다. 다음 단계에서 복구 전용 결제 흐름이 연결되면 결제 완료 후 보관 중인 메뉴판이 다시 이용 가능한 상태로 전환됩니다."}
-            </div>
-
-            <div className="mt-5 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="site-button site-button-outline inline-flex items-center justify-center"
-              >
-                닫기
-              </button>
-            </div>
-          </div>
+      <AmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="재구독하고 복구"
+        subtitle={`${restore.menuName} · ${restore.serviceTypeLabel}`}
+        size="lg"
+        busy={starting}
+        footer={<>
+          <button type="button" className={amButtonClass()} disabled={starting} onClick={() => setOpen(false)}>닫기</button>
+          <button type="button" className={amButtonClass({ variant: "primary" })} disabled={!canStartRestore} onClick={startRestoreCheckout}>
+            {starting ? "재구독 결제 진행 중" : restoreCheckoutEnabled ? "선택한 요금제로 재구독" : "결제 연결 준비 중"}
+          </button>
+        </>}
+      >
+        <AmNotice tone="warning">{restore.retentionLabel}</AmNotice>
+        <AmKv rows={[
+          { label: "복구 대상", value: restore.menuName },
+          { label: "서비스", value: restore.serviceTypeLabel },
+          { label: "공개 주소", value: restore.menuPath },
+        ]} />
+        <div className="am-options" role="group" aria-label="복구할 구독 상품">
+          {restore.options.map(option => (
+            <AmOption
+              key={option.productKey}
+              selected={selectedProductKey === option.productKey}
+              disabled={starting}
+              onSelect={() => setSelectedProductKey(option.productKey)}
+              title={option.label}
+              price={option.amountLabel}
+              description={option.renewalDescription}
+            />
+          ))}
         </div>
-      ) : null}
+        <AmNotice tone={preflightTone} role={preflightState.status === "error" ? "alert" : "status"}>
+          {preflightState.message ?? "복구할 구독 상품을 선택해주세요."}
+          {preflightState.nextBillingDescription ? <><br />다음 결제 예정일: {preflightState.nextBillingDescription}</> : null}
+        </AmNotice>
+        <AmPoints>
+          <li>보관 기간 안에 재구독하면 <strong>기존 메뉴판을 다시 사용</strong>할 수 있습니다.</li>
+          <li>새 구독은 결제 완료일 기준으로 시작되며, 기존 환불 내역과 결제 내역은 그대로 보관됩니다.</li>
+          <li>재구독으로 AI 웰컴 크레딧은 추가되지 않으며 기존 보유 잔액은 유지됩니다.</li>
+        </AmPoints>
+        {startState.message ? (
+          <AmNotice tone={startState.status === "error" ? "error" : startState.status === "success" ? "success" : "info"} role={startState.status === "error" ? "alert" : "status"}>
+            {startState.message}
+          </AmNotice>
+        ) : null}
+        <p className="am-fine">
+          {restoreCheckoutEnabled
+            ? "QA 환경에서만 복구 전용 결제 흐름이 활성화됩니다. 결제 완료 후 보관 중인 메뉴판이 다시 이용 가능한 상태로 전환됩니다."
+            : "이번 단계에서는 실제 결제를 실행하지 않습니다. 다음 단계에서 복구 전용 결제 흐름이 연결되면 결제 완료 후 보관 중인 메뉴판이 다시 이용 가능한 상태로 전환됩니다."}
+        </p>
+      </AmDialog>
     </>
   );
 }
@@ -570,166 +488,104 @@ export default function BillingHistoryPanel({ entries, menuSchedules = [], initi
   const scheduleQuery = filters.query.trim().toLowerCase();
   const matchingSchedules = menuSchedules.filter(menu => `${menu.menuName} ${menu.menuPath}`.toLowerCase().includes(scheduleQuery));
 
+  const extraFilterCount = [filters.serviceType, filters.billingMethod, filters.serviceStatus, filters.paymentStatus].filter(value => value !== "all").length;
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const filterRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!filterOpen) return;
+    function onPointerDown(event: PointerEvent) {
+      if (filterRef.current && !filterRef.current.contains(event.target as Node)) setFilterOpen(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setFilterOpen(false);
+      filterRef.current?.querySelector<HTMLButtonElement>("button[aria-expanded]")?.focus();
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [filterOpen]);
+
   return (
-    <section className="site-stack-group">
-      <ContentPanel>
-        <div className="site-content-heading-row">
-          <div className="site-stack-title">
-            <h3 className="type-content-title text-zinc-950">결제내역 필터</h3>
-            <p className="type-body text-zinc-600">
-              결제일, 서비스 유형, 결제 방식, 서비스 상태, 결제/환불 상태, 메뉴판명 또는 주소로 결제 기록을 찾을 수 있습니다.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setFilters(initialFilters)}
-            disabled={!hasActiveFilters}
-            className="site-button site-button-secondary shrink-0"
-          >
-            필터 초기화
+    <>
+      <div className="am-toolbar" role="search" aria-label="결제내역 필터">
+        <label className="am-search">
+          <Search aria-hidden="true" />
+          <span className="sr-only">매장명 / 메뉴판 주소 / 결제번호 검색</span>
+          <input id={queryId} type="search" value={filters.query} onChange={event => setFilters(current => ({ ...current, query: event.target.value }))} placeholder="매장명, 메뉴판 주소, 결제번호" />
+        </label>
+        <div className="am-daterange">
+          <input type="date" aria-label="결제 시작일" value={filters.from} max={filters.to || undefined} onChange={event => setFilters(current => ({ ...current, from: event.target.value }))} />
+          <span aria-hidden="true">~</span>
+          <input type="date" aria-label="결제 종료일" value={filters.to} min={filters.from || undefined} onChange={event => setFilters(current => ({ ...current, to: event.target.value }))} />
+        </div>
+        <div className="am-filter" ref={filterRef}>
+          <button type="button" className={amButtonClass()} aria-expanded={filterOpen} aria-haspopup="dialog" onClick={() => setFilterOpen(current => !current)}>
+            <SlidersHorizontal aria-hidden="true" />필터{extraFilterCount > 0 ? <span className="am-filter-count" aria-label={`${extraFilterCount}개 적용`}>{extraFilterCount}</span> : null}
           </button>
+          {filterOpen ? (
+            <div className="am-popover" role="dialog" aria-label="상세 필터">
+              <FilterSelect label="서비스 유형" value={filters.serviceType} onChange={value => setFilters(current => ({ ...current, serviceType: value as FilterState["serviceType"] }))} options={serviceTypeFilterOptions} />
+              <FilterSelect label="결제 방식" value={filters.billingMethod} onChange={value => setFilters(current => ({ ...current, billingMethod: value as FilterState["billingMethod"] }))} options={billingMethodFilterOptions} />
+              <FilterSelect label="서비스 상태" value={filters.serviceStatus} onChange={value => setFilters(current => ({ ...current, serviceStatus: value as FilterState["serviceStatus"] }))} options={serviceStatusFilterOptions} />
+              <FilterSelect label="결제/환불 상태" value={filters.paymentStatus} onChange={value => setFilters(current => ({ ...current, paymentStatus: value as FilterState["paymentStatus"] }))} options={paymentStatusFilterOptions} />
+            </div>
+          ) : null}
         </div>
-
-        <div className="site-field-grid" data-columns="4" data-field-density="compact">
-          <div className="site-field-stack">
-            <label htmlFor={`${queryId}-from`} className="type-label site-copy-muted">결제 시작일</label>
-            <DateField id={`${queryId}-from`} label="결제 시작일" value={filters.from} onValueChange={from => setFilters(current => ({ ...current, from }))} />
-          </div>
-          <div className="site-field-stack">
-            <label htmlFor={`${queryId}-to`} className="type-label site-copy-muted">결제 종료일</label>
-            <DateField id={`${queryId}-to`} label="결제 종료일" value={filters.to} onValueChange={to => setFilters(current => ({ ...current, to }))} />
-          </div>
-          <FilterSelect
-            label="서비스 유형"
-            value={filters.serviceType}
-            onChange={(value) => setFilters((current) => ({ ...current, serviceType: value as FilterState["serviceType"] }))}
-            options={serviceTypeFilterOptions}
-          />
-          <FilterSelect
-            label="결제 방식"
-            value={filters.billingMethod}
-            onChange={(value) => setFilters((current) => ({ ...current, billingMethod: value as FilterState["billingMethod"] }))}
-            options={billingMethodFilterOptions}
-          />
-          <FilterSelect
-            label="서비스 상태"
-            value={filters.serviceStatus}
-            onChange={(value) => setFilters((current) => ({ ...current, serviceStatus: value as FilterState["serviceStatus"] }))}
-            options={[
-              { value: "all", label: "전체" },
-              { value: "active", label: "이용중" },
-              { value: "cancel_scheduled", label: "해지예약중" },
-              { value: "refund_processing", label: "환불처리중" },
-              { value: "archived", label: "보관중" },
-              { value: "restored", label: "재구독 완료" },
-              { value: "unrecoverable", label: "복구불가" },
-              { value: "needs_review", label: "처리확인 필요" },
-            ]}
-          />
-          <FilterSelect
-            label="결제/환불 상태"
-            value={filters.paymentStatus}
-            onChange={(value) => setFilters((current) => ({ ...current, paymentStatus: value as FilterState["paymentStatus"] }))}
-            options={paymentStatusFilterOptions}
-          />
-          <div className="site-field-stack site-field-span-two">
-            <label htmlFor={queryId} className="type-label site-copy-muted">매장명 / 메뉴판 주소 / 결제번호 검색</label>
-            <SearchField id={queryId} label="매장명 / 메뉴판 주소 / 결제번호 검색" value={filters.query}
-              onValueChange={query => setFilters(current => ({ ...current, query }))} placeholder="예: 매장명, 메뉴판 주소, 결제번호로 검색" />
-          </div>
-        </div>
-      </ContentPanel>
-
-      <ContentPanel surface="notice" density="compact"><div className="site-stack-copy type-body-sm">
-        <p>월결제와 연결제는 모두 정기결제 상품입니다. 해지 예약 시 다음 결제일부터 자동결제가 중단되며, 이미 결제된 이용 기간까지 계속 사용할 수 있습니다.</p>
-        <p>
-          연결제 중도해지/환불은 사용 기간을 월결제 기준 금액으로 재정산한 뒤, 잔여 환불 가능액에서 중도해지 수수료 10%를 공제하는 방식으로 안내합니다.
-        </p>
-        <p>
-          구독 해지, 환불 요청, 재구독하고 복구는 구독/결제내역에서 관리하고, 편집·미리보기·공개 메뉴판 보기·QR 관리는 내 메뉴판에서 사용할 수 있습니다.
-        </p>
-      </div></ContentPanel>
-
-      {matchingSchedules.length > 0 ? (
-        <Accordion type="single" collapsible>
-          <AccordionItem value="menu-schedules">
-            <AccordionTrigger>메뉴판 이용 일정</AccordionTrigger>
-            <AccordionContent>
-              <div className="site-stack-block">
-                {matchingSchedules.map(menu => (
-                  <div key={menu.key} className="site-stack-title site-content-divider">
-                    <h4 className="type-item-title">{menu.menuName}</h4>
-                    <DetailGrid>
-                      {menu.dates.map(date => <DetailField key={date.label} label={date.label}>{date.value}</DetailField>)}
-                    </DetailGrid>
-                  </div>
-                ))}
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
-      ) : null}
-
-      <div className="site-content-heading-row">
-        <h3 className="type-subsection-title">결제내역</h3>
-        <p className="type-body-sm text-zinc-600">
-          {filteredEntries.length.toLocaleString("ko-KR")} / {entries.length.toLocaleString("ko-KR")}건
-        </p>
+        {hasActiveFilters ? <button type="button" className="am-text-link" data-tone="muted" onClick={() => setFilters(initialFilters)}>필터 초기화</button> : null}
+        <span className="am-count" aria-live="polite">{filteredEntries.length.toLocaleString("ko-KR")} / {entries.length.toLocaleString("ko-KR")}건</span>
       </div>
 
-      {filteredEntries.length > 0 ? (
-        <div className="site-stack-group">
-          {filteredEntries.map((entry) => (
-            <ContentPanel as="article" key={entry.id}>
-              <div className="site-record-layout">
-                <div className="site-stack-group min-w-0">
-                  <div className="site-action-row">
-                    <h4 className="type-content-title text-zinc-950">{entry.productName}</h4>
-                    <Badge>
-                      {entry.serviceStatusLabel}
-                    </Badge>
-                    <Badge>
-                      {entry.serviceTypeLabel}
-                    </Badge>
-                  </div>
-
-                  <DetailGrid columns={3}><DetailField label={<>결제일</>}>{entry.paidAtLabel}</DetailField>
-<DetailField label={<>메뉴판</>}>{entry.menuName ?? "연결 메뉴판 없음"}</DetailField>
-<DetailField label={<>공개 주소</>}>{entry.menuPath}</DetailField>
-<DetailField label={<>결제 방식</>}>{entry.billingMethodLabel}</DetailField>
-<DetailField label={<>결제금액</>}>{entry.originalAmountLabel}</DetailField>
-<DetailField label={<>결제/환불 상태</>}>
-                        <Badge>
-                          {entry.paymentStatusLabel}
-                        </Badge>
-                      </DetailField>
-<DetailField label={<>{entry.renewalLabel}</>}>{entry.renewalDateLabel}</DetailField>
-<DetailField label={<>정기결제</>}>{entry.billingMethod === "trial" ? "이전 체험 상품" : entry.billingMethod === "one_time" ? "1회 결제" : "정기결제"}</DetailField>
-{entry.refundAmountLabel ? (
-                      <DetailField label={<>환불금액</>}>{entry.refundAmountLabel}</DetailField>
-                    ) : null}
-<DetailField label={<>결제수단</>}>{entry.paymentMethodLabel}</DetailField></DetailGrid>
-
-                  {entry.supportMessage ? (
-                    <ContentPanel surface="notice" density="compact"><p className="type-body-sm">
-                      {entry.supportMessage}
-                    </p></ContentPanel>
-                  ) : null}
-
-                  {entry.billingMethod === "yearly" ? (
-                    <ContentPanel surface="notice" density="compact"><p className="type-body-sm">
-                      연결제는 매년 자동결제되는 연 정기결제 상품입니다. 중도해지/환불 요청 시 사용 기간은 월결제 기준 금액으로 재정산되며, 잔여 환불 가능액에서 중도해지 수수료 10%가 공제됩니다.
-                    </p></ContentPanel>
-                  ) : null}
+      {matchingSchedules.length > 0 ? (
+        <section className="am-card">
+          <details>
+            <summary><span className="am-section-title">메뉴판 이용 일정<span className="am-count">{matchingSchedules.length}</span></span><ChevronDown aria-hidden="true" /></summary>
+            <div className="am-schedules">
+              {matchingSchedules.map(menu => (
+                <div key={menu.key} className="am-schedule">
+                  <div className="am-two"><b>{menu.menuName}</b><span>{menu.menuPath}</span></div>
+                  <AmKv rows={menu.dates.map(date => ({ label: date.label, value: date.value }))} />
                 </div>
+              ))}
+            </div>
+          </details>
+        </section>
+      ) : null}
 
-                <div className="site-record-actions site-action-row">
+      <section className="am-card" data-flush="" aria-labelledby={`${queryId}-list`}>
+        <div className="am-row-between am-card-bar">
+          <AmSectionTitle id={`${queryId}-list`}>결제내역</AmSectionTitle>
+          <button type="button" className="am-text-link" data-tone="muted" aria-haspopup="dialog" onClick={() => setGuideOpen(true)}>결제·환불 안내</button>
+        </div>
+        {filteredEntries.length > 0 ? (
+          <div className="am-rows" style={{ "--am-rows-columns": "minmax(0, 1.7fr) 104px 76px 108px minmax(0, 1fr) 176px" } as React.CSSProperties}>
+            <div className="am-rows-head" aria-hidden="true">
+              <span>상품 · 메뉴판</span><span>결제일</span><span>결제 방식</span><span data-align="end">금액</span><span>상태</span><span />
+            </div>
+            {filteredEntries.map(entry => (
+              <article key={entry.id} className="am-rows-item">
+                <div className="am-two" data-cell="wide">
+                  <b>{entry.productName}</b>
+                  <span>{entry.menuName ?? "연결 메뉴판 없음"}{entry.menuPath ? ` · ${entry.menuPath}` : ""}</span>
+                </div>
+                <span className="am-date" data-label="결제일">{entry.paidAtLabel}</span>
+                <span data-cell="hide-narrow">{entry.billingMethodLabel}</span>
+                <div className="am-two" data-align="end">
+                  <b className="am-num">{entry.originalAmountLabel}</b>
+                  {entry.refundAmountLabel ? <span className="am-num">환불금액 {entry.refundAmountLabel}</span> : null}
+                </div>
+                <div className="am-pills">
+                  <AmPill tone={entry.paymentStatusTone}>{entry.paymentStatusLabel}</AmPill>
+                  <AmPill tone={entry.serviceStatusTone}>{entry.serviceStatusLabel}</AmPill>
+                </div>
+                <div className="am-row-actions">
                   {entry.restoreSubscription ? (
-                    <RestoreSubscriptionModal
-                      restore={entry.restoreSubscription}
-                      restoreCheckoutEnabled={restoreCheckoutEnabled}
-                      restoreCheckoutConfig={restoreCheckoutConfig}
-                    />
+                    <RestoreSubscriptionModal restore={entry.restoreSubscription} restoreCheckoutEnabled={restoreCheckoutEnabled} restoreCheckoutConfig={restoreCheckoutConfig} />
                   ) : entry.subscriptionManagement ? (
                     <SubscriptionManagementModal {...entry.subscriptionManagement} />
                   ) : null}
@@ -743,15 +599,38 @@ export default function BillingHistoryPanel({ entries, menuSchedules = [], initi
                     paymentIdLabel={entry.paymentIdLabel}
                     receiptUrl={entry.receiptUrl}
                     menuName={entry.menuName}
+                    details={[
+                      { label: "공개 주소", value: entry.menuPath },
+                      { label: "서비스 유형", value: entry.serviceTypeLabel },
+                      { label: "결제 방식", value: entry.billingMethodLabel },
+                      { label: "결제금액", value: entry.originalAmountLabel },
+                      ...(entry.refundAmountLabel ? [{ label: "환불금액", value: entry.refundAmountLabel }] : []),
+                      { label: "결제수단", value: entry.paymentMethodLabel },
+                      { label: entry.renewalLabel, value: entry.renewalDateLabel },
+                      { label: "정기결제", value: entry.billingMethod === "trial" ? "이전 체험 상품" : entry.billingMethod === "one_time" ? "1회 결제" : "정기결제" },
+                    ]}
                   />
                 </div>
-              </div>
-            </ContentPanel>
-          ))}
-        </div>
-      ) : (
-        <EmptyState headingLevel={4} icon={<CreditCard />} title="조건에 맞는 결제내역이 없습니다" description={<>필터를 초기화하거나 다른 조건으로 다시 확인해주세요.</>} />
-      )}
-    </section>
+                {entry.supportMessage ? <div className="am-rows-note"><AmNotice tone="warning">{entry.supportMessage}</AmNotice></div> : null}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="am-blank">
+            <b>조건에 맞는 결제내역이 없습니다</b>
+            <span>필터를 초기화하거나 다른 조건으로 다시 확인해주세요.</span>
+          </div>
+        )}
+      </section>
+
+      <AmDialog open={guideOpen} onOpenChange={setGuideOpen} title="결제·환불 안내" size="sm"
+        footer={<button type="button" className={amButtonClass({ variant: "primary" })} onClick={() => setGuideOpen(false)}>확인</button>}>
+        <AmPoints>
+          <li>월결제와 연결제는 모두 <strong>정기결제 상품</strong>입니다. 해지 예약 시 다음 결제일부터 자동결제가 중단되며, 이미 결제된 이용 기간까지 계속 사용할 수 있습니다.</li>
+          <li>연결제는 매년 자동결제되는 연 정기결제 상품입니다. 중도해지/환불은 사용 기간을 월결제 기준 금액으로 재정산한 뒤, 잔여 환불 가능액에서 <strong>중도해지 수수료 10%</strong>를 공제하는 방식으로 안내합니다.</li>
+          <li>구독 해지, 환불 요청, 재구독하고 복구는 구독/결제내역에서 관리하고, 편집·미리보기·공개 메뉴판 보기·QR 관리는 내 메뉴판에서 사용할 수 있습니다.</li>
+        </AmPoints>
+      </AmDialog>
+    </>
   );
 }

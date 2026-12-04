@@ -4,7 +4,9 @@ import { AI_CREDIT_BALANCE_UPDATED_EVENT } from "@/lib/menu-editor-events";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { ContentPanel } from "@/app/components/ui/content-panel";
+import { AmNotice, amButtonClass } from "@/components/renewal";
+import { AmBalance, AmStat } from "@/components/renewal/account";
+import InfoTooltip from "@/components/ui/InfoTooltip";
 import AiCreditPurchaseModal from "@/components/ai/AiCreditPurchaseModal";
 import { formatAiCredits, type AiCreditBalance, type AiCreditPackKey } from "@/lib/ai-credits";
 
@@ -142,25 +144,30 @@ export default function AiCreditRechargePanel({
   }
 
   if (accountSummaryOnly) {
+    // 2026-12-04 renewal (구독/결제 canvas): balance figure, charge button, three figures, rules behind ⓘ.
     return (
-      <ContentPanel>
-        <div className="site-content-heading-row">
-          <div className="site-stack-title">
-            <h3 className="type-content-title">보유 AI 크레딧 {formatAiCredits(totalRemainingCredits)}</h3>
-            <p className="type-body-sm site-copy-muted">AI 크레딧은 아티메뉴 AI 기능 이용을 위한 통합 단위입니다. 계정의 첫 메뉴판 생성이 완료되면 웰컴 크레딧 6개를 계정당 1회 제공합니다.</p>
-          </div>
-          <button type="button" onClick={() => setIsOpen(true)} className="site-button site-button-outline">AI 크레딧 충전하기</button>
+      <section className="am-card">
+        <div className="am-row-between">
+          <AmBalance
+            label={<>보유 AI 크레딧<InfoTooltip label="AI 크레딧 안내">
+              <p>AI 크레딧은 아티메뉴 AI 기능 이용을 위한 통합 단위입니다. 계정의 첫 메뉴판 생성이 완료되면 웰컴 크레딧 6개를 계정당 1회 제공합니다.</p>
+              <p>차감 기준: AI 설명 작성 1크레딧 · 부분 자동 번역 1크레딧 · AI 메뉴 정리 3크레딧 · 전체 자동 번역 3크레딧</p>
+              <p>AI 웰컴 크레딧은 현금성 가치가 없으며 환불, 현금 교환 또는 양도 대상이 아닙니다.</p>
+              <p>AI 결과물은 참고용 초안이므로 공개 전 실제 메뉴 정보와 일치하는지 직접 확인해주세요.</p>
+            </InfoTooltip></>}
+            value={Math.max(0, Math.floor(totalRemainingCredits)).toLocaleString("ko-KR")}
+            unit="개"
+          />
+          <button type="button" onClick={() => setIsOpen(true)} className={amButtonClass({ variant: "primary" })} aria-haspopup="dialog">AI 크레딧 충전하기</button>
         </div>
-        <ContentPanel surface="muted" density="compact">
-          <div className="site-stack-copy type-body-sm site-copy-muted">
-            <p>차감 기준: AI 설명 작성 1크레딧 · 부분 자동 번역 1크레딧 · AI 메뉴 정리 3크레딧 · 전체 자동 번역 3크레딧</p>
-            <p>AI 웰컴 크레딧은 현금성 가치가 없으며 환불, 현금 교환 또는 양도 대상이 아닙니다.</p>
-            <p>AI 결과물은 참고용 초안이므로 공개 전 실제 메뉴 정보와 일치하는지 직접 확인해주세요.</p>
-          </div>
-        </ContentPanel>
-        {message ? <p className="type-body-sm" role="status">{message}</p> : null}
+        <div className="am-stats">
+          <AmStat label="혜택 지급" value={totalGrantedCredits.toLocaleString("ko-KR")} unit="개" />
+          <AmStat label="추가 충전" value={totalPurchasedCredits.toLocaleString("ko-KR")} unit="개" />
+          <AmStat label="사용" value={totalUsedCredits.toLocaleString("ko-KR")} unit="개" />
+        </div>
+        {message ? <AmNotice tone="info" role="status">{message}</AmNotice> : null}
         {purchaseModal}
-      </ContentPanel>
+      </section>
     );
   }
 

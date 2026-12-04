@@ -115,8 +115,8 @@ export function AmSelect(props: SelectHTMLAttributes<HTMLSelectElement>) {
   return <select {...props} className="am-select" />;
 }
 
-export function amButtonClass({ variant = "outline", size = "md", block = false }: { variant?: "outline" | "primary" | "danger"; size?: "md" | "sm" | "icon" | "lg"; block?: boolean } = {}) {
-  return ["am-btn", variant === "primary" && "am-btn-primary", variant === "danger" && "am-btn-danger", size === "sm" && "am-btn-sm", size === "icon" && "am-btn-icon", size === "lg" && "am-btn-lg", block && "am-btn-block"].filter(Boolean).join(" ");
+export function amButtonClass({ variant = "outline", size = "md", block = false }: { variant?: "outline" | "primary" | "danger" | "danger-fill"; size?: "md" | "sm" | "icon" | "lg"; block?: boolean } = {}) {
+  return ["am-btn", variant === "primary" && "am-btn-primary", variant === "danger" && "am-btn-danger", variant === "danger-fill" && "am-btn-danger-fill", size === "sm" && "am-btn-sm", size === "icon" && "am-btn-icon", size === "lg" && "am-btn-lg", block && "am-btn-block"].filter(Boolean).join(" ");
 }
 
 export function AmButton({ variant, size, block, type = "button", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & Parameters<typeof amButtonClass>[0]) {
