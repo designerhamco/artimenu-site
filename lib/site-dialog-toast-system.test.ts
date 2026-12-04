@@ -66,10 +66,11 @@ test("계정·결제 모달도 공통 표면 체계를 사용한다", () => {
   assert.doesNotMatch(renewedAccountModalSources.join("\n"), /Subscription management/);
 });
 
-test("메뉴 편집기의 확인·초기화·AI 모달도 공통 표면 체계를 사용한다", () => {
+// 2026-12-04 renewal (user-approved): editor popups use the renewal dialog (`AmLayer`), not `site-dialog`.
+test("메뉴 편집기의 확인·초기화·AI 모달은 리뉴얼 팝업(AmLayer)을 사용한다", () => {
   for (const source of editorModalSources) {
-    assert.match(source, /site-dialog-overlay/);
-    assert.match(source, /site-dialog site-dialog-panel/);
+    assert.match(source, /<AmLayer\b/);
+    assert.doesNotMatch(source, /site-dialog-overlay|site-dialog-panel/);
     assert.doesNotMatch(source, /fixed inset-0[^\n]*(?:bg-zinc-950|bg-black)/);
   }
 });

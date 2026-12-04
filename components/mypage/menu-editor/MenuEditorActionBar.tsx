@@ -3,7 +3,7 @@
 import { EDITOR_SAVED_EVENT } from "@/lib/menu-editor-events";
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
+import AmDialog from "@/components/renewal/AmDialog";
 import { ChevronUp } from "@/app/components/ui/site-arrow";
 
 export const MenuEditorDirtyContext = createContext(false);
@@ -142,21 +142,16 @@ export default function MenuEditorActionBar({ children, pending: externalPending
   const dirtyLabel = countChanges && changeCount > 0 ? `저장하지 않은 변경 ${changeCount}개` : "저장하지 않은 변경사항";
   const renewal = appearance === "renewal";
   const statusLabel = pending ? "저장 중…" : hasError ? "입력값과 저장 결과를 확인해 주세요" : dirty ? dirtyLabel : "모든 변경사항이 저장됨";
-  const cancelDialog = dirty && <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
-    <DialogTrigger asChild><button type="button" className={renewal ? "am-btn" : "site-button site-button-outline"} data-editor-cancel disabled={!dirty || pending}>{cancelLabel}</button></DialogTrigger>
-    <DialogContent className="site-management-scope">
-      <div className="site-stack-group">
-        <div className="site-stack-title">
-          <DialogTitle>미저장 수정을 취소할까요?</DialogTitle>
-          <DialogDescription>현재 탭에서 저장하지 않은 수정만 버리고 마지막 저장 상태로 돌아갑니다. 템플릿 샘플로 바꾸는 작업과는 별개입니다.</DialogDescription>
-        </div>
-        <div className="site-action-row" data-distribution="end">
-          <DialogClose asChild><button type="button" className="site-button site-button-outline">계속 편집</button></DialogClose>
-          <button type="button" className="site-button site-button-primary" disabled={pending} onClick={cancelChanges}>미저장 수정 취소</button>
-        </div>
-      </div>
-    </DialogContent>
-  </Dialog>;
+  // The save bar sits inside a transformed/sticky area, so this one uses the portal dialog.
+  const cancelDialog = dirty && <>
+    <button type="button" className={renewal ? "am-btn" : "site-button site-button-outline"} data-editor-cancel disabled={!dirty || pending} aria-haspopup="dialog" onClick={() => setCancelOpen(true)}>{cancelLabel}</button>
+    <AmDialog open={cancelOpen} onOpenChange={setCancelOpen} size="sm" title="저장하지 않은 수정을 취소할까요?" footer={<>
+      <button type="button" className="am-btn" onClick={() => setCancelOpen(false)}>계속 편집</button>
+      <button type="button" className="am-btn am-btn-primary" disabled={pending} onClick={cancelChanges}>수정 취소</button>
+    </>}>
+      <p className="am-dialog-text">이 탭에서 저장하지 않은 수정만 버리고 마지막 저장 상태로 돌아가요. 템플릿 샘플로 되돌리기와는 달라요.</p>
+    </AmDialog>
+  </>;
   if (renewal) {
     const listedChanges = !pending && !hasError && changes && changes.length > 0 ? changes : null;
     return <div ref={ref} className="am-savebar" data-state={state} aria-label="편집 작업">

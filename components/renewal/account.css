@@ -226,6 +226,29 @@
 .am.am-dialog[data-size="sm"] { width: min(calc(100% - 32px), 480px); }
 .am.am-dialog[data-size="lg"] { width: min(calc(100% - 32px), 560px); }
 .am.am-dialog:focus { outline: none; }
+.am.am-dialog[data-size="wide"] { width: min(calc(100% - 32px), 720px); }
+/* AmLayer: the same dialog rendered in place (editor popups), above the editor's own layers. */
+.am-layer > .am.am-dialog-overlay, .am-layer > .am.am-dialog { z-index: 90; }
+.am-layer[data-level="2"] > .am.am-dialog-overlay, .am-layer[data-level="2"] > .am.am-dialog { z-index: 95; }
+.am .am-dialog-gap { height: 20px; }
+/* AI 메뉴 정리 */
+.am .am-cleanup-meter { max-width: 320px; }
+.am .am-dialog-body .am-textarea.am-cleanup-text { min-height: 190px; line-height: 1.6; }
+.am .am-cleanup-result { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--am-line); }
+.am .am-cleanup-heading { margin: 0; font-size: 15px; font-weight: 700; }
+.am .am-cleanup-category { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--am-line); border-radius: 12px; }
+.am .am-cleanup-name { font-size: 15px; font-weight: 700; }
+.am .am-cleanup-items, .am .am-cleanup-ways { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.am .am-cleanup-items > li { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--am-line-2); }
+.am .am-cleanup-item { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; }
+.am .am-cleanup-item > b { min-width: 0; font-weight: 600; word-break: keep-all; }
+.am .am-cleanup-item > span { flex: none; color: var(--am-ink-2); font-variant-numeric: tabular-nums; }
+.am .am-cleanup-ways { gap: 8px; }
+.am .am-cleanup-ways > li { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--am-canvas); font-size: 14px; }
+.am .am-cleanup-ways > li > span { color: var(--am-muted); font-size: 13px; line-height: 1.5; word-break: keep-all; }
+.am .am-dialog-body .am-dialog-text { color: var(--am-ink-2); font-size: 15px; line-height: 1.6; word-break: keep-all; }
+.am .am-dialog-body .am-dialog-text + .am-dialog-text { margin-top: -8px; }
+.am .am-dialog-foot .am-btn > svg, .am .am-dialog-foot .am-btn > span[role="status"] { flex: none; }
 .am.am-dialog p { margin: 0; }
 .am .am-dialog-head { display: flex; flex: none; align-items: flex-start; gap: 2px; padding: 20px 16px 0 24px; }
 .am .am-dialog-heading { flex: 1; min-width: 0; padding-top: 6px; }
@@ -292,6 +315,12 @@
   .am .am-dialog-foot { flex-direction: column-reverse; align-items: stretch; padding: 0 20px calc(20px + env(safe-area-inset-bottom)); }
   .am .am-dialog-foot > .am-btn { width: 100%; min-height: 48px; height: 48px; }
   .am .am-dialog-foot > .am-push-start { margin-right: 0; }
+  /* Many actions (AI 메뉴 정리): two per row, the main one on its own line first. */
+  .am.am-dialog[data-size="wide"] > .am-dialog-foot { display: grid; grid-template-columns: 1fr 1fr; }
+  .am.am-dialog[data-size="wide"] > .am-dialog-foot > .am-btn { min-height: 44px; height: 44px; padding-inline: 8px; }
+  .am.am-dialog[data-size="wide"] > .am-dialog-foot > .am-btn-primary { grid-column: 1 / -1; order: -1; }
+  .am.am-dialog[data-size="wide"] > .am-dialog-foot > .am-btn:only-child { grid-column: 1 / -1; }
+  .am .am-dialog-body .am-textarea.am-cleanup-text { min-height: 132px; }
 }
 
 /* 계정 정보 (2026-12-04, Acc / AccMobile / AccStates canvas) */
