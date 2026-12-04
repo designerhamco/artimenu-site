@@ -29,7 +29,7 @@ export const CATALOG_COLORS = [
 export type CatalogMoodFilter = typeof CATALOG_MOODS[number]["key"];
 export type CatalogColorFilter = typeof CATALOG_COLORS[number]["key"];
 export type CatalogThumbnailSize = "large" | "small";
-export const CATALOG_DEFAULT_THUMBNAIL_SIZE: CatalogThumbnailSize = "small";
+export const CATALOG_DEFAULT_THUMBNAIL_SIZE: CatalogThumbnailSize = "large";
 export type CatalogFacets = {
   industries?: readonly TemplateCategoryKey[];
   searchNames?: readonly string[];

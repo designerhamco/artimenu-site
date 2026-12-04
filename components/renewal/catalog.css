@@ -105,3 +105,8 @@
   .am.am-cband { margin-top: 40px; padding: 22px 20px; }
   .am.am-cband > .am-btn { width: 100%; }
 }
+
+/* 크게 보기 is the PC default (2026-12-04, TplPage canvas): three cards a row on wide screens, two below 1280px. */
+@media (min-width: 1280px) {
+  .site-catalog-results .site-template-grid[data-thumbnail-size="large"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

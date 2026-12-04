@@ -83,6 +83,8 @@
 .am .am-line:first-of-type { border-top: 0; }
 .am .am-group { display: grid; gap: 4px; }
 .am.am-account .am-card { gap: 18px; }
+/* A flush card (list or table to the edges) has no gap: its bar, column header and rows touch. */
+.am.am-account .am-card[data-flush] { gap: 0; }
 .am.am-account .am-card > details:not(.am-inq) > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; cursor: pointer; }
 .am.am-account .am-card > details:not(.am-inq) > summary::-webkit-details-marker { display: none; }
 .am.am-account .am-card > details:not(.am-inq) > summary svg { width: 20px; height: 20px; color: var(--am-ink-3); transition: transform .15s; }
