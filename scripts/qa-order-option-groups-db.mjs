@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 const {PGlite}=await import(process.env.PGLITE_TEST_MODULE||'/private/tmp/artimenu-order-db-test/node_modules/@electric-sql/pglite/dist/index.js');
 const db=new PGlite(), q=async(sql,args=[])=>(await db.query(sql,args)).rows;
-const sql=await fs.readFile(new URL('../supabase/migrations/20261204120000_add_order_option_groups.sql',import.meta.url),'utf8');
+const sql=await fs.readFile(new URL('../supabase/migrations/20261204134414_add_order_option_groups.sql',import.meta.url),'utf8');
 await db.exec(`create schema private;create schema auth;create table auth.users(id uuid primary key);
 create table menu_sites(id uuid primary key,status text default 'published',template_key text default 'cafe_design_a',settings jsonb default '{"table_order":{"orderEnabled":true}}');
 create table menu_tables(id uuid primary key,menu_site_id uuid,status text default 'active');

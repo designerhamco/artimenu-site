@@ -740,7 +740,7 @@ Do not infer these in implementation:
 
 ## 주문 옵션 묶음 (2026-12-04)
 
-상태: 코드와 마이그레이션 파일 작성 완료. 운영 데이터베이스 적용과 운영 화면 확인은 별도 승인 후 진행한다.
+상태: 마이그레이션은 2026-12-04 운영 데이터베이스에 적용했고(함수 본문 지문이 저장소 파일과 일치), 코드 배포 뒤의 운영 화면 확인은 아직 하지 않았다.
 
 - 대상: 베이직·다이닝 메뉴 아이템(코스 안 메뉴와 코스 자체는 제외).
 - 저장: `menu_items.order_customization.groups` — 묶음 최대 5개, 묶음마다 `id / name / required / max / priceColumnIds? / choices[{id, name, price}]`, 선택지 최대 20개, 추가 금액 0~1,000,000원.
@@ -750,6 +750,6 @@ Do not infer these in implementation:
 - 서버 검증: 선택한 가격 옵션에 적용되는 묶음만 허용, 필수 묶음 누락·최대 개수 초과·모르는 선택지·중복은 `ORDER_CUSTOMIZATION_INVALID`.
 - 묶음이 있고 가격 옵션 컬럼에 가격이 있는 메뉴는 주문할 때 항상 가격 옵션을 고른다.
 - 주문 기록: `menu_customer_order_item_options`에 묶음 이름·선택지 이름·추가 금액을 남긴다(순서 22부터, 요청사항은 199).
-- 배포 순서: 마이그레이션 `20261204120000_add_order_option_groups.sql` 적용 → 코드 배포. 순서가 바뀌면 옵션 금액이 주문 금액에 들어가지 않는다.
+- 배포 순서: 마이그레이션 `20261204134414_add_order_option_groups.sql` 적용 → 코드 배포. 순서가 바뀌면 옵션 금액이 주문 금액에 들어가지 않는다.
 - 검증: `lib/menu-order-customization.test.ts`, `lib/postpay-order-payload.test.ts`, `scripts/qa-order-option-groups-db.mjs`(PGlite, 20개 확인).
 - 아직 없는 것: 묶음 재사용, 코스 옵션, 묶음·선택지 이름 번역.
