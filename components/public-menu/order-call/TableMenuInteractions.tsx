@@ -86,7 +86,7 @@ export function TableMenuActionButtons({ appearance = "circle", headerOnly = fal
           aria-label={t("장바구니 {0}개", a.count)}
           onClick={a.openCart}
         >
-          <MenuOrderIcon variant={a.presentation === "aube" ? "document" : "cart"} purpose="view" />
+          <MenuOrderIcon variant={a.presentation === "aube" ? "fine" : "cart"} purpose="view" />
           {inline ? <ScriptAwareText text={t("장바구니")} /> : null}
           {a.count > 0 ? (
             inline ? <span className={styles.badge}>{a.count > 99 ? "99+" : a.count}</span>
@@ -125,7 +125,7 @@ export function DiningMenuToolbar({ children }: { children: ReactNode }) {
     {actions.showDiningTable ? <span className={styles.table} data-terminal-table-label title={actions.table}>{actions.table}</span> : null}
     {actions.showDiningTable ? <button type="button" className={styles.circle} data-dining-cart disabled={!actions.order} title={!actions.order ? t("지금은 주문을 사용할 수 없습니다.") : undefined}
       aria-label={t("장바구니 {0}개", actions.count)} onClick={actions.order ? actions.openCart : undefined}>
-      <MenuOrderIcon variant="document" purpose="view" />
+      <MenuOrderIcon variant="fine" purpose="view" />
       {actions.count > 0 ? <MenuCartCountBadge className={styles.badge} count={actions.count} /> : null}
     </button> : null}
   </div>;
@@ -139,7 +139,7 @@ function TableMenuMobileDock() {
       <StaffCallIcon aria-hidden="true" /><span>{t("호출하기")}</span>
     </button> : null}
     {actions.order ? <button type="button" className={styles.mobileOrder} onClick={actions.openCart} aria-label={t("주문하기, 장바구니 {0}개", actions.count)}>
-      <MenuOrderIcon variant={actions.presentation === "aube" ? "document" : "cart"} purpose="view" /><span>{t("주문하기")}{actions.count ? ` (${actions.count})` : ""}</span>
+      <MenuOrderIcon variant={actions.presentation === "aube" ? "fine" : "cart"} purpose="view" /><span>{t("주문하기")}{actions.count ? ` (${actions.count})` : ""}</span>
     </button> : null}
   </div>;
 }
@@ -221,7 +221,7 @@ export default function TableMenuInteractions({
         }}
       >
         <MenuOrderActionsProvider
-          iconVariant={presentation === "aube" ? "document" : "cart"}
+          iconVariant={presentation === "aube" ? "fine" : "cart"}
           catalog={order ? (config.orderCatalog ?? []) : []}
           onOpenItem={(id) => {
             setSelected(id);
@@ -276,7 +276,7 @@ export default function TableMenuInteractions({
                 typographyStyle={typographyStyle}
                 interactionStyle={interactionStyle}
                 tableLabel={actions.table}
-                iconVariant={presentation === "aube" ? "document" : "cart"}
+                iconVariant={presentation === "aube" ? "fine" : "cart"}
                 device={devicePresentation}
                 checkoutModes={config.channel === "terminal" ? ["postpay"] : config.checkoutModes}
                 selectedMenuItemId={selected}
