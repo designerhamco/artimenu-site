@@ -41,7 +41,7 @@ const PART_LABEL: Record<DiningPagePart["kind"], string> = { course: "코스", c
 
 export default function DiningPagePane({
   pageId, pageLabel, title, description, descriptionVisible, supportsDescription, columns, alignment, onChange, parts,
-  onSelectPart, onAddCategory, onAddItem, onAddWidget, addCategoryDisabledReason, addItemDisabledReason, addWidgetDisabledReason,
+  onSelectPart, onAddCategory, onAddWidget, addCategoryDisabledReason, addWidgetDisabledReason,
   onBack, actions,
 }: {
   pageId: string;
@@ -56,10 +56,8 @@ export default function DiningPagePane({
   parts: DiningPagePart[];
   onSelectPart: (part: DiningPagePart) => void;
   onAddCategory: () => void;
-  onAddItem: () => void;
   onAddWidget?: () => void;
   addCategoryDisabledReason?: string;
-  addItemDisabledReason?: string;
   addWidgetDisabledReason?: string;
   onBack: () => void;
   actions: ReactNode;
@@ -132,7 +130,6 @@ export default function DiningPagePane({
       <AmCard title={`이 ${pageLabel}의 구성`} count={parts.length}
         tools={<div className="am-dining-parts-tools">
           <button type="button" className="am-btn am-btn-sm" disabled={Boolean(addCategoryDisabledReason)} title={addCategoryDisabledReason} onClick={onAddCategory}>+ 카테고리</button>
-          <button type="button" className="am-btn am-btn-sm" disabled={Boolean(addItemDisabledReason)} title={addItemDisabledReason} onClick={onAddItem}>+ 단독 메뉴</button>
           {onAddWidget && <button type="button" className="am-btn am-btn-sm" disabled={Boolean(addWidgetDisabledReason)} title={addWidgetDisabledReason} onClick={onAddWidget}>+ 위젯</button>}
         </div>}>
         {parts.length ? (
@@ -147,7 +144,7 @@ export default function DiningPagePane({
               </button>
             ))}
           </div>
-        ) : <p className="am-note">아직 비어 있어요. 카테고리나 단독 메뉴를 추가해 주세요.</p>}
+        ) : <p className="am-note">아직 비어 있어요. 카테고리를 추가해 주세요.</p>}
       </AmCard>
     </div>
   );

@@ -118,7 +118,7 @@ test("오브 테이블은 노출 메뉴 페이지를 최대 열 개까지 허용
   assert.match(validateAubeTablePublishStructure({ pages, categories: [], items: [] }) ?? "", /최대 10개/);
 });
 
-test("오브 테이블 스타터는 커버와 3개 메뉴 페이지, 코스·단독 메뉴 예시를 제공한다", () => {
+test("오브 테이블 스타터는 커버와 3개 메뉴 페이지, 코스 예시를 제공하고 단독 메뉴는 넣지 않는다", () => {
   const preset = getStarterPreset("dining_aube_table_a");
   assert.equal(preset.template_key, "dining_aube_table_a");
   assert.equal(preset.pages.length, 3);
@@ -126,7 +126,7 @@ test("오브 테이블 스타터는 커버와 3개 메뉴 페이지, 코스·단
   assert.equal(preset.pages[1]?.layout_columns, 2);
   assert.deepEqual(preset.pages.map((page) => page.text_alignment), ["center", "left", "left"]);
   assert.ok(preset.pages.some((page) => (page.categories ?? []).length > 0));
-  assert.ok(preset.pages.some((page) => (page.direct_items ?? []).length > 0));
+  assert.ok(preset.pages.every((page) => (page.direct_items ?? []).length === 0));
   assert.equal(preset.site.restaurant_name, "오브 테이블");
   assert.equal(preset.site.menu_cover_title, "THE MENU");
   assert.equal(preset.site.menu_cover_description, "오브 테이블 스페셜 코스 & 셰프 셀렉션");

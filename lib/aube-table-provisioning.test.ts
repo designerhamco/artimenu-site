@@ -99,7 +99,7 @@ for (const templateKey of ["dining_aube_table_a", "dining_aube_table_b"] as cons
       }),
       true,
     );
-    assert.ok(items.some((item) => item.category_id === null));
+    assert.ok(items.every((item) => item.category_id !== null));
     assert.ok(items.some((item) => item.category_id !== null));
     assert.equal(
       priceOptions.every((option) => items.some((item) => item.id === option.menu_item_id)),
