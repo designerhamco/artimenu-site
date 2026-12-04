@@ -8213,19 +8213,19 @@ export default function MenuManagementSection({
     }
   }
 
-  function startCreateItem(options: { direct?: boolean } = {}) {
-    const createDirectItem = isAubeTable && options.direct === true;
-    if ((!visibleCategoryId && !createDirectItem) || !visiblePageId || selectedPageIsPromotion || reachedItemLimit) return;
+  function startCreateItem() {
+    // 새 메뉴는 항상 카테고리 안에 만든다. 예전에 저장된 단독 메뉴는 편집만 가능하다.
+    if (!visibleCategoryId || !visiblePageId || selectedPageIsPromotion || reachedItemLimit) return;
     if (!confirmDiscardDraft()) return;
     resetModes();
     setExpandedPageIds(new Set([visiblePageId]));
-    setExpandedCategoryIds(new Set(createDirectItem ? [] : [visibleCategoryId]));
-    const targetKey = createDirectItem ? `page-${visiblePageId}` : visibleCategoryId;
+    setExpandedCategoryIds(new Set([visibleCategoryId]));
+    const targetKey = visibleCategoryId;
     const draftCount = Object.keys(itemBasicDrafts).filter((id) => id.startsWith(`temp-item-new-${targetKey}-`)).length;
     const draftId = `temp-item-new-${targetKey}-${draftCount + 1}`;
     const draftName = labels.itemLabel === "서비스" ? "새 서비스" : "새 메뉴 아이템";
     const newDraft: ItemBasicDraft = {
-    categoryId: createDirectItem ? undefined : visibleCategoryId,
+    categoryId: visibleCategoryId,
     pageId: visiblePageId,
     isNew: true,
     name: draftName,
@@ -8250,10 +8250,10 @@ export default function MenuManagementSection({
     if (basicEditor) {
       // Renewal editor (2026-12-03): like + 카테고리 / + 페이지 / + 위젯, the new menu shows up in the structure at once
       // (last in its category) and is edited in place; there is no separate "추가" step.
-      const siblingOrders = draftedItems.filter((item) => (createDirectItem ? !item.category_id && item.menu_page_id === visiblePageId : item.category_id === visibleCategoryId)).map((item) => item.sort_order ?? 0);
+      const siblingOrders = draftedItems.filter((item) => item.category_id === visibleCategoryId).map((item) => item.sort_order ?? 0);
       setItemBasicDrafts((currentDrafts) => ({ ...currentDrafts, [draftId]: { ...newDraft, sortOrder: Math.max(0, ...siblingOrders) + 1 } }));
       setExpandedPageIds((expanded) => new Set([...expanded, visiblePageId]));
-      if (!createDirectItem) setExpandedCategoryIds((expanded) => new Set([...expanded, visibleCategoryId]));
+      setExpandedCategoryIds((expanded) => new Set([...expanded, visibleCategoryId]));
       markMenuManagementDirty();
       setEditingItemId(draftId);
       return;
@@ -9760,7 +9760,7 @@ export default function MenuManagementSection({
             onAiDescriptionUsageChange={setLocalAiDescriptionUsage}
             badgeStyles={badgeStyles}
             labels={labels}
-            allowDirectItem={isAubeTable}
+            allowDirectItem={isAubeTable && !item.category_id}
             selectedPageId={visiblePageId}
             cancelLabel="목록으로"
             isEditing={false}
@@ -10380,10 +10380,8 @@ export default function MenuManagementSection({
                     else selectCategory(selectedPage.id, part.id);
                   }}
                   onAddCategory={startCreateCategory}
-                  onAddItem={() => startCreateItem({ direct: true })}
                   onAddWidget={menuWidgetCapability.enabled ? startCreateWidget : undefined}
                   addCategoryDisabledReason={reachedCategoryLimit ? `이 ${labels.pageLabel}에는 ${labels.categoryLabel}를 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있습니다.` : undefined}
-                  addItemDisabledReason={reachedItemsPerSiteLimit ? `${labels.itemLabel}은 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 추가할 수 있습니다.` : undefined}
                   addWidgetDisabledReason={reachedWidgetLimit ? `한 페이지에는 위젯을 최대 ${maxMenuWidgetsPerPage}개까지 등록할 수 있습니다.` : undefined}
                   onBack={resetModes}
                   actions={<>
@@ -10764,7 +10762,6 @@ export default function MenuManagementSection({
                   itemCount={selectedCategory ? itemsForCategory.length : directItemsForSelectedPage.length}
                   selectedCategoryId={selectedCategory?.id ?? ""}
                   selectedPageId={visiblePageId}
-                  allowDirectItem={isAubeTable}
                   categoryPriceOptionLabels={selectedCategory ? getCategoryPriceOptionLabels(selectedCategory.id) : []}
                   canManageTimeSales={canManageTimeSales}
                   canManageCategoryPriceColumns={canManageCategoryPriceColumns}
@@ -10828,7 +10825,7 @@ export default function MenuManagementSection({
                   onAiDescriptionUsageChange={setLocalAiDescriptionUsage}
                   badgeStyles={badgeStyles}
                   labels={labels}
-                  allowDirectItem={isAubeTable}
+                  allowDirectItem={isAubeTable && !selectedEditingItem.category_id}
                   selectedPageId={selectedEditingItem.menu_page_id ?? visiblePageId}
                   isEditing
                   basicEditor={basicEditor}
@@ -10997,16 +10994,6 @@ export default function MenuManagementSection({
                       className="site-button site-button-primary mr-auto"
                     >
                       + {labels.categoryLabel} 추가
-                    </button>
-                  )}
-                  {isAubeTable && !selectedPageIsPromotion && (
-                    <button
-                      type="button"
-                      onClick={() => startCreateItem({ direct: true })}
-                      disabled={reachedItemsPerSiteLimit}
-                      className="site-button site-button-outline"
-                    >
-                      + 단독 메뉴
                     </button>
                   )}
                   <button type="button" onClick={() => startEditPage(selectedPage.id)} className="site-button site-button-outline">

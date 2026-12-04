@@ -1984,10 +1984,6 @@ const diningAubeTableStarterPreset: StarterPreset = {
           ],
         },
       ],
-      direct_items: [
-        item("Wine pairing", 120000, "시그니처 코스를 위한 6잔 구성"),
-        item("Non-alcohol pairing", 65000, "차와 발효 음료를 중심으로 한 6잔 구성"),
-      ],
     },
   ],
 };
@@ -2177,10 +2173,6 @@ const diningAubeTableBStarterPreset: StarterPreset = {
             item("Fermented tea", 15000, "우롱차 · 살구 · 자스민"),
           ],
         },
-      ],
-      direct_items: [
-        item("Wine pairing", 95000, "테이스팅 코스를 위한 5잔 구성"),
-        item("Zero-proof pairing", 58000, "차와 발효 음료를 중심으로 한 5잔 구성"),
       ],
     },
   ],
