@@ -766,3 +766,14 @@ Do not infer these in implementation:
 - 담기 창 안내 문구: 필수 1개는 "1개 선택", 필수 여러 개는 "최대 n개 선택", 필수가 아니면 "선택 사항 · 최대 n개"(가격 옵션 묶음 포함, 4개 언어).
 - 배포 순서: 마이그레이션 `20261204145744_add_course_order_groups.sql` 적용 → 코드 배포. 순서가 바뀌면 `course_order_groups` 컬럼이 없어 편집 화면과 주문 목록 읽기가 실패한다.
 - 검증: `lib/menu-order-customization.test.ts`, `lib/postpay-order-payload.test.ts`, `scripts/qa-order-option-groups-db.mjs`(PGlite, 코스 포함 34개 확인).
+
+### 가격 옵션으로 값을 매긴 메뉴의 주문 금액 (2026-12-05)
+
+상태: 마이그레이션은 운영 데이터베이스에 적용했다(함수 본문 지문이 저장소 파일과 일치). 코드 배포 뒤의 운영 화면·실제 주문 확인은 이 문서만으로 완료로 보지 않는다.
+
+- 문제: 다이닝의 "Glass / Bottle"처럼 메뉴마다 가격 옵션(`menu_item_price_options`)으로 값을 매긴 메뉴는 `menu_items.price`가 0인 경우가 많다. 실제 주문 목록과 `private.write_postpay_order`가 이 가격 옵션을 읽지 않아, 손님 화면에서 가격 선택 없이 0원(또는 `menu_items.price`)으로 주문됐다. 미리보기는 이미 가격 옵션을 보여 주고 있어 실제 주문과 달랐다.
+- 규칙: 보이는 가격 옵션 중 가격이 1원 이상인 것이 1개면 그 가격으로, 2개 이상이면 손님·직원이 하나를 골라야 주문된다(`optionValueIds`에 가격 옵션 id). 가격 문구만 있는 옵션("시가")과 숨긴 옵션은 고를 수 없다.
+- 우선순위: 가격 옵션 컬럼(`menu_category_price_columns`)을 쓰는 주문은 기존 그대로다. 가격 옵션이 없는 메뉴와 코스도 그대로다.
+- 주문 기록: 고른 가격 옵션 이름을 "가격 옵션" 줄로 남기고, 기본가는 고른 옵션 가격이다. 타임 세일은 가격 옵션에 적용하지 않는다(미리보기와 동일).
+- 배포 순서: 마이그레이션 `20261204151233_order_item_price_options.sql` 적용 → 코드 배포. 그 사이에는 해당 메뉴의 주문이 금액 오류 대신 거절된다.
+- 검증: `lib/postpay-catalog-policy.test.ts`, `scripts/qa-order-option-groups-db.mjs`(PGlite, 44개 확인: Bottle 210,000 + 아이스 버킷 5,000 = 215,000, 미선택·중복·숨김·문구 옵션 거절).
