@@ -836,6 +836,13 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-field-label { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
 .am .am-field-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .am .am-counter[data-over] { color: var(--am-danger); }
+/* 안내사항 사용 switch (2026-12-04, NoticeToggle canvas) */
+.am .am-notice-field .am-label { display: inline-flex; align-items: center; gap: 6px; }
+.am .am-notice-field[data-off] .am-label label { color: var(--am-subtle); }
+.am .am-notice-field[data-off] .am-textarea { border-color: var(--am-line); background: var(--am-canvas); color: var(--am-faint); cursor: default; }
+.am .am-notice-field[data-off] .am-textarea:hover, .am .am-notice-field[data-off] .am-textarea:focus { border-color: var(--am-line); }
+.am .am-notice-hint { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--am-warn-ink); }
+.am .am-notice-hint > svg { flex: none; }
 .am .am-field-wrap { display: grid; min-width: 0; }
 .am .am-warn { margin: 0; font-size: 13px; color: var(--am-warn-ink); }
 .am .am-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -165,6 +165,8 @@ import AmSwitchField from "@/components/renewal/AmSwitchField";
 import AmEditorHeader from "@/components/renewal/AmEditorHeader";
 import AmEditorShell from "@/components/renewal/AmEditorShell";
 import AmHeaderAutoHide from "@/components/renewal/AmHeaderAutoHide";
+import AmNoticeField from "@/components/renewal/AmNoticeField";
+import { getMenuNoticeVisibleKey, isMenuNoticeVisible } from "@/lib/menu-notices";
 
 type MenuSite = Pick<
   Database["public"]["Tables"]["menu_sites"]["Row"],
@@ -1952,9 +1954,9 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
 
   const editorTitle = <h1 className="type-page-title">{site.name}</h1>;
   const basicNoticeFields = [
-    { index: 1, name: "footer_notice_1", value: footerNotice1, error: basicFooterNotice1Error, placeholder: "예: Wi-Fi REAL_MATCHA · PW 1234-5678" },
-    { index: 2, name: "footer_notice_2", value: footerNotice2, error: basicFooterNotice2Error, placeholder: "예: Instagram @artimenu.official" },
-    { index: 3, name: "footer_notice_3", value: footerNotice3, error: basicFooterNotice3Error, placeholder: "예: 포장 주문 가능" },
+    { index: 1, name: "footer_notice_1" as const, value: footerNotice1, error: basicFooterNotice1Error, placeholder: "예: Wi-Fi REAL_MATCHA · PW 1234-5678" },
+    { index: 2, name: "footer_notice_2" as const, value: footerNotice2, error: basicFooterNotice2Error, placeholder: "예: Instagram @artimenu.official" },
+    { index: 3, name: "footer_notice_3" as const, value: footerNotice3, error: basicFooterNotice3Error, placeholder: "예: 포장 주문 가능" },
   ];
   const basicInfoForm = (
     <form id="basic-info-form" action={updateMenuSiteAction} className="am-form">
@@ -2026,22 +2028,22 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
       {supportsFooterStoreInfo && (
         <AmCard title="안내사항" audience="customer">
           <p className="am-note">
-            와이파이, SNS, 포장 안내처럼 짧은 문구를 적어주세요.{usesTopRowCopyLimit ? " PC·태블릿에서는 세 개를 합쳐 3줄까지 보이고, 길면 …으로 표시돼요." : ""}
+            와이파이, SNS, 포장 안내처럼 짧은 문구를 적어주세요. 스위치를 끄면 손님 화면에서 숨겨지고, 적어둔 내용은 그대로 남아요.{usesTopRowCopyLimit ? " PC·태블릿에서는 세 개를 합쳐 3줄까지 보이고, 길면 …으로 표시돼요." : ""}
           </p>
+          <input type="hidden" name="footer_notice_visible_present" value="1" />
           <div className="am-grid-3">
             {basicNoticeFields.map((notice) => (
-              <AmField key={notice.name} htmlFor={`editor-notice-${notice.index}`} label={`안내사항 ${notice.index}`} counter={{ name: notice.name, initialLength: notice.value.length, maxLength: templateContentLimits.footerNotice }} error={notice.error} errorId={`editor-notice-${notice.index}-error`}>
-                <AmTextarea
-                  name={notice.name}
-                  id={`editor-notice-${notice.index}`}
-                  rows={1}
-                  defaultValue={notice.value}
-                  maxLength={templateContentLimits.footerNotice}
-                  placeholder={notice.placeholder}
-                  aria-invalid={notice.error ? true : undefined}
-                  aria-describedby={notice.error ? `editor-notice-${notice.index}-error` : undefined}
-                />
-              </AmField>
+              <AmNoticeField
+                key={notice.name}
+                index={notice.index}
+                name={notice.name}
+                visibleName={getMenuNoticeVisibleKey(notice.name)}
+                defaultValue={notice.value}
+                defaultVisible={isMenuNoticeVisible(siteSettings, notice.name, notice.value)}
+                maxLength={templateContentLimits.footerNotice}
+                placeholder={notice.placeholder}
+                error={notice.error}
+              />
             ))}
           </div>
         </AmCard>
