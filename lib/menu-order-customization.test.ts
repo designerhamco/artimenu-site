@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  getApplicableOrderOptionGroups, hasOrderCustomizationContent, parseMenuOrderCustomization, readMenuOrderCustomization,
+  getApplicableOrderOptionGroups, hasOrderCustomizationContent, parseCourseOrderGroups, parseMenuOrderCustomization, readCourseOrderGroups, readMenuOrderCustomization,
   resolveOrderOptionChoices,
 } from "./menu-order-customization";
 
@@ -55,4 +55,16 @@ test("picked choices follow the selected price, required and max rules", () => {
   assert.equal(resolveOrderOptionChoices(forIce, ["s30", "i1", "t1", "t2", "t3"]), null);
   assert.equal(resolveOrderOptionChoices(forIce, ["s30", "i1", "nope"]), null);
   assert.equal(resolveOrderOptionChoices(forIce, ["s30", "s30", "i1"]), null);
+});
+
+test("course option groups parse without price-column scope", () => {
+  const pairing = { id: "p1", name: " 페어링 ", required: false, max: 1, choices: [{ id: "wine", name: "와인 페어링", price: 120000 }] };
+  assert.deepEqual(parseCourseOrderGroups([pairing]), [{ ...pairing, name: "페어링" }]);
+  assert.deepEqual(parseCourseOrderGroups(undefined), []);
+  assert.deepEqual(parseCourseOrderGroups([]), []);
+  assert.throws(() => parseCourseOrderGroups([ice]));
+  assert.throws(() => parseCourseOrderGroups([{ ...pairing, choices: [] }]));
+  assert.deepEqual(readCourseOrderGroups([ice]), []);
+  assert.deepEqual(readCourseOrderGroups("x"), []);
+  assert.deepEqual(readCourseOrderGroups([topping]), [topping]);
 });

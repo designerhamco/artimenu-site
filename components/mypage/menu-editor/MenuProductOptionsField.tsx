@@ -116,11 +116,24 @@ export function readOrderOptionGroups(value: MenuOrderCustomization): MenuOrderO
   }];
 }
 
-function OrderOptionGroupsCard({ value, onChange, error, priceColumns }: {
+/** Order options of a Dining 코스: the same groups card as a menu item, without price-column scope. */
+export function CourseOrderOptionsCard({ groups, allowRequest, onChange, error }: {
+  groups: MenuOrderOptionGroup[];
+  allowRequest: boolean;
+  onChange: (groups: MenuOrderOptionGroup[], allowRequest: boolean) => void;
+  error: string;
+}) {
+  return <OrderOptionGroupsCard course error={error} priceColumns={[]}
+    value={{ title: "", choices: [], allowRequest, ...(groups.length > 0 ? { groups } : {}) }}
+    onChange={next => onChange(next.groups ?? [], next.allowRequest)} />;
+}
+
+function OrderOptionGroupsCard({ value, onChange, error, priceColumns, course = false }: {
   value: MenuOrderCustomization;
   onChange: (value: MenuOrderCustomization) => void;
   error: string;
   priceColumns: { id: string; label: string }[];
+  course?: boolean;
 }) {
   const baseId = useId();
   const groups = readOrderOptionGroups(value);
@@ -136,7 +149,8 @@ function OrderOptionGroupsCard({ value, onChange, error, priceColumns }: {
   };
   return (
     <AmCard title="주문 옵션" count={`묶음 ${groups.length}/${ORDER_OPTION_GROUP_LIMIT}`} audience="customer"
-      help="손님이 장바구니에 담을 때 고르는 항목입니다. 메뉴판에는 보이지 않아요." data-editor-product-options="">
+      help={course ? "손님이 코스를 장바구니에 담을 때 고르는 항목입니다. 예: 와인 페어링 +120,000원. 메뉴판에는 보이지 않아요." : "손님이 장바구니에 담을 때 고르는 항목입니다. 메뉴판에는 보이지 않아요."}
+      {...(course ? { "data-am-course-order": "" } : { "data-editor-product-options": "" })}>
       {groups.length > 0 && <ol className="am-optgroup-list">
         {groups.map((group, index) => {
           const open = openId === group.id;
@@ -163,7 +177,7 @@ function OrderOptionGroupsCard({ value, onChange, error, priceColumns }: {
                 <div className="am-optgroup-body">
                   <div className="am-field">
                     <div className="am-label-row"><span className="am-label"><label htmlFor={baseId + group.id + "-name"}>묶음 이름</label></span><span className="am-counter">{group.name.length}/{PRODUCT_OPTION_NAME_LIMIT}</span></div>
-                    <input id={baseId + group.id + "-name"} className="am-input" value={group.name} maxLength={PRODUCT_OPTION_NAME_LIMIT} placeholder="예: 토핑 추가"
+                    <input id={baseId + group.id + "-name"} className="am-input" value={group.name} maxLength={PRODUCT_OPTION_NAME_LIMIT} placeholder={course ? "예: 페어링" : "예: 토핑 추가"}
                       onChange={event => patch(group.id, { name: event.target.value })} />
                   </div>
                   <div className="am-optgroup-rules">
@@ -209,7 +223,7 @@ function OrderOptionGroupsCard({ value, onChange, error, priceColumns }: {
                     <ol className="am-option-list">
                       {group.choices.map((choice, choiceIndex) => (
                         <li key={choice.id} className="am-optchoice-row">
-                          <input className="am-input" aria-label={`선택지 ${choiceIndex + 1} 이름`} value={choice.name} maxLength={PRODUCT_OPTION_NAME_LIMIT} placeholder="예: 펄"
+                          <input className="am-input" aria-label={`선택지 ${choiceIndex + 1} 이름`} value={choice.name} maxLength={PRODUCT_OPTION_NAME_LIMIT} placeholder={course ? "예: 와인 페어링" : "예: 펄"}
                             onChange={event => patch(group.id, { choices: group.choices.map(entry => entry.id === choice.id ? { ...entry, name: event.target.value } : entry) })} />
                           <span className="am-optchoice-price">
                             <span aria-hidden>+</span>
@@ -246,7 +260,7 @@ function OrderOptionGroupsCard({ value, onChange, error, priceColumns }: {
         setOpenId(id);
       }}><Plus size={16} aria-hidden /> 옵션 묶음 추가</button>
       <label className="am-switch-row" data-variant="muted" htmlFor={baseId + "-request"}>
-        <span className="am-switch-copy"><span className="am-switch-label">고객 요청사항 받기</span></span>
+        <span className="am-switch-copy"><span className="am-switch-label">{course ? "코스 요청사항 받기" : "고객 요청사항 받기"}</span></span>
         <SwitchPrimitive.Root id={baseId + "-request"} className="am-switch" checked={value.allowRequest}
           onCheckedChange={allowRequest => onChange(value.groups || value.choices.length === 0 ? { ...value, allowRequest } : { title: "", choices: [], allowRequest, groups })}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>
       </label>

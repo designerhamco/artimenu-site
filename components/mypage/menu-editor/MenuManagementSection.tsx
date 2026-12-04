@@ -12,8 +12,8 @@ import {
   readCompatibleSessionStorage,
   writeCompatibleSessionStorage,
 } from "@/lib/artimenu-session-storage";
-import { parseMenuOrderCustomization, readMenuOrderCustomization, type MenuOrderCustomization } from "@/lib/menu-order-customization";
-import MenuProductOptionsField, { OrderRequestSwitch } from "./MenuProductOptionsField";
+import { parseCourseOrderGroups, parseMenuOrderCustomization, readCourseOrderGroups, readMenuOrderCustomization, type MenuOrderCustomization, type MenuOrderOptionGroup } from "@/lib/menu-order-customization";
+import MenuProductOptionsField, { CourseOrderOptionsCard, OrderRequestSwitch } from "./MenuProductOptionsField";
 import { ArrowUp, ArrowDown, ChevronUp, ChevronDown, ChevronRight, RotateCcw } from "@/app/components/ui/site-arrow";
 import { getEffectiveWidgetPlacement, orderWidgetContentBlocks } from "@/lib/menu-widget-placement";
 
@@ -190,6 +190,7 @@ type MenuCategory = Pick<
 > & {
   section_key: string | null;
   allow_course_order_request?: boolean;
+  course_order_groups?: unknown;
   course_price?: number | null;
   course_price_label?: string | null;
   course_price_visible?: boolean;
@@ -289,6 +290,7 @@ type DraftTarget =
       priceOptionLabels?: string[];
       priceColumns?: CategoryPriceColumnDraft[];
       allowCourseOrderRequest?: boolean;
+      courseOrderGroups?: MenuOrderOptionGroup[];
       coursePrice?: string;
       coursePriceLabel?: string;
       coursePriceVisible?: boolean;
@@ -322,6 +324,7 @@ type PageBasicDraft = {
 
 type CategoryBasicDraft = {
   allowCourseOrderRequest?: boolean;
+  courseOrderGroups?: MenuOrderOptionGroup[];
   isNew?: boolean;
   pageId?: string;
   name: string;
@@ -2621,6 +2624,7 @@ function MenuCategoryForm({
   const [visible, setVisible] = useState(category?.visible ?? true);
   const [sortOrder, setSortOrder] = useState(category?.sort_order ?? 0);
   const [allowCourseOrderRequest, setAllowCourseOrderRequest] = useState(category?.allow_course_order_request ?? false);
+  const [courseOrderGroups, setCourseOrderGroups] = useState(() => readCourseOrderGroups(category?.course_order_groups));
   const [coursePrice, setCoursePrice] = useState(category?.course_price == null ? "" : String(category.course_price));
   const [coursePriceLabel, setCoursePriceLabel] = useState(category?.course_price_label ?? "");
   const [coursePriceVisible, setCoursePriceVisible] = useState(category?.course_price_visible ?? true);
@@ -2675,6 +2679,7 @@ function MenuCategoryForm({
     visible !== (category.visible ?? true) ||
     normalizeDraftNumberText(sortOrder) !== normalizeDraftNumberText(category.sort_order) ||
     (supportsCourseFields && allowCourseOrderRequest !== (category.allow_course_order_request ?? false)) ||
+    (supportsCourseFields && JSON.stringify(courseOrderGroups) !== JSON.stringify(readCourseOrderGroups(category.course_order_groups))) ||
     (supportsCourseFields && normalizeDraftText(coursePrice) !== normalizeDraftText(category.course_price == null ? "" : String(category.course_price))) ||
     (supportsCourseFields && normalizeDraftText(coursePriceLabel) !== normalizeDraftText(category.course_price_label ?? "")) ||
     (supportsCourseFields && coursePriceVisible !== (category.course_price_visible ?? true)) ||
@@ -2746,6 +2751,12 @@ function MenuCategoryForm({
     if (!category || basicEditor) onDraftChange?.({ priceColumns: normalizeCategoryPriceColumnDrafts(reorderedColumns) });
   }
 
+  let courseOrderGroupsError = "";
+  if (courseOrderGroups.length > 0) {
+    try { parseCourseOrderGroups(courseOrderGroups); }
+    catch (error) { courseOrderGroupsError = error instanceof Error ? error.message : "주문 옵션 설정을 확인해 주세요."; }
+  }
+
   function handleDraftCommit() {
     if (category && !categoryFormDirty) return;
     if (categoryPriceColumnValidationMessage) return;
@@ -2758,6 +2769,7 @@ function MenuCategoryForm({
       ...(supportsCourseFields
         ? {
             allowCourseOrderRequest,
+            courseOrderGroups,
             coursePrice,
             coursePriceLabel,
             coursePriceVisible,
@@ -3030,13 +3042,12 @@ function MenuCategoryForm({
         </AmCard>
       )}
       {renewalCourse && isCourse && (
-        <AmCard title="주문" data-am-course-order="">
-          <label className="am-switch-row" data-variant="muted" htmlFor={`${formId}-course-request`}>
-            <span className="am-switch-copy"><span className="am-switch-label">코스 요청사항 받기</span></span>
-            <SwitchPrimitive.Root id={`${formId}-course-request`} className="am-switch" checked={allowCourseOrderRequest}
-              onCheckedChange={(checked) => { setAllowCourseOrderRequest(checked); onDraftChange?.({ allowCourseOrderRequest: checked }); }}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>
-          </label>
-        </AmCard>
+        <CourseOrderOptionsCard groups={courseOrderGroups} allowRequest={allowCourseOrderRequest} error={courseOrderGroupsError}
+          onChange={(groups, allowRequest) => {
+            setCourseOrderGroups(groups);
+            setAllowCourseOrderRequest(allowRequest);
+            onDraftChange?.({ courseOrderGroups: groups, allowCourseOrderRequest: allowRequest });
+          }} />
       )}
       {supportCategoryPriceOptionColumns && !basicEditor && (
         <section className="site-section site-editor-subpanel p-4">
@@ -5970,6 +5981,7 @@ export default function MenuManagementSection({
       name: category.name,
       sortOrder: category.sort_order,
       allowCourseOrderRequest: category.allow_course_order_request ?? false,
+      courseOrderGroups: readCourseOrderGroups(category.course_order_groups),
       coursePrice: category.course_price == null ? "" : String(category.course_price),
       coursePriceLabel: category.course_price_label ?? "",
       coursePriceVisible: category.course_price_visible ?? true,
@@ -6097,6 +6109,7 @@ export default function MenuManagementSection({
           sort_order: categoryBasicDrafts[category.id]?.sortOrder ?? category.sort_order,
           priceColumns: categoryBasicDrafts[category.id]?.priceColumns ?? normalizeCategoryPriceColumnDrafts(category.priceColumns),
           allow_course_order_request: categoryBasicDrafts[category.id]?.allowCourseOrderRequest ?? category.allow_course_order_request,
+          course_order_groups: categoryBasicDrafts[category.id]?.courseOrderGroups ?? category.course_order_groups,
           course_price: categoryBasicDrafts[category.id]?.coursePrice !== undefined
             ? categoryBasicDrafts[category.id]?.coursePrice?.trim() ? Number(categoryBasicDrafts[category.id]?.coursePrice) : null
             : category.course_price ?? null,
@@ -6122,6 +6135,7 @@ export default function MenuManagementSection({
           visible: draft.visible ?? true,
           priceColumns: normalizeCategoryPriceColumnDrafts(draft.priceColumns),
           allow_course_order_request: draft.allowCourseOrderRequest ?? false,
+          course_order_groups: draft.courseOrderGroups ?? [],
           course_price: draft.coursePrice?.trim() ? Number(draft.coursePrice) : null,
           course_price_label: draft.coursePriceLabel?.trim() || null,
           course_price_visible: draft.coursePriceVisible ?? true,
@@ -6545,6 +6559,7 @@ export default function MenuManagementSection({
           priceOptionLabels: usesLegacyCategoryPriceOptionColumns ? getCategoryPriceOptionLabels(category.id) : undefined,
           priceColumns: canManageCategoryPriceColumns ? getCategoryPriceColumns(category.id) : undefined,
           allowCourseOrderRequest: isAubeTable ? categoryBasicDrafts[category.id]?.allowCourseOrderRequest : undefined,
+          courseOrderGroups: isAubeTable ? categoryBasicDrafts[category.id]?.courseOrderGroups : undefined,
           coursePrice: isAubeTable ? (categoryBasicDrafts[category.id]?.coursePrice ?? (category.course_price == null ? "" : String(category.course_price))) : undefined,
           // Renewal Dining editor: a course edited here always shows its number price (no free-text price label, no hidden price).
           coursePriceLabel: isAubeTable ? (basicEditor && categoryBasicDrafts[category.id] && isDiningCourseCategory(category, categoryBasicDrafts[category.id]) ? "" : categoryBasicDrafts[category.id]?.coursePriceLabel ?? category.course_price_label ?? "") : undefined,
@@ -6775,6 +6790,16 @@ export default function MenuManagementSection({
         toast.error(`'${unpricedCourse.name}' 코스의 가격을 입력해 주세요. 가격 없이 쓰려면 종류를 일반 카테고리로 바꿔 주세요.`);
         selectCategory(unpricedCourse.menu_page_id ?? visiblePageId, unpricedCourse.id);
         return;
+      }
+      // A course's order options are checked before saving (empty names, duplicates), like a menu item's.
+      for (const category of draftedCategories) {
+        const groups = categoryBasicDrafts[category.id]?.courseOrderGroups;
+        if (!groups?.length || !isDiningCourse(category)) continue;
+        try { parseCourseOrderGroups(groups); } catch (error) {
+          toast.error(`'${category.name}' 코스의 주문 옵션: ${error instanceof Error ? error.message : "설정을 확인해 주세요."}`);
+          selectCategory(category.menu_page_id ?? visiblePageId, category.id);
+          return;
+        }
       }
       // Outside a priced course a menu is ordered for its own price, so an edited menu there needs one (a 0원 menu would
       // show no price yet be orderable for free, e.g. after moving it out of a course).
@@ -7358,6 +7383,7 @@ export default function MenuManagementSection({
         sortOrder: currentDrafts[categoryId]?.sortOrder ?? sourceCategory?.sort_order ?? 0,
         priceOptionLabels: currentDrafts[categoryId]?.priceOptionLabels,
         allowCourseOrderRequest: currentDrafts[categoryId]?.allowCourseOrderRequest ?? sourceCategory?.allow_course_order_request,
+        courseOrderGroups: currentDrafts[categoryId]?.courseOrderGroups ?? readCourseOrderGroups(sourceCategory?.course_order_groups),
         ...patch,
       },
     }));
@@ -8153,6 +8179,7 @@ export default function MenuManagementSection({
           sortOrder: index + 1,
           priceColumns: currentDrafts[category.id]?.priceColumns ?? normalizeCategoryPriceColumnDrafts(category.priceColumns),
           allowCourseOrderRequest: currentDrafts[category.id]?.allowCourseOrderRequest ?? category.allow_course_order_request,
+          courseOrderGroups: currentDrafts[category.id]?.courseOrderGroups ?? readCourseOrderGroups(category.course_order_groups),
           coursePrice: currentDrafts[category.id]?.coursePrice ?? (category.course_price == null ? "" : String(category.course_price)),
           coursePriceLabel: currentDrafts[category.id]?.coursePriceLabel ?? category.course_price_label ?? "",
           coursePriceVisible: currentDrafts[category.id]?.coursePriceVisible ?? category.course_price_visible ?? true,
@@ -8173,6 +8200,7 @@ export default function MenuManagementSection({
         priceOptionLabels: source?.priceOptionLabels ?? undefined,
         priceColumns: source ? normalizeCategoryPriceColumnDrafts(source.priceColumns) : undefined,
         allowCourseOrderRequest: source?.allowCourseOrderRequest ?? false,
+        courseOrderGroups: source?.courseOrderGroups ?? [],
         coursePrice: source?.coursePrice ?? "",
         coursePriceLabel: source?.coursePriceLabel ?? "",
         coursePriceVisible: source?.coursePriceVisible ?? true,
@@ -8527,6 +8555,7 @@ export default function MenuManagementSection({
           priceOptionLabels: currentDrafts[category.id]?.priceOptionLabels ?? getCategoryPriceOptionLabels(category.id),
           priceColumns: copiedPriceColumns.get(category.id)?.columns,
           allowCourseOrderRequest: currentDrafts[category.id]?.allowCourseOrderRequest ?? category.allow_course_order_request,
+          courseOrderGroups: currentDrafts[category.id]?.courseOrderGroups ?? readCourseOrderGroups(category.course_order_groups),
           coursePrice: currentDrafts[category.id]?.coursePrice ?? (category.course_price == null ? "" : String(category.course_price)),
           coursePriceLabel: currentDrafts[category.id]?.coursePriceLabel ?? category.course_price_label ?? "",
           coursePriceVisible: currentDrafts[category.id]?.coursePriceVisible ?? category.course_price_visible ?? true,
@@ -8792,6 +8821,7 @@ export default function MenuManagementSection({
         priceOptionLabels: getCategoryPriceOptionLabels(sourceCategory.id),
         priceColumns: priceColumnCopy.columns,
         allowCourseOrderRequest: sourceCategory.allow_course_order_request,
+        courseOrderGroups: readCourseOrderGroups(sourceCategory.course_order_groups),
       };
       return nextDrafts;
     });

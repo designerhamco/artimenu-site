@@ -1,5 +1,5 @@
 import "server-only";
-import { EMPTY_MENU_ORDER_CUSTOMIZATION, readMenuOrderCustomization } from "@/lib/menu-order-customization";
+import { EMPTY_MENU_ORDER_CUSTOMIZATION, readCourseOrderGroups, readMenuOrderCustomization } from "@/lib/menu-order-customization";
 import { hasPaidTableOperationsAccess } from "@/lib/server/table-operations-eligibility-service";
 
 import type { PublicMenuTemplateProps } from "@/components/menu-templates/types";
@@ -57,8 +57,8 @@ export async function getPostpayOrderCatalog(
       .eq("status", "active")
       .order("display_order")
       .limit(5000),
-    supabase.from("menu_categories").select("id, allow_course_order_request")
-      .eq("menu_site_id", menuSiteId).eq("allow_course_order_request", true).limit(500),
+    supabase.from("menu_categories").select("id, allow_course_order_request, course_order_groups")
+      .eq("menu_site_id", menuSiteId).limit(500),
   ]);
 
   if (itemsResult.error || groupsResult.error || valuesResult.error || coursesResult.error) return [];
@@ -150,7 +150,7 @@ export async function getPostpayOrderCatalog(
         customization,
       }];
     });
-  const coursesAllowingRequests = new Set((coursesResult.data ?? []).map(course => course.id));
+  const courseSettings = new Map((coursesResult.data ?? []).map(course => [course.id, course]));
   for (const course of publicData?.categories ?? []) {
     if (
       course.visible !== false &&
@@ -163,7 +163,14 @@ export async function getPostpayOrderCatalog(
         name: course.name + " · 코스",
         price: course.course_price,
         optionGroups: [],
-        customization: { ...EMPTY_MENU_ORDER_CUSTOMIZATION, allowRequest: coursesAllowingRequests.has(course.id) },
+        customization: (() => {
+          const groups = readCourseOrderGroups(courseSettings.get(course.id)?.course_order_groups);
+          return {
+            ...EMPTY_MENU_ORDER_CUSTOMIZATION,
+            allowRequest: courseSettings.get(course.id)?.allow_course_order_request === true,
+            ...(groups.length > 0 ? { groups } : {}),
+          };
+        })(),
       });
   }
   if (staffCategoryIds) {

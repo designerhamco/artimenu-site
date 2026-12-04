@@ -89,6 +89,12 @@ function getLineKey(line: StoredCartLine) {
     ...(line.optionChoiceIds?.length ? [[...line.optionChoiceIds].sort()] : [])]);
 }
 
+function selectionHint(t: (key: string, ...values: Array<string | number>) => string, required: boolean, min: number, max: number) {
+  if (!required || min < 1) return t("선택 사항 · 최대 {0}개", max);
+  if (max <= 1) return t("1개 선택");
+  return min === max ? t("{0}개 선택", max) : t("최대 {0}개 선택", max);
+}
+
 function getSelectedItemOptionGroups(item: PostpayOrderCatalogItem, selectedIds: ReadonlySet<string>) {
   const column = item.optionGroups.flatMap(group => group.values)
     .find(value => value.priceColumnId && selectedIds.has(value.id));
@@ -810,7 +816,7 @@ export default function PostpayOrderCartDrawer({
                   ) : null}
                 </legend>
                 <p className="mb-3 text-xs font-medium text-zinc-400">
-                  {group.minSelections}–{group.maxSelections}{t("개 선택")}</p>
+                  {selectionHint(t, group.isRequired, group.minSelections, group.maxSelections)}</p>
                 <div className="space-y-2">
                   {group.values.map((value) => {
                     const selected = selectedOptionIds.has(value.id);
@@ -863,7 +869,7 @@ export default function PostpayOrderCartDrawer({
                   {group.required ? <span className="text-zinc-500">{t("필수")}</span> : null}
                 </legend>
                 <p className="mb-3 text-xs font-medium text-zinc-400">
-                  {group.max === 1 ? t("1개 선택") : t("최대 {0}개 선택", group.max)}</p>
+                  {selectionHint(t, group.required, group.required ? 1 : 0, group.max)}</p>
                 <div className="space-y-2">
                   {group.choices.map(choice => {
                     const selected = choiceIds.includes(choice.id);
