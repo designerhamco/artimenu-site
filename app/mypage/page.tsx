@@ -2,7 +2,6 @@ import { isActiveBusinessFreeTrial } from "@/lib/business-free-trial";
 import { getMenuPlanRenewalAmount } from "@/lib/menu-plan-pricing";
 import { Button } from "@/app/components/ui/button";
 import { ContentPanel } from "@/app/components/ui/content-panel";
-import { DetailGrid, DetailField } from "@/app/components/ui/detail-grid";
 import MenuCardList from "@/components/mypage/MenuCardList";
 import MenuSummaryCard from "@/components/mypage/MenuSummaryCard";
 import MenuConnectionDialog, { type MenuConnection } from "@/components/mypage/MenuConnectionDialog";
@@ -22,12 +21,9 @@ import { redirect } from "next/navigation";
 
 import Footer from "@/app/components/layout/Footer";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
-import AccountDeletionPanel from "@/components/mypage/AccountDeletionPanel";
 import AiCreditRechargePanel from "@/components/mypage/AiCreditRechargePanel";
-import ContactProfileEditor from "@/components/mypage/ContactProfileEditor";
-import ProfileImageEditor from "@/components/mypage/ProfileImageEditor";
+import AccountInfoSection from "@/components/mypage/AccountInfoSection";
 import { getAccountAvatarUrl } from "@/lib/account-profile";
-import MarketingConsentSettings from "@/components/mypage/MarketingConsentSettings";
 import BillingHistoryPanel, { type BillingHistoryEntry } from "@/components/mypage/BillingHistoryPanel";
 import { AmNotice } from "@/components/renewal";
 import { AmBalance, AmPill, AmScope, AmSectionTitle, AmSegTabs } from "@/components/renewal/account";
@@ -2569,7 +2565,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
         message={mypageNotice}
         tone={messageCode === "staff-invitation-accepted" ? "success" : "warning"}
       />
-      <main className="site-management-scope site-account-page site-page-spacing-compact min-h-screen bg-white text-zinc-950" data-page-canvas={activeTab === "menus" || activeTab === "payments" || activeTab === "inquiries" || activeTab === "notifications" || activeTab === "favorites" ? "muted" : undefined}>
+      <main className="site-management-scope site-account-page site-page-spacing-compact min-h-screen bg-white text-zinc-950" data-page-canvas={activeTab === "menus" || activeTab === "payments" || activeTab === "inquiries" || activeTab === "notifications" || activeTab === "favorites" || activeTab === "account" ? "muted" : undefined}>
         <AccountPageContent sidebar={<>
             {activeTab === "menus" ? (
               <MypageAccountCard
@@ -3096,113 +3092,35 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
             ) : null}
 
             {activeTab === "account" ? (
-            <section id="account-info" className="site-stack-group">
-              <div className="site-content-heading-row">
-                <div>
-                  <h2 className="type-section-title">로그인 및 가입 정보</h2>
-                </div>
-                <Link
-                  href="/forgot-password"
-                  className="site-button site-button-outline inline-flex items-center justify-center"
-                >
-                  비밀번호 재설정
-                </Link>
-              </div>
-
-              <div className="site-stack-group">
-                <ContentPanel><ProfileImageEditor userId={user.id} name={businessProfile?.business_name || displayName} email={user.email} imageUrl={getAccountAvatarUrl(user.id, user.user_metadata)} /></ContentPanel>
-                <ContentPanel><DetailGrid><DetailField label={<>로그인 이메일</>}>{user.email ?? "이메일 정보 없음"}</DetailField>
-<DetailField label={<>가입 방식</>}>{getProviderLabel(primaryProvider)}</DetailField>
-<DetailField label={<>연결된 소셜 계정</>}><span className="site-action-row">
-                      {connectedAccounts.map((provider) => (
-                        <Badge key={provider} >
-                          {getProviderLabel(provider)}
-                        </Badge>
-                      ))}
-                    </span></DetailField>
-<DetailField label={<>가입일</>}>{formatDate(user.created_at ?? null)}</DetailField>
-<DetailField label={<>최근 로그인일</>}>{formatDate(user.last_sign_in_at ?? null)}</DetailField>
-<DetailField label={<>이름 또는 매장명</>}>
-                      {displayName || "아직 등록된 업체 정보가 없습니다."}
-                    </DetailField>
-<DetailField label={<>사용자 ID</>} full>{user.id}</DetailField></DetailGrid></ContentPanel>
-                <ContentPanel>
-                  <div className="site-content-heading-row">
-                    <div className="site-stack-title">
-                      <h3 className="type-content-title text-zinc-950">
-                        {businessProfile?.business_name || "아직 인증된 사업자 정보가 없습니다."}
-                      </h3>
-                      <p className="type-footnote text-zinc-600">
-                        사업자 인증 정보는 결제 및 서비스 이용 기준 정보로 사용됩니다. 변경이 필요한 경우 고객지원으로 문의해주세요.
-                      </p>
-                    </div>
-                    <Link
-                      href="/mypage?tab=inquiries"
-                      className="site-button site-button-outline inline-flex items-center justify-center"
-                    >
-                      고객지원 문의
-                    </Link>
-                  </div>
-
-                  {businessProfile ? (
-                    <DetailGrid><DetailField label={<>대표자명</>}>{businessProfile.representative_name ?? "-"}</DetailField>
-<DetailField label={<>사업자등록번호</>}>
-                          {businessProfile.business_registration_number ? maskBusinessRegistrationNumber(businessProfile.business_registration_number) : "-"}
-                        </DetailField>
-<DetailField label={<>사업자 상태</>}>{businessProfile.business_status ?? "-"}</DetailField>
-<DetailField label={<>과세 유형</>}>{businessProfile.tax_type ?? "-"}</DetailField>
-<DetailField label={<>인증 상태</>}>{businessProfile.verification_status === "verified" ? "인증 완료" : businessProfile.verification_status ?? "-"}</DetailField>
-<DetailField label={<>인증일</>}>{formatDate(businessProfile.last_verified_at ?? businessProfile.verified_at)}</DetailField></DetailGrid>
-                  ) : (
-                    <p className="type-body text-zinc-600">
-                      사업자 월결제/연결제를 이용하려면 /apply/basic에서 사업자 인증을 먼저 진행해주세요.
-                    </p>
-                  )}
-
-                  {businessProfilesError && (
-                    <p className="type-body-sm text-amber-700">
-                      사업자 정보 테이블이 아직 적용되지 않았거나 조회 권한이 없습니다.
-                    </p>
-                  )}
-                </ContentPanel>
-                <ContentPanel>
-                  <div className="site-content-heading-row">
-                    <div className="site-stack-title">
-                      <h3 className="type-content-title text-zinc-950">서비스 안내 및 문의 수신 정보</h3>
-                      <p className="type-footnote text-zinc-600">
-                        문의 답변과 서비스 안내는 담당자 정보 기준으로 전달됩니다.
-                      </p>
-                    </div>
-                    <ContactProfileEditor
-                      contactName={contactName}
-                      contactPhone={contactPhone}
-                      notificationEmail={notificationEmail}
-                    />
-                  </div>
-                  <DetailGrid columns={3}><DetailField label={<>담당자명</>}>{contactName || "등록된 담당자명 없음"}</DetailField>
-<DetailField label={<>담당자 연락처</>}>{contactPhone || "등록된 연락처 없음"}</DetailField>
-<DetailField label={<>문의/알림 수신 이메일</>}>{notificationEmail || "이메일 정보 없음"}</DetailField></DetailGrid>
-                  {contactProfileError && !isMissingOptionalMypageRelation(contactProfileError) ? (
-                    <p className="type-body-sm text-amber-700">
-                      담당자 정보 조회에 실패했습니다. 저장된 정보가 보이지 않으면 잠시 후 다시 시도해주세요.
-                    </p>
-                  ) : (
-                    <p className="type-body-sm text-zinc-600">
-                      사업자 인증 정보는 읽기 전용이며, 담당자 정보만 직접 등록하거나 수정할 수 있습니다.
-                    </p>
-                  )}
-                </ContentPanel>
-                <MarketingConsentSettings
-                  initialAccepted={marketingAccepted}
-                  consentedAt={marketingConsentedAt}
-                  withdrawnAt={marketingWithdrawnAt}
-                />
-                <AccountDeletionPanel
-                  hasActiveBusinessSubscription={hasActiveBusinessSubscriptionForDeletion}
-                  hasAnyMenuSite={sites.length > 0}
-                />
-              </div>
-            </section>
+              <AccountInfoSection
+                userId={user.id}
+                name={businessProfile?.business_name || displayName}
+                email={user.email ?? null}
+                avatarUrl={getAccountAvatarUrl(user.id, user.user_metadata)}
+                providerLabel={getProviderLabel(primaryProvider)}
+                linkedProviderLabels={connectedAccounts.filter((provider) => provider !== primaryProvider).map(getProviderLabel)}
+                createdAt={formatDate(user.created_at ?? null)}
+                lastSignInAt={formatDate(user.last_sign_in_at ?? null)}
+                business={businessProfile ? {
+                  businessName: businessProfile.business_name ?? "-",
+                  representativeName: businessProfile.representative_name ?? "-",
+                  registrationNumber: businessProfile.business_registration_number ? maskBusinessRegistrationNumber(businessProfile.business_registration_number) : "-",
+                  businessStatus: businessProfile.business_status ?? "-",
+                  taxType: businessProfile.tax_type ?? "-",
+                  verified: businessProfile.verification_status === "verified",
+                  verificationLabel: businessProfile.verification_status === "verified" ? "인증 완료" : businessProfile.verification_status ?? "인증 전",
+                  verifiedAt: formatDate(businessProfile.last_verified_at ?? businessProfile.verified_at),
+                } : null}
+                businessError={Boolean(businessProfilesError)}
+                contact={{
+                  name: contactName,
+                  phone: contactPhone,
+                  email: notificationEmail,
+                  loadFailed: Boolean(contactProfileError && !isMissingOptionalMypageRelation(contactProfileError)),
+                }}
+                marketing={{ accepted: marketingAccepted, consentedAt: marketingConsentedAt, withdrawnAt: marketingWithdrawnAt }}
+                deletion={{ hasActiveBusinessSubscription: hasActiveBusinessSubscriptionForDeletion, hasAnyMenuSite: sites.length > 0 }}
+              />
             ) : null}
           </AccountPageContent>
       </main>

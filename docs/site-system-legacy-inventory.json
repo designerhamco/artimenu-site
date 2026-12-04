@@ -198,21 +198,9 @@
       "78f263ec03d40202"
     ]
   },
-  "components/mypage/AccountDeletionPanel.tsx": {
-    "control-appearance": [
-      "75aaf3b5a9f46608"
-    ]
-  },
   "components/mypage/BusinessPlanConvertPanel.tsx": {
     "control-appearance": [
       "6e28b62cfc4bf8d9"
-    ]
-  },
-  "components/mypage/ContactProfileEditor.tsx": {
-    "control-appearance": [
-      "76ed7ea05189c93f",
-      "76ed7ea05189c93f",
-      "76ed7ea05189c93f"
     ]
   },
   "components/mypage/menu-editor/AboutDraftSections.tsx": {
