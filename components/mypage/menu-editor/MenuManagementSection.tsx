@@ -6433,8 +6433,10 @@ export default function MenuManagementSection({
       )
     );
   }, [priceOptions, usesLegacyCategoryPriceOptionColumns]);
+  // The old Dining layout listed pages in a tab row above the tree, so the tree held only the selected page.
+  // The renewal editor has no tab row: its tree is the page list and must show every page.
   const visibleStructurePages = canManagePages
-    ? isAubeTable && selectedPage
+    ? isAubeTable && selectedPage && !basicEditor
       ? [selectedPage]
       : sortedPages
     : selectedPage ? [selectedPage] : [];
