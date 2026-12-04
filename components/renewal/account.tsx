@@ -73,11 +73,11 @@ export function AmPoints({ children }: { children: ReactNode }) {
 }
 
 /** Selectable option card (radio look). */
-export function AmOption({ selected, disabled, onSelect, title, price, description }: { selected: boolean; disabled?: boolean; onSelect: () => void; title: ReactNode; price: ReactNode; description?: ReactNode }) {
+export function AmOption({ selected, disabled, onSelect, title, price, description }: { selected: boolean; disabled?: boolean; onSelect: () => void; title: ReactNode; price?: ReactNode; description?: ReactNode }) {
   return (
     <button type="button" className="am-option" aria-pressed={selected} disabled={disabled} onClick={onSelect}>
       <span className="am-option-top"><span>{title}</span><span className="am-option-radio" aria-hidden="true" /></span>
-      <span className="am-option-price">{price}</span>
+      {price != null ? <span className="am-option-price">{price}</span> : null}
       {description ? <span className="am-option-desc">{description}</span> : null}
     </button>
   );

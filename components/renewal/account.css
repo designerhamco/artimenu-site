@@ -87,6 +87,21 @@
 .am.am-account .am-card > details[open] > summary svg { transform: rotate(180deg); }
 .am.am-account .am-card > details > summary + * { margin-top: 12px; }
 
+/* People rows and pick lists (직원 관리) */
+.am .am-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.am .am-avatar { display: inline-grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--am-line); color: var(--am-ink-3); font-size: 14px; font-weight: 600; text-transform: uppercase; }
+.am .am-only-narrow { display: none; }
+.am .am-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.am .am-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.am .am-checks:disabled { opacity: .45; }
+.am .am-picks { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.am .am-pick { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid var(--am-line); border-radius: 12px; font-size: 15px; cursor: pointer; }
+.am .am-pick:has(input:checked) { border-color: var(--am-ink); }
+.am .am-pick > input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--am-ink); }
+.am .am-pick small { display: block; margin-top: 2px; color: var(--am-muted); font-size: 13px; overflow-wrap: anywhere; }
+.am .am-blank > .am-btn { margin-top: 8px; }
+.am.am-inline-scope { display: inline-flex; }
+
 /* Figures */
 .am .am-stat { display: grid; gap: 4px; min-width: 0; padding: 14px 16px; border-radius: 12px; background: #f5f6f8; }
 .am .am-stat > span { color: var(--am-muted); font-size: 13px; }
@@ -160,10 +175,12 @@
   .am .am-rows-item > :is([data-cell="wide"], .am-row-actions, .am-pills) { grid-column: 1 / -1; }
   .am .am-rows-item > .am-row-actions > * { flex: 1; }
   .am .am-rows-item > [data-cell="hide-narrow"] { display: none; }
+  .am .am-only-narrow { display: inline; }
   .am .am-rows-item > [data-label]::before { content: attr(data-label) " "; color: var(--am-muted); font-size: 13px; font-weight: 400; }
 }
 @media (width < 40rem) {
   .am.am-account { gap: 16px; }
+  .am .am-roles { grid-template-columns: minmax(0, 1fr); }
   .am .am-segtabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
   .am .am-segtab { padding: 0 8px; }
   .am .am-search { flex-basis: 100%; max-width: none; }
