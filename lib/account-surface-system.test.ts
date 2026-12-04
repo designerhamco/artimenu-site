@@ -81,8 +81,8 @@ test("shared layouts define bounded columns and wrapping; favorites add no empty
   assert.match(css, /\.site-detail-field > :is\(dt, dd\)[^}]*overflow-wrap: anywhere/);
   assert.match(css, /@media \(min-width: 640px\)[^]*?\.site-detail-grid/);
   assert.match(css, /\.site-content-panel\[data-surface="danger"\] \{ border: 0; background: var\(--ui-error-surface\)/);
-  assert.match(read("components/mypage/FavoriteTemplates.tsx"), /message \? <p role="status"/);
-  assert.match(read("components/mypage/FavoriteTemplates.tsx"), /site-catalog-results site-stack-group/);
+  assert.match(read("components/mypage/FavoriteTemplates.tsx"), /message \? <AmNotice tone="error" role="alert">/);
+  assert.match(read("components/mypage/FavoriteTemplates.tsx"), /<AmTemplateCard/);
 });
 
 test("compact menu records keep status and history actions without dates", async () => {
