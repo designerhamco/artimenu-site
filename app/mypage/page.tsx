@@ -3102,6 +3102,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                 avatarUrl={getAccountAvatarUrl(user.id, user.user_metadata)}
                 providerLabel={getProviderLabel(primaryProvider)}
                 linkedProviderLabels={connectedAccounts.filter((provider) => provider !== primaryProvider).map(getProviderLabel)}
+                canLinkKakao={!connectedAccounts.includes("kakao")}
                 createdAt={formatDate(user.created_at ?? null)}
                 lastSignInAt={formatDate(user.last_sign_in_at ?? null)}
                 business={businessProfile ? {

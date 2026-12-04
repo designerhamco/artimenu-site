@@ -7,6 +7,7 @@ import { AmPill, AmScope, AmSectionTitle } from "@/components/renewal/account";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 
 import AccountDeletionPanel from "./AccountDeletionPanel";
+import KakaoLinkButton, { KakaoLinkResult } from "@/components/mypage/KakaoLinkButton";
 import AccountIdCopyButton from "./AccountIdCopyButton";
 import ContactProfileEditor from "./ContactProfileEditor";
 import MarketingConsentSettings from "./MarketingConsentSettings";
@@ -30,6 +31,8 @@ type AccountInfoSectionProps = {
   avatarUrl: string | null;
   providerLabel: string;
   linkedProviderLabels: string[];
+  /** Kakao is not one of the account's sign-in methods yet. */
+  canLinkKakao: boolean;
   createdAt: string;
   lastSignInAt: string;
   business: AccountInfoBusiness | null;
@@ -60,6 +63,8 @@ export default function AccountInfoSection(props: AccountInfoSectionProps) {
           <Row label="가입 방식">
             {props.providerLabel}
             {props.linkedProviderLabels.map(label => <span key={label} className="am-acc-chip">{label} 연결됨</span>)}
+            {props.canLinkKakao ? <KakaoLinkButton /> : null}
+            <KakaoLinkResult />
           </Row>
           <Row label="비밀번호">
             <Link href="/forgot-password" className={amButtonClass({ size: "sm" })}><Lock aria-hidden="true" />비밀번호 재설정</Link>
