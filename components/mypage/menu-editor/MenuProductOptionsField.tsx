@@ -3,14 +3,17 @@
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { useId, useState } from "react";
 import { AmCard } from "@/components/renewal";
-import { X } from "@/app/components/ui/site-icon";
+import { Plus, X } from "@/app/components/ui/site-icon";
 import { Button } from "@/app/components/ui/button";
 import { Checkbox } from "@/app/components/ui/checkbox";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import { Input } from "@/app/components/ui/input";
 import { Switch } from "@/app/components/ui/switch";
-import { ArrowUp, ArrowDown } from "@/app/components/ui/site-arrow";
-import { PRODUCT_OPTION_LIMIT, PRODUCT_OPTION_NAME_LIMIT, type MenuOrderCustomization } from "@/lib/menu-order-customization";
+import { ArrowUp, ArrowDown, ChevronDown, ChevronUp } from "@/app/components/ui/site-arrow";
+import {
+  ORDER_OPTION_CHOICE_LIMIT, ORDER_OPTION_GROUP_LIMIT, ORDER_OPTION_PRICE_LIMIT, PRODUCT_OPTION_LIMIT, PRODUCT_OPTION_NAME_LIMIT,
+  type MenuOrderCustomization, type MenuOrderOptionGroup,
+} from "@/lib/menu-order-customization";
 
 export function OrderRequestSwitch({ label, checked, onCheckedChange }: {
   label: string;
@@ -26,7 +29,7 @@ export function OrderRequestSwitch({ label, checked, onCheckedChange }: {
   );
 }
 
-export default function MenuProductOptionsField({ value, onChange, error, priceColumns = [], canScopeToPrices = false, basicEditor = false, onEditingChange }: {
+export default function MenuProductOptionsField({ value, onChange, error, priceColumns = [], canScopeToPrices = false, basicEditor = false }: {
   value: MenuOrderCustomization;
   onChange: (value: MenuOrderCustomization) => void;
   error: string;
@@ -36,65 +39,8 @@ export default function MenuProductOptionsField({ value, onChange, error, priceC
   onEditingChange?: (editing: boolean) => void;
 }) {
   const headingId = useId();
-  const [newChoice, setNewChoice] = useState("");
-  const [editing, setEditing] = useState<{ index: number; name: string } | null>(null);
-  function moveChoice(index: number, direction: -1 | 1) {
-    const choices = [...value.choices];
-    [choices[index], choices[index + direction]] = [choices[index + direction], choices[index]];
-    onChange({ ...value, choices });
-  }
-  const duplicateChoice = (name: string, except = -1) => value.choices.some((choice, index) => index !== except && choice.toLowerCase() === name.trim().toLowerCase());
   if (basicEditor) return (
-    <AmCard title="주문 옵션" count={`${value.choices.length}/${PRODUCT_OPTION_LIMIT}`} audience="customer" help="손님이 주문할 때 고를 수 있는 항목입니다." data-editor-product-options="">
-      <div className="am-field">
-        <div className="am-label-row"><span className="am-label"><label htmlFor={headingId + "-new"}>옵션 추가</label></span><span className="am-counter">{newChoice.length}/{PRODUCT_OPTION_NAME_LIMIT}</span></div>
-        <div className="am-inline-row">
-          <input id={headingId + "-new"} className="am-input" value={newChoice} maxLength={PRODUCT_OPTION_NAME_LIMIT} placeholder="예: 샷 추가" onChange={event => setNewChoice(event.target.value)} />
-          <button type="button" className="am-btn" disabled={!newChoice.trim() || duplicateChoice(newChoice) || Boolean(editing) || value.choices.length >= PRODUCT_OPTION_LIMIT} onClick={() => {
-            onChange({ ...value, choices: [...value.choices, newChoice.trim()] });
-            setNewChoice("");
-          }}>추가</button>
-        </div>
-      </div>
-      {value.choices.length > 0 && <ol className="am-option-list">
-        {value.choices.map((choice, index) => (
-          <li key={index} className="am-option-row">
-            <span className="am-option-order">
-              <button type="button" className="am-btn am-btn-icon am-btn-sm" aria-label={`${choice} 위로 이동`} disabled={index === 0 || Boolean(editing)} onClick={() => moveChoice(index, -1)}><ArrowUp size={16} aria-hidden /></button>
-              <button type="button" className="am-btn am-btn-icon am-btn-sm" aria-label={`${choice} 아래로 이동`} disabled={index === value.choices.length - 1 || Boolean(editing)} onClick={() => moveChoice(index, 1)}><ArrowDown size={16} aria-hidden /></button>
-            </span>
-            <input className="am-input" aria-label={`상품 옵션 ${index + 1}`} value={editing?.index === index ? editing.name : choice} readOnly={editing?.index !== index} maxLength={PRODUCT_OPTION_NAME_LIMIT} onChange={event => setEditing({ index, name: event.target.value })} />
-            <span className="am-option-actions">
-              <button type="button" className="am-btn am-btn-sm" disabled={editing ? editing.index !== index || !editing.name.trim() || duplicateChoice(editing.name, index) : false} onClick={() => {
-                if (editing?.index === index) {
-                  onChange({ ...value, choices: value.choices.map((name, choiceIndex) => choiceIndex === index ? editing.name.trim() : name) });
-                  setEditing(null);
-                  onEditingChange?.(false);
-                } else {
-                  setEditing({ index, name: choice });
-                  onEditingChange?.(true);
-                }
-              }}>{editing?.index === index ? "등록" : "수정"}</button>
-              <button type="button" className="am-btn am-btn-icon am-btn-sm" disabled={Boolean(editing)} aria-label={`${choice} 삭제`} onClick={() => onChange({ ...value, choices: value.choices.filter((_, choiceIndex) => choiceIndex !== index) })}><X size={16} aria-hidden /></button>
-            </span>
-          </li>
-        ))}
-      </ol>}
-      <label className="am-switch-row" data-variant="muted" htmlFor={headingId + "-request"}>
-        <span className="am-switch-copy"><span className="am-switch-label">고객 요청사항 받기</span></span>
-        <SwitchPrimitive.Root id={headingId + "-request"} className="am-switch" checked={value.allowRequest} onCheckedChange={allowRequest => onChange({ ...value, allowRequest })}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>
-      </label>
-      {canScopeToPrices && (value.choices.length > 0 || value.allowRequest) && (
-        <div className="am-field">
-          <div className="am-label-row"><span className="am-label"><label htmlFor={headingId + "-scope"}>적용 범위</label></span></div>
-          <select id={headingId + "-scope"} className="am-select" value={value.priceColumnIds ? "selected" : "all"} onChange={event => onChange({ ...value, priceColumnIds: event.target.value === "selected" ? priceColumns.map(column => column.id) : undefined })}>
-            <option value="all">모든 가격에 적용</option><option value="selected">선택한 가격 옵션에만 적용</option>
-          </select>
-          {value.priceColumnIds && <div className="am-chip-row">{priceColumns.map(column => <label key={column.id} className="am-check"><Checkbox checked={value.priceColumnIds?.includes(column.id)} onCheckedChange={checked => onChange({ ...value, priceColumnIds: checked ? [...(value.priceColumnIds ?? []), column.id] : value.priceColumnIds?.filter(id => id !== column.id) })} /><span>{column.label}</span></label>)}</div>}
-        </div>
-      )}
-      {error && <p role="alert" className="am-error">{error}</p>}
-    </AmCard>
+    <OrderOptionGroupsCard value={value} onChange={onChange} error={error} priceColumns={canScopeToPrices ? priceColumns : []} />
   );
   return (
     <ContentPanel surface="muted" aria-labelledby={headingId}>
@@ -154,5 +100,157 @@ export default function MenuProductOptionsField({ value, onChange, error, priceC
       )}
       {error && <p role="alert" className="type-body-sm text-red-700">{error}</p>}
     </ContentPanel>
+  );
+}
+
+const newOptionId = (prefix: string) => prefix + crypto.randomUUID().replace(/-/g, "").slice(0, 10);
+
+/** Saved single-list options ("맵기: 순한맛 / 매운맛") open as one required group. */
+export function readOrderOptionGroups(value: MenuOrderCustomization): MenuOrderOptionGroup[] {
+  if (value.groups) return value.groups;
+  if (value.choices.length === 0) return [];
+  return [{
+    id: "legacy", name: value.title || "상품 옵션", required: true, max: 1,
+    ...(value.priceColumnIds ? { priceColumnIds: value.priceColumnIds } : {}),
+    choices: value.choices.map((name, index) => ({ id: "legacy-" + index, name, price: 0 })),
+  }];
+}
+
+function OrderOptionGroupsCard({ value, onChange, error, priceColumns }: {
+  value: MenuOrderCustomization;
+  onChange: (value: MenuOrderCustomization) => void;
+  error: string;
+  priceColumns: { id: string; label: string }[];
+}) {
+  const baseId = useId();
+  const groups = readOrderOptionGroups(value);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const commit = (next: MenuOrderOptionGroup[]) => onChange(next.length > 0
+    ? { title: "", choices: [], allowRequest: value.allowRequest, groups: next }
+    : { title: "", choices: [], allowRequest: value.allowRequest });
+  const patch = (id: string, change: Partial<MenuOrderOptionGroup>) => commit(groups.map(group => group.id === id ? { ...group, ...change } : group));
+  const move = (index: number, direction: -1 | 1) => {
+    const next = [...groups];
+    [next[index], next[index + direction]] = [next[index + direction], next[index]];
+    commit(next);
+  };
+  return (
+    <AmCard title="주문 옵션" count={`묶음 ${groups.length}/${ORDER_OPTION_GROUP_LIMIT}`} audience="customer"
+      help="손님이 장바구니에 담을 때 고르는 항목입니다. 메뉴판에는 보이지 않아요." data-editor-product-options="">
+      {groups.length > 0 && <ol className="am-optgroup-list">
+        {groups.map((group, index) => {
+          const open = openId === group.id;
+          const scoped = group.priceColumnIds?.flatMap(id => priceColumns.find(column => column.id === id)?.label ?? []) ?? [];
+          return (
+            <li key={group.id} className="am-optgroup" data-open={open ? "true" : undefined}>
+              <div className="am-optgroup-head">
+                <span className="am-option-order">
+                  <button type="button" className="am-btn am-btn-icon am-btn-sm" aria-label={`${group.name} 위로 이동`} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={16} aria-hidden /></button>
+                  <button type="button" className="am-btn am-btn-icon am-btn-sm" aria-label={`${group.name} 아래로 이동`} disabled={index === groups.length - 1} onClick={() => move(index, 1)}><ArrowDown size={16} aria-hidden /></button>
+                </span>
+                <button type="button" className="am-optgroup-toggle" aria-expanded={open} onClick={() => setOpenId(open ? null : group.id)}>
+                  <span className="am-optgroup-name">{group.name || "이름 없는 묶음"}</span>
+                  <span className="am-optgroup-meta">
+                    <span className="am-tag" data-tone={group.required ? "sold" : "neutral"}>{group.required ? "필수" : "선택"}</span>
+                    <span className="am-tag" data-tone="neutral">{group.max === 1 ? "1개만" : `최대 ${group.max}개`}</span>
+                    {scoped.length > 0 && <span className="am-tag" data-tone="neutral">{scoped.join("·")}만</span>}
+                    <span className="am-optgroup-count">{group.choices.length}개</span>
+                    {open ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
+                  </span>
+                </button>
+              </div>
+              {open && (
+                <div className="am-optgroup-body">
+                  <div className="am-field">
+                    <div className="am-label-row"><span className="am-label"><label htmlFor={baseId + group.id + "-name"}>묶음 이름</label></span><span className="am-counter">{group.name.length}/{PRODUCT_OPTION_NAME_LIMIT}</span></div>
+                    <input id={baseId + group.id + "-name"} className="am-input" value={group.name} maxLength={PRODUCT_OPTION_NAME_LIMIT} placeholder="예: 토핑 추가"
+                      onChange={event => patch(group.id, { name: event.target.value })} />
+                  </div>
+                  <div className="am-optgroup-rules">
+                    <div className="am-field">
+                      <div className="am-label-row"><span className="am-label">선택 방식</span></div>
+                      <div className="am-segment" role="group" aria-label="선택 방식">
+                        <button type="button" aria-pressed={group.max === 1} onClick={() => patch(group.id, { max: 1 })}>1개만</button>
+                        <button type="button" aria-pressed={group.max > 1} disabled={group.choices.length < 2}
+                          onClick={() => patch(group.id, { max: group.choices.length })}>여러 개</button>
+                      </div>
+                    </div>
+                    {group.max > 1 && (
+                      <div className="am-field">
+                        <div className="am-label-row"><span className="am-label"><label htmlFor={baseId + group.id + "-max"}>최대 개수</label></span></div>
+                        <select id={baseId + group.id + "-max"} className="am-select" value={group.max} onChange={event => patch(group.id, { max: Number(event.target.value) })}>
+                          {group.choices.slice(1).map((_, choiceIndex) => <option key={choiceIndex} value={choiceIndex + 2}>{choiceIndex + 2}개</option>)}
+                        </select>
+                      </div>
+                    )}
+                  </div>
+                  <label className="am-switch-row" data-variant="muted" htmlFor={baseId + group.id + "-required"}>
+                    <span className="am-switch-copy"><span className="am-switch-label">꼭 골라야 주문 가능 (필수)</span></span>
+                    <SwitchPrimitive.Root id={baseId + group.id + "-required"} className="am-switch" checked={group.required} onCheckedChange={required => patch(group.id, { required })}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>
+                  </label>
+                  {priceColumns.length > 0 && (
+                    <div className="am-field">
+                      <div className="am-label-row"><span className="am-label"><label htmlFor={baseId + group.id + "-scope"}>적용 범위</label></span></div>
+                      <select id={baseId + group.id + "-scope"} className="am-select" value={group.priceColumnIds ? "selected" : "all"}
+                        onChange={event => patch(group.id, { priceColumnIds: event.target.value === "selected" ? priceColumns.map(column => column.id) : undefined })}>
+                        <option value="all">모든 가격에 적용</option><option value="selected">선택한 가격 옵션에만 적용</option>
+                      </select>
+                      {group.priceColumnIds && <div className="am-chip-row">{priceColumns.map(column => (
+                        <label key={column.id} className="am-check"><Checkbox checked={group.priceColumnIds?.includes(column.id)}
+                          onCheckedChange={checked => {
+                            const ids = checked === true ? [...(group.priceColumnIds ?? []), column.id] : (group.priceColumnIds ?? []).filter(id => id !== column.id);
+                            patch(group.id, { priceColumnIds: ids });
+                          }} /><span>{column.label}</span></label>
+                      ))}</div>}
+                    </div>
+                  )}
+                  <div className="am-field">
+                    <div className="am-label-row"><span className="am-label">선택지 · 추가 금액</span><span className="am-counter">{group.choices.length}/{ORDER_OPTION_CHOICE_LIMIT}</span></div>
+                    <ol className="am-option-list">
+                      {group.choices.map((choice, choiceIndex) => (
+                        <li key={choice.id} className="am-optchoice-row">
+                          <input className="am-input" aria-label={`선택지 ${choiceIndex + 1} 이름`} value={choice.name} maxLength={PRODUCT_OPTION_NAME_LIMIT} placeholder="예: 펄"
+                            onChange={event => patch(group.id, { choices: group.choices.map(entry => entry.id === choice.id ? { ...entry, name: event.target.value } : entry) })} />
+                          <span className="am-optchoice-price">
+                            <span aria-hidden>+</span>
+                            <input className="am-input" inputMode="numeric" aria-label={`선택지 ${choiceIndex + 1} 추가 금액`} value={choice.price === 0 ? "" : String(choice.price)} placeholder="0"
+                              onChange={event => {
+                                const price = Math.min(ORDER_OPTION_PRICE_LIMIT, Number(event.target.value.replace(/[^0-9]/g, "").slice(0, 8)) || 0);
+                                patch(group.id, { choices: group.choices.map(entry => entry.id === choice.id ? { ...entry, price } : entry) });
+                              }} />
+                            <span aria-hidden>원</span>
+                          </span>
+                          <button type="button" className="am-btn am-btn-icon am-btn-sm" aria-label={`${choice.name || "선택지"} 삭제`} disabled={group.choices.length <= 1}
+                            onClick={() => {
+                              const choices = group.choices.filter(entry => entry.id !== choice.id);
+                              patch(group.id, { choices, max: Math.min(group.max, choices.length) });
+                            }}><X size={16} aria-hidden /></button>
+                        </li>
+                      ))}
+                    </ol>
+                    <div className="am-optgroup-actions">
+                      <button type="button" className="am-btn am-btn-sm" disabled={group.choices.length >= ORDER_OPTION_CHOICE_LIMIT}
+                        onClick={() => patch(group.id, { choices: [...group.choices, { id: newOptionId("c"), name: "", price: 0 }] })}><Plus size={16} aria-hidden /> 선택지 추가</button>
+                      <button type="button" className="am-btn am-btn-sm" data-tone="danger" onClick={() => { commit(groups.filter(entry => entry.id !== group.id)); setOpenId(null); }}>묶음 삭제</button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>}
+      <button type="button" className="am-btn am-optgroup-add" disabled={groups.length >= ORDER_OPTION_GROUP_LIMIT} onClick={() => {
+        const id = newOptionId("g");
+        commit([...groups, { id, name: `옵션 묶음 ${groups.length + 1}`, required: false, max: 1, choices: [{ id: newOptionId("c"), name: "", price: 0 }] }]);
+        setOpenId(id);
+      }}><Plus size={16} aria-hidden /> 옵션 묶음 추가</button>
+      <label className="am-switch-row" data-variant="muted" htmlFor={baseId + "-request"}>
+        <span className="am-switch-copy"><span className="am-switch-label">고객 요청사항 받기</span></span>
+        <SwitchPrimitive.Root id={baseId + "-request"} className="am-switch" checked={value.allowRequest}
+          onCheckedChange={allowRequest => onChange(value.groups || value.choices.length === 0 ? { ...value, allowRequest } : { title: "", choices: [], allowRequest, groups })}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>
+      </label>
+      {error && <p role="alert" className="am-error">{error}</p>}
+    </AmCard>
   );
 }

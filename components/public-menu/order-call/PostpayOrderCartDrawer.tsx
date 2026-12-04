@@ -41,7 +41,7 @@ import { MenuOrderIcon, type MenuOrderIconVariant } from "./MenuActionIcons";
 import {normalizeOrderPhone,orderCartSignature,TERMINAL_CART_IDLE_MS,TERMINAL_CART_WARNING_MS,type OrderChannel} from "@/lib/order-session-policy";
 import {useCustomerOrderAccess} from "./useCustomerOrderAccess";
 import OrderPolicyDialog from "./OrderPolicyDialog";
-import { getApplicableOrderCustomization, ORDER_LINE_REQUEST_LIMIT, PRODUCT_OPTION_NAME_LIMIT, isOrderCustomizationValid, readOrderLineText } from "@/lib/menu-order-customization";
+import { getApplicableOrderCustomization, getApplicableOrderOptionGroups, resolveOrderOptionChoices, ORDER_LINE_REQUEST_LIMIT, PRODUCT_OPTION_NAME_LIMIT, isOrderCustomizationValid, readOrderLineText } from "@/lib/menu-order-customization";
 
 type StoredCartLine = {
   menuItemId: string;
@@ -49,6 +49,7 @@ type StoredCartLine = {
   optionValueIds: string[];
   productOption?: string | null;
   lineRequest?: string | null;
+  optionChoiceIds?: string[];
 };
 
 type CartLine = StoredCartLine & {
@@ -84,7 +85,14 @@ type PostpayOrderCartDrawerProps = {
 
 
 function getLineKey(line: StoredCartLine) {
-  return JSON.stringify([line.menuItemId, [...line.optionValueIds].sort(), line.productOption, line.lineRequest]);
+  return JSON.stringify([line.menuItemId, [...line.optionValueIds].sort(), line.productOption, line.lineRequest,
+    ...(line.optionChoiceIds?.length ? [[...line.optionChoiceIds].sort()] : [])]);
+}
+
+function getSelectedItemOptionGroups(item: PostpayOrderCatalogItem, selectedIds: ReadonlySet<string>) {
+  const column = item.optionGroups.flatMap(group => group.values)
+    .find(value => value.priceColumnId && selectedIds.has(value.id));
+  return getApplicableOrderOptionGroups(item.customization, column?.priceColumnId);
 }
 
 function getSelectedItemCustomization(item: PostpayOrderCatalogItem, selectedIds: ReadonlySet<string>) {
@@ -130,19 +138,24 @@ function hydrateCartLine(
     return null;
   }
   if (!isOrderCustomizationValid(customization, productOption, lineRequest)) return null;
+  const optionChoiceIds = Array.isArray(line.optionChoiceIds) ? line.optionChoiceIds.filter(id => typeof id === "string") : [];
+  const picked = resolveOrderOptionChoices(getSelectedItemOptionGroups(item, new Set(line.optionValueIds)), optionChoiceIds);
+  if (!picked) return null;
   return {
     ...line,
     productOption,
     lineRequest,
-    key: getLineKey({ ...line, productOption, lineRequest }),
+    optionChoiceIds,
+    key: getLineKey({ ...line, productOption, lineRequest, optionChoiceIds }),
     name: item.name,
     unitPrice:
       item.price +
-      selected.reduce((sum, value) => sum + (value?.priceDelta ?? 0), 0),
-    canEditOptions: Boolean(item.optionGroups.length || customization.choices.length || customization.allowRequest),
+      selected.reduce((sum, value) => sum + (value?.priceDelta ?? 0), 0) + picked.price,
+    canEditOptions: Boolean(item.optionGroups.length || customization.choices.length || customization.allowRequest || customization.groups?.length),
     optionNames: [
       ...(priceOption ? [priceOption.name] : []),
       ...selected.flatMap((value) => value && !value.priceColumnId ? [value.name] : []),
+      ...picked.lines.map(entry => `${entry.group}: ${entry.choice}${entry.price > 0 ? ` (+${entry.price.toLocaleString("ko-KR")}원)` : ""}`),
       ...(productOption ? [`${customization.title}: ${productOption}`] : []),
       ...(lineRequest ? [`요청사항: ${lineRequest}`] : []),
     ],
@@ -267,6 +280,7 @@ export default function PostpayOrderCartDrawer({
   const [editingLineKey, setEditingLineKey] = useState<string | null>(null);
   const [productOption, setProductOption] = useState<string | null>(null);
   const [lineRequest, setLineRequest] = useState("");
+  const [choiceIds, setChoiceIds] = useState<string[]>([]);
   const [selectedOptionIds, setSelectedOptionIds] = useState<Set<string>>(
     new Set(),
   );
@@ -341,12 +355,13 @@ export default function PostpayOrderCartDrawer({
   useEffect(() => {
     if (hydratedScope !== storageKey) return;
     const stored = cart.map(
-      ({ menuItemId, quantity: lineQuantity, optionValueIds, productOption, lineRequest }) => ({
+      ({ menuItemId, quantity: lineQuantity, optionValueIds, productOption, lineRequest, optionChoiceIds }) => ({
         menuItemId,
         quantity: lineQuantity,
         optionValueIds,
         productOption,
         lineRequest,
+        ...(optionChoiceIds?.length ? { optionChoiceIds } : {}),
       }),
     );
     {
@@ -391,6 +406,7 @@ export default function PostpayOrderCartDrawer({
       setSelectedOptionIds(new Set());
       setProductOption(null);
       setLineRequest("");
+      setChoiceIds([]);
       setQuantity(1);
       setMessage("");
     });
@@ -412,11 +428,31 @@ export default function PostpayOrderCartDrawer({
     const selectedValues = activeItem.optionGroups
       .flatMap((group) => group.values)
       .filter((value) => selectedOptionIds.has(value.id));
+    const picked = new Set(choiceIds);
     return (
       activeItem.price +
-      selectedValues.reduce((sum, value) => sum + value.priceDelta, 0)
+      selectedValues.reduce((sum, value) => sum + value.priceDelta, 0) +
+      getSelectedItemOptionGroups(activeItem, selectedOptionIds)
+        .flatMap(group => group.choices)
+        .reduce((sum, choice) => sum + (picked.has(choice.id) ? choice.price : 0), 0)
     );
-  }, [activeItem, selectedOptionIds]);
+  }, [activeItem, selectedOptionIds, choiceIds]);
+  const activeChoiceGroups = activeItem ? getSelectedItemOptionGroups(activeItem, selectedOptionIds) : [];
+
+  function toggleChoice(group: (typeof activeChoiceGroups)[number], choiceId: string) {
+    const inGroup = group.choices.map(choice => choice.id);
+    const selectedInGroup = choiceIds.filter(id => inGroup.includes(id));
+    setMessage("");
+    if (selectedInGroup.includes(choiceId)) {
+      setChoiceIds(choiceIds.filter(id => id !== choiceId));
+    } else if (group.max === 1) {
+      setChoiceIds([...choiceIds.filter(id => !inGroup.includes(id)), choiceId]);
+    } else if (selectedInGroup.length < group.max) {
+      setChoiceIds([...choiceIds, choiceId]);
+    } else {
+      setMessage(t("{0}: 최대 {1}개까지 고를 수 있어요.", t(group.name), group.max));
+    }
+  }
 
   function resetPendingRequest() {
     touchCart();
@@ -431,6 +467,10 @@ export default function PostpayOrderCartDrawer({
   ) {
     const next = toggleOrderOption(group, selectedOptionIds, optionId);
     setSelectedOptionIds(next);
+    if (activeItem?.customization?.groups?.length) {
+      const allowed = new Set(getSelectedItemOptionGroups(activeItem, next).flatMap(entry => entry.choices.map(choice => choice.id)));
+      setChoiceIds(current => current.filter(id => allowed.has(id)));
+    }
     if (activeItem?.customization?.priceColumnIds) {
       const customization = getSelectedItemCustomization(activeItem, next);
       if (productOption && !customization.choices.includes(productOption)) setProductOption(null);
@@ -456,9 +496,17 @@ export default function PostpayOrderCartDrawer({
         : t("상품 옵션을 선택해 주세요."));
       return;
     }
+    const choiceGroups = getSelectedItemOptionGroups(activeItem, selectedOptionIds);
+    const allowedChoiceIds = new Set(choiceGroups.flatMap(group => group.choices.map(choice => choice.id)));
+    const optionChoiceIds = choiceIds.filter(id => allowedChoiceIds.has(id));
+    const missingGroup = choiceGroups.find(group => group.required && !group.choices.some(choice => optionChoiceIds.includes(choice.id)));
+    if (missingGroup) {
+      setMessage(t("{0}: 필수 옵션을 골라 주세요.", t(missingGroup.name)));
+      return;
+    }
     const optionValueIds = [...selectedOptionIds].sort();
     const hydrated = hydrateCartLine(
-      { menuItemId: activeItem.id, quantity, optionValueIds, productOption, lineRequest },
+      { menuItemId: activeItem.id, quantity, optionValueIds, productOption, lineRequest, optionChoiceIds },
       catalog,
     );
     if (!hydrated) {
@@ -497,6 +545,7 @@ export default function PostpayOrderCartDrawer({
     resetPendingRequest();
     setActiveItem(null);
     setSelectedOptionIds(new Set());
+    setChoiceIds([]);
     setQuantity(1);
     if (editingLineKey) {
       setEditingLineKey(null);
@@ -532,6 +581,7 @@ export default function PostpayOrderCartDrawer({
     setSelectedOptionIds(new Set(line.optionValueIds));
     setProductOption(line.productOption ?? null);
     setLineRequest(line.lineRequest ?? "");
+    setChoiceIds(line.optionChoiceIds ?? []);
     setQuantity(line.quantity);
     setMessage("");
   }
@@ -586,7 +636,7 @@ export default function PostpayOrderCartDrawer({
           notificationPhone,
           repeatOrderId:confirmedRepeatId,
           lines: cart.map(
-            ({ menuItemId, quantity: lineQuantity, optionValueIds, productOption, lineRequest }) => ({
+            ({ menuItemId, quantity: lineQuantity, optionValueIds, productOption, lineRequest, optionChoiceIds }) => ({
               ...(menuItemId.startsWith("course:")
                 ? { menuCategoryId: menuItemId.slice(7) }
                 : { menuItemId }),
@@ -594,6 +644,7 @@ export default function PostpayOrderCartDrawer({
               optionValueIds,
               productOption,
               lineRequest,
+              ...(optionChoiceIds?.length ? { optionChoiceIds } : {}),
             }),
           ),
         }),
@@ -632,6 +683,7 @@ export default function PostpayOrderCartDrawer({
     setActiveItem(null);
     setEditingLineKey(null);
     setSelectedOptionIds(new Set());
+    setChoiceIds([]);
     setQuantity(1);
     if (!editingLineKey) onClose();
   }
@@ -804,6 +856,29 @@ export default function PostpayOrderCartDrawer({
                 ))}
               </fieldset>
             )}
+            {activeChoiceGroups.map(group => (
+              <fieldset key={group.id} className="border-0 border-b border-zinc-200 px-0 pb-4" data-order-option-group>
+                <legend className="px-1 text-sm font-semibold">
+                  {t(group.name)}{" "}
+                  {group.required ? <span className="text-zinc-500">{t("필수")}</span> : null}
+                </legend>
+                <p className="mb-3 text-xs font-medium text-zinc-400">
+                  {group.max === 1 ? t("1개 선택") : t("최대 {0}개 선택", group.max)}</p>
+                <div className="space-y-2">
+                  {group.choices.map(choice => {
+                    const selected = choiceIds.includes(choice.id);
+                    return (
+                      <button key={choice.id} type="button" aria-pressed={selected}
+                        className={`flex w-full items-center justify-between rounded-lg border px-3 py-3 text-left text-sm font-medium ${selected ? ui.primary : "border-zinc-200"}`}
+                        onClick={() => toggleChoice(group, choice.id)}>
+                        <span>{t(choice.name)}</span>
+                        <span>{choice.price > 0 ? `+${formatPrice(choice.price)}` : selected ? <Check aria-hidden="true" className="h-4 w-4" /> : ""}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            ))}
             {activeCustomization?.allowRequest && (
               <label className="grid gap-2 text-sm font-semibold">
                 {t("요청사항")}

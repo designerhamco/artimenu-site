@@ -68,8 +68,10 @@ export function buildMenuPreviewOrderCatalog(
       item.price_visible === false
     )
       return [];
-    if (customizationByItem?.get(item.id)?.priceColumnIds) {
-      const scoped = getOrderPriceColumnOptions(item, category, timeSales, now);
+    const itemCustomization = customizationByItem?.get(item.id);
+    const scoped = itemCustomization?.priceColumnIds || itemCustomization?.groups?.length
+      ? getOrderPriceColumnOptions(item, category, timeSales, now) : null;
+    if (itemCustomization?.priceColumnIds || scoped) {
       return scoped ? [{
         id: item.id,
         name: item.name,

@@ -6,7 +6,7 @@ import { MENU_NOTICE_KEYS, getMenuNoticeVisibleKey } from "@/lib/menu-notices";
 import { readPreviewDesign, serializePreviewDesign } from "@/lib/menu-preview-design";
 import { mergeMenuItemImageVisibility } from "@/lib/menu-item-image-visibility";
 import { getDiningTemplateFeatures } from "@/lib/dining-product-tiers";
-import { parseMenuOrderCustomization, type MenuOrderCustomization } from "@/lib/menu-order-customization";
+import { hasOrderCustomizationContent, parseMenuOrderCustomization, type MenuOrderCustomization } from "@/lib/menu-order-customization";
 
 import { setMenuPublicationStatus } from "@/lib/server/menu-publication-service";
 import { setMenuTextColorsFromForm } from "@/lib/menu-text-colors";
@@ -7680,8 +7680,10 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
   if (supportsOrderCustomization) {
     const categoriesById = new Map(categoryDrafts.map(category => [category.id, category]));
     for (const item of itemDrafts) {
-      const scope = item.orderCustomization?.priceColumnIds;
-      if (!scope) continue;
+      const scope = item.orderCustomization?.groups?.length
+        ? [...new Set(item.orderCustomization.groups.flatMap(group => group.priceColumnIds ?? []))]
+        : item.orderCustomization?.priceColumnIds;
+      if (!scope?.length) continue;
       const category = categoriesById.get(item.categoryId ?? "");
       const columns = normalizeBasicPriceColumnDrafts(menuId, category?.priceColumns, basicPricingCapabilities.maxCategoryPriceColumns);
       const prices = normalizeItemPriceColumnValueDrafts(menuId, item.priceColumnValues);
@@ -8595,9 +8597,14 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     }
     const payloadInput = {
       ...(supportsOrderCustomization && item.orderCustomization !== undefined
-        ? { order_customization: item.orderCustomization.choices.length || item.orderCustomization.allowRequest
+        ? { order_customization: hasOrderCustomizationContent(item.orderCustomization)
           ? {
               ...item.orderCustomization,
+              ...(item.orderCustomization.groups ? {
+                groups: item.orderCustomization.groups.map(group => group.priceColumnIds
+                  ? { ...group, priceColumnIds: group.priceColumnIds.map(id => priceColumnIdMap.get(id) ?? id) }
+                  : group),
+              } : {}),
               ...(item.orderCustomization.priceColumnIds ? {
                 priceColumnIds: item.orderCustomization.priceColumnIds.map(id => priceColumnIdMap.get(id) ?? id),
               } : {}),
