@@ -191,4 +191,10 @@ test("Dining page plan: dividers only between adjacent categories, one per row o
   assert.deepEqual(plan([category, category, category], 1), [[null, false, false], [null, true, true], [null, true, true]]);
   assert.deepEqual(plan([category, category, category, course, category, widget, category], 2),
     [[1, false, false], [2, true, false], [1, true, true], [null, true, true], [1, true, true], [null, false, false], [1, false, false]]);
+  // 세로선: one line through paired rows, continued beside a last category without a partner; never beside a lone one.
+  const rules = (blocks: Parameters<typeof planAubeTablePageBlocks>[0]) => planAubeTablePageBlocks(blocks, 2).map(block => block.columnRule);
+  assert.deepEqual(rules([category, category, category]), [null, "through", "tail"]);
+  assert.deepEqual(rules([category, category, category, category]), [null, "through", null, "row"]);
+  assert.deepEqual(rules([category, category, category, course, category, widget, category, category]), [null, "through", "tail", null, null, null, null, "row"]);
+  assert.deepEqual(planAubeTablePageBlocks([category, category, category], 1).map(block => block.columnRule), [null, null, null]);
 });

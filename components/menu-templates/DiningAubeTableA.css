@@ -295,16 +295,19 @@
 [data-decoration-leader-stroke="custom"]:not([data-decoration-leader="off"]) .aube-table-item-heading[data-has-price="true"]::after,
 [data-decoration-leader-stroke="custom"]:not([data-decoration-leader="off"]) .aube-table-item-heading[data-price-options="true"] .aube-table-item-purchase::before { height: 0; background: none; border-top: var(--decoration-leader-width, 1px) var(--decoration-leader-style, dotted) var(--decoration-leader-color, var(--aube-leader-dot)); }
 @container aube (min-width: 768px) {
-  [data-decoration-column="on"] .aube-table-page[data-columns="2"] :is(.aube-table-course[data-grid-column="2"], .aube-table-course-column + .aube-table-course-column) { position: relative; }
+  [data-decoration-column="on"] .aube-table-page[data-columns="2"] :is(.aube-table-course[data-grid-column], .aube-table-course-column + .aube-table-course-column) { position: relative; }
   [data-decoration-column="on"] .aube-table-page[data-columns="2"] .aube-table-course-column + .aube-table-course-column::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc((var(--aube-column-gap) + var(--decoration-column-width, 1px)) / -2); border-left: var(--decoration-column-width, 1px) var(--decoration-column-style, solid) var(--decoration-column-color, var(--menu-text-category, var(--menu-design-category-ink, var(--menu-role-category-color, var(--aube-ink))))); pointer-events: none; }
-  [data-decoration-column="on"] .aube-table-page[data-columns="2"] .aube-table-course[data-grid-column="2"] > .aube-table-column-rule { display: block; position: absolute; top: 0; bottom: 0; left: calc((var(--aube-column-gap) + var(--decoration-column-width, 1px)) / -2); border-left: var(--decoration-column-width, 1px) var(--decoration-column-style, solid) var(--decoration-column-color, var(--menu-text-category, var(--menu-design-category-ink, var(--menu-role-category-color, var(--aube-ink))))); pointer-events: none; }
+  [data-decoration-column="on"] .aube-table-page[data-columns="2"] .aube-table-course > .aube-table-column-rule { display: block; position: absolute; top: 0; bottom: 0; left: calc((var(--aube-column-gap) + var(--decoration-column-width, 1px)) / -2); border-left: var(--decoration-column-width, 1px) var(--decoration-column-style, solid) var(--decoration-column-color, var(--menu-text-category, var(--menu-design-category-ink, var(--menu-role-category-color, var(--aube-ink))))); pointer-events: none; }
+  /* One line down the page (2026-12-04): a row's line reaches across the gap to the next row, and continues beside a last category that stands alone on the left. */
+  [data-decoration-column="on"] .aube-table-page[data-columns="2"] .aube-table-course > .aube-table-column-rule[data-rule="through"] { bottom: calc(-1 * var(--aube-space-course)); }
+  [data-decoration-column="on"] .aube-table-page[data-columns="2"] .aube-table-course > .aube-table-column-rule[data-rule="tail"] { left: auto; right: calc((var(--aube-column-gap) + var(--decoration-column-width, 1px)) / -2); }
 }
 /* Left-navigation layout on tablets (2026-12-04): beside the navigation a 2-column page leaves each column too narrow
    (names and prices collided), so 메종 마레 and the neutral 좌측 내비게이션형 both read in one column from 768px up to
    1279px. Decorations follow the stacked layout: no 세로선, a 구분선 between every pair of categories. */
 @container aube (min-width: 768px) and (max-width: 1279px) {
   .aube-table-root[data-layout="sidebar"] .aube-table-page[data-columns="2"] :is(.aube-table-page-content, .aube-table-direct-items, .aube-table-course-items[data-split="true"]) { grid-template-columns: minmax(0, 1fr); }
-  [data-decoration-column="on"] .aube-table-root[data-layout="sidebar"] .aube-table-page[data-columns="2"] .aube-table-course[data-grid-column="2"] > .aube-table-column-rule { display: none; }
+  [data-decoration-column="on"] .aube-table-root[data-layout="sidebar"] .aube-table-page[data-columns="2"] .aube-table-course > .aube-table-column-rule { display: none; }
   [data-decoration-column="on"] .aube-table-root[data-layout="sidebar"] .aube-table-page[data-columns="2"] .aube-table-course-column + .aube-table-course-column::before { content: none; }
   [data-decoration-category="on"] .aube-table-root[data-layout="sidebar"] .aube-table-page[data-columns="2"] .aube-table-course[data-divider-before] > .aube-table-course-heading::after { content: ""; width: 100%; }
 }

@@ -247,7 +247,7 @@ function CourseBlock({ course, priceOptions, onOpenImage, pageColumns = 1, plan 
         </> : course.items.map(renderItem)}
       </motion.div>
       {/* 열 사이 세로선: its own element so it fades in with the course instead of showing before the text. */}
-      {plan?.column === 2 ? <motion.span className="aube-table-column-rule" aria-hidden="true" variants={AUBE_TABLE_COURSE_REVEAL_RULE} /> : null}
+      {plan?.columnRule ? <motion.span className="aube-table-column-rule" data-rule={plan.columnRule} aria-hidden="true" variants={AUBE_TABLE_COURSE_REVEAL_RULE} /> : null}
     </motion.section>
   );
 }
