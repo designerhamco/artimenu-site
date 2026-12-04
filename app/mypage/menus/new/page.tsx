@@ -63,7 +63,7 @@ export default async function NewMenuSitePage({
 
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
-                  href="/apply/basic"
+                  href="/templates"
                   className="site-button site-button-primary"
                 >
                   메뉴판 추가 구매

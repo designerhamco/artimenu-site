@@ -12,6 +12,28 @@ import { Check } from "@/app/components/ui/site-icon";
 import Image from "next/image";
 import TemplateCatalogMedia from "@/components/templates/TemplateCatalogMedia";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { AmButton, AmInput, AmNotice, AmSelect } from "@/components/renewal";
+import AmDialog from "@/components/renewal/AmDialog";
+import {
+  AmApplyAgreements,
+  AmApplyBar,
+  AmApplyCta,
+  AmApplyField,
+  AmApplyFields,
+  AmApplyFold,
+  AmApplyPage,
+  AmApplyPick,
+  AmApplyPicked,
+  AmApplyRows,
+  AmApplyStep,
+  AmApplySub,
+  AmApplySummary,
+  AmApplyTerms,
+  AmApplyToday,
+  AmApplyTrial,
+  AmApplyVerify,
+  type AmApplyHint,
+} from "@/components/renewal/AmApply";
 import "./apply-checkout.css";
 import { isBusinessFreeTrialProduct } from "@/lib/business-free-trial";
 import {
@@ -2094,6 +2116,238 @@ export default function ApplyOrderForm({
     : `${activeProduct.discount_rate ?? 0}% 할인`;
   const isOpenPromotionApplied = Boolean(activePromotion && normalizePromotionCode(promotionCodeInput) === activePromotion.promotionCode);
 
+
+  // Basic · Dining purchase (2026-12-04, Apply canvas): the template is already chosen, so this layout has no
+  // service or design picker. Same state, validation, verification and payment as the layout below.
+  if (isMenuService && selectedMenuDesign) {
+    const serviceLabel = selectedMenuDesign.service === "dining" ? "다이닝" : "베이직";
+    const kindLabel = selectedMenuDesign.kind === "standard" ? "기본 템플릿" : "디자인 템플릿";
+    const publicUrlPrefix = getPublicMenuUrl("_").replace(/^https?:\/\//, "").replace(/_$/, "");
+    const slugFailed = visibleSlugState.type === "unavailable" || visibleSlugState.type === "error";
+    const fieldHints = (value: string, error: string | null | undefined, helper?: string): AmApplyHint[] =>
+      value.trim() && error ? [{ tone: "error", text: error }] : helper ? [{ text: helper }] : [];
+    const needsBusinessVerification = activeProductRequiresBusinessVerification && !hasVerifiedBusinessProfile;
+    const verifyState = businessVerificationState.type;
+    const verifiedResult = businessVerificationState.type === "verified" ? businessVerificationState.result : null;
+    const startLabel = isLoading
+      ? "처리 중..."
+      : needsBusinessVerification
+        ? isBusinessVerificationChecking ? "사업자 인증 확인 중" : "사업자 인증 후 시작할 수 있어요"
+        : !isFormReady
+          ? visibleSlugState.type === "checking" ? "메뉴판 주소 확인 중..." : "필수 항목과 약관 동의를 확인해 주세요"
+          : shouldStartFreeTrial ? "동의하고 30일 무료로 시작" : "동의하고 결제하기";
+    const barLabel = isLoading
+      ? "처리 중..."
+      : needsBusinessVerification
+        ? "사업자 인증 필요"
+        : !isFormReady ? "입력 · 동의 확인" : shouldStartFreeTrial ? "30일 무료로 시작" : "결제하기";
+    // The renewal pages write prices as "4,900원".
+    const won = (amount: number) => `${amount.toLocaleString("ko-KR")}원`;
+    const listPrice = defaultOpenPromotion?.finalAmount ?? activeProduct.amount;
+
+    return (
+      <>
+        <AmApplyPage
+          title={`${serviceLabel} 메뉴판 만들기`}
+          lead={shouldStartFreeTrial ? "두 가지만 채우면 바로 시작할 수 있어요. 첫 30일은 무료예요." : "두 가지만 채우면 바로 시작할 수 있어요."}
+          main={<>
+            <AmApplyPicked
+              image={selectedMenuDesign.image}
+              name={selectedMenuDesign.name}
+              meta={`${serviceLabel} · ${kindLabel} · ${selectedMenuDesign.structureLabel}`}
+              priceLabel={defaultOpenPromotion ? "얼리버드" : undefined}
+              price={won(listPrice)}
+              regularPrice={defaultOpenPromotion ? won(defaultOpenPromotion.originalAmount) : undefined}
+            />
+            <AmApplyStep number={1} title="메뉴판 정보" titleId="apply-step-menu">
+              <AmApplyFields>
+                <AmApplyField label="메뉴판 주소" htmlFor="apply-slug" required wide hints={[
+                  visibleSlugState.type === "checking" ? { tone: "busy", text: visibleSlugState.message } : null,
+                  visibleSlugState.type === "available" ? { tone: "ok", text: visibleSlugState.message } : null,
+                  slugFailed ? { tone: "error", text: visibleSlugState.message } : null,
+                  { tone: "warn", text: "결제를 마치면 이 주소는 바꿀 수 없어요. QR 코드와 공유 링크에 쓰여요. 영문 소문자 · 숫자 · 하이픈(-)만 쓸 수 있어요." },
+                ]}>
+                  <div className="am-apply-address" data-state={visibleSlugState.type === "available" ? "ok" : slugFailed ? "error" : undefined}>
+                    <span>{publicUrlPrefix}</span>
+                    <input id="apply-slug" value={form.desiredSlug} onChange={(event) => updateField("desiredSlug", event.target.value)} maxLength={40} placeholder="gangnam-cafe" aria-invalid={slugFailed} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+                  </div>
+                </AmApplyField>
+                <AmApplyField label="매장명" htmlFor="apply-store-name" required hints={fieldHints(form.restaurantName, restaurantNameError, "손님이 보는 메뉴판에 표시돼요.")}>
+                  <AmInput id="apply-store-name" value={form.restaurantName} onChange={(event) => updateField("restaurantName", event.target.value)} aria-invalid={Boolean(form.restaurantName.trim() && restaurantNameError)} />
+                </AmApplyField>
+                <AmApplyField label="관리용 이름" htmlFor="apply-menu-name" required hints={fieldHints(form.menuName, menuNameError, "내 메뉴판 목록에서 나만 보는 이름이에요.")}>
+                  <AmInput id="apply-menu-name" value={form.menuName} onChange={(event) => updateField("menuName", event.target.value)} aria-invalid={Boolean(form.menuName.trim() && menuNameError)} />
+                </AmApplyField>
+                <AmApplyField label="매장 전화번호" required hints={fieldHints(form.restaurantPhone, restaurantPhoneError)}>
+                  <MenuPhone label="매장 전화번호" value={form.restaurantPhone} onChange={(value) => updateField("restaurantPhone", value)} invalid={Boolean(form.restaurantPhone.trim() && restaurantPhoneError)} />
+                </AmApplyField>
+                <AmApplyField label="매장 주소" htmlFor="apply-store-address" hints={restaurantAddressError ? [{ tone: "error", text: restaurantAddressError }] : []}>
+                  <AmInput id="apply-store-address" value={form.restaurantAddress} onChange={(event) => updateField("restaurantAddress", event.target.value)} maxLength={MENU_FIELD_LIMITS.menuSites.restaurantAddress} placeholder="예: 서울 성동구 연무장길 12" aria-invalid={Boolean(restaurantAddressError)} />
+                </AmApplyField>
+              </AmApplyFields>
+            </AmApplyStep>
+            <AmApplyStep number={2} title="구매자 정보" titleId="apply-step-buyer">
+              <AmApplyFields>
+                <AmApplyField label="담당자명" htmlFor="apply-buyer-name" required hints={fieldHints(form.buyerName, buyerNameError)}>
+                  <AmInput id="apply-buyer-name" value={form.buyerName} onChange={(event) => updateField("buyerName", event.target.value)} maxLength={30} autoComplete="name" aria-invalid={Boolean(form.buyerName.trim() && buyerNameError)} />
+                </AmApplyField>
+                <AmApplyField label="담당자 연락처" required hints={fieldHints(form.buyerPhone, buyerPhoneError)}>
+                  <MenuPhone label="담당자 연락처" value={form.buyerPhone} onChange={(value) => updateField("buyerPhone", value)} invalid={Boolean(form.buyerPhone.trim() && buyerPhoneError)} />
+                </AmApplyField>
+                <AmApplyField label="담당자 이메일" htmlFor="apply-buyer-email" required wide hints={fieldHints(form.buyerEmail, buyerEmailError, "결제 안내를 이 이메일로 보내드려요.")}>
+                  <AmInput id="apply-buyer-email" type="email" value={form.buyerEmail} onChange={(event) => updateField("buyerEmail", event.target.value)} autoComplete="email" aria-invalid={Boolean(form.buyerEmail.trim() && buyerEmailError)} />
+                </AmApplyField>
+              </AmApplyFields>
+              {isBusinessBuyer ? <>
+                <AmApplySub title="사업자 정보" chip={activeProductRequiresBusinessVerification ? "사업자 전용 상품" : undefined} />
+                <AmApplyFields>
+                  <AmApplyField label="상호명" htmlFor="apply-business-name" required hints={fieldHints(form.businessName, businessNameError)}>
+                    <AmInput id="apply-business-name" value={form.businessName} onChange={(event) => updateField("businessName", event.target.value)} maxLength={50} placeholder="아티메뉴카페" aria-invalid={Boolean(form.businessName.trim() && businessNameError)} />
+                  </AmApplyField>
+                  <AmApplyField label="대표자명" htmlFor="apply-representative" required hints={fieldHints(form.representativeName, representativeNameError, "사업자등록증에 적힌 대표자명")}>
+                    <AmInput id="apply-representative" value={form.representativeName} onChange={(event) => updateField("representativeName", event.target.value)} maxLength={30} placeholder="홍길동" aria-invalid={Boolean(form.representativeName.trim() && representativeNameError)} />
+                  </AmApplyField>
+                  <AmApplyField label="사업자등록번호" htmlFor="apply-business-number" required hints={fieldHints(form.businessNumber, businessNumberError)}>
+                    <AmInput id="apply-business-number" value={form.businessNumber} onChange={(event) => updateField("businessNumber", event.target.value)} inputMode="numeric" maxLength={12} placeholder="123-45-67890" aria-invalid={Boolean(form.businessNumber.trim() && businessNumberError)} />
+                  </AmApplyField>
+                  <AmApplyField label="개업일자" htmlFor="apply-opening-date" required hints={fieldHints(form.businessOpeningDate, businessOpeningDateError)}>
+                    <AmInput id="apply-opening-date" value={form.businessOpeningDate} onChange={(event) => updateField("businessOpeningDate", event.target.value)} placeholder="2024-01-15 또는 20240115" aria-invalid={Boolean(form.businessOpeningDate.trim() && businessOpeningDateError)} />
+                  </AmApplyField>
+                  <AmApplyField label="사업장 연락처" hints={fieldHints(form.businessPhone, businessPhoneError)}>
+                    <MenuPhone label="사업장 연락처" value={form.businessPhone} onChange={(value) => updateField("businessPhone", value)} invalid={Boolean(form.businessPhone.trim() && businessPhoneError)} />
+                  </AmApplyField>
+                </AmApplyFields>
+                <AmApplyVerify
+                  state={verifyState}
+                  title={verifyState === "verified" ? "사업자 인증 완료" : verifyState === "failed" ? "사업자 인증에 실패했어요" : "사업자 인증이 필요해요"}
+                  message={verifiedResult
+                    ? [verifiedResult.businessStatus, verifiedResult.taxType, verifiedResult.verifiedAt ? `${new Date(verifiedResult.verifiedAt).toLocaleDateString("ko-KR")} 확인` : null].filter(Boolean).join(" · ") || businessVerificationState.message
+                    : verifyState === "idle"
+                      ? "위에 적은 정보로 국세청에 등록된 사업자인지 확인해요. 인증을 마쳐야 시작할 수 있어요."
+                      : businessVerificationState.message}
+                  action={verifyState === "verified"
+                    ? <AmButton onClick={handleBusinessVerificationCheck}>다시 인증</AmButton>
+                    : <AmButton variant="primary" size="lg" onClick={handleBusinessVerificationCheck} disabled={verifyState === "checking"}>
+                        {verifyState === "checking" ? <LoadingSpinner className="h-4 w-4" /> : null}
+                        {verifyState === "checking" ? "확인 중..." : verifyState === "failed" ? "다시 인증하기" : "사업자 인증하기"}
+                      </AmButton>}
+                />
+                <AmApplyFold title="결제·증빙 안내">
+                  <p>
+                    {shouldStartFreeTrial
+                      ? `결제수단 등록 후 30일 무료체험이 시작되며 ${monthlyFreeTrialFirstBillingDate}에 첫 결제가 진행됩니다. `
+                      : "확인 완료 후 매월 자동결제가 진행됩니다. "}
+                    매입세액 공제가 필요하면 결제창에서 지출증빙용을 선택하고 사업자번호를 입력해 주세요.
+                  </p>
+                </AmApplyFold>
+              </> : null}
+            </AmApplyStep>
+          </>}
+          aside={
+            <AmApplySummary>
+              <AmApplyPick image={selectedMenuDesign.image} name={selectedMenuDesign.name} meta={`${serviceLabel} · ${kindLabel}`} />
+              <AmApplyRows rows={[
+                { label: "이용 방식", value: activeProduct.is_subscription ? "메뉴판 1개 · 월 구독" : "개인 1개월 단건 결제" },
+                { label: "메뉴판 주소", value: payload.desiredSlug ? `${publicUrlPrefix}${payload.desiredSlug}` : "-" },
+              ]} />
+              {canUsePromotionCode ? <>
+                <hr />
+                <AmApplyField label="프로모션 코드" htmlFor="apply-promotion" hints={[
+                  promotionState.message ? { tone: promotionState.type === "success" ? "ok" : "error", text: promotionState.message } : null,
+                ]}>
+                  <div className="am-apply-promo">
+                    <AmInput
+                      id="apply-promotion"
+                      value={promotionCodeInput}
+                      onChange={(event) => {
+                        setPromotionCodeInput(event.target.value);
+                        setAppliedPromotion(null);
+                        if (promotionState.type !== "idle") {
+                          setPromotionState({ type: "idle", message: null });
+                        }
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          handleApplyPromotionCode();
+                        }
+                      }}
+                      placeholder="코드 입력"
+                    />
+                    <AmButton onClick={handleApplyPromotionCode}>{isOpenPromotionApplied ? "적용됨" : "적용"}</AmButton>
+                  </div>
+                </AmApplyField>
+              </> : null}
+              <hr />
+              <AmApplyRows rows={[
+                activePromotion ? { label: "정상가", value: `월 ${won(activePromotion.originalAmount)}` } : null,
+                activePromotion ? { label: "오픈 얼리버드 할인", value: `-${won(activePromotion.discountAmount)}`, tone: "save" as const } : null,
+                shouldStartFreeTrial
+                  ? { label: "30일 뒤부터", value: `월 ${won(checkoutAmount)}`, tone: "strong" as const }
+                  : activeProduct.is_subscription ? { label: "다음 결제 예정일", value: nextBillingLabel } : null,
+              ]} />
+              <AmApplyToday label="오늘 결제 금액" amount={shouldStartFreeTrial ? "0원" : won(checkoutAmount)} />
+              {shouldStartFreeTrial ? (
+                <AmApplyTrial title={`30일 무료 · 첫 결제일 ${monthlyFreeTrialFirstBillingDate}`}>그 전에 해지하면 결제되지 않아요. 계정당 한 번만 적용돼요.</AmApplyTrial>
+              ) : null}
+              <hr />
+              <AmApplyAgreements
+                allChecked={allAgreementsChecked}
+                onToggleAll={toggleAllAgreements}
+                items={(Object.keys(agreementLabels) as AgreementKey[]).map((key) => ({ key, label: activeAgreementLabels[key], checked: agreements[key] }))}
+                onToggle={toggleAgreement}
+                onOpen={setActiveAgreement}
+              />
+              {!isPortOneReady ? (
+                <AmNotice tone="warning">
+                  {isDevelopment && mockEnabled
+                    ? "결제 설정 확인 전에도 신청 화면을 확인할 수 있습니다."
+                    : "PortOne 공개 환경변수가 없어서 결제를 진행할 수 없습니다. 개발 mock은 PORTONE_MOCK_ENABLED=true일 때만 동작합니다."}
+                </AmNotice>
+              ) : null}
+              {isSubscriptionProduct && !isBillingPortOneReady ? (
+                <AmNotice tone="warning">
+                  사업자 월/연 정기결제는 PortOne V2 빌링키 발급을 지원하는 채널의 channelKey가 필요합니다.
+                  `NEXT_PUBLIC_PORTONE_BILLING_CHANNEL_KEY`를 설정해주세요.
+                </AmNotice>
+              ) : null}
+              {uiState.message ? (
+                <AmNotice tone={uiState.type === "error" ? "error" : uiState.type === "success" ? "success" : "info"} role={uiState.type === "error" ? "alert" : "status"}>
+                  <span className="am-apply-message">{uiState.message}</span>
+                </AmNotice>
+              ) : null}
+              <AmApplyCta note={shouldStartFreeTrial ? "결제수단만 등록하고, 오늘은 결제되지 않아요" : undefined}>
+                <AmButton variant="primary" size="lg" block onClick={handlePayment} disabled={paymentButtonDisabled}>{startLabel}</AmButton>
+              </AmApplyCta>
+              <AmApplyFold title="결제 안내">
+                <p>
+                  {shouldStartFreeTrial
+                    ? `결제수단 등록 후 30일 동안 무료로 이용하며, ${monthlyFreeTrialFirstBillingDate} 전 해지하면 결제되지 않습니다.`
+                    : "사업자 인증과 결제수단 등록 후 자동결제를 진행합니다."}
+                </p>
+                <p>같은 서비스의 모든 템플릿을 추가 요금 없이 교체할 수 있습니다. 표시 금액은 VAT 포함입니다.</p>
+                <p>별도로 구독한 메뉴판에는 기존 메뉴 데이터를 가져올 수 있습니다.</p>
+                {activePromotion ? <p>얼리버드 가입 기간: {openDiscountPolicy.durationLabel}</p> : null}
+                {activePromotion ? <p>{openDiscountPolicy.note}</p> : null}
+              </AmApplyFold>
+            </AmApplySummary>
+          }
+        />
+        <AmApplyBar caption={shouldStartFreeTrial ? "오늘 결제 0원" : "오늘 결제"} amount={shouldStartFreeTrial ? `이후 월 ${won(checkoutAmount)}` : won(checkoutAmount)}>
+          <AmButton variant="primary" size="lg" onClick={handlePayment} disabled={paymentButtonDisabled}>{barLabel}</AmButton>
+        </AmApplyBar>
+        <AmDialog
+          open={activeAgreement !== null}
+          onOpenChange={(open) => { if (!open) setActiveAgreement(null); }}
+          title={activeAgreement ? getAgreementModalTitle(activeAgreement) : ""}
+          footer={<AmButton variant="primary" onClick={() => setActiveAgreement(null)}>확인</AmButton>}
+        >
+          {activeAgreement ? <AmApplyTerms details={activeAgreementDetails[activeAgreement]} /> : null}
+        </AmDialog>
+      </>
+    );
+  }
+
   return (
     <div className="site-checkout">
       <div className="site-checkout-main">
@@ -3140,6 +3394,21 @@ function PhoneInput({
       <p className={`mt-2 break-keep type-footnote ${errorText ? "text-red-600" : showSuccess ? "text-emerald-700" : "text-zinc-600"}`}>
         {message}
       </p>
+    </div>
+  );
+}
+
+/** Renewal look of the three-part phone input (Basic · Dining purchase); same value format as PhoneInput. */
+function MenuPhone({ label, value, onChange, invalid }: { label: string; value: string; onChange: (value: string) => void; invalid: boolean }) {
+  const { prefix, middle, last } = parsePhoneNumber(value);
+  const update = (nextPrefix: string, nextMiddle: string, nextLast: string) => onChange(normalizePhoneNumberParts(nextPrefix, nextMiddle, nextLast));
+  return (
+    <div className="am-apply-phone">
+      <AmSelect value={prefix} aria-label={`${label} 앞자리`} onChange={(event) => update(event.target.value, middle, last)}>
+        {phonePrefixes.map((phonePrefix) => <option key={phonePrefix} value={phonePrefix}>{phonePrefix}</option>)}
+      </AmSelect>
+      <AmInput value={middle} aria-label={`${label} 중간 번호`} onChange={(event) => update(prefix, getDigits(event.target.value, 4), last)} inputMode="numeric" maxLength={4} placeholder="1234" aria-invalid={invalid} />
+      <AmInput value={last} aria-label={`${label} 끝 번호`} onChange={(event) => update(prefix, middle, getDigits(event.target.value, 4))} inputMode="numeric" maxLength={4} placeholder="5678" aria-invalid={invalid} />
     </div>
   );
 }

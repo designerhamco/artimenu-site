@@ -2916,7 +2916,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                         </p>
                         <div className="flex flex-wrap gap-2">
                           <Link
-                            href="/apply"
+                            href="/templates"
                             className="site-button site-button-primary inline-flex items-center justify-center"
                           >
                             다른 템플릿 보기

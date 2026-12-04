@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 
+import { redirect } from "next/navigation";
+
 import PaidApplyPage from "../_components/PaidApplyPage";
+import { catalogDesigns, getSelectableCatalogDesign } from "@/lib/catalog-designs";
 import { getBasicPaymentProduct } from "@/lib/payments";
 
 export const metadata: Metadata = {
@@ -34,17 +37,22 @@ export default async function ApplyBasicPage({
   searchParams: SearchParams;
 }) {
   const resolvedSearchParams = await searchParams;
-  const productParam = resolvedSearchParams.product;
-  const requestedProductKey = Array.isArray(productParam) ? productParam[0] : productParam;
-  const initialBasicProductKey = getBasicPaymentProduct(requestedProductKey)?.product_key;
+  const designParam = typeof resolvedSearchParams.design === "string" ? resolvedSearchParams.design : undefined;
+  const templateParam = Array.isArray(resolvedSearchParams.template) ? resolvedSearchParams.template[0] : resolvedSearchParams.template;
+  const design = getSelectableCatalogDesign(designParam)
+    ?? catalogDesigns.find((item) => item.service !== "display" && item.templateKey === templateParam);
+  // The purchase page has no picker (2026-12-04): without a chosen Basic/Dining template the visitor picks one first.
+  if (!design || design.service === "display") redirect("/templates");
+  // The chosen template decides the service, so a stale `product` cannot switch the design behind the buyer.
+  const initialBasicProductKey = getBasicPaymentProduct(design.service === "dining" ? "business_basic_multi_monthly" : "business_basic_single_monthly")?.product_key;
 
   return (
     <PaidApplyPage
       serviceType="menu"
       nextPath={createPathWithQuery("/apply/basic", resolvedSearchParams)}
       initialBasicProductKey={initialBasicProductKey}
-      initialMenuDesignId={typeof resolvedSearchParams.design === "string" ? resolvedSearchParams.design : undefined}
-      initialTemplateKey={Array.isArray(resolvedSearchParams.template) ? resolvedSearchParams.template[0] : resolvedSearchParams.template}
+      initialMenuDesignId={design.id}
+      initialTemplateKey={design.templateKey}
     />
   );
 }

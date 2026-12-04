@@ -175,7 +175,6 @@ test("일반 페이지는 공통 제목을 쓰며 필요한 설명만 같은 읽
     "sign-in/page.tsx",
     "templates/page.tsx",
     "pricing/page.tsx",
-    "apply/page.tsx",
     "apply/_components/PaidApplyPage.tsx",
     "apply/custom/page.tsx",
     "apply/display/page.tsx",
