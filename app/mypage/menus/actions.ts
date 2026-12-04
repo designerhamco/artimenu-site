@@ -8481,7 +8481,10 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       .map((category) => normalizeDraftString(category.id))
       .filter((id) => id && !categoryIdDeleteSet.has(id));
     if (clearedLabelCategoryIds.length > 0) {
-      const { error: labelTranslationError } = await supabase
+      // Translations are written with the signed-in editor's client (as the 다국어 save does):
+      // the write-access client has no UPDATE grant on translation tables.
+      const translationWriter = await createClient();
+      const { error: labelTranslationError } = await translationWriter
         .from("menu_category_translations")
         .update({ course_price_label: null } as never)
         .in("category_id", clearedLabelCategoryIds)
