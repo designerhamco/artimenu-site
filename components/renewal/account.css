@@ -133,6 +133,17 @@
 .am .am-pager > .am-btn { border-color: transparent; background: transparent; }
 .am .am-blank-icon { width: 28px; height: 28px; margin-bottom: 4px; color: var(--am-subtle); }
 
+/* Liked templates (좋아요한 템플릿): service filter as a segment of buttons, empty state */
+.am .am-fav-filter .am-segtab { gap: 6px; border: 0; background: transparent; font-family: inherit; cursor: pointer; }
+.am .am-fav-filter .am-segtab[aria-pressed="true"] { background: #fff; color: var(--am-ink); font-weight: 600; box-shadow: 0 1px 2px rgb(21 24 30 / .08); }
+.am .am-segtab-count { color: var(--am-subtle); font-weight: 500; font-variant-numeric: tabular-nums; }
+.am .am-segtab[aria-pressed="true"] .am-segtab-count { color: var(--am-muted); }
+.am .am-fav-blank { padding-block: 64px; word-break: keep-all; }
+.am .am-fav-blank > span:not(.am-fav-blank-icon) { max-width: 22rem; font-size: 15px; line-height: 1.55; }
+.am .am-fav-blank > .am-btn { margin-top: 10px; }
+.am .am-fav-blank-icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 16px; background: #fdecec; color: #c73750; }
+.am .am-fav-blank-icon > svg { width: 28px; height: 28px; }
+
 /* Notification history (알림 내역): the header popover's look at page size. `overflow: clip` keeps the rounded
    card without becoming a scroll box, so the floating 모두 읽음 pill can stick to the viewport bottom. */
 .am .am-card.am-noti { gap: 0; overflow: clip; }
@@ -256,6 +267,7 @@
 @media (width < 40rem) {
   .am .am-inq-foot .am-row-actions { display: grid; grid-template-columns: 1fr 1fr; flex: 1 1 100%; }
   .am .am-inq-foot .am-row-actions > * { width: 100%; }
+  .am .am-fav-filter .am-segtab { gap: 4px; padding: 0 4px; font-size: 14px; }
   .am .am-noti-tab { flex: 1; min-width: 0; padding: 0 12px; font-size: 16px; }
   .am .am-noti-error { padding: 16px 20px 0; }
   .am .am-noti-day { padding: 20px 20px 4px; }
