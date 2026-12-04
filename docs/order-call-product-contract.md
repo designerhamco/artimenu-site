@@ -756,7 +756,7 @@ Do not infer these in implementation:
 
 ### 코스 주문 옵션 (2026-12-04)
 
-상태: 코드와 마이그레이션 파일은 저장소에 있다. 운영 데이터베이스 적용과 운영 화면 확인 여부는 이 문서만으로 완료로 보지 않는다.
+상태: 마이그레이션은 2026-12-04 운영 데이터베이스에 적용했다(함수 본문 지문이 저장소 파일과 일치). 코드 배포 뒤의 운영 화면 확인은 이 문서만으로 완료로 보지 않는다.
 
 - 대상: 다이닝의 가격 있는 코스(`menu_categories.course_price > 0`). 예: 코스 185,000원 + "와인 페어링 +120,000원" = 305,000원.
 - 저장: `menu_categories.course_order_groups`(jsonb 배열, 기본 `[]`). 형식과 한도는 메뉴 아이템 묶음과 같고, 코스에는 가격 옵션 컬럼이 없으므로 `priceColumnIds`는 허용하지 않는다(`parseCourseOrderGroups`, DB check 제약).
@@ -764,5 +764,5 @@ Do not infer these in implementation:
 - 손님·직원 화면: 코스를 담을 때 메뉴 아이템과 같은 방식으로 고른다. 주문 줄은 `menuCategoryId` + `optionChoiceIds`.
 - 서버 검증: `private.write_postpay_order`가 저장된 코스 기준으로 선택지를 확인하고 금액을 더한다. 필수 누락·최대 초과·모르는 선택지는 `ORDER_CUSTOMIZATION_INVALID`.
 - 담기 창 안내 문구: 필수 1개는 "1개 선택", 필수 여러 개는 "최대 n개 선택", 필수가 아니면 "선택 사항 · 최대 n개"(가격 옵션 묶음 포함, 4개 언어).
-- 배포 순서: 마이그레이션 `20261204150000_add_course_order_groups.sql` 적용 → 코드 배포. 순서가 바뀌면 `course_order_groups` 컬럼이 없어 편집 화면과 주문 목록 읽기가 실패한다.
+- 배포 순서: 마이그레이션 `20261204145744_add_course_order_groups.sql` 적용 → 코드 배포. 순서가 바뀌면 `course_order_groups` 컬럼이 없어 편집 화면과 주문 목록 읽기가 실패한다.
 - 검증: `lib/menu-order-customization.test.ts`, `lib/postpay-order-payload.test.ts`, `scripts/qa-order-option-groups-db.mjs`(PGlite, 코스 포함 34개 확인).
