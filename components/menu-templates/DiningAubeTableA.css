@@ -121,6 +121,14 @@
 .aube-table-page[data-align="center"] .aube-table-course-price-description { margin-left: auto; margin-right: auto; }
 .aube-table-direct-items { grid-column: 1 / -1; }
 .aube-table-page[data-columns="2"] .aube-table-direct-items { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--aube-column-gap); }
+/* 코스 (approved 2026-12-04): a priced course always spans the page width and centres its name, description and
+   price. Its menus follow the page: two reading columns (down, then across) on a 2-column page, and the page's alignment. */
+.aube-table-page[data-columns="2"] .aube-table-course[data-course-priced="true"] { grid-column: 1 / -1; }
+.aube-table-course[data-course-priced="true"] .aube-table-course-header { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, .8vw, 12px); text-align: center; }
+.aube-table-course[data-course-priced="true"] .aube-table-course-rule { width: clamp(42px, 4vw, 58px); }
+.aube-table-course[data-course-priced="true"] :is(.aube-table-course-description, .aube-table-course-price-description) { margin-left: auto; margin-right: auto; text-align: center; }
+.aube-table-page[data-columns="2"] .aube-table-course[data-course-priced="true"] .aube-table-course-items { display: block; width: 100%; column-count: 2; column-gap: var(--aube-column-gap); }
+.aube-table-page[data-columns="2"] .aube-table-course[data-course-priced="true"] .aube-table-item { break-inside: avoid; }
 .aube-table-item { display: grid; grid-template-columns: clamp(96px, 9vw, 124px) minmax(0, 1fr); gap: clamp(20px, 2vw, 28px); padding: var(--aube-space-item-top) 0 var(--aube-space-item-bottom); text-align: left; }
 .aube-table-item:not(:has(.aube-table-item-image)) { grid-template-columns: minmax(0, 1fr); }
 .aube-table-item-image { width: clamp(96px, 9vw, 124px); height: clamp(96px, 9vw, 124px); border-radius: 2px; object-fit: cover; }
@@ -222,6 +230,7 @@
   .aube-table-page-header h1 { font-size: clamp(38px, 11vw, 48px); }
   .aube-table-page-description { margin-top: clamp(9px, 2.8vw, 12px); }
   .aube-table-page[data-columns="2"] .aube-table-page-content, .aube-table-page[data-columns="2"] .aube-table-direct-items { grid-template-columns: 1fr; }
+  .aube-table-page[data-columns="2"] .aube-table-course[data-course-priced="true"] .aube-table-course-items { column-count: 1; }
   .aube-table-page-content { gap: var(--aube-space-course); }
   .aube-table-course-header { grid-template-columns: auto minmax(20px, 1fr) auto; gap: clamp(10px, 3vw, 13px); }
   .aube-table-item { grid-template-columns: clamp(76px, 21vw, 92px) minmax(0, 1fr); gap: clamp(14px, 4vw, 18px); padding: var(--aube-space-item-top) 0 var(--aube-space-item-bottom); }
