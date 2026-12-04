@@ -347,3 +347,86 @@
   .am .am-acc-quiet { padding: 16px 20px; }
   .am .am-acc-quiet > .am-btn { width: 100%; }
 }
+
+/* 구독/결제 내역 › 결제내역 (Pay / PayMobile canvas): tabs + guide line, date-first table, schedule rows below */
+body:has(.site-account-page[data-page-canvas="muted"]) { background-color: #f5f6f8; }
+.am.am-account > .am-segtabs { justify-self: start; }
+.am .am-search > input:focus, .am .am-search > input:focus-visible,
+.am .am-daterange > input:focus, .am .am-daterange > input:focus-visible { outline: 0 !important; box-shadow: none !important; }
+.am .am-search:focus-within, .am .am-daterange:focus-within { border-color: var(--am-ink); box-shadow: 0 0 0 1px var(--am-ink); }
+.am .am-pay-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.am .am-pay-guide { text-decoration: none; }
+.am .am-pay-guide > span { text-decoration: underline; text-underline-offset: 3px; }
+.am .am-pay-wide { display: contents; }
+.am .am-pay-narrow { display: none; }
+.am .am-pay-toolbar .am-daterange > input { width: 118px; }
+.am .am-pay-head, .am .am-pay-row { display: grid; grid-template-columns: 96px minmax(0, 1.5fr) 72px 112px minmax(0, 1.2fr) 168px; align-items: center; column-gap: 16px; padding: 0 20px; }
+.am .am-pay-head { min-height: 44px; border-bottom: 1px solid var(--am-line); background: #fafbfc; color: var(--am-muted); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.am .am-pay-head > [data-align="end"] { text-align: right; }
+.am .am-pay-row { padding-block: 16px; border-top: 1px solid var(--am-line-2); font-size: 15px; }
+.am .am-pay-head + .am-pay-row { border-top: 0; }
+.am .am-pay-row > * { min-width: 0; }
+.am .am-pay-row > [data-area="amount"] { justify-items: end; text-align: right; }
+.am .am-pay-row > [data-area="amount"] > b { font-weight: 700; }
+.am .am-pay-row > [data-area="method"] { white-space: nowrap; }
+.am .am-pay-row > [data-area="actions"] { flex-wrap: nowrap; }
+.am .am-pay-note { grid-column: 1 / -1; margin-top: 12px; }
+.am.am-account .am-card.am-pay-sched { gap: 0; padding: 20px 24px; }
+.am.am-account .am-card.am-pay-sched > details > summary + * { margin-top: 8px; }
+.am .am-pay-sched-rows { display: grid; margin: 0; padding: 0; list-style: none; }
+.am .am-pay-sched-rows > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; min-height: 48px; padding-block: 10px; border-top: 1px solid var(--am-line-2); font-size: 15px; }
+.am .am-pay-sched-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; }
+.am .am-pay-sched-name > b { font-weight: 600; overflow-wrap: anywhere; }
+.am .am-pay-sched-name > span { color: var(--am-muted); font-size: 13px; overflow-wrap: anywhere; }
+.am .am-pay-sched-dates { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 24px; margin-left: auto; }
+.am .am-pay-sched-dates > span { display: inline-flex; align-items: baseline; gap: 16px; }
+.am .am-pay-sched-dates > span > span { color: var(--am-muted); font-size: 13px; }
+.am .am-pay-sched-dates b { font-weight: 600; }
+@media (width < 64rem) {
+  .am .am-pay-list { border: 0; border-radius: 0; background: transparent; overflow: visible; display: grid; gap: 12px; }
+  .am .am-pay-head { display: none; }
+  .am .am-pay-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "prod amount" "prod date" "status status" "note note" "actions actions"; align-items: start; gap: 4px 12px; padding: 20px; border: 1px solid var(--am-line); border-radius: 16px; background: #fff; }
+  .am .am-pay-head + .am-pay-row { border-top: 1px solid var(--am-line); }
+  .am .am-pay-row > [data-area="prod"] { grid-area: prod; }
+  .am .am-pay-row > [data-area="amount"] { grid-area: amount; }
+  .am .am-pay-row > [data-area="amount"] > b { font-size: 16px; }
+  .am .am-pay-row > [data-area="date"] { grid-area: date; justify-self: end; color: var(--am-muted); font-size: 13px; }
+  .am .am-pay-row > [data-area="method"], .am .am-pay-path { display: none; }
+  .am .am-pay-row > [data-area="status"] { grid-area: status; margin-top: 8px; }
+  .am .am-pay-row > [data-area="note"] { grid-area: note; margin-top: 8px; }
+  .am .am-pay-row > [data-area="actions"] { grid-area: actions; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 12px; }
+  .am .am-pay-row > [data-area="actions"] > * { width: 100%; }
+  .am .am-pay-row > [data-area="actions"] .am-btn { width: 100%; }
+}
+@media (width < 40rem) {
+  .am .am-pay-top > .am-segtabs { flex: 1; width: auto; }
+  .am .am-pay-guide { flex: none; width: 40px; height: 40px; justify-content: center; }
+  .am .am-pay-guide > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .am .am-pay-guide > svg { width: 20px; height: 20px; }
+  .am .am-pay-wide { display: none; }
+  .am .am-pay-narrow { display: grid; }
+  .am .am-pay-narrow .am-daterange { width: 100%; }
+  .am .am-pay-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; }
+  .am .am-pay-toolbar > .am-search { max-width: none; }
+  .am .am-pay-toolbar > .am-count { grid-column: 1 / -1; margin-left: 0; }
+  .am .am-pay-row { padding: 16px; }
+  .am.am-account .am-card.am-pay-sched { padding: 16px 20px; }
+  .am .am-pay-sched-dates { margin-left: 0; justify-content: flex-start; }
+}
+
+/* My Page phone shell (PayMobile / StaffMobile / … canvas): the tab strip sits right under the site header as a
+ * full-width white bar, there is no breadcrumb, and the title shares its line with the page action. */
+@media (width < 48rem) {
+  .site-account-page[data-page-canvas="muted"] { padding-top: 0; }
+  .site-account-page[data-page-canvas="muted"] .site-account-layout { gap: 20px; }
+  .site-account-page[data-page-canvas="muted"] .site-account-nav-shell { order: -1; width: 100vw; margin-left: calc(50% - 50vw); }
+  .site-account-page[data-page-canvas="muted"] .site-account-nav { gap: 2px; border: 0; border-bottom: 1px solid #eceef1; border-radius: 0; background: #fff; padding: 8px 16px; }
+  .site-account-page[data-page-canvas="muted"] .site-account-nav .site-nav-item { min-height: 36px; border-radius: 10px; padding: 0 12px; font-size: 15px; }
+  .site-account-page[data-page-canvas="muted"] .site-page-intro { margin-block-end: 0; }
+  .site-account-page[data-page-canvas="muted"] .site-page-intro > .site-breadcrumb { display: none; }
+  .site-account-page[data-page-canvas="muted"] .site-page-intro > .site-content-heading-row { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .site-account-page[data-page-canvas="muted"] .site-page-intro .site-action-row { flex: none; width: auto; }
+  .am .am-pay-sched-dates { width: 100%; }
+  .am .am-pay-sched-dates > span { flex: 1; justify-content: space-between; }
+}
+.am.am-account { word-break: keep-all; }

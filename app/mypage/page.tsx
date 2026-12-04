@@ -2461,6 +2461,13 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   const totalMenuCardCount = activeMenuCardCount + holdingMenuCards.length;
   const canShowOwnerCommerce = !isStaffOnlyAccount;
   const activeNavigationKey: MypageNavigationKey = activeTab;
+  const billingTabs = (
+    <AmSegTabs label="구독/결제 내역 탭" items={[
+      { label: "결제내역", href: "/mypage?tab=payments&billingTab=history", active: activeBillingTab === "history", disabledReason: canShowOwnerCommerce ? undefined : "구독과 결제 내역은 사장 계정에서 관리합니다." },
+      { label: "AI 크레딧", href: "/mypage?tab=payments&billingTab=ai-credits", active: activeBillingTab === "ai-credits", disabledReason: canShowOwnerCommerce ? undefined : "AI 충전·사용내역은 사장 계정에서 관리합니다." },
+      { label: "알림톡", href: "/mypage?tab=payments&billingTab=alimtalk", active: activeBillingTab === "alimtalk" },
+    ]} />
+  );
   const accountStaffCount = activeTab === "menus" && canShowOwnerCommerce && isStaffManagementAvailable() && !menuSitesError
     ? menuSiteIds.length === 0
       ? 0
@@ -2616,11 +2623,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
             {activeTab === "payments" ? (
               <section id="payment-history">
                 <AmScope>
-                <AmSegTabs label="구독/결제 내역 탭" items={[
-                  { label: "결제내역", href: "/mypage?tab=payments&billingTab=history", active: activeBillingTab === "history", disabledReason: canShowOwnerCommerce ? undefined : "구독과 결제 내역은 사장 계정에서 관리합니다." },
-                  { label: "AI 크레딧", href: "/mypage?tab=payments&billingTab=ai-credits", active: activeBillingTab === "ai-credits", disabledReason: canShowOwnerCommerce ? undefined : "AI 충전·사용내역은 사장 계정에서 관리합니다." },
-                  { label: "알림톡", href: "/mypage?tab=payments&billingTab=alimtalk", active: activeBillingTab === "alimtalk" },
-                ]} />
+                {activeBillingTab === "history" ? null : billingTabs}
 
                 {activeBillingTab === "alimtalk" ? <AccountAlimtalkSection /> : null}
 
@@ -2634,6 +2637,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
 
                 {activeBillingTab === "history" ? (
                   <BillingHistoryPanel
+                    tabs={billingTabs}
                     key={requestedBillingQuery}
                     initialQuery={requestedBillingQuery}
                     entries={billingHistoryEntries}

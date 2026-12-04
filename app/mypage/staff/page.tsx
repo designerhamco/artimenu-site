@@ -178,7 +178,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
   return (
     <>
       <OfficialSiteNavbar />
-      <main className="site-management-scope site-page-spacing-compact min-h-screen bg-white text-zinc-950" data-page-canvas="muted">
+      <main className="site-management-scope site-account-page site-page-spacing-compact min-h-screen bg-white text-zinc-950" data-page-canvas="muted">
         <AccountPageContent sidebar={<>
             <MypageNavigation active="staff" totalMenuCount={menuSites.length} canShowOwnerCommerce />
           </>} title="직원 관리" actions={invitationForm}>
