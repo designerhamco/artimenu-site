@@ -291,3 +291,20 @@
   [data-decoration-column="on"] .aube-table-page[data-columns="2"] .aube-table-course-column + .aube-table-course-column::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc((var(--aube-column-gap) + var(--decoration-column-width, 1px)) / -2); border-left: var(--decoration-column-width, 1px) var(--decoration-column-style, solid) var(--decoration-column-color, var(--menu-text-category, var(--menu-design-category-ink, var(--menu-role-category-color, var(--aube-ink))))); pointer-events: none; }
   [data-decoration-column="on"] .aube-table-page[data-columns="2"] .aube-table-course[data-grid-column="2"] > .aube-table-column-rule { display: block; position: absolute; top: 0; bottom: 0; left: calc((var(--aube-column-gap) + var(--decoration-column-width, 1px)) / -2); border-left: var(--decoration-column-width, 1px) var(--decoration-column-style, solid) var(--decoration-column-color, var(--menu-text-category, var(--menu-design-category-ink, var(--menu-role-category-color, var(--aube-ink))))); pointer-events: none; }
 }
+/* Left-navigation layout on tablets (2026-12-04): beside the navigation a 2-column page leaves each column too narrow
+   (names and prices collided), so 메종 마레 and the neutral 좌측 내비게이션형 both read in one column from 768px up to
+   1279px. Decorations follow the stacked layout: no 세로선, a 구분선 between every pair of categories. */
+@container aube (min-width: 768px) and (max-width: 1279px) {
+  .aube-table-root[data-layout="sidebar"] .aube-table-page[data-columns="2"] :is(.aube-table-page-content, .aube-table-direct-items, .aube-table-course-items[data-split="true"]) { grid-template-columns: minmax(0, 1fr); }
+  [data-decoration-column="on"] .aube-table-root[data-layout="sidebar"] .aube-table-page[data-columns="2"] .aube-table-course[data-grid-column="2"] > .aube-table-column-rule { display: none; }
+  [data-decoration-column="on"] .aube-table-root[data-layout="sidebar"] .aube-table-page[data-columns="2"] .aube-table-course-column + .aube-table-course-column::before { content: none; }
+  [data-decoration-category="on"] .aube-table-root[data-layout="sidebar"] .aube-table-page[data-columns="2"] .aube-table-course[data-divider-before] > .aube-table-course-heading::after { content: ""; width: 100%; }
+}
+/* Left-navigation layout on phones: without the order/call entry bar the language button floats over the page tabs.
+   A fixed opaque slot at the start of the tab strip keeps the tabs clear of it, also while they scroll sideways. */
+@container aube (max-width: 767px) {
+  .aube-table-root[data-layout="sidebar"] .aube-table-mobile-page-tabs { padding-left: 0; }
+  .aube-table-root[data-layout="sidebar"] .aube-table-mobile-page-tabs::before { content: ""; position: sticky; z-index: 1; left: 0; flex: 0 0 5.5rem; align-self: stretch; background: var(--aube-surface); }
+  [data-public-menu-entry-layer] .aube-table-root[data-layout="sidebar"] .aube-table-mobile-page-tabs { padding-left: var(--aube-mobile-tab-inline); }
+  [data-public-menu-entry-layer] .aube-table-root[data-layout="sidebar"] .aube-table-mobile-page-tabs::before { content: none; }
+}
