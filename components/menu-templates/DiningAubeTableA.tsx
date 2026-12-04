@@ -188,7 +188,7 @@ function MenuItemRow({
       </button> : null}
       <div className="aube-table-item-copy" data-price-options={options.length && price ? "true" : undefined}>
         <div className="aube-table-item-heading" data-has-price={price ? "true" : "false"} data-price-options={options.length && price ? "true" : undefined}>
-          <h3><ScriptAwareText text={item.name} />{badge ? <span className="aube-table-item-badge" data-aube-table-item-badge=""><ScriptAwareText text={badge} /></span> : null}</h3>
+          <h3>{badge ? <span className="aube-table-item-name"><ScriptAwareText text={item.name} /></span> : <ScriptAwareText text={item.name} />}{badge ? <span className="aube-table-item-badge" data-aube-table-item-badge=""><ScriptAwareText text={badge} /></span> : null}</h3>
           <div className="aube-table-item-purchase">
             {price && album ? <div className="aube-table-item-price aube-table-album-prices">
               {(options.length ? options : [{ id: item.id, text: price }]).map(option => <div className="aube-table-album-price-row" key={option.id}>
