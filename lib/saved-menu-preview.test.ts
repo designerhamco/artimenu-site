@@ -157,9 +157,9 @@ test("Basic album decoration options omit column, item and price-leader controls
   assert.doesNotMatch(html, /열 사이 구분선 표시|메뉴 아이템 사이 구분선 표시|메뉴명–가격 연결선 표시/);
 });
 
-test("common decoration scope leaves multi-page and other service renderers untouched", () => {
+test("common decoration scope leaves multi-page Basic and Display renderers untouched", () => {
   const pageSettings = { design: { decorations: { categoryUnderline: { visible: true, color: "#123456" } } } };
-  for (const props of [{ templateKey: "cafe_design_a", pagePresentation: "multi" as const }, { templateKey: "dining_aube_table_a" }, { templateKey: "display_menu_a" }]) {
+  for (const props of [{ templateKey: "cafe_design_a", pagePresentation: "multi" as const }, { templateKey: "display_menu_a" }]) {
     const html = renderToStaticMarkup(createElement(MenuAppearanceScope, { ...props, pageSettings } as ComponentProps<typeof MenuAppearanceScope>, createElement("p", null, "기존 화면")));
     assert.doesNotMatch(html, /data-decoration-underline|--decoration-underline/);
   }

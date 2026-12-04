@@ -93,6 +93,23 @@ export function shouldShowAubeTableCourseItemImages(course: AubeTableCourseDispl
   return !hasConfiguredCoursePrice;
 }
 
+/** Where a Dining page's blocks land in its grid. A priced 코스 and every block of a 1-column page take a whole row;
+ * ordinary categories of a 2-column page pair up. `dividerBefore` marks two adjacent categories (never a widget) and
+ * `rowBoundary` says whether that pair also starts a new row on a 2-column page (phones always stack, so every
+ * `dividerBefore` is a boundary there). */
+export function planAubeTablePageBlocks(blocks: readonly { type: "category" | "widget"; full?: boolean }[], columns: 1 | 2) {
+  let filled = 0, previous: { category: boolean; full: boolean } | undefined;
+  return blocks.map(block => {
+    const category = block.type === "category", full = !category || columns === 1 || block.full === true;
+    const dividerBefore = category && previous?.category === true;
+    const rowBoundary = dividerBefore && (full || previous!.full || filled === 0);
+    const column = full ? null : filled === 0 ? 1 as const : 2 as const;
+    filled = full ? 0 : (filled + 1) % 2;
+    previous = { category, full };
+    return { column, dividerBefore, rowBoundary };
+  });
+}
+
 export function sortAubeTablePages<T extends AubeTablePageLike>(pages: readonly T[]) {
   return [...pages].sort((left, right) => {
     if (left.sort_order !== right.sort_order) return left.sort_order - right.sort_order;

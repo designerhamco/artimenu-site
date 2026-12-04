@@ -27,7 +27,7 @@ export function previewDecorationStroke(style: Pick<CSSStyleDeclaration, "border
 
 function readDecorationStrokes(root: Element, win: Window): NonNullable<PreviewRenderedDesign["decorationStrokes"]> {
   const selectors: Record<MenuDecorationLine, string> = {
-    categoryUnderline: ".cafe-a-category-heading", columnDivider: "[data-menu-column-divider]",
+    categorySideLine: ".aube-table-course-rule", categoryUnderline: ".cafe-a-category-heading", columnDivider: "[data-menu-column-divider]",
     categoryDivider: ".cafe-a-menu-category-top-divider", itemDivider: "[data-menu-item-separator]",
     priceLeader: ".cafe-a-round-focus-price-leader",
   };
@@ -40,6 +40,12 @@ function readDecorationStrokes(root: Element, win: Window): NonNullable<PreviewR
       const stroke = previewDecorationStroke(key === "itemDivider" ? win.getComputedStyle(element, "::after") : base, key);
       if (stroke) { strokes[key] = { ...stroke, ...(key === "priceLeader" ? { defaultColor: nativeColor(element, "priceLeader", root.ownerDocument) } : {}) }; break; }
     }
+  }
+  // Dining draws its native dotted leader from --aube-leader-dot; report that ink as the picker's default.
+  const dining = root.matches(".aube-table-root") ? root : root.querySelector(".aube-table-root");
+  if (dining && !strokes.priceLeader) {
+    const dot = previewCssColorHex(win.getComputedStyle(dining).getPropertyValue("--aube-leader-dot").trim());
+    strokes.priceLeader = { width: 1, style: "dotted", ...(dot ? { defaultColor: dot } : {}) };
   }
   return strokes;
 }
