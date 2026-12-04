@@ -56,7 +56,7 @@ export default function MenuPreviewOptionsPanel({ open, onToggle, tab, onTabChan
   const designPanel = open && defaults ? designContent ?? (
     <PreviewDesignOptions templateKey={templateKey} defaults={defaults} renderedDesign={renderedDesign} value={design}
       album={album} dining={templateKey.startsWith("dining_")} disabled={pending} alignmentDisabled={alignmentDisabled}
-      onChange={onDesignChange} savedFallback={designOnly} coverOpacity={designOnly} resetLabel={designOnly ? "편집 내용 되돌리기" : undefined}>
+      onChange={onDesignChange} savedFallback={designOnly} coverOpacity resetLabel={designOnly ? "편집 내용 되돌리기" : undefined}>
       {patternOption}
     </PreviewDesignOptions>
   ) : null;
