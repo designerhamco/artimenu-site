@@ -133,6 +133,39 @@
 .am .am-pager > .am-btn { border-color: transparent; background: transparent; }
 .am .am-blank-icon { width: 28px; height: 28px; margin-bottom: 4px; color: var(--am-subtle); }
 
+/* Notification history (알림 내역): the header popover's look at page size. `overflow: clip` keeps the rounded
+   card without becoming a scroll box, so the floating 모두 읽음 pill can stick to the viewport bottom. */
+.am .am-card.am-noti { gap: 0; overflow: clip; }
+.am .am-noti-tabs { display: flex; border-bottom: 1px solid var(--am-field-line); }
+.am .am-noti-tab { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 180px; height: 60px; padding: 0 24px; border: 0; background: transparent; color: var(--am-muted); font: inherit; font-size: 18px; font-weight: 500; cursor: pointer; }
+.am .am-noti-tab:hover { color: var(--am-ink-2); }
+.am .am-noti-tab[aria-selected="true"] { color: var(--am-ink); font-weight: 700; }
+.am .am-noti-tab[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--am-ink); }
+.am .am-noti-tab:focus-visible { outline: 2px solid var(--am-focus); outline-offset: -2px; border-radius: 4px; }
+.am .am-noti-tab-count { color: var(--am-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.am .am-noti-error { padding: 16px 24px 0; }
+.am .am-noti-feed { position: relative; }
+.am .am-noti-day { margin: 0; padding: 24px 24px 8px; color: var(--am-ink); font-size: 15px; font-weight: 700; }
+.am .am-noti-item { display: flex; align-items: flex-start; gap: 16px; padding: 16px 24px; color: inherit; text-decoration: none; }
+.am .am-noti-item:hover { background: #f5f6f8; }
+.am .am-noti-item:focus-visible { outline: 2px solid var(--am-focus); outline-offset: -2px; }
+.am .am-noti-tile { position: relative; display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--am-line-2); color: var(--am-muted); }
+.am .am-noti-tile > svg { width: 22px; height: 22px; }
+.am .am-noti-item[data-unread] .am-noti-tile { background: #fff8d6; color: #6b5800; }
+.am .am-noti-tile > i { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--am-danger); }
+.am .am-noti-copy { display: grid; flex: 1; gap: 6px; min-width: 0; }
+.am .am-noti-title { color: var(--am-ink); font-size: 16px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.am .am-noti-message { color: var(--am-muted); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.am .am-noti-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--am-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.am .am-noti-mail { display: inline-flex; align-items: center; gap: 4px; }
+.am .am-noti-mail > svg { width: 14px; height: 14px; }
+.am .am-noti-dock { position: sticky; bottom: 20px; z-index: 1; display: flex; justify-content: center; padding: 8px 0 20px; pointer-events: none; }
+.am .am-noti-readall { display: inline-flex; align-items: center; justify-content: center; min-width: 200px; height: 44px; padding: 0 28px; border: 1px solid #c4c8cf; border-radius: 9999px; background: #fff; color: var(--am-ink); font: inherit; font-size: 16px; font-weight: 600; box-shadow: 0 6px 16px rgb(21 24 30 / .14); cursor: pointer; pointer-events: auto; }
+.am .am-noti-readall:hover:not(:disabled) { border-color: var(--am-ink-3); }
+.am .am-noti-readall:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
+.am .am-noti-readall:disabled { color: var(--am-faint); cursor: not-allowed; }
+.am .am-noti-foot { padding: 16px 24px; border-top: 1px solid var(--am-line); color: var(--am-muted); font-size: 14px; line-height: 1.5; text-align: center; }
+
 /* Figures */
 .am .am-stat { display: grid; gap: 4px; min-width: 0; padding: 14px 16px; border-radius: 12px; background: #f5f6f8; }
 .am .am-stat > span { color: var(--am-muted); font-size: 13px; }
@@ -223,6 +256,11 @@
 @media (width < 40rem) {
   .am .am-inq-foot .am-row-actions { display: grid; grid-template-columns: 1fr 1fr; flex: 1 1 100%; }
   .am .am-inq-foot .am-row-actions > * { width: 100%; }
+  .am .am-noti-tab { flex: 1; min-width: 0; padding: 0 12px; font-size: 16px; }
+  .am .am-noti-error { padding: 16px 20px 0; }
+  .am .am-noti-day { padding: 20px 20px 4px; }
+  .am .am-noti-item { gap: 14px; padding: 16px 20px; }
+  .am .am-noti-foot { padding: 16px 20px; }
   .am.am-account { gap: 16px; }
   .am .am-roles { grid-template-columns: minmax(0, 1fr); }
   .am .am-segtabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }

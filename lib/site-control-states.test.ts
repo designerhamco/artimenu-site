@@ -212,7 +212,7 @@ test("tab hierarchy keeps service navigation, embedded catalog lists and notific
   assert.doesNotMatch(notification, /variant="(?:folder|flow|contained)"/);
   assert.match(tabCss, /\.site-notification-tabs > \.site-topic-tab \{[^}]*min-height: var\(--ui-control-height-lg\);[^}]*padding-block: var\(--site-space-copy\);/);
   assert.match(read("app/components/layout/Navbar.tsx"), /<NotificationPanel compact/);
-  assert.match(read("components/mypage/NotificationHistorySection.tsx"), /<NotificationPanel items=/);
+  assert.match(read("components/mypage/NotificationHistorySection.tsx"), /<AmUnderlineTabs label="알림 분류"/);
   assert.match(read("app/components/ui/navigation-tabs.tsx"), /data-purpose=\{purpose\}/);
   assert.match(read("app/mypage/page.tsx"), /label="메뉴판 이용 상태 필터" purpose="state"/);
   assert.match(read("app/mypage/page.tsx"), /<AmSegTabs label="구독\/결제 내역 탭"/);

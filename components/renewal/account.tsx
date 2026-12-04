@@ -2,7 +2,7 @@ import "./renewal.css";
 import "./account.css";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 
 /*
  * Renewal parts for account pages and their dialogs (2026-12-04, 구독/결제 canvas).
@@ -35,6 +35,47 @@ export function AmSegTabs({ label, items }: { label: string; items: { label: str
         : <Link key={item.href} href={item.href} className="am-segtab" aria-current={item.active ? "page" : undefined}>{item.label}</Link>)}
     </nav>
   );
+}
+
+/**
+ * Underline tabs switching panels in place (알림 내역, the header notification popover's look). Tab ids are
+ * `${idBase}-tab-${value}`; the one panel is `${idBase}-panel`. Arrow/Home/End move between tabs.
+ */
+export function AmUnderlineTabs<T extends string>({ label, idBase, value, onChange, items }: {
+  label: string;
+  idBase: string;
+  value: T;
+  onChange: (value: T) => void;
+  items: { value: T; label: string; count?: number }[];
+}) {
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const index = items.findIndex(item => item.value === value);
+    const last = items.length - 1;
+    const next = event.key === "ArrowRight" ? (index + 1) % items.length
+      : event.key === "ArrowLeft" ? (index - 1 + items.length) % items.length
+      : event.key === "Home" ? 0 : event.key === "End" ? last : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    onChange(items[next].value);
+    document.getElementById(`${idBase}-tab-${items[next].value}`)?.focus();
+  };
+  return (
+    <div className="am-noti-tabs" role="tablist" aria-label={label}>
+      {items.map(item => (
+        <button key={item.value} type="button" role="tab" id={`${idBase}-tab-${item.value}`} aria-selected={value === item.value}
+          aria-controls={`${idBase}-panel`} tabIndex={value === item.value ? 0 : -1} className="am-noti-tab"
+          onClick={() => onChange(item.value)} onKeyDown={onKeyDown}>
+          {item.label}
+          {item.count !== undefined ? <span className="am-noti-tab-count">{item.count.toLocaleString("ko-KR")}</span> : null}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Bold day heading above a day's rows in a feed (알림 내역). */
+export function AmFeedDay({ children }: { children: ReactNode }) {
+  return <h3 className="am-noti-day">{children}</h3>;
 }
 
 /** "name — value" rows. `total` draws the strong last row of a calculation. */
