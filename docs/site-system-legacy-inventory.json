@@ -191,9 +191,6 @@
     ]
   },
   "app/templates/[templateKey]/page.tsx": {
-    "shared-heading": [
-      "fda998200295f68e"
-    ],
     "page-shell": [
       "78f263ec03d40202"
     ]

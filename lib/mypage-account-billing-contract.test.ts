@@ -57,7 +57,7 @@ test("mypage navigation uses a sticky phone rail and a shared wider-screen sideb
   assert.match(siteDesignSource, /grid-template-areas: "sidebar heading" "sidebar content";/);
   assert.match(siteDesignSource, /row-gap: var\(--site-page-intro-content-gap\);/);
   const globalStyles = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
-  const detailStyles = readFileSync(new URL("../components/templates/template-detail.module.css", import.meta.url), "utf8");
+  const detailStyles = readFileSync(new URL("../components/renewal/template-detail.css", import.meta.url), "utf8");
   assert.match(globalStyles, /@media \(min-width: 768px\) \{\s*\.site-page-spacing-compact:has\(> \.site-container > \.site-account-layout\) \{\s*padding-block-start: var\(--site-detail-heading-top\)/);
   assert.match(detailStyles, /padding-block: var\(--site-detail-heading-top\) 5rem/);
   assert.match(siteDesignSource, /\.site-account-nav-shell \{ position: static; \}/);
