@@ -133,6 +133,9 @@ test("Dining shares the decoration data: 옆 선 and 연결선 are native, 옆 �
   assert.equal(supportsMenuDecorationLine("categorySideLine", false), false);
   assert.equal(supportsMenuDecorationLine("categorySideLine", false, "pc", true), true);
   assert.equal(supportsMenuDecorationLine("columnDivider", false, "mobile", true), false);
+  assert.equal(supportsMenuDecorationLine("itemDivider", false, "pc", true), false, "Dining has no item divider");
+  assert.equal(supportsMenuDecorationLine("itemDivider", false, "pc"), true);
+  assert.equal(menuDecorationScopeProps({ itemDivider: { visible: true } }, "dining_aube_table_a", false, false).attributes["data-decoration-item"], undefined);
   assert.equal(menuDecorationScopeProps({ categorySideLine: { visible: false } }, "cafe_design_a", false, false).attributes["data-decoration-side"], undefined);
   const props = menuDecorationScopeProps({ categorySideLine: { visible: false }, categoryUnderline: { visible: true, width: 2, color: "#123456" }, priceLeader: { color: "#ABCDEF" } }, "dining_aube_table_a", false, false);
   assert.equal(props.attributes["data-decoration-side"], "off");

@@ -40,9 +40,11 @@ export function supportsMenuDecorations(templateKey: string | null | undefined, 
   return isDiningDecorationTemplate(templateKey) || usesOnePageProportionPolicy(templateKey, presentation);
 }
 
-/** 카테고리명 옆 선 exists only in Dining; Basic keeps its five lines. */
+/** 카테고리명 옆 선 exists only in Dining and 메뉴 아이템 사이 구분선 only in Basic; each service has five lines. */
 export function supportsMenuDecorationLine(key: MenuDecorationLine, album: boolean, device?: MenuPreviewDevice, dining = false) {
   if (key === "categorySideLine" && !dining) return false;
+  // Dining dropped 메뉴 아이템 사이 구분선 (2026-12-04); a saved value is ignored.
+  if (key === "itemDivider" && dining) return false;
   if (album && (key === "columnDivider" || key === "itemDivider" || key === "priceLeader")) return false;
   return key !== "columnDivider" || device !== "mobile";
 }
