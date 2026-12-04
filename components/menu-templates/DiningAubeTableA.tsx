@@ -129,6 +129,11 @@ const AUBE_TABLE_COURSE_REVEAL_HEADING = {
   },
 };
 
+const AUBE_TABLE_COURSE_REVEAL_RULE = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.84, ease: [0.25, 0.1, 0.25, 1] as const } },
+};
+
 const AUBE_TABLE_COURSE_REVEAL_ITEMS = {
   hidden: { opacity: 0, y: 22 },
   visible: {
@@ -214,7 +219,7 @@ function CourseBlock({ course, priceOptions, onOpenImage, pageColumns = 1, plan 
 
   return (
     <motion.section className="aube-table-course" data-aube-table-course="" data-course-priced={!showItemImages ? "true" : "false"} data-grid-column={plan?.column ?? undefined} data-divider-before={plan?.dividerBefore ? (plan.rowBoundary ? "row" : "stacked") : undefined} variants={AUBE_TABLE_COURSE_REVEAL_GROUP}>
-      <motion.div variants={AUBE_TABLE_COURSE_REVEAL_HEADING}>
+      <motion.div className="aube-table-course-heading" variants={AUBE_TABLE_COURSE_REVEAL_HEADING}>
         <header className="aube-table-course-header">
           <div className="aube-table-course-title">
             <h2><ScriptAwareText text={course.name} /></h2>
@@ -238,6 +243,8 @@ function CourseBlock({ course, priceOptions, onOpenImage, pageColumns = 1, plan 
           <div className="aube-table-course-column">{course.items.slice(half).map(renderItem)}</div>
         </> : course.items.map(renderItem)}
       </motion.div>
+      {/* 열 사이 세로선: its own element so it fades in with the course instead of showing before the text. */}
+      {plan?.column === 2 ? <motion.span className="aube-table-column-rule" aria-hidden="true" variants={AUBE_TABLE_COURSE_REVEAL_RULE} /> : null}
     </motion.section>
   );
 }

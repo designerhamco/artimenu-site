@@ -267,18 +267,20 @@
 
 /* 장식 기능 (approved 2026-12-04). The scope above the menu carries data-decoration-* and --decoration-* only for
    lines the owner changed, so a menu without saved choices keeps the look above (옆 선 and 연결선 on, the rest off). */
+.aube-table-column-rule { display: none; }
 [data-decoration-side="off"] .aube-table-course-rule { visibility: hidden; }
 [data-decoration-side="off"] :is(.aube-table-page[data-align="center"], .aube-table-course[data-course-priced="true"]) .aube-table-course-rule,
 [data-decoration-underline="on"] :is(.aube-table-page[data-align="center"], .aube-table-course[data-course-priced="true"]) .aube-table-course-rule { display: none; }
 [data-decoration-underline="on"] .aube-table-course-header { border-bottom: var(--decoration-underline-width, 1px) var(--decoration-underline-style, solid) var(--decoration-underline-color, currentColor); padding-bottom: clamp(10px, 1vw, 14px); }
 /* Between two categories only (data-divider-before); the line sits in the middle of the existing gap and adds no
    height. On a 2-column page it runs under a whole row ("row"); pairs inside a row ("stacked") get one only on phones. */
-[data-decoration-category="on"] .aube-table-course[data-divider-before] { position: relative; }
-[data-decoration-category="on"] .aube-table-course[data-divider-before]::after { content: ""; position: absolute; left: 0; width: 100%; top: calc((var(--aube-space-course) + var(--decoration-category-width, 1px)) / -2); border-top: var(--decoration-category-width, 1px) var(--decoration-category-style, solid) var(--decoration-category-color, var(--menu-text-category, var(--menu-design-category-ink, var(--menu-role-category-color, var(--aube-ink))))); pointer-events: none; }
+/* The line belongs to the heading wrapper so it fades in with the category name. */
+[data-decoration-category="on"] .aube-table-course[data-divider-before] > .aube-table-course-heading { position: relative; }
+[data-decoration-category="on"] .aube-table-course[data-divider-before] > .aube-table-course-heading::after { content: ""; position: absolute; left: 0; width: 100%; top: calc((var(--aube-space-course) + var(--decoration-category-width, 1px)) / -2); border-top: var(--decoration-category-width, 1px) var(--decoration-category-style, solid) var(--decoration-category-color, var(--menu-text-category, var(--menu-design-category-ink, var(--menu-role-category-color, var(--aube-ink))))); pointer-events: none; }
 [data-decoration-category="on"] .aube-table-direct-items[data-separated="true"] { border-top: var(--decoration-category-width, 1px) var(--decoration-category-style, solid) var(--decoration-category-color, var(--menu-text-category, var(--menu-design-category-ink, var(--menu-role-category-color, var(--aube-ink))))); }
 @container aube (min-width: 768px) {
-  [data-decoration-category="on"] .aube-table-page[data-columns="2"] .aube-table-course[data-divider-before="stacked"]::after { content: none; }
-  [data-decoration-category="on"] .aube-table-page[data-columns="2"] .aube-table-course[data-divider-before="row"][data-grid-column="1"]::after { width: calc(200% + var(--aube-column-gap)); }
+  [data-decoration-category="on"] .aube-table-page[data-columns="2"] .aube-table-course[data-divider-before="stacked"] > .aube-table-course-heading::after { content: none; }
+  [data-decoration-category="on"] .aube-table-page[data-columns="2"] .aube-table-course[data-divider-before="row"][data-grid-column="1"] > .aube-table-course-heading::after { width: calc(200% + var(--aube-column-gap)); }
 }
 [data-decoration-item="on"] :is(.aube-table-course-items, .aube-table-course-column) > .aube-table-item + .aube-table-item,
 [data-decoration-item="on"] .aube-table-page:not([data-columns="2"]) .aube-table-direct-items > .aube-table-item + .aube-table-item { position: relative; }
@@ -290,7 +292,8 @@
 [data-decoration-leader-stroke="custom"]:not([data-decoration-leader="off"]) .aube-table-item-heading[data-price-options="true"] .aube-table-item-purchase::before { height: 0; background: none; border-top: var(--decoration-leader-width, 1px) var(--decoration-leader-style, dotted) var(--decoration-leader-color, var(--aube-leader-dot)); }
 @container aube (min-width: 768px) {
   [data-decoration-column="on"] .aube-table-page[data-columns="2"] :is(.aube-table-course[data-grid-column="2"], .aube-table-course-column + .aube-table-course-column) { position: relative; }
-  [data-decoration-column="on"] .aube-table-page[data-columns="2"] :is(.aube-table-course[data-grid-column="2"], .aube-table-course-column + .aube-table-course-column)::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc((var(--aube-column-gap) + var(--decoration-column-width, 1px)) / -2); border-left: var(--decoration-column-width, 1px) var(--decoration-column-style, solid) var(--decoration-column-color, var(--menu-text-category, var(--menu-design-category-ink, var(--menu-role-category-color, var(--aube-ink))))); pointer-events: none; }
+  [data-decoration-column="on"] .aube-table-page[data-columns="2"] .aube-table-course-column + .aube-table-course-column::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc((var(--aube-column-gap) + var(--decoration-column-width, 1px)) / -2); border-left: var(--decoration-column-width, 1px) var(--decoration-column-style, solid) var(--decoration-column-color, var(--menu-text-category, var(--menu-design-category-ink, var(--menu-role-category-color, var(--aube-ink))))); pointer-events: none; }
+  [data-decoration-column="on"] .aube-table-page[data-columns="2"] .aube-table-course[data-grid-column="2"] > .aube-table-column-rule { display: block; position: absolute; top: 0; bottom: 0; left: calc((var(--aube-column-gap) + var(--decoration-column-width, 1px)) / -2); border-left: var(--decoration-column-width, 1px) var(--decoration-column-style, solid) var(--decoration-column-color, var(--menu-text-category, var(--menu-design-category-ink, var(--menu-role-category-color, var(--aube-ink))))); pointer-events: none; }
 }
 @container aube (max-width: 767px) {
   [data-decoration-item="on"] .aube-table-course-column + .aube-table-course-column > .aube-table-item:first-child { position: relative; }
