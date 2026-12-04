@@ -2,6 +2,7 @@
 
 import { applyBasicEditorPreviewDesign } from "@/lib/basic-editor-preview-design";
 import { readMenuDecorations } from "@/lib/menu-decorations";
+import { MENU_NOTICE_KEYS, getMenuNoticeVisibleKey } from "@/lib/menu-notices";
 import { readPreviewDesign, serializePreviewDesign } from "@/lib/menu-preview-design";
 import { mergeMenuItemImageVisibility } from "@/lib/menu-item-image-visibility";
 import { getDiningTemplateFeatures } from "@/lib/dining-product-tiers";
@@ -3383,6 +3384,7 @@ export async function updateMenuSiteAction(formData: FormData) {
   const hasFooterNotice2Field = formData.has("footer_notice_2");
   const hasFooterNotice3Field = formData.has("footer_notice_3");
   const hasLogoReplacesNameField = formData.has("logo_replaces_name_present");
+  const hasFooterNoticeVisibleField = formData.has("footer_notice_visible_present");
   const footerNotice1 = hasFooterNotice1Field ? getNullableString(formData, "footer_notice_1") : null;
   const footerNotice2 = hasFooterNotice2Field ? getNullableString(formData, "footer_notice_2") : null;
   const footerNotice3 = hasFooterNotice3Field ? getNullableString(formData, "footer_notice_3") : null;
@@ -3432,6 +3434,12 @@ export async function updateMenuSiteAction(formData: FormData) {
     }
     if (hasFooterNotice3Field) {
       settings.footer_notice_3 = footerNotice3;
+    }
+    // 안내사항 사용 스위치 (2026-12-04): saved only by forms that render the switches; the copy is kept either way.
+    if (hasFooterNoticeVisibleField) {
+      for (const key of MENU_NOTICE_KEYS) {
+        if (formData.has(key)) settings[getMenuNoticeVisibleKey(key)] = getBoolean(formData, getMenuNoticeVisibleKey(key));
+      }
     }
     updatePayload.settings = settings;
   }

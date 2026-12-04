@@ -1,4 +1,5 @@
 import { getMenuItemImageVisibility } from "@/lib/menu-item-image-visibility";
+import { hideSwitchedOffMenuNotices } from "@/lib/menu-notices";
 import { translateMenuText } from "./menu-ui-copy";
 import "server-only";
 
@@ -1186,7 +1187,9 @@ async function normalizeMenuPageData(menuSite: MenuSite, options: MenuPageDataOp
     initialNowMs,
   };
 
-  return applyMenuTranslations(supabase, data, locale);
+  // 안내사항 switched off in the editor never reaches a customer screen, in any language (2026-12-04).
+  const localized = await applyMenuTranslations(supabase, data, locale);
+  return { ...localized, menuSite: hideSwitchedOffMenuNotices(localized.menuSite) };
 }
 
 export async function getPublicMenuPageData(slug: string, options: MenuPageDataOptions = {}) {
