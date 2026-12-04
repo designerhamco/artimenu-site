@@ -48,10 +48,14 @@ test("staff checkbox fields preserve native submission names, values, defaults a
   assert.match(html, /<input[^>]*name="menuSiteIds"[^>]*value="menu-b"/);
   assert.match(html, /가게 A/);
   assert.match(html, /\/menu\/shop-a/);
+  // 2026-12-04 renewal: permissions are edited in the 권한 설정 dialog; the page hands it the saved values and both actions.
   const staff = read("app/mypage/staff/page.tsx");
-  assert.match(staff, /defaultChecked=\{effectivePermissions.has\(permission\)\}/);
+  const permissionDialog = read("app/mypage/staff/StaffPermissionDialog.tsx");
+  assert.match(staff, /effectivePermissions=\{customizable\}/);
+  assert.match(permissionDialog, /<input type="checkbox" name="permissions" value=\{permission\} checked=\{shown.has\(permission\)\}/);
+  assert.match(permissionDialog, /<input type="hidden" name="membershipId" value=\{membershipId\} \/>/);
   for (const action of ["updateStaffMembershipRoleAction", "updateStaffMembershipPermissionsAction", "revokeStaffMembershipAction", "resendStaffInvitationAction", "cancelStaffInvitationAction"]) {
-    assert.match(staff, new RegExp(`action=\\{${action}\\}`));
+    assert.match(staff, new RegExp(`(?:action|roleAction|permissionsAction)=\\{${action}\\}`));
   }
 });
 
