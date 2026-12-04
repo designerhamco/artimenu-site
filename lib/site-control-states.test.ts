@@ -201,12 +201,11 @@ test("native and custom selects reserve a common chevron gutter without affectin
 
 test("tab hierarchy keeps service navigation, embedded catalog lists and notification tabs in their scopes", () => {
   const catalog = read("components/apply/TemplateGallery.tsx");
-  assert.match(catalog, /primaryFilter=\{<CatalogServiceButtons/);
+  // 2026-12-04 renewal (TplPage canvas): the catalog controls are the renewal AmCatalog parts.
   assert.doesNotMatch(catalog, /서비스 선택|HintBubble/);
-  assert.match(catalog, /ref=\{galleryStartRef\} purpose="section"/);
-  assert.match(catalog, /className="site-catalog-panel"/);
-  assert.match(catalog, /distribution="equal" className="mx-auto" aria-label="템플릿 종류 선택"/);
-  assert.match(catalog, /site-catalog-panel[\s\S]*<FilterToolbar[\s\S]*<TemplatePagination/);
+  assert.match(catalog, /ref=\{galleryStartRef\}/);
+  assert.match(catalog, /<AmCatalogServices[\s\S]*<AmCatalogKind[\s\S]*<AmCatalogFilter[\s\S]*<AmCatalogResult[\s\S]*<TemplatePagination/);
+  assert.doesNotMatch(catalog, /<Tabs\b|<FilterToolbar\b/);
   const notification = read("app/components/ui/notification-panel.tsx");
   assert.match(notification, /<Tabs purpose="category"/);
   assert.doesNotMatch(notification, /variant="(?:folder|flow|contained)"/);
@@ -383,7 +382,7 @@ test("category capsules and room add actions keep their shared roles", async () 
   assert.match(css, /\.site-button\.site-button-icon\.site-button-rounded \{ border-radius: var\(--ui-radius-control-rounded\); \}/);
   assert.match(tabCss, /\.site-document-tab-item:has\(> \[data-state="active"\]\) \{[^}]*border-bottom-color: var\(--ui-surface\)/);
   assert.match(read("components/mypage/floor-plan/FloorPlanEditor.tsx"), /shape="rounded" size="icon" onClick=\{addRoom\}/);
-  assert.match(read("components/apply/TemplateGallery.tsx"), /<CatalogFilterSelect key="industry" label="업종"/);
+  assert.match(read("components/apply/TemplateGallery.tsx"), /label: "업종"/);
   assert.match(read("styles/site-spacing.css"), /\.site-document-tabs\[data-overflow-right="true"\]/);
 });
 
