@@ -21,6 +21,7 @@ import {
   STAFF_INVITATION_ROLE_LABELS,
   STAFF_INVITATION_ROLES,
 } from "@/lib/staff-invitations";
+import { groupStaffMemberships } from "@/lib/staff-membership-groups";
 import { createClient } from "@/lib/supabase/server";
 
 import { AmButton, AmNotice } from "@/components/renewal";
@@ -54,6 +55,8 @@ function formatExpiry(value: string) {
     timeZone: "Asia/Seoul",
   }).format(date);
 }
+
+const STAFF_MENU_COUNT = (count: number) => `메뉴판 ${count}곳`;
 
 function getRoleLabel(value: string) {
   return isStaffInvitationRole(value) ? STAFF_INVITATION_ROLE_LABELS[value] : "알 수 없음";
@@ -133,6 +136,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
       ];
   const pendingInvitations = invitationResult.data ?? [];
   const activeMemberships = membershipResult.data ?? [];
+  const staffGroups = groupStaffMemberships(activeMemberships);
   const menuSiteNameById = new Map(menuSites.map((menuSite) => [menuSite.id, menuSite.name]));
   const memberEmailBySiteAndUser = new Map<string, string>();
   for (const invitation of acceptedInvitationResult.data ?? []) {
@@ -214,7 +218,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
 
         <section className="am-card" data-flush="" aria-labelledby="staff-active-title">
           <div className="am-row-between am-card-bar">
-            <AmSectionTitle id="staff-active-title">활동 중인 직원<span className="am-count">{activeMemberships.length}</span></AmSectionTitle>
+            <AmSectionTitle id="staff-active-title">활동 중인 직원<span className="am-count">{staffGroups.length}</span></AmSectionTitle>
           </div>
 
           {membershipResult.error || acceptedInvitationResult.error ? (
@@ -229,7 +233,8 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
               <div className="am-rows-head" aria-hidden="true">
                 <span>직원</span><span>메뉴판</span><span>역할</span><span>권한</span><span />
               </div>
-              {activeMemberships.map((membership) => {
+              {staffGroups.flatMap(group => group.memberships.map((membership, index) => {
+                const grouped = group.memberships.length > 1;
                 const email = memberEmailBySiteAndUser.get(`${membership.menu_site_id}:${membership.user_id}`);
                 const staffName = email ?? `직원 ${membership.user_id.slice(0, 8)}`;
                 const menuName = menuSiteNameById.get(membership.menu_site_id) ?? "메뉴판";
@@ -239,12 +244,14 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
                 );
                 const customizable = MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS.filter(permission => effectivePermissions.has(permission));
                 return (
-                  <article key={membership.id} className="am-rows-item">
-                    <div className="am-who" data-cell="wide">
-                      <span className="am-avatar" aria-hidden="true">{staffName.slice(0, 1)}</span>
-                      <div className="am-two"><b>{staffName}</b><span className="am-only-narrow">{menuName}</span></div>
-                    </div>
-                    <span data-cell="hide-narrow">{menuName}</span>
+                  <article key={membership.id} className="am-rows-item" data-continued={index > 0 || undefined}>
+                    {index === 0 ? (
+                      <div className="am-who" data-cell="wide">
+                        <span className="am-avatar" aria-hidden="true">{staffName.slice(0, 1)}</span>
+                        <div className="am-two"><b>{staffName}</b>{grouped ? <span>{STAFF_MENU_COUNT(group.memberships.length)}</span> : <span className="am-only-narrow">{menuName}</span>}</div>
+                      </div>
+                    ) : <span data-cell="hide-narrow" aria-hidden="true" />}
+                    <span data-cell={grouped ? "wide" : "hide-narrow"} className={grouped ? "am-staff-menu" : undefined}>{menuName}</span>
                     <span><AmPill>{getRoleLabel(membership.role)}</AmPill></span>
                     <span className="am-count" data-align="end-narrow">권한 {customizable.length} / {MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS.length}</span>
                     <div className="am-row-actions">
@@ -276,7 +283,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
                     </div>
                   </article>
                 );
-              })}
+              }))}
             </div>
           )}
         </section>

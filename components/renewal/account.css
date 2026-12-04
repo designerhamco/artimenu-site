@@ -59,6 +59,8 @@
 .am .am-rows-head + .am-rows-item, .am .am-rows-item:first-child { border-top: 0; }
 .am .am-rows :is(.am-rows-head, .am-rows-item) > * { min-width: 0; }
 .am .am-rows [data-align="end"] { justify-self: end; text-align: right; }
+/* Same person, next menu (직원 관리): no line above, tighter to the row before. */
+.am .am-rows-item[data-continued] { margin-top: -8px; border-top: 0; }
 .am .am-rows-note { grid-column: 1 / -1; margin-top: 12px; }
 .am .am-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .am .am-date { color: var(--am-ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -295,6 +297,8 @@
   .am .am-rows-item > .am-row-actions > * { flex: 1; }
   .am .am-rows-item > [data-cell="hide-narrow"] { display: none; }
   .am .am-only-narrow { display: inline; }
+  .am .am-rows-item[data-continued] { margin-top: 0; border-top: 1px dashed var(--am-line); }
+  .am .am-staff-menu { font-weight: 600; }
   .am .am-rows-item > [data-label]::before { content: attr(data-label) " "; color: var(--am-muted); font-size: 13px; font-weight: 400; }
 }
 @media (width < 40rem) {

@@ -1035,24 +1035,9 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-filter-select > .am-select { height: 40px; min-height: 40px; width: auto; font-size: 14px; }
 .am .am-filter-toggle { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border: 1px solid var(--am-field-line); border-radius: 10px; background: #fff; color: var(--am-ink-3); font: inherit; font-size: 14px; cursor: pointer; }
 .am .am-filter-toggle[aria-pressed="true"] { border-color: #f3b4c6; background: #fff1f5; color: #c0144f; font-weight: 600; }
-.am .am-template-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 16px; margin: 0; padding: 0; list-style: none; }
-.am .am-template { display: grid; align-content: start; gap: 8px; min-width: 0; }
-.am .am-template-img { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--am-line); border-radius: 12px; background: var(--am-canvas); }
-.am .am-template[data-current] .am-template-img { border: 2px solid var(--am-ink); }
-.am .am-template-img > img { width: 100%; height: 100%; object-fit: cover; }
-.am .am-template-current { position: absolute; left: 10px; top: 10px; padding: 3px 8px; border-radius: 6px; background: var(--am-ink); color: #fff; font-size: 12px; font-weight: 600; }
-.am .am-template-kind { position: absolute; right: 10px; top: 10px; padding: 3px 7px; border-radius: 6px; background: rgb(255 255 255 / .92); color: var(--am-ink-3); font-size: 11px; font-weight: 600; }
-.am .am-template-name { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
-.am .am-template-name > strong { overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.am .am-heart { display: grid; flex: none; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--am-faint); cursor: pointer; }
-.am .am-heart[aria-pressed="true"] { color: #e0245e; }
-.am .am-heart:hover { background: var(--am-canvas); }
-.am .am-heart:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 1px; }
-/* One line for every card so thumbnail · name · meta · buttons line up across a row (full text in the tooltip). */
-.am .am-template-meta { overflow: hidden; font-size: 13px; color: var(--am-muted); text-overflow: ellipsis; white-space: nowrap; }
-.am .am-template-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.am .am-template-actions[data-single] { grid-template-columns: minmax(0, 1fr); }
-.am .am-template-actions > .am-btn { min-width: 0; padding: 0 8px; }
+/* The list uses the common template card (template-card.css); only the "현재 사용 중" mark is the editor's own. */
+.am .am-tcard[data-current] { border-color: var(--am-ink); box-shadow: inset 0 0 0 1px var(--am-ink); }
+.am .am-template-current { position: absolute; left: 12px; top: 12px; z-index: 1; padding: 4px 9px; border-radius: 8px; background: var(--am-ink); color: #fff; font-size: 12px; font-weight: 600; }
 .am .am-empty { margin: 0; padding: 32px 0; font-size: 14px; color: var(--am-muted); text-align: center; }
 .am .am-pagination { display: flex; align-items: center; justify-content: center; gap: 4px; }
 .am .am-pagination > button { display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent; color: var(--am-ink-3); font: inherit; font-size: 14px; cursor: pointer; }
@@ -1061,14 +1046,11 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-pagination > button:disabled { color: var(--am-faint); cursor: not-allowed; }
 .am .am-confirm-neutral { background: var(--am-canvas); color: var(--am-ink-2); }
 
-@media (max-width: 1279px) { .am .am-template-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 1023px) { .am .am-template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 767px) {
   .am .am-design-launch { grid-template-columns: minmax(0, 1fr); }
   .am .am-design-launch-actions > .am-btn { width: 100%; }
   .am .am-layout-options { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 479px) { .am .am-template-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Collapsible optional cards (phones only, 2026-12-02) ---------- */
 .am .am-card-body { display: grid; min-width: 0; gap: 18px; }
@@ -1314,10 +1296,9 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 }
 
 /* Template picker with a single template (Display, 2026-12-03): the rest of the row says nothing else is available yet. */
-.am .am-template-none { display: grid; grid-column: 2 / -1; place-content: center; justify-items: center; gap: 6px; min-height: 120px; padding: 20px; border: 1px dashed var(--am-field-line); border-radius: 12px; text-align: center; }
+.am .am-template-none { display: grid; place-content: center; justify-items: center; gap: 6px; min-height: 120px; padding: 20px; border: 1px dashed var(--am-field-line); border-radius: 12px; text-align: center; }
 .am .am-template-none > strong { font-size: 15px; font-weight: 600; }
 .am .am-template-none > span { font-size: 13px; color: var(--am-muted); }
-@media (max-width: 479px) { .am .am-template-none { grid-column: 1 / -1; } }
 
 /* AI credit link (2026-12-03): the balance stays text; 충전 is a small AI-style button so it reads as clickable. */
 .am .site-editor-credit-link { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
