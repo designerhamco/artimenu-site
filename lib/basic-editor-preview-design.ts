@@ -21,7 +21,7 @@ export function applyBasicEditorPreviewDesign(pageSettings: unknown, settings: u
     return Object.keys(design).length ? { ...page, design } : page;
   }
   const dining = isAubeTableTemplate(templateKey);
-  if (dining && (draft.pageBackground || draft.coverBackground || draft.sidebarBackground || draft.coverDescriptionColor)) {
+  if (dining && (draft.pageBackground || draft.coverBackground || draft.sidebarBackground || draft.sidebarActive || draft.sidebarText || draft.coverDescriptionColor)) {
     // Dining design editor (2026-12-03): the same surface keys as the old Dining 디자인 form.
     const saved = readMenuSurfaceSettings(page);
     page = withMenuSurfaceSettings(page, settings, templateKey, {
@@ -29,6 +29,8 @@ export function applyBasicEditorPreviewDesign(pageSettings: unknown, settings: u
       ...(draft.pageBackground && { pageBackground: draft.pageBackground }),
       ...(draft.coverBackground && { coverBackground: draft.coverBackground }),
       ...(draft.sidebarBackground && { sidebarBackground: draft.sidebarBackground }),
+      ...(draft.sidebarActive && { sidebarActive: draft.sidebarActive }),
+      ...(draft.sidebarText && { sidebarText: draft.sidebarText }),
       ...(draft.coverDescriptionColor && { coverDescriptionColor: draft.coverDescriptionColor }),
     });
   }

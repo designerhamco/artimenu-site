@@ -34,6 +34,8 @@ export function menuColorContrast(first: string, second: string) {
   const b = luminance(parseColor(second)?.rgb ?? [255, 255, 255]);
   return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
 }
+/** Readable ink on a Dining left-navigation fill the user picked (background or 선택한 페이지 색). */
+export const getSidebarAutoInk = (fill: string) => menuColorContrast(fill, "#ffffff") >= 4.5 ? "#ffffff" : "#191c1b";
 export function resolveMenuInteractionTheme({ category, pageTitle, surfaces, inks = [] }: {
   category: string; pageTitle?: string; surfaces: string[]; inks?: string[];
 }) {

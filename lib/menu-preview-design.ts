@@ -14,6 +14,7 @@ import { normalizeAubeTableCoverBackgroundOpacity } from "./aube-table";
 import { MOCHA_FOREST_PANEL_COLORS } from "./mocha-forest-panels";
 import { MENU_DECORATION_LINES, nativeMenuDecorationVisible, normalizeMenuDecorations, readMenuDecorations, supportsMenuDecorations, type MenuDecorationLine, type MenuDecorations } from "./menu-decorations";
 import { getMenuPatternBands, supportsMenuPatternBands } from "./menu-pattern-bands";
+import { getSidebarAutoInk } from "./menu-interaction-theme";
 
 export const PREVIEW_FONT_GROUPS = ["brand", "category", "other"] as const;
 export type PreviewFontGroup = typeof PREVIEW_FONT_GROUPS[number];
@@ -30,6 +31,9 @@ export type PreviewDesign = {
   /** Dining design editor (2026-12-03): 커버 배경색 진하기, moved from the 커버 페이지 tab (0–100). */
   coverBackgroundOpacity?: number;
   sidebarBackground?: string;
+  /** Left-navigation Dining (2026-12-04): 선택한 페이지 색 (PC active row + phone tab underline) and 메뉴열 글자색. */
+  sidebarActive?: string;
+  sidebarText?: string;
   coverDescriptionColor?: string;
   representativeAlignment?: RepresentativeAlignment;
   fontFamily?: Omit<PreviewFontChoice, "color">;
@@ -51,7 +55,7 @@ export function readPreviewDesign(raw: unknown): PreviewDesign {
   if (source.hidePatternBands === true) result.hidePatternBands = true;
   if (source.textColorGroupsVersion === 2) result.textColorGroupsVersion = 2;
   if (source.diningTextColorGroupsVersion === 1 || source.diningTextColorGroupsVersion === 2 || source.diningTextColorGroupsVersion === 3) result.diningTextColorGroupsVersion = source.diningTextColorGroupsVersion;
-  for (const key of ["pageBackground", "auxiliaryBackground", "coverBackground", "sidebarBackground", "coverDescriptionColor"] as const) {
+  for (const key of ["pageBackground", "auxiliaryBackground", "coverBackground", "sidebarBackground", "sidebarActive", "sidebarText", "coverDescriptionColor"] as const) {
     const color = normalizeBackgroundColor(source[key]); if (color) result[key] = color;
   }
   if (typeof source.coverBackgroundOpacity === "number" && Number.isInteger(source.coverBackgroundOpacity) && source.coverBackgroundOpacity >= 0 && source.coverBackgroundOpacity <= 100) result.coverBackgroundOpacity = source.coverBackgroundOpacity;
@@ -119,6 +123,9 @@ export function previewDesignDefaults(data: MenuPageData) {
       cover: normalizeBackgroundColor(data.pageSettings.multi_page_cover_background_color) ?? "#FFFFFF",
       coverOpacity: normalizeAubeTableCoverBackgroundOpacity(data.pageSettings.multi_page_cover_background_opacity),
       sidebar: backgrounds.sidebar ?? (neutral ? "#F4F5F3" : "#401E24"),
+      sidebarActive: backgrounds.sidebarActive ?? (neutral ? "#191C1B" : "#A66D52"),
+      // Without a saved colour the text follows a custom background automatically (same rule as the renderer).
+      sidebarText: backgrounds.sidebarText ?? (backgrounds.sidebar ? getSidebarAutoInk(backgrounds.sidebar) : neutral ? "#191C1B" : "#F8F1E8"),
       coverDescription: normalizeBackgroundColor(record(record(data.menuSite.page_settings).design).coverDescriptionColor) ?? (neutral ? "#606561" : "#FFFFFF") },
     ...(resolveMenuPatternBands(key, data.menuSite.settings, data.menuSite.page_settings, data.pagePresentation) ? { patternBandsAvailable: true } : {}),
     appearance: resolveMenuAppearance(data.menuSite.page_settings, key, typeof savedDesignId === "string" ? savedDesignId : undefined),
@@ -182,6 +189,8 @@ export function applyPreviewDesign(source: MenuPageData, value: unknown, album: 
   if (overrides.pageBackground) design.backgroundColor = overrides.pageBackground;
   if (overrides.auxiliaryBackground) design.auxiliaryBackgroundColor = overrides.auxiliaryBackground;
   if (overrides.sidebarBackground) design.sidebarBackgroundColor = overrides.sidebarBackground;
+  if (overrides.sidebarActive) design.sidebarActiveColor = overrides.sidebarActive;
+  if (overrides.sidebarText) design.sidebarTextColor = overrides.sidebarText;
   if (overrides.coverBackground) { data.pageSettings.multi_page_cover_background_color = overrides.coverBackground; page.multi_page_cover_background_color = overrides.coverBackground; }
   if (overrides.coverBackgroundOpacity !== undefined) { data.pageSettings.multi_page_cover_background_opacity = overrides.coverBackgroundOpacity; page.multi_page_cover_background_opacity = overrides.coverBackgroundOpacity; }
   const typography = mergeTypographySettings(data.menuSite.template_key, getCustomTypographySettings(data.menuSite.settings, data.menuSite.page_settings));

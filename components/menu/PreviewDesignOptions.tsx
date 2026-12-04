@@ -54,12 +54,16 @@ export default function PreviewDesignOptions({ value, defaults, renderedDesign, 
       <PreviewColorPicker savedFallback={savedFallback} label={dining ? "본문 페이지 배경색" : "페이지 배경색"} value={value.pageBackground} defaultColor={defaults.colors.page} onChange={pageBackground => set({ pageBackground })} disabled={disabled} />
       {dining ? <>
         <PreviewColorPicker savedFallback={savedFallback} label="커버 배경색" value={value.coverBackground} defaultColor={defaults.colors.cover} onChange={coverBackground => set({ coverBackground })} disabled={disabled} />
-        {templateKey.endsWith("_b") ? <PreviewColorPicker savedFallback={savedFallback} label="좌측 메뉴열 배경색" value={value.sidebarBackground} defaultColor={defaults.colors.sidebar} onChange={sidebarBackground => set({ sidebarBackground })} disabled={disabled} /> : null}
       </> : <PreviewColorPicker savedFallback={savedFallback} label="보조 배경색" value={value.auxiliaryBackground} defaultColor={defaults.colors.auxiliary} onChange={auxiliaryBackground => set({ auxiliaryBackground })} disabled={disabled} />}
     </div>
       {dining && coverOpacity ? <CoverOpacityRange key={value.coverBackgroundOpacity ?? defaults.colors.coverOpacity} value={value.coverBackgroundOpacity ?? defaults.colors.coverOpacity} disabled={disabled}
         onCommit={coverBackgroundOpacity => set({ coverBackgroundOpacity })} /> : null}
     </fieldset>
+    {dining && templateKey.endsWith("_b") ? <fieldset data-preview-sidebar-colors><legend className={styles.legend}>좌측 메뉴열<InfoTooltip layer="preview" label="좌측 메뉴열 색 적용 범위">모바일에서는 상단 페이지 탭에 같은 색이 적용돼요. 선택한 페이지 색은 탭 아래 선의 색이 돼요.</InfoTooltip></legend><div className={styles.colorGrid}>
+      <PreviewColorPicker savedFallback={savedFallback} label="배경색" accessibleLabel="좌측 메뉴열 배경색" value={value.sidebarBackground} defaultColor={defaults.colors.sidebar} onChange={sidebarBackground => set({ sidebarBackground })} disabled={disabled} />
+      <PreviewColorPicker savedFallback={savedFallback} label="선택한 페이지 색" accessibleLabel="좌측 메뉴열 선택한 페이지 색" value={value.sidebarActive} defaultColor={defaults.colors.sidebarActive} onChange={sidebarActive => set({ sidebarActive })} disabled={disabled} />
+      <PreviewColorPicker savedFallback={savedFallback} label="글자색" accessibleLabel="좌측 메뉴열 글자색" value={value.sidebarText} defaultColor={defaults.colors.sidebarText} onChange={sidebarText => set({ sidebarText })} disabled={disabled} />
+    </div></fieldset> : null}
     <fieldset data-preview-common-fonts><legend className={styles.legend}>공통 서체</legend><div className={styles.backgrounds}>
       <div className={styles.option}><span>한글 서체</span><FontSelect label="공통 한글 서체" script="ko" options={KOREAN_FONT_OPTIONS} defaultOption={getKoreanFontOption(defaults.fontFamily.ko)!} value={value.fontFamily?.ko ?? ""} disabled={disabled} className={styles.select} size="sm" defaultLabel="기본값" onChange={ko => set({fontFamily:{...value.fontFamily,ko:ko || undefined}})} /></div>
       <div className={styles.option}><span>영문 서체</span><FontSelect label="공통 영문 서체" script="en" options={getAvailableEnglishFontsForTemplate(templateKey)} defaultOption={getEnglishFontOption(defaults.fontFamily.en)!} value={value.fontFamily?.en ?? ""} disabled={disabled} className={styles.select} size="sm" defaultLabel="기본값" onChange={en => set({fontFamily:{...value.fontFamily,en:en || undefined}})} /></div>

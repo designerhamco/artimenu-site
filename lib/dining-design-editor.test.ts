@@ -41,3 +41,11 @@ test("Dining design reset restores the starter cover opacity with the colours", 
   assert.equal(buildMenuDesignReset("dining_aube_table_a", { menu_design_id: "dining-full-page" }, { multi_page_cover_background_opacity: 20 }).pageSettings.multi_page_cover_background_opacity, 90);
   assert.equal(buildMenuDesignReset("cafe_design_a", {}, { multi_page_cover_background_opacity: 20 }).pageSettings.multi_page_cover_background_opacity, 20);
 });
+
+test("Left-navigation colours: 선택한 페이지 색 and 글자색 save beside the background and reset with the template", () => {
+  const saved = applyBasicEditorPreviewDesign({ design: { sidebarBackgroundColor: "#302010" } }, {}, "dining_aube_table_b", { sidebarActive: "#c0a080", sidebarText: "#fff8ee" }, false);
+  assert.deepEqual(readMenuSurfaceSettings(saved), { sidebarBackground: "#302010", sidebarActive: "#C0A080", sidebarText: "#FFF8EE", coverBackground: "#401E24" });
+  // The paged layout has no navigation, so it never stores these colours.
+  const paged = applyBasicEditorPreviewDesign({}, {}, "dining_aube_table_a", { pageBackground: "#FAF7F2", sidebarActive: "#c0a080" }, false);
+  assert.equal(readMenuSurfaceSettings(paged).sidebarActive, undefined);
+});
