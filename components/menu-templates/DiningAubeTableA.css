@@ -106,7 +106,7 @@
 .aube-table-course-purchase:empty, .aube-table-item-purchase:empty { display: none; }
 .aube-table-course-title { min-width: 0; }
 .aube-table-root [data-menu-category-decoration] { color: var(--menu-text-category, var(--menu-design-category-ink, var(--menu-role-category-color, var(--aube-ink)))); border-color: currentColor; }
-.aube-table-course-rule { width: 100%; border-top: 1px solid currentColor; }
+.aube-table-course-rule { width: 100%; border-top: var(--decoration-side-width, 1px) var(--decoration-side-style, solid) var(--decoration-side-color, currentColor); }
 .aube-table-course-header h2 { --cafe-a-script-ko-font: var(--menu-role-category-font-ko, var(--menu-font-ko)); --cafe-a-script-en-font: var(--menu-role-category-font-en, var(--menu-font-en)); margin: 0; color: var(--menu-role-category-color, var(--aube-ink)); font-family: var(--menu-role-category-font-family, var(--menu-font-en)); font-size: var(--aube-type-course-title); font-weight: var(--menu-role-category-font-weight, 500); line-height: 1.18; letter-spacing: -.025em; }
 .aube-table-course-price { --cafe-a-script-ko-font: var(--menu-role-price-font-ko, var(--menu-font-ko)); --cafe-a-script-en-font: var(--menu-role-price-font-en, var(--menu-font-en)); margin: 0; white-space: nowrap; color: var(--aube-accent); font-family: var(--menu-role-price-font-family, var(--menu-font-ko)); font-size: calc(var(--aube-type-course-price) * var(--aube-item-reading-scale)); font-weight: var(--menu-role-price-font-weight, 700); line-height: 1.35; }
 .aube-table-course-description { --cafe-a-script-ko-font: var(--menu-role-supporting-font-ko, var(--menu-font-ko)); --cafe-a-script-en-font: var(--menu-role-supporting-font-en, var(--menu-font-en)); max-width: 700px; margin: clamp(14px, 1.4vw, 20px) 0 0; color: var(--aube-description-ink); font-family: var(--menu-role-supporting-font-family, var(--menu-font-ko)); font-size: calc(var(--aube-type-course-body) * var(--aube-item-reading-scale)); font-weight: var(--menu-role-supporting-font-weight, 400); line-height: 1.58; }
@@ -121,6 +121,14 @@
 .aube-table-page[data-align="center"] .aube-table-course-price-description { margin-left: auto; margin-right: auto; }
 .aube-table-direct-items { grid-column: 1 / -1; }
 .aube-table-page[data-columns="2"] .aube-table-direct-items { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--aube-column-gap); }
+/* 코스 (approved 2026-12-04): a priced course always spans the page width and centres its name, description and
+   price. Its menus follow the page: two reading columns (down, then across) on a 2-column page, and the page's alignment. */
+.aube-table-page[data-columns="2"] .aube-table-course[data-course-priced="true"] { grid-column: 1 / -1; }
+.aube-table-course[data-course-priced="true"] .aube-table-course-header { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, .8vw, 12px); text-align: center; }
+.aube-table-course[data-course-priced="true"] .aube-table-course-rule { width: clamp(42px, 4vw, 58px); }
+.aube-table-course[data-course-priced="true"] :is(.aube-table-course-description, .aube-table-course-price-description) { margin-left: auto; margin-right: auto; text-align: center; }
+.aube-table-page[data-columns="2"] .aube-table-course-items[data-split="true"] { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--aube-column-gap); }
+.aube-table-course-column { display: grid; gap: 0; align-content: start; min-width: 0; }
 .aube-table-item { display: grid; grid-template-columns: clamp(96px, 9vw, 124px) minmax(0, 1fr); gap: clamp(20px, 2vw, 28px); padding: var(--aube-space-item-top) 0 var(--aube-space-item-bottom); text-align: left; }
 .aube-table-item:not(:has(.aube-table-item-image)) { grid-template-columns: minmax(0, 1fr); }
 .aube-table-item-image { width: clamp(96px, 9vw, 124px); height: clamp(96px, 9vw, 124px); border-radius: 2px; object-fit: cover; }
@@ -129,7 +137,7 @@
 .aube-table-image-trigger { display: block; align-self: start; border: 0; padding: 0; background: transparent; cursor: zoom-in; }
 .aube-table-image-trigger:focus-visible { outline: 2px solid var(--aube-ink); outline-offset: 3px; }
 .aube-table-item-purchase .aube-table-item-price { order: 0; }
-.aube-table-item-heading[data-has-price="true"]::after { content: ""; order: 2; min-width: 24px; height: 1.5px; flex: 1; background-image: radial-gradient(circle, var(--aube-leader-dot) .65px, transparent .78px); background-position: left center; background-repeat: repeat-x; background-size: 5px 1.5px; }
+.aube-table-item-heading[data-has-price="true"]::after { content: ""; order: 2; min-width: 24px; height: 1.5px; flex: 1; background-image: radial-gradient(circle, var(--decoration-leader-color, var(--aube-leader-dot)) .65px, transparent .78px); background-position: left center; background-repeat: repeat-x; background-size: 5px 1.5px; }
 .aube-table-item h3 { --cafe-a-script-ko-font: var(--menu-role-item-name-font-ko, var(--menu-font-ko)); --cafe-a-script-en-font: var(--menu-role-item-name-font-en, var(--menu-font-en)); order: 1; margin: 0; font-family: var(--menu-role-item-name-font-family, var(--menu-font-ko)); font-size: calc(var(--aube-type-item-title) * var(--aube-item-reading-scale)); font-weight: var(--menu-role-item-name-font-weight, 500); line-height: 1.3; letter-spacing: -.018em; }
 .aube-table-item-price { --cafe-a-script-ko-font: var(--menu-role-price-font-ko, var(--menu-font-ko)); --cafe-a-script-en-font: var(--menu-role-price-font-en, var(--menu-font-en)); order: 3; margin: 0; white-space: normal; text-align: right; color: var(--aube-accent); font-family: var(--menu-role-price-font-family, var(--menu-font-ko)); font-size: calc(var(--aube-type-item-price) * var(--aube-item-reading-scale)); font-weight: var(--menu-role-price-font-weight, 600); line-height: 1.32; }
 /* Each option owns one row. Never let a long combined price squeeze the name. */
@@ -222,6 +230,7 @@
   .aube-table-page-header h1 { font-size: clamp(38px, 11vw, 48px); }
   .aube-table-page-description { margin-top: clamp(9px, 2.8vw, 12px); }
   .aube-table-page[data-columns="2"] .aube-table-page-content, .aube-table-page[data-columns="2"] .aube-table-direct-items { grid-template-columns: 1fr; }
+  .aube-table-page[data-columns="2"] .aube-table-course-items[data-split="true"] { grid-template-columns: 1fr; }
   .aube-table-page-content { gap: var(--aube-space-course); }
   .aube-table-course-header { grid-template-columns: auto minmax(20px, 1fr) auto; gap: clamp(10px, 3vw, 13px); }
   .aube-table-item { grid-template-columns: clamp(76px, 21vw, 92px) minmax(0, 1fr); gap: clamp(14px, 4vw, 18px); padding: var(--aube-space-item-top) 0 var(--aube-space-item-bottom); }
@@ -238,7 +247,7 @@
   .aube-table-item-heading[data-price-options="true"]::after { display: none; }
   .aube-table-item-heading[data-price-options="true"] h3 { flex: none; max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
   .aube-table-item-heading[data-price-options="true"] .aube-table-item-purchase { flex: none; justify-content: flex-end; }
-  .aube-table-item-heading[data-price-options="true"] .aube-table-item-purchase::before { content: ""; min-width: 24px; height: 1.5px; flex: 1 0 24px; background: radial-gradient(circle, var(--aube-leader-dot) .65px, transparent .78px) left center / 5px 1.5px repeat-x; }
+  .aube-table-item-heading[data-price-options="true"] .aube-table-item-purchase::before { content: ""; min-width: 24px; height: 1.5px; flex: 1 0 24px; background: radial-gradient(circle, var(--decoration-leader-color, var(--aube-leader-dot)) .65px, transparent .78px) left center / 5px 1.5px repeat-x; }
   .aube-table-item-heading[data-price-options="true"] .aube-table-item-price { display: flex; flex: 0 1 auto; flex-direction: column; align-items: flex-end; gap: .375rem; min-width: 0; text-align: right; }
   .aube-table-item-heading[data-price-options="true"] .aube-table-item-price > span { min-width: 0; max-width: 100%; }
   .aube-table-option-price { max-width: 100%; }
@@ -254,4 +263,36 @@
   .aube-table-root[data-layout="sidebar"] .aube-table-page-scroll { height: calc(var(--aube-viewport-height, 100dvh) - 50px); }
   .aube-table-root[data-layout="sidebar"] .aube-table-cover { min-height: calc(var(--aube-viewport-height, 100dvh) - 50px); }
   .aube-table-root[data-layout="sidebar"] .aube-table-page { padding-top: clamp(56px, 17vw, 66px); padding-bottom: clamp(72px, 22vw, 84px); }
+}
+
+/* 장식 기능 (approved 2026-12-04). The scope above the menu carries data-decoration-* and --decoration-* only for
+   lines the owner changed, so a menu without saved choices keeps the look above (옆 선 and 연결선 on, the rest off). */
+[data-decoration-side="off"] .aube-table-course-rule { visibility: hidden; }
+[data-decoration-side="off"] :is(.aube-table-page[data-align="center"], .aube-table-course[data-course-priced="true"]) .aube-table-course-rule,
+[data-decoration-underline="on"] :is(.aube-table-page[data-align="center"], .aube-table-course[data-course-priced="true"]) .aube-table-course-rule { display: none; }
+[data-decoration-underline="on"] .aube-table-course-header { border-bottom: var(--decoration-underline-width, 1px) var(--decoration-underline-style, solid) var(--decoration-underline-color, currentColor); padding-bottom: clamp(10px, 1vw, 14px); }
+/* Between two categories only (data-divider-before); the line sits in the middle of the existing gap and adds no
+   height. On a 2-column page it runs under a whole row ("row"); pairs inside a row ("stacked") get one only on phones. */
+[data-decoration-category="on"] .aube-table-course[data-divider-before] { position: relative; }
+[data-decoration-category="on"] .aube-table-course[data-divider-before]::after { content: ""; position: absolute; left: 0; width: 100%; top: calc((var(--aube-space-course) + var(--decoration-category-width, 1px)) / -2); border-top: var(--decoration-category-width, 1px) var(--decoration-category-style, solid) var(--decoration-category-color, var(--menu-text-category, var(--menu-design-category-ink, var(--menu-role-category-color, var(--aube-ink))))); pointer-events: none; }
+[data-decoration-category="on"] .aube-table-direct-items[data-separated="true"] { border-top: var(--decoration-category-width, 1px) var(--decoration-category-style, solid) var(--decoration-category-color, var(--menu-text-category, var(--menu-design-category-ink, var(--menu-role-category-color, var(--aube-ink))))); }
+@container aube (min-width: 768px) {
+  [data-decoration-category="on"] .aube-table-page[data-columns="2"] .aube-table-course[data-divider-before="stacked"]::after { content: none; }
+  [data-decoration-category="on"] .aube-table-page[data-columns="2"] .aube-table-course[data-divider-before="row"][data-grid-column="1"]::after { width: calc(200% + var(--aube-column-gap)); }
+}
+[data-decoration-item="on"] :is(.aube-table-course-items, .aube-table-course-column) > .aube-table-item + .aube-table-item,
+[data-decoration-item="on"] .aube-table-page:not([data-columns="2"]) .aube-table-direct-items > .aube-table-item + .aube-table-item { position: relative; }
+[data-decoration-item="on"] :is(.aube-table-course-items, .aube-table-course-column) > .aube-table-item + .aube-table-item::before,
+[data-decoration-item="on"] .aube-table-page:not([data-columns="2"]) .aube-table-direct-items > .aube-table-item + .aube-table-item::before { content: ""; position: absolute; inset: 0 0 auto; border-top: var(--decoration-item-width, 1px) var(--decoration-item-style, solid) var(--decoration-item-color, var(--menu-text-supporting, var(--aube-description-ink))); pointer-events: none; }
+[data-decoration-leader="off"] .aube-table-item-heading[data-has-price="true"]::after,
+[data-decoration-leader="off"] .aube-table-item-heading[data-price-options="true"] .aube-table-item-purchase::before { background: none; }
+[data-decoration-leader-stroke="custom"]:not([data-decoration-leader="off"]) .aube-table-item-heading[data-has-price="true"]::after,
+[data-decoration-leader-stroke="custom"]:not([data-decoration-leader="off"]) .aube-table-item-heading[data-price-options="true"] .aube-table-item-purchase::before { height: 0; background: none; border-top: var(--decoration-leader-width, 1px) var(--decoration-leader-style, dotted) var(--decoration-leader-color, var(--aube-leader-dot)); }
+@container aube (min-width: 768px) {
+  [data-decoration-column="on"] .aube-table-page[data-columns="2"] :is(.aube-table-course[data-grid-column="2"], .aube-table-course-column + .aube-table-course-column) { position: relative; }
+  [data-decoration-column="on"] .aube-table-page[data-columns="2"] :is(.aube-table-course[data-grid-column="2"], .aube-table-course-column + .aube-table-course-column)::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc((var(--aube-column-gap) + var(--decoration-column-width, 1px)) / -2); border-left: var(--decoration-column-width, 1px) var(--decoration-column-style, solid) var(--decoration-column-color, var(--menu-text-category, var(--menu-design-category-ink, var(--menu-role-category-color, var(--aube-ink))))); pointer-events: none; }
+}
+@container aube (max-width: 767px) {
+  [data-decoration-item="on"] .aube-table-course-column + .aube-table-course-column > .aube-table-item:first-child { position: relative; }
+  [data-decoration-item="on"] .aube-table-course-column + .aube-table-course-column > .aube-table-item:first-child::before { content: ""; position: absolute; inset: 0 0 auto; border-top: var(--decoration-item-width, 1px) var(--decoration-item-style, solid) var(--decoration-item-color, var(--menu-text-supporting, var(--aube-description-ink))); pointer-events: none; }
 }

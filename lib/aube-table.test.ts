@@ -20,6 +20,7 @@ import {
   shouldShowAubeTableCourseItemImages,
   shouldUseAubeTableCoverLogo,
   validateAubeTablePublishStructure,
+  planAubeTablePageBlocks,
 } from "./aube-table";
 
 test("오브 테이블 페이지네이션은 노출 커버와 노출 페이지만 순서대로 포함한다", () => {
@@ -182,4 +183,12 @@ test("오브 테이블 공통 UI는 한글과 영문을 역할별 폰트로 분�
     { kind: "ko", text: "테이블 " },
     { kind: "en", text: "12 · STAFF" },
   ]);
+});
+
+test("Dining page plan: dividers only between adjacent categories, one per row on a 2-column page", () => {
+  const category = { type: "category" as const }, course = { type: "category" as const, full: true }, widget = { type: "widget" as const };
+  const plan = (blocks: Parameters<typeof planAubeTablePageBlocks>[0], columns: 1 | 2) => planAubeTablePageBlocks(blocks, columns).map(block => [block.column, block.dividerBefore, block.rowBoundary]);
+  assert.deepEqual(plan([category, category, category], 1), [[null, false, false], [null, true, true], [null, true, true]]);
+  assert.deepEqual(plan([category, category, category, course, category, widget, category], 2),
+    [[1, false, false], [2, true, false], [1, true, true], [null, true, true], [1, true, true], [null, false, false], [1, false, false]]);
 });
