@@ -1,5 +1,6 @@
 :root {
-  --font-family-management-ui: "Pretendard", "Noto Sans KR", system-ui, sans-serif;
+  /* 2026-12-04: management screens share the site rule — English letters and digits in Tenor Sans, Korean in Pretendard. */
+  --font-family-management-ui: "ArtiMenu Site Latin", "Pretendard", "Noto Sans KR", system-ui, sans-serif;
   --font-family-site-ui: "ArtiMenu Site Latin", "Pretendard", "Noto Sans KR", system-ui, sans-serif;
   /* Compatibility stack still referenced by menu viewer/renderer UI.
    * Site copy uses the separate letters-and-digits alias. */

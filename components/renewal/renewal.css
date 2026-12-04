@@ -26,7 +26,8 @@
   --am-link-bg: #eef2ff;
   --am-link-ink: #3730a3;
   --am-focus: #2563eb;
-  --am-font: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  /* Site rule (2026-12-04): English letters and digits in Tenor Sans ("ArtiMenu Site Latin"), Korean and symbols in Pretendard. */
+  --am-font: "ArtiMenu Site Latin", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
   font-family: var(--am-font);
   color: var(--am-ink);
   letter-spacing: normal;
@@ -495,7 +496,7 @@
   border-top: 1px solid #eceef1;
   background: #fff;
   box-shadow: 0 -4px 16px rgb(21 24 30 / .04);
-  font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  font-family: "ArtiMenu Site Latin", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
   color: #15181e;
 }
 .am-savebar .am-savebar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; }

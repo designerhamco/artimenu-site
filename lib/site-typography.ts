@@ -8,7 +8,7 @@ export const SITE_READING_TYPE_STEPS = [13,14,16,18,20] as const;
 export const SITE_CONTROL_TYPE_STEPS = [14,16] as const;
 export const SITE_EMPHASIS_TYPE_STEPS = [24,28,32,36,44] as const;
 export const SITE_TYPE_STEPS = [13,14,15,16,18,20,24,28,32,36,44] as const;
-export const SITE_MANAGEMENT_FONT_POLICY = { family: "Pretendard", bodyLineHeight: 1.5, supportingLineHeight: 1.5, numericStyle: "tabular-nums" } as const;
+export const SITE_MANAGEMENT_FONT_POLICY = { family: "Pretendard", latinFamily: "Tenor Sans", bodyLineHeight: 1.5, supportingLineHeight: 1.5, numericStyle: "tabular-nums" } as const;
 export const SITE_MANAGEMENT_TYPE_ROLES = [
   { key: "section-title", label: "큰 구역 제목", size: 24, weight: 600, usage: "메뉴판 관리·결제 내역 등 주 콘텐츠 구역" },
   { key: "subsection-title", label: "폼·패널 제목", size: 20, weight: 600, usage: "새 문의·운영 패널·편집 구역" },
