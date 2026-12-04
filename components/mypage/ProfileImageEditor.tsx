@@ -4,15 +4,14 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { RotateCcw } from "@/app/components/ui/site-arrow";
-import { Camera } from "@/app/components/ui/site-icon";
+import { Camera, Trash2 } from "@/app/components/ui/site-icon";
 import ProfileAvatar from "@/components/account/ProfileAvatar";
 import { amButtonClass } from "@/components/renewal";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import { ACCOUNT_PROFILE_UPDATED_EVENT, validateAccountAvatarFile } from "@/lib/account-profile";
 
 /**
- * Profile photo row of 계정 정보 › 로그인 정보 (2026-12-04 renewal). Pick a photo (or 기본 이미지로) to preview it,
+ * Profile photo row of 계정 정보 › 로그인 정보 (2026-12-04 renewal). Pick a photo (or 삭제, which brings back the coloured initial) to preview it,
  * then 저장 / 취소. Upload and removal use the same /api/account/avatar calls and validation as before.
  */
 export default function ProfileImageEditor({ userId, imageUrl, name, email }: { userId: string; imageUrl: string | null; name?: string | null; email?: string | null }) {
@@ -80,7 +79,7 @@ export default function ProfileImageEditor({ userId, imageUrl, name, email }: { 
         }} />
       <span className="am-acc-who">
         <b>{name || email || "내 계정"}</b>
-        <span>{dirty ? (remove ? "기본 이미지로 바꿔요. 저장하면 적용돼요." : "새 사진을 골랐어요. 저장하면 바뀌어요.") : email}</span>
+        <span>{dirty ? (remove ? "사진을 삭제해요. 저장하면 이름 첫 글자로 보여요." : "새 사진을 골랐어요. 저장하면 바뀌어요.") : email}</span>
         {error ? <span id={feedbackId} className="am-error" role="alert">{error}</span> : null}
       </span>
       <span className="am-acc-photo-actions">
@@ -91,7 +90,7 @@ export default function ProfileImageEditor({ userId, imageUrl, name, email }: { 
           </>
         ) : (
           <>
-            {shownUrl ? <button type="button" className="am-acc-ghost" disabled={pending} onClick={() => { reset(); setRemove(true); }}><RotateCcw aria-hidden="true" />기본 이미지로</button> : null}
+            {shownUrl ? <button type="button" className="am-acc-ghost" disabled={pending} onClick={() => { reset(); setRemove(true); }}><Trash2 aria-hidden="true" />삭제</button> : null}
             <button type="button" className={amButtonClass({ size: "sm" })} disabled={pending} onClick={() => input.current?.click()}>{shownUrl ? "사진 변경" : "사진 선택"}</button>
             <InfoTooltip label="프로필 사진 안내">PNG, JPG, WebP · 최대 3MB. 정사각형 사진을 권장하며 가운데를 기준으로 원형으로 표시합니다. 사진이 없으면 이름의 첫 글자와 계정의 기본 색상으로 표시합니다.</InfoTooltip>
           </>
