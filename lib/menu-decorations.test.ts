@@ -128,7 +128,7 @@ test("Dining shares the decoration data: 옆 선 and 연결선 are native, 옆 �
   for (const key of ["dining_aube_table_a", "dining_aube_table_b"]) {
     assert.equal(supportsMenuDecorations(key, "multi"), true);
     assert.deepEqual(menuDecorationScopeProps({}, key, false, false), { attributes: {}, style: {} }, "no saved choice keeps the native look");
-    assert.deepEqual(MENU_DECORATION_LINES.filter(line => nativeMenuDecorationVisible(line, key, true)), ["categorySideLine", "priceLeader"]);
+    assert.deepEqual(MENU_DECORATION_LINES.filter(line => nativeMenuDecorationVisible(line, key, true)), ["categorySideLine", "categoryUnderline", "priceLeader"]);
   }
   assert.equal(supportsMenuDecorationLine("categorySideLine", false), false);
   assert.equal(supportsMenuDecorationLine("categorySideLine", false, "pc", true), true);

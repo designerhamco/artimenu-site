@@ -52,7 +52,8 @@ export function supportsMenuDecorationLine(key: MenuDecorationLine, album: boole
 /** Native defaults are used only to style an explicitly edited line, never to
  * reconstruct an untouched template. Its original markup/CSS remain authoritative. */
 export function nativeMenuDecorationVisible(key: MenuDecorationLine, templateKey: string, neutral = false) {
-  if (isDiningDecorationTemplate(templateKey)) return key === "categorySideLine" || key === "priceLeader";
+  // Dining: 옆 선 (left-aligned pages) and 아래 선 (the short line under centred and 코스 names) are both native.
+  if (isDiningDecorationTemplate(templateKey)) return key === "categorySideLine" || key === "categoryUnderline" || key === "priceLeader";
   if (neutral) return false;
   return key === "categoryUnderline" ? templateKey === "cafe_design_a"
     : key === "columnDivider" ? templateKey === "cafe_mocha_forest_a"
