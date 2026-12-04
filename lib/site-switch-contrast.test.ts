@@ -91,7 +91,8 @@ test("editor switch uses common control and keeps blocked initial values out of 
   }
   assert.doesNotMatch(read("components/mypage/menu-editor/SwitchField.tsx"), /opacity-|peer-checked:bg|bg-zinc-200/);
   const consent = read("components/mypage/MarketingConsentSettings.tsx");
-  assert.match(consent, /<Switch[^>]+checked=\{accepted\}[^>]+disabled=\{isSaving\}/);
+  // 2026-12-04 계정 정보 renewal: the consent switch is the renewal am-switch in the card head.
+  assert.match(consent, /<SwitchPrimitive\.Root[^>]+className="am-switch"[^>]+checked=\{accepted\}[^>]+disabled=\{isSaving\}/);
   assert.match(consent, /onCheckedChange=\{nextAccepted => void updateConsent\(nextAccepted\)\}/);
   assert.doesNotMatch(consent, /opacity-|role="switch"/);
 });

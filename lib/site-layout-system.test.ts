@@ -35,7 +35,6 @@ test("주요 공개·인증·고객지원 화면은 공통 페이지 간격을 �
     "../app/privacy/page.tsx",
     "../app/sign-up/page.tsx",
     "../app/mypage/page.tsx",
-    "../app/mypage/inquiries/page.tsx",
   ]) {
     assert.match(readSource(path), /<SitePage\b|site-page-spacing|site-auth-page/);
   }

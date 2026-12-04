@@ -19,6 +19,8 @@ export default function MenuSurfaceSettingsForm({ pageSettings, settings, templa
       {color("pageBackground", support.dining ? "본문 페이지 배경색" : "페이지 배경색", defaults.pageBackground)}
       {support.basic ? color("auxiliaryBackground", "보조 배경색", defaults.auxiliaryBackground) : color("coverBackground", "커버 배경색", defaults.coverBackground)}
       {support.sidebar ? color("sidebarBackground", "좌측 메뉴열 배경색", defaults.sidebarBackground) : null}
+      {support.sidebar ? color("sidebarActive", "좌측 메뉴열 메뉴 버튼 색", defaults.sidebarActive) : null}
+      {support.sidebar ? color("sidebarText", "좌측 메뉴열 글자색", defaults.sidebarText) : null}
       {support.dining ? <input type="hidden" form={formId} name="surface_coverDescriptionColor" value={value.coverDescriptionColor ?? ""} /> : null}
     </div>
     {support.basic ? <>

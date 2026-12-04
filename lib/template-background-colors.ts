@@ -58,12 +58,15 @@ export function getMenuDesignBackgrounds(templateKey: string, pageSettings: unkn
   const page = getCustomBackgroundColor(pageSettings);
   const auxiliary = normalizeBackgroundColor(design?.auxiliaryBackgroundColor);
   const sidebar = normalizeBackgroundColor(design?.sidebarBackgroundColor);
+  const sidebarActive = normalizeBackgroundColor(design?.sidebarActiveColor), sidebarText = normalizeBackgroundColor(design?.sidebarTextColor);
   const nativePage = getTemplateDefaultBackgroundColor(templateKey);
   const nativeColoredPanel = templateKey === "cafe_round_focus_a"; // MELLOW now shares one page/auxiliary surface.
   return {
     page,
     auxiliary,
     sidebar,
+    sidebarActive,
+    sidebarText,
     coloredPanel: auxiliary
       ? auxiliary !== (page ?? nativePage).toUpperCase()
       : nativeColoredPanel,

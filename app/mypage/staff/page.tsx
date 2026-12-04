@@ -1,31 +1,35 @@
-import { ContentPanel } from "@/app/components/ui/content-panel";
-import { CheckboxField, CheckboxFieldGroup } from "@/app/components/ui/checkbox-field";
 import AccountPageContent from "@/components/mypage/AccountPageContent";
 import type { Metadata } from "next";
-import Link from "next/link";
+import type { CSSProperties } from "react";
 import { redirect } from "next/navigation";
 
 import Footer from "@/app/components/layout/Footer";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
-import { MypageNavigation } from "@/components/mypage/MypageSidebar";
+import { MypageAccountCard, MypageNavigation, MypageSignOut } from "@/components/mypage/MypageSidebar";
+import { getAccountAvatarUrl } from "@/lib/account-profile";
+import { getAiCreditBalanceForUser } from "@/lib/server/ai-credits-service";
 import { isDeletedAccountStatus } from "@/lib/account-status";
 import { isStaffManagementAvailable } from "@/lib/product-focus-policy";
 import {
   MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS,
-  MENU_SITE_STAFF_PERMISSION_LABELS,
   resolvePermissionsForAccessRole,
 } from "@/lib/menu-site-permissions";
 import { isStaffInvitationCreationEnabled } from "@/lib/server/staff-invitation-service";
 import {
   isStaffInvitationRole,
-  STAFF_INVITATION_ROLE_DESCRIPTIONS,
   STAFF_INVITATION_ROLE_LABELS,
   STAFF_INVITATION_ROLES,
 } from "@/lib/staff-invitations";
+import { groupStaffMemberships } from "@/lib/staff-membership-groups";
 import { createClient } from "@/lib/supabase/server";
 
+import { AmButton, AmNotice } from "@/components/renewal";
+import AmConfirmAction from "@/components/renewal/AmConfirmAction";
+import { AmPill, AmPoints, AmScope, AmSectionTitle } from "@/components/renewal/account";
+
 import StaffInvitationForm from "./StaffInvitationForm";
+import StaffPermissionDialog from "./StaffPermissionDialog";
 import {
   cancelStaffInvitationAction,
   resendStaffInvitationAction,
@@ -51,6 +55,8 @@ function formatExpiry(value: string) {
     timeZone: "Asia/Seoul",
   }).format(date);
 }
+
+const STAFF_MENU_COUNT = (count: number) => `메뉴판 ${count}곳`;
 
 function getRoleLabel(value: string) {
   return isStaffInvitationRole(value) ? STAFF_INVITATION_ROLE_LABELS[value] : "알 수 없음";
@@ -130,6 +136,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
       ];
   const pendingInvitations = invitationResult.data ?? [];
   const activeMemberships = membershipResult.data ?? [];
+  const staffGroups = groupStaffMemberships(activeMemberships);
   const menuSiteNameById = new Map(menuSites.map((menuSite) => [menuSite.id, menuSite.name]));
   const memberEmailBySiteAndUser = new Map<string, string>();
   for (const invitation of acceptedInvitationResult.data ?? []) {
@@ -158,174 +165,178 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
   }>()).values()];
   const invitationDeliveryEnabled = isStaffInvitationCreationEnabled();
 
+  // Sidebar account summary, the same card as every other My Page tab (2026-12-04). A failed read only hides its value.
+  const [businessNameResult, aiCreditBalance] = await Promise.all([
+    supabase.from("business_profiles").select("business_name").eq("user_id", user.id).eq("verification_status", "verified")
+      .order("last_verified_at", { ascending: false }).limit(1),
+    getAiCreditBalanceForUser(user.id).catch(() => null),
+  ]);
+  const metadata = (user.user_metadata ?? {}) as Record<string, unknown>;
+  const metadataName = ["display_name", "full_name", "name", "nickname"].map(key => metadata[key]).find((value): value is string => typeof value === "string" && value.trim().length > 0)?.trim();
+  const accountName = businessNameResult.data?.[0]?.business_name?.trim() || metadataName || "내 계정";
+  const accountStaffCount = membershipResult.error ? undefined : new Set(activeMemberships.map(({ user_id }) => user_id).filter(id => id !== user.id)).size;
+
+  const roleDefaults = Object.fromEntries(STAFF_INVITATION_ROLES.map(role => [
+    role,
+    MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS.filter(permission => resolvePermissionsForAccessRole(role, null).has(permission)),
+  ])) as unknown as Record<(typeof STAFF_INVITATION_ROLES)[number], string[]>;
+  const invitationForm = (
+    <StaffInvitationForm
+      enabled={invitationDeliveryEnabled}
+      menuSites={menuSites.map((menuSite) => ({
+        id: menuSite.id,
+        name: menuSite.name,
+        slug: menuSite.slug,
+      }))}
+    />
+  );
+
+  // 2026-12-04 renewal (Staff canvas): the page is two lists; inviting, permissions and the two destructive actions open dialogs.
   return (
     <>
       <OfficialSiteNavbar />
-      <main className="site-management-scope site-page-spacing-compact min-h-screen bg-white text-zinc-950">
+      <main className="site-management-scope site-account-page site-page-spacing-compact min-h-screen bg-white text-zinc-950" data-page-canvas="muted">
         <AccountPageContent sidebar={<>
+            <MypageAccountCard userId={user.id} avatarUrl={getAccountAvatarUrl(user.id, user.user_metadata)} name={accountName} email={user.email}
+              role="사장" aiCredits={aiCreditBalance?.totalRemainingCredits} staffCount={accountStaffCount} />
             <MypageNavigation active="staff" totalMenuCount={menuSites.length} canShowOwnerCommerce />
-          </>} title="직원 관리" actions={<Link href="/mypage?tab=menus" className="site-button site-button-link">마이페이지로 돌아가기</Link>}>
+            <MypageSignOut />
+          </>} title="직원 관리" actions={invitationForm}>
         <ActionFeedbackToast
           message={resultNotice?.message}
           tone={resultNotice?.tone ?? "success"}
           eventKey={resultNotice ?? undefined}
         />
-
+        <AmScope>
         {menuSitesError ? (
-          <p className="type-body-sm text-red-700">
-            메뉴판 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
-          </p>
+          <AmNotice tone="error" role="alert">메뉴판 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</AmNotice>
         ) : null}
 
         {resultNotice && resultNotice.tone !== "success" ? (
-          <ContentPanel surface={resultNotice.tone === "error" ? "danger" : "notice"} density="compact">
-            <p className="type-body-sm" role="status">{resultNotice.message}</p>
-          </ContentPanel>
+          <AmNotice tone={resultNotice.tone} role="status">{resultNotice.message}</AmNotice>
         ) : null}
 
-        <StaffInvitationForm
-          enabled={invitationDeliveryEnabled}
-          menuSites={menuSites.map((menuSite) => ({
-            id: menuSite.id,
-            name: menuSite.name,
-            slug: menuSite.slug,
-          }))}
-        />
-
-        <ContentPanel>
-          <div className="site-stack-title">
-            <h3 className="type-content-title">활동 중인 직원</h3>
-            <p className="type-body text-zinc-500">메뉴판별 역할 프리셋을 변경하거나 접근을 즉시 회수할 수 있습니다.</p>
+        <section className="am-card" data-flush="" aria-labelledby="staff-active-title">
+          <div className="am-row-between am-card-bar">
+            <AmSectionTitle id="staff-active-title">활동 중인 직원<span className="am-count">{staffGroups.length}</span></AmSectionTitle>
           </div>
 
           {membershipResult.error || acceptedInvitationResult.error ? (
-            <p className="type-body">
-              직원 목록을 불러오지 못했습니다.
-            </p>
+            <div className="am-blank"><b>직원 목록을 불러오지 못했습니다.</b></div>
           ) : activeMemberships.length === 0 ? (
-            <ContentPanel surface="muted" density="compact"><p className="type-body-sm">활동 중인 직원이 없습니다.</p></ContentPanel>
+            <div className="am-blank">
+              <b>아직 함께 관리하는 직원이 없어요</b>
+              <span>이메일로 초대하면 메뉴 편집이나 매장 운영을 나눠 맡길 수 있어요.</span>
+            </div>
           ) : (
-            <div>
-              {activeMemberships.map((membership) => {
+            <div className="am-rows" style={{ "--am-rows-columns": "minmax(0, 1.5fr) minmax(0, 1fr) 110px 96px 196px" } as CSSProperties}>
+              <div className="am-rows-head" aria-hidden="true">
+                <span>직원</span><span>메뉴판</span><span>역할</span><span>권한</span><span />
+              </div>
+              {staffGroups.flatMap(group => group.memberships.map((membership, index) => {
+                const grouped = group.memberships.length > 1;
                 const email = memberEmailBySiteAndUser.get(`${membership.menu_site_id}:${membership.user_id}`);
+                const staffName = email ?? `직원 ${membership.user_id.slice(0, 8)}`;
+                const menuName = menuSiteNameById.get(membership.menu_site_id) ?? "메뉴판";
                 const effectivePermissions = resolvePermissionsForAccessRole(
                   membership.role,
                   membership.permission_overrides,
                 );
+                const customizable = MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS.filter(permission => effectivePermissions.has(permission));
                 return (
-                  <div key={membership.id} className="site-data-row site-stack-group">
-                    <div className="site-record-heading">
-                      <div className="site-stack-copy min-w-0">
-                        <p className="type-body text-zinc-900">{email ?? `직원 ${membership.user_id.slice(0, 8)}`}</p>
-                        <p className="type-body-sm text-zinc-500">
-                          {menuSiteNameById.get(membership.menu_site_id) ?? "메뉴판"}
-                        </p>
-                        {isStaffInvitationRole(membership.role) ? (
-                          <p className="type-body-sm text-zinc-500">
-                            {STAFF_INVITATION_ROLE_DESCRIPTIONS[membership.role]}
-                          </p>
-                        ) : null}
+                  <article key={membership.id} className="am-rows-item" data-continued={index > 0 || undefined}>
+                    {index === 0 ? (
+                      <div className="am-who" data-cell="wide">
+                        <span className="am-avatar" aria-hidden="true">{staffName.slice(0, 1)}</span>
+                        <div className="am-two"><b>{staffName}</b>{grouped ? <span>{STAFF_MENU_COUNT(group.memberships.length)}</span> : <span className="am-only-narrow">{menuName}</span>}</div>
                       </div>
-                      <form action={updateStaffMembershipRoleAction} className="site-form-row" data-alignment="center">
-                        <input type="hidden" name="membershipId" value={membership.id} />
-                        <select name="role" aria-label="직원 역할 프리셋" defaultValue={membership.role} className="site-field min-w-0 w-full">
-                          {STAFF_INVITATION_ROLES.map((role) => (
-                            <option key={role} value={role}>{STAFF_INVITATION_ROLE_LABELS[role]}</option>
-                          ))}
-                        </select>
-                        <button type="submit" className="site-button site-button-secondary">
-                          프리셋 변경
-                        </button>
-                      </form>
-                      <form action={revokeStaffMembershipAction} className="lg:text-right">
-                        <input type="hidden" name="membershipId" value={membership.id} />
-                        <button type="submit" className="site-button site-button-outline">
-                          접근 회수
-                        </button>
-                      </form>
+                    ) : <span data-cell="hide-narrow" aria-hidden="true" />}
+                    <span data-cell={grouped ? "wide" : "hide-narrow"} className={grouped ? "am-staff-menu" : undefined}>{menuName}</span>
+                    <span><AmPill>{getRoleLabel(membership.role)}</AmPill></span>
+                    <span className="am-count" data-align="end-narrow">권한 {customizable.length} / {MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS.length}</span>
+                    <div className="am-row-actions">
+                      <StaffPermissionDialog
+                        key={`${membership.id}:${membership.updated_at}`}
+                        membershipId={membership.id}
+                        subject={`${staffName} · ${menuName}`}
+                        role={membership.role}
+                        effectivePermissions={customizable}
+                        roleDefaults={roleDefaults}
+                        roleAction={updateStaffMembershipRoleAction}
+                        permissionsAction={updateStaffMembershipPermissionsAction}
+                      />
+                      <AmConfirmAction
+                        label="접근 회수"
+                        tone="danger"
+                        title="접근을 회수할까요?"
+                        subject={`${staffName} · ${menuName}`}
+                        confirmLabel="접근 회수"
+                        action={revokeStaffMembershipAction}
+                        fields={{ membershipId: membership.id }}
+                      >
+                        <AmPoints>
+                          <li>이 직원은 <strong>즉시</strong> 이 메뉴판을 볼 수도, 고칠 수도 없게 돼요.</li>
+                          <li>직원이 만든 메뉴·디자인 변경은 그대로 남아요.</li>
+                          <li>다시 함께하려면 새로 초대해야 해요.</li>
+                        </AmPoints>
+                      </AmConfirmAction>
                     </div>
-
-                    <form action={updateStaffMembershipPermissionsAction} className="site-content-divider site-stack-block">
-                      <input type="hidden" name="membershipId" value={membership.id} />
-                      <div className="site-content-heading-row">
-                        <div className="site-stack-copy">
-                          <p className="type-body text-zinc-900">직원별 권한</p>
-                          <p className="type-body-sm text-zinc-500">
-                            역할 프리셋을 기준으로 이 직원에게 필요한 기능만 켜거나 끕니다.
-                          </p>
-                          <p className="type-body-sm text-amber-700">
-                            역할 프리셋을 변경하면 개별 체크 설정은 새 프리셋 기본값으로 초기화됩니다.
-                          </p>
-                        </div>
-                        <button type="submit" className="site-button site-button-primary">
-                          개별 권한 저장
-                        </button>
-                      </div>
-                      <CheckboxFieldGroup label="직원별 권한" columns={3}>
-                        {MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS.map((permission) => (
-                          <CheckboxField key={permission} name="permissions" value={permission} defaultChecked={effectivePermissions.has(permission)} label={MENU_SITE_STAFF_PERMISSION_LABELS[permission]} />
-                        ))}
-                      </CheckboxFieldGroup>
-                      <p className="type-body-sm text-zinc-500">
-                        결제·구독, 직원 관리, 메뉴판 보관·삭제는 사장만 사용할 수 있습니다.
-                      </p>
-                    </form>
-                  </div>
+                  </article>
                 );
-              })}
+              }))}
             </div>
           )}
-        </ContentPanel>
+        </section>
 
-        <ContentPanel>
-          <div className="site-stack-title">
-            <h3 className="type-content-title">대기 중인 초대</h3>
-            <p className="type-body text-zinc-500">아직 수락하지 않은 초대를 확인하고 재전송하거나 취소할 수 있습니다.</p>
+        <section className="am-card" data-flush="" aria-labelledby="staff-pending-title">
+          <div className="am-row-between am-card-bar">
+            <AmSectionTitle id="staff-pending-title">대기 중인 초대<span className="am-count">{pendingInvitationBatches.length}</span></AmSectionTitle>
+            <span className="am-fine">초대는 7일 동안 유효해요</span>
           </div>
 
           {invitationResult.error ? (
-            <p className="type-body">
-              초대 목록을 불러오지 못했습니다.
-            </p>
+            <div className="am-blank"><b>초대 목록을 불러오지 못했습니다.</b></div>
           ) : pendingInvitationBatches.length === 0 ? (
-            <ContentPanel surface="muted" density="compact"><p className="type-body-sm">대기 중인 초대가 없습니다.</p></ContentPanel>
+            <div className="am-blank"><span>대기 중인 초대가 없습니다.</span></div>
           ) : (
-            <div>
+            <div className="am-rows" style={{ "--am-rows-columns": "minmax(0, 1.8fr) 110px 170px 196px" } as CSSProperties}>
+              <div className="am-rows-head" aria-hidden="true">
+                <span>초대한 이메일</span><span>역할</span><span>만료</span><span />
+              </div>
               {pendingInvitationBatches.map((invitation) => (
-                <div key={invitation.inviteBatchId} className="site-data-row site-record-heading">
-                  <div className="site-stack-copy min-w-0">
-                    <p className="type-body text-zinc-900">{invitation.email}</p>
-                    <p className="type-body-sm text-zinc-500">
-                      {invitation.menuSiteNames.join(" · ")}
-                    </p>
+                <article key={invitation.inviteBatchId} className="am-rows-item">
+                  <div className="am-two" data-cell="wide">
+                    <b>{invitation.email}</b>
+                    <span>{invitation.menuSiteNames.join(" · ")}</span>
                   </div>
-                  <p className="type-body-sm text-zinc-600">역할: {getRoleLabel(invitation.role)}</p>
-                  <div className="site-stack-copy">
-                    <p className="type-caption site-copy-muted">{formatExpiry(invitation.expiresAt)} 만료</p>
-                    <div className="site-action-row">
-                      <form action={resendStaffInvitationAction}>
-                        <input type="hidden" name="inviteBatchId" value={invitation.inviteBatchId} />
-                        <button
-                          type="submit"
-                          disabled={!invitationDeliveryEnabled}
-                          className="site-button site-button-secondary"
-                        >
-                          재전송
-                        </button>
-                      </form>
-                      <form action={cancelStaffInvitationAction}>
-                        <input type="hidden" name="inviteBatchId" value={invitation.inviteBatchId} />
-                        <button type="submit" className="site-button site-button-outline">
-                          취소
-                        </button>
-                      </form>
-                    </div>
+                  <span><AmPill>{getRoleLabel(invitation.role)}</AmPill></span>
+                  <span className="am-date">{formatExpiry(invitation.expiresAt)} 만료</span>
+                  <div className="am-row-actions">
+                    <form action={resendStaffInvitationAction}>
+                      <input type="hidden" name="inviteBatchId" value={invitation.inviteBatchId} />
+                      <AmButton type="submit" size="sm" disabled={!invitationDeliveryEnabled}>재전송</AmButton>
+                    </form>
+                    <AmConfirmAction
+                      label="초대 취소"
+                      title="초대를 취소할까요?"
+                      subject={`${invitation.email} · 메뉴판 ${invitation.menuSiteNames.length}곳`}
+                      confirmLabel="초대 취소"
+                      cancelLabel="돌아가기"
+                      action={cancelStaffInvitationAction}
+                      fields={{ inviteBatchId: invitation.inviteBatchId }}
+                    >
+                      <AmPoints>
+                        <li>보낸 메일의 초대 링크는 더 이상 쓸 수 없어요.</li>
+                        <li>필요하면 언제든 다시 초대할 수 있어요.</li>
+                      </AmPoints>
+                    </AmConfirmAction>
                   </div>
-                </div>
+                </article>
               ))}
             </div>
           )}
-        </ContentPanel>
+        </section>
+        </AmScope>
           </AccountPageContent>
       </main>
       <Footer />

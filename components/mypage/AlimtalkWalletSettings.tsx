@@ -1,5 +1,9 @@
 "use client";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
+import { ArrowUpRight } from "@/app/components/ui/site-arrow";
+import { AmNotice, amButtonClass } from "@/components/renewal";
+import AmDialog from "@/components/renewal/AmDialog";
+import { AmBalance, AmKv, AmOption, AmPill, AmPoints, AmSectionTitle, AmStat } from "@/components/renewal/account";
 import * as PortOne from "@portone/browser-sdk/v2";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import { Button } from "@/app/components/ui/button";
@@ -14,7 +18,7 @@ import { ALIMTALK_TOPUP_AMOUNTS, ALIMTALK_ENTRY_LABELS, ALIMTALK_REFUND_LABELS, 
 import { ALIMTALK_BILLING_TERMS_VERSION, ALIMTALK_BILLING_TERMS } from "@/lib/alimtalk-billing-policy";
 
 const won = (amount: number) => `${amount.toLocaleString("ko-KR")}원`;
-export default function AlimtalkWalletSettings({ initial, action, menuId,allowCheckout=true }: { initial: AlimtalkWalletView; action?: AlimtalkWalletAction; menuId: string;allowCheckout?:boolean }) {
+export default function AlimtalkWalletSettings({ initial, action, menuId,allowCheckout=true, appearance }: { initial: AlimtalkWalletView; action?: AlimtalkWalletAction; menuId: string;allowCheckout?:boolean; /** 마이페이지 구독/결제 (2026-12-04 renewal). Same state and actions, renewal markup. */ appearance?: "renewal" }) {
   const [wallet, setWallet] = useState(initial), [busy, start] = useTransition();
   const [amount, setAmount] = useState<number>(10000), [error, setError] = useState<string>();
   const [notice, setNotice] = useState<{ text: string; event: number }>();
@@ -65,6 +69,95 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
     returnedPayment.current = true;
     perform({ intent: "complete", paymentId });
   });
+  if (appearance === "renewal") {
+    const refundDisabled = busy || !action || wallet.frozen || wallet.reserved>0 || wallet.balance<=0 || Boolean(activeRefund);
+    const entryAmount = (entry: AlimtalkWalletView["entries"][number]) => `${entry.kind === "topup" ? "+" : entry.kind === "charge" || entry.kind === "refund" ? "−" : ""}${won(entry.amount)}${entry.kind === "hold" || entry.kind === "refund_hold" ? " 보류" : entry.kind === "release" || entry.kind === "refund_release" ? " 반환" : ""}`;
+    return <>
+      <ActionFeedbackToast message={notice?.text} eventKey={notice?.event} />
+      <section className="am-card" aria-label="알림톡 잔액">
+        <div className="am-row-between">
+          <AmBalance
+            label={<>사용 가능 잔액<InfoTooltip label="알림톡 요금과 잔액 안내"><p>이 계정에서 관리하는 모든 메뉴판이 함께 사용하는 잔액입니다. 성공한 발송만 차감하며, 재발송도 성공하면 1건으로 계산합니다.</p><p>발송 결과 확인·환불 처리 중인 금액은 사용 가능 잔액에서 먼저 제외합니다. 발송 실패나 환불 신청 취소가 확인되면 다시 사용할 수 있습니다. 충전금은 별도 소멸 없이 유지됩니다.</p></InfoTooltip></>}
+            value={(wallet.balance - wallet.reserved).toLocaleString("ko-KR")}
+            unit="원"
+          />
+          <div className="am-row-actions">
+            <button type="button" className={amButtonClass()} disabled={busy || !action} onClick={() => perform({ intent: "refresh" })}>새로고침</button>
+            {allowCheckout && <button type="button" className={amButtonClass({ variant: "primary" })} disabled={busy || !action || !wallet.checkoutEnabled} onClick={() => {setError(undefined);setAgreed(false);setCheckoutOpen(true);}}>충전하기</button>}
+          </div>
+        </div>
+        <div className="am-stats">
+          <AmStat label="보류 금액" value={wallet.reserved.toLocaleString("ko-KR")} unit="원" />
+          <AmStat label="전체 잔액" value={wallet.balance.toLocaleString("ko-KR")} unit="원" />
+          <AmStat label="성공 1건 · 부가세 포함" value={wallet.unitPrice === null ? "요금 설정 전" : wallet.unitPrice.toLocaleString("ko-KR")} unit={wallet.unitPrice === null ? undefined : "원"} />
+        </div>
+        {wallet.frozen && <AmNotice tone="error" role="alert">취소된 충전 결제 확인이 필요해 잔액 사용을 중지했습니다. 고객지원에 문의해 주세요.</AmNotice>}
+        {allowCheckout && !wallet.checkoutEnabled && <AmNotice tone="info">{wallet.message ?? "충전 결제와 요금 안내를 검수하고 있습니다. 실제 카드 결제는 아직 열리지 않았습니다."}</AmNotice>}
+        {error && !checkoutOpen && !refundQuote && <AmNotice tone="error" role="alert">{error}</AmNotice>}
+        <div className="am-row-between">
+          <span className="am-inline">
+            <button type="button" className="am-text-link" disabled={refundDisabled} onClick={()=>{setError(undefined);setRefundQuote({id:crypto.randomUUID(),amount:wallet.balance});}}>잔액 환불 신청</button>
+            <InfoTooltip label="충전금 환불 안내"><p>미사용 유상 잔액 전체를 수수료 없이 원래 결제수단으로 환불 신청할 수 있습니다. 결과 확인 중인 발송은 먼저 정산해야 하며, 진행 중인 환불 신청이나 결제 확인 문제가 있으면 새 신청을 받지 않습니다.</p></InfoTooltip>
+          </span>
+          <a href="/policies/alimtalk" className="am-text-link" data-tone="muted" target="_blank" rel="noopener noreferrer">충전·환불 안내<ArrowUpRight aria-hidden="true" /><span className="sr-only"> (새 창)</span></a>
+        </div>
+      </section>
+
+      {((wallet.refunds?.length??0)>0 || wallet.pendingTopups.length>0) && <section className="am-card" aria-label="처리 중인 내역">
+        {(wallet.refunds?.length??0)>0 && <div className="am-group">
+          <AmSectionTitle>환불 신청 내역</AmSectionTitle>
+          {wallet.refunds!.map(refund=><div key={refund.id} className="am-line">
+            <AmPill tone={refund.state==="requested"||refund.state==="processing"||refund.state==="review"?"warning":"neutral"}>{ALIMTALK_REFUND_LABELS[refund.state]}</AmPill>
+            <b className="am-num">{won(refund.amount)}</b>
+            <span className="am-date">{formatKoreanDateTime(refund.createdAt)}{refund.refundedAmount>0?` · 환불 확인 ${won(refund.refundedAmount)}`:""}</span>
+            {refund.state==="requested" && <button type="button" className={`${amButtonClass({ size: "sm" })} am-push`} disabled={busy || !action} onClick={()=>perform({intent:"refund-cancel",requestId:refund.id})}>신청 취소</button>}
+          </div>)}
+        </div>}
+        {wallet.pendingTopups.length > 0 && <div className="am-group">
+          <AmSectionTitle>결제 결과 확인</AmSectionTitle>
+          {wallet.pendingTopups.map(topup => <div key={topup.paymentId} className="am-line">
+            <b className="am-num">{won(topup.amount)}</b>
+            <span className="am-date">{formatKoreanDateTime(topup.createdAt)}</span>
+            <button type="button" className={`${amButtonClass({ size: "sm" })} am-push`} disabled={busy || !action} onClick={() => perform({ intent: "complete", paymentId: topup.paymentId })}>결제 결과 확인</button>
+          </div>)}
+        </div>}
+      </section>}
+
+      <section className="am-card" data-flush="" aria-label="알림톡 충전 및 이용 내역">
+        <div className="am-row-between am-card-bar"><AmSectionTitle>충전·이용 내역</AmSectionTitle><span className="am-count">최근 50건</span></div>
+        {wallet.entries.length === 0 ? <div className="am-blank"><b>충전·이용 내역이 없습니다</b></div> : <div className="am-rows" style={{ "--am-rows-columns": "210px minmax(0, 1.4fr) 110px 130px 130px" } as CSSProperties}>
+          <div className="am-rows-head" aria-hidden="true"><span>일시</span><span>매장 · 주문</span><span>구분</span><span data-align="end">금액</span><span data-align="end">사용 가능 잔액</span></div>
+          {wallet.entries.map(entry => <div key={entry.id} className="am-rows-item">
+            <span className="am-date" data-cell="wide">{formatKoreanDateTime(entry.createdAt)}</span>
+            <span data-cell="wide">{entry.menuName}{entry.orderNumber !== null ? ` · #${entry.orderNumber}` : ""}</span>
+            <span>{ALIMTALK_ENTRY_LABELS[entry.kind]}</span>
+            <span className={`am-num ${entry.kind === "topup" ? "am-plus" : "am-minus"}`} data-align="end">{entryAmount(entry)}</span>
+            <span className="am-num" data-align="end" data-cell="wide" data-label="사용 가능 잔액">{won(entry.balance - entry.reserved)}</span>
+          </div>)}
+        </div>}
+      </section>
+
+      <AmDialog open={checkoutOpen} onOpenChange={setCheckoutOpen} busy={busy} title="알림톡 충전" subtitle="이 계정의 모든 메뉴판에서 함께 사용하는 잔액입니다."
+        footer={<><button type="button" className={amButtonClass()} disabled={busy} onClick={()=>setCheckoutOpen(false)}>취소</button>
+          <button type="button" className={amButtonClass({ variant: "primary" })} disabled={busy || !agreed || wallet.unitPrice===null || !wallet.checkoutEnabled} onClick={()=>perform({intent:"topup",amount,termsVersion:ALIMTALK_BILLING_TERMS_VERSION,unitPrice:wallet.unitPrice!})}>{won(amount)} 결제하기</button></>}>
+        <div className="am-options" role="group" aria-label="충전 금액">
+          {ALIMTALK_TOPUP_AMOUNTS.map(value => <AmOption key={value} selected={amount===value} disabled={busy} onSelect={()=>setAmount(value)} title="충전 금액" price={won(value)}
+            description={wallet.unitPrice ? `약 ${Math.floor(value / wallet.unitPrice).toLocaleString("ko-KR")}건 발송` : undefined} />)}
+        </div>
+        <AmKv rows={[{ label: "발송 성공 1건 · 부가세 포함", value: wallet.unitPrice===null?"요금 확인 필요":won(wallet.unitPrice) }]} total={{ label: "충전·결제 금액", value: won(amount) }} />
+        <AmPoints>{ALIMTALK_BILLING_TERMS.slice(1).map(text=><li key={text}>{text}</li>)}</AmPoints>
+        <label className="am-agree"><input type="checkbox" checked={agreed} disabled={busy} onChange={event=>setAgreed(event.target.checked)} /><span>요금과 충전·환불 조건을 확인했습니다.</span></label>
+        {error && <AmNotice tone="error" role="alert">{error}</AmNotice>}
+      </AmDialog>
+      <AmDialog open={Boolean(refundQuote)} onOpenChange={open=>{if(!open)setRefundQuote(undefined);}} busy={busy} size="sm" title="미사용 잔액 환불 신청" subtitle="이 계정의 모든 메뉴판에서 함께 쓰는 미사용 잔액 전체를 환불 신청합니다."
+        footer={<><button type="button" className={amButtonClass()} disabled={busy} onClick={()=>setRefundQuote(undefined)}>돌아가기</button>
+          <button type="button" className={amButtonClass({ variant: "primary" })} disabled={busy || !refundQuote} onClick={()=>refundQuote&&perform({intent:"refund-request",requestId:refundQuote.id,amount:refundQuote.amount,termsVersion:ALIMTALK_BILLING_TERMS_VERSION})}>환불 신청</button></>}>
+        <AmKv rows={[{ label: "신청 잔액", value: won(refundQuote?.amount??0) }, { label: "환불 수수료", value: "0원" }]} total={{ label: "환불 예정 금액", value: won(refundQuote?.amount??0) }} />
+        <AmNotice tone="info">신청 금액은 처리 중 사용할 수 없습니다. 원래 결제수단으로 환불하며, 관리자가 처리를 시작하기 전까지 신청을 취소할 수 있습니다.</AmNotice>
+        {error && <AmNotice tone="error" role="alert">{error}</AmNotice>}
+      </AmDialog>
+    </>;
+  }
   return <ContentPanel aria-label="알림톡 잔액과 이용 내역">
     <ActionFeedbackToast message={notice?.text} eventKey={notice?.event} />
     <div className="site-content-heading-row">

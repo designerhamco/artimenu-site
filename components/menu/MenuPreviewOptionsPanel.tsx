@@ -10,6 +10,7 @@ import type { PreviewRenderedDesign } from "@/lib/menu-preview-rendered-design";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import PreviewDesignOptions from "./PreviewDesignOptions";
 import PreviewDecorationOptions from "./PreviewDecorationOptions";
+import { isDiningDecorationTemplate } from "@/lib/menu-decorations";
 import type { MenuPreviewDevice } from "@/lib/menu-preview-devices";
 import { Button } from "@/app/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/components/ui/tabs";
@@ -91,7 +92,7 @@ export default function MenuPreviewOptionsPanel({ open, onToggle, tab, onTabChan
         {designPanel}
         </TabsContent>
         {decorationsAvailable && defaults ? <TabsContent value="decorations" id="preview-decorations-panel" aria-labelledby="preview-decorations-tab">
-          <PreviewDecorationOptions value={design} defaults={defaults} renderedDesign={renderedDesign} album={album} device={device} disabled={pending} savedFallback={designOnly} onChange={onDesignChange} />
+          <PreviewDecorationOptions value={design} defaults={defaults} renderedDesign={renderedDesign} album={album} device={device} disabled={pending} savedFallback={designOnly} dining={isDiningDecorationTemplate(templateKey)} onChange={onDesignChange} />
         </TabsContent> : null}
       </Tabs>}
     </div>

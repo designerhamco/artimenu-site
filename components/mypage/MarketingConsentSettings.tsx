@@ -3,8 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { toast } from "sonner";
-import { ContentPanel } from "@/app/components/ui/content-panel";
-import { Switch } from "@/app/components/ui/switch";
+import * as SwitchPrimitive from "@radix-ui/react-switch";
+import { CheckCircle2 } from "@/app/components/ui/site-icon";
+import { AmSectionTitle } from "@/components/renewal/account";
+import InfoTooltip from "@/components/ui/InfoTooltip";
 
 type MarketingConsentSettingsProps = {
   initialAccepted: boolean;
@@ -73,35 +75,27 @@ export default function MarketingConsentSettings({
     }
   }
 
+  const dateLabel = accepted ? formatDateTime(consentedAt) : formatDateTime(withdrawnAt);
   return (
-    <ContentPanel>
-      <div className="site-content-heading-row">
-        <div className="site-stack-title min-w-0">
-          <h3 className="type-content-title text-zinc-950">광고성 정보 수신 동의</h3>
-          <p className="type-body-sm site-copy-muted">
-            이벤트, 할인 혜택, 신규 템플릿 출시, AI 기능 업데이트, 서비스 개선 소식, 유료 기능 안내 등을 이메일, 문자메시지, 카카오 메시지 등으로 받을 수 있습니다.
-          </p>
-          <p className="type-body-sm site-copy-muted">
-            동의하지 않아도 아티메뉴 서비스 이용에는 제한이 없습니다. 결제 완료, 정기결제 예정 또는 실패, 구독 만료, 데이터 삭제 예정, 약관·정책 변경, 서비스 장애, 보안 안내 등 필수 고지는 수신 동의 여부와 관계없이 발송될 수 있습니다.
-          </p>
-          <p className="type-body-sm site-copy-muted">
-            {accepted
-              ? `동의일: ${formatDateTime(consentedAt) ?? "저장 후 기록됩니다."}`
-              : `철회일: ${formatDateTime(withdrawnAt) ?? "저장 후 기록됩니다."}`} · 추후 이메일/문자/카카오 채널별 설정으로 확장할 수 있도록 계정 단위 설정으로 저장합니다.
-          </p>
-          {error ? <p className="type-body-sm text-red-700">{error}</p> : null}
-        </div>
-        <label
-          htmlFor={switchId}
-          className="site-action-row shrink-0"
-        >
-          <span className="site-stack-copy min-w-0">
-            <span className="type-label">{accepted ? "수신 동의 중" : "수신 동의 안 함"}</span>
-            <span id={`${switchId}-description`} className="type-caption site-copy-muted">{isSaving ? "저장 중..." : "클릭해서 변경"}</span>
-          </span>
-          <Switch id={switchId} surface="light" checked={accepted} loading={isSaving} disabled={isSaving} aria-label="광고성 정보 수신 동의" aria-describedby={`${switchId}-description`} aria-busy={isSaving} onCheckedChange={nextAccepted => void updateConsent(nextAccepted)} />
-        </label>
+    <section className="am-card" aria-labelledby={`${switchId}-title`}>
+      <div className="am-acc-head">
+        <span className="am-inline">
+          <AmSectionTitle id={`${switchId}-title`}>광고성 정보 수신</AmSectionTitle>
+          <InfoTooltip label="광고성 정보 수신 안내">결제 완료, 정기결제 예정·실패, 구독 만료, 데이터 삭제 예정, 약관·정책 변경, 서비스 장애, 보안 안내 같은 필수 고지는 동의와 관계없이 보내 드려요.</InfoTooltip>
+        </span>
+        <SwitchPrimitive.Root id={switchId} className="am-switch" checked={accepted} disabled={isSaving} aria-busy={isSaving}
+          aria-labelledby={`${switchId}-title`} aria-describedby={`${switchId}-state`}
+          onCheckedChange={nextAccepted => void updateConsent(nextAccepted)}>
+          <SwitchPrimitive.Thumb className="am-switch-thumb" />
+        </SwitchPrimitive.Root>
       </div>
-    </ContentPanel>
+      <p className="am-acc-lead">이벤트, 할인, 새 템플릿과 기능 소식을 이메일·문자·카카오톡으로 받아요. 받지 않아도 서비스 이용에는 영향이 없어요.</p>
+      <p id={`${switchId}-state`} className="am-acc-consent" data-accepted={accepted || undefined}>
+        {isSaving ? "저장 중..." : accepted
+          ? <><CheckCircle2 aria-hidden="true" />{dateLabel ? `${dateLabel}에 동의했어요` : "동의했어요"}</>
+          : dateLabel ? `${dateLabel}에 수신을 거부했어요` : "받지 않고 있어요"}
+      </p>
+      {error ? <p className="am-error" role="alert">{error}</p> : null}
+    </section>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import AmLayer from "@/components/renewal/AmLayer";
 import { IMAGE_UPLOAD_DRAFT_RESET_EVENT } from "@/lib/menu-editor-events";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -412,37 +413,14 @@ export default function ImageUploadField({
         </div>
       )}
       {previewUrl && isConfirmingDelete && (
-        <div className="site-management-scope site-dialog-overlay fixed inset-0 z-50 flex items-center justify-center px-5">
-          <div role="dialog" aria-modal="true" aria-label={deleteConfirmTitle} className="site-dialog site-dialog-panel w-full max-w-sm p-6">
-            <h4 className="type-content-title text-zinc-950">{deleteConfirmTitle}</h4>
-            <p className="site-dialog-description mt-3 break-keep font-semibold leading-relaxed">{deleteConfirmDescription}</p>
-            <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={() => setIsConfirmingDelete(false)}
-                className="site-button site-button-outline"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={deleteImage}
-                className="site-button site-button-danger inline-flex items-center justify-center"
-              >
-                {isLoading ? (
-                  <>
-                    <LoadingSpinner className="h-4 w-4" />
-                    이미지 처리 중...
-                  </>
-                ) : (
-                  "삭제 확정"
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
+        <AmLayer title={deleteConfirmTitle} onClose={() => setIsConfirmingDelete(false)} busy={isLoading} footer={<>
+          <button type="button" disabled={isLoading} onClick={() => setIsConfirmingDelete(false)} className="am-btn">취소</button>
+          <button type="button" disabled={isLoading} onClick={deleteImage} className="am-btn am-btn-danger-fill">
+            {isLoading ? <><LoadingSpinner className="h-4 w-4" />이미지 처리 중...</> : "삭제"}
+          </button>
+        </>}>
+          <p className="am-dialog-text">{deleteConfirmDescription}</p>
+        </AmLayer>
       )}
     </div>
   );

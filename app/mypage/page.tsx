@@ -2,12 +2,12 @@ import { isActiveBusinessFreeTrial } from "@/lib/business-free-trial";
 import { getMenuPlanRenewalAmount } from "@/lib/menu-plan-pricing";
 import { Button } from "@/app/components/ui/button";
 import { ContentPanel } from "@/app/components/ui/content-panel";
-import { DetailGrid, DetailField } from "@/app/components/ui/detail-grid";
 import MenuCardList from "@/components/mypage/MenuCardList";
 import MenuSummaryCard from "@/components/mypage/MenuSummaryCard";
 import MenuConnectionDialog, { type MenuConnection } from "@/components/mypage/MenuConnectionDialog";
 import { canImportIntoMenuCatalogTarget } from "@/lib/menu-catalog";
 import MenuRecoveryGuide from "@/components/mypage/MenuRecoveryGuide";
+import type { CSSProperties } from "react";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import { EditIcon } from "@/app/components/ui/edit-icon";
 import { Eye, Globe } from "@/app/components/ui/site-icon";
@@ -21,13 +21,12 @@ import { redirect } from "next/navigation";
 
 import Footer from "@/app/components/layout/Footer";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
-import AccountDeletionPanel from "@/components/mypage/AccountDeletionPanel";
 import AiCreditRechargePanel from "@/components/mypage/AiCreditRechargePanel";
-import ContactProfileEditor from "@/components/mypage/ContactProfileEditor";
-import ProfileImageEditor from "@/components/mypage/ProfileImageEditor";
+import AccountInfoSection from "@/components/mypage/AccountInfoSection";
 import { getAccountAvatarUrl } from "@/lib/account-profile";
-import MarketingConsentSettings from "@/components/mypage/MarketingConsentSettings";
 import BillingHistoryPanel, { type BillingHistoryEntry } from "@/components/mypage/BillingHistoryPanel";
+import { AmNotice } from "@/components/renewal";
+import { AmBalance, AmPill, AmScope, AmSectionTitle, AmSegTabs } from "@/components/renewal/account";
 import NotificationHistorySection, { type MypageNotificationEvent } from "@/components/mypage/NotificationHistorySection";
 import PaymentDetailModal from "@/components/mypage/PaymentDetailModal";
 import MenuQrDownloadModal from "@/components/mypage/MenuQrDownloadModal";
@@ -46,6 +45,7 @@ import {
   normalizeInquiryStatus,
   type InquirySectionInquiry,
 } from "@/components/mypage/InquirySection";
+import { InquiryCreateDialog } from "@/components/mypage/InquiryDialogs";
 import { isDeletedAccountStatus } from "@/lib/account-status";
 import { maskBusinessRegistrationNumber } from "@/lib/business-verification";
 import { getPublicMenuPath } from "@/lib/menu-url";
@@ -78,7 +78,7 @@ import { isYearlyRefundConfirmQaEnabled } from "@/lib/yearly-refund-confirm-qa";
 import { isRestoreSubscriptionQaEnabled } from "@/lib/restore-subscription-qa";
 import { NavigationTabs } from "@/app/components/ui/navigation-tabs";
 import { EmptyState } from "@/app/components/ui/empty-state";
-import { PanelsTopLeft, Coins } from "@/app/components/ui/site-icon";
+import { PanelsTopLeft } from "@/app/components/ui/site-icon";
 import { Badge } from "@/app/components/ui/badge";
 
 type SearchParams = Promise<{
@@ -93,6 +93,7 @@ type SearchParams = Promise<{
   inquiryStatus?: string | string[];
   subscriptionId?: string | string[];
   modal?: string | string[];
+  compose?: string | string[];
 }>;
 
 export const dynamic = "force-dynamic";
@@ -1264,7 +1265,7 @@ async function getServiceEntitlementsForMenuSites(
 }
 
 export default async function MyPage({ searchParams }: { searchParams: SearchParams }) {
-  const { tab, menuTab, billingTab, billingQuery, error, message, inquiryPage, inquiryQuery, inquiryStatus, subscriptionId, modal } = await searchParams;
+  const { tab, menuTab, billingTab, billingQuery, error, message, inquiryPage, inquiryQuery, inquiryStatus, subscriptionId, modal, compose } = await searchParams;
   const yearlyRefundConfirmEnabled = isYearlyRefundConfirmQaEnabled();
   const restoreSubscriptionQaEnabled = isRestoreSubscriptionQaEnabled();
   const activeTab = getActiveTab(tab);
@@ -1332,13 +1333,12 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
     .filter(Boolean);
   const shouldLoadMenuConnections = activeTab === "menus" && sites.length > 0;
   const shouldLoadServiceEntitlements = activeTab === "menus" || activeTab === "payments";
-  const shouldLoadAiCreditBalance = activeTab === "menus"
-    || (activeTab === "payments" && activeBillingTab === "ai-credits");
-  const shouldLoadBusinessProfiles = activeTab === "menus" || activeTab === "payments" || activeTab === "account";
+  // The sidebar account summary (name, AI credits, staff count) shows on every tab since 2026-12-04.
+  const shouldLoadAiCreditBalance = true;
+  const shouldLoadBusinessProfiles = true;
   const shouldLoadContactProfile = activeTab === "account";
   const shouldLoadBusinessSubscriptions = activeTab === "menus" || activeTab === "payments" || activeTab === "account";
-  const shouldLoadAccountStaffCount = activeTab === "menus"
-    && isStaffManagementAvailable()
+  const shouldLoadAccountStaffCount = isStaffManagementAvailable()
     && !menuSitesError
     && menuSiteIds.length > 0;
   const adminSupabase = createAdminClient();
@@ -1581,6 +1581,14 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   }
 
   const inquiryTotalPages = Math.max(1, Math.ceil(inquiryTotalCount / inquiryPageSize));
+  const inquiryReturnPath = `/mypage?${new URLSearchParams({
+    tab: "inquiries",
+    ...(activeInquiryPage > 1 ? { inquiryPage: String(activeInquiryPage) } : {}),
+    ...(activeInquiryQuery ? { inquiryQuery: activeInquiryQuery } : {}),
+    ...(activeInquiryStatus !== "all" ? { inquiryStatus: activeInquiryStatus } : {}),
+  }).toString()}`;
+  // "1:1 문의" links land here through /mypage/inquiries with compose=1 and open the form at once.
+  const openInquiryComposer = (Array.isArray(compose) ? compose[0] : compose) === "1";
   const businessProfile = businessProfilesError ? null : ((businessProfiles ?? [])[0] as BusinessProfile | undefined ?? null);
   const businessProfileById = new Map<string, BusinessProfile>();
   const entitlementByMenuSiteId = new Map<string, ServiceEntitlement>();
@@ -2452,7 +2460,14 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   const totalMenuCardCount = activeMenuCardCount + holdingMenuCards.length;
   const canShowOwnerCommerce = !isStaffOnlyAccount;
   const activeNavigationKey: MypageNavigationKey = activeTab;
-  const accountStaffCount = activeTab === "menus" && canShowOwnerCommerce && isStaffManagementAvailable() && !menuSitesError
+  const billingTabs = (
+    <AmSegTabs label="구독/결제 내역 탭" items={[
+      { label: "결제내역", href: "/mypage?tab=payments&billingTab=history", active: activeBillingTab === "history", disabledReason: canShowOwnerCommerce ? undefined : "구독과 결제 내역은 사장 계정에서 관리합니다." },
+      { label: "AI 크레딧", href: "/mypage?tab=payments&billingTab=ai-credits", active: activeBillingTab === "ai-credits", disabledReason: canShowOwnerCommerce ? undefined : "AI 충전·사용내역은 사장 계정에서 관리합니다." },
+      { label: "알림톡", href: "/mypage?tab=payments&billingTab=alimtalk", active: activeBillingTab === "alimtalk" },
+    ]} />
+  );
+  const accountStaffCount = canShowOwnerCommerce && isStaffManagementAvailable() && !menuSitesError
     ? menuSiteIds.length === 0
       ? 0
       : accountStaffMembershipsResult?.data
@@ -2556,9 +2571,9 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
         message={mypageNotice}
         tone={messageCode === "staff-invitation-accepted" ? "success" : "warning"}
       />
-      <main className="site-management-scope site-account-page site-page-spacing-compact min-h-screen bg-white text-zinc-950" data-page-canvas={activeTab === "menus" ? "muted" : undefined}>
+      <main className="site-management-scope site-account-page site-page-spacing-compact min-h-screen bg-white text-zinc-950" data-page-canvas={activeTab === "menus" || activeTab === "payments" || activeTab === "inquiries" || activeTab === "notifications" || activeTab === "favorites" || activeTab === "account" ? "muted" : undefined}>
         <AccountPageContent sidebar={<>
-            {activeTab === "menus" ? (
+            {(
               <MypageAccountCard
                 userId={user.id}
                 avatarUrl={getAccountAvatarUrl(user.id, user.user_metadata)}
@@ -2568,15 +2583,15 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                 aiCredits={canShowOwnerCommerce ? accountAiCreditBalance?.totalRemainingCredits : undefined}
                 staffCount={accountStaffCount}
               />
-            ) : null}
+            )}
             <MypageNavigation
               active={activeNavigationKey}
               totalMenuCount={totalMenuCardCount}
               canShowOwnerCommerce={canShowOwnerCommerce}
               unreadNotificationCount={unreadNotificationCount}
             />
-            {activeTab === "menus" ? <MypageSignOut /> : null}
-          </>} title={pageTitle}>
+            <MypageSignOut />
+          </>} title={pageTitle} actions={activeTab === "inquiries" ? <InquiryCreateDialog returnTo={inquiryReturnPath} defaultOpen={openInquiryComposer} /> : undefined}>
             {activeTab === "menus" ? (
               <section id="my-menus" className="site-stack-group scroll-mt-28">
                 <MenuCardList key={activeMenuTab} allowVisibilityFilter={activeMenuTab === "active"}
@@ -2605,25 +2620,23 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
             ) : null}
 
             {activeTab === "payments" ? (
-              <section id="payment-history" className="site-stack-group">
-                <NavigationTabs purpose="page" label="구독/결제 내역 탭" items={[
-                  { label: "결제내역", href: "/mypage?tab=payments&billingTab=history", active: activeBillingTab === "history", disabledReason: canShowOwnerCommerce ? undefined : "구독과 결제 내역은 사장 계정에서 관리합니다." },
-                  { label: "AI 충전/사용내역", href: "/mypage?tab=payments&billingTab=ai-credits", active: activeBillingTab === "ai-credits", disabledReason: canShowOwnerCommerce ? undefined : "AI 충전·사용내역은 사장 계정에서 관리합니다." },
-                  { label: "알림톡 충전/사용내역", href: "/mypage?tab=payments&billingTab=alimtalk", active: activeBillingTab === "alimtalk" },
-                ]} />
+              <section id="payment-history">
+                <AmScope>
+                {activeBillingTab === "history" ? null : billingTabs}
 
                 {activeBillingTab === "alimtalk" ? <AccountAlimtalkSection /> : null}
 
                 {paymentsErrors.length > 0 ? (
-                  <ContentPanel surface="notice" density="compact">
+                  <AmNotice tone="warning">
                     {Array.from(new Set(paymentsErrors)).map((paymentsError) => (
-                      <p key={paymentsError} className="type-body-sm">{paymentsError}</p>
+                      <p key={paymentsError}>{paymentsError}</p>
                     ))}
-                  </ContentPanel>
+                  </AmNotice>
                 ) : null}
 
                 {activeBillingTab === "history" ? (
                   <BillingHistoryPanel
+                    tabs={billingTabs}
                     key={requestedBillingQuery}
                     initialQuery={requestedBillingQuery}
                     entries={billingHistoryEntries}
@@ -2974,28 +2987,27 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                     accountSummaryOnly
                   />
                 ) : (
-                  <ContentPanel as="article">
-                    <h3 className="type-item-title text-zinc-950">보유 AI 크레딧 0개</h3>
-                    <p className="type-body text-zinc-600">
-                      충전한 AI 크레딧은 내 계정의 모든 메뉴판에서 사용할 수 있습니다.
-                    </p>
-                  </ContentPanel>
+                  <section className="am-card">
+                    <AmBalance label="보유 AI 크레딧" value="0" unit="개" />
+                    <p className="am-fine">충전한 AI 크레딧은 내 계정의 모든 메뉴판에서 사용할 수 있습니다.</p>
+                  </section>
                 )}
-                <section className="site-stack-group">
-                  <div className="site-content-heading-row">
-                    <div className="site-stack-title">
-                      <h3 className="type-subsection-title">AI 크레딧 충전/사용 내역</h3>
-                      <p className="type-body-sm text-amber-700">
-                        AI 크레딧은 계정 공용으로 충전되며, 지급 후 단순 변심에 따른 취소/환불이 제한됩니다. 중복 결제 또는 미지급 건은 고객지원으로 문의해주세요.
-                      </p>
-                    </div>
+                <section className="am-card" data-flush="" aria-labelledby="ai-credit-history-title">
+                  <div className="am-row-between am-card-bar">
+                    <AmSectionTitle id="ai-credit-history-title">
+                      <span className="sr-only">AI 크레딧 충전/사용 내역</span><span aria-hidden="true">충전·사용 내역</span>
+                      <InfoTooltip label="AI 크레딧 환불 안내"><p>AI 크레딧은 계정 공용으로 충전되며, 지급 후 단순 변심에 따른 취소/환불이 제한됩니다. 중복 결제 또는 미지급 건은 고객지원으로 문의해주세요.</p></InfoTooltip>
+                    </AmSectionTitle>
                     {aiCreditTransactions.length > displayedAiCreditTransactions.length ? (
-                      <p className="type-body-sm text-zinc-600">최근 {displayedAiCreditTransactions.length.toLocaleString("ko-KR")}건 표시</p>
+                      <span className="am-count">최근 {displayedAiCreditTransactions.length.toLocaleString("ko-KR")}건 표시</span>
                     ) : null}
                   </div>
 
                   {displayedAiCreditTransactions.length > 0 ? (
-                    <div>
+                    <div className="am-rows" style={{ "--am-rows-columns": "minmax(0, 1.6fr) 190px 96px 80px 96px 150px" } as CSSProperties}>
+                      <div className="am-rows-head" aria-hidden="true">
+                        <span>내용</span><span>일시</span><span data-align="end">결제금액</span><span data-align="end">크레딧</span><span data-align="end">사용 후 잔여</span><span />
+                      </div>
                       {displayedAiCreditTransactions.map((transaction) => {
                         const isPurchase = transaction.transaction_type === "purchase";
                         const product = isPurchase ? getAiCreditPack(transaction.product_key) : null;
@@ -3013,29 +3025,19 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                         const creditAmountLabel = `${creditAmount > 0 ? "+" : ""}${creditAmount.toLocaleString("ko-KR")}개`;
 
                         return (
-                          <article key={transaction.id ?? `${transaction.transaction_type}-${transaction.created_at}`} className="site-data-row site-stack-group">
-                            <div className="site-content-heading-row">
-                              <div className="site-stack-copy min-w-0">
-                                <h4 className="type-item-title text-zinc-950">{transactionName}</h4>
-                                <p className="type-body-sm text-zinc-600">
-                                  {formatDateTime(transaction.created_at)}
-                                  {menuSite?.name ? ` · ${menuSite.name}` : " · 계정 공용"}
-                                </p>
-                                {isPurchase && paymentId ? (
-                                  <p className="type-caption text-zinc-600">결제번호 {maskPaymentId(paymentId)}</p>
-                                ) : null}
-                              </div>
-                              <div className="site-stack-copy text-left md:text-right">
-                                {isPurchase ? <p className="type-body text-zinc-950">{product ? formatKrw(product.amount) : "-"}</p> : null}
-                                <p className={`type-body ${creditAmount < 0 ? "text-zinc-700" : "text-emerald-700"}`}>{creditAmountLabel}</p>
-                                <p className="type-body-sm text-zinc-600">
-                                  사용 후 잔여 {typeof transaction.balance_after === "number" ? `${transaction.balance_after.toLocaleString("ko-KR")}개` : "-"}
-                                </p>
-                                {isPurchase ? (
-                                  <div className="site-action-row" data-distribution="end">
-                                    <Badge>
-                                      {getPaymentStatusLabel(paymentStatus)}
-                                    </Badge>
+                          <article key={transaction.id ?? `${transaction.transaction_type}-${transaction.created_at}`} className="am-rows-item">
+                            <div className="am-two" data-cell="wide">
+                              <b>{transactionName}</b>
+                              <span>{menuSite?.name ?? "계정 공용"}{isPurchase && paymentId ? ` · 결제번호 ${maskPaymentId(paymentId)}` : ""}</span>
+                            </div>
+                            <span className="am-date" data-cell="wide">{formatDateTime(transaction.created_at)}</span>
+                            <span className="am-num" data-align="end" data-cell="hide-narrow">{isPurchase ? (product ? formatKrw(product.amount) : "-") : ""}</span>
+                            <span className={`am-num ${creditAmount < 0 ? "am-minus" : "am-plus"}`} data-align="end">{creditAmountLabel}</span>
+                            <span className="am-num" data-align="end" data-label="사용 후 잔여">{typeof transaction.balance_after === "number" ? `${transaction.balance_after.toLocaleString("ko-KR")}개` : "-"}</span>
+                            <div className="am-row-actions">
+                              {isPurchase ? (
+                                <>
+                                  <AmPill tone={getPaymentStatusTone(paymentStatus)}>{getPaymentStatusLabel(paymentStatus)}</AmPill>
                                   <PaymentDetailModal
                                     productName={transactionName}
                                     statusLabel={getPaymentStatusLabel(paymentStatus)}
@@ -3048,20 +3050,23 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                                     menuName={null}
                                     isAiCreditPurchase
                                   />
-                                  </div>
-                                ) : null}
-                              </div>
+                                </>
+                              ) : null}
                             </div>
                           </article>
                         );
                       })}
                     </div>
                   ) : (
-                    <EmptyState headingLevel={4} icon={<Coins />} title="아직 AI 크레딧 내역이 없습니다" description={<>AI 크레딧을 지급받거나 충전·사용하면 이곳에 기록됩니다.</>} />
+                    <div className="am-blank">
+                      <b>아직 AI 크레딧 내역이 없습니다</b>
+                      <span>AI 크레딧을 지급받거나 충전·사용하면 이곳에 기록됩니다.</span>
+                    </div>
                   )}
                 </section>
                   </>
                 ) : null}
+                </AmScope>
               </section>
             ) : null}
 
@@ -3069,22 +3074,16 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
 
             {activeTab === "inquiries" ? (
               <section id="inquiry-history" className="scroll-mt-28">
-                <InquirySection showIntro={false}
+                <InquirySection
                   inquiries={inquiries}
                   activeInquiryPage={activeInquiryPage}
                   inquiryTotalPages={inquiryTotalPages}
                   inquiryTotalCount={inquiryTotalCount}
-                  inquiryFrom={inquiryFrom}
                   noticeMessage={getInquiryNoticeMessage(message)}
                   errorMessage={getInquiryErrorMessage(error)}
                   inquiriesErrorMessage={inquiriesErrorMessage}
                   paginationBasePath="/mypage?tab=inquiries"
-                  returnToPath={`/mypage?${new URLSearchParams({
-                    tab: "inquiries",
-                    ...(activeInquiryPage > 1 ? { inquiryPage: String(activeInquiryPage) } : {}),
-                    ...(activeInquiryQuery ? { inquiryQuery: activeInquiryQuery } : {}),
-                    ...(activeInquiryStatus !== "all" ? { inquiryStatus: activeInquiryStatus } : {}),
-                  }).toString()}`}
+                  returnToPath={inquiryReturnPath}
                   inquiryQuery={activeInquiryQuery}
                   inquiryStatus={activeInquiryStatus}
                 />
@@ -3096,113 +3095,36 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
             ) : null}
 
             {activeTab === "account" ? (
-            <section id="account-info" className="site-stack-group">
-              <div className="site-content-heading-row">
-                <div>
-                  <h2 className="type-section-title">로그인 및 가입 정보</h2>
-                </div>
-                <Link
-                  href="/forgot-password"
-                  className="site-button site-button-outline inline-flex items-center justify-center"
-                >
-                  비밀번호 재설정
-                </Link>
-              </div>
-
-              <div className="site-stack-group">
-                <ContentPanel><ProfileImageEditor userId={user.id} name={businessProfile?.business_name || displayName} email={user.email} imageUrl={getAccountAvatarUrl(user.id, user.user_metadata)} /></ContentPanel>
-                <ContentPanel><DetailGrid><DetailField label={<>로그인 이메일</>}>{user.email ?? "이메일 정보 없음"}</DetailField>
-<DetailField label={<>가입 방식</>}>{getProviderLabel(primaryProvider)}</DetailField>
-<DetailField label={<>연결된 소셜 계정</>}><span className="site-action-row">
-                      {connectedAccounts.map((provider) => (
-                        <Badge key={provider} >
-                          {getProviderLabel(provider)}
-                        </Badge>
-                      ))}
-                    </span></DetailField>
-<DetailField label={<>가입일</>}>{formatDate(user.created_at ?? null)}</DetailField>
-<DetailField label={<>최근 로그인일</>}>{formatDate(user.last_sign_in_at ?? null)}</DetailField>
-<DetailField label={<>이름 또는 매장명</>}>
-                      {displayName || "아직 등록된 업체 정보가 없습니다."}
-                    </DetailField>
-<DetailField label={<>사용자 ID</>} full>{user.id}</DetailField></DetailGrid></ContentPanel>
-                <ContentPanel>
-                  <div className="site-content-heading-row">
-                    <div className="site-stack-title">
-                      <h3 className="type-content-title text-zinc-950">
-                        {businessProfile?.business_name || "아직 인증된 사업자 정보가 없습니다."}
-                      </h3>
-                      <p className="type-footnote text-zinc-600">
-                        사업자 인증 정보는 결제 및 서비스 이용 기준 정보로 사용됩니다. 변경이 필요한 경우 고객지원으로 문의해주세요.
-                      </p>
-                    </div>
-                    <Link
-                      href="/mypage?tab=inquiries"
-                      className="site-button site-button-outline inline-flex items-center justify-center"
-                    >
-                      고객지원 문의
-                    </Link>
-                  </div>
-
-                  {businessProfile ? (
-                    <DetailGrid><DetailField label={<>대표자명</>}>{businessProfile.representative_name ?? "-"}</DetailField>
-<DetailField label={<>사업자등록번호</>}>
-                          {businessProfile.business_registration_number ? maskBusinessRegistrationNumber(businessProfile.business_registration_number) : "-"}
-                        </DetailField>
-<DetailField label={<>사업자 상태</>}>{businessProfile.business_status ?? "-"}</DetailField>
-<DetailField label={<>과세 유형</>}>{businessProfile.tax_type ?? "-"}</DetailField>
-<DetailField label={<>인증 상태</>}>{businessProfile.verification_status === "verified" ? "인증 완료" : businessProfile.verification_status ?? "-"}</DetailField>
-<DetailField label={<>인증일</>}>{formatDate(businessProfile.last_verified_at ?? businessProfile.verified_at)}</DetailField></DetailGrid>
-                  ) : (
-                    <p className="type-body text-zinc-600">
-                      사업자 월결제/연결제를 이용하려면 /apply/basic에서 사업자 인증을 먼저 진행해주세요.
-                    </p>
-                  )}
-
-                  {businessProfilesError && (
-                    <p className="type-body-sm text-amber-700">
-                      사업자 정보 테이블이 아직 적용되지 않았거나 조회 권한이 없습니다.
-                    </p>
-                  )}
-                </ContentPanel>
-                <ContentPanel>
-                  <div className="site-content-heading-row">
-                    <div className="site-stack-title">
-                      <h3 className="type-content-title text-zinc-950">서비스 안내 및 문의 수신 정보</h3>
-                      <p className="type-footnote text-zinc-600">
-                        문의 답변과 서비스 안내는 담당자 정보 기준으로 전달됩니다.
-                      </p>
-                    </div>
-                    <ContactProfileEditor
-                      contactName={contactName}
-                      contactPhone={contactPhone}
-                      notificationEmail={notificationEmail}
-                    />
-                  </div>
-                  <DetailGrid columns={3}><DetailField label={<>담당자명</>}>{contactName || "등록된 담당자명 없음"}</DetailField>
-<DetailField label={<>담당자 연락처</>}>{contactPhone || "등록된 연락처 없음"}</DetailField>
-<DetailField label={<>문의/알림 수신 이메일</>}>{notificationEmail || "이메일 정보 없음"}</DetailField></DetailGrid>
-                  {contactProfileError && !isMissingOptionalMypageRelation(contactProfileError) ? (
-                    <p className="type-body-sm text-amber-700">
-                      담당자 정보 조회에 실패했습니다. 저장된 정보가 보이지 않으면 잠시 후 다시 시도해주세요.
-                    </p>
-                  ) : (
-                    <p className="type-body-sm text-zinc-600">
-                      사업자 인증 정보는 읽기 전용이며, 담당자 정보만 직접 등록하거나 수정할 수 있습니다.
-                    </p>
-                  )}
-                </ContentPanel>
-                <MarketingConsentSettings
-                  initialAccepted={marketingAccepted}
-                  consentedAt={marketingConsentedAt}
-                  withdrawnAt={marketingWithdrawnAt}
-                />
-                <AccountDeletionPanel
-                  hasActiveBusinessSubscription={hasActiveBusinessSubscriptionForDeletion}
-                  hasAnyMenuSite={sites.length > 0}
-                />
-              </div>
-            </section>
+              <AccountInfoSection
+                userId={user.id}
+                name={businessProfile?.business_name || displayName}
+                email={user.email ?? null}
+                avatarUrl={getAccountAvatarUrl(user.id, user.user_metadata)}
+                providerLabel={getProviderLabel(primaryProvider)}
+                linkedProviderLabels={connectedAccounts.filter((provider) => provider !== primaryProvider).map(getProviderLabel)}
+                canLinkKakao={!connectedAccounts.includes("kakao")}
+                createdAt={formatDate(user.created_at ?? null)}
+                lastSignInAt={formatDate(user.last_sign_in_at ?? null)}
+                business={businessProfile ? {
+                  businessName: businessProfile.business_name ?? "-",
+                  representativeName: businessProfile.representative_name ?? "-",
+                  registrationNumber: businessProfile.business_registration_number ? maskBusinessRegistrationNumber(businessProfile.business_registration_number) : "-",
+                  businessStatus: businessProfile.business_status ?? "-",
+                  taxType: businessProfile.tax_type ?? "-",
+                  verified: businessProfile.verification_status === "verified",
+                  verificationLabel: businessProfile.verification_status === "verified" ? "인증 완료" : businessProfile.verification_status ?? "인증 전",
+                  verifiedAt: formatDate(businessProfile.last_verified_at ?? businessProfile.verified_at),
+                } : null}
+                businessError={Boolean(businessProfilesError)}
+                contact={{
+                  name: contactName,
+                  phone: contactPhone,
+                  email: notificationEmail,
+                  loadFailed: Boolean(contactProfileError && !isMissingOptionalMypageRelation(contactProfileError)),
+                }}
+                marketing={{ accepted: marketingAccepted, consentedAt: marketingConsentedAt, withdrawnAt: marketingWithdrawnAt }}
+                deletion={{ hasActiveBusinessSubscription: hasActiveBusinessSubscriptionForDeletion, hasAnyMenuSite: sites.length > 0 }}
+              />
             ) : null}
           </AccountPageContent>
       </main>

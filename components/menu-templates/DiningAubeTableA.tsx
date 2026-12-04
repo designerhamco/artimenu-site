@@ -31,6 +31,7 @@ import {
   normalizeAubeTableCoverBackgroundOpacity,
   normalizeAubeTableLayoutColumns,
   normalizeAubeTableTextAlignment,
+  planAubeTablePageBlocks,
   shouldShowAubeTableCourseItemImages,
   shouldUseAubeTableCoverLogo,
   sortAubeTablePages,
@@ -49,6 +50,7 @@ import { getMenuImageRadius } from "./shared/menu-image-radius";
 import { CafeMenuImageLightbox } from "./CafeDesignA";
 import { useDefaultAlbum, useDefaultDesign, useDefaultDesignLogoImage } from "./defaults/DefaultDesignScope";
 import type { CafeMenuImagePreview } from "./shared/cafe-template-types";
+import { getMenuItemBadgeLabel } from "@/lib/menu-badges";
 import { DINING_PREVIEW_REQUEST, DINING_PREVIEW_SELECT, DINING_PREVIEW_STATE } from "@/lib/dining-preview";
 
 type OpenItemImage = (preview: CafeMenuImagePreview, trigger: HTMLElement) => void;
@@ -128,6 +130,11 @@ const AUBE_TABLE_COURSE_REVEAL_HEADING = {
   },
 };
 
+const AUBE_TABLE_COURSE_REVEAL_RULE = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.84, ease: [0.25, 0.1, 0.25, 1] as const } },
+};
+
 const AUBE_TABLE_COURSE_REVEAL_ITEMS = {
   hidden: { opacity: 0, y: 22 },
   visible: {
@@ -171,6 +178,8 @@ function MenuItemRow({
   const album = useDefaultAlbum();
   const options = !showPrice || item.price_visible === false ? [] : getPriceOptions(item, priceOptions, locale);
   const price = !showPrice || item.price_visible === false ? "" : options.length ? options.map(option => option.text).join(" · ") : formatMenuPrice(item);
+  // 텍스트칩 (2026-12-04): the badge saved in the editor sits beside the menu name; built-in labels follow the language.
+  const badge = getMenuItemBadgeLabel(item, locale);
   return (
     <article className="aube-table-item" data-aube-table-item="" data-cafe-a-sold-out={item.is_sold_out ? "true" : undefined}>
       {showImage && item.image_url ? <button type="button" className="aube-table-image-trigger" aria-label={t("{0} 이미지 크게 보기", item.name)}
@@ -179,7 +188,7 @@ function MenuItemRow({
       </button> : null}
       <div className="aube-table-item-copy" data-price-options={options.length && price ? "true" : undefined}>
         <div className="aube-table-item-heading" data-has-price={price ? "true" : "false"} data-price-options={options.length && price ? "true" : undefined}>
-          <h3><ScriptAwareText text={item.name} /></h3>
+          <h3>{badge ? <span className="aube-table-item-name"><ScriptAwareText text={item.name} /></span> : <ScriptAwareText text={item.name} />}{badge ? <span className="aube-table-item-badge" data-aube-table-item-badge=""><ScriptAwareText text={badge} /></span> : null}</h3>
           <div className="aube-table-item-purchase">
             {price && album ? <div className="aube-table-item-price aube-table-album-prices">
               {(options.length ? options : [{ id: item.id, text: price }]).map(option => <div className="aube-table-album-price-row" key={option.id}>
@@ -190,7 +199,8 @@ function MenuItemRow({
               {index > 0 ? <span className="aube-table-option-separator"><ScriptAwareText text=" · " /></span> : null}
               <span className="aube-table-option-price"><ScriptAwareText text={option.text} /></span>
             </span>) : <ScriptAwareText text={price} />}</p> : null}
-            {!item.is_sold_out ? <MenuOrderAddButton itemId={item.id} itemName={item.name} /> : null}
+            {/* Inside a priced 코스 the course is what gets ordered, so its menus carry no cart. */}
+            {showPrice && !item.is_sold_out ? <MenuOrderAddButton itemId={item.id} itemName={item.name} /> : null}
           </div>
         </div>
         {item.set_name ? <p className="aube-table-item-secondary"><ScriptAwareText text={item.set_name} /></p> : null}
@@ -201,13 +211,19 @@ function MenuItemRow({
   );
 }
 
-function CourseBlock({ course, priceOptions, onOpenImage }: { course: CourseWithItems; priceOptions: PublicMenuItemPriceOption[]; onOpenImage: OpenItemImage }) {
+function CourseBlock({ course, priceOptions, onOpenImage, pageColumns = 1, plan }: { course: CourseWithItems; priceOptions: PublicMenuItemPriceOption[]; onOpenImage: OpenItemImage; pageColumns?: 1 | 2; plan?: ReturnType<typeof planAubeTablePageBlocks>[number] }) {
   const t = useMenuText();
+  const album = useDefaultAlbum();
   const showItemImages = shouldShowAubeTableCourseItemImages(course);
+  // A priced 코스 on a 2-column page reads down, then across: two real columns, so lines between menus and the
+  // rule between the columns know where each column starts and ends. Phones stack the two halves in order.
+  const split = pageColumns === 2 && !showItemImages && !album && course.items.length > 1;
+  const half = Math.ceil(course.items.length / 2);
+  const renderItem = (item: CourseWithItems["items"][number]) => <MenuItemRow key={item.id} item={item} priceOptions={priceOptions} showImage={showItemImages} showPrice={showItemImages} onOpenImage={onOpenImage} />;
 
   return (
-    <motion.section className="aube-table-course" data-aube-table-course="" data-course-priced={!showItemImages ? "true" : "false"} variants={AUBE_TABLE_COURSE_REVEAL_GROUP}>
-      <motion.div variants={AUBE_TABLE_COURSE_REVEAL_HEADING}>
+    <motion.section className="aube-table-course" data-aube-table-course="" data-course-priced={!showItemImages ? "true" : "false"} data-grid-column={plan?.column ?? undefined} data-divider-before={plan?.dividerBefore ? (plan.rowBoundary ? "row" : "stacked") : undefined} variants={AUBE_TABLE_COURSE_REVEAL_GROUP}>
+      <motion.div className="aube-table-course-heading" variants={AUBE_TABLE_COURSE_REVEAL_HEADING}>
         <header className="aube-table-course-header">
           <div className="aube-table-course-title">
             <h2><ScriptAwareText text={course.name} /></h2>
@@ -225,18 +241,14 @@ function CourseBlock({ course, priceOptions, onOpenImage }: { course: CourseWith
           <p className="aube-table-course-price-description"><ScriptAwareText text={course.course_price_description} /></p>
         ) : null}
       </motion.div>
-      <motion.div className="aube-table-course-items" variants={AUBE_TABLE_COURSE_REVEAL_ITEMS}>
-        {course.items.map((item) => (
-          <MenuItemRow
-            key={item.id}
-            item={item}
-            priceOptions={priceOptions}
-            showImage={showItemImages}
-            showPrice={showItemImages}
-            onOpenImage={onOpenImage}
-          />
-        ))}
+      <motion.div className="aube-table-course-items" data-split={split ? "true" : undefined} variants={AUBE_TABLE_COURSE_REVEAL_ITEMS}>
+        {split ? <>
+          <div className="aube-table-course-column">{course.items.slice(0, half).map(renderItem)}</div>
+          <div className="aube-table-course-column">{course.items.slice(half).map(renderItem)}</div>
+        </> : course.items.map(renderItem)}
       </motion.div>
+      {/* 열 사이 세로선: its own element so it fades in with the course instead of showing before the text. */}
+      {plan?.columnRule ? <motion.span className="aube-table-column-rule" data-rule={plan.columnRule} aria-hidden="true" variants={AUBE_TABLE_COURSE_REVEAL_RULE} /> : null}
     </motion.section>
   );
 }
@@ -373,6 +385,7 @@ export default function DiningAubeTableA({
   const pageContent = [...courses.map(course => ({ type: "category" as const, order: course.sort_order, value: course })), ...pageWidgets.map(widget => ({ type: "widget" as const, order: widget.sortOrder, value: widget }))].sort((a, b) => a.order - b.order);
   const pageAlignment = normalizeAubeTableTextAlignment(activePage?.text_alignment);
   const pageColumns = normalizeAubeTableLayoutColumns(activePage?.layout_columns);
+  const pagePlan = planAubeTablePageBlocks(pageContent.map(block => ({ type: block.type, full: block.type === "category" && !shouldShowAubeTableCourseItemImages(block.value) })), pageColumns);
   const coverColor = normalizeAubeTableCoverBackgroundColor(data.pageSettings.multi_page_cover_background_color);
   const coverOpacity = normalizeAubeTableCoverBackgroundOpacity(data.pageSettings.multi_page_cover_background_opacity);
   const coverToolsInk = textColors.representative ?? readMenuSurfaceSettings(data.menuSite.page_settings).coverDescriptionColor ?? typographySettings.typography_roles.supporting.color ?? (defaultDesign ? "#606561" : "#FFFFFF");
@@ -592,7 +605,7 @@ export default function DiningAubeTableA({
               initial={prefersReducedMotion ? false : "hidden"}
               animate="visible"
             >
-              {pageContent.map(block => block.type === "category" ? <CourseBlock key={block.value.id} course={block.value} priceOptions={data.priceOptions} onOpenImage={openImage} /> : <section key={block.value.id} className="aube-table-widgets" data-aube-table-widgets data-dining-widget={block.value.id}><CafeAWidgetBlock widget={toCafeAWidgetPreview(block.value)} /></section>)}
+              {pageContent.map((block, index) => block.type === "category" ? <CourseBlock key={block.value.id} course={block.value} priceOptions={data.priceOptions} onOpenImage={openImage} pageColumns={pageColumns} plan={pagePlan[index]} /> : <section key={block.value.id} className="aube-table-widgets" data-aube-table-widgets data-dining-widget={block.value.id}><CafeAWidgetBlock widget={toCafeAWidgetPreview(block.value)} /></section>)}
               {directItems.length > 0 ? (
                 <motion.section className="aube-table-direct-items" data-separated={courses.length ? "true" : undefined} variants={AUBE_TABLE_COURSE_REVEAL_ITEMS}>
                   {directItems.map((item) => <MenuItemRow key={item.id} item={item} priceOptions={data.priceOptions} onOpenImage={openImage} />)}

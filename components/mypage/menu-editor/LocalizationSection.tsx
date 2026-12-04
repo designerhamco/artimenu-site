@@ -1,5 +1,6 @@
 "use client";
 
+import AmLayer from "@/components/renewal/AmLayer";
 import { AI_CREDIT_BALANCE_UPDATED_EVENT } from "@/lib/menu-editor-events";
 import MenuEditorActionBar from "./MenuEditorActionBar";
 import MenuEditorSaveFeedback from "./MenuEditorSaveFeedback";
@@ -1096,18 +1097,14 @@ function LocalizationSectionContent({
         </form>
 
         {overwriteRequest ? (
-          <div className="site-management-scope site-dialog-overlay fixed inset-0 z-50 flex items-center justify-center px-4">
-            <div role="dialog" aria-modal="true" aria-label="기존 번역 교체 확인" className="site-dialog site-dialog-panel w-full max-w-sm p-5">
-              <h3 className="type-content-title text-zinc-950">기존 번역을 AI 번역으로 바꿀까요?</h3>
-              <p className="site-dialog-description mt-3 break-keep font-bold leading-relaxed">저장 전까지 손님 메뉴판에는 반영되지 않아요.</p>
-              <div className="mt-5 flex justify-end gap-2">
-                <button type="button" onClick={() => setOverwriteRequest(null)} disabled={Boolean(pendingPartialEntityKey)} className="site-button site-button-outline">취소</button>
-                <button type="button" onClick={() => void runPartialTranslation(overwriteRequest)} disabled={Boolean(pendingPartialEntityKey)} className="site-button site-button-primary inline-flex items-center justify-center">
-                  {pendingPartialEntityKey ? <><LoadingSpinner className="h-4 w-4" />번역 중...</> : "AI 번역으로 바꾸기 · 1크레딧"}
-                </button>
-              </div>
-            </div>
-          </div>
+          <AmLayer title="기존 번역을 AI 번역으로 바꿀까요?" onClose={() => setOverwriteRequest(null)} busy={Boolean(pendingPartialEntityKey)} footer={<>
+            <button type="button" onClick={() => setOverwriteRequest(null)} disabled={Boolean(pendingPartialEntityKey)} className="am-btn">취소</button>
+            <button type="button" onClick={() => void runPartialTranslation(overwriteRequest)} disabled={Boolean(pendingPartialEntityKey)} className="am-btn am-btn-primary">
+              {pendingPartialEntityKey ? <><LoadingSpinner className="h-4 w-4" />번역 중...</> : "AI 번역으로 바꾸기 · 1크레딧"}
+            </button>
+          </>}>
+            <p className="am-dialog-text">저장 전까지 손님 메뉴판에는 반영되지 않아요.</p>
+          </AmLayer>
         ) : null}
       </div>
     );
@@ -1402,39 +1399,14 @@ function LocalizationSectionContent({
       </form>
 
       {overwriteRequest ? (
-        <div className="site-management-scope site-dialog-overlay fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div role="dialog" aria-modal="true" aria-label="기존 번역 교체 확인" className="site-dialog site-dialog-panel w-full max-w-sm p-5">
-            <h3 className="type-content-title text-zinc-950">기존 번역 내용을 AI 번역 결과로 바꿀까요?</h3>
-            <p className="site-dialog-description mt-3 break-keep font-bold leading-relaxed">
-              저장 전까지 공개 메뉴판에는 반영되지 않습니다.
-            </p>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setOverwriteRequest(null)}
-                disabled={Boolean(pendingPartialEntityKey)}
-                className="site-button site-button-outline"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={() => void runPartialTranslation(overwriteRequest)}
-                disabled={Boolean(pendingPartialEntityKey)}
-                className="site-button site-button-primary inline-flex items-center justify-center"
-              >
-                {pendingPartialEntityKey ? (
-                  <>
-                    <LoadingSpinner className="h-4 w-4" />
-                    번역 중...
-                  </>
-                ) : (
-                  "AI 번역으로 바꾸기 · 1크레딧"
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
+        <AmLayer title="기존 번역을 AI 번역으로 바꿀까요?" onClose={() => setOverwriteRequest(null)} busy={Boolean(pendingPartialEntityKey)} footer={<>
+          <button type="button" onClick={() => setOverwriteRequest(null)} disabled={Boolean(pendingPartialEntityKey)} className="am-btn">취소</button>
+          <button type="button" onClick={() => void runPartialTranslation(overwriteRequest)} disabled={Boolean(pendingPartialEntityKey)} className="am-btn am-btn-primary">
+            {pendingPartialEntityKey ? <><LoadingSpinner className="h-4 w-4" />번역 중...</> : "AI 번역으로 바꾸기 · 1크레딧"}
+          </button>
+        </>}>
+          <p className="am-dialog-text">저장 전까지 손님 메뉴판에는 반영되지 않아요.</p>
+        </AmLayer>
       ) : null}
 
     </div>

@@ -89,11 +89,6 @@
       "fda998200295f68e"
     ]
   },
-  "app/mypage/inquiries/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
   "app/mypage/menus/[menuId]/convert/page.tsx": {
     "page-shell": [
       "78f263ec03d40202"
@@ -203,37 +198,9 @@
       "78f263ec03d40202"
     ]
   },
-  "components/mypage/AccountDeletionPanel.tsx": {
-    "control-appearance": [
-      "75aaf3b5a9f46608"
-    ]
-  },
   "components/mypage/BusinessPlanConvertPanel.tsx": {
     "control-appearance": [
       "6e28b62cfc4bf8d9"
-    ]
-  },
-  "components/mypage/ContactProfileEditor.tsx": {
-    "control-appearance": [
-      "76ed7ea05189c93f",
-      "76ed7ea05189c93f",
-      "76ed7ea05189c93f"
-    ]
-  },
-  "components/mypage/InquirySection.tsx": {
-    "control-appearance": [
-      "e5a7a752a7f7b7a8",
-      "e5a7a752a7f7b7a8",
-      "44f9466790c80d7d",
-      "e5a7a752a7f7b7a8",
-      "e5a7a752a7f7b7a8",
-      "44f9466790c80d7d"
-    ]
-  },
-  "components/mypage/SubscriptionManagementModal.tsx": {
-    "control-appearance": [
-      "39fa4d3131095e0c",
-      "016517dc8923cf4c"
     ]
   },
   "components/mypage/menu-editor/AboutDraftSections.tsx": {
@@ -280,8 +247,7 @@
       "6e28b62cfc4bf8d9",
       "eff78415e2579c2c",
       "a2e498882fe0db37",
-      "5fc16f6f674adbbe",
-      "f004f94d388a65f6"
+      "5fc16f6f674adbbe"
     ]
   },
   "components/mypage/menu-editor/MenuSurfaceSettingsForm.tsx": {

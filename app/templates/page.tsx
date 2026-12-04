@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ArrowRight } from "@/app/components/ui/site-arrow";
 import SitePage from "@/components/layout/SitePage";
+import { amButtonClass } from "@/components/renewal";
+import { AmCatalogBand } from "@/components/renewal/AmCatalog";
 import TemplateGallery from "@/components/apply/TemplateGallery";
 import { normalizeCatalogService } from "@/lib/catalog-designs";
 
@@ -27,17 +30,8 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
       initialThumbnailSize={typeof query.view === "string" ? query.view : undefined}
     />
 
-    <section className="site-dark-cta site-catalog-consultation">
-      <div className="mx-auto max-w-2xl">
-        <h2 className="type-section-title">브랜드 맞춤 제작</h2>
-        <p className="type-body-lg mt-5 text-zinc-400">
-          템플릿 범위를 넘어선 별도 브랜딩과 기능이 필요하다면 커스텀 제작을 상담해 주세요.
-        </p>
-      </div>
-      <Link href="/apply/custom" className="site-button site-button-secondary site-button-lg mt-8">
-        커스텀 상담
-      </Link>
-    </section>
+    <AmCatalogBand title="원하는 디자인이 없나요?" description="브랜드에 맞춘 디자인과 기능이 필요하면 커스텀 제작을 상담해 주세요."
+      action={<Link href="/apply/custom" className={amButtonClass()}>커스텀 상담<ArrowRight size={16} aria-hidden="true" /></Link>} />
     </SitePage>
   );
 }

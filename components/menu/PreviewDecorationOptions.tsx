@@ -8,9 +8,9 @@ import PreviewColorPicker from "./PreviewColorPicker";
 import styles from "./PreviewDesignOptions.module.css";
 import optionStyles from "./MenuPreviewOptionsPanel.module.css";
 
-export default function PreviewDecorationOptions({ value, defaults, renderedDesign, album, device, disabled, savedFallback, onChange }: {
+export default function PreviewDecorationOptions({ value, defaults, renderedDesign, album, device, disabled, savedFallback, dining = false, onChange }: {
   value: PreviewDesign; defaults: PreviewDesignDefaults; renderedDesign?: PreviewRenderedDesign;
-  album: boolean; device?: MenuPreviewDevice; disabled: boolean; savedFallback: boolean;
+  album: boolean; device?: MenuPreviewDevice; disabled: boolean; savedFallback: boolean; dining?: boolean;
   onChange: (value: PreviewDesign) => void;
 }) {
   const current = value.decorations ?? { ...defaults.decorations, ...(value.hidePatternBands ? { patternBands: false } : {}) };
@@ -18,15 +18,22 @@ export default function PreviewDecorationOptions({ value, defaults, renderedDesi
     onChange({ ...value, decorations: { ...current, [key]: { ...current[key], ...patch } } });
   };
   const visible = (key: MenuDecorationLine) => current[key]?.visible ?? defaults.decorationVisibilityDefaults?.[key] ?? false;
-  const lines = MENU_DECORATION_LINES.filter(key => supportsMenuDecorationLine(key, album));
-  const editable = lines.filter(key => visible(key) && supportsMenuDecorationLine(key, album, device));
+  const lines = MENU_DECORATION_LINES.filter(key => supportsMenuDecorationLine(key, album, undefined, dining));
+  const editable = lines.filter(key => visible(key) && supportsMenuDecorationLine(key, album, device, dining));
+  const name = (key: MenuDecorationLine) => dining && key === "columnDivider" ? "열 사이 세로선" : MENU_DECORATION_NAMES[key];
   const patternVisible = current.patternBands ?? defaults.decorationVisibilityDefaults?.patternBands ?? false;
   const colorDefault = (key: MenuDecorationLine) => {
     if (key === "priceLeader" && renderedDesign?.decorationStrokes?.priceLeader?.defaultColor) return renderedDesign.decorationStrokes.priceLeader.defaultColor;
     const group = key === "itemDivider" || key === "priceLeader" ? "supporting" : "category";
     return value.textColors?.[group] ?? defaults.textColors[group] ?? renderedDesign?.nativeTextColors[group] ?? defaults.textColorDefaults[group];
   };
-  const tips: Partial<Record<MenuDecorationLine, string>> = {
+  const tips: Partial<Record<MenuDecorationLine, string>> = dining ? {
+    categorySideLine: "왼쪽 정렬 페이지에서 카테고리명 오른쪽에 긴 선으로 표시됩니다. 가운데 정렬 페이지와 코스에는 옆 선이 없습니다.",
+    categoryUnderline: "가운데 정렬 페이지와 코스는 이름 아래 짧은 선으로, 왼쪽 정렬 페이지는 카테고리 폭 전체에 표시됩니다.",
+    columnDivider: "PC·태블릿의 2열 페이지에서 두 열 사이에 표시됩니다. 코스의 두 메뉴 열 사이에도 표시됩니다.",
+    categoryDivider: "카테고리와 카테고리 사이에만 표시됩니다. 2열 페이지에서는 한 줄 아래에 긴 선으로 표시되며, 위젯 앞뒤와 마지막에는 표시하지 않습니다.",
+    priceLeader: "메뉴명과 가격이 나란히 놓인 리스트형에 표시됩니다.",
+  } : {
     columnDivider: "리스트형 PC·태블릿에서 실제로 이웃한 메뉴 열이 두 개 이상일 때 표시됩니다. 대표 영역과 메뉴 영역 사이에는 표시하지 않습니다.",
     categoryDivider: "같은 열 안에서 연속된 카테고리 사이에 표시됩니다. 위젯이나 새 열의 시작에는 표시하지 않습니다.",
     itemDivider: "같은 카테고리·같은 열의 메뉴 아이템 사이에만 표시됩니다.",
@@ -37,21 +44,21 @@ export default function PreviewDecorationOptions({ value, defaults, renderedDesi
     <fieldset data-preview-decoration-choices>
       <legend className={styles.legend}>장식 선택</legend>
       <div className={optionStyles.choices}>
-        <div className={optionStyles.choice} data-preview-pattern-bands>
+        {dining ? null : <div className={optionStyles.choice} data-preview-pattern-bands>
           <label className={optionStyles.choice}><input type="checkbox" aria-label="상·하단 패턴 띠 표시" checked={patternVisible}
             disabled={disabled || !defaults.patternBandsSupported || (!defaults.patternBandsAssetAvailable && !patternVisible)}
             onChange={event => onChange({ ...value, hidePatternBands: undefined, decorations: { ...current, patternBands: event.target.checked } })} />상·하단 패턴 띠</label>
           <InfoTooltip layer="preview" label="패턴 띠 적용 범위">{!defaults.patternBandsSupported ? "기본 좌상단 디자인은 패턴 띠를 지원하지 않습니다." : "패턴 이미지와 띠 두께는 메뉴판 관리의 디자인 설정에서 바꿀 수 있어요. 패턴 이미지를 등록한 뒤 표시할 수 있습니다."}</InfoTooltip>
-        </div>
+        </div>}
         {lines.map(key => <div key={key} className={optionStyles.choice}>
-          <label className={optionStyles.choice}><input type="checkbox" aria-label={`${MENU_DECORATION_NAMES[key]} 표시`} checked={visible(key)} disabled={disabled || !supportsMenuDecorationLine(key, album, device)} onChange={event => update(key, { visible: event.target.checked })} />{MENU_DECORATION_NAMES[key]}</label>
-          {tips[key] ? <InfoTooltip layer="preview" label={`${MENU_DECORATION_NAMES[key]} 적용 범위`}>{tips[key]}</InfoTooltip> : null}
+          <label className={optionStyles.choice}><input type="checkbox" aria-label={`${name(key)} 표시`} checked={visible(key)} disabled={disabled || !supportsMenuDecorationLine(key, album, device, dining)} onChange={event => update(key, { visible: event.target.checked })} />{name(key)}</label>
+          {tips[key] ? <InfoTooltip layer="preview" label={`${name(key)} 적용 범위`}>{tips[key]}</InfoTooltip> : null}
         </div>)}
       </div>
     </fieldset>
     <div className="site-stack-block site-content-divider" data-preview-decoration-design>
     {editable.length ? editable.map(key => {
-      const line = current[key] ?? {}, label = MENU_DECORATION_NAMES[key];
+      const line = current[key] ?? {}, label = name(key);
       const stroke = renderedDesign?.decorationStrokes?.[key];
       const width = line.width ?? stroke?.width ?? 1;
       const style = line.style ?? stroke?.style ?? (key === "priceLeader" ? "dotted" : "solid");

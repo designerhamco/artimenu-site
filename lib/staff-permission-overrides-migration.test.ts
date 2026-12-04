@@ -42,9 +42,12 @@ test("직원 역할·개별 권한 변경과 감사 기록은 하나의 service-
 });
 
 test("직원 관리 화면은 역할 프리셋과 개별 권한을 함께 제공한다", () => {
-  assert.match(staffPage, /직원별 권한/);
-  assert.match(staffPage, /개별 권한 저장/);
-  assert.match(staffPage, /결제·구독, 직원 관리, 메뉴판 보관·삭제는 사장만/);
+  // 2026-12-04 renewal: both live in one 권한 설정 dialog opened from the staff row.
+  const permissionDialog = readFileSync(new URL("../app/mypage/staff/StaffPermissionDialog.tsx", import.meta.url), "utf8");
+  assert.match(staffPage, /<StaffPermissionDialog/);
+  assert.match(permissionDialog, /이 직원의 권한/);
+  assert.match(permissionDialog, /roleChanged \? "역할 변경" : "권한 저장"/);
+  assert.match(permissionDialog, /결제·구독, 직원 관리, 메뉴판 보관·삭제는 사장만/);
   assert.match(staffPage, /permission_overrides/);
 });
 

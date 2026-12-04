@@ -23,7 +23,6 @@ const customSource = readSource("../app/custom/page.tsx");
 const mypageSource = readSource("../app/mypage/page.tsx");
 const mypageLoadingSource = readSource("../app/mypage/loading.tsx");
 const mypageErrorSource = readSource("../app/mypage/error.tsx");
-const mypageInquirySource = readSource("../app/mypage/inquiries/page.tsx");
 const mypageStaffSource = readSource("../app/mypage/staff/page.tsx");
 const mypageNewMenuSource = readSource("../app/mypage/menus/new/page.tsx");
 const mypageEditSource = readSource("../app/mypage/menus/[menuId]/edit/page.tsx");
@@ -82,7 +81,6 @@ test("마이페이지와 주요 서브페이지는 같은 사이트 여백 계�
     mypageSource,
     mypageLoadingSource,
     mypageErrorSource,
-    mypageInquirySource,
     mypageStaffSource,
     mypageNewMenuSource,
     mypageEditSource,
@@ -111,11 +109,13 @@ test("전역 여백은 최대 폭 요소 안에 중복 적용하지 않는다", 
 test("공개 신청 페이지의 검정 CTA는 지원 화면과 구분된다", () => {
   assert.doesNotMatch(faqSource, /className="site-dark-cta/);
   assert.match(applySource, /className="site-dark-cta/);
-  assert.match(templatesSource, /className="site-dark-cta/);
+  // 2026-12-04 renewal: the template list ends with the slim renewal band instead of the large dark CTA.
+  assert.match(templatesSource, /<AmCatalogBand/);
 });
 
 test("만들기 템플릿 썸네일은 공통 갤러리 외곽선만 사용한다", () => {
-  assert.match(readSource("../components/templates/CatalogDesignCard.tsx"), /className="site-template-media"/);
+  // 2026-12-04: the catalog card is the common renewal template card.
+  assert.match(readSource("../components/templates/CatalogDesignCard.tsx"), /<AmTemplateCard\b/);
   assert.doesNotMatch(templateGallerySource, /rounded-2xl border border-zinc-200 bg-zinc-100/);
 });
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { MENU_DECORATION_LINES, normalizeMenuDecorations, readMenuDecorations, menuDecorationScopeProps, supportsMenuDecorations, supportsMenuDecorationLine } from "./menu-decorations";
+import { MENU_DECORATION_LINES, nativeMenuDecorationVisible, normalizeMenuDecorations, readMenuDecorations, menuDecorationScopeProps, supportsMenuDecorations, supportsMenuDecorationLine } from "./menu-decorations";
 import { applyPreviewDesign, readPreviewDesign, serializePreviewDesign } from "./menu-preview-design";
 import { applyBasicEditorPreviewDesign } from "./basic-editor-preview-design";
 import { hasMenuColumnDivider, getMenuColumnDividerGeometry } from "./menu-column-divider";
@@ -20,7 +20,7 @@ test("absent decoration overrides emit no CSS, including every existing native t
     assert.equal(supportsMenuDecorations(key), true);
     assert.deepEqual(menuDecorationScopeProps({}, key, false, false), { attributes: {}, style: {} });
   }
-  for (const key of ["dining_aube_table_a", "dining_aube_table_b", "display_menu_a"]) assert.equal(supportsMenuDecorations(key), false);
+  assert.equal(supportsMenuDecorations("display_menu_a"), false);
   assert.equal(supportsMenuDecorations("cafe_design_a", "multi"), false);
 });
 
@@ -67,7 +67,8 @@ test("preview and final editor use the same validated full snapshot without edit
   assert.deepEqual(preview.items, source.items);
   assert.deepEqual(readMenuDecorations(applyBasicEditorPreviewDesign(saved, {}, "cafe_design_a", { decorations: {} }, false)), {});
   assert.deepEqual(readMenuDecorations(applyBasicEditorPreviewDesign(page, {}, "cafe_design_a", { pageBackground: "#123456" }, false)), readMenuDecorations(page));
-  assert.deepEqual(readMenuDecorations(applyBasicEditorPreviewDesign({}, {}, "dining_aube_table_a", draft, false)), {});
+  assert.deepEqual(readMenuDecorations(applyBasicEditorPreviewDesign({}, {}, "display_menu_a", draft, false)), {});
+  assert.deepEqual(readMenuDecorations(applyBasicEditorPreviewDesign({}, {}, "dining_aube_table_a", draft, false)), draft.decorations, "Dining saves decorations through the same design editor (2026-12-04)");
 });
 
 test("column stroke width contributes once and reserves one inset on each side", () => {
@@ -121,4 +122,24 @@ test("spaced dots apply only to edited dotted strokes, without changing saved da
   assert.equal(menuDecorationScopeProps(dotted, "cafe_design_a", false, false).attributes["data-decoration-underline-dots"], "true");
   assert.equal(menuDecorationScopeProps({ categoryUnderline: { style: "solid" } }, "cafe_design_a", false, false).attributes["data-decoration-underline-dots"], undefined);
   assert.deepEqual(dotted, before);
+});
+
+test("Dining shares the decoration data: 옆 선 and 연결선 are native, 옆 선 never reaches Basic", () => {
+  for (const key of ["dining_aube_table_a", "dining_aube_table_b"]) {
+    assert.equal(supportsMenuDecorations(key, "multi"), true);
+    assert.deepEqual(menuDecorationScopeProps({}, key, false, false), { attributes: {}, style: {} }, "no saved choice keeps the native look");
+    assert.deepEqual(MENU_DECORATION_LINES.filter(line => nativeMenuDecorationVisible(line, key, true)), ["categorySideLine", "priceLeader"]);
+  }
+  assert.equal(supportsMenuDecorationLine("categorySideLine", false), false);
+  assert.equal(supportsMenuDecorationLine("categorySideLine", false, "pc", true), true);
+  assert.equal(supportsMenuDecorationLine("columnDivider", false, "mobile", true), false);
+  assert.equal(supportsMenuDecorationLine("itemDivider", false, "pc", true), false, "Dining has no item divider");
+  assert.equal(supportsMenuDecorationLine("itemDivider", false, "pc"), true);
+  assert.equal(menuDecorationScopeProps({ itemDivider: { visible: true } }, "dining_aube_table_a", false, false).attributes["data-decoration-item"], undefined);
+  assert.equal(menuDecorationScopeProps({ categorySideLine: { visible: false } }, "cafe_design_a", false, false).attributes["data-decoration-side"], undefined);
+  const props = menuDecorationScopeProps({ categorySideLine: { visible: false }, categoryUnderline: { visible: true, width: 2, color: "#123456" }, priceLeader: { color: "#ABCDEF" } }, "dining_aube_table_a", false, false);
+  assert.equal(props.attributes["data-decoration-side"], "off");
+  assert.equal(props.attributes["data-decoration-underline"], "on");
+  assert.equal(props.attributes["data-decoration-leader-stroke"], undefined, "a colour alone keeps the native dotted leader");
+  assert.deepEqual(props.style, { "--decoration-underline-width": "2px", "--decoration-underline-color": "#123456", "--decoration-leader-color": "#ABCDEF" });
 });

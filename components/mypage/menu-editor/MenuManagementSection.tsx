@@ -1,5 +1,6 @@
 "use client";
 
+import AmLayer, { AmLayerSection } from "@/components/renewal/AmLayer";
 import { Info, Sparkles } from "@/app/components/ui/site-icon";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { AmCard, AmEditHead, AmNotice, AmTreeHeading } from "@/components/renewal";
@@ -1852,21 +1853,13 @@ function DraftDeleteConfirmButton({
         {renewal ? "삭제" : label}
       </button>
       {isConfirming && (
-        <div className="site-management-scope site-dialog-overlay fixed inset-0 z-[80] flex items-center justify-center p-4">
-          <div role="dialog" aria-modal="true" aria-label={title} className="site-dialog site-dialog-panel w-full max-w-sm p-5">
-            <p className="text-copy font-medium text-red-700">{title}</p>
-            {description && <p className="mt-2 break-keep text-copy font-medium leading-relaxed text-zinc-600">{description}</p>}
-            {disabledReason && <p className="mt-2 break-keep text-support font-medium leading-relaxed text-red-600">{disabledReason}</p>}
-            <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
-              <button type="button" onClick={onCancel} className="site-button site-button-outline">
-                취소
-              </button>
-              <SubmitButton type="button" tone="danger" disabled={Boolean(disabledReason)} onClick={onConfirm}>
-                {label} 확정
-              </SubmitButton>
-            </div>
-          </div>
-        </div>
+        <AmLayer title={title} onClose={onCancel} footer={<>
+          <button type="button" onClick={onCancel} className="am-btn">취소</button>
+          <button type="button" disabled={Boolean(disabledReason)} onClick={onConfirm} className="am-btn am-btn-danger-fill">삭제</button>
+        </>}>
+          {description && <p className="am-dialog-text">{description}</p>}
+          {disabledReason && <p className="am-error">{disabledReason}</p>}
+        </AmLayer>
       )}
     </>
   );
@@ -5570,38 +5563,14 @@ function MenuItemForm({
 
       {draftOnly && !basicEditor && cancelHelperText && <p className="break-keep text-right text-support font-medium leading-relaxed text-zinc-600">{cancelHelperText}</p>}
       {descriptionOverwritePending ? (
-        <div className="site-management-scope site-dialog-overlay fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div role="dialog" aria-modal="true" aria-label="기존 설명 교체 확인" className="site-dialog site-dialog-panel w-full max-w-sm p-5">
-            <h3 className="type-content-title text-zinc-950">기존 설명을 AI 설명으로 바꿀까요?</h3>
-            <p className="site-dialog-description mt-3 break-keep font-bold leading-relaxed">
-              {basicEditor ? "현재 입력된 설명이 AI가 작성한 설명으로 바뀝니다. 메뉴판 구성 저장 후 공개 메뉴판에 반영됩니다." : "현재 입력된 설명이 AI가 작성한 설명으로 바뀝니다. 수정 내용 반영 전까지는 저장 대상에 포함되지 않습니다."}
-            </p>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDescriptionOverwritePending(false)}
-                className="site-button site-button-outline"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={() => void runAiDescriptionGeneration()}
-                className="site-button site-button-primary inline-flex items-center justify-center"
-                disabled={isGeneratingDescription}
-              >
-                {isGeneratingDescription ? (
-                  <>
-                    <LoadingSpinner className="h-4 w-4" />
-                    작성 중...
-                  </>
-                ) : (
-                  "AI 설명으로 바꾸기 · 1크레딧"
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
+        <AmLayer title="기존 설명을 AI 설명으로 바꿀까요?" onClose={() => setDescriptionOverwritePending(false)} busy={isGeneratingDescription} footer={<>
+          <button type="button" onClick={() => setDescriptionOverwritePending(false)} className="am-btn">취소</button>
+          <button type="button" onClick={() => void runAiDescriptionGeneration()} className="am-btn am-btn-primary" disabled={isGeneratingDescription}>
+            {isGeneratingDescription ? <><LoadingSpinner className="h-4 w-4" />작성 중...</> : "AI 설명으로 바꾸기 · 1크레딧"}
+          </button>
+        </>}>
+          <p className="am-dialog-text">{basicEditor ? "지금 설명이 AI가 쓴 설명으로 바뀌어요. 저장해야 손님 메뉴판에 반영돼요." : "현재 입력된 설명이 AI가 작성한 설명으로 바뀝니다. 수정 내용 반영 전까지는 저장 대상에 포함되지 않습니다."}</p>
+        </AmLayer>
       ) : null}
     </div>
   );
@@ -11092,260 +11061,109 @@ export default function MenuManagementSection({
           </form>
         </div>
         {isMenuCleanupOpen && (
-          <div className="site-management-scope site-dialog-overlay fixed inset-0 z-[80] flex items-center justify-center p-4">
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="menu-cleanup-title"
-              className="site-dialog site-dialog-panel max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6"
-            >
-              <h2 id="menu-cleanup-title" className="type-content-title break-keep text-zinc-950">
-                AI 메뉴 정리 · 3크레딧
-              </h2>
-              <p className="site-dialog-description mt-3 break-keep font-bold leading-relaxed">
-                메뉴 이름, 가격, 설명을 자유롭게 붙여넣으면 AI가 카테고리와 메뉴 아이템으로 정리합니다.
-              </p>
-              <p className="mt-2 break-keep type-footnote text-zinc-600">
-                AI 결과물은 참고용 초안입니다. 공개 전 실제 메뉴 정보와 일치하는지 직접 확인하고, 주민등록번호, 카드번호, 계좌번호, 민감정보, 제3자의 개인정보는 입력하지 마세요.
-              </p>
-              <div className="mt-4 max-w-sm">
-                <AiUsageMeter label="AI 메뉴 정리" used={localAiMenuCleanupUsage.used} limit={localAiMenuCleanupUsage.limit} compact />
-              </div>
-              <div className="mt-5">
-                <FieldLabel>메뉴 내용</FieldLabel>
-                <textarea
-                  value={menuCleanupText}
-                  maxLength={4000}
-                  disabled={isMenuCleanupRunning}
-                  placeholder={`아메리카노 4,500원\n카페라떼 5,000원\n바닐라라떼 5,500원\n레몬에이드 6,000원\n바스크 치즈케이크 6,500원\n\n또는:\n커피: 아메리카노 4500, 라떼 5000\n디저트: 치즈케이크 6500, 티라미수 7000`}
-                  onChange={(event) => setMenuCleanupText(event.target.value)}
-                  className="site-field mt-2 min-h-48 w-full border-zinc-200 px-4 py-3 leading-relaxed text-zinc-900 transition disabled:text-zinc-600"
-                />
-                <div className="mt-2 flex items-start justify-between gap-3 type-footnote text-zinc-600">
-                  <span>입력 내용은 4,000자 이하로 정리해주세요.</span>
-                  <span className="shrink-0">{menuCleanupText.length} / 4000</span>
-                </div>
-              </div>
-
-              {menuCleanupResult ? (
-                <div className="site-section site-editor-subpanel mt-6 p-4">
-                  <h3 className="type-item-title text-zinc-950">정리 결과 미리보기</h3>
-                  <div className="mt-4 space-y-4">
-                    {menuCleanupResult.categories.map((category, categoryIndex) => (
-                      <div key={`${category.name}-${categoryIndex}`} className="site-section site-editor-subpanel p-4">
-                        <p className="text-copy font-medium text-zinc-950">{category.name}</p>
-                        {category.description ? <p className="mt-1 break-keep text-support font-medium leading-relaxed text-zinc-600">{category.description}</p> : null}
-                        <div className="mt-3 space-y-2">
-                          {category.items.map((item, itemIndex) => (
-                            <div key={`${item.name}-${itemIndex}`} className="rounded-lg bg-zinc-50 px-3 py-2">
-                              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                                <p className="min-w-0 break-keep text-copy font-medium text-zinc-900">{item.name}</p>
-                                <p className="shrink-0 text-support font-medium text-zinc-600">
-                                  / {item.price_label || (item.price == null ? "문의" : `${new Intl.NumberFormat("ko-KR").format(item.price)}원`)}
-                                </p>
-                              </div>
-                              {item.description ? <p className="mt-1 break-keep text-support font-semibold leading-relaxed text-zinc-600">{item.description}</p> : null}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : isMenuCleanupRunning ? (
-                <div className="site-notice site-notice-warning mt-6 p-4 text-copy font-medium">
-                  <div className="flex items-center gap-2">
-                    <LoadingSpinner className="h-4 w-4" />
-                    AI가 메뉴 목록을 카테고리와 아이템으로 정리하고 있습니다.
-                  </div>
-                  <div className="mt-4 space-y-2">
-                    <div className="h-3 w-2/3 animate-pulse rounded-full bg-amber-100" />
-                    <div className="h-3 w-5/6 animate-pulse rounded-full bg-amber-100" />
-                    <div className="h-3 w-1/2 animate-pulse rounded-full bg-amber-100" />
-                  </div>
-                </div>
-              ) : null}
-
-              {menuCleanupResult ? (
-                <div className="site-section site-editor-subpanel mt-6 p-4">
-                  <h3 className="type-item-title text-zinc-950">AI가 정리한 메뉴를 어떻게 적용할까요?</h3>
-                  <p className="mt-2 break-keep type-footnote text-zinc-600">
-                    처음 메뉴판을 세팅하는 경우에는 ‘현재 메뉴를 AI 결과로 교체’를 추천합니다. 운영 중 신메뉴를 추가하는 경우에는 ‘현재 메뉴판에 추가’{canManagePages ? " 또는 ‘새 페이지에 추가’" : ""}를 사용할 수 있습니다.
-                  </p>
-                  {aiMenuCleanupTooManyCategories ? (
-                    <p className="site-notice site-notice-error mt-3 px-4 py-3 text-support font-medium leading-relaxed">
-                      AI 정리 결과의 카테고리가 {MENU_LIMITS.maxCategoriesPerPage}개를 초과합니다. 입력 내용을 줄이거나 카테고리 수를 줄여 다시 정리해주세요.
-                    </p>
-                  ) : aiMenuCleanupCurrentPageBlocked ? (
-                    <p className="site-notice site-notice-warning mt-3 px-4 py-3 text-support font-medium leading-relaxed">
-                      현재 메뉴판에는 카테고리를 최대 {MENU_LIMITS.maxCategoriesPerPage}개까지 등록할 수 있습니다. 현재 {aiMenuCleanupTargetPageCategoryCount}개가 등록되어 있고, AI 정리 결과 {aiMenuCleanupCategoryCount}개를 추가하면 총 {aiMenuCleanupCurrentPageTotal}개가 됩니다. {canManagePages ? "새 페이지에 추가하거나, 현재 메뉴를 AI 결과로 교체할 수 있습니다." : "현재 메뉴를 AI 결과로 교체할 수 있습니다."}
-                    </p>
-                  ) : null}
-                  <div className="mt-4 grid gap-3 md:grid-cols-3">
-                    <div className="site-section site-editor-subpanel p-4">
-                      <p className="text-copy font-medium text-zinc-950">현재 메뉴를 AI 결과로 교체</p>
-                      <p className="mt-2 break-keep type-footnote text-zinc-600">
-                        샘플 메뉴나 현재 메뉴 구조를 AI가 정리한 결과로 바꿉니다. 저장 전까지 공개 메뉴판에는 반영되지 않습니다.
-                      </p>
-                    </div>
-                    <div className="site-section site-editor-subpanel p-4">
-                      <p className="text-copy font-medium text-zinc-950">현재 메뉴판에 추가</p>
-                      <p className="mt-2 break-keep type-footnote text-zinc-600">
-                        현재 메뉴판은 유지하고, AI가 정리한 카테고리와 아이템을 새 항목으로 추가합니다. 기존 카테고리와 자동으로 합치지 않습니다.
-                      </p>
-                    </div>
-                    {canManagePages && <div className="site-section site-editor-subpanel p-4">
-                      <p className="text-copy font-medium text-zinc-950">새 페이지에 추가</p>
-                      <p className="mt-2 break-keep type-footnote text-zinc-600">
-                        새 페이지를 만들고 AI가 정리한 카테고리와 아이템을 그 아래에 추가합니다. 현재 페이지의 카테고리 수와 합산하지 않습니다.
-                      </p>
-                    </div>}
-                  </div>
-                </div>
-              ) : null}
-
-              <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                <button
-                  type="button"
-                  onClick={closeMenuCleanupDialog}
-                  disabled={isMenuCleanupRunning || Boolean(menuCleanupApplyMode)}
-                  className="site-button site-button-outline inline-flex items-center justify-center"
-                >
-                  취소
+          <AmLayer title="AI 메뉴 정리 · 3크레딧" subtitle="메뉴 이름, 가격, 설명을 붙여넣으면 AI가 카테고리와 메뉴 아이템으로 정리해요." size="wide" onClose={closeMenuCleanupDialog} busy={isMenuCleanupRunning || Boolean(menuCleanupApplyMode)} footer={<>
+            <button type="button" onClick={closeMenuCleanupDialog} disabled={isMenuCleanupRunning || Boolean(menuCleanupApplyMode)} className="am-btn am-push-start">취소</button>
+            {menuCleanupResult ? (
+              <>
+                <button type="button" onClick={() => setMenuCleanupResult(null)} disabled={Boolean(menuCleanupApplyMode)} className="am-btn">다시 정리하기</button>
+                <button type="button" onClick={applyAiMenuCleanupAppendResult} disabled={!aiMenuCleanupResultFitsOnePage || aiMenuCleanupCurrentPageBlocked || Boolean(menuCleanupApplyMode)} className="am-btn">
+                  {menuCleanupApplyMode === "append-current" ? <><LoadingSpinner className="h-4 w-4" />추가 중...</> : "현재 메뉴판에 추가"}
                 </button>
-                {menuCleanupResult ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setMenuCleanupResult(null)}
-                      disabled={Boolean(menuCleanupApplyMode)}
-                      className="site-button site-button-outline inline-flex items-center justify-center"
-                    >
-                      다시 정리하기
-                    </button>
-                    <SubmitButton
-                      type="button"
-                      tone="final"
-                      disabled={!aiMenuCleanupResultFitsOnePage || Boolean(menuCleanupApplyMode)}
-                      onClick={() => setIsMenuCleanupReplaceConfirming(true)}
-                    >
-                      현재 메뉴를 AI 결과로 교체
-                    </SubmitButton>
-                    <button
-                      type="button"
-                      onClick={applyAiMenuCleanupAppendResult}
-                      disabled={!aiMenuCleanupResultFitsOnePage || aiMenuCleanupCurrentPageBlocked || Boolean(menuCleanupApplyMode)}
-                      className="site-button site-button-outline inline-flex items-center justify-center"
-                    >
-                      {menuCleanupApplyMode === "append-current" ? (
-                        <>
-                          <LoadingSpinner className="h-4 w-4" />
-                          추가 중...
-                        </>
-                      ) : (
-                        "현재 메뉴판에 추가"
-                      )}
-                    </button>
-                    {canManagePages && <button
-                      type="button"
-                      onClick={applyAiMenuCleanupNewPageResult}
-                      disabled={!aiMenuCleanupResultFitsOnePage || aiMenuCleanupNewPageBlocked || Boolean(menuCleanupApplyMode)}
-                      className="site-button site-button-outline inline-flex items-center justify-center"
-                    >
-                      {menuCleanupApplyMode === "append-new" ? (
-                        <>
-                          <LoadingSpinner className="h-4 w-4" />
-                          추가 중...
-                        </>
-                      ) : (
-                        "새 페이지에 추가"
-                      )}
-                    </button>}
-                  </>
-                ) : (
-                  <SubmitButton
-                    type="button"
-                    tone="final"
-                    disabled={isMenuCleanupRunning || localAiMenuCleanupUsage.used >= localAiMenuCleanupUsage.limit}
-                    loading={isMenuCleanupRunning}
-                    loadingLabel="정리 중..."
-                    onClick={() => void runAiMenuCleanup()}
-                  >
-                    AI로 정리하기
-                  </SubmitButton>
-                )}
-              </div>
-              {isMenuCleanupReplaceConfirming ? (
-                <div className="site-management-scope site-dialog-overlay fixed inset-0 z-[90] flex items-center justify-center px-4">
-                  <div role="dialog" aria-modal="true" aria-label="AI 메뉴 교체 확인" className="site-dialog site-dialog-panel w-full max-w-md p-6">
-                    <h3 className="type-content-title break-keep text-zinc-950">현재 메뉴를 AI 결과로 교체할까요?</h3>
-                    <div className="mt-3 space-y-2 break-keep text-copy font-medium leading-relaxed text-zinc-600">
-                      <p>현재 메뉴 관리 탭의 페이지, 카테고리, 메뉴 아이템이 AI가 정리한 결과로 바뀝니다.</p>
-                      <p>저장 전까지 미리보기와 공개 메뉴판에는 반영되지 않습니다.</p>
-                      <p>저장하지 않고 페이지를 벗어나면 기존 저장 데이터는 유지됩니다.</p>
-                    </div>
-                    <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                      <button
-                        type="button"
-                        onClick={() => setIsMenuCleanupReplaceConfirming(false)}
-                        disabled={Boolean(menuCleanupApplyMode)}
-                        className="site-button site-button-outline inline-flex items-center justify-center"
-                      >
-                        취소
-                      </button>
-                      <SubmitButton
-                        type="button"
-                        tone="danger"
-                        loading={menuCleanupApplyMode === "replace"}
-                        loadingLabel="교체 중..."
-                        onClick={applyAiMenuCleanupReplaceResult}
-                      >
-                        AI 결과로 교체
-                      </SubmitButton>
-                    </div>
-                  </div>
-                </div>
-              ) : null}
+                {canManagePages && <button type="button" onClick={applyAiMenuCleanupNewPageResult} disabled={!aiMenuCleanupResultFitsOnePage || aiMenuCleanupNewPageBlocked || Boolean(menuCleanupApplyMode)} className="am-btn">
+                  {menuCleanupApplyMode === "append-new" ? <><LoadingSpinner className="h-4 w-4" />추가 중...</> : "새 페이지에 추가"}
+                </button>}
+                <button type="button" disabled={!aiMenuCleanupResultFitsOnePage || Boolean(menuCleanupApplyMode)} onClick={() => setIsMenuCleanupReplaceConfirming(true)} className="am-btn am-btn-primary">현재 메뉴를 AI 결과로 교체</button>
+              </>
+            ) : (
+              <button type="button" disabled={isMenuCleanupRunning || localAiMenuCleanupUsage.used >= localAiMenuCleanupUsage.limit} onClick={() => void runAiMenuCleanup()} className="am-btn am-btn-primary">
+                {isMenuCleanupRunning ? <><LoadingSpinner className="h-4 w-4" />정리 중...</> : "AI로 정리하기"}
+              </button>
+            )}
+          </>}>
+            <div className="am-cleanup-meter">
+              <AiUsageMeter label="AI 메뉴 정리" used={localAiMenuCleanupUsage.used} limit={localAiMenuCleanupUsage.limit} compact />
             </div>
-          </div>
+            <div className="am-field">
+              <div className="am-label-row">
+                <span className="am-label"><label htmlFor="menu-cleanup-text">메뉴 내용</label></span>
+                <span className="am-counter">{menuCleanupText.length} / 4000</span>
+              </div>
+              <textarea
+                id="menu-cleanup-text"
+                value={menuCleanupText}
+                maxLength={4000}
+                disabled={isMenuCleanupRunning}
+                placeholder={`아메리카노 4,500원\n카페라떼 5,000원\n바닐라라떼 5,500원\n레몬에이드 6,000원\n바스크 치즈케이크 6,500원\n\n또는:\n커피: 아메리카노 4500, 라떼 5000\n디저트: 치즈케이크 6500, 티라미수 7000`}
+                onChange={(event) => setMenuCleanupText(event.target.value)}
+                className="am-textarea am-cleanup-text"
+              />
+            </div>
+            <p className="am-fine">AI 결과는 참고용 초안이에요. 공개 전에 실제 메뉴와 맞는지 확인해 주세요. 주민등록번호, 카드번호, 계좌번호, 민감정보, 다른 사람의 개인정보는 넣지 마세요.</p>
+
+            {menuCleanupResult ? (
+              <AmLayerSection title="정리 결과 미리보기">
+                {menuCleanupResult.categories.map((category, categoryIndex) => (
+                  <div key={`${category.name}-${categoryIndex}`} className="am-cleanup-category">
+                    <p className="am-cleanup-name">{category.name}</p>
+                    {category.description ? <p className="am-fine">{category.description}</p> : null}
+                    <ul className="am-cleanup-items">
+                      {category.items.map((item, itemIndex) => (
+                        <li key={`${item.name}-${itemIndex}`}>
+                          <span className="am-cleanup-item">
+                            <b>{item.name}</b>
+                            <span>{item.price_label || (item.price == null ? "문의" : `${new Intl.NumberFormat("ko-KR").format(item.price)}원`)}</span>
+                          </span>
+                          {item.description ? <span className="am-fine">{item.description}</span> : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </AmLayerSection>
+            ) : isMenuCleanupRunning ? (
+              <AmNotice tone="info" role="status">AI가 메뉴 목록을 카테고리와 아이템으로 정리하고 있어요.</AmNotice>
+            ) : null}
+
+            {menuCleanupResult ? (
+              <AmLayerSection title="어떻게 적용할까요?">
+                {aiMenuCleanupTooManyCategories ? (
+                  <AmNotice tone="error" role="alert">AI 정리 결과의 카테고리가 {MENU_LIMITS.maxCategoriesPerPage}개를 넘어요. 입력 내용이나 카테고리 수를 줄여 다시 정리해 주세요.</AmNotice>
+                ) : aiMenuCleanupCurrentPageBlocked ? (
+                  <AmNotice tone="warning">
+                    현재 메뉴판에는 카테고리를 최대 {MENU_LIMITS.maxCategoriesPerPage}개까지 등록할 수 있어요. 지금 {aiMenuCleanupTargetPageCategoryCount}개가 있고, AI 정리 결과 {aiMenuCleanupCategoryCount}개를 더하면 {aiMenuCleanupCurrentPageTotal}개가 돼요. {canManagePages ? "새 페이지에 추가하거나, 현재 메뉴를 AI 결과로 교체할 수 있어요." : "현재 메뉴를 AI 결과로 교체할 수 있어요."}
+                  </AmNotice>
+                ) : null}
+                <ul className="am-cleanup-ways">
+                  <li><b>현재 메뉴를 AI 결과로 교체</b><span>처음 세팅할 때 추천해요. 지금 메뉴 구조가 AI 결과로 바뀌어요.</span></li>
+                  <li><b>현재 메뉴판에 추가</b><span>지금 메뉴판은 그대로 두고 새 항목으로 더해요. 기존 카테고리와 합치지 않아요.</span></li>
+                  {canManagePages && <li><b>새 페이지에 추가</b><span>새 페이지를 만들어 그 아래에 더해요.</span></li>}
+                </ul>
+                <p className="am-fine">저장 전까지 손님 메뉴판에는 반영되지 않아요.</p>
+              </AmLayerSection>
+            ) : null}
+            {isMenuCleanupReplaceConfirming ? (
+              <AmLayer level={2} size="md" title="현재 메뉴를 AI 결과로 교체할까요?" onClose={() => setIsMenuCleanupReplaceConfirming(false)} busy={Boolean(menuCleanupApplyMode)} footer={<>
+                <button type="button" onClick={() => setIsMenuCleanupReplaceConfirming(false)} disabled={Boolean(menuCleanupApplyMode)} className="am-btn">취소</button>
+                <button type="button" onClick={applyAiMenuCleanupReplaceResult} disabled={Boolean(menuCleanupApplyMode)} className="am-btn am-btn-danger-fill">
+                  {menuCleanupApplyMode === "replace" ? <><LoadingSpinner className="h-4 w-4" />교체 중...</> : "AI 결과로 교체"}
+                </button>
+              </>}>
+                <p className="am-dialog-text">지금 메뉴판 구성의 페이지, 카테고리, 메뉴 아이템이 AI가 정리한 결과로 바뀌어요.</p>
+                <p className="am-dialog-text">저장 전까지 미리보기와 손님 메뉴판에는 반영되지 않아요. 저장하지 않고 나가면 기존 내용이 그대로 남아요.</p>
+              </AmLayer>
+            ) : null}
+          </AmLayer>
         )}
         {isSampleResetConfirming && (
-          <div className="site-management-scope site-dialog-overlay fixed inset-0 z-[80] flex items-center justify-center p-4">
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="menu-sample-reset-title"
-              className="site-dialog site-dialog-panel w-full max-w-md p-6"
-            >
-              <h2 id="menu-sample-reset-title" className="type-content-title break-keep text-zinc-950">
-                메뉴판 구성을 템플릿 샘플로 되돌릴까요?
-              </h2>
-              <div className="mt-3 space-y-2 break-keep text-copy font-medium leading-relaxed text-zinc-600">
-                <p>현재 메뉴판 구성에서 편집 중인 페이지, 카테고리, 메뉴 아이템 내용이 선택한 템플릿의 샘플 데이터로 바뀝니다.</p>
-                <p>오브커피 템플릿은 위젯, 표시 순서, 타임세일 설정도 함께 샘플 상태로 복원됩니다.</p>
-                <p>저장 전까지 미리보기와 공개 메뉴판에는 반영되지 않습니다.</p>
-              </div>
-              <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                <button
-                  type="button"
-                  onClick={() => setIsSampleResetConfirming(false)}
-                  disabled={isSampleResetApplying}
-                  className="site-button site-button-outline inline-flex items-center justify-center"
-                >
-                  취소
-                </button>
-                <SubmitButton
-                  type="button"
-                  tone="danger"
-                  loading={isSampleResetApplying}
-                  loadingLabel="적용 중..."
-                  onClick={resetMenuManagementToStarterDraft}
-                >
-                  템플릿 샘플로 되돌리기
-                </SubmitButton>
-              </div>
-            </div>
-          </div>
+          <AmLayer title="메뉴판 구성을 템플릿 샘플로 되돌릴까요?" size="md" onClose={() => setIsSampleResetConfirming(false)} busy={isSampleResetApplying} footer={<>
+            <button type="button" onClick={() => setIsSampleResetConfirming(false)} disabled={isSampleResetApplying} className="am-btn">취소</button>
+            <button type="button" onClick={resetMenuManagementToStarterDraft} disabled={isSampleResetApplying} className="am-btn am-btn-danger-fill">
+              {isSampleResetApplying ? <><LoadingSpinner className="h-4 w-4" />적용 중...</> : "샘플로 되돌리기"}
+            </button>
+          </>}>
+            <p className="am-dialog-text">지금 편집 중인 페이지, 카테고리, 메뉴 아이템이 템플릿 샘플로 바뀌어요. 위젯, 표시 순서, 타임 세일 설정도 샘플 상태로 돌아가요.</p>
+            <p className="am-dialog-text">저장 전까지 미리보기와 손님 메뉴판에는 반영되지 않아요.</p>
+          </AmLayer>
         )}
       </section>
     </div>

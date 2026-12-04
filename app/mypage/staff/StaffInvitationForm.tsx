@@ -1,9 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 
-import { ContentPanel } from "@/app/components/ui/content-panel";
-import { CheckboxField, CheckboxFieldGroup } from "@/app/components/ui/checkbox-field";
+import { Plus } from "@/app/components/ui/site-icon";
+import { AmInput, AmNotice, amButtonClass } from "@/components/renewal";
+import AmDialog from "@/components/renewal/AmDialog";
+import { AmOption } from "@/components/renewal/account";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import {
   createStaffInvitationAction,
@@ -27,6 +29,7 @@ const initialStaffInvitationActionState: StaffInvitationActionState = {
   message: "",
 };
 
+/** 직원 초대 (2026-12-04 renewal, Staff canvas): a "+ 직원 초대" button that opens the invitation dialog. */
 export default function StaffInvitationForm({
   menuSites,
   enabled,
@@ -34,62 +37,80 @@ export default function StaffInvitationForm({
   menuSites: OwnedMenuSiteOption[];
   enabled: boolean;
 }) {
+  const formId = useId();
   const [state, formAction, pending] = useActionState(
     createStaffInvitationAction,
     initialStaffInvitationActionState,
   );
+  const [open, setOpen] = useState(false);
   const [selectedRole, setSelectedRole] = useState<MenuSiteMemberRole>("editor");
   const unavailable = !enabled || menuSites.length === 0;
 
+  // A sent invitation closes the dialog; the toast reports it.
+  const [handledState, setHandledState] = useState(state);
+  if (state !== handledState) {
+    setHandledState(state);
+    if (state.status === "success") setOpen(false);
+  }
+
   return (
-    <ContentPanel>
-      <form action={formAction} className="site-stack-group" aria-busy={pending}>
-        <ActionFeedbackToast message={state.message} tone={state.status === "success" ? "success" : "error"} eventKey={state} />
-        <div className="site-stack-title">
-          <h3 className="type-content-title">직원 초대</h3>
-          <p className="type-body-sm site-copy-muted">한 번의 이메일로 여러 메뉴판에 같은 역할을 부여할 수 있습니다. 초대는 7일 동안 유효합니다.</p>
-        </div>
-        {!enabled ? (
-          <ContentPanel surface="notice" density="compact">
-            <p className="type-body-sm">초대 수락 화면과 이메일 운영 환경을 검증한 뒤 발송 기능이 활성화됩니다. 지금은 실제 이메일을 보내지 않습니다.</p>
-          </ContentPanel>
-        ) : null}
-        <label className="site-field-stack type-label">
-          직원 이메일
-          <input type="email" name="email" autoComplete="email" required disabled={unavailable || pending} placeholder="staff@example.com" className="site-field w-full" />
-        </label>
-        <div className="site-field-stack">
-          <label className="site-field-stack type-label">
-            역할
-            <select name="role" value={selectedRole} onChange={event => setSelectedRole(event.target.value as MenuSiteMemberRole)} disabled={unavailable || pending} className="site-field w-full">
-              {STAFF_INVITATION_ROLES.map(role => <option key={role} value={role}>{STAFF_INVITATION_ROLE_LABELS[role]}</option>)}
-            </select>
-          </label>
-          <ContentPanel surface="muted" density="compact">
-            <p className="type-body-sm site-copy-muted">{STAFF_INVITATION_ROLE_DESCRIPTIONS[selectedRole]}</p>
-          </ContentPanel>
-        </div>
-        <fieldset disabled={unavailable || pending} className="site-field-stack">
-          <legend className="type-label">초대할 메뉴판</legend>
-          {menuSites.length ? (
-            <CheckboxFieldGroup label="초대할 메뉴판">
-              {menuSites.map((menuSite, index) => (
-                <CheckboxField key={menuSite.id} name="menuSiteIds" value={menuSite.id} defaultChecked={index === 0} label={menuSite.name} description={"/menu/" + menuSite.slug} />
+    <span className="am am-inline-scope">
+      <ActionFeedbackToast message={state.message} tone={state.status === "success" ? "success" : "error"} eventKey={state} />
+      <button type="button" className={amButtonClass({ variant: "primary" })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <Plus aria-hidden="true" />직원 초대
+      </button>
+
+      <AmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="직원 초대"
+        subtitle="초대 메일의 링크로 가입·로그인하면 바로 함께 관리할 수 있어요."
+        size="lg"
+        busy={pending}
+        footer={<>
+          <button type="button" className={amButtonClass()} disabled={pending} onClick={() => setOpen(false)}>취소</button>
+          <button type="submit" form={formId} className={amButtonClass({ variant: "primary" })} disabled={unavailable || pending}>{pending ? "초대 처리 중..." : "초대 이메일 보내기"}</button>
+        </>}
+      >
+        <form id={formId} action={formAction} aria-busy={pending} style={{ display: "contents" }}>
+          {!enabled ? (
+            <AmNotice tone="info">초대 수락 화면과 이메일 운영 환경을 검증한 뒤 발송 기능이 활성화됩니다. 지금은 실제 이메일을 보내지 않습니다.</AmNotice>
+          ) : null}
+          <div className="am-field">
+            <span className="am-label"><label htmlFor={`${formId}-email`}>직원 이메일</label></span>
+            <AmInput id={`${formId}-email`} type="email" name="email" autoComplete="email" required disabled={unavailable || pending} placeholder="staff@example.com" />
+          </div>
+          <div className="am-field">
+            <span className="am-label" id={`${formId}-role`}>역할</span>
+            <input type="hidden" name="role" value={selectedRole} />
+            <div className="am-roles" role="group" aria-labelledby={`${formId}-role`}>
+              {STAFF_INVITATION_ROLES.map(role => (
+                <AmOption key={role} selected={selectedRole === role} disabled={unavailable || pending} onSelect={() => setSelectedRole(role)}
+                  title={STAFF_INVITATION_ROLE_LABELS[role]} description={STAFF_INVITATION_ROLE_DESCRIPTIONS[role]} />
               ))}
-            </CheckboxFieldGroup>
-          ) : (
-            <ContentPanel surface="muted" density="compact"><p className="type-body-sm site-copy-muted">직원을 초대할 활성 메뉴판이 없습니다.</p></ContentPanel>
-          )}
-        </fieldset>
-        {state.status === "error" && state.message ? (
-          <ContentPanel surface="notice" density="compact">
-            <p className="type-body-sm" role="alert">{state.message}</p>
-          </ContentPanel>
-        ) : null}
-        <div className="site-action-row">
-          <button type="submit" disabled={unavailable || pending} className="site-button site-button-primary">{pending ? "초대 처리 중..." : "초대 이메일 보내기"}</button>
-        </div>
-      </form>
-    </ContentPanel>
+            </div>
+          </div>
+          <div className="am-field">
+            <span className="am-label" id={`${formId}-menus`}>초대할 메뉴판</span>
+            {menuSites.length ? (
+              <fieldset className="am-picks" disabled={unavailable || pending} aria-labelledby={`${formId}-menus`}>
+                {menuSites.map((menuSite, index) => (
+                  <label key={menuSite.id} className="am-pick">
+                    <input type="checkbox" name="menuSiteIds" value={menuSite.id} defaultChecked={index === 0} />
+                    <span>{menuSite.name}<small>{"/menu/" + menuSite.slug}</small></span>
+                  </label>
+                ))}
+              </fieldset>
+            ) : (
+              <p className="am-fine">직원을 초대할 활성 메뉴판이 없습니다.</p>
+            )}
+          </div>
+          {state.status === "error" && state.message ? (
+            <AmNotice tone="error" role="alert">{state.message}</AmNotice>
+          ) : null}
+          <p className="am-fine">역할은 선택한 메뉴판에 똑같이 적용돼요. 세부 권한은 수락한 뒤 직원별로 바꿀 수 있어요. 초대는 7일 동안 유효합니다.</p>
+        </form>
+      </AmDialog>
+    </span>
   );
 }

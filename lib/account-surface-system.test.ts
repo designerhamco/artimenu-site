@@ -48,10 +48,14 @@ test("staff checkbox fields preserve native submission names, values, defaults a
   assert.match(html, /<input[^>]*name="menuSiteIds"[^>]*value="menu-b"/);
   assert.match(html, /가게 A/);
   assert.match(html, /\/menu\/shop-a/);
+  // 2026-12-04 renewal: permissions are edited in the 권한 설정 dialog; the page hands it the saved values and both actions.
   const staff = read("app/mypage/staff/page.tsx");
-  assert.match(staff, /defaultChecked=\{effectivePermissions.has\(permission\)\}/);
+  const permissionDialog = read("app/mypage/staff/StaffPermissionDialog.tsx");
+  assert.match(staff, /effectivePermissions=\{customizable\}/);
+  assert.match(permissionDialog, /<input type="checkbox" name="permissions" value=\{permission\} checked=\{shown.has\(permission\)\}/);
+  assert.match(permissionDialog, /<input type="hidden" name="membershipId" value=\{membershipId\} \/>/);
   for (const action of ["updateStaffMembershipRoleAction", "updateStaffMembershipPermissionsAction", "revokeStaffMembershipAction", "resendStaffInvitationAction", "cancelStaffInvitationAction"]) {
-    assert.match(staff, new RegExp(`action=\\{${action}\\}`));
+    assert.match(staff, new RegExp(`(?:action|roleAction|permissionsAction)=\\{${action}\\}`));
   }
 });
 
@@ -61,12 +65,16 @@ const entry: BillingHistoryEntry = {
 
 test("billing records render every existing field and action at management body size instead of catalog card size", () => {
   const html = render(h(BillingHistoryPanel, { entries: [entry] }));
-  for (const text of ["아티메뉴 베이직", "2026. 11. 01.", "가게 A", "/menu/shop-a", "월결제", "₩9,900", "결제 완료", "2026. 12. 01.", "정기결제", "환불금액", "₩1,000", "카드 결제", "구독 상태 안내", "결제 상세"]) assert.ok(html.includes(text), text);
-  assert.doesNotMatch(html, /site-record-card-main|site-record-card\b|site-offer-body/);
-  assert.match(html, /site-detail-grid/);
-  assert.match(html, /site-field-grid/);
-  assert.match(html, /결제 시작일/);
-  assert.match(html, /필터 초기화/);
+  // 2026-12-04 renewal: one row per payment (date first, list form "2026.11.01" / "9,900원"); the remaining facts
+  // (결제 시각, 갱신일, 결제수단, 정기결제…) open in 결제 상세.
+  for (const text of ["아티메뉴 베이직", "2026.11.01", "가게 A", "/menu/shop-a", "월결제", "9,900원", "결제 완료", "환불 ", "1,000원", "구독 상태 안내", "결제 상세"]) assert.ok(html.includes(text), text);
+  assert.doesNotMatch(html, /site-record-card-main|site-record-card\b|site-offer-body|site-detail-grid|site-field-grid/);
+  assert.match(html, /class="am-pay-row"/);
+  assert.match(html, /aria-label="결제 시작일"/);
+  assert.match(html, /aria-label="결제 종료일"/);
+  assert.doesNotMatch(html, />초기화</);
+  const source = read("components/mypage/BillingHistoryPanel.tsx");
+  for (const text of ["entry.renewalDateLabel", "entry.paymentMethodLabel", "이전 체험 상품", ">초기화<"]) assert.ok(source.includes(text), text);
 });
 
 test("shared layouts define bounded columns and wrapping; favorites add no empty status row", () => {
@@ -74,8 +82,8 @@ test("shared layouts define bounded columns and wrapping; favorites add no empty
   assert.match(css, /\.site-detail-field > :is\(dt, dd\)[^}]*overflow-wrap: anywhere/);
   assert.match(css, /@media \(min-width: 640px\)[^]*?\.site-detail-grid/);
   assert.match(css, /\.site-content-panel\[data-surface="danger"\] \{ border: 0; background: var\(--ui-error-surface\)/);
-  assert.match(read("components/mypage/FavoriteTemplates.tsx"), /message \? <p role="status"/);
-  assert.match(read("components/mypage/FavoriteTemplates.tsx"), /site-catalog-results site-stack-group/);
+  assert.match(read("components/mypage/FavoriteTemplates.tsx"), /message \? <AmNotice tone="error" role="alert">/);
+  assert.match(read("components/mypage/FavoriteTemplates.tsx"), /<AmTemplateCard/);
 });
 
 test("compact menu records keep status and history actions without dates", async () => {

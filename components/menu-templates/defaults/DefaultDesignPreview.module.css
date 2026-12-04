@@ -70,10 +70,7 @@
   --aube-rule: #d9dcda;
   --aube-leader-dot: #b7bcb9;
 }
-@media (min-width: 768px) and (max-width: 1279px) {
-  .surface[data-default-design^="dining-sidebar"] :global(.aube-table-page[data-columns="2"] .aube-table-page-content),
-  .surface[data-default-design^="dining-sidebar"] :global(.aube-table-page[data-columns="2"] .aube-table-direct-items) { grid-template-columns: minmax(0, 1fr); }
-}
+/* The tablet one-column rule of the left-navigation layout lives in DiningAubeTableA.css (shared with 메종 마레). */
 
 /* Logo artwork keeps its intrinsic ratio; only its available size is bounded.
    Shared Basic MenuBrandLogo images own their geometry; these legacy caps remain for Dining and non-shared identities. */

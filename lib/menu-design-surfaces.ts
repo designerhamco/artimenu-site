@@ -10,7 +10,7 @@ export const REPRESENTATIVE_ALIGNMENTS = ["left", "center", "right"] as const;
 export type RepresentativeAlignment = typeof REPRESENTATIVE_ALIGNMENTS[number];
 export type MenuSurfaceSettings = {
   pageBackground?: string; auxiliaryBackground?: string; coverBackground?: string;
-  sidebarBackground?: string; coverDescriptionColor?: string; representativeAlignment?: RepresentativeAlignment;
+  sidebarBackground?: string; sidebarActive?: string; sidebarText?: string; coverDescriptionColor?: string; representativeAlignment?: RepresentativeAlignment;
 };
 export const menuSurfaceRecord = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? { ...value as Record<string, unknown> } : {};
 export function menuSurfaceSupport(templateKey: string) {
@@ -33,7 +33,7 @@ export function getDefaultRepresentativeAlignment(templateKey: string, settings:
 }
 export function readMenuSurfaceSettings(pageSettings: unknown): MenuSurfaceSettings {
   const page = menuSurfaceRecord(pageSettings), design = menuSurfaceRecord(page.design), result: MenuSurfaceSettings = {};
-  for (const [key, stored] of [["pageBackground", "backgroundColor"], ["auxiliaryBackground", "auxiliaryBackgroundColor"], ["sidebarBackground", "sidebarBackgroundColor"], ["coverDescriptionColor", "coverDescriptionColor"]] as const) {
+  for (const [key, stored] of [["pageBackground", "backgroundColor"], ["auxiliaryBackground", "auxiliaryBackgroundColor"], ["sidebarBackground", "sidebarBackgroundColor"], ["sidebarActive", "sidebarActiveColor"], ["sidebarText", "sidebarTextColor"], ["coverDescriptionColor", "coverDescriptionColor"]] as const) {
     const color = normalizeBackgroundColor(design[stored] ?? (key === "pageBackground" ? page.backgroundColor : undefined));
     if (color) result[key] = color;
   }
@@ -46,7 +46,7 @@ export function menuSurfaceDefaults(templateKey: string, settings: unknown = {})
   const raw = menuSurfaceRecord(settings), neutral = Boolean(getDefaultDesignReview(typeof raw.menu_design_id === "string" ? raw.menu_design_id : undefined, templateKey));
   const page = raw.menu_design_id === "basic-upper-left" ? CORNER_PANEL_BACKGROUND : neutral ? "#FFFFFF" : templateKey === "cafe_mocha_forest_a" ? MOCHA_FOREST_PANEL_COLORS.ivory : templateKey === "dining_aube_table_b" ? "#F7F2EA" : getTemplateDefaultBackgroundColor(templateKey);
   return { pageBackground: page, auxiliaryBackground: raw.menu_design_id === "basic-upper-left" ? "#FFFFFF" : templateKey === "cafe_mocha_forest_a" && !neutral ? MOCHA_FOREST_PANEL_COLORS.brown : templateKey === "cafe_round_focus_a" && !neutral ? page : null,
-    coverBackground: neutral ? "#FFFFFF" : getAubeTableDefaultCoverBackgroundColor(templateKey), sidebarBackground: neutral ? "#F4F5F3" : "#401E24", coverDescriptionColor: neutral ? "#606561" : "#FFFFFF" };
+    coverBackground: neutral ? "#FFFFFF" : getAubeTableDefaultCoverBackgroundColor(templateKey), sidebarBackground: neutral ? "#F4F5F3" : "#401E24", sidebarActive: neutral ? "#191C1B" : "#A66D52", sidebarText: neutral ? "#191C1B" : "#F8F1E8", coverDescriptionColor: neutral ? "#606561" : "#FFFFFF" };
 }
 /** Older forms do not clear optional surfaces. Only submitted controls can edit them. */
 export function menuSurfaceSettingsFromForm(form: Pick<FormData, "get">, templateKey: string): MenuSurfaceSettings | undefined {
@@ -54,7 +54,7 @@ export function menuSurfaceSettingsFromForm(form: Pick<FormData, "get">, templat
   const support = menuSurfaceSupport(templateKey);
   if (!support.basic && !support.dining) return undefined;
   const result: MenuSurfaceSettings = {};
-  const keys = ["pageBackground", ...(support.basic ? ["auxiliaryBackground"] : ["coverBackground", "coverDescriptionColor"]), ...(support.sidebar ? ["sidebarBackground"] : [])] as (keyof Omit<MenuSurfaceSettings, "representativeAlignment">)[];
+  const keys = ["pageBackground", ...(support.basic ? ["auxiliaryBackground"] : ["coverBackground", "coverDescriptionColor"]), ...(support.sidebar ? ["sidebarBackground", "sidebarActive", "sidebarText"] : [])] as (keyof Omit<MenuSurfaceSettings, "representativeAlignment">)[];
   for (const key of keys) {
     const value = form.get(`surface_${key}`);
     if (value === "" || value == null) continue;
@@ -81,7 +81,7 @@ export function withMenuSurfaceSettings(pageSettings: unknown, settings: unknown
   if (support.dining) {
     page.multi_page_cover_background_color = value.coverBackground ?? menuSurfaceDefaults(templateKey, settings).coverBackground;
     assign("coverDescriptionColor", value.coverDescriptionColor);
-    if (support.sidebar) assign("sidebarBackgroundColor", value.sidebarBackground);
+    if (support.sidebar) { assign("sidebarBackgroundColor", value.sidebarBackground); assign("sidebarActiveColor", value.sidebarActive); assign("sidebarTextColor", value.sidebarText); }
   }
   page.design = design;
   return page;

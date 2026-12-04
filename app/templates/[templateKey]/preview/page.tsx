@@ -41,6 +41,7 @@ import { usesOnePageProportionPolicy } from "@/lib/one-page-proportion-policy";
 import { isDisplayTypographyTemplate, normalizeFontSizeScaleKey } from "@/lib/template-typography-presets";
 import { getTemplateByKey, resolveTemplatePreviewRouteKey } from "@/lib/templates";
 import { sortMenuPages } from "@/types/menu";
+import { isAubeTableTemplate, sortAubeTablePages } from "@/lib/aube-table";
 
 type PageProps = {
   params: Promise<{ templateKey: string }>;
@@ -110,6 +111,8 @@ function getDisplayPreviewPageIndex(value: string | string[] | undefined) {
 
 function getDisplayPreviewInitialPageId(data: MenuPageData, requestedPageIndex: number | null) {
   if (requestedPageIndex === null) return null;
+  // Dining (2026-12-04): a changed viewing option reopens the frame on the page being viewed; no page means the cover.
+  if (isAubeTableTemplate(data.menuSite.template_key)) return sortAubeTablePages(data.pages.filter((page) => page.visible !== false))[requestedPageIndex]?.id ?? null;
 
   return sortMenuPages(data.pages.filter((page) => page.visible))[requestedPageIndex]?.id ?? null;
 }
@@ -1090,7 +1093,7 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
   const previewLayoutMode = supportsPcTabletLayoutMode(templateKey)
     ? normalizePcTabletLayoutMode(layoutModeParam, templateKey)
     : undefined;
-  const displayPreviewPageIndex = templateKey === "display_menu_a"
+  const displayPreviewPageIndex = templateKey === "display_menu_a" || (isAubeTableTemplate(templateKey) && resolvedSearchParams.embedded === "1")
     ? getDisplayPreviewPageIndex(resolvedSearchParams.page)
     : null;
   const displayPreviewQaCase = templateKey === "display_menu_a"
@@ -1194,7 +1197,7 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
         mode={renderMode}
         previewDevice={isActualView && !inferRhythmDevice ? getActualMenuPreviewDevice(getFirstParam(resolvedSearchParams.device)) : undefined}
         previewLayoutMode={previewLayoutMode}
-        initialPreviewPageId={templateKey === "display_menu_a" ? getDisplayPreviewInitialPageId(data, displayPreviewPageIndex) : null}
+        initialPreviewPageId={templateKey === "display_menu_a" || isAubeTableTemplate(templateKey) ? getDisplayPreviewInitialPageId(data, displayPreviewPageIndex) : null}
         orderCallConfig={orderCallConfig}
         {...data}
       />

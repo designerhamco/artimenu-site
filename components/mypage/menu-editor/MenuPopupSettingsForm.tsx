@@ -5,8 +5,8 @@ import { AmCard } from "@/components/renewal";
 import { updateMenuPopupSettingsAction } from "@/app/mypage/menus/actions";
 import { MAX_MENU_POPUP_IMAGES, type MenuPopupSettings } from "@/lib/menu-popup";
 import ImageUploadField from "./ImageUploadField";
-import { X } from "@/app/components/ui/site-icon";
-import { ArrowUp, ArrowDown } from "@/app/components/ui/site-arrow";
+import { ImageIcon, X } from "@/app/components/ui/site-icon";
+import { ArrowUp, ArrowDown, ChevronLeft, ChevronRight } from "@/app/components/ui/site-arrow";
 import { getImageUploadPolicy } from "@/lib/image-upload-policy";
 import MenuEditorActionBar from "./MenuEditorActionBar";
 import MenuEditorSaveFeedback from "./MenuEditorSaveFeedback";
@@ -19,6 +19,11 @@ export default function MenuPopupSettingsForm({ menuId, settings, disabled, basi
   const [uploadPending, setUploadPending] = useState(false);
   const selectedIndex = images.findIndex((image) => image.key === selectedImage);
   const isFull = images.length >= MAX_MENU_POPUP_IMAGES;
+  const [previewIndex, setPreviewIndex] = useState(0);
+  const [pickerEpoch, setPickerEpoch] = useState(0); // remounts the picker so its "올렸어요" note goes away after a removal
+  const shownImages = images.filter((image) => image.imageUrl);
+  const shownIndex = Math.min(previewIndex, Math.max(0, shownImages.length - 1));
+  const shownImage = shownImages[shownIndex];
   const missingImage = enabled && !images.some((image) => image.imageUrl);
 
   function moveImage(index: number, direction: -1 | 1) {
@@ -57,7 +62,7 @@ export default function MenuPopupSettingsForm({ menuId, settings, disabled, basi
             <div className="am-ad-layout">
               <div className="am-ad-list">
                 <ImageUploadField
-                  key={selectedImage ?? "add"}
+                  key={`${selectedImage ?? "add"}-${pickerEpoch}`}
                   pickerOnly
                   fileInputId={pickerId}
                   label={selectedIndex < 0 ? "광고 이미지 추가" : `광고 이미지 ${selectedIndex + 1} 변경`}
@@ -92,6 +97,7 @@ export default function MenuPopupSettingsForm({ menuId, settings, disabled, basi
                           <label htmlFor={pickerId} className="am-btn am-btn-sm" aria-disabled={uploadPending || undefined} onClick={() => setSelectedImage(image.key)}>변경</label>
                           <button type="button" className="am-btn am-btn-icon am-btn-sm" disabled={uploadPending} aria-label={`광고 이미지 ${index + 1} 빼기`} onClick={() => {
                             setImages((current) => current.filter((entry) => entry.key !== image.key));
+                            setPickerEpoch((epoch) => epoch + 1);
                             if (image.key === selectedImage) setSelectedImage(null);
                           }}><X size={16} aria-hidden /></button>
                         </span>
@@ -106,22 +112,29 @@ export default function MenuPopupSettingsForm({ menuId, settings, disabled, basi
                 )}
                 {missingImage && <p className="am-warn" role="status">광고 이미지를 한 장 이상 등록해야 손님에게 보여요.</p>}
               </div>
-              <div className="am-ad-preview" aria-hidden="true">
-                <div className="am-ad-phone">
+              <div className="am-ad-preview">
+                <div className="am-ad-phone" data-off={!enabled || undefined} aria-hidden="true">
                   <div className="am-ad-screen">
                     <div className="am-ad-menu">{Array.from({ length: 12 }, (_, line) => <i key={line} />)}</div>
-                    {enabled && images[0]?.imageUrl ? <>
-                      <div className="am-ad-dim" />
-                      <div className="am-ad-pop">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={images[0].imageUrl} alt="" />
-                        <span className="am-ad-close">✕</span>
-                        <span className="am-ad-dots">{images.map((image, dot) => <i key={image.key} data-on={dot === 0 || undefined} />)}</span>
-                      </div>
-                    </> : null}
+                    <div className="am-ad-dim" />
+                    <div className="am-ad-pop" data-empty={!shownImage || undefined}>
+                      {shownImage
+                        // eslint-disable-next-line @next/next/no-img-element
+                        ? <img src={shownImage.imageUrl} alt="" />
+                        : <span className="am-ad-blank"><ImageIcon size={20} aria-hidden />광고 이미지</span>}
+                      <span className="am-ad-close">✕</span>
+                      {shownImage ? <span className="am-ad-dots">{shownImages.map((image, dot) => <i key={image.key} data-on={dot === shownIndex || undefined} />)}</span> : null}
+                    </div>
                   </div>
                 </div>
-                <span className="am-caption">손님 화면 예시</span>
+                {shownImages.length > 1 ? (
+                  <div className="am-ad-pager">
+                    <button type="button" className="am-btn am-btn-icon am-btn-sm" aria-label="이전 광고 이미지 보기" onClick={() => setPreviewIndex((shownIndex - 1 + shownImages.length) % shownImages.length)}><ChevronLeft size={16} aria-hidden /></button>
+                    <span aria-live="polite">{shownIndex + 1} / {shownImages.length}</span>
+                    <button type="button" className="am-btn am-btn-icon am-btn-sm" aria-label="다음 광고 이미지 보기" onClick={() => setPreviewIndex((shownIndex + 1) % shownImages.length)}><ChevronRight size={16} aria-hidden /></button>
+                  </div>
+                ) : null}
+                <span className="am-caption">{!shownImage ? "이미지를 올리면 이 자리에 보여요" : enabled ? "손님 화면 예시" : "광고를 켜면 이렇게 보여요"}</span>
               </div>
             </div>
             <p className="am-caption">{getImageUploadPolicy("menu-popup-image-draft").label} · 화면에 맞게 자동 최적화될 수 있어요.</p>

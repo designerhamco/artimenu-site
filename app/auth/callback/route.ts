@@ -16,10 +16,16 @@ export async function GET(request: NextRequest) {
   const authError = requestUrl.searchParams.get("error");
   const authErrorDescription = requestUrl.searchParams.get("error_description");
   const isRecoveryFlow = requestUrl.searchParams.get("flow") === "recovery";
+  // Adding Kakao to a signed-in account (계정 정보 › 카카오 연결): a failure returns to the account tab, still signed in.
+  const isLinkFlow = requestUrl.searchParams.get("flow") === "link";
 
   function getFailureRedirect() {
     if (isRecoveryFlow) {
       return new URL("/reset-password?error=invalid-link", origin);
+    }
+
+    if (isLinkFlow) {
+      return new URL("/mypage?tab=account&kakao=failed", origin);
     }
 
     const signInUrl = new URL("/sign-in", origin);

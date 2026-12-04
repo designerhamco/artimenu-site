@@ -6,7 +6,7 @@
 .scope[data-radius-item] :global(.aube-table-image-trigger), .scope[data-radius-item] :global(.aube-table-item-image) { border-radius: var(--menu-image-radius-item) !important; }
 .scope[data-radius-widget] :global([data-cafe-a-widget-media]) { border-radius: var(--menu-image-radius-widget) !important; overflow: hidden; }
 .scope[data-radius-logo] :global(.cafe-a-store-logo), .scope[data-radius-logo] :global(.aube-table-cover-logo) { border-radius: var(--menu-image-radius-logo) !important; }
-.scope[data-chip-shape] :global(.cafe-a-menu-badge), .scope[data-chip-shape] :global(.cafe-a-featured-badge), .scope[data-chip-shape] :global(.cafe-a-menu-chip), .scope[data-chip-shape] :global(.cafe-a-sold-out-chip), .scope[data-chip-shape] :global(.aube-table-sold-out) { border-radius: var(--menu-chip-radius) !important; }
+.scope[data-chip-shape] :global(.cafe-a-menu-badge), .scope[data-chip-shape] :global(.cafe-a-featured-badge), .scope[data-chip-shape] :global(.cafe-a-menu-chip), .scope[data-chip-shape] :global(.cafe-a-sold-out-chip), .scope[data-chip-shape] :global(.aube-table-sold-out), .scope[data-chip-shape] :global(.aube-table-item-badge) { border-radius: var(--menu-chip-radius) !important; }
 .scope[data-album-image-ratio] :global(.cafe-a-menu-item-image-slot), .scope[data-album-image-ratio] :global(.aube-table-image-trigger), .scope[data-album-image-ratio] :global(.aube-table-item-image) { aspect-ratio: var(--menu-album-image-ratio) !important; }
 /* Store introductions follow the saved Korean face in every script, matching
    notices. Type sizes, colors, weights and spacing remain separate roles. */
@@ -45,7 +45,7 @@
   padding: var(--native-gap) clamp(.75rem, 1.8vmin, 1.5rem);
   box-sizing: border-box;
 }
-.scope[data-design-sidebar-background] :global(.aube-table-root) { --aube-sidebar: var(--menu-design-sidebar-bg) !important; --aube-sidebar-hover: var(--menu-design-sidebar-bg) !important; --aube-sidebar-text: var(--menu-design-sidebar-ink) !important; }
+.scope[data-design-sidebar-background] :global(.aube-table-root) { --aube-sidebar: var(--menu-design-sidebar-bg) !important; --aube-sidebar-hover: var(--menu-design-sidebar-bg) !important; --aube-sidebar-text: var(--menu-design-sidebar-ink) !important; --aube-sidebar-border: color-mix(in srgb, var(--menu-design-sidebar-ink) 20%, transparent) !important; }
 .scope[data-design-brand-ink] :global(.cafe-a-typography[data-template-key] .cafe-a-store-title), .scope[data-design-brand-ink] :global(.aube-table-root .aube-table-cover h1) { color: var(--menu-design-brand-ink) !important; }
 .scope[data-design-category-ink] :global(.cafe-a-typography[data-template-key] :is(.cafe-a-category-heading, .cafe-a-category-title, [data-cafe-a-category-description], [data-cafe-a-category-divider], [data-menu-category-decoration])), .scope[data-design-category-ink] :global(.aube-table-root :is(.aube-table-course-header, .aube-table-course-title h2, .aube-table-course-rule, [data-menu-category-decoration])) { color: var(--menu-design-category-ink) !important; }
 
@@ -62,6 +62,12 @@
 .scope[data-representative-align] :global(.cafe-a-store-logo) { margin-inline-start: var(--menu-representative-logo-start) !important; margin-inline-end: var(--menu-representative-logo-end) !important; object-position: var(--menu-representative-align) center !important; }
 .scope[data-cover-description-ink] :global(:is(.aube-table-cover-description, .aube-table-cover-notices)) { --menu-role-supporting-color: var(--menu-cover-description-ink); color: var(--menu-cover-description-ink) !important; }
 .scope[data-design-sidebar-background] :global(.aube-table-root[data-layout="sidebar"] .aube-table-mobile-page-tabs) { background: var(--menu-design-sidebar-bg); --aube-ink: var(--menu-design-sidebar-ink); --aube-subtle: color-mix(in srgb, var(--menu-design-sidebar-ink) 80%, transparent); --aube-accent: var(--menu-design-sidebar-ink); }
+/* Left-navigation colours (2026-12-04): 메뉴 버튼 색 fills the active row on tablet/PC and draws the phone tab underline;
+   its text is picked for contrast. 메뉴열 글자색 replaces the automatic ink on both the navigation and the phone tabs. */
+.scope[data-design-sidebar-active] :global(.aube-table-root) { --aube-sidebar-active: var(--menu-design-sidebar-active) !important; --aube-sidebar-active-text: var(--menu-design-sidebar-active-ink) !important; }
+/* Row dividers (and the phone tab strip line) are never a setting: with a picked background or text colour they are the text colour at 20%. */
+.scope[data-design-sidebar-text] :global(.aube-table-root) { --aube-sidebar-text: var(--menu-design-sidebar-text) !important; --aube-sidebar-border: color-mix(in srgb, var(--menu-design-sidebar-text) 20%, transparent) !important; }
+.scope[data-design-sidebar-text] :global(.aube-table-root[data-layout="sidebar"] .aube-table-mobile-page-tabs) { --aube-ink: var(--menu-design-sidebar-text); --aube-subtle: color-mix(in srgb, var(--menu-design-sidebar-text) 80%, transparent); }
 
 .scope[data-representative-align] :global(.cafe-a-featured-copy > [data-featured-product-copy]) { flex: 1; min-width: 0; }
 .scope :global([data-featured-product-copy]), .scope :global(.cafe-a-featured-title), .scope :global(.cafe-a-featured-description) { text-align: left !important; }
@@ -70,6 +76,10 @@
 /* Preview chip edits preserve price/state colors; sale copy shares its chip accent. */
 .scope[data-preview-chip-background] :global(.cafe-a-menu-badge:not(.cafe-a-time-sale-badge):not(.cafe-a-sold-out-chip)),
 .scope[data-preview-chip-background] :global(.cafe-a-featured-badge:not(.cafe-a-time-sale-badge):not(.cafe-a-sold-out-chip)) { background-color: var(--menu-preview-chip-bg) !important; border-color: var(--menu-preview-chip-bg) !important; }
+/* Dining 텍스트칩: background, border and text are three independent colours; a picked background without a border colour borders itself. */
+.scope[data-preview-chip-background] :global(.aube-table-item-badge) { background-color: var(--menu-preview-chip-bg); border-color: var(--menu-preview-chip-bg); }
+.scope[data-preview-chip-border] :global(.aube-table-item-badge) { border-color: var(--menu-preview-chip-border); }
+.scope[data-preview-chip-text] :global(.aube-table-item-badge) { color: var(--menu-preview-chip-text); }
 .scope[data-preview-chip-text] :global(.cafe-a-menu-badge:not(.cafe-a-time-sale-badge):not(.cafe-a-sold-out-chip)),
 .scope[data-preview-chip-text] :global(.cafe-a-featured-badge:not(.cafe-a-time-sale-badge):not(.cafe-a-sold-out-chip)) { color: var(--menu-preview-chip-text) !important; }
 .scope[data-preview-sale-chip-background] :global(.cafe-a-time-sale-badge) { background-color: var(--menu-preview-sale-chip-bg) !important; border-color: var(--menu-preview-sale-chip-bg) !important; }
