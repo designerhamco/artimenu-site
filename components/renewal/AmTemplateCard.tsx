@@ -10,7 +10,7 @@ import { Heart } from "@/app/components/ui/site-icon";
  * Common template card (2026-12-04, Fav canvas; agreed as the one card for every template list). Order: 4:3 media →
  * one meta line (service · industry) → bold name with the heart on its right (same place as the catalog card) → up to
  * two chips, or a two-line description for standard designs → the screen's own actions. Only the actions differ:
- * catalog = 미리보기, 좋아요한 템플릿 = 미리보기 + 이 템플릿으로 시작, editor = 미리보기 + 교체.
+ * catalog = 미리보기 + 자세히 보기, 좋아요한 템플릿 = 미리보기 + 이 템플릿으로 시작, editor = 미리보기 + 교체.
  * The catalog uses it since 2026-12-04; the editor picker moves onto it when its screen is renewed.
  */
 export function AmTemplateCard({ media, meta, name, href, heading: Heading = "h3", liked, likeDisabled, onToggleLike, chips, description, actions, ...data }: {
