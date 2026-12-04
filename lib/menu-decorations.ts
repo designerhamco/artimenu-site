@@ -1,7 +1,7 @@
 import { usesOnePageProportionPolicy } from "./one-page-proportion-policy";
 import type { MenuPreviewDevice } from "./menu-preview-devices";
 
-export const MENU_DECORATION_LINES = ["categoryUnderline", "columnDivider", "categoryDivider", "itemDivider", "priceLeader"] as const;
+export const MENU_DECORATION_LINES = ["categorySideLine", "categoryUnderline", "columnDivider", "categoryDivider", "itemDivider", "priceLeader"] as const;
 export type MenuDecorationLine = typeof MENU_DECORATION_LINES[number];
 export const MENU_DECORATION_WIDTHS = [1, 2, 3] as const;
 export const MENU_DECORATION_STYLES = ["solid", "dashed", "dotted"] as const;
@@ -33,11 +33,16 @@ export function readMenuDecorations(pageSettings: unknown): MenuDecorations {
   return normalizeMenuDecorations(record(record(pageSettings).design).decorations);
 }
 
+/** Dining (오브테이블 / 메종 마레) shares the decoration data with Basic single-page menus (2026-12-04). */
+export const isDiningDecorationTemplate = (templateKey: string | null | undefined) => templateKey?.startsWith("dining_aube_table_") === true;
+
 export function supportsMenuDecorations(templateKey: string | null | undefined, presentation?: "one" | "multi") {
-  return usesOnePageProportionPolicy(templateKey, presentation);
+  return isDiningDecorationTemplate(templateKey) || usesOnePageProportionPolicy(templateKey, presentation);
 }
 
-export function supportsMenuDecorationLine(key: MenuDecorationLine, album: boolean, device?: MenuPreviewDevice) {
+/** 카테고리명 옆 선 exists only in Dining; Basic keeps its five lines. */
+export function supportsMenuDecorationLine(key: MenuDecorationLine, album: boolean, device?: MenuPreviewDevice, dining = false) {
+  if (key === "categorySideLine" && !dining) return false;
   if (album && (key === "columnDivider" || key === "itemDivider" || key === "priceLeader")) return false;
   return key !== "columnDivider" || device !== "mobile";
 }
@@ -45,6 +50,7 @@ export function supportsMenuDecorationLine(key: MenuDecorationLine, album: boole
 /** Native defaults are used only to style an explicitly edited line, never to
  * reconstruct an untouched template. Its original markup/CSS remain authoritative. */
 export function nativeMenuDecorationVisible(key: MenuDecorationLine, templateKey: string, neutral = false) {
+  if (isDiningDecorationTemplate(templateKey)) return key === "categorySideLine" || key === "priceLeader";
   if (neutral) return false;
   return key === "categoryUnderline" ? templateKey === "cafe_design_a"
     : key === "columnDivider" ? templateKey === "cafe_mocha_forest_a"
@@ -53,19 +59,20 @@ export function nativeMenuDecorationVisible(key: MenuDecorationLine, templateKey
 }
 
 export const MENU_DECORATION_NAMES: Record<MenuDecorationLine, string> = {
-  categoryUnderline: "카테고리명 아래 선", columnDivider: "열 사이 구분선", categoryDivider: "카테고리 사이 구분선",
+  categorySideLine: "카테고리명 옆 선", categoryUnderline: "카테고리명 아래 선", columnDivider: "열 사이 구분선", categoryDivider: "카테고리 사이 구분선",
   itemDivider: "메뉴 아이템 사이 구분선", priceLeader: "메뉴명–가격 연결선",
 };
 
 export const MENU_DECORATION_CSS_NAMES: Record<MenuDecorationLine, string> = {
-  categoryUnderline: "underline", columnDivider: "column", categoryDivider: "category", itemDivider: "item", priceLeader: "leader",
+  categorySideLine: "side", categoryUnderline: "underline", columnDivider: "column", categoryDivider: "category", itemDivider: "item", priceLeader: "leader",
 };
 
 export function menuDecorationScopeProps(value: MenuDecorations, templateKey: string, neutral: boolean, album: boolean) {
   const attributes: Record<string, string> = {}, style: Record<string, string> = {};
+  const dining = isDiningDecorationTemplate(templateKey);
   for (const key of MENU_DECORATION_LINES) {
     const line = value[key];
-    if (!line || !supportsMenuDecorationLine(key, album)) continue;
+    if (!line || !supportsMenuDecorationLine(key, album, undefined, dining)) continue;
     const name = MENU_DECORATION_CSS_NAMES[key];
     if (line.visible !== undefined) attributes[`data-decoration-${name}`] = line.visible ? "on" : "off";
     const visible = line.visible ?? nativeMenuDecorationVisible(key, templateKey, neutral);
