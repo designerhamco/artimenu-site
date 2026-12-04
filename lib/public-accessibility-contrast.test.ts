@@ -12,7 +12,8 @@ test("public product and support surfaces keep secondary copy at accessible cont
   const faq = readSource("../app/components/common/FAQ.tsx");
 
   assert.doesNotMatch(gallery, /border-transparent text-zinc-400/);
-  assert.match(gallery, /primaryFilter=\{<CatalogServiceButtons/);
+  // 2026-12-04 renewal (TplPage canvas): the catalog controls are the renewal AmCatalog parts.
+  assert.match(gallery, /<AmCatalogServices value=\{service\}/);
   assert.match(readSource("../components/templates/CatalogServiceButtons.tsx"), /<ToggleGroup type="single" appearance="segmented" size="lg" aria-label="메뉴판 유형"/);
   assert.doesNotMatch(pricing, /text-zinc-400/);
   assert.match(faq, /site-filter/);

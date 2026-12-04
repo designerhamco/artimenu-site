@@ -109,7 +109,8 @@ test("전역 여백은 최대 폭 요소 안에 중복 적용하지 않는다", 
 test("공개 신청 페이지의 검정 CTA는 지원 화면과 구분된다", () => {
   assert.doesNotMatch(faqSource, /className="site-dark-cta/);
   assert.match(applySource, /className="site-dark-cta/);
-  assert.match(templatesSource, /className="site-dark-cta/);
+  // 2026-12-04 renewal: the template list ends with the slim renewal band instead of the large dark CTA.
+  assert.match(templatesSource, /<AmCatalogBand/);
 });
 
 test("만들기 템플릿 썸네일은 공통 갤러리 외곽선만 사용한다", () => {
