@@ -7,7 +7,33 @@ import { isAubeTableTemplate } from "./aube-table";
 import { DEFAULT_TIME_SALE_BADGE_BACKGROUND_COLOR, DEFAULT_TIME_SALE_BADGE_TEXT, DEFAULT_TIME_SALE_DISPLAY_MODE, TIME_SALE_TIMEZONE } from "./menu-time-sales";
 import { getNextTimeSaleStartMs } from "./menu-time-sale-schedule";
 import { MENU_WIDGET_SETTINGS_VERSION, type MenuWidget } from "./menu-widgets";
+import type { MenuOrderCustomization } from "./menu-order-customization";
+import { getStarterCourseOrderOptions, getStarterItemOrderCustomization } from "./starter-order-options";
 import { buildDisplayMenuAPreviewData, normalizeDisplayMenuAQaCase } from "./template-demo-data/display-menu-a";
+
+/**
+ * Sample order options of a starter, keyed by the preview ids that buildStarterPreviewData gives
+ * (items, and "course:" + category id for a priced course). The same source is saved with a new menu.
+ */
+export function buildStarterPreviewOrderCustomization(templateKey: TemplateKey, designId?: string): Map<string, MenuOrderCustomization> {
+  const result = new Map<string, MenuOrderCustomization>();
+  if (templateKey === "display_menu_a") return result;
+  const template = getTemplateByKey(templateKey);
+  const preset = getStarterPreset(templateKey, template.categoryLabel, template.template_category, designId);
+  const siteId = `template-preview-${template.key}`;
+  preset.pages.forEach((page, pageIndex) => page.categories.forEach((category, categoryIndex) => {
+    const categoryId = `${siteId}-category-${pageIndex}-${categoryIndex}`;
+    const course = getStarterCourseOrderOptions(preset.template_key ?? templateKey, category);
+    if (course) result.set("course:" + categoryId, { title: "", choices: [], allowRequest: course.allowRequest, ...(course.groups.length > 0 ? { groups: course.groups } : {}) });
+    const columnKeys = new Set((category.price_columns ?? []).map(column => column.key));
+    category.items.forEach((menuItem, itemIndex) => {
+      const customization = getStarterItemOrderCustomization(preset.template_key ?? templateKey, category, menuItem,
+        key => columnKeys.has(key) ? `${categoryId}-price-column-${key}` : undefined);
+      if (customization) result.set(`${siteId}-item-${pageIndex}-${categoryIndex}-${itemIndex}`, customization);
+    });
+  }));
+  return result;
+}
 
 /** Project the provisioning preset into the public renderer without database writes. */
 export function buildStarterPreviewData(templateKey: TemplateKey, qaCase: string | null = null, designId?: string): MenuPageData {

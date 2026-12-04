@@ -1,5 +1,5 @@
 import { getCatalogTemplateName } from "@/lib/catalog-template-names";
-import { buildStarterPreviewData as buildPreviewData } from "@/lib/template-starter-preview";
+import { buildStarterPreviewData as buildPreviewData, buildStarterPreviewOrderCustomization } from "@/lib/template-starter-preview";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -1175,7 +1175,10 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
     ? "public"
     : "preview";
   const previewStoreName = data.menuSite.restaurant_name || data.menuSite.business_name || data.menuSite.name;
-  const orderCallConfig = buildInteractivePreviewConfig(data, getFirstParam(resolvedSearchParams.callPreview) === "on", getFirstParam(resolvedSearchParams.orderPreview) === "on") ?? buildOnePageCallPreviewConfig({
+  // Sample order options of the starter (담기 choices), the same ones a new menu is created with.
+  const orderPreviewOn = getFirstParam(resolvedSearchParams.orderPreview) === "on";
+  const orderCallConfig = buildInteractivePreviewConfig(data, getFirstParam(resolvedSearchParams.callPreview) === "on", orderPreviewOn,
+    orderPreviewOn ? buildStarterPreviewOrderCustomization(templateKey, defaultDesign?.id) : undefined) ?? buildOnePageCallPreviewConfig({
     enabled: getFirstParam(resolvedSearchParams.callPreview) === "on",
     templateKey, pagePresentation: isMultiPagePresentationPreview(resolvedSearchParams.pagePresentation) ? "multi" : "one",
     menuSiteId: data.menuSite.id, storeName: previewStoreName,

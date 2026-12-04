@@ -38,6 +38,7 @@ import {
   type TimeSaleDisplayMode,
 } from "@/lib/menu-time-sales";
 import type { TimeSaleScheduleType } from "@/lib/menu-time-sale-schedule";
+import { getStarterCourseOrderOptions, getStarterItemOrderCustomization } from "@/lib/starter-order-options";
 import { MENU_WIDGET_SETTINGS_VERSION } from "@/lib/menu-widgets";
 import type {
   MenuWidgetAspectRatio,
@@ -292,6 +293,11 @@ type AubeTableMenuCategoryInsert = MenuCategoryInsert & {
 type AubeTableMenuItemInsert = MenuItemInsert & {
   menu_page_id?: string | null;
 };
+
+function starterCourseOrderColumns(templateKey: string | null | undefined, category: StarterCategory) {
+  const course = getStarterCourseOrderOptions(templateKey, category);
+  return course ? { course_order_groups: course.groups as unknown as Json, allow_course_order_request: course.allowRequest } : {};
+}
 
 const STARTER_PLACEHOLDERS = {
   logo: "/placeholders/starter/logo.svg",
@@ -3512,6 +3518,7 @@ export async function createStarterMenuData(
             course_price_visible: category.course_price_visible ?? true,
             course_price_description: category.course_price_description ?? null,
             course_price_description_visible: category.course_price_description_visible ?? true,
+            ...starterCourseOrderColumns(preset.template_key ?? templateKey, category),
           }
         : {}),
     }));
@@ -3598,6 +3605,9 @@ export async function createStarterMenuData(
         traits_visible: true,
         visible: starterMenuItemsVisible,
         sort_order: index + 1,
+        // Sample order options (담기 choices); the same source feeds the catalog preview.
+        order_customization: getStarterItemOrderCustomization(preset.template_key ?? templateKey, category, menuItem,
+          key => priceColumnIdByKey.get(`${categoryId}:${key}`)) as Json | null,
       }));
     });
     const directItems = (page.direct_items ?? []).map((menuItem, index) => ({
