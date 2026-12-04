@@ -16,7 +16,8 @@
 .am .am-sv-price { margin-top: 6px; color: var(--am-ink-2); font-size: 14px; }
 .am .am-sv-price > b { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .am .am-sv-price > del { margin-left: 6px; color: var(--am-faint); font-size: 13px; font-variant-numeric: tabular-nums; }
-.am .am-svc-seg { display: none; }
+/* Two classes: must beat `.am .am-kseg { display: inline-flex }` below. */
+.am .am-kseg.am-svc-seg { display: none; }
 
 /* Large segments: template kind (and the service on phones) */
 .am .am-kseg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--am-line); }
@@ -84,7 +85,7 @@
 @media (max-width: 767px) {
   .am.am-catalog { gap: 20px; margin-bottom: 16px; }
   .am .am-catalog-lead { display: none; }
-  .am .am-svc-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .am .am-kseg.am-svc-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .am .am-svc-seg > button { height: 44px; padding: 0 6px; font-size: 15px; }
   .am .am-svc { grid-template-columns: minmax(0, 1fr); }
   .am .am-sv { padding: 14px 16px; cursor: default; }
