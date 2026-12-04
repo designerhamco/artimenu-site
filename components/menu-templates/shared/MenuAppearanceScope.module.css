@@ -62,7 +62,7 @@
 .scope[data-representative-align] :global(.cafe-a-store-logo) { margin-inline-start: var(--menu-representative-logo-start) !important; margin-inline-end: var(--menu-representative-logo-end) !important; object-position: var(--menu-representative-align) center !important; }
 .scope[data-cover-description-ink] :global(:is(.aube-table-cover-description, .aube-table-cover-notices)) { --menu-role-supporting-color: var(--menu-cover-description-ink); color: var(--menu-cover-description-ink) !important; }
 .scope[data-design-sidebar-background] :global(.aube-table-root[data-layout="sidebar"] .aube-table-mobile-page-tabs) { background: var(--menu-design-sidebar-bg); --aube-ink: var(--menu-design-sidebar-ink); --aube-subtle: color-mix(in srgb, var(--menu-design-sidebar-ink) 80%, transparent); --aube-accent: var(--menu-design-sidebar-ink); }
-/* Left-navigation colours (2026-12-04): 선택한 페이지 색 fills the active row on tablet/PC and draws the phone tab underline;
+/* Left-navigation colours (2026-12-04): 메뉴 버튼 색 fills the active row on tablet/PC and draws the phone tab underline;
    its text is picked for contrast. 메뉴열 글자색 replaces the automatic ink on both the navigation and the phone tabs. */
 .scope[data-design-sidebar-active] :global(.aube-table-root) { --aube-sidebar-active: var(--menu-design-sidebar-active) !important; --aube-sidebar-active-text: var(--menu-design-sidebar-active-ink) !important; }
 /* Row dividers (and the phone tab strip line) are never a setting: with a picked background or text colour they are the text colour at 20%. */

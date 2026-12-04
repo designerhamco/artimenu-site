@@ -31,7 +31,7 @@ export type PreviewDesign = {
   /** Dining design editor (2026-12-03): 커버 배경색 진하기, moved from the 커버 페이지 tab (0–100). */
   coverBackgroundOpacity?: number;
   sidebarBackground?: string;
-  /** Left-navigation Dining (2026-12-04): 선택한 페이지 색 (PC active row + phone tab underline) and 메뉴열 글자색. */
+  /** Left-navigation Dining (2026-12-04): 메뉴 버튼 색 (PC active row + phone tab underline) and 메뉴열 글자색. */
   sidebarActive?: string;
   sidebarText?: string;
   coverDescriptionColor?: string;
