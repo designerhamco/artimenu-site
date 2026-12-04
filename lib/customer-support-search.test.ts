@@ -27,7 +27,7 @@ test("FAQ 문항은 스크롤 위치와 관계없이 즉시 표시한다", () =>
 test("문의 내역은 제목과 답변 상태를 한 화면에서 조회하고 문의하기 주소는 그 화면으로 이어진다", () => {
   assert.match(inquirySectionSource, /name="inquiryQuery"/);
   assert.match(inquirySectionSource, /name="inquiryStatus"/);
-  assert.match(inquirySectionSource, /조건에 맞는 문의가 없습니다/);
+  assert.match(inquirySectionSource, /검색 결과가 없어요/);
 
   assert.match(mypageSource, /normalizeInquiryQuery/);
   assert.match(mypageSource, /normalizeInquiryStatus/);

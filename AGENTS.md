@@ -22,6 +22,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Official-site responsive UI
 
+- My Page polish (2026-12-04, user-approved): empty states leave 20px between the copy and the button. 문의 내역: a status tab with nothing shows only "{상태} 문의가 없어요" (no button, the tabs already switch it); a search with no result shows "검색 결과가 없어요" and "검색어 지우기", which keeps the status tab. 알림 내역's floating 모두 읽음 uses 12px corners, like the header popup.
+
 - 광고 example placeholder (2026-12-04, user-approved): the phone example always draws the dimmed menu and the popup frame; without an image the frame is a dark box with an image icon and "광고 이미지" (caption "이미지를 올리면 이 자리에 보여요"). Removing an image also clears the picker's "올렸어요" note.
 
 - 카카오 연결 (2026-12-04, user-approved; Supabase "Allow manual linking" was turned on in tablescene-prod the same day): 계정 정보 › 가입 방식 shows a small outline "카카오 연결" button when Kakao is not one of the account's identities (`KakaoLinkButton`, `supabase.auth.linkIdentity`); linked accounts show the "카카오 연결됨" chip. Kakao returns through `/auth/callback?flow=link`: success goes to `/mypage?tab=account&kakao=linked`, a failure (for example a Kakao account that already belongs to another user) to `...&kakao=failed` while the user stays signed in; `KakaoLinkResult` toasts once and removes the parameter. Sign-in, sign-up and recovery flows are unchanged. There is no unlink action.

@@ -281,9 +281,17 @@ export function InquirySection({
           </>
         ) : filtered ? (
           <div className="am-blank">
-            <b>조건에 맞는 문의가 없습니다</b>
-            <span>검색어나 상태를 바꿔 보세요.</span>
-            <Link href={paginationBasePath} className={amButtonClass()}>조건 지우기</Link>
+            {inquiryQuery ? (
+              // A search found nothing: offer to clear the search (the status tab stays).
+              <>
+                <b>검색 결과가 없어요</b>
+                <span>검색어를 바꾸거나 지워 보세요.</span>
+                <Link href={createHref(paginationBasePath, { inquiryStatus: inquiryStatus === "all" ? null : inquiryStatus })} className={amButtonClass()}>검색어 지우기</Link>
+              </>
+            ) : (
+              // Only a status tab is chosen: nothing to clear, the tabs above already switch it.
+              <b>{STATUS_FILTERS.find(filter => filter.value === inquiryStatus)?.label ?? "이 상태"} 문의가 없어요</b>
+            )}
           </div>
         ) : (
           <div className="am-blank">
