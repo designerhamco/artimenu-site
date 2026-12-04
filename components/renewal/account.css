@@ -99,7 +99,7 @@
 .am .am-pick:has(input:checked) { border-color: var(--am-ink); }
 .am .am-pick > input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--am-ink); }
 .am .am-pick small { display: block; margin-top: 2px; color: var(--am-muted); font-size: 13px; overflow-wrap: anywhere; }
-.am .am-blank > .am-btn { margin-top: 8px; }
+.am .am-blank > :is(button, a, .am-btn, .am-inline-scope) { margin-top: 14px; }
 .am.am-inline-scope { display: inline-flex; }
 
 /* Inquiry list (문의 내역): one line per inquiry, opened in place */
@@ -171,7 +171,7 @@
 .am .am-noti-mail { display: inline-flex; align-items: center; gap: 4px; }
 .am .am-noti-mail > svg { width: 14px; height: 14px; }
 .am .am-noti-dock { position: sticky; bottom: 20px; z-index: 1; display: flex; justify-content: center; padding: 8px 0 20px; pointer-events: none; }
-.am .am-noti-readall { display: inline-flex; align-items: center; justify-content: center; min-width: 200px; height: 44px; padding: 0 28px; border: 1px solid #c4c8cf; border-radius: 9999px; background: #fff; color: var(--am-ink); font: inherit; font-size: 16px; font-weight: 600; box-shadow: 0 6px 16px rgb(21 24 30 / .14); cursor: pointer; pointer-events: auto; }
+.am .am-noti-readall { display: inline-flex; align-items: center; justify-content: center; min-width: 200px; height: 44px; padding: 0 28px; border: 1px solid #c4c8cf; border-radius: 12px; background: #fff; color: var(--am-ink); font: inherit; font-size: 16px; font-weight: 600; box-shadow: 0 6px 16px rgb(21 24 30 / .14); cursor: pointer; pointer-events: auto; }
 .am .am-noti-readall:hover:not(:disabled) { border-color: var(--am-ink-3); }
 .am .am-noti-readall:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
 .am .am-noti-readall:disabled { color: var(--am-faint); cursor: not-allowed; }
