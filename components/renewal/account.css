@@ -405,7 +405,7 @@ body:has(.site-account-page[data-page-canvas="muted"]) { background-color: #f5f6
 .am .am-pay-wide { display: contents; }
 .am .am-pay-narrow { display: none; }
 .am .am-pay-toolbar .am-daterange > input { width: 118px; }
-.am .am-pay-head, .am .am-pay-row { display: grid; grid-template-columns: 96px minmax(0, 1.5fr) 72px 112px minmax(0, 1.2fr) 168px; align-items: center; column-gap: 16px; padding: 0 20px; }
+.am .am-pay-head, .am .am-pay-row { display: grid; grid-template-columns: 96px minmax(0, 1.5fr) 150px 116px minmax(232px, 1fr) 168px; align-items: center; column-gap: 16px; padding: 0 20px; }
 .am .am-pay-head { min-height: 44px; border-bottom: 1px solid var(--am-line); background: #fafbfc; color: var(--am-muted); font-size: 13px; font-weight: 500; white-space: nowrap; }
 .am .am-pay-head > [data-align="end"] { text-align: right; }
 .am .am-pay-row { padding-block: 16px; border-top: 1px solid var(--am-line-2); font-size: 15px; }
@@ -413,11 +413,15 @@ body:has(.site-account-page[data-page-canvas="muted"]) { background-color: #f5f6
 .am .am-pay-row > * { min-width: 0; }
 .am .am-pay-row > [data-area="amount"] { justify-items: end; text-align: right; }
 .am .am-pay-row > [data-area="amount"] > b { font-weight: 700; }
-.am .am-pay-row > [data-area="method"] { white-space: nowrap; }
+.am .am-pay-row > [data-area="amount"] > span { white-space: nowrap; }
+/* The right-aligned amount and the status chips need air between them (header and rows alike). */
+.am :is(.am-pay-head, .am-pay-row) > [data-area="status"] { padding-left: 16px; }
+.am .am-pay-row > [data-area="method"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .am .am-pay-row > [data-area="actions"] { flex-wrap: nowrap; }
 .am .am-pay-note { grid-column: 1 / -1; margin-top: 12px; }
 .am.am-account .am-card.am-pay-sched { gap: 0; padding: 20px 24px; }
-.am.am-account .am-card.am-pay-sched > details > summary + * { margin-top: 8px; }
+/* Open: the title keeps the same room below it as above (the card inset) before the first row line. */
+.am.am-account .am-card.am-pay-sched > details > summary + * { margin-top: 20px; }
 .am .am-pay-sched-rows { display: grid; margin: 0; padding: 0; list-style: none; }
 .am .am-pay-sched-rows > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; min-height: 48px; padding-block: 10px; border-top: 1px solid var(--am-line-2); font-size: 15px; }
 .am .am-pay-sched-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; }
@@ -456,6 +460,8 @@ body:has(.site-account-page[data-page-canvas="muted"]) { background-color: #f5f6
   .am .am-pay-toolbar > .am-count { grid-column: 1 / -1; margin-left: 0; }
   .am .am-pay-row { padding: 16px; }
   .am.am-account .am-card.am-pay-sched { padding: 16px 20px; }
+  .am.am-account .am-card.am-pay-sched > details > summary + * { margin-top: 16px; }
+  .am :is(.am-pay-head, .am-pay-row) > [data-area="status"] { padding-left: 0; }
   .am .am-pay-sched-dates { margin-left: 0; justify-content: flex-start; }
 }
 

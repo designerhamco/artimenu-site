@@ -36,6 +36,9 @@ export type BillingHistoryEntry = {
   amountLabel: string;
   originalAmountLabel: string;
   refundAmountLabel?: string | null;
+  /** 연결제 중도해지 환불의 산정 내역(저장된 견적과 실제 환불액이 같을 때만). */
+  refundUsedAmountLabel?: string | null;
+  refundFeeAmountLabel?: string | null;
   pgLabel: string;
   paymentIdLabel: string;
   receiptUrl?: string | null;
@@ -569,7 +572,7 @@ export default function BillingHistoryPanel({ entries, menuSchedules = [], initi
         {filteredEntries.length > 0 ? (
           <>
             <div className="am-pay-head" aria-hidden="true">
-              <span>결제일</span><span>상품 · 메뉴판</span><span>결제 방식</span><span data-align="end">금액</span><span>상태</span><span />
+              <span>결제일</span><span>상품 · 메뉴판</span><span>결제 방식</span><span data-align="end">금액</span><span data-area="status">상태</span><span data-align="end">관리</span>
             </div>
             {filteredEntries.map(entry => (
               <article key={entry.id} className="am-pay-row">
@@ -608,6 +611,8 @@ export default function BillingHistoryPanel({ entries, menuSchedules = [], initi
                       { label: "서비스 유형", value: entry.serviceTypeLabel },
                       { label: "결제 방식", value: entry.billingMethodLabel },
                       { label: "결제금액", value: entry.originalAmountLabel },
+                      ...(entry.refundUsedAmountLabel ? [{ label: "월결제 기준 사용료", value: `-${entry.refundUsedAmountLabel}` }] : []),
+                      ...(entry.refundFeeAmountLabel ? [{ label: "중도해지 수수료 10%", value: `-${entry.refundFeeAmountLabel}` }] : []),
                       ...(entry.refundAmountLabel ? [{ label: "환불금액", value: entry.refundAmountLabel }] : []),
                       { label: "결제수단", value: entry.paymentMethodLabel },
                       { label: entry.renewalLabel, value: entry.renewalDateLabel },

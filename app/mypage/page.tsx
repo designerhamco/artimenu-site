@@ -228,6 +228,8 @@ type RefundRequestRecord = {
   status: string | null;
   estimated_refund_amount: number | null;
   final_refund_amount: number | null;
+  monthly_basis_used_amount?: number | null;
+  metadata?: Record<string, unknown> | null;
   processed_at: string | null;
   failure_reason: string | null;
   created_at: string | null;
@@ -1697,7 +1699,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
           "refund_requests",
           adminSupabase
             .from("refund_requests" as never)
-            .select("id, business_subscription_id, menu_site_id, payment_id, portone_payment_id, status, estimated_refund_amount, final_refund_amount, processed_at, failure_reason, created_at")
+            .select("id, business_subscription_id, menu_site_id, payment_id, portone_payment_id, status, estimated_refund_amount, final_refund_amount, monthly_basis_used_amount, metadata, processed_at, failure_reason, created_at")
             .eq("user_id" as never, user.id as never)
             .order("created_at" as never, { ascending: false } as never)
         ),
@@ -2066,6 +2068,12 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
           ? entitlement?.access_expires_at ?? matchingSubscription?.current_period_end ?? null
           : matchingSubscription?.next_billing_at ?? matchingSubscription?.current_period_end ?? entitlement?.access_expires_at ?? null;
       const refundAmount = refundRequest?.final_refund_amount ?? refundRequest?.estimated_refund_amount ?? null;
+      // Refund breakdown for the detail popup: shown only when the saved quote is the amount actually refunded.
+      const refundFee = refundRequest?.metadata?.midterm_cancellation_fee_amount;
+      const refundUsed = refundRequest?.monthly_basis_used_amount;
+      const refundMatchesQuote = typeof refundAmount === "number" && refundAmount === refundRequest?.estimated_refund_amount;
+      const refundFeeAmount = refundMatchesQuote && typeof refundFee === "number" && Number.isFinite(refundFee) && refundFee >= 0 ? refundFee : null;
+      const refundUsedAmount = refundFeeAmount !== null && typeof refundUsed === "number" && typeof amount === "number" && amount - refundUsed - refundFeeAmount === refundAmount ? refundUsed : null;
       const supportMessage = paymentStatusFromRefund?.message ?? serviceStatus.message;
 
       return {
@@ -2092,6 +2100,8 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
         amountLabel: typeof amount === "number" ? formatKrw(amount) : "-",
         originalAmountLabel: typeof amount === "number" ? formatKrw(amount) : "-",
         refundAmountLabel: typeof refundAmount === "number" ? formatKrw(refundAmount) : null,
+        refundUsedAmountLabel: refundUsedAmount !== null ? formatKrw(refundUsedAmount) : null,
+        refundFeeAmountLabel: refundFeeAmount !== null ? formatKrw(refundFeeAmount) : null,
         pgLabel,
         paymentIdLabel: paymentId || "결제번호 확인 필요",
         receiptUrl: getPaymentReceiptUrl(payment, order),
