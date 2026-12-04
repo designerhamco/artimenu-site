@@ -35,6 +35,8 @@ for (const design of catalogDesigns) {
 
     const expectedItems = preset.pages.flatMap(page => [...page.categories.flatMap(c => c.items), ...page.direct_items ?? []]);
     const items = client.rows.get("menu_items") ?? [];
+    assert.ok(preset.pages.every(page => !page.direct_items?.length), "starters put every menu inside a category");
+    assert.ok(items.every(item => item.category_id != null), "a new menu never starts with a category-less item");
     assert.deepEqual(items.map(item => item.name), expectedItems.map(item => item.name));
     assert.equal(client.rows.get("menu_pages")?.length, preset.pages.length);
     const widgets = client.rows.get("menu_widgets") ?? [];
