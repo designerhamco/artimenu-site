@@ -23,7 +23,6 @@ const customSource = readSource("../app/custom/page.tsx");
 const mypageSource = readSource("../app/mypage/page.tsx");
 const mypageLoadingSource = readSource("../app/mypage/loading.tsx");
 const mypageErrorSource = readSource("../app/mypage/error.tsx");
-const mypageInquirySource = readSource("../app/mypage/inquiries/page.tsx");
 const mypageStaffSource = readSource("../app/mypage/staff/page.tsx");
 const mypageNewMenuSource = readSource("../app/mypage/menus/new/page.tsx");
 const mypageEditSource = readSource("../app/mypage/menus/[menuId]/edit/page.tsx");
@@ -82,7 +81,6 @@ test("마이페이지와 주요 서브페이지는 같은 사이트 여백 계�
     mypageSource,
     mypageLoadingSource,
     mypageErrorSource,
-    mypageInquirySource,
     mypageStaffSource,
     mypageNewMenuSource,
     mypageEditSource,

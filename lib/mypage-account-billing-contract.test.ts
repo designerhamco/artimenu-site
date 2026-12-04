@@ -32,7 +32,7 @@ test("My Menu restores its account summary above desktop and tablet navigation",
 
 test("a non-white page canvas continues behind the transparent shared footer", () => {
   const footerCss = readFileSync(new URL("../app/components/layout/Footer.module.css", import.meta.url), "utf8");
-  assert.match(mypageSource, /data-page-canvas=\{activeTab === "menus" \|\| activeTab === "payments" \? "muted" : undefined\}/);
+  assert.match(mypageSource, /data-page-canvas=\{activeTab === "menus" \|\| activeTab === "payments" \|\| activeTab === "inquiries" \? "muted" : undefined\}/);
   assert.match(siteDesignSource, /body:has\(\[data-page-canvas="muted"\]\) \{ background-color: var\(--ui-surface-muted\); \}/);
   assert.match(siteDesignSource, /main\[data-page-canvas\] \{ background-color: transparent; \}/);
   assert.doesNotMatch(siteDesignSource, /data-account-canvas/);
