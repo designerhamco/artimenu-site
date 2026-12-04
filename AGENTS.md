@@ -22,6 +22,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Official-site responsive UI
 
+- 광고 example placeholder (2026-12-04, user-approved): the phone example always draws the dimmed menu and the popup frame; without an image the frame is a dark box with an image icon and "광고 이미지" (caption "이미지를 올리면 이 자리에 보여요"). Removing an image also clears the picker's "올렸어요" note.
+
 - 카카오 연결 (2026-12-04, user-approved; Supabase "Allow manual linking" was turned on in tablescene-prod the same day): 계정 정보 › 가입 방식 shows a small outline "카카오 연결" button when Kakao is not one of the account's identities (`KakaoLinkButton`, `supabase.auth.linkIdentity`); linked accounts show the "카카오 연결됨" chip. Kakao returns through `/auth/callback?flow=link`: success goes to `/mypage?tab=account&kakao=linked`, a failure (for example a Kakao account that already belongs to another user) to `...&kakao=failed` while the user stays signed in; `KakaoLinkResult` toasts once and removes the parameter. Sign-in, sign-up and recovery flows are unchanged. There is no unlink action.
 
 - My Menu popups and the ad example (2026-12-04, user-approved): 메뉴판 연결 and QR 관리 on My Menu cards open `AmDialog` (연결: native `AmSelect`, `AmKv` for the linked pair, warning notice, typed confirmation, 취소 + 연결하기 / 연결 해제; QR: 대표 메뉴 QR and 테이블별 QR blocks via `AmLayerSection`, `QrAddressActions appearance="renewal"`, the manage link in the footer). Same actions, fields and data. This supersedes "Not converted: My Menu's 메뉴판 연결 and QR 관리" below. The 광고 tab's phone example now also shows below the list on phones and tablets (160px wide) and has ‹ n / m › buttons under it to look through every uploaded image; the dots follow.
