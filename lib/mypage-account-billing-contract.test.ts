@@ -31,13 +31,14 @@ test("My Page shows its account summary above desktop and tablet navigation on e
   assert.match(sidebarSource, /<MypageNavigationRail/);
 });
 
-test("a non-white page canvas continues behind the transparent shared footer", () => {
+test("a non-white page canvas ends at the full-width gray footer band", () => {
   const footerCss = readFileSync(new URL("../app/components/layout/Footer.module.css", import.meta.url), "utf8");
   assert.match(mypageSource, /data-page-canvas=\{activeTab === "menus" \|\| activeTab === "payments" \|\| activeTab === "inquiries" \|\| activeTab === "notifications" \|\| activeTab === "favorites" \|\| activeTab === "account" \? "muted" : undefined\}/);
   assert.match(siteDesignSource, /body:has\(\[data-page-canvas="muted"\]\) \{ background-color: var\(--ui-surface-muted\); \}/);
   assert.match(siteDesignSource, /main\[data-page-canvas\] \{ background-color: transparent; \}/);
   assert.doesNotMatch(siteDesignSource, /data-account-canvas/);
-  assert.match(footerCss, /\.footer \{[^}]*background: transparent;/);
+  assert.match(footerCss, /\.footer \{[^}]*background: var\(--footer-surface\);/);
+  assert.doesNotMatch(footerCss, /border-radius: var\(--ui-radius-hero\)|\.wordmark/);
 });
 
 test("mypage navigation uses a sticky phone rail and a shared wider-screen sidebar", () => {

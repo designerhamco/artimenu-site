@@ -28,7 +28,7 @@ body {
 :root {
   --site-content-max: 100rem;
   --site-content-width: 95rem;
-  --site-header-height: 4rem;
+  --site-header-height: 3.25rem;
   --site-gutter: clamp(1.25rem, 3vw, 2.5rem);
   --site-page-space: clamp(3rem, 6vw, 6rem);
   --site-page-space-compact: clamp(2.5rem, 5vw, 4rem);
@@ -45,7 +45,7 @@ body {
 }
 
 @media (min-width: 768px) {
-  :root { --site-header-height: 4.5rem; --site-page-intro-content-gap: 2.5rem; --site-detail-heading-top: 2rem; }
+  :root { --site-header-height: 4rem; --site-page-intro-content-gap: 2.5rem; --site-detail-heading-top: 2rem; }
 }
 
 /* Bounded wide-screen spacing, independent of customer menu rem geometry. */

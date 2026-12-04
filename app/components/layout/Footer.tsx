@@ -55,29 +55,31 @@ const Footer = () => {
           <div className={styles.content}>
             <div className={styles.top}>
               <div className={styles.identity}>
-                <Link href="/" className={`type-page-title ${styles.brand}`} aria-label="ArtiMenu 홈">ArtiMenu</Link>
-                <p className="type-body">디지털 혁신과 시각적 스토리텔링을 통해<br />다이닝 경험의 새로운 장면을 만듭니다.</p>
-                <a className={`type-body ${styles.email}`} href={`mailto:${supportEmail}`}>{supportEmail}<ArrowUpRight size={16} aria-hidden="true" /></a>
+                <Link href="/" className={styles.brand} aria-label="ArtiMenu 홈">ArtiMenu</Link>
+                <p>디지털 혁신과 시각적 스토리텔링을 통해<br />다이닝 경험의 새로운 장면을 만듭니다.</p>
               </div>
               <nav className={`${styles.navigation} ${styles.desktopNavigation}`} aria-label="푸터 메뉴">
                 {groups.map(group => <div key={group.title} className={styles.group}>
                   <h2 className="type-content-title">{group.title}</h2>
                   <FooterLinkList links={group.links} />
                 </div>)}
+                <div className={`${styles.group} ${styles.support}`}>
+                  <h2 className="type-content-title">고객지원</h2>
+                  <ul>
+                    <li><a href="tel:01036460642">010-3646-0642</a></li>
+                    <li><a href={`mailto:${supportEmail}`}>{supportEmail}</a></li>
+                    <li className={styles.supportRow}>
+                      <Link href="/mypage/inquiries">1:1 문의하기 <ArrowUpRight size={14} aria-hidden="true" /></Link>
+                      <Link href="/support/chat">AI 상담 <ArrowUpRight size={14} aria-hidden="true" /></Link>
+                    </li>
+                  </ul>
+                </div>
               </nav>
             </div>
             <div className={styles.desktopBusiness}>
               <section className={styles.business} aria-labelledby="footer-company-title">
-                <h2 id="footer-company-title" className="type-content-title">사업자 정보</h2>
+                <h2 id="footer-company-title" className="type-content-title sr-only">사업자 정보</h2>
                 <BusinessDetails />
-              </section>
-              <section className={`${styles.business} ${styles.support}`} aria-labelledby="footer-support-title">
-                <h2 id="footer-support-title" className="type-content-title">고객지원</h2>
-                <a href="tel:01036460642">010-3646-0642</a>
-                <nav className="site-action-row" aria-label="고객지원 바로가기">
-                  <Link href="/mypage/inquiries" className={styles.supportLink}>1:1 문의하기 <ArrowUpRight size={16} aria-hidden="true" /></Link>
-                  <Link href="/support/chat" className={styles.supportLink}>AI 상담 <ArrowUpRight size={16} aria-hidden="true" /></Link>
-                </nav>
               </section>
             </div>
             <div className={styles.mobileSections} aria-label="푸터 상세 메뉴">
@@ -122,11 +124,10 @@ const Footer = () => {
                     ))}
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <p className={`type-body-sm uppercase tracking-wide ${styles.copyright}`}>© 2026 ArtiMenu Studio.</p>
+                <p className={`type-body-sm ${styles.copyright}`}>© 2026 ArtiMenu Studio.</p>
               </div>
             </div>
           </div>
-          <div className={styles.wordmark} aria-hidden="true">ArtiMenu</div>
         </div>
       </div>
     </footer>

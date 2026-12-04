@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Menu, X } from "@/app/components/ui/site-icon";
+import { ArrowUpRight } from "@/app/components/ui/site-arrow";
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -274,7 +275,6 @@ const Navbar = () => {
   const menuButtonClass = 'text-current hover:opacity-70';
   const accountCtaHref = authState.isAuthenticated ? '/mypage' : '/sign-in';
   const accountCtaLabel = authState.isAuthenticated ? '내 메뉴판' : '로그인·회원가입';
-  const inverseHeader = homeHeroHeader || (getSiteHeaderSurface(pathname) === 'dark' && !isScrolled);
   const showStoreOperations = authState.isAuthenticated && isStoreOperationsAvailable();
   const unreadBadgeLabel = formatNotificationBadgeCount(unreadCount);
 
@@ -366,8 +366,7 @@ const Navbar = () => {
               {!authState.loading ? (
                 <Link
                   href={accountCtaHref}
-                  className={`site-button ${authState.isAuthenticated ? 'site-button-outline' : 'site-button-secondary'} site-button-header`}
-                  data-outline-contrast={authState.isAuthenticated ? 'strong' : undefined}
+                  className={styles.quietLink}
                   data-site-header-account
                 >
                   {accountCtaLabel}
@@ -379,10 +378,10 @@ const Navbar = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-current={pathname.startsWith('/mypage/operations') ? 'page' : undefined}
-                  className={`site-button ${inverseHeader ? 'site-button-secondary' : 'site-button-primary'} site-button-header`}
+                  className={styles.quietLink}
                   data-site-header-operations
                 >
-                  매장 운영 <NewWindowIndicator showIcon={false} />
+                  매장 운영 <ArrowUpRight size={14} aria-hidden="true" /><NewWindowIndicator showIcon={false} />
                 </Link>
               ) : null}
               {authState.isAuthenticated ? <span className={styles.accountDivider} data-site-header-divider aria-hidden="true" /> : null}

@@ -31,7 +31,9 @@ test("public product and support surfaces keep secondary copy at accessible cont
       return sum + weight * linear;
     }, 0);
   };
-  assert.ok((luminance("--footer-muted") + 0.05) / (luminance("--footer-surface") + 0.05) >= 4.5);
+  // The footer is a light gray band since 2026-12-05, so compare lighter over darker.
+  const [lighter, darker] = [luminance("--footer-muted"), luminance("--footer-surface")].sort((a, b) => b - a);
+  assert.ok((lighter + 0.05) / (darker + 0.05) >= 4.5);
 });
 
 test("auth consent avoids low-opacity essential copy", () => {
