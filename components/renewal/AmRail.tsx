@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import AmLinkPending from "./AmLinkPending";
 import { useState, type ReactNode } from "react";
 
 import { ChevronsLeft, ChevronsRight } from "@/app/components/ui/site-arrow";
@@ -52,7 +53,7 @@ export default function AmRail({ steps, initialOpen = false, children }: {
                 {step.disabledReason ? (
                   <span className="am-rail-step" aria-disabled="true" title={`${step.label} · ${step.disabledReason}`}>{index + 1}</span>
                 ) : (
-                  <Link href={step.href} className="am-rail-step" aria-current={step.active ? "step" : undefined} aria-label={`${index + 1}. ${step.label}`} data-label={step.label}>{index + 1}</Link>
+                  <Link href={step.href} className="am-rail-step" aria-current={step.active ? "step" : undefined} aria-label={`${index + 1}. ${step.label}`} data-label={step.label}>{index + 1}<AmLinkPending /></Link>
                 )}
               </li>
             ))}
