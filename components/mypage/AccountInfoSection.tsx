@@ -59,7 +59,7 @@ export default function AccountInfoSection(props: AccountInfoSectionProps) {
           <Row label="로그인 이메일">{props.email ?? "이메일 정보 없음"}</Row>
           <Row label="가입 방식">
             {props.providerLabel}
-            {props.linkedProviderLabels.map(label => <span key={label} className="am-acc-chip">{label} 연결</span>)}
+            {props.linkedProviderLabels.map(label => <span key={label} className="am-acc-chip">{label} 연결됨</span>)}
           </Row>
           <Row label="비밀번호">
             <Link href="/forgot-password" className={amButtonClass({ size: "sm" })}><Lock aria-hidden="true" />비밀번호 재설정</Link>

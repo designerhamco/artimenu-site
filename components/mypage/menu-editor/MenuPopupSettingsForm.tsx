@@ -107,10 +107,10 @@ export default function MenuPopupSettingsForm({ menuId, settings, disabled, basi
                 {missingImage && <p className="am-warn" role="status">광고 이미지를 한 장 이상 등록해야 손님에게 보여요.</p>}
               </div>
               <div className="am-ad-preview" aria-hidden="true">
-                <div className="am-ad-phone">
+                <div className="am-ad-phone" data-off={!enabled || undefined}>
                   <div className="am-ad-screen">
                     <div className="am-ad-menu">{Array.from({ length: 12 }, (_, line) => <i key={line} />)}</div>
-                    {enabled && images[0]?.imageUrl ? <>
+                    {images[0]?.imageUrl ? <>
                       <div className="am-ad-dim" />
                       <div className="am-ad-pop">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -121,7 +121,7 @@ export default function MenuPopupSettingsForm({ menuId, settings, disabled, basi
                     </> : null}
                   </div>
                 </div>
-                <span className="am-caption">손님 화면 예시</span>
+                <span className="am-caption">{!images[0]?.imageUrl ? "이미지를 올리면 여기에 보여요" : enabled ? "손님 화면 예시" : "광고를 켜면 이렇게 보여요"}</span>
               </div>
             </div>
             <p className="am-caption">{getImageUploadPolicy("menu-popup-image-draft").label} · 화면에 맞게 자동 최적화될 수 있어요.</p>
