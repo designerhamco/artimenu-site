@@ -6785,6 +6785,8 @@ export default function MenuManagementSection({
         if (draft.categoryId && pricedCourseIds.has(draft.categoryId)) return false;
         if (draft.priceVisible === false || draft.priceLabel.trim()) return false;
         if (draft.priceOptions?.some((option) => Number(option.price) > 0 || option.priceLabel.trim())) return false;
+        // Categories with price option columns (e.g. Glass / Bottle) keep their prices in priceColumnValues, not priceOptions.
+        if (draft.priceColumnValues?.some((value) => Number(value.price) > 0)) return false;
         return !(Number(draft.price) > 0);
       });
       if (unpricedItemId) {
