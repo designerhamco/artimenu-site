@@ -22,6 +22,7 @@ create table menu_item_price_column_values(id uuid primary key,menu_item_id uuid
 create table menu_order_option_groups(id uuid primary key,menu_site_id uuid,menu_item_id uuid,name text,is_required boolean,min_selections integer,max_selections integer,status text default 'active');
 create table menu_order_option_values(id uuid primary key,menu_site_id uuid,option_group_id uuid,name text,price_delta integer,status text default 'active');`);
 await db.exec(sql);
+await db.exec(await fs.readFile(new URL('../supabase/migrations/20261204145744_add_course_order_groups.sql',import.meta.url),'utf8'));
 const u=()=>crypto.randomUUID();
 const site=u(),table=u(),session=u(),cat=u(),hot=u(),ice=u(),tea=u(),plain=u(),legacy=u(),vHot=u(),vIce=u(),staff=u();
 await q('insert into menu_sites(id) values($1)',[site]);await q('insert into menu_tables(id,menu_site_id) values($1,$2)',[table,site]);
@@ -64,4 +65,30 @@ await bad([{menuItemId:legacy,quantity:1,optionValueIds:[]}]);
 await bad([L(legacy,[],['t1'],{productOption:'매운맛'})]);
 await assert.rejects(()=>q("update menu_items set order_customization=$2 where id=$1",[plain,{title:'',choices:[],allowRequest:false,groups:[{id:'g',name:'x',required:true,max:1,choices:[{id:'c',name:'y',price:-1}]}]}]),/groups_check/);n++;
 await assert.rejects(()=>q("update menu_items set order_customization=$2 where id=$1",[plain,{title:'',choices:[],allowRequest:false,groups:[]}]),/groups_check/);n++;
+// Priced course with its own option groups (e.g. wine pairing).
+const course=u(),plainCourse=u();
+const courseGroups=[{id:'cg1',name:'페어링',required:false,max:1,choices:[{id:'wine',name:'와인 페어링',price:120000},{id:'tea',name:'티 페어링',price:60000}]},
+ {id:'cg2',name:'굽기',required:true,max:1,choices:[{id:'rare',name:'레어',price:0},{id:'well',name:'웰던',price:0}]}];
+await q("insert into menu_categories(id,menu_site_id,name,course_price,allow_course_order_request,course_order_groups) values($1,$2,'시그니처',185000,true,$3::jsonb)",[course,site,JSON.stringify(courseGroups)]);
+await q("insert into menu_categories(id,menu_site_id,name,course_price) values($1,$2,'런치',90000)",[plainCourse,site]);
+const C=(id,choices,extra={})=>({menuCategoryId:id,quantity:1,optionValueIds:[],optionChoiceIds:choices,...extra});
+const cr=await ok([C(course,['wine','rare'],{quantity:2,lineRequest:'알레르기 없음'})],(185000+120000)*2);
+const crows=await q('select o.group_name_snapshot g,o.value_name_snapshot v,o.price_delta_snapshot p from menu_customer_order_item_options o join menu_customer_order_items i on i.id=o.order_item_id where i.order_id=$1 order by o.display_order',[cr.order_id]);
+console.log(crows.map(x=>`${x.g}: ${x.v} +${x.p}`).join(' | '));
+assert.deepEqual(crows.map(x=>x.v),['와인 페어링','레어','알레르기 없음']);
+await ok([C(course,['well'])],185000);
+await bad([C(course,['wine'])]);
+await bad([C(course,['wine','tea','rare'])]);
+await bad([C(course,['rare','zzz'])]);
+await bad([C(course,[])]);
+await ok([C(plainCourse,[])],90000);
+await ok([{menuCategoryId:plainCourse,quantity:1,optionValueIds:[]}],90000);
+await bad([C(plainCourse,['wine'])]);
+const badGroups=async(value)=>{await assert.rejects(()=>q('update menu_categories set course_order_groups=$2::jsonb where id=$1',[course,JSON.stringify(value)]),/course_order_groups_check/);n++;};
+await badGroups([{...courseGroups[0],priceColumnIds:[hot]}]);
+await badGroups([{...courseGroups[0],choices:[{id:'c',name:'y',price:-1}]}]);
+await badGroups(Array.from({length:6},(_,i)=>({...courseGroups[1],id:'g'+i})));
+await badGroups({});
+await q("update menu_categories set course_order_groups='[]'::jsonb where id=$1",[course]);
+await ok([C(course,[])],185000);
 console.log('checks',n);

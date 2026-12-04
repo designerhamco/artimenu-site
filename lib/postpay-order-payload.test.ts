@@ -137,5 +137,6 @@ test("order lines carry picked option-group choice ids", () => {
   for (const optionChoiceIds of [["c1", "c1"], ["bad id"], "c1", [1]]) {
     assert.throws(() => parsePostpayOrderPayload({ ...base, lines: [{ ...line, optionChoiceIds }] }), InvalidPostpayOrderPayloadError);
   }
-  assert.throws(() => parsePostpayOrderPayload({ ...base, lines: [{ menuCategoryId: line.menuItemId, quantity: 1, optionChoiceIds: ["c1"] }] }), InvalidPostpayOrderPayloadError);
+  // A 코스 line carries its own option-group choices too.
+  assert.deepEqual(parsePostpayOrderPayload({ ...base, lines: [{ menuCategoryId: line.menuItemId, quantity: 1, optionValueIds: [], optionChoiceIds: ["c1"] }] }).lines[0].optionChoiceIds, ["c1"]);
 });

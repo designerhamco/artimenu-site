@@ -575,6 +575,7 @@ export type Database = {
       menu_categories: {
         Row: {
           allow_course_order_request: boolean
+          course_order_groups: Json
           catalog_category_id: string | null
           course_price: number | null
           course_price_description: string | null
@@ -595,6 +596,7 @@ export type Database = {
         }
         Insert: {
           allow_course_order_request?: boolean
+          course_order_groups?: Json
           catalog_category_id?: string | null
           course_price?: number | null
           course_price_description?: string | null
@@ -615,6 +617,7 @@ export type Database = {
         }
         Update: {
           allow_course_order_request?: boolean
+          course_order_groups?: Json
           catalog_category_id?: string | null
           course_price?: number | null
           course_price_description?: string | null

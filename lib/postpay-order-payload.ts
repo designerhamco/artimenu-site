@@ -95,8 +95,7 @@ export function parsePostpayOrderPayload(value: unknown): PostpayOrderInput {
     const optionChoiceIds = line.optionChoiceIds ?? [];
     if (!Array.isArray(optionChoiceIds) || optionChoiceIds.length > POSTPAY_ORDER_MAX_CHOICES_PER_LINE
       || optionChoiceIds.some(id => typeof id !== "string" || !ORDER_OPTION_ID_PATTERN.test(id))
-      || new Set(optionChoiceIds).size !== optionChoiceIds.length
-      || (line.menuCategoryId && optionChoiceIds.length)) {
+      || new Set(optionChoiceIds).size !== optionChoiceIds.length) {
       throw new InvalidPostpayOrderPayloadError("주문 옵션과 요청사항을 확인해 주세요.");
     }
     if (line.menuCategoryId && productOption) throw new InvalidPostpayOrderPayloadError("코스 주문에는 개별 요리 옵션을 선택할 수 없습니다.");

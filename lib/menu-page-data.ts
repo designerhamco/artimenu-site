@@ -5,7 +5,7 @@ import "server-only";
 
 import type { PublicMenuTemplateProps, PublicMenuTimeSale } from "@/components/menu-templates/types";
 import { buildPublicFeaturedSlides } from "@/lib/menu-featured-slides";
-import { EMPTY_MENU_ORDER_CUSTOMIZATION, readMenuOrderCustomization } from "@/lib/menu-order-customization";
+import { EMPTY_MENU_ORDER_CUSTOMIZATION, readCourseOrderGroups, readMenuOrderCustomization } from "@/lib/menu-order-customization";
 import { assertMenuSitePermission, type MenuSiteAccessContext } from "@/lib/menu-site-permissions";
 import { DEFAULT_LOCALE, getEffectiveLocale, getEnabledLocales, getLocalizedValue, type SupportedLocale } from "@/lib/locales";
 import { parseMenuWidgetRows, type MenuWidgetRow } from "@/lib/menu-widget-db-mappers";
@@ -1308,15 +1308,21 @@ export async function getAuthorizedPreviewOrderCustomization(accessContext: Menu
   const [items, courses] = await Promise.all([
     supabase.from("menu_items").select("id, order_customization").eq("menu_site_id", menuSiteId)
       .eq("visible", true).not("order_customization", "is", null),
-    supabase.from("menu_categories").select("id").eq("menu_site_id", menuSiteId)
-      .eq("visible", true).eq("allow_course_order_request", true),
+    supabase.from("menu_categories").select("id, allow_course_order_request, course_order_groups").eq("menu_site_id", menuSiteId)
+      .eq("visible", true).gt("course_price", 0),
   ]);
   if (items.error) throw items.error;
   if (courses.error) throw courses.error;
 
   const result = new Map(items.data.map(item => [item.id, readMenuOrderCustomization(item.order_customization)]));
   for (const course of courses.data) {
-    result.set("course:" + course.id, { ...EMPTY_MENU_ORDER_CUSTOMIZATION, allowRequest: true });
+    const groups = readCourseOrderGroups(course.course_order_groups);
+    if (!course.allow_course_order_request && groups.length === 0) continue;
+    result.set("course:" + course.id, {
+      ...EMPTY_MENU_ORDER_CUSTOMIZATION,
+      allowRequest: course.allow_course_order_request === true,
+      ...(groups.length > 0 ? { groups } : {}),
+    });
   }
   return result;
 }

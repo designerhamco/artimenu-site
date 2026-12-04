@@ -169,6 +169,18 @@ export function hasOrderCustomizationContent(config: MenuOrderCustomization) {
   return config.choices.length > 0 || config.allowRequest || (config.groups?.length ?? 0) > 0;
 }
 
+/** Option groups of a Dining 코스 (menu_categories.course_order_groups). A course has no price columns, so no scope. */
+export function parseCourseOrderGroups(value: unknown): MenuOrderOptionGroup[] {
+  const groups = parseOrderOptionGroups(value ?? []);
+  if (groups.some(group => group.priceColumnIds)) throw new Error("코스 옵션 설정을 확인해 주세요.");
+  return groups;
+}
+
+export function readCourseOrderGroups(value: unknown): MenuOrderOptionGroup[] {
+  try { return parseCourseOrderGroups(value); }
+  catch { return []; }
+}
+
 export function readMenuOrderCustomization(value: unknown): MenuOrderCustomization {
   if (value == null) return EMPTY_MENU_ORDER_CUSTOMIZATION;
   try { return parseMenuOrderCustomization(value); }

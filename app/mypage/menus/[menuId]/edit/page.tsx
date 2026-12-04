@@ -207,6 +207,7 @@ type MenuCategory = Pick<
   "id" | "menu_page_id" | "name" | "description" | "description_visible" | "section_key" | "sort_order" | "visible"
 > & {
   allow_course_order_request?: boolean;
+  course_order_groups?: unknown;
   course_price?: number | null;
   course_price_label?: string | null;
   course_price_visible?: boolean;
@@ -1265,7 +1266,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
       supabase
         .from("menu_categories")
         .select((isAubeTable
-          ? "id, menu_page_id, name, description, description_visible, section_key, sort_order, visible, course_price, course_price_label, course_price_visible, course_price_description, course_price_description_visible, allow_course_order_request"
+          ? "id, menu_page_id, name, description, description_visible, section_key, sort_order, visible, course_price, course_price_label, course_price_visible, course_price_description, course_price_description_visible, allow_course_order_request, course_order_groups"
           : "id, menu_page_id, name, description, description_visible, section_key, sort_order, visible") as never)
         .eq("menu_site_id", menuId)
         .order("sort_order", { ascending: true })

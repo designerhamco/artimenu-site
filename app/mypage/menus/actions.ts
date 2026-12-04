@@ -6,7 +6,7 @@ import { MENU_NOTICE_KEYS, getMenuNoticeVisibleKey } from "@/lib/menu-notices";
 import { readPreviewDesign, serializePreviewDesign } from "@/lib/menu-preview-design";
 import { mergeMenuItemImageVisibility } from "@/lib/menu-item-image-visibility";
 import { getDiningTemplateFeatures } from "@/lib/dining-product-tiers";
-import { hasOrderCustomizationContent, parseMenuOrderCustomization, type MenuOrderCustomization } from "@/lib/menu-order-customization";
+import { hasOrderCustomizationContent, parseCourseOrderGroups, parseMenuOrderCustomization, type MenuOrderCustomization, type MenuOrderOptionGroup } from "@/lib/menu-order-customization";
 
 import { setMenuPublicationStatus } from "@/lib/server/menu-publication-service";
 import { setMenuTextColorsFromForm } from "@/lib/menu-text-colors";
@@ -5286,6 +5286,7 @@ type MenuManagementBasicPageDraft = {
 
 type MenuManagementBasicCategoryDraft = {
   allowCourseOrderRequest?: boolean;
+  courseOrderGroups?: unknown;
   id: string;
   isNew?: boolean;
   pageId?: string;
@@ -7650,6 +7651,19 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       }
     }
   }
+  // Order options of a 코스 (priced category). A group that is not a course keeps nothing orderable, so it saves empty.
+  const courseOrderGroupsByDraftId = new Map<string, MenuOrderOptionGroup[]>();
+  if (isAubeTable) {
+    for (const category of categoryDrafts) {
+      if (category.courseOrderGroups === undefined) continue;
+      const isCourse = Number(normalizeDraftString(category.coursePrice)) > 0;
+      try {
+        courseOrderGroupsByDraftId.set(normalizeDraftString(category.id), isCourse ? parseCourseOrderGroups(category.courseOrderGroups) : []);
+      } catch (error) {
+        redirectToMenuEditWithError(menuId, error instanceof Error ? error.message : "코스 주문 옵션을 확인해 주세요.");
+      }
+    }
+  }
   const deletedPageIds = parseDraftStringArray(formData, "deleted_page_ids");
   const deletedCategoryIds = parseDraftStringArray(formData, "deleted_category_ids");
   const deletedItemIds = parseDraftStringArray(formData, "deleted_item_ids");
@@ -8376,6 +8390,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       sortOrder: normalizeDraftNumber(category.sortOrder),
       isNew: category.isNew === true,
       allowCourseOrderRequest: typeof category.allowCourseOrderRequest === "boolean" ? category.allowCourseOrderRequest : undefined,
+      courseOrderGroups: courseOrderGroupsByDraftId.get(normalizeDraftString(category.id)),
       coursePrice: normalizeDraftString(category.coursePrice) ? Number(normalizeDraftString(category.coursePrice)) : null,
       coursePriceLabel: normalizeDraftString(category.coursePriceLabel) || null,
       coursePriceVisible: category.coursePriceVisible === undefined ? true : normalizeDraftBoolean(category.coursePriceVisible),
@@ -8410,6 +8425,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
         ? {
             course_price: category.coursePrice,
             ...(category.allowCourseOrderRequest !== undefined ? { allow_course_order_request: category.allowCourseOrderRequest } : {}),
+            ...(category.courseOrderGroups !== undefined ? { course_order_groups: category.courseOrderGroups } : {}),
             course_price_label: category.coursePriceLabel,
             course_price_visible: category.coursePriceVisible,
             course_price_description: category.coursePriceDescription,
@@ -8435,6 +8451,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
         sortOrder: normalizeDraftNumber(category.sortOrder),
         isNew: category.isNew === true,
         allowCourseOrderRequest: typeof category.allowCourseOrderRequest === "boolean" ? category.allowCourseOrderRequest : undefined,
+      courseOrderGroups: courseOrderGroupsByDraftId.get(normalizeDraftString(category.id)),
         coursePrice: normalizeDraftString(category.coursePrice) ? Number(normalizeDraftString(category.coursePrice)) : null,
         coursePriceLabel: normalizeDraftString(category.coursePriceLabel) || null,
         coursePriceVisible: category.coursePriceVisible === undefined ? true : normalizeDraftBoolean(category.coursePriceVisible),
@@ -8459,6 +8476,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
             ? {
                 course_price: category.coursePrice,
                 ...(category.allowCourseOrderRequest !== undefined ? { allow_course_order_request: category.allowCourseOrderRequest } : {}),
+            ...(category.courseOrderGroups !== undefined ? { course_order_groups: category.courseOrderGroups } : {}),
                 course_price_label: category.coursePriceLabel,
                 course_price_visible: category.coursePriceVisible,
                 course_price_description: category.coursePriceDescription,
