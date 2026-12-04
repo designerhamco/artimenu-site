@@ -434,6 +434,8 @@ export const TEMPLATE_CAPABILITIES: Record<string, TemplateCapabilities> = {
   },
   dining_aube_table_a: {
     ...DEFAULT_TEMPLATE_CAPABILITIES,
+    // Dining 텍스트칩 colours are one design setting (background / border / text), not per badge.
+    itemBadgeColorControl: false,
     logoImage: false,
     brandLogo: true,
     brandLogoReplacesName: true,
@@ -482,6 +484,8 @@ export const TEMPLATE_CAPABILITIES: Record<string, TemplateCapabilities> = {
   },
   dining_aube_table_b: {
     ...DEFAULT_TEMPLATE_CAPABILITIES,
+    // Dining 텍스트칩 colours are one design setting (background / border / text), not per badge.
+    itemBadgeColorControl: false,
     logoImage: false,
     brandLogo: true,
     brandLogoReplacesName: true,

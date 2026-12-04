@@ -6,7 +6,7 @@
 .scope[data-radius-item] :global(.aube-table-image-trigger), .scope[data-radius-item] :global(.aube-table-item-image) { border-radius: var(--menu-image-radius-item) !important; }
 .scope[data-radius-widget] :global([data-cafe-a-widget-media]) { border-radius: var(--menu-image-radius-widget) !important; overflow: hidden; }
 .scope[data-radius-logo] :global(.cafe-a-store-logo), .scope[data-radius-logo] :global(.aube-table-cover-logo) { border-radius: var(--menu-image-radius-logo) !important; }
-.scope[data-chip-shape] :global(.cafe-a-menu-badge), .scope[data-chip-shape] :global(.cafe-a-featured-badge), .scope[data-chip-shape] :global(.cafe-a-menu-chip), .scope[data-chip-shape] :global(.cafe-a-sold-out-chip), .scope[data-chip-shape] :global(.aube-table-sold-out) { border-radius: var(--menu-chip-radius) !important; }
+.scope[data-chip-shape] :global(.cafe-a-menu-badge), .scope[data-chip-shape] :global(.cafe-a-featured-badge), .scope[data-chip-shape] :global(.cafe-a-menu-chip), .scope[data-chip-shape] :global(.cafe-a-sold-out-chip), .scope[data-chip-shape] :global(.aube-table-sold-out), .scope[data-chip-shape] :global(.aube-table-item-badge) { border-radius: var(--menu-chip-radius) !important; }
 .scope[data-album-image-ratio] :global(.cafe-a-menu-item-image-slot), .scope[data-album-image-ratio] :global(.aube-table-image-trigger), .scope[data-album-image-ratio] :global(.aube-table-item-image) { aspect-ratio: var(--menu-album-image-ratio) !important; }
 /* Store introductions follow the saved Korean face in every script, matching
    notices. Type sizes, colors, weights and spacing remain separate roles. */
@@ -76,6 +76,10 @@
 /* Preview chip edits preserve price/state colors; sale copy shares its chip accent. */
 .scope[data-preview-chip-background] :global(.cafe-a-menu-badge:not(.cafe-a-time-sale-badge):not(.cafe-a-sold-out-chip)),
 .scope[data-preview-chip-background] :global(.cafe-a-featured-badge:not(.cafe-a-time-sale-badge):not(.cafe-a-sold-out-chip)) { background-color: var(--menu-preview-chip-bg) !important; border-color: var(--menu-preview-chip-bg) !important; }
+/* Dining 텍스트칩: background, border and text are three independent colours; a picked background without a border colour borders itself. */
+.scope[data-preview-chip-background] :global(.aube-table-item-badge) { background-color: var(--menu-preview-chip-bg); border-color: var(--menu-preview-chip-bg); }
+.scope[data-preview-chip-border] :global(.aube-table-item-badge) { border-color: var(--menu-preview-chip-border); }
+.scope[data-preview-chip-text] :global(.aube-table-item-badge) { color: var(--menu-preview-chip-text); }
 .scope[data-preview-chip-text] :global(.cafe-a-menu-badge:not(.cafe-a-time-sale-badge):not(.cafe-a-sold-out-chip)),
 .scope[data-preview-chip-text] :global(.cafe-a-featured-badge:not(.cafe-a-time-sale-badge):not(.cafe-a-sold-out-chip)) { color: var(--menu-preview-chip-text) !important; }
 .scope[data-preview-sale-chip-background] :global(.cafe-a-time-sale-badge) { background-color: var(--menu-preview-sale-chip-bg) !important; border-color: var(--menu-preview-sale-chip-bg) !important; }

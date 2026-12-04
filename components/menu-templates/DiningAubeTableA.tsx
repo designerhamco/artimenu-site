@@ -50,6 +50,7 @@ import { getMenuImageRadius } from "./shared/menu-image-radius";
 import { CafeMenuImageLightbox } from "./CafeDesignA";
 import { useDefaultAlbum, useDefaultDesign, useDefaultDesignLogoImage } from "./defaults/DefaultDesignScope";
 import type { CafeMenuImagePreview } from "./shared/cafe-template-types";
+import { getMenuItemBadgeLabel } from "@/lib/menu-badges";
 import { DINING_PREVIEW_REQUEST, DINING_PREVIEW_SELECT, DINING_PREVIEW_STATE } from "@/lib/dining-preview";
 
 type OpenItemImage = (preview: CafeMenuImagePreview, trigger: HTMLElement) => void;
@@ -177,6 +178,8 @@ function MenuItemRow({
   const album = useDefaultAlbum();
   const options = !showPrice || item.price_visible === false ? [] : getPriceOptions(item, priceOptions, locale);
   const price = !showPrice || item.price_visible === false ? "" : options.length ? options.map(option => option.text).join(" · ") : formatMenuPrice(item);
+  // 텍스트칩 (2026-12-04): the badge saved in the editor sits beside the menu name; built-in labels follow the language.
+  const badge = getMenuItemBadgeLabel(item, locale);
   return (
     <article className="aube-table-item" data-aube-table-item="" data-cafe-a-sold-out={item.is_sold_out ? "true" : undefined}>
       {showImage && item.image_url ? <button type="button" className="aube-table-image-trigger" aria-label={t("{0} 이미지 크게 보기", item.name)}
@@ -185,7 +188,7 @@ function MenuItemRow({
       </button> : null}
       <div className="aube-table-item-copy" data-price-options={options.length && price ? "true" : undefined}>
         <div className="aube-table-item-heading" data-has-price={price ? "true" : "false"} data-price-options={options.length && price ? "true" : undefined}>
-          <h3><ScriptAwareText text={item.name} /></h3>
+          <h3><ScriptAwareText text={item.name} />{badge ? <span className="aube-table-item-badge" data-aube-table-item-badge=""><ScriptAwareText text={badge} /></span> : null}</h3>
           <div className="aube-table-item-purchase">
             {price && album ? <div className="aube-table-item-price aube-table-album-prices">
               {(options.length ? options : [{ id: item.id, text: price }]).map(option => <div className="aube-table-album-price-row" key={option.id}>
