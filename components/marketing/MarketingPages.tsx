@@ -401,7 +401,7 @@ export function MarketingHome() {
                 </ServiceHomeLink>
                 {service !== "display" ? (
                   <Link
-                    href="/apply"
+                    href="/templates"
                     className={buttonVariants({ size: "lg" })}
                   >
                     이 플랜으로 시작
@@ -415,7 +415,7 @@ export function MarketingHome() {
             ))}
           </div>
           <div className={styles.centerAction}>
-            <Link href="/apply" className={buttonVariants({ size: "lg" })}>
+            <Link href="/templates" className={buttonVariants({ size: "lg" })}>
               나만의 메뉴판 시작하기
               <ArrowRight size={16} aria-hidden="true" />
             </Link>

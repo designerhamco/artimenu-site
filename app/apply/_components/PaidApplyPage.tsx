@@ -1,6 +1,7 @@
 import SitePageHeader from "@/components/layout/SitePageHeader";
 import Footer from "@/app/components/layout/Footer";
 import ApplyOrderForm from "@/components/apply/ApplyOrderForm";
+import { AmApplyBarSpace } from "@/components/renewal/AmApply";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
 import { getDisplayCheckoutQaTemplates, isDisplayCheckoutQaEnabled } from "@/lib/display-checkout-qa";
 import { getPublicPortOneConfig } from "@/lib/portone";
@@ -99,6 +100,43 @@ export default async function PaidApplyPage({
 
   const freeTrialPeriod = getBusinessFreeTrialPeriod();
 
+  const orderForm = (
+    <ApplyOrderForm
+      templates={templates}
+      userEmail={user.email ?? ""}
+      userId={user.id}
+      storeId={portOneConfig.storeId}
+      channelKey={portOneConfig.channelKey}
+      billingChannelKey={portOneConfig.billingChannelKey}
+      mockEnabled={portOneConfig.mockEnabled}
+      mochaForestCheckoutSafeMockEnabled={serviceType === "menu" && isMochaForestCheckoutSafeMockEnabled()}
+      serviceType={serviceType}
+      displayCheckoutQaEnabled={displayCheckoutQaEnabled}
+      initialBasicProductKey={initialBasicProductKey}
+      initialTemplateKey={initialTemplateKey}
+      initialMenuDesignId={initialMenuDesignId}
+      monthlyFreeTrialAvailable={monthlyFreeTrialAvailable}
+      monthlyFreeTrialFirstBillingDate={formatBusinessFreeTrialFirstBillingDate(freeTrialPeriod.endsAt)}
+      initialRecoverPaymentId={initialRecoverPaymentId}
+      initialRecoverSubscriptionId={initialRecoverSubscriptionId}
+    />
+  );
+
+  // Basic · Dining (2026-12-04, Apply canvas): muted canvas, the renewal layout owns the title; the fixed
+  // bottom bar on phones needs clearance after the footer.
+  if (serviceType === "menu") {
+    return (
+      <>
+        <OfficialSiteNavbar />
+        <main data-page-canvas="muted" className="am-apply-page min-h-screen">
+          <div className="site-container">{orderForm}</div>
+        </main>
+        <Footer />
+        <AmApplyBarSpace />
+      </>
+    );
+  }
+
   return (
     <>
       <OfficialSiteNavbar />
@@ -106,25 +144,7 @@ export default async function PaidApplyPage({
         <div className="site-container">
           <SitePageHeader title={copy.title} />
 
-          <ApplyOrderForm
-            templates={templates}
-            userEmail={user.email ?? ""}
-            userId={user.id}
-            storeId={portOneConfig.storeId}
-            channelKey={portOneConfig.channelKey}
-            billingChannelKey={portOneConfig.billingChannelKey}
-            mockEnabled={portOneConfig.mockEnabled}
-            mochaForestCheckoutSafeMockEnabled={serviceType === "menu" && isMochaForestCheckoutSafeMockEnabled()}
-            serviceType={serviceType}
-            displayCheckoutQaEnabled={displayCheckoutQaEnabled}
-            initialBasicProductKey={initialBasicProductKey}
-            initialTemplateKey={initialTemplateKey}
-            initialMenuDesignId={initialMenuDesignId}
-            monthlyFreeTrialAvailable={monthlyFreeTrialAvailable}
-            monthlyFreeTrialFirstBillingDate={formatBusinessFreeTrialFirstBillingDate(freeTrialPeriod.endsAt)}
-            initialRecoverPaymentId={initialRecoverPaymentId}
-            initialRecoverSubscriptionId={initialRecoverSubscriptionId}
-          />
+          {orderForm}
         </div>
       </main>
       <Footer />

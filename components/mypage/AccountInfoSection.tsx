@@ -96,7 +96,7 @@ export default function AccountInfoSection(props: AccountInfoSectionProps) {
           <div className="am-acc-empty">
             <b>아직 인증한 사업자 정보가 없어요</b>
             <span>메뉴판 구독을 시작할 때 사업자 인증을 함께 진행해요.</span>
-            <Link href="/apply/basic" className={amButtonClass({ size: "sm" })}>구독 시작하기</Link>
+            <Link href="/templates" className={amButtonClass({ size: "sm" })}>구독 시작하기</Link>
           </div>
         )}
         {props.businessError ? <AmNotice tone="warning">사업자 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</AmNotice> : null}

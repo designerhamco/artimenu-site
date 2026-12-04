@@ -15,8 +15,8 @@ const templateGallerySource = readFileSync(
 const globalStylesSource = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 const typographyStylesSource = readFileSync(new URL("../styles/typography.css", import.meta.url), "utf8");
 test("만들기와 디자인 템플릿 목록은 서로 다른 진입 화면을 사용한다", () => {
-  assert.doesNotMatch(applyPageSource, /TemplateGallery/);
-  assert.match(applyPageSource, /어떤 메뉴판을 만들까요/);
+  // 2026-12-04: the service chooser is retired; /apply sends every visitor to the template list.
+  assert.match(applyPageSource, /redirect\("\/templates"\)/);
   assert.match(templatesPageSource, /TemplateGallery/);
   // 2026-12-04 renewal (TplPage canvas): the catalog controls are the renewal AmCatalog parts.
   assert.match(templateGallerySource, /<AmCatalogServices/);
@@ -31,17 +31,12 @@ test("만들기와 디자인 템플릿 목록은 서로 다른 진입 화면을 
 });
 
 test("일반 페이지 타이틀과 본문은 홈과 같은 디자인 시스템 규칙을 쓴다", () => {
-  assert.match(applyPageSource, /SitePage(?:Header)?|type-page-title/);
-  assert.match(applyPageSource, /site-body/);
   assert.match(globalStylesSource, /styles\/typography\.css/);
   assert.match(typographyStylesSource, /\.type-page-title/);
   assert.match(typographyStylesSource, /\.type-section-title/);
   assert.match(typographyStylesSource, /\.type-body-lg/);
   assert.match(typographyStylesSource, /\.type-body-sm/);
   assert.match(typographyStylesSource, /--type-page-title-size:/);
-  assert.doesNotMatch(applyPageSource, /<SitePage[^>]*description=/);
-  assert.match(applyPageSource, /카페와 매장의 메뉴를 한 화면에/);
-  assert.doesNotMatch(applyPageSource, /text-emerald/);
 });
 
 test("사업자 인증 안내는 핵심 문장과 펼쳐보는 결제 안내로 정리한다", () => {

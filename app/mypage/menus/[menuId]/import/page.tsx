@@ -191,7 +191,7 @@ export default async function ImportMenuContentPage({ params, searchParams }: Pa
             <section className="site-section p-8 text-center">
               <h2 className="type-subsection-title">가져올 다른 메뉴판이 없습니다</h2>
               <p className="mt-3 text-copy font-semibold text-zinc-500">같은 계정에 메뉴판이 두 개 이상 있을 때 사용할 수 있습니다.</p>
-              <Link href="/apply" className="site-button site-button-primary mt-6 inline-flex">
+              <Link href="/templates" className="site-button site-button-primary mt-6 inline-flex">
                 새 메뉴판 만들기
               </Link>
             </section>

@@ -69,7 +69,7 @@ export default async function ApplyDisplayPage({
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
-                href="/apply"
+                href="/templates"
                 data-purpose="primary-action"
                 className="site-button site-button-primary inline-flex items-center justify-center"
               >
