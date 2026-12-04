@@ -1,8 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
+
+import { EditIcon } from "@/app/components/ui/edit-icon";
+import { AmInput, AmNotice, amButtonClass } from "@/components/renewal";
+import AmDialog from "@/components/renewal/AmDialog";
 
 import {
   normalizeContactProfileInput,
@@ -82,11 +86,22 @@ function getFieldStates({
   };
 }
 
-function FieldHelper({ state }: { state: FieldState }) {
+function FieldHelper({ id, state }: { id: string; state: FieldState }) {
+  return state.errorText
+    ? <p id={id} className="am-error">{state.errorText}</p>
+    : <p id={id} className="am-caption">{state.helperText}</p>;
+}
+
+function ContactField({ id, label, counter, state, children }: { id: string; label: string; counter?: string; state: FieldState; children: ReactNode }) {
   return (
-    <p className={`mt-2 break-keep type-footnote ${state.errorText ? "text-red-600" : "text-zinc-600"}`}>
-      {state.errorText ?? state.helperText}
-    </p>
+    <div className="am-field">
+      <div className="am-label-row">
+        <span className="am-label"><label htmlFor={id}>{label}</label></span>
+        {counter ? <span className="am-counter">{counter}</span> : null}
+      </div>
+      {children}
+      <FieldHelper id={`${id}-helper`} state={state} />
+    </div>
   );
 }
 
@@ -96,6 +111,7 @@ export default function ContactProfileEditor({
   notificationEmail,
 }: ContactProfileEditorProps) {
   const router = useRouter();
+  const formId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [nameValue, setNameValue] = useState(contactName);
   const [phoneValue, setPhoneValue] = useState(contactPhone);
@@ -181,127 +197,41 @@ export default function ContactProfileEditor({
 
   return (
     <>
-      <div className="flex flex-col items-start gap-2 md:items-end">
-        <button
-          type="button"
-          onClick={openModal}
-          className="site-button site-button-outline inline-flex items-center justify-center"
-        >
-          담당자 정보 수정
-        </button>
-      </div>
-
-      {isOpen ? (
-        <div className="site-management-scope site-dialog-overlay fixed inset-0 z-50 flex items-center justify-center px-4 py-8">
-          <form
-            onSubmit={submitContactProfile}
-            role="dialog"
-            aria-modal="true"
-            aria-label="담당자 정보 수정"
-            className="site-dialog site-dialog-panel max-h-[90vh] w-full max-w-xl overflow-y-auto p-6"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 className="type-subsection-title text-zinc-950">담당자 정보 수정</h2>
-                <p className="site-dialog-description mt-3 break-keep font-normal leading-relaxed">
-                  문의 답변과 서비스 안내는 담당자 정보 기준으로 전달됩니다. 사업자 인증 정보 변경은 고객지원으로 문의해주세요.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={closeWithoutSaving}
-                disabled={isSubmitting}
-                className="site-button site-button-outline"
-              >
-                닫기
-              </button>
-            </div>
-
-            <div className="mt-6 space-y-4">
-              <label className="block">
-                <span className="text-support font-medium uppercase text-zinc-600">담당자명</span>
-                <input
-                  value={nameValue}
-                  onChange={(event) => setNameValue(event.target.value)}
-                  maxLength={20}
-                  required
-                  className="site-field mt-2 w-full border-zinc-200 px-4 py-3 text-zinc-900 transition-colors"
-                  placeholder="예: 홍길동"
-                  aria-invalid={Boolean(fieldStates.name.errorText)}
-                  aria-describedby="contact-name-helper"
-                />
-                <div id="contact-name-helper">
-                  <FieldHelper state={fieldStates.name} />
-                </div>
-              </label>
-
-              <label className="block">
-                <span className="text-support font-medium uppercase text-zinc-600">담당자 연락처</span>
-                <input
-                  value={phoneValue}
-                  onChange={(event) => updatePhoneValue(event.target.value)}
-                  maxLength={13}
-                  inputMode="tel"
-                  className="site-field mt-2 w-full border-zinc-200 px-4 py-3 text-zinc-900 transition-colors"
-                  placeholder="010-1234-5678"
-                  aria-invalid={Boolean(fieldStates.phone.errorText)}
-                  aria-describedby="contact-phone-helper"
-                />
-                <div id="contact-phone-helper">
-                  <FieldHelper state={fieldStates.phone} />
-                </div>
-              </label>
-
-              <label className="block">
-                <span className="text-support font-medium uppercase text-zinc-600">문의/알림 수신 이메일</span>
-                <input
-                  type="email"
-                  value={emailValue}
-                  onChange={(event) => setEmailValue(event.target.value)}
-                  maxLength={100}
-                  required
-                  className="site-field mt-2 w-full border-zinc-200 px-4 py-3 text-zinc-900 transition-colors"
-                  placeholder="name@example.com"
-                  aria-invalid={Boolean(fieldStates.email.errorText)}
-                  aria-describedby="notification-email-helper"
-                />
-                <div id="notification-email-helper">
-                  <FieldHelper state={fieldStates.email} />
-                </div>
-              </label>
-            </div>
-
-            {error ? (
-              <div className="site-notice site-notice-error mt-4 break-keep p-3 text-copy font-medium">
-                <p>{error}</p>
-                {debugInfo ? (
-                  <p className="mt-2 break-all font-mono text-support font-semibold text-red-500">
-                    개발 확인 정보: {debugInfo}
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
-
-            <div className="mt-6 flex flex-wrap justify-end gap-3">
-              <button
-                type="button"
-                onClick={closeWithoutSaving}
-                disabled={isSubmitting}
-                className="site-button site-button-outline"
-              >
-                취소
-              </button>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="site-button site-button-primary"
-              >
-                {isSubmitting ? "저장 중..." : "저장"}
-              </button>
-            </div>
-          </form>
-        </div>
-      ) : null}
+      <button type="button" onClick={openModal} className={amButtonClass({ size: "sm" })} aria-haspopup="dialog">
+        <EditIcon />수정
+      </button>
+      <AmDialog
+        open={isOpen}
+        onOpenChange={next => { if (next) setIsOpen(true); else closeWithoutSaving(); }}
+        title="담당자 정보 수정"
+        subtitle="문의 답변과 서비스 안내를 받을 분이에요."
+        busy={isSubmitting}
+        footer={<>
+          <button type="button" onClick={closeWithoutSaving} disabled={isSubmitting} className={amButtonClass()}>취소</button>
+          <button type="submit" form={formId} disabled={isSubmitting} className={amButtonClass({ variant: "primary" })}>{isSubmitting ? "저장 중..." : "저장"}</button>
+        </>}
+      >
+        <form id={formId} onSubmit={submitContactProfile} aria-busy={isSubmitting} style={{ display: "contents" }}>
+          <ContactField id={`${formId}-name`} label="담당자명" counter={`${nameValue.length} / 20`} state={fieldStates.name}>
+            <AmInput id={`${formId}-name`} value={nameValue} onChange={(event) => setNameValue(event.target.value)} maxLength={20} required
+              placeholder="예: 홍길동" aria-invalid={Boolean(fieldStates.name.errorText)} aria-describedby={`${formId}-name-helper`} />
+          </ContactField>
+          <ContactField id={`${formId}-phone`} label="연락처" state={fieldStates.phone}>
+            <AmInput id={`${formId}-phone`} value={phoneValue} onChange={(event) => updatePhoneValue(event.target.value)} maxLength={13} inputMode="tel"
+              placeholder="010-1234-5678" aria-invalid={Boolean(fieldStates.phone.errorText)} aria-describedby={`${formId}-phone-helper`} />
+          </ContactField>
+          <ContactField id={`${formId}-email`} label="문의·알림 받을 이메일" state={fieldStates.email}>
+            <AmInput id={`${formId}-email`} type="email" value={emailValue} onChange={(event) => setEmailValue(event.target.value)} maxLength={100} required
+              placeholder="name@example.com" aria-invalid={Boolean(fieldStates.email.errorText)} aria-describedby={`${formId}-email-helper`} />
+          </ContactField>
+          {error ? (
+            <AmNotice tone="error" role="alert">
+              {error}
+              {debugInfo ? <span className="am-acc-debug">확인 정보: {debugInfo}</span> : null}
+            </AmNotice>
+          ) : null}
+        </form>
+      </AmDialog>
     </>
   );
 }
