@@ -11,13 +11,15 @@ import { Heart } from "@/app/components/ui/site-icon";
  * one meta line (service · industry) → bold name with the heart on its right (same place as the catalog card) → up to
  * two chips, or a two-line description for standard designs → the screen's own actions. Only the actions differ:
  * catalog = 미리보기, 좋아요한 템플릿 = 미리보기 + 이 템플릿으로 시작, editor = 미리보기 + 교체.
- * The catalog and editor pickers move onto this card when their screens are renewed.
+ * The catalog uses it since 2026-12-04; the editor picker moves onto it when its screen is renewed.
  */
-export function AmTemplateCard({ media, meta, name, href, liked, likeDisabled, onToggleLike, chips, description, actions, ...data }: {
+export function AmTemplateCard({ media, meta, name, href, heading: Heading = "h3", liked, likeDisabled, onToggleLike, chips, description, actions, ...data }: {
   media: ReactNode;
   meta: ReactNode;
   name: string;
   href?: string;
+  /** Heading level of the name: h2 where the card sits directly under the page title (catalog). */
+  heading?: "h2" | "h3";
   liked?: boolean;
   likeDisabled?: boolean;
   onToggleLike?: () => void;
@@ -32,7 +34,7 @@ export function AmTemplateCard({ media, meta, name, href, liked, likeDisabled, o
       <div className="am-tcard-body">
         <span className="am-tcard-meta">{meta}</span>
         <div className="am-tcard-head">
-          <h3 className="am-tcard-name">{href ? <Link href={href}>{name}</Link> : name}</h3>
+          <Heading className="am-tcard-name">{href ? <Link href={href}>{name}</Link> : name}</Heading>
           {onToggleLike ? (
             <button type="button" className="am-tcard-heart" aria-pressed={Boolean(liked)} aria-label={`${name} 좋아요${liked ? " 취소" : ""}`}
               disabled={likeDisabled} onClick={onToggleLike}>

@@ -51,8 +51,8 @@ try {
         columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
         gap: getComputedStyle(grid).columnGap,
         cards: [...grid.children].map(card => {
-          const media = card.querySelector('.site-template-media');
-          const actions = card.querySelector('.site-template-actions');
+          const media = card.querySelector('.am-tcard-media');
+          const actions = card.querySelector('.am-tcard-actions');
           const title = card.querySelector('h2');
           const start = actions.querySelector('.site-template-start-link');
           const image = card.querySelector('img');
@@ -102,7 +102,7 @@ try {
     await expect(pages.getByRole('button', { name: '이전 템플릿 페이지', exact: true })).toBeDisabled();
     await pages.getByRole('button', { name: '다음 템플릿 페이지', exact: true }).click();
     await expect(page.locator('.site-template-selection-card')).toHaveCount(1);
-    await expect(page.locator('.site-template-title')).toHaveText('ROSY ORANGE');
+    await expect(page.locator('.am-tcard-name')).toHaveText('ROSY ORANGE');
     await expect(pages.getByRole('button', { name: '2페이지', exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(pages.getByRole('button', { name: '다음 템플릿 페이지', exact: true })).toBeDisabled();
     await expect(pages.getByRole('button', { name: '마지막 템플릿 페이지', exact: true })).toBeDisabled();

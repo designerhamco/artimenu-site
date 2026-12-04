@@ -10,7 +10,7 @@ import { AmScope } from '@/components/renewal/account';
 import { AmTemplateCard, AmTemplateGrid } from '@/components/renewal/AmTemplateCard';
 import useTemplateFavorites from '@/components/templates/useTemplateFavorites';
 import { getCatalogDesign, type CatalogDesign } from '@/lib/catalog-designs';
-import { SERVICE_CATEGORY_LABELS } from '@/lib/service-categories';
+import { templateCardChips, templateCardMeta } from '@/components/templates/template-card-copy';
 
 type ServiceFilter = 'all' | CatalogDesign['service'];
 
@@ -20,13 +20,6 @@ const FILTERS: { value: ServiceFilter; label: string }[] = [
   { value: 'dining', label: '다이닝' },
   { value: 'display', label: '디스플레이' },
 ];
-
-const LAYOUT_LABELS: Record<CatalogDesign['itemLayout'], string> = { list: '리스트형', album: '앨범형' };
-
-function chipsOf(design: CatalogDesign) {
-  if (design.kind !== 'designer') return undefined;
-  return design.service === 'display' ? [design.structureLabel] : [design.structureLabel, LAYOUT_LABELS[design.itemLayout]];
-}
 
 /**
  * 좋아요한 템플릿 (2026-12-04 renewal, Fav / FavMobile / FavStates canvas). Liked templates as common template cards
@@ -60,19 +53,18 @@ export default function FavoriteTemplates({ initialFavorites }: { initialFavorit
           {visible.length ? (
             <AmTemplateGrid>
               {visible.map(design => {
-                const service = SERVICE_CATEGORY_LABELS[design.service];
                 return (
                   <AmTemplateCard
                     key={design.id}
                     data-catalog-design={design.id}
                     media={<ImageCarousel images={design.images} name={design.name} href={design.detailHref} arrowVisibility="on-interaction" />}
-                    meta={design.kind === 'designer' ? `${service} · ${design.categoryLabel}` : `${service} · 기본 디자인`}
+                    meta={templateCardMeta(design)}
                     name={design.name}
                     href={design.detailHref}
                     liked
                     likeDisabled={busy}
                     onToggleLike={() => toggle(design.id)}
-                    chips={chipsOf(design)}
+                    chips={templateCardChips(design)}
                     description={design.description}
                     actions={<>
                       <Link href={design.previewHref} prefetch={false} target="_blank" rel="noopener noreferrer" className={amButtonClass()} aria-label={`${design.name} 템플릿 미리보기 (새 창)`}>

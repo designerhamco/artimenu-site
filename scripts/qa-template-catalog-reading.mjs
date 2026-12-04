@@ -75,8 +75,7 @@ try {
     const card = page.locator('[data-catalog-design="cafe_mocha_forest_a"]');
     const carousel = card.locator('.site-image-carousel');
     const counter = carousel.locator('.site-image-carousel-count');
-    await expect(card.locator('[data-catalog-structure]')).toBeVisible();
-    await expect(card.locator('[data-catalog-mood]')).toHaveCount(1);
+    await expect(card.locator('.am-tcard-chip').first()).toBeVisible();
     await expect(counter).toHaveText('1/4');
     if (hasTouch) {
       await expect(counter).toHaveCSS("opacity", "1");

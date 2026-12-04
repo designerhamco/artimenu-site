@@ -21,3 +21,12 @@
 .am .am-tcard-desc { display: -webkit-box; margin: 0; overflow: hidden; color: var(--am-muted); font-size: 14px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .am .am-tcard-actions { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; margin-top: auto; padding-top: 6px; }
 .am .am-tcard-actions > .am-btn { width: 100%; padding-inline: 10px; }
+
+/* Catalog cell: the card fills its grid track; small thumbnails (4 columns / 2 on phones) use a tighter body. */
+.am.am-tcard-cell { display: grid; min-width: 0; letter-spacing: -0.01em; word-break: keep-all; }
+.am.am-tcard-cell > .am-tcard { height: 100%; }
+.site-template-grid[data-thumbnail-size="small"] .am-tcard-body { gap: 8px; padding: 14px 14px 16px; }
+.site-template-grid[data-thumbnail-size="small"] .am-tcard-name { font-size: 15px; }
+.site-template-grid[data-thumbnail-size="small"] .am-tcard-heart { width: 36px; height: 36px; }
+.site-template-grid[data-thumbnail-size="small"] .am-tcard-actions > .am-btn { height: 40px; font-size: 14px; }
+.am .am-tcard-chip { display: inline-block; max-width: 100%; overflow: hidden; line-height: 26px; text-overflow: ellipsis; }

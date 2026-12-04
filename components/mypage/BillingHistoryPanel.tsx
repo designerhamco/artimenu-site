@@ -1,16 +1,16 @@
 "use client";
 
 import * as PortOne from "@portone/browser-sdk/v2";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
 import { ChevronDown } from "@/app/components/ui/site-arrow";
-import { Search, SlidersHorizontal } from "@/app/components/ui/site-icon";
+import { Info, Search, SlidersHorizontal } from "@/app/components/ui/site-icon";
 import PaymentDetailModal from "@/components/mypage/PaymentDetailModal";
 import SubscriptionManagementModal from "@/components/mypage/SubscriptionManagementModal";
 import { AmNotice, AmSelect, amButtonClass } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
-import { AmKv, AmOption, AmPill, AmPoints, AmSectionTitle } from "@/components/renewal/account";
+import { AmKv, AmOption, AmPill, AmPoints } from "@/components/renewal/account";
 
 export type BillingHistoryEntry = {
   id: string;
@@ -98,6 +98,8 @@ type BillingHistoryPanelProps = {
   entries: BillingHistoryEntry[];
   menuSchedules?: readonly MenuBillingSchedule[];
   initialQuery?: string;
+  /** The 결제내역 / AI 크레딧 / 알림톡 segment, drawn on the same line as 결제·환불 안내. */
+  tabs?: ReactNode;
   restoreCheckoutEnabled?: boolean;
   restoreCheckoutConfig?: {
     userId: string;
@@ -452,7 +454,19 @@ function RestoreSubscriptionModal({
   );
 }
 
-export default function BillingHistoryPanel({ entries, menuSchedules = [], initialQuery = "", restoreCheckoutEnabled = false, restoreCheckoutConfig }: BillingHistoryPanelProps) {
+/** List form of a formatted date: "2026. 12. 03. 오전 11:47" → "2026.12.03". The detail popup keeps the full label. */
+function compactDate(label: string) {
+  const match = /^(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.?/.exec(label.trim());
+  return match ? `${match[1]}.${match[2].padStart(2, "0")}.${match[3].padStart(2, "0")}` : label;
+}
+
+/** List form of an amount: "₩6,900" → "6,900원". */
+function wonLabel(label: string) {
+  const match = /^₩\s?(-?[\d,]+)$/.exec(label.trim());
+  return match ? `${match[1]}원` : label;
+}
+
+export default function BillingHistoryPanel({ entries, menuSchedules = [], initialQuery = "", restoreCheckoutEnabled = false, restoreCheckoutConfig, tabs }: BillingHistoryPanelProps) {
   const queryId = useId();
   const [filters, setFilters] = useState<FilterState>(() => ({ ...initialFilters, query: initialQuery }));
   const filteredEntries = useMemo(() => {
@@ -511,25 +525,35 @@ export default function BillingHistoryPanel({ entries, menuSchedules = [], initi
     };
   }, [filterOpen]);
 
+  const dateRange = (
+    <div className="am-daterange">
+      <input type="date" aria-label="결제 시작일" value={filters.from} max={filters.to || undefined} onChange={event => setFilters(current => ({ ...current, from: event.target.value }))} />
+      <span aria-hidden="true">~</span>
+      <input type="date" aria-label="결제 종료일" value={filters.to} min={filters.from || undefined} onChange={event => setFilters(current => ({ ...current, to: event.target.value }))} />
+    </div>
+  );
+
   return (
     <>
-      <div className="am-toolbar" role="search" aria-label="결제내역 필터">
+      <div className="am-pay-top">
+        {tabs}
+        <button type="button" className="am-text-link am-pay-guide" data-tone="muted" aria-haspopup="dialog" onClick={() => setGuideOpen(true)}><Info aria-hidden="true" /><span>결제·환불 안내</span></button>
+      </div>
+
+      <div className="am-toolbar am-pay-toolbar" role="search" aria-label="결제내역 필터">
         <label className="am-search">
           <Search aria-hidden="true" />
           <span className="sr-only">매장명 / 메뉴판 주소 / 결제번호 검색</span>
           <input id={queryId} type="search" value={filters.query} onChange={event => setFilters(current => ({ ...current, query: event.target.value }))} placeholder="매장명, 메뉴판 주소, 결제번호" />
         </label>
-        <div className="am-daterange">
-          <input type="date" aria-label="결제 시작일" value={filters.from} max={filters.to || undefined} onChange={event => setFilters(current => ({ ...current, from: event.target.value }))} />
-          <span aria-hidden="true">~</span>
-          <input type="date" aria-label="결제 종료일" value={filters.to} min={filters.from || undefined} onChange={event => setFilters(current => ({ ...current, to: event.target.value }))} />
-        </div>
+        <span className="am-pay-wide">{dateRange}</span>
         <div className="am-filter" ref={filterRef}>
           <button type="button" className={amButtonClass()} aria-expanded={filterOpen} aria-haspopup="dialog" onClick={() => setFilterOpen(current => !current)}>
             <SlidersHorizontal aria-hidden="true" />필터{extraFilterCount > 0 ? <span className="am-filter-count" aria-label={`${extraFilterCount}개 적용`}>{extraFilterCount}</span> : null}
           </button>
           {filterOpen ? (
             <div className="am-popover" role="dialog" aria-label="상세 필터">
+              <div className="am-field am-pay-narrow"><span className="am-label">결제일</span>{dateRange}</div>
               <FilterSelect label="서비스 유형" value={filters.serviceType} onChange={value => setFilters(current => ({ ...current, serviceType: value as FilterState["serviceType"] }))} options={serviceTypeFilterOptions} />
               <FilterSelect label="결제 방식" value={filters.billingMethod} onChange={value => setFilters(current => ({ ...current, billingMethod: value as FilterState["billingMethod"] }))} options={billingMethodFilterOptions} />
               <FilterSelect label="서비스 상태" value={filters.serviceStatus} onChange={value => setFilters(current => ({ ...current, serviceStatus: value as FilterState["serviceStatus"] }))} options={serviceStatusFilterOptions} />
@@ -537,53 +561,33 @@ export default function BillingHistoryPanel({ entries, menuSchedules = [], initi
             </div>
           ) : null}
         </div>
-        {hasActiveFilters ? <button type="button" className="am-text-link" data-tone="muted" onClick={() => setFilters(initialFilters)}>필터 초기화</button> : null}
+        {hasActiveFilters ? <button type="button" className="am-text-link" data-tone="muted" onClick={() => setFilters(initialFilters)}>초기화</button> : null}
         <span className="am-count" aria-live="polite">{filteredEntries.length.toLocaleString("ko-KR")} / {entries.length.toLocaleString("ko-KR")}건</span>
       </div>
 
-      {matchingSchedules.length > 0 ? (
-        <section className="am-card">
-          <details>
-            <summary><span className="am-section-title">메뉴판 이용 일정<span className="am-count">{matchingSchedules.length}</span></span><ChevronDown aria-hidden="true" /></summary>
-            <div className="am-schedules">
-              {matchingSchedules.map(menu => (
-                <div key={menu.key} className="am-schedule">
-                  <div className="am-two"><b>{menu.menuName}</b><span>{menu.menuPath}</span></div>
-                  <AmKv rows={menu.dates.map(date => ({ label: date.label, value: date.value }))} />
-                </div>
-              ))}
-            </div>
-          </details>
-        </section>
-      ) : null}
-
-      <section className="am-card" data-flush="" aria-labelledby={`${queryId}-list`}>
-        <div className="am-row-between am-card-bar">
-          <AmSectionTitle id={`${queryId}-list`}>결제내역</AmSectionTitle>
-          <button type="button" className="am-text-link" data-tone="muted" aria-haspopup="dialog" onClick={() => setGuideOpen(true)}>결제·환불 안내</button>
-        </div>
+      <section className="am-card am-pay-list" data-flush="" aria-label="결제내역">
         {filteredEntries.length > 0 ? (
-          <div className="am-rows" style={{ "--am-rows-columns": "minmax(0, 1.7fr) 104px 76px 108px minmax(0, 1fr) 176px" } as React.CSSProperties}>
-            <div className="am-rows-head" aria-hidden="true">
-              <span>상품 · 메뉴판</span><span>결제일</span><span>결제 방식</span><span data-align="end">금액</span><span>상태</span><span />
+          <>
+            <div className="am-pay-head" aria-hidden="true">
+              <span>결제일</span><span>상품 · 메뉴판</span><span>결제 방식</span><span data-align="end">금액</span><span>상태</span><span />
             </div>
             {filteredEntries.map(entry => (
-              <article key={entry.id} className="am-rows-item">
-                <div className="am-two" data-cell="wide">
+              <article key={entry.id} className="am-pay-row">
+                <span className="am-date" data-area="date">{compactDate(entry.paidAtLabel)}</span>
+                <div className="am-two" data-area="prod">
                   <b>{entry.productName}</b>
-                  <span>{entry.menuName ?? "연결 메뉴판 없음"}{entry.menuPath ? ` · ${entry.menuPath}` : ""}</span>
+                  <span>{entry.menuName ?? "연결 메뉴판 없음"}{entry.menuPath ? <span className="am-pay-path"> · {entry.menuPath}</span> : null}</span>
                 </div>
-                <span className="am-date" data-label="결제일">{entry.paidAtLabel}</span>
-                <span data-cell="hide-narrow">{entry.billingMethodLabel}</span>
-                <div className="am-two" data-align="end">
-                  <b className="am-num">{entry.originalAmountLabel}</b>
-                  {entry.refundAmountLabel ? <span className="am-num">환불금액 {entry.refundAmountLabel}</span> : null}
+                <span data-area="method">{entry.billingMethodLabel}</span>
+                <div className="am-two" data-area="amount">
+                  <b className="am-num">{wonLabel(entry.originalAmountLabel)}</b>
+                  {entry.refundAmountLabel ? <span className="am-num">환불 {wonLabel(entry.refundAmountLabel)}</span> : null}
                 </div>
-                <div className="am-pills">
+                <div className="am-pills" data-area="status">
                   <AmPill tone={entry.paymentStatusTone}>{entry.paymentStatusLabel}</AmPill>
                   <AmPill tone={entry.serviceStatusTone}>{entry.serviceStatusLabel}</AmPill>
                 </div>
-                <div className="am-row-actions">
+                <div className="am-row-actions" data-area="actions">
                   {entry.restoreSubscription ? (
                     <RestoreSubscriptionModal restore={entry.restoreSubscription} restoreCheckoutEnabled={restoreCheckoutEnabled} restoreCheckoutConfig={restoreCheckoutConfig} />
                   ) : entry.subscriptionManagement ? (
@@ -611,10 +615,10 @@ export default function BillingHistoryPanel({ entries, menuSchedules = [], initi
                     ]}
                   />
                 </div>
-                {entry.supportMessage ? <div className="am-rows-note"><AmNotice tone="warning">{entry.supportMessage}</AmNotice></div> : null}
+                {entry.supportMessage ? <div className="am-pay-note" data-area="note"><AmNotice tone="warning">{entry.supportMessage}</AmNotice></div> : null}
               </article>
             ))}
-          </div>
+          </>
         ) : (
           <div className="am-blank">
             <b>조건에 맞는 결제내역이 없습니다</b>
@@ -622,6 +626,24 @@ export default function BillingHistoryPanel({ entries, menuSchedules = [], initi
           </div>
         )}
       </section>
+
+      {matchingSchedules.length > 0 ? (
+        <section className="am-card am-pay-sched">
+          <details open>
+            <summary><span className="am-section-title">메뉴판 이용 일정<span className="am-count">{matchingSchedules.length}</span></span><ChevronDown aria-hidden="true" /></summary>
+            <ul className="am-pay-sched-rows">
+              {matchingSchedules.map(menu => (
+                <li key={menu.key}>
+                  <span className="am-pay-sched-name"><b>{menu.menuName}</b><span>{menu.menuPath}</span></span>
+                  <span className="am-pay-sched-dates">
+                    {menu.dates.map(date => <span key={date.label}><span>{date.label}</span><b className="am-num">{compactDate(date.value)}</b></span>)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </section>
+      ) : null}
 
       <AmDialog open={guideOpen} onOpenChange={setGuideOpen} title="결제·환불 안내" size="sm"
         footer={<button type="button" className={amButtonClass({ variant: "primary" })} onClick={() => setGuideOpen(false)}>확인</button>}>

@@ -113,7 +113,8 @@ test("공개 신청 페이지의 검정 CTA는 지원 화면과 구분된다", (
 });
 
 test("만들기 템플릿 썸네일은 공통 갤러리 외곽선만 사용한다", () => {
-  assert.match(readSource("../components/templates/CatalogDesignCard.tsx"), /className="site-template-media"/);
+  // 2026-12-04: the catalog card is the common renewal template card.
+  assert.match(readSource("../components/templates/CatalogDesignCard.tsx"), /<AmTemplateCard\b/);
   assert.doesNotMatch(templateGallerySource, /rounded-2xl border border-zinc-200 bg-zinc-100/);
 });
 
