@@ -40,9 +40,9 @@ try {
       : page.getByLabel(heading,{exact:true}).selectOption(value)
     : page.getByRole('group',{name:`모바일 ${heading} 선택`,exact:true}).getByRole('button',{name:label,exact:true}).click();
   await selectFilter('화면 구성','앨범형','album');await expect(page.locator('[data-catalog-design]')).toHaveCount(2);
-  const heart=page.locator('.site-catalog-heart').first();await expect(heart).toBeEnabled();await heart.click();await expect(heart).toHaveAttribute('aria-pressed','true');
-  await page.reload({waitUntil:'networkidle'});await expect(page.locator('.site-catalog-heart').first()).toHaveAttribute('aria-pressed','true');
-  await page.locator('.site-catalog-heart').first().click();await expect(page.locator('.site-catalog-heart').first()).toHaveAttribute('aria-pressed','false');
+  const heart=page.locator('.am-tcard-heart').first();await expect(heart).toBeEnabled();await heart.click();await expect(heart).toHaveAttribute('aria-pressed','true');
+  await page.reload({waitUntil:'networkidle'});await expect(page.locator('.am-tcard-heart').first()).toHaveAttribute('aria-pressed','true');
+  await page.locator('.am-tcard-heart').first().click();await expect(page.locator('.am-tcard-heart').first()).toHaveAttribute('aria-pressed','false');
   await page.getByRole('tab',{name:'디자인 템플릿',exact:true}).click();await expect(page.locator('.site-catalog-plan')).toContainText('6,800원');
   await expect(page.locator('[data-catalog-design]')).toHaveCount(6);
   await page.getByRole('button',{name:'다음 템플릿 페이지',exact:true}).click();await expect(page.locator('[data-catalog-design]')).toHaveCount(1);
@@ -51,7 +51,7 @@ try {
   await page.getByRole('tab',{name:'기본 템플릿',exact:true}).click();await expect(page.locator('.site-catalog-plan')).toContainText('6,900원');await expect(page.locator('[data-catalog-design]')).toHaveCount(4);
   await expect.poll(()=>page.locator('.site-catalog-image').evaluateAll(imgs=>imgs.every(img=>img.complete&&img.naturalWidth>0)),{timeout:15000}).toBe(true);
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),{timeout:10000}).toBe(0);
-  const geometry=await page.evaluate(()=>({viewport:{width:innerWidth,height:innerHeight},overflow:document.documentElement.scrollWidth-innerWidth,actions:[...document.querySelectorAll('[data-catalog-design]')].map(c=>({buttons:c.querySelectorAll('.site-template-actions a').length,heart:c.querySelector('.site-catalog-heart').getBoundingClientRect().width,img:c.querySelector('img').naturalWidth}))}));
+  const geometry=await page.evaluate(()=>({viewport:{width:innerWidth,height:innerHeight},overflow:document.documentElement.scrollWidth-innerWidth,actions:[...document.querySelectorAll('[data-catalog-design]')].map(c=>({buttons:c.querySelectorAll('.am-tcard-actions a').length,heart:c.querySelector('.am-tcard-heart').getBoundingClientRect().width,img:c.querySelector('img').naturalWidth}))}));
   assert.equal(geometry.overflow,0);assert.equal(geometry.viewport.width,width);for(const card of geometry.actions){assert.equal(card.buttons,2);assert.ok(card.heart>=40);assert.ok(card.img>0);}
   await page.screenshot({path:`${output}/catalog-${width}.png`,fullPage:true});
   await page.getByRole('tab',{name:'디스플레이',exact:true}).click();await expect(page.locator('[data-catalog-design]')).toHaveCount(1);await expect(page.locator('.site-catalog-plan')).toContainText('준비 중');
