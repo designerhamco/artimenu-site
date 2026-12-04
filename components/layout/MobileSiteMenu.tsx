@@ -48,9 +48,9 @@ export default function MobileSiteMenu({ pathname, activeSection = null, authent
           {accountLoading ? <LoadingState label="계정 정보를 확인 중입니다." inline /> : null}
           <div className={styles.drawerAccountLinks}>
             <Link href="/mypage" onClick={close} className="site-button site-button-outline" data-outline-contrast="strong">내 메뉴판</Link>
-            {showOperations ? <Link href="/mypage/operations" target="_blank" rel="noopener noreferrer" onClick={close} className="site-button site-button-outline">매장 운영 <NewWindowIndicator showIcon={false} /></Link> : null}
+            {showOperations ? <Link href="/mypage/operations" target="_blank" rel="noopener noreferrer" onClick={close} className="site-button site-button-primary">매장 운영 <NewWindowIndicator showIcon={false} /></Link> : null}
           </div>
-        </> : <div className={styles.drawerGuest}><p className="type-body-sm">로그인하고 매장 메뉴판을 관리하세요.</p><div className={styles.drawerAccountLinks}><Link href="/sign-in" onClick={close} className="site-button site-button-outline">로그인</Link><Link href="/sign-up" onClick={close} className="site-button site-button-outline">회원가입</Link></div></div>}
+        </> : <div className={styles.drawerGuest}><p className="type-body-sm">로그인하고 매장 메뉴판을 관리하세요.</p><div className={styles.drawerAccountLinks}><Link href="/sign-in" onClick={close}>로그인</Link><span aria-hidden="true">/</span><Link href="/sign-up" onClick={close}>회원가입</Link></div></div>}
       </section>
       <nav aria-label="모바일 공식 사이트 메뉴" className={styles.drawerNavigation}>
         {SITE_NAV_ITEMS.map(item => item.path === "/faq" ? <Collapsible key={item.path} open={supportOpen} onOpenChange={setSupportOpen}>
