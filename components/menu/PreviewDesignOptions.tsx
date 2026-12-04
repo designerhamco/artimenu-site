@@ -59,9 +59,9 @@ export default function PreviewDesignOptions({ value, defaults, renderedDesign, 
       {dining && coverOpacity ? <CoverOpacityRange key={value.coverBackgroundOpacity ?? defaults.colors.coverOpacity} value={value.coverBackgroundOpacity ?? defaults.colors.coverOpacity} disabled={disabled}
         onCommit={coverBackgroundOpacity => set({ coverBackgroundOpacity })} /> : null}
     </fieldset>
-    {dining && templateKey.endsWith("_b") ? <fieldset data-preview-sidebar-colors><legend className={styles.legend}>좌측 메뉴열<InfoTooltip layer="preview" label="좌측 메뉴열 색 적용 범위">모바일에서는 상단 페이지 탭에 같은 색이 적용돼요. 선택한 페이지 색은 탭 아래 선의 색이 돼요.</InfoTooltip></legend><div className={styles.colorGrid}>
+    {dining && templateKey.endsWith("_b") ? <fieldset data-preview-sidebar-colors><legend className={styles.legend}>좌측 메뉴열<InfoTooltip layer="preview" label="좌측 메뉴열 색 적용 범위">메뉴 버튼 색은 지금 보고 있는 페이지 버튼의 배경색이에요. 모바일에서는 상단 페이지 탭에 같은 색이 적용되고, 메뉴 버튼 색은 탭 아래 선의 색이 돼요.</InfoTooltip></legend><div className={styles.colorGrid}>
       <PreviewColorPicker savedFallback={savedFallback} label="배경색" accessibleLabel="좌측 메뉴열 배경색" value={value.sidebarBackground} defaultColor={defaults.colors.sidebar} onChange={sidebarBackground => set({ sidebarBackground })} disabled={disabled} />
-      <PreviewColorPicker savedFallback={savedFallback} label="선택한 페이지 색" accessibleLabel="좌측 메뉴열 선택한 페이지 색" value={value.sidebarActive} defaultColor={defaults.colors.sidebarActive} onChange={sidebarActive => set({ sidebarActive })} disabled={disabled} />
+      <PreviewColorPicker savedFallback={savedFallback} label="메뉴 버튼 색" accessibleLabel="좌측 메뉴열 메뉴 버튼 색" value={value.sidebarActive} defaultColor={defaults.colors.sidebarActive} onChange={sidebarActive => set({ sidebarActive })} disabled={disabled} />
       <PreviewColorPicker savedFallback={savedFallback} label="글자색" accessibleLabel="좌측 메뉴열 글자색" value={value.sidebarText} defaultColor={defaults.colors.sidebarText} onChange={sidebarText => set({ sidebarText })} disabled={disabled} />
     </div></fieldset> : null}
     <fieldset data-preview-common-fonts><legend className={styles.legend}>공통 서체</legend><div className={styles.backgrounds}>
