@@ -6,7 +6,7 @@ import { updateMenuPopupSettingsAction } from "@/app/mypage/menus/actions";
 import { MAX_MENU_POPUP_IMAGES, type MenuPopupSettings } from "@/lib/menu-popup";
 import ImageUploadField from "./ImageUploadField";
 import { X } from "@/app/components/ui/site-icon";
-import { ArrowUp, ArrowDown } from "@/app/components/ui/site-arrow";
+import { ArrowUp, ArrowDown, ChevronLeft, ChevronRight } from "@/app/components/ui/site-arrow";
 import { getImageUploadPolicy } from "@/lib/image-upload-policy";
 import MenuEditorActionBar from "./MenuEditorActionBar";
 import MenuEditorSaveFeedback from "./MenuEditorSaveFeedback";
@@ -19,6 +19,10 @@ export default function MenuPopupSettingsForm({ menuId, settings, disabled, basi
   const [uploadPending, setUploadPending] = useState(false);
   const selectedIndex = images.findIndex((image) => image.key === selectedImage);
   const isFull = images.length >= MAX_MENU_POPUP_IMAGES;
+  const [previewIndex, setPreviewIndex] = useState(0);
+  const shownImages = images.filter((image) => image.imageUrl);
+  const shownIndex = Math.min(previewIndex, Math.max(0, shownImages.length - 1));
+  const shownImage = shownImages[shownIndex];
   const missingImage = enabled && !images.some((image) => image.imageUrl);
 
   function moveImage(index: number, direction: -1 | 1) {
@@ -106,22 +110,29 @@ export default function MenuPopupSettingsForm({ menuId, settings, disabled, basi
                 )}
                 {missingImage && <p className="am-warn" role="status">광고 이미지를 한 장 이상 등록해야 손님에게 보여요.</p>}
               </div>
-              <div className="am-ad-preview" aria-hidden="true">
-                <div className="am-ad-phone" data-off={!enabled || undefined}>
+              <div className="am-ad-preview">
+                <div className="am-ad-phone" data-off={!enabled || undefined} aria-hidden="true">
                   <div className="am-ad-screen">
                     <div className="am-ad-menu">{Array.from({ length: 12 }, (_, line) => <i key={line} />)}</div>
-                    {images[0]?.imageUrl ? <>
+                    {shownImage ? <>
                       <div className="am-ad-dim" />
                       <div className="am-ad-pop">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={images[0].imageUrl} alt="" />
+                        <img src={shownImage.imageUrl} alt="" />
                         <span className="am-ad-close">✕</span>
-                        <span className="am-ad-dots">{images.map((image, dot) => <i key={image.key} data-on={dot === 0 || undefined} />)}</span>
+                        <span className="am-ad-dots">{shownImages.map((image, dot) => <i key={image.key} data-on={dot === shownIndex || undefined} />)}</span>
                       </div>
                     </> : null}
                   </div>
                 </div>
-                <span className="am-caption">{!images[0]?.imageUrl ? "이미지를 올리면 여기에 보여요" : enabled ? "손님 화면 예시" : "광고를 켜면 이렇게 보여요"}</span>
+                {shownImages.length > 1 ? (
+                  <div className="am-ad-pager">
+                    <button type="button" className="am-btn am-btn-icon am-btn-sm" aria-label="이전 광고 이미지 보기" onClick={() => setPreviewIndex((shownIndex - 1 + shownImages.length) % shownImages.length)}><ChevronLeft size={16} aria-hidden /></button>
+                    <span aria-live="polite">{shownIndex + 1} / {shownImages.length}</span>
+                    <button type="button" className="am-btn am-btn-icon am-btn-sm" aria-label="다음 광고 이미지 보기" onClick={() => setPreviewIndex((shownIndex + 1) % shownImages.length)}><ChevronRight size={16} aria-hidden /></button>
+                  </div>
+                ) : null}
+                <span className="am-caption">{!shownImage ? "이미지를 올리면 여기에 보여요" : enabled ? "손님 화면 예시" : "광고를 켜면 이렇게 보여요"}</span>
               </div>
             </div>
             <p className="am-caption">{getImageUploadPolicy("menu-popup-image-draft").label} · 화면에 맞게 자동 최적화될 수 있어요.</p>

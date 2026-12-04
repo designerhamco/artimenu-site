@@ -235,6 +235,16 @@
 .am .am-cleanup-meter { max-width: 320px; }
 .am .am-dialog-body .am-textarea.am-cleanup-text { min-height: 190px; line-height: 1.6; }
 .am .am-cleanup-result { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--am-line); }
+.am .am-cleanup-result[data-plain] { padding-top: 0; border-top: 0; }
+/* QR 관리 */
+.am .am-qr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.am .am-qr-tables { display: grid; margin: 0; padding: 0; list-style: none; }
+.am .am-qr-tables > li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding-block: 8px; border-top: 1px solid var(--am-line-2); }
+.am .am-qr-tables > li:first-child { border-top: 0; }
+.am .am-qr-table { display: grid; min-width: 0; gap: 2px; font-size: 15px; }
+.am .am-qr-table > b { font-weight: 600; overflow-wrap: anywhere; }
+.am .am-empty-line { padding: 16px; border-radius: 12px; background: var(--am-canvas); color: var(--am-muted); font-size: 14px; }
+.am .am-dialog-foot a.am-btn > svg { width: 16px; height: 16px; }
 .am .am-cleanup-heading { margin: 0; font-size: 15px; font-weight: 700; }
 .am .am-cleanup-category { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--am-line); border-radius: 12px; }
 .am .am-cleanup-name { font-size: 15px; font-weight: 700; }

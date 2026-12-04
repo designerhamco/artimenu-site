@@ -118,7 +118,7 @@ test("내 메뉴판 QR Dialog는 주소 복사와 다운로드를 제공하고, 
   const legacy = readSource("app/mypage/menus/[menuId]/qr/page.tsx");
   assert.equal((source.match(/<MenuQrDownloadModal/g) ?? []).length, 2);
   assert.doesNotMatch(source, /<QrDownloadButton/);
-  assert.match(modal, /<DialogContent/);
+  assert.match(modal, /<AmDialog\b/); // 2026-12-04: renewal dialog
   assert.match(modal, /<QrAddressActions/);
   assert.match(modal, /등록된 테이블이 없습니다/);
   assert.match(modal, /다시 시도/);

@@ -8,9 +8,9 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "@/app/components/ui/site-icon";
 
 /** A titled block inside a dialog body, separated by a hairline. */
-export function AmLayerSection({ title, children }: { title: string; children: ReactNode }) {
+export function AmLayerSection({ title, plain = false, children }: { title: string; /** First block: no hairline above. */ plain?: boolean; children: ReactNode }) {
   return (
-    <section className="am-cleanup-result" aria-label={title}>
+    <section className="am-cleanup-result" data-plain={plain || undefined} aria-label={title}>
       <h3 className="am-cleanup-heading">{title}</h3>
       {children}
     </section>
