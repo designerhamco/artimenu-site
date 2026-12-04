@@ -29,7 +29,7 @@ export async function getPostpayOrderCatalog(
   if (!isPostpayOrderRuntimeEnabledForSite(menuSiteId) || !await hasPaidTableOperationsAccess(menuSiteId)) return [];
 
   const supabase = createAdminClient();
-  const [itemsResult, groupsResult, valuesResult, coursesResult] = await Promise.all([
+  const [itemsResult, groupsResult, valuesResult, coursesResult, priceOptionsResult] = await Promise.all([
     supabase
       .from("menu_items")
       .select(
@@ -59,9 +59,12 @@ export async function getPostpayOrderCatalog(
       .limit(5000),
     supabase.from("menu_categories").select("id, allow_course_order_request, course_order_groups")
       .eq("menu_site_id", menuSiteId).limit(500),
+    // Menus priced by their own price options (e.g. Dining "Glass / Bottle").
+    supabase.from("menu_item_price_options").select("id, menu_item_id, label, price, sort_order")
+      .eq("menu_site_id", menuSiteId).eq("visible", true).order("sort_order").limit(5000),
   ]);
 
-  if (itemsResult.error || groupsResult.error || valuesResult.error || coursesResult.error) return [];
+  if (itemsResult.error || groupsResult.error || valuesResult.error || coursesResult.error || priceOptionsResult.error) return [];
 
   const valuesByGroup = new Map<
     string,
@@ -92,6 +95,14 @@ export async function getPostpayOrderCatalog(
       values: valuesByGroup.get(group.id) ?? [],
     });
     groupsByItem.set(group.menu_item_id, groups);
+  }
+
+  const priceOptionsByItem = new Map<string, { id: string; name: string; price: number }[]>();
+  for (const option of priceOptionsResult.data ?? []) {
+    if (typeof option.price !== "number" || !Number.isInteger(option.price) || option.price <= 0) continue;
+    const options = priceOptionsByItem.get(option.menu_item_id) ?? [];
+    options.push({ id: option.id, name: option.label, price: option.price });
+    priceOptionsByItem.set(option.menu_item_id, options);
   }
 
   const publicItems = new Map(publicData?.items?.map(item => [item.id, item]));
@@ -126,6 +137,29 @@ export async function getPostpayOrderCatalog(
         }];
       }
       if (customization.priceColumnIds) return [];
+      // The order writer charges the picked price option: one option is the price, several ask the customer to pick.
+      const priceOptions = priceOptionsByItem.get(item.id) ?? [];
+      if (priceOptions.length > 0) {
+        const price = Math.min(...priceOptions.map(option => option.price));
+        return [{
+          id: item.id,
+          name: item.name,
+          price,
+          imageUrl: item.image_url ?? undefined,
+          optionGroups: [
+            ...(priceOptions.length > 1 ? [{
+              id: item.id + "-price",
+              name: "가격 옵션",
+              isRequired: true,
+              minSelections: 1,
+              maxSelections: 1,
+              values: priceOptions.map(option => ({ id: option.id, name: option.name, priceDelta: option.price - price })),
+            }] : []),
+            ...groups,
+          ],
+          customization,
+        }];
+      }
       return [{
         id: item.id,
         name: item.name,

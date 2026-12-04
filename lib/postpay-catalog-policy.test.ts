@@ -5,7 +5,7 @@ import ts from "typescript";
 import * as orderCustomization from "./menu-order-customization";
 import * as orderPriceColumns from "./order-price-column-options";
 
-function fixture({ enabled = true, failed = false, scoped = false } = {}) {
+function fixture({ enabled = true, failed = false, scoped = false, priceOptions = [] as unknown[] } = {}) {
   const scopes: [string, unknown][] = [];
   const item = (id: string, category_id: string | null, price = 5000) => ({ id, category_id, price, name: id, price_label: null, image_url: null });
   const ordinary = { ...item("ordinary", "ordinary"), ...(scoped ? {
@@ -21,7 +21,7 @@ function fixture({ enabled = true, failed = false, scoped = false } = {}) {
     "@/lib/menu-time-sale-display": { isMenuTimeSaleActive: () => true },
     "@/lib/postpay-order-runtime": { isPostpayOrderRuntimeEnabledForSite: () => enabled },
     "@/lib/supabase/admin": { createAdminClient: () => ({ from(name: string) {
-      const chain = { select() { return this; }, eq(key: string, value: unknown) { scopes.push([key, value]); return this; }, order() { return this; }, async limit() { return { data: name === "menu_items" ? rows : [], error: failed ? new Error("failed") : null }; } };
+      const chain = { select() { return this; }, eq(key: string, value: unknown) { scopes.push([key, value]); return this; }, order() { return this; }, async limit() { return { data: name === "menu_items" ? rows : name === "menu_item_price_options" ? priceOptions : [], error: failed ? new Error("failed") : null }; } };
       return chain;
     } }) },
   };
@@ -68,4 +68,21 @@ test("실제 주문 카탈로그는 조건부 상품 옵션에 저장된 컬럼 
   assert.deepEqual(item?.optionGroups[0].values.map(option => [option.priceColumnId, option.name, option.priceDelta]),
     [["single", "단품", 0], ["set", "세트", 3900]]);
   assert.deepEqual(item?.customization?.priceColumnIds, ["set"]);
+});
+
+test("가격 옵션(Glass / Bottle)으로 값을 매긴 메뉴는 고른 옵션 가격으로 주문 목록에 나온다", async () => {
+  const option = (id: string, menu_item_id: string, label: string, price: number | null) => ({ id, menu_item_id, label, price, sort_order: 0 });
+  const { service } = fixture({ priceOptions: [
+    option("glass", "ordinary", "Glass", 35000), option("bottle", "ordinary", "Bottle", 210000), option("text", "ordinary", "시가", null),
+    option("only", "standalone", "Bottle", 90000),
+  ] });
+  const data = { categories: [{ id: "ordinary", visible: true }], timeSales: [], menuSite: { settings: {} }, initialNowMs: 0 } as unknown as Parameters<typeof service.getPostpayOrderCatalog>[1];
+  const catalog = await service.getPostpayOrderCatalog("site", data);
+  const wine = catalog.find(item => item.id === "ordinary");
+  assert.equal(wine?.price, 35000);
+  assert.deepEqual(wine?.optionGroups, [{ id: "ordinary-price", name: "가격 옵션", isRequired: true, minSelections: 1, maxSelections: 1,
+    values: [{ id: "glass", name: "Glass", priceDelta: 0 }, { id: "bottle", name: "Bottle", priceDelta: 175000 }] }]);
+  const single = catalog.find(item => item.id === "standalone");
+  assert.equal(single?.price, 90000);
+  assert.deepEqual(single?.optionGroups, []);
 });
