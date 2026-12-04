@@ -300,11 +300,12 @@
   [data-decoration-column="on"] .aube-table-root[data-layout="sidebar"] .aube-table-page[data-columns="2"] .aube-table-course-column + .aube-table-course-column::before { content: none; }
   [data-decoration-category="on"] .aube-table-root[data-layout="sidebar"] .aube-table-page[data-columns="2"] .aube-table-course[data-divider-before] > .aube-table-course-heading::after { content: ""; width: 100%; }
 }
-/* Left-navigation layout on phones: without the order/call entry bar the language button floats over the page tabs.
-   A fixed opaque slot at the start of the tab strip keeps the tabs clear of it, also while they scroll sideways. */
+/* Left-navigation layout, language button (2026-12-04): the tools row (language · table · order history) belongs to
+   the content area, not the navigation. Tablet/PC: it starts at the content's left edge, so it keeps the cover/body
+   ink rule of the paged layout. Phones: it sits just under the page tabs instead of over them. */
+@container aube (min-width: 768px) {
+  .aube-table-root[data-layout="sidebar"] .aube-table-language-control { left: calc(clamp(230px, 23vw, 340px) + max(28px, env(safe-area-inset-left))); }
+}
 @container aube (max-width: 767px) {
-  .aube-table-root[data-layout="sidebar"] .aube-table-mobile-page-tabs { padding-left: 0; }
-  .aube-table-root[data-layout="sidebar"] .aube-table-mobile-page-tabs::before { content: ""; position: sticky; z-index: 1; left: 0; flex: 0 0 5.5rem; align-self: stretch; background: var(--aube-surface); }
-  [data-public-menu-entry-layer] .aube-table-root[data-layout="sidebar"] .aube-table-mobile-page-tabs { padding-left: var(--aube-mobile-tab-inline); }
-  [data-public-menu-entry-layer] .aube-table-root[data-layout="sidebar"] .aube-table-mobile-page-tabs::before { content: none; }
+  .aube-table-root[data-layout="sidebar"] .aube-table-language-control { top: calc(var(--aube-sidebar-mobile-top) + 56px); }
 }
