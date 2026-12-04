@@ -1,7 +1,7 @@
 import { normalizeBackgroundColor } from "./template-background-colors";
 import { getReadableTextColorForTimeSaleBadge } from "./menu-time-sales";
 
-export const PREVIEW_CHIP_COLOR_KEYS = ["generalBackground", "generalText", "saleBackground", "saleText"] as const;
+export const PREVIEW_CHIP_COLOR_KEYS = ["generalBackground", "generalText", "generalBorder", "saleBackground", "saleText"] as const;
 export type PreviewChipColors = Partial<Record<typeof PREVIEW_CHIP_COLOR_KEYS[number], string>>;
 export function readPreviewChipColors(raw: unknown): PreviewChipColors {
   const source = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Record<string, unknown> : {};

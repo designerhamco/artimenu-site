@@ -1895,7 +1895,7 @@ const diningAubeTableStarterPreset: StarterPreset = {
           course_price_description: null,
           course_price_description_visible: false,
           items: [
-            item("관자와 시금치", 32000, "가리비 관자 · 시금치 퓌레 · 레몬 버터"),
+            item("관자와 시금치", 32000, "가리비 관자 · 시금치 퓌레 · 레몬 버터", { badge_label: "시즌" }),
             item("랍스터 비스크", 28000, "랍스터 · 코냑 · 펜넬"),
           ],
         },
@@ -1911,7 +1911,7 @@ const diningAubeTableStarterPreset: StarterPreset = {
           course_price_description_visible: false,
           items: [
             item("제주 옥돔", 52000, "조개 육수 · 샤프란 · 제철 채소"),
-            item("한우 안심", 78000, "셀러리악 · 트러플 · 레드 와인 소스"),
+            item("한우 안심", 78000, "셀러리악 · 트러플 · 레드 와인 소스", { badge_label: "SIGNATURE" }),
           ],
         },
         {
@@ -1977,7 +1977,7 @@ const diningAubeTableStarterPreset: StarterPreset = {
           course_price_description: null,
           course_price_description_visible: false,
           items: [
-            item("Seasonal mocktail", 18000, "제철 과실과 허브로 완성한 논알코올 칵테일"),
+            item("Seasonal mocktail", 18000, "제철 과실과 허브로 완성한 논알코올 칵테일", { badge_label: "추천" }),
             item("Sparkling tea", 16000, "제철 허브와 차를 발효한 스파클링 티"),
             item("Mineral water", 9000, "Still / Sparkling"),
             item("Kombucha", 12000, "제철 과일로 발효한 산뜻한 콤부차", {key:"kombucha",set_name:"KOMBUCHA"}),
@@ -2071,7 +2071,7 @@ const diningAubeTableBStarterPreset: StarterPreset = {
           course_price_description: null,
           course_price_description_visible: false,
           items: [
-            item("화이트 아스파라거스", 31000, "헤이즐넛 · 레몬 버베나 · 브라운 버터"),
+            item("화이트 아스파라거스", 31000, "헤이즐넛 · 레몬 버베나 · 브라운 버터", { badge_label: "시즌" }),
             item("비트와 염소 치즈", 26000, "라즈베리 · 월넛 · 레드 와인 비네거"),
           ],
         },
@@ -2101,7 +2101,7 @@ const diningAubeTableBStarterPreset: StarterPreset = {
           course_price_description: null,
           course_price_description_visible: false,
           items: [
-            item("오리 가슴살", 58000, "무화과 · 엔다이브 · 주니퍼 주"),
+            item("오리 가슴살", 58000, "무화과 · 엔다이브 · 주니퍼 주", { badge_label: "SIGNATURE" }),
             item("한우 채끝", 76000, "셀러리악 · 트러플 · 마데이라 소스"),
           ],
         },
@@ -2169,7 +2169,7 @@ const diningAubeTableBStarterPreset: StarterPreset = {
           course_price_description: null,
           course_price_description_visible: false,
           items: [
-            item("Pear & verbena", 17000, "배 · 레몬 버베나 · 토닉"),
+            item("Pear & verbena", 17000, "배 · 레몬 버베나 · 토닉", { badge_label: "추천" }),
             item("Fermented tea", 15000, "우롱차 · 살구 · 자스민"),
           ],
         },

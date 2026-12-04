@@ -37,6 +37,7 @@ export default function MenuAppearanceScope({ pageSettings, templateKey, designI
   const chipColorStyle = {
     ...(previewChipColors.generalBackground ? { "--menu-preview-chip-bg": previewChipColors.generalBackground } : {}),
     ...(previewChipColors.generalText ? { "--menu-preview-chip-text": previewChipColors.generalText } : {}),
+    ...(previewChipColors.generalBorder ? { "--menu-preview-chip-border": previewChipColors.generalBorder } : {}),
     ...(previewChipColors.saleBackground ? { "--menu-preview-sale-chip-bg": previewChipColors.saleBackground } : {}),
     ...(previewChipColors.saleText ? { "--menu-preview-sale-chip-text": previewChipColors.saleText } : {}),
   };
@@ -50,7 +51,7 @@ export default function MenuAppearanceScope({ pageSettings, templateKey, designI
     data-text-color-page-title={isAubeTableTemplate(templateKey) && textColors.pageTitle ? "custom" : undefined}
     data-text-color-price={isAubeTableTemplate(templateKey) && textColors.price ? "custom" : undefined}
     data-text-color-product={supportsShapes && textColors.product ? "custom" : undefined} data-text-color-representative={supportsShapes && textColors.representative ? "custom" : undefined} data-text-color-supporting={supportsShapes && textColors.supporting ? "custom" : undefined} data-text-color-information={supportsShapes && textColors.information ? "custom" : undefined} style={{ ...style, ...decorationProps.style }} data-menu-appearance-basic={basic ? "true" : undefined} data-representative-align={alignment} data-cover-description-ink={isAubeTableTemplate(templateKey) && surfaces.coverDescriptionColor ? "custom" : undefined}
-    data-preview-chip-background={previewChipColors.generalBackground ? "custom" : undefined} data-preview-chip-text={previewChipColors.generalText ? "custom" : undefined}
+    data-preview-chip-background={previewChipColors.generalBackground ? "custom" : undefined} data-preview-chip-text={previewChipColors.generalText ? "custom" : undefined} data-preview-chip-border={isAubeTableTemplate(templateKey) && previewChipColors.generalBorder ? "custom" : undefined}
     data-preview-sale-chip-background={previewChipColors.saleBackground ? "custom" : undefined} data-preview-sale-chip-text={previewChipColors.saleText ? "custom" : undefined}
     data-design-brand-ink={supportsShapes && titleColors.brand ? "custom" : undefined} data-design-category-ink={supportsShapes && titleColors.category ? "custom" : undefined}
     data-design-page-background={supportsShapes && backgrounds.page ? "custom" : undefined} data-design-aux-background={basic && backgrounds.auxiliary ? "custom" : undefined} data-design-colored-panel={basic && backgrounds.coloredPanel ? "true" : undefined} data-design-sidebar-background={!basic && backgrounds.sidebar ? "custom" : undefined} data-design-sidebar-active={sidebarColors && backgrounds.sidebarActive ? "custom" : undefined} data-design-sidebar-text={sidebarColors && backgrounds.sidebarText ? "custom" : undefined}
