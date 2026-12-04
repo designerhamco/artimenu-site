@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import AmLinkPending from "./AmLinkPending";
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -42,7 +43,7 @@ export default function AmStepBar({ steps }: { steps: AmStep[] }) {
               {step.disabledReason ? (
                 <span className="am-stepbar-tab" aria-disabled="true" title={step.disabledReason}><span className="am-stepbar-num">{index + 1}</span>{step.label}</span>
               ) : (
-                <Link href={step.href} className="am-stepbar-tab" aria-current={step.active ? "step" : undefined}><span className="am-stepbar-num">{index + 1}</span>{step.label}</Link>
+                <Link href={step.href} className="am-stepbar-tab" aria-current={step.active ? "step" : undefined}><span className="am-stepbar-num">{index + 1}</span>{step.label}<AmLinkPending /></Link>
               )}
             </li>
           ))}
@@ -79,7 +80,7 @@ export default function AmStepBar({ steps }: { steps: AmStep[] }) {
                     <span className="am-sheet-step" aria-disabled="true"><span className="am-stepbar-num">{index + 1}</span>{step.label}<span className="am-sheet-meta">{step.disabledReason}</span></span>
                   ) : (
                     <Link href={step.href} className="am-sheet-step" aria-current={step.active ? "step" : undefined} onClick={() => setOpen(false)}>
-                      <span className="am-stepbar-num">{index + 1}</span>{step.label}{step.active && <span className="am-sheet-meta">지금 편집 중</span>}
+                      <span className="am-stepbar-num">{index + 1}</span>{step.label}{step.active && <span className="am-sheet-meta">지금 편집 중</span>}<AmLinkPending />
                     </Link>
                   )}
                 </li>

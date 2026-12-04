@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AmLinkPending from "./AmLinkPending";
 import type { ReactNode } from "react";
 
 import { Eye, Globe, MoreHorizontal, QrCode } from "@/app/components/ui/site-icon";
@@ -68,7 +69,7 @@ export default function AmEditorShell(props: AmEditorShellProps) {
             {step.disabledReason ? (
               <span className="am-step" aria-disabled="true" title={step.disabledReason}><span className="am-step-dot">{index + 1}</span>{step.label}</span>
             ) : (
-              <Link href={step.href} className="am-step" aria-current={step.active ? "step" : undefined}><span className="am-step-dot">{index + 1}</span>{step.label}</Link>
+              <Link href={step.href} className="am-step" aria-current={step.active ? "step" : undefined}><span className="am-step-dot">{index + 1}</span>{step.label}<AmLinkPending /></Link>
             )}
           </li>
         ))}
@@ -148,7 +149,7 @@ export default function AmEditorShell(props: AmEditorShellProps) {
           </div>
         )}
         {props.children}
-        {props.next && <div className="am-next"><Link href={props.next.href} className={amButtonClass()}>다음: {props.next.label} →</Link></div>}
+        {props.next && <div className="am-next"><Link href={props.next.href} className={amButtonClass()}>다음: {props.next.label} →<AmLinkPending /></Link></div>}
       </div>
     </div>
     </>

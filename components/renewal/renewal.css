@@ -718,6 +718,15 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-sheet-step[aria-disabled="true"] { color: var(--am-faint); }
 .am .am-sheet-meta { margin-left: auto; color: var(--am-subtle); font-size: 13px; font-weight: 400; }
 .am .am-sheet-step[aria-current="step"] .am-sheet-meta { color: #c9ccd2; }
+/* Step link clicked, server still answering (AmLinkPending): take the selected look at once and breathe. */
+.am .am-link-pending { display: none; }
+.am :is(.am-step, .am-rail-step, .am-sheet-step):has(> .am-link-pending[data-pending]) { background: var(--am-ink); color: #fff; }
+.am :is(.am-step, .am-sheet-step):has(> .am-link-pending[data-pending]) :is(.am-step-dot, .am-stepbar-num) { background: #fff; color: var(--am-ink); }
+.am .am-stepbar-tab:has(> .am-link-pending[data-pending]) { color: var(--am-ink); box-shadow: inset 0 -2px 0 var(--am-ink); }
+.am .am-stepbar-tab:has(> .am-link-pending[data-pending]) .am-stepbar-num { background: var(--am-ink); color: #fff; }
+.am a:has(> .am-link-pending[data-pending]) { cursor: progress; animation: am-link-pending 0.9s ease-in-out infinite; }
+@keyframes am-link-pending { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .am a:has(> .am-link-pending[data-pending]) { animation: none; } }
 
 /* AI actions (2026-12-02): white fill, AI-support gradient border, #6350C7 ink (same family as the AI chat launcher). */
 .am .am-btn-ai, .am [data-ai-action] { border: 1px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, var(--site-ai-gradient, linear-gradient(105deg, #7d35ff 0%, #4f5df7 52%, #0074df 100%)) border-box !important; color: #6350c7 !important; }
