@@ -83,6 +83,10 @@
 .site-management-table [data-slot="table-head"] { height: var(--site-table-head-height); padding-block: var(--site-table-head-inset-block); }
 .site-management-table [data-slot="table-row"] { border-bottom: 1px solid var(--ui-border); }
 .site-management-table [data-nowrap] { white-space: nowrap; }
+/* Sheet ⑦ operations rows: a waiting record carries an orange left edge and orange time; a finished one turns gray. */
+.site-management-table [data-operation-row="attention"] > [data-slot="table-cell"]:first-child { box-shadow: inset 4px 0 0 var(--ui-state-attention); }
+.site-management-table [data-operation-row="attention"] [data-operation-time] { color: #c23800; font-weight: 600; }
+.site-management-table [data-operation-row="done"] > [data-slot="table-cell"] { color: var(--ui-text-subtle); }
 .site-management-table [data-align="center"] { text-align: center; }
 .site-management-table [data-align="end"] { text-align: end; font-variant-numeric: tabular-nums; }
 .site-management-table [data-cell="primary"] .site-button { max-inline-size: 100%; white-space: normal; text-align: start; }

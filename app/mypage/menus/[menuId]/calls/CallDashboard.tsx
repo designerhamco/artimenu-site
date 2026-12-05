@@ -27,12 +27,21 @@ import type { OperationRecordSources, OperationArrivalGroup } from "@/lib/all-me
 import { initialCallManagementActionState } from "./action-state";
 import { mutateCallAction } from "./actions";
 import { Badge } from "@/app/components/ui/badge";
+import type { SiteChipTone } from "@/lib/site-chip";
 
 const STATUS_LABELS: Record<string, string> = {
   pending: "미처리",
   acknowledged: "확인됨",
   completed: "처리 완료",
   cancelled: "손님 취소",
+};
+
+/** Sheet ⑦: waiting calls carry the attention dot, answered ones green, a confirmed one black, cancelled gray. */
+const STATUS_TONES: Record<string, SiteChipTone> = {
+  pending: "pending",
+  acknowledged: "trial",
+  completed: "paid",
+  cancelled: "ended",
 };
 
 function getKoreanDateKey(value: string) {
@@ -147,7 +156,7 @@ export default function CallDashboard({
         <input type="hidden" name="nextStatus" value={call.nextStatus} />
         <button
           disabled={pending}
-          className="site-button site-button-outline site-button-compact"
+          className="site-button site-button-primary site-button-compact"
         >
           {call.nextStatus === "completed" ? "처리 완료" : "호출 확인"}
         </button>
@@ -252,15 +261,15 @@ export default function CallDashboard({
           attention:
             call.status === "pending" || call.status === "acknowledged",
         }))}
-        renderList={(open) => <OperationsHistoryTable noun="호출" floorPlan={floorPlan} records={filteredCalls} recordSources={recordSources} includeEmptyPoints={!recordSources} renderRecord={call => <>
+        renderList={(open) => <OperationsHistoryTable noun="호출" floorPlan={floorPlan} records={filteredCalls} recordSources={recordSources} includeEmptyPoints={!recordSources} rowState={call => call.status === "pending" ? "attention" : call.status === "completed" || call.status === "cancelled" ? "done" : undefined} renderRecord={call => <>
                       <TableCell>#{call.callNumber}</TableCell>
                       <TableCell>{call.requestLabel}</TableCell>
                       <TableCell>
-                        {formatKoreanDateTime(call.createdAt)}
+                        <span data-operation-time="">{formatKoreanDateTime(call.createdAt)}</span>
                       </TableCell>
                       <TableCell>
                         <div className="site-stack-copy">
-                          <Badge>
+                          <Badge tone={STATUS_TONES[call.status]}>
                             {STATUS_LABELS[call.status] ?? call.status}
                           </Badge>
                           {call.completedByLabel ?? call.acknowledgedByLabel}
@@ -292,7 +301,7 @@ export default function CallDashboard({
                 >
                   <div className="site-content-heading-row">
                     <h3 className="type-content-title">{call.requestLabel}</h3>
-                    <Badge>{STATUS_LABELS[call.status] ?? call.status}</Badge>
+                    <Badge tone={STATUS_TONES[call.status]}>{STATUS_LABELS[call.status] ?? call.status}</Badge>
                   </div>
                   {recordSources ? <p className="type-label break-words">{recordSources[call.id]?.menuSiteName ?? "확인 불가"}</p> : null}
                   <p className="type-body-sm">
