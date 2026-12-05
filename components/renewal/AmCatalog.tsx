@@ -9,7 +9,7 @@ import { Accordion } from "@/app/components/ui/accordion";
 import { MultiSelectChoices, type MultiSelectOption } from "@/app/components/ui/multi-select";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/app/components/ui/popover";
 import { ChevronDown } from "@/app/components/ui/site-arrow";
-import { Grid2X2, Grid3X3, Search, SlidersHorizontal, X } from "@/app/components/ui/site-icon";
+import { Check, Grid2X2, Grid3X3, Search, SlidersHorizontal, X } from "@/app/components/ui/site-icon";
 
 /*
  * Template catalog controls (2026-12-04, TplPage / TplPageMobile canvas). Reading order: service cards (what it is and
@@ -19,7 +19,13 @@ import { Grid2X2, Grid3X3, Search, SlidersHorizontal, X } from "@/app/components
 
 export type AmCatalogServiceOption<T extends string> = { value: T; label: string; description: string; price: string; regularPrice: string; count: number };
 
-/** Service cards on PC; on phones a three-part segment plus the selected service's card. */
+/** Whole-percent discount of the early-bird price against the regular price ("4,900원" vs "5,900원" → 17). */
+function discountPercent(price: string, regular: string) {
+  const now = Number(price.replace(/[^0-9]/g, "")), before = Number(regular.replace(/[^0-9]/g, ""));
+  return now > 0 && before > now ? Math.round((1 - now / before) * 100) : 0;
+}
+
+/** Service cards on PC (joined square cells, sheet ⑪); on phones a three-part segment plus the selected service's card. */
 export function AmCatalogServices<T extends string>({ value, onChange, options }: { value: T; onChange: (value: T) => void; options: readonly AmCatalogServiceOption<T>[] }) {
   return (
     <div className="am-svc-wrap">
@@ -29,9 +35,10 @@ export function AmCatalogServices<T extends string>({ value, onChange, options }
       <div className="am-svc" role="group" aria-label="메뉴판 유형 안내">
         {options.map(option => (
           <button key={option.value} type="button" className="am-sv" aria-pressed={value === option.value} onClick={() => onChange(option.value)}>
+            {value === option.value ? <span className="am-sv-mark" aria-hidden="true"><Check /></span> : null}
             <span className="am-sv-top"><strong>{option.label}</strong><span>템플릿 {option.count}개</span></span>
             <span className="am-sv-desc">{option.description}</span>
-            <span className="am-sv-price">얼리버드 <b>월 {option.price}</b><del>{option.regularPrice}</del></span>
+            <span className="am-sv-price">얼리버드 <b>월 {option.price}</b><del>{option.regularPrice}</del>{discountPercent(option.price, option.regularPrice) ? <i>{discountPercent(option.price, option.regularPrice)}%</i> : null}</span>
           </button>
         ))}
       </div>
@@ -39,7 +46,7 @@ export function AmCatalogServices<T extends string>({ value, onChange, options }
   );
 }
 
-/** Two large segments; the selected one is filled black. */
+/** Template kind as underline tabs (sheet ⑪); the selected one is black with a 2px underline. */
 export function AmCatalogKind<T extends string>({ value, onChange, options }: { value: T; onChange: (value: T) => void; options: readonly { value: T; label: string; count: number; caption: string }[] }) {
   const selected = options.find(option => option.value === value);
   return (
