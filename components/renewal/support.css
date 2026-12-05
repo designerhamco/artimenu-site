@@ -2,7 +2,6 @@
 .am.am-sup { min-height: 100vh; background: #fff; letter-spacing: -0.01em; word-break: keep-all; }
 /* Same width and side gutters as every other site page (.site-container). */
 .am .am-sup-wrap { box-sizing: border-box; width: 100%; max-width: var(--site-content-max); margin: 0 auto; padding: 0 var(--site-gutter); }
-.am .am-sup-ai-gradient { background: var(--site-ai-gradient, linear-gradient(120deg, #ff6a5c 0%, #f0529c 48%, #9f5cff 100%)); }
 
 /* Top band */
 /* The gray band holds the centred kicker, title, search and popular questions. The tabs get their own

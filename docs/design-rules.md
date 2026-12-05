@@ -136,4 +136,13 @@
    숫자 요약(공용 `OverviewCard` 묶음: 매장 운영 현황·전체 메뉴판 현황·매출) — 상자 카드 대신 검정 선 아래 한 줄 숫자 띠,
    칸 사이 얇은 세로선, 이름은 회색. 1440px 미만 2칸, 이상 4칸. 내용·도움말·버튼은 그대로.
    연결 끊김 검정 띠는 지금 화면에 해당 기능이 없어 만들지 않음.
-7. 쓰지 않게 된 옛 CSS 제거.
+7. 쓰지 않게 된 옛 CSS 제거. (2026-12-06) 코드 어디에서도 쓰지 않는 `site-*`·`am-*` 클래스 81개의 규칙을
+   지움(site-design.css 99개 규칙 등). 다른 선택자와 묶인 규칙은 해당 선택자만 빼고, `:not()`·`:is()` 안의 이름과
+   규칙 문서에 이름이 적힌 6개(`site-card-interactive`, `site-data-row`, `site-nav-stack`, `site-record-heading`,
+   `site-supporting-note`, `site-template-title`)는 남김. 고객 메뉴판 CSS는 대상 아님.
+   시트에 아직 없는 화면(다음에 시안부터 그릴 후보):
+   - 1:1 문의 작성 팝업, 이메일·비밀번호 찾기와 재설정(`/find-account`, `/forgot-password`, `/reset-password`)
+   - 새 메뉴판 만들기(`/mypage/menus/new`), 메뉴 가져오기·서비스 변환(`import`, `convert`)
+   - 주문 설정·호출 설정(`order-settings`, `calls/settings`), 직원 초대 수락(`/staff/invitations/review`)
+   - 서비스 소개·가격 페이지(`/services/*`, `/pricing`, `/custom`, `/artimenu-pro`, `/products/[slug]`), 결제 완료(`/success`)
+   - 관리자 화면(`/admin/*`)은 내부용이라 우선순위 낮음. 손님 화면(`/table/unavailable`, `/pickup/[slug]`)은 템플릿 경계.
