@@ -200,7 +200,7 @@ export function InquirySection({
         {inquiries.length > 0 ? (
           <>
             <div className="am-inq-head" aria-hidden="true">
-              <span>유형</span><span>제목</span><span>상태</span><span>작성일</span><span />
+              <span>유형</span><span>제목</span><span className="am-inq-state">상태</span><span>작성일</span><span />
             </div>
             {inquiries.map((inquiry) => {
               const createdLabel = formatDate(inquiry.created_at);
