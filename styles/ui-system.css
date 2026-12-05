@@ -1533,7 +1533,7 @@ textarea.site-field[data-field-size="lg"], textarea[data-field-size="lg"] { min-
 }
 .site-floor-object[data-order-table-card][data-checked="true"] { outline: 2px solid var(--ui-text); outline-offset: -2px; }
 /* Sheet ⑦ (2026-12-05): order cards are white with a 1px gray edge and a line above the action row; an off table is a gray face. Geometry, content and actions unchanged. */
-.site-floor-canvas > .site-floor-object[data-point-kind][data-order-table-card] { background: var(--ui-surface); box-shadow: inset 0 0 0 1px var(--ui-border); }
+.site-floor-canvas > .site-floor-object[data-point-kind][data-order-table-card] { border: 0; background: var(--ui-surface); box-shadow: inset 0 0 0 1px var(--ui-border); }
 .site-floor-canvas > .site-floor-object[data-order-table-card][data-disabled="true"] { background: var(--ui-surface-muted); box-shadow: none; }
 .site-floor-object[data-order-table-card] > .site-order-table-card-actions { padding-block-start: var(--site-space-copy); border-block-start: 1px solid var(--ui-border); }
 .site-order-table-card-select {
@@ -1711,11 +1711,14 @@ svg.site-edit-icon {
 }
 .site-floor-grid-control > output { min-inline-size: 3ch; text-align: center; }
 
+/* Sheet ⑦: placed tables are white faces with a 1px gray edge, kiosks a dashed edge, inactive ones the gray face. */
 .site-floor-canvas > .site-floor-object[data-point-kind] {
-  background: color-mix(in srgb, var(--ui-text) 28%, var(--ui-surface));
+  border: 1px solid rgb(153 153 153);
+  border-radius: 0;
+  background: var(--ui-surface);
 }
-.site-floor-canvas > .site-floor-object[data-point-kind="table"] { border-radius: 0; }
-.site-floor-canvas > .site-floor-object[data-point-kind="kiosk"] { border-radius: var(--ui-radius-surface); }
+.site-floor-canvas > .site-floor-object[data-point-kind="kiosk"] { border-style: dashed; }
+.site-floor-canvas > .site-floor-object[data-point-kind][data-disabled="true"] { border-color: var(--ui-border); background: var(--ui-surface-muted); }
 [data-floor-room-management] .site-floor-object-label { align-self: center; justify-self: center; }
 .site-checkbox[data-show-unchecked-mark][data-state="unchecked"]:not(:disabled) {
   border-color: transparent;
@@ -1731,21 +1734,21 @@ svg.site-edit-icon {
     z-index: 2;
     padding: 0;
   }
-  .site-floor-canvas::before,
-  .site-floor-canvas::after {
+  /* Sheet ⑦ dot grid: one dot on every grid point, the same cells the layout snaps to (4 corner quarters per tile). */
+  .site-floor-canvas::before {
+    --floor-dot: rgb(153 153 153);
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: -1;
-  }
-  .site-floor-canvas::before {
-    background: repeating-linear-gradient(90deg, var(--ui-border-strong) 0 1px, transparent 1px 4px);
-    mask-image: repeating-linear-gradient(180deg, transparent 0 calc(var(--floor-grid-cell, 8%) - 1px), #000 calc(var(--floor-grid-cell, 8%) - 1px) var(--floor-grid-cell, 8%));
-  }
-  .site-floor-canvas::after {
-    background: repeating-linear-gradient(180deg, var(--ui-border-strong) 0 1px, transparent 1px 4px);
-    mask-image: repeating-linear-gradient(90deg, transparent 0 calc(var(--floor-grid-cell, 5%) - 1px), #000 calc(var(--floor-grid-cell, 5%) - 1px) var(--floor-grid-cell, 5%));
+    background-image:
+      radial-gradient(circle at 0 0, var(--floor-dot) 1.25px, transparent 1.75px),
+      radial-gradient(circle at 100% 0, var(--floor-dot) 1.25px, transparent 1.75px),
+      radial-gradient(circle at 0 100%, var(--floor-dot) 1.25px, transparent 1.75px),
+      radial-gradient(circle at 100% 100%, var(--floor-dot) 1.25px, transparent 1.75px);
+    background-size: var(--floor-grid-cell, 5%) var(--floor-grid-cell, 8%);
+    background-position: 0 0;
   }
 }
 
