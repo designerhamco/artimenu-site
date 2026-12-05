@@ -1,6 +1,5 @@
 /* Template catalog controls (AmCatalog). Layout from the TplPage / TplPageMobile canvas, look from design standard ⑪ (2026-12-05). */
-.am.am-catalog { display: grid; gap: 32px; margin-bottom: 24px; min-width: 0; background: transparent; letter-spacing: -0.01em; word-break: keep-all; }
-.am .am-catalog-lead { margin: -8px 0 0; color: var(--am-muted); font-size: 17px; line-height: 1.55; text-align: center; }
+.am.am-catalog { display: grid; gap: 32px; margin-bottom: 24px; min-width: 0; padding-top: 24px; border-top: 1px solid var(--am-ink); background: transparent; letter-spacing: -0.01em; word-break: keep-all; }
 
 /* Service cards */
 .am .am-svc-wrap { display: grid; gap: 10px; min-width: 0; }
@@ -56,6 +55,13 @@
 .am .am-dd > i { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 0; background: var(--am-ink); color: #fff; font-size: 11px; font-style: normal; font-weight: 600; }
 .am .am-dd[data-active] > i { background: #fff; color: var(--am-ink); }
 .am .am-dd > svg { flex: none; width: 16px; height: 16px; }
+/* In use: the label names the choice and a joined ✕ clears this filter (sheet ⑪). */
+.am .am-dd-wrap { display: inline-flex; }
+.am .am-dd-wrap[data-active] > .am-dd { padding-right: 8px; }
+.am .am-dd-clear { display: grid; place-items: center; width: 30px; height: 36px; padding: 0 8px 0 0; border: 1px solid var(--am-ink); border-left: 0; border-radius: 0; background: var(--am-ink); color: #fff; cursor: pointer; }
+.am .am-dd-clear > svg { width: 14px; height: 14px; }
+.am .am-dd-clear:hover { color: #ccc; }
+.am .am-dd-clear:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 1px; }
 .am .am-dd:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 1px; }
 
 .am .am-csearch { display: flex; align-items: center; gap: 8px; width: 240px; max-width: 100%; height: 36px; padding: 0 6px 0 12px; border: 1px solid var(--am-field-line); border-radius: 0; background: #fff; color: var(--am-subtle); }
@@ -98,7 +104,6 @@
 
 @media (max-width: 767px) {
   .am.am-catalog { gap: 20px; margin-bottom: 16px; }
-  .am .am-catalog-lead { display: none; }
   .am .am-kseg.am-svc-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .am .am-svc-seg > button { height: 44px; padding: 0 6px; font-size: 15px; }
   .am .am-svc { grid-template-columns: minmax(0, 1fr); }
