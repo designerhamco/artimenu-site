@@ -312,6 +312,15 @@
 .site-chip-ending { --ui-chip-fill: var(--ui-chip-ending); --ui-chip-ink: var(--ui-chip-ending-ink); }
 .site-chip-ended { --ui-chip-fill: var(--ui-chip-ended); --ui-chip-ink: var(--ui-chip-ended-ink); }
 .site-chip-error { --ui-chip-fill: var(--ui-chip-error); --ui-chip-ink: var(--ui-chip-error-ink); }
+/* Sheet ① (2026-12-05): a state is a coloured dot + text without a face; a tag is a thin gray-edged box. */
+.site-chip:where(.site-chip-draft, .site-chip-private, .site-chip-active, .site-chip-paid, .site-chip-settled, .site-chip-pending, .site-chip-trial, .site-chip-ending, .site-chip-ended, .site-chip-error) { min-height: 1.5rem; padding-inline: 0; background: transparent; }
+.site-chip:where(.site-chip-draft, .site-chip-private, .site-chip-active, .site-chip-paid, .site-chip-settled, .site-chip-pending, .site-chip-trial, .site-chip-ending, .site-chip-ended, .site-chip-error)::before { content: ""; flex: none; width: .375rem; height: .375rem; border-radius: 50%; background: var(--ui-chip-dot, currentColor); }
+.site-chip:where(.site-chip-paid, .site-chip-settled) { --ui-chip-dot: var(--ui-chip-active-dot); color: var(--ui-text); }
+.site-chip:where(.site-chip-pending, .site-chip-ending) { --ui-chip-dot: rgb(255 70 0); }
+.site-chip:where(.site-chip-trial) { --ui-chip-dot: var(--ui-text); }
+.site-chip:where(.site-chip-ended) { --ui-chip-dot: rgb(153 153 153); }
+.site-chip:where(.site-chip-error) { --ui-chip-dot: var(--ui-chip-error-ink); color: var(--ui-text); }
+.site-chip:where(.site-chip-neutral, .site-chip-tag, .site-chip-new, .site-chip-best, .site-chip-basic, .site-chip-dining, .site-chip-display, .site-chip-role) { border: 1px solid var(--ui-border); background: transparent; color: var(--ui-text-subtle); font-weight: 500; }
 
 /*
  * ArtiMenu site component contract.

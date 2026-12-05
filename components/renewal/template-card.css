@@ -17,7 +17,7 @@
 .am .am-tcard-heart:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 1px; }
 .am .am-tcard-heart:disabled { cursor: wait; }
 .am .am-tcard-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.am .am-tcard-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 0; background: var(--am-line-2); color: var(--am-ink-3); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.am .am-tcard-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border: 1px solid var(--am-line); border-radius: 0; background: transparent; color: #707070; font-size: 13px; font-weight: 500; white-space: nowrap; }
 .am .am-tcard-desc { display: -webkit-box; margin: 0; overflow: hidden; color: var(--am-muted); font-size: 14px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .am .am-tcard-actions { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; margin-top: auto; padding-top: 6px; }
 .am .am-tcard-actions > .am-btn { width: 100%; padding-inline: 10px; }
@@ -32,4 +32,4 @@
   .site-template-grid[data-thumbnail-size="small"] .am-tcard-heart { width: 36px; height: 36px; }
   .site-template-grid[data-thumbnail-size="small"] .am-tcard-actions > .am-btn { height: 40px; font-size: 14px; }
 }
-.am .am-tcard-chip { display: inline-block; max-width: 100%; overflow: hidden; line-height: 26px; text-overflow: ellipsis; }
+.am .am-tcard-chip { display: inline-block; max-width: 100%; overflow: hidden; line-height: 24px; text-overflow: ellipsis; }

@@ -57,4 +57,7 @@ test("chips are borderless soft rounded rectangles and only visibility states ad
   assert.match(css, /\.site-chip-new,[\s\S]*?\.site-chip-role \{ --ui-chip-fill: var\(--ui-chip-neutral\); --ui-chip-ink: var\(--ui-chip-neutral-ink\); \}/);
   assert.match(css, /\.site-chip:where\(\.site-chip-active, \.site-chip-private, \.site-chip-draft\)::before/);
   assert.doesNotMatch(css, /\.site-chip-role \{[^}]*border:/);
+  // Sheet ① (2026-12-05): states are a dot + text without a face; tags are thin gray-edged boxes.
+  assert.match(css, /\.site-chip:where\(\.site-chip-draft,[^)]*\.site-chip-error\) \{[^}]*background: transparent;/);
+  assert.match(css, /\.site-chip:where\(\.site-chip-neutral,[^)]*\.site-chip-role\) \{ border: 1px solid var\(--ui-border\); background: transparent;/);
 });
