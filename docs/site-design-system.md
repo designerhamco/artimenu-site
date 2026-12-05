@@ -1,5 +1,7 @@
 # 아티메뉴 공식 사이트 디자인 시스템
 
+> **과거 기록 (2026-12-05).** 현행 디자인 기준은 [design-rules.md](design-rules.md)와 `components/renewal/tokens.css`다. 이 문서의 색·모서리·크기·높이·부품 모양 값은 아직 옮기지 않은 화면을 위한 과거 기록이며, 동작·권한·접근성 규칙은 계속 유효하다.
+
 ## PC 우선 설계와 반응형 품질
 
 공식 사이트와 사장·직원 관리 화면은 PC 사용 비중이 90% 이상이라는 제품 가정을 바탕으로 **PC에서 화면 구조, 콘텐츠 폭, 정보 위계, 카드·표의 밀도와 마우스·키보드 작업 흐름을 먼저 설계한다.** 이 원칙은 PC에 더 많은 검토 비중을 둔다는 뜻이며, 모바일·태블릿을 단순화하거나 품질 검수를 생략하는 근거가 아니다.
@@ -388,7 +390,7 @@ Ghost pagination/icon controls retain transparent background and border when dis
 
 사용자 요청에 따라 티오더와 카카오비즈니스 세미나의 제목/본문/콘텐츠 구분을 참고했다. 아래 기준이 과거의 12–14px 본문, 14px 헤더 및 모든 입력 40px 규칙을 대체한다. 메뉴판과 상품 화면 축소 시안은 제외한다.
 
-- `styles/typography.css`가 단일 폰트 기준이다. 공식 사이트는 영문 알파벳 A–Z/a–z와 숫자 0–9를 Tenor Sans로, 한글과 기호를 Pretendard로 표시한다(2026-11-19). 공통 `--font-family-site-ui`와 해당 글자 범위를 지정한 `ArtiMenu Site Latin` 별칭을 사용한다. 원본 Tenor Sans·기존 `--font-family-site`·메뉴판 서체는 유지하며 메뉴판 디자인과 미리보기/시연 안의 메뉴판에는 적용하지 않는다. 400 본문 / 500 보조 강조 / 600 항목·탐색 / 700 주요 제목을 구분한다. 일반 페이지 제목과 메인 장면·서비스 구역 제목은28/32/36px이며 일반 구역 제목은24/24/28px이다.
+- `styles/typography.css`가 단일 폰트 기준이다. 공식 사이트는 영문 알파벳 A–Z/a–z를 Tenor Sans로, 한글·숫자·기호를 Pretendard로 표시한다(2026-11-19, 숫자는 2026-12-05 변경). 공통 `--font-family-site-ui`와 해당 글자 범위를 지정한 `ArtiMenu Site Latin` 별칭을 사용한다. 원본 Tenor Sans·기존 `--font-family-site`·메뉴판 서체는 유지하며 메뉴판 디자인과 미리보기/시연 안의 메뉴판에는 적용하지 않는다. 400 본문 / 500 보조 강조 / 600 항목·탐색 / 700 주요 제목을 구분한다. 일반 페이지 제목과 메인 장면·서비스 구역 제목은28/32/36px이며 일반 구역 제목은24/24/28px이다.
 - 일반 본문은 모든 기기에서16px, 강조 본문은18/20px, 보조 설명은14px, 날짜·메타는13px이다. `text-copy`/`text-support`/`text-meta`는 크기·줄높이만 정하므로 필요한 굵기·색상을 합성할 수 있다. `cn`의 Tailwind 병합도 이 역할을 인식한다.
 - PC 글자를 키우기 위해 html/rem 또는 기초 `--font-size-*`, 기존 `text-xs`/`text-sm` 값을 바꾸지 않는다. 실제 메뉴판의 독립 폰트·핏·축소 미리보기에는 영향을 주지 않는다.
 - 기본 한 줄 입력·선택 `md`와 신청 화면의 `lg`는44px, 큰 질문 검색은48px이다. 필터 `sm`은 마우스32px / 터치40px이다. Input/Textarea는 `fieldSize`, SelectTrigger는 `size`를 사용하며 네이티브 입력은 `data-field-size` 또는 `site-field-*`로 동일 규격을 사용한다. 네이티브 input의 `size`는 문자 수 속성으로 보존한다.
