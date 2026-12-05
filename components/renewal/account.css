@@ -18,12 +18,15 @@
 .am .am-btn-danger-fill:hover:not(:disabled) { background: #a80d0d; }
 .am .am-btn > svg { width: 16px; height: 16px; flex: none; }
 
-/* Segment tabs (sub pages) */
-.am .am-segtabs { display: inline-flex; max-width: 100%; gap: 2px; padding: 4px; border-radius: 0; background: var(--am-line); }
-.am .am-segtab { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 14px; border-radius: 0; color: var(--am-ink-3); font-size: 15px; font-weight: 500; text-decoration: none; white-space: nowrap; }
-.am .am-segtab[aria-current="page"] { background: #fff; color: var(--am-ink); font-weight: 600; box-shadow: 0 1px 2px rgb(21 24 30 / .08); }
+/* Text tabs above lists (sheet ⑥, 2026-12-05): gray words split by a short line; the chosen one is black. */
+.am .am-segtabs { display: flex; flex-wrap: wrap; align-items: center; max-width: 100%; gap: 0; padding: 0; border-radius: 0; background: transparent; }
+.am .am-segtab { position: relative; display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0; border: 0; border-radius: 0; background: transparent; color: #707070; font-family: inherit; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.am .am-segtab + .am-segtab { margin-left: 16px; padding-left: 17px; }
+.am .am-segtab + .am-segtab::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 12px; margin-top: -6px; background: var(--am-line); }
+.am .am-segtab:hover:not([aria-disabled="true"]) { color: var(--am-ink); }
+.am .am-segtab:is([aria-current="page"], [aria-pressed="true"]) { color: var(--am-ink); }
 .am .am-segtab[aria-disabled="true"] { color: var(--am-faint); cursor: not-allowed; }
-.am .am-segtab:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 1px; }
+.am .am-segtab:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
 
 /* Text chip */
 /* Sheet ① (2026-12-05): a state label is a coloured dot + text, no face. */
@@ -146,10 +149,7 @@
 .am .am-blank-icon { width: 28px; height: 28px; margin-bottom: 4px; color: var(--am-subtle); }
 
 /* Liked templates (좋아요한 템플릿): service filter as a segment of buttons, empty state */
-.am .am-fav-filter .am-segtab { gap: 6px; border: 0; background: transparent; font-family: inherit; cursor: pointer; }
-.am .am-fav-filter .am-segtab[aria-pressed="true"] { background: #fff; color: var(--am-ink); font-weight: 600; box-shadow: 0 1px 2px rgb(21 24 30 / .08); }
-.am .am-segtab-count { color: var(--am-subtle); font-weight: 500; font-variant-numeric: tabular-nums; }
-.am .am-segtab[aria-pressed="true"] .am-segtab-count { color: var(--am-muted); }
+.am .am-segtab-count { color: #707070; font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .am .am-fav-blank { padding-block: 64px; word-break: keep-all; }
 .am .am-fav-blank > span:not(.am-fav-blank-icon) { max-width: 22rem; font-size: 15px; line-height: 1.55; }
 .am .am-fav-blank > .am-btn { margin-top: 10px; }
@@ -314,7 +314,6 @@
 @media (width < 40rem) {
   .am .am-inq-foot .am-row-actions { display: grid; grid-template-columns: 1fr 1fr; flex: 1 1 100%; }
   .am .am-inq-foot .am-row-actions > * { width: 100%; }
-  .am .am-fav-filter .am-segtab { gap: 4px; padding: 0 4px; font-size: 14px; }
   .am .am-noti-tab { flex: 1; min-width: 0; padding: 0 12px; font-size: 16px; }
   .am .am-noti-error { padding: 16px 20px 0; }
   .am .am-noti-day { padding: 20px 20px 4px; }
@@ -322,8 +321,7 @@
   .am .am-noti-foot { padding: 16px 20px; }
   .am.am-account { gap: 16px; }
   .am .am-roles { grid-template-columns: minmax(0, 1fr); }
-  .am .am-segtabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
-  .am .am-segtab { padding: 0 8px; }
+  .am .am-segtab + .am-segtab { margin-left: 12px; padding-left: 13px; }
   .am .am-search { flex-basis: 100%; max-width: none; }
   .am .am-daterange { flex: 1; }
   .am .am-daterange > input { flex: 1; width: auto; min-width: 0; }
