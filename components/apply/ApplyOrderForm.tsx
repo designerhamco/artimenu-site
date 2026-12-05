@@ -14,6 +14,7 @@ import TemplateCatalogMedia from "@/components/templates/TemplateCatalogMedia";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { AmButton, AmInput, AmNotice, AmSelect } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
+import { AmTermsList, amTermsSubtitle } from "@/components/renewal/AmTerms";
 import {
   AmApplyAgreements,
   AmApplyBar,
@@ -28,7 +29,6 @@ import {
   AmApplyStep,
   AmApplySub,
   AmApplySummary,
-  AmApplyTerms,
   AmApplyToday,
   AmApplyTrial,
   AmApplyVerify,
@@ -2340,9 +2340,11 @@ export default function ApplyOrderForm({
           open={activeAgreement !== null}
           onOpenChange={(open) => { if (!open) setActiveAgreement(null); }}
           title={activeAgreement ? getAgreementModalTitle(activeAgreement) : ""}
+          subtitle={activeAgreement ? amTermsSubtitle(activeAgreementLabels[activeAgreement], activeAgreementDetails[activeAgreement].length) : undefined}
+          size="lg"
           footer={<AmButton variant="primary" onClick={() => setActiveAgreement(null)}>확인</AmButton>}
         >
-          {activeAgreement ? <AmApplyTerms details={activeAgreementDetails[activeAgreement]} /> : null}
+          {activeAgreement ? <AmTermsList items={activeAgreementDetails[activeAgreement]} /> : null}
         </AmDialog>
       </>
     );

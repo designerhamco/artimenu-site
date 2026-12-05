@@ -101,7 +101,8 @@
 .aube-table-course { min-width: 0; }
 .aube-table-course-header { color: var(--menu-role-category-color, var(--aube-ink)); display: grid; grid-template-columns: auto minmax(32px, 1fr) auto; align-items: baseline; gap: clamp(14px, 1.5vw, 22px); }
 .aube-table-course-header:not(:has(.aube-table-course-price, [data-menu-order-add])) { grid-template-columns: auto minmax(32px, 1fr); }
-.aube-table-root [data-menu-order-add] { color: var(--menu-text-product, var(--menu-role-item-name-color, var(--aube-ink))) !important; }
+/* Course/item add icons share price ink (2026-12-05), so a recoloured price carries its cart with it. */
+.aube-table-root [data-menu-order-add] { color: var(--aube-accent) !important; }
 .aube-table-course-purchase, .aube-table-item-purchase { display: flex; align-items: center; gap: .375rem; min-width: 0; }
 .aube-table-course-purchase:empty, .aube-table-item-purchase:empty { display: none; }
 .aube-table-course-title { min-width: 0; }

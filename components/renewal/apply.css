@@ -116,8 +116,6 @@
 .am .am-apply-safe { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; color: var(--am-muted); font-size: 13px; }
 .am .am-apply-safe > svg { flex: none; width: 14px; height: 14px; }
 .am .am-apply-message { margin: 0; white-space: pre-line; }
-.am .am-apply-terms { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.am .am-apply-terms > li { padding: 14px 16px; border-radius: 12px; background: var(--am-canvas); color: var(--am-ink-2); font-size: 14px; line-height: 1.6; }
 
 /* Phones and tablets: one column, the action in a fixed bottom bar. */
 .am.am-apply-bar { display: none; }

@@ -148,7 +148,3 @@ export function AmApplyBar({ caption, amount, children }: { caption: string; amo
 export function AmApplyBarSpace() {
   return <div className="am-apply-bar-space" aria-hidden="true" />;
 }
-
-export function AmApplyTerms({ details }: { details: readonly string[] }) {
-  return <ul className="am-apply-terms">{details.map(detail => <li key={detail}>{detail}</li>)}</ul>;
-}

@@ -48,7 +48,7 @@ for(const c of selected){
   if(c.device!=='mobile'){if(c.off){assert.ok(!m.cart?.visible,'both OFF hides history');assert.ok(!m.table);}else{assert.ok(m.cart.visible);assert.equal(m.cartDisabled,Boolean(c.photo));assert.equal(m.table,'Table 1');}}
   const geometry=await page.locator('[data-dining-menu-toolbar]').evaluateAll(es=>es.map(e=>[...e.querySelectorAll('[data-language-menu-trigger],[data-terminal-table-label],[data-dining-cart]')].filter(e=>e.getBoundingClientRect().width).map(e=>{const r=e.getBoundingClientRect();return {x:r.x,w:r.width};})));
   if(c.device!=='mobile'){const [g]=geometry;assert.ok(g[0].x<50,'left language: '+JSON.stringify(g));if(!c.off)assert.ok(g.at(-1).x>c.width-100,'right history');if(!c.off)assert.ok(Math.abs(g[1].x+g[1].w/2-c.width/2)<2,'table is centered');}
-  const adds=await page.locator('[data-menu-order-add]').evaluateAll(es=>es.map(e=>getComputedStyle(e).color));assert.ok(adds.every(ink=>ink==='rgb(38, 49, 58)'),'course and item add icons follow product ink');
+  const adds=await page.locator('[data-menu-order-add]').evaluateAll(es=>es.map(e=>getComputedStyle(e).color));assert.ok(adds.every(ink=>ink==='rgb(136, 102, 34)'),'course and item add icons follow price ink');
   if(!c.design&&c.key==='dining_aube_table_a'&&c.surface==='dark'&&!c.off&&!c.photo)await page.screenshot({path:`${output}/${c.device}-separate-colors.png`});
   if(c.off&&!c.design&&c.key==='dining_aube_table_a'&&c.device==='pc')await page.screenshot({path:`${output}/pc-actions-off.png`});
   if(!c.photo){
@@ -56,7 +56,7 @@ for(const c of selected){
    const ordinary=await page.locator('.aube-table-course:not([data-course-priced="true"]) .aube-table-course-description').evaluateAll(es=>es.map(e=>getComputedStyle(e).color));
    assert.ok(ordinary.length&&ordinary.every(i=>i==='rgb(85, 107, 72)'),'ordinary category description shares page description ink');
    const itemPrices=await page.locator('.aube-table-item-price').evaluateAll(es=>es.map(e=>getComputedStyle(e).color));assert.ok(itemPrices.length&&itemPrices.every(i=>i==='rgb(136, 102, 34)'),'menu and option prices are independent from product names');
-   const ordinaryAdds=await page.locator('[data-menu-order-add]').evaluateAll(es=>es.map(e=>getComputedStyle(e).color));assert.ok(ordinaryAdds.every(i=>i==='rgb(38, 49, 58)'),'ordinary item add icons share product ink');
+   const ordinaryAdds=await page.locator('[data-menu-order-add]').evaluateAll(es=>es.map(e=>getComputedStyle(e).color));assert.ok(ordinaryAdds.every(i=>i==='rgb(136, 102, 34)'),'ordinary item add icons share price ink');
   }
   passed.push(c);console.log('PASS',JSON.stringify(c));
  }catch(e){failures.push({...c,error:e.message});console.log('FAIL',JSON.stringify(failures.at(-1)));await page.screenshot({path:`${output}/fail-${failures.length}.png`});}finally{await page.close();}

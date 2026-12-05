@@ -1,0 +1,15 @@
+/* Terms reading list (2026-12-05): numbered entries, small headings, hairlines; no gray boxes. */
+.am .am-terms { display: grid; margin: 0; padding: 0; list-style: none; }
+.am .am-terms > li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-top: 1px solid var(--am-line); }
+.am .am-terms > li:first-child { padding-top: 4px; border-top: 0; }
+.am .am-terms-no { padding-top: 2px; color: var(--am-faint); font-size: 13px; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.am .am-terms-copy { display: grid; gap: 4px; min-width: 0; }
+.am .am-terms-copy > b { color: var(--am-ink); font-size: 15px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.5; }
+.am .am-terms-copy > p { margin: 0; color: var(--am-ink-3); font-size: 14px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+/* A reading dialog is a little wider, and its actions sit on a hairline so the text never runs under them. */
+@media (width >= 40rem) { .am.am-dialog:has(.am-terms) { width: min(calc(100% - 32px), 640px); } }
+.am.am-dialog:has(.am-terms) .am-dialog-body { padding-top: 16px; }
+.am.am-dialog:has(.am-terms) .am-dialog-foot { padding-top: 16px; border-top: 1px solid var(--am-line); }
+@media (width < 40rem) {
+  .am .am-terms > li { grid-template-columns: 24px minmax(0, 1fr); gap: 8px; }
+}
