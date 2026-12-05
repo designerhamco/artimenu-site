@@ -1469,7 +1469,7 @@ function ColorInput({
   const colorPickerValue = /^#[0-9A-Fa-f]{6}$/.test(value) ? value : "#000000";
 
   return (
-    <div className="mt-2 flex min-w-0 overflow-hidden rounded-lg border border-zinc-200 bg-white focus-within:border-zinc-950">
+    <div className="mt-2 flex min-w-0 overflow-hidden rounded-none border border-zinc-200 bg-white focus-within:border-zinc-950">
       <input type="hidden" name={name} form={form} value={value} />
       <input
         type="color"
@@ -1584,7 +1584,7 @@ function BadgeColorFields({
     </div>
   );
   return (
-    <div className="mt-3 max-w-full min-w-0 overflow-hidden rounded-lg border border-zinc-100 bg-zinc-50 p-3">
+    <div className="mt-3 max-w-full min-w-0 overflow-hidden rounded-none border border-zinc-100 bg-zinc-50 p-3">
       <input type="hidden" name="badge_style_key" value={styleKey} form={formId} />
       <div className="grid min-w-0 gap-2">
         <span className="inline-flex w-fit max-w-full rounded-full px-2.5 py-1 text-support font-medium" style={getBadgeStyleCss(previewStyle)}>
@@ -2309,7 +2309,7 @@ function MenuPageForm({
               </div>
             )}
             {displaySettings.pageType === "promotion" && (
-              <div className="grid gap-4 rounded-lg border border-amber-100 bg-amber-50 p-4 md:grid-cols-2">
+              <div className="grid gap-4 rounded-none border border-amber-100 bg-amber-50 p-4 md:grid-cols-2">
                 <div className="md:col-span-2">
                   <FieldLabel required>미디어 종류</FieldLabel>
                   <div className="mt-2 grid gap-2 md:grid-cols-2">
@@ -2433,7 +2433,7 @@ function MenuPageForm({
                         <p>권장 길이 {DISPLAY_VIDEO_UPLOAD_RECOMMENDED_DURATION}</p>
                       </div>
                       {!canUseDisplayVideoUpload && (
-                        <p className="mt-3 break-keep rounded-md bg-zinc-100 px-3 py-2 text-support font-medium leading-relaxed text-zinc-600">
+                        <p className="mt-3 break-keep rounded-none bg-zinc-100 px-3 py-2 text-support font-medium leading-relaxed text-zinc-600">
                           활성 아티메뉴 디스플레이 메뉴판에서 사용할 수 있습니다.
                         </p>
                       )}
@@ -2483,7 +2483,7 @@ function MenuPageForm({
                             </button>
                           </div>
                           {displayVideoUploadState.message && (
-                            <p className={`mt-3 break-keep rounded-md border px-3 py-2 text-support font-medium leading-relaxed ${displayVideoUploadMessageClassName}`}>
+                            <p className={`mt-3 break-keep rounded-none border px-3 py-2 text-support font-medium leading-relaxed ${displayVideoUploadMessageClassName}`}>
                               {displayVideoUploadState.message}
                             </p>
                           )}
@@ -2865,7 +2865,7 @@ function MenuCategoryForm({
       id={formId}
       action={draftOnly ? undefined : category ? updateCategoryAction : createCategoryAction}
       onSubmit={draftOnly ? (event) => event.preventDefault() : undefined}
-      className={basicEditor ? "am-item-form" : "mt-4 space-y-4 rounded-lg border border-zinc-100 bg-zinc-50 p-4"}
+      className={basicEditor ? "am-item-form" : "mt-4 space-y-4 rounded-none border border-zinc-100 bg-zinc-50 p-4"}
       data-basic-category-form={basicEditor ? "" : undefined}
     >
       <HiddenMenuId menuId={menuId} />
@@ -4522,7 +4522,7 @@ function MenuItemForm({
   );
 
   return (
-    <div className={basicEditor ? "am-item-form" : "mt-4 grid gap-4 rounded-lg border border-zinc-100 bg-zinc-50 p-4"} data-basic-item-form={basicEditor ? "" : undefined}>
+    <div className={basicEditor ? "am-item-form" : "mt-4 grid gap-4 rounded-none border border-zinc-100 bg-zinc-50 p-4"} data-basic-item-form={basicEditor ? "" : undefined}>
       {basicEditor && <AmEditHead
         kicker={<>{categories.find(category => category.id === categoryId)?.name ?? (allowDirectItem ? "단독 메뉴" : labels.categoryLabel)} › {item ? labels.itemLabel : `새 ${labels.itemLabel}`}</>}
         title={nameValue.trim() || `새 ${labels.itemLabel}`}
@@ -4755,7 +4755,7 @@ function MenuItemForm({
                   이 메뉴판의 숫자 가격을 공개 메뉴판에 표시하는 기본 형식입니다.
                 </p>
               </div>
-              <div className="grid grid-cols-2 gap-2 rounded-xl bg-white p-1">
+              <div className="grid grid-cols-2 gap-2 rounded-none bg-white p-1">
                 {[
                   { value: "compact_decimal" as const, label: "간단 표기 · 4.5" },
                   { value: "krw" as const, label: "원화 표기 · 4,500원" },
@@ -4790,7 +4790,7 @@ function MenuItemForm({
               {(capabilities.priceOptions ? (["single", "options"] as const) : (["single"] as const)).map((mode) => (
                 <label
                   key={mode}
-                  className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 text-copy font-medium ${
+                  className={`flex cursor-pointer items-start gap-3 rounded-none border p-4 text-copy font-medium ${
                     currentPriceMode === mode ? "border-zinc-950 bg-zinc-50 text-zinc-950" : "border-zinc-200 bg-white text-zinc-600"
                   }`}
                 >
@@ -4891,7 +4891,7 @@ function MenuItemForm({
           </div>
         )}
         {!basicEditor && canManageCategoryPriceColumns && currentCategoryPriceColumns.length > 0 && (
-          <div className="mt-4 rounded-lg bg-zinc-50 p-4">
+          <div className="mt-4 rounded-none bg-zinc-50 p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h5 className="type-label text-zinc-950">옵션 컬럼 가격</h5>
@@ -4978,7 +4978,7 @@ function MenuItemForm({
             </div>
           ) : null
         ) : usesLegacyCategoryPriceOptionColumns ? (
-          <div className="mt-4 rounded-lg bg-zinc-50 p-4">
+          <div className="mt-4 rounded-none bg-zinc-50 p-4">
             <p className="break-keep text-support font-medium leading-relaxed text-zinc-600">
               이 메뉴는 카테고리에 설정된 가격 옵션 열만 사용할 수 있습니다. 옵션명을 바꾸려면 카테고리의 “가격 옵션 열”을 수정해주세요.
             </p>
@@ -5378,7 +5378,7 @@ function MenuItemForm({
                   ) : null}
                 </div>
                 {timeSaleDisplayTextRequired ? (
-                  <p className="break-keep rounded-lg bg-zinc-50 px-4 py-3 text-support font-medium leading-relaxed text-zinc-600">
+                  <p className="break-keep rounded-none bg-zinc-50 px-4 py-3 text-support font-medium leading-relaxed text-zinc-600">
                     공개 표시 예: [시계] {normalizedTimeSaleDisplayText || "매일 오전 8시부터 10시까지"}
                   </p>
                 ) : null}
@@ -5463,7 +5463,7 @@ function MenuItemForm({
                             },
                           });
                         }}
-                        className="h-11 w-16 rounded-lg border border-zinc-200 bg-white p-1"
+                        className="h-11 w-16 rounded-none border border-zinc-200 bg-white p-1"
                         aria-label="타임세일 배지 배경색"
                       />
                       <span
@@ -5740,7 +5740,7 @@ function DraftPriceOptionsEditor({
   }
 
   return (
-    <div className="mt-4 rounded-lg bg-zinc-50 p-4">
+    <div className="mt-4 rounded-none bg-zinc-50 p-4">
       <p className={`break-keep text-support font-medium leading-relaxed ${error ? "text-red-600" : "text-zinc-600"}`}>
         {error || limitMessage}
       </p>
@@ -9900,7 +9900,7 @@ export default function MenuManagementSection({
                   <p className="mt-2 break-words text-copy font-semibold leading-relaxed text-zinc-600">
                     {labels.pageLabel}, {labels.categoryLabel}, {labels.itemPluralLabel}을 관리합니다.
                   </p>
-                  <p className="mt-3 break-keep rounded-lg border border-zinc-100 bg-zinc-50 px-4 py-3 text-support font-medium leading-relaxed text-zinc-600">
+                  <p className="mt-3 break-keep rounded-none border border-zinc-100 bg-zinc-50 px-4 py-3 text-support font-medium leading-relaxed text-zinc-600">
                     메뉴명, 가격, 원산지, 알레르기, 이벤트 정보는 실제 매장 운영 기준과 일치하는지 반드시 확인해주세요. 잘못 입력된 정보로 인한 소비자 분쟁은 메뉴판 운영자에게 책임이 있습니다.
                   </p>
                 </>
@@ -10104,7 +10104,7 @@ export default function MenuManagementSection({
                           )}
                         </div>
                       )}
-                      {canManagePages && !basicEditor && <div className={`flex min-w-0 items-center gap-1 rounded-md border px-2 py-2 transition ${pageActive ? "border-zinc-950 bg-zinc-950 text-white" : "border-zinc-100 bg-white text-zinc-800 hover:border-zinc-200 hover:bg-zinc-100"}`}>
+                      {canManagePages && !basicEditor && <div className={`flex min-w-0 items-center gap-1 rounded-none border px-2 py-2 transition ${pageActive ? "border-zinc-950 bg-zinc-950 text-white" : "border-zinc-100 bg-white text-zinc-800 hover:border-zinc-200 hover:bg-zinc-100"}`}>
                         <button
                           type="button"
                           draggable
@@ -10140,7 +10140,7 @@ export default function MenuManagementSection({
                               event.stopPropagation();
                               toggleExpandedPage(page.id);
                             }}
-                            className="shrink-0 rounded-md px-1 text-support font-medium"
+                            className="shrink-0 rounded-none px-1 text-support font-medium"
                             aria-expanded={pageExpanded}
                             aria-label={pageExpanded ? "페이지 접기" : "페이지 펼치기"}
                           >
@@ -10191,14 +10191,14 @@ export default function MenuManagementSection({
                           </div>
                         )}
                         {!basicEditor && pageDirectItems.length > 0 && (
-                          <div className="mb-1 grid min-w-0 gap-1 rounded-md bg-white p-2">
+                          <div className="mb-1 grid min-w-0 gap-1 rounded-none bg-white p-2">
                             <p className="px-2 text-support font-medium uppercase tracking-[0.08em] text-zinc-600">단독 메뉴</p>
                             {pageDirectItems.map((item) => (
                               <button
                                 key={item.id}
                                 type="button"
                                 onClick={() => selectItem(page.id, "", item.id)}
-                                className={`min-w-0 truncate rounded-md ${basicEditor ? "site-editor-tree-row" : "px-3 py-1.5"} text-left text-support font-semibold transition ${
+                                className={`min-w-0 truncate rounded-none ${basicEditor ? "site-editor-tree-row" : "px-3 py-1.5"} text-left text-support font-semibold transition ${
                                   item.id === editingItemId ? basicEditor ? "bg-zinc-950 text-white" : "bg-zinc-100 text-zinc-950" : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-800"
                                 }`}
                               >
@@ -10246,7 +10246,7 @@ export default function MenuManagementSection({
                               <div
                                 data-active={basicEditor && categoryActive ? "true" : undefined}
                                 data-unsaved={basicEditor && unsavedIds.has(category.id) ? "true" : undefined}
-                                className={basicEditor ? "am-tree-row am-tree-cat" : `flex min-w-0 items-center gap-1 rounded-md px-2 py-1.5 transition ${
+                                className={basicEditor ? "am-tree-row am-tree-cat" : `flex min-w-0 items-center gap-1 rounded-none px-2 py-1.5 transition ${
                                   categoryActive ? "bg-zinc-950 text-white" : "text-zinc-600 hover:bg-zinc-100"
                                 }`}
                               >
@@ -10287,7 +10287,7 @@ export default function MenuManagementSection({
                                       event.stopPropagation();
                                       toggleExpandedCategory(category.id);
                                     }}
-                                    className="shrink-0 rounded-md px-1 text-support font-medium"
+                                    className="shrink-0 rounded-none px-1 text-support font-medium"
                                     aria-expanded={categoryExpanded}
                                     aria-label={categoryExpanded ? `${labels.categoryLabel} 접기` : `${labels.categoryLabel} 펼치기`}
                                   >
@@ -10321,7 +10321,7 @@ export default function MenuManagementSection({
                                       tabIndex={0}
                                       data-active={basicEditor && item.id === editingItemId ? "true" : undefined}
                                       data-unsaved={basicEditor && unsavedIds.has(item.id) ? "true" : undefined}
-                                      className={basicEditor ? "am-tree-row am-tree-item" : `flex min-w-0 cursor-pointer items-center gap-1 rounded-md px-3 py-1.5 text-left text-support font-semibold transition ${
+                                      className={basicEditor ? "am-tree-row am-tree-item" : `flex min-w-0 cursor-pointer items-center gap-1 rounded-none px-3 py-1.5 text-left text-support font-semibold transition ${
                                         item.id === editingItemId ? "bg-zinc-100 text-zinc-950" : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-700"
                                       }`}
                                     >
@@ -10957,7 +10957,7 @@ export default function MenuManagementSection({
                   </p>
                 )}
                 {(reachedCategoryLimit || reachedItemsPerSiteLimit) && (
-                  <p className="mt-3 rounded-lg bg-zinc-50 px-4 py-3 text-right text-support font-medium leading-relaxed text-zinc-600">
+                  <p className="mt-3 rounded-none bg-zinc-50 px-4 py-3 text-right text-support font-medium leading-relaxed text-zinc-600">
                     {reachedCategoryLimit
                       ? `${canManagePages ? `이 ${labels.pageLabel}` : "이 메뉴판"}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있습니다.`
                       : `한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있습니다.`}
@@ -11054,7 +11054,7 @@ export default function MenuManagementSection({
                   />
                 </div>
                 {selectedPageCopyDisabledReason && (
-                  <p className="mt-3 rounded-lg bg-zinc-50 px-4 py-3 text-right text-support font-medium leading-relaxed text-zinc-600">
+                  <p className="mt-3 rounded-none bg-zinc-50 px-4 py-3 text-right text-support font-medium leading-relaxed text-zinc-600">
                     {selectedPageCopyDisabledReason}
                   </p>
                 )}
@@ -11356,7 +11356,7 @@ function MenuItemCard({
 
   const content = (
     <article
-      className={isEditing ? basicEditor ? "am-item-editor" : "site-management-scope fixed inset-0 z-50 overflow-y-auto bg-white p-5 lg:static lg:rounded-lg lg:border lg:border-zinc-100 lg:p-5" : basicEditor ? "site-editor-registered-item" : "rounded-lg border border-zinc-100 p-4"}
+      className={isEditing ? basicEditor ? "am-item-editor" : "site-management-scope fixed inset-0 z-50 overflow-y-auto bg-white p-5 lg:static lg:rounded-none lg:border lg:border-zinc-100 lg:p-5" : basicEditor ? "site-editor-registered-item" : "rounded-none border border-zinc-100 p-4"}
       data-basic-item-editor={basicEditor && isEditing ? "" : undefined}
     >
       {isEditing ? (
@@ -11514,7 +11514,7 @@ function MenuItemTraitSlots({
           const hasSlotLabel = Boolean(slotLabel.trim());
 
           return (
-            <div key={slotNumber} className="rounded-lg border border-zinc-100 bg-zinc-50 p-4">
+            <div key={slotNumber} className="rounded-none border border-zinc-100 bg-zinc-50 p-4">
               <input type="hidden" name={`trait_slot_${index}_id`} value={trait?.id ?? ""} form={formId} />
               <input type="hidden" name={`trait_slot_${index}_sort_order`} value={index} form={formId} />
               <div className="flex items-center justify-between gap-3">

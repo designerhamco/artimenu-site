@@ -9,18 +9,18 @@ export default function MyPageLoading() {
         <div className="mx-auto w-full max-w-[var(--site-content-width)]">
           <LoadingState label="마이 메뉴를 불러오는 중입니다." indicator="bar" />
           <header className="mb-12 border-b border-zinc-200 pb-8">
-            <div className="h-12 w-56 rounded-2xl bg-zinc-200" />
+            <div className="h-12 w-56 rounded-none bg-zinc-200" />
             <div className="mt-5 h-5 w-full max-w-lg rounded-full bg-zinc-100" />
           </header>
           <section className="mb-8 site-section p-8">
             <div className="h-4 w-24 rounded-full bg-zinc-100" />
-            <div className="mt-5 h-8 w-64 rounded-xl bg-zinc-200" />
+            <div className="mt-5 h-8 w-64 rounded-none bg-zinc-200" />
             <div className="mt-4 h-4 w-80 max-w-full rounded-full bg-zinc-100" />
           </section>
           <section className="grid gap-5 md:grid-cols-2">
             {[0, 1].map((item) => (
               <div key={item} className="site-section p-7">
-                <div className="h-7 w-40 rounded-xl bg-zinc-200" />
+                <div className="h-7 w-40 rounded-none bg-zinc-200" />
                 <div className="mt-4 h-4 w-full rounded-full bg-zinc-100" />
                 <div className="mt-8 space-y-3">
                   <div className="h-4 w-full rounded-full bg-zinc-100" />

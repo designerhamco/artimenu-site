@@ -510,7 +510,7 @@ function TranslationEditorItemGroups({
 function ReadOnlyTranslationFields({ fields }: { fields: EditableTranslationField[] }) {
   if (fields.length === 0) {
     return (
-      <p className="break-keep rounded-lg bg-zinc-50 p-4 text-copy font-medium leading-relaxed text-zinc-600">
+      <p className="break-keep rounded-none bg-zinc-50 p-4 text-copy font-medium leading-relaxed text-zinc-600">
         이 영역에 표시할 원문이 없습니다.
       </p>
     );
@@ -522,7 +522,7 @@ function ReadOnlyTranslationFields({ fields }: { fields: EditableTranslationFiel
         const Input = field.multiline ? "textarea" : "input";
 
         return (
-          <label key={getFieldKey(field)} className="block rounded-lg border border-zinc-100 bg-white p-4">
+          <label key={getFieldKey(field)} className="block rounded-none border border-zinc-100 bg-white p-4">
             <span className="text-support font-medium uppercase text-zinc-600">{field.groupLabel} · {field.label}</span>
             <Input
               value={field.sourceText}
@@ -1141,14 +1141,14 @@ function LocalizationSectionContent({
                 <span className="type-caption site-copy-muted">기본</span>
               </div>
             ) : (
-              <label className="flex items-center justify-between gap-4 rounded-lg border border-zinc-100 bg-zinc-50 p-4 text-copy font-medium text-zinc-600">
+              <label className="flex items-center justify-between gap-4 rounded-none border border-zinc-100 bg-zinc-50 p-4 text-copy font-medium text-zinc-600">
                 <span>{LOCALE_LABELS.ko}</span>
                 <span className="text-support text-emerald-700">항상 사용</span>
                 <input type="checkbox" checked disabled className="h-4 w-4 accent-zinc-950" />
               </label>
             )}
             {TRANSLATABLE_LOCALES.map((locale) => (
-              <label key={locale} className={basic ? "site-choice site-choice-control site-editor-choice type-label" : "flex items-center justify-between gap-4 rounded-lg border border-zinc-100 bg-zinc-50 p-4 text-copy font-medium text-zinc-700"}>
+              <label key={locale} className={basic ? "site-choice site-choice-control site-editor-choice type-label" : "flex items-center justify-between gap-4 rounded-none border border-zinc-100 bg-zinc-50 p-4 text-copy font-medium text-zinc-700"}>
                 <span>{basic ? BASIC_LANGUAGE_LABELS[locale] : LOCALE_LABELS[locale]}</span>
                 <input
                   type="checkbox"
@@ -1277,7 +1277,7 @@ function LocalizationSectionContent({
         </section>
 
         {recoverableAutoTranslationJob && appliedRecoveryJobId !== recoverableAutoTranslationJob.jobId ? (
-          <section className="rounded-lg border border-emerald-100 bg-emerald-50 p-5">
+          <section className="rounded-none border border-emerald-100 bg-emerald-50 p-5">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
               <div>
                 <h3 className="type-item-title text-emerald-900">최근 자동 번역 결과가 있습니다.</h3>
@@ -1342,7 +1342,7 @@ function LocalizationSectionContent({
                 <TabsContent value={activeTargetGroup}>
                   {activeLocale === "ko" ? (
                     <div className="space-y-4">
-                      <p className="break-keep rounded-lg bg-zinc-50 p-4 text-copy font-medium leading-relaxed text-zinc-600">
+                      <p className="break-keep rounded-none bg-zinc-50 p-4 text-copy font-medium leading-relaxed text-zinc-600">
                         {localizationStructure === "basic"
                           ? "한국어 원문은 기본 정보와 메뉴 관리 탭에서 수정해주세요. 이 탭에서는 자동 번역 결과를 확인하고 필요한 문구만 직접 수정할 수 있습니다."
                           : localizationStructure === "display"
@@ -1352,7 +1352,7 @@ function LocalizationSectionContent({
                       {activeTargetGroup === "items" ? <ReadOnlyItemGroups fields={activeTargetFields} /> : <ReadOnlyTranslationFields fields={activeTargetFields} />}
                     </div>
                   ) : editableTranslationFields.length === 0 ? (
-                    <p className="break-keep rounded-lg bg-zinc-50 p-4 text-copy font-medium leading-relaxed text-zinc-600">
+                    <p className="break-keep rounded-none bg-zinc-50 p-4 text-copy font-medium leading-relaxed text-zinc-600">
                       번역할 수 있는 문구가 없습니다. 한국어 메뉴 정보를 먼저 저장해주세요.
                     </p>
                   ) : (

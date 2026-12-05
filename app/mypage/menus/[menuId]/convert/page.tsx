@@ -220,7 +220,7 @@ export default async function ConvertPersonalTrialPage({ params }: PageProps) {
           </section>
 
           {isPendingDelete ? (
-            <section className="rounded-md bg-amber-50 p-8 text-center">
+            <section className="rounded-none bg-amber-50 p-8 text-center">
               <h2 className="type-subsection-title text-amber-900">고객지원 문의가 필요합니다</h2>
               <p className="mx-auto mt-3 max-w-2xl break-keep text-copy font-medium leading-relaxed text-amber-800">
                 복구 가능 기간이 종료되었습니다. 데이터 복구 가능 여부는 고객지원으로 문의해주세요.
@@ -245,7 +245,7 @@ export default async function ConvertPersonalTrialPage({ params }: PageProps) {
 
 function InfoItem({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-zinc-50 p-4">
+    <div className="rounded-none bg-zinc-50 p-4">
       <dt className="text-support font-medium uppercase tracking-[0.18em] text-zinc-400">{label}</dt>
       <dd className="mt-2 break-keep text-copy font-medium text-zinc-900">{value}</dd>
     </div>

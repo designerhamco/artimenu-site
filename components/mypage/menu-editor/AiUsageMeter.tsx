@@ -41,7 +41,7 @@ export default function AiUsageMeter({ label, used, limit, compact = false }: Ai
   const tone = getUsageTone(remaining, safeLimit);
 
   return (
-    <div className={`rounded-lg border border-zinc-100 bg-zinc-50 ${compact ? "p-3" : "p-4"}`}>
+    <div className={`rounded-none border border-zinc-100 bg-zinc-50 ${compact ? "p-3" : "p-4"}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-support font-medium uppercase text-zinc-600">{label}</p>
         <Badge>

@@ -82,7 +82,7 @@ export default function SwitchField({
   return (
     <label
       htmlFor={id}
-      className={compact ? "site-editor-switch-row" : `flex items-start justify-between gap-4 rounded-lg border border-zinc-100 bg-white p-4 text-copy transition-colors ${
+      className={compact ? "site-editor-switch-row" : `flex items-start justify-between gap-4 rounded-none border border-zinc-100 bg-white p-4 text-copy transition-colors ${
         disabled ? "cursor-not-allowed" : "cursor-pointer"
       }`}
     >

@@ -168,7 +168,7 @@ export default async function ImportMenuContentPage({ params, searchParams }: Pa
               <p className="mt-2 break-keep text-support font-semibold leading-5 text-emerald-800">
                 연결된 메뉴판에서 공통 정보를 편집할 수 있는 직원은 다른 연결 메뉴판의 같은 정보에도 영향을 줄 수 있습니다. 메뉴 추가·삭제는 메뉴판마다 별도입니다.
               </p>
-              <form action={disconnectAction} className="mt-6 rounded-2xl bg-white p-5">
+              <form action={disconnectAction} className="mt-6 rounded-none bg-white p-5">
                 <label className="block text-copy font-medium text-zinc-800">
                   연결을 끊으려면 <span className="rounded bg-zinc-100 px-2 py-1">{MENU_CATALOG_DISCONNECT_CONFIRMATION}</span> 입력
                   <input
@@ -202,7 +202,7 @@ export default async function ImportMenuContentPage({ params, searchParams }: Pa
                   <legend className="type-subsection-title">1. 원본 메뉴판 선택</legend>
                   <div className="mt-5 grid gap-3 md:grid-cols-2">
                     {sourceMenuSites.map((menuSite, index) => (
-                      <label key={menuSite.id} className="flex cursor-pointer items-start gap-3 rounded-2xl border border-zinc-200 p-5 transition hover:border-zinc-400">
+                      <label key={menuSite.id} className="flex cursor-pointer items-start gap-3 rounded-none border border-zinc-200 p-5 transition hover:border-zinc-400">
                         <input type="radio" name="sourceMenuSiteId" value={menuSite.id} required defaultChecked={index === 0} className="mt-1 size-4 accent-zinc-950" />
                         <span>
                           <span className="block text-copy font-medium">{menuSite.name}</span>
@@ -221,7 +221,7 @@ export default async function ImportMenuContentPage({ params, searchParams }: Pa
                   <legend className="type-subsection-title">2. 연결 방식 선택</legend>
                   <div className="mt-5 grid gap-3 md:grid-cols-2">
                     {MENU_CATALOG_IMPORT_MODES.map((mode, index) => (
-                      <label key={mode} className="flex cursor-pointer items-start gap-3 rounded-2xl border border-zinc-200 p-5 transition hover:border-zinc-400">
+                      <label key={mode} className="flex cursor-pointer items-start gap-3 rounded-none border border-zinc-200 p-5 transition hover:border-zinc-400">
                         <input type="radio" name="mode" value={mode} required defaultChecked={index === 0} className="mt-1 size-4 accent-zinc-950" />
                         <span>
                           <span className="block text-copy font-medium">{getMenuCatalogImportModeLabel(mode)}</span>
@@ -233,7 +233,7 @@ export default async function ImportMenuContentPage({ params, searchParams }: Pa
                 </fieldset>
               </section>
 
-              <section className="rounded-md bg-amber-50 p-7">
+              <section className="rounded-none bg-amber-50 p-7">
                 <h2 className="type-content-title text-amber-950">3. 대상 내용 교체 확인</h2>
                 <p className="mt-3 break-keep text-copy font-semibold leading-6 text-amber-900">
                   대상 메뉴판의 현재 페이지·카테고리·메뉴·타임세일·위젯은 제거되고 원본 메뉴 내용으로 교체됩니다. 원본 메뉴판은 삭제하거나 변경하지 않습니다.

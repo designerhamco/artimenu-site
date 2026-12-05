@@ -37,7 +37,7 @@ function TemplateArtwork({ template }: { template: TemplateCatalogItem }) {
 
   if (template.key === "dining_aube_table_b") {
     return (
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-[#f3ebdc] text-[#401e24]">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-none bg-[#f3ebdc] text-[#401e24]">
         <div className="grid h-full grid-cols-[34%_66%]">
           <div className="flex flex-col justify-between bg-[#401e24] px-5 py-6 text-[#f3ebdc]">
             <p className="text-xs font-semibold tracking-[0.18em]">MAISON MARAIS</p>
@@ -65,7 +65,7 @@ function TemplateArtwork({ template }: { template: TemplateCatalogItem }) {
 
   if (template.key === "cafe_noir_a") {
     return (
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] border border-zinc-200 bg-[#f8f8f5] p-5 text-zinc-950">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-none border border-zinc-200 bg-[#f8f8f5] p-5 text-zinc-950">
         <div className="grid h-full grid-cols-[0.8fr_1fr_1fr] gap-4">
           <div className="flex flex-col justify-between border-r border-zinc-900 pr-3">
             <div className="flex">
@@ -103,7 +103,7 @@ function TemplateArtwork({ template }: { template: TemplateCatalogItem }) {
     return (
       <div
         aria-label={`${template.name} 템플릿 미리보기`}
-        className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-zinc-100 bg-cover bg-center"
+        className="relative aspect-[4/3] overflow-hidden rounded-none bg-zinc-100 bg-cover bg-center"
         role="img"
         style={{ backgroundImage: `url(${previewImage})` }}
       />
@@ -111,9 +111,9 @@ function TemplateArtwork({ template }: { template: TemplateCatalogItem }) {
   }
 
   return (
-    <div className={`relative aspect-[4/3] overflow-hidden rounded-[1.5rem] p-5 ${getThumbnailClassName(template.thumbnailTone)}`}>
+    <div className={`relative aspect-[4/3] overflow-hidden rounded-none p-5 ${getThumbnailClassName(template.thumbnailTone)}`}>
       <div className={`absolute inset-x-0 top-0 h-28 ${isDark ? "bg-white/10" : "bg-white/60"}`} />
-      <div className="relative flex h-full flex-col rounded-[1.15rem] border border-current/10 bg-white/95 p-4 text-zinc-950 shadow-xl shadow-zinc-900/10">
+      <div className="relative flex h-full flex-col rounded-none border border-current/10 bg-white/95 p-4 text-zinc-950 shadow-xl shadow-zinc-900/10">
         <div className="mb-4 flex items-center justify-between gap-3 border-b border-zinc-100 pb-3">
           <div className="h-2.5 w-24 rounded-full bg-zinc-950" />
           <div className="flex gap-1.5">
@@ -126,11 +126,11 @@ function TemplateArtwork({ template }: { template: TemplateCatalogItem }) {
             <div className="h-5 w-28 rounded-full bg-zinc-950" />
             <div className="h-2.5 w-40 max-w-full rounded-full bg-zinc-200" />
           </div>
-          <div className="h-12 w-12 rounded-2xl bg-zinc-100" />
+          <div className="h-12 w-12 rounded-none bg-zinc-100" />
         </div>
         <div className="grid flex-1 grid-cols-2 gap-3">
           {[0, 1, 2, 3].map((item) => (
-            <div key={item} className="flex min-w-0 flex-col justify-between rounded-[0.95rem] border border-zinc-100 bg-zinc-50/80 p-3">
+            <div key={item} className="flex min-w-0 flex-col justify-between rounded-none border border-zinc-100 bg-zinc-50/80 p-3">
               <div className="space-y-2">
                 <div className="h-2.5 w-16 rounded-full bg-zinc-800" />
                 <div className="h-2 w-20 max-w-full rounded-full bg-zinc-200" />
@@ -155,7 +155,7 @@ export default function TemplateCard({
 
   return (
     <div
-      className={`group flex h-full flex-col rounded-xl bg-transparent transition ${
+      className={`group flex h-full flex-col rounded-none bg-transparent transition ${
         selected ? "ring-2 ring-zinc-950 ring-offset-4 ring-offset-white" : ""
       } ${className}`}
     >
