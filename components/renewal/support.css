@@ -5,11 +5,12 @@
 
 /* Top band */
 .am .am-sup-top { background: #f5f6f8; }
-.am .am-sup-top > .am-sup-wrap { display: grid; padding-top: 56px; }
+/* Everything above (and including) the support tabs is centred (2026-12-05 follow-up). */
+.am .am-sup-top > .am-sup-wrap { display: grid; justify-items: center; padding-top: 56px; text-align: center; }
 .am .am-sup-kicker { color: var(--am-muted); font-size: 15px; font-weight: 600; }
 .am .am-sup-top h1 { margin: 10px 0 0; color: var(--am-ink); font-size: 40px; font-weight: 700; line-height: 1.25; letter-spacing: -0.05em; }
 .am .am-sup-lead { margin: 12px 0 0; color: var(--am-ink-3); font-size: 18px; font-weight: 500; letter-spacing: -0.03em; }
-.am .am-sup-tabs { display: flex; gap: 32px; margin-top: 40px; overflow-x: auto; scrollbar-width: none; }
+.am .am-sup-tabs { display: flex; gap: 32px; max-width: 100%; margin-top: 40px; overflow-x: auto; scrollbar-width: none; }
 .am .am-sup-tabs::-webkit-scrollbar { display: none; }
 .am .am-sup-tabs > a { position: relative; display: flex; flex: none; align-items: center; height: 56px; color: var(--am-muted); font-size: 18px; font-weight: 600; white-space: nowrap; }
 .am .am-sup-tabs > a:hover { color: var(--am-ink); }
@@ -20,11 +21,11 @@
 /* FAQ search */
 .am .am-sup-search { display: flex; align-items: center; gap: 12px; width: min(640px, 100%); height: 60px; margin-top: 28px; padding: 0 8px 0 22px; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgb(21 24 30 / 5%), 0 6px 20px rgb(21 24 30 / 6%); color: var(--am-subtle); }
 .am .am-sup-search:focus-within { box-shadow: 0 0 0 2px var(--am-focus), 0 6px 20px rgb(21 24 30 / 6%); }
-.am .am-sup-search > input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: var(--am-ink); font: inherit; font-size: 17px; }
+.am .am-sup-search > input { flex: 1; text-align: left; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: var(--am-ink); font: inherit; font-size: 17px; }
 .am .am-sup-search > input::placeholder { color: var(--am-subtle); }
 .am .am-sup-search > button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--am-ink); color: #fff; cursor: pointer; }
 .am .am-sup-search > button:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
-.am .am-sup-hot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; color: var(--am-muted); font-size: 14px; }
+.am .am-sup-hot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; color: var(--am-muted); font-size: 14px; }
 .am .am-sup-hot > button { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #fff; color: var(--am-ink-2); font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; }
 .am .am-sup-hot > button:hover { color: var(--am-ink); box-shadow: inset 0 0 0 1px var(--am-field-line); }
 .am .am-sup-hot > button:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
@@ -229,7 +230,7 @@
   .am .am-sup-search { height: 54px; margin-top: 20px; padding-left: 18px; }
   .am .am-sup-search > input { font-size: 16px; }
   .am .am-sup-search > button { width: 40px; height: 40px; }
-  .am .am-sup-hot { flex-wrap: nowrap; margin: 16px -20px 0; padding: 0 20px 2px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+  .am .am-sup-hot { justify-self: stretch; justify-content: safe center; flex-wrap: nowrap; margin: 16px -20px 0; padding: 0 20px 2px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
   .am .am-sup-hot::-webkit-scrollbar { display: none; }
   .am .am-sup-hot > span { flex: none; }
   .am .am-sup-body { padding: 24px 0 64px; }
