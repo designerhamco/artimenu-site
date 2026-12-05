@@ -1241,6 +1241,8 @@ textarea.site-field,
 
 /* Action geometry is shared. Header and floating helpers explicitly opt into the pill shape. */
 .site-button-pill { border-radius: var(--ui-radius-control); }
+/* Floating AI launcher (design standard ⑬-59): the one naturally round button. */
+.site-button.site-button-ai[data-shape="circle"] { border-radius: var(--ui-radius-round); }
 .site-button.site-button-icon.site-button-rounded { border-radius: var(--ui-radius-control-rounded); }
 
 /* Large choices communicate navigation/selection through an icon, label and optional copy. */

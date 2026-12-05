@@ -44,5 +44,5 @@ test("AI entry points share the AI variant and the launcher keeps the existing r
   assert.match(launcher, /setView\("home"\); setChatVisited\(false\)/);
   const css = read("../app/support/chat/support-home.module.css");
   assert.match(css, /\.launcherButton\.launcherButton \{ width: 3\.5rem; height: 3\.5rem/);
-  assert.match(css, /border-radius: 1\.25rem/);
+  assert.match(launcher, /data-shape="circle"/);
 });
