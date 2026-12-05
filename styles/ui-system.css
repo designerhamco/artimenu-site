@@ -2081,8 +2081,11 @@ svg.site-edit-icon {
 /* Shared compact menu / segmented density. Reading content keeps its own spacing. */
 :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="context-menu-content"]):not(.menu-typography, .menu-typography *, .aube-table-root, .aube-table-root *, [data-template-artwork], [data-template-artwork] *) { padding: .25rem 0; }
 [data-slot="select-content"] [data-slot="select-viewport"] { padding: .25rem 0; }
-[data-slot="toggle-group"][data-appearance="segmented"] { gap: .25rem; padding: .25rem; border-radius: var(--ui-radius-control-rounded); background: var(--ui-surface-soft); }
-[data-appearance="segmented"] > [data-slot="toggle-group-item"] { min-width: var(--ui-control-height-compact); height: var(--ui-control-height-compact); padding: .25rem .5rem; border: 0; border-radius: .375rem; background: transparent; color: var(--ui-text-muted); box-shadow: none; font-size: var(--type-control-size); }
+/* Sheet ② box segment (2026-12-06): one 1px line box, cells split by lines, the chosen cell black with white text. */
+[data-slot="toggle-group"][data-appearance="segmented"] { gap: 0; padding: 0; border: 1px solid var(--ui-border); border-radius: 0; background: var(--ui-surface); }
+[data-appearance="segmented"] > [data-slot="toggle-group-item"] { gap: .375rem; min-width: var(--ui-control-height-compact); height: calc(var(--ui-control-height-md) - 2px); padding: 0 .875rem; border: 0; border-radius: 0; background: transparent; color: var(--ui-text-subtle); box-shadow: none; font-size: var(--type-control-size); white-space: nowrap; }
+[data-appearance="segmented"] > [data-slot="toggle-group-item"] + [data-slot="toggle-group-item"] { border-inline-start: 1px solid var(--ui-border); }
+[data-appearance="segmented"] > [data-slot="toggle-group-item"][data-state="on"] { font-weight: 600; }
 [data-appearance="segmented"][data-size="lg"] > [data-slot="toggle-group-item"] { min-width: var(--ui-control-height-header); height: var(--ui-control-height-header); font-size: var(--site-type-16); }
 [data-appearance="segmented"] > [data-slot="toggle-group-item"]:hover:not(:disabled):not([data-state="on"]) { background: var(--ui-surface-hover); color: var(--ui-text); }
 [data-appearance="segmented"] > [data-slot="toggle-group-item"][data-state="on"] { background: var(--ui-text); color: var(--ui-surface); }
