@@ -59,8 +59,8 @@
   --type-card-title-size: var(--site-type-18);
   --type-card-body-size: var(--site-type-14);
   --type-card-detail-size: var(--site-type-13);
-  --type-dialog-title-size: var(--site-type-18);
-  --type-dialog-body-size: var(--site-type-14);
+  --type-dialog-title-size: var(--site-type-20);
+  --type-dialog-body-size: var(--site-type-15);
   --type-price-size: var(--site-type-32);
   --type-price-compact-size: var(--site-type-28);
   --type-metric-size: var(--site-type-24);

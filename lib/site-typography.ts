@@ -4,7 +4,7 @@ export function getSiteWideTypeScale(viewportWidth: number) {
   const { startWidth, endWidth, maxScale } = SITE_WIDE_TYPE_POLICY;
   return 1 + Math.max(0, Math.min(1, (viewportWidth - startWidth) / (endWidth - startWidth))) * (maxScale - 1);
 }
-export const SITE_READING_TYPE_STEPS = [13,14,16,18,20] as const;
+export const SITE_READING_TYPE_STEPS = [13,14,15,16,18,20] as const;
 export const SITE_CONTROL_TYPE_STEPS = [14,16] as const;
 export const SITE_EMPHASIS_TYPE_STEPS = [24,28,32,36,44] as const;
 export const SITE_TYPE_STEPS = [13,14,15,16,18,20,24,28,32,36,44] as const;
@@ -267,9 +267,9 @@ export const SITE_TYPE_ROLES = [
   {
     "key": "dialog-title",
     "label": "팝업 제목",
-    "mobile": 18,
-    "tablet": 18,
-    "desktop": 18,
+    "mobile": 20,
+    "tablet": 20,
+    "desktop": 20,
     "weight": 700,
     "lineHeight": 1.4,
     "className": "site-dialog-title",
@@ -279,9 +279,9 @@ export const SITE_TYPE_ROLES = [
   {
     "key": "dialog-body",
     "label": "팝업 본문",
-    "mobile": 14,
-    "tablet": 14,
-    "desktop": 14,
+    "mobile": 15,
+    "tablet": 15,
+    "desktop": 15,
     "weight": 400,
     "lineHeight": 1.45,
     "className": "site-dialog-description",

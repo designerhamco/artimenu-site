@@ -23,7 +23,7 @@ export default function RootLayout({
           <ScrollToTopOnPathChange />
         </Suspense>
         <UnsavedChangesDialog />
-        <Toaster richColors position="top-right" />
+        <Toaster position="bottom-center" />
       </body>
     </html>
   );

@@ -73,10 +73,10 @@
   --ui-radius-surface: 0;
   --ui-radius-preview: 1.25rem;
   --ui-radius-tooltip: 0;
-  --ui-tooltip-padding-block: 1.25rem;
-  --ui-tooltip-padding-inline: 1.5rem;
-  --ui-tooltip-padding-block-compact: .625rem;
-  --ui-tooltip-padding-inline-compact: .875rem;
+  --ui-tooltip-padding-block: 1rem;
+  --ui-tooltip-padding-inline: 1rem;
+  --ui-tooltip-padding-block-compact: .5rem;
+  --ui-tooltip-padding-inline-compact: .75rem;
   --ui-border: #e2e2e2;
   --ui-border-subtle: #e2e2e2;
   --ui-border-strong: #000000;
@@ -851,6 +851,7 @@ textarea.site-field,
 }
 
 .site-dialog {
+  border: 1px solid var(--ui-border) !important;
   border-radius: var(--ui-radius-surface);
 }
 
@@ -897,14 +898,23 @@ textarea.site-field,
   letter-spacing: var(--site-tracking-copy);
 }
 
+/* Sheet ⑧ 알림 메시지: a black bar with white copy, square, the one floating shadow. */
 .site-toast {
+  min-height: 3.25rem;
+  padding: .875rem 1rem !important;
+  gap: .75rem !important;
   border: 0 !important;
-  border-radius: .5rem !important;
-  background: var(--ui-surface) !important;
-  color: var(--ui-text) !important;
+  border-radius: 0 !important;
+  background: var(--ui-text) !important;
+  color: var(--ui-surface) !important;
   box-shadow: var(--site-shadow-popover) !important;
   font-family: var(--font-family-site-ui) !important;
+  font-size: var(--type-body-sm-size) !important;
 }
+.site-toast [data-icon] { color: var(--ui-surface); }
+.site-toast[data-type="error"] [data-icon] { color: #ff6b6b; }
+.site-toast [data-description] { color: #999999 !important; }
+.site-toast [data-close-button] { border: 0; background: transparent; color: #999999; }
 
 /*
  * Feedback color contract. Status colors communicate meaning only; they are

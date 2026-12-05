@@ -9,7 +9,7 @@
   --site-tab-indicator-width: 3px;
   /* One floating-layer shadow (sheets ②·⑧, 2026-12-06): menus, popovers, dialogs and toasts. */
   --site-shadow-popover: 0 8px 24px rgb(0 0 0 / 12%);
-  --site-shadow-tooltip: 0 8px 24px rgb(21 24 30 / 14%), 0 2px 6px rgb(21 24 30 / 6%);
+  --site-shadow-tooltip: var(--site-shadow-popover);
   --space-1: .25rem;
   --space-2: .5rem;
   --space-3: .75rem;
@@ -700,11 +700,12 @@ main[data-page-canvas] { background-color: transparent; }
 .site-tabs-even > .site-tab { flex: 1 0 0; min-width: 0; }
 
 /* Hover hints and click help use one borderless speech-bubble surface. */
-.site-tooltip-surface[data-slot] { --site-bubble-background: var(--ui-surface); --site-bubble-foreground: var(--ui-text); --site-bubble-muted: var(--ui-text-muted); --site-bubble-hover: rgb(21 24 30 / 8%); width: max-content; max-width: min(20rem, calc(100vw - 2rem)); border: 0; border-radius: var(--ui-radius-tooltip); background: var(--site-bubble-background); padding: var(--ui-tooltip-padding-block) var(--ui-tooltip-padding-inline); color: var(--site-bubble-muted); font-size: var(--type-body-sm-size); font-weight: 400; line-height: 1.6; text-align: start; word-break: keep-all; overflow-wrap: anywhere; box-shadow: var(--site-shadow-tooltip); }
+.site-tooltip-surface[data-slot] { --site-bubble-background: var(--ui-surface); --site-bubble-foreground: var(--ui-text); --site-bubble-muted: var(--ui-text-muted); --site-bubble-hover: rgb(21 24 30 / 8%); width: max-content; max-width: min(18.75rem, calc(100vw - 2rem)); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-tooltip); background: var(--site-bubble-background); padding: var(--ui-tooltip-padding-block) var(--ui-tooltip-padding-inline); color: var(--site-bubble-muted); font-size: var(--type-body-sm-size); font-weight: 400; line-height: 1.6; text-align: start; word-break: keep-all; overflow-wrap: anywhere; box-shadow: var(--site-shadow-popover); }
+.site-tooltip-surface:is([data-tooltip-tone="dark"], [data-tooltip-tone="brand"]) { border-color: transparent; }
 .site-tooltip-surface[data-tooltip-tone="dark"] { --site-bubble-background: var(--ui-text); --site-bubble-foreground: var(--ui-surface); --site-bubble-muted: var(--ui-border); --site-bubble-hover: rgb(255 255 255 / 12%); --ui-focus: var(--ui-surface); }
 .site-tooltip-surface[data-tooltip-tone="brand"] { --site-bubble-background: var(--site-accent); --site-bubble-muted: var(--ui-text); }
 .site-tooltip-surface[data-density="compact"] { padding: var(--ui-tooltip-padding-block-compact) var(--ui-tooltip-padding-inline-compact); color: var(--site-bubble-foreground); font-size: var(--type-caption-size); font-weight: 500; line-height: 1.5; }
-.site-tooltip-title { margin: 0 0 .5rem; color: var(--site-bubble-foreground); font-size: var(--site-type-16); font-weight: 700; line-height: 1.5; }
+.site-tooltip-title { margin: 0 0 .25rem; color: var(--site-bubble-foreground); font-size: var(--type-body-sm-size); font-weight: 600; line-height: 1.5; }
 .site-tooltip-body strong { color: var(--site-bubble-foreground); font-weight: 600; }
 .site-help-content[data-dismissible] { padding-right: 3rem; }
 .site-help-close { position: absolute; top: .5rem; right: .5rem; display: grid; width: var(--ui-control-height-compact); height: var(--ui-control-height-compact); padding: 0; place-items: center; border: 0; border-radius: 0; background: transparent; color: inherit; cursor: pointer; }
