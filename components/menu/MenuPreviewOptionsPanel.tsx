@@ -71,7 +71,7 @@ export default function MenuPreviewOptionsPanel({ open, onToggle, tab, onTabChan
       <Palette className={styles.palette} size={22} aria-hidden="true" /><span className={styles.label}>보기 옵션</span><span className={styles.count}>{groups.length && tab === "features" ? `${count}/${choices.length} 선택` : "디자인 미리보기"}</span><ChevronLeft className={styles.chevron} size={16} aria-hidden="true" />
     </button>
     <div id="preview-display-options" className={styles.body} hidden={!open}>
-      {designOnly && !decorationsAvailable ? designPanel : !groups.length && !decorationsAvailable ? <div className={designStyles.panel}>{patternOption}</div> : <Tabs purpose="section" value={tab} onValueChange={onTabChange}>
+      {designOnly && !decorationsAvailable ? designPanel : !groups.length && !decorationsAvailable ? <div className={designStyles.panel}>{patternOption}</div> : <Tabs purpose="category" value={tab} onValueChange={onTabChange}>
         <TabsList size="sm" distribution="equal" aria-label="미리보기 옵션 종류" className="w-full">
           {!designOnly && groups.length > 0 ? <TabsTrigger value="features" id="preview-features-tab" aria-controls="preview-features-panel">기능 옵션</TabsTrigger> : null}
           <TabsTrigger value="design" id="preview-design-tab" aria-controls="preview-design-panel">디자인 옵션</TabsTrigger>
