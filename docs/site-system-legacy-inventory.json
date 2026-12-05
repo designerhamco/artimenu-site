@@ -61,9 +61,11 @@
     ]
   },
   "app/faq/notices/[id]/page.tsx": {
-    "shared-heading": [
-      "fda998200295f68e"
-    ],
+    "page-shell": [
+      "78f263ec03d40202"
+    ]
+  },
+  "app/faq/notices/page.tsx": {
     "page-shell": [
       "78f263ec03d40202"
     ]

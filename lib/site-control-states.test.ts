@@ -27,7 +27,8 @@ test("support actions stay centered at content width instead of inheriting a car
   assert.match(row, /justify-content:\s*center/);
   assert.match(row, /flex-wrap:\s*wrap/);
   assert.doesNotMatch(row, /grid-template-columns|display:\s*grid/);
-  assert.match(read("app/faq/page.tsx"), /className="site-support-actions"/);
+  // 2026-12-05 renewal: 1:1 문의 / AI 상담 sit under the category list (PC) and as cards below 1024px.
+  assert.match(read("app/faq/page.tsx"), /<AmSupportHelp variant="side"[\s\S]*<AmSupportHelp variant="cards"/);
 });
 
 test("ordinary action geometry is shared and icon / quick-menu shapes are explicit", () => {
@@ -105,15 +106,16 @@ test("site pages cannot override shared action padding, shape, typography or dis
 });
 
 test("tab purpose maps main views, independent sections, categories and states to shared roles", () => {
-  assert.doesNotMatch(read("components/support/SupportCenter.tsx"), /<Tabs|고객센터 메뉴/);
-  assert.match(read("components/support/SupportCenter.tsx"), /<CategoryFilter/);
+  // 2026-12-05 renewal: FAQ categories are pressed buttons in the side list; the support tabs are page links.
+  assert.doesNotMatch(read("components/renewal/AmSupportFaq.tsx"), /<Tabs\b/);
+  assert.match(read("components/renewal/AmSupportFaq.tsx"), /aria-pressed=\{category === entry\.value\}/);
   const preview = read("components/menu/MenuPreviewOptionsPanel.tsx");
   assert.match(preview, /<Tabs purpose="section"/);
   for (const value of ["features", "design"]) {
     assert.match(preview, new RegExp(`id="preview-${value}-tab" aria-controls="preview-${value}-panel"`));
     assert.match(preview, new RegExp(`id="preview-${value}-panel" aria-labelledby="preview-${value}-tab"`));
   }
-  assert.match(read("components/guides/UsageGuidePage.tsx"), /purpose="page"/);
+  assert.match(read("components/renewal/AmUsageGuide.tsx"), /role="group" aria-label="플랜별 사용가이드"/);
   assert.match(tabCss, /--site-tab-indicator-width: 3px;/);
   for (const cls of ["site-tab", "site-topic-tab", "site-area-tab"]) {
     assert.match(tabCss, new RegExp(`\\.${cls}:is\\(:focus-visible, \\[data-ui-state="focus"\\]\\)`));
@@ -165,10 +167,9 @@ test("content and view controls share three sizes without promoting nested guide
   const nav = read("app/components/ui/navigation-tabs.tsx");
   assert.match(nav, /size\?: TabsSize/);
   assert.doesNotMatch(nav, /site-topic-tabs-lg/);
-  const guide = read("components/guides/UsageGuidePage.tsx");
-  assert.match(guide, /size="lg" aria-label="플랜별 사용가이드"/);
-  assert.match(guide, /className="site-action-row"\s+data-distribution="center"/);
-  assert.match(guide, /aria-current="location"/);
+  const guide = read("components/renewal/AmUsageGuide.tsx");
+  assert.match(guide, /aria-pressed=\{plan === entry\.id\}/);
+  assert.match(guide, /aria-current=\{current === `\$\{plan\}-\$\{section\.id\}` \? "location" : undefined\}/);
   assert.doesNotMatch(guide, /className="site-topic-tab"/);
   assert.match(read("components/mypage/menu-editor/LocalizationSection.tsx"), /size="sm" aria-label="번역 항목 선택"/);
   assert.match(read("components/mypage/menu-editor/LocalizationSection.tsx"), /purpose="state"[\s\S]*?purpose="category"/);
@@ -181,7 +182,6 @@ test("underline tab rails stop at their tab boundary without changing full-width
   assert.ok(tab, "missing underline tab");
   assert.match(rail, /padding-inline: 0;/);
   assert.match(tab, /padding-inline: \.25rem;/);
-  assert.match(read("components/guides/usage-guide.module.css"), /\.planTabs \{[^}]*width: fit-content;[^}]*max-width: 100%;/);
   assert.match(tabCss, /\.site-notification-tabs\.site-topic-tabs \{[^}]*width: 100%;/);
   assert.match(tabCss, /\.site-offer-tabs\.site-page-tabs \{[^}]*margin-inline: var\(--site-panel-inset\);/);
 });

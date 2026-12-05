@@ -13,7 +13,7 @@ const officialNavbarSource = readSource("../components/layout/OfficialSiteNavbar
 const footerSource = readSource("../app/components/layout/Footer.tsx");
 const termsSource = readSource("../app/terms/page.tsx");
 const privacySource = readSource("../app/privacy/page.tsx");
-const faqSource = readSource("../components/support/SupportCenter.tsx");
+const faqSource = readSource("../components/renewal/AmSupportFaq.tsx");
 const faqComponentSource = readSource("../app/components/common/FAQ.tsx");
 const templatesSource = readSource("../app/templates/page.tsx");
 const templateGallerySource = readSource("../components/apply/TemplateGallery.tsx");
@@ -43,7 +43,8 @@ test("공통 헤더와 푸터는 페이지와 같은 사이트 컨테이너 여�
   assert.match(footerSource, /site-container/);
   assert.match(faqComponentSource, /<div className="site-container">/);
   assert.doesNotMatch(faqComponentSource, /md:max-w-6xl/);
-  assert.match(faqSource, /<div className="site-container">/);
+  // 2026-12-05 renewal: 고객센터 uses the renewal band and its own 1200px wrap.
+  assert.match(faqSource, /<AmSupportTop\b/);
 });
 
 test("모바일 푸터는 핵심 정보만 먼저 보이고 상세 묶음은 기본 접힘으로 제공한다", () => {
@@ -118,7 +119,8 @@ test("만들기 템플릿 썸네일은 공통 갤러리 외곽선만 사용한�
 });
 
 test("주요 공개 페이지는 표준 페이지 타이틀을 사용한다", () => {
-  for (const source of [termsSource, privacySource, faqSource, pricingSource, customSource]) {
+  assert.match(faqSource, /<AmSupportTop\b/);
+  for (const source of [termsSource, privacySource, pricingSource, customSource]) {
     assert.match(source, /SitePageHeader|(?:site|type)-page-title/);
   }
 

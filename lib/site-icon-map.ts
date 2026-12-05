@@ -123,6 +123,7 @@ export const SITE_ICON_MAP = {
   "XIcon": "close-line",
   "Zap": "flashlight-line",
   "Mail": "mail-line",
+  "Pushpin": "pushpin-line",
   "Camera": "camera-line",
   "Package": "box-3-line",
   "Album": "gallery-view",

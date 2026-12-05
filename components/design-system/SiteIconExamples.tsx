@@ -4,6 +4,7 @@ import styles from "./SiteComponentGallery.module.css";
 
 const glyphs = [
   [Icons.Mail, "메일", "mail-line"],
+  [Icons.Pushpin, "고정", "pushpin-line"],
   [Icons.Bell, "알림", "notification-3-line"],
   [Icons.CalendarIcon, "달력", "calendar-line"],
   [Icons.X, "닫기", "close-line"],

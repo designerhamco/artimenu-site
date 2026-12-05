@@ -12,11 +12,12 @@ test("고객센터는 중복 FAQ 카드와 하단 검정 CTA를 제거한다", (
   assert.doesNotMatch(faqSource, /href="#frequently-asked"/);
   assert.doesNotMatch(faqSource, /답을 찾지 못했다면 AI 상담/);
   assert.doesNotMatch(faqSource, /AI 상담 시작/);
-  assert.match(faqSource, /<SupportCenter/);
+  assert.match(faqSource, /<AmSupportFaq/);
 });
 
 test("고객센터 AI 상담 카드는 별도 페이지 대신 공통 상담창을 연다", () => {
-  assert.match(faqSource, /<AiSupportChatOpenButton/);
+  assert.match(faqSource, /<AmSupportHelp variant="side"/);
+  assert.match(readFileSync(new URL("../components/renewal/AmSupport.tsx", import.meta.url), "utf8"), /<AiSupportChatOpenButton/);
   assert.doesNotMatch(faqSource, /href="\/support\/chat"/);
   assert.match(openButtonSource, /window\.dispatchEvent\(new Event\(AI_SUPPORT_CHAT_OPEN_EVENT\)\)/);
   assert.match(launcherSource, /window\.addEventListener\(AI_SUPPORT_CHAT_OPEN_EVENT, openChat\)/);
