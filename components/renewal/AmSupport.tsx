@@ -9,7 +9,7 @@ import { ChevronRight } from "@/app/components/ui/site-arrow";
 import { Mail, SupportSparkle } from "@/app/components/ui/site-icon";
 import { SITE_SUPPORT_LINKS } from "@/lib/site-support-navigation";
 
-/** 고객센터 top band: kicker, page title, optional lead/search, and the three support tabs (SupFaq canvas, 2026-12-05). */
+/** 고객센터 top: a gray band (kicker, page title, optional lead/search) above a white bar with the three support tabs (SupFaq canvas, 2026-12-05). */
 export function AmSupportTop({ active, title, lead, titleId, children }: {
   active: (typeof SITE_SUPPORT_LINKS)[number]["href"];
   title: ReactNode;
@@ -19,16 +19,22 @@ export function AmSupportTop({ active, title, lead, titleId, children }: {
 }) {
   return (
     <section className="am-sup-top" aria-labelledby={titleId}>
-      <div className="am-sup-wrap">
-        <span className="am-sup-kicker">고객센터</span>
-        <h1 id={titleId}>{title}</h1>
-        {lead ? <p className="am-sup-lead">{lead}</p> : null}
-        {children}
-        <nav className="am-sup-tabs" aria-label="고객센터 메뉴">
-          {SITE_SUPPORT_LINKS.map(link => (
-            <Link key={link.href} href={link.href} aria-current={link.href === active ? "page" : undefined}>{link.label}</Link>
-          ))}
-        </nav>
+      <div className="am-sup-hero">
+        <div className="am-sup-wrap">
+          <span className="am-sup-kicker">고객센터</span>
+          <h1 id={titleId}>{title}</h1>
+          {lead ? <p className="am-sup-lead">{lead}</p> : null}
+          {children}
+        </div>
+      </div>
+      <div className="am-sup-tabbar">
+        <div className="am-sup-wrap">
+          <nav className="am-sup-tabs" aria-label="고객센터 메뉴">
+            {SITE_SUPPORT_LINKS.map(link => (
+              <Link key={link.href} href={link.href} aria-current={link.href === active ? "page" : undefined}>{link.label}</Link>
+            ))}
+          </nav>
+        </div>
       </div>
     </section>
   );
