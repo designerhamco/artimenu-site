@@ -3,7 +3,7 @@ import { Minus, MoreVertical, Plus } from "@/app/components/ui/site-icon";
 export default function BrowserZoomGuide() {
   return (
     <div
-      className="w-full overflow-hidden rounded-[1.5rem] border border-zinc-200 bg-white text-zinc-950 shadow-[0_18px_60px_rgba(0,0,0,0.2)]"
+      className="w-full overflow-hidden rounded-none border border-zinc-200 bg-white text-zinc-950 shadow-[0_18px_60px_rgba(0,0,0,0.2)]"
       aria-hidden="true"
     >
       <div className="flex items-center gap-2 border-b border-zinc-200 bg-zinc-100 px-3 py-3">
@@ -27,9 +27,9 @@ export default function BrowserZoomGuide() {
         </div>
       </div>
       <div className="space-y-1 p-3 text-support font-semibold text-zinc-600">
-        <div className="rounded-lg px-3 py-2">새 탭</div>
-        <div className="rounded-lg px-3 py-2">다운로드</div>
-        <div className="rounded-lg border-2 border-[#42E6C4] bg-[#42E6C4]/10 px-3 py-2 text-zinc-950 ring-2 ring-[#42E6C4]/15">
+        <div className="rounded-none px-3 py-2">새 탭</div>
+        <div className="rounded-none px-3 py-2">다운로드</div>
+        <div className="rounded-none border-2 border-[#42E6C4] bg-[#42E6C4]/10 px-3 py-2 text-zinc-950 ring-2 ring-[#42E6C4]/15">
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold">확대/축소</span>
             <div className="flex items-center gap-2">
@@ -39,8 +39,8 @@ export default function BrowserZoomGuide() {
             </div>
           </div>
         </div>
-        <div className="rounded-lg px-3 py-2">인쇄</div>
-        <div className="rounded-lg px-3 py-2">설정</div>
+        <div className="rounded-none px-3 py-2">인쇄</div>
+        <div className="rounded-none px-3 py-2">설정</div>
       </div>
     </div>
   );

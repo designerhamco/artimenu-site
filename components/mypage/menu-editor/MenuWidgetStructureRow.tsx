@@ -55,7 +55,7 @@ export default function MenuWidgetStructureRow({
       }}
       data-active={basic && selected ? "true" : undefined}
       data-unsaved={basic && unsaved ? "true" : undefined}
-      className={basic ? "am-tree-row am-tree-widget" : `site-editor-tree-row w-full min-w-0 rounded-md text-left transition ${
+      className={basic ? "am-tree-row am-tree-widget" : `site-editor-tree-row w-full min-w-0 rounded-none text-left transition ${
         selected ? "bg-zinc-950 text-white" : "text-zinc-600 hover:bg-zinc-100"
       }`}
     >

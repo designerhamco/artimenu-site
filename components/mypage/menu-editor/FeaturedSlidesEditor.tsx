@@ -454,7 +454,7 @@ export default function FeaturedSlidesEditor({
             const takenItemIds = new Set(slides.filter((_, slideIndex) => slideIndex !== index).map((item) => item.featuredItemId).filter(Boolean));
 
             return (
-              <section key={slide.id} className="rounded-lg border border-zinc-100 bg-white p-4">
+              <section key={slide.id} className="rounded-none border border-zinc-100 bg-white p-4">
               <div className="mb-3">
                 <div>
                   <h4 className="type-label text-zinc-950">대표 이미지 {index + 1}의 상품</h4>

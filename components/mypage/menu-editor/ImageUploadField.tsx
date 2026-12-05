@@ -250,7 +250,7 @@ export default function ImageUploadField({
   const status = state.message && (appearance === "renewal" || pickerOnly ? (
     <p className={state.type === "error" ? "am-error" : "am-caption"} role="status">{state.message}</p>
   ) : (
-    <div className={`mt-4 rounded-lg border p-3 text-support font-medium leading-relaxed ${getStateClassName(state.type)}`} role="status">
+    <div className={`mt-4 rounded-none border p-3 text-support font-medium leading-relaxed ${getStateClassName(state.type)}`} role="status">
       {state.message}
     </div>
   ));
@@ -373,7 +373,7 @@ export default function ImageUploadField({
         </>
       ) : (
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-          {!hidePreview && <div className="flex h-32 w-full items-center justify-center overflow-hidden rounded-lg border border-zinc-200 bg-white sm:w-40">
+          {!hidePreview && <div className="flex h-32 w-full items-center justify-center overflow-hidden rounded-none border border-zinc-200 bg-white sm:w-40">
             {previewUrl ? (
               // TODO: 이미지 업로드 시 WebP 변환/압축을 서버 또는 브라우저에서 추가할 수 있습니다.
               // eslint-disable-next-line @next/next/no-img-element

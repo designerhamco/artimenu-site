@@ -24,7 +24,7 @@ export default function BackgroundColorSettingsForm({
         <input form={formId} type="hidden" name="background_color" value={backgroundColor} />
         <div>
           <label className="text-support font-medium uppercase text-zinc-600">배경색</label>
-          <div className="mt-2 flex min-w-0 overflow-hidden rounded-lg border border-zinc-200 bg-white focus-within:border-zinc-950">
+          <div className="mt-2 flex min-w-0 overflow-hidden rounded-none border border-zinc-200 bg-white focus-within:border-zinc-950">
             <input
               type="color"
               value={colorPickerValue}

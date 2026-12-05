@@ -2834,7 +2834,7 @@ export default function ApplyOrderForm({
                   {activeProductRequiresBusinessVerification ? "사업자 정식 이용" : "개인 체험 이용"}
                 </div>
               ) : (
-                <div className="mt-2 grid grid-cols-2 gap-2 rounded-2xl bg-zinc-100 p-1">
+                <div className="mt-2 grid grid-cols-2 gap-2 rounded-none bg-zinc-100 p-1">
                   {(["individual", "business"] as BuyerType[]).map((buyerType) => (
                     <button
                       key={buyerType}
@@ -2894,7 +2894,7 @@ export default function ApplyOrderForm({
                   onChange={(value) => updateField("businessPhone", value)}
                   errorText={form.businessPhone.trim() ? businessPhoneError : null}
                 />
-                <div className="site-checkout-verification md:col-span-2 rounded-md bg-zinc-50 p-4 text-copy font-medium leading-relaxed text-zinc-700">
+                <div className="site-checkout-verification md:col-span-2 rounded-none bg-zinc-50 p-4 text-copy font-medium leading-relaxed text-zinc-700">
                   <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div>
                       <p className="font-semibold text-zinc-950">사업자 정보 확인</p>
@@ -2913,7 +2913,7 @@ export default function ApplyOrderForm({
                     </button>
                   </div>
                   {businessVerificationState.type === "verified" && (
-                    <div className="mt-4 grid gap-2 rounded-2xl border border-emerald-100 bg-white p-4 text-support font-medium text-emerald-800 md:grid-cols-2">
+                    <div className="mt-4 grid gap-2 rounded-none border border-emerald-100 bg-white p-4 text-support font-medium text-emerald-800 md:grid-cols-2">
                       <BusinessVerificationSummaryRow label="상호명" value={businessVerificationState.result.businessName || form.businessName || "-"} />
                       <BusinessVerificationSummaryRow label="대표자명" value={businessVerificationState.result.representativeName || form.representativeName || "-"} />
                       <BusinessVerificationSummaryRow label="사업자등록번호" value={businessVerificationState.result.businessRegistrationNumberMasked ?? "-"} />
@@ -3099,7 +3099,7 @@ export default function ApplyOrderForm({
           )}
 
           {uiState.message && (
-            <div className={`mt-6 whitespace-pre-line rounded-2xl border p-4 text-copy font-medium leading-relaxed ${getUiStateClassName(uiState.type)}`}>{uiState.message}</div>
+            <div className={`mt-6 whitespace-pre-line rounded-none border p-4 text-copy font-medium leading-relaxed ${getUiStateClassName(uiState.type)}`}>{uiState.message}</div>
           )}
 
           {canShowPaymentCompletionRecovery && (
@@ -3119,7 +3119,7 @@ export default function ApplyOrderForm({
                   value={recoveryPaymentIdInput}
                   onChange={(event) => setRecoveryPaymentIdInput(event.target.value)}
                   placeholder="승인된 paymentId"
-                  className="mt-2 w-full rounded-2xl border border-sky-200 bg-white px-4 py-3 text-support font-semibold text-zinc-900 outline-none transition focus:border-sky-600"
+                  className="mt-2 w-full rounded-none border border-sky-200 bg-white px-4 py-3 text-support font-semibold text-zinc-900 outline-none transition focus:border-sky-600"
                 />
               </label>
               {isSubscriptionProduct && (
@@ -3130,7 +3130,7 @@ export default function ApplyOrderForm({
                     value={recoverySubscriptionIdInput}
                     onChange={(event) => setRecoverySubscriptionIdInput(event.target.value)}
                     placeholder="실패 구독 기록 ID"
-                    className="mt-2 w-full rounded-2xl border border-sky-200 bg-white px-4 py-3 text-support font-semibold text-zinc-900 outline-none transition focus:border-sky-600"
+                    className="mt-2 w-full rounded-none border border-sky-200 bg-white px-4 py-3 text-support font-semibold text-zinc-900 outline-none transition focus:border-sky-600"
                   />
                 </label>
               )}
@@ -3232,7 +3232,7 @@ function Field({
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-invalid={Boolean(errorText)}
-        className={`mt-2 w-full rounded-2xl border bg-white px-4 py-3 text-copy font-semibold text-zinc-900 outline-none transition ${
+        className={`mt-2 w-full rounded-none border bg-white px-4 py-3 text-copy font-semibold text-zinc-900 outline-none transition ${
           errorText ? "border-red-200 focus:border-red-500" : value.trim() && successText ? "border-emerald-200 focus:border-emerald-600" : "border-zinc-200 focus:border-zinc-950"
         }`}
       />
@@ -3280,7 +3280,7 @@ function SelectField({
         onChange={(event) => onChange(event.target.value)}
         required={isRequired}
         aria-invalid={Boolean(errorText)}
-        className={`mt-2 w-full rounded-2xl border bg-white px-4 py-3 text-copy font-semibold text-zinc-900 outline-none transition ${
+        className={`mt-2 w-full rounded-none border bg-white px-4 py-3 text-copy font-semibold text-zinc-900 outline-none transition ${
           errorText ? "border-red-200 focus:border-red-500" : "border-zinc-200 focus:border-zinc-950"
         }`}
       >
@@ -3319,7 +3319,7 @@ function TextareaField({
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         rows={5}
-        className="mt-2 w-full resize-y rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-copy font-semibold leading-relaxed text-zinc-900 outline-none transition focus:border-zinc-950"
+        className="mt-2 w-full resize-y rounded-none border border-zinc-200 bg-white px-4 py-3 text-copy font-semibold leading-relaxed text-zinc-900 outline-none transition focus:border-zinc-950"
       />
       {helperText && <p className="mt-2 break-keep type-footnote text-zinc-600">{helperText}</p>}
     </label>
@@ -3360,7 +3360,7 @@ function PhoneInput({
           value={prefix}
           aria-label={`${label} 앞자리`}
           onChange={(event) => updatePhone(event.target.value, middle, last)}
-          className="w-full rounded-2xl border border-zinc-200 bg-white px-3 py-3 text-copy font-semibold text-zinc-900 outline-none transition focus:border-zinc-950"
+          className="w-full rounded-none border border-zinc-200 bg-white px-3 py-3 text-copy font-semibold text-zinc-900 outline-none transition focus:border-zinc-950"
         >
           {phonePrefixes.map((phonePrefix) => (
             <option key={phonePrefix} value={phonePrefix}>
@@ -3376,7 +3376,7 @@ function PhoneInput({
           maxLength={4}
           placeholder="1234"
           aria-invalid={Boolean(errorText)}
-          className={`w-full rounded-2xl border bg-white px-4 py-3 text-copy font-semibold text-zinc-900 outline-none transition ${
+          className={`w-full rounded-none border bg-white px-4 py-3 text-copy font-semibold text-zinc-900 outline-none transition ${
             errorText ? "border-red-200 focus:border-red-500" : showSuccess ? "border-emerald-200 focus:border-emerald-600" : "border-zinc-200 focus:border-zinc-950"
           }`}
         />
@@ -3388,7 +3388,7 @@ function PhoneInput({
           maxLength={4}
           placeholder="5678"
           aria-invalid={Boolean(errorText)}
-          className={`w-full rounded-2xl border bg-white px-4 py-3 text-copy font-semibold text-zinc-900 outline-none transition ${
+          className={`w-full rounded-none border bg-white px-4 py-3 text-copy font-semibold text-zinc-900 outline-none transition ${
             errorText ? "border-red-200 focus:border-red-500" : showSuccess ? "border-emerald-200 focus:border-emerald-600" : "border-zinc-200 focus:border-zinc-950"
           }`}
         />
@@ -3435,7 +3435,7 @@ function TermsModal({ title, details, onClose }: { title: string; details: strin
         </div>
         <div className="max-h-[56vh] space-y-4 overflow-y-auto p-6 text-copy font-semibold leading-relaxed text-zinc-600">
           {details.map((detail, index) => (
-            <section key={detail} className="rounded-2xl bg-zinc-50 p-4">
+            <section key={detail} className="rounded-none bg-zinc-50 p-4">
               <h4 className="type-label mb-2 uppercase text-zinc-600">항목 {index + 1}</h4>
               <p>{detail}</p>
             </section>

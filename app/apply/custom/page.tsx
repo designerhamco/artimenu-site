@@ -153,7 +153,7 @@ export default async function ApplyCustomPage({ searchParams }: PageProps) {
                 <legend className="text-copy font-medium text-zinc-800">필요한 기능</legend>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   {featureOptions.map((feature) => (
-                    <label key={feature} className="flex items-center gap-3 rounded-2xl border border-zinc-100 bg-zinc-50 px-4 py-3 text-copy font-medium text-zinc-700">
+                    <label key={feature} className="flex items-center gap-3 rounded-none border border-zinc-100 bg-zinc-50 px-4 py-3 text-copy font-medium text-zinc-700">
                       <input type="checkbox" name="neededFeatures" value={feature} className="h-4 w-4 accent-zinc-950" />
                       <span>{feature}</span>
                     </label>

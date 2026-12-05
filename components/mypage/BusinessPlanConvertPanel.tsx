@@ -387,7 +387,7 @@ function getBusinessSubscriptionErrorMessage(result: BusinessSubscriptionRespons
                 type="button"
                 onClick={() => setSelectedProductKey(product.product_key)}
                 aria-pressed={selected}
-                className={`site-choice rounded-xl border p-5 text-left transition ${
+                className={`site-choice rounded-none border p-5 text-left transition ${
                   selected ? "border-zinc-950 bg-zinc-950 text-white" : "border-zinc-200 bg-white text-zinc-950 hover:border-zinc-400"
                 }`}
               >
@@ -501,7 +501,7 @@ function getBusinessSubscriptionErrorMessage(result: BusinessSubscriptionRespons
         </div>
 
         {verificationState.type === "verified" && (
-          <dl className="mt-6 grid gap-3 rounded-md bg-emerald-50 p-5 md:grid-cols-3">
+          <dl className="mt-6 grid gap-3 rounded-none bg-emerald-50 p-5 md:grid-cols-3">
             <SummaryItem label="상호명" value={verificationState.result.businessName || form.businessName || "-"} />
             <SummaryItem label="대표자명" value={verificationState.result.representativeName || form.representativeName || "-"} />
             <SummaryItem label="사업자등록번호" value={verificationState.result.businessRegistrationNumberMasked ?? "-"} />
@@ -546,7 +546,7 @@ function Field({
 
 function SummaryItem({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-white p-4">
+    <div className="rounded-none bg-white p-4">
       <dt className="text-support font-medium uppercase text-emerald-500">{label}</dt>
       <dd className="mt-2 break-keep text-copy font-medium text-emerald-900">{value}</dd>
     </div>

@@ -71,7 +71,7 @@ export default function CoverDeviceVisibilityFields({
   }
 
   return (
-    <section className="md:col-span-2 rounded-lg border border-zinc-100 bg-zinc-50 p-5">
+    <section className="md:col-span-2 rounded-none border border-zinc-100 bg-zinc-50 p-5">
       <input type="hidden" name="menu_cover_device_visibility_present" value="true" />
       <p className="text-copy font-medium text-zinc-800">기기별 표시</p>
       <p className="mt-1 break-keep text-support font-semibold leading-relaxed text-zinc-600">

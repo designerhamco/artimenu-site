@@ -13,7 +13,7 @@
 .rangeRow { display: flex; align-items: center; gap: .75rem; }
 .rangeRow input { flex: 1 1 auto; min-width: 0; accent-color: #191c1b; }
 .rangeRow output { min-width: 2.75rem; text-align: end; color: #202830; }
-.albumRatio { border: 1px solid #dce0e6; border-radius: .5rem; padding: .65rem; background: #f8f9fb; }
+.albumRatio { border: 1px solid var(--ui-border); border-radius: 0; padding: .65rem; background: var(--ui-surface-muted); }
 .albumRatio .option { max-width: 16rem; }
 .option { display: grid; min-width: 0; gap: .35rem; color: #343e4a; }
 .select.select { width: 100%; min-width: 0; min-height: var(--ui-field-height-sm); height: auto; padding: .35rem 2.75rem .35rem .625rem; border: 1px solid #c9cfd8; border-radius: .4rem; background-color: white; color: #202830; font-size: var(--site-type-16); }

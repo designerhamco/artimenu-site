@@ -358,7 +358,7 @@ export default function TypographySettingsForm({
                   {fontSizeScaleOptions.map((option) => (
                     <label
                       key={option.key}
-                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-4 py-3 transition xl:flex-col xl:items-start xl:justify-center ${
+                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-none border px-4 py-3 transition xl:flex-col xl:items-start xl:justify-center ${
                         selectedFontSizeScale === option.key
                           ? "border-zinc-950 bg-zinc-950 text-white"
                           : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400"
@@ -388,7 +388,7 @@ export default function TypographySettingsForm({
         )}
 
         <section
-          className="menu-typography cafe-a-typography rounded-lg border border-zinc-200 bg-white p-5 text-zinc-950"
+          className="menu-typography cafe-a-typography rounded-none border border-zinc-200 bg-white p-5 text-zinc-950"
           style={{
             ...previewTypographyStyle,
             fontFamily: "var(--menu-font-ko)",
@@ -405,7 +405,7 @@ export default function TypographySettingsForm({
               Font Preview
             </p>
           </div>
-          <div className="mt-4 overflow-hidden rounded-md border border-[#DDE8E7] bg-[#F8FEFD] p-4 shadow-sm">
+          <div className="mt-4 overflow-hidden rounded-none border border-[#DDE8E7] bg-[#F8FEFD] p-4 shadow-sm">
             <div>
               <p
                 className="break-keep text-[length:var(--site-type-28)] font-bold uppercase leading-none"
@@ -485,7 +485,7 @@ export default function TypographySettingsForm({
                     <ScriptAwareText text={item.ice} />
                   </span>
                   <span
-                    className="rounded-[3px] bg-[#191C1B] px-1.5 py-0.5 text-support font-medium uppercase text-white"
+                    className="rounded-none bg-[#191C1B] px-1.5 py-0.5 text-support font-medium uppercase text-white"
                     style={getCafeAMiniPreviewScriptStyle("supporting")}
                   >
                     <ScriptAwareText text={item.badge} />

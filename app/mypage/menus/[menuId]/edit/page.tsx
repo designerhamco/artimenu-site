@@ -2122,7 +2122,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                             type="color"
                             name="multi_page_cover_background_color"
                             defaultValue={pageSettings.multi_page_cover_background_color}
-                            className="h-12 w-16 cursor-pointer rounded-lg border border-zinc-200 bg-white p-1"
+                            className="h-12 w-16 cursor-pointer rounded-none border border-zinc-200 bg-white p-1"
                             aria-label="커버 배경색 선택"
                           />
                           <p className="break-keep text-support font-medium leading-relaxed text-zinc-400">
@@ -2909,7 +2909,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                         </p>
                       </div>
                       <div className="mt-5 space-y-4">
-                        <p className="rounded-lg bg-white px-4 py-3 text-copy font-semibold text-zinc-600">
+                        <p className="rounded-none bg-white px-4 py-3 text-copy font-semibold text-zinc-600">
                           현재 템플릿 <strong className="ml-1 font-bold text-zinc-950">{getMenuDesignDisplayName(site.template_key, site.template_category, site.settings)}</strong>
                         </p>
                         <p className="break-keep text-copy font-semibold leading-relaxed text-zinc-500">
@@ -3079,7 +3079,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                       <>
                     <FieldLabel>공개 상태</FieldLabel>
                     <div className="mt-3 grid gap-3 md:grid-cols-2">
-                      <label className="group relative flex cursor-pointer items-start gap-3 rounded-lg border border-zinc-200 bg-white p-5 transition focus-within:border-zinc-950 has-[:checked]:border-zinc-950 has-[:checked]:bg-zinc-50">
+                      <label className="group relative flex cursor-pointer items-start gap-3 rounded-none border border-zinc-200 bg-white p-5 transition focus-within:border-zinc-950 has-[:checked]:border-zinc-950 has-[:checked]:bg-zinc-50">
                         <input
                           type="radio"
                           name="status"
@@ -3095,7 +3095,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                           </span>
                         </span>
                       </label>
-                      <label className="group relative flex cursor-pointer items-start gap-3 rounded-lg border border-zinc-200 bg-white p-5 transition focus-within:border-zinc-950 has-[:checked]:border-zinc-950 has-[:checked]:bg-zinc-50">
+                      <label className="group relative flex cursor-pointer items-start gap-3 rounded-none border border-zinc-200 bg-white p-5 transition focus-within:border-zinc-950 has-[:checked]:border-zinc-950 has-[:checked]:bg-zinc-50">
                         <input
                           type="radio"
                           name="status"

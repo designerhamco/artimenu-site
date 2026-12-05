@@ -11,17 +11,18 @@
   width: max-content;
   max-width: calc(100% - 2rem);
   padding: .5rem;
-  border-radius: 1rem;
-  background: rgb(255 255 255 / 95%);
-  box-shadow: 0 4px 24px #0002;
+  border: 1px solid var(--ui-border);
+  border-radius: 0;
+  background: #ffffff;
+  box-shadow: var(--site-shadow-popover);
 }
 .dialog {
   width: min(56rem, calc(100vw - 2rem));
   max-width: none;
   max-height: calc(100dvh - 2rem);
   margin: auto;
-  border: 0;
-  border-radius: 1.5rem;
+  border: 1px solid var(--ui-border);
+  border-radius: 0;
   padding: 0;
   background: white;
   color: #15181e;

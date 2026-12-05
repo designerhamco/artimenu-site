@@ -169,14 +169,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
         <OfficialSiteNavbar />
         <main className="site-gutter min-h-screen bg-zinc-950 py-16 text-white">
           <div className="mx-auto flex min-h-[calc(100vh-12rem)] w-full max-w-2xl flex-col justify-center">
-            <section className="rounded-3xl border border-white/10 bg-white p-8 text-zinc-950 shadow-2xl">
+            <section className="rounded-none border border-white/10 bg-white p-8 text-zinc-950 shadow-2xl">
             <p className="mb-4 text-support font-medium uppercase tracking-[0.3em] text-zinc-400">Admin Access</p>
             <h1 className="type-subsection-title">관리자 권한이 필요합니다</h1>
             <p className="mt-4 break-keep text-copy font-medium leading-relaxed text-zinc-500">
               로그인은 되어 있지만 현재 계정이 `admin_users` 테이블에 등록되어 있지 않아 관리자 페이지를 열 수 없습니다.
             </p>
 
-            <div className="mt-8 rounded-2xl bg-zinc-50 p-5 text-copy font-medium text-zinc-600">
+            <div className="mt-8 rounded-none bg-zinc-50 p-5 text-copy font-medium text-zinc-600">
               <p className="mb-2 font-bold text-zinc-950">현재 로그인 계정</p>
               <p>Email: {user.email}</p>
               <p className="break-all">User ID: {user.id}</p>
@@ -323,12 +323,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
         </header>
 
         {errorMessage && (
-          <div className="mb-6 rounded-3xl border border-red-400/20 bg-red-400/10 p-5 text-copy font-medium text-red-100">
+          <div className="mb-6 rounded-none border border-red-400/20 bg-red-400/10 p-5 text-copy font-medium text-red-100">
             {errorMessage}
           </div>
         )}
 
-        <section className="mb-8 rounded-3xl border border-white/10 bg-white/5 p-8">
+        <section className="mb-8 rounded-none border border-white/10 bg-white/5 p-8">
           <p className="mb-2 text-support font-medium uppercase tracking-[0.24em] text-white/40">Signed In Admin</p>
           <h2 className="type-subsection-title">{user.email}</h2>
           <div className="mt-4 grid gap-2 text-copy font-medium text-white/50 md:grid-cols-2">
@@ -339,7 +339,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
 
         <section className="mb-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {metricCards.map((metric) => (
-            <article key={metric.label} className="rounded-3xl border border-white/10 bg-white p-6 text-zinc-950 shadow-2xl shadow-black/10">
+            <article key={metric.label} className="rounded-none border border-white/10 bg-white p-6 text-zinc-950 shadow-2xl shadow-black/10">
               <p className="mb-3 break-keep text-copy font-medium text-zinc-500">{metric.label}</p>
               <p className="type-metric">{metric.value.toLocaleString("ko-KR")}</p>
               {metric.error && <p className="mt-3 break-keep text-support font-medium leading-relaxed text-red-600">{metric.error}</p>}
@@ -348,7 +348,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
         </section>
 
         <section className="mb-8 grid gap-6 xl:grid-cols-[1.1fr_1fr]">
-          <article className="rounded-3xl border border-white/10 bg-white p-7 text-zinc-950 shadow-2xl shadow-black/10">
+          <article className="rounded-none border border-white/10 bg-white p-7 text-zinc-950 shadow-2xl shadow-black/10">
             <div className="mb-6 flex items-end justify-between gap-4">
               <div>
                 <p className="mb-3 text-support font-medium uppercase tracking-[0.24em] text-zinc-400">Recent Menu Sites</p>
@@ -396,7 +396,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
             )}
           </article>
 
-          <article className="rounded-3xl border border-white/10 bg-white p-7 text-zinc-950 shadow-2xl shadow-black/10">
+          <article className="rounded-none border border-white/10 bg-white p-7 text-zinc-950 shadow-2xl shadow-black/10">
             <div className="mb-6">
               <p className="mb-3 text-support font-medium uppercase tracking-[0.24em] text-zinc-400">Inquiry Board</p>
               <h2 className="type-subsection-title">문의 게시판</h2>
@@ -429,7 +429,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
 
             {inquiries.length > 0 ? (
               <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
-                <div className="overflow-hidden rounded-3xl border border-zinc-100">
+                <div className="overflow-hidden rounded-none border border-zinc-100">
                   <div className="divide-y divide-zinc-100">
                     {inquiries.map((inquiry, index) => {
                       const isSelected = inquiry.id === selectedInquiryId;
@@ -492,7 +492,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                 </div>
 
                 {selectedInquiry ? (
-                  <div className="rounded-3xl border border-zinc-100 bg-zinc-50 p-5">
+                  <div className="rounded-none border border-zinc-100 bg-zinc-50 p-5">
                     <div className="mb-4 flex flex-col justify-between gap-3 md:flex-row md:items-start">
                       <div>
                         <h3 className="type-content-title">{selectedInquiry.title}</h3>
@@ -506,11 +506,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                       </Badge>
                     </div>
 
-                    <div className="mb-4 rounded-2xl bg-white p-5">
+                    <div className="mb-4 rounded-none bg-white p-5">
                       <p className="whitespace-pre-wrap break-keep text-copy font-medium leading-relaxed text-zinc-600">{selectedInquiry.message}</p>
                     </div>
 
-                    <form action={updateInquiryStatusAction} className="mb-4 rounded-2xl border border-zinc-200 bg-white p-4">
+                    <form action={updateInquiryStatusAction} className="mb-4 rounded-none border border-zinc-200 bg-white p-4">
                       <input type="hidden" name="inquiryId" value={selectedInquiry.id} />
                       <label htmlFor={`inquiry-status-${selectedInquiry.id}`} className="mb-2 block text-support font-medium uppercase tracking-[0.16em] text-zinc-400">
                         status
@@ -520,7 +520,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                           id={`inquiry-status-${selectedInquiry.id}`}
                           name="status"
                           defaultValue={selectedInquiry.status}
-                          className="min-h-11 flex-1 rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-copy font-semibold text-zinc-900 outline-none transition focus:border-zinc-950"
+                          className="min-h-11 flex-1 rounded-none border border-zinc-200 bg-white px-4 py-3 text-copy font-semibold text-zinc-900 outline-none transition focus:border-zinc-950"
                         >
                           <option value="open">접수됨</option>
                           <option value="answered">답변 완료</option>
@@ -542,7 +542,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                         name="admin_reply"
                         defaultValue={selectedInquiry.admin_reply ?? ""}
                         rows={6}
-                        className="w-full rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-copy font-semibold text-zinc-900 outline-none transition focus:border-zinc-950"
+                        className="w-full rounded-none border border-zinc-200 bg-white px-4 py-3 text-copy font-semibold text-zinc-900 outline-none transition focus:border-zinc-950"
                         placeholder="관리자 답변을 입력하세요."
                       />
                       {selectedInquiry.replied_at && <p className="text-support font-medium text-zinc-400">마지막 답변일 {formatDate(selectedInquiry.replied_at)}</p>}
@@ -577,25 +577,25 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
         </section>
 
         <section className="grid gap-6 lg:grid-cols-2">
-          <article className="rounded-3xl border border-white/10 bg-white p-7 text-zinc-950 shadow-2xl shadow-black/10">
+          <article className="rounded-none border border-white/10 bg-white p-7 text-zinc-950 shadow-2xl shadow-black/10">
             <p className="mb-3 text-support font-medium uppercase tracking-[0.24em] text-zinc-400">Orders</p>
             <h2 className="type-subsection-title mb-5">최근 주문</h2>
             {recentOrdersResult.error ? (
               <AdminError message={recentOrdersResult.error.message} />
             ) : recentOrders.length > 0 ? (
-              <pre className="overflow-x-auto rounded-2xl bg-zinc-50 p-4 text-support text-zinc-600">{JSON.stringify(recentOrders, null, 2)}</pre>
+              <pre className="overflow-x-auto rounded-none bg-zinc-50 p-4 text-support text-zinc-600">{JSON.stringify(recentOrders, null, 2)}</pre>
             ) : (
               <EmptyState title="주문 데이터가 없습니다" description="orders 테이블에 데이터가 생기면 이곳에 표시됩니다." />
             )}
           </article>
 
-          <article className="rounded-3xl border border-white/10 bg-white p-7 text-zinc-950 shadow-2xl shadow-black/10">
+          <article className="rounded-none border border-white/10 bg-white p-7 text-zinc-950 shadow-2xl shadow-black/10">
             <p className="mb-3 text-support font-medium uppercase tracking-[0.24em] text-zinc-400">Payments</p>
             <h2 className="type-subsection-title mb-5">최근 결제</h2>
             {recentPaymentsResult.error ? (
               <AdminError message={recentPaymentsResult.error.message} />
             ) : recentPayments.length > 0 ? (
-              <pre className="overflow-x-auto rounded-2xl bg-zinc-50 p-4 text-support text-zinc-600">{JSON.stringify(recentPayments, null, 2)}</pre>
+              <pre className="overflow-x-auto rounded-none bg-zinc-50 p-4 text-support text-zinc-600">{JSON.stringify(recentPayments, null, 2)}</pre>
             ) : (
               <EmptyState title="결제 데이터가 없습니다" description="payments 테이블에 데이터가 생기면 이곳에 표시됩니다." />
             )}
@@ -613,7 +613,7 @@ function AdminError({ message }: { message: string }) {
 
 function EmptyState({ title, description }: { title: string; description: string }) {
   return (
-    <div className="rounded-3xl border border-dashed border-zinc-200 bg-zinc-50 p-8 text-center">
+    <div className="rounded-none border border-dashed border-zinc-200 bg-zinc-50 p-8 text-center">
       <h3 className="type-content-title">{title}</h3>
       <p className="mx-auto mt-3 max-w-md break-keep text-copy font-medium leading-relaxed text-zinc-500">{description}</p>
     </div>

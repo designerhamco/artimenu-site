@@ -64,7 +64,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 {product.summary}
               </p>
             </div>
-            <div className="rounded-3xl bg-zinc-950 p-6 text-white">
+            <div className="rounded-none bg-zinc-950 p-6 text-white">
               <p className="text-copy font-medium text-zinc-400">오픈 얼리버드 · 부가세 포함</p>
               <p className="mt-2 type-price-compact">{formatProductPrice(product.price)}</p>
               <p className="mt-2 text-copy font-semibold text-zinc-400">
@@ -108,7 +108,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 <li>• 공개 URL과 QR 코드 제공</li>
                 <li>• 모바일·태블릿·PC 반응형 메뉴판</li>
               </ul>
-              <p className="mt-6 rounded-2xl bg-zinc-50 p-4 break-keep text-support font-medium leading-relaxed text-zinc-500">
+              <p className="mt-6 rounded-none bg-zinc-50 p-4 break-keep text-support font-medium leading-relaxed text-zinc-500">
                 메뉴판 1개당 월 구독 1건이 적용됩니다. 같은 서비스의 모든 지원 템플릿을 추가 요금 없이 교체할 수 있습니다.
               </p>
             </section>

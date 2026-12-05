@@ -196,7 +196,7 @@ export default function MenuWidgetImageField({
   return (
     <div className="site-section site-editor-subpanel p-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-        <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-lg border border-zinc-200 bg-white sm:w-40">
+        <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-none border border-zinc-200 bg-white sm:w-40">
           {imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={imageUrl} alt="" className="h-full w-full object-cover" />
