@@ -72,7 +72,6 @@
 }
 /* Same person, next menu (직원 관리): no line above, tighter to the row before. */
 .am .am-rows-item[data-continued] { margin-top: -8px; border-top: 0; }
-.am .am-rows-note { grid-column: 1 / -1; margin-top: 12px; }
 .am .am-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .am .am-date { color: var(--am-ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .am .am-two { display: grid; gap: 3px; min-width: 0; }
@@ -81,9 +80,6 @@
 .am .am-row-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
 .am .am-inline { display: inline-flex; align-items: center; gap: 6px; }
 .am .am-card-bar { min-height: 60px; padding: 12px 20px; border-bottom: 1px solid var(--am-line); }
-.am .am-schedules { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-.am .am-schedule { display: grid; align-content: start; gap: 8px; padding: 16px; border-radius: 0; background: #f6f6f6; }
-.am .am-schedule .am-kv > div { min-height: 36px; padding-block: 6px; font-size: 14px; }
 .am .am-plus { color: #0a8a4a; font-weight: 600; }
 .am .am-minus { color: var(--am-ink-2); font-weight: 600; }
 .am .am-blank { display: grid; justify-items: center; gap: 6px; padding: 48px 20px; color: var(--am-muted); font-size: 14px; text-align: center; }

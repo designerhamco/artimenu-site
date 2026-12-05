@@ -644,8 +644,6 @@
   box-shadow: none;
 }
 
-.site-card-surface-inverted { background: #18181b; }
-
 .site-card-interactive {
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-surface);
@@ -720,8 +718,6 @@
     color var(--ui-transition),
     opacity var(--ui-transition);
 }
-
-.site-field.site-field-leading { padding-inline-start: 2.75rem; }
 
 textarea.site-field,
 :where(textarea):not(.menu-typography *):not(.menu-typography, .aube-table-root, .aube-table-root *, [data-template-artwork], [data-template-artwork] *) {
@@ -1162,7 +1158,6 @@ textarea.site-field,
 
 /* Surfaces have explicit roles. Ordinary content never gains a border or
  * a card merely because it uses a white background or a shadow utility. */
-.site-popover,
 :is([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="hover-card-content"], [data-slot="select-content"], [data-slot="context-menu-content"]):not(.menu-typography, .menu-typography *, .aube-table-root, .aube-table-root *, [data-template-artwork], [data-template-artwork] *) {
   border: 0;
   border-radius: var(--ui-radius-surface);
@@ -1351,7 +1346,6 @@ textarea.site-field,
 .site-choice-control { display: block; min-width: 0; min-height: var(--ui-control-height-md); padding: .75rem; border-radius: var(--ui-radius-control-rounded); background: var(--ui-surface); color: var(--ui-text-muted); text-align: left; cursor: pointer; transition: background-color var(--ui-transition), border-color var(--ui-transition), color var(--ui-transition); }
 .site-choice-control[aria-pressed="true"] { border-color: var(--ui-text); background: var(--ui-surface); color: var(--ui-text); box-shadow: inset 0 0 0 1px var(--ui-text); }
 .site-choice-control:active:not(:disabled):not([aria-disabled="true"]) { background: var(--ui-action-soft-pressed); }
-.site-choice-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; font-size: var(--type-body-size); }
 .site-choice:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 3px; }
 .site-choice:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; opacity: .45; }
 .site-filter-inverse { border-color: #626873; background: #24282f; color: #e2e5e9; }
@@ -1430,26 +1424,23 @@ select:not([multiple]):is(:not([size]), [size="1"]):not(:where(.menu-typography,
 
 /* Field-size roles use shared tokens. The official-site scope sets standard
  * inputs and selects to 44px and preserves compact and renderer overrides. */
-.site-field[data-field-size="sm"], .site-field-sm,
-[data-field-size="sm"]:is(input, select, [data-slot="select-trigger"]) {
+.site-field[data-field-size="sm"], [data-field-size="sm"]:is(input, select, [data-slot="select-trigger"]) {
   min-height: var(--ui-field-height-sm); padding-block: .25rem;
 }
-.site-field[data-field-size="md"], .site-field-md,
-[data-field-size="md"]:is(input, select, [data-slot="select-trigger"]) {
+.site-field[data-field-size="md"], [data-field-size="md"]:is(input, select, [data-slot="select-trigger"]) {
   min-height: var(--ui-field-height-md); padding-block: var(--ui-field-md-padding-block);
 }
-.site-field[data-field-size="lg"], .site-field-lg,
-[data-field-size="lg"]:is(input, select, [data-slot="select-trigger"]) {
+.site-field[data-field-size="lg"], [data-field-size="lg"]:is(input, select, [data-slot="select-trigger"]) {
   min-height: var(--ui-field-height-lg); padding-block: var(--ui-field-md-padding-block);
 }
-.site-field.site-field-search, input[data-field-size="search"] {
+input[data-field-size="search"] {
   min-height: var(--ui-field-height-search); border-radius: 1rem;
   padding-block: .5rem; font-size: var(--ui-field-font-size); font-weight: 400;
 }
 textarea.site-field[data-field-size="lg"], textarea[data-field-size="lg"] { min-height: 10rem; padding-block: .875rem; }
 .site-field[readonly] { background-color: var(--ui-surface-muted); color: var(--ui-text-muted); }
 @media (min-width: 1024px) {
-  .site-field.site-field-search, input[data-field-size="search"] { min-height: var(--ui-field-height-search); }
+  input[data-field-size="search"] { min-height: var(--ui-field-height-search); }
 }
 /* Neutral cards leave emphasis to the title, price or selected border. */
 .site-plan-card { display: flex; flex-direction: column; gap: 1rem; min-width: 0;
@@ -2024,8 +2015,8 @@ svg.site-edit-icon {
 }
 
 /* Large-search reading sizes are independent from the approved capsule shape. */
-.site-field.site-input-group[data-field-size="search"], .site-field.site-field-search, input[data-field-size="search"] { font-size: var(--site-type-16); }
-@media (min-width: 768px) { .site-field.site-input-group[data-field-size="search"], .site-field.site-field-search, input[data-field-size="search"] { font-size: var(--site-type-18); } }
+.site-field.site-input-group[data-field-size="search"], input[data-field-size="search"] { font-size: var(--site-type-16); }
+@media (min-width: 768px) { .site-field.site-input-group[data-field-size="search"], input[data-field-size="search"] { font-size: var(--site-type-18); } }
 
 /* Dedicated search keeps its approved capsule, including clear and submit actions. */
 .site-field.site-input-group.site-search-field { --ui-search-action-size: var(--ui-control-height-compact); border-radius: var(--ui-radius-field); }

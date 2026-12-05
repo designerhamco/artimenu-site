@@ -129,9 +129,7 @@
   .site-support-actions { margin-top: var(--site-space-block); }
   .site-catalog-plan { padding-block: var(--site-space-group); }
   .site-catalog-results .site-template-grid[data-thumbnail-size] { column-gap: var(--site-space-title-copy); row-gap: var(--site-space-content); }
-  .site-catalog-results .site-template-card > :last-child { padding-top: var(--site-space-block); }
   .site-pagination { margin-top: var(--site-space-content); }
-  .site-catalog-consultation { margin-top: var(--site-space-section); }
 }
 
 /* A transparent mask reveals the actual white/gray/colored surface behind the table. */
@@ -162,11 +160,9 @@
 .site-data-row:last-child { padding-bottom: 0; }
 @media (min-width: 640px) {
   .site-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .site-field-span-two { grid-column: span 2; }
 }
 @media (min-width: 1024px) {
   .site-record-heading { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
-  .site-record-actions { flex-direction: column; align-items: stretch; align-content: stretch; }
 }
 @media (min-width: 1280px) { .site-field-grid[data-columns="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
@@ -181,8 +177,6 @@
 .site-content-heading-row[data-layout="toolbar"] { flex-direction:row; align-items:center; }
 .site-content-heading-row[data-layout="toolbar"] > :first-child { flex:1; min-width:0; }
 .site-content-heading-row[data-layout="toolbar"] > .site-field-stack { flex:none; }
-.site-inline-field { display:flex; min-width:0; align-items:center; gap:var(--site-space-copy); white-space:nowrap; }
-.site-inline-field > .site-field { flex:1; width:100%; min-width:0; }
 .site-document-tabs[data-overflow-right="true"] { mask-image:linear-gradient(to right,#000 0,#000 calc(100% - var(--site-table-overflow-fade-width)),transparent 100%); }
 
 /* The kitchen and order detail share the same checkered cooking flag. */
