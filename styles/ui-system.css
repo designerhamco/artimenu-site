@@ -1285,12 +1285,12 @@ textarea.site-field,
 
 
 /* AI entry points and library examples share the same gradient states. */
-:root { --site-ai-gradient: linear-gradient(105deg, #7d35ff 0%, #4f5df7 52%, #0074df 100%); --site-ai-gradient-hover: linear-gradient(105deg, #7130ef 0%, #4552e8 52%, #0068cd 100%); --site-ai-gradient-pressed: linear-gradient(105deg, #6426df 0%, #3d47d5 52%, #005cb9 100%); --site-ai-foreground: #fff; --site-ai-icon: #6350c7; }
+:root { --site-ai-gradient: linear-gradient(120deg, #ff6a5c 0%, #f0529c 48%, #9f5cff 100%); --site-ai-gradient-hover: linear-gradient(120deg, #f4584a 0%, #e23f8c 48%, #8e47f5 100%); --site-ai-gradient-pressed: linear-gradient(120deg, #e64a3c 0%, #d2327e 48%, #7f3ae6 100%); --site-ai-foreground: #fff; --site-ai-icon: #c2389b; }
 .site-button-ai {
   border-color: transparent;
   background: var(--site-ai-gradient);
   color: var(--site-ai-foreground);
-  box-shadow: 0 4px 18px rgb(63 132 255 / 22%);
+  box-shadow: 0 4px 18px rgb(240 82 156 / 22%);
 }
 .site-button-ai:is(:hover, [data-ui-state="hover"]):not(:disabled):not([aria-disabled="true"]) {
   background: var(--site-ai-gradient-hover);

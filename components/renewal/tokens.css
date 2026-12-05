@@ -3,9 +3,10 @@
  * clean and readable"). The single source of design values for the official site and every renewal part.
  * See docs/design-rules.md. Customer menu renderers never read these tokens.
  *
- * Rollout: these `--ds-*` tokens are defined first; the renewal parts (`--am-*` and the per-page renewal
- * CSS) move onto them component by component after the component sheet is approved. Do not add new
- * colours, radii, sizes or heights outside this file.
+ * Rollout (2026-12-05, user: "이전 것은 잊고 새로 만든 것으로 전부 교체"): the 13 component sheets on the
+ * renewal canvas (디자인 기준 ①–⑬) are the standard. The renewal parts map their `--am-*` values onto these
+ * tokens; the remaining site screens move onto them screen by screen. Do not add new colours, radii, sizes
+ * or heights outside this file.
  */
 :root,
 .am {
@@ -19,18 +20,28 @@
   --ds-line: #e2e2e2; /* every ordinary 1px line */
   --ds-line-strong: #000; /* selected / emphasised edge */
   --ds-bg: #fff;
-  --ds-bg-2: #f6f6f6; /* the one gray surface (bands, disabled fills, table head) */
+  --ds-bg-2: #f6f6f6; /* the one gray surface (bands, disabled fills, explanation boxes, hover rows) */
+  --ds-dim: rgb(0 0 0 / 40%); /* backdrop behind dialogs, drawers and sheets */
 
-  /* Accent: one colour. Sale, the key action of a screen (max one), selection marks, notification dot. */
+  /* Dark screens (kitchen, pickup board only): black and white swap, accent / states stay. */
+  --ds-dk-bg: #111;
+  --ds-dk-bg-2: #1c1c1c;
+  --ds-dk-line: #333;
+  --ds-dk-ink: #fff;
+  --ds-dk-ink-3: #999;
+
+  /* Accent: one colour. Sale / discount, the payment or purchase button (max one per screen), today / the
+   * current value, notification dot and count, required mark, liked heart. Selection is black, never orange. */
   --ds-accent: #ff4600;
+  --ds-accent-strong: #e03e00; /* hover / pressed */
   --ds-accent-ink: #fff;
 
-  /* States: one each. Warnings use the accent. AI keeps its gradient as the only exception. */
+  /* States: one each. Warnings use the accent. AI keeps its gradient (coral -> pink -> purple) as the only exception. */
   --ds-success: #0a8a4a;
   --ds-error: #e00000;
   --ds-warning: var(--ds-accent);
-  --ds-ai: linear-gradient(105deg, #7d35ff 0%, #4f5df7 52%, #0074df 100%);
-  --ds-ai-ink: #6350c7;
+  --ds-ai: linear-gradient(120deg, #ff6a5c 0%, #f0529c 48%, #9f5cff 100%);
+  --ds-ai-ink: #c2389b;
   --ds-focus: #000; /* 2px outline, offset 2px */
 
   /* Shape: square everywhere (thumbnails, cards, boxes, buttons, fields, chips).
