@@ -125,8 +125,6 @@ test("mobile spacing documentation and live CSS use the same canonical roles", (
   assert.match(globalsSource, /@import "..\/styles\/site-spacing.css"/);
   assert.match(globalsSource, /--site-page-title-description-gap: var\(--site-space-title-copy\)/);
   assert.match(globalsSource, /--site-page-intro-content-gap: var\(--site-space-content\)/);
-  assert.match(readSource("../components/design-system/SiteSpacingRules.tsx"), /SITE_MOBILE_SPACING.map/);
-  assert.match(readSource("../components/design-system/SiteSystemRules.tsx"), /<SiteSpacingRules/);
 });
 
 test("shared mobile stacks own sibling gaps without duplicate child margins", () => {
@@ -167,7 +165,6 @@ test("content layout examples and documented spacing match the canonical token c
     assert.equal(item.mobile, resolvePx(mobileToken), item.role);
     assert.equal(item.wide, wideToken ? resolvePx(wideToken) : null, item.role);
   });
-  assert.match(readSource("../components/design-system/SiteSpacingRules.tsx"), /SITE_CONTENT_COMPOSITION.map/);
 });
 
 
@@ -177,6 +174,4 @@ test("adjacent controls opt into center alignment while labeled forms and mobile
   assert.match(spacing, /@media \(min-width: 640px\) \{\s*\.site-form-row \{ flex-direction: row; align-items: flex-end; \}\s*\.site-form-row\[data-alignment="center"\] \{ align-items: center; \}/);
   const editor = readSource("../components/mypage/floor-plan/FloorPlanEditor.tsx");
   assert.match(editor, /className="site-floor-workspace-placement"><FieldActionRow field=/);
-  assert.match(readSource("../components/design-system/SiteSpacingRules.tsx"), /htmlFor="control-row-address"/);
-  assert.match(readSource("../components/design-system/SiteSpacingRules.tsx"), /data-alignment="center"/);
 });

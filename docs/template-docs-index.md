@@ -14,7 +14,7 @@
 | 미리보기 보기옵션 | [보기옵션 계약](template-preview-display-options.md) | [template-preview-options](../lib/template-preview-options.ts), [menu-preview-design](../lib/menu-preview-design.ts) |
 | 스타터 문구·번역·구매 일치 | [스타터 번역 기준](starter-translations-qa.md) | [starter-preview-localization](../lib/template-demo-data/starter-preview-localization.ts), [starter-translation-provisioning](../lib/starter-translation-provisioning.ts) |
 | 다이닝 페이지·코스 | [다이닝 제품 계약](aube-table-multi-page-template-contract.md)과 공통 계약의 최신 Dining 절 | [aube-table](../lib/aube-table.ts), [DiningAubeTableA](../components/menu-templates/DiningAubeTableA.tsx) |
-| 공식 사이트 UI | [사이트 디자인 시스템](site-design-system.md), [타이포그래피](site-typography-final.md), [컨트롤](site-control-contract.md), [작업 영역](site-content-layout-contract.md) | 공통 사이트 컴포넌트와 CSS |
+| 공식 사이트 UI | [사이트 디자인 시스템](design-rules.md), [타이포그래피](design-rules.md), [컨트롤](design-rules.md), [작업 영역](design-rules.md) | 공통 사이트 컴포넌트와 CSS |
 
 새 승인이 적용 범위에 해당하면 그 승인이 우선이다. 공통 계약의 최신 적용 절을 먼저 읽고, 날짜가 있는 과거 QA 기록을 현행 규칙으로 복원하지 않는다. 문서와 구현이 다르면 차이를 확인해 함께 수정하며, 코드에 있다는 이유만으로 사용자 승인보다 우선하지 않는다.
 
@@ -34,7 +34,7 @@ ID·renderer key·서비스·구조·상품 표시 형식을 분리해서 다룬
 
 ## 목록 카드 표현 (2026-11-13)
 
-카드의 구조명은 아래 구조 등록 및 one-page-layout-shells/menu-design-policy에서 읽고 상품 표시 형식과 한 줄로 표시한다. 고객 메뉴판 레이아웃을 변경하는 설정이 아니다. 디자이너만 업종·분위기를 표시하며 기본은 분위기/색상 분류·필터 없이 제목·설명을 유지한다. 상세한 정보 순서와 분위기 편집 기준은 [카드 정보 기준](site-component-density.md#템플릿-카드-정보-2026-11-13)을 따른다.
+카드의 구조명은 아래 구조 등록 및 one-page-layout-shells/menu-design-policy에서 읽고 상품 표시 형식과 한 줄로 표시한다. 고객 메뉴판 레이아웃을 변경하는 설정이 아니다. 디자이너만 업종·분위기를 표시하며 기본은 분위기/색상 분류·필터 없이 제목·설명을 유지한다. 상세한 정보 순서와 분위기 편집 기준은 [카드 정보 기준](design-rules.md)을 따른다.
 
 ## 현재 기본 디자인 등록표
 
@@ -90,7 +90,7 @@ Basic 앨범은 카테고리 가격열을 제외하고 일반 가격을 유지�
 
 ## 디자인 시스템은 별도 문서·코드
 
-[사이트 디자인 시스템](site-design-system.md)은 아티메뉴 공식 사이트·마이페이지·편집기·미리보기 도구 UI의 버튼, 탭, 입력, 표면, 간격, 글자 역할을 다룬다. 실제 CSS는 [ui-system.css](../styles/ui-system.css), [site-design.css](../styles/site-design.css), [site-spacing.css](../styles/site-spacing.css), [typography.css](../styles/typography.css)에 있고 공유 컴포넌트와 연결된다.
+[사이트 디자인 시스템](design-rules.md)은 아티메뉴 공식 사이트·마이페이지·편집기·미리보기 도구 UI의 버튼, 탭, 입력, 표면, 간격, 글자 역할을 다룬다. 실제 CSS는 [ui-system.css](../styles/ui-system.css), [site-design.css](../styles/site-design.css), [site-spacing.css](../styles/site-spacing.css), [typography.css](../styles/typography.css)에 있고 공유 컴포넌트와 연결된다.
 
 고객이 보는 **메뉴판 자체**는 [템플릿 공통 계약](template-spacing-contract.md), [템플릿 서체 preset](../lib/template-typography-presets.ts), [메뉴 색상 역할](../lib/menu-text-colors.ts), [메뉴 모양 설정](../lib/menu-appearance.ts)과 각 renderer/skin이 담당한다. 사이트 UI의 글자/간격/아이콘 규칙을 메뉴판에 그대로 덮어쓰지 않는다. Basic/Dining도 지원 기능과 색상 역할이 달라 각각의 최신 적용 범위를 확인한다.
 

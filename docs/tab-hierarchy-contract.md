@@ -59,7 +59,7 @@ CategoryFilter는 기존 결과 목록을 필터링하므로 버튼/aria-pressed
 사용처별 판단은 [역할 점검표](tab-role-audit.md), 검증은 [탭 QA](area-tabs-qa.md)를 따른다.
 
 
-일반 페이지 제목과 영역 탭 여백, 고객지원 경로의 현재 기준은 [페이지 간격 계약](site-page-layout-contract.md)을 따른다.
+일반 페이지 제목과 영역 탭 여백, 고객지원 경로의 현재 기준은 [페이지 간격 계약](design-rules.md)을 따른다.
 
 ## 2026-10-31 연결형 영역 탭 검수
 
@@ -78,7 +78,7 @@ CategoryFilter는 기존 결과 목록을 필터링하므로 버튼/aria-pressed
 
 - 공지사항은 사용자 지정에 따라 디자인 템플릿의 베이직/다이닝/디스플레이와 같은 `Tabs purpose="page"`, `size="lg"`를 사용한다. 전체 공지/서비스 안내/업데이트/점검 안내가 목록 전체를 전환하며 검색 조건과 페이지 초기화는 유지한다. 카테고리 select는 제거한다.
 - 이용가이드 본문 바로가기는 공통 outline Button의 기본 모서리를 사용한다. 긴 문구와 준비 중 제어를 작은 pill 필터로 표현하지 않는다. 준비 중 비활성과 기존 앵커는 유지하며, 권장 브라우저 도움말은 전체 화면 안내 제목에 둔다.
-- 알림 분류의 여백은 [컴포넌트 밀도 기준](site-component-density.md)의 공통 NotificationPanel 규격을 따른다.
+- 알림 분류의 여백은 [컴포넌트 밀도 기준](design-rules.md)의 공통 NotificationPanel 규격을 따른다.
 
 ## 2026-11-11 선택 밑줄 두께
 

@@ -7,9 +7,10 @@
 - 참고 방향: W컨셉. "에디토리얼까지는 아니고 그 느낌만, 깔끔하고 가독성 좋게".
 - 적용 범위 밖: 손님이 보는 메뉴판(`app/menu/**`, `components/menu-templates/**`,
   `components/public-menu/**`, 스타터, 렌더러). 메뉴판 미리보기·디자인 편집 창 안의 메뉴판도 제외.
-- 이전 기준(`docs/site-design-system.md`, `docs/site-typography-final.md`의 크기·색 값, `AGENTS.md`의
-  2026-12-04 이전 디자인 항목)은 **과거 기록**이다. 아직 옮기지 않은 화면이 그 값으로 남아 있을 수
-  있지만, 새로 만들거나 고치는 화면은 이 문서를 따른다.
+- 옛 디자인 가이드(site-design-system, site-typography-final, site-component-density, site-control-contract 등
+  사이트 UI 문서 12개)와 `AGENTS.md`의 2026-11 크기·색·모양 규칙은 2026-12-06에 삭제했다(사용자 요청: 시안과
+  충돌하지 않게). 디자인은 이 문서와 시트만 따른다. 아직 옮기지 않은 화면에 옛 값이 남아 있으면 이 문서대로 고친다.
+  옛 값을 지키는 검사 코드는 한꺼번에 지우지 않고, 시안을 적용하다 부딪히는 곳에서 이 문서 기준으로 고친다.
 
 ## 1. 색
 

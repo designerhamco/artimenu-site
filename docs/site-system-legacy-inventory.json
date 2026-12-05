@@ -263,11 +263,6 @@
       "78f263ec03d40202"
     ]
   },
-  "app/design-system/page.tsx": {
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
   "app/faq/page.tsx": {
     "page-shell": [
       "78f263ec03d40202"
@@ -329,11 +324,5 @@
       "36e7325724642657",
       "fc0aeeca53cb69e4"
     ]
-  },
-  "components/design-system/SiteComponentGallery.module.css": {
-    "heading-css": [
-      "1d754f5596461591"
-    ],
-    "control-css": []
   }
 }

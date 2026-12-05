@@ -63,10 +63,6 @@ test("shared state previews exercise the real guarded hover / pressed / focus se
     }
   }
   assert.match(css, /\.site-button:is\(:focus-visible, \[data-ui-state="focus"\]\)/);
-  const gallery = read("components/design-system/ControlStateExamples.tsx");
-  assert.match(gallery, /<Button variant=\{variant\}/);
-  assert.match(gallery, /disabled=\{state === "disabled"\}/);
-  assert.doesNotMatch(gallery, /backgroundColor:|borderRadius:/);
   assert.match(css, /\.site-button:disabled,[\s\S]*?border-color: transparent;[\s\S]*?background: var\(--ui-button-disabled-surface\);[\s\S]*?color: var\(--ui-disabled-text\);[\s\S]*?opacity: 1;/);
   assert.match(css, /\.site-button-ghost:disabled,[\s\S]*?background: transparent;[\s\S]*?color: var\(--ui-disabled-text\);[\s\S]*?opacity: 1;/);
 });
@@ -135,23 +131,15 @@ test("tab purpose maps main views, independent sections, categories and states t
   assert.match(tabsSource, /category: "underline"/);
   assert.match(tabsSource, /section: "area"/);
   assert.doesNotMatch(tabsSource, /"folder"|"flow"|"contained"|site-shaped-tab-label/);
-  assert.match(read("components/design-system/ShapedTabExamples.tsx"), /<RoomTabs\b/);
-  const hierarchyExample = read("components/design-system/SelectionControlExamples.tsx");
-  assert.match(hierarchyExample, /템플릿 페이지 포함 관계 예시/);
-  assert.match(hierarchyExample, /고객센터 페이지 포함 관계 예시/);
-  assert.match(hierarchyExample, /<CategoryFilter/);
-  assert.doesNotMatch(hierarchyExample, /[1-4] · (최상위|주요 분류|보조 분류|영역 내부)/);
   assert.equal(existsSync(path.join(process.cwd(), "public/images/ui/tab-folder-mask.svg")), false);
 });
 
 test("industry filters use shared monochrome category icons instead of platform emoji", () => {
   const tile = read("app/components/ui/choice-tile.tsx");
   const gallery = read("components/apply/TemplateGallery.tsx");
-  const examples = read("components/design-system/SiteComponentGallery.tsx");
   const icons = read("components/templates/CatalogIndustryIcon.tsx");
   assert.doesNotMatch(tile, /emoji/);
   assert.doesNotMatch(gallery, /INDUSTRY_EMOJI|[🗂️☕🍽️🍣🍸🥪]/u);
-  assert.doesNotMatch(examples, /이모지 선택 버튼|컬러 이모지|emoji=/);
   for (const icon of ["LayoutGrid", "Coffee", "UtensilsCrossed", "Fish", "Wine", "Sandwich"]) assert.match(icons, new RegExp(`\\b${icon}\\b`));
 });
 
@@ -244,7 +232,7 @@ test("edit pencil glyphs stay small while icon-control geometry remains independ
   assert.match(css, /svg\.site-edit-icon \{[^}]*width: var\(--ui-edit-icon-size\);[^}]*height: var\(--ui-edit-icon-size\);/);
   assert.doesNotMatch(tabCss, /--site-tab-icon-size|\[data-slot="tabs-trigger"\] svg/);
   assert.match(read("app/components/ui/edit-icon.tsx"), /<Pencil className="site-edit-icon" aria-hidden="true"/);
-  for (const file of ["app/components/ui/inline-name-editor.tsx", "components/design-system/ManagementTableExamples.tsx"]) {
+  for (const file of ["app/components/ui/inline-name-editor.tsx"]) {
     assert.match(read(file), /<EditIcon \/>/);
     assert.doesNotMatch(read(file), /<Pencil\b/);
   }
@@ -261,10 +249,6 @@ test("gray secondary and disabled actions omit decorative edges without changing
   assert.match(css, /--ui-button-boundary: var\(--ui-border\);/);
   assert.match(css, /\.site-button-secondary \{[^}]*border-color: transparent;/);
   assert.match(css, /\.site-button:is\(:disabled, \[aria-disabled="true"\]\):not\(\.site-button-ghost, \.site-button-danger-ghost, \.site-button-link\) \{\s*border-color: transparent;\s*\}/);
-  const gallery = read("components/design-system/ControlStateExamples.tsx");
-  assert.match(gallery, /id="button-surface-boundaries"/);
-  assert.match(gallery, /<fieldset disabled className="site-form-row" data-alignment="center"/);
-  assert.match(gallery, /<Button variant="outline">이동<\/Button>/);
 });
 
 
@@ -479,6 +463,5 @@ test("compact filter sections preserve partial checks and sibling clear controls
   const source = read("app/components/ui/multi-select.tsx");
   assert.match(source, /side="bottom" avoidCollisions=\{false\}/);
   assert.doesNotMatch(source, /site-multiselect-reset/);
-  assert.match(read("components/design-system/ComposedFieldExamples.tsx"), /<MultiSelect presentation="accordion"/);
   assert.match(css, /\.site-multiselect-count \.site-button\.site-multiselect-clear:is\(:hover, :active, \[data-ui-state\]\):not\(:disabled\):not\(\[aria-disabled="true"\]\) \{ color: var\(--ui-media-ink\);/);
 });
