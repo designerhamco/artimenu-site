@@ -9,7 +9,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
-  border-block: 1px solid var(--ui-border);
+  border-block-start: 1px solid var(--ui-border);
   margin-block-start: var(--site-space-copy);
 }
 
@@ -24,10 +24,12 @@
   border-block-start: 1px solid var(--ui-border);
 }
 
+/* Sheet ⑦: the total sits under a 1px black rule. */
 .footer {
   display: grid;
   gap: var(--site-space-copy);
   padding-block-start: var(--site-space-block);
+  border-block-start: 1px solid var(--ui-text);
 }
 
 .itemLine {

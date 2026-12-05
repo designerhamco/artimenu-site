@@ -219,12 +219,12 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
                 <span>{group ? "결합 총 합계" : "총 합계"} <span className="type-caption site-copy-muted">
                   ({group ? `${ordered.length}건` : `${selected.length}건 선택`})
                 </span></span>
-                <strong className={styles.amount}>{formatAmount(total)}</strong>
+                <strong className={`${styles.amount} type-subsection-title`}>{formatAmount(total)}</strong>
               </div>
               {feedback.status === "error" && feedback.message && !operation && <p role="alert" className="type-body-sm">{feedback.message}</p>}
               <div className="site-action-row" data-distribution="end">
                 {group && permissions.canMarkManualPayment && (
-                  <Button type="button" variant="secondary" disabled={pending || !canPayGroup}
+                  <Button type="button" disabled={pending || !canPayGroup}
                     title={canPayGroup ? undefined : "결합 주문 전체가 픽업·서빙 완료여야 해요."}
                     onClick={event => {
                       if (!group || !canPayGroup) return;
@@ -234,7 +234,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
                     }}>결합 결제하기</Button>
                 )}
                 {!group && permissions.canMarkManualPayment && ordered.some(order => order.paymentStatus === "unpaid") && (
-                  <Button type="button" variant="secondary" disabled={pending || !canPay}
+                  <Button type="button" disabled={pending || !canPay}
                     title={canPay ? undefined : "픽업·서빙이 끝난 미결제 주문 한 건을 선택해 주세요."}
                     onClick={event => {
                       if (!selectedOrder) return;
