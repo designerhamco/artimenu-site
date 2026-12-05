@@ -898,6 +898,28 @@ main[data-page-canvas] { background-color: transparent; }
   [data-component="overview-card"] .site-content-divider .site-button > svg { display: none; }
 }
 @media (min-width: 1440px) { .site-overview-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Sheet number strip (③ · ⑦): one open row of figures under a black rule, split by thin lines — no boxed cards.
+ * Two columns below 1440px, four above; the first card of each row starts on the rule's edge. */
+.site-overview-grid { gap: 0; border-block-start: 1px solid var(--ui-text); border-block-end: 1px solid var(--ui-border); }
+.site-overview-grid > [data-component="overview-card"] {
+  padding-block: var(--site-space-group);
+  padding-inline: var(--site-space-group) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.site-overview-grid > [data-component="overview-card"]:nth-child(odd) { padding-inline-start: 0; }
+.site-overview-grid > [data-component="overview-card"]:nth-child(even) { box-shadow: inset 1px 0 0 var(--ui-border); }
+.site-overview-grid > [data-component="overview-card"]:nth-child(n + 3) { border-block-start: 1px solid var(--ui-border); }
+.site-overview-grid > [data-component="overview-card"]:nth-child(even) { padding-inline-end: 0; }
+.site-overview-grid > [data-component="overview-card"]:nth-child(odd) { padding-inline-end: var(--site-space-group); }
+.site-overview-card-label { color: var(--ui-text-subtle); }
+@media (min-width: 1440px) {
+  .site-overview-grid > [data-component="overview-card"]:nth-child(n) { padding-inline: var(--site-space-group); box-shadow: inset 1px 0 0 var(--ui-border); border-block-start: 0; }
+  .site-overview-grid > [data-component="overview-card"]:nth-child(4n + 1) { padding-inline-start: 0; box-shadow: none; }
+  .site-overview-grid > [data-component="overview-card"]:nth-child(4n) { padding-inline-end: 0; }
+  .site-overview-grid > [data-component="overview-card"]:nth-child(n + 5) { border-block-start: 1px solid var(--ui-border); }
+}
 
 .site-filter-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding-top: 1rem; margin-top: 1rem; border-top: 1px solid var(--ui-border); }
 .site-record-list-cards { display: grid; gap: 1rem; border: 0; }
