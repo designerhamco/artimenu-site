@@ -77,7 +77,7 @@ export function ConsentAgreementBox<T extends string>({
                   onChange={(event) => onChange(key, event.target.checked)}
                   className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-zinc-950"
                 />
-                <span className="break-keep">{item.label}</span>
+                <span className="break-keep"><ConsentLabel label={item.label} /></span>
               </label>
               <button
                 type="button"
@@ -121,6 +121,13 @@ export function ConsentAgreementBox<T extends string>({
       ) : null}
     </>
   );
+}
+
+/** "[필수] …" / "[선택] …" labels show their tag in its own colour (sheet ⑥); other labels stay as written. */
+function ConsentLabel({ label }: { label: string }) {
+  const match = /^\[(필수|선택)\]\s*(.*)$/.exec(label);
+  if (!match) return <>{label}</>;
+  return <><span className="site-consent-tag" data-required={match[1] === "필수" || undefined}>[{match[1]}]</span>{match[2]}</>;
 }
 
 export function ConsentDetailText({ children }: { children: ReactNode }) {

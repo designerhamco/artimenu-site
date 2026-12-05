@@ -29,7 +29,8 @@
 .site-auth-content { width: 100%; max-width: clamp(26rem, 26vw, 29.25rem); margin-inline: auto; }
 .site-auth-content-wide { max-width: 30rem; }
 .site-auth-form { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.site-auth-header { margin-bottom: var(--site-page-intro-content-gap); text-align: center; }
+/* Auth titles sit at the form column's left edge (sheet ⑥ 로그인 · 회원가입, 2026-12-06). */
+.site-auth-header { margin-bottom: var(--site-page-intro-content-gap); text-align: start; }
 
 /*
  * Account, editor and store-operation screens are dense working surfaces.
@@ -451,6 +452,12 @@ main[data-page-canvas] { background-color: transparent; }
 /* Public headings are centered; cards, forms and workspaces keep their reading alignment. */
 .site-page-heading, .site-section-heading { margin-inline: auto; text-align: center; }
 .site-page-heading p { margin-inline: auto; }
+/* Error screens (sheet ⑥ 오류 화면, 2026-12-06): centred text only, small Latin code, outline + primary actions. */
+.site-error-screen { display: grid; justify-items: center; gap: var(--site-space-group); max-width: 32rem; margin-inline: auto; padding-block: 4rem 6rem; text-align: center; }
+.site-error-screen > .site-page-intro { margin: 0; }
+.site-error-code { color: var(--ui-text-subtle); font-family: var(--font-family-site-ui); font-size: var(--type-caption-size); letter-spacing: .2em; }
+.site-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--site-space-copy); margin-top: var(--site-space-group); }
+.site-error-actions > .site-button { min-width: 6.5rem; padding-inline: 1.5rem; }
 .site-page-intro { display: grid; gap: var(--site-page-title-description-gap); margin: 0 0 var(--site-page-intro-content-gap); text-align: center; }
 .site-page-intro > :is(h1, p) { margin: 0; }
 .site-page-intro > p { max-width: 42rem; margin-inline: auto; color: var(--ui-text-muted); }
