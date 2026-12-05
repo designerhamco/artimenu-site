@@ -48,7 +48,7 @@ export default function AmNoticeBoard() {
 
   return <section aria-label="공지사항 게시판" aria-busy={loading}>
     <div className="am-sup-bar">
-      <div className="am-sup-seg" role="group" aria-label="공지 유형">
+      <div className="am-sup-texttabs" role="group" aria-label="공지 유형">
         {[{ value: "all", label: "전체" }, ...ANNOUNCEMENT_CATEGORIES].map(item => (
           <button key={item.value} type="button" aria-pressed={category === item.value}
             onClick={() => { if (category === item.value) return; setLoading(true); setCategory(item.value); setPage(1); }}>{item.label}</button>

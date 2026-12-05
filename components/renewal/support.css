@@ -105,6 +105,14 @@
 
 /* Notices */
 .am .am-sup-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+/* Notice categories are text tabs above the list (sheet ⑥, 2026-12-05); the guide's plan choice stays a segment. */
+.am .am-sup-texttabs { display: flex; flex-wrap: nowrap; align-items: center; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.am .am-sup-texttabs::-webkit-scrollbar { display: none; }
+.am .am-sup-texttabs > button { position: relative; display: inline-flex; flex: none; align-items: center; height: 40px; padding: 0; border: 0; border-radius: 0; background: transparent; color: #707070; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.am .am-sup-texttabs > button + button { margin-left: 16px; padding-left: 17px; }
+.am .am-sup-texttabs > button + button::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 12px; margin-top: -6px; background: var(--am-line); }
+.am .am-sup-texttabs > button:is(:hover, [aria-pressed="true"]) { color: var(--am-ink); }
+.am .am-sup-texttabs > button:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
 .am .am-sup-seg { display: inline-flex; gap: 4px; max-width: 100%; padding: 4px; border-radius: 0; background: #f6f6f6; overflow-x: auto; scrollbar-width: none; }
 .am .am-sup-seg::-webkit-scrollbar { display: none; }
 .am .am-sup-seg > button { display: flex; flex: none; align-items: center; justify-content: center; height: 38px; padding: 0 16px; border: 0; border-radius: 0; background: transparent; color: var(--am-muted); font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; }
@@ -245,7 +253,7 @@
   .am .am-sup-help-cards { grid-template-columns: minmax(0, 1fr); }
   .am .am-sup-card { flex-wrap: wrap; }
   .am .am-sup-card > .am-btn { flex: 1 0 100%; }
-  .am .am-sup-bar { display: grid; gap: 12px; }
+  .am .am-sup-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .am .am-sup-seg { max-width: none; margin: 0 calc(var(--site-gutter) * -1); padding: 0 var(--site-gutter); border-radius: 0; background: transparent; gap: 8px; }
   .am .am-sup-seg > button { height: 40px; padding: 0 14px; border: 1px solid #e2e2e2; border-radius: 0; font-weight: 500; }
   .am .am-sup-seg > button[aria-pressed="true"] { border-color: var(--am-ink); background: var(--am-ink); color: #fff; font-weight: 600; box-shadow: none; }
