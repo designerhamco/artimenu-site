@@ -674,18 +674,14 @@
   text-align: center;
 }
 
-/* Consent is one decision group: keep it on a shared plane instead of
- * scattering checkboxes across an otherwise empty form. */
-.site-consent-surface {
-  overflow: hidden;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-surface);
-  background: var(--ui-surface);
-}
-
-.site-consent-title { padding: 1rem 1rem .5rem; }
-.site-consent-all { padding: .75rem 1rem 1rem; background: var(--ui-surface); }
-.site-consent-row { border-top: 1px solid var(--ui-border); padding: .75rem 1rem; }
+/* Consent (sheet ⑥ 약관 동의, 2026-12-06): 전체 동의 in its own black-edged box, the items as plain rows under it,
+ * [필수] in orange and [선택] in gray, 보기 as an underlined gray link. */
+.site-consent-surface { display: grid; background: transparent; }
+.site-consent-title { padding: 0 0 .5rem; }
+.site-consent-all { margin-bottom: .25rem; padding: .75rem 1rem; border: 1px solid var(--ui-text); background: var(--ui-surface); font-weight: 600; }
+.site-consent-row { padding: .375rem 1rem; }
+.site-consent-tag { margin-right: .375rem; color: var(--ui-text-subtle); }
+.site-consent-tag[data-required] { color: #c23800; }
 
 /*
  * Form control contract. New screens use .site-field explicitly, while the

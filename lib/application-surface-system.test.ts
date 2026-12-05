@@ -19,14 +19,16 @@ test("paid application keeps decision groups on visible surfaces", () => {
   assert.doesNotMatch(styles, /\.site-checkout \.site-checkout-section \{[^}]*background: transparent/);
 });
 
-test("shared consent groups retain a bounded supporting plane", () => {
+// Sheet ⑥ 약관 동의 (2026-12-06): 전체 동의 is the bounded decision (black edge); the items sit as plain rows under it.
+test("shared consent groups bound the all-agree decision", () => {
   const consent = readSource("../components/consent/ConsentAgreementBox.tsx");
   const styles = readSource("../styles/ui-system.css");
 
   assert.match(consent, /site-consent-surface/);
   assert.match(consent, /site-consent-all/);
   assert.match(consent, /site-consent-row/);
-  assert.match(styles, /\.site-consent-surface \{[^}]*border: 1px solid var\(--ui-border\);[^}]*background: var\(--ui-surface\);/);
+  assert.match(styles, /\.site-consent-all \{[^}]*border: 1px solid var\(--ui-text\);[^}]*background: var\(--ui-surface\);/);
+  assert.match(styles, /\.site-consent-tag\[data-required\] \{[^}]*color:/);
 });
 
 test("semantic site sections remain visible without adding shadows", () => {
