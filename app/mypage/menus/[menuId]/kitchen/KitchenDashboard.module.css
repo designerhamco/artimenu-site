@@ -88,6 +88,23 @@
   cursor: grab;
 }
 
+/* Sheet ⑦ (2026-12-05): a late order (15 min+) gets an orange edge and elapsed time; a finished one sits on the gray face. */
+.orderGrid [data-kitchen-late="true"] {
+  border-color: var(--ui-state-attention);
+  box-shadow: inset 0 0 0 1px var(--ui-state-attention);
+}
+
+.orderGrid [data-kitchen-late="true"] [data-kitchen-elapsed] {
+  /* Darker than the #ff4600 edge so 14px text keeps 4.5:1 on white. */
+  color: #c23800;
+  font-weight: var(--font-weight-semibold);
+}
+
+.orderGrid [data-kitchen-stage="ready"] {
+  border-color: var(--ui-surface-muted);
+  background: var(--ui-surface-muted);
+}
+
 .listView {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
