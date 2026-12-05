@@ -87,7 +87,7 @@ test("view size switches expose exactly one selected option in the shared segmen
 
 test("shared fields use standard form values and retain compact and touch field roles", () => {
   assert.ok(SITE_CONTROL_DENSITY.some(role=>role.token==="--ui-menu-inset"&&role.value==="8px"));
-  assert.match(css,/--ui-menu-row-height: 2rem;/);assert.match(css,/--ui-menu-inset: \.5rem;/);
+  assert.match(css,/--ui-menu-row-height: 2\.5rem;/);assert.match(css,/--ui-menu-inset: \.5rem;/);
   assert.match(css,/--ui-control-height-md: 2\.5rem;/);
   assert.match(css,/--ui-field-height-sm: 2rem;\s*--ui-compact-field-height: var\(--ui-control-height-md\);\s*--ui-field-height-md: var\(--ui-compact-field-height\);/);
   assert.match(css,/--ui-field-height-search: 3rem;/);
