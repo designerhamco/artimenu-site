@@ -1,5 +1,6 @@
 import SitePage from "@/components/layout/SitePage";
 import Link from "next/link";
+import { Armchair, BarChart3, BellRing, ChefHat, LayoutGrid, QrCode, Receipt, Ticket } from "@/app/components/ui/site-icon";
 import OperationSiteSelector from "@/components/mypage/OperationSiteSelector";
 import StoreOperationsNavigation from "@/components/mypage/StoreOperationsNavigation";
 import OperationTableSetupNotice from "@/components/mypage/OperationTableSetupNotice";
@@ -56,6 +57,13 @@ function getSectionHref(site: StoreOperationsSite, section: StoreOperationsSecti
   return `/mypage/menus/${site.menuSiteId}/${section}`;
 }
 
+/* Sheet ⑬ side menu (2026-12-06): every row carries its Remix Line icon, as on My Page. */
+const operationIcons = { dashboard: LayoutGrid, tables: Armchair, kiosks: Armchair, calls: BellRing, orders: Receipt, kitchen: ChefHat, sales: BarChart3, qr: QrCode, pickup: Ticket } as const;
+function NavigationLabel({ icon, children }: { icon: keyof typeof operationIcons; children: React.ReactNode }) {
+  const Icon = operationIcons[icon];
+  return <><Icon className="site-nav-item-icon" aria-hidden="true" /><span className="site-nav-item-label truncate">{children}</span></>;
+}
+
 function getNavigationClassName(active: boolean) {
   return active
     ? "site-nav-item site-nav-item-active"
@@ -109,11 +117,11 @@ export default async function StoreOperationsShell({
           aria-current={activeSection === "dashboard" ? "page" : undefined}
           className={getNavigationClassName(activeSection === "dashboard")}
         >
-          <span className="block truncate">운영 대시보드</span>
+          <NavigationLabel icon="dashboard">운영 대시보드</NavigationLabel>
         </Link>
       ) : (
         <div className="site-nav-item site-nav-item-disabled">
-          <span className="block">운영 대시보드</span>
+          <NavigationLabel icon="dashboard">운영 대시보드</NavigationLabel>
         </div>
       )}
 
@@ -151,7 +159,7 @@ export default async function StoreOperationsShell({
                 title={unavailableReason}
                 className="site-nav-item site-nav-item-disabled"
               >
-                <span>{item.label}</span>
+                <NavigationLabel icon={item.key}>{item.label}</NavigationLabel>
                 <span className="text-support font-medium">{unavailableLabel}</span>
               </span>
             );
@@ -164,7 +172,7 @@ export default async function StoreOperationsShell({
               aria-current={active ? "page" : undefined}
               className={getNavigationClassName(active)}
             >
-              <span>{item.label}</span>
+              <NavigationLabel icon={item.key}>{item.label}</NavigationLabel>
               {!enabled ? <span className="text-support font-medium">설정</span> : null}
             </Link>
           );
