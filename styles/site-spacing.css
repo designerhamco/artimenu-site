@@ -190,7 +190,7 @@
 }
 
 .site-order-cooking-flag[data-done="true"] {
-  --flag-ink: var(--ui-chip-active);
+  --flag-ink: var(--ui-state-positive);
 }
 
 .site-order-cooking-flag::before {
