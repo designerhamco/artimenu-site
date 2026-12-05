@@ -30,7 +30,7 @@
 .am .am-detail-name { margin: 0; color: var(--am-ink); font-family: var(--am-font); font-size: 28px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.3; }
 .am .am-detail-desc { margin: -10px 0 0; color: var(--am-ink-3); font-size: 15px; line-height: 1.6; }
 .am .am-detail-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; }
-.am .am-detail-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 0; background: var(--am-line-2); color: var(--am-ink-3); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.am .am-detail-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border: 1px solid var(--am-line); border-radius: 0; background: transparent; color: #707070; font-size: 13px; font-weight: 500; white-space: nowrap; }
 .am .am-detail-rule { margin: 0; border: 0; border-top: 1px solid var(--am-line); }
 .am .am-detail-price { display: grid; gap: 6px; }
 .am .am-detail-plan { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--am-muted); font-size: 14px; }

@@ -26,11 +26,14 @@
 .am .am-segtab:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 1px; }
 
 /* Text chip */
-.am .am-pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 0; background: var(--am-line-2); color: var(--am-ink-3); font-size: 13px; font-weight: 600; white-space: nowrap; }
-.am .am-pill[data-tone="success"] { background: var(--am-live-bg); color: var(--am-live-ink); }
-.am .am-pill[data-tone="warning"] { background: #f6f6f6; color: var(--am-warn-ink); }
-.am .am-pill[data-tone="danger"] { background: #f6f6f6; color: #e00000; }
-.am .am-pill[data-tone="info"] { background: #f6f6f6; color: #1d4ed8; }
+/* Sheet ① (2026-12-05): a state label is a coloured dot + text, no face. */
+.am .am-pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0; border-radius: 0; background: transparent; color: #707070; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.am .am-pill::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: #999; }
+.am .am-pill:is([data-tone="success"], [data-tone="warning"], [data-tone="danger"], [data-tone="info"]) { color: var(--am-ink); }
+.am .am-pill[data-tone="success"]::before { background: var(--am-live-dot); }
+.am .am-pill[data-tone="warning"]::before { background: var(--am-warn-dot); }
+.am .am-pill[data-tone="danger"]::before { background: #e00000; }
+.am .am-pill[data-tone="info"]::before { background: var(--am-ink); }
 .am .am-pills { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 
 /* Search + filter line */
@@ -354,7 +357,7 @@
 .am .am-acc-row > dd > .am-btn[data-tone="bare"] { width: 32px; min-width: 32px; height: 32px; border: 0; background: transparent; color: var(--am-ink-3); }
 .am .am-acc-row > dd > .am-btn[data-tone="bare"]:hover { background: var(--am-line-2); color: var(--am-ink); }
 .am .am-acc-row > dd > .am-btn[data-tone="bare"] svg { width: 16px; height: 16px; }
-.am .am-acc-chip { display: inline-flex; height: 24px; align-items: center; padding: 0 8px; border-radius: 0; background: #f2f3f5; color: var(--am-ink-2); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.am .am-acc-chip { display: inline-flex; height: 24px; align-items: center; padding: 0 8px; border: 1px solid var(--am-line); border-radius: 0; background: transparent; color: #707070; font-size: 12px; font-weight: 500; white-space: nowrap; }
 .am .am-acc-mono { min-width: 0; overflow: hidden; color: var(--am-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
 .am .am-acc-profile { display: flex; min-width: 0; align-items: center; gap: 20px; padding: 20px; border-radius: 0; background: #f6f6f6; }
 .am .am-acc-avatar { position: relative; flex: none; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
