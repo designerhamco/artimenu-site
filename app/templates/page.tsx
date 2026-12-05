@@ -17,7 +17,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
   const query = await searchParams;
 
   return (
-    <SitePage title="매장에 맞는 디자인 선택" align="start" description="같은 서비스 안에서는 언제든 추가 요금 없이 바꿀 수 있어요." descriptionPurpose="essential">
+    <SitePage title="매장에 맞는 디자인 선택" description="같은 서비스 안에서는 언제든 추가 요금 없이 바꿀 수 있어요." descriptionPurpose="essential">
 
     <TemplateGallery
       initialService={normalizeCatalogService(query.plan)}

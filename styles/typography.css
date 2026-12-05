@@ -24,81 +24,71 @@
   --font-weight-semibold: 600;
   --font-weight-strong: 700;
 
+  /* Sheet ① (2026-12-06): eight sizes — 34 / 26 / 20 / 17 / 15 / 14 / 13 / 12. Older steps stay as aliases for untouched code. */
+  --site-type-12: 0.75rem;
   --site-type-13: 0.8125rem;
   --site-type-14: 0.875rem;
   --site-type-15: 0.9375rem;
   --site-type-16: 1rem;
+  --site-type-17: 1.0625rem;
   --site-type-18: 1.125rem;
   --site-type-20: 1.25rem;
   --site-type-24: 1.5rem;
+  --site-type-26: 1.625rem;
   --site-type-28: 1.75rem;
   --site-type-32: 2rem;
+  --site-type-34: 2.125rem;
   --site-type-36: 2.25rem;
   --site-type-44: 2.75rem;
-  --type-display-size: var(--site-type-28);
-  --type-page-title-size: var(--site-home-section-title-size);
-  --type-page-description-size: var(--site-type-18);
-  --type-section-title-size: var(--site-type-24);
-  --site-home-section-title-size: var(--site-type-28);
-  --type-subsection-title-size: var(--site-type-20);
-  --type-content-title-size: var(--site-type-18);
-  --type-item-title-size: var(--site-type-18);
-  --type-body-lg-size: var(--site-type-18);
-  --type-body-size: var(--site-type-16);
+  --type-display-size: var(--site-type-34);
+  --type-page-title-size: var(--site-type-26);
+  --type-page-description-size: var(--site-type-15);
+  --type-section-title-size: var(--site-type-20);
+  --site-home-section-title-size: var(--site-type-26);
+  --type-subsection-title-size: var(--site-type-17);
+  --type-content-title-size: var(--site-type-17);
+  --type-item-title-size: var(--site-type-15);
+  --type-body-lg-size: var(--site-type-15);
+  --type-body-size: var(--site-type-15);
   --type-body-sm-size: var(--site-type-14);
   --type-label-size: var(--site-type-14);
   /* Site navigation stays independent from compact control text. */
   --type-nav-size: var(--site-type-15);
-  --type-menu-title-size: var(--site-type-16);
+  --type-menu-title-size: var(--site-type-15);
   --type-menu-nav-size: var(--site-type-14);
   --type-caption-size: var(--site-type-13);
   --type-control-size: var(--site-type-14);
   --type-primary-control-size: var(--type-control-size);
-  --type-plan-title-size: var(--site-type-16);
-  --type-footnote-size: var(--site-type-13);
-  --type-card-title-size: var(--site-type-18);
+  --type-plan-title-size: var(--site-type-17);
+  --type-footnote-size: var(--site-type-12);
+  --type-card-title-size: var(--site-type-17);
   --type-card-body-size: var(--site-type-14);
   --type-card-detail-size: var(--site-type-13);
   --type-dialog-title-size: var(--site-type-20);
   --type-dialog-body-size: var(--site-type-15);
-  --type-price-size: var(--site-type-32);
-  --type-price-compact-size: var(--site-type-28);
-  --type-metric-size: var(--site-type-24);
+  --type-price-size: var(--site-type-34);
+  --type-price-compact-size: var(--site-type-26);
+  --type-metric-size: var(--site-type-26);
   --site-leading-body: 1.65;
   --site-leading-reading-support: 1.6;
   --site-leading-page-description: 1.55;
-  --site-weight-page-description: var(--font-weight-medium);
+  --site-weight-page-description: var(--font-weight-regular);
   --site-weight-section-title: var(--font-weight-strong);
   --site-weight-metric: var(--font-weight-strong);
   --site-weight-price: var(--font-weight-strong);
-  --site-weight-subsection-title: var(--font-weight-medium);
-  --site-weight-content-title: var(--font-weight-medium);
+  --site-weight-subsection-title: var(--font-weight-semibold);
+  --site-weight-content-title: var(--font-weight-semibold);
   --site-leading-support: 1.45;
   --site-leading-control: 1.4;
   --site-leading-meta: 1.4;
-  --site-tracking-title: -0.04em;
-  --site-tracking-reading: -0.02em;
-  --site-tracking-copy: -0.025em;
-  --site-tracking-meta: -0.015em;
+  /* Sheet ①: only titles of 20px and up get -0.02em; everything else 0. */
+  --site-tracking-title: -0.02em;
+  --site-tracking-reading: 0em;
+  --site-tracking-copy: 0em;
+  --site-tracking-meta: 0em;
 }
 
-/* Site chrome grows gently after laptop widths; customer artwork tokens and
- * the root rem remain unchanged. At 1600px: base; at 2600px+: base × 1.125. */
-@media (min-width: 1600px) {
-  :root {
-    --site-type-13: clamp(0.8125rem, calc(0.65rem + 0.1625vw), 0.9140625rem);
-    --site-type-14: clamp(0.875rem, calc(0.7rem + 0.175vw), 0.984375rem);
-    --site-type-15: clamp(0.9375rem, calc(0.75rem + 0.1875vw), 1.0546875rem);
-    --site-type-16: clamp(1rem, calc(0.8rem + 0.2vw), 1.125rem);
-    --site-type-18: clamp(1.125rem, calc(0.9rem + 0.225vw), 1.265625rem);
-    --site-type-20: clamp(1.25rem, calc(1rem + 0.25vw), 1.40625rem);
-    --site-type-24: clamp(1.5rem, calc(1.2rem + 0.3vw), 1.6875rem);
-    --site-type-28: clamp(1.75rem, calc(1.4rem + 0.35vw), 1.96875rem);
-    --site-type-32: clamp(2rem, calc(1.6rem + 0.4vw), 2.25rem);
-    --site-type-36: clamp(2.25rem, calc(1.8rem + 0.45vw), 2.53125rem);
-    --site-type-44: clamp(2.75rem, calc(2.2rem + 0.55vw), 3.09375rem);
-  }
-}
+/* Sheet ① sizes are fixed: no extra growth on wide screens (2026-12-06). */
 
 /*
  * ArtiMenu site typography contract.
@@ -127,7 +117,7 @@
   font-size: var(--type-page-description-size);
   font-weight: var(--site-weight-page-description);
   line-height: var(--site-leading-page-description);
-  letter-spacing: -0.03em;
+  letter-spacing: 0em;
 }
 
 .type-section-title,
@@ -144,7 +134,7 @@
   font-size: var(--type-subsection-title-size);
   font-weight: var(--site-weight-subsection-title);
   line-height: 1.35;
-  letter-spacing: -0.04em;
+  letter-spacing: 0em;
 }
 
 .type-content-title,
@@ -153,13 +143,13 @@
   font-size: var(--type-content-title-size);
   font-weight: var(--site-weight-content-title);
   line-height: 1.4;
-  letter-spacing: -0.03em;
+  letter-spacing: 0em;
 }
 
 .type-item-title {
   word-break: keep-all;
   font-size: var(--type-item-title-size);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   line-height: 1.4;
   letter-spacing: var(--site-tracking-copy);
 }
@@ -167,9 +157,9 @@
 .type-body-lg {
   word-break: keep-all;
   font-size: var(--type-body-lg-size);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   line-height: 1.55;
-  letter-spacing: -0.03em;
+  letter-spacing: 0em;
 }
 
 .type-body,
@@ -193,14 +183,14 @@
 
 .type-label {
   font-size: var(--type-label-size);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   line-height: var(--site-leading-control);
   letter-spacing: var(--site-tracking-copy);
 }
 
 .type-nav {
   font-size: var(--type-nav-size);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   line-height: var(--site-leading-control);
   letter-spacing: var(--site-tracking-copy);
 }
@@ -212,32 +202,11 @@
   letter-spacing: var(--site-tracking-meta);
 }
 
+/* Public page titles are 26px on phones and 34px from tablet up (sheet ①). */
 @media (min-width: 768px) {
   :root {
-    --site-home-section-title-size: var(--site-type-32);
-    --site-tracking-title: -0.05em;
-    --type-subsection-title-size: var(--site-type-20);
-    --type-price-size: var(--site-type-44);
-    --type-price-compact-size: var(--site-type-32);
-  }
-}
-
-@media (min-width: 1024px) {
-  :root {
-    --type-display-size: var(--site-type-32);
-    --type-page-description-size: var(--site-type-20);
-    --type-section-title-size: var(--site-type-28);
-    --site-home-section-title-size: var(--site-type-36);
-    --type-subsection-title-size: var(--site-type-24);
-    --type-body-lg-size: var(--site-type-20);
-    --type-label-size: var(--site-type-14);
-    --type-nav-size: var(--site-type-16);
-    --type-control-size: var(--site-type-14);
-    --type-primary-control-size: var(--site-type-16);
-    --type-metric-size: var(--site-type-32);
-    --type-caption-size: var(--site-type-14);
-    --type-footnote-size: var(--site-type-14);
-    --type-card-detail-size: var(--site-type-14);
+    --type-page-title-size: var(--site-type-34);
+    --site-home-section-title-size: var(--site-type-34);
   }
 }
 
@@ -245,13 +214,13 @@
 .type-footnote, .site-footnote { font-size: var(--type-footnote-size); font-weight: var(--font-weight-regular); line-height: 1.5; letter-spacing: var(--site-tracking-meta); overflow-wrap: anywhere; }
 
 /* Compact information cards opt into these roles; full-page sections do not shrink. */
-.type-card-title { font-size: var(--type-card-title-size); font-weight: var(--font-weight-medium); line-height: 1.4; letter-spacing: var(--site-tracking-copy); word-break: keep-all; }
+.type-card-title { font-size: var(--type-card-title-size); font-weight: var(--font-weight-semibold); line-height: 1.4; letter-spacing: var(--site-tracking-copy); word-break: keep-all; }
 .type-card-body { font-size: var(--type-card-body-size); font-weight: var(--font-weight-regular); line-height: var(--site-leading-reading-support); word-break: keep-all; letter-spacing: var(--site-tracking-reading); }
 .type-card-detail { font-size: var(--type-card-detail-size); font-weight: var(--font-weight-regular); line-height: var(--site-leading-meta); overflow-wrap: anywhere; letter-spacing: var(--site-tracking-meta); }
 
 .type-plan-title { font-size: var(--type-plan-title-size); font-weight: var(--font-weight-semibold); line-height: 1.4; letter-spacing: var(--site-tracking-copy); word-break: keep-all; }
 .type-menu-title { font-size: var(--type-menu-title-size); font-weight: var(--font-weight-semibold); line-height: var(--site-leading-control); letter-spacing: var(--site-tracking-copy); }
-.type-menu-nav { font-size: var(--type-menu-nav-size); font-weight: var(--font-weight-medium); line-height: var(--site-leading-control); letter-spacing: var(--site-tracking-copy); }
+.type-menu-nav { font-size: var(--type-menu-nav-size); font-weight: var(--font-weight-regular); line-height: var(--site-leading-control); letter-spacing: var(--site-tracking-copy); }
 .type-control { font-size: var(--type-control-size); font-weight: var(--font-weight-semibold); line-height: var(--site-leading-control); letter-spacing: var(--site-tracking-copy); }
 .type-price { font-size: var(--type-price-size); font-weight: var(--site-weight-price); line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: var(--site-tracking-copy); }
 .type-price-compact { font-size: var(--type-price-compact-size); font-weight: var(--site-weight-price); line-height: 1.25; font-variant-numeric: tabular-nums; letter-spacing: var(--site-tracking-copy); }
@@ -276,7 +245,4 @@
 }
 @media (min-width: 1024px) {
   :root { --site-home-hero-title-size: 3.5rem; }
-}
-@media (min-width: 1600px) {
-  :root { --site-home-hero-title-size: clamp(3.5rem, calc(2.8rem + .7vw), 3.9375rem); }
 }

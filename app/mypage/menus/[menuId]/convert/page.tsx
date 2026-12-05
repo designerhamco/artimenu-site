@@ -191,7 +191,7 @@ export default async function ConvertPersonalTrialPage({ params }: PageProps) {
       <OfficialSiteNavbar />
       <main className="site-management-scope site-gutter site-page-spacing-compact min-h-screen bg-white text-zinc-950">
         <div className="mx-auto w-full max-w-[var(--site-content-width)]">
-          <SitePageHeader title="월 구독 전환" align="start" descriptionPurpose="content"
+          <SitePageHeader title="월 구독 전환" descriptionPurpose="content"
             description="새 메뉴판을 만들지 않고, 기존 개인 체험 메뉴판을 그대로 이어서 월 구독으로 전환합니다."
             breadcrumbs={[{ label: "마이페이지", href: "/mypage" }, { label: "내 메뉴판", href: "/mypage?tab=menus" }, { label: "월 구독 전환" }]}
             actions={<Link href="/mypage" className="site-button site-button-secondary">마이페이지로 돌아가기</Link>} />

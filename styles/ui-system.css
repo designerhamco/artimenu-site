@@ -886,7 +886,7 @@ textarea.site-field,
   font-size: var(--type-dialog-title-size);
   font-weight: var(--font-weight-strong);
   line-height: 1.4;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 .site-dialog [data-slot="dialog-header"][data-close-button] { padding-inline-end: var(--ui-control-height-md); }
 
@@ -2054,7 +2054,6 @@ svg.site-edit-icon {
 
 /* Large-search reading sizes are independent from the approved capsule shape. */
 .site-field.site-input-group[data-field-size="search"], input[data-field-size="search"] { font-size: var(--site-type-16); }
-@media (min-width: 768px) { .site-field.site-input-group[data-field-size="search"], input[data-field-size="search"] { font-size: var(--site-type-18); } }
 
 /* Dedicated search keeps its approved capsule, including clear and submit actions. */
 .site-field.site-input-group.site-search-field { --ui-search-action-size: var(--ui-control-height-compact); border-radius: var(--ui-radius-field); }
