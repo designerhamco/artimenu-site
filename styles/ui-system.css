@@ -1559,6 +1559,8 @@ textarea.site-field[data-field-size="lg"], textarea[data-field-size="lg"] { min-
   overflow: hidden;
 }
 .site-floor-object[data-order-table-card][data-checked="true"] { outline: 2px solid var(--ui-text); outline-offset: -2px; }
+/* Sheet ⑦: a card whose latest order is still new gets a 4px orange edge on the left. */
+.site-floor-canvas > .site-floor-object[data-order-table-card][data-order-new]:not([data-disabled="true"]) { box-shadow: inset 4px 0 0 var(--ui-state-attention), inset 0 0 0 1px var(--ui-border); }
 /* Sheet ⑦ (2026-12-05): order cards are white with a 1px gray edge and a line above the action row; an off table is a gray face. Geometry, content and actions unchanged. */
 .site-floor-canvas > .site-floor-object[data-point-kind][data-order-table-card] { border: 0; background: var(--ui-surface); box-shadow: inset 0 0 0 1px var(--ui-border); }
 .site-floor-canvas > .site-floor-object[data-order-table-card][data-disabled="true"] { background: var(--ui-surface-muted); box-shadow: none; }
@@ -1691,6 +1693,19 @@ svg.site-edit-icon {
 .site-floor-room-tabs { display: grid; min-width: 0; }
 .site-floor-room-tabs > .site-document-tabs-header { z-index: 1; }
 .site-floor-room-tabs [data-room-tabs-surface] { border-block-start: 0; border-start-start-radius: 0; border-start-end-radius: 0; }
+/* Sheet ⑦ room tabs (2026-12-06): separate square boxes 8px apart — the + box, white rooms with a 1px line and the chosen
+ * room filled black — over one gray rule; the working surface below keeps its own top line. */
+.site-floor-room-tabs .site-document-tabs-header[data-action-placement="start"] { --site-document-tab-height: 2.5rem; --site-tab-font: var(--site-type-14); }
+.site-floor-room-tabs .site-document-tabs-bar { gap: .5rem; padding-block-end: .75rem; border-block-end: 1px solid var(--ui-border); }
+.site-floor-room-tabs .site-document-tabs { gap: .5rem; margin: 0; --site-tab-font: var(--site-type-14); }
+.site-floor-room-tabs .site-document-tab-item, .site-floor-room-tabs .site-document-tabs-header[data-action-placement="start"] .site-document-tab-item:not(:has(> [data-state="active"])) { margin: 0; border: 1px solid var(--ui-border); border-radius: 0; background: var(--ui-surface); color: var(--ui-text); }
+.site-floor-room-tabs .site-document-tab-item + .site-document-tab-item { margin-inline-start: 0; }
+.site-floor-room-tabs .site-document-tab-item:has(> [data-state="active"]) { border-color: var(--ui-text); background: var(--ui-text); color: #ffffff; }
+.site-floor-room-tabs .site-document-tab-item:not(:has(> [data-state="active"])):has(> .site-document-tab:hover:not(:disabled)) { background: var(--ui-surface-muted); }
+.site-floor-room-tabs .site-document-tabs-bar > :is(.site-button-icon, .site-document-tab-action) { border: 1px solid var(--ui-border); border-radius: 0; margin: 0; background: var(--ui-surface); }
+.site-floor-room-tabs .site-document-tab:is(:focus-visible, [data-ui-state="focus"]) { outline-offset: 2px; }
+.site-floor-room-tabs > .site-document-panel, .site-floor-room-tabs [role="tabpanel"] { margin-block-start: 1rem; }
+.site-floor-room-tabs [data-room-tabs-surface] { border-block-start: 1px solid var(--ui-border); }
 [data-floor-room-management] > :is(.site-floor-workspace-tools, .site-floor-workspace-footer) {
   padding: var(--site-panel-inset-compact);
   gap: var(--site-space-copy);

@@ -308,7 +308,7 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
                   return (
                     <FloorPlanObject key={point.id} rect={placement} label={point.label} disabled={disabled}
                       selected={selected} data-checked={checked || undefined} data-order-settlement={groupNumber || undefined}
-                      data-order-table-card pointKind={point.kind ?? "table"}>
+                      data-order-table-card data-order-new={representative?.orderStatus === "received" || undefined} pointKind={point.kind ?? "table"}>
                       <button type="button" className="site-order-table-card-select" disabled={disabled}
                         aria-label={`${point.label} 개별 선택`} aria-pressed={selected} onClick={() => selectSingle(point.id)} />
                       <div className="site-order-table-card-choice">

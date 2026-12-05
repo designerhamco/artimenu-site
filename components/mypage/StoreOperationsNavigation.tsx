@@ -7,7 +7,7 @@ export default function StoreOperationsNavigation({ activeKey, account, selector
   selector?: ReactNode;
   children: ReactNode;
 }) {
-  return <aside className="site-account-sidebar site-operations-sidebar">
+  return <aside className="site-account-sidebar site-operations-sidebar" data-sidebar-style="panel">
     {account ? <div className="site-operations-account">{account}</div> : null}
     <div className="site-operations-navigation">
       {selector}
