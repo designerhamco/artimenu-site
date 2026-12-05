@@ -1,14 +1,15 @@
 /*
- * Shared footer (2026-12-05, Footer canvas 2): the quietest surface of the site. A light gray band that runs to the
- * left, right and bottom edges of the screen, with small muted copy. Only the content follows the site container.
+ * Shared footer (design standard ⑬, 2026-12-05): white, opened by one 1px black line across the screen, with
+ * small muted copy. Only the content follows the site container.
  */
 .footer {
-  --footer-surface: #eef0f2;
-  --footer-strong: #15181e;
-  --footer-ink: #33373e;
-  --footer-muted: #636973;
-  --footer-divider: #dfe2e6;
+  --footer-surface: #ffffff;
+  --footer-strong: #000000;
+  --footer-ink: #333333;
+  --footer-muted: #707070;
+  --footer-divider: #e2e2e2;
   scroll-margin-top: calc(var(--site-header-height) + var(--site-space-block));
+  border-top: 1px solid var(--footer-strong);
   background: var(--footer-surface);
   color: var(--footer-muted);
 }
@@ -44,7 +45,7 @@
 .business { display: grid; gap: var(--site-space-copy); color: var(--footer-muted); font-size: var(--type-body-sm-size); line-height: 1.6; }
 .business dl { display: flex; flex-wrap: wrap; gap: .25rem 0; font-size: var(--type-caption-size); }
 .business dl > div { display: inline-flex; align-items: baseline; gap: .375rem; min-width: 0; white-space: nowrap; }
-.business dl > div:not(:last-child)::after { content: ""; align-self: center; width: 1px; height: .625rem; margin-inline: .75rem; background: #cfd3d9; }
+.business dl > div:not(:last-child)::after { content: ""; align-self: center; width: 1px; height: .625rem; margin-inline: .75rem; background: var(--footer-divider); }
 .business dt { font-weight: 500; }
 .business dd { min-width: 0; }
 .address { min-width: 0; }
@@ -73,8 +74,8 @@
   gap: var(--ui-control-gap);
   min-height: var(--ui-control-height-compact);
   padding-inline: .75rem .625rem;
-  border: 1px solid #cfd3d9;
-  border-radius: .5rem;
+  border: 1px solid var(--footer-divider);
+  border-radius: 0;
   background: transparent;
   color: var(--footer-muted);
   font-size: var(--type-caption-size);

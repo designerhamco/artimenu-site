@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { signOutAction } from "@/app/auth/actions";
-import { Badge } from "@/app/components/ui/badge";
 import { Button } from "@/app/components/ui/button";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import ProfileAvatar from "@/components/account/ProfileAvatar";
@@ -59,7 +58,7 @@ export function MypageAccountCard({ userId, avatarUrl, name, email, role, aiCred
         <div className="site-stack-detail">
           <div className="site-action-row">
             <strong className="type-menu-title">{name}</strong>
-            {role ? <Badge>{role}</Badge> : null}
+            {role ? <span className="site-mypage-account-role">{role}</span> : null}
           </div>
           {email ? <span className="type-body-sm site-copy-muted">{email}</span> : null}
         </div>
