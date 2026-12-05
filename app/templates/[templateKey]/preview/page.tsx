@@ -7,6 +7,8 @@ import { menuAppearancePreview } from "@/lib/menu-appearance";
 import { applyPreviewDesign, previewDesignDefaults } from "@/lib/menu-preview-design";
 import MenuPageRenderer from "@/components/menu/MenuPageRenderer";
 import MenuPreviewDeviceFrame from "@/components/menu/MenuPreviewDeviceFrame";
+import { isDisplayCheckoutQaEnabled } from "@/lib/display-checkout-qa";
+import { getPublicTemplateDetail, getTemplateDetailHref, getTemplateDetailInfo } from "@/lib/template-details";
 import PreviewFullscreenControl from "@/components/menu/PreviewFullscreenControl";
 import MobilePreviewEntryNotice from "@/components/menu/MobilePreviewEntryNotice";
 import previewDisplayStyles from "@/components/menu/template-preview-display.module.css";
@@ -1076,6 +1078,15 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   };
 }
 
+/** Sheet ⑪ toolbar identity: the detail page's own name, back link and start link (unchanged gating). */
+function previewToolbarIdentity(routeKey: string) {
+  const template = getPublicTemplateDetail(routeKey);
+  if (!template) return undefined;
+  const info = getTemplateDetailInfo(template);
+  const checkoutEnabled = !info.display || isDisplayCheckoutQaEnabled();
+  return { title: template.name, kicker: info.serviceLabel, backHref: getTemplateDetailHref(template.key), startHref: info.selectable && checkoutEnabled ? info.startHref : undefined };
+}
+
 export default async function TemplatePreviewPage({ params, searchParams }: PageProps) {
   const { templateKey: routeTemplateKey } = await params;
   const templateKey = resolveTemplatePreviewRouteKey(routeTemplateKey);
@@ -1165,7 +1176,8 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
   if (!isActualView && (usesDevicePreviewFrame || templateKey === "display_menu_a")) {
     return <><MenuPreviewDeviceFrame device={device} orientation={orientation} templateKey={templateKey} query={resolvedSearchParams}
       displayPages={templateKey === "display_menu_a" ? sortMenuPages(data.pages.filter(page => page.visible)).map(page => ({ id: page.id, title: page.title, split: normalizeMenuPageDisplaySettings(page.display_settings).menuLayoutType === "split_image_menu" })) : undefined}
-      previewDesignDefaults={designDefaults} previewDisplayOptions={getTemplatePreviewOptions(localizedData, resolvedSearchParams)} previewDisplayDefaults={getTemplatePreviewOptions(localizedData, {})} />{templateKey !== "display_menu_a" ? <MobilePreviewEntryNotice /> : null}</>;
+      previewDesignDefaults={designDefaults} previewDisplayOptions={getTemplatePreviewOptions(localizedData, resolvedSearchParams)} previewDisplayDefaults={getTemplatePreviewOptions(localizedData, {})}
+      toolbarIdentity={previewToolbarIdentity(templateKey)} />{templateKey !== "display_menu_a" ? <MobilePreviewEntryNotice /> : null}</>;
   }
   if (templateKey === "cafe_real_matcha_paged_test") applyPagedMatchaFixture(data, getFirstParam(resolvedSearchParams.pageTest));
   const requestedRenderMode = Array.isArray(resolvedSearchParams.renderMode)

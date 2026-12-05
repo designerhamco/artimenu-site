@@ -25,7 +25,7 @@
   border-radius: 0;
   padding: 0;
   background: white;
-  color: #15181e;
+  color: var(--ui-text);
   box-shadow: 0 18px 60px #0003;
 }
 .dialog::backdrop { background: rgb(0 0 0 / 40%); backdrop-filter: blur(1px); }

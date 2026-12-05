@@ -110,6 +110,9 @@ type DesignEditor = {
   saved?: boolean;
 };
 
+/** Sheet ⑪ preview toolbar (2026-12-06): "‹ name · service" back to the detail page, and its existing start link. */
+export type PreviewToolbarIdentity = { title: string; kicker?: string; backHref: string; startHref?: string };
+
 function DesignEditorSaveButton({ disabled, tabIndex }: { disabled: boolean; tabIndex?: number }) {
   const { pending } = useFormStatus();
   return <button type="submit" className="site-preview-control" data-design-editor-save-action="" tabIndex={tabIndex} disabled={disabled || pending} aria-busy={pending || undefined}>
@@ -122,9 +125,9 @@ function designEditorHref(backHref: string, draft?: string) {
 }
 
 export default function MenuPreviewDeviceFrame(
-  props: MenuPreviewDeviceFrameProps & { supportsCallPreview?: boolean; supportsLayoutPreview?: boolean; previewDisplayOptions?: DefaultDesignOptions; previewDisplayDefaults?: DefaultDesignOptions; previewDesignDefaults?: PreviewDesignDefaults; savedPatternBandsAvailable?: boolean; displayPages?: DisplayPreviewPage[]; designEditor?: DesignEditor },
+  props: MenuPreviewDeviceFrameProps & { supportsCallPreview?: boolean; supportsLayoutPreview?: boolean; previewDisplayOptions?: DefaultDesignOptions; previewDisplayDefaults?: DefaultDesignOptions; previewDesignDefaults?: PreviewDesignDefaults; savedPatternBandsAvailable?: boolean; displayPages?: DisplayPreviewPage[]; designEditor?: DesignEditor; toolbarIdentity?: PreviewToolbarIdentity },
 ) {
-  const { device, query, designEditor } = props;
+  const { device, query, designEditor, toolbarIdentity } = props;
   const isTemplatePreview = typeof props.templateKey === "string";
   const templateKey = props.templateKey ?? props.menuTemplateKey;
   const isDisplayPreview = isTemplatePreview && templateKey === "display_menu_a";
@@ -374,6 +377,14 @@ export default function MenuPreviewDeviceFrame(
               showToolbar ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
           >
+            {toolbarIdentity ? (
+              <Link href={toolbarIdentity.backHref} className={`${styles.identity} site-preview-control`} data-preview-identity=""
+                tabIndex={showToolbar ? undefined : -1} aria-label={`${toolbarIdentity.title} 상세로 돌아가기`}>
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                <span className={styles.identityTitle}>{toolbarIdentity.title}</span>
+                {toolbarIdentity.kicker ? <span className={styles.identityKicker}>{toolbarIdentity.kicker}</span> : null}
+              </Link>
+            ) : null}
             {designEditor && (
               <Link href={designEditorHref(designEditor.backHref, designEditor.returnDraft)} className="site-preview-control"
                 tabIndex={showToolbar ? undefined : -1} onClick={event => {
@@ -393,7 +404,7 @@ export default function MenuPreviewDeviceFrame(
               aria-label="미리보기 기기 선택"
               className={`${styles.deviceNav} site-preview-control-group`}
             >
-              <div className={styles.deviceChoices}>
+              <div className={styles.deviceChoices} data-preview-device-choices="">
                 {MENU_PREVIEW_DEVICE_ORDER.map((candidate) => {
                   const candidateFrame = MENU_PREVIEW_DEVICES[candidate];
                   const isSelected = candidate === device;
@@ -428,7 +439,7 @@ export default function MenuPreviewDeviceFrame(
                   })}
                   scroll={false}
                   tabIndex={showToolbar ? undefined : -1}
-                  className="site-icon-control site-preview-control site-preview-control-icon" data-icon-appearance="bare"
+                  className="site-icon-control site-preview-control site-preview-control-icon" data-icon-appearance="framed"
                 >
                   <PreviewOrientationIcon />
                 </Link>
@@ -477,6 +488,10 @@ export default function MenuPreviewDeviceFrame(
               </form>
             )}
             <PreviewActualView href={detachedUrl} tabIndex={showToolbar ? undefined : -1} />
+            {toolbarIdentity?.startHref ? (
+              <Link href={toolbarIdentity.startHref} className="site-preview-control" data-preview-start=""
+                tabIndex={showToolbar ? undefined : -1}>이 템플릿으로 시작</Link>
+            ) : null}
             {isDisplayPreview ? <DisplayPreviewGuide tabIndex={showToolbar ? undefined : -1} /> : null}
           </div>
           <button

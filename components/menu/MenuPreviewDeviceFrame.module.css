@@ -59,3 +59,11 @@
 .toolbar.toolbar[data-toolbar-open="true"] .toolbarContent .deviceNav { flex: 0 1 auto; }
 .toolbar.toolbar[data-toolbar-open="true"] :global([data-preview-detached-link]) { margin-inline-start: auto; border-color: var(--ui-text); background: var(--ui-surface); }
 .toolbar.toolbar[data-toolbar-open="false"] { padding: .5rem; border: 1px solid var(--ui-border); border-top: 0; }
+
+/* Sheet ⑪ (2026-12-06): "‹ name · service" at the left edge, then the boxed device segment. */
+.identity { gap: .25rem; max-width: 16rem; padding-inline: .25rem .75rem; }
+.identityTitle { overflow: hidden; text-overflow: ellipsis; }
+.identityKicker { margin-inline-start: .375rem; color: var(--ui-text-subtle); font-weight: 400; }
+.deviceChoices { gap: 0; border: 1px solid var(--ui-border); }
+.toolbar.toolbar .deviceNav { gap: .5rem; border: 0; background: transparent; }
+@media (max-width: 639px) { .identityKicker { display: none; } .identity { max-width: 10rem; } }
