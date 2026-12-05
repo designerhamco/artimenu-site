@@ -24,7 +24,6 @@
 | 아티메뉴 미리보기 보기옵션 | [template-preview-display-options.md](template-preview-display-options.md) | 기능/디자인 탭, 스타터 기본값과 임시 선택 범위 |
 | 아티메뉴 스타터 문구·번역 수정 기준 | [starter-translations-qa.md](starter-translations-qa.md) | 네 언어 동시 수정과 미리보기/신규 구매 데이터 일치 |
 | 아티메뉴 메뉴판 렌더러 구조 | [menu-template-architecture.md](menu-template-architecture.md) | 공통 모듈과 구조/서비스별 렌더러의 역할 |
-| 아티메뉴 공식 사이트 디자인 시스템 | [site-design-system.md](site-design-system.md) | 사이트·마이페이지·편집기·미리보기 도구의 UI. 고객 메뉴판 자체와 별도 |
 | 아티메뉴 약관·개인정보·동의 검토 현황 | [legal-policy-review.md](legal-policy-review.md) | 공개 원문 위치, 관련 검토/운영 문서, 미완료 확인 사항 |
 | 아티메뉴 주문·호출 서비스 규칙 | [order-call-product-contract.md](order-call-product-contract.md) | 접수·테이블·운영 권한 경계와 과거 계약의 구분 |
 | 아티메뉴 AI 크레딧 지급 정책 | [ai-credit-policy.md](ai-credit-policy.md) | 첫 메뉴 생성 시 지급 및 기존 크레딧 보존 |

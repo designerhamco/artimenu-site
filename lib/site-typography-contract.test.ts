@@ -155,21 +155,6 @@ test("인증 화면은 제목만 허용하며 계정 보조 링크는 기존 읽
   assert.match(signInSource, /className="type-body-sm[^"]*"[\s\S]*?계정이 없나요\?/);
 });
 
-test("디자인 시스템은 글자 역할 이름과 화면 예시를 같은 계약으로 설명한다", () => {
-  const gallerySource = readFileSync(join(componentsRoot, "design-system/SiteComponentGallery.tsx"), "utf8");
-  const foundationsSource = readFileSync(join(componentsRoot, "design-system/DesignFoundations.tsx"), "utf8");
-  const emphasizedBody = SITE_TYPE_ROLES.find((role) => role.key === "body-lg");
-  const pageDescription = SITE_TYPE_ROLES.find((role) => role.key === "page-description");
-
-  assert.equal(emphasizedBody?.label, "강조 본문");
-  assert.equal(pageDescription?.label, "페이지 설명");
-  assert.match(gallerySource, /<SitePageHeader[^>]*description="디자인 기준과 실제 사이트/);
-  assert.match(foundationsSource, /type-page-description[^>]*>페이지 제목 바로 아래에 필요한 소개 문장/);
-  assert.match(foundationsSource, /type-body-lg[^>]*>섹션의 짧은 소개 문장/);
-  assert.match(typographySource, /\.type-body,\s*\n\.site-body\s*\{/);
-  assert.doesNotMatch(typographySource, /\.type-body-lg,\s*\n\.site-body\s*\{/);
-});
-
 test("일반 페이지는 공통 제목을 쓰며 필요한 설명만 같은 읽기 역할을 쓴다", () => {
   const pageDescriptionFiles = [
     "sign-in/page.tsx",
@@ -470,9 +455,6 @@ test("global wide tokens match the policy displayed in both library views", () =
       const actual = Math.min(maximum*16, Math.max(minimum*16,fixed*16+fluid*width/100));
       assert.ok(Math.abs(actual-base*getSiteWideTypeScale(width))<.0001,`${base}px at ${width}`);
     }
-  }
-  for (const path of ["DesignFoundations.tsx","SiteComponentGallery.tsx"]) {
-    assert.match(readFileSync(join(componentsRoot,"design-system",path),"utf8"),/<WideScreenRules /);
   }
 });
 

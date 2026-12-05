@@ -45,19 +45,13 @@ test("표의 문서 치수는 공통 토큰과 일치하고 행은 내용에 맞
   assert.doesNotMatch(css, /data-column="(?:kind|name|connection|status|actions)"/);
 });
 
-test("테이블·키오스크 관리에는 배치도만 있고 라이브러리는 공통 표 예시를 제공한다", () => {
+test("테이블·키오스크 관리에는 배치도만 있고 목록 보기 도구를 쓰지 않는다", () => {
   const manager = read("../app/mypage/menus/[menuId]/tables/MenuTableManager.tsx");
-  const examples = read("../components/design-system/ManagementTableExamples.tsx");
   assert.doesNotMatch(manager, /ViewStyleSelect|OrderPointTableRow|renderList/);
   assert.match(manager, /<FloorPlanEditor requireEdit layoutLock=/);
   assert.match(manager, /<FloorPlanEditor[\s\S]*<section[^>]*archived-title[\s\S]*<EditableList label="보관된 테이블·키오스크 목록"/);
   assert.doesNotMatch(manager, /pointTools=|DialogTrigger/);
-  assert.match(examples, /columns=\{\["compact", "text", "detail", "control", "actions"\]\}/);
   assert.match(read("../app/components/ui/view-style-select.tsx"), /<SelectTrigger[^>]*aria-label=\{label\}/);
-  assert.match(examples, /SITE_TABLE_RULES.map/);
-  assert.match(examples, /align="end"/);
-  assert.match(examples, /loading=\{index === 2\}/);
-  assert.match(read("../components/design-system/SiteComponentGallery.tsx"), /<ManagementTableExamples \/>/);
 });
 
 
