@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
-import { ArrowUpRight } from "@/app/components/ui/site-arrow";
 import { AmNotice, amButtonClass } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
+import { AmTermsList } from "@/components/renewal/AmTerms";
 import { AmBalance, AmKv, AmOption, AmPill, AmPoints, AmSectionTitle, AmStat } from "@/components/renewal/account";
 import * as PortOne from "@portone/browser-sdk/v2";
 import { ContentPanel } from "@/app/components/ui/content-panel";
@@ -15,14 +15,14 @@ import InfoTooltip from "@/components/ui/InfoTooltip";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import { formatKoreanDateTime } from "@/lib/korean-date-time";
 import { ALIMTALK_TOPUP_AMOUNTS, ALIMTALK_ENTRY_LABELS, ALIMTALK_REFUND_LABELS, type AlimtalkWalletAction, type AlimtalkWalletInput, type AlimtalkWalletView } from "@/lib/alimtalk-wallet";
-import { ALIMTALK_BILLING_TERMS_VERSION, ALIMTALK_BILLING_TERMS } from "@/lib/alimtalk-billing-policy";
+import { ALIMTALK_BILLING_TERMS_VERSION, ALIMTALK_BILLING_TERMS, ALIMTALK_BILLING_TERMS_TITLE } from "@/lib/alimtalk-billing-policy";
 
 const won = (amount: number) => `${amount.toLocaleString("ko-KR")}원`;
 export default function AlimtalkWalletSettings({ initial, action, menuId,allowCheckout=true, appearance }: { initial: AlimtalkWalletView; action?: AlimtalkWalletAction; menuId: string;allowCheckout?:boolean; /** 마이페이지 구독/결제 (2026-12-04 renewal). Same state and actions, renewal markup. */ appearance?: "renewal" }) {
   const [wallet, setWallet] = useState(initial), [busy, start] = useTransition();
   const [amount, setAmount] = useState<number>(10000), [error, setError] = useState<string>();
   const [notice, setNotice] = useState<{ text: string; event: number }>();
-  const [checkoutOpen,setCheckoutOpen] = useState(false), [agreed,setAgreed] = useState(false);
+  const [checkoutOpen,setCheckoutOpen] = useState(false), [agreed,setAgreed] = useState(false), [guideOpen,setGuideOpen] = useState(false);
   const [refundQuote,setRefundQuote] = useState<{id:string;amount:number}>();
   const activeRefund = wallet.refunds?.find(row=>["requested","processing","review"].includes(row.state));
   const returnedPayment = useRef(false), pendingCheckout = useRef(false);
@@ -99,7 +99,7 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
             <button type="button" className="am-text-link" disabled={refundDisabled} onClick={()=>{setError(undefined);setRefundQuote({id:crypto.randomUUID(),amount:wallet.balance});}}>잔액 환불 신청</button>
             <InfoTooltip label="충전금 환불 안내"><p>미사용 유상 잔액 전체를 수수료 없이 원래 결제수단으로 환불 신청할 수 있습니다. 결과 확인 중인 발송은 먼저 정산해야 하며, 진행 중인 환불 신청이나 결제 확인 문제가 있으면 새 신청을 받지 않습니다.</p></InfoTooltip>
           </span>
-          <a href="/policies/alimtalk" className="am-text-link" data-tone="muted" target="_blank" rel="noopener noreferrer">충전·환불 안내<ArrowUpRight aria-hidden="true" /><span className="sr-only"> (새 창)</span></a>
+          <button type="button" className="am-text-link" data-tone="muted" aria-haspopup="dialog" onClick={()=>setGuideOpen(true)}>충전·환불 안내</button>
         </div>
       </section>
 
@@ -148,6 +148,11 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
         <AmPoints>{ALIMTALK_BILLING_TERMS.slice(1).map(text=><li key={text}>{text}</li>)}</AmPoints>
         <label className="am-agree"><input type="checkbox" checked={agreed} disabled={busy} onChange={event=>setAgreed(event.target.checked)} /><span>요금과 충전·환불 조건을 확인했습니다.</span></label>
         {error && <AmNotice tone="error" role="alert">{error}</AmNotice>}
+      </AmDialog>
+      <AmDialog open={guideOpen} onOpenChange={setGuideOpen} size="lg" title={ALIMTALK_BILLING_TERMS_TITLE} subtitle={`2026년 11월 25일 기준 · ${ALIMTALK_BILLING_TERMS.length}개 항목`}
+        footer={<><a href="/mypage/inquiries" className={amButtonClass()}>고객지원 문의</a>
+          <button type="button" className={amButtonClass({ variant: "primary" })} onClick={()=>setGuideOpen(false)}>확인</button></>}>
+        <AmTermsList items={ALIMTALK_BILLING_TERMS} />
       </AmDialog>
       <AmDialog open={Boolean(refundQuote)} onOpenChange={open=>{if(!open)setRefundQuote(undefined);}} busy={busy} size="sm" title="미사용 잔액 환불 신청" subtitle="이 계정의 모든 메뉴판에서 함께 쓰는 미사용 잔액 전체를 환불 신청합니다."
         footer={<><button type="button" className={amButtonClass()} disabled={busy} onClick={()=>setRefundQuote(undefined)}>돌아가기</button>

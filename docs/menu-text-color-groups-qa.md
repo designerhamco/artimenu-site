@@ -9,7 +9,7 @@ The catalog preview and menu editor share saved `design.textColors`. Basic keeps
 | 카테고리명 | Category headings and ornaments; Basic also owns category descriptions and separate price-option labels |
 | 페이지 제목 (Dining) | Body-page titles and Order/Call accent |
 | 메뉴 기본정보 (Basic) | Product/featured name, selling price and price explanation |
-| 상품명 (Dining) | Item names and course/item add icons |
+| 상품명 (Dining) | Item names |
 | 가격 (Dining) | Course/menu/option prices |
 | 메뉴 설명 (Basic) | Secondary names and product descriptions |
 | 페이지·카테고리·메뉴 설명 (Dining) | Page/category/product descriptions, secondary names and course price notes |

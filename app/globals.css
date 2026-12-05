@@ -6074,7 +6074,7 @@ video {
 .cafe-a-typography[data-menu-text-colors~="supporting"] :is(.cafe-a-menu-meta:not([data-cafe-a-reference-copy]), .cafe-a-menu-description, .cafe-a-description-text, .cafe-a-price-note, [data-cafe-a-widget-title], [data-cafe-a-widget-body], .aube-table-course-description, .aube-table-course-price-description, .aube-table-item-secondary, .aube-table-item-description, .aube-table-cover-description):where(:not([data-cafe-a-category-description]):not(.aube-table-course-description):not(.cafe-a-time-sale-time-text)) {
   color: var(--menu-role-supporting-color) !important;
 }
-.cafe-a-typography[data-menu-text-colors~="price"] :is(.cafe-a-menu-price, .cafe-a-featured-price, .cafe-a-price-label, .cafe-a-time-sale-price, .aube-table-item-price, .aube-table-course-price) {
+.cafe-a-typography[data-menu-text-colors~="price"] :is(.cafe-a-menu-price, .cafe-a-featured-price, .cafe-a-price-label, .cafe-a-time-sale-price, .aube-table-item-price, .aube-table-course-price, .aube-table-root [data-menu-order-add]) {
   color: var(--menu-role-price-color) !important;
 }
 

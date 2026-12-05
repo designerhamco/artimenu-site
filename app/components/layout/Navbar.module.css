@@ -9,8 +9,6 @@
   transition: background-color 240ms ease, color 240ms ease;
 }
 .shell[data-scrolled="true"] { background: var(--ui-surface); }
-/* Quiet header (2026-12-05): once the page moves, a hairline separates it from the content. */
-.shell[data-scrolled="true"]:not([data-home-hero="true"], [data-home-basic-approach="true"]) { box-shadow: 0 1px 0 #eceef1; }
 .shell[data-header-surface="dark"][data-scrolled="false"] {
   color: #fff;
   --site-header-link-hover: rgb(255 255 255 / 75%);
