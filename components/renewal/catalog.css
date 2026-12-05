@@ -1,13 +1,16 @@
-/* Template catalog controls (AmCatalog). Values from the TplPage / TplPageMobile canvas. */
+/* Template catalog controls (AmCatalog). Layout from the TplPage / TplPageMobile canvas, look from design standard ⑪ (2026-12-05). */
 .am.am-catalog { display: grid; gap: 32px; margin-bottom: 24px; min-width: 0; background: transparent; letter-spacing: -0.01em; word-break: keep-all; }
 .am .am-catalog-lead { margin: -8px 0 0; color: var(--am-muted); font-size: 17px; line-height: 1.55; text-align: center; }
 
 /* Service cards */
 .am .am-svc-wrap { display: grid; gap: 10px; min-width: 0; }
-.am .am-svc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.am .am-sv { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 20px 22px; border: 1px solid var(--am-field-line); border-radius: 0; background: #fff; color: var(--am-ink); font: inherit; text-align: left; cursor: pointer; }
-.am .am-sv:hover { border-color: var(--am-subtle); }
-.am .am-sv[aria-pressed="true"] { padding: 19px 21px; border: 2px solid var(--am-ink); }
+.am .am-svc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+.am .am-sv { position: relative; display: grid; align-content: start; gap: 6px; min-width: 0; padding: 20px 22px; border: 1px solid var(--am-field-line); border-radius: 0; background: #fff; color: var(--am-ink); font: inherit; text-align: left; cursor: pointer; }
+.am .am-sv + .am-sv { margin-left: -1px; }
+.am .am-sv:hover { z-index: 1; border-color: var(--am-subtle); }
+.am .am-sv[aria-pressed="true"] { z-index: 2; border-color: var(--am-ink); box-shadow: inset 0 0 0 1px var(--am-ink); }
+.am .am-sv-mark { position: absolute; top: -1px; right: -1px; display: grid; place-items: center; width: 24px; height: 24px; background: var(--am-ink); color: #fff; }
+.am .am-sv-mark > svg { width: 14px; height: 14px; }
 .am .am-sv:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
 .am .am-sv-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .am .am-sv-top > strong { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
@@ -16,11 +19,18 @@
 .am .am-sv-price { margin-top: 6px; color: var(--am-ink-2); font-size: 14px; }
 .am .am-sv-price > b { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .am .am-sv-price > del { margin-left: 6px; color: var(--am-faint); font-size: 13px; font-variant-numeric: tabular-nums; }
+.am .am-sv-price > i { margin-left: 6px; color: #ff4600; font-size: 13px; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Two classes: must beat `.am .am-kseg { display: inline-flex }` below. */
 .am .am-kseg.am-svc-seg { display: none; }
 
 /* Large segments: template kind (and the service on phones) */
 .am .am-kseg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 0; background: var(--am-line); }
+/* Template kind: underline tabs sitting on the tool row's bottom line (sheet ⑪). */
+.am .am-kind > .am-kseg { gap: 28px; padding: 0; background: transparent; }
+.am .am-kind > .am-kseg > button { height: 52px; padding: 0; margin-bottom: -1px; background: transparent; color: var(--am-muted); font-weight: 600; }
+.am .am-kind > .am-kseg > button[aria-pressed="true"] { background: transparent; color: var(--am-ink); box-shadow: inset 0 -2px 0 var(--am-ink); }
+.am .am-kind > .am-kseg > button[aria-pressed="true"] > b { color: var(--am-muted); }
+.am .am-kind > .am-kseg > button:focus-visible { outline-offset: -2px; }
 .am .am-kseg > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px; border: 0; border-radius: 0; background: transparent; color: var(--am-ink-3); font: inherit; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; cursor: pointer; }
 .am .am-kseg > button > b { color: var(--am-subtle); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .am .am-kseg > button:hover:not([aria-pressed="true"]) { color: var(--am-ink); }
@@ -28,23 +38,27 @@
 .am .am-kseg > button[aria-pressed="true"] > b { color: #999; }
 .am .am-kseg > button:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 1px; }
 .am .am-kind { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; min-width: 0; }
-.am .am-kind-caption { color: var(--am-muted); font-size: 15px; }
+.am .am-kind-caption { display: none; }
 
 /* Tool rows */
-.am .am-ctools { display: grid; gap: 14px; min-width: 0; padding-top: 8px; border-top: 1px solid var(--am-line); }
+.am .am-ctools { display: grid; gap: 16px; min-width: 0; }
+.am .am-ctools > .am-crow:first-child { align-items: flex-end; border-bottom: 1px solid var(--am-line); }
+.am .am-ctools > .am-crow:first-child > .am-crow-end { padding-bottom: 8px; }
 .am .am-crow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
 .am .am-crow-end, .am .am-cfilters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .am .am-cmobile { display: none; }
 
-.am .am-dd { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px 0 14px; border: 1px solid var(--am-field-line); border-radius: 0; background: #fff; color: var(--am-ink-2); font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.am .am-dd { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 14px; border: 1px solid var(--am-field-line); border-radius: 0; background: #fff; color: var(--am-ink-2); font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; }
 .am .am-dd:hover { border-color: var(--am-subtle); }
-.am .am-dd[data-active], .am .am-dd[data-state="open"] { border-color: var(--am-ink); color: var(--am-ink); }
-.am .am-dd[data-active] { font-weight: 600; }
+.am .am-dd[data-state="open"] { border-color: var(--am-ink); color: var(--am-ink); }
+.am .am-dd[data-active] { border-color: var(--am-ink); background: var(--am-ink); color: #fff; font-weight: 600; }
+.am .am-dd[data-active]:hover { border-color: var(--am-ink); }
 .am .am-dd > i { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 0; background: var(--am-ink); color: #fff; font-size: 11px; font-style: normal; font-weight: 600; }
+.am .am-dd[data-active] > i { background: #fff; color: var(--am-ink); }
 .am .am-dd > svg { flex: none; width: 16px; height: 16px; }
 .am .am-dd:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 1px; }
 
-.am .am-csearch { display: flex; align-items: center; gap: 8px; width: 260px; max-width: 100%; height: 40px; padding: 0 6px 0 12px; border: 1px solid var(--am-field-line); border-radius: 0; background: #fff; color: var(--am-subtle); }
+.am .am-csearch { display: flex; align-items: center; gap: 8px; width: 240px; max-width: 100%; height: 36px; padding: 0 6px 0 12px; border: 1px solid var(--am-field-line); border-radius: 0; background: #fff; color: var(--am-subtle); }
 .am .am-csearch:focus-within { border-color: var(--am-ink); }
 .am .am-csearch > svg { flex: none; width: 18px; height: 18px; }
 .am .am-csearch > input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: var(--am-ink); font: inherit; font-size: 14px; appearance: none; }
@@ -54,10 +68,10 @@
 .am .am-csearch > button:hover { background: var(--am-line-2); color: var(--am-ink); }
 .am .am-csearch > button > svg { width: 16px; height: 16px; }
 
-.am .am-cview { display: inline-flex; gap: 2px; padding: 3px; border-radius: 0; background: var(--am-line); }
-.am .am-cview > button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--am-muted); cursor: pointer; }
+.am .am-cview { display: inline-flex; gap: 0; padding: 0; border: 1px solid var(--am-line); border-radius: 0; background: #fff; }
+.am .am-cview > button { display: grid; place-items: center; width: 36px; height: 34px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--am-muted); cursor: pointer; }
 .am .am-cview > button > svg { width: 16px; height: 16px; }
-.am .am-cview > button[aria-pressed="true"] { background: #fff; color: var(--am-ink); box-shadow: 0 1px 2px rgb(21 24 30 / .08); }
+.am .am-cview > button[aria-pressed="true"] { background: var(--am-ink); color: #fff; }
 .am .am-cview > button:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 1px; }
 
 /* Result line */
@@ -89,19 +103,24 @@
   .am .am-svc-seg > button { height: 44px; padding: 0 6px; font-size: 15px; }
   .am .am-svc { grid-template-columns: minmax(0, 1fr); }
   .am .am-sv { padding: 14px 16px; cursor: default; }
-  .am .am-sv[aria-pressed="true"] { padding: 14px 16px; border: 1px solid var(--am-field-line); }
+  .am .am-sv[aria-pressed="true"] { padding: 14px 16px; border: 1px solid var(--am-field-line); box-shadow: none; }
+  .am .am-sv + .am-sv { margin-left: 0; }
+  .am .am-sv-mark { display: none; }
   .am .am-sv:not([aria-pressed="true"]) { display: none; }
   .am .am-sv-top > strong { font-size: 16px; }
   .am .am-kind { display: grid; gap: 8px; }
   .am .am-kind > .am-kseg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .am .am-kind > .am-kseg { gap: 0; border-bottom: 1px solid var(--am-line); }
   .am .am-kind > .am-kseg > button { height: 44px; padding: 0 8px; font-size: 15px; }
   .am .am-kind-caption { display: none; }
-  .am .am-ctools { gap: 12px; padding-top: 0; border-top: 0; }
+  .am .am-ctools { gap: 12px; }
+  .am .am-ctools > .am-crow:first-child { border-bottom: 0; }
   .am .am-crow-end, .am .am-cfilters { display: none; }
   .am .am-cmobile { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .am .am-cmobile > .am-csearch { flex: 1; width: auto; height: 44px; }
   .am .am-cmobile > .am-csearch > input { font-size: 16px; }
   .am .am-cmobile > .am-dd { height: 44px; padding: 0 12px; }
+  .am .am-cmobile > .am-csearch { width: auto; }
   .am.am-cband { margin-top: 40px; padding: 22px 20px; }
   .am.am-cband > .am-btn { width: 100%; }
 }
