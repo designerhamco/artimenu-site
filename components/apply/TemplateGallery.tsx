@@ -22,7 +22,6 @@ import { AmButton } from "@/components/renewal";
 import { AmCatalogBlank, AmCatalogFilter, AmCatalogKind, AmCatalogMobileFilters, AmCatalogResult, AmCatalogSearch, AmCatalogServices, AmCatalogView } from "@/components/renewal/AmCatalog";
 import CatalogDesignCard from "@/components/templates/CatalogDesignCard";
 import CatalogFilterSelect from "@/components/templates/CatalogFilterSelect";
-import CatalogIndustryIcon from "@/components/templates/CatalogIndustryIcon";
 import CatalogLayoutIcon from "@/components/templates/CatalogLayoutIcon";
 import CatalogLayoutSelect from "@/components/templates/CatalogLayoutSelect";
 import useTemplateFavorites from "@/components/templates/useTemplateFavorites";
@@ -35,9 +34,9 @@ const KIND_TABS = [
 ] as const;
 // Service cards (2026-12-04): what each service is and its monthly price, the same values the detail page shows.
 const SERVICE_COPY: Record<CatalogService, string> = {
-  basic: "손님 휴대폰·태블릿으로 보는 한 화면 메뉴판",
+  basic: "휴대폰 · 태블릿으로 보는 한 화면 메뉴판",
   dining: "커버와 여러 페이지로 넘겨 보는 메뉴판",
-  display: "매장 TV·모니터에 띄우는 메뉴보드",
+  display: "매장 TV · 모니터에 띄우는 메뉴 보드",
 };
 const SERVICE_OPTIONS = (["basic", "dining", "display"] as const).map(value => {
   const pricing = value === "display" ? templateSubscriptionPricing.display : getCatalogPricing(value, "designer");
@@ -45,7 +44,8 @@ const SERVICE_OPTIONS = (["basic", "dining", "display"] as const).map(value => {
     regularPrice: formatProductPrice(pricing.regularMonthly), count: catalogDesigns.filter(design => design.service === value).length };
 });
 const DEFAULT_FILTERS: CatalogFilters = { industry: [], mood: [], color: [], layout: [] };
-const industryOptions = CATALOG_INDUSTRIES.map(item => ({ ...item, label: item.key === "all" ? "전체 업종" : item.label, icon: <CatalogIndustryIcon industry={item.key} /> }));
+// Industry choices are plain checkboxes (sheet ⑪), without the industry pictograms.
+const industryOptions = CATALOG_INDUSTRIES.map(item => ({ ...item, label: item.key === "all" ? "전체 업종" : item.label }));
 const layoutOptions = CATALOG_LAYOUT_FILTERS.map(option => ({ ...option, icon: <CatalogLayoutIcon layout={option.key} /> }));
 const withoutAll = <T extends { key: string }>(options: readonly T[]) => options.filter(option => option.key !== "all");
 const colorOptions = CATALOG_COLORS.map(item => ({ ...item, icon: item.swatch
@@ -137,7 +137,6 @@ export default function TemplateGallery({
 
   return <div ref={galleryStartRef} className="scroll-mt-24">
     <div className="am am-catalog">
-      <p className="am-catalog-lead">서비스를 고르고, 마음에 드는 템플릿을 찾아보세요. 같은 서비스 안에서는 언제든 추가 요금 없이 바꿀 수 있어요.</p>
       <AmCatalogServices value={service} onChange={selectService} options={SERVICE_OPTIONS} />
       <div className="am-ctools">
         <div className="am-crow">
@@ -159,7 +158,7 @@ export default function TemplateGallery({
         </AmCatalogMobileFilters>
         <div className="am-crow">
           <div className="am-cfilters" role="group" aria-label="템플릿 필터">
-            {filterDefs.map(filter => <AmCatalogFilter key={filter.key} label={filter.label} icon={filter.icon} appearance={filter.appearance}
+            {filterDefs.map(filter => <AmCatalogFilter key={filter.key} label={filter.label} onClear={() => selectFilter(filter.key, [] as never)} icon={filter.icon} appearance={filter.appearance}
               options={filter.options as never} value={filters[filter.key] as never} onValueChange={value => selectFilter(filter.key, value as never)} />)}
           </div>
           <AmCatalogResult count={visibleTemplates.length} chips={chips} onClear={clearFilters} />

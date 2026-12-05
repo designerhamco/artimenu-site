@@ -36,7 +36,7 @@ export function AmCatalogServices<T extends string>({ value, onChange, options }
         {options.map(option => (
           <button key={option.value} type="button" className="am-sv" aria-pressed={value === option.value} onClick={() => onChange(option.value)}>
             {value === option.value ? <span className="am-sv-mark" aria-hidden="true"><Check /></span> : null}
-            <span className="am-sv-top"><strong>{option.label}</strong><span>템플릿 {option.count}개</span></span>
+            <span className="am-sv-top"><strong>{option.label}</strong><span>{option.count}개</span></span>
             <span className="am-sv-desc">{option.description}</span>
             <span className="am-sv-price">얼리버드 <b>월 {option.price}</b><del>{option.regularPrice}</del>{discountPercent(option.price, option.regularPrice) ? <i>{discountPercent(option.price, option.regularPrice)}%</i> : null}</span>
           </button>
@@ -67,7 +67,7 @@ export function AmCatalogSearch({ value, onChange }: { value: string; onChange: 
   return (
     <form role="search" aria-label="템플릿 이름 검색" className="am-csearch" onSubmit={event => event.preventDefault()}>
       <Search aria-hidden="true" />
-      <input type="search" aria-label="템플릿 이름 검색" placeholder="템플릿 이름으로 검색" enterKeyHint="search" maxLength={100} value={value} onChange={event => onChange(event.currentTarget.value)} />
+      <input type="search" aria-label="템플릿 이름 검색" placeholder="템플릿 이름" enterKeyHint="search" maxLength={100} value={value} onChange={event => onChange(event.currentTarget.value)} />
       {value ? <button type="button" aria-label="검색어 지우기" onClick={() => onChange("")}><X aria-hidden="true" /></button> : null}
     </form>
   );
@@ -82,25 +82,35 @@ export function AmCatalogView({ value, onChange }: { value: "large" | "small"; o
   );
 }
 
-/** One filter as a white dropdown button; a filter in use gets a dark outline and its count. */
-export function AmCatalogFilter<T extends string>({ label, icon, options, value, onValueChange, appearance }: {
+/**
+ * One filter as a white dropdown button. In use (sheet ⑪) it turns black and names the choice, "업종 · 카페" or
+ * "업종 · 카페 외 1", with a joined ✕ that clears just this filter.
+ */
+export function AmCatalogFilter<T extends string>({ label, options, value, onValueChange, onClear, appearance }: {
   label: string;
-  icon: ReactNode;
+  /** Kept for callers; the catalog popup lists plain checkboxes (sheet ⑪), so only options with their own icon show one. */
+  icon?: ReactNode;
   options: readonly MultiSelectOption<T>[];
   value: readonly T[];
   onValueChange: (value: T[]) => void;
+  onClear?: () => void;
   appearance?: "list" | "swatches";
 }) {
-  const count = options.filter(option => value.includes(option.key)).length;
+  const chosen = options.filter(option => value.includes(option.key));
+  const count = chosen.length;
+  const summary = count ? `${label} · ${chosen[0].label}${count > 1 ? ` 외 ${count - 1}` : ""}` : label;
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <button type="button" className="am-dd" data-active={count > 0 || undefined} aria-label={count ? `${label}, ${count}개 선택` : label}>
-          {label}{count ? <i aria-hidden="true">{count}</i> : null}<ChevronDown size={16} aria-hidden="true" />
-        </button>
-      </PopoverTrigger>
+      <span className="am-dd-wrap" data-active={count > 0 || undefined}>
+        <PopoverTrigger asChild>
+          <button type="button" className="am-dd" data-active={count > 0 || undefined} aria-label={count ? `${label}, ${count}개 선택: ${chosen.map(option => option.label).join(", ")}` : label}>
+            {summary}{count ? null : <ChevronDown size={16} aria-hidden="true" />}
+          </button>
+        </PopoverTrigger>
+        {count && onClear ? <button type="button" className="am-dd-clear" aria-label={`${label} 조건 지우기`} onClick={onClear}><X aria-hidden="true" /></button> : null}
+      </span>
       <PopoverContent side="bottom" avoidCollisions={false} align="start" collisionPadding={16} className="site-multiselect-content" aria-label={`${label} 필터`}>
-        <MultiSelectChoices label={label} icon={icon} options={options} value={value} onValueChange={onValueChange} appearance={appearance} />
+        <MultiSelectChoices label={label} icon={null} options={options} value={value} onValueChange={onValueChange} appearance={appearance} />
       </PopoverContent>
     </Popover>
   );
@@ -138,7 +148,7 @@ export function AmCatalogMobileFilters({ search, count, children }: { search: Re
 export function AmCatalogResult({ count, chips, onClear }: { count: number; chips: readonly { key: string; label: string; onRemove: () => void }[]; onClear: () => void }) {
   return (
     <div className="am-cres">
-      <p className="am-cres-count" aria-live="polite" aria-atomic="true"><b>{count}개</b> 템플릿</p>
+      <p className="am-cres-count" aria-live="polite" aria-atomic="true"><b>{count}개</b><span className="sr-only"> 템플릿</span></p>
       {chips.map(chip => (
         <span key={chip.key} className="am-cres-chip">{chip.label}
           <button type="button" aria-label={`${chip.label} 조건 지우기`} onClick={chip.onRemove}><X aria-hidden="true" /></button>
