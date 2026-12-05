@@ -70,7 +70,7 @@ export default function MenuTableQrManager({
                 <TableRow key={table.id} id={`table-${table.id}`}>
                   <TableCell primary>{table.label}</TableCell>
                   <TableCell>
-                    <Badge>
+                    <Badge tone={table.status === "active" ? "active" : "ended"}>
                       {table.status === "active" ? "사용 중" : "일시정지"}
                     </Badge>
                   </TableCell>
