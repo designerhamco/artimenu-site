@@ -777,3 +777,15 @@ Do not infer these in implementation:
 - 주문 기록: 고른 가격 옵션 이름을 "가격 옵션" 줄로 남기고, 기본가는 고른 옵션 가격이다. 타임 세일은 가격 옵션에 적용하지 않는다(미리보기와 동일).
 - 배포 순서: 마이그레이션 `20261204151233_order_item_price_options.sql` 적용 → 코드 배포. 그 사이에는 해당 메뉴의 주문이 금액 오류 대신 거절된다.
 - 검증: `lib/postpay-catalog-policy.test.ts`, `scripts/qa-order-option-groups-db.mjs`(PGlite, 44개 확인: Bottle 210,000 + 아이스 버킷 5,000 = 215,000, 미선택·중복·숨김·문구 옵션 거절).
+
+### 스타터(템플릿 샘플)의 주문 옵션 (2026-12-05)
+
+상태: 코드는 저장소에 있다. 운영 화면 확인 여부는 이 문서만으로 완료로 보지 않는다.
+
+- 원본: `lib/starter-order-options.ts` 한 곳. 카테고리 키(필요하면 메뉴 키·이름)별로 옵션 묶음을 적는다.
+- 쓰이는 곳: 템플릿 미리보기의 주문 체험(`buildStarterPreviewOrderCustomization`)과 새 메뉴판 생성(`createStarterMenuData` → `menu_items.order_customization`, `menu_categories.course_order_groups`). 두 곳이 같은 내용이어야 한다(`lib/starter-order-options.test.ts`).
+- 범위: 베이직·다이닝의 판매 중인 모든 카탈로그 디자인. 디스플레이는 주문이 없어 제외. 이미 만든 메뉴판은 바꾸지 않는다.
+- 예: 카페 커피 "커피 옵션(샷 추가 +500 / 디카페인 +500)", ICE 가격에만 "얼음", 기본 디자인 MAIN의 세트 가격에만 필수 "세트 음료", 스테이크·한우 "굽기(필수)", 다이닝 코스 "페어링(와인 +120,000 또는 +95,000)"과 "메인 굽기(필수)".
+- 가격 옵션 범위: 스타터에는 컬럼 키(`ice`, `set`)로 적고, 생성할 때 실제 컬럼 id로 바꾼다. 그 컬럼이 없는 카테고리에서는 해당 묶음을 넣지 않는다.
+- 한계: 옵션 묶음·선택지 이름은 번역이 없어 모든 언어에서 한국어로 보인다(주문 옵션 번역 기능이 아직 없음).
+
