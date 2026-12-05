@@ -18,7 +18,7 @@ test("모바일 전체 메뉴는 공통 Dialog와 같은 단계의 고객센터 
   for (const label of ["로그인", "회원가입", "내 메뉴판", "매장 운영", "로그아웃"]) assert.ok(menuSource.includes(label));
   assert.doesNotMatch(menuSource, /href="\/apply"/);
   assert.match(menuSource, /<SiteNavigationLabel item=\{item\}/);
-  assert.match(menuSource, /<Badge>\{account.role\}/);
+  assert.match(menuSource, /<span className="site-mypage-account-role">\{account.role\}/);
   assert.match(menuSource, /action=\{signOutAction\}/);
 });
 

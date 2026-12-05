@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Minus, Plus } from "@/app/components/ui/site-icon";
 import { ChevronRight } from "@/app/components/ui/site-arrow";
 import { NotificationBellIcon } from "@/app/components/ui/notification-bell-icon";
-import { Badge } from "@/app/components/ui/badge";
 import { Button } from "@/app/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/app/components/ui/collapsible";
 import { LoadingState } from "@/app/components/ui/loading-state";
@@ -40,7 +39,7 @@ export default function MobileSiteMenu({ pathname, activeSection = null, authent
           <div className={styles.drawerAccountHeading}>{userId ? <Link href="/mypage?tab=account" onClick={close} className="site-profile-link" aria-label="프로필 · 회원정보 수정"><ProfileAvatar userId={userId} imageUrl={account?.avatarUrl} name={account?.name} email={account?.email} size="identity" /></Link> : null}<Link href="/mypage?tab=account" onClick={close} className={styles.drawerAccountLink}>
             <div className={styles.drawerAccountName}>
             <span className="type-menu-title">{account?.name || "내 계정"}</span>
-            {account?.role ? <Badge>{account.role}</Badge> : null}
+            {account?.role ? <span className="site-mypage-account-role">{account.role}</span> : null}
             </div>
             <span className={styles.drawerEmail}>{account?.email}</span>
           </Link>
