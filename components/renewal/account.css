@@ -59,6 +59,11 @@
 .am .am-rows-head + .am-rows-item, .am .am-rows-item:first-child { border-top: 0; }
 .am .am-rows :is(.am-rows-head, .am-rows-item) > * { min-width: 0; }
 .am .am-rows [data-align="end"] { justify-self: end; text-align: right; }
+/* Table columns (2026-12-05): text reads from the left, amounts and actions sit right, short chips and counts are centred. Wide tables only. */
+@media (width >= 64rem) {
+  .am .am-rows :is(.am-rows-head, .am-rows-item) > [data-center] { justify-self: center; text-align: center; }
+  .am :is(.am-inq-head, .am-inq-row) > .am-inq-state { justify-self: center; text-align: center; }
+}
 /* Same person, next menu (직원 관리): no line above, tighter to the row before. */
 .am .am-rows-item[data-continued] { margin-top: -8px; border-top: 0; }
 .am .am-rows-note { grid-column: 1 / -1; margin-top: 12px; }
@@ -416,6 +421,7 @@ body:has(.site-account-page[data-page-canvas="muted"]) { background-color: #f5f6
 .am .am-pay-row > [data-area="amount"] > span { white-space: nowrap; }
 /* The right-aligned amount and the status chips need air between them (header and rows alike). */
 .am :is(.am-pay-head, .am-pay-row) > [data-area="status"] { padding-left: 16px; }
+@media (width >= 64rem) { .am :is(.am-pay-head, .am-pay-row) > [data-area="status"] { justify-content: center; padding-left: 0; text-align: center; } }
 .am .am-pay-row > [data-area="method"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .am .am-pay-row > [data-area="actions"] { flex-wrap: nowrap; }
 .am .am-pay-note { grid-column: 1 / -1; margin-top: 12px; }
