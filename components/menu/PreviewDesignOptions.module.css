@@ -1,7 +1,8 @@
 .panel { padding: 0 0 .25rem; container-type: inline-size; }
-.panel > * + * { margin-top: 1rem; }
-.intro { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; color: #5d6672; }
-.legend { display: flex; align-items: center; margin-bottom: .6rem; font-weight: 600; }
+.panel > * + * { margin-top: 1.25rem; }
+/* Sheet ⑪ (2026-12-06): reset is a quiet link with the refresh icon, not a gray box. */
+.intro { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; color: var(--ui-text-subtle); }
+.legend { display: flex; align-items: center; margin-bottom: .625rem; color: var(--ui-text-subtle); font-size: var(--type-caption-size); font-weight: 600; }
 .legend > :global(.site-help-anchor) { block-size: 1lh; }
 .panel .choice { align-items: flex-start; }
 .backgrounds { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
@@ -11,13 +12,14 @@
 .range { margin-top: .75rem; }
 .range > span:first-child { display: flex; align-items: center; gap: .25rem; }
 .rangeRow { display: flex; align-items: center; gap: .75rem; }
-.rangeRow input { flex: 1 1 auto; min-width: 0; accent-color: #191c1b; }
-.rangeRow output { min-width: 2.75rem; text-align: end; color: #202830; }
+.rangeRow input { flex: 1 1 auto; min-width: 0; accent-color: var(--ui-text); }
+.rangeRow output { min-width: 2.75rem; text-align: end; color: var(--ui-text); }
 .albumRatio { border: 1px solid var(--ui-border); border-radius: 0; padding: .65rem; background: var(--ui-surface-muted); }
 .albumRatio .option { max-width: 16rem; }
-.option { display: grid; min-width: 0; gap: .35rem; color: #343e4a; }
-.select.select { width: 100%; min-width: 0; min-height: var(--ui-field-height-sm); height: auto; padding: .35rem 2.75rem .35rem .625rem; border: 1px solid #c9cfd8; border-radius: .4rem; background-color: white; color: #202830; font-size: var(--site-type-16); }
-.select:hover:not(:disabled) { border-color: #9ca7b5; }
+.option { display: grid; min-width: 0; gap: .35rem; color: var(--ui-text); }
+/* Sheet ⑪ (2026-12-06): square 40px fields, gray line, value on the left. */
+.select.select { width: 100%; min-width: 0; min-height: 2.5rem; height: auto; padding: .35rem 2.75rem .35rem .75rem; border: 1px solid var(--ui-border); border-radius: 0; background-color: var(--ui-surface); color: var(--ui-text); font-size: var(--type-control-size); text-align: start; }
+.select:hover:not(:disabled) { border-color: var(--ui-text); }
 .select:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 .select:disabled { opacity: .5; }
 @container (min-width: 640px) {
@@ -26,4 +28,4 @@
 
 .chipColors { display: grid; gap: .75rem; }
 .chipColors > fieldset { min-width: 0; }
-.chipColors > fieldset > legend { margin-bottom: .5rem; color: #5d6672; font-weight: 600; }
+.chipColors > fieldset > legend { margin-bottom: .5rem; color: var(--ui-text-subtle); font-weight: 600; }

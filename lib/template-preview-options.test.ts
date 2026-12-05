@@ -295,7 +295,7 @@ test("feature reset is available only for changed catalog options and is disable
       open: true, onToggle() {}, tab: "features", onTabChange() {}, groups: getTemplatePreviewOptionGroups("cafe_design_a"), values: getTemplatePreviewOptions(fixture(), {}),
       onFeatureChange() {}, onFeatureReset() {}, canResetFeatures, pending, templateKey: "cafe_design_a", design: {}, onDesignChange() {}, album: false,
     }));
-    const reset = html.match(/<button[^>]*data-preview-feature-reset[^>]*>기능 초기화<\/button>/)?.[0];
+    const reset = html.match(/<button[^>]*data-preview-feature-reset[^>]*>(?:<svg[\s\S]*?<\/svg>)?기능 초기화<\/button>/)?.[0];
     assert.ok(reset);
     assert.equal(/ disabled=""/.test(reset), disabled);
     assert.doesNotMatch(html, /체험해 보세요|저장되지 않습니다/);

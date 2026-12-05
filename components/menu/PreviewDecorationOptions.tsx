@@ -7,6 +7,7 @@ import InfoTooltip from "@/components/ui/InfoTooltip";
 import PreviewColorPicker from "./PreviewColorPicker";
 import styles from "./PreviewDesignOptions.module.css";
 import optionStyles from "./MenuPreviewOptionsPanel.module.css";
+import { RefreshCw } from "@/app/components/ui/site-arrow";
 
 export default function PreviewDecorationOptions({ value, defaults, renderedDesign, album, device, disabled, savedFallback, dining = false, onChange }: {
   value: PreviewDesign; defaults: PreviewDesignDefaults; renderedDesign?: PreviewRenderedDesign;
@@ -40,7 +41,7 @@ export default function PreviewDecorationOptions({ value, defaults, renderedDesi
     priceLeader: "메뉴명과 가격이 나란히 배치된 리스트형에 표시됩니다.",
   };
   return <div className={styles.panel} data-preview-decoration-options>
-    <div className={styles.intro}><button type="button" className="site-button site-button-outline site-button-compact" disabled={disabled || (savedFallback ? value.decorations === undefined : !Object.keys(current).length)} onClick={() => onChange({ ...value, hidePatternBands: undefined, decorations: savedFallback ? undefined : {} })}>{savedFallback ? "장식 편집 되돌리기" : "장식 초기화"}</button></div>
+    <div className={styles.intro}><button type="button" className={optionStyles.resetLink} disabled={disabled || (savedFallback ? value.decorations === undefined : !Object.keys(current).length)} onClick={() => onChange({ ...value, hidePatternBands: undefined, decorations: savedFallback ? undefined : {} })}><RefreshCw size={14} aria-hidden="true" />{savedFallback ? "장식 편집 되돌리기" : "장식 초기화"}</button></div>
     <fieldset data-preview-decoration-choices>
       <legend className={styles.legend}>장식 선택</legend>
       <div className={optionStyles.choices}>

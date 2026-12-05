@@ -33,3 +33,23 @@
 
 /* Sheet ⑪ (2026-12-06): the reset sits at the bottom as a quiet link beside the "not saved" note. */
 .resetRow { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-top: .75rem; border-top: 1px solid var(--ui-border); color: var(--ui-disabled-text); font-size: var(--type-caption-size); }
+.resetLink { display: inline-flex; flex: none; align-items: center; gap: .25rem; min-height: 2rem; color: var(--ui-text-subtle); font-size: var(--type-caption-size); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.resetLink:hover:not(:disabled) { color: var(--ui-text); }
+.resetLink:disabled { color: var(--ui-disabled-text); cursor: default; }
+.resetLink:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+
+/* Sheet ⑪ detail pass (2026-12-06): 52px header with a line under it, sliders icon + "보기 옵션 8 / 14",
+   short underline tabs on the left, 14px choices with square black checkboxes. */
+.panel[data-options-open="true"] .toggle { min-height: 3.25rem; padding: 0 .5rem 0 1rem; border-bottom: 1px solid var(--ui-border); font-size: var(--type-body-size); }
+.panel[data-options-open="true"] .toggle:hover { background: transparent; }
+.body { padding: .25rem 1rem 1rem; }
+.tabs { justify-content: flex-start; gap: 1.25rem; margin-bottom: .75rem; }
+.groups { gap: 1.25rem; }
+.group legend { margin-bottom: .625rem; }
+.choices { gap: .125rem .5rem; }
+.choice { gap: .625rem; font-size: var(--type-control-size); font-weight: 400; }
+.choice input { flex: none; display: grid; place-items: center; width: 1.125rem; height: 1.125rem; margin: 0; appearance: none; border: 1px solid var(--ui-text-subtle); border-radius: 0; background: var(--ui-surface); cursor: inherit; }
+.choice input:checked { border-color: var(--ui-text); background: var(--ui-text) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='m10 15.172l9.192-9.193l1.415 1.414L10 18l-6.364-6.364l1.414-1.414z'/%3E%3C/svg%3E") center / .875rem no-repeat; }
+.choice input:hover:not(:disabled) { border-color: var(--ui-text); }
+.choice input:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.choice { word-break: keep-all; overflow-wrap: anywhere; }
