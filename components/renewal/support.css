@@ -1,6 +1,7 @@
 /* 고객센터 (FAQ · 공지사항 · 이용가이드). Values from the SupFaq / SupNotice / SupNoticeDetail / SupGuide canvas (2026-12-05). */
 .am.am-sup { min-height: 100vh; background: #fff; letter-spacing: -0.01em; word-break: keep-all; }
-.am .am-sup-wrap { box-sizing: content-box; max-width: 1200px; margin: 0 auto; padding: 0 48px; }
+/* Same width and side gutters as every other site page (.site-container). */
+.am .am-sup-wrap { box-sizing: border-box; width: 100%; max-width: var(--site-content-max); margin: 0 auto; padding: 0 var(--site-gutter); }
 .am .am-sup-ai-gradient { background: var(--site-ai-gradient, linear-gradient(105deg, #7d35ff 0%, #4f5df7 52%, #0074df 100%)); }
 
 /* Top band */
@@ -199,9 +200,8 @@
 
 /* Tablets and phones: one column, chip rows, help cards at the bottom */
 @media (width < 64rem) {
-  .am .am-sup-wrap { padding: 0 32px; }
   .am .am-sup-two { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .am .am-sup-side { position: static; display: block; margin: 0 -32px 24px; padding: 0 32px 4px; overflow-x: auto; scrollbar-width: none; }
+  .am .am-sup-side { position: static; display: block; margin: 0 calc(var(--site-gutter) * -1) 24px; padding: 0 var(--site-gutter) 4px; overflow-x: auto; scrollbar-width: none; }
   .am .am-sup-side::-webkit-scrollbar { display: none; }
   .am .am-sup-side-title,
   .am .am-sup-side-help { display: none; }
@@ -221,7 +221,6 @@
 }
 
 @media (width < 48rem) {
-  .am .am-sup-wrap { padding: 0 20px; }
   .am .am-sup-top > .am-sup-wrap { padding-top: 32px; }
   .am .am-sup-top h1 { font-size: 30px; }
   .am .am-sup-lead { font-size: 16px; }
@@ -230,11 +229,11 @@
   .am .am-sup-search { height: 54px; margin-top: 20px; padding-left: 18px; }
   .am .am-sup-search > input { font-size: 16px; }
   .am .am-sup-search > button { width: 40px; height: 40px; }
-  .am .am-sup-hot { justify-self: stretch; justify-content: safe center; flex-wrap: nowrap; margin: 16px -20px 0; padding: 0 20px 2px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+  .am .am-sup-hot { justify-self: stretch; justify-content: safe center; flex-wrap: nowrap; margin: 16px calc(var(--site-gutter) * -1) 0; padding: 0 var(--site-gutter) 2px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
   .am .am-sup-hot::-webkit-scrollbar { display: none; }
   .am .am-sup-hot > span { flex: none; }
   .am .am-sup-body { padding: 24px 0 64px; }
-  .am .am-sup-side { margin: 0 -20px 16px; padding: 0 20px 4px; }
+  .am .am-sup-side { margin-bottom: 16px; }
   .am .am-sup-grp + .am-sup-grp { margin-top: 32px; }
   .am .am-sup-grp > h2 { font-size: 18px; }
   .am .am-sup-q-row { gap: 12px; min-height: 60px; padding: 14px 0; }
@@ -245,7 +244,7 @@
   .am .am-sup-card { flex-wrap: wrap; }
   .am .am-sup-card > .am-btn { flex: 1 0 100%; }
   .am .am-sup-bar { display: grid; gap: 12px; }
-  .am .am-sup-seg { max-width: none; margin: 0 -20px; padding: 0 20px; border-radius: 0; background: transparent; gap: 8px; }
+  .am .am-sup-seg { max-width: none; margin: 0 calc(var(--site-gutter) * -1); padding: 0 var(--site-gutter); border-radius: 0; background: transparent; gap: 8px; }
   .am .am-sup-seg > button { height: 40px; padding: 0 14px; border: 1px solid #e3e6ea; border-radius: 10px; font-weight: 500; }
   .am .am-sup-seg > button[aria-pressed="true"] { border-color: var(--am-ink); background: var(--am-ink); color: #fff; font-weight: 600; box-shadow: none; }
   .am .am-sup-sbox { width: auto; height: 48px; }
