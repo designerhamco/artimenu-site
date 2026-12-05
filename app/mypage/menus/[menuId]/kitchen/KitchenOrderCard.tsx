@@ -8,7 +8,10 @@ import { formatKoreanDateTime } from "@/lib/korean-date-time";
 import { canChangeKitchenStage, getKitchenOptionLabels, getKitchenStage, kitchenMenuKey, KITCHEN_ACTION_LABELS, type KitchenOrder, type KitchenStageAction } from "@/lib/kitchen-order";
 import { KitchenItemFlag } from "./KitchenFlag";
 
-export const kitchenActionVariants = { return: "destructive", start: "warning", finish: "success" } as const;
+// Sheet ⑦ (2026-12-05): moving an order forward is the black primary action; going back is an outline action.
+export const kitchenActionVariants = { return: "outline", start: "default", finish: "default" } as const;
+/** An order still waiting or cooking this long is shown as late (orange). */
+export const KITCHEN_LATE_MINUTES = 15;
 
 export type KitchenOrderControls = {
   order: KitchenOrder;
@@ -29,10 +32,15 @@ export function KitchenOrderClock({ createdAt }: { createdAt: string }) {
   return <time dateTime={createdAt} title={date}>{date === "-" ? date : orderClock.format(new Date(createdAt))}</time>;
 }
 
-export function KitchenOrderElapsed({ order, now }: { order: KitchenOrder; now: number | null }) {
-  if (getKitchenStage(order.status) === "ready" || now === null) return "–";
+export function kitchenElapsedMinutes(order: KitchenOrder, now: number | null) {
+  if (getKitchenStage(order.status) === "ready" || now === null) return null;
   const minutes = Math.max(0, Math.floor((now - Date.parse(order.createdAt)) / 60_000));
-  if (!Number.isFinite(minutes)) return "–";
+  return Number.isFinite(minutes) ? minutes : null;
+}
+
+export function KitchenOrderElapsed({ order, now }: { order: KitchenOrder; now: number | null }) {
+  const minutes = kitchenElapsedMinutes(order, now);
+  if (minutes === null) return "–";
   return minutes >= 60 ? `${Math.floor(minutes / 60)}시간 ${minutes % 60}분` : `${minutes}분`;
 }
 
@@ -44,7 +52,7 @@ export function KitchenOrderPrint({ order, print }: { order: KitchenOrder; print
   );
 }
 
-export function KitchenOrderActions({ order, canManage, busy, move }: Pick<KitchenOrderControls, "order" | "canManage" | "busy" | "move">) {
+export function KitchenOrderActions({ order, canManage, busy, move, size = "compact" }: Pick<KitchenOrderControls, "order" | "canManage" | "busy" | "move"> & { size?: "compact" | "lg" }) {
   const stage = getKitchenStage(order.status);
   if (stage === "ready") return <p className="type-label text-center">{order.status === "served" ? "픽업·서빙 완료" : "픽업·서빙 대기"}</p>;
   if (!canManage) return null;
@@ -52,11 +60,11 @@ export function KitchenOrderActions({ order, canManage, busy, move }: Pick<Kitch
   return (
     <div className="site-action-row" data-distribution="center">
       {stage === "before" ? (
-        <Button size="compact" variant={kitchenActionVariants.start} disabled={busy} onClick={() => move("start")}>{KITCHEN_ACTION_LABELS.start}</Button>
+        <Button size={size} variant={kitchenActionVariants.start} disabled={busy} onClick={() => move("start")}>{KITCHEN_ACTION_LABELS.start}</Button>
       ) : (
         <>
-          <Button size="compact" variant={kitchenActionVariants.finish} disabled={busy || !canFinish} onClick={() => move("finish")}>{KITCHEN_ACTION_LABELS.finish}</Button>
-          {!canFinish && <Button size="compact" variant={kitchenActionVariants.return} disabled={busy || !canChangeKitchenStage(order, "return")} onClick={() => move("return")}>{KITCHEN_ACTION_LABELS.return}</Button>}
+          <Button size={size} variant={kitchenActionVariants.finish} disabled={busy || !canFinish} onClick={() => move("finish")}>{KITCHEN_ACTION_LABELS.finish}</Button>
+          {!canFinish && <Button size={size} variant={kitchenActionVariants.return} disabled={busy || !canChangeKitchenStage(order, "return")} onClick={() => move("return")}>{KITCHEN_ACTION_LABELS.return}</Button>}
         </>
       )}
     </div>
@@ -76,9 +84,11 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
   const { order, selected, select, canManage, busy, check } = controls;
   const stage = getKitchenStage(order.status);
   const draggable = canManage && !busy && stage !== "ready";
+  const elapsed = kitchenElapsedMinutes(order, now);
+  const late = elapsed !== null && elapsed >= KITCHEN_LATE_MINUTES;
   return (
     <ContentPanel as="article" aria-label={`주문 #${order.orderNumber}`} density="compact" layout="card" draggable={draggable}
-      data-kitchen-order={order.id} data-kitchen-draggable={draggable || undefined}
+      data-kitchen-order={order.id} data-kitchen-draggable={draggable || undefined} data-kitchen-stage={stage} data-kitchen-late={late || undefined}
       onDragStart={event => {
         if (!draggable) return;
         event.dataTransfer.effectAllowed = "move";
@@ -93,7 +103,7 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
               <label className="site-action-row" data-wrap="nowrap">
                 <Checkbox shape="circle" aria-label={`주문 #${order.orderNumber} 선택`} checked={selected} disabled={busy || (!selected && selectionFull)}
                   onCheckedChange={value => select(value === true)} />
-                <strong className="type-caption">#{order.orderNumber}</strong>
+                <strong className="type-subsection-title tabular-nums">#{order.orderNumber}</strong>
               </label>
               <KitchenOrderPrint order={order} print={print} />
             </div>
@@ -104,7 +114,7 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
               <dt className="whitespace-nowrap">주문시각</dt><dd><KitchenOrderClock createdAt={order.createdAt} /></dd>
             </div>
             <div className="site-action-row" data-distribution="between">
-              <dt className="whitespace-nowrap">경과시간</dt><dd><KitchenOrderElapsed order={order} now={now} /></dd>
+              <dt className="whitespace-nowrap">경과시간</dt><dd data-kitchen-elapsed=""><KitchenOrderElapsed order={order} now={now} /></dd>
             </div>
           </dl>
         </div>
@@ -130,7 +140,7 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
             })}
           </ul>
         </div>
-        <KitchenOrderActions {...controls} />
+        <KitchenOrderActions {...controls} size="lg" />
       </div>
     </ContentPanel>
   );
