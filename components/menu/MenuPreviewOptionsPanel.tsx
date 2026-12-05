@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { Palette } from "@/app/components/ui/site-icon";
-import { ChevronLeft } from "@/app/components/ui/site-arrow";
+import { SlidersHorizontal } from "@/app/components/ui/site-icon";
+import { ChevronLeft, RefreshCw } from "@/app/components/ui/site-arrow";
 import { getTemplatePreviewOptionGroups } from "@/lib/template-preview-options";
 import type { DefaultDesignOptionKey, DefaultDesignOptions } from "@/lib/default-design-options";
 import type { PreviewDesign, PreviewDesignDefaults } from "@/lib/menu-preview-design";
@@ -12,7 +12,6 @@ import PreviewDesignOptions from "./PreviewDesignOptions";
 import PreviewDecorationOptions from "./PreviewDecorationOptions";
 import { isDiningDecorationTemplate } from "@/lib/menu-decorations";
 import type { MenuPreviewDevice } from "@/lib/menu-preview-devices";
-import { Button } from "@/app/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/components/ui/tabs";
 import styles from "./MenuPreviewOptionsPanel.module.css";
 import designStyles from "./PreviewDesignOptions.module.css";
@@ -68,14 +67,14 @@ export default function MenuPreviewOptionsPanel({ open, onToggle, tab, onTabChan
       }
     }}>
     <button ref={toggle} type="button" className={styles.toggle} title={open ? "보기 옵션 닫기" : "보기 옵션 열기"} aria-label={open ? "보기 옵션 닫기" : "보기 옵션 열기"} aria-expanded={open} aria-controls="preview-display-options" data-preview-options-toggle onClick={onToggle}>
-      <Palette className={styles.palette} size={22} aria-hidden="true" /><span className={styles.label}>보기 옵션</span><span className={styles.count}>{groups.length && tab === "features" ? `${count}/${choices.length} 선택` : "디자인 미리보기"}</span><ChevronLeft className={styles.chevron} size={16} aria-hidden="true" />
+      <SlidersHorizontal className={styles.palette} size={18} aria-hidden="true" /><span className={styles.label}>보기 옵션</span>{groups.length && tab === "features" ? <span className={`${styles.count} tabular-nums`}>{count} / {choices.length}</span> : null}<ChevronLeft className={styles.chevron} size={20} aria-hidden="true" />
     </button>
     <div id="preview-display-options" className={styles.body} hidden={!open}>
       {designOnly && !decorationsAvailable ? designPanel : !groups.length && !decorationsAvailable ? <div className={designStyles.panel}>{patternOption}</div> : <Tabs purpose="category" value={tab} onValueChange={onTabChange}>
-        <TabsList size="sm" distribution="equal" aria-label="미리보기 옵션 종류" className="w-full">
-          {!designOnly && groups.length > 0 ? <TabsTrigger value="features" id="preview-features-tab" aria-controls="preview-features-panel">기능 옵션</TabsTrigger> : null}
-          <TabsTrigger value="design" id="preview-design-tab" aria-controls="preview-design-panel">디자인 옵션</TabsTrigger>
-          {decorationsAvailable ? <TabsTrigger value="decorations" id="preview-decorations-tab" aria-controls="preview-decorations-panel">장식 기능</TabsTrigger> : null}
+        <TabsList size="sm" aria-label="미리보기 옵션 종류" className={styles.tabs}>
+          {!designOnly && groups.length > 0 ? <TabsTrigger value="features" id="preview-features-tab" aria-controls="preview-features-panel" aria-label="기능 옵션">기능</TabsTrigger> : null}
+          <TabsTrigger value="design" id="preview-design-tab" aria-controls="preview-design-panel" aria-label="디자인 옵션">디자인</TabsTrigger>
+          {decorationsAvailable ? <TabsTrigger value="decorations" id="preview-decorations-tab" aria-controls="preview-decorations-panel" aria-label="장식 기능">장식</TabsTrigger> : null}
         </TabsList>
         {!designOnly && groups.length > 0 ? <TabsContent value="features" id="preview-features-panel" aria-labelledby="preview-features-tab" data-preview-display-options>
         <div className="site-stack-block">
@@ -85,7 +84,7 @@ export default function MenuPreviewOptionsPanel({ open, onToggle, tab, onTabChan
           </label>)}</div>
         </fieldset>)}</div>
         {featureContent}
-        <div className={styles.resetRow}><span>저장되지 않는 보기 설정이에요</span><Button type="button" variant="link" size="compact" onClick={onFeatureReset} disabled={pending || !canResetFeatures} data-preview-feature-reset>기능 초기화</Button></div>
+        <div className={styles.resetRow}><span>저장되지 않는 보기 설정이에요</span><button type="button" className={styles.resetLink} onClick={onFeatureReset} disabled={pending || !canResetFeatures} data-preview-feature-reset><RefreshCw size={14} aria-hidden="true" />기능 초기화</button></div>
         </div>
         </TabsContent> : null}
         <TabsContent value="design" id="preview-design-panel" aria-labelledby="preview-design-tab">
