@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MarketingShell } from "@/components/marketing/MarketingPages";
+import Footer from "@/app/components/layout/Footer";
+import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
+import { AmNoticeArticle } from "@/components/renewal/AmNoticeArticle";
 import { createAnnouncementClient, getPublishedAnnouncementNeighbors } from "@/lib/server/announcement-service";
 import {
   formatAnnouncementDate,
+  getAnnouncementCategory,
 } from "@/lib/announcements";
-import styles from "@/components/support/support.module.css";
-import { ArticleNavigation } from "@/app/components/ui/content-list";
 import AnnouncementContent from "@/components/support/AnnouncementContent";
 
 export const metadata: Metadata = { title: "공지사항 | 아티메뉴 고객센터" };
@@ -37,23 +37,19 @@ export default async function AnnouncementDetail({
     date: formatAnnouncementDate(item.published_at), dateTime: item.published_at ?? undefined,
   } : null;
   return (
-    <MarketingShell>
-      <div className="site-container">
-        <article className={styles.detail}>
-          <header>
-
-            <h1 className="type-page-title">{data.title}</h1>
-            <time dateTime={data.published_at ?? undefined}>
-              {formatAnnouncementDate(data.published_at)}
-            </time>
-          </header>
-          <div className={styles.detailBody}>
+    <>
+      <OfficialSiteNavbar />
+      <main className="am am-sup">
+        <div className="am-sup-wrap">
+          <AmNoticeArticle title={data.title} category={data.category} categoryLabel={getAnnouncementCategory(data.category)}
+            date={formatAnnouncementDate(data.published_at)} dateTime={data.published_at ?? undefined}
+            previous={neighbors.unavailable ? undefined : toNeighbor(neighbors.previous)}
+            next={neighbors.unavailable ? undefined : toNeighbor(neighbors.next)}>
             <AnnouncementContent body={data.body} />
-          </div>
-          {!neighbors.unavailable ? <ArticleNavigation previous={toNeighbor(neighbors.previous)} next={toNeighbor(neighbors.next)} /> : null}
-          <div className="site-list-return"><Link href="/faq/notices" className="site-button site-button-primary site-button-lg">공지사항 목록으로</Link></div>
-        </article>
-      </div>
-    </MarketingShell>
+          </AmNoticeArticle>
+        </div>
+      </main>
+      <Footer />
+    </>
   );
 }

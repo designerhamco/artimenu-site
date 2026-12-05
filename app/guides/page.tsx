@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
 import Footer from "@/app/components/layout/Footer";
-import UsageGuidePage from "@/components/guides/UsageGuidePage";
+import AmUsageGuide from "@/components/renewal/AmUsageGuide";
 import { normalizeGuidePlan } from "@/lib/usage-guides";
+import { AmSupportHelp } from "@/components/renewal/AmSupport";
+import { isAiSupportChatEnabled } from "@/lib/ai-support-chat";
 
 export const metadata: Metadata = {
   title: "이용가이드 | 아티메뉴",
@@ -18,11 +20,12 @@ export default async function GuidesRoute({
   return (
     <>
       <OfficialSiteNavbar />
-      <main>
-        <UsageGuidePage
+      <main className="am am-sup">
+        <AmUsageGuide
           initialPlan={normalizeGuidePlan(
             typeof plan === "string" ? plan : undefined,
           )}
+          help={<AmSupportHelp variant="side" aiEnabled={isAiSupportChatEnabled()} />}
         />
       </main>
       <Footer />

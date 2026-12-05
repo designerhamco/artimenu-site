@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import Footer from "@/app/components/layout/Footer";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
-import SupportCenter from "@/components/support/SupportCenter";
+import AmSupportFaq from "@/components/renewal/AmSupportFaq";
+import { AmSupportHelp } from "@/components/renewal/AmSupport";
 import { isAiSupportChatEnabled } from "@/lib/ai-support-chat";
-import { SupportChatIcon } from "@/app/components/ui/support-chat-icon";
-import AiSupportChatOpenButton from "../support/chat/AiSupportChatOpenButton";
 
 export const metadata: Metadata = {
   title: "자주 묻는 질문 | ArtiMenu 고객센터",
@@ -25,17 +23,10 @@ export default async function FAQPage({
   return (
     <>
       <OfficialSiteNavbar />
-      <main className="min-h-screen bg-white text-zinc-950">
-        <SupportCenter
-          supportActions={
-            <div className="site-support-actions">
-              <Link href="/mypage/inquiries" className="site-button site-button-outline">1:1 문의</Link>
-              <AiSupportChatOpenButton className="site-button site-button-ai">
-                <SupportChatIcon width={18} height={18} />
-                AI 상담{!enabled ? " · 준비 중" : ""}
-              </AiSupportChatOpenButton>
-            </div>
-          }
+      <main className="am am-sup">
+        <AmSupportFaq
+          sideHelp={<AmSupportHelp variant="side" aiEnabled={enabled} />}
+          bottomHelp={<AmSupportHelp variant="cards" aiEnabled={enabled} />}
         />
       </main>
       <Footer />

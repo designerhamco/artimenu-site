@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import SitePage from "@/components/layout/SitePage";
-import AnnouncementBoard from "@/components/support/AnnouncementBoard";
+import Footer from "@/app/components/layout/Footer";
+import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
+import AmNoticeBoard from "@/components/renewal/AmNoticeBoard";
+import { AmSupportTop } from "@/components/renewal/AmSupport";
 
 export const metadata: Metadata = {
   title: "공지사항 | ArtiMenu 고객센터",
@@ -8,5 +10,14 @@ export const metadata: Metadata = {
 };
 
 export default function AnnouncementsPage() {
-  return <SitePage title="공지사항"><AnnouncementBoard /></SitePage>;
+  return (
+    <>
+      <OfficialSiteNavbar />
+      <main className="am am-sup">
+        <AmSupportTop active="/faq/notices" title="공지사항" lead="서비스 소식과 점검 일정을 알려드려요." />
+        <div className="am-sup-body"><div className="am-sup-wrap"><AmNoticeBoard /></div></div>
+      </main>
+      <Footer />
+    </>
+  );
 }

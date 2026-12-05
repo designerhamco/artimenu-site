@@ -33,8 +33,10 @@ test("support summaries reuse existing FAQ content and multiple previews do not 
 
 test("AI entry points share the AI variant and the launcher keeps the existing runtime gate", () => {
   const launcher = read("../app/support/chat/AiSupportChatLauncher.tsx");
-  const center = read("../app/faq/page.tsx");
-  assert.match(center, /AiSupportChatOpenButton className="site-button site-button-ai"/);
+  // 2026-12-05 renewal: the 고객센터 AI entry shows the AI gradient (icon tile) and #6350C7 ink.
+  const help = read("../components/renewal/AmSupport.tsx");
+  assert.match(help, /<AiSupportChatOpenButton className="am-sup-help-link" data-ai="">/);
+  assert.match(read("../components/renewal/support.css"), /\.am-sup-icon\[data-ai\] \{[^}]*--site-ai-gradient/);
   assert.match(launcher, /site-button site-button-ai/);
   assert.doesNotMatch(launcher, /href="\/guides"|method: "POST"|document\.body\.style/);
   assert.match(launcher, /method: "GET"/);

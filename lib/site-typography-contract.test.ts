@@ -195,7 +195,6 @@ test("일반 페이지는 공통 제목을 쓰며 필요한 설명만 같은 읽
 
   for (const component of [
     "marketing/MarketingPages.tsx",
-    "support/SupportCenter.tsx",
   ]) {
     const source = readFileSync(join(componentsRoot, component), "utf8");
     assert.match(source, /<SitePage(?:Header)?\b|<h1[^>]*className="type-page-title"[\s\S]{0,220}?<p className="type-page-description/);
