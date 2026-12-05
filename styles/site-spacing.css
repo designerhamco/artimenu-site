@@ -71,7 +71,10 @@
 .site-table-scroll:focus-visible { outline: 2px solid var(--ui-text); outline-offset: 2px; }
 .site-management-table { min-inline-size: var(--site-table-min-width, 0); border-collapse: collapse; color: var(--ui-text); }
 .site-management-table[data-layout="columns"] { table-layout: fixed; }
-.site-management-table [data-slot="table-header"] { background: var(--ui-surface-muted); }
+/* Sheet table head (①–⑦): white, a 1px black rule above, 13px semibold gray labels. */
+.site-management-table [data-slot="table-header"] { background: var(--ui-surface); }
+.site-management-table:not([data-appearance="grid"]) [data-slot="table-header"] [data-slot="table-row"] { border-top: 1px solid var(--ui-text); }
+.site-management-table:not([data-appearance="grid"]) [data-slot="table-head"] { color: var(--ui-text-subtle); font-size: var(--type-caption-size); font-weight: 600; }
 .site-management-table :is([data-slot="table-head"], [data-slot="table-cell"]) {
   height: var(--site-table-row-height);
   padding: var(--site-table-cell-inset);
