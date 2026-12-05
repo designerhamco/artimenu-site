@@ -231,7 +231,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
           ) : (
             <div className="am-rows" style={{ "--am-rows-columns": "minmax(0, 1.5fr) minmax(0, 1fr) 110px 96px 196px" } as CSSProperties}>
               <div className="am-rows-head" aria-hidden="true">
-                <span>직원</span><span>메뉴판</span><span>역할</span><span>권한</span><span />
+                <span>직원</span><span>메뉴판</span><span data-center="">역할</span><span data-center="">권한</span><span />
               </div>
               {staffGroups.flatMap(group => group.memberships.map((membership, index) => {
                 const grouped = group.memberships.length > 1;
@@ -252,8 +252,8 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
                       </div>
                     ) : <span data-cell="hide-narrow" aria-hidden="true" />}
                     <span data-cell={grouped ? "wide" : "hide-narrow"} className={grouped ? "am-staff-menu" : undefined}>{menuName}</span>
-                    <span><AmPill>{getRoleLabel(membership.role)}</AmPill></span>
-                    <span className="am-count" data-align="end-narrow">권한 {customizable.length} / {MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS.length}</span>
+                    <span data-center=""><AmPill>{getRoleLabel(membership.role)}</AmPill></span>
+                    <span className="am-count" data-center="">권한 {customizable.length} / {MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS.length}</span>
                     <div className="am-row-actions">
                       <StaffPermissionDialog
                         key={`${membership.id}:${membership.updated_at}`}
@@ -301,7 +301,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
           ) : (
             <div className="am-rows" style={{ "--am-rows-columns": "minmax(0, 1.8fr) 110px 170px 196px" } as CSSProperties}>
               <div className="am-rows-head" aria-hidden="true">
-                <span>초대한 이메일</span><span>역할</span><span>만료</span><span />
+                <span>초대한 이메일</span><span data-center="">역할</span><span>만료</span><span />
               </div>
               {pendingInvitationBatches.map((invitation) => (
                 <article key={invitation.inviteBatchId} className="am-rows-item">
@@ -309,7 +309,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
                     <b>{invitation.email}</b>
                     <span>{invitation.menuSiteNames.join(" · ")}</span>
                   </div>
-                  <span><AmPill>{getRoleLabel(invitation.role)}</AmPill></span>
+                  <span data-center=""><AmPill>{getRoleLabel(invitation.role)}</AmPill></span>
                   <span className="am-date">{formatExpiry(invitation.expiresAt)} 만료</span>
                   <div className="am-row-actions">
                     <form action={resendStaffInvitationAction}>
