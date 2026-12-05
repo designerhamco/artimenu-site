@@ -31,7 +31,7 @@
 .site-auth-content-wide { max-width: 30rem; }
 .site-auth-form { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 /* Auth titles sit at the form column's left edge (sheet ⑥ 로그인 · 회원가입, 2026-12-06). */
-.site-auth-header { margin-bottom: var(--site-page-intro-content-gap); text-align: start; }
+.site-auth-header { margin-bottom: var(--site-page-intro-content-gap); text-align: center; }
 
 /*
  * Account, editor and store-operation screens are dense working surfaces.
@@ -41,40 +41,34 @@
   --font-family-site-ui: var(--font-family-management-ui);
   font-family: var(--font-family-management-ui);
   font-variant-numeric: tabular-nums;
-  --site-weight-section-title: var(--font-weight-semibold);
-  --site-weight-metric: var(--font-weight-semibold);
-  --site-weight-price: var(--font-weight-semibold);
-  --type-page-title-size: var(--site-type-28);
-  --type-page-description-size: var(--site-type-16);
-  --type-body-lg-size: var(--site-type-16);
+  /* Work screens (sheet ①): page title 26/700, section 20/700, body · labels · buttons 14. */
+  --type-page-title-size: var(--site-type-26);
+  --type-page-description-size: var(--site-type-14);
+  --type-body-lg-size: var(--site-type-14);
   --site-leading-page-description: 1.5;
   --site-leading-body: 1.5;
   --site-leading-reading-support: 1.5;
-  --site-tracking-title: -0.04em;
   --site-weight-page-description: var(--font-weight-regular);
   --site-weight-subsection-title: var(--font-weight-semibold);
   --site-weight-content-title: var(--font-weight-semibold);
-  --type-section-title-size: var(--site-type-24);
-  --type-subsection-title-size: var(--site-type-20);
-  --type-content-title-size: var(--site-type-18);
-  --type-item-title-size: var(--site-type-16);
-  --type-body-size: var(--site-type-16);
+  --type-section-title-size: var(--site-type-20);
+  --type-subsection-title-size: var(--site-type-17);
+  --type-content-title-size: var(--site-type-17);
+  --type-item-title-size: var(--site-type-15);
+  --type-body-size: var(--site-type-14);
   --type-body-sm-size: var(--site-type-14);
-  --text-copy: var(--site-type-16);
+  --text-copy: var(--site-type-14);
   --text-support: var(--site-type-14);
   --type-label-size: var(--site-type-14);
   --type-nav-size: var(--site-type-15);
   --type-control-size: var(--site-type-14);
   --type-primary-control-size: var(--type-control-size);
-  --type-card-title-size: var(--site-type-16);
+  --type-card-title-size: var(--site-type-17);
   --type-card-body-size: var(--site-type-14);
-  --type-price-compact-size: var(--site-type-24);
-  --type-metric-size: var(--site-type-24);
+  --type-price-compact-size: var(--site-type-26);
+  --type-metric-size: var(--site-type-26);
   --site-tab-font: var(--site-type-15);
   --site-segment-font: var(--site-type-14);
-}
-@media (min-width: 1024px) {
-  .site-management-scope { --type-page-title-size: var(--site-type-32); --type-metric-size: var(--site-type-32); }
 }
 .site-management-scope :where(p, li).text-copy { font-weight: var(--font-weight-regular); }
 .site-management-scope :where(input, textarea, select):not(:where(
@@ -915,7 +909,7 @@ main[data-page-canvas] { background-color: transparent; }
 .site-progress-ring circle { fill: none; stroke-width: 9; }
 .site-progress-track { stroke: var(--ui-surface-soft); }
 .site-progress-value { stroke: var(--ui-success-text); stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; }
-.site-progress-ring text { fill: var(--ui-success-text); font-size: var(--site-type-24); font-weight: 700; }
+.site-progress-ring text { fill: var(--ui-success-text); font-size: var(--site-type-26); font-weight: 700; }
 .site-date-strip button:focus-visible, .site-activity-bars button:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 @media(min-width:768px) { .site-activity-grid { grid-template-columns: minmax(0,2fr) minmax(0,1fr); } }
 
@@ -1096,7 +1090,7 @@ main[data-page-canvas] { background-color: transparent; }
     --ui-label-icon-size: var(--ui-label-icon-action);
   }
   .site-page-tabs[data-purpose="page"]:is(.site-tab-size-md, .site-tab-size-lg) {
-    --site-tab-font: var(--site-type-18);
+    --site-tab-font: var(--site-type-17);
     --site-tab-height: var(--ui-control-height-header);
     --ui-label-icon-size: var(--ui-label-icon-action);
   }

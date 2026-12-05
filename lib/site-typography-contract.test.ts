@@ -100,7 +100,7 @@ test("마이페이지와 편집·운영 화면은 동일한 관리 화면 타이
     }
     assert.match(siteDesignSource, new RegExp(`\\.site-management-scope[\\s\\S]*?--type-${role.key}-size: var\\(--site-type-${role.size}\\);`));
   }
-  assert.match(siteDesignSource, /\.site-management-scope[\s\S]*?--text-copy: var\(--site-type-16\);/);
+  assert.match(siteDesignSource, /\.site-management-scope[\s\S]*?--text-copy: var\(--site-type-14\);/);
   assert.match(siteDesignSource, /\.site-management-scope[\s\S]*?--text-support: var\(--site-type-14\);/);
   assert.match(siteDesignSource, /\.site-management-scope\s*\{[^}]*--type-nav-size: var\(--site-type-15\);/);
   assert.match(siteDesignSource, /\.site-management-scope :where\(input, textarea, select\)[\s\S]*?font-size: var\(--ui-field-font-size\);/);
@@ -116,7 +116,9 @@ test("마이페이지와 편집·운영 화면은 동일한 관리 화면 타이
   const { title, description } = SITE_MANAGEMENT_INTRO;
   assert.equal(base.get("--type-page-title-size"), `var(--site-type-${title.mobile})`);
   assert.equal(title.tablet, title.mobile);
-  assert.equal(scopes.get("(min-width: 1024px)")?.get("--type-page-title-size"), `var(--site-type-${title.desktop})`);
+  // Sheet ①: work page titles stay 26px on every width.
+  assert.equal(title.desktop, title.mobile);
+  assert.equal(scopes.get("(min-width: 1024px)")?.get("--type-page-title-size"), undefined);
   assert.equal(base.get("--type-page-description-size"), `var(--site-type-${description.size})`);
   assert.equal(base.get("--type-body-lg-size"), `var(--site-type-${description.size})`);
   assert.equal(base.get("--site-leading-page-description"), String(description.lineHeight));
@@ -270,8 +272,9 @@ test("본문용 Tailwind 크기 유틸리티가 승인된 기초 토큰에 연�
 });
 
 test("사이트 본문 역할은 메뉴판 기초 크기와 독립적으로 가독성 하한을 유지한다", () => {
-  for (const [token, size] of [["body", 16], ["body-lg", 18], ["body-sm", 14], ["caption", 13]]) {
-    assert.ok(typographySource.includes(`--type-${token}-size: var(--site-type-${size});`));
+  // Sheet ① (2026-12-06): public body 15, support 14, caption 13.
+  for (const [token, size] of [["body", 15], ["body-lg", 15], ["body-sm", 14], ["caption", 13]] as const) {
+    assert.ok(typographySource.includes(`--type-${token}-size: var(--site-type-${size});`), token);
   }
   for (const [token, size] of [["100", "0.75rem"], ["200", "0.875rem"], ["300", "1rem"]]) {
     assert.ok(typographySource.includes(`--font-size-${token}: ${size};`));
@@ -287,64 +290,36 @@ test("사이트 본문 역할은 메뉴판 기초 크기와 독립적으로 가�
 });
 
 test("읽기·컨트롤·강조 크기는 중복 없이 정해진 단계만 사용한다", () => {
-  assert.deepEqual(SITE_READING_TYPE_STEPS, [13,14,15,16,18,20]); // 15: dialog body (sheet ⑧, 2026-12-06)
+  // Sheet ① eight sizes plus 16 for input values only.
+  assert.deepEqual(SITE_READING_TYPE_STEPS, [12,13,14,15,17,20]);
   assert.deepEqual(SITE_CONTROL_TYPE_STEPS, [14,16]);
-  assert.deepEqual(SITE_EMPHASIS_TYPE_STEPS, [24,28,32,36,44]);
-  assert.deepEqual(SITE_TYPE_STEPS, [13,14,15,16,18,20,24,28,32,36,44]);
-
+  assert.deepEqual(SITE_EMPHASIS_TYPE_STEPS, [26,34]);
+  assert.deepEqual(SITE_TYPE_STEPS, [12,13,14,15,16,17,20,26,34]);
   const roles = new Map<string, (typeof SITE_TYPE_ROLES)[number]>(SITE_TYPE_ROLES.map(role => [role.key, role]));
-  for (const key of ["body"]) {
-    const role = roles.get(key);
-    assert.deepEqual([role?.mobile, role?.tablet, role?.desktop], [16,16,16]);
-  }
-  assert.deepEqual([roles.get("dialog-body")?.mobile, roles.get("dialog-body")?.tablet, roles.get("dialog-body")?.desktop], [15,15,15]);
-  for (const key of ["body-sm", "card-body"]) {
-    const role = roles.get(key);
-    assert.deepEqual([role?.mobile, role?.tablet, role?.desktop], [14,14,14]);
-  }
-  for (const key of ["label", "control"]) {
-    const role = roles.get(key);
-    assert.deepEqual([role?.mobile, role?.tablet, role?.desktop], [14,14,14]);
-  }
+  const sizes = (key: string) => { const role = roles.get(key); return [role?.mobile, role?.tablet, role?.desktop]; };
+  for (const key of ["body", "dialog-body", "nav"]) assert.deepEqual(sizes(key), [15,15,15], key);
+  for (const key of ["body-sm", "card-body", "label", "control"]) assert.deepEqual(sizes(key), [14,14,14], key);
+  for (const key of ["caption", "card-detail"]) assert.deepEqual(sizes(key), [13,13,13], key);
+  assert.deepEqual(sizes("footnote"), [12,12,12]);
   assert.deepEqual(
     SITE_MANAGEMENT_TYPE_ROLES.map(role => [role.key, role.size]),
-    [
-      ["section-title", 24],
-      ["subsection-title", 20],
-      ["content-title", 18],
-      ["item-title", 16],
-      ["body", 16],
-      ["body-sm", 14],
-      ["label", 14],
-      ["caption", 13],
-      ["metric", 24],
-    ],
+    [["section-title", 20], ["subsection-title", 17], ["content-title", 17], ["item-title", 15], ["body", 14], ["body-sm", 14], ["label", 14], ["caption", 13], ["metric", 26]],
   );
-  for (const key of ["caption", "footnote", "card-detail"]) {
-    const role = roles.get(key);
-    assert.deepEqual([role?.mobile, role?.tablet, role?.desktop], [13, 13, 14]);
-  }
-  assert.doesNotMatch(siteDesignSource, /--type-(?:caption|card-detail)-size: var\(--site-type-13\)/);
-  for (const removed of [17,22,26]) {
-    assert.doesNotMatch(typographySource, new RegExp(`--site-type-${removed}:`));
-    assert.doesNotMatch(siteDesignSource, new RegExp(`--site-type-${removed}\\)`));
-  }
 });
-
 
 test("컴포넌트 밀도 조정은 사이트 탐색·페이지 제목·본문 크기를 축소하지 않는다", () => {
   const roles = new Map<string, (typeof SITE_TYPE_ROLES)[number]>(SITE_TYPE_ROLES.map(role => [role.key, role]));
   for (const [key, sizes] of [
-    ["nav", [15,15,16]],
-    ["display", [28,28,32]],
-    ["page-title", [28,32,36]],
-    ["section-title", [24,24,28]],
-    ["subsection-title", [20,20,24]],
-    ["content-title", [18,18,18]],
-    ["item-title", [18,18,18]],
-    ["page-description", [18,18,20]],
-    ["body-lg", [18,18,20]],
-    ["body", [16,16,16]],
+    ["nav", [15,15,15]],
+    ["display", [34,34,34]],
+    ["page-title", [26,34,34]],
+    ["section-title", [20,20,20]],
+    ["subsection-title", [17,17,17]],
+    ["content-title", [17,17,17]],
+    ["item-title", [15,15,15]],
+    ["page-description", [15,15,15]],
+    ["body-lg", [15,15,15]],
+    ["body", [15,15,15]],
   ] as const) {
     const role = roles.get(key);
     assert.deepEqual([role?.mobile, role?.tablet, role?.desktop], sizes, key);
@@ -378,12 +353,11 @@ test("all semantic roles resolve to the reference steps at each breakpoint", () 
     assert.equal(values.get("--site-home-section-title-size"), `var(--site-type-${SITE_HOME_SECTION_TITLE_POLICY[device]})`, `home chapter at ${width}`);
     for (const role of SITE_TYPE_ROLES) {
       assert.ok(SITE_TYPE_STEPS.includes(role[device]));
-      const expected = role.key === "page-title" ? "--site-home-section-title-size" : `--site-type-${role[device]}`;
-      assert.equal(values.get(`--type-${role.key}-size`), `var(${expected})`, `${role.key} at ${width}`);
+      assert.equal(values.get(`--type-${role.key}-size`), `var(--site-type-${role[device]})`, `${role.key} at ${width}`);
     }
   }
-  assert.equal(siteTypeSizeCss(2), "var(--site-type-13)");
-  assert.equal(siteTypeSizeCss(999), "var(--site-type-44)");
+  assert.equal(siteTypeSizeCss(2), "var(--site-type-12)");
+  assert.equal(siteTypeSizeCss(999), "var(--site-type-34)");
   assert.equal(siteTypeSizeCss(15.2), "var(--site-type-15)");
 });
 
@@ -414,9 +388,8 @@ test("공통 역할의 굵기·행간·자간은 라이브러리 표와 실제 C
   assert.match(controls, /\.site-button:is\(\.site-button-lg\.site-button-primary, \[data-purpose="primary-action"\]\) \{\s*font-size: var\(--type-primary-button-size, var\(--type-primary-control-size\)\);/);
   assert.match(controls, /body:has\(\[data-site-header\]\) \{[^}]*--type-primary-button-size: var\(--site-type-16\);/);
   assert.match(siteDesignSource, /\.site-tabs-outline\[data-purpose="state"\]\.site-tab-size-lg \{[^}]*--site-tab-height: var\(--ui-control-height-header\);[^}]*--site-segment-font: var\(--type-control-size\);/);
-  assert.match(typographySource, /@media \(min-width: 1024px\) \{[\s\S]*?--type-primary-control-size: var\(--site-type-16\);/);
   assert.match(siteDesignSource, /\.site-management-scope\s*\{[^}]*--type-primary-control-size: var\(--type-control-size\);/);
-  assert.match(siteDesignSource, /\.site-page-tabs\[data-purpose="page"\]:is\(\.site-tab-size-md, \.site-tab-size-lg\) \{[^}]*--site-tab-font: var\(--site-type-18\);[^}]*--site-tab-height: var\(--ui-control-height-header\);/);
+  assert.match(siteDesignSource, /\.site-page-tabs\[data-purpose="page"\]:is\(\.site-tab-size-md, \.site-tab-size-lg\) \{[^}]*--site-tab-font: var\(--site-type-17\);[^}]*--site-tab-height: var\(--ui-control-height-header\);/);
   assert.equal(SITE_TYPE_ROLES.find(role => role.key === "price")?.weight, 700);
 });
 
@@ -442,21 +415,12 @@ test("global wide tokens match the policy displayed in both library views", () =
   const globals = readFileSync(join(projectRoot,"app/globals.css"),"utf8");
   assert.match(layout,/import "\.\/globals\.css"/);
   assert.match(globals,/@import "\.\.\/styles\/typography\.css"/);
-  const wide = new Map<string,string>();
+  // Sheet ① (2026-12-06): fixed sizes, no wide-screen growth block.
+  assert.equal(SITE_WIDE_TYPE_POLICY.maxScale, 1);
+  for (const width of [1600, 2560, 3840]) assert.equal(getSiteWideTypeScale(width), 1);
   postcss.parse(typographySource).walkAtRules("media", rule => {
-    if (rule.params !== `(min-width: ${SITE_WIDE_TYPE_POLICY.startWidth}px)`) return;
-    rule.walkDecls(decl => { if (decl.prop.startsWith("--site-type-")) wide.set(decl.prop,decl.value); });
+    rule.walkDecls(decl => { assert.ok(!decl.prop.startsWith("--site-type-"), `${decl.prop} grows at ${rule.params}`); });
   });
-  assert.equal(wide.size,SITE_TYPE_STEPS.length);
-  for (const base of SITE_TYPE_STEPS) {
-    const match = wide.get(`--site-type-${base}`)?.match(/^clamp\(([\d.]+)rem, calc\(([\d.]+)rem \+ ([\d.]+)vw\), ([\d.]+)rem\)$/);
-    assert.ok(match);
-    const [,minimum,fixed,fluid,maximum] = match.map(Number);
-    for (const width of [1600,1920,2560,2600,3440,7680]) {
-      const actual = Math.min(maximum*16, Math.max(minimum*16,fixed*16+fluid*width/100));
-      assert.ok(Math.abs(actual-base*getSiteWideTypeScale(width))<.0001,`${base}px at ${width}`);
-    }
-  }
 });
 
 test("neutral text remains readable on every shared light surface", () => {
@@ -514,49 +478,44 @@ test("animated home uses one title style while the larger hero role remains avai
   const home = source.slice(source.indexOf("export function MarketingHome"));
   assert.doesNotMatch(home, /titleRole="hero"/);
   assert.match(home, /data-marketing-page="home"/);
-  assert.deepEqual(Object.values(SITE_HOME_SECTION_TITLE_POLICY), [28, 32, 36]);
+  assert.deepEqual(Object.values(SITE_HOME_SECTION_TITLE_POLICY), [26, 34, 34]);
   assert.match(typographySource, /\.site-marketing-page\[data-marketing-page="home"\]\s*\{[^}]*--type-section-title-size: var\(--site-home-section-title-size\);/);
   assert.match(home, /<HomeHeroMotion \/>/);
   const motion = readFileSync(join(projectRoot, "components/marketing/HomeHeroMotion.tsx"), "utf8");
   assert.match(motion, /Heading=chapter===0\?"h1":"h2"/);
   assert.match(motion, /<Heading className="type-section-title">\{scene.title\}<\/Heading>/);
   assert.match(readFileSync(join(projectRoot, "components/layout/SitePageHeader.tsx"), "utf8"), /titleRole === "hero" \? "type-display" : "type-page-title"/);
-  assert.match(typographySource, /--site-home-hero-title-size: clamp\(3\.5rem, calc\(2\.8rem \+ \.7vw\), 3\.9375rem\)/);
 });
 
 test("공식 사이트의 주요 제목과 소개 문장은 화면 폭별 공통 위계를 따른다", () => {
   const css = postcss.parse(typographySource);
-  const titleRoles = SITE_TYPE_ROLES.filter(role => "tabletLetterSpacing" in role);
-  for (const role of titleRoles) {
+  for (const key of ["display", "page-title", "section-title"]) {
+    const role = SITE_TYPE_ROLES.find(item => item.key === key)!;
     assert.equal(role.weight, 700);
     assert.equal(role.lineHeight, 1.28);
-    assert.equal(role.tabletLetterSpacing, "-0.05em");
+    assert.equal(role.letterSpacing, "-0.02em");
   }
   css.walkRules(".site-marketing-page", rule => {
     assert.ok(!rule.nodes.some(node => node.type === "decl" && node.prop.endsWith("-size")));
   });
-  const breakpoint = css.nodes.find(node => node.type === "atrule" && node.params === "(min-width: 768px)");
-  assert.match(breakpoint?.toString() ?? "", /--site-tracking-title: -0\.05em;/);
   const description = SITE_TYPE_ROLES.find(role => role.key === "page-description")!;
   const lead = SITE_TYPE_ROLES.find(role => role.key === "body-lg")!;
-  const body = SITE_TYPE_ROLES.find(role => role.key === "body")!;
   const title = SITE_TYPE_ROLES.find(role => role.key === "page-title")!;
   const section = SITE_TYPE_ROLES.find(role => role.key === "section-title")!;
   for (const device of ["mobile", "tablet", "desktop"] as const) {
     assert.ok(title[device] > section[device]);
     assert.ok(section[device] > description[device]);
     assert.equal(description[device], lead[device]);
-    assert.ok(lead[device] > body[device]);
   }
 });
 
 test("management hierarchy separates major titles, working headings and supporting copy without changing public fonts", () => {
   const roles = new Map(SITE_MANAGEMENT_TYPE_ROLES.map(role => [role.key, role]));
-  assert.equal(roles.get("section-title")?.weight, 600);
+  assert.equal(roles.get("section-title")?.weight, 700);
   assert.equal(roles.get("subsection-title")?.weight, 600);
   assert.equal(roles.get("content-title")?.weight, 600);
   assert.equal(roles.get("body")?.weight, 400);
-  assert.equal(roles.get("metric")?.weight, 600);
+  assert.equal(roles.get("metric")?.weight, 700);
   assert.equal(SITE_MANAGEMENT_FONT_POLICY.family, "Pretendard");
   // 2026-12-04: management and renewal screens also set English letters in Tenor Sans (digits: Pretendard since 2026-12-05).
   assert.equal(SITE_MANAGEMENT_FONT_POLICY.latinFamily, "Tenor Sans");
@@ -565,7 +524,7 @@ test("management hierarchy separates major titles, working headings and supporti
   assert.match(siteDesignSource, /\.site-management-scope\s*\{[^}]*--font-family-site-ui: var\(--font-family-management-ui\)/);
   assert.match(siteDesignSource, /\.site-management-scope\s*\{[^}]*font-variant-numeric: tabular-nums/);
   assert.match(siteDesignSource, /--site-leading-reading-support: 1\.5/);
-  assert.match(siteDesignSource, /--site-weight-section-title: var\(--font-weight-semibold\)/);
+  assert.doesNotMatch(siteDesignSource, /--site-weight-section-title: var\(--font-weight-semibold\)/);
 });
 
 
@@ -576,7 +535,7 @@ test("헤더 레이어는 주메뉴보다 작은 탐색과 주메뉴 이하의 �
   assert.ok(layer.desktop < nav.desktop);
   assert.ok(title.desktop <= nav.desktop);
   assert.equal(title.weight, 600);
-  assert.equal(layer.weight, 500);
+  assert.equal(layer.weight, 400);
   const account = readFileSync(join(componentsRoot, "account/AccountMenuPanel.tsx"), "utf8");
   assert.match(account, /className="type-menu-title"/);
   assert.doesNotMatch(account, /type-content-title/);

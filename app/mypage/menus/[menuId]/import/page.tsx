@@ -112,7 +112,7 @@ export default async function ImportMenuContentPage({ params, searchParams }: Pa
         <ActionFeedbackToast message={message} tone="success" eventKey={{ message }} />
         <ActionFeedbackToast message={error} tone="error" />
         <div className="mx-auto w-full max-w-5xl">
-          <SitePageHeader title="기존 메뉴판에서 가져오기" align="start" descriptionPurpose="content"
+          <SitePageHeader title="기존 메뉴판에서 가져오기" descriptionPurpose="content"
             description="다른 메뉴판의 페이지·카테고리·메뉴를 가져옵니다. 연결 모드를 선택하면 메뉴 내용은 함께 관리하고 화면 배치는 각각 구성할 수 있습니다."
             breadcrumbs={[{ label: "마이페이지", href: "/mypage" }, { label: "내 메뉴판", href: "/mypage?tab=menus" }, { label: "메뉴판 편집", href: `/mypage/menus/${menuId}/edit` }, { label: "기존 메뉴판에서 가져오기" }]}
             actions={<Link href={`/mypage/menus/${menuId}/edit`} className="site-button site-button-outline">편집 화면으로 돌아가기</Link>} />
