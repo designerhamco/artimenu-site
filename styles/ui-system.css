@@ -124,6 +124,10 @@
   --ui-notice-ink: #333333;
   --ui-notice-radius: 0;
   /* Soft status chips (2026-12-01): tinted fill + readable ink; only visibility states add a dot. */
+  /* State colours for dots, stage marks and state buttons (2026-12-05). Chip fill tokens are faces, never dots. */
+  --ui-state-positive: #0a8a4a;
+  --ui-state-attention: #ff4600;
+  --ui-state-negative: #e00000;
   --ui-chip-neutral: #f6f6f6;
   --ui-chip-neutral-ink: #333333;
   --ui-chip-create: #d9c3a3;
@@ -457,14 +461,14 @@
 }
 
 .site-button-warning:not(:disabled):not([aria-disabled="true"]) {
-  border-color: var(--ui-chip-pending);
-  background: var(--ui-chip-pending);
+  border-color: var(--ui-state-attention);
+  background: var(--ui-state-attention);
   color: #ffffff;
 }
 
 .site-button-warning:is(:hover, [data-ui-state="hover"]):not(:disabled):not([aria-disabled="true"]) {
-  border-color: color-mix(in srgb, var(--ui-chip-pending) 65%, var(--ui-warning-text));
-  background: color-mix(in srgb, var(--ui-chip-pending) 65%, var(--ui-warning-text));
+  border-color: color-mix(in srgb, var(--ui-state-attention) 65%, var(--ui-warning-text));
+  background: color-mix(in srgb, var(--ui-state-attention) 65%, var(--ui-warning-text));
 }
 
 .site-button-warning:is(:active, [data-ui-state="pressed"]):not(:disabled):not([aria-disabled="true"]) {
@@ -473,14 +477,14 @@
 }
 
 .site-button-success:not(:disabled):not([aria-disabled="true"]) {
-  border-color: var(--ui-chip-active);
-  background: var(--ui-chip-active);
+  border-color: var(--ui-state-positive);
+  background: var(--ui-state-positive);
   color: #ffffff;
 }
 
 .site-button-success:is(:hover, [data-ui-state="hover"]):not(:disabled):not([aria-disabled="true"]) {
-  border-color: color-mix(in srgb, var(--ui-chip-active) 65%, var(--ui-success-text));
-  background: color-mix(in srgb, var(--ui-chip-active) 65%, var(--ui-success-text));
+  border-color: color-mix(in srgb, var(--ui-state-positive) 65%, var(--ui-success-text));
+  background: color-mix(in srgb, var(--ui-state-positive) 65%, var(--ui-success-text));
 }
 
 .site-button-success:is(:active, [data-ui-state="pressed"]):not(:disabled):not([aria-disabled="true"]) {
@@ -1528,6 +1532,10 @@ textarea.site-field[data-field-size="lg"], textarea[data-field-size="lg"] { min-
   overflow: hidden;
 }
 .site-floor-object[data-order-table-card][data-checked="true"] { outline: 2px solid var(--ui-text); outline-offset: -2px; }
+/* Sheet ⑦ (2026-12-05): order cards are white with a 1px gray edge and a line above the action row; an off table is a gray face. Geometry, content and actions unchanged. */
+.site-floor-canvas > .site-floor-object[data-point-kind][data-order-table-card] { background: var(--ui-surface); box-shadow: inset 0 0 0 1px var(--ui-border); }
+.site-floor-canvas > .site-floor-object[data-order-table-card][data-disabled="true"] { background: var(--ui-surface-muted); box-shadow: none; }
+.site-floor-object[data-order-table-card] > .site-order-table-card-actions { padding-block-start: var(--site-space-copy); border-block-start: 1px solid var(--ui-border); }
 .site-order-table-card-select {
   position: absolute;
   inset: 0;
@@ -1585,9 +1593,9 @@ textarea.site-field[data-field-size="lg"], textarea[data-field-size="lg"] { min-
   border-radius: 50%;
   background: var(--stage-ink, var(--ui-text-subtle));
 }
-.site-order-stage[data-stage="before"] { --stage-ink: var(--ui-chip-error); }
-.site-order-stage[data-stage="cooking"] { --stage-ink: var(--ui-chip-pending); }
-.site-order-stage:is([data-stage="ready"], [data-stage="served"]) { --stage-ink: var(--ui-chip-active); }
+.site-order-stage[data-stage="before"] { --stage-ink: var(--ui-state-negative); }
+.site-order-stage[data-stage="cooking"] { --stage-ink: var(--ui-state-attention); }
+.site-order-stage:is([data-stage="ready"], [data-stage="served"]) { --stage-ink: var(--ui-state-positive); }
 
 
 .site-floor-object[data-summary="true"] > .site-floor-object-label, .site-floor-object-summary { flex: none; }

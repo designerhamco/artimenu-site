@@ -63,9 +63,9 @@
   background: var(--stage-ink);
 }
 
-:is(.column, .stageName)[data-stage="before"] { --stage-ink: var(--ui-chip-error); }
-:is(.column, .stageName)[data-stage="cooking"] { --stage-ink: var(--ui-chip-pending); }
-:is(.column, .stageName)[data-stage="ready"] { --stage-ink: var(--ui-chip-active); }
+:is(.column, .stageName)[data-stage="before"] { --stage-ink: var(--ui-state-negative); }
+:is(.column, .stageName)[data-stage="cooking"] { --stage-ink: var(--ui-state-attention); }
+:is(.column, .stageName)[data-stage="ready"] { --stage-ink: var(--ui-state-positive); }
 
 .column[data-drop-target="true"] .orderArea {
   background: var(--ui-info-surface);
