@@ -18,7 +18,7 @@ test("public product and support surfaces keep secondary copy at accessible cont
   assert.doesNotMatch(pricing, /text-zinc-400/);
   assert.match(faq, /site-filter/);
   const controls = readSource("../styles/ui-system.css");
-  assert.match(controls, /--ui-text-muted: #4b515b/);
+  assert.match(controls, /--ui-text-muted: #333333/);
   assert.match(controls, /\.site-filter \{[^}]*color: var\(--ui-text-muted\)/);
   const footer = readSource("../app/components/layout/Footer.module.css");
   assert.match(footer, /\.copyright, \.legal \{ color: var\(--footer-muted\); \}/);
