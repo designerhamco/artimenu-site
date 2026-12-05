@@ -349,7 +349,7 @@ export default function MenuPreviewDeviceFrame(
   const fontSizeScale = normalizeFontSizeScaleKey(Array.isArray(templateQuery.fontSizeScale) ? templateQuery.fontSizeScale[0] : templateQuery.fontSizeScale);
 
   return (
-    <main className={`${styles.workspace} h-screen overflow-hidden bg-zinc-100 text-zinc-950`} data-preview-device={device} data-has-options={hasDisplayOptions ? "true" : "false"} data-options-open={areDisplayOptionsOpen ? "true" : "false"} data-toolbar-open={showToolbar ? "true" : "false"}
+    <main className={`${styles.workspace} h-screen overflow-hidden bg-[var(--ui-surface-muted)] text-black`} data-preview-device={device} data-has-options={hasDisplayOptions ? "true" : "false"} data-options-open={areDisplayOptionsOpen ? "true" : "false"} data-toolbar-open={showToolbar ? "true" : "false"}
       style={{ "--preview-options-top": `${showToolbar ? toolbarHeight + 24 : 44}px` } as CSSProperties}>
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[80] flex flex-col items-center">
         <header ref={toolbarRef}
@@ -358,7 +358,7 @@ export default function MenuPreviewDeviceFrame(
           data-dining-editor-toolbar={isDiningEditor ? "" : undefined}
           data-preview-service-controls={supportsLayoutPreview && device !== "mobile" ? "layout" : supportsCallPreview || supportsOrderPreview ? "services" : undefined}
           data-toolbar-open={showToolbar ? "true" : "false"}
-          className={`${styles.toolbar} pointer-events-auto relative min-w-0 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/90 p-2 text-white backdrop-blur-[2px] transition-[width,transform] duration-300 ease-out`}
+          className={`${styles.toolbar} pointer-events-auto relative min-w-0 shrink-0 overflow-hidden border border-[var(--ui-border)] bg-white p-2 text-black shadow-[0_8px_24px_rgb(0_0_0/12%)] transition-[width,transform] duration-300 ease-out`}
           style={{
             transform: showToolbar
               ? "translateY(0.5rem)"

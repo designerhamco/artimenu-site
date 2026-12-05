@@ -110,7 +110,8 @@ test("tab purpose maps main views, independent sections, categories and states t
   assert.doesNotMatch(read("components/renewal/AmSupportFaq.tsx"), /<Tabs\b/);
   assert.match(read("components/renewal/AmSupportFaq.tsx"), /aria-pressed=\{category === entry\.value\}/);
   const preview = read("components/menu/MenuPreviewOptionsPanel.tsx");
-  assert.match(preview, /<Tabs purpose="section"/);
+  // 2026-12-05 sheet ⑪: the preview options use underline category tabs.
+  assert.match(preview, /<Tabs purpose="category"/);
   for (const value of ["features", "design"]) {
     assert.match(preview, new RegExp(`id="preview-${value}-tab" aria-controls="preview-${value}-panel"`));
     assert.match(preview, new RegExp(`id="preview-${value}-panel" aria-labelledby="preview-${value}-tab"`));
