@@ -1,6 +1,6 @@
 .hero {
   padding-block: var(--site-page-heading-top) var(--site-page-intro-content-gap);
-  background: #f8f9fb;
+  background: var(--ui-surface-muted);
   text-align: center;
 }
 .hero > div > p {
@@ -9,7 +9,7 @@
 }
 .hero > div > p a {
   font-weight: 600;
-  color: #15181e;
+  color: var(--ui-text);
   text-decoration: underline;
   text-underline-offset: 0.2rem;
 }
@@ -119,7 +119,7 @@
   overflow-wrap: anywhere;
 }
 .adminList > a[aria-current] {
-  background: #f8f9fb;
+  background: var(--ui-surface-muted);
   border-radius: 0.75rem;
 }
 .adminList > a span {
@@ -157,7 +157,7 @@
 }
 .feedback {
   padding: 1rem;
-  background: #f8f9fb;
+  background: var(--ui-surface-muted);
   border-left: 3px solid #626873;
   font-size: var(--type-body-sm-size);
   line-height: 1.6;

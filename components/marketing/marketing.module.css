@@ -2,7 +2,7 @@
 
 .page {
   background: var(--ui-bg, #fff);
-  color: var(--ui-text, #15181e);
+  color: var(--ui-text);
 }
 .presentationSequence { position:relative; isolation:isolate; }
 .hero {
@@ -464,7 +464,7 @@
   min-width: 0;
   border-radius: var(--ui-radius-surface);
   overflow: hidden;
-  background: #f8f9fb;
+  background: var(--ui-surface-muted);
 }
 .cardCopy {
   padding: clamp(1.5rem, 3vw, 2.5rem);
@@ -532,7 +532,7 @@
   gap: 1rem;
   padding: clamp(1.25rem, 3vw, 2.5rem);
   border-radius: var(--ui-radius-surface);
-  background: #f8f9fb;
+  background: var(--ui-surface-muted);
 }
 .priceGrid article > p:nth-of-type(2) {
   color: #626873;
@@ -583,8 +583,8 @@
   justify-items: start;
   gap: 1rem;
   padding: clamp(1.5rem, 3vw, 3rem);
-  background: #f8f9fb;
-  color: #15181e;
+  background: var(--ui-surface-muted);
+  color: var(--ui-text);
   border-radius: var(--ui-radius-surface);
 }
 .guideGrid > article > div {
@@ -616,13 +616,13 @@
 
 .darkShowcase :global([data-carousel-playback]) {
   background: #fff;
-  color: #15181e;
+  color: var(--ui-text);
 }
 .dialogOverlay {
   position: fixed;
   inset: 0;
   z-index: 220;
-  background: #15181e80;
+  background: rgb(0 0 0 / 50%);
 }
 .dialogContent {
   position: fixed;
@@ -634,7 +634,7 @@
   overflow-y: auto;
   z-index: 221;
   background: #fff;
-  color: #15181e;
+  color: var(--ui-text);
   border-radius: 1rem;
   padding: clamp(1.5rem, 4vw, 2.5rem);
 }
@@ -665,13 +665,13 @@
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 50%;
-  background: #15181e;
+  background: var(--ui-text);
   color: #fff;
   font-size: var(--type-caption-size);
 }
 .guideNote {
   padding: 1rem;
-  background: #f8f9fb;
+  background: var(--ui-surface-muted);
   border-radius: 0.4rem;
   color: #4b515b;
   font-size: var(--type-body-sm-size);
