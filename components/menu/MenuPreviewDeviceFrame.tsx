@@ -350,7 +350,7 @@ export default function MenuPreviewDeviceFrame(
 
   return (
     <main className={`${styles.workspace} h-screen overflow-hidden bg-[var(--ui-surface-muted)] text-black`} data-preview-device={device} data-has-options={hasDisplayOptions ? "true" : "false"} data-options-open={areDisplayOptionsOpen ? "true" : "false"} data-toolbar-open={showToolbar ? "true" : "false"}
-      style={{ "--preview-options-top": `${showToolbar ? toolbarHeight + 24 : 44}px` } as CSSProperties}>
+      style={{ "--preview-options-top": `${showToolbar ? toolbarHeight + 16 : 44}px`, "--preview-toolbar-space": `${showToolbar ? toolbarHeight : 0}px` } as CSSProperties}>
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[80] flex flex-col items-center">
         <header ref={toolbarRef}
           data-preview-device-toolbar=""
@@ -358,13 +358,13 @@ export default function MenuPreviewDeviceFrame(
           data-dining-editor-toolbar={isDiningEditor ? "" : undefined}
           data-preview-service-controls={supportsLayoutPreview && device !== "mobile" ? "layout" : supportsCallPreview || supportsOrderPreview ? "services" : undefined}
           data-toolbar-open={showToolbar ? "true" : "false"}
-          className={`${styles.toolbar} pointer-events-auto relative min-w-0 shrink-0 overflow-hidden border border-[var(--ui-border)] bg-white p-2 text-black shadow-[0_8px_24px_rgb(0_0_0/12%)] transition-[width,transform] duration-300 ease-out`}
+          className={`${styles.toolbar} pointer-events-auto relative min-w-0 shrink-0 overflow-hidden bg-white text-black transition-[width,transform] duration-300 ease-out`}
           style={{
             transform: showToolbar
-              ? "translateY(0.5rem)"
+              ? "none"
               : "translateY(calc(-100% + 1.75rem))",
-            width: showToolbar ? undefined : "5rem",
-            maxWidth: showToolbar ? "calc(100% - 1.5rem)" : "5rem",
+            width: showToolbar ? "100%" : "5rem",
+            maxWidth: showToolbar ? "100%" : "5rem",
           }}
         >
           <div

@@ -30,3 +30,6 @@
   .panel[data-options-open="false"] .chevron { margin: 0; }
   .body { flex: 1; min-height: 0; max-height: none; }
 }
+
+/* Sheet ⑪ (2026-12-06): the reset sits at the bottom as a quiet link beside the "not saved" note. */
+.resetRow { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-top: .75rem; border-top: 1px solid var(--ui-border); color: var(--ui-disabled-text); font-size: var(--type-caption-size); }

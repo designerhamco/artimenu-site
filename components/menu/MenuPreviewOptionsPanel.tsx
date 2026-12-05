@@ -79,13 +79,13 @@ export default function MenuPreviewOptionsPanel({ open, onToggle, tab, onTabChan
         </TabsList>
         {!designOnly && groups.length > 0 ? <TabsContent value="features" id="preview-features-panel" aria-labelledby="preview-features-tab" data-preview-display-options>
         <div className="site-stack-block">
-          <div className="site-action-row" data-distribution="end"><Button type="button" variant="outline" size="compact" onClick={onFeatureReset} disabled={pending || !canResetFeatures} data-preview-feature-reset>기능 초기화</Button></div>
         <div className={styles.groups}>{groups.map(group => <fieldset key={group.label} className={styles.group}>
           <legend>{group.label}</legend><div className={styles.choices}>{group.choices.map(([key, label]) => <label key={key} className={styles.choice}>
             <input type="checkbox" aria-label={`${label} 보기`} checked={values[key]} disabled={pending || ((key === "featuredPreview" || key === "coverImagesPreview") && !values.coverPreview)} onChange={event => onFeatureChange(key, event.target.checked)} />{label}
           </label>)}</div>
         </fieldset>)}</div>
         {featureContent}
+        <div className={styles.resetRow}><span>저장되지 않는 보기 설정이에요</span><Button type="button" variant="link" size="compact" onClick={onFeatureReset} disabled={pending || !canResetFeatures} data-preview-feature-reset>기능 초기화</Button></div>
         </div>
         </TabsContent> : null}
         <TabsContent value="design" id="preview-design-panel" aria-labelledby="preview-design-tab">

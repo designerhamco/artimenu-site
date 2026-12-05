@@ -229,7 +229,7 @@ test("device selector is open by default and collapses upward into a compact han
   assert.match(previewFrameSource, /data-preview-device-toolbar-content=""/);
   assert.match(previewFrameSource, /pointer-events-none opacity-0/);
   assert.match(previewFrameSource, /tabIndex=\{showToolbar \? undefined : -1\}/);
-  assert.match(previewFrameSource, /width: showToolbar \? undefined : "5rem"/);
+  assert.match(previewFrameSource, /width: showToolbar \? "100%" : "5rem"/);
   assert.match(previewFrameSource, /translateY\(calc\(-100% \+ 1\.75rem\)\)/);
   assert.match(previewFrameSource, /transition-\[width,transform\] duration-300 ease-out/);
   const deviceIconSource = readFileSync(new URL("../components/menu/PreviewDeviceIcon.tsx", import.meta.url), "utf8");
@@ -243,8 +243,9 @@ test("device selector is open by default and collapses upward into a compact han
   assert.match(previewFrameSource, /태블릿을 \$\{MENU_PREVIEW_ORIENTATIONS\[nextTabletOrientation\]\}로 회전/);
   assert.doesNotMatch(previewFrameSource, /태블릿 방향 선택/);
   assert.match(previewFrameSource, /flex w-full items-center gap-1\.5 pl-1/);
-  // 2026-12-05 sheet ⑪: one white square toolbar with a gray edge and a soft shadow.
-  assert.match(previewFrameSource, /border border-\[var\(--ui-border\)\] bg-white p-2 text-black/);
+  // 2026-12-06 sheet ⑪: a white bar fixed to the top edge (bottom line in the module CSS), no floating shadow.
+  assert.match(previewFrameSource, /overflow-hidden bg-white text-black/);
+  assert.doesNotMatch(previewFrameSource, /shadow-\[0_8px_24px/);
   assert.doesNotMatch(previewFrameSource, /bg-zinc-950\/90|rounded-2xl border border-white/);
   assert.doesNotMatch(previewFrameSource, /flex w-full flex-col items-center/);
   assert.doesNotMatch(previewFrameSource, /backdrop-blur-xl/);
