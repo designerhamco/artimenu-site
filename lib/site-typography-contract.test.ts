@@ -575,7 +575,7 @@ test("management hierarchy separates major titles, working headings and supporti
   assert.equal(roles.get("body")?.weight, 400);
   assert.equal(roles.get("metric")?.weight, 600);
   assert.equal(SITE_MANAGEMENT_FONT_POLICY.family, "Pretendard");
-  // 2026-12-04: management and renewal screens also set English letters and digits in Tenor Sans.
+  // 2026-12-04: management and renewal screens also set English letters in Tenor Sans (digits: Pretendard since 2026-12-05).
   assert.equal(SITE_MANAGEMENT_FONT_POLICY.latinFamily, "Tenor Sans");
   assert.match(typographySource, /--font-family-site-ui: "ArtiMenu Site Latin"/);
   assert.match(typographySource, /--font-family-management-ui: "ArtiMenu Site Latin", "Pretendard"/);

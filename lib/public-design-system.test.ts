@@ -150,7 +150,7 @@ test("사이트 UI는 의미 기반 타이포 역할과 영문·숫자 Tenor San
   assert.match(typographySource, /--font-family-site:\s*"Tenor Sans",\s*"Pretendard",\s*"Noto Sans KR"/);
   const fontsSource = readSource("../styles/fonts.css");
   assert.match(fontsSource, /family=Tenor\+Sans&/);
-  assert.match(fontsSource, /font-family: "ArtiMenu Site Latin";[^}]*unicode-range: U\+0030-0039, U\+0041-005A, U\+0061-007A;/);
+  assert.match(fontsSource, /font-family: "ArtiMenu Site Latin";[^}]*unicode-range: U\+0041-005A, U\+0061-007A;/);
   assert.match(globalsSource, /body\s*\{[^}]*font-family: var\(--font-family-site-ui\)/);
   assert.match(themeSource, /body\s*\{[^}]*font-family: var\(--font-family-site-ui\)/);
   assert.doesNotMatch(typographySource, /Outfit/);
