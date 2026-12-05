@@ -118,11 +118,6 @@
       "78f263ec03d40202"
     ]
   },
-  "app/mypage/menus/[menuId]/pickup/PickupQueueDashboard.tsx": {
-    "control-appearance": [
-      "180da78f268d8042"
-    ]
-  },
   "app/mypage/menus/[menuId]/preview/page.tsx": {
     "shared-heading": [
       "fdf99c4736e43d74"

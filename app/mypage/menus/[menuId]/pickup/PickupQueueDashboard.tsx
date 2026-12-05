@@ -11,6 +11,12 @@ import {
   type PickupQueueActionState,
 } from "./actions";
 import { Badge } from "@/app/components/ui/badge";
+import { ContentPanel } from "@/app/components/ui/content-panel";
+import { FieldActionRow } from "@/app/components/ui/field-action-row";
+import { ArrowUpRight } from "@/app/components/ui/site-arrow";
+import type { SiteChipTone } from "@/lib/site-chip";
+
+import styles from "./PickupQueueDashboard.module.css";
 
 const initialPickupQueueActionState: PickupQueueActionState = {
   status: "idle",
@@ -23,6 +29,14 @@ const STATUS_LABELS = {
   completed: "수령 완료",
   cancelled: "취소",
 } as const;
+
+/** Sheet ⑦: waiting numbers carry a black dot, numbers to collect the orange one. */
+const STATUS_TONES: Record<PickupQueueEntry["status"], SiteChipTone> = {
+  waiting: "trial",
+  ready: "pending",
+  completed: "paid",
+  cancelled: "ended",
+};
 
 export default function PickupQueueDashboard({
   menuSiteId,
@@ -43,17 +57,17 @@ export default function PickupQueueDashboard({
   const completedEntries = entries.filter((entry) => entry.status === "completed" || entry.status === "cancelled");
 
   return (
-    <div className="space-y-6">
+    <div className="site-stack-group">
       <ActionFeedbackToast
         message={createState.message}
         tone={createState.status === "success" ? "success" : "error"}
         eventKey={createState}
       />
-      <section className="site-section p-5 md:p-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
+      <ContentPanel>
+        <div className="site-content-heading-row">
+          <div className="site-stack-title">
             <h3 className="type-content-title">수동 대기번호 등록</h3>
-            <p className="mt-2 text-copy font-medium leading-relaxed text-zinc-500">
+            <p className="type-body-sm site-copy-muted">
               POS 연동 없이 번호만 등록합니다. 결제·주문 데이터와는 연결되지 않습니다.
             </p>
           </div>
@@ -61,71 +75,75 @@ export default function PickupQueueDashboard({
             href={`/pickup/${encodeURIComponent(slug)}`}
             target="_blank"
             rel="noreferrer"
-            className="text-copy font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-4 hover:text-zinc-950"
+            aria-label="고객 대기판 열기 (새 창)"
+            className="site-button site-button-outline site-button-compact"
           >
             고객 대기판 열기
+            <ArrowUpRight aria-hidden="true" />
           </a>
         </div>
-        <form action={createAction} className="mt-5 flex max-w-md gap-2">
+        <form action={createAction} className={styles.createForm}>
           <input type="hidden" name="menuSiteId" value={menuSiteId} />
-          <label className="sr-only" htmlFor="queueNumber">대기번호</label>
-          <input
-            id="queueNumber"
-            name="queueNumber"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={9999}
-            required
-            placeholder="대기번호 입력"
-            className="site-field min-w-0 flex-1 border-zinc-200 px-4 py-3 transition-colors"
+          <FieldActionRow
+            field={<>
+              <label className="sr-only" htmlFor="queueNumber">대기번호</label>
+              <input
+                id="queueNumber"
+                name="queueNumber"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={9999}
+                required
+                placeholder="대기번호 입력"
+                className="site-field w-full"
+              />
+            </>}
+            action={
+              <button
+                type="submit"
+                disabled={createPending}
+                className="site-button site-button-primary"
+              >
+                {createPending ? "등록 중" : "등록"}
+              </button>
+            }
           />
-          <button
-            type="submit"
-            disabled={createPending}
-            className="site-button site-button-primary"
-          >
-            {createPending ? "등록 중" : "등록"}
-          </button>
         </form>
         {createState.status === "error" && createState.message ? (
-          <p className="site-notice site-notice-error mt-3 p-3" role="alert">
+          <p className="site-notice site-notice-error" role="alert">
             {createState.message}
           </p>
         ) : null}
-      </section>
+      </ContentPanel>
 
-      <section className="site-section">
-        <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4 md:px-6">
-          <div>
-            <h3 className="type-content-title">오늘 운영 현황</h3>
-            <p className="mt-1 text-support font-medium text-zinc-400">{businessDate} · 활성 {activeEntries.length}건</p>
-          </div>
+      <section className="site-stack-block" aria-labelledby="pickup-active-title">
+        <div className="site-stack-title">
+          <h3 id="pickup-active-title" className="type-content-title">오늘 운영 현황</h3>
+          <p className="type-caption site-copy-muted">{businessDate} · 활성 {activeEntries.length}건</p>
         </div>
         {activeEntries.length > 0 ? (
-          <ul className="divide-y divide-zinc-100">
+          <ul className={styles.board}>
             {activeEntries.map((entry) => <QueueEntryRow key={entry.id} menuSiteId={menuSiteId} entry={entry} />)}
           </ul>
         ) : (
-          <p className="px-5 py-12 text-center text-copy font-medium text-zinc-400">진행 중인 대기번호가 없습니다.</p>
+          <p className="type-body-sm site-copy-muted" role="status">진행 중인 대기번호가 없습니다.</p>
         )}
       </section>
 
-      <section className="site-section">
-        <div className="border-b border-zinc-100 px-5 py-4 md:px-6">
-          <h3 className="type-content-title">오늘 처리 이력</h3>
-        </div>
+      <section className="site-stack-block" aria-labelledby="pickup-history-title">
+        <h3 id="pickup-history-title" className="type-content-title">오늘 처리 이력</h3>
         {completedEntries.length > 0 ? (
-          <ul className="divide-y divide-zinc-100">
+          <ul className={styles.history}>
             {completedEntries.map((entry) => (
-              <li key={entry.id} className="flex items-center justify-between gap-4 px-5 py-4 md:px-6">
-                <span className="type-content-title">{entry.queueNumber}</span>
-                <span className="text-support font-medium text-zinc-400">{STATUS_LABELS[entry.status]}</span>
+              <li key={entry.id} className={styles.historyRow}>
+                <span className="type-label tabular-nums">{entry.queueNumber}</span>
+                <Badge tone={STATUS_TONES[entry.status]}>{STATUS_LABELS[entry.status]}</Badge>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="px-5 py-10 text-center text-copy font-medium text-zinc-400">처리 이력이 없습니다.</p>
+          <p className="type-body-sm site-copy-muted" role="status">처리 이력이 없습니다.</p>
         )}
       </section>
     </div>
@@ -137,45 +155,38 @@ function QueueEntryRow({ menuSiteId, entry }: { menuSiteId: string; entry: Picku
   const nextStatus = entry.status === "waiting" ? "ready" : "completed";
   const nextLabel = entry.status === "waiting" ? "픽업 요청" : "수령 완료";
   return (
-    <li className="px-5 py-4 md:px-6">
+    <li className={styles.tile} data-pickup-status={entry.status}>
       <ActionFeedbackToast
         message={state.message}
         tone={state.status === "success" ? "success" : "error"}
         eventKey={state}
       />
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-4">
-          <span className="min-w-14 type-metric">{entry.queueNumber}</span>
-          <Badge
-          >
-            {STATUS_LABELS[entry.status]}
-          </Badge>
-        </div>
-        <form action={action} className="flex gap-2">
-          <input type="hidden" name="menuSiteId" value={menuSiteId} />
-          <input type="hidden" name="entryId" value={entry.id} />
-          <button
-            type="submit"
-            name="nextStatus"
-            value="cancelled"
-            disabled={pending}
-            className="site-button site-button-outline"
-          >
-            취소
-          </button>
-          <button
-            type="submit"
-            name="nextStatus"
-            value={nextStatus}
-            disabled={pending}
-            className="site-button site-button-primary"
-          >
-            {pending ? "처리 중" : nextLabel}
-          </button>
-        </form>
-      </div>
+      <Badge tone={STATUS_TONES[entry.status]}>{STATUS_LABELS[entry.status]}</Badge>
+      <span className={`${styles.number} type-metric tabular-nums`}>{entry.queueNumber}</span>
+      <form action={action} className="site-action-row" data-wrap="nowrap">
+        <input type="hidden" name="menuSiteId" value={menuSiteId} />
+        <input type="hidden" name="entryId" value={entry.id} />
+        <button
+          type="submit"
+          name="nextStatus"
+          value="cancelled"
+          disabled={pending}
+          className="site-button site-button-outline"
+        >
+          취소
+        </button>
+        <button
+          type="submit"
+          name="nextStatus"
+          value={nextStatus}
+          disabled={pending}
+          className={entry.status === "waiting" ? "site-button site-button-primary" : "site-button site-button-outline"}
+        >
+          {pending ? "처리 중" : nextLabel}
+        </button>
+      </form>
       {state.status === "error" && state.message ? (
-        <p className="site-notice site-notice-error mt-2 p-3" role="alert">
+        <p className="site-notice site-notice-error" role="alert">
           {state.message}
         </p>
       ) : null}
