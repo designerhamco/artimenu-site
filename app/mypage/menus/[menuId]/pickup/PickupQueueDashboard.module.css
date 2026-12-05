@@ -1,0 +1,48 @@
+/* Sheet ⑦ staff queue: numbered tiles under one black rule; ready numbers read in attention ink. */
+.createForm {
+  max-inline-size: 28rem;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  column-gap: var(--site-space-group);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--ui-text);
+}
+
+.tile {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--site-space-copy);
+  padding-block: var(--site-space-group);
+  border-block-end: 1px solid var(--ui-border);
+}
+
+.number {
+  color: var(--ui-text);
+}
+
+.tile[data-pickup-status="ready"] .number {
+  color: #c23800;
+}
+
+.history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--ui-border);
+}
+
+.historyRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--site-space-block);
+  padding-block: var(--site-space-block);
+  border-block-end: 1px solid var(--ui-border);
+  color: var(--ui-text-subtle);
+}
