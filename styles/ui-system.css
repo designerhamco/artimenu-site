@@ -1396,7 +1396,14 @@ textarea.site-field,
 .site-preview-control:where(:not(.site-preview-toolbar-toggle):not(:disabled):not([aria-disabled="true"]):not(:has(:disabled))):is(:hover, [data-ui-state="hover"]) { background: var(--ui-preview-button-hover); }
 .site-preview-control:where(:not(.site-preview-toolbar-toggle):not(:disabled):not([aria-disabled="true"]):not(:has(:disabled))):is(:active, [data-ui-state="pressed"]) { background: var(--ui-preview-button-pressed); }
 .site-preview-control:is([aria-current="false"], [aria-pressed="false"]), .site-preview-choice { background: transparent; border-color: transparent; color: var(--ui-preview-selection-ink); }
-.site-preview-choice input[type="checkbox"] { color-scheme: light; accent-color: var(--ui-text); }
+/* Sheet ⑪: call/order previews read as small switches (36×20, off #e2e2e2, on black); still native checkboxes. */
+.site-preview-choice input[type="checkbox"] { position: relative; flex: none; width: 2.25rem; height: 1.25rem; margin: 0; appearance: none; border-radius: 999px; background: var(--ui-switch-off, #e2e2e2); cursor: inherit; transition: background-color var(--ui-transition); }
+.site-preview-choice input[type="checkbox"]::before { content: ""; position: absolute; top: .1875rem; left: .1875rem; width: .875rem; height: .875rem; border-radius: 50%; background: #ffffff; transition: transform var(--ui-transition); }
+.site-preview-choice input[type="checkbox"]:checked { background: var(--ui-text); }
+.site-preview-choice input[type="checkbox"]:checked::before { transform: translateX(1rem); }
+.site-preview-choice input[type="checkbox"]:disabled { background: var(--ui-switch-disabled-track, #f6f6f6); }
+.site-preview-choice input[type="checkbox"]:disabled:checked { background: var(--ui-switch-disabled-on, #999999); }
+.site-preview-choice input[type="checkbox"]:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 .site-preview-choice:has(input:checked) { color: var(--ui-text); }
 :is(.site-preview-control:is([aria-current="false"], [aria-pressed="false"]), .site-preview-choice):where(:not(:disabled):not([aria-disabled="true"]):not(:has(:disabled))):is(:hover, [data-ui-state="hover"]) { background: var(--ui-preview-selection-hover); }
 :is(.site-preview-control:is([aria-current="false"], [aria-pressed="false"]), .site-preview-choice):where(:not(:disabled):not([aria-disabled="true"]):not(:has(:disabled))):is(:active, [data-ui-state="pressed"]) { background: var(--ui-preview-selection-pressed); }
