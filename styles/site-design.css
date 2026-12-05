@@ -857,15 +857,17 @@ main[data-page-canvas] { background-color: transparent; }
 .site-notification-footer > a { display: block; padding: 1rem; text-align: center; font-size: var(--type-body-sm-size); font-weight: 600; }
 .site-notification-footer > a:hover { background: var(--ui-surface-muted); }
 [data-slot=popover-content].site-notification-popover { width: min(25rem,calc(100vw - 2rem)); max-height: var(--radix-popover-content-available-height); overflow-y: auto; padding: 0; border-radius: var(--ui-radius-panel); }
-.site-share-dialog [data-slot=dialog-header] { text-align: center; padding-inline: 1rem; }
+/* Share dialog follows sheet ⑧: left-aligned title and copy, × on the right, choices as white outline buttons (2026-12-06 review). */
+.site-share-dialog [data-slot=dialog-header] { text-align: start; padding-inline: 0 2.5rem; }
 .site-share-dialog { gap: 1.5rem; }
 .site-share-dialog > button:last-child { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; }
 .site-share-dialog > button:last-child svg { width: 1.25rem; height: 1.25rem; }
-.site-share-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; padding-block: 1.5rem; }
-.site-share-option { display: grid; justify-items: center; gap: .75rem; color: var(--ui-text); font-size: var(--type-body-sm-size); font-weight: 500; cursor: pointer; }
+.site-share-options { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .5rem; }
+.site-share-option { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid var(--ui-text); background: var(--ui-surface); color: var(--ui-text); font-size: var(--type-body-sm-size); font-weight: 500; cursor: pointer; }
+.site-share-option svg { width: 1.25rem; height: 1.25rem; }
 .site-share-option > span { display: grid; place-items: center; }
 .site-share-option > span[data-tone=brand] { color: var(--ui-focus); }
-.site-share-option:hover > span { opacity: .7; }
+.site-share-option:hover { background: var(--ui-surface-muted); }
 .site-share-url { display: flex; gap: .5rem; }
 .site-share-url input { min-width: 0; flex: 1; }
 .site-offer-card { overflow: hidden; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-panel); background: var(--ui-surface); }

@@ -36,6 +36,8 @@ export default async function TemplateDetailPage({ params }: Props) {
   const checkoutEnabled = !info.display || isDisplayCheckoutQaEnabled();
   const design = getCatalogDesign(template.key);
   const { album } = getDetailFeaturePresentation(template);
+  // Same industry name as the catalog and related cards ("카페베이커리"), falling back to the template record.
+  const categoryLabel = design?.categoryLabel ?? template.categoryLabel;
   const price = formatProductPrice(info.pricing.earlyBirdMonthly);
 
   const features = DETAIL_FEATURES.map(feature => ({ id: feature.id, label: feature.label, slides: getDetailFeatureSlides(feature, { album, multiPage: info.multiPage }), note: getDetailFeatureNote(template, feature.id) }));
@@ -62,7 +64,7 @@ export default async function TemplateDetailPage({ params }: Props) {
           crumbs={[{ label: "디자인 템플릿", href: "/templates" }, { label: info.serviceLabel, href: info.listHref }, { label: template.name }]}
           gallery={<TemplateDetailGallery images={info.images} name={template.name} />}
           buy={<AmDetailBuy
-            meta={template.categoryLabel === info.serviceLabel ? info.serviceLabel : `${info.serviceLabel} · ${template.categoryLabel}`}
+            meta={categoryLabel === info.serviceLabel ? info.serviceLabel : `${info.serviceLabel} · ${categoryLabel}`}
             tools={<TemplateDetailActions designId={template.key} name={template.name} />}
             name={template.name}
             description={template.description}
