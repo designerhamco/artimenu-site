@@ -49,7 +49,7 @@
   --ui-notification-read-all-width: 9.5rem;
   --ui-notification-read-all-radius: 0;
   --ui-notification-read-all-shadow: 0 3px 4px rgb(21 24 30 / 24%);
-  --ui-choice-size: 1rem;
+  --ui-choice-size: 1.125rem;
   --ui-radius-control: 0;
   --ui-radius-round: 9999px; /* naturally round only: radio, avatar, dots */
   --ui-radius-chip: 0;
@@ -63,7 +63,7 @@
   --ui-compact-field-font-size: var(--site-type-14);
   --ui-field-font-size: var(--ui-compact-field-font-size);
   --ui-field-md-padding-block: .5rem;
-  --ui-menu-row-height: 2rem;
+  --ui-menu-row-height: 2.5rem;
   --ui-menu-inset: .5rem;
   --ui-menu-section-gap: .25rem;
   --ui-radius-hero: clamp(2rem, 5vw, 3rem);
@@ -154,17 +154,20 @@
   --ui-chip-error-ink: #e00000;
 }
 
-/* Switch palettes are opaque: disabled controls must not disappear on a card. */
+/* Switch palettes are opaque: disabled controls must not disappear on a card.
+ * Sheet ② 토글 (2026-12-06): pill track, off light gray #e2e2e2, on black, white thumb; disabled off #f6f6f6 with a
+ * light edge, disabled on #999. */
 :root,
 .site-switch[data-surface="light"] {
-  --ui-switch-off: #707070;
+  --ui-switch-off: #e2e2e2;
   --ui-switch-on: #000000;
   --ui-switch-thumb: #ffffff;
-  --ui-switch-off-hover: #333333;
+  --ui-switch-off-hover: #cccccc;
   --ui-switch-on-hover: #333333;
-  --ui-switch-disabled-track: #e2e2e2;
-  --ui-switch-disabled-edge: #707070;
-  --ui-switch-disabled-thumb: #707070;
+  --ui-switch-disabled-track: #f6f6f6;
+  --ui-switch-disabled-edge: #e2e2e2;
+  --ui-switch-disabled-thumb: #ffffff;
+  --ui-switch-disabled-on: #999999;
   --ui-switch-focus: #000000;
   --ui-switch-width: 2.75rem;
   --ui-switch-track-height: 1.5rem;
@@ -182,6 +185,7 @@
   --ui-switch-disabled-track: #4b515b;
   --ui-switch-disabled-edge: #9fa3ab;
   --ui-switch-disabled-thumb: #dbdee3;
+  --ui-switch-disabled-on: #9fa3ab;
   --ui-switch-focus: #8ac2ff;
 }
 
@@ -209,7 +213,7 @@
   height: var(--ui-switch-track-height);
   padding: .125rem;
   border: 1px solid var(--ui-switch-off);
-  border-radius: var(--ui-radius-control);
+  border-radius: 999px;
   background: var(--ui-switch-off);
   pointer-events: none;
   transition: background-color var(--ui-transition), border-color var(--ui-transition);
@@ -248,6 +252,7 @@
   border-color: var(--ui-switch-disabled-edge);
   background: var(--ui-switch-disabled-track);
 }
+.site-switch:disabled[data-state="checked"] .site-switch-track { border-color: var(--ui-switch-disabled-on); background: var(--ui-switch-disabled-on); }
 .site-switch:disabled .site-switch-thumb { background: var(--ui-switch-disabled-thumb); }
 .site-switch[data-loading] .site-switch-thumb { display: grid; place-items: center; color: var(--ui-switch-disabled-track); }
 .site-switch-spinner { width: calc(var(--ui-switch-thumb-size) * .6); height: calc(var(--ui-switch-thumb-size) * .6); }
@@ -1155,7 +1160,7 @@ textarea.site-field,
 /* Surfaces have explicit roles. Ordinary content never gains a border or
  * a card merely because it uses a white background or a shadow utility. */
 :is([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="hover-card-content"], [data-slot="select-content"], [data-slot="context-menu-content"]):not(.menu-typography, .menu-typography *, .aube-table-root, .aube-table-root *, [data-template-artwork], [data-template-artwork] *) {
-  border: 0;
+  border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-surface);
   background: var(--ui-surface);
   color: var(--ui-text);
@@ -1165,10 +1170,19 @@ textarea.site-field,
 :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="select-item"], [data-slot="context-menu-item"], [data-slot="context-menu-checkbox-item"], [data-slot="context-menu-radio-item"], [data-slot="context-menu-sub-trigger"]):not(.menu-typography, .menu-typography *, .aube-table-root, .aube-table-root *, [data-template-artwork], [data-template-artwork] *) {
   min-height: var(--ui-menu-row-height);
   padding-block: .25rem;
-  border-radius: .5rem;
+  border-radius: 0;
+  color: var(--ui-text-muted);
   font-size: var(--type-control-size);
   line-height: var(--site-leading-control);
 }
+
+/* Open lists (sheet ② 셀렉트 열림, 2026-12-06): full-width rows, chosen one bold black with its check on the right,
+ * hover a soft gray row, unavailable rows gray instead of faded. */
+[data-slot="select-item"]:not(.menu-typography *, .aube-table-root *, [data-template-artwork] *) { padding-inline: .875rem 2.25rem; }
+[data-slot="select-item"][data-state="checked"]:not(.menu-typography *, .aube-table-root *, [data-template-artwork] *) { color: var(--ui-text); font-weight: 600; }
+[data-slot="select-item"]:not(.menu-typography *, .aube-table-root *, [data-template-artwork] *) > span:first-child { right: .875rem; }
+:is([data-slot="select-item"], [data-slot="dropdown-menu-item"])[data-disabled]:not(.menu-typography *, .aube-table-root *, [data-template-artwork] *) { color: var(--ui-disabled-text); opacity: 1; }
+[data-slot="select-separator"]:not(.menu-typography *, .aube-table-root *, [data-template-artwork] *) { margin: .25rem 0; background: var(--ui-border); }
 
 :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="select-item"], [data-slot="context-menu-item"], [data-slot="context-menu-checkbox-item"], [data-slot="context-menu-radio-item"], [data-slot="context-menu-sub-trigger"]):not([data-disabled], [data-variant="destructive"]):not(.menu-typography, .menu-typography *, .aube-table-root, .aube-table-root *, [data-template-artwork], [data-template-artwork] *):is(:hover, [data-highlighted]) {
   background: var(--ui-surface-soft);
@@ -1953,7 +1967,9 @@ svg.site-edit-icon {
 
 /* Radix and native choices share the compact16px visual geometry. */
 .site-checkbox, .site-radio { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--ui-choice-size); height: var(--ui-choice-size); padding: 0; border: 1px solid var(--ui-border-strong); background: var(--ui-surface); color: var(--ui-text); box-shadow: none; cursor: pointer; }
-.site-checkbox { border-radius: .25rem; }
+/* Sheet ② 체크박스 (2026-12-06): square 18px, gray #999 edge that turns black on hover, black when checked. */
+.site-checkbox { border-color: var(--ui-disabled-text); border-radius: 0; }
+.site-checkbox:not(:disabled):hover { border-color: var(--ui-text); }
 .site-checkbox[data-shape="circle"] { border-radius: 50%; }
 .site-radio { border-radius: var(--ui-radius-round); }
 .site-checkbox[data-state="checked"], .site-checkbox[data-state="indeterminate"] { border-color: transparent; background: var(--ui-text); color: var(--ui-surface); }
@@ -2023,8 +2039,8 @@ svg.site-edit-icon {
 .site-search-field [data-search-action="submit"] svg { width: 1.25rem; height: 1.25rem; }
 
 /* Shared compact menu / segmented density. Reading content keeps its own spacing. */
-:is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="context-menu-content"]):not(.menu-typography, .menu-typography *, .aube-table-root, .aube-table-root *, [data-template-artwork], [data-template-artwork] *) { padding: var(--ui-menu-inset); }
-[data-slot="select-content"] [data-slot="select-viewport"] { padding: var(--ui-menu-inset); }
+:is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="context-menu-content"]):not(.menu-typography, .menu-typography *, .aube-table-root, .aube-table-root *, [data-template-artwork], [data-template-artwork] *) { padding: .25rem 0; }
+[data-slot="select-content"] [data-slot="select-viewport"] { padding: .25rem 0; }
 [data-slot="toggle-group"][data-appearance="segmented"] { gap: .25rem; padding: .25rem; border-radius: var(--ui-radius-control-rounded); background: var(--ui-surface-soft); }
 [data-appearance="segmented"] > [data-slot="toggle-group-item"] { min-width: var(--ui-control-height-compact); height: var(--ui-control-height-compact); padding: .25rem .5rem; border: 0; border-radius: .375rem; background: transparent; color: var(--ui-text-muted); box-shadow: none; font-size: var(--type-control-size); }
 [data-appearance="segmented"][data-size="lg"] > [data-slot="toggle-group-item"] { min-width: var(--ui-control-height-header); height: var(--ui-control-height-header); font-size: var(--site-type-16); }

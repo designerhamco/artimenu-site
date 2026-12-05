@@ -37,14 +37,25 @@ for (const surface of ["light", "dark"] as const) {
     const backgrounds = surface === "light"
       ? ["#ffffff", "#f7f8fa", "#f0f1f3"]
       : ["#15181e", "#24282f", "#09090b", "#032214", "#063925"];
+    // Sheet ② (2026-12-06): the light switch is a pale #e2e2e2 pill when off and black when on, so only the on
+    // states and focus carry the 3:1 rule there; the off and disabled tracks must still differ from the surface.
+    const strict = surface === "light" ? ["on", "on-hover"] : ["off", "on", "off-hover", "on-hover"];
+    const soft = surface === "light" ? ["off", "off-hover"] : [];
     for (const background of backgrounds) {
-      for (const state of ["off", "on", "off-hover", "on-hover"]) {
+      for (const state of strict) {
         assert.ok(contrast(p[`--ui-switch-${state}`], background) >= 3, `${surface} ${state} vs ${background}`);
         assert.ok(contrast(p["--ui-switch-thumb"], p[`--ui-switch-${state}`]) >= 3, `${surface} ${state} thumb`);
       }
-      // Product policy: disabled is exempt in WCAG, but remains identifiable here.
-      assert.ok(contrast(p["--ui-switch-disabled-edge"], background) >= 3, `${surface} disabled edge`);
-      assert.ok(contrast(p["--ui-switch-disabled-thumb"], p["--ui-switch-disabled-track"]) >= 3, `${surface} disabled thumb`);
+      for (const state of soft) {
+        assert.ok(contrast(p[`--ui-switch-${state}`], background) >= 1.1, `${surface} ${state} vs ${background}`);
+        assert.ok(contrast(p["--ui-switch-thumb"], p[`--ui-switch-${state}`]) >= 1.2, `${surface} ${state} thumb`);
+      }
+      if (surface === "dark") {
+        assert.ok(contrast(p["--ui-switch-disabled-edge"], background) >= 3, `${surface} disabled edge`);
+        assert.ok(contrast(p["--ui-switch-disabled-thumb"], p["--ui-switch-disabled-track"]) >= 3, `${surface} disabled thumb`);
+      } else {
+        assert.notEqual(p["--ui-switch-disabled-on"], p["--ui-switch-on"], "disabled on differs from on");
+      }
       assert.ok(contrast(p["--ui-switch-focus"], background) >= 3, `${surface} focus`);
     }
   });
