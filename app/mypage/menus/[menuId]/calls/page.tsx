@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import StoreOperationsShell from "@/components/mypage/StoreOperationsShell";
+import OperationLockedPage from "@/components/mypage/OperationLockedPage";
 import OperationFeatureNavigation from "@/components/mypage/OperationFeatureNavigation";
 import { MenuSiteAccessError } from "@/lib/menu-site-permissions";
 import { isStoreOperationsAvailable } from "@/lib/product-focus-policy";
@@ -52,16 +53,14 @@ export default async function CallDashboardPage({
     if (error instanceof CallManagementError) {
       if (error.code === "INVALID_INPUT" || error.code === "CALL_NOT_FOUND") notFound();
       if (error.code === "DASHBOARD_UNAVAILABLE") {
-        redirect(`/mypage/operations?site=${encodeURIComponent(menuId)}`);
+        return <OperationLockedPage menuId={menuId} feature="calls" />;
       }
     }
     throw error;
   }
 
   const selectedSite = operationsContext.sites.find((site) => site.menuSiteId === menuId) ?? null;
-  if (!selectedSite?.operationAccess.calls) {
-    redirect("/mypage/operations");
-  }
+  if (!selectedSite?.operationAccess.calls) return <OperationLockedPage menuId={menuId} feature="calls" />;
 
   const floorPlan = await loadOperationsFloorPlan(menuId, "calls");
 

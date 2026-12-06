@@ -220,3 +220,28 @@
 @media (max-width: 639px) { .am .am-ops-category { display: flex; width: 100%; } .am .am-ops-category > button { flex: 1 1 0; justify-content: center; min-width: 0; padding-inline: 4px; } .am-ops-category > button > svg { display: none; } }
 .am .am-segment > button[role="tab"][aria-selected="true"] { background: var(--ds-ink); color: #fff; font-weight: var(--ds-fw-bold); }
 .am .am-segment > button[role="tab"]:not([aria-selected="true"]):hover { background: var(--ds-bg-2); color: var(--ds-ink); }
+a.am-ops-nav-item[data-locked] { cursor: pointer; }
+a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active] { background: var(--ds-bg-2); }
+
+/* Lock screen (B canvas frame 04): why a feature cannot be used yet and what to do, instead of a silent redirect. */
+.am-ops-lockpage { justify-items: center; gap: var(--ds-sp-2); padding: var(--ds-sp-10) var(--ds-sp-6); text-align: center; }
+.am-ops-lockpage-icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: var(--ds-sp-2); border-radius: 50%; background: var(--ds-bg-2); color: var(--ds-ink-3); }
+.am-ops-lockpage-icon > svg { width: 26px; height: 26px; }
+.am-ops-lockpage > b { font-size: var(--ds-fs-17); font-weight: var(--ds-fw-bold); }
+.am-ops-lockpage > p { max-width: 420px; margin: 0; font-size: var(--ds-fs-14); line-height: var(--ds-lh-body); color: var(--ds-ink-3); }
+.am-ops-lockpage-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ds-sp-2); margin-top: var(--ds-sp-3); }
+.am-ops-lockpage-preview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-sp-3); width: min(100%, 520px); margin-top: var(--ds-sp-6); }
+.am-ops-lockpage-preview > i { height: 64px; border-radius: var(--ds-radius); background: var(--ds-bg-2); }
+
+/* QR 관리 (frame 04) */
+.am-ops-qrbig { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-6); padding: var(--ds-sp-5) var(--ds-sp-4); }
+.am-ops-qrbig > .am-field { flex: 1 1 280px; min-width: 0; }
+.am-qr-preview { display: grid; flex: none; place-items: center; width: 140px; height: 140px; border: var(--ds-border); border-radius: var(--ds-radius); background: #fff; }
+.am-qr-preview[data-disabled] { opacity: .35; }
+.am-qr-preview > img { width: 124px; height: 124px; }
+.am .am-qr-actions { display: flex; flex-wrap: wrap; gap: var(--ds-sp-2); }
+.am-ops-qrbig .am-qr-actions { margin-top: var(--ds-sp-3); }
+.am-ops-empty-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-sp-3); }
+.am-ops-row-actions { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--ds-sp-2); }
+@media (max-width: 639px) { .am-ops-qrbig { justify-content: center; } }
+.am-ops-empty-action { flex-direction: column; justify-content: center; }

@@ -5,6 +5,7 @@ import StoreSalesSummary from "@/components/mypage/StoreSalesSummary";
 import { notFound, redirect } from "next/navigation";
 
 import StoreOperationsShell from "@/components/mypage/StoreOperationsShell";
+import OperationLockedPage from "@/components/mypage/OperationLockedPage";
 import { MenuSiteAccessError } from "@/lib/menu-site-permissions";
 import { isStoreOperationsAvailable } from "@/lib/product-focus-policy";
 import {
@@ -50,16 +51,14 @@ export default async function SalesSummaryPage({
     if (error instanceof SalesSummaryError) {
       if (error.code === "INVALID_INPUT" || error.code === "MENU_SITE_NOT_FOUND") notFound();
       if (error.code === "DASHBOARD_UNAVAILABLE") {
-        redirect(`/mypage/operations?site=${encodeURIComponent(menuId)}`);
+        return <OperationLockedPage menuId={menuId} feature="sales" />;
       }
     }
     throw error;
   }
 
   const selectedSite = operationsContext.sites.find((site) => site.menuSiteId === menuId) ?? null;
-  if (!selectedSite?.operationAccess.sales) {
-    redirect("/mypage/operations");
-  }
+  if (!selectedSite?.operationAccess.sales) return <OperationLockedPage menuId={menuId} feature="sales" />;
 
   return <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="sales">
     <div className="site-stack-content">

@@ -47,9 +47,9 @@ export function AmOpsShell({ selector, items, title, tools, canvas, children }: 
           const body = <><span className="am-ops-nav-icon" aria-hidden="true">{item.icon}</span><span className="am-ops-nav-label">{item.label}</span>
             {item.reason ? <Lock className="am-ops-nav-end" aria-hidden="true" /> : item.settingsOnly ? <Settings className="am-ops-nav-end" aria-hidden="true" /> : null}</>;
           return <span key={item.key} className="am-ops-nav-slot">{heading}
-            {item.render ? item.render(body) : item.href && !item.reason
-              ? <Link href={item.href} className="am-ops-nav-item" data-active={item.active ? "true" : undefined} aria-current={item.active ? "page" : undefined}
-                  aria-label={item.settingsOnly ? `${item.label} 설정` : undefined} title={item.settingsOnly ? `${item.label} 설정` : undefined}>{body}</Link>
+            {item.render ? item.render(body) : item.href
+              ? <Link href={item.href} className="am-ops-nav-item" data-active={item.active ? "true" : undefined} data-locked={item.reason ? "true" : undefined} aria-current={item.active ? "page" : undefined}
+                  aria-label={item.reason ? `${item.label}: ${item.reason}` : item.settingsOnly ? `${item.label} 설정` : undefined} title={item.reason ?? (item.settingsOnly ? `${item.label} 설정` : undefined)}>{body}</Link>
               : <span className="am-ops-nav-item" data-locked="true" aria-disabled="true" aria-label={`${item.label}: ${item.reason ?? "이용할 수 없어요"}`} title={item.reason}>{body}</span>}
           </span>;
         })}

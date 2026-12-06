@@ -28,6 +28,8 @@ const operationNavigation: Array<{
   { key: "pickup", label: "대기번호", permission: "pickup.manage" },
 ];
 
+const LOCK_PAGE_FEATURES = new Set<string>(["orders", "calls", "kitchen", "pickup", "sales"]);
+
 function getSectionHref(site: StoreOperationsSite, section: StoreOperationsSection) {
   if (section === "call-items") {
     return site.permissions.includes("call.manage") ? `/mypage/menus/${site.menuSiteId}/calls/settings?tab=items` : `/mypage/menus/${site.menuSiteId}/calls/settings`;
@@ -139,7 +141,9 @@ export default async function StoreOperationsShell({
           : !hasRolePermission
             ? `현재 직원 역할에는 ${item.label} 접근 권한이 없습니다.`
             : `${item.label} 기능이 현재 메뉴판에서 활성화되지 않았습니다.`;
-      items.push({ ...base, href: null, reason });
+      // Features with a lock screen open it (why it is locked + what to do); the rest stay plain locked rows.
+      const lockPage = !allMenus && selectedSite && hasRolePermission && LOCK_PAGE_FEATURES.has(item.key) ? `/mypage/menus/${selectedSite.menuSiteId}/${item.key}` : null;
+      items.push({ ...base, href: lockPage, reason });
       continue;
     }
     items.push({ ...base, settingsOnly: !enabled,
