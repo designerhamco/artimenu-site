@@ -38,11 +38,11 @@ export function AmOpsKpi({ icon, label, value, unit, foot, href, dim = false }: 
   </article>;
 }
 
-export function AmOpsCard({ title, meta, tools, children, flush = false }: {
-  title: string; meta?: ReactNode; tools?: ReactNode; children: ReactNode; flush?: boolean;
+export function AmOpsCard({ title, meta, help, tools, children, flush = false }: {
+  title: string; meta?: ReactNode; help?: ReactNode; tools?: ReactNode; children: ReactNode; flush?: boolean;
 }) {
   return <article className="am-ops-card" data-flush={flush}>
-    <div className="am-ops-card-head"><h2>{title}</h2>{meta ? <span className="am-ops-card-meta">{meta}</span> : null}{tools ? <div className="am-ops-card-tools">{tools}</div> : null}</div>
+    <div className="am-ops-card-head"><h2>{title}</h2>{help}{meta ? <span className="am-ops-card-meta">{meta}</span> : null}{tools ? <div className="am-ops-card-tools">{tools}</div> : null}</div>
     <div className="am-ops-card-body">{children}</div>
   </article>;
 }
@@ -96,6 +96,31 @@ export function AmOpsLocked({ icon, label, children }: { icon: ReactNode; label:
     <div>{icon}<span>{label}</span><Lock aria-hidden="true" /></div>
     <p>{children}</p>
   </article>;
+}
+
+/** Sub pages of one feature (현재 주문 · 주문 이력 · 주문 설정): underline links under the title row. */
+export function AmOpsTabs({ label, items }: { label: string; items: { label: string; href: string; active: boolean; disabledReason?: string; disabledLabel?: string }[] }) {
+  return <nav className="am-ops-tabs" aria-label={label}>
+    {items.map(item => item.disabledReason
+      ? <span key={item.href} className="am-ops-tab" aria-disabled="true" title={item.disabledReason} aria-label={`${item.label}: ${item.disabledReason}`}>{item.label}{item.disabledLabel ? <small>{item.disabledLabel}</small> : null}</span>
+      : <Link key={item.href} href={item.href} className="am-ops-tab" aria-current={item.active ? "page" : undefined}>{item.label}</Link>)}
+  </nav>;
+}
+
+/** Setting row inside a card: name + description on the left, its control on the right. */
+export function AmOpsSettingRow({ label, description, htmlFor, children }: { label: ReactNode; description?: ReactNode; htmlFor?: string; children: ReactNode }) {
+  const Label = htmlFor ? "label" : "div";
+  return <div className="am-ops-srow">
+    <Label className="am-ops-srow-copy" {...(htmlFor ? { htmlFor } : {})}><b>{label}</b>{description ? <span>{description}</span> : null}</Label>
+    <div className="am-ops-srow-control">{children}</div>
+  </div>;
+}
+
+/** 지금 적용 중: saved values, one per line. */
+export function AmOpsSummary({ title = "지금 적용 중", rows }: { title?: string; rows: Array<[string, ReactNode]> }) {
+  return <AmOpsCard title={title} flush>
+    <dl className="am-ops-summary">{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+  </AmOpsCard>;
 }
 
 export function AmOpsEmpty({ children }: { children: ReactNode }) {

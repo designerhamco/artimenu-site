@@ -2,7 +2,7 @@ import {SectionHeader} from "@/app/components/ui/section-header";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import StoreOperationsShell from "@/components/mypage/StoreOperationsShell";
-import { ContentPanel } from "@/app/components/ui/content-panel";
+import { AmNotice } from "@/components/renewal";
 import OperationalSoundSettings from "@/components/mypage/OperationalSoundSettings";
 import OrderPointReceptionSettings from "@/components/mypage/OrderPointReceptionSettings";
 import OperationFeatureNavigation from "@/components/mypage/OperationFeatureNavigation";
@@ -24,12 +24,12 @@ export default async function CallSettingsPage({ params, searchParams }: { param
   if (itemsPanel && !canManageCallItems) redirect(`/mypage/menus/${menuId}/calls/settings`);
   const items = itemsPanel && canManageCallItems ? await listStaffCallItems({ menuSiteId: menuId, includeInactive: true }) : [];
   return <StoreOperationsShell sites={operations.sites} selectedSite={site} activeSection={itemsPanel ? "call-items" : "call-settings"}>
-    <div className="site-stack-content">
+    <div className="am-ops-page">
       <SectionHeader titleHidden title="호출 관리"/>
       <OperationFeatureNavigation menuId={menuId} feature="calls" settings historyAvailable={site.operationAccess.calls} canConfigure={site.isOwner} canManageDevices={canManageDevices} panel={itemsPanel ? "items" : "settings"} callItemsAvailable={canManageCallItems} />
       {!itemsPanel ? <>
-      {data ? <ContentPanel><OrderSettingsForm menuId={menuId} section="calls" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} /></ContentPanel>
-        : <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm">호출 사용 여부는 사장님이 변경할 수 있습니다. {canManageCallItems ? "호출 항목은 ‘호출 항목 설정’ 탭에서 관리할 수 있습니다." : "아래에서 허용된 기기 연결을 관리하세요."}</p></ContentPanel>}
+      {data ? <OrderSettingsForm menuId={menuId} section="calls" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} />
+        : <AmNotice tone="info">호출 사용 여부는 사장님이 변경할 수 있습니다. {canManageCallItems ? "호출 항목은 ‘호출 항목 설정’ 탭에서 관리할 수 있습니다." : "아래에서 허용된 기기 연결을 관리하세요."}</AmNotice>}
       {data || site.operationAccess.calls ? <OperationalSoundSettings menuSiteId={menuId} kind="calls" /> : null}
       {data || canManageDevices ? <OrderPointReceptionSettings menuSiteId={menuId} feature="calls" points={points}
         settings={pointSettings} runtime={pointRuntime.calls} published={site.status === "published"} deviceSetup={deviceSetup} canManageQr={site.canManageQr} readOnly={!site.isOwner} /> : null}

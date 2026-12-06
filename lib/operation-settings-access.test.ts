@@ -196,7 +196,7 @@ test("이전 기기별 설정 주소는 설정 데이터를 읽기 전에 테이
     "./alimtalk-wallet-actions": { updateAlimtalkWallet: async () => { throw new Error("Unexpected wallet write"); } },
     "@/components/mypage/StoreOperationsShell": {},
     "@/app/components/ui/section-header": {SectionHeader:()=>null},
-    "@/app/components/ui/content-panel": {},
+    "@/components/renewal": {},
     "@/components/mypage/OperationalSoundSettings": {},
     "@/components/mypage/OperationFeatureNavigation": {},
     "../../order-settings/OrderSettingsForm": {},
