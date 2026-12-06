@@ -13,7 +13,7 @@ import { Heart } from "@/app/components/ui/site-icon";
  * catalog = 미리보기 + 자세히 보기, 좋아요한 템플릿 = 미리보기 + 이 템플릿으로 시작, editor = 미리보기 + 교체.
  * The catalog uses it since 2026-12-04; the editor picker moves onto it when its screen is renewed.
  */
-export function AmTemplateCard({ media, meta, name, href, heading: Heading = "h3", liked, likeDisabled, onToggleLike, chips, description, actions, actionsPlacement = "body", ...data }: {
+export function AmTemplateCard({ media, meta, name, href, heading: Heading = "h3", liked, likeDisabled, onToggleLike, chips, description, actions, actionsPlacement = "body", badge, ...data }: {
   media: ReactNode;
   meta: ReactNode;
   name: string;
@@ -29,11 +29,13 @@ export function AmTemplateCard({ media, meta, name, href, heading: Heading = "h3
   /** "media" (sheet ⑪ catalog, 2026-12-06): no card box; the actions sit on the photo's bottom edge and rise on
    * hover or keyboard focus (always shown on touch screens), and the chips read as one quiet text line. */
   actionsPlacement?: "body" | "media";
+  /** Sheet ⑤ band on the photo's top-left corner, e.g. "NEW" (orange). */
+  badge?: string;
   [key: `data-${string}`]: string | undefined;
 }) {
   return (
     <article className="am-tcard" data-actions={actionsPlacement} {...data}>
-      <div className="am-tcard-media">{media}{actionsPlacement === "media" ? <div className="am-tcard-hover">{actions}</div> : null}</div>
+      <div className="am-tcard-media">{media}{badge ? <span className="am-tcard-badge">{badge}</span> : null}{actionsPlacement === "media" ? <div className="am-tcard-hover">{actions}</div> : null}</div>
       <div className="am-tcard-body">
         <span className="am-tcard-meta">{meta}</span>
         <div className="am-tcard-head">
