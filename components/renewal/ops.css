@@ -206,7 +206,9 @@
 .am-ops-summary dd { margin: 0; font-weight: var(--ds-fw-bold); }
 .am-ops-settings-feedback:empty { display: none; }
 @media (max-width: 639px) {
-  .am-ops-srow-control { flex: 1 1 100%; }
+  .am-ops-srow-control:has(> .am-segment) { flex: 1 1 100%; }
+  .am-ops-srow-copy { flex-basis: 0; }
+  .am-ops-srow:has(.am-segment) > .am-ops-srow-copy { flex-basis: 100%; }
   .am-ops-srow-control > .am-segment { display: flex; width: 100%; }
   .am-ops-srow-control > .am-segment > button { flex: 1 1 0; min-width: 0; padding-inline: 6px; white-space: normal; }
 }

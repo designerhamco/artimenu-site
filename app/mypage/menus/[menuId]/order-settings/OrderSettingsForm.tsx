@@ -73,7 +73,7 @@ export default function OrderSettingsForm({
       : activeTablesReady === false ? "사용 중인 테이블·키오스크를 준비한 뒤 켤 수 있어요. 이미 켜진 기능은 끌 수 있어요."
         : !runtime[section] && !featureEnabled ? "기능 연결이 끝나면 켤 수 있어요." : null;
   const summary = section === "orders" ? <AmOpsSummary rows={[
-    ["주문", published && settings.orderEnabled ? "켜짐" : "꺼짐"],
+    ["주문", canTurnOn && settings.orderEnabled ? "켜짐" : "꺼짐"],
     ["결제 방식", label(CHECKOUT_OPTIONS, savedCheckout)],
     ["휴대폰 번호", label(PHONE_OPTIONS, savedPhone)],
     ["공용 단말 후결제", settings.terminalOrderEnabled !== false ? "켜짐" : "꺼짐"],
@@ -118,7 +118,7 @@ export default function OrderSettingsForm({
         </> : null}
       </div>
       {summary}
-      <MenuEditorActionBar appearance="renewal" countChanges formId={formId} pending={pending} cancelLabel="수정 취소" onCancel={reset}>
+      <MenuEditorActionBar appearance="renewal" countChanges formId={formId} pending={pending} cancelLabel="수정 취소" cancelDescription="저장하지 않은 수정만 버리고 마지막 저장 상태로 돌아가요." onCancel={reset}>
         <button type="submit" form={formId} className="am-btn am-btn-primary" data-editor-save-action disabled={pending}>{pending ? "저장 중…" : "저장"}</button>
       </MenuEditorActionBar>
     </form>
