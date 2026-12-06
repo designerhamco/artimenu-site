@@ -71,6 +71,14 @@ function subscribeWideOptions(onChange: () => void) {
 }
 const getWideOptions = () => window.matchMedia(wideOptionsQuery).matches;
 const getServerWideOptions = () => false;
+// Sheet ⑪ phone bar (2026-12-06): below 640px a preview with an identity keeps "‹ 이름" on top and its two actions at the bottom.
+const phoneBarQuery = "(max-width: 639px)";
+function subscribePhoneBar(onChange: () => void) {
+  const media = window.matchMedia(phoneBarQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+const getPhoneBar = () => window.matchMedia(phoneBarQuery).matches;
 
 function CallPreviewToggle({
   checked,
@@ -111,7 +119,7 @@ type DesignEditor = {
 };
 
 /** Sheet ⑪ preview toolbar (2026-12-06): "‹ name · service" back to the detail page, and its existing start link. */
-export type PreviewToolbarIdentity = { title: string; kicker?: string; backHref: string; startHref?: string };
+export type PreviewToolbarIdentity = { title: string; kicker?: string; backHref: string; backLabel?: string; startHref?: string; startLabel?: string };
 
 function DesignEditorSaveButton({ disabled, tabIndex }: { disabled: boolean; tabIndex?: number }) {
   const { pending } = useFormStatus();
@@ -327,7 +335,12 @@ export default function MenuPreviewDeviceFrame(
     embedded: true,
     detached: true,
   });
-  const showToolbar = isToolbarOpen;
+  // Phone bar: the header always stays as a top bar; its fold opens/closes only the tool rows (기기·호출/주문·배치).
+  const phoneBar = useSyncExternalStore(subscribePhoneBar, getPhoneBar, getServerWideOptions) && Boolean(toolbarIdentity);
+  const [phoneToolsOpen, setPhoneToolsOpen] = useState(false);
+  const showToolbar = phoneBar || isToolbarOpen;
+  const toolsOpen = phoneBar ? phoneToolsOpen : isToolbarOpen;
+  const startLabel = toolbarIdentity?.startLabel ?? "이 템플릿으로 시작";
   const changeDesign = (next: PreviewDesign) => {
     if (!hasDisplayOptions) return;
     if (serializePreviewDesign(next) === serializePreviewDesign(designOptions)) return;
@@ -352,7 +365,7 @@ export default function MenuPreviewDeviceFrame(
   const fontSizeScale = normalizeFontSizeScaleKey(Array.isArray(templateQuery.fontSizeScale) ? templateQuery.fontSizeScale[0] : templateQuery.fontSizeScale);
 
   return (
-    <main className={`${styles.workspace} h-screen overflow-hidden bg-[var(--ui-surface-muted)] text-black`} data-preview-device={device} data-has-options={hasDisplayOptions ? "true" : "false"} data-options-open={areDisplayOptionsOpen ? "true" : "false"} data-toolbar-open={showToolbar ? "true" : "false"}
+    <main className={`${styles.workspace} h-screen overflow-hidden bg-[var(--ui-surface-muted)] text-black`} data-preview-device={device} data-has-options={hasDisplayOptions ? "true" : "false"} data-options-open={areDisplayOptionsOpen ? "true" : "false"} data-toolbar-open={showToolbar ? "true" : "false"} data-phone-bar={phoneBar ? "" : undefined}
       style={{ "--preview-options-top": `${showToolbar ? toolbarHeight + 16 : 44}px`, "--preview-toolbar-space": `${showToolbar ? toolbarHeight : 0}px` } as CSSProperties}>
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[80] flex flex-col items-center">
         <header ref={toolbarRef}
@@ -361,6 +374,8 @@ export default function MenuPreviewDeviceFrame(
           data-dining-editor-toolbar={isDiningEditor ? "" : undefined}
           data-preview-service-controls={supportsLayoutPreview && device !== "mobile" ? "layout" : supportsCallPreview || supportsOrderPreview ? "services" : undefined}
           data-toolbar-open={showToolbar ? "true" : "false"}
+          data-phone-bar={phoneBar ? "" : undefined}
+          data-phone-tools={phoneBar ? (phoneToolsOpen ? "open" : "closed") : undefined}
           className={`${styles.toolbar} pointer-events-auto relative min-w-0 shrink-0 overflow-hidden bg-white text-black transition-[width,transform] duration-300 ease-out`}
           style={{
             transform: showToolbar
@@ -379,7 +394,7 @@ export default function MenuPreviewDeviceFrame(
           >
             {toolbarIdentity ? (
               <Link href={toolbarIdentity.backHref} className={`${styles.identity} site-preview-control`} data-preview-identity=""
-                tabIndex={showToolbar ? undefined : -1} aria-label={`${toolbarIdentity.title} 상세로 돌아가기`}>
+                tabIndex={showToolbar ? undefined : -1} aria-label={toolbarIdentity.backLabel ?? `${toolbarIdentity.title} 상세로 돌아가기`}>
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                 <span className={styles.identityTitle}>{toolbarIdentity.title}</span>
                 {toolbarIdentity.kicker ? <span className={styles.identityKicker}>{toolbarIdentity.kicker}</span> : null}
@@ -490,21 +505,21 @@ export default function MenuPreviewDeviceFrame(
             <PreviewActualView href={detachedUrl} tabIndex={showToolbar ? undefined : -1} />
             {toolbarIdentity?.startHref ? (
               <Link href={toolbarIdentity.startHref} className="site-preview-control" data-preview-start=""
-                tabIndex={showToolbar ? undefined : -1}>이 템플릿으로 시작</Link>
+                tabIndex={showToolbar ? undefined : -1}>{startLabel}</Link>
             ) : null}
             {isDisplayPreview ? <DisplayPreviewGuide tabIndex={showToolbar ? undefined : -1} /> : null}
           </div>
           <button
             type="button"
-            onClick={() => setIsToolbarOpen((open) => !open)}
-            aria-expanded={showToolbar}
+            onClick={() => phoneBar ? setPhoneToolsOpen((open) => !open) : setIsToolbarOpen((open) => !open)}
+            aria-expanded={toolsOpen}
             aria-label={
-              showsDisplayControls ? (showToolbar ? "디스플레이 도구 닫기" : "디스플레이 도구 열기") : showToolbar ? "기기 선택 도구 닫기" : "기기 선택 도구 열기"
+              showsDisplayControls ? (toolsOpen ? "디스플레이 도구 닫기" : "디스플레이 도구 열기") : toolsOpen ? "기기 선택 도구 닫기" : "기기 선택 도구 열기"
             }
             className="site-icon-control site-preview-control site-preview-toolbar-toggle"
             data-icon-appearance="bare"
           >
-            {showToolbar ? (
+            {toolsOpen ? (
               <ChevronUp className="h-4 w-4" aria-hidden="true" />
             ) : (
               <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -532,7 +547,12 @@ export default function MenuPreviewDeviceFrame(
           </div>
         </div>
       </section>
-
+      {phoneBar ? (
+        <div className={styles.phoneActions} data-preview-phone-actions="" data-has-start={toolbarIdentity?.startHref ? "true" : "false"}>
+          <PreviewActualView href={detachedUrl} />
+          {toolbarIdentity?.startHref ? <Link href={toolbarIdentity.startHref} className="site-preview-control" data-preview-start="">{startLabel}</Link> : null}
+        </div>
+      ) : null}
     </main>
   );
 }
