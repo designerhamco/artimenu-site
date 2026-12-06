@@ -26,6 +26,7 @@ export default function CatalogDesignCard({design,liked,busy,onToggle}:{design:C
       onToggleLike={() => onToggle(design.id)}
       chips={templateCardChips(design)}
       description={design.description}
+      actionsPlacement="media"
       actions={<>
         <Link href={design.previewHref} prefetch={false} target="_blank" rel="noopener noreferrer" className={amButtonClass()} aria-label={`${design.name} 템플릿 미리보기 (새 창)`}><Eye aria-hidden="true" />미리보기</Link>
         <Link href={design.detailHref} className={amButtonClass({ variant: "primary" })} aria-label={`${design.name} 템플릿 자세히 보기`}>자세히 보기</Link>

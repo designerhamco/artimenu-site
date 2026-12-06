@@ -1288,9 +1288,10 @@ textarea.site-field,
 .site-choice-tile[data-selected="true"]:active:not(:disabled) { background: var(--ui-action-soft-pressed); }
 .site-choice-tile:disabled { cursor: not-allowed; opacity: .45; background: var(--ui-surface-muted); }
 .site-choice-tile:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 3px; }
-.site-choice-tile-icon { display: grid; flex: none; width: 2rem; height: 2rem; place-items: center; border-radius: .5rem; background: var(--ui-surface-soft); color: var(--ui-text); }
+.site-choice-tile-icon { display: grid; flex: none; width: 2rem; height: 2rem; place-items: center; border-radius: 0; background: var(--ui-surface-soft); color: var(--ui-text); }
 .site-choice-tile-icon svg { width: 1.5rem; height: 1.5rem; stroke-width: 1.8; }
-.site-choice-tile[data-selected="true"] .site-choice-tile-icon { background: var(--site-accent); }
+/* Sheet ② (2026-12-06): a chosen tile's icon square turns black, not the old yellow accent. */
+.site-choice-tile[data-selected="true"] .site-choice-tile-icon { background: var(--ui-text); color: var(--ui-surface); }
 .site-choice-tile-copy { display: grid; min-width: 0; gap: .25rem; }
 .site-choice-tile-label { font-size: var(--type-control-size); font-weight: var(--font-weight-semibold); line-height: 1.4; word-break: keep-all; }
 .site-choice-tile-description { color: var(--ui-text-muted); font-size: var(--type-control-size); font-weight: var(--font-weight-regular); line-height: 1.5; word-break: keep-all; }

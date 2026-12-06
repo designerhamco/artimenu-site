@@ -129,7 +129,7 @@ try {
       const r = el.getBoundingClientRect();
       return { delta: Math.abs(r.left + r.width / 2 - innerWidth / 2), align: getComputedStyle(el).textAlign, accent: getComputedStyle(document.documentElement).getPropertyValue('--site-accent').trim() };
     });
-    assert.ok(center.delta < 1); assert.equal(center.align, 'center'); assert.equal(center.accent, '#f8e731');
+    assert.ok(center.delta < 1); assert.equal(center.align, 'center'); assert.equal(center.accent, 'var(--ui-state-attention)');
     await page.locator('h1').click(); await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     await page.screenshot({ path: `${output}/catalog-${width}.png`, fullPage: true });
     // Stress layout only: many long categories must not make the page wider.
