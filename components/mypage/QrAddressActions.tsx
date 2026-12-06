@@ -19,8 +19,8 @@ export default function QrAddressActions({
   disabledReason,
   appearance,
 }: {
-  /** "renewal": am-* markup for the renewal QR dialog. */
-  appearance?: "renewal";
+  /** "renewal": am-* markup for the renewal QR dialog; "compact": just the two small am-* buttons (table rows). */
+  appearance?: "renewal" | "compact";
   copyKey: string;
   feedbackLabel: string;
   fileName: string;
@@ -42,6 +42,17 @@ export default function QrAddressActions({
       setCopyStatus("error");
       toast.error("주소를 복사하지 못했습니다. 잠시 후 다시 시도해 주세요.");
     }
+  }
+
+  if (appearance === "compact") {
+    return (
+      <div className="am-qr-actions" title={disabled ? disabledReason ?? undefined : undefined}>
+        <button type="button" onClick={copyUrl} disabled={disabled} aria-label={`${feedbackLabel} 주소 복사`} className="am-btn am-btn-sm">
+          {copyStatus === "copied" ? "복사 완료" : copyStatus === "error" ? "다시 복사" : "주소 복사"}
+        </button>
+        <QrDownloadButton feedbackLabel={feedbackLabel} fileName={fileName} path={path} publicBaseUrl={publicBaseUrl} disabled={disabled} disabledReason={disabledReason} className="am-btn am-btn-sm" />
+      </div>
+    );
   }
 
   if (appearance === "renewal") {

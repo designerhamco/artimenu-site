@@ -123,6 +123,17 @@ export function AmOpsSummary({ title = "지금 적용 중", rows }: { title?: st
   </AmOpsCard>;
 }
 
+/** Whole-page lock (frame 04): what is locked, why, and the next step. */
+export function AmOpsLockPage({ title, children, actions }: { title: string; children: ReactNode; actions: Array<{ href: string; label: string; primary?: boolean }> }) {
+  return <section className="am-ops-card am-ops-lockpage" aria-label={title}>
+    <span className="am-ops-lockpage-icon" aria-hidden="true"><Lock /></span>
+    <b>{title}</b>
+    <p>{children}</p>
+    <div className="am-ops-lockpage-actions">{actions.map(action => <Link key={action.href} href={action.href} className={`am-btn am-btn-sm${action.primary ? " am-btn-primary" : ""}`}>{action.label}</Link>)}</div>
+    <div className="am-ops-lockpage-preview" aria-hidden="true"><i /><i /><i /></div>
+  </section>;
+}
+
 export function AmOpsEmpty({ children }: { children: ReactNode }) {
   return <p className="am-ops-empty">{children}</p>;
 }

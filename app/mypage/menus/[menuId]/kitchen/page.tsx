@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import OrderReceptionControl from "@/components/mypage/OrderReceptionControl";
 import OperationsViewLayout from "@/components/mypage/OperationsViewLayout";
 import StoreOperationsShell from "@/components/mypage/StoreOperationsShell";
+import OperationLockedPage from "@/components/mypage/OperationLockedPage";
 import { floorMemberships } from "@/lib/menu-floor-plan";
 import { loadOperationsFloorPlan } from "@/lib/server/operations-floor-plan-service";
 import { MenuSiteAccessError } from "@/lib/menu-site-permissions";
@@ -45,14 +46,14 @@ export default async function KitchenDashboardPage({ params }: {
     }
     if (error instanceof OrderManagementError) {
       if (error.code === "INVALID_INPUT") notFound();
-      if (error.code === "DASHBOARD_UNAVAILABLE") redirect(operationsHref);
+      if (error.code === "DASHBOARD_UNAVAILABLE") return <OperationLockedPage menuId={menuId} feature="kitchen" />;
     }
     throw error;
   }
 
   const { sites } = operationsContext;
   const selectedSite = sites.find(site => site.menuSiteId === menuId);
-  if (!selectedSite?.operationAccess.orders) redirect("/mypage/operations");
+  if (!selectedSite?.operationAccess.orders) return <OperationLockedPage menuId={menuId} feature="kitchen" />;
 
 
   return (

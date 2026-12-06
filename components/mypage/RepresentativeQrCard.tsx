@@ -1,22 +1,26 @@
 import QrAddressActions from "@/components/mypage/QrAddressActions";
+import { AmOpsCard } from "@/components/renewal/AmOps";
+import AmQrPreview from "@/components/renewal/AmQrPreview";
 import type { MenuQrDownloadData } from "@/lib/menu-qr-downloads";
 
+/** 대표 메뉴 QR (store-operations renewal B frame 04): the QR picture beside its address, copy and download. */
 export default function RepresentativeQrCard({ data }: { data: MenuQrDownloadData }) {
+  const path = `/menu/${encodeURIComponent(data.menuSite.slug)}?mode=customer`;
   return (
-    <section className="site-section p-5 sm:p-6">
-      <h3 className="type-subsection-title">대표 메뉴 QR</h3>
-      <p className="type-body-sm mt-3 max-w-3xl break-keep text-zinc-500">
-        매장 입구·포스터·SNS에서 사용하는 대표 QR입니다. 테이블 정보 없이 메뉴판을 공유합니다.
-      </p>
-      <QrAddressActions
-        copyKey="representative"
-        feedbackLabel="대표 메뉴"
-        fileName={`arti-menu-${data.menuSite.slug}-qr.png`}
-        path={`/menu/${encodeURIComponent(data.menuSite.slug)}?mode=customer`}
-        publicBaseUrl={data.publicBaseUrl}
-        disabled={!data.canDownloadRepresentativeQr}
-        disabledReason={data.representativeQrDisabledReason}
-      />
-    </section>
+    <AmOpsCard title="대표 메뉴 QR" meta="매장 입구 · 포스터 · SNS용">
+      <div className="am-ops-qrbig">
+        <AmQrPreview path={path} publicBaseUrl={data.publicBaseUrl} disabled={!data.canDownloadRepresentativeQr} />
+        <QrAddressActions
+          appearance="renewal"
+          copyKey="representative"
+          feedbackLabel="대표 메뉴"
+          fileName={`arti-menu-${data.menuSite.slug}-qr.png`}
+          path={path}
+          publicBaseUrl={data.publicBaseUrl}
+          disabled={!data.canDownloadRepresentativeQr}
+          disabledReason={data.representativeQrDisabledReason}
+        />
+      </div>
+    </AmOpsCard>
   );
 }

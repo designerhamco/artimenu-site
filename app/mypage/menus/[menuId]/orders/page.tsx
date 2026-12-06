@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import StoreOperationsShell from "@/components/mypage/StoreOperationsShell";
+import OperationLockedPage from "@/components/mypage/OperationLockedPage";
 import OperationFeatureNavigation from "@/components/mypage/OperationFeatureNavigation";
 import { MenuSiteAccessError } from "@/lib/menu-site-permissions";
 import { isStoreOperationsAvailable } from "@/lib/product-focus-policy";
@@ -62,16 +63,14 @@ export default async function OrderDashboardPage({
     if (error instanceof OrderManagementError) {
       if (error.code === "INVALID_INPUT" || error.code === "ORDER_NOT_FOUND") notFound();
       if (error.code === "DASHBOARD_UNAVAILABLE") {
-        redirect(`/mypage/operations?site=${encodeURIComponent(menuId)}`);
+        return <OperationLockedPage menuId={menuId} feature="orders" />;
       }
     }
     throw error;
   }
 
   const selectedSite = operationsContext.sites.find((site) => site.menuSiteId === menuId) ?? null;
-  if (!selectedSite?.operationAccess.orders) {
-    redirect("/mypage/operations");
-  }
+  if (!selectedSite?.operationAccess.orders) return <OperationLockedPage menuId={menuId} feature="orders" />;
 
   const current = data.view?.kind !== "history";
   const [floorPlan, settlementGroups, alimtalkDetails] = await Promise.all([

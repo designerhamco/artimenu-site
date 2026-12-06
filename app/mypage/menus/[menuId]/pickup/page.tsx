@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import StoreOperationsShell from "@/components/mypage/StoreOperationsShell";
+import OperationLockedPage from "@/components/mypage/OperationLockedPage";
 import { MenuSiteAccessError } from "@/lib/menu-site-permissions";
 import { isStoreOperationsAvailable } from "@/lib/product-focus-policy";
 import {
@@ -44,13 +45,13 @@ export default async function PickupQueuePage({ params }: { params: Promise<{ me
     }
     if (error instanceof PickupQueueServiceError) {
       if (error.code === "INVALID_INPUT" || error.code === "QUEUE_NOT_FOUND") notFound();
-      if (error.code === "QUEUE_UNAVAILABLE") redirect(`/mypage/operations?site=${encodeURIComponent(menuId)}`);
+      if (error.code === "QUEUE_UNAVAILABLE") return <OperationLockedPage menuId={menuId} feature="pickup" />;
     }
     throw error;
   }
 
   const selectedSite = operationsContext.sites.find((site) => site.menuSiteId === menuId) ?? null;
-  if (!selectedSite?.operationAccess.pickup) redirect("/mypage/operations");
+  if (!selectedSite?.operationAccess.pickup) return <OperationLockedPage menuId={menuId} feature="pickup" />;
 
   return (
     <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="pickup">

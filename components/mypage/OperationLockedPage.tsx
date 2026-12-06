@@ -1,0 +1,55 @@
+import { redirect } from "next/navigation";
+import StoreOperationsShell from "@/components/mypage/StoreOperationsShell";
+import { AmOpsLockPage } from "@/components/renewal/AmOps";
+import { MenuSiteAccessError, type MenuSitePermission } from "@/lib/menu-site-permissions";
+import { getStoreOperationsContext } from "@/lib/server/store-operations-context";
+
+export type LockedFeature = "orders" | "calls" | "kitchen" | "pickup" | "sales";
+
+const FEATURES: Record<LockedFeature, { label: string; permission: MenuSitePermission; notice: string }> = {
+  orders: { label: "주문 관리", permission: "order.read", notice: "orders" },
+  calls: { label: "호출 관리", permission: "call.manage", notice: "calls" },
+  kitchen: { label: "주방 화면", permission: "order.read", notice: "orders" },
+  pickup: { label: "대기번호", permission: "pickup.manage", notice: "pickup" },
+  sales: { label: "매출 관리", permission: "sales.read", notice: "sales" },
+};
+
+/**
+ * Store-operations lock screen (renewal B frame 04; user chose "잠금 화면 보여 주기", 2026-12-06): a feature that is not
+ * available for this menu shows why and what to do instead of silently returning to the dashboard. A staff role
+ * without the feature's permission still returns to the dashboard with the permission notice, as before.
+ */
+export default async function OperationLockedPage({ menuId, feature }: { menuId: string; feature: LockedFeature }) {
+  const context = await getStoreOperationsContext(menuId).catch((error: unknown) => {
+    if (error instanceof MenuSiteAccessError && error.code === "AUTH_REQUIRED") redirect(`/sign-in?next=${encodeURIComponent(`/mypage/menus/${menuId}/${feature}`)}`);
+    throw error;
+  });
+  const site = context.sites.find(item => item.menuSiteId === menuId);
+  if (!site) redirect("/mypage/operations");
+  const { label, permission, notice } = FEATURES[feature];
+  const dashboard = `/mypage/operations?site=${encodeURIComponent(menuId)}`;
+  if (!site.permissions.includes(permission)) redirect(`${dashboard}&message=permission-denied&feature=${notice}`);
+
+  const orderBased = feature === "orders" || feature === "kitchen" || feature === "sales";
+  const settingsHref = `/mypage/menus/${menuId}/${feature === "calls" ? "calls" : "orders"}/settings`;
+  const switchName = feature === "calls" ? "호출" : "주문";
+  let reason: string;
+  const actions: Array<{ href: string; label: string; primary?: boolean }> = [];
+  if (feature === "pickup") {
+    reason = "대기번호는 대기번호 기능이 있는 디스플레이 메뉴판에서 쓸 수 있어요.";
+    if (site.canConfigure) actions.push({ href: "/pricing", label: "이용권 보기", primary: true });
+  } else if (!site.tableSetupAvailable) {
+    reason = `${orderBased ? "주문" : "호출"} 기능이 있는 이용권에서 ${feature === "sales" ? "볼" : "쓸"} 수 있어요.`;
+    if (site.canConfigure) actions.push({ href: "/pricing", label: "이용권 보기", primary: true });
+  } else if (site.canConfigure) {
+    reason = `메뉴판을 공개하고 테이블·키오스크를 등록한 뒤 ${switchName}을 켜면 ${feature === "sales" ? "볼" : "쓸"} 수 있어요.`;
+    actions.push({ href: settingsHref, label: `${switchName} 설정`, primary: true });
+  } else {
+    reason = `사장님이 ${switchName}을 켜면 ${feature === "sales" ? "볼" : "쓸"} 수 있어요.`;
+  }
+  actions.push({ href: dashboard, label: "운영 대시보드로" });
+
+  return <StoreOperationsShell sites={context.sites} selectedSite={site} activeSection={feature}>
+    <AmOpsLockPage title={`${label}${label.endsWith("면") ? "은" : "는"} 아직 쓸 수 없어요`} actions={actions}>{reason}</AmOpsLockPage>
+  </StoreOperationsShell>;
+}

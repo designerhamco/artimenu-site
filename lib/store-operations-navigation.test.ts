@@ -83,3 +83,15 @@ test("매장 운영 화면은 리뉴얼 B 작업 화면(왼쪽 메뉴 + 제목 �
   assert.match(dashboardSource, /<AnnouncementBar label="권한 안내"/);
   assert.doesNotMatch(dashboardSource, /shadow-sm/);
 });
+
+test("쓸 수 없는 운영 기능은 대시보드로 조용히 돌아가지 않고 잠금 화면을 보여 준다", () => {
+  for (const [page, access] of [["orders", "orders"], ["calls", "calls"], ["kitchen", "orders"], ["pickup", "pickup"], ["sales", "sales"]] as const) {
+    const source = readSource(`app/mypage/menus/[menuId]/${page}/page.tsx`);
+    assert.match(source, new RegExp(`if \\(!selectedSite\\?\\.operationAccess\\.${access}\\) return <OperationLockedPage menuId=\\{menuId\\} feature="${page}" />`));
+    assert.doesNotMatch(source, /redirect\("\/mypage\/operations"\)/);
+    assert.match(source, /message=permission-denied/);
+  }
+  const locked = readSource("components/mypage/OperationLockedPage.tsx");
+  assert.match(locked, /if \(!site\.permissions\.includes\(permission\)\) redirect\(`\$\{dashboard\}&message=permission-denied&feature=\$\{notice\}`\)/);
+  assert.match(locked, /<AmOpsLockPage/);
+});
