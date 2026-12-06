@@ -65,9 +65,9 @@
 .am-ops-state[data-on="false"]::before { background: var(--ds-ink-4); }
 .am-ops-state .site-action-row { gap: 8px; }
 .am-ops-state label { font-size: inherit; font-weight: inherit; color: inherit; }
+/* Below 1024px: title + date on the first line, the live/state/tool row underneath. */
 @media (max-width: 1023px) {
-  .am-ops-titlebar > .am-ops-spacer { display: none; }
-  .am-ops-titlebar > .am-ops-date { order: 1; }
+  .am-ops-titlebar > .am-ops-spacer { flex: 0 0 100%; height: 0; }
 }
 
 /* ---------- Grid + cards ---------- */
@@ -162,7 +162,11 @@
 .am-ops-step-copy > span { font-size: var(--ds-fs-13); line-height: 1.5; color: var(--ds-ink-3); }
 .am-ops-step[data-state="done"] .am-ops-step-copy > b { color: var(--ds-ink-3); text-decoration: line-through; }
 .am-ops-step[data-state="todo"] .am-ops-step-copy > b { color: var(--ds-ink-4); }
-@media (max-width: 639px) { .am-ops-step { flex-wrap: wrap; } .am-ops-step > .am-btn { margin-left: 36px; } }
+@media (max-width: 639px) {
+  .am-ops-step { flex-wrap: wrap; }
+  .am-ops-step-copy { flex-basis: calc(100% - 36px); }
+  .am-ops-step > .am-btn { margin-left: 36px; }
+}
 
 /* Locked feature */
 .am-ops-locked { gap: 6px; padding: var(--ds-sp-4); }

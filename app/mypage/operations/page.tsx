@@ -58,7 +58,9 @@ const ORDER_TONES: Record<string, ChipTone> = { received: "accent", accepted: "i
 const CALL_TONES: Record<string, ChipTone> = { pending: "accent", acknowledged: "info", completed: "success" };
 
 function today() {
-  return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric", weekday: "short" }).format(new Date());
+  const parts = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", weekday: "short" }).formatToParts(new Date());
+  const part = (type: string) => parts.find(item => item.type === type)?.value ?? "";
+  return `${part("month")}월 ${part("day")}일 (${part("weekday")})`;
 }
 
 function shortTime(value: string) {
@@ -202,14 +204,14 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
     !access.sales && { key: "sales", icon: <BarChart3 />, label: "매출", copy: "날짜·메뉴별 매출을 모아 봐요" },
   ].filter(Boolean) as Array<{ key: string; icon: ReactNode; label: string; copy: string }>;
 
-  const receptionHelp = selectedSite.canConfigure ? <InfoTooltip label="주문·호출 운영 안내"><p>메뉴판을 공개하고 테이블·키오스크를 등록한 뒤 전체 주문·호출을 켜 주세요. 기기별 허용과 연결은 테이블·키오스크 관리에서 변경합니다.</p><p>메뉴판을 비공개로 바꾸면 전체 주문·호출도 OFF로 저장됩니다. 기존 접수 내역은 유지됩니다.</p></InfoTooltip> : null;
+  const receptionHelp = selectedSite.canConfigure && !showSetup ? <InfoTooltip label="주문·호출 운영 안내"><p>메뉴판을 공개하고 테이블·키오스크를 등록한 뒤 전체 주문·호출을 켜 주세요. 기기별 허용과 연결은 테이블·키오스크 관리에서 변경합니다.</p><p>메뉴판을 비공개로 바꾸면 전체 주문·호출도 OFF로 저장됩니다. 기존 접수 내역은 유지됩니다.</p></InfoTooltip> : null;
   const receptionStates = (["orders", "calls"] as const).filter(feature => access[feature] || selectedSite.canConfigure).map(feature => {
     const label = feature === "orders" ? "주문" : "호출", on = receptionOn(feature);
     const flag = feature === "orders" ? settings?.orderEnabled : settings?.callEnabled;
     return <AmOpsState key={feature} on={on}>
       {selectedSite.canConfigure && settingsData && typeof flag === "boolean"
         ? <OperationFeatureToggle key={`${selectedSite.menuSiteId}:${feature}`} menuId={selectedSite.menuSiteId} feature={feature} enabled={flag} published={published}
-          canEnable={settingsData.runtime[feature]} activeTablesReady={selectedSite.activeTablesReady} toolbarLabel={on ? `${label} 받는 중` : `${label} 꺼짐`} />
+          canEnable={settingsData.runtime[feature]} activeTablesReady={selectedSite.activeTablesReady} showReasonHelp={!showSetup} toolbarLabel={on ? `${label} 받는 중` : `${label} 꺼짐`} />
         : selectedSite.canConfigure && !settingsData ? <span role="alert">{label} 설정 확인 불가</span> : on ? `${label} 받는 중` : `${label} 꺼짐`}
     </AmOpsState>;
   });
@@ -227,24 +229,24 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
       <AmOpsBoard>
         {permissionNotice ? <PermissionNotice message={permissionNotice} /> : null}
         <SectionHeader titleHidden title="운영 대시보드"/>
-        {showSetup ? <AmOpsSetup steps={setupSteps} note={!published ? "메뉴판을 공개하면 주문·호출을 켤 수 있어요." : !tablesDone ? "테이블을 등록하면 주문·호출을 켤 수 있어요. 대표 QR은 지금도 메뉴판 공유에 쓸 수 있어요." : "주문이나 호출을 켜면 손님이 바로 쓸 수 있어요."} /> : null}
+        {showSetup ? <AmOpsSetup steps={setupSteps} note={!published ? "메뉴판을 공개하면 주문·호출을 켤 수 있어요." : !tablesDone ? "테이블을 등록하면 주문·호출을 켤 수 있어요." : "주문이나 호출을 켜면 손님이 바로 쓸 수 있어요."} /> : null}
 
         <AmOpsGrid columns="kpi" label="운영 숫자">
           <AmOpsKpi icon={<ShoppingBag />} label="진행 중 주문" dim={!orderData}
             value={orderData ? openOrders.length.toLocaleString("ko-KR") : "—"} unit={orderData ? "건" : undefined}
-            foot={orderData ? `최근 주문 ${orderData.orders.length.toLocaleString("ko-KR")}건` : access.orders ? "주문 정보를 불러오지 못했습니다." : "주문 기능 활성화 시 표시됩니다."}
+            foot={orderData ? `최근 주문 ${orderData.orders.length.toLocaleString("ko-KR")}건` : access.orders ? "주문 정보를 불러오지 못했습니다." : "주문을 켜면 보여요"}
             href={access.orders ? `${menuBase}/orders` : null} />
           <AmOpsKpi icon={<Bell />} label="대기 중 호출" dim={!callData}
             value={callData ? pendingCalls.length.toLocaleString("ko-KR") : "—"} unit={callData ? "건" : undefined}
-            foot={callData ? firstPendingCall ? <AmOpsChip tone="accent">{firstPendingCall.tableLabel}</AmOpsChip> : `호출 이력 ${callData.calls.length.toLocaleString("ko-KR")}건` : access.calls ? "호출 정보를 불러오지 못했습니다." : "호출 기능 활성화 시 표시됩니다."}
+            foot={callData ? firstPendingCall ? <AmOpsChip tone="accent">{firstPendingCall.tableLabel}</AmOpsChip> : `호출 이력 ${callData.calls.length.toLocaleString("ko-KR")}건` : access.calls ? "호출 정보를 불러오지 못했습니다." : "호출을 켜면 보여요"}
             href={access.calls ? `${menuBase}/calls` : null} />
           <AmOpsKpi icon={<LayoutGrid />} label="운영 테이블" dim={!tableData}
             value={tableData ? activeTables.length.toLocaleString("ko-KR") : "—"} unit={tableData ? `/ ${tableData.tables.length.toLocaleString("ko-KR")}` : undefined}
-            foot={tableData ? `등록 테이블 ${tableData.tables.length.toLocaleString("ko-KR")}개` : canReadTables ? "테이블 정보를 불러오지 못했습니다." : "테이블 기능 활성화 시 표시됩니다."}
+            foot={tableData ? `등록 테이블 ${tableData.tables.length.toLocaleString("ko-KR")}개` : canReadTables ? "테이블 정보를 불러오지 못했습니다." : "테이블을 등록하면 보여요"}
             href={access.tables || selectedSite.canManageQr ? `${menuBase}/tables` : null} />
           <AmOpsKpi icon={<Ticket />} label="활성 대기번호" dim={!pickupData}
             value={pickupData ? activePickup.length.toLocaleString("ko-KR") : "—"} unit={pickupData ? "건" : undefined}
-            foot={pickupData ? `오늘 등록 ${pickupData.entries.length.toLocaleString("ko-KR")}건` : access.pickup ? "대기번호 정보를 불러오지 못했습니다." : "Display 대기번호 활성화 시 표시됩니다."}
+            foot={pickupData ? `오늘 등록 ${pickupData.entries.length.toLocaleString("ko-KR")}건` : access.pickup ? "대기번호 정보를 불러오지 못했습니다." : "대기번호를 켜면 보여요"}
             href={access.pickup ? `${menuBase}/pickup` : null} />
         </AmOpsGrid>
 
