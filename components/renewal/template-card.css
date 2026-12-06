@@ -55,3 +55,6 @@
   .site-template-grid[data-thumbnail-size="small"] .am-tcard[data-actions="media"] .am-tcard-body { padding: 0; gap: 4px; }
   .site-template-grid[data-thumbnail-size="small"] .am-tcard-hover > a { height: 40px; font-size: 13px; }
 }
+
+/* Sheet ⑤ NEW band (2026-12-06): an orange 24px text band on the photo's top-left corner, above the carousel. */
+.am .am-tcard-badge { position: absolute; top: 0; left: 0; z-index: 4; display: inline-flex; align-items: center; height: 24px; padding: 0 8px; background: #ff4600; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .06em; pointer-events: none; }
