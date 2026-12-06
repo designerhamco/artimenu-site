@@ -66,7 +66,7 @@ export default async function CallDashboardPage({
 
   return (
     <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="calls">
-      <OperationsViewLayout title="호출 관리" help={<InfoTooltip label="호출 관리 안내"><p>최근 100건을 최신 호출부터 표시하며 15초마다 갱신합니다. 테이블·키오스크를 선택하면 호출 내역과 처리 상태를 확인할 수 있습니다.</p></InfoTooltip>}>
+      <OperationsViewLayout title="호출 관리" selectable={false} help={<InfoTooltip label="호출 관리 안내"><p>최근 100건을 최신 호출부터 표시하며 15초마다 갱신합니다. 위에는 처리할 호출이, 아래에는 호출 내역이 보이며 룸을 고르면 그 룸의 호출만 보여요.</p></InfoTooltip>}>
         <OperationFeatureNavigation menuId={menuId} feature="calls" settings={false} historyAvailable={selectedSite.operationAccess.calls} canConfigure />
         <CallDashboard floorPlan={floorPlan} menuSiteId={data.menuSite.id} calls={data.calls} />
       </OperationsViewLayout>

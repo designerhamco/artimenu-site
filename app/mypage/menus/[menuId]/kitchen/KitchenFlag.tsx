@@ -1,4 +1,3 @@
-import { Button } from "@/app/components/ui/button";
 import OrderCookingFlag from "@/components/mypage/OrderCookingFlag";
 import styles from "./KitchenDashboard.module.css";
 
@@ -15,11 +14,11 @@ export function KitchenItemFlag({ name, done, change, busy }: {
   }
 
   return (
-    <Button type="button" variant="ghost" size="icon" iconSize="compact"
+    <button type="button" className="am-ops-iconbtn"
       aria-label={`${name} 조리 완료`} aria-pressed={done} aria-disabled={busy || undefined}
       title={done ? "조리 완료 되돌리기" : "메뉴 조리 완료"}
       onClick={() => { if (!busy) change(!done); }}>
       <OrderCookingFlag done={done} />
-    </Button>
+    </button>
   );
 }

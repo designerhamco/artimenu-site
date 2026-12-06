@@ -4,12 +4,9 @@ import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { Fragment, useEffect, useId, useState, useTransition, type ReactNode } from "react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/app/components/ui/alert-dialog";
-import { Button } from "@/app/components/ui/button";
-import { Checkbox } from "@/app/components/ui/checkbox";
-import { BarChart3, PrinterFill, X } from "@/app/components/ui/site-icon";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/app/components/ui/tabs";
-import { RoomTabs } from "@/app/components/ui/room-tabs";
+import { BarChart3, List, PrinterFill, LayoutGrid, X } from "@/app/components/ui/site-icon";
+import { amButtonClass, AmNotice } from "@/components/renewal";
+import { AmCheck, AmOpsBar, AmOpsCounts, AmOpsSpacer, AmRoomTabs, AmViewSwitch } from "@/components/renewal/AmOpsWork";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/app/components/ui/tooltip";
 import OrderReceipt from "@/components/mypage/OrderReceipt";
 import {
@@ -39,9 +36,10 @@ function KitchenProgress({ orders, menuFilter, close }: { orders: KitchenOrder[]
   return (
     <aside className={styles.progress} aria-label="조리 진척도">
       <div className="site-stack-block">
-        <div className="site-action-row" data-distribution="between">
+        <div className="am-ops-actions">
           <h4 className="type-item-title">조리 진척도</h4>
-          <Button size="icon" iconSize="compact" variant="ghost" aria-label="조리 진척도 닫기" onClick={close}><X /></Button>
+          <AmOpsSpacer />
+          <button type="button" className="am-ops-iconbtn" aria-label="조리 진척도 닫기" onClick={close}><X aria-hidden="true" /></button>
         </div>
         <div className={`${styles.progressTable} site-stack-copy`} role="table" aria-label="메뉴별 조리 진척도">
           <div className={`${styles.progressHeader} ${styles.progressRow} type-caption site-copy-muted`} role="row">
@@ -198,22 +196,24 @@ export default function KitchenDashboard({
         document.body,
       )}
       <div className="print:hidden">
-        <RoomTabs label="룸 선택" rooms={rooms} includeAll value={activeRoom} onValueChange={value => {
+        <AmRoomTabs label="룸 선택" rooms={rooms} includeAll value={activeRoom} onValueChange={value => {
           setRoomFilter(value);
           setMenuFilter(null);
           setSelection([]);
         }}>
         <div className={styles.workspace} data-room-tabs-surface>
           <div className={styles.viewBar}>
-            <div className="site-action-row" data-distribution="between">
-              <Tabs purpose="state" value={view} onValueChange={setView}>
-                <TabsList size="sm" aria-label="주문 보기 방식">
-                  <TabsTrigger value="board" aria-controls={boardId}>조리상태 칸반 뷰</TabsTrigger>
-                  <TabsTrigger value="list" aria-controls={boardId}>리스트 뷰</TabsTrigger>
-                </TabsList>
-              </Tabs>
-              <Fragment key="reception-control">{receptionControl}</Fragment>
-            </div>
+          <AmOpsBar label="주방 보기">
+            <AmOpsCounts items={[
+              { label: KITCHEN_STAGE_LABELS.before, value: ordersByStage.before.length.toLocaleString("ko-KR"), accent: ordersByStage.before.length > 0 },
+              { label: KITCHEN_STAGE_LABELS.cooking, value: ordersByStage.cooking.length.toLocaleString("ko-KR") },
+              { label: KITCHEN_STAGE_LABELS.ready, value: ordersByStage.ready.length.toLocaleString("ko-KR") },
+            ]} />
+            <AmOpsSpacer />
+            <Fragment key="reception-control">{receptionControl}</Fragment>
+            <AmViewSwitch label="주문 보기 방식" value={view} onChange={setView}
+              items={[{ value: "board", label: "칸반", icon: <LayoutGrid aria-hidden="true" /> }, { value: "list", label: "리스트", icon: <List aria-hidden="true" /> }]} />
+          </AmOpsBar>
           </div>
           <div className={styles.toolbar}>
             <KitchenToolbar query={query} setQuery={setQuery} searchField={searchField} setSearchField={setSearchField}
@@ -221,27 +221,27 @@ export default function KitchenDashboard({
               tools={view === "board" ? (
                 <><KitchenStageFilter {...stageFilterProps} /><KitchenMenuFilter {...menuFilterProps} /></>
               ) : !progressOpen && (
-                <Button variant="outline" size="compact" aria-expanded={false} onClick={() => setProgressOpen(true)}>조리 진척도</Button>
+                <button type="button" className={amButtonClass({ size: "sm" })} aria-expanded={false} onClick={() => setProgressOpen(true)}>조리 진척도</button>
               )}
               onRefresh={() => { setError(undefined); refresh(() => router.refresh()); }} />
           </div>
-          {error && <p role="alert" className={`${styles.error} type-body-sm text-destructive`}>{error}</p>}
+          {error && <AmNotice tone="error" role="alert">{error}</AmNotice>}
           <div id={boardId} aria-label="주방 주문" aria-busy={pending}>
             {view === "board" ? (
               <>
                 <div className={`${styles.mobileTools} lg:hidden`}>
-                  {mobileStage && <Select value={mobileStage} onValueChange={value => {
-                    const next = KITCHEN_STAGES.find(candidate => candidate === value);
-                    if (next) setStage(next);
-                  }}>
-                    <SelectTrigger aria-label="조리 상태 보기"><SelectValue>{KITCHEN_STAGE_LABELS[mobileStage]} {ordersByStage[mobileStage].length}건</SelectValue></SelectTrigger>
-                    <SelectContent>{visibleStages.map(value => <SelectItem key={value} value={value}>{KITCHEN_STAGE_LABELS[value]} {ordersByStage[value].length}건</SelectItem>)}</SelectContent>
-                  </Select>}
+                  {mobileStage && <div className="am-segment am-ops-view" role="group" aria-label="조리 상태 보기">
+                    {visibleStages.map(value => (
+                      <button key={value} type="button" aria-pressed={mobileStage === value} onClick={() => setStage(value)}>
+                        {KITCHEN_STAGE_LABELS[value]} {ordersByStage[value].length}
+                      </button>
+                    ))}
+                  </div>}
                   {!showProgress && visibleStages.includes("cooking") && (
-                    <Button size="compact" variant="outline" onClick={() => setProgressOpen(true)}>조리 진척도</Button>
+                    <button type="button" className={amButtonClass({ size: "sm" })} onClick={() => setProgressOpen(true)}>조리 진척도</button>
                   )}
                 </div>
-                {!visibleStages.length && <p className={`${styles.empty} type-body-sm site-copy-muted`}>표시할 조리 상태를 선택해 주세요.</p>}
+                {!visibleStages.length && <p className={`${styles.empty} am-ops-muted`}>표시할 조리 상태를 선택해 주세요.</p>}
                 <div className={styles.board} data-stage-count={visibleStages.length} data-progress-open={showProgress || undefined}>
                   {KITCHEN_STAGES.filter(value => visibleStages.includes(value)).map(value => {
                     const stageOrders = ordersByStage[value];
@@ -270,9 +270,9 @@ export default function KitchenDashboard({
                           move([dragged.id], KITCHEN_STAGE_ACTIONS[value]);
                         }}>
                         <header className={styles.columnHeader}>
-                          <Checkbox shape="circle" aria-label={`${KITCHEN_STAGE_LABELS[value]} 주문 선택`} disabled={!stageIds.length || pending}
-                            checked={allSelected || (stageSelected > 0 ? "indeterminate" : false)}
-                            onCheckedChange={() => selectOrders(stageIds, !allSelected && !(selectionFull && stageSelected > 0))} />
+                          <AmCheck label={`${KITCHEN_STAGE_LABELS[value]} 주문 선택`} disabled={!stageIds.length || pending}
+                            checked={allSelected} indeterminate={stageSelected > 0}
+                            onChange={() => selectOrders(stageIds, !allSelected && !(selectionFull && stageSelected > 0))} />
                           <h3 id={headingId} className={`${styles.stageName} type-item-title`}>
                             <span className={styles.stageDot} aria-hidden="true" />
                             {KITCHEN_STAGE_LABELS[value]}
@@ -282,8 +282,8 @@ export default function KitchenDashboard({
                             <div className="hidden lg:block">
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <Button size="icon" iconSize="compact" variant="ghost" aria-label="조리 진척도" aria-expanded={false}
-                                    onClick={() => setProgressOpen(true)}><BarChart3 /></Button>
+                                  <button type="button" className="am-ops-iconbtn" aria-label="조리 진척도" aria-expanded={false}
+                                    onClick={() => setProgressOpen(true)}><BarChart3 aria-hidden="true" /></button>
                                 </TooltipTrigger>
                                 <TooltipContent>조리 진척도</TooltipContent>
                               </Tooltip>
@@ -297,7 +297,7 @@ export default function KitchenDashboard({
                                 <KitchenOrderCard key={order.id} controls={controls(order)} now={now} roomName={roomName(order)} menuFilter={selectedMenus}
                                   onDrag={setDraggedId} onDragEnd={clearDrag} selectionFull={selectionFull} print={printOrder} />
                               ))}</div>
-                            ) : <p className="type-body-sm site-copy-muted">주문이 없습니다.</p>}
+                            ) : <p className="am-ops-muted">주문이 없습니다.</p>}
                           </div>
                           {value === "cooking" && showProgress && (
                             <div className="hidden lg:contents">
@@ -325,20 +325,16 @@ export default function KitchenDashboard({
             )}
           </div>
 
-          <footer className={styles.batchBar} aria-label="선택한 주문 일괄 처리">
-            <div className="site-action-row" data-distribution="center">
-              <p role="status" className="type-label">일괄 처리 <span className="type-caption site-copy-muted">{selectedOrders.length}건 선택</span></p>
-              <div className="site-action-row">
-                {canManage && (["return", "start", "finish"] as const).map(action => (
-                  <Button key={action} size="compact" variant={kitchenActionVariants[action]} disabled={pending || !selectedOrders.length || !selectedOrders.every(order => canChangeKitchenStage(order, action))}
-                    onClick={() => move(selectedOrders.map(order => order.id), action)}>{KITCHEN_ACTION_LABELS[action]}</Button>
-                ))}
-                <Button variant="outline" size="compact" disabled={!selectedOrders.length || pending} onClick={() => setPrinting(selectedOrders)}><PrinterFill /> 청구서 인쇄</Button>
-              </div>
-            </div>
+          <footer className="am-ops-footbar" aria-label="선택한 주문 일괄 처리">
+            <p role="status" className="am-ops-actions-label">일괄 처리 · {selectedOrders.length}건 선택</p>
+            {canManage && (["return", "start", "finish"] as const).map(action => (
+              <button key={action} type="button" className={amButtonClass({ variant: kitchenActionVariants[action] === "primary" ? "primary" : undefined, size: "sm" })} disabled={pending || !selectedOrders.length || !selectedOrders.every(order => canChangeKitchenStage(order, action))}
+                onClick={() => move(selectedOrders.map(order => order.id), action)}>{KITCHEN_ACTION_LABELS[action]}</button>
+            ))}
+            <button type="button" className={amButtonClass({ size: "sm" })} disabled={!selectedOrders.length || pending} onClick={() => setPrinting(selectedOrders)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
           </footer>
         </div>
-        </RoomTabs>
+        </AmRoomTabs>
       </div>
       <AlertDialog open={returnIds.length > 0} onOpenChange={open => { if (!open) setReturnIds([]); }}>
         <AlertDialogContent>

@@ -1,6 +1,8 @@
 import "./tokens.css";
 import "./renewal.css";
 import "./ops.css";
+import "./ops-work.css";
+import "./ops-live.css";
 
 import Link from "next/link";
 import type { ReactNode } from "react";

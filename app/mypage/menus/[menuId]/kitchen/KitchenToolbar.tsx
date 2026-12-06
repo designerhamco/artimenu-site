@@ -2,13 +2,11 @@
 
 import { useId, type ReactNode } from "react";
 
-import { Button } from "@/app/components/ui/button";
+import { amButtonClass } from "@/components/renewal";
+import { AmOpsBar, AmOpsSpacer } from "@/components/renewal/AmOpsWork";
 import { Checkbox } from "@/app/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/app/components/ui/popover";
-import { FilterFill } from "@/app/components/ui/site-icon";
-import { SearchField } from "@/app/components/ui/search-field";
-import { RefreshButton } from "@/app/components/ui/refresh-button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/components/ui/select";
+import { FilterFill, Search } from "@/app/components/ui/site-icon";
 import { KITCHEN_STAGES, KITCHEN_STAGE_LABELS, type KitchenStage } from "@/lib/kitchen-order";
 
 import filterStyles from "./KitchenMenuFilter.module.css";
@@ -28,12 +26,12 @@ export function KitchenStageFilter({ selected, onChange, iconOnly }: {
     <Popover>
       <PopoverTrigger asChild>
         {iconOnly ? (
-          <Button variant="ghost" size="icon" iconSize="compact" aria-label="상태 필터"><FilterFill /></Button>
+          <button type="button" className="am-ops-iconbtn" aria-label="상태 필터"><FilterFill aria-hidden="true" /></button>
         ) : (
-          <Button variant="outline" size="compact">상태 필터 <FilterFill /></Button>
+          <button type="button" className={amButtonClass({ size: "sm" })}>상태 필터 <FilterFill aria-hidden="true" /></button>
         )}
       </PopoverTrigger>
-      <PopoverContent className={filterStyles.popup} side={iconOnly ? "bottom" : "top"} align="end"
+      <PopoverContent className={filterStyles.popup} side="bottom" align="end"
         collisionPadding={12} aria-labelledby={headingId}>
         <div id={headingId} className={`${filterStyles.title} type-label`}><FilterFill size={16} /> 상태 필터</div>
         <label className={`${filterStyles.option} type-label`}>
@@ -69,25 +67,21 @@ export default function KitchenToolbar({ query, setQuery, searchField, setSearch
   onRefresh: () => void;
 }) {
   return (
-    <div className="site-action-row" data-distribution="between">
-      <div className="site-form-row" data-alignment="center">
-        <Select value={searchField} onValueChange={value => setSearchField(value === "table" ? "table" : "order")}>
-          <SelectTrigger aria-label="검색 기준" size="sm" className="w-auto"><SelectValue>{searchField === "order" ? "주문번호" : "테이블"}</SelectValue></SelectTrigger>
-          <SelectContent><SelectItem value="order">주문번호</SelectItem><SelectItem value="table">테이블</SelectItem></SelectContent>
-        </Select>
-        <div className="min-w-0">
-          <SearchField label={searchField === "order" ? "주문번호 검색" : "테이블 검색"}
-            placeholder={searchField === "order" ? "주문번호 검색" : "테이블 검색"} fieldSize="sm" value={query} onValueChange={setQuery} />
-        </div>
-      </div>
-      <div className="site-action-row">
-        <Select value={sort} onValueChange={setSort}>
-          <SelectTrigger aria-label="주문 정렬" size="sm" className="w-auto"><SelectValue>{sort === "latest" ? "최근 주문순" : "오래된 주문순"}</SelectValue></SelectTrigger>
-          <SelectContent><SelectItem value="latest">최근 주문순</SelectItem><SelectItem value="oldest">오래된 주문순</SelectItem></SelectContent>
-        </Select>
-        {tools}
-        <RefreshButton loading={refreshing} onClick={onRefresh} />
-      </div>
-    </div>
+    <AmOpsBar label="주방 주문 검색·정렬">
+      <select className="am-select" aria-label="검색 기준" value={searchField} onChange={event => setSearchField(event.target.value === "table" ? "table" : "order")}>
+        <option value="order">주문번호</option><option value="table">테이블</option>
+      </select>
+      <label className="am-ops-search">
+        <Search aria-hidden="true" />
+        <span className="sr-only">{searchField === "order" ? "주문번호 검색" : "테이블 검색"}</span>
+        <input type="search" className="am-input" placeholder={searchField === "order" ? "주문번호 검색" : "테이블 검색"} value={query} onChange={event => setQuery(event.target.value)} />
+      </label>
+      <AmOpsSpacer />
+      {tools}
+      <select className="am-select" aria-label="주문 정렬" value={sort} onChange={event => setSort(event.target.value)}>
+        <option value="latest">최근 주문순</option><option value="oldest">오래된 주문순</option>
+      </select>
+      <button type="button" className={amButtonClass({ size: "sm" })} disabled={refreshing} aria-busy={refreshing} onClick={onRefresh}>{refreshing ? "새로고침 중" : "새로고침"}</button>
+    </AmOpsBar>
   );
 }

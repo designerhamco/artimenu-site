@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-import { Button } from "@/app/components/ui/button";
+import { amButtonClass } from "@/components/renewal";
 import { Checkbox } from "@/app/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/app/components/ui/collapsible";
 import { Popover, PopoverContent, PopoverTrigger } from "@/app/components/ui/popover";
@@ -34,12 +34,12 @@ export default function KitchenMenuFilter({ groups, selection, onChange, iconOnl
     <Popover>
       <PopoverTrigger asChild>
         {iconOnly ? (
-          <Button variant="ghost" size="icon" iconSize="compact" aria-label="메뉴 필터" disabled={!keys.length}><FilterFill /></Button>
+          <button type="button" className="am-ops-iconbtn" aria-label="메뉴 필터" disabled={!keys.length}><FilterFill aria-hidden="true" /></button>
         ) : (
-          <Button variant="outline" size="compact" disabled={!keys.length}>메뉴 필터 <FilterFill /></Button>
+          <button type="button" className={amButtonClass({ size: "sm" })} disabled={!keys.length}>메뉴 필터 <FilterFill aria-hidden="true" /></button>
         )}
       </PopoverTrigger>
-      <PopoverContent className={styles.popup} side={iconOnly ? "bottom" : "top"} align="end" collisionPadding={12} aria-labelledby={headingId}>
+      <PopoverContent className={styles.popup} side="bottom" align="end" collisionPadding={12} aria-labelledby={headingId}>
         <div id={headingId} className={`${styles.title} type-label`}>
           <FilterFill size={16} /> 메뉴 필터
         </div>
