@@ -67,3 +67,21 @@
 .deviceChoices { gap: 0; border: 1px solid var(--ui-border); }
 .toolbar.toolbar .deviceNav { gap: .5rem; border: 0; background: transparent; }
 @media (max-width: 639px) { .identityKicker { display: none; } .identity { max-width: 10rem; } }
+
+/* Sheet ⑪ phone bar (2026-12-06, below 640px with a template/menu identity): a white top bar with "‹ 이름", the
+   보기 옵션 button and the tools fold (기기 · 호출/주문 · 배치 open as rows under it), plus a bottom bar that always shows
+   실제 화면 | 이 템플릿으로 시작 (편집하기 for saved menus), folded or not. */
+.toolbar.toolbar[data-phone-bar] { min-height: 3.25rem; padding: .25rem .5rem .25rem .25rem; }
+.toolbar[data-phone-bar] .toolbarContent { flex-wrap: wrap; row-gap: .5rem; padding-inline-end: 0; }
+.toolbar[data-phone-bar][data-phone-tools="open"] .toolbarContent { padding-bottom: .5rem; }
+.toolbar[data-phone-bar] .identity { flex: 0 0 100%; max-width: none; min-height: 2.75rem; padding-inline-end: 6.25rem; border-right: 0; font-size: var(--site-type-15); font-weight: 600; }
+.toolbar[data-phone-bar][data-phone-tools="closed"] .toolbarContent > :not([data-preview-identity]) { display: none; }
+.toolbar[data-phone-bar] :global(:is([data-preview-detached-link], [data-preview-start])) { display: none; }
+.toolbar[data-phone-bar] :global(.site-preview-toolbar-toggle[aria-expanded]) { inset: .25rem .25rem auto auto; width: 2.75rem; height: 2.75rem; min-height: 2.75rem; transform: none; }
+.workspace[data-phone-bar] :global([data-preview-options-panel][data-options-open="false"]) { position: absolute; top: .25rem; right: 3rem; margin: 0; border: 0; box-shadow: none; background: transparent; }
+.workspace[data-phone-bar] .stage { padding-bottom: calc(var(--preview-gutter) + 4.25rem + env(safe-area-inset-bottom)); }
+.phoneActions { position: fixed; inset: auto 0 0; z-index: 80; display: grid; grid-template-columns: auto 1fr; gap: .5rem; padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--ui-border); background: #ffffff; }
+.phoneActions[data-has-start="false"] { grid-template-columns: 1fr; }
+.phoneActions :global(.site-preview-control) { justify-content: center; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid var(--ui-text); background: #ffffff; color: var(--ui-text); font-size: var(--site-type-15); }
+.phoneActions :global([data-preview-detached-link] span) { display: inline; }
+.phoneActions :global([data-preview-start]) { background: var(--ui-text); color: #ffffff; font-weight: 600; }

@@ -1427,7 +1427,6 @@ textarea.site-field,
 [data-preview-device-toolbar] [data-preview-identity] { border: 0; border-right: 1px solid var(--ui-border); border-radius: 0; background: transparent; }
 [data-preview-device-toolbar] [data-preview-start] { padding-inline: .875rem; border-color: var(--ui-text); border-radius: 0; background: var(--ui-text); color: #ffffff; }
 [data-preview-device-toolbar] [data-preview-start]:hover { background: #333333; }
-@media (max-width: 639px) { [data-preview-device-toolbar][data-toolbar-open="true"] [data-preview-start] { position: fixed; inset: auto 1rem calc(.75rem + env(safe-area-inset-bottom)) 1rem; z-index: 1; min-height: 3rem; font-size: var(--site-type-15); } }
 [data-preview-device-toolbar-content] { padding-inline-end: calc(var(--ui-preview-control-height) + .25rem); }
 .site-preview-control.site-preview-toolbar-toggle { position: absolute; right: .5rem; top: 50%; width: var(--ui-preview-control-height); height: var(--ui-preview-control-height); padding: 0; transform: translateY(-50%); border: 0; background: transparent; box-shadow: none; color: var(--ui-text); }
 .site-preview-control.site-preview-toolbar-toggle[aria-expanded="false"] { right: auto; top: auto; bottom: 0; left: 50%; width: 3rem; height: 1.75rem; min-height: 1.75rem; transform: translateX(-50%); }

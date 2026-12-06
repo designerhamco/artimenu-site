@@ -215,6 +215,14 @@ export default async function MenuPreviewPage({ params, searchParams }: PageProp
           saved: getSearchParamValue(query.designSaved) === "1",
         } : undefined}
         query={previewQuery}
+        // Sheet ⑪ (2026-12-06): saved menus show "‹ 메뉴판 이름" and 편집하기 where the catalog shows 이 템플릿으로 시작.
+        toolbarIdentity={isDesignEditor ? undefined : {
+          title: data.menuSite.name || "메뉴판",
+          backHref: "/mypage?tab=menus",
+          backLabel: "내 메뉴판으로 돌아가기",
+          startHref: accessState.canEdit && accessState.canUseWriteActions && hasMenuSitePermission(accessContext, "menu.edit") ? `/mypage/menus/${menuId}/edit` : undefined,
+          startLabel: "편집하기",
+        }}
       /><MobilePreviewEntryNotice /></>
     );
   }
