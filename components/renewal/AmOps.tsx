@@ -40,11 +40,11 @@ export function AmOpsKpi({ icon, label, value, unit, foot, href, dim = false }: 
   </article>;
 }
 
-export function AmOpsCard({ title, meta, help, tools, children, flush = false }: {
-  title: string; meta?: ReactNode; help?: ReactNode; tools?: ReactNode; children: ReactNode; flush?: boolean;
+export function AmOpsCard({ title, titleId, meta, help, tools, children, flush = false }: {
+  title: string; titleId?: string; meta?: ReactNode; help?: ReactNode; tools?: ReactNode; children: ReactNode; flush?: boolean;
 }) {
   return <article className="am-ops-card" data-flush={flush}>
-    <div className="am-ops-card-head"><h2>{title}</h2>{help}{meta ? <span className="am-ops-card-meta">{meta}</span> : null}{tools ? <div className="am-ops-card-tools">{tools}</div> : null}</div>
+    <div className="am-ops-card-head"><h2 id={titleId}>{title}</h2>{help}{meta ? <span className="am-ops-card-meta">{meta}</span> : null}{tools ? <div className="am-ops-card-tools">{tools}</div> : null}</div>
     <div className="am-ops-card-body">{children}</div>
   </article>;
 }

@@ -28,6 +28,7 @@ import { initialMenuTableActionState } from "./action-state";
 import { createMenuTableAction, mutateMenuTableAction, updateOrderPointFeature } from "./actions";
 import { Badge } from "@/app/components/ui/badge";
 import {SectionHeader} from "@/app/components/ui/section-header";
+import { AmOpsCard, AmOpsChip, AmOpsEmpty } from "@/components/renewal/AmOps";
 import type { OrderPointKind } from "@/lib/order-point-policy";
 import OrderPointRestoreForm from "@/components/mypage/OrderPointRestoreForm";
 import FloorPlanEditor from "@/components/mypage/floor-plan/FloorPlanEditor";
@@ -151,9 +152,9 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
       {mutationPending ? <LoadingState inline label="테이블·키오스크 작업을 처리하고 있습니다." /> : null}
     </section>
 
-    <section className="site-stack-block" aria-labelledby={`${usageId}-archived-title`}>
-      <h2 className="type-subsection-title" id={`${usageId}-archived-title`}>보관된 테이블·키오스크 · {archivedTables.length.toLocaleString("ko-KR")}개</h2>
-      {!archivedTables.length ? <p className="type-body-sm site-copy-muted">보관된 테이블·키오스크가 없습니다.</p> : <EditableList label="보관된 테이블·키오스크 목록">
+    <section className="am" aria-labelledby={`${usageId}-archived-title`}>
+      <AmOpsCard titleId={`${usageId}-archived-title`} title="보관된 테이블·키오스크" meta={<AmOpsChip tone="neutral">{archivedTables.length.toLocaleString("ko-KR")}개</AmOpsChip>} flush={archivedTables.length > 0}>
+      {!archivedTables.length ? <AmOpsEmpty>보관된 테이블·키오스크가 없습니다.</AmOpsEmpty> : <EditableList label="보관된 테이블·키오스크 목록">
         {archivedTables.map((point, index) => <EditableListItem key={point.id} label={point.label} title={<PointTitle point={point} />}
           meta={`보관일 ${formatKoreanDateTime(point.archivedAt)}`} status={<Badge tone="neutral">미사용(보관)</Badge>}
           divided={index > 0} open={expandedPointId === point.id} onOpenChange={open => { if (open) setExpanded(point.id, true); else void confirmUnsavedChanges().then(allowed => { if (allowed) setExpanded(point.id, false); }); }} disabled={mutationPending}>
@@ -162,6 +163,7 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
           {canDelete ? <div className="site-action-row"><DeleteOrderPoint menuSiteId={menuSiteId} point={point} disabled={mutationPending} /><DeleteOrderPoint menuSiteId={menuSiteId} point={point} withHistory disabled={mutationPending} /></div> : null}
         </EditableListItem>)}
       </EditableList>}
+      </AmOpsCard>
     </section>
   </div>;
 }
