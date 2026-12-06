@@ -75,12 +75,14 @@ export default async function StoreOperationsShell({
   selectedSite,
   activeSection,
   allMenus = false,
+  canvas,
   children,
 }: {
   sites: StoreOperationsSite[];
   selectedSite: StoreOperationsSite | null;
   activeSection: StoreOperationsSection;
   allMenus?: boolean;
+  canvas?: "muted";
   children: React.ReactNode;
 }) {
   const supabase = await createClient();
@@ -182,7 +184,7 @@ export default async function StoreOperationsShell({
   );
 
   return (
-    <SitePage title={pageTitle} breadcrumbs={breadcrumbs} align="start" typography="management" sidebar={sidebar}>
+    <SitePage title={pageTitle} breadcrumbs={breadcrumbs} align="start" typography="management" sidebar={sidebar} canvas={canvas}>
       <section className="site-account-page min-w-0">
         {user && (activeSection === "orders" || activeSection === "kitchen") && (
           <OrderUpdateRefresh userId={user.id} menuSiteId={allMenus ? undefined : selectedSite?.menuSiteId} kitchen={activeSection === "kitchen"} />

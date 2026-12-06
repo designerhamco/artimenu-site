@@ -100,6 +100,7 @@ test("운영 요약의 미등록·비공개·조회 실패·권한 부족에도 
     "@/app/components/ui/site-arrow": { ArrowRight: () => createElement("svg", { "aria-hidden": true }) },
     "@/app/components/ui/overview-card": { OverviewCard, OverviewCardGroup, OverviewCardResponsiveLabel },
     "@/app/components/ui/button": { Button },
+    "@/components/ui/InfoTooltip": { default: ({ children }: { children: React.ReactNode }) => createElement("span", null, children) },
     "@/lib/operation-reception-state": { getOperationReceptionState },
     "./OperationFeatureToggle": { default: () => createElement("button", { role: "switch", "aria-checked": false }) },
   };
