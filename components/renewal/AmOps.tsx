@@ -137,3 +137,13 @@ export function AmOpsLockPage({ title, children, actions }: { title: string; chi
 export function AmOpsEmpty({ children }: { children: ReactNode }) {
   return <p className="am-ops-empty">{children}</p>;
 }
+
+const STAGE_TONES: Record<string, "accent" | "info" | "success" | "neutral"> = {
+  before: "accent", cooking: "info", ready: "success", served: "success", cancelled: "neutral",
+};
+
+/** Order stage as a tinted chip: 조리 전 = accent, 조리 중 = info, 조리 완료 / 픽업·서빙 완료 = success. */
+export function amStageTone(status: string) {
+  const stage = status === "received" || status === "accepted" ? "before" : status;
+  return STAGE_TONES[stage] ?? "neutral";
+}

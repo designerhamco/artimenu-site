@@ -1,7 +1,6 @@
 "use client";
 
 import { ContentPanel } from "@/app/components/ui/content-panel";
-import { TableCell } from "@/app/components/ui/table";
 import OperationsHistoryTable from "@/components/mypage/OperationsHistoryTable";
 import OperationsHistoryViews from "@/components/mypage/OperationsHistoryViews";
 import type { OperationsFloorPlan } from "@/lib/operations-history";
@@ -262,20 +261,20 @@ export default function CallDashboard({
             call.status === "pending" || call.status === "acknowledged",
         }))}
         renderList={(open) => <OperationsHistoryTable noun="호출" floorPlan={floorPlan} records={filteredCalls} recordSources={recordSources} includeEmptyPoints={!recordSources} rowState={call => call.status === "pending" ? "attention" : call.status === "completed" || call.status === "cancelled" ? "done" : undefined} renderRecord={call => <>
-                      <TableCell>#{call.callNumber}</TableCell>
-                      <TableCell>{call.requestLabel}</TableCell>
-                      <TableCell>
+                      <td>#{call.callNumber}</td>
+                      <td>{call.requestLabel}</td>
+                      <td>
                         <span data-operation-time="">{formatKoreanDateTime(call.createdAt)}</span>
-                      </TableCell>
-                      <TableCell>
+                      </td>
+                      <td>
                         <div className="site-stack-copy">
                           <Badge tone={STATUS_TONES[call.status]}>
                             {STATUS_LABELS[call.status] ?? call.status}
                           </Badge>
                           {call.completedByLabel ?? call.acknowledgedByLabel}
                         </div>
-                      </TableCell>
-                      <TableCell>
+                      </td>
+                      <td>
                         <div className="site-action-row">
                           {callAction(call)}
                           <button
@@ -287,7 +286,7 @@ export default function CallDashboard({
                             상세
                           </button>
                         </div>
-                      </TableCell>
+                      </td>
         </>} />}
         renderDetail={(ids) => (
           <div className="site-stack-group">

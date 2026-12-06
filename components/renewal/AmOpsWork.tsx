@@ -1,0 +1,158 @@
+"use client";
+
+import "./tokens.css";
+import "./renewal.css";
+import "./ops.css";
+import "./ops-work.css";
+
+import { useEffect, useId, useRef, useSyncExternalStore, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import { X } from "@/app/components/ui/site-icon";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
+
+/**
+ * Store operations work screens, renewal B (2026-12-06, OpsSubB canvas frames 06–14): room tabs, view switch,
+ * one-line filter bar, checkboxes and the right-hand detail panel. Only the look; callers keep their data and actions.
+ */
+
+/** True from the given width up; false on the server and before the first client render. */
+export function useAmMinWidth(px: number) {
+  return useSyncExternalStore(
+    notify => {
+      const query = window.matchMedia(`(min-width: ${px}px)`);
+      query.addEventListener("change", notify);
+      return () => query.removeEventListener("change", notify);
+    },
+    () => window.matchMedia(`(min-width: ${px}px)`).matches,
+    () => false,
+  );
+}
+
+export type AmRoom = { id: string; name: string; emoji?: string };
+
+/** Room selector (8px rounded rectangles, the add action fixed at the start) with its panel. */
+export function AmRoomTabs({ label, rooms, value, onValueChange, action, includeAll, disabled, busyRoomId, children }: {
+  label: string;
+  rooms: readonly AmRoom[];
+  value: string;
+  onValueChange: (value: string) => void;
+  action?: ReactNode;
+  includeAll?: boolean;
+  disabled?: boolean;
+  busyRoomId?: string;
+  children: ReactNode;
+}) {
+  const base = useId();
+  const listRef = useRef<HTMLDivElement>(null);
+  const tabs: AmRoom[] = [...(includeAll ? [{ id: "all", name: "모든 룸" }] : []), ...rooms];
+  const tabId = (id: string) => `${base}-tab-${id}`;
+
+  useEffect(() => {
+    const active = listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    active?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [value, rooms.length, includeAll]);
+
+  if (!rooms.length && !action) return <>{children}</>;
+
+  function move(event: KeyboardEvent<HTMLDivElement>) {
+    const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+    if (!keys.includes(event.key)) return;
+    event.preventDefault();
+    const index = Math.max(0, tabs.findIndex(tab => tab.id === value));
+    const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1
+      : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    const target = tabs[next];
+    if (!target) return;
+    onValueChange(target.id);
+    listRef.current?.querySelector<HTMLElement>(`#${CSS.escape(tabId(target.id))}`)?.focus();
+  }
+
+  return (
+    <div className="am-ops-rooms-wrap">
+      <div className="am-ops-rooms">
+        {action}
+        <div ref={listRef} role="tablist" aria-label={label} className="am-ops-roomlist" onKeyDown={move}>
+          {tabs.map(tab => {
+            const selected = tab.id === value;
+            return (
+              <button key={tab.id} id={tabId(tab.id)} type="button" role="tab" className="am-ops-room"
+                aria-selected={selected} aria-controls={`${base}-panel`} tabIndex={selected ? 0 : -1}
+                disabled={disabled} aria-busy={busyRoomId === tab.id || undefined} onClick={() => onValueChange(tab.id)}>
+                {tab.emoji ? <span aria-hidden="true">{tab.emoji}</span> : null}
+                <span>{tab.name || "이름 없는 룸"}</span>
+                {busyRoomId === tab.id ? <LoadingSpinner /> : null}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div role="tabpanel" id={`${base}-panel`} aria-labelledby={tabs.some(tab => tab.id === value) ? tabId(value) : undefined} className="am-ops-roompanel">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Square add action for the room row. */
+export function AmRoomAdd(props: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type="button" className="am-ops-room am-ops-room-add" {...props} />;
+}
+
+/** Two or three ways to look at the same list (카드 · 리스트). */
+export function AmViewSwitch<T extends string>({ label, value, onChange, items }: {
+  label: string; value: T; onChange: (value: T) => void; items: readonly { value: T; label: string; icon?: ReactNode }[];
+}) {
+  return (
+    <div className="am-segment am-ops-view" role="group" aria-label={label}>
+      {items.map(item => (
+        <button key={item.value} type="button" aria-pressed={item.value === value} onClick={() => onChange(item.value)}>
+          {item.icon}{item.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** One-line filter and tool row above a list. */
+export function AmOpsBar({ children, label }: { children: ReactNode; label?: string }) {
+  return <div className="am-ops-bar" role={label ? "group" : undefined} aria-label={label}>{children}</div>;
+}
+
+export function AmOpsSpacer() {
+  return <span className="am-ops-bar-spacer" aria-hidden="true" />;
+}
+
+/** Counts on the left of the filter row: "처리할 주문 6 · 새 주문 1". */
+export function AmOpsCounts({ items }: { items: readonly { label: string; value: ReactNode; accent?: boolean }[] }) {
+  return <p className="am-ops-counts">{items.map(item => <span key={item.label}>{item.label} <b data-accent={item.accent || undefined}>{item.value}</b></span>)}</p>;
+}
+
+/** Native checkbox in the renewal look; supports the mixed state. */
+export function AmCheck({ checked, indeterminate = false, onChange, disabled, label, children }: {
+  checked: boolean; indeterminate?: boolean; onChange: (checked: boolean) => void; disabled?: boolean;
+  /** Accessible name when there is no visible text. */
+  label?: string; children?: ReactNode;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (ref.current) ref.current.indeterminate = indeterminate && !checked; }, [indeterminate, checked]);
+  return (
+    <label className="am-ops-check" data-disabled={disabled || undefined}>
+      <input ref={ref} type="checkbox" checked={checked} disabled={disabled} aria-label={children ? undefined : label}
+        aria-checked={indeterminate && !checked ? "mixed" : checked} onChange={event => onChange(event.target.checked)} />
+      {children ? <span>{children}</span> : null}
+    </label>
+  );
+}
+
+/** Right-hand detail panel beside a list (PC); callers use a dialog below 1280px. */
+export function AmOpsSidePanel({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const headingId = useId();
+  return (
+    <aside className="am-ops-card am-ops-sidepanel" aria-labelledby={headingId}>
+      <div className="am-ops-card-head">
+        <h2 id={headingId}>{title}</h2>
+        <button type="button" className="am-ops-iconbtn" aria-label={`${title} 닫기`} onClick={onClose}><X aria-hidden="true" /></button>
+      </div>
+      <div className="am-ops-sidepanel-body">{children}</div>
+    </aside>
+  );
+}

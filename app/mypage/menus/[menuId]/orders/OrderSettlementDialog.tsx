@@ -8,6 +8,7 @@ import { Link2 } from "@/app/components/ui/site-icon";
 import { formatAmount } from "@/components/mypage/OrderReceipt";
 import type { OrderSettlementIntent } from "@/lib/order-settlement";
 import { initialOrderManagementActionState, type OrderManagementActionState } from "./action-state";
+import { amButtonClass } from "@/components/renewal";
 import type { PointOrderMutation } from "./OrderPointOperationDialog";
 
 export function SettlementButtons({ intent, disabled, open }: {
@@ -16,10 +17,10 @@ export function SettlementButtons({ intent, disabled, open }: {
 }) {
   return (
     <>
-      <Button variant="outline" size="compact" disabled={disabled || intent?.action !== "combine"}
-        onClick={event => { if (intent) open(intent, event.currentTarget); }}>주문 결합 <Link2 aria-hidden="true" /></Button>
-      <Button variant="secondary" size="compact" disabled={disabled || intent?.action !== "release"}
-        onClick={event => { if (intent) open(intent, event.currentTarget); }}>결합 해제</Button>
+      <button type="button" className={amButtonClass({ size: "sm" })} disabled={disabled || intent?.action !== "combine"}
+        onClick={event => { if (intent) open(intent, event.currentTarget); }}>주문 결합 <Link2 aria-hidden="true" /></button>
+      <button type="button" className={amButtonClass({ size: "sm" })} disabled={disabled || intent?.action !== "release"}
+        onClick={event => { if (intent) open(intent, event.currentTarget); }}>결합 해제</button>
     </>
   );
 }

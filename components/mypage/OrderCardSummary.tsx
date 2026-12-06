@@ -1,3 +1,4 @@
+import { AmOpsChip } from "@/components/renewal/AmOps";
 import { formatElapsedMinutes, formatKoreanClockTime, formatKoreanDateTime } from "@/lib/korean-date-time";
 import type { OperationHistoryRecord } from "@/lib/operations-history";
 import { formatAmount } from "./OrderReceipt";
@@ -16,6 +17,16 @@ export const ORDER_CARD_FIELDS = [
 export type OrderCardField = (typeof ORDER_CARD_FIELDS)[number]["id"];
 export const DEFAULT_ORDER_CARD_FIELDS: readonly OrderCardField[] = ["elapsed", "orders", "items", "status"];
 
+/** Minutes after which a still-open order is shown in the accent colour (OpsSubB frame 09, user-approved 2026-12-06). */
+export const LATE_ORDER_MINUTES = 15;
+
+export function isLateOrder(createdAt: string, now: number | null) {
+  if (now === null) return false;
+  const created = Date.parse(createdAt);
+  return Number.isFinite(created) && now - created >= LATE_ORDER_MINUTES * 60_000;
+}
+
+/** Order card on the floor plan (renewal B, OpsSubB frame 06): name + state chips, small facts, total. */
 export default function OrderCardSummary({ pointLabel, order, records, fields, now }: {
   pointLabel: string;
   order: OperationHistoryRecord;
@@ -25,23 +36,26 @@ export default function OrderCardSummary({ pointLabel, order, records, fields, n
 }) {
   const time = formatKoreanClockTime(order.createdAt);
   const elapsed = order.processing ? formatElapsedMinutes(order.createdAt, now) : null;
-  return <>
-    {fields.has("number") && <span data-order-card="number" className="site-copy-muted">#{order.orderNumber}</span>}
-    <div className="site-order-card-heading">
-      <strong className="type-label">{pointLabel}</strong>
+  const late = Boolean(elapsed && order.processing && order.createdAt && isLateOrder(order.createdAt, now));
+  return <div className="am-ops-ocard">
+    {fields.has("number") && <span data-order-card="number" className="am-ops-ocard-number">#{order.orderNumber}</span>}
+    <div className="am-ops-ocard-head">
+      <b>{pointLabel}</b>
       {fields.has("status") && order.orderStatus && (
-        <span data-order-card="status">
+        <span data-order-card="status" className="am-ops-ocard-head">
           <OrderStage status={order.orderStatus} />
-          {order.orderStatus === "served" && order.unpaid && <span className="site-copy-muted"> · 미결제</span>}
+          {order.orderStatus === "served" && order.unpaid && <AmOpsChip>미결제</AmOpsChip>}
         </span>
       )}
     </div>
-    {fields.has("time") && <span data-order-card="time">주문시각 {time
-      ? <time dateTime={order.createdAt} title={formatKoreanDateTime(order.createdAt)}>{time}</time>
-      : "–"}</span>}
-    {fields.has("elapsed") && elapsed && <span data-order-card="elapsed">주문 후 {elapsed}</span>}
-    {fields.has("orders") && <span data-order-card="orders">주문 총 {records.length}건</span>}
-    {fields.has("items") && <span data-order-card="items">메뉴 총 {records.reduce((sum, record) => sum + (record.itemCount ?? 0), 0)}개</span>}
-    {fields.has("total") && <span data-order-card="total"><strong className="type-label">합계 {formatAmount(records.reduce((sum, record) => sum + (record.totalAmount ?? 0), 0))}</strong></span>}
-  </>;
+    <div className="am-ops-ocard-facts">
+      {fields.has("time") && <span data-order-card="time">주문시각 {time
+        ? <time dateTime={order.createdAt} title={formatKoreanDateTime(order.createdAt)}>{time}</time>
+        : "–"}</span>}
+      {fields.has("elapsed") && elapsed && <span data-order-card="elapsed" className="am-ops-elapsed" data-late={late || undefined}>주문 후 {elapsed}</span>}
+      {fields.has("orders") && <span data-order-card="orders">주문 총 {records.length}건</span>}
+      {fields.has("items") && <span data-order-card="items">메뉴 총 {records.reduce((sum, record) => sum + (record.itemCount ?? 0), 0)}개</span>}
+    </div>
+    {fields.has("total") && <span data-order-card="total" className="am-ops-ocard-total">합계 {formatAmount(records.reduce((sum, record) => sum + (record.totalAmount ?? 0), 0))}</span>}
+  </div>;
 }
