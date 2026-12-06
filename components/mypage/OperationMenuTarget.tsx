@@ -9,11 +9,13 @@ import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { confirmUnsavedChanges } from "@/lib/unsaved-changes";
 import type { OperationMenuTargetItem } from "@/lib/operation-menu-targets";
 
-export default function OperationMenuTarget({ label, items, navigation = false, active = false, children }: {
+export default function OperationMenuTarget({ label, items, navigation = false, active = false, renewal = false, children }: {
   label: string;
   items: OperationMenuTargetItem[];
   navigation?: boolean;
   active?: boolean;
+  /** Store operations renewal side menu row (components/renewal/ops.css); `children` is the row content. */
+  renewal?: boolean;
   children?: ReactNode;
 }) {
   const id = useId(), router = useRouter();
@@ -30,7 +32,9 @@ export default function OperationMenuTarget({ label, items, navigation = false, 
     });
   }
   return <Dialog open={open} onOpenChange={next => { setOpen(next); if (!next) setSelected(""); }}>
-    <DialogTrigger asChild>{navigation ? (
+    <DialogTrigger asChild>{navigation && renewal ? (
+      <button type="button" className="am-ops-nav-item" data-active={active ? "true" : undefined} aria-current={active ? "page" : undefined} aria-label={label} disabled={!items.length}>{children}</button>
+    ) : navigation ? (
       <button type="button" className={active ? "site-nav-item site-nav-item-active" : "site-nav-item"} aria-current={active ? "page" : undefined} disabled={!items.length}>
         <span className="block truncate">{label}</span>
       </button>

@@ -1,0 +1,103 @@
+import "./tokens.css";
+import "./renewal.css";
+import "./ops.css";
+
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { ArrowRight } from "@/app/components/ui/site-arrow";
+import { Check, Lock } from "@/app/components/ui/site-icon";
+
+/**
+ * Store operations dashboard, renewal B "대시보드형" (2026-12-06, OpsDashB canvas): white cards on the gray work
+ * canvas. Only the look; every value, link, switch and permission comes from the page as before.
+ */
+export function AmOpsBoard({ children }: { children: ReactNode }) {
+  return <div className="am am-ops">{children}</div>;
+}
+
+/** Reception state on the title row: "주문 받는 중" / "주문 꺼짐", optionally holding its switch. */
+export function AmOpsState({ on, children }: { on: boolean; children: ReactNode }) {
+  return <span className="am-ops-state" data-on={on}>{children}</span>;
+}
+
+export function AmOpsGrid({ columns, children, label }: { columns: "kpi" | "main" | "half" | "three"; children: ReactNode; label?: string }) {
+  return <section className="am-ops-grid" data-columns={columns} aria-label={label}>{children}</section>;
+}
+
+export function AmOpsKpi({ icon, label, value, unit, foot, href, dim = false }: {
+  icon: ReactNode; label: string; value: ReactNode; unit?: string; foot?: ReactNode; href?: string | null; dim?: boolean;
+}) {
+  return <article className="am-ops-card am-ops-kpi" data-dim={dim}>
+    <div className="am-ops-kpi-label">
+      <span className="am-ops-kpi-icon" aria-hidden="true">{icon}</span>
+      <span>{label}</span>
+      {href ? <Link href={href} className="am-ops-kpi-link" aria-label={`${label} 보기`}><ArrowRight aria-hidden="true" /></Link> : null}
+    </div>
+    <p className="am-ops-kpi-value">{value}{unit ? <small>{unit}</small> : null}</p>
+    {foot ? <div className="am-ops-kpi-foot">{foot}</div> : null}
+  </article>;
+}
+
+export function AmOpsCard({ title, meta, tools, children, flush = false }: {
+  title: string; meta?: ReactNode; tools?: ReactNode; children: ReactNode; flush?: boolean;
+}) {
+  return <article className="am-ops-card" data-flush={flush}>
+    <div className="am-ops-card-head"><h2>{title}</h2>{meta ? <span className="am-ops-card-meta">{meta}</span> : null}{tools ? <div className="am-ops-card-tools">{tools}</div> : null}</div>
+    <div className="am-ops-card-body">{children}</div>
+  </article>;
+}
+
+export function AmOpsMore({ href, children = "전체 보기" }: { href: string; children?: ReactNode }) {
+  return <Link href={href} className="am-ops-more">{children}<ArrowRight aria-hidden="true" /></Link>;
+}
+
+/** Tinted state chip: accent = new / waiting for action, info = in progress, success = done, neutral = the rest. */
+export function AmOpsChip({ tone = "neutral", children }: { tone?: "accent" | "info" | "success" | "neutral"; children: ReactNode }) {
+  return <span className="am-ops-chip" data-tone={tone}>{children}</span>;
+}
+
+/** "지금 할 일" row: a count, what it is, and where to handle it. */
+export function AmOpsQueueRow({ count, label, detail, href, action, urgent = false }: {
+  count: number; label: string; detail?: ReactNode; href?: string | null; action?: string; urgent?: boolean;
+}) {
+  return <li className="am-ops-queue-row">
+    <span className="am-ops-queue-count" data-urgent={urgent && count > 0}>{count.toLocaleString("ko-KR")}</span>
+    <span className="am-ops-queue-copy"><b>{label}</b>{detail ? <span>{detail}</span> : null}</span>
+    {href && action ? <Link href={href} className={`am-btn am-btn-sm${urgent && count > 0 ? " am-btn-primary" : ""}`}>{action}</Link> : null}
+  </li>;
+}
+
+export type AmOpsSetupStep = { label: string; detail?: ReactNode; state: "done" | "now" | "todo"; action?: { href: string; label: string } };
+
+/** 운영 시작하기: progress + numbered steps; only the current step carries an action. */
+export function AmOpsSetup({ steps, note }: { steps: AmOpsSetupStep[]; note?: ReactNode }) {
+  const done = steps.filter(step => step.state === "done").length;
+  return <AmOpsCard title="운영 시작하기" meta={`${steps.length}단계 중 ${done}단계 완료`} flush>
+    <div className="am-ops-setup">
+      <div className="am-ops-progress">
+        <b>{done} / {steps.length} 완료</b>
+        <div className="am-ops-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done} aria-label="운영 준비"><i style={{ width: `${(done / steps.length) * 100}%` }} /></div>
+        {note ? <p>{note}</p> : null}
+      </div>
+      <ol className="am-ops-steps">
+        {steps.map((step, index) => <li key={step.label} className="am-ops-step" data-state={step.state}>
+          <span className="am-ops-step-mark" aria-hidden="true">{step.state === "done" ? <Check /> : index + 1}</span>
+          <span className="am-ops-step-copy"><b>{step.label}</b>{step.detail ? <span>{step.detail}</span> : null}</span>
+          <span className="sr-only">{step.state === "done" ? "완료" : step.state === "now" ? "지금 할 단계" : "다음 단계"}</span>
+          {step.action ? <Link href={step.action.href} className="am-btn am-btn-sm am-btn-primary">{step.action.label}</Link> : null}
+        </li>)}
+      </ol>
+    </div>
+  </AmOpsCard>;
+}
+
+export function AmOpsLocked({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return <article className="am-ops-card am-ops-locked" aria-label={`${label}: 아직 쓸 수 없어요`}>
+    <div>{icon}<span>{label}</span><Lock aria-hidden="true" /></div>
+    <p>{children}</p>
+  </article>;
+}
+
+export function AmOpsEmpty({ children }: { children: ReactNode }) {
+  return <p className="am-ops-empty">{children}</p>;
+}

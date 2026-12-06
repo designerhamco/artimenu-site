@@ -1,10 +1,7 @@
 import SitePage from "@/components/layout/SitePage";
-import Link from "next/link";
 import { Armchair, BarChart3, BellRing, ChefHat, LayoutGrid, QrCode, Receipt, Ticket } from "@/app/components/ui/site-icon";
 import OperationSiteSelector from "@/components/mypage/OperationSiteSelector";
-import StoreOperationsNavigation from "@/components/mypage/StoreOperationsNavigation";
-import OperationTableSetupNotice from "@/components/mypage/OperationTableSetupNotice";
-import { isStoreOperationsTemplate } from "@/lib/operations-dashboard";
+import { AmOpsShell, type AmOpsNavItem } from "@/components/renewal/AmOpsShell";
 import { ALL_MENU_SITE_ID, allMenuOperationsHref, allMenuOperationSites } from "@/lib/all-menu-operations";
 import { operationMenuTargets } from "@/lib/operation-menu-targets";
 import OperationMenuTarget from "./OperationMenuTarget";
@@ -57,17 +54,17 @@ function getSectionHref(site: StoreOperationsSite, section: StoreOperationsSecti
   return `/mypage/menus/${site.menuSiteId}/${section}`;
 }
 
-/* Sheet ⑬ side menu (2026-12-06): every row carries its Remix Line icon, as on My Page. */
+/* Renewal B side menu (2026-12-06, OpsDashB canvas): 실시간 and 관리 groups with short labels; same links and gates. */
 const operationIcons = { dashboard: LayoutGrid, tables: Armchair, kiosks: Armchair, calls: BellRing, orders: Receipt, kitchen: ChefHat, sales: BarChart3, qr: QrCode, pickup: Ticket } as const;
-function NavigationLabel({ icon, children }: { icon: keyof typeof operationIcons; children: React.ReactNode }) {
+const navigationGroups: Record<(typeof operationNavigation)[number]["key"], { group: "live" | "manage"; label: string; order: number }> = {
+  orders: { group: "live", label: "주문", order: 1 }, calls: { group: "live", label: "호출", order: 2 },
+  kitchen: { group: "live", label: "주방 화면", order: 3 }, pickup: { group: "live", label: "대기번호", order: 4 },
+  tables: { group: "manage", label: "테이블·키오스크", order: 5 }, kiosks: { group: "manage", label: "테이블·키오스크", order: 5 },
+  sales: { group: "manage", label: "매출", order: 6 }, qr: { group: "manage", label: "QR 관리", order: 7 },
+};
+function NavIcon({ icon }: { icon: keyof typeof operationIcons }) {
   const Icon = operationIcons[icon];
-  return <><Icon className="site-nav-item-icon" aria-hidden="true" /><span className="site-nav-item-label truncate">{children}</span></>;
-}
-
-function getNavigationClassName(active: boolean) {
-  return active
-    ? "site-nav-item site-nav-item-active"
-    : "site-nav-item";
+  return <Icon aria-hidden="true" />;
 }
 
 export default async function StoreOperationsShell({
@@ -75,12 +72,17 @@ export default async function StoreOperationsShell({
   selectedSite,
   activeSection,
   allMenus = false,
+  canvas,
+  titleTools,
   children,
 }: {
   sites: StoreOperationsSite[];
   selectedSite: StoreOperationsSite | null;
   activeSection: StoreOperationsSection;
   allMenus?: boolean;
+  canvas?: "muted";
+  /** Tools on the title row (dashboard: date, live refresh, reception switches, kitchen link). */
+  titleTools?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const supabase = await createClient();
@@ -96,103 +98,64 @@ export default async function StoreOperationsShell({
     pickup: "대기번호", qr: "QR 관리", "order-settings": "주문 관리", "call-settings": "호출 관리", "call-items": "호출 관리",
   };
   const pageTitle = pageTitles[activeSection];
-  const breadcrumbs = [
-    { label: "매장 운영", href: "/mypage/operations" },
-    ...(selectedSite ? [{ label: selectedSite.name || "이름 없는 메뉴판", href: `/mypage/operations?site=${encodeURIComponent(selectedSite.menuSiteId)}` }] : allMenus ? [{ label: "전체 메뉴판", href: allMenuOperationsHref("dashboard") }] : []),
-    { label: pageTitle },
-  ];
 
-  const sidebar = (
-    <StoreOperationsNavigation
-      activeKey={`${allMenus ? ALL_MENU_SITE_ID : selectedSite?.menuSiteId ?? "none"}:${activeSection}`}
-      selector={selectedSite || allMenus ? <OperationSiteSelector selectedId={allMenus ? ALL_MENU_SITE_ID : selectedSite!.menuSiteId} items={[
-        ...(activeSection !== "kitchen" && (allOrders.length || allCalls.length || allMenus) ? [{ id: ALL_MENU_SITE_ID, label: "전체 메뉴판", href: allMenuOperationsHref(activeSection) }] : []),
-        ...sites.map(site => ({
-          id: site.menuSiteId, label: site.name || "이름 없는 메뉴판", href: getSectionHref(site, activeSection),
-        }))]} /> : null}
-    >
-      {selectedSite || allMenus ? (
-        <Link
-          href={allMenus ? allMenuOperationsHref("dashboard") : `/mypage/operations?site=${encodeURIComponent(selectedSite!.menuSiteId)}`}
-          aria-current={activeSection === "dashboard" ? "page" : undefined}
-          className={getNavigationClassName(activeSection === "dashboard")}
-        >
-          <NavigationLabel icon="dashboard">운영 대시보드</NavigationLabel>
-        </Link>
-      ) : (
-        <div className="site-nav-item site-nav-item-disabled">
-          <NavigationLabel icon="dashboard">운영 대시보드</NavigationLabel>
-        </div>
-      )}
+  const selector = selectedSite || allMenus ? <OperationSiteSelector appearance="renewal" selectedId={allMenus ? ALL_MENU_SITE_ID : selectedSite!.menuSiteId} items={[
+    ...(activeSection !== "kitchen" && (allOrders.length || allCalls.length || allMenus) ? [{ id: ALL_MENU_SITE_ID, label: "전체 메뉴판", href: allMenuOperationsHref(activeSection) }] : []),
+    ...sites.map(site => ({
+      id: site.menuSiteId, label: site.name || "이름 없는 메뉴판", href: getSectionHref(site, activeSection),
+    }))]} /> : null;
 
-      <div className="site-operations-feature-navigation">
-        {operationNavigation.map((item) => {
-          const active = activeSection === item.key || (item.key === "tables" && activeSection === "kiosks") || (item.key === "orders" && activeSection === "order-settings") || (item.key === "calls" && (activeSection === "call-settings" || activeSection === "call-items"));
-          if (allMenus && item.key !== "orders" && item.key !== "calls") {
-            const targets = operationMenuTargets(sites, item.key === "kiosks" ? "tables" : item.key);
-            if (targets.length) return <OperationMenuTarget key={item.key} label={item.label} items={targets} navigation active={active}/>;
-          }
-          const enabled = allMenus
-            ? (item.key === "orders" && allOrders.length > 0) || (item.key === "calls" && allCalls.length > 0)
-            : Boolean(selectedSite && (
-              item.key === "qr" ? selectedSite.canManageQr
-                : item.key === "tables" || item.key === "kiosks" ? selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage")
-                : item.key === "kitchen" ? selectedSite.operationAccess.orders
-                : selectedSite.operationAccess[item.key]
-            ));
-          const configurationAvailable = Boolean((selectedSite?.canConfigure || (selectedSite?.tableSetupAvailable && selectedSite.permissions.includes("table.manage"))) && (item.key === "orders" || item.key === "calls"));
-          if ((!selectedSite && !allMenus) || (!enabled && !configurationAvailable)) {
-            const hasRolePermission = Boolean(selectedSite?.permissions.includes(item.permission));
-            const unavailableLabel = allMenus ? "이용 불가" : selectedSite && !hasRolePermission ? "권한 없음" : "이용 불가";
-            const unavailableReason = allMenus
-              ? "이 기능을 이용할 수 있는 메뉴판이 없습니다."
-              : !selectedSite
-              ? "먼저 운영할 메뉴판을 선택해 주세요."
-              : !hasRolePermission
-                ? `현재 직원 역할에는 ${item.label} 접근 권한이 없습니다.`
-                : `${item.label} 기능이 현재 메뉴판에서 활성화되지 않았습니다.`;
-            return (
-              <span
-                key={item.key}
-                aria-disabled="true"
-                aria-label={`${item.label} ${unavailableLabel}: ${unavailableReason}`}
-                title={unavailableReason}
-                className="site-nav-item site-nav-item-disabled"
-              >
-                <NavigationLabel icon={item.key}>{item.label}</NavigationLabel>
-                <span className="text-support font-medium">{unavailableLabel}</span>
-              </span>
-            );
-          }
-
-          return (
-            <Link
-              key={item.key}
-              href={allMenus ? allMenuOperationsHref(item.key) : `/mypage/menus/${selectedSite!.menuSiteId}/${item.key}${enabled ? "" : "/settings"}`}
-              aria-current={active ? "page" : undefined}
-              className={getNavigationClassName(active)}
-            >
-              <NavigationLabel icon={item.key}>{item.label}</NavigationLabel>
-              {!enabled ? <span className="text-support font-medium">설정</span> : null}
-            </Link>
-          );
-        })}
-      </div>
-    </StoreOperationsNavigation>
-  );
+  const items: AmOpsNavItem[] = [{
+    key: "dashboard", label: "운영 대시보드", icon: <NavIcon icon="dashboard" />, active: activeSection === "dashboard",
+    href: selectedSite || allMenus ? allMenus ? allMenuOperationsHref("dashboard") : `/mypage/operations?site=${encodeURIComponent(selectedSite!.menuSiteId)}` : null,
+    reason: selectedSite || allMenus ? undefined : "먼저 운영할 메뉴판을 선택해 주세요.",
+  }];
+  for (const item of [...operationNavigation].sort((a, b) => navigationGroups[a.key].order - navigationGroups[b.key].order)) {
+    const { group, label } = navigationGroups[item.key];
+    const active = activeSection === item.key || (item.key === "tables" && activeSection === "kiosks") || (item.key === "orders" && activeSection === "order-settings") || (item.key === "calls" && (activeSection === "call-settings" || activeSection === "call-items"));
+    const base = { key: item.key, label, group, icon: <NavIcon icon={item.key} />, active };
+    if (allMenus && item.key !== "orders" && item.key !== "calls") {
+      const targets = operationMenuTargets(sites, item.key === "kiosks" ? "tables" : item.key);
+      if (targets.length) {
+        items.push({ ...base, href: null, render: content => <OperationMenuTarget label={item.label} items={targets} navigation renewal active={active}>{content}</OperationMenuTarget> });
+        continue;
+      }
+    }
+    const enabled = allMenus
+      ? (item.key === "orders" && allOrders.length > 0) || (item.key === "calls" && allCalls.length > 0)
+      : Boolean(selectedSite && (
+        item.key === "qr" ? selectedSite.canManageQr
+          : item.key === "tables" || item.key === "kiosks" ? selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage")
+          : item.key === "kitchen" ? selectedSite.operationAccess.orders
+          : selectedSite.operationAccess[item.key]
+      ));
+    const configurationAvailable = Boolean((selectedSite?.canConfigure || (selectedSite?.tableSetupAvailable && selectedSite.permissions.includes("table.manage"))) && (item.key === "orders" || item.key === "calls"));
+    if ((!selectedSite && !allMenus) || (!enabled && !configurationAvailable)) {
+      const hasRolePermission = Boolean(selectedSite?.permissions.includes(item.permission));
+      const reason = allMenus
+        ? "이 기능을 이용할 수 있는 메뉴판이 없습니다."
+        : !selectedSite
+          ? "먼저 운영할 메뉴판을 선택해 주세요."
+          : !hasRolePermission
+            ? `현재 직원 역할에는 ${item.label} 접근 권한이 없습니다.`
+            : `${item.label} 기능이 현재 메뉴판에서 활성화되지 않았습니다.`;
+      items.push({ ...base, href: null, reason });
+      continue;
+    }
+    items.push({ ...base, settingsOnly: !enabled,
+      href: allMenus ? allMenuOperationsHref(item.key) : `/mypage/menus/${selectedSite!.menuSiteId}/${item.key}${enabled ? "" : "/settings"}` });
+  }
 
   return (
-    <SitePage title={pageTitle} breadcrumbs={breadcrumbs} align="start" typography="management" sidebar={sidebar}>
-      <section className="site-account-page min-w-0">
-        {user && (activeSection === "orders" || activeSection === "kitchen") && (
-          <OrderUpdateRefresh userId={user.id} menuSiteId={allMenus ? undefined : selectedSite?.menuSiteId} kitchen={activeSection === "kitchen"} />
-        )}
-        {selectedSite && selectedSite.activeTablesReady !== true && activeSection !== "tables" && activeSection !== "kiosks" && activeSection !== "dashboard" && isStoreOperationsTemplate(selectedSite.templateKey) ? (
-          <div className="mb-6"><OperationTableSetupNotice menuId={selectedSite.menuSiteId} tableSetupAvailable={selectedSite.tableSetupAvailable}
-            activeTablesReady={selectedSite.activeTablesReady} canManageTables={selectedSite.permissions.includes("table.manage")} /></div>
-        ) : null}
-        {children}
-      </section>
+    <SitePage title={pageTitle} typography="management" canvas={canvas} workspace>
+      <AmOpsShell selector={selector} items={items} title={pageTitle} tools={titleTools} canvas={canvas}>
+        <section className="site-account-page min-w-0" data-ops-content>
+          {user && (activeSection === "orders" || activeSection === "kitchen") && (
+            <OrderUpdateRefresh userId={user.id} menuSiteId={allMenus ? undefined : selectedSite?.menuSiteId} kitchen={activeSection === "kitchen"} />
+          )}
+          {children}
+        </section>
+      </AmOpsShell>
     </SitePage>
   );
 }
