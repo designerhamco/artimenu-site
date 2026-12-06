@@ -44,6 +44,12 @@
   --ds-ai-ink: #c2389b;
   --ds-focus: #000; /* 2px outline, offset 2px */
 
+  /* Work-screen state chips (2026-12-06, store operations B canvas): faint tint + darker ink, 4px box. */
+  --ds-tint-accent: #fff1eb; --ds-tint-accent-ink: #c23600; /* new, waiting for action */
+  --ds-tint-info: #eef2f8; --ds-tint-info-ink: #2d4a7a; /* in progress */
+  --ds-tint-success: #ecf8f0; --ds-tint-success-ink: #0a7a40; /* done */
+  --ds-tint-neutral: #f3f4f6; --ds-tint-neutral-ink: #555; /* waiting, cancelled */
+
   /* Shape (2026-12-06, user: "조금(4px)"): parts — buttons, fields, chips, cards, boxes, dialogs, popovers — use a
    * small 4px corner. Photos, thumbnails, page sections, tables, tabs, checkboxes and the cells inside a
    * segment stay square. Only naturally round things use --ds-round: switch track/thumb, radio, avatar, dots. */
