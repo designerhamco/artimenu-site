@@ -1,5 +1,6 @@
-import { NavigationTabs } from "@/app/components/ui/navigation-tabs";
+import { AmOpsTabs } from "@/components/renewal/AmOps";
 
+/** 주문·호출 sub pages as the store-operations renewal B underline tabs (same links, gates and reasons). */
 export default function OperationFeatureNavigation({ menuId, feature, settings = false, orderHistory = false, historyAvailable, canConfigure, canManageDevices = false, panel = "settings", callItemsAvailable = canConfigure || historyAvailable }: {
   menuId: string;
   feature: "orders" | "calls";
@@ -13,7 +14,7 @@ export default function OperationFeatureNavigation({ menuId, feature, settings =
 }) {
   const label = feature === "orders" ? "주문" : "호출";
   const path = `/mypage/menus/${menuId}/${feature}`;
-  return <NavigationTabs label={`${label}관리 화면`} purpose="page" items={[
+  return <AmOpsTabs label={`${label}관리 화면`} items={[
     { label: feature === "orders" ? "현재 주문" : `${label} 내역`, href: path, active: !settings && !orderHistory, disabledReason: historyAvailable ? undefined : "운영 연결이 완료되면 이용할 수 있습니다.", disabledLabel: "연결 전" },
     ...(feature === "orders" ? [{ label: "주문 이력", href: `${path}?tab=history`, active: !settings && orderHistory, disabledReason: historyAvailable ? undefined : "운영 연결이 완료되면 이용할 수 있습니다.", disabledLabel: "연결 전" }] : []),
     { label: `${label} 설정`, href: `${path}/settings`, active: settings && panel === "settings", disabledReason: canConfigure || canManageDevices || historyAvailable ? undefined : "관리 또는 알림 설정 권한이 필요합니다." },

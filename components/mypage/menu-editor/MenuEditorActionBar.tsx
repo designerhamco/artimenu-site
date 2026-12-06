@@ -34,7 +34,9 @@ export function getChangedFieldCount(baseline: Array<[string, string]>, current:
   return count;
 }
 
-export default function MenuEditorActionBar({ children, pending: externalPending = false, dirty: externalDirty, formId, onCancel, countChanges = false, cancelLabel = "미저장 수정 취소", layout, appearance, leading }: {
+export default function MenuEditorActionBar({ children, pending: externalPending = false, dirty: externalDirty, formId, onCancel, countChanges = false, cancelLabel = "미저장 수정 취소", cancelDescription, layout, appearance, leading }: {
+  /** Body of the cancel confirmation; defaults to the editor wording. */
+  cancelDescription?: string;
   /** Renewal bar: tab-level actions on the left, next to the status (템플릿 샘플로 되돌리기). */
   leading?: ReactNode;
   children: ReactNode;
@@ -149,7 +151,7 @@ export default function MenuEditorActionBar({ children, pending: externalPending
       <button type="button" className="am-btn" onClick={() => setCancelOpen(false)}>계속 편집</button>
       <button type="button" className="am-btn am-btn-primary" disabled={pending} onClick={cancelChanges}>수정 취소</button>
     </>}>
-      <p className="am-dialog-text">이 탭에서 저장하지 않은 수정만 버리고 마지막 저장 상태로 돌아가요. 템플릿 샘플로 되돌리기와는 달라요.</p>
+      <p className="am-dialog-text">{cancelDescription ?? "이 탭에서 저장하지 않은 수정만 버리고 마지막 저장 상태로 돌아가요. 템플릿 샘플로 되돌리기와는 달라요."}</p>
     </AmDialog>
   </>;
   if (renewal) {

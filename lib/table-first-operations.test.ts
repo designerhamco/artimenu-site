@@ -170,7 +170,8 @@ test("운영 메뉴판 선택은 왼쪽 셀렉트이며 테이블·QR 관리를 
   assert.match(selector, /<select/);
   assert.match(selector, /router.push\(item.href\)/);
   const form = source("app/mypage/menus/[menuId]/order-settings/OrderSettingsForm.tsx");
-  assert.match(form, /disabled: pending \|\| !published \|\| activeTablesReady !== true/);
+  assert.match(form, /const canTurnOn = published && activeTablesReady === true;/);
+  assert.match(form, /disabled=\{pending \|\| !canTurnOn \|\|/);
 });
 
 test("무료 이용권은 설정 활성화 불가이며 유료 메뉴도 주문·호출을 자동으로 켜지 않는다", async () => {

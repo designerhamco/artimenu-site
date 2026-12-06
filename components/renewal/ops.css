@@ -174,3 +174,49 @@
 .am-ops-locked > div > svg { width: 18px; height: 18px; }
 .am-ops-locked > div > svg:last-child { width: 14px; height: 14px; margin-left: auto; color: var(--ds-ink-4); }
 .am-ops-locked > p { margin: 0; font-size: var(--ds-fs-13); color: var(--ds-ink-4); }
+
+/* Feature sub pages (현재 주문 · 주문 이력 · 주문 설정): underline links, B canvas frame 03. */
+.am-ops-tabs { display: flex; gap: var(--ds-sp-5, 20px); min-width: 0; margin: 0 0 var(--ds-sp-4, 16px); overflow-x: auto; border-bottom: var(--ds-border); scrollbar-width: none; }
+.am-ops-tab { position: relative; display: inline-flex; flex: none; align-items: center; gap: 4px; height: 44px; font-size: var(--ds-fs-15); font-weight: var(--ds-fw-bold); color: var(--ds-ink-4); white-space: nowrap; text-decoration: none; }
+.am-ops-tab:hover:not([aria-disabled="true"]) { color: var(--ds-ink); }
+.am-ops-tab[aria-current="page"] { color: var(--ds-ink); }
+.am-ops-tab[aria-current="page"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--ds-ink); }
+.am-ops-tab[aria-disabled="true"] { cursor: not-allowed; }
+.am-ops-tab > small { font-size: var(--ds-fs-12); font-weight: var(--ds-fw-regular); }
+.am-ops-tab:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; }
+
+/* Settings: cards of name·description / control rows, the applied values on the right, one save bar below. */
+.am-ops-settings { display: grid; gap: var(--ds-sp-4, 16px); }
+/* Room for the fixed save bar (am-savebar) under the last card. */
+.am-ops-main:has(.am-savebar) { padding-bottom: 120px; }
+.am-ops-settings-cards { display: grid; align-content: start; gap: var(--ds-sp-4, 16px); min-width: 0; }
+@media (min-width: 1280px) { .am-ops-settings[data-summary="true"] { grid-template-columns: minmax(0, 1fr) 280px; align-items: start; } }
+.am-ops-srow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-sp-3, 12px) var(--ds-sp-4, 16px); padding: 14px var(--ds-sp-4, 16px); border-top: var(--ds-border); }
+.am-ops-card-body > .am-ops-srow:first-child { border-top: 0; }
+.am-ops-srow-copy { display: grid; flex: 1 1 240px; gap: 2px; min-width: 0; }
+.am-ops-srow-copy > b { font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); }
+.am-ops-srow-copy > span { font-size: var(--ds-fs-13); line-height: 1.5; color: var(--ds-ink-3); }
+.am-ops-srow-control { display: flex; flex: none; align-items: center; gap: var(--ds-sp-2, 8px); max-width: 100%; }
+.am-ops-srow-note { padding: 0 var(--ds-sp-4, 16px) 14px; }
+.am-ops-card-head > .am-ops-help { display: inline-flex; color: var(--ds-ink-4); }
+.am-ops-summary { display: grid; margin: 0; }
+.am-ops-summary > div { display: flex; justify-content: space-between; gap: var(--ds-sp-3, 12px); padding: 12px var(--ds-sp-4, 16px); border-top: var(--ds-border); font-size: var(--ds-fs-14); }
+.am-ops-summary > div:first-child { border-top: 0; }
+.am-ops-summary dt { color: var(--ds-ink-3); }
+.am-ops-summary dd { margin: 0; font-weight: var(--ds-fw-bold); }
+.am-ops-settings-feedback:empty { display: none; }
+@media (max-width: 639px) {
+  .am-ops-srow-control:has(> .am-segment) { flex: 1 1 100%; }
+  .am-ops-srow-copy { flex-basis: 0; }
+  .am-ops-srow:has(.am-segment) > .am-ops-srow-copy { flex-basis: 100%; }
+  .am-ops-srow-control > .am-segment { display: flex; width: 100%; }
+  .am-ops-srow-control > .am-segment > button { flex: 1 1 0; min-width: 0; padding-inline: 6px; white-space: normal; }
+}
+.am-ops-page { display: grid; gap: var(--ds-sp-4, 16px); min-width: 0; }
+.am-ops-page > .am-ops-tabs { margin-bottom: 0; }
+.am-ops-category { justify-self: start; }
+.am-ops-category > button { display: inline-flex; align-items: center; gap: 6px; }
+.am-ops-category > button > svg { width: 16px; height: 16px; }
+@media (max-width: 639px) { .am .am-ops-category { display: flex; width: 100%; } .am .am-ops-category > button { flex: 1 1 0; justify-content: center; min-width: 0; padding-inline: 4px; } .am-ops-category > button > svg { display: none; } }
+.am .am-segment > button[role="tab"][aria-selected="true"] { background: var(--ds-ink); color: #fff; font-weight: var(--ds-fw-bold); }
+.am .am-segment > button[role="tab"]:not([aria-selected="true"]):hover { background: var(--ds-bg-2); color: var(--ds-ink); }
