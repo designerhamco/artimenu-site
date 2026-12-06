@@ -1,7 +1,8 @@
 /* Official ArtiMenu UI only. Menu fonts, canvas geometry and theme tokens are
    owned by the renderers and are deliberately absent from this stylesheet. */
 :root {
-  --site-accent: #f8e731;
+  /* Sheet ① accent (2026-12-06): the old yellow #f8e731 is retired; the one accent is orange. */
+  --site-accent: var(--ui-state-attention);
   --site-dining-background: #101113;
   --site-text-secondary: var(--ui-text-muted);
   --site-text-muted: var(--ui-text-subtle);
