@@ -23,7 +23,7 @@
 .am .am-kseg.am-svc-seg { display: none; }
 
 /* Large segments: template kind (and the service on phones) */
-.am .am-kseg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 0; background: var(--am-line); }
+.am .am-kseg { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--ds-radius); background: var(--am-line); }
 /* Template kind: underline tabs sitting on the tool row's bottom line (sheet ⑪). */
 .am .am-kind > .am-kseg { gap: 28px; padding: 0; background: transparent; }
 .am .am-kind > .am-kseg > button { height: 52px; padding: 0; margin-bottom: -1px; background: transparent; color: var(--am-muted); font-weight: 600; }
@@ -47,7 +47,7 @@
 .am .am-crow-end, .am .am-cfilters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .am .am-cmobile { display: none; }
 
-.am .am-dd { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 14px; border: 1px solid var(--am-field-line); border-radius: 0; background: #fff; color: var(--am-ink-2); font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.am .am-dd { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 14px; border: 1px solid var(--am-field-line); border-radius: var(--ds-radius); background: #fff; color: var(--am-ink-2); font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; }
 .am .am-dd:hover { border-color: var(--am-subtle); }
 .am .am-dd[data-state="open"] { border-color: var(--am-ink); color: var(--am-ink); }
 .am .am-dd[data-active] { border-color: var(--am-ink); background: var(--am-ink); color: #fff; font-weight: 600; }
@@ -58,13 +58,13 @@
 /* In use: the label names the choice and a joined ✕ clears this filter (sheet ⑪). */
 .am .am-dd-wrap { display: inline-flex; }
 .am .am-dd-wrap[data-active] > .am-dd { padding-right: 8px; }
-.am .am-dd-clear { display: grid; place-items: center; width: 30px; height: 36px; padding: 0 8px 0 0; border: 1px solid var(--am-ink); border-left: 0; border-radius: 0; background: var(--am-ink); color: #fff; cursor: pointer; }
+.am .am-dd-clear { display: grid; place-items: center; width: 30px; height: 36px; padding: 0 8px 0 0; border: 1px solid var(--am-ink); border-left: 0; border-radius: var(--ds-radius); background: var(--am-ink); color: #fff; cursor: pointer; }
 .am .am-dd-clear > svg { width: 14px; height: 14px; }
 .am .am-dd-clear:hover { color: #ccc; }
 .am .am-dd-clear:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 1px; }
 .am .am-dd:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 1px; }
 
-.am .am-csearch { display: flex; align-items: center; gap: 8px; width: 240px; max-width: 100%; height: 36px; padding: 0 6px 0 12px; border: 1px solid var(--am-field-line); border-radius: 0; background: #fff; color: var(--am-subtle); }
+.am .am-csearch { display: flex; align-items: center; gap: 8px; width: 240px; max-width: 100%; height: 36px; padding: 0 6px 0 12px; border: 1px solid var(--am-field-line); border-radius: var(--ds-radius); background: #fff; color: var(--am-subtle); }
 .am .am-csearch:focus-within { border-color: var(--am-ink); }
 .am .am-csearch > svg { flex: none; width: 18px; height: 18px; }
 .am .am-csearch > input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: var(--am-ink); font: inherit; font-size: 14px; appearance: none; }
@@ -74,7 +74,7 @@
 .am .am-csearch > button:hover { background: var(--am-line-2); color: var(--am-ink); }
 .am .am-csearch > button > svg { width: 16px; height: 16px; }
 
-.am .am-cview { display: inline-flex; gap: 0; padding: 0; border: 1px solid var(--am-line); border-radius: 0; background: #fff; }
+.am .am-cview { display: inline-flex; gap: 0; padding: 0; border: 1px solid var(--am-line); border-radius: var(--ds-radius); background: #fff; }
 .am .am-cview > button { display: grid; place-items: center; width: 36px; height: 34px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--am-muted); cursor: pointer; }
 .am .am-cview > button > svg { width: 16px; height: 16px; }
 .am .am-cview > button[aria-pressed="true"] { background: var(--am-ink); color: #fff; }
@@ -84,7 +84,7 @@
 .am .am-cres { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .am .am-cres-count { margin: 0; color: var(--am-muted); font-size: 15px; }
 .am .am-cres-count > b { color: var(--am-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
-.am .am-cres-chip { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px 0 10px; border-radius: 0; background: var(--am-line-2); color: var(--am-ink-2); font-size: 13px; font-weight: 600; }
+.am .am-cres-chip { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px 0 10px; border-radius: var(--ds-radius); background: var(--am-line-2); color: var(--am-ink-2); font-size: 13px; font-weight: 600; }
 .am .am-cres-chip > button { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--am-muted); cursor: pointer; }
 .am .am-cres-chip > button:hover { background: var(--am-line); color: var(--am-ink); }
 .am .am-cres-chip > button > svg { width: 14px; height: 14px; }

@@ -14,11 +14,11 @@
 .rangeRow { display: flex; align-items: center; gap: .75rem; }
 .rangeRow input { flex: 1 1 auto; min-width: 0; accent-color: var(--ui-text); }
 .rangeRow output { min-width: 2.75rem; text-align: end; color: var(--ui-text); }
-.albumRatio { border: 1px solid var(--ui-border); border-radius: 0; padding: .65rem; background: var(--ui-surface-muted); }
+.albumRatio { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); padding: .65rem; background: var(--ui-surface-muted); }
 .albumRatio .option { max-width: 16rem; }
 .option { display: grid; min-width: 0; gap: .35rem; color: var(--ui-text); }
 /* Sheet ⑪ (2026-12-06): square 40px fields, gray line, value on the left. */
-.select.select { width: 100%; min-width: 0; min-height: 2.5rem; height: auto; padding: .35rem 2.75rem .35rem .75rem; border: 1px solid var(--ui-border); border-radius: 0; background-color: var(--ui-surface); color: var(--ui-text); font-size: var(--type-control-size); text-align: start; }
+.select.select { width: 100%; min-width: 0; min-height: 2.5rem; height: auto; padding: .35rem 2.75rem .35rem .75rem; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); background-color: var(--ui-surface); color: var(--ui-text); font-size: var(--type-control-size); text-align: start; }
 .select:hover:not(:disabled) { border-color: var(--ui-text); }
 .select:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 .select:disabled { opacity: .5; }

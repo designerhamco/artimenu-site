@@ -1,6 +1,6 @@
 /* Common template card (AmTemplateCard). Values from the Fav canvas. */
 .am .am-tcard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
-.am .am-tcard { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--am-line); border-radius: 0; background: #fff; }
+.am .am-tcard { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--am-line); border-radius: var(--ds-radius); background: #fff; }
 .am .am-tcard-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--am-line); }
 .am .am-tcard-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .am .am-tcard-body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 18px 20px 20px; }
@@ -10,14 +10,14 @@
 .am .am-tcard-name > a { color: inherit; text-decoration: none; }
 .am .am-tcard-name > a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .am .am-tcard-name > a:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; border-radius: 0; }
-.am .am-tcard-heart { display: grid; flex: none; place-items: center; width: 40px; height: 40px; margin: 0 -8px 0 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--am-subtle); cursor: pointer; }
+.am .am-tcard-heart { display: grid; flex: none; place-items: center; width: 40px; height: 40px; margin: 0 -8px 0 0; padding: 0; border: 0; border-radius: var(--ds-radius); background: transparent; color: var(--am-subtle); cursor: pointer; }
 .am .am-tcard-heart > svg { width: 22px; height: 22px; }
 .am .am-tcard-heart:hover:not(:disabled) { background: var(--am-line-2); color: var(--am-ink-3); }
 .am .am-tcard-heart[aria-pressed="true"], .am .am-tcard-heart[aria-pressed="true"]:hover:not(:disabled) { color: #ff4600; }
 .am .am-tcard-heart:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 1px; }
 .am .am-tcard-heart:disabled { cursor: wait; }
 .am .am-tcard-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.am .am-tcard-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border: 1px solid var(--am-line); border-radius: 0; background: transparent; color: #707070; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.am .am-tcard-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border: 1px solid var(--am-line); border-radius: var(--ds-radius); background: transparent; color: #707070; font-size: 13px; font-weight: 500; white-space: nowrap; }
 .am .am-tcard-desc { display: -webkit-box; margin: 0; overflow: hidden; color: var(--am-muted); font-size: 14px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .am .am-tcard-actions { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; margin-top: auto; padding-top: 6px; }
 .am .am-tcard-actions > .am-btn { width: 100%; padding-inline: 10px; }

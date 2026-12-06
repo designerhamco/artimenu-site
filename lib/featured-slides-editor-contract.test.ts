@@ -57,6 +57,6 @@ test("Basic editor renewal parts stay isolated from the shared site-* system", (
   const parts = readFileSync(new URL("../components/renewal/index.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(parts, /className="(?:site-|type-)/);
   for (const rule of css.match(/^[^@\s/*}][^{]*\{/gm) ?? []) assert.match(rule, /^(?:\.am\b|\.am-savebar|body:has\(\.am\.am-editor\))/, `unscoped renewal rule: ${rule}`);
-  assert.match(css, /\.am \.am-card \{[^}]*border-radius: 0;/); // design-system swap 2026-12-05: square corners
+  assert.match(css, /\.am \.am-card \{[^}]*border-radius: var\(--ds-radius\);/); // 2026-12-06: the shared 4px part corner
   assert.match(css, /\.am \.am-input,[\s\S]*min-height: 48px/);
 });

@@ -1,5 +1,5 @@
 /* Sheet ⑪ (2026-12-05): a square white panel with a gray edge and a soft shadow. */
-.panel { pointer-events: auto; width: min(53rem, calc(100% - 1.5rem)); margin-top: .75rem; overflow: hidden; border: 1px solid var(--ui-border); border-radius: 0; background: #ffffff; color: var(--ui-text); box-shadow: 0 8px 24px rgb(0 0 0 / 12%); font-size: var(--type-caption-size); }
+.panel { pointer-events: auto; width: min(53rem, calc(100% - 1.5rem)); margin-top: .75rem; overflow: hidden; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); background: #ffffff; color: var(--ui-text); box-shadow: 0 8px 24px rgb(0 0 0 / 12%); font-size: var(--type-caption-size); }
 .toggle { display: flex; align-items: center; gap: .5rem; width: 100%; min-height: 2.75rem; padding: .65rem .9rem; text-align: left; font-weight: 600; }
 .toggle:hover { background: var(--ui-surface-muted); }
 .label { color: var(--ui-text); font-weight: 600; }

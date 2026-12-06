@@ -53,7 +53,7 @@ test("filled site chip tokens preserve at least AA contrast against their displa
 test("chips are borderless soft rounded rectangles and only visibility states add a dot", () => {
   const css = readFileSync(new URL("../styles/ui-system.css", import.meta.url), "utf8");
   assert.match(css, /\.site-chip \{[\s\S]*?border: 0;[\s\S]*?border-radius: var\(--ui-radius-chip\);[\s\S]*?color: var\(--ui-chip-ink, var\(--ui-chip-neutral-ink\)\);/);
-  assert.match(css, /--ui-radius-chip: 0;/); // design-system swap 2026-12-05: square
+  assert.match(css, /--ui-radius-chip: 4px;/); // 2026-12-06: the shared 4px part corner
   assert.match(css, /\.site-chip-new,[\s\S]*?\.site-chip-role \{ --ui-chip-fill: var\(--ui-chip-neutral\); --ui-chip-ink: var\(--ui-chip-neutral-ink\); \}/);
   assert.match(css, /\.site-chip:where\(\.site-chip-active, \.site-chip-private, \.site-chip-draft\)::before/);
   assert.doesNotMatch(css, /\.site-chip-role \{[^}]*border:/);
