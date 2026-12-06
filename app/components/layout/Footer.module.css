@@ -75,7 +75,7 @@
   min-height: var(--ui-control-height-compact);
   padding-inline: .75rem .625rem;
   border: 1px solid var(--footer-divider);
-  border-radius: 0;
+  border-radius: var(--ui-radius-control);
   background: transparent;
   color: var(--footer-muted);
   font-size: var(--type-caption-size);

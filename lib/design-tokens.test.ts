@@ -15,7 +15,7 @@ test("design standard tokens keep the approved values", () => {
   assert.equal(value("--ds-line"), "#e2e2e2");
   assert.equal(value("--ds-bg-2"), "#f6f6f6");
   assert.equal(value("--ds-accent"), "#ff4600");
-  assert.equal(value("--ds-radius"), "0");
+  assert.equal(value("--ds-radius"), "4px"); // 2026-12-06: parts use a small 4px corner
   assert.deepEqual(["--ds-h-sm", "--ds-h-md", "--ds-h-lg", "--ds-h-xl"].map(value), ["32px", "40px", "48px", "56px"]);
   const sizes = [...tokens.matchAll(/--ds-fs-(\d+):\s*(\d+)px/g)].map(match => Number(match[2]));
   assert.deepEqual(sizes, [12, 13, 14, 15, 17, 20, 26, 34]);

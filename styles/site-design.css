@@ -30,7 +30,7 @@
 }
 .site-auth-content { width: 100%; max-width: clamp(26rem, 26vw, 29.25rem); margin-inline: auto; }
 .site-auth-content-wide { max-width: 30rem; }
-.site-auth-form { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.site-auth-form { border: 0; border-radius: var(--ui-radius-control); background: transparent; box-shadow: none; }
 /* Auth titles sit at the form column's left edge (sheet ⑥ 로그인 · 회원가입, 2026-12-06). */
 .site-auth-header { margin-bottom: var(--site-page-intro-content-gap); text-align: center; }
 
@@ -164,7 +164,7 @@
 
 .site-editor-subpanel {
   border: 0;
-  border-radius: 0;
+  border-radius: var(--ui-radius-control);
   background: var(--ui-surface-muted);
 }
 .site-editor-template-label { display: inline-flex; min-width: 0; max-width: 100%; align-items: center; gap: .375rem; color: var(--ui-text-muted); font-size: var(--type-caption-size); font-weight: 600; line-height: 1.5; }
@@ -215,7 +215,7 @@ main[data-page-canvas] { background-color: transparent; }
 .site-nav-item-label { flex: 1 1 auto; min-width: 0; }
 .site-nav-item-icon { display: none; flex: none; width: 1.25rem; height: 1.25rem; }
 .site-mypage-account-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border: 1px solid var(--ui-border); }
-.site-mypage-account-stat { display: grid; min-width: 0; gap: .25rem; border-radius: 0; background: var(--ui-surface); padding: .75rem .875rem; color: var(--ui-text); }
+.site-mypage-account-stat { display: grid; min-width: 0; gap: .25rem; border-radius: var(--ui-radius-control); background: var(--ui-surface); padding: .75rem .875rem; color: var(--ui-text); }
 .site-mypage-account-stat + .site-mypage-account-stat { border-inline-start: 1px solid var(--ui-border); }
 .site-mypage-account-role { color: var(--ui-text-subtle); font-size: var(--type-caption-size); font-weight: 400; }
 .site-mypage-account-stat > span { color: var(--ui-text-subtle); font-size: var(--type-caption-size); line-height: var(--site-leading-meta); }
@@ -233,7 +233,7 @@ main[data-page-canvas] { background-color: transparent; }
   }
   .site-account-sidebar[data-sidebar-style="panel"] > .site-content-panel[data-mypage-account-summary] {
     border: 0;
-    border-radius: 0;
+    border-radius: var(--ui-radius-control);
     background: transparent;
     padding: 0 0 var(--site-space-block);
     box-shadow: inset 0 -1px var(--ui-border-subtle);
@@ -625,7 +625,7 @@ main[data-page-canvas] { background-color: transparent; }
 .site-topic-tab:is([aria-selected="true"], [aria-current="true"], [aria-current="page"], [data-state="active"]) .site-tab-count { color: var(--ui-text); }
 .site-topic-tab:is(:focus-visible, [data-ui-state="focus"]) { outline: 2px solid var(--ui-focus); outline-offset: -3px; }
 .site-empty-state-spacious { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--site-space-title-copy); text-align: center; }
-.site-empty-state-icon { display: grid; width: 3rem; height: 3rem; margin-bottom: .25rem; place-items: center; border-radius: 0; background: var(--ui-surface); color: var(--ui-text-muted); }
+.site-empty-state-icon { display: grid; width: 3rem; height: 3rem; margin-bottom: .25rem; place-items: center; border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-text-muted); }
 .site-empty-state-icon svg { width: 1.75rem; height: 1.75rem; stroke-width: 1.5; }
 .site-empty-state-description { max-width: 32rem; color: var(--ui-text-muted); }
 .site-empty-state-action { margin-top: .5rem; }
@@ -716,14 +716,14 @@ main[data-page-canvas] { background-color: transparent; }
 .site-tooltip-title { margin: 0 0 .25rem; color: var(--site-bubble-foreground); font-size: var(--type-body-sm-size); font-weight: 600; line-height: 1.5; }
 .site-tooltip-body strong { color: var(--site-bubble-foreground); font-weight: 600; }
 .site-help-content[data-dismissible] { padding-right: 3rem; }
-.site-help-close { position: absolute; top: .5rem; right: .5rem; display: grid; width: var(--ui-control-height-compact); height: var(--ui-control-height-compact); padding: 0; place-items: center; border: 0; border-radius: 0; background: transparent; color: inherit; cursor: pointer; }
+.site-help-close { position: absolute; top: .5rem; right: .5rem; display: grid; width: var(--ui-control-height-compact); height: var(--ui-control-height-compact); padding: 0; place-items: center; border: 0; border-radius: var(--ui-radius-control); background: transparent; color: inherit; cursor: pointer; }
 .site-help-close:hover { opacity: .75; }
 .site-help-close:active { opacity: .6; }
 .site-help-close:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 1px; }
 .site-tooltip-arrow { display: block; fill: var(--site-bubble-background); }
 
 /* Explicit data and feedback patterns; shared by the gallery and live surfaces. */
-:root { --ui-radius-panel: 0; --ui-panel-padding: clamp(1rem, 2vw, 1.5rem); }
+:root { --ui-radius-panel: 4px; --ui-panel-padding: clamp(1rem, 2vw, 1.5rem); }
 .site-dashboard { min-width: 0; padding: var(--ui-panel-padding); border-radius: var(--ui-radius-surface); background: var(--ui-surface-muted); }
 .site-metric-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
 .site-metric-card { display: flex; min-width: 0; flex-direction: column; padding: 1.25rem; border: 0; border-radius: var(--ui-radius-panel); background: var(--ui-surface); color: var(--ui-text); }
@@ -740,7 +740,7 @@ main[data-page-canvas] { background-color: transparent; }
 .site-metric-controls { margin-top: auto; padding-top: var(--site-space-block); }
 .site-metric-heading { display: flex; align-items: center; gap: .75rem; }
 .site-metric-label { flex: 1; color: var(--ui-text-muted); font-size: var(--type-card-body-size); font-weight: 500; }
-.site-metric-icon { display: grid; width: 2.5rem; height: 2.5rem; flex: none; place-items: center; border-radius: 0; background: var(--ui-surface-soft); color: var(--ui-text); }
+.site-metric-icon { display: grid; width: 2.5rem; height: 2.5rem; flex: none; place-items: center; border-radius: var(--ui-radius-control); background: var(--ui-surface-soft); color: var(--ui-text); }
 .site-metric-icon svg { width: 1.25rem; height: 1.25rem; }
 .site-metric-icon[data-tone=brand] { background: var(--ui-brand-soft); color: var(--ui-brand-ink); }
 .site-metric-icon[data-tone=blue] { background: var(--ui-info-surface); color: var(--ui-info-text); }
@@ -782,7 +782,7 @@ main[data-page-canvas] { background-color: transparent; }
   padding-block: var(--site-space-group);
   padding-inline: var(--site-space-group) 0;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--ui-radius-control);
   background: transparent;
 }
 .site-overview-grid > [data-component="overview-card"]:nth-child(odd) { padding-inline-start: 0; }
@@ -810,7 +810,7 @@ main[data-page-canvas] { background-color: transparent; }
 .site-key-values dd { text-align: right; font-weight: 600; }
 .site-announcement { display: flex; align-items: center; gap: .75rem; min-width: 0; padding: 1rem 1.25rem; border-radius: var(--ui-radius-panel); background: var(--ui-surface); color: var(--ui-text); font-size: var(--type-body-size); line-height: 1.5; }
 .site-announcement[data-surface="muted"] { background: var(--ui-surface-muted); }
-.site-announcement-label { flex: none; padding: .25rem .5rem; border-radius: 0; background: var(--ui-brand-soft); font-size: var(--type-caption-size); font-weight: 600; }
+.site-announcement-label { flex: none; padding: .25rem .5rem; border-radius: var(--ui-radius-control); background: var(--ui-brand-soft); font-size: var(--type-caption-size); font-weight: 600; }
 .site-announcement-copy { flex: 1; min-width: 0; }
 .site-announcement > svg { flex: none; }
 /* Unread indicators stay anchored to the bell glyph, never the button hit target. */
@@ -835,7 +835,7 @@ main[data-page-canvas] { background-color: transparent; }
 .site-notification-date { padding: 1rem 1.25rem .5rem; font-size: var(--type-footnote-size); font-weight: 600; }
 .site-notification-item { display: flex; align-items: flex-start; gap: .875rem; padding: 1rem 1.25rem; text-decoration: none; transition: background var(--ui-transition); }
 .site-notification-item:hover { background: var(--ui-surface-muted); }
-.site-notification-symbol { position: relative; display: grid; flex: none; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0; background: var(--ui-surface-soft); color: var(--ui-text-muted); }
+.site-notification-symbol { position: relative; display: grid; flex: none; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--ui-radius-control); background: var(--ui-surface-soft); color: var(--ui-text-muted); }
 .site-notification-item[data-unread] .site-notification-symbol { background: var(--ui-brand-soft); color: var(--ui-brand-ink); }
 .site-notification-symbol > i { position: absolute; right: -2px; top: -2px; width: .5rem; height: .5rem; border-radius: 50%; background: var(--ui-danger); }
 
@@ -949,7 +949,7 @@ main[data-page-canvas] { background-color: transparent; }
 .site-pagination { display: flex; align-items: center; justify-content: center; max-width: 100%; margin-top: 2.5rem; }
 .site-pagination-set { display: flex; align-items: center; justify-content: center; gap: .25rem; }
 .site-pagination-desktop { display: none; }
-.site-pagination .site-pagination-control { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2rem; height: 2rem; min-height: 2rem; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ui-text-muted); font-size: var(--type-control-size); font-weight: 600; line-height: 1; }
+.site-pagination .site-pagination-control { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2rem; height: 2rem; min-height: 2rem; padding: 0; border: 0; border-radius: var(--ui-radius-control); background: transparent; color: var(--ui-text-muted); font-size: var(--type-control-size); font-weight: 600; line-height: 1; }
 .site-pagination .site-pagination-control { cursor: pointer; }
 .site-pagination .site-pagination-control:hover:not(:disabled) { background: var(--ui-surface-muted); color: var(--ui-text); }
 .site-pagination .site-pagination-control[aria-current="page"] { background: var(--ui-text); color: #fff; font-weight: 700; }
@@ -988,7 +988,7 @@ main[data-page-canvas] { background-color: transparent; }
 .site-area-tab:is(:focus-visible, [data-ui-state="focus"]) { outline: 2px solid var(--ui-focus); outline-offset: -3px; }
 .site-area-tab:is(:disabled, [aria-disabled="true"]) { opacity: .4; cursor: not-allowed; }
 .site-area-tab .site-tab-count { margin-left: 0; color: inherit; }
-.site-area-panel { min-width: 0; margin-top: 0; padding: 1.5rem 1rem 1rem; border: 0; border-radius: 0; background: var(--ui-surface); }
+.site-area-panel { min-width: 0; margin-top: 0; padding: 1.5rem 1rem 1rem; border: 0; border-radius: var(--ui-radius-control); background: var(--ui-surface); }
 .site-area-panel:focus-visible { border-radius: 0; outline: 2px solid var(--ui-focus); outline-offset: -2px; }
 @media (max-width: 639px) { .site-area-panel { padding: 1rem .75rem .75rem; } }
 @media (prefers-reduced-motion: reduce) { .site-area-tab { transition: none; } }
@@ -1365,7 +1365,7 @@ html[data-home-service-cover]::view-transition-new(root) {
 /* Account identity: shared header, mobile navigation and profile editor. */
 .site-nav-label { display: inline-flex; align-items: center; gap: .375rem; white-space: nowrap; }
 /* 만들기 chip (2026-12-05): a small dark rounded rectangle with white copy; white with dark copy over dark headers. */
-.site-nav-label .site-chip { --ui-chip-fill: transparent; --ui-chip-ink: #ff4600; min-height: 1.25rem; padding: 0; border-radius: 0; font-size: var(--site-type-13); font-weight: 600; line-height: 1; }
+.site-nav-label .site-chip { --ui-chip-fill: transparent; --ui-chip-ink: #ff4600; min-height: 1.25rem; padding: 0; border-radius: var(--ui-radius-control); font-size: var(--site-type-13); font-weight: 600; line-height: 1; }
 [data-site-header]:is([data-home-hero="true"], [data-header-surface="dark"][data-scrolled="false"]) .site-nav-label .site-chip { --ui-chip-fill: transparent; --ui-chip-ink: #ff4600; }
 .site-profile-avatar {
   width: var(--ui-control-height-compact);

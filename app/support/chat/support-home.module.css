@@ -1,7 +1,7 @@
 .launcherButton.launcherButton { width: 3.5rem; height: 3.5rem; min-height: 3.5rem; padding: 0; }
 /* Design standard ⑬-59 (2026-12-05): square window, joined channel row, line lists; only the AI launcher and AI mark stay round. */
 .launcherButton > svg { width: 1.875rem; height: 1.875rem; }
-.panel.panel { position: fixed; display: flex; flex-direction: column; inset: auto 0 0; width: 100%; max-width: 100%; height: min(48rem, 92dvh); max-height: 92dvh; gap: 0; padding: 0; transform: none; translate: none; overflow: clip; border-radius: 0; }
+.panel.panel { position: fixed; display: flex; flex-direction: column; inset: auto 0 0; width: 100%; max-width: 100%; height: min(48rem, 92dvh); max-height: 92dvh; gap: 0; padding: 0; transform: none; translate: none; overflow: clip; border-radius: var(--ui-radius-control); }
 .panel > button { top: 1rem; right: 1rem; }
 .header { display: flex; flex: none; align-items: center; gap: .5rem; min-height: 4rem; padding: .75rem 4rem .75rem 1.5rem; border-bottom: 1px solid var(--ui-border); }
 .header h2 { font-size: var(--type-dialog-title-size); line-height: 1.4; font-weight: 700; letter-spacing: -.025em; }
@@ -9,7 +9,7 @@
 .home { min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem 1.5rem calc(1.75rem + env(safe-area-inset-bottom, 0px)); }
 .intro { margin-bottom: 1rem; color: var(--ui-text-subtle); font-size: var(--type-body-sm-size); line-height: 1.6; }
 .channels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--ui-border); }
-.channel { display: flex; min-width: 0; min-height: 7.5rem; flex-direction: column; align-items: center; gap: .5rem; border: 0; border-radius: 0; background: var(--ui-surface); padding: 1.25rem .375rem 1rem; color: var(--ui-text); text-align: center; transition: background-color var(--ui-transition), border-color var(--ui-transition); }
+.channel { display: flex; min-width: 0; min-height: 7.5rem; flex-direction: column; align-items: center; gap: .5rem; border: 0; border-radius: var(--ui-radius-control); background: var(--ui-surface); padding: 1.25rem .375rem 1rem; color: var(--ui-text); text-align: center; transition: background-color var(--ui-transition), border-color var(--ui-transition); }
 .channelLabel { display: grid; min-height: 2.8em; align-content: center; font-size: var(--type-body-sm-size); font-weight: 600; line-height: 1.4; word-break: keep-all; }
 .availability { margin-top: -.375rem; color: var(--ui-text-muted); font-size: var(--type-caption-size); line-height: 1.4; }
 .aiIcon, .channelIcon { display: grid; flex: none; width: 2.5rem; height: 2.5rem; place-items: center; }
@@ -21,7 +21,7 @@
 .sectionHeading { display: flex; min-height: 2rem; align-items: center; justify-content: space-between; gap: .5rem; }
 .section > h3 { display: flex; min-height: 2rem; align-items: center; }
 .guides { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: .5rem; border-top: 1px solid var(--ui-text); }
-.guide { display: grid; min-width: 0; grid-template-columns: 1.5rem minmax(0, 1fr) 1.125rem; grid-template-areas: "icon title arrow" "icon desc arrow"; align-items: center; column-gap: .75rem; row-gap: .125rem; border: 0; border-bottom: 1px solid var(--ui-border); border-radius: 0; padding: .875rem 0; color: var(--ui-text); transition: background-color var(--ui-transition), border-color var(--ui-transition); }
+.guide { display: grid; min-width: 0; grid-template-columns: 1.5rem minmax(0, 1fr) 1.125rem; grid-template-areas: "icon title arrow" "icon desc arrow"; align-items: center; column-gap: .75rem; row-gap: .125rem; border: 0; border-bottom: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); padding: .875rem 0; color: var(--ui-text); transition: background-color var(--ui-transition), border-color var(--ui-transition); }
 .guide > svg:first-child { grid-area: icon; color: var(--ui-text); }
 .guide strong { grid-area: title; font-size: var(--type-body-sm-size); font-weight: 600; line-height: 1.4; word-break: keep-all; }
 .guide > span { grid-area: desc; color: var(--ui-text-subtle); font-size: var(--type-caption-size); line-height: 1.5; word-break: keep-all; }
