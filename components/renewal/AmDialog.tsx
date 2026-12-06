@@ -15,7 +15,7 @@ import { X } from "@/app/components/ui/site-icon";
  * actions at the bottom right. Below 640px it becomes a bottom sheet with full-width actions.
  * The portal leaves the page's `.am` scope, so the overlay and the panel carry `.am` themselves.
  */
-export default function AmDialog({ open, onOpenChange, title, subtitle, onBack, size = "md", busy = false, children, footer }: {
+export default function AmDialog({ open, onOpenChange, title, subtitle, onBack, size = "md", busy = false, children, footer, onCloseAutoFocus }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
@@ -28,12 +28,14 @@ export default function AmDialog({ open, onOpenChange, title, subtitle, onBack, 
   busy?: boolean;
   children: ReactNode;
   footer?: ReactNode;
+  /** Where focus goes when the dialog closes (defaults to Radix behaviour). */
+  onCloseAutoFocus?: (event: Event) => void;
 }) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={next => { if (!busy || next) onOpenChange(next); }}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="am am-dialog-overlay" />
-        <DialogPrimitive.Content className="am am-dialog" data-size={size} aria-describedby={undefined}>
+        <DialogPrimitive.Content className="am am-dialog" data-size={size} aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
           <div className="am-dialog-head">
             {onBack ? <button type="button" className="am-dialog-icon" data-edge="start" aria-label="뒤로" disabled={busy} onClick={onBack}><ChevronLeft aria-hidden="true" /></button> : null}
             <div className="am-dialog-heading">

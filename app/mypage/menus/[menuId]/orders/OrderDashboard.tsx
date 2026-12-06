@@ -6,16 +6,15 @@ import { createPortal } from "react-dom";
 import type { OrderSettlementGroup } from "@/lib/order-settlement";
 import type { ManualOrderActions } from "@/lib/manual-order";
 import OrderTableWorkspace from "./OrderTableWorkspace";
-import { Button } from "@/app/components/ui/button";
 import OrderHistoryFilters from "@/components/mypage/OrderHistoryFilters";
 import {orderHistoryHref,isCurrentOrder} from "@/lib/order-history-query";
 import { useActionState, useEffect, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ContentPanel } from "@/app/components/ui/content-panel";
-import { RefreshButton } from "@/app/components/ui/refresh-button";
-import { TableCell } from "@/app/components/ui/table";
+import { amButtonClass, AmNotice } from "@/components/renewal";
+import { AmOpsCard, AmOpsChip } from "@/components/renewal/AmOps";
+import OrderStage from "@/components/mypage/OrderStage";
 import OperationsHistoryTable from "@/components/mypage/OperationsHistoryTable";
-import { Badge } from "@/app/components/ui/badge";
 import OperationalArrivalAlert from "@/components/mypage/OperationalArrivalAlert";
 import OperationsHistoryViews from "@/components/mypage/OperationsHistoryViews";
 import { useLiveOrderStatuses } from "@/components/mypage/useLiveOrderStatuses";
@@ -135,10 +134,10 @@ export default function OrderDashboard({
               {formatKoreanDateTime(order.createdAt)}
             </p>
             <div className="site-action-row">
-              <Badge>{STATUS_LABELS[order.status] ?? order.status}</Badge>
-              <Badge>
+              <OrderStage status={order.status} />
+              <AmOpsChip>
                 {PAYMENT_LABELS[order.paymentStatus] ?? order.paymentStatus}
-              </Badge>
+              </AmOpsChip>
             </div>
           </div>
           <p className="type-metric">{formatAmount(order.totalAmount)}</p>
@@ -265,24 +264,24 @@ export default function OrderDashboard({
       records={records}
       renderList={open => (
         <OperationsHistoryTable noun="주문" floorPlan={floorPlan} records={orders} recordSources={recordSources}
-          includeEmptyPoints={!history && !recordSources} renderRecord={order => (
+          includeEmptyPoints={!history && !recordSources} rowState={order => isCurrentOrder(order) ? "attention" : order.status === "served" || order.status === "cancelled" ? "done" : undefined} renderRecord={order => (
             <>
-              <TableCell>#{order.orderNumber}</TableCell>
-              <TableCell><OrderItems order={order} /></TableCell>
-              <TableCell>{formatKoreanDateTime(order.createdAt)}</TableCell>
-              <TableCell>
-                <div className="site-stack-copy">
-                  <Badge>{STATUS_LABELS[order.status] ?? order.status}</Badge>
-                  <Badge>{PAYMENT_LABELS[order.paymentStatus] ?? order.paymentStatus}</Badge>
-                  <p>{formatAmount(order.totalAmount)}</p>
+              <td data-nowrap><b>#{order.orderNumber}</b></td>
+              <td><OrderItems order={order} /></td>
+              <td data-nowrap>{formatKoreanDateTime(order.createdAt)}</td>
+              <td>
+                <div className="am-ops-cellstack">
+                  <OrderStage status={order.status} />
+                  <AmOpsChip tone={order.paymentStatus === "unpaid" && order.status !== "cancelled" ? "accent" : "neutral"}>{PAYMENT_LABELS[order.paymentStatus] ?? order.paymentStatus}</AmOpsChip>
+                  <b>{formatAmount(order.totalAmount)}</b>
                   {order.alimtalk?.attempt && <OrderAlimtalkCell orderId={order.id} orderNumber={order.orderNumber}
                     orderStatus={order.status} details={order.alimtalk} inOrderDetail />}
                 </div>
-              </TableCell>
-              <TableCell>
-                <Button type="button" variant="outline" size="compact" aria-label={`주문 #${order.orderNumber} 상세·처리`}
-                  onClick={() => open(order.id)}>상세·처리</Button>
-              </TableCell>
+              </td>
+              <td>
+                <button type="button" className={amButtonClass({ size: "sm" })} aria-label={`주문 #${order.orderNumber} 상세·처리`}
+                  onClick={() => open(order.id)}>상세·처리</button>
+              </td>
             </>
           )} />
       )}
@@ -304,7 +303,7 @@ export default function OrderDashboard({
         </div>,
         document.body,
       )}
-      <div className="site-stack-group print:hidden">
+      <div className="am-ops-page print:hidden">
         <ActionFeedbackToast
           message={state.message}
           tone={state.status === "success" ? "success" : "error"}
@@ -320,38 +319,30 @@ export default function OrderDashboard({
           onBackgroundPollingChange={setBackgroundPollingEnabled}
         /> : null}
         {history && view ? <OrderHistoryFilters key={JSON.stringify(view.filters)} path={path} filters={view.filters} tables={view.tables} error={view.error} onApply={onHistoryFilterApply}/> : null}
-        {!tableWorkspace && <div className="site-content-heading-row">
-            <div className="site-stack-title">
-              <p className="type-label">
-                {view?.error ? "조회 조건을 확인해 주세요." : history ? "주문 이력" : "현재 주문"} {!view?.error ? ` ${history ? (view?.totalCount ?? orders.length).toLocaleString("ko-KR") : orders.length.toLocaleString("ko-KR")}건` : ""}
-              </p>
-              {history?<p className="type-body-sm site-copy-muted">{`${view?.filters.from} ~ ${view?.filters.to} · 한국 시간 기준 · 현재 페이지 ${orders.length}건`}</p>:null}
-            </div>
-            <RefreshButton
-              loading={refreshing}
-              onClick={() => refresh(() => router.refresh())}
-            />
-        </div>}
         {state.status === "error" && state.message ? (
-          <ContentPanel as="aside" surface="notice" density="compact">
-            <p role="alert" className="type-body-sm">
-              {state.message}
-            </p>
-          </ContentPanel>
+          <AmNotice tone="error" role="alert">{state.message}</AmNotice>
         ) : null}
-        {!view?.error && (tableWorkspace ? (
+        {tableWorkspace ? (!view?.error && (
           <OrderTableWorkspace menuSiteId={menuSiteId} floorPlan={floorPlan} records={records} orders={orders}
             permissions={permissions} receptionControl={receptionControl} mutateAction={mutationAction}
             alimtalkAction={alimtalkAction}
             transitionAction={action} pending={pending} onPrint={setPrintOrders} manualOrderActions={manualOrderActions} moveAction={moveAction} settlementAction={settlementAction} settlementGroups={settlementGroups}
-            refreshControl={<Button variant="outline" size="compact" disabled={refreshing}
-              aria-busy={refreshing} onClick={() => refresh(() => router.refresh())}>{refreshing ? "새로고침 중" : "새로고침"}</Button>} />
-        ) : list)}
-        {history && view && !view.error ? <div className="site-action-row" aria-label="주문 이력 페이지 이동">
-          {view.newerCursor ? <Button variant="outline" asChild><Link href={orderHistoryHref(path,view.filters,{cursor:view.newerCursor,direction:"newer"})}>이전 페이지</Link></Button> : null}
-          {view.olderCursor ? <Button variant="outline" asChild><Link href={orderHistoryHref(path,view.filters,{cursor:view.olderCursor,direction:"older"})}>다음 페이지</Link></Button> : null}
-          {view.newerCursor || view.olderCursor ? <Button variant="outline" asChild><Link href={orderHistoryHref(path,view.filters)}>처음 페이지</Link></Button> : null}
-        </div> : null}
+            refreshControl={<button type="button" className={amButtonClass({ size: "sm" })} disabled={refreshing}
+              aria-busy={refreshing} onClick={() => refresh(() => router.refresh())}>{refreshing ? "새로고침 중" : "새로고침"}</button>} />
+        )) : (
+          <AmOpsCard flush
+            title={`${view?.error ? "조회 조건을 확인해 주세요." : history ? "주문 이력" : "현재 주문"}${!view?.error ? ` ${history ? (view?.totalCount ?? orders.length).toLocaleString("ko-KR") : orders.length.toLocaleString("ko-KR")}건` : ""}`}
+            meta={history && !view?.error ? `${view?.filters.from} ~ ${view?.filters.to} · 한국 시간 기준 · 현재 페이지 ${orders.length}건` : undefined}
+            tools={<button type="button" className={amButtonClass({ size: "sm" })} disabled={refreshing}
+              aria-busy={refreshing} onClick={() => refresh(() => router.refresh())}>{refreshing ? "새로고침 중" : "새로고침"}</button>}>
+            {!view?.error && list}
+            {history && view && !view.error && (view.newerCursor || view.olderCursor) ? <nav className="am-ops-pager" aria-label="주문 이력 페이지 이동">
+              {view.newerCursor ? <Link className={amButtonClass({ size: "sm" })} href={orderHistoryHref(path,view.filters,{cursor:view.newerCursor,direction:"newer"})}>이전 페이지</Link> : null}
+              {view.olderCursor ? <Link className={amButtonClass({ size: "sm" })} href={orderHistoryHref(path,view.filters,{cursor:view.olderCursor,direction:"older"})}>다음 페이지</Link> : null}
+              <Link className={amButtonClass({ size: "sm" })} href={orderHistoryHref(path,view.filters)}>처음 페이지</Link>
+            </nav> : null}
+          </AmOpsCard>
+        )}
       </div>
     </>
   );

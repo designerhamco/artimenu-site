@@ -2,17 +2,15 @@
 
 import type { OrderAlimtalkAction } from "@/lib/order-ready-alimtalk";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Button } from "@/app/components/ui/button";
-import { Checkbox } from "@/app/components/ui/checkbox";
-import { ContentPanel } from "@/app/components/ui/content-panel";
-import { Dialog, DialogContent } from "@/app/components/ui/dialog";
 import { FloorPlanCanvas, FloorPlanObject } from "@/app/components/ui/floor-plan-canvas";
 import { FloorPlanViewport } from "@/app/components/ui/floor-plan-viewport";
-import { RoomTabs } from "@/app/components/ui/room-tabs";
 import { FilterFill, Grid2X2, Link2, List, PrinterFill } from "@/app/components/ui/site-icon";
+import { amButtonClass } from "@/components/renewal";
+import AmDialog from "@/components/renewal/AmDialog";
+import { AmOpsCard } from "@/components/renewal/AmOps";
+import { AmCheck, AmOpsBar, AmOpsCounts, AmOpsSidePanel, AmOpsSpacer, AmRoomTabs, AmViewSwitch, useAmMinWidth } from "@/components/renewal/AmOpsWork";
 import HelpTooltip from "@/components/ui/HelpTooltip";
 import { Switch } from "@/app/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/components/ui/tabs";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import OrderCardSummary, { DEFAULT_ORDER_CARD_FIELDS, ORDER_CARD_FIELDS, type OrderCardField } from "@/components/mypage/OrderCardSummary";
 import { floorMemberships, readableFloorDocument } from "@/lib/menu-floor-plan";
@@ -64,7 +62,8 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
   const [manualOrder, setManualOrder] = useState<Point>();
   const [operation, setOperation] = useState<(PointOrderOperation & { point: Point })>();
   const trigger = useRef<HTMLButtonElement>(null);
-  const mapTab = useRef<HTMLButtonElement>(null);
+  const viewSwitch = useRef<HTMLSpanElement>(null);
+  const wide = useAmMinWidth(1280);
   const panelId = useId();
   const receptionHelp = useId();
   const trackingElapsed = view === "list" || fields.has("elapsed");
@@ -180,7 +179,7 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
     event.preventDefault();
     const button = trigger.current;
     if (button?.isConnected && !button.disabled) button.focus();
-    else mapTab.current?.focus();
+    else viewSwitch.current?.querySelector<HTMLButtonElement>("button")?.focus();
   }
 
   function openDetail(point: Point, button: HTMLButtonElement, orderId?: string) {
@@ -209,72 +208,87 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
     setMoveOrder(source);
   }
 
-  const shell = (
-    <ContentPanel as="section" layout="canvas" data-room-tabs-surface data-order-table-workspace aria-label="주문 관리 작업 영역">
-      <div className="site-floor-workspace-tools">
-        <div className="site-action-row" data-distribution="between">
-          <Tabs purpose="state" value={view} onValueChange={setView}>
-            <TabsList size="sm" aria-label="주문 보기 방식">
-              <TabsTrigger ref={mapTab} value="map" aria-controls={panelId}><Grid2X2 aria-hidden="true" /> 테이블뷰</TabsTrigger>
-              <TabsTrigger value="list" aria-controls={panelId}><List aria-hidden="true" /> 리스트뷰</TabsTrigger>
-            </TabsList>
-          </Tabs>
-          <div className="site-action-row site-order-table-switches">
-            {receptionControl}
-            {!alimtalkAction && !orders.some(order => order.alimtalk) && <div className="site-action-row" data-wrap="nowrap">
-              <label className="site-action-row type-label" data-wrap="nowrap">
-                알림톡 <Switch size="sm" disabled checked={false} aria-label="알림톡" aria-describedby={receptionHelp} />
-              </label>
-              <span id={receptionHelp} className="sr-only">알림톡 연동 준비 중</span>
-              <HelpTooltip label="알림톡 도움말" side="bottom" align="end" hover><p>알림톡은 연동 준비 중입니다.</p></HelpTooltip>
-            </div>}
-          </div>
-        </div>
-        {view === "map" ? (
-          <div className="site-content-divider site-stack-block" data-density="compact">
-            <div className="site-action-row site-order-map-filters" role="group" aria-label="보기필터">
-              <span className="site-action-row type-label" data-wrap="nowrap" aria-hidden="true"><FilterFill /> 보기필터</span>
-              {ORDER_CARD_FIELDS.map(({ id, label }) => (
-                <label key={id} className="site-action-row type-label" data-wrap="nowrap">
-                  <Checkbox shape="circle" checked={fields.has(id)} onCheckedChange={checked => setFields(previous => {
-                    const next = new Set(previous);
-                    if (checked) next.add(id);
-                    else next.delete(id);
-                    return next;
-                  })} />
-                  {label}
-                </label>
-              ))}
-            </div>
-            <div className="site-action-row" data-distribution="between">
-              <div className="site-action-row">
-                <Button variant="outline" size="compact" disabled={!availableIds.length || allChecked}
-                  onClick={() => setSelection({ kind: "checked", ids: new Set(availableIds) })}>전체선택</Button>
-                <Button variant="secondary" size="compact" disabled={!selectedPointIds.size}
-                  onClick={() => setSelection(undefined)}>선택해제</Button>
-                {selectedPointIds.size > 0 && <span className="type-caption site-copy-muted" role="status">{selectedPointIds.size}곳 선택</span>}
-              </div>
-              {refreshControl}
-            </div>
-          </div>
-        ) : null}
-      </div>
+  const newCount = activeOrders.filter(order => order.status === "received" || order.status === "accepted").length;
+  const unpaidOrders = orders.filter(order => order.paymentStatus === "unpaid" && order.status !== "cancelled");
+  const btn = (variant?: "primary" | "danger" | "danger-fill") => amButtonClass({ variant, size: "sm" });
 
+  const detailTitle = detail ? (detail.groupId ? "결합 주문 내역" : `${detail.label} 주문 내역`) : "";
+  const detailBody = detail && <OrderPointDetail key={detail.groupId ?? detail.id} pointLabel={detail.label} menuSiteId={menuSiteId}
+    group={detailGroup}
+    groupTableLabels={detailGroup?.tableIds.map(tableLabel)}
+    settlementAction={settlementAction}
+    onGroupPaid={result => { setDetail(undefined); setSelection(undefined); setFeedback(result); }}
+    openOtherOrders={detailGroup && activeOrders.some(order => order.tableId === detail.id && !order.settlementGroupId)
+      ? () => setDetail({ id: detail.id, label: detail.label }) : undefined}
+    orders={detail.groupId ? activeOrders.filter(order => order.settlementGroupId === detail.groupId)
+      : detail.orderId ? orders.filter(order => order.id === detail.orderId)
+        : activeOrders.filter(order => order.tableId === detail.id && !order.settlementGroupId)}
+    permissions={permissions} onPrint={onPrint} mutateAction={mutateAction}
+    alimtalkAction={alimtalkAction} autoCheckAlimtalk={view !== "list"} />;
+
+  const tools = (
+    <AmOpsBar label="주문 보기 도구">
+      <AmOpsCounts items={[
+        { label: "처리할 주문", value: activeOrders.length.toLocaleString("ko-KR") },
+        { label: "새 주문", value: newCount.toLocaleString("ko-KR"), accent: newCount > 0 },
+        { label: "미결제", value: unpaidOrders.length.toLocaleString("ko-KR") },
+      ]} />
+      <AmOpsSpacer />
+      {receptionControl}
+      {!alimtalkAction && !orders.some(order => order.alimtalk) && <span className="am-ops-actions">
+        <label className="am-ops-check" data-disabled>
+          알림톡 <Switch size="sm" disabled checked={false} aria-label="알림톡" aria-describedby={receptionHelp} />
+        </label>
+        <span id={receptionHelp} className="sr-only">알림톡 연동 준비 중</span>
+        <HelpTooltip label="알림톡 도움말" side="bottom" align="end" hover><p>알림톡은 연동 준비 중입니다.</p></HelpTooltip>
+      </span>}
+      {refreshControl}
+      <span ref={viewSwitch}>
+        <AmViewSwitch label="주문 보기 방식" value={view === "list" ? "list" : "map"} onChange={setView}
+          items={[{ value: "map", label: "테이블", icon: <Grid2X2 aria-hidden="true" /> }, { value: "list", label: "리스트", icon: <List aria-hidden="true" /> }]} />
+      </span>
+    </AmOpsBar>
+  );
+
+  const mapTools = (
+    <div className="am-ops-card-head">
+      <div className="am-ops-actions" role="group" aria-label="보기필터">
+        <span className="am-ops-actions-label" aria-hidden="true"><FilterFill /> 보기필터</span>
+        {ORDER_CARD_FIELDS.map(({ id, label }) => (
+          <AmCheck key={id} checked={fields.has(id)} onChange={checked => setFields(previous => {
+            const next = new Set(previous);
+            if (checked) next.add(id);
+            else next.delete(id);
+            return next;
+          })}>{label}</AmCheck>
+        ))}
+      </div>
+      <div className="am-ops-actions am-ops-card-tools">
+        {selectedPointIds.size > 0 && <span className="am-ops-selected" role="status">{selectedPointIds.size}곳 선택</span>}
+        <button type="button" className={btn()} disabled={!availableIds.length || allChecked}
+          onClick={() => setSelection({ kind: "checked", ids: new Set(availableIds) })}>전체선택</button>
+        <button type="button" className={btn()} disabled={!selectedPointIds.size}
+          onClick={() => setSelection(undefined)}>선택해제</button>
+      </div>
+    </div>
+  );
+
+  const shell = (
+    <section className="am-ops-card" data-order-table-workspace aria-label="주문 관리 작업 영역">
+      {view === "map" ? mapTools : null}
       <div id={panelId}>
         {view === "list" ? (
           <OrderManagementList key={activeListRoom} orders={listOrders} roomNames={listRoomNames} menuSiteId={menuSiteId}
-            permissions={permissions} now={now} pending={pending} alimtalkAction={alimtalkAction} refreshControl={refreshControl} transitionAction={transitionAction}
+            permissions={permissions} now={now} pending={pending} alimtalkAction={alimtalkAction} transitionAction={transitionAction}
             onPrint={onPrint} manualPoints={manualPoints} openManualOrder={openManualOrder}
             moveSources={moveSources} openMoveOrder={openMoveOrder}
             settlementNumbers={settlementNumbers} settlementIntent={settlementIntent} openSettlement={openSettlement}
             openDetail={(order, button) => openDetail({ id: order.tableId, label: order.tableLabel }, button, order.id)}
             openOperation={(kind, order, button) => openOperation(kind, order, { id: order.tableId, label: order.tableLabel }, button)} />
         ) : !floorPlan.available || !room ? (
-          <div className="site-floor-workspace-tools">
-            <p role="status" className="type-body-sm">{floorPlan.available ? "저장된 룸 배치도가 없습니다." : floorPlan.unavailableMessage}</p>
-          </div>
+          <p role="status" className="am-ops-floor-empty">{floorPlan.available ? "저장된 룸 배치도가 없습니다." : floorPlan.unavailableMessage}</p>
         ) : (
-          <div className="site-floor-workspace-canvas">
+          <div className="am-ops-floor site-floor-workspace-canvas">
             <FloorPlanViewport key={room.id} name={room.name}>
               <FloorPlanCanvas name={room.name} gridSize={room.gridSize}
                 data-mobile-cards="true"
@@ -312,39 +326,39 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
                       <button type="button" className="site-order-table-card-select" disabled={disabled}
                         aria-label={`${point.label} 개별 선택`} aria-pressed={selected} onClick={() => selectSingle(point.id)} />
                       <div className="site-order-table-card-choice">
-                        <Checkbox shape="circle" aria-label={`${point.label} 선택`} checked={checked} disabled={disabled}
-                          onCheckedChange={value => checkPoint(point.id, value === true)} />
-                        {groupNumber && <span className="site-action-row type-caption"><Link2 size={16} aria-hidden="true" /> 결합 {groupNumber}</span>}
+                        <AmCheck label={`${point.label} 선택`} checked={checked} disabled={disabled}
+                          onChange={value => checkPoint(point.id, value)} />
+                        {groupNumber && <span className="am-ops-group-tag"><Link2 size={14} aria-hidden="true" /> 결합 {groupNumber}</span>}
                       </div>
                       {representative ? (
                         <>
-                          <div className="site-floor-object-summary type-caption">
+                          <div className="site-floor-object-summary">
                             <OrderCardSummary pointLabel={label} order={representative} records={pointRecords} fields={fields} now={now} />
                           </div>
-                          <div className="site-action-row site-order-table-card-actions" data-wrap="nowrap">
+                          <div className="am-ops-actions site-order-table-card-actions">
                             {printable.length > 0 && (
-                              <Button variant="ghost" size="icon" iconSize="compact" aria-label={`${point.label} 청구서 인쇄`}
-                                title="청구서 인쇄" onClick={() => onPrint(printable)}><PrinterFill aria-hidden="true" /></Button>
+                              <button type="button" className="am-ops-iconbtn" aria-label={`${point.label} 청구서 인쇄`}
+                                title="청구서 인쇄" onClick={() => onPrint(printable)}><PrinterFill aria-hidden="true" /></button>
                             )}
                             {canPayCombined && (
-                              <Button variant="outline" size="compact" disabled={pending}
+                              <button type="button" className={btn("primary")} disabled={pending}
                                 onClick={event => openSettlement({ action: "pay", groupId: group.id, tableIds: group.tableIds,
                                   tableLabels: group.tableIds.map(tableLabel), orderIds: combined.map(order => order.id),
-                                  total: combined.reduce((sum, order) => sum + order.totalAmount, 0) }, event.currentTarget)}>결제하기</Button>
+                                  total: combined.reduce((sum, order) => sum + order.totalAmount, 0) }, event.currentTarget)}>결제하기</button>
                             )}
                             {showPayment && (
-                              <Button variant="outline" size="compact" disabled={!payable}
+                              <button type="button" className={btn("primary")} disabled={!payable}
                                 title={!payable ? "상세 화면에서 결제할 주문을 선택해 주세요." : undefined}
-                                onClick={event => { if (payable) openOperation("payment", payable, point, event.currentTarget); }}>결제하기</Button>
+                                onClick={event => { if (payable) openOperation("payment", payable, point, event.currentTarget); }}>결제하기</button>
                             )}
-                            {showRefund && <Button variant="outline" size="compact" disabled title="환불취소 연동 준비 중">환불취소</Button>}
-                            <Button variant="outline" size="compact" onClick={event => openDetail(point, event.currentTarget)}>열기</Button>
+                            {showRefund && <button type="button" className={btn()} disabled title="환불취소 연동 준비 중">환불취소</button>}
+                            <button type="button" className={btn()} onClick={event => openDetail(point, event.currentTarget)}>상세·처리</button>
                           </div>
                         </>
                       ) : <>
-                        <strong className="type-label site-order-table-card-empty">{label}</strong>
-                        {group && <div className="site-action-row site-order-table-card-actions">
-                          <Button variant="outline" size="compact" onClick={event => openDetail(point, event.currentTarget)}>열기</Button>
+                        <strong className="am-ops-ocard-head site-order-table-card-empty"><b>{label}</b></strong>
+                        {group && <div className="am-ops-actions site-order-table-card-actions">
+                          <button type="button" className={btn()} onClick={event => openDetail(point, event.currentTarget)}>상세·처리</button>
                         </div>}
                       </>}
                     </FloorPlanObject>
@@ -356,36 +370,54 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
         )}
       </div>
       {view === "map" && (
-        <div className="site-floor-workspace-footer">
-          <div className="site-action-row" data-distribution="center">
-            <Button variant="outline" size="compact" disabled={!manualTarget || pending}
-              onClick={event => { if (manualTarget) openManualOrder(manualTarget, event.currentTarget); }}>
-              수동 주문 추가
-            </Button>
-            <Button variant="outline-danger" size="compact" disabled={!moveTarget || pending}
-              onClick={event => { if (moveTarget) openMoveOrder(moveTarget, event.currentTarget); }}>주문(테이블) 이동</Button>
-            <Button variant="destructive" size="compact" disabled={!cancelOrder} data-order-table-cancel
-              title={!cancelOrder ? "조리전 상태의 미결제 주문 한 건을 선택해 주세요." : undefined}
-              onClick={event => {
-                if (!cancelOrder) return;
-                const point = pointsById.get(cancelOrder.tableId);
-                if (point) openOperation("cancel", cancelOrder, point, event.currentTarget);
-              }}>주문 취소</Button>
-            <Button variant="outline" size="compact" disabled={!canPrintSelection}
-              title={!canPrintSelection ? "조리가 시작된 주문만 인쇄할 수 있습니다." : undefined}
-              onClick={() => onPrint(selectedOrders)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</Button>
-            <SettlementButtons disabled={pending} intent={settlementIntent(selectedPointIds)} open={openSettlement} />
-          </div>
+        <div className="am-ops-footbar">
+          <button type="button" className={btn()} disabled={!manualTarget || pending}
+            onClick={event => { if (manualTarget) openManualOrder(manualTarget, event.currentTarget); }}>
+            수동 주문 추가
+          </button>
+          <button type="button" className={btn()} disabled={!canPrintSelection}
+            title={!canPrintSelection ? "조리가 시작된 주문만 인쇄할 수 있습니다." : undefined}
+            onClick={() => onPrint(selectedOrders)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
+          <button type="button" className={btn()} disabled={!moveTarget || pending}
+            onClick={event => { if (moveTarget) openMoveOrder(moveTarget, event.currentTarget); }}>주문(테이블) 이동</button>
+          <button type="button" className={btn("danger")} disabled={!cancelOrder} data-order-table-cancel
+            title={!cancelOrder ? "조리전 상태의 미결제 주문 한 건을 선택해 주세요." : undefined}
+            onClick={event => {
+              if (!cancelOrder) return;
+              const point = pointsById.get(cancelOrder.tableId);
+              if (point) openOperation("cancel", cancelOrder, point, event.currentTarget);
+            }}>주문 취소</button>
+          <SettlementButtons disabled={pending} intent={settlementIntent(selectedPointIds)} open={openSettlement} />
         </div>
       )}
-    </ContentPanel>
+    </section>
+  );
+
+  const work = (
+    <div className="am-ops-work" data-panel={Boolean(detail && wide)}>
+      <div className="am-ops-page">
+        {shell}
+        {view === "map" && unplaced.length > 0 && (
+          <AmOpsCard title="배치되지 않은 주문 내역">
+            <div className="am-ops-actions">
+              {unplaced.map(([id, pointOrders]) => (
+                <button key={id} type="button" className={btn()} onClick={event => openDetail({ id, label: pointOrders[0].pointLabel }, event.currentTarget)}>
+                  {pointOrders[0].pointLabel} · {pointOrders.length}건
+                </button>
+              ))}
+            </div>
+          </AmOpsCard>
+        )}
+      </div>
+      {detail && wide ? <AmOpsSidePanel title={detailTitle} onClose={() => setDetail(undefined)}>{detailBody}</AmOpsSidePanel> : null}
+    </div>
   );
 
   return (
-    <section className="site-stack-copy" aria-label="주문 테이블·리스트 보기">
+    <section className="am-ops-page" aria-label="주문 테이블·리스트 보기">
       <ActionFeedbackToast message={feedback?.message} tone="success" eventKey={feedback} />
       {room && floorPlan.available ? (
-        <RoomTabs label="주문 내역 룸" rooms={floor.rooms} includeAll={view === "list"} value={view === "list" ? activeListRoom : room.id} onValueChange={id => {
+        <AmRoomTabs label="주문 내역 룸" rooms={floor.rooms} includeAll={view === "list"} value={view === "list" ? activeListRoom : room.id} onValueChange={id => {
           if (view === "list") {
             setListRoomId(id);
             return;
@@ -393,37 +425,14 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
           setRoomId(id);
           setSelection(undefined);
         }}>
-          {shell}
-        </RoomTabs>
-      ) : shell}
-      {view === "map" && unplaced.length > 0 && (
-        <ContentPanel aria-label="배치되지 않은 주문 내역">
-          <h3 className="type-content-title">배치되지 않은 주문 내역</h3>
-          <div className="site-action-row">
-            {unplaced.map(([id, pointOrders]) => (
-              <Button key={id} variant="outline" onClick={event => openDetail({ id, label: pointOrders[0].pointLabel }, event.currentTarget)}>
-                {pointOrders[0].pointLabel} · {pointOrders.length}건
-              </Button>
-            ))}
-          </div>
-        </ContentPanel>
-      )}
-      <Dialog open={detail !== undefined} onOpenChange={open => { if (!open) setDetail(undefined); }}>
-        <DialogContent scrollable data-order-point-detail className="print:hidden" aria-describedby={undefined} onCloseAutoFocus={restoreFocus}>
-          {detail && <OrderPointDetail key={detail.groupId ?? detail.id} pointLabel={detail.label} menuSiteId={menuSiteId}
-            group={detailGroup}
-            groupTableLabels={detailGroup?.tableIds.map(tableLabel)}
-            settlementAction={settlementAction}
-            onGroupPaid={result => { setDetail(undefined); setSelection(undefined); setFeedback(result); }}
-            openOtherOrders={detailGroup && activeOrders.some(order => order.tableId === detail.id && !order.settlementGroupId)
-              ? () => setDetail({ id: detail.id, label: detail.label }) : undefined}
-            orders={detail.groupId ? activeOrders.filter(order => order.settlementGroupId === detail.groupId)
-              : detail.orderId ? orders.filter(order => order.id === detail.orderId)
-                : activeOrders.filter(order => order.tableId === detail.id && !order.settlementGroupId)}
-            permissions={permissions} onPrint={onPrint} mutateAction={mutateAction}
-            alimtalkAction={alimtalkAction} autoCheckAlimtalk={view !== "list"} />}
-        </DialogContent>
-      </Dialog>
+          {tools}
+          {work}
+        </AmRoomTabs>
+      ) : <>{tools}{work}</>}
+      <AmDialog open={detail !== undefined && !wide} onOpenChange={open => { if (!open) setDetail(undefined); }}
+        title={detailTitle} size="lg" onCloseAutoFocus={restoreFocus}>
+        {!wide ? detailBody : null}
+      </AmDialog>
       {settlement && settlementAction && <OrderSettlementDialog intent={settlement} menuSiteId={menuSiteId}
         mutateAction={settlementAction} close={() => setSettlement(undefined)} onCloseAutoFocus={restoreFocus}
         onSuccess={result => { setSettlement(undefined); setSelection(undefined); setFeedback(result); }} />}

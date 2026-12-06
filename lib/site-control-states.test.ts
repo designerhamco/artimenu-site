@@ -345,9 +345,11 @@ test("룸 탭은 연결형 작업 패널과 고정 추가 행동을 공유한다
   for (const file of [
     "components/mypage/OperationsHistoryViews.tsx",
     "components/mypage/floor-plan/FloorPlanEditor.tsx",
-    "app/mypage/menus/[menuId]/orders/OrderTableWorkspace.tsx",
     "app/mypage/menus/[menuId]/kitchen/KitchenDashboard.tsx",
   ]) assert.match(read(file), /<RoomTabs\b/);
+  // Renewal B (2026-12-06, OpsSubB): the order workspace uses the renewal room selector with the same tab semantics.
+  assert.match(read("app/mypage/menus/[menuId]/orders/OrderTableWorkspace.tsx"), /<AmRoomTabs\b/);
+  assert.match(read("components/renewal/AmOpsWork.tsx"), /role="tablist"[\s\S]*role="tab"[\s\S]*role="tabpanel"/);
 });
 
 test("category capsules and room add actions keep their shared roles", async () => {
