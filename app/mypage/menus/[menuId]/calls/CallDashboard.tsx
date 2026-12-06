@@ -1,11 +1,15 @@
 "use client";
 
 import { ContentPanel } from "@/app/components/ui/content-panel";
+import { amButtonClass, AmNotice } from "@/components/renewal";
+import { AmOpsCard, AmOpsChip, AmOpsEmpty } from "@/components/renewal/AmOps";
+import { AmOpsBar, AmOpsCounts, AmOpsSpacer, AmRoomTabs } from "@/components/renewal/AmOpsWork";
+import { Search } from "@/app/components/ui/site-icon";
+import { readableFloorDocument } from "@/lib/menu-floor-plan";
+import { getHistoryPlacements } from "@/lib/operations-history";
 import OperationsHistoryTable from "@/components/mypage/OperationsHistoryTable";
 import OperationsHistoryViews from "@/components/mypage/OperationsHistoryViews";
 import type { OperationsFloorPlan } from "@/lib/operations-history";
-import { SearchField } from "@/app/components/ui/search-field";
-import { RefreshButton } from "@/app/components/ui/refresh-button";
 import { useRouter } from "next/navigation";
 import {
   useActionState,
@@ -19,14 +23,12 @@ import {
 import OperationalArrivalAlert from "@/components/mypage/OperationalArrivalAlert";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import { shouldRefreshArrivalDashboard } from "@/lib/dashboard-arrival-alerts";
-import { formatKoreanDateTime } from "@/lib/korean-date-time";
+import { formatElapsedMinutes, formatKoreanDateTime } from "@/lib/korean-date-time";
 import type { CallDashboardPageData } from "@/lib/server/call-management-service";
 import type { OperationRecordSources, OperationArrivalGroup } from "@/lib/all-menu-operations";
 
 import { initialCallManagementActionState } from "./action-state";
 import { mutateCallAction } from "./actions";
-import { Badge } from "@/app/components/ui/badge";
-import type { SiteChipTone } from "@/lib/site-chip";
 
 const STATUS_LABELS: Record<string, string> = {
   pending: "미처리",
@@ -35,12 +37,12 @@ const STATUS_LABELS: Record<string, string> = {
   cancelled: "손님 취소",
 };
 
-/** Sheet ⑦: waiting calls carry the attention dot, answered ones green, a confirmed one black, cancelled gray. */
-const STATUS_TONES: Record<string, SiteChipTone> = {
-  pending: "pending",
-  acknowledged: "trial",
-  completed: "paid",
-  cancelled: "ended",
+/** Renewal B (OpsSubB frame 08): waiting = accent, confirmed = info, done = success, cancelled = neutral. */
+const STATUS_TONES: Record<string, "accent" | "info" | "success" | "neutral"> = {
+  pending: "accent",
+  acknowledged: "info",
+  completed: "success",
+  cancelled: "neutral",
 };
 
 function getKoreanDateKey(value: string) {
@@ -79,6 +81,25 @@ export default function CallDashboard({
   const [statusFilter, setStatusFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("");
   const [handlerFilter, setHandlerFilter] = useState("");
+  const [roomId, setRoomId] = useState("all");
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const first = window.setTimeout(tick, 0);
+    const timer = window.setInterval(tick, 30_000);
+    return () => { window.clearTimeout(first); window.clearInterval(timer); };
+  }, []);
+  const rooms = floorPlan?.available && !recordSources ? floorPlan.document.rooms : [];
+  const pointRooms = useMemo(() => {
+    const map = new Map<string, string>();
+    if (!floorPlan?.available) return map;
+    for (const membership of floorPlan.document.memberships ?? []) map.set(membership.pointId, membership.roomId);
+    for (const placement of getHistoryPlacements({ ...floorPlan, document: readableFloorDocument(floorPlan.document) })) map.set(placement.pointId, placement.roomId);
+    return map;
+  }, [floorPlan]);
+  const inRoom = (call: { tableId: string }) => roomId === "all" || pointRooms.get(call.tableId) === roomId;
+  const roomCalls = calls.filter(inRoom);
+  const waiting = roomCalls.filter(call => call.status === "pending" || call.status === "acknowledged");
   const unresolvedCount = calls.filter(
     (call) => call.status === "pending" || call.status === "acknowledged",
   ).length;
@@ -101,6 +122,7 @@ export default function CallDashboard({
   const filteredCalls = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase("ko-KR");
     return calls.filter((call) => {
+      if (!inRoom(call)) return false;
       if (
         statusFilter === "unresolved" &&
         call.status !== "pending" &&
@@ -130,7 +152,8 @@ export default function CallDashboard({
         value.toLocaleLowerCase("ko-KR").includes(normalizedQuery),
       );
     });
-  }, [calls, dateFilter, handlerFilter, query, statusFilter, recordSources]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- inRoom reads roomId and pointRooms, listed here.
+  }, [calls, dateFilter, handlerFilter, query, statusFilter, recordSources, roomId, pointRooms]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -155,17 +178,17 @@ export default function CallDashboard({
         <input type="hidden" name="nextStatus" value={call.nextStatus} />
         <button
           disabled={pending}
-          className="site-button site-button-primary site-button-compact"
+          className={amButtonClass({ variant: call.nextStatus === "completed" ? undefined : "primary", size: "sm" })}
         >
           {call.nextStatus === "completed" ? "처리 완료" : "호출 확인"}
         </button>
       </form>
     ) : (
-      <span className="type-body-sm site-copy-muted">처리 종료</span>
+      <span className="am-ops-muted">처리 종료</span>
     );
   }
   return (
-    <div className="site-stack-group">
+    <div className="am-ops-page">
       <OperationalArrivalAlert
         menuSiteId={menuSiteId}
         arrivalGroups={arrivalGroups}
@@ -180,74 +203,67 @@ export default function CallDashboard({
         tone={state.status === "success" ? "success" : "error"}
         eventKey={state}
       />
-      <ContentPanel>
-        <div className="site-content-heading-row">
-          <div className="site-stack-title">
-            <p className="type-label">
-              처리할 호출 {unresolvedCount.toLocaleString("ko-KR")}건 · 최근
-              이력 {calls.length.toLocaleString("ko-KR")}건
-            </p>
-          </div>
-          <RefreshButton
-            loading={refreshing}
-            onClick={() => refresh(() => router.refresh())}
-          />
-        </div>
-        <div className="site-form-row" data-field-density="compact">
-          <div className="site-field-stack">
-            <label htmlFor={queryId} className="type-label">호출 내역 검색</label>
-            <SearchField id={queryId} label="호출 내역 검색" value={query} onValueChange={setQuery} placeholder="테이블·요청·처리자 검색" />
-          </div>
-          <label className="site-field-stack">
-            <span className="type-label">상태</span>
-            <select
-              value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
-              className="site-field w-full"
-            >
-              <option value="unresolved">미처리만</option>
-              <option value="all">전체 상태</option>
-              <option value="pending">접수 대기</option>
-              <option value="acknowledged">확인됨</option>
-              <option value="completed">처리 완료</option>
-              <option value="cancelled">손님 취소</option>
-            </select>
-          </label>
-          <label className="site-field-stack">
-            <span className="type-label">호출 날짜</span>
-            <input
-              type="date"
-              value={dateFilter}
-              onChange={(event) => setDateFilter(event.target.value)}
-              className="site-field w-full"
-            />
-          </label>
-          <label className="site-field-stack">
-            <span className="type-label">처리자</span>
-            <select
-              value={handlerFilter}
-              onChange={(event) => setHandlerFilter(event.target.value)}
-              className="site-field w-full"
-            >
-              <option value="">모든 처리자</option>
-              {handlerOptions.map((handler) => (
-                <option key={handler} value={handler}>
-                  {handler}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      </ContentPanel>
       {state.status === "error" && state.message ? (
-        <ContentPanel as="aside" surface="notice" density="compact">
-          <p role="alert" className="type-body-sm">
-            {state.message}
-          </p>
-        </ContentPanel>
+        <AmNotice tone="error" role="alert">{state.message}</AmNotice>
       ) : null}
+      <AmRoomTabs label="호출 룸" rooms={rooms} includeAll value={roomId} onValueChange={setRoomId}>
+      <div className="am-ops-page">
+      <AmOpsBar label="현재 호출 요약">
+        <AmOpsCounts items={[
+          { label: "미처리", value: roomCalls.filter(call => call.status === "pending").length.toLocaleString("ko-KR"), accent: roomCalls.some(call => call.status === "pending") },
+          { label: "확인됨", value: roomCalls.filter(call => call.status === "acknowledged").length.toLocaleString("ko-KR") },
+          { label: "처리할 호출 전체", value: unresolvedCount.toLocaleString("ko-KR") },
+        ]} />
+        <AmOpsSpacer />
+        <button type="button" className={amButtonClass({ size: "sm" })} disabled={refreshing} aria-busy={refreshing}
+          onClick={() => refresh(() => router.refresh())}>{refreshing ? "새로고침 중" : "새로고침"}</button>
+      </AmOpsBar>
+      {waiting.length ? (
+        <div className="am-ops-callgrid" aria-label="처리할 호출">
+          {waiting.map(call => {
+            const elapsed = formatElapsedMinutes(call.createdAt, now);
+            return (
+              <article key={call.id} className="am-ops-call" data-new={call.status === "pending" || undefined} aria-label={`${call.tableLabel} 호출 #${call.callNumber}`}>
+                <div className="am-ops-call-head">
+                  <b>{call.tableLabel}</b>
+                  <AmOpsChip tone={STATUS_TONES[call.status]}>{STATUS_LABELS[call.status] ?? call.status}{call.status === "acknowledged" && call.acknowledgedByLabel ? ` · ${call.acknowledgedByLabel}` : ""}</AmOpsChip>
+                  <AmOpsSpacer />
+                  {elapsed ? <span className="am-ops-elapsed">{elapsed}</span> : null}
+                </div>
+                {recordSources ? <span className="am-ops-muted">{recordSources[call.id]?.menuSiteName ?? "확인 불가"}</span> : null}
+                <p className="am-ops-call-req">{call.requestLabel}</p>
+                {callAction(call)}
+              </article>
+            );
+          })}
+        </div>
+      ) : <section className="am-ops-card"><AmOpsEmpty>처리할 호출이 없어요.</AmOpsEmpty></section>}
+      <AmOpsCard flush title="호출 내역" meta={`최근 ${calls.length.toLocaleString("ko-KR")}건`} tools={
+        <div className="am-ops-actions">
+          <label className="am-ops-search" htmlFor={queryId}>
+            <Search aria-hidden="true" />
+            <span className="sr-only">호출 내역 검색</span>
+            <input id={queryId} type="search" className="am-input" value={query} onChange={event => setQuery(event.target.value)} placeholder="테이블·요청·처리자 검색" />
+          </label>
+          <select aria-label="상태" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="am-select">
+            <option value="unresolved">미처리만</option>
+            <option value="all">전체 상태</option>
+            <option value="pending">접수 대기</option>
+            <option value="acknowledged">확인됨</option>
+            <option value="completed">처리 완료</option>
+            <option value="cancelled">손님 취소</option>
+          </select>
+          <input aria-label="호출 날짜" type="date" value={dateFilter} onChange={(event) => setDateFilter(event.target.value)} className="am-input am-ops-date-input" />
+          <select aria-label="처리자" value={handlerFilter} onChange={(event) => setHandlerFilter(event.target.value)} className="am-select">
+            <option value="">모든 처리자</option>
+            {handlerOptions.map((handler) => (
+              <option key={handler} value={handler}>{handler}</option>
+            ))}
+          </select>
+        </div>
+      }>
       <OperationsHistoryViews
-        listOnly={Boolean(recordSources)}
+        listOnly
         noun="호출"
         floorPlan={floorPlan}
         records={filteredCalls.map((call) => ({
@@ -261,25 +277,25 @@ export default function CallDashboard({
             call.status === "pending" || call.status === "acknowledged",
         }))}
         renderList={(open) => <OperationsHistoryTable noun="호출" floorPlan={floorPlan} records={filteredCalls} recordSources={recordSources} includeEmptyPoints={!recordSources} rowState={call => call.status === "pending" ? "attention" : call.status === "completed" || call.status === "cancelled" ? "done" : undefined} renderRecord={call => <>
-                      <td>#{call.callNumber}</td>
+                      <td data-nowrap><b>#{call.callNumber}</b></td>
                       <td>{call.requestLabel}</td>
-                      <td>
+                      <td data-nowrap>
                         <span data-operation-time="">{formatKoreanDateTime(call.createdAt)}</span>
                       </td>
                       <td>
-                        <div className="site-stack-copy">
-                          <Badge tone={STATUS_TONES[call.status]}>
+                        <div className="am-ops-cellstack">
+                          <AmOpsChip tone={STATUS_TONES[call.status]}>
                             {STATUS_LABELS[call.status] ?? call.status}
-                          </Badge>
-                          {call.completedByLabel ?? call.acknowledgedByLabel}
+                          </AmOpsChip>
+                          {(call.completedByLabel ?? call.acknowledgedByLabel) ? <span className="am-ops-muted">{(call.completedByLabel ?? call.acknowledgedByLabel)}</span> : null}
                         </div>
                       </td>
                       <td>
-                        <div className="site-action-row">
+                        <div className="am-ops-actions">
                           {callAction(call)}
                           <button
                             type="button"
-                            className="site-button site-button-outline site-button-compact"
+                            className={amButtonClass({ size: "sm" })}
                             onClick={() => open(call.id)}
                             aria-label={`호출 #${call.callNumber} 상세`}
                           >
@@ -300,7 +316,7 @@ export default function CallDashboard({
                 >
                   <div className="site-content-heading-row">
                     <h3 className="type-content-title">{call.requestLabel}</h3>
-                    <Badge tone={STATUS_TONES[call.status]}>{STATUS_LABELS[call.status] ?? call.status}</Badge>
+                    <span className="am"><AmOpsChip tone={STATUS_TONES[call.status]}>{STATUS_LABELS[call.status] ?? call.status}</AmOpsChip></span>
                   </div>
                   {recordSources ? <p className="type-label break-words">{recordSources[call.id]?.menuSiteName ?? "확인 불가"}</p> : null}
                   <p className="type-body-sm">
@@ -332,6 +348,9 @@ export default function CallDashboard({
           </div>
         )}
       />
+      </AmOpsCard>
+      </div>
+      </AmRoomTabs>
     </div>
   );
 }

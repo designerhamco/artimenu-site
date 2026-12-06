@@ -1,24 +1,40 @@
+/* Renewal B (2026-12-06, OpsSubB frame 09): gray canvas, tool rows on it, the board in one white card. */
 .workspace {
+  display: grid;
+  gap: var(--ds-sp-3);
   min-width: 0;
-  border: 1px solid var(--ui-border-strong);
-  background: var(--ui-surface);
 }
 
-.viewBar, .toolbar, .mobileTools, .batchBar, .empty, .error {
-  padding: var(--site-space-block);
+.board, .listView {
+  min-width: 0;
+  border: var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-bg);
 }
 
-.viewBar, .toolbar, .mobileTools {
-  border-bottom: 1px solid var(--ui-border);
-}
-
-.batchBar {
-  border-top: 1px solid var(--ui-border-strong);
+.empty {
+  padding: var(--ds-sp-4);
 }
 
 .mobileTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-sp-2);
+}
+
+/* Phone stage switch: one row, equal segments. */
+.mobileTools > :global(.am-segment.am-ops-view) {
   display: grid;
-  gap: var(--site-space-copy);
+  grid-template-columns: none;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  flex: 1 1 100%;
+}
+
+.mobileTools > :global(.am-segment) > button {
+  justify-content: center;
+  white-space: nowrap;
 }
 
 .board, .columnBody {
@@ -34,10 +50,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: var(--site-space-copy);
-  min-height: var(--ui-control-height-header);
-  padding: var(--site-space-copy) var(--site-space-title-copy);
-  border-bottom: 1px solid var(--ui-border-strong);
+  gap: var(--ds-sp-2);
+  min-height: var(--ds-h-lg);
+  padding: 0 var(--ds-sp-4);
+  border-bottom: var(--ds-border);
 }
 
 .columnHeader > button {
@@ -51,58 +67,44 @@
 .stageName {
   display: flex;
   align-items: center;
-  gap: var(--site-space-detail);
+  gap: 6px;
+  margin: 0;
+  font-weight: var(--ds-fw-heavy);
   white-space: nowrap;
 }
 
 .stageDot {
   flex: none;
-  width: var(--site-space-title-copy);
+  width: 8px;
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--stage-ink);
 }
 
-:is(.column, .stageName)[data-stage="before"] { --stage-ink: var(--ui-state-negative); }
-:is(.column, .stageName)[data-stage="cooking"] { --stage-ink: var(--ui-state-attention); }
-:is(.column, .stageName)[data-stage="ready"] { --stage-ink: var(--ui-state-positive); }
+:is(.column, .stageName)[data-stage="before"] { --stage-ink: var(--ds-accent); }
+:is(.column, .stageName)[data-stage="cooking"] { --stage-ink: var(--ds-tint-info-ink); }
+:is(.column, .stageName)[data-stage="ready"] { --stage-ink: var(--ds-tint-success-ink); }
 
 .column[data-drop-target="true"] .orderArea {
-  background: var(--ui-info-surface);
+  background: var(--ds-tint-info);
 }
 
 .orderArea {
   container-type: inline-size;
   min-width: 0;
-  padding: var(--site-space-block) var(--site-space-title-copy);
+  padding: var(--ds-sp-3);
+  background: var(--ds-bg-2);
 }
 
 .orderGrid {
   display: grid;
   align-items: start;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--site-space-copy);
+  gap: var(--ds-sp-3);
 }
 
 .orderGrid [data-kitchen-draggable="true"] {
   cursor: grab;
-}
-
-/* Sheet ⑦ (2026-12-05): a late order (15 min+) gets an orange edge and elapsed time; a finished one sits on the gray face. */
-.orderGrid [data-kitchen-late="true"] {
-  border-color: var(--ui-state-attention);
-  box-shadow: inset 0 0 0 1px var(--ui-state-attention);
-}
-
-.orderGrid [data-kitchen-late="true"] [data-kitchen-elapsed] {
-  /* Darker than the #ff4600 edge so 14px text keeps 4.5:1 on white. */
-  color: #c23800;
-  font-weight: var(--font-weight-semibold);
-}
-
-.orderGrid [data-kitchen-stage="ready"] {
-  border-color: var(--ui-surface-muted);
-  background: var(--ui-surface-muted);
 }
 
 .listView {
@@ -114,14 +116,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--site-space-detail);
+  gap: 4px;
   flex: none;
 }
 
 .progress {
   min-width: 0;
-  padding: var(--site-space-title-copy);
-  background: var(--ui-surface-soft);
+  padding: var(--ds-sp-4);
+  border-left: var(--ds-border);
+  background: var(--ds-bg);
 }
 
 .progressTable[role="table"] {
@@ -136,8 +139,8 @@
 }
 
 .progressHeader {
-  padding-bottom: var(--site-space-detail);
-  border-bottom: 1px solid var(--ui-border);
+  padding-bottom: 6px;
+  border-bottom: var(--ds-border);
 }
 
 .progressRow > :not(:first-child) {
@@ -194,14 +197,15 @@
   }
 
   .column + .column {
-    border-inline-start: 1px dotted var(--ui-border-strong);
+    border-inline-start: var(--ds-border);
   }
 
   .columnBody[data-progress="true"] {
     grid-template-columns: minmax(0, 1fr) minmax(8.75rem, 38%);
   }
 
-  @container (min-width: 16.5rem) {
+  /* Two cards side by side only when each card keeps about 15rem (number, table and elapsed on one line). */
+  @container (min-width: 31rem) {
     .orderGrid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }

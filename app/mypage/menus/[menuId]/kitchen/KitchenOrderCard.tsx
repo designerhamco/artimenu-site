@@ -1,15 +1,14 @@
 "use client";
 
-import { Button } from "@/app/components/ui/button";
-import { Checkbox } from "@/app/components/ui/checkbox";
-import { ContentPanel } from "@/app/components/ui/content-panel";
-import { PrinterFill } from "@/app/components/ui/site-icon";
+import { Clock, PrinterFill } from "@/app/components/ui/site-icon";
+import { amButtonClass } from "@/components/renewal";
+import { AmCheck, AmOpsSpacer } from "@/components/renewal/AmOpsWork";
 import { formatKoreanDateTime } from "@/lib/korean-date-time";
 import { canChangeKitchenStage, getKitchenOptionLabels, getKitchenStage, kitchenMenuKey, KITCHEN_ACTION_LABELS, type KitchenOrder, type KitchenStageAction } from "@/lib/kitchen-order";
 import { KitchenItemFlag } from "./KitchenFlag";
 
-// Sheet ⑦ (2026-12-05): moving an order forward is the black primary action; going back is an outline action.
-export const kitchenActionVariants = { return: "outline", start: "default", finish: "default" } as const;
+// Renewal B (OpsSubB frame 09): moving an order forward is the black primary action; going back is an outline action.
+export const kitchenActionVariants = { return: "outline", start: "primary", finish: "primary" } as const;
 /** An order still waiting or cooking this long is shown as late (orange). */
 export const KITCHEN_LATE_MINUTES = 15;
 
@@ -47,27 +46,27 @@ export function KitchenOrderElapsed({ order, now }: { order: KitchenOrder; now: 
 export function KitchenOrderPrint({ order, print }: { order: KitchenOrder; print: (order: KitchenOrder) => void }) {
   if (getKitchenStage(order.status) === "before") return null;
   return (
-    <Button type="button" variant="ghost" size="icon" iconSize="compact" aria-label={`주문 #${order.orderNumber} 청구서 인쇄`}
-      title="청구서 인쇄" onClick={() => print(order)}><PrinterFill /></Button>
+    <button type="button" className="am-ops-iconbtn" aria-label={`주문 #${order.orderNumber} 청구서 인쇄`}
+      title="청구서 인쇄" onClick={() => print(order)}><PrinterFill aria-hidden="true" /></button>
   );
 }
 
 export function KitchenOrderActions({ order, canManage, busy, move, size = "compact" }: Pick<KitchenOrderControls, "order" | "canManage" | "busy" | "move"> & { size?: "compact" | "lg" }) {
   const stage = getKitchenStage(order.status);
-  if (stage === "ready") return <p className="type-label text-center">{order.status === "served" ? "픽업·서빙 완료" : "픽업·서빙 대기"}</p>;
+  if (stage === "ready") return <span className="am-ops-kstate">{order.status === "served" ? "픽업·서빙 완료" : "픽업·서빙 대기"}</span>;
   if (!canManage) return null;
   const canFinish = canChangeKitchenStage(order, "finish");
   return (
-    <div className="site-action-row" data-distribution="center">
+    <span className="am-ops-actions" data-size={size}>
       {stage === "before" ? (
-        <Button size={size} variant={kitchenActionVariants.start} disabled={busy} onClick={() => move("start")}>{KITCHEN_ACTION_LABELS.start}</Button>
+        <button type="button" className={amButtonClass({ variant: "primary", size: "sm" })} disabled={busy} onClick={() => move("start")}>{KITCHEN_ACTION_LABELS.start}</button>
       ) : (
         <>
-          <Button size={size} variant={kitchenActionVariants.finish} disabled={busy || !canFinish} onClick={() => move("finish")}>{KITCHEN_ACTION_LABELS.finish}</Button>
-          {!canFinish && <Button size={size} variant={kitchenActionVariants.return} disabled={busy || !canChangeKitchenStage(order, "return")} onClick={() => move("return")}>{KITCHEN_ACTION_LABELS.return}</Button>}
+          {!canFinish && <button type="button" className={amButtonClass({ size: "sm" })} disabled={busy || !canChangeKitchenStage(order, "return")} onClick={() => move("return")}>{KITCHEN_ACTION_LABELS.return}</button>}
+          <button type="button" className={amButtonClass({ variant: "primary", size: "sm" })} disabled={busy || !canFinish} onClick={() => move("finish")}>{KITCHEN_ACTION_LABELS.finish}</button>
         </>
       )}
-    </div>
+    </span>
   );
 }
 
@@ -87,7 +86,7 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
   const elapsed = kitchenElapsedMinutes(order, now);
   const late = elapsed !== null && elapsed >= KITCHEN_LATE_MINUTES;
   return (
-    <ContentPanel as="article" aria-label={`주문 #${order.orderNumber}`} density="compact" layout="card" draggable={draggable}
+    <article aria-label={`주문 #${order.orderNumber}`} className="am-ops-kcard" draggable={draggable}
       data-kitchen-order={order.id} data-kitchen-draggable={draggable || undefined} data-kitchen-stage={stage} data-kitchen-late={late || undefined}
       onDragStart={event => {
         if (!draggable) return;
@@ -96,52 +95,39 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
         onDrag(order.id);
       }}
       onDragEnd={onDragEnd}>
-      <div className="site-stack-block">
-        <div className="site-stack-copy">
-          <div className="site-action-row" data-distribution="between">
-            <div className="site-action-row">
-              <label className="site-action-row" data-wrap="nowrap">
-                <Checkbox shape="circle" aria-label={`주문 #${order.orderNumber} 선택`} checked={selected} disabled={busy || (!selected && selectionFull)}
-                  onCheckedChange={value => select(value === true)} />
-                <strong className="type-subsection-title tabular-nums">#{order.orderNumber}</strong>
-              </label>
-              <KitchenOrderPrint order={order} print={print} />
-            </div>
-            <p className="type-caption break-words">{[roomName, order.tableLabel].filter(Boolean).join(" · ")}</p>
-          </div>
-          <dl className="site-stack-detail type-caption">
-            <div className="site-action-row" data-distribution="between">
-              <dt className="whitespace-nowrap">주문시각</dt><dd><KitchenOrderClock createdAt={order.createdAt} /></dd>
-            </div>
-            <div className="site-action-row" data-distribution="between">
-              <dt className="whitespace-nowrap">경과시간</dt><dd data-kitchen-elapsed=""><KitchenOrderElapsed order={order} now={now} /></dd>
-            </div>
-          </dl>
-        </div>
-        <div className="site-content-divider site-stack-copy">
-          <p className="type-label">주문내역 ({order.items.length})</p>
-          <ul className="site-stack-copy">
-            {order.items.map((item, index) => {
-              if (menuFilter && !menuFilter.has(kitchenMenuKey(item))) return null;
-              const options = getKitchenOptionLabels(item.options);
-              return (
-                <li key={item.id} className="site-item-divider">
-                  <div className="site-action-row" data-wrap="nowrap" data-distribution="between">
-                    <div className="site-stack-detail min-w-0">
-                      <p className="type-label break-words">{menuFilter ? `${index + 1}) ` : null}{item.name}{item.priceNote ? ` (${item.priceNote})` : ""} × {item.quantity}</p>
-                      {options.price && <p className="type-caption site-copy-muted break-words">가격옵션 · {options.price}</p>}
-                      {options.product && <p className="type-caption site-copy-muted break-words">상품옵션 · {options.product}</p>}
-                    </div>
-                    {stage !== "before" && <KitchenItemFlag name={item.name} done={item.done} busy={busy}
-                      change={canManage && stage === "cooking" ? done => check(item.id, done) : undefined} />}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        <KitchenOrderActions {...controls} size="lg" />
+      <div className="am-ops-kcard-head">
+        <AmCheck label={`주문 #${order.orderNumber} 선택`} checked={selected} disabled={busy || (!selected && selectionFull)} onChange={select} />
+        <b className="am-ops-kcard-no">#{order.orderNumber}</b>
+        <span className="am-ops-kcard-table">{[roomName, order.tableLabel].filter(Boolean).join(" · ")}</span>
+        <AmOpsSpacer />
+        <span className="am-ops-elapsed" data-late={late || undefined} data-kitchen-elapsed="" title="경과시간">
+          <Clock aria-hidden="true" /><span className="sr-only">경과시간 </span><KitchenOrderElapsed order={order} now={now} />
+        </span>
       </div>
-    </ContentPanel>
+      <ul className="am-ops-kitems" aria-label={`주문내역 (${order.items.length})`}>
+        {order.items.map((item, index) => {
+          if (menuFilter && !menuFilter.has(kitchenMenuKey(item))) return null;
+          const options = getKitchenOptionLabels(item.options);
+          return (
+            <li key={item.id} data-done={item.done || undefined}>
+              <span className="am-ops-kitem-copy">
+                <span>{menuFilter ? `${index + 1}) ` : null}{item.name}{item.priceNote ? ` (${item.priceNote})` : ""}</span>
+                {options.price && <em>가격옵션 · {options.price}</em>}
+                {options.product && <em>상품옵션 · {options.product}</em>}
+              </span>
+              <b>×{item.quantity}</b>
+              {stage !== "before" && <KitchenItemFlag name={item.name} done={item.done} busy={busy}
+                change={canManage && stage === "cooking" ? done => check(item.id, done) : undefined} />}
+            </li>
+          );
+        })}
+      </ul>
+      <div className="am-ops-kcard-foot">
+        <span className="am-ops-muted">주문시각 <KitchenOrderClock createdAt={order.createdAt} /></span>
+        <AmOpsSpacer />
+        <KitchenOrderPrint order={order} print={print} />
+        <KitchenOrderActions {...controls} />
+      </div>
+    </article>
   );
 }
