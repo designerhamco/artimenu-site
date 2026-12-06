@@ -88,3 +88,23 @@
 .am .am-ops-srow-control > .am-ops-actions { flex-wrap: nowrap; }
 .am .am-ops-srow-control > .am-ops-actions > .am-select { width: auto; }
 @media (max-width: 639px) { .am .am-ops-srow-control > .am-ops-actions { flex-wrap: wrap; } .am .am-ops-srow-control > .am-ops-actions > .am-select { width: 100%; } }
+
+/* 조리완료 알림톡 (frame 13): rows beside the message bubble. */
+.am-ops-atk { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .am-ops-atk { grid-template-columns: minmax(0, 1fr) 260px; } .am-ops-atk-sample { border-left: var(--ds-border); } }
+.am-ops-atk-main { display: grid; min-width: 0; align-content: start; }
+.am-ops-atk-value { font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); overflow-wrap: anywhere; }
+.am-ops-atk-form { display: grid; gap: var(--ds-sp-4); min-width: 0; padding: var(--ds-sp-4); }
+.am-ops-atk-form .am-ops-atk-form { padding: 0; }
+.am-ops-atk-verify { border-top: var(--ds-border); }
+.am-ops-atk-verify > p { margin: 0; font-size: var(--ds-fs-13); }
+.am-ops-atk-fieldset { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.am-ops-fgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-sp-3); }
+@media (min-width: 640px) { .am-ops-fgrid[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .am-ops-fgrid[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.am-ops-atk-sample { display: grid; align-content: start; gap: 8px; padding: var(--ds-sp-4); background: var(--ds-bg-2); font-size: var(--ds-fs-12); }
+.am-ops-bubble { display: grid; gap: 6px; padding: 12px 14px; border-radius: 4px 14px 14px 14px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .06); }
+.am-ops-bubble > b { font-size: var(--ds-fs-13); }
+.am-ops-bubble > p { margin: 0; font-size: var(--ds-fs-13); line-height: 1.55; white-space: pre-line; }
+
+/* 테이블·키오스크: 보관 목록은 카드 안에 바로 놓는다 (공통 목록 패널의 겹친 테두리를 뺀다). */
+.am .am-ops-card-body > .site-content-panel { border: 0; border-radius: 0; box-shadow: none; background: transparent; }

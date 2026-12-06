@@ -34,9 +34,10 @@ export default async function LocalMerchantAlimtalk() {
         <p className="type-body-sm site-copy-muted">로컬 체험용입니다. 업종·기존 프로필은 NHN에서 조회하며, 인증 요청·연결 저장·고객 발송은 모의 처리합니다. 새 채널 체험 인증번호는 123456입니다.</p>
         <form action={reset}><Button type="submit" variant="outline">연결 체험 초기화</Button></form>
       </div>
-      <OrderSettingsCategories payment={<p className="type-body">조리완료 알림톡 탭에서 매장 채널 연결을 체험할 수 있습니다.</p>}
+      {/* Renewal B parts need the .am scope, as inside StoreOperationsShell. */}
+      <div className="am"><OrderSettingsCategories payment={<p className="type-body">조리완료 알림톡 탭에서 매장 채널 연결을 체험할 수 있습니다.</p>}
         notifications={<p className="type-body">알림음 설정은 기존 기능을 유지합니다.</p>}
-        ready={<OrderReadyNotificationSettings key={connection?.challengeId ?? "unlinked"} initial={initial} action={connect} />} />
+        ready={<OrderReadyNotificationSettings key={connection?.challengeId ?? "unlinked"} initial={initial} action={connect} />} /></div>
     </div>
   </SitePage>;
 }
