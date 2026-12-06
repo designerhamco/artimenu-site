@@ -44,9 +44,10 @@
   --ds-ai-ink: #c2389b;
   --ds-focus: #000; /* 2px outline, offset 2px */
 
-  /* Shape: square everywhere (thumbnails, cards, boxes, buttons, fields, chips).
-   * Only naturally round things use --ds-round: switch track/thumb, radio, avatar, dots. */
-  --ds-radius: 0;
+  /* Shape (2026-12-06, user: "조금(4px)"): parts — buttons, fields, chips, cards, boxes, dialogs, popovers — use a
+   * small 4px corner. Photos, thumbnails, page sections, tables, tabs, checkboxes and the cells inside a
+   * segment stay square. Only naturally round things use --ds-round: switch track/thumb, radio, avatar, dots. */
+  --ds-radius: 4px;
   --ds-round: 999px;
 
   /* Borders. */

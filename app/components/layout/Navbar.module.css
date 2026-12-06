@@ -25,7 +25,7 @@
 .shell[data-home-hero="true"] .accountDivider { background: rgb(255 255 255 / 30%); }
 .panel {
   background: transparent;
-  border-radius: 0;
+  border-radius: var(--ui-radius-control);
 }
 .wordmark { font-size: var(--site-type-28); font-weight: 700; line-height: 1; letter-spacing: -.055em; }
 .primaryNav { display: none; }
@@ -128,7 +128,7 @@
 .supportTrigger:hover { color: var(--site-header-link-hover); }
 .supportTrigger[data-state="open"] svg { transform: rotate(180deg); }
 .supportTrigger:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 4px; border-radius: 0; }
-.supportDropdown { width: 11.25rem; padding: .25rem 0; border: 1px solid var(--ui-border); border-radius: 0; background: var(--ui-surface); color: var(--ui-text); box-shadow: var(--site-shadow-popover); }
+.supportDropdown { width: 11.25rem; padding: .25rem 0; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-text); box-shadow: var(--site-shadow-popover); }
 .supportDropdown nav { display: grid; gap: 0; }
 .supportLink { display: flex; min-height: var(--ui-control-height-md); align-items: center; border-radius: 0; padding: .5rem 1rem; font-size: var(--type-menu-nav-size); font-weight: var(--font-weight-medium); line-height: var(--site-leading-control); }
 .supportLink:hover, .supportLink[aria-current="page"] { background: var(--ui-surface-soft); color: var(--ui-text); }
