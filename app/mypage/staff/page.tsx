@@ -13,6 +13,7 @@ import { getAiCreditBalanceForUser } from "@/lib/server/ai-credits-service";
 import { isDeletedAccountStatus } from "@/lib/account-status";
 import { isStaffManagementAvailable } from "@/lib/product-focus-policy";
 import {
+  describeMenuSiteStaffPermissionChanges,
   MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS,
   resolvePermissionsForAccessRole,
 } from "@/lib/menu-site-permissions";
@@ -239,9 +240,9 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
               <span>이메일로 초대하면 메뉴 편집이나 매장 운영을 나눠 맡길 수 있어요.</span>
             </div>
           ) : (
-            <div className="am-rows" style={{ "--am-rows-columns": "minmax(0, 1.5fr) minmax(0, 1fr) 110px 96px 196px" } as CSSProperties}>
+            <div className="am-rows" style={{ "--am-rows-columns": "minmax(0, 1.4fr) minmax(0, 1fr) 110px minmax(0, 1fr) 196px" } as CSSProperties}>
               <div className="am-rows-head" aria-hidden="true">
-                <span>직원</span><span>메뉴판</span><span data-center="">역할</span><span data-center="">권한</span><span />
+                <span>직원</span><span>메뉴판</span><span data-center="">역할</span><span>권한</span><span />
               </div>
               {staffGroups.flatMap(group => group.memberships.map((membership, index) => {
                 const grouped = group.memberships.length > 1;
@@ -269,7 +270,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
                     ) : <span data-cell="hide-narrow" aria-hidden="true" />}
                     <span data-cell={grouped ? "wide" : "hide-narrow"} className={grouped ? "am-staff-menu" : undefined}>{menuName}</span>
                     <span data-center=""><AmPill>{getRoleLabel(membership.role)}</AmPill></span>
-                    <span className="am-count" data-center="">권한 {customizable.length} / {MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS.length}</span>
+                    <span className="am-count am-staff-perm">{describeMenuSiteStaffPermissionChanges(membership.role, effectivePermissions) ?? "역할 기본값"}</span>
                     <div className="am-row-actions">
                       <StaffPermissionDialog
                         key={`${membership.id}:${membership.updated_at}`}

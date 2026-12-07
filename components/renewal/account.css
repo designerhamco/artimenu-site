@@ -496,3 +496,15 @@ body:has(.site-account-page[data-page-canvas="muted"]) { background-color: #f6f6
   .am .am-pay-sched-dates > span { flex: 1; justify-content: space-between; }
 }
 .am.am-account { word-break: keep-all; }
+
+/* 권한 설정 세부 조정 (2026-12-07): the four money/visibility permissions, folded under the role cards. */
+.am .am-staff-fold { border-top: 1px solid var(--am-line); padding-top: 16px; }
+.am .am-staff-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; color: var(--am-ink); font-size: 15px; font-weight: 600; list-style: none; cursor: pointer; }
+.am .am-staff-fold > summary::-webkit-details-marker { display: none; }
+.am .am-staff-fold > summary > span { display: inline-flex; align-items: center; gap: 8px; }
+.am .am-staff-fold > summary .am-count { color: var(--am-muted); font-size: 13px; font-weight: 400; }
+.am .am-staff-fold > summary > svg { flex: none; width: 18px; height: 18px; transition: transform .15s; }
+.am .am-staff-fold[open] > summary > svg { transform: rotate(180deg); }
+.am .am-staff-fold > .am-checks { margin-top: 12px; }
+@media (max-width: 639px) { .am .am-staff-fold > .am-checks { grid-template-columns: minmax(0, 1fr); } }
+.am .am-staff-perm { min-width: 0; overflow-wrap: anywhere; line-height: 1.45; }

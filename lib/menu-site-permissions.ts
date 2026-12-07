@@ -94,6 +94,24 @@ export const MENU_SITE_STAFF_PERMISSION_GROUPS = [
   },
 ] as const satisfies readonly { label: string; permissions: readonly MenuSiteStaffCustomizablePermission[] }[];
 
+/**
+ * 세부 조정 (2026-12-07, user: "4개로 진행"): the owner picks a role by job and only adjusts what touches
+ * money or what customers see. The other customizable permissions follow the role and are submitted unchanged.
+ */
+export const MENU_SITE_STAFF_ADJUSTABLE_PERMISSIONS = [
+  "sales.read",
+  "payment.manual",
+  "menu.publish",
+  "ai.use",
+] as const satisfies readonly MenuSiteStaffCustomizablePermission[];
+
+export const MENU_SITE_STAFF_ADJUSTABLE_HINTS: Readonly<Record<(typeof MENU_SITE_STAFF_ADJUSTABLE_PERMISSIONS)[number], string>> = {
+  "sales.read": "매출 화면과 대시보드의 금액",
+  "payment.manual": "결제 완료 기록, 미결제 주문 취소",
+  "menu.publish": "메뉴판 공개·비공개 전환",
+  "ai.use": "사장님 AI 크레딧으로 번역·설명 쓰기",
+};
+
 /** Permissions saved together with a checkbox (the checkbox value is the key). */
 export const MENU_SITE_STAFF_PERMISSION_BUNDLES: Partial<Record<MenuSiteStaffCustomizablePermission, readonly MenuSitePermission[]>> = {
   "payment.manual": ["order.cancel_unpaid"],

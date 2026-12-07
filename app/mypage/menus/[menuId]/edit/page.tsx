@@ -1815,7 +1815,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   const staffRoleLabel = accessContext.memberRole === "manager"
     ? "매니저"
     : accessContext.memberRole === "editor"
-      ? "편집자"
+      ? "메뉴 편집자"
       : null;
   const checklist = [
     { label: "매장명 입력", ok: Boolean(site.restaurant_name || site.name) },
