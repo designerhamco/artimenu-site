@@ -24,7 +24,7 @@ import ProfileAvatar from "@/components/account/ProfileAvatar";
 import OperationalArrivalAlert from "@/components/mypage/OperationalArrivalAlert";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import { shouldRefreshArrivalDashboard } from "@/lib/dashboard-arrival-alerts";
-import { formatElapsedMinutes, formatKoreanDateTime } from "@/lib/korean-date-time";
+import { formatElapsedMinutes, formatKoreanClockTime, formatKoreanDateTime } from "@/lib/korean-date-time";
 import type { CallDashboardPageData } from "@/lib/server/call-management-service";
 import type { OperationRecordSources, OperationArrivalGroup } from "@/lib/all-menu-operations";
 
@@ -50,6 +50,10 @@ const STATUS_TONES: Record<string, "accent" | "info" | "success" | "neutral"> = 
 const CARD_STATUS_LABELS: Record<string, string> = { pending: "기다리는 중", acknowledged: "확인 중" };
 /** A request longer than this reads as a customer's own note: smaller type so it stays readable. */
 const LONG_CALL_REQUEST = 24;
+/** Past this length a long request may run over four lines: the card clamps it and offers 더 보기. */
+const CLAMP_CALL_REQUEST = 72;
+/** 오늘 처리한 호출 (OpsSubC frame 03): the newest finished calls beside the cards. */
+const TODAY_DONE_ROWS = 5;
 
 function getKoreanDateKey(value: string) {
   const date = new Date(value);
@@ -88,6 +92,7 @@ export default function CallDashboard({
   const [dateFilter, setDateFilter] = useState("");
   const [handlerFilter, setHandlerFilter] = useState("");
   const [roomId, setRoomId] = useState("all");
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     const tick = () => setNow(Date.now());
@@ -107,6 +112,14 @@ export default function CallDashboard({
   const inRoom = (call: { tableId: string }) => roomId === "all" || pointRooms.get(call.tableId) === roomId;
   const roomCalls = calls.filter(inRoom);
   const waiting = roomCalls.filter(call => call.status === "pending" || call.status === "acknowledged");
+  // 오늘 처리한 호출: today's (KST) completed or customer-cancelled calls in this room, newest first.
+  const todayKey = now === null ? "" : getKoreanDateKey(new Date(now).toISOString());
+  const finishedAt = (call: { completedAt: string | null; cancelledAt: string | null }) => call.completedAt ?? call.cancelledAt ?? "";
+  const todayDone = todayKey
+    ? roomCalls
+        .filter(call => (call.status === "completed" || call.status === "cancelled") && getKoreanDateKey(finishedAt(call)) === todayKey)
+        .sort((left, right) => finishedAt(right).localeCompare(finishedAt(left)))
+    : [];
   const unresolvedCount = calls.filter(
     (call) => call.status === "pending" || call.status === "acknowledged",
   ).length;
@@ -240,6 +253,7 @@ export default function CallDashboard({
         <button type="button" className={amButtonClass({ size: "sm" })} disabled={refreshing} aria-busy={refreshing}
           onClick={() => refresh(() => router.refresh())}>{refreshing ? "새로고침 중" : "새로고침"}</button>
       </AmOpsBar>
+      <div className="am-ops-callwrap">
       {waiting.length ? (
         <div className="am-ops-callgrid" aria-label="처리할 호출">
           {waiting.map(call => {
@@ -254,7 +268,14 @@ export default function CallDashboard({
                   <AmOpsSpacer />
                   {elapsed ? <span className="am-ops-elapsed" data-tone={STATUS_TONES[call.status]}>{elapsed} 전</span> : null}
                 </div>
-                <p className="am-ops-call-req" data-long={call.requestLabel.length > LONG_CALL_REQUEST || undefined}>{call.requestLabel}</p>
+                <p className="am-ops-call-req" data-long={call.requestLabel.length > LONG_CALL_REQUEST || undefined}
+                  data-clamped={call.requestLabel.length > CLAMP_CALL_REQUEST && !expanded.has(call.id) || undefined}>{call.requestLabel}</p>
+                {call.requestLabel.length > CLAMP_CALL_REQUEST ? (
+                  <button type="button" className="am-ops-call-more" aria-expanded={expanded.has(call.id)}
+                    onClick={() => setExpanded(current => { const next = new Set(current); if (next.has(call.id)) next.delete(call.id); else next.add(call.id); return next; })}>
+                    {expanded.has(call.id) ? "접기" : "더 보기"}
+                  </button>
+                ) : null}
                 {call.status === "acknowledged" && call.acknowledgedByLabel ? <p className="am-ops-call-by">{call.acknowledgedBy ? <ProfileAvatar userId={call.acknowledgedBy} name={call.acknowledgedByLabel} owner={call.acknowledgedByOwner} /> : null}{call.acknowledgedByLabel}님이 확인 중</p> : null}
                 {callAction(call)}
               </article>
@@ -263,7 +284,34 @@ export default function CallDashboard({
           <p className="am-ops-call-slot" aria-hidden="true">새 호출이 오면 여기 맨 앞에 떠요</p>
         </div>
       ) : <section className="am-ops-call-empty"><AmOpsEmpty>처리할 호출이 없어요.</AmOpsEmpty></section>}
-      <AmOpsCard flush title="호출 내역" meta={`최근 ${calls.length.toLocaleString("ko-KR")}건`} tools={
+        <aside className="am-ops-calltoday" aria-labelledby={`${queryId}-today`}>
+          <p id={`${queryId}-today`} className="am-ops-calltoday-title">오늘 처리한 호출 · {todayDone.length.toLocaleString("ko-KR")}</p>
+          {todayDone.length ? (
+            <ol>
+              {todayDone.slice(0, TODAY_DONE_ROWS).map(call => {
+                const done = call.status === "completed";
+                const took = done && call.completedAt ? Math.max(1, Math.round((Date.parse(call.completedAt) - Date.parse(call.createdAt)) / 60_000)) : null;
+                return (
+                  <li key={call.id}>
+                    <span className="am-ops-calltoday-time">{formatKoreanClockTime(finishedAt(call))?.slice(0, 5)}</span>
+                    <span className="am-ops-calltoday-text">
+                      {call.requestLabel} <small>· {call.tableLabel}</small>
+                      <span className="am-ops-calltoday-who">
+                        {done ? <>
+                          {call.completedBy && call.completedByLabel ? <ProfileAvatar userId={call.completedBy} name={call.completedByLabel} owner={call.completedByOwner} /> : null}
+                          {call.completedByLabel ?? "직원"}{took ? ` · ${took}분 걸림` : ""}
+                        </> : "손님이 취소"}
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : <p className="am-ops-muted">오늘 처리한 호출이 아직 없어요.</p>}
+          <a className="am-ops-calltoday-all" href={`#${queryId}-history`}>호출 내역 전체 보기</a>
+        </aside>
+      </div>
+      <AmOpsCard flush title="호출 내역" titleId={`${queryId}-history`} meta={`최근 ${calls.length.toLocaleString("ko-KR")}건`} tools={
         <div className="am-ops-actions">
           <label className="am-ops-search" htmlFor={queryId}>
             <Search aria-hidden="true" />
