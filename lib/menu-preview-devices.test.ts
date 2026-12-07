@@ -423,7 +423,9 @@ test("catalog and saved preview collapse arrows stay bare in both states without
 // The actual preview remains manual; only public signage may rotate itself.
 test("display actual previews keep manual bottom navigation and a dedicated onboarding layer", () => {
   assert.doesNotMatch(displayTemplateSource, /isPlaybackPreview/);
-  assert.match(displayTemplateSource, /if \(props.mode !== "public" \|\| displayPages.length <= 1\)/);
+  // 2026-12-07: public displays no longer rotate; they show the same manual controls as the preview.
+  assert.match(displayTemplateSource, /const showPreviewSelector = displayPages\.length > 1;/);
+  assert.doesNotMatch(displayTemplateSource, /setInterval\(\(\) => \{\s*setSelectedPageId/);
   assert.match(displayTemplateSource, /<MenuViewerPagination/);
   assert.match(fullscreenControlSource, /!guideOpen \|\| isFullscreen/);
   const hint = readFileSync(new URL("../components/menu/DisplayBottomControlsGuide.tsx", import.meta.url), "utf8");
