@@ -173,8 +173,8 @@ export default function FeaturedSlidesEditor({
               menuId={menuId}
               target="site-cover-draft"
               currentUrl={editing.imageUrl}
-              description="1:1 정사각형 원본을 권장해요. 디자인과 기기에 따라 일부가 잘릴 수 있으니 중요한 내용은 가운데에 배치해 주세요."
-              fileGuidance="PNG, JPG, WebP · 최대 5MB"
+              description="디자인과 기기에 따라 일부가 잘릴 수 있으니 중요한 내용은 가운데에 배치해 주세요."
+              fileGuidance="1:1 정사각형 권장 · 최대 5MB · PNG, JPG, WebP"
               uploadSuccessMessage="새 대표 이미지를 불러왔습니다."
               deleteConfirmTitle="이 대표 이미지를 삭제할까요?"
               deleteConfirmDescription="최종 저장을 눌러야 공개 메뉴판에 반영됩니다."
@@ -182,7 +182,6 @@ export default function FeaturedSlidesEditor({
               onDraftImageChange={({ imageUrl, imagePath }) => setEditing((current) =>
                 current?.id === editing.id ? { ...current, imageUrl, imagePath } : current)}
             />
-            <p className="am-caption">PNG, JPG, WebP · 최대 5MB · 1:1 권장</p>
           </div>
           {editing.mode === "linked" && <div className="am-field">
             <div className="am-label-row">
