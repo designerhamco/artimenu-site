@@ -16,6 +16,7 @@ import { AmOpsCard, AmOpsChip } from "@/components/renewal/AmOps";
 import OrderStage from "@/components/mypage/OrderStage";
 import OperationsHistoryTable from "@/components/mypage/OperationsHistoryTable";
 import OperationalArrivalAlert from "@/components/mypage/OperationalArrivalAlert";
+import OrderAcceptReminder from "@/components/mypage/OrderAcceptReminder";
 import OperationsHistoryViews from "@/components/mypage/OperationsHistoryViews";
 import { useLiveOrderStatuses } from "@/components/mypage/useLiveOrderStatuses";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
@@ -58,7 +59,10 @@ export default function OrderDashboard({
   permissions,
   floorPlan, view, onHistoryFilterApply, autoRefresh = true,
   recordSources, arrivalGroups, historyPath, receptionControl, manualOrderActions, moveAction, settlementAction, settlementGroups = [], mutationAction = mutateOrderAction,
+  acceptReminderMinutes = 0,
 }: {
+  /** 접수 안 된 주문 다시 알리기 (minutes, 0 = 끔); only passed while 자동 접수 is off. */
+  acceptReminderMinutes?: number;
   manualOrderActions?: ManualOrderActions;
   alimtalkAction?: OrderAlimtalkAction;
   settlementAction?: typeof mutateOrderAction;
@@ -134,7 +138,7 @@ export default function OrderDashboard({
               {formatKoreanDateTime(order.createdAt)}
             </p>
             <div className="site-action-row">
-              <OrderStage status={order.status} />
+              <OrderStage status={order.status} accept={order.acceptStage} />
               <AmOpsChip>
                 {PAYMENT_LABELS[order.paymentStatus] ?? order.paymentStatus}
               </AmOpsChip>
@@ -271,7 +275,7 @@ export default function OrderDashboard({
               <td data-nowrap>{formatKoreanDateTime(order.createdAt)}</td>
               <td>
                 <div className="am-ops-cellstack">
-                  <OrderStage status={order.status} />
+                  <OrderStage status={order.status} accept={order.acceptStage} />
                   <AmOpsChip tone={order.paymentStatus === "unpaid" && order.status !== "cancelled" ? "accent" : "neutral"}>{PAYMENT_LABELS[order.paymentStatus] ?? order.paymentStatus}</AmOpsChip>
                   <b>{formatAmount(order.totalAmount)}</b>
                   {order.alimtalk?.attempt && <OrderAlimtalkCell orderId={order.id} orderNumber={order.orderNumber}
@@ -318,6 +322,8 @@ export default function OrderDashboard({
             .map((order) => order.id)}
           onBackgroundPollingChange={setBackgroundPollingEnabled}
         /> : null}
+        {!history && autoRefresh && acceptReminderMinutes ? <OrderAcceptReminder menuSiteId={menuSiteId} minutes={acceptReminderMinutes}
+          waitingSince={orders.filter(order => order.acceptStage === "waiting").map(order => order.createdAt)} /> : null}
         {history && view ? <OrderHistoryFilters key={JSON.stringify(view.filters)} path={path} filters={view.filters} tables={view.tables} error={view.error} onApply={onHistoryFilterApply}/> : null}
         {state.status === "error" && state.message ? (
           <AmNotice tone="error" role="alert">{state.message}</AmNotice>

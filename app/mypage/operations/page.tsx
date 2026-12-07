@@ -178,7 +178,10 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   const canManageTables = selectedSite.permissions.includes("table.manage");
   const receptionOn = (feature: "orders" | "calls") => isReceptionOn(selectedSite, feature, reception.settingsData, reception.summary);
   const ordersIn = (statuses: readonly string[]) => byOldest(openOrders.filter(order => statuses.includes(order.status)));
-  const waitingOrders = ordersIn(["received"]), cookingOrders = ordersIn(["accepted", "cooking"]), readyOrders = ordersIn(["ready"]);
+  // With 자동 접수 off only orders waiting for 접수하기 count as 접수 전; staff orders already belong to the kitchen.
+  const waitingOrders = ordersIn(["received", "accepted"]).filter(order => order.acceptStage ? order.acceptStage === "waiting" : order.status === "received");
+  const cookingOrders = byOldest(openOrders.filter(order => order.status === "cooking" || (order.acceptStage ? order.acceptStage === "accepted" : order.status === "accepted")));
+  const readyOrders = ordersIn(["ready"]);
   const lateOrders = ordersIn(["received", "accepted", "cooking"]).filter(order => minutesSince(order.createdAt) >= LATE_ORDER_MINUTES);
   const unpaidOrders = orderData?.orders.filter(order => order.status !== "cancelled" && order.paymentStatus === "unpaid") ?? [];
   const servedUnpaid = byOldest(unpaidOrders.filter(order => order.status === "served"));

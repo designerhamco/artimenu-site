@@ -26,6 +26,11 @@ export async function updateOrderSettings(
       customerCheckout: preferences.customerCheckout,
       terminalOrderEnabled: preferences.terminalOrderEnabled,
       customerPhone: preferences.customerPhone,
+      // 주문 접수 (renewal C step 2): only forms that show the card send it, so other saves keep the stored value.
+      ...(form.get("acceptSettingsPresent") === "1" ? {
+        autoAccept: form.get("autoAccept") === "on",
+        acceptReminderMinutes: readMenuOrderSettings({ table_order: { acceptReminderMinutes: Number(form.get("acceptReminderMinutes")) } }).acceptReminderMinutes,
+      } : {}),
     }, section);
     revalidatePath("/menu", "layout");
     revalidatePath("/mypage/operations");

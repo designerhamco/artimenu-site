@@ -6,6 +6,8 @@ import { getOrderListGroups } from "./order-management-list";
 import * as management from "./order-management";
 import * as history from "./order-history-query";
 import * as kitchen from "./kitchen-order";
+import * as accept from "./order-accept";
+import * as orderSettings from "./menu-order-settings";
 const site="11111111-1111-4111-8111-111111111111",table="22222222-2222-4222-8222-222222222222";
 const uuid=(n:number)=>`33333333-3333-4333-8333-${String(n).padStart(12,"0")}`;
 function row(n:number,status="received",payment="unpaid",served_at:string|null=null,payment_completed_at:string|null=null) {return{id:uuid(n),menu_site_id:site,menu_table_id:table,order_number:n,status,served_at,payment_status:payment,payment_completed_at,created_at:`2020-01-${String(1+Math.floor((n-1)/24)).padStart(2,"0")}T${String((n-1)%24).padStart(2,"0")}:00:00.000000+00:00`,updated_at:"2020-01-01T00:00:00Z",total_amount:1000,currency:"KRW"};}
@@ -34,7 +36,7 @@ function fixture(rows:ReturnType<typeof row>[],options:{denied?:boolean;enabled?
   result.sort((a,b)=>{for(const order of orders){const compared=String(a[order.key]).localeCompare(String(b[order.key]));if(compared)return order.ascending?compared:-compared;}return 0;});
   resolve({data:result.slice(offset,offset+limit),count:count?result.length:null,error:options.fail&&name==="menu_customer_orders"?{code:"failure"}:null});
  }};return query;}};
- const dependencies:Record<string,unknown>={"server-only":{},"@/lib/order-history-query":history,"@/lib/kitchen-order":kitchen,"@/lib/order-management":management,"@/lib/server/table-operations-eligibility-service":{hasPaidTableOperationsAccess:async()=>options.enabled!==false},"@/lib/order-dashboard-runtime":{isOrderDashboardRuntimeEnabledForSite:()=>true},"@/lib/menu-site-permissions":{hasMenuSitePermission:()=>false},"@/lib/server/menu-site-access-service":{requireMenuSitePermission:async(id:string,permission:string)=>{gates++;assert.equal(id,site);assert.equal(permission,"order.read");if(options.denied)throw new Error("denied");return{};},requireMenuSiteWriteAccess:async()=>{throw new Error("not used");}},"@/lib/supabase/admin":{createAdminClient:()=>db}};
+ const dependencies:Record<string,unknown>={"server-only":{},"@/lib/order-accept":accept,"@/lib/menu-order-settings":orderSettings,"@/lib/order-history-query":history,"@/lib/kitchen-order":kitchen,"@/lib/order-management":management,"@/lib/server/table-operations-eligibility-service":{hasPaidTableOperationsAccess:async()=>options.enabled!==false},"@/lib/order-dashboard-runtime":{isOrderDashboardRuntimeEnabledForSite:()=>true},"@/lib/menu-site-permissions":{hasMenuSitePermission:()=>false},"@/lib/server/menu-site-access-service":{requireMenuSitePermission:async(id:string,permission:string)=>{gates++;assert.equal(id,site);assert.equal(permission,"order.read");if(options.denied)throw new Error("denied");return{};},requireMenuSiteWriteAccess:async()=>{throw new Error("not used");}},"@/lib/supabase/admin":{createAdminClient:()=>db}};
  const source=readFileSync(new URL("./server/order-management-service.ts",import.meta.url),"utf8"),loaded={exports:{}};
  new Function("require","module","exports",ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)((name:string)=>{assert.ok(name in dependencies,name);return dependencies[name];},loaded,loaded.exports);
  return{service:loaded.exports as typeof import("./server/order-management-service"),calls,gates:()=>gates};
