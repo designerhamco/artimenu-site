@@ -29,6 +29,8 @@ export type CreateStaffInvitationInput = {
   email: string;
   menuSiteIds: string[];
   role: MenuSiteMemberRole;
+  /** Owner-given nickname, already normalized (`normalizeStaffNickname`). */
+  displayName?: string | null;
 };
 
 export type CreateStaffInvitationResult = {
@@ -289,6 +291,7 @@ export async function createStaffInvitation(
     menu_site_id: menuSite.id,
     email_normalized: email,
     role: input.role,
+    display_name: input.displayName ?? null,
     token_hash: tokenHash,
     status: "pending",
     invited_by: actorUserId,

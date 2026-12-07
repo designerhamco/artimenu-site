@@ -23,6 +23,7 @@ import {
   STAFF_INVITATION_ROLES,
 } from "@/lib/staff-invitations";
 import { groupStaffMemberships } from "@/lib/staff-membership-groups";
+import { resolveStaffDisplayName } from "@/lib/staff-nickname";
 import { createClient } from "@/lib/supabase/server";
 
 import { AmButton, AmNotice } from "@/components/renewal";
@@ -30,6 +31,7 @@ import AmConfirmAction from "@/components/renewal/AmConfirmAction";
 import { AmPill, AmPoints, AmScope, AmSectionTitle } from "@/components/renewal/account";
 
 import StaffInvitationForm from "./StaffInvitationForm";
+import StaffNicknameDialog from "./StaffNicknameDialog";
 import StaffPermissionDialog from "./StaffPermissionDialog";
 import {
   cancelStaffInvitationAction,
@@ -112,19 +114,19 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
     ? await Promise.all([
         supabase
           .from("menu_site_invitations")
-          .select("id, invite_batch_id, menu_site_id, email_normalized, role, expires_at, created_at")
+          .select("id, invite_batch_id, menu_site_id, email_normalized, role, display_name, expires_at, created_at")
           .in("menu_site_id", menuSiteIds)
           .eq("status", "pending")
           .order("created_at", { ascending: false }),
         supabase
           .from("menu_site_members")
-          .select("id, menu_site_id, user_id, role, permission_overrides, accepted_at, updated_at")
+          .select("id, menu_site_id, user_id, role, display_name, permission_overrides, accepted_at, updated_at")
           .in("menu_site_id", menuSiteIds)
           .eq("status", "active")
           .order("updated_at", { ascending: false }),
         supabase
           .from("menu_site_invitations")
-          .select("menu_site_id, accepted_by, email_normalized, accepted_at")
+          .select("menu_site_id, accepted_by, email_normalized, display_name, accepted_at")
           .in("menu_site_id", menuSiteIds)
           .eq("status", "accepted")
           .not("accepted_by", "is", null)
@@ -140,16 +142,22 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
   const staffGroups = groupStaffMemberships(activeMemberships);
   const menuSiteNameById = new Map(menuSites.map((menuSite) => [menuSite.id, menuSite.name]));
   const memberEmailBySiteAndUser = new Map<string, string>();
+  const invitedNameByUser = new Map<string, string>();
   for (const invitation of acceptedInvitationResult.data ?? []) {
     if (!invitation.accepted_by) continue;
     const key = `${invitation.menu_site_id}:${invitation.accepted_by}`;
     if (!memberEmailBySiteAndUser.has(key)) memberEmailBySiteAndUser.set(key, invitation.email_normalized);
+    if (invitation.display_name && !invitedNameByUser.has(invitation.accepted_by)) invitedNameByUser.set(invitation.accepted_by, invitation.display_name);
   }
+  // 직원 별명 (2026-12-07): one name per person — the owner's edit on any membership, then the name typed when inviting.
+  const nicknameByUser = new Map(staffGroups.map(group => [group.userId,
+    resolveStaffDisplayName(...group.memberships.map(membership => membership.display_name), invitedNameByUser.get(group.userId))]));
   const pendingInvitationBatches = [...pendingInvitations.reduce((batches, invitation) => {
     const current = batches.get(invitation.invite_batch_id) ?? {
       inviteBatchId: invitation.invite_batch_id,
       email: invitation.email_normalized,
       role: invitation.role,
+      nickname: invitation.display_name,
       expiresAt: invitation.expires_at,
       menuSiteNames: [] as string[],
     };
@@ -161,6 +169,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
     inviteBatchId: string;
     email: string;
     role: string;
+    nickname: string | null;
     expiresAt: string;
     menuSiteNames: string[];
   }>()).values()];
@@ -237,7 +246,9 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
               {staffGroups.flatMap(group => group.memberships.map((membership, index) => {
                 const grouped = group.memberships.length > 1;
                 const email = memberEmailBySiteAndUser.get(`${membership.menu_site_id}:${membership.user_id}`);
-                const staffName = email ?? `직원 ${membership.user_id.slice(0, 8)}`;
+                const nickname = nicknameByUser.get(membership.user_id) ?? null;
+                const staffEmail = email ?? `직원 ${membership.user_id.slice(0, 8)}`;
+                const staffName = nickname ?? staffEmail;
                 const menuName = menuSiteNameById.get(membership.menu_site_id) ?? "메뉴판";
                 const effectivePermissions = resolvePermissionsForAccessRole(
                   membership.role,
@@ -248,8 +259,12 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
                   <article key={membership.id} className="am-rows-item" data-continued={index > 0 || undefined}>
                     {index === 0 ? (
                       <div className="am-who" data-cell="wide">
-                        <ProfileAvatar userId={membership.user_id} email={email} name={email ? null : "직원"} />
-                        <div className="am-two"><b>{staffName}</b>{grouped ? <span>{STAFF_MENU_COUNT(group.memberships.length)}</span> : <span className="am-only-narrow">{menuName}</span>}</div>
+                        <ProfileAvatar userId={membership.user_id} email={email} name={nickname ?? (email ? null : "직원")} />
+                        <div className="am-two">
+                          <div className="am-name-line"><b>{staffName}</b><StaffNicknameDialog userId={membership.user_id} email={staffEmail} nickname={nickname} /></div>
+                          {nickname ? <span>{staffEmail}</span> : null}
+                          {grouped ? <span>{STAFF_MENU_COUNT(group.memberships.length)}</span> : <span className="am-only-narrow">{menuName}</span>}
+                        </div>
                       </div>
                     ) : <span data-cell="hide-narrow" aria-hidden="true" />}
                     <span data-cell={grouped ? "wide" : "hide-narrow"} className={grouped ? "am-staff-menu" : undefined}>{menuName}</span>
@@ -307,8 +322,8 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
               {pendingInvitationBatches.map((invitation) => (
                 <article key={invitation.inviteBatchId} className="am-rows-item">
                   <div className="am-two" data-cell="wide">
-                    <b>{invitation.email}</b>
-                    <span>{invitation.menuSiteNames.join(" · ")}</span>
+                    <div className="am-name-line"><b>{invitation.nickname ?? invitation.email}</b><StaffNicknameDialog inviteBatchId={invitation.inviteBatchId} email={invitation.email} nickname={invitation.nickname} /></div>
+                    <span>{invitation.nickname ? `${invitation.email} · ` : ""}{invitation.menuSiteNames.join(" · ")}</span>
                   </div>
                   <span data-center=""><AmPill>{getRoleLabel(invitation.role)}</AmPill></span>
                   <span className="am-date">{formatExpiry(invitation.expiresAt)} 만료</span>

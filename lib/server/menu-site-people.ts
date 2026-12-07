@@ -3,8 +3,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/types";
 import { resolvePermissionsForAccessRole, type MenuSitePermission } from "@/lib/menu-site-permissions";
 import { STAFF_INVITATION_ROLE_LABELS } from "@/lib/staff-invitations";
+import { resolveStaffDisplayName } from "@/lib/staff-nickname";
 
-export type MenuSiteStaffPerson = { userId: string; email: string | null; roleLabel: string; permissions: ReadonlySet<MenuSitePermission> };
+export type MenuSiteStaffPerson = { userId: string; name: string | null; email: string | null; role: string; roleLabel: string; permissions: ReadonlySet<MenuSitePermission> };
 
 /** Active staff per menu site (oldest first) with their e-mail from the accepted invitation, the role label and the
  *  effective permissions. Appearance only: a failed read returns an empty map, so the avatar stack simply hides. */
@@ -13,20 +14,28 @@ export async function loadMenuSiteStaff(supabase: SupabaseClient<Database>, menu
   if (!menuSiteIds.length) return people;
   const ids = [...menuSiteIds];
   const [members, invitations] = await Promise.all([
-    supabase.from("menu_site_members").select("menu_site_id, user_id, role, permission_overrides, accepted_at").in("menu_site_id", ids).eq("status", "active"),
-    supabase.from("menu_site_invitations").select("menu_site_id, accepted_by, email_normalized").in("menu_site_id", ids).eq("status", "accepted").not("accepted_by", "is", null),
+    supabase.from("menu_site_members").select("menu_site_id, user_id, role, display_name, permission_overrides, accepted_at").in("menu_site_id", ids).eq("status", "active"),
+    supabase.from("menu_site_invitations").select("menu_site_id, accepted_by, email_normalized, display_name").in("menu_site_id", ids).eq("status", "accepted").not("accepted_by", "is", null),
   ]);
   if (members.error || !members.data) return people;
   const emails = new Map<string, string>();
+  const invitedNames = new Map<string, string>();
   for (const invitation of invitations.error ? [] : invitations.data ?? []) {
-    if (invitation.accepted_by) emails.set(`${invitation.menu_site_id}:${invitation.accepted_by}`, invitation.email_normalized);
+    if (!invitation.accepted_by) continue;
+    emails.set(`${invitation.menu_site_id}:${invitation.accepted_by}`, invitation.email_normalized);
+    if (invitation.display_name) invitedNames.set(invitation.accepted_by, invitation.display_name);
   }
+  // 직원 별명 (2026-12-07): the owner names a person once for all menus, so any membership's name counts.
+  const memberNames = new Map<string, string>();
+  for (const row of members.data) if (row.display_name && !memberNames.has(row.user_id)) memberNames.set(row.user_id, row.display_name);
   const rows = [...members.data].sort((a, b) => (a.accepted_at ?? "").localeCompare(b.accepted_at ?? ""));
   for (const row of rows) {
     const list = people.get(row.menu_site_id) ?? [];
     list.push({
       userId: row.user_id,
+      name: resolveStaffDisplayName(memberNames.get(row.user_id), invitedNames.get(row.user_id)),
       email: emails.get(`${row.menu_site_id}:${row.user_id}`) ?? null,
+      role: row.role,
       roleLabel: (STAFF_INVITATION_ROLE_LABELS as Record<string, string>)[row.role] ?? "직원",
       permissions: resolvePermissionsForAccessRole(row.role, row.permission_overrides),
     });

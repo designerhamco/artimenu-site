@@ -17,6 +17,7 @@ import {
   STAFF_INVITATION_ROLES,
 } from "@/lib/staff-invitations";
 import type { MenuSiteMemberRole } from "@/lib/menu-site-permissions";
+import { STAFF_NICKNAME_MAX_LENGTH } from "@/lib/staff-nickname";
 
 type OwnedMenuSiteOption = {
   id: string;
@@ -79,6 +80,10 @@ export default function StaffInvitationForm({
           <div className="am-field">
             <span className="am-label"><label htmlFor={`${formId}-email`}>직원 이메일</label></span>
             <AmInput id={`${formId}-email`} type="email" name="email" autoComplete="email" required disabled={unavailable || pending} placeholder="staff@example.com" />
+          </div>
+          <div className="am-field">
+            <span className="am-label"><label htmlFor={`${formId}-name`}>별명</label><span className="am-optional">선택</span></span>
+            <AmInput id={`${formId}-name`} name="displayName" maxLength={STAFF_NICKNAME_MAX_LENGTH} autoComplete="off" disabled={unavailable || pending} placeholder="예: 홀 민지" />
           </div>
           <div className="am-field">
             <span className="am-label" id={`${formId}-role`}>역할</span>
