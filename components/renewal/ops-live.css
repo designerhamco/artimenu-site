@@ -73,14 +73,17 @@
 .am-ops-pstat dd { margin: 0; font-size: 28px; font-weight: var(--ds-fw-heavy); line-height: 1.15; font-variant-numeric: tabular-nums; }
 .am-ops-pstat dd[data-accent] { color: var(--ds-tint-accent-ink); }
 @media (max-width: 639px) { .am-ops-pstat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.am-ops-pwork { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: var(--ds-sp-4); align-items: start; }
 .am-ops-pcols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-sp-4); align-items: start; }
-@media (max-width: 1023px) { .am-ops-pwork { grid-template-columns: minmax(0, 1fr); } }
+/* 주문 번호 = 대기번호, renewal C step 4-2: 픽업 stores show three columns; a small 번호 직접 등록 in the tool row. */
+.am-ops-pcols[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1279px) { .am-ops-pcols[data-cols="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .am-ops-pcols[data-cols="3"] > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 639px) { .am-ops-pcols[data-cols="3"] { grid-template-columns: minmax(0, 1fr); } }
+.am-ops-ptools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-sp-3); }
+.am-ops-preg { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2); }
+.am-ops-preg > label { font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); }
+.am .am-ops-preg > .am-input { width: 112px; height: 40px; font-variant-numeric: tabular-nums; }
+.am-ops-pnum[data-pickup-status="cooking"] { background: var(--ds-bg); box-shadow: inset 0 0 0 1px var(--ds-line); }
 @media (max-width: 639px) { .am-ops-pcols { grid-template-columns: minmax(0, 1fr); } }
-.am-ops-preg { display: grid; gap: var(--ds-sp-3); }
-.am .am-ops-preg > .am-input { height: 84px; border: 0; border-radius: 12px; background: var(--ds-bg-2); font-size: 44px; font-weight: var(--ds-fw-heavy); text-align: center; font-variant-numeric: tabular-nums; }
-.am .am-ops-preg > .am-input::placeholder { font-size: var(--ds-fs-17); font-weight: var(--ds-fw-bold); color: var(--ds-ink-3); }
-.am .am-ops-preg > .am-btn { height: 56px; border-radius: 10px; font-size: var(--ds-fs-17); }
 .am-ops-plist { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--ds-sp-3); margin: 0; padding: 0; list-style: none; }
 .am-ops-pnum { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px; border-radius: 14px; background: var(--ds-bg-2); }
 .am-ops-pnum > b { font-size: 40px; font-weight: var(--ds-fw-heavy); line-height: 1; font-variant-numeric: tabular-nums; }

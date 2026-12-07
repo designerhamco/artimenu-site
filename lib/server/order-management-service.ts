@@ -531,7 +531,15 @@ export async function updateKitchenOrder(input: {
       ...(action === "check" ? { p_order_item_id: normalizedId(input.itemId), p_checked: input.checked as boolean } : {}),
     })
     : await supabase.rpc("manage_kitchen_orders", { ...args, p_order_ids: orderIds });
-  if (!error) return;
+  if (!error) {
+    // 주문 번호 = 대기번호 (renewal C step 4-2): a 픽업 store's finished orders join the pickup queue.
+    if (action === "finish") {
+      const { enqueueFinishedPickupOrders } = await import("@/lib/server/pickup-queue-service");
+      await enqueueFinishedPickupOrders({ menuSiteId, orderIds, actorUserId: context.actorUserId })
+        .catch(() => console.warn("[pickup-queue] enqueue failed"));
+    }
+    return;
+  }
   if (error.message === "KITCHEN_ITEMS_INCOMPLETE") {
     throw new OrderManagementError("ORDER_CONFLICT", "모든 메뉴를 체크한 뒤 조리완료 처리할 수 있습니다.", 409);
   }
