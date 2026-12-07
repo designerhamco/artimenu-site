@@ -234,10 +234,30 @@
 }
 .am-ops-page { display: grid; gap: var(--ds-sp-4, 16px); min-width: 0; }
 .am-ops-page > .am-ops-tabs { margin-bottom: 0; }
-.am-ops-category { justify-self: start; }
-.am-ops-category > button { display: inline-flex; align-items: center; gap: 6px; }
-.am-ops-category > button > svg { width: 16px; height: 16px; }
-@media (max-width: 639px) { .am .am-ops-category { display: flex; width: 100%; } .am .am-ops-category > button { flex: 1 1 0; justify-content: center; min-width: 0; padding-inline: 4px; } .am-ops-category > button > svg { display: none; } }
+/* Settings list, renewal C (OpsSubC2 section 08): a white rounded list on the left from 1024px, the chosen row on the
+   gray work face in bold; below 1024px the same rows scroll sideways above the content. */
+.am-ops-setlayout { display: grid; gap: var(--ds-sp-4, 16px); min-width: 0; }
+@media (min-width: 1024px) { .am-ops-setlayout { grid-template-columns: 220px minmax(0, 1fr); align-items: start; } }
+.am-ops-setmain { min-width: 0; }
+.am-ops-setnav { display: grid; gap: 4px; min-width: 0; padding: 8px; border-radius: var(--am-ops-card-radius, 14px); background: var(--ds-bg); }
+.am-ops-setnav > nav + nav, .am-ops-setnav > [role="tablist"] + nav { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--ds-bg-2); }
+.am-ops-setnav-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.am-ops-setnav-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--ds-ink-2); font: inherit; font-size: var(--ds-fs-14); font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
+.am-ops-setnav-item:hover:not([aria-disabled="true"]) { background: var(--am-ops-screen); color: var(--ds-ink); }
+.am-ops-setnav-item:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; }
+.am-ops-setnav-item:is([aria-selected="true"], [aria-current="page"]) { background: var(--ds-bg-2); color: var(--ds-ink); font-weight: var(--ds-fw-heavy); }
+.am-ops-setnav-item[aria-disabled="true"] { color: var(--ds-ink-4); cursor: not-allowed; }
+.am-ops-setnav-icon { display: inline-grid; flex: none; place-items: center; }
+.am-ops-setnav-icon > svg { width: 18px; height: 18px; }
+.am-ops-setnav-label { flex: 1; min-width: 0; }
+.am-ops-setnav-item > small { font-size: 12px; font-weight: 600; color: var(--ds-ink-3); white-space: nowrap; }
+@media (max-width: 1023px) {
+  .am-ops-setnav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .am-ops-setnav > nav + nav, .am-ops-setnav > [role="tablist"] + nav { margin: 0; padding: 0 0 0 4px; border-top: 0; border-left: 1px solid var(--ds-bg-2); }
+  .am-ops-setnav-list { display: flex; flex: none; }
+  .am-ops-setnav-list > li { flex: none; }
+  .am-ops-setnav-item { width: auto; white-space: nowrap; }
+}
 .am .am-segment > button[role="tab"][aria-selected="true"] { background: var(--ds-ink); color: #fff; font-weight: var(--ds-fw-bold); }
 .am .am-segment > button[role="tab"]:not([aria-selected="true"]):hover { background: var(--ds-bg-2); color: var(--ds-ink); }
 a.am-ops-nav-item[data-locked] { cursor: pointer; }

@@ -1,5 +1,6 @@
 import {SectionHeader} from "@/app/components/ui/section-header";
 import OrderSettingsCategories from "@/components/mypage/OrderSettingsCategories";
+import { callSettingsLinks } from "@/components/mypage/operation-settings-links";
 import OrderReadyNotificationSettings from "@/components/mypage/OrderReadyNotificationSettings";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -22,7 +23,8 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
   const { menuId } = await params;
   const query = await searchParams;
   // Keep bookmarks working; the destination enforces table.manage as before.
-  if ((Array.isArray(query?.tab) ? query.tab[0] : query?.tab) === "devices") {
+  const tab = Array.isArray(query?.tab) ? query.tab[0] : query?.tab;
+  if (tab === "devices") {
     redirect(`/mypage/menus/${menuId}/tables`);
   }
   const { operations, site, data, canManageDevices } = await loadOperationSettingsPage(menuId, "orders", { includeDevices: false });
@@ -41,8 +43,8 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
     <div className="am-ops-page">
       <SectionHeader titleHidden title="주문 관리"/>
       <OperationFeatureNavigation menuId={menuId} feature="orders" settings historyAvailable={site.operationAccess.orders} canConfigure={site.isOwner} canManageDevices={canManageDevices} />
-      <OrderSettingsCategories initialCategory={query?.tab === "ready" ? "ready" : "payment"} payment={<>
-      {data ? <OrderSettingsForm menuId={menuId} section="orders" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} /> : <AmNotice tone="info">주문 사용 설정은 사장님이 변경할 수 있습니다. {canManageDevices ? "기기 연결은 ‘테이블·키오스크 관리’에서 관리하세요." : "이 브라우저의 주문 알림음은 ‘주문 알림’에서 설정할 수 있습니다."}</AmNotice>}
+      <OrderSettingsCategories initialCategory={tab === "ready" || tab === "notifications" ? tab : "payment"} callLinks={callSettingsLinks(site)} payment={<>
+      {data ? <OrderSettingsForm menuId={menuId} section="orders" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} /> : <AmNotice tone="info">주문 사용 설정은 사장님이 변경할 수 있습니다. {canManageDevices ? "기기 연결은 ‘테이블·키오스크 관리’에서 관리하세요." : "이 브라우저의 주문 알림음은 ‘알림 · 소리’에서 설정할 수 있습니다."}</AmNotice>}
       </>} notifications={data || site.operationAccess.orders ? <OperationalSoundSettings menuSiteId={menuId} kind="orders" /> : null} ready={<div className="am-ops-page">
         <OrderReadyNotificationSettings key={menuId} initial={channel} action={site.isOwner ? updateMerchantAlimtalkChannel.bind(null, menuId) : undefined} />
         {wallet ? <AlimtalkWalletSettings key={`wallet-${menuId}`} initial={wallet} menuId={menuId} action={updateAlimtalkWallet.bind(null, menuId)} appearance="renewal" />
