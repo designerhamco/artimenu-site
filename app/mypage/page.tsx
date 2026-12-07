@@ -2527,14 +2527,12 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       : [];
     return <MenuSummaryCard key={card.key} cardKey={card.key} name={card.title} meta={meta} lifecycle={card.section}
       thumbnail={<TemplateThumbnail template={card.template} design={card.design} />}
-      titleAction={(card.siteId && menuConnectionsAvailable) || staffPeople.length ? <>
-        {staffPeople.length ? <AvatarStack people={staffPeople} label="이 메뉴판의 직원" href="/mypage/staff" /> : null}
-        {card.siteId && menuConnectionsAvailable ? (
-          <MenuConnectionDialog menu={{ id: card.siteId, name: card.title }} connections={connections}
-            canConnect={card.canConnect}
-            sourceOptions={card.canConnect && !connections.length ? originalMenuOptions.filter(menu => menu.id !== card.siteId) : []} />
-        ) : null}
-      </> : undefined}
+      titleAction={card.siteId && menuConnectionsAvailable ? (
+        <MenuConnectionDialog menu={{ id: card.siteId, name: card.title }} connections={connections}
+          canConnect={card.canConnect}
+          sourceOptions={card.canConnect && !connections.length ? originalMenuOptions.filter(menu => menu.id !== card.siteId) : []} />
+      ) : undefined}
+      people={staffPeople.length ? <AvatarStack people={staffPeople} label="이 메뉴판의 직원" href="/mypage/staff" /> : undefined}
       chips={<>
         {card.section === "active" ? <Badge>{card.visibility ? MENU_CARD_VISIBILITY_LABELS[card.visibility] : "공개 상태 확인 필요"}</Badge> : null}
         {card.accessChipLabel ? <Badge>{card.accessChipLabel}</Badge> : null}

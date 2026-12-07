@@ -668,6 +668,7 @@ body:has(.site-scroll-top) .site-support-launcher { bottom: calc(var(--menu-edit
 .site-menu-card-title-row .site-menu-card-connection[data-menu-linked="true"] { border-color: var(--ui-success-border); background: var(--ui-success-surface); color: var(--ui-success-text); }
 .site-menu-card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; min-width: 0; }
 .site-menu-card-badges > .site-help-anchor { margin-block: -.5rem; }
+.site-menu-card-people { display: inline-flex; margin-inline-start: auto; margin-block: -.25rem; }
 .site-menu-card-details { display: grid; gap: .375rem; margin: 0; padding: 0; min-width: 0; }
 .site-menu-card-details > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--site-space-copy); min-width: 0; }
 .site-menu-card-details dt { flex: none; color: var(--ui-text-subtle); font-size: var(--type-body-sm-size); font-weight: var(--font-weight-regular); line-height: var(--site-leading-meta); }
