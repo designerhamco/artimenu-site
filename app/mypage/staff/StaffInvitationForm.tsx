@@ -14,7 +14,7 @@ import {
 import {
   STAFF_INVITATION_ROLE_DESCRIPTIONS,
   STAFF_INVITATION_ROLE_LABELS,
-  STAFF_INVITATION_ROLES,
+  STAFF_SELECTABLE_ROLES,
 } from "@/lib/staff-invitations";
 import type { MenuSiteMemberRole } from "@/lib/menu-site-permissions";
 import { STAFF_NICKNAME_MAX_LENGTH } from "@/lib/staff-nickname";
@@ -89,7 +89,7 @@ export default function StaffInvitationForm({
             <span className="am-label" id={`${formId}-role`}>역할</span>
             <input type="hidden" name="role" value={selectedRole} />
             <div className="am-roles" role="group" aria-labelledby={`${formId}-role`}>
-              {STAFF_INVITATION_ROLES.map(role => (
+              {STAFF_SELECTABLE_ROLES.map(role => (
                 <AmOption key={role} selected={selectedRole === role} disabled={unavailable || pending} onSelect={() => setSelectedRole(role)}
                   title={STAFF_INVITATION_ROLE_LABELS[role]} description={STAFF_INVITATION_ROLE_DESCRIPTIONS[role]} />
               ))}

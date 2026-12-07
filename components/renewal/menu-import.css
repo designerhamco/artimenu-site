@@ -1,0 +1,83 @@
+/* 메뉴 가져오기 · 연결 dialog (2026-12-07, MenuImport canvas). Lives inside AmDialog (.am scope). */
+
+.am .am-imp-form { display: grid; gap: 16px; }
+
+/* Direction: 가져올 메뉴판 → 이 메뉴판 (phone: top to bottom). */
+.am .am-imp-dir { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); align-items: stretch; }
+.am .am-imp-box { display: grid; gap: 4px; min-width: 0; padding: 14px 16px; border: 1px solid var(--ds-line, #e2e2e2); border-radius: var(--ds-radius); background: #fff; }
+.am .am-imp-box small { font-size: 12px; font-weight: 600; color: var(--ds-ink-3, #777); }
+.am .am-imp-box b { overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.am .am-imp-box span { overflow: hidden; font-size: 13px; color: var(--ds-ink-3, #777); text-overflow: ellipsis; white-space: nowrap; }
+.am .am-imp-box[data-role="from"] { border-color: var(--ds-ink, #000); }
+.am .am-imp-box[data-role="me"] { border-color: var(--ds-bg-2, #f6f6f6); background: var(--ds-bg-2, #f6f6f6); }
+.am .am-imp-box[data-role="empty"] { opacity: .45; }
+.am .am-imp-box[data-role="empty"] b { font-weight: 400; color: var(--ds-ink-4, #999); }
+.am .am-imp-arrow { display: grid; place-items: center; color: var(--ds-ink, #000); }
+.am .am-imp-arrow > svg { width: 20px; height: 20px; }
+.am .am-imp-arrow[data-empty] { color: var(--ds-ink-4, #999); }
+.am .am-imp-arrow[data-linked] { color: var(--ds-success, #0a8a4a); }
+
+.am .am-imp-note { margin: -4px 0 0; font-size: 13px; line-height: 1.6; color: var(--ds-ink-2, #333); word-break: keep-all; }
+.am .am-imp-note[data-flush] { margin: 0; }
+.am .am-imp-note em { font-style: normal; font-weight: 600; }
+.am .am-imp-chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+.am .am-imp-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ds-success, #0a8a4a); }
+
+/* 가져온 뒤에는: two choice cards. */
+.am .am-imp-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.am .am-imp-modes > legend { grid-column: 1 / -1; float: left; width: 100%; margin-bottom: 8px; padding: 0; }
+.am .am-imp-mode { position: relative; display: grid; align-content: start; gap: 6px; padding: 14px 14px 14px 42px; border: 1px solid var(--ds-line, #e2e2e2); border-radius: var(--ds-radius); background: #fff; cursor: pointer; }
+.am .am-imp-mode:has(input:checked) { border-color: var(--ds-ink, #000); box-shadow: inset 0 0 0 1px var(--ds-ink, #000); }
+.am .am-imp-mode:has(input:focus-visible) { outline: 2px solid var(--am-focus, #000); outline-offset: 2px; }
+.am .am-imp-mode input { position: absolute; top: 15px; left: 14px; width: 18px; height: 18px; margin: 0; accent-color: var(--ds-ink, #000); }
+.am .am-imp-mode b { font-size: 15px; font-weight: 600; }
+.am .am-imp-mode span { font-size: 13px; line-height: 1.55; color: var(--ds-ink-3, #777); word-break: keep-all; }
+
+/* 함께 바뀌는 것 · 따로 관리하는 것 */
+.am .am-imp-fold { border-block: 1px solid var(--ds-line, #e2e2e2); }
+.am .am-imp-fold > summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 14px; font-weight: 600; list-style: none; cursor: pointer; }
+.am .am-imp-fold > summary::-webkit-details-marker { display: none; }
+.am .am-imp-fold > summary > svg { width: 18px; height: 18px; color: var(--ds-ink-3, #777); transition: transform .15s; }
+.am .am-imp-fold[open] > summary > svg { transform: rotate(180deg); }
+.am .am-imp-fold > summary:focus-visible { outline: 2px solid var(--am-focus, #000); outline-offset: 2px; }
+.am .am-imp-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 4px 0 16px; }
+.am .am-imp-lists p { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+.am .am-imp-lists ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.5; color: var(--ds-ink-2, #333); }
+.am .am-imp-lists li { display: flex; gap: 6px; }
+.am .am-imp-lists li > svg { flex: none; width: 14px; height: 14px; margin-top: 3px; color: var(--ds-success, #0a8a4a); }
+.am .am-imp-lists [data-kind="separate"] li::before { content: "·"; color: var(--ds-ink-4, #999); }
+
+/* Source side: one row per linked menu. */
+.am .am-imp-links { margin: 0; padding: 0; border-top: 1px solid var(--ds-ink, #000); list-style: none; }
+.am .am-imp-links > li { border-bottom: 1px solid var(--ds-line, #e2e2e2); }
+.am .am-imp-row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding-block: 10px; }
+.am .am-imp-row > span { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.am .am-imp-row b { overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.am .am-imp-row em { font-size: 13px; font-style: normal; color: var(--ds-ink-3, #777); }
+.am .am-imp-links > li[data-open] .am-imp-row .am-btn { border-color: var(--ds-ink, #000); }
+.am .am-imp-row-confirm { display: grid; gap: 10px; padding-bottom: 16px; }
+.am .am-imp-row-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+.am .am-imp-link { font-size: 14px; color: var(--ds-ink-3, #777); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.am .am-imp-link:hover { color: var(--ds-ink, #000); }
+
+.am .am-imp-empty { display: grid; justify-items: center; gap: 8px; padding: 24px 0 8px; text-align: center; }
+.am .am-imp-empty > svg { width: 28px; height: 28px; margin-bottom: 4px; color: var(--ds-ink-4, #999); }
+.am .am-imp-empty b { font-size: 17px; font-weight: 600; }
+.am .am-imp-empty p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ds-ink-3, #777); }
+
+.am .am-label.am-imp-confirm { display: block; }
+.am .am-label.am-imp-confirm b { margin: 0; font-weight: 700; color: var(--ds-ink, #000); }
+.am .am-input[data-typed] { border-color: var(--ds-ink, #000); }
+
+/* Forms render their buttons into the footer through this slot. */
+.am .am-dialog-foot > .am-imp-foot-slot { display: contents; }
+
+@media (max-width: 639px) {
+  .am .am-imp-dir { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 32px auto; }
+  .am .am-imp-arrow > svg { transform: rotate(90deg); }
+  .am .am-imp-modes, .am .am-imp-lists { grid-template-columns: minmax(0, 1fr); }
+  .am .am-dialog-foot > .am-imp-foot-slot > .am-btn { width: 100%; min-height: 48px; height: 48px; }
+  .am .am-dialog-foot > .am-imp-foot-slot > .am-push-start { margin-right: 0; text-align: center; }
+  .am .am-imp-row-actions > .am-btn { flex: 1 1 auto; }
+}

@@ -12,20 +12,28 @@ export const STAFF_INVITATION_ROLES = [
   "viewer",
 ] as const satisfies readonly MenuSiteMemberRole[];
 
+/** Roles offered when inviting or changing a role (2026-12-07): one per job. 조회 전용 stays valid for existing staff only. */
+export const STAFF_SELECTABLE_ROLES = [
+  "manager",
+  "order_staff",
+  "kitchen_staff",
+  "editor",
+] as const satisfies readonly MenuSiteMemberRole[];
+
 export const STAFF_INVITATION_ROLE_LABELS = {
   manager: "매니저",
-  editor: "편집자",
-  order_staff: "운영 직원",
+  editor: "메뉴 편집자",
+  order_staff: "홀 직원",
   kitchen_staff: "주방 직원",
   viewer: "조회 전용",
 } as const satisfies Readonly<Record<MenuSiteMemberRole, string>>;
 
 export const STAFF_INVITATION_ROLE_DESCRIPTIONS = {
-  manager: "메뉴 편집·공개와 QR·테이블·호출·대기번호 운영을 관리합니다.",
-  editor: "메뉴 내용과 디자인을 편집하고 AI 기능을 사용합니다. 공개 전환은 할 수 없습니다.",
-  order_staff: "주문 처리·결제와 호출·대기번호 등 매장 운영 업무를 처리합니다. 메뉴 편집은 할 수 없습니다.",
-  kitchen_staff: "주방 화면에서 주문을 보고 조리 단계를 바꿉니다. 결제·주문 취소·호출·대기번호는 할 수 없습니다.",
-  viewer: "메뉴판과 운영 현황을 조회만 할 수 있습니다.",
+  manager: "결제·구독, 직원 관리, 메뉴판 보관만 빼고 모두 할 수 있어요.",
+  editor: "메뉴 내용과 디자인을 편집하고 AI 기능을 써요. 메뉴판 공개는 할 수 없어요.",
+  order_staff: "주문 받기·처리, 결제, 호출·대기번호를 맡아요. 메뉴 편집과 매출 보기는 할 수 없어요.",
+  kitchen_staff: "주방 화면에서 주문을 보고 조리 단계를 바꿔요. 결제·호출·대기번호는 할 수 없어요.",
+  viewer: "메뉴판과 운영 현황을 보기만 해요.",
 } as const satisfies Readonly<Record<MenuSiteMemberRole, string>>;
 
 export type StaffInvitationEmailTemplate = {
