@@ -27,7 +27,7 @@ export function useAmMinWidth(px: number) {
   );
 }
 
-export type AmRoom = { id: string; name: string; emoji?: string };
+export type AmRoom = { id: string; name: string; emoji?: string; /** Number shown after the name (renewal C: tables in the room). */ count?: number };
 
 /** Room selector (8px rounded rectangles, the add action fixed at the start) with its panel. */
 export function AmRoomTabs({ label, rooms, value, onValueChange, action, includeAll, disabled, busyRoomId, children }: {
@@ -79,6 +79,7 @@ export function AmRoomTabs({ label, rooms, value, onValueChange, action, include
                 disabled={disabled} aria-busy={busyRoomId === tab.id || undefined} onClick={() => onValueChange(tab.id)}>
                 {tab.emoji ? <span aria-hidden="true">{tab.emoji}</span> : null}
                 <span>{tab.name || "이름 없는 룸"}</span>
+                {tab.count !== undefined ? <small className="am-ops-room-count" aria-label={`${tab.count}곳`}>{tab.count}</small> : null}
                 {busyRoomId === tab.id ? <LoadingSpinner /> : null}
               </button>
             );
@@ -154,5 +155,26 @@ export function AmOpsSidePanel({ title, onClose, children }: { title: string; on
       </div>
       <div className="am-ops-sidepanel-body">{children}</div>
     </aside>
+  );
+}
+
+export type AmOpsStage = { value: string; label: string; count: number; tone?: "accent" | "info" | "success" | "neutral" };
+
+/**
+ * Stage buttons above the orders (renewal C, OpsSubC frame 01 / 02): 전체 · 접수 전 · 조리 중 · 서빙 대기 · 미결제 with
+ * their counts. Pressing one only changes what this screen shows; the dot colour matches the stage chip.
+ */
+export function AmOpsStageFilter({ label, value, onChange, items }: {
+  label: string; value: string; onChange: (value: string) => void; items: readonly AmOpsStage[];
+}) {
+  return (
+    <div className="am-ops-stages" role="group" aria-label={label}>
+      {items.map(item => (
+        <button key={item.value} type="button" className="am-ops-stage" aria-pressed={item.value === value} data-tone={item.tone}
+          onClick={() => onChange(item.value)}>
+          {item.tone ? <i aria-hidden="true" /> : null}{item.label}<small>{item.count.toLocaleString("ko-KR")}</small>
+        </button>
+      ))}
+    </div>
   );
 }

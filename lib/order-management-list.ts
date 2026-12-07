@@ -54,3 +54,13 @@ export function getOrderListGroups(orders: readonly OrderDashboardOrder[], {
     rowCount: orders.reduce((total, row) => total + Math.max(1, row.items.length), 0),
   }));
 }
+
+export type OrderStageFilter = "all" | "before" | "cooking" | "ready" | "unpaid";
+
+/** Which stage button an open order belongs to (renewal C): 접수 전 · 조리 중 · 서빙 대기, and 미결제 on its own. */
+export function orderMatchesStage(order: { status: string; paymentStatus: string }, stage: OrderStageFilter) {
+  if (stage === "all") return true;
+  if (stage === "unpaid") return order.paymentStatus === "unpaid" && order.status !== "cancelled";
+  if (stage === "before") return order.status === "received" || order.status === "accepted";
+  return order.status === stage;
+}
