@@ -184,3 +184,18 @@
 .am-ops-shell .site-floor-object[data-order-table-card] > .site-order-table-card-actions { border-block-start-color: var(--ds-bg-2); }
 .am-ops-shell .am-ops-ocard-head > b { font-size: 20px; font-weight: var(--ds-fw-heavy); }
 .am-ops-shell .am-ops-elapsed[data-late] { color: var(--ds-tint-danger-ink); }
+
+/* 테이블·키오스크, renewal C (2026-12-07, OpsSubC2 section 06 outer look only): the room/registration panel, the
+   floor-plan card and the list are white 14px cards on the gray screen with no outer line; the tool row and footer
+   are split by the light work line; placed tables are 12px white faces with a soft lift (kiosks dashed, inactive
+   gray). The grid editor and side panel of the mockup are a later step. */
+.am-ops-shell [data-ops-tables] .site-content-panel { border: 0; border-radius: var(--am-ops-card-radius); background: var(--ds-bg); }
+.am-ops-shell [data-ops-tables] .site-content-panel[data-layout="canvas"] { overflow: clip; }
+.am-ops-shell [data-ops-tables] .site-floor-workspace-tools,
+.am-ops-shell [data-ops-tables] .site-floor-workspace-selection { border-bottom-color: var(--ds-bg-2); }
+.am-ops-shell [data-ops-tables] .site-floor-workspace-footer { border-top-color: var(--ds-bg-2); background: var(--ds-bg); }
+.am-ops-shell [data-ops-tables] .site-floor-canvas { background-color: var(--am-ops-screen); }
+.am-ops-shell [data-ops-tables] .site-floor-canvas > .site-floor-object[data-point-kind] { border: 0; border-radius: 12px; background: var(--ds-bg); box-shadow: 0 1px 3px rgb(0 0 0 / 8%); }
+.am-ops-shell [data-ops-tables] .site-floor-canvas > .site-floor-object[data-point-kind="kiosk"] { border: 1.5px dashed #b5b5b5; box-shadow: none; }
+.am-ops-shell [data-ops-tables] .site-floor-canvas > .site-floor-object[data-point-kind][data-disabled="true"] { background: var(--ds-bg-2); box-shadow: none; }
+.am-ops-shell [data-ops-tables] .site-floor-canvas > .site-floor-object[data-point-kind][data-selected="true"] { outline: 0; box-shadow: inset 0 0 0 2px var(--ds-ink); }
