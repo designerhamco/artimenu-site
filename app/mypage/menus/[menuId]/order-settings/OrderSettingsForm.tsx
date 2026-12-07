@@ -13,6 +13,7 @@ type Checkout = NonNullable<MenuOrderSettings["customerCheckout"]>;
 type Phone = NonNullable<MenuOrderSettings["customerPhone"]>;
 const CHECKOUT_OPTIONS: Array<[Checkout, string]> = [["off", "받지 않음"], ["postpay", "후결제만"], ["prepay", "선결제만 · 준비 중"], ["both", "선결제 / 후결제"]];
 const PHONE_OPTIONS: Array<[Phone, string]> = [["required", "필수"], ["optional", "선택"], ["hidden", "숨김"]];
+const REMINDER_OPTIONS: Array<["0" | "3" | "5", string]> = [["0", "끔"], ["3", "3분"], ["5", "5분"]];
 const label = <T extends string>(options: Array<[T, string]>, value: T) => options.find(([key]) => key === value)?.[1] ?? value;
 
 /** Segmented choice that submits like the old select (a hidden input with the same name). */
@@ -59,11 +60,15 @@ export default function OrderSettingsForm({
   const [customerCheckout, setCustomerCheckout] = useState<Checkout>(savedCheckout);
   const [customerPhone, setCustomerPhone] = useState<Phone>(savedPhone);
   const [terminalOrderEnabled, setTerminalOrderEnabled] = useState(settings.terminalOrderEnabled !== false);
+  const savedReminder = String(settings.acceptReminderMinutes ?? 0) as "0" | "3" | "5";
+  const [autoAccept, setAutoAccept] = useState(settings.autoAccept !== false);
+  const [acceptReminder, setAcceptReminder] = useState(savedReminder);
   const [state, action, pending] = useActionState(updateOrderSettings, { status: "idle", message: "" } as OrderSettingsState);
   useEffect(() => { if (state.status === "success") window.dispatchEvent(new Event(EDITOR_SAVED_EVENT)); }, [state]);
   const reset = () => {
     setFeatureEnabled(published && settings[featureKey]); setCustomerCheckout(savedCheckout);
     setCustomerPhone(savedPhone); setTerminalOrderEnabled(settings.terminalOrderEnabled !== false);
+    setAutoAccept(settings.autoAccept !== false); setAcceptReminder(savedReminder);
   };
   const featureLabel = section === "orders" ? "주문" : "호출";
   const canTurnOn = published && activeTablesReady === true;
@@ -77,6 +82,7 @@ export default function OrderSettingsForm({
     ["결제 방식", label(CHECKOUT_OPTIONS, savedCheckout)],
     ["휴대폰 번호", label(PHONE_OPTIONS, savedPhone)],
     ["공용 단말 후결제", settings.terminalOrderEnabled !== false ? "켜짐" : "꺼짐"],
+    ["자동 접수", settings.autoAccept !== false ? "켜짐" : "꺼짐"],
   ]} /> : null;
 
   return (
@@ -95,6 +101,17 @@ export default function OrderSettingsForm({
           {blocked ? <div id={blockedId} className="am-ops-srow-note"><AmNotice tone="info">{blocked}</AmNotice></div> : null}
         </AmOpsCard>
         {section === "orders" ? <>
+          <AmOpsCard title="주문 접수" flush>
+            <input type="hidden" name="acceptSettingsPresent" value="1" />
+            <AmOpsSettingRow htmlFor={`${ids}-accept`} label="자동 접수"
+              description="켜면 손님 주문이 바로 주방 ‘조리 전’에 들어가요. 끄면 카운터에서 접수한 주문만 주방에 보여요.">
+              <SettingSwitch id={`${ids}-accept`} name="autoAccept" checked={autoAccept} onCheckedChange={setAutoAccept} disabled={pending} />
+            </AmOpsSettingRow>
+            <AmOpsSettingRow label={<span id={`${ids}-reminder`}>접수 안 된 주문 다시 알리기</span>}
+              description={autoAccept ? "자동 접수를 끄면 고를 수 있어요" : "접수하지 않은 주문이 있으면 이 기기에서 알림음을 다시 울려요"}>
+              <Segment name="acceptReminderMinutes" value={acceptReminder} options={REMINDER_OPTIONS} onChange={setAcceptReminder} labelledBy={`${ids}-reminder`} disabled={pending || autoAccept} />
+            </AmOpsSettingRow>
+          </AmOpsCard>
           <AmOpsCard title="손님 휴대폰 · QR" flush help={<span className="am-ops-help"><InfoTooltip label="손님 휴대폰·QR 주문 안내">
             <p>모든 테이블의 손님 휴대폰·QR 주문에 적용돼요. 화면 크기와 회전에 따라 결제 방식이 바뀌지 않아요.</p>
             <p>주문 권한 1시간 · 만료 5분 전 연장 안내 · 완전 만료 후 QR 재스캔 · 같은 브라우저의 내역 확인 24시간</p>

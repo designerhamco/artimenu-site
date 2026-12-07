@@ -188,7 +188,7 @@
 /* 테이블·키오스크, renewal C (2026-12-07, OpsSubC2 section 06 outer look only): the room/registration panel, the
    floor-plan card and the list are white 14px cards on the gray screen with no outer line; the tool row and footer
    are split by the light work line; placed tables are 12px white faces with a soft lift (kiosks dashed, inactive
-   gray). The grid editor and side panel of the mockup are a later step. */
+   gray). Grid editing (tray, side column, save band) is step 3-2 below. */
 .am-ops-shell [data-ops-tables] .site-content-panel { border: 0; border-radius: var(--am-ops-card-radius); background: var(--ds-bg); }
 .am-ops-shell [data-ops-tables] .site-content-panel[data-layout="canvas"] { overflow: clip; }
 .am-ops-shell [data-ops-tables] .site-floor-workspace-tools,
@@ -199,3 +199,47 @@
 .am-ops-shell [data-ops-tables] .site-floor-canvas > .site-floor-object[data-point-kind="kiosk"] { border: 1.5px dashed #b5b5b5; box-shadow: none; }
 .am-ops-shell [data-ops-tables] .site-floor-canvas > .site-floor-object[data-point-kind][data-disabled="true"] { background: var(--ds-bg-2); box-shadow: none; }
 .am-ops-shell [data-ops-tables] .site-floor-canvas > .site-floor-object[data-point-kind][data-selected="true"] { outline: 0; box-shadow: inset 0 0 0 2px var(--ds-ink); }
+
+/* 테이블·키오스크 grid editing, renewal C step 3-2 (OpsSubC2 06): the floor-plan card beside a 320px side column
+   (고른 테이블 · 새로 등록 + 아직 배치 안 한 것), empty cells as dashed + buttons that take a click or a drop, and one
+   black save band under the grid. */
+.am-ops-floor-body { display: grid; gap: var(--ds-sp-4); min-width: 0; }
+@media (min-width: 1280px) { .am-ops-floor-body { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } }
+.am-ops-floor-side { display: grid; gap: var(--ds-sp-4); min-width: 0; }
+@media (min-width: 1280px) { .am-ops-floor-side { position: sticky; top: calc(var(--site-header-height, 64px) + 72px); } }
+.am-ops-floor-box { display: grid; gap: var(--ds-sp-3); min-width: 0; padding: var(--ds-sp-4); border-radius: var(--am-ops-card-radius); background: var(--ds-bg); }
+.am-ops-floor-box > .am-ops-floor-box-title { display: flex; align-items: baseline; gap: var(--ds-sp-2); margin: 0; font-size: var(--ds-fs-17); font-weight: var(--ds-fw-heavy); overflow-wrap: anywhere; }
+.am-ops-floor-box > .am-ops-floor-box-title > small { font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); color: var(--ds-ink-3); }
+.am-ops-floor-box-note { margin: 0; font-size: var(--ds-fs-13); line-height: 1.5; color: var(--ds-ink-3); }
+.am-ops-floor-tray { display: grid; gap: var(--ds-sp-2); padding-top: var(--ds-sp-3); border-top: 1px solid var(--ds-bg-2); }
+.am-ops-floor-tray-head { margin: 0; font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); color: var(--ds-ink-2); }
+.am-ops-floor-tray-head > span { margin-left: 2px; color: var(--ds-ink); }
+.am-ops-floor-tray-head > small { font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); color: var(--ds-ink-3); }
+.am-ops-floor-tray > ul { display: flex; flex-wrap: wrap; gap: var(--ds-sp-2); margin: 0; padding: 0; list-style: none; }
+.am .am-ops-floor-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 var(--ds-sp-3) 0 var(--ds-sp-2); border: 1px solid var(--ds-line); border-radius: var(--ds-radius); background: var(--ds-bg); color: var(--ds-ink); font: inherit; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); cursor: grab; }
+.am .am-ops-floor-chip > svg { width: 16px; height: 16px; color: var(--ds-ink-3); }
+.am .am-ops-floor-chip:hover:not(:disabled) { border-color: var(--ds-ink); }
+.am .am-ops-floor-chip[aria-pressed="true"] { border-color: var(--ds-ink); box-shadow: inset 0 0 0 1px var(--ds-ink); }
+.am .am-ops-floor-chip:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; }
+.am .am-ops-floor-chip:disabled { color: var(--ds-ink-4); cursor: not-allowed; }
+.am-ops-shell [data-ops-tables] .site-floor-canvas > .am-ops-floor-cell { position: absolute; display: grid; place-items: center; box-sizing: border-box; padding: 0; border: 1.5px dashed #cfcfcf; border-radius: 12px; background: transparent; color: var(--ds-ink-3); cursor: pointer; }
+.am-ops-shell [data-ops-tables] .site-floor-canvas > .am-ops-floor-cell > svg { width: 18px; height: 18px; }
+.am-ops-shell [data-ops-tables] .site-floor-canvas > .am-ops-floor-cell:hover:not(:disabled),
+.am-ops-shell [data-ops-tables] .site-floor-canvas > .am-ops-floor-cell[data-drop] { border-color: var(--ds-ink); background: var(--ds-bg); color: var(--ds-ink); }
+.am-ops-shell [data-ops-tables] .site-floor-canvas > .am-ops-floor-cell:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; }
+.am-ops-shell [data-ops-tables] .site-floor-canvas > .am-ops-floor-cell:disabled { color: transparent; cursor: default; }
+.am-ops-shell [data-ops-tables] [data-floor-room-management] .site-floor-workspace-footer { padding: 0; border-top: 0; }
+.am-ops-floor-savebar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2) var(--ds-sp-3); padding: var(--ds-sp-3) var(--ds-sp-4); background: #111; color: #fff; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); }
+.am-ops-floor-savebar > [role="status"] { flex: 1 1 12rem; min-width: 0; }
+.am-ops-floor-savebar-tools { display: flex; flex-wrap: wrap; gap: var(--ds-sp-2); }
+.am .am-ops-floor-savebar .am-btn { border-color: rgb(255 255 255 / 35%); background: transparent; color: #fff; }
+.am .am-ops-floor-savebar .am-btn:hover:not(:disabled) { border-color: #fff; background: rgb(255 255 255 / 10%); }
+.am .am-ops-floor-savebar .am-btn:disabled { border-color: rgb(255 255 255 / 18%); background: transparent; color: rgb(255 255 255 / 40%); }
+.am .am-ops-floor-savebar .am-btn.am-ops-floor-save { border-color: #fff; background: #fff; color: #111; }
+.am .am-ops-floor-savebar .am-btn.am-ops-floor-save:disabled { border-color: rgb(255 255 255 / 30%); background: rgb(255 255 255 / 30%); color: rgb(17 17 17 / 70%); }
+.am .am-ops-floor-savebar .am-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 639px) { .am-ops-floor-savebar-tools { width: 100%; } .am-ops-floor-savebar-tools > .am-btn { flex: 1 1 auto; } }
+
+/* 접수하기 (renewal C step 2): a waiting customer order in the detail panel; the one orange-edged box to press. */
+.am .am-ops-accept { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2) var(--ds-sp-3); margin-top: var(--ds-sp-3); padding: var(--ds-sp-3); border-radius: var(--ds-radius); background: var(--ds-tint-accent); }
+.am .am-ops-accept > p { flex: 1 1 14rem; margin: 0; font-size: var(--ds-fs-13); line-height: 1.5; color: var(--ds-ink-2); }

@@ -261,7 +261,15 @@ export default function OrderManagementList({ orders, roomNames, menuSiteId, per
                             </td>
                             <td rowSpan={span}>
                               <div className="am-ops-cellstack">
-                                <OrderStage status={order.status} />
+                                <OrderStage status={order.status} accept={order.acceptStage} />
+                                {order.acceptStage === "waiting" && permissions.canManage && (
+                                  <form action={transitionAction}>
+                                    <input type="hidden" name="menuSiteId" value={menuSiteId} />
+                                    <input type="hidden" name="orderId" value={order.id} />
+                                    <input type="hidden" name="nextStatus" value="accepted" />
+                                    <button type="submit" className={btn("primary")} name="intent" value="transition" disabled={pending}>접수하기</button>
+                                  </form>
+                                )}
                                 {order.nextStatus === "served" && permissions.canManage && (
                                   <form action={transitionAction}>
                                     <input type="hidden" name="menuSiteId" value={menuSiteId} />

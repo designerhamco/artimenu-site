@@ -45,7 +45,7 @@ test("다른 룸으로 복원하면 예전 위치를 떼고 새 룸에 등록하
   assert.equal(result.status, "success");
   if (result.status !== "success") return;
   assert.equal(result.document.placements[0].roomId, otherRoom);
-  const draft = setFloorRoomGrid(saved, otherRoom, 6);
+  const draft = setFloorRoomGrid(saved, otherRoom, { columns: 6, rows: 6 });
   const merged = mergeRegisteredFloorPoint(draft, result.document, point);
   assert.deepEqual(normalizeFloorDocument(merged), merged);
   assert.equal(merged.rooms[1].gridSize, 6);

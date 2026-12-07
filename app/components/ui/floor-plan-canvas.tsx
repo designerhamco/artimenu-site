@@ -4,15 +4,17 @@ import { Popover, PopoverAnchor, PopoverArrow, PopoverContent } from "./popover"
 import { Button } from "./button";
 import { X } from "./site-icon";
 import { ContentPanel } from "./content-panel";
-import { FLOOR_PLAN_DISPLAY_ASPECT_RATIO } from "@/lib/menu-floor-plan";
+import { FLOOR_PLAN_DISPLAY_ASPECT_RATIO, floorGridAspectRatio, type FloorGrid } from "@/lib/menu-floor-plan";
 import type { CSSProperties, ComponentPropsWithRef, ComponentPropsWithoutRef, ReactNode } from "react";
 
 type Rect = { x: number; y: number; width: number; height: number };
-export function FloorPlanCanvas({ name, gridSize, editing = false, drawing = false, children, ...props }: Omit<ComponentPropsWithRef<"div">, "className" | "style"> & { name: string; gridSize?: number; editing?: boolean; drawing?: boolean }) {
-  const aspectRatio = gridSize ? 6 / 5 : FLOOR_PLAN_DISPLAY_ASPECT_RATIO;
-  return <div {...props} className="site-floor-canvas" style={{ aspectRatio, "--floor-plan-aspect": aspectRatio, ...(gridSize ? {
-    "--floor-grid-size": gridSize, "--floor-grid-cell": `${100 / gridSize}%`,
-  } : {}) } as CSSProperties} data-floor-grid={gridSize || undefined} data-editing={editing} data-drawing={drawing} role="group" aria-label={`${name} 배치도`}>{children}</div>;
+/** `grid` = the room's columns × rows (renewal C step 3); the canvas keeps one cell shape for any count. */
+export function FloorPlanCanvas({ name, grid, editing = false, drawing = false, children, ...props }: Omit<ComponentPropsWithRef<"div">, "className" | "style"> & { name: string; grid?: FloorGrid; editing?: boolean; drawing?: boolean }) {
+  const aspectRatio = grid ? floorGridAspectRatio(grid) : FLOOR_PLAN_DISPLAY_ASPECT_RATIO;
+  return <div {...props} className="site-floor-canvas" style={{ aspectRatio, "--floor-plan-aspect": aspectRatio, ...(grid ? {
+    "--floor-grid-size": grid.columns, "--floor-grid-rows": grid.rows,
+    "--floor-grid-cell-x": `${100 / grid.columns}%`, "--floor-grid-cell-y": `${100 / grid.rows}%`,
+  } : {}) } as CSSProperties} data-floor-grid={grid ? `${grid.columns}x${grid.rows}` : undefined} data-editing={editing} data-drawing={drawing} role="group" aria-label={`${name} 배치도`}>{children}</div>;
 }
 /** One connected editing surface; standalone/read-only canvases keep their own edge. */
 export function FloorPlanWorkspace({ tools, selection, footer, canvasActions, children, roomManagement }: { tools: ReactNode; selection?: ReactNode; canvasActions?: ReactNode; footer: ReactNode; children?: ReactNode; roomManagement?: boolean }) {

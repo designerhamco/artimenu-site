@@ -1,3 +1,4 @@
+import { ACCEPT_REMINDER_MINUTES, type AcceptReminderMinutes } from "./order-accept";
 export type MenuOrderSettings = {
   orderEnabled: boolean;
   callEnabled: boolean;
@@ -7,6 +8,10 @@ export type MenuOrderSettings = {
   customerCheckout?: "off" | "postpay" | "prepay" | "both";
   terminalOrderEnabled?: boolean;
   customerPhone?: "required" | "optional" | "hidden";
+  /** 자동 접수 (renewal C step 2): missing = on, so stores keep today's flow. */
+  autoAccept?: boolean;
+  /** 접수 안 된 주문 다시 알리기: 0 = 끔, else minutes. */
+  acceptReminderMinutes?: AcceptReminderMinutes;
 };
 export const DEFAULT_MENU_ORDER_SETTINGS: MenuOrderSettings = {
   orderEnabled: false,
@@ -30,6 +35,8 @@ export function mergeMenuOrderSettingsSection(
         ...(next.customerCheckout !== undefined ? { customerCheckout: next.customerCheckout } : {}),
         ...(next.terminalOrderEnabled !== undefined ? { terminalOrderEnabled: next.terminalOrderEnabled } : {}),
         ...(next.customerPhone !== undefined ? { customerPhone: next.customerPhone } : {}),
+        ...(next.autoAccept !== undefined ? { autoAccept: next.autoAccept } : {}),
+        ...(next.acceptReminderMinutes !== undefined ? { acceptReminderMinutes: next.acceptReminderMinutes } : {}),
       };
 }
 export function readMenuOrderSettings(settings: unknown): MenuOrderSettings {
@@ -64,6 +71,8 @@ export function readMenuOrderSettings(settings: unknown): MenuOrderSettings {
     terminalOrderEnabled: value.terminalOrderEnabled !== false,
     customerPhone: ["required", "optional", "hidden"].includes(String(value.customerPhone))
       ? value.customerPhone as MenuOrderSettings["customerPhone"] : "required",
+    autoAccept: value.autoAccept !== false,
+    acceptReminderMinutes: ACCEPT_REMINDER_MINUTES.find(minutes => minutes === value.acceptReminderMinutes) ?? 0,
   };
 }
 export function getAllowedCheckoutModes(
