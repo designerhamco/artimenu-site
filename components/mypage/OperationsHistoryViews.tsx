@@ -1,4 +1,5 @@
 "use client";
+import { floorRoomGrid } from "@/lib/menu-floor-plan";
 import {FloorPlanViewport} from "@/app/components/ui/floor-plan-viewport";
 import {readableFloorDocument} from "@/lib/menu-floor-plan";
 import InfoTooltip from "@/components/ui/InfoTooltip";
@@ -122,7 +123,7 @@ export default function OperationsHistoryViews({
                   <ContentPanel as="section" layout="canvas" data-room-tabs-surface aria-label={`${room.name} ${noun} 배치도`}>
                     <div className="site-floor-workspace-canvas">
                     <FloorPlanViewport name={room.name}><FloorPlanCanvas
-                      data-mobile-cards="true" gridSize={room.gridSize}
+                      data-mobile-cards="true" grid={floorRoomGrid(room)}
                       name={room.name}
                     >
                       {placements
