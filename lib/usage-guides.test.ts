@@ -82,3 +82,10 @@ test("display tab has no 크기 조정 guide because the menu fits the screen it
   assert.match(display[1].note ?? "", /자동으로 맞춰지므로 브라우저 배율을 바꿀 필요가 없습니다/);
   assert.ok(getGuideSections("basic", "windows", "chrome").some(section => section.id === "zoom"));
 });
+
+test("fullscreen guides say other browsers work too", () => {
+  for (const plan of ["basic", "display"] as const) {
+    const fullscreen = getGuideSections(plan, "windows", "chrome").find(section => section.id === "fullscreen");
+    assert.match(fullscreen?.note ?? "", /웨일·엣지·사파리 같은 다른 브라우저에서도 메뉴판은 똑같이 보이며/);
+  }
+});
