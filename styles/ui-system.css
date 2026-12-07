@@ -1864,6 +1864,10 @@ svg.site-edit-icon {
     min-width: calc(var(--floor-grid-size) * 7rem);
     height: auto;
   }
+  /* Order view (renewal C step 3-3): the grid fills the width; a cell never gets smaller than its density allows, so
+     narrow screens scroll sideways instead of shrinking. No hand tool, no zoom. */
+  .site-floor-viewport[data-fit] { aspect-ratio: auto; max-height: none; overflow-x: auto; overflow-y: hidden; }
+  .site-floor-viewport[data-fit] > .site-floor-canvas[data-floor-grid] { min-width: calc(var(--floor-grid-size) * var(--floor-min-cell, 7rem)); }
 }
 
 .site-floor-workspace-canvas > .site-floor-canvas { border: 0; border-radius: 0; }
