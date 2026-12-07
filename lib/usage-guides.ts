@@ -342,7 +342,10 @@ export function getGuideSections(
         "마우스를 움직이면 메뉴판 아래에 ‘이전 · 1 / 4 · 다음’이 나옵니다. 다음을 눌러 보여줄 페이지로 넘깁니다.",
         "마우스를 가만히 두면 버튼이 사라지고 메뉴판만 보입니다.",
       ],
+      note: "전체 화면을 끝내려면 같은 단축키를 다시 누르세요. 디스플레이 메뉴판은 화면 크기에 맞춰 자동으로 맞춰지므로 브라우저 배율을 바꿀 필요가 없습니다.",
     };
+  // Display re-fits every page to the screen, so browser zoom changes nothing visible: no 크기 조정 guide (2026-12-07).
+  const shown = sections.filter(section => section.id !== "zoom");
   return [
     {
       id: "connection",
@@ -364,6 +367,6 @@ export function getGuideSections(
       ],
       note: "TV에서는 컴퓨터용 크롬 대신 TV에 맞게 만든 브라우저 앱을 씁니다. 메뉴판 가장자리가 잘려 보이면 TV 화면 크기 설정을 ‘원본’이나 ‘화면 맞춤’으로 바꾸세요. 미니 PC나 노트북을 HDMI로 연결해도 됩니다. 디스플레이 신규 신청은 준비 중입니다.",
     },
-    ...sections,
+    ...shown,
   ];
 }
