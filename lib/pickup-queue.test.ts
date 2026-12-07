@@ -53,3 +53,19 @@ test("대기번호 migration은 server-only, RLS 강제, hard delete 금지 계�
   assert.doesNotMatch(sql, /grant delete|delete from public\.menu_pickup_queue_entries/i);
   assert.match(sql, /source in \('manual', 'external'\)/);
 });
+
+test("주문 번호 = 대기번호 (4-2): 주문 연결 칸, 큰 주문 번호 허용, 주문당 하나, 조리 완료에서 자동 등록", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/20261207120000_link_pickup_queue_to_orders.sql", import.meta.url), "utf8");
+  assert.match(sql, /add column order_id uuid references public\.menu_customer_orders\(id\) on delete restrict/);
+  assert.match(sql, /alter column queue_number type bigint/);
+  assert.match(sql, /source in \('manual', 'external', 'order'\)/);
+  assert.match(sql, /queue_number >= 1 and \(source = 'order' or queue_number <= 9999\)/);
+  assert.match(sql, /create unique index menu_pickup_queue_order_uidx/);
+  assert.doesNotMatch(sql, /grant |delete from/i);
+  const kitchen = readFileSync(new URL("./server/order-management-service.ts", import.meta.url), "utf8");
+  assert.match(kitchen, /action === "finish"[\s\S]*enqueueFinishedPickupOrders/);
+  const service = readFileSync(new URL("./server/pickup-queue-service.ts", import.meta.url), "utf8");
+  assert.match(service, /fulfillment !== "pickup"\) return;/);
+  assert.match(service, /source: "order"/);
+  assert.match(service, /status: "served"[\s\S]*\.eq\("status", "ready"\)/);
+});
