@@ -54,3 +54,12 @@ test("order dashboard runtime is default-off without manual site onboarding", as
     enabled: false,
   }), false);
 });
+
+test("paid-order refund is record-only for counter payments that are not cancelled", () => {
+  assert.equal(orderManagement.canRefundPaidOrder("served", "manual_paid"), true);
+  assert.equal(orderManagement.canRefundPaidOrder("cooking", "manual_paid"), true);
+  assert.equal(orderManagement.canRefundPaidOrder("served", "unpaid"), false);
+  assert.equal(orderManagement.canRefundPaidOrder("cancelled", "manual_paid"), false);
+  assert.equal(orderManagement.canRefundPaidOrder("served", "paid"), false);
+  assert.equal(orderManagement.canRefundPaidOrder("served", "refunded"), false);
+});

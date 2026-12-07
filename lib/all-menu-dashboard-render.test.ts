@@ -28,6 +28,7 @@ function dashboard(kind: "orders" | "calls") {
     "@/components/mypage/OrderReceipt": orderReceipt, "@/components/mypage/useLiveOrderStatuses": liveOrderStatuses,
     "@/lib/dashboard-arrival-alerts": { shouldRefreshArrivalDashboard: stub }, "@/lib/korean-date-time": { formatKoreanDateTime: () => "2026. 11. 18.", formatElapsedMinutes: () => "1분" },
     "@/lib/order-history-query": { isCurrentOrder: () => true, orderHistoryHref: stub },
+    "@/lib/order-management": { canRefundPaidOrder: () => false },
     "./OrderAlimtalkCell": { default: stub },
     "@/components/renewal": { amButtonClass: () => "am-btn", AmNotice: panel },
     "@/components/renewal/AmOps": { AmOpsCard: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children), AmOpsChip: panel, AmOpsEmpty: panel },

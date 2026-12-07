@@ -117,6 +117,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
     && ordered.length && ordered.every(order => order.status === "served" && order.paymentStatus === "unpaid"));
 
   const canCancel = isPointOrderOperationAllowed(selectedOrder, permissions, "cancel");
+  const canRefund = isPointOrderOperationAllowed(selectedOrder, permissions, "refund");
   const canPay = isPointOrderOperationAllowed(selectedOrder, permissions, "payment");
 
   function selectOrder(id: string, checked: boolean) {
@@ -216,13 +217,13 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
             <button type="button" className={amButtonClass({ size: "sm" })} disabled={pending || !selected.length || !selected.every(canPrintPointOrder)}
               title="조리가 시작된 주문만 인쇄할 수 있습니다." onClick={() => onPrint(selected)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
             {permissions.canCancelUnpaid && (
-              <button type="button" className={amButtonClass({ variant: "danger", size: "sm" })} disabled={pending || !canCancel}
-                title={canCancel ? undefined : "조리전 상태의 미결제 주문 한 건을 선택해 주세요."}
+              <button type="button" className={amButtonClass({ variant: "danger", size: "sm" })} disabled={pending || (!canCancel && !canRefund)}
+                title={canCancel || canRefund ? undefined : "조리전 미결제 주문이나 결제 완료한 주문 한 건을 선택해 주세요."}
                 onClick={event => {
                   if (!selectedOrder) return;
                   operationTrigger.current = event.currentTarget;
-                  setOperation({ kind: "cancel", orderId: selectedOrder.id });
-                }}>주문취소</button>
+                  setOperation({ kind: canRefund ? "refund" : "cancel", orderId: selectedOrder.id });
+                }}>{canRefund ? "환불 후 취소" : "주문취소"}</button>
             )}
             {!group && permissions.canMarkManualPayment && ordered.some(order => order.paymentStatus === "unpaid") && (
               <button type="button" className={amButtonClass({ variant: "primary", size: "sm" })} disabled={pending || !canPay}

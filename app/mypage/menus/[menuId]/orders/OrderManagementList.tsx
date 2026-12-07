@@ -108,6 +108,7 @@ export default function OrderManagementList({ orders, roomNames, menuSiteId, per
   const moveTarget = pointId && !otherPoint ? moveSources.get(pointId) : undefined;
   const all = visibleOrders.length > 0 && visibleOrders.length === selectedVisible.length;
   const cancel = selectedOrders.length === 1 && isPointOrderOperationAllowed(selectedOrders[0], permissions, "cancel") ? selectedOrders[0] : undefined;
+  const refund = selectedOrders.length === 1 && isPointOrderOperationAllowed(selectedOrders[0], permissions, "refund") ? selectedOrders[0] : undefined;
   const print = selectedOrders.length > 0 && selectedOrders.every(canPrintPointOrder);
   const menuOptions = [...new Set(orders.flatMap(order => order.items.map(item => item.name)))]
     .sort((a, b) => a.localeCompare(b, "ko")).map(name => ({ id: name, label: name }));
@@ -314,8 +315,11 @@ export default function OrderManagementList({ orders, roomNames, menuSiteId, per
           <button type="button" className={btn()} disabled={!print || pending} onClick={() => onPrint(selectedOrders)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
           <button type="button" className={btn()} disabled={!moveTarget || pending}
             onClick={event => { if (moveTarget) openMoveOrder(moveTarget, event.currentTarget); }}>주문(테이블) 이동</button>
-          <button type="button" className={btn("danger")} data-order-table-cancel disabled={!cancel || pending}
-            onClick={event => { if (cancel) openOperation("cancel", cancel, event.currentTarget); }}>주문 취소</button>
+          <button type="button" className={btn("danger")} data-order-table-cancel disabled={(!cancel && !refund) || pending}
+            onClick={event => {
+              if (refund) openOperation("refund", refund, event.currentTarget);
+              else if (cancel) openOperation("cancel", cancel, event.currentTarget);
+            }}>{refund ? "환불 후 취소" : "주문 취소"}</button>
         </div>
         <div className="am-ops-actions" role="group" aria-label="단체손님 주문 처리">
           <span className="am-ops-actions-label">단체손님용</span>
