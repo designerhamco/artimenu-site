@@ -133,7 +133,7 @@ test("operations list excludes inactive, unauthorized and unsupported menus", ()
   assert.equal(isCurrentSmartCallOperationsSite({ ...eligible, accessRole: "viewer" }), false);
 });
 
-test("Display 메뉴판의 대기번호 운영도 닫는다", () => {
+test("대기번호는 Display 메뉴판과 베이직·다이닝 매장 모두 쓴다 (2026-12-07)", () => {
   const eligible = {
     accessRole: "owner" as const,
     templateKey: "display_menu_a",
@@ -145,16 +145,17 @@ test("Display 메뉴판의 대기번호 운영도 닫는다", () => {
     callManagementEnabled: false,
     pickupQueueEnabled: true,
   };
-  assert.equal(isCurrentPickupQueueOperationsSite(eligible), false);
-  assert.equal(isCurrentPickupQueueOperationsSite({ ...eligible, templateKey: "dining_aube_table_a" }), false);
+  assert.equal(isCurrentPickupQueueOperationsSite(eligible), true);
+  assert.equal(isCurrentPickupQueueOperationsSite({ ...eligible, templateKey: "dining_aube_table_a" }), isStoreOperationsTemplate("dining_aube_table_a"));
   assert.equal(isCurrentPickupQueueOperationsSite({ ...eligible, pickupQueueEnabled: false }), false);
   assert.equal(isCurrentPickupQueueOperationsSite({ ...eligible, accessRole: "viewer" }), false);
+  assert.equal(isCurrentPickupQueueOperationsSite({ ...eligible, menuSiteStatus: "draft" }), false);
   assert.deepEqual(getStoreOperationAccess(eligible), {
     orders: false,
     calls: false,
     tables: false,
     sales: false,
-    pickup: false,
+    pickup: true,
   });
 });
 
@@ -166,7 +167,7 @@ test("매출 조회는 sales.read와 주문 런타임이 필요하며 주문 조
   assert.equal(getStoreOperationAccess({ ...input, orderDashboardEnabled: false }).sales, false);
 });
 
-test("음식 전달 방식: 저장값이 없으면 서빙, 픽업 매장만 대기번호 대상 (제품 정책이 켜졌을 때)", () => {
+test("음식 전달 방식: 저장값이 없으면 서빙, 대기번호는 모든 플랜", () => {
   assert.equal(readMenuOrderSettings({}).fulfillment, "serving");
   assert.equal(readMenuOrderSettings({ table_order: { fulfillment: "pickup" } }).fulfillment, "pickup");
   assert.equal(readMenuOrderSettings({ table_order: { fulfillment: "drone" } }).fulfillment, "serving");
@@ -175,7 +176,7 @@ test("음식 전달 방식: 저장값이 없으면 서빙, 픽업 매장만 대�
   void _omit;
   assert.equal(mergeMenuOrderSettingsSection(saved, withoutField, "orders").fulfillment, "pickup", "다른 폼 저장은 값을 지우지 않는다");
   assert.equal(mergeMenuOrderSettingsSection(saved, { ...withoutField, fulfillment: "serving" }, "orders").fulfillment, "serving");
-  assert.equal(isPickupQueueSite("cafe_a", "serving"), false);
-  assert.equal(isPickupQueueSite("cafe_a", "pickup"), DESIGN_MENU_FOCUS_POLICY.pickupQueue && isStoreOperationsTemplate("cafe_a"));
-  assert.equal(isPickupQueueSite("cafe_a", undefined), false);
+  // 대기번호는 음식 전달 방식과 관계없이 모든 플랜 (2026-12-07)
+  assert.equal(isPickupQueueSite("display_menu_a"), true);
+  assert.equal(isPickupQueueSite("dining_aube_table_a"), DESIGN_MENU_FOCUS_POLICY.pickupQueue && isStoreOperationsTemplate("dining_aube_table_a"));
 });

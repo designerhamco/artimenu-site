@@ -109,7 +109,7 @@ export default function OrderSettingsForm({
           <AmOpsCard title="음식 전달 방식" flush>
             <input type="hidden" name="fulfillmentPresent" value="1" />
             <AmOpsSettingRow label={<span id={`${ids}-fulfillment`}>음식은 어떻게 전달하나요?</span>}
-              description="매장 전체에 하나만 정해요. 손님이 가지러 오면 매장 운영에 대기번호가 생겨요.">
+              description="매장 전체에 하나만 정해요.">
               <Segment name="fulfillment" value={fulfillment} options={FULFILLMENT_OPTIONS} onChange={setFulfillment} labelledBy={`${ids}-fulfillment`} disabled={pending} />
             </AmOpsSettingRow>
           </AmOpsCard>

@@ -8,14 +8,14 @@ function readSource(relativePath: string) {
   return readFileSync(new URL(`../${relativePath}`, import.meta.url), "utf8");
 }
 
-test("베이직과 다이닝의 주문·호출 운영과 직원 관리를 열고 픽업은 닫아 둔다", () => {
+test("주문·호출 운영, 직원 관리와 대기번호(모든 플랜)를 연다", () => {
   assert.deepEqual(DESIGN_MENU_FOCUS_POLICY, {
     representativeQr: true,
     smartCall: true,
     storeOperations: true,
     staffManagement: true,
     tableManagement: true,
-    pickupQueue: false,
+    pickupQueue: true,
   });
 });
 

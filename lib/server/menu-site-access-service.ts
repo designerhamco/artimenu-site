@@ -1,6 +1,5 @@
 import "server-only";
 
-import { readMenuOrderSettings, type MenuOrderFulfillment } from "@/lib/menu-order-settings";
 import {
   assertMenuSitePermission,
   MenuSiteAccessError,
@@ -111,8 +110,6 @@ export type AccessibleMenuSiteListItem = {
   isOwner: boolean;
   memberRole: MenuSiteMemberRole | null;
   permissions: readonly MenuSitePermission[];
-  /** 음식 전달 방식 (renewal C step 4-1), from settings.table_order; missing = 서빙. */
-  fulfillment?: MenuOrderFulfillment;
 };
 
 export const MENU_SITE_INACTIVE_EDIT_MESSAGE =
@@ -879,7 +876,6 @@ async function loadAccessibleMenuSiteList(
         isOwner: entry.isOwner,
         memberRole: entry.memberRole,
         permissions: entry.permissions,
-        fulfillment: readMenuOrderSettings(menuSite.settings).fulfillment,
       };
     })
     .filter((entry): entry is AccessibleMenuSiteListItem => entry !== null)

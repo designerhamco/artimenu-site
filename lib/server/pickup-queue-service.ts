@@ -15,7 +15,6 @@ import {
   isPickupQueueRuntimeEnabledForSite,
 } from "@/lib/pickup-queue-runtime";
 import { isPickupQueueSite } from "@/lib/operations-dashboard";
-import { readMenuOrderSettings } from "@/lib/menu-order-settings";
 import { resolvePickupBoardTheme, type PickupBoardTheme } from "@/lib/pickup-board-theme";
 import {
   requireMenuSitePermission,
@@ -188,7 +187,7 @@ function assertRuntime(menuSiteId: string) {
   if (!isPickupQueueRuntimeEnabledForSite(menuSiteId)) {
     throw new PickupQueueServiceError(
       "QUEUE_UNAVAILABLE",
-      "대기번호 기능은 운영 승인된 Display 메뉴판에서만 사용할 수 있습니다.",
+      "대기번호 기능을 지금 쓸 수 없어요.",
       403,
     );
   }
@@ -197,15 +196,15 @@ function assertRuntime(menuSiteId: string) {
 async function assertDisplayMenuSite(menuSiteId: string) {
   const result = await pickupClient()
     .from("menu_sites")
-    .select("id, name, slug, template_key, settings")
+    .select("id, name, slug, template_key")
     .eq("id", menuSiteId)
     .maybeSingle();
   if (result.error) failRead(result.error);
   if (!result.data) {
     throw new PickupQueueServiceError("QUEUE_NOT_FOUND", "메뉴판을 찾을 수 없습니다.", 404);
   }
-  if (!isPickupQueueSite(result.data.template_key, readMenuOrderSettings(result.data.settings).fulfillment)) {
-    throw new PickupQueueServiceError("QUEUE_UNAVAILABLE", "디스플레이 메뉴판이나 음식 전달 방식이 픽업인 매장에서만 대기번호를 사용할 수 있어요.", 403);
+  if (!isPickupQueueSite(result.data.template_key)) {
+    throw new PickupQueueServiceError("QUEUE_UNAVAILABLE", "이 메뉴판에서는 대기번호를 쓸 수 없어요.", 403);
   }
   return { id: result.data.id, name: result.data.name, slug: result.data.slug };
 }
@@ -330,7 +329,7 @@ export async function getPublicPickupQueue(slug: string): Promise<PublicPickupQu
   const normalizedSlug = slug.trim();
   if (!normalizedSlug) return null;
   const menuData = await getPublicMenuDataBySlug(normalizedSlug);
-  if (!menuData || !isPickupQueueSite(menuData.menuSite.template_key, readMenuOrderSettings(menuData.menuSite.settings).fulfillment)) return null;
+  if (!menuData || !isPickupQueueSite(menuData.menuSite.template_key)) return null;
   const menuSiteId = menuData.menuSite.id;
   if (!isPickupQueueRuntimeEnabledForSite(menuSiteId)) return null;
   const businessDate = getKstBusinessDate();
