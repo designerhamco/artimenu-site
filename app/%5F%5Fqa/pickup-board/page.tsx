@@ -10,9 +10,12 @@ export default async function PickupBoardFixture({ searchParams }: { searchParam
   const query = await searchParams;
   const template = typeof query.template === "string" ? query.template : "cafe_round_focus_a";
   const design = typeof query.design === "string" ? query.design : undefined;
+  // ?accent=1E5BB8 simulates a colour the owner saved in the design editor (category ink; Dining page-title ink).
+  const accent = typeof query.accent === "string" ? `#${query.accent}` : undefined;
+  const textColors = accent ? (template.startsWith("dining_") ? { pageTitle: accent } : { category: accent }) : undefined;
   return <PublicPickupBoard initialData={{
     menuSite: { id: "00000000-0000-4000-8000-000000000000", name: "샘플 매장", slug: "qa-pickup-board-fixture", templateKey: template },
-    theme: resolvePickupBoardTheme({ templateKey: template, settings: design ? { menu_design_id: design } : {} }),
+    theme: resolvePickupBoardTheme({ templateKey: template, settings: design ? { menu_design_id: design } : {}, pageSettings: textColors ? { design: { textColors, diningTextColorGroupsVersion: 3 } } : {} }),
     businessDate: "2026-12-07",
     refreshedAtLabel: "12:30",
     waitingNumbers: [104, 105, 107, 108, 111],
