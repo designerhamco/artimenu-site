@@ -19,6 +19,7 @@ Supabase 기본 영문 메일 제목인 `Confirm your sign up` 등을 아티메�
 | --- | --- | --- |
 | Confirm sign up | `[아티메뉴] 이메일 인증을 완료해 주세요` | [`docs/auth-email-templates/confirm-signup.html`](../auth-email-templates/confirm-signup.html) |
 | Reset password | `[아티메뉴] 비밀번호 재설정 안내` | [`docs/auth-email-templates/reset-password.html`](../auth-email-templates/reset-password.html) |
+| Security notifications › Password changed | `[아티메뉴] 비밀번호가 변경되었어요` | [`docs/auth-email-templates/password-changed.html`](../auth-email-templates/password-changed.html) (2026-12-07 준비, 미적용) |
 
 회원가입 HTML은 Supabase의 `{{ .ConfirmationURL }}`을 사용한다. 비밀번호 재설정 HTML은 브라우저에 종속되는 PKCE 코드 교환을 피하기 위해 `{{ .SiteURL }}`과 `{{ .TokenHash }}`로 `/auth/recovery` 확인 화면을 연다. 사용자가 확인 버튼을 직접 누르면 서버가 `verifyOtp({ type: "recovery" })`로 토큰을 검증하고 `/reset-password`로 이동한다. 메일 보안 스캐너의 GET 선열람만으로 토큰이 소비되지 않도록 확인 화면의 GET 요청에서는 검증하지 않는다.
 
@@ -42,6 +43,15 @@ Supabase 기본 영문 메일 제목인 `Confirm your sign up` 등을 아티메�
 - 로컬 모바일 렌더링 QA: 390px viewport에서 회원가입·비밀번호 재설정 HTML의 가로 overflow와 console/page 오류가 없음을 확인했다.
 - 비밀번호 재설정 기능 QA: 새 TokenHash 링크에서 확인 화면을 거쳐 비밀번호를 저장하고, 변경된 비밀번호로 로그인되는 것을 Production에서 확인했다. 기존·만료 링크는 재설정 화면으로 진입하지 않고 재요청 안내로 fail closed 한다.
 - 남은 확인: 실제 모바일 메일 클라이언트에서 두 메일의 시각적 렌더링을 확인하는 비기능 QA만 남아 있다.
+
+## 2026-12-07 보안 기본 단계 (준비만, 운영 미적용)
+
+- 앱 변경: 가입·재설정 비밀번호는 `lib/password-policy.ts` 한 규칙(영문+숫자, 8~72바이트, 이메일 앞부분 금지)을 따른다. 재설정 뒤 `signOut({ scope: "global" })`로 모든 기기의 세션을 끊는다. 가입 오류는 정해진 코드만 화면에 보이고(`lib/auth-sign-up-errors.ts`), 이미 가입된 이메일은 새 가입과 같은 안내로 답한다.
+- 운영 Supabase에서 할 일(사용자 승인 후 Dashboard에서 사람이 적용):
+  1. Authentication → URL Configuration의 Site URL이 현재 공개 주소인지 확인한다. 위 기록의 값(`tablescene-menu-site2.vercel.app`)이 남아 있으면 재설정 메일 링크(`{{ .SiteURL }}`)가 옛 주소로 간다. 정식 도메인 오픈 때 Site URL과 Redirect URLs를 함께 바꾼다.
+  2. Authentication → Email → Security notifications에서 Password changed를 켜고 위 제목과 `password-changed.html`을 붙여 넣는다. 다른 알림은 켜지 않는다.
+  3. Authentication → Policies(Password)에서 최소 길이 8과 "letters and digits" 요구를 앱 규칙과 맞추고, 유료 요금제라면 유출 비밀번호 차단(Leaked password protection)을 켠다. 기존 비밀번호는 다음 변경 때부터 적용된다.
+  4. Rate Limits에서 이메일 발송·토큰 검증 한도가 기본값 이하인지 확인한다.
 
 ## 적용 전 확인
 
