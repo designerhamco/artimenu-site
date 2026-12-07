@@ -1,4 +1,6 @@
 import "server-only";
+import { isAwaitingAccept, orderAcceptStage, type OrderAcceptStage } from "@/lib/order-accept";
+import { readMenuOrderSettings } from "@/lib/menu-order-settings";
 import {defaultOrderHistoryFilters, normalizeOrderHistory, orderHistoryBounds, orderCursorPredicate, encodeOrderCursor, isCurrentOrder, ORDER_HISTORY_PAGE_SIZE, OrderHistoryInputError, type OrderHistoryFilters, type OrderHistorySearch, type OrderCursor} from "@/lib/order-history-query";
 import { hasPaidTableOperationsAccess } from "@/lib/server/table-operations-eligibility-service";
 
@@ -53,6 +55,7 @@ type OrderRow = Pick<
   | "payment_completed_at"
   | "created_at"
   | "updated_at"
+  | "staff_created_by"
 >;
 
 type ItemRow = Pick<
@@ -127,6 +130,8 @@ export type OrderDashboardOrder = {
   cancellationReason: string | null;
   canCancelUnpaid: boolean;
   canMarkManualPayment: boolean;
+  /** Counter acceptance (renewal C step 2): "waiting" = 접수 전, "accepted" = 조리 전; missing with 자동 접수 on. */
+  acceptStage?: OrderAcceptStage;
   items: OrderDashboardItem[];
 };
 
@@ -138,6 +143,10 @@ export type OrderDashboardView = {
 export type OrderDashboardPageData = {
   view?: OrderDashboardView;
   menuSite: { id: string; name: string };
+  /** 자동 접수; false = the counter accepts customer orders before the kitchen sees them. */
+  autoAccept: boolean;
+  /** 접수 안 된 주문 다시 알리기 in minutes (0 = 끔). */
+  acceptReminderMinutes: number;
   permissions: {
     canManage: boolean;
     /** 조리 단계 변경 (kitchen.manage); missing means no. */
@@ -265,18 +274,20 @@ export async function listOrderDashboard(
   const supabase = createAdminClient();
   const menuSiteResult = await supabase
     .from("menu_sites")
-    .select("id, name")
+    .select("id, name, settings")
     .eq("id", menuSiteId)
     .maybeSingle();
   if (menuSiteResult.error) mapReadError(menuSiteResult.error);
   if (!menuSiteResult.data) throw new OrderManagementError("ORDER_NOT_FOUND", "메뉴판을 찾을 수 없습니다.", 404);
+  const orderSettings = readMenuOrderSettings(menuSiteResult.data.settings);
+  const autoAccept = orderSettings.autoAccept !== false;
 
   const history = scope === "hall" && search.tab === "history";
   const readItemDetail = scope === "kitchen" || (includeTableDetail && !history);
   let request: ReturnType<typeof normalizeOrderHistory> | undefined, queryError: string | undefined;
   if (history) try {request = normalizeOrderHistory(search);} catch (error) {if (!(error instanceof OrderHistoryInputError)) throw error;queryError=error.message;}
   const view: OrderDashboardView = {kind:history?"history":"current", filters:request?.filters??defaultOrderHistoryFilters(), error:queryError, totalCount:0, olderCursor:null, newerCursor:null, tables:[]};
-  const columns = "id, order_number, menu_table_id, service_table_id, settlement_group_id, status, payment_status, payment_method, request_text, total_amount, currency, status_updated_by, payment_completed_by, accepted_at, cooking_at, ready_at, served_at, cancelled_at, cancellation_reason, payment_completed_at, created_at, updated_at";
+  const columns = "id, order_number, menu_table_id, service_table_id, settlement_group_id, status, payment_status, payment_method, request_text, total_amount, currency, status_updated_by, payment_completed_by, accepted_at, cooking_at, ready_at, served_at, cancelled_at, cancellation_reason, payment_completed_at, created_at, updated_at, staff_created_by";
   let orders: OrderRow[] = [];
   if (history) {
     for(let offset=0;;offset+=500){
@@ -380,7 +391,9 @@ export async function listOrderDashboard(
 
   return {
     view,
-    menuSite: menuSiteResult.data,
+    menuSite: { id: menuSiteResult.data.id, name: menuSiteResult.data.name },
+    autoAccept,
+    acceptReminderMinutes: orderSettings.acceptReminderMinutes ?? 0,
     permissions: {
       canManage: hasMenuSitePermission(context, "order.manage"),
       canManageKitchen: hasMenuSitePermission(context, "kitchen.manage"),
@@ -408,6 +421,10 @@ export async function listOrderDashboard(
       cancellationReason: order.cancellation_reason,
       canCancelUnpaid: canCancelUnpaidOrder(order.status, order.payment_status),
       canMarkManualPayment: !order.settlement_group_id && canMarkManualPayment(order.status, order.payment_status),
+      ...(() => {
+        const acceptStage = orderAcceptStage({ status: order.status, staffCreated: Boolean(order.staff_created_by) }, autoAccept);
+        return acceptStage ? { acceptStage } : {};
+      })(),
       items: (itemsByOrderId.get(order.id) ?? []).map(item => {
         const source = item.menu_item?.menu_site_id === menuSiteId ? item.menu_item : null;
         const category = source?.category?.menu_site_id === menuSiteId ? source.category : null;
@@ -446,7 +463,8 @@ export async function listKitchenDashboard(menuSiteId: string) {
   const data = await listOrderDashboard(menuSiteId, {}, "kitchen");
   const orders: KitchenOrder[] = data.orders.flatMap(order => {
     const status = KITCHEN_ORDER_STATUSES.find(status => status === order.status);
-    if (!status) return [];
+    // 접수 전 customer orders stay at the counter until 접수하기 (renewal C step 2).
+    if (!status || order.acceptStage === "waiting") return [];
     return [{
       id: order.id,
       orderNumber: order.orderNumber,
@@ -472,6 +490,20 @@ export async function listKitchenDashboard(menuSiteId: string) {
   return { orders, menuSiteName: data.menuSite.name, canManage: data.permissions.canManageKitchen === true };
 }
 
+/** With 자동 접수 off the kitchen may start only orders the counter accepted (or staff entered). */
+async function assertKitchenOrdersAccepted(menuSiteId: string, orderIds: string[]) {
+  const supabase = createAdminClient();
+  const site = await supabase.from("menu_sites").select("settings").eq("id", menuSiteId).maybeSingle();
+  if (site.error) mapReadError(site.error);
+  if (readMenuOrderSettings(site.data?.settings).autoAccept !== false) return;
+  const { data, error } = await supabase.from("menu_customer_orders").select("id, status, staff_created_by")
+    .eq("menu_site_id", menuSiteId).in("id", orderIds);
+  if (error) mapReadError(error);
+  if ((data ?? []).some(order => isAwaitingAccept({ status: order.status, staffCreated: Boolean(order.staff_created_by) }, false))) {
+    throw new OrderManagementError("ORDER_CONFLICT", "카운터에서 접수한 주문만 조리를 시작할 수 있어요.", 409);
+  }
+}
+
 export async function updateKitchenOrder(input: {
   menuSiteId: unknown;
   orderIds: unknown;
@@ -490,6 +522,7 @@ export async function updateKitchenOrder(input: {
   // 조리 단계 변경 (2026-12-07): kitchen work has its own permission so a 주방 직원 can cook without payments.
   const { context, supabase } = await requireMenuSiteWriteAccess(menuSiteId, "kitchen.manage", "kitchen_status_management");
   await assertDashboardEnabled(menuSiteId);
+  if (action === "start") await assertKitchenOrdersAccepted(menuSiteId, orderIds);
   const args = { p_menu_site_id: menuSiteId, p_actor_user_id: context.actorUserId, p_action: action };
   const { error } = orderIds.length === 1
     ? await supabase.rpc("manage_kitchen_order", {

@@ -1,4 +1,5 @@
 import { isCurrentOrder } from "./order-history-query";
+import type { OrderAcceptStage } from "./order-accept";
 import { ORDER_PAID_PAYMENT_STATUSES } from "./order-management";
 import type { OrderDashboardOrder } from "./server/order-management-service";
 
@@ -58,9 +59,11 @@ export function getOrderListGroups(orders: readonly OrderDashboardOrder[], {
 export type OrderStageFilter = "all" | "before" | "cooking" | "ready" | "unpaid";
 
 /** Which stage button an open order belongs to (renewal C): 접수 전 · 조리 중 · 서빙 대기, and 미결제 on its own. */
-export function orderMatchesStage(order: { status: string; paymentStatus: string }, stage: OrderStageFilter) {
+export function orderMatchesStage(order: { status: string; paymentStatus: string; acceptStage?: OrderAcceptStage }, stage: OrderStageFilter) {
   if (stage === "all") return true;
   if (stage === "unpaid") return order.paymentStatus === "unpaid" && order.status !== "cancelled";
+  // With counter acceptance 접수 전 means waiting for 접수하기; accepted orders already belong to the kitchen.
+  if (order.acceptStage) return stage === "before" ? order.acceptStage === "waiting" : stage === "cooking" && order.acceptStage === "accepted";
   if (stage === "before") return order.status === "received" || order.status === "accepted";
   return order.status === stage;
 }

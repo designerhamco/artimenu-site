@@ -199,3 +199,7 @@
 .am-ops-shell [data-ops-tables] .site-floor-canvas > .site-floor-object[data-point-kind="kiosk"] { border: 1.5px dashed #b5b5b5; box-shadow: none; }
 .am-ops-shell [data-ops-tables] .site-floor-canvas > .site-floor-object[data-point-kind][data-disabled="true"] { background: var(--ds-bg-2); box-shadow: none; }
 .am-ops-shell [data-ops-tables] .site-floor-canvas > .site-floor-object[data-point-kind][data-selected="true"] { outline: 0; box-shadow: inset 0 0 0 2px var(--ds-ink); }
+
+/* 접수하기 (renewal C step 2): a waiting customer order in the detail panel; the one orange-edged box to press. */
+.am .am-ops-accept { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2) var(--ds-sp-3); margin-top: var(--ds-sp-3); padding: var(--ds-sp-3); border-radius: var(--ds-radius); background: var(--ds-tint-accent); }
+.am .am-ops-accept > p { flex: 1 1 14rem; margin: 0; font-size: var(--ds-fs-13); line-height: 1.5; color: var(--ds-ink-2); }

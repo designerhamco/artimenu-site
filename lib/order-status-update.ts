@@ -39,6 +39,7 @@ export function applyOrderStatusUpdate(order: OrderDashboardOrder, update: Order
     nextStatus: update.status === "cooking" ? null : getNextOrderStatus(update.status),
     canCancelUnpaid: canCancelUnpaidOrder(update.status, order.paymentStatus),
     canMarkManualPayment: !order.settlementGroupId && canMarkManualPayment(update.status, order.paymentStatus),
+    ...(order.acceptStage ? { acceptStage: update.status === "received" ? order.acceptStage : update.status === "accepted" ? "accepted" as const : undefined } : {}),
   };
 }
 
