@@ -135,7 +135,7 @@ test("shared mobile stacks own sibling gaps without duplicate child margins", ()
   assert.match(source, /site-stack-section > \* \{ margin-block: 0; \}/);
   const footer = readSource("../app/components/layout/Footer.module.css");
   assert.match(footer, /\.mobileSections \{ display: grid; margin-top: 1\.25rem/);
-  assert.match(footer, /@media \(max-width: 767px\) \{[\s\S]*?\.content \{ padding-block: 1\.75rem 1\.5rem; \}/);
+  assert.match(footer, /@media \(max-width: 767px\) \{[\s\S]*?\.content \{ padding-block: 1\.75rem 0; \}/);
   assert.doesNotMatch(footer, /@media \(max-width: 639px\)/);
 });
 
