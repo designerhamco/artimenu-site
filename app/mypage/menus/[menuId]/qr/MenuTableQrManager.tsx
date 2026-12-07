@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import MenuQrDownloadModal from "@/components/mypage/MenuQrDownloadModal";
 import QrAddressActions from "@/components/mypage/QrAddressActions";
 import RotateTableQrButton from "@/components/mypage/RotateTableQrButton";
 import { AmOpsCard, AmOpsChip, AmOpsMore } from "@/components/renewal/AmOps";
@@ -15,6 +16,7 @@ export default function MenuTableQrManager({
   tables,
   canConnectDevices = false,
   published,
+  menuName,
 }: {
   menuSiteId: string;
   menuSlug: string;
@@ -22,10 +24,16 @@ export default function MenuTableQrManager({
   tables: MenuTableListItem[];
   canConnectDevices?: boolean;
   published: boolean;
+  /** For the 모두 받기 dialog title. */
+  menuName: string;
 }) {
   return (
     <AmOpsCard title="테이블별 QR" meta={`${tables.length.toLocaleString("ko-KR")}개`} flush
-      tools={canConnectDevices && tables.length ? <AmOpsMore href={`/mypage/menus/${menuSiteId}/tables`}>테이블·키오스크 관리</AmOpsMore> : null}
+      tools={tables.length ? <>
+        {canConnectDevices ? <AmOpsMore href={`/mypage/menus/${menuSiteId}/tables`}>테이블·키오스크 관리</AmOpsMore> : null}
+        {/* 2026-12-07: the shared QR dialog (rooms, search, ZIP of every table QR) in the store-operations look. */}
+        <MenuQrDownloadModal menuSiteId={menuSiteId} menuName={menuName} surface="ops" manageLink={false} triggerLabel="QR 모두 받기" triggerClassName="am-btn am-btn-sm" />
+      </> : null}
       help={<span className="am-ops-help"><InfoTooltip label="테이블별 QR 안내"><p>테이블·키오스크 관리와 같은 등록 정보를 써요. QR 주소 변경은 메뉴판이 비공개이거나 해당 항목이 일시정지일 때만 할 수 있어요.</p></InfoTooltip></span>}>
       {!tables.length ? (
         <div className="am-ops-empty am-ops-empty-action">

@@ -6,7 +6,8 @@
  */
 
 /* ---------- C values (store operations only) ---------- */
-.am.am-ops-shell {
+/* A dialog portalled out of the shell carries the same values with surface="ops" (AmDialog). */
+.am.am-ops-shell, .am.am-dialog[data-surface="ops"] {
   --ds-ink: #000;
   --ds-ink-2: #333;
   --ds-ink-3: #6b6b6b; /* passes AA on the #efefef work area too */
