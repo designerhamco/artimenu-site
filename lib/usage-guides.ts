@@ -4,7 +4,7 @@ export type GuideDevice = "windows" | "mac" | "ipad" | "android";
 export type GuideBrowser = "chrome" | "edge" | "safari" | "samsung";
 export type GuideSectionId = "connection" | "fullscreen" | "zoom";
 export type GuideVideo = { src: string; captionsSrc: string; poster?: string };
-export type GuideControl = "more" | "fullscreen" | "zoom-in" | "zoom-out";
+export type GuideControl = "more" | "fullscreen" | "menu-fullscreen" | "menu-fullscreen-wide" | "zoom-in" | "zoom-out";
 export type GuideStep = string | readonly (string | { control: GuideControl })[];
 export type GuideScreen = "tv" | "monitor";
 export type GuideShortcut = {
@@ -16,6 +16,8 @@ export type GuideSection = {
   title: string;
   body: string;
   steps: readonly GuideStep[];
+  /** The menu's own 전체 화면 button (2026-12-08): shown first; `steps` and `shortcuts` become the fallback. */
+  button?: readonly GuideStep[];
   shortcuts?: readonly GuideShortcut[];
   toolbar?: readonly { device: string; steps: readonly string[] }[];
   /** Steps per screen type (display connection); the guide shows a 화면 종류 switch, the first entry is the default. */
@@ -126,7 +128,12 @@ function chromeDesktopSections(): GuideSection[] {
     {
       id: "fullscreen",
       title: "전체 화면으로 메뉴판 보기",
-      body: "Chrome의 전체 화면 기능으로 메뉴판을 화면 가득 표시하세요.",
+      body: "메뉴판의 전체 화면 버튼을 눌러 메뉴판을 화면 가득 표시하세요.",
+      button: [
+        "컴퓨터의 Chrome에서 공개 메뉴판 주소를 엽니다.",
+        ["메뉴판 맨 위 가운데의 ", { control: "menu-fullscreen-wide" }, " 버튼을 클릭합니다."],
+        "전체 화면이 되면 버튼은 사라집니다. 전체 화면을 끝내려면 Esc 키를 누릅니다.",
+      ],
       steps: [
         "컴퓨터의 Chrome에서 공개 메뉴판 주소를 엽니다.",
         ["오른쪽 위의 ", { control: "more" }, "를 클릭합니다."],
@@ -153,7 +160,7 @@ function chromeDesktopSections(): GuideSection[] {
         { device: "Windows·Linux", commands: [{ label: "전체 화면", keys: ["F11"] }] },
         { device: "Mac", commands: [{ label: "전체 화면", keys: ["⌘", "Ctrl", "F"] }] },
       ],
-      note: `전체 화면을 끝내려면 같은 단축키를 다시 누르세요. ${OTHER_BROWSERS_NOTE}`,
+      note: `버튼이 보이지 않거나 눌러도 화면이 바뀌지 않으면 브라우저 메뉴나 단축키로 켜세요. 단축키로 켠 전체 화면은 같은 단축키를 다시 눌러 끝냅니다. ${OTHER_BROWSERS_NOTE}`,
       sources: [chromeSource],
     },
     {
@@ -344,13 +351,14 @@ export function getGuideSections(
   if (fullscreen >= 0)
     sections[fullscreen] = {
       ...sections[fullscreen],
-      body: "전체 화면을 먼저 켠 뒤, 메뉴판 아래의 이전 · 다음 버튼으로 보여줄 페이지를 고르세요.",
-      steps: [
-        ...sections[fullscreen].steps,
-        "마우스를 움직이면 메뉴판 아래에 ‘이전 · 1 / 4 · 다음’이 나옵니다. 다음을 눌러 보여줄 페이지로 넘깁니다.",
+      body: "메뉴판의 전체 화면 버튼을 먼저 누른 뒤, 메뉴판 아래의 이전 · 다음 버튼으로 보여줄 페이지를 고르세요.",
+      button: [
+        "컴퓨터의 Chrome에서 공개 메뉴판 주소를 엽니다.",
+        ["마우스를 화면 아래쪽으로 옮기면 버튼이 나옵니다. 오른쪽 아래의 ", { control: "menu-fullscreen" }, " 버튼을 클릭합니다."],
+        "아래 가운데의 ‘이전 · 1 / 4 · 다음’에서 다음을 눌러 보여줄 페이지로 넘깁니다.",
         "마우스를 가만히 두면 버튼이 사라지고 메뉴판만 보입니다.",
       ],
-      note: `전체 화면을 끝내려면 같은 단축키를 다시 누르세요. ${OTHER_BROWSERS_NOTE} 디스플레이 메뉴판은 화면 크기에 맞춰 자동으로 맞춰지므로 브라우저 배율을 바꿀 필요가 없습니다.`,
+      note: `버튼이 보이지 않거나 눌러도 화면이 바뀌지 않으면 브라우저 메뉴나 단축키로 켜세요. 단축키로 켠 전체 화면은 같은 단축키를 다시 눌러 끝냅니다. ${OTHER_BROWSERS_NOTE} 디스플레이 메뉴판은 화면 크기에 맞춰 자동으로 맞춰지므로 브라우저 배율을 바꿀 필요가 없습니다.`,
     };
   // Display re-fits every page to the screen, so browser zoom changes nothing visible: no 크기 조정 guide (2026-12-07).
   const shown = sections.filter(section => section.id !== "zoom");
