@@ -10,7 +10,7 @@ import styles from "./MenuFullscreenButton.module.css";
 /**
  * The 전체 화면 button of public menus (2026-12-08). Basic · Dining show one large black button floating at the top
  * centre over the menu ("floating"; it leaves once the page is fullscreen, since store screens are shown fullscreen);
- * Display keeps a small one in its bottom controls ("viewer"). Only the real public menu turns it on
+ * Display keeps an icon + words button in its bottom controls ("viewer", 전체 화면 / 전체 화면 끝내기). Only the real public menu turns it on
  * (`MenuFullscreenScope`); previews, the editor, thumbnails and QR customer views keep it off.
  * It shows only on tablets, PCs and TVs whose browser lets a page go fullscreen, never on phones.
  */
@@ -97,7 +97,7 @@ export default function MenuFullscreenButton({ variant }: { variant: "floating" 
       onClick={() => void toggleFullscreen()}
     >
       <Icon aria-hidden="true" strokeWidth={1.8} />
-      {variant === "floating" ? <span>{t("전체 화면으로 보기")}</span> : null}
+      <span>{variant === "floating" ? t("전체 화면으로 보기") : label}</span>
     </button>
   );
 }
