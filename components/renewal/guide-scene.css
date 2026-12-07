@@ -1,7 +1,7 @@
 /* 이용가이드 GUIDE 01·02 장면 (2026-12-07): a drawn Chrome window (Windows · Linux / Mac) that plays the
    fullscreen or zoom steps over real REAL MATCHA captures. The stage is drawn at 1440×900 and scaled to the
    16:10 media box. Colours here depict the browser and OS chrome, like the device sketches elsewhere. */
-.am .am-gs { position: relative; overflow: hidden; aspect-ratio: 16 / 10; background: #fff; box-shadow: inset 0 0 0 1px #e2e2e2; }
+.am .am-gs { position: relative; overflow: hidden; aspect-ratio: 16 / 10; background: #fff; }
 .am .am-gs-stage { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; overflow: hidden; transform-origin: 0 0; background: #fff; color: #1f1f1f; font-family: var(--am-font); letter-spacing: 0; -webkit-font-smoothing: antialiased; }
 .am .am-gs-stage[data-os="mac"] { background: linear-gradient(160deg, #3c6e9c 0%, #6b8fb8 35%, #c9a6c4 70%, #e9c3a5 100%); }
 .am .am-gs-stage svg { display: block; }
@@ -106,13 +106,25 @@
 .am .am-gs-fade[data-on] { opacity: 1; }
 .am .am-gs-stage[data-instant], .am .am-gs-stage[data-instant] * { transition: none !important; }
 
-/* Pause / play (moving content longer than 5 seconds needs a stop control). */
-.am .am-gs-toggle { position: absolute; right: 12px; bottom: 12px; z-index: 70; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgb(0 0 0 / 60%); color: #fff; cursor: pointer; }
-.am .am-gs-toggle:hover { background: rgb(0 0 0 / 78%); }
-.am .am-gs-toggle:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+/* Edge line over the scene (white menu on a white page), then a video-style bar: play/pause, progress, time.
+   Moving content longer than 5 seconds needs a stop control. While paused the scene is dimmed and pressing it plays. */
+.am .am-gs::after { position: absolute; inset: 0; z-index: 65; box-shadow: inset 0 0 0 1px #e2e2e2; content: ""; pointer-events: none; }
+.am .am-gs-shade { position: absolute; inset: 0; z-index: 66; display: grid; place-items: center; padding: 0; border: 0; background: rgb(0 0 0 / 0%); cursor: pointer; transition: background .2s; }
+.am .am-gs[data-paused] .am-gs-shade { background: rgb(0 0 0 / 45%); }
+.am .am-gs-big { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: rgb(255 255 255 / 92%); color: #000; opacity: 0; transform: scale(.9); transition: opacity .2s, transform .2s; }
+.am .am-gs[data-paused] .am-gs-big { opacity: 1; transform: none; }
+.am .am-gs-bar { position: absolute; right: 0; bottom: 0; left: 0; z-index: 70; display: flex; align-items: center; gap: 12px; height: 48px; padding: 8px 16px 0 6px; background: linear-gradient(to bottom, rgb(0 0 0 / 0%), rgb(0 0 0 / 55%)); color: #fff; }
+.am .am-gs-toggle { display: grid; flex: none; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer; }
+.am .am-gs-toggle:hover { background: rgb(255 255 255 / 16%); }
+.am .am-gs-toggle:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.am .am-gs-track { flex: 1; height: 4px; overflow: hidden; border-radius: 2px; background: rgb(255 255 255 / 35%); }
+.am .am-gs-fill { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
+.am .am-gs-time { flex: none; font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1; }
 @media (max-width: 639px) {
-  .am .am-gs-toggle { right: 6px; bottom: 6px; width: 32px; height: 32px; }
-  .am .am-gs-toggle svg { width: 16px; height: 16px; }
+  .am .am-gs-bar { gap: 8px; height: 40px; padding: 6px 12px 0 2px; }
+  .am .am-gs-toggle { width: 36px; height: 36px; }
+  .am .am-gs-big { width: 48px; height: 48px; }
+  .am .am-gs-big svg { width: 22px; height: 22px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
