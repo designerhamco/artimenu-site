@@ -131,6 +131,8 @@ function GuideArticle({ section, plan, index, os, onOsChange }: {
               return <AmGuideScene scene={section.id} os={os} />;
             // Display GUIDE 01 plays the drawn smart TV / 일반 모니터 scene for the chosen screen type.
             if (!video && plan === "display" && section.id === "connection") return <AmDisplayGuideScene screen={screen} />;
+            // Display GUIDE 02: fullscreen first, then the menu's own 다음 button turns pages.
+            if (!video && plan === "display" && section.id === "fullscreen") return <AmGuideScene scene="display-fullscreen" os={os} />;
             return <VideoFrame title={section.title} video={video} />;
           })()}
         </div>

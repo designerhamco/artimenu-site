@@ -12,14 +12,23 @@ import AmScenePlayer, { sceneEase as ease, type SceneClock, type SceneTimeline }
  * Seeking replays the timeline instantly up to the chosen time, so a paused scene can be moved to any moment.
  * 크게 보기 opens the same scene in a large popup at the same moment (the small one pauses meanwhile).
  */
-export type GuideSceneKind = "fullscreen" | "zoom";
+export type GuideSceneKind = "fullscreen" | "zoom" | "display-fullscreen";
+/** The menu open in the drawn window: tab title, favicon letter and the example address. */
+type SceneSite = { name: string; fav: string; slug: string };
+const SITES = {
+  basic: { name: "REAL MATCHA", fav: "R", slug: "real-matcha" },
+  display: { name: "SUMMER BLUE", fav: "S", slug: "summer-blue" },
+} satisfies Record<string, SceneSite>;
 export type GuideSceneOs = "windows" | "mac";
 
 const SHOT_DIR = "/guides/chrome";
 const LABELS: Record<GuideSceneKind, string> = {
   fullscreen: "크롬 오른쪽 위 더보기 버튼을 누르고 확대/축소 옆의 전체 화면 버튼을 눌러 메뉴판이 화면을 가득 채우는 장면",
   zoom: "크롬 오른쪽 위 더보기 버튼을 누르고 확대/축소의 축소와 확대 버튼으로 메뉴판 배율을 90%, 100%, 110%로 바꾸는 장면",
+  "display-fullscreen": "크롬에서 디스플레이 메뉴판을 전체 화면으로 바꾼 뒤, 마우스를 움직여 아래에 나온 다음 버튼으로 1쪽에서 3쪽까지 넘기는 장면",
 };
+/** Where the menu's own 다음 button sits on the 1440×900 fullscreen display capture. */
+const DISPLAY_NEXT = { x: 793, y: 855 };
 
 type MenuItem = readonly [icon: keyof typeof ICONS, label: string, windows: string, mac: string] | "-" | "zoom";
 
@@ -105,7 +114,7 @@ function ChromeMenu({ mac }: { mac: boolean }) {
   );
 }
 
-function Toolbar() {
+function Toolbar({ site }: { site: SceneSite }) {
   return (
     <div className="am-gs-toolbar am-gs-ui">
       <div className="am-gs-ib" style={{ left: 6 }}><Svg><path d="M14 8H3M7 3.5L2.5 8 7 12.5" fill="none" stroke="#3c4043" strokeWidth="1.6" /></Svg></div>
@@ -113,7 +122,7 @@ function Toolbar() {
       <div className="am-gs-ib" style={{ left: 78 }}><Svg><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3" fill="none" stroke="#3c4043" strokeWidth="1.6" /></Svg></div>
       <div className="am-gs-omni">
         <span className="am-gs-chip"><Svg size={14}><path d="M2 5h7M12 5h2M2 11h2M7 11h7" stroke="#3c4043" strokeWidth="1.4" /><circle cx="10.5" cy="5" r="1.6" fill="none" stroke="#3c4043" strokeWidth="1.4" /><circle cx="5.5" cy="11" r="1.6" fill="none" stroke="#3c4043" strokeWidth="1.4" /></Svg></span>
-        <span className="am-gs-url">artimenu.com<i>/menu/real-matcha</i></span>
+        <span className="am-gs-url">artimenu.com<i>/menu/{site.slug}</i></span>
         <span className="am-gs-zoomchip" data-gs="zoom-chip">
           <Svg><circle cx="7" cy="7" r="4.5" fill="none" stroke="#3c4043" strokeWidth="1.4" /><path d="M10.5 10.5L14 14M5 7h4" stroke="#3c4043" strokeWidth="1.4" /><path data-gs="zoom-plus" d="M7 5v4" stroke="#3c4043" strokeWidth="1.3" /></Svg>
         </span>
@@ -125,22 +134,22 @@ function Toolbar() {
   );
 }
 
-function Tab() {
+function Tab({ site }: { site: SceneSite }) {
   return (
     <div className="am-gs-tab">
-      <span className="am-gs-fav">R</span>
-      <span>REAL MATCHA</span>
+      <span className="am-gs-fav">{site.fav}</span>
+      <span>{site.name}</span>
       <Svg><path d="M5 5l6 6M11 5l-6 6" stroke="#3c4043" strokeWidth="1.4" /></Svg>
     </div>
   );
 }
 
-function WindowsChrome() {
+function WindowsChrome({ site }: { site: SceneSite }) {
   return (
     <>
       <div className="am-gs-tabs am-gs-ui">
         <div className="am-gs-sq" style={{ top: 8, left: 8 }}><Svg size={14}><path d="M4 6l4 4 4-4" fill="none" stroke="#3c4043" strokeWidth="1.6" /></Svg></div>
-        <Tab />
+        <Tab site={site} />
         <div className="am-gs-sq" style={{ top: 9, left: 292 }}><Svg size={14}><path d="M8 2v12M2 8h12" stroke="#3c4043" strokeWidth="1.5" /></Svg></div>
         <div className="am-gs-winctl">
           <span><Svg size={10} box={10}><path d="M0 5.5h10" stroke="#1f1f1f" /></Svg></span>
@@ -148,7 +157,7 @@ function WindowsChrome() {
           <span><Svg size={10} box={10}><path d="M0 0l10 10M10 0L0 10" stroke="#1f1f1f" /></Svg></span>
         </div>
       </div>
-      <Toolbar />
+      <Toolbar site={site} />
       <div className="am-gs-taskbar am-gs-ui">
         <div className="am-gs-tbc">
           <div className="am-gs-tbi"><Svg size={22} box={22}><rect x="2" y="2" width="8" height="8" rx="2" fill="#4a7fe0" /><rect x="12" y="2" width="8" height="8" rx="2" fill="#4a7fe0" opacity=".8" /><rect x="2" y="12" width="8" height="8" rx="2" fill="#4a7fe0" opacity=".8" /><rect x="12" y="12" width="8" height="8" rx="2" fill="#4a7fe0" opacity=".6" /></Svg></div>
@@ -167,7 +176,7 @@ function WindowsChrome() {
   );
 }
 
-function MacChrome() {
+function MacChrome({ site }: { site: SceneSite }) {
   const dock: readonly [string, ReactNode, boolean?][] = [
     ["linear-gradient(#7fb5ff,#2f6fe0)", <><rect x="4" y="5" width="18" height="16" rx="2" fill="#fff" opacity=".9" /><path d="M13 5v16" stroke="#2f6fe0" strokeWidth="1.5" /></>],
     ["#fff", <><circle cx="13" cy="13" r="10" fill="none" stroke="#4a7fe0" strokeWidth="2" /><path d="M3 13h20M13 3c4 4 4 16 0 20M13 3c-4 4-4 16 0 20" fill="none" stroke="#4a7fe0" strokeWidth="1.6" /></>],
@@ -191,11 +200,11 @@ function MacChrome() {
       <div className="am-gs-shell" />
       <div className="am-gs-tabs am-gs-ui">
         <div className="am-gs-lights"><i style={{ background: "#ff5f57" }} /><i style={{ background: "#febc2e" }} /><i style={{ background: "#28c840" }} /></div>
-        <Tab />
+        <Tab site={site} />
         <div className="am-gs-sq" style={{ top: 5, left: 334 }}><Svg size={14}><path d="M8 2v12M2 8h12" stroke="#3c4043" strokeWidth="1.5" /></Svg></div>
         <div className="am-gs-sq" style={{ top: 5, right: 10 }}><Svg size={14}><path d="M4 6l4 4 4-4" fill="none" stroke="#3c4043" strokeWidth="1.6" /></Svg></div>
       </div>
-      <Toolbar />
+      <Toolbar site={site} />
       <div className="am-gs-dock am-gs-ui">
         {dock.map(([background, glyph, active], index) => (
           <div key={index} className="am-gs-dk" style={{ background }} data-active={active ? "" : undefined}><Svg size={26} box={26}>{glyph}</Svg></div>
@@ -217,14 +226,22 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
   inPopup?: boolean;
 }) {
   const mac = os === "mac";
-  const shots = scene === "fullscreen" ? { base: `${os}-100`, full: "fullscreen" } : { base: `${os}-100`, 90: `${os}-90`, 110: `${os}-110` };
+  const display = scene === "display-fullscreen";
+  const site = display ? SITES.display : SITES.basic;
+  const shots: Record<string, string> = display
+    ? { base: `/guides/display/${os}-1`, full: "/guides/display/full-1", p1: "/guides/display/full-1-hover", p2: "/guides/display/full-2-hover", p3: "/guides/display/full-3-hover", rest: "/guides/display/full-3" }
+    : scene === "fullscreen"
+      ? { base: `${SHOT_DIR}/${os}-100`, full: `${SHOT_DIR}/fullscreen` }
+      : { base: `${SHOT_DIR}/${os}-100`, 90: `${SHOT_DIR}/${os}-90`, 110: `${SHOT_DIR}/${os}-110` };
 
   const build = ({ stage, scale, tickFor, wait, skipping }: SceneClock): SceneTimeline => {
     const q = <T extends HTMLElement>(name: string) => stage.querySelector<T>(`[data-gs="${name}"]`)!;
-    const cursor = q("cursor"), ripple = q("ripple"), menu = q("menu"), kebab = q("kebab"), fade = q("fade"), content = q("content");
+    const cursor = q("cursor"), ripple = q("ripple"), menu = q("menu"), kebab = q("kebab"), fade = q("fade");
     const fsButton = q("fullscreen"), minus = q("minus"), plus = q("plus"), zoomValue = q("zoom-value"), zoomChip = q("zoom-chip");
     const zoomPlus = stage.querySelector<SVGPathElement>('[data-gs="zoom-plus"]')!;
     const hint = stage.querySelector<HTMLElement>('[data-gs="hint"]');
+    const loupe = stage.querySelector<HTMLElement>('[data-gs="loupe"]');
+    const loupeRing = stage.querySelector<HTMLElement>('[data-gs="loupe-ring"]');
     const on = (el: Element, value: boolean, attr = "data-on") => (value ? el.setAttribute(attr, "") : el.removeAttribute(attr));
 
     let pos: Point = { x: 760, y: 520 };
@@ -250,7 +267,7 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
       await wait(140);
       on(cursor, false, "data-press");
     };
-    const showShot = (key: string) => content.querySelectorAll("img").forEach(img => on(img, img.dataset.shot === key));
+    const showShot = (key: string) => stage.querySelectorAll<HTMLImageElement>("img[data-shot]").forEach(img => on(img, img.dataset.shot === key));
     const setZoom = (zoom: number) => {
       zoomValue.textContent = `${zoom}%`;
       on(zoomChip, zoom !== 100);
@@ -265,6 +282,7 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
       if (hint) on(hint, false);
       setZoom(100);
       on(cursor, false, "data-hidden"); setCursor({ x: 760, y: 520 });
+      if (loupe) on(loupe, false);
       void stage.offsetWidth;
       if (!skipping()) stage.removeAttribute("data-instant");
       on(fade, false);
@@ -273,6 +291,7 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
       reset();
       on(cursor, true, "data-hidden");
       if (scene === "fullscreen") { stage.setAttribute("data-instant", ""); on(stage, true, "data-fs"); showShot("full"); }
+      else if (display) { stage.setAttribute("data-instant", ""); on(stage, true, "data-fs"); showShot("p3"); }
       else setZoom(110);
     };
     const openMenu = async () => {
@@ -294,7 +313,8 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
       on(fade, true);
       await wait(450);
     };
-    const playFullscreen = async () => {
+    /** ⋮ → 전체 화면, then the F11 notice on Windows. */
+    const goFullscreen = async (hold: number) => {
       reset();
       await openMenu();
       const target = center(fsButton);
@@ -307,9 +327,43 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
       await wait(mac ? 650 : 500);
       if (hint) on(hint, true);
       await move({ x: 900, y: 600 }, 900);
-      await wait(1800);
+      await wait(hold);
       if (hint) on(hint, false);
+    };
+    const playFullscreen = async () => {
+      await goFullscreen(1800);
       await end();
+    };
+    const pressNext = async () => {
+      if (loupeRing && !skipping()) { loupeRing.removeAttribute("data-go"); void loupeRing.offsetWidth; loupeRing.setAttribute("data-go", ""); }
+      await click();
+    };
+    /** Display: fullscreen first, then moving the mouse brings up the menu's own ‹ 이전 · n / 4 · 다음 › and 다음 turns the page. */
+    const playDisplay = async () => {
+      await goFullscreen(1200);
+      await wait(400);
+      await tickFor(900, raw => {
+        const t = ease(raw);
+        setCursor({ x: 900 + (DISPLAY_NEXT.x - 900) * t, y: 600 + (DISPLAY_NEXT.y - 600) * t });
+      });
+      showShot("p1");
+      await wait(300);
+      // The buttons sit at the screen's bottom edge, under the player bar: a magnifier shows them above it.
+      if (loupe) on(loupe, true);
+      await wait(1100);
+      await pressNext(); showShot("p2");
+      await wait(1600);
+      await pressNext(); showShot("p3");
+      await wait(1400);
+      if (loupe) on(loupe, false);
+      await wait(400);
+      await move({ x: 1120, y: 320 }, 900);
+      await wait(1200);
+      on(cursor, true, "data-hidden");
+      showShot("rest");
+      await wait(1800);
+      on(fade, true);
+      await wait(450);
     };
     const playZoom = async () => {
       reset();
@@ -327,7 +381,7 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
       await wait(400);
       await end();
     };
-    return { play: () => (scene === "fullscreen" ? playFullscreen() : playZoom()), reset, showResult };
+    return { play: () => (display ? playDisplay() : scene === "fullscreen" ? playFullscreen() : playZoom()), reset, showResult };
   };
 
   return (
@@ -342,19 +396,31 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
       startPaused={startPaused}
       inPopup={inPopup}
     >
-      <div className="am-gs-content" data-gs="content" data-quick={scene === "zoom" ? "" : undefined}>
+      <div className="am-gs-content" data-gs="content" data-quick={scene === "fullscreen" ? undefined : ""}>
         {Object.entries(shots).map(([key, name]) => (
           // eslint-disable-next-line @next/next/no-img-element -- fixed local guide captures swapped by the timeline
-          <img key={key} data-shot={key} src={`${SHOT_DIR}/${name}.jpg`} alt="" loading="lazy" decoding="async" />
+          <img key={key} data-shot={key} src={`${name}.jpg`} alt="" loading="lazy" decoding="async" />
         ))}
       </div>
-      {mac ? <MacChrome /> : <WindowsChrome />}
+      {mac ? <MacChrome site={site} /> : <WindowsChrome site={site} />}
       <ChromeMenu mac={mac} />
-      {!mac && scene === "fullscreen" ? <div className="am-gs-hint" data-gs="hint">전체 화면 모드를 종료하려면 <kbd>F11</kbd> 키를 누르세요</div> : null}
+      {!mac && scene !== "zoom" ? <div className="am-gs-hint" data-gs="hint">전체 화면 모드를 종료하려면 <kbd>F11</kbd> 키를 누르세요</div> : null}
       <div className="am-gs-ripple" data-gs="ripple" />
       <div className="am-gs-cursor" data-gs="cursor">
         <svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><path d="M2 2v22l5.5-5.2 3.6 8.4 3.4-1.5-3.6-8.2H18z" fill="#fff" stroke="#000" strokeWidth="1.4" strokeLinejoin="round" /></svg>
       </div>
+      {display ? (
+        <div className="am-gs-loupe" data-gs="loupe" aria-hidden="true">
+          <div className="am-gs-loupe-in">
+            {["p1", "p2", "p3"].map(key => (
+              // eslint-disable-next-line @next/next/no-img-element -- the same local captures, enlarged around the page buttons
+              <img key={key} data-shot={key} src={`${shots[key]}.jpg`} alt="" loading="lazy" decoding="async" />
+            ))}
+          </div>
+          <div className="am-gs-loupe-ring" data-gs="loupe-ring" />
+          <svg className="am-gs-loupe-cursor" width="33" height="45" viewBox="0 0 22 30" aria-hidden="true"><path d="M2 2v22l5.5-5.2 3.6 8.4 3.4-1.5-3.6-8.2H18z" fill="#fff" stroke="#000" strokeWidth="1.4" strokeLinejoin="round" /></svg>
+        </div>
+      ) : null}
       <div className="am-gs-fade" data-gs="fade" />
     </AmScenePlayer>
   );

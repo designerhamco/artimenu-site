@@ -331,6 +331,18 @@ export function getGuideSections(
       body: "다이닝 메뉴에서 표시할 페이지를 선택한 뒤 전체 화면을 켜세요.",
     };
   if (plan !== "display") return sections;
+  // Display: fullscreen first, then pick the page to show with the menu's own 이전 / 다음 (shown while the mouse moves).
+  const fullscreen = sections.findIndex(section => section.id === "fullscreen");
+  if (fullscreen >= 0)
+    sections[fullscreen] = {
+      ...sections[fullscreen],
+      body: "전체 화면을 먼저 켠 뒤, 메뉴판 아래의 이전 · 다음 버튼으로 보여줄 페이지를 고르세요.",
+      steps: [
+        ...sections[fullscreen].steps,
+        "마우스를 움직이면 메뉴판 아래에 ‘이전 · 1 / 4 · 다음’이 나옵니다. 다음을 눌러 보여줄 페이지로 넘깁니다.",
+        "마우스를 가만히 두면 버튼이 사라지고 메뉴판만 보입니다.",
+      ],
+    };
   return [
     {
       id: "connection",

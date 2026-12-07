@@ -66,3 +66,11 @@ test("display connection guide splits smart TV and 일반 모니터 steps", () =
   assert.match(String(connection.screens?.[1].steps[0]), /HDMI 단자에 TV 스틱/);
   assert.match(connection.note ?? "", /디스플레이 신규 신청은 준비 중/);
 });
+
+test("display fullscreen guide adds the page-button steps, basic stays the same", () => {
+  const display = getGuideSections("display", "windows", "chrome").find(section => section.id === "fullscreen");
+  const basic = getGuideSections("basic", "windows", "chrome").find(section => section.id === "fullscreen");
+  assert.equal(display?.steps.length, (basic?.steps.length ?? 0) + 2);
+  assert.match(String(display?.steps.at(-2)), /이전 · 1 \/ 4 · 다음/);
+  assert.doesNotMatch(JSON.stringify(basic?.steps), /다음을 눌러/);
+});
