@@ -6,13 +6,14 @@ import { AmOpsCard, AmOpsSettingRow, AmOpsSummary } from "@/components/renewal/A
 import MenuEditorActionBar from "@/components/mypage/menu-editor/MenuEditorActionBar";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import { EDITOR_SAVED_EVENT } from "@/lib/menu-editor-events";
-import type { MenuOrderSettings, MenuOrderSettingsSection } from "@/lib/menu-order-settings";
+import type { MenuOrderFulfillment, MenuOrderSettings, MenuOrderSettingsSection } from "@/lib/menu-order-settings";
 import { updateOrderSettings, type OrderSettingsState } from "./actions";
 
 type Checkout = NonNullable<MenuOrderSettings["customerCheckout"]>;
 type Phone = NonNullable<MenuOrderSettings["customerPhone"]>;
 const CHECKOUT_OPTIONS: Array<[Checkout, string]> = [["off", "받지 않음"], ["postpay", "후결제만"], ["prepay", "선결제만 · 준비 중"], ["both", "선결제 / 후결제"]];
 const PHONE_OPTIONS: Array<[Phone, string]> = [["required", "필수"], ["optional", "선택"], ["hidden", "숨김"]];
+const FULFILLMENT_OPTIONS: Array<[MenuOrderFulfillment, string]> = [["serving", "직원이 가져다줘요"], ["pickup", "손님이 가지러 와요"]];
 const REMINDER_OPTIONS: Array<["0" | "3" | "5", string]> = [["0", "끔"], ["3", "3분"], ["5", "5분"]];
 const label = <T extends string>(options: Array<[T, string]>, value: T) => options.find(([key]) => key === value)?.[1] ?? value;
 
@@ -63,12 +64,15 @@ export default function OrderSettingsForm({
   const savedReminder = String(settings.acceptReminderMinutes ?? 0) as "0" | "3" | "5";
   const [autoAccept, setAutoAccept] = useState(settings.autoAccept !== false);
   const [acceptReminder, setAcceptReminder] = useState(savedReminder);
+  const savedFulfillment: MenuOrderFulfillment = settings.fulfillment ?? "serving";
+  const [fulfillment, setFulfillment] = useState(savedFulfillment);
   const [state, action, pending] = useActionState(updateOrderSettings, { status: "idle", message: "" } as OrderSettingsState);
   useEffect(() => { if (state.status === "success") window.dispatchEvent(new Event(EDITOR_SAVED_EVENT)); }, [state]);
   const reset = () => {
     setFeatureEnabled(published && settings[featureKey]); setCustomerCheckout(savedCheckout);
     setCustomerPhone(savedPhone); setTerminalOrderEnabled(settings.terminalOrderEnabled !== false);
     setAutoAccept(settings.autoAccept !== false); setAcceptReminder(savedReminder);
+    setFulfillment(savedFulfillment);
   };
   const featureLabel = section === "orders" ? "주문" : "호출";
   const canTurnOn = published && activeTablesReady === true;
@@ -82,6 +86,7 @@ export default function OrderSettingsForm({
     ["결제 방식", label(CHECKOUT_OPTIONS, savedCheckout)],
     ["휴대폰 번호", label(PHONE_OPTIONS, savedPhone)],
     ["공용 단말 후결제", settings.terminalOrderEnabled !== false ? "켜짐" : "꺼짐"],
+    ["음식 전달", savedFulfillment === "pickup" ? "픽업" : "서빙"],
     ["자동 접수", settings.autoAccept !== false ? "켜짐" : "꺼짐"],
   ]} /> : null;
 
@@ -101,6 +106,13 @@ export default function OrderSettingsForm({
           {blocked ? <div id={blockedId} className="am-ops-srow-note"><AmNotice tone="info">{blocked}</AmNotice></div> : null}
         </AmOpsCard>
         {section === "orders" ? <>
+          <AmOpsCard title="음식 전달 방식" flush>
+            <input type="hidden" name="fulfillmentPresent" value="1" />
+            <AmOpsSettingRow label={<span id={`${ids}-fulfillment`}>음식은 어떻게 전달하나요?</span>}
+              description="매장 전체에 하나만 정해요. 손님이 가지러 오면 매장 운영에 대기번호가 생겨요.">
+              <Segment name="fulfillment" value={fulfillment} options={FULFILLMENT_OPTIONS} onChange={setFulfillment} labelledBy={`${ids}-fulfillment`} disabled={pending} />
+            </AmOpsSettingRow>
+          </AmOpsCard>
           <AmOpsCard title="주문 접수" flush>
             <input type="hidden" name="acceptSettingsPresent" value="1" />
             <AmOpsSettingRow htmlFor={`${ids}-accept`} label="자동 접수"

@@ -12,7 +12,10 @@ export type MenuOrderSettings = {
   autoAccept?: boolean;
   /** 접수 안 된 주문 다시 알리기: 0 = 끔, else minutes. */
   acceptReminderMinutes?: AcceptReminderMinutes;
+  /** 음식 전달 방식 (renewal C step 4-1), one per store: 서빙 = staff bring it, 픽업 = customers collect it. Missing = 서빙. */
+  fulfillment?: MenuOrderFulfillment;
 };
+export type MenuOrderFulfillment = "serving" | "pickup";
 export const DEFAULT_MENU_ORDER_SETTINGS: MenuOrderSettings = {
   orderEnabled: false,
   callEnabled: false,
@@ -37,6 +40,7 @@ export function mergeMenuOrderSettingsSection(
         ...(next.customerPhone !== undefined ? { customerPhone: next.customerPhone } : {}),
         ...(next.autoAccept !== undefined ? { autoAccept: next.autoAccept } : {}),
         ...(next.acceptReminderMinutes !== undefined ? { acceptReminderMinutes: next.acceptReminderMinutes } : {}),
+        ...(next.fulfillment !== undefined ? { fulfillment: next.fulfillment } : {}),
       };
 }
 export function readMenuOrderSettings(settings: unknown): MenuOrderSettings {
@@ -73,6 +77,7 @@ export function readMenuOrderSettings(settings: unknown): MenuOrderSettings {
       ? value.customerPhone as MenuOrderSettings["customerPhone"] : "required",
     autoAccept: value.autoAccept !== false,
     acceptReminderMinutes: ACCEPT_REMINDER_MINUTES.find(minutes => minutes === value.acceptReminderMinutes) ?? 0,
+    fulfillment: value.fulfillment === "pickup" ? "pickup" : "serving",
   };
 }
 export function getAllowedCheckoutModes(
