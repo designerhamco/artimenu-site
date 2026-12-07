@@ -2,7 +2,8 @@
  * 직원 별명 (2026-12-07): the owner names each staff person, e.g. "홀 민지". One name per person across the
  * owner's menus. Optional; empty means "no name" and the e-mail is shown instead.
  */
-export const STAFF_NICKNAME_MAX_LENGTH = 20;
+/** Six characters (2026-12-07): fits narrow 처리자 columns and kitchen tickets, still room for "주방 김준호". */
+export const STAFF_NICKNAME_MAX_LENGTH = 6;
 
 export class StaffNicknameInputError extends Error {
   constructor(message: string) {
