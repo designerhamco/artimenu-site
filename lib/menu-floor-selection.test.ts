@@ -43,7 +43,8 @@ test("기존 룸과 룸 미지정 항목이 전환 버튼 없이 바로 격자�
     points: [first,second,unplaced,legacy].map(id=>({id,label:id,status:"active"})),
     onSave: async()=>({status:"error" as const,message:"저장하지 않습니다."}),
   })));
-  assert.match(html, /5×5/);
+  assert.match(html, /aria-label="가로 칸 수"[\s\S]*?5칸[\s\S]*aria-label="세로 칸 수"[\s\S]*?5칸/);
+  assert.match(html, /25칸 중 \d+개 배치/);
   assert.match(html, new RegExp(`aria-label="테이블 · ${legacy}"`));
   assert.doesNotMatch(html, /격자형으로 바꾸기|미배치 항목|배치 해제|저장하지 않은 변경사항/);
   assert.match(html, /테이블 · 22222222-2222-4222-8222-222222222222/);

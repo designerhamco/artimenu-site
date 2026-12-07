@@ -1795,7 +1795,7 @@ svg.site-edit-icon {
       radial-gradient(circle at 100% 0, var(--floor-dot) 1.25px, transparent 1.75px),
       radial-gradient(circle at 0 100%, var(--floor-dot) 1.25px, transparent 1.75px),
       radial-gradient(circle at 100% 100%, var(--floor-dot) 1.25px, transparent 1.75px);
-    background-size: var(--floor-grid-cell, 5%) var(--floor-grid-cell, 8%);
+    background-size: var(--floor-grid-cell-x, 5%) var(--floor-grid-cell-y, 8%);
     background-position: 0 0;
   }
 }

@@ -153,22 +153,22 @@ test("격자 전환과 크기 변경은 선택한 룸만 재배치하고 기존 
     rooms: [...document().rooms, { id: otherRoom, name: "테라스", aspectRatio: 16 / 9 }],
     placements: [...document().placements, { ...document().placements[0], pointId: otherPoint, roomId: otherRoom }],
   }));
-  const configured = floor.setFloorRoomGrid(original, room, 5);
+  const configured = floor.setFloorRoomGrid(original, room, { columns: 5, rows: 5 });
   assert.deepEqual(floor.normalizeFloorDocument(configured), configured);
   assert.deepEqual(configured.placements[1], original.placements[1]);
   assert.deepEqual(floor.floorMemberships(configured), floor.floorMemberships(original));
-  assert.equal(floor.setFloorRoomGrid(configured, room, 1).rooms[0].gridSize, 1);
+  assert.equal(floor.setFloorRoomGrid(configured, room, { columns: 1, rows: 1 }).rooms[0].gridSize, 1);
   assert.equal(floor.mergeSavedFloorRoom(configured, { ...original.rooms[0], name: "홀 2" }).rooms[0].gridSize, 5);
 });
 
 test("가득 찬 격자의 배치·축소와 중복 칸·격자 밖 입력을 거부한다", () => {
-  const compact = floor.setFloorRoomGrid({ ...document(), placements: [] }, room, 2);
+  const compact = floor.setFloorRoomGrid({ ...document(), placements: [] }, room, { columns: 2, rows: 2 });
   const ids = Array.from({ length: 5 }, (_, index) => `00000000-0000-4000-8000-00000000000${index + 1}`);
   const full = floor.placeNewFloorPoints(compact, ids.slice(0, 4), room);
   assert.equal(floor.canPlaceFloorPoint(full, room), false);
   assert.throws(() => floor.placeNewFloorPoints(full, ids.slice(4), room), /빈 배치 공간/);
-  assert.throws(() => floor.setFloorRoomGrid(full, room, 1), /모두 들어가는/);
-  assert.throws(() => floor.setFloorRoomGrid(full, room, 11), /격자 크기/);
+  assert.throws(() => floor.setFloorRoomGrid(full, room, { columns: 1, rows: 1 }), /모두 들어가는/);
+  assert.throws(() => floor.setFloorRoomGrid(full, room, { columns: 11, rows: 11 }), /격자 크기/);
   assert.throws(() => floor.normalizeFloorDocument({ ...full, placements: [{ ...full.placements[0], x: 0 }] }), /격자 칸/);
   assert.throws(() => floor.normalizeFloorDocument({ ...full, placements: [full.placements[0], { ...full.placements[0], pointId: ids[1] }] }), /한 칸/);
   assert.throws(() => floor.resolveFloorRoomRemoval(full, { mode: "archive", roomId: room, pointIds: ids.slice(0, 4) }, ids.slice(0, 4)), /룸을 비운/);
@@ -193,4 +193,27 @@ test("기존 룸의 배치와 미지정 항목을 격자에 표시하고 원본�
   assert.equal(updated.placements.find(item => item.pointId === legacyPoints[102].id)?.roomId, room);
   assert.ok(floor.sameFloorDocument(updated, floor.normalizeFloorDocument(updated)));
   assert.ok(floor.sameFloorDocument(updated, floor.gridFloorDocument(updated, legacyPoints)));
+});
+
+test("룸마다 가로·세로 칸 수를 따로 정하고 칸 하나의 모양은 같다 (시안 C 3단계)", () => {
+  const square = floor.setFloorRoomGrid({ ...document(), placements: [] }, room, { columns: 5, rows: 5 });
+  assert.deepEqual(floor.floorRoomGrid(square.rooms[0]), { columns: 5, rows: 5 });
+  assert.equal(square.rooms[0].gridRows, undefined, "a square room keeps the old shape");
+  const ids = Array.from({ length: 4 }, (_, index) => `00000000-0000-4000-8000-00000000000${index + 1}`);
+  const wide = floor.setFloorRoomGrid(floor.placeNewFloorPoints(square, ids, room), room, { columns: 6, rows: 3 });
+  assert.deepEqual(floor.floorRoomGrid(wide.rooms[0]), { columns: 6, rows: 3 });
+  assert.deepEqual(floor.normalizeFloorDocument(wide), wide, "gridRows survives saving");
+  assert.equal(floor.sameFloorDocument(wide, floor.setFloorRoomGrid(wide, room, { columns: 6, rows: 4 })), false);
+  for (const placement of wide.placements) assert.deepEqual(floor.snapFloorRect(placement, { columns: 6, rows: 3 }), { x: placement.x, y: placement.y, width: placement.width, height: placement.height });
+  assert.throws(() => floor.setFloorRoomGrid(wide, room, { columns: 1, rows: 3 }), /모두 들어가는/);
+  assert.throws(() => floor.normalizeFloorDocument({ ...wide, rooms: [{ ...wide.rooms[0], gridSize: undefined }] }), /격자/);
+  assert.ok(Math.abs(floor.floorGridAspectRatio({ columns: 6, rows: 3 }) - 2 * 160 / 140) < 1e-9);
+});
+
+test("가득 찬 직사각형 룸은 가로는 그대로 두고 세로 칸을 늘려 새 항목을 보여 준다", () => {
+  const ids = Array.from({ length: 7 }, (_, index) => `00000000-0000-4000-8000-00000000000${index + 1}`);
+  const grid = floor.setFloorRoomGrid({ ...document(), placements: [] }, room, { columns: 3, rows: 2 });
+  const shown = floor.gridFloorDocument(grid, ids.map(id => ({ id })));
+  assert.deepEqual(floor.floorRoomGrid(shown.rooms[0]), { columns: 3, rows: 3 });
+  assert.equal(shown.placements.length, 7);
 });

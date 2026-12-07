@@ -1,5 +1,6 @@
 "use client";
 
+import { floorRoomGrid } from "@/lib/menu-floor-plan";
 import type { OrderAlimtalkAction } from "@/lib/order-ready-alimtalk";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { FloorPlanCanvas, FloorPlanObject } from "@/app/components/ui/floor-plan-canvas";
@@ -298,7 +299,7 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
         ) : (
           <div className="am-ops-floor site-floor-workspace-canvas">
             <FloorPlanViewport key={room.id} name={room.name}>
-              <FloorPlanCanvas name={room.name} gridSize={room.gridSize}
+              <FloorPlanCanvas name={room.name} grid={floorRoomGrid(room)}
                 data-mobile-cards="true"
                 onClick={event => {
                   if (event.target === event.currentTarget) {
