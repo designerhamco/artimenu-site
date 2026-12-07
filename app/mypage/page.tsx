@@ -75,7 +75,7 @@ import { isTableManagementRuntimeEnabledForSite } from "@/lib/table-management-r
 import { isOrderDashboardRuntimeEnabledForSite } from "@/lib/order-dashboard-runtime";
 import { isCallRuntimeEnabledForSite } from "@/lib/call-runtime";
 import type { Json } from "@/lib/supabase/types";
-import { hasMenuSitePermission, type MenuSiteMemberRole } from "@/lib/menu-site-permissions";
+import { describeMenuSiteStaffPermissions, hasMenuSitePermission, type MenuSiteMemberRole } from "@/lib/menu-site-permissions";
 import { isYearlyRefundConfirmQaEnabled } from "@/lib/yearly-refund-confirm-qa";
 import { isRestoreSubscriptionQaEnabled } from "@/lib/restore-subscription-qa";
 import { NavigationTabs } from "@/app/components/ui/navigation-tabs";
@@ -2523,7 +2523,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
     const meta = [card.service.label, getMenuConnectionSummary(card.siteId, connections)].filter(Boolean).join(" · ");
     const showAccessGuide = card.section === "active" && Boolean(card.accessChipLabel && card.primaryMessage);
     const staffPeople = card.section === "active" && card.siteId
-      ? (menuStaffBySiteId.get(card.siteId) ?? []).map(person => ({ userId: person.userId, email: person.email, roleLabel: person.roleLabel }))
+      ? (menuStaffBySiteId.get(card.siteId) ?? []).map(person => ({ userId: person.userId, name: person.name, email: person.email, roleLabel: person.roleLabel, permissions: describeMenuSiteStaffPermissions(person.permissions) }))
       : [];
     return <MenuSummaryCard key={card.key} cardKey={card.key} name={card.title} meta={meta} lifecycle={card.section}
       thumbnail={<TemplateThumbnail template={card.template} design={card.design} />}

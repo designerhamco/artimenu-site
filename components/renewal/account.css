@@ -100,6 +100,13 @@
 
 /* People rows and pick lists (직원 관리) */
 .am .am-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.am .am-name-line { display: flex; min-width: 0; align-items: center; gap: 4px; }
+.am .am-name-line > b { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am .am-name-edit { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; margin: -6px 0; padding: 0; border: 0; background: transparent; color: var(--am-subtle); cursor: pointer; }
+.am .am-name-edit:hover { color: var(--am-ink); }
+.am .am-name-edit:focus-visible { outline: 2px solid var(--am-ink); outline-offset: -2px; }
+.am .am-name-edit > svg { width: 16px; height: 16px; }
+.am .am-label .am-optional { color: var(--am-subtle); font-size: 13px; font-weight: 400; }
 .am .am-who > .site-profile-avatar { width: 36px; height: 36px; }
 .am .am-avatar { display: inline-grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--am-line); color: var(--am-ink-3); font-size: 14px; font-weight: 600; text-transform: uppercase; }
 .am .am-only-narrow { display: none; }

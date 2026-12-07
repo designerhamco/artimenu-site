@@ -2535,6 +2535,7 @@ export type Database = {
           accepted_at: string | null
           accepted_by: string | null
           created_at: string
+          display_name: string | null
           email_normalized: string
           expires_at: string
           id: string
@@ -2551,6 +2552,7 @@ export type Database = {
           accepted_at?: string | null
           accepted_by?: string | null
           created_at?: string
+          display_name?: string | null
           email_normalized: string
           expires_at: string
           id?: string
@@ -2567,6 +2569,7 @@ export type Database = {
           accepted_at?: string | null
           accepted_by?: string | null
           created_at?: string
+          display_name?: string | null
           email_normalized?: string
           expires_at?: string
           id?: string
@@ -2593,6 +2596,7 @@ export type Database = {
         Row: {
           accepted_at: string | null
           created_at: string
+          display_name: string | null
           id: string
           invited_by: string | null
           menu_site_id: string
@@ -2606,6 +2610,7 @@ export type Database = {
         Insert: {
           accepted_at?: string | null
           created_at?: string
+          display_name?: string | null
           id?: string
           invited_by?: string | null
           menu_site_id: string
@@ -2619,6 +2624,7 @@ export type Database = {
         Update: {
           accepted_at?: string | null
           created_at?: string
+          display_name?: string | null
           id?: string
           invited_by?: string | null
           menu_site_id?: string

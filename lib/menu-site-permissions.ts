@@ -107,6 +107,13 @@ export const MENU_SITE_ORDER_READ_DEPENDENT_PERMISSIONS = [
   "order.cancel_unpaid",
 ] as const satisfies readonly MenuSitePermission[];
 
+/** Checklist labels a person has, in checklist order (staff hover card, 2026-12-07). */
+export function describeMenuSiteStaffPermissions(permissions: ReadonlySet<MenuSitePermission>): string[] {
+  return MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS
+    .filter(permission => permissions.has(permission))
+    .map(permission => MENU_SITE_STAFF_PERMISSION_LABELS[permission]);
+}
+
 export type MenuSitePermissionOverrides = {
   allow: readonly MenuSitePermission[];
   deny: readonly MenuSitePermission[];

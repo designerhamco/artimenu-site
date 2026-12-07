@@ -10,6 +10,8 @@ import {
   type MenuSitePermission,
 } from "@/lib/menu-site-permissions";
 import { isStaffInvitationRole } from "@/lib/staff-invitations";
+import { normalizeStaffNickname, StaffNicknameInputError } from "@/lib/staff-nickname";
+import { StaffNicknameError, updateStaffNickname } from "@/lib/server/staff-nickname-service";
 import {
   cancelStaffInvitationBatch,
   createStaffInvitation,
@@ -57,10 +59,18 @@ export async function createStaffInvitationAction(
     return { status: "error", message: "올바른 직원 역할을 선택해 주세요." };
   }
 
+  let displayName: string | null;
+  try {
+    displayName = normalizeStaffNickname(getFormString(formData, "displayName"));
+  } catch (error) {
+    return { status: "error", message: error instanceof StaffNicknameInputError ? error.message : "별명을 다시 입력해 주세요." };
+  }
+
   try {
     const result = await createStaffInvitation({
       actorUserId: user.id,
       actorEmail: user.email,
+      displayName,
       email: getFormString(formData, "email"),
       menuSiteIds: formData
         .getAll("menuSiteIds")
@@ -233,4 +243,34 @@ export async function revokeStaffMembershipAction(formData: FormData) {
 
   revalidatePath("/mypage/staff");
   redirect(`/mypage/staff?result=${resultCode}`);
+}
+
+export type StaffNicknameActionState = { status: "idle" | "success" | "error"; message: string };
+
+/** 별명 수정 (2026-12-07): one nickname per staff person (or pending invitation) across the owner's menus. */
+export async function updateStaffNicknameAction(
+  _previousState: StaffNicknameActionState,
+  formData: FormData,
+): Promise<StaffNicknameActionState> {
+  if (!isStaffManagementAvailable()) return { status: "error", message: "현재 직원 관리 기능은 제공하지 않습니다." };
+  const supabase = await createClient();
+  const { data: { user }, error: userError } = await supabase.auth.getUser();
+  if (userError || !user || isDeletedAccountStatus(user.app_metadata)) {
+    return { status: "error", message: "로그인 정보를 확인할 수 없습니다. 다시 로그인해 주세요." };
+  }
+  const userId = getFormString(formData, "userId");
+  const inviteBatchId = getFormString(formData, "inviteBatchId");
+  try {
+    const { displayName } = await updateStaffNickname({
+      actorUserId: user.id,
+      target: userId ? { kind: "member", userId } : { kind: "invitation", inviteBatchId },
+      nickname: getFormString(formData, "displayName"),
+    });
+    revalidatePath("/mypage/staff");
+    revalidatePath("/mypage");
+    return { status: "success", message: displayName ? `별명을 '${displayName}'(으)로 저장했어요.` : "별명을 지웠어요." };
+  } catch (error) {
+    if (error instanceof StaffNicknameInputError || error instanceof StaffNicknameError) return { status: "error", message: error.message };
+    return { status: "error", message: "별명을 저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  }
 }
