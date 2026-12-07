@@ -58,27 +58,32 @@ test("매장 운영 대시보드는 권한에 따라 주문·호출 최근 내�
   const dashboardSource = readSource("app/mypage/operations/page.tsx");
 
   assert.match(dashboardSource, /loadOptionalDashboard\(access.orders, "orders", \(\) => listOrderDashboard/);
-  assert.match(dashboardSource, /label="진행 중 주문"/);
-  assert.doesNotMatch(dashboardSource, /getSalesSummaryDashboard|StoreSalesMetrics|대시보드 매출 요약/);
+  assert.match(dashboardSource, /label="처리할 주문"/);
+  // Renewal C: today's sales only with 매출 보기, read for today alone (the dashboard refreshes every 15s).
+  assert.match(dashboardSource, /const canReadSales = access\.sales && selectedSite\.permissions\.includes\("sales\.read"\)/);
+  assert.match(dashboardSource, /getSalesSummaryDashboard\(selectedSite\.menuSiteId, new Date\(\), \{ includeItems: false, todayOnly: true \}\)/);
   assert.match(dashboardSource, /title="최근 주문"/);
-  assert.match(dashboardSource, /label="대기 중 호출"/);
+  assert.match(dashboardSource, /label="기다리는 호출"/);
   assert.match(dashboardSource, /label="운영 테이블"/);
   assert.match(dashboardSource, /label="활성 대기번호"/);
   assert.match(dashboardSource, /title="최근 호출"/);
+  assert.match(dashboardSource, /title="지금 할 일"/);
+  assert.match(dashboardSource, /<AmOpsFavorites options=\{favoriteOptions\} \/>/);
   assert.match(dashboardSource, /if \(!isStoreOperationsAvailable\(\)\) redirect\("\/mypage\?tab=menus"\)/);
 });
 
-test("매장 운영 화면은 리뉴얼 B 작업 화면(왼쪽 메뉴 + 제목 줄)과 카드 부품을 사용한다", () => {
+test("매장 운영 화면은 리뉴얼 C 작업 화면(위쪽 메뉴 줄 + 제목 줄)과 카드 부품을 사용한다", () => {
   const shellSource = readSource("components/mypage/StoreOperationsShell.tsx");
   const dashboardSource = readSource("app/mypage/operations/page.tsx");
 
   assert.match(shellSource, /<SitePage title=\{pageTitle\} typography="management" canvas=\{canvas\} workspace>/);
-  assert.match(shellSource, /<AmOpsShell selector=\{selector\} items=\{items\}/);
+  assert.match(shellSource, /<AmOpsShell brand=\{<AmOpsBrandMark name=\{brandName\} logoUrl=\{allMenus \? null : logoUrl\} \/>\} selector=\{selector\} items=\{items\}/);
   assert.match(shellSource, /<OperationSiteSelector/);
   assert.match(shellSource, /active: activeSection === "dashboard"/);
+  assert.match(shellSource, /key: "settings", label: "설정"/);
   assert.doesNotMatch(shellSource, /shadow-sm|breadcrumbs/);
 
-  assert.match(dashboardSource, /<AmOpsKpi/);
+  assert.match(dashboardSource, /<AmOpsDashKpi/);
   assert.match(dashboardSource, /<AmOpsSetup/);
   assert.match(dashboardSource, /<AnnouncementBar label="권한 안내"/);
   assert.doesNotMatch(dashboardSource, /shadow-sm/);

@@ -10,7 +10,7 @@ import AmOpsNavScroll from "./AmOpsNavScroll";
 export type AmOpsNavItem = {
   key: string;
   label: string;
-  icon: ReactNode;
+  icon?: ReactNode;
   group?: "live" | "manage";
   href: string | null;
   active?: boolean;
@@ -18,35 +18,45 @@ export type AmOpsNavItem = {
   reason?: string;
   /** Only the settings page is open (the feature itself is off). */
   settingsOnly?: boolean;
-  /** Draws the row itself (e.g. a menu picker for 전체 메뉴판); receives the icon + label content. */
+  /** Draws the row itself (e.g. a menu picker for 전체 메뉴판); receives the label content. */
   render?: (content: ReactNode) => ReactNode;
 };
 
-const groupLabels = { live: "실시간", manage: "관리" } as const;
+/** Store mark beside the menu select: the menu's own logo (메뉴판 편집 › 기본 정보), else its first letter. */
+export function AmOpsBrandMark({ name, logoUrl }: { name: string; logoUrl?: string | null }) {
+  const initial = Array.from(name.trim())[0] ?? "A";
+  return logoUrl
+    // eslint-disable-next-line @next/next/no-img-element -- the merchant's uploaded logo, any host and ratio
+    ? <span className="am-ops-mark" data-logo="true"><img src={logoUrl} alt="" /></span>
+    : <span className="am-ops-mark" aria-hidden="true">{initial}</span>;
+}
 
 /**
- * Store operations work screen, renewal B "대시보드형" (2026-12-06, OpsDashB canvas): white side menu (store select,
- * 실시간 / 관리 groups, lock on unavailable rows) beside the work area with one title row. Phones: the menu becomes one
- * scrolling tab row above the title.
+ * Store operations work screen, renewal C (2026-12-07, OpsSubC / OpsDashC canvas): one white bar on top — store mark
+ * and menu select, the pages as pill links (실시간 | 관리), then the status slot (live refresh, reception switches,
+ * clock) — above the page title row. Rounded, neutral three-step gray (screen → work area → white card); the values
+ * live in ops.css under `.am-ops-shell` only. Below 1024px the pills move to their own scrolling row.
  */
-export function AmOpsShell({ selector, items, title, tools, canvas, children }: {
+export function AmOpsShell({ brand, selector, items, title, tools, status, canvas, children }: {
+  brand?: ReactNode;
   selector?: ReactNode;
   items: AmOpsNavItem[];
   title: string;
   tools?: ReactNode;
+  status?: ReactNode;
   canvas?: "muted";
   children: ReactNode;
 }) {
-  const groupStarts = new Set(items.flatMap((item, index) => item.group && items.slice(0, index).every(prev => prev.group !== item.group) ? [item.key] : []));
   return <div className="am am-ops-shell" data-canvas={canvas ?? "plain"}>
-    <aside className="am-ops-side">
-      {selector ? <div className="am-ops-side-select">{selector}</div> : null}
+    <header className="am-ops-top">
+      <div className="am-ops-brand">{brand}{selector}</div>
       <nav className="am-ops-nav" aria-label="매장 운영 메뉴" data-ops-nav>
-        {items.map(item => {
-          const heading = item.group && groupStarts.has(item.key) ? <span className="am-ops-nav-group" aria-hidden="true">{groupLabels[item.group]}</span> : null;
-          const body = <><span className="am-ops-nav-icon" aria-hidden="true">{item.icon}</span><span className="am-ops-nav-label">{item.label}</span>
+        {items.map((item, index) => {
+          const separator = index > 0 && item.group && items[index - 1].group && items[index - 1].group !== item.group
+            ? <span className="am-ops-nav-sep" aria-hidden="true" /> : null;
+          const body = <><span className="am-ops-nav-label">{item.label}</span>
             {item.reason ? <Lock className="am-ops-nav-end" aria-hidden="true" /> : item.settingsOnly ? <Settings className="am-ops-nav-end" aria-hidden="true" /> : null}</>;
-          return <span key={item.key} className="am-ops-nav-slot">{heading}
+          return <span key={item.key} className="am-ops-nav-slot">{separator}
             {item.render ? item.render(body) : item.href
               ? <Link href={item.href} className="am-ops-nav-item" data-active={item.active ? "true" : undefined} data-locked={item.reason ? "true" : undefined} aria-current={item.active ? "page" : undefined}
                   aria-label={item.reason ? `${item.label}: ${item.reason}` : item.settingsOnly ? `${item.label} 설정` : undefined} title={item.reason ?? (item.settingsOnly ? `${item.label} 설정` : undefined)}>{body}</Link>
@@ -54,8 +64,9 @@ export function AmOpsShell({ selector, items, title, tools, canvas, children }: 
           </span>;
         })}
       </nav>
+      {status ? <div className="am-ops-status">{status}</div> : null}
       <AmOpsNavScroll />
-    </aside>
+    </header>
     <div className="am-ops-main">
       <div className="am-ops-titlebar"><h1>{title}</h1>{tools}</div>
       {children}

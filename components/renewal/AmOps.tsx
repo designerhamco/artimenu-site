@@ -17,9 +17,9 @@ export function AmOpsBoard({ children }: { children: ReactNode }) {
   return <div className="am am-ops">{children}</div>;
 }
 
-/** Reception state on the title row: "주문 받는 중" / "주문 꺼짐", optionally holding its switch. */
-export function AmOpsState({ on, children }: { on: boolean; children: ReactNode }) {
-  return <span className="am-ops-state" data-on={on}>{children}</span>;
+/** Reception state in the store operations bar: "주문 받기 [switch]", or "● 주문 받는 중" / "주문 꺼짐" as words. */
+export function AmOpsState({ on, control = false, children }: { on: boolean; control?: boolean; children: ReactNode }) {
+  return <span className="am-ops-state" data-on={on} data-control={control || undefined}>{children}</span>;
 }
 
 export function AmOpsGrid({ columns, children, label }: { columns: "kpi" | "main" | "half" | "three"; children: ReactNode; label?: string }) {
@@ -53,8 +53,8 @@ export function AmOpsMore({ href, children = "전체 보기" }: { href: string; 
   return <Link href={href} className="am-ops-more">{children}<ArrowRight aria-hidden="true" /></Link>;
 }
 
-/** Tinted state chip: accent = new / waiting for action, info = in progress, success = done, neutral = the rest. */
-export function AmOpsChip({ tone = "neutral", children }: { tone?: "accent" | "info" | "success" | "neutral"; children: ReactNode }) {
+/** Tinted state chip: accent = new / waiting for action, info = in progress, success = done, danger = late / problem, neutral = the rest. */
+export function AmOpsChip({ tone = "neutral", children }: { tone?: "accent" | "info" | "success" | "danger" | "neutral"; children: ReactNode }) {
   return <span className="am-ops-chip" data-tone={tone}>{children}</span>;
 }
 

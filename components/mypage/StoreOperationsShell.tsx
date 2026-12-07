@@ -1,7 +1,10 @@
 import SitePage from "@/components/layout/SitePage";
-import { Armchair, BarChart3, BellRing, ChefHat, LayoutGrid, QrCode, Receipt, Ticket } from "@/app/components/ui/site-icon";
+import { Armchair, BarChart3, BellRing, ChefHat, LayoutGrid, QrCode, Receipt, Settings, Ticket } from "@/app/components/ui/site-icon";
 import OperationSiteSelector from "@/components/mypage/OperationSiteSelector";
-import { AmOpsShell, type AmOpsNavItem } from "@/components/renewal/AmOpsShell";
+import { AmOpsBrandMark, AmOpsShell, type AmOpsNavItem } from "@/components/renewal/AmOpsShell";
+import AmOpsClock from "@/components/renewal/AmOpsClock";
+import OperationReceptionStatus, { type loadReception } from "./OperationReceptionStatus";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { ALL_MENU_SITE_ID, allMenuOperationsHref, allMenuOperationSites } from "@/lib/all-menu-operations";
 import { operationMenuTargets } from "@/lib/operation-menu-targets";
 import OperationMenuTarget from "./OperationMenuTarget";
@@ -56,13 +59,13 @@ function getSectionHref(site: StoreOperationsSite, section: StoreOperationsSecti
   return `/mypage/menus/${site.menuSiteId}/${section}`;
 }
 
-/* Renewal B side menu (2026-12-06, OpsDashB canvas): 실시간 and 관리 groups with short labels; same links and gates. */
+/* Renewal C top bar (2026-12-07, OpsSubC canvas): 실시간 | 관리 pills with short labels, then 설정; same links and gates. */
 const operationIcons = { dashboard: LayoutGrid, tables: Armchair, kiosks: Armchair, calls: BellRing, orders: Receipt, kitchen: ChefHat, sales: BarChart3, qr: QrCode, pickup: Ticket } as const;
 const navigationGroups: Record<(typeof operationNavigation)[number]["key"], { group: "live" | "manage"; label: string; order: number }> = {
   orders: { group: "live", label: "주문", order: 1 }, calls: { group: "live", label: "호출", order: 2 },
-  kitchen: { group: "live", label: "주방 화면", order: 3 }, pickup: { group: "live", label: "대기번호", order: 4 },
+  kitchen: { group: "live", label: "주방", order: 3 }, pickup: { group: "live", label: "대기번호", order: 4 },
   tables: { group: "manage", label: "테이블·키오스크", order: 5 }, kiosks: { group: "manage", label: "테이블·키오스크", order: 5 },
-  sales: { group: "manage", label: "매출", order: 6 }, qr: { group: "manage", label: "QR 관리", order: 7 },
+  sales: { group: "manage", label: "매출", order: 6 }, qr: { group: "manage", label: "QR", order: 7 },
 };
 function NavIcon({ icon }: { icon: keyof typeof operationIcons }) {
   const Icon = operationIcons[icon];
@@ -76,6 +79,8 @@ export default async function StoreOperationsShell({
   allMenus = false,
   canvas,
   titleTools,
+  liveStatus,
+  reception,
   children,
 }: {
   sites: StoreOperationsSite[];
@@ -85,12 +90,14 @@ export default async function StoreOperationsShell({
   canvas?: "muted";
   /** Tools on the title row (dashboard: date, live refresh, reception switches, kitchen link). */
   titleTools?: React.ReactNode;
+  /** Dashboard: the live refresh ("● 실시간 · 방금") placed before the reception switches in the top bar. */
+  liveStatus?: React.ReactNode;
+  /** Reception settings the page already loaded (dashboard), so the bar does not read them twice. */
+  reception?: Awaited<ReturnType<typeof loadReception>>;
   children: React.ReactNode;
 }) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [{ data: { user } }, logoUrl] = await Promise.all([supabase.auth.getUser(), loadLogo(selectedSite?.menuSiteId)]);
   const allOrders = allMenuOperationSites(sites, "orders");
   const allCalls = allMenuOperationSites(sites, "calls");
 
@@ -108,13 +115,13 @@ export default async function StoreOperationsShell({
     }))]} /> : null;
 
   const items: AmOpsNavItem[] = [{
-    key: "dashboard", label: "운영 대시보드", icon: <NavIcon icon="dashboard" />, active: activeSection === "dashboard",
+    key: "dashboard", label: "대시보드", group: "live", icon: <NavIcon icon="dashboard" />, active: activeSection === "dashboard",
     href: selectedSite || allMenus ? allMenus ? allMenuOperationsHref("dashboard") : `/mypage/operations?site=${encodeURIComponent(selectedSite!.menuSiteId)}` : null,
     reason: selectedSite || allMenus ? undefined : "먼저 운영할 메뉴판을 선택해 주세요.",
   }];
   for (const item of [...operationNavigation].sort((a, b) => navigationGroups[a.key].order - navigationGroups[b.key].order)) {
     const { group, label } = navigationGroups[item.key];
-    const active = activeSection === item.key || (item.key === "tables" && activeSection === "kiosks") || (item.key === "orders" && activeSection === "order-settings") || (item.key === "calls" && (activeSection === "call-settings" || activeSection === "call-items"));
+    const active = activeSection === item.key || (item.key === "tables" && activeSection === "kiosks") || (allMenus && item.key === "orders" && activeSection === "order-settings") || (allMenus && item.key === "calls" && (activeSection === "call-settings" || activeSection === "call-items"));
     const base = { key: item.key, label, group, icon: <NavIcon icon={item.key} />, active };
     if (allMenus && item.key !== "orders" && item.key !== "calls") {
       const targets = operationMenuTargets(sites, item.key === "kiosks" ? "tables" : item.key);
@@ -150,9 +157,25 @@ export default async function StoreOperationsShell({
       href: allMenus ? allMenuOperationsHref(item.key) : `/mypage/menus/${selectedSite!.menuSiteId}/${item.key}${enabled ? "" : "/settings"}` });
   }
 
+  // 설정: the order / call settings pages (same gates as their old entries under 주문 and 호출).
+  if (selectedSite && !allMenus) {
+    const tableSetup = Boolean(selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage"));
+    const feature = selectedSite.canConfigure || tableSetup || selectedSite.operationAccess.orders ? "orders" : selectedSite.operationAccess.calls ? "calls" : null;
+    if (feature) items.push({ key: "settings", label: "설정", group: "manage", icon: <Settings aria-hidden="true" />,
+      active: activeSection === "order-settings" || activeSection === "call-settings" || activeSection === "call-items",
+      href: `/mypage/menus/${selectedSite.menuSiteId}/${feature}/settings` });
+  }
+
+  const brandName = allMenus ? "전체 메뉴판" : selectedSite?.name || "매장 운영";
+  const status = <>
+    {liveStatus}
+    {selectedSite && !allMenus ? <OperationReceptionStatus site={selectedSite} reception={reception} /> : null}
+    <AmOpsClock />
+  </>;
+
   return (
     <SitePage title={pageTitle} typography="management" canvas={canvas} workspace>
-      <AmOpsShell selector={selector} items={items} title={pageTitle} tools={titleTools} canvas={canvas}>
+      <AmOpsShell brand={<AmOpsBrandMark name={brandName} logoUrl={allMenus ? null : logoUrl} />} selector={selector} items={items} title={pageTitle} tools={titleTools} status={status} canvas={canvas}>
         <section className="site-account-page min-w-0" data-ops-content>
           {user && (activeSection === "orders" || activeSection === "kitchen") && (
             <OrderUpdateRefresh userId={user.id} menuSiteId={allMenus ? undefined : selectedSite?.menuSiteId} kitchen={activeSection === "kitchen"} />
@@ -162,4 +185,16 @@ export default async function StoreOperationsShell({
       </AmOpsShell>
     </SitePage>
   );
+}
+
+/** The menu's own logo (메뉴판 편집 › 기본 정보) for the bar's store mark; the site was already access-checked. */
+async function loadLogo(menuSiteId: string | undefined) {
+  if (!menuSiteId) return null;
+  try {
+    const result = await createAdminClient().from("menu_sites").select("logo_url").eq("id", menuSiteId).maybeSingle();
+    const url = result.data?.logo_url;
+    return typeof url === "string" && /^https?:\/\//.test(url) ? url : null;
+  } catch {
+    return null;
+  }
 }

@@ -5,6 +5,7 @@ import { normalizeOrderManagementId, OrderManagementInputError } from "@/lib/ord
 import { isOrderDashboardRuntimeEnabledForSite } from "@/lib/order-dashboard-runtime";
 import {
   buildSalesMonthSummary,
+  getKstDayWindow,
   getKstMonthWindow,
   type SalesMonthSummary,
   type SalesSummaryItemEvent,
@@ -111,7 +112,7 @@ async function loadPaidOrderItems({
 export async function getSalesSummaryDashboard(
   menuSiteIdValue: unknown,
   now = new Date(),
-  options: { includeItems?: boolean } = {},
+  options: { includeItems?: boolean; todayOnly?: boolean } = {},
 ): Promise<SalesSummaryPageData> {
   const menuSiteId = normalizeMenuSiteId(menuSiteIdValue);
   await requireMenuSitePermission(menuSiteId, "sales.read");
@@ -134,7 +135,9 @@ export async function getSalesSummaryDashboard(
     throw new SalesSummaryError("MENU_SITE_NOT_FOUND", "메뉴판을 찾을 수 없습니다.", 404);
   }
 
-  const window = getKstMonthWindow(now);
+  // todayOnly (store operations dashboard, refreshed every 15s): read only today's KST rows; `summary.today` is exact,
+  // the month figures then cover today alone and must not be shown.
+  const window = options.todayOnly ? getKstDayWindow(now) : getKstMonthWindow(now);
   const [createdRows, paidRows] = await Promise.all([
     collectPages<OrderRow>(async (from, to) => {
       const result = await supabase

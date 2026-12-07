@@ -104,3 +104,11 @@ test("이월 주문 결제는 이번 달 완료액에 포함하되 당월 접수
   assert.equal(summary.monthTotals.collectedAmount, 10000);
   assert.deepEqual(summary.receivedOrderPayments, { orderCount: 1, paidOrderCount: 0 });
 });
+
+test("오늘 매출 범위는 한국 시간 자정부터 다음 자정까지예요", () => {
+  // 2026-12-07 00:30 KST = 2026-12-06 15:30 UTC
+  assert.deepEqual(salesSummary.getKstDayWindow(new Date("2026-12-06T15:30:00.000Z")), {
+    startIso: "2026-12-06T15:00:00.000Z",
+    endIso: "2026-12-07T15:00:00.000Z",
+  });
+});
