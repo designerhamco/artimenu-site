@@ -5,7 +5,7 @@ import { resolvePermissionsForAccessRole, type MenuSitePermission } from "@/lib/
 import { STAFF_INVITATION_ROLE_LABELS } from "@/lib/staff-invitations";
 import { resolveStaffDisplayName } from "@/lib/staff-nickname";
 
-export type MenuSiteStaffPerson = { userId: string; name: string | null; email: string | null; roleLabel: string; permissions: ReadonlySet<MenuSitePermission> };
+export type MenuSiteStaffPerson = { userId: string; name: string | null; email: string | null; role: string; roleLabel: string; permissions: ReadonlySet<MenuSitePermission> };
 
 /** Active staff per menu site (oldest first) with their e-mail from the accepted invitation, the role label and the
  *  effective permissions. Appearance only: a failed read returns an empty map, so the avatar stack simply hides. */
@@ -35,6 +35,7 @@ export async function loadMenuSiteStaff(supabase: SupabaseClient<Database>, menu
       userId: row.user_id,
       name: resolveStaffDisplayName(memberNames.get(row.user_id), invitedNames.get(row.user_id)),
       email: emails.get(`${row.menu_site_id}:${row.user_id}`) ?? null,
+      role: row.role,
       roleLabel: (STAFF_INVITATION_ROLE_LABELS as Record<string, string>)[row.role] ?? "직원",
       permissions: resolvePermissionsForAccessRole(row.role, row.permission_overrides),
     });

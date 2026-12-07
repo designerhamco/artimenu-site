@@ -107,11 +107,17 @@ export const MENU_SITE_ORDER_READ_DEPENDENT_PERMISSIONS = [
   "order.cancel_unpaid",
 ] as const satisfies readonly MenuSitePermission[];
 
-/** Checklist labels a person has, in checklist order (staff hover card, 2026-12-07). */
-export function describeMenuSiteStaffPermissions(permissions: ReadonlySet<MenuSitePermission>): string[] {
-  return MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS
-    .filter(permission => permissions.has(permission))
-    .map(permission => MENU_SITE_STAFF_PERMISSION_LABELS[permission]);
+/**
+ * Staff hover card (2026-12-07): only what differs from the role's preset, e.g. "결제·주문 취소 빼고 · 매출 보기 더함".
+ * Null when the person has exactly the preset (the role name says it all).
+ */
+export function describeMenuSiteStaffPermissionChanges(role: unknown, permissions: ReadonlySet<MenuSitePermission>): string | null {
+  const preset = resolvePermissionsForAccessRole(role);
+  const label = (permission: MenuSiteStaffCustomizablePermission) => MENU_SITE_STAFF_PERMISSION_LABELS[permission];
+  const removed = MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS.filter(permission => preset.has(permission) && !permissions.has(permission)).map(label);
+  const added = MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS.filter(permission => !preset.has(permission) && permissions.has(permission)).map(label);
+  const parts = [removed.length ? `${removed.join(", ")} 빼고` : null, added.length ? `${added.join(", ")} 더함` : null].filter(Boolean);
+  return parts.length ? parts.join(" · ") : null;
 }
 
 export type MenuSitePermissionOverrides = {

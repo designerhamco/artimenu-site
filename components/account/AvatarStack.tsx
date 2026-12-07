@@ -9,14 +9,14 @@ export type AvatarStackPerson = {
   imageUrl?: string | null;
   owner?: boolean;
   roleLabel: string;
-  /** Checklist labels ("주문 보기", "조리 단계 변경"…); omitted for the owner, who can do everything. */
-  permissions?: readonly string[];
+  /** What differs from the role preset ("결제·주문 취소 빼고"); omitted when the role name says it all. */
+  changes?: string | null;
 };
 
 /**
  * Overlapped 28px profile circles (2026-12-07): at most `max`, then "+n". Hovering (mouse) or pressing (touch,
  * keyboard) opens a white card listing every person — avatar, name (owner-given nickname or e-mail), role · e-mail
- * and what they can do — with a link to staff management. Renders nothing without people.
+ * and, only when the owner changed it, what differs from the role — with a link to staff management. Renders nothing without people.
  */
 export default function AvatarStack({ people, label, href, max = 3 }: { people: readonly AvatarStackPerson[]; label: string; href?: string; max?: number }) {
   if (!people.length) return null;
@@ -39,7 +39,7 @@ export default function AvatarStack({ people, label, href, max = 3 }: { people: 
               <div className="site-people-text">
                 <b>{title}</b>
                 <span>{meta}</span>
-                <span className="site-people-can">{person.owner ? "모든 권한" : person.permissions?.length ? person.permissions.join(" · ") : "메뉴판 보기만"}</span>
+                {person.changes ? <span className="site-people-can">{person.changes}</span> : null}
               </div>
             </li>
           );

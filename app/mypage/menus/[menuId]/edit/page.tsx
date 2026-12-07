@@ -83,7 +83,7 @@ import {
 } from "@/lib/menu-editor-capabilities";
 import { isMenuEditorTabKey, pageSettingKeys, pageSettingLabels } from "@/lib/menu-editor";
 import { getPublicMenuUrl } from "@/lib/menu-url";
-import { describeMenuSiteStaffPermissions, hasMenuSitePermission, MenuSiteAccessError } from "@/lib/menu-site-permissions";
+import { describeMenuSiteStaffPermissionChanges, hasMenuSitePermission, MenuSiteAccessError } from "@/lib/menu-site-permissions";
 import {
   getTimeSaleBadgeBackgroundColorFromSettings,
   getTimeSaleBadgeTextColorFromSettings,
@@ -3192,7 +3192,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     { userId: user.id, email: user.email ?? null, imageUrl: getAccountAvatarUrl(user.id, user.user_metadata), owner: true, roleLabel: "사장",
       name: ["display_name", "full_name", "name", "nickname"].map(key => (user.user_metadata as Record<string, unknown> | undefined)?.[key]).find((value): value is string => typeof value === "string" && value.trim().length > 0)?.trim() ?? null },
     ...((await editorStaffPromise).get(menuId) ?? []).filter(person => person.permissions.has("menu.edit"))
-      .map(person => ({ userId: person.userId, name: person.name, email: person.email, roleLabel: person.roleLabel, permissions: describeMenuSiteStaffPermissions(person.permissions) })),
+      .map(person => ({ userId: person.userId, name: person.name, email: person.email, roleLabel: person.roleLabel, changes: describeMenuSiteStaffPermissionChanges(person.role, person.permissions) })),
   ] : [];
   const renewedShell = renewedEditorTab ? (
     <AmEditorShell
