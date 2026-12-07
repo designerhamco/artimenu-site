@@ -87,8 +87,10 @@ export async function captureMenuThumbnail({ menuSiteId, origin, vercelAuthCooki
         locale: "ko-KR",
         reducedMotion: "reduce",
       };
+      // Serverless Chromium runs with --single-process: closing a context shuts the whole browser down,
+      // so every context stays open until browser.close() below.
       const context = await browser.newContext(options);
-      try {
+      {
         if (vercelAuthCookie) {
           await context.addCookies([{ name: "_vercel_jwt", value: vercelAuthCookie, domain: host, path: "/", secure: true, httpOnly: true, sameSite: "Lax" }]);
         }
@@ -110,8 +112,6 @@ export async function captureMenuThumbnail({ menuSiteId, origin, vercelAuthCooki
         if (shot.name === "tablet") files.tablet = path;
         else if (shot.name === "phone") files.phone = path;
         else files.screens = [...(files.screens ?? []), path];
-      } finally {
-        await context.close();
       }
     }
 
