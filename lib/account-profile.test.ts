@@ -28,15 +28,19 @@ test("기본 프로필 색상은 계정별로 안정적이며 사진은 본인�
   assert.equal(getAccountAvatarUrl(userId, { profile_avatar_path: previousPath }, "https://storage.test/"), `https://storage.test/storage/v1/object/public/menu-images/${previousPath}`);
 });
 
-test("기본 프로필은 난색 팔레트를 사용하고 흰 이니셜과 AA 대비를 유지한다", () => {
-  assert.deepEqual(ACCOUNT_AVATAR_COLORS, ["orange", "terracotta", "rose", "amber", "coral", "wine"]);
+test("기본 프로필은 브랜드 주황부터 진한 유채색을 쓰고 흰 이니셜이 읽힌다", () => {
+  // 2026-12-07: brand orange first; no black/gray/pale fills. The initial is decorative (aria-hidden, the name is
+  // shown beside it), so brand orange keeps 3:1 and every other colour keeps AA 4.5:1.
+  assert.deepEqual(ACCOUNT_AVATAR_COLORS, ["orange", "blue", "green", "purple", "pink", "teal", "red"]);
+  const siteCss = readFileSync(new URL("../styles/site-design.css", import.meta.url), "utf8");
+  assert.match(siteCss, /\.site-profile-avatar \[data-slot="avatar-fallback"\] \{ background: var\(--profile-avatar-color\); color: #fff;/);
   const css = readFileSync(new URL("../styles/ui-system.css", import.meta.url), "utf8");
   for (const color of ACCOUNT_AVATAR_COLORS) {
     const hex = css.match(new RegExp(`--ui-profile-${color}:\\s*#([0-9a-f]{6})`))?.[1];
     assert.ok(hex, color);
     const rgb = hex.match(/../g)!.map(value => parseInt(value, 16) / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
     const luminance = .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
-    assert.ok(1.05 / (luminance + .05) >= 4.5, color);
+    assert.ok(1.05 / (luminance + .05) >= (color === "orange" ? 3 : 4.5), color);
   }
 });
 

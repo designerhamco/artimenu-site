@@ -100,6 +100,7 @@
 
 /* People rows and pick lists (직원 관리) */
 .am .am-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.am .am-who > .site-profile-avatar { width: 36px; height: 36px; }
 .am .am-avatar { display: inline-grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--am-line); color: var(--am-ink-3); font-size: 14px; font-weight: 600; text-transform: uppercase; }
 .am .am-only-narrow { display: none; }
 .am .am-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
