@@ -55,7 +55,7 @@ export default async function MenuQrManagementPage({ params }: { params: Promise
         {data ? <>
           <RepresentativeQrCard data={data} />
           {data.canManageTables ? (
-            <MenuTableQrManager published={data.menuSite.status === "published"} menuSiteId={data.menuSite.id} menuSlug={data.menuSite.slug} publicBaseUrl={data.publicBaseUrl} tables={data.tables} canConnectDevices={selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage")} />
+            <MenuTableQrManager menuName={data.menuSite.name} published={data.menuSite.status === "published"} menuSiteId={data.menuSite.id} menuSlug={data.menuSite.slug} publicBaseUrl={data.publicBaseUrl} tables={data.tables} canConnectDevices={selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage")} />
           ) : <AmOpsCard title="테이블별 QR"><p className="am-ops-empty">{data.tableQrUnavailableReason}</p></AmOpsCard>}
         </> : null}
       </div>

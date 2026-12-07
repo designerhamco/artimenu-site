@@ -15,7 +15,7 @@ import { X } from "@/app/components/ui/site-icon";
  * actions at the bottom right. Below 640px it becomes a bottom sheet with full-width actions.
  * The portal leaves the page's `.am` scope, so the overlay and the panel carry `.am` themselves.
  */
-export default function AmDialog({ open, onOpenChange, title, subtitle, onBack, size = "md", busy = false, children, footer, onCloseAutoFocus }: {
+export default function AmDialog({ open, onOpenChange, title, subtitle, onBack, size = "md", surface, busy = false, children, footer, onCloseAutoFocus }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
@@ -23,7 +23,9 @@ export default function AmDialog({ open, onOpenChange, title, subtitle, onBack, 
   subtitle?: ReactNode;
   /** Shows a back arrow before the title (second step inside the same dialog). */
   onBack?: () => void;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "wide";
+  /** "ops": a dialog opened inside store operations takes its rounded C values (ops.css), as the portal leaves the shell. */
+  surface?: "ops";
   /** While a request runs the dialog cannot be dismissed. */
   busy?: boolean;
   children: ReactNode;
@@ -34,8 +36,8 @@ export default function AmDialog({ open, onOpenChange, title, subtitle, onBack, 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={next => { if (!busy || next) onOpenChange(next); }}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="am am-dialog-overlay" />
-        <DialogPrimitive.Content className="am am-dialog" data-size={size} aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
+        <DialogPrimitive.Overlay className="am am-dialog-overlay" data-surface={surface} />
+        <DialogPrimitive.Content className="am am-dialog" data-size={size} data-surface={surface} aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
           <div className="am-dialog-head">
             {onBack ? <button type="button" className="am-dialog-icon" data-edge="start" aria-label="뒤로" disabled={busy} onClick={onBack}><ChevronLeft aria-hidden="true" /></button> : null}
             <div className="am-dialog-heading">
