@@ -1,0 +1,43 @@
+/* 내 메뉴판 카드 썸네일 (2026-12-07, 시안 A): 사진관 배경지 위에 세운 기기 안에 저장한 메뉴판 사진.
+   모든 길이는 썸네일 칸 너비(cqw) 기준이라 카드 크기가 바뀌어도 모양이 같다. */
+.am-mt { position: absolute; inset: 0; container-type: inline-size; overflow: hidden; }
+.am-mt-studio { position: absolute; inset: 0; background:
+  radial-gradient(70% 60% at 50% 38%, #fbfaf8 0, rgb(251 250 248 / 0) 70%),
+  linear-gradient(180deg, #f1f0ed 0, #efeeeb 64%, #e6e4e0 78%, #e9e7e3 100%); }
+.am-mt[data-kind="display"] .am-mt-studio { background:
+  radial-gradient(60% 70% at 50% 55%, #fbfaf8 0, rgb(251 250 248 / 0) 72%),
+  linear-gradient(180deg, #e7e5e1 0, #efeeeb 18%, #f2f1ee 100%); }
+.am-mt-ceiling { position: absolute; inset: 0 0 auto; height: 9%; background: linear-gradient(180deg, #d9d7d3, #e4e2de); box-shadow: 0 1px 0 rgb(0 0 0 / 6%); }
+
+.am-mt-dev { position: absolute; }
+.am-mt-drop { position: absolute; inset: 0; filter: drop-shadow(0 1.6cqw 2.2cqw rgb(0 0 0 / 18%)) drop-shadow(0 .3cqw .5cqw rgb(0 0 0 / 12%)); }
+.am-mt-shell { position: absolute; inset: 0; background: #1b1b1d; box-shadow: 0 0 0 .18cqw #c9cbce, 0 0 0 .3cqw #9da0a4, inset 0 0 0 .15cqw #3a3a3d; }
+.am-mt-screen { position: absolute; overflow: hidden; background: #000; }
+.site-menu-card-media .am-mt-screen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.am-mt-screen::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(118deg, rgb(255 255 255 / 16%) 0, rgb(255 255 255 / 5%) 32%, rgb(255 255 255 / 0) 33%); }
+.am-mt-floor { position: absolute; left: 6%; right: 6%; bottom: -7%; height: 9%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 28%), rgb(0 0 0 / 0)); filter: blur(.6cqw); }
+
+/* 태블릿 */
+.am-mt-tablet .am-mt-shell { border-radius: 2.6cqw; }
+.am-mt-tablet .am-mt-screen { inset: 4.4% 3.1%; border-radius: .9cqw; }
+.am-mt-cam { position: absolute; top: 1.6%; left: 50%; width: .7cqw; height: .7cqw; margin-left: -.35cqw; border-radius: 50%; background: #2c2f36; box-shadow: inset 0 0 0 .12cqw #111; }
+
+/* 휴대폰 */
+.am-mt-phone .am-mt-shell { border-radius: 4.2cqw; }
+.am-mt-phone .am-mt-screen { inset: 2.4% 4.6%; border-radius: 3.2cqw; }
+.am-mt-phone .am-mt-floor { left: 0; right: 0; bottom: -4%; height: 5%; }
+.am-mt-island { position: absolute; z-index: 1; top: 4.2%; left: 50%; width: 32%; height: 3.6%; transform: translateX(-50%); border-radius: 99px; background: #050505; }
+.am-mt-button { position: absolute; top: 22%; right: -.35cqw; width: .35cqw; height: 12%; border-radius: 0 .2cqw .2cqw 0; background: #a7aaae; }
+
+/* 천장형 TV */
+.am-mt-tv { top: 37%; width: 31%; aspect-ratio: 16 / 9; }
+.am-mt-tv .am-mt-shell { border-radius: .35cqw; box-shadow: 0 0 0 .12cqw #2a2a2c, inset 0 0 0 .1cqw #333; }
+.am-mt-tv .am-mt-screen { inset: 2.2% 1.3%; }
+.am-mt-wire { position: absolute; bottom: 100%; width: .18cqw; height: 40cqw; background: linear-gradient(#8d8f93, #b4b6b9); }
+.am-mt-wall-shadow { position: absolute; z-index: -1; inset: 6% -2% -10% 2%; background: rgb(0 0 0 / 16%); filter: blur(1.4cqw); }
+
+.am-mt[data-kind="basic"] .am-mt-tablet { left: 7%; top: 13%; width: 66%; aspect-ratio: 1.43; }
+.am-mt[data-kind="basic"] .am-mt-phone { left: 66%; top: 27%; width: 21%; aspect-ratio: .49; }
+.am-mt[data-kind="dining"] .am-mt-tablet { left: 15%; top: 12%; width: 70%; aspect-ratio: 1.56; }

@@ -21,6 +21,8 @@ import { MAX_MENU_POPUP_IMAGES, validateMenuPopupImage, type MenuPopupImage } fr
 import { randomUUID } from "node:crypto";
 import { getMenuPatternBands, isMenuPatternBandPath, isMenuPatternBandThickness, supportsMenuPatternBands } from "@/lib/menu-pattern-bands";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { markMenuThumbnailStale } from "@/lib/server/menu-thumbnail-stale";
 import { redirect } from "next/navigation";
 
 import { getLegacyBadgeTypeForLabel, MENU_BADGE_MAX_LENGTH, normalizeBadgeLabelForSave, normalizeMenuBadgeLabel } from "@/lib/menu-badges";
@@ -1109,6 +1111,8 @@ function redirectToMenuEditWithError(menuId: string, message: string): never {
 
 function revalidateMenuPaths(menuId: string, slug?: string) {
   revalidatePath("/mypage");
+  // 내 메뉴판 썸네일 (2026-12-07): every saved change makes the card picture due for a new capture.
+  after(() => markMenuThumbnailStale(menuId));
   revalidatePath(getEditPath(menuId));
 
   if (slug) {
