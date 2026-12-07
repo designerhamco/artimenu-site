@@ -54,3 +54,11 @@ test("store-ops C: 여러 건 한꺼번에 접수하기 accepts only orders stil
   assert.match(read("../app/mypage/menus/[menuId]/orders/OrderManagementList.tsx"), /선택한 \$\{toAccept\.length\}건 접수하기/);
   assert.match(read("../app/mypage/menus/[menuId]/orders/OrderTableWorkspace.tsx"), /stage === "before"/);
 });
+
+test("store-ops C: cancelling an order cancels its pickup number, with a safety net on every queue read", () => {
+  const orders = read("./server/order-management-service.ts");
+  assert.match(orders, /cancelPickupEntriesForOrders\(\{ menuSiteId, orderIds: \[orderId\], actorUserId: context\.actorUserId \}\)/);
+  const pickup = read("./server/pickup-queue-service.ts");
+  assert.match(pickup, /\.in\("order_id", orderIds\)\.in\("status", \["waiting", "ready"\]\)/);
+  assert.equal(pickup.match(/await cancelEntriesOfCancelledOrders\(menuSiteId\);/g)?.length, 2);
+});
