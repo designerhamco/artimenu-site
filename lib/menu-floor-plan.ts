@@ -25,7 +25,14 @@ export function floorRoomGrid(room: Pick<FloorRoom, "gridSize" | "gridRows"> | u
 }
 /** One cell is 160 × 140 (OpsSubC2 06), so a room's canvas keeps that shape for any column/row count. */
 export const FLOOR_CELL_ASPECT = 160 / 140;
-export function floorGridAspectRatio(grid: FloorGrid) { return grid.columns / grid.rows * FLOOR_CELL_ASPECT; }
+/** Order view cell sizes (renewal C step 3-3): 자세히 160×140, 간단히 120×88 px at the smallest; wider screens grow them. */
+export const FLOOR_ORDER_DENSITY = {
+  detail: { minWidthRem: 10, aspect: 160 / 140 },
+  compact: { minWidthRem: 7.5, aspect: 120 / 88 },
+} as const;
+export type FloorOrderDensity = keyof typeof FLOOR_ORDER_DENSITY;
+
+export function floorGridAspectRatio(grid: FloorGrid, cellAspect: number = FLOOR_CELL_ASPECT) { return grid.columns / grid.rows * cellAspect; }
 export type FloorPlacement = { pointId: string; roomId: string; x: number; y: number; width: number; height: number };
 /** `held` = the owner took it out of its cell on purpose (renewal C step 3-2): it waits in 아직 배치 안 한 것 instead of being auto-placed. */
 export type FloorMembership = { pointId: string; roomId: string; held?: true };

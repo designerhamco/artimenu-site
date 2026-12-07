@@ -240,6 +240,13 @@
 .am .am-ops-floor-savebar .am-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (max-width: 639px) { .am-ops-floor-savebar-tools { width: 100%; } .am-ops-floor-savebar-tools > .am-btn { flex: 1 1 auto; } }
 
+/* 자세히 / 간단히 (renewal C step 3-3, OpsSubC 01-2): 간단히 shows only name, elapsed time and state; everything else
+   opens from the cell. 보기필터 is locked while 간단히 is on. */
+.am-ops-shell [data-order-density="compact"] .site-floor-object[data-order-table-card] > .site-order-table-card-actions { display: none; }
+.am-ops-shell [data-order-density="compact"] .am-ops-ocard { gap: 4px; }
+.am-ops-shell [data-order-density="compact"] .am-ops-ocard-head > b { font-size: var(--ds-fs-17); }
+.am-ops-shell .am-ops-actions[data-disabled] { opacity: .5; }
+
 /* 접수하기 (renewal C step 2): a waiting customer order in the detail panel; the one orange-edged box to press. */
 .am .am-ops-accept { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2) var(--ds-sp-3); margin-top: var(--ds-sp-3); padding: var(--ds-sp-3); border-radius: var(--ds-radius); background: var(--ds-tint-accent); }
 .am .am-ops-accept > p { flex: 1 1 14rem; margin: 0; font-size: var(--ds-fs-13); line-height: 1.5; color: var(--ds-ink-2); }
