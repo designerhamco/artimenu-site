@@ -6,8 +6,13 @@ import {
   buildMenuSitePermissionOverridesForSelection,
   getPermissionsForAccessRole,
   hasMenuSitePermission,
+  expandMenuSiteStaffPermissionSelection,
+  MENU_SITE_ORDER_READ_DEPENDENT_PERMISSIONS,
   MENU_SITE_OWNER_ONLY_PERMISSIONS,
   MENU_SITE_PERMISSIONS,
+  MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS,
+  MENU_SITE_STAFF_PERMISSION_BUNDLES,
+  MENU_SITE_STAFF_PERMISSION_GROUPS,
   MenuSiteAccessError,
   normalizeMenuSitePermissionOverrides,
   resolvePermissionsForAccessRole,
@@ -37,6 +42,7 @@ const ROLE_EXPECTATIONS: Record<MenuSiteAccessRole, readonly MenuSitePermission[
     "table.manage",
     "order.read",
     "order.manage",
+    "kitchen.manage",
     "order.cancel_unpaid",
     "payment.manual",
     "call.manage",
@@ -48,11 +54,13 @@ const ROLE_EXPECTATIONS: Record<MenuSiteAccessRole, readonly MenuSitePermission[
     "menu.read",
     "order.read",
     "order.manage",
+    "kitchen.manage",
     "order.cancel_unpaid",
     "payment.manual",
     "call.manage",
     "pickup.manage",
   ],
+  kitchen_staff: ["menu.read", "order.read", "kitchen.manage"],
   viewer: ["menu.read"],
 };
 
@@ -192,21 +200,91 @@ test("effective checkbox selections become minimal allow and deny differences", 
     ),
     {
       allow: [],
-      deny: ["menu.publish", "table.manage", "pickup.manage"],
+      deny: [
+        "menu.publish",
+        "table.manage",
+        "order.read",
+        "order.manage",
+        "kitchen.manage",
+        "payment.manual",
+        "sales.read",
+        "pickup.manage",
+        "order.cancel_unpaid",
+      ],
     },
   );
 
+  // Order permissions are on the checklist now, so a new save replaces older hidden differences.
   assert.deepEqual(
     buildMenuSitePermissionOverridesForSelection(
       "viewer",
       { allow: ["sales.read"], deny: ["order.manage"] },
       ["call.manage"],
     ),
-    {
-      allow: ["sales.read", "call.manage"],
-      deny: ["order.manage"],
-    },
+    { allow: ["call.manage"], deny: [] },
   );
+});
+
+test("the checklist shows every permission a staff role can carry", () => {
+  const listed = new Set<MenuSitePermission>([
+    ...MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS,
+    ...Object.values(MENU_SITE_STAFF_PERMISSION_BUNDLES).flat(),
+    "menu.read",
+  ]);
+  for (const role of ["manager", "editor", "order_staff", "kitchen_staff", "viewer"] as const) {
+    for (const permission of getPermissionsForAccessRole(role)) {
+      assert.equal(listed.has(permission), true, `${role} ${permission}`);
+    }
+  }
+  assert.equal(MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS.length, 12);
+  assert.deepEqual(
+    MENU_SITE_STAFF_PERMISSION_GROUPS.flatMap(group => [...group.permissions]).sort(),
+    [...MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS].sort(),
+  );
+});
+
+test("kitchen staff cook without payments, cancellations, calls or pickup", () => {
+  const kitchen = context("kitchen_staff");
+  assert.equal(hasMenuSitePermission(kitchen, "order.read"), true);
+  assert.equal(hasMenuSitePermission(kitchen, "kitchen.manage"), true);
+  for (const permission of ["order.manage", "payment.manual", "order.cancel_unpaid", "call.manage", "pickup.manage", "sales.read"] as const) {
+    assert.equal(hasMenuSitePermission(kitchen, permission), false, permission);
+  }
+  assert.throws(() => assertMenuSitePermission(kitchen, "payment.manual"), MenuSiteAccessError);
+});
+
+test("existing order staff keep kitchen work and payments through the preset", () => {
+  const permissions = resolvePermissionsForAccessRole("order_staff", { allow: [], deny: [] });
+  for (const permission of ["kitchen.manage", "order.manage", "payment.manual", "order.cancel_unpaid"] as const) {
+    assert.equal(permissions.has(permission), true, permission);
+  }
+});
+
+test("결제·주문 취소 is one checkbox that saves both permissions", () => {
+  assert.deepEqual(
+    [...expandMenuSiteStaffPermissionSelection(["order.read", "payment.manual"])].sort(),
+    ["order.cancel_unpaid", "order.read", "payment.manual"],
+  );
+  assert.deepEqual(
+    buildMenuSitePermissionOverridesForSelection("kitchen_staff", { allow: [], deny: [] }, ["order.read", "kitchen.manage", "payment.manual"]),
+    { allow: ["payment.manual", "order.cancel_unpaid"], deny: [] },
+  );
+  assert.deepEqual(
+    buildMenuSitePermissionOverridesForSelection("order_staff", { allow: [], deny: [] }, ["order.read", "order.manage", "kitchen.manage", "call.manage", "pickup.manage"]),
+    { allow: [], deny: ["payment.manual", "order.cancel_unpaid"] },
+  );
+});
+
+test("order work without 주문 보기 is dropped when saving and when resolving (fail closed)", () => {
+  assert.deepEqual(
+    [...expandMenuSiteStaffPermissionSelection(["kitchen.manage", "payment.manual", "order.manage", "call.manage"])],
+    ["call.manage"],
+  );
+  const resolved = resolvePermissionsForAccessRole("order_staff", { allow: [], deny: ["order.read"] });
+  for (const permission of MENU_SITE_ORDER_READ_DEPENDENT_PERMISSIONS) {
+    assert.equal(resolved.has(permission), false, permission);
+  }
+  assert.equal(resolved.has("call.manage"), true);
 });
 
 test("inactive staff contexts cannot use otherwise granted permissions", () => {
@@ -219,6 +297,7 @@ test("menu editor actions follow the approved edit, publish, and AI role gates",
     manager: [true, true, true],
     editor: [true, false, true],
     order_staff: [false, false, false],
+    kitchen_staff: [false, false, false],
     viewer: [false, false, false],
   };
 

@@ -140,6 +140,8 @@ export type OrderDashboardPageData = {
   menuSite: { id: string; name: string };
   permissions: {
     canManage: boolean;
+    /** 조리 단계 변경 (kitchen.manage); missing means no. */
+    canManageKitchen?: boolean;
     canCancelUnpaid: boolean;
     canMarkManualPayment: boolean;
   };
@@ -381,6 +383,7 @@ export async function listOrderDashboard(
     menuSite: menuSiteResult.data,
     permissions: {
       canManage: hasMenuSitePermission(context, "order.manage"),
+      canManageKitchen: hasMenuSitePermission(context, "kitchen.manage"),
       canCancelUnpaid: hasMenuSitePermission(context, "order.cancel_unpaid"),
       canMarkManualPayment: hasMenuSitePermission(context, "payment.manual"),
     },
@@ -466,7 +469,7 @@ export async function listKitchenDashboard(menuSiteId: string) {
       })),
     }];
   });
-  return { orders, menuSiteName: data.menuSite.name, canManage: data.permissions.canManage };
+  return { orders, menuSiteName: data.menuSite.name, canManage: data.permissions.canManageKitchen === true };
 }
 
 export async function updateKitchenOrder(input: {
@@ -484,7 +487,8 @@ export async function updateKitchenOrder(input: {
     throw new OrderManagementError("INVALID_INPUT", "올바른 조리 작업을 선택해 주세요.", 400);
   }
   const orderIds = [...new Set(input.orderIds.map(normalizedId))];
-  const { context, supabase } = await requireMenuSiteWriteAccess(menuSiteId, "order.manage", "order_status_management");
+  // 조리 단계 변경 (2026-12-07): kitchen work has its own permission so a 주방 직원 can cook without payments.
+  const { context, supabase } = await requireMenuSiteWriteAccess(menuSiteId, "kitchen.manage", "kitchen_status_management");
   await assertDashboardEnabled(menuSiteId);
   const args = { p_menu_site_id: menuSiteId, p_actor_user_id: context.actorUserId, p_action: action };
   const { error } = orderIds.length === 1
