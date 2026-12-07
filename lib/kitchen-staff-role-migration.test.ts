@@ -5,7 +5,7 @@ import test from "node:test";
 import { MENU_SITE_DELEGABLE_PERMISSIONS, MENU_SITE_MEMBER_ROLES } from "./menu-site-permissions";
 
 const migration = readFileSync(
-  new URL("../supabase/migrations/20261207120000_add_kitchen_staff_role.sql", import.meta.url),
+  new URL("../supabase/migrations/20261207024658_add_kitchen_staff_role.sql", import.meta.url),
   "utf8",
 );
 const orderService = readFileSync(new URL("./server/order-management-service.ts", import.meta.url), "utf8");
