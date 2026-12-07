@@ -52,7 +52,8 @@ export default function StaffPermissionDialog({ membershipId, subject, role, eff
   const roleOptions: readonly string[] = (STAFF_SELECTABLE_ROLES as readonly string[]).includes(role) ? STAFF_SELECTABLE_ROLES : [...STAFF_SELECTABLE_ROLES, role];
   const preset = new Set(roleDefaults[role as MenuSiteMemberRole] ?? []);
   const handSet = ROLE_DECIDED.filter(permission => preset.has(permission) !== checked.has(permission));
-  const adjusted = MENU_SITE_STAFF_ADJUSTABLE_PERMISSIONS.filter(permission => preset.has(permission) !== shown.has(permission)).length;
+  // Counted against the saved role only; while another role is picked the boxes show that role's defaults.
+  const adjusted = roleChanged ? 0 : MENU_SITE_STAFF_ADJUSTABLE_PERMISSIONS.filter(permission => preset.has(permission) !== shown.has(permission)).length;
   // 결제·주문 취소 needs 주문 보기, which the role decides; the server drops it otherwise, so it is locked here.
   const canPay = shown.has("order.read");
 
