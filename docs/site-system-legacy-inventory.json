@@ -311,13 +311,6 @@
       "d3e6d74dd5df1b23"
     ]
   },
-  "app/support/chat/support-home.module.css": {
-    "control-css": [
-      "c6c9b28472f71125",
-      "b06cac7ca33fc61b",
-      "73b681eedf128d76"
-    ]
-  },
   "components/apply/apply-checkout.css": {
     "shared-token": [
       "c38978c39848c46b",

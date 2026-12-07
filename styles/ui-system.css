@@ -771,7 +771,7 @@ textarea.site-field,
   )):not(.menu-typography *):not(.menu-typography, .aube-table-root, .aube-table-root *, [data-template-artwork], [data-template-artwork] *):focus:not(:disabled) {
   border-color: var(--ui-focus);
   outline: 2px solid var(--ui-focus);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 
 .site-field:disabled,
@@ -1999,13 +1999,13 @@ svg.site-edit-icon {
 .site-input-group-action { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--ui-control-height-compact); min-height: var(--ui-control-height-compact); }
 .site-input-group-action > .site-button:not(:disabled):not([aria-disabled="true"]) { color: var(--ui-text-muted); }
 .site-input-group:has(.site-input-group-action) { padding-inline-end: var(--site-space-copy); }
-.site-input-group:focus-within:not(:has(input:disabled, input[readonly])):not(:has(button:focus-visible)) { border-color: var(--ui-focus); outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.site-input-group:focus-within:not(:has(input:disabled, input[readonly])):not(:has(button:focus-visible)) { border-color: var(--ui-focus); outline: 2px solid var(--ui-focus); outline-offset: -1px; }
 .site-input-group:has(input[readonly]) { background: var(--ui-surface-muted); color: var(--ui-text-muted); }
-.site-input-group:has(input[readonly]):focus-within:not(:has(button:focus-visible)) { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.site-input-group:has(input[readonly]):focus-within:not(:has(button:focus-visible)) { outline: 2px solid var(--ui-focus); outline-offset: -1px; }
 .site-input-group:has(input[aria-invalid="true"]):not(:has(input:disabled)) { border-color: var(--ui-danger); outline-color: var(--ui-danger); }
 .site-input-group:has(input:disabled) { border-color: var(--ui-border); background: var(--ui-disabled-surface); color: var(--ui-disabled-text); outline: none; cursor: not-allowed; }
 .site-input-group:has(input:disabled) .site-input-group-addon { color: inherit; }
-:is(input, textarea).site-field[readonly]:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+:is(input, textarea).site-field[readonly]:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -1px; }
 
 /* Radix and native choices share the compact16px visual geometry. */
 .site-checkbox, .site-radio { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--ui-choice-size); height: var(--ui-choice-size); padding: 0; border: 1px solid var(--ui-border-strong); background: var(--ui-surface); color: var(--ui-text); box-shadow: none; cursor: pointer; }

@@ -329,6 +329,9 @@ test("컴포넌트 밀도 조정은 사이트 탐색·페이지 제목·본문 �
         assert.equal(declaration.value, "var(--site-home-hero-title-size)");
       } else if (selector === '.site-marketing-page[data-marketing-page="home"]' && key === "section-title") {
         assert.equal(declaration.value, "var(--site-home-section-title-size)");
+      } else if (selector === '.site-marketing-page[data-marketing-page="home"]' && key === "body-lg") {
+        // 2026-12-07 (user): home reading copy is larger than the system body — 17px, 18px on PC.
+        assert.match(declaration.value, /^var\(--site-type-1[78]\)$/);
       } else {
         assert.equal(selector, ":root", `${key} must not inherit a compact control scope`);
       }

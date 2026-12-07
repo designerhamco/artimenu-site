@@ -400,7 +400,6 @@ body:has(.site-account-page[data-page-canvas="muted"]) { background-color: #f6f6
 .am.am-account > .am-segtabs { justify-self: start; }
 .am .am-search > input:focus, .am .am-search > input:focus-visible,
 .am .am-daterange > input:focus, .am .am-daterange > input:focus-visible { outline: 0 !important; box-shadow: none !important; }
-.am .am-search:focus-within, .am .am-daterange:focus-within { border-color: var(--am-ink); box-shadow: 0 0 0 1px var(--am-ink); }
 .am .am-pay-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
 .am .am-pay-guide { text-decoration: none; }
 .am .am-pay-guide > span { text-decoration: underline; text-underline-offset: 3px; }
