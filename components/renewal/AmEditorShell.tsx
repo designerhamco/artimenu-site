@@ -21,6 +21,8 @@ export type AmEditorShellProps = {
   qr: ShellAction;
   importMenu: ShellAction;
   credit?: ReactNode;
+  /** PC store bar: who can edit this menu (owner viewers only), shown as overlapped avatars before the actions. */
+  people?: ReactNode;
   notices?: ReactNode;
   steps: Array<{ label: string; href: string; active: boolean; disabledReason?: string }>;
   next?: { label: string; href: string };
@@ -116,6 +118,7 @@ export default function AmEditorShell(props: AmEditorShellProps) {
           <span className="am-storebar-addr"><span>{props.address}</span>{props.copyButton}</span>
         </div>
         <div className="am-storebar-actions">
+          {props.people}
           {props.credit && <span className="am-storebar-credit">{props.credit}</span>}
           {barButton(props.importMenu, "가져오기")}
           {barButton(props.qr, <><QrCode size={16} aria-hidden="true" />QR</>, { download: true, label: "QR 다운로드" })}

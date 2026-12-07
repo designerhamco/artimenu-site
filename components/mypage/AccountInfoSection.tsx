@@ -26,6 +26,8 @@ export type AccountInfoBusiness = {
 
 type AccountInfoSectionProps = {
   userId: string;
+  /** 사장 accounts keep the orange avatar. */
+  owner?: boolean;
   name: string;
   email: string | null;
   avatarUrl: string | null;
@@ -57,7 +59,7 @@ export default function AccountInfoSection(props: AccountInfoSectionProps) {
     <AmScope>
       <section id="account-info" className="am-card" aria-labelledby="account-login-title">
         <div className="am-acc-head"><AmSectionTitle id="account-login-title">로그인 정보</AmSectionTitle></div>
-        <ProfileImageEditor userId={props.userId} name={props.name} email={props.email} imageUrl={props.avatarUrl} />
+        <ProfileImageEditor userId={props.userId} name={props.name} email={props.email} imageUrl={props.avatarUrl} owner={props.owner} />
         <dl className="am-acc-rows">
           <Row label="로그인 이메일">{props.email ?? "이메일 정보 없음"}</Row>
           <Row label="가입 방식">

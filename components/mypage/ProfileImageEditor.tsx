@@ -14,7 +14,7 @@ import { ACCOUNT_PROFILE_UPDATED_EVENT, validateAccountAvatarFile } from "@/lib/
  * Profile photo row of 계정 정보 › 로그인 정보 (2026-12-04 renewal). Pick a photo (or 삭제, which brings back the coloured initial) to preview it,
  * then 저장 / 취소. Upload and removal use the same /api/account/avatar calls and validation as before.
  */
-export default function ProfileImageEditor({ userId, imageUrl, name, email }: { userId: string; imageUrl: string | null; name?: string | null; email?: string | null }) {
+export default function ProfileImageEditor({ userId, imageUrl, name, email, owner = true }: { userId: string; imageUrl: string | null; name?: string | null; email?: string | null; owner?: boolean }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const feedbackId = useId();
@@ -65,7 +65,7 @@ export default function ProfileImageEditor({ userId, imageUrl, name, email }: { 
   return (
     <form onSubmit={save} className="am-acc-profile" aria-busy={pending} aria-label="프로필 사진">
       <button type="button" className="am-acc-avatar" disabled={pending} aria-label={shownUrl ? "프로필 사진 변경" : "프로필 사진 선택"} onClick={() => input.current?.click()}>
-        <ProfileAvatar userId={userId} imageUrl={shownUrl} name={name} email={email} size="editor" />
+        <ProfileAvatar userId={userId} imageUrl={shownUrl} name={name} email={email} size="editor" owner={owner} />
         <span className="am-acc-avatar-badge" aria-hidden="true"><Camera /></span>
       </button>
       <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label="프로필 사진 파일" disabled={pending}

@@ -164,6 +164,9 @@ import { AmCard, AmField, AmInput, AmStatus, AmTextarea } from "@/components/ren
 import AmSwitchField from "@/components/renewal/AmSwitchField";
 import AmEditorHeader from "@/components/renewal/AmEditorHeader";
 import AmEditorShell from "@/components/renewal/AmEditorShell";
+import AvatarStack from "@/components/account/AvatarStack";
+import { getAccountAvatarUrl } from "@/lib/account-profile";
+import { loadMenuSiteStaff, type MenuSiteStaffPerson } from "@/lib/server/menu-site-people";
 import AmHeaderAutoHide from "@/components/renewal/AmHeaderAutoHide";
 import AmNoticeField from "@/components/renewal/AmNoticeField";
 import { getMenuNoticeVisibleKey, isMenuNoticeVisible } from "@/lib/menu-notices";
@@ -1194,6 +1197,10 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   }
 
   const supabase = createAdminClient();
+  // Store bar avatars (2026-12-07): owner viewers see who can edit this menu. Appearance only, never blocks the page.
+  const editorStaffPromise = accessContext.isOwner
+    ? loadMenuSiteStaff(supabase, [menuId]).catch(() => new Map<string, MenuSiteStaffPerson[]>())
+    : null;
 
   const primaryMenuSiteResult = await supabase
     .from("menu_sites")
@@ -3181,8 +3188,15 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   const renewedNextStep = renewedStepIndex >= 0 ? visibleEditorTabs.slice(renewedStepIndex + 1).find((item) => !item.disabledReason) : undefined;
   // The expanded step rail is remembered by AmRail in the "am_rail_open" cookie.
   const railOpen = renewedWideTab && (await cookies()).get("am_rail_open")?.value === "1";
+  const editorPeople = editorStaffPromise ? [
+    { userId: user.id, email: user.email ?? null, imageUrl: getAccountAvatarUrl(user.id, user.user_metadata), owner: true, roleLabel: "사장",
+      name: ["display_name", "full_name", "name", "nickname"].map(key => (user.user_metadata as Record<string, unknown> | undefined)?.[key]).find((value): value is string => typeof value === "string" && value.trim().length > 0)?.trim() ?? null },
+    ...((await editorStaffPromise).get(menuId) ?? []).filter(person => person.permissions.has("menu.edit"))
+      .map(person => ({ userId: person.userId, email: person.email, roleLabel: person.roleLabel })),
+  ] : [];
   const renewedShell = renewedEditorTab ? (
     <AmEditorShell
+      people={editorPeople.length > 1 ? <AvatarStack people={editorPeople} label="편집할 수 있는 사람" href="/mypage/staff" /> : undefined}
       name={site.name}
       status={{ label: headerStatusLabel, tone: headerStatusTone }}
       meta={`${isDisplayEditor ? "디스플레이" : isAubeTable ? "다이닝" : "베이직"} · ${templateDisplayName.replace(/^(디스플레이|다이닝|베이직)\s*\/\s*/, "")}${staffRoleLabel ? ` · 직원 · ${staffRoleLabel}` : ""}`}

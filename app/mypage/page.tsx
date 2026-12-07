@@ -1,4 +1,6 @@
 import { isActiveBusinessFreeTrial } from "@/lib/business-free-trial";
+import AvatarStack from "@/components/account/AvatarStack";
+import { loadMenuSiteStaff, type MenuSiteStaffPerson } from "@/lib/server/menu-site-people";
 import { getMenuPlanRenewalAmount } from "@/lib/menu-plan-pricing";
 import { Button } from "@/app/components/ui/button";
 import { ContentPanel } from "@/app/components/ui/content-panel";
@@ -1356,6 +1358,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
     notificationEventsResult,
     businessSubscriptionsForCardsResult,
     accountStaffMembershipsResult,
+    menuStaffBySiteId,
   ] = await Promise.all([
     shouldLoadMenuConnections
       ? runMypageQuery(
@@ -1445,6 +1448,9 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
             .neq("user_id", user.id),
         )
       : Promise.resolve(null),
+    shouldLoadAccountStaffCount && activeTab === "menus"
+      ? loadMenuSiteStaff(supabase, menuSiteIds).catch(() => new Map<string, MenuSiteStaffPerson[]>())
+      : Promise.resolve(new Map<string, MenuSiteStaffPerson[]>()),
   ]);
 
   const ownedMenuChoices = new Map(sites.flatMap(({ id, name, status }) => id ? [[
@@ -2515,13 +2521,19 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
     const connections = card.siteId ? menuConnectionsById.get(card.siteId) ?? [] : [];
     const meta = [card.service.label, getMenuConnectionSummary(card.siteId, connections)].filter(Boolean).join(" · ");
     const showAccessGuide = card.section === "active" && Boolean(card.accessChipLabel && card.primaryMessage);
+    const staffPeople = card.section === "active" && card.siteId
+      ? (menuStaffBySiteId.get(card.siteId) ?? []).map(person => ({ userId: person.userId, email: person.email, roleLabel: person.roleLabel }))
+      : [];
     return <MenuSummaryCard key={card.key} cardKey={card.key} name={card.title} meta={meta} lifecycle={card.section}
       thumbnail={<TemplateThumbnail template={card.template} design={card.design} />}
-      titleAction={card.siteId && menuConnectionsAvailable ? (
-        <MenuConnectionDialog menu={{ id: card.siteId, name: card.title }} connections={connections}
-          canConnect={card.canConnect}
-          sourceOptions={card.canConnect && !connections.length ? originalMenuOptions.filter(menu => menu.id !== card.siteId) : []} />
-      ) : undefined}
+      titleAction={(card.siteId && menuConnectionsAvailable) || staffPeople.length ? <>
+        {staffPeople.length ? <AvatarStack people={staffPeople} label="이 메뉴판의 직원" href="/mypage/staff" /> : null}
+        {card.siteId && menuConnectionsAvailable ? (
+          <MenuConnectionDialog menu={{ id: card.siteId, name: card.title }} connections={connections}
+            canConnect={card.canConnect}
+            sourceOptions={card.canConnect && !connections.length ? originalMenuOptions.filter(menu => menu.id !== card.siteId) : []} />
+        ) : null}
+      </> : undefined}
       chips={<>
         {card.section === "active" ? <Badge>{card.visibility ? MENU_CARD_VISIBILITY_LABELS[card.visibility] : "공개 상태 확인 필요"}</Badge> : null}
         {card.accessChipLabel ? <Badge>{card.accessChipLabel}</Badge> : null}
@@ -3107,6 +3119,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
             {activeTab === "account" ? (
               <AccountInfoSection
                 userId={user.id}
+                owner={!isStaffOnlyAccount}
                 name={businessProfile?.business_name || displayName}
                 email={user.email ?? null}
                 avatarUrl={getAccountAvatarUrl(user.id, user.user_metadata)}

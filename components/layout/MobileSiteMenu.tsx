@@ -36,7 +36,7 @@ export default function MobileSiteMenu({ pathname, activeSection = null, authent
     <div className={styles.drawerBody}>
       <section className={styles.drawerAccount} aria-label="계정 정보">
         {loading ? <LoadingState label="계정 확인 중입니다." inline /> : authenticated ? <>
-          <div className={styles.drawerAccountHeading}>{userId ? <Link href="/mypage?tab=account" onClick={close} className="site-profile-link" aria-label="프로필 · 회원정보 수정"><ProfileAvatar userId={userId} imageUrl={account?.avatarUrl} name={account?.name} email={account?.email} size="identity" /></Link> : null}<Link href="/mypage?tab=account" onClick={close} className={styles.drawerAccountLink}>
+          <div className={styles.drawerAccountHeading}>{userId ? <Link href="/mypage?tab=account" onClick={close} className="site-profile-link" aria-label="프로필 · 회원정보 수정"><ProfileAvatar userId={userId} imageUrl={account?.avatarUrl} name={account?.name} email={account?.email} size="identity" owner={account?.role !== "직원"} /></Link> : null}<Link href="/mypage?tab=account" onClick={close} className={styles.drawerAccountLink}>
             <div className={styles.drawerAccountName}>
             <span className="type-menu-title">{account?.name || "내 계정"}</span>
             {account?.role ? <span className="site-mypage-account-role">{account.role}</span> : null}
