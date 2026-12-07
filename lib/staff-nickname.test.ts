@@ -5,7 +5,7 @@ import test from "node:test";
 import { describeMenuSiteStaffPermissionChanges, resolvePermissionsForAccessRole } from "./menu-site-permissions";
 import { normalizeStaffNickname, resolveStaffDisplayName, StaffNicknameInputError } from "./staff-nickname";
 
-const migration = readFileSync(new URL("../supabase/migrations/20261207130000_add_staff_display_names.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../supabase/migrations/20261207033202_add_staff_display_names.sql", import.meta.url), "utf8");
 const service = readFileSync(new URL("./server/staff-nickname-service.ts", import.meta.url), "utf8");
 
 test("별명은 앞뒤·겹친 공백을 정리하고 비우면 없음, 20자 넘으면 거부한다", () => {
