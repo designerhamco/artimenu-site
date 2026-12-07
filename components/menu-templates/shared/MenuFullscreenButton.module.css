@@ -1,0 +1,53 @@
+/* Public menu 전체 화면 button (2026-12-08). */
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* Basic · Dining: one large black pill floating at the top centre, above the menu (it may cover it: the page is meant to
+   go fullscreen, and the button leaves then). Fixed colours so it reads on every menu palette. */
+.button[data-variant="floating"] {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 80;
+  gap: .5rem;
+  min-block-size: 3.5rem;
+  padding: 0 1.75rem 0 1.5rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #000;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 28%);
+  color: #fff;
+  font-family: var(--font-family-site-ui, system-ui, sans-serif);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: background-color .15s;
+}
+.button[data-variant="floating"]:hover { background: #333; }
+.button[data-variant="floating"] svg { inline-size: 1.375rem; block-size: 1.375rem; }
+
+/* Display: a white rounded box like the language trigger beside it (MenuViewerControls). */
+.button[data-variant="viewer"] {
+  min-inline-size: calc(var(--ui-control-height-md) + .5rem + 2px);
+  min-block-size: calc(var(--ui-control-height-md) + .5rem + 2px);
+  border: 1px solid var(--ui-border);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 10%), 0 1px 3px rgb(0 0 0 / 5%);
+  color: var(--ui-text);
+  transition: background-color var(--ui-transition);
+}
+.button[data-variant="viewer"]:hover { background: #f4f4f5; }
+.button[data-variant="viewer"]:focus-visible { outline-color: var(--ui-focus); }
+.button[data-variant="viewer"] svg { inline-size: 1.25rem; block-size: 1.25rem; }

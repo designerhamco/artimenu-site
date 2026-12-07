@@ -5,7 +5,7 @@ import AmScenePlayer, { sceneEase as ease, type SceneClock, type SceneTimeline }
 
 /**
  * 이용가이드 GUIDE 01·02 장면 (2026-12-07, user-approved draft): a drawn Chrome window plays the guide's steps —
- * ⋮ → 전체 화면, or ⋮ → − / + — over real REAL MATCHA captures. Zoom frames are the actual menu laid out at 90/100/110%
+ * the menu's own 전체 화면 button (2026-12-08), or ⋮ → − / + — over real REAL MATCHA captures. Zoom frames are the actual menu laid out at 90/100/110%
  * (the menu re-flows; 125% would change the column count, so it is not shown). Windows · Linux and Mac follow the
  * guide's computer switch. It plays only while on screen and starts paused on reduced motion. A video-style bar
  * (play/pause, a seek slider, time) sits at the bottom; while paused the scene is dimmed and pressing it plays again.
@@ -23,12 +23,37 @@ export type GuideSceneOs = "windows" | "mac";
 
 const SHOT_DIR = "/guides/chrome";
 const LABELS: Record<GuideSceneKind, string> = {
-  fullscreen: "크롬 오른쪽 위 더보기 버튼을 누르고 확대/축소 옆의 전체 화면 버튼을 눌러 메뉴판이 화면을 가득 채우는 장면",
+  fullscreen: "메뉴판 맨 위 가운데의 전체 화면으로 보기 버튼을 눌러 메뉴판이 화면을 가득 채우는 장면",
   zoom: "크롬 오른쪽 위 더보기 버튼을 누르고 확대/축소의 축소와 확대 버튼으로 메뉴판 배율을 90%, 100%, 110%로 바꾸는 장면",
-  "display-fullscreen": "크롬에서 디스플레이 메뉴판을 전체 화면으로 바꾼 뒤, 마우스를 움직여 아래에 나온 다음 버튼으로 1쪽에서 3쪽까지 넘기는 장면",
+  "display-fullscreen": "마우스를 화면 아래로 옮겨 나온 디스플레이 메뉴판의 전체 화면 버튼을 누른 뒤, 아래의 다음 버튼으로 1쪽에서 3쪽까지 넘기는 장면",
 };
 /** Where the menu's own 다음 button sits on the 1440×900 fullscreen display capture. */
 const DISPLAY_NEXT = { x: 793, y: 855 };
+/** The browser content area on the stage (left 0, width 1440) for each computer. */
+const CONTENT = { windows: { top: 81, height: 771 }, mac: { top: 102, height: 723 } };
+/** The menu's 전체 화면 button on the windowed captures (content coordinates). */
+const BASIC_FS = { x: 720, y: 44 };
+const DISPLAY_FS = { windows: { x: 1287, y: 726 }, mac: { x: 1287, y: 678 } };
+/** Magnifiers (2.2×) for buttons under the player bar: box on the stage, point = where the button sits inside it. */
+const LOUPE_ZOOM = 2.2;
+const LOUPE_BOX = { width: 572, height: 132 };
+
+type LoupeProps = { name: string; top: number; left: number; point: { x: number; y: number }; target: { x: number; y: number }; shotHeight: number; shots: readonly [key: string, src: string][] };
+/** An enlarged view of `target` (capture coordinates) with the cursor drawn on it. */
+function Loupe({ name, top, left, point, target, shotHeight, shots }: LoupeProps) {
+  return (
+    <div className="am-gs-loupe" data-gs={name} style={{ top, left }} aria-hidden="true">
+      <div className="am-gs-loupe-in" style={{ left: point.x - target.x * LOUPE_ZOOM, top: point.y - target.y * LOUPE_ZOOM, width: 1440 * LOUPE_ZOOM, height: shotHeight * LOUPE_ZOOM }}>
+        {shots.map(([key, src]) => (
+          // eslint-disable-next-line @next/next/no-img-element -- the same local captures, enlarged around the buttons
+          <img key={key} data-shot={key} src={`${src}.jpg`} alt="" loading="lazy" decoding="async" />
+        ))}
+      </div>
+      <div className="am-gs-loupe-ring" data-gs={`${name}-ring`} style={{ top: point.y, left: point.x }} />
+      <svg className="am-gs-loupe-cursor" style={{ top: point.y - 4, left: point.x - 4 }} width="33" height="45" viewBox="0 0 22 30" aria-hidden="true"><path d="M2 2v22l5.5-5.2 3.6 8.4 3.4-1.5-3.6-8.2H18z" fill="#fff" stroke="#000" strokeWidth="1.4" strokeLinejoin="round" /></svg>
+    </div>
+  );
+}
 
 type MenuItem = readonly [icon: keyof typeof ICONS, label: string, windows: string, mac: string] | "-" | "zoom";
 
@@ -229,7 +254,7 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
   const display = scene === "display-fullscreen";
   const site = display ? SITES.display : SITES.basic;
   const shots: Record<string, string> = display
-    ? { base: `/guides/display/${os}-1`, full: "/guides/display/full-1", p1: "/guides/display/full-1-hover", p2: "/guides/display/full-2-hover", p3: "/guides/display/full-3-hover", rest: "/guides/display/full-3" }
+    ? { base: `/guides/display/${os}-1`, "base-hover": `/guides/display/${os}-1-hover`, full: "/guides/display/full-1", p1: "/guides/display/full-1-hover", p2: "/guides/display/full-2-hover", p3: "/guides/display/full-3-hover", rest: "/guides/display/full-3" }
     : scene === "fullscreen"
       ? { base: `${SHOT_DIR}/${os}-100`, full: `${SHOT_DIR}/fullscreen` }
       : { base: `${SHOT_DIR}/${os}-100`, 90: `${SHOT_DIR}/${os}-90`, 110: `${SHOT_DIR}/${os}-110` };
@@ -242,6 +267,8 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
     const hint = stage.querySelector<HTMLElement>('[data-gs="hint"]');
     const loupe = stage.querySelector<HTMLElement>('[data-gs="loupe"]');
     const loupeRing = stage.querySelector<HTMLElement>('[data-gs="loupe-ring"]');
+    const fsLoupe = stage.querySelector<HTMLElement>('[data-gs="fs-loupe"]');
+    const fsLoupeRing = stage.querySelector<HTMLElement>('[data-gs="fs-loupe-ring"]');
     const on = (el: Element, value: boolean, attr = "data-on") => (value ? el.setAttribute(attr, "") : el.removeAttribute(attr));
 
     let pos: Point = { x: 760, y: 520 };
@@ -283,6 +310,7 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
       setZoom(100);
       on(cursor, false, "data-hidden"); setCursor({ x: 760, y: 520 });
       if (loupe) on(loupe, false);
+      if (fsLoupe) on(fsLoupe, false);
       void stage.offsetWidth;
       if (!skipping()) stage.removeAttribute("data-instant");
       on(fade, false);
@@ -313,40 +341,56 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
       on(fade, true);
       await wait(450);
     };
-    /** ⋮ → 전체 화면, then the F11 notice on Windows. */
-    const goFullscreen = async (hold: number) => {
+    /** The page went fullscreen: the browser frame slides away and Chrome shows its Esc notice. */
+    const enterFullscreen = async (shot: string, hold: number) => {
+      on(stage, true, "data-fs"); showShot(shot);
+      await wait(mac ? 650 : 500);
+      if (hint) on(hint, true);
+      await wait(hold);
+      if (hint) on(hint, false);
+    };
+    const ringClick = async (ring: HTMLElement | null) => {
+      if (ring && !skipping()) { ring.removeAttribute("data-go"); void ring.offsetWidth; ring.setAttribute("data-go", ""); }
+      await click();
+    };
+    /** Basic: the menu's own 전체 화면 button beside the language button. */
+    const playFullscreen = async () => {
       reset();
-      await openMenu();
-      const target = center(fsButton);
-      await move({ x: target.x - 60, y: target.y + 6 }, 900);
-      await move(target, 350);
-      on(fsButton, true);
-      await wait(450); await click(); await wait(80);
-      on(menu, false, "data-open"); on(kebab, false);
+      await wait(900);
+      const target = { x: BASIC_FS.x, y: CONTENT[os].top + BASIC_FS.y };
+      await move({ x: target.x + 60, y: target.y + 90 }, 1100);
+      await move(target, 400);
+      await wait(400); await click(); await wait(80);
       on(stage, true, "data-fs"); showShot("full");
       await wait(mac ? 650 : 500);
       if (hint) on(hint, true);
       await move({ x: 900, y: 600 }, 900);
-      await wait(hold);
+      await wait(1100);
       if (hint) on(hint, false);
-    };
-    const playFullscreen = async () => {
-      await goFullscreen(1800);
       await end();
     };
-    const pressNext = async () => {
-      if (loupeRing && !skipping()) { loupeRing.removeAttribute("data-go"); void loupeRing.offsetWidth; loupeRing.setAttribute("data-go", ""); }
-      await click();
-    };
-    /** Display: fullscreen first, then moving the mouse brings up the menu's own ‹ 이전 · n / 4 · 다음 › and 다음 turns the page. */
+    const pressNext = () => ringClick(loupeRing);
+    /**
+     * Display: moving the mouse to the bottom brings up the menu's buttons; its 전체 화면 button (shown in a magnifier,
+     * it sits under the player bar) makes the page fullscreen, then 다음 turns the pages.
+     */
     const playDisplay = async () => {
-      await goFullscreen(1200);
-      await wait(400);
-      await tickFor(900, raw => {
+      reset();
+      await wait(900);
+      const fs = { x: DISPLAY_FS[os].x, y: CONTENT[os].top + DISPLAY_FS[os].y };
+      const from = { ...pos };
+      await tickFor(1300, raw => {
         const t = ease(raw);
-        setCursor({ x: 900 + (DISPLAY_NEXT.x - 900) * t, y: 600 + (DISPLAY_NEXT.y - 600) * t });
+        setCursor({ x: from.x + (fs.x - from.x) * t, y: from.y + (fs.y - from.y) * t });
+        if (raw > 0.55) showShot("base-hover");
       });
-      showShot("p1");
+      if (fsLoupe) on(fsLoupe, true);
+      await wait(1100);
+      await ringClick(fsLoupeRing); await wait(250);
+      if (fsLoupe) on(fsLoupe, false);
+      await enterFullscreen("p1", 900);
+      await wait(300);
+      await move(DISPLAY_NEXT, 900);
       await wait(300);
       // The buttons sit at the screen's bottom edge, under the player bar: a magnifier shows them above it.
       if (loupe) on(loupe, true);
@@ -404,22 +448,19 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
       </div>
       {mac ? <MacChrome site={site} /> : <WindowsChrome site={site} />}
       <ChromeMenu mac={mac} />
-      {!mac && scene !== "zoom" ? <div className="am-gs-hint" data-gs="hint">전체 화면 모드를 종료하려면 <kbd>F11</kbd> 키를 누르세요</div> : null}
+      {scene !== "zoom" ? <div className="am-gs-hint" data-gs="hint">전체 화면 모드를 종료하려면 <kbd>Esc</kbd> 키를 누르세요</div> : null}
       <div className="am-gs-ripple" data-gs="ripple" />
       <div className="am-gs-cursor" data-gs="cursor">
         <svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><path d="M2 2v22l5.5-5.2 3.6 8.4 3.4-1.5-3.6-8.2H18z" fill="#fff" stroke="#000" strokeWidth="1.4" strokeLinejoin="round" /></svg>
       </div>
       {display ? (
-        <div className="am-gs-loupe" data-gs="loupe" aria-hidden="true">
-          <div className="am-gs-loupe-in">
-            {["p1", "p2", "p3"].map(key => (
-              // eslint-disable-next-line @next/next/no-img-element -- the same local captures, enlarged around the page buttons
-              <img key={key} data-shot={key} src={`${shots[key]}.jpg`} alt="" loading="lazy" decoding="async" />
-            ))}
-          </div>
-          <div className="am-gs-loupe-ring" data-gs="loupe-ring" />
-          <svg className="am-gs-loupe-cursor" width="33" height="45" viewBox="0 0 22 30" aria-hidden="true"><path d="M2 2v22l5.5-5.2 3.6 8.4 3.4-1.5-3.6-8.2H18z" fill="#fff" stroke="#000" strokeWidth="1.4" strokeLinejoin="round" /></svg>
-        </div>
+        <>
+          {/* 전체 화면 button at the bottom right of the windowed menu, then the page buttons of the fullscreen menu. */}
+          <Loupe name="fs-loupe" top={CONTENT[os].top + DISPLAY_FS[os].y - 250} left={1440 - LOUPE_BOX.width - 60} point={{ x: 360, y: 66 }}
+            target={DISPLAY_FS[os]} shotHeight={CONTENT[os].height} shots={[["base-hover", shots["base-hover"]]]} />
+          <Loupe name="loupe" top={560} left={434} point={{ x: 447, y: 66 }} target={DISPLAY_NEXT} shotHeight={900}
+            shots={(["p1", "p2", "p3"] as const).map(key => [key, shots[key]])} />
+        </>
       ) : null}
       <div className="am-gs-fade" data-gs="fade" />
     </AmScenePlayer>
