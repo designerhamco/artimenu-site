@@ -66,7 +66,7 @@ function Tile({ selected, onSelect, title, description, sketch, disabled }: {
 
 export default function DisplayPagePane({
   menuId, pageId, persisted, title, settings, onTitleChange, onSettingsChange, supportsPromotionPages, supportsLayoutTypes,
-  supportsSplitImageText, supportsPromotionText, canUseVideoUpload, typeError, qualityNotice, categories, onSelectCategory,
+  supportsSplitImageText, supportsPromotionText, canUseVideoUpload, otherPagesVideoCount = 0, typeError, qualityNotice, categories, onSelectCategory,
   onAddCategory, addCategoryDisabledReason, onBack, actions, pageLabel,
 }: {
   menuId: string;
@@ -81,6 +81,8 @@ export default function DisplayPagePane({
   supportsSplitImageText: boolean;
   supportsPromotionText: boolean;
   canUseVideoUpload: boolean;
+  /** 다른 페이지(저장 전 변경 포함)에 직접 올린 영상 수. */
+  otherPagesVideoCount?: number;
   typeError?: string;
   qualityNotice?: ReactNode;
   categories: Array<{ id: string; name: string; itemCount: number }>;
@@ -110,6 +112,10 @@ export default function DisplayPagePane({
     if (videoInputRef.current) videoInputRef.current.value = "";
     if (!persisted) {
       setVideo({ type: "error", message: "새 페이지는 먼저 저장한 뒤 동영상을 올릴 수 있어요." });
+      return;
+    }
+    if (!settings.promotion.videoPath && otherPagesVideoCount >= DISPLAY_VIDEO_UPLOAD_MAX_ACTIVE_FILES) {
+      setVideo({ type: "error", message: `직접 올린 동영상은 메뉴판당 최대 ${DISPLAY_VIDEO_UPLOAD_MAX_ACTIVE_FILES}개까지 쓸 수 있어요. 다른 페이지의 동영상을 빼거나 영상 링크를 써 주세요.` });
       return;
     }
     const invalid = getDisplayVideoValidationMessage(file);
