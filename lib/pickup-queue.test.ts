@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
+  isPickupAutoCompleteDue,
+  pickupWaitMinutes,
+  readPickupAutoCompleteMinutes,
   assertPickupQueueTransition,
   getPickupQueueNextStatus,
   normalizePickupQueueNumber,
@@ -68,4 +71,26 @@ test("주문 번호 = 대기번호 (4-2): 주문 연결 칸, 큰 주문 번호 �
   assert.match(service, /fulfillment !== "pickup"\) return;/);
   assert.match(service, /source: "order"/);
   assert.match(service, /status: "served"[\s\S]*\.eq\("status", "ready"\)/);
+});
+
+test("자동 픽업 완료 (4-3): 저장값 없으면 10분, 끔·5·10·15만, 부른 뒤 시간이 지나면 완료 대상", () => {
+  assert.equal(readPickupAutoCompleteMinutes({}), 10);
+  assert.equal(readPickupAutoCompleteMinutes({ pickup_queue: { autoCompleteMinutes: 0 } }), 0);
+  assert.equal(readPickupAutoCompleteMinutes({ pickup_queue: { autoCompleteMinutes: 15 } }), 15);
+  assert.equal(readPickupAutoCompleteMinutes({ pickup_queue: { autoCompleteMinutes: 7 } }), 10);
+  const called = "2026-12-07T10:00:00.000Z";
+  const at = (minutes: number) => Date.parse(called) + minutes * 60_000;
+  assert.equal(isPickupAutoCompleteDue(called, 10, at(9.9)), false);
+  assert.equal(isPickupAutoCompleteDue(called, 10, at(10)), true);
+  assert.equal(isPickupAutoCompleteDue(called, 0, at(60)), false, "끔이면 자동 완료 없음");
+  assert.equal(isPickupAutoCompleteDue(null, 10, at(60)), false);
+  assert.equal(pickupWaitMinutes(called, at(5.5)), 5);
+  assert.equal(pickupWaitMinutes(null, at(5)), 0);
+  const sql = readFileSync(new URL("../supabase/migrations/20261207150000_pickup_queue_auto_complete.sql", import.meta.url), "utf8");
+  assert.match(sql, /add column auto_completed boolean not null default false/);
+  assert.match(sql, /completed_by is null and auto_completed and status = 'completed'/);
+  const service = readFileSync(new URL("./server/pickup-queue-service.ts", import.meta.url), "utf8");
+  assert.match(service, /await autoCompleteCalledEntries\(menuSiteId, autoCompleteMinutes\)/);
+  assert.match(service, /await autoCompleteCalledEntries\(menuSiteId, readPickupAutoCompleteMinutes\(menuData\.menuSite\.settings\)\)/);
+  assert.match(service, /자동 픽업 완료 시간은 사장님만/);
 });

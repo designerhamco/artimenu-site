@@ -63,3 +63,29 @@ export function getPickupQueueNextStatus(status: unknown): Exclude<PickupQueueNe
 export function isPickupQueueVisibleStatus(status: unknown) {
   return status === "waiting" || status === "ready";
 }
+
+/** 자동 픽업 완료 (renewal C step 4-3): minutes after the last call; 0 = 끔. Missing = 10. */
+export const PICKUP_AUTO_COMPLETE_MINUTES = [0, 5, 10, 15] as const;
+export type PickupAutoCompleteMinutes = (typeof PICKUP_AUTO_COMPLETE_MINUTES)[number];
+export const PICKUP_AUTO_COMPLETE_DEFAULT: PickupAutoCompleteMinutes = 10;
+/** From this many minutes after the call a number shows "n분째 기다리는 중" and 다시 알리기 turns black. */
+export const PICKUP_LONG_WAIT_MINUTES = 5;
+
+export function readPickupAutoCompleteMinutes(settings: unknown): PickupAutoCompleteMinutes {
+  const root = settings && typeof settings === "object" && !Array.isArray(settings) ? settings as Record<string, unknown> : {};
+  const queue = root.pickup_queue && typeof root.pickup_queue === "object" && !Array.isArray(root.pickup_queue)
+    ? root.pickup_queue as Record<string, unknown> : {};
+  return PICKUP_AUTO_COMPLETE_MINUTES.find((minutes) => minutes === queue.autoCompleteMinutes) ?? PICKUP_AUTO_COMPLETE_DEFAULT;
+}
+
+/** Called numbers whose wait passed the setting: `readyAt` + minutes ≤ now. */
+export function isPickupAutoCompleteDue(readyAt: string | null, minutes: number, now: number) {
+  if (!readyAt || minutes <= 0) return false;
+  const called = Date.parse(readyAt);
+  return Number.isFinite(called) && now - called >= minutes * 60_000;
+}
+
+export function pickupWaitMinutes(readyAt: string | null, now: number) {
+  const called = readyAt ? Date.parse(readyAt) : Number.NaN;
+  return Number.isFinite(called) ? Math.max(0, Math.floor((now - called) / 60_000)) : 0;
+}

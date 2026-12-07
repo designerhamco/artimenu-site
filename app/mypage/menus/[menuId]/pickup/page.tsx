@@ -64,6 +64,8 @@ export default async function PickupQueuePage({ params }: { params: Promise<{ me
           entries={data.entries}
           pickupOrders={data.pickupOrders}
           cooking={data.cooking}
+          autoCompleteMinutes={data.autoCompleteMinutes}
+          canEditSettings={data.canEditSettings}
         />
       </div>
     </StoreOperationsShell>
