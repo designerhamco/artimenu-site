@@ -57,3 +57,12 @@ test("터치 기기에 PC F11이나 완전한 전체 화면을 약속하지 않�
       );
     }
 });
+
+test("display connection guide splits smart TV and 일반 모니터 steps", () => {
+  const connection = getGuideSections("display", "windows", "chrome")[0];
+  assert.equal(connection.id, "connection");
+  assert.deepEqual(connection.screens?.map(screen => [screen.id, screen.label]), [["tv", "스마트 TV"], ["monitor", "일반 모니터"]]);
+  assert.deepEqual(connection.steps, connection.screens?.[0].steps);
+  assert.match(String(connection.screens?.[1].steps[0]), /HDMI 단자에 TV 스틱/);
+  assert.match(connection.note ?? "", /디스플레이 신규 신청은 준비 중/);
+});
