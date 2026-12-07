@@ -266,6 +266,7 @@ export async function listPickupQueueDashboard(menuSiteIdValue: unknown): Promis
   assertRuntime(menuSiteId);
   const access = await requireMenuSitePermission(menuSiteId, "pickup.manage");
   const { pickupOrders, autoCompleteMinutes, ...menuSite } = await assertDisplayMenuSite(menuSiteId);
+  await cancelEntriesOfCancelledOrders(menuSiteId);
   await autoCompleteCalledEntries(menuSiteId, autoCompleteMinutes);
   const businessDate = getKstBusinessDate();
   const result = await pickupClient()
@@ -388,6 +389,7 @@ export async function getPublicPickupQueue(slug: string): Promise<PublicPickupQu
   if (!menuData || !isPickupQueueSite(menuData.menuSite.template_key)) return null;
   const menuSiteId = menuData.menuSite.id;
   if (!isPickupQueueRuntimeEnabledForSite(menuSiteId)) return null;
+  await cancelEntriesOfCancelledOrders(menuSiteId);
   await autoCompleteCalledEntries(menuSiteId, readPickupAutoCompleteMinutes(menuData.menuSite.settings));
   const businessDate = getKstBusinessDate();
   const result = await pickupClient()
@@ -541,6 +543,37 @@ export async function markPickupOrdersCalled({ menuSiteId, orderIds, actorUserId
     .update({ status: "ready", ready_at: now, ready_by: actorUserId, updated_by: actorUserId })
     .eq("menu_site_id", menuSiteId).eq("business_date", getKstBusinessDate()).eq("status", "waiting").in("order_id", orderIds);
   if (result.error) console.warn("[pickup-queue] auto call failed", { code: result.error.code });
+}
+
+// ── 주문 취소 → 대기번호 취소 (renewal C, after step 4-4) ─────────────────────────────────────────────
+
+/** A cancelled order's number leaves the board: its waiting or called entry becomes 취소 by the same person. */
+export async function cancelPickupEntriesForOrders({ menuSiteId, orderIds, actorUserId }: { menuSiteId: string; orderIds: string[]; actorUserId: string }) {
+  if (orderIds.length === 0) return;
+  const result = await pickupClient().from("menu_pickup_queue_entries")
+    .update({ status: "cancelled", cancelled_at: new Date().toISOString(), cancelled_by: actorUserId, updated_by: actorUserId })
+    .eq("menu_site_id", menuSiteId).in("order_id", orderIds).in("status", ["waiting", "ready"]);
+  if (result.error) console.warn("[pickup-queue] order cancel sync failed", { code: result.error.code });
+}
+
+/**
+ * Safety net on every queue read: an active number whose order is already cancelled (a failed sync, or a cancel made
+ * elsewhere) is cancelled too, recorded under the person who cancelled the order. Best effort.
+ */
+async function cancelEntriesOfCancelledOrders(menuSiteId: string) {
+  const active = await pickupClient().from("menu_pickup_queue_entries").select("order_id")
+    .eq("menu_site_id", menuSiteId).eq("business_date", getKstBusinessDate()).in("status", ["waiting", "ready"]).not("order_id", "is", null);
+  const orderIds = (active.data ?? []).flatMap((row) => row.order_id ? [row.order_id] : []);
+  if (active.error || orderIds.length === 0) return;
+  const cancelled = await createAdminClient().from("menu_customer_orders").select("id, status_updated_by")
+    .eq("menu_site_id", menuSiteId).eq("status", "cancelled").in("id", orderIds);
+  if (cancelled.error) return;
+  const byActor = new Map<string, string[]>();
+  for (const order of cancelled.data ?? []) {
+    if (!order.status_updated_by) continue;
+    byActor.set(order.status_updated_by, [...byActor.get(order.status_updated_by) ?? [], order.id]);
+  }
+  for (const [actorUserId, ids] of byActor) await cancelPickupEntriesForOrders({ menuSiteId, orderIds: ids, actorUserId });
 }
 
 // ── 자동 픽업 완료 · 다시 알리기 · 다시 부르기 (renewal C step 4-3) ─────────────────────────────────────
