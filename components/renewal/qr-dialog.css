@@ -9,7 +9,7 @@
 .am .am-qrd-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
 
 /* Room switch: one box split by lines, chosen room black (sheet 2). Scrolls sideways when the rooms do not fit. */
-.am .am-qrd-rooms { display: flex; max-width: 100%; overflow-x: auto; border: 1px solid var(--ds-line, #e2e2e2); border-radius: var(--ds-radius); scrollbar-width: none; }
+.am .am-qrd-rooms { display: flex; justify-self: start; max-width: 100%; overflow-x: auto; border: 1px solid var(--ds-line, #e2e2e2); border-radius: var(--ds-radius); scrollbar-width: none; }
 .am .am-qrd-rooms::-webkit-scrollbar { display: none; }
 .am .am-qrd-rooms > button { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border: 0; border-left: 1px solid var(--ds-line, #e2e2e2); background: #fff; color: var(--ds-ink-2, #333); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
 .am .am-qrd-rooms > button:first-child { border-left: 0; }
