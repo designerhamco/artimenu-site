@@ -20,10 +20,10 @@ function DailyBars({ days, todayDate }: { days: SalesMonthSummary["days"]; today
       const height = Math.round(day.collectedAmount / max * 100);
       const label = `${Number(day.date.slice(-2))}일`;
       const future = todayDate !== null && day.date > todayDate;
-      return <div key={day.date} className="am-ops-bar" data-today={day.date === todayDate ? "" : undefined} data-future={future ? "" : undefined}
+      return <div key={day.date} className="am-ops-day" data-today={day.date === todayDate ? "" : undefined} data-future={future ? "" : undefined}
         title={`${label} · ${formatSalesAmount(day.collectedAmount)} · 접수 ${count(day.orderCount)}건 · 결제 완료 ${count(day.paidOrderCount)}건`}>
-        {future ? <span /> : <span className="am-ops-bar-fill" style={{ height: `${height}%` }} />}
-        <span className="am-ops-bar-label">{Number(day.date.slice(-2))}</span>
+        {future ? <span /> : <span className="am-ops-day-fill" style={{ height: `${height}%` }} />}
+        <span className="am-ops-day-label">{Number(day.date.slice(-2))}</span>
       </div>;
     })}
   </div>;
