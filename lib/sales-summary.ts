@@ -89,6 +89,13 @@ export function getKstMonthWindow(now = new Date()) {
   };
 }
 
+/** Today in KST (00:00 to the next 00:00) as ISO bounds, for reading only today's orders. */
+export function getKstDayWindow(now = new Date()) {
+  const { year, month, day } = getKstParts(now);
+  const startMs = Date.UTC(year, month - 1, day) - KST_OFFSET_MS;
+  return { startIso: new Date(startMs).toISOString(), endIso: new Date(startMs + 24 * 60 * 60 * 1000).toISOString() };
+}
+
 export function buildSalesMonthSummary({
   now = new Date(),
   createdOrders,
