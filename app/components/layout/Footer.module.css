@@ -1,6 +1,8 @@
 /*
- * Shared footer (design standard ⑬, 2026-12-05): white, opened by one 1px black line across the screen, with
- * small muted copy. Only the content follows the site container.
+ * Shared footer (design standard ⑬-57, layout 2026-12-07): white, opened by one 1px black line across the screen.
+ * Four columns (identity 1.4 : 서비스 · 이용 안내 · 고객지원 1 each), one base row under a light line — business
+ * details at 12px on the left, legal links · family site · copyright on the right — and the large ArtiMenu
+ * wordmark cut off at the bottom edge. Only the content follows the site container.
  */
 .footer {
   --footer-surface: #ffffff;
@@ -15,37 +17,45 @@
 }
 
 .surface { position: relative; }
-.content { padding-block: 3.5rem 2rem; }
-.top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 2.3fr); align-items: start; gap: 3rem; }
-.identity { display: grid; min-width: 0; justify-items: start; align-content: start; gap: 1rem; }
-.brand { color: var(--footer-strong); font-size: var(--site-type-28); font-weight: 700; line-height: 1; letter-spacing: -.055em; }
-.identity p { color: var(--footer-muted); font-size: var(--type-nav-size); line-height: 1.6; word-break: keep-all; }
-.navigation { display: grid; min-width: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem; }
+.content { padding-block: 2.5rem 0; }
+.top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 3fr); align-items: start; gap: 2rem; padding-bottom: 2rem; }
+.identity { display: grid; min-width: 0; justify-items: start; align-content: start; gap: .75rem; }
+.brand { color: var(--footer-strong); font-size: var(--site-type-20); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; }
+.identity p { color: var(--footer-muted); font-size: var(--site-type-14); line-height: 1.6; word-break: keep-all; }
+.navigation { display: grid; min-width: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
 .mobileSections { display: none; }
-.group { display: grid; min-width: 0; align-content: start; gap: .75rem; }
-.group h2 { color: var(--footer-strong); font-size: var(--type-nav-size); font-weight: var(--font-weight-semibold); }
+.group { display: grid; min-width: 0; align-content: start; gap: .25rem; }
+.group h2 { color: var(--footer-strong); font-size: var(--site-type-13); font-weight: var(--font-weight-semibold); line-height: 1.5; }
 .group ul { display: grid; gap: 0; }
 .group li { min-width: 0; }
-.group li a { display: inline-flex; align-items: center; gap: .125rem; min-height: 2.125rem; color: var(--footer-ink); font-size: var(--type-nav-size); line-height: 1.5; overflow-wrap: anywhere; }
+.group li a { display: inline-flex; align-items: center; gap: .125rem; min-height: 2rem; color: var(--footer-muted); font-size: var(--type-nav-size); line-height: 1.5; overflow-wrap: anywhere; }
 .supportRow { display: flex; flex-wrap: wrap; gap: 0 1.125rem; }
 .supportRow a { white-space: nowrap; }
-.support li:first-child a { min-height: 2.5rem; color: var(--footer-strong); font-size: var(--site-type-20); font-weight: var(--font-weight-semibold); letter-spacing: -.01em; }
+.support li:first-child a { min-height: 2.25rem; color: var(--footer-strong); font-size: var(--site-type-17); font-weight: var(--font-weight-semibold); }
 .brand:hover, .group li a:hover, .business dd a:hover,
 .businessContact a:hover, .legal a:hover {
   color: var(--footer-ink);
   text-decoration: underline;
   text-underline-offset: .25em;
 }
-.desktopBusiness {
-  min-width: 0;
-  margin-top: 3rem;
-  padding-top: 1.5rem;
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--site-space-copy) var(--site-space-content);
+  padding-block: 1.25rem;
   border-top: 1px solid var(--footer-divider);
 }
-.business { display: grid; gap: var(--site-space-copy); color: var(--footer-muted); font-size: var(--type-body-sm-size); line-height: 1.6; }
-.business dl { display: flex; flex-wrap: wrap; gap: .25rem 0; font-size: var(--type-caption-size); }
-.business dl > div { display: inline-flex; align-items: baseline; gap: .375rem; min-width: 0; white-space: nowrap; }
-.business dl > div:not(:last-child)::after { content: ""; align-self: center; width: 1px; height: .625rem; margin-inline: .75rem; background: var(--footer-divider); }
+.desktopBusiness { flex: 1 1 32rem; min-width: 0; max-width: 46rem; }
+.business { display: grid; gap: var(--site-space-copy); color: var(--footer-muted); font-size: var(--type-body-sm-size); line-height: 1.8; }
+/* Two lines as on the sheet: 상호 · 대표 · 책임자 · 사업자등록번호, then 통신판매업 · 소재지. */
+.business dl { display: block; font-size: var(--site-type-12); }
+.business dl > div { display: inline; white-space: nowrap; }
+.business dt, .business dd { display: inline; }
+.business dt { margin-right: .375rem; }
+.business dl > div:not(:last-child)::after { content: " · "; white-space: pre; }
+.business dl > div:nth-child(4)::after { content: "\A"; }
 .business dt { font-weight: 500; }
 .business dd { min-width: 0; }
 .address { min-width: 0; }
@@ -55,16 +65,14 @@
 .businessContact a { display: inline-flex; align-items: center; max-inline-size: 100%; overflow-wrap: anywhere; }
 .bottom {
   display: flex;
-  flex-direction: column;
   flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--site-space-copy) var(--site-space-content);
-  margin-top: .875rem;
+  align-items: center;
+  gap: var(--site-space-copy) var(--site-space-block);
 }
 .copyright, .legal { color: var(--footer-muted); }
 .copyright { font-size: var(--type-caption-size); }
-.legal { display: flex; flex-wrap: wrap; gap: 0 var(--site-space-group); font-size: var(--type-body-sm-size); }
+.legal { display: flex; flex-wrap: wrap; gap: 0 var(--site-space-block); font-size: var(--type-body-sm-size); }
+.legal a { color: var(--footer-ink); }
 .legal a { display: inline-flex; align-items: center; min-height: var(--ui-control-height-compact); }
 .legal a[href="/privacy"] { color: var(--footer-ink); font-weight: var(--font-weight-semibold); }
 .utilities { display: flex; flex-wrap: wrap; align-items: center; gap: var(--site-space-copy) var(--site-space-block); }
@@ -83,16 +91,28 @@
 }
 .familyTrigger:is(:hover, [data-state="open"]) { color: var(--footer-ink); }
 .familyTrigger[data-state="open"] svg { transform: rotate(180deg); }
+/* The wordmark is decoration: Tenor Sans through the site face, cut off by the screen bottom (sheet ⑬-57). */
+.wordmark {
+  height: .62em;
+  overflow: hidden;
+  margin-top: .5rem;
+  color: var(--footer-strong);
+  font-family: var(--font-family-site-ui);
+  font-size: clamp(4.5rem, 11vw, 10rem);
+  font-weight: 400;
+  line-height: .78;
+  letter-spacing: -.04em;
+  white-space: nowrap;
+  user-select: none;
+}
 .footer :is(a, summary):focus-visible { outline: 2px solid var(--footer-ink); outline-offset: 3px; border-radius: var(--ui-radius-control-rounded); }
 .familyTrigger:focus-visible { outline: 2px solid var(--footer-ink); outline-offset: 3px; }
-@media (min-width: 1024px) {
-  .bottom { flex-direction: row; align-items: center; }
-}
 @media (max-width: 1023px) {
   .top { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
 }
 @media (max-width: 767px) {
-  .content { padding-block: 1.75rem 1.5rem; }
+  .content { padding-block: 1.75rem 0; }
+  .top { padding-bottom: 0; }
   .desktopNavigation, .desktopBusiness { display: none; }
   .mobileSections { display: grid; margin-top: 1.25rem; border-top: 1px solid var(--footer-divider); }
   .disclosure { min-width: 0; border-bottom: 1px solid var(--footer-divider); }
@@ -119,7 +139,9 @@
   .businessContact { display: grid; gap: 0; }
   .businessContact a { text-decoration: underline; text-underline-offset: .2em; }
   .business dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--site-space-copy); }
-  .business dl > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; white-space: normal; }
+  .business dl > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: .375rem; white-space: normal; }
+  .business dt, .business dd { display: block; margin: 0; }
   .business dl > div:not(:last-child)::after { display: none; }
-  .bottom { margin-top: var(--site-space-block); }
+  .base { margin-top: var(--site-space-block); padding-block: var(--site-space-copy); border-top: 0; }
+  .bottom { flex-direction: column; align-items: flex-start; }
 }
