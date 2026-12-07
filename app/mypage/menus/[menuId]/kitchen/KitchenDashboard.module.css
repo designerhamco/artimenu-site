@@ -1,4 +1,7 @@
-/* Renewal B (2026-12-06, OpsSubB frame 09): gray canvas, tool rows on it, the board in one white card. */
+/*
+ * Renewal C (2026-12-07, OpsSubC2 section 04): the board sits on the gray screen; each stage is a column with a
+ * coloured underline under its name and white rounded order cards. The list view stays one white rounded card.
+ */
 .workspace {
   display: grid;
   gap: var(--ds-sp-3);
@@ -7,8 +10,11 @@
 
 .board, .listView {
   min-width: 0;
-  border: var(--ds-border);
-  border-radius: var(--ds-radius);
+}
+
+.listView {
+  overflow: hidden;
+  border-radius: var(--am-ops-card-radius, 14px);
   background: var(--ds-bg);
 }
 
@@ -52,8 +58,8 @@
   align-items: center;
   gap: var(--ds-sp-2);
   min-height: var(--ds-h-lg);
-  padding: 0 var(--ds-sp-4);
-  border-bottom: var(--ds-border);
+  padding: 0 var(--ds-sp-1);
+  border-bottom: 3px solid var(--stage-ink);
 }
 
 .columnHeader > button {
@@ -81,19 +87,19 @@
   background: var(--stage-ink);
 }
 
-:is(.column, .stageName)[data-stage="before"] { --stage-ink: var(--ds-accent); }
+:is(.column, .stageName)[data-stage="before"] { --stage-ink: #8c8c8c; }
 :is(.column, .stageName)[data-stage="cooking"] { --stage-ink: var(--ds-tint-info-ink); }
 :is(.column, .stageName)[data-stage="ready"] { --stage-ink: var(--ds-tint-success-ink); }
 
 .column[data-drop-target="true"] .orderArea {
+  border-radius: var(--am-ops-card-radius, 14px);
   background: var(--ds-tint-info);
 }
 
 .orderArea {
   container-type: inline-size;
   min-width: 0;
-  padding: var(--ds-sp-3);
-  background: var(--ds-bg-2);
+  padding: var(--ds-sp-3) 0;
 }
 
 .orderGrid {
@@ -121,9 +127,11 @@
 }
 
 .progress {
+  align-self: start;
   min-width: 0;
+  margin: var(--ds-sp-3) 0;
   padding: var(--ds-sp-4);
-  border-left: var(--ds-border);
+  border-radius: var(--am-ops-card-radius, 14px);
   background: var(--ds-bg);
 }
 
@@ -168,6 +176,7 @@
 
   .board {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--ds-sp-4);
   }
 
   .board[data-stage-count="2"] {
@@ -196,12 +205,9 @@
     grid-template-rows: subgrid;
   }
 
-  .column + .column {
-    border-inline-start: var(--ds-border);
-  }
-
   .columnBody[data-progress="true"] {
     grid-template-columns: minmax(0, 1fr) minmax(8.75rem, 38%);
+    column-gap: var(--ds-sp-3);
   }
 
   /* Two cards side by side only when each card keeps about 15rem (number, table and elapsed on one line). */
