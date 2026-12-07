@@ -610,6 +610,31 @@ export async function transitionOrderStatus({
   return assertUpdated(data);
 }
 
+/**
+ * 여러 건 한꺼번에 접수하기 (renewal C, after step 2): every chosen order still 접수 전 (`received`) becomes 조리 전
+ * (`accepted`) in one update; orders that moved on meanwhile are skipped. Same permission as one 접수하기.
+ */
+export async function acceptWaitingOrders({ menuSiteId: menuSiteIdValue, orderIds: orderIdValues }: { menuSiteId: unknown; orderIds: unknown[] }) {
+  const menuSiteId = normalizedId(menuSiteIdValue);
+  const orderIds = [...new Set(orderIdValues.map(normalizedId))];
+  if (orderIds.length === 0 || orderIds.length > 100) {
+    throw new OrderManagementError("INVALID_INPUT", "접수할 주문을 1~100건 골라 주세요.", 400);
+  }
+  const { context, supabase } = await requireMenuSiteWriteAccess(menuSiteId, "order.manage", "order_status_management");
+  await assertDashboardEnabled(menuSiteId);
+  const { data, error } = await supabase
+    .from("menu_customer_orders")
+    .update({ status: "accepted", status_updated_by: context.actorUserId, accepted_at: new Date().toISOString() })
+    .eq("menu_site_id", menuSiteId)
+    .in("id", orderIds)
+    .eq("status", "received")
+    .select("id");
+  if (error) mapUpdateError(error);
+  const accepted = data?.length ?? 0;
+  if (accepted === 0) throw new OrderManagementError("ORDER_CONFLICT", "접수할 주문이 없어요. 이미 접수됐는지 확인해 주세요.", 409);
+  return { accepted, skipped: orderIds.length - accepted };
+}
+
 export async function cancelUnpaidOrder({
   menuSiteId: menuSiteIdValue,
   orderId: orderIdValue,
