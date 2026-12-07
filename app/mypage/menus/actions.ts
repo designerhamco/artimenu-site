@@ -34,7 +34,9 @@ import {
 } from "@/lib/display-page-settings";
 import {
   DISPLAY_VIDEO_UPLOAD_MAX_ACTIVE_FILES,
+  DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB,
   getDisplayVideoFolder,
+  getNewDisplayVideoFileProblem,
   getOrphanDisplayVideoPaths,
   getUploadedDisplayVideoPaths,
   isDisplayVideoCountAllowed,
@@ -8030,6 +8032,39 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
 
     if (!isDisplayVideoCountAllowed(nextVideoCount, previousVideoCount)) {
       redirectToMenuEditWithError(menuId, `직접 올린 동영상은 메뉴판당 최대 ${DISPLAY_VIDEO_UPLOAD_MAX_ACTIVE_FILES}개까지 쓸 수 있어요. 다른 페이지의 동영상을 빼거나 영상 링크로 바꿔 주세요.`);
+    }
+
+    // 영상은 브라우저가 저장소로 바로 올리므로, 새로 쓰는 파일의 실제 크기·형식을 저장 전에 확인한다.
+    const previousVideoPaths = getUploadedDisplayVideoPaths(existingDisplaySettingsByPageId.values());
+    const newVideoPaths = Array.from(getUploadedDisplayVideoPaths(settingsAfterSave.values())).filter(
+      (path) => !previousVideoPaths.has(path)
+    );
+
+    if (newVideoPaths.length > 0) {
+      const folder = getDisplayVideoFolder(menuId);
+      const { data: storedVideoFiles, error: storedVideoFilesError } = await supabase.storage
+        .from(MENU_VIDEOS_BUCKET)
+        .list(folder, { limit: 100 });
+
+      if (storedVideoFilesError) {
+        redirectToMenuEditWithError(menuId, `올린 동영상을 확인하지 못했습니다: ${storedVideoFilesError.message}`);
+      }
+
+      const problem = getNewDisplayVideoFileProblem({ folder, newPaths: newVideoPaths, files: storedVideoFiles ?? [] });
+
+      if (problem) {
+        if (problem.reason === "too_large" || problem.reason === "not_mp4") {
+          await removeMenuVideoPath(supabase, menuId, problem.path);
+        }
+        redirectToMenuEditWithError(
+          menuId,
+          problem.reason === "too_large"
+            ? `동영상 파일은 최대 ${DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB}MB까지 쓸 수 있어요. 더 작은 파일로 다시 올려 주세요.`
+            : problem.reason === "not_mp4"
+              ? "MP4 동영상만 쓸 수 있어요. 다시 올려 주세요."
+              : "올린 동영상을 찾지 못했어요. 동영상을 다시 올린 뒤 저장해 주세요."
+        );
+      }
     }
   }
 

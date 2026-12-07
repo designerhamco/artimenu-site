@@ -16,6 +16,7 @@ export const runtime = "nodejs";
 const BUCKET = "menu-videos";
 const MEGABYTE = 1024 * 1024;
 const MAX_FILE_SIZE_BYTES = DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB * MEGABYTE;
+const CACHE_CONTROL_SECONDS = "31536000";
 
 type MenuPageRow = {
   id: string;
@@ -60,11 +61,7 @@ function getStorageUploadClientMessage(error: unknown) {
   return "동영상 업로드 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.";
 }
 
-function getString(value: FormDataEntryValue | null) {
-  return typeof value === "string" ? value.trim() : "";
-}
-
-function isAcceptedMp4File(file: File) {
+function isAcceptedMp4File(file: { name: string; type: string }) {
   const filename = file.name.trim().toLowerCase();
   return (DISPLAY_VIDEO_UPLOAD_ACCEPTED_MIME_TYPES as readonly string[]).includes(file.type) && filename.endsWith(".mp4");
 }
@@ -93,11 +90,17 @@ function getStoredUploadPathForPage(page: MenuPageRow) {
   return settings.promotion.videoSource === "upload" || settings.promotion.videoPath ? settings.promotion.videoPath : null;
 }
 
+/**
+ * 업로드 허가만 한다. 파일은 브라우저가 받은 일회용 주소로 저장소에 바로 올린다
+ * (Vercel 함수의 요청 크기 한도 4.5MB를 피하기 위해서). 실제 크기·형식은 저장 때 다시 확인한다.
+ */
 export async function POST(request: Request) {
-  const formData = await request.formData();
-  const file = formData.get("file");
-  const menuId = getString(formData.get("menuId"));
-  const pageId = getString(formData.get("pageId"));
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const menuId = typeof body?.menuId === "string" ? body.menuId.trim() : "";
+  const pageId = typeof body?.pageId === "string" ? body.pageId.trim() : "";
+  const fileName = typeof body?.fileName === "string" ? body.fileName.trim() : "";
+  const contentType = typeof body?.contentType === "string" ? body.contentType : "";
+  const size = typeof body?.size === "number" && Number.isFinite(body.size) ? body.size : -1;
 
   if (!menuId) {
     return jsonError("menuId가 없습니다.");
@@ -107,15 +110,15 @@ export async function POST(request: Request) {
     return jsonError("pageId가 없습니다.");
   }
 
-  if (!(file instanceof File)) {
+  if (!fileName || size <= 0) {
     return jsonError("업로드할 파일이 없습니다.");
   }
 
-  if (!isAcceptedMp4File(file)) {
+  if (!isAcceptedMp4File({ name: fileName, type: contentType })) {
     return jsonError("MP4 파일만 업로드할 수 있습니다.");
   }
 
-  if (file.size > MAX_FILE_SIZE_BYTES) {
+  if (size > MAX_FILE_SIZE_BYTES) {
     return jsonError(`동영상 파일은 최대 ${DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB}MB까지 업로드할 수 있습니다.`, 413);
   }
 
@@ -199,24 +202,17 @@ export async function POST(request: Request) {
   }
 
   const path = getVideoPath(menuId, pageId);
-  const bytes = await file.arrayBuffer();
   const adminSupabase: ReturnType<typeof createAdminClient> = supabase;
 
-  const { error: uploadError } = await adminSupabase.storage.from(BUCKET).upload(path, bytes, {
-    cacheControl: "31536000",
-    contentType: file.type,
-    upsert: false,
-  });
+  const { data: signed, error: signError } = await adminSupabase.storage.from(BUCKET).createSignedUploadUrl(path);
 
-  if (uploadError) {
-    console.error("[menu-videos] Storage upload failed", {
-      message: uploadError.message,
+  if (signError || !signed?.token) {
+    console.error("[menu-videos] Signed upload URL failed", {
+      message: signError?.message,
       bucket: BUCKET,
       path,
-      contentType: file.type,
-      size: file.size,
     });
-    return jsonError(getStorageUploadClientMessage(uploadError), 500);
+    return jsonError(getStorageUploadClientMessage(signError), 500);
   }
 
   const {
@@ -225,9 +221,10 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     ok: true,
+    bucket: BUCKET,
     path,
+    token: signed.token,
     publicUrl,
-    size: file.size,
-    contentType: file.type,
+    cacheControl: CACHE_CONTROL_SECONDS,
   });
 }

@@ -7,6 +7,7 @@ import {
   DISPLAY_VIDEO_UPLOAD_RECOMMENDED_DURATION,
   DISPLAY_VIDEO_UPLOAD_RECOMMENDED_FILE_SIZE_MB,
   DISPLAY_VIDEO_ORPHAN_GRACE_MS,
+  getNewDisplayVideoFileProblem,
   getOrphanDisplayVideoPaths,
   getUploadedDisplayVideoPaths,
   isDisplayVideoCountAllowed,
@@ -85,4 +86,23 @@ test("쓰이지 않는 영상 파일은 하루가 지난 것만 정리 대상이
     ],
   });
   assert.deepEqual(result, [`${folder}/old.mp4`]);
+});
+
+test("새로 쓰는 영상 파일은 이 메뉴판 폴더에 있고 MP4·최대 크기 안이어야 한다", () => {
+  const folder = "menu-sites/m/draft/display-videos";
+  const max = DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB * 1024 * 1024;
+  const files = [
+    { name: "ok.mp4", metadata: { size: max, mimetype: "video/mp4" } },
+    { name: "big.mp4", metadata: { size: max + 1, mimetype: "video/mp4" } },
+    { name: "mov.mp4", metadata: { size: 1000, mimetype: "video/quicktime" } },
+    { name: "nometa.mp4", metadata: null },
+  ];
+  const check = (path: string) => getNewDisplayVideoFileProblem({ folder, newPaths: [path], files })?.reason ?? null;
+
+  assert.equal(check(`${folder}/ok.mp4`), null);
+  assert.equal(check(`${folder}/big.mp4`), "too_large");
+  assert.equal(check(`${folder}/mov.mp4`), "not_mp4");
+  assert.equal(check(`${folder}/nometa.mp4`), "too_large");
+  assert.equal(check(`${folder}/gone.mp4`), "missing");
+  assert.equal(check("menu-sites/other/draft/display-videos/x.mp4"), "foreign");
 });
