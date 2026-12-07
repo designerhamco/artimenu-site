@@ -267,6 +267,7 @@ export default function AmGuideScene({ scene, os }: { scene: GuideSceneKind; os:
         clock = skipTo;
         skipTo = -1;
         step?.(elapsed / ms);
+        void stage.offsetWidth; // apply the replayed state before transitions come back
         stage.removeAttribute("data-instant");
         showClock();
       }
