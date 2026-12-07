@@ -8,6 +8,7 @@ import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import { MypageAccountCard, MypageNavigation, MypageSignOut } from "@/components/mypage/MypageSidebar";
 import { getAccountAvatarUrl } from "@/lib/account-profile";
+import ProfileAvatar from "@/components/account/ProfileAvatar";
 import { getAiCreditBalanceForUser } from "@/lib/server/ai-credits-service";
 import { isDeletedAccountStatus } from "@/lib/account-status";
 import { isStaffManagementAvailable } from "@/lib/product-focus-policy";
@@ -247,7 +248,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
                   <article key={membership.id} className="am-rows-item" data-continued={index > 0 || undefined}>
                     {index === 0 ? (
                       <div className="am-who" data-cell="wide">
-                        <span className="am-avatar" aria-hidden="true">{staffName.slice(0, 1)}</span>
+                        <ProfileAvatar userId={membership.user_id} email={email} name={email ? null : "직원"} />
                         <div className="am-two"><b>{staffName}</b>{grouped ? <span>{STAFF_MENU_COUNT(group.memberships.length)}</span> : <span className="am-only-narrow">{menuName}</span>}</div>
                       </div>
                     ) : <span data-cell="hide-narrow" aria-hidden="true" />}

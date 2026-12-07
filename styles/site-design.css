@@ -1380,14 +1380,15 @@ html[data-home-service-cover]::view-transition-new(root) {
   --profile-avatar-color: var(--ui-profile-orange);
 }
 .site-profile-avatar[data-color="orange"] { --profile-avatar-color: var(--ui-profile-orange); }
-.site-profile-avatar[data-color="terracotta"] { --profile-avatar-color: var(--ui-profile-terracotta); }
-.site-profile-avatar[data-color="rose"] { --profile-avatar-color: var(--ui-profile-rose); }
-.site-profile-avatar[data-color="amber"] { --profile-avatar-color: var(--ui-profile-amber); }
-.site-profile-avatar[data-color="coral"] { --profile-avatar-color: var(--ui-profile-coral); }
-.site-profile-avatar[data-color="wine"] { --profile-avatar-color: var(--ui-profile-wine); }
+.site-profile-avatar[data-color="blue"] { --profile-avatar-color: var(--ui-profile-blue); }
+.site-profile-avatar[data-color="green"] { --profile-avatar-color: var(--ui-profile-green); }
+.site-profile-avatar[data-color="purple"] { --profile-avatar-color: var(--ui-profile-purple); }
+.site-profile-avatar[data-color="pink"] { --profile-avatar-color: var(--ui-profile-pink); }
+.site-profile-avatar[data-color="teal"] { --profile-avatar-color: var(--ui-profile-teal); }
+.site-profile-avatar[data-color="red"] { --profile-avatar-color: var(--ui-profile-red); }
 .site-profile-avatar[data-size="identity"] { width: var(--ui-control-height-header); height: var(--ui-control-height-header); }
 .site-profile-avatar[data-size="editor"] { width: 5rem; height: 5rem; }
-.site-profile-avatar [data-slot="avatar-fallback"] { background: var(--ui-text); color: #fff; font-size: var(--type-label-size); font-weight: var(--font-weight-semibold); }
+.site-profile-avatar [data-slot="avatar-fallback"] { background: var(--profile-avatar-color); color: #fff; text-transform: uppercase; font-size: var(--type-label-size); font-weight: var(--font-weight-semibold); }
 .site-profile-avatar[data-size="identity"] [data-slot="avatar-fallback"] { font-size: var(--type-menu-title-size); }
 .site-profile-avatar[data-size="editor"] [data-slot="avatar-fallback"] { font-size: var(--type-section-title-size); }
 .site-profile-link { display: inline-flex; flex: none; align-self: start; border-radius: 50%; }
