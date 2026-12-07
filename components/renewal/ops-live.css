@@ -64,25 +64,32 @@
 .am .am-ops-kcard [data-kitchen-next]:not(.am-btn-primary) { border-color: #cfcfcf; background: var(--ds-bg); }
 .am-ops-kstate { font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); color: var(--ds-tint-success-ink); }
 
-/* Pickup numbers (frame 10). */
-.am-ops-pstat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ds-sp-4); }
-.am-ops-pstat > div { display: grid; gap: 4px; padding: var(--ds-sp-4); border: var(--ds-border); border-radius: var(--ds-radius); background: var(--ds-bg); }
-.am-ops-pstat dt { font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); color: var(--ds-ink-2); }
+/* Pickup numbers, renewal C (OpsSubC2 section 05): count cards and columns are white rounded cards on the gray screen;
+   the register card has a big number field and full-width buttons; each number is a gray tile (픽업 요청 = orange tint
+   with a 2px orange edge) with the number in 40px and 취소 + the next step below. */
+.am-ops-pstat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ds-sp-3); }
+.am-ops-pstat > div { display: grid; gap: 4px; padding: var(--ds-sp-4) 18px; border-radius: var(--am-ops-card-radius, 14px); background: var(--ds-bg); }
+.am-ops-pstat dt { font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); color: var(--ds-ink-3); }
 .am-ops-pstat dd { margin: 0; font-size: 28px; font-weight: var(--ds-fw-heavy); line-height: 1.15; font-variant-numeric: tabular-nums; }
-.am-ops-pstat dd[data-accent] { color: var(--ds-accent); }
+.am-ops-pstat dd[data-accent] { color: var(--ds-tint-accent-ink); }
 @media (max-width: 639px) { .am-ops-pstat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.am-ops-pwork { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: var(--ds-sp-4); align-items: start; }
+.am-ops-pwork { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: var(--ds-sp-4); align-items: start; }
 .am-ops-pcols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-sp-4); align-items: start; }
 @media (max-width: 1023px) { .am-ops-pwork { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 639px) { .am-ops-pcols { grid-template-columns: minmax(0, 1fr); } }
-.am-ops-preg { display: flex; gap: var(--ds-sp-2); }
-.am-ops-preg > .am-input { flex: 1; min-width: 0; }
-.am-ops-plist { display: grid; gap: var(--ds-sp-2); margin: 0; padding: 0; list-style: none; }
-.am-ops-pnum { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-3); padding: 10px var(--ds-sp-3); border: var(--ds-border); border-radius: var(--ds-radius); }
-.am-ops-pnum > b { min-width: 56px; font-size: 24px; font-weight: var(--ds-fw-heavy); font-variant-numeric: tabular-nums; }
-.am-ops-pnum > span { flex: 1; font-size: var(--ds-fs-13); color: var(--ds-ink-3); font-variant-numeric: tabular-nums; }
-.am-ops-pnum[data-called] { border-color: var(--ds-accent); }
-.am-ops-pnum[data-called] > b { color: var(--ds-accent); }
+.am-ops-preg { display: grid; gap: var(--ds-sp-3); }
+.am .am-ops-preg > .am-input { height: 84px; border: 0; border-radius: 12px; background: var(--ds-bg-2); font-size: 44px; font-weight: var(--ds-fw-heavy); text-align: center; font-variant-numeric: tabular-nums; }
+.am .am-ops-preg > .am-input::placeholder { font-size: var(--ds-fs-17); font-weight: var(--ds-fw-bold); color: var(--ds-ink-3); }
+.am .am-ops-preg > .am-btn { height: 56px; border-radius: 10px; font-size: var(--ds-fs-17); }
+.am-ops-plist { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--ds-sp-3); margin: 0; padding: 0; list-style: none; }
+.am-ops-pnum { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px; border-radius: 14px; background: var(--ds-bg-2); }
+.am-ops-pnum > b { font-size: 40px; font-weight: var(--ds-fw-heavy); line-height: 1; font-variant-numeric: tabular-nums; }
+.am-ops-pnum > span { font-size: var(--ds-fs-13); font-weight: 600; color: var(--ds-ink-3); font-variant-numeric: tabular-nums; }
+.am .am-ops-pnum > form { display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 6px; }
+.am .am-ops-pnum > form > .am-btn { flex: 1 1 auto; min-width: 0; height: 40px; padding-inline: 10px; border-radius: 8px; }
+.am .am-ops-pnum > form > .am-btn:first-of-type { flex: 0 0 auto; background: var(--ds-bg); }
+.am-ops-pnum[data-called] { background: var(--ds-tint-accent); box-shadow: inset 0 0 0 2px var(--ds-accent); }
+.am-ops-pnum[data-called] > b { color: var(--ds-tint-accent-ink); }
 
 /* Sales (frame 12): month navigation, daily bars and ranked rows. */
 .am-ops-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2); }
