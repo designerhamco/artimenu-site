@@ -44,7 +44,7 @@ test("촬영 화면은 서명된 통행증 없이는 열리지 않고, 메뉴 �
   for (const file of ["../app/mypage/menus/actions.ts", "../app/api/menu-images/route.ts"]) {
     assert.match(readFileSync(new URL(file, import.meta.url), "utf8"), /after\(\(\) => markMenuThumbnailStale\(menuId\)\);/);
   }
-  const migration = readFileSync(new URL("../supabase/migrations/20261207080415_add_menu_site_thumbnails.sql", import.meta.url), "utf8");
+  const migration = readFileSync(new URL("../supabase/migrations/20261207081946_add_menu_site_thumbnails.sql", import.meta.url), "utf8");
   assert.match(migration, /add column if not exists thumbnail jsonb/);
   assert.match(migration, /add column if not exists content_changed_at timestamptz/);
 });
