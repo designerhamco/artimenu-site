@@ -2,7 +2,7 @@
 
 import { floorRoomGrid } from "@/lib/menu-floor-plan";
 import type { OrderAlimtalkAction } from "@/lib/order-ready-alimtalk";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { FloorPlanCanvas, FloorPlanObject } from "@/app/components/ui/floor-plan-canvas";
 import { FloorPlanViewport } from "@/app/components/ui/floor-plan-viewport";
 import { FilterFill, Grid2X2, Link2, List, PrinterFill } from "@/app/components/ui/site-icon";
@@ -14,7 +14,7 @@ import HelpTooltip from "@/components/ui/HelpTooltip";
 import { Switch } from "@/app/components/ui/switch";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import OrderCardSummary, { DEFAULT_ORDER_CARD_FIELDS, ORDER_CARD_FIELDS, type OrderCardField } from "@/components/mypage/OrderCardSummary";
-import { floorMemberships, readableFloorDocument } from "@/lib/menu-floor-plan";
+import { FLOOR_ORDER_DENSITY, floorMemberships, readableFloorDocument, type FloorOrderDensity } from "@/lib/menu-floor-plan";
 import { isCurrentOrder } from "@/lib/order-history-query";
 import { orderMatchesStage, type OrderStageFilter as Stage } from "@/lib/order-management-list";
 import { getHistoryPlacements, groupOperationHistory, representativeOperationOrder, type OperationHistoryRecord, type OperationsFloorPlan } from "@/lib/operations-history";
@@ -32,6 +32,26 @@ import OrderPointOperationDialog, { canPrintPointOrder, isPointOrderOperationAll
 type Point = { id: string; label: string };
 type TableSelection = { kind: "single"; id: string } | { kind: "checked"; ids: ReadonlySet<string> };
 type Order = OrderDashboardOrder;
+
+const COMPACT_CARD_FIELDS: ReadonlySet<OrderCardField> = new Set<OrderCardField>(["elapsed", "status"]);
+const DENSITY_KEY = "artimenu:order-floor-density";
+const DENSITY_EVENT = "artimenu:order-floor-density";
+function subscribeDensity(callback: () => void) {
+  window.addEventListener(DENSITY_EVENT, callback);
+  window.addEventListener("storage", callback);
+  return () => { window.removeEventListener(DENSITY_EVENT, callback); window.removeEventListener("storage", callback); };
+}
+function readDensity(): FloorOrderDensity {
+  try { return window.localStorage.getItem(DENSITY_KEY) === "compact" ? "compact" : "detail"; } catch { return "detail"; }
+}
+function useFloorDensity() {
+  const density = useSyncExternalStore(subscribeDensity, readDensity, () => "detail" as const);
+  const set = (value: FloorOrderDensity) => {
+    try { window.localStorage.setItem(DENSITY_KEY, value); } catch { /* storage blocked: this view only */ }
+    window.dispatchEvent(new Event(DENSITY_EVENT));
+  };
+  return [density, set] as const;
+}
 
 export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, orders, permissions, receptionControl, refreshControl, mutateAction, transitionAction, pending, onPrint, manualOrderActions, moveAction, settlementGroups, settlementAction, alimtalkAction }: {
   menuSiteId: string;
@@ -57,6 +77,9 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
   const [listRoomId, setListRoomId] = useState("all");
   const [selection, setSelection] = useState<TableSelection>();
   const [fields, setFields] = useState<ReadonlySet<OrderCardField>>(() => new Set(DEFAULT_ORDER_CARD_FIELDS));
+  // 자세히 / 간단히 (renewal C step 3-3): how much each floor cell shows; remembered in this browser.
+  const [density, setDensity] = useFloorDensity();
+  const cardFields = density === "compact" ? COMPACT_CARD_FIELDS : fields;
   const [now, setNow] = useState<number | null>(null);
   const [detail, setDetail] = useState<Point & { orderId?: string; groupId?: string }>();
   const [feedback, setFeedback] = useState<OrderManagementActionState>();
@@ -261,10 +284,10 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
 
   const mapTools = (
     <div className="am-ops-card-head">
-      <div className="am-ops-actions" role="group" aria-label="보기필터">
+      <div className="am-ops-actions" role="group" aria-label="보기필터" data-disabled={density === "compact" || undefined}>
         <span className="am-ops-actions-label" aria-hidden="true"><FilterFill /> 보기필터</span>
         {ORDER_CARD_FIELDS.map(({ id, label }) => (
-          <AmCheck key={id} checked={fields.has(id)} onChange={checked => setFields(previous => {
+          <AmCheck key={id} checked={cardFields.has(id)} disabled={density === "compact"} onChange={checked => setFields(previous => {
             const next = new Set(previous);
             if (checked) next.add(id);
             else next.delete(id);
@@ -273,6 +296,8 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
         ))}
       </div>
       <div className="am-ops-actions am-ops-card-tools">
+        {room && floorRoomGrid(room) ? <AmViewSwitch label="배치도 칸 정보량" value={density} onChange={setDensity}
+          items={[{ value: "detail", label: "자세히" }, { value: "compact", label: "간단히" }]} /> : null}
         {selectedPointIds.size > 0 && <span className="am-ops-selected" role="status">{selectedPointIds.size}곳 선택</span>}
         <button type="button" className={btn()} disabled={!availableIds.length || allChecked}
           onClick={() => setSelection({ kind: "checked", ids: new Set(availableIds) })}>전체선택</button>
@@ -297,9 +322,9 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
         ) : !floorPlan.available || !room ? (
           <p role="status" className="am-ops-floor-empty">{floorPlan.available ? "저장된 룸 배치도가 없습니다." : floorPlan.unavailableMessage}</p>
         ) : (
-          <div className="am-ops-floor site-floor-workspace-canvas">
-            <FloorPlanViewport key={room.id} name={room.name}>
-              <FloorPlanCanvas name={room.name} grid={floorRoomGrid(room)}
+          <div className="am-ops-floor site-floor-workspace-canvas" data-order-density={density}>
+            <FloorPlanViewport key={room.id} name={room.name} fit={Boolean(floorRoomGrid(room))}>
+              <FloorPlanCanvas name={room.name} grid={floorRoomGrid(room)} cell={FLOOR_ORDER_DENSITY[density]}
                 data-mobile-cards="true"
                 onClick={event => {
                   if (event.target === event.currentTarget) {
@@ -343,7 +368,7 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
                       {representative ? (
                         <>
                           <div className="site-floor-object-summary">
-                            <OrderCardSummary pointLabel={label} order={representative} records={pointRecords} fields={fields} now={now} accept={ordersById.get(representative.id)?.acceptStage} />
+                            <OrderCardSummary pointLabel={label} order={representative} records={pointRecords} fields={cardFields} now={now} accept={ordersById.get(representative.id)?.acceptStage} />
                           </div>
                           <div className="am-ops-actions site-order-table-card-actions">
                             {printable.length > 0 && (
