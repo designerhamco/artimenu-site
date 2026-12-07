@@ -1103,7 +1103,8 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 @media (min-width: 1024px) { .am .am-shell[data-layout="wide"] { grid-template-columns: auto minmax(0, 1fr); } }
 .am .am-rail-wrap { width: 64px; transition: width .2s ease; }
 .am .am-rail-wrap[data-open] { width: 260px; }
-.am .am-rail-wrap[data-open] > .am-side { position: relative; min-width: 260px; padding-top: 52px; }
+/* `top: auto`: the step card's sticky top would otherwise become a relative offset and push the opened card down (2026-12-07). */
+.am .am-rail-wrap[data-open] > .am-side { position: relative; top: auto; min-width: 260px; padding-top: 52px; }
 .am .am-rail-wrap > .am-side .am-rail-collapse { position: absolute; top: 12px; left: 12px; }
 @media (prefers-reduced-motion: reduce) { .am .am-rail-wrap { transition: none; } }
 /* The page wrapper inside the list must keep its full height so the list (not the wrapper) scrolls. */
