@@ -7,8 +7,11 @@ import {
   hasAvailableStoreOperation,
   isCurrentPickupQueueOperationsSite,
   isCurrentSmartCallOperationsSite,
+  isPickupQueueSite,
   isStoreOperationsTemplate,
 } from "./operations-dashboard";
+import { readMenuOrderSettings, mergeMenuOrderSettingsSection } from "./menu-order-settings";
+import { DESIGN_MENU_FOCUS_POLICY } from "./product-focus-policy";
 
 test("설정 준비는 미공개 메뉴의 사장에게만 열리며 운영 접수 권한을 부여하지 않는다", () => {
   const draft = { isOwner: true, templateKey: "cafe_design_a", status: "draft" };
@@ -161,4 +164,18 @@ test("매출 조회는 sales.read와 주문 런타임이 필요하며 주문 조
   assert.equal(salesOnly.sales, true); assert.equal(salesOnly.orders, false);
   assert.equal(getStoreOperationAccess({ ...input, permissions: ["menu.read", "order.read"] }).sales, false);
   assert.equal(getStoreOperationAccess({ ...input, orderDashboardEnabled: false }).sales, false);
+});
+
+test("음식 전달 방식: 저장값이 없으면 서빙, 픽업 매장만 대기번호 대상 (제품 정책이 켜졌을 때)", () => {
+  assert.equal(readMenuOrderSettings({}).fulfillment, "serving");
+  assert.equal(readMenuOrderSettings({ table_order: { fulfillment: "pickup" } }).fulfillment, "pickup");
+  assert.equal(readMenuOrderSettings({ table_order: { fulfillment: "drone" } }).fulfillment, "serving");
+  const saved = readMenuOrderSettings({ table_order: { fulfillment: "pickup", autoAccept: false } });
+  const { fulfillment: _omit, ...withoutField } = readMenuOrderSettings({});
+  void _omit;
+  assert.equal(mergeMenuOrderSettingsSection(saved, withoutField, "orders").fulfillment, "pickup", "다른 폼 저장은 값을 지우지 않는다");
+  assert.equal(mergeMenuOrderSettingsSection(saved, { ...withoutField, fulfillment: "serving" }, "orders").fulfillment, "serving");
+  assert.equal(isPickupQueueSite("cafe_a", "serving"), false);
+  assert.equal(isPickupQueueSite("cafe_a", "pickup"), DESIGN_MENU_FOCUS_POLICY.pickupQueue && isStoreOperationsTemplate("cafe_a"));
+  assert.equal(isPickupQueueSite("cafe_a", undefined), false);
 });
