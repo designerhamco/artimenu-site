@@ -6,6 +6,9 @@ import { MenuSiteAccessError } from "@/lib/menu-site-permissions";
 import {
   callPickupQueueEntry,
   createManualPickupQueueEntry,
+  recallPickupQueueEntry,
+  renotifyPickupQueueEntry,
+  savePickupAutoCompleteMinutes,
   PickupQueueServiceError,
   transitionPickupQueueEntry,
 } from "@/lib/server/pickup-queue-service";
@@ -84,5 +87,53 @@ export async function callPickupQueueAction(
     };
   } catch (error) {
     return actionError(error, "손님을 부르지 못했어요.");
+  }
+}
+
+/** 다시 알리기 (renewal C step 4-3): the wait starts again; 알림톡 again for orders with a phone number. */
+export async function renotifyPickupQueueAction(
+  _previousState: PickupQueueActionState,
+  formData: FormData,
+): Promise<PickupQueueActionState> {
+  const menuSiteId = formString(formData, "menuSiteId");
+  try {
+    const result = await renotifyPickupQueueEntry({ menuSiteId, entryId: formString(formData, "entryId") });
+    revalidatePath(`/mypage/menus/${menuSiteId}/pickup`);
+    if (result.alimtalk === "failed") {
+      return { status: "error", message: `다시 알렸어요. 알림톡은 보내지 못했어요: ${result.message ?? "다시 확인해 주세요."}` };
+    }
+    return { status: "success", message: result.alimtalk === "none" ? "다시 알렸어요. 기다린 시간을 처음부터 셀게요." : "알림톡을 다시 보냈어요." };
+  } catch (error) {
+    return actionError(error, "다시 알리지 못했어요.");
+  }
+}
+
+/** 다시 부르기 (today's history): back to 픽업 요청함. */
+export async function recallPickupQueueAction(
+  _previousState: PickupQueueActionState,
+  formData: FormData,
+): Promise<PickupQueueActionState> {
+  const menuSiteId = formString(formData, "menuSiteId");
+  try {
+    await recallPickupQueueEntry({ menuSiteId, entryId: formString(formData, "entryId") });
+    revalidatePath(`/mypage/menus/${menuSiteId}/pickup`);
+    return { status: "success", message: "다시 불렀어요. 픽업 요청함으로 옮겼어요." };
+  } catch (error) {
+    return actionError(error, "다시 부르지 못했어요.");
+  }
+}
+
+/** 자동 픽업 완료 시간 (사장님). */
+export async function savePickupAutoCompleteAction(
+  _previousState: PickupQueueActionState,
+  formData: FormData,
+): Promise<PickupQueueActionState> {
+  const menuSiteId = formString(formData, "menuSiteId");
+  try {
+    const minutes = await savePickupAutoCompleteMinutes({ menuSiteId, minutes: formString(formData, "autoCompleteMinutes") });
+    revalidatePath(`/mypage/menus/${menuSiteId}/pickup`);
+    return { status: "success", message: minutes === 0 ? "자동 픽업 완료를 껐어요." : `부르고 ${minutes}분 뒤 자동으로 픽업 완료해요.` };
+  } catch (error) {
+    return actionError(error, "설정을 저장하지 못했어요.");
   }
 }

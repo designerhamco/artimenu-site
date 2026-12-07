@@ -8,7 +8,10 @@ import {
   getPickupQueueNextStatus,
   normalizePickupQueueId,
   normalizePickupQueueNumber,
+  PICKUP_AUTO_COMPLETE_MINUTES,
   PickupQueueInputError,
+  readPickupAutoCompleteMinutes,
+  type PickupAutoCompleteMinutes,
   type PickupQueueStatus,
 } from "@/lib/pickup-queue";
 import {
@@ -45,6 +48,7 @@ type PickupQueueRow = {
   cancelled_at: string | null;
   created_at: string;
   updated_at: string;
+  auto_completed: boolean;
 };
 
 type PickupQueueDatabase = Omit<Database, "public"> & {
@@ -92,6 +96,8 @@ export type PickupQueueEntry = {
   readyAt: string | null;
   completedAt: string | null;
   cancelledAt: string | null;
+  /** 자동 픽업 완료 (renewal C step 4-3): completed by the wait setting, not by a person. */
+  autoCompleted: boolean;
 };
 
 /** An order of a 픽업 store still in the kitchen (만드는 중); it joins the queue at 조리 완료. */
@@ -104,6 +110,9 @@ export type PickupQueueDashboardData = {
   /** 음식 전달 방식 = 픽업 (renewal C step 4-1/4-2): finished orders flow into the queue by themselves. */
   pickupOrders: boolean;
   cooking: PickupCookingOrder[];
+  /** 자동 픽업 완료 minutes (0 = 끔) and whether this person may change it (사장님). */
+  autoCompleteMinutes: PickupAutoCompleteMinutes;
+  canEditSettings: boolean;
 };
 
 export type PublicPickupQueueData = {
@@ -224,6 +233,7 @@ async function assertDisplayMenuSite(menuSiteId: string) {
   return {
     id: result.data.id, name: result.data.name, slug: result.data.slug,
     pickupOrders: isStoreOperationsTemplate(result.data.template_key) && readMenuOrderSettings(result.data.settings).fulfillment === "pickup",
+    autoCompleteMinutes: readPickupAutoCompleteMinutes(result.data.settings),
   };
 }
 
@@ -240,14 +250,16 @@ function toEntry(row: PickupQueueRow, canAlimtalk = false): PickupQueueEntry {
     readyAt: row.ready_at,
     completedAt: row.completed_at,
     cancelledAt: row.cancelled_at,
+    autoCompleted: row.auto_completed === true,
   };
 }
 
 export async function listPickupQueueDashboard(menuSiteIdValue: unknown): Promise<PickupQueueDashboardData> {
   const menuSiteId = normalizeId(menuSiteIdValue);
   assertRuntime(menuSiteId);
-  await requireMenuSitePermission(menuSiteId, "pickup.manage");
-  const { pickupOrders, ...menuSite } = await assertDisplayMenuSite(menuSiteId);
+  const access = await requireMenuSitePermission(menuSiteId, "pickup.manage");
+  const { pickupOrders, autoCompleteMinutes, ...menuSite } = await assertDisplayMenuSite(menuSiteId);
+  await autoCompleteCalledEntries(menuSiteId, autoCompleteMinutes);
   const businessDate = getKstBusinessDate();
   const result = await pickupClient()
     .from("menu_pickup_queue_entries")
@@ -260,7 +272,7 @@ export async function listPickupQueueDashboard(menuSiteIdValue: unknown): Promis
   const rows = result.data ?? [];
   const phones = await loadOrderPhones(menuSiteId, rows.flatMap((row) => row.status === "waiting" && row.order_id ? [row.order_id] : []));
   return {
-    menuSite, businessDate, pickupOrders,
+    menuSite, businessDate, pickupOrders, autoCompleteMinutes, canEditSettings: access.isOwner,
     entries: rows.map((row) => toEntry(row, Boolean(row.order_id && phones.has(row.order_id)))),
     cooking: pickupOrders ? await loadCookingOrders(menuSiteId, businessDate) : [],
   };
@@ -350,10 +362,7 @@ export async function transitionPickupQueueEntry({
   }
   // 픽업 완료 of an order (renewal C step 4-2) = the food was handed over, so a 조리 완료 order becomes 서빙 완료.
   if (normalizedNext === "completed" && updateResult.data.order_id) {
-    const served = await createAdminClient().from("menu_customer_orders")
-      .update({ status: "served", served_at: now, status_updated_by: context.actorUserId })
-      .eq("menu_site_id", menuSiteId).eq("id", updateResult.data.order_id).eq("status", "ready");
-    if (served.error) console.warn("[pickup-queue] order served update failed", { code: served.error.code });
+    await markOrdersServed(menuSiteId, [updateResult.data.order_id], context.actorUserId);
   }
   return toEntry(updateResult.data);
 }
@@ -365,6 +374,7 @@ export async function getPublicPickupQueue(slug: string): Promise<PublicPickupQu
   if (!menuData || !isPickupQueueSite(menuData.menuSite.template_key)) return null;
   const menuSiteId = menuData.menuSite.id;
   if (!isPickupQueueRuntimeEnabledForSite(menuSiteId)) return null;
+  await autoCompleteCalledEntries(menuSiteId, readPickupAutoCompleteMinutes(menuData.menuSite.settings));
   const businessDate = getKstBusinessDate();
   const result = await pickupClient()
     .from("menu_pickup_queue_entries")
@@ -483,17 +493,112 @@ export type PickupCallResult = { alimtalk: "sent" | "pending" | "failed" | "none
 export async function callPickupQueueEntry({ menuSiteId: menuSiteIdValue, entryId }: { menuSiteId: unknown; entryId: unknown }): Promise<PickupCallResult> {
   const menuSiteId = normalizeId(menuSiteIdValue);
   const entry = await transitionPickupQueueEntry({ menuSiteId, entryId, nextStatus: "ready" });
-  if (!entry.orderId) return { alimtalk: "none" };
-  const phones = await loadOrderPhones(menuSiteId, [entry.orderId]);
-  if (!phones.has(entry.orderId)) return { alimtalk: "none" };
+  return sendPickupAlimtalk(menuSiteId, entry.orderId);
+}
+
+async function sendPickupAlimtalk(menuSiteId: string, orderId: string | null): Promise<PickupCallResult> {
+  if (!orderId) return { alimtalk: "none" };
+  const phones = await loadOrderPhones(menuSiteId, [orderId]);
+  if (!phones.has(orderId)) return { alimtalk: "none" };
   const latest = await createAdminClient().from("menu_order_alimtalk_attempts").select("id")
-    .eq("menu_site_id", menuSiteId).eq("order_id", entry.orderId)
+    .eq("menu_site_id", menuSiteId).eq("order_id", orderId)
     .order("attempt_no", { ascending: false }).limit(1).maybeSingle();
   try {
     const { handleOrderAlimtalk } = await import("@/lib/server/order-ready-alimtalk-service");
-    const attempt = await handleOrderAlimtalk(menuSiteId, { intent: "send", orderId: entry.orderId, expectedAttemptId: latest.data?.id ?? null });
+    const attempt = await handleOrderAlimtalk(menuSiteId, { intent: "send", orderId, expectedAttemptId: latest.data?.id ?? null });
     return { alimtalk: attempt.status };
   } catch (error) {
     return { alimtalk: "failed", message: error instanceof Error ? error.message : "알림톡을 보내지 못했어요." };
   }
+}
+
+// ── 자동 픽업 완료 · 다시 알리기 · 다시 부르기 (renewal C step 4-3) ─────────────────────────────────────
+
+/** Mark order-linked numbers' 조리 완료 orders 서빙 완료 (the food was handed over). */
+async function markOrdersServed(menuSiteId: string, orderIds: string[], actorUserId: string | null) {
+  if (orderIds.length === 0) return;
+  const served = await createAdminClient().from("menu_customer_orders")
+    .update({ status: "served", served_at: new Date().toISOString(), ...(actorUserId ? { status_updated_by: actorUserId } : {}) })
+    .eq("menu_site_id", menuSiteId).in("id", orderIds).eq("status", "ready");
+  if (served.error) console.warn("[pickup-queue] order served update failed", { code: served.error.code });
+}
+
+/**
+ * Lazy 자동 픽업 완료: whenever the staff page or the customer board is read, called numbers whose last call is
+ * older than the setting become 픽업 완료 by themselves (no cron). Best effort; a failure only logs.
+ */
+async function autoCompleteCalledEntries(menuSiteId: string, minutes: number) {
+  if (minutes <= 0) return;
+  const now = new Date();
+  const cutoff = new Date(now.getTime() - minutes * 60_000).toISOString();
+  const result = await pickupClient().from("menu_pickup_queue_entries")
+    .update({ status: "completed", completed_at: now.toISOString(), completed_by: null, auto_completed: true })
+    .eq("menu_site_id", menuSiteId).eq("status", "ready").lte("ready_at", cutoff)
+    .select("order_id");
+  if (result.error) {
+    console.warn("[pickup-queue] auto complete failed", { code: result.error.code });
+    return;
+  }
+  await markOrdersServed(menuSiteId, (result.data ?? []).flatMap((row) => row.order_id ? [row.order_id] : []), null);
+}
+
+/** 다시 알리기: the wait starts again from now; an order with a phone number gets the 알림톡 again. */
+export async function renotifyPickupQueueEntry({ menuSiteId: menuSiteIdValue, entryId: entryIdValue }: { menuSiteId: unknown; entryId: unknown }): Promise<PickupCallResult> {
+  const menuSiteId = normalizeId(menuSiteIdValue);
+  const entryId = normalizeId(entryIdValue);
+  assertRuntime(menuSiteId);
+  const { context } = await requireMenuSiteWriteAccess(menuSiteId, "pickup.manage", "pickup_queue_transition");
+  await assertDisplayMenuSite(menuSiteId);
+  const result = await pickupClient().from("menu_pickup_queue_entries")
+    .update({ ready_at: new Date().toISOString(), ready_by: context.actorUserId, updated_by: context.actorUserId })
+    .eq("menu_site_id", menuSiteId).eq("id", entryId).eq("status", "ready")
+    .select("*").maybeSingle();
+  if (result.error) failWrite(result.error);
+  if (!result.data) throw new PickupQueueServiceError("QUEUE_CONFLICT", "이미 픽업 완료됐거나 취소된 번호예요.", 409);
+  return sendPickupAlimtalk(menuSiteId, result.data.order_id);
+}
+
+/** 다시 부르기 (today's history): a finished number goes back to 픽업 요청함 with a new wait. */
+export async function recallPickupQueueEntry({ menuSiteId: menuSiteIdValue, entryId: entryIdValue }: { menuSiteId: unknown; entryId: unknown }) {
+  const menuSiteId = normalizeId(menuSiteIdValue);
+  const entryId = normalizeId(entryIdValue);
+  assertRuntime(menuSiteId);
+  const { context } = await requireMenuSiteWriteAccess(menuSiteId, "pickup.manage", "pickup_queue_transition");
+  await assertDisplayMenuSite(menuSiteId);
+  const result = await pickupClient().from("menu_pickup_queue_entries")
+    .update({
+      status: "ready", ready_at: new Date().toISOString(), ready_by: context.actorUserId, updated_by: context.actorUserId,
+      completed_at: null, completed_by: null, auto_completed: false,
+    })
+    .eq("menu_site_id", menuSiteId).eq("id", entryId).eq("status", "completed").eq("business_date", getKstBusinessDate())
+    .select("*").maybeSingle();
+  if (result.error) failWrite(result.error);
+  if (!result.data) throw new PickupQueueServiceError("QUEUE_CONFLICT", "오늘 픽업 완료된 번호만 다시 부를 수 있어요.", 409);
+  return toEntry(result.data);
+}
+
+/** 자동 픽업 완료 setting, 사장님 only; stored in `menu_sites.settings.pickup_queue`. */
+export async function savePickupAutoCompleteMinutes({ menuSiteId: menuSiteIdValue, minutes }: { menuSiteId: unknown; minutes: unknown }) {
+  const menuSiteId = normalizeId(menuSiteIdValue);
+  const value = PICKUP_AUTO_COMPLETE_MINUTES.find((option) => option === Number(minutes));
+  if (value === undefined) throw new PickupQueueServiceError("INVALID_INPUT", "자동 픽업 완료 시간을 골라 주세요.", 400);
+  assertRuntime(menuSiteId);
+  const { context } = await requireMenuSiteWriteAccess(menuSiteId, "pickup.manage", "pickup_queue_transition");
+  if (!context.isOwner) throw new PickupQueueServiceError("QUEUE_UNAVAILABLE", "자동 픽업 완료 시간은 사장님만 바꿀 수 있어요.", 403);
+  await assertDisplayMenuSite(menuSiteId);
+  const admin = createAdminClient();
+  const site = await admin.from("menu_sites").select("settings, updated_at").eq("id", menuSiteId).single();
+  if (site.error) failRead(site.error);
+  const root = site.data.settings && typeof site.data.settings === "object" && !Array.isArray(site.data.settings)
+    ? site.data.settings as Record<string, unknown> : {};
+  const queue = root.pickup_queue && typeof root.pickup_queue === "object" && !Array.isArray(root.pickup_queue)
+    ? root.pickup_queue as Record<string, unknown> : {};
+  let update = admin.from("menu_sites")
+    .update({ settings: { ...root, pickup_queue: { ...queue, autoCompleteMinutes: value } } as Database["public"]["Tables"]["menu_sites"]["Update"]["settings"] })
+    .eq("id", menuSiteId);
+  update = site.data.updated_at ? update.eq("updated_at", site.data.updated_at) : update.is("updated_at", null);
+  const saved = await update.select("id").maybeSingle();
+  if (saved.error) failWrite(saved.error);
+  if (!saved.data) throw new PickupQueueServiceError("QUEUE_CONFLICT", "설정이 바뀌었어요. 새로고침 후 다시 시도해 주세요.", 409);
+  return value;
 }
