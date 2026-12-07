@@ -203,3 +203,8 @@
 
 /* 테이블·키오스크: 보관 목록은 카드 안에 바로 놓는다 (공통 목록 패널의 겹친 테두리를 뺀다). */
 .am .am-ops-card-body > .site-content-panel { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+
+/* 주방에서 조리 전 취소 (renewal C): reason choices in the cancel dialog. */
+.am .am-ops-kcancel { display: grid; gap: var(--ds-sp-2); margin: 0 0 var(--ds-sp-3); padding: 0; border: 0; }
+.am .am-ops-kcancel-row { display: flex; align-items: center; gap: var(--ds-sp-2); min-height: 40px; font-size: var(--ds-fs-14, 14px); cursor: pointer; }
+.am .am-ops-kcancel-row input { width: 18px; height: 18px; accent-color: var(--ds-ink); }

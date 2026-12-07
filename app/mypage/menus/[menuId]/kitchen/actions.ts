@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { KitchenMutation } from "@/lib/kitchen-order";
 import { MenuSiteAccessError } from "@/lib/menu-site-permissions";
-import { OrderManagementError, updateKitchenOrder } from "@/lib/server/order-management-service";
+import { cancelUnpaidOrder, OrderManagementError, updateKitchenOrder } from "@/lib/server/order-management-service";
 
 export async function mutateKitchenOrderAction(input: KitchenMutation): Promise<{ error?: string }> {
   try {
@@ -17,5 +17,25 @@ export async function mutateKitchenOrderAction(input: KitchenMutation): Promise<
       return { error: error.message };
     }
     return { error: "조리 상태를 저장하지 못했습니다. 다시 시도해 주세요." };
+  }
+}
+
+/**
+ * 주방에서 조리 전 취소 (renewal C): the same unpaid cancellation as the order screen, limited like the table detail to
+ * orders still 조리 전 (received/accepted). A cooking or paid order is refused by the server.
+ */
+export async function cancelKitchenOrderAction(input: { menuSiteId: string; orderId: string; reason: string }): Promise<{ error?: string }> {
+  try {
+    await cancelUnpaidOrder({ menuSiteId: input?.menuSiteId, orderId: input?.orderId, reason: input?.reason, fromTableDetail: true });
+    revalidatePath(`/mypage/menus/${input.menuSiteId}/kitchen`);
+    revalidatePath(`/mypage/menus/${input.menuSiteId}/orders`);
+    revalidatePath("/mypage/operations");
+    revalidatePath("/mypage/operations/orders");
+    return {};
+  } catch (error) {
+    if (error instanceof OrderManagementError || error instanceof MenuSiteAccessError) {
+      return { error: error.message };
+    }
+    return { error: "주문을 취소하지 못했습니다. 다시 시도해 주세요." };
   }
 }

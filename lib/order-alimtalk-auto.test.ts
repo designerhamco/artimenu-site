@@ -43,3 +43,14 @@ test("store-ops C step 4-4: an empty wallet shows 못 보냄 · 잔액 부족 an
   assert.match(notice, /canCharge && !onSettings \? <Link/);
   assert.match(read("../app/mypage/operations/page.tsx"), /key: "alimtalk"/);
 });
+
+test("store-ops C: 주방에서 조리 전 취소 reuses the unpaid cancel, limited to 조리 전, behind ⋯", () => {
+  const action = read("../app/mypage/menus/[menuId]/kitchen/actions.ts");
+  assert.match(action, /cancelUnpaidOrder\(\{ menuSiteId: input\?\.menuSiteId, orderId: input\?\.orderId, reason: input\?\.reason, fromTableDetail: true \}\)/);
+  assert.match(read("./server/order-management-service.ts"), /canCancel: data\.permissions\.canCancelUnpaid === true/);
+  const dashboard = read("../app/mypage/menus/[menuId]/kitchen/KitchenDashboard.tsx");
+  assert.match(dashboard, /canCancel && order\.paymentStatus === "unpaid" && \(order\.status === "received" \|\| order\.status === "accepted"\)/);
+  const card = read("../app/mypage/menus/[menuId]/kitchen/KitchenOrderCard.tsx");
+  assert.match(card, /<DropdownMenuItem variant="destructive" onSelect=\{cancel\}>주문 취소<\/DropdownMenuItem>/);
+  assert.match(read("../app/mypage/menus/[menuId]/kitchen/KitchenCancelDialog.tsx"), /재료가 떨어졌어요/);
+});

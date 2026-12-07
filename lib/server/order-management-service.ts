@@ -487,7 +487,9 @@ export async function listKitchenDashboard(menuSiteId: string) {
       })),
     }];
   });
-  return { orders, menuSiteName: data.menuSite.name, canManage: data.permissions.canManageKitchen === true };
+  return { orders, menuSiteName: data.menuSite.name, canManage: data.permissions.canManageKitchen === true,
+    // 주방에서 조리 전 취소: the existing 결제·주문 취소 permission.
+    canCancel: data.permissions.canCancelUnpaid === true };
 }
 
 /** With 자동 접수 off the kitchen may start only orders the counter accepted (or staff entered). */
