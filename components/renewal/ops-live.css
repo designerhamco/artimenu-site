@@ -13,15 +13,29 @@
 }
 
 /* Calls (frame 08): waiting calls as cards, a new one with the accent edge. */
-.am-ops-callgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-sp-4); }
+/* Calls, renewal C (OpsSubC frame 03): white 16px cards on the gray screen; waiting = 2px orange edge; table 20px with
+   its room in gray, a state pill and the elapsed time; the request is the biggest line; the one next action is a 48px
+   button at the bottom (처리 완료 black with a check). A dashed slot after the cards says where new calls appear. */
+.am-ops-callgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-sp-4); align-content: start; align-items: stretch; }
 @media (max-width: 1023px) { .am-ops-callgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 639px) { .am-ops-callgrid { grid-template-columns: minmax(0, 1fr); } }
-.am-ops-call { display: grid; gap: 10px; min-width: 0; padding: var(--ds-sp-4); border: var(--ds-border); border-radius: var(--ds-radius); background: var(--ds-bg); }
-.am-ops-call[data-new] { border-color: var(--ds-accent); box-shadow: inset 0 0 0 1px var(--ds-accent); }
-.am-ops-call-head { display: flex; align-items: center; gap: var(--ds-sp-2); min-width: 0; font-size: var(--ds-fs-13); }
-.am-ops-call-head > b { font-size: var(--ds-fs-15); font-weight: var(--ds-fw-heavy); }
-.am-ops-call-req { margin: 0; font-size: var(--ds-fs-15); font-weight: var(--ds-fw-bold); overflow-wrap: anywhere; }
-.am-ops-call form, .am-ops-call > .am-btn { justify-self: start; }
+.am-ops-call { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 200px; padding: 18px 20px; border-radius: 16px; background: var(--ds-bg); box-shadow: 0 1px 3px rgb(0 0 0 / 8%); }
+.am-ops-call[data-new] { box-shadow: inset 0 0 0 2px var(--ds-accent); }
+.am-ops-call-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; font-size: var(--ds-fs-14); }
+.am-ops-call-head > b { font-size: 20px; font-weight: var(--ds-fw-heavy); }
+.am-ops-call-place { min-width: 0; overflow: hidden; color: var(--ds-ink-3); text-overflow: ellipsis; white-space: nowrap; }
+.am-ops-call-head .am-ops-elapsed { font-size: var(--ds-fs-14); font-weight: var(--ds-fw-heavy); }
+.am-ops-call-head .am-ops-elapsed[data-tone="accent"] { color: var(--ds-tint-accent-ink); }
+.am-ops-call-req { margin: 0; font-size: 22px; font-weight: var(--ds-fw-heavy); line-height: 1.35; overflow-wrap: anywhere; }
+.am-ops-call-req[data-long] { font-size: var(--ds-fs-17); font-weight: 600; line-height: 1.5; }
+.am-ops-call-by { margin: 0; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); color: var(--ds-tint-info-ink); }
+.am-ops-call > form, .am-ops-call > .am-ops-muted { margin-top: auto; }
+.am .am-ops-call [data-call-next] { width: 100%; height: 48px; border-radius: 10px; font-size: var(--ds-fs-15); }
+.am .am-ops-call [data-call-next]:not(.am-btn-primary) { border-color: var(--ds-line); background: var(--ds-bg); }
+.am-ops-call [data-call-next] > svg { width: 18px; height: 18px; }
+.am-ops-call-slot { display: grid; place-items: center; min-height: 200px; margin: 0; padding: var(--ds-sp-4); border: 1.5px dashed #cfcfcf; border-radius: 16px; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); color: var(--ds-ink-3); text-align: center; }
+@media (max-width: 639px) { .am-ops-call, .am-ops-call-slot { min-height: 0; } .am-ops-call-slot { display: none; } }
+.am-ops-call-empty { display: grid; place-items: center; min-height: 160px; border: 1.5px dashed #cfcfcf; border-radius: 16px; }
 .am-ops-elapsed { display: inline-flex; align-items: center; gap: 3px; font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); color: var(--ds-ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .am-ops-elapsed > svg { width: 14px; height: 14px; }
 
