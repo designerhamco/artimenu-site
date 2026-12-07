@@ -653,7 +653,12 @@ export async function cancelUnpaidOrder({
     .select("id, status")
     .maybeSingle();
   if (error) mapUpdateError(error);
-  return assertUpdated(data);
+  const updated = assertUpdated(data);
+  // 주문 취소 → 대기번호 취소: a finished pickup order's number leaves the board with it.
+  await import("@/lib/server/pickup-queue-service")
+    .then(({ cancelPickupEntriesForOrders }) => cancelPickupEntriesForOrders({ menuSiteId, orderIds: [orderId], actorUserId: context.actorUserId }))
+    .catch(() => console.warn("[pickup-queue] order cancel sync failed"));
+  return updated;
 }
 
 export async function markOrderManualPayment({

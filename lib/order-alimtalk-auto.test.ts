@@ -43,3 +43,11 @@ test("store-ops C step 4-4: an empty wallet shows 못 보냄 · 잔액 부족 an
   assert.match(notice, /canCharge && !onSettings \? <Link/);
   assert.match(read("../app/mypage/operations/page.tsx"), /key: "alimtalk"/);
 });
+
+test("store-ops C: cancelling an order cancels its pickup number, with a safety net on every queue read", () => {
+  const orders = read("./server/order-management-service.ts");
+  assert.match(orders, /cancelPickupEntriesForOrders\(\{ menuSiteId, orderIds: \[orderId\], actorUserId: context\.actorUserId \}\)/);
+  const pickup = read("./server/pickup-queue-service.ts");
+  assert.match(pickup, /\.in\("order_id", orderIds\)\.in\("status", \["waiting", "ready"\]\)/);
+  assert.equal(pickup.match(/await cancelEntriesOfCancelledOrders\(menuSiteId\);/g)?.length, 2);
+});
