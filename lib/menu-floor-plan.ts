@@ -27,7 +27,8 @@ export function floorRoomGrid(room: Pick<FloorRoom, "gridSize" | "gridRows"> | u
 export const FLOOR_CELL_ASPECT = 160 / 140;
 export function floorGridAspectRatio(grid: FloorGrid) { return grid.columns / grid.rows * FLOOR_CELL_ASPECT; }
 export type FloorPlacement = { pointId: string; roomId: string; x: number; y: number; width: number; height: number };
-export type FloorMembership = { pointId: string; roomId: string };
+/** `held` = the owner took it out of its cell on purpose (renewal C step 3-2): it waits in 아직 배치 안 한 것 instead of being auto-placed. */
+export type FloorMembership = { pointId: string; roomId: string; held?: true };
 export type FloorDocument = { layoutVersion?: 2 | 3; rooms: FloorRoom[]; placements: FloorPlacement[]; memberships?: FloorMembership[] };
 export type FloorRoomRemoval = { roomId: string; mode: "move" | "archive"; targetRoomId?: string; pointIds: readonly string[] };
 export type FloorRoomRemovalResult = FloorSaveResult & { message?: string };
@@ -70,6 +71,42 @@ export function snapFloorRect(rect: Pick<FloorPlacement, "x" | "y" | "width" | "
   if (!grid) return constrainFloorRect(rect);
   const { column, row } = floorGridCell(grid, rect);
   return gridRect(grid, column, row);
+}
+
+/** The rect of one grid cell (column, row from 0), as every placement in a gridded room uses. */
+export function floorCellRect(grid: FloorGrid, column: number, row: number) {
+  return gridRect(grid, column, row);
+}
+
+/** Empty cells of a gridded room, in reading order (renewal C step 3-2: the 빈칸 buttons). */
+export function openFloorCells(document: FloorDocument, roomId: string) {
+  const grid = floorRoomGrid(document.rooms.find(room => room.id === roomId));
+  if (!grid) return [];
+  const used = new Set(document.placements.filter(placement => placement.roomId === roomId).map(placement => {
+    const { column, row } = floorGridCell(grid, placement);
+    return row * grid.columns + column;
+  }));
+  return Array.from({ length: grid.columns * grid.rows }, (_, index) => index).filter(index => !used.has(index))
+    .map(index => ({ column: index % grid.columns, row: Math.floor(index / grid.columns) }));
+}
+
+/** Put one item into an empty cell of a gridded room (from the tray, or moved from another cell); the cell must be free. */
+export function placeFloorPointInCell(document: FloorDocument, pointId: string, roomId: string, cell: { column: number; row: number }): FloorDocument {
+  const grid = floorRoomGrid(document.rooms.find(room => room.id === roomId));
+  if (!grid || cell.column < 0 || cell.row < 0 || cell.column >= grid.columns || cell.row >= grid.rows) throw new FloorPlanError("놓을 칸을 확인해 주세요.");
+  const others = document.placements.filter(placement => placement.pointId !== pointId);
+  if (others.some(placement => placement.roomId === roomId && (({ column, row }) => column === cell.column && row === cell.row)(floorGridCell(grid, placement)))) {
+    throw new FloorPlanError("이미 다른 테이블·키오스크가 있는 칸이에요. 빈칸에 놓아 주세요.");
+  }
+  if (others.length >= FLOOR_POINT_LIMIT) throw new FloorPlanError("배치도에는 200개까지 배치할 수 있습니다.");
+  const placements = [...others, { pointId, roomId, ...gridRect(grid, cell.column, cell.row) }];
+  return { ...document, placements, memberships: floorMemberships({ ...document, placements }) };
+}
+
+/** Items that belong to a room but have no cell yet (renewal C step 3-2: 아직 배치 안 한 것). */
+export function unplacedFloorPointIds(document: FloorDocument, roomId: string) {
+  const placed = new Set(document.placements.map(placement => placement.pointId));
+  return floorMemberships(document).filter(member => member.held && member.roomId === roomId && !placed.has(member.pointId)).map(member => member.pointId);
 }
 
 function openGridRects(grid: FloorGrid, occupied: FloorPlacement[]) {
@@ -166,7 +203,7 @@ export function normalizeFloorDocument(input: unknown): FloorDocument {
   const memberships = value.memberships.map(raw => {
     const member = record(raw), pointId = id(member.pointId), roomId = id(member.roomId);
     if (!roomIds.has(roomId) || assigned.has(pointId)) throw new FloorPlanError("항목은 존재하는 룸 한 곳에만 소속될 수 있습니다.");
-    assigned.add(pointId); return {pointId, roomId};
+    assigned.add(pointId); return member.held === true ? {pointId, roomId, held: true as const} : {pointId, roomId};
   });
   return { ...version, rooms, placements, memberships: floorMemberships({rooms, placements, memberships}) };
 }
@@ -217,10 +254,13 @@ export function gridFloorDocument(document: FloorDocument, points: Pick<FloorPoi
 
   const registrations = retainRegisteredFloorPoints(document, points);
   const roomByPoint = new Map(floorMemberships(registrations).map(member => [member.pointId, member.roomId]));
+  const heldIds = new Set(floorMemberships(registrations).filter(member => member.held).map(member => member.pointId));
   const placed = new Set(registrations.placements.map(placement => placement.pointId));
   const missingByRoom = new Map<string, string[]>();
   for (const { id } of points) {
     if (placed.has(id)) continue;
+    // Taken out of its cell on purpose (아직 배치 안 한 것): leave it for the owner to place.
+    if (heldIds.has(id)) continue;
     if (placed.size >= FLOOR_POINT_LIMIT) break;
     const roomId = roomByPoint.get(id) ?? firstRoom.id;
     const missing = missingByRoom.get(roomId) ?? [];
@@ -294,6 +334,11 @@ export function floorMemberships(document: FloorDocument): FloorMembership[] {
   const members = new Map((document.memberships ?? []).map(member => [member.pointId, member]));
   for (const {pointId, roomId} of document.placements) members.set(pointId, {pointId, roomId});
   return [...members.values()];
+}
+/** Take an item out of its cell but keep it in the room, waiting in 아직 배치 안 한 것 (renewal C step 3-2). */
+export function holdFloorPoint(document: FloorDocument, pointId: string): FloorDocument {
+  const next = removeFloorPlacement(document, pointId);
+  return { ...next, memberships: next.memberships!.map(member => member.pointId === pointId ? { ...member, held: true as const } : member) };
 }
 export function removeFloorPlacement(document: FloorDocument, pointId: string): FloorDocument {
   return {...document, memberships:floorMemberships(document), placements:document.placements.filter(item=>item.pointId!==pointId)};

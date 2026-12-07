@@ -217,3 +217,20 @@ test("가득 찬 직사각형 룸은 가로는 그대로 두고 세로 칸을 �
   assert.deepEqual(floor.floorRoomGrid(shown.rooms[0]), { columns: 3, rows: 3 });
   assert.equal(shown.placements.length, 7);
 });
+
+test("배치에서 뺀 것은 아직 배치 안 한 것으로 남고 빈칸에 놓으면 다시 배치된다 (시안 C 3-2)", () => {
+  const ids = Array.from({ length: 3 }, (_, index) => `00000000-0000-4000-8000-00000000000${index + 1}`);
+  const grid = floor.placeNewFloorPoints(floor.setFloorRoomGrid({ ...document(), placements: [] }, room, { columns: 3, rows: 2 }), ids, room);
+  const held = floor.holdFloorPoint(grid, ids[1]);
+  assert.deepEqual(floor.unplacedFloorPointIds(held, room), [ids[1]]);
+  assert.deepEqual(floor.normalizeFloorDocument(held), held, "held survives saving");
+  assert.equal(floor.gridFloorDocument(held, ids.map(id => ({ id }))).placements.length, 2, "never auto-placed again");
+  assert.equal(floor.openFloorCells(held, room).length, 4);
+  assert.throws(() => floor.placeFloorPointInCell(held, ids[1], room, { column: 0, row: 0 }), /이미 다른/);
+  const placed = floor.placeFloorPointInCell(held, ids[1], room, { column: 2, row: 1 });
+  assert.deepEqual(floor.unplacedFloorPointIds(placed, room), []);
+  assert.equal(floor.floorMemberships(placed).find(member => member.pointId === ids[1])?.held, undefined);
+  assert.deepEqual(floor.floorGridCell({ columns: 3, rows: 2 }, placed.placements.find(item => item.pointId === ids[1])!), { column: 2, row: 1 });
+  const moved = floor.placeFloorPointInCell(placed, ids[0], room, { column: 0, row: 1 });
+  assert.equal(moved.placements.length, 3, "moving to another empty cell keeps one placement");
+});

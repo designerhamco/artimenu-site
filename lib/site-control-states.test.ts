@@ -309,7 +309,9 @@ test("배치도에서 기기별 Switch와 연결 팝업을 유지한다", async 
   assert.match(editor, /테이블·키오스크 영역을 선택하면/);
   assert.match(editor, /renderSelectedEditor\?\.\(selectedPoint, [^\n]*pointActions/);
   assert.match(editor, /renderSelectedActions\?\.\(selectedPoint/);
-  assert.match(editor, /selectedSettings=\{roomManagement && selected\?\.pointId === p.pointId/);
+  // Renewal C step 3-2: the selected point's settings live in the side column, not a popover on the card.
+  assert.match(editor, /am-ops-floor-side[\s\S]*\{pointSettings\}/);
+  assert.doesNotMatch(editor, /selectedSettings=\{roomManagement/);
   assert.match(editor, /마지막으로 저장한 배치로 되돌립니다/);
   assert.doesNotMatch(read("app/mypage/menus/[menuId]/tables/actions.ts"), /intent === "resume"|export async function updateOrderPointStatus/);
 });
