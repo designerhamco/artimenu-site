@@ -145,3 +145,42 @@
 .am-ops-floor-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2); min-width: 0; }
 .am-ops-floor-head > h3 { margin: 0; }
 .am-ops-floor-head-tools { display: inline-flex; align-items: center; gap: var(--ds-sp-2); margin-inline-start: auto; }
+
+/* ---------- Renewal C (2026-12-07, OpsSubC frames 01–02): store operations only ---------- */
+/* Sub-page tabs and room tabs: one gray box, the chosen item white with a soft lift. */
+.am-ops-shell .am-ops-tabs { display: inline-flex; align-self: start; justify-self: start; gap: 0; width: fit-content; max-width: 100%; padding: 3px; border: 0; border-radius: 10px; background: var(--ds-bg-2); }
+.am-ops-shell .am-ops-tab { height: 34px; padding: 0 14px; border-radius: 8px; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); color: #4d4d4d; }
+.am-ops-shell .am-ops-tab[aria-current="page"] { background: var(--ds-bg); color: var(--ds-ink); box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
+.am-ops-shell .am-ops-tab[aria-current="page"]::after { content: none; }
+.am-ops-shell .am-ops-tab[aria-disabled="true"] { color: var(--ds-ink-4); }
+.am-ops-shell .am-ops-roomlist { gap: 0; padding: 3px; border-radius: 10px; background: var(--ds-bg-2); }
+.am-ops-shell .am-ops-room { height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4d4d4d; font-size: var(--ds-fs-14); }
+.am-ops-shell .am-ops-room[aria-selected="true"] { background: var(--ds-bg); color: var(--ds-ink); box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
+.am-ops-shell .am-ops-room-add { width: 40px; height: 40px; border: 1px solid var(--ds-line); border-radius: 10px; background: var(--ds-bg); }
+.am-ops-room-count { font-size: 12px; font-weight: var(--ds-fw-bold); color: var(--ds-ink-3); font-variant-numeric: tabular-nums; }
+
+/* Stage buttons: white pills, the pressed one black; the dot keeps its stage colour (white ring when pressed). */
+.am-ops-stages { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.am-ops-stage { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--ds-line); border-radius: 999px; background: var(--ds-bg); color: var(--ds-ink); font: inherit; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); white-space: nowrap; cursor: pointer; }
+.am-ops-stage:hover:not([aria-pressed="true"]) { border-color: var(--ds-ink-3); }
+.am-ops-stage:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; }
+.am-ops-stage[aria-pressed="true"] { border-color: var(--ds-ink); background: var(--ds-ink); color: #fff; }
+.am-ops-stage > i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ds-ink-3); }
+.am-ops-stage[data-tone="accent"] > i { background: var(--ds-accent); }
+.am-ops-stage[data-tone="info"] > i { background: var(--ds-tint-info-ink); }
+.am-ops-stage[data-tone="success"] > i { background: var(--ds-tint-success-ink); }
+.am-ops-stage[aria-pressed="true"] > i { box-shadow: 0 0 0 1.5px #fff; }
+.am-ops-stage > small { font-size: 12px; font-weight: var(--ds-fw-bold); color: var(--ds-ink-3); font-variant-numeric: tabular-nums; }
+.am-ops-stage[aria-pressed="true"] > small { color: rgb(255 255 255 / 70%); }
+
+/* Floor-plan order cards: white rounded cards; new = orange edge, chosen = black edge, other stages fade. */
+.am-ops-shell .site-floor-canvas > .site-floor-object[data-point-kind][data-order-table-card] { border-radius: 12px; box-shadow: 0 1px 3px rgb(0 0 0 / 6%); }
+.am-ops-shell .site-floor-canvas > .site-floor-object[data-order-table-card][data-order-new]:not([data-disabled="true"]):not([data-selected="true"]):not([data-checked="true"]) { box-shadow: inset 0 0 0 2px var(--ds-accent); }
+.am-ops-shell .site-floor-canvas > .site-floor-object[data-order-table-card][data-order-empty]:not([data-disabled="true"]):not([data-selected="true"]):not([data-checked="true"]) { border: 1.5px dashed #cfcfcf; background: transparent; box-shadow: none; color: #8c8c8c; }
+.am-ops-ocard-empty { display: block; flex-basis: 100%; margin-top: 4px; font-size: var(--ds-fs-13); font-weight: var(--ds-fw-regular); color: #8c8c8c; }
+.am-ops-shell .site-floor-canvas > .site-floor-object[data-order-table-card][data-selected="true"],
+.am-ops-shell .site-floor-canvas > .site-floor-object[data-order-table-card][data-checked="true"] { outline: 0; box-shadow: inset 0 0 0 2px var(--ds-ink); }
+.am-ops-shell .site-floor-object[data-order-table-card][data-order-dim] { opacity: .32; }
+.am-ops-shell .site-floor-object[data-order-table-card] > .site-order-table-card-actions { border-block-start-color: var(--ds-bg-2); }
+.am-ops-shell .am-ops-ocard-head > b { font-size: 20px; font-weight: var(--ds-fw-heavy); }
+.am-ops-shell .am-ops-elapsed[data-late] { color: var(--ds-tint-danger-ink); }
