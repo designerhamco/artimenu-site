@@ -140,3 +140,8 @@
 .am-ops-hfield[data-grow] { flex: 1 1 140px; }
 .am-ops-hfilter > .am-ops-alert { flex: 1 1 100%; }
 @media (max-width: 639px) { .am-ops-hfield { flex: 1 1 calc(50% - 12px); } .am-ops-hfield > input[type="date"] { width: 100%; } }
+
+/* 테이블·키오스크 배치도 카드 머리 (OpsSubB frame 11): "{룸} 배치도" · 개수 · 격자 크기와 되돌리기. */
+.am-ops-floor-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2); min-width: 0; }
+.am-ops-floor-head > h3 { margin: 0; }
+.am-ops-floor-head-tools { display: inline-flex; align-items: center; gap: var(--ds-sp-2); margin-inline-start: auto; }
