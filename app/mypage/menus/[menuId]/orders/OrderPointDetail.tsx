@@ -134,7 +134,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
       <div className="am-ops-detail">
         <div className="am-ops-detail-head">
           <h3 ref={header} tabIndex={-1} className="sr-only type-label">{group ? "결합 주문 내역" : `${pointLabel} 주문 내역`}</h3>
-          <p>{lead && !group ? <>주문번호 #{lead.orderNumber} <OrderStage status={lead.status} /></> : `주문 총 ${ordered.length}건`}</p>
+          <p>{lead && !group ? <>주문번호 #{lead.orderNumber} <OrderStage status={lead.status} accept={lead.acceptStage} /></> : `주문 총 ${ordered.length}건`}</p>
           {ordered.length > 0 && (
             <AmCheck disabled={pending} checked={allSelected} indeterminate={selected.length > 0}
               onChange={() => setSelectedIds(allSelected ? new Set() : null)}>전체선택</AmCheck>
@@ -158,7 +158,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
                         checked={selectedIds === null || selectedIds.has(order.id)}
                         onChange={checked => selectOrder(order.id, checked)} />
                       <h3 className="type-label">#{order.orderNumber}</h3>
-                      <OrderStage status={order.status} />
+                      <OrderStage status={order.status} accept={order.acceptStage} />
                       <AmOpsChip>{PAYMENT_LABELS[order.paymentStatus] ?? order.paymentStatus}</AmOpsChip>
                       <div className="am-ops-actions">
                         <button type="button" className="am-ops-iconbtn"
@@ -174,6 +174,17 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
                     <PointOrderItems order={order} />
                     {order.cancellationReason && <p className="am-ops-note">취소 사유 · {order.cancellationReason}</p>}
                     <div className="am-ops-dtotal"><span>합계</span><b>{formatAmount(order.totalAmount)}</b></div>
+                    {permissions.canManage && order.acceptStage === "waiting" && (
+                      <form action={submit} className="am-ops-accept">
+                        <input type="hidden" name="menuSiteId" value={menuSiteId} />
+                        <input type="hidden" name="orderId" value={order.id} />
+                        <input type="hidden" name="nextStatus" value="accepted" />
+                        <p>접수하면 주방 ‘조리 전’에 들어가요. 받을 수 없으면 아래 주문취소에서 사유를 골라요.</p>
+                        <button type="submit" name="intent" value="transition" className={amButtonClass({ variant: "primary", size: "sm" })} disabled={pending}>
+                          접수하기
+                        </button>
+                      </form>
+                    )}
                     {permissions.canManage && order.nextStatus === "served" && (
                       <form action={submit} className="am-ops-actions" data-align="end">
                         <input type="hidden" name="menuSiteId" value={menuSiteId} />

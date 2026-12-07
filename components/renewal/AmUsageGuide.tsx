@@ -10,6 +10,7 @@ import {
   normalizeGuidePlan,
   guideVideoKey,
   type GuideControl,
+  type GuideScreen,
   type GuideStep,
   type GuidePlan,
   type GuideTabPlan,
@@ -19,6 +20,7 @@ import {
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import { AmSupportTop } from "./AmSupport";
 import AmGuideScene from "./AmGuideScene";
+import AmDisplayGuideScene from "./AmDisplayGuideScene";
 
 const GUIDE_DEVICE = "windows";
 const GUIDE_BROWSER = "chrome";
@@ -91,11 +93,13 @@ function GuideArticle({ section, plan, index, os, onOsChange }: {
   const shortcut = section.shortcuts?.find(item => item.device === entry);
   const toolbar = section.toolbar?.find(item => item.device === entry);
   const titleId = `${plan}-${section.id}-title`;
+  const [screen, setScreen] = useState<GuideScreen>(section.screens?.[0]?.id ?? "tv");
+  const sectionSteps = section.screens?.find(item => item.id === screen)?.steps ?? section.steps;
   const steps = (
     <div>
       <h3>{section.id === "connection" ? "연결 순서" : "브라우저 메뉴로"}</h3>
       <ol className="am-sup-steps">
-        {section.steps.map((step, stepIndex) => <li key={stepIndex}><span><InstructionStep step={step} /></span></li>)}
+        {sectionSteps.map((step, stepIndex) => <li key={stepIndex}><span><InstructionStep step={step} /></span></li>)}
       </ol>
     </div>
   );
@@ -125,10 +129,19 @@ function GuideArticle({ section, plan, index, os, onOsChange }: {
             // Basic · Dining GUIDE 01·02 play the drawn Chrome scene for the chosen computer until real footage is registered.
             if (!video && plan === "basic" && (section.id === "fullscreen" || section.id === "zoom"))
               return <AmGuideScene scene={section.id} os={os} />;
+            // Display GUIDE 01 plays the drawn smart TV / 일반 모니터 scene for the chosen screen type.
+            if (!video && plan === "display" && section.id === "connection") return <AmDisplayGuideScene screen={screen} />;
             return <VideoFrame title={section.title} video={video} />;
           })()}
         </div>
         <div className="am-sup-how">
+          {section.screens ? (
+            <div className="am-sup-os" role="group" aria-label="화면 종류">
+              {section.screens.map(item => (
+                <button key={item.id} type="button" aria-pressed={screen === item.id} onClick={() => setScreen(item.id)}>{item.label}</button>
+              ))}
+            </div>
+          ) : null}
           {section.shortcuts || section.toolbar ? (
             <div className="am-sup-os" role="group" aria-label="컴퓨터 종류">
               {GUIDE_OS.map(item => (

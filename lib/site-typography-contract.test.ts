@@ -456,7 +456,9 @@ test("UI CSS cannot introduce private or fluid font sizes outside the reference 
         const selector = decl.parent?.type === "rule" ? decl.parent.selector : "";
         const graphic = (local === "components/marketing/marketing.module.css" && selector.split(",").every(part => [...part.matchAll(/\.([A-Za-z0-9_-]+)/g)].some(match => graphicClasses.has(match[1]))))
           || (local === "app/components/home/TabletTemplateCarousel.module.css" && decl.value.includes("cqw"))
-          || (local === "app/components/layout/Navbar.module.css" && selector === ".wordmark");
+          || (local === "app/components/layout/Navbar.module.css" && selector === ".wordmark")
+          // The footer's large clipped wordmark is decoration (sheet ⑬-57), like the header wordmark.
+          || (local === "app/components/layout/Footer.module.css" && selector === ".wordmark");
         if (!graphic && decl.value !== "var(--ui-field-font-size)" && !/^(var\(--(?:type-|site-type-|site-tab-|site-segment-)|inherit$|initial$|unset$)/.test(decl.value)) failures.push(`${local} ${selector}: ${decl.value}`);
       });
     }

@@ -1,4 +1,4 @@
-import { readableFloorDocument, floorRectsOverlap, floorMemberships, placeNewFloorPoints, removeFloorPlacement, snapFloorRect, type FloorDocument, type FloorPlanSnapshot, type FloorSaveResult } from "./menu-floor-plan";
+import { readableFloorDocument, floorRectsOverlap, floorMemberships, placeNewFloorPoints, removeFloorPlacement, snapFloorRect, floorRoomGrid, type FloorDocument, type FloorPlanSnapshot, type FloorSaveResult } from "./menu-floor-plan";
 
 export type RegisteredFloorPoint = { pointId: string; roomId: string; operationId?:string };
 
@@ -20,9 +20,10 @@ export function mergeRegisteredFloorPoint(draft: FloorDocument, committed: Floor
   const target = draft.rooms.find(room => room.id === committedPlacement?.roomId);
   if (!committedPlacement || !target) return draft;
   const committedRoom = committed.rooms.find(room => room.id === target.id);
-  const placement = target.gridSize === committedRoom?.gridSize
+  const targetGrid = floorRoomGrid(target), committedGrid = floorRoomGrid(committedRoom);
+  const placement = targetGrid?.columns === committedGrid?.columns && targetGrid?.rows === committedGrid?.rows
     ? committedPlacement
-    : { ...committedPlacement, ...snapFloorRect(committedPlacement, target.gridSize) };
+    : { ...committedPlacement, ...snapFloorRect(committedPlacement, targetGrid) };
   const next={...base,placements:base.placements.filter(item=>item.pointId!==pointId),memberships:[...floorMemberships(base).filter(item=>item.pointId!==pointId),{pointId,roomId:placement.roomId}]};
   if(next.placements.some(item=>item.roomId===placement.roomId&&floorRectsOverlap(item,placement))){
     try{return placeNewFloorPoints(next,[pointId],placement.roomId);}catch{return next;}

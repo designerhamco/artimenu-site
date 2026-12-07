@@ -3,6 +3,7 @@ import { formatElapsedMinutes, formatKoreanClockTime, formatKoreanDateTime } fro
 import type { OperationHistoryRecord } from "@/lib/operations-history";
 import { formatAmount } from "./OrderReceipt";
 import OrderStage from "./OrderStage";
+import type { OrderAcceptStage } from "@/lib/order-accept";
 
 export const ORDER_CARD_FIELDS = [
   { id: "time", label: "주문시각" },
@@ -27,8 +28,10 @@ export function isLateOrder(createdAt: string, now: number | null) {
 }
 
 /** Order card on the floor plan (renewal B, OpsSubB frame 06): name + state chips, small facts, total. */
-export default function OrderCardSummary({ pointLabel, order, records, fields, now }: {
+export default function OrderCardSummary({ pointLabel, order, records, fields, now, accept }: {
   pointLabel: string;
+  /** Counter acceptance of the shown order (renewal C step 2). */
+  accept?: OrderAcceptStage;
   order: OperationHistoryRecord;
   records: readonly OperationHistoryRecord[];
   fields: ReadonlySet<OrderCardField>;
@@ -43,7 +46,7 @@ export default function OrderCardSummary({ pointLabel, order, records, fields, n
       <b>{pointLabel}</b>
       {fields.has("status") && order.orderStatus && (
         <span data-order-card="status" className="am-ops-ocard-head">
-          <OrderStage status={order.orderStatus} />
+          <OrderStage status={order.orderStatus} accept={accept} />
           {order.orderStatus === "served" && order.unpaid && <AmOpsChip>미결제</AmOpsChip>}
         </span>
       )}

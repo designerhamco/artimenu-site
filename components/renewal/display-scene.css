@@ -1,0 +1,101 @@
+/* 이용가이드 디스플레이 GUIDE 01 장면 (AmDisplayGuideScene). The player, bar, shade, ripple and fade come from
+   guide-scene.css. Like the Chrome and OS drawings, the TV, home screen and remote colours are illustration
+   colours and sit outside the design tokens. */
+.am .am-gs-stage[data-kind="display"] { background: #eef0f3; color: #000; }
+
+.am .am-ds-layer { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .5s, transform .7s cubic-bezier(.4, 0, .2, 1); }
+.am .am-ds-layer[data-on] { opacity: 1; }
+.am .am-ds-back { transform-origin: 1000px 560px; }
+.am .am-ds-back[data-leave] { opacity: 0; transform: scale(.82); }
+.am .am-ds-front { transform: scale(1.06); }
+.am .am-ds-front[data-on] { transform: none; }
+.am .am-ds-port { fill: #c9ccd2; letter-spacing: .02em; }
+
+/* the monitor (or TV) seen from the front */
+.am .am-ds-mon { position: absolute; inset: 0; transform: translateY(80px) scale(.88); transform-origin: 720px 0; }
+.am .am-ds-bezel { position: absolute; top: 46px; left: 186px; width: 1068px; height: 613px; border-radius: 10px; background: #15161a; box-shadow: 0 30px 60px rgb(0 0 0 / 18%); }
+.am .am-ds-screen { position: absolute; top: 60px; left: 200px; width: 1040px; height: 585px; overflow: hidden; background: #000; }
+.am .am-ds-neck { position: absolute; top: 659px; left: 690px; width: 60px; height: 96px; background: linear-gradient(90deg, #2a2c31, #3b3e45, #2a2c31); }
+.am .am-ds-foot { position: absolute; top: 752px; left: 540px; width: 360px; height: 16px; border-radius: 8px 8px 3px 3px; background: #2a2c31; }
+.am .am-ds-shadow { position: absolute; top: 768px; left: 470px; width: 500px; height: 22px; border-radius: 50%; background: radial-gradient(rgb(0 0 0 / 16%), transparent 70%); }
+.am .am-ds-led { position: absolute; top: 648px; left: 716px; width: 8px; height: 4px; border-radius: 2px; background: #444; transition: background .3s; }
+.am .am-ds-led[data-on] { background: #36d17a; box-shadow: 0 0 6px #36d17a; }
+.am .am-ds-mon[data-tv] .am-ds-bezel { top: 40px; left: 176px; width: 1088px; height: 625px; border-radius: 6px; background: #202226; }
+.am .am-ds-mon[data-tv] .am-ds-neck { top: 665px; left: 650px; width: 140px; height: 70px; border-radius: 0 0 8px 8px; background: linear-gradient(#2a2c31, #1d1f23); }
+.am .am-ds-mon[data-tv] .am-ds-foot { top: 735px; left: 600px; width: 240px; }
+
+.am .am-ds-scr { position: absolute; inset: 0; opacity: 0; transition: opacity .45s; }
+.am .am-ds-scr[data-on] { opacity: 1; }
+
+/* TV home */
+.am .am-ds-home { background: linear-gradient(160deg, #1b2236, #10131c 60%); color: #fff; }
+.am .am-ds-clock { position: absolute; top: 26px; right: 34px; color: #e8eaf0; font-size: 20px; font-weight: 600; }
+.am .am-ds-hello { position: absolute; top: 70px; left: 46px; font-size: 30px; font-weight: 700; }
+.am .am-ds-rowt { position: absolute; top: 156px; left: 46px; color: #aab0c0; font-size: 17px; font-weight: 600; }
+.am .am-ds-tiles { position: absolute; top: 192px; left: 46px; display: flex; gap: 22px; }
+.am .am-ds-tile { position: relative; display: grid; place-items: center; width: 138px; height: 96px; border-radius: 10px; transition: transform .2s, box-shadow .2s; }
+.am .am-ds-tile span { position: absolute; bottom: -30px; left: 0; width: 100%; color: #cfd3dd; font-size: 15px; text-align: center; opacity: 0; transition: opacity .2s; }
+.am .am-ds-tile[data-focus] { transform: scale(1.1); box-shadow: 0 0 0 4px #fff, 0 12px 28px rgb(0 0 0 / 45%); }
+.am .am-ds-tile[data-focus] span { color: #fff; font-weight: 600; opacity: 1; }
+.am .am-ds-shelf { position: absolute; top: 366px; left: 46px; display: flex; gap: 22px; }
+.am .am-ds-poster { width: 220px; height: 124px; border-radius: 10px; opacity: .85; }
+
+/* app store */
+.am .am-ds-store { background: #12151d; color: #fff; }
+.am .am-ds-search { position: absolute; top: 40px; left: 46px; display: flex; align-items: center; gap: 12px; width: 520px; height: 56px; padding: 0 20px; border-radius: 28px; background: #232838; box-shadow: 0 0 0 3px #fff; font-size: 22px; }
+.am .am-ds-search i { color: #8a90a0; font-style: normal; }
+.am .am-ds-caret { display: inline-block; width: 2px; height: 26px; margin-left: -10px; background: #fff; animation: am-ds-blink 1s steps(1) infinite; }
+@keyframes am-ds-blink { 50% { opacity: 0; } }
+.am .am-ds-results { position: absolute; top: 140px; left: 46px; display: flex; gap: 26px; opacity: 0; transition: opacity .3s; }
+.am .am-ds-results[data-on] { opacity: 1; }
+.am .am-ds-app { width: 286px; height: 300px; padding: 26px; border-radius: 14px; background: #1d2230; transition: transform .2s, box-shadow .2s; }
+.am .am-ds-app[data-dim] { opacity: .55; }
+.am .am-ds-app[data-focus] { transform: scale(1.05); box-shadow: 0 0 0 4px #fff, 0 14px 30px rgb(0 0 0 / 45%); }
+.am .am-ds-appicon { display: grid; place-items: center; width: 86px; height: 86px; border-radius: 20px; }
+.am .am-ds-appname { margin-top: 18px; font-size: 22px; font-weight: 700; }
+.am .am-ds-appsub { margin-top: 6px; color: #9aa0b0; font-size: 15px; }
+.am .am-ds-install { position: relative; display: grid; place-items: center; height: 46px; margin-top: 24px; overflow: hidden; border-radius: 23px; background: #2c3346; font-size: 17px; font-weight: 700; }
+.am .am-ds-app[data-focus] .am-ds-install { background: #fff; color: #12151d; }
+.am .am-ds-install b { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: #36d17a; }
+.am .am-ds-install em { position: relative; font-style: normal; }
+
+/* browser app with the on-screen keyboard */
+.am .am-ds-browser { background: #fff; }
+.am .am-ds-bbar { position: absolute; top: 0; right: 0; left: 0; display: flex; align-items: center; gap: 10px; height: 35px; padding: 0 10px; background: #2b2f3a; }
+.am .am-ds-addr { display: flex; flex: 1; align-items: center; height: 23px; padding: 0 12px; border-radius: 12px; background: #3a3f4c; color: #c5cad6; font-size: 13px; transition: box-shadow .2s; }
+.am .am-ds-addr[data-focus] { box-shadow: 0 0 0 2px #fff; }
+.am .am-ds-addr[data-typed] { color: #fff; }
+.am .am-ds-bbody { position: absolute; top: 35px; right: 0; bottom: 0; left: 0; display: grid; place-items: center; background: #f4f5f7; }
+.am .am-ds-bhint { display: grid; justify-items: center; gap: 14px; color: #9aa0ad; font-size: 18px; }
+.am .am-ds-menu { position: absolute; top: 35px; left: 0; width: 1040px; height: 550px; object-fit: cover; opacity: 0; transition: opacity .5s; }
+.am .am-ds-menu[data-on] { opacity: 1; }
+.am .am-ds-load { position: absolute; top: 33px; left: 0; width: 0; height: 3px; background: #4f8cff; }
+.am .am-ds-kbd { position: absolute; right: 0; bottom: 0; left: 0; height: 230px; padding: 18px 70px; background: #1b1e26; transform: translateY(100%); transition: transform .35s cubic-bezier(.4, 0, .2, 1); }
+.am .am-ds-kbd[data-on] { transform: none; }
+.am .am-ds-krow { display: flex; justify-content: center; gap: 8px; margin-bottom: 8px; }
+.am .am-ds-k { display: grid; place-items: center; width: 56px; height: 40px; border-radius: 6px; background: #2c303b; color: #dfe2ea; font-size: 18px; font-weight: 600; }
+.am .am-ds-k[data-wide] { width: 120px; font-size: 15px; }
+.am .am-ds-k[data-space] { width: 300px; }
+.am .am-ds-k[data-hit] { background: #fff; color: #111; }
+
+/* remote: the pressed button lights orange */
+.am .am-ds-remote { position: absolute; top: 440px; left: 1290px; width: 104px; height: 350px; border-radius: 48px; background: linear-gradient(#2d3036, #1d1f24); box-shadow: 0 16px 30px rgb(0 0 0 / 25%), inset 0 1px 0 rgb(255 255 255 / 10%); transform: rotate(-8deg); }
+.am .am-ds-pw { position: absolute; top: 26px; left: 38px; width: 20px; height: 20px; border: 2px solid #ef5350; border-radius: 50%; }
+.am .am-ds-dpad { position: absolute; top: 74px; left: 12px; width: 72px; height: 72px; border-radius: 50%; background: #3a3d45; }
+.am .am-ds-dpad i { position: absolute; width: 0; height: 0; border: 7px solid transparent; transition: border-color .1s; }
+.am .am-ds-dpad [data-dir="up"] { top: 6px; left: 29px; border-bottom-color: #9aa0ad; }
+.am .am-ds-dpad [data-dir="down"] { bottom: 6px; left: 29px; border-top-color: #9aa0ad; }
+.am .am-ds-dpad [data-dir="left"] { top: 29px; left: 6px; border-right-color: #9aa0ad; }
+.am .am-ds-dpad [data-dir="right"] { top: 29px; right: 6px; border-left-color: #9aa0ad; }
+.am .am-ds-dpad [data-dir="up"][data-hit] { border-bottom-color: #ff4600; }
+.am .am-ds-dpad [data-dir="down"][data-hit] { border-top-color: #ff4600; }
+.am .am-ds-dpad [data-dir="right"][data-hit] { border-left-color: #ff4600; }
+.am .am-ds-ok { position: absolute; top: 96px; left: 34px; width: 28px; height: 28px; border-radius: 50%; background: #50545e; transition: background .1s; }
+.am .am-ds-ok[data-hit] { background: #ff4600; }
+.am .am-ds-rb { position: absolute; left: 22px; width: 52px; height: 14px; border-radius: 7px; background: #3a3d45; }
+
+/* step caption */
+.am .am-ds-cap { position: absolute; top: 28px; left: 32px; z-index: 40; display: flex; align-items: center; gap: 14px; padding: 12px 20px 12px 12px; border: 1px solid #e2e2e2; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); color: #000; font-size: 22px; font-weight: 600; transition: opacity .3s, transform .3s; }
+.am .am-ds-cap b { display: grid; place-items: center; width: 34px; height: 34px; background: #000; color: #fff; font-size: 18px; }
+.am .am-ds-cap[data-swap] { opacity: 0; transform: translateY(-8px); }
+.am .am-ds-ripple { width: 60px; height: 60px; margin: -30px 0 0 -30px; border-width: 3px; }

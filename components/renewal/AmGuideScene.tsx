@@ -1,20 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Pause, Play } from "@/app/components/ui/site-icon";
-import "./guide-scene.css";
+import type { ReactNode } from "react";
+import AmScenePlayer, { sceneEase as ease, type SceneClock, type SceneTimeline } from "./AmScenePlayer";
 
 /**
  * 이용가이드 GUIDE 01·02 장면 (2026-12-07, user-approved draft): a drawn Chrome window plays the guide's steps —
  * ⋮ → 전체 화면, or ⋮ → − / + — over real REAL MATCHA captures. Zoom frames are the actual menu laid out at 90/100/110%
  * (the menu re-flows; 125% would change the column count, so it is not shown). Windows · Linux and Mac follow the
  * guide's computer switch. It plays only while on screen and starts paused on reduced motion. A video-style bar
- * (play/pause, progress, time) sits at the bottom; while paused the scene is dimmed and pressing it plays again.
+ * (play/pause, a seek slider, time) sits at the bottom; while paused the scene is dimmed and pressing it plays again.
+ * Seeking replays the timeline instantly up to the chosen time, so a paused scene can be moved to any moment.
+ * 크게 보기 opens the same scene in a large popup at the same moment (the small one pauses meanwhile).
  */
 export type GuideSceneKind = "fullscreen" | "zoom";
 export type GuideSceneOs = "windows" | "mac";
 
-const STAGE_WIDTH = 1440;
 const SHOT_DIR = "/guides/chrome";
 const LABELS: Record<GuideSceneKind, string> = {
   fullscreen: "크롬 오른쪽 위 더보기 버튼을 누르고 확대/축소 옆의 전체 화면 버튼을 눌러 메뉴판이 화면을 가득 채우는 장면",
@@ -67,9 +67,7 @@ const MENU: readonly MenuItem[] = [
   ["exit", "종료", "", ""],
 ];
 
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 type Point = { x: number; y: number };
-class Stopped extends Error {}
 
 function Svg({ size = 16, children, box = 16 }: { size?: number; box?: number; children: ReactNode }) {
   return <svg width={size} height={size} viewBox={`0 0 ${box} ${box}`} aria-hidden="true">{children}</svg>;
@@ -209,64 +207,28 @@ function MacChrome() {
   );
 }
 
-export default function AmGuideScene({ scene, os }: { scene: GuideSceneKind; os: GuideSceneOs }) {
-  const frameRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const pausedRef = useRef(false);
-  const [paused, setPaused] = useState(false);
+export default function AmGuideScene({ scene, os, startAt = 0, startPaused = false, inPopup = false }: {
+  scene: GuideSceneKind;
+  os: GuideSceneOs;
+  /** Where to begin (ms), used by the 크게 보기 popup. */
+  startAt?: number;
+  startPaused?: boolean;
+  /** Inside the popup: no 크게 보기 button. */
+  inPopup?: boolean;
+}) {
   const mac = os === "mac";
   const shots = scene === "fullscreen" ? { base: `${os}-100`, full: "fullscreen" } : { base: `${os}-100`, 90: `${os}-90`, 110: `${os}-110` };
 
-  useEffect(() => {
-    const frame = frameRef.current, stage = stageRef.current;
-    if (!frame || !stage) return;
+  const build = ({ stage, scale, tickFor, wait, skipping }: SceneClock): SceneTimeline => {
     const q = <T extends HTMLElement>(name: string) => stage.querySelector<T>(`[data-gs="${name}"]`)!;
-    const bar = frame.querySelector<HTMLElement>('[data-gs="progress"]')!, time = frame.querySelector<HTMLElement>('[data-gs="time"]')!;
     const cursor = q("cursor"), ripple = q("ripple"), menu = q("menu"), kebab = q("kebab"), fade = q("fade"), content = q("content");
     const fsButton = q("fullscreen"), minus = q("minus"), plus = q("plus"), zoomValue = q("zoom-value"), zoomChip = q("zoom-chip");
     const zoomPlus = stage.querySelector<SVGPathElement>('[data-gs="zoom-plus"]')!;
     const hint = stage.querySelector<HTMLElement>('[data-gs="hint"]');
     const on = (el: Element, value: boolean, attr = "data-on") => (value ? el.setAttribute(attr, "") : el.removeAttribute(attr));
 
-    const fit = () => { stage.style.transform = `scale(${frame.clientWidth / STAGE_WIDTH})`; };
-    const resize = new ResizeObserver(fit);
-    resize.observe(frame);
-    fit();
-
-    let visible = false;
-    const seen = new IntersectionObserver(entries => { visible = entries.some(entry => entry.isIntersecting); }, { threshold: 0.2 });
-    seen.observe(frame);
-
-    let alive = true;
     let pos: Point = { x: 760, y: 520 };
-    /** Playing time of the current loop and the loop length, measured once by a dry run of the timeline. */
-    let clock = 0, length = 0, measuring = false;
-    const clockText = (ms: number, up = false) => { const s = (up ? Math.ceil : Math.floor)(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
-    const showClock = () => {
-      const share = length ? Math.min(clock / length, 1) : 0;
-      bar.style.transform = `scaleX(${share})`;
-      time.textContent = `${clockText(clock)} / ${clockText(length, true)}`;
-    };
     const setCursor = (p: Point) => { pos = p; cursor.style.transform = `translate(${p.x - 2}px, ${p.y - 2}px)`; };
-    const running = () => !pausedRef.current && visible;
-    const tickFor = (ms: number, step?: (t: number) => void) => new Promise<void>((resolve, reject) => {
-      if (measuring) { length += ms; return resolve(); }
-      let elapsed = 0, last = performance.now();
-      const tick = (now: number) => {
-        if (!alive) return reject(new Stopped());
-        if (running()) {
-          const delta = Math.min(now - last, ms - elapsed);
-          elapsed += delta;
-          if (ms > 1) { clock += delta; showClock(); }
-        }
-        last = now;
-        const t = Math.min(elapsed / ms, 1);
-        step?.(t);
-        if (t >= 1) resolve(); else requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    });
-    const wait = (ms: number) => tickFor(ms);
     const move = (to: Point, ms: number) => {
       const from = { ...pos };
       const bend = { x: (from.x + to.x) / 2 + (to.y - from.y) * 0.12, y: (from.y + to.y) / 2 - (to.x - from.x) * 0.08 };
@@ -276,13 +238,15 @@ export default function AmGuideScene({ scene, os }: { scene: GuideSceneKind; os:
       });
     };
     const center = (el: Element): Point => {
-      const scale = frame.clientWidth / STAGE_WIDTH, r = el.getBoundingClientRect(), s = stage.getBoundingClientRect();
-      return { x: (r.left - s.left + r.width / 2) / scale, y: (r.top - s.top + r.height / 2) / scale };
+      const k = scale(), r = el.getBoundingClientRect(), s = stage.getBoundingClientRect();
+      return { x: (r.left - s.left + r.width / 2) / k, y: (r.top - s.top + r.height / 2) / k };
     };
     const click = async () => {
       on(cursor, true, "data-press");
-      ripple.style.left = `${pos.x}px`; ripple.style.top = `${pos.y}px`;
-      ripple.removeAttribute("data-go"); void ripple.offsetWidth; ripple.setAttribute("data-go", "");
+      if (!skipping()) {
+        ripple.style.left = `${pos.x}px`; ripple.style.top = `${pos.y}px`;
+        ripple.removeAttribute("data-go"); void ripple.offsetWidth; ripple.setAttribute("data-go", "");
+      }
       await wait(140);
       on(cursor, false, "data-press");
     };
@@ -302,10 +266,9 @@ export default function AmGuideScene({ scene, os }: { scene: GuideSceneKind; os:
       setZoom(100);
       on(cursor, false, "data-hidden"); setCursor({ x: 760, y: 520 });
       void stage.offsetWidth;
-      stage.removeAttribute("data-instant");
+      if (!skipping()) stage.removeAttribute("data-instant");
       on(fade, false);
     };
-    /** The end of each scene, shown still when motion is reduced. */
     const showResult = () => {
       reset();
       on(cursor, true, "data-hidden");
@@ -364,65 +327,35 @@ export default function AmGuideScene({ scene, os }: { scene: GuideSceneKind; os:
       await wait(400);
       await end();
     };
-
-    const play = () => (scene === "fullscreen" ? playFullscreen() : playZoom());
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const waitForPlay = () => tickFor(1);
-    (async () => {
-      try {
-        measuring = true;
-        await play();
-        measuring = false;
-        reset();
-        showClock();
-        if (reduced) {
-          pausedRef.current = true;
-          showResult();
-          requestAnimationFrame(() => setPaused(true));
-          await waitForPlay();
-        }
-        for (;;) { clock = 0; showClock(); await play(); }
-      } catch (error) {
-        if (!(error instanceof Stopped)) throw error;
-      }
-    })();
-
-    return () => { alive = false; resize.disconnect(); seen.disconnect(); };
-  }, [scene, mac]);
-
-  const toggle = () => {
-    pausedRef.current = !pausedRef.current;
-    setPaused(pausedRef.current);
+    return { play: () => (scene === "fullscreen" ? playFullscreen() : playZoom()), reset, showResult };
   };
 
   return (
-    <div className="am-gs" ref={frameRef} data-paused={paused ? "" : undefined}>
-      <div className="am-gs-stage" ref={stageRef} data-os={os} role="img" aria-label={`${mac ? "Mac" : "Windows · Linux"} ${LABELS[scene]}`}>
-        <div className="am-gs-content" data-gs="content" data-quick={scene === "zoom" ? "" : undefined}>
-          {Object.entries(shots).map(([key, name]) => (
-            // eslint-disable-next-line @next/next/no-img-element -- fixed local guide captures swapped by the timeline
-            <img key={key} data-shot={key} src={`${SHOT_DIR}/${name}.jpg`} alt="" loading="lazy" decoding="async" />
-          ))}
-        </div>
-        {mac ? <MacChrome /> : <WindowsChrome />}
-        <ChromeMenu mac={mac} />
-        {!mac && scene === "fullscreen" ? <div className="am-gs-hint" data-gs="hint">전체 화면 모드를 종료하려면 <kbd>F11</kbd> 키를 누르세요</div> : null}
-        <div className="am-gs-ripple" data-gs="ripple" />
-        <div className="am-gs-cursor" data-gs="cursor">
-          <svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><path d="M2 2v22l5.5-5.2 3.6 8.4 3.4-1.5-3.6-8.2H18z" fill="#fff" stroke="#000" strokeWidth="1.4" strokeLinejoin="round" /></svg>
-        </div>
-        <div className="am-gs-fade" data-gs="fade" />
+    <AmScenePlayer
+      label={`${mac ? "Mac" : "Windows · Linux"} ${LABELS[scene]}`}
+      largeTitle={`${mac ? "Mac" : "Windows · Linux"} 장면 크게 보기`}
+      sceneKey={`${scene}:${os}`}
+      build={build}
+      renderLarge={start => <AmGuideScene scene={scene} os={os} startAt={start.at} startPaused={start.paused} inPopup />}
+      stageAttributes={{ "data-os": os }}
+      startAt={startAt}
+      startPaused={startPaused}
+      inPopup={inPopup}
+    >
+      <div className="am-gs-content" data-gs="content" data-quick={scene === "zoom" ? "" : undefined}>
+        {Object.entries(shots).map(([key, name]) => (
+          // eslint-disable-next-line @next/next/no-img-element -- fixed local guide captures swapped by the timeline
+          <img key={key} data-shot={key} src={`${SHOT_DIR}/${name}.jpg`} alt="" loading="lazy" decoding="async" />
+        ))}
       </div>
-      <button type="button" className="am-gs-shade" onClick={toggle} tabIndex={-1} aria-hidden="true">
-        <span className="am-gs-big"><Play size={28} aria-hidden="true" /></span>
-      </button>
-      <div className="am-gs-bar">
-        <button type="button" className="am-gs-toggle" onClick={toggle} aria-label={paused ? "장면 재생" : "장면 일시정지"}>
-          {paused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
-        </button>
-        <span className="am-gs-track" aria-hidden="true"><span className="am-gs-fill" data-gs="progress" /></span>
-        <span className="am-gs-time" data-gs="time" aria-hidden="true">0:00 / 0:00</span>
+      {mac ? <MacChrome /> : <WindowsChrome />}
+      <ChromeMenu mac={mac} />
+      {!mac && scene === "fullscreen" ? <div className="am-gs-hint" data-gs="hint">전체 화면 모드를 종료하려면 <kbd>F11</kbd> 키를 누르세요</div> : null}
+      <div className="am-gs-ripple" data-gs="ripple" />
+      <div className="am-gs-cursor" data-gs="cursor">
+        <svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><path d="M2 2v22l5.5-5.2 3.6 8.4 3.4-1.5-3.6-8.2H18z" fill="#fff" stroke="#000" strokeWidth="1.4" strokeLinejoin="round" /></svg>
       </div>
-    </div>
+      <div className="am-gs-fade" data-gs="fade" />
+    </AmScenePlayer>
   );
 }

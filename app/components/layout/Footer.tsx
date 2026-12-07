@@ -76,12 +76,6 @@ const Footer = () => {
                 </div>
               </nav>
             </div>
-            <div className={styles.desktopBusiness}>
-              <section className={styles.business} aria-labelledby="footer-company-title">
-                <h2 id="footer-company-title" className="type-content-title sr-only">사업자 정보</h2>
-                <BusinessDetails />
-              </section>
-            </div>
             <div className={styles.mobileSections} aria-label="푸터 상세 메뉴">
               {mobileGroups.map((group) => (
                 <details key={group.title} className={styles.disclosure}>
@@ -102,31 +96,40 @@ const Footer = () => {
                 </div>
               </details>
             </div>
-            <div className={styles.bottom}>
-              <nav className={styles.legal} aria-label="약관 및 정책">
-                <Link href="/terms">이용약관</Link>
-                <Link href="/privacy">개인정보 처리방침</Link>
-                {showAdminLink ? <Link href="/admin">Admin</Link> : null}
-              </nav>
-              <div className={styles.utilities}>
-                <DropdownMenu modal={false}>
-                  <DropdownMenuTrigger className={`type-control ${styles.familyTrigger}`}>
-                    패밀리 사이트 <ChevronDown size={16} aria-hidden="true" />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent side="top" align="end" aria-label="패밀리 사이트">
-                    {familySites.map(({ label, href }) => (
-                      <DropdownMenuItem key={href} asChild>
-                        <a href={href} target="_blank" rel="noopener noreferrer">
-                          {label}<ArrowUpRight size={16} aria-hidden="true" />
-                          <span className="sr-only"> (새 탭에서 열기)</span>
-                        </a>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-                <p className={`type-body-sm ${styles.copyright}`}>© 2026 ArtiMenu Studio.</p>
+            <div className={styles.base}>
+              <div className={styles.desktopBusiness}>
+                <section className={styles.business} aria-labelledby="footer-company-title">
+                  <h2 id="footer-company-title" className="type-content-title sr-only">사업자 정보</h2>
+                  <BusinessDetails />
+                </section>
+              </div>
+              <div className={styles.bottom}>
+                <nav className={styles.legal} aria-label="약관 및 정책">
+                  <Link href="/terms">이용약관</Link>
+                  <Link href="/privacy">개인정보 처리방침</Link>
+                  {showAdminLink ? <Link href="/admin">Admin</Link> : null}
+                </nav>
+                <div className={styles.utilities}>
+                  <DropdownMenu modal={false}>
+                    <DropdownMenuTrigger className={`type-control ${styles.familyTrigger}`}>
+                      패밀리 사이트 <ChevronDown size={16} aria-hidden="true" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent side="top" align="end" aria-label="패밀리 사이트">
+                      {familySites.map(({ label, href }) => (
+                        <DropdownMenuItem key={href} asChild>
+                          <a href={href} target="_blank" rel="noopener noreferrer">
+                            {label}<ArrowUpRight size={16} aria-hidden="true" />
+                            <span className="sr-only"> (새 탭에서 열기)</span>
+                          </a>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  <p className={`type-body-sm ${styles.copyright}`}>© 2026 ArtiMenu Studio.</p>
+                </div>
               </div>
             </div>
+            <p className={styles.wordmark} aria-hidden="true">ArtiMenu</p>
           </div>
         </div>
       </div>

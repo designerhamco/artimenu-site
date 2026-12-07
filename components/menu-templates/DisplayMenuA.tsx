@@ -110,7 +110,6 @@ type DisplayFitMeasurement = {
 
 const DISPLAY_MAX_PRICE_OPTIONS = 3;
 const DISPLAY_OPTION_GRID_GAP = "clamp(16px, calc(var(--display-row) * 0.4), 34px)";
-const DISPLAY_PUBLIC_PAGE_INTERVAL_MS = 8000;
 const DISPLAY_FIT_MAX_ITERATIONS = 10;
 const DISPLAY_FIT_MAX_PHASE = 4;
 const DISPLAY_FIT_MIN_SCALE = 0.08;
@@ -1663,7 +1662,9 @@ export default function DisplayMenuA(props: PublicMenuTemplateProps) {
   const activePageIndex = activeRenderPage ? displayPages.findIndex((page) => page.id === activeRenderPage.id) : -1;
   const activePageParam = activePageIndex >= 0 ? String(activePageIndex + 1) : null;
   const isFramedPreview = props.mode === "preview" && searchParams.get("embedded") === "1" && searchParams.get("detached") !== "1";
-  const showPreviewSelector = props.mode === "preview" && displayPages.length > 1;
+  // 2026-12-07 (user): public displays show the same bottom page/language controls as the preview and stay on the
+  // chosen page (no automatic rotation); the page is kept in ?page= so a reload reopens it.
+  const showPreviewSelector = displayPages.length > 1;
   const activeSettings = activePage ? normalizeMenuPageDisplaySettings(activePage.display_settings) : null;
   const isPromotionPage = activeSettings?.pageType === "promotion";
   const isSplitMenuPage = activeSettings?.pageType !== "promotion" && activeSettings?.menuLayoutType === "split_image_menu";
@@ -1708,20 +1709,6 @@ export default function DisplayMenuA(props: PublicMenuTemplateProps) {
     return () => window.removeEventListener("message", receive);
   }, [isFramedPreview, displayPages, effectiveSelectedPageId, props.locale]);
 
-  useEffect(() => {
-    if (props.mode !== "public" || displayPages.length <= 1) return undefined;
-
-    const intervalId = window.setInterval(() => {
-      setSelectedPageId((currentPageId) => {
-        const currentIndex = displayPages.findIndex((page) => page.id === currentPageId);
-        const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % displayPages.length : 0;
-        return displayPages[nextIndex]?.id ?? currentPageId;
-      });
-    }, DISPLAY_PUBLIC_PAGE_INTERVAL_MS);
-
-    return () => window.clearInterval(intervalId);
-  }, [displayPages, props.mode]);
-
   if (!activeRenderPage || !activePage) {
     return (
       <>
@@ -1749,7 +1736,6 @@ export default function DisplayMenuA(props: PublicMenuTemplateProps) {
         onKeyDown={displayControls.reveal}
         data-display-preview-controls-visible={displayControls.visible ? "true" : "false"}
         data-display-active-page={activePageParam}
-        data-display-autoplay={props.mode === "public" ? "true" : "false"}
         data-spacing-contract="canvas-fit"
       >
         <h1 className="sr-only">{displayTitle}</h1>

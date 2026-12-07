@@ -6,6 +6,7 @@ export type GuideSectionId = "connection" | "fullscreen" | "zoom";
 export type GuideVideo = { src: string; captionsSrc: string; poster?: string };
 export type GuideControl = "more" | "fullscreen" | "zoom-in" | "zoom-out";
 export type GuideStep = string | readonly (string | { control: GuideControl })[];
+export type GuideScreen = "tv" | "monitor";
 export type GuideShortcut = {
   device: string;
   commands: readonly { label: string; keys: readonly string[] }[];
@@ -17,9 +18,17 @@ export type GuideSection = {
   steps: readonly GuideStep[];
   shortcuts?: readonly GuideShortcut[];
   toolbar?: readonly { device: string; steps: readonly string[] }[];
+  /** Steps per screen type (display connection); the guide shows a 화면 종류 switch, the first entry is the default. */
+  screens?: readonly { id: GuideScreen; label: string; steps: readonly GuideStep[] }[];
   note?: string;
   sources?: readonly { label: string; href: string }[];
 };
+
+const DISPLAY_TV_STEPS: readonly GuideStep[] = [
+  "TV를 켜고 홈 화면에서 ‘인터넷’(웹 브라우저) 앱을 엽니다.",
+  "리모컨으로 주소창을 선택하고 공개 메뉴판 주소를 입력합니다.",
+  "TV 설정에서 화면 보호기와 절전(자동 꺼짐)을 끕니다.",
+];
 
 export const GUIDE_PLANS = [
   {
@@ -326,13 +335,22 @@ export function getGuideSections(
     {
       id: "connection",
       title: "매장의 큰 화면에 메뉴판 연결하기",
-      body: "일반 모니터는 PC를 연결하고, 스마트 TV는 웹 브라우저 지원 여부를 먼저 확인하세요.",
-      steps: [
-        "미니 PC나 노트북을 HDMI로 모니터에 연결하고 모니터의 입력을 맞춥니다.",
-        "연결한 PC에서 공개 메뉴판 주소를 열고 표시할 페이지를 선택합니다.",
-        "브라우저 전체 화면과 모니터의 화면 방향·자동 꺼짐을 각각 확인합니다.",
+      body: "스마트 TV는 TV에 들어 있는 ‘인터넷’ 앱으로, 일반 모니터는 HDMI에 TV 스틱을 꽂아 메뉴판 주소를 엽니다.",
+      steps: DISPLAY_TV_STEPS,
+      screens: [
+        { id: "tv", label: "스마트 TV", steps: DISPLAY_TV_STEPS },
+        {
+          id: "monitor",
+          label: "일반 모니터",
+          steps: [
+            "모니터 뒤 HDMI 단자에 TV 스틱을 꽂고 USB 전원을 연결한 뒤, 모니터 입력을 그 HDMI로 맞춥니다.",
+            "TV 스틱 홈 화면에서 앱 스토어를 열고 웹 브라우저 앱을 찾아 설치합니다.",
+            "설치한 브라우저 앱을 열고 리모컨으로 공개 메뉴판 주소를 입력합니다.",
+            "TV 스틱 설정에서 화면 보호기와 절전(자동 꺼짐)을 끕니다.",
+          ],
+        },
       ],
-      note: "스마트 TV는 모델별 브라우저와 웹 기능이 달라 같은 메뉴를 제공하지 않을 수 있습니다. TV 브라우저에서 표시가 어렵다면 PC 연결 방식을 이용하세요. 디스플레이 신규 신청은 준비 중입니다.",
+      note: "TV에서는 컴퓨터용 크롬 대신 TV에 맞게 만든 브라우저 앱을 씁니다. 메뉴판 가장자리가 잘려 보이면 TV 화면 크기 설정을 ‘원본’이나 ‘화면 맞춤’으로 바꾸세요. 미니 PC나 노트북을 HDMI로 연결해도 됩니다. 디스플레이 신규 신청은 준비 중입니다.",
     },
     ...sections,
   ];

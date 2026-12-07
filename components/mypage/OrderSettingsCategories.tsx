@@ -1,34 +1,29 @@
 "use client";
-import { useId, useState, type ReactNode } from "react";
-import { Bell, CreditCard, MessageCircle } from "@/app/components/ui/site-icon";
-import AmSegmentTabs from "@/components/renewal/AmSegmentTabs";
+import type { ReactNode } from "react";
+import { AmOpsSettingsLinks, type AmOpsSettingsLink } from "@/components/renewal/AmOpsSettingsNav";
+import AmOpsSettingsTabs from "@/components/renewal/AmOpsSettingsTabs";
+import { ORDER_SETTINGS_CATEGORIES, type OrderSettingsCategory } from "./operation-settings-links";
 
-type Category = "payment" | "notifications" | "ready";
-const CATEGORIES: Array<{ value: Category; label: string; icon: ReactNode }> = [
-  { value: "payment", label: "결제 방식", icon: <CreditCard aria-hidden="true" /> },
-  { value: "notifications", label: "주문 알림", icon: <Bell aria-hidden="true" /> },
-  { value: "ready", label: "조리완료 알림톡", icon: <MessageCircle aria-hidden="true" /> },
-];
-
-/** 주문 설정 분류 as the renewal box segment; the three panels stay mounted. */
+/**
+ * 주문 설정 분류, store-operations renewal C (OpsSubC2 section 08): the settings list on the left (주문 받는 방식 ·
+ * 알림 · 소리 · 조리완료 알림톡 as vertical tabs, then links to 호출 설정 / 호출 항목). The three panels stay mounted,
+ * so unsaved edits survive switching, as before.
+ */
 export default function OrderSettingsCategories({
   payment,
   notifications,
   ready,
   initialCategory = "payment",
+  callLinks = [],
 }: {
   payment: ReactNode;
   notifications: ReactNode;
   ready: ReactNode;
-  initialCategory?: Category;
+  initialCategory?: OrderSettingsCategory;
+  callLinks?: AmOpsSettingsLink[];
 }) {
-  const [category, setCategory] = useState<Category>(initialCategory);
-  const id = useId();
-  const panels: Record<Category, ReactNode> = { payment, notifications, ready };
-  return <div className="am-ops-page">
-    <AmSegmentTabs label="주문 설정 분류" idBase={id} value={category} onChange={setCategory} items={CATEGORIES} className="am-ops-category" />
-    {CATEGORIES.map(item => <div key={item.value} id={`${id}-panel-${item.value}`} role="tabpanel" aria-labelledby={`${id}-tab-${item.value}`} hidden={category !== item.value}>
-      {panels[item.value]}
-    </div>)}
-  </div>;
+  const panels: Record<OrderSettingsCategory, ReactNode> = { payment, notifications, ready };
+  return <AmOpsSettingsTabs label="주문 설정 분류" initial={initialCategory}
+    tabs={ORDER_SETTINGS_CATEGORIES.map(item => ({ ...item, panel: panels[item.value] }))}
+    after={<AmOpsSettingsLinks label="호출 설정" items={callLinks} />} />;
 }

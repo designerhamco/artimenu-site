@@ -16,9 +16,26 @@ export const FLOOR_GRID = { min: 1, initial: 5, max: 10 } as const;
 const FLOOR_POINT_LIMIT = 200;
 const LEGACY_GRID_LIMIT = Math.ceil(Math.sqrt(FLOOR_POINT_LIMIT));
 
-export type FloorRoom = { id: string; name: string; emoji?: string; aspectRatio: number; gridSize?: number };
+/** `gridSize` = columns; `gridRows` = rows (renewal C step 3, 2026-12-07). A room saved before keeps gridSize × gridSize. */
+export type FloorRoom = { id: string; name: string; emoji?: string; aspectRatio: number; gridSize?: number; gridRows?: number };
+export type FloorGrid = { columns: number; rows: number };
+/** The room's grid, or undefined for an old free layout. */
+export function floorRoomGrid(room: Pick<FloorRoom, "gridSize" | "gridRows"> | undefined): FloorGrid | undefined {
+  return room?.gridSize ? { columns: room.gridSize, rows: room.gridRows ?? room.gridSize } : undefined;
+}
+/** One cell is 160 × 140 (OpsSubC2 06), so a room's canvas keeps that shape for any column/row count. */
+export const FLOOR_CELL_ASPECT = 160 / 140;
+/** Order view cell sizes (renewal C step 3-3): 자세히 160×140, 간단히 120×88 px at the smallest; wider screens grow them. */
+export const FLOOR_ORDER_DENSITY = {
+  detail: { minWidthRem: 10, aspect: 160 / 140 },
+  compact: { minWidthRem: 7.5, aspect: 120 / 88 },
+} as const;
+export type FloorOrderDensity = keyof typeof FLOOR_ORDER_DENSITY;
+
+export function floorGridAspectRatio(grid: FloorGrid, cellAspect: number = FLOOR_CELL_ASPECT) { return grid.columns / grid.rows * cellAspect; }
 export type FloorPlacement = { pointId: string; roomId: string; x: number; y: number; width: number; height: number };
-export type FloorMembership = { pointId: string; roomId: string };
+/** `held` = the owner took it out of its cell on purpose (renewal C step 3-2): it waits in 아직 배치 안 한 것 instead of being auto-placed. */
+export type FloorMembership = { pointId: string; roomId: string; held?: true };
 export type FloorDocument = { layoutVersion?: 2 | 3; rooms: FloorRoom[]; placements: FloorPlacement[]; memberships?: FloorMembership[] };
 export type FloorRoomRemoval = { roomId: string; mode: "move" | "archive"; targetRoomId?: string; pointIds: readonly string[] };
 export type FloorRoomRemovalResult = FloorSaveResult & { message?: string };
@@ -43,53 +60,91 @@ function validGridSize(size: unknown): size is number {
   return typeof size === "number" && Number.isInteger(size) && size >= FLOOR_GRID.min && size <= LEGACY_GRID_LIMIT;
 }
 
-function gridAxis(coordinate: number, gridSize: number) {
-  return Math.max(0, Math.min(gridSize - 1, Math.floor(coordinate * gridSize / 100)));
+function gridAxis(coordinate: number, count: number) {
+  return Math.max(0, Math.min(count - 1, Math.floor(coordinate * count / 100)));
 }
 
-function gridRect(gridSize: number, column: number, row: number) {
-  const step = 100 / gridSize;
+function gridRect(grid: FloorGrid, column: number, row: number) {
+  const stepX = 100 / grid.columns, stepY = 100 / grid.rows;
   const round = (value: number) => Math.round(value * 100) / 100;
-  return { x: round((column + .04) * step), y: round((row + .04) * step), width: round(step * .92), height: round(step * .92) };
+  return { x: round((column + .04) * stepX), y: round((row + .04) * stepY), width: round(stepX * .92), height: round(stepY * .92) };
 }
 
-function gridCell(gridSize: number, rect: Pick<FloorPlacement, "x" | "y" | "width" | "height">) {
-  return { column: gridAxis(rect.x + rect.width / 2, gridSize), row: gridAxis(rect.y + rect.height / 2, gridSize) };
+export function floorGridCell(grid: FloorGrid, rect: Pick<FloorPlacement, "x" | "y" | "width" | "height">) {
+  return { column: gridAxis(rect.x + rect.width / 2, grid.columns), row: gridAxis(rect.y + rect.height / 2, grid.rows) };
 }
 
-export function snapFloorRect(rect: Pick<FloorPlacement, "x" | "y" | "width" | "height">, gridSize?: number) {
-  if (!gridSize) return constrainFloorRect(rect);
-  const { column, row } = gridCell(gridSize, rect);
-  return gridRect(gridSize, column, row);
+export function snapFloorRect(rect: Pick<FloorPlacement, "x" | "y" | "width" | "height">, grid?: FloorGrid) {
+  if (!grid) return constrainFloorRect(rect);
+  const { column, row } = floorGridCell(grid, rect);
+  return gridRect(grid, column, row);
 }
 
-function openGridRects(gridSize: number, occupied: FloorPlacement[]) {
-  const used = new Set(occupied.map(placement => {
-    const { column, row } = gridCell(gridSize, placement);
-    return row * gridSize + column;
+/** The rect of one grid cell (column, row from 0), as every placement in a gridded room uses. */
+export function floorCellRect(grid: FloorGrid, column: number, row: number) {
+  return gridRect(grid, column, row);
+}
+
+/** Empty cells of a gridded room, in reading order (renewal C step 3-2: the 빈칸 buttons). */
+export function openFloorCells(document: FloorDocument, roomId: string) {
+  const grid = floorRoomGrid(document.rooms.find(room => room.id === roomId));
+  if (!grid) return [];
+  const used = new Set(document.placements.filter(placement => placement.roomId === roomId).map(placement => {
+    const { column, row } = floorGridCell(grid, placement);
+    return row * grid.columns + column;
   }));
-  return Array.from({ length: gridSize * gridSize }, (_, index) => index)
-    .filter(index => !used.has(index))
-    .map(index => gridRect(gridSize, index % gridSize, Math.floor(index / gridSize)));
+  return Array.from({ length: grid.columns * grid.rows }, (_, index) => index).filter(index => !used.has(index))
+    .map(index => ({ column: index % grid.columns, row: Math.floor(index / grid.columns) }));
 }
 
-export function setFloorRoomGrid(document: FloorDocument, roomId: string, gridSize: number): FloorDocument {
+/** Put one item into an empty cell of a gridded room (from the tray, or moved from another cell); the cell must be free. */
+export function placeFloorPointInCell(document: FloorDocument, pointId: string, roomId: string, cell: { column: number; row: number }): FloorDocument {
+  const grid = floorRoomGrid(document.rooms.find(room => room.id === roomId));
+  if (!grid || cell.column < 0 || cell.row < 0 || cell.column >= grid.columns || cell.row >= grid.rows) throw new FloorPlanError("놓을 칸을 확인해 주세요.");
+  const others = document.placements.filter(placement => placement.pointId !== pointId);
+  if (others.some(placement => placement.roomId === roomId && (({ column, row }) => column === cell.column && row === cell.row)(floorGridCell(grid, placement)))) {
+    throw new FloorPlanError("이미 다른 테이블·키오스크가 있는 칸이에요. 빈칸에 놓아 주세요.");
+  }
+  if (others.length >= FLOOR_POINT_LIMIT) throw new FloorPlanError("배치도에는 200개까지 배치할 수 있습니다.");
+  const placements = [...others, { pointId, roomId, ...gridRect(grid, cell.column, cell.row) }];
+  return { ...document, placements, memberships: floorMemberships({ ...document, placements }) };
+}
+
+/** Items that belong to a room but have no cell yet (renewal C step 3-2: 아직 배치 안 한 것). */
+export function unplacedFloorPointIds(document: FloorDocument, roomId: string) {
+  const placed = new Set(document.placements.map(placement => placement.pointId));
+  return floorMemberships(document).filter(member => member.held && member.roomId === roomId && !placed.has(member.pointId)).map(member => member.pointId);
+}
+
+function openGridRects(grid: FloorGrid, occupied: FloorPlacement[]) {
+  const used = new Set(occupied.map(placement => {
+    const { column, row } = floorGridCell(grid, placement);
+    return row * grid.columns + column;
+  }));
+  return Array.from({ length: grid.columns * grid.rows }, (_, index) => index)
+    .filter(index => !used.has(index))
+    .map(index => gridRect(grid, index % grid.columns, Math.floor(index / grid.columns)));
+}
+
+/** Change one room's columns and rows; every placed item moves to its nearest free cell, or the change is refused. */
+export function setFloorRoomGrid(document: FloorDocument, roomId: string, grid: FloorGrid): FloorDocument {
   const room = document.rooms.find(room => room.id === roomId);
   if (!room) throw new FloorPlanError("룸을 선택해 주세요.");
-  if (!validGridSize(gridSize) || gridSize > Math.max(FLOOR_GRID.max, room.gridSize ?? 0)) {
-    throw new FloorPlanError("격자 크기를 확인해 주세요.");
-  }
-  return layoutRoomGrid(document, room, gridSize);
+  const current = floorRoomGrid(room);
+  const valid = (value: number, saved = 0) => validGridSize(value) && value <= Math.max(FLOOR_GRID.max, saved);
+  if (!valid(grid.columns, current?.columns) || !valid(grid.rows, current?.rows)) throw new FloorPlanError("격자 크기를 확인해 주세요.");
+  return layoutRoomGrid(document, room, grid);
 }
 
-function layoutRoomGrid(document: FloorDocument, room: FloorRoom, gridSize: number): FloorDocument {
+function layoutRoomGrid(document: FloorDocument, room: FloorRoom, grid: FloorGrid): FloorDocument {
   const roomId = room.id;
-  if (room.gridSize === gridSize) return document;
+  const current = floorRoomGrid(room);
+  if (current?.columns === grid.columns && current.rows === grid.rows) return document;
   const occupied: FloorPlacement[] = [];
   const placements = readableFloorDocument(document).placements.map(placement => {
     if (placement.roomId !== roomId) return placement;
     const x = placement.x + placement.width / 2, y = placement.y + placement.height / 2;
-    const nearest = openGridRects(gridSize, occupied).sort((left, right) =>
+    const nearest = openGridRects(grid, occupied).sort((left, right) =>
       Math.abs(left.x + left.width / 2 - x) + Math.abs(left.y + left.height / 2 - y)
       - Math.abs(right.x + right.width / 2 - x) - Math.abs(right.y + right.height / 2 - y))[0];
     if (!nearest) throw new FloorPlanError("현재 배치된 항목이 모두 들어가는 격자 크기를 선택해 주세요.");
@@ -97,7 +152,13 @@ function layoutRoomGrid(document: FloorDocument, room: FloorRoom, gridSize: numb
     occupied.push(moved);
     return moved;
   });
-  return { ...document, layoutVersion: 3, placements, rooms: document.rooms.map(item => item.id === roomId ? { ...item, gridSize } : item) };
+  return { ...document, layoutVersion: 3, placements, rooms: document.rooms.map(item => item.id === roomId ? roomWithGrid(item, grid) : item) };
+}
+
+function roomWithGrid(room: FloorRoom, grid: FloorGrid): FloorRoom {
+  const { gridRows: _rows, ...rest } = room;
+  void _rows;
+  return { ...rest, gridSize: grid.columns, ...(grid.rows !== grid.columns ? { gridRows: grid.rows } : {}) };
 }
 
 export function normalizeFloorDocument(input: unknown): FloorDocument {
@@ -111,19 +172,20 @@ export function normalizeFloorDocument(input: unknown): FloorDocument {
     const name = typeof room.name === "string" ? room.name.trim() : "";
     if (!name || name.length > 40 || /[\u0000-\u001f\u007f]/.test(name) || roomIds.has(roomId) || names.has(name.toLocaleLowerCase("ko-KR"))) throw new FloorPlanError("룸 이름은 중복 없이 1~40자로 입력해 주세요.");
     if(room.emoji!==undefined&&!isFloorRoomIcon(room.emoji))throw new FloorPlanError("룸 이모지를 선택 목록에서 골라 주세요.");
-    const gridSize = room.gridSize;
+    const gridSize = room.gridSize, gridRows = room.gridRows;
     if (gridSize !== undefined && !validGridSize(gridSize)) throw new FloorPlanError("격자 크기를 확인해 주세요.");
+    if (gridRows !== undefined && (!gridSize || !validGridSize(gridRows))) throw new FloorPlanError("격자 크기를 확인해 주세요.");
     roomIds.add(roomId); names.add(name.toLocaleLowerCase("ko-KR"));
-    return { id: roomId, name, ...(gridSize ? { gridSize } : {}), ...(room.emoji?{emoji:room.emoji as string}:{}), aspectRatio: number(room.aspectRatio, 0.5, 2) };
+    return { id: roomId, name, ...(gridSize ? { gridSize } : {}), ...(gridSize && gridRows && gridRows !== gridSize ? { gridRows } : {}), ...(room.emoji?{emoji:room.emoji as string}:{}), aspectRatio: number(room.aspectRatio, 0.5, 2) };
   });
-  const gridByRoom = new Map(rooms.map(room => [room.id, room.gridSize]));
+  const gridByRoom = new Map(rooms.map(room => [room.id, floorRoomGrid(room)]));
   const occupiedCells = new Map<string, Set<string>>();
   const placements = value.placements.map(raw => {
     const p = record(raw), pointId = id(p.pointId), roomId = id(p.roomId);
-    const gridSize = gridByRoom.get(roomId);
-    if (gridSize) {
+    const grid = gridByRoom.get(roomId);
+    if (grid) {
       const rect = { x: number(p.x, 0, 100), y: number(p.y, 0, 100), width: number(p.width, 0, 100), height: number(p.height, 0, 100) };
-      const expected = snapFloorRect(rect, gridSize);
+      const expected = snapFloorRect(rect, grid);
       if (pointIds.has(pointId) || rect.x !== expected.x || rect.y !== expected.y || rect.width !== expected.width || rect.height !== expected.height) {
         throw new FloorPlanError("테이블·키오스크를 룸의 격자 칸 안에 배치해 주세요.");
       }
@@ -148,7 +210,7 @@ export function normalizeFloorDocument(input: unknown): FloorDocument {
   const memberships = value.memberships.map(raw => {
     const member = record(raw), pointId = id(member.pointId), roomId = id(member.roomId);
     if (!roomIds.has(roomId) || assigned.has(pointId)) throw new FloorPlanError("항목은 존재하는 룸 한 곳에만 소속될 수 있습니다.");
-    assigned.add(pointId); return {pointId, roomId};
+    assigned.add(pointId); return member.held === true ? {pointId, roomId, held: true as const} : {pointId, roomId};
   });
   return { ...version, rooms, placements, memberships: floorMemberships({rooms, placements, memberships}) };
 }
@@ -199,10 +261,13 @@ export function gridFloorDocument(document: FloorDocument, points: Pick<FloorPoi
 
   const registrations = retainRegisteredFloorPoints(document, points);
   const roomByPoint = new Map(floorMemberships(registrations).map(member => [member.pointId, member.roomId]));
+  const heldIds = new Set(floorMemberships(registrations).filter(member => member.held).map(member => member.pointId));
   const placed = new Set(registrations.placements.map(placement => placement.pointId));
   const missingByRoom = new Map<string, string[]>();
   for (const { id } of points) {
     if (placed.has(id)) continue;
+    // Taken out of its cell on purpose (아직 배치 안 한 것): leave it for the owner to place.
+    if (heldIds.has(id)) continue;
     if (placed.size >= FLOOR_POINT_LIMIT) break;
     const roomId = roomByPoint.get(id) ?? firstRoom.id;
     const missing = missingByRoom.get(roomId) ?? [];
@@ -216,17 +281,20 @@ export function gridFloorDocument(document: FloorDocument, points: Pick<FloorPoi
   for (const room of registrations.rooms) {
     const missing = missingByRoom.get(room.id) ?? [];
     const existing = grid.placements.filter(placement => placement.roomId === room.id).length;
-    const size = Math.max(room.gridSize ?? FLOOR_GRID.initial, Math.ceil(Math.sqrt(existing + missing.length)));
-    if (room.gridSize !== size) grid = layoutRoomGrid(grid, room, size);
+    const saved = floorRoomGrid(room);
+    // A room that was never gridded starts square; a gridded one keeps its columns and grows rows when full.
+    const columns = saved?.columns ?? Math.max(FLOOR_GRID.initial, Math.ceil(Math.sqrt(existing + missing.length)));
+    const rows = Math.max(saved?.rows ?? columns, Math.ceil((existing + missing.length) / columns));
+    if (saved?.columns !== columns || saved.rows !== rows) grid = layoutRoomGrid(grid, room, { columns, rows });
     if (missing.length) grid = placeNewFloorPoints(grid, missing, room.id);
   }
   return grid;
 }
 
 function nextAvailableFloorRect(document: FloorDocument, roomId: string, placements: FloorPlacement[]) {
-  const gridSize = document.rooms.find(room => room.id === roomId)?.gridSize;
+  const roomGrid = floorRoomGrid(document.rooms.find(room => room.id === roomId));
   const occupied = placements.filter(placement => placement.roomId === roomId);
-  return gridSize ? openGridRects(gridSize, occupied)[0] : freeFloorRect(occupied, { x: 0, y: 0, ...FLOOR_RECT_SIZE });
+  return roomGrid ? openGridRects(roomGrid, occupied)[0] : freeFloorRect(occupied, { x: 0, y: 0, ...FLOOR_RECT_SIZE });
 }
 
 export function canPlaceFloorPoint(document: FloorDocument, roomId: string) {
@@ -248,7 +316,7 @@ export function renameSavedFloorRoom(saved: FloorDocument, room: FloorRoom, name
 export function mergeSavedFloorRoom(draft: FloorDocument, savedRoom: FloorRoom): FloorDocument {
   return {...draft, rooms: draft.rooms.some(room=>room.id===savedRoom.id)
     ? draft.rooms.map(room=>room.id===savedRoom.id
-      ? {...savedRoom,...(room.gridSize ? {gridSize: room.gridSize} : {})}
+      ? {...savedRoom,...(room.gridSize ? {gridSize: room.gridSize} : {}),...(room.gridRows ? {gridRows: room.gridRows} : {})}
       : room)
     : [...draft.rooms,savedRoom]};
 }
@@ -273,6 +341,11 @@ export function floorMemberships(document: FloorDocument): FloorMembership[] {
   const members = new Map((document.memberships ?? []).map(member => [member.pointId, member]));
   for (const {pointId, roomId} of document.placements) members.set(pointId, {pointId, roomId});
   return [...members.values()];
+}
+/** Take an item out of its cell but keep it in the room, waiting in 아직 배치 안 한 것 (renewal C step 3-2). */
+export function holdFloorPoint(document: FloorDocument, pointId: string): FloorDocument {
+  const next = removeFloorPlacement(document, pointId);
+  return { ...next, memberships: next.memberships!.map(member => member.pointId === pointId ? { ...member, held: true as const } : member) };
 }
 export function removeFloorPlacement(document: FloorDocument, pointId: string): FloorDocument {
   return {...document, memberships:floorMemberships(document), placements:document.placements.filter(item=>item.pointId!==pointId)};
@@ -312,6 +385,6 @@ export function assertFloorMembershipsPreserved(previous: FloorDocument, next: F
 
 /** Compare persisted meaning, not object key insertion order or sub-persistence precision. */
 export function sameFloorDocument(a:FloorDocument,b:FloorDocument){
-  const signature=(d:FloorDocument)=>JSON.stringify({version:d.layoutVersion??1,rooms:d.rooms.map(r=>({id:r.id,name:r.name,emoji:r.emoji??"",gridSize:r.gridSize??null,aspectRatio:Math.round(r.aspectRatio*100)/100})),placements:d.placements.map(p=>({pointId:p.pointId,roomId:p.roomId,...Object.fromEntries((["x","y","width","height"] as const).map(k=>[k,Math.round(p[k]*100)/100]))})),memberships:floorMemberships(d).sort((x,y)=>x.pointId.localeCompare(y.pointId))});
+  const signature=(d:FloorDocument)=>JSON.stringify({version:d.layoutVersion??1,rooms:d.rooms.map(r=>({id:r.id,name:r.name,emoji:r.emoji??"",gridSize:r.gridSize??null,gridRows:floorRoomGrid(r)?.rows??null,aspectRatio:Math.round(r.aspectRatio*100)/100})),placements:d.placements.map(p=>({pointId:p.pointId,roomId:p.roomId,...Object.fromEntries((["x","y","width","height"] as const).map(k=>[k,Math.round(p[k]*100)/100]))})),memberships:floorMemberships(d).sort((x,y)=>x.pointId.localeCompare(y.pointId))});
   return signature(a)===signature(b);
 }
