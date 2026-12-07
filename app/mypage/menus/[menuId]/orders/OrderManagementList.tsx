@@ -309,7 +309,7 @@ export default function OrderManagementList({ orders, roomNames, menuSiteId, per
           <span className="am-ops-actions-label">일반</span>
           <button type="button" className={btn()} disabled={!manualTarget || pending}
             onClick={event => { if (manualTarget) openManualOrder(manualTarget, event.currentTarget); }}>
-            수동 주문 추가
+            주문 받기
           </button>
           <button type="button" className={btn()} disabled={!print || pending} onClick={() => onPrint(selectedOrders)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
           <button type="button" className={btn()} disabled={!moveTarget || pending}
