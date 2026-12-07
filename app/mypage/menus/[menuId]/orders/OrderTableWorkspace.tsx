@@ -368,7 +368,7 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
                       {representative ? (
                         <>
                           <div className="site-floor-object-summary">
-                            <OrderCardSummary pointLabel={label} order={representative} records={pointRecords} fields={cardFields} now={now} accept={ordersById.get(representative.id)?.acceptStage} />
+                            <OrderCardSummary pointLabel={label} important={current.find(order => order.important)?.important} order={representative} records={pointRecords} fields={cardFields} now={now} accept={ordersById.get(representative.id)?.acceptStage} />
                           </div>
                           <div className="am-ops-actions site-order-table-card-actions">
                             {printable.length > 0 && (

@@ -203,3 +203,22 @@
 
 /* 테이블·키오스크: 보관 목록은 카드 안에 바로 놓는다 (공통 목록 패널의 겹친 테두리를 뺀다). */
 .am .am-ops-card-body > .site-content-panel { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+
+/* 중요 테이블 (renewal C): black ★ before names, a toggle + memo in the order detail, a memo box on kitchen tickets. No yellow or orange. */
+.am-ops-important-star { display: inline-flex; flex: none; align-items: center; margin-right: 4px; color: currentColor; vertical-align: -2px; }
+.am-ops-important { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+p.am-ops-important { gap: 6px; font-size: var(--ds-fs-14); }
+p.am-ops-important span { color: var(--ds-ink-3); }
+.am-ops-important > form { display: contents; }
+.am-ops-important-toggle { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 1px solid var(--ds-line); border-radius: 999px; background: var(--ds-bg); color: var(--ds-ink); font: inherit; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); cursor: pointer; }
+.am-ops-important-toggle[aria-pressed="true"] { border-color: var(--ds-ink); background: var(--ds-ink); color: var(--ds-bg); }
+.am-ops-important-toggle:disabled { cursor: not-allowed; opacity: .5; }
+.am-ops-important-toggle:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: 2px; }
+.am-ops-important > .am-ops-important-memo { display: flex; flex: 1 1 260px; align-items: center; gap: 8px; min-width: 0; }
+.am-ops-important-memo .am-input { flex: 1 1 auto; min-width: 0; height: 36px; }
+.am-ops-important-count { flex: none; color: var(--ds-ink-3); font-size: var(--ds-fs-13); }
+.am-ops-important-count[data-over] { color: var(--ds-error); }
+.am-ops-important > .am-ops-alert { flex-basis: 100%; margin: 0; }
+.am-ops-important-memo-box { display: flex; align-items: flex-start; gap: 6px; margin: 4px var(--ds-sp-4) 0; padding: 8px 12px; border: 2px solid var(--ds-ink); border-radius: 8px; background: var(--ds-bg); font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); line-height: 1.45; overflow-wrap: anywhere; }
+.am-ops-important-memo-box svg { flex: none; margin-top: 2px; }
+.am-ops-important-inline { color: var(--ds-ink-3); font-weight: var(--ds-fw-regular); }

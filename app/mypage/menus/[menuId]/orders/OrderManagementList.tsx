@@ -1,5 +1,6 @@
 "use client";
 
+import { AmImportantStar } from "@/components/renewal/AmImportantMark";
 import { Fragment, useState, type ReactNode } from "react";
 import { Checkbox } from "@/app/components/ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/app/components/ui/dropdown-menu";
@@ -229,7 +230,7 @@ export default function OrderManagementList({ orders, roomNames, menuSiteId, per
                             </td>
                             <td rowSpan={group.settlementGroupId ? span : group.rowCount}>
                               <span className="am-ops-cellstack">
-                                <b>{order.tableLabel}</b>
+                                <b><AmImportantStar mark={order.important} />{order.tableLabel}</b>
                                 {groupNumber && <span className="am-ops-group-tag"><Link2 size={14} aria-hidden="true" /> 결합 {groupNumber}</span>}
                               </span>
                             </td>
