@@ -32,6 +32,13 @@ import {
   serializeMenuPageDisplaySettings,
   type MenuPageDisplaySettings,
 } from "@/lib/display-page-settings";
+import {
+  DISPLAY_VIDEO_UPLOAD_MAX_ACTIVE_FILES,
+  getDisplayVideoFolder,
+  getOrphanDisplayVideoPaths,
+  getUploadedDisplayVideoPaths,
+  isDisplayVideoCountAllowed,
+} from "@/lib/display-video-upload-policy";
 import { pageSettingKeys } from "@/lib/menu-editor";
 import { getMenuEditorCapabilitiesForMenuSite } from "@/lib/menu-editor-capabilities";
 import {
@@ -1153,6 +1160,57 @@ async function removeMenuVideoPath(
 
   const { error } = await supabase.storage.from(MENU_VIDEOS_BUCKET).remove([videoPath]);
   return error;
+}
+
+/** 다른 메뉴판이 가져오기로 같은 영상 파일을 쓰고 있으면 지우지 않는다. */
+async function keepDisplayVideoPathsUsedByOtherMenus(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  menuId: string,
+  videoPaths: string[],
+) {
+  if (videoPaths.length === 0) return videoPaths;
+
+  const { data, error } = await supabase
+    .from("menu_pages")
+    .select("display_settings")
+    .neq("menu_site_id", menuId)
+    .in("display_settings->promotion->>videoPath", videoPaths);
+
+  if (error) {
+    console.warn(`Display video reference check failed: ${error.message}`);
+    return [];
+  }
+
+  const usedElsewhere = getUploadedDisplayVideoPaths((data ?? []).map((page) => page.display_settings));
+  return videoPaths.filter((path) => !usedElsewhere.has(path));
+}
+
+/** 저장 전에 올렸다가 쓰이지 않은 영상 파일을 하루가 지난 뒤 정리한다. 실패해도 저장은 그대로 둔다. */
+async function removeOrphanDisplayVideos(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  menuId: string,
+  referencedPaths: ReadonlySet<string>,
+) {
+  const folder = getDisplayVideoFolder(menuId);
+  const { data: files, error } = await supabase.storage.from(MENU_VIDEOS_BUCKET).list(folder, { limit: 100 });
+
+  if (error) {
+    console.warn(`Display video orphan listing failed for ${menuId}: ${error.message}`);
+    return;
+  }
+
+  const orphanPaths = await keepDisplayVideoPathsUsedByOtherMenus(
+    supabase,
+    menuId,
+    getOrphanDisplayVideoPaths({ folder, files: files ?? [], referencedPaths, nowMs: Date.now() }),
+  );
+
+  if (orphanPaths.length === 0) return;
+
+  const { error: removeError } = await supabase.storage.from(MENU_VIDEOS_BUCKET).remove(orphanPaths);
+  if (removeError) {
+    console.warn(`Display video orphan cleanup failed for ${menuId}: ${removeError.message}`);
+  }
 }
 
 async function requireOwnedMenuSite(
@@ -7940,6 +7998,41 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     }
   }
 
+  // 저장 전에 읽어 둬야 영상 개수 검사와 저장 뒤 파일 정리가 같은 기준을 쓴다.
+  const existingDisplaySettingsByPageId = new Map<string, MenuPageDisplaySettings>();
+
+  if (canConfigureDisplayPages) {
+    const { data: existingDisplayPages, error: existingDisplayPagesError } = await supabase
+      .from("menu_pages")
+      .select("id, display_settings")
+      .eq("menu_site_id", menuId);
+
+    if (existingDisplayPagesError) {
+      redirectToMenuEditWithError(menuId, `디스플레이 미디어 정리 기준 확인에 실패했습니다: ${existingDisplayPagesError.message}`);
+    }
+
+    (existingDisplayPages ?? []).forEach((page) => {
+      existingDisplaySettingsByPageId.set(page.id, normalizeMenuPageDisplaySettings(page.display_settings));
+    });
+  }
+
+  if (canConfigureDisplayPages) {
+    const settingsAfterSave = new Map<string, MenuPageDisplaySettings>(
+      Array.from(existingDisplaySettingsByPageId.entries()).filter(([pageId]) => !deletedPageIdSet.has(pageId))
+    );
+    effectivePageDrafts.forEach((page) => {
+      const pageId = normalizeDraftString(page.id);
+      if (!pageId || deletedPageIdSet.has(pageId)) return;
+      settingsAfterSave.set(pageId, normalizeMenuPageDisplaySettings(page.displaySettings));
+    });
+    const previousVideoCount = getUploadedDisplayVideoPaths(existingDisplaySettingsByPageId.values()).size;
+    const nextVideoCount = getUploadedDisplayVideoPaths(settingsAfterSave.values()).size;
+
+    if (!isDisplayVideoCountAllowed(nextVideoCount, previousVideoCount)) {
+      redirectToMenuEditWithError(menuId, `직접 올린 동영상은 메뉴판당 최대 ${DISPLAY_VIDEO_UPLOAD_MAX_ACTIVE_FILES}개까지 쓸 수 있어요. 다른 페이지의 동영상을 빼거나 영상 링크로 바꿔 주세요.`);
+    }
+  }
+
   for (const category of categoryDrafts) {
     const categoryId = normalizeDraftString(category.id);
     const name = normalizeDraftString(category.name);
@@ -8213,23 +8306,6 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     if (categoryDeleteError) redirectToMenuEditWithError(menuId, `카테고리 draft 삭제에 실패했습니다: ${categoryDeleteError.message}`);
   }
 
-  const existingDisplaySettingsByPageId = new Map<string, MenuPageDisplaySettings>();
-
-  if (canConfigureDisplayPages) {
-    const { data: existingDisplayPages, error: existingDisplayPagesError } = await supabase
-      .from("menu_pages")
-      .select("id, display_settings")
-      .eq("menu_site_id", menuId);
-
-    if (existingDisplayPagesError) {
-      redirectToMenuEditWithError(menuId, `디스플레이 미디어 정리 기준 확인에 실패했습니다: ${existingDisplayPagesError.message}`);
-    }
-
-    (existingDisplayPages ?? []).forEach((page) => {
-      existingDisplaySettingsByPageId.set(page.id, normalizeMenuPageDisplaySettings(page.display_settings));
-    });
-  }
-
   if (effectiveDeletedPageIds.length > 0) {
     const { error } = await supabase
       .from("menu_pages")
@@ -8368,7 +8444,11 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       }
     }
 
-    const displayVideoPathsToRemove = getDisplayVideoPathsToRemove(menuId, existingDisplaySettingsByPageId, nextDisplaySettingsByPageId);
+    const displayVideoPathsToRemove = await keepDisplayVideoPathsUsedByOtherMenus(
+      supabase,
+      menuId,
+      getDisplayVideoPathsToRemove(menuId, existingDisplaySettingsByPageId, nextDisplaySettingsByPageId),
+    );
 
     for (const videoPath of displayVideoPathsToRemove) {
       const removeError = await removeMenuVideoPath(supabase, menuId, videoPath);
@@ -8376,6 +8456,8 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
         console.warn(`Display page video cleanup failed for ${videoPath}: ${removeError.message}`);
       }
     }
+
+    await removeOrphanDisplayVideos(supabase, menuId, getUploadedDisplayVideoPaths(nextDisplaySettingsByPageId.values()));
   }
 
   const categorySaveEnd = startMenuSaveTraceStage(trace, "category-save", {

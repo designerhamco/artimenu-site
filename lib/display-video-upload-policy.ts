@@ -1,3 +1,4 @@
+import { normalizeMenuPageDisplaySettings } from "@/lib/display-page-settings";
 import { displayPaymentProducts } from "@/lib/payments";
 import { isTemplateSupportedForService } from "@/lib/template-types";
 
@@ -28,4 +29,48 @@ export function isDisplayVideoUploadIncluded({
       accessReason === "active" &&
       canEdit,
   );
+}
+
+/** 저장 전 올렸다가 쓰이지 않은 파일은 이 시간이 지난 뒤에만 지운다(다른 창에서 아직 저장 전인 파일 보호). */
+export const DISPLAY_VIDEO_ORPHAN_GRACE_MS = 24 * 60 * 60 * 1000;
+
+export function getDisplayVideoFolder(menuId: string) {
+  return `menu-sites/${menuId}/draft/display-videos`;
+}
+
+/** 페이지 설정들에서 직접 올린 영상 파일 경로를 중복 없이 모은다. */
+export function getUploadedDisplayVideoPaths(settingsList: Iterable<unknown>) {
+  const paths = new Set<string>();
+  for (const settings of settingsList) {
+    const videoPath = normalizeMenuPageDisplaySettings(settings).promotion.videoPath;
+    if (videoPath) paths.add(videoPath);
+  }
+  return paths;
+}
+
+/** 한도 안이거나, 이미 한도를 넘긴 예전 메뉴판에서 개수가 늘지 않으면 허용한다. */
+export function isDisplayVideoCountAllowed(nextCount: number, previousCount: number) {
+  return nextCount <= DISPLAY_VIDEO_UPLOAD_MAX_ACTIVE_FILES || nextCount <= previousCount;
+}
+
+/** 폴더 안 파일 중 어디에도 쓰이지 않고 유예 시간이 지난 파일 경로. 만든 시각을 모르면 지우지 않는다. */
+export function getOrphanDisplayVideoPaths({
+  folder,
+  files,
+  referencedPaths,
+  nowMs,
+}: {
+  folder: string;
+  files: Array<{ name: string; created_at?: string | null }>;
+  referencedPaths: ReadonlySet<string>;
+  nowMs: number;
+}) {
+  return files
+    .filter((file) => file.name.toLowerCase().endsWith(".mp4"))
+    .filter((file) => {
+      const createdMs = file.created_at ? Date.parse(file.created_at) : Number.NaN;
+      return Number.isFinite(createdMs) && nowMs - createdMs >= DISPLAY_VIDEO_ORPHAN_GRACE_MS;
+    })
+    .map((file) => `${folder}/${file.name}`)
+    .filter((path) => !referencedPaths.has(path));
 }

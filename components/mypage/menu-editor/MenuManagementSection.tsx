@@ -110,6 +110,7 @@ import {
   DISPLAY_VIDEO_UPLOAD_NAME,
   DISPLAY_VIDEO_UPLOAD_RECOMMENDED_DURATION,
   DISPLAY_VIDEO_UPLOAD_RECOMMENDED_FILE_SIZE_MB,
+  getUploadedDisplayVideoPaths,
 } from "@/lib/display-video-upload-policy";
 import {
   getMenuItemBadgeLabel,
@@ -10460,6 +10461,9 @@ export default function MenuManagementSection({
                   supportsSplitImageText={capabilities.splitImageText}
                   supportsPromotionText={capabilities.promotionText}
                   canUseVideoUpload={canUseDisplayVideoUpload}
+                  otherPagesVideoCount={getUploadedDisplayVideoPaths(sortedPages
+                    .filter((page) => page.id !== selectedPage.id && !deletedPageIds.has(page.id))
+                    .map((page) => getDraftedPageDisplaySettings(page))).size}
                   typeError={pageDraftFeedback || undefined}
                   qualityNotice={selectedPageDisplayQualityNotice ? <DisplayMenuQualityNoticeBox notice={selectedPageDisplayQualityNotice} /> : null}
                   categories={categoriesForPage.map((category) => ({ id: category.id, name: category.name, itemCount: draftedItems.filter((item) => item.category_id === category.id).length }))}
