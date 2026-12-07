@@ -617,3 +617,9 @@ test("authentication is required before any access loader runs", async () => {
   );
   assert.equal(loaderCalls, 0);
 });
+
+test("세부 조정 lists only the four money/visibility permissions, all customizable", async () => {
+  const { MENU_SITE_STAFF_ADJUSTABLE_PERMISSIONS, MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS: customizable } = await import("./menu-site-permissions");
+  assert.deepEqual([...MENU_SITE_STAFF_ADJUSTABLE_PERMISSIONS], ["sales.read", "payment.manual", "menu.publish", "ai.use"]);
+  for (const permission of MENU_SITE_STAFF_ADJUSTABLE_PERMISSIONS) assert.equal((customizable as readonly string[]).includes(permission), true);
+});

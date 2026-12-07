@@ -111,8 +111,8 @@ type BillingTab = "history" | "active" | "holding" | "deleted" | "ai-credits" | 
 
 const MENU_SITE_MEMBER_ROLE_LABELS: Record<MenuSiteMemberRole, string> = {
   manager: "매니저",
-  editor: "편집자",
-  order_staff: "운영 직원",
+  editor: "메뉴 편집자",
+  order_staff: "홀 직원",
   kitchen_staff: "주방 직원",
   viewer: "조회 전용",
 };

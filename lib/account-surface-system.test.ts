@@ -52,7 +52,9 @@ test("staff checkbox fields preserve native submission names, values, defaults a
   const staff = read("app/mypage/staff/page.tsx");
   const permissionDialog = read("app/mypage/staff/StaffPermissionDialog.tsx");
   assert.match(staff, /effectivePermissions=\{customizable\}/);
-  assert.match(permissionDialog, /<input type="checkbox" name="permissions" value=\{permission\} checked=\{shown.has\(permission\)\}/);
+  assert.match(permissionDialog, /<input type="checkbox" name="permissions" value=\{permission\} checked=\{shown.has\(permission\) && !locked\}/);
+  // Role-decided permissions are submitted unchanged so hand-set values survive 권한 저장.
+  assert.match(permissionDialog, /<input key=\{permission\} type="hidden" name="permissions" value=\{permission\} \/>/);
   assert.match(permissionDialog, /<input type="hidden" name="membershipId" value=\{membershipId\} \/>/);
   for (const action of ["updateStaffMembershipRoleAction", "updateStaffMembershipPermissionsAction", "revokeStaffMembershipAction", "resendStaffInvitationAction", "cancelStaffInvitationAction"]) {
     assert.match(staff, new RegExp(`(?:action|roleAction|permissionsAction)=\\{${action}\\}`));
