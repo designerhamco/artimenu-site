@@ -59,6 +59,7 @@ export default function OrderAlimtalkCell({ details, orderId, orderNumber, order
 
   return (
     <div className={inOrderDetail ? "site-action-row" : "site-stack-copy"}>
+      {!attempt && details?.blocked === "balance" ? <span role="status" className="am-ops-nosend">못 보냄 · 잔액 부족</span> : null}
       {(!inOrderDetail || attempt) && (
         <span role="status" className={inOrderDetail ? "type-caption" : attempt ? undefined : "site-copy-muted"}>
           {attempt ? labels[attempt.status]

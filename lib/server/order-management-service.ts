@@ -537,6 +537,10 @@ export async function updateKitchenOrder(input: {
       const { enqueueFinishedPickupOrders } = await import("@/lib/server/pickup-queue-service");
       await enqueueFinishedPickupOrders({ menuSiteId, orderIds, actorUserId: context.actorUserId })
         .catch(() => console.warn("[pickup-queue] enqueue failed"));
+      // 조리 완료 알림톡 자동 발송 (renewal C step 4-4): only when the owner turned it on.
+      const { autoSendReadyAlimtalk } = await import("@/lib/server/order-alimtalk-auto-service");
+      await autoSendReadyAlimtalk({ menuSiteId, orderIds, actorUserId: context.actorUserId })
+        .catch(() => console.warn("[order-alimtalk] auto send failed"));
     }
     return;
   }

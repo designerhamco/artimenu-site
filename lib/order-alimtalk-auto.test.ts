@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { getAlimtalkBalanceState, readOrderAlimtalkAutoSettings } from "./order-ready-alimtalk";
+
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+
+test("store-ops C step 4-4: 자동 발송 is off and 잔액 알림 is 10건 until the owner saves", () => {
+  assert.deepEqual(readOrderAlimtalkAutoSettings(null), { auto: false, lowBalanceAlert: 10 });
+  assert.deepEqual(readOrderAlimtalkAutoSettings({ order_alimtalk: { auto: true, lowBalanceAlert: 50 } }), { auto: true, lowBalanceAlert: 50 });
+  assert.deepEqual(readOrderAlimtalkAutoSettings({ order_alimtalk: { auto: "yes", lowBalanceAlert: 7 } }), { auto: false, lowBalanceAlert: 10 });
+  assert.deepEqual(readOrderAlimtalkAutoSettings({ order_alimtalk: { lowBalanceAlert: 0 } }).lowBalanceAlert, 0);
+});
+
+test("store-ops C step 4-4: balance state counts payable messages after reservations", () => {
+  assert.deepEqual(getAlimtalkBalanceState({ balance: 0, reserved: 0, frozen: false }, 15, 10), { remaining: 0, insufficient: true, low: false });
+  assert.deepEqual(getAlimtalkBalanceState({ balance: 150, reserved: 15, frozen: false }, 15, 10), { remaining: 9, insufficient: false, low: true });
+  assert.deepEqual(getAlimtalkBalanceState({ balance: 1500, reserved: 0, frozen: false }, 15, 10), { remaining: 100, insufficient: false, low: false });
+  assert.equal(getAlimtalkBalanceState({ balance: 150, reserved: 0, frozen: false }, 15, 0).low, false);
+  assert.equal(getAlimtalkBalanceState({ balance: 1500, reserved: 0, frozen: true }, 15, 10).insufficient, true);
+});
+
+test("store-ops C step 4-4: 조리 완료 sends once by itself and a pickup call does not resend", () => {
+  const kitchen = read("./server/order-management-service.ts");
+  assert.match(kitchen, /autoSendReadyAlimtalk\(\{ menuSiteId, orderIds, actorUserId: context\.actorUserId \}\)/);
+  const auto = read("./server/order-alimtalk-auto-service.ts");
+  assert.match(auto, /readOrderAlimtalkAutoSettings\(site\.data\?\.settings\)\.auto/);
+  assert.match(auto, /markPickupOrdersCalled/);
+  assert.match(auto, /if \(!context\.isOwner\)/);
+  const ready = read("./server/order-ready-alimtalk-service.ts");
+  assert.match(ready, /export async function sendReadyAlimtalkAutomatically/);
+  assert.match(ready, /if \(previous\) return summarize\(previous\);/);
+  const pickup = read("./server/pickup-queue-service.ts");
+  assert.match(pickup, /sendPickupAlimtalk\(menuSiteId, entry\.orderId, \{ resend: false \}\)/);
+  assert.match(pickup, /sendPickupAlimtalk\(menuSiteId, result\.data\.order_id, \{ resend: true \}\)/);
+  assert.match(pickup, /\.eq\("status", "waiting"\)\.in\("order_id", orderIds\)/);
+});
+
+test("store-ops C step 4-4: an empty wallet shows 못 보냄 · 잔액 부족 and 충전하기 only for the owner", () => {
+  assert.match(read("../app/mypage/menus/[menuId]/orders/OrderAlimtalkCell.tsx"), /못 보냄 · 잔액 부족/);
+  assert.match(read("../app/mypage/menus/[menuId]/pickup/PickupQueueDashboard.tsx"), /entry\.alimtalkBlocked \? <span className="am-ops-pwait" role="status">못 보냄 · 잔액 부족/);
+  const notice = read("../components/mypage/AlimtalkBalanceNotice.tsx");
+  assert.match(notice, /canCharge && !onSettings \? <Link/);
+  assert.match(read("../app/mypage/operations/page.tsx"), /key: "alimtalk"/);
+});
