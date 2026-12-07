@@ -1301,6 +1301,16 @@ export async function getAuthorizedPreviewMenuPageData(menuId: string, options: 
   return { accessContext, accessState, data };
 }
 
+/**
+ * 썸네일 촬영 전용 (2026-12-07): /menu-capture 가 서명된 통행증을 확인한 뒤에만 부른다.
+ * 공개 여부와 상관없이 저장된 메뉴판을 그대로 읽는다.
+ */
+export async function getMenuPageDataForThumbnailCapture(menuId: string) {
+  const admin = createAdminClient();
+  const site = await loadPreviewMenuSite(admin, menuId);
+  return site ? normalizeMenuPageData(site, {}, admin) : null;
+}
+
 export async function getAuthorizedPreviewOrderCustomization(accessContext: MenuSiteAccessContext) {
   assertMenuSitePermission(accessContext, "menu.read");
   const { menuSiteId, isOwner } = accessContext;

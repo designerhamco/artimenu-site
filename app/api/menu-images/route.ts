@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
-import { NextResponse } from "next/server";
+import { markMenuThumbnailStale } from "@/lib/server/menu-thumbnail-stale";
+import { after, NextResponse } from "next/server";
 
 import { MenuSiteAccessError } from "@/lib/menu-site-permissions";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -151,6 +152,8 @@ function withCacheBust(publicUrl: string) {
 
 function revalidateMenuPaths(menuId: string, slug: string) {
   revalidatePath("/mypage");
+  // 내 메뉴판 썸네일 (2026-12-07): every saved change makes the card picture due for a new capture.
+  after(() => markMenuThumbnailStale(menuId));
   revalidatePath(`/mypage/menus/${menuId}/edit`);
   revalidatePath(`/mypage/menus/${menuId}/preview`);
   revalidatePath(getPublicMenuPath(slug));

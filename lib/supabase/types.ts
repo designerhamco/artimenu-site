@@ -2724,6 +2724,9 @@ export type Database = {
       }
       menu_sites: {
         Row: {
+          content_changed_at: string | null
+          thumbnail: Json | null
+          thumbnail_capture_started_at: string | null
           about_description: string | null
           brand_color: string | null
           brand_description: string | null
@@ -2766,6 +2769,9 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          content_changed_at?: string | null
+          thumbnail?: Json | null
+          thumbnail_capture_started_at?: string | null
           about_description?: string | null
           brand_color?: string | null
           brand_description?: string | null
@@ -2808,6 +2814,9 @@ export type Database = {
           user_id: string
         }
         Update: {
+          content_changed_at?: string | null
+          thumbnail?: Json | null
+          thumbnail_capture_started_at?: string | null
           about_description?: string | null
           brand_color?: string | null
           brand_description?: string | null
