@@ -1,4 +1,5 @@
 "use client";
+import { AmRoomTabs } from "@/components/renewal/AmOpsWork";
 import {FloorPlanViewport} from "@/app/components/ui/floor-plan-viewport";
 import {useIsMobile} from "@/app/components/ui/use-mobile";
 import { useUnsavedChanges } from "@/components/ui/useUnsavedChanges";
@@ -11,7 +12,6 @@ import InfoTooltip from "@/components/ui/InfoTooltip";
 import RoomRemovalDialog from "./RoomRemovalDialog";
 import RoomNameForm from "./RoomNameForm";
 import FloorPlanDesktopNotice from "./FloorPlanDesktopNotice";
-import { RoomTabs } from "@/app/components/ui/room-tabs";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/app/components/ui/tooltip";
 import { FieldActionRow } from "@/app/components/ui/field-action-row";
@@ -343,6 +343,13 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
   const saveAction = <div className="site-field-stack">{dirty ? <span className="type-footnote site-copy-muted">저장하지 않은 변경사항이 있습니다.</span> : null}<button type="button" className="site-button site-button-primary" onClick={save} disabled={pending || !dirty || Boolean(layoutLock)}><Save aria-hidden="true" />{saveLabel}</button></div>;
   const roomForm = room ? <RoomNameForm room={room} rooms={document.rooms} pending={pending || Boolean(layoutLock)} saving={renamePending} focusRoomId={focusRoomNameId} onSave={renameRoom} deleteAction={roomAction}/> : null;
   const registrationPanel = <ContentPanel surface="muted" density="controls">{roomForm}{room && registrationContent ? <div className="site-content-divider">{registrationContent}</div> : registrationContent}</ContentPanel>;
+  // Renewal B (OpsSubB frame 11): 선택한 룸 and 등록 rows in one gray panel above the floor-plan card.
+  const roomPanel = <ContentPanel surface="muted" density="controls">
+    {roomForm}
+    <div ref={registrationToolbarRef} tabIndex={-1} className={roomForm ? "site-content-divider site-floor-room-registration" : "site-floor-room-registration"} role="group" aria-label="테이블·키오스크 등록 도구">
+      <div className="site-field-stack">{registrationContent}</div>
+    </div>
+  </ContentPanel>;
 
   const gridSize = room?.gridSize;
   const gridControls = !mobile && gridSize ? (
@@ -380,25 +387,27 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
   if (!initial.available) return <div className="site-stack-group">{registrationPanel}<ContentPanel surface="notice" density="compact"><p className="type-body-sm">{initial.unavailableMessage ?? "배치도를 불러오지 못했습니다. 새로고침 후 다시 확인해 주세요."}</p></ContentPanel></div>;
   return <>
     <ActionFeedbackToast message={feedback?.error === false ? feedback.message : undefined} eventKey={feedback} />
-    <RoomTabs label="매장 공간" rooms={document.rooms} value={room?.id ?? ""} disabled={pending} busyRoomId={renamePending ? room?.id : undefined}
+    <AmRoomTabs label="매장 공간" rooms={document.rooms} value={room?.id ?? ""} disabled={pending} busyRoomId={renamePending ? room?.id : undefined}
       onValueChange={value => { setRoomId(value); setTargetRoomId(""); clearSelection(); setEditMode(false); setRemoveRoom(false); }}
       action={<Tooltip><TooltipTrigger asChild><Button iconAppearance="framed" ref={roomAddRef} type="button" variant="outline" shape="rounded" size="icon" onClick={addRoom} disabled={pending || Boolean(layoutLock) || document.rooms.length >= 30} aria-label={roomAddPending?"룸 추가 중":"룸 추가"} aria-busy={roomAddPending}>{roomAddPending ? <LoadingSpinner /> : <Plus aria-hidden="true" />}</Button></TooltipTrigger><TooltipContent>룸 추가</TooltipContent></Tooltip>}>
     <div className="site-stack-group">
     {layoutLock && !registrationContent && <p className="type-body-sm site-copy-muted" role="status">{layoutLock}</p>}
-    {!roomManagement && registrationPanel}
+    {roomManagement ? roomPanel : registrationPanel}
     <FloorPlanWorkspace roomManagement={roomManagement} canvasActions={roomManagement ? undefined : resetAction} tools={<>
       {roomManagement && <>
-        {roomForm && <div className="site-floor-room-name">{roomForm}</div>}
         <FloorPlanDesktopNotice returnFocusRef={registrationToolbarRef} />
-        <div ref={registrationToolbarRef} tabIndex={-1} className="site-floor-room-registration" role="group" aria-label="테이블·키오스크 등록 도구">
-          <div className="site-field-stack">{registrationContent}</div>
-          {gridControls}
-        </div>
+        {room && <div className="am-ops-floor-head">
+          <h3 className="type-content-title">{room.name || "이름 없는 룸"} 배치도</h3>
+          <span className="am-ops-muted">{roomPlacements.length}개</span>
+          <span className="am-ops-floor-head-tools">
+            {gridControls}
+            <Tooltip><TooltipTrigger asChild>
+              <Button type="button" variant="outline" size="compact" disabled={pending || !dirty} onClick={resetLayout}><RotateCcw aria-hidden="true" />되돌리기</Button>
+            </TooltipTrigger><TooltipContent>마지막으로 저장한 배치로 되돌립니다</TooltipContent></Tooltip>
+          </span>
+        </div>}
         {room && <div className="site-floor-room-actions">
           <div className="site-action-row">{pointEditor ?? selectionButtons}</div>
-          <Tooltip><TooltipTrigger asChild>
-            <Button type="button" variant="outline" size="compact" disabled={pending || !dirty} onClick={resetLayout}>되돌리기</Button>
-          </TooltipTrigger><TooltipContent>마지막으로 저장한 배치로 되돌립니다</TooltipContent></Tooltip>
         </div>}
       </>}
       {!roomManagement && <>
@@ -488,6 +497,6 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
       {pending ? <LoadingState inline label={roomAddPending ? "룸을 추가하고 있습니다." : renamePending ? "룸 이름을 저장하고 있습니다." : "배치도를 저장하고 있습니다."} /> : null}
     </div>
     </div>
-    </RoomTabs>
+    </AmRoomTabs>
   </>;
 }
