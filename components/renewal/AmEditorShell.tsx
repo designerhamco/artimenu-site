@@ -7,8 +7,11 @@ import { amButtonClass, AmStatus } from "@/components/renewal";
 import AmRail from "@/components/renewal/AmRail";
 import AmStepBar from "@/components/renewal/AmStepBar";
 import AmStickyFit from "@/components/renewal/AmStickyFit";
+import { MenuImportTrigger } from "@/components/mypage/MenuImportDialog";
 
+/** `{ dialog: "menu-import" }` (2026-12-07): opens the page's single 메뉴 가져오기 dialog instead of navigating. */
 type ShellAction = { href: string } | { disabledReason: string } | null;
+type DialogAction = ShellAction | { dialog: "menu-import" };
 
 export type AmEditorShellProps = {
   name: string;
@@ -19,7 +22,7 @@ export type AmEditorShellProps = {
   preview: ShellAction;
   publicMenu: ShellAction;
   qr: ShellAction;
-  importMenu: ShellAction;
+  importMenu: DialogAction;
   credit?: ReactNode;
   /** PC store bar: who can edit this menu (owner viewers only), shown as overlapped avatars before the actions. */
   people?: ReactNode;
@@ -36,11 +39,12 @@ export type AmEditorShellProps = {
 };
 
 function ActionButton({ action, children, primary = false, label, download = false, newWindow = false, className = "" }: {
-  action: ShellAction; children: ReactNode; primary?: boolean; label?: string; download?: boolean; newWindow?: boolean; className?: string;
+  action: DialogAction; children: ReactNode; primary?: boolean; label?: string; download?: boolean; newWindow?: boolean; className?: string;
 }) {
   if (!action) return null;
   const classes = `${amButtonClass({ variant: primary ? "primary" : "outline" })} am-side-action ${className}`.trim();
   if ("disabledReason" in action) return <button type="button" disabled title={action.disabledReason} className={classes} aria-label={label}>{children}</button>;
+  if ("dialog" in action) return <MenuImportTrigger className={classes} label={label}>{children}</MenuImportTrigger>;
   if (download) return <a href={action.href} download className={classes} aria-label={label}>{children}</a>;
   return <Link href={action.href} className={classes} aria-label={label} {...(newWindow ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{children}</Link>;
 }
@@ -84,13 +88,13 @@ export default function AmEditorShell(props: AmEditorShellProps) {
       <div className="am-side-actions-row">
         <ActionButton action={props.publicMenu} newWindow label="공개 메뉴판 (새 창)" className="am-hide-phone"><Globe size={16} aria-hidden="true" />공개 메뉴판</ActionButton>
         <ActionButton action={props.qr} download label="QR 다운로드" className="am-hide-phone"><QrCode size={16} aria-hidden="true" />QR</ActionButton>
-        <ActionButton action={props.importMenu} className="am-pc-only">가져오기</ActionButton>
+        <ActionButton action={props.importMenu} className="am-pc-only">메뉴 가져오기</ActionButton>
         <details className="am-more am-compact-only">
           <summary className={amButtonClass({ size: "icon" })} aria-label="더보기"><MoreHorizontal size={20} aria-hidden="true" /></summary>
           <div className="am-more-panel">
             <ActionButton action={props.publicMenu} newWindow label="공개 메뉴판 (새 창)" className="am-phone-only"><Globe size={16} aria-hidden="true" />공개 메뉴판</ActionButton>
             <ActionButton action={props.qr} download label="QR 다운로드" className="am-phone-only"><QrCode size={16} aria-hidden="true" />QR</ActionButton>
-            <ActionButton action={props.importMenu}>메뉴 가져오기·연결</ActionButton>
+            <ActionButton action={props.importMenu}>메뉴 가져오기</ActionButton>
             {props.credit && <div className="am-more-credit">{props.credit}</div>}
           </div>
         </details>
@@ -101,10 +105,11 @@ export default function AmEditorShell(props: AmEditorShellProps) {
   const railCard = <>{identity}{stepList}{fullActions}</>;
 
   // PC (2026-12-02, 추천 A): store identity and shortcuts live in one bar under the GNB; the left card keeps only the steps.
-  const barButton = (action: ShellAction, children: ReactNode, opts: { primary?: boolean; label?: string; download?: boolean; newWindow?: boolean } = {}) => {
+  const barButton = (action: DialogAction, children: ReactNode, opts: { primary?: boolean; label?: string; download?: boolean; newWindow?: boolean } = {}) => {
     if (!action) return null;
     const className = amButtonClass({ variant: opts.primary ? "primary" : "outline", size: "sm" });
     if ("disabledReason" in action) return <button type="button" disabled title={action.disabledReason} className={className} aria-label={opts.label}>{children}</button>;
+    if ("dialog" in action) return <MenuImportTrigger className={className} label={opts.label}>{children}</MenuImportTrigger>;
     if (opts.download) return <a href={action.href} download className={className} aria-label={opts.label}>{children}</a>;
     return <Link href={action.href} className={className} aria-label={opts.label} {...(opts.newWindow ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{children}</Link>;
   };
@@ -120,7 +125,7 @@ export default function AmEditorShell(props: AmEditorShellProps) {
         <div className="am-storebar-actions">
           {props.people}
           {props.credit && <span className="am-storebar-credit">{props.credit}</span>}
-          {barButton(props.importMenu, "가져오기")}
+          {barButton(props.importMenu, "메뉴 가져오기")}
           {barButton(props.qr, <><QrCode size={16} aria-hidden="true" />QR</>, { download: true, label: "QR 다운로드" })}
           {barButton(props.publicMenu, <><Globe size={16} aria-hidden="true" />공개 메뉴판</>, { newWindow: true, label: "공개 메뉴판 (새 창)" })}
           {barButton(props.preview, <><Eye size={16} aria-hidden="true" />미리보기<span aria-hidden="true">↗</span></>, { primary: true, newWindow: true, label: "미리보기 (새 창)" })}

@@ -33,7 +33,7 @@ export function canImportIntoMenuCatalogTarget(status: string | null | undefined
 }
 
 export function getMenuCatalogImportModeLabel(mode: MenuCatalogImportMode) {
-  return mode === "linked" ? "메뉴 데이터 연결 유지" : "독립 복사본 만들기";
+  return mode === "linked" ? "원본과 함께 바뀌기" : "한 번만 복사하기";
 }
 
 export function getMenuCatalogImportModeDescription(mode: MenuCatalogImportMode) {

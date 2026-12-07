@@ -46,7 +46,6 @@ test("리다이렉트 후 단순 성공은 토스트로 표시하고 계속 읽�
   const redirectSurfaces = [
     ["app/mypage/page.tsx", "mypageNotice"],
     ["app/mypage/staff/page.tsx", "resultNotice"],
-    ["app/mypage/menus/[menuId]/import/page.tsx", "message"],
     ["components/mypage/InquirySection.tsx", "noticeMessage"],
     ["app/admin/page.tsx", "noticeMessage"],
   ];
