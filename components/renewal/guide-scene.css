@@ -135,6 +135,18 @@
   .am .am-gs-big svg { width: 22px; height: 22px; }
 }
 
+/* 크게 보기 popup: the same scene, as large as the window allows at 16:10, over the 40% black backdrop. */
+.am.am-gs-overlay { position: fixed; inset: 0; z-index: 1000; background: rgb(0 0 0 / 40%); }
+.am.am-gs-popup { position: fixed; top: 50%; left: 50%; z-index: 1001; width: min(1280px, calc(100vw - 48px), calc((100svh - 120px) * 1.6)); transform: translate(-50%, -50%); box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
+.am.am-gs-popup:focus { outline: none; }
+.am .am-gs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.am .am-gs-close { position: absolute; right: 0; bottom: calc(100% + 8px); display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / 55%); color: #fff; cursor: pointer; }
+.am .am-gs-close:hover { background: rgb(0 0 0 / 75%); }
+.am .am-gs-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 639px) {
+  .am.am-gs-popup { width: calc(100vw - 16px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .am .am-gs-stage, .am .am-gs-stage * { transition: none !important; animation: none !important; }
 }

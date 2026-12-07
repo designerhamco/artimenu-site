@@ -1,7 +1,8 @@
 "use client";
 
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Pause, Play } from "@/app/components/ui/site-icon";
+import { Maximize2, Pause, Play, X } from "@/app/components/ui/site-icon";
 import "./guide-scene.css";
 
 /**
@@ -11,6 +12,7 @@ import "./guide-scene.css";
  * guide's computer switch. It plays only while on screen and starts paused on reduced motion. A video-style bar
  * (play/pause, a seek slider, time) sits at the bottom; while paused the scene is dimmed and pressing it plays again.
  * Seeking replays the timeline instantly up to the chosen time, so a paused scene can be moved to any moment.
+ * 크게 보기 opens the same scene in a large popup at the same moment (the small one pauses meanwhile).
  */
 export type GuideSceneKind = "fullscreen" | "zoom";
 export type GuideSceneOs = "windows" | "mac";
@@ -210,7 +212,19 @@ function MacChrome() {
   );
 }
 
-export default function AmGuideScene({ scene, os }: { scene: GuideSceneKind; os: GuideSceneOs }) {
+export default function AmGuideScene({ scene, os, startAt = 0, startPaused = false, inPopup = false }: {
+  scene: GuideSceneKind;
+  os: GuideSceneOs;
+  /** Where to begin (ms), used by the 크게 보기 popup to continue from the small scene. */
+  startAt?: number;
+  startPaused?: boolean;
+  /** Inside the popup: no 크게 보기 button. */
+  inPopup?: boolean;
+}) {
+  const startRef = useRef({ at: startAt, paused: startPaused });
+  const clockRef = useRef(0);
+  const [large, setLarge] = useState<{ at: number; paused: boolean } | null>(null);
+  const largeButtonRef = useRef<HTMLButtonElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(false);
@@ -247,6 +261,7 @@ export default function AmGuideScene({ scene, os }: { scene: GuideSceneKind; os:
     let skipTo = -1, generation = 0;
     const clockText = (ms: number, up = false) => { const s = (up ? Math.ceil : Math.floor)(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
     const showClock = () => {
+      clockRef.current = clock;
       const share = length ? Math.min(clock / length, 1) : 0;
       const text = `${clockText(clock)} / ${clockText(length, true)}`;
       seek.max = String(Math.round(length));
@@ -413,7 +428,12 @@ export default function AmGuideScene({ scene, os }: { scene: GuideSceneKind; os:
           requestAnimationFrame(() => setPaused(true));
           await waitForPlay();
         }
-        void run(0);
+        const start = startRef.current;
+        if (start.paused && !reduced) {
+          pausedRef.current = true;
+          requestAnimationFrame(() => setPaused(true));
+        }
+        void run(reduced ? 0 : start.at);
       } catch (error) {
         if (!(error instanceof Stopped)) throw error;
       }
@@ -425,6 +445,15 @@ export default function AmGuideScene({ scene, os }: { scene: GuideSceneKind; os:
   const toggle = () => {
     pausedRef.current = !pausedRef.current;
     setPaused(pausedRef.current);
+  };
+  const openLarge = () => {
+    setLarge({ at: clockRef.current, paused: pausedRef.current });
+    pausedRef.current = true;
+    setPaused(true);
+  };
+  const closeLarge = () => {
+    if (large && !large.paused) { pausedRef.current = false; setPaused(false); }
+    setLarge(null);
   };
 
   return (
@@ -464,7 +493,28 @@ export default function AmGuideScene({ scene, os }: { scene: GuideSceneKind; os:
           onInput={event => seekRef.current(Number(event.currentTarget.value))}
         />
         <span className="am-gs-time" data-gs="time" aria-hidden="true">0:00 / 0:00</span>
+        {inPopup ? null : (
+          <button type="button" ref={largeButtonRef} className="am-gs-toggle" onClick={openLarge} aria-label="장면 크게 보기">
+            <Maximize2 size={18} aria-hidden="true" />
+          </button>
+        )}
       </div>
+      {inPopup ? null : (
+        <DialogPrimitive.Root open={large !== null} onOpenChange={open => { if (!open) closeLarge(); }}>
+          <DialogPrimitive.Portal>
+            <DialogPrimitive.Overlay className="am am-gs-overlay" />
+            <DialogPrimitive.Content
+              className="am am-gs-popup"
+              aria-describedby={undefined}
+              onCloseAutoFocus={event => { event.preventDefault(); largeButtonRef.current?.focus(); }}
+            >
+              <DialogPrimitive.Title className="am-gs-sr">{`${mac ? "Mac" : "Windows · Linux"} 장면 크게 보기`}</DialogPrimitive.Title>
+              <DialogPrimitive.Close className="am-gs-close" aria-label="닫기"><X size={22} aria-hidden="true" /></DialogPrimitive.Close>
+              {large ? <AmGuideScene scene={scene} os={os} startAt={large.at} startPaused={large.paused} inPopup /> : null}
+            </DialogPrimitive.Content>
+          </DialogPrimitive.Portal>
+        </DialogPrimitive.Root>
+      )}
     </div>
   );
 }
