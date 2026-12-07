@@ -91,24 +91,72 @@
 .am-ops-pnum[data-called] { background: var(--ds-tint-accent); box-shadow: inset 0 0 0 2px var(--ds-accent); }
 .am-ops-pnum[data-called] > b { color: var(--ds-tint-accent-ink); }
 
-/* Sales (frame 12): month navigation, daily bars and ranked rows. */
+/* Sales: month navigation. */
 .am-ops-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2); }
 .am-ops-month { display: inline-flex; align-items: center; gap: var(--ds-sp-1); }
 .am-ops-month > b { min-width: 7.5em; font-size: var(--ds-fs-17); font-weight: var(--ds-fw-heavy); text-align: center; font-variant-numeric: tabular-nums; }
 .am-ops-month > [aria-disabled="true"] { opacity: .35; cursor: default; }
 .am-ops-month svg { width: 18px; height: 18px; }
-.am-ops-bars { display: flex; align-items: stretch; gap: 4px; height: 200px; padding-top: var(--ds-sp-2); overflow-x: auto; }
-.am-ops-day { display: grid; flex: 1 0 14px; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; min-width: 14px; }
-.am-ops-day-fill { align-self: end; justify-self: center; width: min(100%, 18px); min-height: 2px; border-radius: 2px 2px 0 0; background: var(--ds-ink); }
-.am-ops-day[data-today] .am-ops-day-fill { background: var(--ds-accent); }
-.am-ops-day[data-future] .am-ops-day-label { color: var(--ds-ink-4); }
-.am-ops-day-label { font-size: var(--ds-fs-12); color: var(--ds-ink-3); text-align: center; font-variant-numeric: tabular-nums; }
-.am-ops-day[data-today] .am-ops-day-label { color: var(--ds-accent); font-weight: var(--ds-fw-bold); }
-.am-ops-rank { display: grid; margin: 0; padding: 0; list-style: none; }
-.am-ops-rank > li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px var(--ds-sp-4); font-size: var(--ds-fs-14); }
-.am-ops-rank > li + li { border-top: var(--ds-border); }
-.am-ops-rank > li > b:first-of-type { min-width: 0; overflow-wrap: anywhere; }
-.am-ops-rank-no { display: inline-grid; flex: none; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--ds-bg-2); font-size: var(--ds-fs-12); font-weight: var(--ds-fw-bold); font-variant-numeric: tabular-nums; }
+/* Sales, renewal C (OpsSubC2 section 07): hero card (month total + three numbers) above a month calendar whose orange
+   strength follows the day's collected amount (today = black edge, days to come gray); beside it Top 10 with bars,
+   payment methods as one split bar with a legend, then cancelled / unpaid. */
+.am-ops-sales { display: grid; gap: var(--ds-sp-4); align-items: start; }
+@media (min-width: 1280px) { .am-ops-sales { grid-template-columns: minmax(0, 1fr) 400px; } }
+.am-ops-sales-main { display: grid; gap: var(--ds-sp-4); min-width: 0; padding: 20px; border-radius: var(--am-ops-card-radius, 14px); background: var(--ds-bg); }
+.am-ops-sales-hero { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ds-sp-4) 32px; }
+.am-ops-sales-total { display: grid; gap: 4px; }
+.am-ops-sales-total > span { font-size: var(--ds-fs-14); font-weight: 600; color: var(--ds-ink-3); }
+.am-ops-sales-total > b { font-size: 44px; font-weight: var(--ds-fw-heavy); letter-spacing: var(--ds-ls-title); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.am-ops-sales-total > b > small { margin-left: 4px; font-size: var(--ds-fs-20); letter-spacing: 0; }
+.am-ops-sales-stats { display: flex; flex-wrap: wrap; gap: var(--ds-sp-4) 28px; margin: 0 0 4px; }
+.am-ops-sales-stats > div { display: grid; gap: 2px; }
+.am-ops-sales-stats dt { font-size: var(--ds-fs-12); font-weight: 600; color: var(--ds-ink-3); }
+.am-ops-sales-stats dd { margin: 0; font-size: var(--ds-fs-20); font-weight: var(--ds-fw-heavy); font-variant-numeric: tabular-nums; }
+.am-ops-sales-stats dd + dd { font-size: var(--ds-fs-12); font-weight: 600; color: var(--ds-ink-3); }
+.am-ops-sales-cal-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--ds-sp-3); }
+.am-ops-sales-cal-head > h2 { margin: 0; font-size: 16px; font-weight: var(--ds-fw-heavy); }
+.am-ops-sales-cal-head > span { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--ds-ink-3); }
+.am-ops-cal { display: grid; gap: 6px; }
+.am-ops-cal-week, .am-ops-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.am-ops-cal-week > span { font-size: 12px; font-weight: 600; color: var(--ds-ink-3); text-align: center; }
+.am-ops-cal-grid { margin: 0; padding: 0; list-style: none; }
+.am-ops-cal-grid > li { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; min-height: 58px; padding: 7px 8px; border-radius: 10px; background: var(--am-ops-screen); }
+.am-ops-cal-grid > li[data-blank] { background: transparent; }
+.am-ops-cal-grid > li[data-sold] { background: rgb(255 70 0 / var(--sold, .2)); }
+.am-ops-cal-grid > li[data-future] { background: var(--ds-bg-2); }
+.am-ops-cal-grid > li[data-future] > b { color: #a3a3a3; }
+.am-ops-cal-grid > li[data-today] { box-shadow: inset 0 0 0 2px var(--ds-ink); }
+.am-ops-cal-grid > li > b { font-size: 12px; font-weight: var(--ds-fw-heavy); font-variant-numeric: tabular-nums; }
+.am-ops-cal-amount { overflow: hidden; font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); text-align: right; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 639px) {
+  .am-ops-sales-main { padding: var(--ds-sp-4); }
+  .am-ops-sales-total > b { font-size: 34px; }
+  .am-ops-cal-week, .am-ops-cal-grid { gap: 4px; }
+  .am-ops-cal-grid > li { min-height: 44px; padding: 5px 6px; border-radius: 8px; }
+  .am-ops-cal-amount { display: none; }
+}
+.am-ops-sales-side { display: grid; gap: var(--ds-sp-4); min-width: 0; }
+.am-ops-top { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.am-ops-top > li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; font-size: var(--ds-fs-14); }
+.am-ops-top-no { font-weight: var(--ds-fw-heavy); color: var(--ds-ink-3); font-variant-numeric: tabular-nums; }
+.am-ops-top-name { min-width: 0; overflow-wrap: anywhere; }
+.am-ops-top-name > small { font-size: 12px; color: var(--ds-ink-3); }
+.am-ops-top > li > b { font-weight: var(--ds-fw-heavy); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.am-ops-top > li > i { grid-column: 2 / -1; height: 6px; border-radius: 3px; background: var(--ds-ink); }
+.am-ops-split { display: flex; gap: 2px; height: 10px; overflow: hidden; margin-bottom: var(--ds-sp-3); border-radius: 5px; }
+.am-ops-split > i { flex-basis: 0; min-width: 2px; }
+.am-ops-legend { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.am-ops-legend > li { display: flex; align-items: center; gap: 8px; font-size: var(--ds-fs-14); }
+.am-ops-legend > li > i { flex: none; width: 8px; height: 8px; border-radius: 2px; }
+.am-ops-legend > li > span { flex: 1; min-width: 0; }
+.am-ops-legend small { font-size: 12px; color: var(--ds-ink-3); }
+.am-ops-legend > li > b { font-weight: var(--ds-fw-heavy); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.am-ops-sales-states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-sp-3); margin: 0; }
+.am-ops-sales-states > div { display: grid; gap: 2px; padding: 14px 18px; border-radius: var(--am-ops-card-radius, 14px); background: var(--ds-bg); }
+.am-ops-sales-states dt { font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); color: var(--ds-ink-3); }
+.am-ops-sales-states dd { margin: 0; font-size: var(--ds-fs-20); font-weight: var(--ds-fw-heavy); font-variant-numeric: tabular-nums; }
+.am-ops-sales-states dd + dd { font-size: 12px; font-weight: 600; color: var(--ds-ink-3); }
+.am-ops-sales-states > div[data-alert] > dd:nth-of-type(1) { color: var(--ds-tint-accent-ink); }
 .am-ops-foot-note { margin: 0; font-size: var(--ds-fs-12); }
 
 /* Order/call settings (frame 13): browser-only tag and the first note inside a flush card. */
