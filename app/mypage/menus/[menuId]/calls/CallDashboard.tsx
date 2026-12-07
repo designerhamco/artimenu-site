@@ -4,7 +4,7 @@ import { ContentPanel } from "@/app/components/ui/content-panel";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import { AmOpsCard, AmOpsChip, AmOpsEmpty } from "@/components/renewal/AmOps";
 import { AmOpsBar, AmOpsCounts, AmOpsSpacer, AmRoomTabs } from "@/components/renewal/AmOpsWork";
-import { Search } from "@/app/components/ui/site-icon";
+import { Check, Search } from "@/app/components/ui/site-icon";
 import { readableFloorDocument } from "@/lib/menu-floor-plan";
 import { getHistoryPlacements } from "@/lib/operations-history";
 import OperationsHistoryTable from "@/components/mypage/OperationsHistoryTable";
@@ -44,6 +44,11 @@ const STATUS_TONES: Record<string, "accent" | "info" | "success" | "neutral"> = 
   completed: "success",
   cancelled: "neutral",
 };
+
+/** Renewal C (OpsSubC frame 03): what the waiting cards say about their state. */
+const CARD_STATUS_LABELS: Record<string, string> = { pending: "기다리는 중", acknowledged: "확인 중" };
+/** A request longer than this reads as a customer's own note: smaller type so it stays readable. */
+const LONG_CALL_REQUEST = 24;
 
 function getKoreanDateKey(value: string) {
   const date = new Date(value);
@@ -97,6 +102,7 @@ export default function CallDashboard({
     for (const placement of getHistoryPlacements({ ...floorPlan, document: readableFloorDocument(floorPlan.document) })) map.set(placement.pointId, placement.roomId);
     return map;
   }, [floorPlan]);
+  const roomNames = useMemo(() => new Map((floorPlan?.available ? floorPlan.document.rooms : []).map(room => [room.id, room.name])), [floorPlan]);
   const inRoom = (call: { tableId: string }) => roomId === "all" || pointRooms.get(call.tableId) === roomId;
   const roomCalls = calls.filter(inRoom);
   const waiting = roomCalls.filter(call => call.status === "pending" || call.status === "acknowledged");
@@ -178,9 +184,10 @@ export default function CallDashboard({
         <input type="hidden" name="nextStatus" value={call.nextStatus} />
         <button
           disabled={pending}
-          className={amButtonClass({ variant: call.nextStatus === "completed" ? undefined : "primary", size: "sm" })}
+          data-call-next={call.nextStatus}
+          className={amButtonClass({ variant: call.nextStatus === "completed" ? "primary" : undefined, size: "sm" })}
         >
-          {call.nextStatus === "completed" ? "처리 완료" : "호출 확인"}
+          {call.nextStatus === "completed" ? <><Check aria-hidden="true" />처리 완료</> : "호출 확인"}
         </button>
       </form>
     ) : (
@@ -222,22 +229,25 @@ export default function CallDashboard({
         <div className="am-ops-callgrid" aria-label="처리할 호출">
           {waiting.map(call => {
             const elapsed = formatElapsedMinutes(call.createdAt, now);
+            const place = recordSources ? recordSources[call.id]?.menuSiteName ?? "확인 불가" : roomNames.get(pointRooms.get(call.tableId) ?? "");
             return (
               <article key={call.id} className="am-ops-call" data-new={call.status === "pending" || undefined} aria-label={`${call.tableLabel} 호출 #${call.callNumber}`}>
                 <div className="am-ops-call-head">
                   <b>{call.tableLabel}</b>
-                  <AmOpsChip tone={STATUS_TONES[call.status]}>{STATUS_LABELS[call.status] ?? call.status}{call.status === "acknowledged" && call.acknowledgedByLabel ? ` · ${call.acknowledgedByLabel}` : ""}</AmOpsChip>
+                  {place ? <span className="am-ops-call-place">{place}</span> : null}
+                  <AmOpsChip tone={STATUS_TONES[call.status]}>{CARD_STATUS_LABELS[call.status] ?? STATUS_LABELS[call.status] ?? call.status}</AmOpsChip>
                   <AmOpsSpacer />
-                  {elapsed ? <span className="am-ops-elapsed">{elapsed}</span> : null}
+                  {elapsed ? <span className="am-ops-elapsed" data-tone={STATUS_TONES[call.status]}>{elapsed} 전</span> : null}
                 </div>
-                {recordSources ? <span className="am-ops-muted">{recordSources[call.id]?.menuSiteName ?? "확인 불가"}</span> : null}
-                <p className="am-ops-call-req">{call.requestLabel}</p>
+                <p className="am-ops-call-req" data-long={call.requestLabel.length > LONG_CALL_REQUEST || undefined}>{call.requestLabel}</p>
+                {call.status === "acknowledged" && call.acknowledgedByLabel ? <p className="am-ops-call-by">{call.acknowledgedByLabel}님이 확인 중</p> : null}
                 {callAction(call)}
               </article>
             );
           })}
+          <p className="am-ops-call-slot" aria-hidden="true">새 호출이 오면 여기 맨 앞에 떠요</p>
         </div>
-      ) : <section className="am-ops-card"><AmOpsEmpty>처리할 호출이 없어요.</AmOpsEmpty></section>}
+      ) : <section className="am-ops-call-empty"><AmOpsEmpty>처리할 호출이 없어요.</AmOpsEmpty></section>}
       <AmOpsCard flush title="호출 내역" meta={`최근 ${calls.length.toLocaleString("ko-KR")}건`} tools={
         <div className="am-ops-actions">
           <label className="am-ops-search" htmlFor={queryId}>
