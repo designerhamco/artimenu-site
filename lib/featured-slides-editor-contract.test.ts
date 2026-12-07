@@ -30,7 +30,8 @@ test("Basic slide edits expose a conditional product selector without saving the
 });
 
 test("representative image editor explains the recommended source and crop behavior", () => {
-  assert.match(editorSource, /1:1 정사각형 원본을 권장/);
+  // #1032: the 1:1 recommendation moved into the file guidance line under the picker.
+  assert.match(editorSource, /fileGuidance="1:1 정사각형 권장/);
   assert.match(editorSource, /디자인과 기기에 따라/);
   assert.match(editorSource, /미리보기에서 표시 영역을 확인/);
   assert.match(editorSource, /중앙 기준으로 일부 잘릴 수 있습니다/);
