@@ -33,7 +33,7 @@ const DISPLAY_NEXT = { x: 793, y: 855 };
 const CONTENT = { windows: { top: 81, height: 771 }, mac: { top: 102, height: 723 } };
 /** The menu's 전체 화면 button on the windowed captures (content coordinates). */
 const BASIC_FS = { x: 720, y: 44 };
-const DISPLAY_FS = { windows: { x: 1287, y: 726 }, mac: { x: 1287, y: 678 } };
+const DISPLAY_FS = { windows: { x: 1256, y: 726 }, mac: { x: 1256, y: 678 } };
 /** Magnifiers (2.2×) for buttons under the player bar: box on the stage, point = where the button sits inside it. */
 const LOUPE_ZOOM = 2.2;
 const LOUPE_BOX = { width: 572, height: 132 };
@@ -456,7 +456,7 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
       {display ? (
         <>
           {/* 전체 화면 button at the bottom right of the windowed menu, then the page buttons of the fullscreen menu. */}
-          <Loupe name="fs-loupe" top={CONTENT[os].top + DISPLAY_FS[os].y - 250} left={1440 - LOUPE_BOX.width - 60} point={{ x: 360, y: 66 }}
+          <Loupe name="fs-loupe" top={CONTENT[os].top + DISPLAY_FS[os].y - 250} left={1440 - LOUPE_BOX.width - 60} point={{ x: 300, y: 66 }}
             target={DISPLAY_FS[os]} shotHeight={CONTENT[os].height} shots={[["base-hover", shots["base-hover"]]]} />
           <Loupe name="loupe" top={560} left={434} point={{ x: 447, y: 66 }} target={DISPLAY_NEXT} shotHeight={900}
             shots={(["p1", "p2", "p3"] as const).map(key => [key, shots[key]])} />

@@ -10,7 +10,7 @@
 }
 .button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
-/* Basic · Dining: one large black pill floating at the top centre, above the menu (it may cover it: the page is meant to
+/* Basic · Dining: one large black rounded rectangle (12px corners, like the Display controls) floating at the top centre, above the menu (it may cover it: the page is meant to
    go fullscreen, and the button leaves then). Fixed colours so it reads on every menu palette. */
 .button[data-variant="floating"] {
   position: fixed;
@@ -21,7 +21,7 @@
   min-block-size: 3.5rem;
   padding: 0 1.75rem 0 1.5rem;
   border: 2px solid #fff;
-  border-radius: 999px;
+  border-radius: .75rem;
   background: #000;
   box-shadow: 0 8px 28px rgb(0 0 0 / 28%);
   color: #fff;
@@ -37,10 +37,16 @@
 .button[data-variant="floating"]:hover { background: #333; }
 .button[data-variant="floating"] svg { inline-size: 1.375rem; block-size: 1.375rem; }
 
-/* Display: a white rounded box like the language trigger beside it (MenuViewerControls). */
+/* Display: a white rounded box with icon + words, like the language trigger beside it (MenuViewerControls). */
 .button[data-variant="viewer"] {
-  min-inline-size: calc(var(--ui-control-height-md) + .5rem + 2px);
+  gap: .5rem;
   min-block-size: calc(var(--ui-control-height-md) + .5rem + 2px);
+  padding: .625rem .875rem;
+  font-family: var(--font-family-site);
+  font-size: var(--type-control-size);
+  font-weight: 600;
+  line-height: var(--site-leading-control);
+  white-space: nowrap;
   border: 1px solid var(--ui-border);
   border-radius: 1rem;
   background: #fff;
