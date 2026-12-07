@@ -58,6 +58,7 @@ export function AmTemplateCard({ media, meta, name, href, heading: Heading = "h3
 }
 
 /** Grid of template cards: as many 280px+ columns as fit. */
-export function AmTemplateGrid({ children }: { children: ReactNode }) {
-  return <div className="am-tcard-grid">{children}</div>;
+/** `size="compact"` (editor 디자인 tab, 2026-12-07): narrower cards, four a row on a wide content column. */
+export function AmTemplateGrid({ children, size }: { children: ReactNode; size?: "compact" }) {
+  return <div className="am-tcard-grid" data-size={size}>{children}</div>;
 }

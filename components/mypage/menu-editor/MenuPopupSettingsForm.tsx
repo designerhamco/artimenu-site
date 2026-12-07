@@ -7,10 +7,12 @@ import { MAX_MENU_POPUP_IMAGES, type MenuPopupSettings } from "@/lib/menu-popup"
 import ImageUploadField from "./ImageUploadField";
 import { ImageIcon, X } from "@/app/components/ui/site-icon";
 import { ArrowUp, ArrowDown, ChevronLeft, ChevronRight } from "@/app/components/ui/site-arrow";
-import { getImageUploadPolicy } from "@/lib/image-upload-policy";
 import MenuEditorActionBar from "./MenuEditorActionBar";
 import MenuEditorSaveFeedback from "./MenuEditorSaveFeedback";
 import DirtySubmitButton from "./DirtySubmitButton";
+
+/* 2026-12-07: the popup is up to 480px wide and fits the image to its width, so a portrait 4:5 image fills a phone without being cut. */
+const AD_IMAGE_GUIDANCE = "세로 4:5 비율 · 1080×1350px 권장 · 최대 5MB · JPG, PNG, WebP";
 
 export default function MenuPopupSettingsForm({ menuId, settings, disabled, basic = false, finalSaveError }: { menuId: string; settings: MenuPopupSettings; disabled: boolean; basic?: boolean; finalSaveError?: string | null }) {
   const [enabled, setEnabled] = useState(settings.enabled);
@@ -42,7 +44,7 @@ export default function MenuPopupSettingsForm({ menuId, settings, disabled, basi
     setImages((current) => current.length >= MAX_MENU_POPUP_IMAGES ? current : [...current, { imageUrl: "", imagePath: null, key }]);
   };
   const imageInput = (image: typeof images[number], index: number) => (
-    <ImageUploadField key={image.key} label={`광고 이미지 ${index + 1}`} editorLayout={basic} hidePreview={basic} onUploadPendingChange={basic ? setUploadPending : undefined} menuId={menuId} target="menu-popup-image-draft" recordId={String(index)} currentUrl={image.imageUrl}
+    <ImageUploadField key={image.key} label={`광고 이미지 ${index + 1}`} editorLayout={basic} hidePreview={basic} onUploadPendingChange={basic ? setUploadPending : undefined} menuId={menuId} target="menu-popup-image-draft" fileGuidance={AD_IMAGE_GUIDANCE} recordId={String(index)} currentUrl={image.imageUrl}
       uploadSuccessMessage="광고 이미지가 임시 업로드되었습니다. 저장을 눌러 반영하세요."
       onDraftImageChange={(draft) => setImages((current) => current.map((entry) => entry.key === image.key ? { ...entry, imageUrl: draft.imageUrl ?? "", imagePath: draft.imagePath } : entry))} />
   );
@@ -110,6 +112,7 @@ export default function MenuPopupSettingsForm({ menuId, settings, disabled, basi
                     {uploadPending ? "올리는 중…" : <>+ 이미지 추가 <span>{images.length}/{MAX_MENU_POPUP_IMAGES}</span></>}
                   </label>
                 )}
+                <p className="am-caption" data-upload-guidance="">{AD_IMAGE_GUIDANCE}</p>
                 {missingImage && <p className="am-warn" role="status">광고 이미지를 한 장 이상 등록해야 손님에게 보여요.</p>}
               </div>
               <div className="am-ad-preview">
@@ -137,7 +140,6 @@ export default function MenuPopupSettingsForm({ menuId, settings, disabled, basi
                 <span className="am-caption">{!shownImage ? "이미지를 올리면 이 자리에 보여요" : enabled ? "손님 화면 예시" : "광고를 켜면 이렇게 보여요"}</span>
               </div>
             </div>
-            <p className="am-caption">{getImageUploadPolicy("menu-popup-image-draft").label} · 화면에 맞게 자동 최적화될 수 있어요.</p>
           </AmCard>
           <MenuEditorActionBar appearance="renewal" countChanges cancelLabel="수정 취소" formId="menu-popup-settings-form">
             <DirtySubmitButton formId="menu-popup-settings-form" className="am-btn am-btn-primary" data-editor-save-action disabled={uploadPending || missingImage}>저장</DirtySubmitButton>

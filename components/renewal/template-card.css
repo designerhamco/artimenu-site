@@ -58,3 +58,17 @@
 
 /* Sheet ⑤ NEW band (2026-12-06): an orange 24px text band on the photo's top-left corner, above the carousel. */
 .am .am-tcard-badge { position: absolute; top: 0; left: 0; z-index: 4; display: inline-flex; align-items: center; height: 24px; padding: 0 8px; background: #ff4600; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .06em; pointer-events: none; }
+
+/* Compact grid (editor 디자인 tab, 2026-12-07): the editor only needs to recognise and swap a template. */
+.am .am-tcard-grid[data-size="compact"] { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+.am .am-tcard-grid[data-size="compact"] .am-tcard-body { gap: 8px; padding: 12px 14px 14px; }
+.am .am-tcard-grid[data-size="compact"] .am-tcard-meta { font-size: 12px; }
+.am .am-tcard-grid[data-size="compact"] .am-tcard-name { padding-top: 4px; font-size: 15px; }
+.am .am-tcard-grid[data-size="compact"] .am-tcard-heart { width: 36px; height: 36px; margin-right: -6px; }
+.am .am-tcard-grid[data-size="compact"] .am-tcard-heart > svg { width: 20px; height: 20px; }
+.am .am-tcard-grid[data-size="compact"] .am-tcard-desc { font-size: 13px; -webkit-line-clamp: 1; }
+.am .am-tcard-grid[data-size="compact"] .am-tcard-chip { height: 24px; padding: 0 8px; font-size: 12px; line-height: 22px; }
+.am .am-tcard-grid[data-size="compact"] .am-tcard-actions { gap: 6px; padding-top: 2px; }
+.am .am-tcard-grid[data-size="compact"] .am-tcard-actions > .am-btn { height: 40px; min-height: 40px; padding-inline: 8px; font-size: 14px; }
+.am .am-tcard-grid[data-size="compact"] .am-template-current { left: 8px; top: 8px; padding: 3px 8px; }
+@media (max-width: 639px) { .am .am-tcard-grid[data-size="compact"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }

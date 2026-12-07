@@ -298,7 +298,6 @@ export default function ImageUploadField({
               <label htmlFor={fileNameId}>{label}</label>
               <HelpTooltip label={`${label} 업로드 주의사항`} hover>
                 {description && <>{description}<br /></>}
-                {fileGuidance ?? uploadPolicy.label}<br />
                 본인이 촬영했거나 사용 권한이 있는 이미지만 업로드해 주세요. 타인의 사진, 로고, 캐릭터, 상표를 무단으로 사용할 경우 서비스 이용이 제한될 수 있습니다.
               </HelpTooltip>
             </span>
@@ -320,6 +319,8 @@ export default function ImageUploadField({
               </button>
             )}
           </div>
+          {/* 2026-12-07: size, pixel and format rules are shown under the row, not only in the ⓘ bubble. */}
+          <p className="am-caption" data-upload-guidance="">{fileGuidance ?? uploadPolicy.label}</p>
           {status}
         </>
       ) : editorLayout ? (

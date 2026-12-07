@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { ChevronDown } from '@/app/components/ui/site-arrow';
-import { Eye, Heart } from '@/app/components/ui/site-icon';
+import { Eye, Heart, Search } from '@/app/components/ui/site-icon';
 import { AmCard, amButtonClass } from '@/components/renewal';
 import { AmTemplateCard, AmTemplateGrid } from '@/components/renewal/AmTemplateCard';
 import { templateCardChips, templateCardMeta } from '@/components/templates/template-card-copy';
@@ -65,7 +65,8 @@ export default function MenuDesignSwitcher({ menuId, current, service, basic = f
 
 /*
  * Basic 디자인 tab template list (2026-12-02): every Basic template can be chosen regardless of industry or kind,
- * so the list is filtered by kind (기본 디자인 / 디자인 템플릿), industry and likes, 8 per page on PC.
+ * so the list is filtered by kind (기본 디자인 / 디자인 템플릿), industry, likes and name (2026-12-07), 8 per page on PC.
+ * Cards use the compact grid (2026-12-07): four a row on a wide column, two on phones.
  * Cards are the common template card (`AmTemplateCard`, 2026-12-04) with 미리보기 + 교체; the name is not a link here,
  * so nobody leaves the editor by accident.
  */
@@ -84,14 +85,17 @@ function BasicTemplatePicker({ current, choices, currentDesign, pending, disable
   const [kind, setKind] = useState<(typeof KIND_FILTERS)[number]['key']>('all');
   const [industry, setIndustry] = useState<CatalogIndustry>('all');
   const [likedOnly, setLikedOnly] = useState(false);
+  const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [confirmId, setConfirmId] = useState('');
   const { favorites, toggle, busy, message } = useTemplateFavorites();
   const all = currentDesign ? [currentDesign, ...choices.filter((choice) => choice.id !== current)] : choices;
+  const needle = query.trim().toLowerCase();
   const industryCategories = CATALOG_INDUSTRIES.find((entry) => entry.key === industry)?.categories ?? [];
   const filtered = all.filter((candidate) => (kind === 'all' || candidate.kind === kind)
     && (industry === 'all' || candidate.kind === 'standard' || candidate.categories.some((category) => (industryCategories as readonly string[]).includes(category)))
-    && (!likedOnly || favorites.includes(candidate.id)));
+    && (!likedOnly || favorites.includes(candidate.id))
+    && (!needle || candidate.name.toLowerCase().includes(needle)));
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
   const visible = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
@@ -111,13 +115,17 @@ function BasicTemplatePicker({ current, choices, currentDesign, pending, disable
             {CATALOG_INDUSTRIES.map((entry) => <option key={entry.key} value={entry.key}>업종 · {entry.label}</option>)}
           </select>
         </label>
+        <label className="am-template-search">
+          <Search aria-hidden="true" />
+          <input type="search" value={query} placeholder="템플릿 이름" aria-label="템플릿 이름 검색" onChange={(event) => reset(() => setQuery(event.target.value))} />
+        </label>
         <button type="button" className="am-filter-toggle" aria-pressed={likedOnly} onClick={() => reset(() => setLikedOnly((value) => !value))}>
           <Heart size={18} filled={likedOnly} aria-hidden="true" />좋아요만
         </button>
       </div>
       {disabled && !onlyCurrent && <p className="am-note">이 메뉴판에서는 템플릿을 바꿀 수 없어요.</p>}
-      {visible.length === 0 ? <p className="am-empty">{likedOnly ? '좋아요한 템플릿이 없어요. 하트를 눌러 모아 보세요.' : '조건에 맞는 템플릿이 없어요.'}</p> : (
-        <AmTemplateGrid>
+      {visible.length === 0 ? <p className="am-empty">{needle ? `‘${query.trim()}’ 이름의 템플릿이 없어요.` : likedOnly ? '좋아요한 템플릿이 없어요. 하트를 눌러 모아 보세요.' : '조건에 맞는 템플릿이 없어요.'}</p> : (
+        <AmTemplateGrid size="compact">
           {visible.map((candidate) => {
             const isCurrent = candidate.id === current;
             return (

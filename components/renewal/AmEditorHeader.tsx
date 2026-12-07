@@ -7,7 +7,7 @@ import { amButtonClass, AmStatus } from "@/components/renewal";
 type HeaderAction = { href: string } | { disabledReason: string } | null;
 
 /** Renewal editor header (2026-12-01 시안 A): breadcrumb, title + status, meta line, actions, sticky underline tabs. */
-export default function AmEditorHeader({ title, status, meta, address, copyButton, preview, publicMenu, qr, importMenu, credit, notices, tabs }: {
+export default function AmEditorHeader({ title, status, meta, address, copyButton, preview, publicMenu, qr, qrDialog, importMenu, credit, notices, tabs }: {
   title: string;
   status: { label: string; tone: "live" | "draft" | "neutral" };
   meta: string;
@@ -16,6 +16,8 @@ export default function AmEditorHeader({ title, status, meta, address, copyButto
   preview: HeaderAction;
   publicMenu: HeaderAction;
   qr: HeaderAction;
+  /** 2026-12-07: the QR dialog trigger (MenuQrDownloadModal); wins over `qr`. */
+  qrDialog?: ReactNode;
   importMenu: HeaderAction;
   credit?: ReactNode;
   /** Owner/permission/read-only notices shown between the header and tabs. */
@@ -62,7 +64,7 @@ export default function AmEditorHeader({ title, status, meta, address, copyButto
               ) : publicMenu ? (
                 <button type="button" disabled title={publicMenu.disabledReason} className={amButtonClass()}><Globe size={16} aria-hidden="true" />공개 메뉴판</button>
               ) : null}
-              {qr && "href" in qr ? (
+              {qrDialog ? qrDialog : qr && "href" in qr ? (
                 <a href={qr.href} download className={amButtonClass()} aria-label="QR 다운로드"><QrCode size={16} aria-hidden="true" />QR</a>
               ) : qr ? (
                 <button type="button" disabled title={qr.disabledReason} className={amButtonClass()} aria-label="QR 다운로드"><QrCode size={16} aria-hidden="true" />QR</button>

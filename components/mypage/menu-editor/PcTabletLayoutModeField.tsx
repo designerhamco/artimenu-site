@@ -7,20 +7,28 @@ import type { PcTabletLayoutMode } from "@/lib/menu-layout-modes";
 
 /*
  * Basic 디자인 tab (2026-12-02): PC·태블릿 배치 moved here from 메뉴판 구성. Saved with the design form as
- * `pc_tablet_layout_mode`. The pictures use three colour-coded categories so the difference reads at a glance:
- * 묶음형 keeps every category inside one column, 채움형 fills columns evenly and lets a category continue.
+ * `pc_tablet_layout_mode`.
+ * Pictures (2026-12-07): a small slice of a real menu page — store name, category titles and menu rows with prices —
+ * so the difference reads like the customer screen. 묶음형 keeps each category in one column (uneven bottoms);
+ * 채움형 fills the columns evenly and lets 커피 continue into the next column. Each category keeps a thin colour edge
+ * so the continued part is still easy to follow.
  */
-type Block = { tone: "k" | "d" | "s"; name: string; rows: number; continued?: boolean; more?: boolean };
+type Row = readonly [name: string, price: string];
+type Block = { tone: "k" | "d" | "s"; name: string; rows: readonly Row[]; continued?: boolean };
+
+const COFFEE: Row[] = [["아메리카노", "4.5"], ["카페라떼", "5.0"], ["바닐라라떼", "5.5"], ["카푸치노", "5.0"], ["플랫화이트", "5.5"], ["콜드브루", "5.0"], ["아인슈페너", "6.0"]];
+const DRINK: Row[] = [["레몬에이드", "5.5"], ["자몽티", "5.5"], ["밀크티", "6.0"]];
+const DESSERT: Row[] = [["치즈케이크", "6.5"], ["크루아상", "4.0"], ["스콘", "3.5"], ["마들렌", "3.0"], ["티라미수", "7.0"]];
 
 const GROUPED: Block[][] = [
-  [{ tone: "k", name: "커피", rows: 7 }],
-  [{ tone: "d", name: "음료", rows: 3 }],
-  [{ tone: "s", name: "디저트", rows: 5 }],
+  [{ tone: "k", name: "커피", rows: COFFEE }],
+  [{ tone: "d", name: "음료", rows: DRINK }],
+  [{ tone: "s", name: "디저트", rows: DESSERT }],
 ];
 const FILLED: Block[][] = [
-  [{ tone: "k", name: "커피", rows: 5, more: true }],
-  [{ tone: "k", name: "커피", rows: 2, continued: true }, { tone: "d", name: "음료", rows: 2, more: true }],
-  [{ tone: "d", name: "음료", rows: 1, continued: true }, { tone: "s", name: "디저트", rows: 4 }],
+  [{ tone: "k", name: "커피", rows: COFFEE.slice(0, 5) }],
+  [{ tone: "k", name: "커피", rows: COFFEE.slice(5), continued: true }, { tone: "d", name: "음료", rows: DRINK }],
+  [{ tone: "s", name: "디저트", rows: DESSERT }],
 ];
 
 const OPTIONS: Array<{ value: PcTabletLayoutMode; label: string; hint: string; columns: Block[][]; pro: string; con: string }> = [
@@ -31,17 +39,21 @@ const OPTIONS: Array<{ value: PcTabletLayoutMode; label: string; hint: string; c
 function LayoutPicture({ columns }: { columns: Block[][] }) {
   return (
     <div className="am-layout-pic" aria-hidden="true">
-      {columns.map((blocks, index) => (
-        <div key={index} className="am-layout-col">
-          {blocks.map((block, blockIndex) => (
-            <div key={blockIndex} className="am-layout-cat" data-tone={block.tone} data-continued={block.continued || undefined}>
-              <span className="am-layout-cat-name">{block.continued ? `↳ ${block.name} (이어짐)` : block.name}</span>
-              {Array.from({ length: block.rows }, (_, row) => <i key={row} />)}
-              {block.more && <span className="am-layout-cat-more">다음 칸으로 →</span>}
-            </div>
-          ))}
-        </div>
-      ))}
+      <div className="am-layout-pic-head">ARTI CAFE</div>
+      <div className="am-layout-pic-cols">
+        {columns.map((blocks, index) => (
+          <div key={index} className="am-layout-col">
+            {blocks.map((block, blockIndex) => (
+              <div key={blockIndex} className="am-layout-cat" data-tone={block.tone} data-continued={block.continued || undefined}>
+                {!block.continued && <span className="am-layout-cat-name">{block.name}</span>}
+                {block.rows.map(([name, price]) => (
+                  <span key={name} className="am-layout-row"><span>{name}</span><span>{price}</span></span>
+                ))}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
