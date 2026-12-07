@@ -43,7 +43,7 @@ export default function MenuPatternBandsForm({ menuId, initial, hasDefault, disa
           currentUrl={initial.image?.imageUrl}
           deferredDeleteName="pattern_bands_remove_image"
           draftImagePathInputName="pattern_bands_image_path"
-          description="정사각형 JPG, PNG, WebP · 최대 2MB"
+          fileGuidance="정사각형(1:1) · 200×200px 이상 권장 · 최대 2MB · PNG, JPG, WebP"
           onUploadPendingChange={setUploadPending}
           onDraftImageChange={({ imageAction }) => {
             if (imageAction === "replace") {

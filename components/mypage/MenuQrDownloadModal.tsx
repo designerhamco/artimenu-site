@@ -12,8 +12,13 @@ import type { MenuQrDownloadData } from "@/lib/menu-qr-downloads";
 import QrAddressActions from "./QrAddressActions";
 import QrDownloadButton from "./QrDownloadButton";
 
+/*
+ * 2026-12-07: every "QR 다운로드" entry (My Menu card, editor 공개 설정, editor header) opens this dialog — 대표 메뉴 QR
+ * plus 테이블별 QR — instead of downloading one picture at once. Only the buttons inside the dialog and the QR 관리
+ * page download directly. `triggerLabel` / `triggerClassName` let a screen keep its own button look.
+ */
 export default function MenuQrDownloadModal({
-  menuSiteId, menuName, disabled = false, disabledReason, className, showIcon = true,
+  menuSiteId, menuName, disabled = false, disabledReason, className, showIcon = true, triggerLabel = "QR 관리", triggerClassName, triggerAriaLabel,
 }: {
   menuSiteId: string;
   menuName: string;
@@ -21,6 +26,10 @@ export default function MenuQrDownloadModal({
   disabledReason?: string | null;
   className?: string;
   showIcon?: boolean;
+  triggerLabel?: string;
+  /** Plain `<button>` with these classes (e.g. "am-btn am-btn-sm") instead of the shared Button. */
+  triggerClassName?: string;
+  triggerAriaLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<MenuQrDownloadData | null>(null);
@@ -60,9 +69,15 @@ export default function MenuQrDownloadModal({
   // 2026-12-04 renewal dialog: same data, links and download actions as before.
   return (
     <>
-      <Button type="button" variant="outline" buttonWidth="full" disabled={disabled} title={disabled ? disabledReason ?? undefined : undefined} className={className} aria-haspopup="dialog" onClick={() => change(true)}>
-        {showIcon ? <QrCode aria-hidden="true" /> : null}<span>QR 관리</span>
-      </Button>
+      {triggerClassName ? (
+        <button type="button" disabled={disabled} title={disabled ? disabledReason ?? undefined : undefined} className={triggerClassName} aria-label={triggerAriaLabel} aria-haspopup="dialog" onClick={() => change(true)}>
+          {showIcon ? <QrCode size={16} aria-hidden="true" /> : null}{triggerLabel}
+        </button>
+      ) : (
+        <Button type="button" variant="outline" buttonWidth="full" disabled={disabled} title={disabled ? disabledReason ?? undefined : undefined} className={className} aria-label={triggerAriaLabel} aria-haspopup="dialog" onClick={() => change(true)}>
+          {showIcon ? <QrCode aria-hidden="true" /> : null}<span>{triggerLabel}</span>
+        </Button>
+      )}
       <AmDialog open={open} onOpenChange={change} title="QR 관리" subtitle={menuName} size="lg" footer={
         <Link href={`/mypage/menus/${menuSiteId}/${goManage ? "tables" : "qr"}`} className={amButtonClass()} onClick={() => setOpen(false)}>
           {goManage ? "테이블 등록·관리로 이동" : "QR 관리로 이동"}<ArrowUpRight aria-hidden="true" />

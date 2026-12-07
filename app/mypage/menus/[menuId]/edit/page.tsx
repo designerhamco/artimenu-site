@@ -3,7 +3,7 @@ import SiteBreadcrumb from "@/components/layout/SiteBreadcrumb";
 import { readPreviewDesign, serializePreviewDesign } from "@/lib/menu-preview-design";
 import { getMenuItemImageVisibility } from "@/lib/menu-item-image-visibility";
 import { ArrowLeft } from "@/app/components/ui/site-arrow";
-import { Check, Globe, Info, Lock, QrCode } from "@/app/components/ui/site-icon";
+import { Check, Globe, Info, Lock } from "@/app/components/ui/site-icon";
 import PublicAddressCopyButton from "@/components/mypage/menu-editor/PublicAddressCopyButton";
 import { readMenuTextColors } from "@/lib/menu-text-colors";
 import { getSavedMenuDesign } from "@/lib/menu-design-identity";
@@ -163,6 +163,7 @@ import { Badge } from "@/app/components/ui/badge";
 import { AmCard, AmField, AmInput, AmStatus, AmTextarea } from "@/components/renewal";
 import AmSwitchField from "@/components/renewal/AmSwitchField";
 import AmEditorHeader from "@/components/renewal/AmEditorHeader";
+import MenuQrDownloadModal from "@/components/mypage/MenuQrDownloadModal";
 import AmEditorShell from "@/components/renewal/AmEditorShell";
 import AvatarStack from "@/components/account/AvatarStack";
 import { getAccountAvatarUrl } from "@/lib/account-profile";
@@ -1809,7 +1810,6 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   const templateContentLimits = getTemplateContentLimits(site.template_key, site.settings);
   const usesTopRowCopyLimit = hasFixedHeaderAlignment(site.template_key, site.settings);
   const publicUrl = getPublicMenuUrl(site.slug);
-  const qrDownloadUrl = `/api/qr?slug=${encodeURIComponent(site.slug)}`;
   const previewUrl = `/mypage/menus/${site.id}/preview`;
   const headerStatusLabel = accessState?.statusLabel ?? (isMenuSiteStatus(site.status) ? statusLabels[site.status] : "상태 확인 필요");
   const staffRoleLabel = accessContext.memberRole === "manager"
@@ -1859,7 +1859,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
         target="site-logo-draft"
         currentUrl={site.logo_url}
         description={useBasicEditorLayout ? "메뉴판에 표시될 로고를 등록하세요. 등록하지 않는 경우 매장명이 노출됩니다." : "공개 메뉴판에서는 템플릿별 안전 크기 안에서 비율에 맞춰 표시됩니다."}
-        fileGuidance="PNG, JPG, WebP · 최대 2MB. 가로 512px 이상의 투명 배경 이미지를 권장해요."
+        fileGuidance="최대 2MB · 가로 512px 이상 · 투명 배경 PNG 권장 (JPG, WebP도 가능)"
         optimizationGuidance={useBasicEditorLayout ? "" : undefined}
         deferredDeleteName="delete_logo_image"
         draftImageUrlInputName="draft_logo_image_url"
@@ -1998,7 +1998,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
               target="site-logo-draft"
               currentUrl={site.logo_url}
               description="메뉴판에 표시될 로고를 등록하세요. 등록하지 않는 경우 매장명이 노출됩니다."
-              fileGuidance="PNG, JPG, WebP · 최대 2MB. 가로 512px 이상의 투명 배경 이미지를 권장해요."
+              fileGuidance="최대 2MB · 가로 512px 이상 · 투명 배경 PNG 권장 (JPG, WebP도 가능)"
               optimizationGuidance=""
               deferredDeleteName="delete_logo_image"
               draftImageUrlInputName="draft_logo_image_url"
@@ -2362,7 +2362,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
           <strong>{publicUrl}</strong>
           <span className="am-publish-address-actions">
             <PublicAddressCopyButton url={publicUrl} appearance="renewal" />
-            {canViewPublic && canDownloadQr && <a href={qrDownloadUrl} download className="am-btn am-btn-sm"><QrCode size={16} aria-hidden="true" />QR 다운로드</a>}
+            {canViewPublic && canDownloadQr && <MenuQrDownloadModal menuSiteId={site.id} menuName={site.name} triggerLabel="QR 다운로드" triggerClassName="am-btn am-btn-sm" />}
           </span>
         </div>
       </AmCard>
@@ -2529,7 +2529,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
       copyButton={<PublicAddressCopyButton url={publicUrl} appearance="renewal" />}
       preview={canPreview ? { href: previewUrl } : { disabledReason: "미리보기를 사용할 수 없는 상태입니다." }}
       publicMenu={canViewPublic ? { href: publicUrl } : { disabledReason: "공개 중인 활성 메뉴판에서만 사용할 수 있습니다." }}
-      qr={canViewPublic && canDownloadQr ? { href: qrDownloadUrl } : canViewPublic ? null : { disabledReason: "공개 중인 메뉴판에서만 QR을 다운로드할 수 있습니다." }}
+      qr={canViewPublic && canDownloadQr ? null : canViewPublic ? null : { disabledReason: "공개 중인 메뉴판에서만 QR을 다운로드할 수 있습니다." }}
+      qrDialog={canViewPublic && canDownloadQr ? <MenuQrDownloadModal menuSiteId={site.id} menuName={site.name} triggerLabel="QR" triggerAriaLabel="QR 다운로드" triggerClassName="am-btn" /> : undefined}
       importMenu={accessContext.isOwner && site.status === "draft" && !isReadOnly ? { href: `/mypage/menus/${site.id}/import` } : accessContext.isOwner ? { disabledReason: "편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있습니다." } : null}
       credit={accessContext.isOwner && accessState?.canUseAi ? (
         <AiCreditRechargePanel
@@ -3336,13 +3337,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                       공개 메뉴판 보기
                     </Link>
                     {canDownloadQr ? (
-                      <a
-                        href={qrDownloadUrl}
-                        download
-                        className="site-button site-button-outline"
-                      >
-                        QR 다운로드
-                      </a>
+                      <MenuQrDownloadModal menuSiteId={site.id} menuName={site.name} showIcon={false} triggerLabel="QR 다운로드" triggerClassName="site-button site-button-outline" />
                     ) : null}
                   </>
                 ) : (
