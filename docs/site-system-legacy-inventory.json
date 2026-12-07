@@ -104,15 +104,6 @@
       "78f263ec03d40202"
     ]
   },
-  "app/mypage/menus/[menuId]/import/page.tsx": {
-    "control-appearance": [
-      "05e023e3e751b3cf",
-      "58375bc000d2346f"
-    ],
-    "page-shell": [
-      "78f263ec03d40202"
-    ]
-  },
   "app/mypage/menus/[menuId]/preview/page.tsx": {
     "shared-heading": [
       "fdf99c4736e43d74"

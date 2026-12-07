@@ -1,12 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import {
   canImportIntoMenuCatalogTarget,
   getMenuCatalogImportResultMessage,
   isMenuCatalogImportMode,
+  type MenuCatalogImportMode,
   MENU_CATALOG_CONFIRMATION,
   MENU_CATALOG_DISCONNECT_CONFIRMATION,
 } from "@/lib/menu-catalog";
@@ -14,27 +14,18 @@ import { isUuid } from "@/lib/menu-widget-save-contract";
 import { getMenuSiteAccessStateForMenuSite } from "@/lib/server/menu-site-access-service";
 import { createClient } from "@/lib/supabase/server";
 
-type MutationResult = {
+export type MenuImportMutationResult = {
   status: "success" | "error" | "unauthenticated";
   message: string;
+  /** Set after a successful import: how many menu items arrived and how they stay connected. */
+  imported?: { itemCount: number; mode: MenuCatalogImportMode };
 };
+type MutationResult = MenuImportMutationResult;
 
 const signInRequired: MutationResult = { status: "unauthenticated", message: "다시 로그인한 후 시도해 주세요." };
 
 function failure(message: string): MutationResult {
   return { status: "error", message };
-}
-
-function finishImportPageAction(menuId: string, result: MutationResult, successPage: "edit" | "import"): never {
-  const importPath = `/mypage/menus/${menuId}/import`;
-  if (result.status === "unauthenticated") {
-    redirect(`/sign-in?next=${encodeURIComponent(importPath)}`);
-  }
-  const message = encodeURIComponent(result.message);
-  if (result.status === "error") {
-    redirect(`${importPath}?error=${message}`);
-  }
-  redirect(`/mypage/menus/${menuId}/${successPage}?message=${message}`);
 }
 
 function refreshMenuCatalogPaths(menuId: string) {
@@ -60,9 +51,9 @@ function getSafeImportErrorMessage(error: { code?: string; message: string }) {
   return "메뉴를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.";
 }
 
-async function importMenuContent(targetMenuSiteId: string, formData: FormData, fromCard = false): Promise<MutationResult> {
+async function importMenuContent(targetMenuSiteId: string, formData: FormData): Promise<MutationResult> {
   const sourceMenuSiteId = String(formData.get("sourceMenuSiteId") ?? "").trim();
-  const mode = fromCard ? "linked" : formData.get("mode");
+  const mode = formData.get("mode");
   const confirmation = String(formData.get("confirmation") ?? "").trim();
 
   if (!isUuid(sourceMenuSiteId) || sourceMenuSiteId === targetMenuSiteId) {
@@ -95,26 +86,24 @@ async function importMenuContent(targetMenuSiteId: string, formData: FormData, f
     return failure("작성 중인 메뉴판에만 기존 메뉴를 가져올 수 있습니다.");
   }
 
-  if (fromCard) {
-    if (source.status === "archived") return failure("보관 중인 메뉴판은 원본으로 선택할 수 없습니다.");
+  if (source.status === "archived") return failure("보관 중인 메뉴판은 원본으로 선택할 수 없습니다.");
 
-    const [accessState, existingLinks] = await Promise.all([
-      getMenuSiteAccessStateForMenuSite({ menuSiteId: targetMenuSiteId, userId: user.id }),
-      supabase
-        .from("menu_site_content_links")
-        .select("id")
-        .eq("owner_user_id", user.id)
-        .eq("mode", "linked")
-        .eq("status", "active")
-        .or(`target_menu_site_id.eq.${targetMenuSiteId},source_menu_site_id.eq.${targetMenuSiteId},target_menu_site_id.eq.${sourceMenuSiteId}`)
-        .limit(1),
-    ]);
-    if (!accessState?.canEdit) return failure("편집할 수 있는 작성 중 메뉴판만 연결할 수 있습니다.");
-    if (existingLinks.error) return failure("메뉴판 연결 상태를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
-    if (existingLinks.data?.length) {
-      revalidatePath("/mypage");
-      return failure("메뉴판 연결 상태가 바뀌었습니다. 목록에서 다시 확인해 주세요.");
-    }
+  const [accessState, existingLinks] = await Promise.all([
+    getMenuSiteAccessStateForMenuSite({ menuSiteId: targetMenuSiteId, userId: user.id }),
+    supabase
+      .from("menu_site_content_links")
+      .select("id")
+      .eq("owner_user_id", user.id)
+      .eq("mode", "linked")
+      .eq("status", "active")
+      .or(`target_menu_site_id.eq.${targetMenuSiteId},source_menu_site_id.eq.${targetMenuSiteId},target_menu_site_id.eq.${sourceMenuSiteId}`)
+      .limit(1),
+  ]);
+  if (!accessState?.canEdit) return failure("편집할 수 있는 작성 중 메뉴판만 연결할 수 있습니다.");
+  if (existingLinks.error) return failure("메뉴판 연결 상태를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+  if (existingLinks.data?.length) {
+    revalidatePath("/mypage");
+    return failure("메뉴판 연결 상태가 바뀌었습니다. 목록에서 다시 확인해 주세요.");
   }
 
   const { data, error } = await supabase.rpc("import_menu_site_content", {
@@ -127,7 +116,7 @@ async function importMenuContent(targetMenuSiteId: string, formData: FormData, f
   const result = data && typeof data === "object" && !Array.isArray(data) ? data : {};
   const itemCount = typeof result.itemCount === "number" ? result.itemCount : 0;
   refreshMenuCatalogPaths(targetMenuSiteId);
-  return { status: "success", message: getMenuCatalogImportResultMessage({ mode, itemCount }) };
+  return { status: "success", message: getMenuCatalogImportResultMessage({ mode, itemCount }), imported: { itemCount, mode } };
 }
 
 async function disconnectMenuContent(
@@ -180,16 +169,6 @@ async function disconnectMenuContent(
   return { status: "success", message: "공통 메뉴 연결을 해제했습니다. 현재 메뉴 내용은 그대로 유지됩니다." };
 }
 
-export async function importMenuSiteContentAction(targetMenuSiteId: string, formData: FormData) {
-  if (!isUuid(targetMenuSiteId)) redirect("/mypage?error=invalid-menu-site");
-  finishImportPageAction(targetMenuSiteId, await importMenuContent(targetMenuSiteId, formData), "edit");
-}
-
-export async function disconnectMenuSiteContentAction(targetMenuSiteId: string, formData: FormData) {
-  if (!isUuid(targetMenuSiteId)) redirect("/mypage?error=invalid-menu-site");
-  finishImportPageAction(targetMenuSiteId, await disconnectMenuContent(targetMenuSiteId, formData), "import");
-}
-
 export async function manageCardMenuConnectionAction(
   menuSiteId: string,
   _previous: MutationResult | null,
@@ -198,7 +177,9 @@ export async function manageCardMenuConnectionAction(
   if (!isUuid(menuSiteId)) return failure("메뉴판을 확인할 수 없습니다.");
 
   const intent = formData.get("intent");
-  if (intent === "connect") return importMenuContent(menuSiteId, formData, true);
+  // 2026-12-07: importing (and so connecting) happens only from the editor's 메뉴 가져오기 dialog;
+  // My Menu cards only show and end existing connections.
+  if (intent === "import") return importMenuContent(menuSiteId, formData);
   if (intent !== "disconnect") return failure("메뉴판 연결 작업을 확인해 주세요.");
 
   const sourceId = String(formData.get("connectionSourceId") ?? "");

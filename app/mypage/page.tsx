@@ -7,7 +7,7 @@ import { ContentPanel } from "@/app/components/ui/content-panel";
 import MenuCardList from "@/components/mypage/MenuCardList";
 import MenuSummaryCard from "@/components/mypage/MenuSummaryCard";
 import MenuConnectionDialog, { type MenuConnection } from "@/components/mypage/MenuConnectionDialog";
-import { canImportIntoMenuCatalogTarget } from "@/lib/menu-catalog";
+import { formatMenuLinkDate, getMenuImportMeta } from "@/lib/server/menu-import-dialog";
 import MenuRecoveryGuide from "@/components/mypage/MenuRecoveryGuide";
 import type { CSSProperties } from "react";
 import InfoTooltip from "@/components/ui/InfoTooltip";
@@ -1369,7 +1369,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       ? runMypageQuery(
           "menu_site_content_links",
           supabase.from("menu_site_content_links")
-            .select("source_menu_site_id, target_menu_site_id")
+            .select("source_menu_site_id, target_menu_site_id, created_at")
             .eq("owner_user_id", user.id)
             .eq("mode", "linked")
             .eq("status", "active"),
@@ -1458,25 +1458,20 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       : Promise.resolve(new Map<string, MenuSiteStaffPerson[]>()),
   ]);
 
-  const ownedMenuChoices = new Map(sites.flatMap(({ id, name, status }) => id ? [[
-    id, { id, name: getSafeString(name) || "이름 없는 메뉴판", status },
+  const ownedMenuChoices = new Map(sites.flatMap(({ id, name, status, template_key }) => id ? [[
+    id, { id, name: getSafeString(name) || "이름 없는 메뉴판", meta: getMenuImportMeta({ status: status ?? "", template_key }) },
   ] as const] : []));
-  const incomingMenuConnectionIds = new Set<string>();
   const menuConnectionsById = new Map<string, MenuConnection[]>();
   for (const link of menuConnectionsResult?.data ?? []) {
-    incomingMenuConnectionIds.add(link.target_menu_site_id);
     const source = ownedMenuChoices.get(link.source_menu_site_id);
     const target = ownedMenuChoices.get(link.target_menu_site_id);
     if (!source || !target) continue;
     for (const { id } of [source, target]) {
       const connections = menuConnectionsById.get(id) ?? [];
-      connections.push({ source, target });
+      connections.push({ source, target, since: formatMenuLinkDate(link.created_at) });
       menuConnectionsById.set(id, connections);
     }
   }
-  const originalMenuOptions = Array.from(ownedMenuChoices.values()).filter(
-    menu => menu.status !== "archived" && !incomingMenuConnectionIds.has(menu.id),
-  );
   const menuConnectionsAvailable = Boolean(menuConnectionsResult && !menuConnectionsResult.error);
   const accessibleMenuSites = accessibleMenuSitesResult ?? [];
   const staffMenuSites = accessibleMenuSites
@@ -2388,7 +2383,6 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       accessLabel,
       primaryMessage,
       billingDates,
-      canConnect: section === "active" && canUseMenuActions && canImportIntoMenuCatalogTarget(site.status),
       recoveryDeadlineLabel: section === "holding" ? formatDate(retentionEndDate) : null,
       isAccessRestricted,
       isTrialPendingDelete,
@@ -2553,10 +2547,8 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       : [];
     return <MenuSummaryCard key={card.key} cardKey={card.key} name={card.title} meta={meta} lifecycle={card.section}
       thumbnail={renderMenuThumbnail(card.siteId, card.title, <TemplateThumbnail template={card.template} design={card.design} />, card.section === "active")}
-      titleAction={card.siteId && menuConnectionsAvailable ? (
-        <MenuConnectionDialog menu={{ id: card.siteId, name: card.title }} connections={connections}
-          canConnect={card.canConnect}
-          sourceOptions={card.canConnect && !connections.length ? originalMenuOptions.filter(menu => menu.id !== card.siteId) : []} />
+      titleAction={card.siteId && menuConnectionsAvailable && connections.length ? (
+        <MenuConnectionDialog menu={ownedMenuChoices.get(card.siteId) ?? { id: card.siteId, name: card.title, meta: card.service.label }} connections={connections} />
       ) : undefined}
       people={staffPeople.length ? <AvatarStack people={staffPeople} label="이 메뉴판의 직원" href="/mypage/staff" /> : undefined}
       chips={<>

@@ -120,6 +120,8 @@ import { getPcTabletLayoutModeFromPageSettings, supportsPcTabletLayoutMode } fro
 import { getPriceDisplayModeFromSettings } from "@/lib/menu-price-format";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { loadMenuImportDialogState } from "@/lib/server/menu-import-dialog";
+import { MenuImportDialogHost } from "@/components/mypage/MenuImportDialog";
 import type { Database, Json, MenuSiteStatus } from "@/lib/supabase/types";
 import {
   getCoverDescription,
@@ -1228,6 +1230,10 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   }
 
   const site = menuSite as MenuSite;
+  // 메뉴 가져오기 dialog (2026-12-07): owner only; a failed read leaves the store bar button disabled.
+  const menuImportDialogPromise = accessContext.isOwner
+    ? loadMenuImportDialogState(supabase, { menuSiteId: site.id, ownerUserId: user.id, status: site.status, publishHref: `/mypage/menus/${encodeURIComponent(site.id)}/edit?tab=publish` }).catch(() => null)
+    : Promise.resolve(null);
   const [menuDesignPlan, accessState] = await Promise.all([
     requestedActiveTab === "design" && accessContext.isOwner
       ? getMenuPlanEntitlement(createDesignAdminClient(), menuId, user.id)
@@ -1241,6 +1247,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   }
 
   const isReadOnly = !accessState?.canEdit;
+  const menuImportDialog = await menuImportDialogPromise;
   const canPreview = accessContext.isOwner
     ? Boolean(accessState?.canOwnerPreview)
     : Boolean(accessState?.canPreview);
@@ -3206,7 +3213,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
       preview={canPreview ? { href: previewUrl } : { disabledReason: "미리보기를 사용할 수 없는 상태입니다." }}
       publicMenu={canViewPublic ? { href: publicUrl } : { disabledReason: "공개 중인 활성 메뉴판에서만 사용할 수 있습니다." }}
       qr={null /* 2026-12-03: QR lives in 공개 설정 and the My Menu card, not in the editor's store bar. */}
-      importMenu={accessContext.isOwner && site.status === "draft" && !isReadOnly ? { href: `/mypage/menus/${site.id}/import` } : accessContext.isOwner ? { disabledReason: "편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있습니다." } : null}
+      importMenu={menuImportDialog ? { dialog: "menu-import" } : accessContext.isOwner ? { disabledReason: "메뉴판 연결 상태를 불러오지 못했어요. 새로고침한 뒤 다시 시도해 주세요." } : null}
       credit={accessContext.isOwner && accessState?.canUseAi ? (
         <AiCreditRechargePanel
           menuSiteId={site.id}
@@ -3257,6 +3264,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
       <main className={renewedEditorTab ? "site-editor-workspace min-h-screen am am-editor" : `site-management-scope site-page-spacing-compact site-editor-workspace min-h-screen text-zinc-950${useBasicEditorLayout ? " am am-editor" : ""}`} data-editor-layout="workspace" data-page-canvas={renewedEditorTab ? "muted" : undefined}>
         <MenuEditorScrollRestoration menuId={menuId} />
         {renewedEditorTab && <AmHeaderAutoHide />}
+        {menuImportDialog ? <MenuImportDialogHost menu={menuImportDialog.menu} state={menuImportDialog.state} menuHref={`/mypage/menus/${encodeURIComponent(site.id)}/edit?tab=menu`} /> : null}
         <MenuEditorToastBridge message={bannerMessage} error={finalSaveError} description={saveToastDescription} />
         <div className="site-container">
         {renewedEditorTab ? (

@@ -80,7 +80,7 @@ test("mypage menu cards use compact shared work panels and keep owner and staff 
   // Approved card (2026-12-01): white outline connection action, one meta line, two detail rows,
   // one primary action above an equal-width row of outline secondary actions.
   assert.match(connectionDialog, /size="icon" iconSize="compact" iconAppearance="framed" variant="outline"/);
-  assert.match(connectionDialog, /data-menu-linked=\{linked\}/);
+  assert.match(connectionDialog, /data-menu-linked="true"/);
   assert.match(card, /className="type-caption site-copy-muted site-menu-card-meta"/);
   assert.doesNotMatch(card, /이용 기간 종료일|복구 기한/);
   assert.match(mypageSource, /<MenuRecoveryGuide menuName=\{card.title\} deadlineLabel=\{card.recoveryDeadlineLabel\}/);
