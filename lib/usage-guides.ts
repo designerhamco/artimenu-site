@@ -113,6 +113,9 @@ const ipadSource = {
 const versionNote =
   "메뉴 이름과 위치는 운영체제·브라우저 버전에 따라 다를 수 있습니다.";
 
+/** Chrome is recommended, not required (2026-12-07, user request). */
+export const OTHER_BROWSERS_NOTE = "웨일·엣지·사파리 같은 다른 브라우저에서도 메뉴판은 똑같이 보이며, 메뉴 위치와 전체 화면 방법만 조금 다릅니다.";
+
 function chromeDesktopSections(): GuideSection[] {
   return [
     {
@@ -145,7 +148,7 @@ function chromeDesktopSections(): GuideSection[] {
         { device: "Windows·Linux", commands: [{ label: "전체 화면", keys: ["F11"] }] },
         { device: "Mac", commands: [{ label: "전체 화면", keys: ["⌘", "Ctrl", "F"] }] },
       ],
-      note: "전체 화면을 끝내려면 같은 단축키를 다시 누르세요.",
+      note: `전체 화면을 끝내려면 같은 단축키를 다시 누르세요. ${OTHER_BROWSERS_NOTE}`,
       sources: [chromeSource],
     },
     {
@@ -331,6 +334,21 @@ export function getGuideSections(
       body: "다이닝 메뉴에서 표시할 페이지를 선택한 뒤 전체 화면을 켜세요.",
     };
   if (plan !== "display") return sections;
+  // Display: fullscreen first, then pick the page to show with the menu's own 이전 / 다음 (shown while the mouse moves).
+  const fullscreen = sections.findIndex(section => section.id === "fullscreen");
+  if (fullscreen >= 0)
+    sections[fullscreen] = {
+      ...sections[fullscreen],
+      body: "전체 화면을 먼저 켠 뒤, 메뉴판 아래의 이전 · 다음 버튼으로 보여줄 페이지를 고르세요.",
+      steps: [
+        ...sections[fullscreen].steps,
+        "마우스를 움직이면 메뉴판 아래에 ‘이전 · 1 / 4 · 다음’이 나옵니다. 다음을 눌러 보여줄 페이지로 넘깁니다.",
+        "마우스를 가만히 두면 버튼이 사라지고 메뉴판만 보입니다.",
+      ],
+      note: `전체 화면을 끝내려면 같은 단축키를 다시 누르세요. ${OTHER_BROWSERS_NOTE} 디스플레이 메뉴판은 화면 크기에 맞춰 자동으로 맞춰지므로 브라우저 배율을 바꿀 필요가 없습니다.`,
+    };
+  // Display re-fits every page to the screen, so browser zoom changes nothing visible: no 크기 조정 guide (2026-12-07).
+  const shown = sections.filter(section => section.id !== "zoom");
   return [
     {
       id: "connection",
@@ -352,6 +370,6 @@ export function getGuideSections(
       ],
       note: "TV에서는 컴퓨터용 크롬 대신 TV에 맞게 만든 브라우저 앱을 씁니다. 메뉴판 가장자리가 잘려 보이면 TV 화면 크기 설정을 ‘원본’이나 ‘화면 맞춤’으로 바꾸세요. 미니 PC나 노트북을 HDMI로 연결해도 됩니다. 디스플레이 신규 신청은 준비 중입니다.",
     },
-    ...sections,
+    ...shown,
   ];
 }

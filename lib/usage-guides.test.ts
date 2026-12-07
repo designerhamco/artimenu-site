@@ -29,7 +29,8 @@ test("가이드의 모든 플랜·기기·브라우저 조합에 유효한 설�
           ),
         );
         assert.ok(sections.some((section) => section.id === "fullscreen"));
-        assert.ok(sections.some((section) => section.id === "zoom"));
+        // Display fits the screen itself, so it has no 크기 조정 guide.
+        assert.equal(sections.some((section) => section.id === "zoom"), plan.id !== "display");
         for (const section of sections)
           for (const source of section.sources ?? [])
             assert.equal(new URL(source.href).protocol, "https:");
@@ -65,4 +66,26 @@ test("display connection guide splits smart TV and 일반 모니터 steps", () =
   assert.deepEqual(connection.steps, connection.screens?.[0].steps);
   assert.match(String(connection.screens?.[1].steps[0]), /HDMI 단자에 TV 스틱/);
   assert.match(connection.note ?? "", /디스플레이 신규 신청은 준비 중/);
+});
+
+test("display fullscreen guide adds the page-button steps, basic stays the same", () => {
+  const display = getGuideSections("display", "windows", "chrome").find(section => section.id === "fullscreen");
+  const basic = getGuideSections("basic", "windows", "chrome").find(section => section.id === "fullscreen");
+  assert.equal(display?.steps.length, (basic?.steps.length ?? 0) + 2);
+  assert.match(String(display?.steps.at(-2)), /이전 · 1 \/ 4 · 다음/);
+  assert.doesNotMatch(JSON.stringify(basic?.steps), /다음을 눌러/);
+});
+
+test("display tab has no 크기 조정 guide because the menu fits the screen itself", () => {
+  const display = getGuideSections("display", "windows", "chrome");
+  assert.deepEqual(display.map(section => section.id), ["connection", "fullscreen"]);
+  assert.match(display[1].note ?? "", /자동으로 맞춰지므로 브라우저 배율을 바꿀 필요가 없습니다/);
+  assert.ok(getGuideSections("basic", "windows", "chrome").some(section => section.id === "zoom"));
+});
+
+test("fullscreen guides say other browsers work too", () => {
+  for (const plan of ["basic", "display"] as const) {
+    const fullscreen = getGuideSections(plan, "windows", "chrome").find(section => section.id === "fullscreen");
+    assert.match(fullscreen?.note ?? "", /웨일·엣지·사파리 같은 다른 브라우저에서도 메뉴판은 똑같이 보이며/);
+  }
 });
