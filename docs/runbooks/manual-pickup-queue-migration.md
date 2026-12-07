@@ -1,5 +1,7 @@
 # 수동 대기번호 MVP migration 런북
 
+> 2026-12-07 갱신: 대기번호는 모든 플랜(베이직·다이닝·디스플레이)에 열렸고 `PICKUP_QUEUE_ENABLED` / `PICKUP_QUEUE_ALLOWED_SITE_IDS`는 더 이상 읽지 않아요. 아래는 Display 파일럿 당시 기록이에요.
+
 최종 갱신: 2026-09-01
 
 ## 목적

@@ -39,7 +39,7 @@ export async function getStoreOperationsContext(
 ): Promise<StoreOperationsContext> {
   const accessibleMenuSites = await getAccessibleMenuSiteList();
   const candidates = accessibleMenuSites.filter(
-    (site) => isStoreOperationsTemplate(site.templateKey) || isPickupQueueSite(site.templateKey, site.fulfillment) || site.permissions.includes("qr.manage"),
+    (site) => isStoreOperationsTemplate(site.templateKey) || isPickupQueueSite(site.templateKey) || site.permissions.includes("qr.manage"),
   );
   const lifecycleStateByMenuSiteId = await getMenuSiteAccessStatesForMenuSites({
     menuSiteIds: candidates.map((site) => site.menuSiteId),
@@ -62,8 +62,10 @@ export async function getStoreOperationsContext(
         || (callManagementEnabled && site.permissions.includes("call.manage"))
         || (tableManagementEnabled && site.permissions.includes("table.manage"))
       );
-    const liveEligible = Boolean(lifecycle && lifecycle.planType === "business_basic"
-      && (isCurrentSmartCallOperationsSite({
+    // 대기번호 is open to Display plans too (2026-12-07); orders, calls and tables stay business_basic.
+    const pickupPlan = lifecycle.planType === "business_basic" || lifecycle.planType === "business_display";
+    const liveEligible = Boolean(lifecycle && ((lifecycle.planType === "business_basic"
+      && isCurrentSmartCallOperationsSite({
         accessRole: site.accessRole,
         templateKey: site.templateKey,
         menuSiteStatus: site.status,
@@ -74,9 +76,8 @@ export async function getStoreOperationsContext(
         tableManagementEnabled,
         callManagementEnabled,
         pickupQueueEnabled,
-        fulfillment: site.fulfillment,
         permissions: site.permissions,
-      }) || isCurrentPickupQueueOperationsSite({
+      })) || (pickupPlan && isCurrentPickupQueueOperationsSite({
         accessRole: site.accessRole,
         templateKey: site.templateKey,
         menuSiteStatus: site.status,
@@ -87,9 +88,8 @@ export async function getStoreOperationsContext(
         tableManagementEnabled,
         callManagementEnabled,
         pickupQueueEnabled,
-        fulfillment: site.fulfillment,
         permissions: site.permissions,
-      })));
+      }))));
     if (!liveEligible && !historyEligible && !canConfigure && !canManageQr) {
       return [];
     }
@@ -109,7 +109,6 @@ export async function getStoreOperationsContext(
         tableManagementEnabled,
         callManagementEnabled,
         pickupQueueEnabled,
-        fulfillment: site.fulfillment,
         permissions: site.permissions,
       }) : { orders: false, calls: false, tables: false, sales: false, pickup: false },
     }];

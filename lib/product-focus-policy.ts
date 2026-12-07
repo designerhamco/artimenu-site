@@ -4,7 +4,7 @@ export const DESIGN_MENU_FOCUS_POLICY = Object.freeze({
   storeOperations: true,
   staffManagement: true,
   tableManagement: true,
-  pickupQueue: false,
+  pickupQueue: true,
 });
 
 export function isStoreOperationsAvailable() {

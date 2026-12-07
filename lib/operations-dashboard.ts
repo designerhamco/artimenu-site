@@ -7,7 +7,6 @@ import { isKnownTemplateKey } from "@/lib/templates";
 import { getDiningTemplateFeatures } from "@/lib/dining-product-tiers";
 import { isPickupQueueTemplate } from "@/lib/pickup-queue-runtime";
 import { DESIGN_MENU_FOCUS_POLICY } from "@/lib/product-focus-policy";
-import type { MenuOrderFulfillment } from "@/lib/menu-order-settings";
 
 export type StoreOperationKey = "orders" | "calls" | "tables" | "sales" | "pickup";
 
@@ -24,8 +23,6 @@ export type StoreOperationsSiteEligibility = {
   tableManagementEnabled: boolean;
   callManagementEnabled: boolean;
   pickupQueueEnabled: boolean;
-  /** 음식 전달 방식 of a Basic/Dining store (renewal C step 4-1); only 픽업 stores get the pickup queue. */
-  fulfillment?: MenuOrderFulfillment;
   permissions?: readonly MenuSitePermission[];
 };
 
@@ -45,12 +42,12 @@ export function isStoreOperationsTemplate(templateKey: string | null | undefined
 }
 
 /**
- * Menus that use the pickup queue: Display menus (manual numbers, as before) and, since renewal C step 4-1,
- * Basic/Dining stores whose 음식 전달 방식 is 픽업. The runtime env gate still applies on top.
+ * Menus that may use the pickup queue (2026-12-07, user: every plan): Display menus and every Basic/Dining store.
+ * 음식 전달 방식 = 픽업 only decides, from step 4-2, whether finished orders flow into it by themselves.
  */
-export function isPickupQueueSite(templateKey: string | null | undefined, fulfillment?: MenuOrderFulfillment) {
+export function isPickupQueueSite(templateKey: string | null | undefined) {
   return isPickupQueueTemplate(templateKey)
-    || (DESIGN_MENU_FOCUS_POLICY.pickupQueue && fulfillment === "pickup" && isStoreOperationsTemplate(templateKey));
+    || (DESIGN_MENU_FOCUS_POLICY.pickupQueue && isStoreOperationsTemplate(templateKey));
 }
 
 export function getStoreOperationAccess({
@@ -60,7 +57,6 @@ export function getStoreOperationAccess({
   tableManagementEnabled,
   callManagementEnabled,
   pickupQueueEnabled,
-  fulfillment,
   permissions,
 }: {
   accessRole: MenuSiteAccessRole;
@@ -69,7 +65,6 @@ export function getStoreOperationAccess({
   tableManagementEnabled: boolean;
   callManagementEnabled: boolean;
   pickupQueueEnabled: boolean;
-  fulfillment?: MenuOrderFulfillment;
   permissions?: readonly MenuSitePermission[];
 }): StoreOperationAccess {
   if (!DESIGN_MENU_FOCUS_POLICY.storeOperations) {
@@ -83,7 +78,7 @@ export function getStoreOperationAccess({
   }
 
   const smartCallTemplate = isStoreOperationsTemplate(templateKey);
-  const pickupQueueTemplate = isPickupQueueSite(templateKey, fulfillment);
+  const pickupQueueTemplate = isPickupQueueSite(templateKey);
   if (!smartCallTemplate && !pickupQueueTemplate) {
     return {
       orders: false,
@@ -153,10 +148,11 @@ export function isCurrentPickupQueueOperationsSite({
   lifecycleState,
   lifecycleReason,
   canPreview,
-  fulfillment,
+  pickupQueueEnabled,
   permissions,
 }: StoreOperationsSiteEligibility) {
-  return isPickupQueueSite(templateKey, fulfillment)
+  return isPickupQueueSite(templateKey)
+    && pickupQueueEnabled
     && menuSiteStatus === "published"
     && lifecycleState === "active"
     && lifecycleReason === "active"

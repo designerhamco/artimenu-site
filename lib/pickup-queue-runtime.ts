@@ -2,33 +2,13 @@ import { DESIGN_MENU_FOCUS_POLICY } from "@/lib/product-focus-policy";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export function isPickupQueueRuntimeEnabled(value = process.env.PICKUP_QUEUE_ENABLED) {
-  return DESIGN_MENU_FOCUS_POLICY.pickupQueue && value?.trim().toLowerCase() === "true";
-}
-
-export function getPickupQueueAllowedSiteIds(value = process.env.PICKUP_QUEUE_ALLOWED_SITE_IDS) {
-  return new Set(
-    (value ?? "")
-      .split(",")
-      .map((siteId) => siteId.trim().toLowerCase())
-      .filter((siteId) => UUID_PATTERN.test(siteId)),
-  );
-}
-
-export function isPickupQueueRuntimeEnabledForSite(
-  menuSiteId: string,
-  {
-    enabled = isPickupQueueRuntimeEnabled(),
-    allowedSiteIds = getPickupQueueAllowedSiteIds(),
-  }: {
-    enabled?: boolean;
-    allowedSiteIds?: ReadonlySet<string>;
-  } = {},
-) {
-  return DESIGN_MENU_FOCUS_POLICY.pickupQueue
-    && enabled
-    && UUID_PATTERN.test(menuSiteId)
-    && allowedSiteIds.has(menuSiteId.toLowerCase());
+/**
+ * 대기번호 is open to every store (2026-12-07, user: Basic, Dining and Display alike). The old
+ * `PICKUP_QUEUE_ENABLED` / `PICKUP_QUEUE_ALLOWED_SITE_IDS` pilot gate is no longer read; the product flag
+ * `DESIGN_MENU_FOCUS_POLICY.pickupQueue` stays the one switch that can close it again.
+ */
+export function isPickupQueueRuntimeEnabledForSite(menuSiteId: string) {
+  return DESIGN_MENU_FOCUS_POLICY.pickupQueue && UUID_PATTERN.test(menuSiteId);
 }
 
 export function isPickupQueueTemplate(templateKey: string | null | undefined) {
