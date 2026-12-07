@@ -45,7 +45,7 @@ export default function AiSupportChatLauncher() {
   return <Dialog open={open} onOpenChange={setOpen}>
     <div className="site-support-launcher fixed z-40">
       <DialogTrigger asChild>
-        <button type="button" className={`site-button site-button-ai ${styles.launcherButton}`} data-shape="circle" data-ai-support-launcher aria-label="고객지원 열기" title="AI 상담·고객지원"
+        <button type="button" className="site-button site-button-ai site-support-launcher-control" data-ai-support-launcher aria-label="고객지원 열기" title="AI 상담·고객지원"
           onClick={event => { returnFocusRef.current = event.currentTarget; setView("home"); setChatVisited(false); }}>
           <SupportChatIcon />
         </button>

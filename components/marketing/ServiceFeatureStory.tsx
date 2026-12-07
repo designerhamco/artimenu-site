@@ -183,7 +183,7 @@ export default function ServiceFeatureStory({
           story={service}
           className={styles.progress}
           skip={
-            <a href={`/#${next.anchor}`} className="type-caption" aria-label={`Skip · ${names[service]} 기능 소개를 건너뛰고 ${next.label} 이동`} onClick={event => {
+            <a href={`/#${next.anchor}`} className="type-caption" data-service-skip aria-label={`Skip · ${names[service]} 기능 소개를 건너뛰고 ${next.label} 이동`} onClick={event => {
               if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               if (!document.getElementById(next.anchor)) return;
               event.preventDefault();

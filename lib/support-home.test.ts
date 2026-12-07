@@ -43,6 +43,8 @@ test("AI entry points share the AI variant and the launcher keeps the existing r
   assert.match(launcher, /enabled \? <AiSupportChat compact \/>/);
   assert.match(launcher, /setView\("home"\); setChatVisited\(false\)/);
   const css = read("../app/support/chat/support-home.module.css");
-  assert.match(css, /\.launcherButton\.launcherButton \{ width: 3\.5rem; height: 3\.5rem/);
-  assert.match(launcher, /data-shape="circle"/);
+  // 2026-12-07: the launcher is a 44px rounded rectangle above 맨 위로, no longer a 56px circle.
+  assert.doesNotMatch(css, /launcherButton/);
+  assert.match(read("../styles/site-design.css"), /\.site-support-launcher-control\.site-support-launcher-control \{ width: 2\.75rem; height: 2\.75rem[^}]*border-radius: var\(--ui-radius-control\)/);
+  assert.doesNotMatch(launcher, /data-shape="circle"/);
 });

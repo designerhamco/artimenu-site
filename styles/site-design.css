@@ -373,10 +373,16 @@ main[data-page-canvas] { background-color: transparent; }
   .site-account-nav .site-nav-item { min-height: 3.25rem; border-radius: 0; padding: .75rem 1rem; }
 }
 :root { --site-support-launcher-edge: 1.25rem; }
-.site-support-launcher { bottom: calc(var(--menu-editor-action-bar-height, 0px) + var(--site-support-launcher-edge) + env(safe-area-inset-bottom, 0px)); }
-.site-scroll-top { bottom: calc(var(--site-support-launcher-edge) + 4.5rem + env(safe-area-inset-bottom, 0px)); }
+.site-support-launcher { bottom: calc(var(--menu-editor-action-bar-height, 0px) + var(--site-support-launcher-edge) + env(safe-area-inset-bottom, 0px)); transition: bottom .2s ease; }
+/* Quick menu order: 맨 위로 is the lowest control; the support launcher moves one slot up while it shows. */
+.site-scroll-top { bottom: calc(var(--site-support-launcher-edge) + env(safe-area-inset-bottom, 0px)); }
+body:has(.site-scroll-top) .site-support-launcher { bottom: calc(var(--menu-editor-action-bar-height, 0px) + var(--site-support-launcher-edge) + 3.25rem + env(safe-area-inset-bottom, 0px)); }
+@media (prefers-reduced-motion: reduce) { .site-support-launcher { transition: none; } }
 /* Filled quick-menu controls are identified by their fill, not an outline. */
-.site-scroll-top-control { border: 0; translate: var(--site-scroll-top-translate, none); }
+/* Quick-menu controls share one 44px rounded-rectangle footprint (2026-12-07). */
+.site-support-launcher-control.site-support-launcher-control { width: 2.75rem; height: 2.75rem; min-height: 2.75rem; padding: 0; border-radius: var(--ui-radius-control); }
+.site-support-launcher-control > svg { width: 1.5rem; height: 1.5rem; }
+.site-scroll-top-control.site-scroll-top-control { width: 2.75rem; height: 2.75rem; min-height: 2.75rem; border: 0; translate: var(--site-scroll-top-translate, none); }
 @supports ((-webkit-backdrop-filter: invert(1)) or (backdrop-filter: invert(1))) {
   @media (forced-colors: none) {
     .site-scroll-top-control[data-adapt-to-backdrop]:not(:disabled):not([aria-disabled="true"]) {
@@ -540,7 +546,7 @@ main[data-page-canvas] { background-color: transparent; }
 /* Inverted sections pass their readable muted ink down to supporting copy;
    a nested white card restores the light-surface ink. */
 :is(main, section, article, div, aside, footer):is(.bg-zinc-950, .bg-black, .site-dark-cta):not(.menu-typography, .menu-typography *, .aube-table-root, .aube-table-root *, [data-template-artwork], [data-template-artwork] *) { --site-muted-ink: #b5bac4; --ui-focus: #fff; }
-.bg-white:not(.menu-typography, .menu-typography *, .aube-table-root, .aube-table-root *, [data-template-artwork], [data-template-artwork] *) { --site-muted-ink: var(--ui-text-subtle); --ui-focus: #0b63ce; }
+.bg-white:not(.menu-typography, .menu-typography *, .aube-table-root, .aube-table-root *, [data-template-artwork], [data-template-artwork] *) { --site-muted-ink: var(--ui-text-subtle); --ui-focus: #000; }
 
 /* Shared selected-tab states remain separate from choices and action buttons. */
 .site-tab:is([aria-selected="true"], [aria-pressed="true"], [data-state="active"], [aria-current="page"]):is(:hover, [data-ui-state="hover"]):not(:disabled):not([aria-disabled="true"]) { background: var(--ui-action-hover); color: #fff; }

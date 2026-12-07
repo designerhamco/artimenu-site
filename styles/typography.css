@@ -239,6 +239,16 @@
 .site-marketing-page[data-marketing-page="home"] {
   --type-display-size: var(--site-home-hero-title-size);
   --type-section-title-size: var(--site-home-section-title-size);
+  /* Home-only exception (2026-12-07, user): the copy is content here, so reading text and the small
+     line above titles are larger and heavier than the system's 15px body / 13px caption. */
+  --type-body-lg-size: var(--site-type-17);
+  --type-body-sm-size: var(--site-type-15);
+}
+.site-marketing-page[data-marketing-page="home"] [data-home-eyebrow] { font-size: var(--site-type-15); font-weight: var(--font-weight-semibold); letter-spacing: .02em; }
+.site-marketing-page[data-marketing-page="home"] [data-hero-skip], .site-marketing-page[data-marketing-page="home"] [data-service-skip] { font-size: var(--site-type-14); }
+@media (min-width: 1024px) {
+  .site-marketing-page[data-marketing-page="home"] { --type-body-lg-size: var(--site-type-18); --type-body-sm-size: var(--site-type-16); }
+  .site-marketing-page[data-marketing-page="home"] [data-home-eyebrow] { font-size: var(--site-type-16); }
 }
 @media (min-width: 768px) {
   :root { --site-home-hero-title-size: 2.75rem; }

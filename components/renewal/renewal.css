@@ -297,7 +297,7 @@
 .am .am-input::placeholder, .am .am-textarea::placeholder { color: var(--am-faint); }
 .am .am-input:hover, .am .am-select:hover, .am .am-textarea:hover { border-color: #999; }
 .am .am-input:focus, .am .am-select:focus, .am .am-textarea:focus { border-color: var(--am-ink); outline: none; }
-.am .am-input:focus-visible, .am .am-select:focus-visible, .am .am-textarea:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 1px; }
+.am .am-input:focus-visible, .am .am-select:focus-visible, .am .am-textarea:focus-visible { outline: 2px solid var(--am-focus); outline-offset: -1px; }
 .am :is(.am-input, .am-select, .am-textarea)[aria-invalid="true"] { border-color: var(--am-danger); }
 .am :is(.am-input, .am-select, .am-textarea):disabled { background: var(--am-canvas); color: var(--am-faint); }
 
@@ -1386,3 +1386,9 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-sv:first-child { border-radius: var(--ds-radius) 0 0 var(--ds-radius); }
 .am .am-sv:last-child { border-radius: 0 var(--ds-radius) var(--ds-radius) 0; }
 .am .am-sv:last-child .am-sv-mark { border-top-right-radius: var(--ds-radius); }
+
+/* Composed input boxes (icon/button + input): the box shows the one shared focus line — a single 2px black
+   line on its edge, same as a plain input — and the inner input shows none. */
+.am :is(.am-search, .am-daterange, .am-sup-search, .am-sup-sbox, .am-csearch, .am-apply-address) > input:is(:focus, :focus-visible) { border: 0 !important; outline: 0 !important; box-shadow: none !important; }
+.am :is(.am-search, .am-daterange, .am-sup-sbox, .am-csearch, .am-apply-address):has(> input:focus) { border-color: var(--am-focus); outline: 2px solid var(--am-focus); outline-offset: -1px; box-shadow: none; }
+.am .am-sup-search:has(> input:focus) { outline: 2px solid var(--am-focus); outline-offset: -2px; }

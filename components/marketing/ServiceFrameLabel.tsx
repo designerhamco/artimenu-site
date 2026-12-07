@@ -7,5 +7,5 @@ const serviceNames: Record<HomeService, string> = {
 };
 
 export default function ServiceFrameLabel({ service }: { service: HomeService }) {
-  return <p className="type-caption" lang="en" data-service-frame-label>{serviceNames[service]}</p>;
+  return <p className="type-caption" lang="en" data-service-frame-label data-home-eyebrow>{serviceNames[service]}</p>;
 }

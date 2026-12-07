@@ -177,7 +177,7 @@ export default function HomeHeroMotion() {
       <div className={styles.gestureSurface} data-hero-gesture-surface aria-hidden="true"/>
       <div className={`site-marketing-container ${styles.sceneCopy}`} data-hero-copy>
         <motion.div key={`${restart.revision}-${chapter}`} className={styles.caption} aria-live="off" initial={reduced||restart.atStart?false:{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:reduced?0:.5,ease:[.22,1,.36,1]}}>
-          <p className="type-caption">{scene.label}</p>
+          <p className="type-caption" data-home-eyebrow>{scene.label}</p>
           <Heading className="type-section-title">{scene.title}</Heading>
           <p className="type-body-lg">{scene.body}</p>
         </motion.div>
