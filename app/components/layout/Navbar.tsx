@@ -26,6 +26,7 @@ import HomeStartLink from '@/components/layout/HomeStartLink';
 import { NotificationBellIcon } from '@/app/components/ui/notification-bell-icon';
 import AccountMenuPanel from '@/components/account/AccountMenuPanel';
 import ProfileAvatar from '@/components/account/ProfileAvatar';
+import { readRememberedAvatarOwner, rememberAvatarOwner } from '@/lib/account-avatar-owner';
 import SiteNavigationLabel from '@/components/layout/SiteNavigationLabel';
 import { ACCOUNT_PROFILE_UPDATED_EVENT, getAccountAvatarUrl } from '@/lib/account-profile';
 
@@ -271,6 +272,10 @@ const Navbar = () => {
     ? { ...currentAccount.account, avatarUrl: authState.avatarUrl }
     : { name: authState.name, email: authState.email ?? '', role: null, avatarUrl: authState.avatarUrl };
 
+  // The role arrives after the header renders; remember it per account so a staff avatar does not flash orange.
+  const headerAvatarOwner = accountIdentity.role ? accountIdentity.role !== "직원" : readRememberedAvatarOwner(authState.userId);
+  useEffect(() => { if (authState.userId && currentAccount?.account) rememberAvatarOwner(authState.userId, currentAccount.account.role !== "직원"); }, [authState.userId, currentAccount]);
+
   const navTextClass = styles.navLink;
   const menuButtonClass = 'text-current hover:opacity-70';
   const accountCtaHref = authState.isAuthenticated ? '/mypage' : '/sign-in';
@@ -409,7 +414,7 @@ const Navbar = () => {
               ) : null}
               {authState.isAuthenticated && authState.userId ? <Popover open={isAccountMenuOpen} onOpenChange={open => { setIsAccountMenuOpen(open); if (open) setIsNotificationOpen(false); }}>
                 <PopoverTrigger asChild><button type="button" aria-label="프로필 · 계정 메뉴" className={`site-icon-control ${styles.profileTrigger}`} data-site-profile-trigger>
-                  <ProfileAvatar userId={authState.userId} imageUrl={authState.avatarUrl} name={accountIdentity.name} email={accountIdentity.email} />
+                  <ProfileAvatar userId={authState.userId} imageUrl={authState.avatarUrl} name={accountIdentity.name} email={accountIdentity.email} owner={headerAvatarOwner} />
                 </button></PopoverTrigger>
                 <PopoverContent align="end" sideOffset={12} collisionPadding={16} className="site-account-popover" aria-label="계정 메뉴">
                   <AccountMenuPanel userId={authState.userId} account={accountIdentity} loading={!currentAccount}

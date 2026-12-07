@@ -1,9 +1,12 @@
 export const ACCOUNT_AVATAR_BUCKET = "menu-images";
 export const ACCOUNT_AVATAR_MAX_BYTES = 3 * 1024 * 1024;
 export const ACCOUNT_PROFILE_UPDATED_EVENT = "artimenu:account-profile-updated";
-/** Letter-avatar fills (2026-12-07): ArtiMenu orange first, then deep saturated hues (Figma-style multiplayer set)
- *  so the white initial reads and the circle stays visible on white and black. No black, gray or pale tints. */
-export const ACCOUNT_AVATAR_COLORS = ["orange", "blue", "green", "purple", "pink", "teal", "red"] as const;
+/** Letter-avatar fills (2026-12-07, user-approved 10 + owner orange). Owner (사장) accounts are always ArtiMenu orange;
+ *  everyone else gets one of ten deep hues picked from the user id. Red and green are left out because they read as the
+ *  warning and 공개중/완료 status colours; no black, gray or pale tints, so the white initial reads on white and black. */
+export const ACCOUNT_OWNER_AVATAR_COLOR = "orange" as const;
+export const ACCOUNT_AVATAR_COLORS = ["indigo", "violet", "plum", "pink", "rosewood", "teal", "ocean", "cobalt", "olive", "brown"] as const;
+export type AccountAvatarColor = typeof ACCOUNT_OWNER_AVATAR_COLOR | (typeof ACCOUNT_AVATAR_COLORS)[number];
 
 export function getAccountInitial(name?: string | null, email?: string | null) {
   const source = name?.trim() || email?.trim() || "회원";
@@ -12,7 +15,8 @@ export function getAccountInitial(name?: string | null, email?: string | null) {
 }
 
 /** Appearance only. Account authorization never reads user-editable metadata. */
-export function getAccountAvatarColor(userId: string) {
+export function getAccountAvatarColor(userId: string, owner = false): AccountAvatarColor {
+  if (owner) return ACCOUNT_OWNER_AVATAR_COLOR;
   let hash = 2166136261;
   for (const char of userId) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
   return ACCOUNT_AVATAR_COLORS[(hash >>> 0) % ACCOUNT_AVATAR_COLORS.length];

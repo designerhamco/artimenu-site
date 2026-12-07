@@ -54,7 +54,7 @@ export function MypageAccountCard({ userId, avatarUrl, name, email, role, aiCred
   return (
     <ContentPanel density="compact" aria-label="회원정보 요약" data-mypage-account-summary>
       <Link href="/mypage?tab=account" className="site-mypage-account-identity" aria-label={`${name} 회원정보 수정`}>
-        <ProfileAvatar userId={userId} imageUrl={avatarUrl} name={name} email={email} size="identity" />
+        <ProfileAvatar userId={userId} imageUrl={avatarUrl} name={name} email={email} size="identity" owner={role !== "직원"} />
         <div className="site-stack-detail">
           <div className="site-action-row">
             <strong className="type-menu-title">{name}</strong>

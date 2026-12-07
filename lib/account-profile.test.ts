@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import sharp from "sharp";
 import { readFileSync } from "node:fs";
-import { ACCOUNT_AVATAR_COLORS, ACCOUNT_AVATAR_MAX_BYTES, getAccountAvatarColor, getAccountAvatarPath, getAccountAvatarUrl, getAccountInitial } from "./account-profile";
+import { ACCOUNT_AVATAR_COLORS, ACCOUNT_OWNER_AVATAR_COLOR, ACCOUNT_AVATAR_MAX_BYTES, getAccountAvatarColor, getAccountAvatarPath, getAccountAvatarUrl, getAccountInitial } from "./account-profile";
 import { prepareAccountAvatarImage, readAccountAvatarFile, saveAccountAvatar } from "./account-avatar-image";
 
 const userId = "d795dd7d-bd99-4e7e-a644-600e08643ddd";
@@ -19,23 +19,26 @@ test("프로필은 표시 이름의 첫 글자를 쓰고 이름이 없으면 이
 });
 
 test("기본 프로필 색상은 계정별로 안정적이며 사진은 본인의 전용 경로만 표시한다", () => {
-  assert.ok(ACCOUNT_AVATAR_COLORS.includes(getAccountAvatarColor(userId)));
+  assert.ok((ACCOUNT_AVATAR_COLORS as readonly string[]).includes(getAccountAvatarColor(userId)));
   assert.equal(getAccountAvatarColor(userId), getAccountAvatarColor(userId));
   assert.ok(new Set(Array.from({ length: 30 }, (_, i) => getAccountAvatarColor(`user-${i}`))).size > 1);
+  assert.equal(getAccountAvatarColor(userId, true), "orange");
   assert.equal(getAccountAvatarPath(userId, { profile_avatar_path: previousPath }), previousPath);
   for (const path of [previousPath.replace(userId, "someone-else"), "https://outside.test/a.png", `account-avatars/${userId}/../../other.webp`, `${previousPath}?q=1`]) assert.equal(getAccountAvatarPath(userId, { profile_avatar_path: path }), null);
   assert.equal(getAccountAvatarUrl(userId, { avatar_url: "https://oauth.test/avatar" }, "https://storage.test"), null);
   assert.equal(getAccountAvatarUrl(userId, { profile_avatar_path: previousPath }, "https://storage.test/"), `https://storage.test/storage/v1/object/public/menu-images/${previousPath}`);
 });
 
-test("기본 프로필은 브랜드 주황부터 진한 유채색을 쓰고 흰 이니셜이 읽힌다", () => {
-  // 2026-12-07: brand orange first; no black/gray/pale fills. The initial is decorative (aria-hidden, the name is
-  // shown beside it), so brand orange keeps 3:1 and every other colour keeps AA 4.5:1.
-  assert.deepEqual(ACCOUNT_AVATAR_COLORS, ["orange", "blue", "green", "purple", "pink", "teal", "red"]);
+test("사장은 브랜드 주황, 직원은 진한 10색을 쓰고 흰 이니셜이 읽힌다", () => {
+  // 2026-12-07: owner orange; staff never orange, red or green (warning / status colours), no black/gray/pale fills.
+  // The initial is decorative (aria-hidden, the name is shown beside it), so orange keeps 3:1 and the rest AA 4.5:1.
+  assert.equal(ACCOUNT_OWNER_AVATAR_COLOR, "orange");
+  assert.deepEqual(ACCOUNT_AVATAR_COLORS, ["indigo", "violet", "plum", "pink", "rosewood", "teal", "ocean", "cobalt", "olive", "brown"]);
   const siteCss = readFileSync(new URL("../styles/site-design.css", import.meta.url), "utf8");
   assert.match(siteCss, /\.site-profile-avatar \[data-slot="avatar-fallback"\] \{ background: var\(--profile-avatar-color\); color: #fff;/);
   const css = readFileSync(new URL("../styles/ui-system.css", import.meta.url), "utf8");
-  for (const color of ACCOUNT_AVATAR_COLORS) {
+  for (const color of [ACCOUNT_OWNER_AVATAR_COLOR, ...ACCOUNT_AVATAR_COLORS]) {
+    assert.match(siteCss, new RegExp(`\\.site-profile-avatar\\[data-color="${color}"\\]`));
     const hex = css.match(new RegExp(`--ui-profile-${color}:\\s*#([0-9a-f]{6})`))?.[1];
     assert.ok(hex, color);
     const rgb = hex.match(/../g)!.map(value => parseInt(value, 16) / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
