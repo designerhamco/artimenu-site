@@ -13,6 +13,7 @@ import {
   PASSWORD_RECOVERY_COOKIE_MAX_AGE_SECONDS,
 } from "@/lib/password-reset-recovery";
 import { createClient } from "@/lib/supabase/server";
+import { getCaptchaToken, isCaptchaError } from "@/lib/turnstile";
 
 function getString(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -69,6 +70,7 @@ export async function signUpAction(formData: FormData) {
   const supabase = await createClient();
   const origin = await getOrigin();
   const consentAgreedAt = new Date().toISOString();
+  const captchaToken = getCaptchaToken(formData);
 
   const { error } = await supabase.auth.signUp({
     email,
@@ -83,6 +85,7 @@ export async function signUpAction(formData: FormData) {
         consent_context: "sign_up",
       },
       emailRedirectTo: `${origin}/auth/callback?next=${encodedNext}`,
+      captchaToken,
     },
   });
 
@@ -110,6 +113,7 @@ export async function signInAction(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword({
     email,
     password,
+    options: { captchaToken: getCaptchaToken(formData) },
   });
 
   if (error) {
@@ -142,7 +146,14 @@ export async function requestPasswordResetAction(formData: FormData) {
   callbackUrl.searchParams.set("flow", "recovery");
   callbackUrl.searchParams.set("next", "/reset-password");
   const redirectTo = callbackUrl.toString();
-  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo,
+    captchaToken: getCaptchaToken(formData),
+  });
+
+  if (error && isCaptchaError(error)) {
+    redirect("/forgot-password?error=captcha-failed");
+  }
 
   if (error) {
     console.error("[auth] resetPasswordForEmail failed", {
