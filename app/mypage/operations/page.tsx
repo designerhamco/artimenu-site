@@ -1,4 +1,6 @@
 import {SectionHeader} from "@/app/components/ui/section-header";
+import { loadOrderAlimtalkStatus } from "@/lib/server/order-alimtalk-auto-service";
+import { alimtalkBalanceMessage } from "@/components/mypage/AlimtalkBalanceNotice";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -152,13 +154,14 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   const access = selectedSite.operationAccess;
   const canReadTables = selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage");
   const canReadSales = access.sales && selectedSite.permissions.includes("sales.read");
-  const [orderData, callData, tableData, pickupData, reception, salesData] = await Promise.all([
+  const [orderData, callData, tableData, pickupData, reception, salesData, alimtalkStatus] = await Promise.all([
     loadOptionalDashboard(access.orders, "orders", () => listOrderDashboard(selectedSite.menuSiteId)),
     loadOptionalDashboard(access.calls, "calls", () => listCallDashboard(selectedSite.menuSiteId)),
     loadOptionalDashboard(canReadTables, "tables", () => listMenuTables(selectedSite.menuSiteId)),
     loadOptionalDashboard(access.pickup, "pickup", () => listPickupQueueDashboard(selectedSite.menuSiteId)),
     loadReception(selectedSite),
     loadOptionalDashboard(canReadSales, "sales", () => getSalesSummaryDashboard(selectedSite.menuSiteId, new Date(), { includeItems: false, todayOnly: true })),
+    access.orders ? loadOrderAlimtalkStatus(selectedSite.menuSiteId).catch(() => null) : null,
   ]);
 
   const now = requestTime();
@@ -225,6 +228,12 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   ].filter(Boolean) as Array<{ key: string; icon: ReactNode; label: string; copy: string }>;
 
   const todos: AmOpsTodo[] = [];
+  // 알림톡 잔액 (renewal C step 4-4): red when nothing can be sent, the accent when the 잔액 알림 is reached.
+  const balanceMessage = alimtalkBalanceMessage(alimtalkStatus);
+  if (balanceMessage) todos.push({ key: "alimtalk", tone: balanceMessage.tone === "error" ? "danger" : "accent",
+    title: balanceMessage.tone === "error" ? "알림톡 잔액이 없어요" : `알림톡 ${alimtalkStatus?.balance?.remaining.toLocaleString("ko-KR")}건 남았어요`,
+    detail: balanceMessage.tone === "error" ? (alimtalkStatus?.auto ? "조리 완료 알림톡을 못 보내고 있어요" : "조리 완료 알림톡을 보낼 수 없어요") : "미리 충전해 두세요",
+    action: selectedSite.isOwner ? { href: `${menuBase}/orders/settings?tab=ready`, label: "충전하기" } : undefined });
   if (waitingOrders.length) todos.push({ key: "waiting", tone: "accent", title: `접수 기다리는 주문 ${waitingOrders.length}건`,
     detail: `${labels(waitingOrders)} · 가장 오래된 것 ${minutesSince(waitingOrders[0].createdAt)}분`, action: { href: `${menuBase}/orders`, label: "접수하러", primary: true } });
   if (lateOrders.length) todos.push({ key: "late", tone: "danger", title: `늦은 주문 ${lateOrders.length}건`, late: `${minutesSince(lateOrders[0].createdAt)}분 · 늦음`,

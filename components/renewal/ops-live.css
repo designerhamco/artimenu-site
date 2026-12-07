@@ -91,6 +91,9 @@
 .am .am-ops-pauto > .am-select { width: auto; height: 40px; }
 .am-ops-pwait { align-self: flex-start; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--am-ops-pill, 999px); background: var(--ds-tint-danger); color: var(--ds-tint-danger-ink); font-size: var(--ds-fs-12, 12px); font-weight: var(--ds-fw-heavy); }
 .am .am-ops-pnum > form[data-called] { flex-wrap: wrap; }
+/* 알림톡 잔액 (renewal C step 4-4): "못 보냄 · 잔액 부족" chip and the balance band with 충전하기. */
+.am-ops-nosend { align-self: flex-start; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--am-ops-pill, 999px); background: var(--ds-tint-danger); color: var(--ds-tint-danger-ink); font-size: var(--ds-fs-12, 12px); font-weight: var(--ds-fw-heavy); white-space: nowrap; }
+.am .am-ops-atk-balance .am-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-sp-2) var(--ds-sp-3); }
 .am .am-ops-pnum > form[data-called] > .am-btn { background: var(--ds-bg); }
 .am .am-ops-pnum > form[data-called] > .am-btn[data-again] { order: -1; flex: 1 1 100%; }
 .am .am-ops-pnum > form[data-called] > .am-btn.am-btn-primary[data-again] { background: var(--ds-ink); }
