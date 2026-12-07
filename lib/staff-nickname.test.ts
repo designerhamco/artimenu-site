@@ -36,7 +36,7 @@ test("안내 창은 역할 기본값과 다른 부분만 한 줄로 보여 준�
 });
 
 test("6자 제한 마이그레이션은 두 제약을 모두 바꾸고 기존 행은 고치지 않는다", () => {
-  const shorten = readFileSync(new URL("../supabase/migrations/20261207140000_shorten_staff_display_names.sql", import.meta.url), "utf8");
+  const shorten = readFileSync(new URL("../supabase/migrations/20261207042721_shorten_staff_display_names.sql", import.meta.url), "utf8");
   assert.equal((shorten.match(/char_length\(display_name\) between 1 and 6/g) ?? []).length, 2);
   assert.doesNotMatch(shorten, /\bupdate public\./);
 });
