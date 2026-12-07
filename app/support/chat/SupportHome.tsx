@@ -39,10 +39,10 @@ export default function SupportHome({ enabled, onChat, onNavigate }: {
       <h3 id={`${uid}-guides`} className="type-content-title">서비스 가이드</h3>
       <div className={styles.guides}>
         <Link href="/guides" onClick={onNavigate} className={styles.guide}>
-          <BookOpen size={22} aria-hidden="true" /><strong>브라우저 설정</strong><span>전체 화면·화면 배율</span><ChevronRight size={18} aria-hidden="true" />
+          <BookOpen size={22} aria-hidden="true" /><strong>브라우저 설정</strong><span>전체 화면·화면 배율</span><ChevronRight size={16} aria-hidden="true" />
         </Link>
         <Link href="/guides?plan=display#display-connection" onClick={onNavigate} className={styles.guide}>
-          <Monitor size={22} aria-hidden="true" /><strong>매장 화면 연결</strong><span>TV·모니터 연결 방법</span><ChevronRight size={18} aria-hidden="true" />
+          <Monitor size={22} aria-hidden="true" /><strong>매장 화면 연결</strong><span>TV·모니터 연결 방법</span><ChevronRight size={16} aria-hidden="true" />
         </Link>
       </div>
     </section>
