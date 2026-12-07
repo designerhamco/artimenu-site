@@ -73,6 +73,14 @@ export function canRefundPaidOrder(status: unknown, paymentStatus: unknown) {
   return isOrderStatus(status) && status !== "cancelled" && paymentStatus === "manual_paid";
 }
 
+/** 주문에서 메뉴 하나 빼기: before cooking, unpaid, not combined, and never the last line. */
+export function canRemoveOrderItem(order: { status: unknown; paymentStatus: unknown; settlementGroupId?: string | null; items: readonly unknown[] }) {
+  return (order.status === "received" || order.status === "accepted")
+    && order.paymentStatus === "unpaid"
+    && !order.settlementGroupId
+    && order.items.length > 1;
+}
+
 export function canMarkManualPayment(status: unknown, paymentStatus: unknown) {
   return isOrderStatus(status) && status !== "cancelled" && paymentStatus === "unpaid";
 }

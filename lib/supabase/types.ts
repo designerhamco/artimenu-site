@@ -4312,6 +4312,15 @@ export type Database = {
         }
         Returns: Database["public"]["Functions"]["submit_postpay_order_v2"]["Returns"]
       }
+      remove_staff_order_item: {
+        Args: {
+          p_menu_site_id: string
+          p_order_id: string
+          p_order_item_id: string
+          p_actor_user_id: string
+        }
+        Returns: { order_id: string; total_amount: number; line_count: number }[]
+      }
       submit_postpay_order_v2: {
         Args: {
           p_client_request_id: string

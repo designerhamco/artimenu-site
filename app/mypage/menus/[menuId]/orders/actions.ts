@@ -10,6 +10,7 @@ import {
   moveTableOrders,
   OrderManagementError,
   refundPaidOrder,
+  removeOrderItem,
   transitionOrderStatus,
 } from "@/lib/server/order-management-service";
 import type { OrderManagementActionState } from "./action-state";
@@ -73,6 +74,12 @@ export async function mutateOrderAction(
         reason: formString(formData, "reason"),
         fromTableDetail,
       });
+    } else if (intent === "remove-item") {
+      await removeOrderItem({
+        menuSiteId,
+        orderId,
+        itemId: formString(formData, "itemId"),
+      });
     } else if (intent === "refund") {
       await refundPaidOrder({
         menuSiteId,
@@ -100,6 +107,8 @@ export async function mutateOrderAction(
         ? "외부 결제 완료로 기록했습니다."
         : intent === "cancel"
           ? "미결제 주문을 취소했습니다."
+          : intent === "remove-item"
+            ? "메뉴를 빼고 합계를 다시 계산했어요."
           : intent === "refund"
             ? "환불로 기록하고 주문을 취소했어요. 결제한 돈은 매장에서 직접 돌려주세요."
           : formString(formData, "nextStatus") === "served"
