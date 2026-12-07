@@ -24,10 +24,15 @@ export type GuideSection = {
   sources?: readonly { label: string; href: string }[];
 };
 
+// TV 여러 대 (2026-12-07): one browser device per TV; each TV keeps its own page through ?page=n.
+const DISPLAY_MULTI_TV_STEP: GuideStep =
+  "TV가 여러 대라면 TV마다 이 순서를 반복하고, 각 TV에서 보여줄 페이지로 넘겨 둡니다. 주소 끝에 ‘?page=2’처럼 페이지 번호를 붙여 열면 처음부터 그 페이지가 열립니다.";
+
 const DISPLAY_TV_STEPS: readonly GuideStep[] = [
   "TV를 켜고 홈 화면에서 ‘인터넷’(웹 브라우저) 앱을 엽니다.",
   "리모컨으로 주소창을 선택하고 공개 메뉴판 주소를 입력합니다.",
   "TV 설정에서 화면 보호기와 절전(자동 꺼짐)을 끕니다.",
+  DISPLAY_MULTI_TV_STEP,
 ];
 
 export const GUIDE_PLANS = [
@@ -353,7 +358,7 @@ export function getGuideSections(
     {
       id: "connection",
       title: "매장의 큰 화면에 메뉴판 연결하기",
-      body: "스마트 TV는 TV에 들어 있는 ‘인터넷’ 앱으로, 일반 모니터는 HDMI에 TV 스틱을 꽂아 메뉴판 주소를 엽니다.",
+      body: "스마트 TV는 TV에 들어 있는 ‘인터넷’ 앱으로, 일반 모니터는 HDMI에 TV 스틱을 꽂아 메뉴판 주소를 엽니다. TV 한 대마다 인터넷 앱이나 TV 스틱이 하나씩 필요하고, TV마다 다른 페이지를 띄울 수 있습니다.",
       steps: DISPLAY_TV_STEPS,
       screens: [
         { id: "tv", label: "스마트 TV", steps: DISPLAY_TV_STEPS },
@@ -365,10 +370,11 @@ export function getGuideSections(
             "TV 스틱 홈 화면에서 앱 스토어를 열고 웹 브라우저 앱을 찾아 설치합니다.",
             "설치한 브라우저 앱을 열고 리모컨으로 공개 메뉴판 주소를 입력합니다.",
             "TV 스틱 설정에서 화면 보호기와 절전(자동 꺼짐)을 끕니다.",
+            DISPLAY_MULTI_TV_STEP,
           ],
         },
       ],
-      note: "TV에서는 컴퓨터용 크롬 대신 TV에 맞게 만든 브라우저 앱을 씁니다. 메뉴판 가장자리가 잘려 보이면 TV 화면 크기 설정을 ‘원본’이나 ‘화면 맞춤’으로 바꾸세요. 미니 PC나 노트북을 HDMI로 연결해도 됩니다. 디스플레이 신규 신청은 준비 중입니다.",
+      note: "TV에서는 컴퓨터용 크롬 대신 TV에 맞게 만든 브라우저 앱을 씁니다. 메뉴판 가장자리가 잘려 보이면 TV 화면 크기 설정을 ‘원본’이나 ‘화면 맞춤’으로 바꾸세요. 미니 PC나 노트북을 HDMI로 연결해도 됩니다. HDMI 분배기로 TV 스틱 하나를 여러 TV에 나누면 모든 TV에 같은 화면이 나옵니다. 디스플레이 구독 하나로 TV 여러 대를 쓸 수 있습니다. 디스플레이 신규 신청은 준비 중입니다.",
     },
     ...shown,
   ];
