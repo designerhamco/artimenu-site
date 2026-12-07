@@ -6,23 +6,12 @@ import OAuthButtons from "@/components/auth/OAuthButtons";
 import SignUpAgreementFields from "@/components/auth/SignUpAgreementFields";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
 import { getSafeAuthRedirectPath } from "@/lib/auth-redirect";
+import { getSignUpErrorMessage } from "@/lib/auth-sign-up-errors";
 
 type SearchParams = Promise<{
   error?: string;
   next?: string;
 }>;
-
-function getErrorMessage(error?: string) {
-  if (!error) {
-    return null;
-  }
-
-  if (error === "missing-fields") {
-    return "이메일과 비밀번호를 입력해주세요.";
-  }
-
-  return decodeURIComponent(error);
-}
 
 export default async function SignUpPage({
   searchParams,
@@ -30,7 +19,7 @@ export default async function SignUpPage({
   searchParams: SearchParams;
 }) {
   const { error, next } = await searchParams;
-  const errorMessage = getErrorMessage(error);
+  const errorMessage = getSignUpErrorMessage(error);
   const safeNext = getSafeAuthRedirectPath(next);
 
   return (
