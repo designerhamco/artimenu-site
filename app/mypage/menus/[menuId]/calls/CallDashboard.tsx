@@ -65,8 +65,9 @@ export default function CallDashboard({
   menuSiteId,
   calls,
   floorPlan,
-  recordSources, arrivalGroups,
+  recordSources, arrivalGroups, askNotifications = false,
 }: {
+  askNotifications?: boolean;
   recordSources?: OperationRecordSources;
   arrivalGroups?: OperationArrivalGroup[];
   menuSiteId: string;
@@ -204,6 +205,7 @@ export default function CallDashboard({
           .filter((call) => call.status === "pending")
           .map((call) => call.id)}
         onBackgroundPollingChange={setBackgroundPollingEnabled}
+          askNotifications={askNotifications}
       />
       <ActionFeedbackToast
         message={state.message}
