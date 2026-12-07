@@ -6,9 +6,13 @@ import { AmNotice, amButtonClass } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { AmOption } from "@/components/renewal/account";
 import {
+  MENU_SITE_ORDER_READ_DEPENDENT_PERMISSIONS,
   MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS,
+  MENU_SITE_STAFF_PERMISSION_GROUPS,
+  MENU_SITE_STAFF_PERMISSION_HINTS,
   MENU_SITE_STAFF_PERMISSION_LABELS,
   type MenuSiteMemberRole,
+  type MenuSiteStaffCustomizablePermission,
 } from "@/lib/menu-site-permissions";
 import {
   STAFF_INVITATION_ROLE_DESCRIPTIONS,
@@ -16,7 +20,8 @@ import {
   STAFF_INVITATION_ROLES,
 } from "@/lib/staff-invitations";
 
-type StaffPermission = (typeof MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS)[number];
+type StaffPermission = MenuSiteStaffCustomizablePermission;
+const ORDER_READ_DEPENDENTS: readonly string[] = MENU_SITE_ORDER_READ_DEPENDENT_PERMISSIONS;
 
 /**
  * 권한 설정 (2026-12-04 renewal, Staff canvas ②③): one dialog for the role preset and the per-staff permissions.
@@ -54,6 +59,9 @@ export default function StaffPermissionDialog({ membershipId, subject, role, eff
     setChecked(current => {
       const next = new Set(current);
       if (on) next.add(permission); else next.delete(permission);
+      // 주문 처리 · 조리 단계 변경 · 결제는 주문 보기가 있어야 해요: turning one on adds 주문 보기, turning 주문 보기 off removes them.
+      if (on && ORDER_READ_DEPENDENTS.includes(permission)) next.add("order.read");
+      if (!on && permission === "order.read") for (const dependent of ORDER_READ_DEPENDENTS) next.delete(dependent);
       return next;
     });
   }
@@ -102,12 +110,22 @@ export default function StaffPermissionDialog({ membershipId, subject, role, eff
               <span className="am-label" id={`${formId}-permissions`}>{roleChanged ? "변경 후 권한" : "이 직원의 권한"}</span>
               <span className="am-counter">{shownCount} / {total}</span>
             </div>
-            <fieldset className="am-checks" disabled={roleChanged || pending} aria-labelledby={`${formId}-permissions`}>
-              {MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS.map(permission => (
-                <label key={permission} className="am-agree">
-                  <input type="checkbox" name="permissions" value={permission} checked={shown.has(permission)} onChange={event => toggle(permission, event.target.checked)} />
-                  <span>{MENU_SITE_STAFF_PERMISSION_LABELS[permission]}</span>
-                </label>
+            <fieldset className="am-check-groups" disabled={roleChanged || pending} aria-labelledby={`${formId}-permissions`}>
+              {MENU_SITE_STAFF_PERMISSION_GROUPS.map(group => (
+                <div key={group.label} className="am-check-group" role="group" aria-labelledby={`${formId}-group-${group.label}`}>
+                  <span className="am-check-group-title" id={`${formId}-group-${group.label}`}>{group.label}</span>
+                  <div className="am-checks">
+                    {group.permissions.map((permission: StaffPermission) => (
+                      <label key={permission} className="am-agree">
+                        <input type="checkbox" name="permissions" value={permission} checked={shown.has(permission)} onChange={event => toggle(permission, event.target.checked)} />
+                        <span>
+                          {MENU_SITE_STAFF_PERMISSION_LABELS[permission]}
+                          {MENU_SITE_STAFF_PERMISSION_HINTS[permission] ? <small className="am-agree-hint">{MENU_SITE_STAFF_PERMISSION_HINTS[permission]}</small> : null}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
               ))}
             </fieldset>
           </div>
