@@ -79,7 +79,7 @@ test("legacy inventory cannot excuse a copied violation in a new file or additio
 
 test("customer renderers remain separate while new official-site routes and components are discovered", () => {
   for (const path of ["app/future/page.tsx", "components/future/View.tsx", "styles/future.css"]) assert.ok(isSiteSystemFile(path));
-  for (const path of ["app/menu/[slug]/page.tsx", "app/pickup/[slug]/page.tsx", "components/menu-templates/BasicMenuTemplate.tsx"]) assert.equal(isSiteSystemFile(path), false);
+  for (const path of ["app/menu/[slug]/page.tsx", "app/menu-capture/[menuId]/page.tsx", "app/pickup/[slug]/page.tsx", "components/menu-templates/BasicMenuTemplate.tsx"]) assert.equal(isSiteSystemFile(path), false);
 });
 
 test("current site contains no new heading, shell, token or control exceptions", () => {

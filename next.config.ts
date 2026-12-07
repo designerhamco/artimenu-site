@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
       { source: "/notifications", destination: "/mypage?tab=notifications", permanent: true },
     ];
   },
+  // 내 메뉴판 썸네일 촬영 (2026-12-07): the serverless Chromium binary is read from disk at run time.
+  outputFileTracingIncludes: {
+    "/api/menu-thumbnails/*": ["./node_modules/@sparticuz/chromium/bin/**/*"],
+  },
   images: {
     deviceSizes: [360, 640, 768, 1024, 1280, 1536],
     imageSizes: [48, 96, 160, 256, 384],

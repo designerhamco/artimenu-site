@@ -31,6 +31,8 @@ export async function updateOrderSettings(
         autoAccept: form.get("autoAccept") === "on",
         acceptReminderMinutes: readMenuOrderSettings({ table_order: { acceptReminderMinutes: Number(form.get("acceptReminderMinutes")) } }).acceptReminderMinutes,
       } : {}),
+      // 음식 전달 방식 (renewal C step 4-1): same presence rule.
+      ...(form.get("fulfillmentPresent") === "1" ? { fulfillment: form.get("fulfillment") === "pickup" ? "pickup" as const : "serving" as const } : {}),
     }, section);
     revalidatePath("/menu", "layout");
     revalidatePath("/mypage/operations");
@@ -40,6 +42,7 @@ export async function updateOrderSettings(
     if (section === "orders") {
       revalidatePath(`/mypage/menus/${id}/orders`);
       revalidatePath(`/mypage/menus/${id}/kitchen`);
+      revalidatePath(`/mypage/menus/${id}/pickup`);
     }
     return {
       status: "success",

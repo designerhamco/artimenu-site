@@ -9,6 +9,7 @@ import {
   isCurrentSmartCallOperationsSite,
   isStoreOperationsTemplate,
   isCurrentStoreOperationsMenu,
+  isPickupQueueSite,
   type StoreOperationAccess,
 } from "@/lib/operations-dashboard";
 import {
@@ -18,7 +19,7 @@ import {
 } from "@/lib/server/menu-site-access-service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isTableManagementRuntimeEnabledForSite } from "@/lib/table-management-runtime";
-import { isPickupQueueRuntimeEnabledForSite, isPickupQueueTemplate } from "@/lib/pickup-queue-runtime";
+import { isPickupQueueRuntimeEnabledForSite } from "@/lib/pickup-queue-runtime";
 
 export type StoreOperationsSite = AccessibleMenuSiteListItem & {
   operationAccess: StoreOperationAccess;
@@ -38,7 +39,7 @@ export async function getStoreOperationsContext(
 ): Promise<StoreOperationsContext> {
   const accessibleMenuSites = await getAccessibleMenuSiteList();
   const candidates = accessibleMenuSites.filter(
-    (site) => isStoreOperationsTemplate(site.templateKey) || isPickupQueueTemplate(site.templateKey) || site.permissions.includes("qr.manage"),
+    (site) => isStoreOperationsTemplate(site.templateKey) || isPickupQueueSite(site.templateKey, site.fulfillment) || site.permissions.includes("qr.manage"),
   );
   const lifecycleStateByMenuSiteId = await getMenuSiteAccessStatesForMenuSites({
     menuSiteIds: candidates.map((site) => site.menuSiteId),
@@ -73,6 +74,7 @@ export async function getStoreOperationsContext(
         tableManagementEnabled,
         callManagementEnabled,
         pickupQueueEnabled,
+        fulfillment: site.fulfillment,
         permissions: site.permissions,
       }) || isCurrentPickupQueueOperationsSite({
         accessRole: site.accessRole,
@@ -85,6 +87,7 @@ export async function getStoreOperationsContext(
         tableManagementEnabled,
         callManagementEnabled,
         pickupQueueEnabled,
+        fulfillment: site.fulfillment,
         permissions: site.permissions,
       })));
     if (!liveEligible && !historyEligible && !canConfigure && !canManageQr) {
@@ -106,6 +109,7 @@ export async function getStoreOperationsContext(
         tableManagementEnabled,
         callManagementEnabled,
         pickupQueueEnabled,
+        fulfillment: site.fulfillment,
         permissions: site.permissions,
       }) : { orders: false, calls: false, tables: false, sales: false, pickup: false },
     }];

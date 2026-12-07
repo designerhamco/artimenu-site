@@ -59,6 +59,10 @@ import {
   type AccessibleMenuSiteListItem,
 } from "@/lib/server/menu-site-access-service";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { supabaseUrl } from "@/lib/supabase/env";
+import { isMenuThumbnailStale, readMenuThumbnail, type MenuThumbnail } from "@/lib/menu-thumbnail";
+import AmMenuThumbnail from "@/components/renewal/AmMenuThumbnail";
+import MenuThumbnailRefresher from "@/components/mypage/MenuThumbnailRefresher";
 import { createClient } from "@/lib/supabase/server";
 import { getAiCreditPack, type AiCreditBalance } from "@/lib/ai-credits";
 import { getSubscriptionProduct } from "@/lib/billing-products";
@@ -1477,6 +1481,19 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   const staffMenuSitesError = accessibleMenuSitesResult === null
     ? { message: "직원으로 참여한 메뉴판 목록을 불러오는 데 시간이 오래 걸려 건너뛰었습니다." }
     : null;
+  // 내 메뉴판 썸네일 (2026-12-07): the saved-menu pictures; a missing or older one asks for a new capture.
+  const menuThumbnailById = new Map<string, { thumbnail: MenuThumbnail | null; stale: boolean }>();
+  const thumbnailSiteIds = activeTab === "menus" ? [...new Set([...menuSiteIds, ...staffMenuSites.map(site => site.menuSiteId)])] : [];
+  if (thumbnailSiteIds.length) {
+    const thumbnailsResult = await runMypageQuery(
+      "menu_site_thumbnails",
+      adminSupabase.from("menu_sites").select("id, template_key, thumbnail, content_changed_at").in("id", thumbnailSiteIds),
+    );
+    for (const row of thumbnailsResult?.error ? [] : thumbnailsResult?.data ?? []) {
+      const thumbnail = readMenuThumbnail(row.thumbnail, row.id);
+      menuThumbnailById.set(row.id, { thumbnail, stale: isMenuThumbnailStale(thumbnail, row.template_key, row.content_changed_at) });
+    }
+  }
   const hasOwnedMenuSites = sites.length > 0;
   const isStaffOnlyAccount = staffMenuSites.length > 0 && !hasOwnedMenuSites;
 
@@ -2512,6 +2529,15 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
     return outgoingCount > 0 ? `원본 메뉴판 · ${outgoingCount.toLocaleString("ko-KR")}곳 연결` : null;
   }
 
+  function renderMenuThumbnail(siteId: string | null, title: string, fallback: React.ReactNode, canRefresh: boolean) {
+    const entry = siteId ? menuThumbnailById.get(siteId) : undefined;
+    const picture = entry?.thumbnail && supabaseUrl
+      ? <AmMenuThumbnail thumbnail={entry.thumbnail} label={`${title} 메뉴판 화면`}
+        pictureUrl={path => `${supabaseUrl}/storage/v1/object/public/menu-images/${path}`} />
+      : fallback;
+    return <>{picture}{siteId && canRefresh && entry?.stale ? <MenuThumbnailRefresher menuId={siteId} /> : null}</>;
+  }
+
   function renderMenuCard(card: (typeof menuCardViewModels)[number]) {
     const connections = card.siteId ? menuConnectionsById.get(card.siteId) ?? [] : [];
     const meta = [card.service.label, getMenuConnectionSummary(card.siteId, connections)].filter(Boolean).join(" · ");
@@ -2520,7 +2546,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       ? (menuStaffBySiteId.get(card.siteId) ?? []).map(person => ({ userId: person.userId, name: person.name, email: person.email, roleLabel: person.roleLabel, changes: describeMenuSiteStaffPermissionChanges(person.role, person.permissions) }))
       : [];
     return <MenuSummaryCard key={card.key} cardKey={card.key} name={card.title} meta={meta} lifecycle={card.section}
-      thumbnail={<TemplateThumbnail template={card.template} design={card.design} />}
+      thumbnail={renderMenuThumbnail(card.siteId, card.title, <TemplateThumbnail template={card.template} design={card.design} />, card.section === "active")}
       titleAction={card.siteId && menuConnectionsAvailable && connections.length ? (
         <MenuConnectionDialog menu={ownedMenuChoices.get(card.siteId) ?? { id: card.siteId, name: card.title, meta: card.service.label }} connections={connections} />
       ) : undefined}
@@ -2549,7 +2575,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
 
   function renderStaffMenuCard(card: (typeof staffMenuCardViewModels)[number]) {
     return <MenuSummaryCard key={card.key} cardKey={card.key} name={card.title} meta={`${card.service.label} · ${card.roleLabel}로 참여`} lifecycle="active"
-      thumbnail={<TemplateThumbnail template={card.template} design={card.design} />}
+      thumbnail={renderMenuThumbnail(card.siteId, card.title, <TemplateThumbnail template={card.template} design={card.design} />, true)}
       chips={<Badge>{card.visibility ? MENU_CARD_VISIBILITY_LABELS[card.visibility] : "공개 상태 확인 필요"}</Badge>}
       details={[{ label: "사용 가능한 기능", value: card.permissionSummary }]}
       primaryAction={renderActionButton({ label: "메뉴 편집", href: `/mypage/menus/${card.siteId}/edit`, enabled: card.canEdit, disabledReason: "현재 직원 역할에는 메뉴 편집 권한이 없습니다.", primary: true, icon: <EditIcon /> })}
