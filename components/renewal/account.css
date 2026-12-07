@@ -184,7 +184,7 @@
 .am .am-noti-tile { position: relative; display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: var(--ds-radius); background: var(--am-line-2); color: var(--am-muted); }
 .am .am-noti-tile > svg { width: 22px; height: 22px; }
 .am .am-noti-item[data-unread] .am-noti-tile { background: #f6f6f6; color: #000; }
-.am .am-noti-tile > i { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--am-danger); }
+.am .am-noti-tile > i { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--ds-accent); }
 .am .am-noti-copy { display: grid; flex: 1; gap: 6px; min-width: 0; }
 .am .am-noti-title { color: var(--am-ink); font-size: 16px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
 .am .am-noti-message { color: var(--am-muted); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
