@@ -41,7 +41,10 @@ function formatTime(value: string | null | undefined) {
   return Number.isNaN(date.getTime()) ? "—" : timeFormat.format(date);
 }
 
-/** Store operations 대기번호, renewal B (OpsSubB canvas frame 10). */
+/**
+ * Store operations 대기번호. Renewal C (OpsSubC2 section 05): a big number field and a full-width 등록 button,
+ * numbers as large tiles (픽업 요청 = orange tint), same actions and data as renewal B.
+ */
 export default function PickupQueueDashboard({
   menuSiteId,
   slug,
@@ -97,7 +100,7 @@ export default function PickupQueueDashboard({
                 placeholder="대기번호 입력"
                 className="am-input"
               />
-              <button type="submit" disabled={createPending} className={amButtonClass({ variant: "primary" })}>
+              <button type="submit" disabled={createPending} className={amButtonClass({ variant: "primary", block: true })}>
                 {createPending ? "등록 중" : "등록"}
               </button>
             </form>
@@ -109,7 +112,7 @@ export default function PickupQueueDashboard({
               target="_blank"
               rel="noreferrer"
               aria-label="고객 대기판 열기 (새 창)"
-              className={amButtonClass({ variant: "outline" })}
+              className={amButtonClass({ variant: "outline", block: true })}
             >
               고객 대기판 열기
               <ArrowUpRight aria-hidden="true" />
@@ -182,7 +185,7 @@ function QueueEntryRow({ menuSiteId, entry }: { menuSiteId: string; entry: Picku
         eventKey={state}
       />
       <b>{entry.queueNumber}</b>
-      <span>{called ? `요청 ${formatTime(entry.readyAt)}` : `등록 ${formatTime(entry.createdAt)}`}</span>
+      <span>{called ? `픽업 요청 · ${formatTime(entry.readyAt)}` : `등록 · ${formatTime(entry.createdAt)}`}</span>
       <form action={action} className="am-ops-actions">
         <input type="hidden" name="menuSiteId" value={menuSiteId} />
         <input type="hidden" name="entryId" value={entry.id} />
@@ -200,7 +203,7 @@ function QueueEntryRow({ menuSiteId, entry }: { menuSiteId: string; entry: Picku
           name="nextStatus"
           value={nextStatus}
           disabled={pending}
-          className={amButtonClass({ variant: called ? "outline" : "primary", size: "sm" })}
+          className={amButtonClass({ variant: "primary", size: "sm" })}
         >
           {pending ? "처리 중" : nextLabel}
         </button>
