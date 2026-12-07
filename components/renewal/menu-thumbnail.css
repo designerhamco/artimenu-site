@@ -1,6 +1,7 @@
 /* 내 메뉴판 카드 썸네일 (2026-12-07, 시안 A): 사진관 배경지 위에 세운 기기 안에 저장한 메뉴판 사진.
    모든 길이는 썸네일 칸 너비(cqw) 기준이라 카드 크기가 바뀌어도 모양이 같다. */
-.am-mt { position: absolute; inset: 0; container-type: inline-size; overflow: hidden; }
+/* The card media box is not positioned, so the frame fills it in flow and positions its own layers. */
+.am-mt { position: relative; width: 100%; height: 100%; container-type: inline-size; overflow: hidden; }
 .am-mt-studio { position: absolute; inset: 0; background:
   radial-gradient(70% 60% at 50% 38%, #fbfaf8 0, rgb(251 250 248 / 0) 70%),
   linear-gradient(180deg, #f1f0ed 0, #efeeeb 64%, #e6e4e0 78%, #e9e7e3 100%); }
