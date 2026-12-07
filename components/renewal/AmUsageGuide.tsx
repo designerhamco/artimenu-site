@@ -18,6 +18,7 @@ import {
 } from "@/lib/usage-guides";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import { AmSupportTop } from "./AmSupport";
+import AmGuideScene from "./AmGuideScene";
 
 const GUIDE_DEVICE = "windows";
 const GUIDE_BROWSER = "chrome";
@@ -119,7 +120,13 @@ function GuideArticle({ section, plan, index, os, onOsChange }: {
       <p className="am-sup-ds">{section.body}</p>
       <div className="am-sup-gg">
         <div id={plan === "basic" ? `dining-${section.id}` : undefined} data-guide-media>
-          <VideoFrame title={section.title} video={GUIDE_VIDEOS[guideVideoKey(plan, GUIDE_DEVICE, GUIDE_BROWSER, section.id)]} />
+          {(() => {
+            const video = GUIDE_VIDEOS[guideVideoKey(plan, GUIDE_DEVICE, GUIDE_BROWSER, section.id)];
+            // Basic · Dining GUIDE 01·02 play the drawn Chrome scene for the chosen computer until real footage is registered.
+            if (!video && plan === "basic" && (section.id === "fullscreen" || section.id === "zoom"))
+              return <AmGuideScene scene={section.id} os={os} />;
+            return <VideoFrame title={section.title} video={video} />;
+          })()}
         </div>
         <div className="am-sup-how">
           {section.shortcuts || section.toolbar ? (
