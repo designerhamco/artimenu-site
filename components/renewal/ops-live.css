@@ -28,7 +28,12 @@
 .am-ops-call-head .am-ops-elapsed[data-tone="accent"] { color: var(--ds-tint-accent-ink); }
 .am-ops-call-req { margin: 0; font-size: 22px; font-weight: var(--ds-fw-heavy); line-height: 1.35; overflow-wrap: anywhere; }
 .am-ops-call-req[data-long] { font-size: var(--ds-fs-17); font-weight: 600; line-height: 1.5; }
-.am-ops-call-by { margin: 0; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); color: var(--ds-tint-info-ink); }
+.am-ops-call-by { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); color: var(--ds-tint-info-ink); }
+/* 확인한 직원 · 처리자 (2026-12-07): the person's avatar circle beside the nickname. */
+.am-ops-handler { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--ds-fs-13); color: var(--ds-ink-2); }
+:is(.am-ops-call-by, .am-ops-handler) > .site-profile-avatar { width: 24px; height: 24px; }
+:is(.am-ops-call-by, .am-ops-handler) > .site-profile-avatar [data-slot="avatar-fallback"] { font-size: var(--ds-fs-12); }
+.am-ops-handler > .site-profile-avatar { width: 20px; height: 20px; }
 .am-ops-call > form, .am-ops-call > .am-ops-muted { margin-top: auto; }
 .am .am-ops-call [data-call-next] { width: 100%; height: 48px; border-radius: 10px; font-size: var(--ds-fs-15); }
 .am .am-ops-call [data-call-next]:not(.am-btn-primary) { border-color: var(--ds-line); background: var(--ds-bg); }

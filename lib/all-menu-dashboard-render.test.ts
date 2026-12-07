@@ -23,7 +23,7 @@ function dashboard(kind: "orders" | "calls") {
     "@/app/components/ui/badge": { Badge: panel }, "@/app/components/ui/table": { TableCell: panel },
     "@/app/components/ui/search-field": { SearchField: stub }, "@/app/components/ui/refresh-button": { RefreshButton: stub },
     "@/components/mypage/OrderHistoryFilters": { default: stub }, "@/components/mypage/OperationsHistoryTable": { default: stub },
-    "@/components/mypage/OperationalArrivalAlert": { default: stub }, "@/components/mypage/OrderAcceptReminder": { default: stub }, "@/components/ui/ActionFeedbackToast": { default: stub },
+    "@/components/mypage/OperationalArrivalAlert": { default: stub }, "@/components/account/ProfileAvatar": { default: stub }, "@/components/mypage/OrderAcceptReminder": { default: stub }, "@/components/ui/ActionFeedbackToast": { default: stub },
     "@/components/mypage/OperationsHistoryViews": { default: ({ records, renderDetail }: { records: { id: string }[]; renderDetail: (ids: string[]) => React.ReactNode }) => renderDetail(records.map(record => record.id)) },
     "@/components/mypage/OrderReceipt": orderReceipt, "@/components/mypage/useLiveOrderStatuses": liveOrderStatuses,
     "@/lib/dashboard-arrival-alerts": { shouldRefreshArrivalDashboard: stub }, "@/lib/korean-date-time": { formatKoreanDateTime: () => "2026. 11. 18.", formatElapsedMinutes: () => "1분" },

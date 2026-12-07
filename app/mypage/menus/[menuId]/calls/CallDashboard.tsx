@@ -20,6 +20,7 @@ import {
   useTransition,
 } from "react";
 
+import ProfileAvatar from "@/components/account/ProfileAvatar";
 import OperationalArrivalAlert from "@/components/mypage/OperationalArrivalAlert";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import { shouldRefreshArrivalDashboard } from "@/lib/dashboard-arrival-alerts";
@@ -175,6 +176,20 @@ export default function CallDashboard({
     return () => window.clearInterval(timer);
   }, [backgroundPollingEnabled, pending, router]);
 
+  /** 처리자: the person who finished the call, else the one checking it — avatar circle + nickname. */
+  function handlerCell(call: CallDashboardPageData["calls"][number]) {
+    const done = Boolean(call.completedByLabel);
+    const label = done ? call.completedByLabel : call.acknowledgedByLabel;
+    const userId = done ? call.completedBy : call.acknowledgedBy;
+    if (!label) return null;
+    return (
+      <span className="am-ops-handler">
+        {userId ? <ProfileAvatar userId={userId} name={label} owner={done ? call.completedByOwner : call.acknowledgedByOwner} /> : null}
+        {label}
+      </span>
+    );
+  }
+
   function callAction(call: CallDashboardPageData["calls"][number]) {
     const source = recordSources?.[call.id];
     return call.nextStatus && (!recordSources || source) ? (
@@ -187,7 +202,7 @@ export default function CallDashboard({
           data-call-next={call.nextStatus}
           className={amButtonClass({ variant: call.nextStatus === "completed" ? "primary" : undefined, size: "sm" })}
         >
-          {call.nextStatus === "completed" ? <><Check aria-hidden="true" />처리 완료</> : "호출 확인"}
+          {call.nextStatus === "completed" ? <><Check aria-hidden="true" />처리 완료</> : "확인하러"}
         </button>
       </form>
     ) : (
@@ -240,7 +255,7 @@ export default function CallDashboard({
                   {elapsed ? <span className="am-ops-elapsed" data-tone={STATUS_TONES[call.status]}>{elapsed} 전</span> : null}
                 </div>
                 <p className="am-ops-call-req" data-long={call.requestLabel.length > LONG_CALL_REQUEST || undefined}>{call.requestLabel}</p>
-                {call.status === "acknowledged" && call.acknowledgedByLabel ? <p className="am-ops-call-by">{call.acknowledgedByLabel}님이 확인 중</p> : null}
+                {call.status === "acknowledged" && call.acknowledgedByLabel ? <p className="am-ops-call-by">{call.acknowledgedBy ? <ProfileAvatar userId={call.acknowledgedBy} name={call.acknowledgedByLabel} owner={call.acknowledgedByOwner} /> : null}{call.acknowledgedByLabel}님이 확인 중</p> : null}
                 {callAction(call)}
               </article>
             );
@@ -297,7 +312,7 @@ export default function CallDashboard({
                           <AmOpsChip tone={STATUS_TONES[call.status]}>
                             {STATUS_LABELS[call.status] ?? call.status}
                           </AmOpsChip>
-                          {(call.completedByLabel ?? call.acknowledgedByLabel) ? <span className="am-ops-muted">{(call.completedByLabel ?? call.acknowledgedByLabel)}</span> : null}
+                          {handlerCell(call)}
                         </div>
                       </td>
                       <td>
