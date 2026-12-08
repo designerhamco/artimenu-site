@@ -38,6 +38,7 @@ function dashboard(kind: "orders" | "calls") {
     "@/components/mypage/OrderStage": { default: stub },
     "./actions": { mutateOrderAction: stub, mutateCallAction: stub },
     "./action-state": { initialOrderManagementActionState: {}, initialCallManagementActionState: {} },
+    "@/components/renewal/AmImportantMark": { AmImportantStar: () => null, AmImportantMemo: () => null },
   };
   const source = readFileSync(new URL(`../app/mypage/menus/[menuId]/${kind}/${kind === "orders" ? "Order" : "Call"}Dashboard.tsx`, import.meta.url), "utf8");
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;

@@ -1,5 +1,6 @@
 "use client";
 
+import { AmImportantMemo, AmImportantStar } from "@/components/renewal/AmImportantMark";
 import { Clock, MoreHorizontal, PrinterFill } from "@/app/components/ui/site-icon";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/app/components/ui/dropdown-menu";
 import { amButtonClass } from "@/components/renewal";
@@ -120,7 +121,7 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
       <div className="am-ops-kcard-head">
         <AmCheck label={`주문 #${order.orderNumber} 선택`} checked={selected} disabled={busy || (!selected && selectionFull)} onChange={select} />
         <b className="am-ops-kcard-no">#{order.orderNumber}</b>
-        <span className="am-ops-kcard-table">{[roomName, order.tableLabel].filter(Boolean).join(" · ")}</span>
+        <span className="am-ops-kcard-table"><AmImportantStar mark={order.important} size={14} />{[roomName, order.tableLabel].filter(Boolean).join(" · ")}</span>
         <AmOpsSpacer />
         <span className="am-ops-elapsed" data-late={late || undefined} data-kitchen-elapsed="" title="경과시간">
           {late ? <Clock aria-hidden="true" /> : null}<span className="sr-only">경과시간 </span><KitchenOrderElapsed order={order} now={now} />{late ? " · 늦음" : null}
@@ -144,6 +145,7 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
           );
         })}
       </ul>
+      <AmImportantMemo mark={order.important} />
       {order.requestText ? <p className="am-ops-krequest"><b>요청사항</b>{order.requestText}</p> : null}
       <div className="am-ops-kcard-foot">
         <span className="am-ops-muted"><KitchenOrderClock createdAt={order.createdAt} /> 주문</span>

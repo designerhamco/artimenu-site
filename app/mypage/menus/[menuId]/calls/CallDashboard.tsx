@@ -1,5 +1,6 @@
 "use client";
 
+import { AmImportantStar } from "@/components/renewal/AmImportantMark";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import { AmOpsCard, AmOpsChip, AmOpsEmpty } from "@/components/renewal/AmOps";
@@ -235,7 +236,7 @@ export default function CallDashboard({
             return (
               <article key={call.id} className="am-ops-call" data-new={call.status === "pending" || undefined} aria-label={`${call.tableLabel} 호출 #${call.callNumber}`}>
                 <div className="am-ops-call-head">
-                  <b>{call.tableLabel}</b>
+                  <b><AmImportantStar mark={call.important} />{call.tableLabel}</b>
                   {place ? <span className="am-ops-call-place">{place}</span> : null}
                   <AmOpsChip tone={STATUS_TONES[call.status]}>{CARD_STATUS_LABELS[call.status] ?? STATUS_LABELS[call.status] ?? call.status}</AmOpsChip>
                   <AmOpsSpacer />

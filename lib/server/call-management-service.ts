@@ -1,4 +1,6 @@
 import "server-only";
+import { clearFinishedImportantTables } from "@/lib/server/important-table-cleanup";
+import { importantMark, type ImportantTableMark } from "@/lib/important-table";
 import { hasPaidTableOperationsAccess } from "@/lib/server/table-operations-eligibility-service";
 
 import {
@@ -40,6 +42,8 @@ export type CallDashboardCall = {
   tableId: string;
   callNumber: number;
   tableLabel: string;
+  /** 중요 테이블 (renewal C): ★ + memo of the table. */
+  important?: ImportantTableMark | null;
   callType: "staff";
   requestKey: string;
   requestLabel: string;
@@ -119,6 +123,7 @@ export async function listCallDashboard(menuSiteIdValue: unknown): Promise<CallD
   await assertDashboardEnabled(menuSiteId);
   const supabase = createAdminClient();
 
+  await clearFinishedImportantTables(menuSiteId);
   const [siteResult, callsResult, tablesResult, callItems, acceptedInvitationsResult] = await Promise.all([
     supabase.from("menu_sites").select("id, name, template_key, user_id").eq("id", menuSiteId).maybeSingle(),
     supabase
@@ -151,6 +156,7 @@ export async function listCallDashboard(menuSiteIdValue: unknown): Promise<CallD
   if (acceptedInvitationsResult.error) failRead(acceptedInvitationsResult.error);
 
   const tableLabelById = new Map((tablesResult.data ?? []).map((table) => [table.id, table.point_kind === "kiosk" && !table.label.startsWith("키오스크") ? `키오스크 · ${table.label}` : table.label]));
+  const importantById = new Map((tablesResult.data ?? []).map((table) => [table.id, importantMark(table)]));
   const actorLabelById = new Map<string, string>();
   actorLabelById.set(siteResult.data.user_id, "사장");
   for (const invitation of acceptedInvitationsResult.data ?? []) {
@@ -170,6 +176,7 @@ export async function listCallDashboard(menuSiteIdValue: unknown): Promise<CallD
       callNumber: call.call_number,
       tableId: call.menu_table_id,
       tableLabel: tableLabelById.get(call.menu_table_id) ?? "알 수 없는 테이블",
+      important: importantById.get(call.menu_table_id) ?? null,
       callType: "staff",
       requestKey: call.request_key ?? "staff",
       requestLabel: call.request_label ?? "직원 호출",

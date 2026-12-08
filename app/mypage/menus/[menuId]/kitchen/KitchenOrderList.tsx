@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AmImportantStar } from "@/components/renewal/AmImportantMark";
 import { AmCheck } from "@/components/renewal/AmOpsWork";
 import { AmOpsChip, amStageTone } from "@/components/renewal/AmOps";
 import { getKitchenOptionLabels, getKitchenStage, kitchenMenuKey, KITCHEN_STAGE_LABELS, type KitchenOrder } from "@/lib/kitchen-order";
@@ -33,7 +34,7 @@ function KitchenOrderRows({ actions, now, room, selectionFull, menuFilter, print
                     disabled={busy || (!selected && selectionFull)} onChange={select} />
                 </td>
                 <td rowSpan={span}>{room ?? "–"}</td>
-                <td rowSpan={span}>{order.tableLabel}</td>
+                <td rowSpan={span}><AmImportantStar mark={order.important} />{order.tableLabel}{order.important?.memo ? <span className="am-ops-important-inline"> · {order.important.memo}</span> : null}</td>
                 <td rowSpan={span}>
                   <span className="am-ops-actions">
                     <b>#{order.orderNumber}</b>
