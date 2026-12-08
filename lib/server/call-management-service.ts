@@ -1,4 +1,5 @@
 import "server-only";
+import { loadMenuSiteStaff, type MenuSiteStaffPerson } from "@/lib/server/menu-site-people";
 import { clearFinishedImportantTables } from "@/lib/server/important-table-cleanup";
 import { importantMark, type ImportantTableMark } from "@/lib/important-table";
 import { hasPaidTableOperationsAccess } from "@/lib/server/table-operations-eligibility-service";
@@ -54,6 +55,9 @@ export type CallDashboardCall = {
   acknowledgedAt: string | null;
   completedBy: string | null;
   completedByLabel: string | null;
+  /** 사장 accounts get the orange avatar (호출 화면 처리자 동그라미). */
+  acknowledgedByOwner?: boolean;
+  completedByOwner?: boolean;
   completedAt: string | null;
   cancelledAt: string | null;
   createdAt: string;
@@ -158,7 +162,13 @@ export async function listCallDashboard(menuSiteIdValue: unknown): Promise<CallD
   const tableLabelById = new Map((tablesResult.data ?? []).map((table) => [table.id, table.point_kind === "kiosk" && !table.label.startsWith("키오스크") ? `키오스크 · ${table.label}` : table.label]));
   const importantById = new Map((tablesResult.data ?? []).map((table) => [table.id, importantMark(table)]));
   const actorLabelById = new Map<string, string>();
-  actorLabelById.set(siteResult.data.user_id, "사장");
+  const ownerUserId = siteResult.data.user_id;
+  actorLabelById.set(ownerUserId, "사장");
+  // 직원 별명 (2026-12-07): the owner's name for a person wins; the accepted e-mail stays the fallback.
+  const staff = await loadMenuSiteStaff(supabase, [menuSiteId]).catch(() => new Map<string, MenuSiteStaffPerson[]>());
+  for (const person of staff.get(menuSiteId) ?? []) {
+    if (person.name && !actorLabelById.has(person.userId)) actorLabelById.set(person.userId, person.name);
+  }
   for (const invitation of acceptedInvitationsResult.data ?? []) {
     if (invitation.accepted_by && !actorLabelById.has(invitation.accepted_by)) {
       actorLabelById.set(invitation.accepted_by, invitation.email_normalized);
@@ -184,9 +194,11 @@ export async function listCallDashboard(menuSiteIdValue: unknown): Promise<CallD
       nextStatus: getNextStaffCallStatus(call.status),
       acknowledgedBy: call.acknowledged_by,
       acknowledgedByLabel: getActorLabel(call.acknowledged_by),
+      acknowledgedByOwner: call.acknowledged_by === ownerUserId,
       acknowledgedAt: call.acknowledged_at,
       completedBy: call.completed_by,
       completedByLabel: getActorLabel(call.completed_by),
+      completedByOwner: call.completed_by === ownerUserId,
       completedAt: call.completed_at,
       cancelledAt: call.cancelled_at,
       createdAt: call.created_at,
