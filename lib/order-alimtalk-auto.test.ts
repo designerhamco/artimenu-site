@@ -44,6 +44,17 @@ test("store-ops C step 4-4: an empty wallet shows 못 보냄 · 잔액 부족 an
   assert.match(read("../app/mypage/operations/page.tsx"), /key: "alimtalk"/);
 });
 
+test("store-ops C: 여러 건 한꺼번에 접수하기 accepts only orders still waiting, with the 접수하기 permission", () => {
+  const service = read("./server/order-management-service.ts");
+  const batch = service.slice(service.indexOf("export async function acceptWaitingOrders"), service.indexOf("return { accepted, skipped"));
+  assert.match(batch, /requireMenuSiteWriteAccess\(menuSiteId, "order\.manage", "order_status_management"\)/);
+  assert.match(batch, /\.in\("id", orderIds\)\s*\.eq\("status", "received"\)/);
+  assert.match(batch, /orderIds\.length > 100/);
+  assert.match(read("../app/mypage/menus/[menuId]/orders/actions.ts"), /intent === "accept-batch"/);
+  assert.match(read("../app/mypage/menus/[menuId]/orders/OrderManagementList.tsx"), /선택한 \$\{toAccept\.length\}건 접수하기/);
+  assert.match(read("../app/mypage/menus/[menuId]/orders/OrderTableWorkspace.tsx"), /stage === "before"/);
+});
+
 test("store-ops C: cancelling an order cancels its pickup number, with a safety net on every queue read", () => {
   const orders = read("./server/order-management-service.ts");
   assert.match(orders, /cancelPickupEntriesForOrders\(\{ menuSiteId, orderIds: \[orderId\], actorUserId: context\.actorUserId \}\)/);
