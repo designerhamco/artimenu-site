@@ -29,6 +29,8 @@ import {
   requireMenuSitePermission,
   requireMenuSiteWriteAccess,
 } from "@/lib/server/menu-site-access-service";
+import { clearFinishedImportantTables } from "@/lib/server/important-table-cleanup";
+import { importantMark, type ImportantTableMark } from "@/lib/important-table";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/types";
 
@@ -115,6 +117,8 @@ export type OrderDashboardOrder = {
   settlementGroupId?: string;
   orderNumber: number;
   tableLabel: string;
+  /** 중요 테이블 (renewal C): ★ + memo of the point the order is shown on; current views only. */
+  important?: ImportantTableMark | null;
   status: string;
   nextStatus: OrderStatus | null;
   paymentStatus: string;
@@ -352,12 +356,13 @@ export async function listOrderDashboard(
   const orderIds = orders.map((order) => order.id);
   const displayedTable = (order: OrderRow) => !history && order.service_table_id ? order.service_table_id : order.menu_table_id;
   const tableIds = [...new Set(orders.map(displayedTable))];
+  if (!history) await clearFinishedImportantTables(menuSiteId);
 
   const chunks = (ids:string[]) => Array.from({length:Math.ceil(ids.length/100)},(_,index)=>ids.slice(index*100,index*100+100));
   const itemColumns = "id, order_id, item_name_snapshot, base_price_snapshot, option_price_snapshot, unit_price_snapshot, quantity, line_total_snapshot, display_order";
   const [tables,items] = await Promise.all([
-    (async()=>{const rows:Array<{id:string;label:string;point_kind:string}>=[];for(const ids of chunks(tableIds)){
-      const result=await supabase.from("menu_tables").select("id,label,point_kind").eq("menu_site_id",menuSiteId).in("id",ids);
+    (async()=>{const rows:Array<{id:string;label:string;point_kind:string;important_at?:string|null;important_memo?:string|null}>=[];for(const ids of chunks(tableIds)){
+      const result=await supabase.from("menu_tables").select("id,label,point_kind,important_at,important_memo").eq("menu_site_id",menuSiteId).in("id",ids);
       if(result.error)mapReadError(result.error);rows.push(...(result.data??[]));
     }return rows;})(),
     (async()=>{const rows:ItemRow[]=[];for(const ids of chunks(orderIds))for(let offset=0;;offset+=500){
@@ -376,6 +381,7 @@ export async function listOrderDashboard(
     const result=await supabase.from("menu_customer_order_item_options").select("order_item_id, group_name_snapshot, value_name_snapshot, price_delta_snapshot, display_order").eq("menu_site_id",menuSiteId).in("order_item_id",ids).order("display_order",{ascending:true}).order("id",{ascending:true}).range(offset,offset+499);
     if(result.error)mapReadError(result.error);const batch=result.data??[];options.push(...batch);if(batch.length<500)break;
   }
+  const importantById = new Map(tables.map(table=>[table.id,importantMark(table)]));
   const tableLabelById = new Map(tables.map(table=>[table.id,table.point_kind==="kiosk"&&!table.label.startsWith("키오스크")?`키오스크 · ${table.label}`:table.label]));
   const optionsByItemId = new Map<string, OptionRow[]>();
   for (const option of options) {
@@ -407,6 +413,7 @@ export async function listOrderDashboard(
       tableId: displayedTable(order),
       ...(order.settlement_group_id ? { settlementGroupId: order.settlement_group_id } : {}),
       tableLabel: tableLabelById.get(displayedTable(order)) ?? "알 수 없는 테이블",
+      ...(!history ? { important: importantById.get(displayedTable(order)) ?? null } : {}),
       status: order.status,
       nextStatus: order.status === "cooking" ? null : getNextOrderStatus(order.status),
       paymentStatus: order.payment_status,
@@ -471,6 +478,7 @@ export async function listKitchenDashboard(menuSiteId: string) {
       orderNumber: order.orderNumber,
       tableId: order.tableId,
       tableLabel: order.tableLabel,
+      important: order.important ?? null,
       totalAmount: order.totalAmount,
       paymentStatus: order.paymentStatus,
       status,
@@ -488,7 +496,9 @@ export async function listKitchenDashboard(menuSiteId: string) {
       })),
     }];
   });
-  return { orders, menuSiteName: data.menuSite.name, canManage: data.permissions.canManageKitchen === true };
+  return { orders, menuSiteName: data.menuSite.name, canManage: data.permissions.canManageKitchen === true,
+    // 주방에서 조리 전 취소: the existing 결제·주문 취소 permission.
+    canCancel: data.permissions.canCancelUnpaid === true };
 }
 
 /** With 자동 접수 off the kitchen may start only orders the counter accepted (or staff entered). */
@@ -609,6 +619,31 @@ export async function transitionOrderStatus({
     .maybeSingle();
   if (error) mapUpdateError(error);
   return assertUpdated(data);
+}
+
+/**
+ * 여러 건 한꺼번에 접수하기 (renewal C, after step 2): every chosen order still 접수 전 (`received`) becomes 조리 전
+ * (`accepted`) in one update; orders that moved on meanwhile are skipped. Same permission as one 접수하기.
+ */
+export async function acceptWaitingOrders({ menuSiteId: menuSiteIdValue, orderIds: orderIdValues }: { menuSiteId: unknown; orderIds: unknown[] }) {
+  const menuSiteId = normalizedId(menuSiteIdValue);
+  const orderIds = [...new Set(orderIdValues.map(normalizedId))];
+  if (orderIds.length === 0 || orderIds.length > 100) {
+    throw new OrderManagementError("INVALID_INPUT", "접수할 주문을 1~100건 골라 주세요.", 400);
+  }
+  const { context, supabase } = await requireMenuSiteWriteAccess(menuSiteId, "order.manage", "order_status_management");
+  await assertDashboardEnabled(menuSiteId);
+  const { data, error } = await supabase
+    .from("menu_customer_orders")
+    .update({ status: "accepted", status_updated_by: context.actorUserId, accepted_at: new Date().toISOString() })
+    .eq("menu_site_id", menuSiteId)
+    .in("id", orderIds)
+    .eq("status", "received")
+    .select("id");
+  if (error) mapUpdateError(error);
+  const accepted = data?.length ?? 0;
+  if (accepted === 0) throw new OrderManagementError("ORDER_CONFLICT", "접수할 주문이 없어요. 이미 접수됐는지 확인해 주세요.", 409);
+  return { accepted, skipped: orderIds.length - accepted };
 }
 
 export async function cancelUnpaidOrder({

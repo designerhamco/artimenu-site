@@ -11,6 +11,7 @@ import {
   OrderManagementError,
   refundPaidOrder,
   transitionOrderStatus,
+  acceptWaitingOrders,
 } from "@/lib/server/order-management-service";
 import type { OrderManagementActionState } from "./action-state";
 
@@ -60,6 +61,10 @@ export async function mutateOrderAction(
       groupMessage = intent === "combine" ? `주문 ${result.count}건을 결합했습니다.`
         : intent === "release" ? "주문 결합을 해제했습니다."
           : `결합 주문 ${result.count}건의 외부 결제 완료를 기록했습니다.`;
+    } else if (intent === "accept-batch") {
+      const result = await acceptWaitingOrders({ menuSiteId, orderIds: formData.getAll("orderIds") });
+      groupMessage = `주문 ${result.accepted}건을 접수했어요. 주방 ‘조리 전’에 들어갔어요.`
+        + (result.skipped ? ` 이미 처리된 ${result.skipped}건은 건너뛰었어요.` : "");
     } else if (intent === "transition") {
       await transitionOrderStatus({
         menuSiteId,
