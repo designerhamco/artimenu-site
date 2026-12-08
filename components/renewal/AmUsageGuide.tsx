@@ -36,6 +36,9 @@ type GuideOs = (typeof GUIDE_OS)[number]["id"];
 const GUIDE_CONTROLS = {
   more: { label: "더보기", icon: EllipsisVertical },
   fullscreen: { label: "전체 화면", icon: Fullscreen },
+  // The menu button draws the same four corners (MenuFullscreenButton).
+  "menu-fullscreen": { label: "전체 화면", icon: Fullscreen },
+  "menu-fullscreen-wide": { label: "전체 화면으로 보기", icon: Fullscreen },
   "zoom-in": { label: "확대", icon: Plus },
   "zoom-out": { label: "축소", icon: Minus },
 } satisfies Record<GuideControl, { label: string; icon: typeof Plus }>;
@@ -95,12 +98,17 @@ function GuideArticle({ section, plan, index, os, onOsChange }: {
   const titleId = `${plan}-${section.id}-title`;
   const [screen, setScreen] = useState<GuideScreen>(section.screens?.[0]?.id ?? "tv");
   const sectionSteps = section.screens?.find(item => item.id === screen)?.steps ?? section.steps;
+  const list = (items: readonly GuideStep[]) => (
+    <ol className="am-sup-steps">
+      {items.map((step, stepIndex) => <li key={stepIndex}><span><InstructionStep step={step} /></span></li>)}
+    </ol>
+  );
+  // With the menu's own 전체 화면 button, the browser menu and shortcuts are the fallback (2026-12-08).
+  const buttonSteps = section.button ? <div><h3>메뉴판 버튼으로</h3>{list(section.button)}</div> : null;
   const steps = (
     <div>
-      <h3>{section.id === "connection" ? "연결 순서" : "브라우저 메뉴로"}</h3>
-      <ol className="am-sup-steps">
-        {sectionSteps.map((step, stepIndex) => <li key={stepIndex}><span><InstructionStep step={step} /></span></li>)}
-      </ol>
+      <h3>{section.id === "connection" ? "연결 순서" : section.button ? "버튼이 안 될 때 · 브라우저 메뉴로" : "브라우저 메뉴로"}</h3>
+      {list(sectionSteps)}
     </div>
   );
   const shortcuts = shortcut ? (
@@ -151,6 +159,7 @@ function GuideArticle({ section, plan, index, os, onOsChange }: {
               ))}
             </div>
           ) : null}
+          {buttonSteps}
           {section.id === "zoom" ? <>{shortcuts}{steps}</> : <>{steps}{shortcuts}</>}
         </div>
       </div>
