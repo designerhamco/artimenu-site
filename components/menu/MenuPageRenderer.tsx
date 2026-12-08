@@ -8,6 +8,7 @@ import { isAubeTableTemplate } from "@/lib/aube-table";
 import MenuAdvertisementPopup from "@/components/public-menu/MenuAdvertisementPopup";
 import { readMenuPopupSettings } from "@/lib/menu-popup";
 import MenuLocaleScope from "@/components/menu-templates/shared/MenuLocaleScope";
+import MenuFullscreenButton, { MenuFullscreenScope } from "@/components/menu-templates/shared/MenuFullscreenButton";
 import MenuTemplateRenderer from "@/components/menu-templates/MenuTemplateRenderer";
 import type { OrderCallEntryConfig } from "@/components/public-menu/order-call/types";
 import type { MenuPageData } from "@/lib/menu-page-data";
@@ -32,6 +33,8 @@ export default function MenuPageRenderer({ mode, ...data }: MenuPageRendererProp
   const rendererKey = data.menuSite.template_key === "display_menu_a"
     ? "display-viewer"
     : data.initialPreviewPageId ?? "default-preview-page";
-  const menu = <MenuLocaleScope locale={data.locale}><MenuAppearanceScope pageSettings={data.menuSite.page_settings} templateKey={data.menuSite.template_key} designId={design?.id} pagePresentation={data.pagePresentation}><MenuTemplateRenderer key={rendererKey} mode={mode} {...data} />{data.menuSite.template_key !== "display_menu_a" && popup.enabled && popup.images.length > 0 ? <MenuAdvertisementPopup settings={popup} imageRadius={supportsShapes ? appearance.imageRadii.advertisement : undefined} /> : null}</MenuAppearanceScope></MenuLocaleScope>;
+  // Only the real public menu on a store screen gets the 전체 화면 button; QR customer views pass previewDevice "mobile".
+  const fullscreen = mode === "public" && !data.previewDevice;
+  const menu = <MenuFullscreenScope enabled={fullscreen}><MenuLocaleScope locale={data.locale}><MenuAppearanceScope pageSettings={data.menuSite.page_settings} templateKey={data.menuSite.template_key} designId={design?.id} pagePresentation={data.pagePresentation}><MenuTemplateRenderer key={rendererKey} mode={mode} {...data} />{/* Basic · Dining: one large button floating at the top centre; Display keeps it in its own bottom controls. */}{data.menuSite.template_key !== "display_menu_a" ? <MenuFullscreenButton variant="floating" /> : null}{data.menuSite.template_key !== "display_menu_a" && popup.enabled && popup.images.length > 0 ? <MenuAdvertisementPopup settings={popup} imageRadius={supportsShapes ? appearance.imageRadii.advertisement : undefined} /> : null}</MenuAppearanceScope></MenuLocaleScope></MenuFullscreenScope>;
   return design ? <DefaultDesignScope layout={design.layout} itemLayout={design.itemLayout}><div className={defaultDesignStyles.surface} data-default-design={design.id} data-menu-item-layout={design.itemLayout}>{menu}</div></DefaultDesignScope> : menu;
 }
