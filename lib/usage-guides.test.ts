@@ -66,14 +66,27 @@ test("display connection guide splits smart TV and 일반 모니터 steps", () =
   assert.deepEqual(connection.steps, connection.screens?.[0].steps);
   assert.match(String(connection.screens?.[1].steps[0]), /HDMI 단자에 TV 스틱/);
   assert.match(connection.note ?? "", /디스플레이 신규 신청은 준비 중/);
+  // TV 여러 대: one device per TV, each TV on its own page (?page=n) — on both screen types.
+  assert.match(connection.body, /TV 한 대마다 인터넷 앱이나 TV 스틱이 하나씩/);
+  for (const screen of connection.screens ?? []) assert.match(String(screen.steps.at(-1)), /\?page=2/);
+  assert.match(connection.note ?? "", /HDMI 분배기/);
 });
 
-test("display fullscreen guide adds the page-button steps, basic stays the same", () => {
+test("fullscreen guides start with the menu's own button, the browser menu is the fallback", () => {
+  for (const plan of ["basic", "display"] as const) {
+    const fullscreen = getGuideSections(plan, "windows", "chrome").find(section => section.id === "fullscreen");
+    assert.ok(fullscreen?.button?.some(step => /menu-fullscreen/.test(JSON.stringify(step))));
+    assert.ok(fullscreen?.steps.some(step => JSON.stringify(step).includes('"fullscreen"')));
+    assert.match(fullscreen?.note ?? "", /버튼이 보이지 않거나 눌러도 화면이 바뀌지 않으면/);
+  }
+});
+
+test("display fullscreen button steps add the page buttons, the fallback stays the browser menu", () => {
   const display = getGuideSections("display", "windows", "chrome").find(section => section.id === "fullscreen");
   const basic = getGuideSections("basic", "windows", "chrome").find(section => section.id === "fullscreen");
-  assert.equal(display?.steps.length, (basic?.steps.length ?? 0) + 2);
-  assert.match(String(display?.steps.at(-2)), /이전 · 1 \/ 4 · 다음/);
-  assert.doesNotMatch(JSON.stringify(basic?.steps), /다음을 눌러/);
+  assert.deepEqual(display?.steps, basic?.steps);
+  assert.match(JSON.stringify(display?.button), /이전 · 1 \/ 4 · 다음/);
+  assert.doesNotMatch(JSON.stringify(basic?.button), /다음을 눌러/);
 });
 
 test("display tab has no 크기 조정 guide because the menu fits the screen itself", () => {

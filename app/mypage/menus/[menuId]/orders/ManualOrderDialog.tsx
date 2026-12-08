@@ -1,41 +1,41 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/app/components/ui/accordion";
-import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/app/components/ui/alert-dialog";
-import { Button } from "@/app/components/ui/button";
-import { Checkbox } from "@/app/components/ui/checkbox";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
-import { FieldMessage } from "@/app/components/ui/field-message";
-import { Input } from "@/app/components/ui/input";
-import { RadioGroup, RadioGroupItem } from "@/app/components/ui/radio-group";
-import { Minus, Plus, ShoppingCart, Trash2 } from "@/app/components/ui/site-icon";
+import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
+import { Minus, Plus, Search, Trash2 } from "@/app/components/ui/site-icon";
+import AmDialog from "@/components/renewal/AmDialog";
+import { amButtonClass } from "@/components/renewal";
 import type { PostpayOrderCatalogItem } from "@/components/public-menu/order-call/types";
-import type { ManualOrderActions, ManualOrderCategory } from "@/lib/manual-order";
+import { manualItemNeedsOptions, type ManualOrderActions, type ManualOrderCategory, type ManualOrderPayNow } from "@/lib/manual-order";
 import { getApplicableOrderCustomization, getApplicableOrderOptionGroups, isOrderCustomizationValid, resolveOrderOptionChoices, ORDER_LINE_REQUEST_LIMIT } from "@/lib/menu-order-customization";
 import { normalizeOrderPhone } from "@/lib/order-session-policy";
 import { POSTPAY_ORDER_MAX_LINES, POSTPAY_ORDER_MAX_LINE_UNITS, POSTPAY_ORDER_MAX_TOTAL_UNITS, type PostpayOrderLineInput } from "@/lib/postpay-order-payload";
 
-type CartLine = { id: string; name: string; unitPrice: number; labels: string[]; input: PostpayOrderLineInput };
+type CartLine = { id: string; itemId: string; name: string; unitPrice: number; labels: string[]; input: PostpayOrderLineInput };
 type Point = { id: string; label: string };
+type Pay = "later" | ManualOrderPayNow;
 
 const won = (value: number) => `${value.toLocaleString("ko-KR")}원`;
+const plus = (value: number) => value > 0 ? `+${value.toLocaleString("ko-KR")}` : value < 0 ? value.toLocaleString("ko-KR") : "";
 
-function Quantity({ name, value, maximum, change }: { name: string; value: number; maximum: number; change: (value: number) => void }) {
-  return (
-    <div role="group" aria-label={`${name} 수량`} className="site-action-row flex-nowrap">
-      <Button type="button" variant="ghost" size="icon" iconSize="compact" aria-label={`${name} 수량 줄이기`}
-        disabled={value <= 1} onClick={() => change(value - 1)}><Minus aria-hidden /></Button>
-      <output className="type-label tabular-nums">{value}</output>
-      <Button type="button" variant="ghost" size="icon" iconSize="compact" aria-label={`${name} 수량 늘리기`}
-        disabled={value >= maximum} onClick={() => change(value + 1)}><Plus aria-hidden /></Button>
-    </div>
-  );
+function Stepper({ name, value, maximum, change, removable = false }: { name: string; value: number; maximum: number; change: (value: number) => void; removable?: boolean }) {
+  return <span className="am-pos-stepper" role="group" aria-label={`${name} 수량`}>
+    <button type="button" aria-label={removable && value <= 1 ? `${name} 빼기` : `${name} 수량 줄이기`} disabled={!removable && value <= 1} onClick={() => change(value - 1)}>
+      {removable && value <= 1 ? <Trash2 aria-hidden="true" /> : <Minus aria-hidden="true" />}
+    </button>
+    <output>{value}</output>
+    <button type="button" aria-label={`${name} 수량 늘리기`} disabled={value >= maximum} onClick={() => change(value + 1)}><Plus aria-hidden="true" /></button>
+  </span>;
 }
 
-function ItemDialog({ item, remaining, close, add, restoreFocus }: {
-  item: PostpayOrderCatalogItem; remaining: number; close: () => void; add: (line: CartLine) => void; restoreFocus: (event: Event) => void;
-}) {
+function Chip({ type, name, checked, disabled, onChange, children }: { type: "radio" | "checkbox"; name: string; checked: boolean; disabled?: boolean; onChange: (checked: boolean) => void; children: React.ReactNode }) {
+  return <label className="am-pos-chip" data-checked={checked || undefined} data-disabled={disabled || undefined}>
+    <input type={type} name={name} className="sr-only" checked={checked} disabled={disabled} onChange={event => onChange(event.target.checked)} />
+    {children}
+  </label>;
+}
+
+/** 옵션 카드 (OpsSubC4 13): rises over the menu buttons; 필수 / 선택 · 최대 n개, added price, quantity, 담기. */
+function OptionSheet({ item, remaining, close, add }: { item: PostpayOrderCatalogItem; remaining: number; close: () => void; add: (line: CartLine) => void }) {
   const [quantity, setQuantity] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
   const [productOption, setProductOption] = useState("");
@@ -56,143 +56,118 @@ function ItemDialog({ item, remaining, close, add, restoreFocus }: {
   const trimmed = request.trim();
   const valid = groupsValid && Boolean(picked) && isOrderCustomizationValid(config, productOption || null, trimmed || null);
 
-  function replaceGroup(groupIds: string[], current: string) {
+  function pickSingle(groupIds: string[], current: string) {
     const newPriceColumn = item.optionGroups.flatMap(group => group.values).find(value => value.id === current)?.priceColumnId;
-    if (item.customization?.priceColumnIds && newPriceColumn && newPriceColumn !== priceColumn) {
-      setProductOption("");
-      setRequest("");
-    }
+    if (item.customization?.priceColumnIds && newPriceColumn && newPriceColumn !== priceColumn) { setProductOption(""); setRequest(""); }
     setSelected(previous => [...previous.filter(id => !groupIds.includes(id)), ...(current ? [current] : [])]);
   }
 
-  return (
-    <Dialog open onOpenChange={open => { if (!open) close(); }}>
-      <DialogContent scrollable className="print:hidden" aria-describedby={undefined} onCloseAutoFocus={restoreFocus}>
-        <DialogHeader reserveCloseButton>
-          <DialogTitle>{item.name}</DialogTitle>
-          <p className="type-body-sm">{won(item.price)}</p>
-        </DialogHeader>
-        <form className="site-stack-block" onSubmit={event => {
-          event.preventDefault();
-          if (!valid || remaining < quantity) return;
-          add({
-            id: crypto.randomUUID(), name: item.name, unitPrice,
-            labels: [...chosen.map(option => option.name), ...(picked?.lines ?? []).map(line => line.choice + (line.price > 0 ? ` (+${won(line.price)})` : "")), `${productOption}${trimmed ? `${productOption ? " " : ""}(${trimmed})` : ""}`].filter(Boolean),
-            input: {
-              ...(item.id.startsWith("course:") ? { menuCategoryId: item.id.slice(7) } : { menuItemId: item.id }),
-              quantity, optionValueIds: selected, productOption: productOption || null, lineRequest: trimmed || null,
-              ...(applicableChoiceIds.length ? { optionChoiceIds: applicableChoiceIds } : {}),
-            },
-          });
-        }}>
-          {item.optionGroups.map(group => {
-            const chosenIds = group.values.filter(value => selected.includes(value.id)).map(value => value.id);
-            const optional = !group.isRequired || group.minSelections === 0;
-            const title = group.name + (optional ? " (선택)" : " (필수)");
-            const options = group.values.map(value => ({
-              id: value.id, name: value.name, delta: value.priceDelta,
-            }));
-            return group.maxSelections === 1 ? (
-              <div key={group.id} className="site-field-stack">
-                <p id={group.id} className="type-label">{title}</p>
-                <RadioGroup aria-labelledby={group.id} value={chosenIds[0] ?? "none"}
-                  onValueChange={value => replaceGroup(options.map(option => option.id), value === "none" ? "" : value)}>
-                  {optional && <label className="site-action-row type-body-sm"><RadioGroupItem value="none" /> 선택 안 함</label>}
-                  {options.map(value => <label key={value.id} className="site-action-row type-body-sm">
-                    <RadioGroupItem value={value.id} /> {value.name}{value.delta !== 0 && ` (${value.delta > 0 ? "+" : ""}${won(value.delta)})`}
-                  </label>)}
-                </RadioGroup>
-              </div>
-            ) : (
-              <fieldset key={group.id} className="site-field-stack min-w-0">
-                <legend className="type-label">{title}</legend>
-                {options.map(value => <label key={value.id} className="site-action-row type-body-sm">
-                  <Checkbox checked={selected.includes(value.id)} disabled={!selected.includes(value.id) && chosenIds.length >= group.maxSelections}
-                    onCheckedChange={checked => setSelected(previous => checked === true ? [...previous, value.id] : previous.filter(id => id !== value.id))} />
-                  {value.name}{value.delta !== 0 && ` (${value.delta > 0 ? "+" : ""}${won(value.delta)})`}
-                </label>)}
-              </fieldset>
-            );
-          })}
-          {choiceGroups.map(group => {
-            const groupChoiceIds = group.choices.map(choice => choice.id);
-            const chosenIds = applicableChoiceIds.filter(id => groupChoiceIds.includes(id));
-            const title = group.name + (group.required ? " (필수)" : " (선택)");
-            return group.max === 1 ? (
-              <div key={group.id} className="site-field-stack">
-                <p id={fieldId + group.id} className="type-label">{title}</p>
-                <RadioGroup aria-labelledby={fieldId + group.id} value={chosenIds[0] ?? "none"}
-                  onValueChange={value => setChoiceIds(previous => [...previous.filter(id => !groupChoiceIds.includes(id)), ...(value === "none" ? [] : [value])])}>
-                  {!group.required && <label className="site-action-row type-body-sm"><RadioGroupItem value="none" /> 선택 안 함</label>}
-                  {group.choices.map(choice => <label key={choice.id} className="site-action-row type-body-sm">
-                    <RadioGroupItem value={choice.id} /> {choice.name}{choice.price > 0 && ` (+${won(choice.price)})`}
-                  </label>)}
-                </RadioGroup>
-              </div>
-            ) : (
-              <fieldset key={group.id} className="site-field-stack min-w-0">
-                <legend className="type-label">{title} · 최대 {group.max}개</legend>
-                {group.choices.map(choice => <label key={choice.id} className="site-action-row type-body-sm">
-                  <Checkbox checked={chosenIds.includes(choice.id)} disabled={!chosenIds.includes(choice.id) && chosenIds.length >= group.max}
-                    onCheckedChange={checked => setChoiceIds(previous => checked === true ? [...previous, choice.id] : previous.filter(id => id !== choice.id))} />
-                  {choice.name}{choice.price > 0 && ` (+${won(choice.price)})`}
-                </label>)}
-              </fieldset>
-            );
-          })}
-          {config.choices.length > 0 && (
-            <div className="site-field-stack">
-              <p id={fieldId + "-option"} className="type-label">{config.title || "상품 옵션"}{(!config.allowRequest || config.priceColumnIds) && " (필수)"}</p>
-              <RadioGroup aria-labelledby={fieldId + "-option"} value={String(config.choices.indexOf(productOption))}
-                onValueChange={value => setProductOption(config.choices[Number(value)] ?? "")}>
-                {config.allowRequest && !config.priceColumnIds && <label className="site-action-row type-body-sm"><RadioGroupItem value="-1" /> 선택 안 함</label>}
-                {config.choices.map((choice, index) => <label key={choice} className="site-action-row type-body-sm">
-                  <RadioGroupItem value={String(index)} /> {choice}
-                </label>)}
-              </RadioGroup>
-            </div>
-          )}
-          {config.allowRequest && (
-            <div className="site-field-stack">
-              <label htmlFor={fieldId + "-request"} className="type-label">{item.id.startsWith("course:") ? "코스 요청사항" : "상품 옵션 직접 입력"}</label>
-              <Input id={fieldId + "-request"} value={request} maxLength={ORDER_LINE_REQUEST_LIMIT} onChange={event => setRequest(event.target.value)} />
-            </div>
-          )}
-          <div className="site-content-divider" />
-          <div className="site-action-row" data-distribution="between">
-            <span className="type-label">수량</span>
-            <Quantity name={item.name} value={quantity} maximum={Math.min(POSTPAY_ORDER_MAX_LINE_UNITS, remaining)} change={setQuantity} />
+  return <form className="am-pos-sheet" aria-label={`${item.name} 옵션`} onSubmit={event => {
+    event.preventDefault();
+    if (!valid || remaining < quantity) return;
+    add({
+      id: crypto.randomUUID(), itemId: item.id, name: item.name, unitPrice,
+      labels: [...chosen.map(option => option.name), ...(picked?.lines ?? []).map(line => line.choice), `${productOption}${trimmed ? `${productOption ? " " : ""}(${trimmed})` : ""}`].filter(Boolean),
+      input: {
+        ...(item.id.startsWith("course:") ? { menuCategoryId: item.id.slice(7) } : { menuItemId: item.id }),
+        quantity, optionValueIds: selected, productOption: productOption || null, lineRequest: trimmed || null,
+        ...(applicableChoiceIds.length ? { optionChoiceIds: applicableChoiceIds } : {}),
+      },
+    });
+  }}>
+    <div className="am-pos-sheet-head"><b>{item.name}</b><span>{won(item.price)}</span><span className="am-ops-muted">고르면 오른쪽에 담겨요</span></div>
+    <div className="am-pos-sheet-body">
+      {item.optionGroups.map(group => {
+        const ids = group.values.map(value => value.id);
+        const chosenIds = ids.filter(id => selected.includes(id));
+        const single = group.maxSelections === 1;
+        const optional = !group.isRequired || group.minSelections === 0;
+        return <fieldset key={group.id} className="am-pos-group">
+          <legend>{group.name} <span>{optional ? (single ? "선택" : `선택 · 최대 ${group.maxSelections}개`) : single ? "1개 선택" : `최대 ${group.maxSelections}개`}</span></legend>
+          <div>{group.values.map(value => <Chip key={value.id} type={single ? "radio" : "checkbox"} name={fieldId + group.id} checked={selected.includes(value.id)}
+            disabled={!single && !selected.includes(value.id) && chosenIds.length >= group.maxSelections}
+            onChange={checked => single ? pickSingle(ids, checked ? value.id : "") : setSelected(previous => checked ? [...previous, value.id] : previous.filter(id => id !== value.id))}>
+            {value.name}{value.priceDelta ? <small>{plus(value.priceDelta)}</small> : null}
+          </Chip>)}
+            {single && optional && chosenIds.length ? <button type="button" className="am-pos-clear" onClick={() => pickSingle(ids, "")}>선택 안 함</button> : null}
           </div>
-          <Button type="submit" disabled={!valid || remaining < quantity} buttonWidth="full">담기 · {won(unitPrice * quantity)}</Button>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
+        </fieldset>;
+      })}
+      {choiceGroups.map(group => {
+        const ids = group.choices.map(choice => choice.id);
+        const chosenIds = applicableChoiceIds.filter(id => ids.includes(id));
+        const single = group.max === 1;
+        return <fieldset key={group.id} className="am-pos-group">
+          <legend>{group.name} <span>{group.required ? (single ? "1개 선택" : `최대 ${group.max}개`) : `선택 · 최대 ${group.max}개`}</span></legend>
+          <div>{group.choices.map(choice => <Chip key={choice.id} type={single ? "radio" : "checkbox"} name={fieldId + group.id} checked={chosenIds.includes(choice.id)}
+            disabled={!single && !chosenIds.includes(choice.id) && chosenIds.length >= group.max}
+            onChange={checked => setChoiceIds(previous => single
+              ? [...previous.filter(id => !ids.includes(id)), ...(checked ? [choice.id] : [])]
+              : checked ? [...previous, choice.id] : previous.filter(id => id !== choice.id))}>
+            {choice.name}{choice.price > 0 ? <small>{plus(choice.price)}</small> : null}
+          </Chip>)}
+            {single && !group.required && chosenIds.length ? <button type="button" className="am-pos-clear" onClick={() => setChoiceIds(previous => previous.filter(id => !ids.includes(id)))}>선택 안 함</button> : null}
+          </div>
+        </fieldset>;
+      })}
+      {config.choices.length > 0 && <fieldset className="am-pos-group">
+        <legend>{config.title || "상품 옵션"} <span>{!config.allowRequest || config.priceColumnIds ? "1개 선택" : "선택"}</span></legend>
+        <div>{config.choices.map(choice => <Chip key={choice} type="radio" name={fieldId + "-option"} checked={productOption === choice} onChange={checked => setProductOption(checked ? choice : "")}>{choice}</Chip>)}</div>
+      </fieldset>}
+      {config.allowRequest && <label className="am-pos-field">
+        <span>{item.id.startsWith("course:") ? "코스 요청사항" : "상품 옵션 직접 입력"}</span>
+        <input className="am-input" value={request} maxLength={ORDER_LINE_REQUEST_LIMIT} onChange={event => setRequest(event.target.value)} />
+      </label>}
+    </div>
+    <div className="am-pos-sheet-foot">
+      <Stepper name={item.name} value={quantity} maximum={Math.min(POSTPAY_ORDER_MAX_LINE_UNITS, remaining)} change={setQuantity} />
+      <button type="button" className={amButtonClass({ variant: "outline" })} onClick={close}>닫기</button>
+      <button type="submit" className={amButtonClass({ variant: "primary" })} disabled={!valid || remaining < quantity}>담기 · {won(unitPrice * quantity)}</button>
+    </div>
+  </form>;
 }
 
-export default function ManualOrderDialog({ actions, point, close, onSuccess, onCloseAutoFocus }: {
+/**
+ * 주문 받기, store-operations renewal C (OpsSubC4 13): a POS-style two-column popup. Left: table select, category
+ * buttons, name search and big menu buttons (count in a black circle, 품절 dimmed); a menu with options opens the
+ * option card, a plain menu goes straight into the cart. Right: the cart with − +, phone number, 결제 방식
+ * (나중에 결제 / 지금 받음) and "{table}에 주문 넣기". Staff orders skip 접수 and go to the kitchen's 조리 전. Menu,
+ * option and price checks and the 20-line / 50-unit limits are unchanged (server RPC).
+ */
+export default function ManualOrderDialog({ actions, points, initialPointId, canPayNow = false, close, onSuccess, onCloseAutoFocus }: {
   actions: ManualOrderActions;
-  point: Point;
+  points: Point[];
+  initialPointId?: string;
+  canPayNow?: boolean;
   close: () => void;
-  onSuccess: (orderId: string) => void;
+  onSuccess: (result: { orderId: string; label: string; paid: boolean; paymentError?: string }) => void;
   onCloseAutoFocus: (event: Event) => void;
 }) {
   const [catalog, setCatalog] = useState<ManualOrderCategory[]>();
+  const [category, setCategory] = useState("");
+  const [query, setQuery] = useState("");
+  const [pointId, setPointId] = useState(initialPointId ?? "");
   const [activeItem, setActiveItem] = useState<PostpayOrderCatalogItem>();
   const [lines, setLines] = useState<CartLine[]>([]);
-  const [notificationPhone, setNotificationPhone] = useState("");
-  const [confirming, setConfirming] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [pay, setPay] = useState<Pay>("later");
   const [error, setError] = useState("");
   const [phoneError, setPhoneError] = useState("");
   const [catalogVersion, reloadCatalog] = useState(0);
   const [catalogStale, setCatalogStale] = useState(false);
   const [pending, startTransition] = useTransition();
   const requestId = useRef("");
-  const itemTrigger = useRef<HTMLButtonElement>(null);
-  const submitTrigger = useRef<HTMLButtonElement>(null);
-  const phoneId = useId();
+  const id = useId();
+  const point = points.find(candidate => candidate.id === pointId);
   const total = lines.reduce((sum, line) => sum + line.unitPrice * line.input.quantity, 0);
-  const remaining = POSTPAY_ORDER_MAX_TOTAL_UNITS - lines.reduce((sum, line) => sum + line.input.quantity, 0);
+  const units = lines.reduce((sum, line) => sum + line.input.quantity, 0);
+  const remaining = POSTPAY_ORDER_MAX_TOTAL_UNITS - units;
+  const full = lines.length >= POSTPAY_ORDER_MAX_LINES || remaining < 1;
+  const counts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const line of lines) map.set(line.itemId, (map.get(line.itemId) ?? 0) + line.input.quantity);
+    return map;
+  }, [lines]);
 
   const load = actions.load;
   useEffect(() => {
@@ -200,136 +175,131 @@ export default function ManualOrderDialog({ actions, point, close, onSuccess, on
     void load().then(result => {
       if (!active) return;
       if ("error" in result) setError(result.error);
-      else setCatalog(result.catalog);
+      else { setCatalog(result.catalog); setCategory(old => old || result.catalog[0]?.id || ""); }
     }).catch(() => { if (active) setError("메뉴 목록을 불러오지 못했습니다."); });
     return () => { active = false; };
   }, [load, catalogVersion]);
 
-  function changeLines(next: CartLine[]) {
-    requestId.current = "";
-    setLines(next);
-  }
-
+  function changeLines(next: CartLine[]) { requestId.current = ""; setLines(next); }
   function refreshCatalog() {
-    changeLines([]);
-    setCatalog(undefined);
-    setCatalogStale(false);
-    setError("");
+    changeLines([]); setCatalog(undefined); setCatalogStale(false); setError(""); setActiveItem(undefined);
     reloadCatalog(version => version + 1);
   }
-
+  function pressItem(item: PostpayOrderCatalogItem) {
+    if (manualItemNeedsOptions(item)) { setActiveItem(item); return; }
+    setActiveItem(undefined);
+    // A plain menu: one more of the same line, or a new line.
+    const same = lines.find(line => line.itemId === item.id && !line.labels.length);
+    if (same) {
+      if (same.input.quantity < POSTPAY_ORDER_MAX_LINE_UNITS) changeLines(lines.map(line => line === same ? { ...line, input: { ...line.input, quantity: line.input.quantity + 1 } } : line));
+      return;
+    }
+    changeLines([...lines, {
+      id: crypto.randomUUID(), itemId: item.id, name: item.name, unitPrice: item.price, labels: [],
+      input: { ...(item.id.startsWith("course:") ? { menuCategoryId: item.id.slice(7) } : { menuItemId: item.id }), quantity: 1, optionValueIds: [], productOption: null, lineRequest: null },
+    }]);
+  }
   function submit() {
+    if (!point) { setError("주문을 넣을 테이블을 골라 주세요."); return; }
+    try { normalizeOrderPhone(phone.trim()); } catch { setPhoneError("휴대폰 번호를 확인해 주세요."); return; }
     setError("");
     requestId.current ||= crypto.randomUUID();
-    const clientRequestId = requestId.current;
+    const clientRequestId = requestId.current, label = point.label;
     startTransition(async () => {
       try {
-        const result = await actions.submit({ tableId: point.id, clientRequestId, lines: lines.map(line => line.input), notificationPhone, expectedTotal: total });
-        if ("error" in result) {
-          setError(result.error);
-          setCatalogStale(Boolean(result.refreshCatalog));
-        } else {
-          onSuccess(result.orderId);
-        }
+        const result = await actions.submit({ tableId: point.id, clientRequestId, lines: lines.map(line => line.input), notificationPhone: phone, expectedTotal: total, payNow: pay === "later" ? null : pay });
+        if ("error" in result) { setError(result.error); setCatalogStale(Boolean(result.refreshCatalog)); }
+        else onSuccess({ orderId: result.orderId, label, paid: Boolean(result.paid), paymentError: result.paymentError });
       } catch {
         setError("주문 저장 결과를 확인하지 못했습니다. 같은 내용으로 다시 시도해 주세요.");
       }
     });
   }
 
-  return (
-    <Dialog open onOpenChange={open => { if (!open && !pending) close(); }}>
-      <DialogContent scrollable data-manual-order className="print:hidden" aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}
-        onEscapeKeyDown={event => { if (pending) event.preventDefault(); }}
-        onInteractOutside={event => { if (pending) event.preventDefault(); }}>
-        <DialogHeader reserveCloseButton><DialogTitle>수동 주문 추가 · {point.label}</DialogTitle></DialogHeader>
-        <div className="site-stack-group" aria-busy={pending}>
-          {catalog === undefined && !error && <p className="type-body-sm site-copy-muted" role="status">메뉴를 불러오는 중입니다.</p>}
-          {catalog?.length === 0 && <p className="type-body-sm site-copy-muted" role="status">현재 주문 가능한 메뉴가 없습니다.</p>}
-          {catalog && catalog.length > 0 && <Accordion type="single" collapsible defaultValue={catalog[0].id} aria-label="메뉴 카테고리">
-            {catalog.map(category => <AccordionItem key={category.id} value={category.id}>
-              <AccordionTrigger><span className="type-label">{category.name}</span></AccordionTrigger>
-              <AccordionContent>
-                <ul className="site-stack-detail">
-                  {category.items.map(item => <li key={item.id} className="site-action-row" data-distribution="between">
-                    <span className="type-body-sm break-words min-w-0">{item.name}</span>
-                    <Button size="icon" iconSize="compact" variant="ghost" type="button" aria-label={`${item.name} 담기 옵션`}
-                      disabled={pending || catalogStale || lines.length >= POSTPAY_ORDER_MAX_LINES || remaining < 1}
-                      onClick={event => { itemTrigger.current = event.currentTarget; setActiveItem(item); }}>
-                      <ShoppingCart aria-hidden />
-                    </Button>
-                  </li>)}
-                </ul>
-              </AccordionContent>
-            </AccordionItem>)}
-          </Accordion>}
+  const needle = query.trim().toLowerCase();
+  const shown = catalog ? (needle
+    ? catalog.map(group => ({ ...group, items: group.items.filter(item => item.name.toLowerCase().includes(needle)), soldOut: group.soldOut?.filter(item => item.name.toLowerCase().includes(needle)) }))
+    : catalog.filter(group => group.id === category)) : [];
+  const shownItems = shown.flatMap(group => group.items);
+  const shownSoldOut = shown.flatMap(group => group.soldOut ?? []);
 
-          <section className="site-stack-block">
-            <h3 className="type-label">담긴 내역</h3>
-            {!lines.length && <p className="type-body-sm site-copy-muted">담긴 메뉴가 없습니다.</p>}
-            <ul className="site-stack-copy">
-              {lines.map(line => <li key={line.id} className="site-action-row" data-distribution="between">
-                <div className="site-stack-detail min-w-0 break-words">
-                  <span className="type-body-sm">{line.name}</span>
-                  {line.labels.length > 0 && <span className="type-caption site-copy-muted">{line.labels.join(" · ")}</span>}
-                </div>
-                <div className="site-action-row">
-                  <Quantity name={line.name} value={line.input.quantity}
-                    maximum={pending ? line.input.quantity : Math.min(POSTPAY_ORDER_MAX_LINE_UNITS, line.input.quantity + remaining)}
-                    change={quantity => { if (!pending) changeLines(lines.map(row => row.id === line.id ? { ...row, input: { ...row.input, quantity } } : row)); }} />
-                  <span className="type-label tabular-nums">{won(line.unitPrice * line.input.quantity)}</span>
-                  <Button size="icon" iconSize="compact" variant="ghost" type="button" disabled={pending} aria-label={`${line.name} 삭제`}
-                    onClick={() => changeLines(lines.filter(row => row.id !== line.id))}><Trash2 aria-hidden /></Button>
-                </div>
-              </li>)}
-            </ul>
-            {(lines.length >= POSTPAY_ORDER_MAX_LINES || remaining < 1) && <p className="type-caption site-copy-muted">한 주문에 최대 20개 항목과 총 50개 수량을 담을 수 있습니다.</p>}
-            <div className="site-content-divider" />
-            <dl className="site-stack-copy">
-              <div className="site-action-row type-label" data-distribution="between"><dt>최종 주문 금액</dt><dd className="tabular-nums">{won(total)}</dd></div>
-              <div className="site-action-row type-body-sm" data-distribution="between"><dt>결제방식</dt><dd>후불결제</dd></div>
-            </dl>
-            <div className="site-field-stack">
-              <label className="type-label" htmlFor={phoneId}>휴대폰 번호 (선택)</label>
-              <Input id={phoneId} type="tel" maxLength={30} disabled={pending} value={notificationPhone}
-                aria-invalid={Boolean(phoneError)} aria-describedby={phoneError ? phoneId + "-error" : undefined}
-                onChange={event => { setNotificationPhone(event.target.value); setPhoneError(""); requestId.current = ""; }} />
-              {phoneError && <FieldMessage id={phoneId + "-error"} role="alert">{phoneError}</FieldMessage>}
-            </div>
-            {error && <FieldMessage role="alert">{error}</FieldMessage>}
-            {(catalogStale || (!catalog && error)) && (
-              <div className="site-action-row">
-                <Button variant="outline" onClick={refreshCatalog}>{catalogStale ? "담긴 내역 비우고 메뉴 다시 불러오기" : "메뉴 다시 불러오기"}</Button>
-              </div>
-            )}
-            <div className="site-action-row" data-distribution="end">
-              <Button type="button" variant="outline" disabled={pending} onClick={close}>취소</Button>
-              <Button ref={submitTrigger} type="button" disabled={!lines.length || pending || catalogStale} onClick={() => {
-                try { normalizeOrderPhone(notificationPhone.trim()); }
-                catch { setPhoneError("휴대폰 번호를 확인해 주세요."); return; }
-                setConfirming(true);
-              }}>{pending ? "등록 중…" : "주문 추가"}</Button>
-            </div>
-          </section>
+  return <AmDialog open onOpenChange={open => { if (!open && !pending) close(); }} title="주문 받기" size="pos" surface="ops" busy={pending} onCloseAutoFocus={onCloseAutoFocus}
+    subtitle="접수 없이 바로 주방 ‘조리 전’에 들어가요">
+    <div className="am-pos" data-manual-order aria-busy={pending}>
+      <section className="am-pos-menu" aria-label="메뉴 고르기">
+        <div className="am-pos-top">
+          <label className="am-pos-table">
+            <span>테이블</span>
+            <select className="am-select" value={pointId} disabled={pending} onChange={event => { setPointId(event.target.value); setError(""); }}>
+              {!pointId ? <option value="">테이블 고르기</option> : null}
+              {points.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.label}</option>)}
+            </select>
+          </label>
+          <label className="am-pos-search">
+            <Search aria-hidden="true" />
+            <span className="sr-only">메뉴 이름으로 찾기</span>
+            <input type="search" className="am-input" placeholder="메뉴 이름" value={query} onChange={event => setQuery(event.target.value)} />
+          </label>
         </div>
+        {catalog && catalog.length > 1 && !needle ? <div className="am-pos-cats" role="group" aria-label="카테고리">
+          {catalog.map(group => <button key={group.id} type="button" aria-pressed={group.id === category} onClick={() => { setCategory(group.id); setActiveItem(undefined); }}>{group.name}</button>)}
+        </div> : null}
+        <div className="am-pos-grid-wrap">
+          {catalog === undefined && !error ? <p className="am-ops-muted" role="status">메뉴를 불러오는 중이에요.</p> : null}
+          {catalog?.length === 0 ? <p className="am-ops-muted" role="status">지금 주문할 수 있는 메뉴가 없어요.</p> : null}
+          {catalog && needle && !shownItems.length && !shownSoldOut.length ? <p className="am-ops-muted" role="status">‘{query.trim()}’ 메뉴가 없어요.</p> : null}
+          <div className="am-pos-grid">
+            {shownItems.map(item => {
+              const count = counts.get(item.id) ?? 0;
+              return <button key={item.id} type="button" className="am-pos-item" data-active={activeItem?.id === item.id || undefined}
+                aria-label={`${item.name} ${won(item.price)}${count ? `, ${count}개 담김` : ""}`}
+                disabled={pending || catalogStale || full} onClick={() => pressItem(item)}>
+                <b>{item.name}</b><span>{won(item.price)}</span>
+                {count ? <i aria-hidden="true">{count}</i> : null}
+              </button>;
+            })}
+            {shownSoldOut.map(item => <button key={item.id} type="button" className="am-pos-item" data-soldout disabled aria-label={`${item.name} 품절`}>
+              <b>{item.name}</b><span>품절</span>
+            </button>)}
+          </div>
+        </div>
+        {activeItem ? <OptionSheet key={activeItem.id} item={activeItem} remaining={remaining} close={() => setActiveItem(undefined)}
+          add={line => { changeLines([...lines, line]); setActiveItem(undefined); }} /> : null}
+      </section>
 
-        {activeItem && <ItemDialog key={activeItem.id} item={activeItem} remaining={remaining} close={() => setActiveItem(undefined)}
-          restoreFocus={event => { event.preventDefault(); if (!itemTrigger.current?.disabled) itemTrigger.current?.focus(); else submitTrigger.current?.focus(); }}
-          add={line => { changeLines([...lines, line]); setActiveItem(undefined); }} />}
-
-        <AlertDialog open={confirming} onOpenChange={setConfirming}>
-          <AlertDialogContent onCloseAutoFocus={event => { event.preventDefault(); submitTrigger.current?.focus(); }}>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{point.label}에 주문을 추가할까요?</AlertDialogTitle>
-              <AlertDialogDescription>고객이 요청한 메뉴·옵션·수량을 다시 확인해 주세요. 후불 {won(total)}으로 등록됩니다.</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>다시 확인</AlertDialogCancel>
-              <Button onClick={() => { setConfirming(false); submit(); }}>후불 주문 등록</Button>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </DialogContent>
-    </Dialog>
-  );
+      <section className="am-pos-cart" aria-label="담긴 메뉴">
+        <div className="am-pos-cart-head"><b>담긴 메뉴</b><span className="am-ops-muted">{lines.length}개 · {units}개</span></div>
+        <ul className="am-pos-lines">
+          {!lines.length ? <li className="am-pos-empty am-ops-muted">메뉴를 누르면 여기에 담겨요</li> : null}
+          {lines.map(line => <li key={line.id}>
+            <div><b>{line.name}</b>{line.labels.length ? <span>{line.labels.join(" · ")}</span> : null}</div>
+            <Stepper name={line.name} value={line.input.quantity} removable
+              maximum={pending ? line.input.quantity : Math.min(POSTPAY_ORDER_MAX_LINE_UNITS, line.input.quantity + remaining)}
+              change={quantity => { if (pending) return; changeLines(quantity < 1 ? lines.filter(row => row.id !== line.id) : lines.map(row => row.id === line.id ? { ...row, input: { ...row.input, quantity } } : row)); }} />
+            <strong>{won(line.unitPrice * line.input.quantity)}</strong>
+          </li>)}
+        </ul>
+        {full ? <p className="am-ops-muted am-pos-note">한 주문에 최대 20개 항목, 모두 50개까지 담을 수 있어요.</p> : null}
+        <label className="am-pos-field">
+          <span>휴대폰 번호 <small>(선택)</small></span>
+          <input id={id + "-phone"} type="tel" className="am-input" maxLength={30} disabled={pending} value={phone} placeholder="010-0000-0000"
+            aria-invalid={Boolean(phoneError)} aria-describedby={id + "-phone-note"}
+            onChange={event => { setPhone(event.target.value); setPhoneError(""); requestId.current = ""; }} />
+          <small id={id + "-phone-note"} className={phoneError ? "am-pos-error" : "am-ops-muted"} role={phoneError ? "alert" : undefined}>
+            {phoneError || "번호를 남기면 ‘조리 완료’ 알림톡을 보낼 수 있어요."}
+          </small>
+        </label>
+        <div className="am-pos-pay" role="radiogroup" aria-label="결제 방식">
+          {([["later", "나중에 결제"], ...(canPayNow ? [["manual_cash", "지금 받음 · 현금"], ["manual_card", "지금 받음 · 카드"]] as const : [])] as Array<[Pay, string]>).map(([value, label]) =>
+            <button key={value} type="button" role="radio" aria-checked={pay === value} disabled={pending} onClick={() => setPay(value)}>{label}</button>)}
+        </div>
+        {error ? <p className="am-pos-error" role="alert">{error}</p> : null}
+        {catalogStale || (!catalog && error) ? <button type="button" className={amButtonClass({ variant: "outline" })} onClick={refreshCatalog}>{catalogStale ? "담긴 메뉴 비우고 메뉴 다시 불러오기" : "메뉴 다시 불러오기"}</button> : null}
+        <div className="am-pos-total"><span>합계</span><strong>{won(total)}</strong></div>
+        <button type="button" className={amButtonClass({ variant: "primary" })} data-pos-submit disabled={!lines.length || pending || catalogStale || !point} onClick={submit}>
+          {pending ? "주문 넣는 중…" : point ? `${point.label}에 주문 넣기` : "테이블을 골라 주세요"}
+        </button>
+      </section>
+    </div>
+  </AmDialog>;
 }

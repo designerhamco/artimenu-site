@@ -1,3 +1,4 @@
+import type { ImportantTableMark } from "@/lib/important-table";
 export const KITCHEN_ACTIVE_STATUSES = ["received", "accepted", "cooking", "ready"] as const;
 export const KITCHEN_ORDER_STATUSES = [...KITCHEN_ACTIVE_STATUSES, "served"] as const;
 type KitchenStatus = (typeof KITCHEN_ORDER_STATUSES)[number];
@@ -28,6 +29,8 @@ export type KitchenOrder = {
   totalAmount: number;
   paymentStatus: string;
   tableLabel: string;
+  /** 중요 테이블 (renewal C): ★ + memo, shown above 요청사항 on the ticket. */
+  important?: ImportantTableMark | null;
   status: KitchenStatus;
   createdAt: string;
   requestText: string | null;

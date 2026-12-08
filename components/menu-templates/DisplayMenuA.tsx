@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import KoreanFontAssets from "@/components/menu-templates/shared/KoreanFontAssets";
 import MenuLanguageSwitcher from "@/components/menu-templates/shared/MenuLanguageSwitcher";
+import MenuFullscreenButton from "@/components/menu-templates/shared/MenuFullscreenButton";
 import {
   canShowDisplayMenuOptionTimeSale,
   canShowDisplayMenuTimeSale,
@@ -1753,10 +1754,11 @@ export default function DisplayMenuA(props: PublicMenuTemplateProps) {
         )}
         <div
           data-display-bottom-controls=""
-          className={`absolute bottom-5 right-5 z-30 transition-opacity duration-300 ${
+          className={`absolute bottom-5 right-5 z-30 flex items-center gap-2 transition-opacity duration-300 ${
             displayControls.visible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
           }`}
         >
+          <MenuFullscreenButton variant="viewer" />
           <MenuLanguageSwitcher
             currentLocale={props.locale}
             enabledLocales={props.enabledLocales}
