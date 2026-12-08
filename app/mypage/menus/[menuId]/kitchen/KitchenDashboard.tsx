@@ -14,7 +14,8 @@ import {
   KITCHEN_STAGE_ACTIONS, KITCHEN_STAGE_LABELS, KITCHEN_STAGES,
   type KitchenMutation, type KitchenOrder, type KitchenStage, type KitchenStageAction,
 } from "@/lib/kitchen-order";
-import { mutateKitchenOrderAction } from "./actions";
+import { cancelKitchenOrderAction, mutateKitchenOrderAction } from "./actions";
+import KitchenCancelDialog from "./KitchenCancelDialog";
 import OrderCookingFlag from "@/components/mypage/OrderCookingFlag";
 import KitchenMenuFilter from "./KitchenMenuFilter";
 import KitchenOrderCard, { kitchenActionVariants, type KitchenOrderControls } from "./KitchenOrderCard";
@@ -60,9 +61,12 @@ function KitchenProgress({ orders, menuFilter, close }: { orders: KitchenOrder[]
 }
 
 export default function KitchenDashboard({
-  menuSiteId, menuSiteName, orders, rooms = [], roomIdByTable = {}, canManage, receptionControl,
-  mutateAction = mutateKitchenOrderAction,
+  menuSiteId, menuSiteName, orders, rooms = [], roomIdByTable = {}, canManage, canCancel = false, receptionControl,
+  mutateAction = mutateKitchenOrderAction, cancelAction = cancelKitchenOrderAction,
 }: {
+  /** 주방에서 조리 전 취소 (결제·주문 취소 permission). */
+  canCancel?: boolean;
+  cancelAction?: typeof cancelKitchenOrderAction;
   menuSiteId: string;
   menuSiteName: string;
   orders: KitchenOrder[];
@@ -87,6 +91,8 @@ export default function KitchenDashboard({
   const [draggedId, setDraggedId] = useState<string>();
   const [dropTarget, setDropTarget] = useState<KitchenStage>();
   const [returnIds, setReturnIds] = useState<string[]>([]);
+  const [cancelId, setCancelId] = useState<string>();
+  const [cancelError, setCancelError] = useState<string>();
   const [printing, setPrinting] = useState<KitchenOrder[]>([]);
   const [now, setNow] = useState<number | null>(null);
   const [error, setError] = useState<string>();
@@ -174,7 +180,25 @@ export default function KitchenDashboard({
       selected: selection.includes(order.id), select: checked => selectOrders([order.id], checked),
       check: (itemId, checked) => submit({ menuSiteId, orderIds: [order.id], action: "check", itemId, checked }),
       move: action => move([order.id], action),
+      cancel: canCancel && order.paymentStatus === "unpaid" && (order.status === "received" || order.status === "accepted")
+        ? () => { setCancelError(undefined); setCancelId(order.id); } : undefined,
     };
+  }
+
+  function cancelOrder(reason: string) {
+    const orderId = cancelId;
+    if (!orderId || pending) return;
+    setCancelError(undefined);
+    startTransition(async () => {
+      try {
+        const result = await cancelAction({ menuSiteId, orderId, reason });
+        if (result.error) { setCancelError(result.error); router.refresh(); return; }
+        setSelection(current => current.filter(id => id !== orderId));
+        setCancelId(undefined);
+      } catch {
+        setCancelError("주문을 취소하지 못했습니다. 다시 시도해 주세요.");
+      }
+    });
   }
 
   const dragged = visibleOrders.find(order => order.id === draggedId);
@@ -336,6 +360,8 @@ export default function KitchenDashboard({
         </div>
         </AmRoomTabs>
       </div>
+      <KitchenCancelDialog key={cancelId ?? "none"} order={orders.find(order => order.id === cancelId)} busy={pending} error={cancelError}
+        onClose={() => { if (!pending) setCancelId(undefined); }} onConfirm={cancelOrder} />
       <AlertDialog open={returnIds.length > 0} onOpenChange={open => { if (!open) setReturnIds([]); }}>
         <AlertDialogContent>
           <AlertDialogHeader>

@@ -8,6 +8,34 @@ import type { OrderManagementActionState } from "@/app/mypage/menus/[menuId]/ord
 import type { OrderAlimtalkAction } from "@/lib/order-ready-alimtalk";
 import { FLOOR_RECT_SIZE } from "@/lib/menu-floor-plan";
 import { demoAlimtalk, getOrders, points, readDemo } from "./state";
+import type { ManualOrderCategory, ManualOrderSubmission } from "@/lib/manual-order";
+
+const demoCatalog: ManualOrderCategory[] = [
+  { id: "drink", name: "커피 · 음료", items: [
+    { id: "americano", name: "아메리카노", price: 4500, optionGroups: [{ id: "temp", name: "온도", isRequired: true, minSelections: 1, maxSelections: 1, values: [{ id: "hot", name: "HOT", priceDelta: 0 }, { id: "ice", name: "ICE", priceDelta: 0 }] }, { id: "shot", name: "샷", isRequired: false, minSelections: 0, maxSelections: 2, values: [{ id: "light", name: "연하게", priceDelta: 0 }, { id: "extra", name: "샷 추가", priceDelta: 500 }, { id: "decaf", name: "디카페인", priceDelta: 500 }] }] },
+    { id: "latte", name: "카페라떼", price: 5500, optionGroups: [] },
+    { id: "vanilla", name: "바닐라라떼", price: 6000, optionGroups: [] },
+    { id: "matcha", name: "말차라떼", price: 6500, optionGroups: [] },
+    { id: "espresso", name: "에스프레소", price: 4000, optionGroups: [] },
+    { id: "ade", name: "레몬에이드", price: 6000, optionGroups: [] },
+  ], soldOut: [{ id: "coldbrew", name: "콜드브루", price: 5000 }] },
+  { id: "dessert", name: "디저트", items: [
+    { id: "croissant", name: "크루아상", price: 10500, optionGroups: [], customization: { title: "", choices: [], allowRequest: true } },
+    { id: "salad", name: "리코타 샐러드", price: 14000, optionGroups: [] },
+  ] },
+];
+
+async function loadManual() {
+  "use server";
+  if (process.env.NODE_ENV !== "development") notFound();
+  return { catalog: demoCatalog };
+}
+
+async function submitManual(input: ManualOrderSubmission) {
+  "use server";
+  if (process.env.NODE_ENV !== "development") notFound();
+  return { orderId: input.clientRequestId, paid: Boolean(input.payNow) };
+}
 
 export const dynamic = "force-dynamic";
 const path = "/qa-alimtalk-local";
@@ -55,7 +83,7 @@ export default async function LocalAlimtalkPreview() {
         </div>
         <OperationsViewLayout title="주문 관리" selectable={false}>
           <OrderDashboard menuSiteId="qa-alimtalk-local" menuSiteName="샘플 매장" orders={getOrders(state)}
-            autoRefresh={false} alimtalkAction={notify} mutationAction={mutate}
+            autoRefresh={false} alimtalkAction={notify} mutationAction={mutate} manualOrderActions={{ load: loadManual, submit: submitManual }}
             permissions={{ canManage: true, canCancelUnpaid: false, canMarkManualPayment: true }}
             floorPlan={{
               available: true, revision: 0, points,
