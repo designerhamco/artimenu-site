@@ -204,6 +204,23 @@
 /* 테이블·키오스크: 보관 목록은 카드 안에 바로 놓는다 (공통 목록 패널의 겹친 테두리를 뺀다). */
 .am .am-ops-card-body > .site-content-panel { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
 
+/* 알림 · 소리 (renewal C 15): sound blocked band, ask-first card, 켜는 방법 steps. */
+.am-ops-soundband { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; background: #111; color: #fff; }
+.am-ops-soundband > svg { width: 20px; height: 20px; flex: none; }
+.am-ops-soundband p { display: flex; flex: 1; flex-wrap: wrap; gap: 4px 10px; margin: 0; font-size: var(--ds-fs-14); }
+.am-ops-soundband p span { color: rgb(255 255 255 / 70%); }
+.am-ops-soundband button { flex: none; height: 40px; padding: 0 16px; border: 0; border-radius: var(--am-ops-pill, 999px); background: #fff; color: #000; font: inherit; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-heavy); cursor: pointer; }
+.am-ops-notify-ask { position: fixed; right: 24px; bottom: 24px; z-index: 40; display: grid; gap: 8px; width: min(360px, calc(100vw - 32px)); padding: 20px; border-radius: 14px; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
+.am-ops-notify-ask > b { font-size: var(--ds-fs-15); }
+.am-ops-notify-ask p { margin: 0; color: var(--ds-ink-2, #333); font-size: var(--ds-fs-14); line-height: 1.5; }
+.am-ops-notify-ask div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+@media (max-width: 639px) { .am-ops-notify-ask { right: 16px; bottom: 16px; } .am-ops-soundband { flex-wrap: wrap; } .am-ops-soundband button { width: 100%; } }
+.am-ops-notify-guide { display: grid; gap: 16px; }
+.am-ops-notify-guide ol { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.am-ops-notify-guide li { display: flex; gap: 12px; }
+.am-ops-notify-guide li > span { display: inline-grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: #000; color: #fff; font-size: 12px; font-weight: var(--ds-fw-heavy); }
+.am-ops-notify-guide li b { font-size: var(--ds-fs-14); }
+.am-ops-notify-guide li p { margin: 2px 0 0; color: var(--ds-ink-3, #777); font-size: var(--ds-fs-13); }
 /* 주방에서 조리 전 취소 (renewal C): reason choices in the cancel dialog. */
 .am .am-ops-kcancel { display: grid; gap: var(--ds-sp-2); margin: 0 0 var(--ds-sp-3); padding: 0; border: 0; }
 .am .am-ops-kcancel-row { display: flex; align-items: center; gap: var(--ds-sp-2); min-height: 40px; font-size: var(--ds-fs-14, 14px); cursor: pointer; }
