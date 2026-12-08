@@ -8,7 +8,7 @@ import type { PostpayOrderCatalogItem } from "@/components/public-menu/order-cal
 import { manualItemNeedsOptions, type ManualOrderActions, type ManualOrderCategory, type ManualOrderPayNow } from "@/lib/manual-order";
 import { getApplicableOrderCustomization, getApplicableOrderOptionGroups, isOrderCustomizationValid, resolveOrderOptionChoices, ORDER_LINE_REQUEST_LIMIT } from "@/lib/menu-order-customization";
 import { normalizeOrderPhone } from "@/lib/order-session-policy";
-import { POSTPAY_ORDER_MAX_LINES, POSTPAY_ORDER_MAX_LINE_UNITS, POSTPAY_ORDER_MAX_TOTAL_UNITS, type PostpayOrderLineInput } from "@/lib/postpay-order-payload";
+import { POSTPAY_ORDER_MAX_LINES, POSTPAY_ORDER_MAX_LINE_UNITS, POSTPAY_ORDER_MAX_REQUEST_LENGTH, POSTPAY_ORDER_MAX_TOTAL_UNITS, type PostpayOrderLineInput } from "@/lib/postpay-order-payload";
 
 type CartLine = { id: string; itemId: string; name: string; unitPrice: number; labels: string[]; input: PostpayOrderLineInput };
 type Point = { id: string; label: string };
@@ -150,6 +150,7 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
   const [activeItem, setActiveItem] = useState<PostpayOrderCatalogItem>();
   const [lines, setLines] = useState<CartLine[]>([]);
   const [phone, setPhone] = useState("");
+  const [orderRequest, setOrderRequest] = useState("");
   const [pay, setPay] = useState<Pay>("later");
   const [error, setError] = useState("");
   const [phoneError, setPhoneError] = useState("");
@@ -207,7 +208,7 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
     const clientRequestId = requestId.current, label = point.label;
     startTransition(async () => {
       try {
-        const result = await actions.submit({ tableId: point.id, clientRequestId, lines: lines.map(line => line.input), notificationPhone: phone, expectedTotal: total, payNow: pay === "later" ? null : pay });
+        const result = await actions.submit({ tableId: point.id, clientRequestId, lines: lines.map(line => line.input), notificationPhone: phone, requestText: orderRequest.trim() || undefined, expectedTotal: total, payNow: pay === "later" ? null : pay });
         if ("error" in result) { setError(result.error); setCatalogStale(Boolean(result.refreshCatalog)); }
         else onSuccess({ orderId: result.orderId, label, paid: Boolean(result.paid), paymentError: result.paymentError });
       } catch {
@@ -280,6 +281,11 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
           </li>)}
         </ul>
         {full ? <p className="am-ops-muted am-pos-note">한 주문에 최대 20개 항목, 모두 50개까지 담을 수 있어요.</p> : null}
+        <label className="am-pos-field">
+          <span>주문 요청사항 <small>(선택)</small></span>
+          <textarea className="am-input am-pos-request" rows={2} maxLength={POSTPAY_ORDER_MAX_REQUEST_LENGTH} disabled={pending} value={orderRequest}
+            placeholder="예: 소스는 따로 담아 주세요" onChange={event => { setOrderRequest(event.target.value); requestId.current = ""; }} />
+        </label>
         <label className="am-pos-field">
           <span>휴대폰 번호 <small>(선택)</small></span>
           <input id={id + "-phone"} type="tel" className="am-input" maxLength={30} disabled={pending} value={phone} placeholder="010-0000-0000"

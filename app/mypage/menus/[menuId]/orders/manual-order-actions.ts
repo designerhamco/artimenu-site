@@ -57,6 +57,7 @@ export async function submitManualOrderAction(siteId: string, input: ManualOrder
     const tableId = normalizeOrderManagementId(input.tableId);
     const payload = parsePostpayOrderPayload({
       menuSiteId, clientRequestId: input.clientRequestId, lines: input.lines, notificationPhone: input.notificationPhone,
+      requestText: input.requestText,
     });
     if (!Number.isInteger(input.expectedTotal) || input.expectedTotal < 0 || input.expectedTotal > 100_000_000) {
       return { error: "주문 금액을 확인해 주세요." };
@@ -69,10 +70,11 @@ export async function submitManualOrderAction(siteId: string, input: ManualOrder
     }
     const { supabase, context } = await requireMenuSiteWriteAccess(menuSiteId, "order.manage", "order_status_management");
     if (!await canCreateOrders(menuSiteId)) return { error: "이 메뉴판에서는 수동 주문을 등록할 수 없습니다." };
-    const { data, error } = await supabase.rpc("submit_manual_staff_order", {
+    // 주문 전체 요청사항 (2026-12-07): the v2 function passes it to the same order writer as customer orders.
+    const { data, error } = await supabase.rpc("submit_manual_staff_order_v2", {
       p_menu_site_id: menuSiteId, p_table_id: tableId, p_actor_user_id: context.actorUserId,
       p_client_request_id: payload.clientRequestId, p_lines: payload.lines, p_notification_phone: phone,
-      p_expected_total: input.expectedTotal,
+      p_expected_total: input.expectedTotal, p_request_text: (payload.requestText || null) as string,
     });
     if (error?.message === "ORDER_POINT_INACTIVE") return { error: "등록할 테이블·키오스크가 비활성 상태입니다." };
     if (error?.code === "22023") return { error: "메뉴의 판매 상태, 가격 또는 옵션이 변경됐습니다. 메뉴를 다시 선택해 주세요.", refreshCatalog: true };

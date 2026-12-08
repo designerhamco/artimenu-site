@@ -13,6 +13,8 @@ export type ManualOrderSubmission = {
   clientRequestId: string;
   lines: PostpayOrderLineInput[];
   notificationPhone: string;
+  /** 주문 전체 요청사항 (optional, up to 300 characters). */
+  requestText?: string;
   expectedTotal: number;
   payNow?: ManualOrderPayNow | null;
 };

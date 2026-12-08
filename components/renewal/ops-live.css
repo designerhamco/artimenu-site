@@ -227,6 +227,7 @@
 
 /* 테이블·키오스크: 보관 목록은 카드 안에 바로 놓는다 (공통 목록 패널의 겹친 테두리를 뺀다). */
 .am .am-ops-card-body > .site-content-panel { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+
 /* 지금 만들 것 (2026-12-07, OpsSubC2 04): menus still to make with a flag each, a three-part meter
    (done green · cooking blue · not started gray), per-order lines on unfold, and 오늘 서빙 완료 at the bottom. */
 .am-ops-know { display: grid; gap: 10px; min-width: 0; padding: 18px 18px 14px; border-radius: 14px; background: var(--ds-bg); }
@@ -369,6 +370,8 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am-pos-clear { border: 0; background: none; color: #6b6b6b; font: inherit; font-size: var(--ds-fs-13); text-decoration: underline; cursor: pointer; }
 .am-pos-field { display: grid; gap: 6px; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); }
 .am-pos-field small { font-size: var(--ds-fs-13); font-weight: 400; }
+/* 주문 요청사항 (2026-12-07): two lines, grows by hand up to about five. */
+.am .am-pos-request { height: auto; min-height: 64px; max-height: 140px; padding: 10px 12px; font-weight: 400; line-height: 1.5; resize: vertical; }
 .am-pos-sheet-foot { display: flex; align-items: center; gap: 8px; padding: 12px 20px 16px; border-top: 1px solid #efefef; }
 .am-pos-sheet-foot > .am-pos-stepper { margin-right: auto; }
 .am-pos-stepper { display: inline-flex; align-items: center; gap: 4px; }
