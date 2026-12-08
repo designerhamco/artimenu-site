@@ -2966,6 +2966,8 @@ export type Database = {
           created_by: string | null
           display_order: number
           id: string
+          important_at: string | null
+          important_memo: string | null
           label: string
           menu_site_id: string
           qr_public_id: string
@@ -2986,6 +2988,8 @@ export type Database = {
           created_by?: string | null
           display_order?: number
           id?: string
+          important_at?: string | null
+          important_memo?: string | null
           label: string
           menu_site_id: string
           qr_public_id?: string
@@ -3006,6 +3010,8 @@ export type Database = {
           created_by?: string | null
           display_order?: number
           id?: string
+          important_at?: string | null
+          important_memo?: string | null
           label?: string
           menu_site_id?: string
           qr_public_id?: string

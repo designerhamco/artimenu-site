@@ -55,8 +55,8 @@ test("새 호출은 화면에 항상 알리고 선택 시 브라우저 알림과
   assert.match(readSource("lib/operational-sound.ts"), /AudioContext/);
   assert.doesNotMatch(component, /알림·소리 켜기|toggleBrowserNotifications|requestPermission/);
   const settings = readSource("components/mypage/OperationalSoundSettings.tsx");
-  assert.match(settings, /새 \{noun\} 알림·소리 받기/);
-  assert.match(settings, /내역 화면에 항상 표시합니다/);
+  assert.match(settings, /이 기기에서 받을 것/);
+  assert.match(settings, /화면에 항상 표시합니다/);
   assert.doesNotMatch(policy, /!pageHasAttention/);
 });
 

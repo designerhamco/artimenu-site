@@ -15,6 +15,8 @@ import type { OrderSettlementGroup, OrderSettlementIntent } from "@/lib/order-se
 import OrderSettlementDialog from "./OrderSettlementDialog";
 import type { OrderAlimtalkAction } from "@/lib/order-ready-alimtalk";
 import OrderAlimtalkCell from "./OrderAlimtalkCell";
+import ImportantTableControl from "./ImportantTableControl";
+import { isCurrentOrder } from "@/lib/order-history-query";
 import { AmCheck } from "@/components/renewal/AmOpsWork";
 import { AmOpsChip } from "@/components/renewal/AmOps";
 import { amButtonClass } from "@/components/renewal";
@@ -142,6 +144,9 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
               onChange={() => setSelectedIds(allSelected ? new Set() : null)}>전체선택</AmCheck>
           )}
         </div>
+        {!group && ordered.length > 0 && <ImportantTableControl key={ordered[0].tableId} menuSiteId={menuSiteId} tableId={ordered[0].tableId}
+          mark={ordered.find(order => order.important)?.important ?? null} canManage={permissions.canManage}
+          hasOpenOrders={ordered.some(order => isCurrentOrder({ status: order.status, paymentStatus: order.paymentStatus }))} />}
         {openOtherOrders && <div className="am-ops-actions"><button type="button" className="am-ops-link" onClick={openOtherOrders}>이 테이블의 추가 주문 보기</button></div>}
         {!ordered.length ? (
           <>
