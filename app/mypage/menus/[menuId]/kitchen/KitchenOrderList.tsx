@@ -3,7 +3,7 @@ import { AmCheck } from "@/components/renewal/AmOpsWork";
 import { AmOpsChip, amStageTone } from "@/components/renewal/AmOps";
 import { getKitchenOptionLabels, getKitchenStage, kitchenMenuKey, KITCHEN_STAGE_LABELS, type KitchenOrder } from "@/lib/kitchen-order";
 import { KitchenItemFlag } from "./KitchenFlag";
-import { KitchenOrderActions, KitchenOrderClock, KitchenOrderElapsed, KitchenOrderPrint, type KitchenOrderControls } from "./KitchenOrderCard";
+import { KitchenOrderActions, KitchenOrderClock, KitchenOrderElapsed, KitchenOrderMore, KitchenOrderPrint, type KitchenOrderControls } from "./KitchenOrderCard";
 
 function KitchenOrderRows({ actions, now, room, selectionFull, menuFilter, print }: {
   actions: KitchenOrderControls;
@@ -61,7 +61,7 @@ function KitchenOrderRows({ actions, now, room, selectionFull, menuFilter, print
                 <td rowSpan={span}>
                   <AmOpsChip tone={amStageTone(stage === "before" ? "received" : stage)}>{KITCHEN_STAGE_LABELS[stage]}</AmOpsChip>
                 </td>
-                <td rowSpan={span}><KitchenOrderActions {...actions} /></td>
+                <td rowSpan={span}><span className="am-ops-actions"><KitchenOrderActions {...actions} /><KitchenOrderMore {...actions} /></span></td>
               </>
             )}
           </tr>

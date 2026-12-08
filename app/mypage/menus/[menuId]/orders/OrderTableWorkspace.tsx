@@ -236,6 +236,8 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
   }
 
   const stageCount = (value: Stage) => activeOrders.filter(order => orderMatchesStage(order, value)).length;
+  // 여러 건 한꺼번에 접수하기: with 접수 전 chosen, every waiting order of the room in view is accepted at once.
+  const waitingInView = permissions.canManage && stage === "before" ? roomOrders.filter(order => isCurrentOrder(order) && order.acceptStage === "waiting") : [];
   const roomCounts = new Map<string, number>();
   for (const placement of placements) {
     if (placement.roomId && pointsById.get(placement.pointId)?.status === "active") roomCounts.set(placement.roomId, (roomCounts.get(placement.roomId) ?? 0) + 1);
@@ -270,6 +272,13 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
         { value: "ready", label: "서빙 대기", count: stageCount("ready"), tone: "success" },
         { value: "unpaid", label: "미결제", count: stageCount("unpaid"), tone: "neutral" },
       ]} />
+      {waitingInView.length > 0 && <form action={transitionAction}>
+        <input type="hidden" name="menuSiteId" value={menuSiteId} />
+        {waitingInView.map(order => <input key={order.id} type="hidden" name="orderIds" value={order.id} />)}
+        <button type="submit" className={btn("primary")} name="intent" value="accept-batch" data-order-accept-all disabled={pending}>
+          {waitingInView.length}건 모두 접수하기
+        </button>
+      </form>}
       <AmOpsSpacer />
       {manualPoints?.size ? <button type="button" className={btn("primary")} data-pos-open disabled={pending}
         onClick={event => openManualOrder(manualTarget, event.currentTarget)}><Plus aria-hidden="true" />주문 받기</button> : null}

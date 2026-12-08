@@ -107,6 +107,9 @@ export default function OrderManagementList({ orders, roomNames, menuSiteId, per
   const manualTarget = pointId && !otherPoint && !selectedOrders.some(order => order.settlementGroupId) ? manualPoints?.get(pointId) : undefined;
   const moveTarget = pointId && !otherPoint ? moveSources.get(pointId) : undefined;
   const all = visibleOrders.length > 0 && visibleOrders.length === selectedVisible.length;
+  // 여러 건 한꺼번에 접수하기: only orders still waiting for the counter, and only when 자동 접수 left some waiting.
+  const anyWaiting = permissions.canManage && visibleOrders.some(order => order.acceptStage === "waiting");
+  const toAccept = selectedOrders.filter(order => order.acceptStage === "waiting");
   const cancel = selectedOrders.length === 1 && isPointOrderOperationAllowed(selectedOrders[0], permissions, "cancel") ? selectedOrders[0] : undefined;
   const print = selectedOrders.length > 0 && selectedOrders.every(canPrintPointOrder);
   const menuOptions = [...new Set(orders.flatMap(order => order.items.map(item => item.name)))]
@@ -307,6 +310,12 @@ export default function OrderManagementList({ orders, roomNames, menuSiteId, per
       <div className="am-ops-footbar">
         <div className="am-ops-actions" role="group" aria-label="일반 주문 처리">
           <span className="am-ops-actions-label">일반</span>
+          {anyWaiting && <form action={transitionAction}>
+            <input type="hidden" name="menuSiteId" value={menuSiteId} />
+            {toAccept.map(order => <input key={order.id} type="hidden" name="orderIds" value={order.id} />)}
+            <button type="submit" className={btn("primary")} name="intent" value="accept-batch" data-order-accept-batch
+              disabled={!toAccept.length || pending}>{toAccept.length ? `선택한 ${toAccept.length}건 접수하기` : "골라서 접수하기"}</button>
+          </form>}
           <button type="button" className={btn()} disabled={!manualTarget || pending}
             onClick={event => { if (manualTarget) openManualOrder(manualTarget, event.currentTarget); }}>
             주문 받기

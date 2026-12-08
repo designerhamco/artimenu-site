@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { OPERATIONAL_SOUND_CHANGED, getOperationalBrowserPermission, playOperationalSound, readOperationalSound } from "@/lib/operational-sound";
+import { OPERATIONAL_SOUND_CHANGED, getOperationalBrowserPermission, operationalSoundBlocked, playOperationalSound, readNotifyAskSnoozed, readOperationalSound, requestOperationalNotifications, snoozeNotifyAsk, unlockOperationalSound } from "@/lib/operational-sound";
+import { amButtonClass } from "@/components/renewal";
+import { Volume2 } from "@/app/components/ui/site-icon";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import type { OperationArrivalGroup } from "@/lib/all-menu-operations";
 
@@ -45,16 +47,21 @@ export default function OperationalArrivalAlert({
   arrivalIds,
   onBackgroundPollingChange,
   arrivalGroups,
+  askNotifications = false,
 }: {
   menuSiteId: string;
   kind: DashboardArrivalKind;
   arrivalIds: readonly string[];
   onBackgroundPollingChange?: (enabled: boolean) => void;
   arrivalGroups?: OperationArrivalGroup[];
+  /** 사장님 · 매니저: show the "다른 창을 볼 때도 알려 드릴까요?" card while the browser has not been asked yet. */
+  askNotifications?: boolean;
 }) {
   const [newCount, setNewCount] = useState(0);
   const [browserPermission, setBrowserPermission] = useState<DashboardBrowserNotificationPermission>("unsupported");
   const [enabledSiteIds, setEnabledSiteIds] = useState<string[]>([]);
+  const [soundWanted, setSoundWanted] = useState(false), [soundBlocked, setSoundBlocked] = useState(false);
+  const [askSnoozed, setAskSnoozed] = useState(true), [asking, setAsking] = useState(false);
   const browserNotificationsEnabled = enabledSiteIds.length > 0;
   const serializedGroups = useMemo(() => JSON.stringify(arrivalGroups ?? [{ menuSiteId, menuSiteName: "", arrivalIds }]), [arrivalGroups, arrivalIds, menuSiteId]);
   const copy = KIND_COPY[kind];
@@ -72,6 +79,9 @@ export default function OperationalArrivalAlert({
       const groups = JSON.parse(serializedGroups) as OperationArrivalGroup[];
       const enabled = groups.filter(group => readOperationalSound(group.menuSiteId, kind).receiveEnabled).map(group => group.menuSiteId);
       setEnabledSiteIds(previous => JSON.stringify(previous) === JSON.stringify(enabled) ? previous : enabled);
+      setSoundWanted(enabled.some(siteId => readOperationalSound(siteId, kind).enabled));
+      setSoundBlocked(operationalSoundBlocked());
+      setAskSnoozed(readNotifyAskSnoozed());
     };
 
     window.queueMicrotask(syncPermission);
@@ -126,6 +136,20 @@ export default function OperationalArrivalAlert({
     if (soundSiteId) void playOperationalSound(readOperationalSound(soundSiteId, kind));
   }, [enabledSiteIds, browserPermission, kind, serializedGroups]);
 
+  // 눌러서 소리 켜기 (renewal C 15): any press on the page wakes the sound, the band's button included.
+  useEffect(() => {
+    if (!soundWanted || !soundBlocked) return;
+    const wake = () => { void unlockOperationalSound().then(running => { if (running) setSoundBlocked(false); }); };
+    window.addEventListener("pointerdown", wake); window.addEventListener("keydown", wake);
+    return () => { window.removeEventListener("pointerdown", wake); window.removeEventListener("keydown", wake); };
+  }, [soundWanted, soundBlocked]);
+
+  async function askPermission() {
+    setAsking(true);
+    try { setBrowserPermission(await requestOperationalNotifications()); } finally { setAsking(false); }
+  }
+  function later() { snoozeNotifyAsk(); setAskSnoozed(true); }
+
   useEffect(() => {
     if (newCount < 1) return;
     const originalTitle = document.title;
@@ -137,6 +161,19 @@ export default function OperationalArrivalAlert({
 
   return (
     <>
+      {soundWanted && soundBlocked ? <div className="am-ops-soundband" role="status">
+        <Volume2 aria-hidden="true" />
+        <p><b>소리가 꺼져 있어요</b><span>브라우저가 처음 한 번은 화면을 눌러야 소리를 내요</span></p>
+        <button type="button" onClick={() => void unlockOperationalSound().then(running => setSoundBlocked(!running))}>눌러서 소리 켜기</button>
+      </div> : null}
+      {askNotifications && browserNotificationsEnabled && browserPermission === "default" && !askSnoozed ? <aside className="am-ops-notify-ask" aria-label="다른 창 알림">
+        <b>다른 창을 볼 때도 알려 드릴까요?</b>
+        <p>새 주문 · 호출이 오면 화면 오른쪽 아래에 알림이 떠요. ‘알림 켜기’를 누르면 브라우저가 한 번 물어봐요 — <b>허용</b>을 눌러 주세요.</p>
+        <div>
+          <button type="button" className={amButtonClass({ variant: "outline", size: "sm" })} onClick={later}>나중에</button>
+          <button type="button" className={amButtonClass({ variant: "primary", size: "sm" })} disabled={asking} onClick={askPermission}>{asking ? "확인 중…" : "알림 켜기"}</button>
+        </div>
+      </aside> : null}
       {newCount > 0 ? (
         <ContentPanel surface="notice" density="compact"><div role="status" aria-live="polite" className="site-content-heading-row">
           <p className="type-body">새 {copy.noun} {newCount.toLocaleString("ko-KR")}건이 접수되었습니다.</p>

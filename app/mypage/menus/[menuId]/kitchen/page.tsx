@@ -59,7 +59,7 @@ export default async function KitchenDashboardPage({ params }: {
   return (
     <StoreOperationsShell sites={sites} selectedSite={selectedSite} activeSection="kitchen">
       <OperationsViewLayout title="주방 대시보드" selectable={false}>
-        <KitchenDashboard key={menuId} menuSiteId={menuId} menuSiteName={data.menuSiteName} orders={data.orders} canManage={data.canManage}
+        <KitchenDashboard key={menuId} menuSiteId={menuId} menuSiteName={data.menuSiteName} orders={data.orders} canManage={data.canManage} canCancel={data.canCancel}
           rooms={floor.document.rooms}
           receptionControl={<OrderReceptionControl menuId={menuId} canConfigure={selectedSite.canConfigure}
             published={selectedSite.status === "published"} activeTablesReady={selectedSite.activeTablesReady} />}

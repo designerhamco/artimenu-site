@@ -1,6 +1,7 @@
 "use client";
 
-import { Clock, PrinterFill } from "@/app/components/ui/site-icon";
+import { Clock, MoreHorizontal, PrinterFill } from "@/app/components/ui/site-icon";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/app/components/ui/dropdown-menu";
 import { amButtonClass } from "@/components/renewal";
 import { AmCheck, AmOpsSpacer } from "@/components/renewal/AmOpsWork";
 import { formatKoreanDateTime } from "@/lib/korean-date-time";
@@ -22,7 +23,26 @@ export type KitchenOrderControls = {
   select: (checked: boolean) => void;
   check: (itemId: string, checked: boolean) => void;
   move: (action: KitchenStageAction) => void;
+  /** 주방에서 조리 전 취소: set only for an unpaid 조리 전 order when this person may cancel. */
+  cancel?: () => void;
 };
+
+/** ⋯ on a 조리 전 order: the red 주문 취소 (renewal C). Nothing is shown when the order cannot be cancelled here. */
+export function KitchenOrderMore({ order, cancel, busy }: Pick<KitchenOrderControls, "order" | "cancel" | "busy">) {
+  if (!cancel) return null;
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <button type="button" className="am-ops-iconbtn" aria-label={`주문 #${order.orderNumber} 더 보기`} title="더 보기" disabled={busy}>
+          <MoreHorizontal aria-hidden="true" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem variant="destructive" onSelect={cancel}>주문 취소</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 const orderClock = new Intl.DateTimeFormat("ko-KR", {
   timeZone: "Asia/Seoul", hourCycle: "h23", hour: "2-digit", minute: "2-digit", second: "2-digit",
@@ -129,6 +149,7 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
         <span className="am-ops-muted"><KitchenOrderClock createdAt={order.createdAt} /> 주문</span>
         <AmOpsSpacer />
         <KitchenOrderPrint order={order} print={print} />
+        <KitchenOrderMore {...controls} />
         <KitchenOrderActions {...controls} />
       </div>
     </article>
