@@ -227,6 +227,87 @@
 
 /* 테이블·키오스크: 보관 목록은 카드 안에 바로 놓는다 (공통 목록 패널의 겹친 테두리를 뺀다). */
 .am .am-ops-card-body > .site-content-panel { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+/* 지금 만들 것 (2026-12-07, OpsSubC2 04): menus still to make with a flag each, a three-part meter
+   (done green · cooking blue · not started gray), per-order lines on unfold, and 오늘 서빙 완료 at the bottom. */
+.am-ops-know { display: grid; gap: 10px; min-width: 0; padding: 18px 18px 14px; border-radius: 14px; background: var(--ds-bg); }
+.am-ops-know-head { display: flex; align-items: center; gap: 8px; }
+.am-ops-know-title { flex: 1; margin: 0; font-size: var(--ds-fs-17); font-weight: var(--ds-fw-heavy); }
+.am-ops-know-lead { margin: -6px 0 0; font-size: var(--ds-fs-12); color: var(--ds-ink-3); }
+.am-ops-know-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.am-ops-know-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 32px; align-items: center; gap: 4px 8px; padding: 10px 0; border-bottom: 1px solid var(--ds-line); }
+.am-ops-know-row[data-finished] .am-ops-know-name b { color: var(--ds-ink-3); text-decoration: line-through; }
+.am-ops-know-flag { display: inline-grid; place-items: center; width: 36px; height: 36px; }
+.am-ops-know-flag[data-waiting] { opacity: .35; }
+.am-ops-know-name { display: grid; min-width: 0; }
+.am-ops-know-name > b { overflow-wrap: anywhere; font-size: var(--ds-fs-15); font-weight: var(--ds-fw-bold); }
+.am-ops-know-name > small, .am-ops-know-count > small { font-size: var(--ds-fs-12); font-weight: 600; color: var(--ds-ink-3); }
+.am-ops-know-count { display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
+.am-ops-know-count > b { font-size: 20px; font-weight: var(--ds-fw-heavy); line-height: 1.1; }
+.am-ops-know-more[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.am-ops-know-meter { display: flex; grid-column: 2 / -1; height: 4px; overflow: hidden; border-radius: 999px; background: var(--ds-bg-2); }
+.am-ops-know-meter > i[data-part="done"] { background: var(--ds-tint-success-ink); }
+.am-ops-know-meter > i[data-part="cooking"] { background: var(--ds-tint-info-ink); }
+.am-ops-know-meter > i[data-part="before"] { background: #a3a3a3; }
+.am-ops-know-sub { display: grid; grid-column: 2 / -1; gap: 2px; margin: 4px 0 0; padding: 0; list-style: none; }
+.am-ops-know-sub > li { display: grid; grid-template-columns: minmax(0, 1fr) auto 36px; align-items: center; gap: 8px; font-size: var(--ds-fs-13); font-weight: 600; }
+.am-ops-know-sub > li[data-stage="before"] { color: var(--ds-ink-3); }
+.am-ops-know-qty { font-variant-numeric: tabular-nums; }
+.am-ops-know-served { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 48px; margin-top: 4px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--ds-bg-2); color: var(--ds-ink); font: inherit; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); cursor: pointer; }
+.am-ops-know-served > b { font-size: var(--ds-fs-17); font-variant-numeric: tabular-nums; }
+.am-ops-know-served:disabled { cursor: default; color: var(--ds-ink-3); }
+.am-ops-know-served:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; }
+.am-ops-know-served-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.am-ops-know-served-list > li { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: baseline; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--ds-line); font-size: var(--ds-fs-14); }
+.am-ops-know-served-table { font-weight: var(--ds-fw-bold); }
+.am-ops-know-served-items { min-width: 0; overflow-wrap: anywhere; color: var(--ds-ink-2); }
+.am-ops-kitchen-theme { display: inline-flex; align-items: center; gap: 8px; font-size: var(--ds-fs-13); font-weight: 600; color: var(--ds-ink-2); white-space: nowrap; }
+
+/* 어둡게 보기 (this device only): the whole kitchen work area turns dark through the renewal tokens. */
+.am [data-kitchen-theme="dark"] {
+  --am-ops-screen: #121212;
+  --ds-bg: #1f1f1f;
+  --ds-bg-2: #2a2a2a;
+  --ds-ink: #fff;
+  --ds-ink-2: #e6e6e6;
+  --ds-ink-3: #a8a8a8;
+  --ds-line: #3d3d3d;
+  --ds-border: 1px solid #3d3d3d;
+  --ds-tint-accent: #3d2417; --ds-tint-accent-ink: #ff9b6b;
+  --ds-tint-info: #1b2a4a; --ds-tint-info-ink: #8db0ff;
+  --ds-tint-success: #143021; --ds-tint-success-ink: #6fd59c;
+  --ds-tint-danger: #3d1b1b; --ds-tint-danger-ink: #ff8f8f;
+  --ds-tint-neutral: #2e2e2e; --ds-tint-neutral-ink: #d0d0d0;
+  --am-ink: #fff;
+  --am-ink-2: #e6e6e6;
+  --am-ink-3: #e6e6e6;
+  --am-muted: #a8a8a8;
+  --am-faint: #8a8a8a;
+  --am-line: #3d3d3d;
+  --am-field-line: #4a4a4a;
+  --am-canvas: #2a2a2a;
+  --am-panel: #2a2a2a;
+  --am-focus: #fff;
+  --ds-focus: #fff;
+  padding: var(--ds-sp-4);
+  border-radius: 16px;
+  background: var(--am-ops-screen);
+  color: var(--ds-ink);
+}
+
+/* Buttons, fields and selects in the dark kitchen: dark faces, light ink; the primary action turns white. */
+.am [data-kitchen-theme="dark"] .am-btn,
+.am [data-kitchen-theme="dark"] .am-input,
+.am [data-kitchen-theme="dark"] .am-select {
+  background-color: #262626;
+  color: #fff;
+}
+.am [data-kitchen-theme="dark"] .am-btn:hover:not(:disabled) { background-color: #333; }
+.am [data-kitchen-theme="dark"] .am-btn-primary { border-color: #fff; background-color: #fff; color: #000; }
+.am [data-kitchen-theme="dark"] .am-btn-primary:hover:not(:disabled) { background-color: #e6e6e6; }
+.am [data-kitchen-theme="dark"] .am-segment { background: #262626; }
+.am [data-kitchen-theme="dark"] .am-segment > button { color: #d0d0d0; }
+.am [data-kitchen-theme="dark"] .am-segment > button[aria-pressed="true"] { background: #fff; color: #000; }
+.am [data-kitchen-theme="dark"] .am-segment > button:not([aria-pressed="true"]):not(:disabled):hover { background: #333; color: #fff; }
 
 /* 중요 테이블 (renewal C): black ★ before names, a toggle + memo in the order detail, a memo box on kitchen tickets. No yellow or orange. */
 .am-ops-important-star { display: inline-flex; flex: none; align-items: center; margin-right: 4px; color: currentColor; vertical-align: -2px; }
