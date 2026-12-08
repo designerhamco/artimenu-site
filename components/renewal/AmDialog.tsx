@@ -23,7 +23,8 @@ export default function AmDialog({ open, onOpenChange, title, subtitle, onBack, 
   subtitle?: ReactNode;
   /** Shows a back arrow before the title (second step inside the same dialog). */
   onBack?: () => void;
-  size?: "sm" | "md" | "lg" | "wide";
+  /** "pos": the store-operations 주문 받기 popup, two columns up to 1120px wide and nearly full height. */
+  size?: "sm" | "md" | "lg" | "wide" | "pos";
   /** "ops": a dialog opened inside store operations takes its rounded C values (ops.css), as the portal leaves the shell. */
   surface?: "ops";
   /** While a request runs the dialog cannot be dismissed. */
