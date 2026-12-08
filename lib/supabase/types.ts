@@ -2966,6 +2966,8 @@ export type Database = {
           created_by: string | null
           display_order: number
           id: string
+          important_at: string | null
+          important_memo: string | null
           label: string
           menu_site_id: string
           qr_public_id: string
@@ -2986,6 +2988,8 @@ export type Database = {
           created_by?: string | null
           display_order?: number
           id?: string
+          important_at?: string | null
+          important_memo?: string | null
           label: string
           menu_site_id: string
           qr_public_id?: string
@@ -3006,6 +3010,8 @@ export type Database = {
           created_by?: string | null
           display_order?: number
           id?: string
+          important_at?: string | null
+          important_memo?: string | null
           label?: string
           menu_site_id?: string
           qr_public_id?: string
@@ -4299,6 +4305,19 @@ export type Database = {
           p_source_table_id: string
         }
         Returns: number
+      }
+      submit_manual_staff_order_v2: {
+        Args: {
+          p_actor_user_id: string
+          p_client_request_id: string
+          p_expected_total: number
+          p_lines: Json
+          p_menu_site_id: string
+          p_notification_phone: string | null
+          p_request_text: string
+          p_table_id: string
+        }
+        Returns: Database["public"]["Functions"]["submit_postpay_order_v2"]["Returns"]
       }
       submit_manual_staff_order: {
         Args: {

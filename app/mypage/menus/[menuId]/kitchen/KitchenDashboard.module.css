@@ -118,7 +118,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.flagDisplay, .progressCount {
+.flagDisplay {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -126,33 +126,18 @@
   flex: none;
 }
 
-.progress {
-  align-self: start;
-  min-width: 0;
-  margin: var(--ds-sp-3) 0;
-  padding: var(--ds-sp-4);
-  border-radius: var(--am-ops-card-radius, 14px);
-  background: var(--ds-bg);
-}
-
-.progressTable[role="table"] {
+/* 지금 만들 것 beside the board: a 320px column from 1280px, below the board otherwise. */
+.boardWrap {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(2, max-content);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-sp-4);
+  align-items: start;
 }
 
-.progressRow {
-  display: grid;
-  grid-template-columns: subgrid;
-  grid-column: 1 / -1;
-}
-
-.progressHeader {
-  padding-bottom: 6px;
-  border-bottom: var(--ds-border);
-}
-
-.progressRow > :not(:first-child) {
-  text-align: center;
+@media (min-width: 80rem) {
+  .boardWrap[data-now-open="true"] {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
 }
 
 .printReceipt + .printReceipt {
@@ -170,10 +155,6 @@
     display: none;
   }
 
-  .listView[data-progress="true"] {
-    grid-template-columns: minmax(0, 1fr) minmax(10rem, 15%);
-  }
-
   .board {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: var(--ds-sp-4);
@@ -187,27 +168,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .board[data-stage-count="3"][data-progress-open="true"] {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.64fr) minmax(0, 1fr);
-  }
-
-  .board[data-stage-count="2"][data-progress-open="true"]:has(.column[data-stage="before"]) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.64fr);
-  }
-
-  .board[data-stage-count="2"][data-progress-open="true"]:not(:has(.column[data-stage="before"])) {
-    grid-template-columns: minmax(0, 1.64fr) minmax(0, 1fr);
-  }
-
   .column {
     display: grid;
     grid-row: span 2;
     grid-template-rows: subgrid;
-  }
-
-  .columnBody[data-progress="true"] {
-    grid-template-columns: minmax(0, 1fr) minmax(8.75rem, 38%);
-    column-gap: var(--ds-sp-3);
   }
 
   /* Two cards side by side only when each card keeps about 15rem (number, table and elapsed on one line). */
@@ -223,3 +187,4 @@
     display: none !important;
   }
 }
+

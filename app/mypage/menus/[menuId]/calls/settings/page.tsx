@@ -37,7 +37,7 @@ export default async function CallSettingsPage({ params, searchParams }: { param
       {!itemsPanel ? <>
       {data ? <OrderSettingsForm menuId={menuId} section="calls" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} />
         : <AmNotice tone="info">호출 사용 여부는 사장님이 변경할 수 있습니다. {canManageCallItems ? "호출 항목은 ‘호출 항목 설정’ 탭에서 관리할 수 있습니다." : "아래에서 허용된 기기 연결을 관리하세요."}</AmNotice>}
-      {data || site.operationAccess.calls ? <OperationalSoundSettings menuSiteId={menuId} kind="calls" saveMode={data ? "inline" : "bar"} /> : null}
+      {data || site.operationAccess.calls ? <OperationalSoundSettings menuSiteId={menuId} kinds={[...(site.operationAccess.orders ? ["orders" as const] : []), "calls"]} saveMode={data ? "inline" : "bar"} /> : null}
       {data || canManageDevices ? <OrderPointReceptionSettings menuSiteId={menuId} feature="calls" points={points}
         settings={pointSettings} runtime={pointRuntime.calls} published={site.status === "published"} deviceSetup={deviceSetup} canManageQr={site.canManageQr} readOnly={!site.isOwner} /> : null}
       </> : null}

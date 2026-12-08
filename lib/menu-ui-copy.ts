@@ -284,7 +284,10 @@ export const MENU_UI_COPY: Record<string, readonly [string, string, string]> = {
   "Glass": ["Glass", "グラス", "杯"],
   "Bottle": ["Bottle", "ボトル", "瓶"],
   "언어 변경": ["Change language", "言語を変更", "切换语言"],
-  "현재 언어: {0}": ["Current language: {0}", "現在の言語：{0}", "当前语言：{0}"]
+  "현재 언어: {0}": ["Current language: {0}", "現在の言語：{0}", "当前语言：{0}"],
+  "전체 화면": ["Full screen", "全画面", "全屏"],
+  "전체 화면 끝내기": ["Exit full screen", "全画面を終了", "退出全屏"],
+  "전체 화면으로 보기": ["View full screen", "全画面で表示", "全屏查看"]
 };
 
 export function translateMenuText(text: string, locale: SupportedLocale): string {

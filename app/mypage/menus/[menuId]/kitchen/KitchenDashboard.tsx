@@ -1,68 +1,38 @@
 "use client";
 
+import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { Fragment, useEffect, useId, useState, useTransition, type ReactNode } from "react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/app/components/ui/alert-dialog";
-import { BarChart3, List, PrinterFill, LayoutGrid, X } from "@/app/components/ui/site-icon";
+import { List, PrinterFill, LayoutGrid } from "@/app/components/ui/site-icon";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import { AmCheck, AmOpsBar, AmOpsCounts, AmOpsSpacer, AmRoomTabs, AmViewSwitch } from "@/components/renewal/AmOpsWork";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/app/components/ui/tooltip";
 import OrderReceipt from "@/components/mypage/OrderReceipt";
 import {
   canChangeKitchenStage, getKitchenMenuGroups, getKitchenStage, kitchenMenuKey, KITCHEN_ACTION_LABELS, KITCHEN_SELECTION_LIMIT,
   KITCHEN_STAGE_ACTIONS, KITCHEN_STAGE_LABELS, KITCHEN_STAGES,
   type KitchenMutation, type KitchenOrder, type KitchenStage, type KitchenStageAction,
 } from "@/lib/kitchen-order";
-import { mutateKitchenOrderAction } from "./actions";
-import OrderCookingFlag from "@/components/mypage/OrderCookingFlag";
+import { cancelKitchenOrderAction, mutateKitchenOrderAction } from "./actions";
+import KitchenNowPanel from "./KitchenNowPanel";
+import KitchenCancelDialog from "./KitchenCancelDialog";
 import KitchenMenuFilter from "./KitchenMenuFilter";
 import KitchenOrderCard, { kitchenActionVariants, type KitchenOrderControls } from "./KitchenOrderCard";
 import KitchenOrderList from "./KitchenOrderList";
 import KitchenToolbar, { KitchenStageFilter, type KitchenSearchField } from "./KitchenToolbar";
 import styles from "./KitchenDashboard.module.css";
 
-function KitchenProgress({ orders, menuFilter, close }: { orders: KitchenOrder[]; menuFilter: ReadonlySet<string> | null; close: () => void }) {
-  const totals = new Map<string, { incomplete: number; complete: number }>();
-  for (const order of orders) {
-    for (const item of order.items) {
-      if (menuFilter && !menuFilter.has(kitchenMenuKey(item))) continue;
-      const name = item.priceNote ? `${item.name} (${item.priceNote})` : item.name;
-      const total = totals.get(name) ?? { incomplete: 0, complete: 0 };
-      total[item.done ? "complete" : "incomplete"] += item.quantity;
-      totals.set(name, total);
-    }
-  }
-  return (
-    <aside className={styles.progress} aria-label="조리 진척도">
-      <div className="site-stack-block">
-        <div className="am-ops-actions">
-          <h4 className="type-item-title">조리 진척도</h4>
-          <AmOpsSpacer />
-          <button type="button" className="am-ops-iconbtn" aria-label="조리 진척도 닫기" onClick={close}><X aria-hidden="true" /></button>
-        </div>
-        <div className={`${styles.progressTable} site-stack-copy`} role="table" aria-label="메뉴별 조리 진척도">
-          <div className={`${styles.progressHeader} ${styles.progressRow} type-caption site-copy-muted`} role="row">
-            <span role="columnheader">메뉴명</span><span role="columnheader">미완성</span><span role="columnheader">완성</span>
-          </div>
-          {[...totals].map(([name, count]) => (
-            <div key={name} className={`${styles.progressRow} type-body-sm`} role="row">
-              <span className="min-w-0 break-words" role="cell">{name} × {count.incomplete + count.complete}</span>
-              <span className={styles.progressCount} role="cell"><OrderCookingFlag done={false} />{count.incomplete}</span>
-              <span className={styles.progressCount} role="cell"><OrderCookingFlag done />{count.complete}</span>
-            </div>
-          ))}
-        </div>
-        {!totals.size && <p className="type-body-sm site-copy-muted">조리 중인 메뉴가 없습니다.</p>}
-      </div>
-    </aside>
-  );
-}
+/** 어둡게 보기 (renewal C): kept on this device only. */
+const KITCHEN_THEME_KEY = "artimenu:kitchen-dark";
 
 export default function KitchenDashboard({
-  menuSiteId, menuSiteName, orders, rooms = [], roomIdByTable = {}, canManage, receptionControl,
-  mutateAction = mutateKitchenOrderAction,
+  menuSiteId, menuSiteName, orders, rooms = [], roomIdByTable = {}, canManage, canCancel = false, receptionControl,
+  mutateAction = mutateKitchenOrderAction, cancelAction = cancelKitchenOrderAction,
 }: {
+  /** 주방에서 조리 전 취소 (결제·주문 취소 permission). */
+  canCancel?: boolean;
+  cancelAction?: typeof cancelKitchenOrderAction;
   menuSiteId: string;
   menuSiteName: string;
   orders: KitchenOrder[];
@@ -84,9 +54,12 @@ export default function KitchenDashboard({
   const [searchField, setSearchField] = useState<KitchenSearchField>("order");
   const [selection, setSelection] = useState<string[]>([]);
   const [progressOpen, setProgressOpen] = useState(true);
+  const [dark, setDark] = useState(false);
   const [draggedId, setDraggedId] = useState<string>();
   const [dropTarget, setDropTarget] = useState<KitchenStage>();
   const [returnIds, setReturnIds] = useState<string[]>([]);
+  const [cancelId, setCancelId] = useState<string>();
+  const [cancelError, setCancelError] = useState<string>();
   const [printing, setPrinting] = useState<KitchenOrder[]>([]);
   const [now, setNow] = useState<number | null>(null);
   const [error, setError] = useState<string>();
@@ -102,6 +75,16 @@ export default function KitchenDashboard({
     };
   }, []);
   useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      try { setDark(window.localStorage.getItem(KITCHEN_THEME_KEY) === "1"); } catch { /* storage unavailable */ }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+  function changeTheme(next: boolean) {
+    setDark(next);
+    try { window.localStorage.setItem(KITCHEN_THEME_KEY, next ? "1" : "0"); } catch { /* storage unavailable */ }
+  }
+  useEffect(() => {
     if (!printing.length) return;
     const clear = () => setPrinting([]);
     window.addEventListener("afterprint", clear, { once: true });
@@ -115,7 +98,10 @@ export default function KitchenDashboard({
   const activeRoom = rooms.some(room => room.id === roomFilter) ? roomFilter : "all";
   const roomNames = new Map(rooms.map(room => [room.id, room.name]));
   const roomName = (order: KitchenOrder) => roomNames.get(roomIdByTable[order.tableId]);
-  const roomOrders = orders.filter(order => activeRoom === "all" || roomIdByTable[order.tableId] === activeRoom);
+  const roomAll = orders.filter(order => activeRoom === "all" || roomIdByTable[order.tableId] === activeRoom);
+  // Served orders leave the board (renewal C); 오늘 서빙 완료 in 지금 만들 것 lists them.
+  const roomOrders = roomAll.filter(order => order.status !== "served");
+  const servedOrders = roomAll.filter(order => order.status === "served");
   const menuGroups = getKitchenMenuGroups(roomOrders);
   const selectedMenus = menuFilter ? new Set(menuFilter) : null;
   const visibleStages = stageFilter ?? KITCHEN_STAGES;
@@ -174,13 +160,36 @@ export default function KitchenDashboard({
       selected: selection.includes(order.id), select: checked => selectOrders([order.id], checked),
       check: (itemId, checked) => submit({ menuSiteId, orderIds: [order.id], action: "check", itemId, checked }),
       move: action => move([order.id], action),
+      cancel: canCancel && order.paymentStatus === "unpaid" && (order.status === "received" || order.status === "accepted")
+        ? () => { setCancelError(undefined); setCancelId(order.id); } : undefined,
     };
+  }
+
+  function cancelOrder(reason: string) {
+    const orderId = cancelId;
+    if (!orderId || pending) return;
+    setCancelError(undefined);
+    startTransition(async () => {
+      try {
+        const result = await cancelAction({ menuSiteId, orderId, reason });
+        if (result.error) { setCancelError(result.error); router.refresh(); return; }
+        setSelection(current => current.filter(id => id !== orderId));
+        setCancelId(undefined);
+      } catch {
+        setCancelError("주문을 취소하지 못했습니다. 다시 시도해 주세요.");
+      }
+    });
   }
 
   const dragged = visibleOrders.find(order => order.id === draggedId);
   const selectionFull = selectedOrders.length >= KITCHEN_SELECTION_LIMIT;
   const clearDrag = () => { setDraggedId(undefined); setDropTarget(undefined); };
-  const showProgress = progressOpen && visibleStages.includes("cooking");
+  const showProgress = progressOpen;
+  const nowPanel = <KitchenNowPanel orders={visibleOrders} served={servedOrders} menuFilter={selectedMenus} canManage={canManage} busy={pending}
+    check={(orderId, itemId, checked) => submit({ menuSiteId, orderIds: [orderId], action: "check", itemId, checked })} close={() => setProgressOpen(false)} />;
+  const nowButton = !progressOpen && (
+    <button type="button" className={amButtonClass({ size: "sm" })} aria-expanded={false} onClick={() => setProgressOpen(true)}>지금 만들 것</button>
+  );
   const printOrder = (order: KitchenOrder) => setPrinting([order]);
   const menuFilterProps = { groups: menuGroups, selection: selectedMenus, onChange: setMenuFilter };
   const stageFilterProps = { selected: stageFilter, onChange: setStageFilter };
@@ -201,7 +210,7 @@ export default function KitchenDashboard({
           setMenuFilter(null);
           setSelection([]);
         }}>
-        <div className={styles.workspace} data-room-tabs-surface>
+        <div className={styles.workspace} data-room-tabs-surface data-kitchen-theme={dark ? "dark" : undefined}>
           <div className={styles.viewBar}>
           <AmOpsBar label="주방 보기">
             <AmOpsCounts items={[
@@ -211,6 +220,12 @@ export default function KitchenDashboard({
             ]} />
             <AmOpsSpacer />
             <Fragment key="reception-control">{receptionControl}</Fragment>
+            <span className="am-ops-kitchen-theme">
+              <span id={`${boardId}-theme`}>어둡게 보기</span>
+              <SwitchPrimitive.Root checked={dark} onCheckedChange={changeTheme} aria-labelledby={`${boardId}-theme`} className="am-switch am-switch-sm">
+                <SwitchPrimitive.Thumb className="am-switch-thumb" />
+              </SwitchPrimitive.Root>
+            </span>
             <AmViewSwitch label="주문 보기 방식" value={view} onChange={setView}
               items={[{ value: "board", label: "칸반", icon: <LayoutGrid aria-hidden="true" /> }, { value: "list", label: "리스트", icon: <List aria-hidden="true" /> }]} />
           </AmOpsBar>
@@ -219,10 +234,8 @@ export default function KitchenDashboard({
             <KitchenToolbar query={query} setQuery={setQuery} searchField={searchField} setSearchField={setSearchField}
               sort={sort} setSort={setSort} refreshing={refreshing}
               tools={view === "board" ? (
-                <><KitchenStageFilter {...stageFilterProps} /><KitchenMenuFilter {...menuFilterProps} /></>
-              ) : !progressOpen && (
-                <button type="button" className={amButtonClass({ size: "sm" })} aria-expanded={false} onClick={() => setProgressOpen(true)}>조리 진척도</button>
-              )}
+                <><KitchenStageFilter {...stageFilterProps} /><KitchenMenuFilter {...menuFilterProps} />{nowButton}</>
+              ) : nowButton}
               onRefresh={() => { setError(undefined); refresh(() => router.refresh()); }} />
           </div>
           {error && <AmNotice tone="error" role="alert">{error}</AmNotice>}
@@ -237,12 +250,10 @@ export default function KitchenDashboard({
                       </button>
                     ))}
                   </div>}
-                  {!showProgress && visibleStages.includes("cooking") && (
-                    <button type="button" className={amButtonClass({ size: "sm" })} onClick={() => setProgressOpen(true)}>조리 진척도</button>
-                  )}
                 </div>
                 {!visibleStages.length && <p className={`${styles.empty} am-ops-muted`}>표시할 조리 상태를 선택해 주세요.</p>}
-                <div className={styles.board} data-stage-count={visibleStages.length} data-progress-open={showProgress || undefined}>
+                <div className={styles.boardWrap} data-now-open={showProgress || undefined}>
+                <div className={styles.board} data-stage-count={visibleStages.length}>
                   {KITCHEN_STAGES.filter(value => visibleStages.includes(value)).map(value => {
                     const stageOrders = ordersByStage[value];
                     const stageIds = stageOrders.map(order => order.id);
@@ -278,19 +289,8 @@ export default function KitchenDashboard({
                             {KITCHEN_STAGE_LABELS[value]}
                             <span className="type-caption site-copy-muted">{stageOrders.length}건</span>
                           </h3>
-                          {value === "cooking" && !showProgress && (
-                            <div className="hidden lg:block">
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <button type="button" className="am-ops-iconbtn" aria-label="조리 진척도" aria-expanded={false}
-                                    onClick={() => setProgressOpen(true)}><BarChart3 aria-hidden="true" /></button>
-                                </TooltipTrigger>
-                                <TooltipContent>조리 진척도</TooltipContent>
-                              </Tooltip>
-                            </div>
-                          )}
                         </header>
-                        <div className={styles.columnBody} data-progress={value === "cooking" && showProgress || undefined}>
+                        <div className={styles.columnBody}>
                           <div className={styles.orderArea}>
                             {stageOrders.length ? (
                               <div className={styles.orderGrid}>{stageOrders.map(order => (
@@ -299,28 +299,24 @@ export default function KitchenDashboard({
                               ))}</div>
                             ) : <p className="am-ops-muted">주문이 없습니다.</p>}
                           </div>
-                          {value === "cooking" && showProgress && (
-                            <div className="hidden lg:contents">
-                              <KitchenProgress menuFilter={selectedMenus} orders={stageOrders} close={() => setProgressOpen(false)} />
-                            </div>
-                          )}
                         </div>
                       </section>
                     );
                   })}
                 </div>
-                {showProgress && <div className="lg:hidden">
-                  <KitchenProgress menuFilter={selectedMenus} orders={ordersByStage.cooking} close={() => setProgressOpen(false)} />
-                </div>}
+                {showProgress && nowPanel}
+                </div>
               </>
             ) : (
-              <div className={styles.listView} data-progress={progressOpen || undefined}>
+              <div className={styles.boardWrap} data-now-open={progressOpen || undefined}>
+                <div className={styles.listView}>
                 <KitchenOrderList orders={visibleOrders} controls={controls} now={now} roomName={roomName}
                   menuFilter={selectedMenus} menuFilterControl={<KitchenMenuFilter iconOnly {...menuFilterProps} />}
                   stageFilterControl={<KitchenStageFilter iconOnly {...stageFilterProps} />}
                   selectedCount={selectedOrders.length} selectionFull={selectionFull} busy={pending} print={printOrder}
                   selectAll={checked => selectOrders(visibleOrders.map(order => order.id), checked)} />
-                {progressOpen && <KitchenProgress menuFilter={selectedMenus} orders={ordersByStage.cooking} close={() => setProgressOpen(false)} />}
+                </div>
+                {progressOpen && nowPanel}
               </div>
             )}
           </div>
@@ -336,6 +332,8 @@ export default function KitchenDashboard({
         </div>
         </AmRoomTabs>
       </div>
+      <KitchenCancelDialog key={cancelId ?? "none"} order={orders.find(order => order.id === cancelId)} busy={pending} error={cancelError}
+        onClose={() => { if (!pending) setCancelId(undefined); }} onConfirm={cancelOrder} />
       <AlertDialog open={returnIds.length > 0} onOpenChange={open => { if (!open) setReturnIds([]); }}>
         <AlertDialogContent>
           <AlertDialogHeader>

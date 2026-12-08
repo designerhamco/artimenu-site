@@ -61,7 +61,10 @@ export default function OrderDashboard({
   floorPlan, view, onHistoryFilterApply, autoRefresh = true,
   recordSources, arrivalGroups, historyPath, receptionControl, manualOrderActions, moveAction, settlementAction, settlementGroups = [], mutationAction = mutateOrderAction,
   acceptReminderMinutes = 0,
+  askNotifications = false,
 }: {
+  /** 사장님 · 매니저: ask once (in-app card first) for notifications in other windows. */
+  askNotifications?: boolean;
   /** 접수 안 된 주문 다시 알리기 (minutes, 0 = 끔); only passed while 자동 접수 is off. */
   acceptReminderMinutes?: number;
   manualOrderActions?: ManualOrderActions;
@@ -353,6 +356,7 @@ export default function OrderDashboard({
             .filter(order => isCurrentOrder(order))
             .map((order) => order.id)}
           onBackgroundPollingChange={setBackgroundPollingEnabled}
+          askNotifications={askNotifications}
         /> : null}
         {!history && autoRefresh && acceptReminderMinutes ? <OrderAcceptReminder menuSiteId={menuSiteId} minutes={acceptReminderMinutes}
           waitingSince={orders.filter(order => order.acceptStage === "waiting").map(order => order.createdAt)} /> : null}
