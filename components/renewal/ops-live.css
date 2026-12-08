@@ -28,6 +28,25 @@
 .am-ops-call-head .am-ops-elapsed[data-tone="accent"] { color: var(--ds-tint-accent-ink); }
 .am-ops-call-req { margin: 0; font-size: 22px; font-weight: var(--ds-fw-heavy); line-height: 1.35; overflow-wrap: anywhere; }
 .am-ops-call-req[data-long] { font-size: var(--ds-fs-17); font-weight: 600; line-height: 1.5; }
+/* Long requests (2026-12-07): four lines, then 더 보기 opens the rest in place. */
+.am-ops-call-req[data-clamped] { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.am-ops-call-more { align-self: flex-start; margin-top: -6px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); color: var(--ds-ink-3); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.am-ops-call-more:focus-visible { outline: 2px solid var(--ds-focus, #000); outline-offset: 2px; }
+/* 오늘 처리한 호출 (OpsSubC frame 03): a 360px white column beside the cards from 1280px, below them otherwise. */
+.am-ops-callwrap { display: grid; gap: var(--ds-sp-4); align-items: start; }
+@media (min-width: 1280px) { .am-ops-callwrap { grid-template-columns: minmax(0, 1fr) 360px; } }
+.am-ops-calltoday { min-width: 0; padding: 18px 20px; border-radius: 14px; background: var(--ds-bg); }
+.am-ops-calltoday-title { margin: 0 0 12px; font-size: var(--ds-fs-15); font-weight: var(--ds-fw-bold); }
+.am-ops-calltoday > ol { margin: 0; padding: 0; list-style: none; }
+.am-ops-calltoday li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--ds-line); font-size: var(--ds-fs-14); }
+.am-ops-calltoday-time { color: var(--ds-ink-3); font-weight: 600; font-variant-numeric: tabular-nums; }
+.am-ops-calltoday-text { min-width: 0; overflow-wrap: anywhere; }
+.am-ops-calltoday-text > small { font-size: var(--ds-fs-12); color: var(--ds-ink-3); }
+.am-ops-calltoday-who { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: var(--ds-fs-12); font-weight: 600; color: var(--ds-ink-3); }
+.am-ops-calltoday-who > .site-profile-avatar { width: 22px; height: 22px; }
+.am-ops-calltoday-who > .site-profile-avatar [data-slot="avatar-fallback"] { font-size: 11px; }
+.am-ops-calltoday-all { display: inline-block; margin-top: 14px; font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); color: var(--ds-ink); text-decoration: underline; text-underline-offset: 3px; }
+.am-ops-card-head > h2[id] { scroll-margin-top: 140px; }
 .am-ops-call-by { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); color: var(--ds-tint-info-ink); }
 /* 확인한 직원 · 처리자 (2026-12-07): the person's avatar circle beside the nickname. */
 .am-ops-handler { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--ds-fs-13); color: var(--ds-ink-2); }
