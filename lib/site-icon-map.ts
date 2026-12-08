@@ -98,6 +98,7 @@ export const SITE_ICON_MAP = {
   "Smartphone": "smartphone-line",
   "Sparkles": "sparkling-line",
   "Square": "checkbox-blank-line",
+  "Star": "star-line",
   "Store": "store-2-line",
   "Tablet": "tablet-line",
   "Tags": "price-tag-3-line",

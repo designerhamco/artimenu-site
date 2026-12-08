@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getDiningTemplateFeatures } from "@/lib/dining-product-tiers";
 import { getPublicMenuDataBySlug } from "@/lib/menu-page-data";
-import type { ManualOrderActions, ManualOrderSubmission } from "@/lib/manual-order";
+import type { ManualOrderActions, ManualOrderCategory, ManualOrderSubmission } from "@/lib/manual-order";
 import { normalizeOrderManagementId } from "@/lib/order-management";
 import { isOrderDashboardRuntimeEnabledForSite } from "@/lib/order-dashboard-runtime";
 import { normalizeOrderPhone } from "@/lib/order-session-policy";
@@ -14,6 +14,7 @@ import { requireMenuSitePermission, requireMenuSiteWriteAccess } from "@/lib/ser
 import { getPostpayOrderCatalog } from "@/lib/server/postpay-order-catalog-service";
 import { hasPaidTableOperationsAccess } from "@/lib/server/table-operations-eligibility-service";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { markOrderManualPayment, OrderManagementError } from "@/lib/server/order-management-service";
 
 async function canCreateOrders(menuSiteId: string) {
   return isOrderDashboardRuntimeEnabledForSite(menuSiteId) && isPostpayOrderRuntimeEnabledForSite(menuSiteId)
@@ -34,9 +35,14 @@ export async function loadManualOrderCatalog(siteId: string): ReturnType<ManualO
     if (!data || data.menuSite.id !== menuSiteId) return { error: "메뉴판을 불러오지 못했습니다." };
     const categoryIds = new Map<string, string | null>();
     const items = await getPostpayOrderCatalog(menuSiteId, data, categoryIds);
-    const categories = data.categories.map(category => ({
+    // 품절 menus, shown dimmed (same visible/price rules as the order catalog, only sold out).
+    const { data: soldOutRows } = await createAdminClient().from("menu_items").select("id, name, price, category_id")
+      .eq("menu_site_id", menuSiteId).eq("visible", true).eq("price_visible", true).eq("is_sold_out", true)
+      .order("sort_order").limit(500);
+    const categories: ManualOrderCategory[] = data.categories.map(category => ({
       id: category.id, name: category.name, items: items.filter(item => categoryIds.get(item.id) === category.id),
-    })).filter(category => category.items.length > 0);
+      soldOut: (soldOutRows ?? []).filter(row => row.category_id === category.id).map(row => ({ id: row.id, name: row.name, price: row.price ?? 0 })),
+    })).filter(category => category.items.length > 0 || Boolean(category.soldOut?.length));
     const uncategorized = items.filter(item => categoryIds.get(item.id) == null);
     if (uncategorized.length) categories.push({ id: "uncategorized", name: "기타 메뉴", items: uncategorized });
     return { catalog: categories };
@@ -72,10 +78,23 @@ export async function submitManualOrderAction(siteId: string, input: ManualOrder
     if (error?.code === "22023") return { error: "메뉴의 판매 상태, 가격 또는 옵션이 변경됐습니다. 메뉴를 다시 선택해 주세요.", refreshCatalog: true };
     if (error || !data?.[0]) return { error: "주문을 등록하지 못했습니다. 다시 시도해 주세요." };
 
+    const orderId = data[0].order_id;
+    // 지금 받음: record the outside payment right away (needs 결제·주문 취소). The order stays even if this fails.
+    let paid = false, paymentError: string | undefined;
+    if (input.payNow === "manual_cash" || input.payNow === "manual_card") {
+      try {
+        await markOrderManualPayment({ menuSiteId, orderId, method: input.payNow });
+        paid = true;
+      } catch (error) {
+        paymentError = error instanceof OrderManagementError || error instanceof MenuSiteAccessError
+          ? error.message : "결제 완료를 기록하지 못했어요.";
+      }
+    }
+
     revalidatePath(`/mypage/menus/${menuSiteId}/orders`);
     revalidatePath(`/mypage/menus/${menuSiteId}/kitchen`);
     revalidatePath("/mypage/operations/orders");
-    return { orderId: data[0].order_id };
+    return { orderId, paid, paymentError };
   } catch (error) {
     return { error: error instanceof MenuSiteAccessError || error instanceof InvalidPostpayOrderPayloadError
       ? error.message : "주문을 등록하지 못했습니다. 입력한 내용을 확인해 주세요." };

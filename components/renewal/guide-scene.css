@@ -102,15 +102,15 @@
 .am .am-gs-ripple { position: absolute; z-index: 49; width: 36px; height: 36px; margin: -18px 0 0 -18px; border: 2px solid rgb(255 70 0 / 90%); border-radius: 50%; opacity: 0; pointer-events: none; }
 .am .am-gs-ripple[data-go] { animation: am-gs-ripple .5s ease-out; }
 @keyframes am-gs-ripple { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.4); } }
-/* Magnifier (display scene): the menu's 이전 · n / 4 · 다음 buttons sit at the screen's bottom edge, under the player
-   bar, so a 2.2× view of x 590–850 · y 825–885 (1440×900 stage) shows above it, with the cursor on 다음. */
-.am .am-gs-loupe { position: absolute; top: 560px; left: 434px; z-index: 55; width: 572px; height: 132px; overflow: hidden; border: 3px solid #fff; border-radius: 14px; background: #fff; box-shadow: 0 12px 32px rgb(0 0 0 / 35%); opacity: 0; transform: translateY(16px) scale(.94); transition: opacity .35s, transform .35s cubic-bezier(.4, 0, .2, 1); pointer-events: none; }
+/* Magnifiers (display scene): the menu's buttons sit at the screen's bottom edge, under the player bar, so a 2.2× view
+   of them shows above it with the cursor drawn on the button. Box, image offset and point are set per magnifier (Loupe). */
+.am .am-gs-loupe { position: absolute; z-index: 55; width: 572px; height: 132px; overflow: hidden; border: 3px solid #fff; border-radius: 14px; background: #fff; box-shadow: 0 12px 32px rgb(0 0 0 / 35%); opacity: 0; transform: translateY(16px) scale(.94); transition: opacity .35s, transform .35s cubic-bezier(.4, 0, .2, 1); pointer-events: none; }
 .am .am-gs-loupe[data-on] { opacity: 1; transform: none; }
-.am .am-gs-loupe-in { position: absolute; top: -1815px; left: -1298px; width: 3168px; height: 1980px; }
+.am .am-gs-loupe-in { position: absolute; }
 .am .am-gs-loupe-in img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .14s; }
 .am .am-gs-loupe-in img[data-on] { opacity: 1; }
-.am .am-gs-loupe-cursor { position: absolute; top: 62px; left: 443px; }
-.am .am-gs-loupe-ring { position: absolute; top: 66px; left: 447px; width: 72px; height: 72px; margin: -36px 0 0 -36px; border: 3px solid rgb(255 70 0 / 90%); border-radius: 50%; opacity: 0; }
+.am .am-gs-loupe-cursor { position: absolute; }
+.am .am-gs-loupe-ring { position: absolute; width: 72px; height: 72px; margin: -36px 0 0 -36px; border: 3px solid rgb(255 70 0 / 90%); border-radius: 50%; opacity: 0; }
 .am .am-gs-loupe-ring[data-go] { animation: am-gs-ripple .5s ease-out; }
 .am .am-gs-fade { position: absolute; inset: 0; z-index: 60; background: #fff; opacity: 0; pointer-events: none; transition: opacity .4s; }
 .am .am-gs-fade[data-on] { opacity: 1; }

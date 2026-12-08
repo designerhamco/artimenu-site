@@ -1,3 +1,5 @@
+import { AmImportantStar } from "@/components/renewal/AmImportantMark";
+import type { ImportantTableMark } from "@/lib/important-table";
 import { AmOpsChip } from "@/components/renewal/AmOps";
 import { formatElapsedMinutes, formatKoreanClockTime, formatKoreanDateTime } from "@/lib/korean-date-time";
 import type { OperationHistoryRecord } from "@/lib/operations-history";
@@ -28,8 +30,10 @@ export function isLateOrder(createdAt: string, now: number | null) {
 }
 
 /** Order card on the floor plan (renewal B, OpsSubB frame 06): name + state chips, small facts, total. */
-export default function OrderCardSummary({ pointLabel, order, records, fields, now, accept }: {
+export default function OrderCardSummary({ pointLabel, order, records, fields, now, accept, important }: {
   pointLabel: string;
+  /** 중요 테이블 (renewal C): ★ before the name. */
+  important?: ImportantTableMark | null;
   /** Counter acceptance of the shown order (renewal C step 2). */
   accept?: OrderAcceptStage;
   order: OperationHistoryRecord;
@@ -43,7 +47,7 @@ export default function OrderCardSummary({ pointLabel, order, records, fields, n
   return <div className="am-ops-ocard">
     {fields.has("number") && <span data-order-card="number" className="am-ops-ocard-number">#{order.orderNumber}</span>}
     <div className="am-ops-ocard-head">
-      <b>{pointLabel}</b>
+      <b><AmImportantStar mark={important} />{pointLabel}</b>
       {fields.has("status") && order.orderStatus && (
         <span data-order-card="status" className="am-ops-ocard-head">
           <OrderStage status={order.orderStatus} accept={accept} />
