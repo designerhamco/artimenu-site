@@ -43,3 +43,33 @@ test("store-ops C step 4-4: an empty wallet shows 못 보냄 · 잔액 부족 an
   assert.match(notice, /canCharge && !onSettings \? <Link/);
   assert.match(read("../app/mypage/operations/page.tsx"), /key: "alimtalk"/);
 });
+
+test("store-ops C: 주방에서 조리 전 취소 reuses the unpaid cancel, limited to 조리 전, behind ⋯", () => {
+  const action = read("../app/mypage/menus/[menuId]/kitchen/actions.ts");
+  assert.match(action, /cancelUnpaidOrder\(\{ menuSiteId: input\?\.menuSiteId, orderId: input\?\.orderId, reason: input\?\.reason, fromTableDetail: true \}\)/);
+  assert.match(read("./server/order-management-service.ts"), /canCancel: data\.permissions\.canCancelUnpaid === true/);
+  const dashboard = read("../app/mypage/menus/[menuId]/kitchen/KitchenDashboard.tsx");
+  assert.match(dashboard, /canCancel && order\.paymentStatus === "unpaid" && \(order\.status === "received" \|\| order\.status === "accepted"\)/);
+  const card = read("../app/mypage/menus/[menuId]/kitchen/KitchenOrderCard.tsx");
+  assert.match(card, /<DropdownMenuItem variant="destructive" onSelect=\{cancel\}>주문 취소<\/DropdownMenuItem>/);
+  assert.match(read("../app/mypage/menus/[menuId]/kitchen/KitchenCancelDialog.tsx"), /재료가 떨어졌어요/);
+});
+
+test("store-ops C: 여러 건 한꺼번에 접수하기 accepts only orders still waiting, with the 접수하기 permission", () => {
+  const service = read("./server/order-management-service.ts");
+  const batch = service.slice(service.indexOf("export async function acceptWaitingOrders"), service.indexOf("return { accepted, skipped"));
+  assert.match(batch, /requireMenuSiteWriteAccess\(menuSiteId, "order\.manage", "order_status_management"\)/);
+  assert.match(batch, /\.in\("id", orderIds\)\s*\.eq\("status", "received"\)/);
+  assert.match(batch, /orderIds\.length > 100/);
+  assert.match(read("../app/mypage/menus/[menuId]/orders/actions.ts"), /intent === "accept-batch"/);
+  assert.match(read("../app/mypage/menus/[menuId]/orders/OrderManagementList.tsx"), /선택한 \$\{toAccept\.length\}건 접수하기/);
+  assert.match(read("../app/mypage/menus/[menuId]/orders/OrderTableWorkspace.tsx"), /stage === "before"/);
+});
+
+test("store-ops C: cancelling an order cancels its pickup number, with a safety net on every queue read", () => {
+  const orders = read("./server/order-management-service.ts");
+  assert.match(orders, /cancelPickupEntriesForOrders\(\{ menuSiteId, orderIds: \[orderId\], actorUserId: context\.actorUserId \}\)/);
+  const pickup = read("./server/pickup-queue-service.ts");
+  assert.match(pickup, /\.in\("order_id", orderIds\)\.in\("status", \["waiting", "ready"\]\)/);
+  assert.equal(pickup.match(/await cancelEntriesOfCancelledOrders\(menuSiteId\);/g)?.length, 2);
+});

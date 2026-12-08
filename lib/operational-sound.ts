@@ -1,13 +1,13 @@
 import { getDashboardBrowserNotificationPreferenceKey, type DashboardArrivalKind, type DashboardBrowserNotificationPermission } from "./dashboard-arrival-alerts";
 
 export type OperationalSoundPreference = { receiveEnabled: boolean; enabled: boolean; tone: "chime" | "bell" | "beep"; volume: number; repeat: 1 | 3 | 5 };
-export const DEFAULT_OPERATIONAL_SOUND: OperationalSoundPreference = { receiveEnabled: false, enabled: true, tone: "chime", volume: 50, repeat: 1 };
+export const DEFAULT_OPERATIONAL_SOUND: OperationalSoundPreference = { receiveEnabled: false, enabled: true, tone: "chime", volume: 100, repeat: 1 };
 export const OPERATIONAL_SOUND_CHANGED = "artimenu:operational-sound-changed";
 export function operationalSoundKey(menuSiteId: string, kind: DashboardArrivalKind) { return `artimenu:operation-sound:${menuSiteId}:${kind}`; }
 export function normalizeOperationalSound(value: unknown): OperationalSoundPreference {
   const p = value && typeof value === "object" ? value as Record<string, unknown> : {};
   return { receiveEnabled: p.receiveEnabled === true, enabled: p.enabled !== false, tone: p.tone === "bell" || p.tone === "beep" ? p.tone : "chime",
-    volume: typeof p.volume === "number" && Number.isFinite(p.volume) ? Math.max(0, Math.min(100, Math.round(p.volume / 25) * 25)) : 50,
+    volume: typeof p.volume === "number" && Number.isFinite(p.volume) ? Math.max(0, Math.min(100, Math.round(p.volume / 25) * 25)) : 100,
     repeat: p.repeat === 3 || p.repeat === 5 ? p.repeat : 1 };
 }
 export function readOperationalSound(menuSiteId: string, kind: DashboardArrivalKind): OperationalSoundPreference {
@@ -33,11 +33,34 @@ export function stopOperationalSound() {
   playing.forEach(node => { try { node.stop(); } catch { /* Already completed. */ } });
   playing = [];
 }
+function sharedAudioContext() {
+  if (!audioContext || audioContext.state === "closed") audioContext = new window.AudioContext();
+  return audioContext;
+}
+/**
+ * Chrome and Edge refuse sound until the page has been pressed once (no prompt). True while that is so; then the
+ * screens show "눌러서 소리 켜기". Uses the user-activation flag first so no audio context is made just to look.
+ */
+export function operationalSoundBlocked(): boolean {
+  try {
+    const activation = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+    if (activation) return !activation.hasBeenActive && (!audioContext || audioContext.state !== "running");
+    return sharedAudioContext().state !== "running";
+  } catch { return false; }
+}
+/** Call from a press: wakes the shared audio so later alerts can sound. */
+export async function unlockOperationalSound(): Promise<boolean> {
+  try {
+    const context = sharedAudioContext();
+    if (context.state === "suspended") await context.resume();
+    return context.state === "running";
+  } catch { return false; }
+}
 export async function playOperationalSound(preference: OperationalSoundPreference): Promise<boolean> {
   const p = normalizeOperationalSound(preference);
   if (!p.enabled || p.volume === 0) return true;
   try {
-    if (!audioContext || audioContext.state === "closed") audioContext = new window.AudioContext();
+    audioContext = sharedAudioContext();
     if (audioContext.state === "suspended") await audioContext.resume();
     if (audioContext.state !== "running") return false;
     stopOperationalSound();
@@ -61,12 +84,34 @@ export async function playOperationalSound(preference: OperationalSoundPreferenc
 export function getOperationalBrowserPermission(): DashboardBrowserNotificationPermission {
   return "Notification" in window ? window.Notification.permission : "unsupported";
 }
-/** Called only from the settings save gesture; no permission prompt during monitoring. */
-export async function enableOperationalAlerts(preference: OperationalSoundPreference) {
+/** Asks the browser once, only from a press on 알림 켜기 (never on page load). */
+export async function requestOperationalNotifications(): Promise<DashboardBrowserNotificationPermission> {
   let permission = getOperationalBrowserPermission();
-  // Start audio from the gesture before awaiting the browser permission prompt.
-  const sound = playOperationalSound(preference);
   try { if (permission === "default") permission = await window.Notification.requestPermission(); }
   catch { permission = getOperationalBrowserPermission(); }
-  return { permission, soundReady: await sound };
+  return permission;
+}
+
+/** 다른 창 알림 ask card: 나중에 hides it on this browser for 7 days. */
+export const OPERATIONAL_NOTIFY_ASK_KEY = "artimenu:operation-notify-ask-until";
+export const OPERATIONAL_NOTIFY_ASK_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+export function notifyAskSnoozed(until: string | null, now: number) {
+  const value = Number(until);
+  return Number.isFinite(value) && value > now;
+}
+export function readNotifyAskSnoozed(now = Date.now()) {
+  try { return notifyAskSnoozed(window.localStorage.getItem(OPERATIONAL_NOTIFY_ASK_KEY), now); } catch { return false; }
+}
+export function snoozeNotifyAsk(now = Date.now()) {
+  try { window.localStorage.setItem(OPERATIONAL_NOTIFY_ASK_KEY, String(now + OPERATIONAL_NOTIFY_ASK_SNOOZE_MS)); } catch { /* The card simply shows again. */ }
+}
+
+export type OperationalBrowser = "chrome" | "edge" | "safari" | "samsung";
+/** Which "켜는 방법" tab opens first. Order matters: Edge and Samsung Internet also say Chrome, Chrome also says Safari. */
+export function detectOperationalBrowser(userAgent: string): OperationalBrowser {
+  if (/SamsungBrowser/i.test(userAgent)) return "samsung";
+  if (/Edg\//i.test(userAgent)) return "edge";
+  if (/Chrome|CriOS/i.test(userAgent)) return "chrome";
+  if (/Safari/i.test(userAgent)) return "safari";
+  return "chrome";
 }

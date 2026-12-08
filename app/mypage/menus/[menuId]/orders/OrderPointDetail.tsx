@@ -63,7 +63,9 @@ function PointOrderItems({ order }: { order: Order }) {
   );
 }
 
-export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permissions, onPrint, mutateAction, group, groupTableLabels, settlementAction, onGroupPaid, openOtherOrders, alimtalkAction, autoCheckAlimtalk }: {
+export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permissions, onPrint, mutateAction, group, groupTableLabels, settlementAction, onGroupPaid, openOtherOrders, alimtalkAction, autoCheckAlimtalk, onAddOrder }: {
+  /** 주문 추가: opens 주문 받기 with this table already chosen (renewal C, OpsSubC4 13). */
+  onAddOrder?: (button: HTMLButtonElement) => void;
   group?: OrderSettlementGroup;
   groupTableLabels?: string[];
   settlementAction?: PointOrderMutation;
@@ -218,6 +220,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
           </div>
           {feedback.status === "error" && feedback.message && !operation && <p role="alert" className="am-ops-alert">{feedback.message}</p>}
           <div className="am-ops-actions" data-align="end">
+            {onAddOrder ? <button type="button" className={amButtonClass({ size: "sm" })} disabled={pending} onClick={event => onAddOrder(event.currentTarget)}>주문 추가</button> : null}
             <button type="button" className={amButtonClass({ size: "sm" })} disabled={pending || !selected.length || !selected.every(canPrintPointOrder)}
               title="조리가 시작된 주문만 인쇄할 수 있습니다." onClick={() => onPrint(selected)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
             {permissions.canCancelUnpaid && (

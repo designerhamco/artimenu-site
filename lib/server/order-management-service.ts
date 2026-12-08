@@ -495,7 +495,9 @@ export async function listKitchenDashboard(menuSiteId: string) {
       })),
     }];
   });
-  return { orders, menuSiteName: data.menuSite.name, canManage: data.permissions.canManageKitchen === true };
+  return { orders, menuSiteName: data.menuSite.name, canManage: data.permissions.canManageKitchen === true,
+    // 주방에서 조리 전 취소: the existing 결제·주문 취소 permission.
+    canCancel: data.permissions.canCancelUnpaid === true };
 }
 
 /** With 자동 접수 off the kitchen may start only orders the counter accepted (or staff entered). */
@@ -618,6 +620,31 @@ export async function transitionOrderStatus({
   return assertUpdated(data);
 }
 
+/**
+ * 여러 건 한꺼번에 접수하기 (renewal C, after step 2): every chosen order still 접수 전 (`received`) becomes 조리 전
+ * (`accepted`) in one update; orders that moved on meanwhile are skipped. Same permission as one 접수하기.
+ */
+export async function acceptWaitingOrders({ menuSiteId: menuSiteIdValue, orderIds: orderIdValues }: { menuSiteId: unknown; orderIds: unknown[] }) {
+  const menuSiteId = normalizedId(menuSiteIdValue);
+  const orderIds = [...new Set(orderIdValues.map(normalizedId))];
+  if (orderIds.length === 0 || orderIds.length > 100) {
+    throw new OrderManagementError("INVALID_INPUT", "접수할 주문을 1~100건 골라 주세요.", 400);
+  }
+  const { context, supabase } = await requireMenuSiteWriteAccess(menuSiteId, "order.manage", "order_status_management");
+  await assertDashboardEnabled(menuSiteId);
+  const { data, error } = await supabase
+    .from("menu_customer_orders")
+    .update({ status: "accepted", status_updated_by: context.actorUserId, accepted_at: new Date().toISOString() })
+    .eq("menu_site_id", menuSiteId)
+    .in("id", orderIds)
+    .eq("status", "received")
+    .select("id");
+  if (error) mapUpdateError(error);
+  const accepted = data?.length ?? 0;
+  if (accepted === 0) throw new OrderManagementError("ORDER_CONFLICT", "접수할 주문이 없어요. 이미 접수됐는지 확인해 주세요.", 409);
+  return { accepted, skipped: orderIds.length - accepted };
+}
+
 export async function cancelUnpaidOrder({
   menuSiteId: menuSiteIdValue,
   orderId: orderIdValue,
@@ -661,7 +688,12 @@ export async function cancelUnpaidOrder({
     .select("id, status")
     .maybeSingle();
   if (error) mapUpdateError(error);
-  return assertUpdated(data);
+  const updated = assertUpdated(data);
+  // 주문 취소 → 대기번호 취소: a finished pickup order's number leaves the board with it.
+  await import("@/lib/server/pickup-queue-service")
+    .then(({ cancelPickupEntriesForOrders }) => cancelPickupEntriesForOrders({ menuSiteId, orderIds: [orderId], actorUserId: context.actorUserId }))
+    .catch(() => console.warn("[pickup-queue] order cancel sync failed"));
+  return updated;
 }
 
 export async function markOrderManualPayment({
