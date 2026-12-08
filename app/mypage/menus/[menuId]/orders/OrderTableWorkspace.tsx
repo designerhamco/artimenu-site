@@ -169,7 +169,8 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
   const detailGroup = detail?.groupId ? settlementGroups.find(group => group.id === detail.groupId) : undefined;
   const allChecked = selection?.kind === "checked" && availableIds.length > 0 && selectedHere.length === availableIds.length;
   const selectedOrders = activeOrders.filter(order => selectedPointIds.has(order.tableId));
-  const cancelOrder = selectedOrders.length === 1 && isPointOrderOperationAllowed(selectedOrders[0], permissions, "cancel") ? selectedOrders[0] : undefined;
+  const refundOrder = selectedOrders.length === 1 && isPointOrderOperationAllowed(selectedOrders[0], permissions, "refund") ? selectedOrders[0] : undefined;
+  const cancelOrder = refundOrder ?? (selectedOrders.length === 1 && isPointOrderOperationAllowed(selectedOrders[0], permissions, "cancel") ? selectedOrders[0] : undefined);
   const canPrintSelection = selectedOrders.length > 0 && selectedOrders.every(canPrintPointOrder);
 
   function settlementIntent(ids: ReadonlySet<string>): OrderSettlementIntent | undefined {
@@ -432,12 +433,12 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
           <button type="button" className={btn()} disabled={!moveTarget || pending}
             onClick={event => { if (moveTarget) openMoveOrder(moveTarget, event.currentTarget); }}>주문(테이블) 이동</button>
           <button type="button" className={btn("danger")} disabled={!cancelOrder} data-order-table-cancel
-            title={!cancelOrder ? "조리전 상태의 미결제 주문 한 건을 선택해 주세요." : undefined}
+            title={!cancelOrder ? "조리전 미결제 주문이나 결제 완료한 주문 한 건을 선택해 주세요." : undefined}
             onClick={event => {
               if (!cancelOrder) return;
               const point = pointsById.get(cancelOrder.tableId);
-              if (point) openOperation("cancel", cancelOrder, point, event.currentTarget);
-            }}>주문 취소</button>
+              if (point) openOperation(refundOrder ? "refund" : "cancel", cancelOrder, point, event.currentTarget);
+            }}>{refundOrder ? "환불 후 취소" : "주문 취소"}</button>
           <SettlementButtons disabled={pending} intent={settlementIntent(selectedPointIds)} open={openSettlement} />
         </div>
       )}

@@ -10,6 +10,7 @@ import {
   canCancelUnpaidOrder,
   canMarkManualPayment,
   canRecordTableOrderPayment,
+  canRefundPaidOrder,
   getNextOrderStatus,
   normalizeCancellationReason,
   normalizeManualPaymentMethod,
@@ -693,6 +694,60 @@ export async function cancelUnpaidOrder({
   await import("@/lib/server/pickup-queue-service")
     .then(({ cancelPickupEntriesForOrders }) => cancelPickupEntriesForOrders({ menuSiteId, orderIds: [orderId], actorUserId: context.actorUserId }))
     .catch(() => console.warn("[pickup-queue] order cancel sync failed"));
+  return updated;
+}
+
+/**
+ * 결제한 주문 환불 후 취소 (record only): the order becomes cancelled and its payment refunded.
+ * No money moves in the app — counter payments are returned by the store itself.
+ * Needs both halves of 결제·주문 취소 (payment.manual + order.cancel_unpaid).
+ */
+export async function refundPaidOrder({
+  menuSiteId: menuSiteIdValue,
+  orderId: orderIdValue,
+  reason,
+}: {
+  menuSiteId: unknown;
+  orderId: unknown;
+  reason: unknown;
+}) {
+  const menuSiteId = normalizedId(menuSiteIdValue);
+  const orderId = normalizedId(orderIdValue);
+  const cancellationReason = normalizedCancellationReason(reason);
+  const { context, supabase } = await requireMenuSiteWriteAccess(
+    menuSiteId,
+    "payment.manual",
+    "order_manual_payment",
+  );
+  if (!hasMenuSitePermission(context, "order.cancel_unpaid")) {
+    throw new OrderManagementError("ORDER_CONFLICT", "결제·주문 취소 권한이 있어야 환불할 수 있어요.", 403);
+  }
+  await assertDashboardEnabled(menuSiteId);
+  const current = await loadOrderForMutation(menuSiteId, orderId);
+  if (!canRefundPaidOrder(current.status, current.payment_status)) {
+    throw new OrderManagementError("ORDER_CONFLICT", "결제 완료로 기록한 주문만 환불할 수 있어요.", 409);
+  }
+  const now = new Date().toISOString();
+  const { data, error } = await supabase
+    .from("menu_customer_orders")
+    .update({
+      status: "cancelled",
+      payment_status: "refunded",
+      status_updated_by: context.actorUserId,
+      cancelled_at: now,
+      cancellation_reason: cancellationReason,
+    })
+    .eq("menu_site_id", menuSiteId)
+    .eq("id", orderId)
+    .eq("status", current.status)
+    .eq("payment_status", "manual_paid")
+    .select("id, status")
+    .maybeSingle();
+  if (error) mapUpdateError(error);
+  const updated = assertUpdated(data);
+  await import("@/lib/server/pickup-queue-service")
+    .then(({ cancelPickupEntriesForOrders }) => cancelPickupEntriesForOrders({ menuSiteId, orderIds: [orderId], actorUserId: context.actorUserId }))
+    .catch(() => console.warn("[pickup-queue] order refund sync failed"));
   return updated;
 }
 
