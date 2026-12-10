@@ -686,3 +686,6 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am-ops-newband > button:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 /* Store operations toasts follow the rounded C look; the rest of the site keeps the square bar. */
 body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
+
+/* 대기번호 카드의 ⋯ (취소가 들어 있음). */
+.am-ops-prd-more { grid-row: 1; align-self: start; justify-self: end; }

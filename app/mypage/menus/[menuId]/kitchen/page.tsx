@@ -10,6 +10,7 @@ import { MenuSiteAccessError } from "@/lib/menu-site-permissions";
 import { isStoreOperationsAvailable } from "@/lib/product-focus-policy";
 import { listKitchenDashboard, OrderManagementError } from "@/lib/server/order-management-service";
 import { getStoreOperationsContext } from "@/lib/server/store-operations-context";
+import { loadManualOrderCatalog, submitManualOrderAction } from "../orders/manual-order-actions";
 import KitchenDashboard from "./KitchenDashboard";
 
 export const metadata: Metadata = {
@@ -59,6 +60,15 @@ export default async function KitchenDashboardPage({ params }: {
     <StoreOperationsShell sites={sites} selectedSite={selectedSite} activeSection="kitchen">
       <OperationsViewLayout title="주방 대시보드" selectable={false}>
         <KitchenDashboard key={menuId} menuSiteId={menuId} menuSiteName={data.menuSiteName} orders={data.orders} canManage={data.canManage} canCancel={data.canCancel} canRefund={data.canRefund}
+          manualOrder={data.canTakeOrders ? {
+            actions: { load: loadManualOrderCatalog.bind(null, menuId), submit: submitManualOrderAction.bind(null, menuId) },
+            points: floor.points.filter(point => point.status === "active").map(point => {
+              const roomId = floorMemberships(floor.document).find(member => member.pointId === point.id)?.roomId;
+              const roomName = floor.document.rooms.find(room => room.id === roomId)?.name;
+              return { id: point.id, label: roomName ? `${roomName} · ${point.label}` : point.label };
+            }),
+            canPayNow: data.canPayNow,
+          } : undefined}
           rooms={floor.document.rooms}
           roomIdByTable={Object.fromEntries(floorMemberships(floor.document).map(({ pointId, roomId }) => [pointId, roomId]))} />
       </OperationsViewLayout>

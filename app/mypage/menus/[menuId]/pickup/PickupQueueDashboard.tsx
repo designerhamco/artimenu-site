@@ -9,7 +9,8 @@ import { amButtonClass, AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { AmOpsChip, AmOpsEmpty } from "@/components/renewal/AmOps";
 import { AmOpsSpacer, AmOpsTitlebarTools } from "@/components/renewal/AmOpsWork";
-import { Bell, Check, Clock, MessageSquare, Monitor, Plus, X } from "@/app/components/ui/site-icon";
+import { Bell, Check, Clock, MessageSquare, Monitor, MoreHorizontal, Plus, X } from "@/app/components/ui/site-icon";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/app/components/ui/dropdown-menu";
 import { PICKUP_AUTO_COMPLETE_MINUTES, PICKUP_LONG_WAIT_MINUTES, pickupWaitMinutes } from "@/lib/pickup-queue";
 import type { PickupCookingOrder, PickupQueueEntry } from "@/lib/server/pickup-queue-service";
 
@@ -64,6 +65,7 @@ export default function PickupQueueDashboard({
   businessDate,
   entries,
   pickupOrders,
+  autoAccept = true,
   cooking,
   autoCompleteMinutes,
   canEditSettings,
@@ -73,6 +75,7 @@ export default function PickupQueueDashboard({
   businessDate: string;
   entries: PickupQueueEntry[];
   pickupOrders: boolean;
+  autoAccept?: boolean;
   cooking: PickupCookingOrder[];
   autoCompleteMinutes: number;
   canEditSettings: boolean;
@@ -110,7 +113,7 @@ export default function PickupQueueDashboard({
           <section className="am-ops-pcol" aria-label={`만드는 중 ${cooking.length}건`}>
             <h3 className="am-ops-pcol-h type-item-title"><i style={{ background: "#2D4A7A" }} />만드는 중 <small>{cooking.length}</small></h3>
             {cooking.map((order) => {
-              const stage = COOKING_LABELS[order.status] ?? "조리 중";
+              const stage = order.status === "received" && autoAccept ? "조리 전" : COOKING_LABELS[order.status] ?? "조리 중";
               const minutes = now === null ? null : pickupWaitMinutes(order.createdAt, now);
               return (
                 <div key={order.id} className="am-ops-pmini">
@@ -235,6 +238,7 @@ function QueueEntryRow({ menuSiteId, entry, now, autoCompleteMinutes }: {
   const [state, action, pending] = useActionState(transitionPickupQueueAction, initialPickupQueueActionState);
   const [callState, callAction, callPending] = useActionState(callPickupQueueAction, initialPickupQueueActionState);
   const [againState, againAction, againPending] = useActionState(renotifyPickupQueueAction, initialPickupQueueActionState);
+  const cancelRef = useRef<HTMLButtonElement>(null);
   const called = entry.status === "ready";
   const busy = pending || callPending || againPending;
   const feedback = againState.message ? againState : callState.message ? callState : state;
@@ -261,7 +265,16 @@ function QueueEntryRow({ menuSiteId, entry, now, autoCompleteMinutes }: {
         {!called && entry.alimtalkBlocked ? <span className="am-ops-late-chip" role="status">못 보냄 · 잔액 부족</span> : null}
         <small>{meta.filter(Boolean).join(" · ")}</small>
       </span>
-      <button type="submit" name="nextStatus" value="cancelled" disabled={busy} className="am-ops-prd-cancel" aria-label={`${entry.queueNumber}번 취소`}>취소</button>
+      {/* 취소 lives in ⋯ like the kitchen ticket (2026-12-10); the hidden button keeps the same form submit. */}
+      <button ref={cancelRef} type="submit" name="nextStatus" value="cancelled" hidden tabIndex={-1} aria-hidden="true" />
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild>
+          <button type="button" className="am-ops-iconbtn am-ops-prd-more" data-size="xs" aria-label={`${entry.queueNumber}번 더 보기`} title="더 보기" disabled={busy}><MoreHorizontal aria-hidden="true" /></button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="am-ops-kmenu">
+          <DropdownMenuItem variant="destructive" onSelect={() => cancelRef.current?.form?.requestSubmit(cancelRef.current)}><X aria-hidden="true" /> 번호 취소</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <div className="am-ops-prd-a">
         {called ? (<>
           <button type="submit" formAction={againAction} disabled={busy} data-again

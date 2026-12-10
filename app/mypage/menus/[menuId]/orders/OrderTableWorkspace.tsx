@@ -373,7 +373,7 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
                   return (
                     <FloorPlanObject key={point.id} rect={placement} label={point.label} disabled={disabled}
                       selected={selected} data-checked={checked || undefined} data-order-settlement={groupNumber || undefined}
-                      data-order-table-card data-order-empty={!representative && !group ? true : undefined} data-order-dim={dim || undefined} data-order-new={representative ? (ordersById.get(representative.id)?.acceptStage ? ordersById.get(representative.id)?.acceptStage === "waiting" : representative.orderStatus === "received") || undefined : undefined} pointKind={point.kind ?? "table"}>
+                      data-order-table-card data-order-empty={!representative && !group ? true : undefined} data-order-dim={dim || undefined} data-order-new={representative ? (ordersById.get(representative.id)?.acceptStage ? ordersById.get(representative.id)?.acceptStage === "waiting" : !autoAccept && representative.orderStatus === "received") || undefined : undefined} pointKind={point.kind ?? "table"}>
                       <button type="button" className="site-order-table-card-select" disabled={disabled}
                         aria-label={`${point.label} 주문 보기`} aria-pressed={selected} onClick={event => {
                           const closing = selection?.kind === "single" && selectedPointIds.has(point.id);

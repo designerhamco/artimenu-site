@@ -493,3 +493,14 @@
 
 /* 전체 메뉴판 current orders (OpsSubC7 17-2): stage buttons, then the menu select at the right. */
 .am-ops-stagebar[data-all-menus] > .am-select { width: auto; min-width: 160px; margin-left: auto; }
+
+/* 룸 삭제 팝업 (2026-12-10, C look). */
+.am .am-ops-roomdel { display: grid; gap: 14px; }
+.am .am-ops-roomdel > ul { display: grid; gap: 4px; max-height: 180px; margin: 0; padding: 12px 14px; overflow: auto; border-radius: 10px; background: #f7f7f7; list-style: none; font-size: 14px; }
+.am .am-ops-roomdel-opt { display: grid; gap: 8px; }
+.am .am-ops-roomdel-opt > label { font-size: 13px; font-weight: 600; }
+.am .am-ops-roomdel-opt > div { display: flex; gap: 8px; }
+.am .am-ops-roomdel-opt > div > select { flex: 1; min-width: 0; }
+.am .am-ops-roomdel-note { margin: 0; color: #6b6b6b; font-size: 13px; line-height: 1.5; }
+/* Older shared parts shown inside an ops dialog (보관함 목록) take the rounded corners. */
+.am.am-dialog[data-surface="ops"] :is(.site-field, .site-button, .site-chip) { border-radius: 10px; }

@@ -547,6 +547,8 @@ export async function listKitchenDashboard(menuSiteId: string) {
     }];
   });
   return { orders, menuSiteName: data.menuSite.name, canManage: data.permissions.canManageKitchen === true,
+    // 주방 작업 줄의 주문 받기 (2026-12-10): the order screen's staff order, same permissions.
+    canTakeOrders: data.permissions.canManage === true, canPayNow: data.permissions.canMarkManualPayment === true,
     // 주방에서 조리 전 취소: the existing 결제·주문 취소 permission.
     canCancel: data.permissions.canCancelUnpaid === true,
     // 주방에서 결제한 주문 환불 후 취소 (2026-12-10): both halves of 결제·주문 취소, as on the order screen.
