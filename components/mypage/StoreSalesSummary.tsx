@@ -1,13 +1,13 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ChevronLeft, ChevronRight } from "@/app/components/ui/site-arrow";
-import { amButtonClass } from "@/components/renewal";
-import { AmOpsCard, AmOpsEmpty } from "@/components/renewal/AmOps";
+import { AmOpsEmpty } from "@/components/renewal/AmOps";
+import { AmOpsTitlebarTools } from "@/components/renewal/AmOpsWork";
 import type { SalesMonthSummary } from "@/lib/sales-summary";
 
 export const formatSalesAmount = (amount: number) => `${amount.toLocaleString("ko-KR")}원`;
 const count = (value: number) => value.toLocaleString("ko-KR");
-const METHODS = { manual_card: "외부 카드 단말기", manual_cash: "현금", pg: "PG", other: "기타" } as const;
+const METHODS = { manual_card: "카드", manual_cash: "현금", pg: "온라인 결제", other: "기타" } as const;
 
 export type SalesMonthNavigation = { label: string; previousHref: string | null; nextHref: string | null; current: boolean };
 
@@ -40,6 +40,7 @@ function DailyCalendar({ days, todayDate }: { days: SalesMonthSummary["days"]; t
         const detail = `${date}일 · ${formatSalesAmount(day.collectedAmount)} · 접수 ${count(day.orderCount)}건 · 결제 완료 ${count(day.paidOrderCount)}건`;
         return <li key={day.date} title={future ? `${date}일` : detail} data-today={day.date === todayDate ? "" : undefined} data-future={future ? "" : undefined}
           data-sold={!future && day.collectedAmount > 0 ? "" : undefined}
+          data-strong={!future && day.collectedAmount > 0 && 0.14 + ratio * 0.6 > 0.5 ? "" : undefined}
           style={!future && day.collectedAmount > 0 ? { "--sold": (0.14 + ratio * 0.6).toFixed(2) } as CSSProperties : undefined}>
           <b aria-hidden="true">{date}</b>
           {!future ? <span className="am-ops-cal-amount" aria-hidden="true">{formatCalendarAmount(day.collectedAmount)}</span> : null}
@@ -50,7 +51,7 @@ function DailyCalendar({ days, todayDate }: { days: SalesMonthSummary["days"]; t
   </div>;
 }
 
-const METHOD_TONES = ["var(--ds-ink)", "var(--ds-accent)", "#b5b5b5", "var(--ds-tint-info-ink)"];
+const METHOD_TONES = ["#000", "#ff4600", "#a3a3a3", "#2457d6"];
 
 /**
  * 매출, store-operations renewal C (OpsSubC2 section 07): month ‹ ›, one hero card with the month's collected amount
@@ -68,70 +69,75 @@ export default function StoreSalesSummary({ summary, menuId, ordersAvailable, na
   const stats = navigation.current ? [
     { label: "오늘 결제 완료", value: formatSalesAmount(summary.today.collectedAmount), foot: `결제 완료 ${count(summary.today.paidOrderCount)}건` },
     { label: "오늘 접수 주문", value: `${count(summary.today.orderCount)}건`, foot: "취소 포함" },
-    { label: `${month} 접수 주문`, value: `${count(summary.monthTotals.orderCount)}건`, foot: "취소 포함" },
+    { label: "이번 달 접수 주문", value: `${count(summary.monthTotals.orderCount)}건`, foot: "취소 포함" },
   ] : [
     { label: `${month} 결제 완료 건수`, value: `${count(summary.monthTotals.paidOrderCount)}건`, foot: `결제가 있던 날 ${count(paidDays)}일` },
     { label: `${month} 취소 주문`, value: `${count(summary.orderStates.cancelledOrderCount)}건`, foot: formatSalesAmount(summary.orderStates.cancelledOrderAmount) },
     { label: `${month} 접수 주문`, value: `${count(summary.monthTotals.orderCount)}건`, foot: "취소 포함" },
   ];
   return <div className="am-ops-page">
-    <div className="am-ops-bar-row">
+    <AmOpsTitlebarTools>
+      <span className="am-ops-bar-spacer" aria-hidden="true" />
       <nav className="am-ops-month" aria-label="조회 월">
-        {navigation.previousHref ? <Link href={navigation.previousHref} className="am-ops-iconbtn" aria-label="이전 달"><ChevronLeft aria-hidden="true" /></Link>
-          : <span className="am-ops-iconbtn" aria-disabled="true"><ChevronLeft aria-hidden="true" /></span>}
+        {navigation.previousHref ? <Link href={navigation.previousHref} className="am-ops-ibtn" aria-label="지난달"><ChevronLeft aria-hidden="true" /></Link>
+          : <span className="am-ops-ibtn" aria-disabled="true"><ChevronLeft aria-hidden="true" /></span>}
         <b aria-current="date">{navigation.label}</b>
-        {navigation.nextHref ? <Link href={navigation.nextHref} className="am-ops-iconbtn" aria-label="다음 달"><ChevronRight aria-hidden="true" /></Link>
-          : <span className="am-ops-iconbtn" aria-disabled="true"><ChevronRight aria-hidden="true" /></span>}
+        {navigation.nextHref ? <Link href={navigation.nextHref} className="am-ops-ibtn" aria-label="다음 달"><ChevronRight aria-hidden="true" /></Link>
+          : <span className="am-ops-ibtn" aria-disabled="true"><ChevronRight aria-hidden="true" /></span>}
       </nav>
-      <span className="am-ops-spacer" />
-      {ordersAvailable ? <Link href={`/mypage/menus/${menuId}/orders`} className={amButtonClass({ variant: "outline", size: "sm" })}>주문 내역 보기</Link> : null}
-    </div>
+      {ordersAvailable ? <Link href={`/mypage/menus/${menuId}/orders`} className="am-ops-plink">주문 내역 보기</Link> : null}
+    </AmOpsTitlebarTools>
     <div className="am-ops-sales">
       <section className="am-ops-sales-main" aria-label="매출 요약">
         <div className="am-ops-sales-hero">
-          <div className="am-ops-sales-total">
-            <span>{month} 결제 완료액</span>
+          <div className="am-ops-sales-total" title={`결제 완료 ${count(summary.monthTotals.paidOrderCount)}건`}>
+            <span>{navigation.current ? "이번 달" : month} 결제 완료</span>
             <b>{count(summary.monthTotals.collectedAmount)}<small>원</small></b>
-            <span>결제 완료 {count(summary.monthTotals.paidOrderCount)}건</span>
+            <span className="sr-only">결제 완료 {count(summary.monthTotals.paidOrderCount)}건</span>
           </div>
           <dl className="am-ops-sales-stats">
-            {stats.map(stat => <div key={stat.label}><dt>{stat.label}</dt><dd>{stat.value}</dd><dd>{stat.foot}</dd></div>)}
+            {stats.map(stat => <div key={stat.label} title={stat.foot}><dt>{stat.label}</dt><dd>{stat.value}</dd><dd className="sr-only">{stat.foot}</dd></div>)}
           </dl>
         </div>
-        <div className="am-ops-sales-cal-head"><h2 className="type-content-title">날마다 결제 완료액</h2><span>진할수록 많이 팔린 날{navigation.current ? " · 오늘은 테두리" : ""} · 한국 시간 · 결제 완료일 기준</span></div>
+        <div className="am-ops-sales-cal-head"><h2 className="type-content-title">날마다 결제 완료액</h2><span>진할수록 많이 팔린 날{navigation.current ? " · 오늘은 테두리" : ""}</span></div>
         <DailyCalendar days={summary.days} todayDate={navigation.current ? summary.today.date : null} />
       </section>
       <div className="am-ops-sales-side">
-        <AmOpsCard title="많이 팔린 메뉴" meta={`10위까지 · ${month} 결제 완료 기준`}>
+        <section className="am-ops-sbox" aria-label="많이 팔린 메뉴">
+          <h2 className="type-content-title">많이 팔린 메뉴 <small>10위까지</small></h2>
           {!summary.topItems.length ? <AmOpsEmpty>결제 완료된 메뉴가 없습니다.</AmOpsEmpty> : <ol className="am-ops-topmenu">
-            {summary.topItems.map((item, index) => <li key={item.name}>
-              <span className="am-ops-top-no">{index + 1}</span>
-              <span className="am-ops-top-name">{item.name} <small>{count(item.quantity)}개</small></span>
-              <b>{formatSalesAmount(item.collectedAmount)}</b>
-              <i aria-hidden="true" style={{ width: `${Math.max(2, Math.round(item.collectedAmount / topMax * 100))}%` }} />
+            {summary.topItems.map((item, index) => <li key={item.name} title={`${count(item.quantity)}개 · ${formatSalesAmount(item.collectedAmount)}`}>
+              <i>{index + 1}</i>
+              <span>{item.name}<span className="sr-only"> {count(item.quantity)}개</span></span>
+              <b>{count(item.collectedAmount)}<span className="sr-only">원</span></b>
+              <span className="am-ops-topmenu-bar" aria-hidden="true"><u style={{ width: `${Math.max(2, Math.round(item.collectedAmount / topMax * 100))}%` }} /></span>
             </li>)}
           </ol>}
-        </AmOpsCard>
-        <AmOpsCard title="결제 수단" meta="결제 완료액">
+        </section>
+        <section className="am-ops-sbox" aria-label="결제 수단">
+          <h2 className="type-content-title">결제 수단</h2>
           {!summary.paymentMethods.length ? <AmOpsEmpty>결제 완료 내역이 없습니다.</AmOpsEmpty> : <>
             <div className="am-ops-split" aria-hidden="true">
               {summary.paymentMethods.map((method, index) => <i key={method.method} style={{ flexGrow: Math.max(method.collectedAmount, 1), background: METHOD_TONES[index % METHOD_TONES.length] }} />)}
             </div>
             <ul className="am-ops-legend">
-              {summary.paymentMethods.map((method, index) => <li key={method.method}>
-                <i aria-hidden="true" style={{ background: METHOD_TONES[index % METHOD_TONES.length] }} />
-                <span>{METHODS[method.method]} <small>{count(method.orderCount)}건{methodTotal > 0 ? ` · ${Math.round(method.collectedAmount / methodTotal * 100)}%` : ""}</small></span>
-                <b>{formatSalesAmount(method.collectedAmount)}</b>
-              </li>)}
+              {summary.paymentMethods.map((method, index) => {
+                const share = `${count(method.orderCount)}건${methodTotal > 0 ? ` · ${Math.round(method.collectedAmount / methodTotal * 100)}%` : ""}`;
+                return <li key={method.method} title={share}>
+                  <i aria-hidden="true" style={{ background: METHOD_TONES[index % METHOD_TONES.length] }} />
+                  <span>{METHODS[method.method]}<span className="sr-only"> {share}</span></span>
+                  <b>{formatSalesAmount(method.collectedAmount)}</b>
+                </li>;
+              })}
             </ul>
           </>}
-        </AmOpsCard>
-        <dl className="am-ops-sales-states">
-          <div><dt>취소 주문</dt><dd>{count(summary.orderStates.cancelledOrderCount)}건</dd><dd>{formatSalesAmount(summary.orderStates.cancelledOrderAmount)}</dd></div>
-          <div data-alert={summary.orderStates.unpaidOrderCount > 0 ? "" : undefined}><dt>{navigation.current ? "아직 결제 안 됨" : "미결제로 남은 주문"}</dt><dd>{count(summary.orderStates.unpaidOrderCount)}건</dd><dd>{formatSalesAmount(summary.orderStates.unpaidOrderAmount)}</dd></div>
+        </section>
+        <dl className="am-ops-sbox am-ops-sales-states">
+          <div title={formatSalesAmount(summary.orderStates.cancelledOrderAmount)}><dt>취소 주문</dt><dd>{count(summary.orderStates.cancelledOrderCount)}건</dd><dd className="sr-only">{formatSalesAmount(summary.orderStates.cancelledOrderAmount)}</dd></div>
+          <div title={formatSalesAmount(summary.orderStates.unpaidOrderAmount)} data-alert={summary.orderStates.unpaidOrderCount > 0 ? "" : undefined}><dt>{navigation.current ? "아직 결제 안 됨" : "미결제로 남은 주문"}</dt><dd>{count(summary.orderStates.unpaidOrderCount)}건</dd><dd className="sr-only">{formatSalesAmount(summary.orderStates.unpaidOrderAmount)}</dd></div>
         </dl>
       </div>
     </div>
-    <p className="am-ops-muted am-ops-foot-note">결제 완료액에는 매장에서 결제 완료 처리한 카드·현금 및 PG 결제 완료 주문을 포함합니다. 취소·환불·미결제는 제외하며, 정산 금액과 수수료는 반영하지 않습니다. 주문은 접수일, 결제 완료액은 결제 완료일을 기준으로 집계합니다.</p>
+    <p className="am-ops-muted am-ops-foot-note">결제 완료액에는 매장에서 결제 완료 처리한 카드·현금 및 PG 결제 완료 주문을 포함합니다. 취소·환불·미결제는 제외하며, 정산 금액과 수수료는 반영하지 않습니다. 주문은 접수일, 결제 완료액은 결제 완료일을 기준으로 집계하고, 날짜는 한국 시간입니다.</p>
   </div>;
 }

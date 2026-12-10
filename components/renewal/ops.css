@@ -300,6 +300,65 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 .am.am-ops-shell .am-segment.am-ops-view > button > svg { width: 16px; height: 16px; }
 .am.am-ops-shell .am-ops-titlebar .am-btn { height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; }
 
+/* 설정 (OpsSubC2 08, measured 2026-12-10): a plain 240px list (chosen row = white with a soft lift), 18px white
+   boxes with 16px rows (15px name, 13px gray line), 36px chips, two radio cards for 음식 전달 방식, the saved
+   values in a 320px column, and the save bar as a black rounded band. */
+@media (min-width: 1024px) { .am.am-ops-shell .am-ops-setlayout { grid-template-columns: 240px minmax(0, 1fr); } }
+.am.am-ops-shell .am-ops-setnav { gap: 2px; padding: 0; border-radius: 0; background: none; }
+.am.am-ops-shell .am-ops-setnav > nav + nav, .am.am-ops-shell .am-ops-setnav > [role="tablist"] + nav { margin-top: 0; padding-top: 0; border-top: 0; }
+.am.am-ops-shell .am-ops-setnav-item { height: 44px; min-height: 44px; font-size: 15px; font-weight: 600; color: #444; }
+.am.am-ops-shell .am-ops-setnav-item:hover:not([aria-disabled="true"]) { background: #efefef; color: #000; }
+.am.am-ops-shell .am-ops-setnav-item:is([aria-selected="true"], [aria-current="page"]) { background: #fff; color: #000; font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 6%); }
+.am.am-ops-shell .am-ops-setnav-item > small { font-size: 12px; font-weight: 400; color: #6b6b6b; }
+.am.am-ops-shell .am-ops-setmain .am-ops-card { padding: 18px; overflow: visible; }
+.am.am-ops-shell .am-ops-setmain .am-ops-card-head { min-height: 0; margin: 0 0 12px; padding: 0; border-bottom: 0; }
+.am.am-ops-shell .am-ops-setmain .am-ops-card-head > h2 { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.am.am-ops-shell .am-ops-setmain .am-ops-card-head > .am-ops-card-meta { margin-left: auto; font-weight: 600; }
+.am.am-ops-shell .am-ops-setmain .am-ops-card-body, .am.am-ops-shell .am-ops-setmain .am-ops-card[data-flush="true"] .am-ops-card-body { padding: 0; }
+.am.am-ops-shell .am-ops-setmain .am-ops-srow { gap: 12px 20px; padding: 16px 0; border-top: 1px solid #e6e6e6; }
+.am.am-ops-shell .am-ops-setmain .am-ops-card-body > .am-ops-srow:first-child { padding-top: 4px; border-top: 0; }
+.am.am-ops-shell .am-ops-setmain .am-ops-card-body > .am-ops-srow:last-child { padding-bottom: 0; }
+.am.am-ops-shell .am-ops-setmain .am-ops-srow-copy > b { font-size: 15px; font-weight: 700; }
+.am.am-ops-shell .am-ops-setmain .am-ops-srow-copy > span { font-size: 13px; color: #6b6b6b; }
+.am.am-ops-shell .am-ops-setmain .am-ops-srow-note { padding: 0 0 14px; }
+.am.am-ops-shell .am-ops-setmain .am-switch { width: 36px; height: 20px; border-radius: 999px; background: #dcdcdc; }
+.am.am-ops-shell .am-ops-setmain .am-switch[data-state="checked"] { background: #000; }
+.am.am-ops-shell .am-ops-setmain .am-switch-thumb { width: 14px; height: 14px; }
+.am.am-ops-shell .am-ops-setmain .am-switch[data-state="checked"] .am-switch-thumb { transform: translateX(16px); }
+.am-ops-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.am.am-ops-shell .am-ops-chips > button { height: 36px; min-height: 36px; min-width: 44px; padding: 0 12px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; font: inherit; font-size: 14px; font-weight: 600; color: #000; cursor: pointer; white-space: nowrap; }
+.am.am-ops-shell .am-ops-chips > button[aria-pressed="true"] { border-color: #000; background: #000; color: #fff; }
+.am.am-ops-shell .am-ops-chips > button:disabled { opacity: .45; cursor: not-allowed; }
+.am.am-ops-shell .am-ops-chips > button:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.am-ops-opt2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 639px) { .am-ops-opt2 { grid-template-columns: minmax(0, 1fr); } }
+.am-ops-opt2 > label { display: flex; align-items: flex-start; gap: 10px; padding: 14px; border: 1px solid #dcdcdc; border-radius: 12px; background: #fff; cursor: pointer; }
+.am-ops-opt2 > label[data-on] { padding: 13px; border: 2px solid #000; }
+.am-ops-opt2 input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: #000; }
+.am-ops-opt2 b { display: block; margin-bottom: 4px; font-size: 15px; font-weight: 700; }
+.am-ops-opt2 span > span { display: block; font-size: 13px; line-height: 1.5; color: #4d4d4d; }
+.am-ops-opt2 span > .am-ops-opt2-flow { margin-top: 8px; font-size: 12px; font-weight: 700; color: #000; }
+@media (min-width: 1280px) { .am.am-ops-shell .am-ops-settings[data-summary="true"] { grid-template-columns: minmax(0, 1fr) 320px; } }
+.am.am-ops-shell .am-ops-setmain .am-ops-summary > div { padding: 10px 0; border-top: 1px solid #e6e6e6; font-size: 14px; }
+.am.am-ops-shell .am-ops-setmain .am-ops-summary > div:first-child { padding-top: 0; border-top: 0; }
+.am.am-ops-shell .am-ops-setmain .am-ops-summary > div:last-child { padding-bottom: 0; }
+.am.am-ops-shell .am-ops-setmain .am-ops-summary dt { color: #6b6b6b; font-weight: 600; }
+.am.am-ops-shell .am-savebar { inset-inline: auto; left: 50%; bottom: 20px; width: min(760px, calc(100% - 32px)); transform: translateX(-50%); border: 0; border-radius: 14px; background: #000; box-shadow: 0 8px 24px rgb(0 0 0 / 18%); color: #fff; }
+.am.am-ops-shell .am-savebar > .site-container { max-width: none; margin: 0; padding: 0; }
+.am.am-ops-shell .am-savebar .am-savebar-inner { gap: 12px; padding: 10px 10px 10px 18px; }
+.am.am-ops-shell .am-savebar .am-savebar-status, .am.am-ops-shell .am-savebar[data-state="dirty"] .am-savebar-status { font-size: 14px; font-weight: 600; color: #fff; }
+.am.am-ops-shell .am-savebar .am-savebar-controls .am-btn { height: 40px; padding: 0 16px; border: 1px solid #444; border-radius: 10px; background: #000; font-size: 14px; font-weight: 600; color: #fff; }
+.am.am-ops-shell .am-savebar .am-savebar-controls [data-editor-save-action] { border-color: #fff; background: #fff; color: #000; }
+.am.am-ops-shell .am-savebar .am-savebar-controls .am-btn:disabled { opacity: .45; }
+@media (max-width: 639px) { .am.am-ops-shell .am-savebar { bottom: 12px; } .am.am-ops-shell .am-savebar .am-savebar-inner { padding: 10px 10px 10px 14px; } }
+/* Nothing to save: the band stays out of the way (it comes back with the first change). */
+.am.am-ops-shell .am-savebar[data-state="saved"] { display: none; }
+.am-ops-main:has(.am-savebar[data-state="saved"]) { padding-bottom: 20px; }
+/* Box segments inside settings read as the same chips. */
+.am.am-ops-shell .am-ops-setmain .am-segment { display: flex; flex-wrap: wrap; gap: 6px; border: 0; background: none; }
+.am.am-ops-shell .am-ops-setmain .am-segment > button { height: 36px; min-height: 36px; min-width: 44px; padding: 0 12px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; font-size: 14px; font-weight: 600; color: #000; }
+.am.am-ops-shell .am-ops-setmain .am-segment > button[aria-pressed="true"] { border-color: #000; background: #000; color: #fff; }
+
 /* 이용 범위 잠금 (2026-12-10 시안 05) */
 .am-ops-tierlock > p { max-width: 480px; }
 .am-ops-tierlock-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-sp-3); width: min(100%, 640px); margin-top: var(--ds-sp-4); text-align: left; }
