@@ -4,7 +4,7 @@ import { AmImportantStar } from "@/components/renewal/AmImportantMark";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import { AmOpsCard, AmOpsChip, AmOpsEmpty } from "@/components/renewal/AmOps";
-import { AmOpsBar, AmOpsCounts, AmOpsSpacer, AmOpsTitlebarTools, AmRoomTabs, AmViewSwitch } from "@/components/renewal/AmOpsWork";
+import { AmOpsBar, AmOpsCounts, AmOpsSpacer, AmOpsTitlebarTools, AmRoomTabs, AmViewSwitch, AmOpsRefresh } from "@/components/renewal/AmOpsWork";
 import { Check, Search } from "@/app/components/ui/site-icon";
 import { readableFloorDocument } from "@/lib/menu-floor-plan";
 import { getHistoryPlacements } from "@/lib/operations-history";
@@ -250,8 +250,7 @@ export default function CallDashboard({
         <AmOpsTitlebarTools>
           {rooms.length > 1 ? <AmViewSwitch label="호출 룸" value={roomId} onChange={setRoomId}
             items={[{ value: "all", label: "모든 룸" }, ...rooms.map(room => ({ value: room.id, label: room.name }))]} /> : null}
-          <button type="button" className={amButtonClass({ size: "sm" })} disabled={refreshing} aria-busy={refreshing}
-            onClick={() => refresh(() => router.refresh())}>{refreshing ? "새로고침 중" : "새로고침"}</button>
+          <AmOpsRefresh busy={refreshing} onClick={() => refresh(() => router.refresh())} />
         </AmOpsTitlebarTools>
       ) : null}
       <AmRoomTabs label="호출 룸" rooms={view ? [] : rooms} includeAll value={roomId} onValueChange={setRoomId}>
@@ -263,8 +262,7 @@ export default function CallDashboard({
           { label: "처리할 호출 전체", value: unresolvedCount.toLocaleString("ko-KR") },
         ]} />
         <AmOpsSpacer />
-        <button type="button" className={amButtonClass({ size: "sm" })} disabled={refreshing} aria-busy={refreshing}
-          onClick={() => refresh(() => router.refresh())}>{refreshing ? "새로고침 중" : "새로고침"}</button>
+        <AmOpsRefresh busy={refreshing} onClick={() => refresh(() => router.refresh())} />
       </AmOpsBar>}
       {view !== "history" ? <div className="am-ops-callwrap">
       {waiting.length ? (
@@ -289,8 +287,12 @@ export default function CallDashboard({
                     {expanded.has(call.id) ? "접기" : "더 보기"}
                   </button>
                 ) : null}
-                {call.status === "acknowledged" && call.acknowledgedByLabel ? <p className="am-ops-call-by">{call.acknowledgedBy ? <ProfileAvatar userId={call.acknowledgedBy} name={call.acknowledgedByLabel} owner={call.acknowledgedByOwner} /> : null}{call.acknowledgedByLabel}님이 확인 중</p> : null}
-                {callAction(call)}
+                {call.status === "acknowledged" && call.acknowledgedByLabel ? (
+                  <div className="am-ops-call-ft">
+                    <p className="am-ops-call-by">{call.acknowledgedBy ? <ProfileAvatar userId={call.acknowledgedBy} name={call.acknowledgedByLabel} owner={call.acknowledgedByOwner} /> : null}{call.acknowledgedByLabel}님이 확인 중</p>
+                    {callAction(call)}
+                  </div>
+                ) : callAction(call)}
               </article>
             );
           })}

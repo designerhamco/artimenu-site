@@ -459,6 +459,57 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am-ops-shell .am-ops-kcol-name { font-size: 16px; font-weight: 700; }
 .am-ops-shell .am-ops-kcol-count, .am-ops-shell .am-ops-kcol-empty { font-size: 14px; }
 
+/* ─── 시안 C 실측값 맞춤 (2026-12-10, OpsSubC 01 · 02 · 02-2 · 03) ───
+   The canvas resets every button to its parent's type (`.c button { font: inherit }`), so its buttons render
+   16px regular unless a rule names a size; the whole canvas reads at -0.01em. These match what the canvas draws. */
+.am.am-ops-shell { letter-spacing: -.01em; }
+.am.am-ops-shell .am-btn { font-size: 16px; font-weight: 400; }
+.am.am-ops-shell .am-ops-stage { font-size: 16px; font-weight: 400; }
+.am.am-ops-shell .am-ops-stage > small { font-weight: 700; }
+.am.am-ops-shell .am-ops-titlebar h1 { line-height: normal; }
+/* 주문 서랍 */
+.am.am-ops-shell .am-ops-sidepanel[data-bare] .am-ops-dorder-head { gap: 8px; }
+.am.am-ops-shell .am-ops-sidepanel[data-bare] .am-ops-dorder-head > h3 { font-weight: 900; }
+.am.am-ops-shell .am-ops-sidepanel[data-bare] .am-ops-dorder-head .am-ops-chip { font-weight: 700; }
+.am.am-ops-shell .am-ops-sidepanel[data-bare] .am-ops-dfoot .am-ops-dtotal { font-size: 16px; }
+.am.am-ops-shell .am-ops-dfoot-row > .am-btn { height: 40px; font-size: 16px; }
+.am.am-ops-shell .am-ops-acc .am-btn { font-size: 16px; }
+/* 리스트 */
+.am.am-ops-shell .am-ops-otable-todo .am-btn { min-height: 0; height: 32px; padding: 0 10px; font-size: 13px; }
+.am.am-ops-shell .am-ops-olist-tools :is(.am-select, .am-input) { height: 40px; font-size: 14px; }
+/* 주문 이력 조회 줄: 40px 상자, 14px 보통 글자 */
+.am.am-ops-shell form[aria-label="주문 이력 조회 조건"] :is(.am-select, .am-input) { height: 40px; font-size: 14px; font-weight: 400; }
+.am.am-ops-shell form[aria-label="주문 이력 조회 조건"] .am-btn { height: 40px; }
+.am.am-ops-shell .am-ops-hstate { font-size: 14px; font-weight: 400; color: #000; }
+/* 호출 카드 */
+.am.am-ops-shell .am-ops-callgrid { gap: 14px; }
+.am.am-ops-shell .am-ops-call { min-height: 236px; }
+.am.am-ops-shell .am-ops-call-head { font-weight: 600; color: #4d4d4d; }
+.am.am-ops-shell .am-ops-call-head > b { font-size: 16px; font-weight: 900; color: #000; }
+.am.am-ops-shell .am-ops-call-place { color: #4d4d4d; }
+.am.am-ops-shell .am-ops-call .am-btn { height: 48px; padding: 0 16px; font-size: 15px; font-weight: 400; }
+.am.am-ops-shell .am-ops-call-by { font-size: 13px; font-weight: 600; color: #000; gap: 6px; }
+.am.am-ops-shell .am-ops-call-by > .site-profile-avatar { width: 26px; height: 26px; }
+.am.am-ops-shell .am-ops-calltoday-title { font-size: 16px; font-weight: 700; }
+.am.am-ops-shell .am-ops-chip { font-weight: 700; }
+/* 중요 테이블 메모 (OpsSubC 01 .dr .tmemo): one black-edged line, 수정 at the end. */
+.am-ops-tmemo { display: flex; align-items: center; gap: 6px; flex-basis: 100%; margin: 0; padding: 8px 10px; border: 1.5px solid #000; border-radius: 8px; background: #fff; font-size: 14px; font-weight: 700; line-height: 1.4; }
+.am-ops-tmemo > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.am-ops-tmemo-edit { flex: none; border: 0; background: none; padding: 0; color: #000; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.am-ops-tmemo-edit:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.am-ops-ibtn { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; color: #000; cursor: pointer; }
+.am-ops-ibtn > svg { width: 18px; height: 18px; }
+.am-ops-ibtn:hover:not(:disabled) { border-color: #000; }
+.am-ops-ibtn:disabled { cursor: progress; opacity: .5; }
+.am-ops-ibtn:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+/* 호출 카드: 확인 중인 사람과 처리 완료가 한 줄 (OpsSubC 03 .call2 .ft) */
+.am-ops-call-ft { display: flex; align-items: center; gap: 8px; margin-top: auto; min-width: 0; }
+.am-ops-call-ft > .am-ops-call-by { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.am-ops-call-ft > :not(.am-ops-call-by) { flex: none; margin-top: 0; }
+.am.am-ops-shell .am-ops-call-ft .am-btn { width: auto; padding: 0 14px; }
+/* 빈 자리 안내: 카드 아래 남은 폭 전체 */
+.am.am-ops-shell .am-ops-call-slot { grid-column: 1 / -1; }
+
 /* 대기번호 직접 입력 안내 — ①·② 매장 (2026-12-10 시안 06) */
 .am-ops-manualnote { display: flex; align-items: flex-start; gap: 16px; padding: 24px 28px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 2px var(--ds-accent, #ff4600); }
 .am-ops-manualnote-icon { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: #ffe8dd; color: #c23600; }

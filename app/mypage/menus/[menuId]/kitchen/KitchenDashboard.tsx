@@ -7,7 +7,7 @@ import { Fragment, useEffect, useId, useState, useTransition, type ReactNode } f
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/app/components/ui/alert-dialog";
 import { List, PrinterFill, LayoutGrid } from "@/app/components/ui/site-icon";
 import { amButtonClass, AmNotice } from "@/components/renewal";
-import { AmCheck, AmOpsTitlebarTools, AmViewSwitch } from "@/components/renewal/AmOpsWork";
+import { AmCheck, AmOpsTitlebarTools, AmViewSwitch, AmOpsRefresh } from "@/components/renewal/AmOpsWork";
 import { X } from "@/app/components/ui/site-icon";
 import OrderReceipt from "@/components/mypage/OrderReceipt";
 import {
@@ -228,8 +228,7 @@ export default function KitchenDashboard({
             items={[{ value: "board", label: "칸반", icon: <LayoutGrid aria-hidden="true" /> }, { value: "list", label: "리스트", icon: <List aria-hidden="true" /> }]} />
           {view === "board" ? <KitchenMenuFilter iconOnly {...menuFilterProps} /> : null}
           {nowButton}
-          <button type="button" className={amButtonClass({ size: "sm" })} disabled={refreshing} aria-busy={refreshing}
-            onClick={() => { setError(undefined); refresh(() => router.refresh()); }}>{refreshing ? "새로고침 중" : "새로고침"}</button>
+          <AmOpsRefresh busy={refreshing} onClick={() => { setError(undefined); refresh(() => router.refresh()); }} />
         </AmOpsTitlebarTools>
         <div className={styles.workspace} data-room-tabs-surface data-kitchen-theme={dark ? "dark" : undefined}>
           {view === "list" ? <div className={styles.toolbar}>

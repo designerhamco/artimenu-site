@@ -17,7 +17,7 @@ import { AmOpsCard, AmOpsChip } from "@/components/renewal/AmOps";
 import OrderStage from "@/components/mypage/OrderStage";
 import OperationsHistoryTable from "@/components/mypage/OperationsHistoryTable";
 import OrderHistoryTable from "@/components/mypage/OrderHistoryTable";
-import { AmOpsTitlebarTools } from "@/components/renewal/AmOpsWork";
+import { AmOpsTitlebarTools, AmOpsRefresh } from "@/components/renewal/AmOpsWork";
 import OperationalArrivalAlert from "@/components/mypage/OperationalArrivalAlert";
 import OrderAcceptReminder from "@/components/mypage/OrderAcceptReminder";
 import OperationsHistoryViews from "@/components/mypage/OperationsHistoryViews";
@@ -371,14 +371,12 @@ export default function OrderDashboard({
             permissions={permissions} receptionControl={receptionControl} mutateAction={mutationAction}
             alimtalkAction={alimtalkAction}
             transitionAction={action} pending={pending} onPrint={setPrintOrders} manualOrderActions={manualOrderActions} moveAction={moveAction} settlementAction={settlementAction} settlementGroups={settlementGroups}
-            refreshControl={<button type="button" className={amButtonClass({ size: "sm" })} disabled={refreshing}
-              aria-busy={refreshing} onClick={() => refresh(() => router.refresh())}>{refreshing ? "새로고침 중" : "새로고침"}</button>} />
+            refreshControl={<AmOpsRefresh busy={refreshing} onClick={() => refresh(() => router.refresh())} />} />
         )) : history ? (
           <>
             <AmOpsTitlebarTools>
               <span className="am-ops-titlebar-note">{view?.error ? "조회 조건을 확인해 주세요." : `${view?.filters.from === view?.filters.to ? view?.filters.from : `${view?.filters.from} ~ ${view?.filters.to}`} · 주문 ${(view?.totalCount ?? orders.length).toLocaleString("ko-KR")}건`}</span>
-              <button type="button" className={amButtonClass({ size: "sm" })} disabled={refreshing}
-                aria-busy={refreshing} onClick={() => refresh(() => router.refresh())}>{refreshing ? "새로고침 중" : "새로고침"}</button>
+              <AmOpsRefresh busy={refreshing} onClick={() => refresh(() => router.refresh())} />
             </AmOpsTitlebarTools>
             {!view?.error && <section className="am-ops-hpanel" aria-label={`주문 이력 · 현재 페이지 ${orders.length}건`}>{list}</section>}
             {view && !view.error && (view.newerCursor || view.olderCursor) ? <nav className="am-ops-pager" aria-label="주문 이력 페이지 이동">
@@ -391,8 +389,7 @@ export default function OrderDashboard({
           <AmOpsCard flush
             title={`${view?.error ? "조회 조건을 확인해 주세요." : history ? "주문 이력" : "현재 주문"}${!view?.error ? ` ${history ? (view?.totalCount ?? orders.length).toLocaleString("ko-KR") : orders.length.toLocaleString("ko-KR")}건` : ""}`}
             meta={history && !view?.error ? `${view?.filters.from} ~ ${view?.filters.to} · 한국 시간 기준 · 현재 페이지 ${orders.length}건` : undefined}
-            tools={<button type="button" className={amButtonClass({ size: "sm" })} disabled={refreshing}
-              aria-busy={refreshing} onClick={() => refresh(() => router.refresh())}>{refreshing ? "새로고침 중" : "새로고침"}</button>}>
+            tools={<AmOpsRefresh busy={refreshing} onClick={() => refresh(() => router.refresh())} />}>
             {!view?.error && list}
             {history && view && !view.error && (view.newerCursor || view.olderCursor) ? <nav className="am-ops-pager" aria-label="주문 이력 페이지 이동">
               {view.newerCursor ? <Link className={amButtonClass({ size: "sm" })} href={orderHistoryHref(path,view.filters,{cursor:view.newerCursor,direction:"newer"})}>이전 페이지</Link> : null}
