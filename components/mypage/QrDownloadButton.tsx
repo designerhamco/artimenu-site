@@ -17,7 +17,10 @@ export default function QrDownloadButton({
   disabled = false,
   disabledReason,
   className = "site-button site-button-outline ",
+  icon,
 }: {
+  /** Icon-only button (store-operations QR cards): the words stay as the accessible name. */
+  icon?: React.ReactNode;
   feedbackLabel: string;
   fileName: string;
   path: string;
@@ -60,11 +63,11 @@ export default function QrDownloadButton({
       onClick={downloadQr}
       disabled={disabled || status === "working"}
       title={disabled ? disabledReason ?? undefined : undefined}
-      aria-label={disabled && disabledReason ? `QR 다운로드 비활성화: ${disabledReason}` : undefined}
+      aria-label={disabled && disabledReason ? `QR 다운로드 비활성화: ${disabledReason}` : icon ? `${feedbackLabel} QR 받기` : undefined}
       className={className}
       data-qr-download=""
     >
-      {status === "working" ? "QR 만드는 중" : "QR 다운로드"}
+      {icon ?? (status === "working" ? "QR 만드는 중" : "QR 다운로드")}
     </button>
   );
 }

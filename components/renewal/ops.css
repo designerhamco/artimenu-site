@@ -279,16 +279,12 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 .am-ops-lockpage-preview > i { height: 64px; border-radius: var(--ds-radius); background: var(--ds-bg-2); }
 
 /* QR 관리 (frame 04) */
-.am-ops-qrbig { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-6); padding: var(--ds-sp-5) var(--ds-sp-4); }
-.am-ops-qrbig > .am-field { flex: 1 1 280px; min-width: 0; }
 .am-qr-preview { display: grid; flex: none; place-items: center; width: 140px; height: 140px; border: var(--ds-border); border-radius: var(--ds-radius); background: #fff; }
 .am-qr-preview[data-disabled] { opacity: .35; }
 .am-qr-preview > img { width: 124px; height: 124px; }
 .am .am-qr-actions { display: flex; flex-wrap: wrap; gap: var(--ds-sp-2); }
-.am-ops-qrbig .am-qr-actions { margin-top: var(--ds-sp-3); }
 .am-ops-empty-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-sp-3); }
 .am-ops-row-actions { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--ds-sp-2); }
-@media (max-width: 639px) { .am-ops-qrbig { justify-content: center; } }
 .am-ops-empty-action { flex-direction: column; justify-content: center; }
 
 /* 시안 C 측정값 (2026-12-10): every view/room switch in store operations is the gray .seg of the canvas —

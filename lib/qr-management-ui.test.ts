@@ -153,6 +153,12 @@ test("내 메뉴판 QR Dialog는 주소 복사와 다운로드를 제공하고, 
   assert.match(legacy, /<MenuTableQrManager/);
   const opsManager = readSource("app/mypage/menus/[menuId]/qr/MenuTableQrManager.tsx");
   assert.match(opsManager, /<MenuQrDownloadModal [^>]*surface="ops" manageLink=\{false\}/);
+  // 2026-12-10 OpsSubC6: room-grouped cards, the same rotate action behind one confirm, icon copy/download.
+  assert.match(opsManager, /groupMenuQrTables\(rooms, all\)/);
+  assert.match(opsManager, /data\.set\("intent", "rotate-token"\)/);
+  assert.match(opsManager, /canRotateTableQr\(published \? "published" : "draft", table\.status\)/);
+  assert.match(opsManager, /appearance="icons"/);
+  assert.match(legacy, /rooms=\{data\.rooms\} tableRoomIds=\{data\.tableRoomIds\}/);
   assert.match(legacy, /activeSection="qr"/);
   const tables = readSource("components/mypage/OrderPointManagementPage.tsx");
   assert.match(tables, /<MenuTableManager/);

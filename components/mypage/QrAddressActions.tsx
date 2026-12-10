@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Check, Copy, Download } from "@/app/components/ui/site-icon";
 import QrDownloadButton from "@/components/mypage/QrDownloadButton";
 
 function resolvePublicUrl(path: string, publicBaseUrl: string | null) {
@@ -20,7 +21,7 @@ export default function QrAddressActions({
   appearance,
 }: {
   /** "renewal": am-* markup for the renewal QR dialog; "compact": just the two small am-* buttons (table rows). */
-  appearance?: "renewal" | "compact";
+  appearance?: "renewal" | "compact" | "icons" | "ops";
   copyKey: string;
   feedbackLabel: string;
   fileName: string;
@@ -42,6 +43,29 @@ export default function QrAddressActions({
       setCopyStatus("error");
       toast.error("주소를 복사하지 못했습니다. 잠시 후 다시 시도해 주세요.");
     }
+  }
+
+  // Store-operations QR cards (OpsSubC6 16): two 36px icon buttons.
+  if (appearance === "icons") {
+    return <>
+      <button type="button" onClick={copyUrl} disabled={disabled} aria-label={`${feedbackLabel} 주소 복사`} title={disabled ? disabledReason ?? undefined : "주소 복사"} className="am-ops-ibtn" data-size="sm">
+        {copyStatus === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+      </button>
+      <QrDownloadButton feedbackLabel={feedbackLabel} fileName={fileName} path={path} publicBaseUrl={publicBaseUrl} disabled={disabled} disabledReason={disabledReason}
+        className="am-ops-ibtn" icon={<Download aria-hidden="true" />} />
+    </>;
+  }
+  // Store-operations 대표 메뉴 QR (OpsSubC6 16): the address on a gray line, then two equal buttons.
+  if (appearance === "ops") {
+    return <>
+      <span className="am-ops-qrm-url" title={publicUrl}>{publicUrl.replace(/^https?:\/\//, "").replace(/\?mode=customer$/, "")}</span>
+      <div className="am-ops-qrm-row" title={disabled ? disabledReason ?? undefined : undefined}>
+        <button type="button" onClick={copyUrl} disabled={disabled} className="am-btn"><Copy aria-hidden="true" />{copyStatus === "copied" ? "복사 완료" : "주소 복사"}</button>
+        <QrDownloadButton feedbackLabel={feedbackLabel} fileName={fileName} path={path} publicBaseUrl={publicBaseUrl} disabled={disabled} disabledReason={disabledReason}
+          className="am-btn" icon={<><Download aria-hidden="true" />QR 받기</>} />
+      </div>
+      {disabled && disabledReason ? <p className="am-ops-qrm-why">{disabledReason}</p> : null}
+    </>;
   }
 
   if (appearance === "compact") {
