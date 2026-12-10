@@ -74,7 +74,7 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
     const entryAmount = (entry: AlimtalkWalletView["entries"][number]) => `${entry.kind === "topup" ? "+" : entry.kind === "charge" || entry.kind === "refund" ? "−" : ""}${won(entry.amount)}${entry.kind === "hold" || entry.kind === "refund_hold" ? " 보류" : entry.kind === "release" || entry.kind === "refund_release" ? " 반환" : ""}`;
     return <>
       <ActionFeedbackToast message={notice?.text} eventKey={notice?.event} />
-      <section className="am-card" aria-label="알림톡 잔액">
+      <section className="am-card" aria-label="알림톡 잔액" data-wallet-empty={wallet.balance - wallet.reserved <= 0 ? "" : undefined}>
         <div className="am-row-between">
           <AmBalance
             label={<>사용 가능 잔액<InfoTooltip label="알림톡 요금과 잔액 안내"><p>이 계정에서 관리하는 모든 메뉴판이 함께 사용하는 잔액입니다. 성공한 발송만 차감하며, 재발송도 성공하면 1건으로 계산합니다.</p><p>발송 결과 확인·환불 처리 중인 금액은 사용 가능 잔액에서 먼저 제외합니다. 발송 실패나 환불 신청 취소가 확인되면 다시 사용할 수 있습니다. 충전금은 별도 소멸 없이 유지됩니다.</p></InfoTooltip></>}

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { OPERATIONAL_SOUND_CHANGED, getOperationalBrowserPermission, operationalSoundBlocked, playOperationalSound, readNotifyAskSnoozed, readOperationalSound, requestOperationalNotifications, snoozeNotifyAsk, unlockOperationalSound } from "@/lib/operational-sound";
 import { amButtonClass } from "@/components/renewal";
-import { Volume2 } from "@/app/components/ui/site-icon";
+import { Bell, Volume2, X } from "@/app/components/ui/site-icon";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import type { OperationArrivalGroup } from "@/lib/all-menu-operations";
 
@@ -164,14 +164,14 @@ export default function OperationalArrivalAlert({
       {soundWanted && soundBlocked ? <div className="am-ops-soundband" role="status">
         <Volume2 aria-hidden="true" />
         <p><b>소리가 꺼져 있어요</b><span>브라우저가 처음 한 번은 화면을 눌러야 소리를 내요</span></p>
-        <button type="button" onClick={() => void unlockOperationalSound().then(running => setSoundBlocked(!running))}>눌러서 소리 켜기</button>
+        <button type="button" onClick={() => void unlockOperationalSound().then(running => setSoundBlocked(!running))}><Volume2 aria-hidden="true" />눌러서 소리 켜기</button>
       </div> : null}
       {askNotifications && browserNotificationsEnabled && browserPermission === "default" && !askSnoozed ? <aside className="am-ops-notify-ask" aria-label="다른 창 알림">
-        <b>다른 창을 볼 때도 알려 드릴까요?</b>
+        <header><span aria-hidden="true"><Bell /></span><b>다른 창을 볼 때도 알려 드릴까요?</b><button type="button" aria-label="닫기" onClick={later}><X aria-hidden="true" /></button></header>
         <p>새 주문 · 호출이 오면 화면 오른쪽 아래에 알림이 떠요. ‘알림 켜기’를 누르면 브라우저가 한 번 물어봐요 — <b>허용</b>을 눌러 주세요.</p>
         <div>
-          <button type="button" className={amButtonClass({ variant: "outline", size: "sm" })} onClick={later}>나중에</button>
-          <button type="button" className={amButtonClass({ variant: "primary", size: "sm" })} disabled={asking} onClick={askPermission}>{asking ? "확인 중…" : "알림 켜기"}</button>
+          <button type="button" className={amButtonClass({ variant: "outline" })} onClick={later}>나중에</button>
+          <button type="button" className={amButtonClass({ variant: "primary" })} disabled={asking} onClick={askPermission}>{asking ? "확인 중…" : "알림 켜기"}</button>
         </div>
       </aside> : null}
       {newCount > 0 ? (

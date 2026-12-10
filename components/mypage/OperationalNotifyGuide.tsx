@@ -3,6 +3,8 @@
 import { useState } from "react";
 import AmDialog from "@/components/renewal/AmDialog";
 import { amButtonClass } from "@/components/renewal";
+import { Bell, Lock } from "@/app/components/ui/site-icon";
+import { ChevronDown, RefreshCw } from "@/app/components/ui/site-arrow";
 import { detectOperationalBrowser, type OperationalBrowser } from "@/lib/operational-sound";
 
 const BROWSERS: Array<[OperationalBrowser, string]> = [["chrome", "크롬"], ["edge", "엣지"], ["safari", "사파리"], ["samsung", "삼성 인터넷"]];
@@ -33,17 +35,23 @@ export default function OperationalNotifyGuide({ open, onOpenChange }: { open: b
   const [browser, setBrowser] = useState<OperationalBrowser | null>(null);
   const current = browser ?? (typeof navigator === "undefined" ? "chrome" : detectOperationalBrowser(navigator.userAgent));
   const steps = [...STEPS[current], ["이 화면을 새로고침해요", "상태가 ‘켜짐’으로 바뀌면 끝이에요."] as [string, string]];
-  return <AmDialog open={open} onOpenChange={onOpenChange} title="알림 켜는 방법" size="sm" surface="ops"
+  // Chrome and Edge change it from the address bar, so they get the two small pictures of the canvas (15-4).
+  const addressBar = current === "chrome" || current === "edge";
+  const host = typeof window === "undefined" ? "artimenu.kr" : window.location.host;
+  return <AmDialog open={open} onOpenChange={onOpenChange} title="알림 켜는 방법" size="lg" surface="ops"
     footer={<>
       <button type="button" className={amButtonClass({ variant: "outline" })} onClick={() => onOpenChange(false)}>닫기</button>
-      <button type="button" className={amButtonClass({ variant: "primary" })} onClick={() => window.location.reload()}>새로고침</button>
+      <button type="button" className={amButtonClass({ variant: "primary" })} onClick={() => window.location.reload()}><RefreshCw aria-hidden="true" />새로고침</button>
     </>}>
     <div className="am-ops-notify-guide">
       <div className="am-segment" role="group" aria-label="브라우저">
         {BROWSERS.map(([key, label]) => <button key={key} type="button" aria-pressed={current === key} onClick={() => setBrowser(key)}>{label}</button>)}
       </div>
       <ol>
-        {steps.map(([title, note], index) => <li key={title}><span aria-hidden="true">{index + 1}</span><div><b>{title}</b>{note ? <p>{note}</p> : null}</div></li>)}
+        {steps.map(([title, note], index) => <li key={title}><span aria-hidden="true">{index + 1}</span><div><b>{title}</b>
+          {addressBar && index === 0 ? <div className="am-ops-nt-pic" aria-hidden="true"><span><i><Lock /></i>{host}</span></div> : null}
+          {addressBar && index === 1 ? <div className="am-ops-nt-pop" aria-hidden="true"><Bell />알림<span>허용 <ChevronDown /></span></div> : null}
+          {note ? <p>{note}</p> : null}</div></li>)}
       </ol>
     </div>
   </AmDialog>;

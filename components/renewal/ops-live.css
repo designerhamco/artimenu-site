@@ -364,22 +364,38 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 @media (max-width: 639px) { .am.am-dialog[data-size="pos"] { width: 100%; } }
 [data-pos-open] { flex: none; white-space: nowrap; }
 /* 알림 · 소리 (renewal C 15): sound blocked band, ask-first card, 켜는 방법 steps. */
-.am-ops-soundband { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; background: #111; color: #fff; }
-.am-ops-soundband > svg { width: 20px; height: 20px; flex: none; }
-.am-ops-soundband p { display: flex; flex: 1; flex-wrap: wrap; gap: 4px 10px; margin: 0; font-size: var(--ds-fs-14); }
-.am-ops-soundband p span { color: rgb(255 255 255 / 70%); }
-.am-ops-soundband button { flex: none; height: 40px; padding: 0 16px; border: 0; border-radius: var(--am-ops-pill, 999px); background: #fff; color: #000; font: inherit; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-heavy); cursor: pointer; }
-.am-ops-notify-ask { position: fixed; right: 24px; bottom: 24px; z-index: 40; display: grid; gap: 8px; width: min(360px, calc(100vw - 32px)); padding: 20px; border-radius: 14px; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
-.am-ops-notify-ask > b { font-size: var(--ds-fs-15); }
-.am-ops-notify-ask p { margin: 0; color: var(--ds-ink-2, #333); font-size: var(--ds-fs-14); line-height: 1.5; }
-.am-ops-notify-ask div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.am-ops-soundband { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 7px 8px 7px 16px; border-radius: 12px; background: #000; color: #fff; }
+.am-ops-soundband > svg { width: 18px; height: 18px; flex: none; }
+.am-ops-soundband p { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin: 0; font-size: 15px; font-weight: 700; }
+.am-ops-soundband p span { color: #bdbdbd; font-size: 13px; font-weight: 600; }
+.am-ops-soundband button { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 38px; padding: 0 16px; border: 0; border-radius: 10px; background: #fff; color: #000; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.am-ops-soundband button > svg { width: 16px; height: 16px; }
+/* 다른 창 알림 묻는 카드 (OpsSubC5 15-2 .nt-card). */
+.am-ops-notify-ask { position: fixed; right: 24px; bottom: 24px; z-index: 40; display: flex; flex-direction: column; gap: 12px; width: min(380px, calc(100vw - 32px)); padding: 20px; border: 1px solid #dcdcdc; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
+.am-ops-notify-ask > header { display: flex; align-items: center; gap: 10px; }
+.am-ops-notify-ask > header > span { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #000; color: #fff; }
+.am-ops-notify-ask > header > span > svg { width: 20px; height: 20px; }
+.am-ops-notify-ask > header > b { font-size: 17px; font-weight: 700; }
+.am-ops-notify-ask > header > button { display: grid; place-items: center; margin-left: auto; padding: 2px; border: 0; background: none; color: #333; cursor: pointer; }
+.am-ops-notify-ask > header > button > svg { width: 18px; height: 18px; }
+.am-ops-notify-ask p { margin: 0; color: #333; font-size: 14px; line-height: 1.6; }
+.am-ops-notify-ask > div { display: flex; justify-content: flex-end; gap: 8px; }
 @media (max-width: 639px) { .am-ops-notify-ask { right: 16px; bottom: 16px; } .am-ops-soundband { flex-wrap: wrap; } .am-ops-soundband button { width: 100%; } }
 .am-ops-notify-guide { display: grid; gap: 16px; }
 .am-ops-notify-guide ol { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .am-ops-notify-guide li { display: flex; gap: 12px; }
-.am-ops-notify-guide li > span { display: inline-grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: #000; color: #fff; font-size: 12px; font-weight: var(--ds-fw-heavy); }
-.am-ops-notify-guide li b { font-size: var(--ds-fs-14); }
-.am-ops-notify-guide li p { margin: 2px 0 0; color: var(--ds-ink-3, #777); font-size: var(--ds-fs-13); }
+.am-ops-notify-guide li > span { display: inline-grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: #000; color: #fff; font-size: 13px; font-weight: 700; }
+.am-ops-notify-guide li > div { min-width: 0; flex: 1; }
+.am-ops-notify-guide li b { display: block; margin-bottom: 6px; padding-top: 3px; font-size: 15px; }
+.am-ops-notify-guide li p { margin: 6px 0 0; color: #6b6b6b; font-size: 13px; }
+.am-ops-nt-pic { display: flex; align-items: center; padding: 10px 12px; border: 1px solid #dcdcdc; border-radius: 10px; background: #f7f7f7; font-size: 13px; }
+.am-ops-nt-pic > span { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; height: 32px; padding: 0 12px; border: 1px solid #dcdcdc; border-radius: 999px; background: #fff; color: #333; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.am-ops-nt-pic i { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 2px #ff4600; color: #000; }
+.am-ops-nt-pic i > svg { width: 14px; height: 14px; }
+.am-ops-nt-pop { display: flex; align-items: center; gap: 10px; width: min(300px, 100%); padding: 10px 12px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; font-size: 13px; }
+.am-ops-nt-pop > svg { width: 16px; height: 16px; }
+.am-ops-nt-pop > span { display: flex; align-items: center; gap: 6px; height: 30px; margin-left: auto; padding: 0 10px; border: 2px solid #ff4600; border-radius: 8px; font-weight: 700; }
+.am-ops-nt-pop > span > svg { width: 14px; height: 14px; }
 /* 주방에서 조리 전 취소 (renewal C): reason choices in the cancel dialog. */
 .am .am-ops-kcancel { display: grid; gap: var(--ds-sp-2); margin: 0 0 var(--ds-sp-3); padding: 0; border: 0; }
 .am .am-ops-kcancel-row { display: flex; align-items: center; gap: var(--ds-sp-2); min-height: 40px; font-size: var(--ds-fs-14, 14px); cursor: pointer; }
@@ -656,3 +672,9 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am-ops-sentlog time, .am-ops-sentlog small { color: #6b6b6b; font-variant-numeric: tabular-nums; }
 .am-ops-sentlog-empty { margin: 0; font-size: 13px; color: #6b6b6b; }
 .am-ops-chatcol { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.am-ops-notify-guide > .am-segment { justify-self: start; }
+/* 알림톡 충전금이 없을 때 · 설정 (OpsSubC3 12-2): red line under the switch, red 0원, the one orange 충전하기. */
+.am-ops-warnline { display: flex; align-items: flex-start; gap: 8px; margin: -4px 0 0; padding: 10px 12px; border-radius: 10px; background: #fdeeee; color: #c81e1e; font-size: 13px; font-weight: 600; line-height: 1.5; }
+.am-ops-warnline > svg { flex: none; width: 16px; height: 16px; margin-top: 1px; }
+.am.am-ops-shell [data-wallet-empty] .am-balance > strong { color: #c81e1e; }
+.am.am-ops-shell [data-wallet-empty] .am-row-actions > .am-btn-primary:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }

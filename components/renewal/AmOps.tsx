@@ -74,29 +74,31 @@ export type AmOpsSetupStep = { label: string; detail?: ReactNode; state: "done" 
 /** 운영 시작하기: progress + numbered steps; only the current step carries an action. */
 export function AmOpsSetup({ steps, note }: { steps: AmOpsSetupStep[]; note?: ReactNode }) {
   const done = steps.filter(step => step.state === "done").length;
-  return <AmOpsCard title="운영 시작하기" meta={`${steps.length}단계 중 ${done}단계 완료`} flush>
-    <div className="am-ops-setup">
-      <div className="am-ops-progress">
-        <b>{done} / {steps.length} 완료</b>
-        <div className="am-ops-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done} aria-label="운영 준비"><i style={{ width: `${(done / steps.length) * 100}%` }} /></div>
-        {note ? <p>{note}</p> : null}
-      </div>
-      <ol className="am-ops-steps">
-        {steps.map((step, index) => <li key={step.label} className="am-ops-step" data-state={step.state}>
-          <span className="am-ops-step-mark" aria-hidden="true">{step.state === "done" ? <Check /> : index + 1}</span>
-          <span className="am-ops-step-copy"><b>{step.label}</b>{step.detail ? <span>{step.detail}</span> : null}</span>
-          <span className="sr-only">{step.state === "done" ? "완료" : step.state === "now" ? "지금 할 단계" : "다음 단계"}</span>
-          {step.action ? <Link href={step.action.href} className="am-btn am-btn-sm am-btn-primary">{step.action.label}</Link> : null}
-        </li>)}
-      </ol>
+  // Canvas OpsDashC D2: copy and progress on the left, the steps as boxes side by side; only the current step has a button.
+  return <section className="am-ops-su" aria-labelledby="am-ops-su-title">
+    <div className="am-ops-su-copy">
+      <h4 id="am-ops-su-title" className="type-content-title">운영 시작하기</h4>
+      <p>{note ?? "세 단계만 하면 손님이 QR로 주문 · 호출할 수 있어요."}</p>
+      <div className="am-ops-su-bar" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done} aria-label="운영 준비"><i style={{ width: `${(done / steps.length) * 100}%` }} /></div>
+      <small>{steps.length}단계 중 {done}단계 완료</small>
     </div>
-  </AmOpsCard>;
+    <ol className="am-ops-sus" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+      {steps.map((step, index) => <li key={step.label} data-state={step.state}>
+        <span className="am-ops-sus-no" aria-hidden="true">{step.state === "done" ? <Check /> : index + 1}</span>
+        <b>{step.label}</b>
+        {step.detail ? <span>{step.detail}</span> : null}
+        <span className="sr-only">{step.state === "done" ? "완료" : step.state === "now" ? "지금 할 단계" : "다음 단계"}</span>
+        {step.state === "done" ? <span className="am-ops-chip am-ops-sus-end" data-tone="success" aria-hidden="true">완료</span> : null}
+        {step.action ? <Link href={step.action.href} className="am-btn am-btn-sm am-btn-primary am-ops-sus-end">{step.action.label}<ArrowRight aria-hidden="true" /></Link> : null}
+      </li>)}
+    </ol>
+  </section>;
 }
 
-export function AmOpsLocked({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
-  return <article className="am-ops-card am-ops-locked" aria-label={`${label}: 아직 쓸 수 없어요`}>
-    <div>{icon}<span>{label}</span><Lock aria-hidden="true" /></div>
-    <p>{children}</p>
+export function AmOpsLocked({ label, children }: { icon?: ReactNode; label: string; children: ReactNode }) {
+  return <article className="am-ops-lockc" aria-label={`${label}: 아직 쓸 수 없어요`}>
+    <span aria-hidden="true"><Lock /></span>
+    <p><b>{label}</b>{children}</p>
   </article>;
 }
 
