@@ -333,7 +333,7 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
   );
 
   const shell = (
-    <section className="am-ops-card" data-order-table-workspace aria-label="주문 관리 작업 영역">
+    <section className="am-ops-card" data-order-table-workspace data-view={view === "list" ? "list" : "map"} aria-label="주문 관리 작업 영역">
       <div id={panelId}>
         {view === "list" ? (
           <OrderManagementList key={activeListRoom} orders={listOrders} roomNames={listRoomNames} menuSiteId={menuSiteId}

@@ -31,6 +31,7 @@ import {
 } from "@/lib/server/menu-site-access-service";
 import { clearFinishedImportantTables } from "@/lib/server/important-table-cleanup";
 import { importantMark, type ImportantTableMark } from "@/lib/important-table";
+import { loadMenuSiteStaff, type MenuSiteStaffPerson } from "@/lib/server/menu-site-people";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/types";
 
@@ -130,6 +131,8 @@ export type OrderDashboardOrder = {
   createdAt: string;
   updatedAt: string;
   statusUpdatedBy: string | null;
+  /** History only: who last moved the order (owner = 사장, staff nickname, else 직원). */
+  handler?: { name: string; owner: boolean } | null;
   paymentCompletedBy: string | null;
   paymentCompletedAt: string | null;
   cancellationReason: string | null;
@@ -279,7 +282,7 @@ export async function listOrderDashboard(
   const supabase = createAdminClient();
   const menuSiteResult = await supabase
     .from("menu_sites")
-    .select("id, name, settings")
+    .select("id, name, settings, user_id")
     .eq("id", menuSiteId)
     .maybeSingle();
   if (menuSiteResult.error) mapReadError(menuSiteResult.error);
@@ -382,6 +385,15 @@ export async function listOrderDashboard(
     if(result.error)mapReadError(result.error);const batch=result.data??[];options.push(...batch);if(batch.length<500)break;
   }
   const importantById = new Map(tables.map(table=>[table.id,importantMark(table)]));
+  // 처리한 사람 (OpsSubC 02-2): history rows show the person who last moved the order. Appearance only.
+  const ownerUserId = menuSiteResult.data.user_id;
+  const staffNames = new Map<string, string>();
+  if (history) {
+    const staff = await loadMenuSiteStaff(supabase, [menuSiteId]).catch(() => new Map<string, MenuSiteStaffPerson[]>());
+    for (const person of staff.get(menuSiteId) ?? []) staffNames.set(person.userId, person.name ?? person.email ?? "직원");
+  }
+  const handlerOf = (userId: string | null) => !userId ? null
+    : userId === ownerUserId ? { name: "사장", owner: true } : { name: staffNames.get(userId) ?? "직원", owner: false };
   const tableLabelById = new Map(tables.map(table=>[table.id,table.point_kind==="kiosk"&&!table.label.startsWith("키오스크")?`키오스크 · ${table.label}`:table.label]));
   const optionsByItemId = new Map<string, OptionRow[]>();
   for (const option of options) {
@@ -424,6 +436,7 @@ export async function listOrderDashboard(
       createdAt: order.created_at,
       updatedAt: order.updated_at,
       statusUpdatedBy: order.status_updated_by,
+      ...(history ? { handler: handlerOf(order.status_updated_by ?? order.payment_completed_by) } : {}),
       paymentCompletedBy: order.payment_completed_by,
       paymentCompletedAt: order.payment_completed_at,
       cancellationReason: order.cancellation_reason,

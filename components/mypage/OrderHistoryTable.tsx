@@ -1,0 +1,71 @@
+"use client";
+
+import ProfileAvatar from "@/components/account/ProfileAvatar";
+import { ChevronRight } from "@/app/components/ui/site-arrow";
+import { formatAmount } from "@/components/mypage/OrderReceipt";
+import { orderTileState } from "@/components/mypage/OrderCardSummary";
+import { getOperationHistoryRows, type OperationsFloorPlan } from "@/lib/operations-history";
+import type { OrderDashboardOrder } from "@/lib/server/order-management-service";
+
+const METHODS: Record<string, string> = { manual_card: "카드", manual_cash: "현금", pg: "간편결제", other: "기타" };
+
+const shortTime = (value: string) => {
+  const date = new Date(Date.parse(value) + 9 * 3_600_000);
+  if (!Number.isFinite(date.getTime())) return "–";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(date.getUTCMonth() + 1)}.${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
+};
+
+/** One chip per order (OpsSubC 02-2): 완료 · 진행 중 · {단계} · 취소 · {사유} · 환불 · {사유}. */
+export function orderHistoryState(order: OrderDashboardOrder): { tone: "done" | "open" | "cancel" | "refund"; label: string } {
+  const reason = order.cancellationReason?.trim();
+  const short = reason ? ` · ${reason.length > 12 ? `${reason.slice(0, 12)}…` : reason}` : "";
+  if (order.status === "cancelled") return order.paymentStatus === "refunded"
+    ? { tone: "refund", label: `환불${short}` } : { tone: "cancel", label: `취소${short}` };
+  if (order.status === "served" && order.paymentStatus !== "unpaid") return { tone: "done", label: "완료" };
+  const tile = orderTileState(order.status, order.paymentStatus === "unpaid", order.acceptStage);
+  const step = tile.tone === "new" ? "접수 전" : tile.tone === "served" ? "결제 남음" : tile.label;
+  return { tone: "open", label: `진행 중 · ${step}` };
+}
+
+/** Order history (OpsSubC 02-2): 시각 · 테이블 · 번호 · 룸 · 메뉴 · 금액 · 결제 · 상태 · 처리한 사람. The chip opens the detail. */
+export default function OrderHistoryTable({ orders, floorPlan, open }: {
+  orders: OrderDashboardOrder[];
+  floorPlan: OperationsFloorPlan;
+  open: (orderId: string) => void;
+}) {
+  const rooms = new Map(getOperationHistoryRows(floorPlan, orders).flatMap(row => row.record ? [[row.record.id, row.roomName] as const] : []));
+  return (
+    <div className="am-ops-tablewrap">
+      <table className="am-ops-otable" data-history aria-label="주문 이력">
+        <thead><tr><th>시각</th><th>테이블 · 번호</th><th>룸</th><th>메뉴</th><th data-align="end">금액</th><th>결제</th><th>상태</th><th>처리한 사람</th></tr></thead>
+        <tbody>
+          {orders.length ? orders.map(order => {
+            const state = orderHistoryState(order);
+            const struck = state.tone === "cancel" || state.tone === "refund";
+            return (
+              <tr key={order.id} data-row={struck ? "done" : undefined}>
+                <td data-nowrap className="am-ops-otable-muted"><time dateTime={order.createdAt}>{shortTime(order.createdAt)}</time></td>
+                <td data-nowrap><span className="am-ops-otable-point"><b>{order.tableLabel}</b><small>#{order.orderNumber}</small></span></td>
+                <td className="am-ops-otable-muted">{rooms.get(order.id) ?? "–"}</td>
+                <td className="am-ops-otable-menu">{order.items.map(item => `${item.name} ${item.quantity}`).join(" · ") || "–"}</td>
+                <td data-align="end" data-nowrap>{struck ? <s className="am-ops-otable-muted">{formatAmount(order.totalAmount)}</s> : <b>{formatAmount(order.totalAmount)}</b>}</td>
+                <td data-nowrap>{order.paymentStatus !== "unpaid" && order.paymentMethod ? METHODS[order.paymentMethod] ?? "기타" : "—"}</td>
+                <td>
+                  <button type="button" className="am-ops-hstate" data-tone={state.tone} aria-label={`주문 #${order.orderNumber} ${state.label} · 상세 보기`}
+                    title={order.cancellationReason ?? undefined} onClick={() => open(order.id)}>
+                    {state.label}<ChevronRight aria-hidden="true" />
+                  </button>
+                </td>
+                <td>{order.handler ? <span className="am-ops-handler">
+                  {order.statusUpdatedBy || order.paymentCompletedBy ? <ProfileAvatar userId={(order.statusUpdatedBy ?? order.paymentCompletedBy)!} name={order.handler.name} owner={order.handler.owner} /> : null}
+                  {order.handler.name}
+                </span> : <span className="am-ops-otable-muted">—</span>}</td>
+              </tr>
+            );
+          }) : <tr><td colSpan={8}><p className="am-ops-muted" role="status">표시할 주문 내역이 없습니다.</p></td></tr>}
+        </tbody>
+      </table>
+    </div>
+  );
+}

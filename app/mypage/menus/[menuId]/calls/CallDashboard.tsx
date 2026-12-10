@@ -4,7 +4,7 @@ import { AmImportantStar } from "@/components/renewal/AmImportantMark";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import { AmOpsCard, AmOpsChip, AmOpsEmpty } from "@/components/renewal/AmOps";
-import { AmOpsBar, AmOpsCounts, AmOpsSpacer, AmRoomTabs } from "@/components/renewal/AmOpsWork";
+import { AmOpsBar, AmOpsCounts, AmOpsSpacer, AmOpsTitlebarTools, AmRoomTabs, AmViewSwitch } from "@/components/renewal/AmOpsWork";
 import { Check, Search } from "@/app/components/ui/site-icon";
 import { readableFloorDocument } from "@/lib/menu-floor-plan";
 import { getHistoryPlacements } from "@/lib/operations-history";
@@ -71,8 +71,10 @@ export default function CallDashboard({
   menuSiteId,
   calls,
   floorPlan,
-  recordSources, arrivalGroups, askNotifications = false,
+  recordSources, arrivalGroups, askNotifications = false, view,
 }: {
+  /** OpsSubC 03: "now" = waiting cards + 오늘 처리한 호출, "history" = 호출 내역 only. Unset shows both (all-menu view). */
+  view?: "now" | "history";
   askNotifications?: boolean;
   recordSources?: OperationRecordSources;
   arrivalGroups?: OperationArrivalGroup[];
@@ -244,9 +246,17 @@ export default function CallDashboard({
       {state.status === "error" && state.message ? (
         <AmNotice tone="error" role="alert">{state.message}</AmNotice>
       ) : null}
-      <AmRoomTabs label="호출 룸" rooms={rooms} includeAll value={roomId} onValueChange={setRoomId}>
+      {view ? (
+        <AmOpsTitlebarTools>
+          {rooms.length > 1 ? <AmViewSwitch label="호출 룸" value={roomId} onChange={setRoomId}
+            items={[{ value: "all", label: "모든 룸" }, ...rooms.map(room => ({ value: room.id, label: room.name }))]} /> : null}
+          <button type="button" className={amButtonClass({ size: "sm" })} disabled={refreshing} aria-busy={refreshing}
+            onClick={() => refresh(() => router.refresh())}>{refreshing ? "새로고침 중" : "새로고침"}</button>
+        </AmOpsTitlebarTools>
+      ) : null}
+      <AmRoomTabs label="호출 룸" rooms={view ? [] : rooms} includeAll value={roomId} onValueChange={setRoomId}>
       <div className="am-ops-page">
-      <AmOpsBar label="현재 호출 요약">
+      {view ? null : <AmOpsBar label="현재 호출 요약">
         <AmOpsCounts items={[
           { label: "미처리", value: roomCalls.filter(call => call.status === "pending").length.toLocaleString("ko-KR"), accent: roomCalls.some(call => call.status === "pending") },
           { label: "확인됨", value: roomCalls.filter(call => call.status === "acknowledged").length.toLocaleString("ko-KR") },
@@ -255,8 +265,8 @@ export default function CallDashboard({
         <AmOpsSpacer />
         <button type="button" className={amButtonClass({ size: "sm" })} disabled={refreshing} aria-busy={refreshing}
           onClick={() => refresh(() => router.refresh())}>{refreshing ? "새로고침 중" : "새로고침"}</button>
-      </AmOpsBar>
-      <div className="am-ops-callwrap">
+      </AmOpsBar>}
+      {view !== "history" ? <div className="am-ops-callwrap">
       {waiting.length ? (
         <div className="am-ops-callgrid" aria-label="처리할 호출">
           {waiting.map(call => {
@@ -286,7 +296,7 @@ export default function CallDashboard({
           })}
           <p className="am-ops-call-slot" aria-hidden="true">새 호출이 오면 여기 맨 앞에 떠요</p>
         </div>
-      ) : <section className="am-ops-call-empty"><AmOpsEmpty>처리할 호출이 없어요.</AmOpsEmpty></section>}
+      ) : <section className="am-ops-call-empty"><AmOpsEmpty>{view ? "새 호출이 오면 여기 맨 앞에 떠요" : "처리할 호출이 없어요."}</AmOpsEmpty></section>}
         <aside className="am-ops-calltoday" aria-labelledby={`${queryId}-today`}>
           <p id={`${queryId}-today`} className="am-ops-calltoday-title">오늘 처리한 호출 · {todayDone.length.toLocaleString("ko-KR")}</p>
           {todayDone.length ? (
@@ -311,10 +321,10 @@ export default function CallDashboard({
               })}
             </ol>
           ) : <p className="am-ops-muted">오늘 처리한 호출이 아직 없어요.</p>}
-          <a className="am-ops-calltoday-all" href={`#${queryId}-history`}>호출 내역 전체 보기</a>
+          <a className="am-ops-calltoday-all" href={view ? "?tab=history" : `#${queryId}-history`}>호출 내역 전체 보기</a>
         </aside>
-      </div>
-      <AmOpsCard flush title="호출 내역" titleId={`${queryId}-history`} meta={`최근 ${calls.length.toLocaleString("ko-KR")}건`} tools={
+      </div> : null}
+      {view !== "now" ? <AmOpsCard flush title="호출 내역" titleId={`${queryId}-history`} meta={`최근 ${calls.length.toLocaleString("ko-KR")}건`} tools={
         <div className="am-ops-actions">
           <label className="am-ops-search" htmlFor={queryId}>
             <Search aria-hidden="true" />
@@ -424,7 +434,7 @@ export default function CallDashboard({
           </div>
         )}
       />
-      </AmOpsCard>
+      </AmOpsCard> : null}
       </div>
       </AmRoomTabs>
     </div>
