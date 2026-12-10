@@ -5,6 +5,7 @@ import { parseOrderPointDeletionSummary } from "./order-point-deletion";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import * as serviceTiers from "./service-tiers";
 import ts from "typescript";
 import * as pointPolicy from "./order-point-policy";
 import * as validation from "./menu-table-validation";
@@ -51,6 +52,7 @@ function fixture({ error = null as null | { code: string; message?: string }, mi
     "@/lib/dining-product-tiers": { getDiningTemplateFeatures: () => ({ smartCall: true }) },
     "@/lib/table-management-runtime": { isTableManagementRuntimeEnabledForSite: () => true },
     "@/lib/supabase/admin": { createAdminClient: () => db },
+    "@/lib/service-tiers": serviceTiers,
     "@/lib/server/menu-site-access-service": {
       requireMenuSitePermission: async (...args: unknown[]) => { permissions.push(args); if (denied) throw new Error("permission denied"); },
       getMenuSiteAccessStateForMenuSite: async () => ({ planType: "business_basic", canUseWriteActions: true, canEdit: true }),

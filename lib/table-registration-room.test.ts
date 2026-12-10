@@ -3,6 +3,7 @@ import * as floorPlan from "./menu-floor-plan";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import * as serviceTiers from "./service-tiers";
 import ts from "typescript";
 import * as validation from "./menu-table-validation";
 import * as policy from "./order-point-policy";
@@ -30,6 +31,7 @@ function fixture({ stored = document as unknown, readError = false, denied = fal
     "@/lib/dining-product-tiers": { getDiningTemplateFeatures: () => ({ smartCall: true }) },
     "@/lib/table-management-runtime": { isTableManagementRuntimeEnabledForSite: () => true },
     "@/lib/supabase/admin": { createAdminClient: () => db },
+    "@/lib/service-tiers": serviceTiers,
     "@/lib/server/menu-site-access-service": {
       requireMenuSitePermission: async (...args: unknown[]) => { permissions.push(args); if (denied) throw new Error("permission denied"); return { actorUserId: "owner" }; },
       getMenuSiteAccessStateForMenuSite: async () => ({ planType: "business_basic", canUseWriteActions: true, canEdit: true }),

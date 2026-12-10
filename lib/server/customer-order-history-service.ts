@@ -1,5 +1,6 @@
 import "server-only";
 import { getDiningTemplateFeatures } from "@/lib/dining-product-tiers";
+import { accessAllowsTierFeature } from "@/lib/service-tiers";
 import { isUuid, isPostpayOrderRuntimeEnabledForSite } from "@/lib/postpay-order-runtime";
 import { parseCustomerOrderHistory } from "@/lib/customer-order-history";
 import { getMenuSiteAccessStateForMenuSite } from "@/lib/server/menu-site-access-service";
@@ -21,7 +22,7 @@ async function requireVisitAccess(menuSiteId: string, visit: Visit) {
     throw new CustomerOrderHistoryError("UNAVAILABLE", "현재 주문내역을 이용할 수 없습니다.", 403);
   }
   const access = await getMenuSiteAccessStateForMenuSite({ menuSiteId });
-  if (!access?.canViewPublic || access.planType !== "business_basic") throw new CustomerOrderHistoryError("UNAVAILABLE", "현재 주문내역을 이용할 수 없습니다.", 403);
+  if (!access?.canViewPublic || !accessAllowsTierFeature(access, "orders")) throw new CustomerOrderHistoryError("UNAVAILABLE", "현재 주문내역을 이용할 수 없습니다.", 403);
   const db = createAdminClient();
   const {data:site,error} = await db.from("menu_sites").select("status,template_key").eq("id",menuSiteId).maybeSingle();
   if (error || !site || site.status !== "published" || !getDiningTemplateFeatures(site.template_key).order) {

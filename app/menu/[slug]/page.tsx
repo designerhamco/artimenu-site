@@ -1,5 +1,6 @@
 import { usesCustomerMenuPresentation } from "@/lib/menu-customer-presentation";
 import { getAllowedCheckoutModes } from "@/lib/menu-order-settings";
+import { accessAllowsTierFeature } from "@/lib/service-tiers";
 import { readMenuOrderSettings } from "@/lib/menu-order-settings";
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
@@ -152,8 +153,9 @@ export default async function PublicMenuPage({ params, searchParams }: PageProps
     settings: data.menuSite.settings,
     planType: accessState.planType,
     hasValidTableSession: Boolean(tableSession),
-    postpayOrderRuntimeEnabled: isPostpayOrderRuntimeEnabledForSite(data.menuSite.id),
-    callRuntimeEnabled: isCallRuntimeEnabledForSite(data.menuSite.id),
+    // 이용 범위: 주문은 ③, 호출은 ②부터 (2026-12-10).
+    postpayOrderRuntimeEnabled: isPostpayOrderRuntimeEnabledForSite(data.menuSite.id) && accessAllowsTierFeature(accessState, "orders"),
+    callRuntimeEnabled: isCallRuntimeEnabledForSite(data.menuSite.id) && accessAllowsTierFeature(accessState, "calls"),
   });
   const [orderCatalog, callItems] = await Promise.all([
     capabilityState.orderEnabled ? getPostpayOrderCatalog(data.menuSite.id,data) : [],

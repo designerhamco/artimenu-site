@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import * as serviceTiers from "./service-tiers";
 import ts from "typescript";
 import * as operationPolicy from "./operations-dashboard";
 import { readMenuOrderSettings, mergeMenuOrderSettingsSection, DEFAULT_MENU_ORDER_SETTINGS } from "./menu-order-settings";
@@ -115,6 +116,7 @@ function contextFixture({ ready = true, error = false, runtime = true } = {}) {
   const service = serverModule<typeof import("./server/store-operations-context")>("lib/server/store-operations-context.ts", {
     "server-only": {},
     "@/lib/operations-dashboard": operationPolicy,
+    "@/lib/service-tiers": serviceTiers,
     "@/lib/server/menu-site-access-service": {
       getAccessibleMenuSiteList: async () => sites,
       getMenuSiteAccessStatesForMenuSites: async ({ menuSiteIds }: { menuSiteIds: string[] }) => new Map(menuSiteIds.map(menuSiteId => [menuSiteId, {
