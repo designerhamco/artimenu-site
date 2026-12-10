@@ -14,7 +14,7 @@ import {
   DISPLAY_CHECKOUT_QA_TEMPLATE_CATEGORY,
   DISPLAY_CHECKOUT_QA_TEMPLATE_KEY,
 } from "@/lib/display-checkout-qa-constants";
-import { isDisplayCheckoutQaEnabled, isDisplayCheckoutQaMockBillingKey } from "@/lib/display-checkout-qa";
+import { isDisplayCheckoutEnabled, isDisplayCheckoutQaEnabled, isDisplayCheckoutQaMockBillingKey } from "@/lib/display-checkout-qa";
 import {
   isTemplateKey,
   isValidMenuSlug,
@@ -429,14 +429,15 @@ function getRecord(value: unknown) {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 }
 
+/** 새로 파는 디스플레이 월 구독인지 (2026-12-10 오픈). 연 결제는 새로 팔지 않는다. */
 function isDisplayCheckoutQaProduct(product: SubscriptionProduct | null | undefined) {
   return Boolean(
     product &&
     DISPLAY_CHECKOUT_QA_PRODUCT_KEYS.some((productKey) => product.productKey === productKey) &&
     product.planType === DISPLAY_CHECKOUT_QA_PLAN_TYPE &&
-    (product.billingCycle === "monthly" || product.billingCycle === "yearly") &&
+    product.billingCycle === "monthly" &&
     product.serviceType === "display" &&
-    isDisplayCheckoutQaEnabled()
+    isDisplayCheckoutEnabled()
   );
 }
 
@@ -2500,7 +2501,7 @@ export async function POST(request: Request) {
         paymentId,
         subscriptionId,
       });
-    } else if (isDisplayCheckoutQaProduct(product) && portOneMockEnabled && isDisplayCheckoutQaMockBillingKey(billingKey)) {
+    } else if (isDisplayCheckoutQaProduct(product) && isDisplayCheckoutQaEnabled() && portOneMockEnabled && isDisplayCheckoutQaMockBillingKey(billingKey)) {
       billingPayment = {
         paymentId,
         status: "PAID",

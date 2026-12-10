@@ -841,7 +841,8 @@ export default function ApplyOrderForm({
   const isMenuService = serviceType === "menu";
   const isScreenService = serviceType === "screen";
   const isOrderService = serviceType === "order";
-  const isDisplayBusinessOnly = isScreenService && displayCheckoutQaEnabled;
+  // 디스플레이는 사업자 전용 상품이다 (2026-12-10 판매 시작).
+  const isDisplayBusinessOnly = isScreenService;
   const serviceTemplates = useMemo(() => [...templates], [templates]);
   const currentPlanKey = servicePlanKeys[serviceType];
   const firstCategory = TEMPLATE_CATEGORIES[0].key;
@@ -887,12 +888,12 @@ export default function ApplyOrderForm({
       const quote = getMenuPlanSelection(base.product_key, selectedMenuDesignId, undefined, selectedServiceTier);
       return quote ? {...base, amount: quote.regularAmount, regular_amount: quote.regularAmount, label: `${quote.service === "basic" ? "베이직" : "다이닝"} 월 구독`} : base;
     }
-    if (isScreenService && displayCheckoutQaEnabled) {
+    if (isScreenService) {
       return displayPaymentProducts.find((product) => product.product_key === selectedDisplayProductKey)
         ?? businessDisplayMonthlyProduct;
     }
     return serviceProducts[serviceType];
-  }, [displayCheckoutQaEnabled, isMenuService, isScreenService, selectedBasicProductKey, selectedDisplayProductKey, serviceType, selectedMenuDesignId, selectedServiceTier]);
+  }, [isMenuService, isScreenService, selectedBasicProductKey, selectedDisplayProductKey, serviceType, selectedMenuDesignId, selectedServiceTier]);
   const shouldStartFreeTrial =
     monthlyFreeTrialAvailable &&
     isBusinessFreeTrialProduct(activeProduct.product_key);
@@ -2132,9 +2133,12 @@ export default function ApplyOrderForm({
 
   // Basic · Dining purchase (2026-12-04, Apply canvas): the template is already chosen, so this layout has no
   // service or design picker. Same state, validation, verification and payment as the layout below.
-  if (isMenuService && selectedMenuDesign) {
-    const serviceLabel = selectedMenuDesign.service === "dining" ? "다이닝" : "베이직";
-    const kindLabel = selectedMenuDesign.kind === "standard" ? "기본 템플릿" : "디자인 템플릿";
+  // Basic · Dining · Display (2026-12-10) share the renewal purchase page; only Basic · Dining have 이용 범위.
+  const renewalDesign = isMenuService ? selectedMenuDesign : isScreenService ? getCatalogDesign(form.template_key) : undefined;
+  if ((isMenuService || isScreenService) && renewalDesign) {
+    const serviceLabel = renewalDesign.service === "dining" ? "다이닝" : renewalDesign.service === "display" ? "디스플레이" : "베이직";
+    const kindLabel = renewalDesign.service === "display" ? "TV·모니터형" : renewalDesign.kind === "standard" ? "기본 템플릿" : "디자인 템플릿";
+    const stepOffset = isMenuService ? 1 : 0;
     const publicUrlPrefix = getPublicMenuUrl("_").replace(/^https?:\/\//, "").replace(/_$/, "");
     const slugFailed = visibleSlugState.type === "unavailable" || visibleSlugState.type === "error";
     const fieldHints = (value: string, error: string | null | undefined, helper?: string): AmApplyHint[] =>
@@ -2179,11 +2183,11 @@ export default function ApplyOrderForm({
           lead={shouldStartFreeTrial ? "두 가지만 채우면 바로 시작할 수 있어요. 첫 30일은 무료예요." : "두 가지만 채우면 바로 시작할 수 있어요."}
           main={<>
             <AmApplyPicked
-              image={selectedMenuDesign.image}
-              name={selectedMenuDesign.name}
-              meta={`${serviceLabel} · ${kindLabel} · ${selectedMenuDesign.structureLabel}`}
+              image={renewalDesign.image}
+              name={renewalDesign.name}
+              meta={`${serviceLabel} · ${kindLabel} · ${renewalDesign.structureLabel}`}
             />
-            <AmApplyStep number={1} title="이용 범위" titleId="apply-step-tier" note="언제든 바꿀 수 있어요">
+            {isMenuService ? <AmApplyStep number={1} title="이용 범위" titleId="apply-step-tier" note="언제든 바꿀 수 있어요">
               <AmApplyTiers
                 name="apply-service-tier"
                 value={selectedServiceTier}
@@ -2193,8 +2197,8 @@ export default function ApplyOrderForm({
                   ? <><b>무료 체험 30일 동안은 무엇을 골라도 ③의 모든 기능을 써 볼 수 있어요.</b><br />첫 결제는 여기서 고른 범위 금액으로 해요. 체험 중에 마이페이지에서 언제든 바꿀 수 있어요.</>
                   : <>고른 범위의 기능을 바로 쓸 수 있어요. 마이페이지에서 언제든 바꿀 수 있어요.</>}
               />
-            </AmApplyStep>
-            <AmApplyStep number={2} title="메뉴판 정보" titleId="apply-step-menu">
+            </AmApplyStep> : null}
+            <AmApplyStep number={1 + stepOffset} title="메뉴판 정보" titleId="apply-step-menu">
               <AmApplyFields>
                 <AmApplyField label="메뉴판 주소" htmlFor="apply-slug" required wide hints={[
                   visibleSlugState.type === "checking" ? { tone: "busy", text: visibleSlugState.message } : null,
@@ -2221,7 +2225,7 @@ export default function ApplyOrderForm({
                 </AmApplyField>
               </AmApplyFields>
             </AmApplyStep>
-            <AmApplyStep number={3} title="구매자 정보" titleId="apply-step-buyer">
+            <AmApplyStep number={2 + stepOffset} title="구매자 정보" titleId="apply-step-buyer">
               <AmApplyFields>
                 <AmApplyField label="담당자명" htmlFor="apply-buyer-name" required hints={fieldHints(form.buyerName, buyerNameError)}>
                   <AmInput id="apply-buyer-name" value={form.buyerName} onChange={(event) => updateField("buyerName", event.target.value)} maxLength={30} autoComplete="name" aria-invalid={Boolean(form.buyerName.trim() && buyerNameError)} />
@@ -2280,10 +2284,10 @@ export default function ApplyOrderForm({
           </>}
           aside={
             <AmApplySummary>
-              <AmApplyPick image={selectedMenuDesign.image} name={selectedMenuDesign.name} meta={`${serviceLabel} · ${kindLabel}`} />
+              <AmApplyPick image={renewalDesign.image} name={renewalDesign.name} meta={`${serviceLabel} · ${kindLabel}`} />
               <AmApplyRows rows={[
-                { label: "이용 범위", value: SERVICE_TIER_LABELS[selectedServiceTier].short },
-                { label: "이용 방식", value: activeProduct.is_subscription ? "메뉴판 1개 · 월 구독" : "개인 1개월 단건 결제" },
+                isMenuService ? { label: "이용 범위", value: SERVICE_TIER_LABELS[selectedServiceTier].short } : null,
+                { label: "이용 방식", value: isScreenService ? "디스플레이 1개 · TV 여러 대 · 월 구독" : activeProduct.is_subscription ? "메뉴판 1개 · 월 구독" : "개인 1개월 단건 결제" },
                 { label: "메뉴판 주소", value: payload.desiredSlug ? `${publicUrlPrefix}${payload.desiredSlug}` : "-" },
               ]} />
               {canUsePromotionCode ? <>
@@ -2363,6 +2367,7 @@ export default function ApplyOrderForm({
                 </p>
                 <p>같은 서비스의 모든 템플릿을 추가 요금 없이 교체할 수 있습니다. 표시 금액은 VAT 포함입니다.</p>
                 <p>별도로 구독한 메뉴판에는 기존 메뉴 데이터를 가져올 수 있습니다.</p>
+                <p>디스플레이와 베이직·다이닝을 함께 쓰면, 베이직·다이닝 메뉴판 하나의 정기결제에서 매달 2,000원을 빼 드려요(다음 정기결제부터).</p>
                 {activePromotion ? <p>얼리버드 가입 기간: {openDiscountPolicy.durationLabel}</p> : null}
                 {activePromotion ? <p>{openDiscountPolicy.note}</p> : null}
               </AmApplyFold>

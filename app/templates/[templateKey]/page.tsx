@@ -13,7 +13,7 @@ import { templateCardChips } from "@/components/templates/template-card-copy";
 import TemplateDetailGallery, { TemplateDetailActions, TemplateDetailScrollTop } from "@/components/templates/TemplateDetailGallery";
 import TemplateDetailRelated from "@/components/templates/TemplateDetailRelated";
 import { catalogDesigns, getCatalogDesign } from "@/lib/catalog-designs";
-import { isDisplayCheckoutQaEnabled } from "@/lib/display-checkout-qa";
+import { isDisplayCheckoutEnabled } from "@/lib/display-checkout-qa";
 import { formatProductPrice } from "@/lib/public-product-details";
 import { DETAIL_FEATURES, getDetailFeatureNote, getDetailFeaturePresentation, getDetailFeatureSlides, getDetailHighlights, type DetailHighlight } from "@/lib/template-detail-features";
 import { getPublicTemplateDetail, getTemplateDetailInfo } from "@/lib/template-details";
@@ -33,7 +33,7 @@ export default async function TemplateDetailPage({ params }: Props) {
   const template = getPublicTemplateDetail((await params).templateKey);
   if (!template) notFound();
   const info = getTemplateDetailInfo(template);
-  const checkoutEnabled = !info.display || isDisplayCheckoutQaEnabled();
+  const checkoutEnabled = !info.display || isDisplayCheckoutEnabled();
   const design = getCatalogDesign(template.key);
   const { album } = getDetailFeaturePresentation(template);
   // Same industry name as the catalog and related cards ("카페베이커리"), falling back to the template record.
@@ -70,16 +70,16 @@ export default async function TemplateDetailPage({ params }: Props) {
             description={template.description}
             chips={design ? templateCardChips(design) : undefined}
             plan={info.selectable ? info.formatLabel : undefined}
-            planNote="메뉴판 1개 · 월 구독"
+            planNote={info.display ? "디스플레이 1개 · TV 여러 대 · 월 구독" : "메뉴판 1개 · 월 구독"}
             price={price}
             regularPrice={formatProductPrice(info.pricing.regularMonthly)}
-            notice={info.selectable ? (info.display ? "디스플레이는 현재 출시 준비 중입니다." : <><b>첫 구독은 30일 무료</b>계정당 한 번, 결제수단을 등록하고 시작해요. 체험이 끝나면 매월 자동 결제돼요.</>) : undefined}
-            noticeTone={info.display ? "info" : "trial"}
+            notice={info.selectable ? (checkoutEnabled ? <><b>첫 구독은 30일 무료</b>계정당 한 번, 결제수단을 등록하고 시작해요. 체험이 끝나면 매월 자동 결제돼요.</> : "디스플레이는 현재 출시 준비 중입니다.") : undefined}
+            noticeTone={checkoutEnabled ? "trial" : "info"}
             actions={<>
               {start(true)}
               <Link href={info.previewHref} target="_blank" rel="noopener noreferrer" aria-label={previewLabel} className={amButtonClass({ size: "lg", block: true })}>미리보기<ArrowUpRight size={18} aria-hidden="true" /></Link>
             </>}
-            fine={info.selectable && !info.display ? "같은 서비스의 다른 템플릿으로 언제든 추가 요금 없이 바꿀 수 있어요." : undefined}
+            fine={info.selectable && checkoutEnabled ? "같은 서비스의 다른 템플릿으로 언제든 추가 요금 없이 바꿀 수 있어요." : undefined}
           />}
           wide={related.length ? <AmDetailSection title={`${info.serviceLabel}의 다른 템플릿`} titleId="template-detail-related"
             action={<Link href={info.listHref} className="am-detail-link">전체 보기</Link>}>

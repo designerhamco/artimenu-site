@@ -106,14 +106,11 @@ function Showcase({
         </div>
         <TabletTemplateCarousel showControls={false} compact continuous />
         <div className={styles.centerAction}>
-          {service === "display" ? (
-            <span className={styles.availability}>
-              디스플레이 디자인과 신규 신청은 준비 중입니다
-            </span>
-          ) : (
             <Link
               href={
-                service === "dining"
+                service === "display"
+                  ? "/templates?plan=display"
+                  : service === "dining"
                   ? "/templates?plan=dining"
                   : "/templates?plan=basic"
               }
@@ -122,7 +119,6 @@ function Showcase({
               더 많은 디자인 보기
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
-          )}
         </div>
       </div>
     </section>
@@ -141,11 +137,7 @@ export function MarketingServicePage({ service }: { service: Service }) {
         <div className="site-marketing-container">
           <SitePageHeader title={copy.title} descriptionPurpose="content" description={copy.body} />
           {service !== "basic" ? <div className={styles.serviceIntroAction}>
-            {service === "display" ? (
-              <p className={styles.availability}>
-                서비스 소개 · 신규 신청 준비 중
-              </p>
-            ) : service === "dining" ? (
+            {service === "display" || service === "dining" ? (
               <Link
                 href={`/templates?plan=${service}`}
                 className={buttonVariants({ variant: dark ? "secondary" : "default", size: "lg" })}
@@ -181,7 +173,7 @@ export function MarketingServicePage({ service }: { service: Service }) {
             </h2>
             <p className="type-body-lg">
               {service === "display"
-                ? "정식 공개를 준비 중인 디스플레이의 구성과 활용 방법을 소개합니다."
+                ? "매장 TV와 모니터에 띄우는 디스플레이의 구성과 활용 방법을 소개합니다."
                 : "메뉴를 보여주는 일부터 매장을 운영하는 순간까지."}
             </p>
           </div>
