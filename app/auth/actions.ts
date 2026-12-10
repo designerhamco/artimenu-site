@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { isDeletedAccountStatus } from "@/lib/account-status";
 import { getSignInErrorCode } from "@/lib/auth-login-errors";
 import { getSafeAuthRedirectPath } from "@/lib/auth-redirect";
+import { getSignUpErrorCode } from "@/lib/auth-sign-up-errors";
+import { checkPasswordPolicy } from "@/lib/password-policy";
 import {
   PASSWORD_RECOVERY_COOKIE,
   PASSWORD_RECOVERY_COOKIE_MAX_AGE_SECONDS,
@@ -56,7 +58,12 @@ export async function signUpAction(formData: FormData) {
   }
 
   if (!termsAccepted || !privacyAccepted) {
-    redirect(`/sign-up?error=${encodeURIComponent("필수 약관에 동의해주세요.")}&next=${encodedNext}`);
+    redirect(`/sign-up?error=consent-required&next=${encodedNext}`);
+  }
+
+  const passwordIssue = checkPasswordPolicy(password, email);
+  if (passwordIssue) {
+    redirect(`/sign-up?error=password-${passwordIssue}&next=${encodedNext}`);
   }
 
   const supabase = await createClient();
@@ -80,7 +87,10 @@ export async function signUpAction(formData: FormData) {
   });
 
   if (error) {
-    redirect(`/sign-up?error=${encodeURIComponent(error.message)}&next=${encodedNext}`);
+    const errorCode = getSignUpErrorCode(error);
+    if (errorCode !== "exists") {
+      redirect(`/sign-up?error=${errorCode}&next=${encodedNext}`);
+    }
   }
 
   redirect(`/sign-in?message=check-email&next=${encodedNext}`);
