@@ -1,0 +1,139 @@
+import type { MenuService } from "./menu-design-policy";
+
+/**
+ * 이용 범위(2026-12-10 확정). 베이직·다이닝 메뉴판에만 있다.
+ * ① 메뉴판 → ② 메뉴판 + 호출 → ③ 매장 운영. 디스플레이는 범위가 없다.
+ */
+export const SERVICE_TIERS = ["menu", "call", "operations"] as const;
+export type ServiceTier = (typeof SERVICE_TIERS)[number];
+
+/** 저장된 값이 없으면(이 칸이 생기기 전 계약) ③으로 읽는다. */
+export const LEGACY_SERVICE_TIER: ServiceTier = "operations";
+
+export const SERVICE_TIER_LABELS: Record<ServiceTier, { mark: string; name: string; short: string }> = {
+  menu: { mark: "①", name: "메뉴판", short: "① 메뉴판" },
+  call: { mark: "②", name: "메뉴판 + 호출", short: "② 메뉴판 + 호출" },
+  operations: { mark: "③", name: "매장 운영", short: "③ 매장 운영" },
+};
+
+/** 정가 / 오픈 멤버 가격(월, 부가세 포함). */
+export const serviceTierPricebook = {
+  version: "2026-12-10",
+  currency: "KRW",
+  vatIncluded: true,
+  basic: {
+    menu: { regular: 5900, openMember: 4900 },
+    call: { regular: 9800, openMember: 7800 },
+    operations: { regular: 20800, openMember: 14800 },
+  },
+  dining: {
+    menu: { regular: 8900, openMember: 6900 },
+    call: { regular: 12800, openMember: 9800 },
+    operations: { regular: 23800, openMember: 16800 },
+  },
+  /** 디스플레이와 함께 쓰면 메뉴판 하나의 ① 기본료에서 뺀다. */
+  displaySetDiscount: 2000,
+  alimtalkPerMessage: 15,
+} as const;
+
+export type ServiceTierOffer = "regular" | "openMember";
+
+export function getServiceTierMonthlyPrice(service: MenuService, tier: ServiceTier, offer: ServiceTierOffer = "openMember") {
+  return serviceTierPricebook[service][tier][offer];
+}
+
+export function isServiceTier(value: unknown): value is ServiceTier {
+  return typeof value === "string" && (SERVICE_TIERS as readonly string[]).includes(value);
+}
+
+export function parseServiceTier(value: unknown): ServiceTier | null {
+  return isServiceTier(value) ? value : null;
+}
+
+export function compareServiceTiers(a: ServiceTier, b: ServiceTier) {
+  return SERVICE_TIERS.indexOf(a) - SERVICE_TIERS.indexOf(b);
+}
+
+/** 범위에 따라 열리는 매장 운영 기능. 대기번호(직접 입력)는 모든 범위에서 열린다. */
+export type ServiceTierFeature =
+  | "pickup_manual"
+  | "tables"
+  | "calls"
+  | "orders"
+  | "kitchen"
+  | "sales"
+  | "pickup_auto"
+  | "alimtalk";
+
+const FEATURE_MIN_TIER: Record<ServiceTierFeature, ServiceTier> = {
+  pickup_manual: "menu",
+  tables: "call",
+  calls: "call",
+  orders: "operations",
+  kitchen: "operations",
+  sales: "operations",
+  pickup_auto: "operations",
+  alimtalk: "operations",
+};
+
+export function getFeatureMinimumTier(feature: ServiceTierFeature): ServiceTier {
+  return FEATURE_MIN_TIER[feature];
+}
+
+export function serviceTierAllows(tier: ServiceTier, feature: ServiceTierFeature) {
+  return compareServiceTiers(tier, FEATURE_MIN_TIER[feature]) >= 0;
+}
+
+/**
+ * 지금 실제로 열리는 범위.
+ * - 30일 무료 체험 중에는 고른 범위와 상관없이 ③이 열린다.
+ * - 저장된 값이 없으면 ③(기존 계약).
+ */
+export function resolveEffectiveServiceTier({
+  serviceTier,
+  trialEndsAt,
+  now = new Date(),
+}: {
+  serviceTier: string | null | undefined;
+  trialEndsAt?: string | null;
+  now?: Date;
+}): ServiceTier {
+  if (trialEndsAt && new Date(trialEndsAt).getTime() > now.getTime()) return "operations";
+  return parseServiceTier(serviceTier) ?? LEGACY_SERVICE_TIER;
+}
+
+/**
+ * 올리기 차액: (새 가격 − 지금 가격) × 남은 날 ÷ 이번 결제 기간 날수, 원 단위 아래는 버린다.
+ * 남은 날은 오늘을 포함해 결제 기간 끝까지(KST 날짜 기준)로 센다.
+ */
+export function getUpgradeProratedAmount({
+  currentMonthlyPrice,
+  nextMonthlyPrice,
+  periodStart,
+  periodEnd,
+  now = new Date(),
+}: {
+  currentMonthlyPrice: number;
+  nextMonthlyPrice: number;
+  periodStart: Date;
+  periodEnd: Date;
+  now?: Date;
+}) {
+  const difference = nextMonthlyPrice - currentMonthlyPrice;
+  if (difference <= 0) return { amount: 0, remainingDays: 0, periodDays: 0 };
+  const periodDays = Math.max(1, kstDayDiff(periodStart, periodEnd));
+  const remainingDays = Math.min(periodDays, Math.max(0, kstDayDiff(now, periodEnd)));
+  return { amount: Math.floor((difference * remainingDays) / periodDays), remainingDays, periodDays };
+}
+
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function kstDayIndex(date: Date) {
+  return Math.floor((date.getTime() + KST_OFFSET_MS) / DAY_MS);
+}
+
+/** periodEnd는 다음 결제 시각(배타)이라 그 날은 세지 않는다. */
+function kstDayDiff(from: Date, toExclusive: Date) {
+  return kstDayIndex(toExclusive) - kstDayIndex(from);
+}

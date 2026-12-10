@@ -24,6 +24,7 @@ import {
   type MenuSiteWriteSurface,
 } from "@/lib/staff-write-audit";
 import { resolveServiceLifecycle } from "@/lib/mypage-service-lifecycle";
+import { LEGACY_SERVICE_TIER, parseServiceTier, resolveEffectiveServiceTier, type ServiceTier } from "@/lib/service-tiers";
 
 type MenuSiteRow = Pick<
   Database["public"]["Tables"]["menu_sites"]["Row"],
@@ -54,6 +55,10 @@ type BusinessSubscriptionRow = {
   renewal_next_retry_at: string | null;
   renewal_attempt_count: number | null;
   renewal_failure_kind: string | null;
+  trial_ends_at: string | null;
+  service_tier: string | null;
+  scheduled_service_tier: string | null;
+  scheduled_service_tier_at: string | null;
   created_at: string | null;
 };
 
@@ -95,6 +100,12 @@ export type MenuSiteAccessState = {
   ctaLabel: string | null;
   lifecycleState: MenuSiteLifecycleState;
   reason: MenuSiteAccessReason;
+  /** 지금 열리는 이용 범위(체험 중 ③, 값 없음 ③). 디스플레이·체험 메뉴판은 null. */
+  serviceTier: ServiceTier | null;
+  /** 저장된(고른) 범위. 체험 중에는 첫 결제 범위다. */
+  chosenServiceTier: ServiceTier | null;
+  scheduledServiceTier: ServiceTier | null;
+  scheduledServiceTierAt: string | null;
 };
 
 export type AccessibleMenuSiteListItem = {
@@ -234,6 +245,23 @@ function pickRelevantSubscription(subscriptions: BusinessSubscriptionRow[]) {
 }
 
 function buildAccessState(menuSite: MenuSiteRow, entitlements: ServiceEntitlementRow[], subscriptions: BusinessSubscriptionRow[]): MenuSiteAccessState {
+  const state = buildLifecycleAccessState(menuSite, entitlements, subscriptions);
+  const subscription = pickRelevantSubscription(subscriptions);
+  if (state.planType !== "business_basic") {
+    return { ...state, serviceTier: null, chosenServiceTier: null, scheduledServiceTier: null, scheduledServiceTierAt: null };
+  }
+  return {
+    ...state,
+    serviceTier: resolveEffectiveServiceTier({ serviceTier: subscription?.service_tier, trialEndsAt: subscription?.trial_ends_at }),
+    chosenServiceTier: parseServiceTier(subscription?.service_tier) ?? LEGACY_SERVICE_TIER,
+    scheduledServiceTier: parseServiceTier(subscription?.scheduled_service_tier),
+    scheduledServiceTierAt: subscription?.scheduled_service_tier_at ?? null,
+  };
+}
+
+type LifecycleAccessState = Omit<MenuSiteAccessState, "serviceTier" | "chosenServiceTier" | "scheduledServiceTier" | "scheduledServiceTierAt">;
+
+function buildLifecycleAccessState(menuSite: MenuSiteRow, entitlements: ServiceEntitlementRow[], subscriptions: BusinessSubscriptionRow[]): LifecycleAccessState {
   const now = new Date();
   const entitlement = pickRelevantEntitlement(entitlements);
   const subscription = pickRelevantSubscription(subscriptions);
@@ -435,7 +463,7 @@ async function listBusinessSubscriptions(menuSiteId: string) {
   const adminSupabase = createAdminClient();
   const { data, error } = await adminSupabase
     .from("business_subscriptions" as never)
-    .select("id, menu_site_id, plan_type, status, cancel_at_period_end, current_period_end, next_billing_at, renewal_failure_started_at, renewal_grace_ends_at, renewal_next_retry_at, renewal_attempt_count, renewal_failure_kind, created_at")
+    .select("id, menu_site_id, plan_type, status, cancel_at_period_end, current_period_end, next_billing_at, renewal_failure_started_at, renewal_grace_ends_at, renewal_next_retry_at, renewal_attempt_count, renewal_failure_kind, trial_ends_at, service_tier, scheduled_service_tier, scheduled_service_tier_at, created_at")
     .eq("menu_site_id" as never, menuSiteId as never)
     .order("created_at" as never, { ascending: false } as never);
 
@@ -468,7 +496,7 @@ export async function getMenuSiteAccessStatesForMenuSites({
       .order("created_at", { ascending: false }),
     adminSupabase
       .from("business_subscriptions" as never)
-      .select("id, menu_site_id, plan_type, status, cancel_at_period_end, current_period_end, next_billing_at, renewal_failure_started_at, renewal_grace_ends_at, renewal_next_retry_at, renewal_attempt_count, renewal_failure_kind, created_at")
+      .select("id, menu_site_id, plan_type, status, cancel_at_period_end, current_period_end, next_billing_at, renewal_failure_started_at, renewal_grace_ends_at, renewal_next_retry_at, renewal_attempt_count, renewal_failure_kind, trial_ends_at, service_tier, scheduled_service_tier, scheduled_service_tier_at, created_at")
       .in("menu_site_id" as never, uniqueMenuSiteIds as never)
       .order("created_at" as never, { ascending: false } as never),
   ]);
