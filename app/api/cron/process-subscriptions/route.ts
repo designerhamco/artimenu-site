@@ -1,5 +1,7 @@
 import { findNotificationDeliveryKey } from "@/lib/server/notification-delivery-key";
 import { getMenuPlanRenewalAmount } from "@/lib/menu-plan-pricing";
+import { applyScheduledServiceTier } from "@/lib/server/service-tier-change-service";
+import { getScheduledServiceTierRenewal } from "@/lib/service-tiers";
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { menuPlanChangeLedgerReady, menuPlanChangeRenewalsEnabled, processMenuPlanChangeRenewal } from "@/lib/server/menu-plan-change-service";
@@ -89,6 +91,9 @@ type DueSubscription = {
   renewal_failure_kind: string | null;
   renewal_last_error_code: string | null;
   created_at: string | null;
+  service_tier?: string | null;
+  scheduled_service_tier?: string | null;
+  scheduled_service_tier_at?: string | null;
 };
 
 type BusinessProfile = {
@@ -940,7 +945,19 @@ async function processDueSubscription({
     return { subscriptionId: subscription.id, productKey: subscription.product_key, action: "skipped_invalid_product", nextBillingAt: subscription.next_billing_at };
   }
 
-  const renewalAmount = getMenuPlanRenewalAmount(subscription, product.amount);
+  // 내리기 예약 (2026-12-10): 다음 결제일이 되면 새 범위와 금액으로 바꾼 뒤 그 금액으로 결제한다.
+  const scheduledTier = subscription.cancel_at_period_end ? null : getScheduledServiceTierRenewal(subscription, now);
+  if (scheduledTier && execute && !dryRun) {
+    try {
+      const applied = await applyScheduledServiceTier(adminSupabase, { ...subscription, amount: subscription.amount ?? product.amount }, now);
+      if (applied) subscription = { ...subscription, amount: applied.amount, menu_plan_version: "2026-12-10", service_tier: applied.serviceTier, scheduled_service_tier: null, scheduled_service_tier_at: null };
+    } catch (error) {
+      console.error("[cron/process-subscriptions] scheduled tier change requires review", { subscriptionId: subscription.id, message: error instanceof Error ? error.message : "unknown" });
+      // 예약한 금액이 아닌 옛 금액으로 결제하지 않는다.
+      return { subscriptionId: subscription.id, productKey: subscription.product_key, action: "failed", nextBillingAt: subscription.next_billing_at, message: "SCHEDULED_TIER_CHANGE_REQUIRES_REVIEW" };
+    }
+  }
+  const renewalAmount = scheduledTier && (dryRun || !execute) ? scheduledTier.amount : getMenuPlanRenewalAmount(subscription, product.amount);
 
   const renewalDisposition = getSubscriptionRenewalDisposition({
     cancelAtPeriodEnd: subscription.cancel_at_period_end,
@@ -1121,7 +1138,7 @@ async function processSubscriptions({
 
   let subscriptionQuery = adminSupabase
     .from("business_subscriptions" as never)
-    .select("id, user_id, menu_site_id, business_profile_id, product_key, plan_type, billing_cycle, billing_key_ref, status, amount, menu_design_access, menu_plan_version, currency, portone_payment_id, next_billing_at, last_paid_at, cancel_at_period_end, current_period_start, current_period_end, renewal_failure_started_at, renewal_grace_ends_at, renewal_next_retry_at, renewal_last_attempt_at, renewal_attempt_count, renewal_failure_kind, renewal_last_error_code, created_at")
+    .select("id, user_id, menu_site_id, business_profile_id, product_key, plan_type, billing_cycle, billing_key_ref, status, amount, menu_design_access, menu_plan_version, currency, portone_payment_id, next_billing_at, last_paid_at, cancel_at_period_end, current_period_start, current_period_end, renewal_failure_started_at, renewal_grace_ends_at, renewal_next_retry_at, renewal_last_attempt_at, renewal_attempt_count, renewal_failure_kind, renewal_last_error_code, created_at, service_tier, scheduled_service_tier, scheduled_service_tier_at")
     .in("status" as never, ["active", "past_due"] as never)
     .lte("next_billing_at" as never, now.toISOString() as never)
     .in("product_key" as never, [...SUBSCRIPTION_PRODUCT_KEYS] as never)

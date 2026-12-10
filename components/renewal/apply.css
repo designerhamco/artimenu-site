@@ -196,7 +196,7 @@
   .am .am-apply-tier-desc { grid-column: 1 / -1; min-height: 0; }
   .am .am-apply-tier-price { justify-items: end; text-align: right; white-space: nowrap; }
   .am .am-apply-tier-price > strong { font-size: 17px; }
-  .am .am-apply-tier-price > strong > small { display: none; }
+  .am .am-apply-tier-per { display: none; }
   .am .am-apply-tier-price > span { font-size: 12px; }
   .am .am-apply-tier-price em { display: none; }
   .am .am-apply-tier:not([data-on]) .am-apply-tier-items { display: none; }

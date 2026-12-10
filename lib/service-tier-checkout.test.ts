@@ -18,7 +18,7 @@ test("범위를 보내지 않은 예전 구매 화면은 ①로, 잘못된 값�
 
 test("고른 범위의 가격으로 계약을 만든다", () => {
   const three = getMenuPlanSelection(basic, "basic-first-column", undefined, "operations");
-  assert.equal(three?.serviceTier, "operations");
+  assert.equal(three && "serviceTier" in three ? three.serviceTier : null, "operations");
   assert.equal(three?.regularAmount, 20800);
   assert.equal(three?.earlyBirdAmount, 14800);
   const diningTwo = getMenuPlanSelection(dining, "dining-full-page", undefined, "call");
