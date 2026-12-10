@@ -490,3 +490,6 @@
 }
 /* 주문 이력 상태 칩 (OpsSubC 02-2): the same pills as the current-orders stage filter, before the pill selects. */
 .am-ops-stf { display: flex; flex-wrap: wrap; gap: 6px; margin-right: 12px; }
+
+/* 전체 메뉴판 current orders (OpsSubC7 17-2): stage buttons, then the menu select at the right. */
+.am-ops-stagebar[data-all-menus] > .am-select { width: auto; min-width: 160px; margin-left: auto; }

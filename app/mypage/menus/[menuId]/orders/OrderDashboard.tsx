@@ -12,12 +12,13 @@ import { canRefundPaidOrder } from "@/lib/order-management";
 import { useActionState, useEffect, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ContentPanel } from "@/app/components/ui/content-panel";
-import { amButtonClass, AmNotice } from "@/components/renewal";
+import { amButtonClass, AmNotice, AmSelect } from "@/components/renewal";
+import { orderMatchesStage, type OrderStageFilter } from "@/lib/order-management-list";
 import { AmOpsCard, AmOpsChip } from "@/components/renewal/AmOps";
 import OrderStage from "@/components/mypage/OrderStage";
 import OperationsHistoryTable from "@/components/mypage/OperationsHistoryTable";
 import OrderHistoryTable from "@/components/mypage/OrderHistoryTable";
-import { AmOpsTitlebarTools, AmOpsRefresh } from "@/components/renewal/AmOpsWork";
+import { AmOpsTitlebarTools, AmOpsRefresh, AmOpsStageFilter } from "@/components/renewal/AmOpsWork";
 import OperationalArrivalAlert from "@/components/mypage/OperationalArrivalAlert";
 import OrderAcceptReminder from "@/components/mypage/OrderAcceptReminder";
 import OperationsHistoryViews from "@/components/mypage/OperationsHistoryViews";
@@ -98,6 +99,13 @@ export default function OrderDashboard({
     initialOrderManagementActionState,
   );
   const [printOrders, setPrintOrders] = useState<Order[]>([]);
+  // 전체 메뉴판 (OpsSubC7 17-2): look at one stage or one menu; nothing is saved.
+  const [allStage, setAllStage] = useState<OrderStageFilter>("all");
+  const [allMenu, setAllMenu] = useState("all");
+  const allMenus = recordSources && !history ? [...new Map(orders.map(order => recordSources[order.id]).filter(Boolean).map(source => [source.menuSiteId, source.menuSiteName])).entries()] : [];
+  const menuOrders = recordSources && !history && allMenu !== "all" && allMenus.some(([id]) => id === allMenu) ? orders.filter(order => recordSources[order.id]?.menuSiteId === allMenu) : orders;
+  const listedOrders = recordSources && !history && allStage !== "all" ? menuOrders.filter(order => isCurrentOrder(order) && orderMatchesStage(order, allStage)) : menuOrders;
+  const allStageCount = (value: OrderStageFilter) => menuOrders.filter(order => isCurrentOrder(order) && orderMatchesStage(order, value)).length;
   const [backgroundPollingEnabled, setBackgroundPollingEnabled] =
     useState(false);
   useEffect(() => {
@@ -304,7 +312,7 @@ export default function OrderDashboard({
       floorPlan={floorPlan}
       records={records}
       renderList={open => history ? <OrderHistoryTable orders={orders} floorPlan={floorPlan} open={open} /> : (
-        <OperationsHistoryTable noun="주문" floorPlan={floorPlan} records={orders} recordSources={recordSources}
+        <OperationsHistoryTable noun="주문" floorPlan={floorPlan} records={listedOrders} recordSources={recordSources}
           includeEmptyPoints={!history && !recordSources} rowState={order => isCurrentOrder(order) ? "attention" : order.status === "served" || order.status === "cancelled" ? "done" : undefined} renderRecord={order => (
             <>
               <td data-nowrap><b>#{order.orderNumber}</b></td>
@@ -385,9 +393,22 @@ export default function OrderDashboard({
               <Link className={amButtonClass({ size: "sm" })} href={orderHistoryHref(path,view.filters)}>처음 페이지</Link>
             </nav> : null}
           </>
-        ) : (
+        ) : (<>
+          {recordSources && !view?.error ? <div className="am-ops-stagebar" data-all-menus>
+            <AmOpsStageFilter label="주문 단계로 보기" value={allStage} onChange={value => setAllStage(value as OrderStageFilter)} items={[
+              { value: "all", label: "전체", count: menuOrders.length },
+              { value: "before", label: "접수 전", count: allStageCount("before"), tone: "accent" },
+              { value: "cooking", label: "조리 중", count: allStageCount("cooking"), tone: "info" },
+              { value: "ready", label: "서빙 대기", count: allStageCount("ready"), tone: "success" },
+              { value: "unpaid", label: "미결제", count: allStageCount("unpaid"), tone: "neutral" },
+            ]} />
+            {allMenus.length > 1 ? <AmSelect aria-label="메뉴판 고르기" value={allMenu} onChange={event => setAllMenu(event.target.value)}>
+              <option value="all">모든 메뉴판</option>
+              {allMenus.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+            </AmSelect> : null}
+          </div> : null}
           <AmOpsCard flush
-            title={`${view?.error ? "조회 조건을 확인해 주세요." : history ? "주문 이력" : "현재 주문"}${!view?.error ? ` ${history ? (view?.totalCount ?? orders.length).toLocaleString("ko-KR") : orders.length.toLocaleString("ko-KR")}건` : ""}`}
+            title={`${view?.error ? "조회 조건을 확인해 주세요." : history ? "주문 이력" : "현재 주문"}${!view?.error ? ` ${history ? (view?.totalCount ?? orders.length).toLocaleString("ko-KR") : listedOrders.length.toLocaleString("ko-KR")}건` : ""}`}
             meta={history && !view?.error ? `${view?.filters.from} ~ ${view?.filters.to} · 한국 시간 기준 · 현재 페이지 ${orders.length}건` : undefined}
             tools={<AmOpsRefresh busy={refreshing} onClick={() => refresh(() => router.refresh())} />}>
             {!view?.error && list}
@@ -397,7 +418,7 @@ export default function OrderDashboard({
               <Link className={amButtonClass({ size: "sm" })} href={orderHistoryHref(path,view.filters)}>처음 페이지</Link>
             </nav> : null}
           </AmOpsCard>
-        )}
+        </>)}
       </div>
     </>
   );
