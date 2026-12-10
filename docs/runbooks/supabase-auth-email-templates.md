@@ -19,6 +19,7 @@ Supabase 기본 영문 메일 제목인 `Confirm your sign up` 등을 아티메�
 | --- | --- | --- |
 | Confirm sign up | `[아티메뉴] 이메일 인증을 완료해 주세요` | [`docs/auth-email-templates/confirm-signup.html`](../auth-email-templates/confirm-signup.html) |
 | Reset password | `[아티메뉴] 비밀번호 재설정 안내` | [`docs/auth-email-templates/reset-password.html`](../auth-email-templates/reset-password.html) |
+| Security notifications › Password changed | `[아티메뉴] 비밀번호가 변경되었어요` | [`docs/auth-email-templates/password-changed.html`](../auth-email-templates/password-changed.html) (2026-12-07 준비, 미적용) |
 
 회원가입 HTML은 Supabase의 `{{ .ConfirmationURL }}`을 사용한다. 비밀번호 재설정 HTML은 브라우저에 종속되는 PKCE 코드 교환을 피하기 위해 `{{ .SiteURL }}`과 `{{ .TokenHash }}`로 `/auth/recovery` 확인 화면을 연다. 사용자가 확인 버튼을 직접 누르면 서버가 `verifyOtp({ type: "recovery" })`로 토큰을 검증하고 `/reset-password`로 이동한다. 메일 보안 스캐너의 GET 선열람만으로 토큰이 소비되지 않도록 확인 화면의 GET 요청에서는 검증하지 않는다.
 
@@ -42,6 +43,15 @@ Supabase 기본 영문 메일 제목인 `Confirm your sign up` 등을 아티메�
 - 로컬 모바일 렌더링 QA: 390px viewport에서 회원가입·비밀번호 재설정 HTML의 가로 overflow와 console/page 오류가 없음을 확인했다.
 - 비밀번호 재설정 기능 QA: 새 TokenHash 링크에서 확인 화면을 거쳐 비밀번호를 저장하고, 변경된 비밀번호로 로그인되는 것을 Production에서 확인했다. 기존·만료 링크는 재설정 화면으로 진입하지 않고 재요청 안내로 fail closed 한다.
 - 남은 확인: 실제 모바일 메일 클라이언트에서 두 메일의 시각적 렌더링을 확인하는 비기능 QA만 남아 있다.
+
+## 2026-12-07 보안 기본 단계 (준비만, 운영 미적용)
+
+- 앱 변경: 가입·재설정 비밀번호는 `lib/password-policy.ts` 한 규칙(영문+숫자, 8~72바이트, 이메일 앞부분 금지)을 따른다. 재설정 뒤 `signOut({ scope: "global" })`로 모든 기기의 세션을 끊는다. 가입 오류는 정해진 코드만 화면에 보이고(`lib/auth-sign-up-errors.ts`), 이미 가입된 이메일은 새 가입과 같은 안내로 답한다.
+- 운영 Supabase에서 할 일(사용자 승인 후 Dashboard에서 사람이 적용):
+  1. Authentication → URL Configuration의 Site URL이 현재 공개 주소인지 확인한다. 위 기록의 값(`tablescene-menu-site2.vercel.app`)이 남아 있으면 재설정 메일 링크(`{{ .SiteURL }}`)가 옛 주소로 간다. 정식 도메인 오픈 때 Site URL과 Redirect URLs를 함께 바꾼다.
+  2. Authentication → Email → Security notifications에서 Password changed를 켜고 위 제목과 `password-changed.html`을 붙여 넣는다. 다른 알림은 켜지 않는다.
+  3. Authentication → Policies(Password)에서 최소 길이 8과 "letters and digits" 요구를 앱 규칙과 맞추고, 유료 요금제라면 유출 비밀번호 차단(Leaked password protection)을 켠다. 기존 비밀번호는 다음 변경 때부터 적용된다.
+  4. Rate Limits에서 이메일 발송·토큰 검증 한도가 기본값 이하인지 확인한다.
 
 ## 적용 전 확인
 
@@ -124,3 +134,16 @@ Production 고객 데이터와 분리된 전용 QA 이메일 계정을 사용한
 저장소 가입/재설정 HTML에 긴 가짜 인증 링크를 넣고, 기존 2026-09-01 가입 메일 HTML은 실제 인증 URL을 모두 대체 링크로 제거해 확인했다. 외부 요청을 차단한 로컬 HTML 브라우저에서 3종×320/390/430px, 실제 높이 844px의 9조합 모두 가로 넘침 0·제목/버튼 표시를 확인했다. 새 메일 전송·인증 링크 클릭·계정/비밀번호 변경은 없으며 임시 검수 서버와 기기 크기 변경은 정리했다.
 
 이는 모바일 너비 브라우저의 HTML 확인이며 실제 휴대폰 메일 앱 검수로 기록하지 않는다. 실제 기기 메일 앱이 연결돼 있지 않아 가입/재설정 두 메일의 앱별 시각 확인은 위 잔여 항목으로 유지한다. 비공개 증빙은 `/private/tmp/qa-email-mobile-browser-preflight.json`, `qa-email-received-430.jpg`이며 인증 URL/토큰은 저장소에 포함하지 않는다.
+
+## 2026-12-07 봇 확인 Turnstile (코드 준비, 운영 미적용)
+
+로그인·이메일 가입·비밀번호 재설정 메일 요청·새 비밀번호 확인에 Cloudflare Turnstile을 붙였다(`lib/turnstile.ts`, `components/auth/TurnstileField.tsx`). 위젯은 `NEXT_PUBLIC_TURNSTILE_SITE_KEY`가 있을 때만 그려지고 평소에는 보이지 않으며(`interaction-only`), Cloudflare가 확인을 요구할 때만 체크 칸이 열린다. 토큰은 Supabase Auth에 `captchaToken`으로 넘기고, 검증은 Supabase가 Cloudflare 비밀 키로 한다. 카카오 로그인은 대상이 아니다. 실패하면 "보안 확인이 끝나지 않았어요…" 안내가 나온다.
+
+운영에 켜는 순서 (반드시 이 순서, 거꾸로 하면 모든 로그인이 막힌다):
+
+1. Cloudflare 대시보드 → Turnstile → 사이트 추가: 도메인 `artimenu-site.vercel.app`(정식 도메인이 생기면 함께), 위젯 모드 Managed. 사이트 키와 비밀 키를 받는다.
+2. Vercel Production 환경변수 `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = 사이트 키 → 재배포. 로그인 화면에서 위젯 스크립트가 로드되는지 확인한다. 이때 Supabase는 아직 토큰을 무시하므로 로그인은 그대로 된다.
+3. Supabase 대시보드(tablescene-prod) → Authentication → Attack Protection → CAPTCHA protection 켜기, 제공자 Turnstile, 비밀 키 입력.
+4. 로그인·가입·재설정 메일 요청을 한 번씩 해 본다.
+
+되돌리기: Supabase의 CAPTCHA protection을 먼저 끈 뒤 필요하면 환경변수를 지운다. Preview 배포에는 Production 키를 넣지 않는다(도메인이 달라 위젯이 실패한다). Preview에서 확인하려면 Cloudflare 테스트 사이트 키를 Preview 환경변수에만 둔다.

@@ -6,11 +6,14 @@ import { redirect } from "next/navigation";
 import { isDeletedAccountStatus } from "@/lib/account-status";
 import { getSignInErrorCode } from "@/lib/auth-login-errors";
 import { getSafeAuthRedirectPath } from "@/lib/auth-redirect";
+import { getSignUpErrorCode } from "@/lib/auth-sign-up-errors";
+import { checkPasswordPolicy } from "@/lib/password-policy";
 import {
   PASSWORD_RECOVERY_COOKIE,
   PASSWORD_RECOVERY_COOKIE_MAX_AGE_SECONDS,
 } from "@/lib/password-reset-recovery";
 import { createClient } from "@/lib/supabase/server";
+import { getCaptchaToken, isCaptchaError } from "@/lib/turnstile";
 
 function getString(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -56,12 +59,18 @@ export async function signUpAction(formData: FormData) {
   }
 
   if (!termsAccepted || !privacyAccepted) {
-    redirect(`/sign-up?error=${encodeURIComponent("필수 약관에 동의해주세요.")}&next=${encodedNext}`);
+    redirect(`/sign-up?error=consent-required&next=${encodedNext}`);
+  }
+
+  const passwordIssue = checkPasswordPolicy(password, email);
+  if (passwordIssue) {
+    redirect(`/sign-up?error=password-${passwordIssue}&next=${encodedNext}`);
   }
 
   const supabase = await createClient();
   const origin = await getOrigin();
   const consentAgreedAt = new Date().toISOString();
+  const captchaToken = getCaptchaToken(formData);
 
   const { error } = await supabase.auth.signUp({
     email,
@@ -76,11 +85,15 @@ export async function signUpAction(formData: FormData) {
         consent_context: "sign_up",
       },
       emailRedirectTo: `${origin}/auth/callback?next=${encodedNext}`,
+      captchaToken,
     },
   });
 
   if (error) {
-    redirect(`/sign-up?error=${encodeURIComponent(error.message)}&next=${encodedNext}`);
+    const errorCode = getSignUpErrorCode(error);
+    if (errorCode !== "exists") {
+      redirect(`/sign-up?error=${errorCode}&next=${encodedNext}`);
+    }
   }
 
   redirect(`/sign-in?message=check-email&next=${encodedNext}`);
@@ -100,6 +113,7 @@ export async function signInAction(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword({
     email,
     password,
+    options: { captchaToken: getCaptchaToken(formData) },
   });
 
   if (error) {
@@ -132,7 +146,14 @@ export async function requestPasswordResetAction(formData: FormData) {
   callbackUrl.searchParams.set("flow", "recovery");
   callbackUrl.searchParams.set("next", "/reset-password");
   const redirectTo = callbackUrl.toString();
-  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo,
+    captchaToken: getCaptchaToken(formData),
+  });
+
+  if (error && isCaptchaError(error)) {
+    redirect("/forgot-password?error=captcha-failed");
+  }
 
   if (error) {
     console.error("[auth] resetPasswordForEmail failed", {

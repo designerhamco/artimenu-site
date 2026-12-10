@@ -3,6 +3,7 @@ import Link from "next/link";
 import Footer from "@/app/components/layout/Footer";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
+import { CAPTCHA_FAILED_MESSAGE } from "@/lib/turnstile";
 
 import RequestPasswordResetForm from "./RequestPasswordResetForm";
 
@@ -14,6 +15,10 @@ type SearchParams = Promise<{
 function getErrorMessage(error?: string) {
   if (error === "missing-email") {
     return "이메일 주소를 입력해주세요.";
+  }
+
+  if (error === "captcha-failed") {
+    return CAPTCHA_FAILED_MESSAGE;
   }
 
   if (error === "send-failed") {

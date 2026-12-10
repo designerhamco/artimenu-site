@@ -3,6 +3,7 @@
 import { useFormStatus } from "react-dom";
 
 import { requestPasswordResetAction } from "@/app/auth/actions";
+import TurnstileField from "@/components/auth/TurnstileField";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -36,6 +37,8 @@ export default function RequestPasswordResetForm() {
           placeholder="owner@example.com"
         />
       </div>
+
+      <TurnstileField />
 
       <SubmitButton />
     </form>

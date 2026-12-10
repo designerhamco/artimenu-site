@@ -5,6 +5,8 @@ import "./display-scene.css";
 
 /**
  * 이용가이드 디스플레이 GUIDE 01 장면 (2026-12-07, user-approved draft): how a store screen shows the menu.
+ * Both screens open on a TV on a stand that turns into a ceiling-hung one (2026-12-10, user: "받침대 있는 모니터에서
+ * 천장형으로 바뀌는 모습이 맨 처음에"); from then on the TV (front and back) stays ceiling-hung, as store screens are.
  * 스마트 TV: power on → 홈 화면의 '인터넷' 앱 → type the menu address with the remote → the menu.
  * 일반 모니터: a TV stick goes into HDMI 1 at the back (USB power) → TV 홈 → 앱 스토어 → install a browser app → open
  * it → type the address → the menu. Drawn as a generic TV, not any product's screen; the remote button being pressed
@@ -14,10 +16,11 @@ export type DisplayGuideScreen = "tv" | "monitor";
 
 const MENU_SHOT = "/guides/display/menu.jpg";
 const ADDRESS = "artimenu.com/menu/summer-blue";
+const MOUNT_CAPTION = "매장에서는 보통 TV를 천장에 달아요";
 const KEY_ROWS = ["1234567890", "qwertyuiop", "asdfghjkl/-."] as const;
 const LABELS: Record<DisplayGuideScreen, string> = {
-  tv: "스마트 TV를 켜고 리모컨으로 홈 화면의 인터넷 앱을 연 뒤 메뉴판 주소를 입력해 메뉴판을 TV에 띄우는 장면",
-  monitor: "모니터 뒤 HDMI 단자에 TV 스틱을 꽂고 USB 전원을 연결한 뒤, 앱 스토어에서 브라우저 앱을 설치하고 메뉴판 주소를 입력해 모니터에 띄우는 장면",
+  tv: "받침대에 놓인 TV가 천장에 매단 TV로 바뀐 뒤, 스마트 TV를 켜고 리모컨으로 홈 화면의 인터넷 앱을 연 뒤 메뉴판 주소를 입력해 메뉴판을 TV에 띄우는 장면",
+  monitor: "받침대에 놓인 모니터가 천장에 매단 모니터로 바뀐 뒤, 모니터 뒤 HDMI 단자에 TV 스틱을 꽂고 USB 전원을 연결한 뒤, 앱 스토어에서 브라우저 앱을 설치하고 메뉴판 주소를 입력해 모니터에 띄우는 장면",
 };
 
 const GLOBE = (color: string, size: number) => (
@@ -88,17 +91,19 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
     const show = (el: HTMLElement | null) => [home, store, browser].forEach(s => on(s, s === el));
     const stickAt = (share: number) => stick.setAttribute("transform", `translate(0 ${260 * (1 - share)})`);
 
+    const mount = (place: "stand" | "ceiling") => front.setAttribute("data-mount", place);
+
     const reset = () => {
       stage.setAttribute("data-instant", "");
-      on(back, !tv, "data-on"); on(back, false, "data-leave");
-      on(front, tv, "data-on");
+      on(back, false, "data-on"); on(back, false, "data-leave");
+      on(front, true, "data-on"); on(front, false, "data-away"); mount("stand");
       stickAt(0); cable.style.strokeDashoffset = "100"; plug.setAttribute("opacity", "0");
       on(led, false); show(null); focusTile(0);
       query.textContent = ""; queryHint.style.display = ""; on(results, false); on(app, false, "data-focus");
       installBar.style.width = "0"; installText.textContent = "설치";
       addressText.textContent = "주소를 입력하세요"; on(address, false, "data-typed"); on(address, false, "data-focus");
       on(keyboard, false); on(menu, false); load.style.width = "0";
-      captionNumber.textContent = "1"; captionText.textContent = tv ? "TV를 켜요" : "모니터 HDMI 단자에 TV 스틱을 꽂아요";
+      captionNumber.textContent = ""; captionText.textContent = MOUNT_CAPTION;
       void stage.offsetWidth;
       if (!skipping()) stage.removeAttribute("data-instant");
       on(fade, false);
@@ -106,7 +111,7 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
     const showResult = () => {
       reset();
       stage.setAttribute("data-instant", "");
-      on(back, false, "data-on"); on(front, true, "data-on"); on(led, true);
+      on(back, false, "data-on"); on(front, true, "data-on"); mount("ceiling"); on(led, true);
       show(browser); on(address, true, "data-typed"); addressText.textContent = ADDRESS; on(menu, true);
       captionNumber.textContent = tv ? "4" : "5"; captionText.textContent = tv ? "메뉴판이 TV에 나와요" : "메뉴판이 모니터에 나와요";
     };
@@ -136,9 +141,18 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
       await wait(300); await press("ok");
     };
 
+    /** The opening: the stand goes away and the TV is hung from the ceiling. */
+    const hang = async () => {
+      await wait(900);
+      mount("ceiling");
+      await wait(2200);
+    };
+
     const playTv = async () => {
       reset();
-      await wait(800);
+      await hang();
+      await setCaption(1, "TV를 켜요");
+      await wait(300);
       await press("ok"); on(led, true); await wait(400);
       show(home); await wait(900);
       await setCaption(2, "홈 화면에서 ‘인터넷’ 앱을 열어요");
@@ -148,7 +162,11 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
     };
     const playMonitor = async () => {
       reset();
-      await wait(900);
+      await hang();
+      on(front, true, "data-away"); await wait(350);
+      on(front, false, "data-on"); on(front, false, "data-away"); on(back, true, "data-on");
+      await setCaption(1, "모니터 HDMI 단자에 TV 스틱을 꽂아요");
+      await wait(500);
       await tickFor(1300, t => stickAt(ease(t)));
       pulse(964, 606); await wait(500);
       await tickFor(1000, t => { cable.style.strokeDashoffset = String(100 * (1 - ease(t))); });
@@ -196,7 +214,9 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
           <rect x="-40" y="-60" width="1520" height="680" rx="28" fill="url(#am-ds-back)" />
           <rect x="300" y="60" width="840" height="470" rx="40" fill="#2c2e33" stroke="#3a3c42" strokeWidth="2" />
           <g fill="#1d1e22"><circle cx="640" cy="230" r="9" /><circle cx="800" cy="230" r="9" /><circle cx="640" cy="390" r="9" /><circle cx="800" cy="390" r="9" /></g>
-          <rect x="660" y="520" width="120" height="380" fill="#24262b" stroke="#3a3c42" strokeWidth="2" />
+          {/* hung from the ceiling: two rods rise from the mount plate (no stand below) */}
+          <g fill="#62656d" stroke="#7a7d85" strokeWidth="2"><rect x="560" y="-70" width="26" height="150" /><rect x="854" y="-70" width="26" height="150" /></g>
+          <g fill="#1d1e22"><rect x="540" y="70" width="66" height="22" rx="4" /><rect x="834" y="70" width="66" height="22" rx="4" /></g>
           <rect x="880" y="560" width="440" height="60" fill="#1b1c20" />
           <g fill="#0b0b0d" stroke="#55585f" strokeWidth="2">
             <path d="M922 600h84l-8 14h-68z" />
@@ -217,9 +237,11 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
       </div>
 
       {/* 2. the front: the screen (TV home, app store, browser) and the remote */}
-      <div className="am-ds-layer am-ds-front" data-ds="front">
+      <div className="am-ds-layer am-ds-front" data-ds="front" data-mount="stand">
+        <div className="am-ds-ceil" />
         <div className="am-ds-mon" data-tv={tv ? "" : undefined}>
           <div className="am-ds-shadow" /><div className="am-ds-neck" /><div className="am-ds-foot" />
+          <div className="am-ds-rod" data-side="left" /><div className="am-ds-rod" data-side="right" />
           <div className="am-ds-bezel" />
           <div className="am-ds-led" data-ds="led" />
           <div className="am-ds-screen">
@@ -288,7 +310,7 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
         </div>
       </div>
 
-      <div className="am-ds-cap" data-ds="caption"><b data-ds="caption-n">1</b><span data-ds="caption-t">{tv ? "TV를 켜요" : "모니터 HDMI 단자에 TV 스틱을 꽂아요"}</span></div>
+      <div className="am-ds-cap" data-ds="caption"><b data-ds="caption-n" /><span data-ds="caption-t">{MOUNT_CAPTION}</span></div>
       <div className="am-gs-ripple am-ds-ripple" data-ds="ripple" />
       <div className="am-gs-fade" data-ds="fade" />
     </AmScenePlayer>

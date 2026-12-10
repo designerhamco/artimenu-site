@@ -1,8 +1,11 @@
 "use client";
 
+import { FieldMessage } from "@/app/components/ui/field-message";
 import { PasswordField } from "@/app/components/ui/password-field";
 import { useMemo, useState } from "react";
 
+import { getPasswordPolicyMessage, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, PASSWORD_RULE_HINT } from "@/lib/password-policy";
+import TurnstileField from "@/components/auth/TurnstileField";
 import { ConsentAgreementBox, type ConsentAgreementItem } from "@/components/consent/ConsentAgreementBox";
 import {
   MarketingConsentDocument,
@@ -55,7 +58,8 @@ export default function SignUpAgreementFields({ action, safeNext }: SignUpAgreem
 
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const requiredConsentsAccepted = consents.termsAccepted && consents.privacyAccepted;
-  const canSubmit = displayName.trim().length > 0 && isEmailValid && password.length >= 6 && requiredConsentsAccepted;
+  const passwordMessage = password.length > 0 ? getPasswordPolicyMessage(password.trim(), email) : null;
+  const canSubmit = displayName.trim().length > 0 && isEmailValid && password.length > 0 && !passwordMessage && requiredConsentsAccepted;
   const consentAgreedAt = useMemo(() => (requiredConsentsAccepted ? new Date().toISOString() : ""), [requiredConsentsAccepted]);
 
   function updateConsent(key: SignUpConsentKey, checked: boolean) {
@@ -126,12 +130,20 @@ export default function SignUpAgreementFields({ action, safeNext }: SignUpAgreem
             id="password"
             name="password"
             required
-            minLength={6}
+            minLength={PASSWORD_MIN_LENGTH}
+            maxLength={PASSWORD_MAX_LENGTH}
             autoComplete="new-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            placeholder="6자 이상"
+            placeholder={PASSWORD_RULE_HINT}
+            aria-invalid={passwordMessage ? true : undefined}
+            aria-describedby="password-rule"
           />
+          {passwordMessage ? (
+            <FieldMessage id="password-rule" className="mt-2">{passwordMessage}</FieldMessage>
+          ) : (
+            <p id="password-rule" className="mt-2 text-support font-medium text-zinc-500">{PASSWORD_RULE_HINT}</p>
+          )}
         </div>
 
         <ConsentAgreementBox<SignUpConsentKey>
@@ -143,6 +155,8 @@ export default function SignUpAgreementFields({ action, safeNext }: SignUpAgreem
           onOpen={setActiveConsent}
           onClose={() => setActiveConsent(null)}
         />
+
+        <TurnstileField />
 
         <button
           type="submit"

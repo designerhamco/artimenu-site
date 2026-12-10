@@ -5,11 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { getPasswordPolicyMessage, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, PASSWORD_RULE_HINT } from "@/lib/password-policy";
+import TurnstileField from "@/components/auth/TurnstileField";
 import { updateAndVerifyPassword } from "@/lib/password-reset-recovery";
 import {
   createClient,
   createPasswordVerificationClient,
 } from "@/lib/supabase/client";
+import { CAPTCHA_FAILED_MESSAGE, getCaptchaToken, getTurnstileSiteKey } from "@/lib/turnstile";
 
 type ResetState = "ready" | "invalid" | "submitting" | "error";
 
@@ -36,13 +39,21 @@ export default function ResetPasswordForm({
     event.preventDefault();
     setErrorMessage(null);
 
-    if (newPassword.length < 8) {
-      setErrorMessage("비밀번호는 8자 이상으로 입력해주세요.");
+    const policyMessage = getPasswordPolicyMessage(newPassword);
+    if (policyMessage) {
+      setErrorMessage(policyMessage);
       return;
     }
 
     if (newPassword !== confirmPassword) {
       setErrorMessage("새 비밀번호와 확인값이 일치하지 않습니다.");
+      return;
+    }
+
+    // The check that the new password works is a sign-in, so it needs a bot-check token; ask before changing anything.
+    const captchaToken = getCaptchaToken(new FormData(event.currentTarget));
+    if (getTurnstileSiteKey() && !captchaToken) {
+      setErrorMessage(CAPTCHA_FAILED_MESSAGE);
       return;
     }
 
@@ -63,6 +74,7 @@ export default function ResetPasswordForm({
           const { data, error } = await verificationClient.auth.signInWithPassword({
             email,
             password,
+            options: { captchaToken },
           });
 
           if (data.session) {
@@ -85,7 +97,8 @@ export default function ResetPasswordForm({
       return;
     }
 
-    await recoveryClient.auth.signOut({ scope: "local" });
+    // Sign out every device, not only this one: whoever knew the old password loses their session too.
+    await recoveryClient.auth.signOut({ scope: "global" });
     setNewPassword("");
     setConfirmPassword("");
     router.replace("/sign-in?message=password-updated");
@@ -116,12 +129,15 @@ export default function ResetPasswordForm({
         <PasswordField
           id="newPassword"
           required
-          minLength={8}
+          minLength={PASSWORD_MIN_LENGTH}
+          maxLength={PASSWORD_MAX_LENGTH}
           autoComplete="new-password"
           value={newPassword}
           onChange={(event) => setNewPassword(event.target.value)}
-          placeholder="8자 이상 입력"
+          placeholder={PASSWORD_RULE_HINT}
+          aria-describedby="newPasswordRule"
         />
+        <p id="newPasswordRule" className="mt-2 text-support font-medium text-zinc-500">{PASSWORD_RULE_HINT} · 바꾸면 모든 기기에서 로그아웃돼요</p>
       </div>
 
       <div>
@@ -131,13 +147,16 @@ export default function ResetPasswordForm({
         <PasswordField
           id="confirmPassword"
           required
-          minLength={8}
+          minLength={PASSWORD_MIN_LENGTH}
+          maxLength={PASSWORD_MAX_LENGTH}
           autoComplete="new-password"
           value={confirmPassword}
           onChange={(event) => setConfirmPassword(event.target.value)}
           placeholder="새 비밀번호를 한 번 더 입력"
         />
       </div>
+
+      <TurnstileField />
 
       <button
         type="submit"

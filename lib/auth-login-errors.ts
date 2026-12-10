@@ -1,3 +1,5 @@
+import { CAPTCHA_FAILED_MESSAGE, isCaptchaError } from "@/lib/turnstile";
+
 export type SignInErrorLike = {
   code?: string | null;
   message?: string | null;
@@ -5,6 +7,7 @@ export type SignInErrorLike = {
 
 const SIGN_IN_ERROR_MESSAGES: Record<string, string> = {
   "account-deleted": "탈퇴 처리된 계정입니다.",
+  "captcha-failed": CAPTCHA_FAILED_MESSAGE,
   "email-not-confirmed": "이메일 인증을 완료한 후 로그인해주세요.",
   "invalid-credentials": "이메일 또는 비밀번호가 올바르지 않습니다.",
   "missing-fields": "이메일과 비밀번호를 입력해주세요.",
@@ -15,6 +18,10 @@ const SIGN_IN_ERROR_MESSAGES: Record<string, string> = {
 export function getSignInErrorCode(error: SignInErrorLike) {
   const code = error.code?.toLowerCase();
   const message = error.message?.toLowerCase() ?? "";
+
+  if (isCaptchaError(error)) {
+    return "captcha-failed";
+  }
 
   if (code === "invalid_credentials" || message.includes("invalid login credentials")) {
     return "invalid-credentials";
