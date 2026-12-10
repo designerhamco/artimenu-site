@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { getPasswordPolicyMessage, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, PASSWORD_RULE_HINT } from "@/lib/password-policy";
+import TurnstileField from "@/components/auth/TurnstileField";
 import { updateAndVerifyPassword } from "@/lib/password-reset-recovery";
 import {
   createClient,
   createPasswordVerificationClient,
 } from "@/lib/supabase/client";
+import { CAPTCHA_FAILED_MESSAGE, getCaptchaToken, getTurnstileSiteKey } from "@/lib/turnstile";
 
 type ResetState = "ready" | "invalid" | "submitting" | "error";
 
@@ -48,6 +50,13 @@ export default function ResetPasswordForm({
       return;
     }
 
+    // The check that the new password works is a sign-in, so it needs a bot-check token; ask before changing anything.
+    const captchaToken = getCaptchaToken(new FormData(event.currentTarget));
+    if (getTurnstileSiteKey() && !captchaToken) {
+      setErrorMessage(CAPTCHA_FAILED_MESSAGE);
+      return;
+    }
+
     setState("submitting");
     const recoveryClient = createClient();
     const verificationClient = createPasswordVerificationClient();
@@ -65,6 +74,7 @@ export default function ResetPasswordForm({
           const { data, error } = await verificationClient.auth.signInWithPassword({
             email,
             password,
+            options: { captchaToken },
           });
 
           if (data.session) {
@@ -145,6 +155,8 @@ export default function ResetPasswordForm({
           placeholder="새 비밀번호를 한 번 더 입력"
         />
       </div>
+
+      <TurnstileField />
 
       <button
         type="submit"

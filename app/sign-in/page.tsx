@@ -4,6 +4,7 @@ import Link from "next/link";
 import Footer from "@/app/components/layout/Footer";
 import { signInAction } from "@/app/auth/actions";
 import OAuthButtons from "@/components/auth/OAuthButtons";
+import TurnstileField from "@/components/auth/TurnstileField";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
 import { Button } from "@/app/components/ui/button";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
@@ -92,6 +93,8 @@ export default async function SignInPage({
                   placeholder="비밀번호"
                 />
               </div>
+
+              <TurnstileField />
 
               <Button type="submit" size="lg" buttonWidth="full">
                 로그인

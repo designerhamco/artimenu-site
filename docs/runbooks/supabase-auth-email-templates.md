@@ -134,3 +134,16 @@ Production 고객 데이터와 분리된 전용 QA 이메일 계정을 사용한
 저장소 가입/재설정 HTML에 긴 가짜 인증 링크를 넣고, 기존 2026-09-01 가입 메일 HTML은 실제 인증 URL을 모두 대체 링크로 제거해 확인했다. 외부 요청을 차단한 로컬 HTML 브라우저에서 3종×320/390/430px, 실제 높이 844px의 9조합 모두 가로 넘침 0·제목/버튼 표시를 확인했다. 새 메일 전송·인증 링크 클릭·계정/비밀번호 변경은 없으며 임시 검수 서버와 기기 크기 변경은 정리했다.
 
 이는 모바일 너비 브라우저의 HTML 확인이며 실제 휴대폰 메일 앱 검수로 기록하지 않는다. 실제 기기 메일 앱이 연결돼 있지 않아 가입/재설정 두 메일의 앱별 시각 확인은 위 잔여 항목으로 유지한다. 비공개 증빙은 `/private/tmp/qa-email-mobile-browser-preflight.json`, `qa-email-received-430.jpg`이며 인증 URL/토큰은 저장소에 포함하지 않는다.
+
+## 2026-12-07 봇 확인 Turnstile (코드 준비, 운영 미적용)
+
+로그인·이메일 가입·비밀번호 재설정 메일 요청·새 비밀번호 확인에 Cloudflare Turnstile을 붙였다(`lib/turnstile.ts`, `components/auth/TurnstileField.tsx`). 위젯은 `NEXT_PUBLIC_TURNSTILE_SITE_KEY`가 있을 때만 그려지고 평소에는 보이지 않으며(`interaction-only`), Cloudflare가 확인을 요구할 때만 체크 칸이 열린다. 토큰은 Supabase Auth에 `captchaToken`으로 넘기고, 검증은 Supabase가 Cloudflare 비밀 키로 한다. 카카오 로그인은 대상이 아니다. 실패하면 "보안 확인이 끝나지 않았어요…" 안내가 나온다.
+
+운영에 켜는 순서 (반드시 이 순서, 거꾸로 하면 모든 로그인이 막힌다):
+
+1. Cloudflare 대시보드 → Turnstile → 사이트 추가: 도메인 `artimenu-site.vercel.app`(정식 도메인이 생기면 함께), 위젯 모드 Managed. 사이트 키와 비밀 키를 받는다.
+2. Vercel Production 환경변수 `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = 사이트 키 → 재배포. 로그인 화면에서 위젯 스크립트가 로드되는지 확인한다. 이때 Supabase는 아직 토큰을 무시하므로 로그인은 그대로 된다.
+3. Supabase 대시보드(tablescene-prod) → Authentication → Attack Protection → CAPTCHA protection 켜기, 제공자 Turnstile, 비밀 키 입력.
+4. 로그인·가입·재설정 메일 요청을 한 번씩 해 본다.
+
+되돌리기: Supabase의 CAPTCHA protection을 먼저 끈 뒤 필요하면 환경변수를 지운다. Preview 배포에는 Production 키를 넣지 않는다(도메인이 달라 위젯이 실패한다). Preview에서 확인하려면 Cloudflare 테스트 사이트 키를 Preview 환경변수에만 둔다.

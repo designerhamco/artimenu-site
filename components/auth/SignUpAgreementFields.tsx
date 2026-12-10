@@ -5,6 +5,7 @@ import { PasswordField } from "@/app/components/ui/password-field";
 import { useMemo, useState } from "react";
 
 import { getPasswordPolicyMessage, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, PASSWORD_RULE_HINT } from "@/lib/password-policy";
+import TurnstileField from "@/components/auth/TurnstileField";
 import { ConsentAgreementBox, type ConsentAgreementItem } from "@/components/consent/ConsentAgreementBox";
 import {
   MarketingConsentDocument,
@@ -154,6 +155,8 @@ export default function SignUpAgreementFields({ action, safeNext }: SignUpAgreem
           onOpen={setActiveConsent}
           onClose={() => setActiveConsent(null)}
         />
+
+        <TurnstileField />
 
         <button
           type="submit"
