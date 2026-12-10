@@ -1,4 +1,3 @@
-import {SectionHeader} from "@/app/components/ui/section-header";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
@@ -9,7 +8,6 @@ import { isStoreOperationsAvailable } from "@/lib/product-focus-policy";
 import { getMenuQrManagementPageData } from "@/lib/server/menu-qr-management-service";
 import { MenuTableManagementError } from "@/lib/server/menu-table-management-service";
 import { getStoreOperationsContext } from "@/lib/server/store-operations-context";
-import { AmOpsCard } from "@/components/renewal/AmOps";
 import MenuTableQrManager from "./MenuTableQrManager";
 
 export const metadata: Metadata = {
@@ -49,14 +47,13 @@ export default async function MenuQrManagementPage({ params }: { params: Promise
   }
 
   return (
-    <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="qr">
-      <div className="am-ops-page">
-        <SectionHeader titleHidden title="QR 관리"/>
+    <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="qr" title="QR">
+      <div className="am-ops-page am-ops-qrw">
         {data ? <>
           <RepresentativeQrCard data={data} />
           {data.canManageTables ? (
-            <MenuTableQrManager menuName={data.menuSite.name} published={data.menuSite.status === "published"} menuSiteId={data.menuSite.id} menuSlug={data.menuSite.slug} publicBaseUrl={data.publicBaseUrl} tables={data.tables} canConnectDevices={selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage")} />
-          ) : <AmOpsCard title="테이블별 QR"><p className="am-ops-empty">{data.tableQrUnavailableReason}</p></AmOpsCard>}
+            <MenuTableQrManager menuName={data.menuSite.name} published={data.menuSite.status === "published"} menuSiteId={data.menuSite.id} menuSlug={data.menuSite.slug} publicBaseUrl={data.publicBaseUrl} rooms={data.rooms} tableRoomIds={data.tableRoomIds} tables={data.tables} canConnectDevices={selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage")} />
+          ) : <p className="am-ops-qremp">{data.tableQrUnavailableReason}</p>}
         </> : null}
       </div>
     </StoreOperationsShell>
