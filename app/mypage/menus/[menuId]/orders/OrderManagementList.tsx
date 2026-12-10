@@ -1,24 +1,18 @@
 "use client";
 
 import { AmImportantStar } from "@/components/renewal/AmImportantMark";
-import { Fragment, useState, type ReactNode } from "react";
-import { Checkbox } from "@/app/components/ui/checkbox";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/app/components/ui/dropdown-menu";
-import { Popover, PopoverContent, PopoverTrigger } from "@/app/components/ui/popover";
-import { FilterFill, Link2, PrinterFill, Search } from "@/app/components/ui/site-icon";
+import { useState } from "react";
+import { Check, Link2, PrinterFill, Search, X } from "@/app/components/ui/site-icon";
 import { amButtonClass } from "@/components/renewal";
-import { AmCheck, AmOpsBar, AmOpsSpacer } from "@/components/renewal/AmOpsWork";
+import { AmCheck } from "@/components/renewal/AmOpsWork";
 import OrderAlimtalkCell from "./OrderAlimtalkCell";
 import type { OrderAlimtalkAction } from "@/lib/order-ready-alimtalk";
-import OrderCookingFlag from "@/components/mypage/OrderCookingFlag";
 import { formatAmount, PAYMENT_LABELS } from "@/components/mypage/OrderReceipt";
 import OrderStage from "@/components/mypage/OrderStage";
 import { isLateOrder } from "@/components/mypage/OrderCardSummary";
-import InfoTooltip from "@/components/ui/InfoTooltip";
-import { KITCHEN_STAGE_LABELS, getKitchenOptionLabels } from "@/lib/kitchen-order";
 import { formatElapsedMinutes, formatKoreanClockTime, formatKoreanDateTime } from "@/lib/korean-date-time";
 import { isCurrentOrder } from "@/lib/order-history-query";
-import { getOrderListGroups, getOrderListPaymentFilter, type OrderListSearchField, type OrderListStatus } from "@/lib/order-management-list";
+import { getOrderListGroups, type OrderListSearchField } from "@/lib/order-management-list";
 import type { OrderDashboardOrder, OrderDashboardPageData } from "@/lib/server/order-management-service";
 import { canPrintPointOrder, isPointOrderOperationAllowed, type PointOrderOperation } from "./OrderPointOperationDialog";
 
@@ -27,45 +21,24 @@ import { SettlementButtons } from "./OrderSettlementDialog";
 import type { OrderMoveSource } from "./OrderMoveDialog";
 
 const searchLabels: Record<OrderListSearchField, string> = { number: "주문번호", menu: "메뉴명", point: "테이블·키오스크" };
-const statusLabels: Record<OrderListStatus, string> = { all: "모든 상태", ...KITCHEN_STAGE_LABELS, served: "픽업·서빙 완료" };
 
 type Order = OrderDashboardOrder;
 
-function ColumnFilter({ label, options, selected, change }: {
-  label: string;
-  options: { id: string; label: string }[];
-  selected: ReadonlySet<string> | null;
-  change: (values: ReadonlySet<string> | null) => void;
-}) {
-  const picked = selected ? options.filter(option => selected.has(option.id)).length : options.length;
-  const all = picked === options.length;
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <button type="button" className="am-ops-iconbtn" aria-label={label} disabled={!options.length} data-order-list-filter-active={!all || undefined}>
-          <FilterFill aria-hidden="true" />
-        </button>
-      </PopoverTrigger>
-      <PopoverContent align="start" aria-label={label} className="site-order-list-filter">
-        <p className="type-label">{label}</p>
-        <label className="site-action-row type-label" data-wrap="nowrap">
-          <Checkbox shape="circle" checked={all || (picked > 0 ? "indeterminate" : false)}
-            onCheckedChange={() => change(all ? new Set() : null)} /> 전체
-        </label>
-        {options.map(option => (
-          <label key={option.id} className="site-action-row type-body-sm" data-wrap="nowrap">
-            <Checkbox shape="circle" checked={selected === null || selected.has(option.id)} onCheckedChange={checked => {
-              const next = new Set(selected ?? options.map(item => item.id));
-              if (checked) next.add(option.id);
-              else next.delete(option.id);
-              change(next.size === options.length ? null : next);
-            }} />
-            <span>{option.label}</span>
-          </label>
-        ))}
-      </PopoverContent>
-    </Popover>
-  );
+/** 급한 순서 (OpsSubC 02): 접수 기다리는 주문 → 주방에서 만드는 중 → 서빙 대기 → 서빙 끝 · 결제 남음, then finished ones. */
+const SECTIONS = [
+  { id: "waiting", label: "접수 기다리는 주문" },
+  { id: "kitchen", label: "주방에서 만드는 중" },
+  { id: "ready", label: "서빙 대기" },
+  { id: "unpaid", label: "서빙 끝 · 결제 남음" },
+  { id: "done", label: "끝난 주문" },
+] as const;
+
+function orderSection(order: Order): (typeof SECTIONS)[number]["id"] {
+  if (!isCurrentOrder(order)) return "done";
+  if (order.acceptStage === "waiting") return "waiting";
+  if (order.status === "ready") return "ready";
+  if (order.status === "served") return "unpaid";
+  return "kitchen";
 }
 
 export default function OrderManagementList({ orders, roomNames, menuSiteId, permissions, now, pending, transitionAction, onPrint, openDetail, openOperation, manualPoints, openManualOrder, moveSources, openMoveOrder, settlementNumbers, settlementIntent, openSettlement, alimtalkAction }: {
@@ -90,13 +63,12 @@ export default function OrderManagementList({ orders, roomNames, menuSiteId, per
 }) {
   const [searchField, setSearchField] = useState<OrderListSearchField>("number");
   const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<OrderListStatus>("all");
-  const [oldestFirst, setOldestFirst] = useState(false);
-  const [menus, setMenus] = useState<ReadonlySet<string> | null>(null);
-  const [payments, setPayments] = useState<ReadonlySet<string> | null>(null);
+  const [oldestFirst, setOldestFirst] = useState(true);
   const [selection, setSelection] = useState<ReadonlySet<string>>(() => new Set());
-  const groups = getOrderListGroups(orders, { query, searchField, status, oldestFirst, menus, payments });
-  const visibleOrders = groups.flatMap(group => group.orders.map(row => row.order));
+  const visibleOrders = getOrderListGroups(orders, { query, searchField, status: "all", oldestFirst, menus: null, payments: null })
+    .flatMap(group => group.orders.map(row => row.order));
+  const sections = SECTIONS.map(section => ({ ...section, orders: visibleOrders.filter(order => orderSection(order) === section.id) }))
+    .filter(section => section.orders.length > 0);
   const selectedVisible = visibleOrders.filter(order => selection.has(order.id));
   const selectedVisibleIds = new Set(selectedVisible.map(order => order.id));
   const selectedGroups = new Set(selectedVisible.flatMap(order =>
@@ -108,31 +80,31 @@ export default function OrderManagementList({ orders, roomNames, menuSiteId, per
   const manualTarget = pointId && !otherPoint && !selectedOrders.some(order => order.settlementGroupId) ? manualPoints?.get(pointId) : undefined;
   const moveTarget = pointId && !otherPoint ? moveSources.get(pointId) : undefined;
   const all = visibleOrders.length > 0 && visibleOrders.length === selectedVisible.length;
-  // 여러 건 한꺼번에 접수하기: only orders still waiting for the counter, and only when 자동 접수 left some waiting.
-  const anyWaiting = permissions.canManage && visibleOrders.some(order => order.acceptStage === "waiting");
-  const toAccept = selectedOrders.filter(order => order.acceptStage === "waiting");
+  // 여러 건 한꺼번에 접수하기: only orders still waiting for the counter.
+  const toAccept = permissions.canManage ? selectedOrders.filter(order => order.acceptStage === "waiting") : [];
   const cancel = selectedOrders.length === 1 && isPointOrderOperationAllowed(selectedOrders[0], permissions, "cancel") ? selectedOrders[0] : undefined;
   const refund = selectedOrders.length === 1 && isPointOrderOperationAllowed(selectedOrders[0], permissions, "refund") ? selectedOrders[0] : undefined;
   const print = selectedOrders.length > 0 && selectedOrders.every(canPrintPointOrder);
-  const menuOptions = [...new Set(orders.flatMap(order => order.items.map(item => item.name)))]
-    .sort((a, b) => a.localeCompare(b, "ko")).map(name => ({ id: name, label: name }));
-  const paymentOptions = [...new Set(["unpaid", "completed", ...orders.map(order => getOrderListPaymentFilter(order.paymentStatus))])]
-    .map(value => ({ id: value, label: value === "completed" ? "결제 완료" : (PAYMENT_LABELS[value] ?? value) }));
 
-  function clearSelection() {
-    setSelection(new Set());
+  function toggle(id: string) {
+    setSelection(previous => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   }
 
+  const small = (variant?: "primary" | "danger") => amButtonClass({ variant, size: "sm" });
   const btn = (variant?: "primary" | "danger") => amButtonClass({ variant, size: "sm" });
-  const th = (label: string, extra?: ReactNode) => <span className="am-ops-th">{label}{extra}</span>;
 
   return (
-    <>
-      <AmOpsBar label="주문 검색·정렬">
+    <div className="am-ops-olist">
+      <div className="am-ops-olist-tools" role="group" aria-label="주문 검색·정렬">
         <select className="am-select" value={searchField} aria-label="검색 기준" onChange={event => {
           setSearchField(event.target.value as OrderListSearchField);
           setQuery("");
-          clearSelection();
+          setSelection(new Set());
         }}>
           {Object.entries(searchLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
@@ -140,202 +112,135 @@ export default function OrderManagementList({ orders, roomNames, menuSiteId, per
           <Search aria-hidden="true" />
           <span className="sr-only">{`${searchLabels[searchField]} 검색`}</span>
           <input type="search" className="am-input" placeholder={`${searchLabels[searchField]} 검색`}
-            value={query} onChange={event => { setQuery(event.target.value); clearSelection(); }} />
+            value={query} onChange={event => { setQuery(event.target.value); setSelection(new Set()); }} />
         </label>
-        <AmOpsSpacer />
+        <span className="am-ops-spacer" aria-hidden="true" />
         <select className="am-select" value={oldestFirst ? "oldest" : "latest"} aria-label="주문 정렬"
           onChange={event => setOldestFirst(event.target.value === "oldest")}>
-          <option value="latest">최근 주문순</option><option value="oldest">오래된 주문순</option>
+          <option value="oldest">오래된 주문부터</option><option value="latest">최근 주문부터</option>
         </select>
-      </AmOpsBar>
+      </div>
       <div className="am-ops-tablewrap">
-      <table className="am-ops-table" data-density="dense" aria-label="현재 주문 리스트" data-hall-order-list>
-        <thead>
-          <tr>
-            <th data-align="center">
-              <AmCheck label="표시된 주문 전체 선택" checked={all} indeterminate={selectedVisible.length > 0}
-                disabled={!visibleOrders.length || pending} onChange={() => setSelection(new Set(all ? [] : visibleOrders.map(order => order.id)))} />
-            </th>
-            <th>룸</th>
-            <th>테이블·키오스크</th>
-            <th>주문번호</th>
-            <th>주문시각</th>
-            <th>경과시간</th>
-            <th>{th("메뉴명", <ColumnFilter label="메뉴 필터" options={menuOptions} selected={menus}
-              change={next => { setMenus(next); clearSelection(); }} />)}</th>
-            <th>상품옵션</th>
-            <th>가격옵션</th>
-            <th data-align="center">수량</th>
-            <th data-align="end">가격</th>
-            <th data-align="end">합계</th>
-            <th>{th("상태", <DropdownMenu modal={false}>
-              <DropdownMenuTrigger asChild>
-                <button type="button" className="am-ops-iconbtn" aria-label="주문 상태 필터"
-                  data-order-list-filter-active={status !== "all" || undefined}>
-                  <FilterFill aria-hidden="true" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" aria-label="주문 상태 필터">
-                <DropdownMenuRadioGroup value={status} onValueChange={value => {
-                  setStatus(value as OrderListStatus);
-                  clearSelection();
-                }}>
-                  {Object.entries(statusLabels).map(([value, label]) => (
-                    <DropdownMenuRadioItem key={value} value={value}>{label}</DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>)}</th>
-            <th>{th("알림톡", <InfoTooltip label="알림톡 안내"><p>연락처가 있는 조리완료 주문에 발송할 수 있어요. 음식을 건넨 뒤 픽업·서빙 완료를 따로 눌러 주세요.</p></InfoTooltip>)}</th>
-            <th>{th("결제여부", <ColumnFilter label="결제 필터" options={paymentOptions} selected={payments}
-              change={next => { setPayments(next); clearSelection(); }} />)}</th>
-          </tr>
-        </thead>
-        {groups.map(group => {
-          const first = group.orders[0].order;
-          const pointLabel = first.tableLabel;
-          const groupNumber = group.settlementGroupId ? settlementNumbers.get(group.settlementGroupId) : undefined;
-          const selectionLabel = groupNumber ? `결합 ${groupNumber} 주문 선택`
-            : group.completed ? `완료 주문 #${first.orderNumber} 선택` : `${pointLabel} 주문 선택`;
-          const groupCount = group.orders.filter(({ order }) => selection.has(order.id)).length;
-          const groupChecked = groupCount === group.orders.length;
-          return (
-            <tbody key={group.key} data-group data-hall-order-group data-settlement={groupNumber ? true : undefined} data-order-settlement={groupNumber ?? undefined}>
-              {group.orders.map(({ order, items }, orderIndex) => {
-                const clock = formatKoreanClockTime(order.createdAt);
-                const elapsed = order.status === "served" ? null : formatElapsedMinutes(order.createdAt, now);
-                const late = Boolean(elapsed && order.createdAt && isLateOrder(order.createdAt, now));
+        <table className="am-ops-otable" aria-label="현재 주문 리스트" data-hall-order-list>
+          <thead>
+            <tr>
+              <th className="am-ops-otable-check">
+                <AmCheck label="표시된 주문 전체 선택" checked={all} indeterminate={selectedVisible.length > 0}
+                  disabled={!visibleOrders.length || pending} onChange={() => setSelection(new Set(all ? [] : visibleOrders.map(order => order.id)))} />
+              </th>
+              <th>테이블</th>
+              <th>번호</th>
+              <th>주문 시각 · 경과</th>
+              <th>메뉴</th>
+              <th>진행</th>
+              <th>결제</th>
+              <th data-align="end">금액</th>
+              <th data-align="end">할 일</th>
+            </tr>
+          </thead>
+          {sections.map(section => (
+            <tbody key={section.id} data-section={section.id}>
+              <tr className="am-ops-otable-grp"><td colSpan={9}>{section.label} · {section.orders.length}</td></tr>
+              {section.orders.map(order => {
+                const clock = formatKoreanClockTime(order.createdAt)?.slice(0, 5);
+                const open = isCurrentOrder(order);
+                const elapsed = open ? formatElapsedMinutes(order.createdAt, now) : null;
+                const late = Boolean(elapsed && order.status !== "served" && isLateOrder(order.createdAt, now));
                 const canPay = isPointOrderOperationAllowed(order, permissions, "payment");
+                const canCancel = isPointOrderOperationAllowed(order, permissions, "cancel");
+                const groupNumber = order.settlementGroupId ? settlementNumbers.get(order.settlementGroupId) : undefined;
+                const room = roomNames.get(order.tableId);
                 return (
-                  <Fragment key={order.id}>
-                    {(items.length ? items : [null]).map((item, index) => {
-                      const span = Math.max(items.length, 1);
-                      const options = item ? getKitchenOptionLabels(item.options) : null;
-                      const printOrder = canPrintPointOrder(order);
-                      return (
-                        <tr key={item?.id ?? order.id} data-first-order-row={!index || undefined} data-row={group.completed ? "done" : undefined}>
-                          {orderIndex === 0 && index === 0 && <>
-                            <td rowSpan={group.rowCount} data-align="center">
-                              <AmCheck label={selectionLabel} disabled={pending}
-                                checked={groupChecked} indeterminate={groupCount > 0}
-                                onChange={() => setSelection(previous => {
-                                  const next = new Set(previous);
-                                  for (const { order } of group.orders) {
-                                    if (groupChecked) next.delete(order.id);
-                                    else next.add(order.id);
-                                  }
-                                  return next;
-                                })} />
-                            </td>
-                          </>}
-                          {index === 0 && (group.settlementGroupId || orderIndex === 0) && <>
-                            <td rowSpan={group.settlementGroupId ? span : group.rowCount}>
-                              {roomNames.get(order.tableId) ?? "–"}
-                            </td>
-                            <td rowSpan={group.settlementGroupId ? span : group.rowCount}>
-                              <span className="am-ops-cellstack">
-                                <b><AmImportantStar mark={order.important} />{order.tableLabel}</b>
-                                {groupNumber && <span className="am-ops-group-tag"><Link2 size={14} aria-hidden="true" /> 결합 {groupNumber}</span>}
-                              </span>
-                            </td>
-                          </>}
-                          {index === 0 && <>
-                            <td rowSpan={span} data-nowrap><span className="am-ops-actions">
-                              <button type="button" className="am-ops-link" aria-label={`주문 #${order.orderNumber} 상세`}
-                                onClick={event => openDetail(order, event.currentTarget)}>#{order.orderNumber}</button>
-                              {printOrder && <button type="button" className="am-ops-iconbtn" aria-label={`주문 #${order.orderNumber} 청구서 인쇄`}
-                                onClick={() => onPrint([order])}><PrinterFill aria-hidden="true" /></button>}
-                            </span></td>
-                            <td rowSpan={span} data-nowrap>{clock ? <time dateTime={order.createdAt} title={formatKoreanDateTime(order.createdAt)}>{clock}</time> : "–"}</td>
-                            <td rowSpan={span} data-nowrap>{elapsed ? <span className="am-ops-elapsed" data-late={late || undefined}>{elapsed}</span> : "–"}</td>
-                          </>}
-                          <td>{item ? <span className="am-ops-actions">
-                            <span>{item.name}{item.priceNote && <span className="am-ops-muted"> ({item.priceNote})</span>}</span>
-                            {printOrder && <span role="img" aria-label={item.cookingDone || order.status === "ready" || order.status === "served" ? "조리 완료" : "조리 미완성"}>
-                              <OrderCookingFlag done={Boolean(item.cookingDone || order.status === "ready" || order.status === "served")} />
-                            </span>}
-                          </span> : "–"}</td>
-                          <td>{options?.product || "–"}</td>
-                          <td>{options?.price || "–"}</td>
-                          <td data-align="center">{item?.quantity ?? "–"}</td>
-                          <td data-align="end" data-nowrap>{item ? formatAmount(item.unitPrice) : "–"}</td>
-                          {index === 0 && <>
-                            <td rowSpan={span} data-align="end" data-nowrap>
-                              <strong>{formatAmount(order.totalAmount)}</strong>
-                              {items.length < order.items.length && <p className="am-ops-muted">{order.items.length}개 중 {items.length}개 표시</p>}
-                            </td>
-                            <td rowSpan={span}>
-                              <div className="am-ops-cellstack">
-                                <OrderStage status={order.status} accept={order.acceptStage} />
-                                {order.acceptStage === "waiting" && permissions.canManage && (
-                                  <form action={transitionAction}>
-                                    <input type="hidden" name="menuSiteId" value={menuSiteId} />
-                                    <input type="hidden" name="orderId" value={order.id} />
-                                    <input type="hidden" name="nextStatus" value="accepted" />
-                                    <button type="submit" className={btn("primary")} name="intent" value="transition" disabled={pending}>접수하기</button>
-                                  </form>
-                                )}
-                                {order.nextStatus === "served" && permissions.canManage && (
-                                  <form action={transitionAction}>
-                                    <input type="hidden" name="menuSiteId" value={menuSiteId} />
-                                    <input type="hidden" name="orderId" value={order.id} />
-                                    <input type="hidden" name="nextStatus" value="served" />
-                                    <button type="submit" className={btn("primary")} name="intent" value="transition" disabled={pending}>픽업·서빙 완료</button>
-                                  </form>
-                                )}
-                              </div>
-                            </td>
-                            <td rowSpan={span}>
-                              <OrderAlimtalkCell orderId={order.id} orderNumber={order.orderNumber}
-                                orderStatus={order.status} details={order.alimtalk} action={alimtalkAction} />
-                            </td>
-                            <td rowSpan={span}>
-                              <div className="am-ops-cellstack">
-                                <span>{PAYMENT_LABELS[order.paymentStatus] ?? order.paymentStatus}</span>
-                                {canPay && <button type="button" className={btn()} disabled={pending}
-                                  onClick={event => openOperation("payment", order, event.currentTarget)}>결제하기</button>}
-                              </div>
-                            </td>
-                          </>}
-                        </tr>
-                      );
-                    })}
-                  </Fragment>
+                  <tr key={order.id} data-row={section.id === "done" ? "done" : undefined} data-selected={selection.has(order.id) || undefined}>
+                    <td className="am-ops-otable-check">
+                      <AmCheck label={`${order.tableLabel} #${order.orderNumber} 선택`} disabled={pending}
+                        checked={selection.has(order.id)} onChange={() => toggle(order.id)} />
+                    </td>
+                    <td>
+                      <span className="am-ops-otable-point">
+                        <b><AmImportantStar mark={order.important} />{order.tableLabel}</b>
+                        {room ? <small>{room}</small> : null}
+                        {groupNumber ? <span className="am-ops-group-tag"><Link2 size={14} aria-hidden="true" /> 결합 {groupNumber}</span> : null}
+                      </span>
+                    </td>
+                    <td data-nowrap>
+                      <span className="am-ops-otable-no">
+                        <button type="button" className="am-ops-link" aria-label={`주문 #${order.orderNumber} 상세`}
+                          onClick={event => openDetail(order, event.currentTarget)}>#{order.orderNumber}</button>
+                        {canPrintPointOrder(order) && <button type="button" className="am-ops-iconbtn" data-size="xs" aria-label={`주문 #${order.orderNumber} 청구서 인쇄`}
+                          onClick={() => onPrint([order])}><PrinterFill aria-hidden="true" /></button>}
+                      </span>
+                    </td>
+                    <td data-nowrap>
+                      {clock ? <time dateTime={order.createdAt} title={formatKoreanDateTime(order.createdAt)}>{clock}</time> : "–"}
+                      {elapsed ? <> · {late ? <span className="am-ops-gt-late">{elapsed} · 늦음</span> : <span>{elapsed}</span>}</> : null}
+                    </td>
+                    <td className="am-ops-otable-menu">{order.items.map(item => `${item.name}${item.priceNote ? ` (${item.priceNote})` : ""} ${item.quantity}`).join(" · ") || "–"}</td>
+                    <td><OrderStage status={order.status} accept={order.acceptStage} /></td>
+                    <td><span className="am-ops-otable-pay" data-paid={order.paymentStatus !== "unpaid" || undefined}>{PAYMENT_LABELS[order.paymentStatus] ?? order.paymentStatus}</span></td>
+                    <td data-align="end" data-nowrap><b>{formatAmount(order.totalAmount)}</b></td>
+                    <td data-align="end">
+                      <span className="am-ops-otable-todo">
+                        {(order.status === "ready" || order.status === "served") && (
+                          <OrderAlimtalkCell orderId={order.id} orderNumber={order.orderNumber}
+                            orderStatus={order.status} details={order.alimtalk} action={alimtalkAction} />
+                        )}
+                        {order.acceptStage === "waiting" && permissions.canManage ? <>
+                          {canCancel && <button type="button" className={small()} disabled={pending}
+                            onClick={event => openOperation("cancel", order, event.currentTarget)}>취소</button>}
+                          <form action={transitionAction}>
+                            <input type="hidden" name="menuSiteId" value={menuSiteId} />
+                            <input type="hidden" name="orderId" value={order.id} />
+                            <input type="hidden" name="nextStatus" value="accepted" />
+                            <button type="submit" className={`${small()} am-ops-btn-accent`} name="intent" value="transition" disabled={pending}>접수하기</button>
+                          </form>
+                        </> : order.nextStatus === "served" && permissions.canManage ? (
+                          <form action={transitionAction}>
+                            <input type="hidden" name="menuSiteId" value={menuSiteId} />
+                            <input type="hidden" name="orderId" value={order.id} />
+                            <input type="hidden" name="nextStatus" value="served" />
+                            <button type="submit" className={small("primary")} name="intent" value="transition" disabled={pending}>서빙 완료</button>
+                          </form>
+                        ) : canPay ? (
+                          <button type="button" className={small("primary")} disabled={pending}
+                            onClick={event => openOperation("payment", order, event.currentTarget)}>결제하기</button>
+                        ) : ["received", "accepted", "cooking"].includes(order.status) ? <span className="am-ops-otable-note">주방 진행 중</span> : null}
+                      </span>
+                    </td>
+                  </tr>
                 );
               })}
             </tbody>
-          );
-        })}
-        {!groups.length && <tbody><tr><td colSpan={15}><p className="am-ops-muted" role="status">조건에 맞는 주문이 없습니다.</p></td></tr></tbody>}
-      </table>
+          ))}
+          {!sections.length && <tbody><tr><td colSpan={9}><p className="am-ops-muted" role="status">조건에 맞는 주문이 없습니다.</p></td></tr></tbody>}
+        </table>
       </div>
-      <div className="am-ops-footbar">
-        <div className="am-ops-actions" role="group" aria-label="일반 주문 처리">
-          <span className="am-ops-actions-label">일반</span>
-          {anyWaiting && <form action={transitionAction}>
+      {selectedOrders.length > 0 && (
+        <div className="am-ops-selbar" role="toolbar" aria-label="고른 주문 처리">
+          <span className="am-ops-selbar-count" role="status">{selectedOrders.length}건 선택</span>
+          <button type="button" className="am-ops-selbar-link" disabled={all}
+            onClick={() => setSelection(new Set(visibleOrders.map(order => order.id)))}>전체 선택</button>
+          <span className="am-ops-spacer" aria-hidden="true" />
+          {toAccept.length > 0 && <form action={transitionAction}>
             <input type="hidden" name="menuSiteId" value={menuSiteId} />
             {toAccept.map(order => <input key={order.id} type="hidden" name="orderIds" value={order.id} />)}
-            <button type="submit" className={btn("primary")} name="intent" value="accept-batch" data-order-accept-batch
-              disabled={!toAccept.length || pending}>{toAccept.length ? `선택한 ${toAccept.length}건 접수하기` : "골라서 접수하기"}</button>
+            <button type="submit" className="am-btn am-btn-sm am-ops-selbar-accent" name="intent" value="accept-batch" data-order-accept-batch
+              disabled={pending} aria-label={`선택한 ${toAccept.length}건 접수하기`}><Check aria-hidden="true" />접수하기 <small>{toAccept.length}건</small></button>
           </form>}
-          <button type="button" className={btn()} disabled={!manualTarget || pending}
-            onClick={event => { if (manualTarget) openManualOrder(manualTarget, event.currentTarget); }}>
-            주문 받기
-          </button>
+          {manualTarget ? <button type="button" className={btn()} disabled={pending}
+            onClick={event => openManualOrder(manualTarget, event.currentTarget)}>주문 받기</button> : null}
           <button type="button" className={btn()} disabled={!print || pending} onClick={() => onPrint(selectedOrders)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
-          <button type="button" className={btn()} disabled={!moveTarget || pending}
-            onClick={event => { if (moveTarget) openMoveOrder(moveTarget, event.currentTarget); }}>주문(테이블) 이동</button>
-          <button type="button" className={btn("danger")} data-order-table-cancel disabled={(!cancel && !refund) || pending}
+          {moveTarget ? <button type="button" className={btn()} disabled={pending}
+            onClick={event => openMoveOrder(moveTarget, event.currentTarget)}>주문(테이블) 이동</button> : null}
+          {cancel || refund ? <button type="button" className={btn("danger")} data-order-table-cancel disabled={pending}
             onClick={event => {
               if (refund) openOperation("refund", refund, event.currentTarget);
               else if (cancel) openOperation("cancel", cancel, event.currentTarget);
-            }}>{refund ? "환불 후 취소" : "주문 취소"}</button>
-        </div>
-        <div className="am-ops-actions" role="group" aria-label="단체손님 주문 처리">
-          <span className="am-ops-actions-label">단체손님용</span>
+            }}>{refund ? "환불 후 취소" : "주문 취소"}</button> : null}
           <SettlementButtons disabled={pending} intent={settlementIntent(selectedTableIds)} open={openSettlement} />
+          <button type="button" className="am-ops-iconbtn" aria-label="선택 해제" onClick={() => setSelection(new Set())}><X aria-hidden="true" /></button>
         </div>
-      </div>
-    </>
+      )}
+    </div>
   );
 }
