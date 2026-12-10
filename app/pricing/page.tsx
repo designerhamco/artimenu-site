@@ -13,7 +13,8 @@ export const metadata: Metadata = {
 export default function PricingPage() {
   return (
     <>
-      <OfficialSiteNavbar />
+      {/* 휴대폰에선 아래 고정 버튼과 겹치므로 템플릿 상세처럼 도움말 버튼을 띄우지 않는다. */}
+      <OfficialSiteNavbar showSupportLauncher={false} />
       <main className="am am-price-page">
         <AmPricing />
       </main>
