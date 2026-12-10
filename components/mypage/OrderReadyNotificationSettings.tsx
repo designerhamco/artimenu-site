@@ -13,7 +13,7 @@ import { findAlimtalkCategory, type MerchantChannelAction, type MerchantChannelI
  * 조리완료 알림톡, store-operations renewal B (OpsSubB canvas frame 13): channel and message as setting rows beside a
  * message example; the connection form when no channel is linked. Same connect/verify/template actions and polling.
  */
-export default function OrderReadyNotificationSettings({ initial, action }: { initial: MerchantChannelPage; action?: MerchantChannelAction }) {
+export default function OrderReadyNotificationSettings({ initial, action, aside }: { initial: MerchantChannelPage; action?: MerchantChannelAction; /** Shown under the message bubble (오늘 보낸 알림톡). */ aside?: React.ReactNode }) {
   const prefix = useId();
   const [connection, setConnection] = useState(initial.connection);
   const [channelId, setChannelId] = useState(initial.connection?.channelId ?? "");
@@ -148,9 +148,12 @@ export default function OrderReadyNotificationSettings({ initial, action }: { in
         </div>
       </div>
     </AmOpsCard>
-    <aside className="am-ops-chat" aria-label="손님이 받는 알림톡">
-      <small>손님이 받는 알림톡</small>
-      <div className="am-ops-bubble"><b>우리 매장</b><p>{sample}</p></div>
-    </aside>
+    <div className="am-ops-chatcol">
+      <aside className="am-ops-chat" aria-label="손님이 받는 알림톡">
+        <small>손님이 받는 알림톡</small>
+        <div className="am-ops-bubble"><b>우리 매장</b><p>{sample}</p></div>
+      </aside>
+      {aside}
+    </div>
   </section>;
 }

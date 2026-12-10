@@ -544,7 +544,7 @@ p.am-ops-important span { color: var(--ds-ink-3); }
   .am-ops-readygrid > * { grid-column: 1; }
   .am-ops-readygrid > .am-ops-atk-wrap { display: contents; }
   .am-ops-readygrid > .am-ops-atk-wrap > .am-ops-card { grid-column: 1; }
-  .am-ops-readygrid > .am-ops-atk-wrap > .am-ops-chat { grid-column: 2; grid-row: 1 / span 2; }
+  .am-ops-readygrid > .am-ops-atk-wrap > .am-ops-chatcol { grid-column: 2; grid-row: 1 / span 6; }
 }
 /* 휴대폰 · 주방 (OpsSubC2 09): the three stages are one black box, the chosen stage white. */
 .am.am-ops-shell .am-ops-kstages { display: flex; width: 100%; padding: 3px; border: 0; border-radius: 10px; background: #000; }
@@ -642,3 +642,17 @@ p.am-ops-important span { color: var(--ds-ink-3); }
   .am-ops-manualnote[data-folded] { flex-wrap: wrap; }
   .am-ops-manualnote-line { flex-basis: 100%; order: 3; }
 }
+/* 번호 직접 등록 메모 (OpsSubC4 14-2): optional note beside the 직접 등록 chip, staff screen only. */
+.am-ops-preg-field > span > small { font-weight: 400; color: #6b6b6b; }
+.am.am-ops-shell .am-ops-preg-field > .am-input[name="memo"] { font-weight: 400; }
+.am-ops-prd-memo { margin-left: 6px; font-size: 14px; font-weight: 600; color: #333; }
+/* 오늘 보낸 알림톡 (OpsSubC2 08-2 .sentlog): under the message bubble in the right column from 1280px. */
+.am.am-ops-shell .am-ops-sentlog-card { padding: 18px; border: 0; border-radius: 14px; background: #fff; }
+.am.am-ops-shell .am-ops-sentlog-card > h4 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; font-size: 16px; font-weight: 700; }
+.am.am-ops-shell .am-ops-sentlog-card > h4 > span { font-size: 13px; font-weight: 600; color: #6b6b6b; font-variant-numeric: tabular-nums; }
+.am-ops-sentlog { display: grid; margin: 0; padding: 0; list-style: none; }
+.am-ops-sentlog > li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid #e6e6e6; font-size: 13px; }
+.am-ops-sentlog > li:first-child { border-top: 0; }
+.am-ops-sentlog time, .am-ops-sentlog small { color: #6b6b6b; font-variant-numeric: tabular-nums; }
+.am-ops-sentlog-empty { margin: 0; font-size: 13px; color: #6b6b6b; }
+.am-ops-chatcol { display: flex; flex-direction: column; gap: 12px; min-width: 0; }

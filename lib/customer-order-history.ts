@@ -5,6 +5,14 @@ export const CUSTOMER_ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   received: "주문 접수", accepted: "조리 준비", cooking: "조리 중",
   ready: "서빙 준비", served: "서빙 완료", cancelled: "주문 취소",
 };
+export const CUSTOMER_CANCEL_CODES = ["soldout"] as const;
+export type CustomerCancelCode = (typeof CUSTOMER_CANCEL_CODES)[number];
+/** The staff cancel reasons (kitchen and order screens) that customers are told about, by their saved wording. */
+const CUSTOMER_CANCEL_REASONS: Record<string, CustomerCancelCode> = { "재료가 떨어졌어요": "soldout" };
+export function customerCancelCode(reason: unknown): CustomerCancelCode | undefined {
+  return typeof reason === "string" ? CUSTOMER_CANCEL_REASONS[reason.trim()] : undefined;
+}
+export const CUSTOMER_CANCEL_MESSAGES: Record<CustomerCancelCode, string> = { soldout: "재료가 떨어져 주문이 취소되었어요. 죄송합니다." };
 export type CustomerOrderSnapshot = {
   cartSignature?: string;
   id: string;
@@ -15,6 +23,8 @@ export type CustomerOrderSnapshot = {
   paymentStatus: string;
   totalAmount: number;
   example?: boolean;
+  /** Why the store cancelled, only when it is a reason customers may see (2026-12-10: 재료 소진). Staff free text never leaves the server. */
+  cancelCode?: CustomerCancelCode;
   lines: { name: string; quantity: number; options: string[]; unitPrice: number }[];
 };
 
@@ -65,6 +75,7 @@ export function parseCustomerOrderHistory(value: unknown): {orders: CustomerOrde
       || order.example || order.lines.length > 20 || order.lines.some(line => line.quantity > 20 || line.options.length > 22))) throw new Error("Invalid order history");
   return {orders: orders.map(order => ({id: order.id, orderNumber: order.orderNumber, tableLabel: order.tableLabel,
     createdAt: order.createdAt, status: order.status, paymentStatus: order.paymentStatus, totalAmount: order.totalAmount,
+    ...(order.status === "cancelled" && (CUSTOMER_CANCEL_CODES as readonly string[]).includes(String(order.cancelCode)) ? { cancelCode: order.cancelCode } : {}),
     lines: order.lines.map(line => ({name: line.name, quantity: line.quantity, unitPrice: line.unitPrice, options: [...line.options]})),
   })), hasMore: value.hasMore};
 }

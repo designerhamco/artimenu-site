@@ -183,6 +183,7 @@ export const MENU_UI_COPY: Record<string, readonly [string, string, string]> = {
   "서빙 완료": ["Served", "提供済み", "已上餐"],
   "주문 취소": ["Cancel order", "注文取消", "取消订单"],
   "주문이 취소되었습니다.": ["Order cancelled.", "注文を取り消しました。", "订单已取消。"],
+  "재료가 떨어져 주문이 취소되었어요. 죄송합니다.": ["This order was cancelled because we ran out of an ingredient. We're sorry.", "材料がなくなったため、注文を取り消しました。申し訳ございません。", "因食材售罄，订单已取消。非常抱歉。"],
   "이 주문 전체를 취소할까요?": ["Cancel this entire order?", "この注文をすべて取り消しますか？", "取消整个订单？"],
   "돌아가기": ["Go back", "戻る", "返回"],
   "취소할게요": ["Cancel order", "取り消す", "确认取消"],

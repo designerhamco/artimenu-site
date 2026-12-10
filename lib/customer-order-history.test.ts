@@ -32,3 +32,18 @@ test("live history rejects corrupt or duplicate orders and strips private fields
   assert.equal("privateOptionKey" in result.orders[0].lines[0], false);
   for (const value of [null, {orders: [order]}, {orders: [order, order], hasMore: false}, {orders: [{...order, example: true}], hasMore: false}, {orders: [{...order, status: "toString"}], hasMore: false}, {orders: [{...order, id: "-".repeat(36)}], hasMore: false}]) assert.throws(() => parseCustomerOrderHistory(value));
 });
+
+test("customers are told why the store cancelled only for the reasons they may see", async () => {
+  const history = await import("./customer-order-history");
+  assert.equal(history.customerCancelCode("재료가 떨어졌어요"), "soldout");
+  assert.equal(history.customerCancelCode(" 재료가 떨어졌어요 "), "soldout");
+  // Staff free text and the other presets never reach the customer.
+  assert.equal(history.customerCancelCode("진상 손님"), undefined);
+  assert.equal(history.customerCancelCode("손님이 취소를 요청했어요"), undefined);
+  assert.equal(history.customerCancelCode(null), undefined);
+  const order = { id: "11111111-1111-4111-8111-111111111111", orderNumber: 7, tableLabel: "T1", createdAt: "2026-12-10T03:00:00Z",
+    status: "cancelled", paymentStatus: "unpaid", totalAmount: 1000, lines: [{ name: "커피", quantity: 1, unitPrice: 1000, options: [] }] };
+  assert.equal(history.parseCustomerOrderHistory({ orders: [{ ...order, cancelCode: "soldout" }], hasMore: false }).orders[0].cancelCode, "soldout");
+  assert.equal(history.parseCustomerOrderHistory({ orders: [{ ...order, cancelCode: "anything else" }], hasMore: false }).orders[0].cancelCode, undefined);
+  assert.equal(history.parseCustomerOrderHistory({ orders: [{ ...order, status: "served", cancelCode: "soldout" }], hasMore: false }).orders[0].cancelCode, undefined);
+});
