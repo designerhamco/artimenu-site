@@ -130,7 +130,7 @@ export default function MenuTableQrManager({
       </div>
     ) : (
       <AmRoomTabs label="룸" rooms={groups.length > 1 ? groups.map(group => ({ id: group.key, name: group.name, count: group.tables.length })) : []}
-        value={room} onValueChange={setRoom} includeAll
+        value={room} onValueChange={setRoom} includeAll allLabel="전체"
         trailing={all.length > 6 ? <label className="am-ops-search"><Search aria-hidden="true" />
           <input type="search" className="am-input" placeholder="테이블 이름" aria-label="테이블 이름으로 찾기" value={query} onChange={event => setQuery(event.target.value)} /></label> : undefined}>
         {shown.length ? shown.map(group => {

@@ -32,7 +32,9 @@ export function useAmMinWidth(px: number) {
 export type AmRoom = { id: string; name: string; emoji?: string; /** Number shown after the name (renewal C: tables in the room). */ count?: number };
 
 /** Room selector (8px rounded rectangles, the add action fixed at the start) with its panel. */
-export function AmRoomTabs({ label, rooms, value, onValueChange, action, after, trailing, includeAll, disabled, busyRoomId, children }: {
+export function AmRoomTabs({ label, rooms, value, onValueChange, action, after, trailing, includeAll, allLabel = "모든 룸", disabled, busyRoomId, children }: {
+  /** Words of the first "all" tab (QR: 전체, OpsSubC6 16). */
+  allLabel?: string;
   label: string;
   /** Tools on the right of the room row (e.g. 자세히 / 간단히, OpsSubC 01). */
   trailing?: ReactNode;
@@ -49,7 +51,7 @@ export function AmRoomTabs({ label, rooms, value, onValueChange, action, after, 
 }) {
   const base = useId();
   const listRef = useRef<HTMLDivElement>(null);
-  const tabs: AmRoom[] = [...(includeAll ? [{ id: "all", name: "모든 룸" }] : []), ...rooms];
+  const tabs: AmRoom[] = [...(includeAll ? [{ id: "all", name: allLabel }] : []), ...rooms];
   const tabId = (id: string) => `${base}-tab-${id}`;
 
   useEffect(() => {
