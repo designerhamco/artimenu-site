@@ -24,6 +24,24 @@
 .am .am-ds-mon[data-tv] .am-ds-neck { top: 665px; left: 650px; width: 140px; height: 70px; border-radius: 0 0 8px 8px; background: linear-gradient(#2a2c31, #1d1f23); }
 .am .am-ds-mon[data-tv] .am-ds-foot { top: 735px; left: 600px; width: 240px; }
 
+/* stand → ceiling (2026-12-10): every scene opens on the stand, then the stand drops away, the ceiling and two rods
+   come down and the screen lifts a little; afterwards the TV stays hung. */
+.am .am-ds-front[data-away] { opacity: 0; transform: scale(.96); }
+.am .am-ds-mon { transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
+.am .am-ds-front[data-mount="ceiling"] .am-ds-mon { transform: translateY(60px) scale(.88); }
+.am .am-ds-neck, .am .am-ds-foot, .am .am-ds-shadow { transition: opacity .45s, transform .6s cubic-bezier(.4, 0, .2, 1); }
+.am .am-ds-front[data-mount="ceiling"] :is(.am-ds-neck, .am-ds-foot, .am-ds-shadow) { opacity: 0; transform: translateY(70px); }
+.am .am-ds-ceil { position: absolute; top: 0; right: 0; left: 0; height: 22px; border-bottom: 2px solid #c9ccd3; background: #dfe2e7; opacity: 0; transform: translateY(-24px); transition: opacity .5s .2s, transform .6s .2s cubic-bezier(.4, 0, .2, 1); }
+.am .am-ds-rod { position: absolute; top: -160px; width: 16px; height: 206px; background: linear-gradient(90deg, #2a2c31, #4a4d55, #2a2c31); transform: translateY(-240px); transition: transform .8s .45s cubic-bezier(.4, 0, .2, 1); }
+.am .am-ds-rod::after { content: ""; position: absolute; bottom: -4px; left: -14px; width: 44px; height: 10px; border-radius: 3px; background: #1d1f23; }
+.am .am-ds-rod[data-side="left"] { left: 412px; }
+.am .am-ds-rod[data-side="right"] { left: 1012px; }
+.am .am-ds-mon[data-tv] .am-ds-rod { height: 200px; }
+.am .am-ds-front[data-mount="ceiling"] .am-ds-ceil { opacity: 1; transform: none; }
+.am .am-ds-front[data-mount="ceiling"] .am-ds-rod { transform: none; }
+.am .am-ds-cap b:empty { display: none; }
+.am .am-ds-cap:has(b:empty) { padding-left: 20px; }
+
 .am .am-ds-scr { position: absolute; inset: 0; opacity: 0; transition: opacity .45s; }
 .am .am-ds-scr[data-on] { opacity: 1; }
 
