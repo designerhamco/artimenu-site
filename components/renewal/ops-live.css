@@ -529,3 +529,20 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am.am-ops-shell .am-ops-preg-field > .am-input { min-height: 0; }
 .am.am-ops-shell .am-ops-titlebar .am-ops-preg > .am-btn { min-height: 0; height: 40px; font-size: 16px; font-weight: 400; }
 .am.am-ops-shell .am-ops-titlebar .am-ops-prd-a > .am-btn { font-size: 13px; }
+
+/* 설정 · 조리완료 알림톡 (OpsSubC2 08-2, measured 2026-12-10): boxes on the left, the customer's message as a
+   chat bubble in a 320px column on the right (below the first box under 1280px). */
+.am-ops-atk-wrap { display: grid; gap: 16px; min-width: 0; }
+.am.am-ops-shell .am-ops-atk { grid-template-columns: minmax(0, 1fr); }
+.am.am-ops-shell .am-ops-setmain .am-ops-atk-form { padding: 0; }
+.am-ops-chat { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 18px; border-radius: 14px; background: #b9cde0; }
+.am-ops-chat > small { font-size: 12px; font-weight: 600; color: #2f3b47; }
+.am.am-ops-shell .am-ops-chat .am-ops-bubble { padding: 14px 16px; border-radius: 4px 16px 16px 16px; background: #fce84a; box-shadow: none; color: #000; }
+.am.am-ops-shell .am-ops-chat .am-ops-bubble > b, .am.am-ops-shell .am-ops-chat .am-ops-bubble > p { font-size: 14px; line-height: 1.6; }
+@media (min-width: 1280px) {
+  .am-ops-readygrid { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+  .am-ops-readygrid > * { grid-column: 1; }
+  .am-ops-readygrid > .am-ops-atk-wrap { display: contents; }
+  .am-ops-readygrid > .am-ops-atk-wrap > .am-ops-card { grid-column: 1; }
+  .am-ops-readygrid > .am-ops-atk-wrap > .am-ops-chat { grid-column: 2; grid-row: 1 / span 2; }
+}
