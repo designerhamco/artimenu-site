@@ -24,3 +24,17 @@ test("주문 받기: 주문 전체 요청사항은 새 직원 주문 함수로 �
   assert.match(migration, /revoke all on function public\.submit_manual_staff_order_v2[\s\S]*from public, anon, authenticated/);
   assert.match(migration, /grant execute on function public\.submit_manual_staff_order_v2[\s\S]*to service_role/);
 });
+
+test("주문 받기: 접수 검사는 직원 주문에서 손님 방문 기록만 건너뛰고 공개 · 테이블 · 주문 받기는 그대로 본다", async () => {
+  const { readFileSync } = await import("node:fs");
+  const migration = readFileSync(new URL("../supabase/migrations/20261210200000_allow_staff_orders_through_reception_guard.sql", import.meta.url), "utf8");
+  const staffAt = migration.indexOf("if v_staff then");
+  const sessionAt = migration.indexOf("select * into v_session");
+  assert.ok(staffAt > 0 && sessionAt > staffAt);
+  // The published-menu and active-table checks come before the staff path.
+  assert.ok(migration.indexOf("v_site.status<>'published'") < staffAt);
+  assert.ok(migration.indexOf("v_point.status<>'active'") < staffAt);
+  assert.match(migration, /v_staff := new\.staff_created_by is not null and new\.table_visit_session_id is null/);
+  assert.match(migration.slice(staffAt, sessionAt), /orderEnabled\}' is distinct from 'true'::jsonb/);
+  assert.match(migration, /revoke all on function private\.guard_order_point_reception\(\) from public, anon, authenticated/);
+});

@@ -76,6 +76,7 @@ export async function submitManualOrderAction(siteId: string, input: ManualOrder
       p_client_request_id: payload.clientRequestId, p_lines: payload.lines, p_notification_phone: phone,
       p_expected_total: input.expectedTotal, p_request_text: (payload.requestText || null) as string,
     });
+    if (error?.message === "POINT_RECEPTION_UNAVAILABLE") return { error: "지금은 이 테이블에 주문을 넣을 수 없어요. 메뉴판 공개 상태와 주문 받기를 확인해 주세요." };
     if (error?.message === "ORDER_POINT_INACTIVE") return { error: "등록할 테이블·키오스크가 비활성 상태입니다." };
     if (error?.code === "22023") return { error: "메뉴의 판매 상태, 가격 또는 옵션이 변경됐습니다. 메뉴를 다시 선택해 주세요.", refreshCatalog: true };
     if (error || !data?.[0]) return { error: "주문을 등록하지 못했습니다. 다시 시도해 주세요." };
