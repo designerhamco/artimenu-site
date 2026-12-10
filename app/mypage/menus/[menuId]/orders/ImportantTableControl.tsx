@@ -24,6 +24,9 @@ export default function ImportantTableControl({ menuSiteId, tableId, mark, canMa
   const [state, submit, pending] = useActionState(setImportantTableAction, idle);
   useEffect(() => { if (state.status === "success") router.refresh(); }, [state, router]);
   const saved = mark?.memo ?? "";
+  // OpsSubC 01: a saved memo reads as one black-edged line with 수정; the field opens only to write or change it.
+  const [editingFor, setEditingFor] = useState<string | null>(null);
+  const editing = !saved || editingFor === saved;
   const length = [...memo.trim()].length;
   if (!canManage) {
     return on ? <p className="am-ops-important" data-on="true"><Star filled size={16} aria-hidden="true" /><b>중요 테이블</b>{mark?.memo ? <span>{mark.memo}</span> : null}</p> : null;
@@ -42,7 +45,11 @@ export default function ImportantTableControl({ menuSiteId, tableId, mark, canMa
           <Star filled={on} size={16} aria-hidden="true" />중요 테이블
         </button>
       </form>
-      {on && (
+      {on && !editing && (
+        <p className="am-ops-tmemo"><Star filled size={14} aria-hidden="true" /><span>{saved}</span>
+          <button type="button" className="am-ops-tmemo-edit" onClick={() => { setMemo(saved); setEditingFor(saved); }}>수정</button></p>
+      )}
+      {on && editing && (
         <form action={submit} className="am-ops-important-memo">
           {hidden}
           <input type="hidden" name="important" value="on" />
