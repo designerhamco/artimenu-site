@@ -8,6 +8,16 @@ import type { KitchenOrder } from "@/lib/kitchen-order";
 /** Quick reasons a kitchen gives most; 기타 asks for the words. Saved as the order's 취소 사유 like the order screen. */
 export const KITCHEN_CANCEL_REASONS = ["재료가 떨어졌어요", "손님이 취소를 요청했어요", "잘못 들어온 주문이에요"] as const;
 
+const clock = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hourCycle: "h23", hour: "2-digit", minute: "2-digit" });
+/** "T7 · 트러플 파스타 2 · 19:41 주문": the one line under the title (OpsSubC3 11-2). */
+function describe(order: KitchenOrder) {
+  const first = order.items[0];
+  const items = first ? `${first.name} ${first.quantity}${order.items.length > 1 ? ` 외 ${order.items.length - 1}` : ""}` : "";
+  const time = Number.isNaN(Date.parse(order.createdAt)) ? "" : `${clock.format(new Date(order.createdAt))} 주문`;
+  return [order.tableLabel, items, time].filter(Boolean).join(" · ");
+}
+
+/** Kitchen cancel popup (OpsSubC3 11-2): boxed reasons (the chosen one a 2px black edge), a gray refund note, 돌아가기 / 주문 취소. */
 export default function KitchenCancelDialog({ order, busy, error, onClose, onConfirm }: {
   order: KitchenOrder | undefined;
   busy: boolean;
@@ -20,22 +30,23 @@ export default function KitchenCancelDialog({ order, busy, error, onClose, onCon
   const [other, setOther] = useState("");
   const reason = choice === "other" ? other.trim() : choice;
   return <AmDialog open={Boolean(order)} onOpenChange={open => { if (!open) onClose(); }} busy={busy} size="sm" surface="ops"
-    title="주문을 취소할까요?" subtitle={order ? `주문 #${order.orderNumber} · ${order.tableLabel}` : undefined}
+    title={order ? `#${order.orderNumber} 주문을 취소할까요?` : "주문을 취소할까요?"} subtitle={order ? describe(order) : undefined}
     footer={<>
-      <button type="button" className={amButtonClass()} disabled={busy} onClick={onClose}>닫기</button>
+      <button type="button" className={amButtonClass()} disabled={busy} onClick={onClose}>돌아가기</button>
       <button type="button" className={amButtonClass({ variant: "danger-fill" })} disabled={busy || !reason} aria-busy={busy}
         onClick={() => onConfirm(reason)}>{busy ? "취소하는 중" : "주문 취소"}</button>
     </>}>
     <fieldset className="am-ops-kcancel">
-      <legend className="am-label">취소 사유</legend>
-      {[...KITCHEN_CANCEL_REASONS, "other" as const].map(value => <label key={value} className="am-ops-kcancel-row">
+      <legend className="sr-only">취소 사유</legend>
+      {[...KITCHEN_CANCEL_REASONS, "other" as const].map(value => <label key={value} className="am-ops-kcancel-row" data-on={choice === value ? "" : undefined}>
         <input type="radio" name={`${prefix}-reason`} value={value} checked={choice === value} disabled={busy} onChange={() => setChoice(value)} />
-        <span>{value === "other" ? "기타" : value}</span>
+        <span>{value === "other" ? "기타 (직접 쓰기)" : value}</span>
       </label>)}
       {choice === "other" ? <input className="am-input" aria-label="기타 취소 사유" value={other} maxLength={500} autoFocus disabled={busy}
         placeholder="취소 사유를 적어 주세요" onChange={event => setOther(event.target.value)} /> : null}
     </fieldset>
-    <p className="am-ops-muted">아직 결제하지 않은 주문만 취소할 수 있어요. 취소하면 주문 화면과 대기번호에서도 빠져요.</p>
+    <p className="am-ops-kcancel-note"><b>결제 전 주문이라 환불할 금액은 없어요</b>
+      <span>취소하면 주문 화면과 대기번호에서도 빠지고, 주문 이력에 취소 사유가 남아요.</span></p>
     {error ? <AmNotice tone="error" role="alert">{error}</AmNotice> : null}
   </AmDialog>;
 }

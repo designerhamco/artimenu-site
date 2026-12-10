@@ -27,6 +27,7 @@ import styles from "./KitchenDashboard.module.css";
 /** 어둡게 보기 (renewal C): kept on this device only. */
 const KITCHEN_THEME_KEY = "artimenu:kitchen-dark";
 /** Board column heads (OpsSubC 04). */
+const MOBILE_STAGE_LABELS: Record<KitchenStage, string> = { before: "조리 전", cooking: "조리 중", ready: "완료" };
 const COLUMN_LABELS: Record<KitchenStage, string> = { before: "조리 전", cooking: "조리 중", ready: "조리 완료 · 서빙 대기" };
 
 export default function KitchenDashboard({
@@ -241,10 +242,10 @@ export default function KitchenDashboard({
             {view === "board" ? (
               <>
                 <div className={`${styles.mobileTools} lg:hidden`}>
-                  {mobileStage && <div className="am-segment am-ops-view" role="group" aria-label="조리 상태 보기">
+                  {mobileStage && <div className="am-segment am-ops-view am-ops-kstages" role="group" aria-label="조리 상태 보기">
                     {visibleStages.map(value => (
                       <button key={value} type="button" aria-pressed={mobileStage === value} onClick={() => setStage(value)}>
-                        {KITCHEN_STAGE_LABELS[value]} {ordersByStage[value].length}
+                        {MOBILE_STAGE_LABELS[value]} {ordersByStage[value].length}
                       </button>
                     ))}
                   </div>}

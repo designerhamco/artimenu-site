@@ -1,7 +1,7 @@
 "use client";
 
 import { AmImportantMemo, AmImportantStar } from "@/components/renewal/AmImportantMark";
-import { Clock, MoreHorizontal, PrinterFill } from "@/app/components/ui/site-icon";
+import { Clock, MoreHorizontal, PrinterFill, X } from "@/app/components/ui/site-icon";
 import { ArrowRight } from "@/app/components/ui/site-arrow";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/app/components/ui/dropdown-menu";
 import { amButtonClass } from "@/components/renewal";
@@ -39,8 +39,9 @@ export function KitchenOrderMore({ order, cancel, busy }: Pick<KitchenOrderContr
           <MoreHorizontal aria-hidden="true" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem variant="destructive" onSelect={cancel}>주문 취소</DropdownMenuItem>
+      <DropdownMenuContent align="end" className="am-ops-kmenu">
+        <DropdownMenuItem variant="destructive" onSelect={cancel}><X aria-hidden="true" /> 주문 취소</DropdownMenuItem>
+        <p className="am-ops-kmenu-hint">조리 전 주문만 여기서 취소해요. 조리 중부터는 주문 화면에서 취소해요.</p>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -59,10 +60,11 @@ function KitchenCardMenu({ order, canManage, busy, move, cancel, print }: Pick<K
           <MoreHorizontal aria-hidden="true" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="am-ops-kmenu">
         {canPrint ? <DropdownMenuItem onSelect={() => print(order)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</DropdownMenuItem> : null}
         {canReturn ? <DropdownMenuItem onSelect={() => move("return")}>조리 전으로 되돌리기</DropdownMenuItem> : null}
-        {cancel ? <DropdownMenuItem variant="destructive" onSelect={cancel}>주문 취소</DropdownMenuItem> : null}
+        {cancel ? <><DropdownMenuItem variant="destructive" onSelect={cancel}><X aria-hidden="true" /> 주문 취소</DropdownMenuItem>
+          <p className="am-ops-kmenu-hint">조리 전 주문만 여기서 취소해요. 조리 중부터는 주문 화면에서 취소해요.</p></> : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

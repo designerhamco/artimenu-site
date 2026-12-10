@@ -358,3 +358,19 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 .am.am-ops-shell .am-ops-setmain .am-segment { display: flex; flex-wrap: wrap; gap: 6px; border: 0; background: none; }
 .am.am-ops-shell .am-ops-setmain .am-segment > button { height: 36px; min-height: 36px; min-width: 44px; padding: 0 12px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; font-size: 14px; font-weight: 600; color: #000; }
 .am.am-ops-shell .am-ops-setmain .am-segment > button[aria-pressed="true"] { border-color: #000; background: #000; color: #fff; }
+/* 휴대폰 (OpsSubC2 09, 2026-12-10): one compact top row (store name, live dot), a pill menu row, the sub tabs as
+   one full-width box; the page title is kept for screen readers only. */
+@media (max-width: 639px) {
+  .am.am-ops-shell .am-ops-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding: 0; }
+  .am.am-ops-shell .am-ops-brand { min-height: 48px; padding: 0 16px; }
+  .am.am-ops-shell .am-ops-status { min-height: 48px; padding: 0 16px 0 0; }
+  .am.am-ops-shell .am-ops-status > :not(.am-ops-live) { display: none; }
+  .am.am-ops-shell .am-ops-live { overflow: hidden; width: 12px; height: 12px; min-height: 0; padding: 0; gap: 0; font-size: 0; white-space: nowrap; }
+  .am.am-ops-shell .am-ops-nav { grid-column: 1 / -1; padding: 4px 12px 8px; }
+  .am.am-ops-shell .am-ops-titlebar { height: auto; min-height: 0; flex-wrap: wrap; gap: 8px; padding: 10px 0 4px; }
+  .am.am-ops-shell .am-ops-titlebar > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .am.am-ops-shell .am-ops-titlebar > .am-ops-tabs { display: flex; flex: 1 1 100%; width: 100%; }
+  .am.am-ops-shell .am-ops-titlebar > .am-ops-tabs > .am-ops-tab { flex: 1 1 0; justify-content: center; min-width: 0; }
+  .am.am-ops-shell .am-ops-titlebar-slot { flex: 1 1 100%; flex-wrap: wrap; gap: 8px; margin-left: 0; }
+  .am.am-ops-shell .am-ops-titlebar-meta { flex: 1 1 100%; }
+}
