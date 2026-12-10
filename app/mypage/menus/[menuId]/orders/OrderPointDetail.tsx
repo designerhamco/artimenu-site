@@ -46,7 +46,7 @@ function PointOrderItems({ order, onRemove }: { order: Order; onRemove?: (itemId
                 {options.product || options.price ? <small>{[options.product, options.price].filter(Boolean).join(" · ")}</small> : null}
               </span>
               <span className="am-ops-ditem-amount">
-                {formatAmount(item.lineTotal)}
+                {item.lineTotal.toLocaleString("ko-KR")}<span className="sr-only">원</span>
                 {onRemove && <button type="button" className="am-ops-iconbtn" data-size="xs" aria-label={`${item.name} 빼기`} title="이 메뉴 빼기"
                   onClick={event => onRemove(item.id, event.currentTarget)}><X aria-hidden="true" /></button>}
               </span>

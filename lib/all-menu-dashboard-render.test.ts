@@ -33,7 +33,7 @@ function dashboard(kind: "orders" | "calls") {
     "./OrderAlimtalkCell": { default: stub },
     "@/components/renewal": { amButtonClass: () => "am-btn", AmNotice: panel },
     "@/components/renewal/AmOps": { AmOpsCard: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children), AmOpsChip: panel, AmOpsEmpty: panel },
-    "@/components/renewal/AmOpsWork": { AmOpsTitlebarTools: stub, AmOpsBar: panel, AmOpsCounts: stub, AmOpsSpacer: stub, AmRoomTabs: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children) },
+    "@/components/renewal/AmOpsWork": { AmOpsTitlebarTools: stub, AmOpsRefresh: stub, AmOpsBar: panel, AmOpsCounts: stub, AmOpsSpacer: stub, AmRoomTabs: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children) },
     "@/app/components/ui/site-icon": { Search: stub },
     "@/lib/menu-floor-plan": { readableFloorDocument: (document: unknown) => document },
     "@/lib/operations-history": { getHistoryPlacements: () => [] },

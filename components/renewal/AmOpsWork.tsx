@@ -1,5 +1,6 @@
 "use client";
 
+import { RefreshCw } from "@/app/components/ui/site-arrow";
 import "./tokens.css";
 import "./renewal.css";
 import "./ops.css";
@@ -194,4 +195,13 @@ export function AmOpsTitlebarTools({ children }: { children: ReactNode }) {
   const slot = useSyncExternalStore(noSubscribe,
     () => document.querySelector<HTMLElement>("[data-am-ops-titlebar-slot]"), () => null);
   return slot ? createPortal(children, slot) : null;
+}
+
+/** 새로고침 in the work bar (OpsSubC `.ibtn`): a 40px outline icon button, the words kept for screen readers. */
+export function AmOpsRefresh({ busy, onClick }: { busy: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className="am-ops-ibtn" disabled={busy} aria-busy={busy} aria-label={busy ? "새로고침 중" : "새로고침"} title="새로고침" onClick={onClick}>
+      <RefreshCw aria-hidden="true" />
+    </button>
+  );
 }
