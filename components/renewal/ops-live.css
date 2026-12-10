@@ -86,49 +86,6 @@
 .am-ops-kcard-foot > .am-ops-muted { color: var(--ds-ink-3); font-variant-numeric: tabular-nums; }
 .am-ops-kstate { font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); color: var(--ds-tint-success-ink); }
 
-/* Pickup numbers, renewal C (OpsSubC2 section 05): count cards and columns are white rounded cards on the gray screen;
-   the register card has a big number field and full-width buttons; each number is a gray tile (픽업 요청 = orange tint
-   with a 2px orange edge) with the number in 40px and 취소 + the next step below. */
-.am-ops-pstat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ds-sp-3); }
-.am-ops-pstat > div { display: grid; gap: 4px; padding: var(--ds-sp-4) 18px; border-radius: var(--am-ops-card-radius, 14px); background: var(--ds-bg); }
-.am-ops-pstat dt { font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); color: var(--ds-ink-3); }
-.am-ops-pstat dd { margin: 0; font-size: 28px; font-weight: var(--ds-fw-heavy); line-height: 1.15; font-variant-numeric: tabular-nums; }
-.am-ops-pstat dd[data-accent] { color: var(--ds-tint-accent-ink); }
-@media (max-width: 639px) { .am-ops-pstat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.am-ops-pcols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-sp-4); align-items: start; }
-/* 주문 번호 = 대기번호, renewal C step 4-2: 픽업 stores show three columns; a small 번호 직접 등록 in the tool row. */
-.am-ops-pcols[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 1279px) { .am-ops-pcols[data-cols="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .am-ops-pcols[data-cols="3"] > :first-child { grid-column: 1 / -1; } }
-@media (max-width: 639px) { .am-ops-pcols[data-cols="3"] { grid-template-columns: minmax(0, 1fr); } }
-.am-ops-ptools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-sp-3); }
-.am-ops-preg { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2); }
-.am-ops-preg > label { font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); }
-.am .am-ops-preg > .am-input { width: 112px; height: 40px; font-variant-numeric: tabular-nums; }
-.am-ops-pnum[data-pickup-status="cooking"] { background: var(--ds-bg); box-shadow: inset 0 0 0 1px var(--ds-line); }
-/* 자동 픽업 완료 · 다시 알리기, renewal C step 4-3: the red "n분째 기다리는 중" chip (late = red, never the brand orange),
-   called tiles put 다시 알리기 on its own row above 취소 · 픽업 완료 (both white). */
-.am-ops-ptools-end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2); }
-.am-ops-ptools-end > .site-action-row { margin: 0; }
-.am-ops-pauto { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2); font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); }
-.am .am-ops-pauto > .am-select { width: auto; height: 40px; }
-.am-ops-pwait { align-self: flex-start; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--am-ops-pill, 999px); background: var(--ds-tint-danger); color: var(--ds-tint-danger-ink); font-size: var(--ds-fs-12, 12px); font-weight: var(--ds-fw-heavy); }
-.am .am-ops-pnum > form[data-called] { flex-wrap: wrap; }
-/* 알림톡 잔액 (renewal C step 4-4): "못 보냄 · 잔액 부족" chip and the balance band with 충전하기. */
-.am-ops-nosend { align-self: flex-start; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--am-ops-pill, 999px); background: var(--ds-tint-danger); color: var(--ds-tint-danger-ink); font-size: var(--ds-fs-12, 12px); font-weight: var(--ds-fw-heavy); white-space: nowrap; }
-.am .am-ops-atk-balance .am-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-sp-2) var(--ds-sp-3); }
-.am .am-ops-pnum > form[data-called] > .am-btn { background: var(--ds-bg); }
-.am .am-ops-pnum > form[data-called] > .am-btn[data-again] { order: -1; flex: 1 1 100%; }
-.am .am-ops-pnum > form[data-called] > .am-btn.am-btn-primary[data-again] { background: var(--ds-ink); }
-@media (max-width: 639px) { .am-ops-pcols { grid-template-columns: minmax(0, 1fr); } }
-.am-ops-plist { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--ds-sp-3); margin: 0; padding: 0; list-style: none; }
-.am-ops-pnum { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px; border-radius: 14px; background: var(--ds-bg-2); }
-.am-ops-pnum > b { font-size: 40px; font-weight: var(--ds-fw-heavy); line-height: 1; font-variant-numeric: tabular-nums; }
-.am-ops-pnum > span { font-size: var(--ds-fs-13); font-weight: 600; color: var(--ds-ink-3); font-variant-numeric: tabular-nums; }
-.am .am-ops-pnum > form { display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 6px; }
-.am .am-ops-pnum > form > .am-btn { flex: 1 1 auto; min-width: 0; height: 40px; padding-inline: 10px; border-radius: 8px; }
-.am .am-ops-pnum > form > .am-btn:first-of-type { flex: 0 0 auto; background: var(--ds-bg); }
-.am-ops-pnum[data-called] { background: var(--ds-tint-accent); box-shadow: inset 0 0 0 2px var(--ds-accent); }
-.am-ops-pnum[data-called] > b { color: var(--ds-tint-accent-ink); }
 
 /* Sales: month navigation. */
 .am-ops-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2); }
@@ -509,3 +466,67 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am.am-ops-shell .am-ops-call-ft .am-btn { width: auto; padding: 0 14px; }
 /* 빈 자리 안내: 카드 아래 남은 폭 전체 */
 .am.am-ops-shell .am-ops-call-slot { grid-column: 1 / -1; }
+
+/* ── 대기번호 (OpsSubC4 14 · 14-2 measured) ── */
+.am-ops-howtag { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: #efefef; font-size: 13px; font-weight: 600; color: #444; white-space: nowrap; }
+.am.am-ops-shell .am-ops-plink { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; font-size: 14px; font-weight: 600; color: #0000ee; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.am.am-ops-shell .am-ops-plink > svg { width: 14px; height: 14px; }
+.am-ops-preg-wrap { position: relative; flex: none; }
+.am.am-ops-shell .am-ops-preg-wrap > .am-btn > svg { width: 16px; height: 16px; }
+.am-ops-preg { position: absolute; z-index: 30; top: calc(100% + 8px); right: 0; width: 340px; display: grid; gap: 12px; padding: 18px; border: 1px solid #dcdcdc; border-radius: 14px; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
+.am-ops-preg-head { display: flex; align-items: center; justify-content: space-between; }
+.am.am-ops-shell .am-ops-preg-head > h5 { margin: 0; font-size: 17px; font-weight: 700; }
+.am-ops-preg-head > button { display: grid; place-items: center; padding: 2px; border: 0; background: none; color: #333; cursor: pointer; }
+.am-ops-preg-head > button > svg { width: 18px; height: 18px; }
+.am-ops-preg > p { margin: 0; font-size: 13px; line-height: 1.5; color: #6b6b6b; }
+.am-ops-preg-field { display: grid; gap: 6px; }
+.am-ops-preg-field > span { font-size: 13px; font-weight: 700; }
+.am.am-ops-shell .am-ops-preg-field > .am-input { height: 40px; padding: 0 12px; border-radius: 10px; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.am.am-ops-shell .am-ops-preg > .am-btn { width: 100%; height: 40px; }
+.am-ops-pboard { gap: 16px; }
+.am-ops-pcols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; min-height: 560px; }
+.am-ops-pcols[data-cols="3"] { grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr); }
+.am-ops-pcol { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border-radius: 14px; background: #efefef; }
+.am.am-ops-shell .am-ops-pcol-h { display: flex; align-items: center; gap: 8px; margin: 0; padding: 2px 4px; font-size: 15px; font-weight: 700; }
+.am-ops-pcol-h > i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.am-ops-pcol-h > small { font-size: 13px; font-weight: 600; color: #6b6b6b; }
+.am-ops-pcol-empty { margin: 0; padding: 18px 12px; border: 1.5px dashed #cfcfcf; border-radius: 12px; font-size: 13px; font-weight: 600; color: #6b6b6b; text-align: center; }
+.am-ops-pcol-note { margin: 0; padding: 0 4px; font-size: 12px; font-weight: 600; color: #6b6b6b; }
+.am-ops-pmini { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #fff; font-size: 14px; }
+.am-ops-pmini > b { min-width: 52px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.am-ops-pmini > span { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; color: #6b6b6b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am-ops-pmini > em { display: inline-flex; align-items: center; gap: 5px; height: 24px; font-size: 12px; font-style: normal; font-weight: 700; color: #999; white-space: nowrap; }
+.am-ops-pmini > em::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.am-ops-pmini > em[data-stage="cooking"] { color: #2d4a7a; }
+.am-ops-prd { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; align-content: start; flex: none; padding: 12px 14px; border-radius: 12px; background: #fff; }
+.am-ops-prd[data-called] { box-shadow: inset 0 0 0 2px #ff4600; }
+.am-ops-prd-num { grid-row: 1 / 3; font-size: 30px; font-weight: 700; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.am-ops-prd[data-called] .am-ops-prd-num { color: #c23600; }
+.am-ops-prd-w { grid-row: 1 / 3; display: block; min-width: 0; font-size: 14px; font-weight: 600; }
+.am-ops-prd-w > small { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: #6b6b6b; }
+.am-ops-prd-ext { display: inline-flex; align-items: center; height: 20px; margin-left: 6px; padding: 0 7px; border-radius: 999px; background: #efefef; font-size: 11px; font-weight: 700; color: #333; vertical-align: middle; }
+.am-ops-prd-ext[data-first] { margin-left: 0; }
+.am-ops-late-chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: #fdeeee; font-size: 13px; font-weight: 700; line-height: 1; color: #c81e1e; white-space: nowrap; vertical-align: middle; }
+.am-ops-late-chip > svg { flex: none; width: 14px; height: 14px; }
+.am-ops-prd-cancel { grid-row: 1; align-self: start; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 600; color: #6b6b6b; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.am-ops-prd-cancel:hover:not(:disabled) { color: #000; }
+.am-ops-prd-cancel:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.am-ops-prd-a { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 6px; }
+.am.am-ops-shell .am-ops-prd-a > .am-btn { flex: 1; justify-content: center; min-height: 0; height: 32px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 400; }
+.am.am-ops-shell .am-ops-prd-a > .am-btn > svg { width: 14px; height: 14px; }
+.am-ops-prd > .am-notice { grid-column: 1 / -1; }
+.am-ops-pfoot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 12px 18px; border-radius: 14px; background: #fff; font-size: 14px; }
+.am-ops-pfoot > b { font-size: 15px; font-weight: 700; }
+.am-ops-pfoot > span:not(.am-ops-spacer) { font-weight: 600; color: #6b6b6b; font-variant-numeric: tabular-nums; }
+.am-ops-pfoot > .am-ops-spacer { flex: 1; }
+.am-ops-pauto { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 600; color: #6b6b6b; }
+.am-ops-pauto > svg { flex: none; width: 15px; height: 15px; }
+.am-ops-pauto > select { height: 28px; padding: 0 6px; border: 1px solid #dcdcdc; border-radius: 8px; background: #fff; font: inherit; font-size: 14px; font-weight: 600; color: #000; cursor: pointer; }
+.am-ops-lnk { padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: #000; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.am-ops-lnk:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+@media (max-width: 1279px) { .am-ops-pcols[data-cols="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .am-ops-pcols[data-cols="3"] > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 767px) { .am-ops-pcols, .am-ops-pcols[data-cols="3"] { grid-template-columns: minmax(0, 1fr); min-height: 0; } .am-ops-howtag { display: none; } .am-ops-preg { right: auto; left: 0; width: min(340px, calc(100vw - 32px)); } }
+.am.am-ops-shell .am-ops-titlebar .am-btn { min-height: 0; font-size: 16px; font-weight: 400; }
+.am.am-ops-shell .am-ops-preg-field > .am-input { min-height: 0; }
+.am.am-ops-shell .am-ops-titlebar .am-ops-preg > .am-btn { min-height: 0; height: 40px; font-size: 16px; font-weight: 400; }
+.am.am-ops-shell .am-ops-titlebar .am-ops-prd-a > .am-btn { font-size: 13px; }

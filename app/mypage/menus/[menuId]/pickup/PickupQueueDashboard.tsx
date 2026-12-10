@@ -1,12 +1,15 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import { amButtonClass, AmNotice } from "@/components/renewal";
-import { AmOpsCard, AmOpsChip, AmOpsEmpty } from "@/components/renewal/AmOps";
-import OperationsDashboardRefresh from "@/components/mypage/OperationsDashboardRefresh";
+import AmDialog from "@/components/renewal/AmDialog";
+import { AmOpsChip, AmOpsEmpty } from "@/components/renewal/AmOps";
+import { AmOpsSpacer, AmOpsTitlebarTools } from "@/components/renewal/AmOpsWork";
+import { Bell, Check, Clock, MessageSquare, Monitor, Plus, X } from "@/app/components/ui/site-icon";
 import { PICKUP_AUTO_COMPLETE_MINUTES, PICKUP_LONG_WAIT_MINUTES, pickupWaitMinutes } from "@/lib/pickup-queue";
 import type { PickupCookingOrder, PickupQueueEntry } from "@/lib/server/pickup-queue-service";
 
@@ -19,7 +22,7 @@ import {
   transitionPickupQueueAction,
   type PickupQueueActionState,
 } from "./actions";
-import { ArrowUpRight } from "@/app/components/ui/site-arrow";
+import { ArrowUpRight, RefreshCw } from "@/app/components/ui/site-arrow";
 
 const initialPickupQueueActionState: PickupQueueActionState = {
   status: "idle",
@@ -50,10 +53,10 @@ function formatTime(value: string | null | undefined) {
 }
 
 /**
- * Store operations 대기번호, renewal C step 4-2 (주문 번호 = 대기번호): a pickup progress board. 픽업 stores show
- * 만드는 중 (kitchen orders, then manual numbers) → 준비됐어요 · 손님 부르기 (finished orders under their order
- * number) → 픽업 요청함; other stores keep 준비 중 → 픽업 요청함. No number pad: a small 번호 직접 등록 for
- * orders outside ArtiMenu.
+ * Store operations 대기번호, renewal C sections 14 · 14-2 (주문 번호 = 대기번호), drawn with the canvas's measured
+ * values: three gray columns 만드는 중 (kitchen orders, read only) → 준비됐어요 · 손님 부르기 → 픽업 요청함 for
+ * 픽업 stores (준비 중 → 픽업 요청함 otherwise), a white 오늘 처리 strip with the 자동 픽업 완료 setting, and the
+ * day's history in a dialog. 번호 직접 등록 is a small popup from the work bar.
  */
 export default function PickupQueueDashboard({
   menuSiteId,
@@ -75,81 +78,75 @@ export default function PickupQueueDashboard({
   canEditSettings: boolean;
 }) {
   const now = useNow();
-  const [createState, createAction, createPending] = useActionState(
-    createPickupQueueAction,
-    initialPickupQueueActionState,
-  );
-  const manualWaiting = entries.filter((entry) => entry.status === "waiting" && !entry.orderId);
-  const toCall = entries.filter((entry) => entry.status === "waiting" && entry.orderId);
+  useAutoRefresh();
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const waiting = entries.filter((entry) => entry.status === "waiting");
   const ready = entries.filter((entry) => entry.status === "ready");
   const completed = entries.filter((entry) => entry.status === "completed");
+  const cancelled = entries.filter((entry) => entry.status === "cancelled");
   const processed = entries.filter((entry) => entry.status === "completed" || entry.status === "cancelled");
+  const waits = completed.flatMap((entry) => {
+    if (!entry.readyAt || !entry.completedAt) return [];
+    const minutes = (new Date(entry.completedAt).getTime() - new Date(entry.readyAt).getTime()) / 60_000;
+    return Number.isFinite(minutes) && minutes >= 0 ? [minutes] : [];
+  });
+  const averageWait = waits.length ? Math.round(waits.reduce((sum, value) => sum + value, 0) / waits.length) : null;
+  const rowProps = { menuSiteId, now, autoCompleteMinutes };
 
   return (
-    <div className="am-ops-page">
-      <ActionFeedbackToast
-        message={createState.message}
-        tone={createState.status === "success" ? "success" : "error"}
-        eventKey={createState}
-      />
-      <dl className="am-ops-pstat" aria-label={`${businessDate} 대기번호 현황`}>
-        <div><dt>{pickupOrders ? "만드는 중" : "준비 중"}</dt><dd>{cooking.length + manualWaiting.length}</dd></div>
-        <div><dt>손님 부르기</dt><dd data-accent={toCall.length > 0 ? "" : undefined}>{toCall.length}</dd></div>
-        <div><dt>픽업 요청</dt><dd>{ready.length}</dd></div>
-        <div><dt>픽업 완료</dt><dd>{completed.length}</dd></div>
-      </dl>
-
-      <div className="am-ops-ptools">
-        <form action={createAction} className="am-ops-preg">
-          <input type="hidden" name="menuSiteId" value={menuSiteId} />
-          <label htmlFor="queueNumber">번호 직접 등록</label>
-          <input id="queueNumber" name="queueNumber" type="number" inputMode="numeric" min={1} max={9999} required
-            placeholder="번호" className="am-input" />
-          <button type="submit" disabled={createPending} className={amButtonClass({ variant: "outline", size: "sm" })}>
-            {createPending ? "등록 중" : "등록"}
-          </button>
-          <span className="am-ops-help"><InfoTooltip label="번호 직접 등록 안내">
-            <p>전화·배달앱처럼 아티메뉴 밖에서 받은 주문의 번호를 적어 대기판에 올려요. 1부터 9999까지, 오늘 이미 쓴 번호는 다시 쓸 수 없어요.</p>
-            {pickupOrders ? <p>아티메뉴로 받은 주문은 주방에서 조리 완료를 누르면 주문 번호 그대로 자동으로 들어와요.</p> : null}
-          </InfoTooltip></span>
-        </form>
-        <div className="am-ops-ptools-end">
-          <AutoCompleteSetting menuSiteId={menuSiteId} minutes={autoCompleteMinutes} editable={canEditSettings} />
-          <a href={`/pickup/${encodeURIComponent(slug)}`} target="_blank" rel="noreferrer" aria-label="고객 대기판 열기 (새 창)"
-            className={amButtonClass({ variant: "outline", size: "sm" })}>
-            고객 대기판 열기
-            <ArrowUpRight aria-hidden="true" />
-          </a>
-          <OperationsDashboardRefresh />
-        </div>
-      </div>
-      {createState.status === "error" && createState.message ? (
-        <AmNotice tone="error" role="alert">{createState.message}</AmNotice>
-      ) : null}
+    <div className="am-ops-page am-ops-pboard">
+      <AmOpsTitlebarTools>
+        <span className="am-ops-howtag">{pickupOrders ? "손님이 가지러 와요 · 번호 = 주문 번호" : "번호를 직접 등록해 불러요"}</span>
+        <AmOpsSpacer />
+        <ManualRegister menuSiteId={menuSiteId} pickupOrders={pickupOrders} />
+        <a href={`/pickup/${encodeURIComponent(slug)}`} target="_blank" rel="noreferrer" aria-label="고객 대기판 열기 (새 창)" className="am-ops-plink">
+          고객 대기판 열기
+          <ArrowUpRight aria-hidden="true" />
+        </a>
+      </AmOpsTitlebarTools>
 
       <div className="am-ops-pcols" data-cols={pickupOrders ? 3 : 2}>
-        <AmOpsCard title={pickupOrders ? "만드는 중" : "준비 중"} meta={`${cooking.length + manualWaiting.length}건`}>
-          {cooking.length + manualWaiting.length > 0 ? (
-            <ul className="am-ops-plist">
-              {cooking.map((order) => (
-                <li key={order.id} className="am-ops-pnum" data-pickup-status="cooking">
-                  <b>{order.orderNumber}</b>
-                  <span>{COOKING_LABELS[order.status] ?? "조리 중"} · {formatTime(order.createdAt)} 주문</span>
-                </li>
-              ))}
-              {manualWaiting.map((entry) => <QueueEntryRow key={entry.id} menuSiteId={menuSiteId} entry={entry} now={now} autoCompleteMinutes={autoCompleteMinutes} />)}
-            </ul>
-          ) : (
-            <AmOpsEmpty>{pickupOrders ? "만들고 있는 주문이 없어요." : "준비 중인 번호가 없어요."}</AmOpsEmpty>
-          )}
-        </AmOpsCard>
         {pickupOrders ? (
-          <QueueColumn title="준비됐어요 · 손님 부르기" entries={toCall} menuSiteId={menuSiteId} empty="조리 완료한 주문이 여기에 와요." now={now} autoCompleteMinutes={autoCompleteMinutes} />
+          <section className="am-ops-pcol" aria-label={`만드는 중 ${cooking.length}건`}>
+            <h3 className="am-ops-pcol-h type-item-title"><i style={{ background: "#2D4A7A" }} />만드는 중 <small>{cooking.length}</small></h3>
+            {cooking.map((order) => {
+              const stage = COOKING_LABELS[order.status] ?? "조리 중";
+              const minutes = now === null ? null : pickupWaitMinutes(order.createdAt, now);
+              return (
+                <div key={order.id} className="am-ops-pmini">
+                  <b>{order.orderNumber}</b>
+                  <span>{[order.tableLabel, minutes === null ? null : `${minutes}분`].filter(Boolean).join(" · ") || `${formatTime(order.createdAt)} 주문`}</span>
+                  <em data-stage={order.status === "cooking" ? "cooking" : "waiting"}>{stage}</em>
+                </div>
+              );
+            })}
+            {cooking.length === 0 ? <p className="am-ops-pcol-empty">만들고 있는 주문이 없어요</p> : null}
+            <p className="am-ops-pcol-note">주방에서 조리 완료를 누르면 옆 칸으로 넘어가요</p>
+          </section>
         ) : null}
-        <QueueColumn title="픽업 요청함" entries={ready} menuSiteId={menuSiteId} empty="부른 번호가 없어요." now={now} autoCompleteMinutes={autoCompleteMinutes} />
+        <section className="am-ops-pcol" aria-label={`${pickupOrders ? "준비됐어요 · 손님 부르기" : "준비 중"} ${waiting.length}건`}>
+          <h3 className="am-ops-pcol-h type-item-title"><i style={{ background: "#0A8A4A" }} />{pickupOrders ? "준비됐어요 · 손님 부르기" : "준비 중"} <small>{waiting.length}</small></h3>
+          {waiting.map((entry) => <QueueEntryRow key={entry.id} entry={entry} {...rowProps} />)}
+          {waiting.length === 0 ? <p className="am-ops-pcol-empty">{pickupOrders ? "조리 완료한 주문이 여기에 와요" : "준비 중인 번호가 없어요"}</p> : null}
+        </section>
+        <section className="am-ops-pcol" aria-label={`픽업 요청함 ${ready.length}건`}>
+          <h3 className="am-ops-pcol-h type-item-title"><i style={{ background: "#FF4600" }} />픽업 요청함 <small>{ready.length} · 대기판에 크게 떠 있어요</small></h3>
+          {ready.map((entry) => <QueueEntryRow key={entry.id} entry={entry} {...rowProps} />)}
+          {ready.length === 0 ? <p className="am-ops-pcol-empty">부른 번호가 없어요</p> : null}
+        </section>
       </div>
 
-      <AmOpsCard flush title="오늘 처리 이력" meta={`${businessDate} · ${processed.length}건`}>
+      <div className="am-ops-pfoot" aria-label={`${businessDate} 오늘 처리`}>
+        <b>오늘 처리</b>
+        <span>픽업 완료 {completed.length}</span>
+        <span>취소 {cancelled.length}</span>
+        <span>평균 기다린 시간 {averageWait === null ? "—" : `${averageWait}분`}</span>
+        <AutoCompleteSetting menuSiteId={menuSiteId} minutes={autoCompleteMinutes} editable={canEditSettings} />
+        <span className="am-ops-spacer" aria-hidden="true" />
+        <button type="button" className="am-ops-lnk" onClick={() => setHistoryOpen(true)}>오늘 이력 · 다시 부르기</button>
+      </div>
+
+      <AmDialog open={historyOpen} onOpenChange={setHistoryOpen} title="오늘 처리 이력" subtitle={`${businessDate} · ${processed.length}건`} size="lg" surface="ops">
         {processed.length > 0 ? (
           <div className="am-ops-tablewrap">
             <table className="am-ops-table" data-density="dense">
@@ -178,24 +175,53 @@ export default function PickupQueueDashboard({
         ) : (
           <AmOpsEmpty>처리 이력이 없습니다.</AmOpsEmpty>
         )}
-      </AmOpsCard>
+      </AmDialog>
     </div>
   );
 }
 
-function QueueColumn({ title, entries, menuSiteId, empty, now, autoCompleteMinutes }: {
-  title: string; entries: PickupQueueEntry[]; menuSiteId: string; empty: string; now: number | null; autoCompleteMinutes: number;
-}) {
+/** 번호 직접 등록 (canvas 14-2): a 340px popup under the work-bar button, for orders taken outside ArtiMenu. */
+function ManualRegister({ menuSiteId, pickupOrders }: { menuSiteId: string; pickupOrders: boolean }) {
+  const [state, action, pending] = useActionState(createPickupQueueAction, initialPickupQueueActionState);
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [closedFor, setClosedFor] = useState<PickupQueueActionState | null>(null);
+  if (state.status === "success" && open && closedFor !== state) { setClosedFor(state); setOpen(false); }
+  useEffect(() => {
+    if (!open) return;
+    inputRef.current?.focus();
+    const onDown = (event: PointerEvent) => { if (!wrapRef.current?.contains(event.target as Node)) setOpen(false); };
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [open]);
   return (
-    <AmOpsCard title={title} meta={`${entries.length}건`}>
-      {entries.length > 0 ? (
-        <ul className="am-ops-plist">
-          {entries.map((entry) => <QueueEntryRow key={entry.id} menuSiteId={menuSiteId} entry={entry} now={now} autoCompleteMinutes={autoCompleteMinutes} />)}
-        </ul>
-      ) : (
-        <AmOpsEmpty>{empty}</AmOpsEmpty>
-      )}
-    </AmOpsCard>
+    <div className="am-ops-preg-wrap" ref={wrapRef}>
+      <ActionFeedbackToast message={state.message} tone={state.status === "success" ? "success" : "error"} eventKey={state} />
+      <button type="button" className={amButtonClass({ variant: "outline" })} aria-expanded={open} aria-controls="pickupManualRegister" onClick={() => setOpen((value) => !value)}>
+        <Plus aria-hidden="true" /> 번호 직접 등록
+      </button>
+      {open ? (
+        <form id="pickupManualRegister" action={action} className="am-ops-preg" aria-label="번호 직접 등록">
+          <div className="am-ops-preg-head">
+            <h5 className="type-item-title">번호 직접 등록</h5>
+            <button type="button" aria-label="닫기" onClick={() => setOpen(false)}><X aria-hidden="true" /></button>
+          </div>
+          <p>아티메뉴 밖에서 받은 주문(포스 · 배달앱 · 전화)을 대기판에 띄울 때 써요. 1부터 9999까지, 오늘 이미 쓴 번호는 다시 쓸 수 없어요.</p>
+          <input type="hidden" name="menuSiteId" value={menuSiteId} />
+          <label className="am-ops-preg-field">
+            <span>번호</span>
+            <input ref={inputRef} name="queueNumber" type="number" inputMode="numeric" min={1} max={9999} required className="am-input" />
+          </label>
+          {state.status === "error" && state.message ? <AmNotice tone="error" role="alert">{state.message}</AmNotice> : null}
+          <button type="submit" disabled={pending} className={amButtonClass({ variant: "primary" })}>
+            {pending ? "등록 중" : pickupOrders ? "‘준비됐어요’에 올리기" : "‘준비 중’에 올리기"}
+          </button>
+        </form>
+      ) : null}
+    </div>
   );
 }
 
@@ -211,43 +237,61 @@ function QueueEntryRow({ menuSiteId, entry, now, autoCompleteMinutes }: {
   // 4-3: minutes since the last call; from PICKUP_LONG_WAIT_MINUTES a red chip and a black 다시 알리기.
   const wait = called && now !== null ? pickupWaitMinutes(entry.readyAt, now) : 0;
   const longWait = wait >= PICKUP_LONG_WAIT_MINUTES;
-  const autoLeft = called && now !== null && autoCompleteMinutes > 0 ? Math.max(0, autoCompleteMinutes - wait) : null;
+  const since = now === null ? null : pickupWaitMinutes(called ? entry.readyAt : entry.createdAt, now);
+  const ago = since === null ? formatTime(called ? entry.readyAt : entry.createdAt) : since < 1 ? "방금" : `${since}분 전`;
+  const manual = !entry.orderId;
+  const meta = called
+    ? [`불렀어요 · ${ago}`, longWait && autoCompleteMinutes > 0 ? `${autoCompleteMinutes}분이 되면 저절로 픽업 완료` : null]
+    : manual ? [`등록 · ${ago}`] : [`조리 완료 · ${ago}`, entry.phoneTail ? `010-••••-${entry.phoneTail}` : "번호 없음"];
   return (
-    <li className="am-ops-pnum" data-pickup-status={entry.status} data-called={called ? "" : undefined}>
+    <form action={action} className="am-ops-prd" data-called={called ? "" : undefined}>
       <ActionFeedbackToast message={state.message} tone={state.status === "success" ? "success" : "error"} eventKey={state} />
       <ActionFeedbackToast message={callState.message} tone={callState.status === "success" ? "success" : "error"} eventKey={callState} />
       <ActionFeedbackToast message={againState.message} tone={againState.status === "success" ? "success" : "error"} eventKey={againState} />
-      <b>{entry.queueNumber}</b>
-      <span>{called ? `불렀어요 · ${formatTime(entry.readyAt)}${autoLeft !== null ? ` · ${autoLeft}분 뒤 자동 완료` : ""}` : entry.orderId ? `조리 완료 · ${formatTime(entry.createdAt)}` : `직접 등록 · ${formatTime(entry.createdAt)}`}</span>
-      {longWait ? <span className="am-ops-pwait" role="status">{wait}분째 기다리는 중</span> : null}
-      {!called && entry.alimtalkBlocked ? <span className="am-ops-pwait" role="status">못 보냄 · 잔액 부족</span> : null}
-      <form action={action} className="am-ops-actions" data-called={called ? "" : undefined}>
-        <input type="hidden" name="menuSiteId" value={menuSiteId} />
-        <input type="hidden" name="entryId" value={entry.id} />
-        <button type="submit" name="nextStatus" value="cancelled" disabled={busy} className={amButtonClass({ variant: "outline", size: "sm" })}>
-          취소
-        </button>
+      <input type="hidden" name="menuSiteId" value={menuSiteId} />
+      <input type="hidden" name="entryId" value={entry.id} />
+      <b className="am-ops-prd-num">{entry.queueNumber}</b>
+      <span className="am-ops-prd-w">
+        {manual ? <span className="am-ops-prd-ext" data-first>직접 등록</span> : entry.tableLabel ?? `${entry.queueNumber}번 주문`}
+        {longWait ? <span className="am-ops-late-chip" role="status"><Clock aria-hidden="true" />{wait}분째 기다리는 중</span> : null}
+        {!called && entry.alimtalkBlocked ? <span className="am-ops-late-chip" role="status">못 보냄 · 잔액 부족</span> : null}
+        <small>{meta.filter(Boolean).join(" · ")}</small>
+      </span>
+      <button type="submit" name="nextStatus" value="cancelled" disabled={busy} className="am-ops-prd-cancel" aria-label={`${entry.queueNumber}번 취소`}>취소</button>
+      <div className="am-ops-prd-a">
         {called ? (<>
-          <button type="submit" name="nextStatus" value="completed" disabled={busy} className={amButtonClass({ variant: "outline", size: "sm" })}>
-            {pending ? "처리 중" : "픽업 완료"}
-          </button>
           <button type="submit" formAction={againAction} disabled={busy} data-again
             className={amButtonClass({ variant: longWait ? "primary" : "outline", size: "sm" })}>
-            {againPending ? "알리는 중" : "다시 알리기"}
+            <Bell aria-hidden="true" />{againPending ? "알리는 중" : "다시 알리기"}
+          </button>
+          <button type="submit" name="nextStatus" value="completed" disabled={busy} className={amButtonClass({ variant: "outline", size: "sm" })}>
+            <Check aria-hidden="true" />{pending ? "처리 중" : "픽업 완료"}
           </button>
         </>) : (
           <button type="submit" formAction={callAction} disabled={busy} className={amButtonClass({ variant: "primary", size: "sm" })}>
+            {entry.canAlimtalk ? <MessageSquare aria-hidden="true" /> : <Monitor aria-hidden="true" />}
             {callPending ? "부르는 중" : entry.canAlimtalk ? "알림톡 보내기" : "대기판에 띄우기"}
           </button>
         )}
-      </form>
+      </div>
       {feedback.status === "error" && feedback.message ? (
         <AmNotice tone="error" role="alert">
           {feedback.message}
         </AmNotice>
       ) : null}
-    </li>
+    </form>
   );
+}
+
+/** The board refreshes itself every 15 seconds and when the window gets focus (was OperationsDashboardRefresh). */
+function useAutoRefresh() {
+  const router = useRouter();
+  useEffect(() => {
+    const update = () => { if (document.visibilityState === "visible") router.refresh(); };
+    const timer = window.setInterval(update, 15_000);
+    window.addEventListener("focus", update);
+    return () => { window.clearInterval(timer); window.removeEventListener("focus", update); };
+  }, [router]);
 }
 
 /** Client clock for the wait minutes; null until mounted so the server and client markup agree. */
@@ -264,20 +308,22 @@ function useNow() {
 
 function AutoCompleteSetting({ menuSiteId, minutes, editable }: { menuSiteId: string; minutes: number; editable: boolean }) {
   const [state, action, pending] = useActionState(savePickupAutoCompleteAction, initialPickupQueueActionState);
-  const label = (value: number) => (value === 0 ? "끔" : `${value}분 뒤`);
-  if (!editable) return <span className="am-ops-pauto">자동 픽업 완료 · {label(minutes)}</span>;
+  const label = (value: number) => (value === 0 ? "끔" : `${value}분`);
+  if (!editable) return <span className="am-ops-pauto"><RefreshCw aria-hidden="true" />{minutes === 0 ? "자동 픽업 완료 꺼짐" : `부르고 ${minutes}분 지나면 자동 픽업 완료`}</span>;
   return (
     <form action={action} className="am-ops-pauto">
       <ActionFeedbackToast message={state.message} tone={state.status === "success" ? "success" : "error"} eventKey={state} />
       <input type="hidden" name="menuSiteId" value={menuSiteId} />
-      <label htmlFor="pickupAutoComplete">부르고 자동 픽업 완료</label>
-      <select id="pickupAutoComplete" name="autoCompleteMinutes" defaultValue={String(minutes)} disabled={pending} className="am-select"
+      <RefreshCw aria-hidden="true" />
+      <label htmlFor="pickupAutoComplete">부르고</label>
+      <select id="pickupAutoComplete" name="autoCompleteMinutes" defaultValue={String(minutes)} disabled={pending}
         onChange={(event) => event.currentTarget.form?.requestSubmit()}>
         {PICKUP_AUTO_COMPLETE_MINUTES.map((value) => <option key={value} value={value}>{label(value)}</option>)}
       </select>
+      <span>지나면 자동 픽업 완료</span>
       <span className="am-ops-help"><InfoTooltip label="자동 픽업 완료 안내">
         <p>손님을 부르고 정한 시간이 지나면 픽업 완료로 옮기고 대기판에서 내려요. 다시 알리기를 누르면 시간을 처음부터 세요.</p>
-        <p>잘못 완료된 번호는 오늘 처리 이력에서 다시 부를 수 있어요.</p>
+        <p>잘못 완료된 번호는 오늘 이력에서 다시 부를 수 있어요.</p>
       </InfoTooltip></span>
     </form>
   );

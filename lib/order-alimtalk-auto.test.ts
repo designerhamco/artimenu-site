@@ -38,7 +38,7 @@ test("store-ops C step 4-4: 조리 완료 sends once by itself and a pickup call
 
 test("store-ops C step 4-4: an empty wallet shows 못 보냄 · 잔액 부족 and 충전하기 only for the owner", () => {
   assert.match(read("../app/mypage/menus/[menuId]/orders/OrderAlimtalkCell.tsx"), /못 보냄 · 잔액 부족/);
-  assert.match(read("../app/mypage/menus/[menuId]/pickup/PickupQueueDashboard.tsx"), /entry\.alimtalkBlocked \? <span className="am-ops-pwait" role="status">못 보냄 · 잔액 부족/);
+  assert.match(read("../app/mypage/menus/[menuId]/pickup/PickupQueueDashboard.tsx"), /entry\.alimtalkBlocked \? <span className="am-ops-late-chip" role="status">못 보냄 · 잔액 부족/);
   const notice = read("../components/mypage/AlimtalkBalanceNotice.tsx");
   assert.match(notice, /canCharge && !onSettings \? <Link/);
   assert.match(read("../app/mypage/operations/page.tsx"), /key: "alimtalk"/);
