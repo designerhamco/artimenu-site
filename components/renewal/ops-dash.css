@@ -100,3 +100,31 @@ a.am-ops-dk:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; 
 .am-ops-todo-rest { display: grid; flex: 1; place-items: center; min-height: 64px; margin: 10px 0 0; padding: 20px; border: 1.5px dashed #dcdcdc; border-radius: 12px; font-size: 14px; font-weight: 600; color: #6b6b6b; text-align: center; }
 @media (max-width: 1023px) { .am-ops-todo-rest { display: none; } }
 .am.am-ops-shell .am-ops-dc-head > h2, .am.am-ops-shell .am-ops-fav-head > h2 { font-weight: 700; letter-spacing: -.01em; }
+/* 운영 시작하기 (OpsDashC D2 .su / .sus / .lockc). */
+.am-ops-su { display: grid; gap: 20px; padding: 22px 24px; border-radius: 16px; background: #fff; }
+@media (min-width: 1024px) { .am-ops-su { grid-template-columns: 280px minmax(0, 1fr); gap: 28px; align-items: center; } }
+.am.am-ops-shell .am-ops-su-copy > h4 { margin: 0 0 6px; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.am-ops-su-copy > p { margin: 0; font-size: 14px; line-height: 1.6; color: #6b6b6b; }
+.am-ops-su-bar { height: 8px; margin-top: 14px; overflow: hidden; border-radius: 999px; background: #efefef; }
+.am-ops-su-bar > i { display: block; height: 100%; border-radius: 999px; background: #000; }
+.am-ops-su-copy > small { display: block; margin-top: 6px; font-size: 13px; font-weight: 700; }
+.am-ops-sus { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.am-ops-sus > li { display: flex; flex-direction: column; gap: 8px; min-height: 132px; padding: 14px; border: 1px solid #dcdcdc; border-radius: 12px; }
+.am-ops-sus > li[data-state="now"] { padding: 13px; border: 2px solid #000; }
+.am-ops-sus-no { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #efefef; color: #6b6b6b; font-size: 13px; font-weight: 700; }
+.am-ops-sus-no > svg { width: 14px; height: 14px; }
+.am-ops-sus > li[data-state="done"] .am-ops-sus-no { background: #0a8a4a; color: #fff; }
+.am-ops-sus > li[data-state="now"] .am-ops-sus-no { background: #000; color: #fff; }
+.am-ops-sus > li > b { font-size: 15px; }
+.am-ops-sus > li > span:not([class]) { font-size: 13px; line-height: 1.5; color: #6b6b6b; }
+.am-ops-sus-end { align-self: flex-start; margin-top: auto; }
+@media (max-width: 767px) { .am-ops-sus { grid-template-columns: minmax(0, 1fr) !important; } .am-ops-sus > li { min-height: 0; } }
+.am-ops-lockc { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-radius: 14px; background: #fff; }
+.am-ops-lockc > span { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #efefef; color: #6b6b6b; }
+.am-ops-lockc > span > svg { width: 18px; height: 18px; }
+.am-ops-lockc > p { margin: 0; font-size: 14px; font-weight: 600; color: #6b6b6b; }
+.am-ops-lockc > p > b { display: block; font-size: 15px; color: #000; }
+/* 자주 찾는 메뉴 편집 (OpsDashC D1-2 .favpop). */
+.am.am-ops-shell .am-ops-fav-option, .am.am-dialog .am-ops-fav-option { min-height: 0; padding: 10px 12px; border: 1px solid #dcdcdc; border-radius: 10px; box-shadow: none; font-size: 14px; font-weight: 600; }
+.am.am-ops-shell .am-ops-fav-option[data-checked], .am.am-dialog .am-ops-fav-option[data-checked] { padding: 9px 11px; border: 2px solid #000; box-shadow: none; }
+.am-ops-fav-options { gap: 8px; }

@@ -52,8 +52,8 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
       {data ? <OrderSettingsForm menuId={menuId} section="orders" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} /> : <AmNotice tone="info">주문 사용 설정은 사장님이 변경할 수 있습니다. {canManageDevices ? "기기 연결은 ‘테이블·키오스크 관리’에서 관리하세요." : "이 브라우저의 주문 알림음은 ‘알림 · 소리’에서 설정할 수 있습니다."}</AmNotice>}
       </>} notifications={alertKinds.length ? <OperationalSoundSettings menuSiteId={menuId} kinds={alertKinds} /> : null} ready={<div className="am-ops-page am-ops-readygrid">
         <AlimtalkBalanceNotice status={alimtalk} menuId={menuId} canCharge={site.isOwner} onSettings />
-        <OrderReadyNotificationSettings key={menuId} initial={channel} action={site.isOwner ? updateMerchantAlimtalkChannel.bind(null, menuId) : undefined} aside={sentLog ? <OrderAlimtalkSentLog log={sentLog} /> : null} />
-        {alimtalk ? <OrderAlimtalkAutoSettings key={`auto-${menuId}`} initial={{ auto: alimtalk.auto, lowBalanceAlert: alimtalk.lowBalanceAlert }} connected={alimtalk.connected}
+        <OrderReadyNotificationSettings key={menuId} initial={channel} action={site.isOwner ? updateMerchantAlimtalkChannel.bind(null, menuId) : undefined} empty={Boolean(alimtalk?.connected && alimtalk.balance?.insufficient)} aside={sentLog ? <OrderAlimtalkSentLog log={sentLog} /> : null} />
+        {alimtalk ? <OrderAlimtalkAutoSettings key={`auto-${menuId}`} initial={{ auto: alimtalk.auto, lowBalanceAlert: alimtalk.lowBalanceAlert }} connected={alimtalk.connected} empty={Boolean(alimtalk.connected && alimtalk.balance?.insufficient)}
           action={site.isOwner ? updateOrderAlimtalkAutoSettings.bind(null, menuId) : undefined} /> : null}
         {wallet ? <AlimtalkWalletSettings key={`wallet-${menuId}`} initial={wallet} menuId={menuId} action={updateAlimtalkWallet.bind(null, menuId)} appearance="renewal" />
           : site.isOwner ? <AmNotice tone="warning" role="status">알림톡 잔액을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</AmNotice> : null}

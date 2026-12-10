@@ -13,7 +13,7 @@ import { findAlimtalkCategory, type MerchantChannelAction, type MerchantChannelI
  * 조리완료 알림톡, store-operations renewal B (OpsSubB canvas frame 13): channel and message as setting rows beside a
  * message example; the connection form when no channel is linked. Same connect/verify/template actions and polling.
  */
-export default function OrderReadyNotificationSettings({ initial, action, aside }: { initial: MerchantChannelPage; action?: MerchantChannelAction; /** Shown under the message bubble (오늘 보낸 알림톡). */ aside?: React.ReactNode }) {
+export default function OrderReadyNotificationSettings({ initial, action, aside, empty = false }: { /** Connected, but the wallet cannot send (canvas 12-2). */ empty?: boolean; initial: MerchantChannelPage; action?: MerchantChannelAction; /** Shown under the message bubble (오늘 보낸 알림톡). */ aside?: React.ReactNode }) {
   const prefix = useId();
   const [connection, setConnection] = useState(initial.connection);
   const [channelId, setChannelId] = useState(initial.connection?.channelId ?? "");
@@ -76,7 +76,7 @@ export default function OrderReadyNotificationSettings({ initial, action, aside 
   const sample = ORDER_READY_TEMPLATE_CONTENT.replace("#{매장명}", "우리 매장").replace("#{룸명}", "홀").replace("#{테이블명}", "테이블 1").replace("#{주문번호}", "123");
   return <section className="am-ops-atk-wrap" aria-label="조리완료 알림톡 채널 설정">
     <ActionFeedbackToast message={notice?.text} eventKey={notice?.event} />
-    <AmOpsCard flush title="카카오 채널 연결" meta={<span role="status"><AmOpsChip tone={connected ? "success" : waiting ? "info" : "neutral"}>{stateLabel}</AmOpsChip></span>}
+    <AmOpsCard flush title="카카오 채널 연결" meta={<span role="status"><AmOpsChip tone={connected && empty ? "danger" : connected ? "success" : waiting ? "info" : "neutral"}>{connected && empty ? "충전금 없음 · 발송 멈춤" : stateLabel}</AmOpsChip></span>}
       help={<span className="am-ops-help"><InfoTooltip label="채널 연결 도움말"><p>카카오 비즈니스 인증을 받은 매장 채널이 필요합니다. 검색용 ID와 카카오 채널 관리자 계정에 등록된 휴대폰 번호를 입력해 주세요. 인증번호는 해당 번호의 카카오톡으로 도착합니다.</p><p>인증을 마치면 고정된 조리완료 안내 문구를 매장 채널에 등록하고 심사 상태를 확인합니다.</p></InfoTooltip></span>}>
       <div className="am-ops-atk">
         <div className="am-ops-atk-main">
