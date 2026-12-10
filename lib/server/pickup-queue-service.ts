@@ -51,6 +51,8 @@ type PickupQueueRow = {
   created_at: string;
   updated_at: string;
   auto_completed: boolean;
+  /** 직접 등록 메모 (migration 20261210150000); absent on rows read before the column exists. */
+  memo?: string | null;
 };
 
 type PickupQueueDatabase = Omit<Database, "public"> & {
@@ -77,6 +79,7 @@ type PickupQueueDatabase = Omit<Database, "public"> & {
           cancelled_at?: string | null;
           created_at?: string;
           updated_at?: string;
+          memo?: string | null;
         };
         Update: Partial<PickupQueueRow>;
         Relationships: [];
@@ -88,6 +91,8 @@ type PickupQueueDatabase = Omit<Database, "public"> & {
 export type PickupQueueEntry = {
   id: string;
   queueNumber: number;
+  /** Staff-only note typed when the number was registered by hand (e.g. 배달앱). Never on the customer board. */
+  memo: string | null;
   /** 주문 번호 = 대기번호 (renewal C step 4-2): set when the entry came from a finished order. */
   orderId: string | null;
   /** The order left a phone number and this store can send 알림톡, so 손님 부르기 also sends one. */
@@ -251,6 +256,7 @@ function toEntry(row: PickupQueueRow, canAlimtalk = false, alimtalkBlocked = fal
   return {
     id: row.id,
     queueNumber: Number(row.queue_number),
+    memo: typeof row.memo === "string" && row.memo ? row.memo : null,
     orderId: row.order_id,
     canAlimtalk,
     alimtalkBlocked,
@@ -304,13 +310,27 @@ export async function listPickupQueueDashboard(menuSiteIdValue: unknown): Promis
   };
 }
 
+export const PICKUP_MEMO_MAX_LENGTH = 20;
+/** Optional memo of a hand-registered number: trimmed, one line, up to 20 characters. */
+function normalizePickupMemo(value: unknown) {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "string") throw new PickupQueueServiceError("INVALID_INPUT", "메모를 다시 입력해 주세요.", 400);
+  const memo = value.trim();
+  if (!memo) return null;
+  if ([...memo].length > PICKUP_MEMO_MAX_LENGTH || /[\u0000-\u001f\u007f]/.test(memo)) throw new PickupQueueServiceError("INVALID_INPUT", `메모는 ${PICKUP_MEMO_MAX_LENGTH}자까지 쓸 수 있어요.`, 400);
+  return memo;
+}
+
 export async function createManualPickupQueueEntry({
   menuSiteId: menuSiteIdValue,
   queueNumber: queueNumberValue,
+  memo: memoValue,
 }: {
   menuSiteId: unknown;
   queueNumber: unknown;
+  memo?: unknown;
 }) {
+  const memo = normalizePickupMemo(memoValue);
   const menuSiteId = normalizeId(menuSiteIdValue);
   const queueNumber = normalizeNumber(queueNumberValue);
   assertRuntime(menuSiteId);
@@ -323,6 +343,7 @@ export async function createManualPickupQueueEntry({
       business_date: getKstBusinessDate(),
       queue_number: queueNumber,
       source: "manual",
+      ...(memo ? { memo } : {}),
       created_by: context.actorUserId,
       updated_by: context.actorUserId,
     })

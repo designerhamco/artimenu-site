@@ -94,3 +94,43 @@ export async function autoSendReadyAlimtalk({ menuSiteId, orderIds, actorUserId 
     await markPickupOrdersCalled({ menuSiteId, orderIds: called, actorUserId });
   }
 }
+
+export type AlimtalkSentLog = {
+  total: number; failed: number;
+  rows: Array<{ id: string; at: string; table: string; orderNumber: number | null; status: "sent" | "failed" | "pending" }>;
+};
+
+/**
+ * 오늘 보낸 알림톡 (OpsSubC2 08-2): today's (KST) 조리 완료 알림톡 attempts of this menu, newest first, with the table and
+ * order number. Read only, from the existing attempts table; the failure reason is not stored, so a failed row says only 실패.
+ * Any read error gives null and the card is left out.
+ */
+export async function loadTodayAlimtalkLog(menuSiteIdInput: string): Promise<AlimtalkSentLog | null> {
+  try {
+    const menuSiteId = normalizeOrderManagementId(menuSiteIdInput);
+    const db = createAdminClient();
+    const kst = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+    const since = new Date(`${kst}T00:00:00+09:00`).toISOString();
+    const attempts = await db.from("menu_order_alimtalk_attempts").select("id, order_id, status, created_at")
+      .eq("menu_site_id", menuSiteId).gte("created_at", since).order("created_at", { ascending: false }).limit(200);
+    if (attempts.error) return null;
+    const all = (attempts.data ?? []) as Array<{ id: string; order_id: string; status: string; created_at: string }>;
+    const shown = all.slice(0, 20);
+    const orderIds = [...new Set(shown.map(row => row.order_id))];
+    const orders = orderIds.length ? await db.from("menu_customer_orders").select("id, order_number, menu_table_id").eq("menu_site_id", menuSiteId).in("id", orderIds) : null;
+    const orderRows = (orders?.data ?? []) as Array<{ id: string; order_number: number; menu_table_id: string }>;
+    const tableIds = [...new Set(orderRows.map(row => row.menu_table_id))];
+    const tables = tableIds.length ? await db.from("menu_tables").select("id, label, point_kind").eq("menu_site_id", menuSiteId).in("id", tableIds) : null;
+    const labels = new Map(((tables?.data ?? []) as Array<{ id: string; label: string; point_kind: string }>)
+      .map(row => [row.id, row.point_kind === "kiosk" && !row.label.startsWith("키오스크") ? `키오스크 · ${row.label}` : row.label]));
+    const byOrder = new Map(orderRows.map(row => [row.id, row]));
+    return {
+      total: all.length, failed: all.filter(row => row.status === "failed").length,
+      rows: shown.map(row => {
+        const order = byOrder.get(row.order_id);
+        return { id: row.id, at: row.created_at, table: order ? labels.get(order.menu_table_id) ?? "테이블" : "주문",
+          orderNumber: order ? Number(order.order_number) : null, status: row.status === "sent" || row.status === "failed" ? row.status : "pending" };
+      }),
+    };
+  } catch { return null; }
+}

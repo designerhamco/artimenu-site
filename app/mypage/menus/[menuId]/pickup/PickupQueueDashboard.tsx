@@ -215,6 +215,10 @@ function ManualRegister({ menuSiteId, pickupOrders }: { menuSiteId: string; pick
             <span>번호</span>
             <input ref={inputRef} name="queueNumber" type="number" inputMode="numeric" min={1} max={9999} required className="am-input" />
           </label>
+          <label className="am-ops-preg-field">
+            <span>메모 <small>(선택)</small></span>
+            <input name="memo" type="text" maxLength={20} placeholder="예: 배달앱" autoComplete="off" className="am-input" />
+          </label>
           {state.status === "error" && state.message ? <AmNotice tone="error" role="alert">{state.message}</AmNotice> : null}
           <button type="submit" disabled={pending} className={amButtonClass({ variant: "primary" })}>
             {pending ? "등록 중" : pickupOrders ? "‘준비됐어요’에 올리기" : "‘준비 중’에 올리기"}
@@ -252,7 +256,7 @@ function QueueEntryRow({ menuSiteId, entry, now, autoCompleteMinutes }: {
       <input type="hidden" name="entryId" value={entry.id} />
       <b className="am-ops-prd-num">{entry.queueNumber}</b>
       <span className="am-ops-prd-w">
-        {manual ? <span className="am-ops-prd-ext" data-first>직접 등록</span> : entry.tableLabel ?? `${entry.queueNumber}번 주문`}
+        {manual ? <><span className="am-ops-prd-ext" data-first>직접 등록</span>{entry.memo ? <span className="am-ops-prd-memo">{entry.memo}</span> : null}</> : entry.tableLabel ?? `${entry.queueNumber}번 주문`}
         {longWait ? <span className="am-ops-late-chip" role="status"><Clock aria-hidden="true" />{wait}분째 기다리는 중</span> : null}
         {!called && entry.alimtalkBlocked ? <span className="am-ops-late-chip" role="status">못 보냄 · 잔액 부족</span> : null}
         <small>{meta.filter(Boolean).join(" · ")}</small>

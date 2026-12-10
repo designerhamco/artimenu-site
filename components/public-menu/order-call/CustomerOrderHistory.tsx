@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   canCustomerCancelOrder, CUSTOMER_ORDER_STATUS_LABELS, CUSTOMER_ORDER_STEPS,
   getCustomerPaymentLabel, type CustomerOrderSnapshot,
+  CUSTOMER_CANCEL_MESSAGES,
 } from "@/lib/customer-order-history";
 import styles from "./PostpayOrderCartDrawer.module.css";
 import ui from "./MenuInteractionUI.module.css";
@@ -63,7 +64,7 @@ export default function CustomerOrderHistory({ orders, onCancel, onExamples, pre
           <span>{money(line.unitPrice * line.quantity)}</span>
         </li>)}</ul>
         <div className={styles.historyTotal}><span>{t("주문 금액")}</span><strong>{money(order.totalAmount)}</strong></div>
-        {order.status === "cancelled" ? <p className={styles.historyHint}>{t("주문이 취소되었습니다.")}</p>
+        {order.status === "cancelled" ? <p className={styles.historyHint}>{t(order.cancelCode ? CUSTOMER_CANCEL_MESSAGES[order.cancelCode] : "주문이 취소되었습니다.")}</p>
           : cancellable ? confirmId === order.id ? <div className={styles.cancelConfirm}>
             <p role="status">{t("이 주문 전체를 취소할까요?")}</p>
             <button type="button" disabled={Boolean(pendingId) || Boolean(error)} className={`${ui.secondary} px-4 py-2 text-sm`} onClick={() => setConfirmId(null)}>{t("돌아가기")}</button>

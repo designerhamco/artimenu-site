@@ -39,6 +39,7 @@ export async function createPickupQueueAction(
     await createManualPickupQueueEntry({
       menuSiteId,
       queueNumber: formString(formData, "queueNumber"),
+      memo: formString(formData, "memo"),
     });
     revalidatePath(`/mypage/menus/${menuSiteId}/pickup`);
     return { status: "success", message: "번호를 등록했어요." };
