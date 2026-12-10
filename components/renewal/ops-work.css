@@ -121,6 +121,9 @@
 .am-ops-dorder-time { margin: 0; font-size: var(--ds-fs-13); color: var(--ds-ink-3); font-variant-numeric: tabular-nums; }
 .am-ops-ditems { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: var(--ds-fs-14); }
 .am-ops-ditem-line { display: flex; justify-content: space-between; gap: var(--ds-sp-2); }
+.am-ops-ditem-amount { display: inline-flex; flex: none; align-items: center; gap: 2px; }
+.am-ops-ditem-amount .am-ops-iconbtn[data-size="xs"] { width: 24px; height: 24px; margin-block: -4px; }
+.am-ops-ditem-amount .am-ops-iconbtn[data-size="xs"] > svg { width: 14px; height: 14px; }
 .am-ops-ditem-line > span:first-child { display: inline-flex; align-items: center; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
 .am-ops-ditem-line > span:last-child { flex: none; font-variant-numeric: tabular-nums; }
 .am-ops-ditem-note { margin: 2px 0 0; font-size: var(--ds-fs-12); color: var(--ds-ink-3); overflow-wrap: anywhere; }

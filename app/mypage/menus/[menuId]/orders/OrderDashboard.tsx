@@ -8,6 +8,7 @@ import type { ManualOrderActions } from "@/lib/manual-order";
 import OrderTableWorkspace from "./OrderTableWorkspace";
 import OrderHistoryFilters from "@/components/mypage/OrderHistoryFilters";
 import {orderHistoryHref,isCurrentOrder} from "@/lib/order-history-query";
+import { canRefundPaidOrder } from "@/lib/order-management";
 import { useActionState, useEffect, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ContentPanel } from "@/app/components/ui/content-panel";
@@ -60,7 +61,10 @@ export default function OrderDashboard({
   floorPlan, view, onHistoryFilterApply, autoRefresh = true,
   recordSources, arrivalGroups, historyPath, receptionControl, manualOrderActions, moveAction, settlementAction, settlementGroups = [], mutationAction = mutateOrderAction,
   acceptReminderMinutes = 0,
+  askNotifications = false,
 }: {
+  /** 사장님 · 매니저: ask once (in-app card first) for notifications in other windows. */
+  askNotifications?: boolean;
   /** 접수 안 된 주문 다시 알리기 (minutes, 0 = 끔); only passed while 자동 접수 is off. */
   acceptReminderMinutes?: number;
   manualOrderActions?: ManualOrderActions;
@@ -241,6 +245,37 @@ export default function OrderDashboard({
             </div>
           </form>
         ) : null}
+        {recordPermissions?.canCancelUnpaid && recordPermissions.canMarkManualPayment && canRefundPaidOrder(order.status, order.paymentStatus) ? (
+          <form
+            action={action}
+            className="site-stack-block site-content-divider"
+          >
+            <input type="hidden" name="menuSiteId" value={recordMenuSiteId} />
+            <input type="hidden" name="orderId" value={order.id} />
+            <label className="site-field-stack">
+              <span className="type-label">환불 후 주문 취소</span>
+              <textarea
+                name="reason"
+                required
+                maxLength={500}
+                rows={2}
+                placeholder="환불 사유"
+                className="site-field w-full resize-none"
+              />
+            </label>
+            <p className="type-body-sm site-copy-muted">앱에서는 환불로 기록만 해요. 결제한 {formatAmount(order.totalAmount)}은 매장에서 직접 돌려주세요.</p>
+            <div className="site-action-row">
+              <button
+                name="intent"
+                value="refund"
+                disabled={pending}
+                className="site-button site-button-outline-danger"
+              >
+                환불하고 취소
+              </button>
+            </div>
+          </form>
+        ) : null}
       </ContentPanel>
     );
   }
@@ -321,6 +356,7 @@ export default function OrderDashboard({
             .filter(order => isCurrentOrder(order))
             .map((order) => order.id)}
           onBackgroundPollingChange={setBackgroundPollingEnabled}
+          askNotifications={askNotifications}
         /> : null}
         {!history && autoRefresh && acceptReminderMinutes ? <OrderAcceptReminder menuSiteId={menuSiteId} minutes={acceptReminderMinutes}
           waitingSince={orders.filter(order => order.acceptStage === "waiting").map(order => order.createdAt)} /> : null}

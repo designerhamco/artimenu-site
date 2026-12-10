@@ -68,6 +68,19 @@ export function canCancelUnpaidOrder(status: unknown, paymentStatus: unknown) {
     && paymentStatus === "unpaid";
 }
 
+/** 결제 완료로 기록한(카운터 결제) 주문은 환불로 기록하고 취소할 수 있다. 돈은 매장에서 직접 돌려준다. */
+export function canRefundPaidOrder(status: unknown, paymentStatus: unknown) {
+  return isOrderStatus(status) && status !== "cancelled" && paymentStatus === "manual_paid";
+}
+
+/** 주문에서 메뉴 하나 빼기: before cooking, unpaid, not combined, and never the last line. */
+export function canRemoveOrderItem(order: { status: unknown; paymentStatus: unknown; settlementGroupId?: string | null; items: readonly unknown[] }) {
+  return (order.status === "received" || order.status === "accepted")
+    && order.paymentStatus === "unpaid"
+    && !order.settlementGroupId
+    && order.items.length > 1;
+}
+
 export function canMarkManualPayment(status: unknown, paymentStatus: unknown) {
   return isOrderStatus(status) && status !== "cancelled" && paymentStatus === "unpaid";
 }
