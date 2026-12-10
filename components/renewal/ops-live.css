@@ -545,6 +545,73 @@ p.am-ops-important span { color: var(--ds-ink-3); }
   .am-ops-readygrid > .am-ops-atk-wrap { display: contents; }
   .am-ops-readygrid > .am-ops-atk-wrap > .am-ops-card { grid-column: 1; }
   .am-ops-readygrid > .am-ops-atk-wrap > .am-ops-chat { grid-column: 2; grid-row: 1 / span 2; }
+}
+/* 휴대폰 · 주방 (OpsSubC2 09): the three stages are one black box, the chosen stage white. */
+.am.am-ops-shell .am-ops-kstages { display: flex; width: 100%; padding: 3px; border: 0; border-radius: 10px; background: #000; }
+.am.am-ops-shell .am-ops-kstages > button { flex: 1 1 0; min-width: 0; height: 38px; border: 0; border-radius: 8px; background: none; color: #bdbdbd; font-size: 13px; font-weight: 600; }
+.am.am-ops-shell .am-ops-kstages > button[aria-pressed="true"] { background: #fff; color: #000; font-weight: 700; }
+
+/* 주방 ⋯ 메뉴와 취소 팝업 (OpsSubC3 11 · 11-2, measured 2026-12-10). */
+.am-ops-kmenu[data-slot="dropdown-menu-content"] { width: 240px; padding: 6px; border: 1px solid #dcdcdc; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
+.am-ops-kmenu [data-slot="dropdown-menu-item"] { display: flex; align-items: center; gap: 10px; height: 42px; min-height: 42px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: #333; }
+.am-ops-kmenu [data-slot="dropdown-menu-item"][data-variant="destructive"] { color: #c81e1e; }
+.am-ops-kmenu [data-slot="dropdown-menu-item"] svg { width: 18px; height: 18px; flex: none; }
+.am-ops-kmenu-hint { margin: 0; padding: 4px 12px 8px; font-size: 12px; line-height: 1.5; color: #6b6b6b; }
+.am .am-ops-kcancel { display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px; padding: 0; border: 0; }
+.am .am-ops-kcancel-row { display: flex; align-items: center; gap: 10px; min-height: 0; padding: 12px 14px; border: 1px solid #dcdcdc; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.am .am-ops-kcancel-row[data-on] { padding: 11px 13px; border: 2px solid #000; }
+.am .am-ops-kcancel-row input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #000; }
+.am .am-ops-kcancel-note { display: grid; gap: 2px; margin: 0; padding: 12px 14px; border-radius: 10px; background: #f7f7f7; font-size: 14px; line-height: 1.6; }
+.am .am-ops-kcancel-note > b { font-weight: 400; color: #000; }
+.am .am-ops-kcancel-note > span { font-size: 13px; color: #6b6b6b; }
+
+/* 알림톡 충전금 띠 (OpsSubC3 12 · 12-3, measured 2026-12-10). */
+.am .am-ops-atk-balance { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; background: #fff1eb; color: #c23600; font-size: 14px; font-weight: 600; }
+.am .am-ops-atk-balance[data-tone="error"] { background: #fdeeee; color: #c81e1e; }
+.am .am-ops-atk-balance > svg { flex: none; width: 18px; height: 18px; }
+.am .am-ops-atk-balance > span { flex: 1; min-width: 0; }
+.am .am-ops-atk-charge { flex: none; display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; color: #000; font-size: 13px; font-weight: 700; text-decoration: none; }
+.am .am-ops-atk-balance[data-tone="error"] > .am-ops-atk-charge { border-color: #000; background: #000; color: #fff; }
+
+/* 주문 받기 (OpsSubC4 13, measured 2026-12-10): the table select sits in the title row, bordered menu buttons,
+   cart lines with the price above the − n +, and a gray foot holding 결제 방식 · 합계 · the order button. */
+.am.am-dialog[data-size="pos"] > .am-dialog-head { min-height: 64px; align-items: center; padding: 0 20px 0 24px; border-bottom: 1px solid #efefef; }
+.am.am-dialog[data-size="pos"] .am-dialog-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.am.am-dialog[data-size="pos"] .am-dialog-title { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.am.am-dialog[data-size="pos"] .am-dialog-subtitle { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; font-size: 13px; font-weight: 600; color: #6b6b6b; }
+.am .am-pos-tsel { height: 40px; min-width: 120px; padding: 0 34px 0 12px; border: 1px solid #dcdcdc; border-radius: 10px; appearance: none; background: #fff url("/icons/site-chevron-down.svg") no-repeat right 10px center / 16px; color: #000; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.am .am-pos-tsel:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.am .am-pos { grid-template-columns: minmax(0, 1fr) 380px; border-top: 0; }
+.am .am-pos-menu { gap: 0; padding: 0; }
+.am .am-pos-cats { flex: none; padding: 14px 20px 10px; }
+.am .am-pos-search { flex: none; margin: 0 20px 12px; }
+.am .am-pos-search .am-input { height: 40px; border-radius: 10px; font-size: 14px; }
+.am .am-pos-grid-wrap { padding: 0 20px 20px; }
+.am .am-pos-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; }
+.am .am-pos-item { height: 92px; min-height: 92px; padding: 12px; border: 1px solid #dcdcdc; }
+.am .am-pos-item[data-active] { padding: 11px; border: 2px solid #000; }
+.am .am-pos-item > b { font-size: 15px; font-weight: 700; }
+.am .am-pos-item > span { font-size: 13px; font-weight: 600; color: #6b6b6b; }
+.am .am-pos-item > i { top: 10px; right: 10px; min-width: 22px; height: 22px; }
+.am .am-pos-sheet { right: 20px; bottom: 20px; left: 20px; border: 1px solid #dcdcdc; }
+.am .am-pos-cart { gap: 0; padding: 0; border-left: 1px solid #efefef; overflow: hidden; }
+.am .am-pos-cart-scroll { display: flex; flex: 1; flex-direction: column; gap: 14px; min-height: 0; padding: 16px 20px; overflow-y: auto; }
+.am .am-pos-cart-head { font-size: 14px; }
+.am .am-pos-lines > li { gap: 4px 10px; }
+.am .am-pos-lines > li > div { grid-row: 1 / span 2; align-self: start; }
+.am .am-pos-lines > li > strong { grid-row: 1; font-size: 15px; font-weight: 700; }
+.am .am-pos-lines > li > .am-pos-stepper { grid-row: 2; justify-self: end; gap: 0; border: 1px solid #dcdcdc; border-radius: 8px; }
+.am .am-pos-lines > li > .am-pos-stepper > button { width: 30px; height: 30px; border: 0; border-radius: 7px; }
+.am .am-pos-lines > li > .am-pos-stepper > output { min-width: 26px; font-size: 14px; font-weight: 700; }
+.am .am-pos-foot { display: flex; flex: none; flex-direction: column; gap: 12px; padding: 14px 20px 18px; border-top: 1px solid #efefef; background: #f7f7f7; }
+.am .am-pos-pay { display: flex; gap: 0; padding: 3px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; }
+.am .am-pos-pay > button { flex: 1 1 0; min-height: 38px; border: 0; border-radius: 8px; background: none; font-size: 13px; font-weight: 700; }
+.am .am-pos-pay > button[aria-checked="true"] { background: #000; color: #fff; }
+.am .am-pos-total { margin: 0; padding: 0; border: 0; }
+.am .am-pos-total > span { font-size: 14px; font-weight: 600; color: #6b6b6b; }
+.am .am-pos-total > strong { font-size: 24px; font-weight: 700; }
+.am .am-pos-foot > [data-pos-submit] { width: 100%; height: 52px; min-height: 52px; font-size: 16px; }
+@media (max-width: 1023px) { .am .am-pos { grid-template-columns: 1fr; } .am .am-pos-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } .am .am-pos-cart { border-left: 0; overflow: visible; } .am .am-pos-cart-scroll { overflow: visible; } }
 
 /* 대기번호 직접 입력 안내 — ①·② 매장 (2026-12-10 시안 06) */
 .am-ops-manualnote { display: flex; align-items: flex-start; gap: 16px; padding: 24px 28px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 2px var(--ds-accent, #ff4600); }

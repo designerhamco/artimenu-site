@@ -225,26 +225,23 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
   const shownSoldOut = shown.flatMap(group => group.soldOut ?? []);
 
   return <AmDialog open onOpenChange={open => { if (!open && !pending) close(); }} title="주문 받기" size="pos" surface="ops" busy={pending} onCloseAutoFocus={onCloseAutoFocus}
-    subtitle="접수 없이 바로 주방 ‘조리 전’에 들어가요">
+    subtitle={<>
+      <select className="am-pos-tsel" aria-label="주문을 넣을 테이블" value={pointId} disabled={pending} onChange={event => { setPointId(event.target.value); setError(""); }}>
+        {!pointId ? <option value="">테이블 고르기</option> : null}
+        {points.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.label}</option>)}
+      </select>
+      <span>접수 없이 바로 주방 ‘조리 전’에 들어가요</span>
+    </>}>
     <div className="am-pos" data-manual-order aria-busy={pending}>
       <section className="am-pos-menu" aria-label="메뉴 고르기">
-        <div className="am-pos-top">
-          <label className="am-pos-table">
-            <span>테이블</span>
-            <select className="am-select" value={pointId} disabled={pending} onChange={event => { setPointId(event.target.value); setError(""); }}>
-              {!pointId ? <option value="">테이블 고르기</option> : null}
-              {points.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.label}</option>)}
-            </select>
-          </label>
-          <label className="am-pos-search">
-            <Search aria-hidden="true" />
-            <span className="sr-only">메뉴 이름으로 찾기</span>
-            <input type="search" className="am-input" placeholder="메뉴 이름" value={query} onChange={event => setQuery(event.target.value)} />
-          </label>
-        </div>
         {catalog && catalog.length > 1 && !needle ? <div className="am-pos-cats" role="group" aria-label="카테고리">
           {catalog.map(group => <button key={group.id} type="button" aria-pressed={group.id === category} onClick={() => { setCategory(group.id); setActiveItem(undefined); }}>{group.name}</button>)}
         </div> : null}
+        <label className="am-pos-search">
+          <Search aria-hidden="true" />
+          <span className="sr-only">메뉴 이름으로 찾기</span>
+          <input type="search" className="am-input" placeholder="메뉴 이름" value={query} onChange={event => setQuery(event.target.value)} />
+        </label>
         <div className="am-pos-grid-wrap">
           {catalog === undefined && !error ? <p className="am-ops-muted" role="status">메뉴를 불러오는 중이에요.</p> : null}
           {catalog?.length === 0 ? <p className="am-ops-muted" role="status">지금 주문할 수 있는 메뉴가 없어요.</p> : null}
@@ -269,6 +266,7 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
       </section>
 
       <section className="am-pos-cart" aria-label="담긴 메뉴">
+        <div className="am-pos-cart-scroll">
         <div className="am-pos-cart-head"><b>담긴 메뉴</b><span className="am-ops-muted">{lines.length}개 · {units}개</span></div>
         <ul className="am-pos-lines">
           {!lines.length ? <li className="am-pos-empty am-ops-muted">메뉴를 누르면 여기에 담겨요</li> : null}
@@ -295,6 +293,8 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
             {phoneError || "번호를 남기면 ‘조리 완료’ 알림톡을 보낼 수 있어요."}
           </small>
         </label>
+        </div>
+        <div className="am-pos-foot">
         <div className="am-pos-pay" role="radiogroup" aria-label="결제 방식">
           {([["later", "나중에 결제"], ...(canPayNow ? [["manual_cash", "지금 받음 · 현금"], ["manual_card", "지금 받음 · 카드"]] as const : [])] as Array<[Pay, string]>).map(([value, label]) =>
             <button key={value} type="button" role="radio" aria-checked={pay === value} disabled={pending} onClick={() => setPay(value)}>{label}</button>)}
@@ -305,6 +305,7 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
         <button type="button" className={amButtonClass({ variant: "primary" })} data-pos-submit disabled={!lines.length || pending || catalogStale || !point} onClick={submit}>
           {pending ? "주문 넣는 중…" : point ? `${point.label}에 주문 넣기` : "테이블을 골라 주세요"}
         </button>
+        </div>
       </section>
     </div>
   </AmDialog>;

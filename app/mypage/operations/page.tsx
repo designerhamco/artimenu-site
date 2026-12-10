@@ -231,8 +231,8 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   // 알림톡 잔액 (renewal C step 4-4): red when nothing can be sent, the accent when the 잔액 알림 is reached.
   const balanceMessage = alimtalkBalanceMessage(alimtalkStatus);
   if (balanceMessage) todos.push({ key: "alimtalk", tone: balanceMessage.tone === "error" ? "danger" : "accent",
-    title: balanceMessage.tone === "error" ? "알림톡 잔액이 없어요" : `알림톡 ${alimtalkStatus?.balance?.remaining.toLocaleString("ko-KR")}건 남았어요`,
-    detail: balanceMessage.tone === "error" ? (alimtalkStatus?.auto ? "조리 완료 알림톡을 못 보내고 있어요" : "조리 완료 알림톡을 보낼 수 없어요") : "미리 충전해 두세요",
+    title: balanceMessage.tone === "error" ? "알림톡이 멈췄어요" : `알림톡 ${alimtalkStatus?.balance?.remaining.toLocaleString("ko-KR")}건 남았어요`,
+    detail: balanceMessage.tone === "error" ? (alimtalkStatus?.auto ? "충전금이 없어요 · 대기판으로 부르는 중" : "충전금이 없어 알림톡을 보낼 수 없어요") : "미리 충전해 두세요",
     action: selectedSite.isOwner ? { href: `${menuBase}/orders/settings?tab=ready`, label: "충전하기" } : undefined });
   if (waitingOrders.length) todos.push({ key: "waiting", tone: "accent", title: `접수 기다리는 주문 ${waitingOrders.length}건`,
     detail: `${labels(waitingOrders)} · 가장 오래된 것 ${minutesSince(waitingOrders[0].createdAt)}분`, action: { href: `${menuBase}/orders`, label: "접수하러", primary: true } });

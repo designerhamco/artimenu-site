@@ -463,3 +463,39 @@
 .am-ops-otable[data-history] .am-ops-handler { font-size: 14px; font-weight: var(--ds-fw-bold); color: #000; }
 .am-ops-otable[data-history] .am-ops-handler > .site-profile-avatar { width: 22px; height: 22px; }
 .am-ops-page > .am-ops-hpanel + .am-ops-pager { border-top: 0; }
+
+/* 주문 이력 필터 줄 (OpsSubC 02-2, measured 2026-12-10): 36px pill choices, the search box on the right. */
+.am-ops-hbar { min-width: 0; }
+.am.am-ops-shell .am-ops-hbar .am-ops-hfilter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.am.am-ops-shell .am-ops-fsel { height: 36px; min-height: 36px; padding: 0 12px; border: 1px solid #dcdcdc; border-radius: 999px; background: #fff; font: inherit; font-size: 13px; font-weight: 600; color: #000; cursor: pointer; }
+.am.am-ops-shell select.am-ops-fsel { padding-right: 30px; appearance: none; background: #fff url("/icons/site-chevron-down.svg") no-repeat right 10px center / 14px; }
+.am.am-ops-shell .am-ops-fsel[data-on] { border-color: #000; }
+.am.am-ops-shell button.am-ops-fsel[data-on] { background: #000; color: #fff; }
+.am.am-ops-shell .am-ops-fsel:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.am.am-ops-shell .am-ops-fsel:disabled { opacity: .5; cursor: not-allowed; }
+.am-ops-hsearch { display: flex; align-items: center; gap: 8px; width: 260px; max-width: 100%; height: 40px; padding: 0 12px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; color: #8c8c8c; }
+.am-ops-hsearch > svg { flex: none; width: 16px; height: 16px; }
+.am.am-ops-shell .am-ops-hsearch > input { flex: 1; min-width: 0; height: 100%; min-height: 0; padding: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 14px; color: #000; }
+.am-ops-hsearch:focus-within { border-color: #000; }
+@media (max-width: 639px) { .am-ops-hsearch { width: 100%; } .am-ops-hbar .am-ops-bar-spacer { display: none; } }
+/* 휴대폰 · 주문 (OpsSubC2 09): a card list by itself — no 배치도 | 리스트 or 자세히 | 간단히 switch, stage chips and
+   rooms on one sideways-scrolling row each, cards only as tall as their content. */
+@media (max-width: 639px) {
+  .am.am-ops-shell .am-ops-titlebar-slot .am-ops-view, .am.am-ops-shell .am-ops-rooms > .am-ops-view { display: none; }
+  .am.am-ops-shell .am-ops-stagebar { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .am.am-ops-shell .am-ops-stagebar > * { flex: none; }
+  .am.am-ops-shell .am-ops-rooms { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .am.am-ops-shell .am-ops-roomlist { flex: none; width: auto; }
+  .am.am-ops-shell .am-ops-orderbody section[data-order-table-workspace] .am-ops-floor { padding: 0; background: none; }
+  .am.am-ops-shell [data-order-table-workspace] .site-floor-viewport-frame, .am.am-ops-shell [data-order-table-workspace] .site-floor-viewport { padding: 0; }
+  .am.am-ops-shell [data-order-table-workspace] .site-floor-canvas[data-mobile-cards] { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 10px; padding: 0; }
+  .am.am-ops-shell [data-order-table-workspace] .site-floor-canvas[data-mobile-cards] { aspect-ratio: auto !important; height: auto; }
+  .am.am-ops-shell [data-order-table-workspace] .site-floor-canvas[data-mobile-cards] > .site-floor-object { position: relative; inset: auto !important; width: auto !important; height: auto !important; min-height: 0; }
+  .am.am-ops-shell [data-order-table-workspace] .site-floor-canvas[data-mobile-cards] .site-order-table-card-select { height: auto; min-height: 0; padding-bottom: 14px; }
+  .am.am-ops-shell [data-order-table-workspace] .site-floor-canvas[data-mobile-cards] [data-order-empty] { display: none; }
+}
+/* 휴대폰 · 주문 (OpsSubC2 09): "+ 주문 받기" is one full-width black button fixed at the bottom. */
+@media (max-width: 639px) {
+  .am.am-ops-shell .am-ops-titlebar-slot [data-pos-open] { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; z-index: 30; justify-content: center; height: 48px; border-radius: 12px; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
+  .am.am-ops-shell [data-order-table-workspace] { padding-bottom: 72px; }
+}
