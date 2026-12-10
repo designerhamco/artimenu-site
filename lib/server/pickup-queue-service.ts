@@ -102,10 +102,13 @@ export type PickupQueueEntry = {
   cancelledAt: string | null;
   /** 자동 픽업 완료 (renewal C step 4-3): completed by the wait setting, not by a person. */
   autoCompleted: boolean;
+  /** Where the order came from (table or kiosk label) and the last four digits of the phone it left, for the board card. */
+  tableLabel: string | null;
+  phoneTail: string | null;
 };
 
 /** An order of a 픽업 store still in the kitchen (만드는 중); it joins the queue at 조리 완료. */
-export type PickupCookingOrder = { id: string; orderNumber: number; status: string; createdAt: string };
+export type PickupCookingOrder = { id: string; orderNumber: number; status: string; createdAt: string; tableLabel: string | null };
 
 export type PickupQueueDashboardData = {
   menuSite: { id: string; name: string; slug: string };
@@ -258,6 +261,8 @@ function toEntry(row: PickupQueueRow, canAlimtalk = false, alimtalkBlocked = fal
     completedAt: row.completed_at,
     cancelledAt: row.cancelled_at,
     autoCompleted: row.auto_completed === true,
+    tableLabel: null,
+    phoneTail: null,
   };
 }
 
@@ -278,18 +283,24 @@ export async function listPickupQueueDashboard(menuSiteIdValue: unknown): Promis
     .limit(200);
   if (result.error) failRead(result.error);
   const rows = result.data ?? [];
-  const [phones, alimtalk] = await Promise.all([
+  const [phones, alimtalk, cookingRows] = await Promise.all([
     loadOrderPhones(menuSiteId, rows.flatMap((row) => row.status === "waiting" && row.order_id ? [row.order_id] : [])),
     loadOrderAlimtalkStatus(menuSiteId),
+    pickupOrders ? loadCookingOrders(menuSiteId, businessDate) : Promise.resolve([]),
+  ]);
+  const labels = await loadOrderLabels(menuSiteId, [
+    ...rows.flatMap((row) => row.order_id && (row.status === "waiting" || row.status === "ready") ? [row.order_id] : []),
+    ...cookingRows.map((order) => order.id),
   ]);
   const blocked = alimtalk.connected && alimtalk.balance?.insufficient === true;
   return {
     menuSite, businessDate, pickupOrders, autoCompleteMinutes, canEditSettings: access.isOwner, alimtalk,
     entries: rows.map((row) => {
       const hasPhone = Boolean(row.order_id && phones.has(row.order_id));
-      return toEntry(row, hasPhone && alimtalk.connected && !blocked, hasPhone && blocked && alimtalk.auto);
+      const label = row.order_id ? labels.get(row.order_id) : undefined;
+      return { ...toEntry(row, hasPhone && alimtalk.connected && !blocked, hasPhone && blocked && alimtalk.auto), tableLabel: label?.tableLabel ?? null, phoneTail: label?.phoneTail ?? null };
     }),
-    cooking: pickupOrders ? await loadCookingOrders(menuSiteId, businessDate) : [],
+    cooking: cookingRows.map((order) => ({ ...order, tableLabel: labels.get(order.id)?.tableLabel ?? null })),
   };
 }
 
@@ -435,6 +446,35 @@ async function loadOrderPhones(menuSiteId: string, orderIds: string[]) {
   return withPhone;
 }
 
+/** Table/kiosk label and phone tail of the board's orders (best effort: a failed read only drops the extra line). */
+async function loadOrderLabels(menuSiteId: string, orderIds: string[]) {
+  const labels = new Map<string, { tableLabel: string | null; phoneTail: string | null }>();
+  const ids = [...new Set(orderIds)].slice(0, 300);
+  if (ids.length === 0) return labels;
+  const admin = createAdminClient();
+  const orders = await admin.from("menu_customer_orders").select("id, menu_table_id, service_table_id, notification_phone")
+    .eq("menu_site_id", menuSiteId).in("id", ids);
+  if (orders.error) {
+    console.warn("[pickup-queue] order labels unavailable", { code: orders.error.code });
+    return labels;
+  }
+  const tableIds = [...new Set((orders.data ?? []).flatMap((row) => { const id = row.service_table_id ?? row.menu_table_id; return id ? [id] : []; }))];
+  const tables = new Map<string, string>();
+  if (tableIds.length) {
+    const result = await admin.from("menu_tables").select("id, label, point_kind").eq("menu_site_id", menuSiteId).in("id", tableIds);
+    if (result.error) console.warn("[pickup-queue] table labels unavailable", { code: result.error.code });
+    for (const point of result.data ?? []) {
+      tables.set(point.id, point.point_kind === "kiosk" && !point.label.startsWith("키오스크") ? `키오스크 · ${point.label}` : point.label);
+    }
+  }
+  for (const row of orders.data ?? []) {
+    const tableId = row.service_table_id ?? row.menu_table_id;
+    const digits = typeof row.notification_phone === "string" ? row.notification_phone.replace(/\D/g, "") : "";
+    labels.set(row.id, { tableLabel: tableId ? tables.get(tableId) ?? null : null, phoneTail: digits.length >= 8 ? digits.slice(-4) : null });
+  }
+  return labels;
+}
+
 async function loadCookingOrders(menuSiteId: string, businessDate: string): Promise<PickupCookingOrder[]> {
   // Orders placed since the start of today (KST) that the kitchen has not finished yet.
   const since = new Date(`${businessDate}T00:00:00+09:00`).toISOString();
@@ -449,7 +489,7 @@ async function loadCookingOrders(menuSiteId: string, businessDate: string): Prom
     console.warn("[pickup-queue] cooking orders unavailable", { code: error.code });
     return [];
   }
-  return (data ?? []).map((row) => ({ id: row.id, orderNumber: Number(row.order_number), status: row.status, createdAt: row.created_at }));
+  return (data ?? []).map((row) => ({ id: row.id, orderNumber: Number(row.order_number), status: row.status, createdAt: row.created_at, tableLabel: null }));
 }
 
 /**
