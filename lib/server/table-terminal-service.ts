@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { accessAllowsTierFeature } from "@/lib/service-tiers";
 import { requireMenuSitePermission, requireMenuSiteWriteAccess, getMenuSiteAccessStateForMenuSite } from "@/lib/server/menu-site-access-service";
 import { isTableManagementRuntimeEnabledForSite } from "@/lib/table-management-runtime";
 import { normalizeMenuTableId } from "@/lib/menu-table-management";
@@ -36,7 +37,7 @@ export async function getTableTerminalMenuPath(menuSiteIdValue: string, tableIdV
     getMenuSiteAccessStateForMenuSite({ menuSiteId }),
     createAdminClient().from("menu_sites").select("slug,status").eq("id", menuSiteId).maybeSingle(),
   ]);
-  if (!access?.canUseWriteActions || !access.canViewPublic || access.planType !== "business_basic" || siteResult.error || siteResult.data?.status !== "published" || !siteResult.data.slug) {
+  if (!access?.canUseWriteActions || !access.canViewPublic || !accessAllowsTierFeature(access, "tables") || siteResult.error || siteResult.data?.status !== "published" || !siteResult.data.slug) {
     throw new TableTerminalConnectionError("메뉴판을 공개한 뒤 손님용 메뉴판을 열어 주세요.");
   }
   return getPublicMenuPath(siteResult.data.slug) + "?mode=terminal";
@@ -47,7 +48,7 @@ export async function registerTableTerminal(menuSiteIdValue: string, tableIdValu
   if (!isTableManagementRuntimeEnabledForSite(menuSiteId)) throw new Error("공용 단말 연결을 사용할 수 없습니다.");
   await requireMenuSiteWriteAccess(menuSiteId,"table.manage","menu_table_management");
   const access = await getMenuSiteAccessStateForMenuSite({menuSiteId});
-  if (!access?.canUseWriteActions || !access.canViewPublic || access.planType!=="business_basic") throw new Error("공개된 사업자 메뉴판에서 공용 단말을 연결해 주세요.");
+  if (!access?.canUseWriteActions || !access.canViewPublic || !accessAllowsTierFeature(access, "tables")) throw new Error("공개된 사업자 메뉴판에서 공용 단말을 연결해 주세요.");
   const db=createAdminClient();
   const [{data:table,error},{data:site}] = await Promise.all([
     db.from("menu_tables").select("id,status").eq("menu_site_id",menuSiteId).eq("id",tableId).eq("status","active").maybeSingle(),

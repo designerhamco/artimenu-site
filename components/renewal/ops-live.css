@@ -458,3 +458,27 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 /* 주방 열 머리 글자 (OpsSubC 04 .kc-h): 16px 이름, 14px 회색 건수 */
 .am-ops-shell .am-ops-kcol-name { font-size: 16px; font-weight: 700; }
 .am-ops-shell .am-ops-kcol-count, .am-ops-shell .am-ops-kcol-empty { font-size: 14px; }
+
+/* 대기번호 직접 입력 안내 — ①·② 매장 (2026-12-10 시안 06) */
+.am-ops-manualnote { display: flex; align-items: flex-start; gap: 16px; padding: 24px 28px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 2px var(--ds-accent, #ff4600); }
+.am-ops-manualnote-icon { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: #ffe8dd; color: #c23600; }
+.am-ops-manualnote-icon > svg { width: 24px; height: 24px; }
+.am-ops-manualnote-body { display: grid; flex: 1; justify-items: start; gap: 6px; min-width: 0; }
+.am-ops-manualnote-title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.35; }
+.am-ops-manualnote-body > p { margin: 0; font-size: 15px; line-height: 1.6; color: #333; }
+.am-ops-manualnote-body > .am-btn { margin-top: 10px; }
+.am-ops-manualnote-body > .am-ops-manualnote-staff { margin-top: 4px; font-size: 14px; color: var(--ds-ink-3); }
+.am-ops-manualnote-fold { display: inline-flex; flex: none; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: #4d4d4d; cursor: pointer; }
+.am-ops-manualnote-fold > svg { width: 16px; height: 16px; }
+.am-ops-manualnote[data-folded] { align-items: center; gap: 12px; padding: 10px 18px; border-radius: 14px; }
+.am-ops-manualnote[data-folded] .am-ops-manualnote-icon { width: 32px; height: 32px; border-radius: 9px; }
+.am-ops-manualnote[data-folded] .am-ops-manualnote-icon > svg { width: 18px; height: 18px; }
+.am-ops-manualnote[data-folded] > b { flex: none; font-size: 15px; }
+.am-ops-manualnote-line { flex: 1; min-width: 0; font-size: 14px; color: #4d4d4d; }
+@media (max-width: 639px) {
+  .am-ops-manualnote { padding: 18px; gap: 12px; }
+  .am-ops-manualnote-title { font-size: 17px; }
+  .am-ops-manualnote-body > .am-btn { width: 100%; }
+  .am-ops-manualnote[data-folded] { flex-wrap: wrap; }
+  .am-ops-manualnote-line { flex-basis: 100%; order: 3; }
+}

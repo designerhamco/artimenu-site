@@ -1,5 +1,6 @@
 import "server-only";
 import { readMenuOrderSettings } from "@/lib/menu-order-settings";
+import { accessAllowsTierFeature } from "@/lib/service-tiers";
 
 import { isCallRuntimeEnabledForSite } from "@/lib/call-runtime";
 import { normalizeCallId } from "@/lib/call-management";
@@ -66,7 +67,7 @@ function assertRuntimeAndSession(menuSiteId: string, tableSession: ResolvedTable
 
 async function assertPublicBusinessAccess(menuSiteId: string) {
   const accessState = await getMenuSiteAccessStateForMenuSite({ menuSiteId });
-  if (!accessState?.canViewPublic || accessState.planType !== "business_basic") {
+  if (!accessState?.canViewPublic || !accessAllowsTierFeature(accessState, "calls")) {
     throw new StaffCallSubmissionError();
   }
 

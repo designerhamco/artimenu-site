@@ -102,7 +102,7 @@ function normalizedId(value: unknown) {
 }
 
 async function assertDashboardEnabled(menuSiteId: string) {
-  if (!isCallRuntimeEnabledForSite(menuSiteId) || !await hasPaidTableOperationsAccess(menuSiteId)) {
+  if (!isCallRuntimeEnabledForSite(menuSiteId) || !await hasPaidTableOperationsAccess(menuSiteId, "calls")) {
     throw new CallManagementError(
       "DASHBOARD_UNAVAILABLE",
       "호출관리는 상품 및 운영 활성화 전까지 안전하게 잠겨 두었습니다.",

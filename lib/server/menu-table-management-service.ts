@@ -1,5 +1,6 @@
 import "server-only";
 import { readMenuOrderSettings } from "@/lib/menu-order-settings";
+import { accessAllowsTierFeature } from "@/lib/service-tiers";
 import { canPlaceFloorPoint, FLOOR_RECEPTION_LOCK, normalizeFloorDocument, gridFloorDocument } from "@/lib/menu-floor-plan";
 import { canRotateTableQr, QR_ROTATION_BLOCKED_MESSAGE } from "@/lib/qr-rotation-policy";
 import { parseOrderPointDeletionSummary } from "@/lib/order-point-deletion";
@@ -113,7 +114,7 @@ export async function requireMenuTableReadAccess(menuSiteId: string) {
   const accessState = await getMenuSiteAccessStateForMenuSite({ menuSiteId });
   if (
     !accessState
-    || accessState.planType !== "business_basic"
+    || !accessAllowsTierFeature(accessState, "tables")
     || !accessState.canUseWriteActions
     || !accessState.canEdit
   ) {

@@ -1,5 +1,6 @@
 import "server-only";
 import { orderPointKind, readOrderPointPolicy, isOrderPointChannelAllowed, type OrderPointKind, type OrderPointPolicy } from "@/lib/order-point-policy";
+import { accessAllowsTierFeature } from "@/lib/service-tiers";
 import { CUSTOMER_ORDER_SECONDS, type OrderChannel } from "@/lib/order-session-policy";
 
 import { getMenuSiteAccessStateForMenuSite } from "@/lib/server/menu-site-access-service";
@@ -100,7 +101,7 @@ async function getActiveTableQrTarget(tableToken: string): Promise<TableQrTarget
     || !menuSite.slug
     || menuSite.status !== "published"
     || !accessState?.canViewPublic
-    || accessState.planType !== "business_basic"
+    || !accessAllowsTierFeature(accessState, "tables")
     || !getDiningTemplateFeatures(menuSite.template_key).smartCall
   ) {
     throw new TableVisitSessionError();
@@ -282,7 +283,7 @@ export async function renewTableTerminalConnection(visit: ResolvedTableVisitSess
   const expiresAt = Date.parse(visit.expiresAt);
   if (visit.channel !== "terminal" || !Number.isFinite(expiresAt) || expiresAt <= now.getTime()) return null;
   const access = await getMenuSiteAccessStateForMenuSite({ menuSiteId: visit.menuSiteId });
-  if (!access?.canViewPublic || access.planType !== "business_basic") throw new TableVisitSessionError("공용 단말을 사용할 수 없습니다.");
+  if (!access?.canViewPublic || !accessAllowsTierFeature(access, "tables")) throw new TableVisitSessionError("공용 단말을 사용할 수 없습니다.");
 
   // Active clients check in every five minutes; write at most once per day.
   const renewAfter = (TABLE_TERMINAL_SESSION_MAX_AGE_SECONDS - 24 * 60 * 60) * 1000;

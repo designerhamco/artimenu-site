@@ -116,7 +116,7 @@ export async function getSalesSummaryDashboard(
 ): Promise<SalesSummaryPageData> {
   const menuSiteId = normalizeMenuSiteId(menuSiteIdValue);
   await requireMenuSitePermission(menuSiteId, "sales.read");
-  if (!isOrderDashboardRuntimeEnabledForSite(menuSiteId) || !await hasPaidTableOperationsAccess(menuSiteId)) {
+  if (!isOrderDashboardRuntimeEnabledForSite(menuSiteId) || !await hasPaidTableOperationsAccess(menuSiteId, "sales")) {
     throw new SalesSummaryError(
       "DASHBOARD_UNAVAILABLE",
       "매출 관리는 이용 가능한 주문 관리 서비스에서 사용할 수 있습니다.",

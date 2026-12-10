@@ -55,3 +55,12 @@ test("내리기나 같은 범위는 차액이 없다", () => {
   assert.equal(getUpgradeProratedAmount({ ...args, currentMonthlyPrice: 14800, nextMonthlyPrice: 4900 }).amount, 0);
   assert.equal(getUpgradeProratedAmount({ ...args, currentMonthlyPrice: 7800, nextMonthlyPrice: 7800 }).amount, 0);
 });
+
+test("매장 운영 잠금: ①은 호출에서 ②·③을, ②는 주문에서 ③만 보여 준다", async () => {
+  const { getServiceTierLock } = await import("./service-tiers");
+  assert.deepEqual(getServiceTierLock("menu", "calls"), { feature: "calls", required: "call", options: ["call", "operations"] });
+  assert.deepEqual(getServiceTierLock("call", "kitchen"), { feature: "kitchen", required: "operations", options: ["operations"] });
+  assert.equal(getServiceTierLock("call", "calls"), null);
+  assert.equal(getServiceTierLock("menu", "pickup"), null);
+  assert.equal(getServiceTierLock(null, "orders"), null);
+});

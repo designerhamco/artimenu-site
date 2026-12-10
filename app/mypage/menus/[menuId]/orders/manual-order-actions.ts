@@ -18,7 +18,7 @@ import { markOrderManualPayment, OrderManagementError } from "@/lib/server/order
 
 async function canCreateOrders(menuSiteId: string) {
   return isOrderDashboardRuntimeEnabledForSite(menuSiteId) && isPostpayOrderRuntimeEnabledForSite(menuSiteId)
-    && await hasPaidTableOperationsAccess(menuSiteId);
+    && await hasPaidTableOperationsAccess(menuSiteId, "orders");
 }
 
 export async function loadManualOrderCatalog(siteId: string): ReturnType<ManualOrderActions["load"]> {

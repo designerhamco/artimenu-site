@@ -137,3 +137,59 @@ function kstDayIndex(date: Date) {
 function kstDayDiff(from: Date, toExclusive: Date) {
   return kstDayIndex(toExclusive) - kstDayIndex(from);
 }
+
+/**
+ * 베이직·다이닝 사업자 메뉴판이 이 기능을 쓸 수 있는 범위인지.
+ * serviceTier가 없으면(옛 접근 상태) ③으로 본다.
+ */
+export function accessAllowsTierFeature(
+  access: { planType: string | null; serviceTier?: ServiceTier | null } | null | undefined,
+  feature: ServiceTierFeature,
+) {
+  if (!access || access.planType !== "business_basic") return false;
+  return serviceTierAllows(access.serviceTier ?? LEGACY_SERVICE_TIER, feature);
+}
+
+/** 매장 운영 메뉴 키 → 범위 기능. 대기번호·QR·대시보드는 범위로 잠그지 않는다. */
+const OPERATION_TIER_FEATURES: Record<string, ServiceTierFeature> = {
+  orders: "orders",
+  kitchen: "kitchen",
+  sales: "sales",
+  calls: "calls",
+  tables: "tables",
+  kiosks: "tables",
+};
+
+export type ServiceTierLock = {
+  feature: ServiceTierFeature;
+  /** 이 기능이 처음 열리는 범위. */
+  required: ServiceTier;
+  /** 지금 범위보다 높고 이 기능이 열리는 범위들(낮은 것부터). */
+  options: ServiceTier[];
+};
+
+/** 이용 범위 때문에 잠긴 매장 운영 기능이면 그 내용을, 아니면 null. */
+export function getServiceTierLock(serviceTier: ServiceTier | null | undefined, operationKey: string): ServiceTierLock | null {
+  if (!serviceTier) return null;
+  const feature = OPERATION_TIER_FEATURES[operationKey];
+  if (!feature || serviceTierAllows(serviceTier, feature)) return null;
+  return {
+    feature,
+    required: FEATURE_MIN_TIER[feature],
+    options: SERVICE_TIERS.filter((tier) => compareServiceTiers(tier, serviceTier) > 0 && serviceTierAllows(tier, feature)),
+  };
+}
+
+/** 범위에 담긴 기능을 한 줄씩(잠금 화면·고르기 카드용). */
+export const SERVICE_TIER_HIGHLIGHTS: Record<ServiceTier, readonly string[]> = {
+  menu: ["메뉴판 · QR", "대기번호 (직접 입력)"],
+  call: ["손님이 테이블에서 직원 호출", "테이블 · 키오스크 · 테이블 QR"],
+  operations: ["②의 모든 기능", "테이블 주문 · 주방 화면 · 매출", "대기번호 자동 · 조리 완료 알림톡"],
+};
+
+/** 이용 범위 바꾸기 창을 여는 주소(마이페이지 구독/결제 내역). */
+export function getTierChangeHref(menuSiteId: string, tier?: ServiceTier) {
+  const params = new URLSearchParams({ tab: "payments", changeTier: menuSiteId });
+  if (tier) params.set("tier", tier);
+  return `/mypage?${params.toString()}`;
+}

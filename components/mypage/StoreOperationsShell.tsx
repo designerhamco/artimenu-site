@@ -1,5 +1,6 @@
 import SitePage from "@/components/layout/SitePage";
 import { Armchair, BarChart3, BellRing, ChefHat, LayoutGrid, QrCode, Receipt, Settings, Ticket } from "@/app/components/ui/site-icon";
+import { SERVICE_TIER_LABELS, getServiceTierLock } from "@/lib/service-tiers";
 import OperationSiteSelector from "@/components/mypage/OperationSiteSelector";
 import { AmOpsBrandMark, AmOpsShell, type AmOpsNavItem } from "@/components/renewal/AmOpsShell";
 import AmOpsClock from "@/components/renewal/AmOpsClock";
@@ -146,6 +147,13 @@ export default async function StoreOperationsShell({
         items.push({ ...base, href: null, render: content => <OperationMenuTarget label={item.label} items={targets} navigation renewal active={active}>{content}</OperationMenuTarget> });
         continue;
       }
+    }
+    // 이용 범위로 잠긴 기능(2026-12-10): 잠금 화면이 있는 기능은 그 화면으로, 나머지는 잠긴 줄.
+    const tierLock = !allMenus && selectedSite ? getServiceTierLock(selectedSite.serviceTier, item.key) : null;
+    if (tierLock && selectedSite) {
+      const lockPage = selectedSite.permissions.includes(item.permission) && LOCK_PAGE_FEATURES.has(item.key) ? `/mypage/menus/${selectedSite.menuSiteId}/${item.key}` : null;
+      items.push({ ...base, href: lockPage, reason: `${SERVICE_TIER_LABELS[tierLock.required].short}부터 쓸 수 있어요` });
+      continue;
     }
     const enabled = allMenus
       ? (item.key === "orders" && allOrders.length > 0) || (item.key === "calls" && allCalls.length > 0)

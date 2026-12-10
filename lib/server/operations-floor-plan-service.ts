@@ -33,7 +33,7 @@ export async function loadOperationsFloorPlan(
     !(feature === "orders"
       ? isOrderDashboardRuntimeEnabledForSite(menuSiteId)
       : isCallRuntimeEnabledForSite(menuSiteId)) ||
-    !(await hasPaidTableOperationsAccess(menuSiteId))
+    !(await hasPaidTableOperationsAccess(menuSiteId, feature === "orders" ? "orders" : "calls"))
   )
     return unavailable;
   const supabase = createAdminClient();

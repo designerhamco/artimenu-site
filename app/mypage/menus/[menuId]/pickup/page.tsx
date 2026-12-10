@@ -14,6 +14,9 @@ import { getStoreOperationsContext } from "@/lib/server/store-operations-context
 
 import PickupQueueDashboard from "./PickupQueueDashboard";
 import AlimtalkBalanceNotice from "@/components/mypage/AlimtalkBalanceNotice";
+import PickupManualEntryNotice from "@/components/mypage/PickupManualEntryNotice";
+import { getDiningTemplateTier } from "@/lib/dining-product-tiers";
+import { getServiceTierMonthlyPrice, getTierChangeHref } from "@/lib/service-tiers";
 
 export const metadata: Metadata = {
   title: "대기번호 | 아티메뉴",
@@ -54,10 +57,20 @@ export default async function PickupQueuePage({ params }: { params: Promise<{ me
   const selectedSite = operationsContext.sites.find((site) => site.menuSiteId === menuId) ?? null;
   if (!selectedSite?.operationAccess.pickup) return <OperationLockedPage menuId={menuId} feature="pickup" />;
 
+  // ①·② 매장은 주문과 연결되지 않아 번호를 손으로 넣는다: 화면 맨 위에 늘 안내한다(접기만 가능).
+  const manualTier = selectedSite.serviceTier && selectedSite.serviceTier !== "operations" ? selectedSite.serviceTier : null;
+  const tierService = getDiningTemplateTier(selectedSite.templateKey) === "multi" ? "dining" as const : "basic" as const;
+  const manualNotice = manualTier ? <PickupManualEntryNotice
+    menuSiteId={menuId}
+    upgradeHref={selectedSite.isOwner ? getTierChangeHref(menuId, "operations") : null}
+    monthlyIncrease={`+${(getServiceTierMonthlyPrice(tierService, "operations") - getServiceTierMonthlyPrice(tierService, manualTier)).toLocaleString("ko-KR")}원`}
+  /> : null;
+
   return (
     <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="pickup">
       <div className="site-stack-content">
         <SectionHeader titleHidden title="대기번호"/>
+        {manualNotice}
         {data.pickupOrders ? <AlimtalkBalanceNotice status={data.alimtalk} menuId={menuId} canCharge={selectedSite.isOwner} /> : null}
         <PickupQueueDashboard
           menuSiteId={data.menuSite.id}
