@@ -67,6 +67,9 @@ test("staff calls move only pending to acknowledged to completed", () => {
   assert.equal(callManagement.assertStaffCallTransition("acknowledged", "completed"), "completed");
   assert.equal(callManagement.getNextStaffCallStatus("completed"), null);
   assert.equal(callManagement.getNextStaffCallStatus("cancelled"), null);
-  assert.throws(() => callManagement.assertStaffCallTransition("pending", "completed"), /순서로만/);
+  // A waiting call may be finished at once (phone card: 확인하러 + 처리 완료); nothing else skips a step.
+  assert.equal(callManagement.assertStaffCallTransition("pending", "completed"), "completed");
+  assert.throws(() => callManagement.assertStaffCallTransition("acknowledged", "acknowledged"), /순서로만/);
+  assert.throws(() => callManagement.assertStaffCallTransition("completed", "completed"), /순서로만/);
   assert.throws(() => callManagement.assertStaffCallTransition("cancelled", "acknowledged"), /순서로만/);
 });

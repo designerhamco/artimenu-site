@@ -207,20 +207,24 @@ export default function CallDashboard({
     );
   }
 
-  function callAction(call: CallDashboardPageData["calls"][number]) {
+  function callAction(call: CallDashboardPageData["calls"][number], card = false) {
     const source = recordSources?.[call.id];
     return call.nextStatus && (!recordSources || source) ? (
       <form action={action}>
         <input type="hidden" name="menuSiteId" value={source?.menuSiteId ?? menuSiteId} />
         <input type="hidden" name="callId" value={call.id} />
-        <input type="hidden" name="nextStatus" value={call.nextStatus} />
         <button
+          name="nextStatus"
+          value={call.nextStatus}
           disabled={pending}
           data-call-next={call.nextStatus}
           className={amButtonClass({ variant: call.nextStatus === "completed" ? "primary" : undefined, size: "sm" })}
         >
           {call.nextStatus === "completed" ? <><Check aria-hidden="true" />처리 완료</> : "확인하러"}
         </button>
+        {/* Phones (OpsSubC2 09): a waiting call can be finished at once, beside 확인하러. Hidden from 640px by CSS. */}
+        {card && call.nextStatus === "acknowledged" ? <button name="nextStatus" value="completed" disabled={pending} data-call-finish
+          className={amButtonClass({ variant: "primary", size: "sm" })}><Check aria-hidden="true" />처리 완료</button> : null}
       </form>
     ) : (
       <span className="am-ops-muted">처리 종료</span>
@@ -292,7 +296,7 @@ export default function CallDashboard({
                     <p className="am-ops-call-by">{call.acknowledgedBy ? <ProfileAvatar userId={call.acknowledgedBy} name={call.acknowledgedByLabel} owner={call.acknowledgedByOwner} /> : null}{call.acknowledgedByLabel}님이 확인 중</p>
                     {callAction(call)}
                   </div>
-                ) : callAction(call)}
+                ) : callAction(call, true)}
               </article>
             );
           })}

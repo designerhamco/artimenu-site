@@ -16,6 +16,8 @@ export type AmOpsNavItem = {
   active?: boolean;
   /** Unavailable: shown faint with a lock; `reason` is read out and shown on hover. */
   reason?: string;
+  /** Work waiting there (new orders, waiting calls…); shown as an orange number, hidden at 0. */
+  count?: number;
   /** Only the settings page is open (the feature itself is off). */
   settingsOnly?: boolean;
   /** Draws the row itself (e.g. a menu picker for 전체 메뉴판); receives the label content. */
@@ -61,6 +63,7 @@ export function AmOpsShell({ brand, selector, items, title, tabs, meta, tools, t
           const separator = index > 0 && item.group && items[index - 1].group && items[index - 1].group !== item.group
             ? <span className="am-ops-nav-sep" aria-hidden="true" /> : null;
           const body = <><span className="am-ops-nav-label">{item.label}</span>
+            {item.count ? <i className="am-ops-nav-count" aria-label={`${item.count}건`}>{item.count > 99 ? "99+" : item.count}</i> : null}
             {item.reason ? <Lock className="am-ops-nav-end" aria-hidden="true" /> : item.settingsOnly ? <Settings className="am-ops-nav-end" aria-hidden="true" /> : null}</>;
           return <span key={item.key} className="am-ops-nav-slot">{separator}
             {item.render ? item.render(body) : item.href

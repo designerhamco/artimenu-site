@@ -362,7 +362,7 @@ export default function OrderDashboard({
         /> : null}
         {!history && autoRefresh && acceptReminderMinutes ? <OrderAcceptReminder menuSiteId={menuSiteId} minutes={acceptReminderMinutes}
           waitingSince={orders.filter(order => order.acceptStage === "waiting").map(order => order.createdAt)} /> : null}
-        {history && view ? <OrderHistoryFilters key={JSON.stringify(view.filters)} path={path} filters={view.filters} tables={view.tables} error={view.error} onApply={onHistoryFilterApply}/> : null}
+        {history && view ? <OrderHistoryFilters key={JSON.stringify(view.filters)} path={path} filters={view.filters} tables={view.tables} rooms={view.rooms} handlers={view.handlers} groupCounts={view.groupCounts} error={view.error} onApply={onHistoryFilterApply}/> : null}
         {state.status === "error" && state.message ? (
           <AmNotice tone="error" role="alert">{state.message}</AmNotice>
         ) : null}

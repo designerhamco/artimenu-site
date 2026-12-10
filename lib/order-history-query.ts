@@ -2,7 +2,17 @@ import {ORDER_STATUSES, normalizeOrderManagementId} from "./order-management";
 
 export const ORDER_HISTORY_PAGE_SIZE=50;
 export const ORDER_PAYMENT_STATUSES=["unpaid","manual_paid","paid","cancelled","refunded"] as const;
-export type OrderHistoryFilters={from:string;to:string;status:string;paymentStatus:string;tableId:string;orderNumber:string};
+/** History groups (OpsSubC 02-2 chips): 완료 = served and paid, 진행 중 = not cancelled and not yet 완료, 취소 = cancelled without a refund, 환불 = refunded. */
+export const ORDER_HISTORY_GROUPS=["done","open","cancelled","refunded"] as const;
+export type OrderHistoryGroup=(typeof ORDER_HISTORY_GROUPS)[number];
+export const ORDER_HISTORY_GROUP_LABELS:Record<OrderHistoryGroup,string>={done:"완료",open:"진행 중",cancelled:"취소",refunded:"환불"};
+export type OrderHistoryFilters={from:string;to:string;status:string;paymentStatus:string;tableId:string;orderNumber:string;group:string;roomId:string;handlerId:string};
+/** Which chip an order belongs to; the server filter in order-management-service applies the same rule. */
+export function orderHistoryGroupOf(order:{status:string;paymentStatus:string}):OrderHistoryGroup{
+  if(order.paymentStatus==="refunded")return"refunded";
+  if(order.status==="cancelled")return"cancelled";
+  return order.status==="served"&&(order.paymentStatus==="manual_paid"||order.paymentStatus==="paid")?"done":"open";
+}
 export type OrderHistorySearch=Record<string,string|string[]|undefined>;
 export type OrderCursor={createdAt:string;id:string};
 export type OrderHistoryRequest={filters:OrderHistoryFilters;cursor:OrderCursor|null;direction:"older"|"newer"};
@@ -14,7 +24,7 @@ export function orderHistoryDates(period:string,now=new Date()){
   if(period==="yesterday"){const yesterday=new Date(end.getTime()-dayMs).toISOString().slice(0,10);return{from:yesterday,to:yesterday};}
   return{from:period==="week"?new Date(end.getTime()-6*dayMs).toISOString().slice(0,10):period==="month"?`${today.slice(0,7)}-01`:today,to:today};
 }
-export function defaultOrderHistoryFilters(now=new Date()):OrderHistoryFilters{return{...orderHistoryDates("today",now),status:"all",paymentStatus:"all",tableId:"",orderNumber:""};}
+export function defaultOrderHistoryFilters(now=new Date()):OrderHistoryFilters{return{...orderHistoryDates("today",now),status:"all",paymentStatus:"all",tableId:"",orderNumber:"",group:"all",roomId:"",handlerId:""};}
 function single(params:OrderHistorySearch,key:string){const value=params[key];if(Array.isArray(value))throw new OrderHistoryInputError("조회 조건을 하나씩 선택해 주세요.");return value?.trim()??"";}
 function validDate(value:string){return /^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(`${value}T00:00:00Z`))&&new Date(`${value}T00:00:00Z`).toISOString().slice(0,10)===value;}
 export function parseOrderCursor(value:string):OrderCursor{
@@ -33,9 +43,15 @@ export function normalizeOrderHistory(params:OrderHistorySearch={},now=new Date(
   if(table)try{tableId=normalizeOrderManagementId(table);}catch{throw new OrderHistoryInputError("테이블·키오스크를 다시 선택해 주세요.");}
   const orderNumber=single(params,"orderNumber").replace(/^#/,"");
   if(orderNumber&&(!/^[1-9]\d{0,15}$/.test(orderNumber)||!Number.isSafeInteger(Number(orderNumber))))throw new OrderHistoryInputError("주문번호는 양의 정수로 입력해 주세요.");
+  const group=single(params,"group")||"all";
+  if(group!=="all"&&!(ORDER_HISTORY_GROUPS as readonly string[]).includes(group))throw new OrderHistoryInputError("주문 상태를 다시 선택해 주세요.");
+  const room=single(params,"roomId");let roomId="";
+  if(room)try{roomId=normalizeOrderManagementId(room);}catch{throw new OrderHistoryInputError("룸을 다시 선택해 주세요.");}
+  const handler=single(params,"handlerId");let handlerId="";
+  if(handler)try{handlerId=normalizeOrderManagementId(handler);}catch{throw new OrderHistoryInputError("처리한 사람을 다시 선택해 주세요.");}
   const cursor=single(params,"cursor"),direction=single(params,"direction")||"older";
   if(direction!=="older"&&direction!=="newer")throw new OrderHistoryInputError("페이지 이동 방향을 확인해 주세요.");
-  return{filters:{from,to,status,paymentStatus,tableId,orderNumber},cursor:cursor?parseOrderCursor(cursor):null,direction};
+  return{filters:{from,to,status,paymentStatus,tableId,orderNumber,group,roomId,handlerId},cursor:cursor?parseOrderCursor(cursor):null,direction};
 }
 export function orderHistoryBounds(filters:OrderHistoryFilters){return{from:new Date(`${filters.from}T00:00:00+09:00`).toISOString(),until:new Date(Date.parse(`${filters.to}T00:00:00+09:00`)+dayMs).toISOString()};}
 export function orderCursorPredicate(cursor:OrderCursor,direction:"older"|"newer"){
@@ -44,7 +60,7 @@ export function orderCursorPredicate(cursor:OrderCursor,direction:"older"|"newer
 }
 export function orderHistoryHref(path:string,filters:OrderHistoryFilters,page?:{cursor:string;direction:"older"|"newer"}){
   const params=new URLSearchParams({tab:"history",from:filters.from,to:filters.to});
-  for(const key of ["status","paymentStatus","tableId","orderNumber"] as const)if(filters[key]&&filters[key]!=="all")params.set(key,filters[key]);
+  for(const key of ["status","paymentStatus","tableId","orderNumber","group","roomId","handlerId"] as const)if(filters[key]&&filters[key]!=="all")params.set(key,filters[key]);
   if(page){params.set("cursor",page.cursor);params.set("direction",page.direction);}
   return `${path}?${params}`;
 }

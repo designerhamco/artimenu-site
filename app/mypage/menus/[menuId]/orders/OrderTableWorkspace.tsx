@@ -395,6 +395,20 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
                         </div>
                       )}
                       {groupNumber ? <span className="am-ops-group-tag"><Link2 size={14} aria-hidden="true" /> 결합 {groupNumber}</span> : null}
+                      {/* Phones (OpsSubC2 09): a 접수 전 order is accepted or cancelled on its card. Hidden from 640px by CSS. */}
+                      {(() => {
+                        const waiting = representative && permissions.canManage ? ordersById.get(representative.id) : undefined;
+                        if (!waiting || waiting.acceptStage !== "waiting") return null;
+                        return <div className="am-ops-gt-quick" data-order-quick>
+                          {isPointOrderOperationAllowed(waiting, permissions, "cancel") ? <button type="button" className={btn()} disabled={pending}
+                            onClick={event => openOperation("cancel", waiting, point, event.currentTarget)}>취소</button> : null}
+                          <form action={transitionAction}>
+                            <input type="hidden" name="menuSiteId" value={menuSiteId} />
+                            <input type="hidden" name="orderIds" value={waiting.id} />
+                            <button type="submit" className="am-btn am-ops-selbar-accent" name="intent" value="accept-batch" disabled={pending}>접수하기</button>
+                          </form>
+                        </div>;
+                      })()}
                     </FloorPlanObject>
                   );
                 })}

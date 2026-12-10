@@ -29,12 +29,17 @@ export function getNextStaffCallStatus(status: unknown): StaffCallStaffStatus | 
   return STAFF_TRANSITIONS[status as StaffCallStatus];
 }
 
+/**
+ * Staff move a call forward one step (확인하러 → 처리 완료). A waiting call may also be finished at once (2026-12-10,
+ * store-operations C: both buttons on the card), which records the same person as the one who checked it.
+ */
 export function assertStaffCallTransition(
   currentStatus: unknown,
   nextStatus: unknown,
 ): StaffCallStaffStatus {
   const expected = getNextStaffCallStatus(currentStatus);
-  if (nextStatus !== expected || (nextStatus !== "acknowledged" && nextStatus !== "completed")) {
+  const finishAtOnce = currentStatus === "pending" && nextStatus === "completed";
+  if ((nextStatus !== expected && !finishAtOnce) || (nextStatus !== "acknowledged" && nextStatus !== "completed")) {
     throw new CallManagementInputError("호출 상태는 접수 확인 후 완료 순서로만 변경할 수 있습니다.");
   }
   return nextStatus;
