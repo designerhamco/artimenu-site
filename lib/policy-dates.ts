@@ -1,4 +1,4 @@
-export const POLICY_EFFECTIVE_DATE = "2026년 10월 1일";
+export const POLICY_EFFECTIVE_DATE = "2026년 12월 10일";
 export const PROMOTION_START_DATE = "2026년 10월 1일";
 export const PROMOTION_END_DATE = "2026년 12월 31일";
 export const PROMOTION_START_AT = "2026-09-30T15:00:00.000Z";

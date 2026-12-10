@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { CONSENT_POLICY_VERSION } from "@/lib/consent-records";
+import { recordConsents } from "@/lib/server/consent-records";
 import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -46,6 +47,13 @@ export async function PATCH(request: Request) {
 
   if (error) {
     return NextResponse.json({ ok: false, message: error.message || "마케팅 수신 설정 저장에 실패했습니다." }, { status: 500 });
+  }
+
+  try {
+    await recordConsents(user.id, [{ type: "marketing", agreed: marketingAccepted }], "marketing_settings", now);
+  } catch (recordError) {
+    // 설정은 이미 바뀌었다. 기록 실패는 남기고 응답은 그대로 둔다.
+    console.error("[marketing-consent] record failed", { message: recordError instanceof Error ? recordError.message : "unknown" });
   }
 
   return NextResponse.json({

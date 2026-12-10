@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { CONSENT_PATH, hasCurrentConsent, isConsentGatedPage } from "@/lib/consent-records";
 import { MFA_VERIFY_PATH, mfaGateFor, needsMfaVerification } from "@/lib/mfa-gate";
 
 import { requireSupabaseEnv } from "./env";
@@ -52,12 +53,14 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
+  let appMetadata: unknown = undefined;
   try {
     // Keeps the session cookie fresh on every request. getClaims() refreshes an expired session like getUser(),
     // but checks the token against the project's public signing keys instead of calling the Auth server each
     // time (it falls back to that call for tokens it cannot verify locally). This proxy grants no access:
     // pages and actions still verify the user themselves.
-    await withTimeout(supabase.auth.getClaims(), SESSION_SYNC_TIMEOUT_MS, "Supabase session sync");
+    const { data } = await withTimeout(supabase.auth.getClaims(), SESSION_SYNC_TIMEOUT_MS, "Supabase session sync");
+    appMetadata = data?.claims ? (data.claims.app_metadata ?? null) : undefined;
   } catch (error) {
     console.warn("[supabase/proxy] session sync skipped", {
       pathname: request.nextUrl.pathname,
@@ -84,6 +87,14 @@ export async function updateSession(request: NextRequest) {
         message: error instanceof Error ? error.message : "unknown",
       });
     }
+  }
+
+  // 6단계 (2026-12-10): 로그인한 사람이 현재 버전 약관·처리방침에 동의하지 않았으면 계정 화면 전에 /consent로.
+  // 동의 표시는 세션 토큰의 app_metadata.consents에서 읽는다(네트워크 없음). 세션을 못 읽었으면 막지 않는다.
+  if (appMetadata !== undefined && isConsentGatedPage(request.nextUrl.pathname) && !hasCurrentConsent(appMetadata)) {
+    const blocked = NextResponse.redirect(new URL(`${CONSENT_PATH}?next=${encodeURIComponent(`${request.nextUrl.pathname}${request.nextUrl.search}`)}`, request.url));
+    supabaseResponse.cookies.getAll().forEach(cookie => blocked.cookies.set(cookie));
+    return blocked;
   }
 
   return supabaseResponse;

@@ -13,7 +13,7 @@ import {
 import { openDiscountPolicy } from "./promotion-policy";
 
 test("약관과 개인정보 처리방침 시행일을 공개 일정으로 고정한다", () => {
-  assert.equal(POLICY_EFFECTIVE_DATE, "2026년 10월 1일");
+  assert.equal(POLICY_EFFECTIVE_DATE, "2026년 12월 10일");
   assert.equal(POLICY_EFFECTIVE_DATE_LABEL, POLICY_EFFECTIVE_DATE);
 });
 

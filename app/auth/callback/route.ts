@@ -6,6 +6,8 @@ import {
   PASSWORD_RECOVERY_COOKIE,
   PASSWORD_RECOVERY_COOKIE_MAX_AGE_SECONDS,
 } from "@/lib/password-reset-recovery";
+import { CONSENT_PATH, hasCurrentConsent } from "@/lib/consent-records";
+import { carrySignUpConsent } from "@/lib/server/consent-records";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
@@ -43,6 +45,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(getFailureRedirect());
   }
 
+  // 6단계 (2026-12-10): 현재 버전 약관에 동의한 기록이 없으면 동의 화면을 먼저 거친다 (카카오 가입, 약관 개정).
+  let destination = next;
+
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
@@ -67,9 +72,27 @@ export async function GET(request: NextRequest) {
 
       return NextResponse.redirect(signInUrl);
     }
+
+    if (user && !isRecoveryFlow && !isLinkFlow) {
+      let consented = hasCurrentConsent(user.app_metadata);
+      if (!consented) {
+        try {
+          // 이메일 가입자는 가입 화면에서 동의한 기록을 옮기고 세션을 새로 고친다.
+          if (await carrySignUpConsent(user)) {
+            await supabase.auth.refreshSession();
+            consented = true;
+          }
+        } catch (consentError) {
+          console.error("[auth] sign-up consent carry failed", {
+            message: consentError instanceof Error ? consentError.message : "unknown",
+          });
+        }
+      }
+      if (!consented) destination = `${CONSENT_PATH}?next=${encodeURIComponent(next)}`;
+    }
   }
 
-  const response = NextResponse.redirect(new URL(next, origin));
+  const response = NextResponse.redirect(new URL(destination, origin));
 
   if (isRecoveryFlow && code) {
     response.cookies.set(PASSWORD_RECOVERY_COOKIE, "verified", {
