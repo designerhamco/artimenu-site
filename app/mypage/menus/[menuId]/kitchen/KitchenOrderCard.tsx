@@ -25,7 +25,7 @@ export type KitchenOrderControls = {
   select: (checked: boolean) => void;
   check: (itemId: string, checked: boolean) => void;
   move: (action: KitchenStageAction) => void;
-  /** 주방에서 조리 전 취소: set only for an unpaid 조리 전 order when this person may cancel. */
+  /** 주방에서 조리 전 취소: set for a 조리 전 order this person may cancel: unpaid (주문 취소) or recorded as paid (환불 후 취소). */
   cancel?: () => void;
 };
 
@@ -40,7 +40,7 @@ export function KitchenOrderMore({ order, cancel, busy }: Pick<KitchenOrderContr
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="am-ops-kmenu">
-        <DropdownMenuItem variant="destructive" onSelect={cancel}><X aria-hidden="true" /> 주문 취소</DropdownMenuItem>
+        <DropdownMenuItem variant="destructive" onSelect={cancel}><X aria-hidden="true" /> {order.paymentStatus === "manual_paid" ? "환불 후 취소" : "주문 취소"}</DropdownMenuItem>
         <p className="am-ops-kmenu-hint">조리 전 주문만 여기서 취소해요. 조리 중부터는 주문 화면에서 취소해요.</p>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -63,7 +63,7 @@ function KitchenCardMenu({ order, canManage, busy, move, cancel, print }: Pick<K
       <DropdownMenuContent align="end" className="am-ops-kmenu">
         {canPrint ? <DropdownMenuItem onSelect={() => print(order)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</DropdownMenuItem> : null}
         {canReturn ? <DropdownMenuItem onSelect={() => move("return")}>조리 전으로 되돌리기</DropdownMenuItem> : null}
-        {cancel ? <><DropdownMenuItem variant="destructive" onSelect={cancel}><X aria-hidden="true" /> 주문 취소</DropdownMenuItem>
+        {cancel ? <><DropdownMenuItem variant="destructive" onSelect={cancel}><X aria-hidden="true" /> {order.paymentStatus === "manual_paid" ? "환불 후 취소" : "주문 취소"}</DropdownMenuItem>
           <p className="am-ops-kmenu-hint">조리 전 주문만 여기서 취소해요. 조리 중부터는 주문 화면에서 취소해요.</p></> : null}
       </DropdownMenuContent>
     </DropdownMenu>

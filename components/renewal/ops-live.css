@@ -678,3 +678,5 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am-ops-warnline > svg { flex: none; width: 16px; height: 16px; margin-top: 1px; }
 .am.am-ops-shell [data-wallet-empty] .am-balance > strong { color: #c81e1e; }
 .am.am-ops-shell [data-wallet-empty] .am-row-actions > .am-btn-primary:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }
+.am .am-ops-kcancel-note[data-paid] { background: #fdeeee; }
+.am .am-ops-kcancel-note[data-paid] > b { font-weight: 700; color: #c81e1e; }

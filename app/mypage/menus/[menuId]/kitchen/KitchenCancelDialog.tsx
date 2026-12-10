@@ -29,12 +29,14 @@ export default function KitchenCancelDialog({ order, busy, error, onClose, onCon
   const [choice, setChoice] = useState<string>(KITCHEN_CANCEL_REASONS[0]);
   const [other, setOther] = useState("");
   const reason = choice === "other" ? other.trim() : choice;
+  // Recorded as paid at the counter: the same popup becomes 환불 후 취소 (the store returns the money itself).
+  const paid = order?.paymentStatus === "manual_paid";
   return <AmDialog open={Boolean(order)} onOpenChange={open => { if (!open) onClose(); }} busy={busy} size="sm" surface="ops"
     title={order ? `#${order.orderNumber} 주문을 취소할까요?` : "주문을 취소할까요?"} subtitle={order ? describe(order) : undefined}
     footer={<>
       <button type="button" className={amButtonClass()} disabled={busy} onClick={onClose}>돌아가기</button>
       <button type="button" className={amButtonClass({ variant: "danger-fill" })} disabled={busy || !reason} aria-busy={busy}
-        onClick={() => onConfirm(reason)}>{busy ? "취소하는 중" : "주문 취소"}</button>
+        onClick={() => onConfirm(reason)}>{busy ? "취소하는 중" : paid ? "환불 후 취소" : "주문 취소"}</button>
     </>}>
     <fieldset className="am-ops-kcancel">
       <legend className="sr-only">취소 사유</legend>
@@ -45,8 +47,10 @@ export default function KitchenCancelDialog({ order, busy, error, onClose, onCon
       {choice === "other" ? <input className="am-input" aria-label="기타 취소 사유" value={other} maxLength={500} autoFocus disabled={busy}
         placeholder="취소 사유를 적어 주세요" onChange={event => setOther(event.target.value)} /> : null}
     </fieldset>
-    <p className="am-ops-kcancel-note"><b>결제 전 주문이라 환불할 금액은 없어요</b>
-      <span>취소하면 주문 화면과 대기번호에서도 빠지고, 주문 이력에 취소 사유가 남아요.</span></p>
+    {paid ? <p className="am-ops-kcancel-note" data-paid=""><b>결제한 주문이에요 · {order ? order.totalAmount.toLocaleString("ko-KR") : 0}원을 손님에게 돌려 주세요</b>
+      <span>아티메뉴는 돈을 옮기지 않아요. 취소하면 환불로 기록되고 오늘 매출에서 빠져요.</span></p>
+    : <p className="am-ops-kcancel-note"><b>결제 전 주문이라 환불할 금액은 없어요</b>
+      <span>취소하면 주문 화면과 대기번호에서도 빠지고, 주문 이력에 취소 사유가 남아요.</span></p>}
     {error ? <AmNotice tone="error" role="alert">{error}</AmNotice> : null}
   </AmDialog>;
 }
