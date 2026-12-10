@@ -1,7 +1,6 @@
-import OrderReceptionControl from "@/components/mypage/OrderReceptionControl";
 import OperationsViewLayout from "@/components/mypage/OperationsViewLayout";
 import InfoTooltip from "@/components/ui/InfoTooltip";
-import type { OrderHistorySearch } from "@/lib/order-history-query";
+import { isCurrentOrder, type OrderHistorySearch } from "@/lib/order-history-query";
 import { loadOperationsFloorPlan } from "@/lib/server/operations-floor-plan-service";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
@@ -91,10 +90,12 @@ export default async function OrderDashboardPage({
   });
 
   return (
-    <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="orders" canvas="muted">
+    <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="orders" canvas="muted"
+      title={current ? "현재 주문" : "주문 이력"}
+      tabs={<OperationFeatureNavigation menuId={menuId} feature="orders" settings={false} orderHistory={!current} historyAvailable={selectedSite.operationAccess.orders} canConfigure={selectedSite.isOwner} canManageDevices={selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage")}
+        count={current ? orders.filter(isCurrentOrder).length : undefined} />}>
       <OperationsViewLayout title="주문 관리" selectable={false} help={<InfoTooltip label="주문 관리 안내"><p>ArtiMenu는 이 후불 흐름에서 카드 승인을 수행하지 않습니다.</p><p>조리 상태는 주방 대시보드와 함께 갱신됩니다. 테이블·키오스크를 선택하면 전체 주문과 처리 상태를 확인할 수 있습니다.</p></InfoTooltip>}>
 
-        <OperationFeatureNavigation menuId={menuId} feature="orders" settings={false} orderHistory={data.view?.kind === "history"} historyAvailable={selectedSite.operationAccess.orders} canConfigure={selectedSite.isOwner} canManageDevices={selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage")} />
         <AlimtalkBalanceNotice status={alimtalkStatus} menuId={menuId} canCharge={selectedSite.isOwner} />
         <OrderDashboard askNotifications={selectedSite.canConfigure} floorPlan={floorPlan} menuSiteId={data.menuSite.id} menuSiteName={data.menuSite.name} orders={orders} alimtalkAction={current && alimtalkDetails.size && data.permissions.canManage ? updateOrderAlimtalkAction.bind(null, menuId) : undefined} view={data.view} permissions={data.permissions}
           acceptReminderMinutes={data.autoAccept ? 0 : data.acceptReminderMinutes}
@@ -103,9 +104,7 @@ export default async function OrderDashboardPage({
           manualOrderActions={data.permissions.canManage && data.view?.kind !== "history" ? {
             load: loadManualOrderCatalog.bind(null, menuId),
             submit: submitManualOrderAction.bind(null, menuId),
-          } : undefined}
-          receptionControl={data.view?.kind !== "history" ? <OrderReceptionControl menuId={menuId} canConfigure={selectedSite.canConfigure}
-            published={selectedSite.status === "published"} activeTablesReady={selectedSite.activeTablesReady} /> : undefined} />
+          } : undefined} />
       </OperationsViewLayout>
     </StoreOperationsShell>
   );

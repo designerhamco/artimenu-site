@@ -50,8 +50,12 @@
 .am-ops-status { display: flex; flex: none; align-items: center; gap: var(--ds-sp-4); }
 .am-ops-clock { font-size: var(--ds-fs-15); font-weight: var(--ds-fw-heavy); font-variant-numeric: tabular-nums; }
 .am-ops-main { display: grid; flex: 1; align-content: start; gap: var(--ds-sp-4); min-width: 0; padding: 0 var(--ds-sp-6) var(--ds-sp-8); }
+/* Work bar (OpsSubC `.wb`): title, its sub-page tabs and a gray line on the left, the page tools on the right, 68px. */
 .am-ops-titlebar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2) var(--ds-sp-4); min-height: 68px; }
-.am-ops-titlebar > h1 { margin: 0; font-size: 22px; font-weight: var(--ds-fw-heavy); letter-spacing: var(--ds-ls-title); line-height: var(--ds-lh-title); }
+.am-ops-titlebar > h1 { margin: 0; font-size: 22px; font-weight: var(--ds-fw-heavy); letter-spacing: -.02em; line-height: 1.3; white-space: nowrap; }
+.am-ops-shell .am-ops-titlebar > .am-ops-tabs { align-self: center; }
+.am-ops-titlebar-meta { min-width: 0; font-size: var(--ds-fs-13); color: var(--ds-ink-3); }
+.am-ops-shell .am-ops-tab-count { margin-left: 6px; font-size: 12px; font-weight: var(--ds-fw-bold); color: #8c8c8c; font-variant-numeric: tabular-nums; }
 /* Older screens inside the shell keep their own content until they are renewed. */
 .am-ops-main > [data-ops-content] { min-width: 0; padding: 0; }
 

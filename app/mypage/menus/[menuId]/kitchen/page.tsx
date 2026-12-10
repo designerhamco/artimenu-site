@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
-import OrderReceptionControl from "@/components/mypage/OrderReceptionControl";
 import OperationsViewLayout from "@/components/mypage/OperationsViewLayout";
 import StoreOperationsShell from "@/components/mypage/StoreOperationsShell";
 import OperationLockedPage from "@/components/mypage/OperationLockedPage";
@@ -61,8 +60,6 @@ export default async function KitchenDashboardPage({ params }: {
       <OperationsViewLayout title="주방 대시보드" selectable={false}>
         <KitchenDashboard key={menuId} menuSiteId={menuId} menuSiteName={data.menuSiteName} orders={data.orders} canManage={data.canManage} canCancel={data.canCancel}
           rooms={floor.document.rooms}
-          receptionControl={<OrderReceptionControl menuId={menuId} canConfigure={selectedSite.canConfigure}
-            published={selectedSite.status === "published"} activeTablesReady={selectedSite.activeTablesReady} />}
           roomIdByTable={Object.fromEntries(floorMemberships(floor.document).map(({ pointId, roomId }) => [pointId, roomId]))} />
       </OperationsViewLayout>
     </StoreOperationsShell>

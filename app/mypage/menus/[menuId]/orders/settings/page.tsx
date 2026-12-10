@@ -1,4 +1,3 @@
-import {SectionHeader} from "@/app/components/ui/section-header";
 import OrderSettingsCategories from "@/components/mypage/OrderSettingsCategories";
 import { callSettingsLinks } from "@/components/mypage/operation-settings-links";
 import OrderReadyNotificationSettings from "@/components/mypage/OrderReadyNotificationSettings";
@@ -7,7 +6,6 @@ import type { Metadata } from "next";
 import StoreOperationsShell from "@/components/mypage/StoreOperationsShell";
 import { AmNotice } from "@/components/renewal";
 import OperationalSoundSettings from "@/components/mypage/OperationalSoundSettings";
-import OperationFeatureNavigation from "@/components/mypage/OperationFeatureNavigation";
 import { loadOperationSettingsPage } from "@/lib/server/operation-settings-page";
 import OrderSettingsForm from "../../order-settings/OrderSettingsForm";
 import { loadMerchantChannelPage } from "@/lib/server/merchant-alimtalk-channel-service";
@@ -46,10 +44,8 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
         categories: [],
         message: "매장 채널은 사장님만 연결할 수 있습니다.",
       }, null];
-  return <StoreOperationsShell sites={operations.sites} selectedSite={site} activeSection="order-settings">
+  return <StoreOperationsShell sites={operations.sites} selectedSite={site} activeSection="order-settings" titleMeta="주문 · 호출 · 알림을 한곳에서">
     <div className="am-ops-page">
-      <SectionHeader titleHidden title="주문 관리"/>
-      <OperationFeatureNavigation menuId={menuId} feature="orders" settings historyAvailable={site.operationAccess.orders} canConfigure={site.isOwner} canManageDevices={canManageDevices} />
       <OrderSettingsCategories initialCategory={tab === "ready" || tab === "notifications" ? tab : "payment"} callLinks={callSettingsLinks(site)} payment={<>
       {data ? <OrderSettingsForm menuId={menuId} section="orders" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} /> : <AmNotice tone="info">주문 사용 설정은 사장님이 변경할 수 있습니다. {canManageDevices ? "기기 연결은 ‘테이블·키오스크 관리’에서 관리하세요." : "이 브라우저의 주문 알림음은 ‘알림 · 소리’에서 설정할 수 있습니다."}</AmNotice>}
       </>} notifications={alertKinds.length ? <OperationalSoundSettings menuSiteId={menuId} kinds={alertKinds} /> : null} ready={<div className="am-ops-page">

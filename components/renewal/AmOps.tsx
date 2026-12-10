@@ -101,11 +101,12 @@ export function AmOpsLocked({ icon, label, children }: { icon: ReactNode; label:
 }
 
 /** Sub pages of one feature (현재 주문 · 주문 이력 · 주문 설정): underline links under the title row. */
-export function AmOpsTabs({ label, items }: { label: string; items: { label: string; href: string; active: boolean; disabledReason?: string; disabledLabel?: string }[] }) {
+export function AmOpsTabs({ label, items }: { label: string; items: { label: string; href: string; active: boolean; count?: number; disabledReason?: string; disabledLabel?: string }[] }) {
   return <nav className="am-ops-tabs" aria-label={label}>
     {items.map(item => item.disabledReason
       ? <span key={item.href} className="am-ops-tab" aria-disabled="true" title={item.disabledReason} aria-label={`${item.label}: ${item.disabledReason}`}>{item.label}{item.disabledLabel ? <small>{item.disabledLabel}</small> : null}</span>
-      : <Link key={item.href} href={item.href} className="am-ops-tab" aria-current={item.active ? "page" : undefined}>{item.label}</Link>)}
+      : <Link key={item.href} href={item.href} className="am-ops-tab" aria-current={item.active ? "page" : undefined}>{item.label}
+        {typeof item.count === "number" ? <small className="am-ops-tab-count">{item.count}</small> : null}</Link>)}
   </nav>;
 }
 

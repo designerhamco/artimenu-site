@@ -79,6 +79,10 @@ export default async function StoreOperationsShell({
   allMenus = false,
   canvas,
   titleTools,
+  title,
+  tabs,
+  titleMeta,
+  titlebar = true,
   liveStatus,
   reception,
   children,
@@ -90,6 +94,14 @@ export default async function StoreOperationsShell({
   canvas?: "muted";
   /** Tools on the title row (dashboard: date, live refresh, reception switches, kitchen link). */
   titleTools?: React.ReactNode;
+  /** Work bar title when it is not the section's (e.g. 현재 주문 / 주문 이력, 설정). */
+  title?: string;
+  /** Sub-page tabs beside the title. */
+  tabs?: React.ReactNode;
+  /** Short gray line after the title (dashboard date, 대기번호 counts). */
+  titleMeta?: React.ReactNode;
+  /** false: the page draws its own work bar (AmOpsTitlebar) because its tools need client state. */
+  titlebar?: boolean;
   /** Dashboard: the live refresh ("● 실시간 · 방금") placed before the reception switches in the top bar. */
   liveStatus?: React.ReactNode;
   /** Reception settings the page already loaded (dashboard), so the bar does not read them twice. */
@@ -107,6 +119,11 @@ export default async function StoreOperationsShell({
     pickup: "대기번호", qr: "QR 관리", "order-settings": "주문 관리", "call-settings": "호출 관리", "call-items": "호출 관리",
   };
   const pageTitle = pageTitles[activeSection];
+  // Work bar titles follow the OpsSubC canvas (short names; settings share one 설정 screen).
+  const workTitles: Record<StoreOperationsSection, string> = {
+    dashboard: "운영 대시보드", tables: "테이블·키오스크", kiosks: "테이블·키오스크", calls: "호출", orders: "현재 주문",
+    kitchen: "주방", sales: "매출", pickup: "대기번호", qr: "QR 관리", "order-settings": "설정", "call-settings": "설정", "call-items": "설정",
+  };
 
   const selector = selectedSite || allMenus ? <OperationSiteSelector appearance="renewal" selectedId={allMenus ? ALL_MENU_SITE_ID : selectedSite!.menuSiteId} items={[
     ...(activeSection !== "kitchen" && (allOrders.length || allCalls.length || allMenus) ? [{ id: ALL_MENU_SITE_ID, label: "전체 메뉴판", href: allMenuOperationsHref(activeSection) }] : []),
@@ -175,7 +192,7 @@ export default async function StoreOperationsShell({
 
   return (
     <SitePage title={pageTitle} typography="management" canvas={canvas} workspace>
-      <AmOpsShell brand={<AmOpsBrandMark name={brandName} logoUrl={allMenus ? null : logoUrl} />} selector={selector} items={items} title={pageTitle} tools={titleTools} status={status} canvas={canvas}>
+      <AmOpsShell brand={<AmOpsBrandMark name={brandName} logoUrl={allMenus ? null : logoUrl} />} selector={selector} items={items} title={title ?? workTitles[activeSection]} tabs={tabs} meta={titleMeta} tools={titleTools} titlebar={titlebar} status={status} canvas={canvas}>
         <section className="site-account-page min-w-0" data-ops-content>
           {user && (activeSection === "orders" || activeSection === "kitchen") && (
             <OrderUpdateRefresh userId={user.id} menuSiteId={allMenus ? undefined : selectedSite?.menuSiteId} kitchen={activeSection === "kitchen"} />
