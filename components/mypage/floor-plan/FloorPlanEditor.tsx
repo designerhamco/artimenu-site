@@ -1,11 +1,12 @@
 "use client";
-import { AmRoomTabs } from "@/components/renewal/AmOpsWork";
+import { AmRoomTabs, AmOpsTitlebarTools } from "@/components/renewal/AmOpsWork";
+import AmDialog from "@/components/renewal/AmDialog";
 import {FloorPlanViewport} from "@/app/components/ui/floor-plan-viewport";
 import {useIsMobile} from "@/app/components/ui/use-mobile";
 import { useUnsavedChanges } from "@/components/ui/useUnsavedChanges";
 
 import { useCallback, useEffect, useMemo, useId, useRef, useState, useTransition, type PointerEvent, type ReactNode } from "react";
-import { Armchair, Monitor, CheckCircle2, GripVerticalIcon, LayoutGrid, Minus, Plus, Save, X } from "@/app/components/ui/site-icon";
+import { Armchair, Monitor, GripVerticalIcon, LayoutGrid, Minus, Plus, Save, X } from "@/app/components/ui/site-icon";
 import { RotateCcw } from "@/app/components/ui/site-arrow";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import InfoTooltip from "@/components/ui/InfoTooltip";
@@ -27,7 +28,9 @@ import { placeRegisteredFloorPoint, saveRegisteredFloorPoint, mergeRegisteredFlo
 import { FloorPlanCanvas, FloorPlanObject, FloorPlanWorkspace } from "@/app/components/ui/floor-plan-canvas";
 
 type Gesture = { pointerId: number; pointId: string; roomId: string; startX: number; startY: number; origin: FloorPlacement; before: FloorDocument; moved: boolean };
-export default function FloorPlanEditor({ initial, points, onSave, registration, onDocumentChange, renderSelectedPoint, renderSelectedActions, renderSelectedEditor, createdPoint, onRemoveRoom, onRoomChange, restoredPoint, registrationPending = false, externalDirty=false, onSaveEdits, onDiscardEdits, requireEdit = false, layoutLock, onArchivePoints, canArchivePoints }: {
+export default function FloorPlanEditor({ initial, points, onSave, registration, onDocumentChange, renderSelectedPoint, renderSelectedActions, renderSelectedEditor, createdPoint, onRemoveRoom, onRoomChange, restoredPoint, registrationPending = false, externalDirty=false, onSaveEdits, onDiscardEdits, requireEdit = false, layoutLock, onArchivePoints, canArchivePoints, titleTools, sideFooter, pointMeta }: {
+  /** Store operations C (OpsSubC2 06): tools at the right end of the work bar, a block under the side boxes, the small line on a card. */
+  titleTools?: ReactNode; sideFooter?: ReactNode; pointMeta?: (point: FloorPoint) => string | undefined;
   requireEdit?: boolean;
   renderSelectedEditor?: (point: FloorPoint, disabled: boolean, actions: ReactNode) => ReactNode;
   onArchivePoints?: (ids: readonly string[]) => Promise<{ status: "success" | "error"; message: string }>;
@@ -55,6 +58,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
   const editing = !mobile && !layoutLock;
   const geometryBlocked=useRef(false);
   const [removeRoom, setRemoveRoom] = useState(false);
+  const [renameOpen, setRenameOpen] = useState(false);
   const [removeError,setRemoveError]=useState<string|null>(null);
   const [targetRoomId, setTargetRoomId] = useState("");
   const [moveDialogOpen, setMoveDialogOpen] = useState(false);
@@ -334,7 +338,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
       } catch {setRemoveError("룸을 정리하지 못했습니다. 새로고침 후 상태를 확인해 주세요.");}
     });
   }
-  const roomAction=<RoomRemovalDialog open={removeRoom} onOpenChange={open=>{setRemoveError(null);setRemoveRoom(open);}} room={room} rooms={document.rooms} points={roomPoints} pending={pending} disabled={pending||Boolean(layoutLock)||!room||!initial.available||Boolean(room.gridSize && roomPoints.length)} dirty={dirty&&saved.document.rooms.some(item=>item.id===room?.id)} saved={saved.document.rooms.some(item=>item.id===room?.id)} error={removeError} onSave={save} onRemove={removeRoomWithPoints} returnFocusRef={roomAddRef}/>;
+  const roomAction=<RoomRemovalDialog open={removeRoom} onOpenChange={open=>{setRemoveError(null);setRemoveRoom(open);}} room={room} rooms={document.rooms} points={roomPoints} pending={pending} disabled={pending||Boolean(layoutLock)||!room||!initial.available||Boolean(room.gridSize && roomPoints.length)} dirty={dirty&&saved.document.rooms.some(item=>item.id===room?.id)} saved={saved.document.rooms.some(item=>item.id===room?.id)} error={removeError} onSave={save} onRemove={removeRoomWithPoints} returnFocusRef={roomAddRef} trigger={requireEdit ? <button type="button" className="am-ops-gbtn" data-tone="danger">룸 삭제</button> : undefined}/>;
   const hasSpace=Boolean(room&&document.placements.length<200&&canPlaceFloorPoint(document,room.id));
   const canRegister = !layoutLock && initial.available && hasSpace && Boolean(room && saved.document.rooms.some(savedRoom => savedRoom.id === room.id));
   const registrationContent = registration?.({ canRegister, roomId: room?.id ?? "", pending, blockedReason: layoutLock ?? (!hasSpace&&room ? "룸에 빈 배치 공간이 부족합니다. 다른 룸을 선택해 주세요." : !initial.available ? "룸 정보를 확인할 수 없어 등록할 수 없습니다. 새로고침 후 다시 확인해 주세요." : document.rooms.length ? "룸을 먼저 저장하면 테이블·키오스크를 만들 수 있습니다." : "룸을 먼저 추가하면 테이블·키오스크를 만들 수 있습니다.") });
@@ -370,36 +374,35 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
   const roomForm = room ? <RoomNameForm room={room} rooms={document.rooms} pending={pending || Boolean(layoutLock)} saving={renamePending} focusRoomId={focusRoomNameId} onSave={renameRoom} deleteAction={roomAction}/> : null;
   const registrationPanel = <ContentPanel surface="muted" density="controls">{roomForm}{room && registrationContent ? <div className="site-content-divider">{registrationContent}</div> : registrationContent}</ContentPanel>;
   // Renewal B (OpsSubB frame 11): 선택한 룸 and 등록 rows in one gray panel above the floor-plan card.
-  const roomPanel = roomForm ? <ContentPanel surface="muted" density="controls">{roomForm}</ContentPanel> : null;
+  const renameDialog = room ? <AmDialog open={renameOpen} onOpenChange={setRenameOpen} surface="ops" size="sm" title="룸 이름 바꾸기" subtitle={room.name || "이름 없는 룸"} busy={renamePending}>
+    <RoomNameForm alwaysEditing onDone={() => setRenameOpen(false)} room={room} rooms={document.rooms} pending={pending || Boolean(layoutLock)} saving={renamePending} onSave={renameRoom} deleteAction={null}/>
+  </AmDialog> : null;
 
   // Renewal C step 3 (OpsSubC2 06): 가로 and 세로 cell counts per room, set separately.
   const grid = floorRoomGrid(room);
   const axisControl = (axis: keyof FloorGrid, label: string) => {
     if (!grid) return null;
     const value = grid[axis], smaller = { ...grid, [axis]: value - 1 }, larger = { ...grid, [axis]: value + 1 };
-    return <div className="site-floor-grid-control site-action-row" data-wrap="nowrap" role="group" aria-label={`${label} 칸 수`}>
-      <span className="type-caption site-copy-muted">{label}</span>
-      <Button type="button" variant="ghost" size="icon" iconSize="compact" aria-label={`${label} 칸 줄이기`}
+    return <span className="am-ops-stepper" role="group" aria-label={`${label} 칸 수`}>
+      {label}
+      <button type="button" aria-label={`${label} 칸 줄이기`}
         disabled={!editing || pending || value <= FLOOR_GRID.min || roomPlacements.length > smaller.columns * smaller.rows}
-        onClick={() => resizeGrid(smaller)}><Minus aria-hidden="true" /></Button>
-      <output className="type-label" aria-live="polite">{value}칸</output>
-      <Button type="button" variant="ghost" size="icon" iconSize="compact" aria-label={`${label} 칸 늘리기`}
+        onClick={() => resizeGrid(smaller)}><Minus aria-hidden="true" /></button>
+      <output aria-live="polite">{value}칸</output>
+      <button type="button" aria-label={`${label} 칸 늘리기`}
         disabled={!editing || pending || value >= FLOOR_GRID.max}
-        onClick={() => resizeGrid(larger)}><Plus aria-hidden="true" /></Button>
-    </div>;
+        onClick={() => resizeGrid(larger)}><Plus aria-hidden="true" /></button>
+    </span>;
   };
   const gridControls = !mobile && grid ? <>{axisControl("columns", "가로")}{axisControl("rows", "세로")}</> : null;
 
   const selectionButtons = <>
-    <Button variant="outline" size="compact" disabled={pending || !roomPlacements.length || checked.length === roomPlacements.length}
-      onClick={() => { setSelectedId(""); setCheckedIds(new Set(roomPlacements.map(point => point.pointId))); }}>전체 선택 <CheckCircle2 aria-hidden="true" /></Button>
-    <Button variant="secondary" size="compact" disabled={pending || !selectedForMove.length}
-      onClick={clearSelection}>선택 해제</Button>
-    {!roomManagement && <Button variant="outline" size="compact" disabled={!editing || pending || !checked.length}
-      onClick={() => { setDraft(checked.reduce((draft, placement) => removeFloorPlacement(draft, placement.pointId), document)); clearSelection(); }}>배치 해제</Button>}
-    {onArchivePoints && <Button variant="outline" size="compact" disabled={!canChangeLayout || pending || !checked.length || canArchivePoints?.(checkedPoints) === false}
-      onClick={() => { setArchiveError(""); setArchiveSelection(checkedPoints); }}>보관</Button>}
-    {checked.length > 0 && <span className="type-caption site-copy-muted" role="status">{checked.length}개 선택</span>}
+    <button type="button" className="am-ops-sbtn" disabled={pending || !roomPlacements.length || checked.length === roomPlacements.length}
+      onClick={() => { setSelectedId(""); setCheckedIds(new Set(roomPlacements.map(point => point.pointId))); }}>전체 선택</button>
+    <button type="button" className="am-ops-sbtn" disabled={pending || !selectedForMove.length}
+      onClick={clearSelection}>선택 해제</button>
+    {onArchivePoints && <button type="button" className="am-ops-sbtn" disabled={!canChangeLayout || pending || !checked.length || canArchivePoints?.(checkedPoints) === false}
+      onClick={() => { setArchiveError(""); setArchiveSelection(checkedPoints); }}>보관</button>}
   </>;
 
   const pointActions = selectedPoint ? <>
@@ -407,19 +410,22 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
   </> : null;
 
   const pointEditor = selectedPoint
-    ? renderSelectedEditor?.(selectedPoint, pending || !canChangeLayout, pointActions)
+    ? renderSelectedEditor?.(selectedPoint, pending || !canChangeLayout, null)
     : null;
   const pointSettings = selectedPoint && renderSelectedPoint ? renderSelectedPoint(selectedPoint, pending) : null;
   // Renewal C step 3-2 (OpsSubC2 06): 고른 테이블 · 새로 등록 + 아직 배치 안 한 것 on the right, saving in a black band.
   const sidePanel = <aside className="am-ops-floor-side" aria-label="테이블·키오스크 설정">
     <section className="am-ops-floor-box" aria-label={selectedPoint ? `${selectedPoint.label} 설정` : "고른 테이블·키오스크"}>
       {selectedPoint ? <>
-        <h3 className="type-content-title am-ops-floor-box-title">{selectedPoint.label}<small>{selectedPoint.kind === "kiosk" ? "키오스크" : "테이블"}</small></h3>
+        <h3 className="type-content-title am-ops-floor-box-title"><span>{selectedPoint.label}{selectedPoint.kind === "kiosk" ? <small>키오스크</small> : null}</span>
+          <span className="am-ops-pill" data-tone={selectedPoint.status === "active" ? "done" : "neutral"}>{selectedPoint.status === "active" ? "사용 중" : "꺼짐"}</span></h3>
         {pointEditor}
         {pointSettings}
+        {pointActions ? <div className="am-ops-frow am-ops-floor-arch">{pointActions}<span>주문 이력은 남아요</span></div> : null}
       </> : <>
         <h3 className="type-content-title am-ops-floor-box-title">{checked.length ? `${checked.length}개 선택` : "고른 것 없음"}</h3>
-        <p className="am-ops-floor-box-note">{checked.length ? "아래 버튼으로 다른 룸으로 옮기거나 보관할 수 있어요." : "배치도에서 테이블·키오스크를 누르면 이름, 주문·호출 받기, 기기 연결, 보관을 여기서 바꿔요."}</p>
+        <p className="am-ops-floor-box-note">{checked.length ? "아래 검정 띠에서 다른 룸으로 옮기거나, 여기서 보관할 수 있어요." : "배치도에서 테이블·키오스크를 누르면 이름, 주문·호출 받기, 기기 연결, 보관을 여기서 바꿔요."}</p>
+        <div className="am-ops-floor-pick">{selectionButtons}</div>
       </>}
     </section>
     <section className="am-ops-floor-box" aria-label="새로 등록">
@@ -428,7 +434,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
         <div className="site-field-stack">{registrationContent}</div>
       </div>
       {room ? <div className="am-ops-floor-tray" role="group" aria-label="아직 배치 안 한 것">
-        <p className="am-ops-floor-tray-head">아직 배치 안 한 것 <span>{tray.length}</span>{tray.length ? <small>{mobile ? " · 누르면 빈칸에 놓여요" : " · 빈칸으로 끌어다 놓기"}</small> : null}</p>
+        <p className="am-ops-floor-tray-head">아직 배치 안 한 것{tray.length ? (mobile ? " · 누르면 빈칸에 놓여요" : " · 빈칸으로 끌어다 놓기") : ""}</p>
         {tray.length ? <ul>
           {tray.map(point => <li key={point.id}>
             <button type="button" className="am-ops-floor-chip" draggable={editing} aria-pressed={mobile ? undefined : chosenTray?.id === point.id}
@@ -446,6 +452,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
         </ul> : <p className="am-ops-floor-box-note">모두 배치했어요. 배치도의 ✕를 누르면 여기로 빠져요.</p>}
       </div> : null}
     </section>
+    {sideFooter}
   </aside>;
   const savedState = pending ? "저장 중이에요" : dirty ? "저장하지 않은 변경이 있어요" : "배치도를 모두 저장했어요";
   const saveBand = <div className="am-ops-floor-savebar">
@@ -463,27 +470,27 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
     <ActionFeedbackToast message={feedback?.error === false ? feedback.message : undefined} eventKey={feedback} />
     <AmRoomTabs label="매장 공간" rooms={document.rooms} value={room?.id ?? ""} disabled={pending} busyRoomId={renamePending ? room?.id : undefined}
       onValueChange={value => { setRoomId(value); setTargetRoomId(""); setTrayId(""); clearSelection(); setRemoveRoom(false); }}
-      action={<Tooltip><TooltipTrigger asChild><Button iconAppearance="framed" ref={roomAddRef} type="button" variant="outline" shape="rounded" size="icon" onClick={addRoom} disabled={pending || Boolean(layoutLock) || document.rooms.length >= 30} aria-label={roomAddPending?"룸 추가 중":"룸 추가"} aria-busy={roomAddPending}>{roomAddPending ? <LoadingSpinner /> : <Plus aria-hidden="true" />}</Button></TooltipTrigger><TooltipContent>룸 추가</TooltipContent></Tooltip>}>
+      action={roomManagement ? undefined : <Tooltip><TooltipTrigger asChild><Button iconAppearance="framed" ref={roomAddRef} type="button" variant="outline" shape="rounded" size="icon" onClick={addRoom} disabled={pending || Boolean(layoutLock) || document.rooms.length >= 30} aria-label={roomAddPending?"룸 추가 중":"룸 추가"} aria-busy={roomAddPending}>{roomAddPending ? <LoadingSpinner /> : <Plus aria-hidden="true" />}</Button></TooltipTrigger><TooltipContent>룸 추가</TooltipContent></Tooltip>}
+      after={roomManagement ? <>
+        <button ref={roomAddRef} type="button" className="am-ops-sbtn" onClick={addRoom} disabled={pending || Boolean(layoutLock) || document.rooms.length >= 30} aria-busy={roomAddPending}>{roomAddPending ? <LoadingSpinner /> : <Plus aria-hidden="true" />}{roomAddPending ? "룸 추가 중" : "룸"}</button>
+        {room ? <button type="button" className="am-ops-gbtn" disabled={pending || Boolean(layoutLock)} onClick={() => setRenameOpen(true)}>이름 바꾸기</button> : null}
+        {room ? roomAction : null}
+      </> : undefined}
+      trailing={roomManagement && room && !mobile ? <>
+        {gridControls}
+        <button type="button" className="am-ops-ibtn" disabled={pending || !dirty} onClick={resetLayout} aria-label="되돌리기" title="마지막으로 저장한 배치로 되돌리기"><RotateCcw aria-hidden="true" /></button>
+      </> : undefined}>
     <div className="site-stack-group">
     {layoutLock && !registrationContent && <p className="type-body-sm site-copy-muted" role="status">{layoutLock}</p>}
-    {roomManagement ? roomPanel : registrationPanel}
+    {roomManagement ? <>{renameDialog}<AmOpsTitlebarTools>
+      {room ? <span className="am-ops-wbmeta">{room.name || "이름 없는 룸"} · {grid ? `${grid.columns * grid.rows}칸 중 ${roomPlacements.length}개 배치` : `${roomPlacements.length}개`} · 한 룸에 30개 안쪽을 추천해요</span> : null}
+      <span className="am-ops-bar-spacer" aria-hidden="true" />
+      {titleTools}
+    </AmOpsTitlebarTools></> : registrationPanel}
     <div className={roomManagement ? "am-ops-floor-body" : "site-stack-group"}>
     <FloorPlanWorkspace roomManagement={roomManagement} canvasActions={roomManagement ? undefined : resetAction} tools={<>
       {roomManagement && <>
         <FloorPlanDesktopNotice returnFocusRef={registrationToolbarRef} />
-        {room && <div className="am-ops-floor-head">
-          <h3 className="type-content-title">{room.name || "이름 없는 룸"} 배치도</h3>
-          <span className="am-ops-muted">{grid ? `${grid.columns * grid.rows}칸 중 ${roomPlacements.length}개 배치` : `${roomPlacements.length}개`}</span>
-          <span className="am-ops-floor-head-tools">
-            {gridControls}
-            <Tooltip><TooltipTrigger asChild>
-              <Button type="button" variant="outline" size="compact" disabled={pending || !dirty} onClick={resetLayout}><RotateCcw aria-hidden="true" />되돌리기</Button>
-            </TooltipTrigger><TooltipContent>마지막으로 저장한 배치로 되돌립니다</TooltipContent></Tooltip>
-          </span>
-        </div>}
-        {room && <div className="site-floor-room-actions">
-          <div className="site-action-row">{selectionButtons}</div>
-        </div>}
       </>}
       {!roomManagement && <>
         <div className="site-action-row" data-wrap="nowrap"><h3 className="type-content-title">미배치 {unplaced.length}개 · 현재 룸 {roomPlacements.length}개</h3><InfoTooltip label="테이블·키오스크 배치 안내"><p>{placementReason}</p><p>테이블·키오스크 추가와 이름·배치는 하단 저장으로 확정합니다. 룸 생성·이름 변경과 보관·복원은 즉시 반영됩니다.</p><p>‘되돌리기’를 누르면 마지막 저장 배치로 돌아갑니다.</p></InfoTooltip></div>
@@ -510,7 +517,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
       </div>
       <p id={helpId} className={roomManagement ? "sr-only" : "type-footnote site-copy-muted"} role="status">{selectedPoint ? `${selectedPoint.label} 선택됨 · ${mobile ? "모바일에서는 위치를 편집할 수 없습니다." : "영역을 끌거나 방향키로 이동할 수 있습니다. 크기는 모든 테이블·키오스크가 같습니다."}` : "이동할 테이블·키오스크 영역을 선택해 주세요."}</p>
     </>}>
-      {!room ? <EmptyState headingLevel={3} icon={<LayoutGrid />} title="배치할 공간을 만들어 주세요" description="‘룸 추가’로 공간을 만들면 등록된 테이블·키오스크의 영역을 배치할 수 있습니다." /> : <FloorPlanViewport name={room.name}><FloorPlanCanvas ref={boardRef} data-mobile-cards="true" name={room.name} grid={floorRoomGrid(room)} editing={editing} onPointerDown={event => { if (event.target === event.currentTarget) clearSelection(); }} aria-describedby={helpId} onPointerMove={move} onPointerUp={e => end(e)} onPointerCancel={e => end(e, true)} onLostPointerCapture={e => end(e, true)} onKeyDown={event => { if (event.key !== "Escape") return; const g = gesture.current; if (!g) return; setDraft(g.before); gesture.current = null; if (boardRef.current?.hasPointerCapture(g.pointerId)) boardRef.current.releasePointerCapture(g.pointerId); }}>
+      {!room ? <EmptyState headingLevel={3} icon={<LayoutGrid />} title="배치할 공간을 만들어 주세요" description="‘룸 추가’로 공간을 만들면 등록된 테이블·키오스크의 영역을 배치할 수 있습니다." /> : <FloorPlanViewport name={room.name} fit={roomManagement && Boolean(grid)}><FloorPlanCanvas ref={boardRef} data-mobile-cards="true" name={room.name} grid={floorRoomGrid(room)} editing={editing} onPointerDown={event => { if (event.target === event.currentTarget) clearSelection(); }} aria-describedby={helpId} onPointerMove={move} onPointerUp={e => end(e)} onPointerCancel={e => end(e, true)} onLostPointerCapture={e => end(e, true)} onKeyDown={event => { if (event.key !== "Escape") return; const g = gesture.current; if (!g) return; setDraft(g.before); gesture.current = null; if (boardRef.current?.hasPointerCapture(g.pointerId)) boardRef.current.releasePointerCapture(g.pointerId); }}>
         {editing && grid ? openCells.map(cell => {
           const key = `${cell.column}:${cell.row}`, rect = floorCellRect(grid, cell.column, cell.row);
           const where = `${cell.row + 1}행 ${cell.column + 1}열`;
@@ -528,7 +535,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
         }) : null}
         {roomPlacements.map(p => {
           const point = visiblePoints.find(point => point.id === p.pointId)!;
-          return <FloorPlanObject key={p.pointId} rect={p} label={point.label} typeLabel={point.kind === "kiosk" ? "키오스크" : "테이블"} labelRole={roomManagement ? "item-title" : undefined} icon={roomManagement ? undefined : point.kind === "kiosk" ? <Monitor /> : <Armchair />} pointKind={point.kind ?? "table"}
+          return <FloorPlanObject key={p.pointId} rect={p} label={point.label} typeLabel={point.kind === "kiosk" ? "키오스크" : "테이블"} labelRole={roomManagement ? "item-title" : undefined} summary={roomManagement ? pointMeta?.(point) : undefined} icon={roomManagement ? undefined : point.kind === "kiosk" ? <Monitor /> : <Armchair />} pointKind={point.kind ?? "table"}
             onDismissSettings={clearSelection}
             checked={checkedIds.has(p.pointId)}
             selectionControl={requireEdit ? <Checkbox shape="circle" showUncheckedMark={roomManagement} aria-label={`${point.label} 선택`} checked={checkedIds.has(p.pointId)}
@@ -541,7 +548,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
                   return next;
                 });
               }} /> : undefined}
-            selected={selected?.pointId === p.pointId} managementActions={!roomManagement && selected?.pointId === p.pointId ? renderSelectedActions?.(point, pending) : null} actions={editing && roomManagement && selected?.pointId === p.pointId ? <Tooltip><TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" iconSize="compact" disabled={pending} aria-label={`${point.label} 배치에서 빼기`} onClick={() => holdPoint(p.pointId)}><X aria-hidden="true" /></Button></TooltipTrigger><TooltipContent>배치에서 빼기 · 아직 배치 안 한 것으로 가요</TooltipContent></Tooltip> : editing && !roomManagement ? <Tooltip><TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" disabled={pending} aria-label={`${point.label} 배치 해제`} onClick={() => { setDraft(previous => removeFloorPlacement(previous,p.pointId)); setSelectedId(current => current === p.pointId ? "" : current); requestAnimationFrame(() => placementSelectRef.current?.focus()); }}><X aria-hidden="true" /></Button></TooltipTrigger><TooltipContent>배치 해제 · 등록 정보는 유지됩니다</TooltipContent></Tooltip> : undefined} aria-describedby={helpId} onClick={() => { if (!editing) selectPoint(p.pointId); }} onPointerDown={e => begin(e, p)} onKeyDown={e => {
+            selected={selected?.pointId === p.pointId} managementActions={!roomManagement && selected?.pointId === p.pointId ? renderSelectedActions?.(point, pending) : null} actions={editing && roomManagement && selected?.pointId === p.pointId ? <button type="button" className="am-ops-floor-x" disabled={pending} aria-label={`${point.label} 배치에서 빼기`} title="배치에서 빼기 · 아직 배치 안 한 것으로 가요" onClick={() => holdPoint(p.pointId)}><X aria-hidden="true" /></button> : editing && !roomManagement ? <Tooltip><TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" disabled={pending} aria-label={`${point.label} 배치 해제`} onClick={() => { setDraft(previous => removeFloorPlacement(previous,p.pointId)); setSelectedId(current => current === p.pointId ? "" : current); requestAnimationFrame(() => placementSelectRef.current?.focus()); }}><X aria-hidden="true" /></Button></TooltipTrigger><TooltipContent>배치 해제 · 등록 정보는 유지됩니다</TooltipContent></Tooltip> : undefined} aria-describedby={helpId} onClick={() => { if (!editing) selectPoint(p.pointId); }} onPointerDown={e => begin(e, p)} onKeyDown={e => {
             if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectPoint(p.pointId); }
             if (!editing || pending || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
             e.preventDefault(); setSelectedId(p.pointId); const step = e.shiftKey ? 32 : 8, keyGrid = floorRoomGrid(room), stepX=keyGrid ? 100/keyGrid.columns : step/FLOOR_GEOMETRY.width*100, stepY=keyGrid ? 100/keyGrid.rows : step/FLOOR_GEOMETRY.height*100;

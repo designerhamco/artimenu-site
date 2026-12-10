@@ -32,7 +32,7 @@ export function useAmMinWidth(px: number) {
 export type AmRoom = { id: string; name: string; emoji?: string; /** Number shown after the name (renewal C: tables in the room). */ count?: number };
 
 /** Room selector (8px rounded rectangles, the add action fixed at the start) with its panel. */
-export function AmRoomTabs({ label, rooms, value, onValueChange, action, trailing, includeAll, disabled, busyRoomId, children }: {
+export function AmRoomTabs({ label, rooms, value, onValueChange, action, after, trailing, includeAll, disabled, busyRoomId, children }: {
   label: string;
   /** Tools on the right of the room row (e.g. 자세히 / 간단히, OpsSubC 01). */
   trailing?: ReactNode;
@@ -40,6 +40,8 @@ export function AmRoomTabs({ label, rooms, value, onValueChange, action, trailin
   value: string;
   onValueChange: (value: string) => void;
   action?: ReactNode;
+  /** Buttons right after the room list (OpsSubC2 06: + 룸 · 이름 바꾸기 · 룸 삭제). */
+  after?: ReactNode;
   includeAll?: boolean;
   disabled?: boolean;
   busyRoomId?: string;
@@ -55,7 +57,7 @@ export function AmRoomTabs({ label, rooms, value, onValueChange, action, trailin
     active?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [value, rooms.length, includeAll]);
 
-  if (!rooms.length && !action) return <>{children}</>;
+  if (!rooms.length && !action && !after) return <>{children}</>;
 
   function move(event: KeyboardEvent<HTMLDivElement>) {
     const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
@@ -89,6 +91,7 @@ export function AmRoomTabs({ label, rooms, value, onValueChange, action, trailin
             );
           })}
         </div>
+        {after}
         {trailing ? <><span className="am-ops-spacer" aria-hidden="true" />{trailing}</> : null}
       </div>
       <div role="tabpanel" id={`${base}-panel`} aria-labelledby={tabs.some(tab => tab.id === value) ? tabId(value) : undefined} className="am-ops-roompanel">
