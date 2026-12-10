@@ -1,7 +1,8 @@
 import "server-only";
 import { isAwaitingAccept, orderAcceptStage, type OrderAcceptStage } from "@/lib/order-accept";
 import { readMenuOrderSettings } from "@/lib/menu-order-settings";
-import {defaultOrderHistoryFilters, normalizeOrderHistory, orderHistoryBounds, orderCursorPredicate, encodeOrderCursor, isCurrentOrder, ORDER_HISTORY_PAGE_SIZE, OrderHistoryInputError, type OrderHistoryFilters, type OrderHistorySearch, type OrderCursor} from "@/lib/order-history-query";
+import { floorMemberships, normalizeFloorDocument } from "@/lib/menu-floor-plan";
+import {defaultOrderHistoryFilters, normalizeOrderHistory, orderHistoryBounds, orderCursorPredicate, encodeOrderCursor, isCurrentOrder, ORDER_HISTORY_PAGE_SIZE, OrderHistoryInputError, ORDER_HISTORY_GROUPS, type OrderHistoryGroup, type OrderHistoryFilters, type OrderHistorySearch, type OrderCursor} from "@/lib/order-history-query";
 import { hasPaidTableOperationsAccess } from "@/lib/server/table-operations-eligibility-service";
 
 import {
@@ -143,10 +144,27 @@ export type OrderDashboardOrder = {
   items: OrderDashboardItem[];
 };
 
+/** Rooms of the saved floor plan and each table's room, for the history 룸 filter. Unreadable plan = no rooms, never an error. */
+async function loadHistoryRooms(supabase: { from: (table: string) => any }, menuSiteId: string) { // eslint-disable-line @typescript-eslint/no-explicit-any
+  try {
+    const result = await supabase.from("menu_floor_plans").select("document").eq("menu_site_id", menuSiteId).maybeSingle();
+    if (result.error || !result.data) return { rooms: [], tableRoomIds: {} };
+    const document = normalizeFloorDocument(result.data.document);
+    const rooms = document.rooms.map(room => ({ id: room.id, name: room.name }));
+    const known = new Set(rooms.map(room => room.id));
+    const tableRoomIds: Record<string, string> = {};
+    for (const member of floorMemberships(document)) if (known.has(member.roomId)) tableRoomIds[member.pointId] = member.roomId;
+    return { rooms, tableRoomIds };
+  } catch { return { rooms: [], tableRoomIds: {} }; }
+}
+
 export type OrderDashboardView = {
   kind: "current" | "history"; filters: OrderHistoryFilters; error?: string;
   totalCount: number | null; olderCursor: string | null; newerCursor: string | null;
   tables: Array<{id:string;label:string;archived:boolean}>;
+  /** History only (OpsSubC 02-2): rooms and people to filter by, and how many orders each chip holds under the other filters. */
+  rooms?: Array<{id:string;name:string}>; handlers?: Array<{id:string;name:string}>;
+  groupCounts?: Record<"all"|OrderHistoryGroup, number>;
 };
 export type OrderDashboardPageData = {
   view?: OrderDashboardView;
@@ -297,6 +315,7 @@ export async function listOrderDashboard(
   const view: OrderDashboardView = {kind:history?"history":"current", filters:request?.filters??defaultOrderHistoryFilters(), error:queryError, totalCount:0, olderCursor:null, newerCursor:null, tables:[]};
   const columns = "id, order_number, menu_table_id, service_table_id, settlement_group_id, status, payment_status, payment_method, request_text, total_amount, currency, status_updated_by, payment_completed_by, accepted_at, cooking_at, ready_at, served_at, cancelled_at, cancellation_reason, payment_completed_at, created_at, updated_at, staff_created_by";
   let orders: OrderRow[] = [];
+  let historyRooms:{rooms:Array<{id:string;name:string}>;tableRoomIds:Record<string,string>}={rooms:[],tableRoomIds:{}};
   if (history) {
     for(let offset=0;;offset+=500){
       const choices=await supabase.from("menu_tables").select("id,label,point_kind,status").eq("menu_site_id",menuSiteId).order("id",{ascending:true}).range(offset,offset+499);
@@ -305,10 +324,21 @@ export async function listOrderDashboard(
       if(batch.length<500)break;
     }
     view.tables.sort((a,b)=>a.label.localeCompare(b.label,"ko-KR"));
+    historyRooms=await loadHistoryRooms(supabase,menuSiteId);
+    view.rooms=historyRooms.rooms;
     if(request&&!queryError){
       const {filters,cursor,direction}=request,bounds=orderHistoryBounds(filters);
-      const filtered = () => {
-        let query=supabase.from("menu_customer_orders").select(columns,{count:"exact"}).eq("menu_site_id",menuSiteId).gte("created_at",bounds.from).lt("created_at",bounds.until);
+      // 룸: the tables that belong to the room in the saved floor plan. A room nobody sits in matches nothing.
+      const roomTableIds=filters.roomId?Object.entries(historyRooms.tableRoomIds).filter(([,roomId])=>roomId===filters.roomId).map(([tableId])=>tableId):null;
+      const filtered = (group:string=filters.group,select:string=columns) => {
+        let query=supabase.from("menu_customer_orders").select(select,{count:"exact"}).eq("menu_site_id",menuSiteId).gte("created_at",bounds.from).lt("created_at",bounds.until);
+        if(group==="refunded")query=query.eq("payment_status","refunded");
+        else if(group==="cancelled")query=query.eq("status","cancelled").neq("payment_status","refunded");
+        else if(group==="done")query=query.eq("status","served").in("payment_status",["manual_paid","paid"]);
+        else if(group==="open")query=query.neq("status","cancelled").neq("payment_status","refunded").or("status.neq.served,payment_status.eq.unpaid");
+        if(roomTableIds)query=query.in("menu_table_id",roomTableIds.length?roomTableIds:["00000000-0000-4000-8000-000000000000"]);
+        // 처리한 사람: the person the row shows (last status change, else who recorded the payment).
+        if(filters.handlerId)query=query.or(`status_updated_by.eq.${filters.handlerId},and(status_updated_by.is.null,payment_completed_by.eq.${filters.handlerId})`);
         if(filters.status!=="all")query=query.eq("status",filters.status);
         if(filters.paymentStatus!=="all")query=query.eq("payment_status",filters.paymentStatus);
         if(filters.tableId)query=query.eq("menu_table_id",filters.tableId);
@@ -317,12 +347,18 @@ export async function listOrderDashboard(
       };
       let pageQuery=filtered();
       if(cursor)pageQuery=pageQuery.or(orderCursorPredicate(cursor,direction));
-      const [page,count] = await Promise.all([
+      const [page,count,...groupCounts] = await Promise.all([
         pageQuery.order("created_at",{ascending:direction==="newer"}).order("id",{ascending:direction==="newer"}).limit(ORDER_HISTORY_PAGE_SIZE+1),
         // Count the complete filtered range, not only the current cursor page.
         cursor?filtered().limit(0):Promise.resolve(null),
+        // Chip counts: every group under the other filters. A failed count shows no number rather than an error.
+        ...(["all",...ORDER_HISTORY_GROUPS] as const).map(group=>filtered(group,"id").limit(0)),
       ]);
       if(page.error)mapReadError(page.error);if(count?.error)mapReadError(count.error);
+      if(groupCounts.every(result=>!result.error&&typeof result.count==="number")){
+        const [all,done,open,cancelled,refunded]=groupCounts.map(result=>result.count as number);
+        view.groupCounts={all,done,open,cancelled,refunded};
+      }
       view.totalCount=count?.count??page.count;
       const rows=(page.data??[]) as unknown as OrderRow[], extra=rows.length>ORDER_HISTORY_PAGE_SIZE;
       orders=rows.slice(0,ORDER_HISTORY_PAGE_SIZE);if(direction==="newer")orders.reverse();
@@ -391,6 +427,7 @@ export async function listOrderDashboard(
   if (history) {
     const staff = await loadMenuSiteStaff(supabase, [menuSiteId]).catch(() => new Map<string, MenuSiteStaffPerson[]>());
     for (const person of staff.get(menuSiteId) ?? []) staffNames.set(person.userId, person.name ?? person.email ?? "직원");
+    view.handlers = [{ id: ownerUserId, name: "사장" }, ...[...staffNames].filter(([id]) => id !== ownerUserId).map(([id, name]) => ({ id, name }))];
   }
   const handlerOf = (userId: string | null) => !userId ? null
     : userId === ownerUserId ? { name: "사장", owner: true } : { name: staffNames.get(userId) ?? "직원", owner: false };

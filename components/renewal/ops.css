@@ -402,3 +402,6 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 .am-ops-nt-blocked > span { flex: 1; min-width: 0; }
 .am-ops-nt-blocked > button { flex: none; height: 32px; padding: 0 12px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; color: #000; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 @media (max-width: 639px) { .am-ops-nt-rcv { grid-template-columns: 1fr; } .am-ops-nt-snd { grid-template-columns: 56px minmax(0, 1fr); } .am-ops-nt-snd > button { grid-column: 2; justify-self: start; } .am-ops-nt-blocked { flex-wrap: wrap; } }
+/* Top bar numbers (canvas .nav a i): work waiting in 주문 · 호출 · 주방 · 대기번호. */
+.am-ops-nav-count { display: grid; flex: none; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ff4600; color: #fff; font-style: normal; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.am-ops-nav-item[data-active="true"] .am-ops-nav-count { background: #fff; color: #000; }

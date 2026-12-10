@@ -28,3 +28,25 @@ test("오래된 미처리·제공완료 미결제는 현재 주문에 남고 취
  assert.equal(isCurrentOrder({status:"served",paymentStatus:"paid"}),false);
  assert.equal(isCurrentOrder({status:"cancelled",paymentStatus:"unpaid"}),false);
 });
+
+test("history chips, room and handler filters are validated and kept in the address", async () => {
+  const query = await import("./order-history-query");
+  const room = "11111111-1111-4111-8111-111111111111", person = "22222222-2222-4222-8222-222222222222";
+  const request = query.normalizeOrderHistory({ group: "open", roomId: room, handlerId: person }, new Date("2026-12-10T03:00:00Z"));
+  assert.equal(request.filters.group, "open");
+  assert.equal(request.filters.roomId, room);
+  assert.equal(request.filters.handlerId, person);
+  const href = query.orderHistoryHref("/x", request.filters);
+  assert.match(href, /group=open/);
+  assert.match(href, new RegExp(`roomId=${room}`));
+  assert.match(href, new RegExp(`handlerId=${person}`));
+  assert.equal(query.normalizeOrderHistory({}, new Date("2026-12-10T03:00:00Z")).filters.group, "all");
+  assert.throws(() => query.normalizeOrderHistory({ group: "everything" }), query.OrderHistoryInputError);
+  assert.throws(() => query.normalizeOrderHistory({ roomId: "hall" }), query.OrderHistoryInputError);
+  assert.throws(() => query.normalizeOrderHistory({ handlerId: "x,status.eq.served" }), query.OrderHistoryInputError);
+  assert.equal(query.orderHistoryGroupOf({ status: "cancelled", paymentStatus: "refunded" }), "refunded");
+  assert.equal(query.orderHistoryGroupOf({ status: "cancelled", paymentStatus: "unpaid" }), "cancelled");
+  assert.equal(query.orderHistoryGroupOf({ status: "served", paymentStatus: "manual_paid" }), "done");
+  assert.equal(query.orderHistoryGroupOf({ status: "served", paymentStatus: "unpaid" }), "open");
+  assert.equal(query.orderHistoryGroupOf({ status: "preparing", paymentStatus: "paid" }), "open");
+});

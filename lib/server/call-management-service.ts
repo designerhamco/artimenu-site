@@ -256,7 +256,10 @@ export async function transitionStaffCall({
   const now = new Date().toISOString();
   const update = normalizedNext === "acknowledged"
     ? { status: normalizedNext, acknowledged_by: context.actorUserId, acknowledged_at: now }
-    : { status: normalizedNext, completed_by: context.actorUserId, completed_at: now };
+    : current.status === "pending"
+      // Finished straight from 기다리는 중: the same person and moment count as the check, as the table's status rule needs.
+      ? { status: normalizedNext, acknowledged_by: context.actorUserId, acknowledged_at: now, completed_by: context.actorUserId, completed_at: now }
+      : { status: normalizedNext, completed_by: context.actorUserId, completed_at: now };
 
   const updateResult = await supabase
     .from("menu_customer_calls")

@@ -5,6 +5,7 @@ import { AmOpsBrandMark, AmOpsShell, type AmOpsNavItem } from "@/components/rene
 import AmOpsClock from "@/components/renewal/AmOpsClock";
 import OperationReceptionStatus, { type loadReception } from "./OperationReceptionStatus";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { loadOperationNavCounts } from "@/lib/server/operation-nav-counts";
 import { ALL_MENU_SITE_ID, allMenuOperationsHref, allMenuOperationSites } from "@/lib/all-menu-operations";
 import { operationMenuTargets } from "@/lib/operation-menu-targets";
 import OperationMenuTarget from "./OperationMenuTarget";
@@ -131,6 +132,10 @@ export default async function StoreOperationsShell({
       id: site.menuSiteId, label: site.name || "이름 없는 메뉴판", href: getSectionHref(site, activeSection),
     }))]} /> : null;
 
+  // Numbers beside 주문 · 호출 · 주방 · 대기번호 (canvas top bar), only for what this person may open.
+  const navCounts = selectedSite && !allMenus ? await loadOperationNavCounts(selectedSite.menuSiteId, {
+    orders: Boolean(selectedSite.operationAccess.orders), calls: Boolean(selectedSite.operationAccess.calls), pickup: Boolean(selectedSite.operationAccess.pickup),
+  }) : {};
   const items: AmOpsNavItem[] = [{
     key: "dashboard", label: "대시보드", group: "live", icon: <NavIcon icon="dashboard" />, active: activeSection === "dashboard",
     href: selectedSite || allMenus ? allMenus ? allMenuOperationsHref("dashboard") : `/mypage/operations?site=${encodeURIComponent(selectedSite!.menuSiteId)}` : null,
@@ -170,7 +175,8 @@ export default async function StoreOperationsShell({
       items.push({ ...base, href: lockPage, reason });
       continue;
     }
-    items.push({ ...base, settingsOnly: !enabled,
+    const count = enabled && !allMenus && (item.key === "orders" || item.key === "calls" || item.key === "kitchen" || item.key === "pickup") ? navCounts[item.key] : undefined;
+    items.push({ ...base, settingsOnly: !enabled, count,
       href: allMenus ? allMenuOperationsHref(item.key) : `/mypage/menus/${selectedSite!.menuSiteId}/${item.key}${enabled ? "" : "/settings"}` });
   }
 

@@ -34,7 +34,7 @@ function dashboard(kind: "orders" | "calls") {
     "@/components/renewal": { amButtonClass: () => "am-btn", AmNotice: panel },
     "@/components/renewal/AmOps": { AmOpsCard: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children), AmOpsChip: panel, AmOpsEmpty: panel },
     "@/components/renewal/AmOpsWork": { AmOpsTitlebarTools: stub, AmOpsRefresh: stub, AmOpsBar: panel, AmOpsCounts: stub, AmOpsSpacer: stub, AmRoomTabs: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children) },
-    "@/app/components/ui/site-icon": { Search: stub },
+    "@/app/components/ui/site-icon": { Search: stub, Check: stub },
     "@/lib/menu-floor-plan": { readableFloorDocument: (document: unknown) => document },
     "@/lib/operations-history": { getHistoryPlacements: () => [] },
     "@/components/mypage/OrderStage": { default: stub },
