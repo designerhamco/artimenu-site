@@ -3,6 +3,7 @@ import { getTenPercentDiscountedAnnualPrice } from "@/lib/annual-pricing";
 import { isValidTemplateKey, type TemplateCategoryKey, type TemplateKey } from "@/lib/templates";
 import type { AppliedPromotionSnapshot } from "@/lib/promotions";
 import type { SocialLinkInput } from "@/lib/social-links";
+import type { ServiceTier } from "@/lib/service-tiers";
 
 export type PlanKey = "basic" | "pro" | "large_screen" | "qr_order" | "premium_dining_tablet";
 export type BuyerType = "individual" | "business";
@@ -225,6 +226,8 @@ export type MenuCreationProduct = typeof menuCreationProduct;
 
 export type MenuOrderPayload = {
   menuDesignId?: string;
+  /** 베이직·다이닝 이용 범위 ①②③ (2026-12-10). */
+  serviceTier?: ServiceTier;
   product_key?: PaymentProductKey;
   plan_type?: PlanType;
   payment_type?: PaymentType;

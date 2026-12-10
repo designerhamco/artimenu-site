@@ -5,7 +5,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 
 import { ChevronDown } from "@/app/components/ui/site-arrow";
-import { AlertCircle, Check, CheckCircle2, Info, Lock } from "@/app/components/ui/site-icon";
+import { AlertCircle, Check, CheckCircle2, Info, Lock, Minus } from "@/app/components/ui/site-icon";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 /*
@@ -27,22 +27,70 @@ export function AmApplyPage({ title, lead, main, aside }: { title: string; lead:
   );
 }
 
-export function AmApplyPicked({ image, name, meta, priceLabel, price, regularPrice }: { image: string; name: string; meta: string; priceLabel?: string; price: string; regularPrice?: string }) {
+export function AmApplyPicked({ image, name, meta, priceLabel, price, regularPrice }: { image: string; name: string; meta: string; priceLabel?: string; price?: string; regularPrice?: string }) {
   return (
     <section className="am-apply-picked" aria-label="선택한 템플릿">
       <div className="am-apply-picked-media"><Image src={image} alt="" fill sizes="168px" /></div>
       <div className="am-apply-picked-copy"><span>선택한 템플릿</span><b>{name}</b><p>{meta}</p></div>
-      <div className="am-apply-picked-price">{priceLabel ? <span>{priceLabel}</span> : null}<strong>월 {price}</strong>{regularPrice ? <del>{regularPrice}</del> : null}</div>
+      {price ? <div className="am-apply-picked-price">{priceLabel ? <span>{priceLabel}</span> : null}<strong>월 {price}</strong>{regularPrice ? <del>{regularPrice}</del> : null}</div> : null}
     </section>
   );
 }
 
-export function AmApplyStep({ number, title, titleId, children }: { number: number; title: string; titleId: string; children: ReactNode }) {
+export function AmApplyStep({ number, title, titleId, note, children }: { number: number; title: string; titleId: string; note?: string; children: ReactNode }) {
   return (
     <section className="am-apply-step" aria-labelledby={titleId}>
-      <div className="am-apply-step-head"><i aria-hidden="true">{number}</i><h2 id={titleId}>{title}</h2><span><b aria-hidden="true">*</b> 필수 입력</span></div>
+      <div className="am-apply-step-head"><i aria-hidden="true">{number}</i><h2 id={titleId}>{title}</h2><span>{note ?? <><b aria-hidden="true">*</b> 필수 입력</>}</span></div>
       {children}
     </section>
+  );
+}
+
+export type AmApplyTierOption<K extends string> = {
+  key: K;
+  mark: string;
+  name: string;
+  description: string;
+  price: string;
+  regularPrice?: string;
+  priceNote?: string;
+  items: readonly { text: string; kind: "yes" | "plus" | "no" }[];
+};
+
+/** ① 이용 범위 (2026-12-10, PlanApply). Three cards side by side; below 768px one row each, with the list only under the chosen row. */
+export function AmApplyTiers<K extends string>({ name, value, options, onChange, note }: { name: string; value: K; options: readonly AmApplyTierOption<K>[]; onChange: (key: K) => void; note: ReactNode }) {
+  return (
+    <>
+      <div className="am-apply-tiers" role="radiogroup" aria-label="이용 범위">
+        {options.map((option) => {
+          const on = option.key === value;
+          return (
+            <label key={option.key} className="am-apply-tier" data-on={on || undefined}>
+              <input type="radio" name={name} value={option.key} checked={on} onChange={() => onChange(option.key)} />
+              {on ? <span className="am-apply-tier-mark" aria-hidden="true"><Check /></span> : null}
+              <span className="am-apply-tier-head">
+                <span className="am-apply-tier-radio" aria-hidden="true" />
+                <span className="am-apply-tier-copy">
+                  <span className="am-apply-tier-lv">{option.mark}</span>
+                  <b>{option.name}</b>
+                  <span className="am-apply-tier-desc">{option.description}</span>
+                </span>
+                <span className="am-apply-tier-price">
+                  <strong>{option.price}<small>원 / 월</small></strong>
+                  {option.regularPrice ? <span><del>정가 {option.regularPrice}원</del>{option.priceNote ? <em>{option.priceNote}</em> : null}</span> : null}
+                </span>
+              </span>
+              <ul className="am-apply-tier-items">
+                {option.items.map((item) => (
+                  <li key={item.text} data-kind={item.kind}>{item.kind === "no" ? <Minus aria-hidden="true" /> : <Check aria-hidden="true" />}<span>{item.kind === "no" ? <span className="sr-only">없음: </span> : null}{item.text}</span></li>
+                ))}
+              </ul>
+            </label>
+          );
+        })}
+      </div>
+      <p className="am-apply-tier-note"><Info aria-hidden="true" /><span>{note}</span></p>
+    </>
   );
 }
 

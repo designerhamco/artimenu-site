@@ -38,6 +38,7 @@ import {
   getInitialSubscriptionPaymentId,
   normalizePurchaseAttemptId,
 } from "@/lib/payment-provisioning-idempotency";
+import { getOrderServiceTier, type ServiceTier } from "@/lib/service-tiers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { Database, Json } from "@/lib/supabase/types";
@@ -453,16 +454,20 @@ function normalizeBusinessOrder(value: unknown, recoveryContract?: { amount: num
   const planKey = getString(payload.plan_key) || "basic";
   const restaurantType = getString(payload.restaurantType);
   const menuDesignId = recoveryContract ? recoveryContract.designId ?? undefined : product && ["business_basic_single_monthly", "business_basic_multi_monthly"].includes(product.productKey) ? getString(payload.menuDesignId) || templateKey : undefined;
+  const requestedServiceTier = !recoveryContract && menuDesignId ? getOrderServiceTier(payload.serviceTier) : undefined;
+  if (requestedServiceTier === null) return null;
+  const serviceTier = requestedServiceTier ?? undefined;
   const resolveSelection = recoveryContract ? getMenuPlanSelection : getNewMenuPlanSelection;
-  if (menuDesignId && !resolveSelection(product?.productKey, menuDesignId, templateKey)) return null;
+  if (menuDesignId && !resolveSelection(product?.productKey, menuDesignId, templateKey, serviceTier)) return null;
   const promotionValidation = recoveryContract ? {ok: true as const, promotion: null} : validatePromotionForOrder({
     menuDesignId,
+    serviceTier,
     productKey: product?.productKey,
     promotionCode: payload.promotionCode,
     promotion: payload.promotion,
   });
   const expectedAmount = recoveryContract ? recoveryContract.amount : promotionValidation.ok
-    ? getPromotionAwareChargeAmount(product?.productKey, promotionValidation.promotion, menuDesignId)
+    ? getPromotionAwareChargeAmount(product?.productKey, promotionValidation.promotion, menuDesignId, serviceTier)
     : null;
 
   if (
@@ -491,6 +496,7 @@ function normalizeBusinessOrder(value: unknown, recoveryContract?: { amount: num
 
   const order: NormalizedBusinessOrder = {
     menuDesignId,
+    serviceTier,
     product_key: product.productKey as NormalizedBusinessOrder["product_key"],
     plan_type: product.planType,
     payment_type: product.paymentType,
@@ -680,6 +686,7 @@ async function createPendingSubscription({
   menuSiteId,
   trialPeriod,
   menuDesignId,
+  serviceTier,
 }: {
   adminSupabase: ReturnType<typeof createAdminClient>;
   subscriptionId: string;
@@ -691,8 +698,9 @@ async function createPendingSubscription({
   menuSiteId?: string | null;
   trialPeriod?: SubscriptionBillingPeriod | null;
   menuDesignId?: string;
+  serviceTier?: ServiceTier;
 }) {
-  const selection = getMenuPlanSelection(product.productKey, menuDesignId);
+  const selection = getMenuPlanSelection(product.productKey, menuDesignId, undefined, serviceTier);
   const trialFields = trialPeriod
     ? {
         trial_started_at: trialPeriod.currentPeriodStart,
@@ -714,6 +722,7 @@ async function createPendingSubscription({
       amount,
       currency: product.currency,
       ...(selection ? {menu_design_access: selection.access, menu_plan_version: selection.version, initial_design_id: selection.designId} : {}),
+      ...(selection && serviceTier ? {service_tier: serviceTier} : {}),
       ...trialFields,
     }) as never)
     .select("id")
@@ -2407,6 +2416,7 @@ export async function POST(request: Request) {
         menuSiteId: existingMenuSite?.id ?? null,
         trialPeriod: startsWithFreeTrial ? billingPeriod : null,
         menuDesignId: order?.menuDesignId,
+        serviceTier: order?.serviceTier,
       });
     } catch (error) {
       if (error instanceof BusinessSubscriptionRouteError && error.debugCode === "PURCHASE_ATTEMPT_ALREADY_EXISTS") {
@@ -2640,7 +2650,7 @@ export async function POST(request: Request) {
 
     const requestConsentSnapshot = body.consentSnapshot && typeof body.consentSnapshot === "object" ? body.consentSnapshot : null;
     const menuPlanContract = order?.menuDesignId
-      ? isPaymentRecovery ? recoveredMenuPlanContract : getMenuPlanSelection(product.productKey, order.menuDesignId)
+      ? isPaymentRecovery ? recoveredMenuPlanContract : getMenuPlanSelection(product.productKey, order.menuDesignId, undefined, order.serviceTier)
       : null;
 
     if (!startsWithFreeTrial) {

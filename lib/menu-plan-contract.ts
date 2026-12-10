@@ -1,16 +1,21 @@
 import { getCatalogDesign, getSelectableCatalogDesign } from './catalog-designs';
 import { getMenuPlanMonthlyPrice, menuPlanPricebook } from './menu-plan-pricing';
 import type { MenuDesignAccess, MenuService, MenuTemplateService } from './menu-design-policy';
+import { getServiceTierMonthlyPrice, serviceTierPricebook, type ServiceTier } from './service-tiers';
 export const MENU_PLAN_CONTRACT_VERSION='2026-11-25';
-export function getMenuPlanSelection(productKey:unknown,designId:unknown,templateKey?:unknown) {
+/** With a service tier (2026-12-10) the price follows the tier pricebook; ① costs the same as the plain plan. */
+export function getMenuPlanSelection(productKey:unknown,designId:unknown,templateKey?:unknown,serviceTier?:ServiceTier) {
   const service:MenuService|null=productKey==='business_basic_single_monthly'?'basic':productKey==='business_basic_multi_monthly'?'dining':null;
   const design=getCatalogDesign(designId);
   if(!service||!design||design.service!==service||(templateKey!==undefined&&design.templateKey!==templateKey))return null;
-  return {version:MENU_PLAN_CONTRACT_VERSION,pricebookVersion:menuPlanPricebook.version,service,access:'all' as const,designId:design.id,templateKey:design.templateKey,
+  const base={version:MENU_PLAN_CONTRACT_VERSION,service,access:'all' as const,designId:design.id,templateKey:design.templateKey};
+  if(serviceTier)return {...base,pricebookVersion:serviceTierPricebook.version,serviceTier,
+    regularAmount:getServiceTierMonthlyPrice(service,serviceTier,'regular'),earlyBirdAmount:getServiceTierMonthlyPrice(service,serviceTier,'openMember')};
+  return {...base,pricebookVersion:menuPlanPricebook.version,
     regularAmount:getMenuPlanMonthlyPrice(service,'all','regular'),earlyBirdAmount:getMenuPlanMonthlyPrice(service,'all','earlyBird')};
 }
-export function getNewMenuPlanSelection(productKey: unknown, designId: unknown, templateKey?: unknown) {
-  return getSelectableCatalogDesign(designId) ? getMenuPlanSelection(productKey, designId, templateKey) : null;
+export function getNewMenuPlanSelection(productKey: unknown, designId: unknown, templateKey?: unknown, serviceTier?: ServiceTier) {
+  return getSelectableCatalogDesign(designId) ? getMenuPlanSelection(productKey, designId, templateKey, serviceTier) : null;
 }
 
 export function canSelectMenuDesign(service:MenuTemplateService,_access:MenuDesignAccess,id:unknown) {

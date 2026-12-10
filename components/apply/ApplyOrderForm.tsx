@@ -28,6 +28,7 @@ import {
   AmApplyRows,
   AmApplyStep,
   AmApplySub,
+  AmApplyTiers,
   AmApplySummary,
   AmApplyToday,
   AmApplyTrial,
@@ -75,6 +76,7 @@ import {
   normalizePromotionCode,
   type AppliedPromotionSnapshot,
 } from "@/lib/promotions";
+import { SERVICE_TIERS, SERVICE_TIER_LABELS, SERVICE_TIER_PLAN_COPY, type ServiceTier } from "@/lib/service-tiers";
 import {
   getBusinessTypeOptions,
   getDefaultBusinessCoverLabel,
@@ -875,11 +877,14 @@ export default function ApplyOrderForm({
   const selectedMenuDesign = getCatalogDesign(selectedMenuDesignId);
   const selectedDesignKind = selectedMenuDesign?.kind ?? "designer";
   const [selectedBasicProductKey, setSelectedBasicProductKey] = useState<BasicProductKey>(initialBasicProduct.product_key);
+  // 이용 범위 (2026-12-10, PlanApply 시안): 체험 30일 동안은 어차피 ③이 다 열리니 ③을 먼저 골라 둔다.
+  const [selectedServiceTier, setSelectedServiceTier] = useState<ServiceTier>("operations");
+  const menuServiceTier = isMenuService ? selectedServiceTier : undefined;
   const [selectedDisplayProductKey, setSelectedDisplayProductKey] = useState<PaymentProductKey>(businessDisplayMonthlyProduct.product_key);
   const activeProduct = useMemo<PaidApplyProduct>(() => {
     if (isMenuService) {
       const base = getBasicPaymentProduct(selectedBasicProductKey) ?? businessBasicMonthlyProduct;
-      const quote = getMenuPlanSelection(base.product_key, selectedMenuDesignId);
+      const quote = getMenuPlanSelection(base.product_key, selectedMenuDesignId, undefined, selectedServiceTier);
       return quote ? {...base, amount: quote.regularAmount, regular_amount: quote.regularAmount, label: `${quote.service === "basic" ? "베이직" : "다이닝"} 월 구독`} : base;
     }
     if (isScreenService && displayCheckoutQaEnabled) {
@@ -887,7 +892,7 @@ export default function ApplyOrderForm({
         ?? businessDisplayMonthlyProduct;
     }
     return serviceProducts[serviceType];
-  }, [displayCheckoutQaEnabled, isMenuService, isScreenService, selectedBasicProductKey, selectedDisplayProductKey, serviceType, selectedMenuDesignId]);
+  }, [displayCheckoutQaEnabled, isMenuService, isScreenService, selectedBasicProductKey, selectedDisplayProductKey, serviceType, selectedMenuDesignId, selectedServiceTier]);
   const shouldStartFreeTrial =
     monthlyFreeTrialAvailable &&
     isBusinessFreeTrialProduct(activeProduct.product_key);
@@ -920,15 +925,15 @@ export default function ApplyOrderForm({
   const [appliedPromotion, setAppliedPromotion] = useState<AppliedPromotionSnapshot | null | undefined>(undefined);
   const canUsePromotionCode = Boolean(activeProduct.product_key && isOpenPromotionProduct(activeProduct.product_key));
   const defaultOpenPromotion = useMemo(
-    () => canUsePromotionCode ? getOpenPromotionSnapshot(activeProduct.product_key, new Date(), isMenuService ? selectedMenuDesignId : undefined) : null,
-    [activeProduct.product_key, canUsePromotionCode, isMenuService, selectedMenuDesignId],
+    () => canUsePromotionCode ? getOpenPromotionSnapshot(activeProduct.product_key, new Date(), isMenuService ? selectedMenuDesignId : undefined, menuServiceTier) : null,
+    [activeProduct.product_key, canUsePromotionCode, isMenuService, selectedMenuDesignId, menuServiceTier],
   );
   const activePromotion = canUsePromotionCode
     ? appliedPromotion === undefined
       ? defaultOpenPromotion
       : appliedPromotion
     : null;
-  const checkoutAmount = getPromotionAwareChargeAmount(activeProduct.product_key, activePromotion, isMenuService ? selectedMenuDesignId : undefined) ?? activeProduct.amount;
+  const checkoutAmount = getPromotionAwareChargeAmount(activeProduct.product_key, activePromotion, isMenuService ? selectedMenuDesignId : undefined, menuServiceTier) ?? activeProduct.amount;
   const [pendingPaymentCompletion, setPendingPaymentCompletion] = useState<PendingPaymentCompletion | null>(null);
   const [recoveryPaymentIdInput, setRecoveryPaymentIdInput] = useState(() => {
     return normalizeRecoverablePaymentId(initialRecoverPaymentId);
@@ -1030,6 +1035,7 @@ export default function ApplyOrderForm({
   const payload = useMemo<DraftMenuOrderPayload>(
     () => ({
       menuDesignId: isMenuService ? selectedMenuDesignId : undefined,
+      serviceTier: menuServiceTier,
       product_key: activeProduct.product_key,
       plan_type: activeProduct.plan_type,
       payment_type: activeProduct.payment_type,
@@ -1083,6 +1089,7 @@ export default function ApplyOrderForm({
       activePromotion,
       checkoutAmount,
       selectedMenuDesignId,
+      menuServiceTier,
       businessVerificationState,
       currentPlanKey,
       form,
@@ -1777,8 +1784,14 @@ export default function ApplyOrderForm({
     }
   }
 
+  function handleServiceTierChange(tier: ServiceTier) {
+    setSelectedServiceTier(tier);
+    // An applied code carries the old tier's amounts; fall back to the default promotion for the new tier.
+    if (appliedPromotion) setAppliedPromotion(undefined);
+  }
+
   function handleApplyPromotionCode() {
-    const result = getPromotionApplyResult(activeProduct.product_key, promotionCodeInput, new Date(), isMenuService ? selectedMenuDesignId : undefined);
+    const result = getPromotionApplyResult(activeProduct.product_key, promotionCodeInput, new Date(), isMenuService ? selectedMenuDesignId : undefined, menuServiceTier);
 
     if (!result.ok || !result.promotion) {
       setAppliedPromotion(null);
@@ -2143,7 +2156,21 @@ export default function ApplyOrderForm({
         : !isFormReady ? "입력 · 동의 확인" : shouldStartFreeTrial ? "30일 무료로 시작" : "결제하기";
     // The renewal pages write prices as "4,900원".
     const won = (amount: number) => `${amount.toLocaleString("ko-KR")}원`;
-    const listPrice = defaultOpenPromotion?.finalAmount ?? activeProduct.amount;
+    const tierOptions = SERVICE_TIERS.map((tier) => {
+      const quote = getMenuPlanSelection(activeProduct.product_key, selectedMenuDesignId, undefined, tier);
+      const regular = quote?.regularAmount ?? activeProduct.amount;
+      const open = defaultOpenPromotion ? quote?.earlyBirdAmount ?? regular : regular;
+      return {
+        key: tier,
+        mark: SERVICE_TIER_LABELS[tier].mark,
+        name: SERVICE_TIER_LABELS[tier].name,
+        description: SERVICE_TIER_PLAN_COPY[tier].description,
+        price: open.toLocaleString("ko-KR"),
+        regularPrice: open < regular ? regular.toLocaleString("ko-KR") : undefined,
+        priceNote: open < regular ? "오픈 멤버 가격" : undefined,
+        items: SERVICE_TIER_PLAN_COPY[tier].items,
+      };
+    });
 
     return (
       <>
@@ -2155,11 +2182,19 @@ export default function ApplyOrderForm({
               image={selectedMenuDesign.image}
               name={selectedMenuDesign.name}
               meta={`${serviceLabel} · ${kindLabel} · ${selectedMenuDesign.structureLabel}`}
-              priceLabel={defaultOpenPromotion ? "얼리버드" : undefined}
-              price={won(listPrice)}
-              regularPrice={defaultOpenPromotion ? won(defaultOpenPromotion.originalAmount) : undefined}
             />
-            <AmApplyStep number={1} title="메뉴판 정보" titleId="apply-step-menu">
+            <AmApplyStep number={1} title="이용 범위" titleId="apply-step-tier" note="언제든 바꿀 수 있어요">
+              <AmApplyTiers
+                name="apply-service-tier"
+                value={selectedServiceTier}
+                options={tierOptions}
+                onChange={handleServiceTierChange}
+                note={shouldStartFreeTrial
+                  ? <><b>무료 체험 30일 동안은 무엇을 골라도 ③의 모든 기능을 써 볼 수 있어요.</b><br />첫 결제는 여기서 고른 범위 금액으로 해요. 체험 중에 마이페이지에서 언제든 바꿀 수 있어요.</>
+                  : <>고른 범위의 기능을 바로 쓸 수 있어요. 마이페이지에서 언제든 바꿀 수 있어요.</>}
+              />
+            </AmApplyStep>
+            <AmApplyStep number={2} title="메뉴판 정보" titleId="apply-step-menu">
               <AmApplyFields>
                 <AmApplyField label="메뉴판 주소" htmlFor="apply-slug" required wide hints={[
                   visibleSlugState.type === "checking" ? { tone: "busy", text: visibleSlugState.message } : null,
@@ -2186,7 +2221,7 @@ export default function ApplyOrderForm({
                 </AmApplyField>
               </AmApplyFields>
             </AmApplyStep>
-            <AmApplyStep number={2} title="구매자 정보" titleId="apply-step-buyer">
+            <AmApplyStep number={3} title="구매자 정보" titleId="apply-step-buyer">
               <AmApplyFields>
                 <AmApplyField label="담당자명" htmlFor="apply-buyer-name" required hints={fieldHints(form.buyerName, buyerNameError)}>
                   <AmInput id="apply-buyer-name" value={form.buyerName} onChange={(event) => updateField("buyerName", event.target.value)} maxLength={30} autoComplete="name" aria-invalid={Boolean(form.buyerName.trim() && buyerNameError)} />
@@ -2247,6 +2282,7 @@ export default function ApplyOrderForm({
             <AmApplySummary>
               <AmApplyPick image={selectedMenuDesign.image} name={selectedMenuDesign.name} meta={`${serviceLabel} · ${kindLabel}`} />
               <AmApplyRows rows={[
+                { label: "이용 범위", value: SERVICE_TIER_LABELS[selectedServiceTier].short },
                 { label: "이용 방식", value: activeProduct.is_subscription ? "메뉴판 1개 · 월 구독" : "개인 1개월 단건 결제" },
                 { label: "메뉴판 주소", value: payload.desiredSlug ? `${publicUrlPrefix}${payload.desiredSlug}` : "-" },
               ]} />
@@ -2281,14 +2317,14 @@ export default function ApplyOrderForm({
               <hr />
               <AmApplyRows rows={[
                 activePromotion ? { label: "정상가", value: `월 ${won(activePromotion.originalAmount)}` } : null,
-                activePromotion ? { label: "오픈 얼리버드 할인", value: `-${won(activePromotion.discountAmount)}`, tone: "save" as const } : null,
+                activePromotion ? { label: "오픈 멤버 할인", value: `-${won(activePromotion.discountAmount)}`, tone: "save" as const } : null,
                 shouldStartFreeTrial
                   ? { label: "30일 뒤부터", value: `월 ${won(checkoutAmount)}`, tone: "strong" as const }
                   : activeProduct.is_subscription ? { label: "다음 결제 예정일", value: nextBillingLabel } : null,
               ]} />
               <AmApplyToday label="오늘 결제 금액" amount={shouldStartFreeTrial ? "0원" : won(checkoutAmount)} />
               {shouldStartFreeTrial ? (
-                <AmApplyTrial title={`30일 무료 · 첫 결제일 ${monthlyFreeTrialFirstBillingDate}`}>그 전에 해지하면 결제되지 않아요. 계정당 한 번만 적용돼요.</AmApplyTrial>
+                <AmApplyTrial title={`30일 무료 · ${monthlyFreeTrialFirstBillingDate} 첫 결제 ${won(checkoutAmount)}`}>그 전에 해지하면 결제되지 않아요. 계정당 한 번만 적용돼요.</AmApplyTrial>
               ) : null}
               <hr />
               <AmApplyAgreements
@@ -2437,8 +2473,8 @@ export default function ApplyOrderForm({
                 );
                 const isSelected = selectedBasicProductKey === product.product_key;
                 const candidateDesign = catalogDesigns.find(d => d.service === (product.product_key === "business_basic_multi_monthly" ? "dining" : "basic") && d.kind === selectedDesignKind);
-                const promotion = getOpenPromotionSnapshot(product.product_key, new Date(), isMenuService ? candidateDesign?.id : undefined);
-                const displayedAmount = promotion?.finalAmount ?? getMenuPlanSelection(product.product_key, candidateDesign?.id)?.regularAmount ?? product.amount;
+                const promotion = getOpenPromotionSnapshot(product.product_key, new Date(), isMenuService ? candidateDesign?.id : undefined, menuServiceTier);
+                const displayedAmount = promotion?.finalAmount ?? getMenuPlanSelection(product.product_key, candidateDesign?.id, undefined, menuServiceTier)?.regularAmount ?? product.amount;
 
                 return (
                   <button
