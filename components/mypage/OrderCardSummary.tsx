@@ -66,3 +66,45 @@ export default function OrderCardSummary({ pointLabel, order, records, fields, n
     {fields.has("total") && <span data-order-card="total" className="am-ops-ocard-total">합계 {formatAmount(records.reduce((sum, record) => sum + (record.totalAmount ?? 0), 0))}</span>}
   </div>;
 }
+
+/** State line of a floor-plan tile (OpsSubC 01): dot colour + words, from the shown order. */
+export function orderTileState(status: string | undefined, unpaid: boolean, accept?: OrderAcceptStage) {
+  if (accept === "waiting") return { tone: "new", label: "새 주문 · 접수 전" } as const;
+  if (status === "received" || status === "accepted") return { tone: "before", label: "조리 전" } as const;
+  if (status === "cooking") return { tone: "cooking", label: "조리 중" } as const;
+  if (status === "ready") return { tone: "ready", label: "서빙 대기" } as const;
+  if (status === "served") return { tone: "served", label: unpaid ? "식사 중 · 미결제" : "식사 중" } as const;
+  return { tone: "served", label: "주문 취소" } as const;
+}
+
+/**
+ * Floor-plan tile (renewal C, OpsSubC 01 / 01-2): name with ★ and the elapsed time (red "n분 · 늦음" from 15 minutes),
+ * the state as dot + words, then — only in 자세히 — the menu line and the amount.
+ */
+export function OrderGridTile({ pointLabel, order, records, items, now, accept, important, compact }: {
+  pointLabel: string;
+  important?: ImportantTableMark | null;
+  accept?: OrderAcceptStage;
+  order: OperationHistoryRecord;
+  records: readonly OperationHistoryRecord[];
+  /** "아메리카노 2 · 크루아상 1" for the table's open orders. */
+  items: string;
+  now: number | null;
+  compact: boolean;
+}) {
+  const elapsed = order.processing || order.unpaid ? formatElapsedMinutes(order.createdAt, now) : null;
+  const late = Boolean(elapsed && order.processing && order.createdAt && isLateOrder(order.createdAt, now));
+  const state = orderTileState(order.orderStatus, Boolean(order.unpaid), accept);
+  const total = records.reduce((sum, record) => sum + (record.totalAmount ?? 0), 0);
+  return <div className="am-ops-gt">
+    <span className="am-ops-gt-hd">
+      <b><AmImportantStar mark={important} />{pointLabel}</b>
+      {elapsed ? late
+        ? <span className="am-ops-gt-late" title={`${LATE_ORDER_MINUTES}분이 지났어요`}>{elapsed} · 늦음</span>
+        : <span className="am-ops-gt-el">{elapsed}</span> : null}
+    </span>
+    <span className="am-ops-gt-st" data-tone={state.tone}><i aria-hidden="true" />{state.label}</span>
+    {!compact && items ? <span className="am-ops-gt-it">{items}</span> : null}
+    {!compact && total > 0 ? <span className="am-ops-gt-am">{formatAmount(total)}</span> : null}
+  </div>;
+}

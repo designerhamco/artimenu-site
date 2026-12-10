@@ -90,5 +90,7 @@ export function AmOpsTitlebar({ title, tabs, meta, children }: { title: string; 
     {tabs}
     {meta ? <span className="am-ops-titlebar-meta">{meta}</span> : null}
     {children ? <><span className="am-ops-spacer" aria-hidden="true" />{children}</> : null}
+    {/* Client screens put their own work-bar tools here (useAmOpsTitlebarSlot). */}
+    <div className="am-ops-titlebar-slot" data-am-ops-titlebar-slot />
   </div>;
 }
