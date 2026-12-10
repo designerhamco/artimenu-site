@@ -16,6 +16,9 @@ import {
   type KitchenMutation, type KitchenOrder, type KitchenStage, type KitchenStageAction,
 } from "@/lib/kitchen-order";
 import { cancelKitchenOrderAction, mutateKitchenOrderAction } from "./actions";
+import ManualOrderDialog from "../orders/ManualOrderDialog";
+import type { ManualOrderActions } from "@/lib/manual-order";
+import { toast } from "sonner";
 import KitchenNowPanel from "./KitchenNowPanel";
 import KitchenCancelDialog from "./KitchenCancelDialog";
 import KitchenMenuFilter from "./KitchenMenuFilter";
@@ -32,8 +35,10 @@ const COLUMN_LABELS: Record<KitchenStage, string> = { before: "조리 전", cook
 
 export default function KitchenDashboard({
   menuSiteId, menuSiteName, orders, rooms = [], roomIdByTable = {}, canManage, canCancel = false, canRefund = false, receptionControl,
-  mutateAction = mutateKitchenOrderAction, cancelAction = cancelKitchenOrderAction,
+  mutateAction = mutateKitchenOrderAction, cancelAction = cancelKitchenOrderAction, manualOrder,
 }: {
+  /** 주문 받기 from the kitchen (OpsSubC 04): only for people who may take orders on the order screen. */
+  manualOrder?: { actions: ManualOrderActions; points: { id: string; label: string }[]; canPayNow: boolean };
   /** 주방에서 조리 전 취소 (결제·주문 취소 permission). */
   canCancel?: boolean;
   /** 결제·주문 취소 both halves: a paid 조리 전 order can be refunded and cancelled from the kitchen. */
@@ -51,6 +56,7 @@ export default function KitchenDashboard({
   const router = useRouter();
   const boardId = useId();
   const [roomFilter, setRoomFilter] = useState("all");
+  const [taking, setTaking] = useState(false);
   const [view, setView] = useState("board");
   const [stage, setStage] = useState<KitchenStage>("before");
   const [stageFilter, setStageFilter] = useState<KitchenStage[] | null>(null);
@@ -234,7 +240,16 @@ export default function KitchenDashboard({
           {view === "board" ? <KitchenMenuFilter iconOnly {...menuFilterProps} /> : null}
           {nowButton}
           <AmOpsRefresh busy={refreshing} onClick={() => { setError(undefined); refresh(() => router.refresh()); }} />
+          {manualOrder?.points.length ? <button type="button" className={amButtonClass({ variant: "primary" })} data-pos-open onClick={() => setTaking(true)}>+ 주문 받기</button> : null}
         </AmOpsTitlebarTools>
+        {taking && manualOrder ? <ManualOrderDialog actions={manualOrder.actions} points={manualOrder.points} canPayNow={manualOrder.canPayNow}
+          close={() => setTaking(false)} onCloseAutoFocus={() => undefined}
+          onSuccess={({ label, paid, paymentError }) => {
+            setTaking(false);
+            if (paymentError) toast.error(`${label}에 주문을 넣었어요. 결제 완료는 기록하지 못했어요: ${paymentError}`);
+            else toast.success(`${label}에 주문을 넣었어요.${paid ? " 결제 완료로 기록했어요." : ""}`);
+            router.refresh();
+          }} /> : null}
         <div className={styles.workspace} data-room-tabs-surface data-kitchen-theme={dark ? "dark" : undefined}>
           {view === "list" ? <div className={styles.toolbar}>
             <KitchenToolbar query={query} setQuery={setQuery} searchField={searchField} setSearchField={setSearchField}

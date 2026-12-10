@@ -2,33 +2,30 @@
 import {cloneElement,useId,useState,type RefObject} from "react";
 import type React from "react";
 import {Trash2} from "@/app/components/ui/site-icon";
-import {Button} from "@/app/components/ui/button";
-import {Dialog,DialogTrigger,DialogContent,DialogHeader,DialogTitle,DialogDescription,DialogFooter} from "@/app/components/ui/dialog";
-import {Tooltip,TooltipTrigger,TooltipContent} from "@/app/components/ui/tooltip";
-import {FieldActionRow} from "@/app/components/ui/field-action-row";
-import {FieldMessage} from "@/app/components/ui/field-message";
-import {LoadingState} from "@/app/components/ui/loading-state";
+import {AmButton,AmNotice,AmSelect} from "@/components/renewal";
+import AmDialog from "@/components/renewal/AmDialog";
 import type {FloorPoint,FloorRoom,FloorRoomRemoval} from "@/lib/menu-floor-plan";
 
+// Store-operations C look (2026-12-10): the same choices (모두 이동 후 삭제 / 모두 보관 후 룸 삭제 / 룸 삭제) in the rounded ops dialog.
 export default function RoomRemovalDialog({open,onOpenChange,room,rooms,points,pending,disabled,dirty,error,saved,onSave,onRemove,returnFocusRef,trigger}:{
  trigger?:React.ReactElement<React.ButtonHTMLAttributes<HTMLButtonElement>>;
  open:boolean;onOpenChange:(open:boolean)=>void;room?:FloorRoom;rooms:FloorRoom[];points:FloorPoint[];pending:boolean;disabled:boolean;dirty:boolean;error:string|null;saved:boolean;onSave:()=>void;onRemove:(mode:FloorRoomRemoval["mode"],target?:string)=>void;returnFocusRef:RefObject<HTMLButtonElement|null>;
 }) {
  const [target,setTarget]=useState("");const id=useId();const other=rooms.filter(item=>item.id!==room?.id);const selected=other.find(item=>item.id===target)?.id??other[0]?.id;
- return <Dialog open={open} onOpenChange={value=>{if(!pending)onOpenChange(value);}}>
-  {trigger?<DialogTrigger asChild>{cloneElement(trigger,{disabled})}</DialogTrigger>:<Tooltip><TooltipTrigger asChild><DialogTrigger asChild><Button type="button" variant="ghost" size="icon" disabled={disabled} aria-label="선택한 룸 삭제"><Trash2 aria-hidden="true"/></Button></DialogTrigger></TooltipTrigger><TooltipContent>선택한 룸 삭제</TooltipContent></Tooltip>}
-  <DialogContent onEscapeKeyDown={e=>{if(pending)e.preventDefault();}} onInteractOutside={e=>{if(pending)e.preventDefault();}} onCloseAutoFocus={e=>{e.preventDefault();returnFocusRef.current?.focus();}}>
-   <DialogHeader><DialogTitle>‘{room?.name}’ 룸 삭제</DialogTitle><DialogDescription>{points.length?`테이블·키오스크 ${points.length}개를 ${other.length?"다른 룸으로 모두 이동하거나 보관한 뒤":"모두 보관한 뒤"} 룸을 삭제합니다. 처리 결과는 바로 저장되며 기존 주문·호출 기록은 유지됩니다.`:saved?"비어 있는 룸을 삭제하고 바로 저장합니다.":"아직 저장하지 않은 빈 룸을 삭제합니다."}</DialogDescription></DialogHeader>
-   <div className="site-stack-block" aria-busy={pending}>
-    {points.length?<ul className="site-copy-list type-body-sm">{points.map(point=><li key={point.id} className="break-words">{point.kind==="kiosk"?"키오스크":"테이블"} · {point.label}</li>)}</ul>:null}
-    {dirty?<p className="type-body-sm">저장하지 않은 배치 변경이 있습니다. 먼저 변경을 저장한 뒤 룸을 정리해 주세요.</p>:points.length?<>
-     {other.length?<div className="site-field-stack"><label className="type-label" htmlFor={id}>모두 이동할 룸</label><FieldActionRow field={<select id={id} className="site-field w-full" value={selected} disabled={pending} onChange={e=>setTarget(e.target.value)}>{other.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select>} action={<Button variant="default" disabled={pending||!selected} onClick={()=>onRemove("move",selected)}>모두 이동 후 삭제</Button>}/></div>:<p className="type-body-sm site-copy-muted">마지막 룸이므로 다른 룸으로 이동할 수 없습니다. 항목을 모두 보관하면 룸을 삭제할 수 있습니다.</p>}
-     <div className="site-field-stack"><Button variant="outline-danger" disabled={pending} onClick={()=>onRemove("archive")}>모두 보관 후 룸 삭제</Button><p className="type-footnote site-copy-muted">보관한 항목은 복원할 수 있으며, 연결된 기기·방문 세션은 종료됩니다.</p></div>
+ const lead=points.length?`테이블·키오스크 ${points.length}개를 ${other.length?"다른 룸으로 모두 옮기거나 보관한 뒤":"모두 보관한 뒤"} 룸을 삭제해요. 바로 저장되고 주문·호출 기록은 그대로예요.`:saved?"비어 있는 룸을 삭제하고 바로 저장해요.":"아직 저장하지 않은 빈 룸을 삭제해요.";
+ const openButton=trigger?cloneElement(trigger,{disabled,onClick:()=>onOpenChange(true)}):<button type="button" className="am-ops-iconbtn" disabled={disabled} aria-label="선택한 룸 삭제" title="선택한 룸 삭제" onClick={()=>onOpenChange(true)}><Trash2 aria-hidden="true"/></button>;
+ return <>{openButton}
+  <AmDialog open={open} onOpenChange={onOpenChange} surface="ops" title={`‘${room?.name??""}’ 룸 삭제`} subtitle={lead} busy={pending}
+   onCloseAutoFocus={e=>{e.preventDefault();returnFocusRef.current?.focus();}}
+   footer={<><AmButton disabled={pending} onClick={()=>onOpenChange(false)}>돌아가기</AmButton>{dirty?<AmButton variant="primary" disabled={pending} onClick={onSave}>변경 저장</AmButton>:!points.length?<AmButton variant="danger-fill" disabled={pending} onClick={()=>onRemove("archive")}>룸 삭제</AmButton>:null}</>}>
+   <div className="am-ops-roomdel" aria-busy={pending}>
+    {points.length?<ul>{points.map(point=><li key={point.id}>{point.kind==="kiosk"?"키오스크":"테이블"} · {point.label}</li>)}</ul>:null}
+    {dirty?<AmNotice tone="warning">저장하지 않은 배치 변경이 있어요. 먼저 저장한 뒤 룸을 정리해 주세요.</AmNotice>:points.length?<>
+     {other.length?<div className="am-ops-roomdel-opt"><label htmlFor={id}>모두 옮길 룸</label><div><AmSelect id={id} value={selected} disabled={pending} onChange={e=>setTarget(e.target.value)}>{other.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</AmSelect><AmButton variant="primary" disabled={pending||!selected} onClick={()=>onRemove("move",selected)}>모두 옮기고 삭제</AmButton></div></div>:<p className="am-ops-roomdel-note">마지막 룸이라 다른 룸으로 옮길 수 없어요. 모두 보관하면 룸을 삭제할 수 있어요.</p>}
+     <div className="am-ops-roomdel-opt"><AmButton variant="danger" disabled={pending} onClick={()=>onRemove("archive")}>모두 보관하고 룸 삭제</AmButton><p className="am-ops-roomdel-note">보관한 항목은 복원할 수 있고, 연결된 기기·방문 세션은 끝나요.</p></div>
     </>:null}
-    {error?<FieldMessage role="alert">{error}</FieldMessage>:null}
-    {pending?<LoadingState inline label="룸의 항목을 정리하고 있습니다."/>:null}
+    {error?<AmNotice tone="error" role="alert">{error}</AmNotice>:null}
+    {pending?<p className="am-ops-roomdel-note" role="status">룸의 항목을 정리하고 있어요…</p>:null}
    </div>
-   <DialogFooter><Button variant="outline" disabled={pending} onClick={()=>onOpenChange(false)}>취소</Button>{dirty?<Button variant="default" disabled={pending} onClick={onSave}>변경 저장</Button>:!points.length?<Button variant="outline-danger" disabled={pending} onClick={()=>onRemove("archive")}>룸 삭제</Button>:null}</DialogFooter>
-  </DialogContent>
- </Dialog>;
+  </AmDialog></>;
 }

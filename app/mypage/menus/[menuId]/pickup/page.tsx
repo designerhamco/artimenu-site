@@ -78,6 +78,7 @@ export default async function PickupQueuePage({ params }: { params: Promise<{ me
           businessDate={data.businessDate}
           entries={data.entries}
           pickupOrders={data.pickupOrders}
+          autoAccept={data.autoAccept}
           cooking={data.cooking}
           autoCompleteMinutes={data.autoCompleteMinutes}
           canEditSettings={data.canEditSettings}

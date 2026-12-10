@@ -121,6 +121,8 @@ export type PickupQueueDashboardData = {
   entries: PickupQueueEntry[];
   /** 음식 전달 방식 = 픽업 (renewal C step 4-1/4-2): finished orders flow into the queue by themselves. */
   pickupOrders: boolean;
+  /** 자동 접수: a received order is already 조리 전, nothing waits at the counter. */
+  autoAccept: boolean;
   cooking: PickupCookingOrder[];
   /** 자동 픽업 완료 minutes (0 = 끔) and whether this person may change it (사장님). */
   autoCompleteMinutes: PickupAutoCompleteMinutes;
@@ -248,6 +250,7 @@ async function assertDisplayMenuSite(menuSiteId: string) {
     id: result.data.id, name: result.data.name, slug: result.data.slug,
     pickupOrders: isStoreOperationsTemplate(result.data.template_key) && readMenuOrderSettings(result.data.settings).fulfillment === "pickup",
     autoCompleteMinutes: readPickupAutoCompleteMinutes(result.data.settings),
+    autoAccept: readMenuOrderSettings(result.data.settings).autoAccept !== false,
   };
 }
 
@@ -276,7 +279,7 @@ export async function listPickupQueueDashboard(menuSiteIdValue: unknown): Promis
   const menuSiteId = normalizeId(menuSiteIdValue);
   assertRuntime(menuSiteId);
   const access = await requireMenuSitePermission(menuSiteId, "pickup.manage");
-  const { pickupOrders, autoCompleteMinutes, ...menuSite } = await assertDisplayMenuSite(menuSiteId);
+  const { pickupOrders, autoCompleteMinutes, autoAccept, ...menuSite } = await assertDisplayMenuSite(menuSiteId);
   await cancelEntriesOfCancelledOrders(menuSiteId);
   await autoCompleteCalledEntries(menuSiteId, autoCompleteMinutes);
   const businessDate = getKstBusinessDate();
@@ -300,7 +303,7 @@ export async function listPickupQueueDashboard(menuSiteIdValue: unknown): Promis
   ]);
   const blocked = alimtalk.connected && alimtalk.balance?.insufficient === true;
   return {
-    menuSite, businessDate, pickupOrders, autoCompleteMinutes, canEditSettings: access.isOwner, alimtalk,
+    menuSite, businessDate, pickupOrders, autoCompleteMinutes, autoAccept, canEditSettings: access.isOwner, alimtalk,
     entries: rows.map((row) => {
       const hasPhone = Boolean(row.order_id && phones.has(row.order_id));
       const label = row.order_id ? labels.get(row.order_id) : undefined;
