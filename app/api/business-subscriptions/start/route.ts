@@ -3,6 +3,7 @@ import { initializePurchasedMenuDesign } from "@/lib/server/menu-plan-design-ser
 import { NextResponse } from "next/server";
 
 import { getSubscriptionProduct, type SubscriptionProduct } from "@/lib/billing-products";
+import { CONSENT_POLICY_VERSION } from "@/lib/consent-records";
 import {
   getBusinessFreeTrialPeriod,
   isBusinessFreeTrialProduct,
@@ -2672,6 +2673,8 @@ export async function POST(request: Request) {
           marketingAccepted: order.marketingAccepted,
           consentAgreedAt: order.consentAgreedAt,
           consentContext: order.consentContext,
+          termsVersion: CONSENT_POLICY_VERSION.terms,
+          privacyVersion: CONSENT_POLICY_VERSION.privacy,
           ...(menuPlanContract ? { menuPlanContract } : {}),
         } : requestConsentSnapshot ?? {
           consentContext: "personal_trial_convert",

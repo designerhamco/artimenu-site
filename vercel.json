@@ -16,6 +16,10 @@
     {
       "path": "/api/cron/prune-notifications",
       "schedule": "0 20 * * *"
+    },
+    {
+      "path": "/api/cron/clear-order-phones",
+      "schedule": "30 20 * * *"
     }
   ]
 }

@@ -7,6 +7,7 @@ import { isDeletedAccountStatus } from "@/lib/account-status";
 import { getSignInErrorCode } from "@/lib/auth-login-errors";
 import { getSafeAuthRedirectPath } from "@/lib/auth-redirect";
 import { getSignUpErrorCode } from "@/lib/auth-sign-up-errors";
+import { CONSENT_POLICY_VERSION } from "@/lib/consent-records";
 import { checkPasswordPolicy } from "@/lib/password-policy";
 import {
   PASSWORD_RECOVERY_COOKIE,
@@ -83,6 +84,8 @@ export async function signUpAction(formData: FormData) {
         marketing_accepted: marketingAccepted,
         consent_agreed_at: consentAgreedAt,
         consent_context: "sign_up",
+        terms_version: CONSENT_POLICY_VERSION.terms,
+        privacy_version: CONSENT_POLICY_VERSION.privacy,
       },
       emailRedirectTo: `${origin}/auth/callback?next=${encodedNext}`,
       captchaToken,
