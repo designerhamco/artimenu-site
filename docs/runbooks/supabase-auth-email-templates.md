@@ -135,9 +135,11 @@ Production 고객 데이터와 분리된 전용 QA 이메일 계정을 사용한
 
 이는 모바일 너비 브라우저의 HTML 확인이며 실제 휴대폰 메일 앱 검수로 기록하지 않는다. 실제 기기 메일 앱이 연결돼 있지 않아 가입/재설정 두 메일의 앱별 시각 확인은 위 잔여 항목으로 유지한다. 비공개 증빙은 `/private/tmp/qa-email-mobile-browser-preflight.json`, `qa-email-received-430.jpg`이며 인증 URL/토큰은 저장소에 포함하지 않는다.
 
-## 2026-12-07 봇 확인 Turnstile (코드 준비, 운영 미적용)
+## 2026-12-07 봇 확인 Turnstile (2026-12-10 운영 적용)
 
 로그인·이메일 가입·비밀번호 재설정 메일 요청·새 비밀번호 확인에 Cloudflare Turnstile을 붙였다(`lib/turnstile.ts`, `components/auth/TurnstileField.tsx`). 위젯은 `NEXT_PUBLIC_TURNSTILE_SITE_KEY`가 있을 때만 그려지고 평소에는 보이지 않으며(`interaction-only`), Cloudflare가 확인을 요구할 때만 체크 칸이 열린다. 토큰은 Supabase Auth에 `captchaToken`으로 넘기고, 검증은 Supabase가 Cloudflare 비밀 키로 한다. 카카오 로그인은 대상이 아니다. 실패하면 "보안 확인이 끝나지 않았어요…" 안내가 나온다.
+
+운영 적용 기록 (2026-12-10): 아래 1–3을 이 순서로 마쳤다. Cloudflare 위젯 이름 `ArtiMenu`(호스트 `artimenu-site.vercel.app`, Managed), Vercel Production에 `NEXT_PUBLIC_TURNSTILE_SITE_KEY`(Config), #1079·#1088 배포 후 운영 로그인 화면에서 토큰 발급 확인, Supabase CAPTCHA protection 켬(Turnstile). 사장님이 시크릿 창 로그인을 확인했다. 가입·재설정 메일 요청은 따로 해 보지 않았다. 정식 도메인이 생기면 Cloudflare 위젯 호스트에 추가해야 한다.
 
 운영에 켜는 순서 (반드시 이 순서, 거꾸로 하면 모든 로그인이 막힌다):
 
