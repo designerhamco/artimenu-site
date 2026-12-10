@@ -50,6 +50,15 @@ export function parseServiceTier(value: unknown): ServiceTier | null {
   return isServiceTier(value) ? value : null;
 }
 
+/**
+ * 새 베이직·다이닝 구매에 실린 범위. 범위를 보내지 않는 예전 화면은 ① 금액을 보냈으므로 ①로 받는다.
+ * 잘못된 값은 null(거절).
+ */
+export function getOrderServiceTier(value: unknown): ServiceTier | null {
+  if (value === undefined || value === null || value === "") return "menu";
+  return parseServiceTier(value);
+}
+
 export function compareServiceTiers(a: ServiceTier, b: ServiceTier) {
   return SERVICE_TIERS.indexOf(a) - SERVICE_TIERS.indexOf(b);
 }
@@ -185,6 +194,36 @@ export const SERVICE_TIER_HIGHLIGHTS: Record<ServiceTier, readonly string[]> = {
   menu: ["메뉴판 · QR", "대기번호 (직접 입력)"],
   call: ["손님이 테이블에서 직원 호출", "테이블 · 키오스크 · 테이블 QR"],
   operations: ["②의 모든 기능", "테이블 주문 · 주방 화면 · 매출", "대기번호 자동 · 조리 완료 알림톡"],
+};
+
+/** 구매 화면의 범위 카드 문구 (PlanApply 시안). */
+export const SERVICE_TIER_PLAN_COPY: Record<ServiceTier, { description: string; items: readonly { text: string; kind: "yes" | "plus" | "no" }[] }> = {
+  menu: {
+    description: "메뉴판과 QR만 써요",
+    items: [
+      { text: "메뉴판 · 대표 QR", kind: "yes" },
+      { text: "대기번호 (직접 입력)", kind: "yes" },
+      { text: "직원 호출", kind: "no" },
+      { text: "주문 · 주방 · 매출", kind: "no" },
+    ],
+  },
+  call: {
+    description: "손님이 테이블에서 직원을 불러요",
+    items: [
+      { text: "①의 모든 기능", kind: "yes" },
+      { text: "직원 호출 · 테이블 QR", kind: "plus" },
+      { text: "주문 · 주방 · 매출", kind: "no" },
+    ],
+  },
+  operations: {
+    description: "손님 주문부터 주방 · 매출까지",
+    items: [
+      { text: "②의 모든 기능", kind: "yes" },
+      { text: "테이블 주문 · 주방 화면", kind: "plus" },
+      { text: "매출 · 조리 완료 알림톡", kind: "plus" },
+      { text: "대기번호 주문 자동 연동", kind: "plus" },
+    ],
+  },
 };
 
 /** 이용 범위 바꾸기 창을 여는 주소(마이페이지 구독/결제 내역). */

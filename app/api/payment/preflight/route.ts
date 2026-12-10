@@ -1,4 +1,5 @@
 import { getNewMenuPlanSelection } from "@/lib/menu-plan-contract";
+import { getOrderServiceTier } from "@/lib/service-tiers";
 import { NextResponse } from "next/server";
 
 import { isDisplayCheckoutQaEnabled } from "@/lib/display-checkout-qa";
@@ -81,9 +82,13 @@ export async function POST(request: Request) {
   const templateServiceType = getTemplateServiceTypeForPlan(planKey);
   const buyerType = getString(order.buyerType) === "business" ? "business" : "individual";
   const menuDesignId = ["business_basic_single_monthly", "business_basic_multi_monthly"].includes(productKey) ? getString(order.menuDesignId) || templateKey : undefined;
-  if (menuDesignId && !getNewMenuPlanSelection(productKey, menuDesignId, templateKey)) return jsonError("선택한 요금제와 디자인이 일치하지 않습니다.");
+  const requestedServiceTier = menuDesignId ? getOrderServiceTier(order.serviceTier) : undefined;
+  if (requestedServiceTier === null) return jsonError("선택한 이용 범위가 올바르지 않습니다.");
+  const serviceTier = requestedServiceTier ?? undefined;
+  if (menuDesignId && !getNewMenuPlanSelection(productKey, menuDesignId, templateKey, serviceTier)) return jsonError("선택한 요금제와 디자인이 일치하지 않습니다.");
   const promotionValidation = validatePromotionForOrder({
     menuDesignId,
+    serviceTier,
     productKey,
     promotionCode: order.promotionCode,
     promotion: order.promotion,
@@ -104,7 +109,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const expectedAmount = getPromotionAwareChargeAmount(productKey, promotionValidation.promotion, menuDesignId);
+  const expectedAmount = getPromotionAwareChargeAmount(productKey, promotionValidation.promotion, menuDesignId, serviceTier);
 
   if (product.template_service === "display" && !isDisplayCheckoutQaEnabled()) {
     return jsonError("아티메뉴 디스플레이 신청은 아직 준비 중입니다.", 403, {

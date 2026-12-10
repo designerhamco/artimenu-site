@@ -5,6 +5,7 @@ import {
 } from "@/lib/payments";
 import { getEarlyBirdMonthlyPrice } from "@/lib/template-subscription-pricing";
 import { isOpenDiscountPeriod } from "@/lib/promotion-policy";
+import type { ServiceTier } from "@/lib/service-tiers";
 
 export type PromotionCodeType = "public";
 
@@ -22,6 +23,7 @@ type PromotionValidationInput = {
   promotionCode?: unknown;
   promotion?: unknown;
   menuDesignId?: string;
+  serviceTier?: ServiceTier;
 };
 
 export const OPEN_PROMOTION_CODE = "OPEN";
@@ -46,13 +48,13 @@ export function isOpenPromotionProduct(productKey: string | null | undefined): p
   return Boolean(productKey && OPEN_PROMOTION_PRODUCT_KEYS.has(productKey as PaymentProductKey));
 }
 
-export function getOpenPromotionSnapshot(productKey: string | null | undefined, now = new Date(), menuDesignId?: string): AppliedPromotionSnapshot | null {
+export function getOpenPromotionSnapshot(productKey: string | null | undefined, now = new Date(), menuDesignId?: string, serviceTier?: ServiceTier): AppliedPromotionSnapshot | null {
   if (!isOpenDiscountPeriod(now) || !isOpenPromotionProduct(productKey)) return null;
 
   const product = getPaymentProductDefinition(productKey);
   if (!product) return null;
 
-  const selection = menuDesignId ? getMenuPlanSelection(productKey, menuDesignId) : null;
+  const selection = menuDesignId ? getMenuPlanSelection(productKey, menuDesignId, undefined, serviceTier) : null;
   if (menuDesignId && !selection) return null;
   const earlyBirdAmount = selection?.earlyBirdAmount ?? getEarlyBirdMonthlyPrice(productKey);
   if (earlyBirdAmount === null) return null;
@@ -75,12 +77,13 @@ export function getPromotionAwareChargeAmount(
   productKey: string | null | undefined,
   promotion: AppliedPromotionSnapshot | null,
   menuDesignId?: string,
+  serviceTier?: ServiceTier,
 ) {
   const product = getPaymentProductDefinition(productKey);
   if (!product) return null;
 
   if (promotion) return positiveInteger(promotion.finalAmount);
-  if (menuDesignId) return getMenuPlanSelection(productKey, menuDesignId)?.regularAmount ?? null;
+  if (menuDesignId) return getMenuPlanSelection(productKey, menuDesignId, undefined, serviceTier)?.regularAmount ?? null;
   if (isOpenPromotionProduct(productKey)) {
     return positiveInteger(product.regular_amount);
   }
@@ -88,7 +91,7 @@ export function getPromotionAwareChargeAmount(
   return positiveInteger(product.amount);
 }
 
-export function getPromotionApplyResult(productKey: string | null | undefined, promotionCode: unknown, now = new Date(), menuDesignId?: string) {
+export function getPromotionApplyResult(productKey: string | null | undefined, promotionCode: unknown, now = new Date(), menuDesignId?: string, serviceTier?: ServiceTier) {
   const normalizedCode = normalizePromotionCode(promotionCode);
 
   if (!normalizedCode) {
@@ -99,7 +102,7 @@ export function getPromotionApplyResult(productKey: string | null | undefined, p
     return { ok: false as const, message: "사용할 수 없는 프로모션 코드입니다.", promotion: null };
   }
 
-  const promotion = getOpenPromotionSnapshot(productKey, now, menuDesignId);
+  const promotion = getOpenPromotionSnapshot(productKey, now, menuDesignId, serviceTier);
   if (!promotion) {
     return { ok: false as const, message: "현재 적용 기간이 아닌 프로모션 코드입니다.", promotion: null };
   }
@@ -124,6 +127,7 @@ export function validatePromotionForOrder({
   promotionCode,
   promotion,
   menuDesignId,
+  serviceTier,
 }: PromotionValidationInput):
   | { ok: true; promotion: AppliedPromotionSnapshot | null }
   | { ok: false; message: string } {
@@ -133,7 +137,7 @@ export function validatePromotionForOrder({
     return { ok: true, promotion: null };
   }
 
-  const applyResult = getPromotionApplyResult(productKey, normalizedCode, new Date(), menuDesignId);
+  const applyResult = getPromotionApplyResult(productKey, normalizedCode, new Date(), menuDesignId, serviceTier);
   if (!applyResult.ok || !applyResult.promotion) {
     return { ok: false, message: applyResult.message };
   }
