@@ -60,6 +60,8 @@ export async function listOrderAlimtalkDetails(menuSiteId: string, orderIds: str
 }
 
 type Db = ReturnType<typeof createAdminClient>;
+/** Why an attempt failed (migration 20261210170000); shown in 오늘 보낸 알림톡. */
+type AlimtalkFailureReason = "prepare" | "changed" | "channel" | "rejected" | "no_response" | "provider";
 
 function attemptStore(supabase: Db, menuSiteId: string, orderId: string) {
   const latest = async () => {
@@ -69,9 +71,9 @@ function attemptStore(supabase: Db, menuSiteId: string, orderId: string) {
     if (error) throw new OrderAlimtalkError("알림톡 발송 이력을 불러오지 못했습니다.");
     return data;
   };
-  async function resolve(attempt: AttemptRow, status: "sent" | "failed") {
+  async function resolve(attempt: AttemptRow, status: "sent" | "failed", reason?: AlimtalkFailureReason) {
     const update = supabase.from("menu_order_alimtalk_attempts")
-      .update({ status, resolved_at: new Date().toISOString() })
+      .update({ status, resolved_at: new Date().toISOString(), ...(status === "failed" && reason ? { failure_reason: reason } : {}) } as never)
       .eq("menu_site_id", menuSiteId).eq("id", attempt.id).eq("status", "pending");
     if (attempt.provider_message_id) update.eq("provider_message_id", attempt.provider_message_id);
     else update.is("provider_message_id", null);
@@ -104,7 +106,7 @@ export async function handleOrderAlimtalk(menuSiteIdInput: string, input: OrderA
     const stale = Date.now() - Date.parse(previous.created_at) >= unsentRecoveryMs;
     if (!previous.provider_message_id) {
       if (!stale) return summarize(previous);
-      if (!previous.submission_started_at) return resolve(previous, "failed");
+      if (!previous.submission_started_at) return resolve(previous, "failed", "no_response");
       throw new OrderAlimtalkError("발송 접수 결과를 받지 못했습니다. NHN 발송 내역에서 확인해 주세요.");
     }
     const config = await resolveOrderAlimtalkReceiptConfig(menuSiteId, previous, supabase);
@@ -112,7 +114,7 @@ export async function handleOrderAlimtalk(menuSiteIdInput: string, input: OrderA
     const result = await createOrderAlimtalkProvider(config).check(previous.provider_message_id).catch(() => {
       throw new OrderAlimtalkError("발송 결과를 확인하지 못했습니다. 잠시 뒤 다시 확인해 주세요.");
     });
-    return result === "pending" ? summarize(previous) : resolve(previous, result);
+    return result === "pending" ? summarize(previous) : resolve(previous, result, "provider");
   }
 
   if (previous && (previous.id !== expectedAttemptId || previous.status === "pending")) {
@@ -168,6 +170,11 @@ async function startReadyAlimtalk(supabase: Db, menuSiteId: string, orderId: str
     const concurrent = await latest();
     if (concurrent) return summarize(concurrent);
   }
+  if (error?.message.includes("WALLET_INSUFFICIENT")) {
+    // 못 보냄 · 잔액 부족: remembered once per order for 오늘 보낸 알림톡. Best effort; nothing is charged or sent.
+    await supabase.from("menu_order_alimtalk_skips" as never).upsert({ menu_site_id: menuSiteId, order_id: orderId, reason: "balance" } as never, { onConflict: "order_id,reason", ignoreDuplicates: true })
+      .then(() => undefined, () => undefined);
+  }
   if (error?.message.includes("WALLET_INSUFFICIENT")) throw new OrderAlimtalkError("알림톡 잔액이 부족합니다. 사장님 계정에서 충전해 주세요.");
   if (error?.message.includes("WALLET_FROZEN")) throw new OrderAlimtalkError("알림톡 충전 결제 확인이 필요합니다. 고객지원에 문의해 주세요.");
   if (error?.message.includes("WALLET_METERING_DISABLED")) throw new OrderAlimtalkError("알림톡 발송 요금을 준비하고 있습니다.");
@@ -192,17 +199,17 @@ async function startReadyAlimtalk(supabase: Db, menuSiteId: string, orderId: str
       roomName, tableName: point.data.label,
     });
   } catch {
-    return resolve(attempt, "failed");
+    return resolve(attempt, "failed", "prepare");
   }
 
   // Preparation can take time. Do not submit an order already handed to the customer.
   const current = await supabase.from("menu_customer_orders").select("status, notification_phone")
     .eq("menu_site_id", menuSiteId).eq("id", orderId).single();
   if (current.error) throw new OrderAlimtalkError("주문 상태를 확인하지 못했습니다. 결과를 다시 확인해 주세요.");
-  if (current.data.status !== "ready" || getOrderAlimtalkPhone(current.data.notification_phone) !== phone) return resolve(attempt, "failed");
+  if (current.data.status !== "ready" || getOrderAlimtalkPhone(current.data.notification_phone) !== phone) return resolve(attempt, "failed", "changed");
   const stillConnected = await resolveMerchantAlimtalkConfig(menuSiteId, supabase);
   if (!stillConnected || stillConnected.senderKey !== config.senderKey || stillConnected.channelId !== config.channelId
-    || stillConnected.channelOwnerId !== config.channelOwnerId || stillConnected.providerAppKeyHash !== config.providerAppKeyHash) return resolve(attempt, "failed");
+    || stillConnected.channelOwnerId !== config.channelOwnerId || stillConnected.providerAppKeyHash !== config.providerAppKeyHash) return resolve(attempt, "failed", "channel");
 
   // Persist the start before sending. NHN assigns a receipt only after accepting the request.
   const submissionStartedAt = new Date().toISOString();
@@ -214,7 +221,7 @@ async function startReadyAlimtalk(supabase: Db, menuSiteId: string, orderId: str
   if (!reserved) return summarize(await latest() ?? attempt);
 
   const result = await provider.send(message, attempt.id).catch(() => ({ status: "unknown" } as const));
-  if (result.status === "rejected") return resolve(reserved, "failed");
+  if (result.status === "rejected") return resolve(reserved, "failed", "rejected");
   if (result.status === "unknown") return summarize(reserved);
 
   const { data: submitted, error: submitError } = await supabase.from("menu_order_alimtalk_attempts")

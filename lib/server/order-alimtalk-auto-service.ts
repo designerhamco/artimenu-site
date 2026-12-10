@@ -97,7 +97,8 @@ export async function autoSendReadyAlimtalk({ menuSiteId, orderIds, actorUserId 
 
 export type AlimtalkSentLog = {
   total: number; failed: number;
-  rows: Array<{ id: string; at: string; table: string; orderNumber: number | null; status: "sent" | "failed" | "pending" }>;
+  /** Orders that could not even start because the wallet was empty. */ blocked: number;
+  rows: Array<{ id: string; at: string; table: string; orderNumber: number | null; status: "sent" | "failed" | "pending" | "blocked"; reason?: string }>;
 };
 
 /**
@@ -111,10 +112,13 @@ export async function loadTodayAlimtalkLog(menuSiteIdInput: string): Promise<Ali
     const db = createAdminClient();
     const kst = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
     const since = new Date(`${kst}T00:00:00+09:00`).toISOString();
-    const attempts = await db.from("menu_order_alimtalk_attempts").select("id, order_id, status, created_at")
+    const attempts = await db.from("menu_order_alimtalk_attempts").select("id, order_id, status, created_at, failure_reason")
       .eq("menu_site_id", menuSiteId).gte("created_at", since).order("created_at", { ascending: false }).limit(200);
     if (attempts.error) return null;
-    const all = (attempts.data ?? []) as Array<{ id: string; order_id: string; status: string; created_at: string }>;
+    const sent = (attempts.data ?? []) as unknown as Array<{ id: string; order_id: string; status: string; created_at: string; failure_reason?: string | null }>;
+    const skips = await db.from("menu_order_alimtalk_skips" as never).select("id, order_id, created_at").eq("menu_site_id", menuSiteId).gte("created_at", since).order("created_at", { ascending: false }).limit(200);
+    const skipped = (skips.error ? [] : skips.data ?? []) as unknown as Array<{ id: string; order_id: string; created_at: string }>;
+    const all = [...sent, ...skipped.map(row => ({ ...row, status: "blocked", failure_reason: null }))].sort((a, b) => b.created_at.localeCompare(a.created_at));
     const shown = all.slice(0, 20);
     const orderIds = [...new Set(shown.map(row => row.order_id))];
     const orders = orderIds.length ? await db.from("menu_customer_orders").select("id, order_number, menu_table_id").eq("menu_site_id", menuSiteId).in("id", orderIds) : null;
@@ -125,11 +129,12 @@ export async function loadTodayAlimtalkLog(menuSiteIdInput: string): Promise<Ali
       .map(row => [row.id, row.point_kind === "kiosk" && !row.label.startsWith("키오스크") ? `키오스크 · ${row.label}` : row.label]));
     const byOrder = new Map(orderRows.map(row => [row.id, row]));
     return {
-      total: all.length, failed: all.filter(row => row.status === "failed").length,
+      total: sent.length, failed: sent.filter(row => row.status === "failed").length, blocked: skipped.length,
       rows: shown.map(row => {
         const order = byOrder.get(row.order_id);
         return { id: row.id, at: row.created_at, table: order ? labels.get(order.menu_table_id) ?? "테이블" : "주문",
-          orderNumber: order ? Number(order.order_number) : null, status: row.status === "sent" || row.status === "failed" ? row.status : "pending" };
+          orderNumber: order ? Number(order.order_number) : null, status: row.status === "sent" || row.status === "failed" || row.status === "blocked" ? row.status : "pending",
+          ...(row.failure_reason ? { reason: row.failure_reason } : {}) };
       }),
     };
   } catch { return null; }
