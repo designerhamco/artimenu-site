@@ -290,3 +290,12 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 .am-ops-row-actions { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--ds-sp-2); }
 @media (max-width: 639px) { .am-ops-qrbig { justify-content: center; } }
 .am-ops-empty-action { flex-direction: column; justify-content: center; }
+
+/* 시안 C 측정값 (2026-12-10): every view/room switch in store operations is the gray .seg of the canvas —
+   #EFEFEF box, 3px inset, 34px items, white chosen item with a soft lift. */
+.am.am-ops-shell .am-segment.am-ops-view { display: inline-flex; gap: 0; height: auto; padding: 3px; border: 0; border-radius: 10px; background: #efefef; }
+.am.am-ops-shell .am-segment.am-ops-view > button { height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: none; color: #4d4d4d; font-size: 14px; font-weight: 600; gap: 6px; box-shadow: none; }
+.am.am-ops-shell .am-segment.am-ops-view > button + button { border-left: 0; }
+.am.am-ops-shell .am-segment.am-ops-view > button[aria-pressed="true"] { background: #fff; color: #000; box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
+.am.am-ops-shell .am-segment.am-ops-view > button > svg { width: 16px; height: 16px; }
+.am.am-ops-shell .am-ops-titlebar .am-btn { height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; }

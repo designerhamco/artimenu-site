@@ -52,14 +52,37 @@
   min-width: 0;
 }
 
+/* OpsSubC 04: "조리 전 3" then a 3px line in the column colour filling the rest of the row. */
 .columnHeader {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  gap: var(--ds-sp-2);
-  min-height: var(--ds-h-lg);
-  padding: 0 var(--ds-sp-1);
-  border-bottom: 3px solid var(--stage-ink);
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 4px;
+}
+
+.columnHeader::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--stage-ink);
+}
+
+.columnHeader > button {
+  order: 2;
+}
+
+.stageCount {
+  font-weight: var(--ds-fw-bold);
+  color: #a3a3a3;
+}
+
+.columnEmpty {
+  margin: 0;
+  padding: 20px 4px;
+  color: #a3a3a3;
 }
 
 .columnHeader > button {
@@ -73,7 +96,7 @@
 .stageName {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   margin: 0;
   font-weight: var(--ds-fw-heavy);
   white-space: nowrap;
@@ -106,7 +129,7 @@
   display: grid;
   align-items: start;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--ds-sp-3);
+  gap: 12px;
 }
 
 .orderGrid [data-kitchen-draggable="true"] {
@@ -130,13 +153,13 @@
 .boardWrap {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--ds-sp-4);
+  gap: 24px;
   align-items: start;
 }
 
 @media (min-width: 80rem) {
   .boardWrap[data-now-open="true"] {
-    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-columns: minmax(0, 1fr) 300px;
   }
 }
 
@@ -157,7 +180,7 @@
 
   .board {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: var(--ds-sp-4);
+    column-gap: 14px;
   }
 
   .board[data-stage-count="2"] {
