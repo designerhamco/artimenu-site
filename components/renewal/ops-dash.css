@@ -91,3 +91,12 @@ a.am-ops-dk:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; 
 .am-ops-fav-option > small { font-size: 12px; font-weight: var(--ds-fw-heavy); color: var(--ds-ink-3); }
 .am-ops-fav-note { margin: var(--ds-sp-3) 0 0; font-size: var(--ds-fs-13); line-height: 1.5; color: var(--ds-ink-3); }
 @media (max-width: 639px) { .am-ops-fav-options { grid-template-columns: minmax(0, 1fr); } }
+
+/* 대시보드 (OpsDashC D1, measured 2026-12-10): row buttons 32px, the two columns share one height and the rest of
+   지금 할 일 is a dashed box. */
+@media (min-width: 1024px) { .am.am-ops-shell .am-ops-dash-main { align-items: stretch; } }
+.am.am-ops-shell .am-ops-todo .am-btn, .am.am-ops-shell .am-ops-fav-head > .am-btn { height: 32px; min-height: 32px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.am.am-ops-shell .am-ops-todo .am-ops-btn-accent { border-color: #ff4600; background: #ff4600; color: #fff; }
+.am-ops-todo-rest { display: grid; flex: 1; place-items: center; min-height: 64px; margin: 10px 0 0; padding: 20px; border: 1.5px dashed #dcdcdc; border-radius: 12px; font-size: 14px; font-weight: 600; color: #6b6b6b; text-align: center; }
+@media (max-width: 1023px) { .am-ops-todo-rest { display: none; } }
+.am.am-ops-shell .am-ops-dc-head > h2, .am.am-ops-shell .am-ops-fav-head > h2 { font-weight: 700; letter-spacing: -.01em; }

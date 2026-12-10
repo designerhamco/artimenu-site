@@ -40,8 +40,8 @@ export function OrderPointConnectionControl({ point, state, onConnect }: { point
   </div>;
 }
 
-export function OrderPointArchiveControl({ menuSiteId, point, action, disabled = false }: { menuSiteId: string; point: ManagedOrderPoint; action: (data: FormData) => void; disabled?: boolean }) {
-  return <form data-unsaved-commit={point.draft || undefined} action={action} aria-busy={disabled}><input type="hidden" name="menuSiteId" value={menuSiteId} /><input type="hidden" name="tableId" value={point.id} /><button name="intent" value="archive" disabled={disabled} aria-label={`${point.label} ${point.draft ? "추가 취소" : "보관"}`} className="site-button site-button-outline site-button-compact">{point.draft ? "추가 취소" : "보관"}</button></form>;
+export function OrderPointArchiveControl({ menuSiteId, point, action, disabled = false, label = "보관" }: { menuSiteId: string; point: ManagedOrderPoint; action: (data: FormData) => void; disabled?: boolean; label?: string }) {
+  return <form data-unsaved-commit={point.draft || undefined} action={action} aria-busy={disabled}><input type="hidden" name="menuSiteId" value={menuSiteId} /><input type="hidden" name="tableId" value={point.id} /><button name="intent" value="archive" disabled={disabled} aria-label={`${point.label} ${point.draft ? "추가 취소" : "보관"}`} className="site-button site-button-outline site-button-compact">{point.draft ? "추가 취소" : label}</button></form>;
 }
 
 export function OrderPointSelectionDetails({ menuSiteId, point, connectionState, disabled, readOnly, onUpdate, onConnect, hideName = false }: {
