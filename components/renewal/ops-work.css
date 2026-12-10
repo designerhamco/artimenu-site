@@ -494,3 +494,8 @@
   .am.am-ops-shell [data-order-table-workspace] .site-floor-canvas[data-mobile-cards] .site-order-table-card-select { height: auto; min-height: 0; padding-bottom: 14px; }
   .am.am-ops-shell [data-order-table-workspace] .site-floor-canvas[data-mobile-cards] [data-order-empty] { display: none; }
 }
+/* 휴대폰 · 주문 (OpsSubC2 09): "+ 주문 받기" is one full-width black button fixed at the bottom. */
+@media (max-width: 639px) {
+  .am.am-ops-shell .am-ops-titlebar-slot [data-pos-open] { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; z-index: 30; justify-content: center; height: 48px; border-radius: 12px; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
+  .am.am-ops-shell [data-order-table-workspace] { padding-bottom: 72px; }
+}
