@@ -168,37 +168,14 @@
 .am-ops-empty { margin: 0; padding: 40px var(--ds-sp-4); font-size: var(--ds-fs-14); color: var(--ds-ink-3); text-align: center; }
 
 /* 운영 시작하기 */
-.am-ops-setup { display: grid; gap: var(--ds-sp-6); padding: 20px; }
-@media (min-width: 1024px) { .am-ops-setup { grid-template-columns: 240px minmax(0, 1fr); } }
-.am-ops-progress { display: grid; align-content: start; gap: 10px; }
-.am-ops-progress > b { font-size: var(--ds-fs-15); font-weight: var(--ds-fw-heavy); }
-.am-ops-progress > p { margin: 0; font-size: var(--ds-fs-13); line-height: 1.5; color: var(--ds-ink-3); }
-.am-ops-progress-bar { height: 6px; overflow: hidden; border-radius: 3px; background: var(--ds-bg-2); }
-.am-ops-progress-bar > i { display: block; height: 100%; background: var(--ds-accent); }
-.am-ops-steps { display: grid; margin: 0; padding: 0; border: var(--ds-border); border-radius: var(--ds-radius); list-style: none; }
 .am-ops-step { display: flex; align-items: center; gap: var(--ds-sp-3); min-height: 56px; padding: 10px var(--ds-sp-4); border-top: var(--ds-border); }
 .am-ops-step:first-child { border-top: 0; }
-.am-ops-step-mark { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--ds-line); border-radius: 50%; color: var(--ds-ink-4); font-size: 12px; font-weight: var(--ds-fw-heavy); }
-.am-ops-step-mark > svg { width: 14px; height: 14px; }
-.am-ops-step[data-state="done"] .am-ops-step-mark { border-color: var(--ds-ink); background: var(--ds-ink); color: #fff; }
-.am-ops-step[data-state="now"] .am-ops-step-mark { border-color: var(--ds-accent); color: var(--ds-accent); }
-.am-ops-step-copy { display: grid; flex: 1; gap: 2px; min-width: 0; }
-.am-ops-step-copy > b { font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); }
-.am-ops-step-copy > span { font-size: var(--ds-fs-13); line-height: 1.5; color: var(--ds-ink-3); }
-.am-ops-step[data-state="done"] .am-ops-step-copy > b { color: var(--ds-ink-3); text-decoration: line-through; }
-.am-ops-step[data-state="todo"] .am-ops-step-copy > b { color: var(--ds-ink-4); }
 @media (max-width: 639px) {
   .am-ops-step { flex-wrap: wrap; }
-  .am-ops-step-copy { flex-basis: calc(100% - 36px); }
   .am-ops-step > .am-btn { margin-left: 36px; }
 }
 
 /* Locked feature */
-.am-ops-locked { gap: 6px; padding: var(--ds-sp-4); }
-.am-ops-locked > div { display: flex; align-items: center; gap: var(--ds-sp-2); font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); color: var(--ds-ink-4); }
-.am-ops-locked > div > svg { width: 18px; height: 18px; }
-.am-ops-locked > div > svg:last-child { width: 14px; height: 14px; margin-left: auto; color: var(--ds-ink-4); }
-.am-ops-locked > p { margin: 0; font-size: var(--ds-fs-13); color: var(--ds-ink-4); }
 
 /* Feature sub pages (현재 주문 · 주문 이력 · 주문 설정): underline links, B canvas frame 03. */
 .am-ops-tabs { display: flex; gap: var(--ds-sp-5, 20px); min-width: 0; margin: 0 0 var(--ds-sp-4, 16px); overflow-x: auto; border-bottom: var(--ds-border); scrollbar-width: none; }
@@ -229,7 +206,6 @@
 .am-ops-summary > div:first-child { border-top: 0; }
 .am-ops-summary dt { color: var(--ds-ink-3); }
 .am-ops-summary dd { margin: 0; font-weight: var(--ds-fw-bold); }
-.am-ops-settings-feedback:empty { display: none; }
 @media (max-width: 639px) {
   .am-ops-srow-control:has(> .am-segment) { flex: 1 1 100%; }
   .am-ops-srow-copy { flex-basis: 0; }
@@ -283,9 +259,6 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 .am-qr-preview[data-disabled] { opacity: .35; }
 .am-qr-preview > img { width: 124px; height: 124px; }
 .am .am-qr-actions { display: flex; flex-wrap: wrap; gap: var(--ds-sp-2); }
-.am-ops-empty-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-sp-3); }
-.am-ops-row-actions { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--ds-sp-2); }
-.am-ops-empty-action { flex-direction: column; justify-content: center; }
 
 /* 시안 C 측정값 (2026-12-10): every view/room switch in store operations is the gray .seg of the canvas —
    #EFEFEF box, 3px inset, 34px items, white chosen item with a soft lift. */

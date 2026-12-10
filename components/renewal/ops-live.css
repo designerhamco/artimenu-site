@@ -88,7 +88,6 @@
 
 
 /* Sales: month navigation. */
-.am-ops-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2); }
 .am-ops-month { display: inline-flex; align-items: center; gap: var(--ds-sp-1); }
 .am-ops-month > b { min-width: 7.5em; font-size: var(--ds-fs-17); font-weight: var(--ds-fw-heavy); text-align: center; font-variant-numeric: tabular-nums; }
 .am-ops-month > [aria-disabled="true"] { opacity: .35; cursor: default; }
@@ -155,7 +154,6 @@
 .am-ops-foot-note { margin: 0; font-size: var(--ds-fs-12); }
 
 /* Order/call settings (frame 13): browser-only tag and the first note inside a flush card. */
-.am-ops-tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 8px; background: var(--ds-tint-neutral); color: var(--ds-tint-neutral-ink); font-size: var(--ds-fs-12); font-weight: var(--ds-fw-bold); white-space: nowrap; }
 .am-ops-card-body > .am-ops-srow-note:first-child { padding-top: 14px; }
 .am-ops-card-body > p.am-ops-srow-note { margin: 0; font-size: var(--ds-fs-13); }
 .am .am-ops-srow-control > .am-ops-actions { flex-wrap: nowrap; }
@@ -164,7 +162,7 @@
 
 /* 조리완료 알림톡 (frame 13): rows beside the message bubble. */
 .am-ops-atk { display: grid; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 1024px) { .am-ops-atk { grid-template-columns: minmax(0, 1fr) 260px; } .am-ops-atk-sample { border-left: var(--ds-border); } }
+@media (min-width: 1024px) { .am-ops-atk { grid-template-columns: minmax(0, 1fr) 260px; } }
 .am-ops-atk-main { display: grid; min-width: 0; align-content: start; }
 .am-ops-atk-value { font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); overflow-wrap: anywhere; }
 .am-ops-atk-form { display: grid; gap: var(--ds-sp-4); min-width: 0; padding: var(--ds-sp-4); }
@@ -174,7 +172,6 @@
 .am-ops-atk-fieldset { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .am-ops-fgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-sp-3); }
 @media (min-width: 640px) { .am-ops-fgrid[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .am-ops-fgrid[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.am-ops-atk-sample { display: grid; align-content: start; gap: 8px; padding: var(--ds-sp-4); background: var(--ds-bg-2); font-size: var(--ds-fs-12); }
 .am-ops-bubble { display: grid; gap: 6px; padding: 12px 14px; border-radius: 4px 14px 14px 14px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .06); }
 .am-ops-bubble > b { font-size: var(--ds-fs-13); }
 .am-ops-bubble > p { margin: 0; font-size: var(--ds-fs-13); line-height: 1.55; white-space: pre-line; }
