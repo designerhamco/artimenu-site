@@ -58,7 +58,7 @@ export default async function KitchenDashboardPage({ params }: {
   return (
     <StoreOperationsShell sites={sites} selectedSite={selectedSite} activeSection="kitchen">
       <OperationsViewLayout title="주방 대시보드" selectable={false}>
-        <KitchenDashboard key={menuId} menuSiteId={menuId} menuSiteName={data.menuSiteName} orders={data.orders} canManage={data.canManage} canCancel={data.canCancel}
+        <KitchenDashboard key={menuId} menuSiteId={menuId} menuSiteName={data.menuSiteName} orders={data.orders} canManage={data.canManage} canCancel={data.canCancel} canRefund={data.canRefund}
           rooms={floor.document.rooms}
           roomIdByTable={Object.fromEntries(floorMemberships(floor.document).map(({ pointId, roomId }) => [pointId, roomId]))} />
       </OperationsViewLayout>

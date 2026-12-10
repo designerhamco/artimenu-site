@@ -548,7 +548,9 @@ export async function listKitchenDashboard(menuSiteId: string) {
   });
   return { orders, menuSiteName: data.menuSite.name, canManage: data.permissions.canManageKitchen === true,
     // 주방에서 조리 전 취소: the existing 결제·주문 취소 permission.
-    canCancel: data.permissions.canCancelUnpaid === true };
+    canCancel: data.permissions.canCancelUnpaid === true,
+    // 주방에서 결제한 주문 환불 후 취소 (2026-12-10): both halves of 결제·주문 취소, as on the order screen.
+    canRefund: data.permissions.canCancelUnpaid === true && data.permissions.canMarkManualPayment === true };
 }
 
 /** With 자동 접수 off the kitchen may start only orders the counter accepted (or staff entered). */
@@ -756,10 +758,13 @@ export async function refundPaidOrder({
   menuSiteId: menuSiteIdValue,
   orderId: orderIdValue,
   reason,
+  beforeCookingOnly = false,
 }: {
   menuSiteId: unknown;
   orderId: unknown;
   reason: unknown;
+  /** The kitchen screen refunds only orders still 조리 전 (received/accepted); later stages stay on the order screen. */
+  beforeCookingOnly?: boolean;
 }) {
   const menuSiteId = normalizedId(menuSiteIdValue);
   const orderId = normalizedId(orderIdValue);
@@ -776,6 +781,9 @@ export async function refundPaidOrder({
   const current = await loadOrderForMutation(menuSiteId, orderId);
   if (!canRefundPaidOrder(current.status, current.payment_status)) {
     throw new OrderManagementError("ORDER_CONFLICT", "결제 완료로 기록한 주문만 환불할 수 있어요.", 409);
+  }
+  if (beforeCookingOnly && current.status !== "received" && current.status !== "accepted") {
+    throw new OrderManagementError("ORDER_CONFLICT", "조리를 시작한 주문은 주문 화면에서 환불해 주세요.", 409);
   }
   const now = new Date().toISOString();
   const { data, error } = await supabase

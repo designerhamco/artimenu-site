@@ -31,11 +31,13 @@ const MOBILE_STAGE_LABELS: Record<KitchenStage, string> = { before: "조리 전"
 const COLUMN_LABELS: Record<KitchenStage, string> = { before: "조리 전", cooking: "조리 중", ready: "조리 완료 · 서빙 대기" };
 
 export default function KitchenDashboard({
-  menuSiteId, menuSiteName, orders, rooms = [], roomIdByTable = {}, canManage, canCancel = false, receptionControl,
+  menuSiteId, menuSiteName, orders, rooms = [], roomIdByTable = {}, canManage, canCancel = false, canRefund = false, receptionControl,
   mutateAction = mutateKitchenOrderAction, cancelAction = cancelKitchenOrderAction,
 }: {
   /** 주방에서 조리 전 취소 (결제·주문 취소 permission). */
   canCancel?: boolean;
+  /** 결제·주문 취소 both halves: a paid 조리 전 order can be refunded and cancelled from the kitchen. */
+  canRefund?: boolean;
   cancelAction?: typeof cancelKitchenOrderAction;
   menuSiteId: string;
   menuSiteName: string;
@@ -165,7 +167,8 @@ export default function KitchenDashboard({
       selected: selection.includes(order.id), select: checked => selectOrders([order.id], checked),
       check: (itemId, checked) => submit({ menuSiteId, orderIds: [order.id], action: "check", itemId, checked }),
       move: action => move([order.id], action),
-      cancel: canCancel && order.paymentStatus === "unpaid" && (order.status === "received" || order.status === "accepted")
+      cancel: (order.status === "received" || order.status === "accepted")
+        && ((canCancel && order.paymentStatus === "unpaid") || (canRefund && order.paymentStatus === "manual_paid"))
         ? () => { setCancelError(undefined); setCancelId(order.id); } : undefined,
     };
   }
@@ -176,7 +179,7 @@ export default function KitchenDashboard({
     setCancelError(undefined);
     startTransition(async () => {
       try {
-        const result = await cancelAction({ menuSiteId, orderId, reason });
+        const result = await cancelAction({ menuSiteId, orderId, reason, refund: orders.find(order => order.id === orderId)?.paymentStatus === "manual_paid" });
         if (result.error) { setCancelError(result.error); router.refresh(); return; }
         setSelection(current => current.filter(id => id !== orderId));
         setCancelId(undefined);
