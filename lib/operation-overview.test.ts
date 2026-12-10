@@ -105,19 +105,17 @@ function elements(node: ReactNode): { type: unknown; props: Record<string, unkno
   if (!isValidElement<{ children?: ReactNode }>(node)) return [];
   return [{ type: node.type, props: node.props }, ...elements(node.props.children)];
 }
-test("통합 대시보드는 개별 화면과 같은 네 카드 순서이며 스위치는 메뉴판별로만 제공한다", () => {
+test("통합 대시보드는 숫자 카드 네 개를 순서대로 보여 주고 스위치는 메뉴판별로만 제공한다", () => {
   const stub = () => null, card = () => null, toggle = () => null;
   const overviewModule = loadModule("../components/mypage/AllMenuStatusOverview.tsx", {
-    "react/jsx-runtime": jsxRuntime, "next/link": { default: stub },
-    "@/app/components/ui/site-icon": { Globe: stub, LayoutGrid: stub, ShoppingBag: stub, Bell: stub }, "@/app/components/ui/site-arrow": { ArrowRight: stub },
-    "@/app/components/ui/button": { Button: stub }, "@/app/components/ui/badge": { Badge: stub }, "@/app/components/ui/content-panel": { ContentPanel: stub },
-    "@/app/components/ui/overview-card": { OverviewCard: card, OverviewCardGroup: stub, OverviewCardResponsiveLabel: stub },
-    "@/components/ui/InfoTooltip": { default: stub }, "./OperationMenuTarget": { default: stub }, "./OperationFeatureToggle": { default: toggle },
-    "@/lib/operation-menu-targets": { operationMenuTargets }, "@/lib/operation-overview": { operationOverviewReception, summarizeOperationOverviews },
+    "react/jsx-runtime": jsxRuntime, "next/link": { default: stub }, "@/app/components/ui/site-arrow": { ArrowRight: stub },
+    "@/components/renewal/AmOpsDash": { AmOpsDashKpi: card, AmOpsDashCard: stub },
+    "@/components/ui/InfoTooltip": { default: stub }, "./OperationFeatureToggle": { default: toggle },
+    "@/lib/operation-overview": { operationOverviewReception, summarizeOperationOverviews },
   }) as typeof import("../components/mypage/AllMenuStatusOverview");
   const data = overview(), tree = overviewModule.default({ overviews: [data] });
   const nodes = elements(tree);
-  assert.deepEqual(nodes.filter(node => node.type === card).map(node => node.props.label), ["메뉴판 공개 상태", "테이블·키오스크 등록", "전체 주문 상태", "전체 호출 상태"]);
+  assert.deepEqual(nodes.filter(node => node.type === card).map(node => node.props.label), ["처리할 주문", "기다리는 호출", "공개한 메뉴판", "등록한 테이블 · 키오스크"]);
   assert.equal(nodes.some(node => node.type === toggle), false);
   const receptionNodes = nodes.filter(node => typeof node.type === "function" && (node.type as { name: string }).name === "Reception");
   assert.equal(receptionNodes.length, 2);

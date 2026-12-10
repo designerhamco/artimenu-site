@@ -38,6 +38,8 @@ export default function OperationMenuTarget({ label, items, navigation = false, 
       <button type="button" className={active ? "site-nav-item site-nav-item-active" : "site-nav-item"} aria-current={active ? "page" : undefined} disabled={!items.length}>
         <span className="block truncate">{label}</span>
       </button>
+    ) : renewal ? (
+      <button type="button" className="am-btn am-btn-sm" disabled={!items.length}>{children ?? label}</button>
     ) : <Button variant="outline" disabled={!items.length}>{children ?? label}</Button>}</DialogTrigger>
     <DialogContent aria-describedby={undefined}>
       <DialogHeader reserveCloseButton><DialogTitle>{label}</DialogTitle></DialogHeader>
