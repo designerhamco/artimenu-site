@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { AmInput, AmNotice, amButtonClass } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
+import { useStepUp } from "@/components/renewal/AmStepUp";
 import { AmPoints } from "@/components/renewal/account";
 
 import { createClient } from "@/lib/supabase/client";
@@ -19,6 +20,7 @@ export default function AccountDeletionPanel({
   hasAnyMenuSite,
 }: AccountDeletionPanelProps) {
   const router = useRouter();
+  const stepUp = useStepUp();
   const inputId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [confirmationText, setConfirmationText] = useState("");
@@ -76,9 +78,10 @@ export default function AccountDeletionPanel({
           <b id="account-delete-title">회원탈퇴</b>
           <span>탈퇴하면 메뉴판 편집·공개·QR·AI 기능을 쓸 수 없게 돼요.</span>
         </span>
-        <button type="button" onClick={() => setIsOpen(true)} className={amButtonClass({ variant: "danger" })} aria-haspopup="dialog">회원탈퇴 신청</button>
+        <button type="button" onClick={async () => { if (await stepUp.ensure("회원 탈퇴")) setIsOpen(true); }} className={amButtonClass({ variant: "danger" })} aria-haspopup="dialog">회원탈퇴 신청</button>
       </section>
 
+      {stepUp.dialog}
       <AmDialog
         open={isOpen}
         onOpenChange={next => { if (next) setIsOpen(true); else close(); }}

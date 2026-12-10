@@ -4,6 +4,7 @@ import { useId, useRef, useState, useTransition } from "react";
 
 import { ChevronDown } from "@/app/components/ui/site-arrow";
 import { AmNotice, amButtonClass } from "@/components/renewal";
+import { useStepUp } from "@/components/renewal/AmStepUp";
 import AmDialog from "@/components/renewal/AmDialog";
 import { AmOption } from "@/components/renewal/account";
 import {
@@ -57,7 +58,11 @@ export default function StaffPermissionDialog({ membershipId, subject, role, eff
   // 결제·주문 취소 needs 주문 보기, which the role decides; the server drops it otherwise, so it is locked here.
   const canPay = shown.has("order.read");
 
-  function openDialog() {
+  const stepUp = useStepUp();
+
+  async function openDialog() {
+    // 보안 3단계 (2026-12-10): 역할·권한 변경 전 본인 확인.
+    if (!(await stepUp.ensure("직원 권한 변경"))) return;
     setSelectedRole(role);
     setChecked(new Set(effectivePermissions));
     setOpen(true);
@@ -80,7 +85,8 @@ export default function StaffPermissionDialog({ membershipId, subject, role, eff
 
   return (
     <>
-      <button type="button" className={amButtonClass({ size: "sm" })} aria-haspopup="dialog" onClick={openDialog}>권한 설정</button>
+      <button type="button" className={amButtonClass({ size: "sm" })} aria-haspopup="dialog" onClick={() => void openDialog()}>권한 설정</button>
+      {stepUp.dialog}
       <AmDialog
         open={open}
         onOpenChange={setOpen}

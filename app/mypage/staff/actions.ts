@@ -25,6 +25,8 @@ import {
   updateStaffMembershipRole,
 } from "@/lib/server/staff-membership-management-service";
 import { createClient } from "@/lib/supabase/server";
+import { STEP_UP_REQUIRED_MESSAGE } from "@/lib/account-step-up";
+import { hasRecentStepUp } from "@/lib/server/account-step-up";
 
 export type StaffInvitationActionState = {
   status: "idle" | "success" | "error";
@@ -52,6 +54,11 @@ export async function createStaffInvitationAction(
   }
   if (!user.email || !user.email_confirmed_at) {
     return { status: "error", message: "확인된 이메일 계정만 직원을 초대할 수 있습니다." };
+  }
+
+  // 보안 3단계 (2026-12-10): 직원 초대는 10분 안에 본인 확인을 마친 세션만.
+  if (!(await hasRecentStepUp(supabase))) {
+    return { status: "error", message: STEP_UP_REQUIRED_MESSAGE };
   }
 
   const role = getFormString(formData, "role");
@@ -175,6 +182,8 @@ export async function updateStaffMembershipPermissionsAction(formData: FormData)
 
   if (userError || !user || isDeletedAccountStatus(user.app_metadata)) {
     resultCode = "auth-required";
+  } else if (!(await hasRecentStepUp(supabase))) {
+    resultCode = "step-up-required";
   } else if (!permissionEntries.every(isCustomizablePermission)) {
     resultCode = "invalid-permissions";
   } else {
@@ -203,6 +212,8 @@ export async function updateStaffMembershipRoleAction(formData: FormData) {
 
   if (userError || !user || isDeletedAccountStatus(user.app_metadata)) {
     resultCode = "auth-required";
+  } else if (!(await hasRecentStepUp(supabase))) {
+    resultCode = "step-up-required";
   } else if (!isStaffInvitationRole(role)) {
     resultCode = "invalid-role";
   } else {
@@ -230,6 +241,8 @@ export async function revokeStaffMembershipAction(formData: FormData) {
 
   if (userError || !user || isDeletedAccountStatus(user.app_metadata)) {
     resultCode = "auth-required";
+  } else if (!(await hasRecentStepUp(supabase))) {
+    resultCode = "step-up-required";
   } else {
     try {
       await revokeStaffMembership({

@@ -12,6 +12,7 @@ import AccountIdCopyButton from "./AccountIdCopyButton";
 import ContactProfileEditor from "./ContactProfileEditor";
 import MarketingConsentSettings from "./MarketingConsentSettings";
 import ProfileImageEditor from "./ProfileImageEditor";
+import TwoFactorCard from "./TwoFactorCard";
 
 export type AccountInfoBusiness = {
   businessName: string;
@@ -42,6 +43,8 @@ type AccountInfoSectionProps = {
   contact: { name: string; phone: string; email: string; loadFailed: boolean };
   marketing: { accepted: boolean; consentedAt: string | null; withdrawnAt: string | null };
   deletion: { hasActiveBusinessSubscription: boolean; hasAnyMenuSite: boolean };
+  /** 보안 3단계 (2026-12-10): 인증 앱 2단계 인증을 켠 날짜. 꺼져 있으면 null. */
+  twoFactorEnabledAt?: string | null;
 };
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -76,6 +79,8 @@ export default function AccountInfoSection(props: AccountInfoSectionProps) {
           <Row label="사용자 ID"><span className="am-acc-mono" title={props.userId}>{props.userId}</span><AccountIdCopyButton value={props.userId} /></Row>
         </dl>
       </section>
+
+      <TwoFactorCard enabledAt={props.twoFactorEnabledAt ?? null} />
 
       <section className="am-card" aria-labelledby="account-business-title">
         <div className="am-acc-head">

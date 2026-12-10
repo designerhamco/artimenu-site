@@ -3170,6 +3170,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                 canLinkKakao={!connectedAccounts.includes("kakao")}
                 createdAt={formatDate(user.created_at ?? null)}
                 lastSignInAt={formatDate(user.last_sign_in_at ?? null)}
+                twoFactorEnabledAt={(() => { const factor = user.factors?.find(item => item.factor_type === "totp" && item.status === "verified"); return factor ? formatDate(factor.created_at) : null; })()}
                 business={businessProfile ? {
                   businessName: businessProfile.business_name ?? "-",
                   representativeName: businessProfile.representative_name ?? "-",

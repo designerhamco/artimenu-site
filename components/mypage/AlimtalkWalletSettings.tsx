@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { AmNotice, amButtonClass } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
+import { useStepUp } from "@/components/renewal/AmStepUp";
 import { AmTermsList } from "@/components/renewal/AmTerms";
 import { AmBalance, AmKv, AmOption, AmPill, AmPoints, AmSectionTitle, AmStat } from "@/components/renewal/account";
 import * as PortOne from "@portone/browser-sdk/v2";
@@ -26,6 +27,14 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
   const [refundQuote,setRefundQuote] = useState<{id:string;amount:number}>();
   const activeRefund = wallet.refunds?.find(row=>["requested","processing","review"].includes(row.state));
   const returnedPayment = useRef(false), pendingCheckout = useRef(false);
+  const stepUp = useStepUp();
+  // 보안 3단계 (2026-12-10): 잔액 환불 신청 전 본인 확인. 서버도 같은 확인을 다시 본다.
+  async function requestRefund() {
+    if (!refundQuote) return;
+    const quote = refundQuote;
+    if (!(await stepUp.ensure("알림톡 잔액 환불 신청"))) return;
+    perform({intent:"refund-request",requestId:quote.id,amount:quote.amount,termsVersion:ALIMTALK_BILLING_TERMS_VERSION});
+  }
   async function run(input: AlimtalkWalletInput) {
     if (!action) return;
     setError(undefined);
@@ -73,6 +82,7 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
     const refundDisabled = busy || !action || wallet.frozen || wallet.reserved>0 || wallet.balance<=0 || Boolean(activeRefund);
     const entryAmount = (entry: AlimtalkWalletView["entries"][number]) => `${entry.kind === "topup" ? "+" : entry.kind === "charge" || entry.kind === "refund" ? "−" : ""}${won(entry.amount)}${entry.kind === "hold" || entry.kind === "refund_hold" ? " 보류" : entry.kind === "release" || entry.kind === "refund_release" ? " 반환" : ""}`;
     return <>
+      {stepUp.dialog}
       <ActionFeedbackToast message={notice?.text} eventKey={notice?.event} />
       <section className="am-card" aria-label="알림톡 잔액" data-wallet-empty={wallet.balance - wallet.reserved <= 0 ? "" : undefined}>
         <div className="am-row-between">
@@ -156,7 +166,7 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
       </AmDialog>
       <AmDialog open={Boolean(refundQuote)} onOpenChange={open=>{if(!open)setRefundQuote(undefined);}} busy={busy} size="sm" title="미사용 잔액 환불 신청" subtitle="이 계정의 모든 메뉴판에서 함께 쓰는 미사용 잔액 전체를 환불 신청합니다."
         footer={<><button type="button" className={amButtonClass()} disabled={busy} onClick={()=>setRefundQuote(undefined)}>돌아가기</button>
-          <button type="button" className={amButtonClass({ variant: "primary" })} disabled={busy || !refundQuote} onClick={()=>refundQuote&&perform({intent:"refund-request",requestId:refundQuote.id,amount:refundQuote.amount,termsVersion:ALIMTALK_BILLING_TERMS_VERSION})}>환불 신청</button></>}>
+          <button type="button" className={amButtonClass({ variant: "primary" })} disabled={busy || !refundQuote} onClick={()=>void requestRefund()}>환불 신청</button></>}>
         <AmKv rows={[{ label: "신청 잔액", value: won(refundQuote?.amount??0) }, { label: "환불 수수료", value: "0원" }]} total={{ label: "환불 예정 금액", value: won(refundQuote?.amount??0) }} />
         <AmNotice tone="info">신청 금액은 처리 중 사용할 수 없습니다. 원래 결제수단으로 환불하며, 관리자가 처리를 시작하기 전까지 신청을 취소할 수 있습니다.</AmNotice>
         {error && <AmNotice tone="error" role="alert">{error}</AmNotice>}
@@ -164,6 +174,7 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
     </>;
   }
   return <ContentPanel aria-label="알림톡 잔액과 이용 내역">
+    {stepUp.dialog}
     <ActionFeedbackToast message={notice?.text} eventKey={notice?.event} />
     <div className="site-content-heading-row">
       <div className="site-action-row" data-wrap="nowrap"><h3 className="type-content-title">알림톡 잔액</h3>
@@ -245,7 +256,7 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
         <p className="type-body-sm">신청 금액은 처리 중 사용할 수 없습니다. 원래 결제수단으로 환불하며, 관리자가 처리를 시작하기 전까지 신청을 취소할 수 있습니다.</p>
         {error && <FieldMessage role="alert">{error}</FieldMessage>}
         <DialogFooter><Button type="button" variant="outline" disabled={busy} onClick={()=>setRefundQuote(undefined)}>돌아가기</Button>
-          <Button type="button" disabled={busy || !refundQuote} onClick={()=>refundQuote&&perform({intent:"refund-request",requestId:refundQuote.id,amount:refundQuote.amount,termsVersion:ALIMTALK_BILLING_TERMS_VERSION})}>환불 신청</Button></DialogFooter>
+          <Button type="button" disabled={busy || !refundQuote} onClick={()=>void requestRefund()}>환불 신청</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   </ContentPanel>;

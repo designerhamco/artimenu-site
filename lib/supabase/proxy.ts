@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { MFA_VERIFY_PATH, mfaGateFor, needsMfaVerification } from "@/lib/mfa-gate";
+
 import { requireSupabaseEnv } from "./env";
 import type { Database } from "./types";
 
@@ -61,6 +63,27 @@ export async function updateSession(request: NextRequest) {
       pathname: request.nextUrl.pathname,
       message: error instanceof Error ? error.message : "unknown",
     });
+  }
+
+  // 보안 3단계 (2026-12-10): 인증 앱 2단계 인증을 켠 사람은 로그인 후 코드를 넣기 전에는 계정 화면·API를 쓸 수 없다.
+  // The level is read from the session cookie (no network). Pages and actions still check the user themselves.
+  const gate = mfaGateFor(request.nextUrl.pathname);
+  if (gate) {
+    try {
+      const { data: level } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (needsMfaVerification(level)) {
+        const blocked = gate === "api"
+          ? NextResponse.json({ ok: false, code: "MFA_REQUIRED", message: "인증 앱 코드를 먼저 넣어 주세요." }, { status: 401 })
+          : NextResponse.redirect(new URL(`${MFA_VERIFY_PATH}?next=${encodeURIComponent(`${request.nextUrl.pathname}${request.nextUrl.search}`)}`, request.url));
+        supabaseResponse.cookies.getAll().forEach(cookie => blocked.cookies.set(cookie));
+        return blocked;
+      }
+    } catch (error) {
+      console.warn("[supabase/proxy] mfa level check skipped", {
+        pathname: request.nextUrl.pathname,
+        message: error instanceof Error ? error.message : "unknown",
+      });
+    }
   }
 
   return supabaseResponse;
