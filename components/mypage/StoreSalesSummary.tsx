@@ -103,7 +103,7 @@ export default function StoreSalesSummary({ summary, menuId, ordersAvailable, na
       </section>
       <div className="am-ops-sales-side">
         <AmOpsCard title="많이 팔린 메뉴" meta={`10위까지 · ${month} 결제 완료 기준`}>
-          {!summary.topItems.length ? <AmOpsEmpty>결제 완료된 메뉴가 없습니다.</AmOpsEmpty> : <ol className="am-ops-top">
+          {!summary.topItems.length ? <AmOpsEmpty>결제 완료된 메뉴가 없습니다.</AmOpsEmpty> : <ol className="am-ops-topmenu">
             {summary.topItems.map((item, index) => <li key={item.name}>
               <span className="am-ops-top-no">{index + 1}</span>
               <span className="am-ops-top-name">{item.name} <small>{count(item.quantity)}개</small></span>

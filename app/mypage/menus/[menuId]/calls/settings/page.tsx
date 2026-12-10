@@ -1,11 +1,9 @@
-import {SectionHeader} from "@/app/components/ui/section-header";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import StoreOperationsShell from "@/components/mypage/StoreOperationsShell";
 import { AmNotice } from "@/components/renewal";
 import OperationalSoundSettings from "@/components/mypage/OperationalSoundSettings";
 import OrderPointReceptionSettings from "@/components/mypage/OrderPointReceptionSettings";
-import OperationFeatureNavigation from "@/components/mypage/OperationFeatureNavigation";
 import { AmOpsSettingsLayout, AmOpsSettingsLinks } from "@/components/renewal/AmOpsSettingsNav";
 import { callSettingsLinks, orderSettingsLinks } from "@/components/mypage/operation-settings-links";
 import { loadOperationSettingsPage } from "@/lib/server/operation-settings-page";
@@ -25,10 +23,8 @@ export default async function CallSettingsPage({ params, searchParams }: { param
   const canManageCallItems = site.permissions.includes("call.manage");
   if (itemsPanel && !canManageCallItems) redirect(`/mypage/menus/${menuId}/calls/settings`);
   const items = itemsPanel && canManageCallItems ? await listStaffCallItems({ menuSiteId: menuId, includeInactive: true }) : [];
-  return <StoreOperationsShell sites={operations.sites} selectedSite={site} activeSection={itemsPanel ? "call-items" : "call-settings"}>
+  return <StoreOperationsShell sites={operations.sites} selectedSite={site} activeSection={itemsPanel ? "call-items" : "call-settings"} titleMeta="주문 · 호출 · 알림을 한곳에서">
     <div className="am-ops-page">
-      <SectionHeader titleHidden title="호출 관리"/>
-      <OperationFeatureNavigation menuId={menuId} feature="calls" settings historyAvailable={site.operationAccess.calls} canConfigure={site.isOwner} canManageDevices={canManageDevices} panel={itemsPanel ? "items" : "settings"} callItemsAvailable={canManageCallItems} />
       <AmOpsSettingsLayout nav={<>
         <AmOpsSettingsLinks label="주문 설정" items={orderSettingsLinks(site)} />
         <AmOpsSettingsLinks label="호출 설정" items={callSettingsLinks(site, itemsPanel ? "items" : "settings")} />

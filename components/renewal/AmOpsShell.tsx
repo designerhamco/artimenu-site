@@ -37,12 +37,18 @@ export function AmOpsBrandMark({ name, logoUrl }: { name: string; logoUrl?: stri
  * clock) — above the page title row. Rounded, neutral three-step gray (screen → work area → white card); the values
  * live in ops.css under `.am-ops-shell` only. Below 1024px the pills move to their own scrolling row.
  */
-export function AmOpsShell({ brand, selector, items, title, tools, status, canvas, children }: {
+export function AmOpsShell({ brand, selector, items, title, tabs, meta, tools, titlebar = true, status, canvas, children }: {
   brand?: ReactNode;
   selector?: ReactNode;
   items: AmOpsNavItem[];
   title: string;
+  /** Sub-page tabs placed right after the title (OpsSubC work bar: 현재 주문 [처리할 주문 · 주문 이력 · 주문 설정]). */
+  tabs?: ReactNode;
+  /** A short gray line after the title or tabs (e.g. "오늘 준비 중 4 · 픽업 요청 2"). */
+  meta?: ReactNode;
   tools?: ReactNode;
+  /** false: the page draws its own work bar with AmOpsTitlebar (its tools need client state). */
+  titlebar?: boolean;
   status?: ReactNode;
   canvas?: "muted";
   children: ReactNode;
@@ -68,8 +74,21 @@ export function AmOpsShell({ brand, selector, items, title, tools, status, canva
       <AmOpsNavScroll />
     </header>
     <div className="am-ops-main">
-      <div className="am-ops-titlebar"><h1>{title}</h1>{tools}</div>
+      {titlebar ? <AmOpsTitlebar title={title} tabs={tabs} meta={meta}>{tools}</AmOpsTitlebar> : null}
       {children}
     </div>
+  </div>;
+}
+
+/**
+ * The work bar under the top bar (OpsSubC `.wb`, 68px): page title, its sub-page tabs and a short gray line on the
+ * left, the page's own tools on the right. Pages whose tools need client state render it themselves.
+ */
+export function AmOpsTitlebar({ title, tabs, meta, children }: { title: string; tabs?: ReactNode; meta?: ReactNode; children?: ReactNode }) {
+  return <div className="am-ops-titlebar">
+    <h1>{title}</h1>
+    {tabs}
+    {meta ? <span className="am-ops-titlebar-meta">{meta}</span> : null}
+    {children ? <><span className="am-ops-spacer" aria-hidden="true" />{children}</> : null}
   </div>;
 }

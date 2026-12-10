@@ -259,14 +259,12 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
 
   const today = salesData?.summary.today;
   const titleTools = <>
-    <span className="am-ops-date">{todayLabel()}</span>
-    <span className="am-ops-spacer" />
     {access.orders ? <Link href={`${menuBase}/kitchen`} target="_blank" rel="noopener" className="am-btn am-btn-sm"><ChefHat aria-hidden="true" />주방 화면<ArrowUpRight aria-hidden="true" /><span className="sr-only"> (새 창)</span></Link> : null}
     {access.pickup ? <Link href={`/pickup/${encodeURIComponent(selectedSite.slug)}`} target="_blank" rel="noopener" className="am-btn am-btn-sm"><Monitor aria-hidden="true" />고객 대기판<ArrowUpRight aria-hidden="true" /><span className="sr-only"> (새 창)</span></Link> : null}
   </>;
 
   return (
-    <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="dashboard" canvas="muted" titleTools={titleTools}
+    <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="dashboard" canvas="muted" titleTools={titleTools} titleMeta={todayLabel()}
       reception={reception} liveStatus={orderData || callData || pickupData ? <OperationsDashboardRefresh live /> : null}>
       <div className="am am-ops-dash">
         {permissionNotice ? <PermissionNotice message={permissionNotice} /> : null}

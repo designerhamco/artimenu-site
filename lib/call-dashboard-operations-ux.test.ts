@@ -68,7 +68,7 @@ test("주문관리는 현재 주문·주문 이력·설정으로 나누고 호�
         menuId: "menu-1", feature: "orders", settings, historyAvailable: true,
         canConfigure, canManageDevices: true,
       }));
-      assert.match(html, /현재 주문/);
+      assert.match(html, /처리할 주문/);
       assert.match(html, /주문 이력/);
       assert.match(html, /주문 설정/);
       assert.doesNotMatch(html, /기기별 설정|tab=devices/);

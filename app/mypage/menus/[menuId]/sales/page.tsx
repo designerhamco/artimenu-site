@@ -1,5 +1,3 @@
-import {SectionHeader} from "@/app/components/ui/section-header";
-import InfoTooltip from "@/components/ui/InfoTooltip";
 import type { Metadata } from "next";
 import StoreSalesSummary from "@/components/mypage/StoreSalesSummary";
 import { notFound, redirect } from "next/navigation";
@@ -65,7 +63,6 @@ export default async function SalesSummaryPage({
 
   return <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="sales">
     <div className="site-stack-content">
-      <SectionHeader titleHidden title="매출 관리" help={<InfoTooltip label="매출 집계 안내"><p>접수 주문과 실제 결제 완료액을 구분하며, 결제 취소·환불 내역은 완료액에서 제외합니다.</p></InfoTooltip>}/>
       <StoreSalesSummary summary={data.summary} menuId={menuId} ordersAvailable={selectedSite.operationAccess.orders}
         navigation={{ label: selection.label, current: selection.current,
           previousHref: selection.previousMonth ? `/mypage/menus/${menuId}/sales?month=${selection.previousMonth}` : null,
