@@ -74,3 +74,34 @@ export function getOrphanDisplayVideoPaths({
     .map((file) => `${folder}/${file.name}`)
     .filter((path) => !referencedPaths.has(path));
 }
+
+type StoredVideoFile = { name: string; metadata?: { size?: unknown; mimetype?: unknown } | null };
+
+/**
+ * 이번 저장에서 새로 쓰는 영상 파일이 이 메뉴판 폴더에 실제로 있고 MP4·최대 크기 안인지 확인한다.
+ * 브라우저가 저장소로 바로 올리므로 크기·형식은 여기서 최종 확인한다. 문제가 없으면 null.
+ */
+export function getNewDisplayVideoFileProblem({
+  folder,
+  newPaths,
+  files,
+}: {
+  folder: string;
+  newPaths: Iterable<string>;
+  files: StoredVideoFile[];
+}): { path: string; reason: "foreign" | "missing" | "too_large" | "not_mp4" } | null {
+  const byName = new Map(files.map((file) => [file.name, file]));
+  for (const path of newPaths) {
+    if (!path.startsWith(`${folder}/`)) return { path, reason: "foreign" };
+    const file = byName.get(path.slice(folder.length + 1));
+    if (!file) return { path, reason: "missing" };
+    const size = typeof file.metadata?.size === "number" ? file.metadata.size : Number.NaN;
+    if (!Number.isFinite(size) || size > DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB * 1024 * 1024) {
+      return { path, reason: "too_large" };
+    }
+    if (!(DISPLAY_VIDEO_UPLOAD_ACCEPTED_MIME_TYPES as readonly unknown[]).includes(file.metadata?.mimetype)) {
+      return { path, reason: "not_mp4" };
+    }
+  }
+  return null;
+}
