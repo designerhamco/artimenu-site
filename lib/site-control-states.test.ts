@@ -351,9 +351,10 @@ test("룸 탭은 연결형 작업 패널과 고정 추가 행동을 공유한다
   for (const file of [
     "app/mypage/menus/[menuId]/orders/OrderTableWorkspace.tsx",
     "app/mypage/menus/[menuId]/calls/CallDashboard.tsx",
-    "app/mypage/menus/[menuId]/kitchen/KitchenDashboard.tsx",
     "components/mypage/floor-plan/FloorPlanEditor.tsx",
   ]) assert.match(read(file), /<AmRoomTabs\b/);
+  // Renewal C (2026-12-10, OpsSubC 04): the kitchen picks its room with the gray switch beside the page title.
+  assert.match(read("app/mypage/menus/[menuId]/kitchen/KitchenDashboard.tsx"), /<AmViewSwitch label="룸 선택"/);
   assert.match(read("components/renewal/AmOpsWork.tsx"), /role="tablist"[\s\S]*role="tab"[\s\S]*role="tabpanel"/);
 });
 

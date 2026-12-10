@@ -84,8 +84,6 @@
 .am-ops-krequest > b { font-size: 12px; font-weight: var(--ds-fw-heavy); color: var(--ds-ink-3); }
 .am-ops-kcard-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px var(--ds-sp-4) 14px; font-size: 12px; font-weight: var(--ds-fw-bold); }
 .am-ops-kcard-foot > .am-ops-muted { color: var(--ds-ink-3); font-variant-numeric: tabular-nums; }
-.am .am-ops-kcard [data-kitchen-next] { min-width: min(50%, 10rem); height: 44px; border-radius: 10px; font-size: var(--ds-fs-15); }
-.am .am-ops-kcard [data-kitchen-next]:not(.am-btn-primary) { border-color: #cfcfcf; background: var(--ds-bg); }
 .am-ops-kstate { font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); color: var(--ds-tint-success-ink); }
 
 /* Pickup numbers, renewal C (OpsSubC2 section 05): count cards and columns are white rounded cards on the gray screen;
@@ -430,3 +428,33 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am .am-ops-kcancel { display: grid; gap: var(--ds-sp-2); margin: 0 0 var(--ds-sp-3); padding: 0; border: 0; }
 .am .am-ops-kcancel-row { display: flex; align-items: center; gap: var(--ds-sp-2); min-height: 40px; font-size: var(--ds-fs-14, 14px); cursor: pointer; }
 .am .am-ops-kcancel-row input { width: 18px; height: 18px; accent-color: var(--ds-ink); }
+
+/* 주방 주문표 (OpsSubC 04): ⋯ in the head, next step as one outline button on the right of the foot (black once all done). */
+.am-ops-kcard-foot { justify-content: space-between; border-top: 1px solid #e6e6e6; padding: 10px var(--ds-sp-4) 12px; }
+.am-ops-kcard-foot > .am-ops-muted b { color: #0a7a40; }
+.am-ops-knext { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 46%; height: 44px; padding: 0 14px; border: 1px solid #cfcfcf; border-radius: 10px; background: #fff; color: #000; font: inherit; font-size: 15px; font-weight: var(--ds-fw-bold); cursor: pointer; }
+.am-ops-knext > svg { width: 18px; height: 18px; }
+.am-ops-knext[data-ready] { border-color: #000; background: #000; color: #fff; }
+.am-ops-knext:disabled { cursor: not-allowed; opacity: .5; }
+.am-ops-knext:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.am-ops-kwait { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: var(--ds-fw-bold); color: #0a7a40; }
+.am-ops-kcard-head .am-ops-iconbtn { width: 36px; height: 36px; border: 1px solid #dcdcdc; border-radius: 8px; background: #fff; color: #444; }
+.am-ops-titlebar-note b[data-late] { color: #c23600; }
+.am-ops-titlebar-note { font-size: 14px; font-weight: var(--ds-fw-bold); color: #6b6b6b; white-space: nowrap; }
+/* 주방 주문표 측정값 (OpsSubC 04) */
+.am-ops-shell .am-ops-kcard-head { gap: 8px; padding: 12px 14px 10px; }
+.am-ops-shell .am-ops-kitems { gap: 8px; padding: 4px 14px 12px; }
+.am-ops-shell .am-ops-kitems > li { display: grid; grid-template-columns: 40px 1fr 36px; align-items: center; gap: 0; padding: 0; }
+.am-ops-shell .am-ops-kitem-qty { width: 40px; }
+.am-ops-shell .am-ops-kitem-copy > em { line-height: 1.5; }
+.am-ops-shell .am-ops-krequest { margin: 0 14px 12px; font-weight: 500; }
+.am-ops-shell .am-ops-kcard [class*="memo"] { margin-left: 14px; margin-right: 14px; padding: 8px 10px; font-size: 13px; font-weight: 700; line-height: 1.4; }
+.am-ops-shell .am-ops-kcard-foot { padding: 10px 14px 12px; gap: 8px; }
+.am-ops-shell .am-ops-kwait { font-weight: 700; }
+.am-ops-shell .am-ops-kitchen-theme { color: #4d4d4d; }
+/* 조리 완료 column: finished lines read normally (OpsSubC 04), only the flag shows they are done. */
+.am-ops-kcard[data-kitchen-stage="ready"] .am-ops-kitems > li[data-done] .am-ops-kitem-copy, .am-ops-kcard[data-kitchen-stage="ready"] .am-ops-kitems > li[data-done] > b { color: #000; text-decoration: none; }
+.am-ops-kcard[data-kitchen-stage="ready"] .am-ops-kitems > li[data-done] .am-ops-kitem-copy > em { color: #444; }
+/* 주방 열 머리 글자 (OpsSubC 04 .kc-h): 16px 이름, 14px 회색 건수 */
+.am-ops-shell .am-ops-kcol-name { font-size: 16px; font-weight: 700; }
+.am-ops-shell .am-ops-kcol-count, .am-ops-shell .am-ops-kcol-empty { font-size: 14px; }
