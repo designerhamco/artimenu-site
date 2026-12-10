@@ -76,7 +76,7 @@ export function AmApplyTiers<K extends string>({ name, value, options, onChange,
                   <span className="am-apply-tier-desc">{option.description}</span>
                 </span>
                 <span className="am-apply-tier-price">
-                  <strong>{option.price}<small>원 / 월</small></strong>
+                  <strong>{option.price}<small>원<span className="am-apply-tier-per"> / 월</span></small></strong>
                   {option.regularPrice ? <span><del>정가 {option.regularPrice}원</del>{option.priceNote ? <em>{option.priceNote}</em> : null}</span> : null}
                 </span>
               </span>

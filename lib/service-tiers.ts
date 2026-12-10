@@ -59,6 +59,42 @@ export function getOrderServiceTier(value: unknown): ServiceTier | null {
   return parseServiceTier(value);
 }
 
+/** 이 결제 상품이 어느 메뉴판 서비스의 월 구독인지. 범위는 월 구독에만 있다. */
+export function getServiceTierProductService(productKey: string | null | undefined): MenuService | null {
+  if (productKey === "business_basic_single_monthly") return "basic";
+  if (productKey === "business_basic_multi_monthly") return "dining";
+  return null;
+}
+
+/** 지금 내는 금액이 지금 범위의 정가보다 낮으면 오픈 멤버 가격으로 가입한 구독이다. */
+export function getServiceTierOffer(service: MenuService, currentTier: ServiceTier, monthlyAmount: number): ServiceTierOffer {
+  return monthlyAmount >= getServiceTierMonthlyPrice(service, currentTier, "regular") ? "regular" : "openMember";
+}
+
+export function getServiceTierChangeKind(currentTier: ServiceTier, targetTier: ServiceTier): "current" | "upgrade" | "downgrade" {
+  const order = compareServiceTiers(targetTier, currentTier);
+  return order === 0 ? "current" : order > 0 ? "upgrade" : "downgrade";
+}
+
+/** 결제일이 된 내리기 예약이 있으면 새 범위와 금액. 없으면 null. */
+export function getScheduledServiceTierRenewal(subscription: {
+  product_key: string;
+  amount: number | null;
+  service_tier?: string | null;
+  scheduled_service_tier?: string | null;
+  scheduled_service_tier_at?: string | null;
+}, now = new Date()) {
+  const target = parseServiceTier(subscription.scheduled_service_tier);
+  const service = getServiceTierProductService(subscription.product_key);
+  if (!target || !service || !subscription.scheduled_service_tier_at || typeof subscription.amount !== "number") return null;
+  if (new Date(subscription.scheduled_service_tier_at).getTime() > now.getTime()) return null;
+  const currentTier = parseServiceTier(subscription.service_tier) ?? LEGACY_SERVICE_TIER;
+  const amount = target === currentTier
+    ? subscription.amount
+    : getServiceTierMonthlyPrice(service, target, getServiceTierOffer(service, currentTier, subscription.amount));
+  return { serviceTier: target, amount };
+}
+
 export function compareServiceTiers(a: ServiceTier, b: ServiceTier) {
   return SERVICE_TIERS.indexOf(a) - SERVICE_TIERS.indexOf(b);
 }

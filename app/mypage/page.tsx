@@ -35,6 +35,7 @@ import MenuQrDownloadModal from "@/components/mypage/MenuQrDownloadModal";
 import { MypageAccountCard, MypageNavigation, MypageSignOut, type MypageNavigationKey } from "@/components/mypage/MypageSidebar";
 import { isStaffManagementAvailable } from "@/lib/product-focus-policy";
 import SubscriptionManagementModal from "@/components/mypage/SubscriptionManagementModal";
+import { LEGACY_SERVICE_TIER, SERVICE_TIER_LABELS, getServiceTierProductService, parseServiceTier } from "@/lib/service-tiers";
 import { TemplateThumbnail } from "@/components/templates/TemplateCard";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import {
@@ -99,6 +100,8 @@ type SearchParams = Promise<{
   inquiryStatus?: string | string[];
   subscriptionId?: string | string[];
   modal?: string | string[];
+  changeTier?: string | string[];
+  tier?: string | string[];
   compose?: string | string[];
 }>;
 
@@ -179,6 +182,9 @@ type BusinessSubscription = {
   renewal_attempt_count?: number | null;
   renewal_failure_kind?: string | null;
   renewal_last_error_code?: string | null;
+  service_tier?: string | null;
+  scheduled_service_tier?: string | null;
+  scheduled_service_tier_at?: string | null;
   created_at: string | null;
 };
 
@@ -1274,7 +1280,7 @@ async function getServiceEntitlementsForMenuSites(
 }
 
 export default async function MyPage({ searchParams }: { searchParams: SearchParams }) {
-  const { tab, menuTab, billingTab, billingQuery, error, message, inquiryPage, inquiryQuery, inquiryStatus, subscriptionId, modal, compose } = await searchParams;
+  const { tab, menuTab, billingTab, billingQuery, error, message, inquiryPage, inquiryQuery, inquiryStatus, subscriptionId, modal, compose, changeTier, tier: requestedTierParam } = await searchParams;
   const yearlyRefundConfirmEnabled = isYearlyRefundConfirmQaEnabled();
   const restoreSubscriptionQaEnabled = isRestoreSubscriptionQaEnabled();
   const activeTab = getActiveTab(tab);
@@ -1283,6 +1289,8 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   const requestedBillingQuery = getSearchParamString(billingQuery).slice(0, 200);
   const requestedSubscriptionId = getSearchParamString(subscriptionId);
   const requestedModal = getSearchParamString(modal);
+  const requestedTierChangeMenuId = getSearchParamString(changeTier);
+  const requestedTier = getSearchParamString(requestedTierParam);
   const messageCode = getSearchParamString(message);
   const mypageNotice = messageCode === "staff-invitation-accepted"
     ? "직원 초대를 수락했습니다. 배정된 메뉴판을 확인해 주세요."
@@ -1440,7 +1448,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
           "business_subscriptions_for_mypage",
           adminSupabase
             .from("business_subscriptions" as never)
-            .select("id, menu_site_id, business_profile_id, product_key, plan_type, billing_cycle, status, amount, menu_design_access, menu_plan_version, currency, portone_payment_id, next_billing_at, last_paid_at, cancel_at_period_end, cancel_requested_at, canceled_at, cancellation_reason, current_period_start, current_period_end, renewal_failure_started_at, renewal_grace_ends_at, renewal_next_retry_at, renewal_last_attempt_at, renewal_attempt_count, renewal_failure_kind, renewal_last_error_code, created_at")
+            .select("id, menu_site_id, business_profile_id, product_key, plan_type, billing_cycle, status, amount, menu_design_access, menu_plan_version, currency, portone_payment_id, next_billing_at, last_paid_at, cancel_at_period_end, cancel_requested_at, canceled_at, cancellation_reason, current_period_start, current_period_end, renewal_failure_started_at, renewal_grace_ends_at, renewal_next_retry_at, renewal_last_attempt_at, renewal_attempt_count, renewal_failure_kind, renewal_last_error_code, service_tier, scheduled_service_tier, scheduled_service_tier_at, created_at")
             .eq("user_id" as never, user.id as never)
             .order("created_at" as never, { ascending: false } as never),
         )
@@ -1989,6 +1997,8 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
     }));
   }
 
+  // ?changeTier= 로 들어오면 그 메뉴판의 범위 바꾸기 창을 한 번만 연다(같은 구독의 결제 줄이 여러 개일 수 있다).
+  let tierChangeAutoOpened = false;
   const billingHistoryEntries: BillingHistoryEntry[] = paymentHistory
     .filter(({ productKey }) => !getSafeString(productKey).startsWith("ai_credit"))
     .map(({ payment, order, productKey, menuSite }) => {
@@ -2149,6 +2159,21 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
               serviceEntitlementLabel: getEntitlementStatusLabel(entitlement?.status),
               canManage: Boolean(typeof matchingSubscription.cancel_at_period_end === "boolean"),
               canChangePlan: serviceStatus.bucket === "active" && changeableSubscriptionIds.has(matchingSubscription.id),
+              tierChange: resolvedMenuSite?.id && getServiceTierProductService(matchingSubscription.product_key) && matchingSubscription.billing_cycle === "monthly" && matchingSubscription.status === "active"
+                ? {
+                    menuSiteId: resolvedMenuSite.id,
+                    tierLabel: SERVICE_TIER_LABELS[parseServiceTier(matchingSubscription.service_tier) ?? LEGACY_SERVICE_TIER].short,
+                    scheduledLabel: parseServiceTier(matchingSubscription.scheduled_service_tier)
+                      ? `${SERVICE_TIER_LABELS[parseServiceTier(matchingSubscription.scheduled_service_tier) ?? LEGACY_SERVICE_TIER].short} · ${formatDate(matchingSubscription.scheduled_service_tier_at ?? null)}부터`
+                      : null,
+                    autoOpen: (() => {
+                      if (tierChangeAutoOpened || activeTab !== "payments" || requestedTierChangeMenuId !== resolvedMenuSite.id) return false;
+                      tierChangeAutoOpened = true;
+                      return true;
+                    })(),
+                    initialTier: requestedTierChangeMenuId === resolvedMenuSite.id ? requestedTier || null : null,
+                  }
+                : null,
               defaultOpen: shouldAutoOpenSubscriptionModal && requestedSubscriptionId === matchingSubscription.id,
               billingMethod: billingMethod === "yearly" ? "yearly" : billingMethod === "monthly" ? "monthly" : "unknown",
               refundConfirmEnabled: yearlyRefundConfirmEnabled,

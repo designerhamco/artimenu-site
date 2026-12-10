@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import MenuPlanChangeModal from "./MenuPlanChangeModal";
+import ServiceTierChangeDialog from "./ServiceTierChangeDialog";
+import { parseServiceTier } from "@/lib/service-tiers";
 import { useState, type FormEvent } from "react";
 
 import { AmNotice, AmTextarea, amButtonClass } from "@/components/renewal";
@@ -31,6 +33,14 @@ export type SubscriptionManagementModalProps = {
   restoredNotice?: {
     title: string;
     message: string;
+  } | null;
+  /** 베이직·다이닝 월 구독의 이용 범위(①②③) 바꾸기. */
+  tierChange?: {
+    menuSiteId: string;
+    tierLabel: string;
+    scheduledLabel: string | null;
+    autoOpen: boolean;
+    initialTier: string | null;
   } | null;
 };
 
@@ -130,9 +140,12 @@ export default function SubscriptionManagementModal({
   billingMethod = "unknown",
   refundConfirmEnabled = false,
   restoredNotice = null,
+  tierChange = null,
 }: SubscriptionManagementModalProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(defaultOpen);
+  const [tierDialogOpen, setTierDialogOpen] = useState(Boolean(tierChange?.autoOpen));
+  const [tierDialogKey, setTierDialogKey] = useState(0);
   const [isConfirmingCancel, setIsConfirmingCancel] = useState(false);
   const [reason, setReason] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -351,6 +364,16 @@ export default function SubscriptionManagementModal({
         구독 관리
       </button>
 
+      {tierChange ? (
+        <ServiceTierChangeDialog
+          key={tierDialogKey}
+          menuSiteId={tierChange.menuSiteId}
+          open={tierDialogOpen}
+          onOpenChange={setTierDialogOpen}
+          initialTier={parseServiceTier(tierChange.initialTier)}
+        />
+      ) : null}
+
       {canChangePlan && canManage && status === "active" && !cancelAtPeriodEnd && !restoredNotice ? (
         <MenuPlanChangeModal subscriptionId={subscriptionId} menuName={menuName} />
       ) : null}
@@ -379,6 +402,22 @@ export default function SubscriptionManagementModal({
               amount={amountLabel}
             />
             <AmKv rows={[
+              ...(tierChange ? [{
+                label: "이용 범위",
+                value: (
+                  <span className="am-tierchg-current">
+                    <span>
+                      {tierChange.tierLabel}
+                      {tierChange.scheduledLabel ? <span className="am-tierchg-scheduled"> → {tierChange.scheduledLabel}</span> : null}
+                    </span>
+                    {canManage && !cancelAtPeriodEnd && !restoredNotice ? (
+                      <button type="button" className={amButtonClass({ size: "sm" })} onClick={() => { closeModal(); setTierDialogKey(key => key + 1); setTierDialogOpen(true); }}>
+                        {tierChange.scheduledLabel ? "예약 보기 · 바꾸기" : "이용 범위 바꾸기"}
+                      </button>
+                    ) : null}
+                  </span>
+                ),
+              }] : []),
               { label: cancelAtPeriodEnd ? "이용 종료 예정일" : "다음 결제 예정일", value: cancelAtPeriodEnd ? periodEndLabel : nextBillingLabel },
               ...(cancelAtPeriodEnd ? [{ label: "해지 예약일", value: cancelRequestedLabel }] : []),
               { label: "연결된 메뉴판", value: `${menuName} · ${menuStatus}` },
