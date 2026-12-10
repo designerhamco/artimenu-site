@@ -6,19 +6,19 @@ import Footer from "@/app/components/layout/Footer";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
 import { publicBasicProducts } from "@/lib/public-product-details";
 import ProductOfferCard from "@/components/marketing/ProductOfferCard";
-import { Badge } from "@/app/components/ui/badge";
 
 export const metadata: Metadata = {
   title: "요금제 및 상품 | ArtiMenu",
   description: "아티메뉴의 메뉴판별 월 구독, 30일 무료체험, 오픈 얼리버드 가격을 확인하세요.",
 };
 
-const upcomingServices = [
+const otherServices = [
   {
     name: "아티메뉴 디스플레이",
-    description: "디스플레이 메뉴판 1개를 월 구독하며 같은 서비스의 모든 지원 템플릿을 이용합니다. 계정당 최초 1회 30일 무료체험을 제공합니다.",
-    price: "정상가 월 12,900원 · 얼리버드 월 10,900원",
-    cta: "준비 중",
+    description: "TV·모니터에 띄우는 디스플레이 메뉴판 1개를 월 구독합니다. TV 여러 대에 페이지를 나눠 띄울 수 있고, 계정당 최초 1회 30일 무료체험을 제공합니다.",
+    price: "정가 월 12,900원 · 오픈 멤버 월 10,900원",
+    href: "/templates?plan=display",
+    cta: "디스플레이 템플릿 보기",
   },
   {
     name: "아티메뉴 커스텀",
@@ -60,24 +60,18 @@ export default function PricingPage() {
           <section className="mt-12 border-t border-zinc-200 pt-10" aria-labelledby="upcoming-services-heading">
             <h2 id="upcoming-services-heading" className="type-subsection-title text-center">다른 서비스</h2>
             <div className="mt-5 grid gap-5 md:grid-cols-2">
-              {upcomingServices.map((plan) => (
+              {otherServices.map((plan) => (
                 <article key={plan.name} className="site-section flex min-h-[250px] flex-col p-7">
                   <h3 className="type-subsection-title">{plan.name}</h3>
                   <p className="mt-4 flex-1 break-keep text-copy font-semibold leading-relaxed text-zinc-600">{plan.description}</p>
                   <p className="type-item-title mt-6 text-zinc-950">{plan.price}</p>
-                  {"href" in plan ? (
-                    <Link
-                      href={plan.href}
-                      data-purpose="primary-action"
-                      className="site-button site-button-primary mt-6"
-                    >
-                      {plan.cta}
-                    </Link>
-                  ) : (
-                    <Badge>
-                      {plan.cta}
-                    </Badge>
-                  )}
+                  <Link
+                    href={plan.href}
+                    data-purpose="primary-action"
+                    className="site-button site-button-primary mt-6"
+                  >
+                    {plan.cta}
+                  </Link>
                 </article>
               ))}
             </div>

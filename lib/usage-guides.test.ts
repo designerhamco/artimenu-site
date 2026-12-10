@@ -65,7 +65,7 @@ test("display connection guide splits smart TV and 일반 모니터 steps", () =
   assert.deepEqual(connection.screens?.map(screen => [screen.id, screen.label]), [["tv", "스마트 TV"], ["monitor", "일반 모니터"]]);
   assert.deepEqual(connection.steps, connection.screens?.[0].steps);
   assert.match(String(connection.screens?.[1].steps[0]), /HDMI 단자에 TV 스틱/);
-  assert.match(connection.note ?? "", /디스플레이 신규 신청은 준비 중/);
+  assert.doesNotMatch(connection.note ?? "", /준비 중/);
   // TV 여러 대: one device per TV, each TV on its own page (?page=n) — on both screen types.
   assert.match(connection.body, /TV 한 대마다 인터넷 앱이나 TV 스틱이 하나씩/);
   for (const screen of connection.screens ?? []) assert.match(String(screen.steps.at(-1)), /\?page=2/);

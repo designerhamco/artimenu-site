@@ -124,7 +124,7 @@ export default async function PaidApplyPage({
 
   // Basic · Dining (2026-12-04, Apply canvas): muted canvas, the renewal layout owns the title; the fixed
   // bottom bar on phones needs clearance after the footer.
-  if (serviceType === "menu") {
+  if (serviceType === "menu" || serviceType === "screen") {
     return (
       <>
         <OfficialSiteNavbar />

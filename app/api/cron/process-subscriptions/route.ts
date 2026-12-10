@@ -1,6 +1,7 @@
 import { findNotificationDeliveryKey } from "@/lib/server/notification-delivery-key";
 import { getMenuPlanRenewalAmount } from "@/lib/menu-plan-pricing";
 import { applyScheduledServiceTier } from "@/lib/server/service-tier-change-service";
+import { getDisplaySetDiscount, type SetDiscountSubscription } from "@/lib/display-set-discount";
 import { getScheduledServiceTierRenewal } from "@/lib/service-tiers";
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
@@ -897,6 +898,19 @@ async function findStaleActiveEntitlementAnomalies(
   };
 }
 
+async function loadDisplaySetDiscount(adminSupabase: ReturnType<typeof createAdminClient>, subscription: DueSubscription, now: Date) {
+  if (subscription.billing_cycle !== "monthly" || !["business_basic_single_monthly", "business_basic_multi_monthly"].includes(subscription.product_key)) return 0;
+  const { data, error } = await adminSupabase
+    .from("business_subscriptions" as never)
+    .select("id, product_key, status, created_at, current_period_end, next_billing_at")
+    .eq("user_id" as never, subscription.user_id as never);
+  if (error) {
+    // 할인 여부를 모르면 원래 가격으로 결제하지 않고 이번 시도를 넘긴다.
+    throw new Error(`DISPLAY_SET_DISCOUNT_LOOKUP_FAILED: ${error.message}`);
+  }
+  return getDisplaySetDiscount(subscription.id, (data ?? []) as unknown as SetDiscountSubscription[], now);
+}
+
 async function processDueSubscription({
   adminSupabase,
   subscription,
@@ -957,7 +971,16 @@ async function processDueSubscription({
       return { subscriptionId: subscription.id, productKey: subscription.product_key, action: "failed", nextBillingAt: subscription.next_billing_at, message: "SCHEDULED_TIER_CHANGE_REQUIRES_REVIEW" };
     }
   }
-  const renewalAmount = scheduledTier && (dryRun || !execute) ? scheduledTier.amount : getMenuPlanRenewalAmount(subscription, product.amount);
+  const baseRenewalAmount = scheduledTier && (dryRun || !execute) ? scheduledTier.amount : getMenuPlanRenewalAmount(subscription, product.amount);
+  // 디스플레이 세트 할인 (2026-12-10): 같은 계정에 이용 중인 디스플레이가 있으면 메뉴판 하나만 월 2,000원 뺀다.
+  let setDiscount = 0;
+  try {
+    setDiscount = await loadDisplaySetDiscount(adminSupabase, subscription, now);
+  } catch (error) {
+    console.error("[cron/process-subscriptions] display set discount lookup failed; retry later", { subscriptionId: subscription.id, message: error instanceof Error ? error.message : "unknown" });
+    return { subscriptionId: subscription.id, productKey: subscription.product_key, action: "failed", nextBillingAt: subscription.next_billing_at, message: "DISPLAY_SET_DISCOUNT_LOOKUP_FAILED" };
+  }
+  const renewalAmount = Math.max(0, baseRenewalAmount - setDiscount);
 
   const renewalDisposition = getSubscriptionRenewalDisposition({
     cancelAtPeriodEnd: subscription.cancel_at_period_end,

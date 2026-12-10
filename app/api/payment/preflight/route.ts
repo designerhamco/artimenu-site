@@ -2,7 +2,7 @@ import { getNewMenuPlanSelection } from "@/lib/menu-plan-contract";
 import { getOrderServiceTier } from "@/lib/service-tiers";
 import { NextResponse } from "next/server";
 
-import { isDisplayCheckoutQaEnabled } from "@/lib/display-checkout-qa";
+import { isDisplayCheckoutEnabled } from "@/lib/display-checkout-qa";
 import { isDiningProductCompatibleWithTemplate, isLegacyDiningProductKey } from "@/lib/dining-product-tiers";
 import {
   getPaymentProductDefinition,
@@ -111,7 +111,7 @@ export async function POST(request: Request) {
 
   const expectedAmount = getPromotionAwareChargeAmount(productKey, promotionValidation.promotion, menuDesignId, serviceTier);
 
-  if (product.template_service === "display" && !isDisplayCheckoutQaEnabled()) {
+  if (product.template_service === "display" && (!isDisplayCheckoutEnabled() || product.product_key !== "business_display_monthly")) {
     return jsonError("아티메뉴 디스플레이 신청은 아직 준비 중입니다.", 403, {
       productKey,
       templateKey,

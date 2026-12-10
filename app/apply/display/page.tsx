@@ -5,11 +5,11 @@ import { SERVICE_HOME_HREFS } from "@/lib/service-home-navigation";
 import Footer from "@/app/components/layout/Footer";
 import PaidApplyPage from "@/app/apply/_components/PaidApplyPage";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
-import { isDisplayCheckoutQaEnabled } from "@/lib/display-checkout-qa";
+import { isDisplayCheckoutEnabled } from "@/lib/display-checkout-qa";
 
 export const metadata: Metadata = {
-  title: "아티메뉴 디스플레이 준비 중 | ArtiMenu",
-  description: "아티메뉴 디스플레이는 전용 템플릿 준비 후 신청할 수 있습니다.",
+  title: "디스플레이 메뉴판 만들기 | ArtiMenu",
+  description: "TV·모니터에 띄우는 아티메뉴 디스플레이 메뉴판을 신청하세요. 첫 30일은 무료예요.",
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -43,7 +43,7 @@ export default async function ApplyDisplayPage({
 }) {
   const resolvedSearchParams = await searchParams;
 
-  if (isDisplayCheckoutQaEnabled()) {
+  if (isDisplayCheckoutEnabled()) {
     return (
       <PaidApplyPage
         serviceType="screen"

@@ -7,7 +7,7 @@ import { menuAppearancePreview } from "@/lib/menu-appearance";
 import { applyPreviewDesign, previewDesignDefaults } from "@/lib/menu-preview-design";
 import MenuPageRenderer from "@/components/menu/MenuPageRenderer";
 import MenuPreviewDeviceFrame from "@/components/menu/MenuPreviewDeviceFrame";
-import { isDisplayCheckoutQaEnabled } from "@/lib/display-checkout-qa";
+import { isDisplayCheckoutEnabled } from "@/lib/display-checkout-qa";
 import { getPublicTemplateDetail, getTemplateDetailHref, getTemplateDetailInfo } from "@/lib/template-details";
 import PreviewFullscreenControl from "@/components/menu/PreviewFullscreenControl";
 import MobilePreviewEntryNotice from "@/components/menu/MobilePreviewEntryNotice";
@@ -1083,7 +1083,7 @@ function previewToolbarIdentity(routeKey: string) {
   const template = getPublicTemplateDetail(routeKey);
   if (!template) return undefined;
   const info = getTemplateDetailInfo(template);
-  const checkoutEnabled = !info.display || isDisplayCheckoutQaEnabled();
+  const checkoutEnabled = !info.display || isDisplayCheckoutEnabled();
   return { title: template.name, kicker: info.serviceLabel, backHref: getTemplateDetailHref(template.key), startHref: info.selectable && checkoutEnabled ? info.startHref : undefined };
 }
 
