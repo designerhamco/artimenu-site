@@ -5,7 +5,7 @@ import type { OrderAlimtalkAction } from "@/lib/order-ready-alimtalk";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { FloorPlanCanvas, FloorPlanObject } from "@/app/components/ui/floor-plan-canvas";
 import { FloorPlanViewport } from "@/app/components/ui/floor-plan-viewport";
-import { FilterFill, Grid2X2, Link2, List, PrinterFill } from "@/app/components/ui/site-icon";
+import { FilterFill, Grid2X2, Link2, List, Plus, PrinterFill } from "@/app/components/ui/site-icon";
 import { amButtonClass } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { AmOpsCard } from "@/components/renewal/AmOps";
@@ -85,7 +85,7 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
   const [feedback, setFeedback] = useState<OrderManagementActionState>();
   const [settlement, setSettlement] = useState<OrderSettlementIntent>();
   const [moveOrder, setMoveOrder] = useState<OrderMoveSource>();
-  const [manualOrder, setManualOrder] = useState<Point>();
+  const [manualOrder, setManualOrder] = useState<{ pointId?: string }>();
   const [operation, setOperation] = useState<(PointOrderOperation & { point: Point })>();
   const trigger = useRef<HTMLButtonElement>(null);
   const viewSwitch = useRef<HTMLSpanElement>(null);
@@ -169,7 +169,8 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
   const detailGroup = detail?.groupId ? settlementGroups.find(group => group.id === detail.groupId) : undefined;
   const allChecked = selection?.kind === "checked" && availableIds.length > 0 && selectedHere.length === availableIds.length;
   const selectedOrders = activeOrders.filter(order => selectedPointIds.has(order.tableId));
-  const cancelOrder = selectedOrders.length === 1 && isPointOrderOperationAllowed(selectedOrders[0], permissions, "cancel") ? selectedOrders[0] : undefined;
+  const refundOrder = selectedOrders.length === 1 && isPointOrderOperationAllowed(selectedOrders[0], permissions, "refund") ? selectedOrders[0] : undefined;
+  const cancelOrder = refundOrder ?? (selectedOrders.length === 1 && isPointOrderOperationAllowed(selectedOrders[0], permissions, "cancel") ? selectedOrders[0] : undefined);
   const canPrintSelection = selectedOrders.length > 0 && selectedOrders.every(canPrintPointOrder);
 
   function settlementIntent(ids: ReadonlySet<string>): OrderSettlementIntent | undefined {
@@ -220,9 +221,9 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
     setOperation({ kind, orderId: order.id, point });
   }
 
-  function openManualOrder(point: Point, button: HTMLButtonElement) {
+  function openManualOrder(point: Point | undefined, button: HTMLButtonElement) {
     trigger.current = button;
-    setManualOrder(point);
+    setManualOrder({ pointId: point?.id });
   }
 
   function openSettlement(intent: OrderSettlementIntent, button: HTMLButtonElement) {
@@ -236,6 +237,8 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
   }
 
   const stageCount = (value: Stage) => activeOrders.filter(order => orderMatchesStage(order, value)).length;
+  // 여러 건 한꺼번에 접수하기: with 접수 전 chosen, every waiting order of the room in view is accepted at once.
+  const waitingInView = permissions.canManage && stage === "before" ? roomOrders.filter(order => isCurrentOrder(order) && order.acceptStage === "waiting") : [];
   const roomCounts = new Map<string, number>();
   for (const placement of placements) {
     if (placement.roomId && pointsById.get(placement.pointId)?.status === "active") roomCounts.set(placement.roomId, (roomCounts.get(placement.roomId) ?? 0) + 1);
@@ -247,6 +250,11 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
     group={detailGroup}
     groupTableLabels={detailGroup?.tableIds.map(tableLabel)}
     settlementAction={settlementAction}
+    onAddOrder={!detail.groupId && manualPoints?.get(detail.id) ? button => {
+      const point = manualPoints.get(detail.id);
+      setDetail(undefined);
+      openManualOrder(point, button);
+    } : undefined}
     onGroupPaid={result => { setDetail(undefined); setSelection(undefined); setFeedback(result); }}
     openOtherOrders={detailGroup && activeOrders.some(order => order.tableId === detail.id && !order.settlementGroupId)
       ? () => setDetail({ id: detail.id, label: detail.label }) : undefined}
@@ -265,7 +273,16 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
         { value: "ready", label: "서빙 대기", count: stageCount("ready"), tone: "success" },
         { value: "unpaid", label: "미결제", count: stageCount("unpaid"), tone: "neutral" },
       ]} />
+      {waitingInView.length > 0 && <form action={transitionAction}>
+        <input type="hidden" name="menuSiteId" value={menuSiteId} />
+        {waitingInView.map(order => <input key={order.id} type="hidden" name="orderIds" value={order.id} />)}
+        <button type="submit" className={btn("primary")} name="intent" value="accept-batch" data-order-accept-all disabled={pending}>
+          {waitingInView.length}건 모두 접수하기
+        </button>
+      </form>}
       <AmOpsSpacer />
+      {manualPoints?.size ? <button type="button" className={btn("primary")} data-pos-open disabled={pending}
+        onClick={event => openManualOrder(manualTarget, event.currentTarget)}><Plus aria-hidden="true" />주문 받기</button> : null}
       {receptionControl}
       {!alimtalkAction && !orders.some(order => order.alimtalk) && <span className="am-ops-actions">
         <label className="am-ops-check" data-disabled>
@@ -368,7 +385,7 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
                       {representative ? (
                         <>
                           <div className="site-floor-object-summary">
-                            <OrderCardSummary pointLabel={label} order={representative} records={pointRecords} fields={cardFields} now={now} accept={ordersById.get(representative.id)?.acceptStage} />
+                            <OrderCardSummary pointLabel={label} important={current.find(order => order.important)?.important} order={representative} records={pointRecords} fields={cardFields} now={now} accept={ordersById.get(representative.id)?.acceptStage} />
                           </div>
                           <div className="am-ops-actions site-order-table-card-actions">
                             {printable.length > 0 && (
@@ -408,7 +425,7 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
         <div className="am-ops-footbar">
           <button type="button" className={btn()} disabled={!manualTarget || pending}
             onClick={event => { if (manualTarget) openManualOrder(manualTarget, event.currentTarget); }}>
-            수동 주문 추가
+            주문 받기
           </button>
           <button type="button" className={btn()} disabled={!canPrintSelection}
             title={!canPrintSelection ? "조리가 시작된 주문만 인쇄할 수 있습니다." : undefined}
@@ -416,12 +433,12 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
           <button type="button" className={btn()} disabled={!moveTarget || pending}
             onClick={event => { if (moveTarget) openMoveOrder(moveTarget, event.currentTarget); }}>주문(테이블) 이동</button>
           <button type="button" className={btn("danger")} disabled={!cancelOrder} data-order-table-cancel
-            title={!cancelOrder ? "조리전 상태의 미결제 주문 한 건을 선택해 주세요." : undefined}
+            title={!cancelOrder ? "조리전 미결제 주문이나 결제 완료한 주문 한 건을 선택해 주세요." : undefined}
             onClick={event => {
               if (!cancelOrder) return;
               const point = pointsById.get(cancelOrder.tableId);
-              if (point) openOperation("cancel", cancelOrder, point, event.currentTarget);
-            }}>주문 취소</button>
+              if (point) openOperation(refundOrder ? "refund" : "cancel", cancelOrder, point, event.currentTarget);
+            }}>{refundOrder ? "환불 후 취소" : "주문 취소"}</button>
           <SettlementButtons disabled={pending} intent={settlementIntent(selectedPointIds)} open={openSettlement} />
         </div>
       )}
@@ -479,11 +496,14 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
           setFeedback(result);
         }} />}
       {manualOrder && manualOrderActions && (
-        <ManualOrderDialog actions={manualOrderActions} point={manualOrder}
+        <ManualOrderDialog actions={manualOrderActions} points={[...(manualPoints?.values() ?? [])]} initialPointId={manualOrder.pointId}
+          canPayNow={permissions.canMarkManualPayment}
           close={() => setManualOrder(undefined)} onCloseAutoFocus={restoreFocus}
-          onSuccess={orderId => {
+          onSuccess={({ orderId, label, paid, paymentError }) => {
             setManualOrder(undefined);
-            setFeedback({ status: "success", orderId, message: "후불 주문을 추가했습니다." });
+            setFeedback(paymentError
+              ? { status: "error", orderId, message: `${label}에 주문을 넣었어요. 결제 완료는 기록하지 못했어요: ${paymentError}` }
+              : { status: "success", orderId, message: `${label}에 주문을 넣었어요. 주방 ‘조리 전’에 들어갔어요.${paid ? " 결제 완료로 기록했어요." : ""}` });
           }} />
       )}
       {operation && <OrderPointOperationDialog key={operation.orderId} operation={operation} order={ordersById.get(operation.orderId)}

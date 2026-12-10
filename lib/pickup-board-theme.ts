@@ -1,6 +1,10 @@
 import type { CSSProperties } from "react";
 
 import type { FontLoadAssets } from "@/lib/font-options";
+import { getDefaultDesignReview } from "@/lib/menu-design-policy";
+import { menuColorContrast } from "@/lib/menu-interaction-theme";
+import { resolvedMenuTextColors } from "@/lib/menu-text-colors";
+import { getCustomBackgroundColor } from "@/lib/template-background-colors";
 import {
   getCustomTypographySettings,
   getEnglishFontLoadAssets,
@@ -10,7 +14,8 @@ import {
 } from "@/lib/template-typography-presets";
 
 export type PickupBoardTheme = {
-  key: "summer_blue" | "neutral";
+  /** summer_blue = Display's own board; template = Basic/Dining light board with the menu's accent; neutral = unknown templates. */
+  key: "summer_blue" | "template" | "neutral";
   templateKey: string;
   fontAssets: FontLoadAssets[];
   typographyStyle: Record<string, string | number>;
@@ -58,6 +63,61 @@ const PICKUP_BOARD_TEMPLATE_THEMES: Readonly<Record<string, PickupBoardThemeDefi
   },
 };
 
+/**
+ * Basic/Dining boards (2026-12-07, user chose "밝은 공통 바탕 + 템플릿 강조색"): one light board for every store,
+ * coloured by a single accent — the colour the menu uses for its Order button (Basic: category ink, Dining:
+ * page-title ink). A colour the owner saved in the design editor wins, so the board follows it; otherwise the
+ * template's own accent, sampled from the rendered template. An accent must read on white (4.5:1); if it does
+ * not, the next candidate is used (saved page colour, then the template's main colour).
+ */
+const NATIVE_ACCENTS: Readonly<Record<string, readonly string[]>> = {
+  cafe_design_a: ["#191C1B"], // REAL MATCHA
+  cafe_mocha_forest_a: ["#ECEAB7", "#792839"], // MELLOW: light-yellow ink on wine
+  cafe_sunday_line_a: ["#2237A0"], // MELLO CREMA
+  cafe_van_gogh_a: ["#000000"], // VAN GOGH
+  cafe_round_focus_a: ["#A42E2E"], // ROSY ORANGE
+  fast_food_loop_bagel_a: ["#4354EF"], // LOOP BAGEL
+  restaurant_onue_a: ["#713F36"], // ONUE TABLE
+  dining_aube_table_a: ["#C5A165", "#0D172A"], // AUBE TABLE: gold on navy
+  dining_aube_table_b: ["#A66D52", "#401E24"], // MAISON MARAIS: copper on wine
+};
+const LIGHT_BOARD = { canvas: "#F5F5F3", surface: "#FFFFFF", text: "#191C1B", mutedText: "#6B6B6B", inverseText: "#FFFFFF" } as const;
+const NEUTRAL_ACCENT = "#191C1B";
+
+function channels(hex: string) {
+  const value = Number.parseInt(hex.slice(1), 16);
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+}
+
+/** `amount` of `top` over `base`, as #RRGGBB. */
+export function mixPickupColour(top: string, base: string, amount: number) {
+  const a = channels(top), b = channels(base);
+  return `#${a.map((value, index) => Math.round(value * amount + b[index] * (1 - amount)).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+}
+
+function savedDesignId(settings: unknown) {
+  const id = settings && typeof settings === "object" && !Array.isArray(settings) ? (settings as Record<string, unknown>).menu_design_id : undefined;
+  return typeof id === "string" ? id : undefined;
+}
+
+/** First candidate that reads on the white board (4.5:1 against white, so white text reads on it too). */
+export function pickPickupAccent(candidates: Array<string | null | undefined>) {
+  return candidates.find((colour): colour is string => Boolean(colour && /^#[0-9A-Fa-f]{6}$/.test(colour)
+    && menuColorContrast(colour, "#FFFFFF") >= 4.5))?.toUpperCase() ?? NEUTRAL_ACCENT;
+}
+
+function lightBoardTheme(accent: string): PickupBoardThemeDefinition {
+  return {
+    key: "template",
+    palette: {
+      ...LIGHT_BOARD,
+      accent,
+      accentSoft: mixPickupColour(accent, "#FFFFFF", 0.08),
+      accentBorder: mixPickupColour(accent, "#FFFFFF", 0.3),
+    },
+  };
+}
+
 function toSerializableTypographyStyle(style: CSSProperties) {
   return Object.entries(style).reduce<Record<string, string | number>>((result, [key, value]) => {
     if (typeof value === "string" || typeof value === "number") result[key] = value;
@@ -75,7 +135,16 @@ export function resolvePickupBoardTheme({
   pageSettings?: unknown;
 }): PickupBoardTheme {
   const normalizedTemplateKey = templateKey?.trim() || "unknown";
-  const definition = PICKUP_BOARD_TEMPLATE_THEMES[normalizedTemplateKey] ?? NEUTRAL_THEME;
+  const native = NATIVE_ACCENTS[normalizedTemplateKey];
+  const standardDesign = Boolean(getDefaultDesignReview(savedDesignId(settings), normalizedTemplateKey));
+  const dining = normalizedTemplateKey.startsWith("dining_");
+  const saved = resolvedMenuTextColors(pageSettings, dining);
+  const definition = PICKUP_BOARD_TEMPLATE_THEMES[normalizedTemplateKey]
+    ?? (native ? lightBoardTheme(pickPickupAccent([
+      dining ? saved.pageTitle : saved.category,
+      getCustomBackgroundColor(pageSettings),
+      ...(standardDesign ? [] : native),
+    ])) : NEUTRAL_THEME);
   const customTypography = getCustomTypographySettings(settings, pageSettings);
   const typography = mergeTypographySettings(normalizedTemplateKey, customTypography);
 

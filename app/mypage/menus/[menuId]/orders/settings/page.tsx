@@ -15,6 +15,10 @@ import { updateMerchantAlimtalkChannel } from "./alimtalk-channel-actions";
 import AlimtalkWalletSettings from "@/components/mypage/AlimtalkWalletSettings";
 import { loadAlimtalkWallet } from "@/lib/server/alimtalk-wallet-service";
 import { updateAlimtalkWallet } from "./alimtalk-wallet-actions";
+import OrderAlimtalkAutoSettings from "@/components/mypage/OrderAlimtalkAutoSettings";
+import AlimtalkBalanceNotice from "@/components/mypage/AlimtalkBalanceNotice";
+import { loadOrderAlimtalkStatus } from "@/lib/server/order-alimtalk-auto-service";
+import { updateOrderAlimtalkAutoSettings } from "./alimtalk-auto-actions";
 
 export const metadata: Metadata = { title: "주문 설정 | 아티메뉴", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -28,6 +32,9 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
     redirect(`/mypage/menus/${menuId}/tables`);
   }
   const { operations, site, data, canManageDevices } = await loadOperationSettingsPage(menuId, "orders", { includeDevices: false });
+  // 알림 · 소리 (이 기기) holds the order and call sounds together (renewal C 15-3).
+  const alertKinds = [...(data || site.operationAccess.orders ? ["orders" as const] : []), ...(site.operationAccess.calls ? ["calls" as const] : [])];
+  const alimtalk = await loadOrderAlimtalkStatus(menuId).catch(() => null);
   const [channel, wallet] = site.isOwner
     ? await Promise.all([
         loadMerchantChannelPage(menuId),
@@ -45,8 +52,11 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
       <OperationFeatureNavigation menuId={menuId} feature="orders" settings historyAvailable={site.operationAccess.orders} canConfigure={site.isOwner} canManageDevices={canManageDevices} />
       <OrderSettingsCategories initialCategory={tab === "ready" || tab === "notifications" ? tab : "payment"} callLinks={callSettingsLinks(site)} payment={<>
       {data ? <OrderSettingsForm menuId={menuId} section="orders" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} /> : <AmNotice tone="info">주문 사용 설정은 사장님이 변경할 수 있습니다. {canManageDevices ? "기기 연결은 ‘테이블·키오스크 관리’에서 관리하세요." : "이 브라우저의 주문 알림음은 ‘알림 · 소리’에서 설정할 수 있습니다."}</AmNotice>}
-      </>} notifications={data || site.operationAccess.orders ? <OperationalSoundSettings menuSiteId={menuId} kind="orders" /> : null} ready={<div className="am-ops-page">
+      </>} notifications={alertKinds.length ? <OperationalSoundSettings menuSiteId={menuId} kinds={alertKinds} /> : null} ready={<div className="am-ops-page">
+        <AlimtalkBalanceNotice status={alimtalk} menuId={menuId} canCharge={site.isOwner} onSettings />
         <OrderReadyNotificationSettings key={menuId} initial={channel} action={site.isOwner ? updateMerchantAlimtalkChannel.bind(null, menuId) : undefined} />
+        {alimtalk ? <OrderAlimtalkAutoSettings key={`auto-${menuId}`} initial={{ auto: alimtalk.auto, lowBalanceAlert: alimtalk.lowBalanceAlert }} connected={alimtalk.connected}
+          action={site.isOwner ? updateOrderAlimtalkAutoSettings.bind(null, menuId) : undefined} /> : null}
         {wallet ? <AlimtalkWalletSettings key={`wallet-${menuId}`} initial={wallet} menuId={menuId} action={updateAlimtalkWallet.bind(null, menuId)} appearance="renewal" />
           : site.isOwner ? <AmNotice tone="warning" role="status">알림톡 잔액을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</AmNotice> : null}
       </div>} />

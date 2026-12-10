@@ -17,6 +17,8 @@ import {
   OrderManagementError,
 } from "@/lib/server/order-management-service";
 import { listOrderAlimtalkDetails } from "@/lib/server/order-ready-alimtalk-service";
+import { loadOrderAlimtalkStatus } from "@/lib/server/order-alimtalk-auto-service";
+import AlimtalkBalanceNotice from "@/components/mypage/AlimtalkBalanceNotice";
 import { getStoreOperationsContext } from "@/lib/server/store-operations-context";
 
 import { mutateOrderAction } from "./actions";
@@ -73,20 +75,28 @@ export default async function OrderDashboardPage({
   if (!selectedSite?.operationAccess.orders) return <OperationLockedPage menuId={menuId} feature="orders" />;
 
   const current = data.view?.kind !== "history";
-  const [floorPlan, settlementGroups, alimtalkDetails] = await Promise.all([
+  const [floorPlan, settlementGroups, alimtalkDetails, alimtalkStatus] = await Promise.all([
     loadOperationsFloorPlan(menuId, "orders"),
     current ? listOpenOrderSettlements(menuId) : [],
     listOrderAlimtalkDetails(menuId, data.orders.map(order => order.id)),
+    current ? loadOrderAlimtalkStatus(menuId).catch(() => null) : null,
   ]);
 
-  const orders = data.orders.map(order => ({ ...order, alimtalk: alimtalkDetails?.get(order.id) }));
+  // 자동 발송 with an empty wallet (renewal C step 4-4): a finished order that never got its message says why.
+  const balanceBlocked = Boolean(alimtalkStatus?.auto && alimtalkStatus.connected && alimtalkStatus.balance?.insufficient);
+  const orders = data.orders.map(order => {
+    const alimtalk = alimtalkDetails?.get(order.id);
+    return { ...order, alimtalk: alimtalk && balanceBlocked && !alimtalk.attempt && alimtalk.maskedPhone && order.status === "ready"
+      ? { ...alimtalk, blocked: "balance" as const } : alimtalk };
+  });
 
   return (
     <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="orders" canvas="muted">
       <OperationsViewLayout title="주문 관리" selectable={false} help={<InfoTooltip label="주문 관리 안내"><p>ArtiMenu는 이 후불 흐름에서 카드 승인을 수행하지 않습니다.</p><p>조리 상태는 주방 대시보드와 함께 갱신됩니다. 테이블·키오스크를 선택하면 전체 주문과 처리 상태를 확인할 수 있습니다.</p></InfoTooltip>}>
 
         <OperationFeatureNavigation menuId={menuId} feature="orders" settings={false} orderHistory={data.view?.kind === "history"} historyAvailable={selectedSite.operationAccess.orders} canConfigure={selectedSite.isOwner} canManageDevices={selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage")} />
-        <OrderDashboard floorPlan={floorPlan} menuSiteId={data.menuSite.id} menuSiteName={data.menuSite.name} orders={orders} alimtalkAction={current && alimtalkDetails.size && data.permissions.canManage ? updateOrderAlimtalkAction.bind(null, menuId) : undefined} view={data.view} permissions={data.permissions}
+        <AlimtalkBalanceNotice status={alimtalkStatus} menuId={menuId} canCharge={selectedSite.isOwner} />
+        <OrderDashboard askNotifications={selectedSite.canConfigure} floorPlan={floorPlan} menuSiteId={data.menuSite.id} menuSiteName={data.menuSite.name} orders={orders} alimtalkAction={current && alimtalkDetails.size && data.permissions.canManage ? updateOrderAlimtalkAction.bind(null, menuId) : undefined} view={data.view} permissions={data.permissions}
           acceptReminderMinutes={data.autoAccept ? 0 : data.acceptReminderMinutes}
           settlementGroups={settlementGroups} settlementAction={mutateOrderAction}
           moveAction={data.permissions.canManage ? mutateOrderAction : undefined}

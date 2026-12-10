@@ -28,6 +28,8 @@ import {
 } from "@/lib/server/menu-site-access-service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/types";
+import type { OrderAlimtalkStatus } from "@/lib/order-ready-alimtalk";
+import { loadOrderAlimtalkStatus } from "@/lib/server/order-alimtalk-auto-service";
 
 type PickupQueueRow = {
   id: string;
@@ -90,6 +92,8 @@ export type PickupQueueEntry = {
   orderId: string | null;
   /** The order left a phone number and this store can send 알림톡, so 손님 부르기 also sends one. */
   canAlimtalk: boolean;
+  /** 자동 발송 is on but the 알림톡 wallet is empty: "못 보냄 · 잔액 부족" and 대기판에 띄우기 (renewal C step 4-4). */
+  alimtalkBlocked: boolean;
   status: PickupQueueStatus;
   nextStatus: "ready" | "completed" | null;
   createdAt: string;
@@ -113,6 +117,8 @@ export type PickupQueueDashboardData = {
   /** 자동 픽업 완료 minutes (0 = 끔) and whether this person may change it (사장님). */
   autoCompleteMinutes: PickupAutoCompleteMinutes;
   canEditSettings: boolean;
+  /** 알림톡 잔액 안내 (renewal C step 4-4). */
+  alimtalk: OrderAlimtalkStatus;
 };
 
 export type PublicPickupQueueData = {
@@ -237,13 +243,14 @@ async function assertDisplayMenuSite(menuSiteId: string) {
   };
 }
 
-function toEntry(row: PickupQueueRow, canAlimtalk = false): PickupQueueEntry {
+function toEntry(row: PickupQueueRow, canAlimtalk = false, alimtalkBlocked = false): PickupQueueEntry {
   const status = row.status as PickupQueueStatus;
   return {
     id: row.id,
     queueNumber: Number(row.queue_number),
     orderId: row.order_id,
     canAlimtalk,
+    alimtalkBlocked,
     status,
     nextStatus: getPickupQueueNextStatus(status),
     createdAt: row.created_at,
@@ -259,6 +266,7 @@ export async function listPickupQueueDashboard(menuSiteIdValue: unknown): Promis
   assertRuntime(menuSiteId);
   const access = await requireMenuSitePermission(menuSiteId, "pickup.manage");
   const { pickupOrders, autoCompleteMinutes, ...menuSite } = await assertDisplayMenuSite(menuSiteId);
+  await cancelEntriesOfCancelledOrders(menuSiteId);
   await autoCompleteCalledEntries(menuSiteId, autoCompleteMinutes);
   const businessDate = getKstBusinessDate();
   const result = await pickupClient()
@@ -270,10 +278,17 @@ export async function listPickupQueueDashboard(menuSiteIdValue: unknown): Promis
     .limit(200);
   if (result.error) failRead(result.error);
   const rows = result.data ?? [];
-  const phones = await loadOrderPhones(menuSiteId, rows.flatMap((row) => row.status === "waiting" && row.order_id ? [row.order_id] : []));
+  const [phones, alimtalk] = await Promise.all([
+    loadOrderPhones(menuSiteId, rows.flatMap((row) => row.status === "waiting" && row.order_id ? [row.order_id] : [])),
+    loadOrderAlimtalkStatus(menuSiteId),
+  ]);
+  const blocked = alimtalk.connected && alimtalk.balance?.insufficient === true;
   return {
-    menuSite, businessDate, pickupOrders, autoCompleteMinutes, canEditSettings: access.isOwner,
-    entries: rows.map((row) => toEntry(row, Boolean(row.order_id && phones.has(row.order_id)))),
+    menuSite, businessDate, pickupOrders, autoCompleteMinutes, canEditSettings: access.isOwner, alimtalk,
+    entries: rows.map((row) => {
+      const hasPhone = Boolean(row.order_id && phones.has(row.order_id));
+      return toEntry(row, hasPhone && alimtalk.connected && !blocked, hasPhone && blocked && alimtalk.auto);
+    }),
     cooking: pickupOrders ? await loadCookingOrders(menuSiteId, businessDate) : [],
   };
 }
@@ -374,6 +389,7 @@ export async function getPublicPickupQueue(slug: string): Promise<PublicPickupQu
   if (!menuData || !isPickupQueueSite(menuData.menuSite.template_key)) return null;
   const menuSiteId = menuData.menuSite.id;
   if (!isPickupQueueRuntimeEnabledForSite(menuSiteId)) return null;
+  await cancelEntriesOfCancelledOrders(menuSiteId);
   await autoCompleteCalledEntries(menuSiteId, readPickupAutoCompleteMinutes(menuData.menuSite.settings));
   const businessDate = getKstBusinessDate();
   const result = await pickupClient()
@@ -493,16 +509,20 @@ export type PickupCallResult = { alimtalk: "sent" | "pending" | "failed" | "none
 export async function callPickupQueueEntry({ menuSiteId: menuSiteIdValue, entryId }: { menuSiteId: unknown; entryId: unknown }): Promise<PickupCallResult> {
   const menuSiteId = normalizeId(menuSiteIdValue);
   const entry = await transitionPickupQueueEntry({ menuSiteId, entryId, nextStatus: "ready" });
-  return sendPickupAlimtalk(menuSiteId, entry.orderId);
+  return sendPickupAlimtalk(menuSiteId, entry.orderId, { resend: false });
 }
 
-async function sendPickupAlimtalk(menuSiteId: string, orderId: string | null): Promise<PickupCallResult> {
+async function sendPickupAlimtalk(menuSiteId: string, orderId: string | null, { resend }: { resend: boolean }): Promise<PickupCallResult> {
   if (!orderId) return { alimtalk: "none" };
   const phones = await loadOrderPhones(menuSiteId, [orderId]);
   if (!phones.has(orderId)) return { alimtalk: "none" };
-  const latest = await createAdminClient().from("menu_order_alimtalk_attempts").select("id")
+  const latest = await createAdminClient().from("menu_order_alimtalk_attempts").select("id, status")
     .eq("menu_site_id", menuSiteId).eq("order_id", orderId)
     .order("attempt_no", { ascending: false }).limit(1).maybeSingle();
+  // 손님 부르기 after 자동 발송 (renewal C step 4-4): the message already went out, so only the board changes.
+  if (!resend && (latest.data?.status === "sent" || latest.data?.status === "pending")) {
+    return { alimtalk: latest.data.status };
+  }
   try {
     const { handleOrderAlimtalk } = await import("@/lib/server/order-ready-alimtalk-service");
     const attempt = await handleOrderAlimtalk(menuSiteId, { intent: "send", orderId, expectedAttemptId: latest.data?.id ?? null });
@@ -510,6 +530,50 @@ async function sendPickupAlimtalk(menuSiteId: string, orderId: string | null): P
   } catch (error) {
     return { alimtalk: "failed", message: error instanceof Error ? error.message : "알림톡을 보내지 못했어요." };
   }
+}
+
+/**
+ * 자동 발송 (renewal C step 4-4): an order whose 조리 완료 알림톡 went out by itself has been called, so its number
+ * moves from 준비됐어요 to 픽업 요청함 (customer board) and the 자동 픽업 완료 wait starts.
+ */
+export async function markPickupOrdersCalled({ menuSiteId, orderIds, actorUserId }: { menuSiteId: string; orderIds: string[]; actorUserId: string }) {
+  if (orderIds.length === 0) return;
+  const now = new Date().toISOString();
+  const result = await pickupClient().from("menu_pickup_queue_entries")
+    .update({ status: "ready", ready_at: now, ready_by: actorUserId, updated_by: actorUserId })
+    .eq("menu_site_id", menuSiteId).eq("business_date", getKstBusinessDate()).eq("status", "waiting").in("order_id", orderIds);
+  if (result.error) console.warn("[pickup-queue] auto call failed", { code: result.error.code });
+}
+
+// ── 주문 취소 → 대기번호 취소 (renewal C, after step 4-4) ─────────────────────────────────────────────
+
+/** A cancelled order's number leaves the board: its waiting or called entry becomes 취소 by the same person. */
+export async function cancelPickupEntriesForOrders({ menuSiteId, orderIds, actorUserId }: { menuSiteId: string; orderIds: string[]; actorUserId: string }) {
+  if (orderIds.length === 0) return;
+  const result = await pickupClient().from("menu_pickup_queue_entries")
+    .update({ status: "cancelled", cancelled_at: new Date().toISOString(), cancelled_by: actorUserId, updated_by: actorUserId })
+    .eq("menu_site_id", menuSiteId).in("order_id", orderIds).in("status", ["waiting", "ready"]);
+  if (result.error) console.warn("[pickup-queue] order cancel sync failed", { code: result.error.code });
+}
+
+/**
+ * Safety net on every queue read: an active number whose order is already cancelled (a failed sync, or a cancel made
+ * elsewhere) is cancelled too, recorded under the person who cancelled the order. Best effort.
+ */
+async function cancelEntriesOfCancelledOrders(menuSiteId: string) {
+  const active = await pickupClient().from("menu_pickup_queue_entries").select("order_id")
+    .eq("menu_site_id", menuSiteId).eq("business_date", getKstBusinessDate()).in("status", ["waiting", "ready"]).not("order_id", "is", null);
+  const orderIds = (active.data ?? []).flatMap((row) => row.order_id ? [row.order_id] : []);
+  if (active.error || orderIds.length === 0) return;
+  const cancelled = await createAdminClient().from("menu_customer_orders").select("id, status_updated_by")
+    .eq("menu_site_id", menuSiteId).eq("status", "cancelled").in("id", orderIds);
+  if (cancelled.error) return;
+  const byActor = new Map<string, string[]>();
+  for (const order of cancelled.data ?? []) {
+    if (!order.status_updated_by) continue;
+    byActor.set(order.status_updated_by, [...byActor.get(order.status_updated_by) ?? [], order.id]);
+  }
+  for (const [actorUserId, ids] of byActor) await cancelPickupEntriesForOrders({ menuSiteId, orderIds: ids, actorUserId });
 }
 
 // ── 자동 픽업 완료 · 다시 알리기 · 다시 부르기 (renewal C step 4-3) ─────────────────────────────────────
@@ -555,7 +619,7 @@ export async function renotifyPickupQueueEntry({ menuSiteId: menuSiteIdValue, en
     .select("*").maybeSingle();
   if (result.error) failWrite(result.error);
   if (!result.data) throw new PickupQueueServiceError("QUEUE_CONFLICT", "이미 픽업 완료됐거나 취소된 번호예요.", 409);
-  return sendPickupAlimtalk(menuSiteId, result.data.order_id);
+  return sendPickupAlimtalk(menuSiteId, result.data.order_id, { resend: true });
 }
 
 /** 다시 부르기 (today's history): a finished number goes back to 픽업 요청함 with a new wait. */

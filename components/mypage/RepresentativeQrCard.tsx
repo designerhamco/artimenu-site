@@ -4,7 +4,7 @@ import AmQrPreview from "@/components/renewal/AmQrPreview";
 import type { MenuQrDownloadData } from "@/lib/menu-qr-downloads";
 
 /** 대표 메뉴 QR (store-operations renewal B frame 04): the QR picture beside its address, copy and download. */
-export default function RepresentativeQrCard({ data }: { data: MenuQrDownloadData }) {
+export default function RepresentativeQrCard({ data }: { data: Pick<MenuQrDownloadData, "menuSite" | "publicBaseUrl" | "canDownloadRepresentativeQr" | "representativeQrDisabledReason"> }) {
   const path = `/menu/${encodeURIComponent(data.menuSite.slug)}?mode=customer`;
   return (
     <AmOpsCard title="대표 메뉴 QR" meta="매장 입구 · 포스터 · SNS용">

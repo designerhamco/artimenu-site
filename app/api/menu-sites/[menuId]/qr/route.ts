@@ -1,3 +1,4 @@
+import type { MenuQrDownloadData } from "@/lib/menu-qr-downloads";
 import { MenuSiteAccessError } from "@/lib/menu-site-permissions";
 import { getMenuQrManagementPageData } from "@/lib/server/menu-qr-management-service";
 import { MenuTableManagementError } from "@/lib/server/menu-table-management-service";
@@ -9,12 +10,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ men
   const { menuId } = await params;
   const headers = { "Cache-Control": "private, no-store" };
   try {
-    const { tables, ...data } = await getMenuQrManagementPageData(menuId);
-    return Response.json({
+    const { tables, tableRoomIds, ...data } = await getMenuQrManagementPageData(menuId);
+    const body: MenuQrDownloadData = {
       ...data,
-      // The popup only needs public download paths, not management metadata.
-      tables: tables.map(({ id, label, status, qrPath }) => ({ id, label, status, qrPath })),
-    }, { headers });
+      // The popup only needs public download paths and the room, not management metadata.
+      tables: tables.map(({ id, label, status, qrPath }) => ({ id, label, status, qrPath, roomId: tableRoomIds[id] ?? null })),
+    };
+    return Response.json(body, { headers });
   } catch (error) {
     if (error instanceof MenuSiteAccessError || error instanceof MenuTableManagementError) {
       return Response.json({ error: error.message }, { status: error.status, headers });

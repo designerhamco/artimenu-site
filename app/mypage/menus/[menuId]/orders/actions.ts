@@ -9,7 +9,10 @@ import {
   manageOrderSettlement,
   moveTableOrders,
   OrderManagementError,
+  refundPaidOrder,
+  removeOrderItem,
   transitionOrderStatus,
+  acceptWaitingOrders,
 } from "@/lib/server/order-management-service";
 import type { OrderManagementActionState } from "./action-state";
 
@@ -59,6 +62,10 @@ export async function mutateOrderAction(
       groupMessage = intent === "combine" ? `주문 ${result.count}건을 결합했습니다.`
         : intent === "release" ? "주문 결합을 해제했습니다."
           : `결합 주문 ${result.count}건의 외부 결제 완료를 기록했습니다.`;
+    } else if (intent === "accept-batch") {
+      const result = await acceptWaitingOrders({ menuSiteId, orderIds: formData.getAll("orderIds") });
+      groupMessage = `주문 ${result.accepted}건을 접수했어요. 주방 ‘조리 전’에 들어갔어요.`
+        + (result.skipped ? ` 이미 처리된 ${result.skipped}건은 건너뛰었어요.` : "");
     } else if (intent === "transition") {
       await transitionOrderStatus({
         menuSiteId,
@@ -71,6 +78,18 @@ export async function mutateOrderAction(
         orderId,
         reason: formString(formData, "reason"),
         fromTableDetail,
+      });
+    } else if (intent === "remove-item") {
+      await removeOrderItem({
+        menuSiteId,
+        orderId,
+        itemId: formString(formData, "itemId"),
+      });
+    } else if (intent === "refund") {
+      await refundPaidOrder({
+        menuSiteId,
+        orderId,
+        reason: formString(formData, "reason"),
       });
     } else if (intent === "manual-payment") {
       await markOrderManualPayment({
@@ -93,6 +112,10 @@ export async function mutateOrderAction(
         ? "외부 결제 완료로 기록했습니다."
         : intent === "cancel"
           ? "미결제 주문을 취소했습니다."
+          : intent === "remove-item"
+            ? "메뉴를 빼고 합계를 다시 계산했어요."
+          : intent === "refund"
+            ? "환불로 기록하고 주문을 취소했어요. 결제한 돈은 매장에서 직접 돌려주세요."
           : formString(formData, "nextStatus") === "served"
             ? "픽업·서빙 완료로 표시했습니다."
             : formString(formData, "nextStatus") === "accepted"

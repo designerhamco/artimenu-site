@@ -220,6 +220,7 @@ function QueueEntryRow({ menuSiteId, entry, now, autoCompleteMinutes }: {
       <b>{entry.queueNumber}</b>
       <span>{called ? `불렀어요 · ${formatTime(entry.readyAt)}${autoLeft !== null ? ` · ${autoLeft}분 뒤 자동 완료` : ""}` : entry.orderId ? `조리 완료 · ${formatTime(entry.createdAt)}` : `직접 등록 · ${formatTime(entry.createdAt)}`}</span>
       {longWait ? <span className="am-ops-pwait" role="status">{wait}분째 기다리는 중</span> : null}
+      {!called && entry.alimtalkBlocked ? <span className="am-ops-pwait" role="status">못 보냄 · 잔액 부족</span> : null}
       <form action={action} className="am-ops-actions" data-called={called ? "" : undefined}>
         <input type="hidden" name="menuSiteId" value={menuSiteId} />
         <input type="hidden" name="entryId" value={entry.id} />

@@ -59,17 +59,9 @@ export async function listOrderAlimtalkDetails(menuSiteId: string, orderIds: str
   return details;
 }
 
-export async function handleOrderAlimtalk(menuSiteIdInput: string, input: OrderAlimtalkRequest): Promise<OrderAlimtalkAttempt> {
-  const menuSiteId = normalizeOrderManagementId(menuSiteIdInput);
-  if (!input || (input.intent !== "send" && input.intent !== "check")) {
-    throw new OrderAlimtalkError("알림톡 작업을 확인해 주세요.");
-  }
-  const orderId = normalizeOrderManagementId(input.orderId);
-  const expectedAttemptId = input.expectedAttemptId === null ? null : normalizeOrderManagementId(input.expectedAttemptId);
+type Db = ReturnType<typeof createAdminClient>;
 
-  const { context, supabase } = await requireMenuSiteWriteAccess(menuSiteId, "order.manage", "order_alimtalk");
-  await assertDashboardEnabled(menuSiteId);
-  if (input.intent === "send" && !isOrderAlimtalkSendingEnabled()) throw new OrderAlimtalkError("알림톡 발송 설정을 확인해 주세요.");
+function attemptStore(supabase: Db, menuSiteId: string, orderId: string) {
   const latest = async () => {
     const { data, error } = await supabase.from("menu_order_alimtalk_attempts").select(attemptColumns)
       .eq("menu_site_id", menuSiteId).eq("order_id", orderId)
@@ -77,7 +69,6 @@ export async function handleOrderAlimtalk(menuSiteIdInput: string, input: OrderA
     if (error) throw new OrderAlimtalkError("알림톡 발송 이력을 불러오지 못했습니다.");
     return data;
   };
-
   async function resolve(attempt: AttemptRow, status: "sent" | "failed") {
     const update = supabase.from("menu_order_alimtalk_attempts")
       .update({ status, resolved_at: new Date().toISOString() })
@@ -90,6 +81,21 @@ export async function handleOrderAlimtalk(menuSiteIdInput: string, input: OrderA
     if (error) throw new OrderAlimtalkError("알림톡 결과를 저장하지 못했습니다. 다시 확인해 주세요.");
     return summarize(data ?? await latest() ?? attempt);
   }
+  return { latest, resolve };
+}
+
+export async function handleOrderAlimtalk(menuSiteIdInput: string, input: OrderAlimtalkRequest): Promise<OrderAlimtalkAttempt> {
+  const menuSiteId = normalizeOrderManagementId(menuSiteIdInput);
+  if (!input || (input.intent !== "send" && input.intent !== "check")) {
+    throw new OrderAlimtalkError("알림톡 작업을 확인해 주세요.");
+  }
+  const orderId = normalizeOrderManagementId(input.orderId);
+  const expectedAttemptId = input.expectedAttemptId === null ? null : normalizeOrderManagementId(input.expectedAttemptId);
+
+  const { context, supabase } = await requireMenuSiteWriteAccess(menuSiteId, "order.manage", "order_alimtalk");
+  await assertDashboardEnabled(menuSiteId);
+  if (input.intent === "send" && !isOrderAlimtalkSendingEnabled()) throw new OrderAlimtalkError("알림톡 발송 설정을 확인해 주세요.");
+  const { latest, resolve } = attemptStore(supabase, menuSiteId, orderId);
 
   const previous = await latest();
   if (input.intent === "check") {
@@ -109,12 +115,39 @@ export async function handleOrderAlimtalk(menuSiteIdInput: string, input: OrderA
     return result === "pending" ? summarize(previous) : resolve(previous, result);
   }
 
+  if (previous && (previous.id !== expectedAttemptId || previous.status === "pending")) {
+    // Keep the old order: a missing channel is reported before a stale view.
+    if (!await resolveMerchantAlimtalkConfig(menuSiteId, supabase)) throw new OrderAlimtalkError("알림톡 발송 설정을 확인해 주세요.");
+    return summarize(previous);
+  }
+  if (!previous && expectedAttemptId) {
+    if (!await resolveMerchantAlimtalkConfig(menuSiteId, supabase)) throw new OrderAlimtalkError("알림톡 발송 설정을 확인해 주세요.");
+    throw new OrderAlimtalkError("알림톡 발송 이력을 다시 확인해 주세요.");
+  }
+  return startReadyAlimtalk(supabase, menuSiteId, orderId, previous, context.actorUserId);
+}
+
+/**
+ * 조리 완료 알림톡 자동 발송 (renewal C step 4-4): the kitchen's 조리 완료 sends the message by itself when the owner
+ * turned it on. Only an order that has never had a message gets one; the same channel, wallet and order checks apply.
+ * Runs with the server client because the kitchen staff who pressed 조리 완료 may not hold `order.manage`.
+ */
+export async function sendReadyAlimtalkAutomatically(menuSiteIdInput: string, orderIdInput: string, actorUserId: string): Promise<OrderAlimtalkAttempt | null> {
+  const menuSiteId = normalizeOrderManagementId(menuSiteIdInput);
+  const orderId = normalizeOrderManagementId(orderIdInput);
+  if (!isOrderAlimtalkSendingEnabled()) return null;
+  const supabase = createAdminClient();
+  const { latest } = attemptStore(supabase, menuSiteId, orderId);
+  const previous = await latest();
+  if (previous) return summarize(previous);
+  return startReadyAlimtalk(supabase, menuSiteId, orderId, null, actorUserId);
+}
+
+async function startReadyAlimtalk(supabase: Db, menuSiteId: string, orderId: string, previous: AttemptRow | null, actorUserId: string): Promise<OrderAlimtalkAttempt> {
+  const { latest, resolve } = attemptStore(supabase, menuSiteId, orderId);
   const config = await resolveMerchantAlimtalkConfig(menuSiteId, supabase);
   if (!config) throw new OrderAlimtalkError("알림톡 발송 설정을 확인해 주세요.");
   const provider = createOrderAlimtalkProvider(config);
-
-  if (previous && (previous.id !== expectedAttemptId || previous.status === "pending")) return summarize(previous);
-  if (!previous && expectedAttemptId) throw new OrderAlimtalkError("알림톡 발송 이력을 다시 확인해 주세요.");
 
   const { data: order, error: readError } = await supabase.from("menu_customer_orders")
     .select("status, notification_phone, order_number, menu_table_id, service_table_id").eq("menu_site_id", menuSiteId).eq("id", orderId).maybeSingle();
@@ -127,7 +160,7 @@ export async function handleOrderAlimtalk(menuSiteIdInput: string, input: OrderA
     menu_site_id: menuSiteId,
     order_id: orderId,
     attempt_no: (previous?.attempt_no ?? 0) + 1,
-    created_by: context.actorUserId,
+    created_by: actorUserId,
     sender_key: config.senderKey, channel_id: config.channelId, template_code: config.templateCode,
     channel_owner_id: config.channelOwnerId, provider_app_key_hash: config.providerAppKeyHash,
   }).select(attemptColumns).single();

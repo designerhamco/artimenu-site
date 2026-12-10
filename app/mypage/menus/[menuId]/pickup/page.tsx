@@ -13,6 +13,7 @@ import {
 import { getStoreOperationsContext } from "@/lib/server/store-operations-context";
 
 import PickupQueueDashboard from "./PickupQueueDashboard";
+import AlimtalkBalanceNotice from "@/components/mypage/AlimtalkBalanceNotice";
 
 export const metadata: Metadata = {
   title: "대기번호 | 아티메뉴",
@@ -57,6 +58,7 @@ export default async function PickupQueuePage({ params }: { params: Promise<{ me
     <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="pickup">
       <div className="site-stack-content">
         <SectionHeader titleHidden title="대기번호"/>
+        {data.pickupOrders ? <AlimtalkBalanceNotice status={data.alimtalk} menuId={menuId} canCharge={selectedSite.isOwner} /> : null}
         <PickupQueueDashboard
           menuSiteId={data.menuSite.id}
           slug={data.menuSite.slug}

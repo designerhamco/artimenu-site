@@ -1,3 +1,4 @@
+import type { ImportantTableMark } from "@/lib/important-table";
 export const KITCHEN_ACTIVE_STATUSES = ["received", "accepted", "cooking", "ready"] as const;
 export const KITCHEN_ORDER_STATUSES = [...KITCHEN_ACTIVE_STATUSES, "served"] as const;
 type KitchenStatus = (typeof KITCHEN_ORDER_STATUSES)[number];
@@ -28,6 +29,8 @@ export type KitchenOrder = {
   totalAmount: number;
   paymentStatus: string;
   tableLabel: string;
+  /** 중요 테이블 (renewal C): ★ + memo, shown above 요청사항 on the ticket. */
+  important?: ImportantTableMark | null;
   status: KitchenStatus;
   createdAt: string;
   requestText: string | null;
@@ -108,4 +111,44 @@ export function getKitchenMenuGroups(orders: readonly KitchenOrder[]): KitchenMe
     name: group.name,
     items: [...group.items.values()].sort(compare).map(({ key, name }) => ({ key, name })),
   }));
+}
+
+/** 지금 만들 것 (renewal C, OpsSubC2 04): one row per menu across the orders still waiting or cooking. */
+export type KitchenNowEntry = { orderId: string; itemId: string; tableLabel: string; stage: "before" | "cooking"; quantity: number; done: boolean; createdAt: string };
+export type KitchenNowRow = {
+  key: string;
+  name: string;
+  total: number;
+  done: number;
+  cooking: number;
+  before: number;
+  entries: KitchenNowEntry[];
+  /** The line the row flag completes: the oldest cooking order's unfinished line of this menu. */
+  next: KitchenNowEntry | null;
+};
+
+export function getKitchenNowRows(orders: readonly KitchenOrder[], menuFilter?: ReadonlySet<string> | null): KitchenNowRow[] {
+  const rows = new Map<string, KitchenNowRow>();
+  const sorted = [...orders].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.orderNumber - b.orderNumber);
+  for (const order of sorted) {
+    const stage = getKitchenStage(order.status);
+    if (stage === "ready" || order.status === "served") continue;
+    for (const item of order.items) {
+      const key = kitchenMenuKey(item);
+      if (menuFilter && !menuFilter.has(key)) continue;
+      const name = item.priceNote ? `${item.name} (${item.priceNote})` : item.name;
+      const row = rows.get(key) ?? { key, name, total: 0, done: 0, cooking: 0, before: 0, entries: [], next: null };
+      const entry: KitchenNowEntry = { orderId: order.id, itemId: item.id, tableLabel: order.tableLabel, stage, quantity: item.quantity, done: item.done, createdAt: order.createdAt };
+      row.total += item.quantity;
+      if (item.done) row.done += item.quantity;
+      else if (stage === "cooking") row.cooking += item.quantity;
+      else row.before += item.quantity;
+      if (!row.next && stage === "cooking" && !item.done) row.next = entry;
+      row.entries.push(entry);
+      rows.set(key, row);
+    }
+  }
+  const rank = (row: KitchenNowRow) => row.cooking > 0 ? 0 : row.before > 0 ? 1 : 2;
+  const first = (row: KitchenNowRow) => Date.parse(row.entries[0]?.createdAt ?? "");
+  return [...rows.values()].sort((a, b) => rank(a) - rank(b) || first(a) - first(b) || a.name.localeCompare(b.name, "ko"));
 }

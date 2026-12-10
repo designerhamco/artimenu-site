@@ -1,0 +1,104 @@
+/*
+ * QR 관리 dialog (2026-12-07, QrDialog canvas). Lives inside AmDialog (.am scope, size "wide" = 720px). Table QRs come
+ * first: room switch, name search, two columns of rows, 모두 받기; the 대표 메뉴 QR is one quiet line at the bottom.
+ * Values come from --ds-* tokens, so a dialog with surface="ops" follows the store-operations C values.
+ */
+
+.am .am-qrd { display: grid; gap: 16px; min-width: 0; }
+.am .am-qrd-tools { display: grid; gap: 12px; min-width: 0; }
+.am .am-qrd-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+
+/* Room switch: one box split by lines, chosen room black (sheet 2). Scrolls sideways when the rooms do not fit. */
+.am .am-qrd-rooms { display: flex; justify-self: start; max-width: 100%; overflow-x: auto; border: 1px solid var(--ds-line, #e2e2e2); border-radius: var(--ds-radius); scrollbar-width: none; }
+.am .am-qrd-rooms::-webkit-scrollbar { display: none; }
+.am .am-qrd-rooms > button { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border: 0; border-left: 1px solid var(--ds-line, #e2e2e2); background: #fff; color: var(--ds-ink-2, #333); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.am .am-qrd-rooms > button:first-child { border-left: 0; }
+.am .am-qrd-rooms > button > small { color: var(--ds-ink-4, #999); font-size: 12px; font-weight: 600; }
+.am .am-qrd-rooms > button[aria-pressed="true"] { background: var(--ds-ink, #000); color: #fff; font-weight: 600; }
+.am .am-qrd-rooms > button[aria-pressed="true"] > small { color: #bbb; }
+.am .am-qrd-rooms > button:focus-visible { outline: 2px solid var(--am-focus, #000); outline-offset: -2px; }
+
+.am .am-qrd-search { flex: 0 1 240px; height: 40px; }
+.am .am-qrd-search > input::-webkit-search-cancel-button { display: none; }
+.am .am-qrd-clear { display: grid; flex: none; place-items: center; width: 28px; height: 28px; margin-right: -6px; padding: 0; border: 0; background: none; color: var(--ds-ink-4, #999); cursor: pointer; }
+.am .am-qrd-clear > svg { width: 18px; height: 18px; }
+.am .am-qrd-count { color: var(--ds-ink-3, #777); font-size: 13px; white-space: nowrap; }
+.am .am-qrd-count > b { color: var(--ds-ink, #000); font-weight: 600; }
+.am .am-qrd-bulk { margin-left: auto; }
+.am .am-qrd-bulk > svg { width: 16px; height: 16px; }
+
+/* List: only the list scrolls inside the dialog. */
+.am .am-qrd-list { max-height: max(180px, min(452px, calc(100dvh - 360px))); overflow: auto; border-block: 1px solid var(--ds-line, #e2e2e2); border-top-color: var(--ds-ink, #000); overscroll-behavior: contain; }
+.am .am-qrd-list:focus-visible { outline: 2px solid var(--am-focus, #000); outline-offset: 2px; }
+.am .am-qrd-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; margin: 0; padding: 0; list-style: none; }
+.am .am-qrd-group-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 8px; background: var(--ds-bg-2, #f6f6f6); font-size: 13px; }
+.am .am-qrd-group-head > b { font-weight: 600; color: var(--ds-ink-2, #333); }
+.am .am-qrd-group-head > span { color: var(--ds-ink-3, #777); }
+.am .am-qrd-group-bulk { margin-left: auto; padding: 4px 0; border: 0; background: none; color: var(--ds-ink-2, #333); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.am .am-qrd-group-bulk:disabled { color: var(--ds-ink-4, #999); cursor: default; }
+.am .am-qrd-group-empty { margin: 0; padding: 16px 8px; color: var(--ds-ink-3, #777); font-size: 13px; }
+
+.am .am-qrd-item { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 56px; border-bottom: 1px solid var(--ds-line, #e2e2e2); }
+.am .am-qrd-thumb { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border: 1px solid var(--ds-line, #e2e2e2); border-radius: calc(var(--ds-radius) * .6); background: #fff; overflow: hidden; }
+.am .am-qrd-thumb > img { display: block; width: 36px; height: 36px; image-rendering: pixelated; }
+.am .am-qrd-thumb[data-dim] > img { opacity: .3; }
+.am .am-qrd-item > b { flex: 1; min-width: 0; overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.am .am-qrd-item > b > small { margin-left: 6px; color: var(--ds-ink-3, #777); font-size: 13px; font-weight: 400; }
+.am .am-qrd-item[data-off] > b { color: var(--ds-ink-3, #777); font-weight: 400; }
+.am .am-qrd-item mark { padding: 0 1px; background: #fff0e6; color: inherit; }
+.am .am-qrd-off { display: inline-flex; flex: none; align-items: center; gap: 6px; color: var(--ds-ink-3, #777); font-size: 13px; }
+.am .am-qrd-off::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ds-ink-4, #999); }
+.am .am-qrd-icon { display: grid; flex: none; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid transparent; border-radius: var(--ds-radius); background: none; color: var(--ds-ink-2, #333); cursor: pointer; }
+.am .am-qrd-icon[data-boxed] { border-color: var(--ds-line, #e2e2e2); background: #fff; }
+.am .am-qrd-icon > svg { width: 16px; height: 16px; }
+.am .am-qrd-icon:hover:not(:disabled) { background: var(--ds-bg-2, #f6f6f6); }
+.am .am-qrd-icon:focus-visible { outline: 2px solid var(--am-focus, #000); outline-offset: 1px; }
+.am .am-qrd-icon:disabled { color: #c8c8c8; cursor: not-allowed; }
+
+.am .am-qrd-none { display: grid; justify-items: center; gap: 10px; margin: 0; padding: 40px 0; border-block: 1px solid var(--ds-line, #e2e2e2); border-top-color: var(--ds-ink, #000); color: var(--ds-ink-3, #777); font-size: 14px; text-align: center; }
+.am .am-qrd-none[data-plain] { padding: 20px 0; }
+.am .am-qrd-none > b { color: var(--ds-ink, #000); font-size: 15px; font-weight: 600; }
+.am .am-qrd-empty { display: grid; justify-items: center; gap: 8px; padding: 32px 0 28px; border-block: 1px solid var(--ds-line, #e2e2e2); border-top-color: var(--ds-ink, #000); text-align: center; }
+.am .am-qrd-empty > svg { width: 28px; height: 28px; color: var(--ds-ink-4, #999); }
+.am .am-qrd-empty > b { font-size: 15px; font-weight: 600; }
+.am .am-qrd-empty > p { margin: 0 0 8px; color: var(--ds-ink-3, #777); font-size: 13px; }
+
+/* 대표 메뉴 QR: one quiet gray line. */
+.am .am-qrd-rep { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 14px; border-radius: var(--ds-radius); background: var(--ds-bg-2, #f6f6f6); color: var(--ds-ink-3, #777); font-size: 13px; }
+.am .am-qrd-rep > b { color: var(--ds-ink-2, #333); font-weight: 600; white-space: nowrap; }
+.am .am-qrd-rep > span { flex: 1; min-width: 0; }
+.am .am-qrd-rep > button, .am .am-qrd-rep > a { padding: 2px 0; border: 0; background: none; color: var(--ds-ink-2, #333); font: inherit; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
+
+.am .am-qrd-link { color: var(--ds-ink-3, #777); font-size: 14px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.am .am-qrd-link:hover { color: var(--ds-ink, #000); }
+
+/* Loading */
+.am .am-qrd-skel { display: grid; gap: 16px; }
+.am .am-qrd-skel-bar { display: block; height: 40px; max-width: 360px; background: var(--ds-bg-2, #f6f6f6); }
+.am .am-qrd-skel-row { display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--ds-line, #e2e2e2); }
+.am .am-qrd-skel-row > span { display: block; height: 14px; background: var(--ds-bg-2, #f6f6f6); }
+.am .am-qrd-skel-row > span:first-child { width: 40px; height: 40px; }
+.am .am-qrd-skel-row > span:nth-child(2) { flex: 1; }
+.am .am-qrd-skel-row > span:last-child { width: 76px; height: 36px; }
+
+/* Store operations (surface="ops"): rounded dialog, gray box room switch with white chosen room. */
+.am.am-dialog[data-surface="ops"] { border: 0; border-radius: var(--am-ops-card-radius, 14px); }
+.am.am-dialog[data-surface="ops"] .am-qrd-rooms { gap: 0; padding: 3px; border: 0; background: var(--ds-bg-2, #efefef); }
+.am.am-dialog[data-surface="ops"] .am-qrd-rooms > button { height: 34px; border: 0; border-radius: 8px; background: none; color: #4d4d4d; font-weight: 600; }
+.am.am-dialog[data-surface="ops"] .am-qrd-rooms > button[aria-pressed="true"] { background: #fff; color: var(--ds-ink, #000); box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
+.am.am-dialog[data-surface="ops"] .am-qrd-rooms > button[aria-pressed="true"] > small { color: #8c8c8c; }
+.am.am-dialog[data-surface="ops"] .am-qrd-group-head { border-radius: 8px; background: var(--am-ops-screen, #f7f7f7); }
+.am.am-dialog[data-surface="ops"] .am-qrd-list, .am.am-dialog[data-surface="ops"] .am-qrd-none, .am.am-dialog[data-surface="ops"] .am-qrd-empty { border-top-color: var(--ds-line, #dcdcdc); }
+.am.am-dialog[data-surface="ops"] .am-qrd-rep { background: var(--am-ops-screen, #f7f7f7); }
+
+/* Footer: link on the left, 닫기 on the right (also on phones). */
+.am.am-dialog:has(.am-qrd) > .am-dialog-foot { display: flex; align-items: center; }
+
+@media (max-width: 639px) {
+  .am .am-qrd-cols { grid-template-columns: minmax(0, 1fr); }
+  .am .am-qrd-search { flex: 1 1 100%; max-width: none; }
+  .am .am-qrd-bulk { order: 3; width: 100%; min-height: 48px; margin-left: 0; }
+  .am .am-qrd-list { max-height: max(180px, calc(100dvh - 500px)); }
+  .am.am-dialog:has(.am-qrd) > .am-dialog-foot { justify-content: space-between; }
+  .am.am-dialog:has(.am-qrd) > .am-dialog-foot > .am-btn { width: auto; min-width: 96px; }
+}

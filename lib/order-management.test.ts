@@ -54,3 +54,22 @@ test("order dashboard runtime is default-off without manual site onboarding", as
     enabled: false,
   }), false);
 });
+
+test("paid-order refund is record-only for counter payments that are not cancelled", () => {
+  assert.equal(orderManagement.canRefundPaidOrder("served", "manual_paid"), true);
+  assert.equal(orderManagement.canRefundPaidOrder("cooking", "manual_paid"), true);
+  assert.equal(orderManagement.canRefundPaidOrder("served", "unpaid"), false);
+  assert.equal(orderManagement.canRefundPaidOrder("cancelled", "manual_paid"), false);
+  assert.equal(orderManagement.canRefundPaidOrder("served", "paid"), false);
+  assert.equal(orderManagement.canRefundPaidOrder("served", "refunded"), false);
+});
+
+test("one order line can be removed only before cooking, unpaid, uncombined and not the last", () => {
+  const two = [{}, {}];
+  assert.equal(orderManagement.canRemoveOrderItem({ status: "received", paymentStatus: "unpaid", items: two }), true);
+  assert.equal(orderManagement.canRemoveOrderItem({ status: "accepted", paymentStatus: "unpaid", settlementGroupId: null, items: two }), true);
+  assert.equal(orderManagement.canRemoveOrderItem({ status: "cooking", paymentStatus: "unpaid", items: two }), false);
+  assert.equal(orderManagement.canRemoveOrderItem({ status: "received", paymentStatus: "manual_paid", items: two }), false);
+  assert.equal(orderManagement.canRemoveOrderItem({ status: "received", paymentStatus: "unpaid", settlementGroupId: "g", items: two }), false);
+  assert.equal(orderManagement.canRemoveOrderItem({ status: "received", paymentStatus: "unpaid", items: [{}] }), false);
+});
