@@ -2,6 +2,7 @@ import * as orderSettings from "./menu-order-settings";
 import * as floorPlan from "./menu-floor-plan";
 import assert from "node:assert/strict";
 import test from "node:test";
+import * as serviceTiers from "./service-tiers";
 import { canRotateTableQr } from "./qr-rotation-policy";
 test("QR 교체는 비공개 또는 일시정지에서만 허용하고 보관·알 수 없는 상태는 거부한다", () => {
   for (const [menu, point, allowed] of [
@@ -96,6 +97,7 @@ function fixture({
     "@/lib/dining-product-tiers": {
       getDiningTemplateFeatures: () => ({ smartCall: true }),
     },
+    "@/lib/service-tiers": serviceTiers,
     "@/lib/server/menu-site-access-service": {
       requireMenuSitePermission: access,
       requireMenuSiteWriteAccess: async () => ({

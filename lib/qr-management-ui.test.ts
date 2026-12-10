@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import * as serviceTiers from "./service-tiers";
 import ts from "typescript";
 import { hasMenuSitePermission, MenuSiteAccessError, resolvePermissionsForAccessRole } from "./menu-site-permissions";
 import { normalizeMenuTableId } from "./menu-table-validation";
@@ -36,6 +37,7 @@ function fixture({ qr = true, tables = true, runtime = true, active = true, publ
     "@/lib/menu-table-validation": { normalizeMenuTableId },
     "@/lib/menu-floor-plan": floorPlan,
     "@/lib/menu-site-permissions": { hasMenuSitePermission, MenuSiteAccessError },
+    "@/lib/service-tiers": serviceTiers,
     "@/lib/server/menu-site-access-service": {
       requireMenuSitePermission: async (id: string, permission: string) => {
         assert.equal(id, menuId); assert.equal(permission, "menu.read");
@@ -164,6 +166,7 @@ test("대표 QR만 허용된 메뉴판도 같은 관리 메뉴를 사용하지�
     "server-only": {},
     "@/lib/supabase/admin": { createAdminClient: () => { throw new Error("No table read for QR-only access"); } },
     "@/lib/operations-dashboard": operations,
+    "@/lib/service-tiers": serviceTiers,
     "@/lib/server/menu-site-access-service": {
       getAccessibleMenuSiteList: async () => [{ menuSiteId: menuId, templateKey: "display_menu_a", accessRole: "viewer", isOwner: false, status: "published", permissions: ["menu.read", "qr.manage"] }],
       getMenuSiteAccessStatesForMenuSites: async () => new Map([[menuId, { lifecycleState: "active", canPreview: true, planType: "business_display" }]]),

@@ -137,6 +137,30 @@ export function AmOpsLockPage({ title, children, actions }: { title: string; chi
   </section>;
 }
 
+export type AmOpsTierOption = { mark: string; name: string; monthlyIncrease: string; highlights: readonly string[]; href: string; recommended?: boolean };
+
+/**
+ * 이용 범위 때문에 잠긴 매장 운영 기능(2026-12-10 시안 05): 쓸 수 있는 범위를 나란히 두고
+ * 월 추가 금액을 크게 보여 준다. 직원(options 없음)은 사장님이 올리면 쓸 수 있다는 말만.
+ */
+export function AmOpsTierLockPage({ title, children, options, footnote }: { title: string; children: ReactNode; options: AmOpsTierOption[]; footnote?: ReactNode }) {
+  return <section className="am-ops-card am-ops-lockpage am-ops-tierlock" aria-label={title}>
+    <span className="am-ops-lockpage-icon" aria-hidden="true"><Lock /></span>
+    <b>{title}</b>
+    <p>{children}</p>
+    {options.length ? <div className="am-ops-tierlock-options" data-count={options.length}>
+      {options.map(option => <div key={option.mark} className="am-ops-tierlock-option" data-recommended={option.recommended ? "true" : undefined}>
+        <span className="am-ops-tierlock-mark">{option.mark}</span>
+        <strong>{option.name}</strong>
+        <span className="am-ops-tierlock-price">{option.monthlyIncrease}<small>/ 월</small></span>
+        <ul>{option.highlights.map(line => <li key={line}>{line}</li>)}</ul>
+        <Link href={option.href} className={`am-btn am-btn-sm${option.recommended ? " am-btn-primary" : ""}`}>{option.mark}{option.mark === "③" ? "으로" : "로"} 올리기</Link>
+      </div>)}
+    </div> : null}
+    {footnote ? <p className="am-ops-tierlock-foot">{footnote}</p> : null}
+  </section>;
+}
+
 export function AmOpsEmpty({ children }: { children: ReactNode }) {
   return <p className="am-ops-empty">{children}</p>;
 }

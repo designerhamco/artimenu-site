@@ -2,6 +2,7 @@ import * as orderPointName from "./order-point-name";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import * as serviceTiers from "./service-tiers";
 import ts from "typescript";
 import * as tokens from "./table-qr-session-tokens";
 import { normalizeMenuTableId } from "./menu-table-validation";
@@ -58,6 +59,7 @@ function serviceFixture({ channel = "terminal", expired = false, revoked = false
   } };
   const service = moduleWith<typeof import("./server/table-terminal-service")>("lib/server/table-terminal-service.ts", {
     "server-only": {}, "@/lib/supabase/admin": { createAdminClient: () => db },
+    "@/lib/service-tiers": serviceTiers,
     "@/lib/server/menu-site-access-service": {
       requireMenuSitePermission: async (...args: unknown[]) => { permissions.push(args); if (denied) throw new Error("permission denied"); },
       requireMenuSiteWriteAccess: async (...args: unknown[]) => { permissions.push(args); if (denied) throw new Error("permission denied"); },
@@ -153,6 +155,7 @@ function actionFixture({ registerFailed = false, rejected = false, logoutFailed 
     "@/lib/supabase/server": { createClient: async () => ({ auth: { signOut: async () => { events.push("logout"); signOuts++; return { error: logoutFailed ? new Error("logout failed") : null }; } } }) },
     "@/lib/server/table-terminal-service": { TableTerminalConnectionError: ConnectionError, registerTableTerminal: async () => { events.push("connect"); if (registerFailed) throw new ConnectionError("연결 실패"); return { token, expiresAt: "2099-01-01", path: "/unused" }; }, getTableTerminalMenuPath: async () => { if (rejected) throw new ConnectionError("먼저 연결해 주세요."); return "/menu/store?mode=terminal"; }, unregisterTableTerminal: async () => { events.push("rollback"); if (rollbackFailed) throw new Error("rollback failed"); if (rejected) throw new ConnectionError("연결되지 않은 테이블"); }, revokeTableTerminalConnection: async () => { if (rejected) throw new ConnectionError("해제 실패"); return { current: revokedCurrent }; } },
     "@/lib/table-qr-session-tokens": tokens, "@/lib/menu-site-permissions": { MenuSiteAccessError: AccessError },
+    "@/lib/service-tiers": serviceTiers,
     "@/lib/server/menu-site-access-service": { requireMenuSitePermission: async () => { events.push("owner"); return {isOwner:!notOwner}; } },
     "@/lib/server/menu-table-management-service": { MenuTableManagementError: ManagementError, restoreMenuTable: async () => { if (restoreConflict) throw new ManagementError("중복 이름"); return { id: tableId, label: "복원 이름" }; }, resumeMenuTable: async () => {events.push("resume");}, setOrderPointFeature: async (input:unknown) => {events.push(input);if(featureFailed) throw new Error("concurrent change");} }, "./action-state": { initialMenuTableActionState: { status: "idle", message: "", tableId: null, qrPath: null } },
   };

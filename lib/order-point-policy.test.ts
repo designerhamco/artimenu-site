@@ -5,6 +5,7 @@ import { parseOrderPointDeletionSummary } from "./order-point-deletion";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import * as serviceTiers from "./service-tiers";
 import ts from "typescript";
 import * as policy from "./order-point-policy";
 import { normalizeMenuTableId } from "./menu-table-validation";
@@ -57,6 +58,7 @@ function serviceFixture({ owner = true, runtime = true, conflict = false, denied
     "@/lib/dining-product-tiers": { getDiningTemplateFeatures: () => ({ smartCall: true }) },
     "@/lib/table-management-runtime": { isTableManagementRuntimeEnabledForSite: () => runtime },
     "@/lib/supabase/admin": { createAdminClient: () => db },
+    "@/lib/service-tiers": serviceTiers,
     "@/lib/server/menu-site-access-service": { requireMenuSitePermission: access, getMenuSiteAccessStateForMenuSite: async () => ({ planType: "business_basic", canUseWriteActions: true, canEdit: true }), requireMenuSiteWriteAccess: async (...args: unknown[]) => ({ context: await access(...args), supabase: db }) },
   };
   const code = ts.transpileModule(readFileSync(new URL("./server/menu-table-management-service.ts", import.meta.url), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;

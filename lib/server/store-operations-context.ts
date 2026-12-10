@@ -20,6 +20,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isTableManagementRuntimeEnabledForSite } from "@/lib/table-management-runtime";
 import { isPickupQueueRuntimeEnabledForSite } from "@/lib/pickup-queue-runtime";
+import { serviceTierAllows, type ServiceTier, type ServiceTierFeature } from "@/lib/service-tiers";
 
 export type StoreOperationsSite = AccessibleMenuSiteListItem & {
   operationAccess: StoreOperationAccess;
@@ -27,6 +28,8 @@ export type StoreOperationsSite = AccessibleMenuSiteListItem & {
   canManageQr: boolean;
   tableSetupAvailable: boolean;
   activeTablesReady: boolean | null;
+  /** 베이직·다이닝 사업자 메뉴판의 지금 이용 범위. 디스플레이·체험은 null. */
+  serviceTier: ServiceTier | null;
 };
 
 export type StoreOperationsContext = {
@@ -54,6 +57,9 @@ export async function getStoreOperationsContext(
     const pickupQueueEnabled = isPickupQueueRuntimeEnabledForSite(site.menuSiteId);
 
     const canConfigure = canConfigureStoreOperationsSite(site);
+    const serviceTier = lifecycle.planType === "business_basic" ? lifecycle.serviceTier ?? "operations" : null;
+    // 이용 범위(2026-12-10): 테이블·호출은 ②, 주문·주방·매출은 ③부터. 대기번호(직접 입력)는 범위와 상관없다.
+    const tierAllows = (feature: ServiceTierFeature) => !serviceTier || serviceTierAllows(serviceTier, feature);
     const canManageQr = Boolean(lifecycle?.canPreview && site.permissions.includes("qr.manage"));
     // Reception requires publication; management of existing orders/calls does not.
     const historyEligible = isStoreOperationsTemplate(site.templateKey) && lifecycle.planType === "business_basic"
@@ -98,16 +104,17 @@ export async function getStoreOperationsContext(
       ...site,
       canConfigure,
       canManageQr,
-      tableSetupAvailable: isStoreOperationsTemplate(site.templateKey) && tableManagementEnabled
+      serviceTier,
+      tableSetupAvailable: isStoreOperationsTemplate(site.templateKey) && tableManagementEnabled && tierAllows("tables")
         && lifecycle.planType === "business_basic" && lifecycle.canEdit && lifecycle.canUseWriteActions
         && (site.isOwner || site.permissions.some(permission => ["table.manage", "order.read", "call.manage"].includes(permission))),
       activeTablesReady: false,
       operationAccess: liveEligible || historyEligible ? getStoreOperationAccess({
         accessRole: site.accessRole,
         templateKey: site.templateKey,
-        orderDashboardEnabled,
-        tableManagementEnabled,
-        callManagementEnabled,
+        orderDashboardEnabled: orderDashboardEnabled && tierAllows("orders"),
+        tableManagementEnabled: tableManagementEnabled && tierAllows("tables"),
+        callManagementEnabled: callManagementEnabled && tierAllows("calls"),
         pickupQueueEnabled,
         permissions: site.permissions,
       }) : { orders: false, calls: false, tables: false, sales: false, pickup: false },

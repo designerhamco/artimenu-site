@@ -1,5 +1,6 @@
 import "server-only";
 import { getDiningTemplateFeatures } from "@/lib/dining-product-tiers";
+import { accessAllowsTierFeature } from "@/lib/service-tiers";
 import { normalizeOrderPhone } from "@/lib/order-session-policy";
 import { getAllowedCheckoutModes } from "@/lib/menu-order-settings";
 import { readMenuOrderSettings } from "@/lib/menu-order-settings";
@@ -83,7 +84,7 @@ export async function submitPostpayOrder({
   });
   if (
     !accessState?.canViewPublic ||
-    accessState.planType !== "business_basic"
+    !accessAllowsTierFeature(accessState, "orders")
   ) {
     throw new PostpayOrderSubmissionError();
   }

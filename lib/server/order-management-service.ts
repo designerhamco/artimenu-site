@@ -236,7 +236,7 @@ function normalizedPaymentMethod(value: unknown) {
 }
 
 export async function assertDashboardEnabled(menuSiteId: string) {
-  if (!isOrderDashboardRuntimeEnabledForSite(menuSiteId) || !await hasPaidTableOperationsAccess(menuSiteId)) {
+  if (!isOrderDashboardRuntimeEnabledForSite(menuSiteId) || !await hasPaidTableOperationsAccess(menuSiteId, "orders")) {
     throw new OrderManagementError(
       "DASHBOARD_UNAVAILABLE",
       "주문관리는 상품 및 운영 활성화 전까지 안전하게 잠겨 두었습니다.",

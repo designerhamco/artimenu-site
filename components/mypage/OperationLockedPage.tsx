@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import StoreOperationsShell from "@/components/mypage/StoreOperationsShell";
-import { AmOpsLockPage } from "@/components/renewal/AmOps";
+import { AmOpsLockPage, AmOpsTierLockPage } from "@/components/renewal/AmOps";
+import { getDiningTemplateTier } from "@/lib/dining-product-tiers";
+import { SERVICE_TIER_HIGHLIGHTS, SERVICE_TIER_LABELS, getServiceTierLock, getServiceTierMonthlyPrice, getTierChangeHref } from "@/lib/service-tiers";
 import { MenuSiteAccessError, type MenuSitePermission } from "@/lib/menu-site-permissions";
 import { getStoreOperationsContext } from "@/lib/server/store-operations-context";
 
@@ -12,6 +14,10 @@ const FEATURES: Record<LockedFeature, { label: string; permission: MenuSitePermi
   kitchen: { label: "주방 화면", permission: "order.read", notice: "orders" },
   pickup: { label: "대기번호", permission: "pickup.manage", notice: "pickup" },
   sales: { label: "매출 관리", permission: "sales.read", notice: "sales" },
+};
+
+const TIER_LOCK_SUBJECTS: Record<LockedFeature, string> = {
+  orders: "주문은", calls: "호출은", kitchen: "주방 화면은", pickup: "대기번호는", sales: "매출은",
 };
 
 /**
@@ -29,6 +35,34 @@ export default async function OperationLockedPage({ menuId, feature }: { menuId:
   const { label, permission, notice } = FEATURES[feature];
   const dashboard = `/mypage/operations?site=${encodeURIComponent(menuId)}`;
   if (!site.permissions.includes(permission)) redirect(`${dashboard}&message=permission-denied&feature=${notice}`);
+
+  const tierLock = getServiceTierLock(site.serviceTier, feature);
+  if (tierLock && site.serviceTier) {
+    const current = site.serviceTier;
+    const service = getDiningTemplateTier(site.templateKey) === "multi" ? "dining" as const : "basic" as const;
+    const currentPrice = getServiceTierMonthlyPrice(service, current);
+    const verb = feature === "sales" ? "볼" : "쓸";
+    const subject = TIER_LOCK_SUBJECTS[feature];
+    const options = site.isOwner ? tierLock.options.map(tier => ({
+      mark: SERVICE_TIER_LABELS[tier].mark,
+      name: SERVICE_TIER_LABELS[tier].name,
+      monthlyIncrease: `+${(getServiceTierMonthlyPrice(service, tier) - currentPrice).toLocaleString("ko-KR")}원`,
+      highlights: SERVICE_TIER_HIGHLIGHTS[tier],
+      href: getTierChangeHref(menuId, tier),
+      recommended: tier === "operations",
+    })) : [];
+    return <StoreOperationsShell sites={context.sites} selectedSite={site} activeSection={feature}>
+      <AmOpsTierLockPage
+        title={`${subject} ${SERVICE_TIER_LABELS[tierLock.required].short}부터 ${verb} 수 있어요`}
+        options={options}
+        footnote={site.isOwner ? "버튼을 누르면 ‘이용 범위 바꾸기’ 창이 열려요. 금액을 확인한 뒤 결제해요." : undefined}
+      >
+        {site.isOwner
+          ? `지금은 ${SERVICE_TIER_LABELS[current].short}을 쓰고 있어요. 올리면 바로 열리고, 이번 달은 남은 날만큼만 결제돼요.`
+          : `${subject} 아직 이 매장에서 쓰지 않아요. 사장님이 이용 범위를 올리면 ${verb} 수 있어요.`}
+      </AmOpsTierLockPage>
+    </StoreOperationsShell>;
+  }
 
   const orderBased = feature === "orders" || feature === "kitchen" || feature === "sales";
   const settingsHref = `/mypage/menus/${menuId}/${feature === "calls" ? "calls" : "orders"}/settings`;

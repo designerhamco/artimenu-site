@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getDiningTemplateFeatures } from "@/lib/dining-product-tiers";
+import { accessAllowsTierFeature } from "@/lib/service-tiers";
 import { floorMemberships, normalizeFloorDocument } from "@/lib/menu-floor-plan";
 import type { MenuQrDownloadData, MenuQrRoom } from "@/lib/menu-qr-downloads";
 import type { MenuTableListItem } from "@/lib/menu-table-validation";
@@ -79,7 +80,7 @@ export async function getMenuQrManagementPageData(menuSiteId: string): Promise<M
   // Keep table queries and mutations behind the existing permission, runtime and lifecycle gates.
   const canManageTables = hasTablePermission
     && isTableManagementRuntimeEnabledForSite(menuSiteId)
-    && accessState.planType === "business_basic"
+    && accessAllowsTierFeature(accessState, "tables")
     && accessState.canUseWriteActions
     && accessState.canEdit
     && Boolean(menuSite.slug)

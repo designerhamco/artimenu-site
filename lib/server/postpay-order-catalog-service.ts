@@ -26,7 +26,7 @@ export async function getPostpayOrderCatalog(
   > & Partial<Pick<PublicMenuTemplateProps, "items">>,
   staffCategoryIds?: Map<string, string | null>,
 ): Promise<PostpayOrderCatalogItem[]> {
-  if (!isPostpayOrderRuntimeEnabledForSite(menuSiteId) || !await hasPaidTableOperationsAccess(menuSiteId)) return [];
+  if (!isPostpayOrderRuntimeEnabledForSite(menuSiteId) || !await hasPaidTableOperationsAccess(menuSiteId, "orders")) return [];
 
   const supabase = createAdminClient();
   const [itemsResult, groupsResult, valuesResult, coursesResult, priceOptionsResult] = await Promise.all([

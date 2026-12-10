@@ -49,15 +49,17 @@ export async function loadMenuOrderSettings(menuId: string) {
   if (error || !data) throw new Error("메뉴판 설정을 불러오지 못했습니다.");
   const access = await getMenuSiteAccessStateForMenuSite({ menuSiteId: menuId });
   const eligible = isPaidTableOperationsEligible(access, data.template_key);
+  const callsAllowed = isPaidTableOperationsEligible(access, data.template_key, "calls");
+  const ordersAllowed = isPaidTableOperationsEligible(access, data.template_key, "orders");
   return {
     site: data,
     settings: readMenuOrderSettings(data.settings),
     callService: getDiningTemplateTier(data.template_key) === "multi" ? "dining" as const : "basic" as const,
     runtime: {
-      calls: eligible && isCallRuntimeEnabledForSite(menuId) && isTableManagementRuntimeEnabledForSite(menuId),
-      orders: eligible && isPostpayOrderRuntimeEnabledForSite(menuId) && isTableManagementRuntimeEnabledForSite(menuId),
+      calls: callsAllowed && isCallRuntimeEnabledForSite(menuId) && isTableManagementRuntimeEnabledForSite(menuId),
+      orders: ordersAllowed && isPostpayOrderRuntimeEnabledForSite(menuId) && isTableManagementRuntimeEnabledForSite(menuId),
       tables: eligible && isTableManagementRuntimeEnabledForSite(menuId),
-      dashboard: eligible && isOrderDashboardRuntimeEnabledForSite(menuId),
+      dashboard: ordersAllowed && isOrderDashboardRuntimeEnabledForSite(menuId),
     },
   };
 }
