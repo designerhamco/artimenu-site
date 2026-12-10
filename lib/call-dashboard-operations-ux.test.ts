@@ -79,6 +79,8 @@ test("주문관리는 현재 주문·주문 이력·설정으로 나누고 호�
     menuId: "menu-1", feature: "calls", settings: true, panel: "items",
     historyAvailable: true, canConfigure: true,
   }));
-  assert.match(calls, /호출 항목 설정/);
+  assert.match(calls, /호출 항목/);
+  assert.match(calls, /지금 호출/);
+  assert.match(calls, /calls\?tab=history/);
   assert.match(calls, /calls\/settings\?tab=items/);
 });
