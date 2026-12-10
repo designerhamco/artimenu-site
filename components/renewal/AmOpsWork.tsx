@@ -6,6 +6,7 @@ import "./ops.css";
 import "./ops-work.css";
 
 import { useEffect, useId, useRef, useSyncExternalStore, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "@/app/components/ui/site-icon";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
@@ -30,8 +31,10 @@ export function useAmMinWidth(px: number) {
 export type AmRoom = { id: string; name: string; emoji?: string; /** Number shown after the name (renewal C: tables in the room). */ count?: number };
 
 /** Room selector (8px rounded rectangles, the add action fixed at the start) with its panel. */
-export function AmRoomTabs({ label, rooms, value, onValueChange, action, includeAll, disabled, busyRoomId, children }: {
+export function AmRoomTabs({ label, rooms, value, onValueChange, action, trailing, includeAll, disabled, busyRoomId, children }: {
   label: string;
+  /** Tools on the right of the room row (e.g. 자세히 / 간단히, OpsSubC 01). */
+  trailing?: ReactNode;
   rooms: readonly AmRoom[];
   value: string;
   onValueChange: (value: string) => void;
@@ -85,6 +88,7 @@ export function AmRoomTabs({ label, rooms, value, onValueChange, action, include
             );
           })}
         </div>
+        {trailing ? <><span className="am-ops-spacer" aria-hidden="true" />{trailing}</> : null}
       </div>
       <div role="tabpanel" id={`${base}-panel`} aria-labelledby={tabs.some(tab => tab.id === value) ? tabId(value) : undefined} className="am-ops-roompanel">
         {children}
@@ -145,8 +149,10 @@ export function AmCheck({ checked, indeterminate = false, onChange, disabled, la
 }
 
 /** Right-hand detail panel beside a list (PC); callers use a dialog below 1280px. */
-export function AmOpsSidePanel({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function AmOpsSidePanel({ title, onClose, children, bare }: { title: string; onClose: () => void; children: ReactNode; bare?: boolean }) {
   const headingId = useId();
+  // bare: the content draws its own head and close button (주문 서랍, OpsSubC 01).
+  if (bare) return <aside className="am-ops-card am-ops-sidepanel" data-bare aria-label={title}><div className="am-ops-sidepanel-body">{children}</div></aside>;
   return (
     <aside className="am-ops-card am-ops-sidepanel" aria-labelledby={headingId}>
       <div className="am-ops-card-head">
@@ -177,4 +183,15 @@ export function AmOpsStageFilter({ label, value, onChange, items }: {
       ))}
     </div>
   );
+}
+
+const noSubscribe = () => () => {};
+/**
+ * Puts a client screen's tools into the shell's one-row work bar (renewal C: title · tabs · … · tools). Renders
+ * nothing until the work bar is found (server render and outside the store-operations shell).
+ */
+export function AmOpsTitlebarTools({ children }: { children: ReactNode }) {
+  const slot = useSyncExternalStore(noSubscribe,
+    () => document.querySelector<HTMLElement>("[data-am-ops-titlebar-slot]"), () => null);
+  return slot ? createPortal(children, slot) : null;
 }
