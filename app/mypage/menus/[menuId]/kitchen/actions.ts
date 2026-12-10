@@ -7,7 +7,15 @@ import { cancelUnpaidOrder, OrderManagementError, refundPaidOrder, updateKitchen
 
 export async function mutateKitchenOrderAction(input: KitchenMutation): Promise<{ error?: string }> {
   try {
-    await updateKitchenOrder(input);
+    // 조리 완료 before every flag is pressed (2026-12-10): the remaining menus of that one order are marked done first,
+    // each through the same checked path, then the order is finished.
+    if (input.action === "finish" && input.orderIds.length === 1 && Array.isArray(input.completeItemIds)) {
+      for (const itemId of input.completeItemIds.slice(0, 50)) {
+        await updateKitchenOrder({ menuSiteId: input.menuSiteId, orderIds: input.orderIds, action: "check", itemId, checked: true });
+      }
+    }
+    await updateKitchenOrder({ menuSiteId: input.menuSiteId, orderIds: input.orderIds, action: input.action,
+      ...(input.action === "check" ? { itemId: input.itemId, checked: input.checked } : {}) });
     revalidatePath(`/mypage/menus/${input.menuSiteId}/kitchen`);
     revalidatePath(`/mypage/menus/${input.menuSiteId}/orders`);
     revalidatePath("/mypage/operations/orders");

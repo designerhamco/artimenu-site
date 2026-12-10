@@ -64,7 +64,8 @@ export const KITCHEN_ACTION_LABELS = { start: "조리중 처리", finish: "조�
 export type KitchenStage = (typeof KITCHEN_STAGES)[number];
 export type KitchenStageAction = Exclude<KitchenAction, "check">;
 export type KitchenMutation = { menuSiteId: string } & (
-  | { orderIds: string[]; action: KitchenStageAction }
+  // completeItemIds (one cooking order): 조리 완료 pressed before every flag — these menus are marked done first.
+  | { orderIds: string[]; action: KitchenStageAction; completeItemIds?: string[] }
   | { orderIds: [string]; action: "check"; itemId: string; checked: boolean }
 );
 
