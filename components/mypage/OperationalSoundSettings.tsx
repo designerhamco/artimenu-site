@@ -1,10 +1,9 @@
 "use client";
 
-import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { useEffect, useId, useRef, useState } from "react";
-import { Volume2 } from "@/app/components/ui/site-icon";
+import { Bell, MessageSquare, Volume2 } from "@/app/components/ui/site-icon";
 import { amButtonClass, AmNotice } from "@/components/renewal";
-import { AmOpsCard, AmOpsSettingRow, AmOpsSummary } from "@/components/renewal/AmOps";
+import { AmOpsCard, AmOpsSummary } from "@/components/renewal/AmOps";
 import MenuEditorActionBar from "@/components/mypage/menu-editor/MenuEditorActionBar";
 import OperationalNotifyGuide from "@/components/mypage/OperationalNotifyGuide";
 import type { DashboardArrivalKind, DashboardBrowserNotificationPermission } from "@/lib/dashboard-arrival-alerts";
@@ -22,9 +21,6 @@ const PERMISSION_TEXT: Record<DashboardBrowserNotificationPermission, [string, "
   granted: ["켜짐", "success"], default: ["아직 안 켬", undefined], denied: ["차단됨", "danger"], unsupported: ["지원 안 함", undefined],
 };
 
-function Toggle({ id, label, checked, disabled, onChange }: { id: string; label?: string; checked: boolean; disabled: boolean; onChange: (value: boolean) => void }) {
-  return <SwitchPrimitive.Root id={id} aria-label={label} checked={checked} onCheckedChange={onChange} disabled={disabled} className="am-switch"><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>;
-}
 
 /**
  * 알림 · 소리 (이 기기), store-operations renewal C (OpsSubC5 15-3): what this device receives (새 주문 / 호출),
@@ -95,55 +91,60 @@ export default function OperationalSoundSettings({ menuSiteId, kinds, saveMode =
     <ActionFeedbackToast message={feedback?.message} tone={feedback?.tone} eventKey={feedback} />
     <OperationalNotifyGuide open={guide} onOpenChange={setGuide} />
     <div className="am-ops-settings-cards">
-      <AmOpsCard title="이 기기에서 받을 것" meta={<span className="am-ops-tag">이 브라우저에만 저장</span>} tools={saveMode === "inline" ? saveButton(true) : undefined} flush>
-        {kinds.map(kind => <AmOpsSettingRow key={kind} htmlFor={`${id}-${kind}-receive`} label={RECEIVE[kind]}
-          description={`켜면 ${NOUN[kind]} 화면을 열어 둔 동안 소리와 알림을 받아요`}>
-          <Toggle id={`${id}-${kind}-receive`} checked={draft[kind]?.receiveEnabled ?? false} disabled={locked} onChange={receiveEnabled => change(kind, { receiveEnabled })} />
-        </AmOpsSettingRow>)}
-        <p className="am-ops-srow-note am-ops-muted">
+      {/* OpsSubC5 15-3: check cards for what this device receives, one line per sound, volume chips beside 소리 테스트. */}
+      <AmOpsCard title="이 기기에서 받을 것" meta={<span className="am-ops-muted am-ops-nt-meta">이 브라우저에만 저장</span>} tools={saveMode === "inline" ? saveButton(true) : undefined}>
+        <div className="am-ops-nt-rcv">
+          {kinds.map(kind => <label key={kind} data-on={draft[kind]?.receiveEnabled ? "" : undefined}>
+            <input id={`${id}-${kind}-receive`} type="checkbox" checked={draft[kind]?.receiveEnabled ?? false} disabled={locked} onChange={event => change(kind, { receiveEnabled: event.target.checked })} />
+            <span>{RECEIVE[kind]}<small>소리 · 알림</small></span>
+          </label>)}
+        </div>
+        <p className="am-ops-nt-tip"><MessageSquare aria-hidden="true" /><span>
           받지 않아도 새 {kinds.map(kind => NOUN[kind]).join(" · ")}은 화면에 항상 표시합니다.
           {kinds.length > 1 ? " 기기마다 따로 정해요. 주방 태블릿은 ‘새 주문’만, 홀 휴대폰은 ‘호출’만 켜 두는 식으로요." : ""}
-        </p>
+        </span></p>
       </AmOpsCard>
 
-      <AmOpsCard title="소리" flush>
+      <AmOpsCard title="소리">
         {kinds.map(kind => {
           const preference = draft[kind] ?? DEFAULT_OPERATIONAL_SOUND;
-          return <AmOpsSettingRow key={kind} htmlFor={`${id}-${kind}-tone`} label={NOUN[kind]} description={`새 ${NOUN[kind]}이 들어오면 울려요`}>
-            <span className="am-ops-actions">
-              <Toggle id={`${id}-${kind}-sound`} label={`${NOUN[kind]} 소리 사용`} checked={preference.enabled} disabled={locked} onChange={enabled => change(kind, { enabled })} />
-              <select id={`${id}-${kind}-tone`} className="am-select" value={preference.tone} disabled={locked || !preference.enabled} onChange={event => change(kind, { tone: event.target.value as OperationalSoundPreference["tone"] })}>
-                {TONES.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
-              </select>
-              <button type="button" className={amButtonClass({ variant: "outline", size: "sm" })} disabled={!ready || !preference.enabled} onClick={() => preview(preference)}><Volume2 aria-hidden="true" />미리 듣기</button>
-            </span>
-          </AmOpsSettingRow>;
+          return <div key={kind} className="am-ops-nt-snd">
+            <label htmlFor={`${id}-${kind}-tone`}>{NOUN[kind]}</label>
+            <select id={`${id}-${kind}-tone`} className="am-select" aria-label={`${NOUN[kind]} 소리`} value={preference.enabled ? preference.tone : "off"} disabled={locked}
+              onChange={event => change(kind, event.target.value === "off" ? { enabled: false } : { enabled: true, tone: event.target.value as OperationalSoundPreference["tone"] })}>
+              {TONES.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
+              <option value="off">소리 끔</option>
+            </select>
+            <button type="button" className={amButtonClass({ variant: "outline", size: "sm" })} disabled={!ready || !preference.enabled} onClick={() => preview(preference)}><Volume2 aria-hidden="true" />미리 듣기</button>
+          </div>;
         })}
-        <AmOpsSettingRow label={<span id={`${id}-volume`}>음량</span>} description="0이면 소리가 나지 않아요">
-          <div className="am-segment" role="group" aria-labelledby={`${id}-volume`}>
+        <div className="am-ops-nt-row">
+          <b id={`${id}-volume`}>음량</b>
+          <div className="am-ops-chips" role="group" aria-labelledby={`${id}-volume`}>
             {VOLUMES.map(volume => <button key={volume} type="button" aria-pressed={first.volume === volume} disabled={locked} onClick={() => changeAll({ volume })}>{volume}</button>)}
           </div>
-        </AmOpsSettingRow>
-        <AmOpsSettingRow label={<span id={`${id}-repeat`}>반복</span>} description="한 번 알릴 때 울리는 횟수예요">
-          <div className="am-segment" role="group" aria-labelledby={`${id}-repeat`}>
+          <button type="button" className={amButtonClass({ variant: "primary", size: "sm" })} disabled={!ready} onClick={() => preview(first)}><Volume2 aria-hidden="true" />소리 테스트</button>
+        </div>
+        <div className="am-ops-nt-row">
+          <b id={`${id}-repeat`}>반복<small>한 번 알릴 때 울리는 횟수</small></b>
+          <div className="am-ops-chips" role="group" aria-labelledby={`${id}-repeat`}>
             {REPEATS.map(count => <button key={count} type="button" aria-pressed={first.repeat === count} disabled={locked} onClick={() => changeAll({ repeat: count })}>{count}번</button>)}
           </div>
-        </AmOpsSettingRow>
-        <AmOpsSettingRow label="소리 테스트" description="컴퓨터 음량 안에서의 크기예요. 작게 들리면 컴퓨터(윈도우 · 맥) 음량과 음소거도 확인해 주세요.">
-          <button type="button" className={amButtonClass({ variant: "outline", size: "sm" })} disabled={!ready} onClick={() => preview(first)}><Volume2 aria-hidden="true" />소리 테스트</button>
-        </AmOpsSettingRow>
+        </div>
+        <p className="am-ops-nt-tip"><Volume2 aria-hidden="true" /><span>컴퓨터 음량 안에서의 크기예요. 작게 들리면 컴퓨터(윈도우 · 맥) 음량과 음소거도 확인해 주세요. 0이면 소리가 나지 않아요.</span></p>
       </AmOpsCard>
 
-      <AmOpsCard title="다른 창을 볼 때 알림" meta={ready ? <span className="am-ops-chip" data-tone={permissionTone}>{permissionText}</span> : null} flush>
-        <AmOpsSettingRow label="화면 오른쪽 아래 알림" description={`${kinds.map(kind => NOUN[kind]).join(" · ")} 화면이 뒤에 있어도 새 ${kinds.map(kind => NOUN[kind]).join(" · ")}을 알려요`}>
-          {permission === "default" ? <button type="button" className={amButtonClass({ variant: "primary", size: "sm" })} disabled={!ready || asking} onClick={askPermission}>{asking ? "확인 중…" : "알림 켜기"}</button>
-            : permission === "denied" ? <button type="button" className={amButtonClass({ variant: "outline", size: "sm" })} onClick={() => setGuide(true)}>켜는 방법 보기</button>
-            : <span className="am-ops-muted">{permissionText}</span>}
-        </AmOpsSettingRow>
-        {permission === "denied" ? <div className="am-ops-srow-note"><AmNotice tone="error" role="status">이 브라우저에서 알림이 차단돼 있어요. 화면을 보고 있을 때의 소리와 숫자는 그대로 나오고, 다른 창을 볼 때만 못 받아요.</AmNotice></div>
-          : permission === "unsupported" && ready ? <div className="am-ops-srow-note"><AmNotice tone="info" role="status">이 브라우저는 다른 창 알림을 지원하지 않아요. 화면을 보고 있을 때의 소리와 숫자는 그대로 나와요.</AmNotice></div>
-          : permission === "default" ? <p className="am-ops-srow-note am-ops-muted">‘알림 켜기’를 누르면 브라우저가 한 번 물어봐요. ‘허용’을 눌러 주세요.</p> : null}
-        {kinds.every(kind => !saved[kind]?.receiveEnabled) && permission === "granted" ? <p className="am-ops-srow-note am-ops-muted">위에서 받을 것을 켜야 알림이 와요.</p> : null}
+      <AmOpsCard title="다른 창을 볼 때 알림" meta={ready ? <span className="am-ops-nt-state" data-tone={permissionTone}>{permissionText}</span> : null}>
+        <div className="am-ops-nt-row" data-first="">
+          <b>화면 오른쪽 아래 알림<small>{`${kinds.map(kind => NOUN[kind]).join(" · ")} 화면이 뒤에 있어도 새 ${kinds.map(kind => NOUN[kind]).join(" · ")}을 알려요`}</small></b>
+          {permission === "default" ? <button type="button" className={amButtonClass({ variant: "primary", size: "sm" })} disabled={!ready || asking} onClick={askPermission}>{asking ? "확인 중…" : "알림 켜기"}</button> : null}
+        </div>
+        {permission === "denied" ? <div className="am-ops-nt-blocked" role="status"><Bell aria-hidden="true" />
+            <span>이 브라우저에서 알림이 차단돼 있어요. 화면을 보고 있을 때의 소리와 숫자는 그대로 나오고, 다른 창을 볼 때만 못 받아요.</span>
+            <button type="button" onClick={() => setGuide(true)}>켜는 방법 보기</button></div>
+          : permission === "unsupported" && ready ? <AmNotice tone="info" role="status">이 브라우저는 다른 창 알림을 지원하지 않아요. 화면을 보고 있을 때의 소리와 숫자는 그대로 나와요.</AmNotice>
+          : permission === "default" ? <p className="am-ops-nt-tip"><span>‘알림 켜기’를 누르면 브라우저가 한 번 물어봐요. ‘허용’을 눌러 주세요.</span></p> : null}
+        {kinds.every(kind => !saved[kind]?.receiveEnabled) && permission === "granted" ? <p className="am-ops-nt-tip"><span>위에서 받을 것을 켜야 알림이 와요.</span></p> : null}
       </AmOpsCard>
     </div>
     <AmOpsSummary title="지금 이 기기" rows={[
