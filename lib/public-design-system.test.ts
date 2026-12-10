@@ -118,7 +118,9 @@ test("만들기 템플릿 썸네일은 공통 갤러리 외곽선만 사용한�
 
 test("주요 공개 페이지는 표준 페이지 타이틀을 사용한다", () => {
   assert.match(faqSource, /<AmSupportTop\b/);
-  for (const source of [termsSource, privacySource, pricingSource, customSource]) {
+  // 요금 안내는 리뉴얼 부품(AmPricing, 2026-12-10 시안)이 제목을 그린다.
+  assert.match(pricingSource, /<AmPricing\b/);
+  for (const source of [termsSource, privacySource, customSource]) {
     assert.match(source, /SitePageHeader|(?:site|type)-page-title/);
   }
 
