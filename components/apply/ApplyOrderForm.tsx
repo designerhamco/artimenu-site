@@ -2185,7 +2185,7 @@ export default function ApplyOrderForm({
             <AmApplyPicked
               image={renewalDesign.image}
               name={renewalDesign.name}
-              meta={`${serviceLabel} · ${kindLabel} · ${renewalDesign.structureLabel}`}
+              meta={kindLabel === renewalDesign.structureLabel ? `${serviceLabel} · ${kindLabel}` : `${serviceLabel} · ${kindLabel} · ${renewalDesign.structureLabel}`}
             />
             {isMenuService ? <AmApplyStep number={1} title="이용 범위" titleId="apply-step-tier" note="언제든 바꿀 수 있어요">
               <AmApplyTiers
