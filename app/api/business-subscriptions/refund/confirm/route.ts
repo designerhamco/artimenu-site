@@ -1,3 +1,5 @@
+import { STEP_UP_REQUIRED_CODE, STEP_UP_REQUIRED_MESSAGE } from "@/lib/account-step-up";
+import { hasRecentStepUp } from "@/lib/server/account-step-up";
 import { NextResponse } from "next/server";
 
 import { confirmYearlyRefund, YearlyRefundError } from "@/lib/server/yearly-refund-service";
@@ -53,6 +55,11 @@ export async function POST(request: Request) {
 
   if (!user) {
     return jsonError("UNAUTHORIZED", "로그인이 필요합니다.", 401);
+  }
+
+  // 보안 3단계 (2026-12-10): 환불은 10분 안에 본인 확인을 마친 세션만.
+  if (!(await hasRecentStepUp(supabase))) {
+    return jsonError(STEP_UP_REQUIRED_CODE, STEP_UP_REQUIRED_MESSAGE, 403);
   }
 
   let body: unknown;

@@ -1,4 +1,6 @@
 import "server-only";
+import { STEP_UP_REQUIRED_MESSAGE } from "@/lib/account-step-up";
+import { hasRecentStepUp } from "./account-step-up";
 import type { AlimtalkWalletInput } from "@/lib/alimtalk-wallet";
 import { ALIMTALK_BILLING_TERMS_VERSION } from "@/lib/alimtalk-billing-policy";
 import { normalizeOrderManagementId } from "@/lib/order-management";
@@ -27,6 +29,8 @@ export async function handleAccountAlimtalkRefund(input:Extract<AlimtalkWalletIn
   return handleRefundForActor(null,user.id,input);
 }
 async function handleRefundForActor(menuId:string|null,actorId:string,input:Extract<AlimtalkWalletInput,{intent:"refund-request"|"refund-cancel"}>) {
+  // 보안 3단계 (2026-12-10): 환불 신청은 10분 안에 본인 확인을 마친 세션만.
+  if (input.intent === "refund-request" && !(await hasRecentStepUp())) throw new AlimtalkRefundError(STEP_UP_REQUIRED_MESSAGE);
   const id = normalizeOrderManagementId(input.requestId), db = createAdminClient();
   if (input.intent === "refund-request") {
     if (input.termsVersion !== ALIMTALK_BILLING_TERMS_VERSION || !Number.isSafeInteger(input.amount) || input.amount<=0 || input.amount>1_000_000_000) throw new AlimtalkRefundError("환불 금액과 충전·환불 안내를 다시 확인해 주세요.");

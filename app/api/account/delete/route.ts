@@ -3,6 +3,8 @@ import { ACCOUNT_AVATAR_BUCKET, getAccountAvatarPath } from "@/lib/account-profi
 
 import { isDeletedAccountStatus } from "@/lib/account-status";
 import { buildAccountDeletionRequestedEmail } from "@/lib/notification-email-templates";
+import { STEP_UP_REQUIRED_CODE, STEP_UP_REQUIRED_MESSAGE } from "@/lib/account-step-up";
+import { hasRecentStepUp } from "@/lib/server/account-step-up";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -167,6 +169,10 @@ export async function POST(request: NextRequest) {
 
   if (confirmationText !== "회원탈퇴" || !acceptedPolicy) {
     return jsonResponse({ ok: false, message: "회원탈퇴 안내 확인과 확인 문구 입력이 필요합니다." }, 400);
+  }
+
+  if (!(await hasRecentStepUp(supabase))) {
+    return jsonResponse({ ok: false, code: STEP_UP_REQUIRED_CODE, message: STEP_UP_REQUIRED_MESSAGE }, 403);
   }
 
   const nowIso = new Date().toISOString();

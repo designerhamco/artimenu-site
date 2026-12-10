@@ -81,6 +81,7 @@ function getResultNotice(value: string | string[] | undefined) {
   if (result === "invalid-permissions") return { tone: "error", message: "변경할 수 없는 직원 권한이 포함되어 있습니다." } as const;
   if (result === "menu-unavailable") return { tone: "error", message: "보관된 메뉴판의 초대는 다시 보낼 수 없습니다." } as const;
   if (result === "access-denied") return { tone: "error", message: "이 초대를 관리할 사장 권한이 없습니다." } as const;
+  if (result === "step-up-required") return { tone: "error", message: "본인 확인이 필요해요. 다시 눌러 본인 확인을 마쳐 주세요." } as const;
   if (result === "auth-required") return { tone: "error", message: "로그인 정보를 다시 확인해 주세요." } as const;
   if (result === "operation-failed" || result === "unexpected") return { tone: "error", message: "초대 작업을 완료하지 못했습니다. 잠시 후 다시 시도해 주세요." } as const;
   return null;
@@ -289,6 +290,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
                         subject={`${staffName} · ${menuName}`}
                         confirmLabel="접근 회수"
                         action={revokeStaffMembershipAction}
+                        stepUpPurpose="직원 접근 회수"
                         fields={{ membershipId: membership.id }}
                       >
                         <AmPoints>

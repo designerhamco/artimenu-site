@@ -8,6 +8,7 @@ import { useState, type FormEvent } from "react";
 
 import { AmNotice, AmTextarea, amButtonClass } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
+import { useStepUp } from "@/components/renewal/AmStepUp";
 import { AmKv, AmPill, AmPoints, AmSummary } from "@/components/renewal/account";
 
 export type SubscriptionManagementModalProps = {
@@ -144,6 +145,7 @@ export default function SubscriptionManagementModal({
 }: SubscriptionManagementModalProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(defaultOpen);
+  const stepUp = useStepUp();
   const [tierDialogOpen, setTierDialogOpen] = useState(Boolean(tierChange?.autoOpen));
   const [tierDialogKey, setTierDialogKey] = useState(0);
   const [isConfirmingCancel, setIsConfirmingCancel] = useState(false);
@@ -249,6 +251,8 @@ export default function SubscriptionManagementModal({
     );
 
     if (!ok) return;
+    // 보안 3단계 (2026-12-10): 환불 전 본인 확인. 서버도 같은 확인을 다시 본다.
+    if (!(await stepUp.ensure("구독 환불"))) return;
 
     setRefundConfirmState({ status: "processing", message: null, finalRefundAmount: null });
     setError(null);
@@ -360,6 +364,7 @@ export default function SubscriptionManagementModal({
 
   return (
     <>
+      {stepUp.dialog}
       <button type="button" onClick={openModal} className={amButtonClass({ size: "sm" })} aria-haspopup="dialog">
         구독 관리
       </button>

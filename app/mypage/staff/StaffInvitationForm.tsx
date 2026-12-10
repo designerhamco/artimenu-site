@@ -4,6 +4,7 @@ import { useActionState, useId, useState } from "react";
 
 import { Plus } from "@/app/components/ui/site-icon";
 import { AmInput, AmNotice, amButtonClass } from "@/components/renewal";
+import { useStepUp } from "@/components/renewal/AmStepUp";
 import AmDialog from "@/components/renewal/AmDialog";
 import { AmOption } from "@/components/renewal/account";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
@@ -44,6 +45,7 @@ export default function StaffInvitationForm({
     initialStaffInvitationActionState,
   );
   const [open, setOpen] = useState(false);
+  const stepUp = useStepUp();
   const [selectedRole, setSelectedRole] = useState<MenuSiteMemberRole>("editor");
   const unavailable = !enabled || menuSites.length === 0;
 
@@ -57,9 +59,10 @@ export default function StaffInvitationForm({
   return (
     <span className="am am-inline-scope">
       <ActionFeedbackToast message={state.message} tone={state.status === "success" ? "success" : "error"} eventKey={state} />
-      <button type="button" className={amButtonClass({ variant: "primary" })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <button type="button" className={amButtonClass({ variant: "primary" })} aria-haspopup="dialog" onClick={async () => { if (await stepUp.ensure("직원 초대")) setOpen(true); }}>
         <Plus aria-hidden="true" />직원 초대
       </button>
+      {stepUp.dialog}
 
       <AmDialog
         open={open}
