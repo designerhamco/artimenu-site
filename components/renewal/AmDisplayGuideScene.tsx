@@ -7,6 +7,8 @@ import "./display-scene.css";
  * 이용가이드 디스플레이 GUIDE 01 장면 (2026-12-07, user-approved draft): how a store screen shows the menu.
  * Both screens open on a TV on a stand that turns into a ceiling-hung one (2026-12-10, user: "받침대 있는 모니터에서
  * 천장형으로 바뀌는 모습이 맨 처음에"); from then on the TV (front and back) stays ceiling-hung, as store screens are.
+ * After the menu shows, both screens turn off 화면 보호기 · 절전 in the settings, then zoom out to three ceiling TVs, each
+ * opened on its own page with `?page=n` (2026-12-10, the guide text's last two steps).
  * 스마트 TV: power on → 홈 화면의 '인터넷' 앱 → type the menu address with the remote → the menu.
  * 일반 모니터: a TV stick goes into HDMI 1 at the back (USB power) → TV 홈 → 앱 스토어 → install a browser app → open
  * it → type the address → the menu. Drawn as a generic TV, not any product's screen; the remote button being pressed
@@ -17,10 +19,12 @@ export type DisplayGuideScreen = "tv" | "monitor";
 const MENU_SHOT = "/guides/display/menu.jpg";
 const ADDRESS = "artimenu.com/menu/summer-blue";
 const MOUNT_CAPTION = "매장에서는 보통 TV를 천장에 달아요";
+const PAGES = [1, 2, 3] as const;
+const MULTI_CAPTION = "TV가 여러 대면 주소 끝에 ?page=2처럼 붙여 TV마다 다른 페이지를 열어요";
 const KEY_ROWS = ["1234567890", "qwertyuiop", "asdfghjkl/-."] as const;
 const LABELS: Record<DisplayGuideScreen, string> = {
-  tv: "받침대에 놓인 TV가 천장에 매단 TV로 바뀐 뒤, 스마트 TV를 켜고 리모컨으로 홈 화면의 인터넷 앱을 연 뒤 메뉴판 주소를 입력해 메뉴판을 TV에 띄우는 장면",
-  monitor: "받침대에 놓인 모니터가 천장에 매단 모니터로 바뀐 뒤, 모니터 뒤 HDMI 단자에 TV 스틱을 꽂고 USB 전원을 연결한 뒤, 앱 스토어에서 브라우저 앱을 설치하고 메뉴판 주소를 입력해 모니터에 띄우는 장면",
+  tv: "받침대에 놓인 TV가 천장에 매단 TV로 바뀐 뒤, 스마트 TV를 켜고 리모컨으로 홈 화면의 인터넷 앱을 연 뒤 메뉴판 주소를 입력해 메뉴판을 TV에 띄우고, 설정에서 화면 보호기와 절전을 끈 뒤, TV 세 대에 주소 끝 ?page=2처럼 페이지 번호를 붙여 TV마다 다른 페이지를 띄우는 장면",
+  monitor: "받침대에 놓인 모니터가 천장에 매단 모니터로 바뀐 뒤, 모니터 뒤 HDMI 단자에 TV 스틱을 꽂고 USB 전원을 연결한 뒤, 앱 스토어에서 브라우저 앱을 설치하고 메뉴판 주소를 입력해 모니터에 띄우고, TV 스틱 설정에서 화면 보호기와 절전을 끈 뒤, 모니터 세 대에 주소 끝 ?page=2처럼 페이지 번호를 붙여 모니터마다 다른 페이지를 띄우는 장면",
 };
 
 const GLOBE = (color: string, size: number) => (
@@ -65,7 +69,9 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
     const q = <T extends Element = HTMLElement>(name: string) => stage.querySelector<T>(`[data-ds="${name}"]`)!;
     const on = (el: Element, value: boolean, attr = "data-on") => (value ? el.setAttribute(attr, "") : el.removeAttribute(attr));
     const back = q("back"), front = q("front"), led = q("led"), fade = q("fade"), ripple = q("ripple");
-    const home = q("home"), store = q("store"), browser = q("browser");
+    const home = q("home"), store = q("store"), browser = q("browser"), settings = q("settings"), multi = q("multi");
+    const setRows = [q("set-1"), q("set-2")];
+    const screens = [...stage.querySelectorAll<HTMLElement>('[data-ds="mtv"]')];
     const stick = q<SVGGElement>("stick"), cable = q<SVGPathElement>("cable"), plug = q<SVGGElement>("plug");
     const caption = q("caption"), captionNumber = q("caption-n"), captionText = q("caption-t");
     const query = q("query"), queryHint = q("query-hint"), results = q("results"), app = q("app"), installBar = q("install-bar"), installText = q("install-text");
@@ -88,7 +94,7 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
       on(remote[key], true, "data-hit"); await wait(160); on(remote[key], false, "data-hit"); await wait(120);
     };
     const focusTile = (index: number) => tiles.forEach((tile, i) => on(tile, i === index, "data-focus"));
-    const show = (el: HTMLElement | null) => [home, store, browser].forEach(s => on(s, s === el));
+    const show = (el: HTMLElement | null) => [home, store, browser, settings].forEach(s => on(s, s === el));
     const stickAt = (share: number) => stick.setAttribute("transform", `translate(0 ${260 * (1 - share)})`);
 
     const mount = (place: "stand" | "ceiling") => front.setAttribute("data-mount", place);
@@ -103,6 +109,8 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
       installBar.style.width = "0"; installText.textContent = "설치";
       addressText.textContent = "주소를 입력하세요"; on(address, false, "data-typed"); on(address, false, "data-focus");
       on(keyboard, false); on(menu, false); load.style.width = "0";
+      setRows.forEach(row => { on(row, false, "data-focus"); on(row, false, "data-off"); });
+      on(multi, false, "data-on"); screens.forEach(tvEl => on(tvEl, false));
       captionNumber.textContent = ""; captionText.textContent = MOUNT_CAPTION;
       void stage.offsetWidth;
       if (!skipping()) stage.removeAttribute("data-instant");
@@ -111,9 +119,9 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
     const showResult = () => {
       reset();
       stage.setAttribute("data-instant", "");
-      on(back, false, "data-on"); on(front, true, "data-on"); mount("ceiling"); on(led, true);
-      show(browser); on(address, true, "data-typed"); addressText.textContent = ADDRESS; on(menu, true);
-      captionNumber.textContent = tv ? "4" : "5"; captionText.textContent = tv ? "메뉴판이 TV에 나와요" : "메뉴판이 모니터에 나와요";
+      on(back, false, "data-on"); on(front, false, "data-on"); mount("ceiling"); on(led, true);
+      on(multi, true, "data-on"); screens.forEach(tvEl => on(tvEl, true));
+      captionNumber.textContent = tv ? "6" : "7"; captionText.textContent = MULTI_CAPTION;
     };
 
     const typeAddress = async (n: number) => {
@@ -133,8 +141,30 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
       await tickFor(800, t => { load.style.width = `${ease(t) * 100}%`; });
       on(menu, true); load.style.width = "0";
       await setCaption(n + 1, tv ? "메뉴판이 TV에 나와요" : "메뉴판이 모니터에 나와요");
-      await wait(2800);
+      await wait(2200);
+      await turnOffSleep(n + 2);
+      await showMany(n + 3);
       on(fade, true); await wait(450);
+    };
+    /** 설정 › 화면: 화면 보호기 and 절전 (자동 꺼짐) switched off, then back to the menu. */
+    const turnOffSleep = async (n: number) => {
+      await setCaption(n, tv ? "TV 설정에서 화면 보호기와 절전을 꺼요" : "TV 스틱 설정에서 화면 보호기와 절전을 꺼요");
+      show(settings); await wait(700);
+      for (const [i, row] of setRows.entries()) {
+        if (i > 0) { await press("down"); on(setRows[i - 1], false, "data-focus"); }
+        on(row, true, "data-focus"); await wait(450);
+        await press("ok"); on(row, true, "data-off"); await wait(650);
+      }
+      on(setRows[1], false, "data-focus"); await wait(500);
+      show(browser); await wait(1100);
+    };
+    /** TV가 여러 대: zoom out to three ceiling TVs, each opened on its own page. */
+    const showMany = async (n: number) => {
+      await setCaption(n, MULTI_CAPTION);
+      on(front, true, "data-away"); await wait(400);
+      on(front, false, "data-on"); on(front, false, "data-away"); on(multi, true, "data-on");
+      for (const tvEl of screens) { await wait(500); on(tvEl, true); }
+      await wait(3600);
     };
     const openFourthTile = async () => {
       for (let i = 1; i <= 3; i += 1) { await press("right"); focusTile(i); await wait(260); }
@@ -300,6 +330,12 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
                 <div className="am-ds-krow"><div className="am-ds-k" data-wide="">.com</div><div className="am-ds-k" data-space="">space</div><div className="am-ds-k" data-wide="" data-ds="enter">완료</div></div>
               </div>
             </div>
+
+            <div className="am-ds-scr am-ds-set" data-ds="settings">
+              <div className="am-ds-set-head">설정 <span>›</span> 화면</div>
+              <div className="am-ds-set-row" data-ds="set-1"><span>화면 보호기</span><i className="am-ds-sw" /></div>
+              <div className="am-ds-set-row" data-ds="set-2"><span>절전 (자동 꺼짐)</span><i className="am-ds-sw" /></div>
+            </div>
           </div>
         </div>
         <div className="am-ds-remote">
@@ -308,6 +344,21 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
           <div className="am-ds-ok" data-ds="r-ok" />
           {[170, 196, 222].map(top => <div key={top} className="am-ds-rb" style={{ top }} />)}
         </div>
+      </div>
+
+      {/* 3. TV가 여러 대: three ceiling TVs, each on its own page */}
+      <div className="am-ds-layer am-ds-multi" data-ds="multi">
+        <div className="am-ds-mceil" />
+        {PAGES.map(page => (
+          <div key={page} className="am-ds-mtv" data-ds="mtv">
+            <i className="am-ds-mrod" data-side="left" /><i className="am-ds-mrod" data-side="right" />
+            <div className="am-ds-mbezel">
+              {/* eslint-disable-next-line @next/next/no-img-element -- fixed local guide capture shown by the timeline */}
+              <img src={`/guides/display/full-${page}.jpg`} alt="" loading="lazy" decoding="async" />
+            </div>
+            <div className="am-ds-mpill">…/summer-blue{page > 1 ? <b>?page={page}</b> : null}</div>
+          </div>
+        ))}
       </div>
 
       <div className="am-ds-cap" data-ds="caption"><b data-ds="caption-n" /><span data-ds="caption-t">{MOUNT_CAPTION}</span></div>
