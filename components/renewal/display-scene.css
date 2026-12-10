@@ -28,7 +28,7 @@
    come down and the screen lifts a little; afterwards the TV stays hung. */
 .am .am-ds-front[data-away] { opacity: 0; transform: scale(.96); }
 .am .am-ds-mon { transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
-.am .am-ds-front[data-mount="ceiling"] .am-ds-mon { transform: translateY(60px) scale(.88); }
+.am .am-ds-front[data-mount="ceiling"] .am-ds-mon { transform: translateY(116px) scale(.88); }
 .am .am-ds-neck, .am .am-ds-foot, .am .am-ds-shadow { transition: opacity .45s, transform .6s cubic-bezier(.4, 0, .2, 1); }
 .am .am-ds-front[data-mount="ceiling"] :is(.am-ds-neck, .am-ds-foot, .am-ds-shadow) { opacity: 0; transform: translateY(70px); }
 .am .am-ds-ceil { position: absolute; top: 0; right: 0; left: 0; height: 22px; border-bottom: 2px solid #c9ccd3; background: #dfe2e7; opacity: 0; transform: translateY(-24px); transition: opacity .5s .2s, transform .6s .2s cubic-bezier(.4, 0, .2, 1); }
@@ -117,3 +117,29 @@
 .am .am-ds-cap b { display: grid; place-items: center; width: 34px; height: 34px; background: #000; color: #fff; font-size: 18px; }
 .am .am-ds-cap[data-swap] { opacity: 0; transform: translateY(-8px); }
 .am .am-ds-ripple { width: 60px; height: 60px; margin: -30px 0 0 -30px; border-width: 3px; }
+
+/* 설정 › 화면 (화면 보호기 · 절전 끄기) */
+.am .am-ds-set { padding: 48px 70px; background: #151924; color: #fff; }
+.am .am-ds-set-head { margin-bottom: 34px; color: #e8eaf0; font-size: 30px; font-weight: 700; }
+.am .am-ds-set-head span { color: #7d8494; }
+.am .am-ds-set-row { display: flex; align-items: center; justify-content: space-between; height: 92px; margin-bottom: 14px; padding: 0 30px; border-radius: 14px; background: #20263a; font-size: 26px; font-weight: 600; transition: box-shadow .2s, transform .2s; }
+.am .am-ds-set-row[data-focus] { box-shadow: 0 0 0 4px #fff; transform: scale(1.02); }
+.am .am-ds-sw { position: relative; width: 74px; height: 40px; border-radius: 20px; background: #36d17a; transition: background .25s; }
+.am .am-ds-sw::after { content: ""; position: absolute; top: 5px; left: 39px; width: 30px; height: 30px; border-radius: 50%; background: #fff; transition: left .25s; }
+.am .am-ds-set-row[data-off] .am-ds-sw { background: #4a5063; }
+.am .am-ds-set-row[data-off] .am-ds-sw::after { left: 5px; }
+
+/* TV가 여러 대: three ceiling TVs, each on its own page (?page=n) */
+.am .am-ds-mceil { position: absolute; top: 0; right: 0; left: 0; height: 22px; border-bottom: 2px solid #c9ccd3; background: #dfe2e7; }
+.am .am-ds-mtv { position: absolute; top: 290px; width: 400px; opacity: 0; transform: translateY(-24px); transition: opacity .45s, transform .6s cubic-bezier(.4, 0, .2, 1); }
+.am .am-ds-mtv:nth-of-type(2) { left: 80px; }
+.am .am-ds-mtv:nth-of-type(3) { left: 520px; }
+.am .am-ds-mtv:nth-of-type(4) { left: 960px; }
+.am .am-ds-mtv[data-on] { opacity: 1; transform: none; }
+.am .am-ds-mrod { position: absolute; bottom: 100%; width: 10px; height: 290px; background: linear-gradient(90deg, #2a2c31, #4a4d55, #2a2c31); }
+.am .am-ds-mrod[data-side="left"] { left: 90px; }
+.am .am-ds-mrod[data-side="right"] { right: 90px; }
+.am .am-ds-mbezel { padding: 8px; border-radius: 6px; background: #202226; box-shadow: 0 18px 36px rgb(0 0 0 / 18%); }
+.am .am-ds-mbezel img { display: block; width: 384px; height: 240px; object-fit: cover; }
+.am .am-ds-mpill { width: fit-content; margin: 22px auto 0; padding: 10px 18px; border: 1px solid #e2e2e2; border-radius: 10px; background: #fff; color: #333; font-size: 18px; font-weight: 600; white-space: nowrap; }
+.am .am-ds-mpill b { color: #ff4600; font-weight: 700; }
