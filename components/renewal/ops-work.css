@@ -386,3 +386,25 @@
 .am .am-ops-otable-todo .am-btn.am-ops-btn-accent, .am .am-ops-btn-accent { border-color: #ff4600; background: #ff4600; color: #fff; }
 .am-ops-otable-note { font-size: 13px; font-weight: var(--ds-fw-bold); color: #6b6b6b; white-space: nowrap; }
 .am-ops-olist > .am-ops-selbar { margin: 12px 14px 14px; }
+
+/* 주문 이력 (OpsSubC 02-2): filters as one quiet row on the gray screen, a white table panel, one state chip per order. */
+.am-ops-titlebar-note { font-size: 14px; font-weight: var(--ds-fw-bold); color: #6b6b6b; white-space: nowrap; }
+.am-ops-page > .am-ops-card:has(> form[aria-label="주문 이력 조회 조건"]) { background: transparent; box-shadow: none; border: 0; }
+.am-ops-page form[aria-label="주문 이력 조회 조건"] .am-ops-hfilter { padding: 0 0 4px; align-items: flex-end; }
+.am-ops-page form[aria-label="주문 이력 조회 조건"] .am-ops-hfield { color: #6b6b6b; }
+.am-ops-page form[aria-label="주문 이력 조회 조건"] :is(.am-select, .am-input) { height: 40px; border-radius: 10px; border-color: #dcdcdc; background-color: #fff; font-size: 14px; font-weight: var(--ds-fw-bold); }
+.am-ops-page form[aria-label="주문 이력 조회 조건"] .am-btn { height: 40px; border-radius: 10px; }
+.am-ops-hpanel { overflow: hidden; border-radius: 14px; background: #fff; }
+.am-ops-otable[data-history] td { padding: 14px; }
+.am-ops-otable-muted { color: #6b6b6b; }
+.am-ops-otable[data-history] .am-ops-otable-point > b { font-size: 15px; }
+.am-ops-otable[data-history] .am-ops-otable-point > small { font-size: 13px; color: #6b6b6b; font-variant-numeric: tabular-nums; }
+.am-ops-hstate { display: inline-flex; align-items: center; gap: 2px; height: 26px; padding: 0 6px 0 10px; border: 0; border-radius: 999px; background: #e2f4e9; color: #0a7a40; font: inherit; font-size: 12px; font-weight: var(--ds-fw-heavy); white-space: nowrap; cursor: pointer; }
+.am-ops-hstate > svg { width: 14px; height: 14px; }
+.am-ops-hstate[data-tone="open"] { background: #e6ecfb; color: #1e48b5; }
+.am-ops-hstate[data-tone="cancel"] { background: #ebebeb; color: #444; }
+.am-ops-hstate[data-tone="refund"] { background: #fdeeee; color: #c81e1e; }
+.am-ops-hstate:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.am-ops-otable[data-history] .am-ops-handler { font-size: 14px; font-weight: var(--ds-fw-bold); color: #000; }
+.am-ops-otable[data-history] .am-ops-handler > .site-profile-avatar { width: 22px; height: 22px; }
+.am-ops-page > .am-ops-hpanel + .am-ops-pager { border-top: 0; }
