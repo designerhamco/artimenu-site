@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { OPERATIONAL_SOUND_CHANGED, getOperationalBrowserPermission, operationalSoundBlocked, playOperationalSound, readNotifyAskSnoozed, readOperationalSound, requestOperationalNotifications, snoozeNotifyAsk, unlockOperationalSound } from "@/lib/operational-sound";
 import { amButtonClass } from "@/components/renewal";
 import { Bell, Volume2, X } from "@/app/components/ui/site-icon";
-import { ContentPanel } from "@/app/components/ui/content-panel";
 import type { OperationArrivalGroup } from "@/lib/all-menu-operations";
 
 import {
@@ -175,16 +174,11 @@ export default function OperationalArrivalAlert({
         </div>
       </aside> : null}
       {newCount > 0 ? (
-        <ContentPanel surface="notice" density="compact"><div role="status" aria-live="polite" className="site-content-heading-row">
-          <p className="type-body">새 {copy.noun} {newCount.toLocaleString("ko-KR")}건이 접수되었습니다.</p>
-          <button
-            type="button"
-            onClick={() => setNewCount(0)}
-            className="site-button site-button-outline"
-          >
-            확인
-          </button>
-        </div></ContentPanel>
+        <div role="status" aria-live="polite" className="am-ops-newband">
+          <i aria-hidden="true" />
+          <p>새 {copy.noun} {newCount.toLocaleString("ko-KR")}건이 들어왔어요</p>
+          <button type="button" onClick={() => setNewCount(0)}>확인</button>
+        </div>
       ) : null}
     </>
   );

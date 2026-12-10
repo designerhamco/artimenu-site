@@ -25,6 +25,8 @@ export type KitchenOrderControls = {
   select: (checked: boolean) => void;
   check: (itemId: string, checked: boolean) => void;
   move: (action: KitchenStageAction) => void;
+  /** 조리 완료 before every flag is pressed: marks the remaining menus done, then finishes the order. */
+  finishAll?: () => void;
   /** 주방에서 조리 전 취소: set for a 조리 전 order this person may cancel: unpaid (주문 취소) or recorded as paid (환불 후 취소). */
   cancel?: () => void;
 };
@@ -101,7 +103,7 @@ export function KitchenOrderPrint({ order, print }: { order: KitchenOrder; print
   );
 }
 
-export function KitchenOrderActions({ order, canManage, busy, move, size = "compact" }: Pick<KitchenOrderControls, "order" | "canManage" | "busy" | "move"> & { size?: "compact" | "lg" }) {
+export function KitchenOrderActions({ order, canManage, busy, move, finishAll, size = "compact" }: Pick<KitchenOrderControls, "order" | "canManage" | "busy" | "move" | "finishAll"> & { size?: "compact" | "lg" }) {
   const stage = getKitchenStage(order.status);
   if (stage === "ready") return <span className="am-ops-kstate">{order.status === "served" ? "픽업·서빙 완료" : "픽업·서빙 대기"}</span>;
   if (!canManage) return null;
@@ -113,7 +115,7 @@ export function KitchenOrderActions({ order, canManage, busy, move, size = "comp
       ) : (
         <>
           {!canFinish && <button type="button" className={amButtonClass({ size: "sm" })} disabled={busy || !canChangeKitchenStage(order, "return")} onClick={() => move("return")}>{KITCHEN_ACTION_LABELS.return}</button>}
-          <button type="button" className={amButtonClass({ variant: canFinish ? "primary" : undefined, size: "sm" })} data-kitchen-next disabled={busy || !canFinish} onClick={() => move("finish")}>{KITCHEN_ACTION_LABELS.finish}</button>
+          <button type="button" className={amButtonClass({ variant: canFinish ? "primary" : undefined, size: "sm" })} data-kitchen-next disabled={busy || (!canFinish && (!finishAll || order.items.length === 0))} onClick={() => canFinish ? move("finish") : finishAll?.()}>{KITCHEN_ACTION_LABELS.finish}</button>
         </>
       )}
     </span>
@@ -182,8 +184,9 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
         <AmOpsSpacer />
         {stage === "ready" ? <span className="am-ops-kwait">{order.status === "served" ? "픽업·서빙 완료" : "서빙 기다리는 중"}</span>
           : canManage ? <button type="button" className="am-ops-knext" data-kitchen-next data-ready={stage === "cooking" && allDone || undefined}
-            disabled={busy || (stage === "cooking" && !canChangeKitchenStage(order, "finish"))}
-            onClick={() => controls.move(stage === "before" ? "start" : "finish")}>
+            disabled={busy || (stage === "cooking" && !canChangeKitchenStage(order, "finish") && (!controls.finishAll || order.items.length === 0))}
+            title={stage === "cooking" && !allDone ? "남은 메뉴도 함께 완료로 처리해요" : undefined}
+            onClick={() => stage === "before" ? controls.move("start") : canChangeKitchenStage(order, "finish") ? controls.move("finish") : controls.finishAll?.()}>
             {stage === "before" ? "조리 시작" : "조리 완료"}<ArrowRight aria-hidden="true" />
           </button> : null}
       </div>

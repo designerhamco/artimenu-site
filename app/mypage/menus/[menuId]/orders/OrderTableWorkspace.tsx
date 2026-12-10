@@ -51,12 +51,13 @@ function useFloorDensity() {
   return [density, set] as const;
 }
 
-export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, orders, permissions, receptionControl, refreshControl, mutateAction, transitionAction, pending, onPrint, manualOrderActions, moveAction, settlementGroups, settlementAction, alimtalkAction }: {
+export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, floorPlan, records, orders, permissions, receptionControl, refreshControl, mutateAction, transitionAction, pending, onPrint, manualOrderActions, moveAction, settlementGroups, settlementAction, alimtalkAction }: {
   menuSiteId: string;
   floorPlan: OperationsFloorPlan;
   records: OperationHistoryRecord[];
   orders: Order[];
   permissions: OrderDashboardPageData["permissions"];
+  autoAccept?: boolean;
   receptionControl?: ReactNode;
   refreshControl: ReactNode;
   mutateAction: PointOrderMutation;
@@ -282,7 +283,7 @@ export default function OrderTableWorkspace({ menuSiteId, floorPlan, records, or
     <div className="am-ops-stagebar">
       <AmOpsStageFilter label="주문 단계로 보기" value={stage} onChange={value => { setStage(value as Stage); setSelection(undefined); }} items={[
         { value: "all", label: "전체", count: activeOrders.length },
-        { value: "before", label: "접수 전", count: stageCount("before"), tone: "accent" },
+        { value: "before", label: autoAccept ? "조리 전" : "접수 전", count: stageCount("before"), tone: "accent" },
         { value: "cooking", label: "조리 중", count: stageCount("cooking"), tone: "info" },
         { value: "ready", label: "서빙 대기", count: stageCount("ready"), tone: "success" },
         { value: "unpaid", label: "미결제", count: stageCount("unpaid"), tone: "neutral" },

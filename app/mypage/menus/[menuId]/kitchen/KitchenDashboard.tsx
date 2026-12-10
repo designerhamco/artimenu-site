@@ -167,6 +167,7 @@ export default function KitchenDashboard({
       selected: selection.includes(order.id), select: checked => selectOrders([order.id], checked),
       check: (itemId, checked) => submit({ menuSiteId, orderIds: [order.id], action: "check", itemId, checked }),
       move: action => move([order.id], action),
+      finishAll: () => submit({ menuSiteId, orderIds: [order.id], action: "finish", completeItemIds: order.items.filter(item => !item.done).map(item => item.id) }),
       cancel: (order.status === "received" || order.status === "accepted")
         && ((canCancel && order.paymentStatus === "unpaid") || (canRefund && order.paymentStatus === "manual_paid"))
         ? () => { setCancelError(undefined); setCancelId(order.id); } : undefined,

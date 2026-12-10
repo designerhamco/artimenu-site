@@ -63,13 +63,15 @@ export default function OrderDashboard({
   permissions,
   floorPlan, view, onHistoryFilterApply, autoRefresh = true,
   recordSources, arrivalGroups, historyPath, receptionControl, manualOrderActions, moveAction, settlementAction, settlementGroups = [], mutationAction = mutateOrderAction,
-  acceptReminderMinutes = 0,
+  acceptReminderMinutes = 0, autoAccept = true,
   askNotifications = false,
 }: {
   /** 사장님 · 매니저: ask once (in-app card first) for notifications in other windows. */
   askNotifications?: boolean;
   /** 접수 안 된 주문 다시 알리기 (minutes, 0 = 끔); only passed while 자동 접수 is off. */
   acceptReminderMinutes?: number;
+  /** 자동 접수 on: the first stage button reads 조리 전 (nothing waits at the counter). */
+  autoAccept?: boolean;
   manualOrderActions?: ManualOrderActions;
   alimtalkAction?: OrderAlimtalkAction;
   settlementAction?: typeof mutateOrderAction;
@@ -376,7 +378,7 @@ export default function OrderDashboard({
         ) : null}
         {tableWorkspace ? (!view?.error && (
           <OrderTableWorkspace menuSiteId={menuSiteId} floorPlan={floorPlan} records={records} orders={orders}
-            permissions={permissions} receptionControl={receptionControl} mutateAction={mutationAction}
+            permissions={permissions} autoAccept={autoAccept} receptionControl={receptionControl} mutateAction={mutationAction}
             alimtalkAction={alimtalkAction}
             transitionAction={action} pending={pending} onPrint={setPrintOrders} manualOrderActions={manualOrderActions} moveAction={moveAction} settlementAction={settlementAction} settlementGroups={settlementGroups}
             refreshControl={<AmOpsRefresh busy={refreshing} onClick={() => refresh(() => router.refresh())} />} />
@@ -397,7 +399,7 @@ export default function OrderDashboard({
           {recordSources && !view?.error ? <div className="am-ops-stagebar" data-all-menus>
             <AmOpsStageFilter label="주문 단계로 보기" value={allStage} onChange={value => setAllStage(value as OrderStageFilter)} items={[
               { value: "all", label: "전체", count: menuOrders.length },
-              { value: "before", label: "접수 전", count: allStageCount("before"), tone: "accent" },
+              { value: "before", label: menuOrders.some(order => order.acceptStage) ? "접수 전" : "조리 전", count: allStageCount("before"), tone: "accent" },
               { value: "cooking", label: "조리 중", count: allStageCount("cooking"), tone: "info" },
               { value: "ready", label: "서빙 대기", count: allStageCount("ready"), tone: "success" },
               { value: "unpaid", label: "미결제", count: allStageCount("unpaid"), tone: "neutral" },

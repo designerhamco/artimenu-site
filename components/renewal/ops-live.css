@@ -677,3 +677,12 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am.am-ops-shell [data-wallet-empty] .am-row-actions > .am-btn-primary:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }
 .am .am-ops-kcancel-note[data-paid] { background: #fdeeee; }
 .am .am-ops-kcancel-note[data-paid] > b { font-weight: 700; color: #c81e1e; }
+
+/* 새 주문 · 호출이 들어왔어요 (2026-12-10): the C look instead of the old square notice. */
+.am-ops-newband { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 8px 7px 16px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 2px #ff4600; }
+.am-ops-newband > i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #ff4600; }
+.am-ops-newband > p { flex: 1; margin: 0; color: #000; font-size: 15px; font-weight: 700; }
+.am-ops-newband > button { flex: none; height: 38px; padding: 0 16px; border: 0; border-radius: 10px; background: #000; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.am-ops-newband > button:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+/* Store operations toasts follow the rounded C look; the rest of the site keeps the square bar. */
+body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
