@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { amButtonClass, AmNotice } from "@/components/renewal";
+import { MessageSquare } from "@/app/components/ui/site-icon";
 import type { OrderAlimtalkStatus } from "@/lib/order-ready-alimtalk";
 
 /**
@@ -11,10 +11,10 @@ export function alimtalkBalanceMessage(status: OrderAlimtalkStatus | null | unde
   if (!status?.connected || !status.balance) return null;
   if (status.balance.insufficient) {
     return { tone: "error" as const, text: status.auto
-      ? "알림톡 잔액이 없어 조리 완료 알림톡을 못 보내고 있어요. 손님은 대기판으로 불러 주세요."
-      : "알림톡 잔액이 없어 조리 완료 알림톡을 보낼 수 없어요." };
+      ? "충전금이 없어 알림톡이 멈췄어요. 그동안은 대기판으로 불러 주세요. 조리 완료는 그대로 돼요."
+      : "충전금이 없어 조리 완료 알림톡을 보낼 수 없어요." };
   }
-  if (status.balance.low) return { tone: "warning" as const, text: `알림톡이 ${status.balance.remaining.toLocaleString("ko-KR")}건 남았어요.` };
+  if (status.balance.low) return { tone: "warning" as const, text: `알림톡 충전금이 얼마 안 남았어요 · ${status.balance.remaining.toLocaleString("ko-KR")}건` };
   return null;
 }
 
@@ -27,11 +27,10 @@ export default function AlimtalkBalanceNotice({ status, menuId, canCharge, onSet
 }) {
   const message = alimtalkBalanceMessage(status);
   if (!message) return null;
-  return <div className="am-ops-atk-balance" data-tone={message.tone}>
-    <AmNotice tone={message.tone} role={message.tone === "error" ? "alert" : "status"}>
-      <span>{message.text}{canCharge ? null : " 사장님께 충전을 부탁해 주세요."}</span>
-      {canCharge && !onSettings ? <Link href={`/mypage/menus/${menuId}/orders/settings?tab=ready`}
-        className={amButtonClass({ variant: message.tone === "error" ? "primary" : "outline", size: "sm" })}>충전하기</Link> : null}
-    </AmNotice>
+  /* OpsSubC3 12 · 12-3: one tinted band (red = stopped, orange = running low), the message icon, 충전하기 at the right. */
+  return <div className="am-ops-atk-balance" data-tone={message.tone} role={message.tone === "error" ? "alert" : "status"}>
+    <MessageSquare aria-hidden="true" />
+    <span>{message.text}{canCharge ? null : " 사장님께 충전을 요청하세요."}</span>
+    {canCharge && !onSettings ? <Link href={`/mypage/menus/${menuId}/orders/settings?tab=ready`} className="am-ops-atk-charge">충전하기</Link> : null}
   </div>;
 }

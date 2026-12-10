@@ -51,7 +51,7 @@ test("store-ops C: 주방에서 조리 전 취소 reuses the unpaid cancel, limi
   const dashboard = read("../app/mypage/menus/[menuId]/kitchen/KitchenDashboard.tsx");
   assert.match(dashboard, /canCancel && order\.paymentStatus === "unpaid" && \(order\.status === "received" \|\| order\.status === "accepted"\)/);
   const card = read("../app/mypage/menus/[menuId]/kitchen/KitchenOrderCard.tsx");
-  assert.match(card, /<DropdownMenuItem variant="destructive" onSelect=\{cancel\}>주문 취소<\/DropdownMenuItem>/);
+  assert.match(card, /<DropdownMenuItem variant="destructive" onSelect=\{cancel\}><X aria-hidden="true" \/> 주문 취소<\/DropdownMenuItem>/);
   assert.match(read("../app/mypage/menus/[menuId]/kitchen/KitchenCancelDialog.tsx"), /재료가 떨어졌어요/);
 });
 
