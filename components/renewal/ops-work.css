@@ -260,7 +260,7 @@
 /* ─── 시안 C 그대로 (2026-12-10, OpsSubC 01 · 01-2 · 01-3): work-bar tools, floor tiles, order drawer, select band ─── */
 .am-ops-titlebar-slot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-left: auto; min-width: 0; }
 /* A spacer inside the slot keeps the tools before it next to the title (OpsSubC 04: 주방 · 룸 … tools). */
-.am-ops-titlebar-slot:has(> .am-ops-spacer) { flex: 1; margin-left: 0; }
+.am-ops-titlebar-slot:is(:has(> .am-ops-spacer), :has(> .am-ops-bar-spacer)) { flex: 1; margin-left: 0; }
 .am-ops-titlebar-slot > .am-ops-spacer { flex: 1; }
 .am-ops-titlebar-slot:empty { display: none; }
 .am-ops-shell .am-ops-titlebar-slot .am-btn { height: 40px; border-radius: 10px; }
