@@ -290,7 +290,7 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
             aria-invalid={Boolean(phoneError)} aria-describedby={id + "-phone-note"}
             onChange={event => { setPhone(event.target.value); setPhoneError(""); requestId.current = ""; }} />
           <small id={id + "-phone-note"} className={phoneError ? "am-pos-error" : "am-ops-muted"} role={phoneError ? "alert" : undefined}>
-            {phoneError || "번호를 남기면 ‘조리 완료’ 알림톡을 보낼 수 있어요."}
+            {phoneError || "번호를 남기면 ‘조리 완료’ 알림톡을 보낼 수 있어요. 번호는 30일 뒤 지워져요."}
           </small>
         </label>
         </div>

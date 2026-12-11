@@ -80,7 +80,7 @@ export const MENU_UI_COPY: Record<string, readonly [string, string, string]> = {
   "선택": ["Optional", "任意", "选填"],
   "휴대폰 번호를 입력해 주세요.": ["Enter your mobile number.", "携帯電話番号を入力してください。", "请输入手机号码。"],
   "휴대폰 번호를 확인해 주세요.": ["Check your mobile number.", "携帯電話番号をご確認ください。", "请检查手机号码。"],
-  "주문 확인을 위한 연락처입니다. 번호는 주문마다 수정할 수 있습니다. 알림톡 발송은 준비 중입니다.": ["Contact number for this order. You can change it for each order. Kakao notifications are not available yet.", "注文確認用の連絡先です。注文ごとに変更できます。カカオ通知は準備中です。", "用于确认本次订单，可在每次下单时修改。Kakao通知尚未开放。"],
+  "이 주문의 확인과 조리 완료 알림(카카오 알림톡)에만 쓰는 번호입니다. 주문일로부터 30일이 지나면 지웁니다.": ["Used only to confirm this order and send a ready notice (KakaoTalk). Deleted 30 days after the order.", "この注文の確認と調理完了のお知らせ（カカオ通知）にのみ使います。注文日から30日後に削除します。", "仅用于确认本次订单和发送出餐通知（Kakao通知），下单30天后删除。"],
   "선결제는 준비 중입니다.": ["Online payment is not available yet.", "オンライン決済は準備中です。", "在线支付尚未开放。"],
   "실제 결제는 아직 제공하지 않습니다.": ["Payment is not available yet.", "実際の決済はまだ利用できません。", "暂不支持实际支付。"],
   "새로고침": ["Refresh", "更新", "刷新"],

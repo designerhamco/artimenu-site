@@ -1113,7 +1113,7 @@ export default function PostpayOrderCartDrawer({
                       // Keep an uncertain submission's request ID when the contact is edited.
                       setPhone(event.target.value);touchCart();setRepeatOrderId(null);setMessage("");
                     }}/>
-                  <span className="block text-xs font-normal leading-relaxed text-zinc-500">{t("주문 확인을 위한 연락처입니다. 번호는 주문마다 수정할 수 있습니다. 알림톡 발송은 준비 중입니다.")}</span>
+                  <span className="block text-xs font-normal leading-relaxed text-zinc-500">{t("이 주문의 확인과 조리 완료 알림(카카오 알림톡)에만 쓰는 번호입니다. 주문일로부터 30일이 지나면 지웁니다.")}</span>
                 </label>:null}
                 {access.expired?<p role="status" className="rounded-xl bg-zinc-100 p-4 text-sm">{t("주문 이용 시간이 만료되었습니다. 테이블 QR을 다시 스캔해 주세요.")}</p>:null}
                 <button
