@@ -36,6 +36,7 @@ export const SITE_ICON_MAP = {
   "FileText": "file-text-line",
   "Fish": "bowl-line",
   "Fullscreen": "fullscreen-line",
+  "FullscreenExit": "fullscreen-exit-line",
   "Globe": "global-line",
   "Globe2": "global-line",
   "Grid2X2": "layout-grid-line",

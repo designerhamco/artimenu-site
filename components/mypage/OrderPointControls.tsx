@@ -4,7 +4,7 @@ import type { MenuTableListItem } from "@/lib/menu-table-validation";
 import { formatTerminalDevice } from "@/lib/terminal-device-info";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import { orderPointTerminalConnectionReason, orderPointConnectionLabel, type OrderPointConnectHandler, type OrderPointConnectionState } from "@/lib/order-point-connection";
-import { DEFAULT_ORDER_POINT_POLICY, ORDER_POINT_CONNECTION_REQUIRED, orderPointPolicyKey, type OrderPointFeature, type OrderPointFeatureUpdate } from "@/lib/order-point-policy";
+import { DEFAULT_ORDER_POINT_POLICY, ORDER_POINT_CONNECTION_REQUIRED, ORDER_POINT_CONNECTION_UNKNOWN, orderPointPolicyKey, type OrderPointFeature, type OrderPointFeatureUpdate } from "@/lib/order-point-policy";
 import OrderPointFeatureControl from "./OrderPointFeatureControl";
 
 export type ManagedOrderPoint = Pick<MenuTableListItem, "id" | "label" | "status" | "kind" | "policy" | "policyAvailable"> & { draft?: boolean };
@@ -17,6 +17,52 @@ export function OrderPointFeatureControls({ menuSiteId, point, feature, connecti
     <OrderPointFeatureControl inline menuSiteId={menuSiteId} tableId={point.id} label={point.label} channel="terminal" feature={feature} policy={point.policy ?? DEFAULT_ORDER_POINT_POLICY} pointStatus={point.status} disabledReason={reason ?? (canRequestConnection ? null : connectionReason)} connectionRequired={canRequestConnection ? { reason: "이 스위치를 켜면 사용할 매장 기기의 연결창이 열립니다.", onConnect: () => onConnect?.(point.id, { feature, expectedEnabled: (point.policy ?? DEFAULT_ORDER_POINT_POLICY)[orderPointPolicyKey("terminal", feature)], expectedStatus: point.status }) } : undefined} readOnly={readOnly} channelLabel={point.kind === "kiosk" ? "키오스크" : "태블릿"} onUpdate={onUpdate} />
     {point.kind !== "kiosk" ? <OrderPointFeatureControl inline menuSiteId={menuSiteId} tableId={point.id} label={point.label} channel="customer" feature={feature} policy={point.policy ?? DEFAULT_ORDER_POINT_POLICY} pointStatus={point.status} disabledReason={reason} readOnly={readOnly} channelLabel="모바일" onUpdate={onUpdate} /> : null}
   </div>;
+}
+
+/** Shown on a 공용 태블릿 switch until a tablet is connected (2026-12-14, user: 연결을 안 하면 토글 on을 못하게). */
+export const TABLET_CONNECTION_FIRST = "먼저 공용 태블릿을 연결해 주세요.";
+
+/**
+ * 테이블 배치 side column, grouped by device (2026-12-14, user: "모바일 안에 주문, 호출 토글 … 태블릿 안에는 무조건 기기연결"):
+ * 손님 휴대폰 (QR) = 주문 받기 · 호출 받기, no connection needed; 공용 태블릿 (키오스크) = connection status + 연결하기 / 연결 관리,
+ * then 주문 받기 · 호출 받기, which stay off and locked until a tablet is connected. Same switches, actions and permissions.
+ */
+export function OrderPointChannelGroups({ menuSiteId, point, connectionState, onConnect, onUpdate, readOnly = false, disabled = false, mobileExtra }: {
+  menuSiteId: string; point: ManagedOrderPoint; connectionState?: OrderPointConnectionState; onConnect: OrderPointConnectHandler;
+  onUpdate: OrderPointFeatureUpdate; readOnly?: boolean; disabled?: boolean; mobileExtra?: React.ReactNode;
+}) {
+  const reason = point.draft ? "하단 저장 버튼을 눌러 등록을 완료한 뒤 사용할 수 있습니다." : !point.policyAvailable || !point.policy ? "허용 설정을 불러오지 못했습니다. 새로고침해 주세요." : disabled ? "다른 작업을 처리하고 있습니다." : null;
+  const kiosk = point.kind === "kiosk";
+  const known = Boolean(connectionState?.available);
+  const connected = known && connectionState!.connections.some(item => item.tableId === point.id);
+  const terminalReason = reason ?? (!known ? ORDER_POINT_CONNECTION_UNKNOWN : connected ? null : TABLET_CONNECTION_FIRST);
+  const policy = point.policy ?? DEFAULT_ORDER_POINT_POLICY;
+  const control = (channel: "terminal" | "customer", feature: OrderPointFeature) => <OrderPointFeatureControl inline menuSiteId={menuSiteId} tableId={point.id} label={point.label}
+    channel={channel} feature={feature} policy={policy} pointStatus={point.status} disabledReason={channel === "terminal" ? terminalReason : reason}
+    readOnly={readOnly} channelLabel={feature === "orders" ? "주문 받기" : "호출 받기"} onUpdate={onUpdate} />;
+  const tabletName = kiosk ? "키오스크" : "공용 태블릿";
+  const devices = known ? connectionState!.connections.filter(item => item.tableId === point.id) : [];
+  return <>
+    {!kiosk ? <section className="am-ops-pgroup" aria-label={`${point.label} 손님 휴대폰 (QR)`}>
+      <header><b>손님 휴대폰 (QR)</b><small>연결 없이 바로 써요</small></header>
+      {control("customer", "orders")}
+      {control("customer", "calls")}
+      {mobileExtra}
+    </section> : null}
+    <section className="am-ops-pgroup" aria-label={`${point.label} ${tabletName}`}>
+      <header><b>{tabletName}</b>
+        {point.draft ? <small>저장 후 연결할 수 있어요</small> : <span className="am-ops-pconn" data-state={!known ? "unknown" : connected ? "on" : "off"}>
+          <i aria-hidden="true" />{!known ? "확인 불가" : connected ? `연결됨${devices.length > 1 ? ` ${devices.length}대` : ""}` : "연결 안 됨"}
+          <button type="button" className="am-ops-sbtn" data-primary={known && !connected ? "" : undefined} aria-label={`${point.label} ${tabletName} ${connected ? "연결 관리" : "연결하기"}`}
+            onClick={() => onConnect(point.id)}>{!known ? "다시 확인" : connected ? "연결 관리" : "연결하기"}</button>
+        </span>}
+      </header>
+      {control("terminal", "orders")}
+      {control("terminal", "calls")}
+      {!point.draft && known && !connected ? <p className="am-ops-phint">{tabletName}{kiosk ? "를" : "을"} 연결하면 주문 · 호출을 켤 수 있어요</p> : null}
+      {connected && devices.some(item => item.device) ? <p className="am-ops-phint">{devices.map(item => item.device ? formatTerminalDevice(item.device) : "이전 연결").join(" · ")}</p> : null}
+    </section>
+  </>;
 }
 
 export function OrderPointConnectionControl({ point, state, onConnect }: { point: ManagedOrderPoint; state?: OrderPointConnectionState; onConnect: OrderPointConnectHandler }) {

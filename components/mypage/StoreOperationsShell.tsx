@@ -3,6 +3,7 @@ import { Armchair, BarChart3, BellRing, ChefHat, LayoutGrid, QrCode, Receipt, Se
 import { SERVICE_TIER_LABELS, getServiceTierLock } from "@/lib/service-tiers";
 import OperationSiteSelector from "@/components/mypage/OperationSiteSelector";
 import { AmOpsBrandMark, AmOpsShell, type AmOpsNavItem } from "@/components/renewal/AmOpsShell";
+import AmOpsFullscreen from "@/components/renewal/AmOpsFullscreen";
 import AmOpsClock from "@/components/renewal/AmOpsClock";
 import AmOpsAccount from "@/components/renewal/AmOpsAccount";
 import OperationsDashboardRefresh from "./OperationsDashboardRefresh";
@@ -213,6 +214,7 @@ export default async function StoreOperationsShell({
     {liveStatus ?? <OperationsDashboardRefresh live poll={false} renderedAt={serverRenderTime()} />}
     {selectedSite && !allMenus && !pickupOnly ? <OperationReceptionStatus site={selectedSite} reception={reception} /> : null}
     <AmOpsClock />
+    <AmOpsFullscreen labelled={activeSection === "dashboard"} />
   </>;
 
   return (
