@@ -616,3 +616,11 @@
   .am-ops-dev-edit-row { grid-template-columns: minmax(0, 1fr); }
   .am-ops-dev-list > li { flex-direction: column; align-items: stretch; }
 }
+
+/* A receipt prints from its own portal: store-operations popups stay off the paper (was print:hidden on the old dialog). */
+@media print { .am.am-dialog[data-surface="ops"], .am.am-dialog-overlay[data-surface="ops"] { display: none !important; } }
+
+/* Table/kiosk registration outside the floor toolbar (2026-12-13) */
+.am.am-ops-regrow { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.am.am-ops-regbox { display: grid; gap: 8px; padding: 16px; border-radius: 14px; background: #f7f7f7; }
+@media (max-width: 639px) { .am.am-ops-regrow { grid-template-columns: minmax(0, 1fr) auto; } .am.am-ops-regrow > .am-field:first-of-type { grid-column: 1 / -1; } }

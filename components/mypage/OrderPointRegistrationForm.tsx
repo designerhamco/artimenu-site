@@ -2,9 +2,7 @@
 
 import { useId } from "react";
 import type { OrderPointKind } from "@/lib/order-point-policy";
-import { ContentPanel } from "@/app/components/ui/content-panel";
-import { FieldActionRow } from "@/app/components/ui/field-action-row";
-import { LoadingState } from "@/app/components/ui/loading-state";
+import { amButtonClass } from "@/components/renewal";
 import HelpTooltip from "@/components/ui/HelpTooltip";
 
 export default function OrderPointRegistrationForm({ embedded = false, floorToolbar = false, menuSiteId, kind, onKindChange, name, onNameChange, suggestedName, roomReady, roomId = "", blockedReason, pending = false, disabled = false, kioskAvailable, action }: {
@@ -17,9 +15,8 @@ export default function OrderPointRegistrationForm({ embedded = false, floorTool
   const kiosk = kind === "kiosk", registrationNoun = kiosk ? "키오스크" : "테이블";
   const roomReason = roomReady ? null : blockedReason ?? "룸을 먼저 추가하면 테이블·키오스크를 만들 수 있습니다.";
   const kioskReason = !kioskAvailable ? "키오스크 등록 기능을 현재 사용할 수 없습니다. 기존 등록 정보는 계속 확인할 수 있습니다." : null;
-  const submit = <button type="submit" disabled={blocked || (kiosk && !kioskAvailable)} className="site-button site-button-primary">{pending ? "생성 중" : "만들기"}</button>;
   const content = <>
-    <form data-unsaved-commit action={action} aria-busy={pending} aria-describedby={!roomReady ? reasonId : undefined} className={floorToolbar ? "site-floor-registration" : "site-registration-row"}>
+    <form data-unsaved-commit action={action} aria-busy={pending} aria-describedby={!roomReady ? reasonId : undefined} className={floorToolbar ? "site-floor-registration" : "am am-ops-regrow"}>
       <input type="hidden" name="menuSiteId" value={menuSiteId} /><input type="hidden" name="roomId" value={roomId} />
       {floorToolbar ? <>
         <input type="hidden" name="kind" value={kind} />
@@ -36,19 +33,20 @@ export default function OrderPointRegistrationForm({ embedded = false, floorTool
           </HelpTooltip> : null}
         </div>
       </> : <>
-        <label className="type-label site-registration-kind">종류
-          <select name="kind" value={kind} disabled={blocked} onChange={event => onKindChange(event.target.value as OrderPointKind)} className="site-field">
+        <label className="am-field"><span className="am-label">종류</span>
+          <select name="kind" value={kind} disabled={blocked} onChange={event => onKindChange(event.target.value as OrderPointKind)} className="am-select">
             <option value="table">테이블</option><option value="kiosk" disabled={!kioskAvailable}>키오스크</option>
           </select>
         </label>
-        <FieldActionRow field={<label className="type-label site-registration-name">이름
-          <input name="label" required={!suggestedName} maxLength={80} disabled={blocked} value={name} onChange={event => onNameChange(event.target.value)} placeholder={suggestedName ?? (kiosk ? "예: 입구 키오스크" : "예: 1번 테이블")} className="site-field" />
-        </label>} action={submit} />
+        <label className="am-field"><span className="am-label">이름</span>
+          <input name="label" required={!suggestedName} maxLength={80} disabled={blocked} value={name} onChange={event => onNameChange(event.target.value)} placeholder={suggestedName ?? (kiosk ? "예: 입구 키오스크" : "예: 1번 테이블")} className="am-input" />
+        </label>
+        <button type="submit" disabled={blocked || (kiosk && !kioskAvailable)} className={amButtonClass({ variant: "primary" })}>{pending ? "생성 중" : "만들기"}</button>
       </>}
     </form>
-    {roomReason && <p id={reasonId} className={floorToolbar ? "sr-only" : "type-footnote site-copy-muted"}>{roomReason}</p>}
-    {!floorToolbar && kioskReason && <p className="type-footnote site-copy-muted">{kioskReason}</p>}
-    {pending ? <LoadingState inline label={`${registrationNoun}${kiosk ? "를" : "을"} 만들고 있습니다. 잠시만 기다려 주세요.`} /> : null}
+    {roomReason && <p id={reasonId} className={floorToolbar ? "sr-only" : "am-caption"}>{roomReason}</p>}
+    {!floorToolbar && kioskReason && <p className="am-caption">{kioskReason}</p>}
+    {pending ? <p className="sr-only" role="status">{`${registrationNoun}${kiosk ? "를" : "을"} 만들고 있습니다. 잠시만 기다려 주세요.`}</p> : null}
   </>;
-  return embedded ? content : <ContentPanel surface="muted" density="controls">{content}</ContentPanel>;
+  return embedded ? content : <div className="am am-ops-regbox">{content}</div>;
 }
