@@ -122,7 +122,8 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
   const leadElapsed = lead && (lead.status !== "served" || lead.paymentStatus === "unpaid") && lead.status !== "cancelled" ? formatElapsedMinutes(lead.createdAt, now) : null;
   const canCancel = isPointOrderOperationAllowed(selectedOrder, permissions, "cancel");
   const canRefund = isPointOrderOperationAllowed(selectedOrder, permissions, "refund");
-  const canPay = isPointOrderOperationAllowed(selectedOrder, permissions, "payment");
+  // 한 번에 결제 (2026-12-13): every picked order must be served and unpaid.
+  const canPay = selected.length > 0 && selected.every(order => isPointOrderOperationAllowed(order, permissions, "payment"));
 
   function selectOrder(id: string, checked: boolean) {
     setSelectedIds(previous => {
@@ -247,11 +248,11 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
             {onAddOrder ? <button type="button" className={amButtonClass()} disabled={pending} onClick={event => onAddOrder(event.currentTarget)}><Plus aria-hidden="true" />주문 추가</button> : null}
             {!group && permissions.canMarkManualPayment && ordered.some(order => order.paymentStatus === "unpaid") && (
               <button type="button" className={`${amButtonClass({ variant: "primary" })} am-ops-dfoot-main`} disabled={pending || !canPay}
-                title={canPay ? undefined : "픽업·서빙이 끝난 미결제 주문 한 건을 선택해 주세요."}
+                title={canPay ? undefined : "서빙이 끝난 미결제 주문만 골라 주세요."}
                 onClick={event => {
-                  if (!selectedOrder) return;
+                  if (!canPay) return;
                   operationTrigger.current = event.currentTarget;
-                  setOperation({ kind: "payment", orderId: selectedOrder.id });
+                  setOperation({ kind: "payment", orderId: selected[0].id, orderIds: selected.map(order => order.id) });
                 }}>결제하기</button>
             )}
             {group && permissions.canMarkManualPayment && (
@@ -295,6 +296,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
       )}
       {operation && (
         <OrderPointOperationDialog key={operation.orderId} operation={operation} order={activeOrder}
+          orders={operation.orderIds ? ordered.filter(order => operation.orderIds?.includes(order.id)) : undefined}
           pointLabel={pointLabel} menuSiteId={menuSiteId} permissions={permissions} mutateAction={mutateAction}
           close={() => setOperation(null)} onSuccess={setCompletedOperation} onCloseAutoFocus={event => {
             event.preventDefault();

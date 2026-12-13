@@ -6,6 +6,7 @@ import { MenuSiteAccessError } from "@/lib/menu-site-permissions";
 import {
   cancelUnpaidOrder,
   markOrderManualPayment,
+  markOrdersManualPayment,
   manageOrderSettlement,
   moveTableOrders,
   OrderManagementError,
@@ -91,6 +92,10 @@ export async function mutateOrderAction(
         orderId,
         reason: formString(formData, "reason"),
       });
+    } else if (intent === "manual-payment-batch") {
+      const result = await markOrdersManualPayment({ menuSiteId, orderIds: formData.getAll("orderIds"), method: formString(formData, "method") });
+      groupMessage = `주문 ${result.paid}건의 외부 결제 완료를 기록했어요.`
+        + (result.skipped ? ` 상태가 바뀐 ${result.skipped}건은 건너뛰었어요.` : "");
     } else if (intent === "manual-payment") {
       await markOrderManualPayment({
         menuSiteId,

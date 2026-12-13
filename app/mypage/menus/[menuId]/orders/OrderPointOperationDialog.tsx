@@ -9,7 +9,8 @@ import type { OrderDashboardOrder, OrderDashboardPageData } from "@/lib/server/o
 import { initialOrderManagementActionState, type OrderManagementActionState } from "./action-state";
 
 type Order = OrderDashboardOrder;
-export type PointOrderOperation = { kind: "payment" | "cancel" | "refund"; orderId: string };
+/** `orderIds` (payment only): several orders of the table paid at once (2026-12-13). */
+export type PointOrderOperation = { kind: "payment" | "cancel" | "refund"; orderId: string; orderIds?: string[] };
 export type PointOrderMutation = (previous: OrderManagementActionState, form: FormData) => Promise<OrderManagementActionState>;
 
 export function isPointOrderOperationAllowed(order: Order | undefined, permissions: OrderDashboardPageData["permissions"], kind: PointOrderOperation["kind"]) {
@@ -24,9 +25,11 @@ export function canPrintPointOrder(order: Pick<Order, "status">) {
   return ["cooking", "ready", "served"].includes(order.status);
 }
 
-export default function OrderPointOperationDialog({ operation, order, pointLabel, menuSiteId, permissions, mutateAction, close, onSuccess, onCloseAutoFocus }: {
+export default function OrderPointOperationDialog({ operation, order, orders, pointLabel, menuSiteId, permissions, mutateAction, close, onSuccess, onCloseAutoFocus }: {
   operation: PointOrderOperation;
   order: Order | undefined;
+  /** Every order of a several-order payment, in the table detail's order. */
+  orders?: Order[];
   pointLabel: string;
   menuSiteId: string;
   permissions: OrderDashboardPageData["permissions"];
@@ -49,16 +52,20 @@ export default function OrderPointOperationDialog({ operation, order, pointLabel
   }, initialOrderManagementActionState);
   const payment = operation.kind === "payment";
   const refund = operation.kind === "refund";
-  const allowed = isPointOrderOperationAllowed(order, permissions, operation.kind);
+  const batch = payment && (operation.orderIds?.length ?? 0) > 1;
+  const batchOrders = batch ? (orders ?? []) : [];
+  const allowed = batch
+    ? batchOrders.length === operation.orderIds?.length && batchOrders.every(item => isPointOrderOperationAllowed(item, permissions, "payment"))
+    : isPointOrderOperationAllowed(order, permissions, operation.kind);
   const formId = useId();
   // Store-operations C dialog (2026-12-13): the ops AmDialog with renewal fields; same form names, intents and checks.
   return (
     <AmDialog open onOpenChange={open => { if (!open) close(); }} busy={pending} size="sm" surface="ops" onCloseAutoFocus={onCloseAutoFocus}
       title={payment ? "결제하기" : refund ? "환불 후 주문취소" : "주문취소"}
-      subtitle={<>{pointLabel}{order && ` · 주문 #${order.orderNumber}`}</>}
+      subtitle={<>{pointLabel}{batch ? ` · 주문 ${batchOrders.length}건` : order && ` · 주문 #${order.orderNumber}`}</>}
       footer={<>
         <AmButton disabled={pending} onClick={close}>닫기</AmButton>
-        <AmButton type="submit" form={formId} name="intent" value={payment ? "manual-payment" : refund ? "refund" : "cancel"}
+        <AmButton type="submit" form={formId} name="intent" value={batch ? "manual-payment-batch" : payment ? "manual-payment" : refund ? "refund" : "cancel"}
           disabled={pending || !allowed} variant={payment ? "primary" : "danger-fill"}>
           {payment ? "결제 완료 기록" : refund ? "환불하고 취소" : "주문취소"}
         </AmButton>
@@ -67,7 +74,21 @@ export default function OrderPointOperationDialog({ operation, order, pointLabel
         <input type="hidden" name="source" value="table-detail" />
         <input type="hidden" name="menuSiteId" value={menuSiteId} />
         <input type="hidden" name="orderId" value={operation.orderId} />
-        {order && (payment ? (
+        {batch && batchOrders.map(item => <input key={item.id} type="hidden" name="orderIds" value={item.id} />)}
+        {batch ? (
+          <>
+            <dl className="am-kv">
+              {batchOrders.map(item => <div key={item.id}><dt>주문 #{item.orderNumber}</dt><dd>{formatAmount(item.totalAmount)}</dd></div>)}
+              <div className="am-kv-total"><dt>결제 금액</dt><dd>{formatAmount(batchOrders.reduce((sum, item) => sum + item.totalAmount, 0))}</dd></div>
+            </dl>
+            <AmField htmlFor={`${formId}-method`} label="외부에서 결제한 방법">
+              <AmSelect id={`${formId}-method`} name="method">
+                <option value="manual_card">기존 카드 단말기</option>
+                <option value="manual_cash">현금</option>
+              </AmSelect>
+            </AmField>
+          </>
+        ) : order && (payment ? (
           <>
             <dl className="am-kv"><div className="am-kv-total"><dt>결제 금액</dt><dd>{formatAmount(order.totalAmount)}</dd></div></dl>
             <AmField htmlFor={`${formId}-method`} label="외부에서 결제한 방법">
