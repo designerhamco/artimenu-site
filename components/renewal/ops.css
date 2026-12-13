@@ -418,3 +418,11 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 .am-ops-tierlock .am-ops-tierlock-foot { margin-top: var(--ds-sp-3); font-size: var(--ds-fs-13); }
 @media (max-width: 639px) { .am-ops-tierlock-options { grid-template-columns: minmax(0, 1fr); } }
 .am-ops-nt-value { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+
+/* 전체 화면 (2026-12-14): icon button beside the clock; 요약 adds the words. */
+.am.am-ops-shell .am-ops-fs { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 9px; border: 1px solid var(--ds-line, #dcdcdc); border-radius: 10px; background: #fff; color: #000; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.am.am-ops-shell .am-ops-fs:not([data-labelled]) { padding: 0; width: 36px; }
+.am.am-ops-shell .am-ops-fs svg { width: 18px; height: 18px; flex: none; }
+.am.am-ops-shell .am-ops-fs:hover { background: var(--ds-surface-muted, #f7f7f7); }
+.am.am-ops-shell .am-ops-fs:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+@media (max-width: 767px) { .am.am-ops-shell .am-ops-fs { display: none; } }
