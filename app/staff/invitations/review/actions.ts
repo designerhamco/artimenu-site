@@ -11,6 +11,10 @@ import {
   STAFF_INVITATION_INTENT_COOKIE,
 } from "@/lib/staff-invitation-token";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { normalizeAccountName, shouldFillAccountNameFromInvite, validateAccountName } from "@/lib/account-name";
+import { saveAccountName } from "@/lib/server/account-name";
+import type { User } from "@supabase/supabase-js";
 
 export type StaffInvitationAcceptanceState = {
   status: "idle" | "error";
@@ -35,6 +39,23 @@ function clearInvitationIntent(cookieStore: Awaited<ReturnType<typeof cookies>>)
     path: "/staff/invitations",
     maxAge: 0,
   });
+}
+
+/**
+ * 계정 이름 (2026-12-13): 이 초대로 처음 가입한 직원은 사장님이 붙인 별명을 계정 이름으로 시작한다.
+ * 이미 있던 계정이나 이름을 정한 계정은 건드리지 않는다. 실패해도 수락은 그대로 끝난다.
+ */
+async function fillAccountNameFromInvitation(user: User, tokenHash: string) {
+  try {
+    const { data } = await createAdminClient().from("menu_site_invitations")
+      .select("display_name, created_at").eq("token_hash", tokenHash).maybeSingle();
+    const nickname = normalizeAccountName(data?.display_name ?? "");
+    if (validateAccountName(nickname)) return;
+    if (!shouldFillAccountNameFromInvite({ appMetadata: user.app_metadata, userCreatedAt: user.created_at, invitationCreatedAt: data?.created_at, nickname })) return;
+    await saveAccountName(user.id, nickname, "invite");
+  } catch (error) {
+    console.error("[account-name] invite fill failed", error instanceof Error ? error.message : error);
+  }
 }
 
 export async function acceptStaffInvitationAction(
@@ -73,5 +94,6 @@ export async function acceptStaffInvitationAction(
   }
 
   clearInvitationIntent(cookieStore);
+  await fillAccountNameFromInvitation(user, hashStaffInvitationToken(token));
   redirect("/mypage?tab=menus&message=staff-invitation-accepted");
 }

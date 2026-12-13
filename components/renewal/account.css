@@ -366,6 +366,7 @@
 .am .am-acc-row > dd > .am-btn[data-tone="bare"] svg { width: 16px; height: 16px; }
 .am .am-acc-chip { display: inline-flex; height: 24px; align-items: center; padding: 0 8px; border: 1px solid var(--am-line); border-radius: var(--ds-radius); background: transparent; color: #707070; font-size: 12px; font-weight: 500; white-space: nowrap; }
 .am .am-acc-mono { min-width: 0; overflow: hidden; color: var(--am-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.am .am-acc-muted { color: var(--am-muted); font-weight: 400; }
 .am .am-acc-profile { display: flex; min-width: 0; align-items: center; gap: 20px; padding: 20px; border-radius: var(--ds-radius); background: #f6f6f6; }
 .am .am-acc-avatar { position: relative; flex: none; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .am .am-acc-avatar:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 3px; }

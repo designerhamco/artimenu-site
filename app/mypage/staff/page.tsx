@@ -34,6 +34,7 @@ import { AmPill, AmPoints, AmScope, AmSectionTitle } from "@/components/renewal/
 import StaffInvitationForm from "./StaffInvitationForm";
 import StaffNicknameDialog from "./StaffNicknameDialog";
 import StaffPermissionDialog from "./StaffPermissionDialog";
+import { resolveAccountName } from "@/lib/account-name";
 import {
   cancelStaffInvitationAction,
   resendStaffInvitationAction,
@@ -183,9 +184,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
       .order("last_verified_at", { ascending: false }).limit(1),
     getAiCreditBalanceForUser(user.id).catch(() => null),
   ]);
-  const metadata = (user.user_metadata ?? {}) as Record<string, unknown>;
-  const metadataName = ["display_name", "full_name", "name", "nickname"].map(key => metadata[key]).find((value): value is string => typeof value === "string" && value.trim().length > 0)?.trim();
-  const accountName = businessNameResult.data?.[0]?.business_name?.trim() || metadataName || "내 계정";
+  const accountName = resolveAccountName({ appMetadata: user.app_metadata, userMetadata: user.user_metadata, businessName: businessNameResult.data?.[0]?.business_name }) || "내 계정";
   const accountStaffCount = membershipResult.error ? undefined : new Set(activeMemberships.map(({ user_id }) => user_id).filter(id => id !== user.id)).size;
 
   const roleDefaults = Object.fromEntries(STAFF_INVITATION_ROLES.map(role => [

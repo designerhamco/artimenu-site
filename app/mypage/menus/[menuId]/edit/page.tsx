@@ -169,6 +169,7 @@ import MenuQrDownloadModal from "@/components/mypage/MenuQrDownloadModal";
 import AmEditorShell from "@/components/renewal/AmEditorShell";
 import AvatarStack from "@/components/account/AvatarStack";
 import { getAccountAvatarUrl } from "@/lib/account-profile";
+import { resolveAccountName } from "@/lib/account-name";
 import { loadMenuSiteStaff, type MenuSiteStaffPerson } from "@/lib/server/menu-site-people";
 import AmHeaderAutoHide from "@/components/renewal/AmHeaderAutoHide";
 import AmNoticeField from "@/components/renewal/AmNoticeField";
@@ -3198,7 +3199,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   const railOpen = renewedWideTab && (await cookies()).get("am_rail_open")?.value === "1";
   const editorPeople = editorStaffPromise ? [
     { userId: user.id, email: user.email ?? null, imageUrl: getAccountAvatarUrl(user.id, user.user_metadata), owner: true, roleLabel: "사장",
-      name: ["display_name", "full_name", "name", "nickname"].map(key => (user.user_metadata as Record<string, unknown> | undefined)?.[key]).find((value): value is string => typeof value === "string" && value.trim().length > 0)?.trim() ?? null },
+      name: resolveAccountName({ appMetadata: user.app_metadata, userMetadata: user.user_metadata }) },
     ...((await editorStaffPromise).get(menuId) ?? []).filter(person => person.permissions.has("menu.edit"))
       .map(person => ({ userId: person.userId, name: person.name, email: person.email, roleLabel: person.roleLabel, changes: describeMenuSiteStaffPermissionChanges(person.role, person.permissions) })),
   ] : [];

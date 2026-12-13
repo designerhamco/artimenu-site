@@ -9,6 +9,7 @@ import InfoTooltip from "@/components/ui/InfoTooltip";
 import AccountDeletionPanel from "./AccountDeletionPanel";
 import KakaoLinkButton, { KakaoLinkResult } from "@/components/mypage/KakaoLinkButton";
 import AccountIdCopyButton from "./AccountIdCopyButton";
+import AccountNameEditor from "./AccountNameEditor";
 import ContactProfileEditor from "./ContactProfileEditor";
 import MarketingConsentSettings from "./MarketingConsentSettings";
 import ProfileImageEditor from "./ProfileImageEditor";
@@ -30,6 +31,8 @@ type AccountInfoSectionProps = {
   /** 사장 accounts keep the orange avatar. */
   owner?: boolean;
   name: string;
+  /** 계정 이름 (2026-12-13): 저장한 이름 → 상호 → 가입 때 이름. 없으면 null. */
+  accountName: string | null;
   email: string | null;
   avatarUrl: string | null;
   providerLabel: string;
@@ -64,6 +67,7 @@ export default function AccountInfoSection(props: AccountInfoSectionProps) {
         <div className="am-acc-head"><AmSectionTitle id="account-login-title">로그인 정보</AmSectionTitle></div>
         <ProfileImageEditor userId={props.userId} name={props.name} email={props.email} imageUrl={props.avatarUrl} owner={props.owner} />
         <dl className="am-acc-rows">
+          <Row label="계정 이름"><AccountNameEditor name={props.accountName} staffOnly={!props.owner} /></Row>
           <Row label="로그인 이메일">{props.email ?? "이메일 정보 없음"}</Row>
           <Row label="가입 방식">
             {props.providerLabel}
