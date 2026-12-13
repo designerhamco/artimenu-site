@@ -1,14 +1,12 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
-import { Button } from "@/app/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
-import { FieldMessage } from "@/app/components/ui/field-message";
+import { useId, useRef, useState, useTransition } from "react";
 import { Link2 } from "@/app/components/ui/site-icon";
 import { formatAmount } from "@/components/mypage/OrderReceipt";
 import type { OrderSettlementIntent } from "@/lib/order-settlement";
 import { initialOrderManagementActionState, type OrderManagementActionState } from "./action-state";
-import { amButtonClass } from "@/components/renewal";
+import { amButtonClass, AmButton, AmField, AmNotice, AmSelect } from "@/components/renewal";
+import AmDialog from "@/components/renewal/AmDialog";
 import type { PointOrderMutation } from "./OrderPointOperationDialog";
 
 export function SettlementButtons({ intent, disabled, open }: {
@@ -39,6 +37,7 @@ export default function OrderSettlementDialog({ intent, menuSiteId, mutateAction
   const [pending, startTransition] = useTransition();
   const request = useRef("");
   const paying = intent.action === "pay";
+  const formId = useId();
 
   function submit(input: FormData) {
     if (pending) return;
@@ -62,32 +61,27 @@ export default function OrderSettlementDialog({ intent, menuSiteId, mutateAction
     });
   }
   return (
-    <Dialog open onOpenChange={open => { if (!open && !pending) close(); }}>
-      <DialogContent scrollable data-order-settlement-dialog className="print:hidden" aria-describedby={undefined}
-        onCloseAutoFocus={onCloseAutoFocus} onEscapeKeyDown={event => { if (pending) event.preventDefault(); }}
-        onInteractOutside={event => { if (pending) event.preventDefault(); }}>
-        <DialogHeader reserveCloseButton><DialogTitle>{titles[intent.action]}</DialogTitle></DialogHeader>
-        <form action={submit} className="site-stack-block" aria-busy={pending}>
-          <ul className="site-stack-copy" aria-label="선택한 테이블">
-            {intent.tableLabels.map((label, index) => <li key={intent.tableIds[index]} className="type-body-sm">{label}</li>)}
-          </ul>
-          {intent.action !== "release" && <div className="site-action-row type-label" data-distribution="between">
-            <span>합계 · 주문 {intent.orderIds.length}건</span><strong>{formatAmount(intent.total)}</strong>
-          </div>}
-          {paying && <label className="site-field-stack">
-            <span className="type-label">외부에서 결제한 방법</span>
-            <select name="method" className="site-field" disabled={pending}>
-              <option value="manual_card">기존 카드 단말기</option>
-              <option value="manual_cash">현금</option>
-            </select>
-          </label>}
-          {error && <FieldMessage role="alert">{error}</FieldMessage>}
-          <div className="site-action-row" data-distribution="end">
-            <Button type="button" variant="outline" disabled={pending} onClick={close}>취소</Button>
-            <Button type="submit" disabled={pending}>{paying ? "결제 완료 기록" : titles[intent.action]}</Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <AmDialog open onOpenChange={open => { if (!open) close(); }} busy={pending} size="sm" surface="ops" onCloseAutoFocus={onCloseAutoFocus}
+      title={titles[intent.action]}
+      footer={<>
+        <AmButton disabled={pending} onClick={close}>취소</AmButton>
+        <AmButton type="submit" form={formId} variant="primary" disabled={pending}>{paying ? "결제 완료 기록" : titles[intent.action]}</AmButton>
+      </>}>
+      <form id={formId} action={submit} className="am-ops-dlg" aria-busy={pending} data-order-settlement-dialog>
+        <ul className="am-ops-dlg-tags" aria-label="선택한 테이블">
+          {intent.tableLabels.map((label, index) => <li key={intent.tableIds[index]}>{label}</li>)}
+        </ul>
+        {intent.action !== "release" && <dl className="am-kv"><div className="am-kv-total">
+          <dt>합계 · 주문 {intent.orderIds.length}건</dt><dd>{formatAmount(intent.total)}</dd>
+        </div></dl>}
+        {paying && <AmField htmlFor={`${formId}-method`} label="외부에서 결제한 방법">
+          <AmSelect id={`${formId}-method`} name="method" disabled={pending}>
+            <option value="manual_card">기존 카드 단말기</option>
+            <option value="manual_cash">현금</option>
+          </AmSelect>
+        </AmField>}
+        {error && <AmNotice tone="error" role="alert">{error}</AmNotice>}
+      </form>
+    </AmDialog>
   );
 }

@@ -11,8 +11,7 @@ import {orderHistoryHref,isCurrentOrder} from "@/lib/order-history-query";
 import { canRefundPaidOrder } from "@/lib/order-management";
 import { useActionState, useEffect, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ContentPanel } from "@/app/components/ui/content-panel";
-import { amButtonClass, AmNotice, AmSelect } from "@/components/renewal";
+import { amButtonClass, AmField, AmNotice, AmSelect, AmTextarea } from "@/components/renewal";
 import { orderMatchesStage, type OrderStageFilter } from "@/lib/order-management-list";
 import { AmOpsCard, AmOpsChip } from "@/components/renewal/AmOps";
 import OrderStage from "@/components/mypage/OrderStage";
@@ -35,24 +34,22 @@ import { mutateOrderAction } from "./actions";
 type Order = OrderDashboardPageData["orders"][number];
 function OrderItems({ order }: { order: Order }) {
   return (
-    <div className="site-stack-block">
+    <ul className="am-ops-oitems">
       {order.items.map((item) => (
-        <div key={item.id} className="site-stack-copy">
-          <p className="type-item-title break-words">
-            {item.name} × {item.quantity}
-          </p>
+        <li key={item.id}>
+          <b>{item.name} × {item.quantity}</b>
           {item.options.map((option, index) => (
-            <p key={index} className="type-body-sm site-copy-muted break-words">
+            <span key={index}>
               {option.groupName}: {option.valueName}
               {option.priceDelta !== 0
                 ? ` (${option.priceDelta > 0 ? "+" : ""}${formatAmount(option.priceDelta)})`
                 : ""}
-            </p>
+            </span>
           ))}
-          <p className="type-body-sm">단가 {formatAmount(item.unitPrice)} · 상품 금액 {formatAmount(item.lineTotal)}</p>
-        </div>
+          <span>단가 {formatAmount(item.unitPrice)} · 상품 금액 {formatAmount(item.lineTotal)}</span>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 export default function OrderDashboard({
@@ -138,157 +135,100 @@ export default function OrderDashboard({
     const source = recordSources?.[order.id];
     const recordMenuSiteId = source?.menuSiteId ?? menuSiteId;
     const recordPermissions = recordSources ? source?.permissions : permissions;
+    const field = `order-${order.id}`;
+    // Store-operations C (2026-12-13): renewal parts only; the same forms, field names, intents and permissions.
     return (
-      <ContentPanel
-        as="article"
-        key={order.id}
-        aria-label={`주문 #${order.orderNumber}`}
-      >
-        <div className="site-content-heading-row">
-          <div className="site-stack-copy">
-            {recordSources ? <p className="type-label break-words">{source?.menuSiteName ?? "확인 불가"}</p> : null}
-            <h3 className="type-content-title">
-              주문 #{order.orderNumber} · {order.tableLabel}
-            </h3>
-            <p className="type-caption site-copy-muted">
-              {formatKoreanDateTime(order.createdAt)}
-            </p>
-            <div className="site-action-row">
+      <article key={order.id} className="am-ops-odetail" aria-label={`주문 #${order.orderNumber}`}>
+        <header className="am-ops-odetail-head">
+          <div>
+            {recordSources ? <p className="am-ops-odetail-menu">{source?.menuSiteName ?? "확인 불가"}</p> : null}
+            <h3>주문 #{order.orderNumber} · {order.tableLabel}</h3>
+            <p className="am-ops-odetail-time">{formatKoreanDateTime(order.createdAt)}</p>
+            <div className="am-ops-odetail-chips">
               <OrderStage status={order.status} accept={order.acceptStage} />
               <AmOpsChip>
                 {PAYMENT_LABELS[order.paymentStatus] ?? order.paymentStatus}
               </AmOpsChip>
             </div>
           </div>
-          <p className="type-metric">{formatAmount(order.totalAmount)}</p>
-        </div>
+          <p className="am-ops-odetail-total">{formatAmount(order.totalAmount)}</p>
+        </header>
         <OrderItems order={order} />
         {order.alimtalk?.attempt && <OrderAlimtalkCell orderId={order.id} orderNumber={order.orderNumber}
           orderStatus={order.status} details={order.alimtalk} inOrderDetail />}
         {order.requestText ? (
-          <p className="type-body-sm">요청사항: {order.requestText}</p>
+          <p className="am-ops-odetail-note">요청사항: {order.requestText}</p>
         ) : null}
         {order.cancellationReason ? (
-          <p className="type-body-sm">취소 사유: {order.cancellationReason}</p>
+          <p className="am-ops-odetail-note">취소 사유: {order.cancellationReason}</p>
         ) : null}
-        <button
-          type="button"
-          onClick={() => setPrintOrders([order])}
-          className="site-button site-button-outline"
-        >
-          브라우저 영수증 인쇄
-        </button>
+        <div className="am-ops-odetail-actions">
+          <button type="button" onClick={() => setPrintOrders([order])} className={amButtonClass()}>
+            브라우저 영수증 인쇄
+          </button>
+        </div>
         {recordPermissions?.canManage && order.nextStatus ? (
-          <form
-            action={action}
-            className="site-stack-block site-content-divider"
-          >
+          <form action={action} className="am-ops-odetail-form">
             <input type="hidden" name="menuSiteId" value={recordMenuSiteId} />
             <input type="hidden" name="orderId" value={order.id} />
             <input type="hidden" name="nextStatus" value={order.nextStatus} />
-            {order.nextStatus !== "served" && <p className="type-label">
+            {order.nextStatus !== "served" && <p className="am-ops-odetail-label">
               다음 단계: {STATUS_LABELS[order.nextStatus]}
             </p>}
-            <div className="site-action-row">
-              <button
-                name="intent"
-                value="transition"
-                disabled={pending}
-                className="site-button site-button-primary"
-              >
+            <div className="am-ops-odetail-actions">
+              <button name="intent" value="transition" disabled={pending} className={amButtonClass({ variant: "primary" })}>
                 {order.nextStatus === "served" ? "픽업·서빙 완료" : "상태 변경"}
               </button>
             </div>
           </form>
         ) : null}
         {recordPermissions?.canMarkManualPayment && order.canMarkManualPayment ? (
-          <form
-            action={action}
-            className="site-stack-block site-content-divider"
-          >
+          <form action={action} className="am-ops-odetail-form">
             <input type="hidden" name="menuSiteId" value={recordMenuSiteId} />
             <input type="hidden" name="orderId" value={order.id} />
-            <label className="site-field-stack">
-              <span className="type-label">외부 결제 완료</span>
-              <select name="method" className="site-field w-full">
+            <AmField htmlFor={`${field}-method`} label="외부 결제 완료">
+              <AmSelect id={`${field}-method`} name="method">
                 <option value="manual_card">기존 카드 단말기</option>
                 <option value="manual_cash">현금</option>
-              </select>
-            </label>
-            <div className="site-action-row">
-              <button
-                name="intent"
-                value="manual-payment"
-                disabled={pending}
-                className="site-button site-button-outline"
-              >
+              </AmSelect>
+            </AmField>
+            <div className="am-ops-odetail-actions">
+              <button name="intent" value="manual-payment" disabled={pending} className={amButtonClass()}>
                 결제 완료 기록
               </button>
             </div>
           </form>
         ) : null}
         {recordPermissions?.canCancelUnpaid && order.canCancelUnpaid ? (
-          <form
-            action={action}
-            className="site-stack-block site-content-divider"
-          >
+          <form action={action} className="am-ops-odetail-form">
             <input type="hidden" name="menuSiteId" value={recordMenuSiteId} />
             <input type="hidden" name="orderId" value={order.id} />
-            <label className="site-field-stack">
-              <span className="type-label">미결제 주문 취소</span>
-              <textarea
-                name="reason"
-                required
-                maxLength={500}
-                rows={2}
-                placeholder="취소 사유"
-                className="site-field w-full resize-none"
-              />
-            </label>
-            <div className="site-action-row">
-              <button
-                name="intent"
-                value="cancel"
-                disabled={pending}
-                className="site-button site-button-outline-danger"
-              >
+            <AmField htmlFor={`${field}-cancel`} label="미결제 주문 취소">
+              <AmTextarea id={`${field}-cancel`} name="reason" required maxLength={500} rows={2} placeholder="취소 사유" />
+            </AmField>
+            <div className="am-ops-odetail-actions">
+              <button name="intent" value="cancel" disabled={pending} className={amButtonClass({ variant: "danger" })}>
                 주문 취소
               </button>
             </div>
           </form>
         ) : null}
         {recordPermissions?.canCancelUnpaid && recordPermissions.canMarkManualPayment && canRefundPaidOrder(order.status, order.paymentStatus) ? (
-          <form
-            action={action}
-            className="site-stack-block site-content-divider"
-          >
+          <form action={action} className="am-ops-odetail-form">
             <input type="hidden" name="menuSiteId" value={recordMenuSiteId} />
             <input type="hidden" name="orderId" value={order.id} />
-            <label className="site-field-stack">
-              <span className="type-label">환불 후 주문 취소</span>
-              <textarea
-                name="reason"
-                required
-                maxLength={500}
-                rows={2}
-                placeholder="환불 사유"
-                className="site-field w-full resize-none"
-              />
-            </label>
-            <p className="type-body-sm site-copy-muted">앱에서는 환불로 기록만 해요. 결제한 {formatAmount(order.totalAmount)}은 매장에서 직접 돌려주세요.</p>
-            <div className="site-action-row">
-              <button
-                name="intent"
-                value="refund"
-                disabled={pending}
-                className="site-button site-button-outline-danger"
-              >
+            <AmField htmlFor={`${field}-refund`} label="환불 후 주문 취소"
+              hint={`앱에서는 환불로 기록만 해요. 결제한 ${formatAmount(order.totalAmount)}은 매장에서 직접 돌려주세요.`}>
+              <AmTextarea id={`${field}-refund`} name="reason" required maxLength={500} rows={2} placeholder="환불 사유" />
+            </AmField>
+            <div className="am-ops-odetail-actions">
+              <button name="intent" value="refund" disabled={pending} className={amButtonClass({ variant: "danger" })}>
                 환불하고 취소
               </button>
             </div>
           </form>
         ) : null}
-      </ContentPanel>
+      </article>
     );
   }
   const records = orders.map(order => ({
@@ -337,7 +277,7 @@ export default function OrderDashboard({
           )} />
       )}
       renderDetail={ids => (
-        <div className="site-stack-group">
+        <div className="am-ops-odetails">
           {orders.filter(order => ids.includes(order.id)).map(detail)}
         </div>
       )}
