@@ -299,7 +299,6 @@ export default function CallDashboard({
               </article>
             );
           })}
-          <p className="am-ops-call-slot" aria-hidden="true">새 호출이 오면 여기 맨 앞에 떠요</p>
         </div>
       ) : <section className="am-ops-call-empty"><AmOpsEmpty>{view ? "새 호출이 오면 여기 맨 앞에 떠요" : "처리할 호출이 없어요."}</AmOpsEmpty></section>}
         <aside className="am-ops-calltoday" aria-labelledby={`${queryId}-today`}>

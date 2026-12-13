@@ -697,3 +697,13 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
 .am.am-ops-shell .am-ops-kbulk .am-ops-iconbtn { width: 40px; height: 40px; color: #000; }
 [data-kitchen-theme="dark"] .am-ops-kbulk { box-shadow: 0 10px 30px rgb(0 0 0 / 35%); }
 @media (max-width: 639px) { .am-ops-kbulk { bottom: 88px; overflow-x: auto; } }
+
+/* 주방 주문표 간격 (2026-12-13, user: "중요 테이블 내용이랑 요청사항 간격이 너무 없고 하단 간격도"): the 중요 테이블 box
+   keeps 8px to 요청사항 and 12px to the card foot; the head stays one line (⋯ never drops to its own row — the time pill
+   shortens instead). */
+.am-ops-shell .am-ops-kcard .am-ops-important-memo-box { margin-top: 4px; margin-bottom: 12px; }
+.am-ops-shell .am-ops-kcard .am-ops-important-memo-box + .am-ops-krequest { margin-top: -4px; }
+.am-ops-shell .am-ops-kcard-head { flex-wrap: nowrap; }
+.am-ops-shell .am-ops-kcard-head > :is(.am-ops-kcard-no, .am-ops-iconbtn, .am-check, label) { flex: none; }
+.am-ops-shell .am-ops-kcard-head > .am-ops-kcard-table { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am-ops-shell .am-ops-kcard-head > .am-ops-elapsed { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
