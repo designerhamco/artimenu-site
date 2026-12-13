@@ -247,7 +247,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
     detail: [lateOrders[0].tableLabel, firstItem(lateOrders[0]), orderLabel(lateOrders[0], autoAccept)].filter(Boolean).join(" · "), action: { href: `${menuBase}/kitchen`, label: "주방 보기" } });
   if (pendingCalls.length) todos.push({ key: "calls", tone: "accent", title: `호출 ${pendingCalls.length}건`,
     detail: byOldest(pendingCalls).slice(0, 2).map(call => `${call.tableLabel} ${call.requestLabel}`).join(" · "), action: { href: `${menuBase}/calls`, label: "호출 보기" } });
-  if (servedUnpaid.length) todos.push({ key: "unpaid", tone: "neutral", title: `서빙 끝 · 결제 남음 ${servedUnpaid.length}건`,
+  if (servedUnpaid.length) todos.push({ key: "unpaid", tone: "neutral", title: `서빙 완료 · 미결제 ${servedUnpaid.length}건`,
     detail: labels(servedUnpaid), action: { href: `${menuBase}/orders`, label: "결제하러" } });
   // 기기 연결 안내 (2026-12-13): while 주문/호출 받기 is on, tablets·kiosks switched on for it without a device.
   const unconnected = [...new Map([...(receptionOn("orders") ? unconnectedOrders : []), ...(receptionOn("calls") ? unconnectedCalls : [])]
