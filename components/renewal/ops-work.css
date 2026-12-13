@@ -275,7 +275,8 @@
 .am-ops-floor-savebar > [role="status"] { flex: 1 1 12rem; min-width: 0; }
 .am-ops-floor-savebar-tools { display: flex; flex-wrap: wrap; gap: 12px; }
 .am.am-ops-shell .am-ops-floor-savebar .am-btn { height: 40px; min-height: 0; padding: 0 16px; border: 1px solid #444; border-radius: 10px; background: #000; color: #fff; font-size: 14px; font-weight: 600; }
-.am.am-ops-shell .am-ops-floor-savebar .am-btn:hover:not(:disabled) { border-color: #fff; }
+.am.am-ops-shell .am-ops-floor-savebar .am-btn:hover:not(:disabled) { border-color: #fff; background: #1f1f1f; color: #fff; }
+.am.am-ops-shell .am-ops-floor-savebar .am-btn.am-ops-floor-save:hover:not(:disabled) { background: #e6e6e6; color: #000; }
 .am.am-ops-shell .am-ops-floor-savebar .am-btn:disabled { opacity: .45; }
 .am.am-ops-shell .am-ops-floor-savebar .am-btn.am-ops-floor-save { border-color: #fff; background: #fff; color: #000; }
 .am.am-ops-shell .am-ops-floor-savebar .am-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -349,7 +350,9 @@
 .am-ops-selbar-link { border: 0; background: none; padding: 0; color: #fff; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .am-ops-selbar-link:disabled { opacity: .45; cursor: default; }
 .am .am-ops-selbar .am-btn { height: 40px; border-color: #444; border-radius: 10px; background: #000; color: #fff; }
-.am .am-ops-selbar .am-btn:hover:not(:disabled) { border-color: #fff; }
+.am .am-ops-selbar .am-btn:hover:not(:disabled) { border-color: #fff; background: #1f1f1f; color: #fff; }
+.am .am-ops-selbar .am-btn.am-ops-selbar-accent:hover:not(:disabled) { border-color: #e03e00; background: #e03e00; }
+.am .am-ops-selbar .am-btn-danger:hover:not(:disabled) { color: #ff8a8a; }
 .am .am-ops-selbar .am-btn:disabled { opacity: .45; }
 .am .am-ops-selbar .am-btn.am-ops-selbar-accent { border-color: #ff4600; background: #ff4600; }
 .am .am-ops-selbar .am-btn > small { font-size: 12px; font-weight: var(--ds-fw-bold); opacity: .75; }
@@ -649,7 +652,7 @@
   .am-ops-orderbody[data-fill] > .am-ops-sidepanel { position: static; height: auto; max-height: none; min-height: 0; }
 }
 @media (min-width: 1280px) { .am-ops-orderbody[data-fill] > .am-ops-sidepanel { height: 100%; } }
-.am-ops-ogrid { --og-w: 160px; --og-h: 140px; display: grid; box-sizing: border-box; grid-template-columns: repeat(var(--og-cols), minmax(var(--og-w), 1fr)); grid-template-rows: repeat(var(--og-rows), minmax(var(--og-h), 1fr)); gap: 10px; padding: 14px; }
+.am-ops-ogrid { --og-w: 160px; --og-h: 112px; display: grid; box-sizing: border-box; grid-template-columns: repeat(var(--og-cols), minmax(var(--og-w), 1fr)); grid-template-rows: repeat(var(--og-rows), minmax(var(--og-h), 1fr)); gap: 10px; padding: 14px; }
 [data-order-density="compact"] > .am-ops-ogrid { --og-w: 120px; --og-h: 88px; }
 .am-ops-shell .am-ops-ogrid > .am-ops-ocell { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; overflow: hidden; background: #fff; }
 .am-ops-shell .am-ops-ogrid > .am-ops-ocell[data-disabled="true"] { background: #f7f7f7; box-shadow: none; }
@@ -683,3 +686,11 @@
 .am.am-ops-shell .am-ops-dlink { height: auto; min-height: 0; padding: 0; border: 0; background: none; color: #000; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .am.am-ops-shell .am-ops-dlink:disabled { opacity: .45; cursor: default; }
 .am.am-ops-shell .am-ops-dlink:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.am.am-ops-shell .am-ops-titlebar .am-btn { gap: 6px; }
+.am.am-ops-shell .am-ops-titlebar .am-btn > svg { width: 16px; height: 16px; }
+/* 주문 서랍 detail pass (2026-12-13, OpsSubC 01 measured): 중요 테이블 is a 32px / 8px button, the per-order 합계 shows
+   only when the drawer holds two orders or more (결제할 금액 already says it), foot buttons 40px, 알림톡 a small button. */
+.am.am-ops-shell .am-ops-sidepanel[data-bare] .am-ops-important-toggle { height: 32px; padding: 0 12px; border-color: #dcdcdc; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.am.am-ops-shell .am-ops-sidepanel[data-bare] .am-ops-important-toggle[aria-pressed="true"] { border-color: #000; }
+.am.am-ops-shell .am-ops-sidepanel[data-bare] .am-ops-dfoot-row > .am-btn { height: 40px; min-height: 0; }
+.am.am-ops-shell .am-ops-sidepanel[data-bare] .am-ops-atalk .am-btn { height: 32px; min-height: 0; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 600; }

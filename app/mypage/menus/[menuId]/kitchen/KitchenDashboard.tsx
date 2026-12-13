@@ -7,8 +7,8 @@ import { Fragment, useEffect, useId, useState, useTransition, type ReactNode } f
 import { List, PrinterFill, LayoutGrid } from "@/app/components/ui/site-icon";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
-import { AmCheck, AmOpsTitlebarTools, AmViewSwitch, AmOpsRefresh } from "@/components/renewal/AmOpsWork";
-import { X } from "@/app/components/ui/site-icon";
+import { AmCheck, AmOpsTitlebarTools, AmViewSwitch } from "@/components/renewal/AmOpsWork";
+import { Plus, X } from "@/app/components/ui/site-icon";
 import OrderReceipt from "@/components/mypage/OrderReceipt";
 import {
   canChangeKitchenStage, getKitchenMenuGroups, getKitchenStage, kitchenMenuKey, KITCHEN_ACTION_LABELS, KITCHEN_SELECTION_LIMIT,
@@ -239,8 +239,9 @@ export default function KitchenDashboard({
             items={[{ value: "board", label: "칸반", icon: <LayoutGrid aria-hidden="true" /> }, { value: "list", label: "리스트", icon: <List aria-hidden="true" /> }]} />
           {view === "board" ? <KitchenMenuFilter iconOnly {...menuFilterProps} /> : null}
           {nowButton}
-          <AmOpsRefresh busy={refreshing} onClick={() => { setError(undefined); refresh(() => router.refresh()); }} />
-          {manualOrder?.points.length ? <button type="button" className={amButtonClass({ variant: "primary" })} data-pos-open onClick={() => setTaking(true)}>+ 주문 받기</button> : null}
+          {/* OpsSubC2 04: 주문 받기 is a white button here (the kitchen's own work comes first); no refresh button —
+              the top bar's 실시간 already refreshes the screen. */}
+          {manualOrder?.points.length ? <button type="button" className={amButtonClass()} data-pos-open onClick={() => setTaking(true)}><Plus aria-hidden="true" />주문 받기</button> : null}
         </AmOpsTitlebarTools>
         {taking && manualOrder ? <ManualOrderDialog actions={manualOrder.actions} points={manualOrder.points} canPayNow={manualOrder.canPayNow}
           close={() => setTaking(false)} onCloseAutoFocus={() => undefined}
