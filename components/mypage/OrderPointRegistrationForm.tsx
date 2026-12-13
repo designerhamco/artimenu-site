@@ -16,7 +16,7 @@ export default function OrderPointRegistrationForm({ embedded = false, floorTool
   const roomReason = roomReady ? null : blockedReason ?? "룸을 먼저 추가하면 테이블·키오스크를 만들 수 있습니다.";
   const kioskReason = !kioskAvailable ? "키오스크 등록 기능을 현재 사용할 수 없습니다. 기존 등록 정보는 계속 확인할 수 있습니다." : null;
   const content = <>
-    <form data-unsaved-commit action={action} aria-busy={pending} aria-describedby={!roomReady ? reasonId : undefined} className={floorToolbar ? "site-floor-registration" : "am am-ops-regrow"}>
+    <form data-unsaved-commit action={action} aria-busy={pending} aria-describedby={!roomReady ? reasonId : undefined} className={floorToolbar ? "am-ops-fregister" : "am am-ops-regrow"}>
       <input type="hidden" name="menuSiteId" value={menuSiteId} /><input type="hidden" name="roomId" value={roomId} />
       {floorToolbar ? <>
         <input type="hidden" name="kind" value={kind} />

@@ -13,7 +13,7 @@ const time = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2
 /** 오늘 보낸 알림톡 (OpsSubC2 08-2): the newest 20 of today, under the customer's message bubble. Read only. */
 export default function OrderAlimtalkSentLog({ log }: { log: AlimtalkSentLog }) {
   return <section className="am-ops-card am-ops-sentlog-card" aria-label="오늘 보낸 알림톡">
-    <h4 className="type-item-title">오늘 보낸 알림톡 <span>{log.total}건{log.failed ? ` · 실패 ${log.failed}` : ""}{log.blocked ? ` · 못 보냄 ${log.blocked}` : ""}</span></h4>
+    <h4 className="am-ops-h-item">오늘 보낸 알림톡 <span>{log.total}건{log.failed ? ` · 실패 ${log.failed}` : ""}{log.blocked ? ` · 못 보냄 ${log.blocked}` : ""}</span></h4>
     {log.rows.length ? <ul className="am-ops-sentlog">
       {log.rows.map(row => <li key={row.id}>
         <time dateTime={row.at}>{time.format(new Date(row.at))}</time>

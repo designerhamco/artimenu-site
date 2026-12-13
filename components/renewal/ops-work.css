@@ -213,7 +213,7 @@
 .am.am-ops-shell [data-ops-tables] .site-floor-object .site-floor-object-label { font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; color: #000; }
 .am.am-ops-shell [data-ops-tables] .site-floor-object .site-floor-object-summary { font-size: 13px; font-weight: 400; color: #6b6b6b; }
 .am.am-ops-shell [data-ops-tables] [data-floor-room-management] .site-floor-object-label { align-self: flex-start; justify-self: start; padding-inline-end: 0; text-align: left; }
-.am.am-ops-shell [data-ops-tables] .site-floor-registration { display: block; }
+.am.am-ops-shell [data-ops-tables] .am-ops-fregister { display: block; }
 .am.am-ops-shell [data-ops-tables] .site-floor-room-registration { display: block; padding: 0; border: 0; background: none; }
 .am-ops-shell [data-ops-tables] .site-floor-object > .site-floor-object-actions { position: absolute; top: -10px; right: -10px; left: auto; z-index: 3; }
 .am.am-ops-shell [data-ops-tables] .site-floor-object > .site-floor-object-actions .am-ops-floor-x { display: grid; place-items: center; width: 26px; height: 26px; min-width: 0; min-height: 0; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #000; color: #fff; cursor: pointer; }
@@ -239,11 +239,12 @@
 .am.am-ops-shell .am-ops-fadd > button { flex: none; height: 44px; padding: 0 16px; border: 1px solid #000; border-radius: 10px; background: #000; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .am.am-ops-shell .am-ops-fadd > button:disabled { border-color: #dcdcdc; background: #efefef; color: #8c8c8c; cursor: not-allowed; }
 .am-ops-frow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 45px; padding: 0; border-top: 1px solid #e6e6e6; font-size: 14px; font-weight: 600; }
-.am-ops-frow .site-order-point-toggles { display: flex; align-items: center; gap: 14px; }
-.am-ops-frow .site-order-point-toggle { display: flex; align-items: center; gap: 6px; }
-.am-ops-frow .site-stack-copy { gap: 0; }
-.am.am-ops-shell .am-ops-frow .site-order-point-toggle > label { font-size: 12px; font-weight: 600; color: #6b6b6b; }
-.am.am-ops-shell .am-ops-frow .type-label { font-size: 13px; font-weight: 600; color: #444; }
+.am-ops-frow .am-ops-ptoggles { display: flex; flex-wrap: nowrap; align-items: center; gap: 14px; }
+.am-ops-frow .am-ops-ptoggle { display: flex; align-items: center; gap: 6px; }
+.am-ops-ptoggle-wrap { display: grid; min-width: 0; }
+.am.am-ops-shell .am-ops-frow .am-ops-ptoggle > label { font-size: 12px; font-weight: 600; color: #6b6b6b; white-space: nowrap; }
+.am-ops-prow { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; }
+.am.am-ops-shell .am-ops-frow .am-ops-plabel { font-size: 13px; font-weight: 600; color: #444; }
 .am.am-ops-shell .am-ops-frow .site-button { height: 32px; min-height: 0; padding: 0 10px; border: 1px solid #dcdcdc; border-radius: 8px; background: #fff; color: #000; font-size: 13px; font-weight: 600; }
 .am-ops-floor-arch { justify-content: flex-start; padding-bottom: 0; min-height: 0; padding-top: 12px; }
 .am-ops-floor-arch > span { margin-left: auto; font-size: 12px; font-weight: 500; color: #6b6b6b; }
@@ -813,3 +814,20 @@
 /* Selection bar: the reason 주문 결합 is off, and off buttons that still read as buttons. */
 .am-ops-selbar-why { font-size: 13px; color: #ffb59a; }
 .am .am-ops-selbar .am-btn:disabled { opacity: 1; border-color: #333; color: #7a7a7a; }
+
+/* 옛 부품 정리 마무리 (2026-12-13): the last site-/type- classes in store operations, same rendered values.
+   Inside `.am` the old type-* roles lost line height and letter spacing to renewal.css (same specificity, loaded
+   later), so only their size and weight ever applied — these keep exactly that. */
+.am-ops-content { min-width: 0; }
+.am-ops-viewstack { display: flex; flex-direction: column; gap: var(--site-space-content); }
+.am-ops-viewstack > * { margin-block: 0; }
+.am-ops-refreshrow { display: flex; justify-content: flex-end; }
+.am-ops-ftoggle { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; }
+.am-ops-ftoggle[data-end] { justify-content: flex-end; }
+.am-ops-ftoggle-label { font-size: var(--type-label-size); font-weight: 600; white-space: nowrap; }
+.am-ops-h-content { word-break: keep-all; font-size: var(--type-content-title-size); font-weight: var(--site-weight-content-title); }
+.am-ops-h-item { word-break: keep-all; font-size: var(--type-item-title-size); font-weight: 600; }
+/* The kitchen and order detail share the same checkered cooking flag. */
+.am-ops-cookflag { --flag-ink: var(--ui-text-subtle); display: inline-block; position: relative; flex: none; inline-size: .875rem; block-size: 1.25rem; border-inline-start: .09375rem solid var(--flag-ink); }
+.am-ops-cookflag[data-done="true"] { --flag-ink: var(--ui-state-positive); }
+.am-ops-cookflag::before { content: ""; position: absolute; inset: 0 0 auto; block-size: .625rem; background: repeating-conic-gradient(var(--flag-ink) 0% 25%, transparent 0% 50%) 0 0 / .25rem .25rem; }

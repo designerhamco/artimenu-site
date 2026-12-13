@@ -207,7 +207,7 @@ test("마이페이지와 직원 관리는 같은 제목 경계를 사용하고 �
 });
 
 // Store operations (2026-12-13 rebuild) take every size from the ops renewal CSS (components/renewal/ops*.css), not the old type roles.
-const storeOperationsRoute = /^(?:app\/mypage\/menus\/\[menuId\]\/(?:orders|calls|kitchen|pickup|tables|operations|qr|sales)\/|components\/mypage\/(?:floor-plan\/|TableTerminalConnections\.tsx$))/;
+const storeOperationsRoute = /^(?:app\/mypage\/menus\/\[menuId\]\/(?:orders|calls|kitchen|pickup|tables|operations|qr|sales)\/|components\/mypage\/(?:floor-plan\/|(?:TableTerminalConnections|OrderAlimtalkSentLog|StoreSalesSummary|RepresentativeQrCard|OrderReceipt)\.tsx$))/;
 
 test("활성 사이트 UI의 h1부터 h6까지 승인된 의미 기반 타이포 역할만 사용한다", () => {
   for (const path of siteUiFiles) {

@@ -24,7 +24,7 @@ export default function OrderReceipt({
 }) {
   return (
     <section data-order-receipt className="mx-auto max-w-[80mm] bg-white p-6 font-mono text-black">
-      <h2 className="type-content-title text-center">{menuSiteName}</h2>
+      <h2 className="am-ops-h-content text-center">{menuSiteName}</h2>
       <p className="mt-1 text-center text-copy">
         주문 #{order.orderNumber} · {order.tableLabel}
       </p>

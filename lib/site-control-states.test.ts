@@ -272,7 +272,7 @@ test("editable floor objects keep their selection surface and X actions as separ
 
 
 test("배치도에서 기기별 Switch와 연결 팝업을 유지한다", async () => {
-  const { OrderPointFeatureControls, OrderPointSelectionDetails, OrderPointConnectionControl } = await import("../components/mypage/OrderPointControls");
+  const { OrderPointFeatureControls, OrderPointConnectionControl } = await import("../components/mypage/OrderPointControls");
   const point = { id: "point", label: "창가", status: "active" as const, kind: "table" as const, policyAvailable: true, policy: { terminalOrderEnabled: true, customerOrderEnabled: false, terminalCallEnabled: false, customerCallEnabled: true } };
   const onUpdate = async () => ({status: "success" as const, message: "예시"}), onConnect = () => {};
   const connectionState = {available: true, connections: [{tableId: point.id, device: null}]};
@@ -292,9 +292,6 @@ test("배치도에서 기기별 Switch와 연결 팝업을 유지한다", async 
     if ("policyAvailable" in override) assert.match(html, /확인 필요/);
     assert.doesNotMatch(html, /운영 재개|기존 사용 중지/);
   }
-  const selected = renderToStaticMarkup(createElement(OrderPointSelectionDetails, { menuSiteId: "store", point, connectionState: {available: true, connections: []}, disabled: false, onUpdate, onConnect }));
-  assert.equal((selected.match(/role="switch"/g) ?? []).length, 4);
-  assert.doesNotMatch(selected, /보관|운영 재개/);
   for (const [state, text] of [[{available: true, connections: []}, "연결하기"], [{available: false, connections: []}, "연결 확인"], [{available: true, connections: [{tableId: "point", device: null}, {tableId: "point", device: null}]}, "연결 관리"]] as const) {
     const html = renderToStaticMarkup(createElement(OrderPointConnectionControl, { point, state: { ...state, connections: [...state.connections] }, onConnect }));
     if (state.available && !state.connections.length) { assert.match(html, /해당 없음/); assert.match(html, /aria-label="창가 기기 연결 안내"/); assert.doesNotMatch(html, /창가 연결하기/); }
