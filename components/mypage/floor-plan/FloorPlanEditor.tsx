@@ -17,7 +17,7 @@ import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/app/components/ui/tooltip";
 import { FieldActionRow } from "@/app/components/ui/field-action-row";
 import { ContentPanel } from "@/app/components/ui/content-panel";
-import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/app/components/ui/alert-dialog";
+import { AmButton, AmField, AmNotice, AmSelect } from "@/components/renewal";
 import { Checkbox } from "@/app/components/ui/checkbox";
 import { Button } from "@/app/components/ui/button";
 import { type InlineNameResult } from "@/app/components/ui/inline-name-editor";
@@ -417,19 +417,19 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
   const sidePanel = <aside className="am-ops-floor-side" aria-label="테이블·키오스크 설정">
     <section className="am-ops-floor-box" aria-label={selectedPoint ? `${selectedPoint.label} 설정` : "고른 테이블·키오스크"}>
       {selectedPoint ? <>
-        <h3 className="type-content-title am-ops-floor-box-title"><span>{selectedPoint.label}{selectedPoint.kind === "kiosk" ? <small>키오스크</small> : null}</span>
+        <h3 className="am-ops-floor-box-title"><span>{selectedPoint.label}{selectedPoint.kind === "kiosk" ? <small>키오스크</small> : null}</span>
           <span className="am-ops-pill" data-tone={selectedPoint.status === "active" ? "done" : "neutral"}>{selectedPoint.status === "active" ? "사용 중" : "꺼짐"}</span></h3>
         {pointEditor}
         {pointSettings}
         {pointActions ? <div className="am-ops-frow am-ops-floor-arch">{pointActions}<span>주문 이력은 남아요</span></div> : null}
       </> : <>
-        <h3 className="type-content-title am-ops-floor-box-title">{checked.length ? `${checked.length}개 선택` : "고른 것 없음"}</h3>
+        <h3 className="am-ops-floor-box-title">{checked.length ? `${checked.length}개 선택` : "고른 것 없음"}</h3>
         <p className="am-ops-floor-box-note">{checked.length ? "아래 검정 띠에서 다른 룸으로 옮기거나, 여기서 보관할 수 있어요." : "배치도에서 테이블·키오스크를 누르면 이름, 주문·호출 받기, 기기 연결, 보관을 여기서 바꿔요."}</p>
         <div className="am-ops-floor-pick">{selectionButtons}</div>
       </>}
     </section>
     <section className="am-ops-floor-box" aria-label="새로 등록">
-      <h3 className="type-content-title am-ops-floor-box-title">새로 등록</h3>
+      <h3 className="am-ops-floor-box-title">새로 등록</h3>
       <div ref={registrationToolbarRef} tabIndex={-1} className="site-floor-room-registration" role="group" aria-label="테이블·키오스크 등록 도구">
         <div className="site-field-stack">{registrationContent}</div>
       </div>
@@ -559,43 +559,33 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
     </FloorPlanWorkspace>
     {roomManagement ? sidePanel : null}
     </div>
-    <AlertDialog open={moveDialogOpen} onOpenChange={setMoveDialogOpen}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>선택한 항목을 이동할까요?</AlertDialogTitle>
-          <AlertDialogDescription>
-            {selectedForMove.map(id => points.find(point => point.id === id)?.label).filter(Boolean).join(", ")}{roomManagement ? "" : ` → ${targetRoom?.name}`}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        {roomManagement ? <label className="site-field-stack type-label" htmlFor={`${transferId}-dialog`}>옮길 룸
-          <select id={`${transferId}-dialog`} className="site-field w-full" value={targetRoomId} onChange={event => { setTargetRoomId(event.target.value); setMoveError(""); }}>
+    <AmDialog open={moveDialogOpen} onOpenChange={setMoveDialogOpen} size="sm" surface="ops" title="선택한 항목을 이동할까요?"
+      subtitle={<>{selectedForMove.map(id => points.find(point => point.id === id)?.label).filter(Boolean).join(", ")}{roomManagement ? "" : ` → ${targetRoom?.name}`}</>}
+      footer={<>
+        <AmButton onClick={() => setMoveDialogOpen(false)}>취소</AmButton>
+        <AmButton variant="primary" disabled={pending || !canChangeLayout || !targetRoom || (roomManagement && !targetRoomId)}
+          onClick={() => { if (targetRoom) moveSelection(targetRoom.id); }}>이동</AmButton>
+      </>}>
+      <div className="am-ops-dlg">
+        {roomManagement ? <AmField htmlFor={`${transferId}-dialog`} label="옮길 룸">
+          <AmSelect id={`${transferId}-dialog`} value={targetRoomId} onChange={event => { setTargetRoomId(event.target.value); setMoveError(""); }}>
             <option value="">룸을 고르세요</option>
             {otherRooms.map(r => <option key={r.id} value={r.id}>{r.name || "이름 없는 룸"}</option>)}
-          </select>
-        </label> : null}
-        {moveError && <p role="alert" className="type-body-sm text-destructive">{moveError}</p>}
-        <AlertDialogFooter>
-          <AlertDialogCancel>취소</AlertDialogCancel>
-          <Button type="button" disabled={pending || !canChangeLayout || !targetRoom || (roomManagement && !targetRoomId)}
-            onClick={() => { if (targetRoom) moveSelection(targetRoom.id); }}>이동</Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-    <AlertDialog open={Boolean(archiveSelection)} onOpenChange={open => { if (!open && !pending) setArchiveSelection(undefined); }}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>선택한 {archiveSelection?.length}개 항목을 보관할까요?</AlertDialogTitle>
-          <AlertDialogDescription>운영 목록에서는 빠지며, 기존 주문·호출 기록은 유지됩니다.</AlertDialogDescription>
-        </AlertDialogHeader>
-        {archiveError && <p role="alert" className="type-body-sm text-destructive">{archiveError}</p>}
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>취소</AlertDialogCancel>
-          <Button type="button" disabled={pending || Boolean(layoutLock)} onClick={archiveCheckedPoints}>보관하기</Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-    <div className="site-stack-block">
-      {feedback?.error ? <p className="type-body-sm text-destructive" role="alert">{feedback.message}</p> : null}
+          </AmSelect>
+        </AmField> : null}
+        {moveError && <AmNotice tone="error" role="alert">{moveError}</AmNotice>}
+      </div>
+    </AmDialog>
+    <AmDialog open={Boolean(archiveSelection)} onOpenChange={open => { if (!open) setArchiveSelection(undefined); }} busy={pending} size="sm" surface="ops"
+      title={`선택한 ${archiveSelection?.length ?? 0}개 항목을 보관할까요?`} subtitle="운영 목록에서는 빠지며, 기존 주문·호출 기록은 유지됩니다."
+      footer={<>
+        <AmButton disabled={pending} onClick={() => setArchiveSelection(undefined)}>취소</AmButton>
+        <AmButton variant="primary" disabled={pending || Boolean(layoutLock)} onClick={archiveCheckedPoints}>보관하기</AmButton>
+      </>}>
+      {archiveError ? <AmNotice tone="error" role="alert">{archiveError}</AmNotice> : null}
+    </AmDialog>
+    <div className="am-ops-dlg">
+      {feedback?.error ? <AmNotice tone="error" role="alert">{feedback.message}</AmNotice> : null}
       {pending ? <LoadingState inline label={roomAddPending ? "룸을 추가하고 있습니다." : renamePending ? "룸 이름을 저장하고 있습니다." : "배치도를 저장하고 있습니다."} /> : null}
     </div>
     </div>
