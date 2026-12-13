@@ -36,3 +36,10 @@ test("주문 배치도는 남은 화면 높이를 채우고, 테이블을 고를
   assert.match(css, /\.am-ops-ogrid \{ --og-w: 160px; --og-h: 112px;/);
   assert.match(css, /\[data-order-density="compact"\] > \.am-ops-ogrid \{ --og-w: 120px; --og-h: 88px; \}/);
 });
+
+test("테이블·키오스크 배치도도 주문 배치도처럼 한 화면을 채우고 넘치면 안에서 스크롤한다", () => {
+  const css = readFileSync("components/renewal/ops-work.css", "utf8");
+  assert.match(css, /\[data-ops-tables\]:has\(\.site-floor-viewport\[data-fit\]\) \.am-ops-rooms-wrap \{ display: flex; flex-direction: column; height: max\(480px, calc\(100dvh - 148px\)\); \}/);
+  assert.match(css, /\[data-ops-tables\] \.site-floor-viewport\[data-fit\] \{ flex: 1; min-height: 0; max-height: none; overflow: auto; \}/);
+  assert.match(css, /aspect-ratio: auto !important; width: 100%; height: 100%;/);
+});
