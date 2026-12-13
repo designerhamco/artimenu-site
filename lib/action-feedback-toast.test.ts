@@ -32,7 +32,7 @@ test("매장 운영·직원 액션은 단순 성공을 토스트로, 실패 원�
   const floor = readSource("components/mypage/floor-plan/FloorPlanEditor.tsx");
   assert.match(floor, /<ActionFeedbackToast message=\{feedback\?\.error === false \? feedback.message : undefined\} eventKey=\{feedback\}/);
   assert.match(floor, /feedback\?\.error \? <(?:p|AmNotice)[^>]*role="alert"/);
-  assert.match(floor, /저장하지 않은 변경사항이 있습니다/);
+  assert.match(floor, /저장하지 않은 변경이 있어요/);
 
   const tables = readSource("app/mypage/menus/[menuId]/tables/MenuTableManager.tsx");
   assert.match(tables, /<ActionFeedbackToast message=\{createState\.message\}/);

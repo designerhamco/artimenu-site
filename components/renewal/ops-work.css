@@ -624,3 +624,7 @@
 .am.am-ops-regrow { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; align-items: end; gap: 8px; }
 .am.am-ops-regbox { display: grid; gap: 8px; padding: 16px; border-radius: 14px; background: #f7f7f7; }
 @media (max-width: 639px) { .am.am-ops-regrow { grid-template-columns: minmax(0, 1fr) auto; } .am.am-ops-regrow > .am-field:first-of-type { grid-column: 1 / -1; } }
+
+/* Floor editor body: the same 24px column the old stack gave (2026-12-13) */
+.am-ops-floor-wrap { display: grid; gap: 24px; min-width: 0; }
+.am-ops-floor-wrap > * { margin-block: 0; }
