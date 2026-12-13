@@ -1,7 +1,6 @@
 "use client";
 
 import { AmImportantStar } from "@/components/renewal/AmImportantMark";
-import { ContentPanel } from "@/app/components/ui/content-panel";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import { AmOpsCard, AmOpsChip, AmOpsEmpty } from "@/components/renewal/AmOps";
 import { AmOpsBar, AmOpsCounts, AmOpsSpacer, AmOpsTitlebarTools, AmRoomTabs, AmViewSwitch, AmOpsRefresh } from "@/components/renewal/AmOpsWork";
@@ -397,45 +396,33 @@ export default function CallDashboard({
                       </td>
         </>} />}
         renderDetail={(ids) => (
-          <div className="site-stack-group">
+          <div className="am-ops-odetails">
             {filteredCalls
               .filter((call) => ids.includes(call.id))
               .map((call) => (
-                <ContentPanel
-                  as="article"
-                  key={call.id}
-                  aria-label={`호출 #${call.callNumber}`}
-                >
-                  <div className="site-content-heading-row">
-                    <h3 className="type-content-title">{call.requestLabel}</h3>
-                    <span className="am"><AmOpsChip tone={STATUS_TONES[call.status]}>{STATUS_LABELS[call.status] ?? call.status}</AmOpsChip></span>
-                  </div>
-                  {recordSources ? <p className="type-label break-words">{recordSources[call.id]?.menuSiteName ?? "확인 불가"}</p> : null}
-                  <p className="type-body-sm">
-                    {call.tableLabel} · 호출 #{call.callNumber}
-                  </p>
-                  <p className="type-caption site-copy-muted">
-                    접수 {formatKoreanDateTime(call.createdAt)}
-                  </p>
-                  {call.acknowledgedAt ? (
-                    <p className="type-caption site-copy-muted">
-                      확인 {call.acknowledgedByLabel ?? "직원"} ·{" "}
-                      {formatKoreanDateTime(call.acknowledgedAt)}
-                    </p>
-                  ) : null}
-                  {call.completedAt ? (
-                    <p className="type-caption site-copy-muted">
-                      완료 {call.completedByLabel ?? "직원"} ·{" "}
-                      {formatKoreanDateTime(call.completedAt)}
-                    </p>
-                  ) : null}
-                  {call.cancelledAt ? (
-                    <p className="type-caption site-copy-muted">
-                      손님 취소 {formatKoreanDateTime(call.cancelledAt)}
-                    </p>
-                  ) : null}
-                  <div className="site-action-row">{callAction(call)}</div>
-                </ContentPanel>
+                <article key={call.id} className="am-ops-odetail" aria-label={`호출 #${call.callNumber}`}>
+                  <header className="am-ops-odetail-head">
+                    <div>
+                      {recordSources ? <p className="am-ops-odetail-menu">{recordSources[call.id]?.menuSiteName ?? "확인 불가"}</p> : null}
+                      <h3>{call.requestLabel}</h3>
+                      <p className="am-ops-odetail-time">{call.tableLabel} · 호출 #{call.callNumber}</p>
+                    </div>
+                    <AmOpsChip tone={STATUS_TONES[call.status]}>{STATUS_LABELS[call.status] ?? call.status}</AmOpsChip>
+                  </header>
+                  <dl className="am-ops-cdetail-log">
+                    <div><dt>접수</dt><dd>{formatKoreanDateTime(call.createdAt)}</dd></div>
+                    {call.acknowledgedAt ? (
+                      <div><dt>확인</dt><dd>{call.acknowledgedByLabel ?? "직원"} · {formatKoreanDateTime(call.acknowledgedAt)}</dd></div>
+                    ) : null}
+                    {call.completedAt ? (
+                      <div><dt>완료</dt><dd>{call.completedByLabel ?? "직원"} · {formatKoreanDateTime(call.completedAt)}</dd></div>
+                    ) : null}
+                    {call.cancelledAt ? (
+                      <div><dt>손님 취소</dt><dd>{formatKoreanDateTime(call.cancelledAt)}</dd></div>
+                    ) : null}
+                  </dl>
+                  <div className="am-ops-odetail-actions">{callAction(call)}</div>
+                </article>
               ))}
           </div>
         )}
