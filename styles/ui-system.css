@@ -260,8 +260,13 @@
 }
 .site-switch:disabled[data-state="checked"] .site-switch-track { border-color: var(--ui-switch-disabled-on); background: var(--ui-switch-disabled-on); }
 .site-switch:disabled .site-switch-thumb { background: var(--ui-switch-disabled-thumb); }
-.site-switch[data-loading] .site-switch-thumb { display: grid; place-items: center; color: var(--ui-switch-disabled-track); }
-.site-switch-spinner { width: calc(var(--ui-switch-thumb-size) * .6); height: calc(var(--ui-switch-thumb-size) * .6); }
+/* Saving (2026-12-14, user: "토글 동그라미 안에 스피너"): keep the track's own colour and a white thumb with a dark
+   spinner, instead of the faded disabled look that hid the spinner. */
+.site-switch[data-loading] { cursor: progress; }
+.site-switch[data-loading] .site-switch-track { border-color: var(--ui-switch-off); background: var(--ui-switch-off); }
+.site-switch[data-loading][data-state="checked"] .site-switch-track { border-color: var(--ui-switch-on); background: var(--ui-switch-on); }
+.site-switch[data-loading] .site-switch-thumb { display: grid; place-items: center; background: var(--ui-switch-thumb); color: var(--ui-switch-on); }
+.site-switch-spinner { width: calc(var(--ui-switch-thumb-size) * .8); height: calc(var(--ui-switch-thumb-size) * .8); }
 
 @media (prefers-reduced-motion: reduce) {
   .site-switch-track, .site-switch-thumb { transition: none; }
