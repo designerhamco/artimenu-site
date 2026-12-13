@@ -389,9 +389,10 @@ Policies:
 - 확정: Payment secrets are server-only.
 - 확정: Success screen alone is insufficient; server lookup and/or webhook verification is required.
 - 확정: Idempotency is mandatory.
-- 미결정: PG provider.
-- 미결정: PG fees.
-- 미결정: Refund, partial cancel, and settlement details.
+- 확정 (2026-12-14): The store owner picks and contracts the PG; ArtiMenu supports Toss Payments first, then PortOne V2 channels (KG Inicis, NICE, KCP, KakaoPay, NaverPay and others). See `docs/prepay-pg-decision.md`.
+- 확정 (2026-12-14): PG fees and settlement are between the store and its PG; ArtiMenu never receives or settles the money.
+- 확정 (2026-12-14): The first release cancels prepaid orders in full only; partial cancel (removing one menu) comes later.
+- 미결정: Settlement reporting beyond the existing sales summary.
 
 Store settings:
 
@@ -666,8 +667,8 @@ Do not infer these in implementation:
 - 미결정: Order/Call pricing.
 - 미결정: `product_key`.
 - 확정: Smart Call has no separate trial; it follows the Multi-page Dining subscription. Dormant Order has no trial.
-- 미결정: Final PG provider.
-- 미결정: PG fee policy.
+- 확정 (2026-12-14): PG provider is the store's choice among the PGs ArtiMenu supports (Toss Payments first, then PortOne V2).
+- 확정 (2026-12-14): PG fees are the store's own contract with its PG.
 - 미결정: Settlement cycle.
 - 미결정: Maximum staff count.
 - 미결정: Refund and partial refund details.
