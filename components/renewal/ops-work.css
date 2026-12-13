@@ -360,7 +360,7 @@
 
 /* 주문 서랍: white 14px column, empty until a table is chosen. */
 @media (min-width: 1280px) {
-  .am-ops-shell .am-ops-orderbody > .am-ops-sidepanel { top: calc(var(--site-header-height, 64px) + 76px); height: calc(100vh - var(--site-header-height, 64px) - 152px); max-height: none; min-height: 480px; border-radius: 14px; }
+  .am-ops-shell .am-ops-orderbody > .am-ops-sidepanel { top: calc(var(--site-header-height, 64px) + 76px); height: calc(100vh / var(--ops-z, 1) - var(--site-header-height, 64px) - 152px); max-height: none; min-height: 480px; border-radius: 14px; }
 }
 .am-ops-shell .am-ops-drawer-empty { display: grid; grid-template-rows: 1fr; place-items: center; text-align: center; }
 .am-ops-drawer-empty > p { margin: 0; font-size: var(--ds-fs-15); font-weight: var(--ds-fw-bold); line-height: 1.5; color: #8c8c8c; }
@@ -637,8 +637,10 @@
    itself instead (page scrolling still passes through when it reaches an end). The drawer shows only while a table
    is chosen; otherwise the board takes the full width. */
 @media (min-width: 1024px) {
-  .am-ops-main:has(.am-ops-orderbody[data-fill]) { row-gap: 0; padding-bottom: 20px; }
-  .am-ops-orderbody[data-fill] { height: max(440px, calc(100dvh - 148px)); align-items: stretch; }
+  /* Same gap in 배치도 and 리스트, so the stage buttons do not jump when the view changes. */
+  .am-ops-main:has(.am-ops-orderbody) { row-gap: 0; }
+  .am-ops-main:has(.am-ops-orderbody[data-fill]) { padding-bottom: 20px; }
+  .am-ops-orderbody[data-fill] { height: max(440px, calc(100dvh / var(--ops-z, 1) - 148px)); align-items: stretch; }
   .am-ops-orderbody[data-fill] > .am-ops-gwrap { display: flex; flex-direction: column; min-height: 0; }
   .am-ops-orderbody[data-fill] > .am-ops-gwrap > .am-ops-rooms-wrap { display: flex; flex: 1; flex-direction: column; min-height: 0; }
   .am-ops-orderbody[data-fill] .am-ops-roompanel,
@@ -704,7 +706,7 @@
 @media (min-width: 1280px) {
   .am-ops-main:has([data-ops-tables] .am-floor-vp[data-fit]) { row-gap: 0; padding-bottom: 20px; }
   [data-ops-tables]:has(.am-floor-vp[data-fit]) > .am-ops-tables { display: block; }
-  [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-rooms-wrap { display: flex; flex-direction: column; height: max(480px, calc(100dvh - 148px)); }
+  [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-rooms-wrap { display: flex; flex-direction: column; height: max(480px, calc(100dvh / var(--ops-z, 1) - 148px)); }
   [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-roompanel,
   [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-floor-wrap { display: flex; flex: 1; flex-direction: column; min-height: 0; gap: 12px; }
   [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-floor-wrap { gap: 0; }
@@ -828,6 +830,19 @@
 /* The kitchen and order detail share the same checkered cooking flag. */
 .am-ops-cookflag { --flag-ink: var(--ui-text-subtle); display: inline-block; position: relative; flex: none; inline-size: .875rem; block-size: 1.25rem; border-inline-start: .09375rem solid var(--flag-ink); }
 .am-ops-cookflag[data-done="true"] { --flag-ink: var(--ui-state-positive); }
+/* In the order drawer the flag sits on the menu name's line instead of rising above it. */
+.am-ops-ditem-n > [role="img"] { display: inline-flex; margin-inline-start: 6px; vertical-align: -2px; }
+.am-ops-ditem-n .am-ops-cookflag { block-size: 1em; inline-size: .75em; }
+.am-ops-ditem-n .am-ops-cookflag::before { block-size: .5em; }
+/* 가로 · 세로 · 되돌리기 stay together on one line when the room row wraps. */
+.am-ops-roomtrail { display: inline-flex; flex: none; align-items: center; gap: 8px; }
+/* Below 1280px a work bar may wrap its tools onto two rows; the title then stays on the first row. */
+@media (min-width: 640px) and (max-width: 1279px) {
+  .am.am-ops-shell .am-ops-titlebar { align-items: flex-start; min-height: 0; padding-block: 14px; }
+  html .am.am-ops-shell .am-ops-titlebar > h1 { line-height: 40px; }
+  .am.am-ops-shell .am-ops-titlebar > .am-ops-titlebar-meta { align-self: center; }
+}
+@media (min-width: 640px) and (max-width: 1023px) { .am.am-ops-shell .am-ops-titlebar { padding-block: 10px; } }
 .am-ops-cookflag::before { content: ""; position: absolute; inset: 0 0 auto; block-size: .625rem; background: repeating-conic-gradient(var(--flag-ink) 0% 25%, transparent 0% 50%) 0 0 / .25rem .25rem; }
 
 /* 호출 내역 (2026-12-13, user: "input박스·셀렉박스 시안이랑 비교"): the same filter pills and search as 주문 이력 (OpsSubC 02-2),
