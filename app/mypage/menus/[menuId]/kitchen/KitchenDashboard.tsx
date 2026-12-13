@@ -2,14 +2,13 @@
 
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { useRouter } from "next/navigation";
-import { createPortal } from "react-dom";
 import { Fragment, useEffect, useId, useState, useTransition, type ReactNode } from "react";
 import { List, PrinterFill, LayoutGrid } from "@/app/components/ui/site-icon";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { AmCheck, AmOpsTitlebarTools, AmViewSwitch } from "@/components/renewal/AmOpsWork";
 import { Plus, X } from "@/app/components/ui/site-icon";
-import OrderReceipt from "@/components/mypage/OrderReceipt";
+import ReceiptPrintSheet from "@/components/mypage/ReceiptPrintSheet";
 import {
   canChangeKitchenStage, getKitchenMenuGroups, getKitchenStage, kitchenMenuKey, KITCHEN_SELECTION_LIMIT,
   KITCHEN_STAGE_ACTIONS, KITCHEN_STAGE_LABELS, KITCHEN_STAGES,
@@ -214,14 +213,7 @@ export default function KitchenDashboard({
 
   return (
     <>
-      {printing.length > 0 && createPortal(
-        <div className={`${styles.printContainer} hidden print:block`}>
-          {printing.map(order => (
-            <div key={order.id} className={styles.printReceipt}><OrderReceipt order={order} menuSiteName={menuSiteName} /></div>
-          ))}
-        </div>,
-        document.body,
-      )}
+      <ReceiptPrintSheet receipts={printing.map(order => ({ key: order.id, order, menuSiteName }))} />
       <div className="print:hidden">
         <AmOpsTitlebarTools>
           {rooms.length > 0 ? <AmViewSwitch label="룸 선택" value={activeRoom} onChange={value => {

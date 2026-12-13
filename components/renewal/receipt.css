@@ -1,0 +1,18 @@
+/* 영수증 · 청구서 · 주방 주문표 (print only). Sized for the receipt roll, not the screen: 80mm paper prints 72mm
+   wide, 58mm paper 48mm (lib/receipt-paper.ts, chosen per browser in 주문 설정 › 인쇄; loaded by ReceiptPrintSheet). Pure black: thermal heads
+   print grey as dots. */
+.am-receipt { box-sizing: border-box; inline-size: 72mm; margin: 0 auto; padding: 3mm 0 6mm; background: #fff; color: #000; font-family: var(--font-family-site-ui); font-size: 10pt; line-height: 1.35; font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; }
+.am-receipt[data-receipt-paper="58"] { inline-size: 48mm; font-size: 8.5pt; }
+.am-receipt :where(p) { margin: 0; }
+.am-receipt-store { margin: 0; font-size: 1.3em; font-weight: 700; line-height: 1.25; text-align: center; }
+.am-receipt-head { margin-top: 1.5mm; font-size: 1.4em; font-weight: 700; text-align: center; }
+.am-receipt-time { font-size: 0.9em; text-align: center; }
+.am-receipt-rule { margin: 2.5mm 0; border: 0; border-top: 1px dashed #000; }
+.am-receipt-item + .am-receipt-item { margin-top: 1.5mm; }
+.am-receipt-line { display: flex; align-items: baseline; justify-content: space-between; gap: 2mm; }
+.am-receipt-name { min-width: 0; font-weight: 600; }
+.am-receipt-price { flex: none; white-space: nowrap; }
+.am-receipt-option { padding-left: 2mm; font-size: 0.9em; }
+.am-receipt-request { margin-top: 2mm; padding: 1.5mm 2mm; border: 1px solid #000; font-weight: 600; }
+.am-receipt-total { font-size: 1.2em; font-weight: 700; }
+.am-receipt-state { margin-top: 2mm; font-size: 0.85em; }
