@@ -13,7 +13,7 @@ import { useActionState, useCallback, useId, useRef, useState } from "react";
 import { Armchair, Monitor } from "@/app/components/ui/site-icon";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import type { ArchivedMenuTableListItem } from "@/lib/menu-table-management";
-import type { OrderPointConnectionState } from "@/components/mypage/OrderPointConnectionSummary";
+import type { OrderPointConnectionState } from "@/lib/order-point-connection";
 import { OrderPointFeatureControls, OrderPointConnectionControl, OrderPointArchiveControl, type ManagedOrderPoint } from "@/components/mypage/OrderPointControls";
 import AmDialog from "@/components/renewal/AmDialog";
 import { ChevronRight } from "@/app/components/ui/site-arrow";
