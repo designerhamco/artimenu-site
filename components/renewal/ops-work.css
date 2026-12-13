@@ -903,7 +903,6 @@
 
 /* 공용 태블릿 연결 guide at the top of the connection dialog (video slot + steps). */
 .am .am-ops-tguide { display: grid; gap: 12px; margin-bottom: 16px; padding: 12px; border-radius: 12px; background: #f7f7f7; }
-.am .am-ops-tguide video, .am .am-ops-tguide-slot { width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: #e9e9e9; }
-.am .am-ops-tguide-slot { display: grid; place-items: center; font-size: 13px; font-weight: 600; color: #6b6b6b; }
+.am .am-ops-tguide .am-gs { border-radius: 8px; }
 .am .am-ops-tguide ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13px; line-height: 1.5; color: #333; list-style: decimal; }
 .am .am-ops-tguide b { font-weight: 700; color: #000; }
