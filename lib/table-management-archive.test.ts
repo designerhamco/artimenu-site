@@ -150,7 +150,7 @@ test("보관 복원도 저장된 룸을 확인하기 전에는 상태를 변경�
 
 test("빈 칸이 없거나 주문을 접수 중인 룸에서는 보관 항목을 복원하지 않는다", async () => {
   const archivedId = "44444444-4444-4444-8444-444444444444";
-  for (const [options, reason] of [[{ fullRoom: true }, /빈 칸이 부족/], [{ orderEnabled: true }, /주문 접수/]] as const) {
+  for (const [options, reason] of [[{ fullRoom: true }, /빈 칸이 부족/], [{ orderEnabled: true }, /주문 받기/]] as const) {
     const f = fixture(options);
     await assert.rejects(f.service.restoreMenuTable({ menuSiteId: siteId, tableId: archivedId, roomId: siteId, label: "창가" }), reason);
     assert.deepEqual(f.writes, []);

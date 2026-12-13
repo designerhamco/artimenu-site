@@ -1,5 +1,6 @@
 import {SectionHeader} from "@/app/components/ui/section-header";
 import { loadOrderAlimtalkStatus } from "@/lib/server/order-alimtalk-auto-service";
+import { listUnconnectedTerminalPoints } from "@/lib/server/table-terminal-service";
 import { alimtalkBalanceMessage } from "@/components/mypage/AlimtalkBalanceNotice";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -154,7 +155,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   const access = selectedSite.operationAccess;
   const canReadTables = selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage");
   const canReadSales = access.sales && selectedSite.permissions.includes("sales.read");
-  const [orderData, callData, tableData, pickupData, reception, salesData, alimtalkStatus] = await Promise.all([
+  const [orderData, callData, tableData, pickupData, reception, salesData, alimtalkStatus, unconnectedOrders, unconnectedCalls] = await Promise.all([
     loadOptionalDashboard(access.orders, "orders", () => listOrderDashboard(selectedSite.menuSiteId)),
     loadOptionalDashboard(access.calls, "calls", () => listCallDashboard(selectedSite.menuSiteId)),
     loadOptionalDashboard(canReadTables, "tables", () => listMenuTables(selectedSite.menuSiteId)),
@@ -162,6 +163,8 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
     loadReception(selectedSite),
     loadOptionalDashboard(canReadSales, "sales", () => getSalesSummaryDashboard(selectedSite.menuSiteId, new Date(), { includeItems: false, todayOnly: true })),
     access.orders ? loadOrderAlimtalkStatus(selectedSite.menuSiteId).catch(() => null) : null,
+    canReadTables && access.orders ? listUnconnectedTerminalPoints(selectedSite.menuSiteId, "orders").catch(() => []) : [],
+    canReadTables && access.calls ? listUnconnectedTerminalPoints(selectedSite.menuSiteId, "calls").catch(() => []) : [],
   ]);
 
   const now = requestTime();
@@ -245,6 +248,12 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
     detail: byOldest(pendingCalls).slice(0, 2).map(call => `${call.tableLabel} ${call.requestLabel}`).join(" · "), action: { href: `${menuBase}/calls`, label: "호출 보기" } });
   if (servedUnpaid.length) todos.push({ key: "unpaid", tone: "neutral", title: `서빙 끝 · 결제 남음 ${servedUnpaid.length}건`,
     detail: labels(servedUnpaid), action: { href: `${menuBase}/orders`, label: "결제하러" } });
+  // 기기 연결 안내 (2026-12-13): while 주문/호출 받기 is on, tablets·kiosks switched on for it without a device.
+  const unconnected = [...new Map([...(receptionOn("orders") ? unconnectedOrders : []), ...(receptionOn("calls") ? unconnectedCalls : [])]
+    .map(point => [point.id, point])).values()];
+  if (unconnected.length) todos.push({ key: "devices", tone: "accent", title: `기기 연결 안 된 곳 ${unconnected.length}곳`,
+    detail: `${labels(unconnected.map(point => ({ tableLabel: point.label })))} · 태블릿으로 주문·호출이 들어오지 않아요`,
+    action: { href: `${menuBase}/tables`, label: "기기 연결하러" } });
   if (activePickup.length) todos.push({ key: "pickup", tone: "neutral", title: `대기번호 ${activePickup.length}건`, action: { href: `${menuBase}/pickup`, label: "대기번호 보기" } });
   const showTodo = Boolean(orderData || callData || pickupData);
 

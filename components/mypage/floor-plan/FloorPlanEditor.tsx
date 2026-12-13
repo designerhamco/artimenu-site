@@ -6,7 +6,7 @@ import {useIsMobile} from "@/app/components/ui/use-mobile";
 import { useUnsavedChanges } from "@/components/ui/useUnsavedChanges";
 
 import { useCallback, useEffect, useMemo, useId, useRef, useState, useTransition, type PointerEvent, type ReactNode } from "react";
-import { GripVerticalIcon, LayoutGrid, Minus, Plus, X } from "@/app/components/ui/site-icon";
+import { GripVerticalIcon, LayoutGrid, Lock, Minus, Plus, X } from "@/app/components/ui/site-icon";
 import { RotateCcw } from "@/app/components/ui/site-arrow";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import RoomRemovalDialog from "./RoomRemovalDialog";
@@ -429,7 +429,8 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
         <button type="button" className="am-ops-ibtn" disabled={pending || !dirty} onClick={resetLayout} aria-label="되돌리기" title="마지막으로 저장한 배치로 되돌리기"><RotateCcw aria-hidden="true" /></button>
       </> : undefined}>
     <div className="am-ops-floor-wrap">
-    {layoutLock && !registrationContent && <p className="am-ops-dlg-copy" role="status">{layoutLock}</p>}
+    {/* Always say why the board is locked (2026-12-13, user: "비활성화할거면 안내라도"); it used to hide behind registration. */}
+    {layoutLock && <p className="am-ops-lockband" role="status"><Lock aria-hidden="true" />{layoutLock}</p>}
     {renameDialog}<AmOpsTitlebarTools>
       {room ? <span className="am-ops-wbmeta">{room.name || "이름 없는 룸"} · {grid ? `${grid.columns * grid.rows}칸 중 ${roomPlacements.length}개 배치` : `${roomPlacements.length}개`} · 한 룸에 30개 안쪽을 추천해요</span> : null}
       <span className="am-ops-bar-spacer" aria-hidden="true" />
