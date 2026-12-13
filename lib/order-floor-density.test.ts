@@ -30,7 +30,7 @@ test("주문 배치도는 남은 화면 높이를 채우고, 테이블을 고를
   assert.match(source, /const drawer = wide && detail\n/);
   assert.doesNotMatch(source, /am-ops-drawer-empty/);
   assert.doesNotMatch(source, /refreshControl/);
-  assert.match(css, /\.am-ops-orderbody\[data-fill\] \{ height: max\(440px, calc\(100dvh - 148px\)\)/);
+  assert.match(css, /\.am-ops-orderbody\[data-fill\] \{ height: max\(440px, calc\(100dvh \/ var\(--ops-z, 1\) - 148px\)\)/);
   assert.match(css, /minmax\(var\(--og-w\), 1fr\)/);
   // A short window keeps every row on screen: 자세히 rows go down to 112px (name, state, one menu line, amount).
   assert.match(css, /\.am-ops-ogrid \{ --og-w: 160px; --og-h: 112px;/);
@@ -39,7 +39,7 @@ test("주문 배치도는 남은 화면 높이를 채우고, 테이블을 고를
 
 test("테이블·키오스크 배치도도 주문 배치도처럼 한 화면을 채우고 넘치면 안에서 스크롤한다", () => {
   const css = readFileSync("components/renewal/ops-work.css", "utf8");
-  assert.match(css, /\[data-ops-tables\]:has\(\.am-floor-vp\[data-fit\]\) \.am-ops-rooms-wrap \{ display: flex; flex-direction: column; height: max\(480px, calc\(100dvh - 148px\)\); \}/);
+  assert.match(css, /\[data-ops-tables\]:has\(\.am-floor-vp\[data-fit\]\) \.am-ops-rooms-wrap \{ display: flex; flex-direction: column; height: max\(480px, calc\(100dvh \/ var\(--ops-z, 1\) - 148px\)\); \}/);
   assert.match(css, /\[data-ops-tables\] \.am-floor-vp\[data-fit\] \{ flex: 1; min-height: 0; max-height: none; overflow: auto; \}/);
   assert.match(css, /aspect-ratio: auto !important; width: 100%; height: 100%;/);
 });

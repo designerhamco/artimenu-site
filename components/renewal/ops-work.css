@@ -360,7 +360,7 @@
 
 /* 주문 서랍: white 14px column, empty until a table is chosen. */
 @media (min-width: 1280px) {
-  .am-ops-shell .am-ops-orderbody > .am-ops-sidepanel { top: calc(var(--site-header-height, 64px) + 76px); height: calc(100vh - var(--site-header-height, 64px) - 152px); max-height: none; min-height: 480px; border-radius: 14px; }
+  .am-ops-shell .am-ops-orderbody > .am-ops-sidepanel { top: calc(var(--site-header-height, 64px) + 76px); height: calc(100vh / var(--ops-z, 1) - var(--site-header-height, 64px) - 152px); max-height: none; min-height: 480px; border-radius: 14px; }
 }
 .am-ops-shell .am-ops-drawer-empty { display: grid; grid-template-rows: 1fr; place-items: center; text-align: center; }
 .am-ops-drawer-empty > p { margin: 0; font-size: var(--ds-fs-15); font-weight: var(--ds-fw-bold); line-height: 1.5; color: #8c8c8c; }
@@ -640,7 +640,7 @@
   /* Same gap in 배치도 and 리스트, so the stage buttons do not jump when the view changes. */
   .am-ops-main:has(.am-ops-orderbody) { row-gap: 0; }
   .am-ops-main:has(.am-ops-orderbody[data-fill]) { padding-bottom: 20px; }
-  .am-ops-orderbody[data-fill] { height: max(440px, calc(100dvh - 148px)); align-items: stretch; }
+  .am-ops-orderbody[data-fill] { height: max(440px, calc(100dvh / var(--ops-z, 1) - 148px)); align-items: stretch; }
   .am-ops-orderbody[data-fill] > .am-ops-gwrap { display: flex; flex-direction: column; min-height: 0; }
   .am-ops-orderbody[data-fill] > .am-ops-gwrap > .am-ops-rooms-wrap { display: flex; flex: 1; flex-direction: column; min-height: 0; }
   .am-ops-orderbody[data-fill] .am-ops-roompanel,
@@ -706,7 +706,7 @@
 @media (min-width: 1280px) {
   .am-ops-main:has([data-ops-tables] .am-floor-vp[data-fit]) { row-gap: 0; padding-bottom: 20px; }
   [data-ops-tables]:has(.am-floor-vp[data-fit]) > .am-ops-tables { display: block; }
-  [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-rooms-wrap { display: flex; flex-direction: column; height: max(480px, calc(100dvh - 148px)); }
+  [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-rooms-wrap { display: flex; flex-direction: column; height: max(480px, calc(100dvh / var(--ops-z, 1) - 148px)); }
   [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-roompanel,
   [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-floor-wrap { display: flex; flex: 1; flex-direction: column; min-height: 0; gap: 12px; }
   [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-floor-wrap { gap: 0; }
