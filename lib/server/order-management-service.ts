@@ -141,6 +141,8 @@ export type OrderDashboardOrder = {
   canMarkManualPayment: boolean;
   /** Counter acceptance (renewal C step 2): "waiting" = 접수 전, "accepted" = 조리 전; missing with 자동 접수 on. */
   acceptStage?: OrderAcceptStage;
+  /** Entered by staff (직접 주문 받기): never shown as a new arrival. */
+  staffCreated?: boolean;
   items: OrderDashboardItem[];
 };
 
@@ -481,7 +483,7 @@ export async function listOrderDashboard(
       canMarkManualPayment: !order.settlement_group_id && canMarkManualPayment(order.status, order.payment_status),
       ...(() => {
         const acceptStage = orderAcceptStage({ status: order.status, staffCreated: Boolean(order.staff_created_by) }, autoAccept);
-        return acceptStage ? { acceptStage } : {};
+        return { ...(acceptStage ? { acceptStage } : {}), ...(order.staff_created_by ? { staffCreated: true } : {}) };
       })(),
       items: (itemsByOrderId.get(order.id) ?? []).map(item => {
         const source = item.menu_item?.menu_site_id === menuSiteId ? item.menu_item : null;

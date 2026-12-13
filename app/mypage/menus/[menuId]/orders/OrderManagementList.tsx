@@ -87,7 +87,7 @@ export default function OrderManagementList({ toolsSlot, orders, roomNames, menu
   const toAccept = permissions.canManage ? selectedOrders.filter(order => order.acceptStage === "waiting") : [];
   const cancel = selectedOrders.length === 1 && isPointOrderOperationAllowed(selectedOrders[0], permissions, "cancel") ? selectedOrders[0] : undefined;
   const refund = selectedOrders.length === 1 && isPointOrderOperationAllowed(selectedOrders[0], permissions, "refund") ? selectedOrders[0] : undefined;
-  const print = selectedOrders.length > 0 && selectedOrders.every(canPrintPointOrder);
+  const print = selectedOrders.some(canPrintPointOrder);
 
   function toggle(id: string) {
     setSelection(previous => {
@@ -234,8 +234,8 @@ export default function OrderManagementList({ toolsSlot, orders, roomNames, menu
               disabled={pending} aria-label={`선택한 ${toAccept.length}건 접수하기`}><Check aria-hidden="true" />접수하기 <small>{toAccept.length}건</small></button>
           </form>}
           {manualTarget ? <button type="button" className={btn()} disabled={pending}
-            onClick={event => openManualOrder(manualTarget, event.currentTarget)}>주문 받기</button> : null}
-          <button type="button" className={btn()} disabled={!print || pending} onClick={() => onPrint(selectedOrders)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
+            onClick={event => openManualOrder(manualTarget, event.currentTarget)}>직접 주문 받기</button> : null}
+          <button type="button" className={btn()} disabled={!print || pending} onClick={() => onPrint(selectedOrders.filter(canPrintPointOrder))}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
           {moveTarget ? <button type="button" className={btn()} disabled={pending}
             onClick={event => openMoveOrder(moveTarget, event.currentTarget)}>주문(테이블) 이동</button> : null}
           {cancel || refund ? <button type="button" className={btn("danger")} data-order-table-cancel disabled={pending}

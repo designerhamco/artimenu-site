@@ -21,8 +21,11 @@ export function isPointOrderOperationAllowed(order: Order | undefined, permissio
   return order.canMarkManualPayment && permissions.canMarkManualPayment && canRecordTableOrderPayment(order.status, order.paymentStatus);
 }
 
-export function canPrintPointOrder(order: Pick<Order, "status">) {
-  return ["cooking", "ready", "served"].includes(order.status);
+/** 청구서 is printable once the order is taken (2026-12-13: 조리 전 included — with 자동 접수 every order starts there and
+ *  bills could not be printed at all). Only an order still waiting at the counter (접수 전) is not. */
+export function canPrintPointOrder(order: Pick<Order, "status"> & { acceptStage?: Order["acceptStage"] }) {
+  if (order.status === "received" && order.acceptStage === "waiting") return false;
+  return ["received", "accepted", "cooking", "ready", "served"].includes(order.status);
 }
 
 export default function OrderPointOperationDialog({ operation, order, orders, pointLabel, menuSiteId, permissions, mutateAction, close, onSuccess, onCloseAutoFocus }: {

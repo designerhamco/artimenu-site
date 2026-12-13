@@ -170,7 +170,7 @@ export function AmOpsSidePanel({ title, onClose, children, bare }: { title: stri
   );
 }
 
-export type AmOpsStage = { value: string; label: string; count: number; tone?: "accent" | "info" | "success" | "neutral" };
+export type AmOpsStage = { value: string; label: string; count: number; tone?: "accent" | "info" | "success" | "neutral"; /** Shown on hover (why a stage looks empty). */ hint?: string };
 
 /**
  * Stage buttons above the orders (renewal C, OpsSubC frame 01 / 02): 전체 · 접수 전 · 조리 중 · 서빙 대기 · 미결제 with
@@ -183,7 +183,7 @@ export function AmOpsStageFilter({ label, value, onChange, items }: {
     <div className="am-ops-stages" role="group" aria-label={label}>
       {items.map(item => (
         <button key={item.value} type="button" className="am-ops-stage" aria-pressed={item.value === value} data-tone={item.tone}
-          onClick={() => onChange(item.value)}>
+          title={item.hint} onClick={() => onChange(item.value)}>
           {item.tone ? <i aria-hidden="true" /> : null}{item.label}<small>{item.count.toLocaleString("ko-KR")}</small>
         </button>
       ))}

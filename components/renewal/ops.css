@@ -416,3 +416,4 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 .am-ops-tierlock-option > .am-btn { width: 100%; }
 .am-ops-tierlock .am-ops-tierlock-foot { margin-top: var(--ds-sp-3); font-size: var(--ds-fs-13); }
 @media (max-width: 639px) { .am-ops-tierlock-options { grid-template-columns: minmax(0, 1fr); } }
+.am-ops-nt-value { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; white-space: nowrap; }
