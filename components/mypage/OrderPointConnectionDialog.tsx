@@ -4,19 +4,16 @@ import type { OrderPointConnectRequest } from "@/lib/order-point-connection";
 import type { ComponentProps, RefObject } from "react";
 import { AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
+import AmTabletConnectScene from "@/components/renewal/AmTabletConnectScene";
 import type { OrderPointDeviceSettings } from "@/lib/terminal-device-info";
 import type { ManagedOrderPoint } from "./OrderPointControls";
 import OrderPointDeviceConnection from "./OrderPointDeviceConnection";
 
-/** Put the guide video here when it is ready (public/guides/…mp4); until then the steps show in its place. */
-const TABLET_GUIDE_VIDEO: string | null = null;
-
-/** 공용 태블릿 연결 안내 (2026-12-14, user: 연결 팝업에 동영상 안내): a video slot over the three steps. */
+/** 공용 태블릿 연결 안내 (2026-12-14, user: 연결 팝업에 동영상 안내 → "만들어줘"): the drawn connection scene over the three steps. */
 function TabletConnectGuide({ kiosk }: { kiosk: boolean }) {
   const device = kiosk ? "키오스크" : "태블릿";
   return <section className="am-ops-tguide" aria-label={`${device} 연결하는 방법`}>
-    {TABLET_GUIDE_VIDEO ? <video src={TABLET_GUIDE_VIDEO} controls muted playsInline preload="metadata" />
-      : <div className="am-ops-tguide-slot" aria-hidden="true"><span>연결 방법 영상 준비 중</span></div>}
+    <AmTabletConnectScene />
     <ol>
       <li>매장에 둘 {device}에서 아티메뉴에 로그인해요</li>
       <li>매장 운영 › 테이블 배치에서 이 {kiosk ? "키오스크" : "테이블"}를 눌러요</li>
