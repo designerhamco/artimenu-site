@@ -694,3 +694,5 @@
 .am.am-ops-shell .am-ops-sidepanel[data-bare] .am-ops-important-toggle[aria-pressed="true"] { border-color: #000; }
 .am.am-ops-shell .am-ops-sidepanel[data-bare] .am-ops-dfoot-row > .am-btn { height: 40px; min-height: 0; }
 .am.am-ops-shell .am-ops-sidepanel[data-bare] .am-ops-atalk .am-btn { height: 32px; min-height: 0; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+/* 여러 개 골랐을 때 검은 띠 (2026-12-13, user: "스크롤을 따라다녀야"): sticks to the bottom of the window while the page scrolls. */
+.am-ops-shell .am-ops-selbar { position: sticky; bottom: 16px; z-index: 5; box-shadow: 0 6px 20px rgb(0 0 0 / 18%); }

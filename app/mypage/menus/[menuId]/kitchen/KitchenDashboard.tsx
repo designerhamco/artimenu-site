@@ -11,7 +11,7 @@ import { AmCheck, AmOpsTitlebarTools, AmViewSwitch } from "@/components/renewal/
 import { Plus, X } from "@/app/components/ui/site-icon";
 import OrderReceipt from "@/components/mypage/OrderReceipt";
 import {
-  canChangeKitchenStage, getKitchenMenuGroups, getKitchenStage, kitchenMenuKey, KITCHEN_ACTION_LABELS, KITCHEN_SELECTION_LIMIT,
+  canChangeKitchenStage, getKitchenMenuGroups, getKitchenStage, kitchenMenuKey, KITCHEN_SELECTION_LIMIT,
   KITCHEN_STAGE_ACTIONS, KITCHEN_STAGE_LABELS, KITCHEN_STAGES,
   type KitchenMutation, type KitchenOrder, type KitchenStage, type KitchenStageAction,
 } from "@/lib/kitchen-order";
@@ -22,7 +22,7 @@ import { toast } from "sonner";
 import KitchenNowPanel from "./KitchenNowPanel";
 import KitchenCancelDialog from "./KitchenCancelDialog";
 import KitchenMenuFilter from "./KitchenMenuFilter";
-import KitchenOrderCard, { KITCHEN_LATE_MINUTES, kitchenActionVariants, kitchenElapsedMinutes, type KitchenOrderControls } from "./KitchenOrderCard";
+import KitchenOrderCard, { KITCHEN_LATE_MINUTES, kitchenElapsedMinutes, type KitchenOrderControls } from "./KitchenOrderCard";
 import KitchenOrderList from "./KitchenOrderList";
 import KitchenToolbar, { KitchenStageFilter, type KitchenSearchField } from "./KitchenToolbar";
 import styles from "./KitchenDashboard.module.css";
@@ -32,6 +32,8 @@ const KITCHEN_THEME_KEY = "artimenu:kitchen-dark";
 /** Board column heads (OpsSubC 04). */
 const MOBILE_STAGE_LABELS: Record<KitchenStage, string> = { before: "조리 전", cooking: "조리 중", ready: "완료" };
 const COLUMN_LABELS: Record<KitchenStage, string> = { before: "조리 전", cooking: "조리 중", ready: "조리 완료 · 서빙 대기" };
+
+const BULK_LABELS = { return: "조리 전으로 되돌리기", start: "한꺼번에 조리 시작", finish: "한꺼번에 조리 완료" } as const;
 
 export default function KitchenDashboard({
   menuSiteId, menuSiteName, orders, rooms = [], roomIdByTable = {}, canManage, canCancel = false, canRefund = false, receptionControl,
@@ -339,14 +341,15 @@ export default function KitchenDashboard({
             )}
           </div>
 
-          {selectedOrders.length > 0 ? <footer className="am-ops-selbar" aria-label="선택한 주문 일괄 처리">
-            <span className="am-ops-selbar-count" role="status">{selectedOrders.length}장 선택</span>
-            <span className="am-ops-spacer" aria-hidden="true" />
-            {canManage && (["return", "start", "finish"] as const).map(action => (
-              <button key={action} type="button" className={amButtonClass({ variant: kitchenActionVariants[action] === "primary" ? "primary" : undefined, size: "sm" })} disabled={pending || !selectedOrders.length || !selectedOrders.every(order => canChangeKitchenStage(order, action))}
-                onClick={() => move(selectedOrders.map(order => order.id), action)}>{KITCHEN_ACTION_LABELS[action]}</button>
+          {/* OpsSubC2 04: a white card floating at the bottom centre while tickets are picked — n건 선택, only the
+              steps every picked ticket can take (조리 시작 / 조리 완료 black, 되돌리기 white), 청구서 인쇄, ✕. */}
+          {selectedOrders.length > 0 ? <footer className="am-ops-kbulk" aria-label="선택한 주문 일괄 처리">
+            <span role="status">{selectedOrders.length}건 선택</span>
+            {canManage && (["return", "start", "finish"] as const).filter(action => selectedOrders.every(order => canChangeKitchenStage(order, action))).map(action => (
+              <button key={action} type="button" className={amButtonClass({ variant: action === "return" ? undefined : "primary" })} disabled={pending}
+                onClick={() => move(selectedOrders.map(order => order.id), action)}>{BULK_LABELS[action]}</button>
             ))}
-            <button type="button" className={amButtonClass({ size: "sm" })} disabled={!selectedOrders.length || pending} onClick={() => setPrinting(selectedOrders)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
+            <button type="button" className={amButtonClass()} disabled={pending} onClick={() => setPrinting(selectedOrders)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
             <button type="button" className="am-ops-iconbtn" aria-label="선택 해제" onClick={() => setSelection([])}><X aria-hidden="true" /></button>
           </footer> : null}
         </div>
