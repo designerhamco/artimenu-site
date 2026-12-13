@@ -536,3 +536,24 @@
 .am-ops-detail-group > h3, .am-ops-dorder-head > h3 { line-height: 1.4; letter-spacing: 0; }
 .am-ops-dr-h > h3 { word-break: keep-all; }
 .am.am-dialog[data-surface="ops"] { border: 0; border-radius: 14px; }
+
+/* ── Calls without the old site parts (2026-12-13): call detail log and 호출 항목 설정 rows ── */
+.am .am-ops-cdetail-log { display: grid; gap: 6px; margin: 0; }
+.am .am-ops-cdetail-log > div { display: flex; gap: 12px; font-size: 14px; line-height: 1.5; }
+.am .am-ops-cdetail-log dt { flex: none; width: 64px; color: #6b6b6b; }
+.am .am-ops-cdetail-log dd { min-width: 0; margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.am .am-ops-citems-lead { margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: #6b6b6b; }
+.am .am-ops-citems { display: grid; gap: 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.am .am-ops-citems > ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.am .am-ops-citem { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #f7f7f7; }
+.am .am-ops-citem-no { display: inline-grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: #fff; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.am .am-ops-citem > .am-input { flex: 1; min-width: 0; background: #fff; }
+.am .am-ops-citem-use { display: inline-flex; flex: none; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.am .am-ops-citem-tools { display: inline-flex; flex: none; gap: 2px; }
+.am .am-ops-iconbtn[data-tone="danger"]:hover:not(:disabled) { color: #c81e1e; }
+.am .am-ops-citems-foot { display: flex; justify-content: flex-end; }
+@media (max-width: 639px) {
+  .am .am-ops-citem { flex-wrap: wrap; }
+  .am .am-ops-citem > .am-input { flex-basis: calc(100% - 40px); }
+  .am .am-ops-citem-tools { margin-left: auto; }
+}

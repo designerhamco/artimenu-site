@@ -78,7 +78,7 @@ test("통합 주문 상세는 해당 메뉴판의 폼 대상과 권한만 사용
 test("통합 호출 상세의 동일 호출번호도 원래 메뉴판으로 각각 처리한다", () => {
   const Component = dashboard("calls");
   const html = renderToStaticMarkup(React.createElement(Component, { menuSiteId: "all", calls: records.map(record => ({ ...record, status: "pending", nextStatus: "acknowledged" })), recordSources: sources }));
-  const articles = html.match(/<article>[\s\S]*?<\/article>/g)!;
+  const articles = html.match(/<article[^>]*>[\s\S]*?<\/article>/g)!;
   assert.match(articles[0], /런치 메뉴판/);
   assert.match(articles[0], new RegExp(`name="menuSiteId" value="${sourceA}"`));
   assert.match(articles[1], /디너 메뉴판/);
