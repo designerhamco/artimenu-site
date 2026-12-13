@@ -70,6 +70,7 @@ async function renderDashboard(menuSiteId: string) {
     "@/lib/server/menu-table-management-service": { listMenuTables: async () => ({ tables: [] }) },
     "@/lib/server/pickup-queue-service": {},
     "@/lib/server/order-alimtalk-auto-service": { loadOrderAlimtalkStatus: async () => null },
+    "@/lib/server/table-terminal-service": { listUnconnectedTerminalPoints: async () => [] },
     "@/components/mypage/AlimtalkBalanceNotice": { alimtalkBalanceMessage: () => null },
     "@/lib/server/store-operations-context": { getStoreOperationsContext: async () => ({ sites: [site], selectedSite: site }) },
   };

@@ -11,7 +11,8 @@ const legacyLimits={minWidth:4.56,minHeight:7.41,maxWidth:9.11,maxHeight:14.81};
 export function floorRectsOverlap(a:Pick<FloorPlacement,"x"|"y"|"width"|"height">,b:Pick<FloorPlacement,"x"|"y"|"width"|"height">){return a.x < b.x+b.width-.005 && a.x+a.width > b.x+.005 && a.y < b.y+b.height-.005 && a.y+a.height > b.y+.005;}
 
 
-export const FLOOR_RECEPTION_LOCK = "배치를 편집하려면 주문 설정에서 주문 접수를 꺼 주세요.";
+// 2026-12-13: the switch is the top bar's 주문 받기 (was "주문 설정 › 주문 접수", which does not exist any more).
+export const FLOOR_RECEPTION_LOCK = "주문을 받는 중이라 배치를 바꿀 수 없어요. 위쪽 막대의 '주문 받기'를 끄면 테이블 등록·배치·룸을 바꿀 수 있어요.";
 export const FLOOR_GRID = { min: 1, initial: 5, max: 10 } as const;
 const FLOOR_POINT_LIMIT = 200;
 const LEGACY_GRID_LIMIT = Math.ceil(Math.sqrt(FLOOR_POINT_LIMIT));

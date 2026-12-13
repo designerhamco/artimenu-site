@@ -5,8 +5,14 @@ import { isUuid } from "@/lib/postpay-order-runtime";
 import { setMenuOrderFeatureEnabled } from "@/lib/server/menu-order-settings-service";
 import type { MenuOrderSettingsSection } from "@/lib/menu-order-settings";
 import { setMenuPublicationStatus } from "@/lib/server/menu-publication-service";
+import { listUnconnectedTerminalPoints } from "@/lib/server/table-terminal-service";
 
-export type OperationFeatureUpdateResult = { status: "success" | "error"; message: string };
+export type OperationFeatureUpdateResult = {
+  status: "success" | "error";
+  message: string;
+  /** After turning a feature on: shared tablets·kiosks that are switched on for it but have no device connected. */
+  unconnected?: { count: number; labels: string[] };
+};
 
 export async function updateOperationPublication(input: { menuId: string; published: boolean; expectedPublished: boolean }): Promise<OperationFeatureUpdateResult> {
   try {
@@ -46,7 +52,12 @@ export async function updateOperationFeature(input: {
     revalidatePath(`/mypage/menus/${input.menuId}/order-settings`);
     revalidatePath(`/mypage/menus/${input.menuId}/tables`);
     revalidatePath("/mypage/operations");
-    return { status: "success", message: `전체 ${input.feature === "orders" ? "주문" : "호출"} 사용 설정을 ${input.enabled ? "ON" : "OFF"}으로 저장했습니다.` };
+    const unconnected = input.enabled ? await listUnconnectedTerminalPoints(input.menuId, input.feature).catch(() => []) : [];
+    return {
+      status: "success",
+      message: `전체 ${input.feature === "orders" ? "주문" : "호출"} 사용 설정을 ${input.enabled ? "ON" : "OFF"}으로 저장했습니다.`,
+      ...(unconnected.length ? { unconnected: { count: unconnected.length, labels: unconnected.slice(0, 5).map(point => point.label) } } : {}),
+    };
   } catch (error) {
     // Refresh stale flags and table readiness on failure as well; the client never
     // displays an unconfirmed change as successfully saved.
