@@ -32,7 +32,7 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
   }
   const { operations, site, data, canManageDevices } = await loadOperationSettingsPage(menuId, "orders", { includeDevices: false });
   // 알림 · 소리 (이 기기) holds the order and call sounds together (renewal C 15-3).
-  const alertKinds = [...(data || site.operationAccess.orders ? ["orders" as const] : []), ...(site.operationAccess.calls ? ["calls" as const] : [])];
+  const alertKinds = [...(data || site.operationAccess.orders ? ["orders" as const] : []), ...(site.operationAccess.calls ? ["calls" as const] : []), ...(site.operationAccess.pickup ? ["pickup" as const] : [])];
   const alimtalk = await loadOrderAlimtalkStatus(menuId).catch(() => null);
   const sentLog = alimtalk?.connected ? await loadTodayAlimtalkLog(menuId) : null;
   const [channel, wallet] = site.isOwner
@@ -50,7 +50,7 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
     <div className="am-ops-page">
       <OrderSettingsCategories initialCategory={tab === "ready" || tab === "notifications" ? tab : "payment"} callLinks={callSettingsLinks(site)} payment={<>
       {data ? <OrderSettingsForm menuId={menuId} section="orders" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} /> : <AmNotice tone="info">주문 사용 설정은 사장님이 변경할 수 있습니다. {canManageDevices ? "기기 연결은 ‘테이블·키오스크 관리’에서 관리하세요." : "이 브라우저의 주문 알림음은 ‘알림 · 소리’에서 설정할 수 있습니다."}</AmNotice>}
-      </>} notifications={alertKinds.length ? <OperationalSoundSettings menuSiteId={menuId} kinds={alertKinds} /> : null} ready={<div className="am-ops-page am-ops-readygrid">
+      </>} notifications={alertKinds.length ? <OperationalSoundSettings menuSiteId={menuId} kinds={alertKinds} acceptReminder={data ? { autoAccept: data.settings.autoAccept !== false, minutes: Number(data.settings.acceptReminderMinutes ?? 0), href: `/mypage/menus/${menuId}/orders/settings` } : undefined} /> : null} ready={<div className="am-ops-page am-ops-readygrid">
         <AlimtalkBalanceNotice status={alimtalk} menuId={menuId} canCharge={site.isOwner} onSettings />
         <OrderReadyNotificationSettings key={menuId} initial={channel} action={site.isOwner ? updateMerchantAlimtalkChannel.bind(null, menuId) : undefined} empty={Boolean(alimtalk?.connected && alimtalk.balance?.insufficient)} aside={sentLog ? <OrderAlimtalkSentLog log={sentLog} /> : null} />
         {alimtalk ? <OrderAlimtalkAutoSettings key={`auto-${menuId}`} initial={{ auto: alimtalk.auto, lowBalanceAlert: alimtalk.lowBalanceAlert }} connected={alimtalk.connected} empty={Boolean(alimtalk.connected && alimtalk.balance?.insufficient)}

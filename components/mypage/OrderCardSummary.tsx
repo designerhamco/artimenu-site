@@ -81,7 +81,10 @@ export function orderTileState(status: string | undefined, unpaid: boolean, acce
  * Floor-plan tile (renewal C, OpsSubC 01 / 01-2): name with ★ and the elapsed time (red "n분 · 늦음" from 15 minutes),
  * the state as dot + words, then — only in 자세히 — the menu line and the amount.
  */
-export function OrderGridTile({ pointLabel, order, records, items, now, accept, important, compact }: {
+export function OrderGridTile({ pointLabel, order, records, items, now, accept, important, compact, fresh, freshCount = 0 }: {
+  /** The newest order this device has not opened (2026-12-13): "+ 새 주문 #n · n분 전" under the name. */
+  fresh?: { orderNumber: number; createdAt: string };
+  freshCount?: number;
   pointLabel: string;
   important?: ImportantTableMark | null;
   accept?: OrderAcceptStage;
@@ -104,6 +107,7 @@ export function OrderGridTile({ pointLabel, order, records, items, now, accept, 
         : <span className="am-ops-gt-el">{elapsed}</span> : null}
     </span>
     <span className="am-ops-gt-st" data-tone={state.tone}><i aria-hidden="true" />{state.label}</span>
+    {fresh ? <span className="am-ops-gt-fresh">+ 새 주문 #{fresh.orderNumber}{freshCount > 1 ? ` 외 ${freshCount - 1}` : ""} · {(() => { const e = formatElapsedMinutes(fresh.createdAt, now); return !e || e === "0분" ? "방금" : `${e} 전`; })()}</span> : null}
     {!compact && items ? <span className="am-ops-gt-it">{items.split(" · ").map((item, index) => <span key={index}>{item}</span>)}</span> : null}
     {!compact && total > 0 ? <span className="am-ops-gt-am">{formatAmount(total)}</span> : null}
   </div>;

@@ -29,6 +29,16 @@ export default function KitchenMenuFilter({ groups, selection, onChange, iconOnl
     onChange(next.size === keys.length ? null : [...next]);
   }
 
+  // 카테고리 한 번에 (2026-12-13, user: "카테고리별로 체크하는 것도"): ticks or clears every menu of that category.
+  function toggleGroup(groupKeys: string[], checked: boolean) {
+    const next = new Set(keys.filter(value => !selection || selection.has(value)));
+    for (const key of groupKeys) {
+      if (checked) next.add(key);
+      else next.delete(key);
+    }
+    onChange(next.size === keys.length ? null : [...next]);
+  }
+
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -48,9 +58,19 @@ export default function KitchenMenuFilter({ groups, selection, onChange, iconOnl
         </label>
         {groups.map((group, index) => (
           <Collapsible key={group.id} defaultOpen={index === 0} className={styles.category}>
-            <CollapsibleTrigger type="button" className={styles.categoryTrigger}>
-              <span>{group.name}</span><CaretDown size={18} />
-            </CollapsibleTrigger>
+            {(() => {
+              const groupKeys = group.items.map(item => item.key);
+              const on = groupKeys.filter(key => !selection || selection.has(key)).length;
+              return <div className={styles.categoryHead}>
+                <label className={styles.categoryCheck}>
+                  <FilterCheck checked={on === groupKeys.length} indeterminate={on > 0 && on < groupKeys.length} onChange={value => toggleGroup(groupKeys, value)} />
+                  <span>{group.name}</span>
+                </label>
+                <CollapsibleTrigger type="button" className={styles.categoryTrigger} aria-label={`${group.name} 메뉴 펼치기`}>
+                  <CaretDown size={18} />
+                </CollapsibleTrigger>
+              </div>;
+            })()}
             <CollapsibleContent className={styles.categoryItems}>
               {group.items.map(item => (
                 <label key={item.key} className={styles.option}>

@@ -13,8 +13,8 @@ import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 const TONES: Array<[OperationalSoundPreference["tone"], string]> = [["chime", "딩동 (맑은 안내음)"], ["bell", "벨 두 번"], ["beep", "짧은 삑"]];
 const VOLUMES = [0, 25, 50, 75, 100] as const;
 const REPEATS = [1, 3, 5] as const;
-const NOUN: Record<DashboardArrivalKind, string> = { orders: "주문", calls: "호출" };
-const RECEIVE: Record<DashboardArrivalKind, string> = { orders: "새 주문", calls: "호출" };
+const NOUN: Record<DashboardArrivalKind, string> = { orders: "주문", calls: "호출", pickup: "대기번호" };
+const RECEIVE: Record<DashboardArrivalKind, string> = { orders: "새 주문", calls: "호출", pickup: "준비된 대기번호" };
 
 type Prefs = Partial<Record<DashboardArrivalKind, OperationalSoundPreference>>;
 const PERMISSION_TEXT: Record<DashboardBrowserNotificationPermission, [string, "success" | "danger" | undefined]> = {
@@ -28,7 +28,12 @@ const PERMISSION_TEXT: Record<DashboardBrowserNotificationPermission, [string, "
  * 켜는 방법. Saved only in this browser (same keys as before); the browser prompt opens only from 알림 켜기.
  * `saveMode="inline"` puts 저장 in the card head, for pages that already own a bottom save bar (호출 설정).
  */
-export default function OperationalSoundSettings({ menuSiteId, kinds, saveMode = "bar" }: { menuSiteId: string; kinds: DashboardArrivalKind[]; saveMode?: "bar" | "inline" }) {
+export default function OperationalSoundSettings({ menuSiteId, kinds, saveMode = "bar", acceptReminder }: {
+  menuSiteId: string; kinds: DashboardArrivalKind[]; saveMode?: "bar" | "inline";
+  /** 접수 안 된 주문 다시 알리기 (2026-12-13, user: "알림소리에 왜 다시 알리기가 없어?"): a store setting saved with 주문 받는
+   *  방식, shown here with its current value and a link to change it. */
+  acceptReminder?: { autoAccept: boolean; minutes: number; href: string };
+}) {
   const [saved, setSaved] = useState<Prefs>({}), [draft, setDraft] = useState<Prefs>({});
   const [ready, setReady] = useState(false), [feedback, setFeedback] = useState<{ message: string; tone: "success" | "error" } | null>(null);
   const [pending, setPending] = useState(false), [permission, setPermission] = useState<DashboardBrowserNotificationPermission>("unsupported");
@@ -131,6 +136,11 @@ export default function OperationalSoundSettings({ menuSiteId, kinds, saveMode =
             {REPEATS.map(count => <button key={count} type="button" aria-pressed={first.repeat === count} disabled={locked} onClick={() => changeAll({ repeat: count })}>{count}번</button>)}
           </div>
         </div>
+        {acceptReminder && kinds.includes("orders") ? <div className="am-ops-nt-row">
+          <b>접수 안 된 주문 다시 알리기<small>{acceptReminder.autoAccept ? "자동 접수가 켜져 있어서 쓰지 않아요 · 자동 접수를 끄면 고를 수 있어요" : "접수하지 않은 주문이 있으면 소리를 다시 울려요 · 매장 전체 설정"}</small></b>
+          <span className="am-ops-nt-value">{acceptReminder.autoAccept ? "쓰지 않음" : acceptReminder.minutes ? `${acceptReminder.minutes}분마다` : "끔"}
+            <a className="am-ops-link" href={acceptReminder.href}>바꾸러 가기</a></span>
+        </div> : null}
         <p className="am-ops-nt-tip"><Volume2 aria-hidden="true" /><span>컴퓨터 음량 안에서의 크기예요. 작게 들리면 컴퓨터(윈도우 · 맥) 음량과 음소거도 확인해 주세요. 0이면 소리가 나지 않아요.</span></p>
       </AmOpsCard>
 

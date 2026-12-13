@@ -58,7 +58,9 @@ function PointOrderItems({ order, onRemove }: { order: Order; onRemove?: (itemId
   );
 }
 
-export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permissions, onPrint, mutateAction, group, groupTableLabels, settlementAction, onGroupPaid, openOtherOrders, alimtalkAction, autoCheckAlimtalk, onAddOrder, drawer }: {
+export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permissions, onPrint, mutateAction, group, groupTableLabels, settlementAction, onGroupPaid, openOtherOrders, alimtalkAction, autoCheckAlimtalk, onAddOrder, drawer, freshIds }: {
+  /** Orders that were new on this device when the table was opened: tagged 새 주문 (2026-12-13). */
+  freshIds?: ReadonlySet<string>;
   /** 주문 서랍 (OpsSubC 01): the drawer draws its own big head (room · time, ★ name, state) and close button. */
   drawer?: { roomName?: string; onClose: () => void; /** 테이블 이동 under the orders (OpsSubC 01). */ onMove?: (button: HTMLButtonElement) => void };
   /** 주문 추가: opens 주문 받기 with this table already chosen (renewal C, OpsSubC4 13). */
@@ -177,6 +179,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
                   <article key={order.id} className="am-ops-dorder" aria-label={`주문 #${order.orderNumber}`}>
                     <div className="am-ops-dorder-head">
                       <h3>#{order.orderNumber}</h3>
+                      {freshIds?.has(order.id) ? <span className="am-ops-freshtag">새 주문</span> : null}
                       <time dateTime={order.createdAt} title={formatKoreanDateTime(order.createdAt)}>{formatKoreanClockTime(order.createdAt)?.slice(0, 5)}</time>
                       <OrderStage status={order.status} accept={order.acceptStage} />
                       <AmOpsChip>{PAYMENT_LABELS[order.paymentStatus] ?? order.paymentStatus}</AmOpsChip>
@@ -187,7 +190,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
                         )}
                         <button type="button" className="am-ops-iconbtn"
                           disabled={!canPrintPointOrder(order) || pending} aria-label={`주문 #${order.orderNumber} 청구서 인쇄`}
-                          title={canPrintPointOrder(order) ? "청구서 인쇄" : "조리 시작 후 인쇄할 수 있습니다."} onClick={() => onPrint([order])}><PrinterFill aria-hidden="true" /></button>
+                          title={canPrintPointOrder(order) ? "청구서 인쇄" : "접수한 뒤 인쇄할 수 있어요."} onClick={() => onPrint([order])}><PrinterFill aria-hidden="true" /></button>
                         {ordered.length > 1 && <AmCheck label={`주문 #${order.orderNumber} 선택`} disabled={pending}
                           checked={selectedIds === null || selectedIds.has(order.id)}
                           onChange={checked => selectOrder(order.id, checked)} />}
@@ -243,8 +246,8 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
           </div>
           {feedback.status === "error" && feedback.message && !operation && <p role="alert" className="am-ops-alert">{feedback.message}</p>}
           <div className="am-ops-dfoot-row">
-            <button type="button" className={amButtonClass()} disabled={pending || !selected.length || !selected.every(canPrintPointOrder)}
-              title={selected.every(canPrintPointOrder) ? undefined : "접수 후 인쇄할 수 있어요"} onClick={() => onPrint(selected)}><PrinterFill aria-hidden="true" /> 청구서</button>
+            <button type="button" className={amButtonClass()} disabled={pending || !selected.some(canPrintPointOrder)}
+              title={selected.some(canPrintPointOrder) ? undefined : "접수한 주문만 인쇄할 수 있어요"} onClick={() => onPrint(selected.filter(canPrintPointOrder))}><PrinterFill aria-hidden="true" /> 청구서</button>
             {onAddOrder ? <button type="button" className={amButtonClass()} disabled={pending} onClick={event => onAddOrder(event.currentTarget)}><Plus aria-hidden="true" />주문 추가</button> : null}
             {!group && permissions.canMarkManualPayment && ordered.some(order => order.paymentStatus === "unpaid") && (
               <button type="button" className={`${amButtonClass({ variant: "primary" })} am-ops-dfoot-main`} disabled={pending || !canPay}

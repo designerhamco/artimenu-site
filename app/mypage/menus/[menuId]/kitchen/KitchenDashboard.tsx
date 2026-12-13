@@ -59,6 +59,7 @@ export default function KitchenDashboard({
   const boardId = useId();
   const [roomFilter, setRoomFilter] = useState("all");
   const [taking, setTaking] = useState(false);
+  const [finishId, setFinishId] = useState<string>();
   const [view, setView] = useState("board");
   const [stage, setStage] = useState<KitchenStage>("before");
   const [stageFilter, setStageFilter] = useState<KitchenStage[] | null>(null);
@@ -174,7 +175,8 @@ export default function KitchenDashboard({
       selected: selection.includes(order.id), select: checked => selectOrders([order.id], checked),
       check: (itemId, checked) => submit({ menuSiteId, orderIds: [order.id], action: "check", itemId, checked }),
       move: action => move([order.id], action),
-      finishAll: () => submit({ menuSiteId, orderIds: [order.id], action: "finish", completeItemIds: order.items.filter(item => !item.done).map(item => item.id) }),
+      // 2026-12-13 (user: "한번 더블체크"): items still unflagged → ask first; the dialog finishes them all.
+      finishAll: () => setFinishId(order.id),
       cancel: (order.status === "received" || order.status === "accepted")
         && ((canCancel && order.paymentStatus === "unpaid") || (canRefund && order.paymentStatus === "manual_paid"))
         ? () => { setCancelError(undefined); setCancelId(order.id); } : undefined,
@@ -242,7 +244,7 @@ export default function KitchenDashboard({
           {view === "board" ? nowButton : null}
           {/* OpsSubC2 04: 주문 받기 is a white button here (the kitchen's own work comes first); no refresh button —
               the top bar's 실시간 already refreshes the screen. */}
-          {manualOrder?.points.length ? <button type="button" className={amButtonClass()} data-pos-open onClick={() => setTaking(true)}><Plus aria-hidden="true" />주문 받기</button> : null}
+          {manualOrder?.points.length ? <button type="button" className={amButtonClass()} data-pos-open onClick={() => setTaking(true)}><Plus aria-hidden="true" />직접 주문 받기</button> : null}
         </AmOpsTitlebarTools>
         {taking && manualOrder ? <ManualOrderDialog actions={manualOrder.actions} points={manualOrder.points} canPayNow={manualOrder.canPayNow}
           close={() => setTaking(false)} onCloseAutoFocus={() => undefined}
@@ -359,6 +361,24 @@ export default function KitchenDashboard({
       </div>
       <KitchenCancelDialog key={cancelId ?? "none"} order={orders.find(order => order.id === cancelId)} busy={pending} error={cancelError}
         onClose={() => { if (!pending) setCancelId(undefined); }} onConfirm={cancelOrder} />
+      {(() => {
+        const order = orders.find(item => item.id === finishId);
+        const open = order ? order.items.filter(item => !item.done) : [];
+        return <AmDialog open={Boolean(order)} onOpenChange={next => { if (!next) setFinishId(undefined); }} size="sm" surface="ops"
+          title={order ? `#${order.orderNumber} 조리 완료할까요?` : "조리 완료할까요?"}
+          subtitle={`아직 완료 안 된 메뉴가 ${open.length}개 있어요.`}
+          footer={<>
+            <button type="button" className={amButtonClass()} onClick={() => setFinishId(undefined)}>돌아가기</button>
+            <button type="button" className={amButtonClass({ variant: "primary" })} disabled={pending || !order} onClick={() => {
+              if (!order) return;
+              setFinishId(undefined);
+              submit({ menuSiteId, orderIds: [order.id], action: "finish", completeItemIds: open.map(item => item.id) });
+            }}>모두 완료하고 조리 완료</button>
+          </>}>
+          {order ? <div className="am-ops-dlg"><p className="am-ops-dlg-copy">{open.map(item => `${item.name} ${item.quantity}`).join(" · ")}</p>
+            <p className="am-ops-dlg-copy">조리 완료하면 이 메뉴들도 완료로 표시되고 서빙 대기로 넘어가요.</p></div> : null}
+        </AmDialog>;
+      })()}
       <AmDialog open={returnIds.length > 0} onOpenChange={open => { if (!open) setReturnIds([]); }} size="sm" surface="ops"
         title="조리전으로 되돌릴까요?" subtitle={`선택한 주문 ${returnIds.length}건의 조리 시작을 되돌립니다.`}
         footer={<>

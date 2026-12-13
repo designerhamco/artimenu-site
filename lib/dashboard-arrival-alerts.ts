@@ -1,6 +1,7 @@
 export const DASHBOARD_ARRIVAL_SEEN_LIMIT = 200;
 
-export type DashboardArrivalKind = "orders" | "calls";
+/** pickup (2026-12-13): a number that reached 준비됐어요 on the 대기번호 screen. */
+export type DashboardArrivalKind = "orders" | "calls" | "pickup";
 export type DashboardBrowserNotificationPermission = NotificationPermission | "unsupported";
 
 function uniqueIds(ids: readonly string[]) {

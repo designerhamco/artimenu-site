@@ -224,7 +224,7 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
   const shownItems = shown.flatMap(group => group.items);
   const shownSoldOut = shown.flatMap(group => group.soldOut ?? []);
 
-  return <AmDialog open onOpenChange={open => { if (!open && !pending) close(); }} title="주문 받기" size="pos" surface="ops" busy={pending} onCloseAutoFocus={onCloseAutoFocus}
+  return <AmDialog open onOpenChange={open => { if (!open && !pending) close(); }} title="직접 주문 받기" size="pos" surface="ops" busy={pending} onCloseAutoFocus={onCloseAutoFocus}
     subtitle={<>
       <select className="am-pos-tsel" aria-label="주문을 넣을 테이블" value={pointId} disabled={pending} onChange={event => { setPointId(event.target.value); setError(""); }}>
         {!pointId ? <option value="">테이블 고르기</option> : null}

@@ -18,6 +18,7 @@ import {
 const KIND_COPY: Record<DashboardArrivalKind, { noun: string; title: string }> = {
   orders: { noun: "주문", title: "새 주문" },
   calls: { noun: "호출", title: "새 호출" },
+  pickup: { noun: "대기번호", title: "준비된 대기번호" },
 };
 
 function readSeenIds(storageKey: string) {

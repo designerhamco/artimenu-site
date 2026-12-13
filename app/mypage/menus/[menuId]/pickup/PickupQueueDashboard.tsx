@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import OperationalArrivalAlert from "@/components/mypage/OperationalArrivalAlert";
 
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import InfoTooltip from "@/components/ui/InfoTooltip";
@@ -98,6 +99,8 @@ export default function PickupQueueDashboard({
 
   return (
     <div className="am-ops-page am-ops-pboard">
+      {/* 대기번호 소리 (2026-12-13): an order that reaches 준비됐어요 rings this device when 알림 · 소리 › 준비된 대기번호 is on. */}
+      {pickupOrders ? <OperationalArrivalAlert menuSiteId={menuSiteId} kind="pickup" arrivalIds={waiting.filter(entry => entry.orderId).map(entry => entry.id)} /> : null}
       <AmOpsTitlebarTools>
         <span className="am-ops-howtag">{pickupOrders ? "손님이 가지러 와요 · 번호 = 주문 번호" : "번호를 직접 등록해 불러요"}</span>
         <AmOpsSpacer />
