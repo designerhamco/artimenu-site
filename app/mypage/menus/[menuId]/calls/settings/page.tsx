@@ -36,7 +36,7 @@ export default async function CallSettingsPage({ params, searchParams }: { param
         : <AmNotice tone="info">호출 사용 여부는 사장님이 변경할 수 있습니다. {canManageCallItems ? "호출 항목은 아래에서 바꿀 수 있습니다." : canManageDevices ? "기기 연결은 ‘테이블·키오스크 관리’에서 관리하세요." : ""}</AmNotice>}
       {/* 테이블마다 호출 받기는 테이블·키오스크 한 곳에서 (2026-12-13, user: "테이블 키오스크에 있으니까 설정에 굳이"). */}
       {canManageDevices ? <AmOpsCard title="테이블마다 호출 받기">
-        <AmOpsSettingRow label="태블릿 · 모바일 호출 받기와 기기 연결" description="테이블 배치에서 고른 테이블의 오른쪽 칸에서 정해요.">
+        <AmOpsSettingRow label="태블릿 · 모바일 호출 받기와 공용 태블릿 연결" description="테이블 배치에서 고른 테이블의 오른쪽 칸에서 정해요.">
           <Link className="am-btn" href={`/mypage/menus/${menuId}/tables`}>테이블 배치로 가기</Link>
         </AmOpsSettingRow>
       </AmOpsCard> : null}

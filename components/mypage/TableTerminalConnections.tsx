@@ -47,7 +47,7 @@ export default function TableTerminalConnections({ menuSiteId, table, connection
     <div className="am-ops-dev-block" data-divided="">
       <div className="am-ops-dev-head" data-align="center">
         <h4>연결된 기기{available && connections.length ? ` · ${connections.length}대` : ""}</h4>
-        {available ? <AmOpsChip tone={connections.length ? "success" : "neutral"}>{connections.length ? "기기 연결됨" : "미연결"}</AmOpsChip> : null}
+        {available ? <AmOpsChip tone={connections.length ? "success" : "neutral"}>{connections.length ? "연결됨" : "연결 안 됨"}</AmOpsChip> : null}
       </div>
       {!available ? <p className="am-ops-dev-note" data-tone="danger" role="alert">연결 상태를 불러오지 못했습니다. 새로고침 버튼을 눌러 주세요.</p>
         : !connections.length ? <p className="am-ops-dev-note">이 {pointLabel}에 연결된 매장 기기가 없습니다.</p>

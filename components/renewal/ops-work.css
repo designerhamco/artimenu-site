@@ -183,9 +183,9 @@
 .am.am-ops-shell .am-ops-sbtn > svg { width: 14px; height: 14px; }
 .am.am-ops-shell .am-ops-sbtn:hover:not(:disabled) { border-color: #000; }
 .am.am-ops-shell .am-ops-sbtn:disabled, .am.am-ops-shell .am-ops-gbtn:disabled { opacity: .45; cursor: not-allowed; }
-.am.am-ops-shell .am-ops-gbtn { display: inline-flex; align-items: center; height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; background: none; color: #000; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; cursor: pointer; }
+.am.am-ops-shell .am-ops-gbtn { display: inline-flex; align-items: center; height: 32px; padding: 0 10px; border: 1px solid #dcdcdc; border-radius: 8px; background: #fff; color: #000; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; cursor: pointer; }
 .am.am-ops-shell .am-ops-gbtn[data-tone="danger"] { color: #c23600; }
-.am.am-ops-shell .am-ops-gbtn:hover:not(:disabled) { background: #efefef; }
+.am.am-ops-shell .am-ops-gbtn:hover:not(:disabled) { background: #f7f7f7; border-color: #bdbdbd; }
 .am.am-ops-shell :is(.am-ops-sbtn, .am-ops-gbtn):focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 .am-ops-stepper { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 3px 3px 3px 10px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; font-size: 13px; font-weight: 600; }
 .am-ops-stepper > button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px; background: none; color: #000; cursor: pointer; }
@@ -864,3 +864,27 @@
 .am.am-ops-shell .am-ops-tqr-acts .am-ops-ibtn svg { width: 16px; height: 16px; }
 .am.am-ops-shell .am-ops-tqr-acts .am-ops-sbtn svg { width: 14px; height: 14px; }
 .am.am-ops-shell .am-ops-tqr-acts small { font-size: 12px; color: var(--ds-ink-3); }
+
+/* 테이블 배치 side column by device (2026-12-14): 손님 휴대폰 (QR) / 공용 태블릿, each a small titled group. */
+.am.am-ops-shell .am-ops-pgroup { margin-top: 14px; padding: 12px 14px 4px; border: 1px solid #e6e6e6; border-radius: 12px; background: #fff; }
+.am.am-ops-shell .am-ops-pgroup > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 32px; padding-bottom: 8px; }
+.am.am-ops-shell .am-ops-pgroup > header b { font-size: 14px; font-weight: 700; }
+.am.am-ops-shell .am-ops-pgroup > header small { font-size: 12px; color: #6b6b6b; }
+.am.am-ops-shell .am-ops-pgroup .am-ops-ptoggle-wrap { border-top: 1px solid #efefef; }
+.am.am-ops-shell .am-ops-pgroup .am-ops-ptoggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.am.am-ops-shell .am-ops-pgroup .am-ops-ptoggle > label { font-size: 14px; font-weight: 600; color: #000; }
+.am.am-ops-shell .am-ops-pgroup .am-ops-frow { border-top-color: #efefef; }
+.am.am-ops-shell .am-ops-pconn { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #444; }
+.am.am-ops-shell .am-ops-pconn i { width: 7px; height: 7px; border-radius: 50%; background: #bdbdbd; }
+.am.am-ops-shell .am-ops-pconn[data-state="on"] i { background: #0a8a4a; }
+.am.am-ops-shell .am-ops-pconn[data-state="off"] { color: #c23600; }
+.am.am-ops-shell .am-ops-pconn[data-state="off"] i { background: #ff4600; }
+.am.am-ops-shell .am-ops-pconn .am-ops-sbtn { margin-left: 4px; }
+.am.am-ops-shell .am-ops-phint { margin: 0; padding: 0 0 10px; font-size: 12px; line-height: 1.5; color: #6b6b6b; }
+
+/* 공용 태블릿 연결 guide at the top of the connection dialog (video slot + steps). */
+.am .am-ops-tguide { display: grid; gap: 12px; margin-bottom: 16px; padding: 12px; border-radius: 12px; background: #f7f7f7; }
+.am .am-ops-tguide video, .am .am-ops-tguide-slot { width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: #e9e9e9; }
+.am .am-ops-tguide-slot { display: grid; place-items: center; font-size: 13px; font-weight: 600; color: #6b6b6b; }
+.am .am-ops-tguide ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13px; line-height: 1.5; color: #333; list-style: decimal; }
+.am .am-ops-tguide b { font-weight: 700; color: #000; }
