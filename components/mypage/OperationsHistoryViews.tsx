@@ -2,7 +2,6 @@
 import { floorRoomGrid } from "@/lib/menu-floor-plan";
 import {FloorPlanViewport} from "@/app/components/ui/floor-plan-viewport";
 import {readableFloorDocument} from "@/lib/menu-floor-plan";
-import InfoTooltip from "@/components/ui/InfoTooltip";
 import {SectionHeader} from "@/app/components/ui/section-header";
 import {ViewStyleSelect} from "@/app/components/ui/view-style-select";
 import {RoomTabs} from "@/app/components/ui/room-tabs";
@@ -14,12 +13,7 @@ import {
   FloorPlanCanvas,
   FloorPlanObject,
 } from "@/app/components/ui/floor-plan-canvas";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/app/components/ui/dialog";
+import AmDialog from "@/components/renewal/AmDialog";
 import {
   groupOperationHistory,
   getHistoryPlacements,
@@ -73,29 +67,21 @@ export default function OperationsHistoryViews({
   };
   const recordIds = selected.map(item => item.id);
   const detailDialog = (
-    <Dialog open={selection !== null} onOpenChange={open => { if (!open) setSelection(null); }}>
-      <DialogContent scrollable className="print:hidden"
-        aria-describedby={undefined} onCloseAutoFocus={event => {
-          const trigger = pointTrigger.current;
-          pointTrigger.current = null;
-          if (trigger?.isConnected) {
-            event.preventDefault();
-            trigger.focus();
-          }
-        }}>
-        <DialogHeader reserveCloseButton>
-          <div className="site-action-row">
-            <DialogTitle>{selected[0]?.pointLabel ?? selection?.label ?? "테이블·키오스크"} {noun} 내역</DialogTitle>
-            <InfoTooltip label="내역 갱신 안내"><p>{listOnly ? "현재 조회 조건의 내역을 표시합니다. 새 내역은 다시 조회하면 반영됩니다." : "현재 조회 조건의 내역을 표시하며 15초마다 갱신합니다."}</p></InfoTooltip>
-          </div>
-        </DialogHeader>
-        {selected.length ? renderDetail(recordIds) : (
-          <p className="type-body-sm site-copy-muted">현재 조건에 맞는 내역이 없습니다.</p>
-        )}
-      </DialogContent>
-    </Dialog>
+    <AmDialog open={selection !== null} onOpenChange={open => { if (!open) setSelection(null); }} surface="ops"
+      title={`${selected[0]?.pointLabel ?? selection?.label ?? "테이블·키오스크"} ${noun} 내역`}
+      subtitle={listOnly ? "지금 조회한 조건의 내역이에요" : "지금 조회한 조건의 내역이에요 · 15초마다 새로 읽어요"}
+      onCloseAutoFocus={event => {
+        const trigger = pointTrigger.current;
+        pointTrigger.current = null;
+        if (trigger?.isConnected) {
+          event.preventDefault();
+          trigger.focus();
+        }
+      }}>
+      {selected.length ? renderDetail(recordIds) : <p className="am-ops-dlg-copy">현재 조건에 맞는 내역이 없습니다.</p>}
+    </AmDialog>
   );
-  if(listOnly)return <div className="site-stack-group">{renderList(openRecord)}{detailDialog}</div>;
+  if(listOnly)return <>{renderList(openRecord)}{detailDialog}</>;
   return (
     <div className="site-stack-group">
       {!sharedView?<SectionHeader title={`${noun} 관리`} actions={<ViewStyleSelect label={`${noun} 내역 보기 유형`} value={view} onValueChange={setView}/>}/>:null}
