@@ -35,7 +35,7 @@ function dashboard(kind: "orders" | "calls") {
     "@/lib/order-management-list": { orderMatchesStage: () => true },
     "@/components/renewal/AmOps": { AmOpsCard: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children), AmOpsChip: panel, AmOpsEmpty: panel },
     "@/components/renewal/AmOpsWork": { AmOpsTitlebarTools: stub, AmOpsStageFilter: stub, AmOpsRefresh: stub, AmOpsBar: panel, AmOpsCounts: stub, AmOpsSpacer: stub, AmRoomTabs: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children) },
-    "@/app/components/ui/site-icon": { Search: stub, Check: stub },
+    "@/app/components/ui/site-icon": { Search: stub, Check: stub, PrinterFill: stub },
     "@/lib/menu-floor-plan": { readableFloorDocument: (document: unknown) => document },
     "@/lib/operations-history": { getHistoryPlacements: () => [] },
     "@/components/mypage/OrderStage": { default: stub },

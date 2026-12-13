@@ -78,7 +78,6 @@ export default function KitchenDashboard({
   const [now, setNow] = useState<number | null>(null);
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
-  const [refreshing, refresh] = useTransition();
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => setNow(Date.now()));
@@ -240,7 +239,7 @@ export default function KitchenDashboard({
           <AmViewSwitch label="주문 보기 방식" value={view} onChange={setView}
             items={[{ value: "board", label: "칸반", icon: <LayoutGrid aria-hidden="true" /> }, { value: "list", label: "리스트", icon: <List aria-hidden="true" /> }]} />
           {view === "board" ? <KitchenMenuFilter iconOnly {...menuFilterProps} /> : null}
-          {nowButton}
+          {view === "board" ? nowButton : null}
           {/* OpsSubC2 04: 주문 받기 is a white button here (the kitchen's own work comes first); no refresh button —
               the top bar's 실시간 already refreshes the screen. */}
           {manualOrder?.points.length ? <button type="button" className={amButtonClass()} data-pos-open onClick={() => setTaking(true)}><Plus aria-hidden="true" />주문 받기</button> : null}
@@ -256,8 +255,7 @@ export default function KitchenDashboard({
         <div className={styles.workspace} data-room-tabs-surface data-kitchen-theme={dark ? "dark" : undefined}>
           {view === "list" ? <div className={styles.toolbar}>
             <KitchenToolbar query={query} setQuery={setQuery} searchField={searchField} setSearchField={setSearchField}
-              sort={sort} setSort={setSort} refreshing={refreshing}
-              onRefresh={() => { setError(undefined); refresh(() => router.refresh()); }} />
+              sort={sort} setSort={setSort} />
           </div> : null}
           {error && <AmNotice tone="error" role="alert">{error}</AmNotice>}
           <div id={boardId} aria-label="주방 주문" aria-busy={pending}>
@@ -328,7 +326,7 @@ export default function KitchenDashboard({
                 </div>
               </>
             ) : (
-              <div className={styles.boardWrap} data-now-open={progressOpen || undefined}>
+              <div className={styles.boardWrap}>
                 <div className={styles.listView}>
                 <KitchenOrderList orders={visibleOrders} controls={controls} now={now} roomName={roomName}
                   menuFilter={selectedMenus} menuFilterControl={<KitchenMenuFilter iconOnly {...menuFilterProps} />}
@@ -336,7 +334,6 @@ export default function KitchenDashboard({
                   selectedCount={selectedOrders.length} selectionFull={selectionFull} busy={pending} print={printOrder}
                   selectAll={checked => selectOrders(visibleOrders.map(order => order.id), checked)} />
                 </div>
-                {progressOpen && nowPanel}
               </div>
             )}
           </div>
@@ -345,10 +342,16 @@ export default function KitchenDashboard({
               steps every picked ticket can take (조리 시작 / 조리 완료 black, 되돌리기 white), 청구서 인쇄, ✕. */}
           {selectedOrders.length > 0 ? <footer className="am-ops-kbulk" aria-label="선택한 주문 일괄 처리">
             <span role="status">{selectedOrders.length}건 선택</span>
-            {canManage && (["return", "start", "finish"] as const).filter(action => selectedOrders.every(order => canChangeKitchenStage(order, action))).map(action => (
-              <button key={action} type="button" className={amButtonClass({ variant: action === "return" ? undefined : "primary" })} disabled={pending}
-                onClick={() => move(selectedOrders.map(order => order.id), action)}>{BULK_LABELS[action]}</button>
-            ))}
+            {/* 한꺼번에 조리 완료 stays visible (grey) while every picked order is cooking but some menu flags are still
+                open, so the action is known; it turns black once every picked order is fully flagged. */}
+            {canManage && (["return", "start", "finish"] as const).map(action => {
+              const ready = selectedOrders.every(order => canChangeKitchenStage(order, action));
+              const waitingFlags = action === "finish" && !ready && selectedOrders.every(order => getKitchenStage(order.status) === "cooking");
+              if (!ready && !waitingFlags) return null;
+              return <button key={action} type="button" className={amButtonClass({ variant: action === "return" ? undefined : "primary" })} disabled={pending || !ready}
+                title={ready ? undefined : "고른 주문의 메뉴 깃발을 모두 꽂으면 누를 수 있어요"}
+                onClick={() => move(selectedOrders.map(order => order.id), action)}>{BULK_LABELS[action]}</button>;
+            })}
             <button type="button" className={amButtonClass()} disabled={pending} onClick={() => setPrinting(selectedOrders)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
             <button type="button" className="am-ops-iconbtn" aria-label="선택 해제" onClick={() => setSelection([])}><X aria-hidden="true" /></button>
           </footer> : null}

@@ -11,6 +11,7 @@ import {orderHistoryHref,isCurrentOrder} from "@/lib/order-history-query";
 import { canRefundPaidOrder } from "@/lib/order-management";
 import { useActionState, useEffect, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { PrinterFill } from "@/app/components/ui/site-icon";
 import { amButtonClass, AmField, AmNotice, AmSelect, AmTextarea } from "@/components/renewal";
 import { orderMatchesStage, type OrderStageFilter } from "@/lib/order-management-list";
 import { AmOpsCard, AmOpsChip } from "@/components/renewal/AmOps";
@@ -164,7 +165,7 @@ export default function OrderDashboard({
         ) : null}
         <div className="am-ops-odetail-actions">
           <button type="button" onClick={() => setPrintOrders([order])} className={amButtonClass()}>
-            브라우저 영수증 인쇄
+            <PrinterFill aria-hidden="true" /> 영수증 인쇄
           </button>
         </div>
         {recordPermissions?.canManage && order.nextStatus ? (

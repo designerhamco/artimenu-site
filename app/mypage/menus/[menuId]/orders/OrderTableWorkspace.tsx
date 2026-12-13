@@ -76,6 +76,7 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
   const [selection, setSelection] = useState<TableSelection>();
   // 자세히 / 간단히 (renewal C step 3-3): how much each floor cell shows; remembered in this browser.
   const [density, setDensity] = useFloorDensity();
+  const [listToolsSlot, setListToolsSlot] = useState<HTMLElement | null>(null);
   const [now, setNow] = useState<number | null>(null);
   const [detail, setDetail] = useState<Point & { orderId?: string; groupId?: string }>();
   const [feedback, setFeedback] = useState<OrderManagementActionState>();
@@ -415,7 +416,7 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
     <section className="am-ops-card" data-order-table-workspace data-view={view === "list" ? "list" : "map"} aria-label="주문 관리 작업 영역">
       <div id={panelId}>
         {view === "list" ? (
-          <OrderManagementList key={activeListRoom} orders={listOrders} roomNames={listRoomNames} menuSiteId={menuSiteId}
+          <OrderManagementList key={activeListRoom} toolsSlot={listToolsSlot} orders={listOrders} roomNames={listRoomNames} menuSiteId={menuSiteId}
             permissions={permissions} now={now} pending={pending} alimtalkAction={alimtalkAction} transitionAction={transitionAction}
             onPrint={onPrint} manualPoints={manualPoints} openManualOrder={openManualOrder}
             moveSources={moveSources} openMoveOrder={openMoveOrder}
@@ -498,7 +499,7 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
           {stages}
           {room && floorPlan.available ? (
             <AmRoomTabs label="주문 내역 룸" rooms={floor.rooms.map(item => ({ ...item, count: roomCounts.get(item.id) ?? 0 }))} includeAll={view === "list"} value={view === "list" ? activeListRoom : room.id}
-              trailing={densitySwitch} onValueChange={id => {
+              trailing={view === "list" ? <span className="am-ops-listtools-slot" ref={setListToolsSlot} /> : densitySwitch} onValueChange={id => {
               if (view === "list") {
                 setListRoomId(id);
                 return;

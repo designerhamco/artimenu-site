@@ -167,8 +167,9 @@ export function AmOpsEmpty({ children }: { children: ReactNode }) {
   return <p className="am-ops-empty">{children}</p>;
 }
 
-const STAGE_TONES: Record<string, "accent" | "info" | "success" | "neutral"> = {
-  before: "accent", cooking: "info", ready: "success", served: "success", cancelled: "neutral",
+// OpsSubC 02 (2026-12-13): 접수 전 alone is orange (OrderStage passes it), 조리 전 grey, 주문 취소 red.
+const STAGE_TONES: Record<string, "accent" | "info" | "success" | "danger" | "neutral"> = {
+  before: "neutral", cooking: "info", ready: "success", served: "success", cancelled: "danger",
 };
 
 /** Order stage as a tinted chip: 조리 전 = accent, 조리 중 = info, 조리 완료 / 픽업·서빙 완료 = success. */

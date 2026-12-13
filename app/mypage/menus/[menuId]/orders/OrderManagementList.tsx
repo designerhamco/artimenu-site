@@ -2,6 +2,7 @@
 
 import { AmImportantStar } from "@/components/renewal/AmImportantMark";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, Link2, PrinterFill, Search, X } from "@/app/components/ui/site-icon";
 import { amButtonClass } from "@/components/renewal";
 import { AmCheck } from "@/components/renewal/AmOpsWork";
@@ -41,7 +42,9 @@ function orderSection(order: Order): (typeof SECTIONS)[number]["id"] {
   return "kitchen";
 }
 
-export default function OrderManagementList({ orders, roomNames, menuSiteId, permissions, now, pending, transitionAction, onPrint, openDetail, openOperation, manualPoints, openManualOrder, moveSources, openMoveOrder, settlementNumbers, settlementIntent, openSettlement, alimtalkAction }: {
+export default function OrderManagementList({ toolsSlot, orders, roomNames, menuSiteId, permissions, now, pending, transitionAction, onPrint, openDetail, openOperation, manualPoints, openManualOrder, moveSources, openMoveOrder, settlementNumbers, settlementIntent, openSettlement, alimtalkAction }: {
+  /** The room row's right end: the search·sort pills render there (one row less above the table). */
+  toolsSlot?: HTMLElement | null;
   orders: Order[];
   roomNames: ReadonlyMap<string, string>;
   menuSiteId: string;
@@ -98,28 +101,31 @@ export default function OrderManagementList({ orders, roomNames, menuSiteId, per
   const small = (variant?: "primary" | "danger") => amButtonClass({ variant, size: "sm" });
   const btn = (variant?: "primary" | "danger") => amButtonClass({ variant, size: "sm" });
 
+  const listTools = (
+        <div className="am-ops-listtools" role="group" aria-label="주문 검색·정렬">
+          <select className="am-select" value={searchField} aria-label="검색 기준" onChange={event => {
+            setSearchField(event.target.value as OrderListSearchField);
+            setQuery("");
+            setSelection(new Set());
+          }}>
+            {Object.entries(searchLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+          <label className="am-ops-search">
+            <Search aria-hidden="true" />
+            <span className="sr-only">{`${searchLabels[searchField]} 검색`}</span>
+            <input type="search" className="am-input" placeholder={`${searchLabels[searchField]} 검색`}
+              value={query} onChange={event => { setQuery(event.target.value); setSelection(new Set()); }} />
+          </label>
+          <select className="am-select" value={oldestFirst ? "oldest" : "latest"} aria-label="주문 정렬"
+            onChange={event => setOldestFirst(event.target.value === "oldest")}>
+            <option value="oldest">오래된 주문부터</option><option value="latest">최근 주문부터</option>
+          </select>
+        </div>
+  );
+
   return (
     <div className="am-ops-olist">
-      <div className="am-ops-olist-tools" role="group" aria-label="주문 검색·정렬">
-        <select className="am-select" value={searchField} aria-label="검색 기준" onChange={event => {
-          setSearchField(event.target.value as OrderListSearchField);
-          setQuery("");
-          setSelection(new Set());
-        }}>
-          {Object.entries(searchLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
-        <label className="am-ops-search">
-          <Search aria-hidden="true" />
-          <span className="sr-only">{`${searchLabels[searchField]} 검색`}</span>
-          <input type="search" className="am-input" placeholder={`${searchLabels[searchField]} 검색`}
-            value={query} onChange={event => { setQuery(event.target.value); setSelection(new Set()); }} />
-        </label>
-        <span className="am-ops-spacer" aria-hidden="true" />
-        <select className="am-select" value={oldestFirst ? "oldest" : "latest"} aria-label="주문 정렬"
-          onChange={event => setOldestFirst(event.target.value === "oldest")}>
-          <option value="oldest">오래된 주문부터</option><option value="latest">최근 주문부터</option>
-        </select>
-      </div>
+      {toolsSlot ? createPortal(listTools, toolsSlot) : listTools}
       <div className="am-ops-tablewrap">
         <table className="am-ops-otable" aria-label="현재 주문 리스트" data-hall-order-list>
           <thead>
@@ -129,7 +135,7 @@ export default function OrderManagementList({ orders, roomNames, menuSiteId, per
                   disabled={!visibleOrders.length || pending} onChange={() => setSelection(new Set(all ? [] : visibleOrders.map(order => order.id)))} />
               </th>
               <th>테이블</th>
-              <th>번호</th>
+              <th>주문번호</th>
               <th>주문 시각 · 경과</th>
               <th>메뉴</th>
               <th>진행</th>

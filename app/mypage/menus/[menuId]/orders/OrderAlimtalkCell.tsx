@@ -48,7 +48,9 @@ export default function OrderAlimtalkCell({ details, orderId, orderNumber, order
     return () => window.clearTimeout(timer);
   }, [autoCheck, canCheck, pendingId, working, error]);
 
-  if (!details && !inOrderDetail) return <span className="am-ops-atalk-state" data-muted="">사용 불가</span>;
+  // 2026-12-13 (user: "엉망진창"): a store without a working 알림톡 channel shows nothing here — no "사용 불가" words in
+  // the list and no grey 알림톡 button in the order panel. A message already tried still shows its result.
+  if (!attempt && (!details || !details.sendingEnabled) && details?.blocked !== "balance") return null;
 
   const canSend = Boolean(action && details?.sendingEnabled && details.maskedPhone && orderStatus === "ready" && !pendingId);
   const sendLabel = attempt ? "재발송" : "발송";
