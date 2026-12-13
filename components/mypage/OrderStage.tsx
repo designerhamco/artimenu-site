@@ -1,10 +1,12 @@
 import { AmOpsChip, amStageTone } from "@/components/renewal/AmOps";
-import { KITCHEN_STAGE_LABELS } from "@/lib/kitchen-order";
 import type { OrderAcceptStage } from "@/lib/order-accept";
 
+// Counter words (OpsSubC 02, 2026-12-13): 조리 전 · 조리 중 · 서빙 대기 · 서빙 완료, spaced like the stage buttons.
 const labels: Record<string, string> = {
-  ...KITCHEN_STAGE_LABELS,
-  served: "픽업·서빙 완료",
+  before: "조리 전",
+  cooking: "조리 중",
+  ready: "서빙 대기",
+  served: "서빙 완료",
   cancelled: "주문 취소",
 };
 

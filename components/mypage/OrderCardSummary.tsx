@@ -104,7 +104,7 @@ export function OrderGridTile({ pointLabel, order, records, items, now, accept, 
         : <span className="am-ops-gt-el">{elapsed}</span> : null}
     </span>
     <span className="am-ops-gt-st" data-tone={state.tone}><i aria-hidden="true" />{state.label}</span>
-    {!compact && items ? <span className="am-ops-gt-it">{items}</span> : null}
+    {!compact && items ? <span className="am-ops-gt-it">{items.split(" · ").map((item, index) => <span key={index}>{item}</span>)}</span> : null}
     {!compact && total > 0 ? <span className="am-ops-gt-am">{formatAmount(total)}</span> : null}
   </div>;
 }

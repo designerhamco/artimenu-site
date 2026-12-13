@@ -723,3 +723,45 @@
 .am-ops-shell [data-ops-tables] .site-floor-canvas > .am-ops-floor-cell { border: 1.5px dashed #dcdcdc; color: #8c8c8c; }
 .am-ops-shell [data-ops-tables] .site-floor-canvas > .am-ops-floor-cell:hover:not(:disabled),
 .am-ops-shell [data-ops-tables] .site-floor-canvas > .am-ops-floor-cell[data-drop] { border-color: #000; }
+
+/* ─── 가로형 칸 (2026-12-13, user: "가로형으로 만들어줘") ───  A floor cell that is much wider than tall (rooms with many
+   rows on a low window) splits into two halves instead of squeezing the column: left = table name, state, elapsed time;
+   right = the menus (up to three lines) and the amount at the bottom right. Taller cells keep the stacked layout. */
+.am-ops-shell .am-ops-ogrid > .am-ops-ocell { container-type: size; container-name: ocell; }
+.am-ops-gt-it > span + span::before { content: " · "; }
+@container ocell (min-aspect-ratio: 7 / 5) {
+  .am-ops-ocell .am-ops-gt { display: grid; grid-template-columns: minmax(0, 96px) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "nm ." "st it" ". it" "el am"; column-gap: 12px; row-gap: 6px; }
+  .am-ops-ocell .am-ops-gt-hd { display: contents; }
+  .am-ops-ocell .am-ops-gt-hd > b { grid-area: nm; max-width: none; font-size: 18px; }
+  .am-ops-ocell .am-ops-gt-hd > :is(.am-ops-gt-el, .am-ops-gt-late) { grid-area: el; justify-self: start; align-self: end; }
+  .am-ops-ocell .am-ops-gt-st { grid-area: st; align-items: flex-start; white-space: normal; line-height: 1.35; }
+  .am-ops-ocell .am-ops-gt-st > i { margin-top: 5px; }
+  .am-ops-ocell .am-ops-gt-it { grid-area: it; font-size: 12px; line-height: 1.5; }
+  .am-ops-ocell .am-ops-gt-it > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .am-ops-ocell .am-ops-gt-it > span + span::before { content: none; }
+  .am-ops-ocell .am-ops-gt-am { grid-area: am; justify-self: end; align-self: end; }
+}
+
+/* ─── 리스트 위 검색·정렬 한 줄 (2026-12-13) ───  36px pills on the gray page, no card or border: 검색 기준 + 검색 at
+   the left and 정렬 at the right. Used by the kitchen list and, inside the room row, by the current-orders list. */
+.am-ops-listtools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.am.am-ops-shell .am-ops-listtools :is(.am-select, .am-input) { width: auto; height: 36px; min-height: 0; border-color: #dcdcdc; border-radius: 999px; background-color: #fff; font-size: 13px; }
+.am.am-ops-shell .am-ops-listtools .am-select { padding-left: 14px; padding-right: 30px; }
+.am.am-ops-shell .am-ops-listtools .am-ops-search > .am-input { width: 200px; padding-left: 34px; }
+.am.am-ops-shell .am-ops-listtools .am-ops-search > svg { left: 13px; }
+.am-ops-listtools > select:last-child { margin-left: auto; }
+/* 주방 리스트: the current-orders table on a white 14px card; menus one per line. */
+.am-ops-klist { border-radius: 14px; background: #fff; }
+.am-ops-klist-menu { min-width: 240px; }
+.am-ops-klist-menu > ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.am-ops-klist-menu li { display: flex; align-items: flex-start; gap: 8px; }
+.am-ops-klist-menu li[data-done] .am-ops-klist-name { color: #8c8c8c; text-decoration: line-through; }
+.am-ops-klist-qty { flex: none; min-width: 2.2em; font-weight: var(--ds-fw-heavy); font-variant-numeric: tabular-nums; }
+.am-ops-klist-name { display: grid; flex: 0 1 auto; min-width: 0; }
+.am-ops-klist-name > small { font-size: 12px; color: #6b6b6b; text-decoration: none; }
+.am-ops-klist-menu li > :last-child:not(.am-ops-klist-name) { margin-left: 2px; }
+.am-ops-klist-req { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: #f3f3f3; font-size: 12px; color: #333; }
+.am-ops-klist-memo { display: block; margin-top: 2px; font-size: 12px; color: #6b6b6b; }
+.am-ops-listtools-slot { display: contents; }
+.am-ops-listtools-slot > .am-ops-listtools { flex-wrap: nowrap; }

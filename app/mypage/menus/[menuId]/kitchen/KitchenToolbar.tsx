@@ -1,9 +1,8 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useId } from "react";
 
 import { amButtonClass } from "@/components/renewal";
-import { AmOpsBar, AmOpsSpacer } from "@/components/renewal/AmOpsWork";
 import { FilterCheck } from "./KitchenMenuFilter";
 import { Popover, PopoverContent, PopoverTrigger } from "@/app/components/ui/popover";
 import { FilterFill, Search } from "@/app/components/ui/site-icon";
@@ -54,19 +53,18 @@ export function KitchenStageFilter({ selected, onChange, iconOnly }: {
   );
 }
 
-export default function KitchenToolbar({ query, setQuery, searchField, setSearchField, sort, setSort, tools, refreshing, onRefresh }: {
+/* 리스트 위 검색·정렬 (2026-12-13): one quiet row of 36px pills — no card, no refresh button (the top bar's 실시간
+   already refreshes the screen). */
+export default function KitchenToolbar({ query, setQuery, searchField, setSearchField, sort, setSort }: {
   query: string;
   setQuery: (query: string) => void;
   searchField: KitchenSearchField;
   setSearchField: (field: KitchenSearchField) => void;
   sort: string;
   setSort: (sort: string) => void;
-  tools?: ReactNode;
-  refreshing: boolean;
-  onRefresh: () => void;
 }) {
   return (
-    <AmOpsBar label="주방 주문 검색·정렬">
+    <div className="am-ops-listtools" role="group" aria-label="주방 주문 검색·정렬">
       <select className="am-select" aria-label="검색 기준" value={searchField} onChange={event => setSearchField(event.target.value === "table" ? "table" : "order")}>
         <option value="order">주문번호</option><option value="table">테이블</option>
       </select>
@@ -75,12 +73,9 @@ export default function KitchenToolbar({ query, setQuery, searchField, setSearch
         <span className="sr-only">{searchField === "order" ? "주문번호 검색" : "테이블 검색"}</span>
         <input type="search" className="am-input" placeholder={searchField === "order" ? "주문번호 검색" : "테이블 검색"} value={query} onChange={event => setQuery(event.target.value)} />
       </label>
-      <AmOpsSpacer />
-      {tools}
       <select className="am-select" aria-label="주문 정렬" value={sort} onChange={event => setSort(event.target.value)}>
         <option value="latest">최근 주문순</option><option value="oldest">오래된 주문순</option>
       </select>
-      <button type="button" className={amButtonClass({ size: "sm" })} disabled={refreshing} aria-busy={refreshing} onClick={onRefresh}>{refreshing ? "새로고침 중" : "새로고침"}</button>
-    </AmOpsBar>
+    </div>
   );
 }

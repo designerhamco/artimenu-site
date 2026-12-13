@@ -7,7 +7,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { amButtonClass } from "@/components/renewal";
 import { AmCheck, AmOpsSpacer } from "@/components/renewal/AmOpsWork";
 import { formatKoreanDateTime } from "@/lib/korean-date-time";
-import { canChangeKitchenStage, getKitchenOptionLabels, getKitchenStage, kitchenMenuKey, KITCHEN_ACTION_LABELS, type KitchenOrder, type KitchenStageAction } from "@/lib/kitchen-order";
+import { canChangeKitchenStage, getKitchenOptionLabels, getKitchenStage, kitchenMenuKey, type KitchenOrder, type KitchenStageAction } from "@/lib/kitchen-order";
 import { KitchenItemFlag } from "./KitchenFlag";
 
 // Renewal B (OpsSubB frame 09): moving an order forward is the black primary action; going back is an outline action.
@@ -78,9 +78,10 @@ const orderClock = new Intl.DateTimeFormat("ko-KR", {
   timeZone: "Asia/Seoul", hourCycle: "h23", hour: "2-digit", minute: "2-digit", second: "2-digit",
 });
 
-export function KitchenOrderClock({ createdAt }: { createdAt: string }) {
+export function KitchenOrderClock({ createdAt, short }: { createdAt: string; short?: boolean }) {
   const date = formatKoreanDateTime(createdAt);
-  return <time dateTime={createdAt} title={date}>{date === "-" ? date : orderClock.format(new Date(createdAt))}</time>;
+  const clock = date === "-" ? date : orderClock.format(new Date(createdAt));
+  return <time dateTime={createdAt} title={date}>{short && clock !== "-" ? clock.slice(0, 5) : clock}</time>;
 }
 
 export function kitchenElapsedMinutes(order: KitchenOrder, now: number | null) {
@@ -105,17 +106,17 @@ export function KitchenOrderPrint({ order, print }: { order: KitchenOrder; print
 
 export function KitchenOrderActions({ order, canManage, busy, move, finishAll, size = "compact" }: Pick<KitchenOrderControls, "order" | "canManage" | "busy" | "move" | "finishAll"> & { size?: "compact" | "lg" }) {
   const stage = getKitchenStage(order.status);
-  if (stage === "ready") return <span className="am-ops-kstate">{order.status === "served" ? "픽업·서빙 완료" : "픽업·서빙 대기"}</span>;
+  if (stage === "ready") return <span className="am-ops-kstate">{order.status === "served" ? "서빙 완료" : "서빙 기다리는 중"}</span>;
   if (!canManage) return null;
+  // Same words as the ticket (OpsSubC2 04): 조리 시작 / 조리 완료; 조리 전으로 되돌리기 lives in ⋯.
   const canFinish = canChangeKitchenStage(order, "finish");
   return (
     <span className="am-ops-actions" data-size={size}>
       {stage === "before" ? (
-        <button type="button" className={amButtonClass({ size: "sm" })} data-kitchen-next disabled={busy} onClick={() => move("start")}>{KITCHEN_ACTION_LABELS.start}</button>
+        <button type="button" className={amButtonClass({ size: "sm" })} data-kitchen-next disabled={busy} onClick={() => move("start")}>조리 시작</button>
       ) : (
         <>
-          {!canFinish && <button type="button" className={amButtonClass({ size: "sm" })} disabled={busy || !canChangeKitchenStage(order, "return")} onClick={() => move("return")}>{KITCHEN_ACTION_LABELS.return}</button>}
-          <button type="button" className={amButtonClass({ variant: canFinish ? "primary" : undefined, size: "sm" })} data-kitchen-next disabled={busy || (!canFinish && (!finishAll || order.items.length === 0))} onClick={() => canFinish ? move("finish") : finishAll?.()}>{KITCHEN_ACTION_LABELS.finish}</button>
+          <button type="button" className={amButtonClass({ variant: canFinish ? "primary" : undefined, size: "sm" })} data-kitchen-next disabled={busy || (!canFinish && (!finishAll || order.items.length === 0))} onClick={() => canFinish ? move("finish") : finishAll?.()}>조리 완료</button>
         </>
       )}
     </span>
