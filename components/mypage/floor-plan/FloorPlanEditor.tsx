@@ -7,7 +7,7 @@ import { useUnsavedChanges } from "@/components/ui/useUnsavedChanges";
 
 import { useCallback, useEffect, useMemo, useId, useRef, useState, useTransition, type PointerEvent, type ReactNode } from "react";
 import { GripVerticalIcon, LayoutGrid, Lock, Minus, Plus, X } from "@/app/components/ui/site-icon";
-import { RotateCcw } from "@/app/components/ui/site-arrow";
+import { RotateCcw, ArrowTurnRightDown } from "@/app/components/ui/site-arrow";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import RoomRemovalDialog from "./RoomRemovalDialog";
 import RoomNameForm from "./RoomNameForm";
@@ -17,7 +17,7 @@ import { AmButton, AmField, AmNotice, AmSelect } from "@/components/renewal";
 import { Checkbox } from "@/app/components/ui/checkbox";
 import { type InlineNameResult } from "@/app/components/ui/inline-name-editor";
 import { LoadingState } from "@/app/components/ui/loading-state";
-import { sameFloorDocument, FLOOR_GEOMETRY, gridFloorDocument, readableFloorDocument, canPlaceFloorPoint, floorRectsOverlap, mergeSavedFloorRoom, floorMemberships, moveFloorPoint, resolveFloorRoomRemoval, snapFloorRect, setFloorRoomGrid, FLOOR_GRID, floorRoomGrid, type FloorGrid, holdFloorPoint, placeFloorPointInCell, openFloorCells, unplacedFloorPointIds, floorCellRect, normalizeFloorDocument, renameSavedFloorRoom, FLOOR_PLAN_DISPLAY_ASPECT_RATIO, retainRegisteredFloorPoints, type FloorDocument, type FloorPlacement, type FloorPlanSnapshot, type FloorPoint, type FloorSaveResult, type FloorRoomRemoval, type FloorRoomRemovalResult, type FloorRoom } from "@/lib/menu-floor-plan";
+import { swapFloorPoints, floorPointInCell, floorGridCell, sameFloorDocument, FLOOR_GEOMETRY, gridFloorDocument, readableFloorDocument, canPlaceFloorPoint, floorRectsOverlap, mergeSavedFloorRoom, floorMemberships, moveFloorPoint, resolveFloorRoomRemoval, snapFloorRect, setFloorRoomGrid, FLOOR_GRID, floorRoomGrid, type FloorGrid, holdFloorPoint, placeFloorPointInCell, openFloorCells, unplacedFloorPointIds, floorCellRect, normalizeFloorDocument, renameSavedFloorRoom, FLOOR_PLAN_DISPLAY_ASPECT_RATIO, retainRegisteredFloorPoints, type FloorDocument, type FloorPlacement, type FloorPlanSnapshot, type FloorPoint, type FloorSaveResult, type FloorRoomRemoval, type FloorRoomRemovalResult, type FloorRoom } from "@/lib/menu-floor-plan";
 import { placeRegisteredFloorPoint, saveRegisteredFloorPoint, mergeRegisteredFloorPoint, type RegisteredFloorPoint } from "@/lib/menu-floor-registration";
 import { FloorPlanCanvas, FloorPlanObject, FloorPlanWorkspace } from "@/app/components/ui/floor-plan-canvas";
 
@@ -194,9 +194,27 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
     if (!g || g.pointerId !== event.pointerId) return;
     if (cancel) setDraft(g.before);
     else if (!g.moved) selectPoint(g.pointId);
-    else if(geometryBlocked.current)setFeedback({error:true,message:"다른 테이블·키오스크 영역과 겹칠 수 없습니다. 빈 위치로 이동해 주세요."});
+    else if(geometryBlocked.current){
+      // Dropped on a filled cell: the two trade places (2026-12-14); anywhere else keeps the old message.
+      const grid = floorRoomGrid(room), pos = position(event);
+      const cell = grid ? { column: Math.min(grid.columns - 1, Math.floor(pos.x / 100 * grid.columns)), row: Math.min(grid.rows - 1, Math.floor(pos.y / 100 * grid.rows)) } : null;
+      if (!cell || !swapWith(g.pointId, cell, readableFloorDocument(project(g.before)))) setFeedback({error:true,message:"다른 테이블·키오스크 영역과 겹칠 수 없습니다. 빈 위치로 이동해 주세요."});
+    }
     gesture.current = null;
     if (boardRef.current?.hasPointerCapture(event.pointerId)) boardRef.current.releasePointerCapture(event.pointerId);
+  }
+  /** Swap pointId with whatever sits in `cell` of this room; false when the cell is empty or swapping is not possible. */
+  function swapWith(pointId: string, cell: { column: number; row: number }, base = geometryDocument) {
+    if (!room || !canChangeLayout) return false;
+    const other = floorPointInCell(base, room.id, cell);
+    if (!other || other.pointId === pointId) return false;
+    try {
+      setDraft(swapFloorPoints(base, pointId, other.pointId));
+      setSelectedId(pointId);
+      const label = (id: string) => visiblePoints.find(point => point.id === id)?.label ?? "";
+      setFeedback({ error: false, message: `${label(pointId)}와(과) ${label(other.pointId)}의 자리를 바꿨어요.` });
+      return true;
+    } catch { return false; }
   }
   function moveSelection(targetId: string) {
     if (!canChangeLayout || pending || !selectedForMove.length) return;
@@ -481,7 +499,8 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
             onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; setDropCell(key); }}
             onDragLeave={() => setDropCell(current => current === key ? "" : current)}
             onDrop={event => { event.preventDefault(); setDropCell(""); const id = event.dataTransfer.getData("text/plain"); if (tray.some(point => point.id === id)) placeInCell(id, cell); }}>
-            <Plus aria-hidden="true" /><span>{word}</span>
+            {/* + only for 추가; placing or moving into the cell uses an arrow (2026-12-14, user: "플러스는 추가 같아서"). */}
+            {cellTarget ? <ArrowTurnRightDown aria-hidden="true" /> : <Plus aria-hidden="true" />}<span>{word}</span>
           </button>;
         }) : null}
         {roomPlacements.map(p => {
@@ -502,7 +521,11 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
             if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectPoint(p.pointId); }
             if (!editing || pending || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
             e.preventDefault(); setSelectedId(p.pointId); const step = e.shiftKey ? 32 : 8, keyGrid = floorRoomGrid(room), stepX=keyGrid ? 100/keyGrid.columns : step/FLOOR_GEOMETRY.width*100, stepY=keyGrid ? 100/keyGrid.rows : step/FLOOR_GEOMETRY.height*100;
-            if(!changePlacement(p.pointId, { ...p, x: p.x + (e.key === "ArrowRight" ? stepX : e.key === "ArrowLeft" ? -stepX : 0), y: p.y + (e.key === "ArrowDown" ? stepY : e.key === "ArrowUp" ? -stepY : 0) }))setFeedback({error:true,message:"다른 영역과 겹칠 수 없습니다."});
+            if(!changePlacement(p.pointId, { ...p, x: p.x + (e.key === "ArrowRight" ? stepX : e.key === "ArrowLeft" ? -stepX : 0), y: p.y + (e.key === "ArrowDown" ? stepY : e.key === "ArrowUp" ? -stepY : 0) })) {
+              const at = keyGrid ? floorGridCell(keyGrid, p) : null;
+              const next = at ? { column: at.column + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0), row: at.row + (e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0) } : null;
+              if (!next || !swapWith(p.pointId, next)) setFeedback({error:true,message:"다른 영역과 겹칠 수 없습니다."});
+            }
           }} />;
         })}
       </FloorPlanCanvas></FloorPlanViewport>}

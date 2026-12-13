@@ -182,7 +182,10 @@
 .am.am-ops-shell .am-ops-sbtn, .am.am-dialog .am-ops-sbtn { display: inline-flex; align-items: center; gap: 6px; height: 32px; min-height: 0; padding: 0 10px; border: 1px solid #dcdcdc; border-radius: 8px; background: #fff; color: #000; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .am.am-ops-shell .am-ops-sbtn > svg { width: 14px; height: 14px; }
 .am.am-ops-shell .am-ops-sbtn:hover:not(:disabled) { border-color: #000; }
-.am.am-ops-shell .am-ops-sbtn:disabled, .am.am-ops-shell .am-ops-gbtn:disabled { opacity: .45; cursor: not-allowed; }
+.am.am-ops-shell .am-ops-sbtn:disabled { opacity: .45; cursor: not-allowed; }
+/* Room 이름 바꾸기 · 룸 삭제 stay readable while locked (2026-12-14, user: "잘 안 보인다"): gray copy on a light face, no fade. */
+.am.am-ops-shell .am-ops-gbtn:disabled { opacity: 1; border-color: #e3e3e3; background: #f7f7f7; color: #8a8a8a; cursor: not-allowed; }
+.am.am-ops-shell .am-ops-gbtn[data-tone="danger"]:disabled { color: #d9917a; }
 .am.am-ops-shell .am-ops-gbtn { display: inline-flex; align-items: center; height: 32px; padding: 0 10px; border: 1px solid #dcdcdc; border-radius: 8px; background: #fff; color: #000; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; cursor: pointer; }
 .am.am-ops-shell .am-ops-gbtn[data-tone="danger"] { color: #c23600; }
 .am.am-ops-shell .am-ops-gbtn:hover:not(:disabled) { background: #f7f7f7; border-color: #bdbdbd; }
@@ -766,8 +769,9 @@
 .am-ops-listtools-slot > .am-ops-listtools { flex-wrap: nowrap; }
 
 /* 잠긴 이유 띠 (2026-12-13): one gray 12px band with a lock icon above a locked board — says why and what unlocks it. */
-.am-ops-lockband { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; background: #fff; font-size: 14px; color: #333; }
-.am-ops-lockband > svg { flex: none; width: 18px; height: 18px; color: #6b6b6b; }
+/* 2026-12-14 (user: "좀 더 붉은 색? 으로 잘 보여야"): the notice-box warning look — orange tint, orange edge and icon, dark copy. */
+.am-ops-lockband { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; background: #fff4e5; box-shadow: inset 0 0 0 1px #ffc9a8; font-size: 14px; font-weight: 600; color: #222; }
+.am-ops-lockband > svg { flex: none; width: 18px; height: 18px; color: #e04400; }
 
 /* ─── 새 주문 표시 (2026-12-13) ───  A table with an order this device has not opened yet: orange 2px edge, an orange
    "+ 새 주문 #n · n분 전" line under the state (beside 늦음 of an older order), a strip of those tables above the board
