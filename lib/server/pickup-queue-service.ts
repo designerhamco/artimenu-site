@@ -110,6 +110,8 @@ export type PickupQueueEntry = {
   /** Where the order came from (table or kiosk label) and the last four digits of the phone it left, for the board card. */
   tableLabel: string | null;
   phoneTail: string | null;
+  /** The order's 조리 완료 알림톡 went out (sent or still being confirmed): the called card says 알림톡 보냄, else 대기판에 띄움. */
+  alimtalkSent: boolean;
 };
 
 /** An order of a 픽업 store still in the kitchen (만드는 중); it joins the queue at 조리 완료. */
@@ -272,6 +274,7 @@ function toEntry(row: PickupQueueRow, canAlimtalk = false, alimtalkBlocked = fal
     autoCompleted: row.auto_completed === true,
     tableLabel: null,
     phoneTail: null,
+    alimtalkSent: false,
   };
 }
 
@@ -307,7 +310,7 @@ export async function listPickupQueueDashboard(menuSiteIdValue: unknown): Promis
     entries: rows.map((row) => {
       const hasPhone = Boolean(row.order_id && phones.has(row.order_id));
       const label = row.order_id ? labels.get(row.order_id) : undefined;
-      return { ...toEntry(row, hasPhone && alimtalk.connected && !blocked, hasPhone && blocked && alimtalk.auto), tableLabel: label?.tableLabel ?? null, phoneTail: label?.phoneTail ?? null };
+      return { ...toEntry(row, hasPhone && alimtalk.connected && !blocked, hasPhone && blocked && alimtalk.auto), tableLabel: label?.tableLabel ?? null, phoneTail: label?.phoneTail ?? null, alimtalkSent: label?.alimtalkSent ?? false };
     }),
     cooking: cookingRows.map((order) => ({ ...order, tableLabel: labels.get(order.id)?.tableLabel ?? null })),
   };
@@ -472,7 +475,7 @@ async function loadOrderPhones(menuSiteId: string, orderIds: string[]) {
 
 /** Table/kiosk label and phone tail of the board's orders (best effort: a failed read only drops the extra line). */
 async function loadOrderLabels(menuSiteId: string, orderIds: string[]) {
-  const labels = new Map<string, { tableLabel: string | null; phoneTail: string | null }>();
+  const labels = new Map<string, { tableLabel: string | null; phoneTail: string | null; alimtalkSent: boolean }>();
   const ids = [...new Set(orderIds)].slice(0, 300);
   if (ids.length === 0) return labels;
   const admin = createAdminClient();
@@ -491,10 +494,16 @@ async function loadOrderLabels(menuSiteId: string, orderIds: string[]) {
       tables.set(point.id, point.point_kind === "kiosk" && !point.label.startsWith("키오스크") ? `키오스크 · ${point.label}` : point.label);
     }
   }
+  // Which of these orders had a message go out (read only; a failed read just shows 대기판에 띄움).
+  const sentOrders = new Set<string>();
+  const attempts = await admin.from("menu_order_alimtalk_attempts").select("order_id, status")
+    .eq("menu_site_id", menuSiteId).in("order_id", ids).in("status", ["sent", "pending"]);
+  if (attempts.error) console.warn("[pickup-queue] alimtalk attempts unavailable", { code: attempts.error.code });
+  for (const attempt of attempts.data ?? []) sentOrders.add(attempt.order_id);
   for (const row of orders.data ?? []) {
     const tableId = row.service_table_id ?? row.menu_table_id;
     const digits = typeof row.notification_phone === "string" ? row.notification_phone.replace(/\D/g, "") : "";
-    labels.set(row.id, { tableLabel: tableId ? tables.get(tableId) ?? null : null, phoneTail: digits.length >= 8 ? digits.slice(-4) : null });
+    labels.set(row.id, { tableLabel: tableId ? tables.get(tableId) ?? null : null, phoneTail: digits.length >= 8 ? digits.slice(-4) : null, alimtalkSent: sentOrders.has(row.id) });
   }
   return labels;
 }
