@@ -504,3 +504,35 @@
 .am .am-ops-roomdel-note { margin: 0; color: #6b6b6b; font-size: 13px; line-height: 1.5; }
 /* Older shared parts shown inside an ops dialog (보관함 목록) take the rounded corners. */
 .am.am-dialog[data-surface="ops"] :is(.site-field, .site-button, .site-chip) { border-radius: 10px; }
+
+/* ── Order dialogs and alimtalk cell without the old site parts (2026-12-13) ── */
+.am .am-ops-dlg { display: grid; gap: 14px; }
+.am .am-ops-dlg-copy { margin: 0; font-size: 15px; line-height: 1.6; color: #333; }
+.am .am-ops-dlg-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.am .am-ops-dlg-tags > li { padding: 6px 10px; border-radius: 8px; background: #f7f7f7; font-size: 14px; font-weight: 600; }
+.am .am-ops-atalk { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.am .am-ops-atalk[data-layout="stack"] { display: grid; justify-items: start; gap: 4px; }
+.am .am-ops-atalk-state { font-size: 13px; color: #000; }
+.am .am-ops-atalk-state[data-muted] { color: #6b6b6b; }
+
+/* Order detail (주문 이력 상세 · 전체 메뉴판 상세·처리) */
+.am .am-ops-odetails { display: grid; gap: 16px; }
+.am .am-ops-odetail { display: grid; gap: 16px; }
+.am .am-ops-odetail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.am .am-ops-odetail-head > div { display: grid; gap: 4px; min-width: 0; }
+.am .am-ops-odetail-head h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.am .am-ops-odetail-menu { margin: 0; font-size: 13px; font-weight: 600; color: #6b6b6b; overflow-wrap: anywhere; }
+.am .am-ops-odetail-time { margin: 0; font-size: 13px; color: #6b6b6b; font-variant-numeric: tabular-nums; }
+.am .am-ops-odetail-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+.am .am-ops-odetail-total { flex: none; margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.am .am-ops-oitems { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.am .am-ops-oitems > li { display: grid; gap: 2px; min-width: 0; }
+.am .am-ops-oitems > li > b { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.am .am-ops-oitems > li > span { font-size: 13px; line-height: 1.5; color: #6b6b6b; overflow-wrap: anywhere; }
+.am .am-ops-odetail-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: #f7f7f7; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.am .am-ops-odetail-label { margin: 0; font-size: 14px; font-weight: 600; }
+.am .am-ops-odetail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.am .am-ops-odetail-form { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid #ececec; }
+.am-ops-detail-group > h3, .am-ops-dorder-head > h3 { line-height: 1.4; letter-spacing: 0; }
+.am-ops-dr-h > h3 { word-break: keep-all; }
+.am.am-dialog[data-surface="ops"] { border: 0; border-radius: 14px; }

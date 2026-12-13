@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
-import { Button } from "@/app/components/ui/button";
 import { MessageCircle } from "@/app/components/ui/site-icon";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
+import { amButtonClass, AmButton, AmNotice } from "@/components/renewal";
+import AmDialog from "@/components/renewal/AmDialog";
 import type { OrderAlimtalkAction, OrderAlimtalkDetails, OrderAlimtalkRequest } from "@/lib/order-ready-alimtalk";
 
 const labels = { pending: "발송 결과 확인 중", sent: "발송 완료", failed: "발송 실패" };
@@ -48,7 +48,7 @@ export default function OrderAlimtalkCell({ details, orderId, orderNumber, order
     return () => window.clearTimeout(timer);
   }, [autoCheck, canCheck, pendingId, working, error]);
 
-  if (!details && !inOrderDetail) return <span className="site-copy-muted">사용 불가</span>;
+  if (!details && !inOrderDetail) return <span className="am-ops-atalk-state" data-muted="">사용 불가</span>;
 
   const canSend = Boolean(action && details?.sendingEnabled && details.maskedPhone && orderStatus === "ready" && !pendingId);
   const sendLabel = attempt ? "재발송" : "발송";
@@ -57,11 +57,13 @@ export default function OrderAlimtalkCell({ details, orderId, orderNumber, order
     : orderStatus !== "ready" ? "조리완료 주문만 발송할 수 있어요."
     : "알림톡 발송 권한이 필요해요.";
 
+  const small = amButtonClass({ size: "sm" });
+  // Store-operations C (2026-12-13): renewal buttons and the ops dialog; same states, labels and actions.
   return (
-    <div className={inOrderDetail ? "site-action-row" : "site-stack-copy"}>
+    <div className="am-ops-atalk" data-layout={inOrderDetail ? "row" : "stack"}>
       {!attempt && details?.blocked === "balance" ? <span role="status" className="am-ops-nosend">못 보냄 · 잔액 부족</span> : null}
       {(!inOrderDetail || attempt) && (
-        <span role="status" className={inOrderDetail ? "type-caption" : attempt ? undefined : "site-copy-muted"}>
+        <span role="status" className="am-ops-atalk-state" data-muted={inOrderDetail || !attempt ? "" : undefined}>
           {attempt ? labels[attempt.status]
             : !details?.sendingEnabled ? "사용 불가"
             : !details?.maskedPhone ? "연락처 없음"
@@ -69,35 +71,33 @@ export default function OrderAlimtalkCell({ details, orderId, orderNumber, order
         </span>
       )}
       {inOrderDetail && !attempt && !canSend && (
-        <Button type="button" variant="outline" size="compact" disabled title={unavailableReason}
-          aria-label={`알림톡 · ${unavailableReason}`}><MessageCircle /> 알림톡</Button>
+        <button type="button" className={small} disabled title={unavailableReason}
+          aria-label={`알림톡 · ${unavailableReason}`}><MessageCircle aria-hidden="true" /> 알림톡</button>
       )}
       {canCheck && (
-        <Button type="button" variant="outline" size="compact" disabled={working}
-          aria-label={`주문 #${orderNumber} 알림톡 결과 확인`} onClick={() => update("check")}>결과 확인</Button>
+        <button type="button" className={small} disabled={working}
+          aria-label={`주문 #${orderNumber} 알림톡 결과 확인`} onClick={() => update("check")}>결과 확인</button>
       )}
       {canSend && (
-        <Dialog open={confirm} onOpenChange={open => { if (!working) { setError(undefined); setConfirm(open); } }}>
-          <DialogTrigger asChild>
-            <Button type="button" variant="outline" size="compact" aria-label={`주문 #${orderNumber} 알림톡 ${sendLabel}`}>
-              {inOrderDetail && <MessageCircle />}
-              {inOrderDetail && !attempt ? "알림톡" : sendLabel}
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>조리완료 알림톡 {sendLabel}</DialogTitle>
-              <DialogDescription>주문 #{orderNumber} · {details?.maskedPhone}{attempt ? ` · 이전 ${labels[attempt.status]}` : ""}</DialogDescription>
-            </DialogHeader>
-            {error && <p className="type-body-sm" role="alert">{error}</p>}
-            <DialogFooter>
-              <Button type="button" variant="outline" disabled={working} onClick={() => setConfirm(false)}>닫기</Button>
-              <Button type="button" disabled={working} aria-busy={working} onClick={() => update("send")}>{working ? "발송 요청 중" : sendLabel}</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <>
+          <button type="button" className={small} aria-label={`주문 #${orderNumber} 알림톡 ${sendLabel}`}
+            onClick={() => { setError(undefined); setConfirm(true); }}>
+            {inOrderDetail && <MessageCircle aria-hidden="true" />}
+            {inOrderDetail && !attempt ? "알림톡" : sendLabel}
+          </button>
+          <AmDialog open={confirm} onOpenChange={open => { setError(undefined); setConfirm(open); }} busy={working} size="sm" surface="ops"
+            title={`조리완료 알림톡 ${sendLabel}`}
+            subtitle={<>주문 #{orderNumber} · {details?.maskedPhone}{attempt ? ` · 이전 ${labels[attempt.status]}` : ""}</>}
+            footer={<>
+              <AmButton disabled={working} onClick={() => setConfirm(false)}>닫기</AmButton>
+              <AmButton variant="primary" disabled={working} aria-busy={working} onClick={() => update("send")}>{working ? "발송 요청 중" : sendLabel}</AmButton>
+            </>}>
+            {error ? <AmNotice tone="error" role="alert">{error}</AmNotice>
+              : <p className="am-ops-dlg-copy">손님 휴대폰으로 조리 완료 알림톡을 보내요.</p>}
+          </AmDialog>
+        </>
       )}
-      {error && !confirm && <span className="type-body-sm" role="alert">{error}</span>}
+      {error && !confirm && <span className="am-ops-atalk-state" role="alert">{error}</span>}
     </div>
   );
 }

@@ -143,14 +143,14 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
               <span>{[drawer.roomName, lead && !group ? `${formatKoreanClockTime(lead.createdAt)?.slice(0, 5)} 주문` : group ? "결합 주문" : null].filter(Boolean).join(" · ")}</span>
               <button type="button" className="am-ops-iconbtn" aria-label={`${pointLabel} 주문 서랍 닫기`} onClick={drawer.onClose}><X aria-hidden="true" /></button>
             </div>
-            <h3 ref={header} tabIndex={-1} className="type-subsection-title">
+            <h3 ref={header} tabIndex={-1}>
               {!group ? <AmImportantStar mark={ordered.find(order => order.important)?.important} /> : null}{group ? "결합 주문" : pointLabel}
               {leadState && !group ? <small>{leadState.label}{leadElapsed ? ` · ${leadElapsed} 지남` : ""}</small> : null}
             </h3>
           </div>
         ) : (
           <div className="am-ops-detail-head">
-            <h3 ref={header} tabIndex={-1} className="sr-only type-label">{group ? "결합 주문 내역" : `${pointLabel} 주문 내역`}</h3>
+            <h3 ref={header} tabIndex={-1} className="sr-only">{group ? "결합 주문 내역" : `${pointLabel} 주문 내역`}</h3>
             <p>{lead && !group ? <>주문번호 #{lead.orderNumber} <OrderStage status={lead.status} accept={lead.acceptStage} /></> : `주문 총 ${ordered.length}건`}</p>
             {ordered.length > 1 && (
               <AmCheck disabled={pending} checked={allSelected} indeterminate={selected.length > 0}
@@ -171,11 +171,11 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
           <div className="am-ops-detail-orders" role="region" aria-label="주문 목록">
             {groupedOrders.map(section => (
               <section key={section.id} className="am-ops-detail-group">
-                {group && <h3 className="type-label"><Link2 size={16} aria-hidden="true" /> {section.label} · 주문 {section.orders.length}건</h3>}
+                {group && <h3><Link2 size={16} aria-hidden="true" /> {section.label} · 주문 {section.orders.length}건</h3>}
                 {section.orders.map(order => (
                   <article key={order.id} className="am-ops-dorder" aria-label={`주문 #${order.orderNumber}`}>
                     <div className="am-ops-dorder-head">
-                      <h3 className="type-label">#{order.orderNumber}</h3>
+                      <h3>#{order.orderNumber}</h3>
                       <time dateTime={order.createdAt} title={formatKoreanDateTime(order.createdAt)}>{formatKoreanClockTime(order.createdAt)?.slice(0, 5)}</time>
                       <OrderStage status={order.status} accept={order.acceptStage} />
                       <AmOpsChip>{PAYMENT_LABELS[order.paymentStatus] ?? order.paymentStatus}</AmOpsChip>

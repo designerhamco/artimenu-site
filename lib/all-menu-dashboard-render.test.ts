@@ -31,7 +31,7 @@ function dashboard(kind: "orders" | "calls") {
     "@/lib/order-history-query": { isCurrentOrder: () => true, orderHistoryHref: stub },
     "@/lib/order-management": { canRefundPaidOrder: () => false },
     "./OrderAlimtalkCell": { default: stub },
-    "@/components/renewal": { amButtonClass: () => "am-btn", AmNotice: panel, AmSelect: stub },
+    "@/components/renewal": { amButtonClass: () => "am-btn", AmNotice: panel, AmSelect: stub, AmTextarea: stub, AmField: panel },
     "@/lib/order-management-list": { orderMatchesStage: () => true },
     "@/components/renewal/AmOps": { AmOpsCard: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children), AmOpsChip: panel, AmOpsEmpty: panel },
     "@/components/renewal/AmOpsWork": { AmOpsTitlebarTools: stub, AmOpsStageFilter: stub, AmOpsRefresh: stub, AmOpsBar: panel, AmOpsCounts: stub, AmOpsSpacer: stub, AmRoomTabs: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children) },
@@ -61,7 +61,7 @@ const records = ["a", "b"].map(id => ({ id, tableId: id, tableLabel: "테이블 
 test("통합 주문 상세는 해당 메뉴판의 폼 대상과 권한만 사용한다", () => {
   const Component = dashboard("orders");
   const html = renderToStaticMarkup(React.createElement(Component, { menuSiteId: "all", menuSiteName: "전체 메뉴판", orders: records, permissions: writable, recordSources: sources }));
-  const articles = html.match(/<article>[\s\S]*?<\/article>/g)!;
+  const articles = html.match(/<article[^>]*>[\s\S]*?<\/article>/g)!;
   assert.equal(articles.length, 2);
   assert.match(articles[0], /런치 메뉴판/);
   assert.equal(articles[0].split(`name="menuSiteId" value="${sourceA}"`).length - 1, 3);

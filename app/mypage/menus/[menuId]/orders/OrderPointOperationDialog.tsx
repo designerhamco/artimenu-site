@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
-import { Button } from "@/app/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
+import { useActionState, useId } from "react";
+import { AmButton, AmField, AmNotice, AmSelect, AmTextarea } from "@/components/renewal";
+import AmDialog from "@/components/renewal/AmDialog";
 import { formatAmount } from "@/components/mypage/OrderReceipt";
 import { canCancelTableOrder, canRecordTableOrderPayment, canRefundPaidOrder } from "@/lib/order-management";
 import type { OrderDashboardOrder, OrderDashboardPageData } from "@/lib/server/order-management-service";
@@ -50,51 +50,47 @@ export default function OrderPointOperationDialog({ operation, order, pointLabel
   const payment = operation.kind === "payment";
   const refund = operation.kind === "refund";
   const allowed = isPointOrderOperationAllowed(order, permissions, operation.kind);
+  const formId = useId();
+  // Store-operations C dialog (2026-12-13): the ops AmDialog with renewal fields; same form names, intents and checks.
   return (
-    <Dialog open onOpenChange={open => { if (!open && !pending) close(); }}>
-      <DialogContent scrollable className="print:hidden" onCloseAutoFocus={onCloseAutoFocus}>
-        <DialogHeader reserveCloseButton>
-          <DialogTitle>{payment ? "결제하기" : refund ? "환불 후 주문취소" : "주문취소"}</DialogTitle>
-          <DialogDescription>{pointLabel}{order && ` · 주문 #${order.orderNumber}`}</DialogDescription>
-        </DialogHeader>
-        <form action={submit} className="site-stack-block">
-          <input type="hidden" name="source" value="table-detail" />
-          <input type="hidden" name="menuSiteId" value={menuSiteId} />
-          <input type="hidden" name="orderId" value={operation.orderId} />
-          {order && (payment ? (
-            <>
-              <div className="site-action-row type-label" data-distribution="between"><span>결제 금액</span><strong>{formatAmount(order.totalAmount)}</strong></div>
-              <label className="site-field-stack">
-                <span className="type-label">외부에서 결제한 방법</span>
-                <select name="method" className="site-field">
-                  <option value="manual_card">기존 카드 단말기</option>
-                  <option value="manual_cash">현금</option>
-                </select>
-              </label>
-            </>
-          ) : (
-            <>
+    <AmDialog open onOpenChange={open => { if (!open) close(); }} busy={pending} size="sm" surface="ops" onCloseAutoFocus={onCloseAutoFocus}
+      title={payment ? "결제하기" : refund ? "환불 후 주문취소" : "주문취소"}
+      subtitle={<>{pointLabel}{order && ` · 주문 #${order.orderNumber}`}</>}
+      footer={<>
+        <AmButton disabled={pending} onClick={close}>닫기</AmButton>
+        <AmButton type="submit" form={formId} name="intent" value={payment ? "manual-payment" : refund ? "refund" : "cancel"}
+          disabled={pending || !allowed} variant={payment ? "primary" : "danger-fill"}>
+          {payment ? "결제 완료 기록" : refund ? "환불하고 취소" : "주문취소"}
+        </AmButton>
+      </>}>
+      <form id={formId} action={submit} className="am-ops-dlg">
+        <input type="hidden" name="source" value="table-detail" />
+        <input type="hidden" name="menuSiteId" value={menuSiteId} />
+        <input type="hidden" name="orderId" value={operation.orderId} />
+        {order && (payment ? (
+          <>
+            <dl className="am-kv"><div className="am-kv-total"><dt>결제 금액</dt><dd>{formatAmount(order.totalAmount)}</dd></div></dl>
+            <AmField htmlFor={`${formId}-method`} label="외부에서 결제한 방법">
+              <AmSelect id={`${formId}-method`} name="method">
+                <option value="manual_card">기존 카드 단말기</option>
+                <option value="manual_cash">현금</option>
+              </AmSelect>
+            </AmField>
+          </>
+        ) : (
+          <>
             {refund && <>
-              <div className="site-action-row type-label" data-distribution="between"><span>환불할 금액</span><strong>{formatAmount(order.totalAmount)}</strong></div>
-              <p className="site-notice site-notice-warning type-body-sm">앱에서는 환불로 기록만 해요. 결제한 돈은 매장에서 직접 돌려주세요.</p>
+              <dl className="am-kv"><div className="am-kv-total"><dt>환불할 금액</dt><dd>{formatAmount(order.totalAmount)}</dd></div></dl>
+              <AmNotice tone="warning">앱에서는 환불로 기록만 해요. 결제한 돈은 매장에서 직접 돌려주세요.</AmNotice>
             </>}
-            <label className="site-field-stack">
-              <span className="type-label">{refund ? "환불 사유" : "취소 사유"}</span>
-              <textarea name="reason" minLength={1} maxLength={500} required rows={2} className="site-field" />
-            </label>
-            </>
-          ))}
-          {feedback.status === "error" && <p role="alert" className="type-body-sm">{feedback.message}</p>}
-          {!allowed && <p role="status" className="type-body-sm">주문 상태가 바뀌었어요. 주문 내역을 확인해 주세요.</p>}
-          <div className="site-action-row" data-distribution="end">
-            <Button type="button" variant="outline" disabled={pending} onClick={close}>닫기</Button>
-            <Button type="submit" name="intent" value={payment ? "manual-payment" : refund ? "refund" : "cancel"}
-              disabled={pending || !allowed} variant={payment ? "default" : "destructive"}>
-              {payment ? "결제 완료 기록" : refund ? "환불하고 취소" : "주문취소"}
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+            <AmField htmlFor={`${formId}-reason`} label={refund ? "환불 사유" : "취소 사유"}>
+              <AmTextarea id={`${formId}-reason`} name="reason" minLength={1} maxLength={500} required rows={2} />
+            </AmField>
+          </>
+        ))}
+        {feedback.status === "error" && <AmNotice tone="error" role="alert">{feedback.message}</AmNotice>}
+        {!allowed && <AmNotice tone="warning" role="status">주문 상태가 바뀌었어요. 주문 내역을 확인해 주세요.</AmNotice>}
+      </form>
+    </AmDialog>
   );
 }

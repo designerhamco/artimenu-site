@@ -1,10 +1,8 @@
 "use client";
 
 import { useId, useRef, useState, useTransition } from "react";
-import { Button } from "@/app/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
-import { FieldMessage } from "@/app/components/ui/field-message";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/components/ui/select";
+import { AmButton, AmField, AmNotice, AmSelect } from "@/components/renewal";
+import AmDialog from "@/components/renewal/AmDialog";
 import { STATUS_LABELS } from "@/components/mypage/OrderReceipt";
 import { initialOrderManagementActionState, type OrderManagementActionState } from "./action-state";
 import type { PointOrderMutation } from "./OrderPointOperationDialog";
@@ -57,51 +55,39 @@ export default function OrderMoveDialog({ source, destinations, menuSiteId, muta
   }
 
   return (
-    <Dialog open onOpenChange={open => { if (!open && !pending) close(); }}>
-      <DialogContent scrollable className="print:hidden" data-order-move
-        aria-describedby={undefined}
-        onCloseAutoFocus={onCloseAutoFocus}
-        onEscapeKeyDown={event => { if (pending) event.preventDefault(); }}
-        onInteractOutside={event => { if (pending) event.preventDefault(); }}>
-        <DialogHeader reserveCloseButton>
-          <DialogTitle>{showConfirmation && destination ? `${destination.label}이 비어 있는지 확인하셨나요?` : "주문(테이블) 이동"}</DialogTitle>
-        </DialogHeader>
-        <div className="site-stack-group" aria-busy={pending}>
-          {showConfirmation && destination ? (
-            <p className="type-body-sm">{source.label}에서 {destination.label}까지 현재 주문 {source.orderIds.length}건을 이동합니다.</p>
-          ) : (
-            <div className="site-stack-block">
-              <div className="site-action-row" data-distribution="between">
-                <span className="type-body-sm site-copy-muted">선택한 테이블</span>
-                <strong className="type-label">{source.label} ({STATUS_LABELS[source.status] ?? source.status})</strong>
-              </div>
-              <div className="site-field-stack">
-                <label className="type-label" htmlFor={selectId}>이동할 테이블</label>
-                <Select value={destination?.id ?? ""} disabled={!destinations.length} onValueChange={value => {
-                  setDestinationId(value);
-                  setConfirming(false);
-                  setError("");
-                  requestId.current = "";
-                }}>
-                  <SelectTrigger id={selectId}><SelectValue placeholder={destinations.length ? "이동할 테이블을 선택하세요" : "이동 가능한 테이블이 없습니다"} /></SelectTrigger>
-                  <SelectContent>{destinations.map(point => <SelectItem key={point.id} value={point.id}>{point.label}</SelectItem>)}</SelectContent>
-                </Select>
-              </div>
-            </div>
-          )}
-          {error ? <FieldMessage role="alert">{error}</FieldMessage>
-            : destinationId && !destination && <FieldMessage role="alert">선택한 테이블로 이동할 수 없어요. 다른 테이블을 선택해 주세요.</FieldMessage>}
-          <div className="site-action-row" data-distribution="end">
-            <Button variant="outline" disabled={pending} onClick={() => {
-              if (showConfirmation) { setConfirming(false); setError(""); }
-              else close();
-            }}>{showConfirmation ? "다시 선택" : "취소"}</Button>
-            <Button disabled={!destination || pending} onClick={handleMove}>
-              {pending ? "이동 중…" : showConfirmation ? "확인하고 이동" : "이동"}
-            </Button>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <AmDialog open onOpenChange={open => { if (!open) close(); }} busy={pending} size="sm" surface="ops" onCloseAutoFocus={onCloseAutoFocus}
+      title={showConfirmation && destination ? `${destination.label}이 비어 있는지 확인하셨나요?` : "주문(테이블) 이동"}
+      footer={<>
+        <AmButton disabled={pending} onClick={() => {
+          if (showConfirmation) { setConfirming(false); setError(""); }
+          else close();
+        }}>{showConfirmation ? "다시 선택" : "취소"}</AmButton>
+        <AmButton variant="primary" disabled={!destination || pending} onClick={handleMove}>
+          {pending ? "이동 중…" : showConfirmation ? "확인하고 이동" : "이동"}
+        </AmButton>
+      </>}>
+      <div className="am-ops-dlg" aria-busy={pending} data-order-move>
+        {showConfirmation && destination ? (
+          <p className="am-ops-dlg-copy">{source.label}에서 {destination.label}까지 현재 주문 {source.orderIds.length}건을 이동합니다.</p>
+        ) : (
+          <>
+            <dl className="am-kv"><div><dt>선택한 테이블</dt><dd>{source.label} ({STATUS_LABELS[source.status] ?? source.status})</dd></div></dl>
+            <AmField htmlFor={selectId} label="이동할 테이블">
+              <AmSelect id={selectId} value={destination?.id ?? ""} disabled={!destinations.length} onChange={event => {
+                setDestinationId(event.target.value);
+                setConfirming(false);
+                setError("");
+                requestId.current = "";
+              }}>
+                <option value="" disabled>{destinations.length ? "이동할 테이블을 선택하세요" : "이동 가능한 테이블이 없습니다"}</option>
+                {destinations.map(point => <option key={point.id} value={point.id}>{point.label}</option>)}
+              </AmSelect>
+            </AmField>
+          </>
+        )}
+        {error ? <AmNotice tone="error" role="alert">{error}</AmNotice>
+          : destinationId && !destination && <AmNotice tone="error" role="alert">선택한 테이블로 이동할 수 없어요. 다른 테이블을 선택해 주세요.</AmNotice>}
+      </div>
+    </AmDialog>
   );
 }
