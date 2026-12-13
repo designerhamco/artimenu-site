@@ -30,7 +30,7 @@ export default async function CallSettingsPage({ params, searchParams }: { param
         <AmOpsSettingsLinks label="주문 설정" items={orderSettingsLinks(site)} />
         <AmOpsSettingsLinks label="호출 설정" items={callSettingsLinks(site, "settings")} />
       </>}>
-      <div className="am-ops-page">
+      <div className="am-ops-page am-ops-callset">
       {/* 전체 호출 → 테이블마다 호출 받기 → 호출 항목 → 알림 · 소리 (2026-12-13, user: "테이블마다 호출 받기는 전체호출 바로 아래"). */}
       {data ? <OrderSettingsForm menuId={menuId} section="calls" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} />
         : <AmNotice tone="info">호출 사용 여부는 사장님이 변경할 수 있습니다. {canManageCallItems ? "호출 항목은 아래에서 바꿀 수 있습니다." : canManageDevices ? "기기 연결은 ‘테이블·키오스크 관리’에서 관리하세요." : ""}</AmNotice>}
