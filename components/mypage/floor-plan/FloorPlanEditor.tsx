@@ -43,6 +43,8 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
   const [checkedIds, setCheckedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [trayId, setTrayId] = useState("");
   const [dropCell, setDropCell] = useState("");
+  // + 추가 (2026-12-13): an empty cell pressed with nothing to place opens 새로 등록 for that cell.
+  const [addCell, setAddCell] = useState<{ roomId: string; column: number; row: number } | null>(null);
   const [archiveSelection, setArchiveSelection] = useState<string[]>();
   const [archiveError, setArchiveError] = useState("");
   const registrationToolbarRef = useRef<HTMLDivElement>(null);
@@ -93,15 +95,17 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
   const tray = room ? unplacedFloorPointIds(document, room.id).flatMap(id => points.filter(point => point.id === id)) : [];
   const chosenTray = tray.find(point => point.id === trayId);
   const openCells = room ? openFloorCells(geometryDocument, room.id) : [];
-  const cellTarget = chosenTray ?? selectedPoint ?? tray[0];
+  // Only something the person picked is placed; an empty cell with nothing picked means "add a new one here".
+  const cellTarget = chosenTray ?? selectedPoint;
+  const addHere = addCell && !cellTarget && addCell.roomId === room?.id ? addCell : null;
   const otherRooms = document.rooms.filter(r => r.id !== room?.id);
   const targetRoom = otherRooms.find(r => r.id === targetRoomId) ?? otherRooms[0];
   const handledRegistration=useRef("");
   useEffect(()=>{
     if(!createdPoint || handledRegistration.current===createdPoint.pointId)return;
     handledRegistration.current=createdPoint.pointId;
-    startTransition(async()=>{try{setDraft(placeRegisteredFloorPoint(document,createdPoint));setRoomId(createdPoint.roomId);setSelectedId(createdPoint.pointId);setCheckedIds(new Set());}catch(error){setFeedback({error:true,message:(error as Error).message});}});
-  },[createdPoint,document]);
+    startTransition(async()=>{try{const placed=placeRegisteredFloorPoint(document,createdPoint),cell=addCell;let next=placed;if(cell&&cell.roomId===createdPoint.roomId){try{next=placeFloorPointInCell(readableFloorDocument(project(placed)),createdPoint.pointId,cell.roomId,cell);}catch{next=placed;}}setAddCell(null);setDraft(next);setRoomId(createdPoint.roomId);setSelectedId(createdPoint.pointId);setCheckedIds(new Set());}catch(error){setFeedback({error:true,message:(error as Error).message});}});
+  },[createdPoint,document,project,addCell]);
   const handledRestore=useRef("");
   useEffect(()=>{
     if(!restoredPoint || handledRestore.current===`${restoredPoint.pointId}:${restoredPoint.operationId??""}`)return;
@@ -116,6 +120,12 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
     });
   },[restoredPoint,onSave,saved,savedLayout,document,project]);
 
+  useEffect(() => {
+    if (!addCell) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setAddCell(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [addCell]);
   useEffect(()=>{onRoomChange?.(room?.id??"",initial.available?saved.document.rooms:[]);},[room?.id,saved.document.rooms,initial.available,onRoomChange]);
 
   useEffect(() => { onDocumentChange?.(retainRegisteredFloorPoints(draft, points)); }, [draft, points, onDocumentChange]);
@@ -128,6 +138,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
   }
 
   function selectPoint(pointId: string) {
+    setAddCell(null);
     setCheckedIds(new Set());
     setSelectedId(current => requireEdit && current === pointId ? "" : pointId);
   }
@@ -201,6 +212,19 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
       if (moveDialogOpen) setMoveError((error as Error).message);
       else setFeedback({ error: true, message: (error as Error).message });
     }
+  }
+
+  function startAdd(cell: { roomId: string; column: number; row: number }) {
+    setSelectedId("");
+    setCheckedIds(new Set());
+    setTrayId("");
+    setAddCell(cell);
+    // Open 새로 등록 for this cell: the name field takes the cursor.
+    requestAnimationFrame(() => {
+      const box = registrationToolbarRef.current;
+      box?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      box?.querySelector<HTMLInputElement>('input:not([type="hidden"]):not(:disabled)')?.focus({ preventScroll: true });
+    });
   }
 
   function placeInCell(pointId: string, cell: { column: number; row: number }) {
@@ -376,8 +400,12 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
         <div className="am-ops-floor-pick">{selectionButtons}</div>
       </>}
     </section>
-    <section className="am-ops-floor-box" aria-label="새로 등록">
+    <section className="am-ops-floor-box" aria-label="새로 등록" data-add-target={addHere ? "" : undefined}>
       <h3 className="am-ops-floor-box-title">새로 등록</h3>
+      {addHere ? <p className="am-ops-floor-addhere" role="status">
+        <span>{addHere.row + 1}행 {addHere.column + 1}열에 놓여요</span>
+        <button type="button" onClick={() => setAddCell(null)}>취소</button>
+      </p> : null}
       <div ref={registrationToolbarRef} tabIndex={-1} className="am-floor-regpanel" role="group" aria-label="테이블·키오스크 등록 도구">
         <div className="am-floor-regstack">{registrationContent}</div>
       </div>
@@ -390,7 +418,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
               onDragStart={event => { event.dataTransfer.setData("text/plain", point.id); event.dataTransfer.effectAllowed = "move"; setTrayId(point.id); }}
               onDragEnd={() => setDropCell("")}
               onClick={() => {
-                if (!mobile) { setTrayId(current => current === point.id ? "" : point.id); return; }
+                if (!mobile) { setAddCell(null); setTrayId(current => current === point.id ? "" : point.id); return; }
                 const cell = openCells[0];
                 if (cell) placeInCell(point.id, cell);
               }}>
@@ -441,16 +469,19 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
         {editing && grid ? openCells.map(cell => {
           const key = `${cell.column}:${cell.row}`, rect = floorCellRect(grid, cell.column, cell.row);
           const where = `${cell.row + 1}행 ${cell.column + 1}열`;
-          return <button key={key} type="button" className="am-ops-floor-cell" data-drop={dropCell === key || undefined}
+          const adding = addHere?.column === cell.column && addHere.row === cell.row;
+          const word = cellTarget ? (selectedPoint && cellTarget.id === selectedPoint.id ? "여기로 옮기기" : "여기에 놓기") : "추가";
+          return <button key={key} type="button" className="am-ops-floor-cell" data-drop={dropCell === key || undefined} data-add={adding || undefined} data-mode={cellTarget ? "place" : "add"}
             style={{ left: `${rect.x}%`, top: `${rect.y}%`, width: `${rect.width}%`, height: `${rect.height}%` }}
-            disabled={pending || !cellTarget} aria-label={cellTarget ? `${cellTarget.label}을(를) ${where}에 놓기` : `${where} 빈칸`}
-            title={cellTarget ? `${cellTarget.label} 놓기` : "놓을 테이블·키오스크를 먼저 골라 주세요"}
+            disabled={pending || (!cellTarget && !canRegister)} aria-pressed={cellTarget ? undefined : adding}
+            aria-label={cellTarget ? `${cellTarget.label}을(를) ${where}에 놓기` : `${where}에 새 테이블·키오스크 추가`}
+            title={cellTarget ? `${cellTarget.label} ${word}` : canRegister ? "새로 등록해서 이 칸에 놓기" : "지금은 새로 등록할 수 없어요"}
             onPointerDown={event => event.stopPropagation()}
-            onClick={() => { if (cellTarget) placeInCell(cellTarget.id, cell); }}
+            onClick={() => { if (cellTarget) placeInCell(cellTarget.id, cell); else if (room) startAdd({ roomId: room.id, ...cell }); }}
             onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; setDropCell(key); }}
             onDragLeave={() => setDropCell(current => current === key ? "" : current)}
             onDrop={event => { event.preventDefault(); setDropCell(""); const id = event.dataTransfer.getData("text/plain"); if (tray.some(point => point.id === id)) placeInCell(id, cell); }}>
-            <Plus aria-hidden="true" />
+            <Plus aria-hidden="true" /><span>{word}</span>
           </button>;
         }) : null}
         {roomPlacements.map(p => {
