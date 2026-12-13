@@ -22,16 +22,16 @@ test("중복 입력은 공통 오류 상태·설명 연결·지속 메시지와 
   assert.match(html,/aria-invalid="true"/);
   const described=html.match(/aria-describedby="([^"]+)"/);assert.ok(described);
   assert.ok(html.includes(`id="${described[1]}"`));
-  assert.match(html,/data-slot="form-message"[^>]*class="text-destructive type-footnote"[^>]*role="alert"/);
+  assert.match(html,/class="am-error"[^>]*role="alert"/);
   assert.ok(html.includes(ORDER_POINT_DUPLICATE_NAME_MESSAGE));assert.match(html,/disabled=""/);
   const valid=render({point:{...point,label:"2번 테이블"}});
-  assert.match(valid,/aria-invalid="false"/);assert.doesNotMatch(valid,/data-slot="form-message"|disabled=""/);
+  assert.match(valid,/aria-invalid="false"/);assert.doesNotMatch(valid,/class="am-error"|disabled=""/);
 });
 
 test("서버가 뒤늦게 발견한 중복도 해당 이름을 수정할 때까지 입력 아래에 남는다",()=>{
   const labelError={value:"1번 테이블",message:ORDER_POINT_DUPLICATE_NAME_MESSAGE};
   assert.match(render({operatingPoints:[],serverError:labelError}),/aria-invalid="true"/);
-  assert.doesNotMatch(render({point:{...point,label:"수정한 이름"},operatingPoints:[],serverError:labelError}),/data-slot="form-message"/);
+  assert.doesNotMatch(render({point:{...point,label:"수정한 이름"},operatingPoints:[],serverError:labelError}),/class="am-error"/);
   assert.match(render({point:{...point,label:"2번 테이블"},pending:true}),/readOnly=""/i);
 });
 

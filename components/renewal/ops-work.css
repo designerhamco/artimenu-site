@@ -557,3 +557,30 @@
   .am .am-ops-citem > .am-input { flex-basis: calc(100% - 40px); }
   .am .am-ops-citem-tools { margin-left: auto; }
 }
+
+/* Room name form without the old site parts (2026-12-13) */
+.am .am-ops-roomname { display: grid; gap: 8px; }
+.am .am-ops-roomname-row { display: flex; align-items: center; gap: 8px; }
+.am .am-ops-roomname-row > .am-select { flex: none; width: 132px; }
+.am .am-ops-roomname-row > .am-input { flex: 1; min-width: 0; }
+
+/* 보관한 테이블·키오스크 popup list and restore form (2026-12-13) */
+.am .am-ops-tables { display: grid; gap: 16px; min-width: 0; }
+.am .am-ops-archived { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.am .am-ops-archived > li { border: 1px solid #dcdcdc; border-radius: 12px; background: #fff; }
+.am .am-ops-archived > li[data-open] { border-color: #000; }
+.am .am-ops-archived-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.am .am-ops-archived-head:disabled { cursor: not-allowed; opacity: .5; }
+.am .am-ops-archived-icon { display: inline-grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #f7f7f7; }
+.am .am-ops-archived-icon > svg { width: 18px; height: 18px; }
+.am .am-ops-archived-name { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.am .am-ops-archived-name > b { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.am .am-ops-archived-name > small { font-size: 13px; color: #6b6b6b; font-variant-numeric: tabular-nums; }
+.am .am-ops-archived-more { flex: none; font-size: 13px; font-weight: 600; color: #6b6b6b; }
+.am .am-ops-archived-body { display: grid; gap: 14px; padding: 4px 14px 14px; }
+.am .am-ops-archived-body > p { margin: 0; font-size: 13px; line-height: 1.6; color: #6b6b6b; }
+.am .am-ops-archived-del { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid #ececec; }
+.am .am-ops-restore { display: grid; gap: 12px; }
+.am .am-ops-restore-row { display: flex; gap: 8px; }
+.am .am-ops-restore-row > .am-input { flex: 1; min-width: 0; }
+.am .am-ops-restore-row > .am-btn { flex: none; }
