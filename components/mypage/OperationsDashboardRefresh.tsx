@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { RefreshButton } from "@/app/components/ui/refresh-button";
 import { useRouter } from "next/navigation";
 
@@ -10,8 +10,8 @@ function updatedLabel(minutes: number, live: boolean) {
   return minutes < 1 ? "방금 업데이트" : `${minutes}분 전 업데이트`;
 }
 
-export default function OperationsDashboardRefresh({ title, action, live = false, poll = true, renderedAt }: {
-  title?: string; action?: ReactNode; live?: boolean;
+export default function OperationsDashboardRefresh({ live = false, poll = true, renderedAt }: {
+  live?: boolean;
   /** false: refresh only when pressed (pages that already update themselves). */
   poll?: boolean;
   /** Server render time: when the page refreshes itself (new order, realtime), "방금" starts again from here. */
@@ -42,7 +42,5 @@ export default function OperationsDashboardRefresh({ title, action, live = false
     onClick={refresh} title="지금 새로고침">
     실시간 · {pending ? "새로고침 중" : updatedLabel(Math.floor((now - updatedAt) / 60_000), true)}
   </button>;
-  const control = <RefreshButton loading={pending} onClick={refresh} />;
-  if (!title) return <div className="site-action-row" data-distribution="end">{control}</div>;
-  return <div className="site-content-heading-row"><div className="site-action-row"><h3 className="type-subsection-title">{title}</h3>{control}</div>{action}</div>;
+  return <div className="am-ops-refreshrow"><RefreshButton loading={pending} onClick={refresh} /></div>;
 }

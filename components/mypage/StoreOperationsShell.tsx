@@ -214,7 +214,7 @@ export default async function StoreOperationsShell({
       <AmOpsShell brand={<AmOpsBrandMark name={brandName} colorKey={allMenus ? null : selectedSite?.menuSiteId ?? null} />} selector={selector} items={items} title={title ?? workTitles[activeSection]} tabs={tabs} meta={titleMeta} tools={titleTools} titlebar={titlebar} status={status}
         account={user ? <AmOpsAccount userId={user.id} email={user.email ?? ""} name={resolveAccountName({ appMetadata: user.app_metadata, userMetadata: user.user_metadata })}
           avatarUrl={getAccountAvatarUrl(user.id, user.user_metadata)} owner={sites.some(site => site.isOwner)} /> : null} canvas={canvas}>
-        <section className="site-account-page min-w-0" data-ops-content>
+        <section className="am-ops-content" data-ops-content>
           {user && (activeSection === "orders" || activeSection === "kitchen") && (
             <OrderUpdateRefresh userId={user.id} menuSiteId={allMenus ? undefined : selectedSite?.menuSiteId} kitchen={activeSection === "kitchen"} />
           )}

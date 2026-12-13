@@ -34,8 +34,8 @@ export default function OperationFeatureToggle({ menuId, feature, enabled, canEn
     ? activeTablesReady === null ? "테이블·키오스크 상태를 확인해 주세요." : "테이블 또는 키오스크를 등록·복원한 뒤 켤 수 있습니다."
     : !canEnable ? "현재 기능 연결을 확인해 주세요." : null);
 
-  return <div className="site-action-row" data-wrap="nowrap" data-distribution={toolbarLabel ? undefined : "end"}>
-    {toolbarLabel && <label htmlFor={id} className="type-label whitespace-nowrap">{toolbarLabel}</label>}
+  return <div className="am-ops-ftoggle" data-end={toolbarLabel ? undefined : ""}>
+    {toolbarLabel && <label htmlFor={id} className="am-ops-ftoggle-label">{toolbarLabel}</label>}
     <span className="sr-only" aria-live="polite">{pending ? "저장 중…" : activeTablesReady === null ? "확인 필요" : displayedEnabled ? "ON" : "OFF"}</span>
     <Switch ref={triggerRef} id={id} size={toolbarLabel ? "sm" : "md"} checked={displayedEnabled} loading={pending} disabled={disabled} aria-busy={pending}
         aria-label={`${menuName ? `${menuName} ` : ""}전체 ${featureLabel} 기능 사용`}

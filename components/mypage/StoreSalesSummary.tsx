@@ -99,12 +99,12 @@ export default function StoreSalesSummary({ summary, menuId, ordersAvailable, na
             {stats.map(stat => <div key={stat.label} title={stat.foot}><dt>{stat.label}</dt><dd>{stat.value}</dd><dd className="sr-only">{stat.foot}</dd></div>)}
           </dl>
         </div>
-        <div className="am-ops-sales-cal-head"><h2 className="type-content-title">날마다 결제 완료액</h2><span>진할수록 많이 팔린 날{navigation.current ? " · 오늘은 테두리" : ""}</span></div>
+        <div className="am-ops-sales-cal-head"><h2 className="am-ops-h-content">날마다 결제 완료액</h2><span>진할수록 많이 팔린 날{navigation.current ? " · 오늘은 테두리" : ""}</span></div>
         <DailyCalendar days={summary.days} todayDate={navigation.current ? summary.today.date : null} />
       </section>
       <div className="am-ops-sales-side">
         <section className="am-ops-sbox" aria-label="많이 팔린 메뉴">
-          <h2 className="type-content-title">많이 팔린 메뉴 <small>10위까지</small></h2>
+          <h2 className="am-ops-h-content">많이 팔린 메뉴 <small>10위까지</small></h2>
           {!summary.topItems.length ? <AmOpsEmpty>결제 완료된 메뉴가 없습니다.</AmOpsEmpty> : <ol className="am-ops-topmenu">
             {summary.topItems.map((item, index) => <li key={item.name} title={`${count(item.quantity)}개 · ${formatSalesAmount(item.collectedAmount)}`}>
               <i>{index + 1}</i>
@@ -115,7 +115,7 @@ export default function StoreSalesSummary({ summary, menuId, ordersAvailable, na
           </ol>}
         </section>
         <section className="am-ops-sbox" aria-label="결제 수단">
-          <h2 className="type-content-title">결제 수단</h2>
+          <h2 className="am-ops-h-content">결제 수단</h2>
           {!summary.paymentMethods.length ? <AmOpsEmpty>결제 완료 내역이 없습니다.</AmOpsEmpty> : <>
             <div className="am-ops-split" aria-hidden="true">
               {summary.paymentMethods.map((method, index) => <i key={method.method} style={{ flexGrow: Math.max(method.collectedAmount, 1), background: METHOD_TONES[index % METHOD_TONES.length] }} />)}
