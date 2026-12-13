@@ -899,6 +899,51 @@ export async function markOrderManualPayment({
   return assertUpdated(data);
 }
 
+/** 여러 건 한 번에 결제 (2026-12-13, user: "한 번에 결제 ok"): the table detail records an outside payment for several
+ *  served, unpaid, ungrouped orders of one menu at once. All of them must qualify or nothing is written; the update
+ *  repeats every condition so an order that changed in between is not touched, and a shortfall is reported. */
+export async function markOrdersManualPayment({ menuSiteId: menuSiteIdValue, orderIds: orderIdValues, method }: {
+  menuSiteId: unknown;
+  orderIds: unknown[];
+  method: ManualPaymentMethod | unknown;
+}) {
+  const menuSiteId = normalizedId(menuSiteIdValue);
+  const orderIds = [...new Set(orderIdValues.map(normalizedId))];
+  if (orderIds.length === 0 || orderIds.length > 100) {
+    throw new OrderManagementError("INVALID_INPUT", "결제할 주문을 1~100건 골라 주세요.", 400);
+  }
+  const paymentMethod = normalizedPaymentMethod(method);
+  const { context, supabase } = await requireMenuSiteWriteAccess(menuSiteId, "payment.manual", "order_manual_payment");
+  await assertDashboardEnabled(menuSiteId);
+  for (const orderId of orderIds) {
+    const current = await loadOrderForMutation(menuSiteId, orderId);
+    if (current.settlement_group_id) {
+      throw new OrderManagementError("ORDER_CONFLICT", "결합 주문은 결합 결제로 완료해 주세요.", 409);
+    }
+    if (!canRecordTableOrderPayment(current.status, current.payment_status)) {
+      throw new OrderManagementError("ORDER_CONFLICT", "픽업·서빙이 끝난 미결제 주문만 결제 완료로 기록할 수 있어요.", 409);
+    }
+  }
+  const { data, error } = await supabase
+    .from("menu_customer_orders")
+    .update({
+      payment_status: "manual_paid",
+      payment_method: paymentMethod,
+      payment_completed_at: new Date().toISOString(),
+      payment_completed_by: context.actorUserId,
+    })
+    .eq("menu_site_id", menuSiteId)
+    .in("id", orderIds)
+    .eq("payment_status", "unpaid")
+    .eq("status", "served")
+    .is("settlement_group_id", null)
+    .select("id");
+  if (error) mapUpdateError(error);
+  const paid = data?.length ?? 0;
+  if (paid === 0) throw new OrderManagementError("ORDER_CONFLICT", "결제할 주문이 없어요. 주문 상태를 확인해 주세요.", 409);
+  return { paid, skipped: orderIds.length - paid };
+}
+
 export async function moveTableOrders(input: {
   menuSiteId: unknown;
   sourceTableId: unknown;
