@@ -22,3 +22,15 @@ test("격자 룸의 주문 배치도는 손 도구 없이 폭에 맞추고 자�
   const viewport = readFileSync("app/components/ui/floor-plan-viewport.tsx", "utf8");
   assert.match(viewport, /\{fit\?null:<div className="site-floor-viewport-tools">/);
 });
+
+test("주문 배치도는 남은 화면 높이를 채우고, 테이블을 고를 때만 서랍이 열린다 (OpsSubC 01 · 01-2)", () => {
+  const source = readFileSync("app/mypage/menus/[menuId]/orders/OrderTableWorkspace.tsx", "utf8");
+  const css = readFileSync("components/renewal/ops-work.css", "utf8");
+  assert.match(source, /className="am-ops-ogrid"/);
+  assert.match(source, /const drawer = wide && detail\n/);
+  assert.doesNotMatch(source, /am-ops-drawer-empty/);
+  assert.doesNotMatch(source, /refreshControl/);
+  assert.match(css, /\.am-ops-orderbody\[data-fill\] \{ height: max\(440px, calc\(100dvh - 148px\)\)/);
+  assert.match(css, /minmax\(var\(--og-w\), 1fr\)/);
+  assert.match(css, /\[data-order-density="compact"\] > \.am-ops-ogrid \{ --og-w: 120px; --og-h: 88px; \}/);
+});

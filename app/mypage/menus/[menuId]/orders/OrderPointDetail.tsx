@@ -60,7 +60,7 @@ function PointOrderItems({ order, onRemove }: { order: Order; onRemove?: (itemId
 
 export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permissions, onPrint, mutateAction, group, groupTableLabels, settlementAction, onGroupPaid, openOtherOrders, alimtalkAction, autoCheckAlimtalk, onAddOrder, drawer }: {
   /** 주문 서랍 (OpsSubC 01): the drawer draws its own big head (room · time, ★ name, state) and close button. */
-  drawer?: { roomName?: string; onClose: () => void };
+  drawer?: { roomName?: string; onClose: () => void; /** 테이블 이동 under the orders (OpsSubC 01). */ onMove?: (button: HTMLButtonElement) => void };
   /** 주문 추가: opens 주문 받기 with this table already chosen (renewal C, OpsSubC4 13). */
   onAddOrder?: (button: HTMLButtonElement) => void;
   group?: OrderSettlementGroup;
@@ -230,6 +230,9 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
             ))}
           </div>
         )}
+        {drawer?.onMove ? <div className="am-ops-dlinks">
+          <button type="button" className="am-ops-dlink" disabled={pending} onClick={event => drawer.onMove?.(event.currentTarget)}>테이블 이동</button>
+        </div> : null}
       </div>
       {ordered.length > 0 && (
         <div className="am-ops-dfoot">
