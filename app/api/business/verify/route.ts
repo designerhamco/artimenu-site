@@ -9,6 +9,8 @@ import {
   type NormalizedBusinessVerificationInput,
   type NormalizedNtsBusinessVerificationResponse,
 } from "@/lib/business-verification";
+import { normalizeAccountName, shouldFillAccountNameFromBusiness, validateAccountName } from "@/lib/account-name";
+import { saveAccountName } from "@/lib/server/account-name";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/types";
@@ -171,6 +173,14 @@ export async function POST(request: Request) {
     }
 
     businessProfileId = (profile as { id: string }).id;
+
+    // 계정 이름 (2026-12-13): 인증한 상호로 채운다. 본인이 직접 바꾼 이름은 건드리지 않는다. 실패해도 인증은 그대로.
+    const businessName = normalizeAccountName(normalizedInput.businessName ?? "");
+    if (businessName && !validateAccountName(businessName) && shouldFillAccountNameFromBusiness(user.app_metadata)) {
+      await saveAccountName(user.id, businessName, "business").catch(error => {
+        console.error("[account-name] business fill failed", error instanceof Error ? error.message : error);
+      });
+    }
   }
 
   try {

@@ -49,6 +49,7 @@ import {
   type InquirySectionInquiry,
 } from "@/components/mypage/InquirySection";
 import { InquiryCreateDialog } from "@/components/mypage/InquiryDialogs";
+import { resolveAccountName } from "@/lib/account-name";
 import { isDeletedAccountStatus } from "@/lib/account-status";
 import { maskBusinessRegistrationNumber } from "@/lib/business-verification";
 import { getPublicMenuPath } from "@/lib/menu-url";
@@ -2614,6 +2615,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   const identityProviders = getIdentityProviders(user.identities);
   const primaryProvider = getPrimaryProvider(user.app_metadata, identityProviders);
   const displayName = getMetadataString(user.user_metadata, ["display_name", "full_name", "name", "nickname"]);
+  const accountName = resolveAccountName({ appMetadata: user.app_metadata, userMetadata: user.user_metadata, businessName: businessProfile?.business_name });
   const connectedAccounts = identityProviders.length > 0 ? identityProviders : [primaryProvider];
   const contactName = contactProfile?.contact_name?.trim() || displayName || businessProfile?.representative_name || "";
   const contactPhone = contactProfile?.contact_phone?.trim() || "";
@@ -2641,7 +2643,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
               <MypageAccountCard
                 userId={user.id}
                 avatarUrl={getAccountAvatarUrl(user.id, user.user_metadata)}
-                name={businessProfile?.business_name?.trim() || displayName || "내 계정"}
+                name={accountName || "내 계정"}
                 email={user.email}
                 role={hasOwnedMenuSites ? "사장" : isStaffOnlyAccount ? "직원" : null}
                 aiCredits={canShowOwnerCommerce ? accountAiCreditBalance?.totalRemainingCredits : undefined}
@@ -3162,7 +3164,8 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
               <AccountInfoSection
                 userId={user.id}
                 owner={!isStaffOnlyAccount}
-                name={businessProfile?.business_name || displayName}
+                name={accountName || ""}
+                accountName={accountName}
                 email={user.email ?? null}
                 avatarUrl={getAccountAvatarUrl(user.id, user.user_metadata)}
                 providerLabel={getProviderLabel(primaryProvider)}
