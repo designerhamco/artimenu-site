@@ -63,7 +63,7 @@ test("새 호출은 화면에 항상 알리고 선택 시 브라우저 알림과
 });
 
 
-test("주문관리는 현재 주문·주문 이력·설정으로 나누고 호출 항목 탭은 유지한다", () => {
+test("주문관리는 현재 주문·주문 이력·설정으로 나누고 호출 항목은 호출 설정 안에 있다", () => {
   for (const settings of [false, true]) {
     for (const canConfigure of [false, true]) {
       const html = renderToStaticMarkup(createElement(OperationFeatureNavigation, {
@@ -78,11 +78,11 @@ test("주문관리는 현재 주문·주문 이력·설정으로 나누고 호�
     }
   }
   const calls = renderToStaticMarkup(createElement(OperationFeatureNavigation, {
-    menuId: "menu-1", feature: "calls", settings: true, panel: "items",
+    menuId: "menu-1", feature: "calls", settings: true,
     historyAvailable: true, canConfigure: true,
   }));
-  assert.match(calls, /호출 항목/);
+  assert.doesNotMatch(calls, /호출 항목/);
+  assert.match(calls, /aria-current="page" href="\/mypage\/menus\/menu-1\/calls\/settings">호출 설정/);
   assert.match(calls, /지금 호출/);
   assert.match(calls, /calls\?tab=history/);
-  assert.match(calls, /calls\/settings\?tab=items/);
 });

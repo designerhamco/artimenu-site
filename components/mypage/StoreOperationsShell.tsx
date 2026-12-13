@@ -40,7 +40,7 @@ const LOCK_PAGE_FEATURES = new Set<string>(["orders", "calls", "kitchen", "picku
 
 function getSectionHref(site: StoreOperationsSite, section: StoreOperationsSection) {
   if (section === "call-items") {
-    return site.permissions.includes("call.manage") ? `/mypage/menus/${site.menuSiteId}/calls/settings?tab=items` : `/mypage/menus/${site.menuSiteId}/calls/settings`;
+    return `/mypage/menus/${site.menuSiteId}/calls/settings${site.permissions.includes("call.manage") ? "#call-items" : ""}`;
   }
   if (section === "order-settings" || section === "call-settings") {
     const feature = section === "order-settings" ? "orders" : "calls";

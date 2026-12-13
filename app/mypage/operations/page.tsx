@@ -266,7 +266,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
     selectedSite.canManageQr && { key: "qr", label: "테이블 QR 인쇄", href: `${menuBase}/qr`, icon: <QrCode /> },
     access.pickup && { key: "board", label: "고객 대기판", href: `/pickup/${encodeURIComponent(selectedSite.slug)}`, icon: <Monitor />, newWindow: true },
     access.sales && { key: "sales", label: "매출", href: `${menuBase}/sales`, icon: <BarChart3 /> },
-    access.calls && can("call.manage") && { key: "call-items", label: "호출 항목", href: `${menuBase}/calls/settings?tab=items`, icon: <BellRing /> },
+    access.calls && can("call.manage") && { key: "call-items", label: "호출 항목", href: `${menuBase}/calls/settings#call-items`, icon: <BellRing /> },
     selectedSite.isOwner && { key: "staff", label: "직원 관리", href: "/mypage/staff", icon: <Users /> },
   ].filter(Boolean) as AmOpsFavoriteOption[];
 

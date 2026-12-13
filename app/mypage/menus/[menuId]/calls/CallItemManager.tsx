@@ -65,7 +65,7 @@ export default function CallItemManager({
 
   // Store-operations C (2026-12-13): ops card and rows without the old site parts; the same draft, limits and save action.
   return (
-    <AmOpsCard title="호출 항목 설정" meta={`${draft.length} / ${MAX_STAFF_CALL_ITEMS}`}
+    <AmOpsCard title="호출 항목" meta={`${draft.length} / ${MAX_STAFF_CALL_ITEMS}`}
       tools={<>
         <button type="button" disabled={pending} onClick={() => setDraft(getServiceStaffCallItems(service))} className={amButtonClass({ size: "sm" })}>
           기본 항목 불러오기
