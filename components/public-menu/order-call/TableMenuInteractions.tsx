@@ -60,14 +60,13 @@ type Actions = {
   showDiningTable: boolean;
 };
 const Context = createContext<Actions | null>(null);
-export function TableMenuActionButtons({ appearance = "circle", headerOnly = false, hideCall = false, showTableLabel = true }: { appearance?: "circle" | "inline"; headerOnly?: boolean; hideCall?: boolean; showTableLabel?: boolean }) {
+export function TableMenuActionButtons({ appearance = "circle", headerOnly = false, hideCall = false }: { appearance?: "circle" | "inline"; headerOnly?: boolean; hideCall?: boolean }) {
   const t = useMenuText();
   const a = useContext(Context);
-  if (!a || ((!a.call || hideCall) && !a.order && !(showTableLabel && a.terminalConnected))) return null;
+  if (!a || ((!a.call || hideCall) && !a.order)) return null;
   const inline = appearance === "inline";
   return (
     <div className={styles.actions} data-table-menu-actions data-appearance={appearance}>
-      {showTableLabel && a.terminalConnected ? <span className={styles.table} data-terminal-table-label title={a.table}>{a.table}</span> : null}
       {a.call && !hideCall && (!headerOnly || !a.order) ? (
         <button
           type="button"
@@ -111,7 +110,7 @@ export function TableMenuHeader({ actions = true }: { actions?: boolean }) {
         menuAlign="left"
       />
       {a.presentation !== "aube" || a.showDiningTable ? <span className={styles.table} data-terminal-table-label={a.terminalConnected ? "" : undefined} title={a.table}>{a.table}</span> : <span />}
-      {actions ? <TableMenuActionButtons headerOnly showTableLabel={false} /> : <span />}
+      {actions ? <TableMenuActionButtons headerOnly /> : <span />}
     </header>
   );
 }
@@ -211,7 +210,7 @@ export default function TableMenuInteractions({
     <Context.Provider value={actions}>
       <OnePageCallProvider
         value={{
-          enabled: call || order || terminalConnected,
+          enabled: call || order,
           terminalConnected,
           callEnabled: call,
           orderEnabled: order,
