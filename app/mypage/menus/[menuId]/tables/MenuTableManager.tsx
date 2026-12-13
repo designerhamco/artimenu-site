@@ -22,7 +22,7 @@ import type { OrderPointDeviceSettings } from "@/lib/terminal-device-info";
 import DeleteOrderPoint from "@/components/mypage/DeleteOrderPoint";
 import { LoadingState } from "@/app/components/ui/loading-state";
 import OrderPointRegistrationForm from "@/components/mypage/OrderPointRegistrationForm";
-import { formatKoreanDateTime } from "@/lib/korean-date-time";
+import { formatKoreanShortDateTime } from "@/lib/korean-date-time";
 import type { FloorRoom,FloorRoomRemoval,FloorRoomRemovalResult } from "@/lib/menu-floor-plan";
 import { initialMenuTableActionState } from "./action-state";
 import { createMenuTableAction, mutateMenuTableAction, updateOrderPointFeature } from "./actions";
@@ -75,7 +75,7 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
   const draftTables: ManagedPoint[] = [...tables.filter(point => !remoteIds.has(point.id)).map(point => ({...point, label: renamed[point.id] ?? point.label})), ...added.map(point => ({...point, label: renamed[point.id] ?? point.label, status: "active" as const, policy: DEFAULT_ORDER_POINT_POLICY, policyAvailable: true, draft: true}))];
   function nextPointName(kind: OrderPointKind) {
     const names = new Set(draftTables.filter(point => (point.kind ?? "table") === kind).map(point => point.label.toLowerCase()));
-    const prefix = kind === "kiosk" ? "Kiosk" : "Table";
+    const prefix = kind === "kiosk" ? "키오스크" : "테이블";
     let next = 1;
     while (names.has(`${prefix.toLowerCase()} ${next}`)) next++;
     return `${prefix} ${next}`;
@@ -172,7 +172,7 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
             <button type="button" className="am-ops-archived-head" aria-expanded={open} disabled={mutationPending}
               onClick={() => { if (!open) setExpanded(point.id, true); else void confirmUnsavedChanges().then(allowed => { if (allowed) setExpanded(point.id, false); }); }}>
               <span className="am-ops-archived-icon" aria-hidden="true">{point.kind === "kiosk" ? <Monitor /> : <Armchair />}</span>
-              <span className="am-ops-archived-name"><span className="sr-only">{point.kind === "kiosk" ? "키오스크 · " : "테이블 · "}</span><b>{point.label}</b><small>보관일 {formatKoreanDateTime(point.archivedAt)}</small></span>
+              <span className="am-ops-archived-name"><span className="sr-only">{point.kind === "kiosk" ? "키오스크 · " : "테이블 · "}</span><b>{point.label}</b><small>보관일 {formatKoreanShortDateTime(point.archivedAt)}</small></span>
               <span className="am-ops-archived-more">{open ? "접기" : "복원 · 삭제"}</span>
             </button>
             {open ? <div className="am-ops-archived-body">

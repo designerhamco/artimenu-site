@@ -28,7 +28,7 @@
 /* ---------- Shell ---------- */
 /* No site header or footer here (2026-12-13): the top bar is the header, so sticky offsets start at 0. Text is drawn
    with the browser's normal smoothing, as in the canvas (the site-wide thin "antialiased" made weights look lighter). */
-.am.am-ops-shell { --site-header-height: 0px; display: flex; flex-direction: column; min-height: 100vh; background: var(--am-ops-screen); color: var(--ds-ink); }
+.am.am-ops-shell { --site-header-height: 0px; display: flex; flex-direction: column; min-height: calc(100vh / var(--ops-z, 1)); background: var(--am-ops-screen); color: var(--ds-ink); }
 .am.am-ops-shell, .am.am-dialog[data-surface="ops"] { -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }
 .am-ops-top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: var(--ds-sp-5); min-height: 60px; padding: 0 var(--ds-sp-5); border-bottom: var(--ds-border); background: var(--ds-bg); }
 .am-ops-top > * { min-width: 0; }
@@ -229,7 +229,8 @@
 .am-ops-summary { display: grid; margin: 0; }
 .am-ops-summary > div { display: flex; justify-content: space-between; gap: var(--ds-sp-3, 12px); padding: 12px var(--ds-sp-4, 16px); border-top: var(--ds-border); font-size: var(--ds-fs-14); }
 .am-ops-summary > div:first-child { border-top: 0; }
-.am-ops-summary dt { color: var(--ds-ink-3); }
+.am-ops-summary dt { flex: none; color: var(--ds-ink-3); white-space: nowrap; }
+.am-ops-summary dd { text-align: right; }
 .am-ops-summary dd { margin: 0; font-weight: var(--ds-fw-bold); }
 @media (max-width: 639px) {
   .am-ops-srow-control:has(> .am-segment) { flex: 1 1 100%; }
@@ -419,6 +420,16 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 @media (max-width: 639px) { .am-ops-tierlock-options { grid-template-columns: minmax(0, 1fr); } }
 .am-ops-nt-value { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; white-space: nowrap; }
 
+/* Large screens (2026-12-14, user: "해상도 커도 비율 맞춰서, 글자도 커 보이게"): store operations grow in steps from
+   1920px — text, controls and spacing together — through CSS zoom on the shell and its dialogs. Heights that use the
+   viewport divide by --ops-z so the zoomed board still fits one screen. Below 1920px nothing changes. */
+@media (min-width: 1920px) { .am.am-ops-shell, .am.am-dialog[data-surface="ops"] { --ops-z: 1.125; zoom: var(--ops-z); } }
+@media (min-width: 2560px) { .am.am-ops-shell, .am.am-dialog[data-surface="ops"] { --ops-z: 1.25; } }
+@media (min-width: 3200px) { .am.am-ops-shell, .am.am-dialog[data-surface="ops"] { --ops-z: 1.5; } }
+@media (min-width: 1920px) {
+  .am.am-dialog[data-surface="ops"] { max-height: calc(100dvh / var(--ops-z, 1) - 48px); }
+  .am.am-dialog[data-surface="ops"][data-size="pos"] { height: min(calc(100dvh / var(--ops-z, 1) - 48px), 820px); }
+}
 /* 전체 화면 (2026-12-14): icon button beside the clock; 요약 adds the words. */
 .am.am-ops-shell .am-ops-fs { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 9px; border: 1px solid var(--ds-line, #dcdcdc); border-radius: 10px; background: #fff; color: #000; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .am.am-ops-shell .am-ops-fs:not([data-labelled]) { padding: 0; width: 36px; }

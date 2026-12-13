@@ -20,6 +20,16 @@ export function formatKoreanDateTime(value: string | Date | null | undefined) {
   return `${year}. ${month}. ${day}. ${period} ${hour12}:${minute}:${second}`;
 }
 
+/** Store operations: "2026.12.13 18:52" (KST, 24-hour, no seconds). */
+export function formatKoreanShortDateTime(value: string | Date | null | undefined) {
+  if (!value) return "-";
+  const timestamp = (value instanceof Date ? value : new Date(value)).getTime();
+  if (!Number.isFinite(timestamp)) return "-";
+  const kst = new Date(timestamp + KST_OFFSET_MS);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${kst.getUTCFullYear()}.${pad(kst.getUTCMonth() + 1)}.${pad(kst.getUTCDate())} ${pad(kst.getUTCHours())}:${pad(kst.getUTCMinutes())}`;
+}
+
 const koreanClock = new Intl.DateTimeFormat("ko-KR", {
   timeZone: "Asia/Seoul",
   hourCycle: "h23",

@@ -14,7 +14,7 @@ import { getStoreOperationsContext } from "@/lib/server/store-operations-context
 import { resolveSalesMonth } from "@/lib/sales-month";
 
 export const metadata: Metadata = {
-  title: "매출 관리 | 아티메뉴",
+  title: "매출 | 아티메뉴",
   robots: { index: false, follow: false },
 };
 

@@ -469,10 +469,10 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
         {room ? <button type="button" className="am-ops-gbtn" disabled={pending || Boolean(layoutLock)} onClick={() => setRenameOpen(true)}>이름 바꾸기</button> : null}
         {room ? roomAction : null}
       </>}
-      trailing={room && !mobile ? <>
+      trailing={room && !mobile ? <span className="am-ops-roomtrail">
         {gridControls}
         <button type="button" className="am-ops-ibtn" disabled={pending || !dirty} onClick={resetLayout} aria-label="되돌리기" title="마지막으로 저장한 배치로 되돌리기"><RotateCcw aria-hidden="true" /></button>
-      </> : undefined}>
+      </span> : undefined}>
     <div className="am-ops-floor-wrap">
     {/* Always say why the board is locked (2026-12-13, user: "비활성화할거면 안내라도"); it used to hide behind registration. */}
     {layoutLock && <p className="am-ops-lockband" role="status"><Lock aria-hidden="true" />{layoutLock}</p>}

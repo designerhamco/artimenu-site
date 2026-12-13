@@ -20,7 +20,7 @@ import { getDiningTemplateTier } from "@/lib/dining-product-tiers";
 import { getServiceTierMonthlyPrice, getTierChangeHref } from "@/lib/service-tiers";
 
 export const metadata: Metadata = {
-  title: "대기번호 | 아티메뉴",
+  title: "픽업 번호 | 아티메뉴",
   robots: { index: false, follow: false },
 };
 

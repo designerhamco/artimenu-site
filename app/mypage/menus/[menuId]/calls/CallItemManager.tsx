@@ -81,7 +81,7 @@ export default function CallItemManager({
         eventKey={state}
       />
       <p className="am-ops-citems-lead">
-        손님이 한 번에 선택할 요청 항목을 최대 {MAX_STAFF_CALL_ITEMS}개까지 정합니다. 기본 항목을 불러와도 저장하기 전에는 반영되지 않습니다. 이전 호출 이력의 항목명은 그대로 보존됩니다.
+        손님이 고르는 요청 항목이에요. 최대 {MAX_STAFF_CALL_ITEMS}개까지, 저장해야 손님 화면에 반영돼요. 지난 호출 내역의 이름은 바뀌지 않아요.
       </p>
       {draft.length > MAX_STAFF_CALL_ITEMS ? (
         <AmNotice tone="warning">기존 항목을 {MAX_STAFF_CALL_ITEMS}개 이하로 줄인 뒤 저장해 주세요.</AmNotice>
@@ -108,7 +108,6 @@ export default function CallItemManager({
                 className="am-switch am-switch-sm" aria-label={`${item.label} 사용`}>
                 <SwitchPrimitive.Thumb className="am-switch-thumb" />
               </SwitchPrimitive.Root>
-              사용
             </label>
             <div className="am-ops-citem-tools">
               <button type="button" onClick={() => moveItem(index, -1)} disabled={index === 0} className="am-ops-iconbtn" aria-label={`${item.label} 위로 이동`}>

@@ -28,7 +28,7 @@ import { listPickupQueueDashboard } from "@/lib/server/pickup-queue-service";
 import { getStoreOperationsContext } from "@/lib/server/store-operations-context";
 
 export const metadata: Metadata = {
-  title: "매장 운영 | 아티메뉴",
+  title: "요약 | 아티메뉴",
   robots: { index: false, follow: false },
 };
 
@@ -244,7 +244,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
     detail: [lateOrders[0].tableLabel, firstItem(lateOrders[0]), orderLabel(lateOrders[0], autoAccept)].filter(Boolean).join(" · "), action: { href: `${menuBase}/kitchen`, label: "주방 보기" } });
   if (pendingCalls.length) todos.push({ key: "calls", tone: "accent", title: `호출 ${pendingCalls.length}건`,
     detail: byOldest(pendingCalls).slice(0, 2).map(call => `${call.tableLabel} ${call.requestLabel}`).join(" · "), action: { href: `${menuBase}/calls`, label: "호출 보기" } });
-  if (servedUnpaid.length) todos.push({ key: "unpaid", tone: "neutral", title: `서빙 끝 · 결제 남음 ${servedUnpaid.length}건`,
+  if (servedUnpaid.length) todos.push({ key: "unpaid", tone: "neutral", title: `서빙 완료 · 미결제 ${servedUnpaid.length}건`,
     detail: labels(servedUnpaid), action: { href: `${menuBase}/orders`, label: "결제하러" } });
   if (activePickup.length) todos.push({ key: "pickup", tone: "neutral", title: `픽업 번호 ${activePickup.length}건`, action: { href: `${menuBase}/pickup`, label: "픽업 번호 보기" } });
   const showTodo = Boolean(orderData || callData || pickupData);

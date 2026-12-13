@@ -255,7 +255,7 @@ function QrDialogContent({ data, room, onRoom, query, onQuery, onNavigate }: {
           <ul className="am-qrd-cols">
             {found.map(table => <QrTableRow key={table.id} table={table} data={data} roomName={roomNameOf(table)} showRoom={searching && !selected} highlight={searching ? query : ""} />)}
           </ul>
-        ) : groups.map(group => (
+        ) : groups.filter(group => group.tables.length > 0).map(group => (
           <section key={group.id ?? NO_ROOM} className="am-qrd-group" aria-label={group.name}>
             <div className="am-qrd-group-head">
               <b>{group.name}</b><span>{group.tables.length.toLocaleString("ko-KR")}개</span>
@@ -376,7 +376,7 @@ function RepresentativeLine({ data, onNavigate }: { data: MenuQrDownloadData; on
       <b>대표 메뉴 QR</b>
       <span>테이블 없이 메뉴판만 열려요 · 입구·SNS용</span>
       <button type="button" onClick={() => void copy()}>주소 복사</button>
-      <button type="button" onClick={() => void download()}>다운로드</button>
+      <button type="button" onClick={() => void download()}>QR 받기</button>
     </div>
   );
 }

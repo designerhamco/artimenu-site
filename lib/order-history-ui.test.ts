@@ -18,5 +18,5 @@ test("주문 이력 탐색은 처리할 주문·설정을 유지하며 선택한
 test("주문 이력의 빈 검색에는 주문이 없는 등록 테이블 행을 덧붙이지 않는다",()=>{
  const floorPlan={available:true,revision:1,document:{rooms:[],placements:[]},points:[{id:"table",label:"테이블 1",status:"active"}]};
  const html=renderToStaticMarkup(h(HistoryTable,{noun:"주문",floorPlan,records:[],includeEmptyPoints:false,renderRecord:()=>null}));
- assert.doesNotMatch(html,/테이블 1/);assert.match(html,/표시할 주문 내역이 없습니다/);
+ assert.doesNotMatch(html,/테이블 1/);assert.match(html,/조건에 맞는 주문이 없어요/);
 });

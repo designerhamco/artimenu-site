@@ -26,7 +26,7 @@ import OrderDashboard from "./OrderDashboard";
 import { loadManualOrderCatalog, submitManualOrderAction } from "./manual-order-actions";
 
 export const metadata: Metadata = {
-  title: "주문관리 | 아티메뉴",
+  title: "카운터 | 아티메뉴",
   robots: { index: false, follow: false },
 };
 

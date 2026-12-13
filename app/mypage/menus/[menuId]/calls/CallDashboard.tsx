@@ -24,7 +24,7 @@ import ProfileAvatar from "@/components/account/ProfileAvatar";
 import OperationalArrivalAlert from "@/components/mypage/OperationalArrivalAlert";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import { shouldRefreshArrivalDashboard } from "@/lib/dashboard-arrival-alerts";
-import { formatElapsedMinutes, formatKoreanClockTime, formatKoreanDateTime } from "@/lib/korean-date-time";
+import { formatElapsedMinutes, formatKoreanClockTime, formatKoreanDateTime, formatKoreanShortDateTime } from "@/lib/korean-date-time";
 import type { CallDashboardPageData } from "@/lib/server/call-management-service";
 import type { OperationRecordSources, OperationArrivalGroup } from "@/lib/all-menu-operations";
 
@@ -33,7 +33,7 @@ import { mutateCallAction } from "./actions";
 
 const STATUS_LABELS: Record<string, string> = {
   pending: "미처리",
-  acknowledged: "확인됨",
+  acknowledged: "확인 중",
   completed: "처리 완료",
   cancelled: "손님 취소",
 };
@@ -254,7 +254,6 @@ export default function CallDashboard({
         <AmOpsTitlebarTools>
           {rooms.length > 1 ? <AmViewSwitch label="호출 룸" value={roomId} onChange={setRoomId}
             items={[{ value: "all", label: "모든 룸" }, ...rooms.map(room => ({ value: room.id, label: room.name }))]} /> : null}
-          <AmOpsRefresh busy={refreshing} onClick={() => refresh(() => router.refresh())} />
         </AmOpsTitlebarTools>
       ) : null}
       <AmRoomTabs label="호출 룸" rooms={view ? [] : rooms} includeAll value={roomId} onValueChange={setRoomId}>
@@ -262,7 +261,7 @@ export default function CallDashboard({
       {view ? null : <AmOpsBar label="현재 호출 요약">
         <AmOpsCounts items={[
           { label: "미처리", value: roomCalls.filter(call => call.status === "pending").length.toLocaleString("ko-KR"), accent: roomCalls.some(call => call.status === "pending") },
-          { label: "확인됨", value: roomCalls.filter(call => call.status === "acknowledged").length.toLocaleString("ko-KR") },
+          { label: "확인 중", value: roomCalls.filter(call => call.status === "acknowledged").length.toLocaleString("ko-KR") },
           { label: "처리할 호출 전체", value: unresolvedCount.toLocaleString("ko-KR") },
         ]} />
         <AmOpsSpacer />
@@ -336,11 +335,11 @@ export default function CallDashboard({
             <option value="unresolved">미처리만</option>
             <option value="all">전체 상태</option>
             <option value="pending">접수 대기</option>
-            <option value="acknowledged">확인됨</option>
+            <option value="acknowledged">확인 중</option>
             <option value="completed">처리 완료</option>
             <option value="cancelled">손님 취소</option>
           </select>
-          <input aria-label="호출 날짜" type="date" value={dateFilter} onChange={(event) => setDateFilter(event.target.value)} className="am-ops-fsel" data-on={dateFilter ? "" : undefined} />
+          <input aria-label="호출 날짜" type={dateFilter ? "date" : "text"} placeholder="날짜" readOnly={!dateFilter} onFocus={(event) => { if (event.currentTarget.type === "date") return; event.currentTarget.readOnly = false; event.currentTarget.type = "date"; try { event.currentTarget.showPicker(); } catch {} }} onBlur={(event) => { if (!event.currentTarget.value) { event.currentTarget.type = "text"; event.currentTarget.readOnly = true; } }} value={dateFilter} onChange={(event) => setDateFilter(event.target.value)} className="am-ops-fsel" data-on={dateFilter ? "" : undefined} />
           <select aria-label="처리자" value={handlerFilter} onChange={(event) => setHandlerFilter(event.target.value)} className="am-ops-fsel" data-on={handlerFilter ? "" : undefined}>
             <option value="">모든 처리자</option>
             {handlerOptions.map((handler) => (
@@ -368,11 +367,11 @@ export default function CallDashboard({
           attention:
             call.status === "pending" || call.status === "acknowledged",
         }))}
-        renderList={(open) => <OperationsHistoryTable noun="호출" floorPlan={floorPlan} records={filteredCalls} recordSources={recordSources} includeEmptyPoints={!recordSources} rowState={call => call.status === "pending" ? "attention" : call.status === "completed" || call.status === "cancelled" ? "done" : undefined} renderRecord={call => <>
+        renderList={(open) => <OperationsHistoryTable noun="호출" floorPlan={floorPlan} records={filteredCalls} recordSources={recordSources} includeEmptyPoints={false} rowState={call => call.status === "pending" ? "attention" : call.status === "completed" || call.status === "cancelled" ? "done" : undefined} renderRecord={call => <>
                       <td data-nowrap><b>#{call.callNumber}</b></td>
                       <td>{call.requestLabel}</td>
                       <td data-nowrap>
-                        <span data-operation-time="">{formatKoreanDateTime(call.createdAt)}</span>
+                        <span data-operation-time="">{formatKoreanShortDateTime(call.createdAt)}</span>
                       </td>
                       <td>
                         <div className="am-ops-cellstack">
