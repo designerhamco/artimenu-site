@@ -249,7 +249,7 @@ function QueueEntryRow({ menuSiteId, entry, now, autoCompleteMinutes }: {
   const ago = since === null ? formatTime(called ? entry.readyAt : entry.createdAt) : since < 1 ? "방금" : `${since}분 전`;
   const manual = !entry.orderId;
   const meta = called
-    ? [`불렀어요 · ${ago}`, longWait && autoCompleteMinutes > 0 ? `${autoCompleteMinutes}분이 되면 저절로 픽업 완료` : null]
+    ? [`${manual ? "대기판에 띄움" : entry.alimtalkSent ? "알림톡 보냄" : "대기판에 띄움"} · ${ago}`, longWait && autoCompleteMinutes > 0 ? `${autoCompleteMinutes}분이 되면 저절로 픽업 완료` : null]
     : manual ? [`등록 · ${ago}`] : [`조리 완료 · ${ago}`, entry.phoneTail ? `010-••••-${entry.phoneTail}` : "번호 없음"];
   return (
     <form action={action} className="am-ops-prd" data-called={called ? "" : undefined}>
