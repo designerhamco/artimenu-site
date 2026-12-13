@@ -10,8 +10,8 @@ test("주문 화면 칸은 자세히 160×140 · 간단히 120×88보다 작아�
   assert.ok(Math.abs(160 / FLOOR_ORDER_DENSITY.detail.aspect - 140) < 1e-9);
   assert.ok(Math.abs(120 / FLOOR_ORDER_DENSITY.compact.aspect - 88) < 1e-9);
   assert.ok(Math.abs(floorGridAspectRatio({ columns: 10, rows: 6 }, FLOOR_ORDER_DENSITY.compact.aspect) - 1200 / 528) < 1e-9);
-  const css = readFileSync("styles/ui-system.css", "utf8");
-  assert.match(css, /\.site-floor-viewport\[data-fit\] > \.site-floor-canvas\[data-floor-grid\] \{ min-width: calc\(var\(--floor-grid-size\) \* var\(--floor-min-cell/);
+  const css = readFileSync("components/renewal/ops-floor.css", "utf8");
+  assert.match(css, /\.am-floor-vp\[data-fit\] > \.am-floor-canvas\[data-floor-grid\] \{ min-width: calc\(var\(--floor-grid-size\) \* var\(--floor-min-cell/);
 });
 
 test("격자 룸의 주문 배치도는 손 도구 없이 폭에 맞추고 자세히/간단히를 고른다", () => {
@@ -20,7 +20,7 @@ test("격자 룸의 주문 배치도는 손 도구 없이 폭에 맞추고 자�
   assert.match(source, /cell=\{FLOOR_ORDER_DENSITY\[density\]\}/);
   assert.match(source, /label: "자세히"[\s\S]*label: "간단히"/);
   const viewport = readFileSync("app/components/ui/floor-plan-viewport.tsx", "utf8");
-  assert.match(viewport, /\{fit\?null:<div className="site-floor-viewport-tools">/);
+  assert.match(viewport, /\{fit\?null:<div className="am-floor-vp-tools">/);
 });
 
 test("주문 배치도는 남은 화면 높이를 채우고, 테이블을 고를 때만 서랍이 열린다 (OpsSubC 01 · 01-2)", () => {
@@ -39,7 +39,7 @@ test("주문 배치도는 남은 화면 높이를 채우고, 테이블을 고를
 
 test("테이블·키오스크 배치도도 주문 배치도처럼 한 화면을 채우고 넘치면 안에서 스크롤한다", () => {
   const css = readFileSync("components/renewal/ops-work.css", "utf8");
-  assert.match(css, /\[data-ops-tables\]:has\(\.site-floor-viewport\[data-fit\]\) \.am-ops-rooms-wrap \{ display: flex; flex-direction: column; height: max\(480px, calc\(100dvh - 148px\)\); \}/);
-  assert.match(css, /\[data-ops-tables\] \.site-floor-viewport\[data-fit\] \{ flex: 1; min-height: 0; max-height: none; overflow: auto; \}/);
+  assert.match(css, /\[data-ops-tables\]:has\(\.am-floor-vp\[data-fit\]\) \.am-ops-rooms-wrap \{ display: flex; flex-direction: column; height: max\(480px, calc\(100dvh - 148px\)\); \}/);
+  assert.match(css, /\[data-ops-tables\] \.am-floor-vp\[data-fit\] \{ flex: 1; min-height: 0; max-height: none; overflow: auto; \}/);
   assert.match(css, /aspect-ratio: auto !important; width: 100%; height: 100%;/);
 });

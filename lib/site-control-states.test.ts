@@ -256,17 +256,16 @@ test("editable floor objects keep their selection surface and X actions as separ
   const { FloorPlanObject, FloorPlanWorkspace } = await import("../app/components/ui/floor-plan-canvas");
   const item = createElement(FloorPlanObject, { rect: { x: 4, y: 4, width: 20, height: 16 }, label: "테이블 1", actions: createElement("button", { type: "button", "aria-label": "테이블 1 배치 해제" }, "X") });
   const html = renderToStaticMarkup(item);
-  assert.match(html, /class="site-floor-object-interaction"/);
-  assert.match(html, /<\/div><div class="site-floor-object-actions"><button/);
+  assert.match(html, /class="am-floor-obj-interaction"/);
+  assert.match(html, /<\/div><div class="am-floor-obj-actions"><button/);
   assert.equal((html.match(/role="button"/g) ?? []).length, 1);
   assert.doesNotMatch(html, /data-resize-handle/);
   assert.doesNotMatch(html, /lucide-move-diagonal-2/);
   const readonly = renderToStaticMarkup(createElement(FloorPlanObject, { rect: { x: 4, y: 4, width: 20, height: 16 }, label: "테이블 1" }));
-  assert.doesNotMatch(readonly, /site-floor-object-actions|site-floor-object-interaction/);
-  const workspace = renderToStaticMarkup(createElement(FloorPlanWorkspace, { tools: "도구", selection: "선택 항목 정보", footer: "이동·저장" }, item));
-  assert.match(workspace, /data-layout="canvas"/);
-  assert.ok(workspace.indexOf("도구") < workspace.indexOf("선택 항목 정보"));
-  assert.ok(workspace.indexOf("선택 항목 정보") < workspace.indexOf("테이블 1"));
+  assert.doesNotMatch(readonly, /am-floor-obj-actions|am-floor-obj-interaction/);
+  const workspace = renderToStaticMarkup(createElement(FloorPlanWorkspace, { tools: "도구", footer: "이동·저장" }, item));
+  assert.match(workspace, /class="am-floor-ws"/);
+  assert.ok(workspace.indexOf("도구") < workspace.indexOf("테이블 1"));
   assert.ok(workspace.indexOf("테이블 1") < workspace.indexOf("이동·저장"));
 });
 
@@ -327,21 +326,7 @@ test("등록은 룸이 있을 때만 활성화하고 취소를 제공하지 않�
 });
 
 
-test("룸 탭은 연결형 작업 패널과 고정 추가 행동을 공유한다", async () => {
-  const { RoomTabs } = await import("../app/components/ui/room-tabs");
-  const rooms = [{ id: "main", name: "메인", emoji: "🏠" }, { id: "terrace", name: "테라스" }];
-  const action = createElement("button", { type: "button", "aria-label": "룸 추가" }, "+");
-  // eslint-disable-next-line react/no-children-prop -- React.createElement requires this component's mandatory children in the typed props object.
-  const html = renderToStaticMarkup(createElement(RoomTabs, {
-    label: "룸 선택", value: "main", onValueChange: () => {}, rooms, action,
-    includeAll: true, children: "룸 작업 내용",
-  }));
-  assert.match(html, /data-action-placement="start"/);
-  assert.match(html, /data-variant="document"[^>]+data-size="sm"/);
-  assert.ok(html.indexOf('aria-label="룸 추가"') < html.indexOf('role="tablist"'));
-  assert.equal((html.match(/role="tab"/g) ?? []).length, 3);
-  assert.match(html, /aria-selected="true"[^>]*>.*메인/);
-  assert.match(html, /role="tabpanel"[^>]*>룸 작업 내용/);
+test("매장 운영의 룸 선택은 시안 부품 하나를 함께 쓴다", () => {
   // Renewal B (2026-12-06, OpsSubB): order, call and kitchen screens use the renewal room selector with the same tab semantics.
   for (const file of [
     "app/mypage/menus/[menuId]/orders/OrderTableWorkspace.tsx",
@@ -385,7 +370,7 @@ test("bare tools keep transparent paint without shrinking targets and counters u
   assert.match(css, /--ui-media-hover-ink: #d4d4d8;/);
   assert.match(css, /\.site-button-media\.site-button-icon \{ --ui-icon-control-size: var\(--ui-media-arrow-size\); \}/);
   assert.match(css, /\.site-button-media:is\(:hover, \[data-ui-state="hover"\]\)[^{]+\{ background: transparent; color: var\(--ui-media-hover-ink\); \}/);
-  assert.match(read("app/components/ui/floor-plan-viewport.tsx"), /variant="ghost" size="icon"/);
+  assert.match(read("app/components/ui/floor-plan-viewport.tsx"), /className="am-floor-vp-hand" aria-label="화면 이동 도구"/);
   assert.match(read("app/components/ui/refresh-button.tsx"), /variant="ghost" size="icon"/);
 });
 

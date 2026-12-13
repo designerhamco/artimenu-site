@@ -1,0 +1,110 @@
+/* Store operations floor plan (2026-12-13): the board shared by 현재 주문 and 테이블·키오스크, moved out of the old
+   site-floor-* system with the same values. ops-work.css (loaded after) holds the C-canvas look on top of these. */
+.am-floor-ws { display: grid; min-width: 0; align-content: start; gap: 0; padding: 0; overflow: clip; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-surface); background: var(--ui-surface); color: var(--ui-text); }
+.am-floor-ws > * { min-width: 0; margin-block: 0; }
+.am-floor-ws-tools, .am-floor-ws-footer { display: grid; min-width: 0; gap: var(--site-space-block); padding: var(--site-panel-inset); }
+.am-floor-ws-tools { border-bottom: 1px solid var(--ui-border); }
+.am-floor-ws-footer { border-top: 1px solid var(--ui-border); background: var(--ui-surface-soft); }
+@media (min-width: 768px) { .am-floor-ws-tools, .am-floor-ws-footer { padding: var(--site-panel-inset-wide); } }
+@media (max-width: 767px) { .am-floor-ws-tools, .am-floor-ws-footer { padding: var(--site-panel-inset-compact); } }
+[data-floor-room-management] > :is(.am-floor-ws-tools, .am-floor-ws-footer) { padding: var(--site-panel-inset-compact); gap: var(--site-space-copy); }
+[data-floor-room-management] > .am-floor-ws-footer { background: var(--ui-surface); }
+.am-floor-ws-canvas { position: relative; min-width: 0; }
+.am-floor-ws-canvas > .am-floor-canvas, .am-floor-ws-canvas .am-floor-vp { border: 0; border-radius: 0; }
+.am-floor-empty { display: grid; justify-items: center; gap: 8px; padding: 40px 16px; text-align: center; color: var(--ui-text-subtle); }
+.am-floor-empty > svg { width: 24px; height: 24px; }
+.am.am-ops-shell .am-floor-empty > h3 { margin: 0; font-size: 17px; font-weight: 700; color: #000; }
+.am-floor-empty > p { margin: 0; font-size: 14px; }
+
+/* Registration panel beside the board. */
+.am-floor-regpanel { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: var(--site-space-copy); min-width: 0; }
+.am-floor-regpanel > :first-child { flex: 1 1 auto; min-width: 0; }
+.am-floor-regstack { display: grid; min-width: 0; align-content: start; gap: var(--site-space-copy); }
+.am-floor-regstack > * { min-width: 0; margin-block: 0; }
+
+/* The finite floor world; a bounded viewing window scrolls over it. */
+.am-floor-vp-frame { position: relative; display: grid; min-width: 0; }
+.am-floor-vp { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 60svh; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-surface); }
+.am-floor-vp > .am-floor-canvas { width: var(--floor-world-width); min-width: var(--floor-world-width); height: var(--floor-world-height); border: 0; border-radius: 0; }
+.am-floor-vp[data-pan="true"], .am-floor-vp[data-pan="true"] .am-floor-obj { cursor: grab; }
+.am-floor-vp[data-pan="true"]:active { cursor: grabbing; }
+.am-floor-vp-tools { display: flex; gap: var(--site-space-copy); padding: var(--site-space-copy); }
+.am-floor-vp-hand { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #000; cursor: pointer; }
+.am-floor-vp-hand:hover, .am-floor-vp-hand[aria-pressed="true"] { background: #efefef; }
+.am-floor-vp-hand:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.am-floor-vp-hand > svg { width: 18px; height: 18px; }
+
+.am-floor-canvas { position: relative; width: 100%; min-width: 0; overflow: hidden; isolation: isolate; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-surface); background-color: var(--ui-surface); }
+.am-floor-canvas[data-drawing="true"], .am-floor-canvas[data-editing="true"] .am-floor-obj { touch-action: none; }
+.am-floor-canvas[data-drawing="true"] { cursor: crosshair; }
+
+/* Placed tables and kiosks. */
+.am-floor-obj { position: absolute; display: grid; place-items: center; overflow: hidden; border: 0; border-radius: var(--ui-radius-control-rounded); background: var(--ui-surface-soft); color: var(--ui-text); user-select: none; }
+.am-floor-canvas[data-editing="true"] .am-floor-obj { cursor: move; }
+.am-floor-obj[data-selected="true"], .am-floor-obj:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.am-floor-obj[data-disabled="true"] { color: var(--ui-text-muted); }
+.am-floor-obj[data-checked="true"] { outline: 2px solid var(--ui-text); outline-offset: -2px; }
+.am-floor-canvas > .am-floor-obj[data-point-kind] { border: 1px solid rgb(153 153 153); border-radius: 0; background: var(--ui-surface); }
+.am-floor-canvas > .am-floor-obj[data-point-kind="kiosk"] { border-style: dashed; }
+.am-floor-canvas > .am-floor-obj[data-point-kind][data-disabled="true"] { border-color: var(--ui-border); background: var(--ui-surface-muted); }
+.am-floor-obj-label { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+.am-floor-obj-label[data-role="item-title"] { word-break: keep-all; font-size: var(--type-item-title-size); font-weight: 600; }
+.am-floor-obj-label[data-role="label"] { font-size: var(--type-label-size); font-weight: 600; }
+.am-floor-obj-label[data-role="caption"] { font-size: var(--type-caption-size); font-weight: 400; }
+.am-floor-obj[data-summary="true"] { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; padding: var(--site-space-copy); gap: var(--site-space-copy); }
+.am-floor-obj-summary { display: grid; gap: 0; width: 100%; min-width: 0; pointer-events: none; font-size: var(--type-caption-size); font-weight: 400; line-height: var(--site-leading-meta); letter-spacing: var(--site-tracking-meta); }
+.am-floor-obj-summary > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am-floor-obj[data-summary="true"] > .am-floor-obj-label, .am-floor-obj-summary { flex: none; }
+.am-floor-obj-interaction { position: absolute; inset: 0; display: grid; place-items: start; padding: var(--site-space-copy); outline: none; }
+.am-floor-obj-interaction > .am-floor-obj-label { max-width: 100%; padding-inline-end: calc(var(--ui-control-height-md) + var(--site-space-copy)); }
+.am-floor-obj-actions { position: absolute; inset-block-start: var(--site-space-copy); inset-inline-end: var(--site-space-copy); display: flex; cursor: default; }
+.am-floor-obj:has(> .am-floor-obj-interaction:focus-visible) { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.am-floor-obj-choice { position: absolute; inset-block-start: var(--site-space-detail); inset-inline-start: var(--site-space-detail); z-index: 2; }
+.am-floor-obj:has(> .am-floor-obj-choice) > .am-floor-obj-interaction { place-items: center; }
+.am-floor-obj:has(> .am-floor-obj-choice) .am-floor-obj-label { padding-inline-end: 0; }
+[data-floor-room-management] .am-floor-obj-label { align-self: center; justify-self: center; }
+
+/* Order cards on the board (현재 주문, rooms drawn on the canvas). */
+.am-floor-obj[data-order-table-card] { grid-template-rows: auto minmax(0, 1fr) auto; place-items: start stretch; gap: var(--site-space-copy); padding: var(--site-space-title-copy); }
+.am-floor-obj[data-order-table-card][data-checked="true"] { outline: 2px solid var(--ui-text); outline-offset: -2px; }
+.am-floor-canvas > .am-floor-obj[data-order-table-card][data-order-new]:not([data-disabled="true"]) { box-shadow: inset 4px 0 0 var(--ui-state-attention), inset 0 0 0 1px var(--ui-border); }
+.am-floor-canvas > .am-floor-obj[data-point-kind][data-order-table-card] { border: 0; background: var(--ui-surface); box-shadow: inset 0 0 0 1px var(--ui-border); }
+.am-floor-canvas > .am-floor-obj[data-order-table-card][data-disabled="true"] { background: var(--ui-surface-muted); box-shadow: none; }
+.am-floor-obj[data-order-table-card] [data-order-card="number"] { position: absolute; inset-block-start: var(--site-space-title-copy); inset-inline-end: var(--site-space-title-copy); max-inline-size: calc(100% - var(--site-space-content)); text-align: end; }
+.am-floor-obj[data-order-settlement]:not([data-selected="true"]):not([data-checked="true"]) { outline: 2px dashed var(--ui-warning-text); outline-offset: -2px; }
+.am-ocard-select { position: absolute; inset: 0; z-index: 1; background: transparent; border: 0; border-radius: inherit; cursor: pointer; }
+.am-ocard-select:disabled { cursor: default; pointer-events: none; }
+.am-ocard-select:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.am-ocard-choice { position: relative; z-index: 2; display: flex; pointer-events: none; }
+.am-ocard-choice > * { pointer-events: auto; }
+.am-floor-obj[data-order-settlement] .am-ocard-choice { justify-content: space-between; }
+
+@media (min-width: 768px) {
+  [data-floor-room-management] .am-floor-vp:has(> [data-floor-grid]) { aspect-ratio: auto; max-height: none; }
+  .am-floor-vp-frame > .am-floor-vp-tools { position: absolute; inset-block-start: var(--site-space-copy); inset-inline-end: var(--site-space-copy); z-index: 2; padding: 0; }
+  /* Dot grid: one dot on every grid point, the same cells the layout snaps to (4 corner quarters per tile). */
+  .am-floor-canvas::before {
+    --floor-dot: rgb(153 153 153);
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1;
+    background-image:
+      radial-gradient(circle at 0 0, var(--floor-dot) 1.25px, transparent 1.75px),
+      radial-gradient(circle at 100% 0, var(--floor-dot) 1.25px, transparent 1.75px),
+      radial-gradient(circle at 0 100%, var(--floor-dot) 1.25px, transparent 1.75px),
+      radial-gradient(circle at 100% 100%, var(--floor-dot) 1.25px, transparent 1.75px);
+    background-size: var(--floor-grid-cell-x, 5%) var(--floor-grid-cell-y, 8%);
+    background-position: 0 0;
+  }
+  .am-floor-vp > .am-floor-canvas[data-floor-grid] { width: 100%; min-width: calc(var(--floor-grid-size) * 7rem); height: auto; }
+  /* Order view (renewal C step 3-3): the grid fills the width; a cell never gets smaller than its density allows. */
+  .am-floor-vp[data-fit] { aspect-ratio: auto; max-height: none; overflow-x: auto; overflow-y: hidden; }
+  .am-floor-vp[data-fit] > .am-floor-canvas[data-floor-grid] { min-width: calc(var(--floor-grid-size) * var(--floor-min-cell, 7rem)); }
+}
+@media (max-width: 767px) {
+  .am-floor-vp { aspect-ratio: auto; max-height: none; overflow: visible; }
+  .am-floor-vp-tools { display: none; }
+  .am-floor-vp > .am-floor-canvas[data-mobile-cards="true"] { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: var(--site-space-block); padding: var(--site-panel-inset-compact); width: 100%; min-width: 0; height: auto; aspect-ratio: auto !important; }
+  .am-floor-canvas[data-mobile-cards="true"] > .am-floor-obj { position: relative; inset: auto !important; width: auto !important; height: 16rem !important; min-height: 0; touch-action: pan-y; }
+}
+@media (min-width: 640px) and (max-width: 767px) {
+  .am-floor-vp > .am-floor-canvas[data-mobile-cards="true"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

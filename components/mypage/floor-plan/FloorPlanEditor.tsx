@@ -17,7 +17,6 @@ import { AmButton, AmField, AmNotice, AmSelect } from "@/components/renewal";
 import { Checkbox } from "@/app/components/ui/checkbox";
 import { type InlineNameResult } from "@/app/components/ui/inline-name-editor";
 import { LoadingState } from "@/app/components/ui/loading-state";
-import { EmptyState } from "@/app/components/ui/empty-state";
 import { sameFloorDocument, FLOOR_GEOMETRY, gridFloorDocument, readableFloorDocument, canPlaceFloorPoint, floorRectsOverlap, mergeSavedFloorRoom, floorMemberships, moveFloorPoint, resolveFloorRoomRemoval, snapFloorRect, setFloorRoomGrid, FLOOR_GRID, floorRoomGrid, type FloorGrid, holdFloorPoint, placeFloorPointInCell, openFloorCells, unplacedFloorPointIds, floorCellRect, normalizeFloorDocument, renameSavedFloorRoom, FLOOR_PLAN_DISPLAY_ASPECT_RATIO, retainRegisteredFloorPoints, type FloorDocument, type FloorPlacement, type FloorPlanSnapshot, type FloorPoint, type FloorSaveResult, type FloorRoomRemoval, type FloorRoomRemovalResult, type FloorRoom } from "@/lib/menu-floor-plan";
 import { placeRegisteredFloorPoint, saveRegisteredFloorPoint, mergeRegisteredFloorPoint, type RegisteredFloorPoint } from "@/lib/menu-floor-registration";
 import { FloorPlanCanvas, FloorPlanObject, FloorPlanWorkspace } from "@/app/components/ui/floor-plan-canvas";
@@ -379,8 +378,8 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
     </section>
     <section className="am-ops-floor-box" aria-label="새로 등록">
       <h3 className="am-ops-floor-box-title">새로 등록</h3>
-      <div ref={registrationToolbarRef} tabIndex={-1} className="site-floor-room-registration" role="group" aria-label="테이블·키오스크 등록 도구">
-        <div className="site-field-stack">{registrationContent}</div>
+      <div ref={registrationToolbarRef} tabIndex={-1} className="am-floor-regpanel" role="group" aria-label="테이블·키오스크 등록 도구">
+        <div className="am-floor-regstack">{registrationContent}</div>
       </div>
       {room ? <div className="am-ops-floor-tray" role="group" aria-label="아직 배치 안 한 것">
         <p className="am-ops-floor-tray-head">아직 배치 안 한 것{tray.length ? (mobile ? " · 누르면 빈칸에 놓여요" : " · 빈칸으로 끌어다 놓기") : ""}</p>
@@ -438,7 +437,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
     </AmOpsTitlebarTools>
     <div className="am-ops-floor-body">
     <FloorPlanWorkspace roomManagement tools={<FloorPlanDesktopNotice returnFocusRef={registrationToolbarRef} />} footer={<>{saveBand}<p id={helpId} className="sr-only" role="status">{selectedPoint ? `${selectedPoint.label} 선택됨 · ${mobile ? "모바일에서는 위치를 편집할 수 없습니다." : "끌거나 방향키로 다른 빈칸에 옮길 수 있어요. ✕를 누르면 아직 배치 안 한 것으로 빠져요."}` : "테이블·키오스크를 고르거나 빈칸을 눌러 배치해 주세요."}</p></>}>
-      {!room ? <EmptyState headingLevel={3} icon={<LayoutGrid />} title="배치할 공간을 만들어 주세요" description="‘룸 추가’로 공간을 만들면 등록된 테이블·키오스크의 영역을 배치할 수 있습니다." /> : <FloorPlanViewport name={room.name} fit={Boolean(grid)}><FloorPlanCanvas ref={boardRef} data-mobile-cards="true" name={room.name} grid={floorRoomGrid(room)} editing={editing} onPointerDown={event => { if (event.target === event.currentTarget) clearSelection(); }} aria-describedby={helpId} onPointerMove={move} onPointerUp={e => end(e)} onPointerCancel={e => end(e, true)} onLostPointerCapture={e => end(e, true)} onKeyDown={event => { if (event.key !== "Escape") return; const g = gesture.current; if (!g) return; setDraft(g.before); gesture.current = null; if (boardRef.current?.hasPointerCapture(g.pointerId)) boardRef.current.releasePointerCapture(g.pointerId); }}>
+      {!room ? <div className="am-floor-empty"><LayoutGrid aria-hidden="true" /><h3>배치할 공간을 만들어 주세요</h3><p>‘룸 추가’로 공간을 만들면 등록된 테이블·키오스크의 영역을 배치할 수 있습니다.</p></div> : <FloorPlanViewport name={room.name} fit={Boolean(grid)}><FloorPlanCanvas ref={boardRef} data-mobile-cards="true" name={room.name} grid={floorRoomGrid(room)} editing={editing} onPointerDown={event => { if (event.target === event.currentTarget) clearSelection(); }} aria-describedby={helpId} onPointerMove={move} onPointerUp={e => end(e)} onPointerCancel={e => end(e, true)} onLostPointerCapture={e => end(e, true)} onKeyDown={event => { if (event.key !== "Escape") return; const g = gesture.current; if (!g) return; setDraft(g.before); gesture.current = null; if (boardRef.current?.hasPointerCapture(g.pointerId)) boardRef.current.releasePointerCapture(g.pointerId); }}>
         {editing && grid ? openCells.map(cell => {
           const key = `${cell.column}:${cell.row}`, rect = floorCellRect(grid, cell.column, cell.row);
           const where = `${cell.row + 1}행 ${cell.column + 1}열`;
@@ -457,7 +456,6 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
         {roomPlacements.map(p => {
           const point = visiblePoints.find(point => point.id === p.pointId)!;
           return <FloorPlanObject key={p.pointId} rect={p} label={point.label} typeLabel={point.kind === "kiosk" ? "키오스크" : "테이블"} labelRole="item-title" summary={pointMeta?.(point)} pointKind={point.kind ?? "table"}
-            onDismissSettings={clearSelection}
             checked={checkedIds.has(p.pointId)}
             selectionControl={<Checkbox shape="circle" showUncheckedMark aria-label={`${point.label} 선택`} checked={checkedIds.has(p.pointId)}
               disabled={pending} onCheckedChange={checked => {

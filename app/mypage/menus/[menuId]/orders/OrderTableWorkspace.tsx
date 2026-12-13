@@ -276,14 +276,14 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
       "data-order-open": detail && (detail.id === point.id || (detail.groupId && group?.id === detail.groupId)) || undefined,
       "data-order-new": representative ? (ordersById.get(representative.id)?.acceptStage ? ordersById.get(representative.id)?.acceptStage === "waiting" : !autoAccept && representative.orderStatus === "received") || undefined : undefined };
     const body = <>
-                <button type="button" className="site-order-table-card-select" disabled={disabled}
+                <button type="button" className="am-ocard-select" disabled={disabled}
                   aria-label={`${point.label} 주문 보기`} aria-pressed={selected} onClick={event => {
                     const closing = selection?.kind === "single" && selectedPointIds.has(point.id);
                     selectSingle(point.id);
                     if (closing) setDetail(undefined);
                     else openDetail(point, event.currentTarget);
                   }} />
-                <div className="site-order-table-card-choice">
+                <div className="am-ocard-choice">
                   <AmCheck label={`${point.label} 선택`} checked={checked} disabled={disabled}
                     onChange={value => checkPoint(point.id, value)} />
                 </div>
@@ -478,7 +478,7 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
             </div>
           </div>
           ) : (
-          <div className="am-ops-floor site-floor-workspace-canvas" data-order-density={density}>
+          <div className="am-ops-floor am-floor-ws-canvas" data-order-density={density}>
             <FloorPlanViewport key={room.id} name={room.name} fit={Boolean(floorRoomGrid(room))}>
               <FloorPlanCanvas name={room.name} grid={floorRoomGrid(room)} cell={FLOOR_ORDER_DENSITY[density]}
                 data-mobile-cards="true"
