@@ -851,3 +851,6 @@
 /* With something picked, the cells stay quiet (+ only) and say 여기에 놓기 / 여기로 옮기기 under the pointer or focus. */
 .am-ops-shell [data-ops-tables] .am-floor-canvas > .am-ops-floor-cell[data-mode="place"] > span { display: none; }
 .am-ops-shell [data-ops-tables] .am-floor-canvas > .am-ops-floor-cell[data-mode="place"]:is(:hover, :focus-visible, [data-drop]) > span { display: inline; }
+/* 호출 항목 card inside 호출 설정: links to #call-items land below the sticky top bar. */
+.am-ops-anchor { scroll-margin-top: calc(var(--site-header-height, 0px) + 160px); }
+.am-ops-anchor:empty { display: none; }

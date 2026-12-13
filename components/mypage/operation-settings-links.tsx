@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Bell, BellRing, CreditCard, List, MessageCircle } from "@/app/components/ui/site-icon";
+import { Bell, BellRing, CreditCard, MessageCircle } from "@/app/components/ui/site-icon";
 import type { AmOpsSettingsLink } from "@/components/renewal/AmOpsSettingsNav";
 import type { StoreOperationsSite } from "@/lib/server/store-operations-context";
 
@@ -28,10 +28,8 @@ export function orderSettingsLinks(site: StoreOperationsSite): AmOpsSettingsLink
   return ORDER_SETTINGS_CATEGORIES.map(item => ({ key: item.value, label: item.label, icon: item.icon, meta: item.meta, href: item.value === "payment" ? base : `${base}?tab=${item.value}` }));
 }
 
-export function callSettingsLinks(site: StoreOperationsSite, current?: "settings" | "items"): AmOpsSettingsLink[] {
+// 호출 항목 lives inside 호출 설정 (2026-12-13, user: "호출 항목이랑 호출 설정은 합쳐도 되겠는데").
+export function callSettingsLinks(site: StoreOperationsSite, current?: "settings"): AmOpsSettingsLink[] {
   const gates = access(site), base = `/mypage/menus/${site.menuSiteId}/calls/settings`;
-  return [
-    ...(gates.calls ? [{ key: "call-settings", label: "호출 설정", icon: <BellRing />, href: base, active: current === "settings" }] : []),
-    ...(gates.callItems ? [{ key: "call-items", label: "호출 항목", icon: <List />, href: `${base}?tab=items`, active: current === "items" }] : []),
-  ];
+  return gates.calls || gates.callItems ? [{ key: "call-settings", label: "호출 설정", icon: <BellRing />, href: base, active: current === "settings" }] : [];
 }
