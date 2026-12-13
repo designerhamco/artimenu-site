@@ -854,3 +854,6 @@
 /* 호출 항목 card inside 호출 설정: links to #call-items land below the sticky top bar. */
 .am-ops-anchor { scroll-margin-top: calc(var(--site-header-height, 0px) + 160px); }
 .am-ops-anchor:empty { display: none; }
+/* 호출 설정 has no 지금 적용 중 column, so its cards stop where the 주문 설정 cards stop instead of running across the screen
+   (2026-12-14, user: "자기 혼자 가로 너비가 엄청나게 넓어졌어"). */
+@media (min-width: 1280px) { .am.am-ops-shell .am-ops-callset { max-width: calc(100% - 336px); } }
