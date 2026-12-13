@@ -313,9 +313,9 @@
 .am-ops-shell .am-ops-orderbody section[data-order-table-workspace] .am-ops-floor { padding: 14px; }
 
 /* Tile: white 12px card, checkbox top right, name 20px + elapsed, dot state line, menu line, amount. */
-.am-ops-shell .site-floor-canvas > .site-floor-object[data-order-table-card] { display: block; padding: 12px; border-radius: 12px; box-shadow: 0 1px 3px rgb(0 0 0 / 6%); }
-.am-ops-shell .site-floor-object[data-order-table-card] > .site-order-table-card-choice { position: absolute; top: 12px; right: 12px; z-index: 2; }
-.am-ops-shell .site-floor-object[data-order-table-card] > .am-ops-group-tag { position: absolute; left: 12px; bottom: 10px; z-index: 2; }
+.am-ops-shell :is(.site-floor-canvas > .site-floor-object, .am-ops-ogrid > .am-ops-ocell)[data-order-table-card] { display: block; padding: 12px; border-radius: 12px; box-shadow: 0 1px 3px rgb(0 0 0 / 6%); }
+.am-ops-shell :is(.site-floor-object, .am-ops-ocell)[data-order-table-card] > .site-order-table-card-choice { position: absolute; top: 12px; right: 12px; z-index: 2; }
+.am-ops-shell :is(.site-floor-object, .am-ops-ocell)[data-order-table-card] > .am-ops-group-tag { position: absolute; left: 12px; bottom: 10px; z-index: 2; }
 .am-ops-gt { display: flex; flex-direction: column; gap: 5px; height: 100%; min-width: 0; overflow: hidden; text-align: left; }
 .am-ops-gt-hd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 6px; min-width: 0; padding-right: 28px; }
 .am-ops-gt-hd > b { flex: 0 1 auto; min-width: 2ch; max-width: 100%; overflow: hidden; font-size: 20px; font-weight: var(--ds-fw-heavy); letter-spacing: -.02em; color: var(--ds-ink); text-overflow: ellipsis; white-space: nowrap; }
@@ -628,3 +628,58 @@
 /* Floor editor body: the same 24px column the old stack gave (2026-12-13) */
 .am-ops-floor-wrap { display: grid; gap: 24px; min-width: 0; }
 .am-ops-floor-wrap > * { margin-block: 0; }
+
+/* ─── 주문 배치도 한 화면 (2026-12-13, OpsSubC 01 · 01-2 measured at 1440×900) ───
+   The board fills what is left under the top bar (60) and work bar (68), 20px above the bottom. Its columns × rows
+   stretch to that space; a cell never goes below 160×140 (자세히) / 120×88 (간단히) and the board scrolls inside
+   itself instead (page scrolling still passes through when it reaches an end). The drawer shows only while a table
+   is chosen; otherwise the board takes the full width. */
+@media (min-width: 1024px) {
+  .am-ops-main:has(.am-ops-orderbody[data-fill]) { row-gap: 0; padding-bottom: 20px; }
+  .am-ops-orderbody[data-fill] { height: max(440px, calc(100dvh - 148px)); align-items: stretch; }
+  .am-ops-orderbody[data-fill] > .am-ops-gwrap { display: flex; flex-direction: column; min-height: 0; }
+  .am-ops-orderbody[data-fill] > .am-ops-gwrap > .am-ops-rooms-wrap { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+  .am-ops-orderbody[data-fill] .am-ops-roompanel,
+  .am-ops-orderbody[data-fill] .am-ops-roompanel > .am-ops-page,
+  .am-ops-orderbody[data-fill] section[data-order-table-workspace],
+  .am-ops-orderbody[data-fill] section[data-order-table-workspace] > div[id] { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+  .am-ops-orderbody[data-fill] .am-ops-roompanel > .am-ops-page { gap: 12px; }
+  .am-ops-orderbody[data-fill] section[data-order-table-workspace] .am-ops-floor { flex: 1; min-height: 0; padding: 0; overflow: auto; }
+  .am-ops-orderbody[data-fill] .am-ops-ogrid { min-height: 100%; }
+  .am-ops-orderbody[data-fill] > .am-ops-sidepanel { position: static; height: auto; max-height: none; min-height: 0; }
+}
+@media (min-width: 1280px) { .am-ops-orderbody[data-fill] > .am-ops-sidepanel { height: 100%; } }
+.am-ops-ogrid { --og-w: 160px; --og-h: 140px; display: grid; box-sizing: border-box; grid-template-columns: repeat(var(--og-cols), minmax(var(--og-w), 1fr)); grid-template-rows: repeat(var(--og-rows), minmax(var(--og-h), 1fr)); gap: 10px; padding: 14px; }
+[data-order-density="compact"] > .am-ops-ogrid { --og-w: 120px; --og-h: 88px; }
+.am-ops-shell .am-ops-ogrid > .am-ops-ocell { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; overflow: hidden; background: #fff; }
+.am-ops-shell .am-ops-ogrid > .am-ops-ocell[data-disabled="true"] { background: #f7f7f7; box-shadow: none; }
+.am-ops-shell .am-ops-ogrid > .am-ops-ocell[data-order-empty]:not([data-selected="true"]):not([data-checked="true"]) { background: transparent; box-shadow: none; border: 1.5px dashed #cfcfcf; }
+.am-ops-shell .am-ops-ogrid > .am-ops-ocell[data-order-empty]:not([data-selected="true"]):not([data-checked="true"]) .am-ops-gt-hd > b { color: #8c8c8c; }
+.am-ops-shell .am-ops-ogrid > .am-ops-ocell[data-order-new] { box-shadow: inset 0 0 0 2px #ff4600; }
+.am-ops-shell .am-ops-ogrid > .am-ops-ocell[data-order-dim] { opacity: .32; }
+.am-ops-shell .am-ops-ogrid > .am-ops-ocell[data-point-kind="kiosk"] { border-radius: 12px 12px 28px 12px; }
+.am-ops-shell .am-ops-ogrid > .am-ops-ocell:is([data-selected="true"], [data-checked="true"]) { outline: 2px solid #000; outline-offset: 2px; }
+.am-ops-shell .am-ops-ogrid > .am-ops-ocell[data-order-settlement]:not([data-selected="true"]):not([data-checked="true"]) { box-shadow: inset 0 0 0 2px #ff4600; }
+.am-ops-shell .am-ops-ogrid > .am-ops-ocell[data-order-empty] .am-ops-gt-st { flex: 1; }
+.am-ops-shell .am-ops-ogrid > .am-ops-ocell-empty { min-width: 0; min-height: 0; border: 1.5px dashed #dcdcdc; border-radius: 12px; }
+.am-ops-shell [data-order-density="compact"] > .am-ops-ogrid > .am-ops-ocell[data-order-table-card] { padding: 8px 10px; }
+.am-ops-shell [data-order-density="compact"] > .am-ops-ogrid > .am-ops-ocell[data-order-table-card] > .site-order-table-card-choice { top: 8px; right: 10px; }
+.am-ops-shell [data-order-density="compact"] > .am-ops-ogrid > .am-ops-ocell[data-order-table-card] > .site-order-table-card-actions { display: none; }
+/* Stage buttons (OpsSubC 01 .stf): 36px pill, 1px #DCDCDC, 13px semibold, 8px dot, chosen black. */
+.am.am-ops-shell .am-ops-orderbody .am-ops-stage { height: 36px; padding: 0 12px; border-color: #dcdcdc; font-size: 13px; font-weight: 600; }
+.am.am-ops-shell .am-ops-orderbody .am-ops-stage[aria-pressed="true"] { border-color: #000; }
+.am.am-ops-shell .am-ops-orderbody .am-ops-stages { gap: 8px; }
+.am.am-ops-shell .am-ops-orderbody .am-ops-stage > small { color: inherit; font-weight: 700; opacity: .7; }
+.am.am-ops-shell .am-ops-orderbody .am-ops-stage[aria-pressed="true"] > i { box-shadow: 0 0 0 2px #fff; }
+/* Phones: the grid becomes the same one-column card list as the old canvas. */
+@media (max-width: 639px) {
+  .am.am-ops-shell .am-ops-ogrid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: auto; gap: 10px; padding: 0; }
+  .am.am-ops-shell .am-ops-ogrid > * { grid-column: auto !important; grid-row: auto !important; }
+  .am.am-ops-shell .am-ops-ogrid > .am-ops-ocell-empty, .am.am-ops-shell .am-ops-ogrid > [data-order-empty] { display: none; }
+  .am.am-ops-shell .am-ops-ogrid > .am-ops-ocell { overflow: visible; }
+  .am.am-ops-shell .am-ops-ogrid .site-order-table-card-select { height: auto; min-height: 0; }
+}
+.am-ops-dlinks { display: flex; gap: 14px; padding: 14px 0; }
+.am.am-ops-shell .am-ops-dlink { height: auto; min-height: 0; padding: 0; border: 0; background: none; color: #000; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.am.am-ops-shell .am-ops-dlink:disabled { opacity: .45; cursor: default; }
+.am.am-ops-shell .am-ops-dlink:focus-visible { outline: 2px solid #000; outline-offset: 2px; }

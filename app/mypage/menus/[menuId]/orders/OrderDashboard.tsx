@@ -320,8 +320,7 @@ export default function OrderDashboard({
           <OrderTableWorkspace menuSiteId={menuSiteId} floorPlan={floorPlan} records={records} orders={orders}
             permissions={permissions} autoAccept={autoAccept} receptionControl={receptionControl} mutateAction={mutationAction}
             alimtalkAction={alimtalkAction}
-            transitionAction={action} pending={pending} onPrint={setPrintOrders} manualOrderActions={manualOrderActions} moveAction={moveAction} settlementAction={settlementAction} settlementGroups={settlementGroups}
-            refreshControl={<AmOpsRefresh busy={refreshing} onClick={() => refresh(() => router.refresh())} />} />
+            transitionAction={action} pending={pending} onPrint={setPrintOrders} manualOrderActions={manualOrderActions} moveAction={moveAction} settlementAction={settlementAction} settlementGroups={settlementGroups} />
         )) : history ? (
           <>
             <AmOpsTitlebarTools>

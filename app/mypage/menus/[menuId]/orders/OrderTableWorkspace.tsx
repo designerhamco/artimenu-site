@@ -1,8 +1,8 @@
 "use client";
 
-import { floorRoomGrid } from "@/lib/menu-floor-plan";
+import { floorGridCell, floorRoomGrid } from "@/lib/menu-floor-plan";
 import type { OrderAlimtalkAction } from "@/lib/order-ready-alimtalk";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { FloorPlanCanvas, FloorPlanObject } from "@/app/components/ui/floor-plan-canvas";
 import { FloorPlanViewport } from "@/app/components/ui/floor-plan-viewport";
 import { Check, Grid2X2, Link2, List, Plus, PrinterFill, Timer, X } from "@/app/components/ui/site-icon";
@@ -51,7 +51,7 @@ function useFloorDensity() {
   return [density, set] as const;
 }
 
-export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, floorPlan, records, orders, permissions, receptionControl, refreshControl, mutateAction, transitionAction, pending, onPrint, manualOrderActions, moveAction, settlementGroups, settlementAction, alimtalkAction }: {
+export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, floorPlan, records, orders, permissions, receptionControl, mutateAction, transitionAction, pending, onPrint, manualOrderActions, moveAction, settlementGroups, settlementAction, alimtalkAction }: {
   menuSiteId: string;
   floorPlan: OperationsFloorPlan;
   records: OperationHistoryRecord[];
@@ -59,7 +59,6 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
   permissions: OrderDashboardPageData["permissions"];
   autoAccept?: boolean;
   receptionControl?: ReactNode;
-  refreshControl: ReactNode;
   mutateAction: PointOrderMutation;
   settlementGroups: OrderSettlementGroup[];
   settlementAction?: PointOrderMutation;
@@ -230,6 +229,82 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
     setMoveOrder(source);
   }
 
+  // One table's cell content (name, state, menu, amount, choice box), shared by the canvas grid and old free rooms.
+  function tileParts(point: (typeof roomPoints)[number]["point"]) {
+    const pointRecords = groups.get(point.id) ?? [];
+    const representative = representativeOperationOrder(pointRecords);
+    const current = pointRecords.flatMap(record => {
+      const order = ordersById.get(record.id);
+      return order ? [order] : [];
+    });
+    const group = settlementByTable.get(point.id);
+    const groupNumber = group && settlementNumbers.get(group.id);
+    const disabled = point.status !== "active";
+    const selected = selection?.kind === "single" && selectedPointIds.has(point.id);
+    const checked = selection?.kind === "checked" && selectedPointIds.has(point.id);
+    const label = disabled ? `${point.label} · 비활성` : point.label;
+    const dim = stage !== "all" && !current.some(order => orderMatchesStage(order, stage));
+    const attributes = { "data-order-table-card": true, "data-checked": checked || undefined, "data-order-settlement": groupNumber || undefined,
+      "data-order-empty": !representative && !group ? true : undefined, "data-order-dim": dim || undefined,
+      "data-order-new": representative ? (ordersById.get(representative.id)?.acceptStage ? ordersById.get(representative.id)?.acceptStage === "waiting" : !autoAccept && representative.orderStatus === "received") || undefined : undefined };
+    const body = <>
+                <button type="button" className="site-order-table-card-select" disabled={disabled}
+                  aria-label={`${point.label} 주문 보기`} aria-pressed={selected} onClick={event => {
+                    const closing = selection?.kind === "single" && selectedPointIds.has(point.id);
+                    selectSingle(point.id);
+                    if (closing) setDetail(undefined);
+                    else openDetail(point, event.currentTarget);
+                  }} />
+                <div className="site-order-table-card-choice">
+                  <AmCheck label={`${point.label} 선택`} checked={checked} disabled={disabled}
+                    onChange={value => checkPoint(point.id, value)} />
+                </div>
+                {representative ? (
+                  <OrderGridTile pointLabel={label} important={current.find(order => order.important)?.important} order={representative}
+                    records={pointRecords} now={now} accept={ordersById.get(representative.id)?.acceptStage} compact={density === "compact"}
+                    items={current.flatMap(order => order.items).map(item => `${item.name} ${item.quantity}`).join(" · ")} />
+                ) : (
+                  <div className="am-ops-gt">
+                    <span className="am-ops-gt-hd"><b>{label}</b></span>
+                    {!disabled ? <span className="am-ops-gt-st" data-tone="empty">{group ? "결합 주문" : "비어 있음"}</span> : null}
+                  </div>
+                )}
+                {groupNumber ? <span className="am-ops-group-tag"><Link2 size={14} aria-hidden="true" /> 결합 {groupNumber}</span> : null}
+                {/* Phones (OpsSubC2 09): a 접수 전 order is accepted or cancelled on its card. Hidden from 640px by CSS. */}
+                {(() => {
+                  const waiting = representative && permissions.canManage ? ordersById.get(representative.id) : undefined;
+                  if (!waiting || waiting.acceptStage !== "waiting") return null;
+                  return <div className="am-ops-gt-quick" data-order-quick>
+                    {isPointOrderOperationAllowed(waiting, permissions, "cancel") ? <button type="button" className={btn()} disabled={pending}
+                      onClick={event => openOperation("cancel", waiting, point, event.currentTarget)}>취소</button> : null}
+                    <form action={transitionAction}>
+                      <input type="hidden" name="menuSiteId" value={menuSiteId} />
+                      <input type="hidden" name="orderIds" value={waiting.id} />
+                      <button type="submit" className="am-btn am-ops-selbar-accent" name="intent" value="accept-batch" disabled={pending}>접수하기</button>
+                    </form>
+                  </div>;
+                })()}
+              
+    </>;
+    return { attributes, body, disabled, selected };
+  }
+
+  // Every cell of a gridded room in reading order: a placed point keeps its saved cell, the rest are empty slots.
+  const roomGrid = room ? floorRoomGrid(room) : undefined;
+  function gridCells(grid: NonNullable<typeof roomGrid>) {
+    const taken = new Map<string, (typeof roomPoints)[number]["point"]>();
+    for (const { placement, point } of roomPoints) {
+      const { column, row } = floorGridCell(grid, placement);
+      const key = `${column}:${row}`;
+      if (!taken.has(key)) taken.set(key, point);
+    }
+    return Array.from({ length: grid.rows * grid.columns }, (_, index) => {
+      const column = index % grid.columns, row = Math.floor(index / grid.columns);
+      const point = taken.get(`${column}:${row}`);
+      return { key: point?.id ?? `empty-${column}-${row}`, point, style: { gridColumn: column + 1, gridRow: row + 1 } };
+    });
+  }
+
   const stageCount = (value: Stage) => activeOrders.filter(order => orderMatchesStage(order, value)).length;
   // 여러 건 한꺼번에 접수하기: with 접수 전 chosen, every waiting order of the room in view is accepted at once.
   const waitingInView = permissions.canManage && stage === "before" ? roomOrders.filter(order => isCurrentOrder(order) && order.acceptStage === "waiting") : [];
@@ -257,7 +332,8 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
         : activeOrders.filter(order => order.tableId === detail.id && !order.settlementGroupId)}
     permissions={permissions} onPrint={onPrint} mutateAction={mutateAction}
     alimtalkAction={alimtalkAction} autoCheckAlimtalk={view !== "list"}
-    drawer={wide ? { roomName: detail.groupId ? undefined : listRoomNames.get(detail.id), onClose: () => { setDetail(undefined); setSelection(undefined); } } : undefined} />;
+    drawer={wide ? { roomName: detail.groupId ? undefined : listRoomNames.get(detail.id), onClose: () => { setDetail(undefined); setSelection(undefined); },
+      onMove: !detail.groupId && moveSources.get(detail.id) ? button => { const source = moveSources.get(detail.id); if (source) openMoveOrder(source, button); } : undefined } : undefined} />;
 
   // 접수 기다리는 주문 (OpsSubC 01): the orange note in the work bar while customer orders wait for the counter.
   const waitingAll = activeOrders.filter(order => order.acceptStage === "waiting");
@@ -269,7 +345,6 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
         <Timer aria-hidden="true" />접수 기다리는 주문 {waitingAll.length}{oldestWaitingLabel ? ` · 가장 오래된 ${oldestWaitingLabel}` : ""}
       </span>}
       {receptionControl}
-      {refreshControl}
       <span ref={viewSwitch}>
         <AmViewSwitch label="주문 보기 방식" value={view === "list" ? "list" : "map"} onChange={setView}
           items={[{ value: "map", label: "배치도", icon: <Grid2X2 aria-hidden="true" /> }, { value: "list", label: "리스트", icon: <List aria-hidden="true" /> }]} />
@@ -303,7 +378,10 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
 
   // 여러 개 골라 한꺼번에 처리 (OpsSubC 01-3): the black band under the grid while tables are chosen.
   const selectedWaiting = permissions.canManage ? selectedOrders.filter(order => order.acceptStage === "waiting") : [];
-  const selbar = selectedPointIds.size > 0 && (
+  // OpsSubC 01 · 01-3: one table opened in the drawer shows no band (the drawer has its actions); the band appears for
+  // tables ticked with their boxes, below 1280px, and for a combined table (결합 해제 lives only here).
+  const drawerHasActions = wide && selection?.kind === "single" && Boolean(detail) && settlementIntent(selectedPointIds)?.action !== "release";
+  const selbar = selectedPointIds.size > 0 && !drawerHasActions && (
     <div className="am-ops-selbar" role="toolbar" aria-label="고른 테이블 처리">
       <span className="am-ops-selbar-count" role="status">{selectedPointIds.size}곳 선택</span>
       <button type="button" className="am-ops-selbar-link" disabled={!availableIds.length || allChecked}
@@ -347,6 +425,24 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
         ) : !floorPlan.available || !room ? (
           <p role="status" className="am-ops-floor-empty">{floorPlan.available ? "저장된 룸 배치도가 없습니다." : floorPlan.unavailableMessage}</p>
         ) : (
+          roomGrid ? (
+          // 배치도 (OpsSubC 01 · 01-2): the room's columns × rows fill the space left under the bars; a cell never goes
+          // below 160×140 (자세히) or 120×88 (간단히), so a narrow screen scrolls inside the board instead of shrinking.
+          <div className="am-ops-floor" data-order-density={density}>
+            <div className="am-ops-ogrid" role="group" aria-label={`${room.name} 배치도`} data-mobile-cards="true"
+              style={{ "--og-cols": roomGrid.columns, "--og-rows": roomGrid.rows } as CSSProperties}
+              onClick={event => {
+                if (event.target === event.currentTarget) setSelection(previous => previous?.kind === "single" ? undefined : previous);
+              }}>
+              {gridCells(roomGrid).map(cell => {
+                if (!cell.point) return <div key={cell.key} className="am-ops-ocell-empty" aria-hidden="true" style={cell.style} />;
+                const tile = tileParts(cell.point);
+                return <div key={cell.key} className="am-ops-ocell" role="group" aria-label={cell.point.label} style={cell.style}
+                  data-selected={tile.selected} data-disabled={tile.disabled} data-point-kind={cell.point.kind ?? "table"} {...tile.attributes}>{tile.body}</div>;
+              })}
+            </div>
+          </div>
+          ) : (
           <div className="am-ops-floor site-floor-workspace-canvas" data-order-density={density}>
             <FloorPlanViewport key={room.id} name={room.name} fit={Boolean(floorRoomGrid(room))}>
               <FloorPlanCanvas name={room.name} grid={floorRoomGrid(room)} cell={FLOOR_ORDER_DENSITY[density]}
@@ -357,65 +453,14 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
                   }
                 }}>
                 {roomPoints.map(({ placement, point }) => {
-                  const pointRecords = groups.get(point.id) ?? [];
-                  const representative = representativeOperationOrder(pointRecords);
-                  const current = pointRecords.flatMap(record => {
-                    const order = ordersById.get(record.id);
-                    return order ? [order] : [];
-                  });
-                  const group = settlementByTable.get(point.id);
-                  const groupNumber = group && settlementNumbers.get(group.id);
-                  const disabled = point.status !== "active";
-                  const selected = selection?.kind === "single" && selectedPointIds.has(point.id);
-                  const checked = selection?.kind === "checked" && selectedPointIds.has(point.id);
-                  const label = disabled ? `${point.label} · 비활성` : point.label;
-                  const dim = stage !== "all" && !current.some(order => orderMatchesStage(order, stage));
-                  return (
-                    <FloorPlanObject key={point.id} rect={placement} label={point.label} disabled={disabled}
-                      selected={selected} data-checked={checked || undefined} data-order-settlement={groupNumber || undefined}
-                      data-order-table-card data-order-empty={!representative && !group ? true : undefined} data-order-dim={dim || undefined} data-order-new={representative ? (ordersById.get(representative.id)?.acceptStage ? ordersById.get(representative.id)?.acceptStage === "waiting" : !autoAccept && representative.orderStatus === "received") || undefined : undefined} pointKind={point.kind ?? "table"}>
-                      <button type="button" className="site-order-table-card-select" disabled={disabled}
-                        aria-label={`${point.label} 주문 보기`} aria-pressed={selected} onClick={event => {
-                          const closing = selection?.kind === "single" && selectedPointIds.has(point.id);
-                          selectSingle(point.id);
-                          if (closing) setDetail(undefined);
-                          else openDetail(point, event.currentTarget);
-                        }} />
-                      <div className="site-order-table-card-choice">
-                        <AmCheck label={`${point.label} 선택`} checked={checked} disabled={disabled}
-                          onChange={value => checkPoint(point.id, value)} />
-                      </div>
-                      {representative ? (
-                        <OrderGridTile pointLabel={label} important={current.find(order => order.important)?.important} order={representative}
-                          records={pointRecords} now={now} accept={ordersById.get(representative.id)?.acceptStage} compact={density === "compact"}
-                          items={current.flatMap(order => order.items).map(item => `${item.name} ${item.quantity}`).join(" · ")} />
-                      ) : (
-                        <div className="am-ops-gt">
-                          <span className="am-ops-gt-hd"><b>{label}</b></span>
-                          {!disabled ? <span className="am-ops-gt-st" data-tone="empty">{group ? "결합 주문" : "비어 있음"}</span> : null}
-                        </div>
-                      )}
-                      {groupNumber ? <span className="am-ops-group-tag"><Link2 size={14} aria-hidden="true" /> 결합 {groupNumber}</span> : null}
-                      {/* Phones (OpsSubC2 09): a 접수 전 order is accepted or cancelled on its card. Hidden from 640px by CSS. */}
-                      {(() => {
-                        const waiting = representative && permissions.canManage ? ordersById.get(representative.id) : undefined;
-                        if (!waiting || waiting.acceptStage !== "waiting") return null;
-                        return <div className="am-ops-gt-quick" data-order-quick>
-                          {isPointOrderOperationAllowed(waiting, permissions, "cancel") ? <button type="button" className={btn()} disabled={pending}
-                            onClick={event => openOperation("cancel", waiting, point, event.currentTarget)}>취소</button> : null}
-                          <form action={transitionAction}>
-                            <input type="hidden" name="menuSiteId" value={menuSiteId} />
-                            <input type="hidden" name="orderIds" value={waiting.id} />
-                            <button type="submit" className="am-btn am-ops-selbar-accent" name="intent" value="accept-batch" disabled={pending}>접수하기</button>
-                          </form>
-                        </div>;
-                      })()}
-                    </FloorPlanObject>
-                  );
+                  const tile = tileParts(point);
+                  return <FloorPlanObject key={point.id} rect={placement} label={point.label} disabled={tile.disabled}
+                    selected={tile.selected} {...tile.attributes} pointKind={point.kind ?? "table"}>{tile.body}</FloorPlanObject>;
                 })}
               </FloorPlanCanvas>
             </FloorPlanViewport>
           </div>
+          )
         )}
       </div>
       {view === "map" ? selbar : null}
@@ -439,18 +484,16 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
     </div>
   );
 
-  // 주문 서랍 (OpsSubC 01): from 1280px the right column always holds the chosen table's orders on the floor plan.
-  const drawer = wide && (detail
+  // 주문 서랍 (OpsSubC 01): from 1280px a right column holds the chosen table's orders; with nothing chosen the board takes the full width (01-2).
+  const drawer = wide && detail
     ? <AmOpsSidePanel bare title={detailTitle} onClose={() => { setDetail(undefined); setSelection(undefined); }}>{detailBody}</AmOpsSidePanel>
-    : view === "map" ? <aside className="am-ops-card am-ops-sidepanel am-ops-drawer-empty" aria-label="주문 서랍">
-      <p>테이블을 누르면<br />주문이 여기 보여요</p>
-    </aside> : null);
+    : null;
 
   return (
     <section className="am-ops-page" aria-label="주문 테이블·리스트 보기">
       <ActionFeedbackToast message={feedback?.message} tone="success" eventKey={feedback} />
       {titleTools}
-      <div className="am-ops-orderbody" data-drawer={Boolean(drawer) || undefined}>
+      <div className="am-ops-orderbody" data-drawer={Boolean(drawer) || undefined} data-fill={view === "map" && Boolean(roomGrid) || undefined}>
         <div className="am-ops-gwrap">
           {stages}
           {room && floorPlan.available ? (

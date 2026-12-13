@@ -20,6 +20,6 @@ test("주문 단계 버튼은 접수 전 · 조리 중 · 서빙 대기 · 미�
 test("단계 버튼은 보기만 바꾸고 배치도 칸은 흐리게만 한다", () => {
   const source = readFileSync("app/mypage/menus/[menuId]/orders/OrderTableWorkspace.tsx", "utf8");
   assert.match(source, /<AmOpsStageFilter label="주문 단계로 보기"/);
-  assert.match(source, /data-order-dim=\{dim \|\| undefined\}/);
+  assert.match(source, /"data-order-dim": dim \|\| undefined/);
   assert.match(source, /const listOrders = stage === "all" \? roomOrders : roomOrders\.filter/);
 });
