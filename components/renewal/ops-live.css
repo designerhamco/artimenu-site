@@ -707,3 +707,10 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
 .am-ops-shell .am-ops-kcard-head > :is(.am-ops-kcard-no, .am-ops-iconbtn, .am-check, label) { flex: none; }
 .am-ops-shell .am-ops-kcard-head > .am-ops-kcard-table { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .am-ops-shell .am-ops-kcard-head > .am-ops-elapsed { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 직접 주문 받기 loading (2026-12-14, user: "화면 중앙에 띄워주고 progress bar"): centred over the menu side with a moving bar. */
+.am .am-pos-loading { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #f7f7f7; font-size: 14px; font-weight: 600; color: #6b6b6b; }
+.am-pos-loading-bar { position: relative; display: block; width: 200px; height: 4px; overflow: hidden; border-radius: 999px; background: #e2e2e2; }
+.am-pos-loading-bar > span { position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: inherit; background: #000; animation: am-pos-loading 1.1s ease-in-out infinite; }
+@keyframes am-pos-loading { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .am-pos-loading-bar > span { animation: none; left: 30%; } }

@@ -243,7 +243,7 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
           <input type="search" className="am-input" placeholder="메뉴 이름" value={query} onChange={event => setQuery(event.target.value)} />
         </label>
         <div className="am-pos-grid-wrap">
-          {catalog === undefined && !error ? <p className="am-ops-muted" role="status">메뉴를 불러오는 중이에요.</p> : null}
+          {catalog === undefined && !error ? <div className="am-pos-loading" role="status"><span className="am-pos-loading-bar" aria-hidden="true"><span /></span><span>메뉴를 불러오는 중이에요</span></div> : null}
           {catalog?.length === 0 ? <p className="am-ops-muted" role="status">지금 주문할 수 있는 메뉴가 없어요.</p> : null}
           {catalog && needle && !shownItems.length && !shownSoldOut.length ? <p className="am-ops-muted" role="status">‘{query.trim()}’ 메뉴가 없어요.</p> : null}
           <div className="am-pos-grid">
