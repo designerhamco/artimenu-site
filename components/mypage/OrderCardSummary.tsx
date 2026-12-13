@@ -109,7 +109,7 @@ export function OrderGridTile({ pointLabel, order, records, items, now, accept, 
         ? <span className="am-ops-gt-late" title={`${LATE_ORDER_MINUTES}분이 지났어요`}>{elapsed} · 늦음</span>
         : <span className="am-ops-gt-el">{elapsed}</span> : null}
     </span>
-    <span className="am-ops-gt-st" data-tone={state.tone}><i aria-hidden="true" />{state.label}{partlyPaid ? " · 일부 결제" : ""}</span>
+    <span className="am-ops-gt-st" data-tone={state.tone}><i aria-hidden="true" />{state.label}</span>
     {fresh ? <span className="am-ops-gt-fresh">+ 새 주문 #{fresh.orderNumber}{freshCount > 1 ? ` 외 ${freshCount - 1}` : ""} · {(() => { const e = formatElapsedMinutes(fresh.createdAt, now); return !e || e === "0분" ? "방금" : `${e} 전`; })()}</span> : null}
     {!compact && items ? <span className="am-ops-gt-it">{items.split(" · ").map((item, index) => <span key={index}>{item}</span>)}</span> : null}
     {!compact && total > 0 ? <span className="am-ops-gt-am" title={partlyPaid ? `전체 ${formatAmount(total)} 중 결제 남은 금액` : undefined}>{partlyPaid ? <small>남은</small> : null}{formatAmount(partlyPaid ? unpaidTotal : total)}</span> : null}

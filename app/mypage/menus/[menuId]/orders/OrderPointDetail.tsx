@@ -161,6 +161,9 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
               {!group ? <AmImportantStar mark={ordered.find(order => order.important)?.important} /> : null}{group ? "결합 주문" : pointLabel}
               {leadState && !group ? <small>{leadState.label}{leadElapsed ? ` · ${leadElapsed} 지남` : ""}</small> : null}
             </h3>
+            {!group && ordered.length > 0 && <ImportantTableControl key={ordered[0].tableId} menuSiteId={menuSiteId} tableId={ordered[0].tableId}
+          mark={ordered.find(order => order.important)?.important ?? null} canManage={permissions.canManage}
+          hasOpenOrders={ordered.some(order => isCurrentOrder({ status: order.status, paymentStatus: order.paymentStatus }))} />}
           </div>
         ) : (
           <div className="am-ops-detail-head">
@@ -172,9 +175,11 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
             )}
           </div>
         )}
+        {!drawer ? <>
         {!group && ordered.length > 0 && <ImportantTableControl key={ordered[0].tableId} menuSiteId={menuSiteId} tableId={ordered[0].tableId}
           mark={ordered.find(order => order.important)?.important ?? null} canManage={permissions.canManage}
           hasOpenOrders={ordered.some(order => isCurrentOrder({ status: order.status, paymentStatus: order.paymentStatus }))} />}
+        </> : null}
         {openOtherOrders && <div className="am-ops-actions"><button type="button" className="am-ops-link" onClick={openOtherOrders}>이 테이블의 추가 주문 보기</button></div>}
         {!ordered.length ? (
           <>
