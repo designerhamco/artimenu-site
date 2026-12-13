@@ -9,18 +9,19 @@ import { amButtonClass, AmButton, AmField, AmNotice, AmSelect } from "@/componen
 import AmDialog from "@/components/renewal/AmDialog";
 import type { PointOrderMutation } from "./OrderPointOperationDialog";
 
-export function SettlementButtons({ intent, disabled, open }: {
+export function SettlementButtons({ intent, disabled, open, reason }: {
   intent: OrderSettlementIntent | undefined; disabled: boolean;
   open: (intent: OrderSettlementIntent, button: HTMLButtonElement) => void;
+  /** Why 주문 결합 cannot be pressed (2026-12-13): shown on the button. */
+  reason?: string;
 }) {
-  return (
-    <>
-      <button type="button" className={amButtonClass({ size: "sm" })} disabled={disabled || intent?.action !== "combine"}
-        onClick={event => { if (intent) open(intent, event.currentTarget); }}>주문 결합 <Link2 aria-hidden="true" /></button>
-      <button type="button" className={amButtonClass({ size: "sm" })} disabled={disabled || intent?.action !== "release"}
-        onClick={event => { if (intent) open(intent, event.currentTarget); }}>결합 해제</button>
-    </>
-  );
+  // 결합 해제 shows only for a combined table; otherwise 주문 결합 says why it is off.
+  if (intent?.action === "release") return <button type="button" className={amButtonClass({ size: "sm" })} disabled={disabled}
+    onClick={event => open(intent, event.currentTarget)}>결합 해제</button>;
+  const off = disabled || intent?.action !== "combine";
+  return <button type="button" className={amButtonClass({ size: "sm" })} disabled={off} aria-disabled={off || undefined}
+    title={off ? reason ?? "결제 전 주문이 있는 테이블을 2곳 이상 골라 주세요." : undefined}
+    onClick={event => { if (intent) open(intent, event.currentTarget); }}>주문 결합 <Link2 aria-hidden="true" /></button>;
 }
 
 const titles = { combine: "주문 결합", release: "결합 해제", pay: "결합 결제하기" };

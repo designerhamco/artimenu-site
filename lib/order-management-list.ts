@@ -56,14 +56,16 @@ export function getOrderListGroups(orders: readonly OrderDashboardOrder[], {
   }));
 }
 
-export type OrderStageFilter = "all" | "before" | "cooking" | "ready" | "unpaid";
+/** accepted (2026-12-13): 조리 전 as its own button while 자동 접수 is off (접수 전 · 조리 전 · 조리 중 …). */
+export type OrderStageFilter = "all" | "before" | "accepted" | "cooking" | "ready" | "unpaid";
 
 /** Which stage button an open order belongs to (renewal C): 접수 전 · 조리 중 · 서빙 대기, and 미결제 on its own. */
 export function orderMatchesStage(order: { status: string; paymentStatus: string; acceptStage?: OrderAcceptStage }, stage: OrderStageFilter) {
   if (stage === "all") return true;
   if (stage === "unpaid") return order.paymentStatus === "unpaid" && order.status !== "cancelled";
   // With counter acceptance 접수 전 means waiting for 접수하기; accepted orders already belong to the kitchen.
-  if (order.acceptStage) return stage === "before" ? order.acceptStage === "waiting" : stage === "cooking" && order.acceptStage === "accepted";
+  if (order.acceptStage) return stage === "before" ? order.acceptStage === "waiting" : stage === "accepted" && order.acceptStage === "accepted";
+  if (stage === "accepted") return false;
   if (stage === "before") return order.status === "received" || order.status === "accepted";
   return order.status === stage;
 }

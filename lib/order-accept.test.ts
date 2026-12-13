@@ -27,11 +27,12 @@ test("자동 접수를 끄면 손님 주문만 접수 전이고 직원 주문은
   assert.equal(orderAcceptStage({ status: "received" }, true), undefined);
 });
 
-test("단계 버튼: 접수 전은 접수를 기다리는 주문, 접수한 주문은 조리 중 쪽", () => {
+test("단계 버튼: 접수 전은 접수를 기다리는 주문, 접수한 주문은 조리 전 버튼", () => {
   const order = (status: string, acceptStage?: "waiting" | "accepted") => ({ status, paymentStatus: "unpaid", acceptStage });
   assert.equal(orderMatchesStage(order("received", "waiting"), "before"), true);
   assert.equal(orderMatchesStage(order("accepted", "accepted"), "before"), false);
-  assert.equal(orderMatchesStage(order("accepted", "accepted"), "cooking"), true);
+  assert.equal(orderMatchesStage(order("accepted", "accepted"), "cooking"), false);
+  assert.equal(orderMatchesStage(order("accepted", "accepted"), "accepted"), true);
   assert.equal(orderMatchesStage(order("accepted"), "before"), true, "자동 접수 켜짐은 예전 그대로");
 });
 

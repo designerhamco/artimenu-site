@@ -340,7 +340,8 @@ export default function OrderDashboard({
             <AmOpsStageFilter label="주문 단계로 보기" value={allStage} onChange={value => setAllStage(value as OrderStageFilter)} items={[
               { value: "all", label: "전체", count: menuOrders.length },
               { value: "before", label: menuOrders.some(order => order.acceptStage) ? "접수 전" : "조리 전", count: allStageCount("before"), tone: "accent" },
-              { value: "cooking", label: "조리 중", count: allStageCount("cooking"), tone: "info" },
+              ...(menuOrders.some(order => order.acceptStage) ? [{ value: "accepted", label: "조리 전", count: allStageCount("accepted"), tone: "neutral" as const }] : []),
+        { value: "cooking", label: "조리 중", count: allStageCount("cooking"), tone: "info" },
               { value: "ready", label: "서빙 대기", count: allStageCount("ready"), tone: "success" },
               { value: "unpaid", label: "미결제", count: allStageCount("unpaid"), tone: "neutral" },
             ]} />

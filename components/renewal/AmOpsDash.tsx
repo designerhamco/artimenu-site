@@ -49,9 +49,7 @@ export function AmOpsTodoList({ items, empty }: { items: AmOpsTodo[]; empty: str
       </span>
       {item.action ? <Link href={item.action.href} className={`am-btn am-btn-sm${item.action.primary ? " am-ops-btn-accent" : ""}`}>{item.action.label}</Link> : null}
     </li>)}
-  </ul>
-    <p className="am-ops-todo-rest">다 처리하면 여기가 비어요</p>
-  </>;
+  </ul></>;
 }
 
 export function AmOpsRows({ label, kind, children }: { label: string; kind: "orders" | "calls"; children: ReactNode }) {

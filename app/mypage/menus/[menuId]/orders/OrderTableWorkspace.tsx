@@ -189,6 +189,21 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
       orderIds: members.map(order => order.id), total: members.reduce((sum, order) => sum + order.totalAmount, 0) };
   }
 
+  // Why 주문 결합 is off for the ticked tables (2026-12-13, user: "회색 버튼에 이유").
+  function combineBlockReason(ids: ReadonlySet<string>) {
+    if (!permissions.canManage || !settlementAction) return "주문 결합 권한이 없어요.";
+    if (ids.size < 2) return "합칠 테이블을 2곳 이상 골라 주세요.";
+    for (const id of ids) {
+      const label = tableLabel(id);
+      if (pointsById.get(id)?.kind === "kiosk") return `${label}: 키오스크 주문은 합칠 수 없어요.`;
+      if (settlementByTable.has(id)) return `${label}: 이미 다른 테이블과 결합돼 있어요.`;
+      const open = (groups.get(id) ?? []).flatMap(record => ordersById.get(record.id) ?? []);
+      if (!open.length) return `${label}: 합칠 주문이 없어요.`;
+      if (open.some(order => order.paymentStatus !== "unpaid")) return `${label}: 이미 결제한 주문이 있어서 합칠 수 없어요.`;
+    }
+    return undefined;
+  }
+
   function selectSingle(id: string) {
     setSelection(previous => previous?.kind === "single" && selectedPointIds.has(id) ? undefined : { kind: "single", id });
   }
@@ -258,6 +273,7 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
     const attributes = { "data-order-table-card": true, "data-checked": checked || undefined, "data-order-settlement": groupNumber || undefined,
       "data-order-empty": !representative && !group ? true : undefined, "data-order-dim": dim || undefined,
       "data-order-fresh": freshByTable.has(point.id) || undefined,
+      "data-order-open": detail && (detail.id === point.id || (detail.groupId && group?.id === detail.groupId)) || undefined,
       "data-order-new": representative ? (ordersById.get(representative.id)?.acceptStage ? ordersById.get(representative.id)?.acceptStage === "waiting" : !autoAccept && representative.orderStatus === "received") || undefined : undefined };
     const body = <>
                 <button type="button" className="site-order-table-card-select" disabled={disabled}
@@ -311,7 +327,9 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
       const key = `${column}:${row}`;
       if (!taken.has(key)) taken.set(key, point);
     }
-    return Array.from({ length: grid.rows * grid.columns }, (_, index) => {
+    // 빈 줄 (2026-12-13): rows below the last placed table are not drawn; cells keep the size they had in the full grid.
+    const usedRows = Math.max(1, ...[...taken.keys()].map(key => Number(key.split(":")[1]) + 1));
+    return Array.from({ length: usedRows * grid.columns }, (_, index) => {
       const column = index % grid.columns, row = Math.floor(index / grid.columns);
       const point = taken.get(`${column}:${row}`);
       return { key: point?.id ?? `empty-${column}-${row}`, point, style: { gridColumn: column + 1, gridRow: row + 1 } };
@@ -373,6 +391,7 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
         { value: "all", label: "전체", count: activeOrders.length },
         { value: "before", label: autoAccept ? "조리 전" : "접수 전", count: stageCount("before"), tone: "accent",
           hint: autoAccept ? "자동 접수가 켜져 있어서 손님 주문은 바로 조리 전으로 가요. 접수하기를 쓰려면 설정 › 주문 받는 방식에서 자동 접수를 꺼 주세요. 직접 받은 주문은 늘 바로 조리 전이에요." : undefined },
+        ...(!autoAccept ? [{ value: "accepted", label: "조리 전", count: stageCount("accepted"), tone: "neutral" as const }] : []),
         { value: "cooking", label: "조리 중", count: stageCount("cooking"), tone: "info" },
         { value: "ready", label: "서빙 대기", count: stageCount("ready"), tone: "success" },
         { value: "unpaid", label: "미결제", count: stageCount("unpaid"), tone: "neutral" },
@@ -400,6 +419,8 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
       <span className="am-ops-selbar-count" role="status">{selectedPointIds.size}곳 선택</span>
       <button type="button" className="am-ops-selbar-link" disabled={!availableIds.length || allChecked}
         onClick={() => setSelection({ kind: "checked", ids: new Set(availableIds) })}>전체 선택</button>
+      {selectedPointIds.size > 1 && !settlementIntent(selectedPointIds) && combineBlockReason(selectedPointIds)
+        ? <span className="am-ops-selbar-why">결합 불가 · {combineBlockReason(selectedPointIds)}</span> : null}
       <span className="am-ops-spacer" aria-hidden="true" />
       {selectedWaiting.length > 0 && <form action={transitionAction}>
         <input type="hidden" name="menuSiteId" value={menuSiteId} />
@@ -420,7 +441,7 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
           const point = pointsById.get(cancelOrder.tableId);
           if (point) openOperation(refundOrder ? "refund" : "cancel", cancelOrder, point, event.currentTarget);
         }}>{refundOrder ? "환불 후 취소" : "주문 취소"}</button> : null}
-      <SettlementButtons disabled={pending} intent={settlementIntent(selectedPointIds)} open={openSettlement} />
+      <SettlementButtons disabled={pending} intent={settlementIntent(selectedPointIds)} open={openSettlement} reason={combineBlockReason(selectedPointIds)} />
       <button type="button" className="am-ops-iconbtn" aria-label="선택 해제" onClick={() => setSelection(undefined)}><X aria-hidden="true" /></button>
     </div>
   );
@@ -444,7 +465,7 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
           // below 160×140 (자세히) or 120×88 (간단히), so a narrow screen scrolls inside the board instead of shrinking.
           <div className="am-ops-floor" data-order-density={density}>
             <div className="am-ops-ogrid" role="group" aria-label={`${room.name} 배치도`} data-mobile-cards="true"
-              style={{ "--og-cols": roomGrid.columns, "--og-rows": roomGrid.rows } as CSSProperties}
+              style={{ "--og-cols": roomGrid.columns, "--og-rows": roomGrid.rows } as CSSProperties} data-trimmed=""
               onClick={event => {
                 if (event.target === event.currentTarget) setSelection(previous => previous?.kind === "single" ? undefined : previous);
               }}>
@@ -507,9 +528,10 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
     <section className="am-ops-page" aria-label="주문 테이블·리스트 보기">
       <ActionFeedbackToast message={feedback?.message} tone="success" eventKey={feedback} />
       {titleTools}
+      {/* 단계 버튼은 서랍 위로 (2026-12-13): the drawer starts level with the room box, not with the stage row. */}
+      {stages}
       <div className="am-ops-orderbody" data-drawer={Boolean(drawer) || undefined} data-fill={view === "map" && Boolean(roomGrid) || undefined}>
         <div className="am-ops-gwrap">
-          {stages}
           {freshByTable.size > 0 ? <div className="am-ops-freshbar" role="status">
             <span className="am-ops-freshbar-title"><i aria-hidden="true" />새 주문이 들어온 테이블</span>
             {[...freshByTable].map(([tableId, list]) => {

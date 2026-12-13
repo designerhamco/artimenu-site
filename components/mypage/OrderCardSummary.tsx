@@ -99,6 +99,9 @@ export function OrderGridTile({ pointLabel, order, records, items, now, accept, 
   const late = Boolean(elapsed && order.processing && order.createdAt && isLateOrder(order.createdAt, now));
   const state = orderTileState(order.orderStatus, Boolean(order.unpaid), accept);
   const total = records.reduce((sum, record) => sum + (record.totalAmount ?? 0), 0);
+  // 일부 결제 (2026-12-13): some of the table's orders are paid and some are not → say so and show what is left.
+  const unpaidTotal = records.filter(record => record.unpaid).reduce((sum, record) => sum + (record.totalAmount ?? 0), 0);
+  const partlyPaid = records.some(record => record.unpaid) && records.some(record => !record.unpaid);
   return <div className="am-ops-gt">
     <span className="am-ops-gt-hd">
       <b><AmImportantStar mark={important} />{pointLabel}</b>
@@ -106,9 +109,9 @@ export function OrderGridTile({ pointLabel, order, records, items, now, accept, 
         ? <span className="am-ops-gt-late" title={`${LATE_ORDER_MINUTES}분이 지났어요`}>{elapsed} · 늦음</span>
         : <span className="am-ops-gt-el">{elapsed}</span> : null}
     </span>
-    <span className="am-ops-gt-st" data-tone={state.tone}><i aria-hidden="true" />{state.label}</span>
+    <span className="am-ops-gt-st" data-tone={state.tone}><i aria-hidden="true" />{state.label}{partlyPaid ? " · 일부 결제" : ""}</span>
     {fresh ? <span className="am-ops-gt-fresh">+ 새 주문 #{fresh.orderNumber}{freshCount > 1 ? ` 외 ${freshCount - 1}` : ""} · {(() => { const e = formatElapsedMinutes(fresh.createdAt, now); return !e || e === "0분" ? "방금" : `${e} 전`; })()}</span> : null}
     {!compact && items ? <span className="am-ops-gt-it">{items.split(" · ").map((item, index) => <span key={index}>{item}</span>)}</span> : null}
-    {!compact && total > 0 ? <span className="am-ops-gt-am">{formatAmount(total)}</span> : null}
+    {!compact && total > 0 ? <span className="am-ops-gt-am" title={partlyPaid ? `전체 ${formatAmount(total)} 중 결제 남은 금액` : undefined}>{partlyPaid ? <small>남은</small> : null}{formatAmount(partlyPaid ? unpaidTotal : total)}</span> : null}
   </div>;
 }
