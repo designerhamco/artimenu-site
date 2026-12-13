@@ -857,3 +857,10 @@
 /* 호출 설정 has no 지금 적용 중 column, so its cards stop where the 주문 설정 cards stop instead of running across the screen
    (2026-12-14, user: "자기 혼자 가로 너비가 엄청나게 넓어졌어"). */
 @media (min-width: 1280px) { .am.am-ops-shell .am-ops-callset { max-width: calc(100% - 336px); } }
+
+/* 테이블 배치 › chosen table › QR row (2026-12-14, the QR page moved here): 주소 복사 · QR 받기 · 주소 바꾸기 at one height. */
+.am.am-ops-shell .am-ops-tqr-acts { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+.am.am-ops-shell .am-ops-tqr-acts .am-ops-ibtn { width: 32px; height: 32px; min-height: 32px; }
+.am.am-ops-shell .am-ops-tqr-acts .am-ops-ibtn svg { width: 16px; height: 16px; }
+.am.am-ops-shell .am-ops-tqr-acts .am-ops-sbtn svg { width: 14px; height: 14px; }
+.am.am-ops-shell .am-ops-tqr-acts small { font-size: 12px; color: var(--ds-ink-3); }

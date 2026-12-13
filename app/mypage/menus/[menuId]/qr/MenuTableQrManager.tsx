@@ -117,7 +117,7 @@ export default function MenuTableQrManager({
     <AmOpsTitlebarTools>
       <span className="am-ops-titlebar-meta">테이블 {all.length.toLocaleString("ko-KR")}개{off ? ` · 꺼짐 ${off}` : ""}</span>
       <span className="am-ops-spacer" aria-hidden="true" />
-      {canConnectDevices ? <Link href={tablesHref} className="am-ops-qr-link">테이블·키오스크 관리</Link> : null}
+      {canConnectDevices ? <Link href={tablesHref} className="am-ops-qr-link">테이블 배치</Link> : null}
       {/* The shared QR dialog (rooms, search, ZIP of every table QR) in the store-operations look. */}
       {all.length ? <MenuQrDownloadModal menuSiteId={menuSiteId} menuName={menuName} surface="ops" manageLink={false} triggerLabel="QR 모두 받기" triggerClassName="am-btn am-btn-primary" /> : null}
     </AmOpsTitlebarTools>

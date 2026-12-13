@@ -30,7 +30,7 @@ export function OrderPointConnectionControl({ point, state, onConnect }: { point
   return <div className="am-ops-prow">
     <InfoTooltip label={`${point.label} 기기 연결 안내`}>
       {mobileOnly ? <p>모바일·QR 주문·호출만 사용 중이므로 매장 기기 연결이 필요하지 않습니다. 태블릿도 사용하려면 주문·호출의 태블릿 스위치를 켜서 기기를 연결해 주세요.</p>
-        : !available ? <p>연결 정보를 불러오지 못했습니다. 테이블·키오스크 관리에서 연결 상태를 다시 확인해 주세요.</p>
+        : !available ? <p>연결 정보를 불러오지 못했습니다. 테이블 배치에서 연결 상태를 다시 확인해 주세요.</p>
         : connected ? <div><p>{"연결된 매장 기기의 주문·호출 사용 여부는 각 스위치에서 설정할 수 있습니다."}</p><ul>{devices.map((item, index) => <li key={index}>{item.device ? formatTerminalDevice(item.device) : "기기 정보가 없는 이전 연결입니다."}</li>)}</ul></div>
           : <p>{kiosk ? "키오스크의 주문·호출을 켜려면 먼저 사용할 기기를 연결해 주세요. 손님마다 다시 연결할 필요는 없습니다." : "고객 휴대폰의 모바일·QR 주문·호출에는 매장 기기 연결이 필요하지 않습니다. 태블릿도 사용하려면 주문·호출의 태블릿 스위치를 켜서 기기를 연결해 주세요."}</p>}
     </InfoTooltip>

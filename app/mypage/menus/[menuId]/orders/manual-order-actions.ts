@@ -114,6 +114,6 @@ async function receptionBlockedMessage(supabase: Awaited<ReturnType<typeof requi
   const settings = site?.settings as { table_order?: { orderEnabled?: unknown } } | null | undefined;
   if (site && settings?.table_order?.orderEnabled !== true) return "주문 받기가 꺼져 있어요. 위쪽 막대의 '주문 받기'를 켜면 주문을 넣을 수 있어요.";
   if (site && site.status !== "published") return "메뉴판이 공개 중이 아니에요. 메뉴판을 공개하면 주문을 넣을 수 있어요.";
-  if (point && point.status !== "active") return "이 테이블이 꺼져 있어요. 테이블·키오스크에서 켜면 주문을 넣을 수 있어요.";
+  if (point && point.status !== "active") return "이 테이블이 꺼져 있어요. 테이블 배치에서 켜면 주문을 넣을 수 있어요.";
   return "지금은 이 테이블에 주문을 넣을 수 없어요. 주문 받기와 메뉴판 공개 상태를 확인해 주세요.";
 }

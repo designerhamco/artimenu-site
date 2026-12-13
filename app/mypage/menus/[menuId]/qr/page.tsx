@@ -28,6 +28,8 @@ export default async function MenuQrManagementPage({ params }: { params: Promise
   });
   const selectedSite = operationsContext.sites.find((site) => site.menuSiteId === menuId) ?? null;
   if (!selectedSite || !selectedSite.canManageQr) redirect("/mypage/operations");
+  // QR moved into 테이블 배치 (2026-12-14, OpsNav N4); this page stays only for people who may hand out QRs but not edit tables.
+  if (selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage")) redirect(`/mypage/menus/${menuId}/tables`);
   let data = null;
   try {
     data = await getMenuQrManagementPageData(menuId);

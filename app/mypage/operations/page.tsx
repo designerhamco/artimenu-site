@@ -43,12 +43,12 @@ type SearchParams = Promise<{
 }>;
 
 const OPERATION_FEATURE_LABELS = {
-  orders: "주문관리",
-  calls: "호출관리",
-  tables: "테이블·키오스크 관리",
-  kiosks: "테이블·키오스크 관리",
-  sales: "매출 관리",
-  pickup: "대기번호",
+  orders: "카운터",
+  calls: "호출",
+  tables: "테이블 배치",
+  kiosks: "테이블 배치",
+  sales: "매출",
+  pickup: "픽업 번호",
 } as const;
 
 const CALL_STATUS_LABELS: Record<string, string> = {
@@ -216,7 +216,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
             : canManageTables ? "사용 중인 테이블·키오스크가 없어요. 등록하거나 보관 목록에서 복원해 주세요"
               : "사장님 또는 테이블 관리 권한이 있는 직원이 등록할 수 있어요",
       action: !selectedSite.tableSetupAvailable ? selectedSite.canConfigure ? { href: "/pricing", label: "이용권 보기" } : undefined
-        : canManageTables ? { href: `${menuBase}/tables`, label: "테이블·키오스크 관리" } : undefined },
+        : canManageTables ? { href: `${menuBase}/tables`, label: "테이블 배치" } : undefined },
     { label: "주문·호출 켜기", state: "todo", detail: tablesDone ? "위쪽 주문 받기 · 호출 받기 스위치나 설정에서 켤 수 있어요" : "테이블을 등록하면 켤 수 있어요",
       action: tablesDone && selectedSite.canConfigure ? { href: `${menuBase}/orders/settings`, label: "주문 설정" } : undefined },
   ];
@@ -229,7 +229,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   const showSetup = storeOperationsTemplate && firstOpen !== -1;
   const lockedFeatures = [
     !access.orders && { key: "kitchen", icon: <ChefHat />, label: "주방 화면", copy: "주문이 들어오면 조리 순서대로 보여요" },
-    !access.pickup && { key: "pickup", icon: <Ticket />, label: "대기번호", copy: "포장 손님 번호를 화면에 띄워요" },
+    !access.pickup && { key: "pickup", icon: <Ticket />, label: "픽업 번호", copy: "포장 손님 번호를 화면에 띄워요" },
     !access.sales && { key: "sales", icon: <BarChart3 />, label: "매출", copy: "날짜·메뉴별 매출을 모아 봐요" },
   ].filter(Boolean) as Array<{ key: string; icon: ReactNode; label: string; copy: string }>;
 
@@ -255,7 +255,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   if (unconnected.length) todos.push({ key: "devices", tone: "accent", title: `기기 연결 안 된 곳 ${unconnected.length}곳`,
     detail: `${labels(unconnected.map(point => ({ tableLabel: point.label })))} · 태블릿으로 주문·호출이 들어오지 않아요`,
     action: { href: `${menuBase}/tables`, label: "기기 연결하러" } });
-  if (activePickup.length) todos.push({ key: "pickup", tone: "neutral", title: `대기번호 ${activePickup.length}건`, action: { href: `${menuBase}/pickup`, label: "대기번호 보기" } });
+  if (activePickup.length) todos.push({ key: "pickup", tone: "neutral", title: `픽업 번호 ${activePickup.length}건`, action: { href: `${menuBase}/pickup`, label: "픽업 번호 보기" } });
   const showTodo = Boolean(orderData || callData || pickupData);
 
   const can = (permission: Parameters<typeof selectedSite.permissions.includes>[0]) => selectedSite.permissions.includes(permission);
@@ -263,7 +263,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
     can("menu.edit") && { key: "soldout", label: "메뉴 품절 처리", href: `${menuBase}/edit?tab=menu`, icon: <Package /> },
     can("menu.edit") && { key: "edit", label: "메뉴판 편집", href: `${menuBase}/edit`, icon: <Pencil /> },
     access.orders && { key: "kitchen", label: "주방 화면", href: `${menuBase}/kitchen`, icon: <ChefHat />, newWindow: true },
-    selectedSite.canManageQr && { key: "qr", label: "테이블 QR 인쇄", href: `${menuBase}/qr`, icon: <QrCode /> },
+    selectedSite.canManageQr && { key: "qr", label: "테이블 QR 인쇄", href: `${menuBase}/${selectedSite.tableSetupAvailable && can("table.manage") ? "tables" : "qr"}`, icon: <QrCode /> },
     access.pickup && { key: "board", label: "고객 대기판", href: `/pickup/${encodeURIComponent(selectedSite.slug)}`, icon: <Monitor />, newWindow: true },
     access.sales && { key: "sales", label: "매출", href: `${menuBase}/sales`, icon: <BarChart3 /> },
     access.calls && can("call.manage") && { key: "call-items", label: "호출 항목", href: `${menuBase}/calls/settings#call-items`, icon: <BellRing /> },
@@ -281,7 +281,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
       reception={reception} liveStatus={orderData || callData || pickupData ? <OperationsDashboardRefresh live /> : null}>
       <div className="am am-ops-dash">
         {permissionNotice ? <PermissionNotice message={permissionNotice} /> : null}
-        <SectionHeader titleHidden title="운영 대시보드"/>
+        <SectionHeader titleHidden title="요약"/>
         {showSetup ? <AmOpsSetup steps={setupSteps} note={!published ? "메뉴판을 공개하면 주문·호출을 켤 수 있어요." : !tablesDone ? "테이블을 등록하면 주문·호출을 켤 수 있어요." : "주문이나 호출을 켜면 손님이 바로 쓸 수 있어요."} /> : null}
 
         <section className="am-ops-dk-row" aria-label="오늘 숫자">

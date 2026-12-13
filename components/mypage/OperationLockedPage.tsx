@@ -9,15 +9,15 @@ import { getStoreOperationsContext } from "@/lib/server/store-operations-context
 export type LockedFeature = "orders" | "calls" | "kitchen" | "pickup" | "sales";
 
 const FEATURES: Record<LockedFeature, { label: string; permission: MenuSitePermission; notice: string }> = {
-  orders: { label: "주문 관리", permission: "order.read", notice: "orders" },
-  calls: { label: "호출 관리", permission: "call.manage", notice: "calls" },
-  kitchen: { label: "주방 화면", permission: "order.read", notice: "orders" },
-  pickup: { label: "대기번호", permission: "pickup.manage", notice: "pickup" },
-  sales: { label: "매출 관리", permission: "sales.read", notice: "sales" },
+  orders: { label: "카운터", permission: "order.read", notice: "orders" },
+  calls: { label: "호출", permission: "call.manage", notice: "calls" },
+  kitchen: { label: "주방", permission: "order.read", notice: "orders" },
+  pickup: { label: "픽업 번호", permission: "pickup.manage", notice: "pickup" },
+  sales: { label: "매출", permission: "sales.read", notice: "sales" },
 };
 
 const TIER_LOCK_SUBJECTS: Record<LockedFeature, string> = {
-  orders: "주문은", calls: "호출은", kitchen: "주방 화면은", pickup: "대기번호는", sales: "매출은",
+  orders: "주문은", calls: "호출은", kitchen: "주방은", pickup: "픽업 번호는", sales: "매출은",
 };
 
 /**
@@ -81,7 +81,7 @@ export default async function OperationLockedPage({ menuId, feature }: { menuId:
   } else {
     reason = `사장님이 ${switchName}을 켜면 ${feature === "sales" ? "볼" : "쓸"} 수 있어요.`;
   }
-  actions.push({ href: dashboard, label: "운영 대시보드로" });
+  actions.push({ href: dashboard, label: "요약으로" });
 
   return <StoreOperationsShell sites={context.sites} selectedSite={site} activeSection={feature}>
     <AmOpsLockPage title={`${label}${label.endsWith("면") ? "은" : "는"} 아직 쓸 수 없어요`} actions={actions}>{reason}</AmOpsLockPage>

@@ -136,8 +136,10 @@ export async function getStoreOperationsContext(
     }
   }
 
+  // 주문 · 호출 받는 메뉴판(베이직 · 다이닝) first, Display (픽업 번호만) after (2026-12-14, OpsNav), so the default is one that takes orders.
+  const ordered = [...sites.filter(site => isStoreOperationsTemplate(site.templateKey)), ...sites.filter(site => !isStoreOperationsTemplate(site.templateKey))];
   return {
-    sites,
-    selectedSite: sites.find((site) => site.menuSiteId === requestedMenuSiteId) ?? sites[0] ?? null,
+    sites: ordered,
+    selectedSite: ordered.find((site) => site.menuSiteId === requestedMenuSiteId) ?? ordered[0] ?? null,
   };
 }
