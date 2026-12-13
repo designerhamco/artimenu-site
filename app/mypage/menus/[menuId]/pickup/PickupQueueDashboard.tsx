@@ -111,7 +111,7 @@ export default function PickupQueueDashboard({
       <div className="am-ops-pcols" data-cols={pickupOrders ? 3 : 2}>
         {pickupOrders ? (
           <section className="am-ops-pcol" aria-label={`만드는 중 ${cooking.length}건`}>
-            <h3 className="am-ops-pcol-h type-item-title"><i style={{ background: "#2D4A7A" }} />만드는 중 <small>{cooking.length}</small></h3>
+            <h3 className="am-ops-pcol-h"><i style={{ background: "#2D4A7A" }} />만드는 중 <small>{cooking.length}</small></h3>
             {cooking.map((order) => {
               const stage = order.status === "received" && autoAccept ? "조리 전" : COOKING_LABELS[order.status] ?? "조리 중";
               const minutes = now === null ? null : pickupWaitMinutes(order.createdAt, now);
@@ -128,12 +128,12 @@ export default function PickupQueueDashboard({
           </section>
         ) : null}
         <section className="am-ops-pcol" aria-label={`${pickupOrders ? "준비됐어요 · 손님 부르기" : "준비 중"} ${waiting.length}건`}>
-          <h3 className="am-ops-pcol-h type-item-title"><i style={{ background: "#0A8A4A" }} />{pickupOrders ? "준비됐어요 · 손님 부르기" : "준비 중"} <small>{waiting.length}</small></h3>
+          <h3 className="am-ops-pcol-h"><i style={{ background: "#0A8A4A" }} />{pickupOrders ? "준비됐어요 · 손님 부르기" : "준비 중"} <small>{waiting.length}</small></h3>
           {waiting.map((entry) => <QueueEntryRow key={entry.id} entry={entry} {...rowProps} />)}
           {waiting.length === 0 ? <p className="am-ops-pcol-empty">{pickupOrders ? "조리 완료한 주문이 여기에 와요" : "준비 중인 번호가 없어요"}</p> : null}
         </section>
         <section className="am-ops-pcol" aria-label={`픽업 요청함 ${ready.length}건`}>
-          <h3 className="am-ops-pcol-h type-item-title"><i style={{ background: "#FF4600" }} />픽업 요청함 <small>{ready.length} · 대기판에 크게 떠 있어요</small></h3>
+          <h3 className="am-ops-pcol-h"><i style={{ background: "#FF4600" }} />픽업 요청함 <small>{ready.length} · 대기판에 크게 떠 있어요</small></h3>
           {ready.map((entry) => <QueueEntryRow key={entry.id} entry={entry} {...rowProps} />)}
           {ready.length === 0 ? <p className="am-ops-pcol-empty">부른 번호가 없어요</p> : null}
         </section>
@@ -209,7 +209,7 @@ function ManualRegister({ menuSiteId, pickupOrders }: { menuSiteId: string; pick
       {open ? (
         <form id="pickupManualRegister" action={action} className="am-ops-preg" aria-label="번호 직접 등록">
           <div className="am-ops-preg-head">
-            <h5 className="type-item-title">번호 직접 등록</h5>
+            <h5>번호 직접 등록</h5>
             <button type="button" aria-label="닫기" onClick={() => setOpen(false)}><X aria-hidden="true" /></button>
           </div>
           <p>아티메뉴 밖에서 받은 주문(포스 · 배달앱 · 전화)을 대기판에 띄울 때 써요. 1부터 9999까지, 오늘 이미 쓴 번호는 다시 쓸 수 없어요.</p>

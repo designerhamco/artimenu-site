@@ -4,7 +4,7 @@ import { useId, type ReactNode } from "react";
 
 import { amButtonClass } from "@/components/renewal";
 import { AmOpsBar, AmOpsSpacer } from "@/components/renewal/AmOpsWork";
-import { Checkbox } from "@/app/components/ui/checkbox";
+import { FilterCheck } from "./KitchenMenuFilter";
 import { Popover, PopoverContent, PopoverTrigger } from "@/app/components/ui/popover";
 import { FilterFill, Search } from "@/app/components/ui/site-icon";
 import { KITCHEN_STAGES, KITCHEN_STAGE_LABELS, type KitchenStage } from "@/lib/kitchen-order";
@@ -33,16 +33,15 @@ export function KitchenStageFilter({ selected, onChange, iconOnly }: {
       </PopoverTrigger>
       <PopoverContent className={filterStyles.popup} side="bottom" align="end"
         collisionPadding={12} aria-labelledby={headingId}>
-        <div id={headingId} className={`${filterStyles.title} type-label`}><FilterFill size={16} /> 상태 필터</div>
-        <label className={`${filterStyles.option} type-label`}>
-          <Checkbox shape="circle" checked={allChecked || (active.length > 0 ? "indeterminate" : false)}
-            onCheckedChange={() => onChange(allChecked ? [] : null)} />
+        <div id={headingId} className={filterStyles.title}><FilterFill size={16} /> 상태 필터</div>
+        <label className={filterStyles.option} data-strong="">
+          <FilterCheck checked={allChecked} indeterminate={active.length > 0} onChange={() => onChange(allChecked ? [] : null)} />
           <span>전체</span>
         </label>
         <div className={filterStyles.categoryItems}>
           {KITCHEN_STAGES.map(stage => (
-            <label key={stage} className={`${filterStyles.option} type-body-sm`}>
-              <Checkbox shape="circle" checked={active.includes(stage)} onCheckedChange={checked => {
+            <label key={stage} className={filterStyles.option}>
+              <FilterCheck checked={active.includes(stage)} onChange={checked => {
                 const next = checked ? [...active, stage] : active.filter(value => value !== stage);
                 onChange(next.length === KITCHEN_STAGES.length ? null : next);
               }} />
