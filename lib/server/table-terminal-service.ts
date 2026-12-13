@@ -124,22 +124,3 @@ export async function unregisterTableTerminal(menuSiteIdValue: string, tableIdVa
   if (error) throw new TableTerminalConnectionError("테이블 연결을 해제하지 못했습니다. 잠시 후 다시 시도해 주세요.");
   if (!data) throw new TableTerminalConnectionError("현재 태블릿은 이 테이블에 연결되어 있지 않습니다. 새로고침해 주세요.");
 }
-
-/**
- * 연결 안 된 공용 태블릿·키오스크 (2026-12-13, user: "주문받기를 키면 … 각 기기를 테이블별로 연결하셔야 된다"): active
- * tables/kiosks whose 태블릿 (terminal) order or call is on but that have no connected device right now. Those
- * places cannot receive anything from a shared device until someone connects one on site.
- */
-export async function listUnconnectedTerminalPoints(menuSiteIdValue: string, feature: "orders" | "calls") {
-  const menuSiteId = normalizeMenuTableId(menuSiteIdValue);
-  const db = await requireTerminalManagement(menuSiteId, false);
-  const column = feature === "orders" ? "terminal_order_enabled" : "terminal_call_enabled";
-  const [points, sessions] = await Promise.all([
-    db.from("menu_tables").select("id,label").eq("menu_site_id", menuSiteId).eq("status", "active").eq(column, true).limit(500),
-    db.from("table_visit_sessions").select("menu_table_id").eq("menu_site_id", menuSiteId).eq("access_channel", "terminal")
-      .is("revoked_at", null).gt("expires_at", new Date().toISOString()).limit(1000),
-  ]);
-  if (points.error || sessions.error) throw new TableTerminalConnectionError("기기 연결 상태를 확인하지 못했습니다.");
-  const connected = new Set((sessions.data ?? []).map(row => row.menu_table_id as string));
-  return (points.data ?? []).filter(row => !connected.has(row.id as string)).map(row => ({ id: row.id as string, label: String(row.label) }));
-}
