@@ -105,7 +105,7 @@ export function AllMenuOperationsDashboardContent({ sites, orders, calls, overvi
   for (const call of pendingCalls) { const id = calls.sources[call.id]?.menuSiteId, entry = id ? counts[id] : null; if (entry && typeof entry.calls === "number") entry.calls += 1; }
   const failedOverviews = overviews.filter(item => item.failed);
   return <div className="am am-ops-dash">
-      <SectionHeader titleHidden title="운영 대시보드"/>
+      <SectionHeader titleHidden title="요약"/>
       <LoadNotice failures={[...new Set([...orders.failures, ...calls.failures])]}/>
       {failedOverviews.length ? <AmNotice tone="error" role="alert">{failedOverviews.map(item => item.site.name || "이름 없는 메뉴판").join(", ")}의 운영 상태 일부를 불러오지 못했어요. 확인할 수 있는 정보만 보여 드려요. 새로고침해 주세요.</AmNotice> : null}
       <AllMenuStatusOverview overviews={overviews} counts={counts} activity={{

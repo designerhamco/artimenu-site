@@ -18,7 +18,7 @@ import { createStoredZip } from "@/lib/qr-zip";
 
 const ALL = "all";
 const NO_ROOM = "none";
-const OFF_REASON = "꺼진 테이블은 테이블·키오스크에서 켠 뒤 받을 수 있어요.";
+const OFF_REASON = "꺼진 테이블은 테이블 배치에서 켠 뒤 받을 수 있어요.";
 
 /*
  * QR 관리 dialog (2026-12-07, QrDialog canvas; supersedes the 대표 QR + 테이블 list of earlier the same day). Table QRs
@@ -242,7 +242,7 @@ function QrDialogContent({ data, room, onRoom, query, onQuery, onNavigate }: {
     {scopeTables.length === 0 ? (
       <div className="am-qrd-none">
         <b>{scopeName}에는 아직 테이블이 없어요</b>
-        <Link href={tablesHref} className="am-qrd-link" onClick={onNavigate}>테이블·키오스크에서 등록하기</Link>
+        <Link href={tablesHref} className="am-qrd-link" onClick={onNavigate}>테이블 배치에서 등록하기</Link>
       </div>
     ) : found.length === 0 ? (
       <div className="am-qrd-none">

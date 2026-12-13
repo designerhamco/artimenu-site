@@ -12,6 +12,7 @@ import { loadMenuFloorPlan } from "@/lib/server/menu-floor-plan-service";
 import { retainRegisteredFloorPoints } from "@/lib/menu-floor-plan";
 import { archiveFloorPointsAction, removeFloorRoomAction, saveFloorPlanAction } from "@/app/mypage/menus/[menuId]/tables/floor-plan-actions";
 import MenuTableManager from "@/app/mypage/menus/[menuId]/tables/MenuTableManager";
+import { getConfiguredPublicMenuOrigin } from "@/lib/menu-url";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import type { OrderPointKind } from "@/lib/order-point-policy";
 
@@ -57,7 +58,9 @@ export default async function OrderPointManagementPage({ params, kind = "table" 
         {data ? (
           <MenuTableManager key={menuId} menuSiteId={data.menuSite.id} tables={data.tables.map(({ id, label, status, kind, policy, policyAvailable }) => ({ id, label, status, kind, policy, policyAvailable }))}
             orderEnabled={data.orderEnabled} archivePointsAction={archiveFloorPointsAction.bind(null, menuId)}
-            removeFloorRoomAction={removeFloorRoomAction.bind(null,menuId)} saveFloorPlanAction={saveFloorPlanAction.bind(null, menuId)} floorPlan={floorPlan ?? undefined} archivedTables={data.archivedTables} pointSettingsAvailable={data.pointSettingsAvailable} canDelete={selectedSite.isOwner} canConfigure={selectedSite.isOwner} published={data.menuSite.status === "published"} deviceSetup={deviceState} connectionState={connectionState} />
+            removeFloorRoomAction={removeFloorRoomAction.bind(null,menuId)} saveFloorPlanAction={saveFloorPlanAction.bind(null, menuId)} floorPlan={floorPlan ?? undefined} archivedTables={data.archivedTables} pointSettingsAvailable={data.pointSettingsAvailable} canDelete={selectedSite.isOwner} canConfigure={selectedSite.isOwner} published={data.menuSite.status === "published"} deviceSetup={deviceState} connectionState={connectionState}
+            qr={selectedSite.canManageQr ? { menuSlug: data.menuSite.slug, menuName: data.menuSite.name, publicBaseUrl: getConfiguredPublicMenuOrigin(), published: data.menuSite.status === "published",
+              tables: Object.fromEntries(data.tables.filter(table => (table.kind ?? "table") !== "kiosk").map(table => [table.id, { qrPath: table.qrPath, tokenRotatedAt: table.tokenRotatedAt, status: table.status }])) } : undefined} />
         ) : (
           <div className="site-stack-content">
         <SectionHeader titleHidden title={`${noun} 관리`}/>

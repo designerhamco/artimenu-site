@@ -12,7 +12,7 @@ export type AmOpsNavItem = {
   key: string;
   label: string;
   icon?: ReactNode;
-  group?: "live" | "manage";
+  group?: "home" | "live" | "manage";
   href: string | null;
   active?: boolean;
   /** Unavailable: shown faint with a lock; `reason` is read out and shown on hover. */

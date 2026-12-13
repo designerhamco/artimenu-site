@@ -70,7 +70,7 @@ export default async function PickupQueuePage({ params }: { params: Promise<{ me
   return (
     <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="pickup">
       <div className="am-ops-page">
-        <SectionHeader titleHidden title="대기번호"/>
+        <SectionHeader titleHidden title="픽업 번호"/>
         {manualNotice}
         {/* 서빙 매장 (2026-12-13, user: "설정 › 음식 전달 방식을 … 안내"): orders do not flow in by themselves here. */}
         {!manualTier && !data.pickupOrders ? <p className="am-ops-lockband" role="status">
