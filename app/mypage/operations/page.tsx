@@ -188,7 +188,8 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   // 자동 접수 on (the default): nothing waits at the counter, so these orders are called 조리 전, not 접수 전.
   const autoAccept = orderData?.autoAccept !== false;
   const waitingOrders = ordersIn(["received", "accepted"]).filter(order => order.acceptStage ? order.acceptStage === "waiting" : order.status === "received");
-  const cookingOrders = byOldest(openOrders.filter(order => order.status === "cooking" || (order.acceptStage ? order.acceptStage === "accepted" : order.status === "accepted")));
+  const acceptedOrders = byOldest(openOrders.filter(order => order.acceptStage === "accepted"));
+  const cookingOrders = byOldest(openOrders.filter(order => order.status === "cooking" || (!order.acceptStage && order.status === "accepted")));
   const readyOrders = ordersIn(["ready"]);
   const lateOrders = ordersIn(["received", "accepted", "cooking"]).filter(order => minutesSince(order.createdAt) >= LATE_ORDER_MINUTES);
   const unpaidOrders = orderData?.orders.filter(order => order.status !== "cancelled" && order.paymentStatus === "unpaid") ?? [];
@@ -243,7 +244,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
     detail: `${labels(waitingOrders)} · 가장 오래된 것 ${minutesSince(waitingOrders[0].createdAt)}분`,
     action: autoAccept ? { href: `${menuBase}/kitchen`, label: "주방 보기", primary: true } : { href: `${menuBase}/orders`, label: "접수하러", primary: true } });
   if (lateOrders.length) todos.push({ key: "late", tone: "danger", title: `늦은 주문 ${lateOrders.length}건`, late: `${minutesSince(lateOrders[0].createdAt)}분 · 늦음`,
-    detail: [lateOrders[0].tableLabel, firstItem(lateOrders[0]), STAGE_LABELS[lateOrders[0].status]].filter(Boolean).join(" · "), action: { href: `${menuBase}/kitchen`, label: "주방 보기" } });
+    detail: [lateOrders[0].tableLabel, firstItem(lateOrders[0]), orderLabel(lateOrders[0], autoAccept)].filter(Boolean).join(" · "), action: { href: `${menuBase}/kitchen`, label: "주방 보기" } });
   if (pendingCalls.length) todos.push({ key: "calls", tone: "accent", title: `호출 ${pendingCalls.length}건`,
     detail: byOldest(pendingCalls).slice(0, 2).map(call => `${call.tableLabel} ${call.requestLabel}`).join(" · "), action: { href: `${menuBase}/calls`, label: "호출 보기" } });
   if (servedUnpaid.length) todos.push({ key: "unpaid", tone: "neutral", title: `서빙 끝 · 결제 남음 ${servedUnpaid.length}건`,
@@ -286,7 +287,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
         <section className="am-ops-dk-row" aria-label="오늘 숫자">
           <AmOpsDashKpi label="처리할 주문" dot={orderData && openOrders.length ? "var(--ds-accent)" : undefined} off={!orderData} hot={waitingOrders.length > 0}
             value={orderData ? openOrders.length.toLocaleString("ko-KR") : "—"} unit={orderData ? "건" : undefined}
-            sub={orderData ? `${autoAccept ? "조리 전" : "접수 전"} ${waitingOrders.length} · 조리 중 ${cookingOrders.length} · 서빙 대기 ${readyOrders.length}` : access.orders ? "주문 정보를 불러오지 못했어요" : "주문을 켜면 보여요"}
+            sub={orderData ? `${autoAccept ? "조리 전" : `접수 전 ${waitingOrders.length} · 조리 전`} ${autoAccept ? waitingOrders.length : acceptedOrders.length} · 조리 중 ${cookingOrders.length} · 서빙 대기 ${readyOrders.length}` : access.orders ? "주문 정보를 불러오지 못했어요" : "주문을 켜면 보여요"}
             href={access.orders ? `${menuBase}/orders` : null} />
           <AmOpsDashKpi label="기다리는 호출" dot={callData && pendingCalls.length ? "var(--ds-accent)" : undefined} off={!callData}
             value={callData ? pendingCalls.length.toLocaleString("ko-KR") : "—"} unit={callData ? "건" : undefined}
@@ -348,11 +349,14 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
 }
 
 const STAGE_LABELS: Record<string, string> = { received: "접수 전", accepted: "조리 전", cooking: "조리 중", ready: "서빙 대기", served: "서빙 완료" };
-function orderLabel(order: { status: string; paymentStatus: string }, autoAccept: boolean) {
+function orderLabel(order: { status: string; paymentStatus: string; acceptStage?: string }, autoAccept: boolean) {
+  // Same words as the order screen: an order already taken (staff orders, 접수하기) is 조리 전, never 접수 전.
+  if (order.acceptStage) return order.acceptStage === "waiting" ? "접수 전" : "조리 전";
   if (autoAccept && order.status === "received") return "조리 전";
   return order.status === "served" && order.paymentStatus === "unpaid" ? "결제 남음" : STAGE_LABELS[order.status] ?? order.status;
 }
-function orderTone(order: { status: string; paymentStatus: string }, autoAccept: boolean): "accent" | "info" | "success" | "neutral" {
+function orderTone(order: { status: string; paymentStatus: string; acceptStage?: string }, autoAccept: boolean): "accent" | "info" | "success" | "neutral" {
+  if (order.acceptStage) return order.acceptStage === "waiting" ? "accent" : "neutral";
   if (autoAccept && order.status === "received") return "neutral";
   if (order.status === "served") return order.paymentStatus === "unpaid" ? "neutral" : "success";
   return order.status === "received" ? "accent" : order.status === "ready" ? "success" : order.status === "cooking" ? "info" : "neutral";

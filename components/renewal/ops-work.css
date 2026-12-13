@@ -639,7 +639,7 @@
    is chosen; otherwise the board takes the full width. */
 @media (min-width: 1024px) {
   .am-ops-main:has(.am-ops-orderbody[data-fill]) { row-gap: 0; padding-bottom: 20px; }
-  .am-ops-orderbody[data-fill] { height: max(440px, calc(100dvh - 148px)); align-items: stretch; }
+  .am-ops-orderbody[data-fill] { height: max(440px, calc(100dvh - 148px - var(--og-stagebar, 60px))); align-items: stretch; }
   .am-ops-orderbody[data-fill] > .am-ops-gwrap { display: flex; flex-direction: column; min-height: 0; }
   .am-ops-orderbody[data-fill] > .am-ops-gwrap > .am-ops-rooms-wrap { display: flex; flex: 1; flex-direction: column; min-height: 0; }
   .am-ops-orderbody[data-fill] .am-ops-roompanel,
@@ -789,3 +789,35 @@
 .am-ops-freshtag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: #ff4600; color: #fff; font-size: 12px; font-weight: 700; }
 .am-ops-lockband > span { flex: 1; min-width: 0; line-height: 1.5; }
 .am-ops-lockband > a { flex: none; white-space: nowrap; font-weight: 600; }
+.am-ops-dfoot-why { margin: 0; font-size: 13px; line-height: 1.5; color: #6b6b6b; }
+
+/* ─── 주문 배치도 다듬기 (2026-12-13, user: "추천하는대로 고쳐봐") ───
+   Rows under the last placed table are not drawn; each row keeps the height it would have in the full grid (the board
+   is a size container in the one-screen layout). The table open in the drawer has a black 2px edge drawn inside the cell,
+   a ticked table a gray face with a thin gray edge, so the grid lines never move. */
+@media (min-width: 768px) {
+  .am-ops-orderbody[data-fill] section[data-order-table-workspace] .am-ops-floor:has(> .am-ops-ogrid[data-trimmed]) { container-type: size; }
+  .am-ops-orderbody[data-fill] .am-ops-ogrid[data-trimmed] { min-height: 0; align-content: start;
+    grid-template-rows: none; grid-auto-rows: max(var(--og-h), calc((100cqh - 28px - (var(--og-rows) - 1) * 10px) / var(--og-rows))); }
+}
+.am-ops-shell .am-ops-ogrid > .am-ops-ocell:is([data-selected="true"], [data-checked="true"]) { outline: none; }
+.am-ops-shell .am-ops-ogrid > .am-ops-ocell[data-checked="true"] { background: #f4f4f4; box-shadow: inset 0 0 0 1.5px #9a9a9a; }
+.am-ops-shell .am-ops-ogrid > .am-ops-ocell:is([data-order-open], [data-selected="true"]) { box-shadow: inset 0 0 0 2px #000; }
+/* Stage buttons look like the room box below them: one gray box, the chosen stage white. */
+.am.am-ops-shell .am-ops-orderbody .am-ops-stages,
+.am.am-ops-shell .am-ops-stagebar .am-ops-stages { display: inline-flex; flex-wrap: wrap; justify-self: start; gap: 2px; padding: 4px; border-radius: 12px; background: #e9e9e9; }
+.am.am-ops-shell .am-ops-orderbody .am-ops-stage,
+.am.am-ops-shell .am-ops-stagebar .am-ops-stage { height: 36px; border: 0; border-radius: 9px; background: transparent; color: #4d4d4d; }
+.am.am-ops-shell .am-ops-orderbody .am-ops-stage:hover:not([aria-pressed="true"]),
+.am.am-ops-shell .am-ops-stagebar .am-ops-stage:hover:not([aria-pressed="true"]) { background: rgb(255 255 255 / 55%); }
+.am.am-ops-shell .am-ops-orderbody .am-ops-stage[aria-pressed="true"],
+.am.am-ops-shell .am-ops-stagebar .am-ops-stage[aria-pressed="true"] { background: #fff; color: #000; box-shadow: 0 1px 3px rgb(0 0 0 / 10%); }
+.am.am-ops-shell .am-ops-orderbody .am-ops-stage[aria-pressed="true"] > i,
+.am.am-ops-shell .am-ops-stagebar .am-ops-stage[aria-pressed="true"] > i { box-shadow: none; }
+/* Card menu lines read like content, not a footnote. */
+@container ocell (min-aspect-ratio: 7 / 5) { .am-ops-ocell .am-ops-gt-it { font-size: 13px; color: #222; } }
+.am-ops-gt-it { color: #222; }
+.am-ops-gt-am > small { margin-right: 4px; font-size: 11px; font-weight: 600; color: #6b6b6b; }
+/* Selection bar: the reason 주문 결합 is off, and off buttons that still read as buttons. */
+.am-ops-selbar-why { font-size: 13px; color: #ffb59a; }
+.am .am-ops-selbar .am-btn:disabled { opacity: 1; border-color: #333; color: #7a7a7a; }

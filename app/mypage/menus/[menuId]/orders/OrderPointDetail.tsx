@@ -108,12 +108,16 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
 
   const feedback = completedOperation ?? pickupFeedback;
   const ordered = [...orders].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.orderNumber - a.orderNumber);
-  const lead = ordered.find(order => order.status !== "served" && order.status !== "cancelled") ?? ordered[0];
+  // Head state and time follow the same order as the floor card (2026-12-13): the oldest still cooking, else the oldest unpaid.
+  const oldestFirst = [...ordered].reverse();
+  const lead = oldestFirst.find(order => order.status !== "served" && order.status !== "cancelled")
+    ?? oldestFirst.find(order => order.paymentStatus === "unpaid" && order.status !== "cancelled") ?? ordered[0];
   const selected = ordered.filter(order => selectedIds === null || selectedIds.has(order.id));
   const allSelected = ordered.length > 0 && selected.length === ordered.length;
   const selectedOrder = selected.length === 1 ? selected[0] : undefined;
   const activeOrder = operation ? ordered.find(order => order.id === operation.orderId) : undefined;
-  const total = (group ? ordered : selected).reduce((amount, order) => amount + order.totalAmount, 0);
+  // 결제할 금액 (2026-12-13): only what is still to be collected; orders already paid are left out.
+  const total = (group ? ordered : selected).filter(order => order.paymentStatus === "unpaid" && order.status !== "cancelled").reduce((amount, order) => amount + order.totalAmount, 0);
   const groupedOrders = group?.tableIds.map((id, index) => ({
     id, label: groupTableLabels?.[index] ?? "테이블", orders: ordered.filter(order => order.tableId === id),
   })) ?? [{ id: "ungrouped", label: pointLabel, orders: ordered }];
@@ -125,7 +129,14 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
   const canCancel = isPointOrderOperationAllowed(selectedOrder, permissions, "cancel");
   const canRefund = isPointOrderOperationAllowed(selectedOrder, permissions, "refund");
   // 한 번에 결제 (2026-12-13): every picked order must be served and unpaid.
-  const canPay = selected.length > 0 && selected.every(order => isPointOrderOperationAllowed(order, permissions, "payment"));
+  // 한 번에 결제: pays the picked orders that can be paid now (served and unpaid); the rest are left as they are.
+  const payable = selected.filter(order => isPointOrderOperationAllowed(order, permissions, "payment"));
+  const canPay = payable.length > 0;
+  const selectedUnpaid = selected.filter(order => order.paymentStatus === "unpaid" && order.status !== "cancelled");
+  const payReason = canPay ? undefined
+    : !selectedUnpaid.length ? "고른 주문은 모두 결제가 끝났어요."
+      : "아직 서빙이 끝나지 않았어요. 서빙 완료한 뒤에 결제할 수 있어요.";
+  const payLabel = canPay && (payable.length < selected.length || payable.length > 1) ? `${payable.length}건 결제하기` : "결제하기";
 
   function selectOrder(id: string, checked: boolean) {
     setSelectedIds(previous => {
@@ -241,7 +252,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
       {ordered.length > 0 && (
         <div className="am-ops-dfoot">
           <div className="am-ops-dtotal" aria-live="polite">
-            <span>{group ? "결합 결제할 금액" : "결제할 금액"}{!group && ordered.length > 1 ? <span className="am-ops-muted"> ({selected.length}건 선택)</span> : null}</span>
+            <span>{group ? "결합 결제할 금액" : "결제할 금액"}{!group && ordered.length > 1 ? <span className="am-ops-muted"> (미결제 {selectedUnpaid.length}건)</span> : null}</span>
             <b>{formatAmount(total)}</b>
           </div>
           {feedback.status === "error" && feedback.message && !operation && <p role="alert" className="am-ops-alert">{feedback.message}</p>}
@@ -251,12 +262,12 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
             {onAddOrder ? <button type="button" className={amButtonClass()} disabled={pending} onClick={event => onAddOrder(event.currentTarget)}><Plus aria-hidden="true" />주문 추가</button> : null}
             {!group && permissions.canMarkManualPayment && ordered.some(order => order.paymentStatus === "unpaid") && (
               <button type="button" className={`${amButtonClass({ variant: "primary" })} am-ops-dfoot-main`} disabled={pending || !canPay}
-                title={canPay ? undefined : "서빙이 끝난 미결제 주문만 골라 주세요."}
+                title={payReason}
                 onClick={event => {
                   if (!canPay) return;
                   operationTrigger.current = event.currentTarget;
-                  setOperation({ kind: "payment", orderId: selected[0].id, orderIds: selected.map(order => order.id) });
-                }}>결제하기</button>
+                  setOperation({ kind: "payment", orderId: payable[0].id, orderIds: payable.map(order => order.id) });
+                }}>{payLabel}</button>
             )}
             {group && permissions.canMarkManualPayment && (
               <button type="button" className={`${amButtonClass({ variant: "primary" })} am-ops-dfoot-main`} disabled={pending || !canPayGroup}
@@ -269,6 +280,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
                 }}>결합 결제하기</button>
             )}
           </div>
+          {!group && permissions.canMarkManualPayment && payReason && ordered.some(order => order.paymentStatus === "unpaid") ? <p className="am-ops-dfoot-why">{payReason}</p> : null}
           {permissions.canCancelUnpaid && (canCancel || canRefund) && selectedOrder?.acceptStage !== "waiting" && (
             <button type="button" className="am-ops-dfoot-cancel" disabled={pending}
               onClick={event => {
