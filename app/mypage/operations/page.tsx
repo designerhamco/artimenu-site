@@ -252,9 +252,9 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   // 기기 연결 안내 (2026-12-13): while 주문/호출 받기 is on, tablets·kiosks switched on for it without a device.
   const unconnected = [...new Map([...(receptionOn("orders") ? unconnectedOrders : []), ...(receptionOn("calls") ? unconnectedCalls : [])]
     .map(point => [point.id, point])).values()];
-  if (unconnected.length) todos.push({ key: "devices", tone: "accent", title: `기기 연결 안 된 곳 ${unconnected.length}곳`,
+  if (unconnected.length) todos.push({ key: "devices", tone: "accent", title: `공용 태블릿 연결 안 된 곳 ${unconnected.length}곳`,
     detail: `${labels(unconnected.map(point => ({ tableLabel: point.label })))} · 태블릿으로 주문·호출이 들어오지 않아요`,
-    action: { href: `${menuBase}/tables`, label: "기기 연결하러" } });
+    action: { href: `${menuBase}/tables`, label: "연결하러" } });
   if (activePickup.length) todos.push({ key: "pickup", tone: "neutral", title: `픽업 번호 ${activePickup.length}건`, action: { href: `${menuBase}/pickup`, label: "픽업 번호 보기" } });
   const showTodo = Boolean(orderData || callData || pickupData);
 

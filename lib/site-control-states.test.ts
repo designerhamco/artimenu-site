@@ -299,7 +299,7 @@ test("배치도에서 기기별 Switch와 연결 팝업을 유지한다", async 
   }
   const manager = read("app/mypage/menus/[menuId]/tables/MenuTableManager.tsx");
   assert.equal((manager.match(/<OrderPointConnectionDialog /g) ?? []).length, 1);
-  assert.match(manager, /renderSelectedPoint=[\s\S]*<OrderPointFeatureControls[\s\S]*<OrderPointConnectionControl/);
+  assert.match(manager, /renderSelectedPoint=[\s\S]*<OrderPointChannelGroups/);
   const editor = read("components/mypage/floor-plan/FloorPlanEditor.tsx");
   assert.doesNotMatch(editor, /사각형 그리기|setDrawing|사각형을 선택하면/);
   assert.match(editor, /renderSelectedEditor\?\.\(selectedPoint/);

@@ -59,12 +59,12 @@ export default function OperationFeatureToggle({ menuId, feature, enabled, canEn
       title="공용 태블릿·키오스크를 연결해 주세요"
       footer={<>
         <button type="button" className={amButtonClass()} onClick={() => setUnconnected(null)}>나중에</button>
-        <Link className={amButtonClass({ variant: "primary" })} href={`/mypage/menus/${menuId}/tables`} onClick={() => setUnconnected(null)}>기기 연결하러 가기</Link>
+        <Link className={amButtonClass({ variant: "primary" })} href={`/mypage/menus/${menuId}/tables`} onClick={() => setUnconnected(null)}>공용 태블릿 연결하러 가기</Link>
       </>}>
       {unconnected ? <div className="am-ops-dlg">
         <p className="am-ops-dlg-copy">{featureLabel} 받기를 켰어요. 다만 태블릿 {featureLabel}을 켠 곳 중 <b>{unconnected.count}곳</b>에 아직 기기가 연결되지 않아서, 그곳에서는 태블릿으로 {featureLabel}이 들어오지 않아요.</p>
         <p className="am-ops-dlg-copy">{unconnected.labels.join(" · ")}{unconnected.count > unconnected.labels.length ? ` 외 ${unconnected.count - unconnected.labels.length}곳` : ""}</p>
-        <p className="am-ops-dlg-copy">테이블 배치에서 해당 테이블을 고른 뒤, 그 자리에 둘 기기로 <b>기기 연결</b>을 눌러 주세요. 손님 휴대폰 QR {featureLabel}은 연결 없이 바로 돼요.</p>
+        <p className="am-ops-dlg-copy">테이블 배치에서 해당 테이블을 고른 뒤, 그 자리에 둘 태블릿에서 공용 태블릿의 <b>연결하기</b>를 눌러 주세요. 손님 휴대폰 QR {featureLabel}은 연결 없이 바로 돼요.</p>
       </div> : null}
     </AmDialog>
   </div>;

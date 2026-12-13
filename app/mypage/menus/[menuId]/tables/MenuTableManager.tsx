@@ -14,7 +14,7 @@ import { Armchair, Monitor } from "@/app/components/ui/site-icon";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import type { ArchivedMenuTableListItem } from "@/lib/menu-table-management";
 import type { OrderPointConnectionState } from "@/lib/order-point-connection";
-import { OrderPointFeatureControls, OrderPointConnectionControl, OrderPointArchiveControl, type ManagedOrderPoint } from "@/components/mypage/OrderPointControls";
+import { OrderPointChannelGroups, OrderPointArchiveControl, type ManagedOrderPoint } from "@/components/mypage/OrderPointControls";
 import AmDialog from "@/components/renewal/AmDialog";
 import { ChevronRight } from "@/app/components/ui/site-arrow";
 import OrderPointConnectionDialog from "@/components/mypage/OrderPointConnectionDialog";
@@ -149,10 +149,8 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
               const managed = draftTables.find(item => item.id === point.id)!;
               const shared = { menuSiteId, point: managed, connectionState, onConnect: openConnection, onUpdate: updateFeatureAction, readOnly: !canConfigure || Boolean(managed.draft), disabled: pending || mutationPending };
               return <div key={`${point.id}-settings`} role="group" aria-label={`${point.label} 운영 정보`}>
-                <div className="am-ops-frow"><span>주문 받기</span><OrderPointFeatureControls {...shared} feature="orders" /></div>
-                <div className="am-ops-frow"><span>호출 받기</span><OrderPointFeatureControls {...shared} feature="calls" /></div>
-                <div className="am-ops-frow"><span>기기 연결</span><OrderPointConnectionControl point={managed} state={connectionState} onConnect={openConnection} /></div>
-                {managed.kind !== "kiosk" && !managed.draft && qr ? <TableQrRow menuSiteId={menuSiteId} tableId={managed.id} label={managed.label} qr={qr} /> : null}
+                <OrderPointChannelGroups {...shared}
+                  mobileExtra={managed.kind !== "kiosk" && !managed.draft && qr ? <TableQrRow menuSiteId={menuSiteId} tableId={managed.id} label={managed.label} qr={qr} /> : null} />
               </div>;
             }}
             renderSelectedEditor={(point, disabled, actions) => <SelectedPointNameForm key={point.id}
