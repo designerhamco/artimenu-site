@@ -206,7 +206,7 @@ export default function CallDashboard({
     );
   }
 
-  function callAction(call: CallDashboardPageData["calls"][number], card = false) {
+  function callAction(call: CallDashboardPageData["calls"][number], card = false, row = false) {
     const source = recordSources?.[call.id];
     return call.nextStatus && (!recordSources || source) ? (
       <form action={action}>
@@ -217,7 +217,8 @@ export default function CallDashboard({
           value={call.nextStatus}
           disabled={pending}
           data-call-next={call.nextStatus}
-          className={amButtonClass({ variant: call.nextStatus === "completed" ? "primary" : undefined, size: "sm" })}
+          className={row ? "am-ops-sbtn" : amButtonClass({ variant: call.nextStatus === "completed" ? "primary" : undefined, size: "sm" })}
+          data-primary={row && call.nextStatus === "completed" ? "" : undefined}
         >
           {call.nextStatus === "completed" ? <><Check aria-hidden="true" />처리 완료</> : "확인하러"}
         </button>
@@ -329,13 +330,9 @@ export default function CallDashboard({
         </aside>
       </div> : null}
       {view !== "now" ? <AmOpsCard flush title="호출 내역" titleId={`${queryId}-history`} meta={`최근 ${calls.length.toLocaleString("ko-KR")}건`} tools={
-        <div className="am-ops-actions">
-          <label className="am-ops-search" htmlFor={queryId}>
-            <Search aria-hidden="true" />
-            <span className="sr-only">호출 내역 검색</span>
-            <input id={queryId} type="search" className="am-input" value={query} onChange={event => setQuery(event.target.value)} placeholder="테이블·요청·처리자 검색" />
-          </label>
-          <select aria-label="상태" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="am-select">
+        <div className="am-ops-hbar am-ops-callfilter">
+          {/* Same pills as 주문 이력 (OpsSubC 02-2): a picked filter gets the black edge. */}
+          <select aria-label="상태" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="am-ops-fsel" data-on={statusFilter !== "all" ? "" : undefined}>
             <option value="unresolved">미처리만</option>
             <option value="all">전체 상태</option>
             <option value="pending">접수 대기</option>
@@ -343,13 +340,18 @@ export default function CallDashboard({
             <option value="completed">처리 완료</option>
             <option value="cancelled">손님 취소</option>
           </select>
-          <input aria-label="호출 날짜" type="date" value={dateFilter} onChange={(event) => setDateFilter(event.target.value)} className="am-input am-ops-date-input" />
-          <select aria-label="처리자" value={handlerFilter} onChange={(event) => setHandlerFilter(event.target.value)} className="am-select">
+          <input aria-label="호출 날짜" type="date" value={dateFilter} onChange={(event) => setDateFilter(event.target.value)} className="am-ops-fsel" data-on={dateFilter ? "" : undefined} />
+          <select aria-label="처리자" value={handlerFilter} onChange={(event) => setHandlerFilter(event.target.value)} className="am-ops-fsel" data-on={handlerFilter ? "" : undefined}>
             <option value="">모든 처리자</option>
             {handlerOptions.map((handler) => (
               <option key={handler} value={handler}>{handler}</option>
             ))}
           </select>
+          <label className="am-ops-hsearch" htmlFor={queryId}>
+            <Search aria-hidden="true" />
+            <span className="sr-only">호출 내역 검색</span>
+            <input id={queryId} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="테이블·요청·처리자 검색" />
+          </label>
         </div>
       }>
       <OperationsHistoryViews
@@ -382,10 +384,10 @@ export default function CallDashboard({
                       </td>
                       <td>
                         <div className="am-ops-actions">
-                          {callAction(call)}
+                          {callAction(call, false, true)}
                           <button
                             type="button"
-                            className={amButtonClass({ size: "sm" })}
+                            className="am-ops-sbtn"
                             onClick={() => open(call.id)}
                             aria-label={`호출 #${call.callNumber} 상세`}
                           >
