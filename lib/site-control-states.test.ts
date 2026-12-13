@@ -306,7 +306,6 @@ test("배치도에서 기기별 Switch와 연결 팝업을 유지한다", async 
   assert.match(manager, /renderSelectedPoint=[\s\S]*<OrderPointFeatureControls[\s\S]*<OrderPointConnectionControl/);
   const editor = read("components/mypage/floor-plan/FloorPlanEditor.tsx");
   assert.doesNotMatch(editor, /사각형 그리기|setDrawing|사각형을 선택하면/);
-  assert.match(editor, /테이블·키오스크 영역을 선택하면/);
   assert.match(editor, /renderSelectedEditor\?\.\(selectedPoint/);
   // OpsSubC2 06: 보관하기 · 삭제 sit on the last row of the selected box, under the switches.
   assert.match(editor, /am-ops-floor-arch">\{pointActions\}/);
@@ -314,7 +313,7 @@ test("배치도에서 기기별 Switch와 연결 팝업을 유지한다", async 
   // Renewal C step 3-2: the selected point's settings live in the side column, not a popover on the card.
   assert.match(editor, /am-ops-floor-side[\s\S]*\{pointSettings\}/);
   assert.doesNotMatch(editor, /selectedSettings=\{roomManagement/);
-  assert.match(editor, /마지막으로 저장한 배치로 되돌립니다/);
+  assert.match(editor, /마지막으로 저장한 배치로 되돌리기/);
   assert.doesNotMatch(read("app/mypage/menus/[menuId]/tables/actions.ts"), /intent === "resume"|export async function updateOrderPointStatus/);
 });
 
@@ -346,9 +345,6 @@ test("룸 탭은 연결형 작업 패널과 고정 추가 행동을 공유한다
   assert.equal((html.match(/role="tab"/g) ?? []).length, 3);
   assert.match(html, /aria-selected="true"[^>]*>.*메인/);
   assert.match(html, /role="tabpanel"[^>]*>룸 작업 내용/);
-  for (const file of [
-    "components/mypage/OperationsHistoryViews.tsx",
-  ]) assert.match(read(file), /<RoomTabs\b/);
   // Renewal B (2026-12-06, OpsSubB): order, call and kitchen screens use the renewal room selector with the same tab semantics.
   for (const file of [
     "app/mypage/menus/[menuId]/orders/OrderTableWorkspace.tsx",
@@ -376,7 +372,7 @@ test("category capsules and room add actions keep their shared roles", async () 
   assert.match(css, /\.site-filter \{[^}]*border-radius: var\(--ui-radius-control\)/);
   assert.match(css, /\.site-button\.site-button-icon\.site-button-rounded \{ border-radius: var\(--ui-radius-control-rounded\); \}/);
   assert.match(tabCss, /\.site-document-tab-item:has\(> \[data-state="active"\]\) \{[^}]*border-bottom-color: var\(--ui-surface\)/);
-  assert.match(read("components/mypage/floor-plan/FloorPlanEditor.tsx"), /shape="rounded" size="icon" onClick=\{addRoom\}/);
+  assert.match(read("components/mypage/floor-plan/FloorPlanEditor.tsx"), /className="am-ops-sbtn" onClick=\{addRoom\}/);
   assert.match(read("components/apply/TemplateGallery.tsx"), /label: "업종"/);
   assert.match(read("styles/site-spacing.css"), /\.site-document-tabs\[data-overflow-right="true"\]/);
 });

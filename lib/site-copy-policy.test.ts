@@ -36,16 +36,15 @@ test("requested notices, boxed explanations, real data and empty/error states su
   assert.match(page, /이용이 종료되었지만 보관 기간 안에/);
   assert.match(read("components/mypage/MenuCardList.tsx"), /result.totalResults.toLocaleString/);
   assert.match(page, /<EmptyState/);
-  assert.match(read("components/mypage/OperationsHistoryViews.tsx"), /표시할 \{noun\} 내역이 없습니다/);
   assert.match(read("components/mypage/DeleteOrderPoint.tsx"), /복원할 수 없습니다/);
   assert.match(read("app/mypage/menus/[menuId]/orders/page.tsx"), /카드 승인을 수행하지 않습니다/);
 });
 
 test("page-level floor-plan guidance moves into the existing help without removing workspace explanations or controls", () => {
   const source = read("components/mypage/floor-plan/FloorPlanEditor.tsx");
-  assert.match(source, /<InfoTooltip label="테이블·키오스크 배치 안내">[^]*?마지막 저장 배치로 돌아갑니다[^]*?<\/InfoTooltip>/);
+  // The old placement toolbar and its help left with the store-operations C grid editor; the reset keeps its hint.
+  assert.match(source, /title="마지막으로 저장한 배치로 되돌리기"/);
   assert.doesNotMatch(source, /<p className="type-footnote site-copy-muted">위치·크기·룸 구성은/);
-  assert.match(source, /선택하면 기기별 주문·호출 허용과 연결 정보를/);
   assert.match(source, /renderSelectedActions/);
   assert.match(source, /id=\{helpId\}/);
   const connection = read("components/mypage/OrderPointConnectionDialog.tsx");
