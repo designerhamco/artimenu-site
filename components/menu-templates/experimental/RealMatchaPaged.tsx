@@ -617,9 +617,8 @@ export default function RealMatchaPaged(data: PublicMenuTemplateProps) {
   const storeDescription = (data.menuSite.brand_description || data.menuSite.description)
     ? topRow ? <MenuClampedCopy data-representative-copy data-scroll-header-copy text={data.menuSite.brand_description || data.menuSite.description || ""} className="cafe-a-description-text cafe-a-menu-description cafe-a-store-description whitespace-pre-line text-[#3f4945]" />
       : <p data-menu-store-description data-representative-copy data-scroll-header-copy className="cafe-a-description-text cafe-a-menu-description cafe-a-store-description whitespace-pre-line text-[#3f4945]"><ScriptAwareText text={data.menuSite.brand_description || data.menuSite.description || ""} /></p> : null;
-  const actionFooter = showCall || showOrder || call.terminalConnected ? (
+  const actionFooter = showCall || showOrder ? (
             <footer className={styles.footer} data-scroll-actions aria-label={t("메뉴 이용")}>
-              {call.terminalConnected ? <span className={styles.tableLabel} data-terminal-table-label title={call.tableLabel}>{call.tableLabel}</span> : null}
               {showCall ? (
                 <button type="button" className={styles.callButton} onClick={call.openCall} aria-label={t("직원 호출하기")} data-scroll-call>
                   <StaffCallIcon aria-hidden="true" strokeWidth={1.8} /><ScriptAwareText text={t("호출하기")} />

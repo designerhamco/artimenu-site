@@ -93,7 +93,6 @@ export function OnePageCallButton({ mobile = false }: { mobile?: boolean }) {
     : "cafe-a-desktop-call-button";
   return (
     <div className="cafe-a-table-actions" data-one-page-table-actions="">
-      {!mobile && actions.terminalConnected ? <span className="cafe-a-call-table-label" data-terminal-table-label title={actions.tableLabel}>{actions.tableLabel}</span> : null}
       {actions.callEnabled !== false && (!mobile || !actions.orderEnabled) ? (
         <button
           type="button"
