@@ -76,7 +76,7 @@ export async function submitManualOrderAction(siteId: string, input: ManualOrder
       p_client_request_id: payload.clientRequestId, p_lines: payload.lines, p_notification_phone: phone,
       p_expected_total: input.expectedTotal, p_request_text: (payload.requestText || null) as string,
     });
-    if (error?.message === "POINT_RECEPTION_UNAVAILABLE") return { error: "지금은 이 테이블에 주문을 넣을 수 없어요. 메뉴판 공개 상태와 주문 받기를 확인해 주세요." };
+    if (error?.message === "POINT_RECEPTION_UNAVAILABLE") return { error: await receptionBlockedMessage(supabase, menuSiteId, tableId) };
     if (error?.message === "ORDER_POINT_INACTIVE") return { error: "등록할 테이블·키오스크가 비활성 상태입니다." };
     if (error?.code === "22023") return { error: "메뉴의 판매 상태, 가격 또는 옵션이 변경됐습니다. 메뉴를 다시 선택해 주세요.", refreshCatalog: true };
     if (error || !data?.[0]) return { error: "주문을 등록하지 못했습니다. 다시 시도해 주세요." };
@@ -102,4 +102,18 @@ export async function submitManualOrderAction(siteId: string, input: ManualOrder
     return { error: error instanceof MenuSiteAccessError || error instanceof InvalidPostpayOrderPayloadError
       ? error.message : "주문을 등록하지 못했습니다. 입력한 내용을 확인해 주세요." };
   }
+}
+
+/** Why the reception guard refused a staff order (2026-12-13, user: "안내하는 문구가 좀 모호하네"): the guard raises one
+ *  code for three causes, so read them back and name the one that applies — 주문 받기 off, menu not public, table off. */
+async function receptionBlockedMessage(supabase: Awaited<ReturnType<typeof requireMenuSiteWriteAccess>>["supabase"], menuSiteId: string, tableId: string) {
+  const [{ data: site }, { data: point }] = await Promise.all([
+    supabase.from("menu_sites").select("status, settings").eq("id", menuSiteId).maybeSingle(),
+    supabase.from("menu_tables").select("status").eq("id", tableId).eq("menu_site_id", menuSiteId).maybeSingle(),
+  ]);
+  const settings = site?.settings as { table_order?: { orderEnabled?: unknown } } | null | undefined;
+  if (site && settings?.table_order?.orderEnabled !== true) return "주문 받기가 꺼져 있어요. 위쪽 막대의 '주문 받기'를 켜면 주문을 넣을 수 있어요.";
+  if (site && site.status !== "published") return "메뉴판이 공개 중이 아니에요. 메뉴판을 공개하면 주문을 넣을 수 있어요.";
+  if (point && point.status !== "active") return "이 테이블이 꺼져 있어요. 테이블·키오스크에서 켜면 주문을 넣을 수 있어요.";
+  return "지금은 이 테이블에 주문을 넣을 수 없어요. 주문 받기와 메뉴판 공개 상태를 확인해 주세요.";
 }
