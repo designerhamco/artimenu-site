@@ -4,8 +4,11 @@ import { SERVICE_TIER_LABELS, getServiceTierLock } from "@/lib/service-tiers";
 import OperationSiteSelector from "@/components/mypage/OperationSiteSelector";
 import { AmOpsBrandMark, AmOpsShell, type AmOpsNavItem } from "@/components/renewal/AmOpsShell";
 import AmOpsClock from "@/components/renewal/AmOpsClock";
+import AmOpsAccount from "@/components/renewal/AmOpsAccount";
+import OperationsDashboardRefresh from "./OperationsDashboardRefresh";
+import { getAccountAvatarUrl } from "@/lib/account-profile";
+import { resolveAccountName } from "@/lib/account-name";
 import OperationReceptionStatus, { type loadReception } from "./OperationReceptionStatus";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { loadOperationNavCounts } from "@/lib/server/operation-nav-counts";
 import { ALL_MENU_SITE_ID, allMenuOperationsHref, allMenuOperationSites } from "@/lib/all-menu-operations";
 import { operationMenuTargets } from "@/lib/operation-menu-targets";
@@ -111,7 +114,7 @@ export default async function StoreOperationsShell({
   children: React.ReactNode;
 }) {
   const supabase = await createClient();
-  const [{ data: { user } }, logoUrl] = await Promise.all([supabase.auth.getUser(), loadLogo(selectedSite?.menuSiteId)]);
+  const { data: { user } } = await supabase.auth.getUser();
   const allOrders = allMenuOperationSites(sites, "orders");
   const allCalls = allMenuOperationSites(sites, "calls");
 
@@ -198,15 +201,19 @@ export default async function StoreOperationsShell({
   }
 
   const brandName = allMenus ? "전체 메뉴판" : selectedSite?.name || "매장 운영";
+  // Every page shows "● 실시간 · 방금" in the bar (OpsSubC canvas); pressing it refreshes now. The dashboard passes its
+  // own one, which also refreshes every 15 seconds; other pages keep their own updates and only refresh on press.
   const status = <>
-    {liveStatus}
+    {liveStatus ?? <OperationsDashboardRefresh live poll={false} renderedAt={serverRenderTime()} />}
     {selectedSite && !allMenus ? <OperationReceptionStatus site={selectedSite} reception={reception} /> : null}
     <AmOpsClock />
   </>;
 
   return (
-    <SitePage title={pageTitle} typography="management" canvas={canvas} workspace>
-      <AmOpsShell brand={<AmOpsBrandMark name={brandName} logoUrl={allMenus ? null : logoUrl} />} selector={selector} items={items} title={title ?? workTitles[activeSection]} tabs={tabs} meta={titleMeta} tools={titleTools} titlebar={titlebar} status={status} canvas={canvas}>
+    <SitePage title={pageTitle} typography="management" canvas={canvas} workspace siteChrome={false}>
+      <AmOpsShell brand={<AmOpsBrandMark name={brandName} colorKey={allMenus ? null : selectedSite?.menuSiteId ?? null} />} selector={selector} items={items} title={title ?? workTitles[activeSection]} tabs={tabs} meta={titleMeta} tools={titleTools} titlebar={titlebar} status={status}
+        account={user ? <AmOpsAccount userId={user.id} email={user.email ?? ""} name={resolveAccountName({ appMetadata: user.app_metadata, userMetadata: user.user_metadata })}
+          avatarUrl={getAccountAvatarUrl(user.id, user.user_metadata)} owner={sites.some(site => site.isOwner)} /> : null} canvas={canvas}>
         <section className="site-account-page min-w-0" data-ops-content>
           {user && (activeSection === "orders" || activeSection === "kitchen") && (
             <OrderUpdateRefresh userId={user.id} menuSiteId={allMenus ? undefined : selectedSite?.menuSiteId} kitchen={activeSection === "kitchen"} />
@@ -218,14 +225,7 @@ export default async function StoreOperationsShell({
   );
 }
 
-/** The menu's own logo (메뉴판 편집 › 기본 정보) for the bar's store mark; the site was already access-checked. */
-async function loadLogo(menuSiteId: string | undefined) {
-  if (!menuSiteId) return null;
-  try {
-    const result = await createAdminClient().from("menu_sites").select("logo_url").eq("id", menuSiteId).maybeSingle();
-    const url = result.data?.logo_url;
-    return typeof url === "string" && /^https?:\/\//.test(url) ? url : null;
-  } catch {
-    return null;
-  }
+/** When this server render happened; the bar's "실시간 · 방금" counts from it after the page refreshes itself. */
+function serverRenderTime() {
+  return Date.now();
 }

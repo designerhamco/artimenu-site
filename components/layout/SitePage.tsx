@@ -7,7 +7,7 @@ import SiteAccountLayout from "./SiteAccountLayout";
 import type { SiteBreadcrumbItem } from "./SiteBreadcrumb";
 
 /** Standard site pages inherit their shell and intro rhythm; no per-page style overrides. */
-export default function SitePage({ title, description, descriptionPurpose, children, align = "center", typography = "standard", breadcrumbs, sidebar, canvas, workspace = false }: {
+export default function SitePage({ title, description, descriptionPurpose, children, align = "center", typography = "standard", breadcrumbs, sidebar, canvas, workspace = false, siteChrome = true }: {
   title: ReactNode;
   breadcrumbs?: readonly SiteBreadcrumbItem[];
   sidebar?: ReactNode;
@@ -21,15 +21,20 @@ export default function SitePage({ title, description, descriptionPurpose, child
    * (components/renewal), so the page container, intro and account layout are left out. Header and footer stay.
    */
   workspace?: boolean;
+  /**
+   * Workspace only. false: no site header and footer (store operations, 2026-12-13, user-approved: the work screen
+   * has its own top bar and fits one screen, as in the OpsSubC canvas).
+   */
+  siteChrome?: boolean;
 } & SiteIntroDescriptionProps) {
   if (workspace) {
     return (
       <>
-        <OfficialSiteNavbar />
+        {siteChrome ? <OfficialSiteNavbar /> : null}
         <main className={`min-h-screen ${canvas ? "" : "bg-white "}text-zinc-950${typography === "management" ? " site-management-scope" : ""}`} data-page-canvas={canvas} data-page-layout="workspace">
           {children}
         </main>
-        <Footer />
+        {siteChrome ? <Footer /> : null}
       </>
     );
   }

@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Lock, Settings } from "@/app/components/ui/site-icon";
 import AmOpsNavScroll from "./AmOpsNavScroll";
+import { getAccountAvatarColor, getAccountInitial } from "@/lib/account-profile";
 
 export type AmOpsNavItem = {
   key: string;
@@ -24,13 +25,14 @@ export type AmOpsNavItem = {
   render?: (content: ReactNode) => ReactNode;
 };
 
-/** Store mark beside the menu select: the menu's own logo (메뉴판 편집 › 기본 정보), else its first letter. */
-export function AmOpsBrandMark({ name, logoUrl }: { name: string; logoUrl?: string | null }) {
-  const initial = Array.from(name.trim())[0] ?? "A";
-  return logoUrl
-    // eslint-disable-next-line @next/next/no-img-element -- the merchant's uploaded logo, any host and ratio
-    ? <span className="am-ops-mark" data-logo="true"><img src={logoUrl} alt="" /></span>
-    : <span className="am-ops-mark" aria-hidden="true">{initial}</span>;
+/**
+ * Store mark beside the menu select (2026-12-13, user: "프로필처럼 색상 + 메뉴판 맨 앞글자"): the menu name's first
+ * letter on a colour picked from the menu id (the ten profile hues, so the same menu always keeps its colour);
+ * 전체 메뉴판 uses the ArtiMenu orange.
+ */
+export function AmOpsBrandMark({ name, colorKey }: { name: string; colorKey: string | null }) {
+  const initial = getAccountInitial(name, null);
+  return <span className="am-ops-mark" data-color={colorKey ? getAccountAvatarColor(colorKey) : "orange"} aria-hidden="true">{initial}</span>;
 }
 
 /**
@@ -39,7 +41,7 @@ export function AmOpsBrandMark({ name, logoUrl }: { name: string; logoUrl?: stri
  * clock) — above the page title row. Rounded, neutral three-step gray (screen → work area → white card); the values
  * live in ops.css under `.am-ops-shell` only. Below 1024px the pills move to their own scrolling row.
  */
-export function AmOpsShell({ brand, selector, items, title, tabs, meta, tools, titlebar = true, status, canvas, children }: {
+export function AmOpsShell({ brand, selector, items, title, tabs, meta, tools, titlebar = true, status, account, canvas, children }: {
   brand?: ReactNode;
   selector?: ReactNode;
   items: AmOpsNavItem[];
@@ -52,6 +54,8 @@ export function AmOpsShell({ brand, selector, items, title, tabs, meta, tools, t
   /** false: the page draws its own work bar with AmOpsTitlebar (its tools need client state). */
   titlebar?: boolean;
   status?: ReactNode;
+  /** Profile button at the far right (the work screen has no site header). */
+  account?: ReactNode;
   canvas?: "muted";
   children: ReactNode;
 }) {
@@ -74,6 +78,7 @@ export function AmOpsShell({ brand, selector, items, title, tabs, meta, tools, t
         })}
       </nav>
       {status ? <div className="am-ops-status">{status}</div> : null}
+      {account}
       <AmOpsNavScroll />
     </header>
     <div className="am-ops-main">
