@@ -49,8 +49,9 @@ test("page-level floor-plan guidance moves into the existing help without removi
   assert.match(source, /renderSelectedActions/);
   assert.match(source, /id=\{helpId\}/);
   const connection = read("components/mypage/OrderPointConnectionDialog.tsx");
-  assert.match(connection, /aria-describedby=\{undefined\}/);
-  assert.doesNotMatch(connection, /<DialogDescription>/);
+  // The ops dialog names the table in its title and carries no introductory description.
+  assert.match(connection, /<AmDialog [^\n]*surface="ops" title=/);
+  assert.doesNotMatch(connection, /subtitle=|<DialogDescription>/);
   assert.match(read("components/mypage/MenuQrDownloadModal.tsx"), /<AmDialog[^>]*subtitle=\{menuName\}/);
 });
 

@@ -2,8 +2,8 @@
 
 import { useEffect, useState, type RefObject } from "react";
 import { useIsMobile } from "@/app/components/ui/use-mobile";
-import { Button } from "@/app/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
+import { AmButton } from "@/components/renewal";
+import AmDialog from "@/components/renewal/AmDialog";
 
 const NOTICE_SESSION_KEY = "artimenu:floor-plan:desktop-notice:v1";
 
@@ -11,10 +11,10 @@ const NOTICE_SESSION_KEY = "artimenu:floor-plan:desktop-notice:v1";
 export function FloorPlanDesktopNoticeDialog({ open, onOpenChange, returnFocusRef }: {
   open: boolean; onOpenChange: (open: boolean) => void; returnFocusRef?: RefObject<HTMLElement | null>;
 }) {
-  return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent onCloseAutoFocus={event => { if (returnFocusRef?.current) { event.preventDefault(); returnFocusRef.current.focus(); } }}>
-    <DialogHeader reserveCloseButton><DialogTitle>위치 편집은 PC에서 해 주세요</DialogTitle><DialogDescription>모바일에서는 테이블·키오스크를 같은 크기의 카드로 확인할 수 있습니다. 새로 등록하면 선택한 룸에 자동으로 배치되며, 위치는 PC에서 옮길 수 있습니다.</DialogDescription></DialogHeader>
-    <DialogFooter><DialogClose asChild><Button type="button">확인</Button></DialogClose></DialogFooter>
-  </DialogContent></Dialog>;
+  return <AmDialog open={open} onOpenChange={onOpenChange} size="sm" surface="ops" title="위치 편집은 PC에서 해 주세요"
+    subtitle="모바일에서는 테이블·키오스크를 같은 크기의 카드로 확인할 수 있습니다. 새로 등록하면 선택한 룸에 자동으로 배치되며, 위치는 PC에서 옮길 수 있습니다."
+    onCloseAutoFocus={event => { if (returnFocusRef?.current) { event.preventDefault(); returnFocusRef.current.focus(); } }}
+    footer={<AmButton variant="primary" onClick={() => onOpenChange(false)}>확인</AmButton>}>{null}</AmDialog>;
 }
 
 /** Show once per tab session on mobile; unavailable browser storage must not block editing. */
