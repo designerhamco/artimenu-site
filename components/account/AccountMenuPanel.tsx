@@ -8,8 +8,10 @@ import { isStaffManagementAvailable } from "@/lib/product-focus-policy";
 import type { NavigationAccount } from "@/lib/site-navigation";
 import ProfileAvatar from "./ProfileAvatar";
 
-export default function AccountMenuPanel({ userId, account, loading, failed, retry, close }: {
+export default function AccountMenuPanel({ userId, account, loading, failed, retry, close, extraLinks }: {
   userId: string; account: NavigationAccount; loading: boolean; failed: boolean; retry: () => void; close: () => void;
+  /** More rows before 로그아웃 (store operations: 알림 내역, 아티메뉴 홈, since it has no site header). */
+  extraLinks?: Array<{ href: string; label: string }>;
 }) {
   const owner = !loading && !failed && account.role !== "직원";
   const count = (value: number | null | undefined, suffix: string) => typeof value === "number" ? `${value.toLocaleString("ko-KR")}${suffix}` : "—";
@@ -31,6 +33,7 @@ export default function AccountMenuPanel({ userId, account, loading, failed, ret
     </div>
     <div className="site-account-menu-section">
       {owner ? <Link href="/mypage?tab=payments" onClick={close} className="site-account-menu-row">구독/결제 내역</Link> : null}
+      {extraLinks?.map(link => <Link key={link.href} href={link.href} onClick={close} className="site-account-menu-row">{link.label}</Link>)}
       <form action={signOutAction}><button type="submit" className="site-account-menu-row site-account-menu-signout">로그아웃</button></form>
     </div>
   </div>;

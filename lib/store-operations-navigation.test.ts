@@ -76,8 +76,8 @@ test("매장 운영 화면은 리뉴얼 C 작업 화면(위쪽 메뉴 줄 + 제�
   const shellSource = readSource("components/mypage/StoreOperationsShell.tsx");
   const dashboardSource = readSource("app/mypage/operations/page.tsx");
 
-  assert.match(shellSource, /<SitePage title=\{pageTitle\} typography="management" canvas=\{canvas\} workspace>/);
-  assert.match(shellSource, /<AmOpsShell brand=\{<AmOpsBrandMark name=\{brandName\} logoUrl=\{allMenus \? null : logoUrl\} \/>\} selector=\{selector\} items=\{items\}/);
+  assert.match(shellSource, /<SitePage title=\{pageTitle\} typography="management" canvas=\{canvas\} workspace siteChrome=\{false\}>/);
+  assert.match(shellSource, /<AmOpsShell brand=\{<AmOpsBrandMark name=\{brandName\} colorKey=\{allMenus \? null : selectedSite\?\.menuSiteId \?\? null\} \/>\} selector=\{selector\} items=\{items\}/);
   assert.match(shellSource, /<OperationSiteSelector/);
   assert.match(shellSource, /active: activeSection === "dashboard"/);
   assert.match(shellSource, /key: "settings", label: "설정"/);

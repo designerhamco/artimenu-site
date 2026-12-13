@@ -26,16 +26,34 @@
 }
 
 /* ---------- Shell ---------- */
-.am.am-ops-shell { display: flex; flex-direction: column; min-height: calc(100vh - var(--site-header-height, 64px)); background: var(--am-ops-screen); color: var(--ds-ink); }
-.am-ops-top { position: sticky; top: var(--site-header-height, 64px); z-index: 30; display: flex; align-items: center; gap: var(--ds-sp-5); min-height: 60px; padding: 0 var(--ds-sp-5); border-bottom: var(--ds-border); background: var(--ds-bg); }
+/* No site header or footer here (2026-12-13): the top bar is the header, so sticky offsets start at 0. Text is drawn
+   with the browser's normal smoothing, as in the canvas (the site-wide thin "antialiased" made weights look lighter). */
+.am.am-ops-shell { --site-header-height: 0px; display: flex; flex-direction: column; min-height: 100vh; background: var(--am-ops-screen); color: var(--ds-ink); }
+.am.am-ops-shell, .am.am-dialog[data-surface="ops"] { -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }
+.am-ops-top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: var(--ds-sp-5); min-height: 60px; padding: 0 var(--ds-sp-5); border-bottom: var(--ds-border); background: var(--ds-bg); }
 .am-ops-top > * { min-width: 0; }
-.am-ops-brand { display: flex; flex: none; align-items: center; gap: 10px; }
-.am-ops-mark { display: grid; flex: none; place-items: center; width: 32px; height: 32px; overflow: hidden; border-radius: 9px; background: var(--ds-ink); color: #fff; font-size: var(--ds-fs-15); font-weight: var(--ds-fw-heavy); }
-.am-ops-mark[data-logo="true"] { background: var(--ds-bg); box-shadow: inset 0 0 0 1px var(--ds-line); }
-.am-ops-mark > img { width: 100%; height: 100%; object-fit: contain; }
-.am-ops-site-select { display: flex; align-items: center; gap: var(--ds-sp-2); min-width: 0; }
-.am-ops-brand .am-ops-site-select > .am-select { width: auto; max-width: 220px; height: 36px; padding-left: 0; border: 0; background-color: transparent; font-size: var(--ds-fs-15); font-weight: var(--ds-fw-heavy); text-overflow: ellipsis; }
-.am-ops-brand .am-ops-site-select > .am-select:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; }
+/* OpsSubC .brand: 32px mark + the menu name (15px bold) and a chevron, no box; at least 220px wide. */
+.am-ops-brand { display: flex; flex: none; align-items: center; gap: 10px; min-width: 220px; }
+.am-ops-mark { display: grid; flex: none; place-items: center; width: 32px; height: 32px; overflow: hidden; border-radius: 9px; background: var(--ui-profile-orange, #ff4600); color: #fff; font-size: 15px; font-weight: 700; line-height: 1; }
+.am-ops-mark[data-color="orange"] { background: var(--ui-profile-orange); }
+.am-ops-mark[data-color="indigo"] { background: var(--ui-profile-indigo); }
+.am-ops-mark[data-color="violet"] { background: var(--ui-profile-violet); }
+.am-ops-mark[data-color="plum"] { background: var(--ui-profile-plum); }
+.am-ops-mark[data-color="pink"] { background: var(--ui-profile-pink); }
+.am-ops-mark[data-color="rosewood"] { background: var(--ui-profile-rosewood); }
+.am-ops-mark[data-color="teal"] { background: var(--ui-profile-teal); }
+.am-ops-mark[data-color="ocean"] { background: var(--ui-profile-ocean); }
+.am-ops-mark[data-color="cobalt"] { background: var(--ui-profile-cobalt); }
+.am-ops-mark[data-color="olive"] { background: var(--ui-profile-olive); }
+.am-ops-mark[data-color="brown"] { background: var(--ui-profile-brown); }
+.am-ops-site-select { position: relative; display: flex; align-items: center; gap: var(--ds-sp-2); min-width: 0; }
+.am-ops-site-name { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 260px; height: 32px; border-radius: 6px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.am-ops-site-name > svg { flex: none; }
+/* The real select covers the name, invisible, so it opens the system list and is read out as one control. */
+.am-ops-site-select > .am-ops-site-native { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; }
+.am-ops-site-select > .am-ops-site-native:disabled { cursor: progress; }
+.am-ops-site-select:has(.am-ops-site-native:focus-visible) .am-ops-site-name { outline: var(--ds-focus-ring); outline-offset: 4px; }
+.am-ops-site-select:hover .am-ops-site-name { color: var(--ds-ink-2); }
 .am-ops-nav { display: flex; flex: 1; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; }
 .am-ops-nav::-webkit-scrollbar { display: none; }
 .am-ops-nav-slot { display: contents; }
@@ -48,12 +66,17 @@
 .am-ops-nav-end { flex: none; width: 14px; height: 14px; }
 .am-ops-nav-label { min-width: 0; }
 .am-ops-status { display: flex; flex: none; align-items: center; gap: var(--ds-sp-4); }
-.am-ops-clock { font-size: var(--ds-fs-15); font-weight: var(--ds-fw-heavy); font-variant-numeric: tabular-nums; }
+.am-ops-clock { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Profile button at the far right (no site header here); opens the account menu. */
+.am-ops-account { display: grid; flex: none; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.am-ops-account .site-profile-avatar { width: 32px; height: 32px; }
+.am-ops-account:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; }
 .am-ops-main { display: grid; flex: 1; align-content: start; gap: var(--ds-sp-4); min-width: 0; padding: 0 var(--ds-sp-6) var(--ds-sp-8); }
 /* Work bar (OpsSubC `.wb`): title, its sub-page tabs and a gray line on the left, the page tools on the right, 68px. */
 .am-ops-titlebar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2) var(--ds-sp-4); min-height: 68px; }
 .am-ops-titlebar > h1 { margin: 0; font-size: 22px; font-weight: var(--ds-fw-heavy); letter-spacing: -.02em; line-height: 1.3; white-space: nowrap; }
-.am-ops-shell .am-ops-titlebar > .am-ops-tabs { align-self: center; }
+/* No bottom margin here: the general tab row margin pushed the tabs 8px above the title line. */
+.am-ops-shell .am-ops-titlebar > .am-ops-tabs { align-self: center; margin: 0; }
 .am-ops-titlebar-meta { min-width: 0; font-size: var(--ds-fs-13); color: var(--ds-ink-3); }
 .am-ops-shell .am-ops-tab-count { margin-left: 6px; font-size: 12px; font-weight: var(--ds-fw-bold); color: #8c8c8c; font-variant-numeric: tabular-nums; }
 /* Older screens inside the shell keep their own content until they are renewed. */
@@ -61,7 +84,7 @@
 
 @media (max-width: 1279px) { .am-ops-clock { display: none; } }
 @media (max-width: 1023px) {
-  .am-ops-top { flex-wrap: wrap; gap: 0 var(--ds-sp-3); padding: 0 var(--ds-sp-4); top: var(--site-header-height, 56px); }
+  .am-ops-top { flex-wrap: wrap; gap: 0 var(--ds-sp-3); padding: 0 var(--ds-sp-4); }
   .am-ops-brand { flex: 1; height: 52px; }
   .am-ops-status { gap: var(--ds-sp-3); }
   .am-ops-nav { order: 3; box-sizing: border-box; flex: 0 0 calc(100% + 2 * var(--ds-sp-4)); margin: 0 calc(-1 * var(--ds-sp-4)); padding: 0 var(--ds-sp-4) 10px; }
@@ -71,14 +94,16 @@
 }
 @media (max-width: 639px) {
   .am-ops-status { order: 2; flex: 0 0 100%; justify-content: flex-start; padding-bottom: 8px; }
-  .am-ops-brand .am-ops-site-select > .am-select { max-width: 100%; }
+  .am-ops-brand { min-width: 0; }
+  .am-ops-site-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* ---------- Title tools ---------- */
 .am-ops-date { font-size: var(--ds-fs-14); color: var(--ds-ink-3); }
 .am-ops-spacer { flex: 1; }
-.am-ops-live { display: inline-flex; align-items: center; gap: 6px; height: var(--ds-h-sm); padding: 0 var(--ds-sp-2); border: 0; border-radius: var(--ds-radius); background: transparent; font: inherit; font-size: var(--ds-fs-13); color: var(--ds-ink-3); cursor: pointer; white-space: nowrap; }
-.am-ops-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ds-success); box-shadow: 0 0 0 3px var(--ds-tint-success); }
+/* OpsSubC .live: green 8px dot, "실시간 · 방금" 13px #4d4d4d; pressing it refreshes. */
+.am-ops-live { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 13px; color: #4d4d4d; cursor: pointer; white-space: nowrap; }
+.am-ops-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #0a8a4a; }
 .am-ops-live:hover { color: var(--ds-ink); }
 .am-ops-live:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; }
 .am-ops-live[aria-busy="true"]::before { background: var(--ds-ink-4); box-shadow: none; }
@@ -330,9 +355,10 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 /* 휴대폰 (OpsSubC2 09, 2026-12-10): one compact top row (store name, live dot), a pill menu row, the sub tabs as
    one full-width box; the page title is kept for screen readers only. */
 @media (max-width: 639px) {
-  .am.am-ops-shell .am-ops-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding: 0; }
+  .am.am-ops-shell .am-ops-top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 8px; padding: 0; }
+  .am.am-ops-shell .am-ops-account { margin-right: 10px; }
   .am.am-ops-shell .am-ops-brand { min-height: 48px; padding: 0 16px; }
-  .am.am-ops-shell .am-ops-status { min-height: 48px; padding: 0 16px 0 0; }
+  .am.am-ops-shell .am-ops-status { min-height: 48px; padding: 0; }
   .am.am-ops-shell .am-ops-status > :not(.am-ops-live) { display: none; }
   .am.am-ops-shell .am-ops-live { overflow: hidden; width: 12px; height: 12px; min-height: 0; padding: 0; gap: 0; font-size: 0; white-space: nowrap; }
   /* The top bar has no side padding here, so the tablet rule's negative margin would widen the page by 16px each side. */
