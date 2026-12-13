@@ -17,6 +17,8 @@ test("호출 운영 화면은 설정과 내역을 분리하고 실무 필터를 
   const settings = readSource("app/mypage/menus/[menuId]/calls/settings/page.tsx");
   assert.match(navigation, /호출 설정/);
   assert.match(settings, /<CallItemManager/);
+  // 알림 · 소리 lives in one place; 호출 설정 links to it unless the person cannot open order settings.
+  assert.match(settings, /orderSettingsLinks\(site\)\.length \? <AmOpsCard title="알림 · 소리">[\s\S]*orders\/settings\?tab=notifications/);
   assert.doesNotMatch(source, /<CallItemManager/);
   assert.match(source, /테이블·요청·처리자 검색/);
   assert.match(source, /미처리만/);
