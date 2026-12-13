@@ -3,7 +3,6 @@
 import { useId } from "react";
 
 import { amButtonClass } from "@/components/renewal";
-import { Checkbox } from "@/app/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/app/components/ui/collapsible";
 import { Popover, PopoverContent, PopoverTrigger } from "@/app/components/ui/popover";
 import { CaretDown } from "@/app/components/ui/site-arrow";
@@ -40,23 +39,22 @@ export default function KitchenMenuFilter({ groups, selection, onChange, iconOnl
         )}
       </PopoverTrigger>
       <PopoverContent className={styles.popup} side="bottom" align="end" collisionPadding={12} aria-labelledby={headingId}>
-        <div id={headingId} className={`${styles.title} type-label`}>
+        <div id={headingId} className={styles.title}>
           <FilterFill size={16} /> 메뉴 필터
         </div>
-        <label className={`${styles.option} type-label`}>
-          <Checkbox shape="circle" checked={allState} onCheckedChange={() => onChange(allChecked ? [] : null)} />
+        <label className={styles.option} data-strong="">
+          <FilterCheck checked={allState === true} indeterminate={allState === "indeterminate"} onChange={() => onChange(allChecked ? [] : null)} />
           <span>전체</span>
         </label>
         {groups.map((group, index) => (
           <Collapsible key={group.id} defaultOpen={index === 0} className={styles.category}>
-            <CollapsibleTrigger type="button" className={`${styles.categoryTrigger} type-label`}>
+            <CollapsibleTrigger type="button" className={styles.categoryTrigger}>
               <span>{group.name}</span><CaretDown size={18} />
             </CollapsibleTrigger>
             <CollapsibleContent className={styles.categoryItems}>
               {group.items.map(item => (
-                <label key={item.key} className={`${styles.option} type-body-sm`}>
-                  <Checkbox shape="circle" checked={!selection || selection.has(item.key)}
-                    onCheckedChange={value => toggleItem(item.key, value === true)} />
+                <label key={item.key} className={styles.option}>
+                  <FilterCheck checked={!selection || selection.has(item.key)} onChange={value => toggleItem(item.key, value)} />
                   <span>{item.name}</span>
                 </label>
               ))}
@@ -66,4 +64,10 @@ export default function KitchenMenuFilter({ groups, selection, onChange, iconOnl
       </PopoverContent>
     </Popover>
   );
+}
+
+/** Native checkbox for the kitchen filter popups (portalled, so it carries its own look from the module CSS). */
+export function FilterCheck({ checked, indeterminate = false, onChange }: { checked: boolean; indeterminate?: boolean; onChange: (checked: boolean) => void }) {
+  return <input type="checkbox" checked={checked} aria-checked={indeterminate && !checked ? "mixed" : checked}
+    ref={node => { if (node) node.indeterminate = indeterminate && !checked; }} onChange={event => onChange(event.target.checked)} />;
 }

@@ -68,7 +68,7 @@ export default async function PickupQueuePage({ params }: { params: Promise<{ me
 
   return (
     <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="pickup">
-      <div className="site-stack-content">
+      <div className="am-ops-page">
         <SectionHeader titleHidden title="대기번호"/>
         {manualNotice}
         {data.pickupOrders ? <AlimtalkBalanceNotice status={data.alimtalk} menuId={menuId} canCharge={selectedSite.isOwner} /> : null}

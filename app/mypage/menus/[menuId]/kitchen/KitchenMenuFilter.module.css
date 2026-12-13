@@ -1,11 +1,14 @@
+/* Store-operations C filter popup (2026-12-13): fixed ops values, sizes from the shared 13/14 scale tokens. The popover is portalled, so nothing here relies on the shell scope. */
 .popup[data-slot="popover-content"][data-state] {
   width: min(15.5rem, var(--radix-popover-content-available-width));
   max-height: var(--radix-popover-content-available-height);
   overflow-y: auto;
-  padding: var(--site-space-title-copy);
-  border: 1px solid var(--ui-border-strong);
-  border-radius: var(--ui-radius-card);
-  box-shadow: none;
+  padding: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: #000;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
 }
 
 .title,
@@ -14,55 +17,33 @@
   display: flex;
   width: 100%;
   min-width: 0;
-  min-height: var(--ui-menu-row-height);
+  min-height: 40px;
   align-items: center;
-  gap: var(--site-space-copy);
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: var(--site-type-14);
+  line-height: 1.4;
+  letter-spacing: 0;
 }
 
-.title {
-  margin-bottom: var(--site-space-detail);
-  font-weight: var(--font-weight-semibold);
-}
-
-.option,
-.categoryTrigger {
-  cursor: pointer;
-}
+.title { margin-bottom: 4px; font-size: var(--site-type-13); font-weight: 700; color: #6b6b6b; }
+.option { font-weight: 400; cursor: pointer; }
+.option[data-strong] { font-weight: 600; }
+.option > input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: #000; cursor: inherit; }
+.categoryTrigger { justify-content: space-between; text-align: start; font-weight: 600; cursor: pointer; }
 
 .option > span,
-.categoryTrigger > span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
+.categoryTrigger > span { min-width: 0; overflow-wrap: anywhere; }
 
-.category {
-  border-bottom: 1px solid var(--ui-border);
-}
-
-.categoryTrigger {
-  justify-content: space-between;
-  text-align: start;
-  font-weight: var(--font-weight-semibold);
-}
-
-.categoryTrigger svg {
-  flex: none;
-}
-
-.categoryTrigger[data-state="open"] svg {
-  transform: rotate(180deg);
-}
-
-.categoryTrigger:focus-visible {
-  outline: 2px solid var(--ui-focus);
-  outline-offset: -2px;
-}
-
-.categoryItems {
-  border-top: 1px solid var(--ui-border);
-}
+.category { border-top: 1px solid #ececec; }
+.categoryTrigger svg { flex: none; }
+.categoryTrigger[data-state="open"] svg { transform: rotate(180deg); }
+.categoryTrigger:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
+.categoryItems { padding-bottom: 4px; }
 
 .option:hover,
-.categoryTrigger:hover {
-  background: var(--ui-surface-muted);
-}
+.categoryTrigger:hover { background: #f7f7f7; }

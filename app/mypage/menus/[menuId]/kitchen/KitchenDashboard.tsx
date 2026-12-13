@@ -4,9 +4,9 @@ import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { Fragment, useEffect, useId, useState, useTransition, type ReactNode } from "react";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/app/components/ui/alert-dialog";
 import { List, PrinterFill, LayoutGrid } from "@/app/components/ui/site-icon";
 import { amButtonClass, AmNotice } from "@/components/renewal";
+import AmDialog from "@/components/renewal/AmDialog";
 import { AmCheck, AmOpsTitlebarTools, AmViewSwitch, AmOpsRefresh } from "@/components/renewal/AmOpsWork";
 import { X } from "@/app/components/ui/site-icon";
 import OrderReceipt from "@/components/mypage/OrderReceipt";
@@ -299,7 +299,7 @@ export default function KitchenDashboard({
                           move([dragged.id], KITCHEN_STAGE_ACTIONS[value]);
                         }}>
                         <header className={styles.columnHeader}>
-                          <h3 id={headingId} className={`${styles.stageName} am-ops-kcol-name type-item-title`}>
+                          <h3 id={headingId} className={`${styles.stageName} am-ops-kcol-name`}>
                             {COLUMN_LABELS[value]}
                             <span className={`${styles.stageCount} am-ops-kcol-count`}>{stageOrders.length}</span>
                           </h3>
@@ -352,18 +352,12 @@ export default function KitchenDashboard({
       </div>
       <KitchenCancelDialog key={cancelId ?? "none"} order={orders.find(order => order.id === cancelId)} busy={pending} error={cancelError}
         onClose={() => { if (!pending) setCancelId(undefined); }} onConfirm={cancelOrder} />
-      <AlertDialog open={returnIds.length > 0} onOpenChange={open => { if (!open) setReturnIds([]); }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>조리전으로 되돌릴까요?</AlertDialogTitle>
-            <AlertDialogDescription>선택한 주문 {returnIds.length}건의 조리 시작을 되돌립니다.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>취소</AlertDialogCancel>
-            <AlertDialogAction onClick={() => submit({ menuSiteId, orderIds: returnIds, action: "return" })}>조리전 처리</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <AmDialog open={returnIds.length > 0} onOpenChange={open => { if (!open) setReturnIds([]); }} size="sm" surface="ops"
+        title="조리전으로 되돌릴까요?" subtitle={`선택한 주문 ${returnIds.length}건의 조리 시작을 되돌립니다.`}
+        footer={<>
+          <button type="button" className={amButtonClass()} onClick={() => setReturnIds([])}>취소</button>
+          <button type="button" className={amButtonClass({ variant: "primary" })} onClick={() => { const ids = returnIds; setReturnIds([]); submit({ menuSiteId, orderIds: ids, action: "return" }); }}>조리전 처리</button>
+        </>}>{null}</AmDialog>
     </>
   );
 }
