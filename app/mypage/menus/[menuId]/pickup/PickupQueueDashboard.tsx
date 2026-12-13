@@ -179,7 +179,7 @@ export default function PickupQueueDashboard({
             </table>
           </div>
         ) : (
-          <AmOpsEmpty>처리 이력이 없습니다.</AmOpsEmpty>
+          <AmOpsEmpty>오늘 처리한 번호가 없어요.</AmOpsEmpty>
         )}
       </AmDialog>
     </div>

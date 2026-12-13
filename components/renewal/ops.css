@@ -229,7 +229,8 @@
 .am-ops-summary { display: grid; margin: 0; }
 .am-ops-summary > div { display: flex; justify-content: space-between; gap: var(--ds-sp-3, 12px); padding: 12px var(--ds-sp-4, 16px); border-top: var(--ds-border); font-size: var(--ds-fs-14); }
 .am-ops-summary > div:first-child { border-top: 0; }
-.am-ops-summary dt { color: var(--ds-ink-3); }
+.am-ops-summary dt { flex: none; color: var(--ds-ink-3); white-space: nowrap; }
+.am-ops-summary dd { text-align: right; }
 .am-ops-summary dd { margin: 0; font-weight: var(--ds-fw-bold); }
 @media (max-width: 639px) {
   .am-ops-srow-control:has(> .am-segment) { flex: 1 1 100%; }

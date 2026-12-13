@@ -22,6 +22,6 @@ export default function OperationsHistoryTable<T extends { id: string; tableId: 
       {recordSources ? <td>{row.record ? recordSources[row.record.id]?.menuSiteName ?? "확인 불가" : "—"}</td> : null}
       <td>{row.record && recordSources ? recordSources[row.record.id]?.roomName ?? "확인 불가" : row.roomName}</td><td data-nowrap><b>{row.pointLabel}</b></td>
       {row.record ? renderRecord(row.record) : <><td>—</td><td><span className="am-ops-muted">{noun} 내역 없음</span></td><td>—</td><td>—</td><td>—</td></>}
-    </tr>) : <tr><td colSpan={recordSources ? 8 : 7}><p className="am-ops-muted" role="status">표시할 {noun} 내역이 없습니다.</p></td></tr>}</tbody>
+    </tr>) : <tr><td colSpan={recordSources ? 8 : 7}><p className="am-ops-muted" role="status">조건에 맞는 {noun}이 없어요.</p></td></tr>}</tbody>
   </table></div>;
 }

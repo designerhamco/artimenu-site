@@ -14,7 +14,7 @@ import { loadManualOrderCatalog, submitManualOrderAction } from "../orders/manua
 import KitchenDashboard from "./KitchenDashboard";
 
 export const metadata: Metadata = {
-  title: "주방 대시보드 | 아티메뉴",
+  title: "주방 | 아티메뉴",
   robots: { index: false, follow: false },
 };
 

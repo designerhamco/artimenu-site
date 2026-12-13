@@ -29,7 +29,7 @@ import { listPickupQueueDashboard } from "@/lib/server/pickup-queue-service";
 import { getStoreOperationsContext } from "@/lib/server/store-operations-context";
 
 export const metadata: Metadata = {
-  title: "매장 운영 | 아티메뉴",
+  title: "요약 | 아티메뉴",
   robots: { index: false, follow: false },
 };
 

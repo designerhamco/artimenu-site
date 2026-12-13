@@ -326,7 +326,6 @@ export default function OrderDashboard({
           <>
             <AmOpsTitlebarTools>
               <span className="am-ops-titlebar-note">{view?.error ? "조회 조건을 확인해 주세요." : `${view?.filters.from === view?.filters.to ? view?.filters.from : `${view?.filters.from} ~ ${view?.filters.to}`} · 주문 ${(view?.totalCount ?? orders.length).toLocaleString("ko-KR")}건`}</span>
-              <AmOpsRefresh busy={refreshing} onClick={() => refresh(() => router.refresh())} />
             </AmOpsTitlebarTools>
             {!view?.error && <section className="am-ops-hpanel" aria-label={`주문 이력 · 현재 페이지 ${orders.length}건`}>{list}</section>}
             {view && !view.error && (view.newerCursor || view.olderCursor) ? <nav className="am-ops-pager" aria-label="주문 이력 페이지 이동">

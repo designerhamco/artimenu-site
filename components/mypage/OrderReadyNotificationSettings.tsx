@@ -5,7 +5,7 @@ import { amButtonClass, AmField, AmNotice } from "@/components/renewal";
 import { AmOpsCard, AmOpsChip, AmOpsSettingRow } from "@/components/renewal/AmOps";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
-import { formatKoreanDateTime } from "@/lib/korean-date-time";
+import { formatKoreanShortDateTime } from "@/lib/korean-date-time";
 import { MERCHANT_TEMPLATE_LABELS, ORDER_READY_TEMPLATE_CONTENT } from "@/lib/order-ready-message";
 import { findAlimtalkCategory, type MerchantChannelAction, type MerchantChannelInput, type MerchantChannelPage, type MerchantChannelResult } from "@/lib/merchant-alimtalk-channel";
 
@@ -82,10 +82,10 @@ export default function OrderReadyNotificationSettings({ initial, action, aside,
         <div className="am-ops-atk-main">
           {!initial.available && <div className="am-ops-srow-note"><AmNotice tone="info" role="status">{initial.message ?? "채널 연결을 사용할 수 없습니다."}</AmNotice></div>}
           {connected ? <>
-            <AmOpsSettingRow label="매장 채널" description={connection.verifiedAt ? `연결일 ${formatKoreanDateTime(connection.verifiedAt)}` : undefined}>
+            <AmOpsSettingRow label="매장 채널" description={connection.verifiedAt ? `연결일 ${formatKoreanShortDateTime(connection.verifiedAt)}` : undefined}>
               <b className="am-ops-atk-value">{connection.channelId}</b>
             </AmOpsSettingRow>
-            <AmOpsSettingRow label="조리완료 안내 메시지" description={<><span role="status"><AmOpsChip tone={templateStatus === "approved" ? "success" : templateProblem ? "accent" : "neutral"}>{MERCHANT_TEMPLATE_LABELS[templateStatus]}</AmOpsChip></span>{template?.checkedAt ? <> · 확인일 {formatKoreanDateTime(template.checkedAt)}</> : null}</>}>
+            <AmOpsSettingRow label="조리완료 안내 메시지" description={<><span role="status"><AmOpsChip tone={templateStatus === "approved" ? "success" : templateProblem ? "accent" : "neutral"}>{MERCHANT_TEMPLATE_LABELS[templateStatus]}</AmOpsChip></span>{template?.checkedAt ? <> · 확인일 {formatKoreanShortDateTime(template.checkedAt)}</> : null}</>}>
               <button type="button" className={amButtonClass({ variant: "outline", size: "sm" })} disabled={disabled} aria-busy={busy}
                 onClick={() => run({ intent: templateStatus === "unregistered" ? "prepare-template" : "refresh-template" })}>{templateStatus === "unregistered" ? "메시지 준비" : "상태 새로고침"}</button>
             </AmOpsSettingRow>

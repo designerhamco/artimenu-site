@@ -481,7 +481,7 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 
 /* ── 대기번호 (OpsSubC4 14 · 14-2 measured) ── */
 .am-ops-howtag { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: #efefef; font-size: 13px; font-weight: 600; color: #444; white-space: nowrap; }
-.am.am-ops-shell .am-ops-plink { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; font-size: 14px; font-weight: 600; color: #0000ee; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.am.am-ops-shell .am-ops-plink { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; font-size: 14px; font-weight: 600; color: #000; text-decoration: none; white-space: nowrap; }
 .am.am-ops-shell .am-ops-plink > svg { width: 14px; height: 14px; }
 .am-ops-preg-wrap { position: relative; flex: none; }
 .am.am-ops-shell .am-ops-preg-wrap > .am-btn > svg { width: 16px; height: 16px; }
@@ -496,7 +496,11 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am.am-ops-shell .am-ops-preg-field > .am-input { height: 40px; padding: 0 12px; border-radius: 10px; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .am.am-ops-shell .am-ops-preg > .am-btn { width: 100%; height: 40px; }
 .am-ops-pboard { gap: 16px; }
-.am-ops-pcols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; min-height: 560px; }
+.am-ops-pcols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; min-height: clamp(320px, calc(100dvh - 260px), 560px); }
+/* Number fields in store operations: no browser spin arrows (번호 직접 등록). */
+.am.am-ops-shell input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.am.am-ops-shell input[type="number"]::-webkit-inner-spin-button,
+.am.am-ops-shell input[type="number"]::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
 .am-ops-pcols[data-cols="3"] { grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr); }
 .am-ops-pcol { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border-radius: 14px; background: #efefef; }
 .am.am-ops-shell .am-ops-pcol-h { display: flex; align-items: center; gap: 8px; margin: 0; padding: 2px 4px; font-size: 15px; font-weight: 700; }
