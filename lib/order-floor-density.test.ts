@@ -32,5 +32,7 @@ test("주문 배치도는 남은 화면 높이를 채우고, 테이블을 고를
   assert.doesNotMatch(source, /refreshControl/);
   assert.match(css, /\.am-ops-orderbody\[data-fill\] \{ height: max\(440px, calc\(100dvh - 148px\)\)/);
   assert.match(css, /minmax\(var\(--og-w\), 1fr\)/);
+  // A short window keeps every row on screen: 자세히 rows go down to 112px (name, state, one menu line, amount).
+  assert.match(css, /\.am-ops-ogrid \{ --og-w: 160px; --og-h: 112px;/);
   assert.match(css, /\[data-order-density="compact"\] > \.am-ops-ogrid \{ --og-w: 120px; --og-h: 88px; \}/);
 });

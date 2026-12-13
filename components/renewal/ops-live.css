@@ -538,9 +538,9 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am-ops-lnk:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 @media (max-width: 1279px) { .am-ops-pcols[data-cols="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .am-ops-pcols[data-cols="3"] > :first-child { grid-column: 1 / -1; } }
 @media (max-width: 767px) { .am-ops-pcols, .am-ops-pcols[data-cols="3"] { grid-template-columns: minmax(0, 1fr); min-height: 0; } .am-ops-howtag { display: none; } .am-ops-preg { right: auto; left: 0; width: min(340px, calc(100vw - 32px)); } }
-.am.am-ops-shell .am-ops-titlebar .am-btn { min-height: 0; font-size: 16px; font-weight: 400; }
+.am.am-ops-shell .am-ops-titlebar .am-btn { min-height: 0; }
 .am.am-ops-shell .am-ops-preg-field > .am-input { min-height: 0; }
-.am.am-ops-shell .am-ops-titlebar .am-ops-preg > .am-btn { min-height: 0; height: 40px; font-size: 16px; font-weight: 400; }
+.am.am-ops-shell .am-ops-titlebar .am-ops-preg > .am-btn { min-height: 0; height: 40px; }
 .am.am-ops-shell .am-ops-titlebar .am-ops-prd-a > .am-btn { font-size: 13px; }
 
 /* 설정 · 조리완료 알림톡 (OpsSubC2 08-2, measured 2026-12-10): boxes on the left, the customer's message as a

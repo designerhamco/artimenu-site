@@ -195,7 +195,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
                     <PointOrderItems order={order} onRemove={permissions.canCancelUnpaid && !pending && canRemoveOrderItem(order)
                       ? (itemId, trigger) => { operationTrigger.current = trigger; setRemoval({ orderId: order.id, itemId }); } : undefined} />
                     {order.cancellationReason && <p className="am-ops-note">취소 사유 · {order.cancellationReason}</p>}
-                    {order.items.length > 1 || ordered.length > 1 ? <div className="am-ops-dtotal"><span>합계</span><b>{formatAmount(order.totalAmount)}</b></div> : null}
+                    {ordered.length > 1 ? <div className="am-ops-dtotal"><span>합계</span><b>{formatAmount(order.totalAmount)}</b></div> : null}
                     {permissions.canManage && order.acceptStage === "waiting" && (
                       <form action={submit} className="am-ops-acc">
                         <input type="hidden" name="menuSiteId" value={menuSiteId} />
