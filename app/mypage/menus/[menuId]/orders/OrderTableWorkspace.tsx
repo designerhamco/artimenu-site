@@ -528,10 +528,9 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
     <section className="am-ops-page" aria-label="주문 테이블·리스트 보기">
       <ActionFeedbackToast message={feedback?.message} tone="success" eventKey={feedback} />
       {titleTools}
-      {/* 단계 버튼은 서랍 위로 (2026-12-13): the drawer starts level with the room box, not with the stage row. */}
-      {stages}
       <div className="am-ops-orderbody" data-drawer={Boolean(drawer) || undefined} data-fill={view === "map" && Boolean(roomGrid) || undefined}>
         <div className="am-ops-gwrap">
+          {stages}
           {freshByTable.size > 0 ? <div className="am-ops-freshbar" role="status">
             <span className="am-ops-freshbar-title"><i aria-hidden="true" />새 주문이 들어온 테이블</span>
             {[...freshByTable].map(([tableId, list]) => {
