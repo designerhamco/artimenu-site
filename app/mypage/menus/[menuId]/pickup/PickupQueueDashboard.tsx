@@ -8,7 +8,7 @@ import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
-import { AmOpsChip, AmOpsEmpty } from "@/components/renewal/AmOps";
+import { AmOpsChip } from "@/components/renewal/AmOps";
 import { AmOpsSpacer, AmOpsTitlebarTools } from "@/components/renewal/AmOpsWork";
 import { Bell, Check, Clock, MessageSquare, Monitor, MoreHorizontal, Plus, X } from "@/app/components/ui/site-icon";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/app/components/ui/dropdown-menu";
@@ -24,7 +24,8 @@ import {
   transitionPickupQueueAction,
   type PickupQueueActionState,
 } from "./actions";
-import { ArrowUpRight, RefreshCw } from "@/app/components/ui/site-arrow";
+import { ArrowUpRight } from "@/app/components/ui/site-arrow";
+import AmOpsNewWindowLink from "@/components/renewal/AmOpsNewWindowLink";
 
 const initialPickupQueueActionState: PickupQueueActionState = {
   status: "idle",
@@ -105,13 +106,16 @@ export default function PickupQueueDashboard({
         <span className="am-ops-howtag">{pickupOrders ? "손님이 가지러 와요 · 번호 = 주문 번호" : "번호를 직접 등록해 불러요"}</span>
         <AmOpsSpacer />
         <ManualRegister menuSiteId={menuSiteId} pickupOrders={pickupOrders} />
-        <a href={`/pickup/${encodeURIComponent(slug)}`} target="_blank" rel="noreferrer" aria-label="고객 대기판 열기 (새 창)" className="am-ops-plink">
+        {/* PC·태블릿은 새 창, 휴대폰은 같은 탭 (요약과 같은 규칙). */}
+        <AmOpsNewWindowLink href={`/pickup/${encodeURIComponent(slug)}`} className="am-ops-plink">
           고객 대기판 열기
-          <ArrowUpRight aria-hidden="true" />
-        </a>
+          <ArrowUpRight aria-hidden="true" className="am-ops-nw" />
+        </AmOpsNewWindowLink>
       </AmOpsTitlebarTools>
 
-      <div className="am-ops-pcols" data-cols={pickupOrders ? 3 : 2}>
+      {/* 번호가 하나도 없으면 칸을 내용 높이로 줄여, 오늘 처리 줄이 첫 화면에 보이게 해요 (2026-12-14). */}
+      <div className="am-ops-pcols" data-cols={pickupOrders ? 3 : 2}
+        data-empty={(pickupOrders ? cooking.length : 0) + waiting.length + ready.length === 0 || undefined}>
         {pickupOrders ? (
           <section className="am-ops-pcol" aria-label={`만드는 중 ${cooking.length}건`}>
             <h3 className="am-ops-pcol-h"><i style={{ background: "#2D4A7A" }} />만드는 중 <small>{cooking.length}</small></h3>
@@ -152,7 +156,7 @@ export default function PickupQueueDashboard({
         <button type="button" className="am-ops-lnk" onClick={() => setHistoryOpen(true)}>오늘 이력 · 다시 부르기</button>
       </div>
 
-      <AmDialog open={historyOpen} onOpenChange={setHistoryOpen} title="오늘 처리 이력" subtitle={`${businessDate} · ${processed.length}건`} size="lg" surface="ops">
+      <AmDialog open={historyOpen} onOpenChange={setHistoryOpen} title="오늘 처리 이력" subtitle={`${koreanDay(businessDate)} · ${processed.length}건`} size="lg" surface="ops">
         {processed.length > 0 ? (
           <div className="am-ops-tablewrap">
             <table className="am-ops-table" data-density="dense">
@@ -179,7 +183,7 @@ export default function PickupQueueDashboard({
             </table>
           </div>
         ) : (
-          <AmOpsEmpty>오늘 처리한 번호가 없어요.</AmOpsEmpty>
+          <p className="am-ops-pcol-empty">오늘 처리한 번호가 없어요</p>
         )}
       </AmDialog>
     </div>
@@ -215,7 +219,7 @@ function ManualRegister({ menuSiteId, pickupOrders }: { menuSiteId: string; pick
             <h5>번호 직접 등록</h5>
             <button type="button" aria-label="닫기" onClick={() => setOpen(false)}><X aria-hidden="true" /></button>
           </div>
-          <p>아티메뉴 밖에서 받은 주문(포스 · 배달앱 · 전화)을 대기판에 띄울 때 써요. 1부터 9999까지, 오늘 이미 쓴 번호는 다시 쓸 수 없어요.</p>
+          <p>포스 · 배달앱 · 전화 주문 번호를 대기판에 띄워요 (1~9999)</p>
           <input type="hidden" name="menuSiteId" value={menuSiteId} />
           <label className="am-ops-preg-field">
             <span>번호</span>
@@ -329,12 +333,11 @@ function useNow() {
 function AutoCompleteSetting({ menuSiteId, minutes, editable }: { menuSiteId: string; minutes: number; editable: boolean }) {
   const [state, action, pending] = useActionState(savePickupAutoCompleteAction, initialPickupQueueActionState);
   const label = (value: number) => (value === 0 ? "끔" : `${value}분`);
-  if (!editable) return <span className="am-ops-pauto"><RefreshCw aria-hidden="true" />{minutes === 0 ? "자동 픽업 완료 꺼짐" : `부르고 ${minutes}분 지나면 자동 픽업 완료`}</span>;
+  if (!editable) return <span className="am-ops-pauto">{minutes === 0 ? "자동 픽업 완료 꺼짐" : `부르고 ${minutes}분 지나면 자동 픽업 완료`}</span>;
   return (
     <form action={action} className="am-ops-pauto">
       <ActionFeedbackToast message={state.message} tone={state.status === "success" ? "success" : "error"} eventKey={state} />
       <input type="hidden" name="menuSiteId" value={menuSiteId} />
-      <RefreshCw aria-hidden="true" />
       <label htmlFor="pickupAutoComplete">부르고</label>
       <select id="pickupAutoComplete" name="autoCompleteMinutes" defaultValue={String(minutes)} disabled={pending}
         onChange={(event) => event.currentTarget.form?.requestSubmit()}>
@@ -361,4 +364,12 @@ function RecallButton({ menuSiteId, entryId }: { menuSiteId: string; entryId: st
       </button>
     </form>
   );
+}
+
+/** "2026-12-14" → "12월 14일 (월)", the same day words as 주문 이력. */
+function koreanDay(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return value;
+  const weekday = new Intl.DateTimeFormat("ko-KR", { weekday: "short", timeZone: "Asia/Seoul" }).format(new Date(`${value}T12:00:00+09:00`));
+  return `${Number(match[2])}월 ${Number(match[3])}일 (${weekday})`;
 }
