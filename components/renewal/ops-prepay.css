@@ -34,11 +34,15 @@
 .am-ops-prepay-url { font-variant-numeric: tabular-nums; word-break: break-all; font-size: 14px; }
 .am-ops-prepay-help { margin: 0; padding: 4px 20px 20px 38px; font-size: 14px; line-height: 1.7; color: #333; }
 div.am-ops-prepay-help { padding-left: 20px; }
+/* The help lists read as separate points: a small dot each and a little space between (2026-12-14). */
+.am ul.am-ops-prepay-help { list-style: disc; }
+.am ul.am-ops-prepay-help > li + li { margin-top: 6px; }
+.am ul.am-ops-prepay-help > li::marker { color: #999; }
 div.am-ops-prepay-help ol { margin: 0; padding-left: 18px; }
 .am-ops-prepay-warn { margin: 10px 0 0; font-size: 13px; font-weight: 600; color: #c23600; }
 .am-ops-prepay-off { display: flex; justify-content: flex-end; }
 .am-ops-prepay-link { border: 0; background: none; padding: 8px 0; font-size: 13px; font-weight: 600; color: #e00000; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .am-ops-prepay-link:disabled { color: #999; cursor: default; }
 .am-ops-prepay .am-ops-chip svg { width: 12px; height: 12px; margin-right: 4px; }
-.am-ops-prepay-lead { margin: 0; padding: 0 16px 16px; font-size: 14px; line-height: 1.7; color: var(--ds-ink-3, #6b6b6b); }
+.am-ops-prepay-lead { margin: 0; padding: 0; font-size: 14px; line-height: 1.7; color: var(--ds-ink-3, #6b6b6b); }
 .am-ops-prepay-dim { opacity: .6; }

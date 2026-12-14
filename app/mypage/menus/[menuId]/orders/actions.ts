@@ -62,7 +62,7 @@ export async function mutateOrderAction(
       orderId = result.groupId;
       groupMessage = intent === "combine" ? `주문 ${result.count}건을 결합했습니다.`
         : intent === "release" ? "주문 결합을 해제했습니다."
-          : `결합 주문 ${result.count}건의 외부 결제 완료를 기록했습니다.`;
+          : `결합 주문 ${result.count}건의 결제를 기록했어요.`;
     } else if (intent === "accept-batch") {
       const result = await acceptWaitingOrders({ menuSiteId, orderIds: formData.getAll("orderIds") });
       groupMessage = `주문 ${result.accepted}건을 접수했어요. 주방 ‘조리 전’에 들어갔어요.`
@@ -94,7 +94,7 @@ export async function mutateOrderAction(
       });
     } else if (intent === "manual-payment-batch") {
       const result = await markOrdersManualPayment({ menuSiteId, orderIds: formData.getAll("orderIds"), method: formString(formData, "method") });
-      groupMessage = `주문 ${result.paid}건의 외부 결제 완료를 기록했어요.`
+      groupMessage = `주문 ${result.paid}건의 결제를 기록했어요.`
         + (result.skipped ? ` 상태가 바뀐 ${result.skipped}건은 건너뛰었어요.` : "");
     } else if (intent === "manual-payment") {
       await markOrderManualPayment({
@@ -114,7 +114,7 @@ export async function mutateOrderAction(
     return {
       status: "success",
       message: groupMessage ?? (movedCount ? `주문 ${movedCount}건을 이동했습니다.` : intent === "manual-payment"
-        ? "외부 결제 완료로 기록했습니다."
+        ? "결제를 기록했어요."
         : intent === "cancel"
           ? "미결제 주문을 취소했습니다."
           : intent === "remove-item"
