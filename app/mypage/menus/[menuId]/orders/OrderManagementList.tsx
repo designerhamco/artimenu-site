@@ -218,7 +218,7 @@ export default function OrderManagementList({ toolsSlot, orders, roomNames, menu
               })}
             </tbody>
           ))}
-          {!sections.length && <tbody><tr><td colSpan={9}><p className="am-ops-muted" role="status">조건에 맞는 주문이 없습니다.</p></td></tr></tbody>}
+          {!sections.length && <tbody><tr><td colSpan={9}><p className="am-ops-muted am-ops-tempty" role="status">조건에 맞는 주문이 없어요</p></td></tr></tbody>}
         </table>
       </div>
       {selectedOrders.length > 0 && (

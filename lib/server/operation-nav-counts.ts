@@ -36,3 +36,15 @@ export async function loadOperationNavCounts(menuSiteId: string, access: { order
   } catch { /* numbers are optional */ }
   return counts;
 }
+
+/**
+ * 처리할 주문 for the 카운터 tab while 주문 이력 is open (2026-12-14 카운터 검토): the same rule as `isCurrentOrder`
+ * (not cancelled; not served, or served but unpaid). Undefined when it cannot be read.
+ */
+export async function countCurrentOrders(menuSiteId: string): Promise<number | undefined> {
+  try {
+    const result = await createAdminClient().from("menu_customer_orders").select("id", { count: "exact", head: true })
+      .eq("menu_site_id", menuSiteId).neq("status", "cancelled").or("status.neq.served,payment_status.eq.unpaid");
+    return !result.error && typeof result.count === "number" ? result.count : undefined;
+  } catch { return undefined; }
+}
