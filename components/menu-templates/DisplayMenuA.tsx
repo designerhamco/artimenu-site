@@ -110,7 +110,9 @@ type DisplayFitMeasurement = {
 };
 
 const DISPLAY_MAX_PRICE_OPTIONS = 3;
-const DISPLAY_OPTION_GRID_GAP = "clamp(16px, calc(var(--display-row) * 0.4), 34px)";
+// The px ceilings are the 1920×1080 values; past that screen size they grow with the screen
+// (vw for side padding, vh for price columns), so a larger TV keeps the same proportions.
+const DISPLAY_OPTION_GRID_GAP = "clamp(16px, calc(var(--display-row) * 0.4), max(34px, 3.148vh))";
 const DISPLAY_FIT_MAX_ITERATIONS = 10;
 const DISPLAY_FIT_MAX_PHASE = 4;
 const DISPLAY_FIT_MIN_SCALE = 0.08;
@@ -370,7 +372,7 @@ function getOptionGridStyle(optionHeaders: DisplayOptionHeader[]): CSSProperties
   const optionCount = Math.max(optionHeaders.length, 1);
 
   return {
-    "--display-option-col-width": "clamp(52px, calc(var(--display-row) * 1.24), 112px)",
+    "--display-option-col-width": "clamp(52px, calc(var(--display-row) * 1.24), max(112px, 10.37vh))",
     "--display-option-grid-gap": DISPLAY_OPTION_GRID_GAP,
     gridTemplateColumns: `repeat(${optionCount}, var(--display-option-col-width))`,
     columnGap: "var(--display-option-grid-gap)",
@@ -1126,8 +1128,8 @@ function DisplayMenuColumn({
     <div
       className="h-full min-h-0 overflow-hidden bg-[var(--display-surface-color)] px-[var(--display-column-padding-x)] py-[var(--display-column-padding-y)]"
       style={{
-        "--display-column-padding-x": "clamp(33px, 3.45vw, 62px)",
-        "--display-column-padding-y": "clamp(24px, 2.5vw, 46px)",
+        "--display-column-padding-x": "clamp(33px, 3.45vw, max(62px, 3.229vw))",
+        "--display-column-padding-y": "clamp(24px, 2.5vw, max(46px, 2.396vw))",
         containerType: "size",
       } as CSSProperties}
       data-display-menu-column=""
