@@ -9,12 +9,10 @@ import type { AmStep } from "@/components/renewal/AmStepBar";
 
 type RailAction = { href: string } | { disabledReason: string } | null;
 
-/** Cookie the editor page reads so an expanded rail stays expanded across tabs and reloads. */
-const AM_RAIL_COOKIE = "am_rail_open";
-
 /**
  * PC step rail for wide tabs (메뉴판 구성, 디자인), 2026-12-02: a 64px column with numbered steps that expands in place
- * into the full step card. The content column narrows instead of being covered, and the choice is remembered.
+ * into the full step card. The content column narrows instead of being covered. It always starts collapsed
+ * (2026-12-14): opening it is not remembered across tabs or reloads.
  */
 /** preview/publicMenu/qr are kept for callers; the shortcuts now live in the top store bar. */
 export default function AmRail({ steps, initialOpen = false, children }: {
@@ -27,10 +25,7 @@ export default function AmRail({ steps, initialOpen = false, children }: {
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(initialOpen);
-  const toggle = (next: boolean) => {
-    setOpen(next);
-    document.cookie = `${AM_RAIL_COOKIE}=${next ? "1" : "0"}; path=/; max-age=31536000; samesite=lax`;
-  };
+  const toggle = (next: boolean) => setOpen(next);
 
   return (
     <div className="am-rail-wrap" data-open={open || undefined}>
