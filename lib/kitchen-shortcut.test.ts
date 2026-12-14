@@ -8,6 +8,8 @@ test("주방 바로가기는 따로 쓰는 브라우저 창을 인쇄 창 없이
   const script = buildKitchenShortcutScript(url);
   assert.match(script, /^@echo off\r\n/);
   assert.match(script, /--kiosk-printing/);
+  assert.match(script, /--disable-backgrounding-occluded-windows/);
+  assert.match(script, /--disable-background-timer-throttling/);
   assert.match(script, /--user-data-dir="%PROFILE%"/);
   assert.match(script, /set "BROWSER=chrome"/);
   assert.ok(script.includes(`"${url}"`));
