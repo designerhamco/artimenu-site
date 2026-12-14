@@ -32,7 +32,7 @@ function loadPage(section: "tables" | "kiosks" | "qr", context: () => Promise<un
     "@/lib/table-qr-session-tokens": {},
     "@/lib/menu-url": {},
     "@/lib/server/menu-order-settings-service": {},
-    "@/lib/server/table-terminal-service": {},
+    "@/lib/server/table-terminal-service": { syncTerminalReception: async () => ({ lost: [] }) },
     "@/lib/server/order-point-device-settings": { async loadOrderPointDeviceSettings() { privateReads++; throw new Error("Unexpected device read"); } },
     "@/lib/terminal-device-info": { detectTerminalDevice },
     "@/lib/server/store-operations-context": { getStoreOperationsContext: context },

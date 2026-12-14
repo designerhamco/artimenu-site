@@ -35,6 +35,7 @@ export function OrderPointChannelGroups({ menuSiteId, point, connectionState, on
   const kiosk = point.kind === "kiosk";
   const known = Boolean(connectionState?.available);
   const connected = known && connectionState!.connections.some(item => item.tableId === point.id);
+  const lost = known && !connected && Boolean(connectionState!.lost?.includes(point.id));
   const terminalReason = reason ?? (!known ? ORDER_POINT_CONNECTION_UNKNOWN : connected ? null : TABLET_CONNECTION_FIRST);
   const policy = point.policy ?? DEFAULT_ORDER_POINT_POLICY;
   const control = (channel: "terminal" | "customer", feature: OrderPointFeature) => <OrderPointFeatureControl inline menuSiteId={menuSiteId} tableId={point.id} label={point.label}
@@ -51,15 +52,16 @@ export function OrderPointChannelGroups({ menuSiteId, point, connectionState, on
     </section> : null}
     <section className="am-ops-pgroup" aria-label={`${point.label} ${tabletName}`}>
       <header><b>{tabletName}</b>
-        {point.draft ? <small>저장 후 연결할 수 있어요</small> : <span className="am-ops-pconn" data-state={!known ? "unknown" : connected ? "on" : "off"}>
-          <i aria-hidden="true" />{!known ? "확인 불가" : connected ? `연결됨${devices.length > 1 ? ` ${devices.length}대` : ""}` : "연결 안 됨"}
+        {point.draft ? <small>저장 후 연결할 수 있어요</small> : <span className="am-ops-pconn" data-state={!known ? "unknown" : connected ? "on" : lost ? "lost" : "off"}>
+          <i aria-hidden="true" />{!known ? "확인 불가" : connected ? `연결됨${devices.length > 1 ? ` ${devices.length}대` : ""}` : lost ? "연결 끊김" : "연결 안 됨"}
           <button type="button" className="am-ops-sbtn" data-primary={known && !connected ? "" : undefined} aria-label={`${point.label} ${tabletName} ${connected ? "연결 관리" : "연결하기"}`}
-            onClick={() => onConnect(point.id)}>{!known ? "다시 확인" : connected ? "연결 관리" : "연결하기"}</button>
+            onClick={() => onConnect(point.id)}>{!known ? "다시 확인" : connected ? "연결 관리" : lost ? "다시 연결" : "연결하기"}</button>
         </span>}
       </header>
       {control("terminal", "orders")}
       {control("terminal", "calls")}
-      {!point.draft && known && !connected ? <p className="am-ops-phint">{tabletName}{kiosk ? "를" : "을"} 연결하면 주문 · 호출을 켤 수 있어요</p> : null}
+      {lost ? <p className="am-ops-phint" data-tone="danger">30일 동안 쓰지 않아 연결이 끊겼어요. 태블릿 주문 · 호출도 꺼졌으니 다시 연결해 주세요</p>
+        : !point.draft && known && !connected ? <p className="am-ops-phint">{tabletName}{kiosk ? "를" : "을"} 연결하면 주문 · 호출을 켤 수 있어요</p> : null}
       {connected && devices.some(item => item.device) ? <p className="am-ops-phint">{devices.map(item => item.device ? formatTerminalDevice(item.device) : "이전 연결").join(" · ")}</p> : null}
     </section>
   </>;

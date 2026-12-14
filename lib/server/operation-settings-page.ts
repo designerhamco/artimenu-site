@@ -7,6 +7,7 @@ import { requireMenuSitePermission } from "./menu-site-access-service";
 import { DEFAULT_MENU_ORDER_SETTINGS } from "@/lib/menu-order-settings";
 import { loadMenuOrderSettings, loadOperationReceptionSummary } from "./menu-order-settings-service";
 import { loadOrderPointDeviceSettings } from "./order-point-device-settings";
+import { syncTerminalReception } from "./table-terminal-service";
 import { listMenuTables } from "./menu-table-management-service";
 import { getStoreOperationsContext } from "./store-operations-context";
 
@@ -35,7 +36,7 @@ export async function loadOperationSettingsPage(menuId: string, feature: "orders
     // Existing point/device permission stays independent of owner-only global settings.
     // Null distinguishes unavailable data from a genuinely empty registration list.
     const pointData = options.includeConfiguration !== false && options.includeDevices !== false && (data || canManageDevices) && site.tableSetupAvailable
-      ? await listMenuTables(menuId).catch(() => null)
+      ? await syncTerminalReception(menuId).catch(() => null).then(() => listMenuTables(menuId)).catch(() => null)
       : null;
     const points = pointData?.tables.map(({ id, label, status, kind, policy, policyAvailable }) => ({
       id, label, status, kind, policy, policyAvailable,

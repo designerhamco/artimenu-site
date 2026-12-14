@@ -899,6 +899,9 @@
 .am.am-ops-shell .am-ops-pconn[data-state="off"] { color: #c23600; }
 .am.am-ops-shell .am-ops-pconn[data-state="off"] i { background: #ff4600; }
 .am.am-ops-shell .am-ops-pconn .am-ops-sbtn { margin-left: 4px; }
+.am.am-ops-shell .am-ops-pconn[data-state="lost"] { color: #e00000; }
+.am.am-ops-shell .am-ops-pconn[data-state="lost"] i { background: #e00000; }
+.am.am-ops-shell .am-ops-phint[data-tone="danger"] { color: #e00000; }
 .am.am-ops-shell .am-ops-phint { margin: 0; padding: 0 0 10px; font-size: 12px; line-height: 1.5; color: #6b6b6b; }
 
 /* 공용 태블릿 연결 guide at the top of the connection dialog (video slot + steps). */

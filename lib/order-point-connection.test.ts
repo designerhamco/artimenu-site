@@ -75,3 +75,14 @@ test("저장 전 항목은 연결·수신을 막고 추가 취소만 초안 편�
  const cancel=renderToStaticMarkup(createElement(OrderPointArchiveControl,{menuSiteId:"site",point:draft,action:()=>{}}));
  assert.match(cancel,/data-unsaved-commit="true"/);assert.match(cancel,/추가 취소/);
 });
+
+test("연결이 끊긴 태블릿은 연결 끊김과 다시 연결로 보인다 (2026-12-14)", async () => {
+  const { OrderPointChannelGroups } = await import("../components/mypage/OrderPointControls");
+  const base = { id: "00000000-0000-4000-8000-000000000001", label: "T1", status: "active" as const, kind: "table" as const, policy: null, policyAvailable: true };
+  const render = (lost: string[]) => renderToStaticMarkup(createElement(OrderPointChannelGroups, { menuSiteId: "site", point: base as never,
+    connectionState: { available: true, connections: [], lost }, onConnect: () => {}, onUpdate: async () => ({ status: "success" as const, message: "" }) }));
+  const lost = render([base.id]);
+  assert.match(lost, /연결 끊김/); assert.match(lost, /다시 연결/); assert.match(lost, /data-state="lost"/);
+  const plain = render([]);
+  assert.match(plain, /연결 안 됨/); assert.doesNotMatch(plain, /연결 끊김/);
+});
