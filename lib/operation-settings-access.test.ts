@@ -205,6 +205,7 @@ test("이전 기기별 설정 주소는 설정 데이터를 읽기 전에 테이
     "@/app/components/ui/section-header": {SectionHeader:()=>null},
     "@/components/renewal": {},
     "@/components/mypage/OperationalSoundSettings": {},
+    "@/components/mypage/ReceiptPrintSettings": {},
     "@/components/mypage/OperationFeatureNavigation": {},
     "../../order-settings/OrderSettingsForm": {},
     "@/lib/server/merchant-alimtalk-channel-service": { loadMerchantChannelPage: async () => { settingsReads++; throw new Error("Unexpected channel read"); } },

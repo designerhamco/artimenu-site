@@ -6,24 +6,26 @@ import { ORDER_SETTINGS_CATEGORIES, type OrderSettingsCategory } from "./operati
 
 /**
  * 주문 설정 분류, store-operations renewal C (OpsSubC2 section 08): the settings list on the left (주문 받는 방식 ·
- * 알림 · 소리 · 조리완료 알림톡 as vertical tabs, then links to 호출 설정 / 호출 항목). The three panels stay mounted,
+ * 알림 · 소리 · 인쇄 · 조리완료 알림톡 as vertical tabs, then links to 호출 설정 / 호출 항목). The three panels stay mounted,
  * so unsaved edits survive switching, as before.
  */
 export default function OrderSettingsCategories({
   payment,
   notifications,
+  print,
   ready,
   initialCategory = "payment",
   callLinks = [],
 }: {
   payment: ReactNode;
   notifications: ReactNode;
+  print?: ReactNode;
   ready: ReactNode;
   initialCategory?: OrderSettingsCategory;
   callLinks?: AmOpsSettingsLink[];
 }) {
-  const panels: Record<OrderSettingsCategory, ReactNode> = { payment, notifications, ready };
+  const panels: Record<OrderSettingsCategory, ReactNode> = { payment, notifications, print, ready };
   return <AmOpsSettingsTabs label="주문 설정 분류" initial={initialCategory}
-    tabs={ORDER_SETTINGS_CATEGORIES.map(item => ({ ...item, panel: panels[item.value] }))}
+    tabs={ORDER_SETTINGS_CATEGORIES.filter(item => item.value !== "print" || print).map(item => ({ ...item, panel: panels[item.value] }))}
     after={<AmOpsSettingsLinks label="호출 설정" items={callLinks} />} />;
 }

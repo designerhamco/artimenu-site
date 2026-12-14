@@ -2,7 +2,6 @@
 import Link from "next/link";
 import type { OrderAlimtalkAction } from "@/lib/order-ready-alimtalk";
 import OrderAlimtalkCell from "./OrderAlimtalkCell";
-import { createPortal } from "react-dom";
 import type { OrderSettlementGroup } from "@/lib/order-settlement";
 import type { ManualOrderActions } from "@/lib/manual-order";
 import OrderTableWorkspace from "./OrderTableWorkspace";
@@ -24,7 +23,8 @@ import OrderAcceptReminder from "@/components/mypage/OrderAcceptReminder";
 import OperationsHistoryViews from "@/components/mypage/OperationsHistoryViews";
 import { useLiveOrderStatuses } from "@/components/mypage/useLiveOrderStatuses";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
-import OrderReceipt, { STATUS_LABELS, PAYMENT_LABELS, formatAmount } from "@/components/mypage/OrderReceipt";
+import { STATUS_LABELS, PAYMENT_LABELS, formatAmount } from "@/components/mypage/OrderReceipt";
+import ReceiptPrintSheet from "@/components/mypage/ReceiptPrintSheet";
 import { shouldRefreshArrivalDashboard } from "@/lib/dashboard-arrival-alerts";
 import { formatKoreanDateTime } from "@/lib/korean-date-time";
 import type { OperationsFloorPlan } from "@/lib/operations-history";
@@ -287,14 +287,7 @@ export default function OrderDashboard({
 
   return (
     <>
-      {printOrders.length > 0 && createPortal(
-        <div className="hidden print:block" data-order-receipt-print>
-          {printOrders.map(order => (
-            <OrderReceipt key={order.id} order={order} menuSiteName={recordSources?.[order.id]?.menuSiteName ?? menuSiteName} />
-          ))}
-        </div>,
-        document.body,
-      )}
+      <ReceiptPrintSheet receipts={printOrders.map(order => ({ key: order.id, order, menuSiteName: recordSources?.[order.id]?.menuSiteName ?? menuSiteName }))} />
       <div className="am-ops-page print:hidden">
         <ActionFeedbackToast
           message={state.message}

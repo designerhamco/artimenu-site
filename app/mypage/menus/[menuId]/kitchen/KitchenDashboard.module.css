@@ -163,10 +163,6 @@
   }
 }
 
-.printReceipt + .printReceipt {
-  break-before: page;
-}
-
 @media (max-width: 63.999rem) {
   .column[data-mobile-active="false"] {
     display: none;
@@ -202,12 +198,6 @@
     .orderGrid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-  }
-}
-
-@media print {
-  :global(body):has(> .printContainer) > :not(.printContainer) {
-    display: none !important;
   }
 }
 
