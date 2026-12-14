@@ -31,7 +31,9 @@
 2. **돌아오기** `GET …/prepay/return` (successUrl · failUrl): 돌아온 금액이 시도와 다르면 승인하지 않는다(돈이 나가지 않음). 같으면 토스 승인 → 결과 대조 → `finalize_prepay_order`(같은 함수로 주문을 쓰고 기대 금액을 확인한 뒤 주문 `paid · pg`, 시도 `paid`를 한 트랜잭션에). 주문을 쓰지 못하면 바로 전액 취소(취소 기록 `menu_order_payment_cancellations`, 멱등 키 `prepay-auto-cancel-{시도}`)하고, 취소도 실패하면 `needs_review`. 시간 초과면 시도를 열어 두고 웹훅이 마무리한다. 끝나면 `/menu/{slug}?prepay=paid|failed|cancelled|pending&…`으로 보낸다(손님 화면이 결과를 그린다).
 3. **웹훅** `POST /api/pg/webhook/{token}`: `PAYMENT_STATUS_CHANGED`만, 같은 알림은 한 번만. 몸통은 믿지 않고 토스에 주문 ID로 다시 물어 본 결과로만 주문을 쓰거나(DONE) 시도를 닫는다(ABORTED · EXPIRED).
 
-남은 것: 손님 화면(장바구니 결제 버튼 · 결제창 · 결과 화면, 시안 CustPrepay), 매장 운영의 PG 주문 표시 · 조리 전 취소(토스 전액 취소) · 매출, 결제창을 연 채 떠난 시도를 정리하는 크론, 주문 받는 방식의 선결제 열기.
+손님 화면 (2026-12-14, 시안 CustPrepay, 사용자 승인 "2번 시작"): `PostpayOrderCartDrawer`에 지금 결제 / 매장에서 결제(처음 값 지금 결제), 버튼 "{금액} 결제하고 주문하기", 토스 결제창(카드 · 간편결제 한 창, `prepay-window.ts`), 결과 화면 `PrepayResultScreen`(완료 · 자동 취소 · 확인 중), 창 닫음 한 줄, 카드 거절 안내 + 다시 결제하기 · 매장에서 결제로 바꾸기. 메뉴판은 `isPrepayReadyForSite`(스위치 + 확인된 키)일 때만 '지금 결제'를 연다. 주문 설정의 '선결제만'은 그 전까지 '준비 중' 표시.
+
+남은 것: 주문내역의 결제 상태 칩, 매장 운영의 PG 주문 표시 · 조리 전 취소(토스 전액 취소) · 매출, 결제창을 연 채 떠난 시도를 정리하는 크론, 주문 받는 방식의 선결제 열기.
 
 손님 결제 버튼은 고객 메뉴판 영역이라 따로 승인한다. 손님 결제 방식(후결제 · 선결제)은 주문 받는 방식 › 손님 휴대폰 (QR)에서만 고른다. 선결제 설정은 그쪽으로 안내만 한다.
 

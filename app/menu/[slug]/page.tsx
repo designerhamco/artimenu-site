@@ -183,7 +183,7 @@ export default async function PublicMenuPage({ params, searchParams }: PageProps
     const prepayReady = allowed.prepayVisible && (orderCallConfig.channel ?? "customer") === "customer" && await isPrepayReadyForSite(data.menuSite.id);
     orderCallConfig.checkoutModes = [...(allowed.postpay ? ["postpay" as const] : []), ...(prepayReady ? ["prepay" as const] : [])];
     orderCallConfig.prepayReady = prepayReady;
-    orderCallConfig.prepayResult = readPrepayReturn(key => getSearchParamValue(query[key]));
+    orderCallConfig.prepayResult = readPrepayReturn(key => getSearchParamValue((query as Record<string, string | string[] | undefined>)[key]));
     orderCallConfig.orderEnabled = orderCallConfig.orderEnabled && (allowed.postpay || prepayReady);
     orderCallConfig.orderingOpen = orderCallConfig.orderEnabled;
     orderCallConfig.customerPhone = orderCallConfig.channel === "terminal" ? preferences.terminalPhone : preferences.customerPhone;
