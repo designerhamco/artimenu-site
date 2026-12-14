@@ -1757,6 +1757,118 @@ export type Database = {
           },
         ]
       }
+      menu_order_payment_attempts: {
+        Row: {
+          id: string
+          menu_site_id: string
+          provider_config_id: string
+          provider_order_id: string
+          provider_payment_key: string | null
+          menu_table_id: string
+          table_visit_session_id: string
+          client_request_id: string
+          cart_snapshot: Json
+          amount: number
+          currency: string
+          status: string
+          order_id: string | null
+          failure_code: string | null
+          request_text: string | null
+          notification_phone: string | null
+          expires_at: string
+          paid_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          menu_site_id: string
+          provider_config_id: string
+          provider_order_id: string
+          provider_payment_key?: string | null
+          menu_table_id: string
+          table_visit_session_id: string
+          client_request_id: string
+          cart_snapshot: Json
+          amount: number
+          currency?: string
+          status?: string
+          order_id?: string | null
+          failure_code?: string | null
+          request_text?: string | null
+          notification_phone?: string | null
+          expires_at?: string
+          paid_at?: string | null
+        }
+        Update: {
+          provider_payment_key?: string | null
+          status?: string
+          order_id?: string | null
+          failure_code?: string | null
+          paid_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      menu_order_payment_cancellations: {
+        Row: {
+          id: string
+          menu_site_id: string
+          attempt_id: string
+          amount: number
+          reason: string
+          idempotency_key: string
+          provider_cancel_id: string | null
+          status: string
+          requested_by: string | null
+          created_at: string
+          settled_at: string | null
+        }
+        Insert: {
+          id?: string
+          menu_site_id: string
+          attempt_id: string
+          amount: number
+          reason: string
+          idempotency_key: string
+          provider_cancel_id?: string | null
+          status?: string
+          requested_by?: string | null
+          settled_at?: string | null
+        }
+        Update: {
+          provider_cancel_id?: string | null
+          status?: string
+          settled_at?: string | null
+        }
+        Relationships: []
+      }
+      menu_payment_webhook_events: {
+        Row: {
+          id: string
+          provider_config_id: string
+          dedupe_key: string
+          signature_valid: boolean
+          body_sha256: string
+          processed_at: string | null
+          result: string | null
+          received_at: string
+        }
+        Insert: {
+          id?: string
+          provider_config_id: string
+          dedupe_key: string
+          signature_valid: boolean
+          body_sha256: string
+          processed_at?: string | null
+          result?: string | null
+        }
+        Update: {
+          processed_at?: string | null
+          result?: string | null
+        }
+        Relationships: []
+      }
       menu_payment_providers: {
         Row: {
           id: string
@@ -4401,6 +4513,14 @@ export type Database = {
           payment_status: string
           total_amount: number
         }[]
+      }
+      quote_prepay_order: {
+        Args: { p_menu_site_id: string; p_table_visit_session_id: string; p_request_text: string; p_lines: Json }
+        Returns: number
+      }
+      finalize_prepay_order: {
+        Args: { p_attempt_id: string; p_payment_key: string }
+        Returns: { order_id: string; order_number: number; total_amount: number; is_duplicate: boolean }[]
       }
       submit_postpay_order_v3: {
         Args: {

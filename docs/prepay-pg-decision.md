@@ -23,6 +23,16 @@
 
 | 설정 화면 (2026-12-14) | `components/mypage/OrderPrepaySettings.tsx`, `lib/server/order-prepay-provider-service.ts`, `orders/settings/prepay-actions.ts`, `orders/settings/pg-test/route.ts` | 주문 설정 › 선결제 설정 (사장님만). 그 아래 후결제 설정(카드 리더기 · POS, 준비 중 안내만, `components/mypage/PostpayTerminalSettings.tsx`). 키 저장·확인, 테스트 결제(승인 후 바로 취소), 연결 끊기. 마이그레이션 전에는 '준비 중' |
 
+| 손님 결제 서버 (2026-12-14) | `supabase/migrations/20261214190000_prepay_order_checkout.sql`, `lib/server/order-prepay-checkout-service.ts`, `lib/server/order-prepay-webhook-service.ts`, `lib/order-prepay-checkout.ts`, `app/api/public-menu/orders/prepay/route.ts` · `prepay/return/route.ts`, `app/api/pg/webhook/[token]/route.ts` | 파일만. 운영 DB 적용 안 함, `ORDER_PREPAY_ENABLED` 없으면 꺼짐. PGlite 검사 `scripts/qa-order-prepay-checkout-db.mjs` |
+
+### 손님 결제 서버 흐름
+
+1. **준비** `POST /api/public-menu/orders/prepay` (장바구니와 같은 주문 정보): 손님 휴대폰(QR) 세션 · 선결제 고른 매장 · verified 키(운영은 실제 키만) · `ORDER_PREPAY_ENABLED=true`일 때만. `quote_prepay_order`가 후결제와 같은 함수(`private.write_postpay_order`)로 주문을 써 보고 되돌려 금액을 정한다. 결제 시도(장바구니 · 금액 · 요청 · 휴대폰)를 저장하고 `clientKey · orderId · amount · orderName · successUrl · failUrl`을 돌려준다. 같은 장바구니로 다시 누르면 열린 시도를 그대로 쓴다.
+2. **돌아오기** `GET …/prepay/return` (successUrl · failUrl): 돌아온 금액이 시도와 다르면 승인하지 않는다(돈이 나가지 않음). 같으면 토스 승인 → 결과 대조 → `finalize_prepay_order`(같은 함수로 주문을 쓰고 기대 금액을 확인한 뒤 주문 `paid · pg`, 시도 `paid`를 한 트랜잭션에). 주문을 쓰지 못하면 바로 전액 취소(취소 기록 `menu_order_payment_cancellations`, 멱등 키 `prepay-auto-cancel-{시도}`)하고, 취소도 실패하면 `needs_review`. 시간 초과면 시도를 열어 두고 웹훅이 마무리한다. 끝나면 `/menu/{slug}?prepay=paid|failed|cancelled|pending&…`으로 보낸다(손님 화면이 결과를 그린다).
+3. **웹훅** `POST /api/pg/webhook/{token}`: `PAYMENT_STATUS_CHANGED`만, 같은 알림은 한 번만. 몸통은 믿지 않고 토스에 주문 ID로 다시 물어 본 결과로만 주문을 쓰거나(DONE) 시도를 닫는다(ABORTED · EXPIRED).
+
+남은 것: 손님 화면(장바구니 결제 버튼 · 결제창 · 결과 화면, 시안 CustPrepay), 매장 운영의 PG 주문 표시 · 조리 전 취소(토스 전액 취소) · 매출, 결제창을 연 채 떠난 시도를 정리하는 크론, 주문 받는 방식의 선결제 열기.
+
 손님 결제 버튼은 고객 메뉴판 영역이라 따로 승인한다. 손님 결제 방식(후결제 · 선결제)은 주문 받는 방식 › 손님 휴대폰 (QR)에서만 고른다. 선결제 설정은 그쪽으로 안내만 한다.
 
 설정 화면에서 아직 확인하지 않은 것: 토스 결제창 v2 SDK(`https://js.tosspayments.com/v2/standard`)로 실제 테스트 키 결제창이 열리는지, 결과 주소로 `paymentKey`·`orderId`·`amount`가 돌아오는지. 마이그레이션을 적용한 뒤 테스트 키로 확인한다. 웹훅 주소(`/api/pg/webhook/{token}`)는 화면에 보이지만 받는 곳은 손님 결제와 함께 만든다.
@@ -37,9 +47,9 @@
 
 ## 다음 순서
 
-1. 결제 확정 RPC(`private.finalize_prepaid_order`): 시도 잠금, 멱등, 기존 주문 쓰기 검사 재사용.
-2. 결제 준비 API와 토스 결제창(손님 화면, 승인 필요).
-3. 매장별 웹훅 주소와 30분 정리 크론.
+1. ~~결제 확정 RPC~~ · ~~결제 준비 API~~ · ~~웹훅~~ (2026-12-14, 위 '손님 결제 서버 흐름'). 손님 결제창 화면은 시안 CustPrepay 승인됨, 다음 PR.
+2. 30분 정리 크론.
+3. (번호 유지)
 4. 직원 화면: PG 주문 표시와 조리 전 전액 취소.
 5. 테스트 키로 Preview 전 과정 확인 → 파일럿 매장 소액 실결제(사용자 승인).
 6. 포트원 V2 어댑터, 부분 취소.
