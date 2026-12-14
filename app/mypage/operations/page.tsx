@@ -23,6 +23,7 @@ import { MenuSiteAccessError } from "@/lib/menu-site-permissions";
 import { isStoreOperationsAvailable } from "@/lib/product-focus-policy";
 import { listCallDashboard } from "@/lib/server/call-management-service";
 import { listOrderDashboard } from "@/lib/server/order-management-service";
+import { syncTerminalReception } from "@/lib/server/table-terminal-service";
 import { listMenuTables } from "@/lib/server/menu-table-management-service";
 import { listPickupQueueDashboard } from "@/lib/server/pickup-queue-service";
 import { getStoreOperationsContext } from "@/lib/server/store-operations-context";
@@ -154,7 +155,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   const access = selectedSite.operationAccess;
   const canReadTables = selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage");
   const canReadSales = access.sales && selectedSite.permissions.includes("sales.read");
-  const [orderData, callData, tableData, pickupData, reception, salesData, alimtalkStatus] = await Promise.all([
+  const [orderData, callData, tableData, pickupData, reception, salesData, alimtalkStatus, terminalSync] = await Promise.all([
     loadOptionalDashboard(access.orders, "orders", () => listOrderDashboard(selectedSite.menuSiteId)),
     loadOptionalDashboard(access.calls, "calls", () => listCallDashboard(selectedSite.menuSiteId)),
     loadOptionalDashboard(canReadTables, "tables", () => listMenuTables(selectedSite.menuSiteId)),
@@ -162,6 +163,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
     loadReception(selectedSite),
     loadOptionalDashboard(canReadSales, "sales", () => getSalesSummaryDashboard(selectedSite.menuSiteId, new Date(), { includeItems: false, todayOnly: true })),
     access.orders ? loadOrderAlimtalkStatus(selectedSite.menuSiteId).catch(() => null) : null,
+    canReadTables && (access.orders || access.calls) ? syncTerminalReception(selectedSite.menuSiteId).catch(() => null) : null,
   ]);
 
   const now = requestTime();
@@ -246,6 +248,11 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
     detail: byOldest(pendingCalls).slice(0, 2).map(call => `${call.tableLabel} ${call.requestLabel}`).join(" · "), action: { href: `${menuBase}/calls`, label: "호출 보기" } });
   if (servedUnpaid.length) todos.push({ key: "unpaid", tone: "neutral", title: `서빙 완료 · 미결제 ${servedUnpaid.length}건`,
     detail: labels(servedUnpaid), action: { href: `${menuBase}/orders`, label: "결제하러" } });
+  // 연결 끊김 (2026-12-14): a tablet unused for 30 days loses its connection and its tablet order/call switch off.
+  const lostTablets = terminalSync?.lost ?? [];
+  if (lostTablets.length) todos.push({ key: "devices", tone: "danger", title: `태블릿 연결이 끊긴 곳 ${lostTablets.length}곳`,
+    detail: `${labels(lostTablets.map(point => ({ tableLabel: point.label })))} · 다시 연결해야 태블릿으로 주문 · 호출을 받아요`,
+    action: { href: `${menuBase}/tables`, label: "다시 연결하러" } });
   if (activePickup.length) todos.push({ key: "pickup", tone: "neutral", title: `픽업 번호 ${activePickup.length}건`, action: { href: `${menuBase}/pickup`, label: "픽업 번호 보기" } });
   const showTodo = Boolean(orderData || callData || pickupData);
 

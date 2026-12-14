@@ -262,6 +262,8 @@ export async function createMenuTable({
     .insert({
       menu_site_id: normalizedMenuSiteId,
       label: normalizedLabel,
+      // 공용 태블릿 주문·호출 start off: they can be switched on only once a tablet is connected (2026-12-14).
+      terminal_order_enabled: false, terminal_call_enabled: false,
       ...(kind === "kiosk" ? { point_kind: "kiosk", customer_order_enabled: false, customer_call_enabled: false } : {}),
       token_hash: token.tokenHash,
       created_by: context.actorUserId,

@@ -17,7 +17,7 @@ function fixture(failed = false) {
   const publicationCalls: unknown[][] = [];
   const paths: unknown[][] = [];
   const dependencies: Record<string, unknown> = {
-    "@/lib/server/table-terminal-service": { listUnconnectedTerminalPoints: async () => [] },
+    "@/lib/server/table-terminal-service": { syncTerminalReception: async () => ({ lost: [] }) },
     "@/lib/server/menu-publication-service": { setMenuPublicationStatus: async (...args: unknown[]) => { publicationCalls.push(args); if (failed) throw new Error("다른 화면에서 공개 상태가 변경되었습니다."); return { slug: "test-store" }; } },
     "next/cache": { revalidatePath: (...args: unknown[]) => paths.push(args) },
     "@/lib/postpay-order-runtime": { isUuid },
