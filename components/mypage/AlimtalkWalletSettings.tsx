@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/app/components/ui/table";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
-import { formatKoreanDateTime } from "@/lib/korean-date-time";
+import { formatKoreanDateTime, formatKoreanShortDateTime } from "@/lib/korean-date-time";
 import { ALIMTALK_TOPUP_AMOUNTS, ALIMTALK_ENTRY_LABELS, ALIMTALK_REFUND_LABELS, type AlimtalkWalletAction, type AlimtalkWalletInput, type AlimtalkWalletView } from "@/lib/alimtalk-wallet";
 import { ALIMTALK_BILLING_TERMS_VERSION, ALIMTALK_BILLING_TERMS, ALIMTALK_BILLING_TERMS_TITLE } from "@/lib/alimtalk-billing-policy";
 
@@ -119,7 +119,7 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
           {wallet.refunds!.map(refund=><div key={refund.id} className="am-line">
             <AmPill tone={refund.state==="requested"||refund.state==="processing"||refund.state==="review"?"warning":"neutral"}>{ALIMTALK_REFUND_LABELS[refund.state]}</AmPill>
             <b className="am-num">{won(refund.amount)}</b>
-            <span className="am-date">{formatKoreanDateTime(refund.createdAt)}{refund.refundedAmount>0?` · 환불 확인 ${won(refund.refundedAmount)}`:""}</span>
+            <span className="am-date">{formatKoreanShortDateTime(refund.createdAt)}{refund.refundedAmount>0?` · 환불 확인 ${won(refund.refundedAmount)}`:""}</span>
             {refund.state==="requested" && <button type="button" className={`${amButtonClass({ size: "sm" })} am-push`} disabled={busy || !action} onClick={()=>perform({intent:"refund-cancel",requestId:refund.id})}>신청 취소</button>}
           </div>)}
         </div>}
@@ -127,18 +127,18 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
           <AmSectionTitle>결제 결과 확인</AmSectionTitle>
           {wallet.pendingTopups.map(topup => <div key={topup.paymentId} className="am-line">
             <b className="am-num">{won(topup.amount)}</b>
-            <span className="am-date">{formatKoreanDateTime(topup.createdAt)}</span>
+            <span className="am-date">{formatKoreanShortDateTime(topup.createdAt)}</span>
             <button type="button" className={`${amButtonClass({ size: "sm" })} am-push`} disabled={busy || !action} onClick={() => perform({ intent: "complete", paymentId: topup.paymentId })}>결제 결과 확인</button>
           </div>)}
         </div>}
       </section>}
 
       <section className="am-card" data-flush="" aria-label="알림톡 충전 및 이용 내역">
-        <div className="am-row-between am-card-bar"><AmSectionTitle>충전·이용 내역</AmSectionTitle><span className="am-count">최근 50건</span></div>
+        <div className="am-row-between am-card-bar"><AmSectionTitle>충전·이용 내역</AmSectionTitle><span className="am-count">모든 메뉴판 함께 · 최근 50건</span></div>
         {wallet.entries.length === 0 ? <div className="am-blank"><b>충전·이용 내역이 없습니다</b></div> : <div className="am-rows" style={{ "--am-rows-columns": "210px minmax(0, 1.4fr) 110px 130px 130px" } as CSSProperties}>
           <div className="am-rows-head" aria-hidden="true"><span>일시</span><span>매장 · 주문</span><span>구분</span><span data-align="end">금액</span><span data-align="end">사용 가능 잔액</span></div>
           {wallet.entries.map(entry => <div key={entry.id} className="am-rows-item">
-            <span className="am-date" data-cell="wide">{formatKoreanDateTime(entry.createdAt)}</span>
+            <span className="am-date" data-cell="wide">{formatKoreanShortDateTime(entry.createdAt)}</span>
             <span data-cell="wide">{entry.menuName}{entry.orderNumber !== null ? ` · #${entry.orderNumber}` : ""}</span>
             <span>{ALIMTALK_ENTRY_LABELS[entry.kind]}</span>
             <span className={`am-num ${entry.kind === "topup" ? "am-plus" : "am-minus"}`} data-align="end">{entryAmount(entry)}</span>
@@ -211,14 +211,14 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
       <h4 className="type-item-title">환불 신청 내역</h4>
       {wallet.refunds!.map(refund=><div key={refund.id} className="site-content-heading-row">
         <div className="site-stack-copy"><p className="type-body-sm">{ALIMTALK_REFUND_LABELS[refund.state]} · {won(refund.amount)}</p>
-          <p className="type-caption site-copy-muted">{formatKoreanDateTime(refund.createdAt)}{refund.refundedAmount>0?` · 환불 확인 ${won(refund.refundedAmount)}`:""}</p></div>
+          <p className="type-caption site-copy-muted">{formatKoreanShortDateTime(refund.createdAt)}{refund.refundedAmount>0?` · 환불 확인 ${won(refund.refundedAmount)}`:""}</p></div>
         {refund.state==="requested" && <Button type="button" size="compact" variant="outline" disabled={busy || !action} onClick={()=>perform({intent:"refund-cancel",requestId:refund.id})}>신청 취소</Button>}
       </div>)}
     </div>}
     {wallet.pendingTopups.length > 0 && <div className="site-stack-block site-content-divider">
       <h4 className="type-item-title">결제 결과 확인</h4>
       {wallet.pendingTopups.map(topup => <div key={topup.paymentId} className="site-action-row" data-distribution="between">
-        <p className="type-body-sm">{won(topup.amount)} <span className="type-caption site-copy-muted">{formatKoreanDateTime(topup.createdAt)}</span></p>
+        <p className="type-body-sm">{won(topup.amount)} <span className="type-caption site-copy-muted">{formatKoreanShortDateTime(topup.createdAt)}</span></p>
         <Button type="button" variant="outline" size="compact" disabled={busy || !action} onClick={() => perform({ intent: "complete", paymentId: topup.paymentId })}>결제 결과 확인</Button>
       </div>)}
     </div>}

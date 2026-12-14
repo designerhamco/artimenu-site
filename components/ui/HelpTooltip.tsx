@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from "react";
-import { CircleHelp, X } from "@/app/components/ui/site-icon";
+import { CircleAlert, X } from "@/app/components/ui/site-icon";
 import { TooltipBubbleArrow, TooltipBubbleBody, TOOLTIP_ARROW_PADDING } from "@/app/components/ui/tooltip-bubble";
 import { Button } from "@/app/components/ui/button";
 import { Popover, PopoverArrow, PopoverClose, PopoverContent, PopoverTrigger } from "@/app/components/ui/popover";
@@ -31,7 +31,7 @@ export default function HelpTooltip({ label, children, heading, tone = "light", 
     <Popover open={hover ? open : undefined} onOpenChange={hover ? setOpen : undefined}>
       <span className="site-help-anchor" onPointerEnter={hover ? event => { if (event.pointerType !== "mouse") return; cancel(); openTimer.current = setTimeout(() => { hoverOpened.current = true; setOpen(true); }, 120); } : undefined} onPointerLeave={hover ? scheduleClose : undefined} onPointerDown={hover ? () => { cancel(); hoverOpened.current = false; } : undefined}>
       <PopoverTrigger asChild>
-        {trigger ?? <Button type="button" variant="ghost" size="icon" iconSize="compact" aria-label={label}><CircleHelp size={20} aria-hidden="true" /></Button>}
+        {trigger ?? <Button type="button" variant="ghost" size="icon" iconSize="compact" className="site-help-trigger" aria-label={label}><CircleAlert size={16} aria-hidden="true" /></Button>}
       </PopoverTrigger>
       </span>
       <PopoverContent data-tooltip-layer={layer} aria-label={label} side={side} align={align} alignOffset={alignOffset} arrowPadding={TOOLTIP_ARROW_PADDING} sideOffset={8} collisionPadding={16} data-tooltip-tone={tone} data-dismissible={tone !== "light" || undefined} className="site-tooltip-surface site-help-content"
