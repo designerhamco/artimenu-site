@@ -6,13 +6,13 @@ import "./tablet-scene.css";
 /**
  * 공용 태블릿 연결 장면 (2026-12-14, user: "공용 태블릿 연결 방법 영상도 만들어줄 수 있어? … 만들어줘"): how a shop tablet is
  * tied to one table, drawn on a generic landscape tablet with a finger. Steps follow the real screens: log in on the
- * tablet → 매장 운영 → 테이블 배치 → tap the table → 공용 태블릿 연결하기 → 현재 태블릿을 테이블에 연결 (the browser asks
+ * tablet → 매장 운영 → 테이블 배치 → tap the table → 공용 태블릿 연결하기 → 이 기기를 T1에 연결 (the browser asks
  * once) → 연결됨 → 메뉴판 열기, which turns the tablet into that table's customer menu (REAL MATCHA capture).
  * Store and account names are examples. Shared player: bar, seek, pause shade, 크게 보기.
  */
 const MENU_SHOT = "/guides/chrome/fullscreen.jpg";
 const EMAIL = "owner@realmatcha.kr";
-const LABEL = "매장에 둘 태블릿에서 아티메뉴에 로그인한 뒤 매장 운영의 테이블 배치에서 테이블을 누르고, 공용 태블릿의 연결하기와 현재 태블릿을 테이블에 연결을 눌러 연결한 다음, 메뉴판 열기로 그 테이블의 손님 메뉴판을 띄우는 장면";
+const LABEL = "매장에 둘 태블릿에서 아티메뉴에 로그인한 뒤 매장 운영의 테이블 배치에서 테이블을 누르고, 공용 태블릿의 연결하기와 이 기기를 테이블에 연결을 눌러 연결한 다음, 메뉴판 열기로 그 테이블의 손님 메뉴판을 띄우는 장면";
 const TABLES = ["T1", "T2", "T3", "T4", "T5", "T6"];
 const NAV = ["요약", "카운터", "주방", "픽업 번호", "호출", "|", "테이블 배치", "매출", "설정"];
 
@@ -95,7 +95,7 @@ export default function AmTabletConnectScene({ startAt = 0, startPaused = false,
       await point("connect"); await tap();
       on(dialog, true); await wait(900);
       // 5. connect this tablet (the browser asks once)
-      await setCaption(5, "‘현재 태블릿을 테이블에 연결’을 누르고 확인해요");
+      await setCaption(5, "‘이 기기를 T1에 연결’을 누르고 확인해요");
       await point("register"); await tap();
       on(confirm, true); await wait(700);
       await point("ok", 500); await tap();
@@ -156,7 +156,7 @@ export default function AmTabletConnectScene({ startAt = 0, startPaused = false,
               <div className="am-tc-dlg">
                 <b className="am-tc-dlg-title">T1 · 공용 태블릿 연결</b>
                 <div className="am-tc-dev"><small>현재 접속한 기기</small><b>Android 태블릿 · Chrome</b></div>
-                <span className="am-tc-btn" data-tc="register">현재 태블릿을 테이블에 연결</span>
+                <span className="am-tc-btn" data-tc="register">이 기기를 T1에 연결</span>
                 <div className="am-tc-linked" data-tc="linked"><span className="am-tc-chip">연결됨</span><span className="am-tc-btn" data-primary="" data-tc="open">메뉴판 열기</span></div>
               </div>
               <div className="am-tc-confirm" data-tc="confirm"><p>현재 기기를 T1에 연결할까요?</p><div><span>취소</span><span data-primary="" data-tc="ok">확인</span></div></div>
