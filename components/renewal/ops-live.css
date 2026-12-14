@@ -430,8 +430,19 @@ p.am-ops-important span { color: var(--ds-ink-3); }
    The canvas resets every button to its parent's type (`.c button { font: inherit }`), so its buttons render
    16px regular unless a rule names a size; the whole canvas reads at -0.01em. These match what the canvas draws. */
 .am.am-ops-shell { letter-spacing: -.01em; }
-.am.am-ops-shell .am-btn { font-size: 16px; font-weight: 400; }
-.am.am-ops-shell .am-ops-stage { font-size: 16px; font-weight: 400; }
+/* Buttons and fields follow the canvas's named parts (2026-12-14, user: "버튼 스타일이 왜 이렇게 제각각"): .btn 40px · 10px ·
+   14px 600, .btn.s 32px · 8px · 13px 600, .inp 44px · 10px · 15px. The earlier 16px regular came from canvas buttons that
+   had no named size and was wrongly applied to every button. Disabled buttons share one look (gray face, gray words). */
+:is(.am.am-ops-shell, .am.am-dialog[data-surface="ops"]) .am-btn { height: 40px; min-height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+:is(.am.am-ops-shell, .am.am-dialog[data-surface="ops"]) .am-btn.am-btn-sm { height: 32px; min-height: 32px; padding: 0 10px; border-radius: 8px; font-size: 13px; }
+:is(.am.am-ops-shell, .am.am-dialog[data-surface="ops"]) .am-btn:is(:disabled, [aria-disabled="true"]) { border-color: #e6e6e6; background: #f7f7f7; color: #a3a3a3; opacity: 1; }
+:is(.am.am-ops-shell, .am.am-dialog[data-surface="ops"]) :is(.am-input, .am-select) { height: 44px; min-height: 44px; border-radius: 10px; font-size: 15px; }
+:is(.am.am-ops-shell, .am.am-dialog[data-surface="ops"]) .am-select:disabled { background-color: #f7f7f7; }
+/* One text link (canvas .lnk): 14px 600, black, underlined; a disabled one turns gray but keeps its underline. */
+.am.am-ops-shell .am-text-link, .am.am-ops-shell .am-text-link[data-tone="muted"] { color: #000; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.am.am-ops-shell .am-text-link:disabled { color: #a3a3a3; cursor: default; }
+.am.am-ops-shell .am-ops-stage { font-size: 13px; font-weight: 600; }
+.am.am-ops-shell .am-ops-stage:not([aria-pressed="true"]) { border-color: #dcdcdc; } /* 카운터와 주문 이력의 단계 칩을 같게 */
 .am.am-ops-shell .am-ops-stage > small { font-weight: 700; }
 .am.am-ops-shell .am-ops-titlebar h1 { line-height: normal; }
 /* 주문 서랍 */
@@ -535,7 +546,7 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am-ops-pfoot > .am-ops-spacer { flex: 1; }
 .am-ops-pauto { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 600; color: #6b6b6b; }
 .am-ops-pauto > svg { flex: none; width: 15px; height: 15px; }
-.am-ops-pauto > select { height: 28px; padding: 0 6px; border: 1px solid #dcdcdc; border-radius: 8px; background: #fff; font: inherit; font-size: 14px; font-weight: 600; color: #000; cursor: pointer; }
+.am.am-ops-shell .am-ops-pauto > select { height: 32px; min-height: 0; padding: 0 8px; border: 1px solid #dcdcdc; border-radius: 8px; background: #fff; font: inherit; font-size: 14px; font-weight: 600; color: #000; cursor: pointer; }
 .am-ops-lnk { padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: #000; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .am-ops-lnk:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 @media (max-width: 1279px) { .am-ops-pcols[data-cols="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .am-ops-pcols[data-cols="3"] > :first-child { grid-column: 1 / -1; } }
@@ -550,6 +561,8 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am-ops-atk-wrap { display: grid; gap: 16px; min-width: 0; }
 .am.am-ops-shell .am-ops-atk { grid-template-columns: minmax(0, 1fr); }
 .am.am-ops-shell .am-ops-setmain .am-ops-atk-form { padding: 0; }
+/* The channel form keeps 16px above the next row's line (인증번호 요청 sat on it, 2026-12-14). */
+.am.am-ops-shell .am-ops-setmain .am-ops-atk-main > .am-ops-atk-form:has(+ .am-ops-srow) { padding-bottom: 16px; }
 .am-ops-chat { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 18px; border-radius: 14px; background: #b9cde0; }
 .am-ops-chat > small { font-size: 12px; font-weight: 600; color: #2f3b47; }
 .am.am-ops-shell .am-ops-chat .am-ops-bubble { padding: 14px 16px; border-radius: 4px 16px 16px 16px; background: #fce84a; box-shadow: none; color: #000; }

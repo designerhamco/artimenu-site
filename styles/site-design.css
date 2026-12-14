@@ -618,6 +618,8 @@ body:has(.site-scroll-top) .site-support-launcher { bottom: calc(var(--menu-edit
 .site-tabs-outline[data-purpose="state"] > .site-tab { border-radius: var(--ui-radius-control-rounded); }
 .site-tabs-outline[data-purpose="state"] > .site-tab:is(:hover, [data-ui-state="hover"]):not(:disabled):not([aria-disabled="true"]) { background: rgb(255 255 255 / .6); }
 .site-tabs-outline[data-purpose="state"] > .site-tab:is([aria-selected="true"], [aria-pressed="true"], [data-state="active"], [aria-current="page"]) { background: var(--ui-surface); color: var(--ui-text); box-shadow: 0 1px 2px rgb(21 24 30 / .08); }
+/* The selected white segment keeps its ink on hover (2026-12-14): the older black selected-tab hover above turned the words white on white. */
+.site-tabs-outline[data-purpose="state"] > .site-tab:is([aria-selected="true"], [aria-pressed="true"], [data-state="active"], [aria-current="page"]):is(:hover, [data-ui-state="hover"], :active, [data-ui-state="pressed"]):not(:disabled):not([aria-disabled="true"]) { background: var(--ui-surface); color: var(--ui-text); }
 .site-tabs-outline[data-purpose="state"] > .site-tab:is([aria-selected="true"], [aria-pressed="true"], [data-state="active"], [aria-current="page"]) > .site-tab-count { color: var(--site-text-muted); font-weight: var(--font-weight-medium); }
 @media (forced-colors: active) {
   .site-tabs-outline[data-purpose="state"] > .site-tab:is([aria-selected="true"], [aria-pressed="true"], [data-state="active"], [aria-current="page"]) {
