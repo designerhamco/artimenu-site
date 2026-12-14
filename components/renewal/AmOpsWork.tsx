@@ -29,10 +29,13 @@ export function useAmMinWidth(px: number) {
   );
 }
 
-export type AmRoom = { id: string; name: string; emoji?: string; /** Number shown after the name (renewal C: tables in the room). */ count?: number };
+export type AmRoom = { id: string; name: string; emoji?: string; /** Number shown after the name (renewal C: tables in the room). */ count?: number;
+  /** New customer orders nobody opened yet in this room: an orange badge (2026-12-14, user: "룸 이름 옆에 새 주문 개수"). */ fresh?: number };
 
 /** Room selector (8px rounded rectangles, the add action fixed at the start) with its panel. */
-export function AmRoomTabs({ label, rooms, value, onValueChange, action, after, trailing, includeAll, allLabel = "모든 룸", disabled, busyRoomId, children }: {
+export function AmRoomTabs({ label, rooms, value, onValueChange, action, after, trailing, includeAll, allLabel = "모든 룸", allFresh, disabled, busyRoomId, children }: {
+  /** Badge on the "all" tab: the sum of the rooms' new orders. */
+  allFresh?: number;
   /** Words of the first "all" tab (QR: 전체, OpsSubC6 16). */
   allLabel?: string;
   label: string;
@@ -51,7 +54,7 @@ export function AmRoomTabs({ label, rooms, value, onValueChange, action, after, 
 }) {
   const base = useId();
   const listRef = useRef<HTMLDivElement>(null);
-  const tabs: AmRoom[] = [...(includeAll ? [{ id: "all", name: allLabel }] : []), ...rooms];
+  const tabs: AmRoom[] = [...(includeAll ? [{ id: "all", name: allLabel, fresh: allFresh }] : []), ...rooms];
   const tabId = (id: string) => `${base}-tab-${id}`;
 
   useEffect(() => {
@@ -88,6 +91,7 @@ export function AmRoomTabs({ label, rooms, value, onValueChange, action, after, 
                 {tab.emoji ? <span aria-hidden="true">{tab.emoji}</span> : null}
                 <span>{tab.name || "이름 없는 룸"}</span>
                 {tab.count !== undefined ? <small className="am-ops-room-count" aria-label={`${tab.count}곳`}>{tab.count}</small> : null}
+                {tab.fresh ? <i className="am-ops-room-new" aria-label={`새 주문 ${tab.fresh}건`}>{tab.fresh}</i> : null}
                 {busyRoomId === tab.id ? <LoadingSpinner /> : null}
               </button>
             );
