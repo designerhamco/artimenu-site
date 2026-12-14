@@ -52,6 +52,8 @@ export type TossPayment = {
   approvedAt?: string | null;
   isPartialCancelable?: boolean;
   cancels?: Array<{ transactionKey: string; cancelAmount: number; canceledAt: string }> | null;
+  /** 간편결제면 결제사 이름(토스페이, 카카오페이 …). 완료 화면에 보여 준다. */
+  easyPay?: { provider?: string | null } | null;
 };
 
 export class TossApiError extends Error {

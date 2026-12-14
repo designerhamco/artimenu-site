@@ -72,6 +72,7 @@ async function renderDashboard(menuSiteId: string) {
     "@/lib/server/pickup-queue-service": {},
     "@/lib/server/order-alimtalk-auto-service": { loadOrderAlimtalkStatus: async () => null },
     "@/lib/server/table-terminal-service": { syncTerminalReception: async () => ({ lost: [] }) },
+    "@/lib/server/print-station-service": { loadPrintStationStatus: async () => null },
     "@/components/mypage/AlimtalkBalanceNotice": { alimtalkBalanceMessage: () => null },
     "@/lib/server/store-operations-context": { getStoreOperationsContext: async () => ({ sites: [site], selectedSite: site }) },
   };
