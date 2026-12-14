@@ -43,7 +43,7 @@ export function KitchenOrderMore({ order, cancel, busy }: Pick<KitchenOrderContr
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="am-ops-kmenu">
         <DropdownMenuItem variant="destructive" onSelect={cancel}><X aria-hidden="true" /> {order.paymentStatus === "manual_paid" ? "환불 후 취소" : "주문 취소"}</DropdownMenuItem>
-        <p className="am-ops-kmenu-hint">조리 전 주문만 여기서 취소해요. 조리 중부터는 주문 화면에서 취소해요.</p>
+        <p className="am-ops-kmenu-hint">조리 전 주문만 여기서 취소해요. 조리 중부터는 카운터에서 취소해요.</p>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -70,7 +70,7 @@ function KitchenCardMenu({ order, canManage, busy, move, cancel, print }: Pick<K
         {returnLocked ? <><DropdownMenuItem disabled>조리 전으로 되돌리기</DropdownMenuItem>
           <p className="am-ops-kmenu-hint">완성 깃발을 누른 주문은 조리 전으로 되돌릴 수 없어요.</p></> : null}
         {cancel ? <><DropdownMenuItem variant="destructive" onSelect={cancel}><X aria-hidden="true" /> {order.paymentStatus === "manual_paid" ? "환불 후 취소" : "주문 취소"}</DropdownMenuItem>
-          <p className="am-ops-kmenu-hint">조리 전 주문만 여기서 취소해요. 조리 중부터는 주문 화면에서 취소해요.</p></> : null}
+          <p className="am-ops-kmenu-hint">조리 전 주문만 여기서 취소해요. 조리 중부터는 카운터에서 취소해요.</p></> : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -38,9 +38,13 @@ export default function OperationsDashboardRefresh({ live = false, poll = true, 
   }, [live]);
   const refresh = () => startRefresh(() => { router.refresh(); const stamp = Date.now(); setUpdatedAt(stamp); setNow(stamp); });
   /* Store operations renewal B: "● 실시간 · n분 전 업데이트" on the title row; pressing it refreshes now. */
-  if (live) return <button type="button" className="am-ops-live" aria-busy={pending} disabled={pending}
-    onClick={refresh} title="지금 새로고침">
-    실시간 · {pending ? "새로고침 중" : updatedLabel(Math.floor((now - updatedAt) / 60_000), true)}
-  </button>;
+  if (live) {
+    const words = `실시간 · ${pending ? "새로고침 중" : updatedLabel(Math.floor((now - updatedAt) / 60_000), true)}`;
+    // Between 1024 and 1439px only the green dot shows (2026-12-14 위쪽 메뉴 시안): the words stay in the title and for screen readers.
+    return <button type="button" className="am-ops-live" aria-busy={pending} disabled={pending}
+      onClick={refresh} title={`${words} · 누르면 새로고침`} aria-label={`${words} · 지금 새로고침`}>
+      <span className="am-ops-live-text">{words}</span>
+    </button>;
+  }
   return <div className="am-ops-refreshrow"><RefreshButton loading={pending} onClick={refresh} /></div>;
 }

@@ -7,6 +7,12 @@ import { MenuSiteAccessError, type MenuSitePermission } from "@/lib/menu-site-pe
 import { getStoreOperationsContext } from "@/lib/server/store-operations-context";
 import { isStoreOperationsTemplate } from "@/lib/operations-dashboard";
 
+/** 은/는: a Hangul syllable with a final consonant (주방, 매출, 픽업 요청) takes 은. */
+function hasFinalConsonant(word: string) {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  return code >= 0 && code < 11172 && code % 28 !== 0;
+}
+
 export type LockedFeature = "orders" | "calls" | "kitchen" | "pickup" | "sales";
 
 const FEATURES: Record<LockedFeature, { label: string; permission: MenuSitePermission; notice: string }> = {
@@ -89,6 +95,6 @@ export default async function OperationLockedPage({ menuId, feature }: { menuId:
   actions.push({ href: dashboard, label: "요약으로" });
 
   return <StoreOperationsShell sites={context.sites} selectedSite={site} activeSection={feature}>
-    <AmOpsLockPage title={`${label}${label.endsWith("면") ? "은" : "는"} 아직 ${feature === "sales" ? "볼" : "쓸"} 수 없어요`} actions={actions}>{reason}</AmOpsLockPage>
+    <AmOpsLockPage title={`${label}${hasFinalConsonant(label) ? "은" : "는"} 아직 ${feature === "sales" ? "볼" : "쓸"} 수 없어요`} actions={actions}>{reason}</AmOpsLockPage>
   </StoreOperationsShell>;
 }
