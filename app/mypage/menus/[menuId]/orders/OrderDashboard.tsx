@@ -325,7 +325,7 @@ export default function OrderDashboard({
         )) : history ? (
           <>
             <AmOpsTitlebarTools>
-              <span className="am-ops-titlebar-note">{view?.error ? "조회 조건을 확인해 주세요." : `${view?.filters.from === view?.filters.to ? view?.filters.from : `${view?.filters.from} ~ ${view?.filters.to}`} · 주문 ${(view?.totalCount ?? orders.length).toLocaleString("ko-KR")}건`}</span>
+              <span className="am-ops-titlebar-note">{view?.error ? "조회 조건을 확인해 주세요." : `${view?.filters.from === view?.filters.to ? historyDay(view?.filters.from) : `${historyDay(view?.filters.from)} ~ ${historyDay(view?.filters.to)}`} · 주문 ${(view?.totalCount ?? orders.length).toLocaleString("ko-KR")}건`}</span>
             </AmOpsTitlebarTools>
             {!view?.error && <section className="am-ops-hpanel" aria-label={`주문 이력 · 현재 페이지 ${orders.length}건`}>{list}</section>}
             {view && !view.error && (view.newerCursor || view.olderCursor) ? <nav className="am-ops-pager" aria-label="주문 이력 페이지 이동">
@@ -364,4 +364,12 @@ export default function OrderDashboard({
       </div>
     </>
   );
+}
+
+/** "2026-12-14" → "12월 14일 (월)", like the other store-operations dates (2026-12-14 카운터 검토). */
+function historyDay(value: string | undefined) {
+  const match = value && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return value ?? "";
+  const weekday = new Intl.DateTimeFormat("ko-KR", { weekday: "short", timeZone: "Asia/Seoul" }).format(new Date(`${value}T12:00:00+09:00`));
+  return `${Number(match[2])}월 ${Number(match[3])}일 (${weekday})`;
 }

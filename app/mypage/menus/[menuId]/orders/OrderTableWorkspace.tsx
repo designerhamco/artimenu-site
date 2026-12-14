@@ -283,10 +283,11 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
                     if (closing) setDetail(undefined);
                     else openDetail(point, event.currentTarget);
                   }} />
-                <div className="am-ocard-choice">
+                {/* A table without orders has nothing to tick (2026-12-14 카운터 검토); a ticked one keeps its box. */}
+                {representative || group || checked ? <div className="am-ocard-choice">
                   <AmCheck label={`${point.label} 선택`} checked={checked} disabled={disabled}
                     onChange={value => checkPoint(point.id, value)} />
-                </div>
+                </div> : null}
                 {representative ? (
                   <OrderGridTile pointLabel={label} important={current.find(order => order.important)?.important} order={representative}
                     records={pointRecords} now={now} accept={ordersById.get(representative.id)?.acceptStage} compact={density === "compact"}
@@ -377,7 +378,7 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
       </span>}
       {receptionControl}
       <span ref={viewSwitch}>
-        <AmViewSwitch label="주문 보기 방식" value={view === "list" ? "list" : "map"} onChange={setView}
+        <AmViewSwitch label="주문 보기 방식" value={view === "list" ? "list" : "map"} onChange={value => { setView(value); setDetail(undefined); setSelection(previous => previous?.kind === "single" ? undefined : previous); }}
           items={[{ value: "map", label: "배치도", icon: <Grid2X2 aria-hidden="true" /> }, { value: "list", label: "리스트", icon: <List aria-hidden="true" /> }]} />
       </span>
       {manualPoints?.size ? <button type="button" className={amButtonClass({ variant: "primary" })} data-pos-open disabled={pending}
@@ -476,6 +477,8 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
                   data-selected={tile.selected} data-disabled={tile.disabled} data-point-kind={cell.point.kind ?? "table"} {...tile.attributes}>{tile.body}</div>;
               })}
             </div>
+            {/* Phones hide empty tables, so with no order at all the list would be blank (2026-12-14 카운터 검토). */}
+            <p className="am-ops-phone-empty" role="status">지금 처리할 주문이 없어요</p>
           </div>
           ) : (
           <div className="am-ops-floor am-floor-ws-canvas" data-order-density={density}>

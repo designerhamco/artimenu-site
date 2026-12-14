@@ -823,8 +823,10 @@
 /* ─── 주문 배치도 다듬기 (2026-12-13, user: "추천하는대로 고쳐봐") ───
    Rows under the last placed table are not drawn; each row keeps the height it would have in the full grid (the board
    is a size container in the one-screen layout). The table open in the drawer has a black 2px edge drawn inside the cell,
-   a ticked table a gray face with a thin gray edge, so the grid lines never move. */
-@media (min-width: 768px) {
+   a ticked table a gray face with a thin gray edge, so the grid lines never move.
+   From 1024px only, like the one-screen layout itself: at 768–1023px the board has no fixed height, so a size
+   container collapsed it to its padding and hid every table (2026-12-14 카운터 검토). */
+@media (min-width: 1024px) {
   .am-ops-orderbody[data-fill] section[data-order-table-workspace] .am-ops-floor:has(> .am-ops-ogrid[data-trimmed]) { container-type: size; }
   /* A cell is never shorter than its content (2026-12-13, user: "글자 잘리면 화면에 딱 맞추기는 하지 말자"):
      자세히 164px, 간단히 96px; with more rows than fit, the board scrolls instead of cutting text. */
@@ -941,3 +943,22 @@
 }
 /* The lock band and the board sit 12px apart like the rest of the page (it was 24px gap + 12px margin). */
 @media (max-width: 1279px) { .am-ops-shell [data-ops-tables] .am-ops-floor-wrap > .am-ops-lockband { margin-bottom: -12px; } }
+
+/* ─── 카운터 검토 (2026-12-14) ─── */
+/* Empty table in the drawer: one line and the 직접 주문 받기 button for this table. */
+.am-ops-shell .am-ops-dempty { display: grid; justify-items: center; gap: 14px; padding: 32px 8px; text-align: center; }
+.am-ops-shell .am-ops-dempty > p { margin: 0; font-size: 14px; font-weight: 600; color: #6b6b6b; }
+/* Empty list / history tables: the line sits in the middle of the table. */
+.am-ops-shell .am-ops-tempty { margin: 0; padding: 28px 8px; text-align: center; font-size: 14px; font-weight: 600; color: #6b6b6b; }
+/* Phones hide tables without orders; with none left, one empty box says so. */
+.am-ops-phone-empty { display: none; }
+@media (max-width: 639px) {
+  .am-ops-shell .am-ops-floor:not(:has(.am-ops-ocell:not([data-order-empty]))) > .am-ops-phone-empty { display: block; margin: 0; padding: 28px 16px; border: 1.5px dashed #cfcfcf; border-radius: 14px; text-align: center; font-size: 14px; font-weight: 600; color: #6b6b6b; }
+}
+/* Phones: 주문 이력 shows 시각 · 테이블 · 금액 · 상태 only (it scrolled sideways with eight columns); the chip still
+   opens the full detail. Columns: 1 시각 2 테이블 3 룸 4 메뉴 5 금액 6 결제 7 상태 8 처리한 사람. */
+@media (max-width: 639px) {
+  .am-ops-shell .am-ops-otable[data-history] :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(8)) { display: none; }
+  .am-ops-shell .am-ops-otable[data-history] td[colspan] { display: table-cell; }
+  .am-ops-shell .am-ops-otable[data-history] { min-width: 0; width: 100%; }
+}

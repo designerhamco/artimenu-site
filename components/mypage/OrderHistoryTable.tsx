@@ -63,7 +63,7 @@ export default function OrderHistoryTable({ orders, floorPlan, open }: {
                 </span> : <span className="am-ops-otable-muted">—</span>}</td>
               </tr>
             );
-          }) : <tr><td colSpan={8}><p className="am-ops-muted" role="status">조건에 맞는 주문이 없어요.</p></td></tr>}
+          }) : <tr><td colSpan={8}><p className="am-ops-muted am-ops-tempty" role="status">조건에 맞는 주문이 없어요</p></td></tr>}
         </tbody>
       </table>
     </div>
