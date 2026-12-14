@@ -52,6 +52,12 @@ async function loadActiveProvider(supabase: Admin, menuSiteId: string): Promise<
   return rows.find(row => row.environment === "live") ?? (testKeysAllowed() ? rows.find(row => row.environment === "test") ?? null : null);
 }
 
+/** 손님 메뉴판이 '지금 결제'를 열어도 되는지: 스위치가 켜졌고 결제에 쓸 키가 확인됐다. 읽기 실패는 닫힘. */
+export async function isPrepayReadyForSite(menuSiteId: string): Promise<boolean> {
+  if (!isPrepayRuntimeEnabled()) return false;
+  try { return Boolean(await loadActiveProvider(createAdminClient(), menuSiteId)); } catch { return false; }
+}
+
 function tossFor(menuSiteId: string, row: Pick<ProviderRow, "secret_ciphertext">): Toss {
   return createTossClient({ secretKey: openOrderPgSecret(row.secret_ciphertext, { menuSiteId, kind: "secret" }) });
 }

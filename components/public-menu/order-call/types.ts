@@ -1,3 +1,4 @@
+import type { PrepayReturn } from "@/lib/order-prepay-checkout";
 import type { MenuOrderCustomization } from "@/lib/menu-order-customization";
 import { isKnownTemplateKey } from "@/lib/templates";
 import { readMenuOrderSettings } from "@/lib/menu-order-settings";
@@ -47,6 +48,10 @@ export type OrderCallEntryConfig = {
   orderCatalog?: PostpayOrderCatalogItem[];
   checkoutMode?: OrderCheckoutMode;
   checkoutModes?: OrderCheckoutMode[];
+  /** 선결제를 실제로 받을 수 있다(스위치 · 확인된 키). 아니면 '지금 결제'를 열지 않는다. */
+  prepayReady?: boolean;
+  /** 토스 결제창에서 돌아온 결과 (?prepay=…). */
+  prepayResult?: PrepayReturn | null;
   previewOnly?: boolean;
   callItems?: StaffCallItem[];
   pointKind?: "table" | "kiosk";

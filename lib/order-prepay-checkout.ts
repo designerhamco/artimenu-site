@@ -40,3 +40,36 @@ export function prepayWindowFailure(code: string | null, message: string | null)
   if (code === "PAY_PROCESS_CANCELED" || code === "USER_CANCEL") return { code: "CANCELED", text: "결제를 취소했어요. 장바구니는 그대로 있어요." };
   return { code: code?.slice(0, 100) || "FAILED", text: (message ?? "").trim().slice(0, 200) || "결제가 되지 않았어요. 다시 시도해 주세요." };
 }
+
+/** 메뉴판 주소의 ?prepay=… 결과 (결과 화면에서 보여 줄 것만, 값은 모두 다시 검사한다). */
+export type PrepayReturn =
+  | { outcome: "paid"; orderNumber: number; amount: number; method: string | null }
+  | { outcome: "failed"; code: string; message: string }
+  | { outcome: "cancelled"; code: string; amount: number }
+  | { outcome: "pending" };
+
+/** 자동 취소 이유 코드 → 손님 문구(번역 키). */
+export const PREPAY_CANCEL_REASONS: Record<string, string> = {
+  PRICE_CHANGED: "그사이 메뉴 가격이 바뀌었어요.",
+  ITEM_UNAVAILABLE: "그사이 품절되었거나 바뀐 메뉴가 있어요.",
+  ORDER_ACCESS_EXPIRED: "주문 이용 시간이 끝났어요. 테이블 QR을 다시 스캔해 주세요.",
+  ORDER_CLOSED: "지금은 이 테이블에서 주문을 받지 않아요.",
+  ORDER_FAILED: "주문을 넣지 못했어요.",
+};
+
+export function readPrepayReturn(get: (key: string) => string | undefined): PrepayReturn | null {
+  const outcome = get("prepay");
+  const amount = Number(get("amount"));
+  const code = get("code") ?? "";
+  const validCode = /^[A-Z0-9_]{1,100}$/.test(code) ? code : "FAILED";
+  if (outcome === "paid") {
+    const orderNumber = Number(get("order"));
+    if (!Number.isSafeInteger(orderNumber) || orderNumber < 1 || !Number.isSafeInteger(amount) || amount < 1) return null;
+    const method = (get("method") ?? "").trim().slice(0, 40) || null;
+    return { outcome, orderNumber, amount, method };
+  }
+  if (outcome === "failed") return { outcome, code: validCode, message: (get("message") ?? "").trim().slice(0, 200) };
+  if (outcome === "cancelled") return { outcome, code: validCode, amount: Number.isSafeInteger(amount) && amount > 0 ? amount : 0 };
+  if (outcome === "pending") return { outcome };
+  return null;
+}
