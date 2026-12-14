@@ -158,3 +158,15 @@ test("대시보드는 전체 현황과 준비 안내를 보여주고 기기 연�
   assert.doesNotMatch(shell, /OperationTableSetupNotice/);
   assert.match(shell, /<OperationReceptionStatus site=\{selectedSite\} reception=\{reception\} \/>/);
 });
+
+test("저장값만 켜져 있고 쓸 테이블이 없으면 주문 받기를 끌 수는 있다 (2026-12-14)", async () => {
+  const { operationFeatureToggleState } = await import("./operation-feature-toggle-state");
+  const stuck = operationFeatureToggleState({ enabled: true, published: true, activeTablesReady: false, canEnable: true });
+  assert.deepEqual([stuck.checked, stuck.disabled, stuck.stuckOn], [true, false, true]);
+  const off = operationFeatureToggleState({ enabled: false, published: true, activeTablesReady: false, canEnable: true });
+  assert.deepEqual([off.checked, off.disabled], [false, true]);
+  const on = operationFeatureToggleState({ enabled: true, published: true, activeTablesReady: true, canEnable: true });
+  assert.deepEqual([on.checked, on.disabled, on.stuckOn], [true, false, false]);
+  const source = readFileSync("components/mypage/OperationFeatureToggle.tsx", "utf8");
+  assert.match(source, /켜져 있는 설정을 끄면 테이블 배치를 바꿀 수 있어요/);
+});

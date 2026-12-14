@@ -4,6 +4,7 @@ import { useId, useRef, useState, useTransition } from "react";
 import { Switch } from "@/app/components/ui/switch";
 import { updateOperationFeature, type OperationFeatureUpdateResult } from "@/app/mypage/operations/actions";
 import type { MenuOrderSettingsSection } from "@/lib/menu-order-settings";
+import { operationFeatureToggleState } from "@/lib/operation-feature-toggle-state";
 import HelpTooltip from "@/components/ui/HelpTooltip";
 import OperationActionFeedback from "./OperationActionFeedback";
 
@@ -23,10 +24,9 @@ export default function OperationFeatureToggle({ menuId, feature, enabled, canEn
   const [pending, startTransition] = useTransition();
   const [notice, setNotice] = useState<OperationFeatureUpdateResult | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const displayedEnabled = published && activeTablesReady === true && canEnable && enabled;
-  const disabled = pending || !published || activeTablesReady !== true || !canEnable;
+  const { stuckOn, checked: displayedEnabled, disabled } = operationFeatureToggleState({ enabled, published, activeTablesReady, canEnable, pending });
   const featureLabel = feature === "orders" ? "주문" : "호출";
-  const reason = blockedReason ?? (!published ? "메뉴판을 공개한 뒤 켤 수 있습니다." : activeTablesReady !== true
+  const reason = blockedReason ?? (stuckOn ? `지금은 ${featureLabel}이 들어오지 않아요. 켜져 있는 설정을 끄면 테이블 배치를 바꿀 수 있어요.` : !published ? "메뉴판을 공개한 뒤 켤 수 있습니다." : activeTablesReady !== true
     ? activeTablesReady === null ? "테이블·키오스크 상태를 확인해 주세요." : "테이블 또는 키오스크를 등록·복원한 뒤 켤 수 있습니다."
     : !canEnable ? "현재 기능 연결을 확인해 주세요." : null);
 
