@@ -27,10 +27,10 @@ test("title-only headers have no empty explanation or extra placeholder; explici
 test("requested notices, boxed explanations, real data and empty/error states survive the cleanup", () => {
   assert.match(read("components/mypage/floor-plan/FloorPlanDesktopNotice.tsx"), /위치 편집은 PC에서 해 주세요/);
   const device = read("components/mypage/OrderPointDeviceConnection.tsx");
-  assert.match(device, /브라우저의 실제 OS·모델·브라우저 정보를 표시합니다/);
-  assert.match(device, /연결 후에도 관리자 화면이 유지됩니다/);
-  assert.match(read("components/mypage/TableTerminalConnections.tsx"), /손님용 메뉴판을 열까요.*관리자 로그인이 종료됩니다/);
-  assert.match(read("components/mypage/TableTerminalConnections.tsx"), /현재 기기는 이.*연결되어 있지 않습니다/);
+  assert.match(device, /브라우저가 알려 준 OS·모델·브라우저예요/);
+  assert.match(device, /연결해도 관리자 화면은 그대로예요/);
+  assert.match(read("components/mypage/TableTerminalConnections.tsx"), /손님용 메뉴판을 열까요.*관리자 로그인은 끝나요/);
+  assert.match(read("components/mypage/TableTerminalConnections.tsx"), /이 기기는 아직 이.*연결돼 있지 않아요/);
   const page = read("app/mypage/page.tsx");
   assert.doesNotMatch(page, /생성한 메뉴판을 편집하고 공개 상태를 확인|현재 편집과 공개가 가능한 메뉴판입니다/);
   assert.match(page, /이용이 종료되었지만 보관 기간 안에/);

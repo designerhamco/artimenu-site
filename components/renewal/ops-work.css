@@ -221,7 +221,9 @@
 .am.am-ops-shell [data-ops-tables] .am-floor-obj > .am-floor-obj-actions .am-ops-floor-x { display: grid; place-items: center; width: 26px; height: 26px; min-width: 0; min-height: 0; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #000; color: #fff; cursor: pointer; }
 .am.am-ops-shell [data-ops-tables] .am-floor-obj > .am-floor-obj-actions .am-ops-floor-x svg { width: 12px; height: 12px; }
 .am-ops-shell [data-ops-tables] .am-floor-obj > .am-floor-obj-choice { position: absolute; right: 8px; bottom: 8px; top: auto; left: auto; opacity: 0; }
-.am-ops-shell [data-ops-tables] .am-floor-obj:is(:hover, :focus-within, [data-checked="true"]) > .am-floor-obj-choice { opacity: 1; }
+/* The multi-pick circle shows on hover, keyboard focus or once ticked; a plain press on the card no longer leaves it showing (2026-12-14 검토). */
+.am-ops-shell [data-ops-tables] .am-floor-obj:is(:hover, [data-checked="true"]) > .am-floor-obj-choice,
+.am-ops-shell [data-ops-tables] .am-floor-obj:has(:focus-visible) > .am-floor-obj-choice { opacity: 1; }
 
 .am-ops-floor-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 @media (min-width: 1280px) { .am-ops-floor-side { position: sticky; top: calc(var(--site-header-height, 64px) + 72px); } }
@@ -274,16 +276,26 @@
 .am-ops-shell [data-ops-tables] .am-floor-canvas > .am-ops-floor-cell[data-drop] { background: #fff; color: #000; }
 .am-ops-shell [data-ops-tables] .am-floor-canvas > .am-ops-floor-cell:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
 .am-ops-shell [data-ops-tables] .am-floor-canvas > .am-ops-floor-cell:disabled { cursor: default; }
-.am-ops-floor-savebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 10px 10px 18px; border-radius: 14px; background: #000; color: #fff; font-size: 14px; font-weight: 600; }
-.am-ops-floor-savebar > [role="status"] { flex: 1 1 12rem; min-width: 0; }
-.am-ops-floor-savebar-tools { display: flex; flex-wrap: wrap; gap: 12px; }
-.am.am-ops-shell .am-ops-floor-savebar .am-btn { height: 40px; min-height: 0; padding: 0 16px; border: 1px solid #444; border-radius: 10px; background: #000; color: #fff; font-size: 14px; font-weight: 600; }
-.am.am-ops-shell .am-ops-floor-savebar .am-btn:hover:not(:disabled) { border-color: #fff; background: #1f1f1f; color: #fff; }
-.am.am-ops-shell .am-ops-floor-savebar .am-btn.am-ops-floor-save:hover:not(:disabled) { background: #e6e6e6; color: #000; }
-.am.am-ops-shell .am-ops-floor-savebar .am-btn:disabled { opacity: .45; }
-.am.am-ops-shell .am-ops-floor-savebar .am-btn.am-ops-floor-save { border-color: #fff; background: #fff; color: #000; }
-.am.am-ops-shell .am-ops-floor-savebar .am-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-@media (max-width: 639px) { .am-ops-floor-savebar-tools { width: 100%; gap: 8px; } .am-ops-floor-savebar-tools > .am-btn { flex: 1 1 auto; } }
+/* 배치도 저장 box (2026-12-14): the last white box of the right column, pinned to its bottom; under 1280px it floats at the
+   bottom of the window; phones show it only while something is unsaved. */
+.am-ops-floor-savebox { display: grid; gap: 12px; padding: 16px 18px; border-radius: 14px; background: #fff; }
+.am-ops-floor-savebox > p { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; color: #6b6b6b; }
+.am-ops-floor-savebox[data-dirty] > p { color: #000; }
+.am-ops-floor-savebox > p > i { width: 8px; height: 8px; border-radius: 50%; background: #ff4600; }
+.am-ops-floor-savebox-tools { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.am.am-ops-shell .am-ops-floor-savebox .am-btn { height: 40px; min-height: 0; border-radius: 10px; font-size: 14px; font-weight: 600; }
+@media (min-width: 1280px) { .am-ops-floor-savebox { position: sticky; bottom: 0; margin-top: auto; box-shadow: 0 -8px 16px rgb(247 247 247 / 90%); } }
+@media (max-width: 1279px) {
+  .am-ops-floor-savebox { position: fixed; z-index: 20; bottom: 16px; left: 50%; width: min(520px, calc(100% - 32px)); grid-template-columns: minmax(0, 1fr) auto; align-items: center; transform: translateX(-50%); box-shadow: 0 8px 24px rgb(0 0 0 / 16%); }
+  .am-ops-floor-savebox-tools { grid-template-columns: auto auto; }
+  .am-ops-floor-wrap { padding-bottom: 88px; }
+}
+@media (max-width: 639px) {
+  .am-ops-floor-savebox:not([data-dirty]) { display: none; }
+  .am-ops-floor-wrap:not(:has(.am-ops-floor-savebox[data-dirty])) { padding-bottom: 0; }
+  .am-ops-floor-savebox { grid-template-columns: 1fr; }
+  .am-ops-floor-savebox-tools { grid-template-columns: 1fr 1.4fr; }
+}
 
 /* 자세히 / 간단히 (renewal C step 3-3, OpsSubC 01-2): 간단히 shows only name, elapsed time and state; everything else
    opens from the cell. 보기필터 is locked while 간단히 is on. */
@@ -620,7 +632,11 @@
 .am-ops-dev-list > li > div { display: grid; gap: 6px; min-width: 0; }
 .am-ops-dev-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #6b6b6b; }
 .am-ops-dev-edit { display: grid; gap: 10px; }
-.am-ops-dev-edit > summary { font-size: 14px; font-weight: 600; cursor: pointer; }
+.am-ops-dev-edit > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
+.am-ops-dev-edit > summary::-webkit-details-marker { display: none; }
+/* Chevron like the other folds (was the browser's ▶). */
+.am-ops-dev-edit > summary::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+.am-ops-dev-edit[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
 .am-ops-dev-edit[open] > summary { margin-bottom: 10px; }
 .am-ops-dev-edit-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
 @media (max-width: 639px) {
@@ -727,6 +743,8 @@
   [data-ops-tables] .am-floor-vp[data-fit] { flex: 1; min-height: 0; max-height: none; overflow: auto; }
   [data-ops-tables] .am-floor-vp[data-fit] > .am-floor-canvas[data-floor-grid] { aspect-ratio: auto !important; width: 100%; height: 100%; min-width: calc(var(--floor-grid-size) * 152px); min-height: calc(var(--floor-grid-rows) * 122px); }
   [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-rooms { width: calc(100% - 376px); }
+  /* The lock band stops beside the settings column (it ran under it, 2026-12-14 검토). */
+  [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-lockband { width: calc(100% - 376px); }
   [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-floor-side { position: static; margin-top: -52px; min-height: 0; overflow-y: auto; }
 }
 /* Empty cells look like the order board's empty slots (OpsSubC2 06 .gc): 1.5px dashed #DCDCDC, 12px corners, gray +. */
@@ -915,3 +933,11 @@
 .am .am-ops-tguide .am-gs { border-radius: 8px; }
 .am .am-ops-tguide ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13px; line-height: 1.5; color: #333; list-style: decimal; }
 .am .am-ops-tguide b { font-weight: 700; color: #000; }
+
+/* 테이블 배치 on phones (2026-12-14 검토): cards are as tall as their name and reception line, not 16rem. */
+@media (max-width: 767px) {
+  .am-ops-shell [data-ops-tables] .am-floor-vp > .am-floor-canvas[data-mobile-cards="true"] { grid-auto-rows: auto; gap: 8px; }
+  .am-ops-shell [data-ops-tables] .am-floor-canvas[data-mobile-cards="true"] > .am-floor-obj { height: auto !important; min-height: 88px; }
+}
+/* The lock band and the board sit 12px apart like the rest of the page (it was 24px gap + 12px margin). */
+@media (max-width: 1279px) { .am-ops-shell [data-ops-tables] .am-ops-floor-wrap > .am-ops-lockband { margin-bottom: -12px; } }
