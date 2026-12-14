@@ -25,12 +25,12 @@ const searchLabels: Record<OrderListSearchField, string> = { number: "주문번�
 
 type Order = OrderDashboardOrder;
 
-/** 급한 순서 (OpsSubC 02): 접수 기다리는 주문 → 주방에서 만드는 중 → 서빙 대기 → 서빙 끝 · 결제 남음, then finished ones. */
+/** 급한 순서 (OpsSubC 02): 접수 기다리는 주문 → 주방에서 만드는 중 → 서빙 대기 → 서빙 완료 · 미결제, then finished ones. */
 const SECTIONS = [
   { id: "waiting", label: "접수 기다리는 주문" },
   { id: "kitchen", label: "주방에서 만드는 중" },
   { id: "ready", label: "서빙 대기" },
-  { id: "unpaid", label: "서빙 끝 · 결제 남음" },
+  { id: "unpaid", label: "서빙 완료 · 미결제" },
   { id: "done", label: "끝난 주문" },
 ] as const;
 
@@ -218,7 +218,7 @@ export default function OrderManagementList({ toolsSlot, orders, roomNames, menu
               })}
             </tbody>
           ))}
-          {!sections.length && <tbody><tr><td colSpan={9}><p className="am-ops-muted" role="status">조건에 맞는 주문이 없습니다.</p></td></tr></tbody>}
+          {!sections.length && <tbody><tr><td colSpan={9}><p className="am-ops-muted am-ops-tempty" role="status">조건에 맞는 주문이 없어요</p></td></tr></tbody>}
         </table>
       </div>
       {selectedOrders.length > 0 && (

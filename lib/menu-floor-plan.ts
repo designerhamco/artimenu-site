@@ -111,6 +111,29 @@ export function placeFloorPointInCell(document: FloorDocument, pointId: string, 
   return { ...document, placements, memberships: floorMemberships({ ...document, placements }) };
 }
 
+/**
+ * Two placed items of the same gridded room trade cells (2026-12-14, user: "채워져 있는 테이블끼리는 서로 위치 체인지").
+ * Each takes the other's cell; nothing else moves.
+ */
+export function swapFloorPoints(document: FloorDocument, firstId: string, secondId: string): FloorDocument {
+  const first = document.placements.find(placement => placement.pointId === firstId);
+  const second = document.placements.find(placement => placement.pointId === secondId);
+  if (!first || !second || first.pointId === second.pointId || first.roomId !== second.roomId) throw new FloorPlanError("자리를 바꿀 테이블·키오스크를 확인해 주세요.");
+  const grid = floorRoomGrid(document.rooms.find(room => room.id === first.roomId));
+  if (!grid) throw new FloorPlanError("칸이 있는 룸에서만 자리를 바꿀 수 있어요.");
+  const a = floorGridCell(grid, first), b = floorGridCell(grid, second);
+  const placements = document.placements.map(placement => placement.pointId === first.pointId ? { ...placement, ...gridRect(grid, b.column, b.row) }
+    : placement.pointId === second.pointId ? { ...placement, ...gridRect(grid, a.column, a.row) } : placement);
+  return { ...document, placements };
+}
+
+/** The placed item in one cell of a gridded room, if any. */
+export function floorPointInCell(document: FloorDocument, roomId: string, cell: { column: number; row: number }) {
+  const grid = floorRoomGrid(document.rooms.find(room => room.id === roomId));
+  if (!grid) return null;
+  return document.placements.find(placement => placement.roomId === roomId && (({ column, row }) => column === cell.column && row === cell.row)(floorGridCell(grid, placement))) ?? null;
+}
+
 /** Items that belong to a room but have no cell yet (renewal C step 3-2: 아직 배치 안 한 것). */
 export function unplacedFloorPointIds(document: FloorDocument, roomId: string) {
   const placed = new Set(document.placements.map(placement => placement.pointId));

@@ -17,7 +17,7 @@ function fixture(failed = false) {
   const publicationCalls: unknown[][] = [];
   const paths: unknown[][] = [];
   const dependencies: Record<string, unknown> = {
-    "@/lib/server/table-terminal-service": { listUnconnectedTerminalPoints: async () => [] },
+    "@/lib/server/table-terminal-service": { syncTerminalReception: async () => ({ lost: [] }) },
     "@/lib/server/menu-publication-service": { setMenuPublicationStatus: async (...args: unknown[]) => { publicationCalls.push(args); if (failed) throw new Error("다른 화면에서 공개 상태가 변경되었습니다."); return { slug: "test-store" }; } },
     "next/cache": { revalidatePath: (...args: unknown[]) => paths.push(args) },
     "@/lib/postpay-order-runtime": { isUuid },
@@ -157,4 +157,14 @@ test("대시보드는 전체 현황과 준비 안내를 보여주고 기기 연�
   const shell = readFileSync(new URL("../components/mypage/StoreOperationsShell.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(shell, /OperationTableSetupNotice/);
   assert.match(shell, /<OperationReceptionStatus site=\{selectedSite\} reception=\{reception\} \/>/);
+});
+
+test("쓸 테이블이 없으면 주문 받기 스위치는 꺼짐으로 보이고 눌리지 않는다 (2026-12-14)", async () => {
+  const { operationFeatureToggleState } = await import("./operation-feature-toggle-state");
+  const none = operationFeatureToggleState({ enabled: true, published: true, activeTablesReady: false, canEnable: true });
+  assert.deepEqual([none.checked, none.disabled], [false, true]);
+  const on = operationFeatureToggleState({ enabled: true, published: true, activeTablesReady: true, canEnable: true });
+  assert.deepEqual([on.checked, on.disabled], [true, false]);
+  const source = readFileSync("components/mypage/OperationReceptionStatus.tsx", "utf8");
+  assert.match(source, /await clearReceptionWithoutReceivingPoints/);
 });

@@ -53,6 +53,7 @@ async function renderDashboard(menuSiteId: string) {
     "@/components/renewal/AmOps": Object.fromEntries(["AmOpsChip", "AmOpsGrid", "AmOpsLocked", "AmOpsSetup"].map(name => [name, wrap])),
     "@/components/renewal/AmOpsDash": Object.fromEntries(["AmOpsDashCard", "AmOpsDashKpi", "AmOpsRows", "AmOpsTodoList"].map(name => [name, wrap])),
     "@/components/renewal/AmOpsFavorites": { default: stub },
+    "@/components/renewal/AmOpsNewWindowLink": { default: stub },
     "@/components/mypage/OrderCardSummary": { LATE_ORDER_MINUTES: 15 },
     "next/navigation": { redirect() { assert.fail("Authenticated dashboard must render"); } },
     "@/app/components/ui/section-header": {SectionHeader:()=>null},
@@ -70,7 +71,7 @@ async function renderDashboard(menuSiteId: string) {
     "@/lib/server/menu-table-management-service": { listMenuTables: async () => ({ tables: [] }) },
     "@/lib/server/pickup-queue-service": {},
     "@/lib/server/order-alimtalk-auto-service": { loadOrderAlimtalkStatus: async () => null },
-    "@/lib/server/table-terminal-service": { listUnconnectedTerminalPoints: async () => [] },
+    "@/lib/server/table-terminal-service": { syncTerminalReception: async () => ({ lost: [] }) },
     "@/components/mypage/AlimtalkBalanceNotice": { alimtalkBalanceMessage: () => null },
     "@/lib/server/store-operations-context": { getStoreOperationsContext: async () => ({ sites: [site], selectedSite: site }) },
   };

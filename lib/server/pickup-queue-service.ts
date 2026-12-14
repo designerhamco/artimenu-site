@@ -432,7 +432,7 @@ export async function getPublicPickupQueue(slug: string): Promise<PublicPickupQu
   const businessDate = getKstBusinessDate();
   const result = await pickupClient()
     .from("menu_pickup_queue_entries")
-    .select("queue_number, status, created_at")
+    .select("queue_number, status, created_at, ready_at")
     .eq("menu_site_id", menuSiteId)
     .eq("business_date", businessDate)
     .in("status", ["waiting", "ready"])
@@ -454,7 +454,10 @@ export async function getPublicPickupQueue(slug: string): Promise<PublicPickupQu
     businessDate,
     refreshedAtLabel: getKstTimeLabel(),
     waitingNumbers: rows.filter((row) => row.status === "waiting").map((row) => row.queue_number),
-    readyNumbers: rows.filter((row) => row.status === "ready").map((row) => row.queue_number),
+    // Newest call first: the board shows it large as 방금 나왔어요.
+    readyNumbers: rows.filter((row) => row.status === "ready")
+      .sort((a, b) => (b.ready_at ?? b.created_at).localeCompare(a.ready_at ?? a.created_at))
+      .map((row) => row.queue_number),
   };
 }
 

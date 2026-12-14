@@ -88,6 +88,7 @@ function settingsPage({ owner = true, live = false, authError = null as Error | 
     "@/lib/menu-order-settings": { DEFAULT_MENU_ORDER_SETTINGS },
     "./menu-order-settings-service": { loadOperationReceptionSummary: async () => ({ callEnabled: true, orderEnabled: null, runtime: { calls: true, orders: false } }), loadMenuOrderSettings: async (id: string) => { ownerReads.push(id); return { settings: {} }; } },
     "./order-point-device-settings": { loadOrderPointDeviceSettings: async () => null },
+    "./table-terminal-service": { syncTerminalReception: async () => ({ lost: [] }) },
     "./menu-table-management-service": { listMenuTables: async (id: string) => {
       pointReads.push(id);
       if (pointFailure) throw new Error("Database unavailable");

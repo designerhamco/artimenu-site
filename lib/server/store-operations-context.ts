@@ -18,6 +18,7 @@ import {
   type AccessibleMenuSiteListItem,
 } from "@/lib/server/menu-site-access-service";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { loadReceivingReadiness } from "./order-point-receiving";
 import { isTableManagementRuntimeEnabledForSite } from "@/lib/table-management-runtime";
 import { isPickupQueueRuntimeEnabledForSite } from "@/lib/pickup-queue-runtime";
 import { serviceTierAllows, type ServiceTier, type ServiceTierFeature } from "@/lib/service-tiers";
@@ -28,6 +29,8 @@ export type StoreOperationsSite = AccessibleMenuSiteListItem & {
   canManageQr: boolean;
   tableSetupAvailable: boolean;
   activeTablesReady: boolean | null;
+  /** Whether at least one table/kiosk takes orders / calls now (QR switch, or tablet switch with a tablet connected). Null = unknown. */
+  receivingReady: { orders: boolean | null; calls: boolean | null };
   /** 베이직·다이닝 사업자 메뉴판의 지금 이용 범위. 디스플레이·체험은 null. */
   serviceTier: ServiceTier | null;
 };
@@ -109,6 +112,7 @@ export async function getStoreOperationsContext(
         && lifecycle.planType === "business_basic" && lifecycle.canEdit && lifecycle.canUseWriteActions
         && (site.isOwner || site.permissions.some(permission => ["table.manage", "order.read", "call.manage"].includes(permission))),
       activeTablesReady: false,
+      receivingReady: { orders: false, calls: false },
       operationAccess: liveEligible || historyEligible ? getStoreOperationAccess({
         accessRole: site.accessRole,
         templateKey: site.templateKey,
@@ -131,13 +135,18 @@ export async function getStoreOperationsContext(
       .eq("status", "active");
     if (error) console.warn("[store-operations] table readiness unavailable");
     const activeTableMenuSiteIds = new Set((data ?? []).map((table) => table.menu_site_id));
+    const receiving = await loadReceivingReadiness(tableSites.map(site => site.menuSiteId));
     for (const site of tableSites) {
       site.activeTablesReady = error ? null : activeTableMenuSiteIds.has(site.menuSiteId);
+      const ready = receiving?.get(site.menuSiteId);
+      site.receivingReady = { orders: ready ? ready.orders : null, calls: ready ? ready.calls : null };
     }
   }
 
+  // 주문 · 호출 받는 메뉴판(베이직 · 다이닝) first, Display (픽업 번호만) after (2026-12-14, OpsNav), so the default is one that takes orders.
+  const ordered = [...sites.filter(site => isStoreOperationsTemplate(site.templateKey)), ...sites.filter(site => !isStoreOperationsTemplate(site.templateKey))];
   return {
-    sites,
-    selectedSite: sites.find((site) => site.menuSiteId === requestedMenuSiteId) ?? sites[0] ?? null,
+    sites: ordered,
+    selectedSite: ordered.find((site) => site.menuSiteId === requestedMenuSiteId) ?? ordered[0] ?? null,
   };
 }

@@ -73,7 +73,7 @@ export function orderTileState(status: string | undefined, unpaid: boolean, acce
   if (status === "received" || status === "accepted") return { tone: "before", label: "조리 전" } as const;
   if (status === "cooking") return { tone: "cooking", label: "조리 중" } as const;
   if (status === "ready") return { tone: "ready", label: "서빙 대기" } as const;
-  if (status === "served") return { tone: "served", label: unpaid ? "식사 중 · 미결제" : "식사 중" } as const;
+  if (status === "served") return { tone: "served", label: unpaid ? "서빙 완료 · 미결제" : "서빙 완료" } as const;
   return { tone: "served", label: "주문 취소" } as const;
 }
 

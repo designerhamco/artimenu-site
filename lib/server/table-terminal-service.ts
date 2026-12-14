@@ -125,21 +125,43 @@ export async function unregisterTableTerminal(menuSiteIdValue: string, tableIdVa
   if (!data) throw new TableTerminalConnectionError("현재 태블릿은 이 테이블에 연결되어 있지 않습니다. 새로고침해 주세요.");
 }
 
+/** How long a tablet whose connection ran out is shown as "연결 끊김" before it reads as plain "연결 안 됨". */
+export const TERMINAL_LOST_NOTICE_DAYS = 7;
+
 /**
- * 연결 안 된 공용 태블릿·키오스크 (2026-12-13, user: "주문받기를 키면 … 각 기기를 테이블별로 연결하셔야 된다"): active
- * tables/kiosks whose 태블릿 (terminal) order or call is on but that have no connected device right now. Those
- * places cannot receive anything from a shared device until someone connects one on site.
+ * 태블릿 주문·호출은 연결된 기기가 있을 때만 켜짐 (2026-12-14, user: "태블릿을 켜놓은 매장은 무조건 기기연결을 해야"):
+ * switches the 공용 태블릿 order/call off on every table or kiosk that has no live tablet connection, whatever the
+ * cause (the column default was on, a connection was released, or it ran out after 30 days unused), so a stored
+ * "on" never means "on without a device". Nothing reaches a disconnected tablet anyway (the reception guard needs a
+ * live session). Returns the places whose last connection ran out (not released by staff) within the last
+ * TERMINAL_LOST_NOTICE_DAYS days, to be shown as 연결 끊김. Runs lazily when tables are read; fails closed by throwing.
  */
-export async function listUnconnectedTerminalPoints(menuSiteIdValue: string, feature: "orders" | "calls") {
+export async function syncTerminalReception(menuSiteIdValue: string): Promise<{ lost: { id: string; label: string }[] }> {
   const menuSiteId = normalizeMenuTableId(menuSiteIdValue);
   const db = await requireTerminalManagement(menuSiteId, false);
-  const column = feature === "orders" ? "terminal_order_enabled" : "terminal_call_enabled";
+  const now = Date.now(), since = new Date(now - (30 + TERMINAL_LOST_NOTICE_DAYS) * 86_400_000).toISOString();
   const [points, sessions] = await Promise.all([
-    db.from("menu_tables").select("id,label").eq("menu_site_id", menuSiteId).eq("status", "active").eq(column, true).limit(500),
-    db.from("table_visit_sessions").select("menu_table_id").eq("menu_site_id", menuSiteId).eq("access_channel", "terminal")
-      .is("revoked_at", null).gt("expires_at", new Date().toISOString()).limit(1000),
+    db.from("menu_tables").select("id,label,status,terminal_order_enabled,terminal_call_enabled").eq("menu_site_id", menuSiteId).neq("status", "archived").limit(1000),
+    db.from("table_visit_sessions").select("menu_table_id,expires_at,revoked_at,created_at").eq("menu_site_id", menuSiteId).eq("access_channel", "terminal")
+      .gt("expires_at", since).order("created_at", { ascending: false }).limit(2000),
   ]);
   if (points.error || sessions.error) throw new TableTerminalConnectionError("기기 연결 상태를 확인하지 못했습니다.");
-  const connected = new Set((sessions.data ?? []).map(row => row.menu_table_id as string));
-  return (points.data ?? []).filter(row => !connected.has(row.id as string)).map(row => ({ id: row.id as string, label: String(row.label) }));
+  const live = new Set<string>(), latest = new Map<string, { expires_at: string; revoked_at: string | null }>();
+  for (const row of sessions.data ?? []) {
+    const id = row.menu_table_id as string;
+    if (!row.revoked_at && Date.parse(row.expires_at) > now) live.add(id);
+    if (!latest.has(id)) latest.set(id, row);
+  }
+  const off = (points.data ?? []).filter(row => !live.has(row.id) && (row.terminal_order_enabled || row.terminal_call_enabled)).map(row => row.id);
+  if (off.length) {
+    const { error } = await db.from("menu_tables").update({ terminal_order_enabled: false, terminal_call_enabled: false })
+      .eq("menu_site_id", menuSiteId).in("id", off);
+    if (error) throw new TableTerminalConnectionError("기기 연결 상태를 정리하지 못했습니다.");
+  }
+  const lostSince = now - TERMINAL_LOST_NOTICE_DAYS * 86_400_000;
+  const lost = (points.data ?? []).filter(row => {
+    const last = latest.get(row.id);
+    return row.status === "active" && !live.has(row.id) && last && !last.revoked_at && Date.parse(last.expires_at) > lostSince;
+  }).map(row => ({ id: row.id, label: String(row.label) }));
+  return { lost };
 }

@@ -23,7 +23,7 @@ test("호출 운영 화면은 설정과 내역을 분리하고 실무 필터를 
   assert.match(source, /테이블·요청·처리자 검색/);
   assert.match(source, /미처리만/);
   assert.match(source, /모든 처리자/);
-  assert.match(source, /type="date"/);
+  assert.match(source, /type=\{dateFilter \? "date" : "text"\}/);
 });
 
 test("호출 이력은 접수·확인·완료 시각과 담당자를 함께 표시한다", () => {

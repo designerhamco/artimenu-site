@@ -105,7 +105,7 @@ export function AllMenuOperationsDashboardContent({ sites, orders, calls, overvi
   for (const call of pendingCalls) { const id = calls.sources[call.id]?.menuSiteId, entry = id ? counts[id] : null; if (entry && typeof entry.calls === "number") entry.calls += 1; }
   const failedOverviews = overviews.filter(item => item.failed);
   return <div className="am am-ops-dash">
-      <SectionHeader titleHidden title="운영 대시보드"/>
+      <SectionHeader titleHidden title="요약"/>
       <LoadNotice failures={[...new Set([...orders.failures, ...calls.failures])]}/>
       {failedOverviews.length ? <AmNotice tone="error" role="alert">{failedOverviews.map(item => item.site.name || "이름 없는 메뉴판").join(", ")}의 운영 상태 일부를 불러오지 못했어요. 확인할 수 있는 정보만 보여 드려요. 새로고침해 주세요.</AmNotice> : null}
       <AllMenuStatusOverview overviews={overviews} counts={counts} activity={{
@@ -119,14 +119,14 @@ export function AllMenuOperationsDashboardContent({ sites, orders, calls, overvi
             <span data-cell="text" data-optional><span className="am-ops-mtag">{orders.sources[order.id]?.menuSiteName ?? "확인 불가"}</span>#{order.orderNumber}</span>
             <OrderStage status={order.status} accept={order.acceptStage}/>
             <span data-cell="amount" data-optional>{order.totalAmount.toLocaleString("ko-KR")}</span>
-          </li>)}</AmOpsRows> : <p className="am-ops-rows-empty">{orders.failures.length ? "주문 정보를 불러오지 못했어요." : "진행 중인 주문이 없어요."}</p>}
+          </li>)}</AmOpsRows> : <p className="am-ops-rows-empty">{orders.failures.length ? "주문 정보를 불러오지 못했어요." : "진행 중인 주문이 없어요"}</p>}
         </AmOpsDashCard>
         <AmOpsDashCard title="최근 호출" tools={callSites.length ? <Link href="/mypage/operations/calls" className="am-ops-link">호출 전체</Link> : undefined}>
           {calls.calls.length ? <AmOpsRows label="최근 호출" kind="calls">{calls.calls.slice(0, 5).map(call => <li key={call.id}>
             <span data-cell="muted">{shortTime(call.createdAt)}</span>
             <span data-cell="text"><span className="am-ops-mtag">{calls.sources[call.id]?.menuSiteName ?? "확인 불가"}</span><b>{call.tableLabel}</b> {call.requestLabel}</span>
             <AmOpsChip tone={CALL_TONES[call.status] ?? "neutral"}>{CALL_LABELS[call.status] ?? call.status}</AmOpsChip>
-          </li>)}</AmOpsRows> : <p className="am-ops-rows-empty">{calls.failures.length ? "호출 정보를 불러오지 못했어요." : "들어온 호출이 없어요."}</p>}
+          </li>)}</AmOpsRows> : <p className="am-ops-rows-empty">{calls.failures.length ? "호출 정보를 불러오지 못했어요." : "들어온 호출이 없어요"}</p>}
         </AmOpsDashCard>
       </>}/>
     </div>;

@@ -14,7 +14,7 @@ import { Armchair, Monitor } from "@/app/components/ui/site-icon";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import type { ArchivedMenuTableListItem } from "@/lib/menu-table-management";
 import type { OrderPointConnectionState } from "@/lib/order-point-connection";
-import { OrderPointFeatureControls, OrderPointConnectionControl, OrderPointArchiveControl, type ManagedOrderPoint } from "@/components/mypage/OrderPointControls";
+import { OrderPointChannelGroups, OrderPointArchiveControl, type ManagedOrderPoint } from "@/components/mypage/OrderPointControls";
 import AmDialog from "@/components/renewal/AmDialog";
 import { ChevronRight } from "@/app/components/ui/site-arrow";
 import OrderPointConnectionDialog from "@/components/mypage/OrderPointConnectionDialog";
@@ -22,7 +22,7 @@ import type { OrderPointDeviceSettings } from "@/lib/terminal-device-info";
 import DeleteOrderPoint from "@/components/mypage/DeleteOrderPoint";
 import { LoadingState } from "@/app/components/ui/loading-state";
 import OrderPointRegistrationForm from "@/components/mypage/OrderPointRegistrationForm";
-import { formatKoreanDateTime } from "@/lib/korean-date-time";
+import { formatKoreanShortDateTime } from "@/lib/korean-date-time";
 import type { FloorRoom,FloorRoomRemoval,FloorRoomRemovalResult } from "@/lib/menu-floor-plan";
 import { initialMenuTableActionState } from "./action-state";
 import { createMenuTableAction, mutateMenuTableAction, updateOrderPointFeature } from "./actions";
@@ -30,6 +30,8 @@ import { AmOpsEmpty } from "@/components/renewal/AmOps";
 import type { OrderPointKind } from "@/lib/order-point-policy";
 import OrderPointRestoreForm from "@/components/mypage/OrderPointRestoreForm";
 import FloorPlanEditor from "@/components/mypage/floor-plan/FloorPlanEditor";
+import MenuQrDownloadModal from "@/components/mypage/MenuQrDownloadModal";
+import { TableQrRow, type TableQrContext } from "./TableQrTools";
 import SelectedPointNameForm from "@/components/mypage/floor-plan/SelectedPointNameForm";
 import { emptyFloorDocument, FLOOR_RECEPTION_LOCK, type FloorPlanSnapshot, type FloorDocument, type FloorSaveResult } from "@/lib/menu-floor-plan";
 
@@ -46,7 +48,7 @@ function receptionSummary(point?: ManagedPoint) {
   return order && call ? "주문·호출" : order ? "주문만" : call ? "호출만" : "받지 않음";
 }
 
-export default function MenuTableManager({ menuSiteId, tables, archivedTables = [], pointSettingsAvailable = false, canDelete = false, canConfigure = false, published = false, deviceSetup = null, connectionState, saveFloorPlanAction, removeFloorRoomAction, orderEnabled = false, archivePointsAction, createPointAction = createMenuTableAction, mutatePointAction = mutateMenuTableAction, updateFeatureAction = updateOrderPointFeature, floorPlan = { available: false, revision: 0, document: emptyFloorDocument() } }: {
+export default function MenuTableManager({ menuSiteId, tables, archivedTables = [], pointSettingsAvailable = false, canDelete = false, canConfigure = false, published = false, deviceSetup = null, connectionState, saveFloorPlanAction, removeFloorRoomAction, orderEnabled = false, archivePointsAction, createPointAction = createMenuTableAction, mutatePointAction = mutateMenuTableAction, updateFeatureAction = updateOrderPointFeature, qr, floorPlan = { available: false, revision: 0, document: emptyFloorDocument() } }: {
   orderEnabled?: boolean;
   archivePointsAction?: (pointIds: readonly string[]) => Promise<{ status: "success" | "error"; message: string }>;
   removeFloorRoomAction?:(revision:number,request:FloorRoomRemoval)=>Promise<FloorRoomRemovalResult>;
@@ -55,6 +57,8 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
   floorPlan?: FloorPlanSnapshot; menuSiteId: string; tables: ManagedPoint[]; archivedTables?: ArchivedMenuTableListItem[];
   canConfigure?: boolean; published?: boolean; deviceSetup?: OrderPointDeviceSettings | null;
   pointSettingsAvailable?: boolean; canDelete?: boolean; connectionState?: OrderPointConnectionState;
+  /** Table QRs (the QR page moved into 테이블 배치, 2026-12-14); absent without QR permission. */
+  qr?: TableQrContext;
 }) {
   const [selectedRoomId,setSelectedRoomId]=useState(floorPlan.document.rooms[0]?.id??"");
   const [restoreRooms,setRestoreRooms]=useState<FloorRoom[]>(floorPlan.available?floorPlan.document.rooms:[]);
@@ -71,7 +75,7 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
   const draftTables: ManagedPoint[] = [...tables.filter(point => !remoteIds.has(point.id)).map(point => ({...point, label: renamed[point.id] ?? point.label})), ...added.map(point => ({...point, label: renamed[point.id] ?? point.label, status: "active" as const, policy: DEFAULT_ORDER_POINT_POLICY, policyAvailable: true, draft: true}))];
   function nextPointName(kind: OrderPointKind) {
     const names = new Set(draftTables.filter(point => (point.kind ?? "table") === kind).map(point => point.label.toLowerCase()));
-    const prefix = kind === "kiosk" ? "Kiosk" : "Table";
+    const prefix = kind === "kiosk" ? "키오스크" : "테이블";
     let next = 1;
     while (names.has(`${prefix.toLowerCase()} ${next}`)) next++;
     return `${prefix} ${next}`;
@@ -124,7 +128,9 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
   const openConnection = (id: string, request?: OrderPointConnectRequest) => { setEnableRequest(request); connectionTriggerRef.current = document.activeElement instanceof HTMLButtonElement ? document.activeElement : null; setConnectionPointId(id); };
   const setExpanded = (pointId: string, open: boolean) => setExpandedPointId(open ? pointId : null);
 
-  useUnsavedChanges({ dirty: editsDirty || Object.values(nameDrafts).some(name => Boolean(name.trim())), pending: false, discard: () => { discardEdits(); setNameDrafts({ table: "", kiosk: "" }); setRegistrationKind("table"); } });
+  // Only real drafts (added or renamed tables/kiosks) ask before leaving. A name typed in 새로 등록 but never added is
+  // not counted: the status line said "모두 저장했어요" while leaving still asked (2026-12-14, user report).
+  useUnsavedChanges({ dirty: editsDirty, pending: false, discard: () => { discardEdits(); setNameDrafts({ table: "", kiosk: "" }); setRegistrationKind("table"); } });
 
   const registration = ({ canRegister, roomId, pending, blockedReason }: { canRegister: boolean; roomId: string; pending: boolean; blockedReason?: string }) => <OrderPointRegistrationForm embedded floorToolbar={floorPlan.available} menuSiteId={menuSiteId} kind={registrationKind} suggestedName={nextPointName(registrationKind)} onKindChange={setRegistrationKind} name={nameDrafts[registrationKind]} onNameChange={name => setNameDrafts(current => ({ ...current, [registrationKind]: name }))} roomReady={canRegister} roomId={roomId} blockedReason={blockedReason} pending={false} disabled={pending} kioskAvailable={pointSettingsAvailable} action={createAction} />;
 
@@ -137,17 +143,16 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
           <FloorPlanEditor requireEdit layoutLock={orderEnabled ? FLOOR_RECEPTION_LOCK : undefined}
             onArchivePoints={archivePointsAction} canArchivePoints={ids => ids.every(id => tables.some(point => point.id === id))}
             onRoomChange={roomChanged} onRemoveRoom={removeFloorRoomAction} restoredPoint={recentRestore} externalDirty={editsDirty} onSaveEdits={saveEdits} onDiscardEdits={discardEdits} createdPoint={createState.status === "success" && createState.tableId && createState.registrationRoomId ? { pointId: createState.tableId, roomId: createState.registrationRoomId } : undefined} registration={registration} initial={floorPlan} points={draftTables}
-            titleTools={orderEnabled ? <Link className="am-ops-plink" href={`/mypage/menus/${menuSiteId}/order-settings`}>주문 설정</Link> : null}
+            titleTools={<>{orderEnabled ? <Link className="am-ops-plink" href={`/mypage/menus/${menuSiteId}/order-settings`}>주문 설정</Link> : null}
+              {qr && Object.keys(qr.tables).length ? <MenuQrDownloadModal menuSiteId={menuSiteId} menuName={qr.menuName} surface="ops" manageLink={false} triggerLabel="QR 모두 받기" triggerClassName="am-btn am-btn-primary" /> : null}</>}
             pointMeta={point => receptionSummary(draftTables.find(item => item.id === point.id))}
             sideFooter={<button type="button" className="am-ops-floor-box am-ops-floor-archived" onClick={() => setArchivedOpen(true)}>보관한 테이블 {archivedTables.length.toLocaleString("ko-KR")}개<ChevronRight aria-hidden="true" /></button>}
             renderSelectedPoint={(point, pending) => {
               const managed = draftTables.find(item => item.id === point.id)!;
               const shared = { menuSiteId, point: managed, connectionState, onConnect: openConnection, onUpdate: updateFeatureAction, readOnly: !canConfigure || Boolean(managed.draft), disabled: pending || mutationPending };
               return <div key={`${point.id}-settings`} role="group" aria-label={`${point.label} 운영 정보`}>
-                <div className="am-ops-frow"><span>주문 받기</span><OrderPointFeatureControls {...shared} feature="orders" /></div>
-                <div className="am-ops-frow"><span>호출 받기</span><OrderPointFeatureControls {...shared} feature="calls" /></div>
-                <div className="am-ops-frow"><span>기기 연결</span><OrderPointConnectionControl point={managed} state={connectionState} onConnect={openConnection} /></div>
-                {managed.kind !== "kiosk" && !managed.draft ? <div className="am-ops-frow"><span>QR</span><Link className="am-ops-sbtn" href={`/mypage/menus/${menuSiteId}/qr`}>QR 받기</Link></div> : null}
+                <OrderPointChannelGroups {...shared} storeOrderOff={canConfigure && !orderEnabled}
+                  mobileExtra={managed.kind !== "kiosk" && !managed.draft && qr ? <TableQrRow menuSiteId={menuSiteId} tableId={managed.id} label={managed.label} qr={qr} /> : null} />
               </div>;
             }}
             renderSelectedEditor={(point, disabled, actions) => <SelectedPointNameForm key={point.id}
@@ -169,7 +174,7 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
             <button type="button" className="am-ops-archived-head" aria-expanded={open} disabled={mutationPending}
               onClick={() => { if (!open) setExpanded(point.id, true); else void confirmUnsavedChanges().then(allowed => { if (allowed) setExpanded(point.id, false); }); }}>
               <span className="am-ops-archived-icon" aria-hidden="true">{point.kind === "kiosk" ? <Monitor /> : <Armchair />}</span>
-              <span className="am-ops-archived-name"><span className="sr-only">{point.kind === "kiosk" ? "키오스크 · " : "테이블 · "}</span><b>{point.label}</b><small>보관일 {formatKoreanDateTime(point.archivedAt)}</small></span>
+              <span className="am-ops-archived-name"><span className="sr-only">{point.kind === "kiosk" ? "키오스크 · " : "테이블 · "}</span><b>{point.label}</b><small>보관일 {formatKoreanShortDateTime(point.archivedAt)}</small></span>
               <span className="am-ops-archived-more">{open ? "접기" : "복원 · 삭제"}</span>
             </button>
             {open ? <div className="am-ops-archived-body">

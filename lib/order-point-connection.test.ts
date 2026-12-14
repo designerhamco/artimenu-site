@@ -55,14 +55,14 @@ test("기기 사용·키오스크·조회 실패에는 필요한 연결 진입�
 
 test("연결 처리 중에는 실제 진행률을 만들지 않고 공통 로딩 상태와 중복 실행 방지를 표시한다",()=>{
  const html=renderToStaticMarkup(createElement(TableTerminalConnections,{menuSiteId:"site",table:point,connections:[],available:true,currentTableId:null,currentKnown:true,published:true,device:{kind:"PC",os:"macOS",model:"모델 확인 불가",browser:"Chrome"},pending:true,action:()=>{}}));
- assert.match(html,/role="status"/);assert.match(html,/기기 연결 설정을 처리하고 있습니다/);assert.match(html,/aria-busy="true"/);
+ assert.match(html,/role="status"/);assert.match(html,/기기 연결을 처리하고 있어요/);assert.match(html,/aria-busy="true"/);
  assert.match(html.match(/<button[^>]*value="register-terminal"[^>]*>/)?.[0] ?? "",/disabled=""/);
  assert.doesNotMatch(html,/aria-valuenow/);
 });
 
 test("테이블·키오스크 관리 연결창은 연결 후에도 메뉴판 열기 진입을 노출하지 않는다",()=>{
  const html=renderToStaticMarkup(createElement(TableTerminalConnections,{menuSiteId:"site",table:point,connections:[],available:true,currentTableId:point.id,currentKnown:true,published:true,device:{kind:"PC",os:"macOS",model:"모델 확인 불가",browser:"Chrome"},pending:false,showMenuOpen:false,action:()=>{}}));
- assert.doesNotMatch(html,/open-terminal-menu|메뉴판 열기/);assert.match(html,/연결되어 있습니다/);
+ assert.doesNotMatch(html,/open-terminal-menu|메뉴판 열기/);assert.match(html,/연결돼 있어요/);
 });
 
 test("저장 전 항목은 연결·수신을 막고 추가 취소만 초안 편집으로 처리한다",()=>{
@@ -74,4 +74,15 @@ test("저장 전 항목은 연결·수신을 막고 추가 취소만 초안 편�
  assert.doesNotMatch(controls,/aria-checked="true"/);
  const cancel=renderToStaticMarkup(createElement(OrderPointArchiveControl,{menuSiteId:"site",point:draft,action:()=>{}}));
  assert.match(cancel,/data-unsaved-commit="true"/);assert.match(cancel,/추가 취소/);
+});
+
+test("연결이 끊긴 태블릿은 연결 끊김과 다시 연결로 보인다 (2026-12-14)", async () => {
+  const { OrderPointChannelGroups } = await import("../components/mypage/OrderPointControls");
+  const base = { id: "00000000-0000-4000-8000-000000000001", label: "T1", status: "active" as const, kind: "table" as const, policy: null, policyAvailable: true };
+  const render = (lost: string[]) => renderToStaticMarkup(createElement(OrderPointChannelGroups, { menuSiteId: "site", point: base as never,
+    connectionState: { available: true, connections: [], lost }, onConnect: () => {}, onUpdate: async () => ({ status: "success" as const, message: "" }) }));
+  const lost = render([base.id]);
+  assert.match(lost, /연결 끊김/); assert.match(lost, /다시 연결/); assert.match(lost, /data-state="lost"/);
+  const plain = render([]);
+  assert.match(plain, /연결 안 됨/); assert.doesNotMatch(plain, /연결 끊김/);
 });

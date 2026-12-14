@@ -28,7 +28,7 @@
 /* ---------- Shell ---------- */
 /* No site header or footer here (2026-12-13): the top bar is the header, so sticky offsets start at 0. Text is drawn
    with the browser's normal smoothing, as in the canvas (the site-wide thin "antialiased" made weights look lighter). */
-.am.am-ops-shell { --site-header-height: 0px; display: flex; flex-direction: column; min-height: 100vh; background: var(--am-ops-screen); color: var(--ds-ink); }
+.am.am-ops-shell { --site-header-height: 0px; display: flex; flex-direction: column; min-height: calc(100vh / var(--ops-z, 1)); background: var(--am-ops-screen); color: var(--ds-ink); }
 .am.am-ops-shell, .am.am-dialog[data-surface="ops"] { -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }
 .am-ops-top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: var(--ds-sp-5); min-height: 60px; padding: 0 var(--ds-sp-5); border-bottom: var(--ds-border); background: var(--ds-bg); }
 .am-ops-top > * { min-width: 0; }
@@ -225,11 +225,15 @@
 .am-ops-srow-copy > span { font-size: var(--ds-fs-13); line-height: 1.5; color: var(--ds-ink-3); }
 .am-ops-srow-control { display: flex; flex: none; align-items: center; gap: var(--ds-sp-2, 8px); max-width: 100%; }
 .am-ops-srow-note { padding: 0 var(--ds-sp-4, 16px) 14px; }
+/* A fixed value in a setting row (매장 태블릿·키오스크 → 후결제) and the fix link inside a blocked-reason notice (2026-12-14). */
+.am-ops-srow-value { font-size: var(--ds-fs-14, 14px); font-weight: 600; color: var(--ds-ink, #000); white-space: nowrap; }
+.am-ops-srow-note .am-link { color: var(--ds-ink, #000); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 .am-ops-card-head > .am-ops-help { display: inline-flex; color: var(--ds-ink-4); }
 .am-ops-summary { display: grid; margin: 0; }
 .am-ops-summary > div { display: flex; justify-content: space-between; gap: var(--ds-sp-3, 12px); padding: 12px var(--ds-sp-4, 16px); border-top: var(--ds-border); font-size: var(--ds-fs-14); }
 .am-ops-summary > div:first-child { border-top: 0; }
-.am-ops-summary dt { color: var(--ds-ink-3); }
+.am-ops-summary dt { flex: none; color: var(--ds-ink-3); white-space: nowrap; }
+.am-ops-summary dd { text-align: right; }
 .am-ops-summary dd { margin: 0; font-weight: var(--ds-fw-bold); }
 @media (max-width: 639px) {
   .am-ops-srow-control:has(> .am-segment) { flex: 1 1 100%; }
@@ -325,6 +329,20 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 .am.am-ops-shell .am-ops-chips > button[aria-pressed="true"] { border-color: #000; background: #000; color: #fff; }
 .am.am-ops-shell .am-ops-chips > button:disabled { opacity: .45; cursor: not-allowed; }
 .am.am-ops-shell .am-ops-chips > button:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+/* A locked choice keeps its pick as an outline (no gray fill); a choice that is not ready yet reads quieter. */
+.am.am-ops-shell .am-ops-chips > button:disabled[aria-pressed="true"] { border-color: #000; background: #fff; color: #000; }
+.am.am-ops-shell .am-ops-chips > button > small { font-size: 12px; font-weight: 400; color: #6b6b6b; }
+.am.am-ops-shell .am-ops-chips > button[aria-pressed="true"] > small { color: rgb(255 255 255 / 72%); }
+.am.am-ops-shell .am-ops-chips > button[data-soon]:not([aria-pressed="true"]) { border-style: dashed; color: #6b6b6b; }
+/* Phones: chips get their own full row under the title, laid out as an even grid. */
+@media (max-width: 639px) {
+  .am-ops-srow:has(> .am-ops-srow-control > .am-ops-chips[data-cols]) > .am-ops-srow-copy { flex-basis: 100%; }
+  .am-ops-srow-control:has(> .am-ops-chips[data-cols]) { flex: 1 1 100%; }
+  .am-ops-srow-control > .am-ops-chips[data-cols] { display: grid; grid-template-columns: repeat(var(--chip-cols, 3), minmax(0, 1fr)); width: 100%; }
+  .am-ops-chips[data-cols="2"] { --chip-cols: 2; }
+  .am-ops-chips[data-cols="1"] { --chip-cols: 1; }
+  .am.am-ops-shell .am-ops-srow-control > .am-ops-chips[data-cols] > button { min-width: 0; padding-inline: 8px; }
+}
 .am-ops-opt2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 639px) { .am-ops-opt2 { grid-template-columns: minmax(0, 1fr); } }
 .am-ops-opt2 > label { display: flex; align-items: flex-start; gap: 10px; padding: 14px; border: 1px solid #dcdcdc; border-radius: 12px; background: #fff; cursor: pointer; }
@@ -356,14 +374,16 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 /* 휴대폰 (OpsSubC2 09, 2026-12-10): one compact top row (store name, live dot), a pill menu row, the sub tabs as
    one full-width box; the page title is kept for screen readers only. */
 @media (max-width: 639px) {
-  .am.am-ops-shell .am-ops-top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 8px; padding: 0; }
-  .am.am-ops-shell .am-ops-account { margin-right: 10px; }
-  .am.am-ops-shell .am-ops-brand { min-height: 48px; padding: 0 16px; }
-  .am.am-ops-shell .am-ops-status { min-height: 48px; padding: 0; }
-  .am.am-ops-shell .am-ops-status > :not(.am-ops-live) { display: none; }
-  .am.am-ops-shell .am-ops-live { overflow: hidden; width: 12px; height: 12px; min-height: 0; padding: 0; gap: 0; font-size: 0; white-space: nowrap; }
+  /* Row 1 = store + profile, row 2 = 실시간 and the 주문 · 호출 받기 switches (they were hidden on phones, 2026-12-14
+     요약 검토: "휴대폰으로는 주문 받기를 켜고 끌 수 없어요"), row 3 = the menu. */
+  .am.am-ops-shell .am-ops-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding: 0; }
+  .am.am-ops-shell .am-ops-brand { grid-row: 1; grid-column: 1; min-height: 48px; padding: 0 16px; }
+  .am.am-ops-shell .am-ops-account { grid-row: 1; grid-column: 2; margin-right: 10px; }
+  .am.am-ops-shell .am-ops-status { grid-row: 2; grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 40px; padding: 0 16px; }
+  .am.am-ops-shell .am-ops-status > .am-ops-live + .am-ops-state { margin-left: auto; }
+  .am.am-ops-shell .am-ops-live { height: 32px; font-size: 12px; }
   /* The top bar has no side padding here, so the tablet rule's negative margin would widen the page by 16px each side. */
-  .am.am-ops-shell .am-ops-nav { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 4px 12px 8px; }
+  .am.am-ops-shell .am-ops-nav { grid-row: 3; grid-column: 1 / -1; min-width: 0; margin: 0; padding: 4px 12px 8px; }
   .am.am-ops-shell .am-ops-titlebar { height: auto; min-height: 0; flex-wrap: wrap; gap: 8px; padding: 10px 0 4px; }
   .am.am-ops-shell .am-ops-titlebar > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .am.am-ops-shell .am-ops-titlebar > .am-ops-tabs { display: flex; flex: 1 1 100%; width: 100%; }
@@ -398,7 +418,7 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 .am-ops-nt-blocked > svg { flex: none; width: 16px; height: 16px; }
 .am-ops-nt-blocked > span { flex: 1; min-width: 0; }
 .am-ops-nt-blocked > button { flex: none; height: 32px; padding: 0 12px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; color: #000; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-@media (max-width: 639px) { .am-ops-nt-rcv { grid-template-columns: 1fr; } .am-ops-nt-snd { grid-template-columns: 56px minmax(0, 1fr); } .am-ops-nt-snd > button { grid-column: 2; justify-self: start; } .am-ops-nt-blocked { flex-wrap: wrap; } }
+@media (max-width: 639px) { .am-ops-nt-rcv { grid-template-columns: 1fr; } .am-ops-nt-snd { grid-template-columns: 56px minmax(0, 1fr) 40px; } .am.am-ops-shell .am-ops-nt-snd > button { width: 40px; min-width: 40px; height: 40px; padding: 0; justify-content: center; } .am-ops-nt-sndtext { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .am-ops-nt-blocked { flex-wrap: wrap; } }
 /* Top bar numbers (canvas .nav a i): work waiting in 주문 · 호출 · 주방 · 대기번호. */
 .am-ops-nav-count { display: grid; flex: none; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ff4600; color: #fff; font-style: normal; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .am-ops-nav-item[data-active="true"] .am-ops-nav-count { background: #fff; color: #000; }
@@ -418,3 +438,21 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 .am-ops-tierlock .am-ops-tierlock-foot { margin-top: var(--ds-sp-3); font-size: var(--ds-fs-13); }
 @media (max-width: 639px) { .am-ops-tierlock-options { grid-template-columns: minmax(0, 1fr); } }
 .am-ops-nt-value { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+
+/* Large screens (2026-12-14, user: "해상도 커도 비율 맞춰서, 글자도 커 보이게"): store operations grow in steps from
+   1920px — text, controls and spacing together — through CSS zoom on the shell and its dialogs. Heights that use the
+   viewport divide by --ops-z so the zoomed board still fits one screen. Below 1920px nothing changes. */
+@media (min-width: 1920px) { .am.am-ops-shell, .am.am-dialog[data-surface="ops"] { --ops-z: 1.125; zoom: var(--ops-z); } }
+@media (min-width: 2560px) { .am.am-ops-shell, .am.am-dialog[data-surface="ops"] { --ops-z: 1.25; } }
+@media (min-width: 3200px) { .am.am-ops-shell, .am.am-dialog[data-surface="ops"] { --ops-z: 1.5; } }
+@media (min-width: 1920px) {
+  .am.am-dialog[data-surface="ops"] { max-height: calc(100dvh / var(--ops-z, 1) - 48px); }
+  .am.am-dialog[data-surface="ops"][data-size="pos"] { height: min(calc(100dvh / var(--ops-z, 1) - 48px), 820px); }
+}
+/* 전체 화면 (2026-12-14): icon button beside the clock; 요약 adds the words. */
+.am.am-ops-shell .am-ops-fs { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 9px; border: 1px solid var(--ds-line, #dcdcdc); border-radius: 10px; background: #fff; color: #000; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.am.am-ops-shell .am-ops-fs:not([data-labelled]) { padding: 0; width: 36px; }
+.am.am-ops-shell .am-ops-fs svg { width: 18px; height: 18px; flex: none; }
+.am.am-ops-shell .am-ops-fs:hover { background: var(--ds-surface-muted, #f7f7f7); }
+.am.am-ops-shell .am-ops-fs:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+@media (max-width: 767px) { .am.am-ops-shell .am-ops-fs { display: none; } }

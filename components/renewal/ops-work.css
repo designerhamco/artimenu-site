@@ -182,10 +182,13 @@
 .am.am-ops-shell .am-ops-sbtn, .am.am-dialog .am-ops-sbtn { display: inline-flex; align-items: center; gap: 6px; height: 32px; min-height: 0; padding: 0 10px; border: 1px solid #dcdcdc; border-radius: 8px; background: #fff; color: #000; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .am.am-ops-shell .am-ops-sbtn > svg { width: 14px; height: 14px; }
 .am.am-ops-shell .am-ops-sbtn:hover:not(:disabled) { border-color: #000; }
-.am.am-ops-shell .am-ops-sbtn:disabled, .am.am-ops-shell .am-ops-gbtn:disabled { opacity: .45; cursor: not-allowed; }
-.am.am-ops-shell .am-ops-gbtn { display: inline-flex; align-items: center; height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; background: none; color: #000; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; cursor: pointer; }
+.am.am-ops-shell .am-ops-sbtn:disabled { opacity: .45; cursor: not-allowed; }
+/* Room 이름 바꾸기 · 룸 삭제 stay readable while locked (2026-12-14, user: "잘 안 보인다"): gray copy on a light face, no fade. */
+.am.am-ops-shell .am-ops-gbtn:disabled { opacity: 1; border-color: #e3e3e3; background: #f7f7f7; color: #8a8a8a; cursor: not-allowed; }
+.am.am-ops-shell .am-ops-gbtn[data-tone="danger"]:disabled { color: #d9917a; }
+.am.am-ops-shell .am-ops-gbtn { display: inline-flex; align-items: center; height: 32px; padding: 0 10px; border: 1px solid #dcdcdc; border-radius: 8px; background: #fff; color: #000; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; cursor: pointer; }
 .am.am-ops-shell .am-ops-gbtn[data-tone="danger"] { color: #c23600; }
-.am.am-ops-shell .am-ops-gbtn:hover:not(:disabled) { background: #efefef; }
+.am.am-ops-shell .am-ops-gbtn:hover:not(:disabled) { background: #f7f7f7; border-color: #bdbdbd; }
 .am.am-ops-shell :is(.am-ops-sbtn, .am-ops-gbtn):focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 .am-ops-stepper { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 3px 3px 3px 10px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; font-size: 13px; font-weight: 600; }
 .am-ops-stepper > button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px; background: none; color: #000; cursor: pointer; }
@@ -218,7 +221,9 @@
 .am.am-ops-shell [data-ops-tables] .am-floor-obj > .am-floor-obj-actions .am-ops-floor-x { display: grid; place-items: center; width: 26px; height: 26px; min-width: 0; min-height: 0; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #000; color: #fff; cursor: pointer; }
 .am.am-ops-shell [data-ops-tables] .am-floor-obj > .am-floor-obj-actions .am-ops-floor-x svg { width: 12px; height: 12px; }
 .am-ops-shell [data-ops-tables] .am-floor-obj > .am-floor-obj-choice { position: absolute; right: 8px; bottom: 8px; top: auto; left: auto; opacity: 0; }
-.am-ops-shell [data-ops-tables] .am-floor-obj:is(:hover, :focus-within, [data-checked="true"]) > .am-floor-obj-choice { opacity: 1; }
+/* The multi-pick circle shows on hover, keyboard focus or once ticked; a plain press on the card no longer leaves it showing (2026-12-14 검토). */
+.am-ops-shell [data-ops-tables] .am-floor-obj:is(:hover, [data-checked="true"]) > .am-floor-obj-choice,
+.am-ops-shell [data-ops-tables] .am-floor-obj:has(:focus-visible) > .am-floor-obj-choice { opacity: 1; }
 
 .am-ops-floor-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 @media (min-width: 1280px) { .am-ops-floor-side { position: sticky; top: calc(var(--site-header-height, 64px) + 72px); } }
@@ -271,16 +276,26 @@
 .am-ops-shell [data-ops-tables] .am-floor-canvas > .am-ops-floor-cell[data-drop] { background: #fff; color: #000; }
 .am-ops-shell [data-ops-tables] .am-floor-canvas > .am-ops-floor-cell:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
 .am-ops-shell [data-ops-tables] .am-floor-canvas > .am-ops-floor-cell:disabled { cursor: default; }
-.am-ops-floor-savebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 10px 10px 18px; border-radius: 14px; background: #000; color: #fff; font-size: 14px; font-weight: 600; }
-.am-ops-floor-savebar > [role="status"] { flex: 1 1 12rem; min-width: 0; }
-.am-ops-floor-savebar-tools { display: flex; flex-wrap: wrap; gap: 12px; }
-.am.am-ops-shell .am-ops-floor-savebar .am-btn { height: 40px; min-height: 0; padding: 0 16px; border: 1px solid #444; border-radius: 10px; background: #000; color: #fff; font-size: 14px; font-weight: 600; }
-.am.am-ops-shell .am-ops-floor-savebar .am-btn:hover:not(:disabled) { border-color: #fff; background: #1f1f1f; color: #fff; }
-.am.am-ops-shell .am-ops-floor-savebar .am-btn.am-ops-floor-save:hover:not(:disabled) { background: #e6e6e6; color: #000; }
-.am.am-ops-shell .am-ops-floor-savebar .am-btn:disabled { opacity: .45; }
-.am.am-ops-shell .am-ops-floor-savebar .am-btn.am-ops-floor-save { border-color: #fff; background: #fff; color: #000; }
-.am.am-ops-shell .am-ops-floor-savebar .am-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-@media (max-width: 639px) { .am-ops-floor-savebar-tools { width: 100%; gap: 8px; } .am-ops-floor-savebar-tools > .am-btn { flex: 1 1 auto; } }
+/* 배치도 저장 box (2026-12-14): the last white box of the right column, pinned to its bottom; under 1280px it floats at the
+   bottom of the window; phones show it only while something is unsaved. */
+.am-ops-floor-savebox { display: grid; gap: 12px; padding: 16px 18px; border-radius: 14px; background: #fff; }
+.am-ops-floor-savebox > p { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; color: #6b6b6b; }
+.am-ops-floor-savebox[data-dirty] > p { color: #000; }
+.am-ops-floor-savebox > p > i { width: 8px; height: 8px; border-radius: 50%; background: #ff4600; }
+.am-ops-floor-savebox-tools { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.am.am-ops-shell .am-ops-floor-savebox .am-btn { height: 40px; min-height: 0; border-radius: 10px; font-size: 14px; font-weight: 600; }
+@media (min-width: 1280px) { .am-ops-floor-savebox { position: sticky; bottom: 0; margin-top: auto; box-shadow: 0 -8px 16px rgb(247 247 247 / 90%); } }
+@media (max-width: 1279px) {
+  .am-ops-floor-savebox { position: fixed; z-index: 20; bottom: 16px; left: 50%; width: min(520px, calc(100% - 32px)); grid-template-columns: minmax(0, 1fr) auto; align-items: center; transform: translateX(-50%); box-shadow: 0 8px 24px rgb(0 0 0 / 16%); }
+  .am-ops-floor-savebox-tools { grid-template-columns: auto auto; }
+  .am-ops-floor-wrap { padding-bottom: 88px; }
+}
+@media (max-width: 639px) {
+  .am-ops-floor-savebox:not([data-dirty]) { display: none; }
+  .am-ops-floor-wrap:not(:has(.am-ops-floor-savebox[data-dirty])) { padding-bottom: 0; }
+  .am-ops-floor-savebox { grid-template-columns: 1fr; }
+  .am-ops-floor-savebox-tools { grid-template-columns: 1fr 1.4fr; }
+}
 
 /* 자세히 / 간단히 (renewal C step 3-3, OpsSubC 01-2): 간단히 shows only name, elapsed time and state; everything else
    opens from the cell. 보기필터 is locked while 간단히 is on. */
@@ -360,7 +375,7 @@
 
 /* 주문 서랍: white 14px column, empty until a table is chosen. */
 @media (min-width: 1280px) {
-  .am-ops-shell .am-ops-orderbody > .am-ops-sidepanel { top: calc(var(--site-header-height, 64px) + 76px); height: calc(100vh - var(--site-header-height, 64px) - 152px); max-height: none; min-height: 480px; border-radius: 14px; }
+  .am-ops-shell .am-ops-orderbody > .am-ops-sidepanel { top: calc(var(--site-header-height, 64px) + 76px); height: calc(100vh / var(--ops-z, 1) - var(--site-header-height, 64px) - 152px); max-height: none; min-height: 480px; border-radius: 14px; }
 }
 .am-ops-shell .am-ops-drawer-empty { display: grid; grid-template-rows: 1fr; place-items: center; text-align: center; }
 .am-ops-drawer-empty > p { margin: 0; font-size: var(--ds-fs-15); font-weight: var(--ds-fw-bold); line-height: 1.5; color: #8c8c8c; }
@@ -555,9 +570,15 @@
 .am .am-ops-iconbtn[data-tone="danger"]:hover:not(:disabled) { color: #c81e1e; }
 .am .am-ops-citems-foot { display: flex; justify-content: flex-end; }
 @media (max-width: 639px) {
-  .am .am-ops-citem { flex-wrap: wrap; }
-  .am .am-ops-citem > .am-input { flex-basis: calc(100% - 40px); }
-  .am .am-ops-citem-tools { margin-left: auto; }
+  /* Phones: number · name · switch on one line, the move/remove icons under them at the right. */
+  .am .am-ops-citem { flex-wrap: wrap; row-gap: 4px; }
+  .am .am-ops-citem > .am-input { flex: 1 1 0; }
+  .am .am-ops-citem-tools { flex-basis: 100%; justify-content: flex-end; }
+  /* 호출 항목 head: title and count stay on one line, the two buttons share the next row. */
+  .am .am-ops-card:has(.am-ops-citems) .am-ops-card-head { flex-wrap: wrap; }
+  .am .am-ops-card:has(.am-ops-citems) .am-ops-card-head > h2, .am .am-ops-card:has(.am-ops-citems) .am-ops-card-meta { white-space: nowrap; }
+  .am .am-ops-card:has(.am-ops-citems) .am-ops-card-tools { display: flex; flex-basis: 100%; gap: 8px; margin-left: 0; }
+  .am .am-ops-card:has(.am-ops-citems) .am-ops-card-tools > .am-btn { flex: 1 1 0; }
 }
 
 /* Room name form without the old site parts (2026-12-13) */
@@ -611,7 +632,11 @@
 .am-ops-dev-list > li > div { display: grid; gap: 6px; min-width: 0; }
 .am-ops-dev-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #6b6b6b; }
 .am-ops-dev-edit { display: grid; gap: 10px; }
-.am-ops-dev-edit > summary { font-size: 14px; font-weight: 600; cursor: pointer; }
+.am-ops-dev-edit > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
+.am-ops-dev-edit > summary::-webkit-details-marker { display: none; }
+/* Chevron like the other folds (was the browser's ▶). */
+.am-ops-dev-edit > summary::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+.am-ops-dev-edit[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
 .am-ops-dev-edit[open] > summary { margin-bottom: 10px; }
 .am-ops-dev-edit-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
 @media (max-width: 639px) {
@@ -637,8 +662,10 @@
    itself instead (page scrolling still passes through when it reaches an end). The drawer shows only while a table
    is chosen; otherwise the board takes the full width. */
 @media (min-width: 1024px) {
-  .am-ops-main:has(.am-ops-orderbody[data-fill]) { row-gap: 0; padding-bottom: 20px; }
-  .am-ops-orderbody[data-fill] { height: max(440px, calc(100dvh - 148px)); align-items: stretch; }
+  /* Same gap in 배치도 and 리스트, so the stage buttons do not jump when the view changes. */
+  .am-ops-main:has(.am-ops-orderbody) { row-gap: 0; }
+  .am-ops-main:has(.am-ops-orderbody[data-fill]) { padding-bottom: 20px; }
+  .am-ops-orderbody[data-fill] { height: max(440px, calc(100dvh / var(--ops-z, 1) - 148px)); align-items: stretch; }
   .am-ops-orderbody[data-fill] > .am-ops-gwrap { display: flex; flex-direction: column; min-height: 0; }
   .am-ops-orderbody[data-fill] > .am-ops-gwrap > .am-ops-rooms-wrap { display: flex; flex: 1; flex-direction: column; min-height: 0; }
   .am-ops-orderbody[data-fill] .am-ops-roompanel,
@@ -704,7 +731,7 @@
 @media (min-width: 1280px) {
   .am-ops-main:has([data-ops-tables] .am-floor-vp[data-fit]) { row-gap: 0; padding-bottom: 20px; }
   [data-ops-tables]:has(.am-floor-vp[data-fit]) > .am-ops-tables { display: block; }
-  [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-rooms-wrap { display: flex; flex-direction: column; height: max(480px, calc(100dvh - 148px)); }
+  [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-rooms-wrap { display: flex; flex-direction: column; height: max(480px, calc(100dvh / var(--ops-z, 1) - 148px)); }
   [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-roompanel,
   [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-floor-wrap { display: flex; flex: 1; flex-direction: column; min-height: 0; gap: 12px; }
   [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-floor-wrap { gap: 0; }
@@ -716,6 +743,8 @@
   [data-ops-tables] .am-floor-vp[data-fit] { flex: 1; min-height: 0; max-height: none; overflow: auto; }
   [data-ops-tables] .am-floor-vp[data-fit] > .am-floor-canvas[data-floor-grid] { aspect-ratio: auto !important; width: 100%; height: 100%; min-width: calc(var(--floor-grid-size) * 152px); min-height: calc(var(--floor-grid-rows) * 122px); }
   [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-rooms { width: calc(100% - 376px); }
+  /* The lock band stops beside the settings column (it ran under it, 2026-12-14 검토). */
+  [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-lockband { width: calc(100% - 376px); }
   [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-floor-side { position: static; margin-top: -52px; min-height: 0; overflow-y: auto; }
 }
 /* Empty cells look like the order board's empty slots (OpsSubC2 06 .gc): 1.5px dashed #DCDCDC, 12px corners, gray +. */
@@ -766,8 +795,9 @@
 .am-ops-listtools-slot > .am-ops-listtools { flex-wrap: nowrap; }
 
 /* 잠긴 이유 띠 (2026-12-13): one gray 12px band with a lock icon above a locked board — says why and what unlocks it. */
-.am-ops-lockband { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; background: #fff; font-size: 14px; color: #333; }
-.am-ops-lockband > svg { flex: none; width: 18px; height: 18px; color: #6b6b6b; }
+/* 2026-12-14 (user: "좀 더 붉은 색? 으로 잘 보여야"): the notice-box warning look — orange tint, orange edge and icon, dark copy. */
+.am-ops-lockband { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; background: #fff4e5; box-shadow: inset 0 0 0 1px #ffc9a8; font-size: 14px; font-weight: 600; color: #222; }
+.am-ops-lockband > svg { flex: none; width: 18px; height: 18px; color: #e04400; }
 
 /* ─── 새 주문 표시 (2026-12-13) ───  A table with an order this device has not opened yet: orange 2px edge, an orange
    "+ 새 주문 #n · n분 전" line under the state (beside 늦음 of an older order), a strip of those tables above the board
@@ -793,8 +823,10 @@
 /* ─── 주문 배치도 다듬기 (2026-12-13, user: "추천하는대로 고쳐봐") ───
    Rows under the last placed table are not drawn; each row keeps the height it would have in the full grid (the board
    is a size container in the one-screen layout). The table open in the drawer has a black 2px edge drawn inside the cell,
-   a ticked table a gray face with a thin gray edge, so the grid lines never move. */
-@media (min-width: 768px) {
+   a ticked table a gray face with a thin gray edge, so the grid lines never move.
+   From 1024px only, like the one-screen layout itself: at 768–1023px the board has no fixed height, so a size
+   container collapsed it to its padding and hid every table (2026-12-14 카운터 검토). */
+@media (min-width: 1024px) {
   .am-ops-orderbody[data-fill] section[data-order-table-workspace] .am-ops-floor:has(> .am-ops-ogrid[data-trimmed]) { container-type: size; }
   /* A cell is never shorter than its content (2026-12-13, user: "글자 잘리면 화면에 딱 맞추기는 하지 말자"):
      자세히 164px, 간단히 96px; with more rows than fit, the board scrolls instead of cutting text. */
@@ -828,6 +860,19 @@
 /* The kitchen and order detail share the same checkered cooking flag. */
 .am-ops-cookflag { --flag-ink: var(--ui-text-subtle); display: inline-block; position: relative; flex: none; inline-size: .875rem; block-size: 1.25rem; border-inline-start: .09375rem solid var(--flag-ink); }
 .am-ops-cookflag[data-done="true"] { --flag-ink: var(--ui-state-positive); }
+/* In the order drawer the flag sits on the menu name's line instead of rising above it. */
+.am-ops-ditem-n > [role="img"] { display: inline-flex; margin-inline-start: 6px; vertical-align: -2px; }
+.am-ops-ditem-n .am-ops-cookflag { block-size: 1em; inline-size: .75em; }
+.am-ops-ditem-n .am-ops-cookflag::before { block-size: .5em; }
+/* 가로 · 세로 · 되돌리기 stay together on one line when the room row wraps. */
+.am-ops-roomtrail { display: inline-flex; flex: none; align-items: center; gap: 8px; }
+/* Below 1280px a work bar may wrap its tools onto two rows; the title then stays on the first row. */
+@media (min-width: 640px) and (max-width: 1279px) {
+  .am.am-ops-shell .am-ops-titlebar { align-items: flex-start; min-height: 0; padding-block: 14px; }
+  html .am.am-ops-shell .am-ops-titlebar > h1 { line-height: 40px; }
+  .am.am-ops-shell .am-ops-titlebar > .am-ops-titlebar-meta { align-self: center; }
+}
+@media (min-width: 640px) and (max-width: 1023px) { .am.am-ops-shell .am-ops-titlebar { padding-block: 10px; } }
 .am-ops-cookflag::before { content: ""; position: absolute; inset: 0 0 auto; block-size: .625rem; background: repeating-conic-gradient(var(--flag-ink) 0% 25%, transparent 0% 50%) 0 0 / .25rem .25rem; }
 
 /* 호출 내역 (2026-12-13, user: "input박스·셀렉박스 시안이랑 비교"): the same filter pills and search as 주문 이력 (OpsSubC 02-2),
@@ -856,4 +901,64 @@
 .am-ops-anchor:empty { display: none; }
 /* 호출 설정 has no 지금 적용 중 column, so its cards stop where the 주문 설정 cards stop instead of running across the screen
    (2026-12-14, user: "자기 혼자 가로 너비가 엄청나게 넓어졌어"). */
-@media (min-width: 1280px) { .am.am-ops-shell .am-ops-callset { max-width: calc(100% - 336px); } }
+
+
+/* 테이블 배치 › chosen table › QR row (2026-12-14, the QR page moved here): 주소 복사 · QR 받기 · 주소 바꾸기 at one height. */
+.am.am-ops-shell .am-ops-tqr-acts { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+.am.am-ops-shell .am-ops-tqr-acts .am-ops-ibtn { width: 32px; height: 32px; min-height: 32px; }
+.am.am-ops-shell .am-ops-tqr-acts .am-ops-ibtn svg { width: 16px; height: 16px; }
+.am.am-ops-shell .am-ops-tqr-acts .am-ops-sbtn svg { width: 14px; height: 14px; }
+.am.am-ops-shell .am-ops-tqr-acts small { font-size: 12px; color: var(--ds-ink-3); }
+
+/* 테이블 배치 side column by device (2026-12-14): 손님 휴대폰 (QR) / 공용 태블릿, each a small titled group. */
+.am.am-ops-shell .am-ops-pgroup { margin-top: 14px; padding: 12px 14px 4px; border: 1px solid #e6e6e6; border-radius: 12px; background: #fff; }
+.am.am-ops-shell .am-ops-pgroup > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 32px; padding-bottom: 8px; }
+.am.am-ops-shell .am-ops-pgroup > header b { font-size: 14px; font-weight: 700; }
+.am.am-ops-shell .am-ops-pgroup > header small { font-size: 12px; color: #6b6b6b; }
+.am.am-ops-shell .am-ops-pgroup .am-ops-ptoggle-wrap { border-top: 1px solid #efefef; }
+.am.am-ops-shell .am-ops-pgroup .am-ops-ptoggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.am.am-ops-shell .am-ops-pgroup .am-ops-ptoggle > label { font-size: 14px; font-weight: 600; color: #000; }
+.am.am-ops-shell .am-ops-pgroup .am-ops-frow { border-top-color: #efefef; }
+.am.am-ops-shell .am-ops-pconn { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #444; }
+.am.am-ops-shell .am-ops-pconn i { width: 7px; height: 7px; border-radius: 50%; background: #bdbdbd; }
+.am.am-ops-shell .am-ops-pconn[data-state="on"] i { background: #0a8a4a; }
+.am.am-ops-shell .am-ops-pconn[data-state="off"] { color: #c23600; }
+.am.am-ops-shell .am-ops-pconn[data-state="off"] i { background: #ff4600; }
+.am.am-ops-shell .am-ops-pconn .am-ops-sbtn { margin-left: 4px; }
+.am.am-ops-shell .am-ops-pconn[data-state="lost"] { color: #e00000; }
+.am.am-ops-shell .am-ops-pconn[data-state="lost"] i { background: #e00000; }
+.am.am-ops-shell .am-ops-phint[data-tone="danger"] { color: #e00000; }
+.am.am-ops-shell .am-ops-phint { margin: 0; padding: 0 0 10px; font-size: 12px; line-height: 1.5; color: #6b6b6b; }
+
+/* 공용 태블릿 연결 guide at the top of the connection dialog (video slot + steps). */
+.am .am-ops-tguide { display: grid; gap: 12px; margin-bottom: 16px; padding: 12px; border-radius: 12px; background: #f7f7f7; }
+.am .am-ops-tguide .am-gs { border-radius: 8px; }
+.am .am-ops-tguide ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13px; line-height: 1.5; color: #333; list-style: decimal; }
+.am .am-ops-tguide b { font-weight: 700; color: #000; }
+
+/* 테이블 배치 on phones (2026-12-14 검토): cards are as tall as their name and reception line, not 16rem. */
+@media (max-width: 767px) {
+  .am-ops-shell [data-ops-tables] .am-floor-vp > .am-floor-canvas[data-mobile-cards="true"] { grid-auto-rows: auto; gap: 8px; }
+  .am-ops-shell [data-ops-tables] .am-floor-canvas[data-mobile-cards="true"] > .am-floor-obj { height: auto !important; min-height: 88px; }
+}
+/* The lock band and the board sit 12px apart like the rest of the page (it was 24px gap + 12px margin). */
+@media (max-width: 1279px) { .am-ops-shell [data-ops-tables] .am-ops-floor-wrap > .am-ops-lockband { margin-bottom: -12px; } }
+
+/* ─── 카운터 검토 (2026-12-14) ─── */
+/* Empty table in the drawer: one line and the 직접 주문 받기 button for this table. */
+.am-ops-shell .am-ops-dempty { display: grid; justify-items: center; gap: 14px; padding: 32px 8px; text-align: center; }
+.am-ops-shell .am-ops-dempty > p { margin: 0; font-size: 14px; font-weight: 600; color: #6b6b6b; }
+/* Empty list / history tables: the line sits in the middle of the table. */
+.am-ops-shell .am-ops-tempty { margin: 0; padding: 28px 8px; text-align: center; font-size: 14px; font-weight: 600; color: #6b6b6b; }
+/* Phones hide tables without orders; with none left, one empty box says so. */
+.am-ops-phone-empty { display: none; }
+@media (max-width: 639px) {
+  .am-ops-shell .am-ops-floor:not(:has(.am-ops-ocell:not([data-order-empty]))) > .am-ops-phone-empty { display: block; margin: 0; padding: 28px 16px; border: 1.5px dashed #cfcfcf; border-radius: 14px; text-align: center; font-size: 14px; font-weight: 600; color: #6b6b6b; }
+}
+/* Phones: 주문 이력 shows 시각 · 테이블 · 금액 · 상태 only (it scrolled sideways with eight columns); the chip still
+   opens the full detail. Columns: 1 시각 2 테이블 3 룸 4 메뉴 5 금액 6 결제 7 상태 8 처리한 사람. */
+@media (max-width: 639px) {
+  .am-ops-shell .am-ops-otable[data-history] :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(8)) { display: none; }
+  .am-ops-shell .am-ops-otable[data-history] td[colspan] { display: table-cell; }
+  .am-ops-shell .am-ops-otable[data-history] { min-width: 0; width: 100%; }
+}

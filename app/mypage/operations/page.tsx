@@ -1,6 +1,6 @@
 import {SectionHeader} from "@/app/components/ui/section-header";
+import AmOpsNewWindowLink from "@/components/renewal/AmOpsNewWindowLink";
 import { loadOrderAlimtalkStatus } from "@/lib/server/order-alimtalk-auto-service";
-import { listUnconnectedTerminalPoints } from "@/lib/server/table-terminal-service";
 import { alimtalkBalanceMessage } from "@/components/mypage/AlimtalkBalanceNotice";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -24,12 +24,13 @@ import { MenuSiteAccessError } from "@/lib/menu-site-permissions";
 import { isStoreOperationsAvailable } from "@/lib/product-focus-policy";
 import { listCallDashboard } from "@/lib/server/call-management-service";
 import { listOrderDashboard } from "@/lib/server/order-management-service";
+import { syncTerminalReception } from "@/lib/server/table-terminal-service";
 import { listMenuTables } from "@/lib/server/menu-table-management-service";
 import { listPickupQueueDashboard } from "@/lib/server/pickup-queue-service";
 import { getStoreOperationsContext } from "@/lib/server/store-operations-context";
 
 export const metadata: Metadata = {
-  title: "매장 운영 | 아티메뉴",
+  title: "요약 | 아티메뉴",
   robots: { index: false, follow: false },
 };
 
@@ -43,12 +44,12 @@ type SearchParams = Promise<{
 }>;
 
 const OPERATION_FEATURE_LABELS = {
-  orders: "주문관리",
-  calls: "호출관리",
-  tables: "테이블·키오스크 관리",
-  kiosks: "테이블·키오스크 관리",
-  sales: "매출 관리",
-  pickup: "대기번호",
+  orders: "카운터",
+  calls: "호출",
+  tables: "테이블 배치",
+  kiosks: "테이블 배치",
+  sales: "매출",
+  pickup: "픽업 요청",
 } as const;
 
 const CALL_STATUS_LABELS: Record<string, string> = {
@@ -155,7 +156,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   const access = selectedSite.operationAccess;
   const canReadTables = selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage");
   const canReadSales = access.sales && selectedSite.permissions.includes("sales.read");
-  const [orderData, callData, tableData, pickupData, reception, salesData, alimtalkStatus, unconnectedOrders, unconnectedCalls] = await Promise.all([
+  const [orderData, callData, tableData, pickupData, reception, salesData, alimtalkStatus, terminalSync] = await Promise.all([
     loadOptionalDashboard(access.orders, "orders", () => listOrderDashboard(selectedSite.menuSiteId)),
     loadOptionalDashboard(access.calls, "calls", () => listCallDashboard(selectedSite.menuSiteId)),
     loadOptionalDashboard(canReadTables, "tables", () => listMenuTables(selectedSite.menuSiteId)),
@@ -163,8 +164,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
     loadReception(selectedSite),
     loadOptionalDashboard(canReadSales, "sales", () => getSalesSummaryDashboard(selectedSite.menuSiteId, new Date(), { includeItems: false, todayOnly: true })),
     access.orders ? loadOrderAlimtalkStatus(selectedSite.menuSiteId).catch(() => null) : null,
-    canReadTables && access.orders ? listUnconnectedTerminalPoints(selectedSite.menuSiteId, "orders").catch(() => []) : [],
-    canReadTables && access.calls ? listUnconnectedTerminalPoints(selectedSite.menuSiteId, "calls").catch(() => []) : [],
+    canReadTables && (access.orders || access.calls) ? syncTerminalReception(selectedSite.menuSiteId).catch(() => null) : null,
   ]);
 
   const now = requestTime();
@@ -216,7 +216,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
             : canManageTables ? "사용 중인 테이블·키오스크가 없어요. 등록하거나 보관 목록에서 복원해 주세요"
               : "사장님 또는 테이블 관리 권한이 있는 직원이 등록할 수 있어요",
       action: !selectedSite.tableSetupAvailable ? selectedSite.canConfigure ? { href: "/pricing", label: "이용권 보기" } : undefined
-        : canManageTables ? { href: `${menuBase}/tables`, label: "테이블·키오스크 관리" } : undefined },
+        : canManageTables ? { href: `${menuBase}/tables`, label: "테이블 배치" } : undefined },
     { label: "주문·호출 켜기", state: "todo", detail: tablesDone ? "위쪽 주문 받기 · 호출 받기 스위치나 설정에서 켤 수 있어요" : "테이블을 등록하면 켤 수 있어요",
       action: tablesDone && selectedSite.canConfigure ? { href: `${menuBase}/orders/settings`, label: "주문 설정" } : undefined },
   ];
@@ -229,7 +229,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   const showSetup = storeOperationsTemplate && firstOpen !== -1;
   const lockedFeatures = [
     !access.orders && { key: "kitchen", icon: <ChefHat />, label: "주방 화면", copy: "주문이 들어오면 조리 순서대로 보여요" },
-    !access.pickup && { key: "pickup", icon: <Ticket />, label: "대기번호", copy: "포장 손님 번호를 화면에 띄워요" },
+    !access.pickup && { key: "pickup", icon: <Ticket />, label: "픽업 요청", copy: "포장 손님 번호를 화면에 띄워요" },
     !access.sales && { key: "sales", icon: <BarChart3 />, label: "매출", copy: "날짜·메뉴별 매출을 모아 봐요" },
   ].filter(Boolean) as Array<{ key: string; icon: ReactNode; label: string; copy: string }>;
 
@@ -247,15 +247,26 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
     detail: [lateOrders[0].tableLabel, firstItem(lateOrders[0]), orderLabel(lateOrders[0], autoAccept)].filter(Boolean).join(" · "), action: { href: `${menuBase}/kitchen`, label: "주방 보기" } });
   if (pendingCalls.length) todos.push({ key: "calls", tone: "accent", title: `호출 ${pendingCalls.length}건`,
     detail: byOldest(pendingCalls).slice(0, 2).map(call => `${call.tableLabel} ${call.requestLabel}`).join(" · "), action: { href: `${menuBase}/calls`, label: "호출 보기" } });
-  if (servedUnpaid.length) todos.push({ key: "unpaid", tone: "neutral", title: `서빙 끝 · 결제 남음 ${servedUnpaid.length}건`,
+  if (servedUnpaid.length) todos.push({ key: "unpaid", tone: "neutral", title: `서빙 완료 · 미결제 ${servedUnpaid.length}건`,
     detail: labels(servedUnpaid), action: { href: `${menuBase}/orders`, label: "결제하러" } });
-  // 기기 연결 안내 (2026-12-13): while 주문/호출 받기 is on, tablets·kiosks switched on for it without a device.
-  const unconnected = [...new Map([...(receptionOn("orders") ? unconnectedOrders : []), ...(receptionOn("calls") ? unconnectedCalls : [])]
-    .map(point => [point.id, point])).values()];
-  if (unconnected.length) todos.push({ key: "devices", tone: "accent", title: `기기 연결 안 된 곳 ${unconnected.length}곳`,
-    detail: `${labels(unconnected.map(point => ({ tableLabel: point.label })))} · 태블릿으로 주문·호출이 들어오지 않아요`,
-    action: { href: `${menuBase}/tables`, label: "기기 연결하러" } });
-  if (activePickup.length) todos.push({ key: "pickup", tone: "neutral", title: `대기번호 ${activePickup.length}건`, action: { href: `${menuBase}/pickup`, label: "대기번호 보기" } });
+  // 연결 끊김 (2026-12-14): a tablet unused for 30 days loses its connection and its tablet order/call switch off.
+  const lostTablets = terminalSync?.lost ?? [];
+  if (lostTablets.length) todos.push({ key: "devices", tone: "danger", title: `태블릿 연결이 끊긴 곳 ${lostTablets.length}곳`,
+    detail: `${labels(lostTablets.map(point => ({ tableLabel: point.label })))} · 다시 연결해야 태블릿으로 주문 · 호출을 받아요`,
+    action: { href: `${menuBase}/tables`, label: "다시 연결하러" } });
+  // 받는 곳이 없어 저절로 꺼진 주문·호출 받기 (2026-12-14): told for 7 days, until it is turned on again.
+  const ownSettings = reception.settingsData?.settings;
+  const autoOff = (["orders", "calls"] as const).filter(feature => {
+    const at = ownSettings?.receptionAutoOff?.[feature];
+    return at && now - Date.parse(at) < 7 * 86_400_000 && !(feature === "orders" ? ownSettings?.orderEnabled : ownSettings?.callEnabled);
+  });
+  if (autoOff.length) {
+    const what = autoOff.map(feature => feature === "orders" ? "주문" : "호출").join(" · ");
+    todos.push({ key: "reception-off", tone: "danger", title: `${what} 받기가 꺼졌어요`,
+      detail: `${what}을 받는 테이블이 없어서 저절로 꺼졌어요 · 테이블별로 켠 뒤 위쪽 스위치를 다시 켜 주세요`,
+      action: { href: `${menuBase}/tables`, label: "테이블 배치로" } });
+  }
+  if (activePickup.length) todos.push({ key: "pickup", tone: "neutral", title: `픽업 번호 ${activePickup.length}건`, action: { href: `${menuBase}/pickup`, label: "픽업 번호 보기" } });
   const showTodo = Boolean(orderData || callData || pickupData);
 
   const can = (permission: Parameters<typeof selectedSite.permissions.includes>[0]) => selectedSite.permissions.includes(permission);
@@ -263,7 +274,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
     can("menu.edit") && { key: "soldout", label: "메뉴 품절 처리", href: `${menuBase}/edit?tab=menu`, icon: <Package /> },
     can("menu.edit") && { key: "edit", label: "메뉴판 편집", href: `${menuBase}/edit`, icon: <Pencil /> },
     access.orders && { key: "kitchen", label: "주방 화면", href: `${menuBase}/kitchen`, icon: <ChefHat />, newWindow: true },
-    selectedSite.canManageQr && { key: "qr", label: "테이블 QR 인쇄", href: `${menuBase}/qr`, icon: <QrCode /> },
+    selectedSite.canManageQr && { key: "qr", label: "테이블 QR 인쇄", href: `${menuBase}/${selectedSite.tableSetupAvailable && can("table.manage") ? "tables" : "qr"}`, icon: <QrCode /> },
     access.pickup && { key: "board", label: "고객 대기판", href: `/pickup/${encodeURIComponent(selectedSite.slug)}`, icon: <Monitor />, newWindow: true },
     access.sales && { key: "sales", label: "매출", href: `${menuBase}/sales`, icon: <BarChart3 /> },
     access.calls && can("call.manage") && { key: "call-items", label: "호출 항목", href: `${menuBase}/calls/settings#call-items`, icon: <BellRing /> },
@@ -272,8 +283,8 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
 
   const today = salesData?.summary.today;
   const titleTools = <>
-    {access.orders ? <Link href={`${menuBase}/kitchen`} target="_blank" rel="noopener" className="am-btn am-btn-sm"><ChefHat aria-hidden="true" />주방 화면<ArrowUpRight aria-hidden="true" /><span className="sr-only"> (새 창)</span></Link> : null}
-    {access.pickup ? <Link href={`/pickup/${encodeURIComponent(selectedSite.slug)}`} target="_blank" rel="noopener" className="am-btn am-btn-sm"><Monitor aria-hidden="true" />고객 대기판<ArrowUpRight aria-hidden="true" /><span className="sr-only"> (새 창)</span></Link> : null}
+    {access.orders ? <AmOpsNewWindowLink href={`${menuBase}/kitchen`} className="am-btn am-btn-sm"><ChefHat aria-hidden="true" />주방 화면<ArrowUpRight className="am-ops-nw" aria-hidden="true" /></AmOpsNewWindowLink> : null}
+    {access.pickup ? <AmOpsNewWindowLink href={`/pickup/${encodeURIComponent(selectedSite.slug)}`} className="am-btn am-btn-sm"><Monitor aria-hidden="true" />고객 대기판<ArrowUpRight className="am-ops-nw" aria-hidden="true" /></AmOpsNewWindowLink> : null}
   </>;
 
   return (
@@ -281,7 +292,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
       reception={reception} liveStatus={orderData || callData || pickupData ? <OperationsDashboardRefresh live /> : null}>
       <div className="am am-ops-dash">
         {permissionNotice ? <PermissionNotice message={permissionNotice} /> : null}
-        <SectionHeader titleHidden title="운영 대시보드"/>
+        <SectionHeader titleHidden title="요약"/>
         {showSetup ? <AmOpsSetup steps={setupSteps} note={!published ? "메뉴판을 공개하면 주문·호출을 켤 수 있어요." : !tablesDone ? "테이블을 등록하면 주문·호출을 켤 수 있어요." : "주문이나 호출을 켜면 손님이 바로 쓸 수 있어요."} /> : null}
 
         <section className="am-ops-dk-row" aria-label="오늘 숫자">
@@ -300,7 +311,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
               href={`${menuBase}/sales`} />
             <AmOpsDashKpi label="오늘 들어온 주문" off={!today}
               value={today ? today.orderCount.toLocaleString("ko-KR") : "—"} unit={today ? "건" : undefined}
-              sub={today ? `결제 완료 ${today.paidOrderCount.toLocaleString("ko-KR")}건` : "매출 정보를 불러오지 못했어요"}
+              sub={today ? today.paidOrderCount ? `결제 1건 평균 ${Math.round(today.collectedAmount / today.paidOrderCount).toLocaleString("ko-KR")}원` : "결제가 생기면 평균 금액이 보여요" : "매출 정보를 불러오지 못했어요"}
               href={`${menuBase}/sales`} />
           </> : <>
             <AmOpsDashKpi label="운영 테이블" off={!tableData}
@@ -320,7 +331,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
 
         {showTodo || access.orders || access.calls ? <div className="am-ops-dash-main">
           {showTodo ? <AmOpsDashCard title="지금 할 일" count={todos.length}>
-            <AmOpsTodoList items={todos} empty="다 처리했어요. 새 일이 생기면 여기에 떠요." />
+            <AmOpsTodoList items={todos} empty="다 처리했어요 · 새 일이 생기면 여기에 떠요" />
           </AmOpsDashCard> : null}
           <div className="am-ops-dash-side">
             {access.orders ? <AmOpsDashCard title="최근 주문" tools={<Link href={`${menuBase}/orders`} className="am-ops-link">현재 주문 전체</Link>}>
@@ -330,14 +341,14 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
                 <span data-cell="text" data-optional>{firstItem(order)}</span>
                 <AmOpsChip tone={orderTone(order, autoAccept)}>{orderLabel(order, autoAccept)}</AmOpsChip>
                 <span data-cell="amount" data-optional>{order.totalAmount.toLocaleString("ko-KR")}</span>
-              </li>)}</AmOpsRows> : <p className="am-ops-rows-empty">{orderData ? "진행 중인 주문이 없어요." : "주문 정보를 불러오지 못했어요."}</p>}
+              </li>)}</AmOpsRows> : <p className="am-ops-rows-empty">{orderData ? "진행 중인 주문이 없어요" : "주문 정보를 불러오지 못했어요."}</p>}
             </AmOpsDashCard> : null}
             {access.calls ? <AmOpsDashCard title="최근 호출" tools={<Link href={`${menuBase}/calls`} className="am-ops-link">호출 전체</Link>}>
               {recentCalls.length ? <AmOpsRows label="최근 호출" kind="calls">{recentCalls.map(call => <li key={call.id}>
                 <span data-cell="muted">{relative(minutesSince(call.createdAt))}</span>
                 <span data-cell="text"><b>{call.tableLabel}</b> {call.requestLabel}</span>
                 <AmOpsChip tone={CALL_TONES[call.status] ?? "neutral"}>{CALL_STATUS_LABELS[call.status] ?? call.status}</AmOpsChip>
-              </li>)}</AmOpsRows> : <p className="am-ops-rows-empty">{callData ? "들어온 호출이 없어요." : "호출 정보를 불러오지 못했어요."}</p>}
+              </li>)}</AmOpsRows> : <p className="am-ops-rows-empty">{callData ? "들어온 호출이 없어요" : "호출 정보를 불러오지 못했어요."}</p>}
             </AmOpsDashCard> : null}
           </div>
         </div> : null}

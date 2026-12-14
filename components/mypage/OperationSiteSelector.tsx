@@ -8,7 +8,7 @@ import { ChevronDown } from "@/app/components/ui/site-arrow";
 
 export default function OperationSiteSelector({ selectedId, items }: {
   selectedId: string;
-  items: Array<{ id: string; label: string; href: string }>;
+  items: Array<{ id: string; label: string; href: string; group?: string }>;
   /** Kept for callers; store operations always use the renewal look (components/renewal/ops.css). */
   appearance?: "renewal";
 }) {
@@ -24,7 +24,10 @@ export default function OperationSiteSelector({ selectedId, items }: {
     <label htmlFor="operation-menu-site" className="sr-only">운영할 메뉴판</label>
     <span className="am-ops-site-name" aria-hidden="true">{items.find(item => item.id === selectedId)?.label ?? "메뉴판 선택"}<ChevronDown size={16} aria-hidden="true" /></span>
     <select id="operation-menu-site" className="am-ops-site-native" value={selectedId} disabled={pending} aria-busy={pending} onChange={event => change(event.target.value)}>
-      {items.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+      {items.filter(item => !item.group).map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+      {[...new Set(items.flatMap(item => item.group ? [item.group] : []))].map(group => <optgroup key={group} label={group}>
+        {items.filter(item => item.group === group).map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+      </optgroup>)}
     </select>
     {pending ? <LoadingState label="운영할 메뉴판을 불러오는 중입니다." inline /> : null}
   </div>;

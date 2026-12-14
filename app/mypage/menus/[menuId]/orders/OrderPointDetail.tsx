@@ -184,7 +184,11 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
         {!ordered.length ? (
           <>
             {feedback.status === "error" && feedback.message && <p role="alert" className="am-ops-alert">{feedback.message}</p>}
-            <p className="am-ops-empty">현재 조건에 맞는 내역이 없습니다.</p>
+            {/* An empty table says so and offers 직접 주문 받기 for it (2026-12-14 카운터 검토). */}
+            <div className="am-ops-empty am-ops-dempty">
+              <p>지금 이 테이블에 주문이 없어요</p>
+              {onAddOrder ? <button type="button" className={amButtonClass({ variant: "primary" })} disabled={pending} onClick={event => onAddOrder(event.currentTarget)}><Plus aria-hidden="true" />이 테이블에 직접 주문 받기</button> : null}
+            </div>
           </>
         ) : (
           <div className="am-ops-detail-orders" role="region" aria-label="주문 목록">

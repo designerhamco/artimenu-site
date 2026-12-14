@@ -451,7 +451,8 @@ test("UI CSS cannot introduce private or fluid font sizes outside the reference 
       const file = join(directory, entry.name);
       const local = relative(projectRoot, file);
       // components/renewal owns the 2026-12 renewal scale copied from the approved canvas, outside the old site scale.
-      if (entry.isDirectory()) { if (!/menu-templates|public-menu|components\/renewal/.test(local)) walk(file); continue; }
+      // app/pickup is the customer pickup board: screen-relative sizes for TVs (2026-12-14 시안 A), like the menu templates.
+      if (entry.isDirectory()) { if (!/menu-templates|public-menu|components\/renewal|app\/pickup/.test(local)) walk(file); continue; }
       if (!file.endsWith(".css") || ["app/globals.css", "styles/fonts.css", "styles/theme.css", "styles/tailwind.css"].includes(local)) continue;
       const sheet = postcss.parse(readFileSync(file, "utf8"));
       if (local !== "styles/typography.css") sheet.walkDecls(/^--site-type-\d+$/, decl => { failures.push(`${local} overrides shared ${decl.prop}`); });

@@ -14,7 +14,7 @@ import { loadManualOrderCatalog, submitManualOrderAction } from "../orders/manua
 import KitchenDashboard from "./KitchenDashboard";
 
 export const metadata: Metadata = {
-  title: "주방 대시보드 | 아티메뉴",
+  title: "주방 | 아티메뉴",
   robots: { index: false, follow: false },
 };
 
@@ -58,7 +58,7 @@ export default async function KitchenDashboardPage({ params }: {
 
   return (
     <StoreOperationsShell sites={sites} selectedSite={selectedSite} activeSection="kitchen">
-      <OperationsViewLayout title="주방 대시보드" selectable={false}>
+      <OperationsViewLayout title="주방" selectable={false}>
         <KitchenDashboard key={menuId} menuSiteId={menuId} menuSiteName={data.menuSiteName} orders={data.orders} canManage={data.canManage} canCancel={data.canCancel} canRefund={data.canRefund}
           manualOrder={data.canTakeOrders ? {
             actions: { load: loadManualOrderCatalog.bind(null, menuId), submit: submitManualOrderAction.bind(null, menuId) },

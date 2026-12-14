@@ -1,7 +1,8 @@
 import { ORDER_POINT_CONNECTION_REQUIRED, ORDER_POINT_CONNECTION_UNKNOWN, type OrderPointKind, type OrderPointPolicy, type OrderPointFeature } from "./order-point-policy";
 import type { TerminalDeviceInfo } from "./terminal-device-info";
 
-export type OrderPointConnectionState = { available: boolean; connections: { tableId: string; device: TerminalDeviceInfo | null }[] };
+/** `lost`: places whose tablet connection ran out recently (shown as 연결 끊김; see syncTerminalReception). */
+export type OrderPointConnectionState = { available: boolean; connections: { tableId: string; device: TerminalDeviceInfo | null }[]; lost?: string[] };
 export function orderPointTerminalConnectionReason(id: string, state?: OrderPointConnectionState): string | null {
   if (!state?.available) return ORDER_POINT_CONNECTION_UNKNOWN;
   return state.connections.some(connection => connection.tableId === id) ? null : ORDER_POINT_CONNECTION_REQUIRED;

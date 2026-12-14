@@ -8,12 +8,16 @@ export type MenuOrderSettings = {
   customerCheckout?: "off" | "postpay" | "prepay" | "both";
   terminalOrderEnabled?: boolean;
   customerPhone?: "required" | "optional" | "hidden";
+  /** 매장 태블릿·키오스크에서 손님 번호 받기 (2026-12-14). Missing = hidden, so shared devices keep asking nothing. */
+  terminalPhone?: "required" | "optional" | "hidden";
   /** 자동 접수 (renewal C step 2): missing = on, so stores keep today's flow. */
   autoAccept?: boolean;
   /** 접수 안 된 주문 다시 알리기: 0 = 끔, else minutes. */
   acceptReminderMinutes?: AcceptReminderMinutes;
   /** 음식 전달 방식 (renewal C step 4-1), one per store: 서빙 = staff bring it, 픽업 = customers collect it. Missing = 서빙. */
   fulfillment?: MenuOrderFulfillment;
+  /** When 주문/호출 받기 was switched off because no table took them (ISO time; 2026-12-14). Cleared when turned on again. */
+  receptionAutoOff?: { orders?: string; calls?: string };
 };
 export type MenuOrderFulfillment = "serving" | "pickup";
 export const DEFAULT_MENU_ORDER_SETTINGS: MenuOrderSettings = {
@@ -31,6 +35,12 @@ export function mergeMenuOrderSettingsSection(
   next: MenuOrderSettings,
   section: MenuOrderSettingsSection,
 ): MenuOrderSettings {
+  // Turning a feature on clears its "switched off by itself" note (2026-12-14).
+  if (current.receptionAutoOff && (section === "calls" ? next.callEnabled : next.orderEnabled)) {
+    const autoOff = { ...current.receptionAutoOff };
+    delete autoOff[section];
+    current = { ...current, receptionAutoOff: autoOff };
+  }
   return section === "calls"
     ? { ...current, callEnabled: next.callEnabled }
     : { ...current, orderEnabled: next.orderEnabled, postpayEnabled: true,
@@ -38,6 +48,7 @@ export function mergeMenuOrderSettingsSection(
         ...(next.customerCheckout !== undefined ? { customerCheckout: next.customerCheckout } : {}),
         ...(next.terminalOrderEnabled !== undefined ? { terminalOrderEnabled: next.terminalOrderEnabled } : {}),
         ...(next.customerPhone !== undefined ? { customerPhone: next.customerPhone } : {}),
+        ...(next.terminalPhone !== undefined ? { terminalPhone: next.terminalPhone } : {}),
         ...(next.autoAccept !== undefined ? { autoAccept: next.autoAccept } : {}),
         ...(next.acceptReminderMinutes !== undefined ? { acceptReminderMinutes: next.acceptReminderMinutes } : {}),
         ...(next.fulfillment !== undefined ? { fulfillment: next.fulfillment } : {}),
@@ -75,9 +86,13 @@ export function readMenuOrderSettings(settings: unknown): MenuOrderSettings {
     terminalOrderEnabled: value.terminalOrderEnabled !== false,
     customerPhone: ["required", "optional", "hidden"].includes(String(value.customerPhone))
       ? value.customerPhone as MenuOrderSettings["customerPhone"] : "required",
+    terminalPhone: ["required", "optional", "hidden"].includes(String(value.terminalPhone))
+      ? value.terminalPhone as MenuOrderSettings["terminalPhone"] : "hidden",
     autoAccept: value.autoAccept !== false,
     acceptReminderMinutes: ACCEPT_REMINDER_MINUTES.find(minutes => minutes === value.acceptReminderMinutes) ?? 0,
     fulfillment: value.fulfillment === "pickup" ? "pickup" : "serving",
+    ...(value.receptionAutoOff && typeof value.receptionAutoOff === "object" && !Array.isArray(value.receptionAutoOff) ? { receptionAutoOff: Object.fromEntries(
+      (["orders", "calls"] as const).flatMap(key => { const at = (value.receptionAutoOff as Record<string, unknown>)[key]; return typeof at === "string" && !Number.isNaN(Date.parse(at)) ? [[key, at]] : []; })) } : {}),
   };
 }
 export function getAllowedCheckoutModes(

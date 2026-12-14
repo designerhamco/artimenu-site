@@ -20,7 +20,7 @@ import { getDiningTemplateTier } from "@/lib/dining-product-tiers";
 import { getServiceTierMonthlyPrice, getTierChangeHref } from "@/lib/service-tiers";
 
 export const metadata: Metadata = {
-  title: "대기번호 | 아티메뉴",
+  title: "픽업 요청 | 아티메뉴",
   robots: { index: false, follow: false },
 };
 
@@ -70,12 +70,12 @@ export default async function PickupQueuePage({ params }: { params: Promise<{ me
   return (
     <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="pickup">
       <div className="am-ops-page">
-        <SectionHeader titleHidden title="대기번호"/>
+        <SectionHeader titleHidden title="픽업 요청"/>
         {manualNotice}
         {/* 서빙 매장 (2026-12-13, user: "설정 › 음식 전달 방식을 … 안내"): orders do not flow in by themselves here. */}
         {!manualTier && !data.pickupOrders ? <p className="am-ops-lockband" role="status">
           <Info aria-hidden="true" />
-          <span>지금은 음식 전달 방식이 ‘직원이 가져다줘요’라서 주문이 대기번호에 자동으로 들어오지 않아요. 번호는 직접 등록해서 쓸 수 있어요. 조리 완료된 주문이 자동으로 올라오게 하려면 설정 › 주문 받는 방식 › 음식 전달 방식을 ‘손님이 가지러 와요’로 바꿔 주세요.</span>
+          <span>음식 전달 방식이 ‘직원이 가져다줘요’라 주문이 자동으로 올라오지 않아요. 번호는 직접 등록할 수 있고, 조리 완료된 주문을 자동으로 받으려면 음식 전달 방식을 ‘손님이 가지러 와요’로 바꿔 주세요.</span>
           {selectedSite.canConfigure ? <a className="am-ops-link" href={`/mypage/menus/${menuId}/orders/settings`}>설정으로</a> : null}
         </p> : null}
         {data.pickupOrders ? <AlimtalkBalanceNotice status={data.alimtalk} menuId={menuId} canCharge={selectedSite.isOwner} /> : null}

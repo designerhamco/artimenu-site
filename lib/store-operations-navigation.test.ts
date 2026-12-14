@@ -45,11 +45,11 @@ test("매장 운영 내비게이션은 주문과 권한에 따른 매출 관리�
   const navigationBlock = shellSource.match(/const operationNavigation[\s\S]*?\n];/)?.[0];
 
   assert.ok(navigationBlock);
-  assert.match(navigationBlock, /key: "orders", label: "주문 관리", permission: "order.read"/);
+  assert.match(navigationBlock, /key: "orders", label: "카운터", permission: "order.read"/);
   assert.match(shellSource, /selectedSite\.operationAccess\[item.key\]/);
   assert.match(navigationBlock, /key: "sales", label: "매출 관리", permission: "sales.read"/);
   assert.match(navigationBlock, /key: "calls"/);
-  assert.match(navigationBlock, /key: "tables", label: "테이블·키오스크 관리"/);
+  assert.match(navigationBlock, /key: "tables", label: "테이블 배치"/);
   assert.doesNotMatch(navigationBlock, /key: "kiosks"/);
   assert.match(navigationBlock, /key: "pickup"/);
 });

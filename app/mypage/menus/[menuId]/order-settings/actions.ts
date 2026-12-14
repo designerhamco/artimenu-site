@@ -16,7 +16,7 @@ export async function updateOrderSettings(
       throw new Error("올바른 메뉴판 정보가 필요합니다.");
     const section = form.get("section");
     if (section !== "orders" && section !== "calls") throw new Error("변경할 설정을 확인해 주세요.");
-    const preferences=readMenuOrderSettings({table_order:{customerCheckout:form.get("customerCheckout"),terminalOrderEnabled:form.get("terminalOrderEnabled")==="on",customerPhone:form.get("customerPhone")}});
+    const preferences=readMenuOrderSettings({table_order:{customerCheckout:form.get("customerCheckout"),terminalOrderEnabled:form.get("terminalOrderEnabled")==="on",customerPhone:form.get("customerPhone"),terminalPhone:form.get("terminalPhone")}});
     await saveMenuOrderSettings(id, {
       orderEnabled: form.get("orderEnabled") === "on",
       callEnabled: form.get("callEnabled") === "on",
@@ -26,6 +26,7 @@ export async function updateOrderSettings(
       customerCheckout: preferences.customerCheckout,
       terminalOrderEnabled: preferences.terminalOrderEnabled,
       customerPhone: preferences.customerPhone,
+      ...(form.get("terminalPhone") !== null ? { terminalPhone: preferences.terminalPhone } : {}),
       // 주문 접수 (renewal C step 2): only forms that show the card send it, so other saves keep the stored value.
       ...(form.get("acceptSettingsPresent") === "1" ? {
         autoAccept: form.get("autoAccept") === "on",

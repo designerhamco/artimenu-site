@@ -315,7 +315,7 @@ export default function PostpayOrderCartDrawer({
     try{const stored=Number(storage.getItem(activityKey));lastActivity.current=stored>0?Math.min(stored,Date.now()):Date.now();storage.setItem(activityKey,String(lastActivity.current));}catch{lastActivity.current=Date.now();}
     function interact(){if(!idleWarning){lastActivity.current=Date.now();try{storage.setItem(activityKey,String(lastActivity.current));}catch{}}}
     function tick(){if(submitting||pendingRequestId)return;const idle=Date.now()-lastActivity.current;
-      if(idle>=TERMINAL_CART_IDLE_MS){setCart([]);setActiveItem(null);setIdleWarning(false);setCartCleared(true);setPendingRequestId(null);try{storage.setItem(storageKey,"[]");storage.removeItem(activityKey);}catch{}onCountChange(0);}
+      if(idle>=TERMINAL_CART_IDLE_MS){setCart([]);setPhone("");setActiveItem(null);setIdleWarning(false);setCartCleared(true);setPendingRequestId(null);try{storage.setItem(storageKey,"[]");storage.removeItem(activityKey);}catch{}onCountChange(0);}
       else if(idle>=TERMINAL_CART_IDLE_MS-TERMINAL_CART_WARNING_MS){
         setIdleRemainingSeconds(Math.max(0,Math.ceil((TERMINAL_CART_IDLE_MS-idle)/1000)));
         setIdleWarning(true);
@@ -604,7 +604,7 @@ export default function PostpayOrderCartDrawer({
     if(!availableCheckoutModes.includes("postpay")){setMessage(t("선결제는 준비 중입니다."));return;}
     if(access.expired){setMessage(t("주문 이용 시간이 만료되었습니다. 테이블 QR을 다시 스캔해 주세요."));return;}
     let notificationPhone:string|null=null;
-    if(channel==="customer"&&customerPhone!=="hidden"){
+    if(customerPhone!=="hidden"){
       try{notificationPhone=normalizeOrderPhone(phone);}catch{setMessage(t("휴대폰 번호를 확인해 주세요."));return;}
       if(customerPhone==="required"&&!notificationPhone){setMessage(t("휴대폰 번호를 입력해 주세요."));return;}
     }
@@ -675,7 +675,9 @@ export default function PostpayOrderCartDrawer({
       setHistorySurface(true);
       liveHistory.refresh();
       setMessage(t("주문 {0}번이 접수되었습니다.", body.order?.orderNumber ?? ""));
+      // Shared tablets/kiosks never keep a number for the next customer (2026-12-14).
       if(channel==="customer")try{window.sessionStorage.setItem(`${storageKey}:phone`,phone);}catch{}
+      else setPhone("");
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : t("주문을 전송하지 못했습니다."),
@@ -1105,7 +1107,7 @@ export default function PostpayOrderCartDrawer({
                       : t("지금 주문하고 매장에서 나중에 결제합니다.")}
                   </p>
                 </section>
-                {channel==="customer"&&customerPhone!=="hidden"?<label className="block space-y-2 text-sm font-medium">
+                {customerPhone!=="hidden"?<label className="block space-y-2 text-sm font-medium">
                   <span>{t("휴대폰 번호")} {customerPhone==="required"?t("필수"):t("선택")}</span>
                   <input type="tel" inputMode="tel" autoComplete="tel" maxLength={30} value={phone} aria-required={customerPhone==="required"}
                     className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-base" placeholder="010-0000-0000"

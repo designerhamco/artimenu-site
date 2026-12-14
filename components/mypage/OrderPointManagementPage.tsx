@@ -1,5 +1,7 @@
 import {SectionHeader} from "@/app/components/ui/section-header";
 import { loadOrderPointDeviceSettings } from "@/lib/server/order-point-device-settings";
+import { syncTerminalReception } from "@/lib/server/table-terminal-service";
+import { clearReceptionWithoutReceivingPoints } from "@/lib/server/menu-order-settings-service";
 import { notFound, redirect } from "next/navigation";
 
 import StoreOperationsShell from "@/components/mypage/StoreOperationsShell";
@@ -12,6 +14,7 @@ import { loadMenuFloorPlan } from "@/lib/server/menu-floor-plan-service";
 import { retainRegisteredFloorPoints } from "@/lib/menu-floor-plan";
 import { archiveFloorPointsAction, removeFloorRoomAction, saveFloorPlanAction } from "@/app/mypage/menus/[menuId]/tables/floor-plan-actions";
 import MenuTableManager from "@/app/mypage/menus/[menuId]/tables/MenuTableManager";
+import { getConfiguredPublicMenuOrigin } from "@/lib/menu-url";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import type { OrderPointKind } from "@/lib/order-point-policy";
 
@@ -30,6 +33,13 @@ export default async function OrderPointManagementPage({ params, kind = "table" 
   const selectedSite = operationsContext.sites.find((site) => site.menuSiteId === menuId) ?? null;
   if (!selectedSite || !selectedSite.permissions.includes("table.manage")) redirect("/mypage/operations");
   let data = null;
+  // Tablet order/call stay on only where a tablet is connected; done before reading the tables so they show the truth.
+  // No table in use: the saved 주문 받기 goes off first, so the board is not locked with nothing to register (2026-12-14).
+  if (selectedSite.receivingReady?.orders === false || selectedSite.receivingReady?.calls === false) {
+    const ready = await clearReceptionWithoutReceivingPoints(menuId).catch(() => null);
+    if (ready) selectedSite.receivingReady = ready;
+  }
+  const terminalSync = selectedSite.tableSetupAvailable ? await syncTerminalReception(menuId).catch(() => null) : null;
   try {
     if (selectedSite.tableSetupAvailable) data = await listMenuTables(menuId, { includeArchived: true });
   } catch (error) {
@@ -50,14 +60,16 @@ export default async function OrderPointManagementPage({ params, kind = "table" 
   const floorPlan = data ? await loadMenuFloorPlan(menuId) : null;
   if (floorPlan && data) floorPlan.document = retainRegisteredFloorPoints(floorPlan.document, data.tables);
   const deviceState = data?.tables.length ? await loadOrderPointDeviceSettings(menuId) : null;
-  const connectionState = { available: deviceState?.connectionsAvailable ?? true, connections: deviceState?.connections.map(({ tableId, device }) => ({ tableId, device })) ?? [] };
+  const connectionState = { available: deviceState?.connectionsAvailable ?? true, connections: deviceState?.connections.map(({ tableId, device }) => ({ tableId, device })) ?? [], lost: terminalSync?.lost.map(point => point.id) ?? [] };
   return (
     <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection={section}>
       <div className="site-stack-content">
         {data ? (
           <MenuTableManager key={menuId} menuSiteId={data.menuSite.id} tables={data.tables.map(({ id, label, status, kind, policy, policyAvailable }) => ({ id, label, status, kind, policy, policyAvailable }))}
             orderEnabled={data.orderEnabled} archivePointsAction={archiveFloorPointsAction.bind(null, menuId)}
-            removeFloorRoomAction={removeFloorRoomAction.bind(null,menuId)} saveFloorPlanAction={saveFloorPlanAction.bind(null, menuId)} floorPlan={floorPlan ?? undefined} archivedTables={data.archivedTables} pointSettingsAvailable={data.pointSettingsAvailable} canDelete={selectedSite.isOwner} canConfigure={selectedSite.isOwner} published={data.menuSite.status === "published"} deviceSetup={deviceState} connectionState={connectionState} />
+            removeFloorRoomAction={removeFloorRoomAction.bind(null,menuId)} saveFloorPlanAction={saveFloorPlanAction.bind(null, menuId)} floorPlan={floorPlan ?? undefined} archivedTables={data.archivedTables} pointSettingsAvailable={data.pointSettingsAvailable} canDelete={selectedSite.isOwner} canConfigure={selectedSite.isOwner} published={data.menuSite.status === "published"} deviceSetup={deviceState} connectionState={connectionState}
+            qr={selectedSite.canManageQr ? { menuSlug: data.menuSite.slug, menuName: data.menuSite.name, publicBaseUrl: getConfiguredPublicMenuOrigin(), published: data.menuSite.status === "published",
+              tables: Object.fromEntries(data.tables.filter(table => (table.kind ?? "table") !== "kiosk").map(table => [table.id, { qrPath: table.qrPath, tokenRotatedAt: table.tokenRotatedAt, status: table.status }])) } : undefined} />
         ) : (
           <div className="site-stack-content">
         <SectionHeader titleHidden title={`${noun} 관리`}/>

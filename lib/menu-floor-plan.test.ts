@@ -234,3 +234,18 @@ test("배치에서 뺀 것은 아직 배치 안 한 것으로 남고 빈칸에 �
   const moved = floor.placeFloorPointInCell(placed, ids[0], room, { column: 0, row: 1 });
   assert.equal(moved.placements.length, 3, "moving to another empty cell keeps one placement");
 });
+
+test("채워진 칸끼리는 두 테이블이 자리를 바꾼다 (2026-12-14)", () => {
+  const ids = Array.from({ length: 3 }, (_, index) => `00000000-0000-4000-8000-00000000000${index + 1}`);
+  const grid = floor.placeNewFloorPoints(floor.setFloorRoomGrid({ ...document(), placements: [] }, room, { columns: 3, rows: 2 }), ids, room);
+  const size = { columns: 3, rows: 2 };
+  const cellOf = (doc: typeof grid, id: string) => floor.floorGridCell(size, doc.placements.find(item => item.pointId === id)!);
+  const before = [cellOf(grid, ids[0]), cellOf(grid, ids[1]), cellOf(grid, ids[2])];
+  const swapped = floor.swapFloorPoints(grid, ids[0], ids[1]);
+  assert.deepEqual(cellOf(swapped, ids[0]), before[1]);
+  assert.deepEqual(cellOf(swapped, ids[1]), before[0]);
+  assert.deepEqual(cellOf(swapped, ids[2]), before[2], "others stay");
+  assert.equal(floor.floorPointInCell(swapped, room, before[0])?.pointId, ids[1]);
+  assert.equal(floor.floorPointInCell(swapped, room, { column: 2, row: 1 }), null);
+  assert.throws(() => floor.swapFloorPoints(grid, ids[0], ids[0]), /자리를 바꿀/);
+});
