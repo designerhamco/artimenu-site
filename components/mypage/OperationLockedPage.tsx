@@ -10,14 +10,14 @@ export type LockedFeature = "orders" | "calls" | "kitchen" | "pickup" | "sales";
 
 const FEATURES: Record<LockedFeature, { label: string; permission: MenuSitePermission; notice: string }> = {
   orders: { label: "카운터", permission: "order.read", notice: "orders" },
-  calls: { label: "호출", permission: "call.manage", notice: "calls" },
+  calls: { label: "호출 처리", permission: "call.manage", notice: "calls" },
   kitchen: { label: "주방", permission: "order.read", notice: "orders" },
-  pickup: { label: "픽업 번호", permission: "pickup.manage", notice: "pickup" },
+  pickup: { label: "픽업 요청", permission: "pickup.manage", notice: "pickup" },
   sales: { label: "매출", permission: "sales.read", notice: "sales" },
 };
 
 const TIER_LOCK_SUBJECTS: Record<LockedFeature, string> = {
-  orders: "주문은", calls: "호출은", kitchen: "주방은", pickup: "픽업 번호는", sales: "매출은",
+  orders: "주문은", calls: "호출 처리는", kitchen: "주방은", pickup: "픽업 요청은", sales: "매출은",
 };
 
 /**

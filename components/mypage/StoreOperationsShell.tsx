@@ -30,11 +30,11 @@ const operationNavigation: Array<{
   permission: MenuSitePermission;
 }> = [
   { key: "tables", label: "테이블 배치", permission: "table.manage" },
-  { key: "calls", label: "호출", permission: "call.manage" },
+  { key: "calls", label: "호출 처리", permission: "call.manage" },
   { key: "orders", label: "카운터", permission: "order.read" },
   { key: "kitchen", label: "주방", permission: "order.read" },
   { key: "sales", label: "매출 관리", permission: "sales.read" },
-  { key: "pickup", label: "픽업 번호", permission: "pickup.manage" },
+  { key: "pickup", label: "픽업 요청", permission: "pickup.manage" },
 ];
 
 const LOCK_PAGE_FEATURES = new Set<string>(["orders", "calls", "kitchen", "pickup", "sales"]);
@@ -70,7 +70,7 @@ const operationIcons = { dashboard: LayoutGrid, tables: Armchair, kiosks: Armcha
 const navigationGroups: Record<(typeof operationNavigation)[number]["key"], { group: "live" | "manage"; label: string; order: number }> = {
   // 상단 메뉴 개편 (2026-12-14, OpsNav 시안): 요약 | 카운터 · 주방 · 픽업 번호 · 호출 | 테이블 배치 · 매출 · 설정. QR은 테이블 배치로 옮겨 상단에서 빠져요.
   orders: { group: "live", label: "카운터", order: 1 }, kitchen: { group: "live", label: "주방", order: 2 },
-  pickup: { group: "live", label: "픽업 번호", order: 3 }, calls: { group: "live", label: "호출", order: 4 },
+  pickup: { group: "live", label: "픽업 요청", order: 3 }, calls: { group: "live", label: "호출 처리", order: 4 },
   tables: { group: "manage", label: "테이블 배치", order: 5 }, kiosks: { group: "manage", label: "테이블 배치", order: 5 },
   sales: { group: "manage", label: "매출", order: 6 },
 };
@@ -125,14 +125,14 @@ export default async function StoreOperationsShell({
 
   const pageTitles: Record<StoreOperationsSection, string> = {
     dashboard: "요약", tables: "테이블 배치", kiosks: "테이블 배치",
-    calls: "호출", orders: "카운터", kitchen: "주방", sales: "매출",
-    pickup: "픽업 번호", qr: "QR 관리", "order-settings": "설정", "call-settings": "설정", "call-items": "설정",
+    calls: "호출 처리", orders: "카운터", kitchen: "주방", sales: "매출",
+    pickup: "픽업 요청", qr: "QR 관리", "order-settings": "설정", "call-settings": "설정", "call-items": "설정",
   };
   const pageTitle = pageTitles[activeSection];
   // Work bar titles follow the OpsSubC canvas (short names; settings share one 설정 screen).
   const workTitles: Record<StoreOperationsSection, string> = {
-    dashboard: "요약", tables: "테이블 배치", kiosks: "테이블 배치", calls: "호출", orders: "카운터",
-    kitchen: "주방", sales: "매출", pickup: "픽업 번호", qr: "QR 관리", "order-settings": "설정", "call-settings": "설정", "call-items": "설정",
+    dashboard: "요약", tables: "테이블 배치", kiosks: "테이블 배치", calls: "호출 처리", orders: "카운터",
+    kitchen: "주방", sales: "매출", pickup: "픽업 요청", qr: "QR 관리", "order-settings": "설정", "call-settings": "설정", "call-items": "설정",
   };
 
   const selector = selectedSite || allMenus ? <OperationSiteSelector appearance="renewal" selectedId={allMenus ? ALL_MENU_SITE_ID : selectedSite!.menuSiteId} items={[
@@ -140,7 +140,7 @@ export default async function StoreOperationsShell({
     ...(activeSection !== "kitchen" && (allMenus || new Set([...allOrders, ...allCalls].map(site => site.menuSiteId)).size >= 2) ? [{ id: ALL_MENU_SITE_ID, label: "전체 메뉴판 모아 보기", href: allMenuOperationsHref(activeSection) }] : []),
     ...sites.map(site => ({
       id: site.menuSiteId, label: site.name || "이름 없는 메뉴판", href: getSectionHref(site, isStoreOperationsTemplate(site.templateKey) ? activeSection : "pickup"),
-      group: !hasDisplay ? undefined : isStoreOperationsTemplate(site.templateKey) ? "주문 · 호출 받는 메뉴판" : "픽업 번호만",
+      group: !hasDisplay ? undefined : isStoreOperationsTemplate(site.templateKey) ? "주문 · 호출 받는 메뉴판" : "픽업 요청만",
     }))]} /> : null;
 
   // Numbers beside 주문 · 호출 · 주방 · 대기번호 (canvas top bar), only for what this person may open.

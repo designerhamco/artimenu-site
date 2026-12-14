@@ -49,7 +49,7 @@ const OPERATION_FEATURE_LABELS = {
   tables: "테이블 배치",
   kiosks: "테이블 배치",
   sales: "매출",
-  pickup: "픽업 번호",
+  pickup: "픽업 요청",
 } as const;
 
 const CALL_STATUS_LABELS: Record<string, string> = {
@@ -229,7 +229,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   const showSetup = storeOperationsTemplate && firstOpen !== -1;
   const lockedFeatures = [
     !access.orders && { key: "kitchen", icon: <ChefHat />, label: "주방 화면", copy: "주문이 들어오면 조리 순서대로 보여요" },
-    !access.pickup && { key: "pickup", icon: <Ticket />, label: "픽업 번호", copy: "포장 손님 번호를 화면에 띄워요" },
+    !access.pickup && { key: "pickup", icon: <Ticket />, label: "픽업 요청", copy: "포장 손님 번호를 화면에 띄워요" },
     !access.sales && { key: "sales", icon: <BarChart3 />, label: "매출", copy: "날짜·메뉴별 매출을 모아 봐요" },
   ].filter(Boolean) as Array<{ key: string; icon: ReactNode; label: string; copy: string }>;
 

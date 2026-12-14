@@ -14,7 +14,7 @@ const MENU_SHOT = "/guides/chrome/fullscreen.jpg";
 const EMAIL = "owner@realmatcha.kr";
 const LABEL = "매장에 둘 태블릿에서 아티메뉴에 로그인한 뒤 매장 운영의 테이블 배치에서 테이블을 누르고, 공용 태블릿의 연결하기와 이 기기를 테이블에 연결을 눌러 연결한 다음, 메뉴판 열기로 그 테이블의 손님 메뉴판을 띄우는 장면";
 const TABLES = ["T1", "T2", "T3", "T4", "T5", "T6"];
-const NAV = ["요약", "카운터", "주방", "픽업 번호", "호출", "|", "테이블 배치", "매출", "설정"];
+const NAV = ["요약", "카운터", "주방", "픽업 요청", "호출 처리", "|", "테이블 배치", "매출", "설정"];
 
 export default function AmTabletConnectScene({ startAt = 0, startPaused = false, inPopup = false }: { startAt?: number; startPaused?: boolean; inPopup?: boolean }) {
   const build = ({ stage, wait, skipping, scale }: SceneClock): SceneTimeline => {
