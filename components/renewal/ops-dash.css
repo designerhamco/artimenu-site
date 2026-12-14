@@ -165,7 +165,7 @@ a.am-ops-dk:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; 
 }
 /* Phones: a number card's foot line ("조리 전 0 · 조리 중 0 · 서빙 대기 0") wraps to two lines instead of being cut. */
 @media (max-width: 639px) {
-  .am-ops-dk-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; line-height: 1.45; }
+  .am-ops-dk-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; word-break: keep-all; line-height: 1.45; }
 }
 /* The ↗ only means "new window", which phones do not open (AmOpsNewWindowLink). */
 @media (max-width: 639px) { .am.am-ops-shell .am-ops-nw { display: none; } }
