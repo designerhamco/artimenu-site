@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { PrinterFill } from "@/app/components/ui/site-icon";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import { AmOpsCard } from "@/components/renewal/AmOps";
-import ReceiptPrintSheet, { useReceiptPaper, type ReceiptPrintEntry } from "@/components/mypage/ReceiptPrintSheet";
-import { RECEIPT_PAPERS, saveReceiptPaper } from "@/lib/receipt-paper";
+import ReceiptPrintSheet, { useKitchenAutoPrint, useReceiptPaper, type ReceiptPrintEntry } from "@/components/mypage/ReceiptPrintSheet";
+import { RECEIPT_PAPERS, saveKitchenAutoPrint, saveReceiptPaper } from "@/lib/receipt-paper";
 
 /** A made-up order for 시험 인쇄: long enough to show wrapping, options, a request and the total. */
 function sampleReceipt(menuSiteName: string): ReceiptPrintEntry {
@@ -36,6 +37,7 @@ function sampleReceipt(menuSiteName: string): ReceiptPrintEntry {
 export default function ReceiptPrintSettings({ menuSiteName }: { menuSiteName: string }) {
   const id = useId();
   const paper = useReceiptPaper();
+  const autoPrint = useKitchenAutoPrint();
   const [testing, setTesting] = useState<ReceiptPrintEntry[]>([]);
   const [unsaved, setUnsaved] = useState(false);
 
@@ -63,8 +65,16 @@ export default function ReceiptPrintSettings({ menuSiteName }: { menuSiteName: s
             <PrinterFill aria-hidden="true" />시험 인쇄
           </button>
         </div>
-        {unsaved ? <AmNotice tone="warning" role="status">이 브라우저가 저장을 막고 있어요. 새로고침하면 80mm로 돌아가요.</AmNotice> : null}
+        <div className="am-ops-nt-row">
+          <b id={`${id}-auto`}>조리 시작하면 자동 인쇄<small>이 기기에서 조리 시작을 누르면 그 주문표를 바로 인쇄해요</small></b>
+          <SwitchPrimitive.Root className="am-switch" aria-labelledby={`${id}-auto`} checked={autoPrint}
+            onCheckedChange={on => setUnsaved(!saveKitchenAutoPrint(on))}>
+            <SwitchPrimitive.Thumb className="am-switch-thumb" />
+          </SwitchPrimitive.Root>
+        </div>
+        {unsaved ? <AmNotice tone="warning" role="status">이 브라우저가 저장을 막고 있어요. 새로고침하면 처음 설정으로 돌아가요.</AmNotice> : null}
         <p className="am-ops-nt-tip"><PrinterFill aria-hidden="true" /><span>인쇄 창에서 대상을 영수증 프린터로 고르고, 용지 크기가 프린터 용지와 같은지 확인해 주세요. 청구서 · 영수증 · 주방 주문표가 모두 이 폭으로 나와요.</span></p>
+        {autoPrint ? <p className="am-ops-nt-tip"><PrinterFill aria-hidden="true" /><span>인쇄 창 없이 바로 나오게 하려면 이 기기의 크롬 바로가기 ‘대상’ 끝에 <code>--kiosk-printing</code>을 붙이고, 영수증 프린터를 기본 프린터로 정해 주세요. 그러지 않으면 인쇄 창에서 ‘인쇄’를 한 번 눌러야 해요.</span></p> : null}
       </AmOpsCard>
     </div>
     <ReceiptPrintSheet receipts={testing} />

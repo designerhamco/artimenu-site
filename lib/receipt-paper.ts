@@ -38,3 +38,29 @@ export function saveReceiptPaper(paper: ReceiptPaper): boolean {
   window.dispatchEvent(new CustomEvent(RECEIPT_PAPER_CHANGED, { detail: paper }));
   return saved;
 }
+
+/** 조리 시작하면 자동 인쇄 (이 기기): also per browser, since only the device with the printer should print. */
+export const KITCHEN_AUTO_PRINT_KEY = "artimenu:kitchen-auto-print";
+
+export function readKitchenAutoPrint(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(KITCHEN_AUTO_PRINT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Returns false when the browser refuses storage; open pages on this tab still follow the choice. */
+export function saveKitchenAutoPrint(on: boolean): boolean {
+  if (typeof window === "undefined") return false;
+  let saved = true;
+  try {
+    if (on) window.localStorage.setItem(KITCHEN_AUTO_PRINT_KEY, "1");
+    else window.localStorage.removeItem(KITCHEN_AUTO_PRINT_KEY);
+  } catch {
+    saved = false;
+  }
+  window.dispatchEvent(new CustomEvent(RECEIPT_PAPER_CHANGED, { detail: { autoPrint: on } }));
+  return saved;
+}

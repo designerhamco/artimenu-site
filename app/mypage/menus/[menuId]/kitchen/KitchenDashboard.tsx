@@ -8,7 +8,7 @@ import { amButtonClass, AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { AmCheck, AmOpsTitlebarTools, AmViewSwitch } from "@/components/renewal/AmOpsWork";
 import { Plus, X } from "@/app/components/ui/site-icon";
-import ReceiptPrintSheet from "@/components/mypage/ReceiptPrintSheet";
+import ReceiptPrintSheet, { useKitchenAutoPrint } from "@/components/mypage/ReceiptPrintSheet";
 import {
   canChangeKitchenStage, getKitchenMenuGroups, getKitchenStage, kitchenMenuKey, KITCHEN_SELECTION_LIMIT,
   KITCHEN_STAGE_ACTIONS, KITCHEN_STAGE_LABELS, KITCHEN_STAGES,
@@ -74,6 +74,7 @@ export default function KitchenDashboard({
   const [cancelId, setCancelId] = useState<string>();
   const [cancelError, setCancelError] = useState<string>();
   const [printing, setPrinting] = useState<KitchenOrder[]>([]);
+  const autoPrint = useKitchenAutoPrint();
   const [now, setNow] = useState<number | null>(null);
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
@@ -157,6 +158,11 @@ export default function KitchenDashboard({
           setError(result.error);
           router.refresh();
           return;
+        }
+        // 조리 시작하면 자동 인쇄 (설정 › 인쇄, this browser only): the slips of the orders started here.
+        if (mutation.action === "start" && autoPrint) {
+          const started = orders.filter(order => mutation.orderIds.includes(order.id)).map(order => ({ ...order, status: "cooking" as const }));
+          if (started.length) setPrinting(started);
         }
         if (mutation.action !== "check") {
           setSelection(current => current.filter(id => !mutation.orderIds.includes(id)));

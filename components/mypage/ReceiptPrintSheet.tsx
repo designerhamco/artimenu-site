@@ -4,14 +4,14 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import OrderReceipt, { type OrderReceiptData } from "@/components/mypage/OrderReceipt";
 import "@/components/renewal/receipt.css";
-import { DEFAULT_RECEIPT_PAPER, RECEIPT_PAPER_CHANGED, RECEIPT_PAPER_KEY, readReceiptPaper, type ReceiptPaper } from "@/lib/receipt-paper";
+import { DEFAULT_RECEIPT_PAPER, KITCHEN_AUTO_PRINT_KEY, RECEIPT_PAPER_CHANGED, RECEIPT_PAPER_KEY, readKitchenAutoPrint, readReceiptPaper, type ReceiptPaper } from "@/lib/receipt-paper";
 
-/** This browser's receipt paper (80mm / 58mm), following changes made in another tab or on the settings page. */
-export function useReceiptPaper(): ReceiptPaper {
-  const [paper, setPaper] = useState<ReceiptPaper>(DEFAULT_RECEIPT_PAPER);
+/** A per-browser print setting, following changes made in another tab or on the settings page. */
+function usePrintSetting<T>(initial: T, read: () => T, key: string): T {
+  const [value, setValue] = useState<T>(initial);
   useEffect(() => {
-    const sync = () => setPaper(readReceiptPaper());
-    const onStorage = (event: StorageEvent) => { if (event.key === null || event.key === RECEIPT_PAPER_KEY) sync(); };
+    const sync = () => setValue(read());
+    const onStorage = (event: StorageEvent) => { if (event.key === null || event.key === key) sync(); };
     sync();
     window.addEventListener(RECEIPT_PAPER_CHANGED, sync);
     window.addEventListener("storage", onStorage);
@@ -19,8 +19,18 @@ export function useReceiptPaper(): ReceiptPaper {
       window.removeEventListener(RECEIPT_PAPER_CHANGED, sync);
       window.removeEventListener("storage", onStorage);
     };
-  }, []);
-  return paper;
+  }, [read, key]);
+  return value;
+}
+
+/** This browser's receipt paper (80mm / 58mm). */
+export function useReceiptPaper(): ReceiptPaper {
+  return usePrintSetting(DEFAULT_RECEIPT_PAPER, readReceiptPaper, RECEIPT_PAPER_KEY);
+}
+
+/** Whether this browser prints the order slips by itself when 조리 시작 is pressed here. */
+export function useKitchenAutoPrint(): boolean {
+  return usePrintSetting(false, readKitchenAutoPrint, KITCHEN_AUTO_PRINT_KEY);
 }
 
 export type ReceiptPrintEntry = { key: string; order: OrderReceiptData; menuSiteName: string };
