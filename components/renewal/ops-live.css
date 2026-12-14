@@ -767,10 +767,9 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
   .am-ops-shell [data-room-tabs-surface] [class*="columnHeader"] { min-height: 0; justify-content: flex-end; }
   .am-ops-shell [data-room-tabs-surface] [class*="columnHeader"]::after { display: none; }
 }
-/* Tablet (640–1279px): first row = title · rooms · 직접 주문 받기; the view tools wrap to the second row. */
-@media (min-width: 640px) and (max-width: 1279px) {
-  .am.am-ops-shell .am-ops-titlebar-slot:has(.am-ops-ktake) > .am-ops-spacer { flex: 0 0 100%; height: 0; }
-  .am.am-ops-shell .am-ops-titlebar-slot:has(.am-ops-ktake) > .am-ops-ktake { margin-left: auto; }
+/* Narrow tablets (640–1099px): first row = title · rooms; the kitchen view tools wrap to the second row. Wider screens fit one row now that 직접 주문 받기 is gone. */
+@media (min-width: 640px) and (max-width: 1099px) {
+  .am.am-ops-shell .am-ops-titlebar-slot > .am-ops-spacer.am-ops-kwrap { flex: 0 0 100%; height: 0; }
 }
 
 /* 주방 주문표 너비 (2026-12-14, user: 서피스 프로에서 "내용이 카드 바깥으로 튀어나와"): the card's one grid column
@@ -796,3 +795,36 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
   .am.am-ops-shell .am-ops-titlebar-slot:has(.am-ops-plink) > * { min-width: 0; }
   .am.am-ops-shell .am-ops-titlebar-slot .am-ops-plink { justify-content: center; }
 }
+
+/* 호출 처리 검토 (2026-12-14, user: "추천대로 고치기"). */
+/* 날짜 필터: the global read-only rule painted it grey like a disabled field; it is a white pill with a calendar. */
+.am.am-ops-shell .am-ops-callfilter > input.am-ops-fsel { width: 96px; background-color: #fff !important; color: #000 !important; }
+.am.am-ops-shell .am-ops-callfilter > input.am-ops-fsel:not([readonly]) { width: 150px; }
+.am.am-ops-shell .am-ops-callfilter > input.am-ops-fsel[readonly] { padding-left: 34px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") no-repeat 12px center / 15px !important; }
+.am.am-ops-shell .am-ops-callfilter > input.am-ops-fsel::placeholder { color: #000; opacity: 1; }
+.am-ops-calltoday-empty { margin: 0; padding: 16px 8px; border: 1.5px dashed #dcdcdc; border-radius: 12px; text-align: center; font-size: 13px; font-weight: 600; color: #6b6b6b; }
+@media (max-width: 639px) {
+  /* 호출 내역 head: title + count on top, 상태 · 처리자 half and half, 날짜 and search full width. */
+  .am-ops-card-head:has(.am-ops-callfilter) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; row-gap: 10px; padding-block: 12px; }
+  .am-ops-card-head:has(.am-ops-callfilter) > h2, .am-ops-card-head:has(.am-ops-callfilter) > .am-ops-card-meta { white-space: nowrap; }
+  .am-ops-card-head:has(.am-ops-callfilter) > .am-ops-card-tools { grid-column: 1 / -1; margin: 0; }
+  .am.am-ops-shell .am-ops-callfilter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  .am.am-ops-shell .am-ops-callfilter > select:first-child { grid-area: 1 / 1; }
+  .am.am-ops-shell .am-ops-callfilter > input.am-ops-fsel { grid-area: 2 / 1 / 3 / -1; width: 100%; }
+  .am.am-ops-shell .am-ops-callfilter > select:nth-of-type(2) { grid-area: 1 / 2; }
+  .am.am-ops-shell .am-ops-callfilter > .am-ops-hsearch { grid-area: 3 / 1 / 4 / -1; width: 100%; }
+  .am.am-ops-shell .am-ops-callfilter > .am-ops-fsel { width: 100%; min-width: 0; }
+  /* The call table drops 룸 and 호출 번호 on phones (테이블 · 내역 · 시간 · 상태 · 관리 stay). */
+  .am-ops-shell .am-ops-table[data-noun="호출"]:not([data-sources]) :is(th, td):is(:nth-child(1), :nth-child(3)) { display: none; }
+  .am-ops-shell .am-ops-table[data-noun="호출"]:not([data-sources]) td[colspan] { display: table-cell; }
+}
+
+/* 매출 검토 (2026-12-14, user: "추천대로 고치기"). */
+.am-ops-sales-total > span:first-child { display: flex; align-items: center; gap: 2px; }
+.am-ops-sales-cal-head { margin-top: 10px; padding-top: 20px; border-top: 1px solid #ececec; }
+/* Days still to come read as "not yet": faint face with a light edge, lighter than days without sales. */
+.am-ops-cal-grid > li[data-future] { background: #fff; box-shadow: inset 0 0 0 1px #ececec; color: #c4c4c4; }
+.am-ops-sales-empty { margin: 0; padding: 24px 8px; border: 1.5px dashed #dcdcdc; border-radius: 12px; text-align: center; font-size: 13px; font-weight: 600; color: #6b6b6b; }
+.am-ops-sales-states dd > a { display: inline-flex; align-items: center; gap: 2px; color: inherit; text-decoration: none; }
+.am-ops-sales-states dd > a > svg { width: 14px; height: 14px; }
+.am-ops-sales-states dd > a:hover { text-decoration: underline; text-underline-offset: 3px; }
