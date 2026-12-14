@@ -95,8 +95,10 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
   const tray = room ? unplacedFloorPointIds(document, room.id).flatMap(id => points.filter(point => point.id === id)) : [];
   const chosenTray = tray.find(point => point.id === trayId);
   const openCells = room ? openFloorCells(geometryDocument, room.id) : [];
-  // Only something the person picked is placed; an empty cell with nothing picked means "add a new one here".
-  const cellTarget = chosenTray ?? selectedPoint;
+  // Only a tray item the person picked is placed by pressing a cell. A selected table is never moved by a cell press:
+  // it moves only by dragging (or arrow keys), so after 추가 the next + stays "add here" (2026-12-14, user:
+  // "테이블을 추가하면 그 위치에 픽스", "위치 이동은 드래그해서", "마우스를 뗐을 때 이동 완료").
+  const cellTarget = chosenTray;
   const addHere = addCell && !cellTarget && addCell.roomId === room?.id ? addCell : null;
   const otherRooms = document.rooms.filter(r => r.id !== room?.id);
   const targetRoom = otherRooms.find(r => r.id === targetRoomId) ?? otherRooms[0];
@@ -493,7 +495,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
           const key = `${cell.column}:${cell.row}`, rect = floorCellRect(grid, cell.column, cell.row);
           const where = `${cell.row + 1}행 ${cell.column + 1}열`;
           const adding = addHere?.column === cell.column && addHere.row === cell.row;
-          const word = cellTarget ? (selectedPoint && cellTarget.id === selectedPoint.id ? "여기로 옮기기" : "여기에 놓기") : "추가";
+          const word = cellTarget ? "여기에 놓기" : "추가";
           return <button key={key} type="button" className="am-ops-floor-cell" data-drop={dropCell === key || undefined} data-add={adding || undefined} data-mode={cellTarget ? "place" : "add"}
             style={{ left: `${rect.x}%`, top: `${rect.y}%`, width: `${rect.width}%`, height: `${rect.height}%` }}
             disabled={pending || (!cellTarget && !canRegister)} aria-pressed={cellTarget ? undefined : adding}
