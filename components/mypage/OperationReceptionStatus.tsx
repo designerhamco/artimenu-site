@@ -1,6 +1,6 @@
 import { AmOpsState } from "@/components/renewal/AmOps";
 import OperationFeatureToggle from "@/components/mypage/OperationFeatureToggle";
-import { loadMenuOrderSettings, loadOperationReceptionSummary } from "@/lib/server/menu-order-settings-service";
+import { clearReceptionWithoutActiveTables, loadMenuOrderSettings, loadOperationReceptionSummary } from "@/lib/server/menu-order-settings-service";
 import type { StoreOperationsSite } from "@/lib/server/store-operations-context";
 
 type Settings = Awaited<ReturnType<typeof loadMenuOrderSettings>>;
@@ -26,6 +26,8 @@ export function isReceptionOn(site: StoreOperationsSite, feature: "orders" | "ca
 
 export async function loadReception(site: StoreOperationsSite) {
   const access = site.operationAccess;
+  // No table in use: switch a saved 주문/호출 받기 off first, so the bar never shows "on" with nothing to take orders.
+  if (site.activeTablesReady === false) await clearReceptionWithoutActiveTables(site.menuSiteId).catch(() => false);
   const [settingsData, summary] = await Promise.all([
     optional(site.canConfigure, () => loadMenuOrderSettings(site.menuSiteId)),
     optional(!site.canConfigure && (access.orders || access.calls), () => loadOperationReceptionSummary(site.menuSiteId)),

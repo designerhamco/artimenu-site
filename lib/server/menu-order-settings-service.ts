@@ -151,3 +151,28 @@ async function writeMenuOrderSettings(
     );
   return next;
 }
+
+/**
+ * 쓸 테이블이 없으면 주문·호출 받기도 꺼짐 (2026-12-14, user: "테이블이 보관되어 있으면 … 주문이 켜지면 안되는거 아니야"):
+ * with no active table or kiosk nothing can be ordered or called, so a saved 주문 받기 / 호출 받기 left on (old data,
+ * or the last table archived while only calls were on) is switched off. Otherwise the saved 주문 받기 kept 테이블 배치
+ * and the database floor guard locked with no way to register or restore a table. Only those two flags change, only
+ * when they are on, guarded by updated_at; any failure is left to the next read. Runs before store-operations pages
+ * read the switches or the tables.
+ */
+export async function clearReceptionWithoutActiveTables(menuId: string) {
+  await requireMenuSitePermission(menuId, "menu.read");
+  const db = createAdminClient();
+  const { data: site, error } = await db.from("menu_sites").select("settings,updated_at").eq("id", menuId).maybeSingle();
+  if (error || !site) return false;
+  const settings = readMenuOrderSettings(site.settings);
+  if (!settings.orderEnabled && !settings.callEnabled) return false;
+  const active = await db.from("menu_tables").select("id", { head: true, count: "exact" }).eq("menu_site_id", menuId).eq("status", "active");
+  if (active.error || (active.count ?? 0) > 0) return false;
+  const root = site.settings && typeof site.settings === "object" && !Array.isArray(site.settings) ? site.settings as Record<string, unknown> : {};
+  const tableOrder = root.table_order && typeof root.table_order === "object" && !Array.isArray(root.table_order) ? root.table_order as Record<string, unknown> : {};
+  let query = db.from("menu_sites").update({ settings: { ...root, table_order: { ...tableOrder, orderEnabled: false, callEnabled: false } } as Json }).eq("id", menuId);
+  query = site.updated_at ? query.eq("updated_at", site.updated_at) : query.is("updated_at", null);
+  const { data } = await query.select("id").maybeSingle();
+  return Boolean(data);
+}

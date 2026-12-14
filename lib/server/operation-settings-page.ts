@@ -5,7 +5,7 @@ import { isStoreOperationsAvailable } from "@/lib/product-focus-policy";
 import { isStoreOperationsTemplate } from "@/lib/operations-dashboard";
 import { requireMenuSitePermission } from "./menu-site-access-service";
 import { DEFAULT_MENU_ORDER_SETTINGS } from "@/lib/menu-order-settings";
-import { loadMenuOrderSettings, loadOperationReceptionSummary } from "./menu-order-settings-service";
+import { loadMenuOrderSettings, loadOperationReceptionSummary, clearReceptionWithoutActiveTables } from "./menu-order-settings-service";
 import { loadOrderPointDeviceSettings } from "./order-point-device-settings";
 import { syncTerminalReception } from "./table-terminal-service";
 import { listMenuTables } from "./menu-table-management-service";
@@ -32,6 +32,7 @@ export async function loadOperationSettingsPage(menuId: string, feature: "orders
       throw new MenuSiteAccessError("MENU_SITE_PERMISSION_DENIED", "주문 설정은 사장님만 변경할 수 있습니다.", 403);
     if (!site.isOwner && !site.operationAccess[feature] && !canManageDevices)
       redirect(`/mypage/operations?site=${encodeURIComponent(menuId)}&message=permission-denied&feature=${feature}`);
+    if (site.activeTablesReady === false) await clearReceptionWithoutActiveTables(menuId).catch(() => false);
     const data = access.isOwner && options.includeConfiguration !== false ? await loadMenuOrderSettings(menuId) : null;
     // Existing point/device permission stays independent of owner-only global settings.
     // Null distinguishes unavailable data from a genuinely empty registration list.
