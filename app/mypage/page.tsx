@@ -88,6 +88,8 @@ import { NavigationTabs } from "@/app/components/ui/navigation-tabs";
 import { EmptyState } from "@/app/components/ui/empty-state";
 import { PanelsTopLeft } from "@/app/components/ui/site-icon";
 import { Badge } from "@/app/components/ui/badge";
+import { parseInquiryAttachments } from "@/lib/inquiry-attachments";
+import { signInquiryAttachmentGroups } from "@/lib/server/inquiry-attachment-service";
 
 type SearchParams = Promise<{
   tab?: string | string[];
@@ -1557,7 +1559,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   if (activeTab === "inquiries") {
     let inquiriesQueryBuilder = supabase
       .from("inquiries")
-      .select("id, title, message, status, category, admin_reply, replied_at, created_at, updated_at", { count: "exact" })
+      .select("id, title, message, status, category, attachments, admin_reply, replied_at, created_at, updated_at", { count: "exact" })
       .eq("user_id", user.id);
 
     if (activeInquiryQuery) {
@@ -1603,7 +1605,13 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       inquiryCount = fallbackInquiriesResult?.count ?? 0;
     }
 
-    inquiries = (inquiriesData ?? []) as InquirySectionInquiry[];
+    // 첨부 사진은 비공개라 서명 주소(1시간)를 한 번에 만들어 붙인다.
+    inquiries = await signInquiryAttachmentGroups(
+      ((inquiriesData ?? []) as Array<InquirySectionInquiry & { attachments?: unknown }>).map(inquiry => ({
+        ...inquiry,
+        attachments: parseInquiryAttachments(inquiry.attachments),
+      })),
+    );
     inquiryTotalCount = inquiryCount ?? 0;
     inquiriesErrorMessage = isMissingOptionalMypageRelation(inquiriesError)
       ? null

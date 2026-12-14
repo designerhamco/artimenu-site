@@ -8,6 +8,9 @@ import { createInquiryAction, updateInquiryAction } from "@/app/mypage/inquiries
 import { AmInput, AmSelect, AmTextarea, amButtonClass } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { inquiryCategoryOptions, normalizeInquiryCategory, type InquiryCategory } from "@/lib/inquiries";
+import type { InquiryAttachmentView } from "@/lib/inquiry-attachments";
+
+import InquiryAttachmentField from "./InquiryAttachmentField";
 
 const TITLE_MAX = 120;
 
@@ -16,6 +19,7 @@ type EditedInquiry = {
   title: string;
   message: string;
   category?: InquiryCategory | null;
+  attachments?: InquiryAttachmentView[];
   createdLabel: string;
 };
 
@@ -35,6 +39,7 @@ function InquiryFormDialog({ mode, returnTo, inquiry, defaultOpen = false, trigg
   const [open, setOpen] = useState(defaultOpen);
   const [titleLength, setTitleLength] = useState(inquiry?.title.length ?? 0);
   const [pending, startTransition] = useTransition();
+  const [uploading, setUploading] = useState(false);
   const isEdit = mode === "edit";
 
   function openDialog() {
@@ -44,7 +49,7 @@ function InquiryFormDialog({ mode, returnTo, inquiry, defaultOpen = false, trigg
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || uploading) return;
     const formData = new FormData(event.currentTarget);
     startTransition(async () => {
       try {
@@ -67,8 +72,8 @@ function InquiryFormDialog({ mode, returnTo, inquiry, defaultOpen = false, trigg
         busy={pending}
         footer={<>
           <button type="button" className={amButtonClass()} disabled={pending} onClick={() => setOpen(false)}>취소</button>
-          <button type="submit" form={formId} className={amButtonClass({ variant: "primary" })} disabled={pending}>
-            {pending ? "저장 중..." : isEdit ? "수정 저장" : "문의 등록"}
+          <button type="submit" form={formId} className={amButtonClass({ variant: "primary" })} disabled={pending || uploading}>
+            {pending ? "저장 중..." : uploading ? "사진 올리는 중..." : isEdit ? "수정 저장" : "문의 등록"}
           </button>
         </>}
       >
@@ -94,6 +99,7 @@ function InquiryFormDialog({ mode, returnTo, inquiry, defaultOpen = false, trigg
             <AmTextarea id={`${formId}-message`} name="message" required rows={7} disabled={pending} defaultValue={inquiry?.message}
               placeholder="어떤 메뉴판에서, 무엇을 하다가 생긴 일인지 적어 주시면 더 빨리 답변드릴 수 있어요." />
           </div>
+          <InquiryAttachmentField id={`${formId}-attach`} initial={inquiry?.attachments} disabled={pending} onBusyChange={setUploading} />
         </form>
       </AmDialog>
     </>

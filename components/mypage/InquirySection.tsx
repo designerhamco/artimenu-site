@@ -8,6 +8,7 @@ import AmConfirmAction from "@/components/renewal/AmConfirmAction";
 import { AmPill, AmPoints, AmScope, AmSectionTitle, AmSegTabs, type AmPillTone } from "@/components/renewal/account";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import { getInquiryCategoryLabel, type InquiryCategory } from "@/lib/inquiries";
+import type { InquiryAttachmentView } from "@/lib/inquiry-attachments";
 import type { Database } from "@/lib/supabase/types";
 
 import { InquiryCreateDialog, InquiryEditDialog } from "./InquiryDialogs";
@@ -17,7 +18,28 @@ export type InquirySectionInquiry = Pick<
   "id" | "title" | "message" | "status" | "admin_reply" | "replied_at" | "created_at" | "updated_at"
 > & {
   category?: InquiryCategory | null;
+  /** 서명 주소가 붙은 첨부 사진 (없으면 빈 배열). */
+  attachments?: InquiryAttachmentView[];
 };
+
+/** 문의에 붙은 사진 줄. 누르면 새 창에서 원래 크기로 열린다. */
+export function InquiryAttachmentList({ attachments }: { attachments?: InquiryAttachmentView[] }) {
+  if (!attachments || attachments.length === 0) return null;
+  return (
+    <ul className="am-inq-photos" aria-label={`첨부 사진 ${attachments.length}장`}>
+      {attachments.map((attachment, index) => (
+        <li key={attachment.path}>
+          {attachment.url ? (
+            <a href={attachment.url} target="_blank" rel="noopener noreferrer" aria-label={`첨부 사진 ${index + 1} 크게 보기 (새 창)`}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- private signed URL, not optimisable */}
+              <img src={attachment.url} alt={attachment.name} loading="lazy" width={attachment.width} height={attachment.height} />
+            </a>
+          ) : <span className="am-inq-attach-missing">사진을 불러오지 못했어요</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export const inquiryPageSize = 10;
 export type InquiryStatusFilter = "all" | InquirySectionInquiry["status"];
@@ -218,6 +240,7 @@ export function InquirySection({
                     <div className="am-inq-msg">
                       <div className="am-inq-msg-head"><b>내 문의</b><span>{createdLabel}</span></div>
                       <p>{inquiry.message}</p>
+                      <InquiryAttachmentList attachments={inquiry.attachments} />
                     </div>
 
                     {inquiry.admin_reply ? (
@@ -240,6 +263,7 @@ export function InquirySection({
                           title: inquiry.title,
                           message: inquiry.message,
                           category: inquiry.category,
+                          attachments: inquiry.attachments,
                           createdLabel,
                         }} />
                         <AmConfirmAction
@@ -252,7 +276,7 @@ export function InquirySection({
                           fields={{ returnTo: returnToPath, inquiryId: inquiry.id }}
                         >
                           <AmPoints>
-                            <li>문의 내용과 받은 답변이 함께 지워져요.</li>
+                            <li>문의 내용과 받은 답변{inquiry.attachments?.length ? ", 첨부 사진" : ""}이 함께 지워져요.</li>
                             <li>삭제한 문의는 <strong>되돌릴 수 없어요.</strong></li>
                           </AmPoints>
                         </AmConfirmAction>
