@@ -4211,8 +4211,9 @@ export async function updatePublishSettingsAction(formData: FormData) {
   const status = getString(formData, "status");
   if (status !== "draft" && status !== "published") redirectToTabEditWithError(menuId, "publish", "공개 상태를 선택해 주세요.");
   let slug: string | null;
+  let templateKey: string | null;
   try {
-    ({ slug } = await setMenuPublicationStatus(menuId, status));
+    ({ slug, templateKey } = await setMenuPublicationStatus(menuId, status));
   } catch (error) {
     if (error instanceof MenuSiteAccessError && error.code === "AUTH_REQUIRED") redirect(`/sign-in?next=/mypage/menus/${menuId}/edit?tab=publish`);
     redirectToTabEditWithError(menuId, "publish", error instanceof Error ? error.message : "공개 설정을 저장하지 못했습니다.");
@@ -4220,7 +4221,11 @@ export async function updatePublishSettingsAction(formData: FormData) {
   revalidateMenuPaths(menuId, slug);
   revalidatePath("/mypage/operations");
   for (const section of ["orders", "calls", "orders/settings", "calls/settings", "tables"]) revalidatePath(`/mypage/menus/${menuId}/${section}`);
-  redirectToTabEdit(menuId, "publish", status === "draft" ? "비공개로 변경하고 주문·호출을 OFF로 저장했습니다. 기존 접수 내역은 유지됩니다." : "공개 설정이 저장되었습니다. 주문·호출은 매장 운영에서 직접 켜 주세요.");
+  // A Display menu takes no orders or calls, so its notice says nothing about them (2026-12-14).
+  const notice = templateKey === "display_menu_a"
+    ? (status === "draft" ? "비공개로 바꿨어요. 이제 손님 화면에 보이지 않아요." : "공개 설정을 저장했어요.")
+    : (status === "draft" ? "비공개로 변경하고 주문·호출을 OFF로 저장했습니다. 기존 접수 내역은 유지됩니다." : "공개 설정이 저장되었습니다. 주문·호출은 매장 운영에서 직접 켜 주세요.");
+  redirectToTabEdit(menuId, "publish", notice);
 }
 
 export async function createMenuPageAction(formData: FormData) {

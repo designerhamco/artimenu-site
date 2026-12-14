@@ -53,5 +53,5 @@ export async function setMenuPublicationStatus(menuId: string, status: "draft" |
   query = site.updated_at ? query.eq("updated_at", site.updated_at) : query.is("updated_at", null);
   const { data, error } = await query.select("id").maybeSingle();
   if (error || !data) throw new Error("공개 상태나 메뉴 설정이 변경됐거나 저장하지 못했습니다. 새로고침 후 다시 시도해 주세요.");
-  return { slug: site.slug, published: status === "published" };
+  return { slug: site.slug, published: status === "published", templateKey: site.template_key };
 }
