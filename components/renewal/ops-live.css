@@ -808,7 +808,8 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
   .am-ops-card-head:has(.am-ops-callfilter) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; row-gap: 10px; padding-block: 12px; }
   .am-ops-card-head:has(.am-ops-callfilter) > h2, .am-ops-card-head:has(.am-ops-callfilter) > .am-ops-card-meta { white-space: nowrap; }
   .am-ops-card-head:has(.am-ops-callfilter) > .am-ops-card-tools { grid-column: 1 / -1; margin: 0; }
-  .am.am-ops-shell .am-ops-callfilter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  /* ops-work.css loads later with a same-weight flex rule, so this one names the card tools too. */
+  .am.am-ops-shell .am-ops-card-tools > .am-ops-callfilter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
   .am.am-ops-shell .am-ops-callfilter > select:first-child { grid-area: 1 / 1; }
   .am.am-ops-shell .am-ops-callfilter > input.am-ops-fsel { grid-area: 2 / 1 / 3 / -1; width: 100%; }
   .am.am-ops-shell .am-ops-callfilter > select:nth-of-type(2) { grid-area: 1 / 2; }
