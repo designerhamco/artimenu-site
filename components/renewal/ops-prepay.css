@@ -1,4 +1,4 @@
-/* 설정 › 온라인 결제 (시안 OpsPrepay, 2026-12-14). Store-operations C values, like the other settings panels. */
+/* 설정 › 선결제 설정 · 후결제 설정 (시안 OpsPrepay, 2026-12-14). Store-operations C values, like the other settings panels. */
 .am-ops-prepay { display: grid; gap: 16px; min-width: 0; }
 .am-ops-prepay-main, .am-ops-prepay-aside { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 @media (min-width: 1280px) {
