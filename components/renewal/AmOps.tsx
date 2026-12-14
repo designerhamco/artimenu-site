@@ -136,7 +136,6 @@ export function AmOpsLockPage({ title, children, actions }: { title: string; chi
     <b>{title}</b>
     <p>{children}</p>
     <div className="am-ops-lockpage-actions">{actions.map(action => <Link key={action.href} href={action.href} className={`am-btn am-btn-sm${action.primary ? " am-btn-primary" : ""}`}>{action.label}</Link>)}</div>
-    <div className="am-ops-lockpage-preview" aria-hidden="true"><i /><i /><i /></div>
   </section>;
 }
 

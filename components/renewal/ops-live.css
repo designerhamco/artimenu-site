@@ -843,3 +843,14 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
 .am.am-ops-shell .am-ops-th .am-ops-kfilter > i { top: -4px; right: -6px; min-width: 16px; height: 16px; font-size: 10px; }
 .am-ops-main[data-kitchen-theme="dark"] .am-ops-th .am-ops-kfilter { border-color: transparent; background: transparent; color: #fff; }
 .am-ops-main[data-kitchen-theme="dark"] .am-ops-th .am-ops-kfilter:hover:not(:disabled) { background: #333; }
+/* 직접 주문 받기 (2026-12-14 팝업 검토): below 1024px the single column is minmax(0, 1fr), so the category row can no
+   longer widen the dialog past a phone screen; from 768px the menu and the cart stay side by side (cart 320px). */
+@media (max-width: 1023px) { .am .am-pos { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .am .am-pos { grid-template-columns: minmax(0, 1fr) 320px; }
+  .am .am-pos-cart { border-left: 1px solid var(--ds-line, #e2e2e2); overflow: hidden; }
+  .am .am-pos-cart-scroll { overflow: auto; }
+  .am .am-pos-menu { min-height: 0; }
+  .am .am-pos-foot { padding-inline: 14px; }
+  .am .am-pos-pay > button { padding: 0 4px; font-size: 12px; white-space: nowrap; }
+}
