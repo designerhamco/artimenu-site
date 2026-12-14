@@ -27,9 +27,11 @@ export const TABLET_CONNECTION_FIRST = "먼저 공용 태블릿을 연결해 주
  * 손님 휴대폰 (QR) = 주문 받기 · 호출 받기, no connection needed; 공용 태블릿 (키오스크) = connection status + 연결하기 / 연결 관리,
  * then 주문 받기 · 호출 받기, which stay off and locked until a tablet is connected. Same switches, actions and permissions.
  */
-export function OrderPointChannelGroups({ menuSiteId, point, connectionState, onConnect, onUpdate, readOnly = false, disabled = false, mobileExtra }: {
+export function OrderPointChannelGroups({ menuSiteId, point, connectionState, onConnect, onUpdate, readOnly = false, disabled = false, mobileExtra, storeOrderOff = false }: {
   menuSiteId: string; point: ManagedOrderPoint; connectionState?: OrderPointConnectionState; onConnect: OrderPointConnectHandler;
   onUpdate: OrderPointFeatureUpdate; readOnly?: boolean; disabled?: boolean; mobileExtra?: React.ReactNode;
+  /** The store-wide 주문 받기 is off: a table that takes orders still gets none until it is turned on (2026-12-14). */
+  storeOrderOff?: boolean;
 }) {
   const reason = point.draft ? "하단 저장 버튼을 눌러 등록을 완료한 뒤 사용할 수 있습니다." : !point.policyAvailable || !point.policy ? "허용 설정을 불러오지 못했습니다. 새로고침해 주세요." : disabled ? "다른 작업을 처리하고 있습니다." : null;
   const kiosk = point.kind === "kiosk";
@@ -43,7 +45,9 @@ export function OrderPointChannelGroups({ menuSiteId, point, connectionState, on
     readOnly={readOnly} channelLabel={feature === "orders" ? "주문 받기" : "호출 받기"} onUpdate={onUpdate} />;
   const tabletName = kiosk ? "키오스크" : "공용 태블릿";
   const devices = known ? connectionState!.connections.filter(item => item.tableId === point.id) : [];
+  const takesOrders = point.status === "active" && ((!kiosk && policy.customerOrderEnabled) || (connected && policy.terminalOrderEnabled));
   return <>
+    {storeOrderOff && takesOrders && !point.draft ? <p className="am-ops-phint" data-tone="danger">위쪽 ‘주문 받기’도 켜야 주문이 들어와요</p> : null}
     {!kiosk ? <section className="am-ops-pgroup" aria-label={`${point.label} 손님 휴대폰 (QR)`}>
       <header><b>손님 휴대폰 (QR)</b><small>연결 없이 바로 써요</small></header>
       {control("customer", "orders")}

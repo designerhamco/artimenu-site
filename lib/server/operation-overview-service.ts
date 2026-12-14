@@ -25,6 +25,7 @@ export async function loadOperationSiteOverview(site: StoreOperationsSite): Prom
     historyAccess: site.operationAccess, settings: settings?.settings ?? reception,
     runtime: settings?.runtime ?? { orders: reception?.runtime.orders ?? false, calls: reception?.runtime.calls ?? false, tables: site.tableSetupAvailable },
     activeTablesReady: site.activeTablesReady,
+    receivingReady: site.receivingReady,
     tableCounts: tables ? { registered: tables.tables.filter(table => table.kind !== "kiosk").length, active: tables.tables.filter(table => table.kind !== "kiosk" && table.status === "active").length, disabled: tables.tables.filter(table => table.kind !== "kiosk" && table.status === "disabled").length } : null,
     kioskCounts: tables ? { registered: tables.tables.filter(table => table.kind === "kiosk").length, active: tables.tables.filter(table => table.kind === "kiosk" && table.status === "active").length } : null,
   } };

@@ -36,6 +36,8 @@ function settingsFixture({ activeTable = true, runtime = true, tableError = fals
   } };
   const update = { eq() { return this; }, is() { return this; }, select() { return this; }, async maybeSingle() { return { data: conflict ? null : { id: menuId }, error: null }; } };
   const service = serverModule<typeof import("./server/menu-order-settings-service")>("lib/server/menu-order-settings-service.ts", {
+    "./order-point-receiving": { loadReceivingReadiness: async (ids: readonly string[]) => new Map(ids.map(id => [id, { orders: true, calls: true }])) },
+    "./table-terminal-service": { syncTerminalReception: async () => ({ lost: [] }) },
     "server-only": {},
     "@/lib/table-operations-eligibility": { isPaidTableOperationsEligible },
     "@/lib/dining-product-tiers": { getDiningTemplateTier: () => "single" },
@@ -114,6 +116,7 @@ function contextFixture({ ready = true, error = false, runtime = true } = {}) {
   ].map(site => ({ ...site, isOwner: true, templateKey: "cafe_design_a", accessRole: "owner", permissions: ["menu.read", "qr.manage", "table.manage", "order.read", "call.manage"] }));
   const queried: string[] = [];
   const service = serverModule<typeof import("./server/store-operations-context")>("lib/server/store-operations-context.ts", {
+    "./order-point-receiving": { loadReceivingReadiness: async (ids: readonly string[]) => new Map(ids.map(id => [id, { orders: true, calls: true }])) },
     "server-only": {},
     "@/lib/operations-dashboard": operationPolicy,
     "@/lib/service-tiers": serviceTiers,
@@ -172,7 +175,7 @@ test("운영 메뉴판 선택은 왼쪽 셀렉트이며 테이블·QR 관리를 
   assert.match(selector, /<select/);
   assert.match(selector, /router.push\(item.href\)/);
   const form = source("app/mypage/menus/[menuId]/order-settings/OrderSettingsForm.tsx");
-  assert.match(form, /const canTurnOn = published && activeTablesReady === true;/);
+  assert.match(form, /const canTurnOn = published && activeTablesReady === true && receivingReady === true;/);
   assert.match(form, /disabled=\{pending \|\| !canTurnOn \|\|/);
 });
 

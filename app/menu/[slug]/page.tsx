@@ -180,7 +180,7 @@ export default async function PublicMenuPage({ params, searchParams }: PageProps
     orderCallConfig.checkoutModes = [...(allowed.postpay ? ["postpay" as const] : []), ...(allowed.prepayVisible ? ["prepay" as const] : [])];
     orderCallConfig.orderEnabled = orderCallConfig.orderEnabled && (allowed.postpay || allowed.prepayVisible);
     orderCallConfig.orderingOpen = orderCallConfig.orderEnabled;
-    orderCallConfig.customerPhone = orderCallConfig.channel === "terminal" ? "hidden" : preferences.customerPhone;
+    orderCallConfig.customerPhone = orderCallConfig.channel === "terminal" ? preferences.terminalPhone : preferences.customerPhone;
   }
   return (
     <MenuPageRenderer

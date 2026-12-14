@@ -19,7 +19,7 @@ function Reception({ overview, feature }: { overview: OperationSiteOverview; fea
     <span>{state.accepting ? "받는 중" : state.value.replace(`${label} `, "")}</span>
     <InfoTooltip label={`${siteName(overview)} ${label} 상태 안내`}>{state.detail}</InfoTooltip>
     {status.canConfigure && typeof flag === "boolean" ? <OperationFeatureToggle menuId={site.menuSiteId} menuName={siteName(overview)} feature={feature} enabled={flag}
-      published={status.published} canEnable={status.runtime[feature]} activeTablesReady={status.activeTablesReady}
+      published={status.published} canEnable={status.runtime[feature]} activeTablesReady={status.activeTablesReady} receivingReady={status.receivingReady?.[feature]}
       blockedReason={state.next !== "manage" ? state.detail : null} showReasonHelp={false}/> : null}
   </div>;
 }

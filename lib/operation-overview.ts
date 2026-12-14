@@ -7,7 +7,7 @@ export type OperationSiteOverview = { site: StoreOperationsSite; status: Operati
 export function operationOverviewReception(status: OperationStatusCardsProps, feature: "orders" | "calls") {
   const flag = feature === "orders" ? status.settings?.orderEnabled : status.settings?.callEnabled;
   return getOperationReceptionState({ feature, published: status.published, enabled: flag === true, settingsKnown: typeof flag === "boolean",
-    runtimeEnabled: status.runtime[feature], activeTablesReady: status.activeTablesReady,
+    runtimeEnabled: status.runtime[feature], activeTablesReady: status.activeTablesReady, receivingReady: status.receivingReady?.[feature],
     registeredTables: status.tableCounts ? status.tableCounts.registered + (status.kioskCounts?.registered ?? 0) : null,
     canRead: status.permissions[feature] });
 }

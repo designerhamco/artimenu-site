@@ -149,7 +149,7 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
               const managed = draftTables.find(item => item.id === point.id)!;
               const shared = { menuSiteId, point: managed, connectionState, onConnect: openConnection, onUpdate: updateFeatureAction, readOnly: !canConfigure || Boolean(managed.draft), disabled: pending || mutationPending };
               return <div key={`${point.id}-settings`} role="group" aria-label={`${point.label} 운영 정보`}>
-                <OrderPointChannelGroups {...shared}
+                <OrderPointChannelGroups {...shared} storeOrderOff={canConfigure && !orderEnabled}
                   mobileExtra={managed.kind !== "kiosk" && !managed.draft && qr ? <TableQrRow menuSiteId={menuSiteId} tableId={managed.id} label={managed.label} qr={qr} /> : null} />
               </div>;
             }}
