@@ -7,6 +7,8 @@ import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/types";
 import { getInquiryCategoryLabel, type InquiryCategory } from "@/lib/inquiries";
+import { parseInquiryAttachments } from "@/lib/inquiry-attachments";
+import { signInquiryAttachments } from "@/lib/server/inquiry-attachment-service";
 import { getPublicMenuUrl } from "@/lib/menu-url";
 import { getTemplateDisplayName } from "@/lib/templates";
 import { Badge } from "@/app/components/ui/badge";
@@ -208,7 +210,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
 
   let inquiriesQuery = supabase
     .from("inquiries")
-    .select("id, title, message, status, category, user_id, admin_reply, replied_at, created_at, updated_at", { count: "exact" });
+    .select("id, title, message, status, category, attachments, user_id, admin_reply, replied_at, created_at, updated_at", { count: "exact" });
 
   if (activeInquiryStatus !== "all") {
     inquiriesQuery = inquiriesQuery.eq("status", activeInquiryStatus);
@@ -278,6 +280,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
   const inquiryTotalPages = Math.max(1, Math.ceil(inquiryTotalCount / inquiryPageSize));
   const selectedInquiryId = inquiryId ?? null;
   const selectedInquiry = inquiries.find((inquiry) => inquiry.id === selectedInquiryId) ?? null;
+  // 첨부 사진은 비공개 버킷이라 고른 문의의 사진만 1시간 서명 주소로 보여 준다.
+  const selectedAttachments = selectedInquiry
+    ? await signInquiryAttachments(parseInquiryAttachments((selectedInquiry as Inquiry & { attachments?: unknown }).attachments))
+    : [];
 
   const metricCards = [
     { label: "전체 메뉴판 수", value: totalMenus.count, error: totalMenus.error },
@@ -508,6 +514,22 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
 
                     <div className="mb-4 rounded-none bg-white p-5">
                       <p className="whitespace-pre-wrap break-keep text-copy font-medium leading-relaxed text-zinc-600">{selectedInquiry.message}</p>
+                      {selectedAttachments.length > 0 ? (
+                        <ul className="mt-4 flex flex-wrap gap-3" aria-label={`첨부 사진 ${selectedAttachments.length}장`}>
+                          {selectedAttachments.map((attachment, index) => (
+                            <li key={attachment.path}>
+                              {attachment.url ? (
+                                <a href={attachment.url} target="_blank" rel="noopener noreferrer" className="block" aria-label={`첨부 사진 ${index + 1} 크게 보기 (새 창)`}>
+                                  {/* eslint-disable-next-line @next/next/no-img-element -- private signed URL, not optimisable */}
+                                  <img src={attachment.url} alt={attachment.name} loading="lazy" className="h-28 w-28 border border-zinc-200 object-cover" />
+                                </a>
+                              ) : (
+                                <span className="text-support font-medium text-zinc-400">사진을 불러오지 못했어요</span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
                     </div>
 
                     <form action={updateInquiryStatusAction} className="mb-4 rounded-none border border-zinc-200 bg-white p-4">

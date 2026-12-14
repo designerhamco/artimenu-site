@@ -495,6 +495,7 @@ export type Database = {
       inquiries: {
         Row: {
           admin_reply: string | null
+          attachments: Json
           category: string
           created_at: string
           id: string
@@ -507,6 +508,7 @@ export type Database = {
         }
         Insert: {
           admin_reply?: string | null
+          attachments?: Json
           category?: string
           created_at?: string
           id?: string
@@ -519,6 +521,7 @@ export type Database = {
         }
         Update: {
           admin_reply?: string | null
+          attachments?: Json
           category?: string
           created_at?: string
           id?: string
