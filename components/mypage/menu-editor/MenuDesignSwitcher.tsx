@@ -90,6 +90,8 @@ function BasicTemplatePicker({ current, choices, currentDesign, pending, disable
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [confirmId, setConfirmId] = useState('');
+  // 2026-12-14: whether this tab's save bar showed unsaved changes when 교체 was pressed.
+  const [unsavedOnOpen, setUnsavedOnOpen] = useState(false);
   const { favorites, toggle, busy, message } = useTemplateFavorites();
   const all = currentDesign ? [currentDesign, ...choices.filter((choice) => choice.id !== current)] : choices;
   const needle = query.trim().toLowerCase();
@@ -148,7 +150,7 @@ function BasicTemplatePicker({ current, choices, currentDesign, pending, disable
                 description={candidate.description}
                 actions={<>
                   <Link href={candidate.previewHref} target="_blank" rel="noopener noreferrer" className={amButtonClass()} aria-label={`${candidate.name} 템플릿 미리보기 (새 창)`}><Eye aria-hidden="true" />미리보기</Link>
-                  {!isCurrent && <button type="button" className={amButtonClass({ variant: 'primary' })} disabled={pending || disabled} onClick={() => setConfirmId(candidate.id)}>교체</button>}
+                  {!isCurrent && <button type="button" className={amButtonClass({ variant: 'primary' })} disabled={pending || disabled} onClick={(event) => { setUnsavedOnOpen(hasUnsavedEditorChanges(event.currentTarget)); setConfirmId(candidate.id); }}>교체</button>}
                 </>}
               />
             );
@@ -180,9 +182,16 @@ function BasicTemplatePicker({ current, choices, currentDesign, pending, disable
           { label: '지금 템플릿', value: currentDesign?.name ?? '-' },
           { label: '바꿀 템플릿', value: confirmTarget.name },
         ]} />}
+        {unsavedOnOpen && <AmNotice tone="warning" role="alert">이 탭에 저장하지 않은 변경이 있어요. 템플릿을 바꾸면 그 변경은 사라질 수 있어요. 남기려면 취소하고 아래에서 먼저 저장해 주세요.</AmNotice>}
         <AmNotice tone="info">메뉴·사진·공개 주소는 그대로예요. 지금 쓰는 색·글꼴은 보관돼서, 이 템플릿으로 다시 돌아오면 그대로 써요. 바꾸기를 누르면 바로 저장돼요.</AmNotice>
       </AmDialog>
       {(errorMessage || message) && <p role="alert" className="am-error">{errorMessage || message}</p>}
     </AmCard>
   );
+}
+
+/** True while the editor save bar of the surrounding form (or page) shows unsaved changes. */
+function hasUnsavedEditorChanges(from: HTMLElement) {
+  const scope: ParentNode = from.closest('form') ?? document;
+  return Boolean(scope.querySelector('.am-savebar[data-state="dirty"], .site-editor-action-bar[data-state="dirty"]'));
 }
