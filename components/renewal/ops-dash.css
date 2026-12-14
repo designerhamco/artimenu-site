@@ -157,3 +157,15 @@ a.am-ops-dk:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; 
   .am-ops-allrow > a { grid-column: 2 / -1; justify-self: start; }
   .am-ops-allrows > li:first-child { border-top: 0; }
 }
+/* 지금 할 일 with nothing to do (2026-12-14 요약 검토): the card stretches to the right column, so the empty box sits in
+   the middle of it instead of leaving a large blank below. */
+@media (min-width: 1024px) {
+  .am.am-ops-shell .am-ops-dash-main > .am-ops-dc:has(> .am-ops-todo-empty) { display: flex; flex-direction: column; }
+  .am.am-ops-shell .am-ops-dash-main > .am-ops-dc > .am-ops-todo-empty { margin-block: auto; }
+}
+/* Phones: a number card's foot line ("조리 전 0 · 조리 중 0 · 서빙 대기 0") wraps to two lines instead of being cut. */
+@media (max-width: 639px) {
+  .am-ops-dk-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; line-height: 1.45; }
+}
+/* The ↗ only means "new window", which phones do not open (AmOpsNewWindowLink). */
+@media (max-width: 639px) { .am.am-ops-shell .am-ops-nw { display: none; } }
