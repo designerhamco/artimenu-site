@@ -43,6 +43,8 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
   const [checkedIds, setCheckedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [trayId, setTrayId] = useState("");
   const [dropCell, setDropCell] = useState("");
+  // While a table is held and dragged, empty cells say "여기로 옮기기" and the one under the pointer is marked (2026-12-14).
+  const [draggingId, setDraggingId] = useState("");
   // + 추가 (2026-12-13): an empty cell pressed with nothing to place opens 새로 등록 for that cell.
   const [addCell, setAddCell] = useState<{ roomId: string; column: number; row: number } | null>(null);
   const [archiveSelection, setArchiveSelection] = useState<string[]>();
@@ -185,11 +187,14 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
       const bounds = boardRef.current!.getBoundingClientRect();
       if (Math.hypot(dx * bounds.width / 100, dy * bounds.height / 100) < 3) return;
       g.moved = true;
+      setDraggingId(g.pointId);
       setSelectedId(g.pointId);
       setCheckedIds(new Set());
     }
     const rect = { ...g.origin, x: g.origin.x + dx, y: g.origin.y + dy };
     changePlacement(g.pointId, rect);
+    const grid = floorRoomGrid(room);
+    if (grid) setDropCell(`${Math.min(grid.columns - 1, Math.floor(pos.x / 100 * grid.columns))}:${Math.min(grid.rows - 1, Math.floor(pos.y / 100 * grid.rows))}`);
   }
   function end(event: PointerEvent<HTMLDivElement>, cancel = false) {
     const g = gesture.current;
@@ -203,6 +208,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
       if (!cell || !swapWith(g.pointId, cell, readableFloorDocument(project(g.before)))) setFeedback({error:true,message:"다른 테이블·키오스크 영역과 겹칠 수 없습니다. 빈 위치로 이동해 주세요."});
     }
     gesture.current = null;
+    setDraggingId(""); setDropCell("");
     if (boardRef.current?.hasPointerCapture(event.pointerId)) boardRef.current.releasePointerCapture(event.pointerId);
   }
   /** Swap pointId with whatever sits in `cell` of this room; false when the cell is empty or swapping is not possible. */
@@ -495,8 +501,8 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
           const key = `${cell.column}:${cell.row}`, rect = floorCellRect(grid, cell.column, cell.row);
           const where = `${cell.row + 1}행 ${cell.column + 1}열`;
           const adding = addHere?.column === cell.column && addHere.row === cell.row;
-          const word = cellTarget ? "여기에 놓기" : "추가";
-          return <button key={key} type="button" className="am-ops-floor-cell" data-drop={dropCell === key || undefined} data-add={adding || undefined} data-mode={cellTarget ? "place" : "add"}
+          const word = draggingId ? "여기로 옮기기" : cellTarget ? "여기에 놓기" : "추가";
+          return <button key={key} type="button" className="am-ops-floor-cell" data-drop={dropCell === key || undefined} data-add={adding || undefined} data-mode={draggingId || cellTarget ? "place" : "add"}
             style={{ left: `${rect.x}%`, top: `${rect.y}%`, width: `${rect.width}%`, height: `${rect.height}%` }}
             disabled={pending || (!cellTarget && !canRegister)} aria-pressed={cellTarget ? undefined : adding}
             aria-label={cellTarget ? `${cellTarget.label}을(를) ${where}에 놓기` : `${where}에 새 테이블·키오스크 추가`}
@@ -507,7 +513,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
             onDragLeave={() => setDropCell(current => current === key ? "" : current)}
             onDrop={event => { event.preventDefault(); setDropCell(""); const id = event.dataTransfer.getData("text/plain"); if (tray.some(point => point.id === id)) placeInCell(id, cell); }}>
             {/* + only for 추가; placing or moving into the cell uses an arrow (2026-12-14, user: "플러스는 추가 같아서"). */}
-            {cellTarget ? <ArrowTurnRightDown aria-hidden="true" /> : <Plus aria-hidden="true" />}<span>{word}</span>
+            {draggingId || cellTarget ? <ArrowTurnRightDown aria-hidden="true" /> : <Plus aria-hidden="true" />}<span>{word}</span>
           </button>;
         }) : null}
         {roomPlacements.map(p => {
