@@ -494,7 +494,7 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am.am-ops-shell .am-ops-preg-field > .am-input { height: 40px; padding: 0 12px; border-radius: 10px; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .am.am-ops-shell .am-ops-preg > .am-btn { width: 100%; height: 40px; }
 .am-ops-pboard { gap: 16px; }
-.am-ops-pcols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; min-height: clamp(320px, calc(100dvh / var(--ops-z, 1) - 260px), 560px); }
+.am-ops-pcols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; min-height: clamp(320px, calc(100dvh / var(--ops-z, 1) - var(--ops-topbar, 60px) - 200px), 560px); }
 /* Number fields in store operations: no browser spin arrows (번호 직접 등록). */
 .am.am-ops-shell input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .am.am-ops-shell input[type="number"]::-webkit-inner-spin-button,
