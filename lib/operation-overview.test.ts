@@ -112,6 +112,7 @@ test("통합 대시보드는 숫자 카드 네 개를 순서대로 보여 주고
     "@/components/renewal/AmOpsDash": { AmOpsDashKpi: card, AmOpsDashCard: stub },
     "@/components/ui/InfoTooltip": { default: stub }, "./OperationFeatureToggle": { default: toggle },
     "@/lib/operation-overview": { operationOverviewReception, summarizeOperationOverviews },
+    "@/components/renewal/AmOpsShell": { AmOpsBrandMark: stub }, "@/lib/operations-dashboard": { isStoreOperationsTemplate },
   }) as typeof import("../components/mypage/AllMenuStatusOverview");
   const data = overview(), tree = overviewModule.default({ overviews: [data] });
   const nodes = elements(tree);

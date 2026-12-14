@@ -4,6 +4,8 @@ import { ArrowRight } from "@/app/components/ui/site-arrow";
 import { AmOpsDashCard, AmOpsDashKpi } from "@/components/renewal/AmOpsDash";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import OperationFeatureToggle from "./OperationFeatureToggle";
+import { AmOpsBrandMark } from "@/components/renewal/AmOpsShell";
+import { isStoreOperationsTemplate } from "@/lib/operations-dashboard";
 import { operationOverviewReception, summarizeOperationOverviews, type OperationSiteOverview } from "@/lib/operation-overview";
 
 const siteName = (overview: OperationSiteOverview) => overview.site.name || "이름 없는 메뉴판";
@@ -69,13 +71,15 @@ export default function AllMenuStatusOverview({ overviews, activity = {}, counts
           const points = overview.status.tableCounts && overview.status.kioskCounts
             ? `테이블 ${overview.status.tableCounts.registered}${overview.status.kioskCounts.registered ? ` · 키오스크 ${overview.status.kioskCounts.registered}` : ""}` : null;
           return <li key={overview.site.menuSiteId} className="am-ops-allrow">
-            <span className="am-ops-allrow-mark" aria-hidden="true">{name.trim().charAt(0) || "메"}</span>
+            <AmOpsBrandMark name={name} colorKey={overview.site.menuSiteId}/>
             <div className="am-ops-allrow-name"><b title={name}>{name}</b>
               <small><i data-on={overview.status.published ? "true" : undefined}/>{overview.status.published ? "공개 중" : "비공개"}{points ? ` · ${points}` : ""}</small></div>
             <div className="am-ops-allrow-count"><span className="am-ops-allrow-rxlabel">처리할 주문</span><Count value={count.orders}/></div>
             <div className="am-ops-allrow-count"><span className="am-ops-allrow-rxlabel">기다리는 호출</span><Count value={count.calls}/></div>
-            <Reception overview={overview} feature="orders"/>
-            <Reception overview={overview} feature="calls"/>
+            {isStoreOperationsTemplate(overview.site.templateKey) ? <>
+              <Reception overview={overview} feature="orders"/>
+              <Reception overview={overview} feature="calls"/>
+            </> : <p className="am-ops-allrow-only">픽업 번호만 받아요</p>}
             <Link href={`/mypage/operations?site=${encodeURIComponent(overview.site.menuSiteId)}`} className="am-btn am-btn-sm" aria-label={`${name} 운영으로 가기`}>이 메뉴판 운영<ArrowRight aria-hidden="true"/></Link>
           </li>;
         })}</ul>
