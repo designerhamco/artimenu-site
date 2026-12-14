@@ -1,4 +1,3 @@
-import { cookies } from "next/headers";
 import SiteBreadcrumb from "@/components/layout/SiteBreadcrumb";
 import { readPreviewDesign, serializePreviewDesign } from "@/lib/menu-preview-design";
 import { getMenuItemImageVisibility } from "@/lib/menu-item-image-visibility";
@@ -3195,8 +3194,6 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
 
   const renewedStepIndex = visibleEditorTabs.findIndex((item) => item.key === activeTab);
   const renewedNextStep = renewedStepIndex >= 0 ? visibleEditorTabs.slice(renewedStepIndex + 1).find((item) => !item.disabledReason) : undefined;
-  // The expanded step rail is remembered by AmRail in the "am_rail_open" cookie.
-  const railOpen = renewedWideTab && (await cookies()).get("am_rail_open")?.value === "1";
   const editorPeople = editorStaffPromise ? [
     { userId: user.id, email: user.email ?? null, imageUrl: getAccountAvatarUrl(user.id, user.user_metadata), owner: true, roleLabel: "사장",
       name: resolveAccountName({ appMetadata: user.app_metadata, userMetadata: user.user_metadata }) },
@@ -3235,7 +3232,6 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
         disabledReason: item.disabledReason,
       }))}
       wide={renewedWideTab}
-      railOpen={railOpen}
       hideHead={activeTab === "menu"}
       next={renewedNextStep ? { label: renewedNextStep.label, href: `/mypage/menus/${menuId}/edit?tab=${renewedNextStep.key}` } : undefined}
     >
