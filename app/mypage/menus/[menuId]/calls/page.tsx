@@ -18,7 +18,7 @@ import { getStoreOperationsContext } from "@/lib/server/store-operations-context
 import CallDashboard from "./CallDashboard";
 
 export const metadata: Metadata = {
-  title: "호출 | 아티메뉴",
+  title: "호출 처리 | 아티메뉴",
   robots: { index: false, follow: false },
 };
 
