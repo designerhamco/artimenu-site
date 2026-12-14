@@ -37,25 +37,22 @@ export default async function CallSettingsPage({ params, searchParams }: { param
       {data ? <OrderSettingsForm menuId={menuId} section="calls" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} receivingReady={site.receivingReady?.calls} />
         : <AmNotice tone="info">호출 사용 여부는 사장님이 변경할 수 있습니다. {canManageCallItems ? "호출 항목은 아래에서 바꿀 수 있습니다." : canManageDevices ? "기기 연결은 ‘테이블·키오스크 관리’에서 관리하세요." : ""}</AmNotice>}
       {/* 테이블마다 호출 받기는 테이블·키오스크 한 곳에서 (2026-12-13, user: "테이블 키오스크에 있으니까 설정에 굳이"). */}
-      {canManageDevices ? <AmOpsCard title="테이블마다 호출 받기">
-        <AmOpsSettingRow label="태블릿 · 모바일 호출 받기와 공용 태블릿 연결" description="테이블 배치에서 고른 테이블의 오른쪽 칸에서 정해요.">
-          <Link className="am-btn" href={`/mypage/menus/${menuId}/tables`}>테이블 배치로 가기</Link>
+      {canManageDevices ? <AmOpsCard title="테이블별 설정">
+        <AmOpsSettingRow label="테이블마다 켜고 끄기" description="손님 휴대폰(QR)과 공용 태블릿 호출은 테이블 배치에서 테이블을 눌러 정해요.">
+          <Link className="am-btn" href={`/mypage/menus/${menuId}/tables`}>테이블 배치로</Link>
         </AmOpsSettingRow>
       </AmOpsCard> : null}
       <div id="call-items" className="am-ops-anchor">{canManageCallItems ? <CallItemManager key={JSON.stringify(items)} menuSiteId={menuId} items={items} service={getDiningTemplateTier(site.templateKey) === "multi" ? "dining" : "basic"} /> : null}</div>
       {/* 알림 · 소리는 주문 설정 › 알림 · 소리 한 곳에서 (2026-12-13, user: "화면이 중복인거같지 않아?" → 추천대로).
           그 탭을 열 수 없는 사람(주문 없이 호출만)에게만 여기서 판을 보여 줘요. */}
-      {orderSettingsLinks(site).length ? <AmOpsCard title="알림 · 소리">
-        <AmOpsSettingRow label="호출 소리 · 다른 창을 볼 때 알림" description="주문 · 호출 · 대기번호 소리를 알림 · 소리 한 곳에서 정해요.">
-          <Link className="am-btn" href={`/mypage/menus/${menuId}/orders/settings?tab=notifications`}>알림 · 소리로 가기</Link>
-        </AmOpsSettingRow>
-      </AmOpsCard>
+      {/* 알림 · 소리 is set in 주문 설정 › 알림 · 소리 (also in the settings list on the left); no link card here (2026-12-14, user: "여기에 꼭 있어야하는가"). */}
+      {orderSettingsLinks(site).length ? null
         : data || site.operationAccess.calls ? <OperationalSoundSettings menuSiteId={menuId} kinds={["calls", ...(site.operationAccess.pickup ? ["pickup" as const] : [])]} saveMode={data ? "inline" : "bar"} /> : null}
       </div>
       <AmOpsSummary rows={[
-        ...(data ? [["전체 호출", data.settings.callEnabled ? "켜짐" : "꺼짐"] as [string, string]] : []),
+        ...(data ? [["호출 받기", data.settings.callEnabled ? "켜짐" : "꺼짐"] as [string, string]] : []),
         ...(canManageCallItems ? [["호출 항목", `${items.filter(item => item.active).length}개 사용`] as [string, string]] : []),
-        ["알림 · 소리", "기기마다 따로 정해요"],
+        ...(orderSettingsLinks(site).length ? [] : [["알림 · 소리", "기기마다 따로 정해요"] as [string, string]]),
       ]} />
       </div>
       </AmOpsSettingsLayout>

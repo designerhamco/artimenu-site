@@ -96,7 +96,7 @@ export default function OrderSettingsForm({
   const blockedLink = blocked?.link === "publish" ? { href: `/mypage/menus/${menuId}/edit?tab=publish`, label: "공개 설정으로 가기" }
     : blocked?.link === "tables" ? { href: `/mypage/menus/${menuId}/tables`, label: "테이블 배치로 가기" } : null;
   const summary = section === "orders" ? <AmOpsSummary rows={[
-    ["주문", canTurnOn && settings.orderEnabled ? "켜짐" : "꺼짐"],
+    ["주문 받기", canTurnOn && settings.orderEnabled ? "켜짐" : "꺼짐"],
     ["결제 방식", label(CHECKOUT_OPTIONS, savedCheckout)],
     ["휴대폰 번호", label(PHONE_OPTIONS, savedPhone)],
     ["태블릿 번호", label(PHONE_OPTIONS, savedTerminalPhone)],
@@ -111,9 +111,9 @@ export default function OrderSettingsForm({
       <div className="am-ops-settings-cards">
         {state.status === "error" ? <AmNotice tone="error" role="alert">{state.message}</AmNotice> : null}
         {state.status === "success" ? <AmNotice tone="success" role="status">{state.message}</AmNotice> : null}
-        <AmOpsCard title={`전체 ${featureLabel}`} flush>
-          <AmOpsSettingRow htmlFor={`${ids}-feature`} label={`전체 ${featureLabel} 사용`}
-            description={section === "orders" ? "모든 테이블·키오스크의 주문을 함께 켜거나 꺼요. 기기별 허용은 테이블·키오스크에서 따로 켜요." : "모든 테이블·키오스크의 호출을 함께 켜거나 꺼요. 기기별 허용은 아래에서 따로 켜요."}>
+        <AmOpsCard title={`${featureLabel} 받기`} flush>
+          <AmOpsSettingRow htmlFor={`${ids}-feature`} label="매장 전체"
+            description={section === "orders" ? "위쪽 막대의 '주문 받기'와 같은 스위치예요. 끄면 모든 테이블에서 주문이 멈춰요." : "위쪽 막대의 '호출 받기'와 같은 스위치예요. 끄면 모든 테이블에서 호출이 멈춰요."}>
             <SettingSwitch id={`${ids}-feature`} name={featureKey} checked={canTurnOn && featureEnabled} onCheckedChange={setFeatureEnabled}
               disabled={pending || !canTurnOn || (!runtime[section] && !featureEnabled)} describedBy={blocked ? blockedId : undefined} />
           </AmOpsSettingRow>

@@ -14,17 +14,20 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/app/components/ui/table";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
+import { ChevronLeft, ChevronRight } from "@/app/components/ui/site-arrow";
 import { formatKoreanDateTime, formatKoreanShortDateTime } from "@/lib/korean-date-time";
 import { ALIMTALK_TOPUP_AMOUNTS, ALIMTALK_ENTRY_LABELS, ALIMTALK_REFUND_LABELS, type AlimtalkWalletAction, type AlimtalkWalletInput, type AlimtalkWalletView } from "@/lib/alimtalk-wallet";
 import { ALIMTALK_BILLING_TERMS_VERSION, ALIMTALK_BILLING_TERMS, ALIMTALK_BILLING_TERMS_TITLE } from "@/lib/alimtalk-billing-policy";
 
 const won = (amount: number) => `${amount.toLocaleString("ko-KR")}원`;
-export default function AlimtalkWalletSettings({ initial, action, menuId,allowCheckout=true, appearance }: { initial: AlimtalkWalletView; action?: AlimtalkWalletAction; menuId: string;allowCheckout?:boolean; /** 마이페이지 구독/결제 (2026-12-04 renewal). Same state and actions, renewal markup. */ appearance?: "renewal" }) {
+export default function AlimtalkWalletSettings({ initial, action, menuId,allowCheckout=true, appearance, foldHistory = false }: { initial: AlimtalkWalletView; action?: AlimtalkWalletAction; menuId: string;allowCheckout?:boolean; /** 마이페이지 구독/결제 (2026-12-04 renewal). Same state and actions, renewal markup. */ appearance?: "renewal"; /** Store-operations settings: 충전·이용 내역 starts folded (2026-12-14). */ foldHistory?: boolean }) {
   const [wallet, setWallet] = useState(initial), [busy, start] = useTransition();
   const [amount, setAmount] = useState<number>(10000), [error, setError] = useState<string>();
   const [notice, setNotice] = useState<{ text: string; event: number }>();
   const [checkoutOpen,setCheckoutOpen] = useState(false), [agreed,setAgreed] = useState(false), [guideOpen,setGuideOpen] = useState(false);
   const [refundQuote,setRefundQuote] = useState<{id:string;amount:number}>();
+  // 충전·이용 내역 10건씩 (2026-12-14, user: "길어지면 페이지네이션").
+  const [historyPage, setHistoryPage] = useState(1);
   const activeRefund = wallet.refunds?.find(row=>["requested","processing","review"].includes(row.state));
   const returnedPayment = useRef(false), pendingCheckout = useRef(false);
   const stepUp = useStepUp();
@@ -133,11 +136,13 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
         </div>}
       </section>}
 
-      <section className="am-card" data-flush="" aria-label="알림톡 충전 및 이용 내역">
-        <div className="am-row-between am-card-bar"><AmSectionTitle>충전·이용 내역</AmSectionTitle><span className="am-count">모든 메뉴판 함께 · 최근 50건</span></div>
+      {(() => {
+        const perPage = 10, pages = Math.max(1, Math.ceil(wallet.entries.length / perPage)), page = Math.min(historyPage, pages);
+        const pageEntries = wallet.entries.slice((page - 1) * perPage, page * perPage);
+        const list = <>
         {wallet.entries.length === 0 ? <div className="am-blank"><b>충전·이용 내역이 없습니다</b></div> : <div className="am-rows" style={{ "--am-rows-columns": "210px minmax(0, 1.4fr) 110px 130px 130px" } as CSSProperties}>
           <div className="am-rows-head" aria-hidden="true"><span>일시</span><span>매장 · 주문</span><span>구분</span><span data-align="end">금액</span><span data-align="end">사용 가능 잔액</span></div>
-          {wallet.entries.map(entry => <div key={entry.id} className="am-rows-item">
+          {pageEntries.map(entry => <div key={entry.id} className="am-rows-item">
             <span className="am-date" data-cell="wide">{formatKoreanShortDateTime(entry.createdAt)}</span>
             <span data-cell="wide">{entry.menuName}{entry.orderNumber !== null ? ` · #${entry.orderNumber}` : ""}</span>
             <span>{ALIMTALK_ENTRY_LABELS[entry.kind]}</span>
@@ -145,7 +150,21 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
             <span className="am-num" data-align="end" data-cell="wide" data-label="사용 가능 잔액">{won(entry.balance - entry.reserved)}</span>
           </div>)}
         </div>}
-      </section>
+        {pages > 1 ? <nav className="am-pager" aria-label="충전·이용 내역 페이지">
+          <button type="button" className={amButtonClass({ size: "icon" })} disabled={page <= 1} aria-label="이전 페이지" onClick={() => setHistoryPage(page - 1)}><ChevronLeft aria-hidden="true" /></button>
+          <span className="am-num">{page} / {pages}</span>
+          <button type="button" className={amButtonClass({ size: "icon" })} disabled={page >= pages} aria-label="다음 페이지" onClick={() => setHistoryPage(page + 1)}><ChevronRight aria-hidden="true" /></button>
+        </nav> : null}
+        </>;
+        const count = <span className="am-count">모든 메뉴판 함께 · 최근 50건</span>;
+        return foldHistory ? <details className="am-ops-fold" aria-label="알림톡 충전 및 이용 내역">
+          <summary><b>충전·이용 내역</b>{count}</summary>
+          <div className="am-card" data-flush="">{list}</div>
+        </details> : <section className="am-card" data-flush="" aria-label="알림톡 충전 및 이용 내역">
+          <div className="am-row-between am-card-bar"><AmSectionTitle>충전·이용 내역</AmSectionTitle>{count}</div>
+          {list}
+        </section>;
+      })()}
 
       <AmDialog open={checkoutOpen} onOpenChange={setCheckoutOpen} busy={busy} title="알림톡 충전" subtitle="이 계정의 모든 메뉴판에서 함께 사용하는 잔액입니다."
         footer={<><button type="button" className={amButtonClass()} disabled={busy} onClick={()=>setCheckoutOpen(false)}>취소</button>

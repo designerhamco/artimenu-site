@@ -366,6 +366,11 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 @media (max-width: 639px) { .am.am-ops-shell .am-savebar { bottom: 12px; } .am.am-ops-shell .am-savebar .am-savebar-inner { padding: 10px 10px 10px 14px; } }
 /* Nothing to save: the band stays out of the way (it comes back with the first change). */
 .am.am-ops-shell .am-savebar[data-state="saved"] { display: none; }
+/* From 1280px the save band sits at the bottom right, under the 지금 적용 중 column, instead of the centre
+   (2026-12-14, user: "검정색 띠 위치를 그냥 오른쪽으로"). Phones and narrow screens keep the centred band. */
+@media (min-width: 1280px) {
+  .am.am-ops-shell .am-savebar { left: auto; right: var(--ds-sp-6); width: min(480px, calc(100% - 48px)); transform: none; }
+}
 .am-ops-main:has(.am-savebar[data-state="saved"]) { padding-bottom: 20px; }
 /* Box segments inside settings read as the same chips. */
 .am.am-ops-shell .am-ops-setmain .am-segment { display: flex; flex-wrap: wrap; gap: 6px; border: 0; background: none; }

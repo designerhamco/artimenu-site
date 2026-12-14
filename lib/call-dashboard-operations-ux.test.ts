@@ -18,7 +18,9 @@ test("호출 운영 화면은 설정과 내역을 분리하고 실무 필터를 
   assert.match(navigation, /호출 설정/);
   assert.match(settings, /<CallItemManager/);
   // 알림 · 소리 lives in one place; 호출 설정 links to it unless the person cannot open order settings.
-  assert.match(settings, /orderSettingsLinks\(site\)\.length \? <AmOpsCard title="알림 · 소리">[\s\S]*orders\/settings\?tab=notifications/);
+  // 2026-12-14: no 알림 · 소리 link card; only people without order settings get the sound panel here.
+  assert.match(settings, /orderSettingsLinks\(site\)\.length \? null[\s\S]*<OperationalSoundSettings/);
+  assert.doesNotMatch(settings, /<AmOpsCard title="알림 · 소리">/);
   assert.doesNotMatch(source, /<CallItemManager/);
   assert.match(source, /테이블·요청·처리자 검색/);
   assert.match(source, /미처리만/);
