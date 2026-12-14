@@ -19,11 +19,15 @@ import AlimtalkBalanceNotice from "@/components/mypage/AlimtalkBalanceNotice";
 import { loadOrderAlimtalkStatus, loadTodayAlimtalkLog } from "@/lib/server/order-alimtalk-auto-service";
 import OrderAlimtalkSentLog from "@/components/mypage/OrderAlimtalkSentLog";
 import { updateOrderAlimtalkAutoSettings } from "./alimtalk-auto-actions";
+import OrderPrepaySettings from "@/components/mypage/OrderPrepaySettings";
+import { loadOrderPrepayProvider } from "@/lib/server/order-prepay-provider-service";
+import { prepayStage } from "@/lib/order-prepay-provider";
+import { disconnectPrepayAction, savePrepayKeysAction, startPrepayTestAction } from "./prepay-actions";
 
 export const metadata: Metadata = { title: "주문 설정 | 아티메뉴", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-export default async function OrderSettingsPage({ params, searchParams }: { params: Promise<{ menuId: string }>; searchParams?: Promise<{ tab?: string | string[] }> }) {
+export default async function OrderSettingsPage({ params, searchParams }: { params: Promise<{ menuId: string }>; searchParams?: Promise<{ tab?: string | string[]; test?: string | string[] }> }) {
   const { menuId } = await params;
   const query = await searchParams;
   // Keep bookmarks working; the destination enforces table.manage as before.
@@ -35,6 +39,11 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
   // 알림 · 소리 (이 기기) holds the order and call sounds together (renewal C 15-3).
   const alertKinds = [...(data || site.operationAccess.orders ? ["orders" as const] : []), ...(site.operationAccess.calls ? ["calls" as const] : []), ...(site.operationAccess.pickup ? ["pickup" as const] : [])];
   const alimtalk = await loadOrderAlimtalkStatus(menuId).catch(() => null);
+  // 온라인 결제 (선결제 연결): 사장님만 본다. 마이그레이션 전에는 '준비 중'으로 보인다.
+  const prepay = site.isOwner ? await loadOrderPrepayProvider(menuId).catch(() => ({ available: false as const, reason: "load-failed" as const })) : null;
+  const prepayMeta = !prepay ? undefined : !prepay.available ? (prepay.reason === "not-ready" ? "준비 중" : undefined)
+    : { none: "연결 전", test: "테스트 중", live: "사용 중" }[prepayStage(prepay)];
+  const testResult = Array.isArray(query?.test) ? query.test[0] : query?.test;
   const sentLog = alimtalk?.connected ? await loadTodayAlimtalkLog(menuId) : null;
   const [channel, wallet] = site.isOwner
     ? await Promise.all([
@@ -49,7 +58,10 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
       }, null];
   return <StoreOperationsShell sites={operations.sites} selectedSite={site} activeSection="order-settings" titleMeta="주문 · 호출 · 알림을 한곳에서">
     <div className="am-ops-page">
-      <OrderSettingsCategories initialCategory={tab === "ready" || tab === "notifications" || tab === "print" ? tab : "payment"} callLinks={callSettingsLinks(site)} payment={<>
+      <OrderSettingsCategories initialCategory={tab === "ready" || tab === "notifications" || tab === "print" || tab === "online" ? tab : "payment"}
+        online={prepay ? <OrderPrepaySettings key={`prepay-${menuId}`} menuId={menuId} initial={prepay} testResult={tab === "online" ? testResult : undefined}
+          actions={{ save: savePrepayKeysAction.bind(null, menuId), disconnect: disconnectPrepayAction.bind(null, menuId), startTest: startPrepayTestAction.bind(null, menuId) }} /> : undefined}
+        onlineMeta={prepayMeta} callLinks={callSettingsLinks(site)} payment={<>
       {data ? <OrderSettingsForm menuId={menuId} section="orders" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} receivingReady={site.receivingReady?.orders} /> : <AmNotice tone="info">주문 사용 설정은 사장님이 변경할 수 있습니다. {canManageDevices ? "기기 연결은 ‘테이블·키오스크 관리’에서 관리하세요." : "이 브라우저의 주문 알림음은 ‘알림 · 소리’에서 설정할 수 있습니다."}</AmNotice>}
       </>} notifications={alertKinds.length ? <OperationalSoundSettings menuSiteId={menuId} kinds={alertKinds} acceptReminder={data ? { autoAccept: data.settings.autoAccept !== false, minutes: Number(data.settings.acceptReminderMinutes ?? 0), href: `/mypage/menus/${menuId}/orders/settings` } : undefined} /> : null} print={<ReceiptPrintSettings menuSiteName={site.name} />} ready={<div className="am-ops-page am-ops-readygrid">
         <AlimtalkBalanceNotice status={alimtalk} menuId={menuId} canCharge={site.isOwner} onSettings />
