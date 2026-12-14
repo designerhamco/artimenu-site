@@ -1,0 +1,151 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import ts from "typescript";
+import { prepayMethodLabel, prepayOrderFailure, prepayOrderName, prepayWindowFailure, type PrepayOutcome } from "./order-prepay-checkout";
+import { checkPrepayResult, shouldAutoCancel } from "./order-prepay-verification";
+import { TossApiError } from "./order-pg-toss";
+
+test("결제창 이름은 첫 메뉴 + 외 n개", () => {
+  assert.equal(prepayOrderName("아이스 아메리카노", 3), "아이스 아메리카노 외 2개");
+  assert.equal(prepayOrderName("크루아상", 1), "크루아상");
+  assert.equal(prepayOrderName(null, 1), "주문");
+});
+
+test("주문을 쓰지 못한 이유를 손님 문구로 바꾼다", () => {
+  assert.equal(prepayOrderFailure("ORDER_PRICE_CHANGED").code, "PRICE_CHANGED");
+  assert.equal(prepayOrderFailure("Menu item is not orderable").code, "ITEM_UNAVAILABLE");
+  assert.equal(prepayOrderFailure("ORDER_ACCESS_EXPIRED").code, "ORDER_ACCESS_EXPIRED");
+  assert.equal(prepayOrderFailure("POINT_RECEPTION_UNAVAILABLE").code, "ORDER_CLOSED");
+  assert.equal(prepayOrderFailure("something else").code, "ORDER_FAILED");
+});
+
+test("창을 닫으면 '결제를 취소했어요', 그 밖은 토스 문구", () => {
+  assert.equal(prepayWindowFailure("PAY_PROCESS_CANCELED", "사용자가 결제를 취소하였습니다").code, "CANCELED");
+  assert.equal(prepayWindowFailure("REJECT_CARD_COMPANY", "한도 초과").text, "한도 초과");
+  assert.equal(prepayWindowFailure(null, null).code, "FAILED");
+});
+
+test("결제 수단: 간편결제 이름 > 카드", () => {
+  assert.equal(prepayMethodLabel({ method: "간편결제", easyPay: { provider: "토스페이" } }), "토스페이");
+  assert.equal(prepayMethodLabel({ method: "카드", easyPay: null }), "카드");
+});
+
+test("금액이 다르면 자동 취소, 아직 결제 중이면 기다린다", () => {
+  const attempt = { providerOrderId: "AM-1", amount: 18500, currency: "KRW" as const };
+  assert.equal(shouldAutoCancel(checkPrepayResult(attempt, { orderId: "AM-1", totalAmount: 1000, currency: "KRW", status: "DONE" })), true);
+  assert.equal(shouldAutoCancel(checkPrepayResult(attempt, { orderId: "AM-1", totalAmount: 18500, currency: "KRW", status: "IN_PROGRESS" })), false);
+});
+
+// confirmPrepayCheckout을 가짜 DB · 가짜 토스로 실제 코드 그대로 돌린다 (네트워크 · DB 없음).
+type Row = Record<string, unknown>;
+function fakeDb(attempt: Row | null, finalize: { data?: unknown; error?: { message: string } | null }) {
+  const writes: { table: string; op: string; values: Row; filters: Row }[] = [];
+  const rpcs: string[] = [];
+  const from = (table: string) => {
+    const filters: Row = {};
+    let op = "select", values: Row = {};
+    const builder = {
+      select: () => builder,
+      insert: (v: Row) => { op = "insert"; values = v; writes.push({ table, op, values, filters }); return builder; },
+      update: (v: Row) => { op = "update"; values = v; writes.push({ table, op, values, filters }); return builder; },
+      eq: (key: string, value: unknown) => { filters[key] = value; return builder; },
+      maybeSingle: async () => {
+        if (op === "insert") return { data: { id: `${table}-new` }, error: null };
+        if (table === "menu_order_payment_attempts") return { data: attempt, error: null };
+        if (table === "menu_payment_providers") return { data: { secret_ciphertext: "x" }, error: null };
+        if (table === "menu_customer_orders") return { data: { order_number: 23, total_amount: 18500 }, error: null };
+        return { data: null, error: null };
+      },
+      then: (resolve: (value: { error: null }) => void) => resolve({ error: null }),
+    };
+    return builder;
+  };
+  return { writes, rpcs, client: { from, rpc: async (name: string) => { rpcs.push(name); return { data: finalize.data ?? null, error: finalize.error ?? null }; } } };
+}
+function service(db: ReturnType<typeof fakeDb>) {
+  const source = readFileSync(new URL("./server/order-prepay-checkout-service.ts", import.meta.url), "utf8");
+  const output = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const mod = { exports: {} as Record<string, unknown> };
+  const deps: Record<string, unknown> = {
+    "server-only": {}, "@/lib/dining-product-tiers": {}, "@/lib/menu-order-settings": {}, "@/lib/order-session-policy": {},
+    "@/lib/order-prepay-verification": { checkPrepayResult, shouldAutoCancel },
+    "@/lib/order-prepay-checkout": { prepayMethodLabel, prepayOrderFailure, prepayOrderName, prepayWindowFailure },
+    "@/lib/order-pg-toss": { TossApiError, createTossClient: () => { throw new Error("real toss"); }, createTossOrderId: () => "AM-new" },
+    "@/lib/postpay-order-runtime": {}, "@/lib/service-tiers": {}, "@/lib/server/menu-site-access-service": {},
+    "@/lib/supabase/admin": { createAdminClient: () => db.client }, "./order-pg-secret-store": { openOrderPgSecret: () => "test_sk_x" },
+  };
+  new Function("require", "module", "exports", output)((name: string) => { if (!(name in deps)) throw new Error(`unmocked ${name}`); return deps[name]; }, mod, mod.exports);
+  return mod.exports as { confirmPrepayCheckout: (input: Row, deps?: Row) => Promise<PrepayOutcome> };
+}
+const ATTEMPT = { id: "att-1", menu_site_id: "m1", provider_config_id: "p1", provider_order_id: "AM-1", amount: 18500, status: "ready", order_id: null };
+const PAID = { paymentKey: "pk", orderId: "AM-1", status: "DONE", totalAmount: 18500, currency: "KRW", method: "카드", easyPay: null };
+function toss(overrides: Row = {}) {
+  const calls: string[] = [];
+  return { calls, toss: {
+    confirm: async () => { calls.push("confirm"); return PAID; }, cancel: async () => { calls.push("cancel"); return { ...PAID, status: "CANCELED", cancels: [{ transactionKey: "tx1" }] }; },
+    get: async () => PAID, getByOrderId: async () => { calls.push("lookup"); return PAID; }, ...overrides,
+  } };
+}
+
+test("승인 → 주문 쓰기 → 결제 완료", async () => {
+  const db = fakeDb(ATTEMPT, { data: [{ order_id: "o1", order_number: 23, total_amount: 18500, is_duplicate: false }] });
+  const t = toss();
+  const out = await service(db).confirmPrepayCheckout({ menuSiteId: "m1", orderId: "AM-1", paymentKey: "pk", amount: 18500 }, { toss: t.toss });
+  assert.deepEqual(out, { outcome: "paid", orderNumber: 23, totalAmount: 18500, method: "카드" });
+  assert.deepEqual(t.calls, ["confirm"]); assert.deepEqual(db.rpcs, ["finalize_prepay_order"]);
+});
+
+test("돌아온 금액이 다르면 승인하지 않는다 (돈이 나가지 않음)", async () => {
+  const db = fakeDb(ATTEMPT, {});
+  const t = toss();
+  const out = await service(db).confirmPrepayCheckout({ menuSiteId: "m1", orderId: "AM-1", paymentKey: "pk", amount: 100 }, { toss: t.toss });
+  assert.equal(out.outcome, "failed"); assert.deepEqual(t.calls, []);
+  assert.equal(db.writes.find(w => w.op === "update")?.values.status, "failed");
+});
+
+test("결제됐지만 주문을 못 쓰면 바로 전액 취소", async () => {
+  const db = fakeDb(ATTEMPT, { error: { message: "Menu item is not orderable" } });
+  const t = toss();
+  const out = await service(db).confirmPrepayCheckout({ menuSiteId: "m1", orderId: "AM-1", paymentKey: "pk", amount: 18500 }, { toss: t.toss });
+  assert.equal(out.outcome, "cancelled"); assert.equal(out.outcome === "cancelled" && out.code, "ITEM_UNAVAILABLE");
+  assert.deepEqual(t.calls, ["confirm", "cancel"]);
+  assert.ok(db.writes.some(w => w.table === "menu_order_payment_cancellations" && w.op === "insert" && w.values.idempotency_key === "prepay-auto-cancel-att-1"));
+  assert.ok(db.writes.some(w => w.table === "menu_order_payment_cancellations" && w.values.status === "succeeded"));
+});
+
+test("취소까지 실패하면 확인 필요로 남긴다", async () => {
+  const db = fakeDb(ATTEMPT, { error: { message: "ORDER_PRICE_CHANGED" } });
+  const t = toss({ cancel: async () => { throw new TossApiError(500, "FAILED_INTERNAL_SYSTEM_PROCESSING", "오류"); } });
+  const out = await service(db).confirmPrepayCheckout({ menuSiteId: "m1", orderId: "AM-1", paymentKey: "pk", amount: 18500 }, { toss: t.toss });
+  assert.equal(out.outcome, "pending");
+  assert.ok(db.writes.some(w => w.table === "menu_order_payment_attempts" && w.values.status === "needs_review"));
+});
+
+test("카드 거절은 실패로 닫고, 시간 초과는 열어 둔다", async () => {
+  const rejected = fakeDb(ATTEMPT, {});
+  const out = await service(rejected).confirmPrepayCheckout({ menuSiteId: "m1", orderId: "AM-1", paymentKey: "pk", amount: 18500 },
+    { toss: toss({ confirm: async () => { throw new TossApiError(400, "REJECT_CARD_COMPANY", "한도 초과"); } }).toss });
+  assert.deepEqual(out, { outcome: "failed", code: "REJECT_CARD_COMPANY", message: "한도 초과" });
+  const slow = fakeDb(ATTEMPT, {});
+  const later = await service(slow).confirmPrepayCheckout({ menuSiteId: "m1", orderId: "AM-1", paymentKey: "pk", amount: 18500 },
+    { toss: toss({ confirm: async () => { throw new Error("timeout"); } }).toss });
+  assert.equal(later.outcome, "pending"); assert.equal(slow.writes.length, 0);
+});
+
+test("이미 결제 완료된 시도는 다시 승인하지 않는다", async () => {
+  const db = fakeDb({ ...ATTEMPT, status: "paid", order_id: "o1" }, {});
+  const t = toss();
+  const out = await service(db).confirmPrepayCheckout({ menuSiteId: "m1", orderId: "AM-1", paymentKey: "pk", amount: 18500 }, { toss: t.toss });
+  assert.equal(out.outcome, "paid"); assert.deepEqual(t.calls, []);
+});
+
+test("켜는 조건: ORDER_PREPAY_ENABLED · 손님 휴대폰만 · 선결제 고른 매장 · 운영은 실제 키만", () => {
+  const source = readFileSync(new URL("./server/order-prepay-checkout-service.ts", import.meta.url), "utf8");
+  assert.match(source, /process\.env\.ORDER_PREPAY_ENABLED/);
+  assert.match(source, /\(tableSession\.channel \?\? "customer"\) !== "customer"/);
+  assert.match(source, /settings\.customerCheckout !== "prepay" && settings\.customerCheckout !== "both"/);
+  assert.match(source, /process\.env\.VERCEL_ENV !== "production"/);
+  const webhook = readFileSync(new URL("./server/order-prepay-webhook-service.ts", import.meta.url), "utf8");
+  assert.match(webhook, /reconcilePrepayAttempt/);
+});
