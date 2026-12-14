@@ -8,7 +8,9 @@ import AmDialog from "./AmDialog";
 export type AmOpsFavoriteOption = { key: string; label: string; href: string; icon: ReactNode; newWindow?: boolean };
 
 export const OPS_FAVORITES_LIMIT = 4;
-export const OPS_FAVORITES_DEFAULT = ["soldout", "edit", "kitchen", "qr"] as const;
+// 주방 화면 left the defaults: it is already in the top menu and the 요약 head (2026-12-14 요약 검토). 매출 takes its place,
+// and 주방 화면 stays as a fallback for people who cannot see 매출. Choices someone already saved are kept as they are.
+export const OPS_FAVORITES_DEFAULT = ["soldout", "edit", "sales", "qr", "kitchen"] as const;
 const STORAGE_KEY = "artimenu:ops-favorites";
 const EVENT = "artimenu:ops-favorites";
 
@@ -34,7 +36,8 @@ const snapshot = () => window.localStorage.getItem(STORAGE_KEY) ?? "";
 export default function AmOpsFavorites({ options }: { options: AmOpsFavoriteOption[] }) {
   const stored = useSyncExternalStore(subscribe, snapshot, () => "");
   const saved = stored ? read() : null;
-  const keys = (saved ?? [...OPS_FAVORITES_DEFAULT]).filter(key => options.some(option => option.key === key));
+  const keys = saved ? saved.filter(key => options.some(option => option.key === key))
+    : OPS_FAVORITES_DEFAULT.filter(key => options.some(option => option.key === key)).slice(0, OPS_FAVORITES_LIMIT);
   const shown = keys.map(key => options.find(option => option.key === key)!);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<string[]>(keys);
@@ -53,7 +56,7 @@ export default function AmOpsFavorites({ options }: { options: AmOpsFavoriteOpti
 
   return <section className="am-ops-fav" aria-labelledby="am-ops-fav-title">
     <div className="am-ops-fav-head">
-      <h2 id="am-ops-fav-title">자주 찾는 메뉴</h2><small>이 브라우저에 저장</small>
+      <h2 id="am-ops-fav-title">자주 찾는 메뉴</h2>
       <button type="button" className="am-btn am-btn-sm" onClick={() => { setDraft(keys); setOpen(true); }}>편집</button>
     </div>
     {shown.length ? <ul className="am-ops-fav-grid">
@@ -81,7 +84,7 @@ export default function AmOpsFavorites({ options }: { options: AmOpsFavoriteOpti
           </label>;
         })}
       </div>
-      <p className="am-ops-fav-note">고른 순서대로 놓여요. {OPS_FAVORITES_LIMIT}개를 다 고르면 하나를 빼야 다른 걸 고를 수 있어요.</p>
+      <p className="am-ops-fav-note">이 브라우저에만 저장돼요. 고른 순서대로 놓여요. {OPS_FAVORITES_LIMIT}개를 다 고르면 하나를 빼야 다른 걸 고를 수 있어요.</p>
     </AmDialog>
   </section>;
 }

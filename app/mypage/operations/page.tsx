@@ -1,4 +1,5 @@
 import {SectionHeader} from "@/app/components/ui/section-header";
+import AmOpsNewWindowLink from "@/components/renewal/AmOpsNewWindowLink";
 import { loadOrderAlimtalkStatus } from "@/lib/server/order-alimtalk-auto-service";
 import { alimtalkBalanceMessage } from "@/components/mypage/AlimtalkBalanceNotice";
 import type { Metadata } from "next";
@@ -282,8 +283,8 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
 
   const today = salesData?.summary.today;
   const titleTools = <>
-    {access.orders ? <Link href={`${menuBase}/kitchen`} target="_blank" rel="noopener" className="am-btn am-btn-sm"><ChefHat aria-hidden="true" />주방 화면<ArrowUpRight aria-hidden="true" /><span className="sr-only"> (새 창)</span></Link> : null}
-    {access.pickup ? <Link href={`/pickup/${encodeURIComponent(selectedSite.slug)}`} target="_blank" rel="noopener" className="am-btn am-btn-sm"><Monitor aria-hidden="true" />고객 대기판<ArrowUpRight aria-hidden="true" /><span className="sr-only"> (새 창)</span></Link> : null}
+    {access.orders ? <AmOpsNewWindowLink href={`${menuBase}/kitchen`} className="am-btn am-btn-sm"><ChefHat aria-hidden="true" />주방 화면<ArrowUpRight className="am-ops-nw" aria-hidden="true" /></AmOpsNewWindowLink> : null}
+    {access.pickup ? <AmOpsNewWindowLink href={`/pickup/${encodeURIComponent(selectedSite.slug)}`} className="am-btn am-btn-sm"><Monitor aria-hidden="true" />고객 대기판<ArrowUpRight className="am-ops-nw" aria-hidden="true" /></AmOpsNewWindowLink> : null}
   </>;
 
   return (
@@ -310,7 +311,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
               href={`${menuBase}/sales`} />
             <AmOpsDashKpi label="오늘 들어온 주문" off={!today}
               value={today ? today.orderCount.toLocaleString("ko-KR") : "—"} unit={today ? "건" : undefined}
-              sub={today ? `결제 완료 ${today.paidOrderCount.toLocaleString("ko-KR")}건` : "매출 정보를 불러오지 못했어요"}
+              sub={today ? today.paidOrderCount ? `결제 1건 평균 ${Math.round(today.collectedAmount / today.paidOrderCount).toLocaleString("ko-KR")}원` : "결제가 생기면 평균 금액이 보여요" : "매출 정보를 불러오지 못했어요"}
               href={`${menuBase}/sales`} />
           </> : <>
             <AmOpsDashKpi label="운영 테이블" off={!tableData}
@@ -330,7 +331,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
 
         {showTodo || access.orders || access.calls ? <div className="am-ops-dash-main">
           {showTodo ? <AmOpsDashCard title="지금 할 일" count={todos.length}>
-            <AmOpsTodoList items={todos} empty="다 처리했어요. 새 일이 생기면 여기에 떠요." />
+            <AmOpsTodoList items={todos} empty="다 처리했어요 · 새 일이 생기면 여기에 떠요" />
           </AmOpsDashCard> : null}
           <div className="am-ops-dash-side">
             {access.orders ? <AmOpsDashCard title="최근 주문" tools={<Link href={`${menuBase}/orders`} className="am-ops-link">현재 주문 전체</Link>}>
@@ -340,14 +341,14 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
                 <span data-cell="text" data-optional>{firstItem(order)}</span>
                 <AmOpsChip tone={orderTone(order, autoAccept)}>{orderLabel(order, autoAccept)}</AmOpsChip>
                 <span data-cell="amount" data-optional>{order.totalAmount.toLocaleString("ko-KR")}</span>
-              </li>)}</AmOpsRows> : <p className="am-ops-rows-empty">{orderData ? "진행 중인 주문이 없어요." : "주문 정보를 불러오지 못했어요."}</p>}
+              </li>)}</AmOpsRows> : <p className="am-ops-rows-empty">{orderData ? "진행 중인 주문이 없어요" : "주문 정보를 불러오지 못했어요."}</p>}
             </AmOpsDashCard> : null}
             {access.calls ? <AmOpsDashCard title="최근 호출" tools={<Link href={`${menuBase}/calls`} className="am-ops-link">호출 전체</Link>}>
               {recentCalls.length ? <AmOpsRows label="최근 호출" kind="calls">{recentCalls.map(call => <li key={call.id}>
                 <span data-cell="muted">{relative(minutesSince(call.createdAt))}</span>
                 <span data-cell="text"><b>{call.tableLabel}</b> {call.requestLabel}</span>
                 <AmOpsChip tone={CALL_TONES[call.status] ?? "neutral"}>{CALL_STATUS_LABELS[call.status] ?? call.status}</AmOpsChip>
-              </li>)}</AmOpsRows> : <p className="am-ops-rows-empty">{callData ? "들어온 호출이 없어요." : "호출 정보를 불러오지 못했어요."}</p>}
+              </li>)}</AmOpsRows> : <p className="am-ops-rows-empty">{callData ? "들어온 호출이 없어요" : "호출 정보를 불러오지 못했어요."}</p>}
             </AmOpsDashCard> : null}
           </div>
         </div> : null}
