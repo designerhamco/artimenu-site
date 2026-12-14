@@ -839,10 +839,10 @@ export async function removeOrderItem({
     p_actor_user_id: context.actorUserId,
   });
   if (error?.message === "ORDER_ITEM_REMOVE_LAST") {
-    throw new OrderManagementError("ORDER_CONFLICT", "마지막 메뉴는 뺄 수 없어요. 주문취소를 써 주세요.", 409);
+    throw new OrderManagementError("ORDER_CONFLICT", "마지막 메뉴는 부분 취소할 수 없어요. 주문취소를 써 주세요.", 409);
   }
   if (error?.message === "ORDER_ITEM_REMOVE_LOCKED") {
-    throw new OrderManagementError("ORDER_CONFLICT", "조리 시작 전 미결제 주문에서만 메뉴를 뺄 수 있어요.", 409);
+    throw new OrderManagementError("ORDER_CONFLICT", "조리 시작 전 미결제 주문만 부분 취소할 수 있어요.", 409);
   }
   if (error?.message === "ORDER_NOT_FOUND" || error?.message === "ORDER_ITEM_NOT_FOUND") {
     throw new OrderManagementError("ORDER_NOT_FOUND", "주문이나 메뉴를 찾을 수 없어요. 새로고침해 주세요.", 404);

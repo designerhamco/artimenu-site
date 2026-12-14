@@ -118,7 +118,7 @@ export async function mutateOrderAction(
         : intent === "cancel"
           ? "미결제 주문을 취소했습니다."
           : intent === "remove-item"
-            ? "메뉴를 빼고 합계를 다시 계산했어요."
+            ? "부분 취소하고 합계를 다시 계산했어요."
           : intent === "refund"
             ? "환불로 기록하고 주문을 취소했어요. 결제한 돈은 매장에서 직접 돌려주세요."
           : formString(formData, "nextStatus") === "served"

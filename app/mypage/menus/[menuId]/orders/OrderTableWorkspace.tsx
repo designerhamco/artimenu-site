@@ -370,7 +370,9 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
     permissions={permissions} onPrint={onPrint} mutateAction={mutateAction}
     alimtalkAction={alimtalkAction} autoCheckAlimtalk={view !== "list"}
     drawer={wide ? { roomName: detail.groupId ? undefined : listRoomNames.get(detail.id), onClose: () => { setDetail(undefined); setSelection(undefined); },
-      onMove: !detail.groupId && moveSources.get(detail.id) ? button => { const source = moveSources.get(detail.id); if (source) openMoveOrder(source, button); } : undefined } : undefined} />;
+      onMove: !detail.groupId && moveSources.get(detail.id) ? button => { const source = moveSources.get(detail.id); if (source) openMoveOrder(source, button); } : undefined } : undefined}
+    // Below 1280px the table opens in a popup: 테이블 이동 closes it first so the move dialog never stacks on it.
+    onMove={!wide && !detail.groupId && moveSources.get(detail.id) ? button => { const source = moveSources.get(detail.id); if (!source) return; setDetail(undefined); openMoveOrder(source, button); } : undefined} />;
 
   // 접수 기다리는 주문 (OpsSubC 01): the orange note in the work bar while customer orders wait for the counter.
   const waitingAll = activeOrders.filter(order => order.acceptStage === "waiting");
