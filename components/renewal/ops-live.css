@@ -772,3 +772,16 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
   .am.am-ops-shell .am-ops-titlebar-slot:has(.am-ops-ktake) > .am-ops-spacer { flex: 0 0 100%; height: 0; }
   .am.am-ops-shell .am-ops-titlebar-slot:has(.am-ops-ktake) > .am-ops-ktake { margin-left: auto; }
 }
+
+/* 주방 주문표 너비 (2026-12-14, user: 서피스 프로에서 "내용이 카드 바깥으로 튀어나와"): the card's one grid column
+   could grow to the head's one-line width, so every row spilled past the card edge. The column now never exceeds
+   the card, and in a narrow card the elapsed pill moves under the number so the table name keeps its room
+   (⋯ stays top right). */
+.am-ops-kcard { grid-template-columns: minmax(0, 1fr); container-type: inline-size; }
+@container (max-width: 30rem) {
+  .am.am-ops-shell .am-ops-kcard-head { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; row-gap: 8px; }
+  .am-ops-kcard-head > .am-ops-bar-spacer { display: none; }
+  .am-ops-kcard-head > .am-ops-kcard-table { justify-self: start; max-width: 100%; }
+  .am.am-ops-shell .am-ops-kcard-head > .am-ops-elapsed { grid-row: 2; grid-column: 1 / -1; justify-self: start; }
+  .am-ops-kcard-head > :last-child { grid-row: 1; grid-column: 4; }
+}
