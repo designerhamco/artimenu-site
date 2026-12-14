@@ -40,7 +40,7 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
   // 알림 · 소리 (이 기기) holds the order and call sounds together (renewal C 15-3).
   const alertKinds = [...(data || site.operationAccess.orders ? ["orders" as const] : []), ...(site.operationAccess.calls ? ["calls" as const] : []), ...(site.operationAccess.pickup ? ["pickup" as const] : [])];
   const alimtalk = await loadOrderAlimtalkStatus(menuId).catch(() => null);
-  // 온라인 결제 (선결제 연결): 사장님만 본다. 마이그레이션 전에는 '준비 중'으로 보인다.
+  // 선결제 설정: 사장님만 본다. 마이그레이션 전에는 '준비 중'으로 보인다.
   const prepay = site.isOwner ? await loadOrderPrepayProvider(menuId).catch(() => ({ available: false as const, reason: "load-failed" as const })) : null;
   const prepayMeta = !prepay ? undefined : !prepay.available ? (prepay.reason === "not-ready" ? "준비 중" : undefined)
     : { none: "연결 전", test: "테스트 중", live: "사용 중" }[prepayStage(prepay)];
