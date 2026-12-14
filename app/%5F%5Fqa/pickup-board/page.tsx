@@ -18,7 +18,8 @@ export default async function PickupBoardFixture({ searchParams }: { searchParam
     theme: resolvePickupBoardTheme({ templateKey: template, settings: design ? { menu_design_id: design } : {}, pageSettings: textColors ? { design: { textColors, diningTextColorGroupsVersion: 3 } } : {} }),
     businessDate: "2026-12-07",
     refreshedAtLabel: "12:30",
-    waitingNumbers: [104, 105, 107, 108, 111],
-    readyNumbers: [101, 102, 103],
+    // ?numbers=empty or ?numbers=many shows the empty board or a busy rush.
+    waitingNumbers: query.numbers === "empty" ? [] : query.numbers === "many" ? Array.from({ length: 18 }, (_, i) => 120 + i) : [104, 105, 107, 108, 111],
+    readyNumbers: query.numbers === "empty" ? [] : query.numbers === "many" ? Array.from({ length: 11 }, (_, i) => 119 - i) : [103, 102, 101],
   }} />;
 }
