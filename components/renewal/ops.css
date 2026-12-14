@@ -408,6 +408,11 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 .am-ops-nt-tip > svg { flex: none; width: 14px; height: 14px; margin-top: 2px; }
 .am-ops-nt-steps { margin: 4px 0 0; padding: 0 0 0 18px; font-size: 13px; line-height: 1.6; color: #333; }
 .am-ops-nt-steps > li + li { margin-top: 4px; }
+.am-ops-nt-fold { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e2e2; }
+.am-ops-nt-fold > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: #000; }
+.am-ops-nt-fold > summary .am-ops-muted { font-weight: 400; }
+.am-ops-nt-fold-lead { margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: #333; }
+.am-ops-nt-fold > .am-ops-nt-steps { margin-bottom: 12px; }
 .am-ops-nt-snd { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid #efefef; }
 .am-ops-nt-snd:first-of-type { padding-top: 0; border-top: 0; }
 .am-ops-nt-snd > label { font-size: 15px; font-weight: 700; }

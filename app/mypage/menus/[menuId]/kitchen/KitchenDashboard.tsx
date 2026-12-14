@@ -8,9 +8,9 @@ import { amButtonClass, AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { AmCheck, AmOpsTitlebarTools, AmViewSwitch } from "@/components/renewal/AmOpsWork";
 import { X } from "@/app/components/ui/site-icon";
-import ReceiptPrintSheet, { useKitchenAutoPrint } from "@/components/mypage/ReceiptPrintSheet";
+import ReceiptPrintSheet from "@/components/mypage/ReceiptPrintSheet";
 import { readKitchenShortcutParams } from "@/lib/kitchen-shortcut";
-import { saveKitchenAutoPrint, saveReceiptPaper } from "@/lib/receipt-paper";
+import { readAutoPrintSince, saveAutoPrint, saveReceiptPaper } from "@/lib/receipt-paper";
 import {
   canChangeKitchenStage, getKitchenMenuGroups, getKitchenStage, kitchenMenuKey, KITCHEN_SELECTION_LIMIT,
   KITCHEN_STAGE_ACTIONS, KITCHEN_STAGE_LABELS, KITCHEN_STAGES,
@@ -71,12 +71,11 @@ export default function KitchenDashboard({
   const [cancelId, setCancelId] = useState<string>();
   const [cancelError, setCancelError] = useState<string>();
   const [printing, setPrinting] = useState<KitchenOrder[]>([]);
-  const autoPrint = useKitchenAutoPrint();
   // Opened from the 주방용 바로가기: its own browser profile starts empty, so the address carries the print settings.
   useEffect(() => {
     const { autoPrint: auto, paper } = readKitchenShortcutParams(window.location.search);
     if (paper) saveReceiptPaper(paper);
-    if (auto) saveKitchenAutoPrint(true);
+    if (auto && readAutoPrintSince() === null) saveAutoPrint(true);
   }, []);
   const [now, setNow] = useState<number | null>(null);
   const [error, setError] = useState<string>();
@@ -161,11 +160,6 @@ export default function KitchenDashboard({
           setError(result.error);
           router.refresh();
           return;
-        }
-        // 조리 시작하면 자동 인쇄 (설정 › 인쇄, this browser only): the slips of the orders started here.
-        if (mutation.action === "start" && autoPrint) {
-          const started = orders.filter(order => mutation.orderIds.includes(order.id)).map(order => ({ ...order, status: "cooking" as const }));
-          if (started.length) setPrinting(started);
         }
         if (mutation.action !== "check") {
           setSelection(current => current.filter(id => !mutation.orderIds.includes(id)));

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import OrderReceipt, { type OrderReceiptData } from "@/components/mypage/OrderReceipt";
 import "@/components/renewal/receipt.css";
-import { DEFAULT_RECEIPT_PAPER, KITCHEN_AUTO_PRINT_KEY, RECEIPT_PAPER_CHANGED, RECEIPT_PAPER_KEY, readKitchenAutoPrint, readReceiptPaper, type ReceiptPaper } from "@/lib/receipt-paper";
+import { DEFAULT_RECEIPT_PAPER, AUTO_PRINT_SINCE_KEY, RECEIPT_PAPER_CHANGED, RECEIPT_PAPER_KEY, readAutoPrintSince, readReceiptPaper, type ReceiptPaper } from "@/lib/receipt-paper";
 
 /** A per-browser print setting, following changes made in another tab or on the settings page. */
 function usePrintSetting<T>(initial: T, read: () => T, key: string): T {
@@ -28,12 +28,12 @@ export function useReceiptPaper(): ReceiptPaper {
   return usePrintSetting(DEFAULT_RECEIPT_PAPER, readReceiptPaper, RECEIPT_PAPER_KEY);
 }
 
-/** Whether this browser prints the order slips by itself when 조리 시작 is pressed here. */
-export function useKitchenAutoPrint(): boolean {
-  return usePrintSetting(false, readKitchenAutoPrint, KITCHEN_AUTO_PRINT_KEY);
+/** When this browser started printing taken orders by itself (주문이 접수되면 자동 인쇄), or null when it is off. */
+export function useAutoPrintSince(): number | null {
+  return usePrintSetting<number | null>(null, readAutoPrintSince, AUTO_PRINT_SINCE_KEY);
 }
 
-export type ReceiptPrintEntry = { key: string; order: OrderReceiptData; menuSiteName: string };
+export type ReceiptPrintEntry = { key: string; order: OrderReceiptData; menuSiteName: string; variant?: "bill" | "kitchen" };
 
 /**
  * The print-only sheet behind every 청구서 · 영수증 · 주문표 print: receipts at this browser's paper width, one per
@@ -46,7 +46,7 @@ export default function ReceiptPrintSheet({ receipts }: { receipts: ReceiptPrint
   return createPortal(
     <div className="hidden print:block" data-order-receipt-print>
       <style>{"@page { margin: 0; }"}</style>
-      {receipts.map(entry => <OrderReceipt key={entry.key} order={entry.order} menuSiteName={entry.menuSiteName} paper={paper} />)}
+      {receipts.map(entry => <OrderReceipt key={entry.key} order={entry.order} menuSiteName={entry.menuSiteName} paper={paper} variant={entry.variant} />)}
     </div>,
     document.body,
   );
