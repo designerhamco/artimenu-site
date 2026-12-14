@@ -324,7 +324,7 @@ export default function CallDashboard({
                 );
               })}
             </ol>
-          ) : <p className="am-ops-muted">오늘 처리한 호출이 아직 없어요.</p>}
+          ) : <p className="am-ops-calltoday-empty">오늘 처리한 호출이 아직 없어요</p>}
           <a className="am-ops-calltoday-all" href={view ? "?tab=history" : `#${queryId}-history`}>호출 내역 전체 보기</a>
         </aside>
       </div> : null}

@@ -11,6 +11,6 @@ import { LoadingState } from "@/app/components/ui/loading-state";
 export default function AmOpsLoading() {
   return <main className="am am-ops-shell am-ops-loading" data-page-layout="workspace">
     <div className="am-ops-top" aria-hidden="true" />
-    <div className="am-ops-main"><LoadingState label="매장 운영 화면을 불러오는 중입니다." indicator="bar" /></div>
+    <div className="am-ops-main"><LoadingState label="매장 운영 화면을 불러오는 중이에요" indicator="bar" /></div>
   </main>;
 }

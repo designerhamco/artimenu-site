@@ -62,8 +62,10 @@ export default function OrderDashboard({
   floorPlan, view, onHistoryFilterApply, autoRefresh = true,
   recordSources, arrivalGroups, historyPath, receptionControl, manualOrderActions, moveAction, settlementAction, settlementGroups = [], mutationAction = mutateOrderAction,
   acceptReminderMinutes = 0, autoAccept = true,
-  askNotifications = false,
+  askNotifications = false, initialStage,
 }: {
+  /** Counter stage to open with (매출 → 미결제). */
+  initialStage?: "unpaid";
   /** 사장님 · 매니저: ask once (in-app card first) for notifications in other windows. */
   askNotifications?: boolean;
   /** 접수 안 된 주문 다시 알리기 (minutes, 0 = 끔); only passed while 자동 접수 is off. */
@@ -311,7 +313,7 @@ export default function OrderDashboard({
           <AmNotice tone="error" role="alert">{state.message}</AmNotice>
         ) : null}
         {tableWorkspace ? (!view?.error && (
-          <OrderTableWorkspace menuSiteId={menuSiteId} floorPlan={floorPlan} records={records} orders={orders}
+          <OrderTableWorkspace initialStage={initialStage} menuSiteId={menuSiteId} floorPlan={floorPlan} records={records} orders={orders}
             permissions={permissions} autoAccept={autoAccept} receptionControl={receptionControl} mutateAction={mutationAction}
             alimtalkAction={alimtalkAction}
             transitionAction={action} pending={pending} onPrint={setPrintOrders} manualOrderActions={manualOrderActions} moveAction={moveAction} settlementAction={settlementAction} settlementGroups={settlementGroups} />

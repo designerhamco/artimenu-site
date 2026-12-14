@@ -100,7 +100,7 @@ export default async function OrderDashboardPage({
 
         <AlimtalkBalanceNotice status={alimtalkStatus} menuId={menuId} canCharge={selectedSite.isOwner} />
         <OrderDashboard askNotifications={selectedSite.canConfigure} floorPlan={floorPlan} menuSiteId={data.menuSite.id} menuSiteName={data.menuSite.name} orders={orders} alimtalkAction={current && alimtalkDetails.size && data.permissions.canManage ? updateOrderAlimtalkAction.bind(null, menuId) : undefined} view={data.view} permissions={data.permissions}
-          acceptReminderMinutes={data.autoAccept ? 0 : data.acceptReminderMinutes} autoAccept={data.autoAccept}
+          acceptReminderMinutes={data.autoAccept ? 0 : data.acceptReminderMinutes} autoAccept={data.autoAccept} initialStage={query.stage === "unpaid" ? "unpaid" : undefined}
           settlementGroups={settlementGroups} settlementAction={mutateOrderAction}
           moveAction={data.permissions.canManage ? mutateOrderAction : undefined}
           manualOrderActions={data.permissions.canManage && data.view?.kind !== "history" ? {
