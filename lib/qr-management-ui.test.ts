@@ -169,6 +169,7 @@ test("내 메뉴판 QR Dialog는 주소 복사와 다운로드를 제공하고, 
 test("대표 QR만 허용된 메뉴판도 같은 관리 메뉴를 사용하지만 주문·호출·테이블 운영 권한은 확대하지 않는다", async () => {
   const operations = await import("./operations-dashboard");
   const service = serverModule<typeof import("./server/store-operations-context")>("lib/server/store-operations-context.ts", {
+    "./order-point-receiving": { loadReceivingReadiness: async (ids: readonly string[]) => new Map(ids.map(id => [id, { orders: true, calls: true }])) },
     "server-only": {},
     "@/lib/supabase/admin": { createAdminClient: () => { throw new Error("No table read for QR-only access"); } },
     "@/lib/operations-dashboard": operations,

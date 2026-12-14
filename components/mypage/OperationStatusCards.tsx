@@ -16,6 +16,7 @@ export type OperationStatusCardsProps = {
   settings: { orderEnabled: boolean | null; callEnabled: boolean | null } | null;
   runtime: { orders: boolean; calls: boolean; tables: boolean };
   activeTablesReady: boolean | null;
+  receivingReady?: { orders: boolean | null; calls: boolean | null };
   tableCounts: { registered: number; active: number; disabled: number } | null;
   kioskCounts?: { registered: number; active: number } | null;
 };
@@ -41,7 +42,7 @@ export default function OperationStatusCards(props: OperationStatusCardsProps) {
       const label = feature === "orders" ? "주문" : "호출";
       const flag = feature === "orders" ? settings?.orderEnabled : settings?.callEnabled;
       const state = getOperationReceptionState({ feature, published, enabled: flag === true,
-        settingsKnown: typeof flag === "boolean", runtimeEnabled: runtime[feature], activeTablesReady,
+        settingsKnown: typeof flag === "boolean", runtimeEnabled: runtime[feature], activeTablesReady, receivingReady: props.receivingReady?.[feature],
         registeredTables: tableCounts ? tableCounts.registered + (props.kioskCounts?.registered ?? 0) : null, canRead: permissions[feature] });
       const target = state.next === "publish" && canPublish ? { href: `${editHref}?tab=publish`, label: "메뉴판 공개" }
         : state.next === "tables" && permissions.tables ? { href: tablesHref, label: "테이블·키오스크 관리" }
@@ -53,7 +54,7 @@ export default function OperationStatusCards(props: OperationStatusCardsProps) {
       return <OverviewCard key={feature}
         label={`전체 ${label} 상태`} icon={feature === "orders" ? <ShoppingBag /> : <Bell />} value={<OverviewCardResponsiveLabel compact={state.value.startsWith(`${label} `) ? state.value.slice(label.length + 1) : state.value}>{state.value}</OverviewCardResponsiveLabel>} help={state.detail}
         control={canConfigure && typeof flag === "boolean" ? <OperationFeatureToggle menuId={menuId} feature={feature} enabled={flag}
-          published={published} canEnable={runtime[feature]} activeTablesReady={activeTablesReady}
+          published={published} canEnable={runtime[feature]} activeTablesReady={activeTablesReady} receivingReady={props.receivingReady?.[feature]}
           blockedReason={state.next !== "manage" ? state.detail : null} showReasonHelp={false} />
           : undefined}
         footer={action} />;

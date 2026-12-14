@@ -225,6 +225,9 @@
 .am-ops-srow-copy > span { font-size: var(--ds-fs-13); line-height: 1.5; color: var(--ds-ink-3); }
 .am-ops-srow-control { display: flex; flex: none; align-items: center; gap: var(--ds-sp-2, 8px); max-width: 100%; }
 .am-ops-srow-note { padding: 0 var(--ds-sp-4, 16px) 14px; }
+/* A fixed value in a setting row (매장 태블릿·키오스크 → 후결제) and the fix link inside a blocked-reason notice (2026-12-14). */
+.am-ops-srow-value { font-size: var(--ds-fs-14, 14px); font-weight: 600; color: var(--ds-ink, #000); white-space: nowrap; }
+.am-ops-srow-note .am-link { color: var(--ds-ink, #000); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 .am-ops-card-head > .am-ops-help { display: inline-flex; color: var(--ds-ink-4); }
 .am-ops-summary { display: grid; margin: 0; }
 .am-ops-summary > div { display: flex; justify-content: space-between; gap: var(--ds-sp-3, 12px); padding: 12px var(--ds-sp-4, 16px); border-top: var(--ds-border); font-size: var(--ds-fs-14); }

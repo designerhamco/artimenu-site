@@ -166,5 +166,5 @@ test("쓸 테이블이 없으면 주문 받기 스위치는 꺼짐으로 보이�
   const on = operationFeatureToggleState({ enabled: true, published: true, activeTablesReady: true, canEnable: true });
   assert.deepEqual([on.checked, on.disabled], [true, false]);
   const source = readFileSync("components/mypage/OperationReceptionStatus.tsx", "utf8");
-  assert.match(source, /activeTablesReady === false\) await clearReceptionWithoutActiveTables/);
+  assert.match(source, /await clearReceptionWithoutReceivingPoints/);
 });

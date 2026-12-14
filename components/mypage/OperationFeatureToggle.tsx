@@ -4,17 +4,18 @@ import { useId, useRef, useState, useTransition } from "react";
 import { Switch } from "@/app/components/ui/switch";
 import { updateOperationFeature, type OperationFeatureUpdateResult } from "@/app/mypage/operations/actions";
 import type { MenuOrderSettingsSection } from "@/lib/menu-order-settings";
-import { operationFeatureToggleState } from "@/lib/operation-feature-toggle-state";
+import { operationFeatureBlockedReason, operationFeatureToggleState } from "@/lib/operation-feature-toggle-state";
 import HelpTooltip from "@/components/ui/HelpTooltip";
 import OperationActionFeedback from "./OperationActionFeedback";
 
-export default function OperationFeatureToggle({ menuId, feature, enabled, canEnable, activeTablesReady, published = true, toolbarLabel, blockedReason, showReasonHelp = true, menuName }: {
+export default function OperationFeatureToggle({ menuId, feature, enabled, canEnable, activeTablesReady, receivingReady = true, published = true, toolbarLabel, blockedReason, showReasonHelp = true, menuName }: {
   menuId: string;
   menuName?: string;
   feature: MenuOrderSettingsSection;
   enabled: boolean;
   canEnable: boolean;
   activeTablesReady: boolean | null;
+  receivingReady?: boolean | null;
   published?: boolean;
   toolbarLabel?: string;
   blockedReason?: string | null;
@@ -24,11 +25,9 @@ export default function OperationFeatureToggle({ menuId, feature, enabled, canEn
   const [pending, startTransition] = useTransition();
   const [notice, setNotice] = useState<OperationFeatureUpdateResult | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const { checked: displayedEnabled, disabled } = operationFeatureToggleState({ enabled, published, activeTablesReady, canEnable, pending });
+  const { checked: displayedEnabled, disabled } = operationFeatureToggleState({ enabled, published, activeTablesReady, receivingReady, canEnable, pending });
   const featureLabel = feature === "orders" ? "주문" : "호출";
-  const reason = blockedReason ?? (!published ? "메뉴판을 공개한 뒤 켤 수 있습니다." : activeTablesReady !== true
-    ? activeTablesReady === null ? "테이블·키오스크 상태를 확인해 주세요." : "테이블 또는 키오스크를 등록·복원한 뒤 켤 수 있습니다."
-    : !canEnable ? "현재 기능 연결을 확인해 주세요." : null);
+  const reason = blockedReason ?? operationFeatureBlockedReason({ feature, published, activeTablesReady, receivingReady, canEnable })?.text ?? null;
 
   return <div className="am-ops-ftoggle" data-end={toolbarLabel ? undefined : ""}>
     {toolbarLabel && <label htmlFor={id} className="am-ops-ftoggle-label">{toolbarLabel}</label>}

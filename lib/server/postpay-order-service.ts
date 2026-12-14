@@ -106,9 +106,11 @@ export async function submitPostpayOrder({
   const channel = tableSession.channel ?? "customer";
   if (!getAllowedCheckoutModes(settings, channel).postpay) throw new PostpayOrderSubmissionError("현재 이 접속 환경에서 후불 주문을 사용할 수 없습니다.");
   let phone: string | null;
-  try { phone = channel === "terminal" || settings.customerPhone === "hidden" ? null : normalizeOrderPhone(input.notificationPhone); }
+  // 태블릿·키오스크 use their own 번호 받기 choice (2026-12-14); missing = hidden, as before.
+  const phoneMode = channel === "terminal" ? settings.terminalPhone ?? "hidden" : settings.customerPhone;
+  try { phone = phoneMode === "hidden" ? null : normalizeOrderPhone(input.notificationPhone); }
   catch { throw new PostpayOrderSubmissionError("휴대폰 번호를 확인해 주세요.", "INVALID_PHONE"); }
-  if (channel === "customer" && settings.customerPhone === "required" && !phone) throw new PostpayOrderSubmissionError("휴대폰 번호를 입력해 주세요.", "INVALID_PHONE");
+  if (phoneMode === "required" && !phone) throw new PostpayOrderSubmissionError("휴대폰 번호를 입력해 주세요.", "INVALID_PHONE");
   const { data, error } = await supabase.rpc(
     "submit_postpay_order_v3",
     {

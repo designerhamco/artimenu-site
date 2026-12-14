@@ -253,6 +253,18 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   if (lostTablets.length) todos.push({ key: "devices", tone: "danger", title: `태블릿 연결이 끊긴 곳 ${lostTablets.length}곳`,
     detail: `${labels(lostTablets.map(point => ({ tableLabel: point.label })))} · 다시 연결해야 태블릿으로 주문 · 호출을 받아요`,
     action: { href: `${menuBase}/tables`, label: "다시 연결하러" } });
+  // 받는 곳이 없어 저절로 꺼진 주문·호출 받기 (2026-12-14): told for 7 days, until it is turned on again.
+  const ownSettings = reception.settingsData?.settings;
+  const autoOff = (["orders", "calls"] as const).filter(feature => {
+    const at = ownSettings?.receptionAutoOff?.[feature];
+    return at && now - Date.parse(at) < 7 * 86_400_000 && !(feature === "orders" ? ownSettings?.orderEnabled : ownSettings?.callEnabled);
+  });
+  if (autoOff.length) {
+    const what = autoOff.map(feature => feature === "orders" ? "주문" : "호출").join(" · ");
+    todos.push({ key: "reception-off", tone: "danger", title: `${what} 받기가 꺼졌어요`,
+      detail: `${what}을 받는 테이블이 없어서 저절로 꺼졌어요 · 테이블별로 켠 뒤 위쪽 스위치를 다시 켜 주세요`,
+      action: { href: `${menuBase}/tables`, label: "테이블 배치로" } });
+  }
   if (activePickup.length) todos.push({ key: "pickup", tone: "neutral", title: `픽업 번호 ${activePickup.length}건`, action: { href: `${menuBase}/pickup`, label: "픽업 번호 보기" } });
   const showTodo = Boolean(orderData || callData || pickupData);
 
