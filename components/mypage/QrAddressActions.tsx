@@ -37,11 +37,11 @@ export default function QrAddressActions({
     try {
       await navigator.clipboard.writeText(resolvePublicUrl(path, publicBaseUrl));
       setCopyStatus("copied");
-      toast.success(`${feedbackLabel} 주소를 복사했습니다.`);
+      toast.success(`${feedbackLabel} 주소를 복사했어요.`);
       window.setTimeout(() => setCopyStatus("idle"), 1800);
     } catch {
       setCopyStatus("error");
-      toast.error("주소를 복사하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      toast.error("주소를 복사하지 못했어요. 잠시 후 다시 시도해 주세요.");
     }
   }
 

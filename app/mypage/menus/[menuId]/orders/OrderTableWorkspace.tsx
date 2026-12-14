@@ -370,7 +370,9 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
     permissions={permissions} onPrint={onPrint} mutateAction={mutateAction}
     alimtalkAction={alimtalkAction} autoCheckAlimtalk={view !== "list"}
     drawer={wide ? { roomName: detail.groupId ? undefined : listRoomNames.get(detail.id), onClose: () => { setDetail(undefined); setSelection(undefined); },
-      onMove: !detail.groupId && moveSources.get(detail.id) ? button => { const source = moveSources.get(detail.id); if (source) openMoveOrder(source, button); } : undefined } : undefined} />;
+      onMove: !detail.groupId && moveSources.get(detail.id) ? button => { const source = moveSources.get(detail.id); if (source) openMoveOrder(source, button); } : undefined } : undefined}
+    // Below 1280px the table opens in a popup: 테이블 이동 closes it first so the move dialog never stacks on it.
+    onMove={!wide && !detail.groupId && moveSources.get(detail.id) ? button => { const source = moveSources.get(detail.id); if (!source) return; setDetail(undefined); openMoveOrder(source, button); } : undefined} />;
 
   // 접수 기다리는 주문 (OpsSubC 01): the orange note in the work bar while customer orders wait for the counter.
   const waitingAll = activeOrders.filter(order => order.acceptStage === "waiting");
@@ -464,7 +466,7 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
             openDetail={(order, button) => openDetail({ id: order.tableId, label: order.tableLabel }, button, order.id)}
             openOperation={(kind, order, button) => openOperation(kind, order, { id: order.tableId, label: order.tableLabel }, button)} />
         ) : !floorPlan.available || !room ? (
-          <p role="status" className="am-ops-floor-empty">{floorPlan.available ? "저장된 룸 배치도가 없습니다." : floorPlan.unavailableMessage}</p>
+          <p role="status" className="am-ops-floor-empty">{floorPlan.available ? "저장된 룸 배치도가 없어요." : floorPlan.unavailableMessage}</p>
         ) : (
           roomGrid ? (
           // 배치도 (OpsSubC 01 · 01-2): the room's columns × rows fill the space left under the bars; a cell never goes

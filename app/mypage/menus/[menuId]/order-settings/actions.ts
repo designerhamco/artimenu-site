@@ -13,7 +13,7 @@ export async function updateOrderSettings(
   try {
     const id = String(form.get("menuId") ?? "");
     if (!/^[0-9a-f-]{36}$/i.test(id))
-      throw new Error("올바른 메뉴판 정보가 필요합니다.");
+      throw new Error("올바른 메뉴판 정보가 필요해요.");
     const section = form.get("section");
     if (section !== "orders" && section !== "calls") throw new Error("변경할 설정을 확인해 주세요.");
     const preferences=readMenuOrderSettings({table_order:{customerCheckout:form.get("customerCheckout"),terminalOrderEnabled:form.get("terminalOrderEnabled")==="on",customerPhone:form.get("customerPhone"),terminalPhone:form.get("terminalPhone")}});
@@ -48,12 +48,12 @@ export async function updateOrderSettings(
     return {
       status: "success",
       message:
-        section === "calls" ? "호출 설정을 저장했습니다." : "접속 환경별 주문 설정을 저장했습니다. 실제 선결제와 알림톡 발송은 준비 중입니다.",
+        section === "calls" ? "호출 설정을 저장했어요." : "접속 환경별 주문 설정을 저장했어요. 실제 선결제와 알림톡 발송은 준비 중이에요.",
     };
   } catch (e) {
     return {
       status: "error",
-      message: e instanceof Error ? e.message : "설정을 저장하지 못했습니다.",
+      message: e instanceof Error ? e.message : "설정을 저장하지 못했어요.",
     };
   }
 }

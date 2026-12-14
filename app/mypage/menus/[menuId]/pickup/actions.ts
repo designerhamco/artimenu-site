@@ -44,7 +44,7 @@ export async function createPickupQueueAction(
     revalidatePath(`/mypage/menus/${menuSiteId}/pickup`);
     return { status: "success", message: "번호를 등록했어요." };
   } catch (error) {
-    return actionError(error, "대기번호를 등록하지 못했습니다.");
+    return actionError(error, "대기번호를 등록하지 못했어요.");
   }
 }
 
@@ -66,7 +66,7 @@ export async function transitionPickupQueueAction(
       message: nextStatus === "completed" ? "픽업 완료로 처리했어요." : "대기번호를 취소했어요.",
     };
   } catch (error) {
-    return actionError(error, "대기번호 상태를 변경하지 못했습니다.");
+    return actionError(error, "대기번호 상태를 변경하지 못했어요.");
   }
 }
 

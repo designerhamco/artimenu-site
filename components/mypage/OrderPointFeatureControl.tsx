@@ -17,7 +17,7 @@ export default function OrderPointFeatureControl({ menuSiteId, tableId, label, c
   const enabled = pointStatus === "active" && storedEnabled;
   const featureLabel = feature === "orders" ? "주문" : "호출";
   const accessibleChannelLabel = channel === "terminal" ? "매장 기기" : "손님 휴대폰·QR";
-  const reason = disabledReason ?? connectionRequired?.reason ?? (readOnly ? "허용 설정은 사장님만 변경할 수 있습니다." : null);
+  const reason = disabledReason ?? connectionRequired?.reason ?? (readOnly ? "허용 설정은 사장님만 변경할 수 있어요." : null);
   const toggle = <Switch size="sm" ref={ref} id={id} checked={!disabledReason && !connectionRequired && enabled} disabled={readOnly || Boolean(disabledReason)} loading={pending}
     aria-label={`${label} ${accessibleChannelLabel} ${featureLabel} 허용`} aria-describedby={reason ? `${id}-reason` : undefined}
     onCheckedChange={next => {
@@ -25,7 +25,7 @@ export default function OrderPointFeatureControl({ menuSiteId, tableId, label, c
       startTransition(async () => {
         setResult(null);
         try { setResult(await onUpdate({ menuSiteId, tableId, channel, feature, enabled: next, expectedEnabled: storedEnabled, expectedStatus: pointStatus })); }
-        catch { setResult({ status: "error", message: "설정을 저장하지 못했습니다. 연결을 확인하고 다시 시도해 주세요." }); }
+        catch { setResult({ status: "error", message: "설정을 저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요." }); }
       });
     }} />;
   return <div className="am-ops-ptoggle-wrap">

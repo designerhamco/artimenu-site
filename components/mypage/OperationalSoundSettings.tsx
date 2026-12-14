@@ -73,7 +73,7 @@ export default function OperationalSoundSettings({ menuSiteId, kinds, saveMode =
       for (const kind of kinds) saveOperationalSound(menuSiteId, kind, draft[kind] ?? DEFAULT_OPERATIONAL_SOUND);
       dirty.current = false; setSaved(draft);
       setFeedback({ message: "알림 · 소리 설정을 이 브라우저에 저장했어요.", tone: "success" });
-    } catch { setFeedback({ message: "알림 설정을 저장하지 못했습니다. 브라우저의 저장 공간 설정을 확인해 주세요.", tone: "error" }); }
+    } catch { setFeedback({ message: "알림 설정을 저장하지 못했어요. 브라우저의 저장 공간 설정을 확인해 주세요.", tone: "error" }); }
     finally { setPending(false); }
   }
   async function askPermission() {
@@ -83,7 +83,7 @@ export default function OperationalSoundSettings({ menuSiteId, kinds, saveMode =
   async function preview(preference: OperationalSoundPreference) {
     const played = await playOperationalSound({ ...preference, enabled: true, volume: preference.volume || 100 });
     setSoundBlocked(!played);
-    if (!played) setFeedback({ message: "소리를 재생하지 못했습니다. 브라우저의 소리 허용과 기기 음량을 확인해 주세요.", tone: "error" });
+    if (!played) setFeedback({ message: "소리를 재생하지 못했어요. 브라우저의 소리 허용과 기기 음량을 확인해 주세요.", tone: "error" });
   }
 
   const changed = JSON.stringify(draft) !== JSON.stringify(saved);
@@ -105,7 +105,7 @@ export default function OperationalSoundSettings({ menuSiteId, kinds, saveMode =
           </label>)}
         </div>
         <p className="am-ops-nt-tip"><MessageSquare aria-hidden="true" /><span>
-          받지 않아도 새 {kinds.map(kind => NOUN[kind]).join(" · ")}은 화면에 항상 표시합니다.
+          받지 않아도 새 {kinds.map(kind => NOUN[kind]).join(" · ")}은 화면에 항상 표시해요.
           {kinds.length > 1 ? " 기기마다 따로 정해요. 주방 태블릿은 ‘새 주문’만, 홀 휴대폰은 ‘호출’만 켜 두는 식으로요." : ""}
         </span></p>
       </AmOpsCard>

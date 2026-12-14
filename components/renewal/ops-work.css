@@ -527,6 +527,7 @@
 .am .am-ops-dlg-copy { margin: 0; font-size: 15px; line-height: 1.6; color: #333; }
 .am .am-ops-dlg-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .am .am-ops-dlg-tags > li { padding: 6px 10px; border-radius: 8px; background: #f7f7f7; font-size: 14px; font-weight: 600; }
+.am .am-ops-dlg-note { margin: 0; color: #6b6b6b; font-size: 14px; line-height: 1.5; }
 .am .am-ops-atalk { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .am .am-ops-atalk[data-layout="stack"] { display: grid; justify-items: start; gap: 4px; }
 .am .am-ops-atalk-state { font-size: 13px; color: #000; }

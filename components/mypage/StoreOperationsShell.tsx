@@ -183,12 +183,12 @@ export default async function StoreOperationsShell({
     if ((!selectedSite && !allMenus) || (!enabled && !configurationAvailable)) {
       const hasRolePermission = Boolean(selectedSite?.permissions.includes(item.permission));
       const reason = allMenus
-        ? "이 기능을 이용할 수 있는 메뉴판이 없습니다."
+        ? "이 기능을 이용할 수 있는 메뉴판이 없어요."
         : !selectedSite
           ? "먼저 운영할 메뉴판을 선택해 주세요."
           : !hasRolePermission
-            ? `현재 직원 역할에는 ${item.label} 접근 권한이 없습니다.`
-            : `${item.label} 기능이 현재 메뉴판에서 활성화되지 않았습니다.`;
+            ? `현재 직원 역할에는 ${item.label} 접근 권한이 없어요.`
+            : `${item.label} 기능이 현재 메뉴판에서 활성화되지 않았어요.`;
       // Features with a lock screen open it (why it is locked + what to do); the rest stay plain locked rows.
       const lockPage = !allMenus && selectedSite && hasRolePermission && LOCK_PAGE_FEATURES.has(item.key) ? `/mypage/menus/${selectedSite.menuSiteId}/${item.key}` : null;
       items.push({ ...base, href: lockPage, reason });

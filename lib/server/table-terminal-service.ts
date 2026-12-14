@@ -23,7 +23,7 @@ export async function getCurrentTableTerminalId(menuSiteIdValue: string, token: 
     .select("menu_table_id").eq("menu_site_id", menuSiteId).eq("token_hash", hashTableAccessToken(token))
     .eq("access_channel", "terminal").eq("user_agent_hash", userAgentHash)
     .is("revoked_at", null).gt("expires_at", new Date().toISOString()).maybeSingle();
-  if (error) throw new TableTerminalConnectionError("현재 태블릿의 연결 상태를 확인하지 못했습니다. 새로고침 후 다시 시도해 주세요.");
+  if (error) throw new TableTerminalConnectionError("현재 태블릿의 연결 상태를 확인하지 못했어요. 새로고침 후 다시 시도해 주세요.");
   return data?.menu_table_id ?? null;
 }
 
@@ -45,7 +45,7 @@ export async function getTableTerminalMenuPath(menuSiteIdValue: string, tableIdV
 
 export async function registerTableTerminal(menuSiteIdValue: string, tableIdValue: string, userAgent: string, previousToken?:string, deviceValue?: unknown) {
   const menuSiteId=normalizeMenuTableId(menuSiteIdValue),tableId=normalizeMenuTableId(tableIdValue);
-  if (!isTableManagementRuntimeEnabledForSite(menuSiteId)) throw new Error("공용 단말 연결을 사용할 수 없습니다.");
+  if (!isTableManagementRuntimeEnabledForSite(menuSiteId)) throw new Error("공용 단말 연결을 사용할 수 없어요.");
   await requireMenuSiteWriteAccess(menuSiteId,"table.manage","menu_table_management");
   const access = await getMenuSiteAccessStateForMenuSite({menuSiteId});
   if (!access?.canUseWriteActions || !access.canViewPublic || !accessAllowsTierFeature(access, "tables")) throw new Error("공개된 사업자 메뉴판에서 공용 단말을 연결해 주세요.");
@@ -54,27 +54,27 @@ export async function registerTableTerminal(menuSiteIdValue: string, tableIdValu
     db.from("menu_tables").select("id,status").eq("menu_site_id",menuSiteId).eq("id",tableId).eq("status","active").maybeSingle(),
     db.from("menu_sites").select("slug,status").eq("id",menuSiteId).maybeSingle(),
   ]);
-  if (error || !table || !site?.slug || site.status!=="published") throw new Error("사용 중인 테이블과 공개 메뉴판이 필요합니다.");
+  if (error || !table || !site?.slug || site.status!=="published") throw new Error("사용 중인 테이블과 공개 메뉴판이 필요해요.");
   const material=createTableVisitSessionMaterial({userAgent,channel:"terminal"});
   // Generated RPC arguments omit SQL parameter nullability; preserve SQL NULL.
   const args = {p_menu_site_id:menuSiteId,p_table_id:table.id,p_token_hash:material.tokenHash,p_user_agent_hash:material.userAgentHash,p_previous_token_hash:(previousToken?hashTableAccessToken(previousToken):null) as string};
   let inserted = await db.rpc("register_table_terminal_visit_with_device", { ...args, p_device_info: (readTerminalDeviceInfo(deviceValue) ?? detectTerminalDevice(userAgent)) as unknown as Json });
   // During an additive rollout only a genuinely missing RPC uses the old safe flow.
   if (inserted.error?.code === "PGRST202" || inserted.error?.code === "42883") inserted = await db.rpc("register_table_terminal_visit", args);
-  if (inserted.error) throw new Error("공용 단말을 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+  if (inserted.error) throw new Error("공용 단말을 연결하지 못했어요. 잠시 후 다시 시도해 주세요.");
   return {token:material.rawToken,expiresAt:material.expiresAt.toISOString(),path:getPublicMenuPath(site.slug)+"?mode=terminal"};
 }
 
 async function requireTerminalManagement(menuSiteId: string, write: boolean) {
   if (write) await requireMenuSiteWriteAccess(menuSiteId, "table.manage", "menu_table_management");
   else await requireMenuSitePermission(menuSiteId, "table.manage");
-  if (!isTableManagementRuntimeEnabledForSite(menuSiteId)) throw new TableTerminalConnectionError("기기 연결을 사용할 수 없습니다.");
+  if (!isTableManagementRuntimeEnabledForSite(menuSiteId)) throw new TableTerminalConnectionError("기기 연결을 사용할 수 없어요.");
   const db = createAdminClient();
   const [access, site] = await Promise.all([
     getMenuSiteAccessStateForMenuSite({ menuSiteId }),
     db.from("menu_sites").select("template_key").eq("id", menuSiteId).maybeSingle(),
   ]);
-  if (site.error || !site.data || !isPaidTableOperationsEligible(access, site.data.template_key)) throw new TableTerminalConnectionError("기기 연결을 관리할 수 있는 메뉴판이 아닙니다.");
+  if (site.error || !site.data || !isPaidTableOperationsEligible(access, site.data.template_key)) throw new TableTerminalConnectionError("기기 연결을 관리할 수 있는 메뉴판이 아니에요.");
   return db;
 }
 
@@ -88,7 +88,7 @@ export async function listTableTerminalConnections(menuSiteIdValue: string, toke
     .gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true }).limit(500);
   let result = await query(true);
   if (result.error && ["42703", "PGRST204"].includes(result.error.code) && result.error.message.includes("device_info")) result = await query(false);
-  if (result.error || !Array.isArray(result.data) || result.count === null || result.count > 500) throw new TableTerminalConnectionError("연결 상태를 불러오지 못했습니다. 다시 확인해 주세요.");
+  if (result.error || !Array.isArray(result.data) || result.count === null || result.count > 500) throw new TableTerminalConnectionError("연결 상태를 불러오지 못했어요. 다시 확인해 주세요.");
   let tokenHash = "", agentHash = "";
   if (isValidTableAccessToken(token)) { try { tokenHash = hashTableAccessToken(token); agentHash = hashTableVisitUserAgent(userAgent); } catch {} }
   const rows = result.data as unknown as Array<{ id: string; menu_table_id: string; created_at: string; token_hash: string; user_agent_hash: string; device_info?: unknown }>;
@@ -103,7 +103,7 @@ export async function revokeTableTerminalConnection(menuSiteIdValue: string, tab
   const { data, error } = await db.from("table_visit_sessions").update({ revoked_at: new Date().toISOString() })
     .eq("id", connectionId).eq("menu_site_id", menuSiteId).eq("menu_table_id", tableId).eq("access_channel", "terminal")
     .is("revoked_at", null).gt("expires_at", new Date().toISOString()).select("id,token_hash,user_agent_hash").maybeSingle();
-  if (error || !data) throw new TableTerminalConnectionError("연결이 이미 해제됐거나 변경되었습니다. 다시 확인해 주세요.");
+  if (error || !data) throw new TableTerminalConnectionError("연결이 이미 해제됐거나 변경됐어요. 다시 확인해 주세요.");
   let current = false;
   if (isValidTableAccessToken(token)) { try { current = data.token_hash === hashTableAccessToken(token) && data.user_agent_hash === hashTableVisitUserAgent(userAgent); } catch {} }
   return { current };
@@ -111,7 +111,7 @@ export async function revokeTableTerminalConnection(menuSiteIdValue: string, tab
 export async function unregisterTableTerminal(menuSiteIdValue: string, tableIdValue: string, token: string | undefined, userAgent: string) {
   const menuSiteId = normalizeMenuTableId(menuSiteIdValue), tableId = normalizeMenuTableId(tableIdValue);
   await requireMenuSiteWriteAccess(menuSiteId, "table.manage", "menu_table_management");
-  if (!isValidTableAccessToken(token)) throw new TableTerminalConnectionError("현재 태블릿은 이 테이블에 연결되어 있지 않습니다.");
+  if (!isValidTableAccessToken(token)) throw new TableTerminalConnectionError("현재 태블릿은 이 테이블에 연결되어 있지 않아요.");
   let userAgentHash: string;
   try { userAgentHash = hashTableVisitUserAgent(userAgent); } catch {
     throw new TableTerminalConnectionError("현재 태블릿의 연결 정보를 확인해 주세요.");
@@ -121,8 +121,8 @@ export async function unregisterTableTerminal(menuSiteIdValue: string, tableIdVa
     .eq("menu_site_id", menuSiteId).eq("menu_table_id", tableId).eq("token_hash", hashTableAccessToken(token))
     .eq("access_channel", "terminal").eq("user_agent_hash", userAgentHash)
     .is("revoked_at", null).gt("expires_at", now).select("id").maybeSingle();
-  if (error) throw new TableTerminalConnectionError("테이블 연결을 해제하지 못했습니다. 잠시 후 다시 시도해 주세요.");
-  if (!data) throw new TableTerminalConnectionError("현재 태블릿은 이 테이블에 연결되어 있지 않습니다. 새로고침해 주세요.");
+  if (error) throw new TableTerminalConnectionError("테이블 연결을 해제하지 못했어요. 잠시 후 다시 시도해 주세요.");
+  if (!data) throw new TableTerminalConnectionError("현재 태블릿은 이 테이블에 연결되어 있지 않아요. 새로고침해 주세요.");
 }
 
 /** How long a tablet whose connection ran out is shown as "연결 끊김" before it reads as plain "연결 안 됨". */
@@ -145,7 +145,7 @@ export async function syncTerminalReception(menuSiteIdValue: string): Promise<{ 
     db.from("table_visit_sessions").select("menu_table_id,expires_at,revoked_at,created_at").eq("menu_site_id", menuSiteId).eq("access_channel", "terminal")
       .gt("expires_at", since).order("created_at", { ascending: false }).limit(2000),
   ]);
-  if (points.error || sessions.error) throw new TableTerminalConnectionError("기기 연결 상태를 확인하지 못했습니다.");
+  if (points.error || sessions.error) throw new TableTerminalConnectionError("기기 연결 상태를 확인하지 못했어요.");
   const live = new Set<string>(), latest = new Map<string, { expires_at: string; revoked_at: string | null }>();
   for (const row of sessions.data ?? []) {
     const id = row.menu_table_id as string;
@@ -156,7 +156,7 @@ export async function syncTerminalReception(menuSiteIdValue: string): Promise<{ 
   if (off.length) {
     const { error } = await db.from("menu_tables").update({ terminal_order_enabled: false, terminal_call_enabled: false })
       .eq("menu_site_id", menuSiteId).in("id", off);
-    if (error) throw new TableTerminalConnectionError("기기 연결 상태를 정리하지 못했습니다.");
+    if (error) throw new TableTerminalConnectionError("기기 연결 상태를 정리하지 못했어요.");
   }
   const lostSince = now - TERMINAL_LOST_NOTICE_DAYS * 86_400_000;
   const lost = (points.data ?? []).filter(row => {

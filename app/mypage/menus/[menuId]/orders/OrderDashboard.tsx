@@ -27,6 +27,9 @@ import { STATUS_LABELS, PAYMENT_LABELS, formatAmount } from "@/components/mypage
 import ReceiptPrintSheet from "@/components/mypage/ReceiptPrintSheet";
 import { shouldRefreshArrivalDashboard } from "@/lib/dashboard-arrival-alerts";
 import { formatKoreanDateTime, formatKoreanShortDateTime } from "@/lib/korean-date-time";
+
+/** 주문 상세의 한 단계 버튼: the button names the step it takes (2026-12-14), not "상태 변경". */
+const NEXT_STEP_BUTTONS: Record<string, string> = { accepted: "접수하기", cooking: "조리 시작", ready: "조리 완료", served: "서빙 완료" };
 import type { OperationsFloorPlan } from "@/lib/operations-history";
 import type { OrderDashboardPageData } from "@/lib/server/order-management-service";
 import type { OperationRecordSources, OperationArrivalGroup } from "@/lib/all-menu-operations";
@@ -145,7 +148,7 @@ export default function OrderDashboard({
           <div>
             {recordSources ? <p className="am-ops-odetail-menu">{source?.menuSiteName ?? "확인 불가"}</p> : null}
             <h3>주문 #{order.orderNumber} · {order.tableLabel}</h3>
-            <p className="am-ops-odetail-time">{formatKoreanDateTime(order.createdAt)}</p>
+            <p className="am-ops-odetail-time">{formatKoreanShortDateTime(order.createdAt)}</p>
             <div className="am-ops-odetail-chips">
               <OrderStage status={order.status} accept={order.acceptStage} />
               <AmOpsChip>
@@ -174,12 +177,9 @@ export default function OrderDashboard({
             <input type="hidden" name="menuSiteId" value={recordMenuSiteId} />
             <input type="hidden" name="orderId" value={order.id} />
             <input type="hidden" name="nextStatus" value={order.nextStatus} />
-            {order.nextStatus !== "served" && <p className="am-ops-odetail-label">
-              다음 단계: {STATUS_LABELS[order.nextStatus]}
-            </p>}
             <div className="am-ops-odetail-actions">
               <button name="intent" value="transition" disabled={pending} className={amButtonClass({ variant: "primary" })}>
-                {order.nextStatus === "served" ? "픽업·서빙 완료" : "상태 변경"}
+                {NEXT_STEP_BUTTONS[order.nextStatus] ?? STATUS_LABELS[order.nextStatus] ?? "다음 단계로"}
               </button>
             </div>
           </form>
@@ -188,15 +188,15 @@ export default function OrderDashboard({
           <form action={action} className="am-ops-odetail-form">
             <input type="hidden" name="menuSiteId" value={recordMenuSiteId} />
             <input type="hidden" name="orderId" value={order.id} />
-            <AmField htmlFor={`${field}-method`} label="외부 결제 완료">
+            <AmField htmlFor={`${field}-method`} label="결제 기록">
               <AmSelect id={`${field}-method`} name="method">
-                <option value="manual_card">기존 카드 단말기</option>
+                <option value="manual_card">카드</option>
                 <option value="manual_cash">현금</option>
               </AmSelect>
             </AmField>
             <div className="am-ops-odetail-actions">
               <button name="intent" value="manual-payment" disabled={pending} className={amButtonClass()}>
-                결제 완료 기록
+                결제했어요
               </button>
             </div>
           </form>
@@ -205,7 +205,7 @@ export default function OrderDashboard({
           <form action={action} className="am-ops-odetail-form">
             <input type="hidden" name="menuSiteId" value={recordMenuSiteId} />
             <input type="hidden" name="orderId" value={order.id} />
-            <AmField htmlFor={`${field}-cancel`} label="미결제 주문 취소">
+            <AmField htmlFor={`${field}-cancel`} label="주문 취소">
               <AmTextarea id={`${field}-cancel`} name="reason" required maxLength={500} rows={2} placeholder="취소 사유" />
             </AmField>
             <div className="am-ops-odetail-actions">

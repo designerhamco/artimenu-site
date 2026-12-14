@@ -118,9 +118,9 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
       try{
         try{setDraft(placeRegisteredFloorPoint(document,restoredPoint));}catch(error){setFeedback({error:true,message:(error as Error).message});}setRoomId(restoredPoint.roomId);setSelectedId(restoredPoint.pointId);
         const result=await saveRegisteredFloorPoint({...saved, document: savedLayout},restoredPoint,onSave);
-        if(result.status==="error"){setFeedback({error:true,message:`항목은 복원됐지만 배치를 저장하지 못했습니다. ${result.message}`});return;}
+        if(result.status==="error"){setFeedback({error:true,message:`항목은 복원됐지만 배치를 저장하지 못했어요. ${result.message}`});return;}
         setSaved({available:true,revision:result.revision,document:result.document});setDraft(previous=>mergeRegisteredFloorPoint(project(previous),result.document,restoredPoint.pointId));
-      }catch{setFeedback({error:true,message:"복원한 항목의 배치를 저장하지 못했습니다. 아래 저장 버튼으로 다시 저장해 주세요."});}
+      }catch{setFeedback({error:true,message:"복원한 항목의 배치를 저장하지 못했어요. 아래 저장 버튼으로 다시 저장해 주세요."});}
     });
   },[restoredPoint,onSave,saved,savedLayout,document,project]);
 
@@ -205,7 +205,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
       // Dropped on a filled cell: the two trade places (2026-12-14); anywhere else keeps the old message.
       const grid = floorRoomGrid(room), pos = position(event);
       const cell = grid ? { column: Math.min(grid.columns - 1, Math.floor(pos.x / 100 * grid.columns)), row: Math.min(grid.rows - 1, Math.floor(pos.y / 100 * grid.rows)) } : null;
-      if (!cell || !swapWith(g.pointId, cell, readableFloorDocument(project(g.before)))) setFeedback({error:true,message:"다른 테이블·키오스크 영역과 겹칠 수 없습니다. 빈 위치로 이동해 주세요."});
+      if (!cell || !swapWith(g.pointId, cell, readableFloorDocument(project(g.before)))) setFeedback({error:true,message:"다른 테이블·키오스크 영역과 겹칠 수 없어요. 빈 위치로 이동해 주세요."});
     }
     gesture.current = null;
     setDraggingId(""); setDropCell("");
@@ -285,11 +285,11 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
         if (result.status === "error") { setFeedback({ error: true, message: result.message }); return; }
         setSaved({ available: true, revision: result.revision, document: result.document });
         const savedRoom = result.document.rooms.find(room => room.id === next.id);
-        if (!savedRoom) { setFeedback({error:true,message:"룸 저장 결과를 확인하지 못했습니다. 새로고침 후 확인해 주세요."}); return; }
+        if (!savedRoom) { setFeedback({error:true,message:"룸 저장 결과를 확인하지 못했어요. 새로고침 후 확인해 주세요."}); return; }
         setDraft(previous => mergeSavedFloorRoom(previous, savedRoom));
         setRoomId(next.id); setFocusRoomNameId(next.id); setSelectedId(""); setRemoveRoom(false);
-        setFeedback({ error: false, message: "룸을 추가했습니다." });
-      } catch { setFeedback({ error: true, message: "룸을 추가하지 못했습니다. 연결 상태를 확인한 뒤 다시 시도해 주세요." }); } finally { setRoomAddPending(false); }
+        setFeedback({ error: false, message: "룸을 추가했어요." });
+      } catch { setFeedback({ error: true, message: "룸을 추가하지 못했어요. 연결 상태를 확인한 뒤 다시 시도해 주세요." }); } finally { setRoomAddPending(false); }
     });
   }
   function save() {
@@ -300,8 +300,8 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
       try {
         const result = await (onSaveEdits??onSave)(saved.revision, normalized);
         if (result.status === "error") { if(removeRoom)setRemoveError(result.message); setFeedback({ error: true, message: result.message }); return; }
-        setDraft(result.document); setSaved({ available: true, revision: result.revision, document: result.document }); setFeedback({ error: false, message: "배치도를 저장했습니다." });
-      } catch { if(removeRoom)setRemoveError("배치 변경을 저장하지 못했습니다. 다시 시도해 주세요."); setFeedback({ error: true, message: "배치도를 저장하지 못했습니다. 연결 상태를 확인한 뒤 다시 시도해 주세요." }); }
+        setDraft(result.document); setSaved({ available: true, revision: result.revision, document: result.document }); setFeedback({ error: false, message: "배치도를 저장했어요." });
+      } catch { if(removeRoom)setRemoveError("배치 변경을 저장하지 못했어요. 다시 시도해 주세요."); setFeedback({ error: true, message: "배치도를 저장하지 못했어요. 연결 상태를 확인한 뒤 다시 시도해 주세요." }); }
     });
   }
   async function renameRoom(id: string, name: string, emoji?: string): Promise<InlineNameResult> {
@@ -320,7 +320,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
       const updated = result.document.rooms.find(item => item.id === id)!;
       setSaved({ available: true, revision: result.revision, document: result.document });
       setDraft(previous => ({ ...previous, rooms: previous.rooms.map(item => item.id === id ? { ...item, name: updated.name, emoji: updated.emoji, aspectRatio: updated.aspectRatio } : item) }));
-      setFeedback({ error: false, message: "룸 이름을 저장했습니다." });
+      setFeedback({ error: false, message: "룸 이름을 저장했어요." });
       return { status: "success", value: updated.name };
     } finally { setRenamePending(false); }
   }
@@ -334,17 +334,17 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
     setRemoveError(null);
     startTransition(async()=>{
       try {
-        if(!onRemoveRoom) {setRemoveError("룸 정리 기능을 사용할 수 없습니다. 새로고침해 주세요.");return;}
+        if(!onRemoveRoom) {setRemoveError("룸 정리 기능을 사용할 수 없어요. 새로고침해 주세요.");return;}
         const result=await onRemoveRoom(saved.revision,request);
         if(result.status==="error"){setRemoveError(result.message);return;}
-        setSaved({available:true,revision:result.revision,document:result.document});setDraft(result.document);setRoomId(result.document.rooms[0]?.id??"");setSelectedId("");setRemoveRoom(false);setFeedback({error:false,message:result.message??"룸을 정리했습니다."});
-      } catch {setRemoveError("룸을 정리하지 못했습니다. 새로고침 후 상태를 확인해 주세요.");}
+        setSaved({available:true,revision:result.revision,document:result.document});setDraft(result.document);setRoomId(result.document.rooms[0]?.id??"");setSelectedId("");setRemoveRoom(false);setFeedback({error:false,message:result.message??"룸을 정리했어요."});
+      } catch {setRemoveError("룸을 정리하지 못했어요. 새로고침 후 상태를 확인해 주세요.");}
     });
   }
   const roomAction=<RoomRemovalDialog open={removeRoom} onOpenChange={open=>{setRemoveError(null);setRemoveRoom(open);}} room={room} rooms={document.rooms} points={roomPoints} pending={pending} disabled={pending||Boolean(layoutLock)||!room||!initial.available||Boolean(room.gridSize && roomPoints.length)} dirty={dirty&&saved.document.rooms.some(item=>item.id===room?.id)} saved={saved.document.rooms.some(item=>item.id===room?.id)} error={removeError} onSave={save} onRemove={removeRoomWithPoints} returnFocusRef={roomAddRef} trigger={requireEdit ? <button type="button" className="am-ops-gbtn" data-tone="danger">룸 삭제</button> : undefined}/>;
   const hasSpace=Boolean(room&&document.placements.length<200&&canPlaceFloorPoint(document,room.id));
   const canRegister = !layoutLock && initial.available && hasSpace && Boolean(room && saved.document.rooms.some(savedRoom => savedRoom.id === room.id));
-  const registrationContent = registration?.({ canRegister, roomId: room?.id ?? "", pending, blockedReason: layoutLock ?? (!hasSpace&&room ? "룸에 빈 배치 공간이 부족합니다. 다른 룸을 선택해 주세요." : !initial.available ? "룸 정보를 확인할 수 없어 등록할 수 없습니다. 새로고침 후 다시 확인해 주세요." : document.rooms.length ? "룸을 먼저 저장하면 테이블·키오스크를 만들 수 있습니다." : "룸을 먼저 추가하면 테이블·키오스크를 만들 수 있습니다.") });
+  const registrationContent = registration?.({ canRegister, roomId: room?.id ?? "", pending, blockedReason: layoutLock ?? (!hasSpace&&room ? "룸에 빈 배치 공간이 부족해요. 다른 룸을 선택해 주세요." : !initial.available ? "룸 정보를 확인할 수 없어 등록할 수 없어요. 새로고침 후 다시 확인해 주세요." : document.rooms.length ? "룸을 먼저 저장하면 테이블·키오스크를 만들 수 있어요." : "룸을 먼저 추가하면 테이블·키오스크를 만들 수 있어요.") });
   const checkedPoints = checked.map(point => point.pointId);
   function archiveCheckedPoints() {
     if (!archiveSelection || !onArchivePoints || layoutLock) return;
@@ -358,7 +358,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
         clearSelection();
         setFeedback({ error: false, message: result.message });
       } catch {
-        setArchiveError("보관 결과를 확인하지 못했습니다. 새로고침 후 다시 확인해 주세요.");
+        setArchiveError("보관 결과를 확인하지 못했어요. 새로고침 후 다시 확인해 주세요.");
       }
     });
   }
@@ -472,7 +472,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
     {sideFooter}
     {saveBox}
   </aside>;
-  if (!initial.available) return <div className="am am-ops-dlg">{roomForm}{registrationContent}<AmNotice tone="warning" role="status">{initial.unavailableMessage ?? "배치도를 불러오지 못했습니다. 새로고침 후 다시 확인해 주세요."}</AmNotice></div>;
+  if (!initial.available) return <div className="am am-ops-dlg">{roomForm}{registrationContent}<AmNotice tone="warning" role="status">{initial.unavailableMessage ?? "배치도를 불러오지 못했어요. 새로고침 후 다시 확인해 주세요."}</AmNotice></div>;
   return <>
     <ActionFeedbackToast message={feedback?.error === false ? feedback.message : undefined} eventKey={feedback} />
     <AmRoomTabs label="매장 공간" rooms={document.rooms} value={room?.id ?? ""} disabled={pending} busyRoomId={renamePending ? room?.id : undefined}
@@ -495,8 +495,8 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
       {titleTools}
     </AmOpsTitlebarTools>
     <div className="am-ops-floor-body">
-    <FloorPlanWorkspace roomManagement tools={<FloorPlanDesktopNotice returnFocusRef={registrationToolbarRef} />} footer={<><p id={helpId} className="sr-only" role="status">{selectedPoint ? `${selectedPoint.label} 선택됨 · ${mobile ? "모바일에서는 위치를 편집할 수 없습니다." : "끌거나 방향키로 다른 빈칸에 옮길 수 있어요. ✕를 누르면 아직 배치 안 한 것으로 빠져요."}` : "테이블·키오스크를 고르거나 빈칸을 눌러 배치해 주세요."}</p></>}>
-      {!room ? <div className="am-floor-empty"><LayoutGrid aria-hidden="true" /><h3>배치할 공간을 만들어 주세요</h3><p>‘룸 추가’로 공간을 만들면 등록된 테이블·키오스크의 영역을 배치할 수 있습니다.</p></div> : <FloorPlanViewport name={room.name} fit={Boolean(grid)}><FloorPlanCanvas ref={boardRef} data-mobile-cards="true" name={room.name} grid={floorRoomGrid(room)} editing={editing} onPointerDown={event => { if (event.target === event.currentTarget) clearSelection(); }} aria-describedby={helpId} onPointerMove={move} onPointerUp={e => end(e)} onPointerCancel={e => end(e, true)} onLostPointerCapture={e => end(e, true)} onKeyDown={event => { if (event.key !== "Escape") return; const g = gesture.current; if (!g) return; setDraft(g.before); gesture.current = null; if (boardRef.current?.hasPointerCapture(g.pointerId)) boardRef.current.releasePointerCapture(g.pointerId); }}>
+    <FloorPlanWorkspace roomManagement tools={<FloorPlanDesktopNotice returnFocusRef={registrationToolbarRef} />} footer={<><p id={helpId} className="sr-only" role="status">{selectedPoint ? `${selectedPoint.label} 선택됨 · ${mobile ? "모바일에서는 위치를 편집할 수 없어요." : "끌거나 방향키로 다른 빈칸에 옮길 수 있어요. ✕를 누르면 아직 배치 안 한 것으로 빠져요."}` : "테이블·키오스크를 고르거나 빈칸을 눌러 배치해 주세요."}</p></>}>
+      {!room ? <div className="am-floor-empty"><LayoutGrid aria-hidden="true" /><h3>배치할 공간을 만들어 주세요</h3><p>‘룸 추가’로 공간을 만들면 등록된 테이블·키오스크의 영역을 배치할 수 있어요.</p></div> : <FloorPlanViewport name={room.name} fit={Boolean(grid)}><FloorPlanCanvas ref={boardRef} data-mobile-cards="true" name={room.name} grid={floorRoomGrid(room)} editing={editing} onPointerDown={event => { if (event.target === event.currentTarget) clearSelection(); }} aria-describedby={helpId} onPointerMove={move} onPointerUp={e => end(e)} onPointerCancel={e => end(e, true)} onLostPointerCapture={e => end(e, true)} onKeyDown={event => { if (event.key !== "Escape") return; const g = gesture.current; if (!g) return; setDraft(g.before); gesture.current = null; if (boardRef.current?.hasPointerCapture(g.pointerId)) boardRef.current.releasePointerCapture(g.pointerId); }}>
         {editing && grid ? openCells.map(cell => {
           const key = `${cell.column}:${cell.row}`, rect = floorCellRect(grid, cell.column, cell.row);
           const where = `${cell.row + 1}행 ${cell.column + 1}열`;
@@ -537,7 +537,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
             if(!changePlacement(p.pointId, { ...p, x: p.x + (e.key === "ArrowRight" ? stepX : e.key === "ArrowLeft" ? -stepX : 0), y: p.y + (e.key === "ArrowDown" ? stepY : e.key === "ArrowUp" ? -stepY : 0) })) {
               const at = keyGrid ? floorGridCell(keyGrid, p) : null;
               const next = at ? { column: at.column + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0), row: at.row + (e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0) } : null;
-              if (!next || !swapWith(p.pointId, next)) setFeedback({error:true,message:"다른 영역과 겹칠 수 없습니다."});
+              if (!next || !swapWith(p.pointId, next)) setFeedback({error:true,message:"다른 영역과 겹칠 수 없어요."});
             }
           }} />;
         })}
@@ -563,7 +563,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
       </div>
     </AmDialog>
     <AmDialog open={Boolean(archiveSelection)} onOpenChange={open => { if (!open) setArchiveSelection(undefined); }} busy={pending} size="sm" surface="ops"
-      title={`선택한 ${archiveSelection?.length ?? 0}개 항목을 보관할까요?`} subtitle="운영 목록에서는 빠지며, 기존 주문·호출 기록은 유지됩니다."
+      title={`선택한 ${archiveSelection?.length ?? 0}개 항목을 보관할까요?`} subtitle="운영 목록에서는 빠지며, 기존 주문·호출 기록은 유지돼요."
       footer={<>
         <AmButton disabled={pending} onClick={() => setArchiveSelection(undefined)}>취소</AmButton>
         <AmButton variant="primary" disabled={pending || Boolean(layoutLock)} onClick={archiveCheckedPoints}>보관하기</AmButton>
@@ -572,7 +572,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
     </AmDialog>
     <div className="am-ops-dlg">
       {feedback?.error ? <AmNotice tone="error" role="alert">{feedback.message}</AmNotice> : null}
-      {pending ? <LoadingState inline label={roomAddPending ? "룸을 추가하고 있습니다." : renamePending ? "룸 이름을 저장하고 있습니다." : "배치도를 저장하고 있습니다."} /> : null}
+      {pending ? <LoadingState inline label={roomAddPending ? "룸을 추가하고 있어요." : renamePending ? "룸 이름을 저장하고 있어요." : "배치도를 저장하고 있어요."} /> : null}
     </div>
     </div>
     </AmRoomTabs>
