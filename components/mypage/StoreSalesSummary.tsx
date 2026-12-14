@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ChevronLeft, ChevronRight } from "@/app/components/ui/site-arrow";
-import { AmOpsEmpty } from "@/components/renewal/AmOps";
+import InfoTooltip from "@/components/ui/InfoTooltip";
 import { AmOpsTitlebarTools } from "@/components/renewal/AmOpsWork";
 import type { SalesMonthSummary } from "@/lib/sales-summary";
 
@@ -91,7 +91,7 @@ export default function StoreSalesSummary({ summary, menuId, ordersAvailable, na
       <section className="am-ops-sales-main" aria-label="매출 요약">
         <div className="am-ops-sales-hero">
           <div className="am-ops-sales-total" title={`결제 완료 ${count(summary.monthTotals.paidOrderCount)}건`}>
-            <span>{navigation.current ? "이번 달" : month} 결제 완료</span>
+            <span>{navigation.current ? "이번 달" : month} 결제 완료<InfoTooltip label="결제 완료액 안내"><p>매장에서 결제 완료로 처리한 카드·현금 주문과 온라인 결제 주문을 더해요. 취소·환불·미결제 주문은 빼고, 정산 금액이나 수수료는 반영하지 않아요.</p><p>주문 수는 주문이 들어온 날, 결제 완료액은 결제를 마친 날을 기준으로 세고, 날짜는 한국 시간이에요.</p></InfoTooltip></span>
             <b>{count(summary.monthTotals.collectedAmount)}<small>원</small></b>
             <span className="sr-only">결제 완료 {count(summary.monthTotals.paidOrderCount)}건</span>
           </div>
@@ -105,7 +105,7 @@ export default function StoreSalesSummary({ summary, menuId, ordersAvailable, na
       <div className="am-ops-sales-side">
         <section className="am-ops-sbox" aria-label="많이 팔린 메뉴">
           <h2 className="am-ops-h-content">많이 팔린 메뉴 <small>10위까지</small></h2>
-          {!summary.topItems.length ? <AmOpsEmpty>결제 완료된 메뉴가 없습니다.</AmOpsEmpty> : <ol className="am-ops-topmenu">
+          {!summary.topItems.length ? <p className="am-ops-sales-empty">아직 결제된 메뉴가 없어요</p> : <ol className="am-ops-topmenu">
             {summary.topItems.map((item, index) => <li key={item.name} title={`${count(item.quantity)}개 · ${formatSalesAmount(item.collectedAmount)}`}>
               <i>{index + 1}</i>
               <span>{item.name}<span className="sr-only"> {count(item.quantity)}개</span></span>
@@ -116,7 +116,7 @@ export default function StoreSalesSummary({ summary, menuId, ordersAvailable, na
         </section>
         <section className="am-ops-sbox" aria-label="결제 수단">
           <h2 className="am-ops-h-content">결제 수단</h2>
-          {!summary.paymentMethods.length ? <AmOpsEmpty>결제 완료 내역이 없습니다.</AmOpsEmpty> : <>
+          {!summary.paymentMethods.length ? <p className="am-ops-sales-empty">아직 결제 내역이 없어요</p> : <>
             <div className="am-ops-split" aria-hidden="true">
               {summary.paymentMethods.map((method, index) => <i key={method.method} style={{ flexGrow: Math.max(method.collectedAmount, 1), background: METHOD_TONES[index % METHOD_TONES.length] }} />)}
             </div>
@@ -134,10 +134,11 @@ export default function StoreSalesSummary({ summary, menuId, ordersAvailable, na
         </section>
         <dl className="am-ops-sbox am-ops-sales-states">
           <div title={formatSalesAmount(summary.orderStates.cancelledOrderAmount)}><dt>취소 주문</dt><dd>{count(summary.orderStates.cancelledOrderCount)}건</dd><dd className="sr-only">{formatSalesAmount(summary.orderStates.cancelledOrderAmount)}</dd></div>
-          <div title={formatSalesAmount(summary.orderStates.unpaidOrderAmount)} data-alert={summary.orderStates.unpaidOrderCount > 0 ? "" : undefined}><dt>{navigation.current ? "아직 결제 안 됨" : "미결제로 남은 주문"}</dt><dd>{count(summary.orderStates.unpaidOrderCount)}건</dd><dd className="sr-only">{formatSalesAmount(summary.orderStates.unpaidOrderAmount)}</dd></div>
+          <div title={formatSalesAmount(summary.orderStates.unpaidOrderAmount)} data-alert={summary.orderStates.unpaidOrderCount > 0 ? "" : undefined}><dt>{navigation.current ? "아직 결제 안 됨" : "미결제로 남은 주문"}</dt><dd>{navigation.current && ordersAvailable && summary.orderStates.unpaidOrderCount > 0
+            ? <Link href={`/mypage/menus/${menuId}/orders?stage=unpaid`} aria-label={`아직 결제 안 된 주문 ${count(summary.orderStates.unpaidOrderCount)}건 카운터에서 보기`}>{count(summary.orderStates.unpaidOrderCount)}건<ChevronRight aria-hidden="true" /></Link>
+            : <>{count(summary.orderStates.unpaidOrderCount)}건</>}</dd><dd className="sr-only">{formatSalesAmount(summary.orderStates.unpaidOrderAmount)}</dd></div>
         </dl>
       </div>
     </div>
-    <p className="am-ops-muted am-ops-foot-note">결제 완료액에는 매장에서 결제 완료 처리한 카드·현금 및 PG 결제 완료 주문을 포함합니다. 취소·환불·미결제는 제외하며, 정산 금액과 수수료는 반영하지 않습니다. 주문은 접수일, 결제 완료액은 결제 완료일을 기준으로 집계하고, 날짜는 한국 시간입니다.</p>
   </div>;
 }

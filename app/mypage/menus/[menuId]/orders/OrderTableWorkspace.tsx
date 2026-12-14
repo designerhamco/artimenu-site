@@ -52,7 +52,9 @@ function useFloorDensity() {
   return [density, set] as const;
 }
 
-export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, floorPlan, records, orders, permissions, receptionControl, mutateAction, transitionAction, pending, onPrint, manualOrderActions, moveAction, settlementGroups, settlementAction, alimtalkAction }: {
+export default function OrderTableWorkspace({ initialStage = "all", autoAccept = true, menuSiteId, floorPlan, records, orders, permissions, receptionControl, mutateAction, transitionAction, pending, onPrint, manualOrderActions, moveAction, settlementGroups, settlementAction, alimtalkAction }: {
+  /** ?stage=unpaid (매출's "아직 결제 안 됨" link) opens the counter on that stage. */
+  initialStage?: Stage;
   menuSiteId: string;
   floorPlan: OperationsFloorPlan;
   records: OperationHistoryRecord[];
@@ -71,7 +73,7 @@ export default function OrderTableWorkspace({ autoAccept = true, menuSiteId, flo
   pending: boolean;
 }) {
   const [view, setView] = useState("map");
-  const [stage, setStage] = useState<Stage>("all");
+  const [stage, setStage] = useState<Stage>(initialStage);
   const [roomId, setRoomId] = useState("");
   const [listRoomId, setListRoomId] = useState("all");
   const [selection, setSelection] = useState<TableSelection>();
