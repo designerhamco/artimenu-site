@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 import { ChevronDown } from '@/app/components/ui/site-arrow';
 import { Eye, Heart, Search } from '@/app/components/ui/site-icon';
-import { AmCard, amButtonClass } from '@/components/renewal';
+import { AmCard, AmNotice, amButtonClass } from '@/components/renewal';
+import AmDialog from '@/components/renewal/AmDialog';
+import { AmKv } from '@/components/renewal/account';
 import { AmTemplateCard, AmTemplateGrid } from '@/components/renewal/AmTemplateCard';
 import { templateCardChips, templateCardMeta } from '@/components/templates/template-card-copy';
 import useTemplateFavorites from '@/components/templates/useTemplateFavorites';
@@ -52,7 +54,7 @@ export default function MenuDesignSwitcher({ menuId, current, service, basic = f
   }
 
   if (basic) return <BasicTemplatePicker current={current} choices={choices} currentDesign={currentDesign ?? undefined} service={service}
-    pending={pending} disabled={disabled} errorMessage={errorMessage} onApply={(id) => { setSelection(id); void applyDesign(id); }} />;
+    pending={pending} disabled={disabled} errorMessage={errorMessage} onApply={(id) => { setSelection(id); return applyDesign(id); }} />;
 
   return <ContentPanel><div className="site-stack-copy"><div className="site-action-row"><h3 className="type-content-title">디자인 교체</h3><HelpTooltip label="디자인 교체 도움말">{help}</HelpTooltip></div>
     <form className="site-form-row" onSubmit={(event) => { event.preventDefault(); void applyDesign(); }}>
@@ -80,7 +82,7 @@ function BasicTemplatePicker({ current, choices, currentDesign, pending, disable
   pending: boolean;
   disabled: boolean;
   errorMessage: string;
-  onApply: (id: string) => void;
+  onApply: (id: string) => Promise<void>;
 }) {
   const [kind, setKind] = useState<(typeof KIND_FILTERS)[number]['key']>('all');
   const [industry, setIndustry] = useState<CatalogIndustry>('all');
@@ -166,13 +168,20 @@ function BasicTemplatePicker({ current, choices, currentDesign, pending, disable
           <button type="button" aria-label="다음 페이지" disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)}><ChevronDown size={18} aria-hidden="true" style={{ transform: 'rotate(-90deg)' }} /></button>
         </nav>
       )}
-      {confirmTarget && (
-        <div className="am-confirm am-confirm-neutral" role="alertdialog" aria-label="템플릿 교체 확인">
-          <span>‘{confirmTarget.name}’으로 바꿀까요? 메뉴 내용과 공개 주소는 그대로예요.</span>
-          <button type="button" className="am-btn am-btn-sm" onClick={() => setConfirmId('')}>취소</button>
-          <button type="button" className="am-btn am-btn-sm am-btn-primary" disabled={pending} onClick={() => { onApply(confirmTarget.id); setConfirmId(''); }}>{pending ? '교체 중…' : '교체'}</button>
-        </div>
-      )}
+      {/* 2026-12-14: the swap asks in a layer popup and applies (saves) at once on 바꾸기; no bottom 저장 needed. */}
+      <AmDialog open={Boolean(confirmTarget)} onOpenChange={(next) => { if (!next) setConfirmId(''); }} busy={pending} size="sm"
+        title="템플릿을 바꿀까요?"
+        footer={<>
+          <button type="button" className={amButtonClass()} disabled={pending} onClick={() => setConfirmId('')}>취소</button>
+          <button type="button" className={amButtonClass({ variant: 'primary' })} disabled={pending || !confirmTarget}
+            onClick={async () => { if (!confirmTarget) return; await onApply(confirmTarget.id); setConfirmId(''); }}>{pending ? '바꾸는 중…' : '바꾸기'}</button>
+        </>}>
+        {confirmTarget && <AmKv rows={[
+          { label: '지금 템플릿', value: currentDesign?.name ?? '-' },
+          { label: '바꿀 템플릿', value: confirmTarget.name },
+        ]} />}
+        <AmNotice tone="info">메뉴·사진·공개 주소는 그대로예요. 지금 쓰는 색·글꼴은 보관돼서, 이 템플릿으로 다시 돌아오면 그대로 써요. 바꾸기를 누르면 바로 저장돼요.</AmNotice>
+      </AmDialog>
       {(errorMessage || message) && <p role="alert" className="am-error">{errorMessage || message}</p>}
     </AmCard>
   );
