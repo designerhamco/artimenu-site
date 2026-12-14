@@ -1,5 +1,7 @@
 import "server-only";
 
+import { createHmac } from "node:crypto";
+
 import {
   decryptPgSecret,
   encryptPgSecret,
@@ -21,4 +23,9 @@ export function sealOrderPgSecret(plain: string, binding: PgSecretBinding) {
 
 export function openOrderPgSecret(token: string, binding: PgSecretBinding) {
   return decryptPgSecret(token, kek(), binding);
+}
+
+/** 테스트 결제 표(쿠키) 서명 키: 마스터 키에서 따로 뽑아 쓴다. */
+export function orderPgTicketKey() {
+  return createHmac("sha256", kek()).update("artimenu-order-pg-test-ticket:v1").digest();
 }

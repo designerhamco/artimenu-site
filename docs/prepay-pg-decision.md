@@ -21,7 +21,11 @@
 | 토스 서버 연동 | `lib/order-pg-toss.ts` | 승인·조회·취소·웹훅 서명 함수와 테스트. 실제 호출하는 경로 없음 |
 | 결제 결과 대조 | `lib/order-prepay-verification.ts` | 승인 결과와 저장한 시도 비교 |
 
-설정 화면(주문 설정 › 온라인 결제 연결)과 손님 결제 버튼은 시안 승인 뒤에 만든다. 손님 버튼은 고객 메뉴판 영역이라 따로 승인한다.
+| 설정 화면 (2026-12-14) | `components/mypage/OrderPrepaySettings.tsx`, `lib/server/order-prepay-provider-service.ts`, `orders/settings/prepay-actions.ts`, `orders/settings/pg-test/route.ts` | 주문 설정 › 온라인 결제 (사장님만). 키 저장·확인, 테스트 결제(승인 후 바로 취소), 연결 끊기. 마이그레이션 전에는 '준비 중' |
+
+손님 결제 버튼은 고객 메뉴판 영역이라 따로 승인한다. 그 전까지 설정의 손님 결제 방식은 잠겨 있다.
+
+설정 화면에서 아직 확인하지 않은 것: 토스 결제창 v2 SDK(`https://js.tosspayments.com/v2/standard`)로 실제 테스트 키 결제창이 열리는지, 결과 주소로 `paymentKey`·`orderId`·`amount`가 돌아오는지. 마이그레이션을 적용한 뒤 테스트 키로 확인한다. 웹훅 주소(`/api/pg/webhook/{token}`)는 화면에 보이지만 받는 곳은 손님 결제와 함께 만든다.
 
 ## 남은 확인 (실결제 전 필수)
 

@@ -1757,6 +1757,51 @@ export type Database = {
           },
         ]
       }
+      menu_payment_providers: {
+        Row: {
+          id: string
+          menu_site_id: string
+          provider: string
+          environment: string
+          public_config: Json
+          secret_ciphertext: string
+          webhook_secret_ciphertext: string | null
+          secret_last4: string
+          webhook_token: string
+          status: string
+          verified_at: string | null
+          test_payment_passed_at: string | null
+          updated_by: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          menu_site_id: string
+          provider: string
+          environment: string
+          public_config: Json
+          secret_ciphertext: string
+          webhook_secret_ciphertext?: string | null
+          secret_last4: string
+          webhook_token?: string
+          status?: string
+          verified_at?: string | null
+          test_payment_passed_at?: string | null
+          updated_by: string
+        }
+        Update: {
+          public_config?: Json
+          secret_ciphertext?: string
+          webhook_secret_ciphertext?: string | null
+          secret_last4?: string
+          status?: string
+          verified_at?: string | null
+          test_payment_passed_at?: string | null
+          updated_by?: string
+        }
+        Relationships: []
+      }
       menu_alimtalk_channels: {
         Row: {
           template_code: string
