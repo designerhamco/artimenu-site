@@ -1,4 +1,5 @@
 import SitePage from "@/components/layout/SitePage";
+import OrderAutoPrinter from "@/components/mypage/OrderAutoPrinter";
 import { Armchair, BarChart3, BellRing, ChefHat, LayoutGrid, QrCode, Receipt, Settings, Ticket } from "@/app/components/ui/site-icon";
 import { SERVICE_TIER_LABELS, getServiceTierLock } from "@/lib/service-tiers";
 import OperationSiteSelector from "@/components/mypage/OperationSiteSelector";
@@ -226,6 +227,7 @@ export default async function StoreOperationsShell({
           {user && (activeSection === "orders" || activeSection === "kitchen") && (
             <OrderUpdateRefresh userId={user.id} menuSiteId={allMenus ? undefined : selectedSite?.menuSiteId} kitchen={activeSection === "kitchen"} />
           )}
+          {selectedSite && !allMenus && selectedSite.operationAccess.orders ? <OrderAutoPrinter menuSiteId={selectedSite.menuSiteId} menuSiteName={selectedSite.name} /> : null}
           {children}
         </section>
       </AmOpsShell>

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DEFAULT_RECEIPT_PAPER, KITCHEN_AUTO_PRINT_KEY, RECEIPT_PAPER_KEY, parseReceiptPaper, readKitchenAutoPrint, readReceiptPaper, saveKitchenAutoPrint, saveReceiptPaper } from "./receipt-paper";
+import { DEFAULT_RECEIPT_PAPER, AUTO_PRINT_SINCE_KEY, RECEIPT_PAPER_KEY, parseReceiptPaper, readAutoPrintSince, readReceiptPaper, saveAutoPrint, saveReceiptPaper } from "./receipt-paper";
 
 test("영수증 용지 폭은 58mm만 따로 인식하고 나머지는 80mm로 읽는다", () => {
   assert.equal(DEFAULT_RECEIPT_PAPER, "80");
@@ -31,7 +31,7 @@ test("용지 폭은 이 브라우저에 저장되고, 저장을 막은 브라우
   }
 });
 
-test("조리 시작 자동 인쇄는 꺼진 채 시작하고, 켜고 끈 값을 이 브라우저에 남긴다", () => {
+test("자동 인쇄는 꺼진 채 시작하고, 켠 순간부터의 주문만 뽑도록 켠 시각을 남긴다", () => {
   const original = globalThis.window;
   const storage = new Map<string, string>();
   const fakeWindow = {
@@ -44,13 +44,14 @@ test("조리 시작 자동 인쇄는 꺼진 채 시작하고, 켜고 끈 값을 
   };
   Object.defineProperty(globalThis, "window", { value: fakeWindow, configurable: true, writable: true });
   try {
-    assert.equal(readKitchenAutoPrint(), false);
-    assert.equal(saveKitchenAutoPrint(true), true);
-    assert.equal(storage.get(KITCHEN_AUTO_PRINT_KEY), "1");
-    assert.equal(readKitchenAutoPrint(), true);
-    assert.equal(saveKitchenAutoPrint(false), true);
-    assert.equal(storage.has(KITCHEN_AUTO_PRINT_KEY), false);
-    assert.equal(readKitchenAutoPrint(), false);
+    assert.equal(readAutoPrintSince(), null);
+    assert.equal(saveAutoPrint(true, 1_765_000_000_000), true);
+    assert.equal(storage.get(AUTO_PRINT_SINCE_KEY), "1765000000000");
+    assert.equal(readAutoPrintSince(), 1_765_000_000_000);
+    storage.set(AUTO_PRINT_SINCE_KEY, "abc");
+    assert.equal(readAutoPrintSince(), null);
+    assert.equal(saveAutoPrint(false), true);
+    assert.equal(storage.has(AUTO_PRINT_SINCE_KEY), false);
   } finally {
     Object.defineProperty(globalThis, "window", { value: original, configurable: true, writable: true });
   }

@@ -39,25 +39,29 @@ export function saveReceiptPaper(paper: ReceiptPaper): boolean {
   return saved;
 }
 
-/** 조리 시작하면 자동 인쇄 (이 기기): also per browser, since only the device with the printer should print. */
-export const KITCHEN_AUTO_PRINT_KEY = "artimenu:kitchen-auto-print";
+/**
+ * 주문이 접수되면 자동 인쇄 (이 기기): per browser, since only the device with the printer should print. Stored as the
+ * moment it was turned on, so orders taken before that are never printed by surprise.
+ */
+export const AUTO_PRINT_SINCE_KEY = "artimenu:auto-print-since";
 
-export function readKitchenAutoPrint(): boolean {
-  if (typeof window === "undefined") return false;
+export function readAutoPrintSince(): number | null {
+  if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem(KITCHEN_AUTO_PRINT_KEY) === "1";
+    const value = Number(window.localStorage.getItem(AUTO_PRINT_SINCE_KEY));
+    return Number.isFinite(value) && value > 0 ? value : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
-/** Returns false when the browser refuses storage; open pages on this tab still follow the choice. */
-export function saveKitchenAutoPrint(on: boolean): boolean {
+/** Turning it on starts from now; returns false when the browser refuses storage. */
+export function saveAutoPrint(on: boolean, now = Date.now()): boolean {
   if (typeof window === "undefined") return false;
   let saved = true;
   try {
-    if (on) window.localStorage.setItem(KITCHEN_AUTO_PRINT_KEY, "1");
-    else window.localStorage.removeItem(KITCHEN_AUTO_PRINT_KEY);
+    if (on) window.localStorage.setItem(AUTO_PRINT_SINCE_KEY, String(now));
+    else window.localStorage.removeItem(AUTO_PRINT_SINCE_KEY);
   } catch {
     saved = false;
   }

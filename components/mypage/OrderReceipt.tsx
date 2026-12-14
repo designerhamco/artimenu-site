@@ -28,11 +28,36 @@ export default function OrderReceipt({
   order,
   menuSiteName,
   paper = "80",
+  variant = "bill",
 }: {
   order: OrderReceiptData;
   menuSiteName: string;
   paper?: ReceiptPaper;
+  /** bill = 청구서 · 영수증 with prices; kitchen = 주방 주문서 (no prices: number, table, quantity × menu, options, request). */
+  variant?: "bill" | "kitchen";
 }) {
+  if (variant === "kitchen") return (
+    <section data-order-receipt data-receipt-paper={paper} data-receipt-kind="kitchen" className="am-receipt">
+      <p className="am-receipt-kind">주방 주문서 · {menuSiteName}</p>
+      <p className="am-receipt-number">#{order.orderNumber}</p>
+      <p className="am-receipt-table">{order.tableLabel}</p>
+      <p className="am-receipt-time">{formatKoreanDateTime(order.createdAt)}</p>
+      <hr className="am-receipt-rule" />
+      {order.items.map((item) => (
+        <div key={item.id} className="am-receipt-item">
+          <p className="am-receipt-kline"><span className="am-receipt-qty">{item.quantity}</span><span className="am-receipt-kname">{item.name}</span></p>
+          {item.options.map((option) => (
+            <p key={`${item.id}-${option.groupName}-${option.valueName}`} className="am-receipt-option">
+              - {option.groupName}: {option.valueName}
+            </p>
+          ))}
+        </div>
+      ))}
+      {order.requestText ? <p className="am-receipt-request">요청: {order.requestText}</p> : null}
+      <hr className="am-receipt-rule" />
+      <p className="am-receipt-state">메뉴 {order.items.reduce((sum, item) => sum + item.quantity, 0)}개</p>
+    </section>
+  );
   return (
     <section data-order-receipt data-receipt-paper={paper} className="am-receipt">
       <h2 className="am-receipt-store">{menuSiteName}</h2>

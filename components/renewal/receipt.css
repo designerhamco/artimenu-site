@@ -16,3 +16,14 @@
 .am-receipt-request { margin-top: 2mm; padding: 1.5mm 2mm; border: 1px solid #000; font-weight: 600; }
 .am-receipt-total { font-size: 1.2em; font-weight: 700; }
 .am-receipt-state { margin-top: 2mm; font-size: 0.85em; }
+
+/* 주방 주문서 (2026-12-14): no prices; the number, table and menus read from across the kitchen. */
+.am-receipt-kind { font-size: 0.85em; text-align: center; }
+.am-receipt-number { margin-top: 1mm; font-size: 2.4em; font-weight: 700; line-height: 1.1; text-align: center; }
+.am-receipt-table { font-size: 1.5em; font-weight: 700; text-align: center; }
+.am-receipt-kline { display: flex; align-items: baseline; gap: 2mm; font-size: 1.3em; font-weight: 700; }
+.am-receipt-qty { flex: none; min-inline-size: 1.6em; }
+.am-receipt-qty::after { content: " ×"; font-weight: 400; }
+.am-receipt-kname { min-width: 0; }
+[data-receipt-kind="kitchen"] .am-receipt-option { padding-left: 3mm; font-size: 1.05em; }
+[data-receipt-kind="kitchen"] .am-receipt-request { font-size: 1.15em; }
