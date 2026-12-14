@@ -76,11 +76,11 @@ export default function OrderPrepaySettings({ menuId, initial, actions, testResu
   const result = testResult ? TEST_RESULTS[testResult] : undefined;
 
   if (!page.available) {
-    return <section className="am-ops-prepay" aria-label="온라인 결제">
-      <AmOpsCard flush title="온라인 결제"><div className="am-ops-srow-note">
+    return <section className="am-ops-prepay" aria-label="선결제 설정">
+      <AmOpsCard flush title="선결제 설정"><div className="am-ops-srow-note">
         <AmNotice tone={page.reason === "load-failed" ? "warning" : "info"} role="status">
-          {page.reason === "not-ready" ? "온라인 결제 연결을 준비하고 있어요. 열리면 여기서 결제 키를 넣을 수 있어요."
-            : page.reason === "owner-only" ? "온라인 결제는 사장님이 연결해요."
+          {page.reason === "not-ready" ? "선결제 연결을 준비하고 있어요. 열리면 여기서 결제 키를 넣을 수 있어요."
+            : page.reason === "owner-only" ? "선결제는 사장님이 연결해요."
               : "연결 정보를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요."}
         </AmNotice>
       </div></AmOpsCard>
@@ -110,7 +110,7 @@ export default function OrderPrepaySettings({ menuId, initial, actions, testResu
   }
   async function disconnect() {
     if (!actions || disabled) return;
-    if (!(await stepUp.ensure("온라인 결제 연결 끊기"))) return;
+    if (!(await stepUp.ensure("선결제 연결 끊기"))) return;
     start(async () => {
       const next = await actions.disconnect();
       apply(next);
@@ -185,7 +185,7 @@ export default function OrderPrepaySettings({ menuId, initial, actions, testResu
     </div>
   </AmOpsCard>;
 
-  return <section className="am-ops-prepay" aria-label="온라인 결제">
+  return <section className="am-ops-prepay" aria-label="선결제 설정">
     <ActionFeedbackToast message={notice?.text} eventKey={notice?.event} />
     {stepUp.dialog}
     <div className="am-ops-prepay-main">
@@ -247,7 +247,7 @@ export default function OrderPrepaySettings({ menuId, initial, actions, testResu
         <ul className="am-ops-prepay-help"><li>결제한 돈은 토스페이먼츠가 <b>매장 계좌</b>로 정산해요</li><li>수수료와 정산일은 매장과 토스페이먼츠의 계약대로예요</li><li>아티메뉴는 결제를 확인하고 주문을 만드는 일만 해요</li></ul>
       </AmOpsCard>
     </aside>
-    <AmDialog open={confirmOff} onOpenChange={setConfirmOff} title="온라인 결제 연결을 끊을까요?" size="sm" surface="ops" busy={busy}
+    <AmDialog open={confirmOff} onOpenChange={setConfirmOff} title="선결제 연결을 끊을까요?" size="sm" surface="ops" busy={busy}
       footer={<><button type="button" className={amButtonClass()} disabled={busy} onClick={() => setConfirmOff(false)}>돌아가기</button><button type="button" className={amButtonClass({ variant: "danger-fill" })} disabled={busy} aria-busy={busy} onClick={disconnect}>{busy ? "끊는 중" : "연결 끊기"}</button></>}>
       <ul className="am-ops-prepay-help"><li>손님은 지금부터 <b>나중에 결제</b>로 주문해요</li><li>저장한 키는 지워져요. 다시 쓰려면 키를 새로 넣어요</li><li>지난 결제와 취소 기록은 남아요</li></ul>
     </AmDialog>

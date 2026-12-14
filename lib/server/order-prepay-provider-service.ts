@@ -89,7 +89,7 @@ const KEY_FORMAT_MESSAGES: Record<Exclude<TossKeyCheck, { ok: true }>["code"], {
 
 export async function saveOrderPrepayKeys(menuId: string, input: PrepayKeysInput): Promise<PrepayActionResult> {
   let context;
-  try { context = await ownerContext(menuId); } catch (error) { if (error instanceof OwnerOnly) return { error: "온라인 결제는 사장님만 연결할 수 있어요." }; throw error; }
+  try { context = await ownerContext(menuId); } catch (error) { if (error instanceof OwnerOnly) return { error: "선결제는 사장님만 연결할 수 있어요." }; throw error; }
   if (!(await hasRecentStepUp())) return { error: STEP_UP_REQUIRED_MESSAGE };
   const environment: PrepayEnvironment = input.environment === "live" ? "live" : "test";
   const clientKey = String(input.clientKey ?? "").trim(), secretKey = String(input.secretKey ?? "").trim();
@@ -100,7 +100,7 @@ export async function saveOrderPrepayKeys(menuId: string, input: PrepayKeysInput
   if (webhookSecret.length > 200) return { error: "웹훅 보안 키가 너무 길어요." };
 
   const current = await readRows(menuId);
-  if ("missing" in current) return { error: "온라인 결제 연결을 준비하고 있어요. 조금만 기다려 주세요." };
+  if ("missing" in current) return { error: "선결제 연결을 준비하고 있어요. 조금만 기다려 주세요." };
   if ("failed" in current) return { error: "연결 정보를 불러오지 못했어요. 다시 시도해 주세요." };
   if (environment === "live") {
     const test = current.rows.find(row => row.environment === "test" && row.status === "verified");
@@ -135,7 +135,7 @@ export async function saveOrderPrepayKeys(menuId: string, input: PrepayKeysInput
 }
 
 export async function disconnectOrderPrepay(menuId: string): Promise<PrepayActionResult> {
-  try { await ownerContext(menuId); } catch (error) { if (error instanceof OwnerOnly) return { error: "온라인 결제는 사장님만 끊을 수 있어요." }; throw error; }
+  try { await ownerContext(menuId); } catch (error) { if (error instanceof OwnerOnly) return { error: "선결제는 사장님만 끊을 수 있어요." }; throw error; }
   if (!(await hasRecentStepUp())) return { error: STEP_UP_REQUIRED_MESSAGE };
   const supabase = createAdminClient();
   const { error } = await supabase.from(TABLE).delete().eq("menu_site_id", menuId);
@@ -145,7 +145,7 @@ export async function disconnectOrderPrepay(menuId: string): Promise<PrepayActio
     const { error: updateError } = await supabase.from(TABLE).update({ status: "disabled", verified_at: null, test_payment_passed_at: null }).eq("menu_site_id", menuId);
     if (updateError) return { error: "연결을 끊지 못했어요. 다시 시도해 주세요." };
   }
-  return { page: { available: true, test: null, live: null }, notice: "온라인 결제 연결을 끊었어요." };
+  return { page: { available: true, test: null, live: null }, notice: "선결제 연결을 끊었어요." };
 }
 
 /** 테스트 결제 시작: 테스트 키가 확인된 매장만. 결제창에 넘길 값과 서명한 표를 만든다. */
