@@ -1,9 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ReceiptPrintSheet, { useAutoPrintSince, type ReceiptPrintEntry } from "@/components/mypage/ReceiptPrintSheet";
-import { loadTakenOrdersAction } from "@/components/mypage/order-auto-print-actions";
+import { loadTakenOrdersAction, stopPrintStationAction } from "@/components/mypage/order-auto-print-actions";
+import { isPrintDeviceId, PRINT_DEVICE_KEY } from "@/lib/print-station";
 import { AUTO_PRINT_POLL_MS, pickOrdersToPrint, readPrinted, writePrinted } from "@/lib/order-auto-print";
+
+/** A random id for this browser, so the dashboard can tell 자동 인쇄 devices apart. */
+function printDeviceId(): string | undefined {
+  try {
+    const saved = window.localStorage.getItem(PRINT_DEVICE_KEY);
+    if (isPrintDeviceId(saved)) return saved;
+    const next = crypto.randomUUID();
+    window.localStorage.setItem(PRINT_DEVICE_KEY, next);
+    return next;
+  } catch {
+    return undefined;
+  }
+}
 
 type WakeLock = { release: () => Promise<void> };
 type Locks = { request: (name: string, options: { ifAvailable: boolean }, task: (lock: unknown) => Promise<void>) => Promise<void> };
@@ -16,12 +30,22 @@ type Locks = { request: (name: string, options: { ifAvailable: boolean }, task: 
 export default function OrderAutoPrinter({ menuSiteId, menuSiteName }: { menuSiteId: string; menuSiteName: string }) {
   const since = useAutoPrintSince();
   const [queue, setQueue] = useState<ReceiptPrintEntry[]>([]);
+  const wasOn = useRef(false);
+
+  // Turned off on this device: forget it on the server so the dashboard stops warning about it.
+  useEffect(() => {
+    if (since) { wasOn.current = true; return; }
+    if (!wasOn.current) return;
+    wasOn.current = false;
+    const deviceId = printDeviceId();
+    if (deviceId) void stopPrintStationAction(menuSiteId, deviceId).catch(() => undefined);
+  }, [since, menuSiteId]);
 
   useEffect(() => {
     if (!since || queue.length) return;
     let stopped = false;
     const check = async () => {
-      const { orders } = await loadTakenOrdersAction(menuSiteId);
+      const { orders } = await loadTakenOrdersAction(menuSiteId, printDeviceId());
       const now = Date.now();
       const printed = readPrinted(menuSiteId, now);
       const due = pickOrdersToPrint(orders, since, printed);

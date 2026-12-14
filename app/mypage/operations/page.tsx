@@ -1,4 +1,5 @@
 import {SectionHeader} from "@/app/components/ui/section-header";
+import { loadPrintStationStatus } from "@/lib/server/print-station-service";
 import AmOpsNewWindowLink from "@/components/renewal/AmOpsNewWindowLink";
 import { loadOrderAlimtalkStatus } from "@/lib/server/order-alimtalk-auto-service";
 import { alimtalkBalanceMessage } from "@/components/mypage/AlimtalkBalanceNotice";
@@ -156,7 +157,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   const access = selectedSite.operationAccess;
   const canReadTables = selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage");
   const canReadSales = access.sales && selectedSite.permissions.includes("sales.read");
-  const [orderData, callData, tableData, pickupData, reception, salesData, alimtalkStatus, terminalSync] = await Promise.all([
+  const [orderData, callData, tableData, pickupData, reception, salesData, alimtalkStatus, terminalSync, printStations] = await Promise.all([
     loadOptionalDashboard(access.orders, "orders", () => listOrderDashboard(selectedSite.menuSiteId)),
     loadOptionalDashboard(access.calls, "calls", () => listCallDashboard(selectedSite.menuSiteId)),
     loadOptionalDashboard(canReadTables, "tables", () => listMenuTables(selectedSite.menuSiteId)),
@@ -165,6 +166,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
     loadOptionalDashboard(canReadSales, "sales", () => getSalesSummaryDashboard(selectedSite.menuSiteId, new Date(), { includeItems: false, todayOnly: true })),
     access.orders ? loadOrderAlimtalkStatus(selectedSite.menuSiteId).catch(() => null) : null,
     canReadTables && (access.orders || access.calls) ? syncTerminalReception(selectedSite.menuSiteId).catch(() => null) : null,
+    access.orders ? loadPrintStationStatus(selectedSite.menuSiteId) : null,
   ]);
 
   const now = requestTime();
@@ -266,6 +268,10 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
       detail: `${what}을 받는 테이블이 없어서 저절로 꺼졌어요 · 테이블별로 켠 뒤 위쪽 스위치를 다시 켜 주세요`,
       action: { href: `${menuBase}/tables`, label: "테이블 배치로" } });
   }
+  // 자동 인쇄 기기 (2026-12-14): orders are being taken but no 자동 인쇄 device has reported for two minutes.
+  if (printStations?.offline && ownSettings?.orderEnabled) todos.push({ key: "printer", tone: "danger", title: "주방 프린터 화면이 꺼져 있어요",
+    detail: `자동 인쇄 기기가 ${printStations.minutes}분째 응답이 없어요 · 그 기기에서 매장 운영 화면을 열어 두면 새 주문이 인쇄돼요`,
+    action: { href: `${menuBase}/orders/settings?tab=print`, label: "인쇄 설정 보기" } });
   if (activePickup.length) todos.push({ key: "pickup", tone: "neutral", title: `픽업 번호 ${activePickup.length}건`, action: { href: `${menuBase}/pickup`, label: "픽업 번호 보기" } });
   const showTodo = Boolean(orderData || callData || pickupData);
 
