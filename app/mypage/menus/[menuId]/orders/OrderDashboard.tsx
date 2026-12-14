@@ -8,7 +8,7 @@ import OrderTableWorkspace from "./OrderTableWorkspace";
 import OrderHistoryFilters from "@/components/mypage/OrderHistoryFilters";
 import {orderHistoryHref,isCurrentOrder} from "@/lib/order-history-query";
 import { canRefundPaidOrder } from "@/lib/order-management";
-import { useActionState, useEffect, useState, useTransition, type ReactNode } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { PrinterFill } from "@/app/components/ui/site-icon";
 import { amButtonClass, AmField, AmNotice, AmSelect, AmTextarea } from "@/components/renewal";
@@ -17,7 +17,7 @@ import { AmOpsCard, AmOpsChip } from "@/components/renewal/AmOps";
 import OrderStage from "@/components/mypage/OrderStage";
 import OperationsHistoryTable from "@/components/mypage/OperationsHistoryTable";
 import OrderHistoryTable from "@/components/mypage/OrderHistoryTable";
-import { AmOpsTitlebarTools, AmOpsRefresh, AmOpsStageFilter } from "@/components/renewal/AmOpsWork";
+import { AmOpsTitlebarTools, AmOpsStageFilter } from "@/components/renewal/AmOpsWork";
 import OperationalArrivalAlert from "@/components/mypage/OperationalArrivalAlert";
 import OrderAcceptReminder from "@/components/mypage/OrderAcceptReminder";
 import OperationsHistoryViews from "@/components/mypage/OperationsHistoryViews";
@@ -26,7 +26,7 @@ import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import { STATUS_LABELS, PAYMENT_LABELS, formatAmount } from "@/components/mypage/OrderReceipt";
 import ReceiptPrintSheet from "@/components/mypage/ReceiptPrintSheet";
 import { shouldRefreshArrivalDashboard } from "@/lib/dashboard-arrival-alerts";
-import { formatKoreanDateTime } from "@/lib/korean-date-time";
+import { formatKoreanDateTime, formatKoreanShortDateTime } from "@/lib/korean-date-time";
 import type { OperationsFloorPlan } from "@/lib/operations-history";
 import type { OrderDashboardPageData } from "@/lib/server/order-management-service";
 import type { OperationRecordSources, OperationArrivalGroup } from "@/lib/all-menu-operations";
@@ -95,7 +95,6 @@ export default function OrderDashboard({
   const orders = useLiveOrderStatuses(serverOrders, menuSiteId, recordSources, history);
   const path = historyPath ?? `/mypage/menus/${menuSiteId}/orders`;
   const router = useRouter();
-  const [refreshing, refresh] = useTransition();
   const [state, action, pending] = useActionState(
     mutationAction,
     initialOrderManagementActionState,
@@ -262,7 +261,7 @@ export default function OrderDashboard({
             <>
               <td data-nowrap><b>#{order.orderNumber}</b></td>
               <td><OrderItems order={order} /></td>
-              <td data-nowrap>{formatKoreanDateTime(order.createdAt)}</td>
+              <td data-nowrap>{formatKoreanShortDateTime(order.createdAt)}</td>
               <td>
                 <div className="am-ops-cellstack">
                   <OrderStage status={order.status} accept={order.acceptStage} />
@@ -347,7 +346,7 @@ export default function OrderDashboard({
           <AmOpsCard flush
             title={`${view?.error ? "조회 조건을 확인해 주세요." : history ? "주문 이력" : "현재 주문"}${!view?.error ? ` ${history ? (view?.totalCount ?? orders.length).toLocaleString("ko-KR") : listedOrders.length.toLocaleString("ko-KR")}건` : ""}`}
             meta={history && !view?.error ? `${view?.filters.from} ~ ${view?.filters.to} · 한국 시간 기준 · 현재 페이지 ${orders.length}건` : undefined}
-            tools={<AmOpsRefresh busy={refreshing} onClick={() => refresh(() => router.refresh())} />}>
+            >
             {!view?.error && list}
             {history && view && !view.error && (view.newerCursor || view.olderCursor) ? <nav className="am-ops-pager" aria-label="주문 이력 페이지 이동">
               {view.newerCursor ? <Link className={amButtonClass({ size: "sm" })} href={orderHistoryHref(path,view.filters,{cursor:view.newerCursor,direction:"newer"})}>이전 페이지</Link> : null}
