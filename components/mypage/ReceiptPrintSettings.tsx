@@ -7,6 +7,7 @@ import { amButtonClass, AmNotice } from "@/components/renewal";
 import { AmOpsCard } from "@/components/renewal/AmOps";
 import ReceiptPrintSheet, { useKitchenAutoPrint, useReceiptPaper, type ReceiptPrintEntry } from "@/components/mypage/ReceiptPrintSheet";
 import { RECEIPT_PAPERS, saveKitchenAutoPrint, saveReceiptPaper } from "@/lib/receipt-paper";
+import { buildKitchenShortcutScript, KITCHEN_SHORTCUT_FILE_NAME, kitchenShortcutUrl } from "@/lib/kitchen-shortcut";
 
 /** A made-up order for 시험 인쇄: long enough to show wrapping, options, a request and the total. */
 function sampleReceipt(menuSiteName: string): ReceiptPrintEntry {
@@ -34,7 +35,19 @@ function sampleReceipt(menuSiteName: string): ReceiptPrintEntry {
  * 인쇄 (이 기기): which receipt roll this browser's printer takes (80mm / 58mm) and a test print. Applied at once
  * and kept only in this browser, like 알림 · 소리; every 청구서 · 영수증 · 주방 주문표 print on this device follows it.
  */
-export default function ReceiptPrintSettings({ menuSiteName }: { menuSiteName: string }) {
+function downloadKitchenShortcut(kitchenPath: string, paper: "80" | "58") {
+  const script = buildKitchenShortcutScript(kitchenShortcutUrl(window.location.origin, kitchenPath, paper));
+  const href = URL.createObjectURL(new Blob([script], { type: "application/octet-stream" }));
+  const link = document.createElement("a");
+  link.href = href;
+  link.download = KITCHEN_SHORTCUT_FILE_NAME;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+}
+
+export default function ReceiptPrintSettings({ menuSiteName, kitchenPath }: { menuSiteName: string; kitchenPath?: string }) {
   const id = useId();
   const paper = useReceiptPaper();
   const autoPrint = useKitchenAutoPrint();
@@ -74,7 +87,17 @@ export default function ReceiptPrintSettings({ menuSiteName }: { menuSiteName: s
         </div>
         {unsaved ? <AmNotice tone="warning" role="status">이 브라우저가 저장을 막고 있어요. 새로고침하면 처음 설정으로 돌아가요.</AmNotice> : null}
         <p className="am-ops-nt-tip"><PrinterFill aria-hidden="true" /><span>인쇄 창에서 대상을 영수증 프린터로 고르고, 용지 크기가 프린터 용지와 같은지 확인해 주세요. 청구서 · 영수증 · 주방 주문표가 모두 이 폭으로 나와요.</span></p>
-        {autoPrint ? <p className="am-ops-nt-tip"><PrinterFill aria-hidden="true" /><span>인쇄 창 없이 바로 나오게 하려면 이 기기의 크롬 바로가기 ‘대상’ 끝에 <code>--kiosk-printing</code>을 붙이고, 영수증 프린터를 기본 프린터로 정해 주세요. 그러지 않으면 인쇄 창에서 ‘인쇄’를 한 번 눌러야 해요.</span></p> : null}
+        {kitchenPath ? <div className="am-ops-nt-row">
+          <b>인쇄 창 없이 바로 인쇄<small>주방 PC에서 받아 두 번 누르면, 주문표가 인쇄 창 없이 나오는 주방 전용 창이 열려요 (윈도우)</small></b>
+          <button type="button" className={amButtonClass({ variant: "outline", size: "sm" })} onClick={() => downloadKitchenShortcut(kitchenPath, paper)}>
+            주방용 바로가기 받기
+          </button>
+        </div> : null}
+        {kitchenPath ? <ol className="am-ops-nt-steps">
+          <li>받은 <code>{KITCHEN_SHORTCUT_FILE_NAME}</code>를 바탕화면에 두고 두 번 눌러요. ‘위험할 수 있는 파일’ 안내가 나오면 ‘유지’ 또는 ‘실행’을 눌러요.</li>
+          <li>열린 주방 창에서 처음 한 번만 로그인해요. 자동 인쇄와 용지 폭은 받은 그대로 켜져 있어요.</li>
+          <li>윈도우 설정 › 프린터에서 영수증 프린터를 ‘기본값으로 설정’해요. 그 뒤로는 조리 시작을 누르면 바로 나와요.</li>
+        </ol> : null}
       </AmOpsCard>
     </div>
     <ReceiptPrintSheet receipts={testing} />

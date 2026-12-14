@@ -9,6 +9,8 @@ import AmDialog from "@/components/renewal/AmDialog";
 import { AmCheck, AmOpsTitlebarTools, AmViewSwitch } from "@/components/renewal/AmOpsWork";
 import { Plus, X } from "@/app/components/ui/site-icon";
 import ReceiptPrintSheet, { useKitchenAutoPrint } from "@/components/mypage/ReceiptPrintSheet";
+import { readKitchenShortcutParams } from "@/lib/kitchen-shortcut";
+import { saveKitchenAutoPrint, saveReceiptPaper } from "@/lib/receipt-paper";
 import {
   canChangeKitchenStage, getKitchenMenuGroups, getKitchenStage, kitchenMenuKey, KITCHEN_SELECTION_LIMIT,
   KITCHEN_STAGE_ACTIONS, KITCHEN_STAGE_LABELS, KITCHEN_STAGES,
@@ -75,6 +77,12 @@ export default function KitchenDashboard({
   const [cancelError, setCancelError] = useState<string>();
   const [printing, setPrinting] = useState<KitchenOrder[]>([]);
   const autoPrint = useKitchenAutoPrint();
+  // Opened from the 주방용 바로가기: its own browser profile starts empty, so the address carries the print settings.
+  useEffect(() => {
+    const { autoPrint: auto, paper } = readKitchenShortcutParams(window.location.search);
+    if (paper) saveReceiptPaper(paper);
+    if (auto) saveKitchenAutoPrint(true);
+  }, []);
   const [now, setNow] = useState<number | null>(null);
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
