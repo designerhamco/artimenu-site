@@ -558,9 +558,15 @@
 .am .am-ops-iconbtn[data-tone="danger"]:hover:not(:disabled) { color: #c81e1e; }
 .am .am-ops-citems-foot { display: flex; justify-content: flex-end; }
 @media (max-width: 639px) {
-  .am .am-ops-citem { flex-wrap: wrap; }
-  .am .am-ops-citem > .am-input { flex-basis: calc(100% - 40px); }
-  .am .am-ops-citem-tools { margin-left: auto; }
+  /* Phones: number · name · switch on one line, the move/remove icons under them at the right. */
+  .am .am-ops-citem { flex-wrap: wrap; row-gap: 4px; }
+  .am .am-ops-citem > .am-input { flex: 1 1 0; }
+  .am .am-ops-citem-tools { flex-basis: 100%; justify-content: flex-end; }
+  /* 호출 항목 head: title and count stay on one line, the two buttons share the next row. */
+  .am .am-ops-card:has(.am-ops-citems) .am-ops-card-head { flex-wrap: wrap; }
+  .am .am-ops-card:has(.am-ops-citems) .am-ops-card-head > h2, .am .am-ops-card:has(.am-ops-citems) .am-ops-card-meta { white-space: nowrap; }
+  .am .am-ops-card:has(.am-ops-citems) .am-ops-card-tools { display: flex; flex-basis: 100%; gap: 8px; margin-left: 0; }
+  .am .am-ops-card:has(.am-ops-citems) .am-ops-card-tools > .am-btn { flex: 1 1 0; }
 }
 
 /* Room name form without the old site parts (2026-12-13) */
@@ -875,7 +881,7 @@
 .am-ops-anchor:empty { display: none; }
 /* 호출 설정 has no 지금 적용 중 column, so its cards stop where the 주문 설정 cards stop instead of running across the screen
    (2026-12-14, user: "자기 혼자 가로 너비가 엄청나게 넓어졌어"). */
-@media (min-width: 1280px) { .am.am-ops-shell .am-ops-callset { max-width: calc(100% - 336px); } }
+
 
 /* 테이블 배치 › chosen table › QR row (2026-12-14, the QR page moved here): 주소 복사 · QR 받기 · 주소 바꾸기 at one height. */
 .am.am-ops-shell .am-ops-tqr-acts { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }

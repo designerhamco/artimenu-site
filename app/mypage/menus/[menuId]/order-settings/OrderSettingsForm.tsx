@@ -11,22 +11,28 @@ import { updateOrderSettings, type OrderSettingsState } from "./actions";
 
 type Checkout = NonNullable<MenuOrderSettings["customerCheckout"]>;
 type Phone = NonNullable<MenuOrderSettings["customerPhone"]>;
-const CHECKOUT_OPTIONS: Array<[Checkout, string]> = [["off", "받지 않음"], ["postpay", "후결제만"], ["prepay", "선결제만 · 준비 중"], ["both", "선결제 / 후결제"]];
+const CHECKOUT_OPTIONS: Array<[Checkout, string, string?]> = [["off", "받지 않음"], ["postpay", "후결제만"], ["prepay", "선결제만", "준비 중"], ["both", "선결제 / 후결제"]];
 const PHONE_OPTIONS: Array<[Phone, string]> = [["required", "필수"], ["optional", "선택"], ["hidden", "숨김"]];
 const FULFILLMENT_OPTIONS: Array<{ value: MenuOrderFulfillment; label: string; description: string; flow: string }> = [
   { value: "serving", label: "직원이 가져다줘요", description: "조리가 끝나면 직원이 자리로 가져가요.", flow: "접수하기 → 조리 → 서빙 완료" },
   { value: "pickup", label: "손님이 가지러 와요", description: "조리가 끝나면 손님을 불러요. 번호를 남긴 손님은 알림톡, 아니면 대기판에 번호가 떠요.", flow: "접수하기 → 조리 → 픽업 요청 → 픽업 완료" },
 ];
 const REMINDER_OPTIONS: Array<["0" | "3" | "5", string]> = [["0", "끔"], ["3", "3분"], ["5", "5분"]];
-const label = <T extends string>(options: Array<[T, string]>, value: T) => options.find(([key]) => key === value)?.[1] ?? value;
+const label = <T extends string>(options: Array<[T, string, string?]>, value: T) => {
+  const option = options.find(([key]) => key === value);
+  return option ? [option[1], option[2]].filter(Boolean).join(" · ") : value;
+};
 
 /** Segmented choice that submits like the old select (a hidden input with the same name). */
 function Segment<T extends string>({ name, value, options, onChange, labelledBy, disabled }: {
-  name: string; value: T; options: Array<[T, string]>; onChange: (value: T) => void; labelledBy: string; disabled?: boolean;
+  name: string; value: T; options: Array<[T, string, string?]>; onChange: (value: T) => void; labelledBy: string; disabled?: boolean;
 }) {
-  return <div className="am-ops-chips" role="group" aria-labelledby={labelledBy}>
+  // data-cols: phones lay the chips out as an even grid (four → 2 × 2) on their own row.
+  return <div className="am-ops-chips" role="group" aria-labelledby={labelledBy} data-cols={options.length > 3 ? 2 : options.length}>
     <input type="hidden" name={name} value={value} />
-    {options.map(([key, text]) => <button key={key} type="button" aria-pressed={value === key} disabled={disabled} onClick={() => onChange(key)}>{text}</button>)}
+    {options.map(([key, text, hint]) => <button key={key} type="button" aria-pressed={value === key} disabled={disabled} data-soon={hint ? "" : undefined} onClick={() => onChange(key)}>
+      {text}{hint ? <small> · {hint}</small> : null}
+    </button>)}
   </div>;
 }
 

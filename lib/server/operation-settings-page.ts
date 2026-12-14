@@ -26,7 +26,8 @@ export async function loadOperationSettingsPage(menuId: string, feature: "orders
       getStoreOperationsContext(menuId),
     ]);
     const site = operations.sites.find(item => item.menuSiteId === menuId);
-    if (!site || !isStoreOperationsTemplate(site.templateKey)) notFound();
+    // A menu that cannot run store operations (ended, archived or Display-only) goes back to 요약 instead of a 404.
+    if (!site || !isStoreOperationsTemplate(site.templateKey)) redirect("/mypage/operations");
     const canManageDevices = site.tableSetupAvailable && site.permissions?.includes("table.manage") === true;
     if (feature === "orders" && !access.isOwner && !canManageDevices && !(site.operationAccess.orders && site.permissions?.includes("order.read")))
       throw new MenuSiteAccessError("MENU_SITE_PERMISSION_DENIED", "주문 설정은 사장님만 변경할 수 있습니다.", 403);

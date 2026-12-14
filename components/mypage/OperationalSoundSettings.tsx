@@ -120,7 +120,7 @@ export default function OperationalSoundSettings({ menuSiteId, kinds, saveMode =
               {TONES.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
               <option value="off">소리 끔</option>
             </select>
-            <button type="button" className={amButtonClass({ variant: "outline", size: "sm" })} disabled={!ready || !preference.enabled} onClick={() => preview(preference)}><Volume2 aria-hidden="true" />미리 듣기</button>
+            <button type="button" className={amButtonClass({ variant: "outline", size: "sm" })} disabled={!ready || !preference.enabled} onClick={() => preview(preference)} aria-label={`${NOUN[kind]} 소리 미리 듣기`}><Volume2 aria-hidden="true" /><span className="am-ops-nt-sndtext">미리 듣기</span></button>
           </div>;
         })}
         <div className="am-ops-nt-row">
@@ -159,7 +159,8 @@ export default function OperationalSoundSettings({ menuSiteId, kinds, saveMode =
     </div>
     <AmOpsSummary title="지금 이 기기" rows={[
       ["소리", !kinds.some(kind => saved[kind]?.enabled && saved[kind]?.receiveEnabled) ? "꺼짐" : soundBlocked ? "화면을 한 번 눌러야 켜져요" : "켜짐"],
-      ["다른 창 알림", permissionText],
+      // Allowed by the browser but nothing chosen above: say so, so 켜짐 does not read as "alerts will come".
+      ["다른 창 알림", permission === "granted" && !receiving.length ? `${permissionText} · 받을 것 없음` : permissionText],
       ["받는 것", receiving.length ? receiving.join(" · ") : "없음"],
       ["음량 · 반복", `${saved[kinds[0]]?.volume ?? 100} · ${saved[kinds[0]]?.repeat ?? 1}번`],
       ["이 설정은", "이 브라우저에만 저장돼요. 다른 기기는 그 기기에서 따로 정해요."],
