@@ -14,6 +14,9 @@ export default function OrderSettingsCategories({
   notifications,
   print,
   ready,
+  online,
+  onlineMeta,
+  postpay,
   initialCategory = "payment",
   callLinks = [],
 }: {
@@ -21,11 +24,17 @@ export default function OrderSettingsCategories({
   notifications: ReactNode;
   print?: ReactNode;
   ready: ReactNode;
+  /** 선결제 설정 (사장님만): 없으면 목록에서 빠진다. */
+  online?: ReactNode;
+  onlineMeta?: string;
+  /** 후결제 설정 (카드 리더기 · POS, 준비 중). */
+  postpay?: ReactNode;
   initialCategory?: OrderSettingsCategory;
   callLinks?: AmOpsSettingsLink[];
 }) {
-  const panels: Record<OrderSettingsCategory, ReactNode> = { payment, notifications, print, ready };
-  return <AmOpsSettingsTabs label="주문 설정 분류" initial={initialCategory}
-    tabs={ORDER_SETTINGS_CATEGORIES.filter(item => item.value !== "print" || print).map(item => ({ ...item, panel: panels[item.value] }))}
+  const panels: Record<OrderSettingsCategory, ReactNode> = { payment, notifications, print, ready, online, postpay };
+  const items = ORDER_SETTINGS_CATEGORIES.filter(item => (item.value !== "print" || print) && (item.value !== "online" || online) && (item.value !== "postpay" || postpay));
+  return <AmOpsSettingsTabs label="주문 설정 분류" initial={items.some(item => item.value === initialCategory) ? initialCategory : "payment"}
+    tabs={items.map(item => ({ ...item, meta: item.value === "online" ? onlineMeta : item.meta, panel: panels[item.value] }))}
     after={<AmOpsSettingsLinks label="호출 설정" items={callLinks} />} />;
 }

@@ -125,3 +125,22 @@ export function verifyTossWebhookSignature(input: {
     return given.length === expected.length && timingSafeEqual(given, expected);
   });
 }
+
+export type TossKeyVerification = { ok: true } | { ok: false; reason: "REJECTED" | "UNREACHABLE" };
+
+/**
+ * 시크릿 키 확인: 없는 주문 ID로 결제를 조회한다. 키가 맞으면 토스는 '결제 없음'(404)을, 틀리면 401을 돌려준다.
+ * 결제를 만들거나 돈을 움직이지 않는다.
+ */
+export async function verifyTossSecretKey(client: Pick<ReturnType<typeof createTossClient>, "getByOrderId">): Promise<TossKeyVerification> {
+  try {
+    await client.getByOrderId(`AM-keycheck-${randomBytes(9).toString("base64url")}`);
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof TossApiError) {
+      if (error.status === 404) return { ok: true };
+      if (error.status === 401 || error.status === 403) return { ok: false, reason: "REJECTED" };
+    }
+    return { ok: false, reason: "UNREACHABLE" };
+  }
+}

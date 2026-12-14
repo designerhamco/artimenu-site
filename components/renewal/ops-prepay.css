@@ -1,0 +1,44 @@
+/* 설정 › 온라인 결제 (시안 OpsPrepay, 2026-12-14). Store-operations C values, like the other settings panels. */
+.am-ops-prepay { display: grid; gap: 16px; min-width: 0; }
+.am-ops-prepay-main, .am-ops-prepay-aside { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+@media (min-width: 1280px) {
+  .am-ops-prepay { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+}
+.am-ops-prepay-form { display: flex; flex-direction: column; gap: 14px; padding: 4px 20px 20px; }
+.am-ops-prepay-envrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.am-ops-prepay-envrow .am-ops-chips button svg { width: 14px; height: 14px; margin-right: 4px; }
+.am-ops-prepay-hint { font-size: 13px; font-weight: 600; color: #6b6b6b; }
+.am-ops-prepay-secret { display: flex; gap: 8px; }
+.am-ops-prepay-secret .am-input { flex: 1; min-width: 0; }
+.am-ops-prepay-form .am-input { font-variant-numeric: tabular-nums; }
+.am-ops-prepay-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid #e6e6e6; }
+.am-ops-prepay-foot > span { flex: 1; min-width: 200px; font-size: 13px; font-weight: 600; color: #6b6b6b; }
+.am-ops-prepay-band { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--ds-tint-danger, #fdeeee); color: #b00000; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.am-ops-prepay-band svg { width: 18px; height: 18px; margin-top: 1px; }
+.am-ops-prepay-pg { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; padding: 4px 20px 20px; }
+.am-ops-prepay-pgopt { display: flex; gap: 10px; align-items: flex-start; padding: 14px; border: 1px solid #dcdcdc; border-radius: 12px; background: #fff; cursor: pointer; }
+.am-ops-prepay-pgopt[data-on="true"] { border: 2px solid #000; padding: 13px; }
+.am-ops-prepay-pgopt[data-disabled="true"] { opacity: .55; cursor: default; }
+.am-ops-prepay-pgopt input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: #000; flex: none; }
+.am-ops-prepay-pgopt b { display: flex; align-items: center; gap: 6px; font-size: 15px; margin-bottom: 4px; }
+.am-ops-prepay-pgopt small { display: block; font-size: 13px; color: #4d4d4d; line-height: 1.5; }
+.am-ops-prepay-steps { list-style: none; margin: 0; padding: 4px 20px 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.am-ops-prepay-steps li { display: grid; grid-template-columns: 28px 1fr; column-gap: 10px; align-items: center; padding: 12px; border-radius: 12px; background: #f7f7f7; }
+.am-ops-prepay-steps i { grid-row: span 2; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 700; background: #efefef; color: #6b6b6b; }
+.am-ops-prepay-steps i svg { width: 14px; height: 14px; }
+.am-ops-prepay-steps b { font-size: 14px; }
+.am-ops-prepay-steps span { font-size: 12px; font-weight: 600; color: #6b6b6b; }
+.am-ops-prepay-steps li[data-state="done"] i { background: #0a7a40; color: #fff; }
+.am-ops-prepay-steps li[data-state="now"] { background: #fff; box-shadow: inset 0 0 0 2px #000; }
+.am-ops-prepay-steps li[data-state="now"] i { background: #000; color: #fff; }
+.am-ops-prepay-url { font-variant-numeric: tabular-nums; word-break: break-all; font-size: 14px; }
+.am-ops-prepay-help { margin: 0; padding: 4px 20px 20px 38px; font-size: 14px; line-height: 1.7; color: #333; }
+div.am-ops-prepay-help { padding-left: 20px; }
+div.am-ops-prepay-help ol { margin: 0; padding-left: 18px; }
+.am-ops-prepay-warn { margin: 10px 0 0; font-size: 13px; font-weight: 600; color: #c23600; }
+.am-ops-prepay-off { display: flex; justify-content: flex-end; }
+.am-ops-prepay-link { border: 0; background: none; padding: 8px 0; font-size: 13px; font-weight: 600; color: #e00000; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.am-ops-prepay-link:disabled { color: #999; cursor: default; }
+.am-ops-prepay .am-ops-chip svg { width: 12px; height: 12px; margin-right: 4px; }
+.am-ops-prepay-lead { margin: 0; padding: 0 16px 16px; font-size: 14px; line-height: 1.7; color: var(--ds-ink-3, #6b6b6b); }
+.am-ops-prepay-dim { opacity: .6; }
