@@ -5,7 +5,10 @@ import { parseReceiptPaper, type ReceiptPaper } from "@/lib/receipt-paper";
  * Chrome is not installed) with --kiosk-printing, so slips go straight to the default printer without the print
  * dialog. The window uses its own browser profile, so only this kitchen window prints silently and the owner's
  * everyday browser keeps the dialog; the person signs in once in that window. The address carries the print settings
- * (`print=auto`, `paper`) because that profile starts with empty browser storage.
+ * (`print=auto`, `paper`) because that profile starts with empty browser storage. The window keeps working while other
+ * windows cover it (2026-12-14, user: printing stopped while the everyday ArtiMenu window was in front): Chrome would
+ * otherwise treat a covered window as hidden and hold its checks and print() until it comes forward. A minimized
+ * window is still hidden.
  */
 export const KITCHEN_SHORTCUT_FILE_NAME = "artimenu-kitchen.bat";
 
@@ -27,7 +30,7 @@ export function buildKitchenShortcutScript(url: string): string {
     'set "BROWSER=msedge"',
     'reg query "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\chrome.exe" >nul 2>&1 && set "BROWSER=chrome"',
     'reg query "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\chrome.exe" >nul 2>&1 && set "BROWSER=chrome"',
-    `start "" %BROWSER% --user-data-dir="%PROFILE%" --kiosk-printing --no-first-run --no-default-browser-check "${url.replace(/%/g, "%%")}"`,
+    `start "" %BROWSER% --user-data-dir="%PROFILE%" --kiosk-printing --disable-backgrounding-occluded-windows --disable-background-timer-throttling --disable-renderer-backgrounding --no-first-run --no-default-browser-check "${url.replace(/%/g, "%%")}"`,
     "",
   ].join("\r\n");
 }
