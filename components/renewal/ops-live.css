@@ -828,3 +828,17 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
 .am-ops-sales-states dd > a { display: inline-flex; align-items: center; gap: 2px; color: inherit; text-decoration: none; }
 .am-ops-sales-states dd > a > svg { width: 14px; height: 14px; }
 .am-ops-sales-states dd > a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* 주방 리스트 (2026-12-14 태블릿 확인): "할 일" keeps 조리 시작 and ⋯ on one line, the cell takes exactly that width
+   (the menu column wraps instead), and the 메뉴 필터 in the column head is the same small icon button as 진행's. */
+.am.am-ops-shell .am-ops-otable-todo { flex-wrap: nowrap; }
+.am.am-ops-shell .am-ops-otable td:has(> .am-ops-otable-todo) { width: 1%; white-space: nowrap; }
+@media (max-width: 1023.98px) { .am.am-ops-shell .am-ops-klist-menu { min-width: 160px; } }
+.am.am-ops-shell .am-ops-klist-name { word-break: keep-all; overflow-wrap: anywhere; }
+.am.am-ops-shell .am-ops-th .am-ops-kfilter { width: 28px; height: 28px; min-height: 0; border-color: transparent; border-radius: 8px; background: transparent; }
+.am.am-ops-shell .am-ops-th .am-ops-kfilter > svg { width: 14px; height: 14px; }
+.am.am-ops-shell .am-ops-th .am-ops-kfilter:hover:not(:disabled) { border-color: transparent; background: var(--ds-bg-2); }
+.am.am-ops-shell .am-ops-th .am-ops-kfilter[data-on] { border-color: transparent; color: #000; }
+.am.am-ops-shell .am-ops-th .am-ops-kfilter > i { top: -4px; right: -6px; min-width: 16px; height: 16px; font-size: 10px; }
+.am-ops-main[data-kitchen-theme="dark"] .am-ops-th .am-ops-kfilter { border-color: transparent; background: transparent; color: #fff; }
+.am-ops-main[data-kitchen-theme="dark"] .am-ops-th .am-ops-kfilter:hover:not(:disabled) { background: #333; }
