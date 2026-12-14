@@ -461,3 +461,8 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 .am.am-ops-shell .am-ops-fs:hover { background: var(--ds-surface-muted, #f7f7f7); }
 .am.am-ops-shell .am-ops-fs:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 @media (max-width: 767px) { .am.am-ops-shell .am-ops-fs { display: none; } }
+
+/* 휴대폰 메뉴 줄 끝 (2026-12-14): items running past either edge fade out instead of being cut off hard. */
+@media (max-width: 639px) {
+  .am.am-ops-shell .am-ops-nav { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%); }
+}
