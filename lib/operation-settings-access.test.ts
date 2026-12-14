@@ -199,6 +199,7 @@ test("이전 기기별 설정 주소는 설정 데이터를 읽기 전에 테이
     "@/components/mypage/OrderAlimtalkAutoSettings": {},
     "@/components/mypage/OrderAlimtalkSentLog": {},
     "@/components/mypage/OrderPrepaySettings": {},
+    "@/components/mypage/PostpayTerminalSettings": {},
     "@/lib/server/order-prepay-provider-service": { loadOrderPrepayProvider: async () => { settingsReads++; throw new Error("Unexpected prepay read"); } },
     "@/lib/order-prepay-provider": { prepayStage: () => "none" },
     "./prepay-actions": {},

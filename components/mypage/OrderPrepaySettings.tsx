@@ -47,7 +47,7 @@ function loadTossScript(): Promise<TossPaymentsGlobal> {
 /**
  * 설정 › 온라인 결제 (사장님만, 시안 OpsPrepay 10 · 10-2 · 10-3 · 10-4). 사장님이 계약한 토스페이먼츠 키를 넣고,
  * 1,000원 테스트 결제(승인 후 바로 취소)를 통과하면 실제 키를 넣는다. 키 저장과 연결 끊기는 본인 확인을 거친다.
- * 손님 결제 버튼은 아직 없어서 손님 결제 방식은 잠겨 있다.
+ * 손님 결제 방식(후결제 · 선결제)은 주문 받는 방식에서 고른다. 여기서는 그쪽으로 안내만 한다.
  */
 export default function OrderPrepaySettings({ menuId, initial, actions, testResult }: {
   menuId: string;
@@ -222,13 +222,9 @@ export default function OrderPrepaySettings({ menuId, initial, actions, testResu
           <button type="button" className={amButtonClass({ size: "sm" })} disabled={!origin} onClick={() => copy(webhookUrl(live ?? test))}><Copy aria-hidden="true" />주소 복사</button>
         </AmOpsSettingRow>
       </AmOpsCard> : null}
-      <AmOpsCard flush title="손님 결제 방식" meta={<AmOpsChip><Lock aria-hidden="true" />손님 결제 버튼 준비 중</AmOpsChip>}>
-        <AmOpsSettingRow label="QR 메뉴에서 주문할 때" description="실제 키를 연결하고 손님 결제 버튼이 열리면 고를 수 있어요. 지금은 나중에 결제예요.">
-          <div className="am-ops-chips" role="group" aria-label="손님 결제 방식">
-            <button type="button" aria-pressed="true" disabled>나중에 결제</button>
-            <button type="button" aria-pressed="false" disabled>먼저 결제</button>
-            <button type="button" aria-pressed="false" disabled>손님이 고르기</button>
-          </div>
+      <AmOpsCard flush title="손님 결제 방식">
+        <AmOpsSettingRow label="주문 받는 방식에서 골라요" description="손님 휴대폰(QR)에서 후결제 · 선결제 중 무엇을 받을지는 ‘주문 받는 방식’에서 정해요. 실제 키를 연결하고 손님 결제 버튼이 열리면 선결제를 고를 수 있어요.">
+          <a className={amButtonClass({ size: "sm" })} href={`/mypage/menus/${menuId}/orders/settings`}>주문 받는 방식으로</a>
         </AmOpsSettingRow>
       </AmOpsCard>
       {stage === "test" && actions ? <div className="am-ops-prepay-off"><button type="button" className="am-ops-prepay-link" disabled={disabled} onClick={() => setConfirmOff(true)}>테스트 연결 끊기</button></div> : null}
