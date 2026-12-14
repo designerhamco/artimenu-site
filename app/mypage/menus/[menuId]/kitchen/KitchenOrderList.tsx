@@ -116,7 +116,7 @@ export default function KitchenOrderList({ orders, controls, now, roomName, menu
             ))}
           </tbody>
         ))}
-        {!orders.length && <tbody><tr><td colSpan={7}><p className="am-ops-muted" role="status">주문이 없어요.</p></td></tr></tbody>}
+        {!orders.length && <tbody><tr><td colSpan={7}><p className="am-ops-tempty" role="status">조건에 맞는 주문이 없어요</p></td></tr></tbody>}
       </table>
     </div>
   );

@@ -30,8 +30,7 @@ import styles from "./KitchenDashboard.module.css";
 /** 어둡게 보기 (renewal C): kept on this device only. */
 const KITCHEN_THEME_KEY = "artimenu:kitchen-dark";
 /** Board column heads (OpsSubC 04). */
-const MOBILE_STAGE_LABELS: Record<KitchenStage, string> = { before: "조리 전", cooking: "조리 중", ready: "완료" };
-const COLUMN_LABELS: Record<KitchenStage, string> = { before: "조리 전", cooking: "조리 중", ready: "조리 완료 · 서빙 대기" };
+const STAGE_NAMES: Record<KitchenStage, string> = { before: "조리 전", cooking: "조리 중", ready: "조리 완료" };
 
 const BULK_LABELS = { return: "조리 전으로 되돌리기", start: "한꺼번에 조리 시작", finish: "한꺼번에 조리 완료" } as const;
 
@@ -94,6 +93,15 @@ export default function KitchenDashboard({
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
+  // 어둡게 보기 (2026-12-14 주방 검토): everything under the top bar turns dark, the work bar included, so the
+  // whole store-operations main area carries the theme while the kitchen is open; the top bar stays white.
+  useEffect(() => {
+    const main = document.getElementById(boardId)?.closest<HTMLElement>(".am-ops-main");
+    if (!main) return;
+    if (dark) main.setAttribute("data-kitchen-theme", "dark");
+    else main.removeAttribute("data-kitchen-theme");
+    return () => main.removeAttribute("data-kitchen-theme");
+  }, [dark, boardId]);
   function changeTheme(next: boolean) {
     setDark(next);
     try { window.localStorage.setItem(KITCHEN_THEME_KEY, next ? "1" : "0"); } catch { /* storage unavailable */ }
@@ -224,11 +232,14 @@ export default function KitchenDashboard({
       )}
       <div className="print:hidden">
         <AmOpsTitlebarTools>
-          {rooms.length > 0 ? <AmViewSwitch label="룸 선택" value={activeRoom} onChange={value => {
+          {/* 룸 고르기는 룸이 둘 이상일 때만 (2026-12-14): one room needs no switch. Phones show it too. */}
+          {rooms.length > 1 ? <span className="am-ops-krooms"><AmViewSwitch label="룸 선택" value={activeRoom} onChange={value => {
             setRoomFilter(value);
             setMenuFilter(null);
             setSelection([]);
-          }} items={[{ value: "all", label: "모든 룸" }, ...rooms.map(room => ({ value: room.id, label: room.name }))]} /> : null}
+          }} items={[{ value: "all", label: "모든 룸" }, ...rooms.map(room => ({ value: room.id, label: room.name }))]} /></span> : null}
+          {/* Tablet (640–1279px): 직접 주문 받기 stays on the first row beside the title; the view tools wrap below. */}
+          {manualOrder?.points.length ? <button type="button" className={`${amButtonClass()} am-ops-ktake`} data-pos-open onClick={() => setTaking(true)}><Plus aria-hidden="true" />직접 주문 받기</button> : null}
           <span className="am-ops-spacer" aria-hidden="true" />
           <span className="am-ops-titlebar-note" role="status">15분 넘은 주문 <b data-late={lateCount > 0 || undefined}>{lateCount}</b></span>
           <Fragment key="reception-control">{receptionControl}</Fragment>
@@ -241,10 +252,7 @@ export default function KitchenDashboard({
           <AmViewSwitch label="주문 보기 방식" value={view} onChange={setView}
             items={[{ value: "board", label: "칸반", icon: <LayoutGrid aria-hidden="true" /> }, { value: "list", label: "리스트", icon: <List aria-hidden="true" /> }]} />
           {view === "board" ? <KitchenMenuFilter iconOnly {...menuFilterProps} /> : null}
-          {view === "board" ? nowButton : null}
-          {/* OpsSubC2 04: 주문 받기 is a white button here (the kitchen's own work comes first); no refresh button —
-              the top bar's 실시간 already refreshes the screen. */}
-          {manualOrder?.points.length ? <button type="button" className={amButtonClass()} data-pos-open onClick={() => setTaking(true)}><Plus aria-hidden="true" />직접 주문 받기</button> : null}
+          {nowButton}
         </AmOpsTitlebarTools>
         {taking && manualOrder ? <ManualOrderDialog actions={manualOrder.actions} points={manualOrder.points} canPayNow={manualOrder.canPayNow}
           close={() => setTaking(false)} onCloseAutoFocus={() => undefined}
@@ -254,7 +262,7 @@ export default function KitchenDashboard({
             else toast.success(`${label}에 주문을 넣었어요.${paid ? " 결제 완료로 기록했어요." : ""}`);
             router.refresh();
           }} /> : null}
-        <div className={styles.workspace} data-room-tabs-surface data-kitchen-theme={dark ? "dark" : undefined}>
+        <div className={styles.workspace} data-room-tabs-surface>
           {view === "list" ? <div className={styles.toolbar}>
             <KitchenToolbar query={query} setQuery={setQuery} searchField={searchField} setSearchField={setSearchField}
               sort={sort} setSort={setSort} />
@@ -267,7 +275,7 @@ export default function KitchenDashboard({
                   {mobileStage && <div className="am-segment am-ops-view am-ops-kstages" role="group" aria-label="조리 상태 보기">
                     {visibleStages.map(value => (
                       <button key={value} type="button" aria-pressed={mobileStage === value} onClick={() => setStage(value)}>
-                        {MOBILE_STAGE_LABELS[value]} {ordersByStage[value].length}
+                        {STAGE_NAMES[value]} {ordersByStage[value].length}
                       </button>
                     ))}
                   </div>}
@@ -303,7 +311,7 @@ export default function KitchenDashboard({
                         }}>
                         <header className={styles.columnHeader}>
                           <h3 id={headingId} className={`${styles.stageName} am-ops-kcol-name`}>
-                            {COLUMN_LABELS[value]}
+                            {STAGE_NAMES[value]}
                             <span className={`${styles.stageCount} am-ops-kcol-count`}>{stageOrders.length}</span>
                           </h3>
                           {value !== "ready" && stageIds.length > 0 ? <AmCheck label={`${KITCHEN_STAGE_LABELS[value]} 주문 모두 선택`} disabled={pending}
@@ -317,7 +325,7 @@ export default function KitchenDashboard({
                                 <KitchenOrderCard key={order.id} controls={controls(order)} now={now} roomName={roomName(order)} menuFilter={selectedMenus}
                                   onDrag={setDraggedId} onDragEnd={clearDrag} selectionFull={selectionFull} print={printOrder} />
                               ))}</div>
-                            ) : <p className={`${styles.columnEmpty} am-ops-kcol-empty`}>주문이 없어요</p>}
+                            ) : <p className={`${styles.columnEmpty} am-ops-kcol-empty`}>{STAGE_NAMES[value]} 주문이 없어요</p>}
                           </div>
                         </div>
                       </section>
@@ -328,7 +336,7 @@ export default function KitchenDashboard({
                 </div>
               </>
             ) : (
-              <div className={styles.boardWrap}>
+              <div className={styles.boardWrap} data-now-open={showProgress || undefined}>
                 <div className={styles.listView}>
                 <KitchenOrderList orders={visibleOrders} controls={controls} now={now} roomName={roomName}
                   menuFilter={selectedMenus} menuFilterControl={<KitchenMenuFilter iconOnly {...menuFilterProps} />}
@@ -336,6 +344,7 @@ export default function KitchenDashboard({
                   selectedCount={selectedOrders.length} selectionFull={selectionFull} busy={pending} print={printOrder}
                   selectAll={checked => selectOrders(visibleOrders.map(order => order.id), checked)} />
                 </div>
+                {showProgress && nowPanel}
               </div>
             )}
           </div>

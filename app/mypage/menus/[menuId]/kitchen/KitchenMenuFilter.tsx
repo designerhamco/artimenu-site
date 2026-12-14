@@ -5,6 +5,7 @@ import { useId } from "react";
 import { amButtonClass } from "@/components/renewal";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/app/components/ui/collapsible";
 import { Popover, PopoverContent, PopoverTrigger } from "@/app/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/app/components/ui/tooltip";
 import { CaretDown } from "@/app/components/ui/site-arrow";
 import { FilterFill } from "@/app/components/ui/site-icon";
 import type { KitchenMenuGroup } from "@/lib/kitchen-order";
@@ -21,6 +22,7 @@ export default function KitchenMenuFilter({ groups, selection, onChange, iconOnl
   const selectedCount = selection ? keys.filter(key => selection.has(key)).length : keys.length;
   const allChecked = selectedCount === keys.length;
   const allState = allChecked ? true : selectedCount > 0 ? "indeterminate" : false;
+  const filtering = Boolean(selection) && keys.length > 0 && !allChecked;
 
   function toggleItem(key: string, checked: boolean) {
     const next = new Set(keys.filter(value => !selection || selection.has(value)));
@@ -39,20 +41,36 @@ export default function KitchenMenuFilter({ groups, selection, onChange, iconOnl
     onChange(next.size === keys.length ? null : [...next]);
   }
 
-  return (
-    <Popover>
+  const trigger = (
       <PopoverTrigger asChild>
         {iconOnly ? (
-          <button type="button" className="am-ops-iconbtn" aria-label="메뉴 필터" disabled={!keys.length}><FilterFill aria-hidden="true" /></button>
+          /* 2026-12-14 (주방 검토, user chose the icon-only button): a white outlined button like the other work-bar
+             tools, never greyed out; the hover bubble says what it does, a black count shows while it filters. */
+          <button type="button" className="am-ops-ibtn am-ops-kfilter" aria-label={filtering ? `메뉴 필터 · ${selectedCount}개 고름` : "메뉴 필터"}
+            data-on={filtering || undefined}>
+            <FilterFill aria-hidden="true" />{filtering ? <i aria-hidden="true">{selectedCount}</i> : null}
+          </button>
         ) : (
           <button type="button" className={amButtonClass({ size: "sm" })} disabled={!keys.length}>메뉴 필터 <FilterFill aria-hidden="true" /></button>
         )}
       </PopoverTrigger>
+  );
+
+  return (
+    <Popover>
+      {iconOnly ? (
+        <Tooltip>
+          <TooltipTrigger asChild>{trigger}</TooltipTrigger>
+          <TooltipContent side="bottom" align="end" heading="메뉴 필터">
+            {keys.length ? "고른 메뉴가 든 주문만 보여요" : "주문이 들어오면 메뉴별로 골라 볼 수 있어요"}
+          </TooltipContent>
+        </Tooltip>
+      ) : trigger}
       <PopoverContent className={styles.popup} side="bottom" align="end" collisionPadding={12} aria-labelledby={headingId}>
         <div id={headingId} className={styles.title}>
           <FilterFill size={16} /> 메뉴 필터
         </div>
-        <label className={styles.option} data-strong="">
+        {keys.length ? <><label className={styles.option} data-strong="">
           <FilterCheck checked={allState === true} indeterminate={allState === "indeterminate"} onChange={() => onChange(allChecked ? [] : null)} />
           <span>전체</span>
         </label>
@@ -80,7 +98,7 @@ export default function KitchenMenuFilter({ groups, selection, onChange, iconOnl
               ))}
             </CollapsibleContent>
           </Collapsible>
-        ))}
+        ))}</> : <p className={styles.empty}>주문이 들어오면 메뉴별로 골라 볼 수 있어요</p>}
       </PopoverContent>
     </Popover>
   );

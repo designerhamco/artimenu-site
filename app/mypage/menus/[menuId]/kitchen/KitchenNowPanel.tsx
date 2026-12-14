@@ -37,7 +37,7 @@ export default function KitchenNowPanel({ orders, served, menuFilter, canManage,
         <p className="am-ops-know-title">지금 만들 것</p>
         <button type="button" className="am-ops-iconbtn" aria-label="지금 만들 것 닫기" onClick={close}><X aria-hidden="true" /></button>
       </div>
-      {canManage ? <p className="am-ops-know-lead">깃발을 누르면 먼저 들어온 주문부터 완성돼요</p> : null}
+      {canManage && rows.length ? <p className="am-ops-know-lead">깃발을 누르면 먼저 들어온 주문부터 완성돼요</p> : null}
       {rows.length ? (
         <ul className="am-ops-know-list">
           {rows.map(row => {
@@ -99,7 +99,7 @@ export default function KitchenNowPanel({ orders, served, menuFilter, canManage,
             );
           })}
         </ul>
-      ) : <p className="am-ops-muted">지금 만들 메뉴가 없어요.</p>}
+      ) : <p className="am-ops-know-empty">만들 메뉴가 없어요</p>}
       <button type="button" className="am-ops-know-served" onClick={() => setServedOpen(true)} disabled={!served.length}>
         <span>오늘 서빙 완료</span><b>{served.length.toLocaleString("ko-KR")}건</b>
       </button>
