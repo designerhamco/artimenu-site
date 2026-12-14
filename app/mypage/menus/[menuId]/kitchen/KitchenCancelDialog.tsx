@@ -50,7 +50,7 @@ export default function KitchenCancelDialog({ order, busy, error, onClose, onCon
     {paid ? <p className="am-ops-kcancel-note" data-paid=""><b>결제한 주문이에요 · {order ? order.totalAmount.toLocaleString("ko-KR") : 0}원을 손님에게 돌려 주세요</b>
       <span>아티메뉴는 돈을 옮기지 않아요. 취소하면 환불로 기록되고 오늘 매출에서 빠져요.</span></p>
     : <p className="am-ops-kcancel-note"><b>결제 전 주문이라 환불할 금액은 없어요</b>
-      <span>취소하면 주문 화면과 대기번호에서도 빠지고, 주문 이력에 취소 사유가 남아요.</span></p>}
+      <span>취소하면 카운터와 픽업 요청에서도 빠지고, 주문 이력에 취소 사유가 남아요.</span></p>}
     {error ? <AmNotice tone="error" role="alert">{error}</AmNotice> : null}
   </AmDialog>;
 }

@@ -441,7 +441,7 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
         title={!canPrintSelection ? "접수한 주문만 인쇄할 수 있어요." : undefined}
         onClick={() => onPrint(selectedOrders.filter(canPrintPointOrder))}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
       {moveTarget ? <button type="button" className={btn()} disabled={pending}
-        onClick={event => openMoveOrder(moveTarget, event.currentTarget)}>주문(테이블) 이동</button> : null}
+        onClick={event => openMoveOrder(moveTarget, event.currentTarget)}>테이블 이동</button> : null}
       {cancelOrder ? <button type="button" className={btn("danger")} data-order-table-cancel
         onClick={event => {
           const point = pointsById.get(cancelOrder.tableId);

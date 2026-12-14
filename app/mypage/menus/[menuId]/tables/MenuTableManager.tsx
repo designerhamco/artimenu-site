@@ -167,7 +167,7 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
     </section>
 
     <AmDialog open={archivedOpen} onOpenChange={setArchivedOpen} surface="ops" size="lg" title="보관한 테이블·키오스크" subtitle={`${archivedTables.length.toLocaleString("ko-KR")}개 · 복원하면 주문·호출이 꺼진 채로 돌아와요`} busy={mutationPending}>
-      {!archivedTables.length ? <AmOpsEmpty>보관된 테이블·키오스크가 없습니다.</AmOpsEmpty> : <ul className="am-ops-archived" aria-label="보관된 테이블·키오스크 목록">
+      {!archivedTables.length ? <AmOpsEmpty>보관한 테이블·키오스크가 없어요</AmOpsEmpty> : <ul className="am-ops-archived" aria-label="보관된 테이블·키오스크 목록">
         {archivedTables.map(point => {
           const open = expandedPointId === point.id;
           return <li key={point.id} data-open={open ? "" : undefined}>

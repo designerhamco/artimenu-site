@@ -237,7 +237,7 @@ export default function OrderManagementList({ toolsSlot, orders, roomNames, menu
             onClick={event => openManualOrder(manualTarget, event.currentTarget)}>직접 주문 받기</button> : null}
           <button type="button" className={btn()} disabled={!print || pending} onClick={() => onPrint(selectedOrders.filter(canPrintPointOrder))}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
           {moveTarget ? <button type="button" className={btn()} disabled={pending}
-            onClick={event => openMoveOrder(moveTarget, event.currentTarget)}>주문(테이블) 이동</button> : null}
+            onClick={event => openMoveOrder(moveTarget, event.currentTarget)}>테이블 이동</button> : null}
           {cancel || refund ? <button type="button" className={btn("danger")} data-order-table-cancel disabled={pending}
             onClick={event => {
               if (refund) openOperation("refund", refund, event.currentTarget);
