@@ -342,10 +342,13 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
   const stageCount = (value: Stage) => activeOrders.filter(order => orderMatchesStage(order, value)).length;
   // 여러 건 한꺼번에 접수하기: with 접수 전 chosen, every waiting order of the room in view is accepted at once.
   const waitingInView = permissions.canManage && stage === "before" ? roomOrders.filter(order => isCurrentOrder(order) && order.acceptStage === "waiting") : [];
-  const roomCounts = new Map<string, number>();
+  const roomCounts = new Map<string, number>(), roomFresh = new Map<string, number>();
   for (const placement of placements) {
     if (placement.roomId && pointsById.get(placement.pointId)?.status === "active") roomCounts.set(placement.roomId, (roomCounts.get(placement.roomId) ?? 0) + 1);
+    const freshHere = placement.roomId ? freshByTable.get(placement.pointId)?.length ?? 0 : 0;
+    if (freshHere) roomFresh.set(placement.roomId!, (roomFresh.get(placement.roomId!) ?? 0) + freshHere);
   }
+  const allFresh = [...freshByTable.values()].reduce((sum, list) => sum + list.length, 0);
   const btn = (variant?: "primary" | "danger" | "danger-fill") => amButtonClass({ variant, size: "sm" });
 
   const detailTitle = detail ? (detail.groupId ? "결합 주문 내역" : `${detail.label} 주문 내역`) : "";
@@ -550,7 +553,7 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
             })}
           </div> : null}
           {room && floorPlan.available ? (
-            <AmRoomTabs label="주문 내역 룸" rooms={floor.rooms.map(item => ({ ...item, count: roomCounts.get(item.id) ?? 0 }))} includeAll={view === "list"} value={view === "list" ? activeListRoom : room.id}
+            <AmRoomTabs label="주문 내역 룸" rooms={floor.rooms.map(item => ({ ...item, count: roomCounts.get(item.id) ?? 0, fresh: roomFresh.get(item.id) }))} includeAll={view === "list"} allFresh={allFresh} value={view === "list" ? activeListRoom : room.id}
               trailing={view === "list" ? <span className="am-ops-listtools-slot" ref={setListToolsSlot} /> : densitySwitch} onValueChange={id => {
               if (view === "list") {
                 setListRoomId(id);

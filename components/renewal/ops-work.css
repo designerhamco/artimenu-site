@@ -985,3 +985,7 @@
   .am-ops-shell .am-ops-table[data-noun="주문"][data-sources] td[colspan] { grid-column: 1 / -1; }
   .am-ops-shell .am-ops-tablewrap:has(> .am-ops-table[data-noun="주문"][data-sources]) { overflow: visible; }
 }
+
+/* 룸 탭 새 주문 배지 (2026-12-14, user: "룸 이름 옆에 새 주문 개수"): new customer orders this device has not opened,
+   the same rule as the orange table edge; the gray number (tables in the room) stays. */
+.am-ops-room-new { display: grid; flex: none; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ff4600; color: #fff; font-style: normal; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
