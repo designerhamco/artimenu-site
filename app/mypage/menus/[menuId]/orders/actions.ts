@@ -28,7 +28,7 @@ function actionError(error: unknown, orderId: string): OrderManagementActionStat
   }
   return {
     status: "error",
-    message: "주문 작업을 완료하지 못했습니다. 새로고침 후 다시 시도해 주세요.",
+    message: "주문 작업을 완료하지 못했어요. 새로고침 후 다시 시도해 주세요.",
     orderId,
   };
 }
@@ -60,8 +60,8 @@ export async function mutateOrderAction(
         expectedTotal: formString(formData, "expectedTotal"), method: formString(formData, "method"),
       });
       orderId = result.groupId;
-      groupMessage = intent === "combine" ? `주문 ${result.count}건을 결합했습니다.`
-        : intent === "release" ? "주문 결합을 해제했습니다."
+      groupMessage = intent === "combine" ? `주문 ${result.count}건을 결합했어요.`
+        : intent === "release" ? "주문 결합을 해제했어요."
           : `결합 주문 ${result.count}건의 결제를 기록했어요.`;
     } else if (intent === "accept-batch") {
       const result = await acceptWaitingOrders({ menuSiteId, orderIds: formData.getAll("orderIds") });
@@ -113,19 +113,19 @@ export async function mutateOrderAction(
     revalidatePath("/mypage/operations/orders");
     return {
       status: "success",
-      message: groupMessage ?? (movedCount ? `주문 ${movedCount}건을 이동했습니다.` : intent === "manual-payment"
+      message: groupMessage ?? (movedCount ? `주문 ${movedCount}건을 이동했어요.` : intent === "manual-payment"
         ? "결제를 기록했어요."
         : intent === "cancel"
-          ? "미결제 주문을 취소했습니다."
+          ? "미결제 주문을 취소했어요."
           : intent === "remove-item"
             ? "부분 취소하고 합계를 다시 계산했어요."
           : intent === "refund"
             ? "환불로 기록하고 주문을 취소했어요. 결제한 돈은 매장에서 직접 돌려주세요."
           : formString(formData, "nextStatus") === "served"
-            ? "픽업·서빙 완료로 표시했습니다."
+            ? "픽업·서빙 완료로 표시했어요."
             : formString(formData, "nextStatus") === "accepted"
               ? "주문을 접수했어요. 주방 ‘조리 전’에 들어갔어요."
-            : "주문 상태를 다음 단계로 변경했습니다."),
+            : "주문 상태를 다음 단계로 변경했어요."),
       orderId,
     };
   } catch (error) {

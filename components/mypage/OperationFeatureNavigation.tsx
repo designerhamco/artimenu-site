@@ -17,8 +17,8 @@ export default function OperationFeatureNavigation({ menuId, feature, settings =
   const label = feature === "orders" ? "주문" : "호출";
   const path = `/mypage/menus/${menuId}/${feature}`;
   return <AmOpsTabs label={`${label}관리 화면`} items={[
-    { label: feature === "orders" ? "처리할 주문" : "지금 호출", href: path, active: !settings && !orderHistory, count, disabledReason: historyAvailable ? undefined : "운영 연결이 완료되면 이용할 수 있습니다.", disabledLabel: "연결 전" },
-    ...[{ label: feature === "orders" ? "주문 이력" : "호출 내역", href: `${path}?tab=history`, active: !settings && orderHistory, disabledReason: historyAvailable ? undefined : "운영 연결이 완료되면 이용할 수 있습니다.", disabledLabel: "연결 전" }],
-    { label: `${label} 설정`, href: `${path}/settings`, active: settings, disabledReason: canConfigure || canManageDevices || historyAvailable || (feature === "calls" && callItemsAvailable) ? undefined : "관리 또는 알림 설정 권한이 필요합니다." },
+    { label: feature === "orders" ? "처리할 주문" : "지금 호출", href: path, active: !settings && !orderHistory, count, disabledReason: historyAvailable ? undefined : "운영 연결이 완료되면 이용할 수 있어요.", disabledLabel: "연결 전" },
+    ...[{ label: feature === "orders" ? "주문 이력" : "호출 내역", href: `${path}?tab=history`, active: !settings && orderHistory, disabledReason: historyAvailable ? undefined : "운영 연결이 완료되면 이용할 수 있어요.", disabledLabel: "연결 전" }],
+    { label: `${label} 설정`, href: `${path}/settings`, active: settings, disabledReason: canConfigure || canManageDevices || historyAvailable || (feature === "calls" && callItemsAvailable) ? undefined : "관리 또는 알림 설정 권한이 필요해요." },
   ]} />;
 }

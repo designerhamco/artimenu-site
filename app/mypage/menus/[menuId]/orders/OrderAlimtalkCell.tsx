@@ -35,7 +35,7 @@ export default function OrderAlimtalkCell({ details, orderId, orderNumber, order
           setConfirm(false);
         }
       } catch {
-        setError("알림톡 결과를 불러오지 못했습니다. 다시 시도해 주세요.");
+        setError("알림톡 결과를 불러오지 못했어요. 다시 시도해 주세요.");
       }
     });
   }

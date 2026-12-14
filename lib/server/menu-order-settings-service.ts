@@ -26,9 +26,9 @@ export async function loadOperationReceptionSummary(menuId: string) {
   const context = await requireMenuSitePermission(menuId, "menu.read");
   const canReadOrders = context.permissions.has("order.read");
   const canReadCalls = context.permissions.has("call.manage");
-  if (!canReadOrders && !canReadCalls) throw new Error("운영 현황을 확인할 권한이 없습니다.");
+  if (!canReadOrders && !canReadCalls) throw new Error("운영 현황을 확인할 권한이 없어요.");
   const { data, error } = await createAdminClient().from("menu_sites").select("settings").eq("id", menuId).maybeSingle();
-  if (error || !data) throw new Error("사용 설정을 불러오지 못했습니다.");
+  if (error || !data) throw new Error("사용 설정을 불러오지 못했어요.");
   const settings = readMenuOrderSettings(data.settings);
   return { orderEnabled: canReadOrders ? settings.orderEnabled : null, callEnabled: canReadCalls ? settings.callEnabled : null,
     terminalOrderEnabled: canReadOrders ? settings.terminalOrderEnabled : undefined, customerCheckout: canReadOrders ? settings.customerCheckout : undefined,
@@ -39,7 +39,7 @@ export async function loadMenuOrderSettings(menuId: string) {
   if (!context.isOwner)
     throw new MenuSiteAccessError(
       "MENU_SITE_PERMISSION_DENIED",
-      "주문 설정은 사장님만 변경할 수 있습니다.",
+      "주문 설정은 사장님만 변경할 수 있어요.",
       403,
     );
   const { data, error } = await createAdminClient()
@@ -48,7 +48,7 @@ export async function loadMenuOrderSettings(menuId: string) {
     .eq("id", menuId)
     .eq("user_id", context.actorUserId)
     .single();
-  if (error || !data) throw new Error("메뉴판 설정을 불러오지 못했습니다.");
+  if (error || !data) throw new Error("메뉴판 설정을 불러오지 못했어요.");
   const access = await getMenuSiteAccessStateForMenuSite({ menuSiteId: menuId });
   const eligible = isPaidTableOperationsEligible(access, data.template_key);
   const callsAllowed = isPaidTableOperationsEligible(access, data.template_key, "calls");
@@ -84,7 +84,7 @@ export async function setMenuOrderFeatureEnabled(
   return writeMenuOrderSettings(menuId, section, (settings) => {
     const key = section === "orders" ? "orderEnabled" : "callEnabled";
     if (settings[key] !== expectedEnabled)
-      throw new Error("다른 화면에서 사용 설정이 변경되었습니다. 새로고침된 상태를 확인해 주세요.");
+      throw new Error("다른 화면에서 사용 설정이 변경됐어요. 새로고침된 상태를 확인해 주세요.");
     // Read and change one flag in the same write flow. Do not replay checkout/phone
     // preferences supplied by a stale dashboard over newer detailed settings.
     // Turning it on again clears the "switched off by itself" note for that feature.
@@ -104,7 +104,7 @@ async function writeMenuOrderSettings(
   if (!permission.isOwner)
     throw new MenuSiteAccessError(
       "MENU_SITE_PERMISSION_DENIED",
-      "주문 설정은 사장님만 변경할 수 있습니다.",
+      "주문 설정은 사장님만 변경할 수 있어요.",
       403,
     );
   const { context, supabase } = await requireMenuSiteWriteAccess(
@@ -115,25 +115,25 @@ async function writeMenuOrderSettings(
   const { site, settings, runtime } = await loadMenuOrderSettings(menuId);
   const next = resolveNext(settings);
   if (site.template_key === "display_menu_a")
-    throw new Error("디스플레이는 주문 기능을 지원하지 않습니다.");
+    throw new Error("디스플레이는 주문 기능을 지원하지 않아요.");
   if (section === "orders" && next.orderEnabled && !next.postpayEnabled)
     throw new Error(
-      "현재는 후불 주문을 사용해야 합니다. 선결제는 준비 중입니다.",
+      "현재는 후불 주문을 사용해야 해요. 선결제는 준비 중이에요.",
     );
   const enabled = section === "orders" ? next.orderEnabled : next.callEnabled;
   if (site.status !== "published") {
-    if (enabled) throw new Error("메뉴판을 공개한 뒤 주문·호출 기능을 켤 수 있습니다.");
+    if (enabled) throw new Error("메뉴판을 공개한 뒤 주문·호출 기능을 켤 수 있어요.");
     next.orderEnabled = false;
     next.callEnabled = false;
   }
   if (enabled) {
     if (!runtime.tables)
       throw new Error("테이블 기능 연결 후 테이블을 등록·활성화해 주세요.");
-    if (!runtime[section]) throw new Error("현재 이 기능을 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.");
+    if (!runtime[section]) throw new Error("현재 이 기능을 사용할 수 없어요. 잠시 후 다시 시도해 주세요.");
     const { data: table, error: tableError } = await createAdminClient().from("menu_tables")
       .select("id").eq("menu_site_id", menuId).eq("status", "active").limit(1).maybeSingle();
-    if (tableError) throw new Error("테이블 상태를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
-    if (!table) throw new Error("활성 테이블 또는 키오스크를 먼저 준비해 주세요. 테이블·키오스크 관리에서 등록·활성화할 수 있습니다.");
+    if (tableError) throw new Error("테이블 상태를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    if (!table) throw new Error("활성 테이블 또는 키오스크를 먼저 준비해 주세요. 테이블·키오스크 관리에서 등록·활성화할 수 있어요.");
     const receiving = await loadReceivingReadiness([menuId]);
     if (!receiving) throw new Error("테이블 상태를 불러오지 못했어요. 새로고침해 주세요.");
     if (!receiving.get(menuId)?.[section])
@@ -157,7 +157,7 @@ async function writeMenuOrderSettings(
   const { data, error } = await query.select("id").maybeSingle();
   if (error || !data)
     throw new Error(
-      "설정이 변경됐거나 저장하지 못했습니다. 새로고침 후 다시 시도해 주세요.",
+      "설정이 변경됐거나 저장하지 못했어요. 새로고침 후 다시 시도해 주세요.",
     );
   return next;
 }

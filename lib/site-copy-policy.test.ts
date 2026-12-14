@@ -36,8 +36,8 @@ test("requested notices, boxed explanations, real data and empty/error states su
   assert.match(page, /이용이 종료되었지만 보관 기간 안에/);
   assert.match(read("components/mypage/MenuCardList.tsx"), /result.totalResults.toLocaleString/);
   assert.match(page, /<EmptyState/);
-  assert.match(read("components/mypage/DeleteOrderPoint.tsx"), /복원할 수 없습니다/);
-  assert.match(read("app/mypage/menus/[menuId]/orders/page.tsx"), /카드 승인을 수행하지 않습니다/);
+  assert.match(read("components/mypage/DeleteOrderPoint.tsx"), /복원할 수 없어요/);
+  assert.match(read("app/mypage/menus/[menuId]/orders/page.tsx"), /카드 승인을 수행하지 않아요/);
 });
 
 test("page-level floor-plan guidance moves into the existing help without removing workspace explanations or controls", () => {

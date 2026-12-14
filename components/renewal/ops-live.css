@@ -881,3 +881,15 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
 .am-ops-main[data-kitchen-theme="dark"] .am-ops-klist-req { background: #2a2a2a; color: #e6e6e6; }
 .am-ops-main[data-kitchen-theme="dark"] .am-ops-kcard-foot { border-top-color: #3d3d3d; }
 .am-ops-main[data-kitchen-theme="dark"] .am-ops-kcard-head .am-ops-iconbtn { border-color: #4a4a4a; background: #262626; color: #fff; }
+
+/* 충전금 box (canvas OpsSubC2 08-2 · OpsSubC3 12-2): amount 30px · "1건 15원 · 약 n건" 13px gray, then 미사용 잔액 환불 · 충전하기
+   small buttons on one row; an empty wallet shows a red amount and an orange 충전하기 (2026-12-14). */
+.am.am-ops-shell .am-ops-wallet { flex-wrap: nowrap; justify-content: flex-start; }
+.am.am-ops-shell .am-ops-wl { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; }
+.am.am-ops-shell .am-ops-wl > b { font-size: 30px; font-weight: 700; letter-spacing: -.02em; color: #000; }
+.am.am-ops-shell .am-ops-wl > span { font-size: 13px; font-weight: 600; color: #6b6b6b; }
+.am.am-ops-shell .am-ops-walletcard[data-wallet-empty] .am-ops-wl > b { color: #c81e1e; }
+.am.am-ops-shell .am-ops-walletcard[data-wallet-empty] .am-ops-wallet > .am-btn-primary:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }
+.am.am-ops-shell .am-ops-walletcard .am-ops-card-tools { display: flex; align-items: center; gap: 8px; }
+.am.am-ops-shell .am-ops-walletcard .am-ops-card-tools > .am-btn-icon { width: 32px; height: 32px; min-height: 32px; border-radius: 8px; }
+@media (max-width: 639px) { .am.am-ops-shell .am-ops-wallet { flex-wrap: wrap; } .am.am-ops-shell .am-ops-wallet > .am-btn { flex: 1 1 0; } }

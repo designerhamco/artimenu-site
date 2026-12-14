@@ -105,7 +105,7 @@ async function assertDashboardEnabled(menuSiteId: string) {
   if (!isCallRuntimeEnabledForSite(menuSiteId) || !await hasPaidTableOperationsAccess(menuSiteId, "calls")) {
     throw new CallManagementError(
       "DASHBOARD_UNAVAILABLE",
-      "호출관리는 상품 및 운영 활성화 전까지 안전하게 잠겨 두었습니다.",
+      "호출관리는 상품 및 운영 활성화 전까지 안전하게 잠겨 두었어요.",
       403,
     );
   }
@@ -113,12 +113,12 @@ async function assertDashboardEnabled(menuSiteId: string) {
 
 function failRead(error: DatabaseError | null): never {
   console.warn("[call-dashboard] read failed", { code: error?.code ?? "unknown", message: error?.message ?? "unknown" });
-  throw new CallManagementError("CALL_READ_FAILED", "호출 정보를 불러오지 못했습니다.", 500);
+  throw new CallManagementError("CALL_READ_FAILED", "호출 정보를 불러오지 못했어요.", 500);
 }
 
 function failUpdate(error: DatabaseError | null): never {
   console.warn("[call-dashboard] update failed", { code: error?.code ?? "unknown", message: error?.message ?? "unknown" });
-  throw new CallManagementError("CALL_UPDATE_FAILED", "호출 상태를 변경하지 못했습니다.", 500);
+  throw new CallManagementError("CALL_UPDATE_FAILED", "호출 상태를 변경하지 못했어요.", 500);
 }
 
 export async function listCallDashboard(menuSiteIdValue: unknown): Promise<CallDashboardPageData> {
@@ -148,12 +148,12 @@ export async function listCallDashboard(menuSiteIdValue: unknown): Promise<CallD
   ]);
   if (siteResult.error || !siteResult.data) {
     if (!siteResult.data && !siteResult.error) {
-      throw new CallManagementError("CALL_NOT_FOUND", "메뉴판을 찾을 수 없습니다.", 404);
+      throw new CallManagementError("CALL_NOT_FOUND", "메뉴판을 찾을 수 없어요.", 404);
     }
     failRead(siteResult.error);
   }
   if (!getDiningTemplateFeatures(siteResult.data.template_key).smartCall) {
-    throw new CallManagementError("DASHBOARD_UNAVAILABLE", "이 메뉴판 유형에서는 직원 호출을 사용할 수 없습니다.", 403);
+    throw new CallManagementError("DASHBOARD_UNAVAILABLE", "이 메뉴판 유형에서는 직원 호출을 사용할 수 없어요.", 403);
   }
   if (callsResult.error) failRead(callsResult.error);
   if (tablesResult.error) failRead(tablesResult.error);
@@ -220,7 +220,7 @@ export async function transitionStaffCall({
   const menuSiteId = normalizedId(menuSiteIdValue);
   const callId = normalizedId(callIdValue);
   if (nextStatus !== "acknowledged" && nextStatus !== "completed") {
-    throw new CallManagementError("INVALID_INPUT", "올바른 다음 호출 상태가 필요합니다.", 400);
+    throw new CallManagementError("INVALID_INPUT", "올바른 다음 호출 상태가 필요해요.", 400);
   }
   const surface = nextStatus === "acknowledged" ? "call_acknowledgement" : "call_completion";
   const { context, supabase } = await requireMenuSiteWriteAccess(menuSiteId, "call.manage", surface);
@@ -231,7 +231,7 @@ export async function transitionStaffCall({
     .eq("id", menuSiteId)
     .maybeSingle();
   if (menuSiteResult.error || !menuSiteResult.data || !getDiningTemplateFeatures(menuSiteResult.data.template_key).smartCall) {
-    throw new CallManagementError("DASHBOARD_UNAVAILABLE", "이 메뉴판 유형에서는 직원 호출을 사용할 수 없습니다.", 403);
+    throw new CallManagementError("DASHBOARD_UNAVAILABLE", "이 메뉴판 유형에서는 직원 호출을 사용할 수 없어요.", 403);
   }
   const currentResult = await supabase
     .from("menu_customer_calls")
@@ -241,7 +241,7 @@ export async function transitionStaffCall({
     .maybeSingle();
   if (currentResult.error) failUpdate(currentResult.error);
   const current = currentResult.data as unknown as { id: string; status: string } | null;
-  if (!current) throw new CallManagementError("CALL_NOT_FOUND", "호출을 찾을 수 없습니다.", 404);
+  if (!current) throw new CallManagementError("CALL_NOT_FOUND", "호출을 찾을 수 없어요.", 404);
 
   let normalizedNext: StaffCallStaffStatus;
   try {
@@ -271,7 +271,7 @@ export async function transitionStaffCall({
     .maybeSingle();
   if (updateResult.error) failUpdate(updateResult.error);
   if (!updateResult.data) {
-    throw new CallManagementError("CALL_CONFLICT", "다른 사용자가 호출을 먼저 변경했습니다. 새로고침 후 확인해 주세요.", 409);
+    throw new CallManagementError("CALL_CONFLICT", "다른 사용자가 호출을 먼저 변경했어요. 새로고침 후 확인해 주세요.", 409);
   }
   return updateResult.data;
 }

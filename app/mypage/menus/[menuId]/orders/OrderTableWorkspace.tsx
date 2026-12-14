@@ -466,7 +466,7 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
             openDetail={(order, button) => openDetail({ id: order.tableId, label: order.tableLabel }, button, order.id)}
             openOperation={(kind, order, button) => openOperation(kind, order, { id: order.tableId, label: order.tableLabel }, button)} />
         ) : !floorPlan.available || !room ? (
-          <p role="status" className="am-ops-floor-empty">{floorPlan.available ? "저장된 룸 배치도가 없습니다." : floorPlan.unavailableMessage}</p>
+          <p role="status" className="am-ops-floor-empty">{floorPlan.available ? "저장된 룸 배치도가 없어요." : floorPlan.unavailableMessage}</p>
         ) : (
           roomGrid ? (
           // 배치도 (OpsSubC 01 · 01-2): the room's columns × rows fill the space left under the bars; a cell never goes

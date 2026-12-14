@@ -45,7 +45,7 @@ export default function OrderHistoryFilters({path,filters,tables,rooms=[],handle
       <label className="am-ops-hsearch" htmlFor={`${id}-number`}><Search aria-hidden="true"/><span className="sr-only">주문번호</span>
         <input id={`${id}-number`} name="orderNumber" inputMode="numeric" placeholder="주문 번호" value={values.orderNumber} onChange={e=>update("orderNumber",e.target.value)} maxLength={17} enterKeyHint="search"/></label>
       {period==="custom"?null:<button type="submit" className="sr-only" disabled={pending||invalid}>조회</button>}
-      {invalid||error?<p id={`${id}-error`} className="am-ops-alert" role="alert">{invalid?"종료일은 시작일보다 빠를 수 없습니다.":error}</p>:null}
+      {invalid||error?<p id={`${id}-error`} className="am-ops-alert" role="alert">{invalid?"종료일은 시작일보다 빠를 수 없어요.":error}</p>:null}
     </fieldset>
   </form>;
 }

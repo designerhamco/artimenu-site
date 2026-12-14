@@ -168,7 +168,7 @@ test("연결 저장은 관리자 로그인을 유지하고 연결 쿠키와 성�
   const f = actionFixture({ logoutFailed: true });
   const result = await f.submit("register-terminal");
   assert.equal(result.status, "success"); assert.equal(result.tableId, tableId); assert.equal(result.qrPath, null);
-  assert.equal(result.message, "기기를 연결했습니다.");
+  assert.equal(result.message, "기기를 연결했어요.");
   assert.deepEqual(f.counts(), { signOuts: 0, deleted: 0, set: 1 });
   assert.deepEqual(f.events, ["connect"]);
 });
@@ -205,7 +205,7 @@ test("토글 연결 저장은 권한·CAS 확인 후 기능을 켜고 관리자 
   for(const feature of ["orders","calls"]) {
     const f=actionFixture();
     const result = await f.submit("register-terminal",{enableFeature:feature,enableExpectedEnabled:"false",pointStatus:"active"});
-    assert.equal(result.status,"success");assert.equal(result.tableId,tableId);assert.match(result.message,feature==="orders"?/주문을 켰습니다/:/호출을 켰습니다/);
+    assert.equal(result.status,"success");assert.equal(result.tableId,tableId);assert.match(result.message,feature==="orders"?/주문을 켰어요/:/호출을 켰어요/);
     assert.deepEqual(f.events,["owner","connect",{menuSiteId:menuId,tableId,channel:"terminal",feature,enabled:true,expectedEnabled:false,expectedStatus:"active"}]);
     assert.deepEqual(f.counts(),{signOuts:0,deleted:0,set:1});
   }
@@ -218,7 +218,7 @@ test("연결 후 설정 저장 실패는 새 연결을 해제하며 로그아웃
     const f=actionFixture({featureFailed:true,rollbackFailed});
     const result=await f.submit("register-terminal",{enableFeature:"calls",enableExpectedEnabled:"false",pointStatus:"active"});
     assert.equal(result.status,"error");assert.equal(f.events.at(-1),"rollback");assert.deepEqual(f.counts(),{signOuts:0,deleted:0,set:0});
-    assert.match(result.message,rollbackFailed?/해제하지 못했습니다/:/새 기기 연결을 해제했습니다/);
+    assert.match(result.message,rollbackFailed?/해제하지 못했어요/:/새 기기 연결을 해제했어요/);
   }
 });
 

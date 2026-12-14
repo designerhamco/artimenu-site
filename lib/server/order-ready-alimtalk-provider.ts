@@ -65,7 +65,7 @@ export function createOrderAlimtalkProvider(config: OrderAlimtalkConfig) {
         throw new Error("주문번호와 연락처를 확인해 주세요.");
       }
       const response = await request(`/senders/${encodeURIComponent(config.senderKey)}/templates/${encodeURIComponent(config.templateCode)}`);
-      if (!response.ok) throw new Error("NHN 알림톡 템플릿을 조회하지 못했습니다.");
+      if (!response.ok) throw new Error("NHN 알림톡 템플릿을 조회하지 못했어요.");
       const result = await response.json() as { header?: Header; template?: Template; templates?: Template };
       // The live v2.3 API uses `template`; older documentation shows `templates`.
       const t = result.template ?? result.templates;
@@ -82,7 +82,7 @@ export function createOrderAlimtalkProvider(config: OrderAlimtalkConfig) {
       };
       const used = [...t.templateContent!.matchAll(/#\{([^{}]+)\}/g)].map(match => match[1]);
       if (!used.includes("주문번호") || used.some(key => !Object.hasOwn(parameters, key))) {
-        throw new Error("템플릿 변수는 매장명·룸명·테이블명·주문번호만 사용할 수 있습니다.");
+        throw new Error("템플릿 변수는 매장명·룸명·테이블명·주문번호만 사용할 수 있어요.");
       }
       const templateParameter = Object.fromEntries(used.map(key => [key, parameters[key]]));
       const content = t.templateContent!.replace(/#\{([^{}]+)\}/g, (_, key: string) => parameters[key]);
@@ -122,7 +122,7 @@ export function createOrderAlimtalkProvider(config: OrderAlimtalkConfig) {
       if (!match) throw new Error("NHN 발송 접수 정보를 확인해 주세요.");
       const [, requestId, seq] = match;
       const response = await request(`/messages/${encodeURIComponent(requestId)}/${seq}`);
-      if (!response.ok) throw new Error("NHN 발송 결과를 조회하지 못했습니다.");
+      if (!response.ok) throw new Error("NHN 발송 결과를 조회하지 못했어요.");
       const result = await response.json() as {
         header?: Header;
         message?: { requestId?: string; recipientSeq?: number; senderKey?: string; templateCode?: string; messageStatus?: string; resultCode?: string };
@@ -131,7 +131,7 @@ export function createOrderAlimtalkProvider(config: OrderAlimtalkConfig) {
       if (result.header?.isSuccessful !== true || result.header.resultCode !== 0
         || m?.requestId !== requestId || String(m.recipientSeq) !== seq
         || m.senderKey !== config.senderKey || m.templateCode !== config.templateCode) {
-        throw new Error("NHN 발송 결과가 일치하지 않습니다.");
+        throw new Error("NHN 발송 결과가 일치하지 않아요.");
       }
       // NHN/Kakao's final delivery result is 1000; API submission uses 0.
       if (m.messageStatus === "COMPLETED" && m.resultCode === "1000") return "sent";
