@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Clock3 } from "lucide-react";
 import MenuViewerPagination from "@/components/menu/MenuViewerPagination";
+import { getDisplayVideoSource } from "@/lib/display-video-variants";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import KoreanFontAssets from "@/components/menu-templates/shared/KoreanFontAssets";
@@ -1392,21 +1393,42 @@ function SplitMenuPageView(props: {
   );
 }
 
+/*
+ * A video file. The saved address is a 1080p file every screen can decode; a screen with 4K pixels gets the larger
+ * file when one exists (lib/display-video-variants.ts). The file is chosen after mount, when the screen is known, so
+ * a small screen never starts downloading the 4K file. If the larger file cannot be played, go back to the saved one.
+ */
+const subscribeToNothing = () => () => undefined;
+const getScreenPixelWidth = () => window.screen.width * (window.devicePixelRatio || 1);
+const getUnknownScreenWidth = () => null;
+
+function DirectVideoPromotion({ videoUrl }: { videoUrl: string }) {
+  const screenWidth = useSyncExternalStore<number | null>(subscribeToNothing, getScreenPixelWidth, getUnknownScreenWidth);
+  const [failedSource, setFailedSource] = useState<string | null>(null);
+
+  if (screenWidth === null) return <div className="pointer-events-none absolute inset-0 bg-zinc-950" aria-hidden="true" />;
+
+  const preferred = getDisplayVideoSource(videoUrl, screenWidth);
+  const source = preferred === failedSource ? videoUrl : preferred;
+
+  return (
+    <video
+      key={source}
+      src={source}
+      className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+      autoPlay
+      muted
+      loop
+      playsInline
+      onError={() => { if (source !== videoUrl) setFailedSource(source); }}
+    />
+  );
+}
+
 function VideoPromotion({ videoUrl }: { videoUrl: string }) {
   const embedUrl = getYouTubeEmbedUrl(videoUrl);
 
-  if (isDirectVideoUrl(videoUrl)) {
-    return (
-      <video
-        src={videoUrl}
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-        autoPlay
-        muted
-        loop
-        playsInline
-      />
-    );
-  }
+  if (isDirectVideoUrl(videoUrl)) return <DirectVideoPromotion videoUrl={videoUrl} />;
 
   if (embedUrl) {
     // TODO: YouTube/Vimeo autoplay loop behavior depends on the provider's iframe policy.
