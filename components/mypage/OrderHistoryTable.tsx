@@ -8,11 +8,15 @@ import type { OrderDashboardOrder } from "@/lib/server/order-management-service"
 
 const METHODS: Record<string, string> = { manual_card: "카드", manual_cash: "현금", pg: "온라인 결제", other: "기타" };
 
-const shortTime = (value: string) => {
+const kstDay = (value: string) => new Date(Date.parse(value) + 9 * 3_600_000).toISOString().slice(0, 10);
+
+/** "14:38", or "12.14 14:38" when the list spans more than one day (KST). */
+const shortTime = (value: string, withDate = false) => {
   const date = new Date(Date.parse(value) + 9 * 3_600_000);
   if (!Number.isFinite(date.getTime())) return "–";
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
+  const time = `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
+  return withDate ? `${pad(date.getUTCMonth() + 1)}.${pad(date.getUTCDate())} ${time}` : time;
 };
 
 /** One chip per order (OpsSubC 02-2): 완료 · 진행 중 · {단계} · 취소 · {사유} · 환불 · {사유}. */
@@ -42,6 +46,7 @@ export default function OrderHistoryTable({ orders, floorPlan, open }: {
   floorPlan: OperationsFloorPlan;
   open: (orderId: string) => void;
 }) {
+  const manyDays = new Set(orders.flatMap(order => Number.isFinite(Date.parse(order.createdAt)) ? [kstDay(order.createdAt)] : [])).size > 1;
   const rooms = new Map(getOperationHistoryRows(floorPlan, orders).flatMap(row => row.record ? [[row.record.id, row.roomName] as const] : []));
   return (
     <div className="am-ops-tablewrap">
@@ -54,7 +59,7 @@ export default function OrderHistoryTable({ orders, floorPlan, open }: {
             const label = state.tone === "open" ? state.label.replace(/^진행 중 · /, "") : state.label;
             return (
               <tr key={order.id} data-row={struck ? "done" : undefined}>
-                <td data-nowrap className="am-ops-otable-muted"><time dateTime={order.createdAt}>{shortTime(order.createdAt)}</time></td>
+                <td data-nowrap className="am-ops-otable-muted"><time dateTime={order.createdAt}>{shortTime(order.createdAt, manyDays)}</time></td>
                 <td data-nowrap><b>#{order.orderNumber}</b></td>
                 <td className="am-ops-otable-muted">{rooms.get(order.id) ?? "–"}</td>
                 <td data-nowrap><b>{order.tableLabel}</b></td>
