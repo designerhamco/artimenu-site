@@ -3,7 +3,7 @@
 import { AmImportantStar } from "@/components/renewal/AmImportantMark";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, Link2, PrinterFill, Search, X } from "@/app/components/ui/site-icon";
+import { Link2, PrinterFill, Search, X } from "@/app/components/ui/site-icon";
 import { amButtonClass } from "@/components/renewal";
 import { AmCheck } from "@/components/renewal/AmOpsWork";
 import OrderAlimtalkCell from "./OrderAlimtalkCell";
@@ -28,8 +28,8 @@ type Order = OrderDashboardOrder;
 
 /** 급한 순서 (OpsSubC 02): 접수 기다리는 주문 → 주방에서 만드는 중 → 서빙 대기 → 서빙 완료 · 미결제, then finished ones. */
 const SECTIONS = [
-  { id: "waiting", label: "접수 기다리는 주문" },
-  { id: "kitchen", label: "주방에서 만드는 중" },
+  { id: "waiting", label: "접수 전" },
+  { id: "kitchen", label: "조리 중" },
   { id: "ready", label: "서빙 대기" },
   { id: "unpaid", label: "서빙 완료 · 미결제" },
   { id: "done", label: "끝난 주문" },
@@ -137,9 +137,9 @@ export default function OrderManagementList({ toolsSlot, orders, roomNames, menu
               </th>
               <th>테이블</th>
               <th>주문번호</th>
-              <th>주문 시각 · 경과</th>
+              <th>주문 시각</th>
               <th>메뉴</th>
-              <th>진행</th>
+              <th>단계</th>
               <th>결제</th>
               <th data-align="end">금액</th>
               <th data-align="end">할 일</th>
@@ -147,7 +147,7 @@ export default function OrderManagementList({ toolsSlot, orders, roomNames, menu
           </thead>
           {sections.map(section => (
             <tbody key={section.id} data-section={section.id}>
-              <tr className="am-ops-otable-grp"><td colSpan={9}>{section.label} · {section.orders.length}</td></tr>
+              <tr className="am-ops-otable-grp"><td colSpan={9}>{section.label} <i>{section.orders.length}</i></td></tr>
               {section.orders.map(order => {
                 const clock = formatKoreanClockTime(order.createdAt)?.slice(0, 5);
                 const open = isCurrentOrder(order);
@@ -206,12 +206,12 @@ export default function OrderManagementList({ toolsSlot, orders, roomNames, menu
                             <input type="hidden" name="menuSiteId" value={menuSiteId} />
                             <input type="hidden" name="orderId" value={order.id} />
                             <input type="hidden" name="nextStatus" value="served" />
-                            <button type="submit" className={small("primary")} name="intent" value="transition" disabled={pending}>서빙 완료</button>
+                            <button type="submit" className={small()} name="intent" value="transition" disabled={pending}>서빙 완료</button>
                           </form>
                         ) : canPay ? (
-                          <button type="button" className={small("primary")} disabled={pending}
+                          <button type="button" className={small()} disabled={pending}
                             onClick={event => openOperation("payment", order, event.currentTarget)}>결제하기</button>
-                        ) : ["received", "accepted", "cooking"].includes(order.status) ? <span className="am-ops-otable-note">주방 진행 중</span> : null}
+                        ) : ["received", "accepted", "cooking"].includes(order.status) ? <button type="button" className={small()} onClick={event => openDetail(order, event.currentTarget)}>상세</button> : null}
                       </span>
                     </td>
                   </tr>
@@ -228,15 +228,9 @@ export default function OrderManagementList({ toolsSlot, orders, roomNames, menu
           <button type="button" className="am-ops-selbar-link" disabled={all}
             onClick={() => setSelection(new Set(visibleOrders.map(order => order.id)))}>전체 선택</button>
           <span className="am-ops-spacer" aria-hidden="true" />
-          {toAccept.length > 0 && <form action={transitionAction}>
-            <input type="hidden" name="menuSiteId" value={menuSiteId} />
-            {toAccept.map(order => <input key={order.id} type="hidden" name="orderIds" value={order.id} />)}
-            <button type="submit" className="am-btn am-btn-sm am-ops-selbar-accent" name="intent" value="accept-batch" data-order-accept-batch
-              disabled={pending} aria-label={`선택한 ${toAccept.length}건 접수하기`}><Check aria-hidden="true" />접수하기 <small>{toAccept.length}건</small></button>
-          </form>}
           {manualTarget ? <button type="button" className={btn()} disabled={pending}
             onClick={event => openManualOrder(manualTarget, event.currentTarget)}>직접 주문 받기</button> : null}
-          <button type="button" className={btn()} disabled={!print || pending} onClick={() => onPrint(selectedOrders.filter(canPrintPointOrder))}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
+          <button type="button" className={btn()} disabled={!print || pending} onClick={() => onPrint(selectedOrders.filter(canPrintPointOrder))}>청구서 인쇄</button>
           {moveTarget ? <button type="button" className={btn()} disabled={pending}
             onClick={event => openMoveOrder(moveTarget, event.currentTarget)}>테이블 이동</button> : null}
           {cancel || refund ? <button type="button" className={btn("danger")} data-order-table-cancel disabled={pending}
@@ -245,6 +239,12 @@ export default function OrderManagementList({ toolsSlot, orders, roomNames, menu
               else if (cancel) openOperation("cancel", cancel, event.currentTarget);
             }}>{refund ? "환불 후 취소" : "주문 취소"}</button> : null}
           <SettlementButtons disabled={pending} intent={settlementIntent(selectedTableIds)} open={openSettlement} />
+          {toAccept.length > 0 && <form action={transitionAction}>
+            <input type="hidden" name="menuSiteId" value={menuSiteId} />
+            {toAccept.map(order => <input key={order.id} type="hidden" name="orderIds" value={order.id} />)}
+            <button type="submit" className="am-btn am-btn-sm am-ops-selbar-accent" name="intent" value="accept-batch" data-order-accept-batch
+              disabled={pending} aria-label={`선택한 ${toAccept.length}건 접수하기`}>{toAccept.length}건 접수하기</button>
+          </form>}
           <button type="button" className="am-ops-iconbtn" aria-label="선택 해제" onClick={() => setSelection(new Set())}><X aria-hidden="true" /></button>
         </div>
       )}
