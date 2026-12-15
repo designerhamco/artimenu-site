@@ -50,13 +50,12 @@ export function KitchenOrderMore({ order, cancel, busy }: Pick<KitchenOrderContr
 }
 
 /** ⋯ on a kitchen ticket (OpsSubC 04): 청구서 인쇄, 조리 전으로 되돌리기 and 주문 취소 live here instead of on the card. */
-function KitchenCardMenu({ order, canManage, busy, move, cancel, print }: Pick<KitchenOrderControls, "order" | "canManage" | "busy" | "move" | "cancel"> & { print: (order: KitchenOrder) => void }) {
+function KitchenCardMenu({ order, canManage, busy, move, cancel, print }: Pick<KitchenOrderControls, "order" | "canManage" | "busy" | "move" | "cancel"> & { print: (order: KitchenOrder, variant?: "bill" | "kitchen") => void }) {
   const stage = getKitchenStage(order.status);
   const canPrint = stage !== "before";
   const canReturn = canManage && stage === "cooking" && canChangeKitchenStage(order, "return");
   // A cooking order with a pressed flag cannot go back; say so instead of hiding the step.
   const returnLocked = canManage && stage === "cooking" && !canReturn;
-  if (!canPrint && !canReturn && !returnLocked && !cancel) return null;
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
@@ -65,6 +64,8 @@ function KitchenCardMenu({ order, canManage, busy, move, cancel, print }: Pick<K
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="am-ops-kmenu">
+        {/* 주방 영수증 (no prices) on every stage, 조리 전 included (2026-12-15, user note). */}
+        <DropdownMenuItem onSelect={() => print(order, "kitchen")}><PrinterFill aria-hidden="true" /> 주방 영수증 인쇄</DropdownMenuItem>
         {canPrint ? <DropdownMenuItem onSelect={() => print(order)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</DropdownMenuItem> : null}
         {canReturn ? <DropdownMenuItem onSelect={() => move("return")}>조리 전으로 되돌리기</DropdownMenuItem> : null}
         {returnLocked ? <><DropdownMenuItem disabled>조리 전으로 되돌리기</DropdownMenuItem>
@@ -100,7 +101,7 @@ export function KitchenOrderElapsed({ order, now }: { order: KitchenOrder; now: 
   return minutes >= 60 ? `${Math.floor(minutes / 60)}시간 ${minutes % 60}분` : `${minutes}분`;
 }
 
-export function KitchenOrderPrint({ order, print }: { order: KitchenOrder; print: (order: KitchenOrder) => void }) {
+export function KitchenOrderPrint({ order, print }: { order: KitchenOrder; print: (order: KitchenOrder, variant?: "bill" | "kitchen") => void }) {
   if (getKitchenStage(order.status) === "before") return null;
   return (
     <button type="button" className="am-ops-iconbtn" aria-label={`주문 #${order.orderNumber} 청구서 인쇄`}
@@ -135,7 +136,7 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
   onDragEnd: () => void;
   selectionFull: boolean;
   menuFilter: ReadonlySet<string> | null;
-  print: (order: KitchenOrder) => void;
+  print: (order: KitchenOrder, variant?: "bill" | "kitchen") => void;
 }) {
   const { order, selected, select, canManage, busy, check } = controls;
   const stage = getKitchenStage(order.status);
