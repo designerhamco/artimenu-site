@@ -236,3 +236,17 @@ test("정리 작업: 토스에 없는 오래된 결제 시도는 expired로 닫�
   assert.deepEqual(counts, { expired: 1 });
   assert.ok(db.writes.some(w => w.table === "menu_order_payment_attempts" && w.values.status === "expired" && w.values.failure_code === "NOT_OPENED"));
 });
+
+test("시범 매장 명단: 운영은 명단에 있는 매장만, 미리보기는 명단이 비면 모두", async () => {
+  const { isPrepaySiteAllowed } = await import("./order-prepay-checkout");
+  assert.equal(isPrepaySiteAllowed("m1", undefined, "production"), false);
+  assert.equal(isPrepaySiteAllowed("m1", " , ", "production"), false);
+  assert.equal(isPrepaySiteAllowed("m1", "m2, m1", "production"), true);
+  assert.equal(isPrepaySiteAllowed("m3", "m2,m1", "production"), false);
+  assert.equal(isPrepaySiteAllowed("m3", "*", "production"), true);
+  assert.equal(isPrepaySiteAllowed("m1", undefined, "preview"), true);
+  assert.equal(isPrepaySiteAllowed("m3", "m1", "preview"), false);
+  const source = readFileSync(new URL("./server/order-prepay-checkout-service.ts", import.meta.url), "utf8");
+  assert.match(source, /!isPrepayRuntimeEnabled\(\) \|\| !isPrepaySiteAllowed\(menuSiteId\)/);
+  assert.match(source, /!isPrepayRuntimeEnabled\(\) \|\| !isPrepaySiteAllowed\(input\.menuSiteId\)/);
+});
