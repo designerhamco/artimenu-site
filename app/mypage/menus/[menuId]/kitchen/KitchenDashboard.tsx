@@ -55,6 +55,7 @@ export default function KitchenDashboard({
   const boardId = useId();
   const [roomFilter, setRoomFilter] = useState("all");
   const [finishId, setFinishId] = useState<string>();
+  const [bulkFinishIds, setBulkFinishIds] = useState<string[]>([]);
   const [view, setView] = useState("board");
   const [stage, setStage] = useState<KitchenStage>("before");
   const [stageFilter, setStageFilter] = useState<KitchenStage[] | null>(null);
@@ -372,11 +373,12 @@ export default function KitchenDashboard({
                 open, so the action is known; it turns black once every picked order is fully flagged. */}
             {canManage && (["return", "start", "finish"] as const).map(action => {
               const ready = selectedOrders.every(order => canChangeKitchenStage(order, action));
-              const waitingFlags = action === "finish" && !ready && selectedOrders.every(order => getKitchenStage(order.status) === "cooking");
-              if (!ready && !waitingFlags) return null;
-              return <button key={action} type="button" className={amButtonClass({ variant: action === "return" ? undefined : "primary" })} disabled={pending || !ready}
-                title={ready ? undefined : "고른 주문의 메뉴 깃발을 모두 꽂으면 누를 수 있어요"}
-                onClick={() => move(selectedOrders.map(order => order.id), action)}>{BULK_LABELS[action]}</button>;
+              // 한꺼번에 조리 완료 with open flags asks first, like one ticket's button (2026-12-15, user: "오케이 누르면 다 넘어가게").
+              const asksFirst = action === "finish" && !ready && selectedOrders.every(order => order.status === "cooking" && order.items.length > 0);
+              if (!ready && !asksFirst) return null;
+              return <button key={action} type="button" className={amButtonClass({ variant: action === "return" ? undefined : "primary" })} disabled={pending}
+                title={asksFirst ? "남은 메뉴도 함께 완료로 처리해요" : undefined}
+                onClick={() => { const ids = selectedOrders.map(order => order.id); if (!asksFirst) move(ids, action); else if (!filterBlocks(ids, "finish")) setBulkFinishIds(ids); }}>{BULK_LABELS[action]}</button>;
             })}
             <button type="button" className={amButtonClass()} disabled={pending} onClick={() => setPrinting(selectedOrders.map(order => ({ order, variant: "bill" as const })))}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
             <button type="button" className="am-ops-iconbtn" aria-label="선택 해제" onClick={() => setSelection([])}><X aria-hidden="true" /></button>
@@ -415,6 +417,24 @@ export default function KitchenDashboard({
           </>}>
           {order ? <div className="am-ops-dlg"><p className="am-ops-dlg-copy">{open.map(item => `${item.name} ${item.quantity}`).join(" · ")}</p>
             <p className="am-ops-dlg-copy">조리 완료하면 이 메뉴들도 완료로 표시되고 서빙 대기로 넘어가요.</p></div> : null}
+        </AmDialog>;
+      })()}
+      {(() => {
+        const picked = orders.filter(order => bulkFinishIds.includes(order.id) && order.status === "cooking");
+        const open = picked.flatMap(order => order.items.filter(item => !item.done).map(item => ({ orderId: order.id, itemId: item.id })));
+        const waiting = picked.filter(order => order.items.some(item => !item.done));
+        return <AmDialog open={bulkFinishIds.length > 0} onOpenChange={next => { if (!next) setBulkFinishIds([]); }} size="sm" surface="ops"
+          title={`주문 ${picked.length}건을 조리 완료할까요?`}
+          subtitle={`아직 완료 안 된 메뉴가 ${open.length}개 있어요.`}
+          footer={<>
+            <button type="button" className={amButtonClass()} onClick={() => setBulkFinishIds([])}>돌아가기</button>
+            <button type="button" className={amButtonClass({ variant: "primary" })} disabled={pending || !picked.length} onClick={() => {
+              setBulkFinishIds([]);
+              submit({ menuSiteId, orderIds: picked.map(order => order.id), action: "finish", completeItems: open });
+            }}>모두 완료하고 조리 완료</button>
+          </>}>
+          <div className="am-ops-dlg"><p className="am-ops-dlg-copy">{waiting.slice(0, 6).map(order => `#${order.orderNumber} ${order.items.filter(item => !item.done).map(item => `${item.name} ${item.quantity}`).join(", ")}`).join(" · ")}{waiting.length > 6 ? ` 외 ${waiting.length - 6}건` : ""}</p>
+            <p className="am-ops-dlg-copy">조리 완료하면 이 메뉴들도 완료로 표시되고 서빙 대기로 넘어가요.</p></div>
         </AmDialog>;
       })()}
       <AmDialog open={returnIds.length > 0} onOpenChange={open => { if (!open) setReturnIds([]); }} size="sm" surface="ops"

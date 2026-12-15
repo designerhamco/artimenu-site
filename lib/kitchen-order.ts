@@ -65,7 +65,8 @@ export type KitchenStage = (typeof KITCHEN_STAGES)[number];
 export type KitchenStageAction = Exclude<KitchenAction, "check">;
 export type KitchenMutation = { menuSiteId: string } & (
   // completeItemIds (one cooking order): 조리 완료 pressed before every flag — these menus are marked done first.
-  | { orderIds: string[]; action: KitchenStageAction; completeItemIds?: string[] }
+  // completeItems (several cooking orders, 2026-12-15): the same for 한꺼번에 조리 완료, each menu named with its order.
+  | { orderIds: string[]; action: KitchenStageAction; completeItemIds?: string[]; completeItems?: Array<{ orderId: string; itemId: string }> }
   | { orderIds: [string]; action: "check"; itemId: string; checked: boolean }
 );
 
