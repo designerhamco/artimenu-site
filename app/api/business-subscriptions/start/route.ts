@@ -42,6 +42,7 @@ import {
 import { getOrderServiceTier, type ServiceTier } from "@/lib/service-tiers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { NEW_MENU_TABLE_ORDER_SETTINGS } from "@/lib/menu-order-settings";
 import type { Database, Json } from "@/lib/supabase/types";
 
 export const runtime = "nodejs";
@@ -1150,6 +1151,7 @@ async function createBusinessMenuSite({
   const settings = {
     ...(order.menuDesignId ? {menu_design_id: order.menuDesignId} : {}),
     source: "business_subscription",
+    table_order: { ...NEW_MENU_TABLE_ORDER_SETTINGS },
     product_key: product.productKey,
     plan_type: product.planType,
     payment_type: product.paymentType,

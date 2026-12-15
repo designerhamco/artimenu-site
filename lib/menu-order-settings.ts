@@ -27,6 +27,12 @@ export const DEFAULT_MENU_ORDER_SETTINGS: MenuOrderSettings = {
   postpayEnabled: true,
   orderableCourseIds: [],
 };
+/**
+ * What a newly created menu starts with (2026-12-15, user: "새 메뉴판에만 적용"): orders wait at the counter (자동 접수 off) and
+ * an unaccepted order rings again after 3 minutes. Written once into `settings.table_order` when the menu is created;
+ * menus made before keep "missing = 자동 접수 on".
+ */
+export const NEW_MENU_TABLE_ORDER_SETTINGS = Object.freeze({ autoAccept: false, acceptReminderMinutes: 3 }) satisfies Pick<MenuOrderSettings, "autoAccept" | "acceptReminderMinutes">;
 export const MENU_PREPAY_READY = false;
 export type MenuOrderSettingsSection = "orders" | "calls";
 

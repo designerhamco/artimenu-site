@@ -8,8 +8,8 @@ export type OrderSettingsCategory = "payment" | "notifications" | "print" | "rea
 /** The order settings (선결제 설정 is the owner's only), shown as tabs on the order settings page and as links from the call settings page. */
 export const ORDER_SETTINGS_CATEGORIES: Array<{ value: OrderSettingsCategory; label: string; icon: ReactNode; meta?: string }> = [
   { value: "payment", label: "주문 받는 방식", icon: <CreditCard /> },
-  { value: "notifications", label: "알림 · 소리", icon: <Bell />, meta: "이 기기" },
-  { value: "print", label: "인쇄", icon: <PrinterFill />, meta: "이 기기" },
+  { value: "notifications", label: "알림 · 소리", icon: <Bell /> },
+  { value: "print", label: "인쇄", icon: <PrinterFill /> },
   { value: "ready", label: "조리완료 알림톡", icon: <MessageCircle /> },
   { value: "online", label: "선결제 설정", icon: <Coins /> },
   { value: "postpay", label: "후결제 설정", icon: <Tablet />, meta: "준비 중" },

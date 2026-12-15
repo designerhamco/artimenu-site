@@ -24,6 +24,7 @@ import { getTemplateCategoryFromKey, getTemplateCategoryLabel, isTemplateCategor
 import { isTemplateSupportedForCheckout } from "@/lib/server/mocha-forest-checkout-qa";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { NEW_MENU_TABLE_ORDER_SETTINGS } from "@/lib/menu-order-settings";
 import type { Database, Json } from "@/lib/supabase/types";
 import type { PaymentCompleteResponse } from "@/types/payment";
 
@@ -915,6 +916,7 @@ async function createMenuSiteWithStarterPreset(
     settings: {
       source: "payment_complete",
       payment_id: paymentId,
+      table_order: { ...NEW_MENU_TABLE_ORDER_SETTINGS },
       product_key: product.product_key,
       plan_type: product.plan_type,
       payment_type: product.payment_type,
@@ -970,6 +972,7 @@ async function createMenuSiteWithStarterPreset(
       settings: {
         source: "payment_complete",
         payment_id: paymentId,
+        table_order: { ...NEW_MENU_TABLE_ORDER_SETTINGS },
         product_key: product.product_key,
         plan_type: product.plan_type,
       },

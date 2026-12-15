@@ -139,7 +139,7 @@ export default function OrderSettingsForm({
               <SettingSwitch id={`${ids}-accept`} name="autoAccept" checked={autoAccept} onCheckedChange={setAutoAccept} disabled={pending} />
             </AmOpsSettingRow>
             <AmOpsSettingRow label={<span id={`${ids}-reminder`}>접수 안 된 주문 다시 알리기</span>}
-              description={autoAccept ? "자동 접수를 끄면 고를 수 있어요" : "접수하지 않은 주문이 있으면 이 기기에서 알림음을 다시 울려요"}>
+              description={autoAccept ? "자동 접수를 끄면 고를 수 있어요" : "접수하지 않은 주문이 있으면 알림음을 다시 울려요"}>
               <Segment name="acceptReminderMinutes" value={acceptReminder} options={REMINDER_OPTIONS} onChange={setAcceptReminder} labelledBy={`${ids}-reminder`} disabled={pending || autoAccept} />
             </AmOpsSettingRow>
           </AmOpsCard>
