@@ -163,7 +163,7 @@ export default function OperationalArrivalAlert({
     <>
       {soundWanted && soundBlocked ? <div className="am-ops-soundband" role="status">
         <Volume2 aria-hidden="true" />
-        <p><b>소리가 꺼져 있어요</b><span>브라우저가 처음 한 번은 화면을 눌러야 소리를 내요</span></p>
+        <p><b>소리가 꺼져 있어요</b><span>새로고침하거나 새로 열면 브라우저가 소리를 다시 막아요 · 화면 아무 곳이나 한 번 누르면 켜져요</span></p>
         <button type="button" onClick={() => void unlockOperationalSound().then(running => setSoundBlocked(!running))}><Volume2 aria-hidden="true" />눌러서 소리 켜기</button>
       </div> : null}
       {askNotifications && browserNotificationsEnabled && browserPermission === "default" && !askSnoozed ? <aside className="am-ops-notify-ask" aria-label="다른 창 알림">

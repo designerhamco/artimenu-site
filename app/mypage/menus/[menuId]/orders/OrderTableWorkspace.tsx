@@ -293,7 +293,7 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
                 </div> : null}
                 {representative ? (
                   <OrderGridTile pointLabel={label} important={current.find(order => order.important)?.important} order={representative}
-                    records={pointRecords} now={now} accept={ordersById.get(representative.id)?.acceptStage} compact={density === "compact"}
+                    records={pointRecords} now={now} accept={ordersById.get(representative.id)?.acceptStage} compact={density === "compact"} groupNumber={groupNumber || undefined}
                     fresh={freshByTable.get(point.id)?.[0]} freshCount={freshByTable.get(point.id)?.length}
                     items={current.flatMap(order => order.items).map(item => ({ name: item.name, quantity: item.quantity, options: item.options.map(option => option.valueName).join(" · ") || undefined }))} />
                 ) : (
@@ -302,7 +302,7 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
                       {!disabled ? <span className="am-ops-gt-st" data-tone="empty">{group ? "결합 주문" : density === "compact" ? "비어 있음" : "처리할 주문이 없어요"}</span> : null}</span>
                   </div>
                 )}
-                {groupNumber ? <span className="am-ops-group-tag"><Link2 size={14} aria-hidden="true" /> 결합 {groupNumber}</span> : null}
+                {groupNumber && !representative ? <span className="am-ops-group-tag"><Link2 size={14} aria-hidden="true" /> 결합 {groupNumber}</span> : null}
                 {/* Phones (OpsSubC2 09): a 접수 전 order is accepted or cancelled on its card. Hidden from 640px by CSS. */}
                 {(() => {
                   const waiting = representative && permissions.canManage ? ordersById.get(representative.id) : undefined;
@@ -328,6 +328,23 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
 
   // Every cell of a gridded room in reading order: a placed point keeps its saved cell, the rest are empty slots.
   const roomGrid = room ? floorRoomGrid(room) : undefined;
+  // 직접 주문 받기 lists tables as the board shows them (2026-12-15, user: "어떻게 정렬해야하지?"): room order, then
+  // top to bottom and left to right on the floor plan; tables not placed come after, by name (테이블2 before 테이블10).
+  function manualPointOrder() {
+    const roomIndex = new Map(floor.rooms.map((room, index) => [room.id, index]));
+    const placed = new Map(floor.placements.map(placement => [placement.pointId, placement]));
+    const byName = new Intl.Collator("ko", { numeric: true });
+    const key = (id: string) => {
+      const placement = placed.get(id);
+      return [roomIndex.get(roomByPoint.get(id) ?? "") ?? floor.rooms.length, placement ? 0 : 1,
+        placement ? Math.round(placement.y) : 0, placement ? Math.round(placement.x) : 0] as const;
+    };
+    return [...(manualPoints?.values() ?? [])].sort((a, b) => {
+      const ka = key(a.id), kb = key(b.id);
+      for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return ka[i] - kb[i];
+      return byName.compare(pointsById.get(a.id)?.label ?? a.label, pointsById.get(b.id)?.label ?? b.label);
+    });
+  }
   function gridCells(grid: NonNullable<typeof roomGrid>) {
     const taken = new Map<string, (typeof roomPoints)[number]["point"]>();
     for (const { placement, point } of roomPoints) {
@@ -567,7 +584,12 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
           {room && floorPlan.available ? (
             <AmRoomTabs label="주문 내역 룸" rooms={floor.rooms.map(item => ({ ...item, count: roomCounts.get(item.id) ?? 0, fresh: roomFresh.get(item.id) }))} includeAll={view === "list"} allFresh={allFresh} value={view === "list" ? activeListRoom : room.id}
               after={roomRow ? <><span className="am-ops-filter-sep" aria-hidden="true" />{stages}</> : undefined}
-              trailing={view === "list" ? <span className="am-ops-listtools-slot" ref={setListToolsSlot} /> : <AmOpsWideToggle />} onValueChange={id => {
+              trailing={view === "list" ? <span className="am-ops-listtools-slot" ref={setListToolsSlot} /> : <span className="am-ops-widetools">
+                {/* 크게 보기 hides the page head, so 직접 주문 받기 comes down here while it is on. */}
+                {manualPoints?.size ? <button type="button" className={`${amButtonClass({ variant: "primary" })} am-ops-wide-only`} disabled={pending}
+                  onClick={event => openManualOrder(manualTarget, event.currentTarget)}><Plus aria-hidden="true" />직접 주문 받기</button> : null}
+                <AmOpsWideToggle />
+              </span>} onValueChange={id => {
               if (view === "list") {
                 setListRoomId(id);
                 return;
@@ -597,7 +619,7 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
           setFeedback(result);
         }} />}
       {manualOrder && manualOrderActions && (
-        <ManualOrderDialog actions={manualOrderActions} points={[...(manualPoints?.values() ?? [])]} initialPointId={manualOrder.pointId}
+        <ManualOrderDialog actions={manualOrderActions} points={manualPointOrder()} initialPointId={manualOrder.pointId}
           canPayNow={permissions.canMarkManualPayment}
           close={() => setManualOrder(undefined)} onCloseAutoFocus={restoreFocus}
           onSuccess={({ orderId, label, paid, paymentError }) => {

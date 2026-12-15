@@ -156,7 +156,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
         {drawer ? (
           <div className="am-ops-dr-h">
             <div className="am-ops-dr-k">
-              <span>{[drawer.roomName, lead && !group ? `첫 주문 ${formatKoreanClockTime(ordered.reduce((first, order) => order.createdAt < first ? order.createdAt : first, lead.createdAt))?.slice(0, 5)}` : group ? "결합 주문" : null].filter(Boolean).join(" · ")}</span>
+              <span>{[drawer.roomName, lead && !group ? `첫 주문 ${formatKoreanClockTime(ordered.reduce((first, order) => order.createdAt < first ? order.createdAt : first, lead.createdAt))?.slice(0, 5)}` : group ? `테이블 ${groupedOrders.length}곳 · 주문 ${ordered.length}건` : null].filter(Boolean).join(" · ")}</span>
               <button type="button" className="am-ops-iconbtn" aria-label={`${pointLabel} 주문 서랍 닫기`} onClick={drawer.onClose}><X aria-hidden="true" /></button>
             </div>
             <h3 ref={header} tabIndex={-1}>
