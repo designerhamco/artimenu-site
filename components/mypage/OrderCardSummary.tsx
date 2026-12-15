@@ -1,4 +1,5 @@
 import { AmImportantStar } from "@/components/renewal/AmImportantMark";
+import { Link2 } from "@/app/components/ui/site-icon";
 import type { ImportantTableMark } from "@/lib/important-table";
 import { AmOpsChip } from "@/components/renewal/AmOps";
 import { formatElapsedMinutes, formatKoreanClockTime, formatKoreanDateTime } from "@/lib/korean-date-time";
@@ -109,7 +110,9 @@ export function shortTileElapsed(createdAt: string | null | undefined, now: numb
  * labels and the time ("n분 지남", a red "n분 늦음" box from 15 minutes); the right column holds the menus one per line
  * as "2 × 아메리카노" and the order number with the amount. 간단히 keeps the left column only.
  */
-export function OrderGridTile({ pointLabel, order, records, items, now, accept, important, compact, fresh, freshCount = 0 }: {
+export function OrderGridTile({ pointLabel, order, records, items, now, accept, important, compact, fresh, freshCount = 0, groupNumber }: {
+  /** Combined table: "결합 n" on the bottom line (it used to float over the time). */
+  groupNumber?: number;
   /** The newest order this device has not opened (2026-12-13): a NEW tag after the name. */
   fresh?: { orderNumber: number; createdAt: string };
   freshCount?: number;
@@ -144,6 +147,7 @@ export function OrderGridTile({ pointLabel, order, records, items, now, accept, 
       {/* Bottom line (canvas OpsCounterFit 04): NEW before the time on wide cells, the amount after it on narrow ones. */}
       <span className="am-ops-gt-bt">
         {freshLabel ? <span className="am-ops-gt-new2" aria-hidden="true">NEW</span> : null}
+        {groupNumber ? <span className="am-ops-gt-grp" title={`결합 ${groupNumber}`}><Link2 size={14} aria-hidden="true" /><span className="am-ops-gt-grpw">결합 </span>{groupNumber}</span> : null}
         {elapsed ? late
           ? <span className="am-ops-gt-late" title={`${elapsedFull} 지났어요 (${LATE_ORDER_MINUTES}분이 넘었어요)`}>{elapsed} 늦음</span>
           : <span className="am-ops-gt-el" title={`${elapsedFull} 지났어요`}>{elapsed} 지남</span> : null}

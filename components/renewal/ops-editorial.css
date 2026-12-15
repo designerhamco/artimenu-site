@@ -899,7 +899,6 @@
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-rooms { width: auto; margin: 0; padding: 16px 32px; border-bottom: 1px solid #e2e2e2; background: #fff; }
 @media (min-width: 1280px) {
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main:has([data-ops-tables]) { padding-bottom: 0; }
-  .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-rooms-wrap { height: auto; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-rooms { width: auto; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-lockband { width: auto; margin: 20px 32px 0; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-roompanel { padding: 20px 32px 32px; }
@@ -1106,3 +1105,52 @@
 @media (min-width: 1024px) {
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main > .am-ops-titlebar.am-ops-titlebar { padding-top: 0; padding-bottom: 0; }
 }
+
+/* ===== Counter drawer polish (2026-12-15, user screenshots) ===== */
+/* Stage and payment right after the time; print and the tick stay at the right end. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dorder-head > .am-order-stage,
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dorder-head > .am-order-stage { margin-left: 6px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dorder-head > .am-ops-actions,
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dorder-head > .am-ops-actions { margin-left: auto; }
+/* One tick look: the order tick in the drawer is the same round mark as on the floor card. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dorder-head .am-ops-check > input,
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dorder-head .am-ops-check > input { appearance: none; display: grid; place-items: center; width: 22px; height: 22px; margin: 0; border: 1.5px solid #b4b4b4; border-radius: 50%; background: #fff; cursor: pointer; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dorder-head .am-ops-check > input:checked,
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dorder-head .am-ops-check > input:checked { border-color: #000; background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M10 15.17l9.19-9.19 1.42 1.42L10 18 3.64 11.64l1.42-1.42z'/%3E%3C/svg%3E") center / 14px no-repeat; }
+/* A mouse press leaves no focus ring around the round tick (the doubled ring on a ticked card); keyboard keeps it. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-check > input:focus:not(:focus-visible) { outline: none; }
+/* Order and table subtotals read quieter than the amount to pay. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-detail-orders .am-ops-dtotal > b,
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-detail-orders .am-ops-dtotal > b { font-size: 17px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-detail-orders .am-ops-dtotal > span,
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-detail-orders .am-ops-dtotal > span { font-size: 13px; }
+/* Combined drawer: the table line stands clear of the line above; the last order of a table has no line of its own
+   when the table total follows (it drew two lines). */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-detail-group > h3,
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-detail-group > h3 { margin: 0; padding-top: 20px; font-size: 14px; font-weight: 700; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-detail-group > .am-ops-dorder:has(+ .am-ops-dtotal),
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-detail-group > .am-ops-dorder:has(+ .am-ops-dtotal) { border-bottom: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-detail-group > .am-ops-dtotal,
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-detail-group > .am-ops-dtotal { margin: 0; padding: 14px 0 16px; border-top: 1px solid #e2e2e2; border-bottom: 1px solid #e2e2e2; }
+/* Combined card: "결합 n" sits on the bottom line next to the time; under 280px only the link mark and the number. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-grp { flex: none; display: inline-flex; align-items: center; gap: 3px; color: #ff4600; font-size: 13px; font-weight: 700; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-grp > svg { width: 14px; height: 14px; }
+@container oecell (max-width: 279px) { .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-grpw { display: none; } }
+@media (max-width: 639px) { .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-grp { display: none; } }
+/* 크게 보기 folds the page head too (2026-12-15, user: "여기까지 다 가려야 의미있는거"): only the room · stage row stays,
+   with 직접 주문 받기 and 원래대로 at its end. */
+.am.am-ops-shell .am-ops-widetools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.am.am-ops-shell .am-ops-widetools .am-ops-wide { margin-left: 0; }
+.am.am-ops-shell .am-ops-wide-only { display: none; }
+@media (min-width: 1024px) {
+  .am.am-ops-shell.am-ops-shell[data-wide] .am-ops-wide-only { display: inline-flex; height: 40px; min-height: 40px; }
+  .am.am-ops-shell.am-ops-shell[data-wide] .am-ops-main > .am-ops-titlebar { display: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"][data-wide] { --ops-head: 0px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"][data-wide] [data-ops-tables] .am-ops-rooms-wrap { height: max(480px, calc(100dvh / var(--ops-z, 1) - 20px)); }
+}
+/* Scroll areas show their bar all the time (2026-12-15, user: "스크롤이 겉으로 보여지는게 나은거같애"): macOS hides
+   overlay bars until you scroll, so store operations draws its own 8px bar. Strips with scrollbar-width: none stay bare. */
+.am.am-ops-shell *::-webkit-scrollbar, :root:has(.am-ops-shell) .am.am-dialog[data-surface="ops"] *::-webkit-scrollbar { width: 8px; height: 8px; }
+.am.am-ops-shell *::-webkit-scrollbar-thumb, :root:has(.am-ops-shell) .am.am-dialog[data-surface="ops"] *::-webkit-scrollbar-thumb { border-radius: 4px; background: #c8c8c8; }
+.am.am-ops-shell *::-webkit-scrollbar-thumb:hover, :root:has(.am-ops-shell) .am.am-dialog[data-surface="ops"] *::-webkit-scrollbar-thumb:hover { background: #999; }
+.am.am-ops-shell *::-webkit-scrollbar-track, :root:has(.am-ops-shell) .am.am-dialog[data-surface="ops"] *::-webkit-scrollbar-track { background: transparent; }
