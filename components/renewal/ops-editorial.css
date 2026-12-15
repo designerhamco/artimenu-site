@@ -142,7 +142,6 @@
   .am.am-ops-shell[data-look="editorial"] .am-ops-gt:not([data-compact]):not([data-empty]) { grid-template-columns: 96px minmax(0, 1fr); }
   .am.am-ops-shell[data-look="editorial"] .am-ops-gt-l { padding: 14px 12px; }
   .am.am-ops-shell[data-look="editorial"] .am-ops-gt-r { padding: 12px 32px 12px 12px; }
-  .am.am-ops-shell[data-look="editorial"] .am-ops-gt-ft > small { display: none; }
   .am.am-ops-shell[data-look="editorial"] .am-ops-gt-it b { min-width: 26px; }
 }
 .am.am-ops-shell[data-look="editorial"] .am-ops-dr-h { border-bottom: 1px solid #e2e2e2; }
@@ -523,3 +522,6 @@
 .am.am-ops-shell[data-look="editorial"] .am-ops-freshbar-title > i { width: 6px; height: 6px; border-radius: 50%; background: #ff4600; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-freshchip { height: auto; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: #000; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-freshchip :is(span, small, em, i) { color: inherit; font-weight: inherit; }
+/* the order number always shows on a floor card (mockup "#1060"), also on narrow cards: it wraps above the amount */
+.am.am-ops-shell[data-look="editorial"] .am-ops-gt-ft { flex-wrap: wrap; column-gap: 8px; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-gt-ft > small { display: inline; color: #777; font-size: 13px; font-weight: 400; }
