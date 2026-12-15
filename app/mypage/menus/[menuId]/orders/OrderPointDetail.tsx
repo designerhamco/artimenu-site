@@ -37,7 +37,7 @@ function PointOrderItems({ order, onRemove }: { order: Order; onRemove?: (itemId
         return (
           <li key={item.id}>
             <div className="am-ops-ditem-line">
-              <span className="am-ops-ditem-q" aria-label={`${item.quantity}개`}>{item.quantity}</span>
+              <span className="am-ops-ditem-q" aria-label={`${item.quantity}개`}>{item.quantity} ×</span>
               <span className="am-ops-ditem-n">
                 {item.name}{item.priceNote ? ` (${item.priceNote})` : ""}
                 {trackCooking && <span role="img" aria-label={done ? "조리 완료" : "조리 미완성"}>
@@ -47,7 +47,7 @@ function PointOrderItems({ order, onRemove }: { order: Order; onRemove?: (itemId
               </span>
               <span className="am-ops-ditem-amount">
                 {item.lineTotal.toLocaleString("ko-KR")}<span className="sr-only">원</span>
-                {onRemove && <button type="button" className="am-ops-iconbtn" data-size="xs" aria-label={`${item.name} 빼기`} title="이 메뉴 빼기"
+                {onRemove && <button type="button" className="am-ops-iconbtn" data-size="xs" aria-label={`${item.name} 부분 취소`} title="이 메뉴만 부분 취소"
                   onClick={event => onRemove(item.id, event.currentTarget)}><X aria-hidden="true" /></button>}
               </span>
             </div>
@@ -58,11 +58,13 @@ function PointOrderItems({ order, onRemove }: { order: Order; onRemove?: (itemId
   );
 }
 
-export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permissions, onPrint, mutateAction, group, groupTableLabels, settlementAction, onGroupPaid, openOtherOrders, alimtalkAction, autoCheckAlimtalk, onAddOrder, drawer, freshIds }: {
+export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permissions, onPrint, mutateAction, group, groupTableLabels, settlementAction, onGroupPaid, openOtherOrders, alimtalkAction, autoCheckAlimtalk, onAddOrder, drawer, onMove, freshIds }: {
   /** Orders that were new on this device when the table was opened: tagged 새 주문 (2026-12-13). */
   freshIds?: ReadonlySet<string>;
   /** 주문 서랍 (OpsSubC 01): the drawer draws its own big head (room · time, ★ name, state) and close button. */
   drawer?: { roomName?: string; onClose: () => void; /** 테이블 이동 under the orders (OpsSubC 01). */ onMove?: (button: HTMLButtonElement) => void };
+  /** 테이블 이동 outside the drawer (the phone/tablet popup, 2026-12-14); the drawer passes its own. */
+  onMove?: (button: HTMLButtonElement) => void;
   /** 주문 추가: opens 주문 받기 with this table already chosen (renewal C, OpsSubC4 13). */
   onAddOrder?: (button: HTMLButtonElement) => void;
   group?: OrderSettlementGroup;
@@ -171,7 +173,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
             <p>{lead && !group ? <>주문번호 #{lead.orderNumber} <OrderStage status={lead.status} accept={lead.acceptStage} /></> : `주문 총 ${ordered.length}건`}</p>
             {ordered.length > 1 && (
               <AmCheck disabled={pending} checked={allSelected} indeterminate={selected.length > 0}
-                onChange={() => setSelectedIds(allSelected ? new Set() : null)}>전체선택</AmCheck>
+                onChange={() => setSelectedIds(allSelected ? new Set() : null)}>전체 선택</AmCheck>
             )}
           </div>
         )}
@@ -254,8 +256,8 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
             ))}
           </div>
         )}
-        {drawer?.onMove ? <div className="am-ops-dlinks">
-          <button type="button" className="am-ops-dlink" disabled={pending} onClick={event => drawer.onMove?.(event.currentTarget)}>테이블 이동</button>
+        {(drawer?.onMove ?? onMove) ? <div className="am-ops-dlinks">
+          <button type="button" className="am-ops-dlink" disabled={pending} onClick={event => (drawer?.onMove ?? onMove)?.(event.currentTarget)}>테이블 이동</button>
         </div> : null}
       </div>
       {ordered.length > 0 && (

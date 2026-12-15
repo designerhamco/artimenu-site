@@ -1,0 +1,101 @@
+import { notFound } from "next/navigation";
+import { AmOpsBrandMark, AmOpsShell, type AmOpsNavItem } from "@/components/renewal/AmOpsShell";
+import OrderDashboard from "@/app/mypage/menus/[menuId]/orders/OrderDashboard";
+import { floorCellRect } from "@/lib/menu-floor-plan";
+import type { OrderDashboardOrder } from "@/lib/server/order-management-service";
+import type { OperationsFloorPlan } from "@/lib/operations-history";
+import type { OrderManagementActionState } from "@/app/mypage/menus/[menuId]/orders/action-state";
+
+export const metadata = { title: "Counter fixture", robots: { index: false, follow: false } };
+
+const SITE = "00000000-0000-4000-8000-0000000000c1";
+
+type Line = [name: string, quantity: number, price: number, options?: string];
+function order(now: number, id: number, table: string, minutes: number, status: string, lines: Line[], extra: Partial<OrderDashboardOrder> = {}): OrderDashboardOrder {
+  const at = new Date(now - minutes * 60_000).toISOString();
+  const items = lines.map(([name, quantity, price, options], index) => ({
+    id: `${id}-${index}`, name, basePrice: price, optionPrice: 0, unitPrice: price, quantity, lineTotal: price * quantity,
+    options: options ? [{ groupName: "옵션", valueName: options, priceDelta: 0 }] : [],
+  }));
+  return {
+    id: `order-${id}`, tableId: table, orderNumber: id, tableLabel: table.toUpperCase(), status, nextStatus: null,
+    paymentStatus: "unpaid", paymentMethod: null, requestText: null, totalAmount: items.reduce((sum, item) => sum + item.lineTotal, 0),
+    currency: "KRW", createdAt: at, updatedAt: at, statusUpdatedBy: null, paymentCompletedBy: null,
+    paymentCompletedAt: null, cancellationReason: null, canCancelUnpaid: status === "received" || status === "accepted", canMarkManualPayment: true,
+    items, ...extra,
+  };
+}
+
+const item = (id: string, name: string, price: number) => ({ id, name, price, optionGroups: [] });
+async function loadSampleCatalog() {
+  "use server";
+  return { catalog: [
+    { id: "coffee", name: "커피", items: [item("m1", "아메리카노", 4500), item("m2", "카페 라떼", 5000), item("m3", "바닐라 라떼", 5500), item("m4", "콜드브루", 5500), item("m5", "플랫 화이트", 5500), item("m6", "에스프레소", 4000), item("m7", "카푸치노", 5000), item("m8", "디카페인 아메리카노", 5000)],
+      soldOut: [{ id: "s1", name: "시즌 라떼", price: 6000 }] },
+    { id: "bakery", name: "베이커리", items: [item("b1", "크루아상", 4500), item("b2", "스콘", 3800)] },
+    { id: "pasta", name: "파스타", items: [item("p1", "트러플 파스타", 24000), item("p2", "뇨끼", 18000)] },
+  ] };
+}
+async function submitSampleOrder() {
+  "use server";
+  return { error: "시험 화면이라 주문을 넣지 않아요." };
+}
+
+async function sampleMutation(): Promise<OrderManagementActionState> {
+  "use server";
+  return { status: "error", orderId: null, message: "시험 화면이라 저장하지 않아요." };
+}
+
+/** Request time for the sample orders (a server-only fixture, so read outside render rules). */
+function sampleNow() {
+  return new Date().getTime();
+}
+
+/** Local sample data only: the 카운터 screen with a gridded room (?view=history for 주문 이력). Never reads a customer menu. */
+export default async function CounterFixture({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  if (process.env.NODE_ENV === "production") notFound();
+  const query = await searchParams;
+  const history = query.view === "history";
+  const now = sampleNow();
+  const tables = ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "k1", "t9", "t10", "t11"];
+  const grid = { columns: 4, rows: 3 };
+  const floorPlan: OperationsFloorPlan = {
+    available: true, revision: 1,
+    document: {
+      layoutVersion: 3,
+      rooms: [{ id: "hall", name: "1층 홀", aspectRatio: 16 / 9, gridSize: 4, gridRows: 3 }, { id: "terrace", name: "테라스", aspectRatio: 16 / 9, gridSize: 3, gridRows: 2 }],
+      placements: tables.map((id, index) => ({ pointId: id, roomId: "hall", ...floorCellRect(grid, index % 4, Math.floor(index / 4)) })),
+      memberships: tables.map(id => ({ pointId: id, roomId: "hall" })),
+    },
+    points: tables.map(id => ({ id, label: id === "k1" ? "키오스크 1" : id.toUpperCase(), kind: id === "k1" ? "kiosk" : "table", status: "active" })),
+  };
+  const orders = [
+    order(now, 1060, "t1", 3, "received", [["아메리카노", 2, 4500, "샷 추가 · 얼음 적게"], ["크루아상", 1, 10500]], { acceptStage: "waiting", important: { memo: "단골 · 아메리카노는 연하게" }, requestText: "포크 2개 주세요" }),
+    order(now, 1052, "t2", 12, "cooking", [["뇨끼", 1, 18000], ["리코타 샐러드", 1, 16000]]),
+    order(now, 1041, "t3", 1324, "served", [["Chardonnay", 1, 90000, "Bottle"], ["한우 안심", 1, 98000], ["제주 은도", 1, 42000], ["Non-alcohol pairing", 1, 60000], ["Champagne", 1, 143000]]),
+    order(now, 1055, "t5", 9, "ready", [["라자냐", 1, 21000], ["탄산수", 2, 3000]]),
+    order(now, 1061, "t7", 1, "received", [["트러플 파스타", 2, 24000]], { acceptStage: "waiting" }),
+    order(now, 1049, "t8", 17, "cooking", [["스테이크", 1, 45000], ["구운 감자", 1, 7000]], { important: { memo: null } }),
+    order(now, 1046, "k1", 22, "served", [["샌드위치", 3, 9900]]),
+  ].map(item => ({ ...item, tableLabel: floorPlan.points.find(point => point.id === item.tableId)?.label ?? item.tableLabel }));
+  const items: AmOpsNavItem[] = [
+    { key: "home", label: "요약", group: "home", href: "#" },
+    { key: "orders", label: "카운터", group: "live", href: "#", active: true, count: 2 },
+    { key: "kitchen", label: "주방", group: "live", href: "#", count: 5 },
+    { key: "pickup", label: "픽업 요청", group: "live", href: "#" },
+    { key: "calls", label: "호출 처리", group: "live", href: "#", count: 2 },
+    { key: "tables", label: "테이블 배치", group: "manage", href: "#" },
+    { key: "sales", label: "매출", group: "manage", href: "#" },
+    { key: "settings", label: "설정", group: "manage", href: "#" },
+  ];
+  return <AmOpsShell canvas="muted" look="editorial" title={history ? "주문 이력" : "카운터"} items={items}
+    brand={<AmOpsBrandMark name="메종 마레 성수" colorKey={SITE} />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}>
+    <OrderDashboard menuSiteId={SITE} menuSiteName="메종 마레 성수" orders={orders} floorPlan={floorPlan} autoRefresh={false}
+      view={history
+        ? { kind: "history", filters: {} as never, totalCount: orders.length, olderCursor: null, newerCursor: null, tables: [], rooms: [{ id: "hall", name: "1층 홀" }, { id: "terrace", name: "테라스" }], handlers: [] }
+        : { kind: "current", filters: {} as never, totalCount: null, olderCursor: null, newerCursor: null, tables: [] }}
+      permissions={{ canManage: true, canManageKitchen: true, canCancelUnpaid: true, canMarkManualPayment: true }}
+      autoAccept={false} manualOrderActions={{ load: loadSampleCatalog, submit: submitSampleOrder }}
+      moveAction={sampleMutation} mutationAction={sampleMutation} />
+  </AmOpsShell>;
+}

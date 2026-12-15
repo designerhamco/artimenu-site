@@ -168,7 +168,7 @@ export default function KitchenDashboard({
           }
         }
       } catch {
-        setError("조리 상태를 저장하지 못했습니다. 다시 시도해 주세요.");
+        setError("조리 상태를 저장하지 못했어요. 다시 시도해 주세요.");
         router.refresh();
       }
     });
@@ -188,7 +188,7 @@ export default function KitchenDashboard({
       // 2026-12-13 (user: "한번 더블체크"): items still unflagged → ask first; the dialog finishes them all.
       finishAll: () => setFinishId(order.id),
       cancel: (order.status === "received" || order.status === "accepted")
-        && ((canCancel && order.paymentStatus === "unpaid") || (canRefund && order.paymentStatus === "manual_paid"))
+        && ((canCancel && order.paymentStatus === "unpaid") || (canRefund && (order.paymentStatus === "manual_paid" || order.paymentStatus === "paid")))
         ? () => { setCancelError(undefined); setCancelId(order.id); } : undefined,
     };
   }
@@ -199,12 +199,12 @@ export default function KitchenDashboard({
     setCancelError(undefined);
     startTransition(async () => {
       try {
-        const result = await cancelAction({ menuSiteId, orderId, reason, refund: orders.find(order => order.id === orderId)?.paymentStatus === "manual_paid" });
+        const result = await cancelAction({ menuSiteId, orderId, reason, refund: ["manual_paid", "paid"].includes(orders.find(order => order.id === orderId)?.paymentStatus ?? "") });
         if (result.error) { setCancelError(result.error); router.refresh(); return; }
         setSelection(current => current.filter(id => id !== orderId));
         setCancelId(undefined);
       } catch {
-        setCancelError("주문을 취소하지 못했습니다. 다시 시도해 주세요.");
+        setCancelError("주문을 취소하지 못했어요. 다시 시도해 주세요.");
       }
     });
   }
@@ -375,7 +375,7 @@ export default function KitchenDashboard({
         </AmDialog>;
       })()}
       <AmDialog open={returnIds.length > 0} onOpenChange={open => { if (!open) setReturnIds([]); }} size="sm" surface="ops"
-        title="조리전으로 되돌릴까요?" subtitle={`선택한 주문 ${returnIds.length}건의 조리 시작을 되돌립니다.`}
+        title="조리전으로 되돌릴까요?" subtitle={`선택한 주문 ${returnIds.length}건의 조리 시작을 되돌려요.`}
         footer={<>
           <button type="button" className={amButtonClass()} onClick={() => setReturnIds([])}>취소</button>
           <button type="button" className={amButtonClass({ variant: "primary" })} onClick={() => { const ids = returnIds; setReturnIds([]); submit({ menuSiteId, orderIds: ids, action: "return" }); }}>조리전 처리</button>

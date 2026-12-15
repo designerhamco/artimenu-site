@@ -181,7 +181,7 @@ export default function OrderManagementList({ toolsSlot, orders, roomNames, menu
                       {clock ? <time dateTime={order.createdAt} title={formatKoreanDateTime(order.createdAt)}>{clock}</time> : "–"}
                       {elapsed ? <> · {late ? <span className="am-ops-gt-late">{elapsed} · 늦음</span> : <span>{elapsed}</span>}</> : null}
                     </td>
-                    <td className="am-ops-otable-menu">{order.items.map(item => `${item.name}${item.priceNote ? ` (${item.priceNote})` : ""} ${item.quantity}`).join(" · ") || "–"}</td>
+                    <td className="am-ops-otable-menu">{order.items.map(item => `${item.quantity} × ${item.name}${item.priceNote ? ` (${item.priceNote})` : ""}`).join(" · ") || "–"}</td>
                     <td><OrderStage status={order.status} accept={order.acceptStage} /></td>
                     <td><span className="am-ops-otable-pay" data-paid={order.paymentStatus !== "unpaid" || undefined}>{PAYMENT_LABELS[order.paymentStatus] ?? order.paymentStatus}</span></td>
                     <td data-align="end" data-nowrap><b>{formatAmount(order.totalAmount)}</b></td>
@@ -237,7 +237,7 @@ export default function OrderManagementList({ toolsSlot, orders, roomNames, menu
             onClick={event => openManualOrder(manualTarget, event.currentTarget)}>직접 주문 받기</button> : null}
           <button type="button" className={btn()} disabled={!print || pending} onClick={() => onPrint(selectedOrders.filter(canPrintPointOrder))}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
           {moveTarget ? <button type="button" className={btn()} disabled={pending}
-            onClick={event => openMoveOrder(moveTarget, event.currentTarget)}>주문(테이블) 이동</button> : null}
+            onClick={event => openMoveOrder(moveTarget, event.currentTarget)}>테이블 이동</button> : null}
           {cancel || refund ? <button type="button" className={btn("danger")} data-order-table-cancel disabled={pending}
             onClick={event => {
               if (refund) openOperation("refund", refund, event.currentTarget);

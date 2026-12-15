@@ -3,7 +3,7 @@
 import { useId, useRef, useState, useTransition } from "react";
 import { AmButton, AmField, AmNotice, AmSelect } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
-import { STATUS_LABELS } from "@/components/mypage/OrderReceipt";
+import { orderTileState } from "@/components/mypage/OrderCardSummary";
 import { initialOrderManagementActionState, type OrderManagementActionState } from "./action-state";
 import type { PointOrderMutation } from "./OrderPointOperationDialog";
 
@@ -56,33 +56,34 @@ export default function OrderMoveDialog({ source, destinations, menuSiteId, muta
 
   return (
     <AmDialog open onOpenChange={open => { if (!open) close(); }} busy={pending} size="sm" surface="ops" onCloseAutoFocus={onCloseAutoFocus}
-      title={showConfirmation && destination ? `${destination.label}이 비어 있는지 확인하셨나요?` : "주문(테이블) 이동"}
+      title={showConfirmation && destination ? `${destination.label}이 비어 있는지 확인하셨나요?` : "테이블 이동"}
+      subtitle={showConfirmation ? undefined : `${source.label} · ${orderTileState(source.status, true).label}`}
       footer={<>
         <AmButton disabled={pending} onClick={() => {
           if (showConfirmation) { setConfirming(false); setError(""); }
           else close();
         }}>{showConfirmation ? "다시 선택" : "취소"}</AmButton>
         <AmButton variant="primary" disabled={!destination || pending} onClick={handleMove}>
-          {pending ? "이동 중…" : showConfirmation ? "확인하고 이동" : "이동"}
+          {pending ? "이동 중…" : showConfirmation ? "확인하고 이동" : destination ? `${destination.label}로 옮기기` : "이동"}
         </AmButton>
       </>}>
       <div className="am-ops-dlg" aria-busy={pending} data-order-move>
         {showConfirmation && destination ? (
-          <p className="am-ops-dlg-copy">{source.label}에서 {destination.label}까지 현재 주문 {source.orderIds.length}건을 이동합니다.</p>
+          <p className="am-ops-dlg-copy">{source.label}에서 {destination.label}까지 지금 주문 {source.orderIds.length}건을 옮겨요.</p>
         ) : (
           <>
-            <dl className="am-kv"><div><dt>선택한 테이블</dt><dd>{source.label} ({STATUS_LABELS[source.status] ?? source.status})</dd></div></dl>
-            <AmField htmlFor={selectId} label="이동할 테이블">
+            <AmField htmlFor={selectId} label="옮길 테이블">
               <AmSelect id={selectId} value={destination?.id ?? ""} disabled={!destinations.length} onChange={event => {
                 setDestinationId(event.target.value);
                 setConfirming(false);
                 setError("");
                 requestId.current = "";
               }}>
-                <option value="" disabled>{destinations.length ? "이동할 테이블을 선택하세요" : "이동 가능한 테이블이 없습니다"}</option>
+                <option value="" disabled>{destinations.length ? "옮길 테이블을 골라 주세요" : "옮길 수 있는 빈 테이블이 없어요"}</option>
                 {destinations.map(point => <option key={point.id} value={point.id}>{point.label}</option>)}
               </AmSelect>
             </AmField>
+            {destination ? <p className="am-ops-dlg-note">{source.label}의 처리할 주문 {source.orderIds.length}건을 {destination.label}로 옮겨요. 결제 기록은 그대로예요.</p> : null}
           </>
         )}
         {error ? <AmNotice tone="error" role="alert">{error}</AmNotice>

@@ -13,8 +13,8 @@ export default function OrderPointRegistrationForm({ embedded = false, floorTool
   const reasonId = useId();
   const blocked = pending || disabled || !roomReady;
   const kiosk = kind === "kiosk", registrationNoun = kiosk ? "키오스크" : "테이블";
-  const roomReason = roomReady ? null : blockedReason ?? "룸을 먼저 추가하면 테이블·키오스크를 만들 수 있습니다.";
-  const kioskReason = !kioskAvailable ? "키오스크 등록 기능을 현재 사용할 수 없습니다. 기존 등록 정보는 계속 확인할 수 있습니다." : null;
+  const roomReason = roomReady ? null : blockedReason ?? "룸을 먼저 추가하면 테이블·키오스크를 만들 수 있어요.";
+  const kioskReason = !kioskAvailable ? "키오스크 등록 기능을 현재 사용할 수 없어요. 기존 등록 정보는 계속 확인할 수 있어요." : null;
   const content = <>
     <form data-unsaved-commit action={action} aria-busy={pending} aria-describedby={!roomReady ? reasonId : undefined} className={floorToolbar ? "am-ops-fregister" : "am am-ops-regrow"}>
       <input type="hidden" name="menuSiteId" value={menuSiteId} /><input type="hidden" name="roomId" value={roomId} />
@@ -46,7 +46,7 @@ export default function OrderPointRegistrationForm({ embedded = false, floorTool
     </form>
     {roomReason && <p id={reasonId} className={floorToolbar ? "sr-only" : "am-caption"}>{roomReason}</p>}
     {!floorToolbar && kioskReason && <p className="am-caption">{kioskReason}</p>}
-    {pending ? <p className="sr-only" role="status">{`${registrationNoun}${kiosk ? "를" : "을"} 만들고 있습니다. 잠시만 기다려 주세요.`}</p> : null}
+    {pending ? <p className="sr-only" role="status">{`${registrationNoun}${kiosk ? "를" : "을"} 만들고 있어요. 잠시만 기다려 주세요.`}</p> : null}
   </>;
   return embedded ? content : <div className="am am-ops-regbox">{content}</div>;
 }

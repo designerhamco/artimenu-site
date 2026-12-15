@@ -279,6 +279,9 @@ export default function TableMenuInteractions({
                 iconVariant={presentation === "aube" ? "fine" : "cart"}
                 device={devicePresentation}
                 checkoutModes={config.channel === "terminal" ? ["postpay"] : config.checkoutModes}
+                prepayReady={config.channel !== "terminal" && config.prepayReady}
+                prepayResult={config.prepayResult}
+                onOpen={() => setCartOpen(true)}
                 selectedMenuItemId={selected}
                 onCountChange={setCount}
                 onItemAdded={(name) => {

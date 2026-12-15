@@ -29,6 +29,6 @@ export default function OperationSiteSelector({ selectedId, items }: {
         {items.filter(item => item.group === group).map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
       </optgroup>)}
     </select>
-    {pending ? <LoadingState label="운영할 메뉴판을 불러오는 중입니다." inline /> : null}
+    {pending ? <LoadingState label="운영할 메뉴판을 불러오는 중이에요." inline /> : null}
   </div>;
 }

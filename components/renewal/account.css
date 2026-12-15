@@ -265,6 +265,7 @@
 /* Dialog */
 .am.am-dialog-overlay { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / 40%); }
 .am.am-dialog { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; width: min(calc(100% - 32px), 520px); height: fit-content; max-height: calc(100dvh - 48px); margin: auto; overflow: hidden; border: 1px solid var(--am-line); border-radius: var(--ds-radius); background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); letter-spacing: -0.01em; }
+.am.am-dialog:focus { outline: none; }
 .am.am-dialog[data-size="sm"] { width: min(calc(100% - 32px), 480px); }
 .am.am-dialog[data-size="lg"] { width: min(calc(100% - 32px), 560px); }
 .am.am-dialog:focus { outline: none; }

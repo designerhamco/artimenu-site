@@ -241,7 +241,7 @@ export async function assertDashboardEnabled(menuSiteId: string) {
   if (!isOrderDashboardRuntimeEnabledForSite(menuSiteId) || !await hasPaidTableOperationsAccess(menuSiteId, "orders")) {
     throw new OrderManagementError(
       "DASHBOARD_UNAVAILABLE",
-      "주문관리는 상품 및 운영 활성화 전까지 안전하게 잠겨 두었습니다.",
+      "주문관리는 상품 및 운영 활성화 전까지 안전하게 잠겨 두었어요.",
       403,
     );
   }
@@ -252,7 +252,7 @@ function mapReadError(error: DatabaseError | null): never {
     code: error?.code ?? "unknown",
     message: error?.message ?? "unknown",
   });
-  throw new OrderManagementError("ORDER_READ_FAILED", "주문 정보를 불러오지 못했습니다.", 500);
+  throw new OrderManagementError("ORDER_READ_FAILED", "주문 정보를 불러오지 못했어요.", 500);
 }
 
 function mapUpdateError(error: DatabaseError | null): never {
@@ -260,7 +260,7 @@ function mapUpdateError(error: DatabaseError | null): never {
     code: error?.code ?? "unknown",
     message: error?.message ?? "unknown",
   });
-  throw new OrderManagementError("ORDER_UPDATE_FAILED", "주문 상태를 변경하지 못했습니다.", 500);
+  throw new OrderManagementError("ORDER_UPDATE_FAILED", "주문 상태를 변경하지 못했어요.", 500);
 }
 
 async function loadOrderForMutation(menuSiteId: string, orderId: string) {
@@ -272,7 +272,7 @@ async function loadOrderForMutation(menuSiteId: string, orderId: string) {
     .eq("id", orderId)
     .maybeSingle();
   if (error) mapUpdateError(error);
-  if (!data) throw new OrderManagementError("ORDER_NOT_FOUND", "주문을 찾을 수 없습니다.", 404);
+  if (!data) throw new OrderManagementError("ORDER_NOT_FOUND", "주문을 찾을 수 없어요.", 404);
   return data;
 }
 
@@ -280,7 +280,7 @@ function assertUpdated<T>(data: T | null) {
   if (!data) {
     throw new OrderManagementError(
       "ORDER_CONFLICT",
-      "다른 사용자가 주문을 먼저 변경했습니다. 새로고침 후 다시 확인해 주세요.",
+      "다른 사용자가 주문을 먼저 변경했어요. 새로고침 후 다시 확인해 주세요.",
       409,
     );
   }
@@ -306,7 +306,7 @@ export async function listOrderDashboard(
     .eq("id", menuSiteId)
     .maybeSingle();
   if (menuSiteResult.error) mapReadError(menuSiteResult.error);
-  if (!menuSiteResult.data) throw new OrderManagementError("ORDER_NOT_FOUND", "메뉴판을 찾을 수 없습니다.", 404);
+  if (!menuSiteResult.data) throw new OrderManagementError("ORDER_NOT_FOUND", "메뉴판을 찾을 수 없어요.", 404);
   const orderSettings = readMenuOrderSettings(menuSiteResult.data.settings);
   const autoAccept = orderSettings.autoAccept !== false;
 
@@ -612,16 +612,16 @@ export async function updateKitchenOrder(input: {
     return;
   }
   if (error.message === "KITCHEN_ITEMS_INCOMPLETE") {
-    throw new OrderManagementError("ORDER_CONFLICT", "모든 메뉴를 체크한 뒤 조리완료 처리할 수 있습니다.", 409);
+    throw new OrderManagementError("ORDER_CONFLICT", "모든 메뉴를 체크한 뒤 조리완료 처리할 수 있어요.", 409);
   }
   if (error.message === "KITCHEN_ITEMS_ALREADY_CHECKED") {
-    throw new OrderManagementError("ORDER_CONFLICT", "메뉴에 조리 완료 표시가 있으면 조리전으로 되돌릴 수 없습니다.", 409);
+    throw new OrderManagementError("ORDER_CONFLICT", "메뉴에 조리 완료 표시가 있으면 조리전으로 되돌릴 수 없어요.", 409);
   }
   if (error.message === "KITCHEN_STATUS_CHANGED") {
-    throw new OrderManagementError("ORDER_CONFLICT", "주문 상태가 변경됐습니다. 현재 상태를 확인해 주세요.", 409);
+    throw new OrderManagementError("ORDER_CONFLICT", "주문 상태가 변경됐어요. 현재 상태를 확인해 주세요.", 409);
   }
   if (error.code === "P0002") {
-    throw new OrderManagementError("ORDER_NOT_FOUND", "주문 또는 메뉴를 찾을 수 없습니다.", 404);
+    throw new OrderManagementError("ORDER_NOT_FOUND", "주문 또는 메뉴를 찾을 수 없어요.", 404);
   }
   mapUpdateError(error);
 }
@@ -664,7 +664,7 @@ export async function transitionOrderStatus({
   if (normalizedNext === "accepted") update.accepted_at = now;
   else if (normalizedNext === "cooking") update.cooking_at = now;
   else if (normalizedNext === "served") update.served_at = now;
-  else throw new OrderManagementError("INVALID_INPUT", "올바른 다음 주문 상태가 필요합니다.", 400);
+  else throw new OrderManagementError("INVALID_INPUT", "올바른 다음 주문 상태가 필요해요.", 400);
   const { data, error } = await supabase
     .from("menu_customer_orders")
     .update(update)
@@ -724,10 +724,10 @@ export async function cancelUnpaidOrder({
   await assertDashboardEnabled(menuSiteId);
   const current = await loadOrderForMutation(menuSiteId, orderId);
   if (fromTableDetail && !canCancelTableOrder(current.status, current.payment_status)) {
-    throw new OrderManagementError("ORDER_CONFLICT", "조리전 상태의 미결제 주문만 취소할 수 있습니다.", 409);
+    throw new OrderManagementError("ORDER_CONFLICT", "조리전 상태의 미결제 주문만 취소할 수 있어요.", 409);
   }
   if (!canCancelUnpaidOrder(current.status, current.payment_status)) {
-    throw new OrderManagementError("ORDER_CONFLICT", "미결제·미제공 주문만 취소할 수 있습니다.", 409);
+    throw new OrderManagementError("ORDER_CONFLICT", "미결제·미제공 주문만 취소할 수 있어요.", 409);
   }
   const now = new Date().toISOString();
   const { data, error } = await supabase
@@ -783,6 +783,19 @@ export async function refundPaidOrder({
   }
   await assertDashboardEnabled(menuSiteId);
   const current = await loadOrderForMutation(menuSiteId, orderId);
+  if (current.payment_status === "paid") {
+    // 온라인 결제(선결제): 조리 전에만 토스로 바로 전액 취소한다.
+    if (current.status !== "received" && current.status !== "accepted") {
+      throw new OrderManagementError("ORDER_CONFLICT", "온라인 결제 주문은 조리 전에만 환불할 수 있어요.", 409);
+    }
+    const { refundPrepayOrder } = await import("@/lib/server/order-prepay-checkout-service");
+    const result = await refundPrepayOrder({ menuSiteId, orderId, reason: cancellationReason, actorUserId: context.actorUserId });
+    if (!result.ok) throw new OrderManagementError("ORDER_CONFLICT", result.message, result.code === "PENDING" ? 503 : 409);
+    await import("@/lib/server/pickup-queue-service")
+      .then(({ cancelPickupEntriesForOrders }) => cancelPickupEntriesForOrders({ menuSiteId, orderIds: [orderId], actorUserId: context.actorUserId }))
+      .catch(() => console.warn("[pickup-queue] order refund sync failed"));
+    return { id: orderId, status: "cancelled" as const, onlineRefund: result.amount };
+  }
   if (!canRefundPaidOrder(current.status, current.payment_status)) {
     throw new OrderManagementError("ORDER_CONFLICT", "결제 완료로 기록한 주문만 환불할 수 있어요.", 409);
   }
@@ -839,10 +852,10 @@ export async function removeOrderItem({
     p_actor_user_id: context.actorUserId,
   });
   if (error?.message === "ORDER_ITEM_REMOVE_LAST") {
-    throw new OrderManagementError("ORDER_CONFLICT", "마지막 메뉴는 뺄 수 없어요. 주문취소를 써 주세요.", 409);
+    throw new OrderManagementError("ORDER_CONFLICT", "마지막 메뉴는 부분 취소할 수 없어요. 주문취소를 써 주세요.", 409);
   }
   if (error?.message === "ORDER_ITEM_REMOVE_LOCKED") {
-    throw new OrderManagementError("ORDER_CONFLICT", "조리 시작 전 미결제 주문에서만 메뉴를 뺄 수 있어요.", 409);
+    throw new OrderManagementError("ORDER_CONFLICT", "조리 시작 전 미결제 주문만 부분 취소할 수 있어요.", 409);
   }
   if (error?.message === "ORDER_NOT_FOUND" || error?.message === "ORDER_ITEM_NOT_FOUND") {
     throw new OrderManagementError("ORDER_NOT_FOUND", "주문이나 메뉴를 찾을 수 없어요. 새로고침해 주세요.", 404);
@@ -876,10 +889,10 @@ export async function markOrderManualPayment({
     throw new OrderManagementError("ORDER_CONFLICT", "결합 주문 내역에서 결제를 완료해 주세요.", 409);
   }
   if (fromTableDetail && !canRecordTableOrderPayment(current.status, current.payment_status)) {
-    throw new OrderManagementError("ORDER_CONFLICT", "픽업·서빙이 끝난 미결제 주문만 결제 완료로 기록할 수 있습니다.", 409);
+    throw new OrderManagementError("ORDER_CONFLICT", "픽업·서빙이 끝난 미결제 주문만 결제 완료로 기록할 수 있어요.", 409);
   }
   if (!canMarkManualPayment(current.status, current.payment_status)) {
-    throw new OrderManagementError("ORDER_CONFLICT", "취소되지 않은 미결제 주문만 수동 결제 완료로 표시할 수 있습니다.", 409);
+    throw new OrderManagementError("ORDER_CONFLICT", "취소되지 않은 미결제 주문만 수동 결제 완료로 표시할 수 있어요.", 409);
   }
   const now = new Date().toISOString();
   const paymentUpdate = supabase

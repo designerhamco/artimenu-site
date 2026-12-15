@@ -42,13 +42,20 @@ function rpcError(error: {message?: string; code?: string}, mutation: boolean): 
  * limited to this visit's own cancelled orders; any failure just leaves the plain "주문이 취소되었습니다".
  */
 async function addCancelCodes(db: Awaited<ReturnType<typeof requireVisitAccess>>, menuSiteId: string, orders: CustomerOrderSnapshot[]) {
-  const cancelled = orders.filter(order => order.status === "cancelled");
-  if (!cancelled.length) return;
+  // 매장 취소 이유(재료 소진) + 온라인 결제(선결제) 여부. 결제가 끝났거나 환불된 주문만 읽는다.
+  const wanted = orders.filter(order => order.status === "cancelled" || order.paymentStatus === "paid" || order.paymentStatus === "refunded");
+  if (!wanted.length) return;
   try {
-    const { data, error } = await db.from("menu_customer_orders").select("id, cancellation_reason").eq("menu_site_id", menuSiteId).in("id", cancelled.map(order => order.id));
+    const { data, error } = await db.from("menu_customer_orders").select("id, cancellation_reason, payment_method").eq("menu_site_id", menuSiteId).in("id", wanted.map(order => order.id));
     if (error || !data) return;
-    const codes = new Map((data as Array<{ id: string; cancellation_reason: string | null }>).map(row => [row.id, customerCancelCode(row.cancellation_reason)]));
-    for (const order of cancelled) { const code = codes.get(order.id); if (code) order.cancelCode = code; }
+    const rows = new Map((data as Array<{ id: string; cancellation_reason: string | null; payment_method: string | null }>).map(row => [row.id, row]));
+    for (const order of wanted) {
+      const row = rows.get(order.id);
+      if (!row) continue;
+      const code = order.status === "cancelled" ? customerCancelCode(row.cancellation_reason) : undefined;
+      if (code) order.cancelCode = code;
+      if (row.payment_method === "pg") order.paidOnline = true;
+    }
   } catch { /* the reason is optional */ }
 }
 export async function listCustomerVisitOrders({menuSiteId: value, tableSession, receiptId}: {menuSiteId: unknown; tableSession: Visit; receiptId?: unknown}) {

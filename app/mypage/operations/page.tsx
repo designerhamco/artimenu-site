@@ -118,7 +118,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   const messageCode = getSingleSearchParam(resolvedSearchParams.message);
   const requestedFeature = getSingleSearchParam(resolvedSearchParams.feature);
   const permissionNotice = messageCode === "permission-denied"
-    ? `${getOperationFeatureLabel(requestedFeature)}에 접근할 권한이 없습니다. 사장에게 직원 역할 변경을 요청해 주세요.`
+    ? `${getOperationFeatureLabel(requestedFeature)}에 접근할 권한이 없어요. 사장에게 직원 역할 변경을 요청해 주세요.`
     : null;
   let operationsContext;
   try {
@@ -138,9 +138,9 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
         <div className="space-y-5">
           {permissionNotice ? <PermissionNotice message={permissionNotice} /> : null}
           <article className="site-card p-8 text-center md:p-12">
-            <h2 className="type-subsection-title">운영 가능한 메뉴판이 없습니다</h2>
+            <h2 className="type-subsection-title">운영 가능한 메뉴판이 없어요</h2>
             <p className="mx-auto mt-3 max-w-xl break-keep text-copy font-medium leading-relaxed text-zinc-500">
-              사장 계정의 베이직·다이닝 메뉴판에서 주문·호출 설정을 준비할 수 있습니다. 직원은 운영 중이며 권한이 부여된 메뉴판을 확인할 수 있습니다.
+              사장 계정의 베이직·다이닝 메뉴판에서 주문·호출 설정을 준비할 수 있어요. 직원은 운영 중이며 권한이 부여된 메뉴판을 확인할 수 있어요.
             </p>
             <Link
               href="/mypage?tab=menus"

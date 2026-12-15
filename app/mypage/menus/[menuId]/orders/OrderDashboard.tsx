@@ -17,7 +17,7 @@ import { AmOpsCard, AmOpsChip } from "@/components/renewal/AmOps";
 import OrderStage from "@/components/mypage/OrderStage";
 import OperationsHistoryTable from "@/components/mypage/OperationsHistoryTable";
 import OrderHistoryTable from "@/components/mypage/OrderHistoryTable";
-import { AmOpsTitlebarTools, AmOpsStageFilter } from "@/components/renewal/AmOpsWork";
+import { AmOpsStageFilter } from "@/components/renewal/AmOpsWork";
 import OperationalArrivalAlert from "@/components/mypage/OperationalArrivalAlert";
 import OrderAcceptReminder from "@/components/mypage/OrderAcceptReminder";
 import OperationsHistoryViews from "@/components/mypage/OperationsHistoryViews";
@@ -27,6 +27,9 @@ import { STATUS_LABELS, PAYMENT_LABELS, formatAmount } from "@/components/mypage
 import ReceiptPrintSheet from "@/components/mypage/ReceiptPrintSheet";
 import { shouldRefreshArrivalDashboard } from "@/lib/dashboard-arrival-alerts";
 import { formatKoreanDateTime, formatKoreanShortDateTime } from "@/lib/korean-date-time";
+
+/** 주문 상세의 한 단계 버튼: the button names the step it takes (2026-12-14), not "상태 변경". */
+const NEXT_STEP_BUTTONS: Record<string, string> = { accepted: "접수하기", cooking: "조리 시작", ready: "조리 완료", served: "서빙 완료" };
 import type { OperationsFloorPlan } from "@/lib/operations-history";
 import type { OrderDashboardPageData } from "@/lib/server/order-management-service";
 import type { OperationRecordSources, OperationArrivalGroup } from "@/lib/all-menu-operations";
@@ -145,7 +148,7 @@ export default function OrderDashboard({
           <div>
             {recordSources ? <p className="am-ops-odetail-menu">{source?.menuSiteName ?? "확인 불가"}</p> : null}
             <h3>주문 #{order.orderNumber} · {order.tableLabel}</h3>
-            <p className="am-ops-odetail-time">{formatKoreanDateTime(order.createdAt)}</p>
+            <p className="am-ops-odetail-time">{formatKoreanShortDateTime(order.createdAt)}</p>
             <div className="am-ops-odetail-chips">
               <OrderStage status={order.status} accept={order.acceptStage} />
               <AmOpsChip>
@@ -174,12 +177,9 @@ export default function OrderDashboard({
             <input type="hidden" name="menuSiteId" value={recordMenuSiteId} />
             <input type="hidden" name="orderId" value={order.id} />
             <input type="hidden" name="nextStatus" value={order.nextStatus} />
-            {order.nextStatus !== "served" && <p className="am-ops-odetail-label">
-              다음 단계: {STATUS_LABELS[order.nextStatus]}
-            </p>}
             <div className="am-ops-odetail-actions">
               <button name="intent" value="transition" disabled={pending} className={amButtonClass({ variant: "primary" })}>
-                {order.nextStatus === "served" ? "픽업·서빙 완료" : "상태 변경"}
+                {NEXT_STEP_BUTTONS[order.nextStatus] ?? STATUS_LABELS[order.nextStatus] ?? "다음 단계로"}
               </button>
             </div>
           </form>
@@ -188,15 +188,15 @@ export default function OrderDashboard({
           <form action={action} className="am-ops-odetail-form">
             <input type="hidden" name="menuSiteId" value={recordMenuSiteId} />
             <input type="hidden" name="orderId" value={order.id} />
-            <AmField htmlFor={`${field}-method`} label="외부 결제 완료">
+            <AmField htmlFor={`${field}-method`} label="결제 기록">
               <AmSelect id={`${field}-method`} name="method">
-                <option value="manual_card">기존 카드 단말기</option>
+                <option value="manual_card">카드</option>
                 <option value="manual_cash">현금</option>
               </AmSelect>
             </AmField>
             <div className="am-ops-odetail-actions">
               <button name="intent" value="manual-payment" disabled={pending} className={amButtonClass()}>
-                결제 완료 기록
+                결제했어요
               </button>
             </div>
           </form>
@@ -205,7 +205,7 @@ export default function OrderDashboard({
           <form action={action} className="am-ops-odetail-form">
             <input type="hidden" name="menuSiteId" value={recordMenuSiteId} />
             <input type="hidden" name="orderId" value={order.id} />
-            <AmField htmlFor={`${field}-cancel`} label="미결제 주문 취소">
+            <AmField htmlFor={`${field}-cancel`} label="주문 취소">
               <AmTextarea id={`${field}-cancel`} name="reason" required maxLength={500} rows={2} placeholder="취소 사유" />
             </AmField>
             <div className="am-ops-odetail-actions">
@@ -220,7 +220,9 @@ export default function OrderDashboard({
             <input type="hidden" name="menuSiteId" value={recordMenuSiteId} />
             <input type="hidden" name="orderId" value={order.id} />
             <AmField htmlFor={`${field}-refund`} label="환불 후 주문 취소"
-              hint={`앱에서는 환불로 기록만 해요. 결제한 ${formatAmount(order.totalAmount)}은 매장에서 직접 돌려주세요.`}>
+              hint={order.paymentStatus === "paid"
+                ? `손님이 휴대폰으로 결제한 주문이에요. 취소하면 ${formatAmount(order.totalAmount)}이 토스로 전액 환불돼요.`
+                : `앱에서는 환불로 기록만 해요. 결제한 ${formatAmount(order.totalAmount)}은 매장에서 직접 돌려주세요.`}>
               <AmTextarea id={`${field}-refund`} name="reason" required maxLength={500} rows={2} placeholder="환불 사유" />
             </AmField>
             <div className="am-ops-odetail-actions">
@@ -318,9 +320,14 @@ export default function OrderDashboard({
             transitionAction={action} pending={pending} onPrint={setPrintOrders} manualOrderActions={manualOrderActions} moveAction={moveAction} settlementAction={settlementAction} settlementGroups={settlementGroups} />
         )) : history ? (
           <>
-            <AmOpsTitlebarTools>
-              <span className="am-ops-titlebar-note">{view?.error ? "조회 조건을 확인해 주세요." : `${view?.filters.from === view?.filters.to ? historyDay(view?.filters.from) : `${historyDay(view?.filters.from)} ~ ${historyDay(view?.filters.to)}`} · 주문 ${(view?.totalCount ?? orders.length).toLocaleString("ko-KR")}건`}</span>
-            </AmOpsTitlebarTools>
+            {/* Editorial (OpsCounterHistE): the day and count sit on their own line above the table, with 매출 보기. */}
+            <div className="am-ops-hday">
+              {view?.error ? <span>조회 조건을 확인해 주세요.</span> : <>
+                <b>{view?.filters.from === view?.filters.to ? historyDay(view?.filters.from) : `${historyDay(view?.filters.from)} ~ ${historyDay(view?.filters.to)}`}</b>
+                <span>주문 {(view?.totalCount ?? orders.length).toLocaleString("ko-KR")}건</span>
+              </>}
+              {!historyPath ? <Link className="am-ops-hday-link" href={`/mypage/menus/${menuSiteId}/sales`}>매출 보기</Link> : null}
+            </div>
             {!view?.error && <section className="am-ops-hpanel" aria-label={`주문 이력 · 현재 페이지 ${orders.length}건`}>{list}</section>}
             {view && !view.error && (view.newerCursor || view.olderCursor) ? <nav className="am-ops-pager" aria-label="주문 이력 페이지 이동">
               {view.newerCursor ? <Link className={amButtonClass({ size: "sm" })} href={orderHistoryHref(path,view.filters,{cursor:view.newerCursor,direction:"newer"})}>이전 페이지</Link> : null}

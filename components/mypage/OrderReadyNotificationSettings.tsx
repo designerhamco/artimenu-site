@@ -31,11 +31,11 @@ export default function OrderReadyNotificationSettings({ initial, action, aside,
   const connected = connection?.state === "connected";
   const template = connection?.template;
   const templateStatus = template?.status ?? "unregistered";
-  const templateProblem = templateStatus === "rejected" ? "안내 메시지 심사가 반려됐습니다. 고객지원에 문의해 주세요."
-    : templateStatus === "blocked" ? "안내 메시지가 차단되었거나 휴면 상태입니다. 고객지원에 문의해 주세요."
-    : templateStatus === "conflict" ? "채널에 등록된 문구가 아티메뉴 안내 문구와 다릅니다. 기존 문구를 덮어쓰지 않았습니다. 고객지원에 문의해 주세요."
-    : templateStatus === "unknown" ? "등록 결과를 확인하지 못했습니다. 중복 등록하지 않고 상태만 다시 확인합니다. 계속 같은 상태라면 고객지원에 문의해 주세요."
-    : templateStatus === "failed" ? "안내 메시지를 확인하지 못했습니다. 잠시 뒤 다시 확인해 주세요." : null;
+  const templateProblem = templateStatus === "rejected" ? "안내 메시지 심사가 반려됐어요. 고객지원에 문의해 주세요."
+    : templateStatus === "blocked" ? "안내 메시지가 차단되었거나 휴면 상태예요. 고객지원에 문의해 주세요."
+    : templateStatus === "conflict" ? "채널에 등록된 문구가 아티메뉴 안내 문구와 달라요. 기존 문구를 덮어쓰지 않았어요. 고객지원에 문의해 주세요."
+    : templateStatus === "unknown" ? "등록 결과를 확인하지 못했어요. 중복 등록하지 않고 상태만 다시 확인해요. 계속 같은 상태라면 고객지원에 문의해 주세요."
+    : templateStatus === "failed" ? "안내 메시지를 확인하지 못했어요. 잠시 뒤 다시 확인해 주세요." : null;
   const active = connection && ["pending", "requesting", "verifying"].includes(connection.state);
   const expired = Boolean(active && now && now >= Date.parse(connection!.expiresAt));
   const waiting = Boolean(active && !expired);
@@ -60,7 +60,7 @@ export default function OrderReadyNotificationSettings({ initial, action, aside,
         if (input.intent === "verify") setToken("");
         if (result.connection?.state === "connected") setPhone("");
         if (result.notice && (!silent || result.connection?.template?.status === "approved")) setNotice({ text: result.notice, event: Date.now() });
-      } catch { setFeedback({ error: "채널 연결을 처리하지 못했습니다. 다시 시도해 주세요." }); }
+      } catch { setFeedback({ error: "채널 연결을 처리하지 못했어요. 다시 시도해 주세요." }); }
     });
   }
   const pollTemplate = useEffectEvent(() => {
@@ -77,10 +77,10 @@ export default function OrderReadyNotificationSettings({ initial, action, aside,
   return <section className="am-ops-atk-wrap" aria-label="조리완료 알림톡 채널 설정">
     <ActionFeedbackToast message={notice?.text} eventKey={notice?.event} />
     <AmOpsCard flush title="카카오 채널 연결" meta={<span role="status"><AmOpsChip tone={connected && empty ? "danger" : connected ? "success" : waiting ? "info" : "neutral"}>{connected && empty ? "충전금 없음 · 발송 멈춤" : stateLabel}</AmOpsChip></span>}
-      help={<span className="am-ops-help"><InfoTooltip label="채널 연결 도움말"><p>카카오 비즈니스 인증을 받은 매장 채널이 필요합니다. 검색용 ID와 카카오 채널 관리자 계정에 등록된 휴대폰 번호를 입력해 주세요. 인증번호는 해당 번호의 카카오톡으로 도착합니다.</p><p>인증을 마치면 고정된 조리완료 안내 문구를 매장 채널에 등록하고 심사 상태를 확인합니다.</p></InfoTooltip></span>}>
+      help={<span className="am-ops-help"><InfoTooltip label="채널 연결 도움말"><p>카카오 비즈니스 인증을 받은 매장 채널이 필요해요. 검색용 ID와 카카오 채널 관리자 계정에 등록된 휴대폰 번호를 입력해 주세요. 인증번호는 해당 번호의 카카오톡으로 도착해요.</p><p>인증을 마치면 고정된 조리완료 안내 문구를 매장 채널에 등록하고 심사 상태를 확인해요.</p></InfoTooltip></span>}>
       <div className="am-ops-atk">
         <div className="am-ops-atk-main">
-          {!initial.available && <div className="am-ops-srow-note"><AmNotice tone="info" role="status">{initial.message ?? "채널 연결을 사용할 수 없습니다."}</AmNotice></div>}
+          {!initial.available && <div className="am-ops-srow-note"><AmNotice tone="info" role="status">{initial.message ?? "채널 연결을 사용할 수 없어요."}</AmNotice></div>}
           {connected ? <>
             <AmOpsSettingRow label="매장 채널" description={connection.verifiedAt ? `연결일 ${formatKoreanShortDateTime(connection.verifiedAt)}` : undefined}>
               <b className="am-ops-atk-value">{connection.channelId}</b>
@@ -94,7 +94,7 @@ export default function OrderReadyNotificationSettings({ initial, action, aside,
             {initial.existingChannelId && <div className="am-ops-actions">
               <button type="button" className={amButtonClass({ variant: "outline" })} disabled={disabled || waiting} aria-busy={busy}
                 onClick={() => run({ intent: "connect-existing" })}>기존 {initial.existingChannelId} 연결</button>
-              <InfoTooltip label="기존 채널 연결 안내"><p>NHN에서 이미 인증했고 이 매장에 연결하도록 승인된 채널입니다. 등록 상태를 다시 확인한 뒤 연결하며, 고객 알림톡 발송은 켜지지 않습니다.</p></InfoTooltip>
+              <InfoTooltip label="기존 채널 연결 안내"><p>NHN에서 이미 인증했고 이 매장에 연결하도록 승인된 채널이에요. 등록 상태를 다시 확인한 뒤 연결하며, 고객 알림톡 발송은 켜지지 않아요.</p></InfoTooltip>
             </div>}
             <form className="am-ops-atk-form" onSubmit={event => { event.preventDefault(); run({ intent: "request", channelId, adminPhone: phone, categoryCode }); }}>
               <div className="am-ops-fgrid" data-columns="2">
@@ -142,7 +142,7 @@ export default function OrderReadyNotificationSettings({ initial, action, aside,
             </form>}
             {feedback?.error && !feedback.field && <AmNotice tone="error" role="alert">{feedback.error}</AmNotice>}
           </div>}
-          <AmOpsSettingRow htmlFor={`${prefix}-sending`} label="알림톡 사용" description={<span id={`${prefix}-sending-state`}>채널과 안내 메시지를 준비할 수 있습니다. 실제 고객 발송은 중지되어 있습니다.</span>}>
+          <AmOpsSettingRow htmlFor={`${prefix}-sending`} label="알림톡 사용" description={<span id={`${prefix}-sending-state`}>채널과 안내 메시지를 준비할 수 있어요. 실제 고객 발송은 중지되어 있어요.</span>}>
             <SwitchPrimitive.Root id={`${prefix}-sending`} disabled checked={false} aria-describedby={`${prefix}-sending-state`} className="am-switch"><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>
           </AmOpsSettingRow>
         </div>

@@ -13,7 +13,8 @@ import { updateOrderSettings, type OrderSettingsState } from "./actions";
 
 type Checkout = NonNullable<MenuOrderSettings["customerCheckout"]>;
 type Phone = NonNullable<MenuOrderSettings["customerPhone"]>;
-const CHECKOUT_OPTIONS: Array<[Checkout, string, string?]> = [["off", "받지 않음"], ["postpay", "후결제만"], ["prepay", "선결제만", "준비 중"], ["both", "선결제 / 후결제"]];
+const CHECKOUT_OPTIONS: Array<[Checkout, string, string?]> = [["off", "받지 않음"], ["postpay", "후결제만"], ["prepay", "선결제만"], ["both", "선결제 / 후결제"]];
+const checkoutOptions = (prepayReady: boolean) => prepayReady ? CHECKOUT_OPTIONS : CHECKOUT_OPTIONS.map(([value, name]): [Checkout, string, string?] => value === "prepay" ? [value, name, "준비 중"] : [value, name]);
 const PHONE_OPTIONS: Array<[Phone, string]> = [["required", "필수"], ["optional", "선택"], ["hidden", "받지 않음"]];
 const FULFILLMENT_OPTIONS: Array<{ value: MenuOrderFulfillment; label: string; description: string; flow: string }> = [
   { value: "serving", label: "직원이 가져다줘요", description: "조리가 끝나면 직원이 자리로 가져가요.", flow: "접수하기 → 조리 → 서빙 완료" },
@@ -57,7 +58,9 @@ export default function OrderSettingsForm({
   activeTablesReady,
   receivingReady = true,
   published,
+  prepayReady = false,
 }: {
+  prepayReady?: boolean;
   menuId: string;
   settings: MenuOrderSettings;
   section: MenuOrderSettingsSection;
@@ -148,9 +151,9 @@ export default function OrderSettingsForm({
           </InfoTooltip></span>}>
             <input type="hidden" name="terminalOrderEnabled" value="on" />
             <AmOpsSettingRow label={<span id={`${ids}-checkout`}>손님 휴대폰 (QR)</span>} description="결제 방식을 골라요">
-              <Segment name="customerCheckout" value={customerCheckout} options={CHECKOUT_OPTIONS} onChange={setCustomerCheckout} labelledBy={`${ids}-checkout`} disabled={pending} />
+              <Segment name="customerCheckout" value={customerCheckout} options={checkoutOptions(prepayReady)} onChange={setCustomerCheckout} labelledBy={`${ids}-checkout`} disabled={pending} />
             </AmOpsSettingRow>
-            {customerCheckout === "prepay" ? <div className="am-ops-srow-note"><AmNotice tone="warning" role="status">실제 선결제는 아직 준비 중이에요. 선결제만 고르면 손님 휴대폰으로는 주문을 받을 수 없어요.</AmNotice></div> : null}
+            {(customerCheckout === "prepay" || customerCheckout === "both") && !prepayReady ? <div className="am-ops-srow-note"><AmNotice tone="warning" role="status">선결제 설정에서 토스 키를 연결해야 손님이 휴대폰으로 결제할 수 있어요. {customerCheckout === "prepay" ? "그 전에는 손님 휴대폰으로 주문을 받을 수 없어요." : "그 전에는 매장에서 결제만 보여요."}</AmNotice></div> : null}
             <AmOpsSettingRow label="매장 태블릿·키오스크" description="여러 손님이 함께 쓰는 기기라 나중에 결제만 돼요">
               <span className="am-ops-srow-value">후결제</span>
             </AmOpsSettingRow>

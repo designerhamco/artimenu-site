@@ -4,7 +4,7 @@ import {useRouter} from "next/navigation";
 import {Search} from "@/app/components/ui/site-icon";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import {ORDER_HISTORY_GROUPS,ORDER_HISTORY_GROUP_LABELS,ORDER_PAYMENT_STATUSES,orderHistoryDates,orderHistoryHref,type OrderHistoryFilters as Filters} from "@/lib/order-history-query";
-const payments:Record<string,string>={unpaid:"미결제",manual_paid:"외부 결제 완료",paid:"PG 결제 완료",cancelled:"결제 취소",refunded:"환불 완료"};
+const payments:Record<string,string>={unpaid:"미결제",manual_paid:"외부 결제 완료",paid:"온라인 결제 완료",cancelled:"결제 취소",refunded:"환불 완료"};
 /**
  * History filter row (renewal C, OpsSubC 02-2): state chips with counts (전체 · 완료 · 진행 중 · 취소 · 환불), then pill
  * selects that apply as soon as they change (기간 · 룸 · 결제 · 처리한 사람 · 테이블), the two dates only for 직접 선택, and
@@ -45,7 +45,7 @@ export default function OrderHistoryFilters({path,filters,tables,rooms=[],handle
       <label className="am-ops-hsearch" htmlFor={`${id}-number`}><Search aria-hidden="true"/><span className="sr-only">주문번호</span>
         <input id={`${id}-number`} name="orderNumber" inputMode="numeric" placeholder="주문 번호" value={values.orderNumber} onChange={e=>update("orderNumber",e.target.value)} maxLength={17} enterKeyHint="search"/></label>
       {period==="custom"?null:<button type="submit" className="sr-only" disabled={pending||invalid}>조회</button>}
-      {invalid||error?<p id={`${id}-error`} className="am-ops-alert" role="alert">{invalid?"종료일은 시작일보다 빠를 수 없습니다.":error}</p>:null}
+      {invalid||error?<p id={`${id}-error`} className="am-ops-alert" role="alert">{invalid?"종료일은 시작일보다 빠를 수 없어요.":error}</p>:null}
     </fieldset>
   </form>;
 }

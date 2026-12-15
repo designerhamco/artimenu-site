@@ -49,9 +49,9 @@ export default function QrDownloadButton({
       document.body.appendChild(link);
       link.click();
       link.remove();
-      toast.success(`${feedbackLabel} QR 이미지를 다운로드했습니다.`);
+      toast.success(`${feedbackLabel} QR 이미지를 다운로드했어요.`);
     } catch {
-      toast.error("QR 이미지를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      toast.error("QR 이미지를 만들지 못했어요. 잠시 후 다시 시도해 주세요.");
     } finally {
       setStatus("idle");
     }

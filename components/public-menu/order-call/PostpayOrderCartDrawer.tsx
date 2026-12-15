@@ -41,6 +41,9 @@ import { MenuOrderIcon, type MenuOrderIconVariant } from "./MenuActionIcons";
 import {normalizeOrderPhone,orderCartSignature,TERMINAL_CART_IDLE_MS,TERMINAL_CART_WARNING_MS,type OrderChannel} from "@/lib/order-session-policy";
 import {useCustomerOrderAccess} from "./useCustomerOrderAccess";
 import OrderPolicyDialog from "./OrderPolicyDialog";
+import PrepayResultScreen from "./PrepayResultScreen";
+import { openPrepayWindow, type PreparedPrepayWindow } from "./prepay-window";
+import type { PrepayReturn } from "@/lib/order-prepay-checkout";
 import { getApplicableOrderCustomization, getApplicableOrderOptionGroups, resolveOrderOptionChoices, ORDER_LINE_REQUEST_LIMIT, PRODUCT_OPTION_NAME_LIMIT, isOrderCustomizationValid, readOrderLineText } from "@/lib/menu-order-customization";
 
 type StoredCartLine = {
@@ -73,6 +76,10 @@ type PostpayOrderCartDrawerProps = {
   catalog: PostpayOrderCatalogItem[];
   checkoutMode?: OrderCheckoutMode;
   checkoutModes?: OrderCheckoutMode[];
+  prepayReady?: boolean;
+  prepayResult?: PrepayReturn | null;
+  /** 결과 화면에서 장바구니 · 주문내역을 열 때. */
+  onOpen?: () => void;
   previewOnly?: boolean;
   typographyStyle?: CSSProperties;
   interactionStyle?: CSSProperties;
@@ -185,6 +192,9 @@ export default function PostpayOrderCartDrawer({
   catalog,
   checkoutMode = "postpay",
   checkoutModes,
+  prepayReady = false,
+  prepayResult = null,
+  onOpen,
   previewOnly = false,
   typographyStyle,
   interactionStyle,
@@ -276,8 +286,28 @@ export default function PostpayOrderCartDrawer({
     ) ?? [checkoutMode];
     return allowed.length ? allowed : [checkoutMode];
   }, [checkoutMode, checkoutModes]);
+  // 선결제를 실제로 받는 매장(손님 휴대폰): 처음 값은 '지금 결제' (2026-12-14, 시안 CustPrepay 11).
+  const prepayOn = prepayReady && !previewOnly && channel === "customer" && availableCheckoutModes.includes("prepay");
+  const postpayOn = availableCheckoutModes.includes("postpay");
   const [selectedCheckoutMode, setSelectedCheckoutMode] =
-    useState<OrderCheckoutMode>("postpay");
+    useState<OrderCheckoutMode>(prepayOn ? "prepay" : "postpay");
+  const checkoutChoice: OrderCheckoutMode = prepayOn && (!postpayOn || selectedCheckoutMode === "prepay") ? "prepay" : "postpay";
+  const [prepayScreen, setPrepayScreen] = useState(prepayResult && prepayResult.outcome !== "failed" ? prepayResult : null);
+  const [prepayDeclined, setPrepayDeclined] = useState(prepayResult?.outcome === "failed" && prepayResult.code !== "CANCELED"
+    ? (locale === "ko" && prepayResult.message ? prepayResult.message : t("다른 카드로 다시 결제해 주세요.")) : null);
+  const clearPaidCart = useRef(prepayResult?.outcome === "paid");
+  useEffect(() => {
+    if (!prepayResult) return;
+    // 결과는 한 번만 보여 준다: 새로고침해도 다시 뜨지 않게 주소에서 지운다.
+    try {
+      const url = new URL(window.location.href);
+      for (const key of ["prepay", "order", "amount", "method", "code", "message"]) url.searchParams.delete(key);
+      window.history.replaceState(window.history.state, "", url);
+    } catch {}
+    if (prepayResult.outcome === "failed") onOpen?.();
+    // 처음 한 번만.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [hydratedScope, setHydratedScope] = useState<string | null>(null);
   const [activeItem, setActiveItem] = useState<PostpayOrderCatalogItem | null>(
@@ -294,7 +324,7 @@ export default function PostpayOrderCartDrawer({
     ? getSelectedItemCustomization(activeItem, selectedOptionIds)
     : null;
   const [quantity, setQuantity] = useState(1);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(() => prepayResult?.outcome === "failed" && prepayResult.code === "CANCELED" ? t("결제를 취소했어요. 장바구니는 그대로 있어요.") : "");
   const [submitting, setSubmitting] = useState(false);
   const [pendingRequestId, setPendingRequestId] = useState<string | null>(null);
   const [phone,setPhone]=useState("");
@@ -349,8 +379,9 @@ export default function PostpayOrderCartDrawer({
     }
     queueMicrotask(() => {
       if (cancelled) return;
-      setCart(nextCart);
-      setPendingRequestId(nextRequestId);
+      setCart(clearPaidCart.current ? [] : nextCart);
+      setPendingRequestId(clearPaidCart.current ? null : nextRequestId);
+      clearPaidCart.current = false;
       setHydratedScope(storageKey);
     });
     return () => {
@@ -601,13 +632,14 @@ export default function PostpayOrderCartDrawer({
 
   async function submitOrder(confirmedRepeatId: string | null = null) {
     if (cart.length < 1 || submitting) return;
-    if(!availableCheckoutModes.includes("postpay")){setMessage(t("선결제는 준비 중입니다."));return;}
+    if(checkoutChoice!=="prepay"&&!availableCheckoutModes.includes("postpay")){setMessage(t("선결제는 준비 중입니다."));return;}
     if(access.expired){setMessage(t("주문 이용 시간이 만료되었습니다. 테이블 QR을 다시 스캔해 주세요."));return;}
     let notificationPhone:string|null=null;
     if(customerPhone!=="hidden"){
       try{notificationPhone=normalizeOrderPhone(phone);}catch{setMessage(t("휴대폰 번호를 확인해 주세요."));return;}
       if(customerPhone==="required"&&!notificationPhone){setMessage(t("휴대폰 번호를 입력해 주세요."));return;}
     }
+    if (checkoutChoice === "prepay") { await startPrepay(notificationPhone); return; }
     const signature=orderCartSignature(cart);
     if (previewOnly) {
       const previous=history.find(order=>order.status!=="cancelled");
@@ -687,6 +719,40 @@ export default function PostpayOrderCartDrawer({
     }
   }
 
+  /** 지금 결제: 서버가 금액을 정해 결제 시도를 만들고, 토스 결제창을 연다. 결과는 메뉴판 주소로 돌아온다. */
+  async function startPrepay(notificationPhone: string | null) {
+    setSubmitting(true);
+    setMessage("");
+    setPrepayDeclined(null);
+    try {
+      // 누를 때마다 새 요청 번호: 장바구니가 바뀌어도 예전 금액의 결제 시도를 다시 쓰지 않는다.
+      const result = await fetch("/api/public-menu/orders/prepay", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          menuSiteId, clientRequestId: crypto.randomUUID(), requestText: "", notificationPhone,
+          lines: cart.map(({ menuItemId, quantity: lineQuantity, optionValueIds, productOption, lineRequest, optionChoiceIds }) => ({
+            ...(menuItemId.startsWith("course:") ? { menuCategoryId: menuItemId.slice(7) } : { menuItemId }),
+            quantity: lineQuantity, optionValueIds, productOption, lineRequest,
+            ...(optionChoiceIds?.length ? { optionChoiceIds } : {}),
+          })),
+        }),
+      });
+      const body = (await result.json().catch(() => ({}))) as { ok?: boolean; code?: string; message?: string; payment?: PreparedPrepayWindow };
+      if (body.code === "ORDER_ACCESS_EXPIRED") access.expire();
+      if (!result.ok || !body.ok || !body.payment) throw new Error(body.message || t("결제창을 열지 못했어요. 다시 시도해 주세요."));
+      try { window.sessionStorage.setItem(`${storageKey}:phone`, phone); } catch {}
+      setMessage(t("결제창을 여는 중…"));
+      const opened = await openPrepayWindow(body.payment);
+      if (opened === "closed") setMessage(t("결제를 취소했어요. 장바구니는 그대로 있어요."));
+      else if (opened === "error") setMessage(t("결제창을 열지 못했어요. 다시 시도해 주세요."));
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : t("결제창을 열지 못했어요. 다시 시도해 주세요."));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   function closeItemSheet() {
     setActiveItem(null);
     setEditingLineKey(null);
@@ -745,6 +811,10 @@ export default function PostpayOrderCartDrawer({
   }, [open, activeItem?.id]);
 
   const policyDialogs=<>
+    {prepayScreen ? <PrepayResultScreen result={prepayScreen} tableLabel={tableLabel} style={interactionStyle}
+      onHistory={() => { setPrepayScreen(null); onOpen?.(); openHistory(); }}
+      onCart={() => { setPrepayScreen(null); setActiveTab("cart"); onOpen?.(); }}
+      onClose={() => setPrepayScreen(null)} /> : null}
     <OrderPolicyDialog open={access.warning||access.showExpired} title={t(access.expired?"주문 이용 시간 만료":"주문 이용 시간 연장")} style={interactionStyle} onDismiss={access.dismiss}>
       <p>{t(access.expired?"추가 주문을 하시려면 테이블 QR을 다시 스캔해 주세요. 기존 주문내역은 계속 확인할 수 있습니다.":"주문 이용 시간이 곧 만료됩니다. 1시간 연장하시겠습니까?")}</p>
       {access.error?<p role="status">{t(access.error)}</p>:null}
@@ -1065,7 +1135,31 @@ export default function PostpayOrderCartDrawer({
                   <span>{t("최종 주문 금액")}</span>
                   <span>{formatPrice(totalAmount)}</span>
                 </div>
-                <section>
+                {prepayDeclined ? <div role="alert" className="rounded-xl bg-[#FDEEEE] p-4 text-sm leading-relaxed text-[#B00020]">
+                  <b className="block">{t("결제가 되지 않았어요")}</b>{prepayDeclined}
+                </div> : null}
+                {prepayOn ? <section>
+                  <h3 className="text-sm font-semibold">{t("결제 방식")}</h3>
+                  {postpayOn ? (
+                    <div className="mt-3 grid grid-cols-2 rounded-lg bg-zinc-100 p-1" role="group" aria-label={t("결제 방식 선택")}>
+                      {(["prepay", "postpay"] as const).map((mode) => (
+                        <button key={mode} type="button" aria-pressed={checkoutChoice === mode}
+                          className={`rounded-lg px-3 py-3 text-sm font-semibold transition-colors ${checkoutChoice === mode ? "bg-white text-zinc-950" : "text-zinc-500"}`}
+                          onClick={() => { setSelectedCheckoutMode(mode); setMessage(""); setPrepayDeclined(null); }}>
+                          {t(mode === "prepay" ? "지금 결제" : "매장에서 결제")}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="mt-3 flex items-center justify-between border-y border-zinc-200 py-3 text-sm font-normal">
+                      <span>{t("지금 결제")}</span>
+                      <span className="text-zinc-500">{t("카드 · 간편결제")}</span>
+                    </div>
+                  )}
+                  <p className="mt-2 text-xs font-medium leading-relaxed text-zinc-500">
+                    {t(checkoutChoice === "prepay" ? "휴대폰에서 결제를 마치면 주문이 들어가요." : "지금 주문하고 매장에서 나중에 결제해요.")}
+                  </p>
+                </section> : <section>
                   <h3 className="text-sm font-semibold">{t("결제 방식")}</h3>
                   {availableCheckoutModes.length > 1 ? (
                     <div
@@ -1106,7 +1200,7 @@ export default function PostpayOrderCartDrawer({
                       ? t("휴대폰에서 바로 결제한 뒤 주문을 전송합니다.")
                       : t("지금 주문하고 매장에서 나중에 결제합니다.")}
                   </p>
-                </section>
+                </section>}
                 {customerPhone!=="hidden"?<label className="block space-y-2 text-sm font-medium">
                   <span>{t("휴대폰 번호")} {customerPhone==="required"?t("필수"):t("선택")}</span>
                   <input type="tel" inputMode="tel" autoComplete="tel" maxLength={30} value={phone} aria-required={customerPhone==="required"}
@@ -1121,10 +1215,14 @@ export default function PostpayOrderCartDrawer({
                 <button
                   type="button"
                   className={`${ui.primary} w-full px-5 py-3.5 text-sm disabled:opacity-50`}
-                  disabled={submitting||access.expired||!availableCheckoutModes.includes("postpay")}
+                  disabled={submitting||access.expired||(!prepayOn&&!availableCheckoutModes.includes("postpay"))}
                   onClick={()=>void submitOrder()}
                 >
-                  {submitting
+                  {prepayOn
+                    ? (checkoutChoice === "prepay"
+                      ? (submitting ? t("결제창을 여는 중…") : prepayDeclined ? t("다시 결제하기") : t("{0} 결제하고 주문하기", formatPrice(totalAmount)))
+                      : (submitting ? t("주문 전송 중…") : t("주문하기")))
+                  : submitting
                     ? t("주문 전송 중…")
                     : !availableCheckoutModes.includes("postpay")
                       ? t("선결제 · 준비 중")
@@ -1132,6 +1230,8 @@ export default function PostpayOrderCartDrawer({
                       ? t("{0} 결제하기", formatPrice(totalAmount))
                       : t("후불로 주문하기")}
                 </button>
+                {prepayOn && postpayOn && prepayDeclined && checkoutChoice === "prepay" ? <button type="button" className={`${ui.secondary} w-full px-5 py-3.5 text-sm`}
+                  onClick={() => { setSelectedCheckoutMode("postpay"); setPrepayDeclined(null); setMessage(""); }}>{t("매장에서 결제로 바꾸기")}</button> : null}
               </>
             ) : (
               <div className={styles.empty}>
