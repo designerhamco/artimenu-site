@@ -877,3 +877,9 @@
 .am.am-ops-shell.am-ops-shell [data-ops-tables] .am-floor-obj .am-floor-obj-summary { font-size: 13px; font-weight: 600; color: #777; }
 .am.am-ops-shell.am-ops-shell [data-ops-tables] .am-floor-canvas > .am-ops-floor-cell { border: 1px dashed #d6d6d6; border-radius: 4px; color: #999; }
 .am.am-ops-shell.am-ops-shell [data-ops-tables] .am-floor-canvas > .am-ops-floor-cell:is(:hover:not(:disabled), [data-drop]) { border-color: #000; background: #fff; color: #000; }
+
+/* 주문 이력 상태 칸: a long 환불 · 취소 reason stays inside its column with "…" (2026-12-15, user: "글자 잘리는 것도
+   문제"); the whole line is the cell's title and the detail shows it in full. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] td:has(> .am-ops-hstate) { overflow: hidden; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] .am-ops-hstate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] .am-ops-hstate::before { display: inline-block; margin-right: 6px; vertical-align: 2px; }

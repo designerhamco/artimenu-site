@@ -61,7 +61,7 @@ export default function OrderHistoryTable({ orders, floorPlan, open }: {
                 <td className="am-ops-otable-menu">{order.items.map(item => `${item.quantity} × ${item.name}`).join(" · ") || "–"}</td>
                 <td data-nowrap className="am-ops-otable-muted">{order.paymentStatus === "unpaid" ? "미결제" : order.paymentMethod ? METHODS[order.paymentMethod] ?? "기타" : "—"}</td>
                 <td data-nowrap><span className="am-ops-hstate" data-tone={state.tone} data-dot={historyDot(order, state.tone)}
-                  title={order.cancellationReason ?? undefined}>{label}</span></td>
+                  title={label}>{label}</span></td>
                 <td>{order.handler ? <span className="am-ops-handler">
                   {order.statusUpdatedBy || order.paymentCompletedBy ? <ProfileAvatar userId={(order.statusUpdatedBy ?? order.paymentCompletedBy)!} name={order.handler.name} owner={order.handler.owner} /> : null}
                   {order.handler.name}
