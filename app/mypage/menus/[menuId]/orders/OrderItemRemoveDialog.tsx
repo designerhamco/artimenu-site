@@ -39,20 +39,24 @@ export default function OrderItemRemoveDialog({ removal, order, pointLabel, menu
   const formId = useId();
   return (
     <AmDialog open onOpenChange={open => { if (!open) close(); }} busy={pending} size="sm" surface="ops" onCloseAutoFocus={onCloseAutoFocus}
-      title="부분 취소" subtitle={<>{pointLabel}{order && ` · 주문 #${order.orderNumber}`}</>}
+      title="부분 취소" subtitle={order && item ? `#${order.orderNumber} · ${item.name} ${item.quantity}개를 빼요` : <>{pointLabel}{order && ` · 주문 #${order.orderNumber}`}</>}
       footer={<>
-        <AmButton disabled={pending} onClick={close}>닫기</AmButton>
+        <AmButton disabled={pending} onClick={close}>돌아가기</AmButton>
         <AmButton type="submit" form={formId} name="intent" value="remove-item" variant="danger-fill" disabled={pending || !item}>부분 취소</AmButton>
       </>}>
       <form id={formId} action={submit} className="am-ops-dlg">
         <input type="hidden" name="menuSiteId" value={menuSiteId} />
         <input type="hidden" name="orderId" value={removal.orderId} />
         <input type="hidden" name="itemId" value={removal.itemId} />
-        {item && nextTotal !== undefined ? (
-          <dl className="am-kv">
-            <div><dt>{item.name} × {item.quantity}</dt><dd>−{formatAmount(item.lineTotal)}</dd></div>
-            <div className="am-kv-total"><dt>취소 후 합계</dt><dd>{formatAmount(nextTotal)}</dd></div>
-          </dl>
+        {order && item && nextTotal !== undefined ? (
+          <>
+            <dl className="am-kv">
+              <div><dt>지금 합계</dt><dd>{formatAmount(order.totalAmount)}</dd></div>
+              <div data-minus><dt>취소하는 금액</dt><dd>−{formatAmount(item.lineTotal)}</dd></div>
+              <div className="am-kv-total"><dt>취소 후 합계</dt><dd>{formatAmount(nextTotal)}</dd></div>
+            </dl>
+            <p className="am-ops-dlg-note">조리 시작 전, 결제 전 주문만 부분 취소할 수 있어요.</p>
+          </>
         ) : <AmNotice tone="warning" role="status">주문이 바뀌었어요. 주문 내역을 확인해 주세요.</AmNotice>}
         {feedback.status === "error" && <AmNotice tone="error" role="alert">{feedback.message}</AmNotice>}
       </form>

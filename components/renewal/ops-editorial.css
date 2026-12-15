@@ -267,3 +267,21 @@
 .am.am-ops-shell[data-look="editorial"] :is(.am-ops-gt-el, .am-ops-gt-late) { margin-top: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-gt-el { font-size: 14px; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-gt-r > .am-ops-gt-ft { flex: none; }
+
+/* 결제 수단 (04): joined 카드 | 현금 boxes, chosen black. Plain boxes outside editorial pages too. */
+.am-ops-paymethod { min-width: 0; margin: 0; padding: 0; border: 0; }
+.am-ops-paymethod > legend { margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 700; }
+.am-ops-paymethod > div { display: flex; }
+.am-ops-paymethod label { position: relative; flex: 1 1 0; cursor: pointer; }
+.am-ops-paymethod label + label { margin-left: -1px; }
+.am-ops-paymethod input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.am-ops-paymethod span { display: grid; place-items: center; height: 40px; border: 1px solid #e2e2e2; background: #fff; color: #333; font-size: 14px; font-weight: 600; }
+.am-ops-paymethod label:first-child span { border-radius: 4px 0 0 4px; }
+.am-ops-paymethod label:last-child span { border-radius: 0 4px 4px 0; }
+.am-ops-paymethod input:checked + span { position: relative; border-color: #000; background: #000; color: #fff; font-weight: 700; }
+.am-ops-paymethod input:focus-visible + span { outline: 2px solid #000; outline-offset: 2px; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] [data-ops-key]:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] [data-ops-key]:not(:disabled):hover { border-color: #e63f00; background: #e63f00; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-kv-total dd { font-size: 20px; font-weight: 700; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-kv > [data-minus] dd { color: #e00000; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-ops-dlg-note { padding: 12px 14px; border-radius: 4px; background: #f6f6f6; color: #333; font-size: 13px; }

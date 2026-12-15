@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useId } from "react";
-import { AmButton, AmField, AmNotice, AmSelect, AmTextarea } from "@/components/renewal";
+import { AmButton, AmField, AmNotice, AmTextarea } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { formatAmount } from "@/components/mypage/OrderReceipt";
 import { canCancelTableOrder, canRecordTableOrderPayment, canRefundPaidOrder } from "@/lib/order-management";
@@ -64,13 +64,13 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
   // Store-operations C dialog (2026-12-13): the ops AmDialog with renewal fields; same form names, intents and checks.
   return (
     <AmDialog open onOpenChange={open => { if (!open) close(); }} busy={pending} size="sm" surface="ops" onCloseAutoFocus={onCloseAutoFocus}
-      title={payment ? "결제하기" : refund ? "환불 후 주문취소" : "주문취소"}
-      subtitle={<>{pointLabel}{batch ? ` · 주문 ${batchOrders.length}건` : order && ` · 주문 #${order.orderNumber}`}</>}
+      title={payment ? `${pointLabel} 결제` : refund ? "환불 후 주문취소" : "주문취소"}
+      subtitle={payment ? `미결제 ${batch ? batchOrders.length : 1}건을 결제했다고 기록해요` : <>{pointLabel}{order && ` · 주문 #${order.orderNumber}`}</>}
       footer={<>
-        <AmButton disabled={pending} onClick={close}>닫기</AmButton>
+        <AmButton disabled={pending} onClick={close}>{payment ? "취소" : "닫기"}</AmButton>
         <AmButton type="submit" form={formId} name="intent" value={batch ? "manual-payment-batch" : payment ? "manual-payment" : refund ? "refund" : "cancel"}
-          disabled={pending || !allowed} variant={payment ? "primary" : "danger-fill"}>
-          {payment ? "결제 완료 기록" : refund ? "환불하고 취소" : "주문취소"}
+          disabled={pending || !allowed} variant={payment ? "primary" : "danger-fill"} data-ops-key={payment || undefined}>
+          {payment ? "결제했어요" : refund ? "환불하고 취소" : "주문취소"}
         </AmButton>
       </>}>
       <form id={formId} action={submit} className="am-ops-dlg">
@@ -82,24 +82,17 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
           <>
             <dl className="am-kv">
               {batchOrders.map(item => <div key={item.id}><dt>주문 #{item.orderNumber}</dt><dd>{formatAmount(item.totalAmount)}</dd></div>)}
-              <div className="am-kv-total"><dt>결제 금액</dt><dd>{formatAmount(batchOrders.reduce((sum, item) => sum + item.totalAmount, 0))}</dd></div>
+              <div className="am-kv-total"><dt>결제할 금액</dt><dd>{formatAmount(batchOrders.reduce((sum, item) => sum + item.totalAmount, 0))}</dd></div>
             </dl>
-            <AmField htmlFor={`${formId}-method`} label="외부에서 결제한 방법">
-              <AmSelect id={`${formId}-method`} name="method">
-                <option value="manual_card">기존 카드 단말기</option>
-                <option value="manual_cash">현금</option>
-              </AmSelect>
-            </AmField>
+            <PaymentMethodChoice />
           </>
         ) : order && (payment ? (
           <>
-            <dl className="am-kv"><div className="am-kv-total"><dt>결제 금액</dt><dd>{formatAmount(order.totalAmount)}</dd></div></dl>
-            <AmField htmlFor={`${formId}-method`} label="외부에서 결제한 방법">
-              <AmSelect id={`${formId}-method`} name="method">
-                <option value="manual_card">기존 카드 단말기</option>
-                <option value="manual_cash">현금</option>
-              </AmSelect>
-            </AmField>
+            <dl className="am-kv">
+              <div><dt>주문 #{order.orderNumber}</dt><dd>{formatAmount(order.totalAmount)}</dd></div>
+              <div className="am-kv-total"><dt>결제할 금액</dt><dd>{formatAmount(order.totalAmount)}</dd></div>
+            </dl>
+            <PaymentMethodChoice />
           </>
         ) : (
           <>
@@ -118,5 +111,18 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
         {!allowed && <AmNotice tone="warning" role="status">주문 상태가 바뀌었어요. 주문 내역을 확인해 주세요.</AmNotice>}
       </form>
     </AmDialog>
+  );
+}
+
+/** 결제 수단 (OpsCounterE 04): two joined boxes on real radios, the same `method` values as before (card first). */
+export function PaymentMethodChoice() {
+  return (
+    <fieldset className="am-ops-paymethod">
+      <legend>결제 수단</legend>
+      <div>
+        <label><input type="radio" name="method" value="manual_card" defaultChecked /><span>카드</span></label>
+        <label><input type="radio" name="method" value="manual_cash" /><span>현금</span></label>
+      </div>
+    </fieldset>
   );
 }

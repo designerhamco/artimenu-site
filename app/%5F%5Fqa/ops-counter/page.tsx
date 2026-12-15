@@ -4,6 +4,7 @@ import OrderDashboard from "@/app/mypage/menus/[menuId]/orders/OrderDashboard";
 import { floorCellRect } from "@/lib/menu-floor-plan";
 import type { OrderDashboardOrder } from "@/lib/server/order-management-service";
 import type { OperationsFloorPlan } from "@/lib/operations-history";
+import type { OrderManagementActionState } from "@/app/mypage/menus/[menuId]/orders/action-state";
 
 export const metadata = { title: "Counter fixture", robots: { index: false, follow: false } };
 
@@ -38,6 +39,11 @@ async function loadSampleCatalog() {
 async function submitSampleOrder() {
   "use server";
   return { error: "시험 화면이라 주문을 넣지 않아요." };
+}
+
+async function sampleMutation(): Promise<OrderManagementActionState> {
+  "use server";
+  return { status: "error", orderId: null, message: "시험 화면이라 저장하지 않아요." };
 }
 
 /** Request time for the sample orders (a server-only fixture, so read outside render rules). */
@@ -89,6 +95,7 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
         ? { kind: "history", filters: {} as never, totalCount: orders.length, olderCursor: null, newerCursor: null, tables: [], rooms: [{ id: "hall", name: "1층 홀" }, { id: "terrace", name: "테라스" }], handlers: [] }
         : { kind: "current", filters: {} as never, totalCount: null, olderCursor: null, newerCursor: null, tables: [] }}
       permissions={{ canManage: true, canManageKitchen: true, canCancelUnpaid: true, canMarkManualPayment: true }}
-      autoAccept={false} manualOrderActions={{ load: loadSampleCatalog, submit: submitSampleOrder }} />
+      autoAccept={false} manualOrderActions={{ load: loadSampleCatalog, submit: submitSampleOrder }}
+      moveAction={sampleMutation} mutationAction={sampleMutation} />
   </AmOpsShell>;
 }
