@@ -783,6 +783,19 @@ export async function refundPaidOrder({
   }
   await assertDashboardEnabled(menuSiteId);
   const current = await loadOrderForMutation(menuSiteId, orderId);
+  if (current.payment_status === "paid") {
+    // 온라인 결제(선결제): 조리 전에만 토스로 바로 전액 취소한다.
+    if (current.status !== "received" && current.status !== "accepted") {
+      throw new OrderManagementError("ORDER_CONFLICT", "온라인 결제 주문은 조리 전에만 환불할 수 있어요.", 409);
+    }
+    const { refundPrepayOrder } = await import("@/lib/server/order-prepay-checkout-service");
+    const result = await refundPrepayOrder({ menuSiteId, orderId, reason: cancellationReason, actorUserId: context.actorUserId });
+    if (!result.ok) throw new OrderManagementError("ORDER_CONFLICT", result.message, result.code === "PENDING" ? 503 : 409);
+    await import("@/lib/server/pickup-queue-service")
+      .then(({ cancelPickupEntriesForOrders }) => cancelPickupEntriesForOrders({ menuSiteId, orderIds: [orderId], actorUserId: context.actorUserId }))
+      .catch(() => console.warn("[pickup-queue] order refund sync failed"));
+    return { id: orderId, status: "cancelled" as const, onlineRefund: result.amount };
+  }
   if (!canRefundPaidOrder(current.status, current.payment_status)) {
     throw new OrderManagementError("ORDER_CONFLICT", "결제 완료로 기록한 주문만 환불할 수 있어요.", 409);
   }
