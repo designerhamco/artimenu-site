@@ -307,8 +307,12 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
                   const waiting = representative && permissions.canManage ? ordersById.get(representative.id) : undefined;
                   if (!waiting || waiting.acceptStage !== "waiting") return null;
                   return <div className="am-ops-gt-quick" data-order-quick>
-                    {isPointOrderOperationAllowed(waiting, permissions, "cancel") ? <button type="button" className={btn()} disabled={pending}
-                      onClick={event => openOperation("cancel", waiting, point, event.currentTarget)}>취소</button> : null}
+                    {(() => {
+                      const kind = isPointOrderOperationAllowed(waiting, permissions, "cancel") ? "cancel"
+                        : waiting.paymentStatus === "paid" && isPointOrderOperationAllowed(waiting, permissions, "refund") ? "refund" : null;
+                      return kind ? <button type="button" className={btn()} disabled={pending}
+                        onClick={event => openOperation(kind, waiting, point, event.currentTarget)}>{kind === "refund" ? "환불 후 취소" : "취소"}</button> : null;
+                    })()}
                     <form action={transitionAction}>
                       <input type="hidden" name="menuSiteId" value={menuSiteId} />
                       <input type="hidden" name="orderIds" value={waiting.id} />

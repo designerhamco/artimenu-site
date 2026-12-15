@@ -228,8 +228,13 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
                         <input type="hidden" name="orderId" value={order.id} />
                         <input type="hidden" name="nextStatus" value="accepted" />
                         <div className="am-ops-acc-row">
-                          {isPointOrderOperationAllowed(order, permissions, "cancel") && <button type="button" className={amButtonClass()} disabled={pending} data-danger
-                            onClick={event => { operationTrigger.current = event.currentTarget; setOperation({ kind: "cancel", orderId: order.id }); }}>주문 취소</button>}
+                          {(() => {
+                            // 접수 전에도 휴대폰으로 결제한 주문은 '환불 후 취소' (토스 전액 취소).
+                            const kind = isPointOrderOperationAllowed(order, permissions, "cancel") ? "cancel"
+                              : order.paymentStatus === "paid" && isPointOrderOperationAllowed(order, permissions, "refund") ? "refund" : null;
+                            return kind ? <button type="button" className={amButtonClass()} disabled={pending} data-danger
+                              onClick={event => { operationTrigger.current = event.currentTarget; setOperation({ kind, orderId: order.id }); }}>{kind === "refund" ? "환불 후 취소" : "주문 취소"}</button> : null;
+                          })()}
                           <button type="submit" name="intent" value="transition" className={`${amButtonClass()} am-ops-btn-accent`} disabled={pending}>
                             <Check aria-hidden="true" />접수하기
                           </button>

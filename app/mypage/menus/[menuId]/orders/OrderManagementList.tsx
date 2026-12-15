@@ -154,6 +154,7 @@ export default function OrderManagementList({ toolsSlot, orders, roomNames, menu
                 const late = Boolean(elapsed && order.status !== "served" && isLateOrder(order.createdAt, now));
                 const canPay = isPointOrderOperationAllowed(order, permissions, "payment");
                 const canCancel = isPointOrderOperationAllowed(order, permissions, "cancel");
+                const canRefundWaiting = !canCancel && order.paymentStatus === "paid" && isPointOrderOperationAllowed(order, permissions, "refund");
                 const groupNumber = order.settlementGroupId ? settlementNumbers.get(order.settlementGroupId) : undefined;
                 const room = roomNames.get(order.tableId);
                 return (
@@ -192,8 +193,8 @@ export default function OrderManagementList({ toolsSlot, orders, roomNames, menu
                             orderStatus={order.status} details={order.alimtalk} action={alimtalkAction} />
                         )}
                         {order.acceptStage === "waiting" && permissions.canManage ? <>
-                          {canCancel && <button type="button" className={small()} disabled={pending}
-                            onClick={event => openOperation("cancel", order, event.currentTarget)}>취소</button>}
+                          {canCancel || canRefundWaiting ? <button type="button" className={small()} disabled={pending}
+                            onClick={event => openOperation(canRefundWaiting ? "refund" : "cancel", order, event.currentTarget)}>{canRefundWaiting ? "환불 후 취소" : "취소"}</button> : null}
                           <form action={transitionAction}>
                             <input type="hidden" name="menuSiteId" value={menuSiteId} />
                             <input type="hidden" name="orderId" value={order.id} />
