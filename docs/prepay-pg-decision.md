@@ -41,7 +41,9 @@
 
 테스트 키 전 과정 확인 (2026-12-15, Preview, 매장 261203test, 사용자가 키 입력 · 결제): 키 확인 → 1,000원 시험 결제 통과 → 주문 받는 방식 '선결제 / 후결제' → QR Table 1에서 9,000원 '지금 결제'(카카오페이, 테스트) → 주문 #42 `paid · pg` · 카운터 '결제 완료 · 온라인' → 접수하기 → 환불 후 취소 → 토스 전액 취소 성공, 주문 `cancelled · refunded`. 이때 결제 시도를 `cancelled`로 바꾸는 갱신이 DB 규칙에 막혀(조용히 실패) 그 갱신을 뺐다. Preview에서 하려면 Vercel Preview에 `POSTPAY_ORDER_ENABLED` · `ORDER_DASHBOARD_ENABLED` · `TABLE_MANAGEMENT_ENABLED` · `CALL_ENABLED` · `ORDER_PREPAY_ENABLED`(모두 true)와 Supabase Auth Redirect URL `https://artimenu-site-*-designerhamcos-projects.vercel.app/**`가 필요하다(둘 다 2026-12-15 추가). 미리보기는 운영 DB를 같이 쓴다.
 
-남은 것: 실제 키 파일럿(운영 `ORDER_PREPAY_ENABLED`, 웹훅 등록), 접수 전 온라인 결제 주문을 서랍에서 바로 환불하는 버튼(지금은 접수한 뒤 환불 후 취소).
+남은 것: 실제 키 파일럿(운영 `ORDER_PREPAY_ENABLED`, 웹훅 등록).
+
+접수 전 온라인 결제 주문 (2026-12-15, 사용자 "고쳐 줘"): 접수 전 주문의 '주문 취소' 자리(서랍 · 리스트 · 휴대폰 카드)가 결제한 주문이면 '환불 후 취소'로 바뀌어, 접수하지 않고 바로 토스 전액 환불로 거절한다(받지 않을 주문이 주방 · 자동 인쇄로 넘어가지 않게).
 
 손님 결제 버튼은 고객 메뉴판 영역이라 따로 승인한다. 손님 결제 방식(후결제 · 선결제)은 주문 받는 방식 › 손님 휴대폰 (QR)에서만 고른다. 선결제 설정은 그쪽으로 안내만 한다.
 
