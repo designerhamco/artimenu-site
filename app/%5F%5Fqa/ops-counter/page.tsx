@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { AmOpsBrandMark, AmOpsShell, type AmOpsNavItem } from "@/components/renewal/AmOpsShell";
+import OperationFeatureNavigation from "@/components/mypage/OperationFeatureNavigation";
 import OrderDashboard from "@/app/mypage/menus/[menuId]/orders/OrderDashboard";
 import { floorCellRect } from "@/lib/menu-floor-plan";
 import type { OrderDashboardOrder } from "@/lib/server/order-management-service";
@@ -88,7 +89,8 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
     { key: "sales", label: "매출", group: "manage", href: "#" },
     { key: "settings", label: "설정", group: "manage", href: "#" },
   ];
-  return <AmOpsShell canvas="muted" look="editorial" title={history ? "주문 이력" : "카운터"} items={items}
+  return <AmOpsShell canvas="muted" look="editorial" title="카운터" items={items}
+    tabs={<OperationFeatureNavigation menuId={SITE} feature="orders" orderHistory={history} historyAvailable canConfigure count={7} />}
     brand={<AmOpsBrandMark name="메종 마레 성수" colorKey={SITE} />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}>
     <OrderDashboard menuSiteId={SITE} menuSiteName="메종 마레 성수" orders={orders} floorPlan={floorPlan} autoRefresh={false}
       view={history
