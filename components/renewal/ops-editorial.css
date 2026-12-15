@@ -936,3 +936,15 @@
 @media (min-width: 1280px) {
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-lockband { margin: 0 0 12px; }
 }
+
+/* Grid on both boards (2026-12-15, user: "그리드가 5x5라는건 눈으로 보여주고싶어서", "두개가 통일은 시켜야"):
+   - the counter draws every row of the room; places without a table are faint dashed slots (no words), lighter than
+     a table without orders;
+   - the gap follows the cell width like 테이블 배치's cells (8% of a column, about 20px at 1440px; 12px between rows),
+     and a row is the same 134px card + 12px on both screens. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-ogrid > .am-ops-ocell-empty { border: 1px dashed #e2e2e2; border-radius: 4px; background: transparent; }
+@media (min-width: 640px) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-orderbody .am-ops-ogrid { column-gap: calc(8% / var(--og-cols, 4)); row-gap: 12px; grid-auto-rows: minmax(134px, auto); }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-orderbody .am-ops-ogrid > :is(.am-ops-ocell, .am-ops-ocell-empty) { min-height: 134px; }
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-floor-canvas > .am-ops-floor-cell[data-static] { border-color: #e2e2e2; background: transparent; cursor: default; pointer-events: none; }

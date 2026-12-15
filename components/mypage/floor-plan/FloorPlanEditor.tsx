@@ -497,6 +497,12 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
     <div className="am-ops-floor-body">
     <FloorPlanWorkspace roomManagement tools={<FloorPlanDesktopNotice returnFocusRef={registrationToolbarRef} />} footer={<><p id={helpId} className="sr-only" role="status">{selectedPoint ? `${selectedPoint.label} 선택됨 · ${mobile ? "모바일에서는 위치를 편집할 수 없어요." : "끌거나 방향키로 다른 빈칸에 옮길 수 있어요. ✕를 누르면 아직 배치 안 한 것으로 빠져요."}` : "테이블·키오스크를 고르거나 빈칸을 눌러 배치해 주세요."}</p></>}>
       {!room ? <div className="am-floor-empty"><LayoutGrid aria-hidden="true" /><h3>배치할 공간을 만들어 주세요</h3><p>‘룸 추가’로 공간을 만들면 등록된 테이블·키오스크의 영역을 배치할 수 있어요.</p></div> : <FloorPlanViewport name={room.name} fit={Boolean(grid)}><FloorPlanCanvas ref={boardRef} data-mobile-cards="true" name={room.name} grid={floorRoomGrid(room)} editing={editing} onPointerDown={event => { if (event.target === event.currentTarget) clearSelection(); }} aria-describedby={helpId} onPointerMove={move} onPointerUp={e => end(e)} onPointerCancel={e => end(e, true)} onLostPointerCapture={e => end(e, true)} onKeyDown={event => { if (event.key !== "Escape") return; const g = gesture.current; if (!g) return; setDraft(g.before); gesture.current = null; if (boardRef.current?.hasPointerCapture(g.pointerId)) boardRef.current.releasePointerCapture(g.pointerId); }}>
+        {/* Locked boards still show the empty places of the grid as faint dashed slots (2026-12-15). */}
+        {!editing && grid ? openCells.map(cell => {
+          const rect = floorCellRect(grid, cell.column, cell.row);
+          return <div key={`${cell.column}:${cell.row}`} className="am-ops-floor-cell" data-static="" aria-hidden="true"
+            style={{ left: `${rect.x}%`, top: `${rect.y}%`, width: `${rect.width}%`, height: `${rect.height}%` }} />;
+        }) : null}
         {editing && grid ? openCells.map(cell => {
           const key = `${cell.column}:${cell.row}`, rect = floorCellRect(grid, cell.column, cell.row);
           const where = `${cell.row + 1}행 ${cell.column + 1}열`;

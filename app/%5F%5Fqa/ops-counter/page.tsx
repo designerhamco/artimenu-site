@@ -65,12 +65,12 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
   const history = query.view === "history";
   const now = sampleNow();
   const tables = ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "k1", "t9", "t10", "t11"];
-  const grid = { columns: 4, rows: 3 };
+  const grid = { columns: 4, rows: query.rows === "5" ? 5 : 3 };
   const floorPlan: OperationsFloorPlan = {
     available: true, revision: 1,
     document: {
       layoutVersion: 3,
-      rooms: [{ id: "hall", name: "1층 홀", aspectRatio: 16 / 9, gridSize: 4, gridRows: 3 }, { id: "terrace", name: "테라스", aspectRatio: 16 / 9, gridSize: 3, gridRows: 2 }],
+      rooms: [{ id: "hall", name: "1층 홀", aspectRatio: 16 / 9, gridSize: 4, gridRows: grid.rows }, { id: "terrace", name: "테라스", aspectRatio: 16 / 9, gridSize: 3, gridRows: 2 }],
       placements: tables.map((id, index) => ({ pointId: id, roomId: "hall", ...floorCellRect(grid, index % 4, Math.floor(index / 4)) })),
       memberships: tables.map(id => ({ pointId: id, roomId: "hall" })),
     },
