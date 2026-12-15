@@ -10,13 +10,14 @@ const METHODS: Record<string, string> = { manual_card: "카드", manual_cash: "�
 
 const kstDay = (value: string) => new Date(Date.parse(value) + 9 * 3_600_000).toISOString().slice(0, 10);
 
-/** "14:38", or "12.14 14:38" when the list spans more than one day (KST). */
-const shortTime = (value: string, withDate = false) => {
+/** "14:38"; "12.14 14:38" when the list spans more than one day; "2025.12.30 14:38" when it crosses a year (KST). */
+const shortTime = (value: string, withDate = false, withYear = false) => {
   const date = new Date(Date.parse(value) + 9 * 3_600_000);
   if (!Number.isFinite(date.getTime())) return "–";
   const pad = (n: number) => String(n).padStart(2, "0");
   const time = `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
-  return withDate ? `${pad(date.getUTCMonth() + 1)}.${pad(date.getUTCDate())} ${time}` : time;
+  const day = `${pad(date.getUTCMonth() + 1)}.${pad(date.getUTCDate())}`;
+  return withYear ? `${date.getUTCFullYear()}.${day} ${time}` : withDate ? `${day} ${time}` : time;
 };
 
 /** One chip per order (OpsSubC 02-2): 완료 · 진행 중 · {단계} · 취소 · {사유} · 환불 · {사유}. */
@@ -46,7 +47,8 @@ export default function OrderHistoryTable({ orders, floorPlan, open }: {
   floorPlan: OperationsFloorPlan;
   open: (orderId: string) => void;
 }) {
-  const manyDays = new Set(orders.flatMap(order => Number.isFinite(Date.parse(order.createdAt)) ? [kstDay(order.createdAt)] : [])).size > 1;
+  const days = new Set(orders.flatMap(order => Number.isFinite(Date.parse(order.createdAt)) ? [kstDay(order.createdAt)] : []));
+  const manyDays = days.size > 1, manyYears = new Set([...days].map(day => day.slice(0, 4))).size > 1;
   const rooms = new Map(getOperationHistoryRows(floorPlan, orders).flatMap(row => row.record ? [[row.record.id, row.roomName] as const] : []));
   return (
     <div className="am-ops-tablewrap">
@@ -59,7 +61,7 @@ export default function OrderHistoryTable({ orders, floorPlan, open }: {
             const label = state.tone === "open" ? state.label.replace(/^진행 중 · /, "") : state.label;
             return (
               <tr key={order.id} data-row={struck ? "done" : undefined}>
-                <td data-nowrap className="am-ops-otable-muted"><time dateTime={order.createdAt}>{shortTime(order.createdAt, manyDays)}</time></td>
+                <td data-nowrap className="am-ops-otable-muted"><time dateTime={order.createdAt}>{shortTime(order.createdAt, manyDays, manyYears)}</time></td>
                 <td data-nowrap><b>#{order.orderNumber}</b></td>
                 <td className="am-ops-otable-muted">{rooms.get(order.id) ?? "–"}</td>
                 <td data-nowrap><b>{order.tableLabel}</b></td>
