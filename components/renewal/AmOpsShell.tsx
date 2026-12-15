@@ -1,6 +1,7 @@
 import "./tokens.css";
 import "./renewal.css";
 import "./ops.css";
+import "./ops-editorial.css";
 
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -41,7 +42,7 @@ export function AmOpsBrandMark({ name, colorKey }: { name: string; colorKey: str
  * clock) — above the page title row. Rounded, neutral three-step gray (screen → work area → white card); the values
  * live in ops.css under `.am-ops-shell` only. Below 1024px the pills move to their own scrolling row.
  */
-export function AmOpsShell({ brand, selector, items, title, tabs, meta, tools, titlebar = true, status, account, canvas, children }: {
+export function AmOpsShell({ brand, selector, items, title, tabs, meta, tools, titlebar = true, status, account, canvas, look, children }: {
   brand?: ReactNode;
   selector?: ReactNode;
   items: AmOpsNavItem[];
@@ -57,9 +58,14 @@ export function AmOpsShell({ brand, selector, items, title, tabs, meta, tools, t
   /** Profile button at the far right (the work screen has no site header). */
   account?: ReactNode;
   canvas?: "muted";
+  /**
+   * Editorial look (2026-12-15, OpsCounterE canvas): the page uses the same parts and values as My Page and the menu
+   * editor (ops-editorial.css). Screens move over one by one; the rest keep the rounded C look until their turn.
+   */
+  look?: "editorial";
   children: ReactNode;
 }) {
-  return <div className="am am-ops-shell" data-canvas={canvas ?? "plain"}>
+  return <div className="am am-ops-shell" data-canvas={canvas ?? "plain"} data-look={look}>
     <header className="am-ops-top">
       <div className="am-ops-brand">{brand}{selector}</div>
       <nav className="am-ops-nav" aria-label="매장 운영 메뉴" data-ops-nav>

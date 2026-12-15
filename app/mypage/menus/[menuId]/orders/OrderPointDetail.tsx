@@ -37,7 +37,7 @@ function PointOrderItems({ order, onRemove }: { order: Order; onRemove?: (itemId
         return (
           <li key={item.id}>
             <div className="am-ops-ditem-line">
-              <span className="am-ops-ditem-q" aria-label={`${item.quantity}개`}>{item.quantity}</span>
+              <span className="am-ops-ditem-q" aria-label={`${item.quantity}개`}>{item.quantity} ×</span>
               <span className="am-ops-ditem-n">
                 {item.name}{item.priceNote ? ` (${item.priceNote})` : ""}
                 {trackCooking && <span role="img" aria-label={done ? "조리 완료" : "조리 미완성"}>

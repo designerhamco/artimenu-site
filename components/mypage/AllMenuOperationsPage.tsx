@@ -54,7 +54,7 @@ export default async function AllMenuOperationsPage({ feature, search = {} }: { 
   const openCount = orders && !history ? orders.orders.filter(order => order.status !== "served" && order.status !== "cancelled").length : undefined;
   const callCount = calls ? calls.calls.filter(call => call.status === "pending" || call.status === "acknowledged").length : undefined;
   const help = <InfoTooltip label="전체 메뉴판 안내"><p>권한이 있는 베이직·다이닝 메뉴판의 내역을 함께 보여 줘요. 처리 권한과 알림 설정은 메뉴판마다 따로예요.</p><p>{feature === "calls" ? "메뉴판마다 최근 100건을 보여 주고 15초마다 새로 불러와요." : history ? "고른 기간의 주문 이력을 모든 메뉴판에서 찾아요." : "진행 중 · 미결제 주문은 날짜와 관계없이 15초마다 새로 불러와요."}</p><p>테이블 · QR · 접수 설정은 메뉴판을 하나 골라서 바꿔 주세요.</p></InfoTooltip>;
-  return <StoreOperationsShell sites={sites} selectedSite={null} allMenus activeSection={feature} canvas="muted"
+  return <StoreOperationsShell sites={sites} selectedSite={null} allMenus activeSection={feature} canvas="muted" look={feature === "orders" ? "editorial" : undefined}
     title={feature === "orders" && history ? "주문 이력" : undefined}
     tabs={feature === "orders" ? <AmOpsTabs label="주문 화면" items={[
       { label: "처리할 주문", href: path, active: !history, count: openCount },
