@@ -98,6 +98,8 @@ export function shortTileElapsed(createdAt: string | null | undefined, now: numb
   const minutes = Math.floor((now - Date.parse(createdAt)) / 60_000);
   if (!Number.isFinite(minutes) || minutes < 0) return null;
   if (minutes < 60) return `${minutes}분`;
+  // A day or more reads in days (2026-12-15, user: "24시간 넘어가면 1일 지남"): "1일", "2일".
+  if (minutes >= 24 * 60) return `${Math.floor(minutes / (24 * 60))}일`;
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
 }
 

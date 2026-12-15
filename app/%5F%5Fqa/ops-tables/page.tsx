@@ -8,13 +8,14 @@ export const metadata = { title: "Tables fixture", robots: { index: false, follo
 const SITE = "00000000-0000-4000-8000-0000000000c1";
 
 /** Local sample data only: 테이블 배치 with the same 4×3 room as the counter fixture. Saves nothing. */
-export default function TablesFixture() {
+export default async function TablesFixture({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const query = await searchParams;
   if (process.env.NODE_ENV === "production") notFound();
   const ids = ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "k1", "t9", "t10", "t11"];
-  const grid = { columns: 4, rows: 3 };
+  const grid = { columns: 4, rows: query.rows === "5" ? 5 : 3 };
   const document: FloorDocument = {
     layoutVersion: 3,
-    rooms: [{ id: "hall", name: "1층 홀", aspectRatio: 16 / 9, gridSize: 4, gridRows: 3 }, { id: "terrace", name: "테라스", aspectRatio: 16 / 9, gridSize: 3, gridRows: 2 }],
+    rooms: [{ id: "hall", name: "1층 홀", aspectRatio: 16 / 9, gridSize: 4, gridRows: grid.rows }, { id: "terrace", name: "테라스", aspectRatio: 16 / 9, gridSize: 3, gridRows: 2 }],
     placements: ids.map((id, index) => ({ pointId: id, roomId: "hall", ...floorCellRect(grid, index % 4, Math.floor(index / 4)) })),
     memberships: ids.map(id => ({ pointId: id, roomId: "hall" })),
   };

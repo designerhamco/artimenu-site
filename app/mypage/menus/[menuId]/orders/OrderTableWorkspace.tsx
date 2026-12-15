@@ -334,9 +334,9 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
       const key = `${column}:${row}`;
       if (!taken.has(key)) taken.set(key, point);
     }
-    // 빈 줄 (2026-12-13): rows below the last placed table are not drawn; cells keep the size they had in the full grid.
-    const usedRows = Math.max(1, ...[...taken.keys()].map(key => Number(key.split(":")[1]) + 1));
-    return Array.from({ length: usedRows * grid.columns }, (_, index) => {
+    // The whole grid is drawn (2026-12-15, user: "그리드가 5x5라는건 눈으로 보여주고싶어서"): empty places are faint
+    // dashed slots, so the room's size reads the same as on 테이블 배치.
+    return Array.from({ length: grid.rows * grid.columns }, (_, index) => {
       const column = index % grid.columns, row = Math.floor(index / grid.columns);
       const point = taken.get(`${column}:${row}`);
       return { key: point?.id ?? `empty-${column}-${row}`, point, style: { gridColumn: column + 1, gridRow: row + 1 } };
