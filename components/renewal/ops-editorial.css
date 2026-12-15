@@ -138,13 +138,11 @@
 .am.am-ops-shell[data-look="editorial"] .am-ops-ogrid > .am-ops-ocell { container: oecell / inline-size; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-gt-am { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-gt-ft > small { white-space: nowrap; }
-@container oecell (max-width: 300px) {
+@container oecell (max-width: 279px) {
   .am.am-ops-shell[data-look="editorial"] .am-ops-gt:not([data-compact]):not([data-empty]) { grid-template-columns: 96px minmax(0, 1fr); }
-  .am.am-ops-shell[data-look="editorial"] .am-ops-gt-l { padding: 12px; }
+  .am.am-ops-shell[data-look="editorial"] .am-ops-gt-l { padding: 14px 12px; }
   .am.am-ops-shell[data-look="editorial"] .am-ops-gt-r { padding: 12px 32px 12px 12px; }
   .am.am-ops-shell[data-look="editorial"] .am-ops-gt-ft > small { display: none; }
-  .am.am-ops-shell[data-look="editorial"] .am-ops-gt-nm { font-size: 18px; }
-  .am.am-ops-shell[data-look="editorial"] .am-ops-gt-it { font-size: 14px; }
   .am.am-ops-shell[data-look="editorial"] .am-ops-gt-it b { min-width: 26px; }
 }
 .am.am-ops-shell[data-look="editorial"] .am-ops-dr-h { border-bottom: 1px solid #e2e2e2; }
@@ -332,7 +330,7 @@
 .am.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dr-h > h3 { grid-column: 1; display: flex; align-items: center; margin: 0; font-size: 26px; font-weight: 700; line-height: 32px; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dr-h > h3 > :is(small, .am-ops-important-star) { display: none; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-important { display: contents; }
-.am.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-important > form { grid-column: 2; grid-row: 2; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-important > form:not(.am-ops-important-memo) { grid-column: 2; grid-row: 2; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-important-toggle { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; color: #333; font-size: 13px; font-weight: 600; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-important-toggle[aria-pressed="true"] { border-color: #000; background: #000; color: #fff; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-important-toggle svg { width: 14px; height: 14px; }
@@ -425,3 +423,84 @@
 :root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dfoot-row .am-btn:not(.am-btn-primary):not(:disabled) { border-color: #000; }
 :root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dlink { font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 :root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-btn[data-danger]:not(:disabled) { color: #e00000; }
+/* Nothing on a floor card is cut (2026-12-15, user: "모바일에서 잘리는 부분"): long names and long times
+   ("22시간 4분 지남", "키오스크 1") wrap onto a second line instead of ending in "…". */
+.am.am-ops-shell[data-look="editorial"] .am-ops-gt-l :is(.am-ops-gt-el, .am-ops-gt-late) { overflow: visible; text-overflow: clip; white-space: normal; word-break: keep-all; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-gt-l .am-ops-gt-nm,
+.am.am-ops-shell[data-look="editorial"] .am-ops-gt-l .am-ops-gt-nmtx { overflow: visible; text-overflow: clip; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+@media (max-width: 639px) {
+  /* Phones: the stage buttons wrap onto a second row instead of running off the right edge. */
+  .am.am-ops-shell[data-look="editorial"] .am-ops-rooms .am-ops-stagebar,
+  .am.am-ops-shell[data-look="editorial"] .am-ops-rooms .am-ops-stagebar > [role="group"] { flex-wrap: wrap; overflow: visible; }
+  .am.am-ops-shell[data-look="editorial"] .am-ops-rooms-wrap > .am-ops-rooms { flex-wrap: wrap; }
+}
+@media (max-width: 639px) {
+  .am.am-ops-shell[data-look="editorial"] .am-ops-rooms .am-ops-stages { flex-wrap: wrap; overflow: visible; max-width: 100%; }
+}
+/* Narrow cells (tablets with 4+ columns, the drawer open on a small PC): the two halves stack —
+   name, stage and time on top, menus and the amount under them — so nothing is squeezed or cut. */
+@container oecell (max-width: 199px) {
+  .am.am-ops-shell[data-look="editorial"] .am-ops-gt:not([data-compact]):not([data-empty]) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .am.am-ops-shell[data-look="editorial"] .am-ops-gt:not([data-compact]):not([data-empty]) > .am-ops-gt-l { gap: 6px; padding: 12px 36px 10px 12px; border-right: 0; border-bottom: 1px solid #e2e2e2; }
+  .am.am-ops-shell[data-look="editorial"] .am-ops-gt:not([data-compact]):not([data-empty]) > .am-ops-gt-l :is(.am-ops-gt-el, .am-ops-gt-late) { margin-top: 0; }
+  .am.am-ops-shell[data-look="editorial"] .am-ops-gt:not([data-compact]):not([data-empty]) > .am-ops-gt-r { padding: 10px 12px 12px; }
+  .am.am-ops-shell[data-look="editorial"] .am-ops-gt-it > * { overflow: visible; white-space: normal; text-overflow: clip; }
+  .am.am-ops-shell[data-look="editorial"] .am-ops-gt-it em { white-space: normal; }
+  .am.am-ops-shell[data-look="editorial"] .am-ops-gt[data-empty] > .am-ops-gt-l { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
+}
+/* Rooms read bigger than stages, as in the mockup (2026-12-15, user: "시안에서는 룸 버튼을 좀 더 크게"):
+   room 40px · 14px, stage 32px · 13px, counts 13px regular (gray, light gray on the black chosen one). */
+.am.am-ops-shell[data-look="editorial"] .am-ops-rooms .am-ops-room { height: 40px; min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 600; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-rooms .am-ops-room-count { color: #999; font-size: 13px; font-weight: 400; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-rooms .am-ops-room[aria-selected="true"] .am-ops-room-count { color: #bbb; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-rooms .am-ops-stage { height: 32px; min-height: 32px; padding: 0 12px; font-size: 13px; font-weight: 600; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-rooms .am-ops-stage :is(small, i, b:not(:first-child)) { font-size: 13px; font-weight: 400; }
+
+/* 2026-12-15 side-by-side check against OpsCounterE (user: "시안이랑 같게"):
+   stage buttons carry no coloured dot, only the words and a gray count; */
+.am.am-ops-shell[data-look="editorial"] .am-ops-rooms .am-ops-stage > i { display: none; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-rooms .am-ops-stage > small { color: #999; font-size: 13px; font-weight: 400; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-rooms .am-ops-stage[aria-pressed="true"] > small { color: #bbb; }
+/* floor cells keep the mockup card (132px left side, 20px name, 15px menus): a floor plan with many
+   columns scrolls sideways instead of squeezing the cards (as decided 2026-12-13: never cut text to fit). */
+@media (min-width: 640px) {
+  .am.am-ops-shell[data-look="editorial"] [data-order-density]:not([data-order-density="compact"]) > .am-ops-ogrid,
+  .am.am-ops-shell[data-look="editorial"] .am-ops-ogrid { --og-w: 316px; }
+  .am.am-ops-shell[data-look="editorial"] [data-order-density="compact"] > .am-ops-ogrid { --og-w: 160px; }
+}
+/* empty slots (no table there) are drawn, as the mockup's empty tables are, with a dashed line */
+.am.am-ops-shell[data-look="editorial"] .am-ops-ogrid > .am-ops-ocell-empty { border: 1px dashed #d6d6d6; background: transparent; }
+/* drawer: no help line under 접수하기; 테이블 이동 under the foot buttons */
+.am.am-ops-shell[data-look="editorial"] .am-ops-acc > p,
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-acc > p { display: none; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-dfoot .am-ops-dlinks,
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dfoot .am-ops-dlinks { display: flex; gap: 16px; margin: 16px 0 0; padding: 0; border: 0; }
+/* 중요 테이블 memo being typed: its own full-width row under the name (input · n/20 · 저장) */
+.am.am-ops-shell[data-look="editorial"] .am-ops-important-memo,
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-important-memo { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-important-memo > .am-input,
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-important-memo > .am-input { flex: 1; min-width: 0; height: 40px; border-radius: 4px; font-size: 14px; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-important-count,
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-important-count { color: #999; font-size: 13px; white-space: nowrap; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-important-memo > .am-btn,
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-important-memo > .am-btn { height: 40px; }
+/* menu names on a floor card wrap instead of ending in "…" (never cut text) */
+.am.am-ops-shell[data-look="editorial"] .am-ops-gt-it > *,
+.am.am-ops-shell[data-look="editorial"] .am-ops-gt-it em { overflow: visible; white-space: normal; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; }
+/* Ticked tables: a small white card floating at the bottom centre, as wide as its content (OpsCounterE band):
+   "n곳 선택" · 전체 선택 · 청구서 인쇄 · 주문 결합 · ✕, 40px outlined buttons, 4px corners, one floating shadow. */
+.am.am-ops-shell[data-look="editorial"] .am-ops-selbar { position: sticky; bottom: 24px; z-index: 20; display: flex; align-items: center; gap: 8px; width: fit-content; max-width: calc(100% - 32px); margin: 16px auto 0; padding: 12px 12px 12px 20px; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; color: #000; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
+.am.am-ops-shell[data-look="editorial"] .am-ops-selbar > .am-ops-spacer { display: none; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-selbar-count { color: #000; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-selbar-link { margin-right: 8px; color: #777; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; background: none; border: 0; white-space: nowrap; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-selbar > .am-btn { height: 40px; min-height: 40px; padding: 0 16px; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; color: #000; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-selbar > .am-btn:hover:not(:disabled) { border-color: #000; background: #fff; color: #000; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-selbar > .am-btn:disabled { color: #bbb; background: #fff; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-selbar > .am-btn-primary:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-selbar > .am-ops-iconbtn { width: 40px; height: 40px; color: #000; background: none; }
+@media (min-width: 640px) {
+  .am.am-ops-shell[data-look="editorial"] .am-ops-selbar { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); margin: 0; zoom: var(--ops-z, 1); }
+  /* with the drawer open, centre it over the board (the 400px drawer is on the right) */
+  .am.am-ops-shell[data-look="editorial"]:has(.am-ops-sidepanel) .am-ops-selbar { left: calc(50% - 200px); }
+}
+.am.am-ops-shell[data-look="editorial"] .am-ops-selbar > :is(span, p):not(.am-ops-selbar-count):not(.am-ops-spacer) { margin: 0 8px 0 0; color: #777; font-size: 13px; font-weight: 400; white-space: nowrap; }
