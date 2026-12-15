@@ -444,7 +444,7 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
       </form>}
       {manualTarget ? <button type="button" className={btn()} disabled={pending}
         onClick={event => openManualOrder(manualTarget, event.currentTarget)}>직접 주문 받기</button> : null}
-      <button type="button" className={btn()} disabled={!canPrintSelection}
+      <button type="button" className={`${btn()} am-ops-selbar-print`} disabled={!canPrintSelection}
         title={!canPrintSelection ? "접수한 주문만 인쇄할 수 있어요." : undefined}
         onClick={() => onPrint(selectedOrders.filter(canPrintPointOrder))}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
       {moveTarget ? <button type="button" className={btn()} disabled={pending}

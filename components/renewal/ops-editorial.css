@@ -985,3 +985,27 @@
 @media (min-width: 1024px) {
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-orderbody[data-fill] .am-ops-ogrid { height: max(100%, calc(var(--og-rows) * 146px - 12px)); }
 }
+
+/* Drawer foot order of importance (2026-12-15, user: "결제하기가 제일 중요한 버튼 … 청구서 인쇄 … 주문추가는 그 다음"):
+   청구서 and 주문 추가 take their own width, 결제하기 takes all the rest; 주문 추가 has the lighter line. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row { grid-template-columns: max-content max-content minmax(0, 1fr); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row > .am-btn:not(.am-btn-primary):nth-child(2) { border-color: #e2e2e2; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dfoot-row { grid-template-columns: max-content max-content minmax(0, 1fr); }
+/* Selection band: 청구서 인쇄 keeps its printer icon (user: "아이콘+청구서인쇄가 낫겠어"). */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-selbar .am-ops-selbar-print > svg { display: inline-block; width: 16px; height: 16px; margin-right: 6px; }
+/* Ops popups: the line above the foot buttons stands 20px clear of them (it touched them). */
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-dialog-foot { padding-top: 20px; }
+/* The counter board ends at the window's bottom edge: the editorial top bar (64px) and page head (137px with its tabs)
+   are taller than the old 60px + 88px the fill height was counted from, so the last row ran below the screen. */
+@media (min-width: 1024px) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] { --ops-head: 248px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main:has(.am-ops-orderbody[data-fill]) { padding-bottom: 0; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-orderbody[data-fill] { height: max(440px, calc(100dvh / var(--ops-z, 1) - var(--ops-head))); }
+}
+@media (min-width: 1280px) { .am.am-ops-shell.am-ops-shell[data-look="editorial"] { --ops-head: 201px; } }
+/* Drawer foot: 결제하기 on its own full row right under the amount, 청구서 · 주문 추가 half and half under it. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row,
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dfoot-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row > .am-ops-dfoot-main,
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dfoot-row > .am-ops-dfoot-main { grid-column: 1 / -1; order: -1; width: 100%; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row > .am-btn:only-child { grid-column: 1 / -1; }

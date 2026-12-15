@@ -231,7 +231,7 @@ export default function OrderManagementList({ toolsSlot, orders, roomNames, menu
           <span className="am-ops-spacer" aria-hidden="true" />
           {manualTarget ? <button type="button" className={btn()} disabled={pending}
             onClick={event => openManualOrder(manualTarget, event.currentTarget)}>직접 주문 받기</button> : null}
-          <button type="button" className={btn()} disabled={!print || pending} onClick={() => onPrint(selectedOrders.filter(canPrintPointOrder))}>청구서 인쇄</button>
+          <button type="button" className={`${btn()} am-ops-selbar-print`} disabled={!print || pending} onClick={() => onPrint(selectedOrders.filter(canPrintPointOrder))}><PrinterFill aria-hidden="true" />청구서 인쇄</button>
           {moveTarget ? <button type="button" className={btn()} disabled={pending}
             onClick={event => openMoveOrder(moveTarget, event.currentTarget)}>테이블 이동</button> : null}
           {cancel || refund ? <button type="button" className={btn("danger")} data-order-table-cancel disabled={pending}
