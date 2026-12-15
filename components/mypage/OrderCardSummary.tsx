@@ -137,20 +137,25 @@ export function OrderGridTile({ pointLabel, order, records, items, now, accept, 
   const freshLabel = fresh ? `새 주문 #${fresh.orderNumber}${freshCount > 1 ? ` 외 ${freshCount - 1}` : ""}` : null;
   return <div className="am-ops-gt" data-compact={compact || undefined}>
     <span className="am-ops-gt-l">
-      <b className="am-ops-gt-nm"><AmImportantStar mark={important} /><span className="am-ops-gt-nmtx">{pointLabel}</span>
+      <b className="am-ops-gt-nm" title={pointLabel}><AmImportantStar mark={important} /><span className="am-ops-gt-nmtx">{pointLabel}</span>
         {freshLabel ? <span className="am-ops-gt-new" title={freshLabel}>NEW<span className="sr-only"> {freshLabel}</span></span> : null}</b>
       <span className="am-ops-gt-st" data-tone={stage.tone}><i aria-hidden="true" />{stage.label}</span>
       {unpaid ? <span className="am-ops-gt-st" data-tone="unpaid"><i aria-hidden="true" />미결제</span> : null}
-      {elapsed ? late
-        ? <span className="am-ops-gt-late" title={`${elapsedFull} 지났어요 (${LATE_ORDER_MINUTES}분이 넘었어요)`}>{elapsed} 늦음</span>
-        : <span className="am-ops-gt-el" title={`${elapsedFull} 지났어요`}>{elapsed} 지남</span> : null}
+      {/* Bottom line (canvas OpsCounterFit 04): NEW before the time on wide cells, the amount after it on narrow ones. */}
+      <span className="am-ops-gt-bt">
+        {freshLabel ? <span className="am-ops-gt-new2" aria-hidden="true">NEW</span> : null}
+        {elapsed ? late
+          ? <span className="am-ops-gt-late" title={`${elapsedFull} 지났어요 (${LATE_ORDER_MINUTES}분이 넘었어요)`}>{elapsed} 늦음</span>
+          : <span className="am-ops-gt-el" title={`${elapsedFull} 지났어요`}>{elapsed} 지남</span> : null}
+        {!compact && total > 0 ? <span className="am-ops-gt-lam">{formatAmount(partlyPaid ? unpaidTotal : total)}</span> : null}
+      </span>
     </span>
     {!compact ? <span className="am-ops-gt-r">
       {items.length ? <span className="am-ops-gt-it">
         {items.slice(0, TILE_ITEM_LINES).map((item, index) => <span key={index}><b>{item.quantity} ×</b>{item.name}{item.options ? <em>{item.options}</em> : null}</span>)}
         {items.length > TILE_ITEM_LINES ? <small className="am-ops-gt-more">외 {items.length - TILE_ITEM_LINES}개</small> : null}
       </span> : null}
-      <span className="am-ops-gt-ft">
+      <span className="am-ops-gt-ft" data-long={formatAmount(partlyPaid ? unpaidTotal : total).length > 9 || undefined}>
         {order.orderNumber ? <small>#{order.orderNumber}{records.length > 1 ? ` 외 ${records.length - 1}건` : ""}</small> : null}
         {total > 0 ? <span className="am-ops-gt-am" title={partlyPaid ? `전체 ${formatAmount(total)} 중 결제 남은 금액` : undefined}>{partlyPaid ? <small>남은</small> : null}{formatAmount(partlyPaid ? unpaidTotal : total)}</span> : null}
       </span>
