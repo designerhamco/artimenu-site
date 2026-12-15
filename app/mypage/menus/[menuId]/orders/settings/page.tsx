@@ -23,6 +23,7 @@ import PostpayTerminalSettings from "@/components/mypage/PostpayTerminalSettings
 import OrderPrepaySettings from "@/components/mypage/OrderPrepaySettings";
 import { loadOrderPrepayProvider } from "@/lib/server/order-prepay-provider-service";
 import { prepayStage } from "@/lib/order-prepay-provider";
+import { isPrepayReadyForSite } from "@/lib/server/order-prepay-checkout-service";
 import { disconnectPrepayAction, savePrepayKeysAction, startPrepayTestAction } from "./prepay-actions";
 
 export const metadata: Metadata = { title: "주문 설정 | 아티메뉴", robots: { index: false, follow: false } };
@@ -44,6 +45,7 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
   const prepay = site.isOwner ? await loadOrderPrepayProvider(menuId).catch(() => ({ available: false as const, reason: "load-failed" as const })) : null;
   const prepayMeta = !prepay ? undefined : !prepay.available ? (prepay.reason === "not-ready" ? "준비 중" : undefined)
     : { none: "연결 전", test: "테스트 중", live: "사용 중" }[prepayStage(prepay)];
+  const prepayReady = data ? await isPrepayReadyForSite(menuId) : false;
   const testResult = Array.isArray(query?.test) ? query.test[0] : query?.test;
   const sentLog = alimtalk?.connected ? await loadTodayAlimtalkLog(menuId) : null;
   const [channel, wallet] = site.isOwner
@@ -63,7 +65,7 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
         online={prepay ? <OrderPrepaySettings key={`prepay-${menuId}`} menuId={menuId} initial={prepay} testResult={tab === "online" ? testResult : undefined}
           actions={{ save: savePrepayKeysAction.bind(null, menuId), disconnect: disconnectPrepayAction.bind(null, menuId), startTest: startPrepayTestAction.bind(null, menuId) }} /> : undefined}
         onlineMeta={prepayMeta} postpay={<PostpayTerminalSettings />} callLinks={callSettingsLinks(site)} payment={<>
-      {data ? <OrderSettingsForm menuId={menuId} section="orders" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} receivingReady={site.receivingReady?.orders} /> : <AmNotice tone="info">주문 사용 설정은 사장님이 변경할 수 있어요. {canManageDevices ? "기기 연결은 ‘테이블·키오스크 관리’에서 관리하세요." : "이 브라우저의 주문 알림음은 ‘알림 · 소리’에서 설정할 수 있어요."}</AmNotice>}
+      {data ? <OrderSettingsForm menuId={menuId} section="orders" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} receivingReady={site.receivingReady?.orders} prepayReady={prepayReady} /> : <AmNotice tone="info">주문 사용 설정은 사장님이 변경할 수 있어요. {canManageDevices ? "기기 연결은 ‘테이블·키오스크 관리’에서 관리하세요." : "이 브라우저의 주문 알림음은 ‘알림 · 소리’에서 설정할 수 있어요."}</AmNotice>}
       </>} notifications={alertKinds.length ? <OperationalSoundSettings menuSiteId={menuId} kinds={alertKinds} acceptReminder={data ? { autoAccept: data.settings.autoAccept !== false, minutes: Number(data.settings.acceptReminderMinutes ?? 0), href: `/mypage/menus/${menuId}/orders/settings` } : undefined} /> : null} print={<ReceiptPrintSettings menuSiteName={site.name} kitchenPath={`/mypage/menus/${menuId}/kitchen`} />} ready={<div className="am-ops-page am-ops-readygrid">
         <AlimtalkBalanceNotice status={alimtalk} menuId={menuId} canCharge={site.isOwner} onSettings />
         <OrderReadyNotificationSettings key={menuId} initial={channel} action={site.isOwner ? updateMerchantAlimtalkChannel.bind(null, menuId) : undefined} empty={Boolean(alimtalk?.connected && alimtalk.balance?.insufficient)} aside={sentLog ? <OrderAlimtalkSentLog log={sentLog} /> : null} />

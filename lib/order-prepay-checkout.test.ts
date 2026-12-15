@@ -149,3 +149,15 @@ test("켜는 조건: ORDER_PREPAY_ENABLED · 손님 휴대폰만 · 선결제 �
   const webhook = readFileSync(new URL("./server/order-prepay-webhook-service.ts", import.meta.url), "utf8");
   assert.match(webhook, /reconcilePrepayAttempt/);
 });
+
+test("메뉴판 주소의 결제 결과는 값을 다시 검사해서 읽는다", async () => {
+  const { readPrepayReturn } = await import("./order-prepay-checkout");
+  const read = (query: Record<string, string>) => readPrepayReturn(key => query[key]);
+  assert.deepEqual(read({ prepay: "paid", order: "23", amount: "18500", method: "토스페이" }), { outcome: "paid", orderNumber: 23, amount: 18500, method: "토스페이" });
+  assert.equal(read({ prepay: "paid", order: "x", amount: "18500" }), null);
+  assert.deepEqual(read({ prepay: "failed", code: "PAY_PROCESS_CANCELED", message: "취소" }), { outcome: "failed", code: "PAY_PROCESS_CANCELED", message: "취소" });
+  assert.equal((read({ prepay: "failed", code: "<script>" }) as { code: string }).code, "FAILED");
+  assert.deepEqual(read({ prepay: "cancelled", code: "ITEM_UNAVAILABLE", amount: "18500" }), { outcome: "cancelled", code: "ITEM_UNAVAILABLE", amount: 18500 });
+  assert.deepEqual(read({ prepay: "pending" }), { outcome: "pending" });
+  assert.equal(read({}), null);
+});
