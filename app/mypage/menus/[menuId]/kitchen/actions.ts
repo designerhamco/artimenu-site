@@ -14,6 +14,14 @@ export async function mutateKitchenOrderAction(input: KitchenMutation): Promise<
         await updateKitchenOrder({ menuSiteId: input.menuSiteId, orderIds: input.orderIds, action: "check", itemId, checked: true });
       }
     }
+    // 한꺼번에 조리 완료 with open flags (2026-12-15): only menus of the picked orders, each through the same checked path.
+    if (input.action === "finish" && Array.isArray(input.completeItems)) {
+      const picked = new Set(input.orderIds);
+      for (const item of input.completeItems.slice(0, 300)) {
+        if (!item || typeof item.orderId !== "string" || typeof item.itemId !== "string" || !picked.has(item.orderId)) continue;
+        await updateKitchenOrder({ menuSiteId: input.menuSiteId, orderIds: [item.orderId], action: "check", itemId: item.itemId, checked: true });
+      }
+    }
     await updateKitchenOrder({ menuSiteId: input.menuSiteId, orderIds: input.orderIds, action: input.action,
       ...(input.action === "check" ? { itemId: input.itemId, checked: input.checked } : {}) });
     revalidatePath(`/mypage/menus/${input.menuSiteId}/kitchen`);
