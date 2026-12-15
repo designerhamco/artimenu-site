@@ -5,13 +5,13 @@ import "server-only";
  * 2. confirmPrepayCheckout: 결제창에서 돌아오면 금액을 대조하고 토스 승인 → 주문 쓰기(finalize_prepay_order).
  *    결제는 됐는데 주문을 쓸 수 없으면 바로 전액 취소한다.
  * 3. failPrepayCheckout: 창을 닫았거나 결제가 거절되면 시도를 닫는다 (돈은 나가지 않았다).
- * 켜는 스위치: ORDER_PREPAY_ENABLED=true + 매장의 verified 키 + 주문 받는 방식의 선결제. 운영(Production)에서는 실제 키만 쓴다.
+ * 켜는 스위치: ORDER_PREPAY_ENABLED=true + 시범 매장 명단(ORDER_PREPAY_ALLOWED_SITE_IDS) + 매장의 verified 키 + 주문 받는 방식의 선결제. 운영(Production)에서는 실제 키만 쓴다.
  */
 import { getDiningTemplateFeatures } from "@/lib/dining-product-tiers";
 import { getAllowedCheckoutModes, readMenuOrderSettings } from "@/lib/menu-order-settings";
 import { normalizeOrderPhone } from "@/lib/order-session-policy";
 import { checkPrepayResult, shouldAutoCancel } from "@/lib/order-prepay-verification";
-import { prepayMethodLabel, prepayOrderFailure, prepayOrderName, prepayWindowFailure, type PrepayOutcome } from "@/lib/order-prepay-checkout";
+import { isPrepaySiteAllowed, prepayMethodLabel, prepayOrderFailure, prepayOrderName, prepayWindowFailure, type PrepayOutcome } from "@/lib/order-prepay-checkout";
 import { createTossClient, createTossOrderId, TossApiError, type TossPayment } from "@/lib/order-pg-toss";
 import type { PostpayOrderInput } from "@/lib/postpay-order-payload";
 import { isPostpayOrderRuntimeEnabledForSite } from "@/lib/postpay-order-runtime";
@@ -36,6 +36,7 @@ export type PreparedPrepay = { clientKey: string; orderId: string; amount: numbe
 export function isPrepayRuntimeEnabled(value = process.env.ORDER_PREPAY_ENABLED) {
   return value === "true";
 }
+
 /** 테스트 키는 Preview · 로컬에서만 (매장 사장님의 테스트 결제는 설정 화면이 따로 한다). */
 function testKeysAllowed() {
   return process.env.VERCEL_ENV !== "production";
@@ -54,7 +55,7 @@ async function loadActiveProvider(supabase: Admin, menuSiteId: string): Promise<
 
 /** 손님 메뉴판이 '지금 결제'를 열어도 되는지: 스위치가 켜졌고 결제에 쓸 키가 확인됐다. 읽기 실패는 닫힘. */
 export async function isPrepayReadyForSite(menuSiteId: string): Promise<boolean> {
-  if (!isPrepayRuntimeEnabled()) return false;
+  if (!isPrepayRuntimeEnabled() || !isPrepaySiteAllowed(menuSiteId)) return false;
   try { return Boolean(await loadActiveProvider(createAdminClient(), menuSiteId)); } catch { return false; }
 }
 
@@ -76,7 +77,7 @@ async function orderNameFor(supabase: Admin, input: PostpayOrderInput) {
 }
 
 export async function preparePrepayCheckout({ input, tableSession }: { input: PostpayOrderInput; tableSession: ResolvedTableVisitSession }): Promise<PreparedPrepay> {
-  if (!isPrepayRuntimeEnabled() || tableSession.orderAllowed === false || input.menuSiteId !== tableSession.menuSiteId
+  if (!isPrepayRuntimeEnabled() || !isPrepaySiteAllowed(input.menuSiteId) || tableSession.orderAllowed === false || input.menuSiteId !== tableSession.menuSiteId
     || (tableSession.channel ?? "customer") !== "customer" || !isPostpayOrderRuntimeEnabledForSite(input.menuSiteId)) {
     throw new PrepayCheckoutError();
   }

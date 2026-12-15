@@ -41,7 +41,9 @@
 
 테스트 키 전 과정 확인 (2026-12-15, Preview, 매장 261203test, 사용자가 키 입력 · 결제): 키 확인 → 1,000원 시험 결제 통과 → 주문 받는 방식 '선결제 / 후결제' → QR Table 1에서 9,000원 '지금 결제'(카카오페이, 테스트) → 주문 #42 `paid · pg` · 카운터 '결제 완료 · 온라인' → 접수하기 → 환불 후 취소 → 토스 전액 취소 성공, 주문 `cancelled · refunded`. 이때 결제 시도를 `cancelled`로 바꾸는 갱신이 DB 규칙에 막혀(조용히 실패) 그 갱신을 뺐다. Preview에서 하려면 Vercel Preview에 `POSTPAY_ORDER_ENABLED` · `ORDER_DASHBOARD_ENABLED` · `TABLE_MANAGEMENT_ENABLED` · `CALL_ENABLED` · `ORDER_PREPAY_ENABLED`(모두 true)와 Supabase Auth Redirect URL `https://artimenu-site-*-designerhamcos-projects.vercel.app/**`가 필요하다(둘 다 2026-12-15 추가). 미리보기는 운영 DB를 같이 쓴다.
 
-남은 것: 실제 키 파일럿(운영 `ORDER_PREPAY_ENABLED`, 웹훅 등록).
+시범 매장 명단 (2026-12-15): `ORDER_PREPAY_ALLOWED_SITE_IDS`(쉼표로 메뉴판 ID, `*` = 모든 매장). 운영(Production)은 명단에 있는 매장만 선결제가 열리고, 명단이 비면 `ORDER_PREPAY_ENABLED=true`여도 아무 매장도 열리지 않는다. Preview · 로컬은 명단이 비면 모든 매장이 열린다(테스트 키 시험). 손님 메뉴판의 '지금 결제', 설정 화면의 선결제 선택, 결제 준비 API가 이 명단을 따른다. 이미 시작된 결제의 승인 · 웹훅 · 정리 크론 · 환불은 명단과 상관없이 마무리한다.
+
+남은 것: 실제 키 파일럿(운영 `ORDER_PREPAY_ENABLED` + `ORDER_PREPAY_ALLOWED_SITE_IDS`에 시범 매장 ID, 웹훅 등록).
 
 접수 전 온라인 결제 주문 (2026-12-15, 사용자 "고쳐 줘"): 접수 전 주문의 '주문 취소' 자리(서랍 · 리스트 · 휴대폰 카드)가 결제한 주문이면 '환불 후 취소'로 바뀌어, 접수하지 않고 바로 토스 전액 환불로 거절한다(받지 않을 주문이 주방 · 자동 인쇄로 넘어가지 않게).
 

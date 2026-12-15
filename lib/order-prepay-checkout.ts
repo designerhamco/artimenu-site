@@ -73,3 +73,18 @@ export function readPrepayReturn(get: (key: string) => string | undefined): Prep
   if (outcome === "pending") return { outcome };
   return null;
 }
+
+/**
+ * 시범 매장 명단 `ORDER_PREPAY_ALLOWED_SITE_IDS` (쉼표로 메뉴판 ID, `*` = 모든 매장).
+ * 운영(Production)은 명단에 있는 매장만 연다: 명단이 비면 아무 매장도 열지 않는다.
+ * Preview · 로컬은 명단이 비면 모든 매장을 연다(테스트 키 시험용).
+ */
+export function isPrepaySiteAllowed(
+  menuSiteId: string,
+  list = process.env.ORDER_PREPAY_ALLOWED_SITE_IDS,
+  vercelEnv = process.env.VERCEL_ENV,
+) {
+  const ids = (list ?? "").split(",").map(id => id.trim()).filter(Boolean);
+  if (ids.length === 0) return vercelEnv !== "production";
+  return ids.includes("*") || ids.includes(menuSiteId);
+}
