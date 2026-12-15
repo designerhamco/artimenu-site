@@ -29,14 +29,14 @@ export async function mutateCallAction(
     revalidatePath("/mypage/operations/calls");
     return {
       status: "success",
-      message: nextStatus === "completed" ? "호출을 완료했습니다." : "호출을 확인했습니다.",
+      message: nextStatus === "completed" ? "호출을 완료했어요." : "호출을 확인했어요.",
       callId,
     };
   } catch (error) {
     if (error instanceof CallManagementError || error instanceof MenuSiteAccessError) {
       return { status: "error", message: error.message, callId };
     }
-    return { status: "error", message: "호출 상태를 변경하지 못했습니다. 새로고침 후 다시 시도해 주세요.", callId };
+    return { status: "error", message: "호출 상태를 변경하지 못했어요. 새로고침 후 다시 시도해 주세요.", callId };
   }
 }
 
@@ -52,7 +52,7 @@ export async function saveCallItemsAction(
     revalidatePath(`/mypage/menus/${menuSiteId}/order-settings`);
     revalidatePath(`/mypage/menus/${menuSiteId}/calls/settings`);
     revalidatePath("/menu", "layout");
-    return { status: "success", message: "호출 항목을 저장했습니다." };
+    return { status: "success", message: "호출 항목을 저장했어요." };
   } catch (error) {
     if (error instanceof SyntaxError) {
       return { status: "error", message: "호출 항목을 다시 확인해 주세요." };
@@ -60,6 +60,6 @@ export async function saveCallItemsAction(
     if (error instanceof CallItemServiceError || error instanceof MenuSiteAccessError) {
       return { status: "error", message: error.message };
     }
-    return { status: "error", message: "호출 항목을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요." };
+    return { status: "error", message: "호출 항목을 저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
   }
 }

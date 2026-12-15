@@ -1,3 +1,5 @@
+import { isPrepayReadyForSite } from "@/lib/server/order-prepay-checkout-service";
+import { readPrepayReturn } from "@/lib/order-prepay-checkout";
 import { usesCustomerMenuPresentation } from "@/lib/menu-customer-presentation";
 import { getAllowedCheckoutModes } from "@/lib/menu-order-settings";
 import { accessAllowsTierFeature } from "@/lib/service-tiers";
@@ -177,8 +179,12 @@ export default async function PublicMenuPage({ params, searchParams }: PageProps
   if (orderCallConfig) {
     const preferences = readMenuOrderSettings(data.menuSite.settings);
     const allowed = getAllowedCheckoutModes(preferences, orderCallConfig.channel ?? "customer");
-    orderCallConfig.checkoutModes = [...(allowed.postpay ? ["postpay" as const] : []), ...(allowed.prepayVisible ? ["prepay" as const] : [])];
-    orderCallConfig.orderEnabled = orderCallConfig.orderEnabled && (allowed.postpay || allowed.prepayVisible);
+    // 선결제는 손님 휴대폰(QR)에서, 스위치가 켜지고 확인된 토스 키가 있을 때만 연다 (2026-12-14, 시안 CustPrepay).
+    const prepayReady = allowed.prepayVisible && (orderCallConfig.channel ?? "customer") === "customer" && await isPrepayReadyForSite(data.menuSite.id);
+    orderCallConfig.checkoutModes = [...(allowed.postpay ? ["postpay" as const] : []), ...(prepayReady ? ["prepay" as const] : [])];
+    orderCallConfig.prepayReady = prepayReady;
+    orderCallConfig.prepayResult = readPrepayReturn(key => getSearchParamValue((query as Record<string, string | string[] | undefined>)[key]));
+    orderCallConfig.orderEnabled = orderCallConfig.orderEnabled && (allowed.postpay || prepayReady);
     orderCallConfig.orderingOpen = orderCallConfig.orderEnabled;
     orderCallConfig.customerPhone = orderCallConfig.channel === "terminal" ? preferences.terminalPhone : preferences.customerPhone;
   }

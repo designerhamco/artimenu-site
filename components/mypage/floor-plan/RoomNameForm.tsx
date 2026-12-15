@@ -15,7 +15,7 @@ export default function RoomNameForm({room,rooms,pending,saving,focusRoomId,onSa
  const value=drafts[room.id]??{name:room.name,emoji:room.emoji??""},unlocked=alwaysEditing||Boolean(editing[room.id]);
  const changed=value.name.trim()!==room.name||value.emoji!==(room.emoji??"");
  const duplicate=rooms.some(other=>other.id!==room.id&&other.name.toLocaleLowerCase("ko-KR")===value.name.trim().toLocaleLowerCase("ko-KR"));
- const error=duplicate?"같은 이름의 룸이 있습니다. 다른 이름을 입력해 주세요.":failures[room.id];
+ const error=duplicate?"같은 이름의 룸이 있어요. 다른 이름을 입력해 주세요.":failures[room.id];
  const dirty=rooms.some(item=>drafts[item.id]&&(drafts[item.id].name.trim()!==item.name||drafts[item.id].emoji!==(item.emoji??"")));
  useUnsavedChanges({dirty,pending,discard:()=>{setDrafts({});setFailures({});setEditing({});}});
  useEffect(()=>{if(room.id===focusRoomId)editButton.current?.focus();},[room.id,focusRoomId]);
@@ -25,7 +25,7 @@ export default function RoomNameForm({room,rooms,pending,saving,focusRoomId,onSa
  return <form data-unsaved-commit className="am-ops-roomname" aria-busy={saving} onSubmit={async event=>{
   event.preventDefault();if(pending||!unlocked||duplicate)return;if(!changed){finish();return;}
   try{const result=await onSave(room.id,value.name,value.emoji);if(result.status==="error"){setFailures(current=>({...current,[room.id]:result.message}));input.current?.focus();return;}finish();}
-  catch{setFailures(current=>({...current,[room.id]:"룸 이름을 저장하지 못했습니다. 다시 시도해 주세요."}));}
+  catch{setFailures(current=>({...current,[room.id]:"룸 이름을 저장하지 못했어요. 다시 시도해 주세요."}));}
  }}>
   <label className="am-label" htmlFor={id}>룸 이름</label>
   <div className="am-ops-roomname-row">

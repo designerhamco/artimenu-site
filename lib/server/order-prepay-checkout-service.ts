@@ -52,6 +52,12 @@ async function loadActiveProvider(supabase: Admin, menuSiteId: string): Promise<
   return rows.find(row => row.environment === "live") ?? (testKeysAllowed() ? rows.find(row => row.environment === "test") ?? null : null);
 }
 
+/** 손님 메뉴판이 '지금 결제'를 열어도 되는지: 스위치가 켜졌고 결제에 쓸 키가 확인됐다. 읽기 실패는 닫힘. */
+export async function isPrepayReadyForSite(menuSiteId: string): Promise<boolean> {
+  if (!isPrepayRuntimeEnabled()) return false;
+  try { return Boolean(await loadActiveProvider(createAdminClient(), menuSiteId)); } catch { return false; }
+}
+
 function tossFor(menuSiteId: string, row: Pick<ProviderRow, "secret_ciphertext">): Toss {
   return createTossClient({ secretKey: openOrderPgSecret(row.secret_ciphertext, { menuSiteId, kind: "secret" }) });
 }
@@ -221,21 +227,125 @@ export async function failPrepayCheckout(input: { menuSiteId: string; orderId: s
   return { outcome: "failed", code: failure.code, message: failure.text };
 }
 
-/** 웹훅: 몸통은 믿지 않고 토스에 다시 물어 본 결과로만 움직인다. */
-export async function reconcilePrepayAttempt(menuSiteId: string, providerOrderId: string, deps: { toss?: Toss } = {}): Promise<string> {
+/**
+ * 웹훅 · 정리 작업: 몸통은 믿지 않고 토스에 다시 물어 본 결과로만 움직인다.
+ * closeStale(정리 작업, 결제 시도 30분이 지난 뒤): 토스에 결제가 없거나 아직 승인 전이면 시도를 expired로 닫는다.
+ * 토스 결제창 인증은 승인하지 않으면 토스 쪽에서도 저절로 사라져 돈은 나가지 않는다.
+ */
+export async function reconcilePrepayAttempt(menuSiteId: string, providerOrderId: string, deps: { toss?: Toss; closeStale?: boolean } = {}): Promise<string> {
   const supabase = createAdminClient();
   const attempt = await loadAttempt(supabase, menuSiteId, providerOrderId);
   if (!attempt) return "unknown_order";
   if (attempt.status !== "ready") return `already_${attempt.status}`;
   const toss = deps.toss ?? await providerToss(supabase, attempt);
   if (!toss) return "no_provider";
+  const close = async (code: string) => {
+    await supabase.from("menu_order_payment_attempts").update({ status: "expired", failure_code: code, updated_at: new Date().toISOString() })
+      .eq("id", attempt.id).eq("status", "ready");
+    return "expired";
+  };
   let payment: TossPayment;
-  try { payment = await toss.getByOrderId(providerOrderId); } catch { return "lookup_failed"; }
+  try { payment = await toss.getByOrderId(providerOrderId); }
+  catch (error) {
+    if (deps.closeStale && error instanceof TossApiError && error.status === 404) return close("NOT_OPENED");
+    return "lookup_failed";
+  }
   if (payment.status === "DONE") return (await completePayment(supabase, toss, attempt, payment)).outcome;
   if (payment.status === "ABORTED" || payment.status === "EXPIRED") {
     await supabase.from("menu_order_payment_attempts").update({ status: payment.status === "EXPIRED" ? "expired" : "failed", failure_code: payment.status, updated_at: new Date().toISOString() })
       .eq("id", attempt.id).eq("status", "ready");
     return payment.status.toLowerCase();
   }
+  if (deps.closeStale && (payment.status === "READY" || payment.status === "IN_PROGRESS")) return close(payment.status);
   return `ignored_${payment.status.toLowerCase()}`;
+}
+
+/** 정리 작업(cron): 30분이 지나도 열려 있는 결제 시도를 토스에 확인하고 닫는다. 결제된 것은 주문으로 마무리한다. */
+export async function closeStalePrepayAttempts(deps: { toss?: Toss; now?: Date; limit?: number } = {}): Promise<Record<string, number>> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase.from("menu_order_payment_attempts").select("menu_site_id, provider_order_id")
+    .eq("status", "ready").lt("expires_at", (deps.now ?? new Date()).toISOString()).order("expires_at", { ascending: true }).limit(deps.limit ?? 100);
+  if (error) throw new Error(error.message);
+  const counts: Record<string, number> = {};
+  for (const row of (data ?? []) as Array<{ menu_site_id: string; provider_order_id: string }>) {
+    let result: string;
+    try { result = await reconcilePrepayAttempt(row.menu_site_id, row.provider_order_id, { toss: deps.toss, closeStale: true }); }
+    catch { result = "error"; }
+    counts[result] = (counts[result] ?? 0) + 1;
+  }
+  return counts;
+}
+
+export type PrepayRefundResult =
+  | { ok: true; amount: number }
+  | { ok: false; code: "NOT_REFUNDABLE" | "PROVIDER" | "REJECTED" | "PENDING"; message: string };
+
+type RefundOrderRow = { id: string; status: string; payment_status: string; payment_attempt_id: string | null };
+type RefundAttemptRow = { id: string; menu_site_id: string; provider_config_id: string; provider_payment_key: string | null; amount: number; status: string };
+
+/**
+ * 매장의 '환불 후 취소' (온라인 결제 주문, 조리 전만): 토스에 전액 취소를 요청하고, 성공하면 주문을 취소 · 환불로 바꾼다.
+ * 토스가 거절하면 주문은 그대로 둔다. 응답이 없으면 취소 기록을 needs_review로 남기고, 다시 누르면 토스에 결제 상태를 물어 마무리한다.
+ * 권한 확인은 부르는 쪽(refundPaidOrder)이 한다.
+ */
+export async function refundPrepayOrder(
+  input: { menuSiteId: string; orderId: string; reason: string; actorUserId: string | null },
+  deps: { toss?: Toss } = {},
+): Promise<PrepayRefundResult> {
+  const supabase = createAdminClient();
+  const { data: order } = await supabase.from("menu_customer_orders").select("id, status, payment_status, payment_attempt_id")
+    .eq("menu_site_id", input.menuSiteId).eq("id", input.orderId).maybeSingle();
+  const row = order as RefundOrderRow | null;
+  if (!row || row.payment_status !== "paid" || !row.payment_attempt_id || (row.status !== "received" && row.status !== "accepted")) {
+    return { ok: false, code: "NOT_REFUNDABLE", message: "조리 전인 온라인 결제 주문만 바로 환불할 수 있어요." };
+  }
+  const { data: attemptData } = await supabase.from("menu_order_payment_attempts").select("id, menu_site_id, provider_config_id, provider_payment_key, amount, status")
+    .eq("menu_site_id", input.menuSiteId).eq("id", row.payment_attempt_id).maybeSingle();
+  const attempt = attemptData as RefundAttemptRow | null;
+  if (!attempt?.provider_payment_key || attempt.status !== "paid") return { ok: false, code: "NOT_REFUNDABLE", message: "결제 정보를 찾지 못했어요. 고객지원에 문의해 주세요." };
+  const toss = deps.toss ?? await providerToss(supabase, { ...attempt, provider_order_id: "", order_id: row.id });
+  if (!toss) return { ok: false, code: "PROVIDER", message: "결제 키를 불러오지 못해 환불하지 못했어요. 선결제 설정을 확인해 주세요." };
+  const paymentKey = attempt.provider_payment_key;
+
+  const finish = async (cancellationId: string, cancelId: string | null): Promise<PrepayRefundResult> => {
+    const now = new Date().toISOString();
+    await supabase.from("menu_order_payment_cancellations").update({ status: "succeeded", settled_at: now, provider_cancel_id: cancelId }).eq("id", cancellationId);
+    await supabase.from("menu_order_payment_attempts").update({ status: "cancelled", updated_at: now }).eq("id", attempt.id).eq("status", "paid");
+    // 돈은 이미 돌아갔으니 그사이 조리가 시작됐어도 취소 · 환불로 맞춘다.
+    await supabase.from("menu_customer_orders").update({
+      status: "cancelled", payment_status: "refunded", status_updated_by: input.actorUserId, cancelled_at: now, cancellation_reason: input.reason,
+    }).eq("menu_site_id", input.menuSiteId).eq("id", row.id).eq("payment_status", "paid");
+    return { ok: true, amount: attempt.amount };
+  };
+
+  // 전에 응답 없이 끝난 취소가 있으면 토스에 결제 상태를 물어 마무리한다.
+  const { data: open } = await supabase.from("menu_order_payment_cancellations").select("id")
+    .eq("attempt_id", attempt.id).in("status", ["requested", "needs_review"]);
+  for (const previous of (open ?? []) as Array<{ id: string }>) {
+    let payment: TossPayment;
+    try { payment = await toss.get(paymentKey); }
+    catch { return { ok: false, code: "PENDING", message: "토스 응답이 늦어요. 잠시 뒤 다시 눌러 주세요." }; }
+    if (payment.status === "CANCELED") return finish(previous.id, payment.cancels?.at(-1)?.transactionKey ?? null);
+    await supabase.from("menu_order_payment_cancellations").update({ status: "failed", settled_at: new Date().toISOString() }).eq("id", previous.id);
+  }
+
+  const idempotencyKey = `prepay-refund-${attempt.id}-${crypto.randomUUID()}`;
+  const { data: cancellation, error: insertError } = await supabase.from("menu_order_payment_cancellations").insert({
+    menu_site_id: input.menuSiteId, attempt_id: attempt.id, amount: attempt.amount, reason: input.reason.slice(0, 200),
+    idempotency_key: idempotencyKey, requested_by: input.actorUserId,
+  }).select("id").maybeSingle();
+  if (insertError || !cancellation) return { ok: false, code: "PENDING", message: "환불을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요." };
+  try {
+    const result = await toss.cancel(paymentKey, { cancelReason: input.reason.slice(0, 200) }, idempotencyKey);
+    return finish(cancellation.id, result.cancels?.at(-1)?.transactionKey ?? null);
+  } catch (error) {
+    if (error instanceof TossApiError && error.code === "ALREADY_CANCELED_PAYMENT") return finish(cancellation.id, null);
+    if (error instanceof TossApiError && error.status < 500) {
+      await supabase.from("menu_order_payment_cancellations").update({ status: "failed", settled_at: new Date().toISOString() }).eq("id", cancellation.id);
+      return { ok: false, code: "REJECTED", message: `토스가 환불을 거절했어요: ${error.message}`.slice(0, 200) };
+    }
+    console.error("prepay refund pending", { attemptId: attempt.id, code: error instanceof TossApiError ? error.code : "NETWORK" });
+    await supabase.from("menu_order_payment_cancellations").update({ status: "needs_review" }).eq("id", cancellation.id);
+    return { ok: false, code: "PENDING", message: "토스 응답이 늦어요. 잠시 뒤 '환불 후 취소'를 다시 눌러 확인해 주세요." };
+  }
 }

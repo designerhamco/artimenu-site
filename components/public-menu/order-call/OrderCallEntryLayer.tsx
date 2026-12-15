@@ -195,6 +195,9 @@ export default function OrderCallEntryLayer({
           tableLabel={config.tableLabel}
           checkoutMode={config.checkoutMode ?? "postpay"}
           checkoutModes={config.checkoutModes}
+          prepayReady={config.prepayReady}
+          prepayResult={config.prepayResult}
+          onOpen={() => setCartOpen(true)}
           previewOnly={config.previewOnly ?? false}
           selectedMenuItemId={selectedMenuItemId}
           onCountChange={setCartCount}

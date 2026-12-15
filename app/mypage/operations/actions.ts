@@ -23,10 +23,10 @@ export async function updateOperationPublication(input: { menuId: string; publis
     revalidatePath("/mypage/operations");
     // A Display menu takes no orders or calls, so its message says nothing about them.
     if (result.templateKey === "display_menu_a") return { status: "success", message: input.published ? "메뉴판을 공개했어요." : "비공개로 바꿨어요. 이제 손님 화면에 보이지 않아요." };
-    return { status: "success", message: input.published ? "메뉴판을 공개했습니다. 주문·호출은 직접 켜 주세요." : "비공개로 변경하고 주문·호출을 OFF로 저장했습니다. 기존 내역은 유지됩니다." };
+    return { status: "success", message: input.published ? "메뉴판을 공개했어요. 주문·호출은 직접 켜 주세요." : "비공개로 변경하고 주문·호출을 OFF로 저장했어요. 기존 내역은 유지돼요." };
   } catch (error) {
     revalidatePath("/mypage/operations");
-    return { status: "error", message: error instanceof Error ? error.message : "공개 설정을 저장하지 못했습니다." };
+    return { status: "error", message: error instanceof Error ? error.message : "공개 설정을 저장하지 못했어요." };
   }
 }
 
@@ -53,12 +53,12 @@ export async function updateOperationFeature(input: {
     revalidatePath("/mypage/operations");
     return {
       status: "success",
-      message: `전체 ${input.feature === "orders" ? "주문" : "호출"} 사용 설정을 ${input.enabled ? "ON" : "OFF"}으로 저장했습니다.`,
+      message: `전체 ${input.feature === "orders" ? "주문" : "호출"} 사용 설정을 ${input.enabled ? "ON" : "OFF"}으로 저장했어요.`,
     };
   } catch (error) {
     // Refresh stale flags and table readiness on failure as well; the client never
     // displays an unconfirmed change as successfully saved.
     revalidatePath("/mypage/operations");
-    return { status: "error", message: error instanceof Error ? error.message : "사용 설정을 저장하지 못했습니다. 다시 시도해 주세요." };
+    return { status: "error", message: error instanceof Error ? error.message : "사용 설정을 저장하지 못했어요. 다시 시도해 주세요." };
   }
 }

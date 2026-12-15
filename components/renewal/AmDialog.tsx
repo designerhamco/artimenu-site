@@ -38,7 +38,9 @@ export default function AmDialog({ open, onOpenChange, title, subtitle, onBack, 
     <DialogPrimitive.Root open={open} onOpenChange={next => { if (!busy || next) onOpenChange(next); }}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="am am-dialog-overlay" data-surface={surface} />
-        <DialogPrimitive.Content className="am am-dialog" data-size={size} data-surface={surface} aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
+        <DialogPrimitive.Content className="am am-dialog" data-size={size} data-surface={surface} aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}
+          // Focus the panel itself on open, not the X: a mouse or touch open no longer draws the keyboard ring on X (2026-12-14); Tab still reaches X first.
+          onOpenAutoFocus={event => { event.preventDefault(); (event.currentTarget as HTMLElement).focus({ preventScroll: true }); }}>
           <div className="am-dialog-head">
             {onBack ? <button type="button" className="am-dialog-icon" data-edge="start" aria-label="뒤로" disabled={busy} onClick={onBack}><ChevronLeft aria-hidden="true" /></button> : null}
             <div className="am-dialog-heading">

@@ -70,7 +70,7 @@ export default async function CallDashboardPage({
     <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="calls"
       tabs={<OperationFeatureNavigation menuId={menuId} feature="calls" settings={false} orderHistory={history} historyAvailable={selectedSite.operationAccess.calls} canConfigure
         count={data.calls.filter(call => call.status === "pending" || call.status === "acknowledged").length} />}>
-      <OperationsViewLayout title="호출" selectable={false} help={<InfoTooltip label="호출 안내"><p>최근 100건을 최신 호출부터 표시하며 15초마다 갱신합니다. 위에는 처리할 호출이, 아래에는 호출 내역이 보이며 룸을 고르면 그 룸의 호출만 보여요.</p></InfoTooltip>}>
+      <OperationsViewLayout title="호출" selectable={false} help={<InfoTooltip label="호출 안내"><p>최근 100건을 최신 호출부터 표시하며 15초마다 갱신해요. 위에는 처리할 호출이, 아래에는 호출 내역이 보이며 룸을 고르면 그 룸의 호출만 보여요.</p></InfoTooltip>}>
         <CallDashboard askNotifications={selectedSite.canConfigure} floorPlan={floorPlan} menuSiteId={data.menuSite.id} calls={data.calls} view={history ? "history" : "now"} />
       </OperationsViewLayout>
     </StoreOperationsShell>

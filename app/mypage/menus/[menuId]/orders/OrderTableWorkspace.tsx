@@ -294,11 +294,11 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
                   <OrderGridTile pointLabel={label} important={current.find(order => order.important)?.important} order={representative}
                     records={pointRecords} now={now} accept={ordersById.get(representative.id)?.acceptStage} compact={density === "compact"}
                     fresh={freshByTable.get(point.id)?.[0]} freshCount={freshByTable.get(point.id)?.length}
-                    items={current.flatMap(order => order.items).map(item => `${item.name} ${item.quantity}`).join(" · ")} />
+                    items={current.flatMap(order => order.items).map(item => ({ name: item.name, quantity: item.quantity, options: item.options.map(option => option.valueName).join(" · ") || undefined }))} />
                 ) : (
-                  <div className="am-ops-gt">
-                    <span className="am-ops-gt-hd"><b>{label}</b></span>
-                    {!disabled ? <span className="am-ops-gt-st" data-tone="empty">{group ? "결합 주문" : "비어 있음"}</span> : null}
+                  <div className="am-ops-gt" data-empty>
+                    <span className="am-ops-gt-l"><b className="am-ops-gt-nm"><span className="am-ops-gt-nmtx">{label}</span></b>
+                      {!disabled ? <span className="am-ops-gt-st" data-tone="empty">{group ? "결합 주문" : density === "compact" ? "비어 있음" : "처리할 주문이 없어요"}</span> : null}</span>
                   </div>
                 )}
                 {groupNumber ? <span className="am-ops-group-tag"><Link2 size={14} aria-hidden="true" /> 결합 {groupNumber}</span> : null}
@@ -370,18 +370,23 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
     permissions={permissions} onPrint={onPrint} mutateAction={mutateAction}
     alimtalkAction={alimtalkAction} autoCheckAlimtalk={view !== "list"}
     drawer={wide ? { roomName: detail.groupId ? undefined : listRoomNames.get(detail.id), onClose: () => { setDetail(undefined); setSelection(undefined); },
-      onMove: !detail.groupId && moveSources.get(detail.id) ? button => { const source = moveSources.get(detail.id); if (source) openMoveOrder(source, button); } : undefined } : undefined} />;
+      onMove: !detail.groupId && moveSources.get(detail.id) ? button => { const source = moveSources.get(detail.id); if (source) openMoveOrder(source, button); } : undefined } : undefined}
+    // Below 1280px the table opens in a popup: 테이블 이동 closes it first so the move dialog never stacks on it.
+    onMove={!wide && !detail.groupId && moveSources.get(detail.id) ? button => { const source = moveSources.get(detail.id); if (!source) return; setDetail(undefined); openMoveOrder(source, button); } : undefined} />;
 
   // 접수 기다리는 주문 (OpsSubC 01): the orange note in the work bar while customer orders wait for the counter.
   const waitingAll = activeOrders.filter(order => order.acceptStage === "waiting");
   const oldestWaiting = waitingAll.reduce<string | undefined>((oldest, order) => !oldest || order.createdAt < oldest ? order.createdAt : oldest, undefined);
   const oldestWaitingLabel = oldestWaiting ? formatElapsedMinutes(oldestWaiting, now) : null;
+  const densitySwitch = view === "map" && room && floorRoomGrid(room) ? <AmViewSwitch label="배치도 칸 정보량" value={density} onChange={setDensity}
+    items={[{ value: "detail", label: "자세히" }, { value: "compact", label: "간단히" }]} /> : null;
   const titleTools = (
     <AmOpsTitlebarTools>
       {waitingAll.length > 0 && <span className="am-ops-waitnote" role="status">
         <Timer aria-hidden="true" />접수 기다리는 주문 {waitingAll.length}{oldestWaitingLabel ? ` · 가장 오래된 ${oldestWaitingLabel}` : ""}
       </span>}
       {receptionControl}
+      {densitySwitch}
       <span ref={viewSwitch}>
         <AmViewSwitch label="주문 보기 방식" value={view === "list" ? "list" : "map"} onChange={value => { setView(value); setDetail(undefined); setSelection(previous => previous?.kind === "single" ? undefined : previous); }}
           items={[{ value: "map", label: "배치도", icon: <Grid2X2 aria-hidden="true" /> }, { value: "list", label: "리스트", icon: <List aria-hidden="true" /> }]} />
@@ -412,8 +417,6 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
     </div>
   );
 
-  const densitySwitch = view === "map" && room && floorRoomGrid(room) ? <AmViewSwitch label="배치도 칸 정보량" value={density} onChange={setDensity}
-    items={[{ value: "detail", label: "자세히" }, { value: "compact", label: "간단히" }]} /> : null;
 
   // 여러 개 골라 한꺼번에 처리 (OpsSubC 01-3): the black band under the grid while tables are chosen.
   const selectedWaiting = permissions.canManage ? selectedOrders.filter(order => order.acceptStage === "waiting") : [];
@@ -464,7 +467,7 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
             openDetail={(order, button) => openDetail({ id: order.tableId, label: order.tableLabel }, button, order.id)}
             openOperation={(kind, order, button) => openOperation(kind, order, { id: order.tableId, label: order.tableLabel }, button)} />
         ) : !floorPlan.available || !room ? (
-          <p role="status" className="am-ops-floor-empty">{floorPlan.available ? "저장된 룸 배치도가 없습니다." : floorPlan.unavailableMessage}</p>
+          <p role="status" className="am-ops-floor-empty">{floorPlan.available ? "저장된 룸 배치도가 없어요." : floorPlan.unavailableMessage}</p>
         ) : (
           roomGrid ? (
           // 배치도 (OpsSubC 01 · 01-2): the room's columns × rows fill the space left under the bars; a cell never goes
@@ -554,7 +557,7 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
           </div> : null}
           {room && floorPlan.available ? (
             <AmRoomTabs label="주문 내역 룸" rooms={floor.rooms.map(item => ({ ...item, count: roomCounts.get(item.id) ?? 0, fresh: roomFresh.get(item.id) }))} includeAll={view === "list"} allFresh={allFresh} value={view === "list" ? activeListRoom : room.id}
-              trailing={view === "list" ? <span className="am-ops-listtools-slot" ref={setListToolsSlot} /> : densitySwitch} onValueChange={id => {
+              trailing={view === "list" ? <span className="am-ops-listtools-slot" ref={setListToolsSlot} /> : undefined} onValueChange={id => {
               if (view === "list") {
                 setListRoomId(id);
                 return;

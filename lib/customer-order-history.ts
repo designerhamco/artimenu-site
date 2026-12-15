@@ -25,6 +25,8 @@ export type CustomerOrderSnapshot = {
   example?: boolean;
   /** Why the store cancelled, only when it is a reason customers may see (2026-12-10: 재료 소진). Staff free text never leaves the server. */
   cancelCode?: CustomerCancelCode;
+  /** 손님이 휴대폰에서 결제한(선결제) 주문. 매장이 취소하면 카드 환불 안내를 보여 준다. */
+  paidOnline?: boolean;
   lines: { name: string; quantity: number; options: string[]; unitPrice: number }[];
 };
 
@@ -76,6 +78,7 @@ export function parseCustomerOrderHistory(value: unknown): {orders: CustomerOrde
   return {orders: orders.map(order => ({id: order.id, orderNumber: order.orderNumber, tableLabel: order.tableLabel,
     createdAt: order.createdAt, status: order.status, paymentStatus: order.paymentStatus, totalAmount: order.totalAmount,
     ...(order.status === "cancelled" && (CUSTOMER_CANCEL_CODES as readonly string[]).includes(String(order.cancelCode)) ? { cancelCode: order.cancelCode } : {}),
+    ...(order.paidOnline === true ? { paidOnline: true } : {}),
     lines: order.lines.map(line => ({name: line.name, quantity: line.quantity, unitPrice: line.unitPrice, options: [...line.options]})),
   })), hasMore: value.hasMore};
 }

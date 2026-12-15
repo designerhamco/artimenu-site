@@ -27,7 +27,7 @@ function dashboard(kind: "orders" | "calls") {
     "@/components/mypage/OperationalArrivalAlert": { default: stub }, "@/components/account/ProfileAvatar": { default: stub }, "@/components/mypage/OrderAcceptReminder": { default: stub }, "@/components/ui/ActionFeedbackToast": { default: stub },
     "@/components/mypage/OperationsHistoryViews": { default: ({ records, renderDetail }: { records: { id: string }[]; renderDetail: (ids: string[]) => React.ReactNode }) => renderDetail(records.map(record => record.id)) },
     "@/components/mypage/OrderReceipt": orderReceipt, "@/components/mypage/ReceiptPrintSheet": { default: () => null }, "@/components/mypage/useLiveOrderStatuses": liveOrderStatuses,
-    "@/lib/dashboard-arrival-alerts": { shouldRefreshArrivalDashboard: stub }, "@/lib/korean-date-time": { formatKoreanDateTime: () => "2026. 11. 18.", formatElapsedMinutes: () => "1분" },
+    "@/lib/dashboard-arrival-alerts": { shouldRefreshArrivalDashboard: stub }, "@/lib/korean-date-time": { formatKoreanDateTime: () => "2026. 11. 18.", formatKoreanShortDateTime: () => "2026.11.18 09:00", formatElapsedMinutes: () => "1분" },
     "@/lib/order-history-query": { isCurrentOrder: () => true, orderHistoryHref: stub },
     "@/lib/order-management": { canRefundPaidOrder: () => false },
     "./OrderAlimtalkCell": { default: stub },
@@ -65,9 +65,9 @@ test("통합 주문 상세는 해당 메뉴판의 폼 대상과 권한만 사용
   assert.equal(articles.length, 2);
   assert.match(articles[0], /런치 메뉴판/);
   assert.equal(articles[0].split(`name="menuSiteId" value="${sourceA}"`).length - 1, 3);
-  assert.match(articles[0], /상태 변경/);
+  assert.match(articles[0], /접수하기/);
   assert.match(articles[1], /디너 메뉴판/);
-  assert.doesNotMatch(articles[1], /name="menuSiteId"|상태 변경|결제 완료 기록|주문 취소/);
+  assert.doesNotMatch(articles[1], /name="menuSiteId"|접수하기|결제했어요|주문 취소/);
   assert.doesNotMatch(html, /name="menuSiteId" value="all"/);
   const individual = renderToStaticMarkup(React.createElement(Component, { menuSiteId: sourceA, menuSiteName: "런치 메뉴판", orders: records.slice(0, 1), permissions: writable,
     view: { kind: "history", filters: { from: "2026-11-18", to: "2026-11-18" } } }));

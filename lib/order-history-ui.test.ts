@@ -9,7 +9,7 @@ import HistoryTable from "../components/mypage/OperationsHistoryTable";
 import {defaultOrderHistoryFilters} from "./order-history-query";
 test("기간 오류는 지속 안내와 입력 오류 관계를 표시하고 조회를 막는다",()=>{
  const html=renderToStaticMarkup(h(AppRouterContext.Provider,{value:{push(){}} as never},h(Filters,{path:"/orders",filters:{...defaultOrderHistoryFilters(),from:"2026-11-12",to:"2026-11-10"},tables:[]})));
- assert.match(html,/종료일은 시작일보다 빠를 수 없습니다/);assert.match(html,/aria-invalid="true"/);assert.match(html,/<button[^>]*disabled=""/);assert.match(html,/aria-describedby=/);
+ assert.match(html,/종료일은 시작일보다 빠를 수 없어요/);assert.match(html,/aria-invalid="true"/);assert.match(html,/<button[^>]*disabled=""/);assert.match(html,/aria-describedby=/);
 });
 test("주문 이력 탐색은 처리할 주문·설정을 유지하며 선택한 URL 탭만 활성화한다",()=>{
  const html=renderToStaticMarkup(h(Navigation,{menuId:"example",feature:"orders",orderHistory:true,historyAvailable:true,canConfigure:false}));

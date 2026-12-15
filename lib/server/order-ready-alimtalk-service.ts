@@ -68,7 +68,7 @@ function attemptStore(supabase: Db, menuSiteId: string, orderId: string) {
     const { data, error } = await supabase.from("menu_order_alimtalk_attempts").select(attemptColumns)
       .eq("menu_site_id", menuSiteId).eq("order_id", orderId)
       .order("attempt_no", { ascending: false }).limit(1).maybeSingle();
-    if (error) throw new OrderAlimtalkError("알림톡 발송 이력을 불러오지 못했습니다.");
+    if (error) throw new OrderAlimtalkError("알림톡 발송 이력을 불러오지 못했어요.");
     return data;
   };
   async function resolve(attempt: AttemptRow, status: "sent" | "failed", reason?: AlimtalkFailureReason) {
@@ -80,7 +80,7 @@ function attemptStore(supabase: Db, menuSiteId: string, orderId: string) {
     if (attempt.submission_started_at) update.eq("submission_started_at", attempt.submission_started_at);
     else update.is("submission_started_at", null);
     const { data, error } = await update.select(attemptColumns).maybeSingle();
-    if (error) throw new OrderAlimtalkError("알림톡 결과를 저장하지 못했습니다. 다시 확인해 주세요.");
+    if (error) throw new OrderAlimtalkError("알림톡 결과를 저장하지 못했어요. 다시 확인해 주세요.");
     return summarize(data ?? await latest() ?? attempt);
   }
   return { latest, resolve };
@@ -101,18 +101,18 @@ export async function handleOrderAlimtalk(menuSiteIdInput: string, input: OrderA
 
   const previous = await latest();
   if (input.intent === "check") {
-    if (!previous) throw new OrderAlimtalkError("확인할 알림톡이 없습니다.");
+    if (!previous) throw new OrderAlimtalkError("확인할 알림톡이 없어요.");
     if (previous.status !== "pending" || previous.id !== expectedAttemptId) return summarize(previous);
     const stale = Date.now() - Date.parse(previous.created_at) >= unsentRecoveryMs;
     if (!previous.provider_message_id) {
       if (!stale) return summarize(previous);
       if (!previous.submission_started_at) return resolve(previous, "failed", "no_response");
-      throw new OrderAlimtalkError("발송 접수 결과를 받지 못했습니다. NHN 발송 내역에서 확인해 주세요.");
+      throw new OrderAlimtalkError("발송 접수 결과를 받지 못했어요. NHN 발송 내역에서 확인해 주세요.");
     }
     const config = await resolveOrderAlimtalkReceiptConfig(menuSiteId, previous, supabase);
-    if (!config) throw new OrderAlimtalkError("발송 당시의 채널 연결을 확인해야 합니다. 고객지원에 문의해 주세요.");
+    if (!config) throw new OrderAlimtalkError("발송 당시의 채널 연결을 확인해야 해요. 고객지원에 문의해 주세요.");
     const result = await createOrderAlimtalkProvider(config).check(previous.provider_message_id).catch(() => {
-      throw new OrderAlimtalkError("발송 결과를 확인하지 못했습니다. 잠시 뒤 다시 확인해 주세요.");
+      throw new OrderAlimtalkError("발송 결과를 확인하지 못했어요. 잠시 뒤 다시 확인해 주세요.");
     });
     return result === "pending" ? summarize(previous) : resolve(previous, result, "provider");
   }
@@ -155,7 +155,7 @@ async function startReadyAlimtalk(supabase: Db, menuSiteId: string, orderId: str
     .select("status, notification_phone, order_number, menu_table_id, service_table_id").eq("menu_site_id", menuSiteId).eq("id", orderId).maybeSingle();
   const phone = getOrderAlimtalkPhone(order?.notification_phone);
   if (readError || order?.status !== "ready" || !phone) {
-    throw new OrderAlimtalkError("연락처가 있는 조리완료 주문만 발송할 수 있습니다.");
+    throw new OrderAlimtalkError("연락처가 있는 조리완료 주문만 발송할 수 있어요.");
   }
 
   const { data: attempt, error } = await supabase.from("menu_order_alimtalk_attempts").insert({
@@ -175,11 +175,11 @@ async function startReadyAlimtalk(supabase: Db, menuSiteId: string, orderId: str
     await supabase.from("menu_order_alimtalk_skips" as never).upsert({ menu_site_id: menuSiteId, order_id: orderId, reason: "balance" } as never, { onConflict: "order_id,reason", ignoreDuplicates: true })
       .then(() => undefined, () => undefined);
   }
-  if (error?.message.includes("WALLET_INSUFFICIENT")) throw new OrderAlimtalkError("알림톡 잔액이 부족합니다. 사장님 계정에서 충전해 주세요.");
-  if (error?.message.includes("WALLET_FROZEN")) throw new OrderAlimtalkError("알림톡 충전 결제 확인이 필요합니다. 고객지원에 문의해 주세요.");
-  if (error?.message.includes("WALLET_METERING_DISABLED")) throw new OrderAlimtalkError("알림톡 발송 요금을 준비하고 있습니다.");
+  if (error?.message.includes("WALLET_INSUFFICIENT")) throw new OrderAlimtalkError("알림톡 잔액이 부족해요. 사장님 계정에서 충전해 주세요.");
+  if (error?.message.includes("WALLET_FROZEN")) throw new OrderAlimtalkError("알림톡 충전 결제 확인이 필요해요. 고객지원에 문의해 주세요.");
+  if (error?.message.includes("WALLET_METERING_DISABLED")) throw new OrderAlimtalkError("알림톡 발송 요금을 준비하고 있어요.");
   if (error?.code === "P0001") throw new OrderAlimtalkError("주문 상태와 매장 채널의 발송 설정을 다시 확인해 주세요.");
-  if (error || !attempt) throw new OrderAlimtalkError("알림톡 발송을 시작하지 못했습니다.");
+  if (error || !attempt) throw new OrderAlimtalkError("알림톡 발송을 시작하지 못했어요.");
 
   let message: Awaited<ReturnType<typeof provider.prepare>>;
   try {
@@ -205,7 +205,7 @@ async function startReadyAlimtalk(supabase: Db, menuSiteId: string, orderId: str
   // Preparation can take time. Do not submit an order already handed to the customer.
   const current = await supabase.from("menu_customer_orders").select("status, notification_phone")
     .eq("menu_site_id", menuSiteId).eq("id", orderId).single();
-  if (current.error) throw new OrderAlimtalkError("주문 상태를 확인하지 못했습니다. 결과를 다시 확인해 주세요.");
+  if (current.error) throw new OrderAlimtalkError("주문 상태를 확인하지 못했어요. 결과를 다시 확인해 주세요.");
   if (current.data.status !== "ready" || getOrderAlimtalkPhone(current.data.notification_phone) !== phone) return resolve(attempt, "failed", "changed");
   const stillConnected = await resolveMerchantAlimtalkConfig(menuSiteId, supabase);
   if (!stillConnected || stillConnected.senderKey !== config.senderKey || stillConnected.channelId !== config.channelId
@@ -217,7 +217,7 @@ async function startReadyAlimtalk(supabase: Db, menuSiteId: string, orderId: str
     .update({ submission_started_at: submissionStartedAt })
     .eq("menu_site_id", menuSiteId).eq("id", attempt.id).eq("status", "pending").is("submission_started_at", null)
     .select(attemptColumns).maybeSingle();
-  if (reserveError) throw new OrderAlimtalkError("알림톡 요청을 저장하지 못했습니다. 결과를 다시 확인해 주세요.");
+  if (reserveError) throw new OrderAlimtalkError("알림톡 요청을 저장하지 못했어요. 결과를 다시 확인해 주세요.");
   if (!reserved) return summarize(await latest() ?? attempt);
 
   const result = await provider.send(message, attempt.id).catch(() => ({ status: "unknown" } as const));
@@ -229,6 +229,6 @@ async function startReadyAlimtalk(supabase: Db, menuSiteId: string, orderId: str
     .eq("menu_site_id", menuSiteId).eq("id", attempt.id).eq("status", "pending")
     .eq("submission_started_at", submissionStartedAt).is("provider_message_id", null)
     .select(attemptColumns).maybeSingle();
-  if (submitError) throw new OrderAlimtalkError("알림톡 접수 결과를 저장하지 못했습니다. NHN 발송 내역에서 확인해 주세요.");
+  if (submitError) throw new OrderAlimtalkError("알림톡 접수 결과를 저장하지 못했어요. NHN 발송 내역에서 확인해 주세요.");
   return summarize(submitted ?? await latest() ?? reserved);
 }

@@ -41,7 +41,7 @@ export default function OperationFeatureToggle({ menuId, feature, enabled, canEn
             const result = await updateOperationFeature({ menuId, feature, enabled: nextEnabled, expectedEnabled: enabled });
             setNotice(result);
           } catch {
-            setNotice({ status: "error", message: "사용 설정을 저장하지 못했습니다. 연결을 확인하고 다시 시도해 주세요." });
+            setNotice({ status: "error", message: "사용 설정을 저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요." });
           }
         })} />
     {reason && <span id={`${id}-reason`} className="sr-only">{reason}</span>}

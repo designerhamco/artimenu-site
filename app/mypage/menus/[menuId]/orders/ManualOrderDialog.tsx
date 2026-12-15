@@ -177,7 +177,7 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
       if (!active) return;
       if ("error" in result) setError(result.error);
       else { setCatalog(result.catalog); setCategory(old => old || result.catalog[0]?.id || ""); }
-    }).catch(() => { if (active) setError("메뉴 목록을 불러오지 못했습니다."); });
+    }).catch(() => { if (active) setError("메뉴 목록을 불러오지 못했어요."); });
     return () => { active = false; };
   }, [load, catalogVersion]);
 
@@ -212,7 +212,7 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
         if ("error" in result) { setError(result.error); setCatalogStale(Boolean(result.refreshCatalog)); }
         else onSuccess({ orderId: result.orderId, label, paid: Boolean(result.paid), paymentError: result.paymentError });
       } catch {
-        setError("주문 저장 결과를 확인하지 못했습니다. 같은 내용으로 다시 시도해 주세요.");
+        setError("주문 저장 결과를 확인하지 못했어요. 같은 내용으로 다시 시도해 주세요.");
       }
     });
   }
