@@ -198,7 +198,8 @@ test("조리 전 온라인 결제 주문: 토스 전액 취소 → 주문 취소
   assert.deepEqual(t.calls, ["cancel"]);
   assert.ok(db.writes.some(w => w.table === "menu_customer_orders" && w.values.payment_status === "refunded" && w.values.status === "cancelled"));
   assert.ok(db.writes.some(w => w.table === "menu_order_payment_cancellations" && w.values.status === "succeeded"));
-  assert.ok(db.writes.some(w => w.table === "menu_order_payment_attempts" && w.values.status === "cancelled"));
+  // 결제 시도는 paid로 남는다 (DB: status = paid ⇔ paid_at). 환불은 취소 기록이 말한다.
+  assert.ok(!db.writes.some(w => w.table === "menu_order_payment_attempts"));
 });
 
 test("조리 중이면 환불하지 않고 토스도 부르지 않는다", async () => {

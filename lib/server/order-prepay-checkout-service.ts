@@ -310,7 +310,7 @@ export async function refundPrepayOrder(
   const finish = async (cancellationId: string, cancelId: string | null): Promise<PrepayRefundResult> => {
     const now = new Date().toISOString();
     await supabase.from("menu_order_payment_cancellations").update({ status: "succeeded", settled_at: now, provider_cancel_id: cancelId }).eq("id", cancellationId);
-    await supabase.from("menu_order_payment_attempts").update({ status: "cancelled", updated_at: now }).eq("id", attempt.id).eq("status", "paid");
+    // 결제 시도는 'paid'로 둔다(DB 규칙: paid ⇔ paid_at). 환불은 취소 기록과 주문 'refunded'가 말한다.
     // 돈은 이미 돌아갔으니 그사이 조리가 시작됐어도 취소 · 환불로 맞춘다.
     await supabase.from("menu_customer_orders").update({
       status: "cancelled", payment_status: "refunded", status_updated_by: input.actorUserId, cancelled_at: now, cancellation_reason: input.reason,

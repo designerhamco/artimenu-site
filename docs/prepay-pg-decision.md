@@ -35,11 +35,13 @@
 
 매장 운영 (2026-12-15, 시안 CustPrepay 11-4, 사용자 "3번부터 시작"):
 - 표시: 결제 상태 `paid`는 '결제 완료 · 온라인'(주문 이력 필터 '온라인 결제 완료', 결제 수단 '온라인 결제'). 매출은 원래 `pg`를 '온라인 결제'로 셌다.
-- 환불 후 취소: 온라인 결제 주문은 조리 전(접수 전 · 조리 전)에만, 주문 화면 · 주방 ⋯에서 결제·주문 취소 권한 두 개로. `refundPaidOrder` → `refundPrepayOrder`가 취소 기록(`requested`, 멱등 키 `prepay-refund-{시도}-{uuid}`)을 남기고 토스에 전액 취소를 요청한다. 성공하면 기록 `succeeded`, 시도 `cancelled`, 주문 `cancelled · refunded`. 토스가 거절하면 기록 `failed`, 주문 그대로. 응답이 없으면 `needs_review`로 남기고, 다시 누르면 토스에 결제 상태를 물어 `CANCELED`면 마무리한다. 조리를 시작한 온라인 결제 주문은 환불하지 않는다(부분 취소와 함께 다음 단계).
+- 환불 후 취소: 온라인 결제 주문은 조리 전(접수 전 · 조리 전)에만, 주문 화면 · 주방 ⋯에서 결제·주문 취소 권한 두 개로. `refundPaidOrder` → `refundPrepayOrder`가 취소 기록(`requested`, 멱등 키 `prepay-refund-{시도}-{uuid}`)을 남기고 토스에 전액 취소를 요청한다. 성공하면 기록 `succeeded`, 주문 `cancelled · refunded`(결제 시도는 `paid`로 남는다: DB 규칙 `paid ⇔ paid_at`). 토스가 거절하면 기록 `failed`, 주문 그대로. 응답이 없으면 `needs_review`로 남기고, 다시 누르면 토스에 결제 상태를 물어 `CANCELED`면 마무리한다. 조리를 시작한 온라인 결제 주문은 환불하지 않는다(부분 취소와 함께 다음 단계).
 - 손님 주문내역: 매장이 취소 · 환불한 온라인 결제 주문에 "결제한 n원은 취소했어요. 카드사에 따라 3~5일 뒤 돌아와요." (`paidOnline`, 서버가 `payment_method = pg`로 붙인다).
 - 정리 크론 `GET /api/cron/close-prepay-attempts`(매일 20:45 UTC, `CRON_SECRET`, 스위치가 꺼져 있으면 건너뜀): 30분이 지나도 `ready`인 시도(최대 100건)를 토스에 물어, 결제가 없으면(404) · 승인 전(READY · IN_PROGRESS)이면 `expired`, DONE이면 주문으로 마무리한다(웹훅을 놓친 경우).
 
-남은 것: 주문 받는 방식의 선결제 열기(키가 확인된 매장), 운영 마이그레이션 적용, 테스트 키로 Preview 전 과정 확인.
+테스트 키 전 과정 확인 (2026-12-15, Preview, 매장 261203test, 사용자가 키 입력 · 결제): 키 확인 → 1,000원 시험 결제 통과 → 주문 받는 방식 '선결제 / 후결제' → QR Table 1에서 9,000원 '지금 결제'(카카오페이, 테스트) → 주문 #42 `paid · pg` · 카운터 '결제 완료 · 온라인' → 접수하기 → 환불 후 취소 → 토스 전액 취소 성공, 주문 `cancelled · refunded`. 이때 결제 시도를 `cancelled`로 바꾸는 갱신이 DB 규칙에 막혀(조용히 실패) 그 갱신을 뺐다. Preview에서 하려면 Vercel Preview에 `POSTPAY_ORDER_ENABLED` · `ORDER_DASHBOARD_ENABLED` · `TABLE_MANAGEMENT_ENABLED` · `CALL_ENABLED` · `ORDER_PREPAY_ENABLED`(모두 true)와 Supabase Auth Redirect URL `https://artimenu-site-*-designerhamcos-projects.vercel.app/**`가 필요하다(둘 다 2026-12-15 추가). 미리보기는 운영 DB를 같이 쓴다.
+
+남은 것: 실제 키 파일럿(운영 `ORDER_PREPAY_ENABLED`, 웹훅 등록), 접수 전 온라인 결제 주문을 서랍에서 바로 환불하는 버튼(지금은 접수한 뒤 환불 후 취소).
 
 손님 결제 버튼은 고객 메뉴판 영역이라 따로 승인한다. 손님 결제 방식(후결제 · 선결제)은 주문 받는 방식 › 손님 휴대폰 (QR)에서만 고른다. 선결제 설정은 그쪽으로 안내만 한다.
 
