@@ -932,3 +932,7 @@
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-rooms { padding: 12px 16px; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-roompanel { padding: 12px 16px 32px; }
 }
+/* 테이블 배치 lock band: inside the board's own 32px sides (it had 32px more), 12px above the cards. */
+@media (min-width: 1280px) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-lockband { margin: 0 0 12px; }
+}
