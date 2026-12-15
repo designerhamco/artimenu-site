@@ -1,7 +1,6 @@
 "use client";
 
 import ProfileAvatar from "@/components/account/ProfileAvatar";
-import { ChevronRight } from "@/app/components/ui/site-arrow";
 import { formatAmount } from "@/components/mypage/OrderReceipt";
 import { orderTileState } from "@/components/mypage/OrderCardSummary";
 import { getOperationHistoryRows, type OperationsFloorPlan } from "@/lib/operations-history";
@@ -13,7 +12,7 @@ const shortTime = (value: string) => {
   const date = new Date(Date.parse(value) + 9 * 3_600_000);
   if (!Number.isFinite(date.getTime())) return "–";
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(date.getUTCMonth() + 1)}.${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
+  return `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
 };
 
 /** One chip per order (OpsSubC 02-2): 완료 · 진행 중 · {단계} · 취소 · {사유} · 환불 · {사유}. */
@@ -28,7 +27,16 @@ export function orderHistoryState(order: OrderDashboardOrder): { tone: "done" | 
   return { tone: "open", label: `진행 중 · ${step}` };
 }
 
-/** Order history (OpsSubC 02-2): 시각 · 테이블 · 번호 · 룸 · 메뉴 · 금액 · 결제 · 상태 · 처리한 사람. The chip opens the detail. */
+/** Dot colour of the editorial state label (OpsCounterHistE): stage colours while open, green done, red cancel. */
+function historyDot(order: OrderDashboardOrder, tone: ReturnType<typeof orderHistoryState>["tone"]) {
+  if (tone !== "open") return tone;
+  return orderTileState(order.status, order.paymentStatus === "unpaid", order.acceptStage).tone;
+}
+
+/**
+ * Order history (editorial, 2026-12-15 OpsCounterHistE): 주문 시각 · 주문번호 · 룸 · 테이블 · 메뉴 · 결제 · 상태 (dot + words) ·
+ * 처리한 사람 · 금액 (cancelled and refunded struck through in gray) · 상세.
+ */
 export default function OrderHistoryTable({ orders, floorPlan, open }: {
   orders: OrderDashboardOrder[];
   floorPlan: OperationsFloorPlan;
@@ -38,32 +46,32 @@ export default function OrderHistoryTable({ orders, floorPlan, open }: {
   return (
     <div className="am-ops-tablewrap">
       <table className="am-ops-otable" data-history aria-label="주문 이력">
-        <thead><tr><th>시각</th><th>테이블 · 번호</th><th>룸</th><th>메뉴</th><th data-align="end">금액</th><th>결제</th><th>상태</th><th>처리한 사람</th></tr></thead>
+        <thead><tr><th>주문 시각</th><th>주문번호</th><th>룸</th><th>테이블</th><th>메뉴</th><th>결제</th><th>상태</th><th>처리한 사람</th><th data-align="end">금액</th><th data-align="end"><span className="sr-only">상세</span></th></tr></thead>
         <tbody>
           {orders.length ? orders.map(order => {
             const state = orderHistoryState(order);
             const struck = state.tone === "cancel" || state.tone === "refund";
+            const label = state.tone === "open" ? state.label.replace(/^진행 중 · /, "") : state.label;
             return (
               <tr key={order.id} data-row={struck ? "done" : undefined}>
                 <td data-nowrap className="am-ops-otable-muted"><time dateTime={order.createdAt}>{shortTime(order.createdAt)}</time></td>
-                <td data-nowrap><span className="am-ops-otable-point"><b>{order.tableLabel}</b><small>#{order.orderNumber}</small></span></td>
+                <td data-nowrap><b>#{order.orderNumber}</b></td>
                 <td className="am-ops-otable-muted">{rooms.get(order.id) ?? "–"}</td>
-                <td className="am-ops-otable-menu">{order.items.map(item => `${item.name} ${item.quantity}`).join(" · ") || "–"}</td>
-                <td data-align="end" data-nowrap>{struck ? <s className="am-ops-otable-muted">{formatAmount(order.totalAmount)}</s> : <b>{formatAmount(order.totalAmount)}</b>}</td>
-                <td data-nowrap>{order.paymentStatus !== "unpaid" && order.paymentMethod ? METHODS[order.paymentMethod] ?? "기타" : "—"}</td>
-                <td>
-                  <button type="button" className="am-ops-hstate" data-tone={state.tone} aria-label={`주문 #${order.orderNumber} ${state.label} · 상세 보기`}
-                    title={order.cancellationReason ?? undefined} onClick={() => open(order.id)}>
-                    {state.label}<ChevronRight aria-hidden="true" />
-                  </button>
-                </td>
+                <td data-nowrap><b>{order.tableLabel}</b></td>
+                <td className="am-ops-otable-menu">{order.items.map(item => `${item.quantity} × ${item.name}`).join(" · ") || "–"}</td>
+                <td data-nowrap className="am-ops-otable-muted">{order.paymentStatus === "unpaid" ? "미결제" : order.paymentMethod ? METHODS[order.paymentMethod] ?? "기타" : "—"}</td>
+                <td data-nowrap><span className="am-ops-hstate" data-tone={state.tone} data-dot={historyDot(order, state.tone)}
+                  title={order.cancellationReason ?? undefined}>{label}</span></td>
                 <td>{order.handler ? <span className="am-ops-handler">
                   {order.statusUpdatedBy || order.paymentCompletedBy ? <ProfileAvatar userId={(order.statusUpdatedBy ?? order.paymentCompletedBy)!} name={order.handler.name} owner={order.handler.owner} /> : null}
                   {order.handler.name}
                 </span> : <span className="am-ops-otable-muted">—</span>}</td>
+                <td data-align="end" data-nowrap>{struck ? <s className="am-ops-otable-muted">{formatAmount(order.totalAmount)}</s> : <b>{formatAmount(order.totalAmount)}</b>}</td>
+                <td data-align="end"><button type="button" className="am-btn am-btn-sm" aria-label={`주문 #${order.orderNumber} ${state.label} · 상세 보기`}
+                  onClick={() => open(order.id)}>상세</button></td>
               </tr>
             );
-          }) : <tr><td colSpan={8}><p className="am-ops-muted am-ops-tempty" role="status">조건에 맞는 주문이 없어요</p></td></tr>}
+          }) : <tr><td colSpan={10}><p className="am-ops-muted am-ops-tempty" role="status">조건에 맞는 주문이 없어요</p></td></tr>}
         </tbody>
       </table>
     </div>

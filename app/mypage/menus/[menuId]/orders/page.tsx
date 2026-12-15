@@ -92,7 +92,7 @@ export default async function OrderDashboardPage({
   });
 
   return (
-    <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="orders" canvas="muted"
+    <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="orders" canvas="muted" look="editorial"
       title={current ? "현재 주문" : "주문 이력"}
       tabs={<OperationFeatureNavigation menuId={menuId} feature="orders" settings={false} orderHistory={!current} historyAvailable={selectedSite.operationAccess.orders} canConfigure={selectedSite.isOwner} canManageDevices={selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage")}
         count={current ? orders.filter(isCurrentOrder).length : currentCount} />}>

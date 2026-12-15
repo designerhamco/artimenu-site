@@ -86,6 +86,7 @@ export default async function StoreOperationsShell({
   activeSection,
   allMenus = false,
   canvas,
+  look,
   titleTools,
   title,
   tabs,
@@ -100,6 +101,8 @@ export default async function StoreOperationsShell({
   activeSection: StoreOperationsSection;
   allMenus?: boolean;
   canvas?: "muted";
+  /** Editorial look (OpsCounterE canvas, 2026-12-15): the screens moved onto the My Page / editor parts. */
+  look?: "editorial";
   /** Tools on the title row (dashboard: date, live refresh, reception switches, kitchen link). */
   titleTools?: React.ReactNode;
   /** Work bar title when it is not the section's (e.g. 현재 주문 / 주문 이력, 설정). */
@@ -222,7 +225,7 @@ export default async function StoreOperationsShell({
     <SitePage title={pageTitle} typography="management" canvas={canvas} workspace siteChrome={false}>
       <AmOpsShell brand={<AmOpsBrandMark name={brandName} colorKey={allMenus ? null : selectedSite?.menuSiteId ?? null} />} selector={selector} items={items} title={title ?? workTitles[activeSection]} tabs={tabs} meta={titleMeta} tools={titleTools} titlebar={titlebar} status={status}
         account={user ? <AmOpsAccount userId={user.id} email={user.email ?? ""} name={resolveAccountName({ appMetadata: user.app_metadata, userMetadata: user.user_metadata })}
-          avatarUrl={getAccountAvatarUrl(user.id, user.user_metadata)} owner={sites.some(site => site.isOwner)} /> : null} canvas={canvas}>
+          avatarUrl={getAccountAvatarUrl(user.id, user.user_metadata)} owner={sites.some(site => site.isOwner)} /> : null} canvas={canvas} look={look}>
         <section className="am-ops-content" data-ops-content>
           {user && (activeSection === "orders" || activeSection === "kitchen") && (
             <OrderUpdateRefresh userId={user.id} menuSiteId={allMenus ? undefined : selectedSite?.menuSiteId} kitchen={activeSection === "kitchen"} />

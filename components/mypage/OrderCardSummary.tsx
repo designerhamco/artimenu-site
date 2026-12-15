@@ -77,12 +77,26 @@ export function orderTileState(status: string | undefined, unpaid: boolean, acce
   return { tone: "served", label: "주문 취소" } as const;
 }
 
+/** Stage words of a floor tile without the payment part (the editorial tile shows 미결제 as its own gray dot). */
+function tileStage(status: string | undefined, accept?: OrderAcceptStage) {
+  if (accept === "waiting") return { tone: "new", label: "접수 전" } as const;
+  if (status === "received" || status === "accepted") return { tone: "before", label: "조리 전" } as const;
+  if (status === "cooking") return { tone: "cooking", label: "조리 중" } as const;
+  if (status === "ready") return { tone: "ready", label: "서빙 대기" } as const;
+  if (status === "served") return { tone: "served", label: "서빙 완료" } as const;
+  return { tone: "cancelled", label: "주문 취소" } as const;
+}
+
+export type OrderGridTileItem = { name: string; quantity: number; options?: string };
+
 /**
- * Floor-plan tile (renewal C, OpsSubC 01 / 01-2): name with ★ and the elapsed time (red "n분 · 늦음" from 15 minutes),
- * the state as dot + words, then — only in 자세히 — the menu line and the amount.
+ * Floor-plan tile (store operations editorial, 2026-12-15 counter canvas OpsCounterE 01 · 01-3 · 01-5): landscape —
+ * the left column holds the name (★, NEW for an order this device has not opened), the stage and 미결제 as two dot
+ * labels and the time ("n분 지남", a red "n분 늦음" box from 15 minutes); the right column holds the menus one per line
+ * as "2 × 아메리카노" and the order number with the amount. 간단히 keeps the left column only.
  */
 export function OrderGridTile({ pointLabel, order, records, items, now, accept, important, compact, fresh, freshCount = 0 }: {
-  /** The newest order this device has not opened (2026-12-13): "+ 새 주문 #n · n분 전" under the name. */
+  /** The newest order this device has not opened (2026-12-13): a NEW tag after the name. */
   fresh?: { orderNumber: number; createdAt: string };
   freshCount?: number;
   pointLabel: string;
@@ -90,28 +104,36 @@ export function OrderGridTile({ pointLabel, order, records, items, now, accept, 
   accept?: OrderAcceptStage;
   order: OperationHistoryRecord;
   records: readonly OperationHistoryRecord[];
-  /** "아메리카노 2 · 크루아상 1" for the table's open orders. */
-  items: string;
+  /** The table's open orders, one line per menu. */
+  items: readonly OrderGridTileItem[];
   now: number | null;
   compact: boolean;
 }) {
   const elapsed = order.processing || order.unpaid ? formatElapsedMinutes(order.createdAt, now) : null;
   const late = Boolean(elapsed && order.processing && order.createdAt && isLateOrder(order.createdAt, now));
-  const state = orderTileState(order.orderStatus, Boolean(order.unpaid), accept);
+  const stage = tileStage(order.orderStatus, accept);
+  const unpaid = records.some(record => record.unpaid);
   const total = records.reduce((sum, record) => sum + (record.totalAmount ?? 0), 0);
   // 일부 결제 (2026-12-13): some of the table's orders are paid and some are not → say so and show what is left.
   const unpaidTotal = records.filter(record => record.unpaid).reduce((sum, record) => sum + (record.totalAmount ?? 0), 0);
-  const partlyPaid = records.some(record => record.unpaid) && records.some(record => !record.unpaid);
-  return <div className="am-ops-gt">
-    <span className="am-ops-gt-hd">
-      <b><AmImportantStar mark={important} />{pointLabel}</b>
+  const partlyPaid = unpaid && records.some(record => !record.unpaid);
+  const freshLabel = fresh ? `새 주문 #${fresh.orderNumber}${freshCount > 1 ? ` 외 ${freshCount - 1}` : ""}` : null;
+  return <div className="am-ops-gt" data-compact={compact || undefined}>
+    <span className="am-ops-gt-l">
+      <b className="am-ops-gt-nm"><AmImportantStar mark={important} /><span className="am-ops-gt-nmtx">{pointLabel}</span>
+        {freshLabel ? <span className="am-ops-gt-new" title={freshLabel}>NEW<span className="sr-only"> {freshLabel}</span></span> : null}</b>
+      <span className="am-ops-gt-st" data-tone={stage.tone}><i aria-hidden="true" />{stage.label}</span>
+      {unpaid ? <span className="am-ops-gt-st" data-tone="unpaid"><i aria-hidden="true" />미결제</span> : null}
       {elapsed ? late
-        ? <span className="am-ops-gt-late" title={`${LATE_ORDER_MINUTES}분이 지났어요`}>{elapsed} · 늦음</span>
-        : <span className="am-ops-gt-el">{elapsed}</span> : null}
+        ? <span className="am-ops-gt-late" title={`${LATE_ORDER_MINUTES}분이 지났어요`}>{elapsed} 늦음</span>
+        : <span className="am-ops-gt-el">{elapsed} 지남</span> : null}
     </span>
-    <span className="am-ops-gt-st" data-tone={state.tone}><i aria-hidden="true" />{state.label}</span>
-    {fresh ? <span className="am-ops-gt-fresh">+ 새 주문 #{fresh.orderNumber}{freshCount > 1 ? ` 외 ${freshCount - 1}` : ""} · {(() => { const e = formatElapsedMinutes(fresh.createdAt, now); return !e || e === "0분" ? "방금" : `${e} 전`; })()}</span> : null}
-    {!compact && items ? <span className="am-ops-gt-it">{items.split(" · ").map((item, index) => <span key={index}>{item}</span>)}</span> : null}
-    {!compact && total > 0 ? <span className="am-ops-gt-am" title={partlyPaid ? `전체 ${formatAmount(total)} 중 결제 남은 금액` : undefined}>{partlyPaid ? <small>남은</small> : null}{formatAmount(partlyPaid ? unpaidTotal : total)}</span> : null}
+    {!compact ? <span className="am-ops-gt-r">
+      {items.length ? <span className="am-ops-gt-it">{items.map((item, index) => <span key={index}><b>{item.quantity} ×</b>{item.name}{item.options ? <em>{item.options}</em> : null}</span>)}</span> : null}
+      <span className="am-ops-gt-ft">
+        {order.orderNumber ? <small>#{order.orderNumber}{records.length > 1 ? ` 외 ${records.length - 1}건` : ""}</small> : null}
+        {total > 0 ? <span className="am-ops-gt-am" title={partlyPaid ? `전체 ${formatAmount(total)} 중 결제 남은 금액` : undefined}>{partlyPaid ? <small>남은</small> : null}{formatAmount(partlyPaid ? unpaidTotal : total)}</span> : null}
+      </span>
+    </span> : null}
   </div>;
 }

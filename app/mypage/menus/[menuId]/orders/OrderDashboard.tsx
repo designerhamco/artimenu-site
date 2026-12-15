@@ -17,7 +17,7 @@ import { AmOpsCard, AmOpsChip } from "@/components/renewal/AmOps";
 import OrderStage from "@/components/mypage/OrderStage";
 import OperationsHistoryTable from "@/components/mypage/OperationsHistoryTable";
 import OrderHistoryTable from "@/components/mypage/OrderHistoryTable";
-import { AmOpsTitlebarTools, AmOpsStageFilter } from "@/components/renewal/AmOpsWork";
+import { AmOpsStageFilter } from "@/components/renewal/AmOpsWork";
 import OperationalArrivalAlert from "@/components/mypage/OperationalArrivalAlert";
 import OrderAcceptReminder from "@/components/mypage/OrderAcceptReminder";
 import OperationsHistoryViews from "@/components/mypage/OperationsHistoryViews";
@@ -318,9 +318,14 @@ export default function OrderDashboard({
             transitionAction={action} pending={pending} onPrint={setPrintOrders} manualOrderActions={manualOrderActions} moveAction={moveAction} settlementAction={settlementAction} settlementGroups={settlementGroups} />
         )) : history ? (
           <>
-            <AmOpsTitlebarTools>
-              <span className="am-ops-titlebar-note">{view?.error ? "조회 조건을 확인해 주세요." : `${view?.filters.from === view?.filters.to ? historyDay(view?.filters.from) : `${historyDay(view?.filters.from)} ~ ${historyDay(view?.filters.to)}`} · 주문 ${(view?.totalCount ?? orders.length).toLocaleString("ko-KR")}건`}</span>
-            </AmOpsTitlebarTools>
+            {/* Editorial (OpsCounterHistE): the day and count sit on their own line above the table, with 매출 보기. */}
+            <div className="am-ops-hday">
+              {view?.error ? <span>조회 조건을 확인해 주세요.</span> : <>
+                <b>{view?.filters.from === view?.filters.to ? historyDay(view?.filters.from) : `${historyDay(view?.filters.from)} ~ ${historyDay(view?.filters.to)}`}</b>
+                <span>주문 {(view?.totalCount ?? orders.length).toLocaleString("ko-KR")}건</span>
+              </>}
+              {!historyPath ? <Link className="am-ops-hday-link" href={`/mypage/menus/${menuSiteId}/sales`}>매출 보기</Link> : null}
+            </div>
             {!view?.error && <section className="am-ops-hpanel" aria-label={`주문 이력 · 현재 페이지 ${orders.length}건`}>{list}</section>}
             {view && !view.error && (view.newerCursor || view.olderCursor) ? <nav className="am-ops-pager" aria-label="주문 이력 페이지 이동">
               {view.newerCursor ? <Link className={amButtonClass({ size: "sm" })} href={orderHistoryHref(path,view.filters,{cursor:view.newerCursor,direction:"newer"})}>이전 페이지</Link> : null}
