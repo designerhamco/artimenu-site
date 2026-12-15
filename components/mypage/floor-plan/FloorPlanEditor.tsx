@@ -1,5 +1,6 @@
 "use client";
 import { AmRoomTabs, AmOpsTitlebarTools } from "@/components/renewal/AmOpsWork";
+import { AmOpsWideToggle } from "@/components/renewal/AmOpsWideToggle";
 import AmDialog from "@/components/renewal/AmDialog";
 import {FloorPlanViewport} from "@/app/components/ui/floor-plan-viewport";
 import {useIsMobile} from "@/app/components/ui/use-mobile";
@@ -485,6 +486,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
       trailing={room && !mobile ? <span className="am-ops-roomtrail">
         {gridControls}
         <button type="button" className="am-ops-ibtn" disabled={pending || !dirty} onClick={resetLayout} aria-label="되돌리기" title="마지막으로 저장한 배치로 되돌리기"><RotateCcw aria-hidden="true" /></button>
+        <AmOpsWideToggle />
       </span> : undefined}>
     <div className="am-ops-floor-wrap">
     {/* Always say why the board is locked (2026-12-13, user: "비활성화할거면 안내라도"); it used to hide behind registration. */}
