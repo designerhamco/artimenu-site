@@ -7,7 +7,7 @@ import { orderTileState } from "@/components/mypage/OrderCardSummary";
 import { getOperationHistoryRows, type OperationsFloorPlan } from "@/lib/operations-history";
 import type { OrderDashboardOrder } from "@/lib/server/order-management-service";
 
-const METHODS: Record<string, string> = { manual_card: "카드", manual_cash: "현금", pg: "간편결제", other: "기타" };
+const METHODS: Record<string, string> = { manual_card: "카드", manual_cash: "현금", pg: "온라인 결제", other: "기타" };
 
 const shortTime = (value: string) => {
   const date = new Date(Date.parse(value) + 9 * 3_600_000);

@@ -64,7 +64,8 @@ export default function CustomerOrderHistory({ orders, onCancel, onExamples, pre
           <span>{money(line.unitPrice * line.quantity)}</span>
         </li>)}</ul>
         <div className={styles.historyTotal}><span>{t("주문 금액")}</span><strong>{money(order.totalAmount)}</strong></div>
-        {order.status === "cancelled" ? <p className={styles.historyHint}>{t(order.cancelCode ? CUSTOMER_CANCEL_MESSAGES[order.cancelCode] : "주문이 취소되었습니다.")}</p>
+        {order.status === "cancelled" ? <p className={styles.historyHint}>{t(order.cancelCode ? CUSTOMER_CANCEL_MESSAGES[order.cancelCode] : "주문이 취소되었습니다.")}
+          {order.paidOnline && order.paymentStatus === "refunded" ? <><br />{t("결제한 {0}은 취소했어요. 카드사에 따라 3~5일 뒤 돌아와요.", money(order.totalAmount))}</> : null}</p>
           : cancellable ? confirmId === order.id ? <div className={styles.cancelConfirm}>
             <p role="status">{t("이 주문 전체를 취소할까요?")}</p>
             <button type="button" disabled={Boolean(pendingId) || Boolean(error)} className={`${ui.secondary} px-4 py-2 text-sm`} onClick={() => setConfirmId(null)}>{t("돌아가기")}</button>

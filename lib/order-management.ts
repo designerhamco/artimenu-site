@@ -68,9 +68,19 @@ export function canCancelUnpaidOrder(status: unknown, paymentStatus: unknown) {
     && paymentStatus === "unpaid";
 }
 
-/** 결제 완료로 기록한(카운터 결제) 주문은 환불로 기록하고 취소할 수 있다. 돈은 매장에서 직접 돌려준다. */
+/**
+ * 환불 후 취소: 카운터 결제(manual_paid)는 언제든 환불로 기록만 하고 돈은 매장이 돌려준다.
+ * 손님이 휴대폰으로 낸 온라인 결제(paid)는 조리 전(접수 전 · 조리 전)에만, 토스로 바로 전액 취소한다.
+ */
 export function canRefundPaidOrder(status: unknown, paymentStatus: unknown) {
-  return isOrderStatus(status) && status !== "cancelled" && paymentStatus === "manual_paid";
+  if (!isOrderStatus(status) || status === "cancelled") return false;
+  if (paymentStatus === "manual_paid") return true;
+  return paymentStatus === "paid" && (status === "received" || status === "accepted");
+}
+
+/** 손님이 휴대폰에서 결제한(선결제 · 토스) 주문. 환불은 토스로 바로 나간다. */
+export function isOnlinePaidOrder(paymentStatus: unknown) {
+  return paymentStatus === "paid";
 }
 
 /** 주문에서 메뉴 하나 빼기: before cooking, unpaid, not combined, and never the last line. */

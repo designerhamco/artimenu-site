@@ -161,3 +161,77 @@ test("메뉴판 주소의 결제 결과는 값을 다시 검사해서 읽는다"
   assert.deepEqual(read({ prepay: "pending" }), { outcome: "pending" });
   assert.equal(read({}), null);
 });
+
+// 매장 '환불 후 취소'(온라인 결제) · 정리 작업: 표마다 돌려줄 값을 정하는 가짜 DB.
+function tableDb(single: Record<string, Row | null>, lists: Record<string, Row[]> = {}) {
+  const writes: { table: string; op: string; values: Row; filters: Row }[] = [];
+  const from = (table: string) => {
+    const filters: Row = {};
+    let op = "select";
+    const builder = {
+      select: () => builder,
+      insert: (v: Row) => { op = "insert"; writes.push({ table, op, values: v, filters }); return builder; },
+      update: (v: Row) => { op = "update"; writes.push({ table, op, values: v, filters }); return builder; },
+      eq: (key: string, value: unknown) => { filters[key] = value; return builder; },
+      in: () => builder, lt: () => builder, order: () => builder, limit: () => builder,
+      maybeSingle: async () => op === "insert" ? { data: { id: `${table}-new` }, error: null } : { data: single[table] ?? null, error: null },
+      then: (resolve: (value: { data: Row[] | null; error: null }) => void) => resolve({ data: op === "select" ? lists[table] ?? [] : null, error: null }),
+    };
+    return builder;
+  };
+  return { writes, client: { from, rpc: async () => ({ data: null, error: null }) } };
+}
+type RefundService = {
+  refundPrepayOrder: (input: Row, deps?: Row) => Promise<{ ok: boolean; code?: string; amount?: number }>;
+  closeStalePrepayAttempts: (deps?: Row) => Promise<Record<string, number>>;
+};
+const refundService = (db: ReturnType<typeof tableDb>) => service(db as unknown as ReturnType<typeof fakeDb>) as unknown as RefundService;
+const PAID_ORDER = { id: "o1", status: "accepted", payment_status: "paid", payment_attempt_id: "att-1" };
+const PAID_ATTEMPT = { id: "att-1", menu_site_id: "m1", provider_config_id: "p1", provider_payment_key: "pk", amount: 18500, status: "paid" };
+const REFUND = { menuSiteId: "m1", orderId: "o1", reason: "재료가 떨어졌어요", actorUserId: "u1" };
+
+test("조리 전 온라인 결제 주문: 토스 전액 취소 → 주문 취소 · 환불", async () => {
+  const db = tableDb({ menu_customer_orders: PAID_ORDER, menu_order_payment_attempts: PAID_ATTEMPT });
+  const t = toss();
+  const out = await refundService(db).refundPrepayOrder(REFUND, { toss: t.toss });
+  assert.deepEqual(out, { ok: true, amount: 18500 });
+  assert.deepEqual(t.calls, ["cancel"]);
+  assert.ok(db.writes.some(w => w.table === "menu_customer_orders" && w.values.payment_status === "refunded" && w.values.status === "cancelled"));
+  assert.ok(db.writes.some(w => w.table === "menu_order_payment_cancellations" && w.values.status === "succeeded"));
+  assert.ok(db.writes.some(w => w.table === "menu_order_payment_attempts" && w.values.status === "cancelled"));
+});
+
+test("조리 중이면 환불하지 않고 토스도 부르지 않는다", async () => {
+  const db = tableDb({ menu_customer_orders: { ...PAID_ORDER, status: "cooking" }, menu_order_payment_attempts: PAID_ATTEMPT });
+  const t = toss();
+  const out = await refundService(db).refundPrepayOrder(REFUND, { toss: t.toss });
+  assert.equal(out.code, "NOT_REFUNDABLE");
+  assert.deepEqual(t.calls, []);
+});
+
+test("토스가 거절하면 주문은 그대로 두고 취소 기록은 실패로", async () => {
+  const db = tableDb({ menu_customer_orders: PAID_ORDER, menu_order_payment_attempts: PAID_ATTEMPT });
+  const t = toss({ cancel: async () => { throw new TossApiError(400, "NOT_CANCELABLE_PAYMENT", "취소할 수 없는 결제"); } });
+  const out = await refundService(db).refundPrepayOrder(REFUND, { toss: t.toss });
+  assert.equal(out.code, "REJECTED");
+  assert.ok(!db.writes.some(w => w.table === "menu_customer_orders"));
+  assert.ok(db.writes.some(w => w.table === "menu_order_payment_cancellations" && w.values.status === "failed"));
+});
+
+test("응답 없이 끝난 환불을 다시 누르면 토스 상태로 마무리한다", async () => {
+  const db = tableDb({ menu_customer_orders: PAID_ORDER, menu_order_payment_attempts: PAID_ATTEMPT },
+    { menu_order_payment_cancellations: [{ id: "c-old" }] });
+  const t = toss({ get: async () => ({ ...PAID, status: "CANCELED", cancels: [{ transactionKey: "tx9" }] }) });
+  const out = await refundService(db).refundPrepayOrder(REFUND, { toss: t.toss });
+  assert.equal(out.ok, true);
+  assert.deepEqual(t.calls, []);
+  assert.ok(db.writes.some(w => w.table === "menu_order_payment_cancellations" && w.values.provider_cancel_id === "tx9"));
+});
+
+test("정리 작업: 토스에 없는 오래된 결제 시도는 expired로 닫는다", async () => {
+  const db = tableDb({ menu_order_payment_attempts: ATTEMPT }, { menu_order_payment_attempts: [{ menu_site_id: "m1", provider_order_id: "AM-1" }] });
+  const t = toss({ getByOrderId: async () => { throw new TossApiError(404, "NOT_FOUND_PAYMENT", "없음"); } });
+  const counts = await refundService(db).closeStalePrepayAttempts({ toss: t.toss });
+  assert.deepEqual(counts, { expired: 1 });
+  assert.ok(db.writes.some(w => w.table === "menu_order_payment_attempts" && w.values.status === "expired" && w.values.failure_code === "NOT_OPENED"));
+});

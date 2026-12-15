@@ -87,11 +87,14 @@ export async function mutateOrderAction(
         itemId: formString(formData, "itemId"),
       });
     } else if (intent === "refund") {
-      await refundPaidOrder({
+      const refunded = await refundPaidOrder({
         menuSiteId,
         orderId,
         reason: formString(formData, "reason"),
       });
+      if ("onlineRefund" in refunded && typeof refunded.onlineRefund === "number") {
+        groupMessage = `주문을 취소하고 온라인 결제 ${refunded.onlineRefund.toLocaleString("ko-KR")}원을 손님 카드로 환불했어요.`;
+      }
     } else if (intent === "manual-payment-batch") {
       const result = await markOrdersManualPayment({ menuSiteId, orderIds: formData.getAll("orderIds"), method: formString(formData, "method") });
       groupMessage = `주문 ${result.paid}건의 결제를 기록했어요.`

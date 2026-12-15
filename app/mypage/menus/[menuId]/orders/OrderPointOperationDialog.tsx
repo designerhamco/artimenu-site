@@ -105,7 +105,9 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
           <>
             {refund && <>
               <dl className="am-kv"><div className="am-kv-total"><dt>환불할 금액</dt><dd>{formatAmount(order.totalAmount)}</dd></div></dl>
-              <AmNotice tone="warning">앱에서는 환불로 기록만 해요. 결제한 돈은 매장에서 직접 돌려주세요.</AmNotice>
+              {order.paymentStatus === "paid"
+                ? <AmNotice tone="warning">손님이 휴대폰으로 결제한 주문이에요. 취소하면 토스로 전액 환불돼요(카드사에 따라 3~5일).</AmNotice>
+                : <AmNotice tone="warning">앱에서는 환불로 기록만 해요. 결제한 돈은 매장에서 직접 돌려주세요.</AmNotice>}
             </>}
             <AmField htmlFor={`${formId}-reason`} label={refund ? "환불 사유" : "취소 사유"}>
               <AmTextarea id={`${formId}-reason`} name="reason" minLength={1} maxLength={500} required rows={2} />

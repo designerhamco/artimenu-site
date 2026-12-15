@@ -188,7 +188,7 @@ export default function KitchenDashboard({
       // 2026-12-13 (user: "한번 더블체크"): items still unflagged → ask first; the dialog finishes them all.
       finishAll: () => setFinishId(order.id),
       cancel: (order.status === "received" || order.status === "accepted")
-        && ((canCancel && order.paymentStatus === "unpaid") || (canRefund && order.paymentStatus === "manual_paid"))
+        && ((canCancel && order.paymentStatus === "unpaid") || (canRefund && (order.paymentStatus === "manual_paid" || order.paymentStatus === "paid")))
         ? () => { setCancelError(undefined); setCancelId(order.id); } : undefined,
     };
   }
@@ -199,7 +199,7 @@ export default function KitchenDashboard({
     setCancelError(undefined);
     startTransition(async () => {
       try {
-        const result = await cancelAction({ menuSiteId, orderId, reason, refund: orders.find(order => order.id === orderId)?.paymentStatus === "manual_paid" });
+        const result = await cancelAction({ menuSiteId, orderId, reason, refund: ["manual_paid", "paid"].includes(orders.find(order => order.id === orderId)?.paymentStatus ?? "") });
         if (result.error) { setCancelError(result.error); router.refresh(); return; }
         setSelection(current => current.filter(id => id !== orderId));
         setCancelId(undefined);
