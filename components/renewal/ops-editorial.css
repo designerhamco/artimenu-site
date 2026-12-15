@@ -504,3 +504,12 @@
   .am.am-ops-shell[data-look="editorial"]:has(.am-ops-sidepanel) .am-ops-selbar { left: calc(50% - 200px); }
 }
 .am.am-ops-shell[data-look="editorial"] .am-ops-selbar > :is(span, p):not(.am-ops-selbar-count):not(.am-ops-spacer) { margin: 0 8px 0 0; color: #777; font-size: 13px; font-weight: 400; white-space: nowrap; }
+/* 소리가 꺼져 있어요 (2026-12-15, user: "엉망진창"): inside the page's 32px sides instead of edge to edge,
+   4px corners like every other editorial part, a 36px white button; it sits in the white head above the rooms. */
+.am.am-ops-shell[data-look="editorial"] .am-ops-soundband { min-height: 48px; margin: 16px 32px 0; padding: 6px 6px 6px 16px; border-radius: 4px; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-soundband p { gap: 2px 10px; font-size: 14px; font-weight: 600; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-soundband p span { color: #bbb; font-size: 13px; font-weight: 400; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-soundband button { height: 36px; padding: 0 14px; border-radius: 4px; font-size: 13px; font-weight: 600; }
+@media (max-width: 639px) { .am.am-ops-shell[data-look="editorial"] .am-ops-soundband { margin: 12px 16px 0; } }
+.am.am-ops-shell[data-look="editorial"] .am-ops-page > .am-ops-newband { margin: 16px 32px 0; border-radius: 4px; }
+@media (max-width: 639px) { .am.am-ops-shell[data-look="editorial"] .am-ops-page > .am-ops-newband { margin: 12px 16px 0; } }
