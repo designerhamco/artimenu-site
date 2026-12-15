@@ -5,9 +5,9 @@ import { Link2 } from "@/app/components/ui/site-icon";
 import { formatAmount } from "@/components/mypage/OrderReceipt";
 import type { OrderSettlementIntent } from "@/lib/order-settlement";
 import { initialOrderManagementActionState, type OrderManagementActionState } from "./action-state";
-import { amButtonClass, AmButton, AmField, AmNotice, AmSelect } from "@/components/renewal";
+import { amButtonClass, AmButton, AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
-import type { PointOrderMutation } from "./OrderPointOperationDialog";
+import { PaymentMethodChoice, type PointOrderMutation } from "./OrderPointOperationDialog";
 
 export function SettlementButtons({ intent, disabled, open, reason }: {
   intent: OrderSettlementIntent | undefined; disabled: boolean;
@@ -66,7 +66,7 @@ export default function OrderSettlementDialog({ intent, menuSiteId, mutateAction
       title={titles[intent.action]}
       footer={<>
         <AmButton disabled={pending} onClick={close}>취소</AmButton>
-        <AmButton type="submit" form={formId} variant="primary" disabled={pending}>{paying ? "결제 완료 기록" : titles[intent.action]}</AmButton>
+        <AmButton type="submit" form={formId} variant="primary" disabled={pending} data-ops-key={paying || undefined}>{paying ? "결제했어요" : titles[intent.action]}</AmButton>
       </>}>
       <form id={formId} action={submit} className="am-ops-dlg" aria-busy={pending} data-order-settlement-dialog>
         <ul className="am-ops-dlg-tags" aria-label="선택한 테이블">
@@ -76,12 +76,7 @@ export default function OrderSettlementDialog({ intent, menuSiteId, mutateAction
         {intent.action !== "release" && <dl className="am-kv"><div className="am-kv-total">
           <dt>합계 · 주문 {intent.orderIds.length}건</dt><dd>{formatAmount(intent.total)}</dd>
         </div></dl>}
-        {paying && <AmField htmlFor={`${formId}-method`} label="외부에서 결제한 방법">
-          <AmSelect id={`${formId}-method`} name="method" disabled={pending}>
-            <option value="manual_card">기존 카드 단말기</option>
-            <option value="manual_cash">현금</option>
-          </AmSelect>
-        </AmField>}
+        {paying && <PaymentMethodChoice />}
         {error && <AmNotice tone="error" role="alert">{error}</AmNotice>}
       </form>
     </AmDialog>

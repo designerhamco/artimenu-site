@@ -202,3 +202,86 @@
   .am.am-ops-shell[data-look="editorial"] .am-ops-gt-quick button { height: 44px; border-radius: 4px; }
   .am.am-ops-shell[data-look="editorial"] .am-ops-gt:not([data-compact]):not([data-empty]) { grid-template-columns: 112px minmax(0, 1fr); }
 }
+
+/* ---------- Popups (OpsCounterE 03 · 04) ----------
+   Ops dialogs are portalled out of the shell, so they follow the page: a page holding an editorial shell draws its
+   ops dialogs with the My Page dialog frame (4px, title 20, one ✕, buttons bottom right). */
+.am.am-ops-shell[data-look="editorial"] :is(.am-btn, .am-input, .am-select, .am-textarea)[class] { border-radius: 4px; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] { --ds-ink-3: #777; --ds-line: #e2e2e2; --ds-bg-2: #f6f6f6; --ds-radius: 4px; --am-line: #e2e2e2; --am-line-2: #e2e2e2; --am-field-line: #e2e2e2; --am-muted: #777; --am-ops-screen: #f6f6f6; --am-ops-card-radius: 4px; --am-ops-pill: 4px;
+  border: 0; border-radius: 4px; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog-overlay[data-surface="ops"] { background: rgb(0 0 0 / 40%); }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] :is(.am-btn, .am-input, .am-select, .am-textarea, .site-field, .site-button, .site-chip) { border-radius: 4px; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-dialog-title { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-dialog-subtitle { color: #777; font-size: 14px; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-dialog-foot { border-top: 1px solid #e2e2e2; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-dialog-foot .am-btn { height: 40px; min-height: 40px; font-size: 14px; font-weight: 700; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-ops-selbar-accent:not(:disabled), :root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-ops-btn-accent:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-kv { border-radius: 0; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-notice { border-radius: 4px; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] :is(.am-segment, .am-seg) { border-radius: 4px; }
+
+/* 직접 주문 받기 (POS) */
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"][data-size="pos"] .am-pos-menu { background: #fff; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-tsel { height: 36px; min-height: 36px; border: 1px solid #e2e2e2; border-radius: 4px; font-size: 14px; font-weight: 600; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-cats { gap: 6px; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-cats > button { height: 36px; padding: 0 14px; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; color: #333; font-size: 14px; font-weight: 600; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-cats > button[aria-pressed="true"] { border-color: #000; background: #000; color: #fff; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-search .am-input { height: 40px; min-height: 40px; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-grid { gap: 8px; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-item { min-height: 92px; padding: 14px; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; box-shadow: none; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-item:hover:not(:disabled) { border-color: #000; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-item[data-active] { border-color: #000; box-shadow: inset 0 0 0 1px #000; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-item > b { font-size: 15px; font-weight: 700; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-item > span { color: #777; font-size: 14px; font-weight: 600; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-item > i { min-width: 22px; height: 22px; border-radius: 11px; background: #000; color: #fff; font-size: 12px; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-item[data-soldout] { border-color: #f6f6f6; background: #f6f6f6; opacity: 1; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-item[data-soldout] > :is(b, span) { color: #999; font-weight: 600; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-sheet { border: 1px solid #e2e2e2; border-radius: 4px; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-chip { border-color: #e2e2e2; border-radius: 4px; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-stepper { gap: 0; border: 1px solid #e2e2e2; border-radius: 4px; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-stepper > button { width: 32px; height: 32px; border: 0; border-radius: 0; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-stepper > button:hover:not(:disabled) { background: #f6f6f6; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-stepper > output { min-width: 28px; font-size: 14px; font-weight: 700; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-cart { border-left-color: #e2e2e2; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-lines > li { border-bottom-color: #e2e2e2; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-lines > li > div > span { color: #777; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-lines > li > strong { font-size: 15px; font-weight: 700; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-foot { border-top: 1px solid #e2e2e2; background: #fff; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-pay { display: flex; gap: 0; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-pay > button { flex: 1 1 0; min-height: 40px; border: 1px solid #e2e2e2; border-radius: 0; background: #fff; color: #333; font-size: 13px; font-weight: 600; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-pay > button + button { margin-left: -1px; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-pay > button:first-child { border-radius: 4px 0 0 4px; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-pay > button:last-child { border-radius: 0 4px 4px 0; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-pay > button[aria-checked="true"] { position: relative; border-color: #000; background: #000; color: #fff; font-weight: 700; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-total { border-top: 0; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-total > span { color: #777; font-size: 14px; font-weight: 600; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-total > strong { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] :is(.am-pos-cart, .am-pos-foot) > .am-btn-primary:not(:disabled) { height: 48px; min-height: 48px; border-color: #ff4600; background: #ff4600; color: #fff; font-size: 15px; font-weight: 700; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] :is(.am-pos-cart, .am-pos-foot) > .am-btn-primary:not(:disabled):hover { border-color: #e63f00; background: #e63f00; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] :is(.am-pos-cart, .am-pos-foot) > .am-btn-primary:disabled { height: 48px; min-height: 48px; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-pay { padding: 0; border: 0; border-radius: 0; background: none; }
+/* Real orders (2026-12-15 fix): lines never squash into each other; extra menus fold into "외 n개"; the time stays on one line. */
+.am.am-ops-shell[data-look="editorial"] .am-ops-gt-it > * { flex: none; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-gt-more { color: #777; font-size: 13px; font-weight: 600; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-gt-l > * { flex: none; max-width: 100%; }
+.am.am-ops-shell[data-look="editorial"] :is(.am-ops-gt-el, .am-ops-gt-late) { margin-top: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-gt-el { font-size: 14px; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-gt-r > .am-ops-gt-ft { flex: none; }
+
+/* 결제 수단 (04): joined 카드 | 현금 boxes, chosen black. Plain boxes outside editorial pages too. */
+.am-ops-paymethod { min-width: 0; margin: 0; padding: 0; border: 0; }
+.am-ops-paymethod > legend { margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 700; }
+.am-ops-paymethod > div { display: flex; }
+.am-ops-paymethod label { position: relative; flex: 1 1 0; cursor: pointer; }
+.am-ops-paymethod label + label { margin-left: -1px; }
+.am-ops-paymethod input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.am-ops-paymethod span { display: grid; place-items: center; height: 40px; border: 1px solid #e2e2e2; background: #fff; color: #333; font-size: 14px; font-weight: 600; }
+.am-ops-paymethod label:first-child span { border-radius: 4px 0 0 4px; }
+.am-ops-paymethod label:last-child span { border-radius: 0 4px 4px 0; }
+.am-ops-paymethod input:checked + span { position: relative; border-color: #000; background: #000; color: #fff; font-weight: 700; }
+.am-ops-paymethod input:focus-visible + span { outline: 2px solid #000; outline-offset: 2px; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] [data-ops-key]:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] [data-ops-key]:not(:disabled):hover { border-color: #e63f00; background: #e63f00; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-kv-total dd { font-size: 20px; font-weight: 700; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-kv > [data-minus] dd { color: #e00000; }
+:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-ops-dlg-note { padding: 12px 14px; border-radius: 4px; background: #f6f6f6; color: #333; font-size: 13px; }
