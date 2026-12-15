@@ -156,7 +156,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
         {drawer ? (
           <div className="am-ops-dr-h">
             <div className="am-ops-dr-k">
-              <span>{[drawer.roomName, lead && !group ? `${formatKoreanClockTime(lead.createdAt)?.slice(0, 5)} 주문` : group ? "결합 주문" : null].filter(Boolean).join(" · ")}</span>
+              <span>{[drawer.roomName, lead && !group ? `첫 주문 ${formatKoreanClockTime(ordered.reduce((first, order) => order.createdAt < first ? order.createdAt : first, lead.createdAt))?.slice(0, 5)}` : group ? "결합 주문" : null].filter(Boolean).join(" · ")}</span>
               <button type="button" className="am-ops-iconbtn" aria-label={`${pointLabel} 주문 서랍 닫기`} onClick={drawer.onClose}><X aria-hidden="true" /></button>
             </div>
             <h3 ref={header} tabIndex={-1}>
@@ -256,14 +256,11 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
             ))}
           </div>
         )}
-        {(drawer?.onMove ?? onMove) ? <div className="am-ops-dlinks">
-          <button type="button" className="am-ops-dlink" disabled={pending} onClick={event => (drawer?.onMove ?? onMove)?.(event.currentTarget)}>테이블 이동</button>
-        </div> : null}
       </div>
       {ordered.length > 0 && (
         <div className="am-ops-dfoot">
           <div className="am-ops-dtotal" aria-live="polite">
-            <span>{group ? "결합 결제할 금액" : "결제할 금액"}{!group && ordered.length > 1 ? <span className="am-ops-muted"> (미결제 {selectedUnpaid.length}건)</span> : null}</span>
+            <span>{group ? "결합 결제할 금액" : "결제할 금액"}{!group && selectedUnpaid.length > 0 ? <span className="am-ops-muted"> · 미결제 {selectedUnpaid.length}건</span> : null}</span>
             <b>{formatAmount(total)}</b>
           </div>
           {feedback.status === "error" && feedback.message && !operation && <p role="alert" className="am-ops-alert">{feedback.message}</p>}
@@ -292,6 +289,9 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
             )}
           </div>
           {!group && permissions.canMarkManualPayment && payReason && ordered.some(order => order.paymentStatus === "unpaid") ? <p className="am-ops-dfoot-why">{payReason}</p> : null}
+          {(drawer?.onMove ?? onMove) ? <div className="am-ops-dlinks">
+          <button type="button" className="am-ops-dlink" disabled={pending} onClick={event => (drawer?.onMove ?? onMove)?.(event.currentTarget)}>테이블 이동</button>
+        </div> : null}
           {permissions.canCancelUnpaid && (canCancel || canRefund) && selectedOrder?.acceptStage !== "waiting" && (
             <button type="button" className="am-ops-dfoot-cancel" disabled={pending}
               onClick={event => {
