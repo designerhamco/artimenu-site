@@ -948,3 +948,5 @@
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-orderbody .am-ops-ogrid > :is(.am-ops-ocell, .am-ops-ocell-empty) { min-height: 134px; }
 }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-floor-canvas > .am-ops-floor-cell[data-static] { border-color: #e2e2e2; background: transparent; cursor: default; pointer-events: none; }
+/* Late box: the words sit in the middle of the box with equal sides (2026-12-15, user: "가운데 정렬이 아닌가?"). */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-late { justify-content: center; padding: 3px 8px; text-align: center; }
