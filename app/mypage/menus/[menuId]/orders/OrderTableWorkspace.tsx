@@ -10,6 +10,7 @@ import { Check, Grid2X2, Link2, List, Plus, PrinterFill, Timer, X } from "@/app/
 import { amButtonClass } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { AmOpsCard } from "@/components/renewal/AmOps";
+import { AmOpsWideToggle } from "@/components/renewal/AmOpsWideToggle";
 import { AmCheck, AmOpsSidePanel, AmOpsStageFilter, AmOpsTitlebarTools, AmRoomTabs, AmViewSwitch, useAmMinWidth } from "@/components/renewal/AmOpsWork";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import { OrderGridTile } from "@/components/mypage/OrderCardSummary";
@@ -566,7 +567,7 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
           {room && floorPlan.available ? (
             <AmRoomTabs label="주문 내역 룸" rooms={floor.rooms.map(item => ({ ...item, count: roomCounts.get(item.id) ?? 0, fresh: roomFresh.get(item.id) }))} includeAll={view === "list"} allFresh={allFresh} value={view === "list" ? activeListRoom : room.id}
               after={roomRow ? <><span className="am-ops-filter-sep" aria-hidden="true" />{stages}</> : undefined}
-              trailing={view === "list" ? <span className="am-ops-listtools-slot" ref={setListToolsSlot} /> : undefined} onValueChange={id => {
+              trailing={view === "list" ? <span className="am-ops-listtools-slot" ref={setListToolsSlot} /> : <AmOpsWideToggle />} onValueChange={id => {
               if (view === "list") {
                 setListRoomId(id);
                 return;

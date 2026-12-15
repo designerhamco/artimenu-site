@@ -1009,3 +1009,78 @@
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row > .am-ops-dfoot-main,
 :root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dfoot-row > .am-ops-dfoot-main { grid-column: 1 / -1; order: -1; width: 100%; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row > .am-btn:only-child { grid-column: 1 / -1; }
+
+/* ===== Counter fit, canvas OpsCounterFit (2026-12-15, user: "시안대로 만들어") ===== */
+/* 01 · A page head with sub tabs is one 64px row: tabs on the left, tools on the right. The top menu already marks
+   the page, so the big title stays only for screen readers. Pages without tabs keep their title. */
+@media (min-width: 1024px) {
+  .am.am-ops-shell.am-ops-shell .am-ops-main > .am-ops-titlebar:has(> nav) { grid-template-columns: auto minmax(0, 1fr) auto; height: 65px; padding: 0 32px; }
+  .am.am-ops-shell.am-ops-shell .am-ops-titlebar:has(> nav) > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .am.am-ops-shell.am-ops-shell .am-ops-titlebar:has(> nav) > .am-ops-tabs { grid-row: 1; grid-column: 1; height: 64px; margin: 0; }
+  .am.am-ops-shell.am-ops-shell .am-ops-titlebar:has(> nav) > .am-ops-tabs .am-ops-tab { height: 64px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] { --ops-head: 176px; }
+}
+@media (min-width: 1280px) { .am.am-ops-shell.am-ops-shell[data-look="editorial"] { --ops-head: 129px; } }
+/* 03 · 크게 보기: the top bar folds away, the page head and the room · stage row stay; boards fill what is left. */
+.am.am-ops-shell .am-ops-wide { display: none; }
+@media (min-width: 1024px) {
+  .am.am-ops-shell.am-ops-shell .am-ops-wide { display: inline-flex; align-items: center; gap: 6px; height: 40px; min-height: 40px; margin-left: auto; padding: 0 14px; border: 1px solid #000; border-radius: 4px; background: #fff; color: #000; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .am.am-ops-shell.am-ops-shell[data-wide] > .am-ops-top { display: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"][data-wide] { --ops-topbar: 0px; --ops-head: 65px; }
+}
+/* 04 · Cards in three sizes by cell width. Height never changes; nothing is cut in half or leaves the card. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-bt { display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: auto; white-space: nowrap; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-bt > :is(.am-ops-gt-el, .am-ops-gt-late) { margin-top: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-new2 { flex: none; display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 2px; background: #ff4600; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-lam { display: none; margin-left: auto; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-ft[data-long] > small { display: none; }
+@media (min-width: 640px) {
+  /* NEW sits on the bottom line, not after the name */
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-ocell .am-ops-gt-nm > .am-ops-gt-new { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  /* wide: name up to two lines, then … */
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-ocell .am-ops-gt-nm { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; flex: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-ocell .am-ops-gt-nm .am-ops-important-star { display: inline-block; margin-right: 4px; vertical-align: -1px; }
+}
+@media (max-width: 639px) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-bt { display: contents; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-new2 { display: none; }
+}
+/* medium (200–279px): left 108px, 17px name on one line, menus 2 lines, no order number, no NEW words */
+@container oecell (max-width: 279px) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt:not([data-compact]):not([data-empty]) { grid-template-columns: 108px minmax(0, 1fr); }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt:not([data-empty]) > :is(.am-ops-gt-l, .am-ops-gt-r) { padding: 12px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-ocell .am-ops-gt-nm { display: block; -webkit-line-clamp: none; font-size: 17px; white-space: nowrap; text-overflow: ellipsis; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-ocell .am-ops-gt-nmtx { display: inline; white-space: nowrap; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-it > span:nth-child(n+3) { display: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-ft > small,
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-new2 { display: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-am { font-size: 15px; }
+}
+/* narrow (under 200px): one column — name, stage, time and the amount */
+@container oecell (max-width: 199px) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt:not([data-compact]):not([data-empty]) > .am-ops-gt-l { padding: 12px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-l > .am-ops-gt-st[data-tone="unpaid"] { display: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-lam { display: inline; }
+}
+@container oecell (max-width: 199px) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt:not([data-compact]):not([data-empty]) { grid-template-columns: minmax(0, 1fr); }
+}
+/* 05 · Slim drawer foot (from 1280px): amount + 결제하기 on one row, then 청구서 · 주문 추가 · 테이블 이동 as text
+   buttons; why 결제하기 is off stays on the button (title) and for screen readers. */
+@media (min-width: 1280px) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dfoot { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); align-items: center; gap: 12px 0; padding: 16px 24px 20px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dfoot > .am-ops-dtotal { grid-row: 1; grid-column: 1 / 4; display: grid; justify-content: start; gap: 2px; margin: 0; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dfoot > .am-ops-dtotal > span { font-size: 13px; color: #777; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dfoot > .am-ops-dtotal > b { font-size: 26px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dfoot-row { display: contents; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dfoot-row > .am-ops-dfoot-main { grid-row: 1; grid-column: 4; justify-self: end; width: auto; min-width: 160px; order: 0; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dfoot-row > .am-btn:not(.am-ops-dfoot-main) { grid-row: 2; height: 28px; min-height: 28px; margin-right: 16px; padding: 0; border: 0; background: none; font-size: 14px; font-weight: 600; color: #000; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dfoot-row > .am-btn:not(.am-ops-dfoot-main):nth-child(2) { grid-column: 2; padding-left: 16px; border-left: 1px solid #e2e2e2; border-radius: 0; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dfoot-row > .am-btn:not(.am-ops-dfoot-main):hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dfoot-row > .am-btn:not(.am-ops-dfoot-main):disabled { background: none; color: #a3a3a3; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dfoot > .am-ops-dlinks { grid-row: 2; grid-column: 3; margin: 0; padding: 0 0 0 16px; border-left: 1px solid #e2e2e2; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dfoot > .am-ops-dlinks .am-ops-dlink { font-size: 14px; font-weight: 600; color: #000; text-decoration: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dfoot > .am-ops-dfoot-cancel { grid-row: 2; grid-column: 4; justify-self: end; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dfoot > .am-ops-dfoot-why { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dfoot > .am-ops-alert { grid-column: 1 / -1; }
+}
