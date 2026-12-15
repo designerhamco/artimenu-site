@@ -460,11 +460,11 @@
 .am.am-ops-shell[data-look="editorial"] .am-ops-rooms .am-ops-stage > i { display: none; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-rooms .am-ops-stage > small { color: #999; font-size: 13px; font-weight: 400; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-rooms .am-ops-stage[aria-pressed="true"] > small { color: #bbb; }
-/* floor cells keep the mockup card (132px left side, 20px name, 15px menus): a floor plan with many
-   columns scrolls sideways instead of squeezing the cards (as decided 2026-12-13: never cut text to fit). */
+/* floor cells share the width so every table fits one screen (2026-12-15, user: "한 화면에 다 보여져야");
+   narrow cells slim (<280px) or stack (<200px) instead of cutting text; below 160px the board scrolls. */
 @media (min-width: 640px) {
   .am.am-ops-shell[data-look="editorial"] [data-order-density]:not([data-order-density="compact"]) > .am-ops-ogrid,
-  .am.am-ops-shell[data-look="editorial"] .am-ops-ogrid { --og-w: 316px; }
+  .am.am-ops-shell[data-look="editorial"] .am-ops-ogrid { --og-w: 160px; }
   .am.am-ops-shell[data-look="editorial"] [data-order-density="compact"] > .am-ops-ogrid { --og-w: 160px; }
 }
 /* empty slots (no table there) are drawn, as the mockup's empty tables are, with a dashed line */
@@ -862,3 +862,18 @@
 }
 @media (max-width: 639px) { .am.am-ops-shell.am-ops-shell .am-ops-status > .am-ops-live { right: 84px; } }
 @media (max-width: 639px) { .am.am-ops-shell.am-ops-shell .am-ops-status > .am-ops-live .am-ops-live-text { max-width: 2.6em; } }
+
+/* 테이블 배치 uses the 카운터 floor card (2026-12-15, user: "테이블 배치 = 카운터에 보이는 카드 모양, 카드 배치가 똑같아야"):
+   white card, 1px #e2e2e2 line, 4px corners, no shadow, 20px name top left with 16px 20px inside, gray 13px line;
+   empty cells dashed #d6d6d6 like the counter's; the chosen card has the counter's black edge; the board sits on the
+   same flat gray face. Same grid, cells and editing as before. */
+.am.am-ops-shell.am-ops-shell [data-ops-tables] [data-floor-room-management] > .am-floor-ws-canvas { padding: 0; border-radius: 0; background: transparent; }
+.am.am-ops-shell.am-ops-shell [data-ops-tables] .am-floor-canvas > .am-floor-obj[data-point-kind] { border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; box-shadow: none; }
+.am.am-ops-shell.am-ops-shell [data-ops-tables] .am-floor-canvas > .am-floor-obj[data-point-kind="kiosk"] { border: 1px dashed #999; }
+.am.am-ops-shell.am-ops-shell [data-ops-tables] .am-floor-canvas > .am-floor-obj[data-point-kind][data-disabled="true"] { background: #f6f6f6; }
+.am.am-ops-shell.am-ops-shell [data-ops-tables] .am-floor-canvas > .am-floor-obj[data-point-kind]:is([data-selected="true"], [data-checked="true"]) { outline: none; border-color: #000; box-shadow: inset 0 0 0 1px #000; }
+.am.am-ops-shell.am-ops-shell [data-ops-tables] .am-floor-obj .am-floor-obj-interaction { padding: 16px 20px; }
+.am.am-ops-shell.am-ops-shell [data-ops-tables] .am-floor-obj .am-floor-obj-label { font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: 0; color: #000; }
+.am.am-ops-shell.am-ops-shell [data-ops-tables] .am-floor-obj .am-floor-obj-summary { font-size: 13px; font-weight: 600; color: #777; }
+.am.am-ops-shell.am-ops-shell [data-ops-tables] .am-floor-canvas > .am-ops-floor-cell { border: 1px dashed #d6d6d6; border-radius: 4px; color: #999; }
+.am.am-ops-shell.am-ops-shell [data-ops-tables] .am-floor-canvas > .am-ops-floor-cell:is(:hover:not(:disabled), [data-drop]) { border-color: #000; background: #fff; color: #000; }
