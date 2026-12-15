@@ -1,6 +1,12 @@
 import { notFound } from "next/navigation";
 import { AmOpsBrandMark, AmOpsShell, type AmOpsNavItem } from "@/components/renewal/AmOpsShell";
 import OperationFeatureNavigation from "@/components/mypage/OperationFeatureNavigation";
+import OperationFeatureToggle from "@/components/mypage/OperationFeatureToggle";
+import OperationsDashboardRefresh from "@/components/mypage/OperationsDashboardRefresh";
+import { AmOpsState } from "@/components/renewal/AmOps";
+import AmOpsClock from "@/components/renewal/AmOpsClock";
+import AmOpsFullscreen from "@/components/renewal/AmOpsFullscreen";
+import AmOpsAccount from "@/components/renewal/AmOpsAccount";
 import OrderDashboard from "@/app/mypage/menus/[menuId]/orders/OrderDashboard";
 import { floorCellRect } from "@/lib/menu-floor-plan";
 import type { OrderDashboardOrder } from "@/lib/server/order-management-service";
@@ -91,7 +97,15 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
   ];
   return <AmOpsShell canvas="muted" look="editorial" title="카운터" items={items}
     tabs={<OperationFeatureNavigation menuId={SITE} feature="orders" orderHistory={history} historyAvailable canConfigure count={7} />}
-    brand={<AmOpsBrandMark name="메종 마레 성수" colorKey={SITE} />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}>
+    brand={<AmOpsBrandMark name="메종 마레 성수" colorKey={SITE} />}
+    status={<>
+      <OperationsDashboardRefresh live poll={false} renderedAt={now} />
+      <AmOpsState on control><OperationFeatureToggle menuId={SITE} feature="orders" enabled canEnable activeTablesReady toolbarLabel="주문 받기" /></AmOpsState>
+      <AmOpsState on control><OperationFeatureToggle menuId={SITE} feature="calls" enabled canEnable activeTablesReady toolbarLabel="호출 받기" /></AmOpsState>
+      <AmOpsClock />
+      <AmOpsFullscreen labelled={false} />
+    </>}
+    account={<AmOpsAccount userId="00000000-0000-4000-8000-0000000000aa" email="owner@example.com" name="김사장" avatarUrl={null} owner />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}>
     <OrderDashboard menuSiteId={SITE} menuSiteName="메종 마레 성수" orders={orders} floorPlan={floorPlan} autoRefresh={false}
       view={history
         ? { kind: "history", filters: {} as never, totalCount: orders.length, olderCursor: null, newerCursor: null, tables: [], rooms: [{ id: "hall", name: "1층 홀" }, { id: "terrace", name: "테라스" }], handlers: [] }

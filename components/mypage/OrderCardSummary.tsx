@@ -92,6 +92,15 @@ const TILE_ITEM_LINES = 3;
 
 export type OrderGridTileItem = { name: string; quantity: number; options?: string };
 
+/** "17분" under an hour, "23:21" (hours:minutes) from an hour on; null when the time is unknown. */
+export function shortTileElapsed(createdAt: string | null | undefined, now: number | null): string | null {
+  if (!createdAt || now === null) return null;
+  const minutes = Math.floor((now - Date.parse(createdAt)) / 60_000);
+  if (!Number.isFinite(minutes) || minutes < 0) return null;
+  if (minutes < 60) return `${minutes}분`;
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
 /**
  * Floor-plan tile (store operations editorial, 2026-12-15 counter canvas OpsCounterE 01 · 01-3 · 01-5): landscape —
  * the left column holds the name (★, NEW for an order this device has not opened), the stage and 미결제 as two dot
@@ -112,8 +121,11 @@ export function OrderGridTile({ pointLabel, order, records, items, now, accept, 
   now: number | null;
   compact: boolean;
 }) {
-  const elapsed = order.processing || order.unpaid ? formatElapsedMinutes(order.createdAt, now) : null;
-  const late = Boolean(elapsed && order.processing && order.createdAt && isLateOrder(order.createdAt, now));
+  const elapsedFull = order.processing || order.unpaid ? formatElapsedMinutes(order.createdAt, now) : null;
+  const late = Boolean(elapsedFull && order.processing && order.createdAt && isLateOrder(order.createdAt, now));
+  // 2026-12-15 (user: "00:00 늦음 이렇게만 하면 덜 잘릴거아냐"): from an hour on the card says "H:MM" so it fits the
+  // left column on one line; under an hour stays "n분". The full wording is the title.
+  const elapsed = elapsedFull ? shortTileElapsed(order.createdAt, now) ?? elapsedFull : null;
   const stage = tileStage(order.orderStatus, accept);
   const unpaid = records.some(record => record.unpaid);
   const total = records.reduce((sum, record) => sum + (record.totalAmount ?? 0), 0);
@@ -128,8 +140,8 @@ export function OrderGridTile({ pointLabel, order, records, items, now, accept, 
       <span className="am-ops-gt-st" data-tone={stage.tone}><i aria-hidden="true" />{stage.label}</span>
       {unpaid ? <span className="am-ops-gt-st" data-tone="unpaid"><i aria-hidden="true" />미결제</span> : null}
       {elapsed ? late
-        ? <span className="am-ops-gt-late" title={`${LATE_ORDER_MINUTES}분이 지났어요`}>{elapsed} 늦음</span>
-        : <span className="am-ops-gt-el">{elapsed} 지남</span> : null}
+        ? <span className="am-ops-gt-late" title={`${elapsedFull} 지났어요 (${LATE_ORDER_MINUTES}분이 넘었어요)`}>{elapsed} 늦음</span>
+        : <span className="am-ops-gt-el" title={`${elapsedFull} 지났어요`}>{elapsed} 지남</span> : null}
     </span>
     {!compact ? <span className="am-ops-gt-r">
       {items.length ? <span className="am-ops-gt-it">
