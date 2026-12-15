@@ -883,3 +883,10 @@
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] td:has(> .am-ops-hstate) { overflow: hidden; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] .am-ops-hstate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] .am-ops-hstate::before { display: inline-block; margin-right: 6px; vertical-align: 2px; }
+
+/* Narrow floor cards (live check 2026-12-15): the name never breaks letter by letter — NEW drops under it —
+   and the elapsed / late line stays on one line. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-nm { flex-wrap: wrap; row-gap: 4px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-nmtx { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] :is(.am-ops-gt-el, .am-ops-gt-late) { white-space: nowrap; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-late { display: inline-flex; width: max-content; max-width: 100%; }
