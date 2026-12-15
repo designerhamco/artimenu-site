@@ -87,6 +87,9 @@ function tileStage(status: string | undefined, accept?: OrderAcceptStage) {
   return { tone: "cancelled", label: "주문 취소" } as const;
 }
 
+/** A floor cell lists at most this many menus, then "외 n개" (the drawer shows every line). */
+const TILE_ITEM_LINES = 3;
+
 export type OrderGridTileItem = { name: string; quantity: number; options?: string };
 
 /**
@@ -129,7 +132,10 @@ export function OrderGridTile({ pointLabel, order, records, items, now, accept, 
         : <span className="am-ops-gt-el">{elapsed} 지남</span> : null}
     </span>
     {!compact ? <span className="am-ops-gt-r">
-      {items.length ? <span className="am-ops-gt-it">{items.map((item, index) => <span key={index}><b>{item.quantity} ×</b>{item.name}{item.options ? <em>{item.options}</em> : null}</span>)}</span> : null}
+      {items.length ? <span className="am-ops-gt-it">
+        {items.slice(0, TILE_ITEM_LINES).map((item, index) => <span key={index}><b>{item.quantity} ×</b>{item.name}{item.options ? <em>{item.options}</em> : null}</span>)}
+        {items.length > TILE_ITEM_LINES ? <small className="am-ops-gt-more">외 {items.length - TILE_ITEM_LINES}개</small> : null}
+      </span> : null}
       <span className="am-ops-gt-ft">
         {order.orderNumber ? <small>#{order.orderNumber}{records.length > 1 ? ` 외 ${records.length - 1}건` : ""}</small> : null}
         {total > 0 ? <span className="am-ops-gt-am" title={partlyPaid ? `전체 ${formatAmount(total)} 중 결제 남은 금액` : undefined}>{partlyPaid ? <small>남은</small> : null}{formatAmount(partlyPaid ? unpaidTotal : total)}</span> : null}

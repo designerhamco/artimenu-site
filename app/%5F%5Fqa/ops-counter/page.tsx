@@ -25,6 +25,21 @@ function order(now: number, id: number, table: string, minutes: number, status: 
   };
 }
 
+const item = (id: string, name: string, price: number) => ({ id, name, price, optionGroups: [] });
+async function loadSampleCatalog() {
+  "use server";
+  return { catalog: [
+    { id: "coffee", name: "커피", items: [item("m1", "아메리카노", 4500), item("m2", "카페 라떼", 5000), item("m3", "바닐라 라떼", 5500), item("m4", "콜드브루", 5500), item("m5", "플랫 화이트", 5500), item("m6", "에스프레소", 4000), item("m7", "카푸치노", 5000), item("m8", "디카페인 아메리카노", 5000)],
+      soldOut: [{ id: "s1", name: "시즌 라떼", price: 6000 }] },
+    { id: "bakery", name: "베이커리", items: [item("b1", "크루아상", 4500), item("b2", "스콘", 3800)] },
+    { id: "pasta", name: "파스타", items: [item("p1", "트러플 파스타", 24000), item("p2", "뇨끼", 18000)] },
+  ] };
+}
+async function submitSampleOrder() {
+  "use server";
+  return { error: "시험 화면이라 주문을 넣지 않아요." };
+}
+
 /** Request time for the sample orders (a server-only fixture, so read outside render rules). */
 function sampleNow() {
   return new Date().getTime();
@@ -51,7 +66,7 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
   const orders = [
     order(now, 1060, "t1", 3, "received", [["아메리카노", 2, 4500, "샷 추가 · 얼음 적게"], ["크루아상", 1, 10500]], { acceptStage: "waiting", important: { memo: "단골 · 아메리카노는 연하게" }, requestText: "포크 2개 주세요" }),
     order(now, 1052, "t2", 12, "cooking", [["뇨끼", 1, 18000], ["리코타 샐러드", 1, 16000]]),
-    order(now, 1041, "t3", 48, "served", [["코스 B", 2, 185000], ["와인 페어링", 2, 120000]]),
+    order(now, 1041, "t3", 1324, "served", [["Chardonnay", 1, 90000, "Bottle"], ["한우 안심", 1, 98000], ["제주 은도", 1, 42000], ["Non-alcohol pairing", 1, 60000], ["Champagne", 1, 143000]]),
     order(now, 1055, "t5", 9, "ready", [["라자냐", 1, 21000], ["탄산수", 2, 3000]]),
     order(now, 1061, "t7", 1, "received", [["트러플 파스타", 2, 24000]], { acceptStage: "waiting" }),
     order(now, 1049, "t8", 17, "cooking", [["스테이크", 1, 45000], ["구운 감자", 1, 7000]], { important: { memo: null } }),
@@ -74,6 +89,6 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
         ? { kind: "history", filters: {} as never, totalCount: orders.length, olderCursor: null, newerCursor: null, tables: [], rooms: [{ id: "hall", name: "1층 홀" }, { id: "terrace", name: "테라스" }], handlers: [] }
         : { kind: "current", filters: {} as never, totalCount: null, olderCursor: null, newerCursor: null, tables: [] }}
       permissions={{ canManage: true, canManageKitchen: true, canCancelUnpaid: true, canMarkManualPayment: true }}
-      autoAccept={false} />
+      autoAccept={false} manualOrderActions={{ load: loadSampleCatalog, submit: submitSampleOrder }} />
   </AmOpsShell>;
 }

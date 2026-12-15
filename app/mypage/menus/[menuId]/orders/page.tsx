@@ -93,7 +93,7 @@ export default async function OrderDashboardPage({
 
   return (
     <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="orders" canvas="muted" look="editorial"
-      title={current ? "현재 주문" : "주문 이력"}
+      title="카운터"
       tabs={<OperationFeatureNavigation menuId={menuId} feature="orders" settings={false} orderHistory={!current} historyAvailable={selectedSite.operationAccess.orders} canConfigure={selectedSite.isOwner} canManageDevices={selectedSite.tableSetupAvailable && selectedSite.permissions.includes("table.manage")}
         count={current ? orders.filter(isCurrentOrder).length : currentCount} />}>
       <OperationsViewLayout title="카운터" selectable={false} help={<InfoTooltip label="카운터 안내"><p>ArtiMenu는 이 후불 흐름에서 카드 승인을 수행하지 않아요.</p><p>조리 상태는 주방 대시보드와 함께 갱신돼요. 테이블·키오스크를 선택하면 전체 주문과 처리 상태를 확인할 수 있어요.</p></InfoTooltip>}>
