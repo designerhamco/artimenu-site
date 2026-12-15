@@ -220,7 +220,9 @@ export default function OrderDashboard({
             <input type="hidden" name="menuSiteId" value={recordMenuSiteId} />
             <input type="hidden" name="orderId" value={order.id} />
             <AmField htmlFor={`${field}-refund`} label="환불 후 주문 취소"
-              hint={`앱에서는 환불로 기록만 해요. 결제한 ${formatAmount(order.totalAmount)}은 매장에서 직접 돌려주세요.`}>
+              hint={order.paymentStatus === "paid"
+                ? `손님이 휴대폰으로 결제한 주문이에요. 취소하면 ${formatAmount(order.totalAmount)}이 토스로 전액 환불돼요.`
+                : `앱에서는 환불로 기록만 해요. 결제한 ${formatAmount(order.totalAmount)}은 매장에서 직접 돌려주세요.`}>
               <AmTextarea id={`${field}-refund`} name="reason" required maxLength={500} rows={2} placeholder="환불 사유" />
             </AmField>
             <div className="am-ops-odetail-actions">

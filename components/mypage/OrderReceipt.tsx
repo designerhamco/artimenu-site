@@ -7,7 +7,7 @@ export const STATUS_LABELS: Record<string, string> = { ...CUSTOMER_ORDER_STATUS_
 export const PAYMENT_LABELS: Record<string, string> = {
   unpaid: "미결제",
   manual_paid: "외부 결제 완료",
-  paid: "PG 결제 완료",
+  paid: "결제 완료 · 온라인",
   cancelled: "결제 취소",
   refunded: "환불 완료",
 };

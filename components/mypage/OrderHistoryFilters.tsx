@@ -4,7 +4,7 @@ import {useRouter} from "next/navigation";
 import {Search} from "@/app/components/ui/site-icon";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import {ORDER_HISTORY_GROUPS,ORDER_HISTORY_GROUP_LABELS,ORDER_PAYMENT_STATUSES,orderHistoryDates,orderHistoryHref,type OrderHistoryFilters as Filters} from "@/lib/order-history-query";
-const payments:Record<string,string>={unpaid:"미결제",manual_paid:"외부 결제 완료",paid:"PG 결제 완료",cancelled:"결제 취소",refunded:"환불 완료"};
+const payments:Record<string,string>={unpaid:"미결제",manual_paid:"외부 결제 완료",paid:"온라인 결제 완료",cancelled:"결제 취소",refunded:"환불 완료"};
 /**
  * History filter row (renewal C, OpsSubC 02-2): state chips with counts (전체 · 완료 · 진행 중 · 취소 · 환불), then pill
  * selects that apply as soon as they change (기간 · 룸 · 결제 · 처리한 사람 · 테이블), the two dates only for 직접 선택, and
