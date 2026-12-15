@@ -12,6 +12,7 @@ import { formatAmount, PAYMENT_LABELS } from "@/components/mypage/OrderReceipt";
 import OrderStage from "@/components/mypage/OrderStage";
 import { isLateOrder } from "@/components/mypage/OrderCardSummary";
 import { formatElapsedMinutes, formatKoreanClockTime, formatKoreanDateTime } from "@/lib/korean-date-time";
+import { shortTileElapsed } from "@/components/mypage/OrderCardSummary";
 import { isCurrentOrder } from "@/lib/order-history-query";
 import { getOrderListGroups, type OrderListSearchField } from "@/lib/order-management-list";
 import type { OrderDashboardOrder, OrderDashboardPageData } from "@/lib/server/order-management-service";
@@ -179,7 +180,7 @@ export default function OrderManagementList({ toolsSlot, orders, roomNames, menu
                     </td>
                     <td data-nowrap>
                       {clock ? <time dateTime={order.createdAt} title={formatKoreanDateTime(order.createdAt)}>{clock}</time> : "–"}
-                      {elapsed ? <> · {late ? <span className="am-ops-gt-late">{elapsed} · 늦음</span> : <span>{elapsed}</span>}</> : null}
+                      {elapsed && late ? <> <span className="am-ops-gt-late" title={`${elapsed} 지났어요`}>{shortTileElapsed(order.createdAt, now) ?? elapsed} 늦음</span></> : null}
                     </td>
                     <td className="am-ops-otable-menu">{order.items.map(item => `${item.quantity} × ${item.name}${item.priceNote ? ` (${item.priceNote})` : ""}`).join(" · ") || "–"}</td>
                     <td><OrderStage status={order.status} accept={order.acceptStage} /></td>

@@ -525,3 +525,47 @@
 /* the order number always shows on a floor card (mockup "#1060"), also on narrow cards: it wraps above the amount */
 .am.am-ops-shell[data-look="editorial"] .am-ops-gt-ft { flex-wrap: wrap; column-gap: 8px; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-gt-ft > small { display: inline; color: #777; font-size: 13px; font-weight: 400; }
+/* menu lines wrap instead of "…" (the earlier "> *" rule lost to "> span"); the late box grows with its words */
+.am.am-ops-shell[data-look="editorial"] .am-ops-gt-it > span { overflow: visible; white-space: normal; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-gt-it { overflow: visible; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-gt-late { display: inline-flex; align-items: center; height: auto; min-height: 24px; padding: 2px 8px; line-height: 1.35; white-space: nowrap; }
+
+/* Pages under the counter head other than the board (주문 이력, the list): the page keeps the 32px sides and the gray
+   work area like the board (2026-12-15, user: "이거 왜이래" — history ran to the window edge). */
+.am.am-ops-shell[data-look="editorial"] .am-ops-page:not(:has(.am-ops-orderbody)) { padding: 20px 32px 32px; background: #f6f6f6; }
+@media (max-width: 639px) { .am.am-ops-shell[data-look="editorial"] .am-ops-page:not(:has(.am-ops-orderbody)) { padding: 16px 16px 96px; } }
+
+/* 리스트 (OpsCounterE "리스트 · 여러 개 골랐을 때"): one white box with a 1px line and 4px corners; head 44px 13px gray
+   over a black rule; stage groups 44px on #f6f6f6; rows 64px split by #e2e2e2; table 15px bold with the room under it;
+   order number 14px plain; time 14px gray with the "n분 늦음" box; menus 14px; amount 15px bold; 32px buttons. */
+.am.am-ops-shell[data-look="editorial"] .am-ops-tablewrap { border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; overflow: auto; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable th { height: 44px; padding: 0 12px; border: 0; border-bottom: 1px solid #000; background: #fff; color: #777; font-size: 13px; font-weight: 600; text-align: left; white-space: nowrap; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable td { height: 64px; padding: 0 12px; border: 0; border-top: 1px solid #e2e2e2; background: #fff; color: #000; font-size: 14px; font-weight: 400; vertical-align: middle; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable :is(th, td):first-child { padding-left: 20px; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable :is(th, td):last-child { padding-right: 20px; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable :is(th, td)[data-align="end"] { text-align: right; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable tr:first-child > td { border-top: 0; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable .am-ops-otable-grp > td { height: 44px; background: #f6f6f6; color: #000; font-size: 14px; font-weight: 700; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable tr:has(input:checked) > td { background: #fafafa; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable-point { display: grid; gap: 2px; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable-point > b { font-size: 15px; font-weight: 700; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable-point > small { color: #777; font-size: 13px; font-weight: 400; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable-no .am-ops-link { color: #000; font-size: 14px; font-weight: 400; text-decoration: none; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable-no .am-ops-link:hover { text-decoration: underline; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable-no .am-ops-iconbtn { display: none; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable td > time { color: #777; font-size: 14px; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable td > .am-ops-gt-late { display: inline-flex; align-items: center; height: 24px; margin-left: 4px; padding: 0 8px; border-radius: 4px; background: #fdeeee; color: #c81e1e; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable-menu { color: #333; font-size: 14px; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable td > b { font-size: 15px; font-weight: 700; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable-todo { display: inline-flex; justify-content: flex-end; gap: 6px; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable-todo :is(.am-btn, .am-btn-sm) { height: 32px; min-height: 32px; padding: 0 12px; border-radius: 4px; font-size: 13px; font-weight: 600; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable-pay { display: inline-flex; align-items: center; gap: 6px; color: #777; font-size: 13px; font-weight: 600; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable-pay::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #999; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable-pay[data-paid] { color: #000; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-otable-pay[data-paid]::before { background: #0a8a4a; }
+/* search · sort at the right of the filter row: 40px boxes like the mockup's one search box */
+.am.am-ops-shell[data-look="editorial"] .am-ops-listtools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-listtools :is(.am-select, .am-input) { height: 40px; min-height: 40px; border: 1px solid #e2e2e2; border-radius: 4px; font-size: 14px; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-listtools .am-ops-search { width: 220px; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-listtools .am-select { width: auto; min-width: 0; padding-right: 32px; }
