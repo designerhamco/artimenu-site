@@ -78,7 +78,7 @@ export default function KitchenDashboard({
   }, [note]);
   const [cancelId, setCancelId] = useState<string>();
   const [cancelError, setCancelError] = useState<string>();
-  const [printing, setPrinting] = useState<KitchenOrder[]>([]);
+  const [printing, setPrinting] = useState<Array<{ order: KitchenOrder; variant: "bill" | "kitchen" }>>([]);
   // Opened from the 주방용 바로가기: its own browser profile starts empty, so the address carries the print settings.
   useEffect(() => {
     const { autoPrint: auto, paper } = readKitchenShortcutParams(window.location.search);
@@ -244,13 +244,13 @@ export default function KitchenDashboard({
   const nowButton = !progressOpen && (
     <button type="button" className={amButtonClass({ size: "sm" })} aria-expanded={false} onClick={() => setProgressOpen(true)}>지금 만들 것</button>
   );
-  const printOrder = (order: KitchenOrder) => setPrinting([order]);
+  const printOrder = (order: KitchenOrder, variant: "bill" | "kitchen" = "bill") => setPrinting([{ order, variant }]);
   const menuFilterProps = { groups: menuGroups, selection: selectedMenus, onChange: setMenuFilter };
   const stageFilterProps = { selected: stageFilter, onChange: setStageFilter };
 
   return (
     <>
-      <ReceiptPrintSheet receipts={printing.map(order => ({ key: order.id, order, menuSiteName }))} />
+      <ReceiptPrintSheet receipts={printing.map(({ order, variant }) => ({ key: order.id, order, menuSiteName, variant }))} />
       <div className="print:hidden">
         <AmOpsTitlebarTools>
           {/* 룸 고르기는 룸이 둘 이상일 때만 (2026-12-14): one room needs no switch. Phones show it too. */}
@@ -378,7 +378,7 @@ export default function KitchenDashboard({
                 title={ready ? undefined : "고른 주문의 메뉴 깃발을 모두 꽂으면 누를 수 있어요"}
                 onClick={() => move(selectedOrders.map(order => order.id), action)}>{BULK_LABELS[action]}</button>;
             })}
-            <button type="button" className={amButtonClass()} disabled={pending} onClick={() => setPrinting(selectedOrders)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
+            <button type="button" className={amButtonClass()} disabled={pending} onClick={() => setPrinting(selectedOrders.map(order => ({ order, variant: "bill" as const })))}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
             <button type="button" className="am-ops-iconbtn" aria-label="선택 해제" onClick={() => setSelection([])}><X aria-hidden="true" /></button>
           </footer> : null}
           {(() => {
