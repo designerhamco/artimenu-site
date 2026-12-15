@@ -5,6 +5,13 @@ import { getDiningTemplateTier } from "@/lib/dining-product-tiers";
 import { SERVICE_TIER_HIGHLIGHTS, SERVICE_TIER_LABELS, getServiceTierLock, getServiceTierMonthlyPrice, getTierChangeHref } from "@/lib/service-tiers";
 import { MenuSiteAccessError, type MenuSitePermission } from "@/lib/menu-site-permissions";
 import { getStoreOperationsContext } from "@/lib/server/store-operations-context";
+import { isStoreOperationsTemplate } from "@/lib/operations-dashboard";
+
+/** 은/는: a Hangul syllable with a final consonant (주방, 매출, 픽업 요청) takes 은. */
+function hasFinalConsonant(word: string) {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  return code >= 0 && code < 11172 && code % 28 !== 0;
+}
 
 export type LockedFeature = "orders" | "calls" | "kitchen" | "pickup" | "sales";
 
@@ -70,8 +77,12 @@ export default async function OperationLockedPage({ menuId, feature }: { menuId:
   let reason: string;
   const actions: Array<{ href: string; label: string; primary?: boolean }> = [];
   if (feature === "pickup") {
-    reason = "대기번호는 대기번호 기능이 있는 디스플레이 메뉴판에서 쓸 수 있어요.";
+    reason = "픽업 요청은 픽업 요청 기능이 있는 메뉴판에서 쓸 수 있어요.";
     if (site.canConfigure) actions.push({ href: "/pricing", label: "이용권 보기", primary: true });
+  } else if (!isStoreOperationsTemplate(site.templateKey)) {
+    // A Display menu never takes orders or calls, whatever its plan: point to the one thing it does run.
+    reason = "디스플레이 메뉴판은 픽업 요청만 써요.";
+    if (site.operationAccess.pickup) actions.push({ href: `/mypage/menus/${menuId}/pickup`, label: "픽업 요청으로", primary: true });
   } else if (!site.tableSetupAvailable) {
     reason = `${orderBased ? "주문" : "호출"} 기능이 있는 이용권에서 ${feature === "sales" ? "볼" : "쓸"} 수 있어요.`;
     if (site.canConfigure) actions.push({ href: "/pricing", label: "이용권 보기", primary: true });
@@ -84,6 +95,6 @@ export default async function OperationLockedPage({ menuId, feature }: { menuId:
   actions.push({ href: dashboard, label: "요약으로" });
 
   return <StoreOperationsShell sites={context.sites} selectedSite={site} activeSection={feature}>
-    <AmOpsLockPage title={`${label}${label.endsWith("면") ? "은" : "는"} 아직 쓸 수 없어요`} actions={actions}>{reason}</AmOpsLockPage>
+    <AmOpsLockPage title={`${label}${hasFinalConsonant(label) ? "은" : "는"} 아직 ${feature === "sales" ? "볼" : "쓸"} 수 없어요`} actions={actions}>{reason}</AmOpsLockPage>
   </StoreOperationsShell>;
 }

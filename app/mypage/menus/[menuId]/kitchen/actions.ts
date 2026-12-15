@@ -24,7 +24,7 @@ export async function mutateKitchenOrderAction(input: KitchenMutation): Promise<
     if (error instanceof OrderManagementError || error instanceof MenuSiteAccessError) {
       return { error: error.message };
     }
-    return { error: "조리 상태를 저장하지 못했습니다. 다시 시도해 주세요." };
+    return { error: "조리 상태를 저장하지 못했어요. 다시 시도해 주세요." };
   }
 }
 
@@ -46,6 +46,6 @@ export async function cancelKitchenOrderAction(input: { menuSiteId: string; orde
     if (error instanceof OrderManagementError || error instanceof MenuSiteAccessError) {
       return { error: error.message };
     }
-    return { error: "주문을 취소하지 못했습니다. 다시 시도해 주세요." };
+    return { error: "주문을 취소하지 못했어요. 다시 시도해 주세요." };
   }
 }

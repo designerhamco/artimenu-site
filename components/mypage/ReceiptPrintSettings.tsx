@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { PrinterFill } from "@/app/components/ui/site-icon";
+import { ChevronDown } from "@/app/components/ui/site-arrow";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import { AmOpsCard } from "@/components/renewal/AmOps";
 import ReceiptPrintSheet, { useAutoPrintSince, useReceiptPaper, type ReceiptPrintEntry } from "@/components/mypage/ReceiptPrintSheet";
@@ -65,7 +66,7 @@ export default function ReceiptPrintSettings({ menuSiteName, kitchenPath }: { me
     };
   }, [testing]);
 
-  return <div className="am-ops-settings">
+  return <div className="am-ops-settings" data-solo="">
     <div className="am-ops-settings-cards">
       <AmOpsCard title="영수증 · 주문표 인쇄" meta={<span className="am-ops-muted am-ops-nt-meta">이 브라우저에만 저장</span>}>
         <div className="am-ops-nt-row" data-first="">
@@ -88,12 +89,13 @@ export default function ReceiptPrintSettings({ menuSiteName, kitchenPath }: { me
         {unsaved ? <AmNotice tone="warning" role="status">이 브라우저가 저장을 막고 있어요. 새로고침하면 처음 설정으로 돌아가요.</AmNotice> : null}
         <p className="am-ops-nt-tip"><PrinterFill aria-hidden="true" /><span>인쇄 창에서 대상을 영수증 프린터로 고르고, 용지 크기가 프린터 용지와 같은지 확인해 주세요. 시험 인쇄는 주방 주문서와 청구서를 한 장씩 뽑아요. 두 장이 따로 잘리지 않으면 프린터 인쇄 기본 설정의 용지 절단에서 ‘페이지’를 부분 절단으로 바꿔 주세요.</span></p>
         {kitchenPath ? <details className="am-ops-nt-fold">
-          <summary>인쇄 창 없이 바로 인쇄 <span className="am-ops-muted">(선택 · 윈도우)</span></summary>
+          <summary>인쇄 창 없이 바로 인쇄 <span className="am-ops-muted">(선택 · 윈도우)</span><ChevronDown aria-hidden="true" /></summary>
           <p className="am-ops-nt-fold-lead">자동 인쇄 때마다 뜨는 인쇄 창을 없애고 싶을 때만 써요. 주방 PC에서 받아 두 번 누르면, 인쇄 창 없이 바로 나오는 주방 전용 창이 열려요.</p>
           <ol className="am-ops-nt-steps">
             <li>아래 버튼으로 <code>{KITCHEN_SHORTCUT_FILE_NAME}</code>를 받아 바탕화면에 두고 두 번 눌러요. ‘위험할 수 있는 파일’ 안내가 나오면 ‘유지’ 또는 ‘실행’을 눌러요.</li>
             <li>열린 주방 창에서 처음 한 번만 로그인해요. 자동 인쇄와 용지 폭은 받은 그대로 켜져 있어요.</li>
             <li>윈도우 설정 › 프린터에서 영수증 프린터를 ‘기본값으로 설정’해요.</li>
+            <li>주방 창은 다른 창 뒤에 있어도 인쇄돼요. 다만 작업 표시줄로 내리면(최소화) 멈추니 내리지 말아 주세요.</li>
             <li>컴퓨터를 켤 때마다 저절로 열리게 하려면, 윈도우 키 + R → <code>shell:startup</code> → 열린 폴더에 이 파일을 넣어요.</li>
           </ol>
           <button type="button" className={amButtonClass({ variant: "outline", size: "sm" })} onClick={() => downloadKitchenShortcut(kitchenPath, paper)}>

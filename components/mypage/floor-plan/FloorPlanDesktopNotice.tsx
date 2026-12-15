@@ -12,7 +12,7 @@ export function FloorPlanDesktopNoticeDialog({ open, onOpenChange, returnFocusRe
   open: boolean; onOpenChange: (open: boolean) => void; returnFocusRef?: RefObject<HTMLElement | null>;
 }) {
   return <AmDialog open={open} onOpenChange={onOpenChange} size="sm" surface="ops" title="위치 편집은 PC에서 해 주세요"
-    subtitle="모바일에서는 테이블·키오스크를 같은 크기의 카드로 확인할 수 있습니다. 새로 등록하면 선택한 룸에 자동으로 배치되며, 위치는 PC에서 옮길 수 있습니다."
+    subtitle="휴대폰에서는 테이블·키오스크를 같은 크기 카드로 볼 수 있어요. 새로 등록하면 고른 룸에 바로 놓이고, 위치는 PC에서 옮겨요."
     onCloseAutoFocus={event => { if (returnFocusRef?.current) { event.preventDefault(); returnFocusRef.current.focus(); } }}
     footer={<AmButton variant="primary" onClick={() => onOpenChange(false)}>확인</AmButton>}>{null}</AmDialog>;
 }

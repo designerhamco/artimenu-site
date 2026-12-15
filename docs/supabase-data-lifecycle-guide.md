@@ -7,7 +7,7 @@
 | 계층 | 역할과 확인할 원본 |
 | --- | --- |
 | Database | 메뉴판·페이지·카테고리·상품·번역·위젯·결제/구독·직원·운영 내역. 구조 기록은 [migrations](../supabase/migrations), 앱 타입은 [supabase/types.ts](../lib/supabase/types.ts) |
-| Storage | 이미지의 `menu-images`, Display 영상의 `menu-videos`. 실제 bytes와 DB의 URL/path 참조를 함께 확인 |
+| Storage | 이미지의 `menu-images`, Display 영상의 `menu-videos`, 1:1 문의 사진의 비공개 `inquiry-attachments`. 실제 bytes와 DB의 URL/path 참조를 함께 확인 |
 | Auth | 로그인 계정·세션·소유자 식별. [서버 클라이언트](../lib/supabase/server.ts), [callback](../app/auth/callback/route.ts), [계정 탈퇴](../app/api/account/delete/route.ts) |
 | 앱 접근 검사 | [현재 권한 정의](../lib/menu-site-permissions.ts), [접근 서비스](../lib/server/menu-site-access-service.ts). 메뉴 편집/공개/주문/결제/삭제 권한은 독립 |
 | DB/RPC/Storage 정책 | 실제 RLS·테이블 grant·함수 실행 권한·소유 경로를 확인. 과거 SQL 파일이나 앱의 화면 숨김만으로 현재 적용/보안을 판정하지 않음 |
@@ -62,3 +62,11 @@ SQL/migration 파일의 존재, 로컬/격리 검증, Production 적용 이력·
 ## 계정 프로필 사진 (2026-11-25)
 
 프로필 사진은 기존 menu-images의 account-avatars/<user-id>/<uuid>.webp와 Auth user metadata의 profile_avatar_path로 연결한다. 사진 교체·기본 이미지 복원·회원탈퇴 신청 시 해당 사용자 경로의 참조와 파일 정리를 함께 처리한다. 파일 정리 실패는 경고로 남고 별도 자동 재정리 보장은 없다. 이미지 URL은 공개이며 프로필 메타데이터는 권한 판정에 사용하지 않는다. [프로필 저장과 검증 경계](account-profile-menu.md) 참조.
+
+## 1:1 문의 첨부 사진 (2026-12-14)
+
+- 저장: 비공개 버킷 `inquiry-attachments`의 `{user_id}/{uuid}.webp`, 문의 행의 `inquiries.attachments`(jsonb, 최대 3개). 마이그레이션 `20261214200000_add_inquiry_attachments.sql`.
+- 올리기: 브라우저가 긴 쪽 2000px JPEG(3MB 이하)로 줄여 [`/api/inquiry-attachments`](../app/api/inquiry-attachments/route.ts)로 보내고, 서버가 WebP로 다시 만들며 EXIF(위치 정보 포함)를 지운다. 한 사람 하루 30장.
+- 보기: 버킷에 클라이언트 정책이 없다. 본인 문의 내역과 관리자 화면만 서버가 만든 1시간 서명 주소로 보여 준다.
+- 지우기: 문의 수정에서 뺀 사진과 삭제한 문의의 사진은 저장이 끝난 뒤 지운다. 창을 저장 없이 닫으면 그 창에서 새로 올린 사진을 지운다. 브라우저가 그냥 꺼지면 붙지 않은 파일이 남을 수 있다(정리 작업은 아직 없음).
+- 계정 탈퇴: 문의 행을 지우지 않으므로 첨부 사진도 남는다. 실제 파기 기준은 위의 계정 탈퇴 항목과 같이 미확인.

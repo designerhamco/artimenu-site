@@ -57,7 +57,7 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
         available: false,
         connection: null,
         categories: [],
-        message: "매장 채널은 사장님만 연결할 수 있습니다.",
+        message: "매장 채널은 사장님만 연결할 수 있어요.",
       }, null];
   return <StoreOperationsShell sites={operations.sites} selectedSite={site} activeSection="order-settings" titleMeta="주문 · 호출 · 알림을 한곳에서">
     <div className="am-ops-page">
@@ -65,7 +65,7 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
         online={prepay ? <OrderPrepaySettings key={`prepay-${menuId}`} menuId={menuId} initial={prepay} testResult={tab === "online" ? testResult : undefined}
           actions={{ save: savePrepayKeysAction.bind(null, menuId), disconnect: disconnectPrepayAction.bind(null, menuId), startTest: startPrepayTestAction.bind(null, menuId) }} /> : undefined}
         onlineMeta={prepayMeta} postpay={<PostpayTerminalSettings />} callLinks={callSettingsLinks(site)} payment={<>
-      {data ? <OrderSettingsForm menuId={menuId} section="orders" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} receivingReady={site.receivingReady?.orders} prepayReady={prepayReady} /> : <AmNotice tone="info">주문 사용 설정은 사장님이 변경할 수 있습니다. {canManageDevices ? "기기 연결은 ‘테이블·키오스크 관리’에서 관리하세요." : "이 브라우저의 주문 알림음은 ‘알림 · 소리’에서 설정할 수 있습니다."}</AmNotice>}
+      {data ? <OrderSettingsForm menuId={menuId} section="orders" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} receivingReady={site.receivingReady?.orders} prepayReady={prepayReady} /> : <AmNotice tone="info">주문 사용 설정은 사장님이 변경할 수 있어요. {canManageDevices ? "기기 연결은 ‘테이블·키오스크 관리’에서 관리하세요." : "이 브라우저의 주문 알림음은 ‘알림 · 소리’에서 설정할 수 있어요."}</AmNotice>}
       </>} notifications={alertKinds.length ? <OperationalSoundSettings menuSiteId={menuId} kinds={alertKinds} acceptReminder={data ? { autoAccept: data.settings.autoAccept !== false, minutes: Number(data.settings.acceptReminderMinutes ?? 0), href: `/mypage/menus/${menuId}/orders/settings` } : undefined} /> : null} print={<ReceiptPrintSettings menuSiteName={site.name} kitchenPath={`/mypage/menus/${menuId}/kitchen`} />} ready={<div className="am-ops-page am-ops-readygrid">
         <AlimtalkBalanceNotice status={alimtalk} menuId={menuId} canCharge={site.isOwner} onSettings />
         <OrderReadyNotificationSettings key={menuId} initial={channel} action={site.isOwner ? updateMerchantAlimtalkChannel.bind(null, menuId) : undefined} empty={Boolean(alimtalk?.connected && alimtalk.balance?.insufficient)} aside={sentLog ? <OrderAlimtalkSentLog log={sentLog} /> : null} />
@@ -73,8 +73,8 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
 
         {alimtalk ? <OrderAlimtalkAutoSettings key={`auto-${menuId}`} initial={{ auto: alimtalk.auto, lowBalanceAlert: alimtalk.lowBalanceAlert }} connected={alimtalk.connected} empty={Boolean(alimtalk.connected && alimtalk.balance?.insufficient)}
           action={site.isOwner ? updateOrderAlimtalkAutoSettings.bind(null, menuId) : undefined} /> : null}
-        {wallet ? <AlimtalkWalletSettings key={`wallet-${menuId}`} initial={wallet} menuId={menuId} action={updateAlimtalkWallet.bind(null, menuId)} appearance="renewal" foldHistory />
-          : site.isOwner ? <AmNotice tone="warning" role="status">알림톡 잔액을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</AmNotice> : null}
+        {wallet ? <AlimtalkWalletSettings key={`wallet-${menuId}`} initial={wallet} menuId={menuId} action={updateAlimtalkWallet.bind(null, menuId)} appearance="renewal" foldHistory compact />
+          : site.isOwner ? <AmNotice tone="warning" role="status">알림톡 잔액을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</AmNotice> : null}
       </div>} />
     </div>
   </StoreOperationsShell>;

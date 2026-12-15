@@ -70,7 +70,7 @@ export default function MenuQrDownloadModal({
         cache: "no-store", signal: controller.signal,
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "QR 목록을 불러오지 못했습니다.");
+      if (!response.ok) throw new Error(result.error || "QR 목록을 불러오지 못했어요.");
       if (!controller.signal.aborted) {
         const next = result as MenuQrDownloadData;
         setData({ ...next, rooms: next.rooms ?? [], tables: (next.tables ?? []).map(table => ({ ...table, roomId: table.roomId ?? null })) });
@@ -78,7 +78,7 @@ export default function MenuQrDownloadModal({
         setRoom(initialRoomId && groups.some(group => group.id === initialRoomId) ? initialRoomId : ALL);
       }
     } catch (error) {
-      if (!controller.signal.aborted) setError(error instanceof Error ? error.message : "QR 목록을 불러오지 못했습니다.");
+      if (!controller.signal.aborted) setError(error instanceof Error ? error.message : "QR 목록을 불러오지 못했어요.");
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }

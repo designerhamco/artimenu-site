@@ -30,6 +30,6 @@ export default function OrderPointConnectionDialog({ menuSiteId, point, publishe
   return <AmDialog open={Boolean(point)} onOpenChange={open => { if (!open) onClose(); }} surface="ops" title={`${point?.label ?? ""} · ${point?.kind === "kiosk" ? "키오스크" : "공용 태블릿"} 연결`}
     onCloseAutoFocus={event => { if (returnFocusRef?.current?.isConnected) { event.preventDefault(); returnFocusRef.current.focus(); } }}>
     {point ? <TabletConnectGuide kiosk={point.kind === "kiosk"} /> : null}
-    {point && setup ? <OrderPointDeviceConnection key={`${point.id}:${enableRequest?.feature ?? "connection"}`} enableRequest={enableRequest} embedded menuSiteId={menuSiteId} point={point} published={published} setup={setup} mutateAction={mutateAction} /> : <AmNotice tone="error" role="alert">기기 정보를 불러오지 못했습니다. 페이지를 새로고침해 주세요.</AmNotice>}
+    {point && setup ? <OrderPointDeviceConnection key={`${point.id}:${enableRequest?.feature ?? "connection"}`} enableRequest={enableRequest} embedded menuSiteId={menuSiteId} point={point} published={published} setup={setup} mutateAction={mutateAction} /> : <AmNotice tone="error" role="alert">기기 정보를 불러오지 못했어요. 페이지를 새로고침해 주세요.</AmNotice>}
   </AmDialog>;
 }

@@ -176,7 +176,7 @@ function getKstBusinessDate(now = new Date()) {
   const month = parts.find((part) => part.type === "month")?.value;
   const day = parts.find((part) => part.type === "day")?.value;
   if (!year || !month || !day) {
-    throw new PickupQueueServiceError("QUEUE_READ_FAILED", "영업일을 확인하지 못했습니다.", 500);
+    throw new PickupQueueServiceError("QUEUE_READ_FAILED", "영업일을 확인하지 못했어요.", 500);
   }
   return `${year}-${month}-${day}`;
 }
@@ -214,15 +214,15 @@ function normalizeNumber(value: unknown) {
 
 function failRead(error: DatabaseError | null): never {
   console.warn("[pickup-queue] read failed", { code: error?.code ?? "unknown", message: error?.message ?? "unknown" });
-  throw new PickupQueueServiceError("QUEUE_READ_FAILED", "대기번호 정보를 불러오지 못했습니다.", 500);
+  throw new PickupQueueServiceError("QUEUE_READ_FAILED", "대기번호 정보를 불러오지 못했어요.", 500);
 }
 
 function failWrite(error: DatabaseError | null): never {
   console.warn("[pickup-queue] write failed", { code: error?.code ?? "unknown", message: error?.message ?? "unknown" });
   if (error?.code === "23505") {
-    throw new PickupQueueServiceError("QUEUE_CONFLICT", "오늘 이미 사용 중인 대기번호입니다.", 409);
+    throw new PickupQueueServiceError("QUEUE_CONFLICT", "오늘 이미 사용 중인 대기번호예요.", 409);
   }
-  throw new PickupQueueServiceError("QUEUE_WRITE_FAILED", "대기번호를 변경하지 못했습니다.", 500);
+  throw new PickupQueueServiceError("QUEUE_WRITE_FAILED", "대기번호를 변경하지 못했어요.", 500);
 }
 
 function assertRuntime(menuSiteId: string) {
@@ -243,7 +243,7 @@ async function assertDisplayMenuSite(menuSiteId: string) {
     .maybeSingle();
   if (result.error) failRead(result.error);
   if (!result.data) {
-    throw new PickupQueueServiceError("QUEUE_NOT_FOUND", "메뉴판을 찾을 수 없습니다.", 404);
+    throw new PickupQueueServiceError("QUEUE_NOT_FOUND", "메뉴판을 찾을 수 없어요.", 404);
   }
   if (!isPickupQueueSite(result.data.template_key)) {
     throw new PickupQueueServiceError("QUEUE_UNAVAILABLE", "이 메뉴판에서는 대기번호를 쓸 수 없어요.", 403);
@@ -382,7 +382,7 @@ export async function transitionPickupQueueEntry({
     .maybeSingle();
   if (currentResult.error) failRead(currentResult.error);
   if (!currentResult.data) {
-    throw new PickupQueueServiceError("QUEUE_NOT_FOUND", "대기번호를 찾을 수 없습니다.", 404);
+    throw new PickupQueueServiceError("QUEUE_NOT_FOUND", "대기번호를 찾을 수 없어요.", 404);
   }
 
   let normalizedNext: "ready" | "completed" | "cancelled";
@@ -411,7 +411,7 @@ export async function transitionPickupQueueEntry({
     .maybeSingle();
   if (updateResult.error) failWrite(updateResult.error);
   if (!updateResult.data) {
-    throw new PickupQueueServiceError("QUEUE_CONFLICT", "다른 사용자가 먼저 상태를 변경했습니다.", 409);
+    throw new PickupQueueServiceError("QUEUE_CONFLICT", "다른 사용자가 먼저 상태를 변경했어요.", 409);
   }
   // 픽업 완료 of an order (renewal C step 4-2) = the food was handed over, so a 조리 완료 order becomes 서빙 완료.
   if (normalizedNext === "completed" && updateResult.data.order_id) {

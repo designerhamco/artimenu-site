@@ -75,8 +75,8 @@ export default async function OrderPointManagementPage({ params, kind = "table" 
         <SectionHeader titleHidden title={`${noun} 관리`}/>
           <ContentPanel>
             <div className="site-stack-title">
-            <h3 className="type-subsection-title">{noun} 관리를 사용할 수 없습니다</h3>
-            <p className="type-body-sm site-copy-muted">{noun} 관리는 유효한 베이직·다이닝 이용권에서 사용할 수 있습니다. 이용권이 유효한데도 이 안내가 보이면 잠시 후 다시 시도해 주세요.</p>
+            <h3 className="type-subsection-title">{noun} 관리를 사용할 수 없어요</h3>
+            <p className="type-body-sm site-copy-muted">{noun} 관리는 유효한 베이직·다이닝 이용권에서 사용할 수 있어요. 이용권이 유효한데도 이 안내가 보이면 잠시 후 다시 시도해 주세요.</p>
             </div>
           </ContentPanel>
           </div>

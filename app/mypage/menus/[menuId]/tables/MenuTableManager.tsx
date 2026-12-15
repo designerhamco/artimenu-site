@@ -93,7 +93,7 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
       if (error) throw new Error(error);
       setAdded(current => [...current,{id,label,kind,roomId}]);
       setNameDrafts(current => ({...current,[kind]:""}));
-      setCreateState({...initialMenuTableActionState,status:"success",tableId:id,registrationRoomId:roomId,message:"추가했습니다. 하단 저장 버튼을 눌러 등록을 완료해 주세요."});
+      setCreateState({...initialMenuTableActionState,status:"success",tableId:id,registrationRoomId:roomId,message:"추가했어요. 하단 저장 버튼을 눌러 등록을 완료해 주세요."});
     } catch (error) { setCreateState({...initialMenuTableActionState,status:"error",message:error instanceof Error ? error.message : "이름을 확인해 주세요."}); }
   }
   async function renameDraft(id: string, name: string): Promise<InlineNameResult> {
@@ -112,7 +112,7 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
     const result = await saveOrderPointDrafts({revision,document,added:added.map(point=>({...point,label:renamed[point.id]??point.label})),names:renamed,committedIds:committedIdsRef.current,
       create: point => { const data=new FormData();data.set("menuSiteId",menuSiteId);data.set("kind",point.kind);data.set("label",point.label);data.set("roomId",point.roomId);return createPointAction(initialMenuTableActionState,data); },
       rename: (id,label) => { const data=new FormData();data.set("menuSiteId",menuSiteId);data.set("tableId",id);data.set("label",label);data.set("intent","rename");return mutatePointAction(initialMenuTableActionState,data); },
-      saveLayout:saveFloorPlanAction??(async()=>({status:"error",message:"배치도를 저장할 수 없습니다."})),
+      saveLayout:saveFloorPlanAction??(async()=>({status:"error",message:"배치도를 저장할 수 없어요."})),
       onCreated:(id,remoteId)=>{committedIdsRef.current={...committedIdsRef.current,[id]:remoteId};setCommittedIds(committedIdsRef.current);}});
     if(result.status==="success") discardEdits();
     return result;
@@ -162,12 +162,12 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
               <OrderPointArchiveControl menuSiteId={menuSiteId} point={draftTables.find(item => item.id === point.id)!} action={archiveAction} label="보관하기" disabled={pending || mutationPending || orderEnabled} />
               {canDelete && tables.some(item => item.id === point.id) && <DeleteOrderPoint menuSiteId={menuSiteId} point={point} disabled={pending || mutationPending} compact />}
             </>}
-            onSave={saveFloorPlanAction ?? (async () => ({ status: "error", message: "배치도 저장 기능을 사용할 수 없습니다." }))} />
-      {mutationPending ? <LoadingState inline label="테이블·키오스크 작업을 처리하고 있습니다." /> : null}
+            onSave={saveFloorPlanAction ?? (async () => ({ status: "error", message: "배치도 저장 기능을 사용할 수 없어요." }))} />
+      {mutationPending ? <LoadingState inline label="테이블·키오스크 작업을 처리하고 있어요." /> : null}
     </section>
 
     <AmDialog open={archivedOpen} onOpenChange={setArchivedOpen} surface="ops" size="lg" title="보관한 테이블·키오스크" subtitle={`${archivedTables.length.toLocaleString("ko-KR")}개 · 복원하면 주문·호출이 꺼진 채로 돌아와요`} busy={mutationPending}>
-      {!archivedTables.length ? <AmOpsEmpty>보관된 테이블·키오스크가 없습니다.</AmOpsEmpty> : <ul className="am-ops-archived" aria-label="보관된 테이블·키오스크 목록">
+      {!archivedTables.length ? <AmOpsEmpty>보관한 테이블·키오스크가 없어요</AmOpsEmpty> : <ul className="am-ops-archived" aria-label="보관된 테이블·키오스크 목록">
         {archivedTables.map(point => {
           const open = expandedPointId === point.id;
           return <li key={point.id} data-open={open ? "" : undefined}>
@@ -178,7 +178,7 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
               <span className="am-ops-archived-more">{open ? "접기" : "복원 · 삭제"}</span>
             </button>
             {open ? <div className="am-ops-archived-body">
-              <p>복원하면 운영 목록으로 돌아오며 주문·호출은 모두 꺼진 상태로 시작합니다. 필요한 기기의 주문·호출 스위치만 켜 주세요.</p>
+              <p>복원하면 운영 목록으로 돌아오며 주문·호출은 모두 꺼진 상태로 시작해요. 필요한 기기의 주문·호출 스위치만 켜 주세요.</p>
               <OrderPointRestoreForm roomId={selectedRoomId} rooms={restoreRooms} point={point} menuSiteId={menuSiteId} operatingPoints={tables} action={mutationAction} pending={mutationPending} disabled={orderEnabled} serverError={mutationState.tableId === point.id ? mutationState.labelError : undefined} />
               {canDelete ? <div className="am-ops-archived-del"><DeleteOrderPoint menuSiteId={menuSiteId} point={point} disabled={mutationPending} /><DeleteOrderPoint menuSiteId={menuSiteId} point={point} withHistory disabled={mutationPending} /></div> : null}
             </div> : null}

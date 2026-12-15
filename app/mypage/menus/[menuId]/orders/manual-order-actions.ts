@@ -25,14 +25,14 @@ export async function loadManualOrderCatalog(siteId: string): ReturnType<ManualO
   try {
     const menuSiteId = normalizeOrderManagementId(siteId);
     await requireMenuSitePermission(menuSiteId, "order.manage");
-    if (!await canCreateOrders(menuSiteId)) return { error: "이 메뉴판에서는 수동 주문을 등록할 수 없습니다." };
+    if (!await canCreateOrders(menuSiteId)) return { error: "이 메뉴판에서는 수동 주문을 등록할 수 없어요." };
     const { data: site } = await createAdminClient().from("menu_sites").select("slug, template_key, status").eq("id", menuSiteId).single();
     if (!site || site.status !== "published" || !getDiningTemplateFeatures(site.template_key).order) {
       return { error: "주문 가능한 공개 메뉴판을 확인해 주세요." };
     }
 
     const data = await getPublicMenuDataBySlug(site.slug);
-    if (!data || data.menuSite.id !== menuSiteId) return { error: "메뉴판을 불러오지 못했습니다." };
+    if (!data || data.menuSite.id !== menuSiteId) return { error: "메뉴판을 불러오지 못했어요." };
     const categoryIds = new Map<string, string | null>();
     const items = await getPostpayOrderCatalog(menuSiteId, data, categoryIds);
     // 품절 menus, shown dimmed (same visible/price rules as the order catalog, only sold out).
@@ -47,7 +47,7 @@ export async function loadManualOrderCatalog(siteId: string): ReturnType<ManualO
     if (uncategorized.length) categories.push({ id: "uncategorized", name: "기타 메뉴", items: uncategorized });
     return { catalog: categories };
   } catch (error) {
-    return { error: error instanceof MenuSiteAccessError ? error.message : "메뉴 목록을 불러오지 못했습니다." };
+    return { error: error instanceof MenuSiteAccessError ? error.message : "메뉴 목록을 불러오지 못했어요." };
   }
 }
 
@@ -69,7 +69,7 @@ export async function submitManualOrderAction(siteId: string, input: ManualOrder
       return { error: "휴대폰 번호를 확인해 주세요." };
     }
     const { supabase, context } = await requireMenuSiteWriteAccess(menuSiteId, "order.manage", "order_status_management");
-    if (!await canCreateOrders(menuSiteId)) return { error: "이 메뉴판에서는 수동 주문을 등록할 수 없습니다." };
+    if (!await canCreateOrders(menuSiteId)) return { error: "이 메뉴판에서는 수동 주문을 등록할 수 없어요." };
     // 주문 전체 요청사항 (2026-12-07): the v2 function passes it to the same order writer as customer orders.
     const { data, error } = await supabase.rpc("submit_manual_staff_order_v2", {
       p_menu_site_id: menuSiteId, p_table_id: tableId, p_actor_user_id: context.actorUserId,
@@ -77,9 +77,9 @@ export async function submitManualOrderAction(siteId: string, input: ManualOrder
       p_expected_total: input.expectedTotal, p_request_text: (payload.requestText || null) as string,
     });
     if (error?.message === "POINT_RECEPTION_UNAVAILABLE") return { error: await receptionBlockedMessage(supabase, menuSiteId, tableId) };
-    if (error?.message === "ORDER_POINT_INACTIVE") return { error: "등록할 테이블·키오스크가 비활성 상태입니다." };
-    if (error?.code === "22023") return { error: "메뉴의 판매 상태, 가격 또는 옵션이 변경됐습니다. 메뉴를 다시 선택해 주세요.", refreshCatalog: true };
-    if (error || !data?.[0]) return { error: "주문을 등록하지 못했습니다. 다시 시도해 주세요." };
+    if (error?.message === "ORDER_POINT_INACTIVE") return { error: "등록할 테이블·키오스크가 비활성 상태예요." };
+    if (error?.code === "22023") return { error: "메뉴의 판매 상태, 가격 또는 옵션이 변경됐어요. 메뉴를 다시 선택해 주세요.", refreshCatalog: true };
+    if (error || !data?.[0]) return { error: "주문을 등록하지 못했어요. 다시 시도해 주세요." };
 
     const orderId = data[0].order_id;
     // 지금 받음: record the outside payment right away (needs 결제·주문 취소). The order stays even if this fails.
@@ -100,7 +100,7 @@ export async function submitManualOrderAction(siteId: string, input: ManualOrder
     return { orderId, paid, paymentError };
   } catch (error) {
     return { error: error instanceof MenuSiteAccessError || error instanceof InvalidPostpayOrderPayloadError
-      ? error.message : "주문을 등록하지 못했습니다. 입력한 내용을 확인해 주세요." };
+      ? error.message : "주문을 등록하지 못했어요. 입력한 내용을 확인해 주세요." };
   }
 }
 
