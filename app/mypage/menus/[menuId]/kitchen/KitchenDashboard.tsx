@@ -68,6 +68,14 @@ export default function KitchenDashboard({
   const [draggedId, setDraggedId] = useState<string>();
   const [dropTarget, setDropTarget] = useState<KitchenStage>();
   const [returnIds, setReturnIds] = useState<string[]>([]);
+  // Bottom notes (2026-12-15): "filter" = a stage move was refused while a menu filter is on; an order id = its last
+  // flag was just pressed, so offer 조리 완료 there. One at a time, gone after a few seconds.
+  const [note, setNote] = useState<{ kind: "filter" } | { kind: "done"; orderId: string } | null>(null);
+  useEffect(() => {
+    if (!note) return;
+    const timer = window.setTimeout(() => setNote(null), note.kind === "done" ? 10_000 : 6_000);
+    return () => window.clearTimeout(timer);
+  }, [note]);
   const [cancelId, setCancelId] = useState<string>();
   const [cancelError, setCancelError] = useState<string>();
   const [printing, setPrinting] = useState<KitchenOrder[]>([]);
@@ -150,7 +158,7 @@ export default function KitchenDashboard({
     });
   }
 
-  function submit(mutation: KitchenMutation) {
+  function submit(mutation: KitchenMutation, after?: () => void) {
     if (pending || !canManage) return;
     setError(undefined);
     startTransition(async () => {
@@ -161,6 +169,7 @@ export default function KitchenDashboard({
           router.refresh();
           return;
         }
+        after?.();
         if (mutation.action !== "check") {
           setSelection(current => current.filter(id => !mutation.orderIds.includes(id)));
           if (stageFilter === null) {
@@ -174,19 +183,36 @@ export default function KitchenDashboard({
     });
   }
 
+  /*
+   * While a menu filter is on, a ticket shows only some of its menus, but a stage move takes the whole order. So the
+   * filter allows flags only (2026-12-15, user: "필터 걸려있을 때는 드래그를 못하게"): moves are refused with a note
+   * that clears the filter. An order whose every flag is pressed may still be finished: nothing is hidden from it.
+   */
+  function filterBlocks(orderIds: string[], action: KitchenStageAction) {
+    if (!selectedMenus) return false;
+    if (action === "finish" && orderIds.every(id => { const order = orders.find(item => item.id === id); return order ? canChangeKitchenStage(order, "finish") : false; })) return false;
+    setNote({ kind: "filter" });
+    return true;
+  }
   function move(orderIds: string[], action: KitchenStageAction) {
+    if (filterBlocks(orderIds, action)) return;
     if (action === "return") setReturnIds(orderIds);
     else submit({ menuSiteId, orderIds, action });
+  }
+  /** Pressing the last open flag of a cooking order offers 조리 완료 in a bottom note instead of finishing by itself. */
+  function check(order: KitchenOrder, itemId: string, checked: boolean) {
+    const completes = checked && order.status === "cooking" && order.items.length > 0 && order.items.every(item => item.done || item.id === itemId);
+    submit({ menuSiteId, orderIds: [order.id], action: "check", itemId, checked }, completes ? () => setNote({ kind: "done", orderId: order.id }) : undefined);
   }
 
   function controls(order: KitchenOrder): KitchenOrderControls {
     return {
       order, canManage, busy: pending,
       selected: selection.includes(order.id), select: checked => selectOrders([order.id], checked),
-      check: (itemId, checked) => submit({ menuSiteId, orderIds: [order.id], action: "check", itemId, checked }),
+      check: (itemId, checked) => check(order, itemId, checked),
       move: action => move([order.id], action),
       // 2026-12-13 (user: "한번 더블체크"): items still unflagged → ask first; the dialog finishes them all.
-      finishAll: () => setFinishId(order.id),
+      finishAll: () => { if (!filterBlocks([order.id], "finish")) setFinishId(order.id); },
       cancel: (order.status === "received" || order.status === "accepted")
         && ((canCancel && order.paymentStatus === "unpaid") || (canRefund && (order.paymentStatus === "manual_paid" || order.paymentStatus === "paid")))
         ? () => { setCancelError(undefined); setCancelId(order.id); } : undefined,
@@ -214,7 +240,7 @@ export default function KitchenDashboard({
   const clearDrag = () => { setDraggedId(undefined); setDropTarget(undefined); };
   const showProgress = progressOpen;
   const nowPanel = <KitchenNowPanel orders={visibleOrders} served={servedOrders} menuFilter={selectedMenus} canManage={canManage} busy={pending}
-    check={(orderId, itemId, checked) => submit({ menuSiteId, orderIds: [orderId], action: "check", itemId, checked })} close={() => setProgressOpen(false)} />;
+    check={(orderId, itemId, checked) => { const order = orders.find(item => item.id === orderId); if (order) check(order, itemId, checked); }} close={() => setProgressOpen(false)} />;
   const nowButton = !progressOpen && (
     <button type="button" className={amButtonClass({ size: "sm" })} aria-expanded={false} onClick={() => setProgressOpen(true)}>지금 만들 것</button>
   );
@@ -274,7 +300,9 @@ export default function KitchenDashboard({
                     const stageIds = stageOrders.map(order => order.id);
                     const stageSelected = stageOrders.filter(order => selection.includes(order.id)).length;
                     const allSelected = stageIds.length > 0 && stageSelected === stageIds.length;
-                    const canDrop = canManage && !pending && dragged && canChangeKitchenStage(dragged, KITCHEN_STAGE_ACTIONS[value]);
+                    // 조리 완료 column also takes a cooking order with open flags: it asks first, like the ticket's button.
+                    const asksFirst = value === "ready" && dragged?.status === "cooking" && dragged.items.length > 0 && !canChangeKitchenStage(dragged, "finish");
+                    const canDrop = canManage && !pending && dragged && (asksFirst || canChangeKitchenStage(dragged, KITCHEN_STAGE_ACTIONS[value]));
                     const headingId = `${boardId}-${value}`;
                     return (
                       <section key={value} className={styles.column} aria-labelledby={headingId}
@@ -293,7 +321,8 @@ export default function KitchenDashboard({
                           if (!canDrop) return;
                           event.preventDefault();
                           clearDrag();
-                          move([dragged.id], KITCHEN_STAGE_ACTIONS[value]);
+                          if (asksFirst) setFinishId(dragged.id);
+                          else move([dragged.id], KITCHEN_STAGE_ACTIONS[value]);
                         }}>
                         <header className={styles.columnHeader}>
                           <h3 id={headingId} className={`${styles.stageName} am-ops-kcol-name`}>
@@ -309,7 +338,7 @@ export default function KitchenDashboard({
                             {stageOrders.length ? (
                               <div className={styles.orderGrid}>{stageOrders.map(order => (
                                 <KitchenOrderCard key={order.id} controls={controls(order)} now={now} roomName={roomName(order)} menuFilter={selectedMenus}
-                                  onDrag={setDraggedId} onDragEnd={clearDrag} selectionFull={selectionFull} print={printOrder} />
+                                  onDrag={id => { if (selectedMenus) setNote({ kind: "filter" }); else setDraggedId(id); }} onDragEnd={clearDrag} selectionFull={selectionFull} print={printOrder} />
                               ))}</div>
                             ) : <p className={`${styles.columnEmpty} am-ops-kcol-empty`}>{STAGE_NAMES[value]} 주문이 없어요</p>}
                           </div>
@@ -352,6 +381,20 @@ export default function KitchenDashboard({
             <button type="button" className={amButtonClass()} disabled={pending} onClick={() => setPrinting(selectedOrders)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
             <button type="button" className="am-ops-iconbtn" aria-label="선택 해제" onClick={() => setSelection([])}><X aria-hidden="true" /></button>
           </footer> : null}
+          {(() => {
+            const done = note?.kind === "done" ? orders.find(order => order.id === note.orderId) : undefined;
+            if (note?.kind === "filter" && selectedMenus) return <div className="am-ops-knote" role="status" data-above-bulk={selectedOrders.length > 0 || undefined}>
+              <span>메뉴 필터를 풀어야 주문을 옮길 수 있어요</span>
+              <button type="button" className={amButtonClass({ variant: "primary" })} onClick={() => { setMenuFilter(null); setNote(null); }}>필터 풀기</button>
+              <button type="button" className="am-ops-iconbtn" aria-label="닫기" onClick={() => setNote(null)}><X aria-hidden="true" /></button>
+            </div>;
+            if (done && canManage && canChangeKitchenStage(done, "finish")) return <div className="am-ops-knote" role="status" data-above-bulk={selectedOrders.length > 0 || undefined}>
+              <span><b>#{done.orderNumber}</b> 모든 메뉴가 완료됐어요</span>
+              <button type="button" className={amButtonClass({ variant: "primary" })} disabled={pending} onClick={() => { setNote(null); submit({ menuSiteId, orderIds: [done.id], action: "finish" }); }}>조리 완료</button>
+              <button type="button" className="am-ops-iconbtn" aria-label="닫기" onClick={() => setNote(null)}><X aria-hidden="true" /></button>
+            </div>;
+            return null;
+          })()}
         </div>
       </div>
       <KitchenCancelDialog key={cancelId ?? "none"} order={orders.find(order => order.id === cancelId)} busy={pending} error={cancelError}

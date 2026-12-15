@@ -1,7 +1,8 @@
 import { getDashboardBrowserNotificationPreferenceKey, type DashboardArrivalKind, type DashboardBrowserNotificationPermission } from "./dashboard-arrival-alerts";
 
 export type OperationalSoundPreference = { receiveEnabled: boolean; enabled: boolean; tone: "chime" | "bell" | "beep"; volume: number; repeat: 1 | 3 | 5 };
-export const DEFAULT_OPERATIONAL_SOUND: OperationalSoundPreference = { receiveEnabled: false, enabled: true, tone: "chime", volume: 100, repeat: 1 };
+/** A browser that never chose starts with every kind on (2026-12-15); a saved choice is kept as it is. */
+export const DEFAULT_OPERATIONAL_SOUND: OperationalSoundPreference = { receiveEnabled: true, enabled: true, tone: "chime", volume: 100, repeat: 1 };
 export const OPERATIONAL_SOUND_CHANGED = "artimenu:operational-sound-changed";
 export function operationalSoundKey(menuSiteId: string, kind: DashboardArrivalKind) { return `artimenu:operation-sound:${menuSiteId}:${kind}`; }
 export function normalizeOperationalSound(value: unknown): OperationalSoundPreference {
@@ -15,8 +16,11 @@ export function readOperationalSound(menuSiteId: string, kind: DashboardArrivalK
     const raw: unknown = JSON.parse(window.localStorage.getItem(operationalSoundKey(menuSiteId, kind)) ?? "null");
     const preference = normalizeOperationalSound(raw);
     // Keep the existing opt-in when moving the old history-screen control into settings.
-    if (!raw || typeof raw !== "object" || !("receiveEnabled" in raw))
-      preference.receiveEnabled = window.localStorage.getItem(getDashboardBrowserNotificationPreferenceKey({ menuSiteId, kind })) === "enabled";
+    if (!raw || typeof raw !== "object" || !("receiveEnabled" in raw)) {
+      const legacy = window.localStorage.getItem(getDashboardBrowserNotificationPreferenceKey({ menuSiteId, kind }));
+      // Never chosen on this browser: on. An older explicit choice still decides.
+      preference.receiveEnabled = legacy === null ? true : legacy === "enabled";
+    }
     return preference;
   }
   catch { return { ...DEFAULT_OPERATIONAL_SOUND }; }

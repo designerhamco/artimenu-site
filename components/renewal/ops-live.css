@@ -726,6 +726,13 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
 .am.am-ops-shell .am-ops-kbulk .am-ops-iconbtn { width: 40px; height: 40px; color: #000; }
 [data-kitchen-theme="dark"] .am-ops-kbulk { box-shadow: 0 10px 30px rgb(0 0 0 / 35%); }
 @media (max-width: 639px) { .am-ops-kbulk { bottom: 88px; overflow-x: auto; } }
+/* Kitchen bottom note (2026-12-15): 필터 풀기 / 모든 메뉴 완료 · 조리 완료. Same white card as the bulk bar; sits above it while tickets are picked. */
+.am-ops-knote { position: fixed; left: 50%; bottom: 24px; z-index: 61; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 10px 10px 10px 18px; border-radius: 14px; background: #fff; color: #000; box-shadow: 0 10px 30px rgb(0 0 0 / 18%); font-size: 14px; font-weight: 600; white-space: nowrap; transform: translateX(-50%); }
+.am-ops-knote[data-above-bulk] { bottom: 96px; }
+.am.am-ops-shell .am-ops-knote .am-btn { height: 40px; min-height: 0; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+.am.am-ops-shell .am-ops-knote .am-ops-iconbtn { width: 40px; height: 40px; color: #000; }
+[data-kitchen-theme="dark"] .am-ops-knote { box-shadow: 0 10px 30px rgb(0 0 0 / 35%); }
+@media (max-width: 639px) { .am-ops-knote { bottom: 88px; white-space: normal; } .am-ops-knote[data-above-bulk] { bottom: 160px; } }
 
 /* 주방 주문표 간격 (2026-12-13, user: "중요 테이블 내용이랑 요청사항 간격이 너무 없고 하단 간격도"): the 중요 테이블 box
    keeps 8px to 요청사항 and 12px to the card foot; the head stays one line (⋯ never drops to its own row — the time pill

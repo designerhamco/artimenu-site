@@ -72,7 +72,7 @@ export default function OperationalSoundSettings({ menuSiteId, kinds, saveMode =
       else stopOperationalSound();
       for (const kind of kinds) saveOperationalSound(menuSiteId, kind, draft[kind] ?? DEFAULT_OPERATIONAL_SOUND);
       dirty.current = false; setSaved(draft);
-      setFeedback({ message: "알림 · 소리 설정을 이 브라우저에 저장했어요.", tone: "success" });
+      setFeedback({ message: "알림 · 소리 설정을 저장했어요.", tone: "success" });
     } catch { setFeedback({ message: "알림 설정을 저장하지 못했어요. 브라우저의 저장 공간 설정을 확인해 주세요.", tone: "error" }); }
     finally { setPending(false); }
   }
@@ -96,8 +96,10 @@ export default function OperationalSoundSettings({ menuSiteId, kinds, saveMode =
     <ActionFeedbackToast message={feedback?.message} tone={feedback?.tone} eventKey={feedback} />
     <OperationalNotifyGuide open={guide} onOpenChange={setGuide} />
     <div className="am-ops-settings-cards">
+      {/* Said once here instead of "이 기기" in every title (2026-12-15, user: "'이 기기'라는 문구가 거슬려"). */}
+      <AmNotice tone="info">알림과 소리는 지금 쓰는 태블릿·컴퓨터에만 적용돼요. 다른 기기는 그 기기에서 따로 설정해 주세요.</AmNotice>
       {/* OpsSubC5 15-3: check cards for what this device receives, one line per sound, volume chips beside 소리 테스트. */}
-      <AmOpsCard title="이 기기에서 받을 것" meta={<span className="am-ops-muted am-ops-nt-meta">이 브라우저에만 저장</span>} tools={saveMode === "inline" ? saveButton(true) : undefined}>
+      <AmOpsCard title="받을 알림" tools={saveMode === "inline" ? saveButton(true) : undefined}>
         <div className="am-ops-nt-rcv">
           {kinds.map(kind => <label key={kind} data-on={draft[kind]?.receiveEnabled ? "" : undefined}>
             <input id={`${id}-${kind}-receive`} type="checkbox" checked={draft[kind]?.receiveEnabled ?? false} disabled={locked} onChange={event => change(kind, { receiveEnabled: event.target.checked })} />
@@ -106,7 +108,7 @@ export default function OperationalSoundSettings({ menuSiteId, kinds, saveMode =
         </div>
         <p className="am-ops-nt-tip"><MessageSquare aria-hidden="true" /><span>
           받지 않아도 새 {kinds.map(kind => NOUN[kind]).join(" · ")}은 화면에 항상 표시해요.
-          {kinds.length > 1 ? " 기기마다 따로 정해요. 주방 태블릿은 ‘새 주문’만, 홀 휴대폰은 ‘호출’만 켜 두는 식으로요." : ""}
+          {kinds.length > 1 ? " 주방 태블릿은 ‘새 주문’만, 홀 휴대폰은 ‘호출’만 켜 두는 식으로 나눠 쓸 수 있어요." : ""}
         </span></p>
       </AmOpsCard>
 
@@ -157,15 +159,14 @@ export default function OperationalSoundSettings({ menuSiteId, kinds, saveMode =
         {kinds.every(kind => !saved[kind]?.receiveEnabled) && permission === "granted" ? <p className="am-ops-nt-tip"><span>위에서 받을 것을 켜야 알림이 와요.</span></p> : null}
       </AmOpsCard>
     </div>
-    <AmOpsSummary title="지금 이 기기" rows={[
+    <AmOpsSummary title="지금 적용 중" rows={[
       ["소리", !kinds.some(kind => saved[kind]?.enabled && saved[kind]?.receiveEnabled) ? "꺼짐" : soundBlocked ? "화면을 한 번 눌러야 켜져요" : "켜짐"],
       // Allowed by the browser but nothing chosen above: say so, so 켜짐 does not read as "alerts will come".
       ["다른 창 알림", permission === "granted" && !receiving.length ? `${permissionText} · 받을 것 없음` : permissionText],
       ["받는 것", receiving.length ? receiving.join(" · ") : "없음"],
       ["음량 · 반복", `${saved[kinds[0]]?.volume ?? 100} · ${saved[kinds[0]]?.repeat ?? 1}번`],
-      ["이 설정은", "이 브라우저에만 저장돼요. 다른 기기는 그 기기에서 따로 정해요."],
     ]} />
-    {saveMode === "bar" ? <MenuEditorActionBar appearance="renewal" dirty={changed} pending={pending} cancelLabel="수정 취소" cancelDescription="저장하지 않은 수정만 버리고 이 브라우저에 저장된 설정으로 돌아가요." onCancel={cancel}>
+    {saveMode === "bar" ? <MenuEditorActionBar appearance="renewal" dirty={changed} pending={pending} cancelLabel="수정 취소" cancelDescription="저장하지 않은 수정만 버리고 저장된 설정으로 돌아가요." onCancel={cancel}>
       {saveButton(false)}
     </MenuEditorActionBar> : null}
   </div>;

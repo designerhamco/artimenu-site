@@ -6,7 +6,7 @@ import { DEFAULT_OPERATIONAL_SOUND, OPERATIONAL_NOTIFY_ASK_SNOOZE_MS, detectOper
 test("알림음 설정은 종류별·매장별로 분리되고 손상된 저장값은 유한한 기본값으로 복구한다", () => {
   assert.notEqual(operationalSoundKey("one", "orders"), operationalSoundKey("one", "calls"));
   assert.notEqual(operationalSoundKey("one", "orders"), operationalSoundKey("two", "orders"));
-  assert.deepEqual(normalizeOperationalSound({ tone: "bad", volume: NaN, repeat: Infinity }), DEFAULT_OPERATIONAL_SOUND);
+  assert.deepEqual(normalizeOperationalSound({ tone: "bad", volume: NaN, repeat: Infinity }), { ...DEFAULT_OPERATIONAL_SOUND, receiveEnabled: false });
   assert.deepEqual(normalizeOperationalSound({ enabled: false, tone: "bell", volume: 900, repeat: 5 }), { receiveEnabled: false, enabled: false, tone: "bell", volume: 100, repeat: 5 });
   assert.equal(normalizeOperationalSound({ volume: -10 }).volume, 0);
   const storage = new Map<string, string>(), original = globalThis.window;
@@ -21,7 +21,7 @@ test("알림음 설정은 종류별·매장별로 분리되고 손상된 저장�
     assert.equal(readOperationalSound("legacy", "calls").receiveEnabled, true);
     saveOperationalSound("legacy", "calls", { ...readOperationalSound("legacy", "calls"), receiveEnabled: false });
     assert.equal(readOperationalSound("legacy", "calls").receiveEnabled, false); // Explicit OFF wins over legacy opt-in.
-    assert.equal(readOperationalSound("legacy", "orders").receiveEnabled, false);
+    assert.equal(readOperationalSound("legacy", "orders").receiveEnabled, true); // Never chosen on this browser: on (2026-12-15).
     storage.set(operationalSoundKey("one", "orders"), "broken json");
     assert.deepEqual(readOperationalSound("one", "orders"), DEFAULT_OPERATIONAL_SOUND);
   } finally { Object.assign(globalThis, { window: original }); }
