@@ -228,7 +228,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
                         <input type="hidden" name="orderId" value={order.id} />
                         <input type="hidden" name="nextStatus" value="accepted" />
                         <div className="am-ops-acc-row">
-                          {isPointOrderOperationAllowed(order, permissions, "cancel") && <button type="button" className={amButtonClass()} disabled={pending}
+                          {isPointOrderOperationAllowed(order, permissions, "cancel") && <button type="button" className={amButtonClass()} disabled={pending} data-danger
                             onClick={event => { operationTrigger.current = event.currentTarget; setOperation({ kind: "cancel", orderId: order.id }); }}>주문 취소</button>}
                           <button type="submit" name="intent" value="transition" className={`${amButtonClass()} am-ops-btn-accent`} disabled={pending}>
                             <Check aria-hidden="true" />접수하기

@@ -535,14 +535,9 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
     ? <AmOpsSidePanel bare title={detailTitle} onClose={() => { setDetail(undefined); setSelection(undefined); }}>{detailBody}</AmOpsSidePanel>
     : null;
 
-  return (
-    <section className="am-ops-page" aria-label="주문 테이블·리스트 보기">
-      <ActionFeedbackToast message={feedback?.message} tone="success" eventKey={feedback} />
-      {titleTools}
-      <div className="am-ops-orderbody" data-drawer={Boolean(drawer) || undefined} data-fill={view === "map" && Boolean(roomGrid) || undefined}>
-        <div className="am-ops-gwrap">
-          {stages}
-          {freshByTable.size > 0 ? <div className="am-ops-freshbar" role="status">
+  /** OpsCounterE: rooms and stages share one filter row; the new-order line sits in the gray work area above the board. */
+  const roomRow = Boolean(room && floorPlan.available && floor.rooms.length);
+  const freshBar = freshByTable.size > 0 ? <div className="am-ops-freshbar" role="status">
             <span className="am-ops-freshbar-title"><i aria-hidden="true" />새 주문이 들어온 테이블</span>
             {[...freshByTable].map(([tableId, list]) => {
               const point = pointsById.get(tableId);
@@ -554,9 +549,19 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
                 openDetail(point, event.currentTarget);
               }}><b>{listRoomNames.get(tableId) ? `${listRoomNames.get(tableId)} · ` : ""}{point.label}</b> #{list[0].orderNumber}{list.length > 1 ? ` 외 ${list.length - 1}건` : ""}</button>;
             })}
-          </div> : null}
+          </div> : null;
+
+  return (
+    <section className="am-ops-page" aria-label="주문 테이블·리스트 보기">
+      <ActionFeedbackToast message={feedback?.message} tone="success" eventKey={feedback} />
+      {titleTools}
+      <div className="am-ops-orderbody" data-drawer={Boolean(drawer) || undefined} data-fill={view === "map" && Boolean(roomGrid) || undefined}>
+        <div className="am-ops-gwrap">
+          {roomRow ? null : stages}
+          {roomRow ? null : freshBar}
           {room && floorPlan.available ? (
             <AmRoomTabs label="주문 내역 룸" rooms={floor.rooms.map(item => ({ ...item, count: roomCounts.get(item.id) ?? 0, fresh: roomFresh.get(item.id) }))} includeAll={view === "list"} allFresh={allFresh} value={view === "list" ? activeListRoom : room.id}
+              after={roomRow ? <><span className="am-ops-filter-sep" aria-hidden="true" />{stages}</> : undefined}
               trailing={view === "list" ? <span className="am-ops-listtools-slot" ref={setListToolsSlot} /> : undefined} onValueChange={id => {
               if (view === "list") {
                 setListRoomId(id);
@@ -565,6 +570,7 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
               setRoomId(id);
               setSelection(undefined);
             }}>
+              {freshBar}
               {work}
             </AmRoomTabs>
           ) : work}
@@ -572,7 +578,7 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
         {drawer}
       </div>
       <AmDialog open={detail !== undefined && !wide} onOpenChange={open => { if (!open) setDetail(undefined); }}
-        title={detailTitle} size="lg" onCloseAutoFocus={restoreFocus}>
+        title={detailTitle} size="lg" surface="ops" onCloseAutoFocus={restoreFocus}>
         {!wide ? detailBody : null}
       </AmDialog>
       {settlement && settlementAction && <OrderSettlementDialog intent={settlement} menuSiteId={menuSiteId}
