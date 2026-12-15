@@ -890,3 +890,45 @@
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-nmtx { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] :is(.am-ops-gt-el, .am-ops-gt-late) { white-space: nowrap; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-late { display: inline-flex; width: max-content; max-width: 100%; }
+
+/* ===== 테이블 배치 in the editorial look = the 카운터 board (2026-12-15, user: "테이블 배치 = 카운터 … 똑같아야") =====
+   Page head as on every page; the room row is the counter's white filter row across the whole width; the board is the
+   counter's gray area (20px 32px 32px) with rows of the counter's height (128px cards) from the top, the settings column
+   beside it under the filter row. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main > .site-stack-content:has([data-ops-tables]) { display: block; min-height: calc(100dvh - 64px - 105px); background: #f6f6f6; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-rooms { width: auto; margin: 0; padding: 16px 32px; border-bottom: 1px solid #e2e2e2; background: #fff; }
+@media (min-width: 1280px) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main:has([data-ops-tables]) { padding-bottom: 0; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-rooms-wrap { height: auto; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-rooms { width: auto; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-lockband { width: auto; margin: 20px 32px 0; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-roompanel { padding: 20px 32px 32px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables]:has(.am-floor-vp[data-fit]) .am-ops-floor-side { margin-top: 0; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-floor-ws:has(.am-floor-vp[data-fit]) > .am-floor-ws-canvas { flex: none; padding: 0; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-floor-vp[data-fit] { flex: none; overflow: visible; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-floor-vp[data-fit] > .am-floor-canvas[data-floor-grid] { height: calc(var(--floor-grid-rows) * 146px); min-height: 0; }
+}
+/* 테이블 배치 parts in the editorial values: page head without tabs keeps 24px under the title; side boxes are the
+   drawer's white boxes (1px line, 4px, no shadow); steppers and room buttons are the counter's 40px boxes. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main > .am-ops-titlebar:not(:has(.am-ops-tabs)) { padding-bottom: 24px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-floor-side > * { border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; box-shadow: none; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-floor-side :is(.am-btn, button.am-ops-chip) { border-radius: 4px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-floor-side :is(.am-input, input[type="text"]) { border-radius: 4px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-stepper { height: 40px; padding: 0 4px 0 12px; border-color: #e2e2e2; border-radius: 4px; font-size: 14px; font-weight: 600; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-stepper > button { border-radius: 4px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-rooms :is(.am-btn, button):not(.am-ops-room) { height: 40px; min-height: 40px; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; color: #000; font-size: 14px; font-weight: 600; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-rooms :is(.am-btn, button)[data-danger], 
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-rooms .am-btn-danger { color: #e00000; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-rooms :is(.am-btn, button):disabled:not(.am-ops-room) { opacity: 1; background: #f6f6f6; color: #999; border-color: transparent; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-lockband { border-radius: 4px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-stepper > button { width: 32px; height: 32px; background: none; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-stepper > button:hover:not(:disabled) { background: #f6f6f6; }
+@media (min-width: 640px) and (max-width: 1279px) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-roompanel { padding: 20px 32px 32px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-floor-ws > .am-floor-ws-canvas { padding: 0; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-floor-vp > .am-floor-canvas[data-floor-grid] { aspect-ratio: auto !important; height: calc(var(--floor-grid-rows) * 146px); }
+}
+@media (max-width: 639px) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-rooms { padding: 12px 16px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] [data-ops-tables] .am-ops-roompanel { padding: 12px 16px 32px; }
+}
