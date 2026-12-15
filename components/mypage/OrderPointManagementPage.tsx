@@ -62,7 +62,7 @@ export default async function OrderPointManagementPage({ params, kind = "table" 
   const deviceState = data?.tables.length ? await loadOrderPointDeviceSettings(menuId) : null;
   const connectionState = { available: deviceState?.connectionsAvailable ?? true, connections: deviceState?.connections.map(({ tableId, device }) => ({ tableId, device })) ?? [], lost: terminalSync?.lost.map(point => point.id) ?? [] };
   return (
-    <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection={section}>
+    <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection={section} canvas="muted" look="editorial">
       <div className="site-stack-content">
         {data ? (
           <MenuTableManager key={menuId} menuSiteId={data.menuSite.id} tables={data.tables.map(({ id, label, status, kind, policy, policyAvailable }) => ({ id, label, status, kind, policy, policyAvailable }))}
