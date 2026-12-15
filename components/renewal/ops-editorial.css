@@ -513,3 +513,13 @@
 @media (max-width: 639px) { .am.am-ops-shell[data-look="editorial"] .am-ops-soundband { margin: 12px 16px 0; } }
 .am.am-ops-shell[data-look="editorial"] .am-ops-page > .am-ops-newband { margin: 16px 32px 0; border-radius: 4px; }
 @media (max-width: 639px) { .am.am-ops-shell[data-look="editorial"] .am-ops-page > .am-ops-newband { margin: 12px 16px 0; } }
+/* New orders on the editorial counter (2026-12-15, user: "새 주문 들어왔다고 띠 생겼는데"): one plain line in the gray
+   work area as in OpsCounterE — "● 새 주문이 들어온 테이블  T1 · …  T7 · …" (14px, links underlined) — and no
+   second full-width "새 주문 n건이 들어왔어요" band repeating it (the sound still rings; the room badge, NEW tag and
+   this line already say it). */
+.am.am-ops-shell[data-look="editorial"] .am-ops-page > .am-ops-newband { display: none; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-freshbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 0; margin: -6px 0 16px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #333; font-size: 14px; font-weight: 400; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-freshbar-title { display: inline-flex; align-items: center; gap: 8px; color: #000; font-size: 14px; font-weight: 700; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-freshbar-title > i { width: 6px; height: 6px; border-radius: 50%; background: #ff4600; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-freshchip { height: auto; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: #000; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-freshchip :is(span, small, em, i) { color: inherit; font-weight: inherit; }
