@@ -1,9 +1,8 @@
 "use client";
 
-import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
-import { List, PrinterFill, LayoutGrid } from "@/app/components/ui/site-icon";
+import { Check, Clock, List, Moon, PrinterFill, LayoutGrid, User } from "@/app/components/ui/site-icon";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { AmCheck, AmOpsTitlebarTools, AmViewSwitch } from "@/components/renewal/AmOpsWork";
@@ -322,43 +321,46 @@ export default function KitchenDashboard({
     <>
       <ReceiptPrintSheet receipts={printEntries} />
       <div className="print:hidden">
+        {/* 주방 상단 A안 (2026-12-16, canvas KitchenHead; user: "추천안으로 할게"): the page head keeps how to look
+            (칸반 · 리스트, 지금 만들 것, 크게 보기); a white row under it holds what to look at, as on the counter. */}
         <AmOpsTitlebarTools>
-          {/* 룸 고르기는 룸이 둘 이상일 때만 (2026-12-14): one room needs no switch. Phones show it too. */}
-          {rooms.length > 1 ? <span className="am-kt-rooms"><AmViewSwitch label="룸 선택" value={activeRoom} onChange={value => {
-            setRoomFilter(value);
-            setMenuFilter(null);
-            setSelection([]);
-          }} items={[{ value: "all", label: "모든 룸" }, ...rooms.map(room => ({ value: room.id, label: room.name }))]} /></span> : null}
-          {/* No 직접 주문 받기 here: taking orders is the counter's job (2026-12-14, user: "카운터에만 필요한거 아냐?"). Narrow tablets (640–1099px): the view tools wrap to the second row. */}
-          <span className="am-ops-spacer am-ops-kwrap" aria-hidden="true" />
-          <span className="am-ops-titlebar-note am-kt-late" data-late={lateCount > 0 || undefined} role="status">15분 넘은 주문 <b data-late={lateCount > 0 || undefined}>{lateCount}</b></span>
           <Fragment key="reception-control">{receptionControl}</Fragment>
-          {assignOn ? <>
-            <button type="button" className="am-kt-asg" data-empty={assignedPeople.length === 0 || undefined} onClick={() => setRulesOpen(true)}>
-              {assignedPeople.length ? <span className="am-kt-stack">{assignedPeople.slice(0, 3).map(person => <KitchenAvatar key={person.userId} person={person} size={24} />)}</span>
-                : <KitchenAvatar person={null} size={24} />}
-              {assignedPeople.length ? <>조리 담당<ChevronDown aria-hidden="true" /></> : "조리 담당 정하기"}
-            </button>
-            {viewerUserId ? <span className="am-kt-theme">
-              <span id={`${boardId}-mine`}>내 것만 보기</span>
-              <SwitchPrimitive.Root checked={mineOnly} onCheckedChange={next => { setMineOnly(next); try { window.localStorage.setItem(mineKey, next ? "1" : "0"); } catch { /* storage unavailable */ } }}
-                aria-labelledby={`${boardId}-mine`} className="am-switch am-switch-sm">
-                <SwitchPrimitive.Thumb className="am-switch-thumb" />
-              </SwitchPrimitive.Root>
-            </span> : null}
-          </> : null}
-            <span className="am-kt-theme">
-              <span id={`${boardId}-theme`}>어둡게 보기</span>
-              <SwitchPrimitive.Root checked={dark} onCheckedChange={changeTheme} aria-labelledby={`${boardId}-theme`} className="am-switch am-switch-sm">
-                <SwitchPrimitive.Thumb className="am-switch-thumb" />
-              </SwitchPrimitive.Root>
-            </span>
           <AmViewSwitch label="주문 보기 방식" value={view} onChange={setView}
             items={[{ value: "board", label: "칸반", icon: <LayoutGrid aria-hidden="true" /> }, { value: "list", label: "리스트", icon: <List aria-hidden="true" /> }]} />
-          {view === "board" ? <KitchenMenuFilter iconOnly {...menuFilterProps} /> : null}
           {nowButton}
           <AmOpsWideToggle />
         </AmOpsTitlebarTools>
+        <div className="am-kf" role="group" aria-label="주방 보기 조건">
+          {/* 룸 고르기는 룸이 둘 이상일 때만 (2026-12-14): one room needs no switch. */}
+          {rooms.length > 1 ? <>
+            <span className="am-kf-rooms"><AmViewSwitch label="룸 선택" value={activeRoom} onChange={value => {
+              setRoomFilter(value);
+              setMenuFilter(null);
+              setSelection([]);
+            }} items={[{ value: "all", label: "모든 룸" }, ...rooms.map(room => ({ value: room.id, label: room.name }))]} /></span>
+            <span className="am-kf-vr" aria-hidden="true" />
+          </> : null}
+          <span className="am-kt-late" data-late={lateCount > 0 || undefined} role="status"><Clock aria-hidden="true" />15분 넘은 주문 <b>{lateCount}</b></span>
+          <span className="am-kf-tools">
+            {assignOn ? <>
+              <button type="button" className="am-kt-asg" data-empty={assignedPeople.length === 0 || undefined} onClick={() => setRulesOpen(true)}>
+                {assignedPeople.length ? <span className="am-kt-stack">{assignedPeople.slice(0, 3).map(person => <KitchenAvatar key={person.userId} person={person} size={24} />)}</span>
+                  : <KitchenAvatar person={null} size={24} />}
+                {assignedPeople.length ? <>조리 담당<ChevronDown aria-hidden="true" /></> : "조리 담당 정하기"}
+              </button>
+              {viewerUserId ? <button type="button" className="am-kf-chip" aria-pressed={mineOnly} title="내 것만 보기"
+                onClick={() => { const next = !mineOnly; setMineOnly(next); try { window.localStorage.setItem(mineKey, next ? "1" : "0"); } catch { /* storage unavailable */ } }}>
+                {mineOnly ? <Check aria-hidden="true" /> : <User aria-hidden="true" />}내 것만
+              </button> : null}
+              <span className="am-kf-vr" aria-hidden="true" />
+            </> : null}
+            {view === "board" ? <KitchenMenuFilter iconOnly {...menuFilterProps} /> : null}
+            <button type="button" className="am-ops-ibtn am-kf-dark" aria-pressed={dark} aria-label="어둡게 보기" title="어둡게 보기"
+              data-on={dark || undefined} onClick={() => changeTheme(!dark)}>
+              <Moon aria-hidden="true" />
+            </button>
+          </span>
+        </div>
         <div className="am-kw" data-room-tabs-surface>
           {view === "list" ? <div className="am-kw-tools">
             <KitchenToolbar query={query} setQuery={setQuery} searchField={searchField} setSearchField={setSearchField}

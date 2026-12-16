@@ -787,10 +787,6 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
   .am-ops-shell [data-room-tabs-surface] [class*="columnHeader"] { min-height: 0; justify-content: flex-end; }
   .am-ops-shell [data-room-tabs-surface] [class*="columnHeader"]::after { display: none; }
 }
-/* Narrow tablets (640–1099px): first row = title · rooms; the kitchen view tools wrap to the second row. Wider screens fit one row now that 직접 주문 받기 is gone. */
-@media (min-width: 640px) and (max-width: 1099px) {
-  .am.am-ops-shell .am-ops-titlebar-slot > .am-ops-spacer.am-ops-kwrap { flex: 0 0 100%; height: 0; }
-}
 
 /* 주방 주문표 너비 (2026-12-14, user: 서피스 프로에서 "내용이 카드 바깥으로 튀어나와"): the card's one grid column
    could grow to the head's one-line width, so every row spilled past the card edge. The column now never exceeds

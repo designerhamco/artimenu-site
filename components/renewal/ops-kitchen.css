@@ -22,21 +22,18 @@
   --kt-wait: #999;
 }
 
-/* ---------- title row extras ---------- */
+/* ---------- 15분 넘은 주문 (filter row) ---------- */
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-late {
-  display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px;
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; white-space: nowrap;
   border-radius: 4px; background: var(--kt-gray); color: var(--kt-ink-2); font-size: 13px; font-weight: 600;
 }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-late[data-late] { background: var(--kt-late-bg); color: var(--kt-late-ink); }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-late b,
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-late b[data-late] { color: inherit; font-weight: 700; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-theme {
-  display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--kt-ink); white-space: nowrap;
-}
 
 /* ---------- work area ---------- */
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kw {
-  display: grid; align-content: start; gap: 16px; min-width: 0; min-height: calc(100dvh - var(--ops-topbar, 60px) - 65px);
+  display: grid; align-content: start; gap: 16px; min-width: 0; min-height: calc(100dvh - var(--ops-topbar, 60px) - 129px);
   padding: 20px 32px 32px; border-top: 1px solid var(--kt-line); background: var(--kt-gray);
 }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kw-mobile { display: flex; }
@@ -351,31 +348,11 @@
 /* The page head is outside .am-ops-main, so it reads the dark state from the shell. */
 .am.am-ops-shell.am-ops-shell[data-look="editorial"]:has(.am-ops-main[data-kitchen-theme="dark"]) .am-ops-titlebar { border-color: #2c2c2c; background: #1a1a1a; color: #fff; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"]:has(.am-ops-main[data-kitchen-theme="dark"]) .am-ops-titlebar h1 { color: #fff; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"]:has(.am-ops-main[data-kitchen-theme="dark"]) .am-ops-titlebar .am-kt-theme { color: #fff; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"]:has(.am-ops-main[data-kitchen-theme="dark"]) .am-ops-titlebar .am-segment { background: #2c2c2c; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"]:has(.am-ops-main[data-kitchen-theme="dark"]) .am-ops-titlebar .am-segment > button { background: transparent; color: #aaa; box-shadow: none; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"]:has(.am-ops-main[data-kitchen-theme="dark"]) .am-ops-titlebar .am-segment > button[aria-pressed="true"] { background: #444; color: #fff; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"]:has(.am-ops-main[data-kitchen-theme="dark"]) .am-ops-titlebar .am-switch { background: #444; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"]:has(.am-ops-main[data-kitchen-theme="dark"]) .am-ops-titlebar .am-switch .am-switch-thumb { background: #fff; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"]:has(.am-ops-main[data-kitchen-theme="dark"]) .am-ops-titlebar .am-switch[data-state="checked"] { background: #fff; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"]:has(.am-ops-main[data-kitchen-theme="dark"]) .am-ops-titlebar .am-switch[data-state="checked"] .am-switch-thumb { background: #000; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"]:has(.am-ops-main[data-kitchen-theme="dark"]) .am-ops-titlebar :is(.am-ops-ibtn, .am-btn) { border-color: #444; background: #1a1a1a; color: #fff; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"]:has(.am-ops-main[data-kitchen-theme="dark"]) .am-ops-titlebar .am-ops-ibtn[data-on] { border-color: #fff; }
-
-/* Phones: the room switch stays (모든 룸 first), on its own row. */
-@media (max-width: 39.999rem) {
-  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-titlebar-slot .am-kt-rooms { display: flex; flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; }
-  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-titlebar-slot .am-kt-rooms > .am-ops-view { display: inline-flex; flex: none; }
-}
-
-/* Tablets (640–1023px): 주방 on its own line, then the rooms and the view tools under it. */
-@media (min-width: 40rem) and (max-width: 63.999rem) {
-  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main > .am-ops-titlebar.am-ops-titlebar:has(.am-kt-theme) { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
-  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main > .am-ops-titlebar.am-ops-titlebar:has(.am-kt-theme) > * { grid-column: 1 / -1; grid-row: auto; }
-  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main > .am-ops-titlebar.am-ops-titlebar:has(.am-kt-theme) .am-ops-titlebar-slot { justify-content: flex-start; gap: 12px; margin: 0; padding: 0; width: 100%; }
-  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main > .am-ops-titlebar.am-ops-titlebar:has(.am-kt-theme) .am-ops-titlebar-slot > * { margin-left: 0; }
-  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main > .am-ops-titlebar.am-ops-titlebar:has(.am-kt-theme) .am-ops-titlebar-slot > .am-ops-kwrap { display: none; }
-}
 
 /* ---------- 조리 담당 배정 (2026-12-16, canvas OpsKitchenE 02 · 02-2 · 03, OpsKitchenE2 06 · 07) ---------- */
 /* Profile mark: the same colour per person as everywhere (data-color from getAccountAvatarColor). */
@@ -528,3 +505,56 @@
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kw-tools :is(select, input, button) { border-color: #444; background-color: #1f1f1f; color: #fff; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kw-tools input::placeholder { color: #888; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kw-tools :is(label, span, div) { border-color: #444; }
+
+/* ---------- 주방 상단 A안 (2026-12-16, canvas KitchenHead): white row under the page head, as on the counter ---------- */
+/* Left: rooms | 15분 넘은 주문. Right: 조리 담당 · 내 것만 | 메뉴 필터 · 어둡게 보기. Every control 40px. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 64px; padding: 12px 32px;
+  border-top: 1px solid var(--kt-line); background: var(--kt-face); color: var(--kt-ink);
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf-vr { flex: none; width: 1px; height: 20px; background: var(--kt-line); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+/* Rooms: one joined box, the chosen room black (sheet ② .seg). */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf-rooms { display: flex; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf-rooms > .am-ops-view.am-ops-view {
+  display: inline-flex; flex: none; gap: 0; height: 40px; padding: 0; border: 1px solid var(--kt-line); border-radius: 4px; background: var(--kt-face);
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf-rooms > .am-ops-view.am-ops-view > button {
+  height: 38px; min-height: 38px; padding: 0 14px; border: 0; border-left: 1px solid var(--kt-line); border-radius: 0;
+  background: transparent; color: var(--kt-ink-3); box-shadow: none; font-size: 14px; font-weight: 400; white-space: nowrap;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf-rooms > .am-ops-view.am-ops-view > button:first-child { border-left: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf-rooms > .am-ops-view.am-ops-view > button[aria-pressed="true"] { background: var(--kt-ink); color: #fff; font-weight: 600; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-late svg { width: 14px; height: 14px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf .am-kt-asg { height: 40px; }
+/* 내 것만: a press chip, black once on. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px;
+  border: 1px solid var(--kt-line); border-radius: 4px; background: var(--kt-face); color: var(--kt-ink);
+  font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf-chip svg { width: 16px; height: 16px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf-chip[aria-pressed="true"] { border-color: var(--kt-ink); background: var(--kt-ink); color: #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf .am-ops-ibtn { width: 40px; height: 40px; border: 1px solid var(--kt-line); border-radius: 4px; background: var(--kt-face); color: var(--kt-ink); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf .am-ops-ibtn svg { width: 16px; height: 16px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf .am-ops-kfilter[data-on] { border-color: var(--kt-ink); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf .am-kf-dark[aria-pressed="true"] { border-color: var(--kt-ink); background: var(--kt-ink); color: #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf :is(.am-kf-chip, .am-ops-ibtn):focus-visible { outline: 2px solid var(--kt-ink); outline-offset: 2px; }
+@media (max-width: 39.999rem) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf { gap: 8px; padding: 12px 16px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf-rooms { flex: 1 1 100%; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf-rooms + .am-kf-vr { display: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf-rooms > .am-ops-view.am-ops-view { width: max-content; }
+  /* The page head holds only the screen-reader title on phones (its tools are PC/tablet), so it takes no space. */
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"]:has(.am-kf) .am-ops-main > .am-ops-titlebar { padding: 0; }
+}
+/* 어둡게 보기: the row takes the dark faces; chosen things turn white. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kf { --kt-line: #333; border-color: #2c2c2c; background: #1a1a1a; color: #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kf :is(.am-kf-chip, .am-ops-ibtn) { border-color: #444; background: #1f1f1f; color: #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kf-rooms > .am-ops-view.am-ops-view { border-color: #444; background: #1f1f1f; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kf-rooms > .am-ops-view.am-ops-view > button { border-color: #444; color: #aaa; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kf-rooms > .am-ops-view.am-ops-view > button[aria-pressed="true"],
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kf .am-kf-chip.am-kf-chip[aria-pressed="true"],
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kf .am-ops-ibtn.am-kf-dark[aria-pressed="true"] { border-color: #fff; background: #fff; color: #000; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kf .am-ops-kfilter[data-on] { border-color: #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kf .am-kt-late:not([data-late]) { background: #262626; color: #bbb; }
