@@ -49,6 +49,26 @@ function draftOf(setup: KitchenAssignmentSetup): Draft {
  * differs. Saved rules apply to lines the kitchen sees from now on; lines already in the kitchen keep their person.
  * `withSettings` adds the two switches of 설정 › 주방.
  */
+type SetupResult = Awaited<ReturnType<typeof loadKitchenAssignmentSetupAction>>;
+/** 조리 담당 목록 미리 읽기 (2026-12-16, user: "그 목록 불러오는게 생각보다 느린데"): the list used to be read only when the
+ * window opened (staff, names, e-mails, categories and rules = several server round trips). The kitchen reads it once the
+ * page is quiet and again when the pointer reaches the button, so the window opens with it. Kept for a minute. */
+const setupCache = new Map<string, { at: number; result: Promise<SetupResult> }>();
+const SETUP_FRESH_MS = 60_000;
+export function preloadKitchenAssignment(menuSiteId: string, load: typeof loadKitchenAssignmentSetupAction = loadKitchenAssignmentSetupAction) {
+  const cached = setupCache.get(menuSiteId);
+  if (cached && Date.now() - cached.at < SETUP_FRESH_MS) return cached.result;
+  const result = load(menuSiteId).then(value => {
+    if (value.error) setupCache.delete(menuSiteId);
+    return value;
+  }, (error: unknown) => {
+    setupCache.delete(menuSiteId);
+    throw error;
+  });
+  setupCache.set(menuSiteId, { at: Date.now(), result });
+  return result;
+}
+
 export function KitchenAssignmentRules({ menuSiteId, withSettings, onSaved, load = loadKitchenAssignmentSetupAction }: {
   menuSiteId: string; withSettings?: boolean; onSaved?: () => void; load?: typeof loadKitchenAssignmentSetupAction;
 }) {
@@ -59,11 +79,12 @@ export function KitchenAssignmentRules({ menuSiteId, withSettings, onSaved, load
   const [pending, startTransition] = useTransition();
   useEffect(() => {
     let live = true;
-    load(menuSiteId).then(result => {
+    // Every category starts folded (2026-12-16, user: "카테고리들은 다 닫혀있는게 좋겠고").
+    preloadKitchenAssignment(menuSiteId, load).then(result => {
       if (!live) return;
-      if (result.setup) { setSetup(result.setup); setDraft(draftOf(result.setup)); setOpen(new Set(result.setup.categories.slice(0, 1).map(category => category.id))); }
+      if (result.setup) { setSetup(result.setup); setDraft(draftOf(result.setup)); setOpen(new Set()); }
       else setError(result.error);
-    });
+    }, () => { if (live) setError("조리 담당을 불러오지 못했어요."); });
     return () => { live = false; };
   }, [menuSiteId, load]);
   if (error) return <p className="am-kt-rules-msg" role="alert">{error}</p>;
@@ -80,6 +101,7 @@ export function KitchenAssignmentRules({ menuSiteId, withSettings, onSaved, load
       ...(withSettings ? { settings: draft.settings } : {}),
     });
     if (result.error) { toast.error(result.error); return; }
+    setupCache.delete(menuSiteId);
     toast.success("조리 담당을 저장했어요. 다음 주문부터 붙어요.");
     onSaved?.();
   });
