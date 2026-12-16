@@ -52,7 +52,14 @@ export async function addStaffMemberToMenus({ actorUserId, staffUserId, menuSite
   if (!active.length) throw new StaffAddMenuError("이미 함께 일하는 직원만 메일 없이 추가할 수 있어요. 새 직원은 초대해 주세요.", 403);
   const already = ids.filter(id => active.some(row => row.menu_site_id === id));
   if (already.length) throw new StaffAddMenuError(`${already.map(id => owned.get(id)).join(", ")}에는 이미 함께하고 있어요.`, 409);
-  const nickname = active.map(row => row.display_name).find(Boolean) ?? null;
+  // The person's name: the owner's nickname on any menu, else the name typed when they were invited (2026-12-16).
+  let nickname = active.map(row => row.display_name).find(Boolean) ?? null;
+  if (!nickname) {
+    const invited = await admin.from("menu_site_invitations").select("display_name, accepted_at")
+      .eq("accepted_by", staffUserId).in("menu_site_id", [...owned.keys()]).not("display_name", "is", null)
+      .order("accepted_at", { ascending: false }).limit(1);
+    nickname = invited.data?.[0]?.display_name ?? null;
+  }
 
   const now = new Date().toISOString();
   const upserted = await admin.from("menu_site_members").upsert(ids.map(id => ({
