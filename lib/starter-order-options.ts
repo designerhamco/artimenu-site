@@ -62,11 +62,14 @@ const TEMPLATE_OPTIONS: Record<string, Record<string, StarterCategoryOrderOption
     "bakery-dessert": CAFE.bakery,
   },
   cafe_van_gogh_a: {
-    signature: CAFE.signature,
-    coffee: CAFE.coffee,
-    "palette-latte": CAFE.nonCoffee,
-    "tea-ade": CAFE.ade,
-    "bakery-dessert": CAFE.bakery,
+    antipasti: { allowRequest: true, groups: [group("빵 추가", [["포카치아", 3000]])] },
+    pasta: { groups: [
+      group("면 변경", [["리가토니", 0], ["링귀네", 0]]),
+      group("추가", [["치즈 추가", 2000], ["트러플 추가", 6000]], { max: 2 }),
+    ] },
+    pizza: { groups: [group("추가 토핑", [["버팔로 모차렐라", 4000], ["살라미", 3000], ["루콜라", 2000]], { max: 3 })] },
+    secondi: { allowRequest: true, groups: [group("사이드", [["구운 감자", 0], ["그린 샐러드", 0], ["구운 채소", 0]], { required: true })] },
+    dolci: { groups: [group("음료 추가", [["에스프레소", 3000], ["디저트 와인", 9000]], { max: 2 })] },
   },
   fast_food_loop_bagel_a: {
     "classic-bagels": { groups: [

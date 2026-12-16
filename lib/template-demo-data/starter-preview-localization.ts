@@ -34,6 +34,7 @@ const COMMON_LABELS: Record<PreviewTextLocale, Record<string, string>> = {
     "ICE": "冰饮",
     "Glass": "杯",
     "Bottle": "瓶",
+    "WITH SIDE": "含配菜",
   },
   ja: {
     "파인다이닝": "ファインダイニング",
@@ -50,6 +51,7 @@ const COMMON_LABELS: Record<PreviewTextLocale, Record<string, string>> = {
     "ICE": "アイス",
     "Glass": "グラス",
     "Bottle": "ボトル",
+    "WITH SIDE": "付け合わせ付き",
   },
 };
 

@@ -5846,8 +5846,10 @@ video {
   font-size: var(--cafe-a-linked-supporting-copy-size) !important;
 }
 
-/* Notices use the saved Korean face for both Korean and English; language UI keeps script-aware fonts. */
-.cafe-a-typography[data-cafe-a-proportion-policy="true"] :is(.cafe-a-footer-info, .cafe-a-topline-notices, .cafe-a-topline-mobile-notices, .cafe-a-round-focus-notices, .cafe-a-round-focus-mobile-notices, .cafe-a-mobile-notice-list) .cafe-a-description-text .cafe-a-script-en {
+/* Notices use the saved Korean face for both Korean and English; language UI keeps script-aware fonts.
+   The second selector covers a notice paragraph that is itself the notices box (top-row header, 2026-12-16). */
+.cafe-a-typography[data-cafe-a-proportion-policy="true"] :is(.cafe-a-footer-info, .cafe-a-topline-notices, .cafe-a-topline-mobile-notices, .cafe-a-round-focus-notices, .cafe-a-round-focus-mobile-notices, .cafe-a-mobile-notice-list) .cafe-a-description-text .cafe-a-script-en,
+.cafe-a-typography[data-cafe-a-proportion-policy="true"] .cafe-a-description-text:is(.cafe-a-footer-info, .cafe-a-topline-notices, .cafe-a-topline-mobile-notices, .cafe-a-round-focus-notices, .cafe-a-round-focus-mobile-notices, .cafe-a-mobile-notice-list) .cafe-a-script-en {
   font-family: var(--menu-font-ko), system-ui, sans-serif !important;
 }
 

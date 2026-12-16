@@ -3,7 +3,7 @@ import type { TemplateKey } from "./templates";
 import { CORNER_PANEL_BACKGROUND } from "./one-page-panel-flow";
 import { MELLOW_COLORS } from "./mocha-forest-panels";
 import { getTemplateMenuAppearance } from "./menu-appearance";
-import { getDefaultEnglishFontForTemplate, getDefaultKoreanFontForTemplate } from "./font-options";
+import { getDefaultEnglishFontForTemplate } from "./font-options";
 import { getDefaultDesignReview } from "./menu-design-policy";
 import { getStandardDesignSampleTemplateKey } from "./standard-design-copy";
 import { buildStandardDesignStarter } from "./standard-design-starter";
@@ -255,6 +255,8 @@ export type StarterPreset = {
   sample_items_visible?: boolean;
   /** Template starter's own decoration choices (page_settings.design.decorations). */
   decorations?: MenuDecorations;
+  /** Template starter's own preview-settable design values (colours, fonts, chips) saved into page_settings.design. */
+  design_overrides?: Record<string, Json>;
   chefs: StarterChef[];
   events: StarterEvent[];
   socialLinks: StarterSocialLink[];
@@ -313,6 +315,8 @@ export function getStarterLogoUrl(preset: StarterPreset) {
   return Object.prototype.hasOwnProperty.call(preset.site, "logo_url") ? preset.site.logo_url ?? null : STARTER_PLACEHOLDERS.logo;
 }
 export function getStarterItemImage(preset: StarterPreset, menuItem: StarterItem) {
+  // An explicit null means the starter item has no picture (e.g. ONUE drinks); undefined falls back to the placeholder.
+  if (menuItem.image_url === null) return null;
   return menuItem.image_url ?? (preset.design_id || getTemplateCapabilities(preset.template_key).menuCover.coverMode === "section" ? null : STARTER_PLACEHOLDERS.item);
 }
 
@@ -1381,36 +1385,61 @@ cafeSundayLineStarterPreset.pages = [
 
 const cafeVanGoghStarterPreset: StarterPreset = cloneStarterPresetForTemplate(cafeSundayLineStarterPreset, "cafe_van_gogh_a");
 
+// Van Gogh renewal (2026-12-16): an Italian trattoria on the same top-row list shell.
+// Only preview-settable design values (colours, fonts, chips, decorations) change its look.
+const VAN_GOGH_RED = "#C8191F";
 cafeVanGoghStarterPreset.site = {
   ...cafeVanGoghStarterPreset.site,
   restaurant_name: "VAN GOGH",
-  restaurant_category: "카페/베이커리",
-  restaurant_type: "cafe",
+  restaurant_category: "이탈리안",
+  restaurant_type: "restaurant",
   intro_title: "VAN GOGH",
   menu_cover_title: "VAN GOGH",
-  brand_description: "선명한 색과 따뜻한 빛에서 영감을 받아, 한 잔의 커피와 디저트를 작은 작품처럼 선보이는 아트 카페입니다.",
-  intro_description: "색과 빛에서 영감을 받은 커피와 디저트를 선보이는 아트 카페입니다.",
-  menu_cover_description: "색과 빛에서 영감을 받은 커피와 디저트를 선보이는 아트 카페입니다.",
-  about_description: "익숙한 재료에 회화적인 색감과 향을 더해 오래 기억되는 한 잔을 만듭니다.",
+  brand_description: "매일 아침 직접 뽑은 생면과 장작 화덕에서 구운 피자를 내는 동네 트라토리아입니다. 이탈리아 시골 식당처럼 편하게 나눠 먹는 한 끼를 준비합니다.",
+  intro_description: "직접 뽑은 생면과 화덕 피자를 내는 동네 트라토리아입니다.",
+  menu_cover_description: "직접 뽑은 생면과 화덕 피자를 내는 동네 트라토리아입니다.",
+  about_description: "제철 재료와 오래 끓인 소스로 이탈리아 가정식의 편안한 맛을 냅니다.",
   cover_image_url: "",
   settings: {
     ...(cafeVanGoghStarterPreset.site.settings ?? {}),
-    footer_notice_1: "Wi-Fi · VANGOGH_GUEST",
-    footer_notice_2: "Instagram · @vangogh.cafe",
-    footer_notice_3: "모든 음료는 디카페인 원두로 변경 가능합니다.",
+    footer_notice_1: "브레이크 타임 15:00 – 17:00",
+    footer_notice_2: "모든 파스타는 매일 아침 직접 뽑은 생면으로 만들어요.",
+    footer_notice_3: "Instagram · @vangogh.trattoria",
     typography: {
-      korean_font_key: getDefaultKoreanFontForTemplate("cafe_van_gogh_a").value,
-      english_font_key: getDefaultEnglishFontForTemplate("cafe_van_gogh_a").value,
+      korean_font_key: "pretendard",
+      english_font_key: "yeseva-one",
       font_size_scale_key: "m",
     },
   },
 };
-// Van Gogh starts with the category underline, name–price leader and column divider only.
+// Category underline and thin rules between dishes, as on a printed trattoria menu.
 cafeVanGoghStarterPreset.decorations = {
-  categoryUnderline: { visible: true },
-  priceLeader: { visible: true },
-  columnDivider: { visible: true },
-  itemDivider: { visible: false },
+  categoryUnderline: { visible: true, color: "#D9D9D9" },
+  itemDivider: { visible: true, color: "#D9D9D9" },
+  priceLeader: { visible: false },
+  columnDivider: { visible: false },
+};
+// Red store and dish names; category names, option columns and prices in quiet grays.
+cafeVanGoghStarterPreset.design_overrides = {
+  backgroundColor: "#FAFAF8",
+  koreanFont: "pretendard",
+  englishFont: "yeseva-one",
+  textColorGroupsVersion: 2,
+  textColors: {
+    brand: VAN_GOGH_RED,
+    category: "#6B6B6B",
+    product: VAN_GOGH_RED,
+    price: "#4A4A4A",
+    representative: "#4A4A4A",
+    supporting: "#757575",
+    information: "#6B6B6B",
+  },
+  chipColors: {
+    generalBackground: VAN_GOGH_RED,
+    generalText: "#FFFFFF",
+    saleBackground: VAN_GOGH_RED,
+    saleText: "#FFFFFF",
+  },
 };
 cafeVanGoghStarterPreset.menu_cover_enabled = false;
 cafeVanGoghStarterPreset.menu_cover_visible_pc = false;
@@ -1422,36 +1451,36 @@ cafeVanGoghStarterPreset.featured_slides = [];
 cafeVanGoghStarterPreset.widgets = [];
 cafeVanGoghStarterPreset.time_sales = [
   {
-    key: "sunflower-cream-coffee-morning",
-    name: "해바라기 크림 커피 모닝 프로모션",
+    key: "carbonara-lunch",
+    name: "카르보나라 평일 점심 할인",
     schedule_type: "once",
-    badge_text: "MORNING",
-    badge_background_color: "#000000",
+    badge_text: "PRANZO",
+    badge_background_color: VAN_GOGH_RED,
     time_display_mode: "message",
-    time_display_text: "매일 오전 8시부터 10시까지",
+    time_display_text: "평일 점심 11시 30분부터 2시까지",
     targets: [
-      { target_item_key: "sunflower-cream-coffee", target_item_name: "해바라기 크림 커피", sale_price: 5800 },
+      { target_item_key: "carbonara", target_item_name: "카르보나라", sale_price: 15000 },
     ],
   },
   {
-    key: "salted-caramel-scone-closeout",
-    name: "솔티드 카라멜 스콘 라스트 배치",
+    key: "tiramisu-last-call",
+    name: "티라미수 오늘 마지막 주문",
     schedule_type: "once",
     duration_minutes: 60,
-    badge_text: "LAST BATCH",
-    badge_background_color: "#000000",
+    badge_text: "LAST CALL",
+    badge_background_color: VAN_GOGH_RED,
     time_display_mode: "countdown",
     targets: [
-      { target_item_key: "salted-caramel-scone", target_item_name: "솔티드 카라멜 스콘", sale_price: 4200 },
+      { target_item_key: "tiramisu", target_item_name: "티라미수", sale_price: 7000 },
     ],
   },
 ];
 cafeVanGoghStarterPreset.mixed_content_order = [
-  { block_type: "category", page_key: "main-menu", category_key: "signature", sort_order: 0, visible: true },
-  { block_type: "category", page_key: "main-menu", category_key: "coffee", sort_order: 1, visible: true },
-  { block_type: "category", page_key: "main-menu", category_key: "palette-latte", sort_order: 2, visible: true },
-  { block_type: "category", page_key: "main-menu", category_key: "tea-ade", sort_order: 3, visible: true },
-  { block_type: "category", page_key: "main-menu", category_key: "bakery-dessert", sort_order: 4, visible: true },
+  { block_type: "category", page_key: "main-menu", category_key: "antipasti", sort_order: 0, visible: true },
+  { block_type: "category", page_key: "main-menu", category_key: "pasta", sort_order: 1, visible: true },
+  { block_type: "category", page_key: "main-menu", category_key: "pizza", sort_order: 2, visible: true },
+  { block_type: "category", page_key: "main-menu", category_key: "secondi", sort_order: 3, visible: true },
+  { block_type: "category", page_key: "main-menu", category_key: "dolci", sort_order: 4, visible: true },
 ];
 cafeVanGoghStarterPreset.pages = [
   {
@@ -1460,109 +1489,58 @@ cafeVanGoghStarterPreset.pages = [
     legacy_section_key: "main_menu",
     categories: [
       {
-        key: "signature",
-        name: "MASTERPIECE",
+        key: "antipasti",
+        name: "ANTIPASTI",
         section_key: "main_menu",
         items: [
-          item("별이 빛나는 밤 라떼", 7200, "블루베리 크림과 바닐라 우유가 밤하늘처럼 번지는 시그니처 라떼", {
-            key: "starry-night-latte",
-            set_name: "STARRY NIGHT LATTE",
-          }),
-          item("해바라기 크림 커피", 6800, "고소한 에스프레소 위에 솔티드 크림과 씨앗 프랄린을 더한 커피", {
-            key: "sunflower-cream-coffee",
-            set_name: "SUNFLOWER CREAM COFFEE",
-          }),
-          item("아를 오렌지 콜드브루", 6800, "오렌지 향과 콜드브루가 선명하게 어우러지는 산뜻한 커피", {
-            key: "arles-orange-cold-brew",
-            set_name: "ARLES ORANGE COLD BREW",
-          }),
-          item("프로방스 허니 라떼", 6800, "꽃꿀의 은은한 단맛과 에스프레소가 어우러진 라떼", {key:"provence-honey-latte",set_name:"PROVENCE HONEY LATTE"}),
+          item("부라타 카프레제", 19000, "갓 만든 부라타 치즈를 가르면 흘러나오는 크림에 제철 토마토와 바질, 엑스트라 버진 올리브유를 곁들였습니다", { key: "burrata-caprese" }),
+          item("프로슈토 에 멜로네", 21000, "18개월 숙성한 파르마산 프로슈토를 달콤한 멜론 위에 얹어 짭조름함과 단맛을 함께 즐기는 전채입니다", { key: "prosciutto-melone" }),
+          item("브루스케타 트리오", 14000, "구운 사워도우 위에 토마토 바질, 버섯 트러플, 리코타 꿀 세 가지 토핑을 올려 한 입씩 나눠 먹기 좋습니다", { key: "bruschetta-trio" }),
+          item("아란치니", 13000, "라구 소스와 모차렐라를 채운 리소토 볼을 바삭하게 튀겨 매콤한 아라비아타 소스와 함께 냅니다", { key: "arancini" }),
         ],
       },
       {
-        key: "coffee",
-        name: "COFFEE",
+        key: "pasta",
+        name: "PASTA",
         section_key: "main_menu",
         items: [
-          item("아메리카노", 4500, "견과류의 고소함과 카카오의 은은한 단맛이 남는 커피", {
-            key: "americano",
-            set_name: "AMERICANO",
-          }),
-          item("카페 라떼", 5200, "진한 에스프레소와 부드러운 우유가 균형을 이루는 라떼", {
-            key: "cafe-latte",
-            set_name: "CAFE LATTE",
-          }),
-          item("헤이즐넛 카푸치노", 5800, "구운 헤이즐넛 향과 촘촘한 밀크폼을 올린 카푸치노", {
-            key: "hazelnut-cappuccino",
-            set_name: "HAZELNUT CAPPUCCINO",
-          }),
-          item("아몬드 모카", 6200, "다크 초콜릿과 아몬드의 고소한 풍미를 담은 모카", {
-            key: "almond-mocha",
-            set_name: "ALMOND MOCHA",
-          }),
+          item("카초 에 페페", 18000, "생면 톤나렐리에 페코리노 로마노와 굵게 간 후추만으로 맛을 낸 로마식 파스타로 단순하지만 깊은 맛입니다", { key: "cacio-e-pepe" }),
+          item("카르보나라", 19000, "관찰레와 달걀 노른자, 페코리노 치즈로 크림 없이 진하게 만드는 정통 방식의 카르보나라입니다", { key: "carbonara" }),
+          item("봉골레", 21000, "바지락을 화이트 와인과 마늘로 쪄 낸 국물에 링귀네를 버무리고 이탈리안 파슬리로 향을 더했습니다", { key: "vongole" }),
+          item("탈리아텔레 알 라구", 22000, "소고기와 돼지고기를 레드 와인에 네 시간 동안 끓인 볼로냐식 라구를 넓은 생면 탈리아텔레에 얹었습니다", { key: "tagliatelle-ragu" }),
         ],
       },
       {
-        key: "palette-latte",
-        name: "PALETTE LATTE",
+        key: "pizza",
+        name: "PIZZA",
         section_key: "main_menu",
         items: [
-          item("피스타치오 라떼", 6300, "피스타치오의 깊은 고소함과 우유의 부드러움을 담은 라떼", {
-            key: "pistachio-latte",
-            set_name: "PISTACHIO LATTE",
-          }),
-          item("라벤더 바닐라 라떼", 6300, "은은한 라벤더 향과 바닐라의 달콤함이 번지는 라떼", {
-            key: "lavender-vanilla-latte",
-            set_name: "LAVENDER VANILLA LATTE",
-          }),
-          item("흑임자 크림 라떼", 6500, "진한 흑임자와 담백한 크림을 층층이 올린 라떼", {
-            key: "black-sesame-cream-latte",
-            set_name: "BLACK SESAME CREAM LATTE",
-          }),
-          item("호지차 라떼", 6200, "볶은 찻잎의 고소한 향과 우유가 어우러진 라떼", {key:"roasted-hojicha-latte",set_name:"ROASTED HOJICHA LATTE"}),
+          item("마르게리타", 18000, "산 마르차노 토마토 소스와 생 모차렐라, 바질만 올려 장작 화덕에서 90초 동안 구워 낸 나폴리 피자입니다", { key: "margherita" }),
+          item("디아볼라", 20000, "매콤한 살라미와 칼라브리아 고추 오일을 더해 끝맛이 알싸하게 남는 피자로 맥주와 잘 어울립니다", { key: "diavola" }),
+          item("콰트로 포르마지", 22000, "모차렐라, 고르곤졸라, 탈레지오, 파르미지아노 네 가지 치즈를 올리고 꿀을 곁들여 단짠으로 즐깁니다", { key: "quattro-formaggi" }),
+          item("프로슈토 에 루콜라", 23000, "화덕에서 막 나온 피자 위에 프로슈토와 루콜라, 파르미지아노를 듬뿍 얹어 신선하게 마무리했습니다", { key: "prosciutto-rucola" }),
         ],
       },
       {
-        key: "tea-ade",
-        name: "TEA & ADE",
+        key: "secondi",
+        name: "SECONDI",
         section_key: "dessert_drink",
         items: [
-          item("프로방스 레몬 에이드", 6200, "레몬과 허브 향을 청량하게 담은 스파클링 에이드", {
-            key: "provence-lemon-ade",
-            set_name: "PROVENCE LEMON ADE",
-          }),
-          item("루비 자몽 티", 5800, "붉은 자몽의 산뜻한 과즙과 홍차 향이 어우러진 티", {
-            key: "ruby-grapefruit-tea",
-            set_name: "RUBY GRAPEFRUIT TEA",
-          }),
-          item("카모마일 애플 티", 5800, "카모마일과 사과의 편안한 향을 담은 블렌드 티", {
-            key: "chamomile-apple-tea",
-            set_name: "CHAMOMILE APPLE TEA",
-          }),
-          item("베리 히비스커스 티", 5800, "히비스커스와 붉은 베리의 향긋하고 산뜻한 블렌드 티", {key:"berry-hibiscus-tea",set_name:"BERRY HIBISCUS TEA"}),
+          item("비스테카 알라 피오렌티나", 58000, "두툼한 티본 스테이크를 숯불에 구워 굵은 소금과 로즈메리, 올리브유만으로 피렌체식으로 냅니다", { key: "bistecca", price_note: "WITH SIDE" }),
+          item("살팀보카", 29000, "얇게 편 송아지 고기에 프로슈토와 세이지를 얹어 버터와 화이트 와인 소스로 부드럽게 익혔습니다", { key: "saltimbocca", price_note: "WITH SIDE" }),
+          item("오소부코", 34000, "송아지 정강이를 채소와 토마토에 오래 끓여 뼈 속 골수까지 부드럽게 즐기는 밀라노식 찜 요리입니다", { key: "ossobuco", price_note: "WITH SIDE" }),
+          item("해산물 그릴", 32000, "오늘 들어온 새우와 오징어, 흰살생선을 숯불에 굽고 레몬과 허브 살사 베르데를 곁들였습니다", { key: "grigliata-mare", price_note: "WITH SIDE" }),
         ],
       },
       {
-        key: "bakery-dessert",
-        name: "BAKERY & DESSERT",
+        key: "dolci",
+        name: "DOLCI",
         section_key: "dessert_drink",
         items: [
-          item("해바라기 레몬 케이크", 6500, "레몬 크림과 씨앗 프랄린을 올린 촉촉한 케이크", {
-            key: "sunflower-lemon-cake",
-            set_name: "SUNFLOWER LEMON CAKE",
-          }),
-          item("아몬드 크루아상", 5800, "아몬드 크림을 채워 바삭하게 구운 버터 크루아상", {
-            key: "almond-croissant",
-            set_name: "ALMOND CROISSANT",
-          }),
-          item("초콜릿 가나슈 타르트", 6800, "다크 초콜릿 가나슈와 바삭한 타르트 셸의 조화", {
-            key: "chocolate-ganache-tart",
-            set_name: "CHOCOLATE GANACHE TART",
-          }),
-          item("솔티드 카라멜 스콘", 5300, "버터 스콘에 솔티드 카라멜의 달콤짭짤함을 더한 디저트", {
-            key: "salted-caramel-scone",
-            set_name: "SALTED CARAMEL SCONE",
-          }),
+          item("티라미수", 9000, "에스프레소에 적신 사보이아르디와 마스카르포네 크림을 겹겹이 쌓아 하루 동안 숙성한 하우스 티라미수입니다", { key: "tiramisu" }),
+          item("판나코타", 8000, "바닐라 빈을 넣어 부드럽게 굳힌 크림 푸딩에 새콤한 베리 콤포트를 얹어 산뜻하게 마무리합니다", { key: "panna-cotta" }),
+          item("칸놀리", 8000, "바삭한 원통 모양 과자 안에 리코타 크림과 피스타치오, 초콜릿 칩을 채운 시칠리아 디저트입니다", { key: "cannoli" }),
+          item("아포가토", 7000, "바닐라 젤라토 위에 갓 추출한 에스프레소를 부어 따뜻함과 차가움을 한 번에 즐기는 디저트입니다", { key: "affogato" }),
         ],
       },
     ],
@@ -2219,20 +2197,19 @@ for (const key of ["cafe_design_a", "cafe_sunday_line_a", "cafe_van_gogh_a", "ca
     for (const widget of preset.widgets) if (!preset.mixed_content_order.some(block => block.block_type === "widget" && block.widget_key === widget.key)) preset.mixed_content_order.push({ block_type: "widget", page_key: widget.page_key ?? pageKey, widget_key: widget.key, sort_order: 1000 + preset.mixed_content_order.length });
   }
 }
-// Van Gogh shows a second category price rail, with its original cover OFF by default.
-for (const [categoryKey, labels] of [["coffee", ["HOT", "ICE"]], ["palette-latte", ["HOT", "ICE"]]] as const) {
-  const category = cafeVanGoghStarterPreset.pages[0].categories.find(category => category.key === categoryKey)!;
-  category.price_columns = labels.map(label => ({ key: label.toLowerCase(), label }));
-  for (const item of category.items) item.price_column_values = labels.map((label, index) => ({ key: label.toLowerCase(), price: item.price + index * 500 }));
+// Van Gogh shows REGULAR/LARGE price columns on its pizzas, with its original cover OFF by default.
+{
+  const pizza = cafeVanGoghStarterPreset.pages[0].categories.find(category => category.key === "pizza")!;
+  pizza.price_columns = [{ key: "regular", label: "REGULAR" }, { key: "large", label: "LARGE" }];
+  for (const item of pizza.items) item.price_column_values = [{ key: "regular", price: item.price }, { key: "large", price: item.price + 8000 }];
 }
-for (const category of cafeVanGoghStarterPreset.pages[0].categories) if (["signature", "tea-ade"].includes(category.key ?? "")) for (const item of category.items) if (["starry-night-latte", "arles-orange-cold-brew"].includes(item.key ?? "")) item.price_note = "ICE ONLY";
 
 // Complete category-wide Basic examples in starter data, never customer data.
 const basicPriceExamples: [StarterPreset, string, readonly string[], string][] = [
   [cafeDesignAStarterPreset, "classic-coffee", ["HOT", "ICE"], "signature-coffee"],
   [cafeMochaForestStarterPreset, "non-coffee", ["HOT", "ICE"], "signature-coffee"],
   [cafeSundayLineStarterPreset, "coffee", ["HOT", "ICE"], "signature"],
-  [cafeVanGoghStarterPreset, "coffee", ["HOT", "ICE"], "signature"],
+  [cafeVanGoghStarterPreset, "pizza", ["REGULAR", "LARGE"], "secondi"],
   [cafeRoundFocusStarterPreset, "zero-proof", ["REGULAR", "LARGE"], "signature-cocktails"],
   [loopBagelStarterPreset, "cream-cheese", ["40g", "80g"], "coffee-drinks"],
   [ONUE_STARTER, "wine", ["Glass", "Bottle"], "drinks"],
@@ -2972,7 +2949,7 @@ export function getStarterPageSettings(preset: StarterPreset, serviceType: Start
   const starterPageSettings = useLeanPreset ? MENU_SCREEN_STARTER_PAGE_SETTINGS : STARTER_PAGE_SETTINGS;
   return {
     ...starterPageSettings,
-    design: { ...starterPageSettings.design, ...(preset.design_id === "basic-upper-left" ? { backgroundColor: CORNER_PANEL_BACKGROUND, auxiliaryBackgroundColor: "#FFFFFF", representativeAlignment: "center" as const } : {}), pcTabletLayoutMode: getDefaultPcTabletLayoutMode(preset.template_key), appearance: getTemplateMenuAppearance(preset.template_key, preset.design_id), ...(preset.decorations && !preset.design_id ? { decorations: structuredClone(preset.decorations) } : {}) },
+    design: { ...starterPageSettings.design, ...(preset.design_id === "basic-upper-left" ? { backgroundColor: CORNER_PANEL_BACKGROUND, auxiliaryBackgroundColor: "#FFFFFF", representativeAlignment: "center" as const } : {}), pcTabletLayoutMode: getDefaultPcTabletLayoutMode(preset.template_key), appearance: getTemplateMenuAppearance(preset.template_key, preset.design_id), ...(preset.design_overrides && !preset.design_id ? structuredClone(preset.design_overrides) : {}), ...(preset.decorations && !preset.design_id ? { decorations: structuredClone(preset.decorations) } : {}) },
     multi_page_cover_background_opacity: preset.design_id ? 90 : 75,
     menu_cover_enabled: preset.menu_cover_enabled ?? starterPageSettings.menu_cover_enabled,
     menu_cover_visible_pc: preset.menu_cover_visible_pc ?? starterPageSettings.menu_cover_visible_pc,

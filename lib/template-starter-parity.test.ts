@@ -64,13 +64,13 @@ test("registered corners keep explicit merchant choices and full-bleed exclusion
   assert.deepEqual(Object.values(MENU_SHAPE_PRESETS).map(preset => [preset.imageRadius, preset.chipRadius]), [[0,0],[8,2],[16,4],[24,9999]]);
 });
 
-test("Van Gogh persists Belleza in its starter and preview while preserving Korean and saved faces", () => {
+test("Van Gogh starts with Yeseva One in its starter and preview while preserving Korean and saved faces", () => {
   const key = "cafe_van_gogh_a";
   assert.equal(getDefaultEnglishFontForTemplate(key).value, "belleza");
   assert.equal(getDefaultKoreanFontForTemplate(key).value, "pretendard");
   const starter = getStarterPreset(key);
   const preview = buildStarterPreviewData(key);
-  const expected = { korean_font_key: "pretendard", english_font_key: "belleza", font_size_scale_key: "m" };
+  const expected = { korean_font_key: "pretendard", english_font_key: "yeseva-one", font_size_scale_key: "m" };
   assert.deepEqual(starter.site.settings?.typography, expected);
   const resolved = mergeTypographySettings(key, getCustomTypographySettings(preview.menuSite.settings, preview.menuSite.page_settings));
   assert.equal(resolved.korean_font_key, expected.korean_font_key);

@@ -43,7 +43,7 @@ const designerFacets: Readonly<Record<string, CatalogFacets>> = {
   cafe_design_a: { moods: ["lively", "minimal", "modern"], colors: ["green", "white"] },
   cafe_mocha_forest_a: { moods: ["cozy", "vintage"], colors: ["red", "yellow"] },
   cafe_sunday_line_a: { searchNames: ["mello crema", "멜로 크레마"], moods: ["cozy", "minimal", "modern"], colors: ["blue", "white"] },
-  cafe_van_gogh_a: { moods: ["minimal", "vintage"], colors: ["black", "white"] },
+  cafe_van_gogh_a: { industries: ["restaurant"], moods: ["elegant", "minimal"], colors: ["red", "white"] },
   restaurant_onue_a: { searchNames: ["ONUE TABLE"], moods: ["elegant", "cozy", "minimal"], colors: ["brown", "beige", "white"] },
   cafe_round_focus_a: { moods: ["lively", "modern"], colors: ["orange", "white"] },
   fast_food_loop_bagel_a: { searchNames: ["LOOP BAGEL"], moods: ["lively", "vintage"], colors: ["blue", "white"] },
