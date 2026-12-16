@@ -57,3 +57,51 @@ export async function cancelKitchenOrderAction(input: { menuSiteId: string; orde
     return { error: "주문을 취소하지 못했어요. 다시 시도해 주세요." };
   }
 }
+
+/* 조리 담당 배정 (2026-12-16): change who makes a line, split a line into parts, flag a part, fix the rules. */
+async function kitchenAssigneeStep(menuSiteId: string, step: () => Promise<unknown>, fallback: string): Promise<{ error?: string }> {
+  try {
+    await step();
+    revalidatePath(`/mypage/menus/${menuSiteId}/kitchen`);
+    return {};
+  } catch (error) {
+    if (error instanceof OrderManagementError || error instanceof MenuSiteAccessError) return { error: error.message };
+    return { error: fallback };
+  }
+}
+
+export async function setKitchenLineAssigneeAction(input: { menuSiteId: string; itemId: string; splitId?: string; userId?: string | null; reset?: boolean }) {
+  const { setKitchenLineAssignee } = await import("@/lib/server/kitchen-assignee-service");
+  return kitchenAssigneeStep(input.menuSiteId, () => setKitchenLineAssignee(input), "담당을 바꾸지 못했어요. 다시 시도해 주세요.");
+}
+
+export async function splitKitchenLineAction(input: { menuSiteId: string; itemId: string; parts: Array<{ quantity: number; userId: string | null }> }) {
+  const { splitKitchenLine } = await import("@/lib/server/kitchen-assignee-service");
+  return kitchenAssigneeStep(input.menuSiteId, () => splitKitchenLine(input), "나누지 못했어요. 다시 시도해 주세요.");
+}
+
+export async function checkKitchenSplitAction(input: { menuSiteId: string; itemId: string; splitId: string; checked: boolean }) {
+  const { checkKitchenSplit } = await import("@/lib/server/kitchen-assignee-service");
+  return kitchenAssigneeStep(input.menuSiteId, () => checkKitchenSplit(input), "완료 표시를 저장하지 못했어요. 다시 시도해 주세요.");
+}
+
+export async function loadKitchenAssignmentSetupAction(menuSiteId: string) {
+  const { loadKitchenAssignmentSetup } = await import("@/lib/server/kitchen-assignee-service");
+  try {
+    return { setup: await loadKitchenAssignmentSetup(menuSiteId) };
+  } catch (error) {
+    return { error: error instanceof OrderManagementError || error instanceof MenuSiteAccessError ? error.message : "조리 담당을 불러오지 못했어요." };
+  }
+}
+
+export async function saveKitchenAssignmentRulesAction(input: {
+  menuSiteId: string;
+  categories: Array<{ id: string; userId: string | null }>;
+  items: Array<{ id: string; userId: string | null }>;
+  settings?: { assign: boolean; askFinish: boolean };
+}) {
+  const { saveKitchenAssignmentRules } = await import("@/lib/server/kitchen-assignee-service");
+  const result = await kitchenAssigneeStep(input.menuSiteId, () => saveKitchenAssignmentRules(input), "조리 담당을 저장하지 못했어요. 다시 시도해 주세요.");
+  if (!result.error) revalidatePath(`/mypage/menus/${input.menuSiteId}/orders/settings`);
+  return result;
+}

@@ -171,6 +171,10 @@ export type OrderDashboardView = {
 export type OrderDashboardPageData = {
   view?: OrderDashboardView;
   menuSite: { id: string; name: string };
+  /** menu_sites.settings as read (the kitchen reads its own keys from it). */
+  settings?: unknown;
+  /** The signed-in person (내 것만 보기 on the kitchen). */
+  viewerUserId?: string;
   /** 자동 접수; false = the counter accepts customer orders before the kitchen sees them. */
   autoAccept: boolean;
   /** 접수 안 된 주문 다시 알리기 in minutes (0 = 끔). */
@@ -450,6 +454,8 @@ export async function listOrderDashboard(
   return {
     view,
     menuSite: { id: menuSiteResult.data.id, name: menuSiteResult.data.name },
+    settings: menuSiteResult.data.settings,
+    viewerUserId: context.actorUserId,
     autoAccept,
     acceptReminderMinutes: orderSettings.acceptReminderMinutes ?? 0,
     permissions: {
@@ -548,7 +554,21 @@ export async function listKitchenDashboard(menuSiteId: string) {
       })),
     }];
   });
+  // 조리 담당 배정 (2026-12-16): read (and stamp on first sight) who makes each line; null = feature off or unavailable.
+  const { readKitchenAssignments } = await import("@/lib/server/kitchen-assignee-service");
+  const { readKitchenSettings } = await import("@/lib/kitchen-assignee");
+  const kitchenSettings = readKitchenSettings(data.settings);
+  const assignments = await readKitchenAssignments(data.menuSite.id, data.settings, orders.flatMap(order => order.items.map(item => ({
+    id: item.id, orderId: order.id, quantity: item.quantity, menuItemId: item.menuSource?.id ?? null, categoryId: item.menuSource?.category?.id ?? null,
+  }))));
+  if (assignments) for (const order of orders) for (const item of order.items) {
+    const found = assignments.byItem.get(item.id);
+    item.assignee = found?.assignee ?? null;
+    item.assigneeManual = found?.manual ?? false;
+    if (found?.splits.length) item.splits = found.splits.map(split => ({ ...split, done: split.done || item.done }));
+  }
   return { orders, menuSiteName: data.menuSite.name, canManage: data.permissions.canManageKitchen === true,
+    kitchenPeople: assignments?.people ?? null, viewerUserId: data.viewerUserId, kitchenSettings,
     // 주방 작업 줄의 주문 받기 (2026-12-10): the order screen's staff order, same permissions.
     canTakeOrders: data.permissions.canManage === true, canPayNow: data.permissions.canMarkManualPayment === true,
     // 주방에서 조리 전 취소: the existing 결제·주문 취소 permission.

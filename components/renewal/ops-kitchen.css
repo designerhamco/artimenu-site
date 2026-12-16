@@ -137,7 +137,7 @@
 
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-items { display: grid; margin: 0; padding: 0 12px 0 16px; list-style: none; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-items > li {
-  display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; gap: 10px; align-items: center;
   padding: 10px 0; border-top: 1px solid var(--kt-soft);
 }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-items > li:first-child { border-top: 0; }
@@ -321,3 +321,148 @@
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main > .am-ops-titlebar.am-ops-titlebar:has(.am-kt-theme) .am-ops-titlebar-slot > * { margin-left: 0; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main > .am-ops-titlebar.am-ops-titlebar:has(.am-kt-theme) .am-ops-titlebar-slot > .am-ops-kwrap { display: none; }
 }
+
+/* ---------- 조리 담당 배정 (2026-12-16, canvas OpsKitchenE 02 · 02-2 · 03, OpsKitchenE2 06 · 07) ---------- */
+/* Profile mark: the same colour per person as everywhere (data-color from getAccountAvatarColor). */
+.am-kt-av {
+  display: inline-grid; place-items: center; flex: none; border-radius: 50%;
+  background: var(--profile-avatar-color, var(--ui-profile-orange)); color: #fff;
+  font-size: 12px; font-weight: 700; line-height: 1;
+}
+.am-kt-av[data-color="orange"] { --profile-avatar-color: var(--ui-profile-orange); }
+.am-kt-av[data-color="indigo"] { --profile-avatar-color: var(--ui-profile-indigo); }
+.am-kt-av[data-color="violet"] { --profile-avatar-color: var(--ui-profile-violet); }
+.am-kt-av[data-color="plum"] { --profile-avatar-color: var(--ui-profile-plum); }
+.am-kt-av[data-color="pink"] { --profile-avatar-color: var(--ui-profile-pink); }
+.am-kt-av[data-color="rosewood"] { --profile-avatar-color: var(--ui-profile-rosewood); }
+.am-kt-av[data-color="teal"] { --profile-avatar-color: var(--ui-profile-teal); }
+.am-kt-av[data-color="ocean"] { --profile-avatar-color: var(--ui-profile-ocean); }
+.am-kt-av[data-color="cobalt"] { --profile-avatar-color: var(--ui-profile-cobalt); }
+.am-kt-av[data-color="olive"] { --profile-avatar-color: var(--ui-profile-olive); }
+.am-kt-av[data-color="brown"] { --profile-avatar-color: var(--ui-profile-brown); }
+.am-kt-av[data-none] { border: 1px dashed #999; background: transparent; color: #777; font-weight: 400; }
+
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-avwrap {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; cursor: pointer;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] span.am-kt-avwrap { cursor: default; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-avwrap:focus-visible { outline: 2px solid var(--kt-ink); outline-offset: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-tag {
+  display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid var(--kt-ink); border-radius: 4px;
+  font-size: 12px; font-weight: 700; line-height: 18px; vertical-align: 2px;
+}
+/* A line that just became mine: light orange with an orange left bar for 10 seconds. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-items > li[data-fresh] {
+  margin: 0 -12px 0 -16px; padding-right: 12px; padding-left: 13px;
+  border-left: 3px solid #ff4600; background: #fff4ed;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-items > li.am-kt-hidden {
+  display: block; padding: 8px 0; font-size: 13px; color: var(--kt-ink-3);
+}
+
+/* Title row: 조리 담당 button (dashed when nothing is set) */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-asg {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px;
+  border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; color: #000;
+  font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-asg[data-empty] { border-style: dashed; border-color: #999; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-asg svg { width: 16px; height: 16px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-stack { display: inline-flex; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-stack > .am-kt-av { box-shadow: 0 0 0 2px #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-stack > .am-kt-av + .am-kt-av { margin-left: -6px; }
+/* 어둡게 보기: the button keeps a dark face with white words (the mockup drew white on white). */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kt-asg { border-color: #444; background: #1f1f1f; color: #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kt-asg[data-empty] { border-color: #777; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kt-stack > .am-kt-av { box-shadow: 0 0 0 2px #1f1f1f; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kt-av[data-none] { border-color: #777; color: #bbb; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kt-tag { border-color: #ddd; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kt-items > li[data-fresh] { background: #3a2415; }
+
+/* Person popover (portalled, so not under the shell) */
+.am-kt-pick.am-kt-pick {
+  width: 248px; padding: 4px 0; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; color: #000;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%); font-family: var(--am-font, inherit);
+}
+.am-kt-pick-h { display: grid; gap: 2px; padding: 10px 14px 8px; border-bottom: 1px solid #f0f0f0; }
+.am-kt-pick-h b { font-size: 14px; font-weight: 700; }
+.am-kt-pick-h small, .am-kt-pick li small { font-size: 12px; color: #777; }
+.am-kt-pick ul { margin: 0; padding: 4px 0; list-style: none; }
+.am-kt-pick li button, .am-kt-pick-f button {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 14px;
+  border: 0; background: transparent; color: #000; font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+}
+.am-kt-pick li button > span:not(.am-kt-av) { display: grid; flex: 1; }
+.am-kt-pick li button[data-on] { font-weight: 600; }
+.am-kt-pick li button svg { width: 16px; height: 16px; }
+.am-kt-pick li button:hover, .am-kt-pick-f button:hover { background: #f6f6f6; }
+.am-kt-pick-f { padding: 4px 0; border-top: 1px solid #f0f0f0; }
+.am-kt-pick-f button svg { width: 16px; height: 16px; color: #333; }
+
+/* 나눠서 배정 dialog */
+.am-kt-split { display: grid; gap: 10px; }
+.am-kt-split-row { display: grid; grid-template-columns: 28px auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.am-kt-split-tag { display: inline-grid; place-items: center; width: 28px; height: 28px; border: 1px solid #000; border-radius: 4px; font-size: 13px; font-weight: 700; }
+.am-kt-stepper { display: inline-flex; align-items: center; border: 1px solid #e2e2e2; border-radius: 4px; }
+.am-kt-stepper button { width: 36px; height: 38px; border: 0; background: transparent; font-size: 17px; cursor: pointer; }
+.am-kt-stepper button:disabled { color: #ccc; cursor: default; }
+.am-kt-stepper b { min-width: 28px; font-size: 15px; text-align: center; }
+.am-kt-split-x, .am-kt-split-more { border: 0; background: transparent; color: #333; font: inherit; font-size: 14px; cursor: pointer; }
+.am-kt-split-x { width: 32px; height: 32px; font-size: 18px; }
+.am-kt-split-more { justify-self: start; padding: 4px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.am-kt-split-sum { margin: 4px 0 0; font-size: 13px; color: #777; }
+.am-kt-split-sum[data-off] { color: #c81e1e; }
+.am-kt-split-join { margin-right: auto; }
+
+/* 조리 담당 정하기 (dialog and 설정 › 주방) */
+.am-kt-rules { display: grid; gap: 16px; }
+.am-kt-rules-msg { margin: 0; padding: 16px; border: 1px dashed #d6d6d6; border-radius: 4px; font-size: 14px; color: #777; text-align: center; }
+.am-kt-rules-set { display: grid; border: 1px solid #e2e2e2; border-radius: 4px; }
+.am-kt-rules-set > label { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; }
+.am-kt-rules-set > label + label { border-top: 1px solid #f0f0f0; }
+.am-kt-rules-set > label > span { display: grid; gap: 2px; }
+.am-kt-rules-set b { font-size: 15px; font-weight: 600; }
+.am-kt-rules-set small { font-size: 13px; color: #777; }
+.am-kt-sw { appearance: none; position: relative; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 10px; background: #e2e2e2; cursor: pointer; }
+.am-kt-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.am-kt-sw:checked { background: #000; }
+.am-kt-sw:checked::after { transform: translateX(16px); }
+.am-kt-sw:disabled { opacity: .5; cursor: default; }
+.am-kt-sw:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.am-kt-rules-list { margin: 0; padding: 0; border: 1px solid #e2e2e2; border-radius: 4px; list-style: none; }
+.am-kt-rules-list > li + li { border-top: 1px solid #e2e2e2; }
+.am-kt-rules-cat { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px 12px 10px 6px; }
+.am-kt-rules-fold { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 0; background: transparent; cursor: pointer; }
+.am-kt-rules-fold svg { width: 16px; height: 16px; transform: rotate(-90deg); transition: transform .15s; }
+.am-kt-rules-fold[aria-expanded="true"] svg { transform: none; }
+.am-kt-rules-name { display: grid; gap: 2px; min-width: 0; }
+.am-kt-rules-name b { font-size: 15px; font-weight: 700; }
+.am-kt-rules-name small, .am-kt-rules-items small { font-size: 12px; color: #777; }
+.am-kt-rules-items { margin: 0; padding: 4px 12px 12px 46px; list-style: none; background: #f6f6f6; }
+.am-kt-rules-items > li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 8px 0; }
+.am-kt-rules-items > li + li { border-top: 1px solid #e2e2e2; }
+.am-kt-rules-item { font-size: 14px; }
+.am-kt-who {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; height: 40px; min-width: 150px; padding: 0 10px;
+  border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; font-size: 14px;
+}
+.am-kt-who[data-own] { border-color: #000; }
+.am-kt-who > span:not(.am-kt-av) { flex: 1; }
+.am-kt-who > svg { width: 16px; height: 16px; color: #777; }
+.am-kt-who > select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.am-kt-who:has(select:focus-visible) { outline: 2px solid #000; outline-offset: 0; }
+.am-kt-who[data-disabled] { opacity: .6; }
+.am-kt-rules-f { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.am-kt-rules-f small { font-size: 13px; color: #777; }
+.am-kt-rules-link { display: inline-block; margin-top: 16px; font-size: 14px; font-weight: 600; color: #000; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 639px) {
+  .am-kt-rules-items { padding-left: 12px; }
+  .am-kt-rules-items > li { grid-template-columns: minmax(0, 1fr) auto; }
+  .am-kt-rules-items > li > small { display: none; }
+  .am-kt-who { min-width: 0; }
+  .am-kt-split-row { grid-template-columns: 28px auto minmax(0, 1fr); }
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kn-who { margin-left: 6px; vertical-align: -3px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kn-who > .am-kt-av { font-size: 10px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kn-who > .am-kt-av { box-shadow: 0 0 0 2px #1a1a1a; }

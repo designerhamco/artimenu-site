@@ -13,6 +13,7 @@ export default function OrderSettingsCategories({
   payment,
   notifications,
   print,
+  kitchen,
   ready,
   online,
   onlineMeta,
@@ -23,6 +24,8 @@ export default function OrderSettingsCategories({
   payment: ReactNode;
   notifications: ReactNode;
   print?: ReactNode;
+  /** 설정 › 주방 (조리 담당 배정, 2026-12-16). */
+  kitchen?: ReactNode;
   ready: ReactNode;
   /** 선결제 설정 (사장님만): 없으면 목록에서 빠진다. */
   online?: ReactNode;
@@ -32,8 +35,8 @@ export default function OrderSettingsCategories({
   initialCategory?: OrderSettingsCategory;
   callLinks?: AmOpsSettingsLink[];
 }) {
-  const panels: Record<OrderSettingsCategory, ReactNode> = { payment, notifications, print, ready, online, postpay };
-  const items = ORDER_SETTINGS_CATEGORIES.filter(item => (item.value !== "print" || print) && (item.value !== "online" || online) && (item.value !== "postpay" || postpay));
+  const panels: Record<OrderSettingsCategory, ReactNode> = { payment, notifications, print, kitchen, ready, online, postpay };
+  const items = ORDER_SETTINGS_CATEGORIES.filter(item => (item.value !== "print" || print) && (item.value !== "kitchen" || kitchen) && (item.value !== "online" || online) && (item.value !== "postpay" || postpay));
   return <AmOpsSettingsTabs label="주문 설정 분류" initial={items.some(item => item.value === initialCategory) ? initialCategory : "payment"}
     tabs={items.map(item => ({ ...item, meta: item.value === "online" ? onlineMeta : item.meta, panel: panels[item.value] }))}
     after={<AmOpsSettingsLinks label="호출 설정" items={callLinks} />} />;

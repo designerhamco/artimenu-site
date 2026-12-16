@@ -6,6 +6,8 @@ import { ChevronDown } from "@/app/components/ui/site-arrow";
 import { X } from "@/app/components/ui/site-icon";
 import OrderCookingFlag from "@/components/mypage/OrderCookingFlag";
 import { formatKoreanClockTime } from "@/lib/korean-date-time";
+import { KitchenAvatar } from "./KitchenAssignee";
+import type { KitchenAssignee } from "@/lib/kitchen-assignee";
 import { getKitchenNowRows, KITCHEN_STAGE_LABELS, type KitchenOrder } from "@/lib/kitchen-order";
 
 /**
@@ -13,7 +15,9 @@ import { getKitchenNowRows, KITCHEN_STAGE_LABELS, type KitchenOrder } from "@/li
  * order's line of that menu (the same flag as on the ticket). Unfolding a row shows each order's line and flag;
  * lines of orders not started yet stay dimmed. 오늘 서빙 완료 opens today's served orders, which left the board.
  */
-export default function KitchenNowPanel({ orders, served, menuFilter, canManage, busy, check, close }: {
+export default function KitchenNowPanel({ orders, served, menuFilter, canManage, busy, check, close, people }: {
+  /** 조리 담당 (2026-12-16): who makes the menus still open, shown as small marks beside the name. */
+  people?: KitchenAssignee[] | null;
   orders: readonly KitchenOrder[];
   served: readonly KitchenOrder[];
   menuFilter: ReadonlySet<string> | null;
@@ -60,7 +64,18 @@ export default function KitchenNowPanel({ orders, served, menuFilter, canManage,
                     <OrderCookingFlag done={left === 0} />
                   </span>
                 )}
-                <span className="am-kn-name"><b>{row.name}</b><small>{where}</small></span>
+                <span className="am-kn-name"><b>{row.name}{(() => {
+                  if (!people || people.length < 2) return null;
+                  const who = new Set<string>();
+                  for (const entry of row.entries) {
+                    if (entry.done) continue;
+                    const item = orders.find(order => order.id === entry.orderId)?.items.find(line => line.id === entry.itemId);
+                    for (const id of item?.splits?.length ? item.splits.filter(split => !split.done).map(split => split.assignee) : [item?.assignee ?? null]) if (id) who.add(id);
+                  }
+                  const marks = people.filter(person => who.has(person.userId));
+                  return marks.length ? <span className="am-kt-stack am-kn-who" aria-label={`담당 ${marks.map(person => person.name).join(", ")}`}>
+                    {marks.slice(0, 3).map(person => <KitchenAvatar key={person.userId} person={person} size={18} />)}</span> : null;
+                })()}</b><small>{where}</small></span>
                 <span className="am-kn-count"><b>{left}</b><small>남음 / {row.total}</small></span>
                 <button type="button" className="am-kn-fold" aria-expanded={expanded} aria-label={`${row.name} 주문별로 보기`} onClick={() => toggle(row.key)}>
                   <ChevronDown aria-hidden="true" />

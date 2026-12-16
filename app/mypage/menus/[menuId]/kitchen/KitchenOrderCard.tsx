@@ -9,6 +9,21 @@ import { AmCheck, AmOpsSpacer } from "@/components/renewal/AmOpsWork";
 import { formatKoreanDateTime } from "@/lib/korean-date-time";
 import { canChangeKitchenStage, getKitchenOptionLabels, getKitchenStage, kitchenMenuKey, type KitchenOrder, type KitchenStageAction } from "@/lib/kitchen-order";
 import { KitchenItemFlag } from "./KitchenFlag";
+import { KitchenAssigneeMark } from "./KitchenAssignee";
+import type { KitchenAssignee } from "@/lib/kitchen-assignee";
+
+/** 조리 담당 on the ticket (2026-12-16); missing while the feature is off. */
+export type KitchenAssignControls = {
+  people: KitchenAssignee[];
+  /** 내 것만 보기: lines of other people fold into one note (unassigned lines stay). */
+  mineOnly: string | null;
+  /** Lines newly given to this person: a light orange row for 10 seconds. */
+  fresh: ReadonlySet<string>;
+  pick: (itemId: string, userId: string | null, splitId?: string) => void;
+  reset: (itemId: string) => void;
+  split: (orderId: string, itemId: string) => void;
+  checkSplit: (itemId: string, splitId: string, checked: boolean) => void;
+};
 
 // Renewal B (OpsSubB frame 09): moving an order forward is the black primary action; going back is an outline action.
 // Used by the batch bar; on the card itself renewal C (OpsSubC frame 04) keeps the next step a quiet outline button
@@ -126,7 +141,8 @@ export function KitchenOrderActions({ order, canManage, busy, move, finishAll, s
   );
 }
 
-export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDragEnd, selectionFull, menuFilter, print }: {
+export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDragEnd, selectionFull, menuFilter, print, assign }: {
+  assign?: KitchenAssignControls;
   controls: KitchenOrderControls;
   now: number | null;
   /** Shown before the table on the chip while every room is in view (2026-12-16, user: "모든 룸꺼를 한번에"). */
@@ -168,19 +184,43 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
         {order.items.map((item, index) => {
           if (menuFilter && !menuFilter.has(kitchenMenuKey(item))) return null;
           const options = getKitchenOptionLabels(item.options);
+          const copy = (tag?: string) => <span className="am-kt-n">
+            <span>{menuFilter ? `${index + 1}) ` : null}{item.name}{item.priceNote ? ` (${item.priceNote})` : ""}{tag ? <span className="am-kt-tag">{tag}</span> : null}</span>
+            {options.price && <em><span className="sr-only">가격옵션 </span>– {options.price}</em>}
+            {options.product && <em><span className="sr-only">상품옵션 </span>– {options.product}</em>}
+          </span>;
+          const canFlag = canManage && stage === "cooking";
+          const theirs = (who: string | null | undefined) => Boolean(assign?.mineOnly && who && who !== assign.mineOnly);
+          // 나눠서 배정: each part is its own row (quantity, A/B tag, person, flag); the order line stays whole elsewhere.
+          if (assign && item.splits?.length) return item.splits.map(split => theirs(split.assignee) ? null : (
+            <li key={split.id} data-done={split.done || undefined} data-fresh={assign.fresh.has(split.id) || undefined}>
+              <b className="am-kt-q">{split.quantity}×</b>
+              {copy(split.label)}
+              <KitchenAssigneeMark title={`${item.name} ${split.label}`} assignee={split.assignee} canManage={canManage} busy={busy}
+                assign={{ people: assign.people, pick: userId => assign.pick(item.id, userId, split.id), split: () => assign.split(order.id, item.id) }} />
+              {stage !== "before" && <KitchenItemFlag name={`${item.name} ${split.label}`} done={split.done} busy={busy}
+                change={canFlag ? done => assign.checkSplit(item.id, split.id, done) : undefined} />}
+            </li>
+          ));
+          if (theirs(item.assignee)) return null;
           return (
-            <li key={item.id} data-done={item.done || undefined}>
+            <li key={item.id} data-done={item.done || undefined} data-fresh={assign?.fresh.has(item.id) || undefined}>
               <b className="am-kt-q">{item.quantity}×</b>
-              <span className="am-kt-n">
-                <span>{menuFilter ? `${index + 1}) ` : null}{item.name}{item.priceNote ? ` (${item.priceNote})` : ""}</span>
-                {options.price && <em><span className="sr-only">가격옵션 </span>– {options.price}</em>}
-                {options.product && <em><span className="sr-only">상품옵션 </span>– {options.product}</em>}
-              </span>
+              {copy()}
+              {assign ? <KitchenAssigneeMark title={item.name} assignee={item.assignee ?? null} manual={item.assigneeManual} canManage={canManage} busy={busy}
+                assign={{ people: assign.people, pick: userId => assign.pick(item.id, userId), reset: () => assign.reset(item.id),
+                  ...(item.quantity >= 2 ? { split: () => assign.split(order.id, item.id) } : {}) }} /> : null}
               {stage !== "before" && <KitchenItemFlag name={item.name} done={item.done} busy={busy}
-                change={canManage && stage === "cooking" ? done => check(item.id, done) : undefined} />}
+                change={canFlag ? done => check(item.id, done) : undefined} />}
             </li>
           );
         })}
+        {(() => {
+          if (!assign?.mineOnly) return null;
+          const hidden = order.items.flatMap(item => item.splits?.length ? item.splits.map(split => split.assignee) : [item.assignee])
+            .filter(who => who && who !== assign.mineOnly).length;
+          return hidden ? <li className="am-kt-hidden">다른 담당 {hidden}줄은 접혀 있어요</li> : null;
+        })()}
       </ul>
       {order.requestText ? <p className="am-kt-req"><b>요청사항</b>{order.requestText}</p> : null}
       <div className="am-kt-f">
