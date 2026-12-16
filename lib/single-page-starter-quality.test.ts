@@ -417,3 +417,21 @@ test("every Basic starter demonstrates complete category price rails and notes",
     }
   }
 });
+
+test("Maison Marais starter is a printed menu card made of preview-settable values only", () => {
+  const preset = getStarterPreset("dining_aube_table_b");
+  const page = getStarterPageSettings(preset) as Record<string, unknown>;
+  const design = page.design as Record<string, unknown>;
+  assert.equal(design.backgroundColor, "#F4EFE6");
+  assert.equal(design.sidebarBackgroundColor, "#5E1A24");
+  assert.equal(design.englishFont, "cinzel");
+  assert.equal(design.koreanFont, "nanum-myeongjo");
+  assert.equal(design.diningTextColorGroupsVersion, 3);
+  assert.deepEqual((design.decorations as Record<string, { visible?: boolean }>).priceLeader, { visible: false });
+  assert.equal(page.multi_page_cover_background_color, "#F4EFE6");
+  assert.equal(page.cover_image_visible, false);
+  assert.equal(page.multi_page_cover_background_opacity, 100);
+  // Text-only card: every dish starts without an image; the native template defaults stay for saved menus.
+  assert.ok(preset.pages.every(p => p.categories.every(c => c.items.every(i => i.image_url === null))));
+  assert.equal(mergeTypographySettings("dining_aube_table_b").english_font_key, "cormorant-garamond");
+});
