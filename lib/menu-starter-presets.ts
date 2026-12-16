@@ -2010,8 +2010,8 @@ const diningAubeTableBStarterPreset: StarterPreset = {
       footer_notice_2: "Reservation only",
       footer_notice_3: "알레르기 및 식이 제한은 예약 시 알려주세요.",
       typography: {
-        korean_font_key: "nanum-myeongjo",
-        english_font_key: "cinzel",
+        korean_font_key: "pretendard",
+        english_font_key: "fahkwang",
         font_size_scale_key: "m",
       },
     },
@@ -2179,7 +2179,7 @@ const diningAubeTableBStarterPreset: StarterPreset = {
   ],
 };
 
-// Maison Marais renewal (2026-12-16): a printed menu card — cream paper, burgundy leather, brown Cinzel titles.
+// Maison Marais renewal (2026-12-16): a printed menu card — cream paper, burgundy leather, brown Fahkwang titles.
 // Only preview-settable design values change; the sidebar layout, pages and data shape stay as they were.
 const MAISON_BROWN = "#6B4226";
 const MAISON_BURGUNDY = "#5E1A24";
@@ -2189,8 +2189,8 @@ diningAubeTableBStarterPreset.design_overrides = {
   sidebarActiveColor: "#7E2E39",
   sidebarTextColor: "#F4EFE6",
   coverDescriptionColor: "#7A6656",
-  koreanFont: "nanum-myeongjo",
-  englishFont: "cinzel",
+  koreanFont: "pretendard",
+  englishFont: "fahkwang",
   commonFonts: true,
   textColorGroupsVersion: 2,
   diningTextColorGroupsVersion: 3,
