@@ -168,6 +168,8 @@
 .scope.scope[data-decoration-leader-stroke] :global(.cafe-a-menu-title-row[data-cafe-a-chip-placement="below"]) { grid-template-columns: minmax(0, max-content) minmax(.75em, 1fr); }
 .scope.scope[data-decoration-leader-stroke] :global(.cafe-a-menu-title-row[data-cafe-a-chip-placement="below"]:has(> :not([data-cafe-a-menu-name], .cafe-a-title-chips, .cafe-a-round-focus-price-leader))) { grid-template-columns: minmax(0, max-content) minmax(.75em, 1fr) auto; }
 .scope.scope[data-decoration-leader-stroke] :global(.cafe-a-menu-title-row[data-cafe-a-chip-placement="below"] > .cafe-a-round-focus-price-leader) { grid-column: 2; grid-row: 1; width: 100%; }
+/* A chip moved below must not leave the name spanning the leader's column (2026-12-16 fix: the line ran through the name). */
+.scope.scope[data-decoration-leader-stroke] :global([data-menu-leader-eligible] .cafe-a-menu-title-row[data-cafe-a-chip-placement="below"] > [data-cafe-a-menu-name]) { grid-column: 1; }
 .scope.scope[data-decoration-leader-stroke] :global(.cafe-a-menu-title-row[data-cafe-a-chip-placement="below"] > :not([data-cafe-a-menu-name], .cafe-a-title-chips, .cafe-a-round-focus-price-leader)) { grid-column: 3; }
 
 /* Opt-in dotted strokes: diameter = width, clear gap = 2 × width.

@@ -66,7 +66,7 @@ test("launch template typography defaults and Display-only size control stay exp
       cafe_sunday_line_a: "alata",
       cafe_van_gogh_a: "belleza",
       cafe_round_focus_a: "aboreto",
-      fast_food_loop_bagel_a: "mogra",
+      fast_food_loop_bagel_a: "bagel-fat-one",
       cafe_brew_chapter_a: "alata",
       cafe_noir_a: "cutive-mono",
     }[templateKey];
