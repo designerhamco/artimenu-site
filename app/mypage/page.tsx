@@ -17,6 +17,7 @@ import AccountPageContent from "@/components/mypage/AccountPageContent";
 import AccountAlimtalkSection from "@/components/mypage/AccountAlimtalkSection";
 import { getTemplateByKey } from "@/lib/templates";
 import Link from "next/link";
+import { findPendingStaffInvitation } from "@/lib/server/staff-invitation-inbox";
 import FavoriteTemplates from "@/components/mypage/FavoriteTemplates";
 import { readTemplateFavorites } from "@/lib/template-favorites";
 import { redirect } from "next/navigation";
@@ -1352,6 +1353,10 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
     .map((site) => getSafeString(site.id))
     .filter(Boolean);
   const shouldLoadMenuConnections = activeTab === "menus" && sites.length > 0;
+  // 받은 직원 초대 (2026-12-16, user: "직원 다시 초대 했는데 메일도 안오고"): an invitee whose mail is late or in spam
+  // still finds the invitation here, and /staff/invitations/review accepts it without the e-mail link.
+  const pendingStaffInvitation = activeTab === "menus" && user.email_confirmed_at
+    ? await findPendingStaffInvitation(user.email) : null;
   const shouldLoadServiceEntitlements = activeTab === "menus" || activeTab === "payments";
   // The sidebar account summary (name, AI credits, staff count) shows on every tab since 2026-12-04.
   const shouldLoadAiCreditBalance = true;
@@ -2678,6 +2683,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                     ...(activeMenuTab === "active" ? staffMenuCardViewModels.map(card => ({ key: card.key, title: card.title, serviceCategory: card.service.category, visibility: card.visibility, content: renderStaffMenuCard(card) })) : []),
                   ]}
                   notices={<>
+                    {pendingStaffInvitation ? <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm">직원 초대가 와 있어요 · {pendingStaffInvitation.menuNames.join(", ") || "메뉴판"} <Link href="/staff/invitations/review">초대 확인하기</Link></p></ContentPanel> : null}
                     {mypageNotice && messageCode !== "staff-invitation-accepted" ? <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm">{mypageNotice}</p></ContentPanel> : null}
                     {menuSitesError ? <ContentPanel as="aside" surface="danger" density="compact"><p className="type-body-sm" role="alert">메뉴판 목록을 불러오지 못했습니다: {menuSitesError.message}</p></ContentPanel> : null}
                     {shouldLoadMenuConnections && !menuConnectionsAvailable ? <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm" role="alert">메뉴판 연결 상태를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p></ContentPanel> : null}
