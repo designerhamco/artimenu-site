@@ -70,6 +70,7 @@ export const SITE_ICON_MAP = {
   "MessageSquare": "chat-3-line",
   "Minus": "subtract-line",
   "MinusIcon": "subtract-line",
+  "Moon": "moon-line",
   "Monitor": "computer-line",
   "MonitorSmartphone": "device-line",
   "MoreHorizontal": "more-line",
