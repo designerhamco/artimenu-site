@@ -15,7 +15,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeAccountName, shouldFillAccountNameFromInvite, validateAccountName } from "@/lib/account-name";
 import { saveAccountName } from "@/lib/server/account-name";
 import type { User } from "@supabase/supabase-js";
-import { findPendingStaffInvitation } from "@/lib/server/staff-invitation-inbox";
+import { explainStaffInvitationRefusal, findPendingStaffInvitation } from "@/lib/server/staff-invitation-inbox";
 
 export type StaffInvitationAcceptanceState = {
   status: "idle" | "error";
@@ -23,7 +23,7 @@ export type StaffInvitationAcceptanceState = {
 };
 
 function getAcceptanceErrorMessage(code: string | undefined) {
-  if (code === "42501") return "로그인 이메일이 초대받은 이메일과 일치하지 않거나 이메일 확인이 필요합니다.";
+  if (code === "42501") return "이 계정으로는 초대를 수락할 수 없어요. 초대받은 이메일로 로그인했는지 확인해 주세요.";
   if (code === "23505") return "이미 이 메뉴판의 활동 중인 직원입니다.";
   if (code === "55000") return "현재 사용할 수 없는 메뉴판의 초대입니다.";
   if (code === "40001") return "초대 상태가 변경되었습니다. 이메일 링크를 다시 열어 주세요.";
@@ -96,6 +96,11 @@ export async function acceptStaffInvitationAction(
   if (!tokenHash || !result || result.error || !result.data || result.data.length === 0) {
     if (result?.error?.code !== "40001") clearInvitationIntent(cookieStore);
     if (!tokenHash) return { status: "error", message: "이 계정으로 받은 초대를 찾지 못했어요. 초대받은 이메일로 로그인했는지 확인해 주세요." };
+    if (result?.error?.code === "42501") {
+      const reason = await explainStaffInvitationRefusal({ tokenHash, userId: user.id, email: user.email, emailConfirmed: Boolean(user.email_confirmed_at) });
+      console.warn("[staff-invitation] acceptance refused", { reason: reason ? "explained" : "unknown", message: result.error.message });
+      if (reason) return { status: "error", message: reason };
+    }
     return { status: "error", message: getAcceptanceErrorMessage(result?.error?.code) };
   }
 
