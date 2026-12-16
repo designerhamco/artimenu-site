@@ -1144,8 +1144,9 @@
 .am.am-ops-shell .am-ops-wide-only { display: none; }
 @media (min-width: 1024px) {
   .am.am-ops-shell.am-ops-shell[data-wide] .am-ops-wide-only { display: inline-flex; height: 40px; min-height: 40px; }
-  .am.am-ops-shell.am-ops-shell[data-wide] .am-ops-main > .am-ops-titlebar { display: none; }
-  .am.am-ops-shell.am-ops-shell[data-look="editorial"][data-wide] { --ops-head: 0px; }
+  /* A page whose 원래대로 sits in the page head itself (주방) keeps the head (2026-12-16, user: "돌아갈 수가 없어"). */
+  .am.am-ops-shell.am-ops-shell[data-wide] .am-ops-main > .am-ops-titlebar:not(:has(.am-ops-wide)) { display: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"][data-wide]:not(:has(.am-ops-main > .am-ops-titlebar .am-ops-wide)) { --ops-head: 0px; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"][data-wide] [data-ops-tables] .am-ops-rooms-wrap { height: max(480px, calc(100dvh / var(--ops-z, 1) - 20px)); }
 }
 /* Scroll areas show their bar all the time (2026-12-15, user: "스크롤이 겉으로 보여지는게 나은거같애"): macOS hides

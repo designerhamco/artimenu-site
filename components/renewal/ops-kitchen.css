@@ -472,6 +472,7 @@
 
 /* 조리 담당 정하기 (dialog and 설정 › 주방) */
 .am-kt-rules { display: grid; gap: 16px; }
+.am-kt-rules-note { margin: 0; padding: 12px 14px; border-radius: 4px; background: #f6f6f6; color: #333; font-size: 13px; line-height: 1.5; }
 .am-kt-rules-msg { margin: 0; padding: 16px; border: 1px dashed #d6d6d6; border-radius: 4px; font-size: 14px; color: #777; text-align: center; }
 .am-kt-rules-set { display: grid; border: 1px solid #e2e2e2; border-radius: 4px; }
 .am-kt-rules-set > label { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; }

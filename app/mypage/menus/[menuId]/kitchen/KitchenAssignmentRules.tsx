@@ -93,7 +93,10 @@ export function KitchenAssignmentRules({ menuSiteId, withSettings, onSaved, load
           <input type="checkbox" role="switch" className="am-kt-sw" checked={draft.settings.askFinish} disabled={locked}
             onChange={event => setDraft({ ...draft, settings: { ...draft.settings, askFinish: event.target.checked } })} /></label>
       </div> : null}
-      {people.length < 2 ? <p className="am-kt-rules-msg">주방 일을 할 수 있는 직원이 없어요. 직원을 초대하면 담당을 정할 수 있어요.</p> : (
+      {/* The category list always shows (2026-12-16, user: "카테고리 담당은 원래부터 디폴트값으로"); without staff only the
+          owner can be picked, and the kitchen shows no circles until someone else can do kitchen work. */}
+      {people.length < 2 ? <p className="am-kt-rules-note">아직 주방 일을 할 수 있는 직원이 없어 사장님만 고를 수 있어요. 직원을 초대하면 여기서 바로 고를 수 있고, 그때부터 주방에 담당 동그라미가 보여요.</p> : null}
+      {setup.categories.length === 0 ? <p className="am-kt-rules-msg">메뉴판에 카테고리가 없어요.</p> : (
         <ul className="am-kt-rules-list" role="list">
           {setup.categories.map(category => {
             const expanded = open.has(category.id);
