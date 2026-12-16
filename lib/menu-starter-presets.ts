@@ -257,6 +257,8 @@ export type StarterPreset = {
   decorations?: MenuDecorations;
   /** Template starter's own preview-settable design values (colours, fonts, chips) saved into page_settings.design. */
   design_overrides?: Record<string, Json>;
+  /** Dining cover colour layer (the 디자인 편집 커버 배경색 / 진하기); omitted = template default. */
+  cover_background?: { color: string; opacity: number; image_visible?: boolean };
   chefs: StarterChef[];
   events: StarterEvent[];
   socialLinks: StarterSocialLink[];
@@ -2007,6 +2009,11 @@ const diningAubeTableBStarterPreset: StarterPreset = {
       footer_notice_1: "Dinner · 18:00–22:30",
       footer_notice_2: "Reservation only",
       footer_notice_3: "알레르기 및 식이 제한은 예약 시 알려주세요.",
+      typography: {
+        korean_font_key: "nanum-myeongjo",
+        english_font_key: "cinzel",
+        font_size_scale_key: "m",
+      },
     },
   },
   featured_item_name: undefined,
@@ -2171,6 +2178,47 @@ const diningAubeTableBStarterPreset: StarterPreset = {
     },
   ],
 };
+
+// Maison Marais renewal (2026-12-16): a printed menu card — cream paper, burgundy leather, brown Cinzel titles.
+// Only preview-settable design values change; the sidebar layout, pages and data shape stay as they were.
+const MAISON_BROWN = "#6B4226";
+const MAISON_BURGUNDY = "#5E1A24";
+diningAubeTableBStarterPreset.design_overrides = {
+  backgroundColor: "#F4EFE6",
+  sidebarBackgroundColor: MAISON_BURGUNDY,
+  sidebarActiveColor: "#7E2E39",
+  sidebarTextColor: "#F4EFE6",
+  coverDescriptionColor: "#7A6656",
+  koreanFont: "nanum-myeongjo",
+  englishFont: "cinzel",
+  commonFonts: true,
+  textColorGroupsVersion: 2,
+  diningTextColorGroupsVersion: 3,
+  textColors: {
+    brand: MAISON_BROWN,
+    pageTitle: MAISON_BROWN,
+    category: MAISON_BROWN,
+    product: MAISON_BROWN,
+    price: "#4A2F1D",
+    supporting: "#7A6656",
+    information: "#7A6656",
+  },
+  chipColors: {
+    generalBackground: MAISON_BROWN,
+    generalBorder: MAISON_BROWN,
+    generalText: "#F2C46B",
+  },
+};
+// Thin warm rules beside category names and between categories, as on the printed card; no dot leaders.
+diningAubeTableBStarterPreset.decorations = {
+  categorySideLine: { visible: true, width: 1, style: "solid", color: "#CDBBA6" },
+  categoryDivider: { visible: true, width: 1, style: "solid", color: "#CDBBA6" },
+  priceLeader: { visible: false },
+};
+// The cover is the cream paper card itself (no photo), so it reads apart from AUBE TABLE's photo cover.
+diningAubeTableBStarterPreset.cover_background = { color: "#F4EFE6", opacity: 100, image_visible: false };
+// The printed card is text only: dishes start without images (an explicit null, not the placeholder).
+for (const page of diningAubeTableBStarterPreset.pages) for (const category of page.categories) for (const menuItem of category.items) menuItem.image_url = null;
 
 const templateStarterPresets: Partial<Record<string, StarterPreset>> = {
   cafe_design_a: cafeDesignAStarterPreset,
@@ -2958,6 +3006,9 @@ export function getStarterPageSettings(preset: StarterPreset, serviceType: Start
     ...(preset.design_id ? { cover_image_visible: preset.template_key === "cafe_design_a", multi_page_cover_background_color: "#ffffff" } : {}),
     ...(isAubeTableTemplate(preset.template_key) && !preset.design_id
       ? { multi_page_cover_background_color: getAubeTableDefaultCoverBackgroundColor(preset.template_key) }
+      : {}),
+    ...(preset.cover_background && !preset.design_id
+      ? { multi_page_cover_background_color: preset.cover_background.color, multi_page_cover_background_opacity: preset.cover_background.opacity, ...(preset.cover_background.image_visible === false ? { cover_image_visible: false } : {}) }
       : {}),
   };
 }
