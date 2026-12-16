@@ -111,7 +111,18 @@ export function kitchenElapsedMinutes(order: KitchenOrder, now: number | null) {
 export function KitchenOrderElapsed({ order, now }: { order: KitchenOrder; now: number | null }) {
   const minutes = kitchenElapsedMinutes(order, now);
   if (minutes === null) return "–";
-  return minutes >= 60 ? `${Math.floor(minutes / 60)}시간 ${minutes % 60}분` : `${minutes}분`;
+  return kitchenElapsedLabel(minutes);
+}
+
+/** 경과 like the counter cards (2026-12-16, user: "21:10 늦음으로 표기"): 9분 · 1:05 · 2일, the full wording in the title. */
+export function kitchenElapsedLabel(minutes: number) {
+  if (minutes < 60) return `${minutes}분`;
+  if (minutes >= 24 * 60) return `${Math.floor(minutes / (24 * 60))}일`;
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+export function kitchenElapsedTitle(minutes: number) {
+  return minutes >= 60 ? `${Math.floor(minutes / 60)}시간 ${minutes % 60}분 지남` : `${minutes}분 지남`;
 }
 
 export function KitchenOrderPrint({ order, print }: { order: KitchenOrder; print: (order: KitchenOrder, variant?: "bill" | "kitchen") => void }) {
@@ -174,7 +185,7 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
         <b className="am-kt-no">#{order.orderNumber}</b>
         <span className="am-kt-tab" title={roomName ? `${roomName} · ${order.tableLabel}` : order.tableLabel}><AmImportantStar mark={order.important} size={14} />{roomName ? <span className="am-kt-room">{roomName} ·</span> : null}<span className="am-kt-tno">{order.tableLabel}</span></span>
         <AmOpsSpacer />
-        {elapsed !== null ? <span className="am-kt-el" data-late={late || undefined} data-kitchen-elapsed="" title="경과시간">
+        {elapsed !== null ? <span className="am-kt-el" data-late={late || undefined} data-kitchen-elapsed="" title={kitchenElapsedTitle(elapsed)}>
           {late ? <Clock aria-hidden="true" /> : null}<span className="sr-only">경과시간 </span><KitchenOrderElapsed order={order} now={now} />{late ? " · 늦음" : null}
         </span> : null}
         <KitchenCardMenu {...controls} print={print} />

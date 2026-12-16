@@ -24,8 +24,9 @@ export type KitchenLineAssign = {
 };
 
 /** 조리 담당 on one line (or one split part): press the circle, pick a person; 원래 담당으로 되돌리기 · 나눠서 배정 below. */
-export function KitchenAssigneeMark({ title, assignee, manual, canManage, busy, assign }: {
+export function KitchenAssigneeMark({ title, assignee, manual, canManage, busy, assign, size = 28 }: {
   title: string;
+  size?: number;
   assignee: string | null;
   manual?: boolean;
   canManage: boolean;
@@ -35,12 +36,12 @@ export function KitchenAssigneeMark({ title, assignee, manual, canManage, busy, 
   const [open, setOpen] = useState(false);
   const current = assign.people.find(person => person.userId === assignee) ?? null;
   const label = current ? `담당 ${current.name}` : "담당 없음";
-  if (!canManage) return <span className="am-kt-avwrap" role="img" aria-label={label}><KitchenAvatar person={current} /></span>;
+  if (!canManage) return <span className="am-kt-avwrap" role="img" aria-label={label}><KitchenAvatar person={current} size={size} /></span>;
   const choose = (action: () => void) => { setOpen(false); action(); };
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" className="am-kt-avwrap" aria-label={`${title} · ${label} · 담당 바꾸기`} disabled={busy}><KitchenAvatar person={current} /></button>
+        <button type="button" className="am-kt-avwrap" aria-label={`${title} · ${label} · 담당 바꾸기`} disabled={busy}><KitchenAvatar person={current} size={size} /></button>
       </PopoverTrigger>
       <PopoverContent className="am-kt-pick" side="bottom" align="end" collisionPadding={12}>
         <div className="am-kt-pick-h"><b>{title}</b><small>이 주문의 이 메뉴만 바꿔요</small></div>

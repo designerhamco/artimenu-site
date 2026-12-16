@@ -442,7 +442,7 @@ export default function KitchenDashboard({
                   menuFilter={selectedMenus} menuFilterControl={<KitchenMenuFilter iconOnly {...menuFilterProps} />}
                   stageFilterControl={<KitchenStageFilter iconOnly {...stageFilterProps} />}
                   selectedCount={selectedOrders.length} selectionFull={selectionFull} busy={pending} print={printOrder}
-                  selectAll={checked => selectOrders(visibleOrders.map(order => order.id), checked)} />
+                  selectAll={checked => selectOrders(visibleOrders.map(order => order.id), checked)} assign={assign} />
                 </div>
                 {showProgress && nowPanel}
               </div>
