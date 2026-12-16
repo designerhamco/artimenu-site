@@ -1,0 +1,175 @@
+/*
+ * 호출 처리 · editorial look (canvas CallsE, 2026-12-17, user: "호출 시안은 오케이야 추천안으로").
+ * Own class names (am-cl-*) so these values are not mixed with the older C call rules in ops-live.css.
+ * Page head (tabs + 크게 보기) → white row (rooms | counts, or history filters) → gray work area.
+ * 4px corners, #e2e2e2 lines, 40px controls; waiting = 2px orange edge; one black button per card.
+ */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl { display: flex; flex-direction: column; min-width: 0; }
+
+/* white row under the page head (the head already draws the one 1px line above) */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-fr {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 64px; padding: 12px 32px;
+  background: #fff; font-size: 14px; white-space: nowrap;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-vr { flex: none; width: 1px; height: 20px; background: #e2e2e2; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-n { color: #777; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-n strong { margin-left: 4px; font-weight: 700; color: #000; font-variant-numeric: tabular-nums; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-n[data-accent] strong { color: #ff4600; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-rooms { display: flex; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-rooms > .am-ops-view.am-ops-view {
+  display: inline-flex; flex: none; gap: 0; height: 40px; padding: 0; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-rooms > .am-ops-view.am-ops-view > button {
+  height: 38px; min-height: 38px; padding: 0 14px; border: 0; border-left: 1px solid #e2e2e2; border-radius: 0;
+  background: transparent; color: #777; box-shadow: none; font-size: 14px; font-weight: 400; white-space: nowrap;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-rooms > .am-ops-view.am-ops-view > button:first-child { border-left: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-rooms > .am-ops-view.am-ops-view > button[aria-pressed="true"] { background: #000; color: #fff; font-weight: 600; }
+
+/* 호출 내역 filters: status chips | pills | search (as 주문 이력) */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid #e2e2e2; border-radius: 4px;
+  background: #fff; font: inherit; font-size: 13px; font-weight: 600; color: #333; cursor: pointer;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-chip i { font-style: normal; font-weight: 400; color: #999; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-chip[aria-pressed="true"] { border-color: #000; background: #000; color: #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-chip[aria-pressed="true"] i { color: #bbb; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-pill {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 14px;
+  border: 1px solid #e2e2e2; border-radius: 999px; background: #fff; font-size: 13px; font-weight: 600; color: #000;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-pill[data-on] { border-color: #000; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-pill svg { flex: none; width: 14px; height: 14px; pointer-events: none; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-pill select {
+  appearance: none; height: 34px; margin: 0; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-pill select:focus-visible { outline: none; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-pill:focus-within { outline: 2px solid #000; outline-offset: 2px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-search {
+  display: flex; align-items: center; gap: 8px; width: 240px; height: 36px; margin-left: auto; padding: 0 12px;
+  border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; color: #999;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-search svg { flex: none; width: 14px; height: 14px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-search input { flex: 1; min-width: 0; height: 34px; border: 0; background: transparent; font: inherit; font-size: 13px; color: #000; outline: none; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-search:focus-within { border-color: #000; }
+
+/* gray work area */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-work {
+  display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; align-content: start; min-width: 0;
+  min-height: calc(100dvh - var(--ops-topbar, 60px) - 129px); padding: 20px 32px 32px; border-top: 1px solid #e2e2e2; background: #f6f6f6;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl[data-view="history"] .am-cl-work { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+
+/* call cards */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; align-items: start; min-width: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-card { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 16px; border-radius: 4px; background: #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-card[data-waiting] { box-shadow: inset 0 0 0 2px #ff4600; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-top b { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: #000; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-top small { overflow: hidden; font-size: 13px; color: #777; text-overflow: ellipsis; white-space: nowrap; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-top .am-cl-ago { flex: none; margin-left: auto; font-size: 13px; font-weight: 600; color: #777; font-variant-numeric: tabular-nums; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-card[data-waiting] .am-cl-ago { color: #ff4600; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-req { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.4; letter-spacing: -.02em; color: #000; overflow-wrap: anywhere; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-req[data-long] { font-size: 17px; letter-spacing: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-req[data-clamped] { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-more {
+  justify-self: start; margin: -4px 0 0; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600;
+  color: #333; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: #777; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-dl { --d: #999; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-style: normal; font-weight: 600; color: #000; white-space: nowrap; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-dl::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--d); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-dl[data-status="pending"] { --d: #ff4600; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-dl[data-status="acknowledged"] { --d: #1f6fe5; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-dl[data-status="completed"] { --d: #0a8a4a; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-dl[data-status="cancelled"] { color: #777; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-who { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: #333; white-space: nowrap; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-who .site-profile-avatar { width: 22px; height: 22px; font-size: 11px; }
+.am .am-cl-act { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; }
+.am .am-cl-act .am-btn { width: 100%; height: 40px; }
+.am .am-cl-act .am-btn svg { width: 16px; height: 16px; }
+.am .am-cl-act [data-call-finish] { display: none; }
+.am .am-ops-odetail-actions .am-cl-act { width: 100%; }
+
+/* empty */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-empty {
+  display: grid; place-items: center; min-height: 240px; padding: 24px; border: 1px dashed #d6d6d6; border-radius: 4px; text-align: center;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-empty p { display: grid; gap: 6px; margin: 0; font-size: 15px; color: #333; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-empty small { font-size: 13px; color: #999; }
+
+/* 오늘 처리한 호출 */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-today { min-width: 0; border-radius: 4px; background: #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-today h2 {
+  display: flex; align-items: baseline; gap: 6px; margin: 0; padding: 16px 20px; border-bottom: 1px solid #e2e2e2;
+  font-size: 15px; font-weight: 700; letter-spacing: 0; color: #000;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-today h2 small { font-size: 13px; font-weight: 600; color: #999; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-today ol { margin: 0; padding: 4px 20px; list-style: none; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-today li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; padding: 12px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-today li:last-child { border-bottom: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-today li b { display: block; overflow: hidden; font-weight: 600; color: #000; text-overflow: ellipsis; white-space: nowrap; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-time { font-size: 13px; color: #777; font-variant-numeric: tabular-nums; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-by { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; color: #777; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-by .am-cl-who { color: #777; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-today-empty { margin: 16px 20px; padding: 20px 12px; border: 1px dashed #d6d6d6; border-radius: 4px; font-size: 13px; color: #777; text-align: center; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-all {
+  display: block; padding: 14px 20px; border-top: 1px solid #e2e2e2; font-size: 14px; font-weight: 600; color: #000;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+
+/* 호출 내역 */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-day { min-width: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-day h2 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 12px; font-size: 17px; font-weight: 700; letter-spacing: 0; color: #000; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-day h2 small { font-size: 13px; font-weight: 400; color: #777; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-tablewrap { overflow-x: auto; border-radius: 4px; background: #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table { width: 100%; min-width: 860px; table-layout: fixed; border-collapse: collapse; font-size: 14px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table col[data-w="time"] { width: 104px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table col[data-w="table"] { width: 120px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table col[data-w="room"] { width: 104px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table col[data-w="status"] { width: 128px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table col[data-w="who"] { width: 150px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table col[data-w="took"] { width: 104px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table col[data-w="end"] { width: 88px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table th {
+  height: 44px; padding: 0 16px; border-bottom: 1px solid #000; text-align: left; font-size: 13px; font-weight: 600; color: #777; white-space: nowrap;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table td { height: 60px; padding: 0 16px; border-bottom: 1px solid #f0f0f0; color: #000; white-space: nowrap; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table tbody tr:last-child td { border-bottom: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table td b { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table .am-cl-rq { font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-num { font-variant-numeric: tabular-nums; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-mut { color: #999; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-end { text-align: right; }
+
+/* tablet: cards wrap, 오늘 처리한 호출 under them */
+@media (max-width: 1279px) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-work { grid-template-columns: minmax(0, 1fr); }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-search { margin-left: 0; }
+}
+/* phones: one card a row, 확인하러 + 처리 완료 side by side, a short 오늘 line, a lean history table */
+@media (max-width: 639px) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-fr { gap: 8px; padding: 12px 16px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-rooms { flex: 1 1 100%; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-rooms + .am-cl-vr { display: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-rooms > .am-ops-view.am-ops-view { width: max-content; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-chips { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-chips + .am-cl-vr { display: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-search { flex: 1 1 100%; width: auto; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-work { gap: 12px; padding: 12px 16px 24px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .am.am-ops-shell .am-cl-act[data-pair] { grid-template-columns: 1fr 1fr; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-act[data-pair] > .am-btn.am-btn:first-of-type { border-color: #e2e2e2; background: #fff; color: #000; }
+  .am.am-ops-shell .am-cl-act[data-pair] [data-call-finish] { display: inline-flex; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-today { display: flex; flex-wrap: wrap; align-items: center; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-today h2 { flex: 1; padding: 14px 16px; border-bottom: 0; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-today ol, .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-today-empty { display: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-all { padding: 14px 16px; border-top: 0; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table [data-opt] { display: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table { min-width: 0; table-layout: auto; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table col { width: auto; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table .am-cl-rq { min-width: 120px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table td { height: 56px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table th, .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-table td { padding: 0 8px; }
+}
