@@ -27,6 +27,7 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { STEP_UP_REQUIRED_MESSAGE } from "@/lib/account-step-up";
 import { hasRecentStepUp } from "@/lib/server/account-step-up";
+import { addStaffMemberToMenus, StaffAddMenuError } from "@/lib/server/staff-add-menu-service";
 
 export type StaffInvitationActionState = {
   status: "idle" | "success" | "error";
@@ -285,5 +286,33 @@ export async function updateStaffNicknameAction(
   } catch (error) {
     if (error instanceof StaffNicknameInputError || error instanceof StaffNicknameError) return { status: "error", message: error.message };
     return { status: "error", message: "별명을 저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  }
+}
+
+export type StaffAddMenuActionState = { status: "idle" | "success" | "error"; message: string };
+
+/** 메뉴판 추가 (2026-12-16, canvas StaffAddMenu): an existing staff person gets more of the owner's menus, no e-mail. */
+export async function addStaffMenusAction(
+  _previousState: StaffAddMenuActionState,
+  formData: FormData,
+): Promise<StaffAddMenuActionState> {
+  if (!isStaffManagementAvailable()) return { status: "error", message: "현재 직원 관리 기능은 제공하지 않아요." };
+  const supabase = await createClient();
+  const { data: { user }, error: userError } = await supabase.auth.getUser();
+  if (userError || !user || isDeletedAccountStatus(user.app_metadata)) {
+    return { status: "error", message: "로그인 정보를 확인할 수 없어요. 다시 로그인해 주세요." };
+  }
+  if (!(await hasRecentStepUp(supabase))) return { status: "error", message: STEP_UP_REQUIRED_MESSAGE };
+  try {
+    const result = await addStaffMemberToMenus({
+      actorUserId: user.id,
+      staffUserId: getFormString(formData, "staffUserId"),
+      role: getFormString(formData, "role"),
+      menuSiteIds: formData.getAll("menuSiteIds").filter((value): value is string => typeof value === "string"),
+    });
+    revalidatePath("/mypage/staff");
+    return { status: "success", message: `메뉴판 ${result.count}곳을 추가했어요. 직원에게 알림으로 알려 줬어요.` };
+  } catch (error) {
+    return { status: "error", message: error instanceof StaffAddMenuError ? error.message : "메뉴판을 추가하지 못했어요. 잠시 후 다시 시도해 주세요." };
   }
 }

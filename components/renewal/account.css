@@ -567,3 +567,16 @@ body:has(.site-account-page[data-page-canvas="muted"]) { background-color: #f6f6
   .am .am-tierchg-row { grid-template-columns: 20px minmax(0, 1fr); }
   .am .am-tierchg-price { grid-column: 2; }
 }
+
+/* 메뉴판 추가 (2026-12-16, canvas StaffAddMenu): existing staff get more menus without an e-mail. */
+.am .am-staff-addm { align-self: flex-start; margin-top: 6px; height: 28px; padding: 0 10px; gap: 4px; font-size: 13px; }
+.am .am-staff-addm svg { width: 14px; height: 14px; }
+.am .am-staff-person { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; background: var(--am-soft, #f6f6f6); border-radius: var(--ds-radius); }
+.am .am-staff-person b { font-size: 15px; font-weight: 700; }
+.am .am-staff-person span { color: var(--am-muted); font-size: 13px; }
+.am .am-pick[data-locked] { cursor: default; background: var(--am-soft, #f6f6f6); color: var(--am-muted); }
+.am .am-pick[data-locked] > input { accent-color: #999; }
+.am .am-staff-known { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 12px 14px; border: 1px solid #ffc9a8; background: #fff4e5; border-radius: var(--ds-radius); font-size: 13px; color: #333; }
+.am .am-staff-known b { display: block; margin-bottom: 2px; color: #000; font-size: 14px; font-weight: 600; }
+.am .am-staff-known button { flex: none; }
+@media (max-width: 639px) { .am .am-staff-known { flex-direction: column; align-items: stretch; } }
