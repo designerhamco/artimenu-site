@@ -62,6 +62,7 @@ export const SITE_ICON_MAP = {
   "ListOrdered": "list-ordered",
   "Lock": "lock-line",
   "LogIn": "login-box-line",
+  "History": "history-line",
   "Map": "map-2-line",
   "Maximize2": "expand-diagonal-line",
   "Megaphone": "megaphone-line",

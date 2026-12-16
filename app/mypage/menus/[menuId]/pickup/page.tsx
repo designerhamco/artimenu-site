@@ -68,29 +68,29 @@ export default async function PickupQueuePage({ params }: { params: Promise<{ me
   /> : null;
 
   return (
-    <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="pickup">
-      <div className="am-ops-page">
-        <SectionHeader titleHidden title="픽업 요청"/>
-        {manualNotice}
-        {/* 서빙 매장 (2026-12-13, user: "설정 › 음식 전달 방식을 … 안내"): orders do not flow in by themselves here. */}
-        {!manualTier && !data.pickupOrders ? <p className="am-ops-lockband" role="status">
-          <Info aria-hidden="true" />
-          <span>음식 전달 방식이 ‘직원이 가져다줘요’라 주문이 자동으로 올라오지 않아요. 번호는 직접 등록할 수 있고, 조리 완료된 주문을 자동으로 받으려면 음식 전달 방식을 ‘손님이 가지러 와요’로 바꿔 주세요.</span>
-          {selectedSite.canConfigure ? <a className="am-ops-link" href={`/mypage/menus/${menuId}/orders/settings`}>설정으로</a> : null}
-        </p> : null}
-        {data.pickupOrders ? <AlimtalkBalanceNotice status={data.alimtalk} menuId={menuId} canCharge={selectedSite.isOwner} /> : null}
-        <PickupQueueDashboard
-          menuSiteId={data.menuSite.id}
-          slug={data.menuSite.slug}
-          businessDate={data.businessDate}
-          entries={data.entries}
-          pickupOrders={data.pickupOrders}
-          autoAccept={data.autoAccept}
-          cooking={data.cooking}
-          autoCompleteMinutes={data.autoCompleteMinutes}
-          canEditSettings={data.canEditSettings}
-        />
-      </div>
+    <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="pickup" look="editorial">
+      <SectionHeader titleHidden title="픽업 요청"/>
+      <PickupQueueDashboard
+        menuSiteId={data.menuSite.id}
+        slug={data.menuSite.slug}
+        businessDate={data.businessDate}
+        entries={data.entries}
+        pickupOrders={data.pickupOrders}
+        autoAccept={data.autoAccept}
+        cooking={data.cooking}
+        autoCompleteMinutes={data.autoCompleteMinutes}
+        canEditSettings={data.canEditSettings}
+        notices={<>
+          {manualNotice}
+          {/* 서빙 매장 (2026-12-13, user: "설정 › 음식 전달 방식을 … 안내"): orders do not flow in by themselves here. */}
+          {!manualTier && !data.pickupOrders ? <p className="am-pk-band" role="status">
+            <Info aria-hidden="true" />
+            <span>음식 전달 방식이 ‘직원이 가져다줘요’라 주문이 자동으로 올라오지 않아요. 번호는 직접 등록할 수 있고, 조리 완료된 주문을 자동으로 받으려면 음식 전달 방식을 ‘손님이 가지러 와요’로 바꿔 주세요.</span>
+            {selectedSite.canConfigure ? <a href={`/mypage/menus/${menuId}/orders/settings`}>설정으로</a> : null}
+          </p> : null}
+          {data.pickupOrders ? <AlimtalkBalanceNotice status={data.alimtalk} menuId={menuId} canCharge={selectedSite.isOwner} /> : null}
+        </>}
+      />
     </StoreOperationsShell>
   );
 }
