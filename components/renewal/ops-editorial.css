@@ -1158,3 +1158,22 @@
    white so it reads as "more below"; the list ends with 32px of space, so at the very end nothing is hidden. */
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-detail { padding-bottom: 32px; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-detail::after { content: ""; position: sticky; bottom: -32px; z-index: 2; display: block; height: 40px; margin-top: -8px; margin-bottom: -32px; background: linear-gradient(rgb(255 255 255 / 0), #fff); pointer-events: none; }
+
+/* ===== Drawer on one rule (2026-12-15, user: "폰트 크기나 스타일, 두께, 간격 … 규칙이 없어?") =====
+   The OpsCounterE drawer's values, and the parts the mockup did not draw follow the same steps:
+   type 13 (meta, labels, states) · 15 (order number, lines, subtotals) · 26 (title, amount to pay);
+   weights 400 text · 600 states and buttons · 700 numbers and titles; sides 24px; space 8 · 12 · 16 · 20. */
+/* Stage and payment: 13px dot labels, the stage black 600, payment gray 600. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dorder-head :is(.am-order-stage, .am-ops-chip) { font-size: 13px; font-weight: 600; line-height: normal; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-dorder-head > .am-ops-chip { color: #777; }
+/* Combined: the table line is a 13px label like the kicker. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-detail-group > h3 { gap: 6px; padding-top: 20px; font-size: 13px; font-weight: 600; color: #000; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-detail-group > h3 > svg { width: 14px; height: 14px; }
+/* Subtotals: label 13 gray, number 15/700 like the order number (the amount to pay alone is 26). */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-detail-orders .am-ops-dtotal { align-items: baseline; margin: 12px 0 0; padding-top: 12px; border-top: 1px solid #e2e2e2; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-detail-orders .am-ops-dtotal > span { font-size: 13px; font-weight: 400; color: #777; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-detail-orders .am-ops-dtotal > b { font-size: 15px; font-weight: 700; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-detail-group > .am-ops-dtotal { margin: 0; padding: 14px 0; border-bottom: 1px solid #e2e2e2; }
+/* Order actions as in the mockup: 14px from the lines, 40px buttons, 14/600. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-acc { margin: 14px 0 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-acc .am-btn { height: 40px; min-height: 40px; font-size: 14px; font-weight: 600; }
