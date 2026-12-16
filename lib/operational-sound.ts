@@ -47,8 +47,10 @@ function sharedAudioContext() {
  */
 export function operationalSoundBlocked(): boolean {
   try {
+    // Ask the audio itself (2026-12-15, user: "새로고침하면 계속 나오고"): Chrome lets a site it trusts start sound
+    // without a press, and then a new audio context is already running, so no band is needed.
     const activation = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
-    if (activation) return !activation.hasBeenActive && (!audioContext || audioContext.state !== "running");
+    if (activation?.hasBeenActive) return false;
     return sharedAudioContext().state !== "running";
   } catch { return false; }
 }
