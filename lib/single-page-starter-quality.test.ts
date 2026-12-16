@@ -424,8 +424,8 @@ test("Maison Marais starter is a printed menu card made of preview-settable valu
   const design = page.design as Record<string, unknown>;
   assert.equal(design.backgroundColor, "#F4EFE6");
   assert.equal(design.sidebarBackgroundColor, "#5E1A24");
-  assert.equal(design.englishFont, "cinzel");
-  assert.equal(design.koreanFont, "nanum-myeongjo");
+  assert.equal(design.englishFont, "fahkwang");
+  assert.equal(design.koreanFont, "pretendard");
   assert.equal(design.diningTextColorGroupsVersion, 3);
   assert.deepEqual((design.decorations as Record<string, { visible?: boolean }>).priceLeader, { visible: false });
   assert.equal(page.multi_page_cover_background_color, "#F4EFE6");
