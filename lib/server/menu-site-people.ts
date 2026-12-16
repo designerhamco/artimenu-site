@@ -34,6 +34,23 @@ export async function loadMenuSiteStaff(supabase: SupabaseClient<Database>, menu
   for (const [key, email] of emails) { const userId = key.slice(key.indexOf(":") + 1); if (!emailByUser.has(userId)) emailByUser.set(userId, email); }
   const missing = members.data.map(row => row.user_id).filter(id => !emailByUser.has(id));
   if (missing.length) for (const [id, email] of await loadAccountEmails(missing)) emailByUser.set(id, email);
+  // 직원 이름 (2026-12-16, user: "왜 햄빵이로 안나오지"): a menu added with 메뉴판 추가 has no invitation of its own,
+  // so also read the person's nickname and invited name on the owner's other menus.
+  const unnamed = [...new Set(members.data.map(row => row.user_id))].filter(id => !memberNames.has(id) && !invitedNames.has(id));
+  if (unnamed.length) {
+    const owners = await supabase.from("menu_sites").select("user_id").in("id", ids);
+    const ownerIds = [...new Set((owners.data ?? []).map(site => site.user_id))];
+    const ownerSites = ownerIds.length ? await supabase.from("menu_sites").select("id").in("user_id", ownerIds) : null;
+    const siteIds = (ownerSites?.data ?? []).map(site => site.id);
+    if (siteIds.length) {
+      const [otherMembers, otherInvites] = await Promise.all([
+        supabase.from("menu_site_members").select("user_id, display_name").in("user_id", unnamed).in("menu_site_id", siteIds).not("display_name", "is", null),
+        supabase.from("menu_site_invitations").select("accepted_by, display_name").in("accepted_by", unnamed).in("menu_site_id", siteIds).eq("status", "accepted").not("display_name", "is", null),
+      ]);
+      for (const row of otherMembers.data ?? []) if (row.display_name && !memberNames.has(row.user_id)) memberNames.set(row.user_id, row.display_name);
+      for (const row of otherInvites.data ?? []) if (row.accepted_by && row.display_name && !invitedNames.has(row.accepted_by)) invitedNames.set(row.accepted_by, row.display_name);
+    }
+  }
   const rows = [...members.data].sort((a, b) => (a.accepted_at ?? "").localeCompare(b.accepted_at ?? ""));
   for (const row of rows) {
     const list = people.get(row.menu_site_id) ?? [];
