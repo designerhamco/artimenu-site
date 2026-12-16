@@ -66,7 +66,7 @@ test("unknown URL choices safely restore default controls", () => {
 test("multiple choices union within a facet and intersect between facets without duplicate cards", () => {
   const result = filterCatalogDesigns("basic", "designer", ["cafe_bakery", "restaurant_dining"], ["list", "album"], { mood: ["cozy", "lively"], color: ["red", "green"] });
   assert.deepEqual(ids(result), ["cafe_design_a", "cafe_mocha_forest_a"]);
-  assert.deepEqual(ids(filterCatalogDesigns("basic", "designer", [], [], { color: ["red", "blue", "blue"] })), ["cafe_mocha_forest_a", "cafe_sunday_line_a", "fast_food_loop_bagel_a"]);
+  assert.deepEqual(ids(filterCatalogDesigns("basic", "designer", [], [], { color: ["red", "blue", "blue"] })), ["cafe_mocha_forest_a", "cafe_sunday_line_a", "cafe_van_gogh_a", "fast_food_loop_bagel_a"]);
   assert.equal(filterCatalogDesigns("basic", "designer", [], ["album"], { color: ["red", "green"] }).length, 0);
   assert.deepEqual(filterCatalogDesigns("basic", "designer", [], [], { mood: [], color: [] }), filterCatalogDesigns("basic", "designer"));
   assert.deepEqual(ids(filterCatalogDesigns("basic", "designer", [], [], { mood: ["cozy", "lively"], color: ["red", "green"], query: "mellow" })), ["cafe_mocha_forest_a"]);

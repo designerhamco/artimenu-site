@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { translateMenuText } from "./menu-ui-copy";
 import { ENGLISH_FONT_OPTIONS } from "./font-options";
-import { getStarterPreset } from "./menu-starter-presets";
+import { getStarterPageSettings, getStarterPreset } from "./menu-starter-presets";
 import { TEMPLATE_BADGE_STYLE_PRESETS } from "./template-badge-styles";
 import { getSinglePageStarterTranslations } from "./template-demo-data/single-page-starter-translations";
 import { mergeTypographySettings } from "./template-typography-presets";
@@ -49,7 +49,7 @@ for (const [templateKey, expectedCategoryCounts] of Object.entries(SINGLE_PAGE_D
         items.every((item) => descriptionlessItems.has(item.key ?? "") ? !item.description.trim() : Boolean(item.description.trim())),
         true,
       );
-    } else if (templateKey === "cafe_mocha_forest_a" || templateKey === "cafe_sunday_line_a" || templateKey === "cafe_round_focus_a") {
+    } else if (templateKey === "cafe_mocha_forest_a" || templateKey === "cafe_sunday_line_a" || templateKey === "cafe_van_gogh_a" || templateKey === "cafe_round_focus_a") {
       const items = categories.flatMap((category) => category.items);
       assert.equal(items.every((item) => !item.set_name?.trim()), true);
       if (templateKey === "cafe_mocha_forest_a") {
@@ -95,7 +95,7 @@ test("approved single-page starters keep their sixty-minute stock closeout count
     ["cafe_design_a", "classic-butter-scone-closeout"],
     ["cafe_mocha_forest_a", "dark-chocolate-brownie-closeout"],
     ["cafe_sunday_line_a", "brown-butter-scone-closeout"],
-    ["cafe_van_gogh_a", "salted-caramel-scone-closeout"],
+    ["cafe_van_gogh_a", "tiramisu-last-call"],
     ["cafe_round_focus_a", "truffle-fries-last-call"],
     ["fast_food_loop_bagel_a", "plain-cream-cheese-closeout"],
   ]);
@@ -108,7 +108,7 @@ test("approved single-page starters keep their sixty-minute stock closeout count
     assert.equal(closeout.time_display_mode, "countdown", `${templateKey}: stock closeout display mode`);
     assert.match(
       closeout.badge_text ?? "",
-      templateKey === "cafe_round_focus_a" ? /LAST CALL/ : templateKey === "cafe_van_gogh_a" ? /LAST BATCH/ : templateKey === "fast_food_loop_bagel_a" ? /^SALE$/ : /재고 마감/,
+      templateKey === "cafe_round_focus_a" ? /LAST CALL/ : templateKey === "cafe_van_gogh_a" ? /LAST CALL/ : templateKey === "fast_food_loop_bagel_a" ? /^SALE$/ : /재고 마감/,
       `${templateKey}: stock closeout badge`,
     );
   }
@@ -324,13 +324,13 @@ test("starter-specific image and promotion presentation stays intentional", () =
 
   const vanGogh = getStarterPreset("cafe_van_gogh_a");
   assert.equal(vanGogh.site.restaurant_name, "VAN GOGH");
-  for (const key of ["coffee", "palette-latte"]) {
-    const category = vanGogh.pages[0].categories.find(category => category.key === key)!;
-    assert.deepEqual(category.price_columns, [{ key: "hot", label: "HOT" }, { key: "ice", label: "ICE" }]);
-    for (const item of category.items) assert.deepEqual(item.price_column_values, [
-      { key: "hot", price: item.price }, { key: "ice", price: item.price + 500 },
-    ]);
-  }
+  assert.equal(vanGogh.site.restaurant_type, "restaurant");
+  const vanGoghPizza = vanGogh.pages[0].categories.find(category => category.key === "pizza")!;
+  assert.deepEqual(vanGoghPizza.price_columns, [{ key: "regular", label: "REGULAR" }, { key: "large", label: "LARGE" }]);
+  for (const item of vanGoghPizza.items) assert.deepEqual(item.price_column_values, [
+    { key: "regular", price: item.price }, { key: "large", price: item.price + 8000 },
+  ]);
+  assert.ok(vanGogh.pages[0].categories.find(category => category.key === "secondi")!.items.every(item => item.price_note === "WITH SIDE"));
   assert.equal(vanGogh.menu_cover_enabled, false);
   assert.equal(vanGogh.menu_cover_visible_pc, false);
   assert.equal(vanGogh.menu_cover_visible_tablet, false);
@@ -339,20 +339,15 @@ test("starter-specific image and promotion presentation stays intentional", () =
   assert.equal(vanGogh.featured_item_key, undefined);
   assert.equal(vanGogh.featured_slides?.length, 0);
   assert.ok(vanGogh.widgets?.every(widget => widget.type === "image_text"));
+  // The renewal lives in preview-settable design values; the native defaults stay for saved menus.
   const vanGoghTypography = mergeTypographySettings("cafe_van_gogh_a");
   assert.equal(vanGoghTypography.english_font_key, "belleza");
-  for (const role of ["brand", "category", "itemName", "supporting", "price"] as const) {
-    assert.equal(vanGoghTypography.typography_roles[role].color, "#000000");
-  }
-  assert.equal(
-    Object.values(TEMPLATE_BADGE_STYLE_PRESETS.cafe_van_gogh_a ?? {}).every(
-      (style) => style?.background_color === "#000000" && style.text_color === "#FFFFFF",
-    ),
-    true,
-  );
-  assert.equal(vanGogh.time_sales?.every((sale) => sale.badge_background_color === "#000000"), true);
-  assert.equal(vanGogh.pages[0]?.categories[0]?.name, "MASTERPIECE");
-  assert.equal(vanGogh.pages[0]?.categories[0]?.items[0]?.name, "별이 빛나는 밤 라떼");
+  const vanGoghDesign = getStarterPageSettings(vanGogh).design as Record<string, unknown>;
+  assert.equal(vanGoghDesign.englishFont, "yeseva-one");
+  assert.deepEqual(vanGoghDesign.textColors, { brand: "#C8191F", category: "#6B6B6B", product: "#C8191F", price: "#4A4A4A", representative: "#4A4A4A", supporting: "#757575", information: "#6B6B6B" });
+  assert.equal(vanGogh.time_sales?.every((sale) => sale.badge_background_color === "#C8191F"), true);
+  assert.equal(vanGogh.pages[0]?.categories[0]?.name, "ANTIPASTI");
+  assert.equal(vanGogh.pages[0]?.categories[0]?.items[0]?.name, "부라타 카프레제");
   assert.equal(
     vanGogh.pages.flatMap((page) => page.categories.flatMap((category) => category.items)).some(
       (item) => Boolean(item.badge_label?.trim()) || item.recommended === true,
@@ -383,7 +378,9 @@ test("ONUE starters demonstrate complete product copy, a wine price rail and bot
   const preset = getStarterPreset("restaurant_onue_a");
   const categories = preset.pages.flatMap(page => page.categories);
   const items = categories.flatMap(category => category.items);
-  assert.ok(items.every(item => item.image_url && item.set_name && item.description));
+  assert.ok(items.every(item => item.set_name && item.description));
+  // Drinks and wine start without pictures; every food item keeps one.
+  for (const category of categories) assert.ok(category.items.every(item => ["drinks", "wine"].includes(category.key ?? "") ? item.image_url === null : Boolean(item.image_url)), category.key);
   // Columns only where they read naturally: wine by the glass or bottle.
   assert.deepEqual(categories.filter(category => category.price_columns?.length).map(category => category.price_columns?.map(column => column.label)), [["Glass", "Bottle"]]);
   assert.ok(items.some(item => item.price_note));

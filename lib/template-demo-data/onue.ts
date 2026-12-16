@@ -272,7 +272,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 5000,
               "description": "견과류의 고소함과 깔끔한 여운을 담은 커피",
               "set_name": "AMERICANO",
-              "image_url": "/placeholders/starter/default-menu-item.svg"
+              "image_url": null
             },
             {
               "key": "ade",
@@ -280,7 +280,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 7000,
               "description": "자몽과 로즈메리가 어우러진 산뜻한 탄산음료",
               "set_name": "GRAPEFRUIT ROSEMARY SODA",
-              "image_url": "/placeholders/starter/default-menu-item.svg",
+              "image_url": null,
               "price_note": "ICE ONLY"
             },
             {
@@ -289,7 +289,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 4000,
               "description": "레몬 슬라이스를 곁들인 산뜻한 탄산수",
               "set_name": "SPARKLING WATER",
-              "image_url": "/placeholders/starter/default-menu-item.svg"
+              "image_url": null
             },
             {
               "key": "lemon-mint-soda",
@@ -297,7 +297,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 6500,
               "description": "레몬과 민트의 산뜻한 탄산음료",
               "set_name": "LEMON MINT SODA",
-              "image_url": "/placeholders/starter/default-menu-item.svg",
+              "image_url": null,
               "price_note": "ICE ONLY"
             }
           ]
@@ -316,7 +316,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 11000,
               "description": "잘 익은 붉은 과실 향과 부드러운 탄닌",
               "set_name": "HOUSE RED",
-              "image_url": "/placeholders/starter/default-menu-item.svg",
+              "image_url": null,
               "price_column_values": [
                 { "key": "glass", "price": 11000 },
                 { "key": "bottle", "price": 52000 }
@@ -328,7 +328,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 11000,
               "description": "산뜻한 산미와 은은한 꽃 향",
               "set_name": "HOUSE WHITE",
-              "image_url": "/placeholders/starter/default-menu-item.svg",
+              "image_url": null,
               "price_column_values": [
                 { "key": "glass", "price": 11000 },
                 { "key": "bottle", "price": 52000 }
@@ -340,7 +340,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 12000,
               "description": "산딸기 향과 가볍게 떨어지는 드라이한 끝맛",
               "set_name": "ROSÉ WINE",
-              "image_url": "/placeholders/starter/default-menu-item.svg",
+              "image_url": null,
               "price_column_values": [
                 { "key": "glass", "price": 12000 },
                 { "key": "bottle", "price": 56000 }
@@ -352,7 +352,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 13000,
               "description": "섬세한 기포와 깔끔한 마무리",
               "set_name": "SPARKLING WINE",
-              "image_url": "/placeholders/starter/default-menu-item.svg",
+              "image_url": null,
               "price_column_values": [
                 { "key": "glass", "price": 13000 },
                 { "key": "bottle", "price": 62000 }

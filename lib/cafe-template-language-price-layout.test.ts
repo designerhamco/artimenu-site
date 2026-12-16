@@ -633,3 +633,9 @@ test("줄바꿈 밀도 보정은 최종 메뉴 텍스트 역할에 실제로 반
     /\.cafe-a-typography:not\(\.brew-chapter-template\) \.cafe-a-featured-title\s*\{[^}]*var\(--fit-menu-wrap-scale, 1\)/,
   );
 });
+
+test("notice paragraphs that are themselves the notices box still use the saved Korean face for English", () => {
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  // Top-row headers render one <p class="cafe-a-description-text cafe-a-topline-notices">, so a descendant-only rule misses it.
+  assert.match(css, /\.cafe-a-description-text:is\(\.cafe-a-footer-info, \.cafe-a-topline-notices[^)]*\) \.cafe-a-script-en \{\s*font-family: var\(--menu-font-ko\)/);
+});

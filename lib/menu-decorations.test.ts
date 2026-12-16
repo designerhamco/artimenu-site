@@ -151,11 +151,11 @@ test("a leader beside a chip moved below never runs through the menu name", () =
   assert.match(css, /\[data-menu-leader-eligible\] \.cafe-a-menu-title-row\[data-cafe-a-chip-placement="below"\] > \[data-cafe-a-menu-name\]\) \{ grid-column: 1; \}/);
 });
 
-test("Van Gogh starts with underline, leader and column divider only", () => {
+test("Van Gogh starts with the category underline and treatment rules only", () => {
   const preset = getStarterPreset("cafe_van_gogh_a");
   const design = getStarterPageSettings(preset).design as { decorations?: Record<string, { visible?: boolean }> };
   assert.deepEqual(
     Object.fromEntries(Object.entries(design.decorations ?? {}).map(([key, line]) => [key, line.visible])),
-    { categoryUnderline: true, priceLeader: true, columnDivider: true, itemDivider: false },
+    { categoryUnderline: true, itemDivider: true, priceLeader: false, columnDivider: false },
   );
 });
