@@ -106,7 +106,12 @@ export function KitchenAssignmentRules({ menuSiteId, withSettings, onSaved, load
                 <button type="button" className="am-kt-rules-fold" aria-expanded={expanded} aria-label={`${category.name} 메뉴 펼치기`} onClick={() => toggle(category.id)}><ChevronDown aria-hidden="true" /></button>
                 <span className="am-kt-rules-name"><b>{category.name}</b><small>{category.items.length}개 메뉴</small></span>
                 <WhoSelect label={`${category.name} 담당`} people={people} value={draft.categories[category.id] ?? null} disabled={locked}
-                  onChange={userId => setDraft({ ...draft, categories: { ...draft.categories, [category.id]: userId } })} />
+                  onChange={userId => setDraft({
+                    ...draft,
+                    categories: { ...draft.categories, [category.id]: userId },
+                    // 카테고리 담당을 바꾸면 그 안의 메뉴는 모두 새 담당을 따라간다 (2026-12-16, user request).
+                    items: { ...draft.items, ...Object.fromEntries(category.items.map(item => [item.id, null])) },
+                  })} />
               </div>
               {expanded ? <ul className="am-kt-rules-items" role="list">
                 {category.items.map(item => {
