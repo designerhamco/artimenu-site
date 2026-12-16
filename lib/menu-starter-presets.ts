@@ -13,6 +13,7 @@ import type { Database, Json, MenuSectionKey } from "@/lib/supabase/types";
 import type { SocialLinkType } from "@/lib/social-links";
 import { CAFE_DESIGN_A_STITCH_SAMPLE } from "@/lib/template-demo-data/cafe-design-a";
 import { ONUE_STARTER } from "@/lib/template-demo-data/onue";
+import type { MenuDecorations } from "@/lib/menu-decorations";
 import { buildDisplayMenuAPreviewData } from "@/lib/template-demo-data/display-menu-a";
 import {
   SINGLE_PAGE_STARTER_TRANSLATION_LOCALES,
@@ -252,6 +253,8 @@ export type StarterPreset = {
   widgets?: StarterWidget[];
   mixed_content_order?: StarterMixedContentBlock[];
   sample_items_visible?: boolean;
+  /** Template starter's own decoration choices (page_settings.design.decorations). */
+  decorations?: MenuDecorations;
   chefs: StarterChef[];
   events: StarterEvent[];
   socialLinks: StarterSocialLink[];
@@ -649,7 +652,7 @@ const loopBagelStarterPreset: StarterPreset = {
     settings: {
       typography: {
         korean_font_key: "pretendard",
-        english_font_key: "mogra",
+        english_font_key: "bagel-fat-one",
         font_size_scale_key: "m",
       },
       footer_notice_1: "Wi-Fi · LOOP_BAGEL",
@@ -1401,6 +1404,13 @@ cafeVanGoghStarterPreset.site = {
       font_size_scale_key: "m",
     },
   },
+};
+// Van Gogh starts with the category underline, name–price leader and column divider only.
+cafeVanGoghStarterPreset.decorations = {
+  categoryUnderline: { visible: true },
+  priceLeader: { visible: true },
+  columnDivider: { visible: true },
+  itemDivider: { visible: false },
 };
 cafeVanGoghStarterPreset.menu_cover_enabled = false;
 cafeVanGoghStarterPreset.menu_cover_visible_pc = false;
@@ -2225,7 +2235,7 @@ const basicPriceExamples: [StarterPreset, string, readonly string[], string][] =
   [cafeVanGoghStarterPreset, "coffee", ["HOT", "ICE"], "signature"],
   [cafeRoundFocusStarterPreset, "zero-proof", ["REGULAR", "LARGE"], "signature-cocktails"],
   [loopBagelStarterPreset, "cream-cheese", ["40g", "80g"], "coffee-drinks"],
-  [ONUE_STARTER, "signature", ["Small", "Regular"], "drinks"],
+  [ONUE_STARTER, "wine", ["Glass", "Bottle"], "drinks"],
 ];
 for (const [preset, optionCategoryKey, optionLabels, noteCategoryKey] of basicPriceExamples) {
   for (const page of preset.pages) {
@@ -2242,7 +2252,6 @@ for (const [preset, optionCategoryKey, optionLabels, noteCategoryKey] of basicPr
         if (menuItem.price_note) continue;
         menuItem.price_note = category.key === "coffee-drinks" ? "HOT / ICE"
           : preset === ONUE_STARTER && menuItem.key === "americano" ? "HOT / ICE"
-          : preset === ONUE_STARTER && menuItem.key === "wine" ? "GLASS"
           : firstNote || "ICE ONLY";
       }
     }
@@ -2908,19 +2917,9 @@ function getRendererStarterPreset(templateKey?: string | null, restaurantCategor
   const normalizedTemplateKey = templateKey?.trim().toLowerCase() ?? "";
   const templatePreset = normalizedTemplateKey ? templateStarterPresets[normalizedTemplateKey === "cafe_real_matcha_paged_test" ? "cafe_design_a" : normalizedTemplateKey] : null;
   if (templatePreset) {
-    // Loop starts bilingual. MELLOW retains its registered translations for the
-    // preview toggle, while secondary names are absent from its initial rows.
-    if (normalizedTemplateKey === "fast_food_loop_bagel_a") {
-      const englishItems = getSinglePageStarterTranslations(normalizedTemplateKey)?.en.items;
-      return { ...templatePreset, pages: templatePreset.pages.map(page => ({ ...page,
-        categories: page.categories.map(category => ({ ...category,
-          items: category.items.map(menuItem => ({ ...menuItem,
-            set_name: menuItem.set_name || (menuItem.key ? englishItems?.[menuItem.key]?.name.toUpperCase() : undefined),
-          })),
-        })),
-      })) };
-    }
-    return normalizedTemplateKey === "cafe_mocha_forest_a" ? cloneStarterPresetForTemplate(templatePreset, normalizedTemplateKey) : templatePreset;
+    // Secondary names stay off at first; the preview toggle fills them from registered translations.
+    // Callers may edit the result, so never hand out the shared starter source.
+    return normalizedTemplateKey === "cafe_mocha_forest_a" ? cloneStarterPresetForTemplate(templatePreset, normalizedTemplateKey) : structuredClone(templatePreset);
   }
 
   if (isTemplateCategoryKey(templateCategory ?? "")) {
@@ -2973,7 +2972,7 @@ export function getStarterPageSettings(preset: StarterPreset, serviceType: Start
   const starterPageSettings = useLeanPreset ? MENU_SCREEN_STARTER_PAGE_SETTINGS : STARTER_PAGE_SETTINGS;
   return {
     ...starterPageSettings,
-    design: { ...starterPageSettings.design, ...(preset.design_id === "basic-upper-left" ? { backgroundColor: CORNER_PANEL_BACKGROUND, auxiliaryBackgroundColor: "#FFFFFF", representativeAlignment: "center" as const } : {}), pcTabletLayoutMode: getDefaultPcTabletLayoutMode(preset.template_key), appearance: getTemplateMenuAppearance(preset.template_key, preset.design_id) },
+    design: { ...starterPageSettings.design, ...(preset.design_id === "basic-upper-left" ? { backgroundColor: CORNER_PANEL_BACKGROUND, auxiliaryBackgroundColor: "#FFFFFF", representativeAlignment: "center" as const } : {}), pcTabletLayoutMode: getDefaultPcTabletLayoutMode(preset.template_key), appearance: getTemplateMenuAppearance(preset.template_key, preset.design_id), ...(preset.decorations && !preset.design_id ? { decorations: structuredClone(preset.decorations) } : {}) },
     multi_page_cover_background_opacity: preset.design_id ? 90 : 75,
     menu_cover_enabled: preset.menu_cover_enabled ?? starterPageSettings.menu_cover_enabled,
     menu_cover_visible_pc: preset.menu_cover_visible_pc ?? starterPageSettings.menu_cover_visible_pc,

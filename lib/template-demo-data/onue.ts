@@ -54,7 +54,6 @@ export const ONUE_STARTER: StarterPreset = {
         {
           "target_item_key": "cheese",
           "target_item_name": "아티장 치즈 플레이트",
-          "target_price_column_key": "regular",
           "sale_price": 18000
         }
       ]
@@ -95,17 +94,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 24000,
               "description": "노릇하게 구운 관자와 허브 퓌레",
               "image_url": "/menu-templates/dining_aube_table_a/aube-table-cover.png",
-              "badge_label": "SIGNATURE",
-              "price_column_values": [
-                {
-                  "key": "small",
-                  "price": 20000
-                },
-                {
-                  "key": "regular",
-                  "price": 24000
-                }
-              ]
+              "badge_label": "SIGNATURE"
             },
             {
               "key": "cheese",
@@ -113,17 +102,7 @@ export const ONUE_STARTER: StarterPreset = {
               "set_name": "ARTISAN CHEESE",
               "price": 22000,
               "description": "숙성 치즈와 제철 과일, 크래커",
-              "image_url": "/menu-templates/cafe_round_focus_a/cheese-platter.jpg",
-              "price_column_values": [
-                {
-                  "key": "small",
-                  "price": 18000
-                },
-                {
-                  "key": "regular",
-                  "price": 22000
-                }
-              ]
+              "image_url": "/menu-templates/cafe_round_focus_a/cheese-platter.jpg"
             },
             {
               "key": "chicken",
@@ -131,17 +110,7 @@ export const ONUE_STARTER: StarterPreset = {
               "set_name": "SPICY CHICKEN WINGS",
               "price": 21000,
               "description": "매콤한 글레이즈와 바삭한 치킨 윙",
-              "image_url": "/menu-templates/cafe_round_focus_a/spicy-chicken-wings.jpg",
-              "price_column_values": [
-                {
-                  "key": "small",
-                  "price": 17000
-                },
-                {
-                  "key": "regular",
-                  "price": 21000
-                }
-              ]
+              "image_url": "/menu-templates/cafe_round_focus_a/spicy-chicken-wings.jpg"
             },
             {
               "key": "mushroom-crostini",
@@ -149,27 +118,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 18000,
               "description": "구운 버섯과 리코타를 올린 바삭한 바게트",
               "set_name": "MUSHROOM CROSTINI",
-              "price_column_values": [
-                {
-                  "key": "small",
-                  "price": 14000
-                },
-                {
-                  "key": "regular",
-                  "price": 18000
-                }
-              ],
               "image_url": "/placeholders/starter/default-menu-item.svg"
-            }
-          ],
-          "price_columns": [
-            {
-              "key": "small",
-              "label": "Small"
-            },
-            {
-              "key": "regular",
-              "label": "Regular"
             }
           ]
         },
@@ -224,20 +173,6 @@ export const ONUE_STARTER: StarterPreset = {
               "name": "슬로우 라구 파스타",
               "price": 23000,
               "description": "오래 끓인 소고기 라구와 파르미자노",
-              "price_column_values": [
-                {
-                  "key": "regular",
-                  "price": 23000
-                },
-                {
-                  "key": "large",
-                  "price": 28000
-                },
-                {
-                  "key": "share",
-                  "price": 33000
-                }
-              ],
               "set_name": "SLOW-COOKED RAGU PASTA",
               "image_url": "/placeholders/starter/default-menu-item.svg"
             },
@@ -246,20 +181,6 @@ export const ONUE_STARTER: StarterPreset = {
               "name": "레몬 새우 링귀니",
               "price": 25000,
               "description": "새우와 레몬 버터 소스, 이탈리안 파슬리",
-              "price_column_values": [
-                {
-                  "key": "regular",
-                  "price": 25000
-                },
-                {
-                  "key": "large",
-                  "price": 30000
-                },
-                {
-                  "key": "share",
-                  "price": 35000
-                }
-              ],
               "set_name": "LEMON PRAWN LINGUINE",
               "image_url": "/placeholders/starter/default-menu-item.svg"
             },
@@ -268,20 +189,6 @@ export const ONUE_STARTER: StarterPreset = {
               "name": "포르치니 리소토",
               "price": 24000,
               "description": "깊은 버섯 향과 크리미한 쌀의 조화",
-              "price_column_values": [
-                {
-                  "key": "regular",
-                  "price": 24000
-                },
-                {
-                  "key": "large",
-                  "price": 29000
-                },
-                {
-                  "key": "share",
-                  "price": 34000
-                }
-              ],
               "set_name": "PORCINI RISOTTO",
               "image_url": "/placeholders/starter/default-menu-item.svg"
             },
@@ -290,36 +197,8 @@ export const ONUE_STARTER: StarterPreset = {
               "name": "채끝 스테이크",
               "price": 42000,
               "description": "그릴 채끝과 구운 채소, 레드와인 소스",
-              "price_column_values": [
-                {
-                  "key": "regular",
-                  "price": 42000
-                },
-                {
-                  "key": "large",
-                  "price": 47000
-                },
-                {
-                  "key": "share",
-                  "price": 52000
-                }
-              ],
               "set_name": "STRIPLOIN STEAK",
               "image_url": "/placeholders/starter/default-menu-item.svg"
-            }
-          ],
-          "price_columns": [
-            {
-              "key": "regular",
-              "label": "Regular"
-            },
-            {
-              "key": "large",
-              "label": "Large"
-            },
-            {
-              "key": "share",
-              "label": "Share"
             }
           ]
         },
@@ -341,6 +220,22 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 6000,
               "description": "따뜻한 사워도우와 휘핑 버터",
               "set_name": "SOURDOUGH & BUTTER",
+              "image_url": "/placeholders/starter/default-menu-item.svg"
+            },
+            {
+              "key": "grilled-vegetables",
+              "name": "제철 채소 구이",
+              "price": 8000,
+              "description": "올리브 오일에 구운 제철 채소와 허브 소금",
+              "set_name": "GRILLED SEASONAL VEGETABLES",
+              "image_url": "/placeholders/starter/default-menu-item.svg"
+            },
+            {
+              "key": "garlic-mushrooms",
+              "name": "마늘 버섯 볶음",
+              "price": 7000,
+              "description": "마늘 버터에 볶은 양송이와 표고버섯",
+              "set_name": "GARLIC BUTTER MUSHROOMS",
               "image_url": "/placeholders/starter/default-menu-item.svg"
             }
           ]
@@ -389,11 +284,11 @@ export const ONUE_STARTER: StarterPreset = {
               "price_note": "ICE ONLY"
             },
             {
-              "key": "wine",
-              "name": "하우스 와인",
-              "price": 10000,
-              "description": "레드 또는 화이트 · 잔",
-              "set_name": "HOUSE WINE",
+              "key": "sparkling-water",
+              "name": "스파클링 워터",
+              "price": 4000,
+              "description": "레몬 슬라이스를 곁들인 산뜻한 탄산수",
+              "set_name": "SPARKLING WATER",
               "image_url": "/placeholders/starter/default-menu-item.svg"
             },
             {
@@ -404,6 +299,64 @@ export const ONUE_STARTER: StarterPreset = {
               "set_name": "LEMON MINT SODA",
               "image_url": "/placeholders/starter/default-menu-item.svg",
               "price_note": "ICE ONLY"
+            }
+          ]
+        },
+        {
+          "key": "wine",
+          "name": "WINE",
+          "price_columns": [
+            { "key": "glass", "label": "Glass" },
+            { "key": "bottle", "label": "Bottle" }
+          ],
+          "items": [
+            {
+              "key": "house-red",
+              "name": "하우스 레드",
+              "price": 11000,
+              "description": "잘 익은 붉은 과실 향과 부드러운 탄닌",
+              "set_name": "HOUSE RED",
+              "image_url": "/placeholders/starter/default-menu-item.svg",
+              "price_column_values": [
+                { "key": "glass", "price": 11000 },
+                { "key": "bottle", "price": 52000 }
+              ]
+            },
+            {
+              "key": "house-white",
+              "name": "하우스 화이트",
+              "price": 11000,
+              "description": "산뜻한 산미와 은은한 꽃 향",
+              "set_name": "HOUSE WHITE",
+              "image_url": "/placeholders/starter/default-menu-item.svg",
+              "price_column_values": [
+                { "key": "glass", "price": 11000 },
+                { "key": "bottle", "price": 52000 }
+              ]
+            },
+            {
+              "key": "rose",
+              "name": "로제 와인",
+              "price": 12000,
+              "description": "산딸기 향과 가볍게 떨어지는 드라이한 끝맛",
+              "set_name": "ROSÉ WINE",
+              "image_url": "/placeholders/starter/default-menu-item.svg",
+              "price_column_values": [
+                { "key": "glass", "price": 12000 },
+                { "key": "bottle", "price": 56000 }
+              ]
+            },
+            {
+              "key": "sparkling",
+              "name": "스파클링 와인",
+              "price": 13000,
+              "description": "섬세한 기포와 깔끔한 마무리",
+              "set_name": "SPARKLING WINE",
+              "image_url": "/placeholders/starter/default-menu-item.svg",
+              "price_column_values": [
+                { "key": "glass", "price": 13000 },
+                { "key": "bottle", "price": 62000 }
+              ]
             }
           ]
         }

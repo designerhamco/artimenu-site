@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
+import { getStarterPageSettings, getStarterPreset } from "./menu-starter-presets";
 import { MENU_DECORATION_LINES, nativeMenuDecorationVisible, normalizeMenuDecorations, readMenuDecorations, menuDecorationScopeProps, supportsMenuDecorations, supportsMenuDecorationLine } from "./menu-decorations";
 import { applyPreviewDesign, readPreviewDesign, serializePreviewDesign } from "./menu-preview-design";
 import { applyBasicEditorPreviewDesign } from "./basic-editor-preview-design";
@@ -142,4 +144,18 @@ test("Dining shares the decoration data: 옆 선 and 연결선 are native, 옆 �
   assert.equal(props.attributes["data-decoration-underline"], "on");
   assert.equal(props.attributes["data-decoration-leader-stroke"], undefined, "a colour alone keeps the native dotted leader");
   assert.deepEqual(props.style, { "--decoration-underline-width": "2px", "--decoration-underline-color": "#123456", "--decoration-leader-color": "#ABCDEF" });
+});
+
+test("a leader beside a chip moved below never runs through the menu name", () => {
+  const css = readFileSync(new URL("../components/menu-templates/shared/MenuAppearanceScope.module.css", import.meta.url), "utf8");
+  assert.match(css, /\[data-menu-leader-eligible\] \.cafe-a-menu-title-row\[data-cafe-a-chip-placement="below"\] > \[data-cafe-a-menu-name\]\) \{ grid-column: 1; \}/);
+});
+
+test("Van Gogh starts with underline, leader and column divider only", () => {
+  const preset = getStarterPreset("cafe_van_gogh_a");
+  const design = getStarterPageSettings(preset).design as { decorations?: Record<string, { visible?: boolean }> };
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(design.decorations ?? {}).map(([key, line]) => [key, line.visible])),
+    { categoryUnderline: true, priceLeader: true, columnDivider: true, itemDivider: false },
+  );
 });

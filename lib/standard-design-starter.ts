@@ -8,6 +8,8 @@ import { diningSampleNames, getStandardDesignCopy, neutralizeDiningSampleText } 
 import { translateMenuText } from "./menu-ui-copy";
 import { getSinglePageStarterTranslations } from "./template-demo-data/single-page-starter-translations";
 
+const BASIC_STANDARD_SLIDE_ITEMS = ["grilled-chicken", "mushroom-risotto", "cheesecake"] as const;
+
 /** Initial sample generation only. Design switching must preserve customer content. */
 export function buildStandardDesignStarter(source: StarterPreset, designId?: string | null, targetTemplateKey = source.template_key): StarterPreset {
   if (!designId) return source;
@@ -70,7 +72,12 @@ export function buildStandardDesignStarter(source: StarterPreset, designId?: str
       page.direct_items = page.direct_items?.map(item => neutralItem(item, false));
     }
   }
-  preset.featured_slides = preset.featured_slides?.map(slide => ({...slide, image_url: copy.coverImage, image_path: null, featured_item_name: undefined, ...(basic && slide.featured_item_key ? { featured_item_key: "grilled-chicken" } : {})}));
+  preset.featured_slides = preset.featured_slides?.map((slide, index) => {
+    const base = {...slide, image_url: copy.coverImage, image_path: null, featured_item_name: undefined};
+    if (!basic) return base;
+    // Every slide shows a different product: main, a second main, then a dessert.
+    return {...base, featured_item_key: BASIC_STANDARD_SLIDE_ITEMS[index % BASIC_STANDARD_SLIDE_ITEMS.length]};
+  });
   preset.featured_item_name = undefined;
   if (basic) {
     preset.widgets = [{ key: "default-full-widget", page_key: preset.pages[0]?.key, type: "image_text", title: "매장 이용 안내", description: "모든 음료는 포장할 수 있습니다.", image_url: "/placeholders/starter/default-menu-item.svg", visible: false, sort_order: 100, settings: {aspectRatio: "3:1", objectFit: "cover", objectPosition: "center", textAlign: "left", placement: "flow"} }];

@@ -34,7 +34,7 @@ for (const [templateKey, expectedCategoryCounts] of Object.entries(SINGLE_PAGE_D
     assert.equal(new Set(itemKeys).size, itemKeys.length);
     if (templateKey === "fast_food_loop_bagel_a") {
       const items = categories.flatMap((category) => category.items);
-      assert.equal(items.every((item) => Boolean(item.set_name?.trim())), true);
+      assert.equal(items.every((item) => !item.set_name), true, "secondary names start hidden");
       const descriptionlessItems = new Set([
         "plain-cream-cheese",
         "scallion-cream-cheese",
@@ -122,7 +122,7 @@ test("starter-specific image and promotion presentation stays intentional", () =
   assert.equal(loopBagel.site.restaurant_category, "패스트푸드");
   assert.equal(loopBagel.site.restaurant_type, "fast_food");
   assert.equal(loopBagelItems.length, 18);
-  assert.equal(loopBagelItems.every((item) => Boolean(item.set_name?.trim())), true);
+  assert.equal(loopBagelItems.every((item) => !item.set_name), true);
   assert.equal(loopBagelItems.every((item) => !item.price_options?.length), true);
   const loopBagelDrinks = loopBagel.pages[0]?.categories.find((category) => category.key === "coffee-drinks");
   assert.equal(
@@ -214,7 +214,7 @@ test("starter-specific image and promotion presentation stays intentional", () =
   );
   assert.equal(
     mergeTypographySettings("fast_food_loop_bagel_a", loopBagel.site.settings?.typography).english_font_key,
-    "mogra",
+    "bagel-fat-one",
   );
   assert.equal(
     mergeTypographySettings("fast_food_loop_bagel_a", loopBagel.site.settings?.typography).korean_font_key,
@@ -379,25 +379,26 @@ test("feature starters include full widgets without changing Mocha's character w
   assert.ok(getStarterPreset("cafe_mocha_forest_a").widgets?.every(widget => widget.type === "image"));
 });
 
-test("ONUE starters demonstrate complete product copy, multiple price rails and both wine-colored sale modes", () => {
+test("ONUE starters demonstrate complete product copy, a wine price rail and both wine-colored sale modes", () => {
   const preset = getStarterPreset("restaurant_onue_a");
   const categories = preset.pages.flatMap(page => page.categories);
   const items = categories.flatMap(category => category.items);
   assert.ok(items.every(item => item.image_url && item.set_name && item.description));
-  assert.ok(categories.filter(category => category.price_columns?.length).length >= 2);
+  // Columns only where they read naturally: wine by the glass or bottle.
+  assert.deepEqual(categories.filter(category => category.price_columns?.length).map(category => category.price_columns?.map(column => column.label)), [["Glass", "Bottle"]]);
   assert.ok(items.some(item => item.price_note));
   assert.deepEqual(new Set(preset.time_sales?.map(sale => sale.time_display_mode)), new Set(["countdown", "message"]));
   assert.ok(preset.time_sales?.every(sale => sale.badge_background_color === "#713F36"));
 });
 
 
-test("Loop starts bilingual and MELLOW retains registered translations without secondary rows", () => {
+test("Loop and MELLOW retain registered translations without secondary rows", () => {
   for (const templateKey of ["cafe_mocha_forest_a", "fast_food_loop_bagel_a"]) {
     const english = getSinglePageStarterTranslations(templateKey)!.en.items;
     const first = getStarterPreset(templateKey);
     for (const menuItem of first.pages.flatMap(page => page.categories.flatMap(category => category.items))) {
       assert.ok(english[menuItem.key!].name);
-      assert.equal(menuItem.set_name, templateKey === "fast_food_loop_bagel_a" ? english[menuItem.key!].name.toUpperCase() : undefined);
+      assert.equal(menuItem.set_name, undefined);
     }
     first.pages[0].categories[0].items[0].set_name = "CUSTOMER EDIT";
     assert.notEqual(getStarterPreset(templateKey).pages[0].categories[0].items[0].set_name, "CUSTOMER EDIT", "reads do not mutate the starter source");
