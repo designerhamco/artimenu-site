@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">아티메뉴</string>
     <string name="printer_settings">프린터 설정</string>
+    <string name="card_terminal_settings">카드 결제 연결</string>
 </resources>

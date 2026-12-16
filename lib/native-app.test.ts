@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseNativePrinterInfo } from "@/lib/native-app";
+import { parseNativeCardTerminalInfo, parseNativePrinterInfo, readNativeCardAnswer } from "@/lib/native-app";
 import { buildReceiptDocument } from "@/lib/receipt-document";
 
 test("parseNativePrinterInfo accepts only a configured printer with a known connection", () => {
@@ -37,4 +37,18 @@ test("bill document has the line price and the total", () => {
   const doc = buildReceiptDocument(order, "가게");
   assert.equal(doc.paper, "80");
   assert.ok(doc.blocks.some(block => block.type === "pair" && block.left === "합계" && block.right === "9,000원"));
+});
+
+test("card terminal info needs a provider and a name", () => {
+  assert.deepEqual(parseNativeCardTerminalInfo('{"configured":true,"provider":"kis","name":"KIS 결제 앱","testMode":true}'), { provider: "kis", name: "KIS 결제 앱", testMode: true });
+  assert.equal(parseNativeCardTerminalInfo('{"configured":false}'), null);
+  assert.equal(parseNativeCardTerminalInfo("oops"), null);
+});
+
+test("a card answer counts only with ok, an approval number and the asked amount", () => {
+  assert.deepEqual(readNativeCardAnswer({ ok: true, approvalNo: "12345678", amount: 15000, cardName: "시험카드" }, 15000),
+    { approval: { approvalNo: "12345678", approvalDate: "", cardName: "시험카드", amount: 15000, installment: "" } });
+  assert.deepEqual(readNativeCardAnswer({ ok: false, message: "한도 초과" }, 15000), { error: "한도 초과" });
+  assert.ok("error" in readNativeCardAnswer({ ok: true, approvalNo: " " }, 15000));
+  assert.ok("error" in readNativeCardAnswer({ ok: true, approvalNo: "1", amount: 9000 }, 15000));
 });

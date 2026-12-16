@@ -29,10 +29,13 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var bridge: NativeBridge
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    /** The card payment waiting for the payment app's answer (one at a time). */
+    private var cardJob: String? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        cardJob = savedInstanceState?.getString(CARD_JOB)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
 
@@ -131,6 +134,26 @@ class MainActivity : Activity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         webView.saveState(outState)
+        cardJob?.let { outState.putString(CARD_JOB, it) }
+    }
+
+    /** Opens the chosen payment app (앱투앱) for [amount] won; the answer goes back to the page through the bridge. */
+    fun startCardPayment(jobId: String, amount: Long) {
+        val config = CardTerminalConfig.load(this)
+        if (config == null) { bridge.answerCard(jobId, CardResult(false, "not-configured", "앱에서 카드 결제 연결을 먼저 해 주세요.")); return }
+        if (cardJob != null) { bridge.answerCard(jobId, CardResult(false, "busy", "이미 결제 중이에요. 결제 앱 화면을 확인해 주세요.")); return }
+        val intent = try {
+            CardRequest.intent(config.provider, CardRequest.approvalQuery(amount, config))
+        } catch (error: Exception) {
+            bridge.answerCard(jobId, CardResult(false, "invalid", "결제 요청을 만들지 못했어요.")); return
+        }
+        try {
+            cardJob = jobId
+            startActivityForResult(intent, CARD_REQUEST)
+        } catch (error: ActivityNotFoundException) {
+            cardJob = null
+            bridge.answerCard(jobId, CardResult(false, "not-installed", "${config.provider.name}이 이 기기에 없어요. 결제 앱을 먼저 설치해 주세요."))
+        }
     }
 
     @Deprecated("Activity result for the file picker")
@@ -138,6 +161,15 @@ class MainActivity : Activity() {
         if (requestCode == FILE_REQUEST) {
             fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
             fileCallback = null
+            return
+        }
+        if (requestCode == CARD_REQUEST) {
+            val job = cardJob ?: return
+            cardJob = null
+            val result = CardResult.fromIntent(data)
+                ?: if (resultCode == RESULT_CANCELED) CardResult.CANCELLED
+                else CardResult(false, "unknown", "결제 앱의 답을 읽지 못했어요. 결제 앱에서 승인됐는지 꼭 확인해 주세요.")
+            bridge.answerCard(job, result)
             return
         }
         super.onActivityResult(requestCode, resultCode, data)
@@ -155,6 +187,8 @@ class MainActivity : Activity() {
 
     companion object {
         private const val FILE_REQUEST = 1
+        private const val CARD_REQUEST = 3000
+        private const val CARD_JOB = "cardJob"
 
         /** Android 15 draws apps under the status and navigation bars: keep [root] clear of them and the keyboard. */
         fun keepClearOfSystemBars(root: View) {

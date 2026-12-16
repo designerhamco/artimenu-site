@@ -14,3 +14,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "ArtiMenu"
 include(":app")
+// Test-only stand-in for a VAN payment app (never shipped).
+include(":fakevan")

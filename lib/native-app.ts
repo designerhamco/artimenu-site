@@ -16,6 +16,10 @@ type NativeBridge = {
   printerInfo(): string;
   print(jobId: string, documents: string): void;
   openPrinterSettings(): void;
+  /** Since app 0.2.0 (card payment through a VAN payment app on the same device, 앱투앱). */
+  cardTerminalInfo?(): string;
+  payByCard?(jobId: string, request: string): void;
+  openCardTerminalSettings?(): void;
 };
 
 export type NativePrinterConnection = "usb" | "bluetooth" | "network";
@@ -82,6 +86,92 @@ export function printWithNativeApp(documents: ReceiptDocument[]): Promise<void> 
       native.print(jobId, JSON.stringify(documents));
     } catch {
       finish(new Error("아티메뉴 앱에 인쇄를 넘기지 못했어요."));
+    }
+  });
+}
+
+/** The app answers each card payment with this event: CardResult.toJson in android/…/CardTerminal.kt. */
+export const NATIVE_CARD_RESULT_EVENT = "artimenu-native-card";
+/** The customer may take a while at the terminal (card, PIN, signature): wait up to five minutes. */
+const NATIVE_CARD_TIMEOUT_MS = 5 * 60_000;
+
+export type NativeCardTerminalInfo = { provider: string; name: string; testMode: boolean };
+export type NativeCardApproval = { approvalNo: string; approvalDate: string; cardName: string; amount: number; installment: string };
+
+/** The app's answer to cardTerminalInfo(): `{ "configured": true, "provider": "kis", "name": "...", "testMode": true }`. */
+export function parseNativeCardTerminalInfo(raw: unknown): NativeCardTerminalInfo | null {
+  if (typeof raw !== "string") return null;
+  try {
+    const value = JSON.parse(raw) as { configured?: unknown; provider?: unknown; name?: unknown; testMode?: unknown };
+    if (value.configured !== true || typeof value.provider !== "string" || !value.provider || typeof value.name !== "string" || !value.name) return null;
+    return { provider: value.provider, name: value.name, testMode: value.testMode === true };
+  } catch {
+    return null;
+  }
+}
+
+/** The payment app connected in the ArtiMenu app, or null outside the app, in an older app or before one is connected. */
+export function nativeCardTerminal(): NativeCardTerminalInfo | null {
+  const native = bridge();
+  if (!native || typeof native.cardTerminalInfo !== "function" || typeof native.payByCard !== "function") return null;
+  try {
+    return parseNativeCardTerminalInfo(native.cardTerminalInfo());
+  } catch {
+    return null;
+  }
+}
+
+export function canOpenNativeCardTerminalSettings(): boolean {
+  return typeof bridge()?.openCardTerminalSettings === "function";
+}
+
+export function openNativeCardTerminalSettings(): void {
+  bridge()?.openCardTerminalSettings?.();
+}
+
+type NativeCardAnswer = Partial<NativeCardApproval> & { jobId?: string; ok?: boolean; code?: string; message?: string };
+
+/** Reads the app's answer; an approval needs ok, an approval number and (when the app reports it) the asked amount. */
+export function readNativeCardAnswer(detail: NativeCardAnswer, amount: number): { approval: NativeCardApproval } | { error: string } {
+  if (!detail.ok) return { error: detail.message || "카드 결제가 승인되지 않았어요." };
+  const approvalNo = typeof detail.approvalNo === "string" ? detail.approvalNo.trim() : "";
+  if (!approvalNo) return { error: "승인 번호를 받지 못했어요. 결제 앱에서 승인됐는지 확인해 주세요." };
+  const paid = typeof detail.amount === "number" ? detail.amount : 0;
+  if (paid > 0 && paid !== amount) return { error: `결제 앱이 ${paid.toLocaleString("ko-KR")}원으로 승인했어요. 금액을 확인해 주세요.` };
+  return {
+    approval: {
+      approvalNo,
+      approvalDate: typeof detail.approvalDate === "string" ? detail.approvalDate : "",
+      cardName: typeof detail.cardName === "string" ? detail.cardName : "",
+      amount: paid || amount,
+      installment: typeof detail.installment === "string" ? detail.installment : "",
+    },
+  };
+}
+
+/** Opens the connected payment app for [amount] won and resolves with the approval, or rejects with the reason. */
+export function payWithNativeCardTerminal(amount: number): Promise<NativeCardApproval> {
+  const native = bridge();
+  if (!native || typeof native.payByCard !== "function") return Promise.reject(new Error("아티메뉴 앱에서만 카드 단말기로 결제할 수 있어요."));
+  if (!Number.isInteger(amount) || amount <= 0) return Promise.reject(new Error("결제할 금액이 없어요."));
+  const jobId = `card-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  return new Promise((resolve, reject) => {
+    const finish = (result: { approval: NativeCardApproval } | { error: string }) => {
+      window.removeEventListener(NATIVE_CARD_RESULT_EVENT, onResult);
+      window.clearTimeout(timer);
+      if ("approval" in result) resolve(result.approval); else reject(new Error(result.error));
+    };
+    const onResult = (event: Event) => {
+      const detail = (event as CustomEvent<NativeCardAnswer>).detail;
+      if (!detail || detail.jobId !== jobId) return;
+      finish(readNativeCardAnswer(detail, amount));
+    };
+    const timer = window.setTimeout(() => finish({ error: "결제 앱이 응답하지 않아요. 결제 앱에서 승인됐는지 확인해 주세요." }), NATIVE_CARD_TIMEOUT_MS);
+    window.addEventListener(NATIVE_CARD_RESULT_EVENT, onResult);
+    try {
+      native.payByCard!(jobId, JSON.stringify({ amount }));
+    } catch {
+      finish({ error: "아티메뉴 앱에 결제를 넘기지 못했어요." });
     }
   });
 }
