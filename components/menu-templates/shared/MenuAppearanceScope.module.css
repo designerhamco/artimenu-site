@@ -99,13 +99,16 @@
 .scope[data-text-color-information] :global(.cafe-a-typography[data-template-key] :where([data-cafe-a-footer-info] .cafe-a-description-text, .cafe-a-topline-notice-text, .cafe-a-round-focus-notice, .cafe-a-mobile-notice-list .cafe-a-description-text, [data-paged-notices], [data-native-notices]):not(:where([data-paged-brand] *, [data-basic-top-row] *, [data-native-brand] *, [data-native-header] *, [data-menu-mobile-representative] *, .cafe-a-mobile-upper-box *, .cafe-a-round-focus-mobile-brand-section *, .cafe-a-panel-mobile-intro *))) { color: var(--menu-text-information) !important; }
 /* A notice follows its rendered surface, rather than its notice number. */
 .scope[data-text-color-representative] :global(.cafe-a-typography[data-template-key] :is([data-paged-brand], [data-basic-top-row], [data-native-brand], [data-native-header], [data-menu-mobile-representative], .cafe-a-mobile-upper-box, .cafe-a-round-focus-mobile-brand-section, .cafe-a-panel-mobile-intro) :is([data-paged-notices], [data-native-notices], [data-cafe-a-footer-info] .cafe-a-description-text, .cafe-a-topline-notice-text, .cafe-a-round-focus-notice, .cafe-a-mobile-notice-list .cafe-a-description-text)) { color: var(--menu-text-representative) !important; }
-.scope[data-menu-appearance-basic="true"] :global(.cafe-a-typography[data-template-key] .cafe-a-time-sale-regular-price) { color: var(--menu-regular-price-color, color-mix(in srgb, var(--menu-text-product, currentColor) 60%, transparent)) !important; text-decoration-color: currentColor; }
+/* Basic 가격 group (2026-12-16): prices, price notes and sale prices leave 메뉴명 ink only when a price ink is chosen. */
+.scope[data-text-color-price] :global(.cafe-a-typography[data-template-key] :is(.cafe-a-menu-price, .cafe-a-featured-price, .cafe-a-price-note, .cafe-a-price-label:not([data-cafe-a-price-label-kind="option"]), .cafe-a-time-sale-price):not([data-cafe-a-sold-out="true"] *)) { color: var(--menu-text-price) !important; }
+.scope[data-menu-appearance-basic="true"] :global(.cafe-a-typography[data-template-key] .cafe-a-time-sale-regular-price) { color: var(--menu-regular-price-color, color-mix(in srgb, var(--menu-text-price, var(--menu-text-product, currentColor)) 60%, transparent)) !important; text-decoration-color: currentColor; }
 
 /* Featured copy always sits on the existing dark photo/placeholder fade.
    Its local white palette wins over ordinary product/description edits; chips
    and the existing sold-out attenuation remain independent. */
 .scope[data-menu-appearance-basic="true"] :global(.cafe-a-cover-hero .cafe-a-featured-copy) {
   --menu-text-product: #fff;
+  --menu-text-price: #fff;
   --menu-text-supporting: rgb(255 255 255 / 82%);
   --menu-role-item-name-color: #fff;
   --menu-role-price-color: #fff;
