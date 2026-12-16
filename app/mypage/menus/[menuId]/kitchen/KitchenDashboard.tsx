@@ -2,7 +2,7 @@
 
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { useRouter } from "next/navigation";
-import { Fragment, useEffect, useId, useMemo, useState, useTransition, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { List, PrinterFill, LayoutGrid } from "@/app/components/ui/site-icon";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
@@ -18,11 +18,15 @@ import {
   KITCHEN_STAGE_ACTIONS, KITCHEN_STAGE_LABELS, KITCHEN_STAGES,
   type KitchenMutation, type KitchenOrder, type KitchenStage, type KitchenStageAction,
 } from "@/lib/kitchen-order";
-import { cancelKitchenOrderAction, mutateKitchenOrderAction } from "./actions";
+import { cancelKitchenOrderAction, checkKitchenSplitAction, type loadKitchenAssignmentSetupAction, mutateKitchenOrderAction, setKitchenLineAssigneeAction, splitKitchenLineAction } from "./actions";
+import { KitchenAvatar, KitchenSplitDialog } from "./KitchenAssignee";
+import { KitchenAssignmentDialog } from "./KitchenAssignmentRules";
+import type { KitchenAssignee } from "@/lib/kitchen-assignee";
+import { ChevronDown } from "@/app/components/ui/site-arrow";
 import KitchenNowPanel from "./KitchenNowPanel";
 import KitchenCancelDialog from "./KitchenCancelDialog";
 import KitchenMenuFilter from "./KitchenMenuFilter";
-import KitchenOrderCard, { KITCHEN_LATE_MINUTES, kitchenElapsedMinutes, type KitchenOrderControls } from "./KitchenOrderCard";
+import KitchenOrderCard, { KITCHEN_LATE_MINUTES, kitchenElapsedMinutes, type KitchenAssignControls, type KitchenOrderControls } from "./KitchenOrderCard";
 import KitchenOrderList from "./KitchenOrderList";
 import KitchenToolbar, { KitchenStageFilter, type KitchenSearchField } from "./KitchenToolbar";
 
@@ -35,7 +39,7 @@ const BULK_LABELS = { return: "조리 전으로 되돌리기", start: "한꺼번
 
 export default function KitchenDashboard({
   menuSiteId, menuSiteName, orders, rooms = [], roomIdByTable = {}, canManage, canCancel = false, canRefund = false, receptionControl,
-  mutateAction = mutateKitchenOrderAction, cancelAction = cancelKitchenOrderAction,
+  mutateAction = mutateKitchenOrderAction, cancelAction = cancelKitchenOrderAction, people = null, viewerUserId, askFinish = true, assignmentLoad,
 }: {
   /** 주문 받기 from the kitchen (OpsSubC 04): only for people who may take orders on the order screen. */
   /** 주방에서 조리 전 취소 (결제·주문 취소 permission). */
@@ -51,10 +55,24 @@ export default function KitchenDashboard({
   canManage: boolean;
   receptionControl?: ReactNode;
   mutateAction?: typeof mutateKitchenOrderAction;
+  /** 조리 담당 (2026-12-16): people who may make lines; null/undefined = feature off. */
+  people?: KitchenAssignee[] | null;
+  viewerUserId?: string;
+  /** 깃발 다 누르면 조리 완료 묻기 (설정 › 주방). */
+  askFinish?: boolean;
+  /** Dev fixture only: sample data for the 조리 담당 정하기 window. */
+  assignmentLoad?: typeof loadKitchenAssignmentSetupAction;
 }) {
   const router = useRouter();
   const boardId = useId();
   const [roomFilter, setRoomFilter] = useState("all");
+  const [mineOnly, setMineOnly] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [splitTarget, setSplitTarget] = useState<{ orderId: string; itemId: string }>();
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
+  const seenAssignees = useRef<Map<string, string | null> | null>(null);
+  const assignOn = Boolean(people && people.length > 1);
+  const mineKey = `artimenu:kitchen-mine:${menuSiteId}`;
   const [finishId, setFinishId] = useState<string>();
   const [bulkFinishIds, setBulkFinishIds] = useState<string[]>([]);
   const [view, setView] = useState("board");
@@ -101,6 +119,29 @@ export default function KitchenDashboard({
   }, []);
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
+      try { setMineOnly(window.localStorage.getItem(mineKey) === "1"); } catch { /* storage unavailable */ }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [mineKey]);
+  // 새 담당 강조: a line (or part) that becomes this person's after the first read glows for 10 seconds.
+  useEffect(() => {
+    if (!assignOn || !viewerUserId) return;
+    const next = new Map<string, string | null>();
+    for (const order of orders) for (const item of order.items) {
+      if (item.splits?.length) for (const split of item.splits) next.set(split.id, split.assignee);
+      else next.set(item.id, item.assignee ?? null);
+    }
+    const before = seenAssignees.current;
+    seenAssignees.current = next;
+    if (!before) return;
+    const added = [...next].filter(([key, who]) => who === viewerUserId && before.has(key) && before.get(key) !== viewerUserId).map(([key]) => key);
+    if (!added.length) return;
+    const frame = window.requestAnimationFrame(() => setFresh(current => new Set([...current, ...added])));
+    const timer = window.setTimeout(() => setFresh(current => new Set([...current].filter(key => !added.includes(key)))), 10_000);
+    return () => { window.cancelAnimationFrame(frame); window.clearTimeout(timer); };
+  }, [orders, assignOn, viewerUserId]);
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
       try { setDark(window.localStorage.getItem(KITCHEN_THEME_KEY) === "1"); } catch { /* storage unavailable */ }
     });
     return () => window.cancelAnimationFrame(frame);
@@ -132,10 +173,13 @@ export default function KitchenDashboard({
   const selectedMenus = menuFilter ? new Set(menuFilter) : null;
   const visibleStages = view === "list" ? stageFilter ?? KITCHEN_STAGES : KITCHEN_STAGES;
   const mobileStage = visibleStages.includes(stage) ? stage : visibleStages[0];
+  const mine = assignOn && mineOnly && viewerUserId ? viewerUserId : null;
   const search = query.trim().replace(/^#/, "").toLocaleLowerCase("ko");
   const visibleOrders = roomOrders.filter(order =>
     visibleStages.includes(getKitchenStage(order.status))
     && (!selectedMenus || order.items.some(item => selectedMenus.has(kitchenMenuKey(item))))
+    // 내 것만 보기: an order stays while it has a line of mine or a line nobody makes.
+    && (!mine || order.items.some(item => (item.splits?.length ? item.splits.map(split => split.assignee) : [item.assignee ?? null]).some(who => who === null || who === mine)))
     && (view !== "list" || !search || (searchField === "order" ? String(order.orderNumber) : order.tableLabel.toLocaleLowerCase("ko")).includes(search))
   ).sort((a, b) => (Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.orderNumber - a.orderNumber) * (sort === "latest" ? 1 : -1));
   const selectedOrders = visibleOrders.filter(order => selection.includes(order.id));
@@ -196,7 +240,7 @@ export default function KitchenDashboard({
   /** Pressing the last open flag of a cooking order offers 조리 완료 in a bottom note instead of finishing by itself. */
   function check(order: KitchenOrder, itemId: string, checked: boolean) {
     const completes = checked && order.status === "cooking" && order.items.length > 0 && order.items.every(item => item.done || item.id === itemId);
-    submit({ menuSiteId, orderIds: [order.id], action: "check", itemId, checked }, completes ? () => setNote({ kind: "done", orderId: order.id }) : undefined);
+    submit({ menuSiteId, orderIds: [order.id], action: "check", itemId, checked }, completes && askFinish ? () => setNote({ kind: "done", orderId: order.id }) : undefined);
   }
 
   function controls(order: KitchenOrder): KitchenOrderControls {
@@ -213,6 +257,38 @@ export default function KitchenDashboard({
     };
   }
 
+  function assignStep(step: () => Promise<{ error?: string }>) {
+    if (pending) return;
+    setError(undefined);
+    startTransition(async () => {
+      try {
+        const result = await step();
+        if (result.error) setError(result.error);
+        router.refresh();
+      } catch {
+        setError("담당을 저장하지 못했어요. 다시 시도해 주세요.");
+      }
+    });
+  }
+  const assign: KitchenAssignControls | undefined = assignOn && people ? {
+    people, mineOnly: mine, fresh,
+    pick: (itemId, userId, splitId) => assignStep(() => setKitchenLineAssigneeAction({ menuSiteId, itemId, userId, ...(splitId ? { splitId } : {}) })),
+    reset: itemId => assignStep(() => setKitchenLineAssigneeAction({ menuSiteId, itemId, reset: true })),
+    split: (orderId, itemId) => setSplitTarget({ orderId, itemId }),
+    checkSplit: (itemId, splitId, checked) => {
+      const order = orders.find(entry => entry.items.some(item => item.id === itemId));
+      const item = order?.items.find(entry => entry.id === itemId);
+      const last = checked && order?.status === "cooking" && order.items.every(entry => entry.id === itemId
+        ? (entry.splits ?? []).every(split => split.done || split.id === splitId) : entry.done);
+      assignStep(async () => {
+        const result = await checkKitchenSplitAction({ menuSiteId, itemId, splitId, checked });
+        if (!result.error && last && askFinish && order && item) setNote({ kind: "done", orderId: order.id });
+        return result;
+      });
+    },
+  } : undefined;
+  const assignedPeople = assignOn && people ? people.filter(person => orders.some(order => order.items.some(item =>
+    (item.splits?.length ? item.splits.map(split => split.assignee) : [item.assignee]).includes(person.userId)))) : [];
   function cancelOrder(reason: string) {
     const orderId = cancelId;
     if (!orderId || pending) return;
@@ -233,7 +309,7 @@ export default function KitchenDashboard({
   const selectionFull = selectedOrders.length >= KITCHEN_SELECTION_LIMIT;
   const clearDrag = () => { setDraggedId(undefined); setDropTarget(undefined); };
   const showProgress = progressOpen;
-  const nowPanel = <KitchenNowPanel orders={visibleOrders} served={servedOrders} menuFilter={selectedMenus} canManage={canManage} busy={pending}
+  const nowPanel = <KitchenNowPanel people={assignOn ? people : null} orders={visibleOrders} served={servedOrders} menuFilter={selectedMenus} canManage={canManage} busy={pending}
     check={(orderId, itemId, checked) => { const order = orders.find(item => item.id === orderId); if (order) check(order, itemId, checked); }} close={() => setProgressOpen(false)} />;
   const nowButton = !progressOpen && (
     <button type="button" className={amButtonClass({ size: "sm" })} aria-expanded={false} onClick={() => setProgressOpen(true)}>지금 만들 것</button>
@@ -257,6 +333,20 @@ export default function KitchenDashboard({
           <span className="am-ops-spacer am-ops-kwrap" aria-hidden="true" />
           <span className="am-ops-titlebar-note am-kt-late" data-late={lateCount > 0 || undefined} role="status">15분 넘은 주문 <b data-late={lateCount > 0 || undefined}>{lateCount}</b></span>
           <Fragment key="reception-control">{receptionControl}</Fragment>
+          {assignOn ? <>
+            <button type="button" className="am-kt-asg" data-empty={assignedPeople.length === 0 || undefined} onClick={() => setRulesOpen(true)}>
+              {assignedPeople.length ? <span className="am-kt-stack">{assignedPeople.slice(0, 3).map(person => <KitchenAvatar key={person.userId} person={person} size={24} />)}</span>
+                : <KitchenAvatar person={null} size={24} />}
+              {assignedPeople.length ? <>조리 담당<ChevronDown aria-hidden="true" /></> : "조리 담당 정하기"}
+            </button>
+            {viewerUserId ? <span className="am-kt-theme">
+              <span id={`${boardId}-mine`}>내 것만 보기</span>
+              <SwitchPrimitive.Root checked={mineOnly} onCheckedChange={next => { setMineOnly(next); try { window.localStorage.setItem(mineKey, next ? "1" : "0"); } catch { /* storage unavailable */ } }}
+                aria-labelledby={`${boardId}-mine`} className="am-switch am-switch-sm">
+                <SwitchPrimitive.Thumb className="am-switch-thumb" />
+              </SwitchPrimitive.Root>
+            </span> : null}
+          </> : null}
             <span className="am-kt-theme">
               <span id={`${boardId}-theme`}>어둡게 보기</span>
               <SwitchPrimitive.Root checked={dark} onCheckedChange={changeTheme} aria-labelledby={`${boardId}-theme`} className="am-switch am-switch-sm">
@@ -332,7 +422,7 @@ export default function KitchenDashboard({
                           <div className="am-kc-area">
                             {stageOrders.length ? (
                               <div className="am-kc-grid">{stageOrders.map(order => (
-                                <KitchenOrderCard key={order.id} controls={controls(order)} now={now} roomName={activeRoom === "all" && rooms.length > 1 ? roomName(order) : undefined} menuFilter={selectedMenus}
+                                <KitchenOrderCard key={order.id} assign={assign} controls={controls(order)} now={now} roomName={activeRoom === "all" && rooms.length > 1 ? roomName(order) : undefined} menuFilter={selectedMenus}
                                   onDrag={id => { if (selectedMenus) setNote({ kind: "filter" }); else setDraggedId(id); }} onDragEnd={clearDrag} selectionFull={selectionFull} print={printOrder} />
                               ))}</div>
                             ) : <p className="am-kc-emptybox am-kc-empty">{STAGE_NAMES[value]} 주문이 없어요</p>}
@@ -393,6 +483,16 @@ export default function KitchenDashboard({
           })()}
         </div>
       </div>
+      {assignOn ? <KitchenAssignmentDialog menuSiteId={menuSiteId} load={assignmentLoad} open={rulesOpen} onClose={() => { setRulesOpen(false); router.refresh(); }}
+        settingsHref={`/mypage/menus/${menuSiteId}/orders/settings?tab=kitchen`} /> : null}
+      {(() => {
+        const order = orders.find(entry => entry.id === splitTarget?.orderId);
+        const item = order?.items.find(entry => entry.id === splitTarget?.itemId);
+        if (!assignOn || !people || !item) return null;
+        return <KitchenSplitDialog key={item.id} open name={item.name} quantity={item.quantity} people={people} splits={item.splits} busy={pending}
+          onClose={() => setSplitTarget(undefined)}
+          onSave={parts => { setSplitTarget(undefined); assignStep(() => splitKitchenLineAction({ menuSiteId, itemId: item.id, parts })); }} />;
+      })()}
       <KitchenCancelDialog key={cancelId ?? "none"} order={orders.find(order => order.id === cancelId)} busy={pending} error={cancelError}
         onClose={() => { if (!pending) setCancelId(undefined); }} onConfirm={cancelOrder} />
       {(() => {

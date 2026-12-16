@@ -1,3 +1,4 @@
+import { KitchenAssignmentRules } from "../../kitchen/KitchenAssignmentRules";
 import OrderSettingsCategories from "@/components/mypage/OrderSettingsCategories";
 import { callSettingsLinks } from "@/components/mypage/operation-settings-links";
 import OrderReadyNotificationSettings from "@/components/mypage/OrderReadyNotificationSettings";
@@ -61,12 +62,12 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
       }, null];
   return <StoreOperationsShell sites={operations.sites} selectedSite={site} activeSection="order-settings" titleMeta="주문 · 호출 · 알림을 한곳에서">
     <div className="am-ops-page">
-      <OrderSettingsCategories initialCategory={tab === "ready" || tab === "notifications" || tab === "print" || tab === "online" || tab === "postpay" ? tab : "payment"}
+      <OrderSettingsCategories initialCategory={tab === "ready" || tab === "notifications" || tab === "print" || tab === "kitchen" || tab === "online" || tab === "postpay" ? tab : "payment"}
         online={prepay ? <OrderPrepaySettings key={`prepay-${menuId}`} menuId={menuId} initial={prepay} testResult={tab === "online" ? testResult : undefined}
           actions={{ save: savePrepayKeysAction.bind(null, menuId), disconnect: disconnectPrepayAction.bind(null, menuId), startTest: startPrepayTestAction.bind(null, menuId) }} /> : undefined}
         onlineMeta={prepayMeta} postpay={<PostpayTerminalSettings />} callLinks={callSettingsLinks(site)} payment={<>
       {data ? <OrderSettingsForm menuId={menuId} section="orders" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} receivingReady={site.receivingReady?.orders} prepayReady={prepayReady} /> : <AmNotice tone="info">주문 사용 설정은 사장님이 변경할 수 있어요. {canManageDevices ? "기기 연결은 ‘테이블·키오스크 관리’에서 관리하세요." : "이 브라우저의 주문 알림음은 ‘알림 · 소리’에서 설정할 수 있어요."}</AmNotice>}
-      </>} notifications={alertKinds.length ? <OperationalSoundSettings menuSiteId={menuId} kinds={alertKinds} acceptReminder={data ? { autoAccept: data.settings.autoAccept !== false, minutes: Number(data.settings.acceptReminderMinutes ?? 0), href: `/mypage/menus/${menuId}/orders/settings` } : undefined} /> : null} print={<ReceiptPrintSettings menuSiteName={site.name} kitchenPath={`/mypage/menus/${menuId}/kitchen`} />} ready={<div className="am-ops-page am-ops-readygrid">
+      </>} notifications={alertKinds.length ? <OperationalSoundSettings menuSiteId={menuId} kinds={alertKinds} acceptReminder={data ? { autoAccept: data.settings.autoAccept !== false, minutes: Number(data.settings.acceptReminderMinutes ?? 0), href: `/mypage/menus/${menuId}/orders/settings` } : undefined} /> : null} kitchen={<KitchenAssignmentRules menuSiteId={menuId} withSettings />} print={<ReceiptPrintSettings menuSiteName={site.name} kitchenPath={`/mypage/menus/${menuId}/kitchen`} />} ready={<div className="am-ops-page am-ops-readygrid">
         <AlimtalkBalanceNotice status={alimtalk} menuId={menuId} canCharge={site.isOwner} onSettings />
         <OrderReadyNotificationSettings key={menuId} initial={channel} action={site.isOwner ? updateMerchantAlimtalkChannel.bind(null, menuId) : undefined} empty={Boolean(alimtalk?.connected && alimtalk.balance?.insufficient)} aside={sentLog ? <OrderAlimtalkSentLog log={sentLog} /> : null} />
         {/* 보내는 방법 and 충전금 always open; only 충전·이용 내역 folds (2026-12-14, user: "너무 많이 접은거같아서"). */}

@@ -1,15 +1,16 @@
 import type { ReactNode } from "react";
-import { Bell, BellRing, Coins, CreditCard, MessageCircle, PrinterFill, Tablet } from "@/app/components/ui/site-icon";
+import { Bell, BellRing, ChefHat, Coins, CreditCard, MessageCircle, PrinterFill, Tablet } from "@/app/components/ui/site-icon";
 import type { AmOpsSettingsLink } from "@/components/renewal/AmOpsSettingsNav";
 import type { StoreOperationsSite } from "@/lib/server/store-operations-context";
 
-export type OrderSettingsCategory = "payment" | "notifications" | "print" | "ready" | "online" | "postpay";
+export type OrderSettingsCategory = "payment" | "notifications" | "print" | "kitchen" | "ready" | "online" | "postpay";
 
 /** The order settings (선결제 설정 is the owner's only), shown as tabs on the order settings page and as links from the call settings page. */
 export const ORDER_SETTINGS_CATEGORIES: Array<{ value: OrderSettingsCategory; label: string; icon: ReactNode; meta?: string }> = [
   { value: "payment", label: "주문 받는 방식", icon: <CreditCard /> },
   { value: "notifications", label: "알림 · 소리", icon: <Bell /> },
   { value: "print", label: "인쇄", icon: <PrinterFill /> },
+  { value: "kitchen", label: "주방", icon: <ChefHat /> },
   { value: "ready", label: "조리완료 알림톡", icon: <MessageCircle /> },
   { value: "online", label: "선결제 설정", icon: <Coins /> },
   { value: "postpay", label: "후결제 설정", icon: <Tablet />, meta: "준비 중" },

@@ -1,3 +1,4 @@
+import type { KitchenItemSplit } from "@/lib/kitchen-assignee";
 import type { ImportantTableMark } from "@/lib/important-table";
 export const KITCHEN_ACTIVE_STATUSES = ["received", "accepted", "cooking", "ready"] as const;
 export const KITCHEN_ORDER_STATUSES = [...KITCHEN_ACTIVE_STATUSES, "served"] as const;
@@ -21,6 +22,12 @@ export type KitchenOrderItem = {
   done: boolean;
   lineTotal: number;
   menuSource?: KitchenMenuSource;
+  /** 조리 담당 (2026-12-16): who makes this line; undefined when the feature is off. */
+  assignee?: string | null;
+  /** Changed on the ticket rather than taken from the rules (shows 원래 담당으로 되돌리기). */
+  assigneeManual?: boolean;
+  /** 나눠서 배정: the kitchen-only parts of this line (receipt and history keep one line). */
+  splits?: KitchenItemSplit[];
 };
 export type KitchenOrder = {
   id: string;

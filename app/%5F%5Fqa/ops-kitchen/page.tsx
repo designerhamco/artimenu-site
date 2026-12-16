@@ -1,3 +1,4 @@
+import type { KitchenAssignmentSetup } from "@/lib/server/kitchen-assignee-service";
 import { notFound } from "next/navigation";
 import { AmOpsBrandMark, AmOpsShell, type AmOpsNavItem } from "@/components/renewal/AmOpsShell";
 import OperationsDashboardRefresh from "@/components/mypage/OperationsDashboardRefresh";
@@ -29,6 +30,32 @@ function order(now: number, id: number, table: string, minutes: number, status: 
   };
 }
 
+// 조리 담당 (2026-12-16): sample people; ?assign=0 shows the kitchen without assignees.
+const PEOPLE = [
+  { userId: "00000000-0000-4000-8000-0000000000aa", name: "사장님", owner: true },
+  { userId: "00000000-0000-4000-8000-0000000000b1", name: "박서연", owner: false, roleLabel: "주방 직원" },
+  { userId: "00000000-0000-4000-8000-0000000000b2", name: "이준호", owner: false, roleLabel: "주방 직원" },
+];
+const WHO: Record<string, string | null> = { "트러플 파스타": PEOPLE[1].userId, "뇨끼": PEOPLE[1].userId, "스테이크": PEOPLE[2].userId, "구운 감자": PEOPLE[2].userId, "아메리카노": null, "리코타 샐러드": PEOPLE[1].userId };
+function withAssignees(orders: KitchenOrder[]): KitchenOrder[] {
+  return orders.map(entry => ({ ...entry, items: entry.items.map(item => item.name === "구운 감자" && item.quantity === 2
+    ? { ...item, assignee: null, splits: [
+      { id: `${item.id}-a`, label: "A", quantity: 1, assignee: PEOPLE[2].userId, done: false },
+      { id: `${item.id}-b`, label: "B", quantity: 1, assignee: PEOPLE[1].userId, done: false },
+    ] }
+    : { ...item, assignee: WHO[item.name] ?? null }) }));
+}
+
+async function sampleSetup(): Promise<{ setup: KitchenAssignmentSetup; error?: undefined }> {
+  "use server";
+  const [owner, seo, jun] = PEOPLE.map(person => person.userId);
+  return { setup: { people: PEOPLE, canEdit: true, available: true, settings: { assign: true, askFinish: true }, categories: [
+    { id: "c1", name: "파스타", assignee: seo, items: [{ id: "i1", name: "트러플 파스타", assignee: null }, { id: "i2", name: "뇨끼", assignee: null }] },
+    { id: "c2", name: "그릴", assignee: jun, items: [{ id: "i3", name: "스테이크", assignee: null }, { id: "i4", name: "구운 감자", assignee: owner }] },
+    { id: "c3", name: "음료", assignee: null, items: [{ id: "i5", name: "아메리카노", assignee: null }] },
+  ] } };
+}
+
 async function sampleMutation(): Promise<{ error?: string }> {
   "use server";
   return { error: "시험 화면이라 저장하지 않아요." };
@@ -39,7 +66,8 @@ function sampleNow() {
 }
 
 /** Local sample data only: the 주방 screen (editorial look). Never reads a customer menu. */
-export default async function KitchenFixture() {
+export default async function KitchenFixture({ searchParams }: { searchParams: Promise<{ assign?: string }> }) {
+  const assign = (await searchParams).assign !== "0";
   if (process.env.NODE_ENV === "production") notFound();
   const now = sampleNow();
   const orders = [
@@ -70,7 +98,8 @@ export default async function KitchenFixture() {
       <AmOpsFullscreen labelled={false} />
     </>}
     account={<AmOpsAccount userId="00000000-0000-4000-8000-0000000000aa" email="owner@example.com" name="김사장" avatarUrl={null} owner />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}>
-    <KitchenDashboard menuSiteId={SITE} menuSiteName="메종 마레 성수" orders={orders} canManage canCancel
+    <KitchenDashboard menuSiteId={SITE} menuSiteName="메종 마레 성수" orders={assign ? withAssignees(orders) : orders}
+      people={assign ? PEOPLE : null} assignmentLoad={sampleSetup} viewerUserId={PEOPLE[0].userId} canManage canCancel
       rooms={[{ id: "hall", name: "1층 홀" }, { id: "terrace", name: "테라스" }]}
       roomIdByTable={{ t1: "hall", t2: "hall", t3: "hall", t4: "hall", t7: "terrace", t8: "hall" }}
       mutateAction={sampleMutation} cancelAction={sampleMutation} />
