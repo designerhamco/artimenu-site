@@ -8,7 +8,7 @@ import OrderTableWorkspace from "./OrderTableWorkspace";
 import OrderHistoryFilters from "@/components/mypage/OrderHistoryFilters";
 import {orderHistoryHref,isCurrentOrder} from "@/lib/order-history-query";
 import { canRefundPaidOrder } from "@/lib/order-management";
-import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { PrinterFill } from "@/app/components/ui/site-icon";
 import { amButtonClass, AmField, AmNotice, AmSelect, AmTextarea } from "@/components/renewal";
@@ -25,6 +25,7 @@ import { useLiveOrderStatuses } from "@/components/mypage/useLiveOrderStatuses";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import { STATUS_LABELS, PAYMENT_LABELS, formatAmount } from "@/components/mypage/OrderReceipt";
 import ReceiptPrintSheet from "@/components/mypage/ReceiptPrintSheet";
+import { useReceiptPrint } from "@/components/mypage/useReceiptPrint";
 import { shouldRefreshArrivalDashboard } from "@/lib/dashboard-arrival-alerts";
 import { formatKoreanDateTime, formatKoreanShortDateTime } from "@/lib/korean-date-time";
 
@@ -126,16 +127,8 @@ export default function OrderDashboard({
     }, 15_000);
     return () => window.clearInterval(timer);
   }, [backgroundPollingEnabled, pending, router, history, autoRefresh]);
-  useEffect(() => {
-    if (!printOrders.length) return;
-    const clear = () => setPrintOrders([]);
-    window.addEventListener("afterprint", clear, { once: true });
-    const timer = window.setTimeout(() => window.print(), 0);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("afterprint", clear);
-    };
-  }, [printOrders]);
+  const printEntries = useMemo(() => printOrders.map(order => ({ key: order.id, order, menuSiteName: recordSources?.[order.id]?.menuSiteName ?? menuSiteName })), [printOrders, recordSources, menuSiteName]);
+  useReceiptPrint(printEntries, () => setPrintOrders([]));
   function detail(order: Order) {
     const source = recordSources?.[order.id];
     const recordMenuSiteId = source?.menuSiteId ?? menuSiteId;
@@ -290,7 +283,7 @@ export default function OrderDashboard({
 
   return (
     <>
-      <ReceiptPrintSheet receipts={printOrders.map(order => ({ key: order.id, order, menuSiteName: recordSources?.[order.id]?.menuSiteName ?? menuSiteName }))} />
+      <ReceiptPrintSheet receipts={printEntries} />
       <div className="am-ops-page print:hidden">
         <ActionFeedbackToast
           message={state.message}
