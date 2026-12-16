@@ -56,14 +56,14 @@ function KitchenOrderRow({ actions, now, room, selectionFull, menuFilter, print,
             const options = getKitchenOptionLabels(item.options);
             const extra = [item.priceNote, options.price, options.product].filter(Boolean).join(" · ");
             if (assign && item.splits?.length) return item.splits.filter(split => !theirs(split.assignee)).map(split => line(split.id, split.quantity, `${item.name} · ${split.label}`, extra, split.done,
-              <KitchenAssigneeMark title={`${item.name} ${split.label}`} assignee={split.assignee} canManage={canManage} busy={busy} size={24}
+              <KitchenAssigneeMark title={`${item.name} ${split.label}`} assignee={split.assignee} canManage={canManage && stage !== "ready"} busy={busy} size={24}
                 assign={{ people: assign.people, pick: userId => assign.pick(item.id, userId, split.id), split: () => assign.split(order.id, item.id) }} />,
               stage !== "before" ? <KitchenItemFlag name={`${item.name} ${split.label}`} done={split.done} busy={busy}
                 change={canFlag ? value => assign.checkSplit(item.id, split.id, value) : undefined} /> : null,
               assign.fresh.has(split.id)));
             if (theirs(item.assignee)) return [];
             return [line(item.id, item.quantity, item.name, extra, item.done,
-              assign ? <KitchenAssigneeMark title={item.name} assignee={item.assignee ?? null} manual={item.assigneeManual} canManage={canManage} busy={busy} size={24}
+              assign ? <KitchenAssigneeMark title={item.name} assignee={item.assignee ?? null} manual={item.assigneeManual} canManage={canManage && stage !== "ready"} busy={busy} size={24}
                 assign={{ people: assign.people, pick: userId => assign.pick(item.id, userId), reset: () => assign.reset(item.id),
                   ...(item.quantity >= 2 ? { split: () => assign.split(order.id, item.id) } : {}) }} /> : null,
               stage !== "before" ? <KitchenItemFlag name={item.name} done={item.done} busy={busy} change={canFlag ? value => check(item.id, value) : undefined} /> : null,

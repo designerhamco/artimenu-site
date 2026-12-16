@@ -207,7 +207,7 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
             <li key={split.id} data-done={split.done || undefined} data-fresh={assign.fresh.has(split.id) || undefined}>
               <b className="am-kt-q">{split.quantity}×</b>
               {copy(split.label)}
-              <KitchenAssigneeMark title={`${item.name} ${split.label}`} assignee={split.assignee} canManage={canManage} busy={busy}
+              <KitchenAssigneeMark title={`${item.name} ${split.label}`} assignee={split.assignee} canManage={canManage && stage !== "ready"} busy={busy}
                 assign={{ people: assign.people, pick: userId => assign.pick(item.id, userId, split.id), split: () => assign.split(order.id, item.id) }} />
               {stage !== "before" && <KitchenItemFlag name={`${item.name} ${split.label}`} done={split.done} busy={busy}
                 change={canFlag ? done => assign.checkSplit(item.id, split.id, done) : undefined} />}
@@ -218,7 +218,7 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
             <li key={item.id} data-done={item.done || undefined} data-fresh={assign?.fresh.has(item.id) || undefined}>
               <b className="am-kt-q">{item.quantity}×</b>
               {copy()}
-              {assign ? <KitchenAssigneeMark title={item.name} assignee={item.assignee ?? null} manual={item.assigneeManual} canManage={canManage} busy={busy}
+              {assign ? <KitchenAssigneeMark title={item.name} assignee={item.assignee ?? null} manual={item.assigneeManual} canManage={canManage && stage !== "ready"} busy={busy}
                 assign={{ people: assign.people, pick: userId => assign.pick(item.id, userId), reset: () => assign.reset(item.id),
                   ...(item.quantity >= 2 ? { split: () => assign.split(order.id, item.id) } : {}) }} /> : null}
               {stage !== "before" && <KitchenItemFlag name={item.name} done={item.done} busy={busy}

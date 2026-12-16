@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { Check, Clock, List, Moon, PrinterFill, LayoutGrid, User } from "@/app/components/ui/site-icon";
-import { amButtonClass, AmNotice } from "@/components/renewal";
+import { amButtonClass } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { AmCheck, AmOpsTitlebarTools, AmViewSwitch } from "@/components/renewal/AmOpsWork";
 import { AmOpsWideToggle } from "@/components/renewal/AmOpsWideToggle";
@@ -112,7 +113,8 @@ export default function KitchenDashboard({
     if (auto && readAutoPrintSince() === null) saveAutoPrint(true);
   }, []);
   const [now, setNow] = useState<number | null>(null);
-  const [error, setError] = useState<string>();
+  // 주방 오류도 다른 매장 운영 화면처럼 아래 토스트로 (2026-12-17, user: "둘 다 그렇게 해줘"); it used to be a red line above the board.
+  const setError = (message?: string) => { if (message) toast.error(message); };
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
@@ -374,7 +376,6 @@ export default function KitchenDashboard({
             <KitchenToolbar query={query} setQuery={setQuery} searchField={searchField} setSearchField={setSearchField}
               sort={sort} setSort={setSort} />
           </div> : null}
-          {error && <AmNotice tone="error" role="alert">{error}</AmNotice>}
           <div id={boardId} aria-label="주방 주문" aria-busy={pending}>
             {view === "board" ? (
               <>
