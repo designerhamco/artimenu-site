@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { Check, Link2, Plus, PrinterFill, X } from "@/app/components/ui/site-icon";
+import { Check, Plus, PrinterFill, X } from "@/app/components/ui/site-icon";
 import { AmImportantStar } from "@/components/renewal/AmImportantMark";
 import { orderTileState } from "@/components/mypage/OrderCardSummary";
 import OrderCookingFlag from "@/components/mypage/OrderCookingFlag";
@@ -24,6 +24,7 @@ import { isCurrentOrder } from "@/lib/order-history-query";
 import { AmCheck } from "@/components/renewal/AmOpsWork";
 import { AmOpsChip } from "@/components/renewal/AmOps";
 import { amButtonClass } from "@/components/renewal";
+import { CombinedAddOrder, CombinedHead, CombinedPayReason, CombinedSectionHead, CombinedSummary } from "./CombinedOrderParts";
 
 type Order = OrderDashboardOrder;
 
@@ -58,13 +59,17 @@ function PointOrderItems({ order, onRemove }: { order: Order; onRemove?: (itemId
   );
 }
 
-export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permissions, onPrint, mutateAction, group, groupTableLabels, settlementAction, onGroupPaid, openOtherOrders, alimtalkAction, autoCheckAlimtalk, onAddOrder, drawer, onMove, freshIds }: {
+export default function OrderPointDetail({ onRelease, onAddOrderTo, pointLabel, menuSiteId, orders, permissions, onPrint, mutateAction, group, groupTableLabels, settlementAction, onGroupPaid, openOtherOrders, alimtalkAction, autoCheckAlimtalk, onAddOrder, drawer, onMove, freshIds }: {
   /** Orders that were new on this device when the table was opened: tagged 새 주문 (2026-12-13). */
   freshIds?: ReadonlySet<string>;
   /** 주문 서랍 (OpsSubC 01): the drawer draws its own big head (room · time, ★ name, state) and close button. */
   drawer?: { roomName?: string; onClose: () => void; /** 테이블 이동 under the orders (OpsSubC 01). */ onMove?: (button: HTMLButtonElement) => void };
   /** 테이블 이동 outside the drawer (the phone/tablet popup, 2026-12-14); the drawer passes its own. */
   onMove?: (button: HTMLButtonElement) => void;
+  /** 결합 해제 from the combined drawer (2026-12-16, canvas OpsCounterCombine A). */
+  onRelease?: (button: HTMLButtonElement) => void;
+  /** 주문 추가 for a combined table: the table is picked first. */
+  onAddOrderTo?: (tableId: string, button: HTMLButtonElement) => void;
   /** 주문 추가: opens 주문 받기 with this table already chosen (renewal C, OpsSubC4 13). */
   onAddOrder?: (button: HTMLButtonElement) => void;
   group?: OrderSettlementGroup;
@@ -153,7 +158,9 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
     <>
       <ActionFeedbackToast message={feedback.status === "success" ? feedback.message : undefined} eventKey={feedback} />
       <div className="am-ops-detail">
-        {drawer ? (
+        {group ? (
+          <CombinedHead sections={groupedOrders} ordered={ordered} roomName={drawer?.roomName} onClose={drawer?.onClose} headRef={header} />
+        ) : drawer ? (
           <div className="am-ops-dr-h">
             <div className="am-ops-dr-k">
               <span>{[drawer.roomName, lead && !group ? `첫 주문 ${formatKoreanClockTime(ordered.reduce((first, order) => order.createdAt < first ? order.createdAt : first, lead.createdAt))?.slice(0, 5)}` : group ? `테이블 ${groupedOrders.length}곳 · 주문 ${ordered.length}건` : null].filter(Boolean).join(" · ")}</span>
@@ -182,7 +189,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
           mark={ordered.find(order => order.important)?.important ?? null} canManage={permissions.canManage}
           hasOpenOrders={ordered.some(order => isCurrentOrder({ status: order.status, paymentStatus: order.paymentStatus }))} />}
         </> : null}
-        {openOtherOrders && <div className="am-ops-actions"><button type="button" className="am-ops-link" onClick={openOtherOrders}>이 테이블의 추가 주문 보기</button></div>}
+        {openOtherOrders && !group && <div className="am-ops-actions"><button type="button" className="am-ops-link" onClick={openOtherOrders}>이 테이블의 추가 주문 보기</button></div>}
         {!ordered.length ? (
           <>
             {feedback.status === "error" && feedback.message && <p role="alert" className="am-ops-alert">{feedback.message}</p>}
@@ -193,10 +200,11 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
             </div>
           </>
         ) : (
-          <div className="am-ops-detail-orders" role="region" aria-label="주문 목록">
+          <div className="am-ops-detail-orders" role="region" aria-label="주문 목록" data-combined={group ? "" : undefined}>
+            {group ? <CombinedSummary sections={groupedOrders} jump={id => document.getElementById(`am-cg-${id}`)?.scrollIntoView({ block: "start", behavior: "smooth" })} /> : null}
             {groupedOrders.map(section => (
-              <section key={section.id} className="am-ops-detail-group">
-                {group && <h3><Link2 size={16} aria-hidden="true" /> {section.label} · 주문 {section.orders.length}건</h3>}
+              <section key={section.id} id={group ? `am-cg-${section.id}` : undefined} className="am-ops-detail-group">
+                {group && <CombinedSectionHead section={section} />}
                 {section.orders.map(order => (
                   <article key={order.id} className="am-ops-dorder" aria-label={`주문 #${order.orderNumber}`}>
                     <div className="am-ops-dorder-head">
@@ -204,7 +212,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
                       {freshIds?.has(order.id) ? <span className="am-ops-freshtag">새 주문</span> : null}
                       <time dateTime={order.createdAt} title={formatKoreanDateTime(order.createdAt)}>{formatKoreanClockTime(order.createdAt)?.slice(0, 5)}</time>
                       <OrderStage status={order.status} accept={order.acceptStage} />
-                      <AmOpsChip>{PAYMENT_LABELS[order.paymentStatus] ?? order.paymentStatus}</AmOpsChip>
+                      {!group || order.paymentStatus !== "unpaid" ? <AmOpsChip>{PAYMENT_LABELS[order.paymentStatus] ?? order.paymentStatus}</AmOpsChip> : null}
                       <div className="am-ops-actions">
                         {(order.status === "ready" || order.status === "served") && (
                           <OrderAlimtalkCell orderId={order.id} orderNumber={order.orderNumber} orderStatus={order.status}
@@ -213,7 +221,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
                         <button type="button" className="am-ops-iconbtn"
                           disabled={!canPrintPointOrder(order) || pending} aria-label={`주문 #${order.orderNumber} 청구서 인쇄`}
                           title={canPrintPointOrder(order) ? "청구서 인쇄" : "접수한 뒤 인쇄할 수 있어요."} onClick={() => onPrint([order])}><PrinterFill aria-hidden="true" /></button>
-                        {ordered.length > 1 && <AmCheck label={`주문 #${order.orderNumber} 선택`} disabled={pending}
+                        {ordered.length > 1 && !group && <AmCheck label={`주문 #${order.orderNumber} 선택`} disabled={pending}
                           checked={selectedIds === null || selectedIds.has(order.id)}
                           onChange={checked => selectOrder(order.id, checked)} />}
                       </div>
@@ -221,7 +229,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
                     <PointOrderItems order={order} onRemove={permissions.canCancelUnpaid && !pending && canRemoveOrderItem(order)
                       ? (itemId, trigger) => { operationTrigger.current = trigger; setRemoval({ orderId: order.id, itemId }); } : undefined} />
                     {order.cancellationReason && <p className="am-ops-note">취소 사유 · {order.cancellationReason}</p>}
-                    {ordered.length > 1 ? <div className="am-ops-dtotal"><span>합계</span><b>{formatAmount(order.totalAmount)}</b></div> : null}
+                    {ordered.length > 1 && !group ? <div className="am-ops-dtotal"><span>합계</span><b>{formatAmount(order.totalAmount)}</b></div> : null}
                     {permissions.canManage && order.acceptStage === "waiting" && (
                       <form action={submit} className="am-ops-acc">
                         <input type="hidden" name="menuSiteId" value={menuSiteId} />
@@ -254,18 +262,39 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
                     )}
                   </article>
                 ))}
-                {group && section.orders.length > 0 && <div className="am-ops-dtotal">
-                  <span>테이블 합계</span><b>{formatAmount(section.orders.reduce((sum, order) => sum + order.totalAmount, 0))}</b>
-                </div>}
               </section>
             ))}
           </div>
         )}
       </div>
-      {ordered.length > 0 && (
+      {ordered.length > 0 && group && (
+        <div className="am-cg-f">
+          <div className="am-cg-amt" aria-live="polite">
+            <span>결합 결제할 금액 · {groupedOrders.length}곳 · {ordered.filter(order => order.status !== "cancelled").length}건</span>
+            <b>{formatAmount(total)}</b>
+          </div>
+          {permissions.canMarkManualPayment ? <CombinedPayReason sections={groupedOrders} ordered={ordered} ready={canPayGroup} /> : null}
+          {feedback.status === "error" && feedback.message && !operation && <p role="alert" className="am-ops-alert">{feedback.message}</p>}
+          {permissions.canMarkManualPayment && <button type="button" className={`${amButtonClass({ variant: "primary" })} am-cg-pay`} disabled={pending || !canPayGroup}
+            onClick={event => {
+              if (!canPayGroup) return;
+              operationTrigger.current = event.currentTarget;
+              setGroupPayment({ action: "pay", groupId: group.id, tableIds: group.tableIds,
+                tableLabels: groupedOrders.map(section => section.label), orderIds: ordered.map(order => order.id), total });
+            }}>결합 결제하기</button>}
+          <div className="am-cg-links">
+            <button type="button" className="am-cg-link" disabled={pending || !ordered.some(canPrintPointOrder)}
+              onClick={() => onPrint(ordered.filter(canPrintPointOrder))}>청구서</button>
+            {onAddOrderTo ? <CombinedAddOrder sections={groupedOrders} disabled={pending} onAdd={onAddOrderTo} /> : null}
+            {openOtherOrders ? <button type="button" className="am-cg-link" onClick={openOtherOrders}>이 테이블의 추가 주문</button> : null}
+            {onRelease ? <button type="button" className="am-cg-link" data-danger="" disabled={pending} onClick={event => onRelease(event.currentTarget)}>결합 해제</button> : null}
+          </div>
+        </div>
+      )}
+      {ordered.length > 0 && !group && (
         <div className="am-ops-dfoot">
           <div className="am-ops-dtotal" aria-live="polite">
-            <span>{group ? "결합 결제할 금액" : "결제할 금액"}{!group && selectedUnpaid.length > 0 ? <span className="am-ops-muted"> · 미결제 {selectedUnpaid.length}건</span> : null}</span>
+            <span>결제할 금액{selectedUnpaid.length > 0 ? <span className="am-ops-muted"> · 미결제 {selectedUnpaid.length}건</span> : null}</span>
             <b>{formatAmount(total)}</b>
           </div>
           {feedback.status === "error" && feedback.message && !operation && <p role="alert" className="am-ops-alert">{feedback.message}</p>}
@@ -273,7 +302,7 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
             <button type="button" className={amButtonClass()} disabled={pending || !selected.some(canPrintPointOrder)}
               title={selected.some(canPrintPointOrder) ? undefined : "접수한 주문만 인쇄할 수 있어요"} onClick={() => onPrint(selected.filter(canPrintPointOrder))}><PrinterFill aria-hidden="true" /> 청구서</button>
             {onAddOrder ? <button type="button" className={amButtonClass()} disabled={pending} onClick={event => onAddOrder(event.currentTarget)}><Plus aria-hidden="true" />주문 추가</button> : null}
-            {!group && permissions.canMarkManualPayment && ordered.some(order => order.paymentStatus === "unpaid") && (
+            {permissions.canMarkManualPayment && ordered.some(order => order.paymentStatus === "unpaid") && (
               <button type="button" className={`${amButtonClass({ variant: "primary" })} am-ops-dfoot-main`} disabled={pending || !canPay}
                 title={payReason}
                 onClick={event => {
@@ -282,18 +311,8 @@ export default function OrderPointDetail({ pointLabel, menuSiteId, orders, permi
                   setOperation({ kind: "payment", orderId: payable[0].id, orderIds: payable.map(order => order.id) });
                 }}>{payLabel}</button>
             )}
-            {group && permissions.canMarkManualPayment && (
-              <button type="button" className={`${amButtonClass({ variant: "primary" })} am-ops-dfoot-main`} disabled={pending || !canPayGroup}
-                title={canPayGroup ? undefined : "결합 주문 전체가 픽업·서빙 완료여야 해요."}
-                onClick={event => {
-                  if (!group || !canPayGroup) return;
-                  operationTrigger.current = event.currentTarget;
-                  setGroupPayment({ action: "pay", groupId: group.id, tableIds: group.tableIds,
-                    tableLabels: groupedOrders.map(section => section.label), orderIds: ordered.map(order => order.id), total });
-                }}>결합 결제하기</button>
-            )}
           </div>
-          {!group && permissions.canMarkManualPayment && payReason && ordered.some(order => order.paymentStatus === "unpaid") ? <p className="am-ops-dfoot-why">{payReason}</p> : null}
+          {permissions.canMarkManualPayment && payReason && ordered.some(order => order.paymentStatus === "unpaid") ? <p className="am-ops-dfoot-why">{payReason}</p> : null}
           {(drawer?.onMove ?? onMove) ? <div className="am-ops-dlinks">
           <button type="button" className="am-ops-dlink" disabled={pending} onClick={event => (drawer?.onMove ?? onMove)?.(event.currentTarget)}>테이블 이동</button>
         </div> : null}

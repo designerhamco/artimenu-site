@@ -84,6 +84,12 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
     order(now, 1061, "t7", 1, "received", [["트러플 파스타", 2, 24000]], { acceptStage: "waiting" }),
     order(now, 1049, "t8", 17, "cooking", [["스테이크", 1, 45000], ["구운 감자", 1, 7000]], { important: { memo: null } }),
     order(now, 1046, "k1", 22, "served", [["샌드위치", 3, 9900]]),
+    // 결합 주문 (2026-12-16): T9 + T10 + T11 combined, one order still cooking.
+    order(now, 1062, "t9", 40, "served", [["아메리카노", 2, 5000, "샷 추가"], ["치즈케이크", 1, 7500]], { settlementGroupId: "g1" }),
+    order(now, 1068, "t9", 21, "served", [["레몬 에이드", 1, 6500]], { settlementGroupId: "g1" }),
+    order(now, 1063, "t10", 38, "cooking", [["트러플 파스타", 2, 18000, "면 적게"]], { settlementGroupId: "g1" }),
+    order(now, 1071, "t10", 12, "served", [["리코타 샐러드", 1, 14000]], { settlementGroupId: "g1" }),
+    order(now, 1065, "t11", 30, "served", [["스테이크", 1, 38000, "미디엄"]], { settlementGroupId: "g1" }),
   ].map(item => ({ ...item, tableLabel: floorPlan.points.find(point => point.id === item.tableId)?.label ?? item.tableLabel }));
   const items: AmOpsNavItem[] = [
     { key: "home", label: "요약", group: "home", href: "#" },
@@ -112,6 +118,7 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
         : { kind: "current", filters: {} as never, totalCount: null, olderCursor: null, newerCursor: null, tables: [] }}
       permissions={{ canManage: true, canManageKitchen: true, canCancelUnpaid: true, canMarkManualPayment: true }}
       autoAccept={false} manualOrderActions={{ load: loadSampleCatalog, submit: submitSampleOrder }}
-      moveAction={sampleMutation} mutationAction={sampleMutation} />
+      moveAction={sampleMutation} mutationAction={sampleMutation}
+      settlementGroups={[{ id: "g1", tableIds: ["t9", "t10", "t11"] }]} settlementAction={sampleMutation} />
   </AmOpsShell>;
 }

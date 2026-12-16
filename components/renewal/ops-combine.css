@@ -1,0 +1,59 @@
+/*
+ * 결합 주문 서랍 (2026-12-16, canvas OpsCounterCombine A). Own classes (am-cg-*), so the drawer and the
+ * popup under 1280px (portalled dialog) look the same. Type 13 · 15 · 17 · 26, weights 400 · 600 · 700.
+ */
+.am-cg-h.am-cg-h { margin: 0 -24px; padding: 20px 24px 16px; border-bottom: 1px solid #e2e2e2; }
+.am-cg-k { display: flex; align-items: center; justify-content: space-between; min-height: 32px; color: #777; font-size: 13px; }
+.am-cg-t.am-cg-t { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; font-size: 26px; font-weight: 700; line-height: 32px; letter-spacing: -.02em; color: #000; outline: none; }
+.am-cg-t > svg { flex: none; width: 22px; height: 22px; color: #0a8a4a; }
+.am-cg-t > span { min-width: 0; overflow-wrap: anywhere; }
+.am-cg-m { margin: 4px 0 0; color: #777; font-size: 13px; }
+.am-cg-h[data-popup] { margin: 0; padding: 0 0 12px; }
+
+.am-cg-sum { margin: 16px 0 4px; padding: 0; border: 1px solid #e2e2e2; border-radius: 4px; list-style: none; }
+.am-cg-sum > li + li { border-top: 1px solid #f0f0f0; }
+.am-cg-sum button {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%;
+  padding: 12px 14px; border: 0; background: transparent; color: #000; font: inherit; text-align: left; cursor: pointer;
+}
+.am-cg-sum button:hover { background: #f6f6f6; }
+.am-cg-sum button:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
+.am-cg-sum b { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.am-cg-sum small { display: block; margin-top: 2px; color: #777; font-size: 12px; }
+.am-cg-sum em { font-style: normal; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.am-cg-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.am-cg-dot::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #999; }
+.am-cg-dot[data-tone="new"]::before { background: #ff4600; }
+.am-cg-dot[data-tone="cooking"]::before { background: #1f6fe5; }
+.am-cg-dot[data-tone="ready"]::before, .am-cg-dot[data-tone="served"]::before { background: #0a8a4a; }
+
+.am-ops-detail-orders[data-combined] .am-ops-detail-group { scroll-margin-top: 8px; }
+.am-cg-sh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 20px; padding: 10px 0 8px; border-bottom: 1px solid #000; }
+.am-cg-sh > h4 { margin: 0; font-size: 17px; font-weight: 700; color: #000; }
+.am-cg-sh > h4 small { margin-left: 8px; color: #777; font-size: 13px; font-weight: 400; }
+.am-cg-sh > b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.am-ops-detail-orders[data-combined] .am-ops-dorder.am-ops-dorder { padding: 14px 0; border: 0; border-bottom: 1px solid #f0f0f0; border-radius: 0; background: none; }
+.am-ops-detail-orders[data-combined] .am-ops-detail-group .am-ops-dorder:last-child { border-bottom: 0; }
+
+.am-cg-f { flex: none; padding: 20px 24px 24px; border-top: 1px solid #000; background: #fff; color: #000; }
+.am-cg-amt { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.am-cg-amt > span { color: #333; font-size: 13px; }
+.am-cg-amt > b { font-size: 26px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.am-cg-why { display: flex; gap: 6px; align-items: flex-start; margin: 10px 0 0; color: #333; font-size: 13px; line-height: 1.5; }
+.am-cg-why > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: #ff4600; }
+.am-cg-why[data-ok] > svg { color: #0a8a4a; }
+.am-cg-why b { font-weight: 700; color: #000; }
+.am-cg-pay.am-cg-pay { width: 100%; height: 48px; margin-top: 14px; border-radius: 4px; font-size: 15px; font-weight: 700; }
+.am-cg-pay.am-cg-pay:not(:disabled) { border-color: #000; background: #000; color: #fff; }
+.am-cg-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; }
+.am-cg-link {
+  display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: none; color: #000; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+}
+.am-cg-link > svg { width: 14px; height: 14px; }
+.am-cg-link[data-danger] { color: #c81e1e; }
+.am-cg-link:disabled { color: #b4b4b4; cursor: default; }
+.am-cg-pick.am-cg-pick { display: grid; width: 220px; padding: 4px 0; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
+.am-cg-pick > button { display: flex; align-items: baseline; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; background: none; color: #000; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.am-cg-pick > button:hover { background: #f6f6f6; }
+.am-cg-pick small { color: #777; font-size: 12px; }
