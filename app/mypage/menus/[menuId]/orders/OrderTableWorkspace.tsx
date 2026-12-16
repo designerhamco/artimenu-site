@@ -373,9 +373,16 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
   const allFresh = [...freshByTable.values()].reduce((sum, list) => sum + list.length, 0);
   const btn = (variant?: "primary" | "danger" | "danger-fill") => amButtonClass({ variant, size: "sm" });
 
-  const detailTitle = detail ? (detail.groupId ? "결합 주문 내역" : `${detail.label} 주문 내역`) : "";
+  const detailTitle = detail ? (detail.groupId ? `${(detailGroup?.tableIds.map(tableLabel) ?? []).join(" + ") || "결합"} 결합 주문` : `${detail.label} 주문 내역`) : "";
   const detailBody = detail && <OrderPointDetail key={detail.groupId ?? detail.id} pointLabel={detail.label} menuSiteId={menuSiteId} freshIds={detail.freshIds}
     group={detailGroup}
+    onRelease={detailGroup ? button => { const intent = settlementIntent(new Set(detailGroup.tableIds)); if (intent) openSettlement(intent, button); } : undefined}
+    onAddOrderTo={detailGroup && manualPoints ? (tableId, button) => {
+      const point = manualPoints.get(tableId);
+      if (!point) return;
+      setDetail(undefined);
+      openManualOrder(point, button);
+    } : undefined}
     groupTableLabels={detailGroup?.tableIds.map(tableLabel)}
     settlementAction={settlementAction}
     onAddOrder={!detail.groupId && manualPoints?.get(detail.id) ? button => {
@@ -443,8 +450,9 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
   // 여러 개 골라 한꺼번에 처리 (OpsSubC 01-3): the black band under the grid while tables are chosen.
   const selectedWaiting = permissions.canManage ? selectedOrders.filter(order => order.acceptStage === "waiting") : [];
   // OpsSubC 01 · 01-3: one table opened in the drawer shows no band (the drawer has its actions); the band appears for
-  // tables ticked with their boxes, below 1280px, and for a combined table (결합 해제 lives only here).
-  const drawerHasActions = wide && selection?.kind === "single" && Boolean(detail) && settlementIntent(selectedPointIds)?.action !== "release";
+  // tables ticked with their boxes and below 1280px.
+  // The combined drawer has its own 결합 해제 since 2026-12-16 (canvas OpsCounterCombine A), so no band for it either.
+  const drawerHasActions = wide && selection?.kind === "single" && Boolean(detail);
   const selbar = selectedPointIds.size > 0 && !drawerHasActions && (
     <div className="am-ops-selbar" role="toolbar" aria-label="고른 테이블 처리">
       <span className="am-ops-selbar-count" role="status">{selectedPointIds.size}곳 선택</span>
