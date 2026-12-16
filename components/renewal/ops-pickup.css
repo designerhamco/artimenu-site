@@ -1,0 +1,134 @@
+/*
+ * 픽업 요청 · editorial look (canvas PickupE, 2026-12-16, user: "응 그렇게 해줘").
+ * Own class names (am-pk-*) so these values are not mixed with the older C pickup rules.
+ * Page head (title, how it works, 번호 직접 등록, 고객 대기판 열기) → white 오늘 row → gray work area with the columns.
+ * Stage lines: 만드는 중 #1f6fe5 · 준비됐어요 #0a8a4a · 픽업 요청함 #ff4600. 4px corners, #e2e2e2 lines, 40px controls.
+ */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk { display: flex; flex-direction: column; min-width: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-how { font-size: 13px; color: #777; white-space: nowrap; }
+
+/* 오늘 row */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-today {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 64px; padding: 12px 32px;
+  border-top: 1px solid #e2e2e2; background: #fff; font-size: 14px; color: #777;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-today > b { font-weight: 700; color: #000; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-today strong { margin-left: 4px; font-weight: 700; color: #000; font-variant-numeric: tabular-nums; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-vr { flex: none; width: 1px; height: 20px; background: #e2e2e2; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-auto { display: inline-flex; align-items: center; gap: 6px; color: #000; white-space: nowrap; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-auto select {
+  height: 32px; padding: 0 28px 0 10px; border: 1px solid #e2e2e2; border-radius: 4px; background-color: #fff;
+  font: inherit; font-size: 13px; font-weight: 600; color: #000;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-help { display: inline-flex; color: #999; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-hist { margin-left: auto; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-hist svg { width: 16px; height: 16px; }
+
+/* work area */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-work {
+  display: grid; align-content: start; gap: 16px; min-width: 0; min-height: calc(100dvh - var(--ops-topbar, 60px) - 129px);
+  padding: 20px 32px 32px; border-top: 1px solid #e2e2e2; background: #f6f6f6;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-band {
+  display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 16px; border: 1px solid #ffc9a8; border-radius: 4px;
+  background: #fff4e5; font-size: 14px; font-weight: 600; line-height: 1.5; color: #333;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-band > svg { flex: none; width: 16px; height: 16px; color: #ff4600; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-band > a { flex: none; margin-left: auto; color: #000; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-seg { display: none; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-cols[data-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-col { --c: #999; min-width: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-col[data-stage="cooking"] { --c: #1f6fe5; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-col[data-stage="waiting"] { --c: #0a8a4a; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-col[data-stage="ready"] { --c: #ff4600; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-col > h3 {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 2px solid var(--c);
+  font-size: 15px; font-weight: 700; line-height: 1.4; color: #000;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-col > h3 small { font-size: 13px; font-weight: 600; color: #999; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-col > h3 span { margin-left: auto; font-size: 12px; font-weight: 400; color: #777; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-list { display: grid; gap: 12px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-note { margin: 12px 0 0; font-size: 12px; color: #999; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-empty {
+  display: grid; place-items: center; min-height: 96px; margin: 0; padding: 16px; border: 1px dashed #d6d6d6; border-radius: 4px;
+  font-size: 13px; color: #777; text-align: center;
+}
+
+/* 만드는 중 rows */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-mini {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px;
+  border-radius: 4px; background: #fff;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-mini > b { font-size: 20px; font-weight: 700; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-mini > span { overflow: hidden; font-size: 13px; color: #777; text-overflow: ellipsis; white-space: nowrap; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-dl { --d: #999; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-style: normal; font-weight: 600; color: #000; white-space: nowrap; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-dl::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--d); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-dl[data-stage="cooking"] { --d: #1f6fe5; }
+
+/* number cards */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-card { display: grid; gap: 12px; margin: 0; padding: 16px; border-radius: 4px; background: #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-card[data-called] { box-shadow: inset 0 0 0 2px #ff4600; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-top { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-num { flex: none; font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #000; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-card[data-called] .am-pk-num { color: #ff4600; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-who { display: grid; gap: 2px; min-width: 0; padding-top: 2px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-who > b { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: #000; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-who > small { font-size: 13px; line-height: 1.5; color: #777; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-ext { display: inline-flex; align-items: center; height: 22px; padding: 0 6px; border: 1px solid #e2e2e2; border-radius: 4px; font-size: 12px; font-weight: 600; color: #777; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-more {
+  display: grid; flex: none; place-items: center; width: 32px; height: 32px; margin: -4px -4px 0 auto; padding: 0;
+  border: 0; border-radius: 4px; background: transparent; color: #777; cursor: pointer;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-more:hover { background: #f6f6f6; color: #000; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-more svg { width: 18px; height: 18px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-late {
+  display: inline-flex; align-items: center; gap: 6px; justify-self: start; height: 28px; padding: 0 10px; border-radius: 4px;
+  background: #fdeeee; color: #c81e1e; font-size: 13px; font-weight: 600;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-late svg { width: 14px; height: 14px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-acts[data-one] { grid-template-columns: 1fr; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-acts > .am-btn { width: 100%; min-width: 0; padding: 0 10px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-acts svg { width: 16px; height: 16px; }
+
+/* 번호 직접 등록 popup (340px under the page-head button) */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-regwrap { position: relative; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-reg {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; display: grid; gap: 14px; width: 340px; padding: 20px;
+  border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); font-size: 14px; color: #000;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-reg-head { display: flex; align-items: center; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-reg-head h5 { margin: 0; font-size: 17px; font-weight: 700; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-reg-head button { display: grid; place-items: center; width: 32px; height: 32px; margin: -6px -6px -6px auto; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #777; cursor: pointer; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-reg-head button svg { width: 18px; height: 18px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-reg > p { margin: -6px 0 0; font-size: 13px; line-height: 1.5; color: #777; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-reg-field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-reg-field small { font-weight: 400; color: #777; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-reg-field .am-input { height: 44px; border-radius: 4px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-w { width: 100%; }
+
+/* Tablets: buttons keep their words, the icons give way. */
+@media (min-width: 40rem) and (max-width: 63.999rem) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-acts svg { display: none; }
+}
+/* The how-it-works words give way below 1024px (the columns say it). */
+@media (max-width: 63.999rem) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-how { display: none; }
+}
+/* Phones: one column at a time (칸 고르기), the 오늘 row moves under the board. */
+@media (max-width: 39.999rem) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-today { order: 3; padding: 12px 16px; border-top: 1px solid #e2e2e2; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-today .am-pk-vr { display: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-hist { margin-left: 0; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-work { min-height: 0; padding: 12px 16px 24px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-seg { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; overflow: hidden; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-seg > button { height: 40px; padding: 0 4px; border: 0; border-left: 1px solid #e2e2e2; background: transparent; font: inherit; font-size: 14px; color: #777; white-space: nowrap; cursor: pointer; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-seg > button:first-child { border-left: 0; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-seg > button[aria-pressed="true"] { background: #000; color: #fff; font-weight: 600; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-cols, .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-cols[data-cols="2"] { grid-template-columns: minmax(0, 1fr); }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-col:not([data-show]) { display: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-col > h3 { display: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-band { flex-wrap: wrap; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-pk-reg { position: fixed; top: auto; right: 16px; bottom: 16px; left: 16px; width: auto; }
+}

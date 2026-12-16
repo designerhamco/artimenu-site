@@ -3,6 +3,7 @@ import "./renewal.css";
 import "./ops.css";
 import "./ops-editorial.css";
 import "./ops-kitchen.css";
+import "./ops-pickup.css";
 import "./ops-combine.css";
 
 import Link from "next/link";
