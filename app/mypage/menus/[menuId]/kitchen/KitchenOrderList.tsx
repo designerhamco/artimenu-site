@@ -38,7 +38,7 @@ function KitchenOrderRow({ actions, now, room, selectionFull, menuFilter, print 
           <b><AmImportantStar mark={order.important} />{order.tableLabel}</b>
           {room ? <small>{room}</small> : null}
         </span>
-        {order.important?.memo ? <span className="am-ops-klist-memo">{order.important.memo}</span> : null}
+        {order.important?.memo ? <span className="am-kl-memo">{order.important.memo}</span> : null}
       </td>
       <td data-nowrap>
         <span className="am-ops-otable-no"><b>#{order.orderNumber}</b><KitchenOrderPrint order={order} print={print} /></span>
@@ -50,20 +50,20 @@ function KitchenOrderRow({ actions, now, room, selectionFull, menuFilter, print 
         const text = <KitchenOrderElapsed order={order} now={now} />;
         return <> · {minutes >= KITCHEN_LATE_MINUTES ? <span className="am-ops-gt-late">{text} · 늦음</span> : text}</>;
       })()}</td>
-      <td className="am-ops-klist-menu">
+      <td className="am-kl-menu">
         {items.length ? <ul>
           {items.map(item => {
             const options = getKitchenOptionLabels(item.options);
             const extra = [item.priceNote, options.price, options.product].filter(Boolean).join(" · ");
             return <li key={item.id} data-done={item.done || undefined}>
-              <span className="am-ops-klist-qty">{item.quantity}×</span>
-              <span className="am-ops-klist-name">{item.name}{extra ? <small>{extra}</small> : null}</span>
+              <span className="am-kl-q">{item.quantity}×</span>
+              <span className="am-kl-n">{item.name}{extra ? <small>{extra}</small> : null}</span>
               {stage !== "before" && <KitchenItemFlag name={item.name} done={item.done} busy={busy}
                 change={canManage && stage === "cooking" ? done => check(item.id, done) : undefined} />}
             </li>;
           })}
         </ul> : "–"}
-        {order.requestText ? <p className="am-ops-klist-req">요청 · {order.requestText}</p> : null}
+        {order.requestText ? <p className="am-kl-req">요청 · {order.requestText}</p> : null}
       </td>
       <td><AmOpsChip tone={chip.tone}>{chip.label}</AmOpsChip></td>
       <td data-align="end"><span className="am-ops-otable-todo"><KitchenOrderActions {...actions} /><KitchenOrderMore {...actions} /></span></td>
@@ -90,7 +90,7 @@ export default function KitchenOrderList({ orders, controls, now, roomName, menu
   const groups = KITCHEN_STAGES.map(stage => ({ stage, orders: orders.filter(order => getKitchenStage(order.status) === stage) }))
     .filter(group => group.orders.length > 0);
   return (
-    <div className="am-ops-tablewrap am-ops-klist">
+    <div className="am-ops-tablewrap am-kl">
       <table className="am-ops-otable" aria-label="주방 주문 리스트">
         <thead>
           <tr>
