@@ -1154,3 +1154,7 @@
 .am.am-ops-shell *::-webkit-scrollbar-thumb, :root:has(.am-ops-shell) .am.am-dialog[data-surface="ops"] *::-webkit-scrollbar-thumb { border-radius: 4px; background: #c8c8c8; }
 .am.am-ops-shell *::-webkit-scrollbar-thumb:hover, :root:has(.am-ops-shell) .am.am-dialog[data-surface="ops"] *::-webkit-scrollbar-thumb:hover { background: #999; }
 .am.am-ops-shell *::-webkit-scrollbar-track, :root:has(.am-ops-shell) .am.am-dialog[data-surface="ops"] *::-webkit-scrollbar-track { background: transparent; }
+/* Drawer fade (2026-12-15, user: "흐려지는 효과 넣어줘"): where the order list runs under the foot, the last 32px fade to
+   white so it reads as "more below"; the list ends with 32px of space, so at the very end nothing is hidden. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-detail { padding-bottom: 32px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-detail::after { content: ""; position: sticky; bottom: -32px; z-index: 2; display: block; height: 40px; margin-top: -8px; margin-bottom: -32px; background: linear-gradient(rgb(255 255 255 / 0), #fff); pointer-events: none; }
