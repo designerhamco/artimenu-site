@@ -84,7 +84,7 @@ const samples: Record<MenuTextColorGroup, string[]> = {
   pageTitle: [".aube-table-page-header h1"],
   sectionDescription: [".aube-table-page-description", ".aube-table-course:not([data-course-priced=\"true\"]) .aube-table-course-description"],
   category: [".cafe-a-category-title", ".aube-table-course-header h2", ".aube-table-course-title h2"],
-  price: [".aube-table-item-price", ".aube-table-course-price"],
+  price: [".aube-table-item-price", ".aube-table-course-price", ".cafe-a-menu-price"],
   product: [".cafe-a-menu-title", ".aube-table-item-heading h3", ".cafe-a-featured-title"],
   representative: [".cafe-a-store-description", "[data-cafe-a-store-description]", ".cafe-a-topline-description", ".aube-table-cover-description", ".aube-table-cover-notices"],
   supporting: [".cafe-a-menu-description:not([data-cafe-a-category-description]):not(.cafe-a-store-description):not([data-cafe-a-store-description]):not(.cafe-a-time-sale-time-text)", ".cafe-a-menu-meta", ".aube-table-item-description", ".aube-table-item-secondary", ".aube-table-course-price-description", ".aube-table-page-description", ".aube-table-course-description"],

@@ -7,7 +7,8 @@ export type MenuTextColorGroup = typeof MENU_TEXT_COLOR_GROUPS[number];
 export type MenuTextColors = Partial<Record<MenuTextColorGroup, string>>;
 /** sectionDescription remains decode-only for old saved settings and preview URLs. */
 export function getMenuTextColorGroups(dining = false): readonly MenuTextColorGroup[] {
-  return MENU_TEXT_COLOR_GROUPS.filter(group => group !== "sectionDescription" && (dining || (group !== "pageTitle" && group !== "price")));
+  // Basic has its own 가격 group since 2026-12-16; an unset price keeps following 메뉴명.
+  return MENU_TEXT_COLOR_GROUPS.filter(group => group !== "sectionDescription" && (dining || group !== "pageTitle"));
 }
 /** Native fallbacks shared by the editor and preview when a page is unmounted. */
 export function getDiningTextColorDefaults(templateKey?: string | null, neutral = false) {
@@ -16,7 +17,7 @@ export function getDiningTextColorDefaults(templateKey?: string | null, neutral 
     sectionDescription: templateKey === "dining_aube_table_b" ? "#756B68" : "#72757D" };
 }
 export const MENU_TEXT_COLOR_LABELS: Record<MenuTextColorGroup, string> = {
-  price: "가격", pageTitle: "페이지 제목", sectionDescription: "페이지·카테고리 설명", brand: "가게명", category: "카테고리명", product: "메뉴 기본정보", representative: "가게 설명·안내", supporting: "메뉴 설명", information: "하단 안내·위젯",
+  price: "가격", pageTitle: "페이지 제목", sectionDescription: "페이지·카테고리 설명", brand: "가게명", category: "카테고리명", product: "메뉴명", representative: "가게 설명·안내", supporting: "메뉴 설명", information: "하단 안내·위젯",
 };
 export const MENU_TEXT_COLOR_DESCRIPTIONS: Record<MenuTextColorGroup, string> = {
   price: "코스 가격·메뉴 가격·옵션 가격·코스/아이템 담기 아이콘",
@@ -24,7 +25,7 @@ export const MENU_TEXT_COLOR_DESCRIPTIONS: Record<MenuTextColorGroup, string> = 
   sectionDescription: "페이지 제목 아래 설명·카테고리 설명",
   brand: "가게명",
   category: "카테고리명·카테고리설명·카테고리 장식·가격 옵션명",
-  product: "상품명·판매가격·가격설명",
+  product: "상품명",
   representative: "가게설명·대표영역 안내사항",
   supporting: "보조언어명·상품설명",
   information: "메뉴영역 안내사항·위젯텍스트",
@@ -41,6 +42,7 @@ export function getMenuTextColorDescription(group: MenuTextColorGroup, dining = 
   if (dining && group === "supporting") return "페이지 설명·카테고리 설명·상품설명·보조언어명·코스 가격 안내";
   if (dining && group === "sectionDescription") return "페이지 제목 아래 설명·일반 카테고리 설명";
   if (dining && group === "representative") return "커버설명·커버 안내사항";
+  if (!dining && group === "price") return "판매가격·옵션 가격·가격설명·할인 가격 (정하지 않으면 메뉴명 색을 따라가요)";
   return MENU_TEXT_COLOR_DESCRIPTIONS[group];
 }
 

@@ -105,7 +105,9 @@ export function previewDesignDefaults(data: MenuPageData) {
       pageTitle: typography.typography_roles.category.color ?? (dining ? getDiningTextColorDefaults(key, neutral).pageTitle : normalizeBackgroundColor(data.menuSite.brand_color) ?? "#191C1B"),
       sectionDescription: typography.typography_roles.supporting.color ?? (dining ? getDiningTextColorDefaults(key, neutral).sectionDescription : "#191C1B"),
       category: typography.typography_roles.category.color ?? normalizeBackgroundColor(data.menuSite.brand_color) ?? "#191C1B",
-      price: typography.typography_roles.price.color ?? (dining ? getDiningTextColorDefaults(key, neutral).price : "#191C1B"),
+      price: dining ? typography.typography_roles.price.color ?? getDiningTextColorDefaults(key, neutral).price
+        // Basic: an unset price follows 메뉴명 (saved product ink first).
+        : resolvedMenuTextColors(data.menuSite.page_settings).product ?? typography.typography_roles.price.color ?? typography.typography_roles.itemName.color ?? "#191C1B",
       product: typography.typography_roles.itemName.color ?? (!dining ? typography.typography_roles.price.color : undefined) ?? "#191C1B",
       representative: typography.typography_roles.supporting.color ?? "#191C1B",
       supporting: typography.typography_roles.supporting.color ?? "#191C1B",

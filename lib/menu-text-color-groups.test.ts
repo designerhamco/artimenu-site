@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { MENU_TEXT_COLOR_GROUPS, getMenuTextColorGroups, getMenuTextColorLabel, getMenuTextColorDescription, resolvedMenuTextColors, normalizeMenuTextColors, readMenuTextColors, setMenuTextColorsFromForm, getMutedMenuPriceColor } from "./menu-text-colors";
@@ -99,7 +100,7 @@ test("Dining names only widget ink while Basic preserves its separate footer-not
 });
 
 test("Dining keeps title/category independent with one shared description control", () => {
-  assert.equal(getMenuTextColorGroups(false).length, 6);
+  assert.equal(getMenuTextColorGroups(false).length, 7);
   assert.equal(getMenuTextColorGroups(true).length, 8);
   assert.ok(!getMenuTextColorGroups(false).includes("pageTitle"));
   assert.ok(!getMenuTextColorGroups(true).includes("sectionDescription"));
@@ -134,7 +135,11 @@ test("Dining price colors preserve legacy product ink and independently save, re
   assert.equal(resolvedMenuTextColors(legacy,false).price,undefined);
   assert.equal(getMenuTextColorLabel("product",true),"상품명");
   assert.equal(getMenuTextColorLabel("price",true),"가격");
-  assert.ok(!getMenuTextColorGroups(false).includes("price"));
+  // Basic gained its own 가격 group (2026-12-16); 메뉴명 no longer names prices.
+  assert.ok(getMenuTextColorGroups(false).includes("price"));
+  assert.equal(getMenuTextColorLabel("product", false), "메뉴명");
+  assert.equal(getMenuTextColorLabel("price", false), "가격");
+  assert.equal(getMenuTextColorDescription("product", false), "상품명");
   const design:Record<string,unknown>=structuredClone(legacy.design),form=new FormData();
   form.set("text_colors_present","1");form.set("dining_text_colors_present","1");
   form.set("text_color_product","#223344");form.set("text_color_price","#C5A165");
@@ -182,4 +187,13 @@ test("Dining shared descriptions resolve old settings and persist/reset without 
   assert.equal(resolvedMenuTextColors(reset.menuSite.page_settings,true).supporting,undefined);
   assert.deepEqual(source,snapshot);
   assert.equal(resolvedMenuTextColors(old,false).sectionDescription,"#112233");
+});
+
+test("Basic price ink is opt-in: an unset price keeps following 메뉴명", () => {
+  const css = readFileSync(new URL("../components/menu-templates/shared/MenuAppearanceScope.module.css", import.meta.url), "utf8");
+  // The product rule still paints prices; the price rule only exists behind its own attribute.
+  assert.match(css, /\.scope\[data-text-color-product\][^{]*\.cafe-a-menu-price/);
+  assert.match(css, /\.scope\[data-text-color-price\] :global\(\.cafe-a-typography\[data-template-key\] :is\(\.cafe-a-menu-price/);
+  assert.ok(css.indexOf("[data-text-color-price] :global(.cafe-a-typography") > css.indexOf(".scope[data-text-color-product]"), "price rule wins over product rule");
+  assert.equal(resolvedMenuTextColors({ design: { textColors: { product: "#C8191F" }, textColorGroupsVersion: 2 } }).price, undefined);
 });
