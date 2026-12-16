@@ -1,5 +1,5 @@
 -- 주방 조리 담당 배정 (canvas OpsKitchenE 02 · 02-2 · 03, OpsKitchenE2 07; decisions 2026-12-14/16).
--- DRAFT: not applied anywhere. Apply only after the user approves it.
+-- Applied to production 2026-12-16 (user: "적용하고 병합"); recorded as version 20261216091012.
 --
 -- 1) menu_kitchen_assignment_rules: who makes what by default. One row per category (커피 · 음료 → 박서연) and,
 --    optionally, one row per menu that differs from its category (카페라떼만 → 이도윤). No row = 담당 없음.

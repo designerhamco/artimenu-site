@@ -9,7 +9,7 @@ import { readKitchenSettings, type KitchenAssignee, type KitchenItemSplit, type 
 
 /*
  * 주방 조리 담당 배정 (2026-12-16, canvas OpsKitchenE 02 · 02-2 · 03, OpsKitchenE2 07; migration
- * 20261216120000_kitchen_cook_assignees.sql). Rules (category / menu → person) decide who makes a line; a line is
+ * 20261216091012_kitchen_cook_assignees.sql). Rules (category / menu → person) decide who makes a line; a line is
  * stamped once, the first time the kitchen reads it, so later rule changes never move lines already in the kitchen.
  * Everything here fails soft: before the migration (or on a read error) the kitchen simply shows no assignees.
  */
