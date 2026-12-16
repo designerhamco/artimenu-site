@@ -1,4 +1,5 @@
 import AccountPageContent from "@/components/mypage/AccountPageContent";
+import { loadAccountEmails } from "@/lib/server/staff-emails";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { redirect } from "next/navigation";
@@ -153,6 +154,11 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
     if (!memberEmailBySiteAndUser.has(key)) memberEmailBySiteAndUser.set(key, invitation.email_normalized);
     if (invitation.display_name && !invitedNameByUser.has(invitation.accepted_by)) invitedNameByUser.set(invitation.accepted_by, invitation.display_name);
   }
+  // 직원 이메일 (2026-12-16): one e-mail per person — any accepted invitation, else the account itself.
+  const emailByUser = new Map<string, string>();
+  for (const [key, email] of memberEmailBySiteAndUser) { const userId = key.slice(key.indexOf(":") + 1); if (!emailByUser.has(userId)) emailByUser.set(userId, email); }
+  const missingEmailUsers = staffGroups.map(group => group.userId).filter(id => !emailByUser.has(id));
+  if (missingEmailUsers.length) for (const [id, email] of await loadAccountEmails(missingEmailUsers)) emailByUser.set(id, email);
   // 직원 별명 (2026-12-07): one name per person — the owner's edit on any membership, then the name typed when inviting.
   const nicknameByUser = new Map(staffGroups.map(group => [group.userId,
     resolveStaffDisplayName(...group.memberships.map(membership => membership.display_name), invitedNameByUser.get(group.userId))]));
@@ -195,7 +201,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
   // 메뉴판 추가 (2026-12-16): one entry per staff person for the "+ 메뉴판 추가" dialog and the invite-dialog hint.
   const addMenuSites = menuSites.map(menuSite => ({ id: menuSite.id, name: menuSite.name }));
   const addPeople = new Map<string, StaffAddMenuPerson>(staffGroups.map(group => {
-    const email = group.memberships.map(membership => memberEmailBySiteAndUser.get(`${membership.menu_site_id}:${membership.user_id}`)).find(Boolean) ?? null;
+    const email = emailByUser.get(group.userId) ?? null;
     return [group.userId, {
       userId: group.userId,
       name: nicknameByUser.get(group.userId) ?? email ?? `직원 ${group.userId.slice(0, 8)}`,
@@ -260,7 +266,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
               </div>
               {staffGroups.flatMap(group => group.memberships.map((membership, index) => {
                 const grouped = group.memberships.length > 1;
-                const email = memberEmailBySiteAndUser.get(`${membership.menu_site_id}:${membership.user_id}`);
+                const email = emailByUser.get(membership.user_id);
                 const nickname = nicknameByUser.get(membership.user_id) ?? null;
                 const staffEmail = email ?? `직원 ${membership.user_id.slice(0, 8)}`;
                 const staffName = nickname ?? staffEmail;

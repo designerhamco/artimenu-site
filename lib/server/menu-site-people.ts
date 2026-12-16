@@ -4,6 +4,7 @@ import type { Database } from "@/lib/supabase/types";
 import { resolvePermissionsForAccessRole, type MenuSitePermission } from "@/lib/menu-site-permissions";
 import { STAFF_INVITATION_ROLE_LABELS } from "@/lib/staff-invitations";
 import { resolveStaffDisplayName } from "@/lib/staff-nickname";
+import { loadAccountEmails } from "@/lib/server/staff-emails";
 
 export type MenuSiteStaffPerson = { userId: string; name: string | null; email: string | null; role: string; roleLabel: string; permissions: ReadonlySet<MenuSitePermission> };
 
@@ -28,13 +29,18 @@ export async function loadMenuSiteStaff(supabase: SupabaseClient<Database>, menu
   // 직원 별명 (2026-12-07): the owner names a person once for all menus, so any membership's name counts.
   const memberNames = new Map<string, string>();
   for (const row of members.data) if (row.display_name && !memberNames.has(row.user_id)) memberNames.set(row.user_id, row.display_name);
+  // One e-mail per person: any accepted invitation, else the account itself (메뉴판 추가 leaves no invitation).
+  const emailByUser = new Map<string, string>();
+  for (const [key, email] of emails) { const userId = key.slice(key.indexOf(":") + 1); if (!emailByUser.has(userId)) emailByUser.set(userId, email); }
+  const missing = members.data.map(row => row.user_id).filter(id => !emailByUser.has(id));
+  if (missing.length) for (const [id, email] of await loadAccountEmails(missing)) emailByUser.set(id, email);
   const rows = [...members.data].sort((a, b) => (a.accepted_at ?? "").localeCompare(b.accepted_at ?? ""));
   for (const row of rows) {
     const list = people.get(row.menu_site_id) ?? [];
     list.push({
       userId: row.user_id,
       name: resolveStaffDisplayName(memberNames.get(row.user_id), invitedNames.get(row.user_id)),
-      email: emails.get(`${row.menu_site_id}:${row.user_id}`) ?? null,
+      email: emails.get(`${row.menu_site_id}:${row.user_id}`) ?? emailByUser.get(row.user_id) ?? null,
       role: row.role,
       roleLabel: (STAFF_INVITATION_ROLE_LABELS as Record<string, string>)[row.role] ?? "직원",
       permissions: resolvePermissionsForAccessRole(row.role, row.permission_overrides),
