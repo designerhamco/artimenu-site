@@ -41,37 +41,35 @@ export function KitchenOrderMore({ order, cancel, busy }: Pick<KitchenOrderContr
           <MoreHorizontal aria-hidden="true" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="am-ops-kmenu">
+      <DropdownMenuContent align="end" className="am-kt-menu">
         <DropdownMenuItem variant="destructive" onSelect={cancel}><X aria-hidden="true" /> {order.paymentStatus === "manual_paid" || order.paymentStatus === "paid" ? "환불 후 취소" : "주문 취소"}</DropdownMenuItem>
-        <p className="am-ops-kmenu-hint">조리 전 주문만 여기서 취소해요. 조리 중부터는 카운터에서 취소해요.</p>
+        <p className="am-kt-menu-hint">조리 전 주문만 여기서 취소해요. 조리 중부터는 카운터에서 취소해요.</p>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
-/** ⋯ on a kitchen ticket (OpsSubC 04): 청구서 인쇄, 조리 전으로 되돌리기 and 주문 취소 live here instead of on the card. */
+/** ⋯ on a kitchen ticket (OpsSubC 04): 주방 영수증 인쇄, 조리 전으로 되돌리기 and 주문 취소 live here instead of on the card. */
 function KitchenCardMenu({ order, canManage, busy, move, cancel, print }: Pick<KitchenOrderControls, "order" | "canManage" | "busy" | "move" | "cancel"> & { print: (order: KitchenOrder, variant?: "bill" | "kitchen") => void }) {
   const stage = getKitchenStage(order.status);
-  const canPrint = stage !== "before";
   const canReturn = canManage && stage === "cooking" && canChangeKitchenStage(order, "return");
   // A cooking order with a pressed flag cannot go back; say so instead of hiding the step.
   const returnLocked = canManage && stage === "cooking" && !canReturn;
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <button type="button" className="am-ops-iconbtn" data-size="xs" aria-label={`주문 #${order.orderNumber} 더 보기`} title="더 보기" disabled={busy}>
+        <button type="button" className="am-kt-more" aria-label={`주문 #${order.orderNumber} 더 보기`} title="더 보기" disabled={busy}>
           <MoreHorizontal aria-hidden="true" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="am-ops-kmenu">
+      <DropdownMenuContent align="end" className="am-kt-menu">
         {/* 주방 영수증 (no prices) on every stage, 조리 전 included (2026-12-15, user note). */}
         <DropdownMenuItem onSelect={() => print(order, "kitchen")}><PrinterFill aria-hidden="true" /> 주방 영수증 인쇄</DropdownMenuItem>
-        {canPrint ? <DropdownMenuItem onSelect={() => print(order)}><PrinterFill aria-hidden="true" /> 청구서 인쇄</DropdownMenuItem> : null}
         {canReturn ? <DropdownMenuItem onSelect={() => move("return")}>조리 전으로 되돌리기</DropdownMenuItem> : null}
         {returnLocked ? <><DropdownMenuItem disabled>조리 전으로 되돌리기</DropdownMenuItem>
-          <p className="am-ops-kmenu-hint">완성 깃발을 누른 주문은 조리 전으로 되돌릴 수 없어요.</p></> : null}
+          <p className="am-kt-menu-hint">완성 깃발을 누른 주문은 조리 전으로 되돌릴 수 없어요.</p></> : null}
         {cancel ? <><DropdownMenuItem variant="destructive" onSelect={cancel}><X aria-hidden="true" /> {order.paymentStatus === "manual_paid" || order.paymentStatus === "paid" ? "환불 후 취소" : "주문 취소"}</DropdownMenuItem>
-          <p className="am-ops-kmenu-hint">조리 전 주문만 여기서 취소해요. 조리 중부터는 카운터에서 취소해요.</p></> : null}
+          <p className="am-kt-menu-hint">조리 전 주문만 여기서 취소해요. 조리 중부터는 카운터에서 취소해요.</p></> : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -102,10 +100,10 @@ export function KitchenOrderElapsed({ order, now }: { order: KitchenOrder; now: 
 }
 
 export function KitchenOrderPrint({ order, print }: { order: KitchenOrder; print: (order: KitchenOrder, variant?: "bill" | "kitchen") => void }) {
-  if (getKitchenStage(order.status) === "before") return null;
+  // The kitchen prints only the kitchen receipt (no prices); the customer bill is printed at the counter (2026-12-16).
   return (
-    <button type="button" className="am-ops-iconbtn" aria-label={`주문 #${order.orderNumber} 청구서 인쇄`}
-      title="청구서 인쇄" onClick={() => print(order)}><PrinterFill aria-hidden="true" /></button>
+    <button type="button" className="am-ops-iconbtn" aria-label={`주문 #${order.orderNumber} 주방 영수증 인쇄`}
+      title="주방 영수증 인쇄" onClick={() => print(order, "kitchen")}><PrinterFill aria-hidden="true" /></button>
   );
 }
 
@@ -131,6 +129,7 @@ export function KitchenOrderActions({ order, canManage, busy, move, finishAll, s
 export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDragEnd, selectionFull, menuFilter, print }: {
   controls: KitchenOrderControls;
   now: number | null;
+  /** Shown before the table on the chip while every room is in view (2026-12-16, user: "모든 룸꺼를 한번에"). */
   roomName?: string;
   onDrag: (orderId: string) => void;
   onDragEnd: () => void;
@@ -145,7 +144,7 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
   const late = elapsed !== null && elapsed >= KITCHEN_LATE_MINUTES;
   const allDone = order.items.length > 0 && order.items.every(item => item.done);
   return (
-    <article aria-label={`주문 #${order.orderNumber}`} className="am-ops-kcard" draggable={draggable}
+    <article aria-label={`주문 #${order.orderNumber}`} className="am-kt" draggable={draggable}
       data-kitchen-order={order.id} data-kitchen-draggable={draggable || undefined} data-kitchen-stage={stage} data-kitchen-late={late || undefined}
       onDragStart={event => {
         if (!draggable) return;
@@ -154,24 +153,25 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
         onDrag(order.id);
       }}
       onDragEnd={onDragEnd}>
-      <div className="am-ops-kcard-head">
+      <div className="am-kt-h">
         {stage !== "ready" ? <AmCheck label={`주문 #${order.orderNumber} 선택`} checked={selected} disabled={busy || (!selected && selectionFull)} onChange={select} /> : null}
-        <b className="am-ops-kcard-no">#{order.orderNumber}</b>
-        <span className="am-ops-kcard-table" title={roomName}><AmImportantStar mark={order.important} size={14} />{order.tableLabel}</span>
+        <b className="am-kt-no">#{order.orderNumber}</b>
+        <span className="am-kt-tab" title={roomName ? `${roomName} · ${order.tableLabel}` : order.tableLabel}><AmImportantStar mark={order.important} size={14} />{roomName ? <span className="am-kt-room">{roomName} ·</span> : null}<span className="am-kt-tno">{order.tableLabel}</span></span>
         <AmOpsSpacer />
-        {elapsed !== null ? <span className="am-ops-elapsed" data-late={late || undefined} data-kitchen-elapsed="" title="경과시간">
+        {elapsed !== null ? <span className="am-kt-el" data-late={late || undefined} data-kitchen-elapsed="" title="경과시간">
           {late ? <Clock aria-hidden="true" /> : null}<span className="sr-only">경과시간 </span><KitchenOrderElapsed order={order} now={now} />{late ? " · 늦음" : null}
         </span> : null}
         <KitchenCardMenu {...controls} print={print} />
       </div>
-      <ul className="am-ops-kitems" aria-label={`주문내역 (${order.items.length})`}>
+      <AmImportantMemo mark={order.important} />
+      <ul className="am-kt-items" aria-label={`주문내역 (${order.items.length})`}>
         {order.items.map((item, index) => {
           if (menuFilter && !menuFilter.has(kitchenMenuKey(item))) return null;
           const options = getKitchenOptionLabels(item.options);
           return (
             <li key={item.id} data-done={item.done || undefined}>
-              <b className="am-ops-kitem-qty">{item.quantity}×</b>
-              <span className="am-ops-kitem-copy">
+              <b className="am-kt-q">{item.quantity}×</b>
+              <span className="am-kt-n">
                 <span>{menuFilter ? `${index + 1}) ` : null}{item.name}{item.priceNote ? ` (${item.priceNote})` : ""}</span>
                 {options.price && <em><span className="sr-only">가격옵션 </span>– {options.price}</em>}
                 {options.product && <em><span className="sr-only">상품옵션 </span>– {options.product}</em>}
@@ -182,14 +182,13 @@ export default function KitchenOrderCard({ controls, now, roomName, onDrag, onDr
           );
         })}
       </ul>
-      <AmImportantMemo mark={order.important} />
-      {order.requestText ? <p className="am-ops-krequest"><b>요청사항</b>{order.requestText}</p> : null}
-      <div className="am-ops-kcard-foot">
+      {order.requestText ? <p className="am-kt-req"><b>요청사항</b>{order.requestText}</p> : null}
+      <div className="am-kt-f">
         <span className="am-ops-muted"><time dateTime={order.createdAt} title={formatKoreanDateTime(order.createdAt)}>{shortClock.format(new Date(order.createdAt))}</time> 주문
           {stage === "cooking" && allDone ? <> · <b>모두 완성</b></> : null}</span>
         <AmOpsSpacer />
-        {stage === "ready" ? <span className="am-ops-kwait">{order.status === "served" ? "픽업·서빙 완료" : "서빙 기다리는 중"}</span>
-          : canManage ? <button type="button" className="am-ops-knext" data-kitchen-next data-ready={stage === "cooking" && allDone || undefined}
+        {stage === "ready" ? <span className="am-kt-wait">{order.status === "served" ? "픽업·서빙 완료" : "서빙 기다리는 중"}</span>
+          : canManage ? <button type="button" className="am-kt-next" data-kitchen-next data-ready={stage === "cooking" && allDone || undefined}
             disabled={busy || (stage === "cooking" && !canChangeKitchenStage(order, "finish") && (!controls.finishAll || order.items.length === 0))}
             title={stage === "cooking" && !allDone ? "남은 메뉴도 함께 완료로 처리해요" : undefined}
             onClick={() => stage === "before" ? controls.move("start") : canChangeKitchenStage(order, "finish") ? controls.move("finish") : controls.finishAll?.()}>

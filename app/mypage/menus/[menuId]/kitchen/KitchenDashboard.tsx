@@ -7,6 +7,7 @@ import { List, PrinterFill, LayoutGrid } from "@/app/components/ui/site-icon";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { AmCheck, AmOpsTitlebarTools, AmViewSwitch } from "@/components/renewal/AmOpsWork";
+import { AmOpsWideToggle } from "@/components/renewal/AmOpsWideToggle";
 import { X } from "@/app/components/ui/site-icon";
 import ReceiptPrintSheet from "@/components/mypage/ReceiptPrintSheet";
 import { readKitchenShortcutParams } from "@/lib/kitchen-shortcut";
@@ -23,7 +24,6 @@ import KitchenMenuFilter from "./KitchenMenuFilter";
 import KitchenOrderCard, { KITCHEN_LATE_MINUTES, kitchenElapsedMinutes, type KitchenOrderControls } from "./KitchenOrderCard";
 import KitchenOrderList from "./KitchenOrderList";
 import KitchenToolbar, { KitchenStageFilter, type KitchenSearchField } from "./KitchenToolbar";
-import styles from "./KitchenDashboard.module.css";
 
 /** 어둡게 보기 (renewal C): kept on this device only. */
 const KITCHEN_THEME_KEY = "artimenu:kitchen-dark";
@@ -255,16 +255,16 @@ export default function KitchenDashboard({
       <div className="print:hidden">
         <AmOpsTitlebarTools>
           {/* 룸 고르기는 룸이 둘 이상일 때만 (2026-12-14): one room needs no switch. Phones show it too. */}
-          {rooms.length > 1 ? <span className="am-ops-krooms"><AmViewSwitch label="룸 선택" value={activeRoom} onChange={value => {
+          {rooms.length > 1 ? <span className="am-kt-rooms"><AmViewSwitch label="룸 선택" value={activeRoom} onChange={value => {
             setRoomFilter(value);
             setMenuFilter(null);
             setSelection([]);
           }} items={[{ value: "all", label: "모든 룸" }, ...rooms.map(room => ({ value: room.id, label: room.name }))]} /></span> : null}
           {/* No 직접 주문 받기 here: taking orders is the counter's job (2026-12-14, user: "카운터에만 필요한거 아냐?"). Narrow tablets (640–1099px): the view tools wrap to the second row. */}
           <span className="am-ops-spacer am-ops-kwrap" aria-hidden="true" />
-          <span className="am-ops-titlebar-note" role="status">15분 넘은 주문 <b data-late={lateCount > 0 || undefined}>{lateCount}</b></span>
+          <span className="am-ops-titlebar-note am-kt-late" data-late={lateCount > 0 || undefined} role="status">15분 넘은 주문 <b data-late={lateCount > 0 || undefined}>{lateCount}</b></span>
           <Fragment key="reception-control">{receptionControl}</Fragment>
-            <span className="am-ops-kitchen-theme">
+            <span className="am-kt-theme">
               <span id={`${boardId}-theme`}>어둡게 보기</span>
               <SwitchPrimitive.Root checked={dark} onCheckedChange={changeTheme} aria-labelledby={`${boardId}-theme`} className="am-switch am-switch-sm">
                 <SwitchPrimitive.Thumb className="am-switch-thumb" />
@@ -274,9 +274,10 @@ export default function KitchenDashboard({
             items={[{ value: "board", label: "칸반", icon: <LayoutGrid aria-hidden="true" /> }, { value: "list", label: "리스트", icon: <List aria-hidden="true" /> }]} />
           {view === "board" ? <KitchenMenuFilter iconOnly {...menuFilterProps} /> : null}
           {nowButton}
+          <AmOpsWideToggle />
         </AmOpsTitlebarTools>
-        <div className={styles.workspace} data-room-tabs-surface>
-          {view === "list" ? <div className={styles.toolbar}>
+        <div className="am-kw" data-room-tabs-surface>
+          {view === "list" ? <div className="am-kw-tools">
             <KitchenToolbar query={query} setQuery={setQuery} searchField={searchField} setSearchField={setSearchField}
               sort={sort} setSort={setSort} />
           </div> : null}
@@ -284,8 +285,8 @@ export default function KitchenDashboard({
           <div id={boardId} aria-label="주방 주문" aria-busy={pending}>
             {view === "board" ? (
               <>
-                <div className={`${styles.mobileTools} lg:hidden`}>
-                  {mobileStage && <div className="am-segment am-ops-view am-ops-kstages" role="group" aria-label="조리 상태 보기">
+                <div className="am-kw-mobile lg:hidden">
+                  {mobileStage && <div className="am-segment am-ops-view am-kt-stages" role="group" aria-label="조리 상태 보기">
                     {visibleStages.map(value => (
                       <button key={value} type="button" aria-pressed={mobileStage === value} onClick={() => setStage(value)}>
                         {STAGE_NAMES[value]} {ordersByStage[value].length}
@@ -293,9 +294,9 @@ export default function KitchenDashboard({
                     ))}
                   </div>}
                 </div>
-                {!visibleStages.length && <p className={`${styles.empty} am-ops-muted`}>표시할 조리 상태를 선택해 주세요.</p>}
-                <div className={styles.boardWrap} data-now-open={showProgress || undefined}>
-                <div className={styles.board} data-stage-count={visibleStages.length}>
+                {!visibleStages.length && <p className="am-kw-empty am-ops-muted">표시할 조리 상태를 선택해 주세요.</p>}
+                <div className="am-kw-wrap" data-now-open={showProgress || undefined}>
+                <div className="am-kb" data-stage-count={visibleStages.length}>
                   {KITCHEN_STAGES.filter(value => visibleStages.includes(value)).map(value => {
                     const stageOrders = ordersByStage[value];
                     const stageIds = stageOrders.map(order => order.id);
@@ -306,7 +307,7 @@ export default function KitchenDashboard({
                     const canDrop = canManage && !pending && dragged && (asksFirst || canChangeKitchenStage(dragged, KITCHEN_STAGE_ACTIONS[value]));
                     const headingId = `${boardId}-${value}`;
                     return (
-                      <section key={value} className={styles.column} aria-labelledby={headingId}
+                      <section key={value} className="am-kc" aria-labelledby={headingId}
                         data-stage={value} data-mobile-active={mobileStage === value}
                         data-drop-target={dropTarget === value || undefined}
                         onDragOver={event => {
@@ -325,23 +326,23 @@ export default function KitchenDashboard({
                           if (asksFirst) setFinishId(dragged.id);
                           else move([dragged.id], KITCHEN_STAGE_ACTIONS[value]);
                         }}>
-                        <header className={styles.columnHeader}>
-                          <h3 id={headingId} className={`${styles.stageName} am-ops-kcol-name`}>
+                        <header className="am-kc-h">
+                          <h3 id={headingId} className="am-kc-title am-kc-name">
                             {STAGE_NAMES[value]}
-                            <span className={`${styles.stageCount} am-ops-kcol-count`}>{stageOrders.length}</span>
+                            <span className="am-kc-n am-kc-count">{stageOrders.length}</span>
                           </h3>
                           {value !== "ready" && stageIds.length > 0 ? <AmCheck label={`${KITCHEN_STAGE_LABELS[value]} 주문 모두 선택`} disabled={pending}
                             checked={allSelected} indeterminate={stageSelected > 0}
                             onChange={() => selectOrders(stageIds, !allSelected && !(selectionFull && stageSelected > 0))} /> : null}
                         </header>
-                        <div className={styles.columnBody}>
-                          <div className={styles.orderArea}>
+                        <div className="am-kc-b">
+                          <div className="am-kc-area">
                             {stageOrders.length ? (
-                              <div className={styles.orderGrid}>{stageOrders.map(order => (
-                                <KitchenOrderCard key={order.id} controls={controls(order)} now={now} roomName={roomName(order)} menuFilter={selectedMenus}
+                              <div className="am-kc-grid">{stageOrders.map(order => (
+                                <KitchenOrderCard key={order.id} controls={controls(order)} now={now} roomName={activeRoom === "all" && rooms.length > 1 ? roomName(order) : undefined} menuFilter={selectedMenus}
                                   onDrag={id => { if (selectedMenus) setNote({ kind: "filter" }); else setDraggedId(id); }} onDragEnd={clearDrag} selectionFull={selectionFull} print={printOrder} />
                               ))}</div>
-                            ) : <p className={`${styles.columnEmpty} am-ops-kcol-empty`}>{STAGE_NAMES[value]} 주문이 없어요</p>}
+                            ) : <p className="am-kc-emptybox am-kc-empty">{STAGE_NAMES[value]} 주문이 없어요</p>}
                           </div>
                         </div>
                       </section>
@@ -352,8 +353,8 @@ export default function KitchenDashboard({
                 </div>
               </>
             ) : (
-              <div className={styles.boardWrap} data-now-open={showProgress || undefined}>
-                <div className={styles.listView}>
+              <div className="am-kw-wrap" data-now-open={showProgress || undefined}>
+                <div className="am-kw-list">
                 <KitchenOrderList orders={visibleOrders} controls={controls} now={now} roomName={roomName}
                   menuFilter={selectedMenus} menuFilterControl={<KitchenMenuFilter iconOnly {...menuFilterProps} />}
                   stageFilterControl={<KitchenStageFilter iconOnly {...stageFilterProps} />}
@@ -367,7 +368,7 @@ export default function KitchenDashboard({
 
           {/* OpsSubC2 04: a white card floating at the bottom centre while tickets are picked — n건 선택, only the
               steps every picked ticket can take (조리 시작 / 조리 완료 black, 되돌리기 white), 청구서 인쇄, ✕. */}
-          {selectedOrders.length > 0 ? <footer className="am-ops-kbulk" aria-label="선택한 주문 일괄 처리">
+          {selectedOrders.length > 0 ? <footer className="am-kt-bulk" aria-label="선택한 주문 일괄 처리">
             <span role="status">{selectedOrders.length}건 선택</span>
             {/* 한꺼번에 조리 완료 stays visible (grey) while every picked order is cooking but some menu flags are still
                 open, so the action is known; it turns black once every picked order is fully flagged. */}
@@ -380,17 +381,17 @@ export default function KitchenDashboard({
                 title={asksFirst ? "남은 메뉴도 함께 완료로 처리해요" : undefined}
                 onClick={() => { const ids = selectedOrders.map(order => order.id); if (!asksFirst) move(ids, action); else if (!filterBlocks(ids, "finish")) setBulkFinishIds(ids); }}>{BULK_LABELS[action]}</button>;
             })}
-            <button type="button" className={amButtonClass()} disabled={pending} onClick={() => setPrinting(selectedOrders.map(order => ({ order, variant: "bill" as const })))}><PrinterFill aria-hidden="true" /> 청구서 인쇄</button>
+            <button type="button" className={amButtonClass()} disabled={pending} onClick={() => setPrinting(selectedOrders.map(order => ({ order, variant: "kitchen" as const })))}><PrinterFill aria-hidden="true" /> 주방 영수증 인쇄</button>
             <button type="button" className="am-ops-iconbtn" aria-label="선택 해제" onClick={() => setSelection([])}><X aria-hidden="true" /></button>
           </footer> : null}
           {(() => {
             const done = note?.kind === "done" ? orders.find(order => order.id === note.orderId) : undefined;
-            if (note?.kind === "filter" && selectedMenus) return <div className="am-ops-knote" role="status" data-above-bulk={selectedOrders.length > 0 || undefined}>
+            if (note?.kind === "filter" && selectedMenus) return <div className="am-kt-note" role="status" data-above-bulk={selectedOrders.length > 0 || undefined}>
               <span>메뉴 필터를 풀어야 주문을 옮길 수 있어요</span>
               <button type="button" className={amButtonClass({ variant: "primary" })} onClick={() => { setMenuFilter(null); setNote(null); }}>필터 풀기</button>
               <button type="button" className="am-ops-iconbtn" aria-label="닫기" onClick={() => setNote(null)}><X aria-hidden="true" /></button>
             </div>;
-            if (done && canManage && canChangeKitchenStage(done, "finish")) return <div className="am-ops-knote" role="status" data-above-bulk={selectedOrders.length > 0 || undefined}>
+            if (done && canManage && canChangeKitchenStage(done, "finish")) return <div className="am-kt-note" role="status" data-above-bulk={selectedOrders.length > 0 || undefined}>
               <span><b>#{done.orderNumber}</b> 모든 메뉴가 완료됐어요</span>
               <button type="button" className={amButtonClass({ variant: "primary" })} disabled={pending} onClick={() => { setNote(null); submit({ menuSiteId, orderIds: [done.id], action: "finish" }); }}>조리 완료</button>
               <button type="button" className="am-ops-iconbtn" aria-label="닫기" onClick={() => setNote(null)}><X aria-hidden="true" /></button>
