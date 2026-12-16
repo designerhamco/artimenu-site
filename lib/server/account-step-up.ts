@@ -22,7 +22,23 @@ import { createClient } from "@/lib/supabase/server";
 
 const TABLE = "account_step_up_challenges";
 
-type Session = { userId: string; sessionId: string; email: string | null };
+type Session = { userId: string; sessionId: string; email: string | null; loginAt: number | null };
+
+// 로그인할 때 직접 넣은 것(비밀번호·메일 코드·인증 앱)만 본인 확인으로 친다. 카카오 같은 외부 로그인과 토큰 갱신은 제외.
+const FRESH_LOGIN_METHODS = new Set(["password", "otp", "totp", "mfa/totp"]);
+
+function readLoginAt(amr: unknown): number | null {
+  if (!Array.isArray(amr)) return null;
+  let latest: number | null = null;
+  for (const entry of amr) {
+    const method = (entry as { method?: unknown })?.method;
+    const timestamp = (entry as { timestamp?: unknown })?.timestamp;
+    if (typeof method !== "string" || !FRESH_LOGIN_METHODS.has(method) || typeof timestamp !== "number") continue;
+    const at = timestamp * 1000;
+    if (latest === null || at > latest) latest = at;
+  }
+  return latest;
+}
 
 export class StepUpError extends Error {
   constructor(message: string, readonly status = 400, readonly retryAt?: number) { super(message); }
@@ -38,7 +54,7 @@ async function readSession(supabase?: ServerClient): Promise<Session | null> {
   const userId = typeof claims.sub === "string" ? claims.sub : null;
   const sessionId = typeof claims.session_id === "string" ? claims.session_id : null;
   if (!userId || !sessionId) return null;
-  return { userId, sessionId, email: typeof claims.email === "string" ? claims.email : null };
+  return { userId, sessionId, email: typeof claims.email === "string" ? claims.email : null, loginAt: readLoginAt(claims.amr) };
 }
 
 function hashCode(session: Session, code: string) {
@@ -65,7 +81,10 @@ async function hasTotp(supabase: ServerClient) {
 export async function hasRecentStepUp(supabase?: ServerClient, scope: StepUpScope = "default"): Promise<boolean> {
   const session = await readSession(supabase);
   if (!session) return false;
-  const since = new Date(Date.now() - stepUpWindowMs(scope)).toISOString();
+  const windowStart = Date.now() - stepUpWindowMs(scope);
+  // 방금 비밀번호(또는 메일 코드·인증 앱)로 로그인한 세션은 그 로그인이 곧 본인 확인이다 (2026-12-16, user: "다시 안묻는다면서 왜이렇게 물어대는거야").
+  if (session.loginAt !== null && session.loginAt >= windowStart && session.loginAt <= Date.now() + 60_000) return true;
+  const since = new Date(windowStart).toISOString();
   const { data, error } = await admin().from(TABLE)
     .select("id")
     .eq("user_id", session.userId)
@@ -124,14 +143,21 @@ export async function sendStepUpEmailCode(purposeInput: unknown): Promise<{ expi
   const db = admin();
   const now = Date.now();
   const { data: recent, error: recentError } = await db.from(TABLE)
-    .select("created_at")
+    .select("created_at, session_id, expires_at, verified_at")
     .eq("user_id", session.userId)
     .eq("method", "email")
     .gte("created_at", new Date(now - 30 * 60 * 1000).toISOString())
     .order("created_at", { ascending: false })
     .limit(10);
   if (recentError) throw new StepUpError("코드를 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.", 500);
-  const retryAt = nextSendAllowedAt((recent as { created_at: string }[]).map(row => Date.parse(row.created_at)), now);
+  const rows = recent as { created_at: string; session_id: string; expires_at: string; verified_at: string | null }[];
+  const retryAt = nextSendAllowedAt(rows.map(row => Date.parse(row.created_at)), now);
+  // 1분 안에 같은 세션으로 보낸 코드가 아직 쓸 수 있으면 오류 대신 그 코드를 그대로 쓰게 한다 (창을 다시 연 경우).
+  const latest = rows[0];
+  if (retryAt && latest && latest.session_id === session.sessionId && !latest.verified_at
+    && Date.parse(latest.expires_at) > now && now - Date.parse(latest.created_at) < 60 * 1000) {
+    return { expiresAt: Date.parse(latest.expires_at), resendAt: retryAt };
+  }
   if (retryAt) throw new StepUpError("코드를 너무 자주 받았어요. 잠시 뒤 다시 받아 주세요.", 429, retryAt);
 
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
