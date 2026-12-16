@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:theme="@android:style/Theme.Material.Light.Dialog.NoActionBar">
+        <activity android:name=".FakePayActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="com.artimenu.fakevan.inapp" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="artimenufake" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

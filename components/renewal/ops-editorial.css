@@ -277,6 +277,10 @@
 .am-ops-paymethod label:last-child span { border-radius: 0 4px 4px 0; }
 .am-ops-paymethod input:checked + span { position: relative; border-color: #000; background: #000; color: #fff; font-weight: 700; }
 .am-ops-paymethod input:focus-visible + span { outline: 2px solid #000; outline-offset: 2px; }
+/* Locked while a card terminal payment is pending or approved (OrderPointOperationDialog): 카드 stays chosen. */
+.am-ops-paymethod:disabled input[type="radio"] { opacity: 0; appearance: none; cursor: default; }
+.am-ops-paymethod:disabled label { cursor: default; }
+.am-ops-paymethod:disabled input:not(:checked) + span { color: #999; }
 :root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] [data-ops-key]:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }
 :root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] [data-ops-key]:not(:disabled):hover { border-color: #e63f00; background: #e63f00; }
 :root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-kv-total dd { font-size: 20px; font-weight: 700; }

@@ -1,9 +1,11 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { useActionState, useId, useRef, useState, type FormEvent } from "react";
 import { AmButton, AmField, AmNotice, AmTextarea } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { formatAmount } from "@/components/mypage/OrderReceipt";
+import { useNativeCardTerminal } from "@/components/mypage/useNativeCardTerminal";
+import { payWithNativeCardTerminal, type NativeCardApproval } from "@/lib/native-app";
 import { canCancelTableOrder, canRecordTableOrderPayment, canRefundPaidOrder } from "@/lib/order-management";
 import type { OrderDashboardOrder, OrderDashboardPageData } from "@/lib/server/order-management-service";
 import { initialOrderManagementActionState, type OrderManagementActionState } from "./action-state";
@@ -61,19 +63,41 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
     ? batchOrders.length === operation.orderIds?.length && batchOrders.every(item => isPointOrderOperationAllowed(item, permissions, "payment"))
     : isPointOrderOperationAllowed(order, permissions, operation.kind);
   const formId = useId();
+  // Card payment through the ArtiMenu app's payment app (앱투앱, docs/android-app.md): with 카드 chosen, the button
+  // opens the payment app first and records the payment only after it approves. Outside the app nothing changes.
+  const { terminal } = useNativeCardTerminal();
+  const [method, setMethod] = useState("manual_card");
+  const [card, setCard] = useState<{ pending: boolean; approval?: NativeCardApproval; error?: string }>({ pending: false });
+  const approvedRef = useRef(false);
+  const amount = batch ? batchOrders.reduce((sum, item) => sum + item.totalAmount, 0) : order?.totalAmount ?? 0;
+  const viaTerminal = payment && terminal !== null && method === "manual_card" && !card.approval;
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (!viaTerminal || approvedRef.current) return;
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    setCard({ pending: true });
+    payWithNativeCardTerminal(amount).then(approval => {
+      approvedRef.current = true;
+      setCard({ pending: false, approval });
+      form.requestSubmit(submitter instanceof HTMLElement ? submitter : undefined);
+    }, (error: unknown) => {
+      setCard({ pending: false, error: error instanceof Error ? error.message : "카드 결제를 하지 못했어요." });
+    });
+  };
   // Store-operations C dialog (2026-12-13): the ops AmDialog with renewal fields; same form names, intents and checks.
   return (
-    <AmDialog open onOpenChange={open => { if (!open) close(); }} busy={pending} size="sm" surface="ops" onCloseAutoFocus={onCloseAutoFocus}
+    <AmDialog open onOpenChange={open => { if (!open) close(); }} busy={pending || card.pending} size="sm" surface="ops" onCloseAutoFocus={onCloseAutoFocus}
       title={payment ? `${pointLabel} 결제` : refund ? "환불 후 주문취소" : "주문취소"}
       subtitle={payment ? `미결제 ${batch ? batchOrders.length : 1}건을 결제했다고 기록해요` : <>{pointLabel}{order && ` · 주문 #${order.orderNumber}`}</>}
       footer={<>
-        <AmButton disabled={pending} onClick={close}>{payment ? "취소" : "닫기"}</AmButton>
+        <AmButton disabled={pending || card.pending} onClick={close}>{payment ? "취소" : "닫기"}</AmButton>
         <AmButton type="submit" form={formId} name="intent" value={batch ? "manual-payment-batch" : payment ? "manual-payment" : refund ? "refund" : "cancel"}
-          disabled={pending || !allowed} variant={payment ? "primary" : "danger-fill"} data-ops-key={payment || undefined}>
-          {payment ? "결제했어요" : refund ? "환불하고 취소" : "주문취소"}
+          disabled={pending || card.pending || !allowed} variant={payment ? "primary" : "danger-fill"} data-ops-key={payment || undefined}>
+          {payment ? (card.pending ? "결제 앱에서 결제 중…" : viaTerminal ? "카드 단말기로 결제" : "결제했어요") : refund ? "환불하고 취소" : "주문취소"}
         </AmButton>
       </>}>
-      <form id={formId} action={submit} className="am-ops-dlg">
+      <form id={formId} action={submit} onSubmit={onSubmit} className="am-ops-dlg">
         <input type="hidden" name="source" value="table-detail" />
         <input type="hidden" name="menuSiteId" value={menuSiteId} />
         <input type="hidden" name="orderId" value={operation.orderId} />
@@ -84,7 +108,7 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
               {batchOrders.map(item => <div key={item.id}><dt>주문 #{item.orderNumber}</dt><dd>{formatAmount(item.totalAmount)}</dd></div>)}
               <div className="am-kv-total"><dt>결제할 금액</dt><dd>{formatAmount(batchOrders.reduce((sum, item) => sum + item.totalAmount, 0))}</dd></div>
             </dl>
-            <PaymentMethodChoice />
+            <PaymentMethodChoice onMethodChange={setMethod} locked={Boolean(card.approval) || card.pending} />
           </>
         ) : order && (payment ? (
           <>
@@ -92,7 +116,7 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
               <div><dt>주문 #{order.orderNumber}</dt><dd>{formatAmount(order.totalAmount)}</dd></div>
               <div className="am-kv-total"><dt>결제할 금액</dt><dd>{formatAmount(order.totalAmount)}</dd></div>
             </dl>
-            <PaymentMethodChoice />
+            <PaymentMethodChoice onMethodChange={setMethod} locked={Boolean(card.approval) || card.pending} />
           </>
         ) : (
           <>
@@ -107,6 +131,12 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
             </AmField>
           </>
         ))}
+        {payment && terminal && method === "manual_card" && !card.approval && !card.error && <AmNotice tone="info">카드는 {terminal.name}으로 결제해요{terminal.testMode ? " (시험 서버)" : ""}. 승인되면 결제 완료로 기록해요.</AmNotice>}
+        {card.error && <AmNotice tone="error" role="alert">{card.error}</AmNotice>}
+        {card.approval && <AmNotice tone={feedback.status === "error" ? "warning" : "success"} role="status">
+          카드 승인 완료 · {card.approval.cardName ? `${card.approval.cardName} · ` : ""}승인번호 {card.approval.approvalNo}
+          {feedback.status === "error" && ". 결제 기록만 남지 않았어요. ‘결제했어요’를 다시 눌러 기록해 주세요."}
+        </AmNotice>}
         {feedback.status === "error" && <AmNotice tone="error" role="alert">{feedback.message}</AmNotice>}
         {!allowed && <AmNotice tone="warning" role="status">주문 상태가 바뀌었어요. 주문 내역을 확인해 주세요.</AmNotice>}
       </form>
@@ -114,15 +144,18 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
   );
 }
 
-/** 결제 수단 (OpsCounterE 04): two joined boxes on real radios, the same `method` values as before (card first). */
-export function PaymentMethodChoice() {
-  return (
-    <fieldset className="am-ops-paymethod">
+/** 결제 수단 (OpsCounterE 04): two joined boxes on real radios, the same `method` values as before (card first).
+ *  `locked` (a card terminal approval is pending or done) keeps 카드: the radios are off and a hidden field sends it. */
+export function PaymentMethodChoice({ onMethodChange, locked = false }: { onMethodChange?: (method: string) => void; locked?: boolean } = {}) {
+  return (<>
+    {locked && <input type="hidden" name="method" value="manual_card" />}
+    <fieldset className="am-ops-paymethod" disabled={locked}
+      onChange={event => { const target = event.target; if (target instanceof HTMLInputElement && target.name === "method") onMethodChange?.(target.value); }}>
       <legend>결제 수단</legend>
       <div>
         <label><input type="radio" name="method" value="manual_card" defaultChecked /><span>카드</span></label>
         <label><input type="radio" name="method" value="manual_cash" /><span>현금</span></label>
       </div>
     </fieldset>
-  );
+  </>);
 }

@@ -38,13 +38,37 @@ class NativeBridge(private val activity: Activity, private val webView: WebView)
         activity.runOnUiThread { activity.startActivity(Intent(activity, PrinterSettingsActivity::class.java)) }
     }
 
+    /** `{ "configured": true, "provider": "kis", "name": "KIS 결제 앱", "testMode": true }` or `{ "configured": false }`. */
+    @JavascriptInterface
+    fun cardTerminalInfo(): String {
+        if (!trusted) return CardTerminalConfig.NOT_CONFIGURED
+        return CardTerminalConfig.load(activity)?.toInfoJson() ?: CardTerminalConfig.NOT_CONFIGURED
+    }
+
+    /** [request] = `{ "amount": 15000 }`. Answers with an `artimenu-native-card` event (CardResult.toJson). */
+    @JavascriptInterface
+    fun payByCard(jobId: String, request: String) {
+        if (!trusted) return
+        val amount = try { JSONObject(request).optLong("amount", 0) } catch (error: Exception) { 0L }
+        if (amount <= 0) { answerCard(jobId, CardResult(false, "invalid", "결제할 금액이 없어요.")); return }
+        activity.runOnUiThread { (activity as? MainActivity)?.startCardPayment(jobId, amount) }
+    }
+
+    @JavascriptInterface
+    fun openCardTerminalSettings() {
+        if (!trusted) return
+        activity.runOnUiThread { activity.startActivity(Intent(activity, CardTerminalSettingsActivity::class.java)) }
+    }
+
+    fun answerCard(jobId: String, result: CardResult) = dispatch("artimenu-native-card", result.toJson(jobId))
+
     private fun answer(jobId: String, failure: String?) {
         val detail = JSONObject().put("jobId", jobId).put("ok", failure == null)
         if (failure != null) detail.put("message", failure)
         dispatch("artimenu-native-print", detail.toString())
     }
 
-    /** Tells the page that the printer may have changed (back from 프린터 설정). */
+    /** Tells the page that the printer or card terminal may have changed (back from 프린터 설정 · 카드 결제 연결). */
     fun printerChanged() = dispatch("artimenu-native-printer-changed", "null")
 
     private fun dispatch(event: String, detailJson: String) {

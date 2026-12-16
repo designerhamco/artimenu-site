@@ -2,6 +2,7 @@ import "@/components/renewal/ops-prepay.css";
 import { amButtonClass } from "@/components/renewal";
 import { AmOpsCard, AmOpsChip, AmOpsSettingRow } from "@/components/renewal/AmOps";
 import { Lock } from "@/app/components/ui/site-icon";
+import NativeCardTerminalCard from "@/components/mypage/NativeCardTerminalCard";
 
 /**
  * 후결제 설정 (canvas OpsPrepay 10-5): a placeholder for connecting the store's card reader / POS, so 결제하기 can send
@@ -11,6 +12,7 @@ import { Lock } from "@/app/components/ui/site-icon";
 export default function PostpayTerminalSettings() {
   return <div className="am-ops-page am-ops-prepay">
     <div className="am-ops-prepay-main">
+      <NativeCardTerminalCard />
       <AmOpsCard flush title="후결제 설정" meta={<AmOpsChip><Lock aria-hidden="true" />준비 중</AmOpsChip>}>
         <p className="am-ops-prepay-lead">카드 리더기 · POS와 연결하는 기능을 준비하고 있어요. 열리면 여기서 결제기를 연결해요.</p>
       </AmOpsCard>
