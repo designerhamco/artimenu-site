@@ -2683,7 +2683,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                     ...(activeMenuTab === "active" ? staffMenuCardViewModels.map(card => ({ key: card.key, title: card.title, serviceCategory: card.service.category, visibility: card.visibility, content: renderStaffMenuCard(card) })) : []),
                   ]}
                   notices={<>
-                    {pendingStaffInvitation ? <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm">직원 초대가 와 있어요 · {pendingStaffInvitation.menuNames.join(", ") || "메뉴판"} <Link href="/staff/invitations/review" className="font-semibold underline underline-offset-4">초대 확인하기</Link></p></ContentPanel> : null}
+                    {pendingStaffInvitation ? <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm">직원 초대가 와 있어요 · {pendingStaffInvitation.menuNames.join(", ") || "메뉴판"} <Link href="/staff/invitations/review">초대 확인하기</Link></p></ContentPanel> : null}
                     {mypageNotice && messageCode !== "staff-invitation-accepted" ? <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm">{mypageNotice}</p></ContentPanel> : null}
                     {menuSitesError ? <ContentPanel as="aside" surface="danger" density="compact"><p className="type-body-sm" role="alert">메뉴판 목록을 불러오지 못했습니다: {menuSitesError.message}</p></ContentPanel> : null}
                     {shouldLoadMenuConnections && !menuConnectionsAvailable ? <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm" role="alert">메뉴판 연결 상태를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p></ContentPanel> : null}
