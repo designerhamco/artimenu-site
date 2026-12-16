@@ -188,18 +188,71 @@
 .am-kt-menu.am-kt-menu [role="menuitem"][data-variant="destructive"] { color: #e00000; }
 .am-kt-menu-hint { margin: 0; padding: 0 10px 6px; font-size: 12px; line-height: 1.5; color: #999; }
 
-/* ---------- list view (the counter list table, kitchen menu cell) ---------- */
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl .am-ops-otable td { padding-top: 12px; padding-bottom: 12px; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-menu > ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-menu > ul > li {
-  display: grid; grid-template-columns: 28px minmax(0, 1fr) 32px; gap: 8px; align-items: center; min-height: 32px;
+/* ---------- list view (canvas OpsKitchenE2 05; its own table, not the counter list) ---------- */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl { overflow-x: auto; border: 1px solid var(--kt-line); border-radius: 4px; background: var(--kt-face); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-table { width: 100%; min-width: 960px; border-collapse: collapse; table-layout: fixed; color: var(--kt-ink); font-size: 14px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-c-check { width: 52px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-c-tab { width: 120px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-c-no { width: 104px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-c-time { width: 84px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-c-el { width: 120px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-c-prog { width: 88px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-c-todo { width: 168px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-table th {
+  height: 44px; padding: 0 12px; border-bottom: 1px solid var(--kt-ink); background: var(--kt-face);
+  color: var(--kt-ink-3); font-size: 13px; font-weight: 600; text-align: left; white-space: nowrap;
 }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-q { font-size: 15px; font-weight: 700; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-n { display: grid; gap: 2px; min-width: 0; font-size: 15px; font-weight: 600; color: var(--kt-ink); text-decoration: none; overflow-wrap: anywhere; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-n > small { font-size: 13px; font-weight: 400; color: var(--kt-ink-3); text-decoration: none; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-table td {
+  height: 64px; padding: 12px; border-top: 1px solid var(--kt-line); vertical-align: middle; font-size: 14px;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-table :is(th, td):first-child { padding-left: 20px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-table :is(th, td):last-child { padding-right: 20px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-table .am-kl-end { text-align: right; }
+/* Column-head filters: both plain 28px icons (the menu filter keeps its black count while filtering). */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-th .am-ops-kfilter {
+  position: relative; width: 28px; height: 28px; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--kt-ink-3);
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-th .am-ops-kfilter[data-on] { color: var(--kt-ink); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-th .am-ops-kfilter svg { width: 16px; height: 16px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-th { display: inline-flex; align-items: center; gap: 4px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-grp > td {
+  height: auto; padding: 10px 20px; border-top: 1px solid var(--kt-line); background: var(--kt-gray); font-size: 13px; font-weight: 700;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-grp i { margin-left: 4px; font-style: normal; font-weight: 600; color: var(--kt-ink-4); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-tab { display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 700; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-sub { display: block; margin-top: 2px; font-size: 12px; color: var(--kt-ink-3); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-no { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-muted { color: var(--kt-ink-4); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-el { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--kt-ink-2); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-el[data-late] {
+  display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 4px;
+  background: var(--kt-late-bg); color: var(--kt-late-ink); font-size: 13px; font-weight: 700;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-menu > ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-menu > ul > li {
+  display: grid; grid-template-columns: 28px minmax(0, 340px) 32px 32px; gap: 8px; align-items: center; min-height: 32px;
+}
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-menu > ul > li[data-fresh] { margin-left: -12px; padding-left: 9px; border-left: 3px solid #ff4600; background: #fff4ed; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-q { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-n { min-width: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-n > small { font-size: 13px; font-weight: 400; color: var(--kt-ink-3); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-menu li[data-done] .am-kl-n { color: var(--kt-ink-4); }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-menu .am-kt-flag { width: 32px; height: 32px; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-req { margin: 8px 0 0; padding: 6px 10px; border-radius: 4px; background: var(--kt-gray); font-size: 13px; color: var(--kt-ink-2); }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-memo { display: block; margin-top: 4px; font-size: 13px; color: var(--kt-ink-3); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-menu .am-kt-avwrap { width: 32px; height: 32px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-req { display: inline-block; margin: 8px 0 0; padding: 6px 10px; border-radius: 4px; background: var(--kt-gray); font-size: 13px; color: var(--kt-ink-2); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-prog { font-size: 14px; font-weight: 700; color: var(--kt-ink-3); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-prog[data-all] { color: var(--kt-done); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-todo { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-empty { margin: 0; padding: 40px 0; text-align: center; color: var(--kt-ink-3); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kl { border-color: #333; background: #1f1f1f; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kl-table th { border-bottom-color: #fff; background: #1f1f1f; color: #aaa; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kl-table td { border-top-color: #2c2c2c; color: #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kl-grp > td { background: #262626; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kl-req { background: #2a2a2a; color: #ddd; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kl-el:not([data-late]) { color: #ddd; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kl-el[data-late] { background: #4a1d1d; color: #ff8f8f; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kl-menu > ul > li[data-fresh] { background: #3a2415; }
 
 /* ---------- 지금 만들 것 ---------- */
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kn {
@@ -272,6 +325,8 @@
   --kt-cook: #6f9bf0;
   --kt-wait: #666;
 }
+/* The whole area under the top bar is dark, also below the work area (크게 보기 leaves room under it). */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] { background: #111; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kw { background: #111; border-top-color: #2c2c2c; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kt-tab { background: #fff; color: #000; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kt-tab .am-ops-important-star { color: #000; }
@@ -466,3 +521,9 @@
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kn-who { margin-left: 6px; vertical-align: -3px; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kn-who > .am-kt-av { font-size: 10px; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kn-who > .am-kt-av { box-shadow: 0 0 0 2px #1a1a1a; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-menu > ul > li > .am-kt-avwrap { grid-column: 3; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-menu > ul > li > .am-kt-flag { grid-column: 4; }
+/* 어둡게 보기: the list search and sort boxes take the dark face (they kept a white face with white words). */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kw-tools :is(select, input, button) { border-color: #444; background-color: #1f1f1f; color: #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kw-tools input::placeholder { color: #888; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kw-tools :is(label, span, div) { border-color: #444; }
