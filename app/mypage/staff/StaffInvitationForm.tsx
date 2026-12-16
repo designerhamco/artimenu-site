@@ -8,6 +8,7 @@ import { useStepUp } from "@/components/renewal/AmStepUp";
 import AmDialog from "@/components/renewal/AmDialog";
 import { AmOption } from "@/components/renewal/account";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
+import StaffAddMenuDialog, { type StaffAddMenuPerson } from "./StaffAddMenuDialog";
 import {
   createStaffInvitationAction,
   type StaffInvitationActionState,
@@ -35,9 +36,12 @@ const initialStaffInvitationActionState: StaffInvitationActionState = {
 export default function StaffInvitationForm({
   menuSites,
   enabled,
+  existingStaff = [],
 }: {
   menuSites: OwnedMenuSiteOption[];
   enabled: boolean;
+  /** People already on one of the owner's menus; typing their e-mail offers 메뉴판 추가 instead (2026-12-16). */
+  existingStaff?: StaffAddMenuPerson[];
 }) {
   const formId = useId();
   const [state, formAction, pending] = useActionState(
@@ -48,6 +52,9 @@ export default function StaffInvitationForm({
   const stepUp = useStepUp();
   const [selectedRole, setSelectedRole] = useState<MenuSiteMemberRole>("editor");
   const unavailable = !enabled || menuSites.length === 0;
+  const [typedEmail, setTypedEmail] = useState("");
+  const known = existingStaff.find(person => person.email && person.email.toLowerCase() === typedEmail.trim().toLowerCase());
+  const [addPerson, setAddPerson] = useState<StaffAddMenuPerson | null>(null);
 
   // A sent invitation closes the dialog; the toast reports it.
   const [handledState, setHandledState] = useState(state);
@@ -82,7 +89,14 @@ export default function StaffInvitationForm({
           ) : null}
           <div className="am-field">
             <span className="am-label"><label htmlFor={`${formId}-email`}>직원 이메일</label></span>
-            <AmInput id={`${formId}-email`} type="email" name="email" autoComplete="email" required disabled={unavailable || pending} placeholder="staff@example.com" />
+            <AmInput id={`${formId}-email`} type="email" name="email" autoComplete="email" required disabled={unavailable || pending} placeholder="staff@example.com"
+              value={typedEmail} onChange={event => setTypedEmail(event.target.value)} aria-describedby={known ? `${formId}-known` : undefined} />
+            {known ? (
+              <div className="am-staff-known" id={`${formId}-known`} role="status">
+                <span><b>이미 함께 일하는 직원이에요</b>{known.name} · 메뉴판 {known.current.length}곳. 메일 없이 바로 메뉴판을 추가할 수 있어요.</span>
+                <button type="button" className={amButtonClass({ size: "sm" })} onClick={() => { setAddPerson(known); setOpen(false); }}>메뉴판 추가로 바꾸기</button>
+              </div>
+            ) : null}
           </div>
           <div className="am-field">
             <span className="am-label"><label htmlFor={`${formId}-name`}>별명</label><span className="am-optional">선택</span></span>
@@ -119,6 +133,10 @@ export default function StaffInvitationForm({
           <p className="am-fine">역할은 선택한 메뉴판에 똑같이 적용돼요. 세부 권한은 수락한 뒤 직원별로 바꿀 수 있어요. 초대는 7일 동안 유효합니다.</p>
         </form>
       </AmDialog>
+      {addPerson ? (
+        <StaffAddMenuDialog key={addPerson.userId} person={addPerson} menuSites={menuSites} trigger={false} open
+          onOpenChange={next => { if (!next) setAddPerson(null); }} />
+      ) : null}
     </span>
   );
 }

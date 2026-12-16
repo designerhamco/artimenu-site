@@ -31,6 +31,7 @@ import { AmButton, AmNotice } from "@/components/renewal";
 import AmConfirmAction from "@/components/renewal/AmConfirmAction";
 import { AmPill, AmPoints, AmScope, AmSectionTitle } from "@/components/renewal/account";
 
+import StaffAddMenuDialog, { type StaffAddMenuPerson } from "./StaffAddMenuDialog";
 import StaffInvitationForm from "./StaffInvitationForm";
 import StaffNicknameDialog from "./StaffNicknameDialog";
 import StaffPermissionDialog from "./StaffPermissionDialog";
@@ -191,8 +192,21 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
     role,
     MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS.filter(permission => resolvePermissionsForAccessRole(role, null).has(permission)),
   ])) as unknown as Record<(typeof STAFF_INVITATION_ROLES)[number], string[]>;
+  // 메뉴판 추가 (2026-12-16): one entry per staff person for the "+ 메뉴판 추가" dialog and the invite-dialog hint.
+  const addMenuSites = menuSites.map(menuSite => ({ id: menuSite.id, name: menuSite.name }));
+  const addPeople = new Map<string, StaffAddMenuPerson>(staffGroups.map(group => {
+    const email = group.memberships.map(membership => memberEmailBySiteAndUser.get(`${membership.menu_site_id}:${membership.user_id}`)).find(Boolean) ?? null;
+    return [group.userId, {
+      userId: group.userId,
+      name: nicknameByUser.get(group.userId) ?? email ?? `직원 ${group.userId.slice(0, 8)}`,
+      email,
+      current: group.memberships.map(membership => ({ menuSiteId: membership.menu_site_id, roleLabel: getRoleLabel(membership.role) })),
+      defaultRole: group.memberships[0]?.role ?? "order_staff",
+    }];
+  }));
   const invitationForm = (
     <StaffInvitationForm
+      existingStaff={[...addPeople.values()].filter(person => person.email)}
       enabled={invitationDeliveryEnabled}
       menuSites={menuSites.map((menuSite) => ({
         id: menuSite.id,
@@ -265,6 +279,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
                           <div className="am-name-line"><b>{staffName}</b><StaffNicknameDialog userId={membership.user_id} email={staffEmail} nickname={nickname} /></div>
                           {nickname ? <span>{staffEmail}</span> : null}
                           {grouped ? <span>{STAFF_MENU_COUNT(group.memberships.length)}</span> : <span className="am-only-narrow">{menuName}</span>}
+                          {addPeople.get(group.userId) ? <StaffAddMenuDialog person={addPeople.get(group.userId)!} menuSites={addMenuSites} /> : null}
                         </div>
                       </div>
                     ) : <span data-cell="hide-narrow" aria-hidden="true" />}
