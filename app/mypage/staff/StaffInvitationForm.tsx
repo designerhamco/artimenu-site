@@ -66,7 +66,7 @@ export default function StaffInvitationForm({
   return (
     <span className="am am-inline-scope">
       <ActionFeedbackToast message={state.message} tone={state.status === "success" ? "success" : "error"} eventKey={state} />
-      <button type="button" className={amButtonClass({ variant: "primary" })} aria-haspopup="dialog" onClick={async () => { if (await stepUp.ensure("직원 초대")) setOpen(true); }}>
+      <button type="button" className={amButtonClass({ variant: "primary" })} aria-haspopup="dialog" onClick={async () => { if (await stepUp.ensure("직원 초대", "staff")) setOpen(true); }}>
         <Plus aria-hidden="true" />직원 초대
       </button>
       {stepUp.dialog}

@@ -57,7 +57,7 @@ export default function StaffAddMenuDialog({ person, menuSites, open: controlled
   if (!free.length && trigger) return null;
 
   async function openDialog() {
-    if (!(await stepUp.ensure("직원 메뉴판 추가"))) return;
+    if (!(await stepUp.ensure("직원 메뉴판 추가", "staff"))) return;
     setPicked(new Set(free.slice(0, 1).map(site => site.id)));
     setOpen(true);
   }

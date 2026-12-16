@@ -3,10 +3,11 @@
 import "./step-up.css";
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 
 import { amButtonClass } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
-import { normalizeCodeInput, type StepUpMethod } from "@/lib/account-step-up";
+import { normalizeCodeInput, stepUpGraceLabel, type StepUpMethod, type StepUpScope } from "@/lib/account-step-up";
 
 /**
  * 6자리 코드 칸 (보안 3단계, 2026-12-10). 한 개의 숫자 입력(키패드·붙여 넣기·메일 자동 채우기)을
@@ -64,25 +65,28 @@ function formatClock(ms: number) {
  * 중요한 작업 전 본인 확인 (보안 3단계, 2026-12-10, Reauth 시안).
  * `const stepUp = useStepUp();` → `if (await stepUp.ensure("회원 탈퇴")) …` 그리고 `{stepUp.dialog}`를 그린다.
  * 지금 세션이 10분 안에 확인을 마쳤으면 창 없이 바로 true. 서버도 같은 기록을 다시 확인한다.
+ * `ensure(purpose, "staff")`: 직원 관리 묶음은 1시간 (2026-12-16). 창과 확인 뒤 안내가 그 시간을 말해 준다.
  */
 export function useStepUp() {
   const [purpose, setPurpose] = useState<string | null>(null);
+  const [scope, setScope] = useState<StepUpScope>("default");
   const [status, setStatus] = useState<StatusPayload | null>(null);
   const resolverRef = useRef<((value: boolean) => void) | null>(null);
   const checkingRef = useRef(false);
 
   const finish = useCallback((value: boolean) => {
+    if (value) toast.success(`본인 확인을 마쳤어요. ${stepUpGraceLabel(scope)} 다시 묻지 않아요.`, { duration: 4_500 });
     resolverRef.current?.(value);
     resolverRef.current = null;
     setPurpose(null);
-  }, []);
+  }, [scope]);
 
-  const ensure = useCallback(async (nextPurpose: string) => {
+  const ensure = useCallback(async (nextPurpose: string, nextScope: StepUpScope = "default") => {
     if (checkingRef.current || resolverRef.current) return false;
     checkingRef.current = true;
     let payload: StatusPayload = { ok: false };
     try {
-      const response = await fetch("/api/account/step-up", { cache: "no-store" });
+      const response = await fetch(nextScope === "staff" ? "/api/account/step-up?scope=staff" : "/api/account/step-up", { cache: "no-store" });
       payload = await response.json().catch(() => ({ ok: false })) as StatusPayload;
     } catch {
       payload = { ok: false };
@@ -93,6 +97,7 @@ export function useStepUp() {
     setStatus(payload);
     return new Promise<boolean>(resolve => {
       resolverRef.current = resolve;
+      setScope(nextScope);
       setPurpose(nextPurpose);
     });
   }, []);
@@ -100,6 +105,7 @@ export function useStepUp() {
   const dialog = purpose ? (
     <StepUpDialog
       purpose={purpose}
+      scope={scope}
       email={status?.email ?? null}
       totpEnabled={Boolean(status?.totpEnabled)}
       onDone={finish}
@@ -109,7 +115,7 @@ export function useStepUp() {
   return { ensure, dialog };
 }
 
-function StepUpDialog({ purpose, email, totpEnabled, onDone }: { purpose: string; email: string | null; totpEnabled: boolean; onDone: (verified: boolean) => void }) {
+function StepUpDialog({ purpose, scope, email, totpEnabled, onDone }: { purpose: string; scope: StepUpScope; email: string | null; totpEnabled: boolean; onDone: (verified: boolean) => void }) {
   const [method, setMethod] = useState<StepUpMethod>(totpEnabled ? "totp" : "email");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -231,6 +237,7 @@ function StepUpDialog({ purpose, email, totpEnabled, onDone }: { purpose: string
           label={method === "totp" ? "인증 앱 코드 6자리" : "이메일로 받은 코드 6자리"}
           autoFocus
         />
+        <p className="am-stepup-grace">확인하면 <b>{stepUpGraceLabel(scope)}</b> 다시 묻지 않아요.</p>
         <div className="am-stepup-msg" data-tone={error ? "error" : undefined} role={error ? "alert" : "status"} aria-live="polite">{message}</div>
       </div>
     </AmDialog>

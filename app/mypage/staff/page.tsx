@@ -304,7 +304,6 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
                         subject={`${staffName} · ${menuName}`}
                         confirmLabel="접근 회수"
                         action={revokeStaffMembershipAction}
-                        stepUpPurpose="직원 접근 회수"
                         fields={{ membershipId: membership.id }}
                       >
                         <AmPoints>

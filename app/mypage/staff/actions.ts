@@ -57,8 +57,8 @@ export async function createStaffInvitationAction(
     return { status: "error", message: "확인된 이메일 계정만 직원을 초대할 수 있습니다." };
   }
 
-  // 보안 3단계 (2026-12-10): 직원 초대는 10분 안에 본인 확인을 마친 세션만.
-  if (!(await hasRecentStepUp(supabase))) {
+  // 보안 3단계 (2026-12-10): 직원 초대는 본인 확인을 마친 세션만 (직원 관리 묶음은 1시간, 2026-12-16).
+  if (!(await hasRecentStepUp(supabase, "staff"))) {
     return { status: "error", message: STEP_UP_REQUIRED_MESSAGE };
   }
 
@@ -183,7 +183,7 @@ export async function updateStaffMembershipPermissionsAction(formData: FormData)
 
   if (userError || !user || isDeletedAccountStatus(user.app_metadata)) {
     resultCode = "auth-required";
-  } else if (!(await hasRecentStepUp(supabase))) {
+  } else if (!(await hasRecentStepUp(supabase, "staff"))) {
     resultCode = "step-up-required";
   } else if (!permissionEntries.every(isCustomizablePermission)) {
     resultCode = "invalid-permissions";
@@ -213,7 +213,7 @@ export async function updateStaffMembershipRoleAction(formData: FormData) {
 
   if (userError || !user || isDeletedAccountStatus(user.app_metadata)) {
     resultCode = "auth-required";
-  } else if (!(await hasRecentStepUp(supabase))) {
+  } else if (!(await hasRecentStepUp(supabase, "staff"))) {
     resultCode = "step-up-required";
   } else if (!isStaffInvitationRole(role)) {
     resultCode = "invalid-role";
@@ -240,10 +240,9 @@ export async function revokeStaffMembershipAction(formData: FormData) {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   let resultCode = "access-revoked";
 
+  // 접근 회수는 권한을 빼는 일이라 본인 확인 없이 한다 (2026-12-16, user: 본인 확인이 너무 번거롭다).
   if (userError || !user || isDeletedAccountStatus(user.app_metadata)) {
     resultCode = "auth-required";
-  } else if (!(await hasRecentStepUp(supabase))) {
-    resultCode = "step-up-required";
   } else {
     try {
       await revokeStaffMembership({
@@ -302,7 +301,7 @@ export async function addStaffMenusAction(
   if (userError || !user || isDeletedAccountStatus(user.app_metadata)) {
     return { status: "error", message: "로그인 정보를 확인할 수 없어요. 다시 로그인해 주세요." };
   }
-  if (!(await hasRecentStepUp(supabase))) return { status: "error", message: STEP_UP_REQUIRED_MESSAGE };
+  if (!(await hasRecentStepUp(supabase, "staff"))) return { status: "error", message: STEP_UP_REQUIRED_MESSAGE };
   try {
     const result = await addStaffMemberToMenus({
       actorUserId: user.id,

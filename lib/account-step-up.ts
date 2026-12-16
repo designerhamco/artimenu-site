@@ -3,6 +3,22 @@
  * 이메일 6자리 코드 또는 인증 앱 코드로 확인하고, 확인한 로그인 세션은 10분 동안 다시 묻지 않는다.
  */
 export const STEP_UP_WINDOW_MS = 10 * 60 * 1000;
+/**
+ * 직원 관리 묶음 (2026-12-16, user: "너무 번거롭다" → 확인을 덜 자주): 직원 초대 · 역할·권한 변경 · 메뉴판 추가는
+ * 한 번 확인하면 1시간 동안 다시 묻지 않는다. 돈·계정이 걸린 일(탈퇴·환불·2단계 인증·결제 키)은 10분 그대로.
+ */
+export const STEP_UP_STAFF_WINDOW_MS = 60 * 60 * 1000;
+export type StepUpScope = "default" | "staff";
+export function stepUpWindowMs(scope: StepUpScope = "default") {
+  return scope === "staff" ? STEP_UP_STAFF_WINDOW_MS : STEP_UP_WINDOW_MS;
+}
+/** 확인 창과 확인 뒤 안내에 쓰는 "다시 묻지 않는" 범위 문구. */
+export function stepUpGraceLabel(scope: StepUpScope = "default") {
+  return scope === "staff" ? "1시간 동안 직원 관리는" : "10분 동안";
+}
+export function parseStepUpScope(value: unknown): StepUpScope {
+  return value === "staff" ? "staff" : "default";
+}
 export const STEP_UP_CODE_TTL_MS = 10 * 60 * 1000;
 export const STEP_UP_RESEND_COOLDOWN_MS = 60 * 1000;
 /** 30분 안에 보낼 수 있는 이메일 코드 수. */
