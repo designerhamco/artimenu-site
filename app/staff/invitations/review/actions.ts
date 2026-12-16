@@ -15,6 +15,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeAccountName, shouldFillAccountNameFromInvite, validateAccountName } from "@/lib/account-name";
 import { saveAccountName } from "@/lib/server/account-name";
 import type { User } from "@supabase/supabase-js";
+import { findPendingStaffInvitation } from "@/lib/server/staff-invitation-inbox";
 
 export type StaffInvitationAcceptanceState = {
   status: "idle" | "error";
@@ -69,11 +70,6 @@ export async function acceptStaffInvitationAction(
   const cookieStore = await cookies();
   const token = cookieStore.get(STAFF_INVITATION_INTENT_COOKIE)?.value;
 
-  if (!isValidStaffInvitationToken(token)) {
-    clearInvitationIntent(cookieStore);
-    return { status: "error", message: "유효한 초대 정보를 찾을 수 없습니다. 이메일 링크를 다시 열어 주세요." };
-  }
-
   const supabase = await createClient();
   const { data: { user }, error: userError } = await supabase.auth.getUser();
 
@@ -84,16 +80,26 @@ export async function acceptStaffInvitationAction(
     return { status: "error", message: "이메일 확인을 마친 계정으로 로그인해 주세요." };
   }
 
-  const { data, error } = await supabase.rpc("accept_menu_site_invitation", {
-    p_token_hash: hashStaffInvitationToken(token),
-  });
+  // The link's cookie first; without it (or when that link was replaced by 재전송) the newest pending invitation
+  // sent to this account's own e-mail (2026-12-16). The RPC checks the e-mail match, expiry and status either way.
+  const accept = (tokenHash: string) => supabase.rpc("accept_menu_site_invitation", { p_token_hash: tokenHash });
+  let tokenHash = isValidStaffInvitationToken(token) ? hashStaffInvitationToken(token) : null;
+  let result = tokenHash ? await accept(tokenHash) : null;
+  if (!result || result.error || !result.data || result.data.length === 0) {
+    const pending = await findPendingStaffInvitation(user.email);
+    if (pending && pending.tokenHash !== tokenHash) {
+      tokenHash = pending.tokenHash;
+      result = await accept(tokenHash);
+    }
+  }
 
-  if (error || !data || data.length === 0) {
-    if (error?.code !== "40001") clearInvitationIntent(cookieStore);
-    return { status: "error", message: getAcceptanceErrorMessage(error?.code) };
+  if (!tokenHash || !result || result.error || !result.data || result.data.length === 0) {
+    if (result?.error?.code !== "40001") clearInvitationIntent(cookieStore);
+    if (!tokenHash) return { status: "error", message: "이 계정으로 받은 초대를 찾지 못했어요. 초대받은 이메일로 로그인했는지 확인해 주세요." };
+    return { status: "error", message: getAcceptanceErrorMessage(result?.error?.code) };
   }
 
   clearInvitationIntent(cookieStore);
-  await fillAccountNameFromInvitation(user, hashStaffInvitationToken(token));
+  await fillAccountNameFromInvitation(user, tokenHash);
   redirect("/mypage?tab=menus&message=staff-invitation-accepted");
 }
