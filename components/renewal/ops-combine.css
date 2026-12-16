@@ -57,3 +57,7 @@
 .am-cg-pick > button { display: flex; align-items: baseline; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; background: none; color: #000; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .am-cg-pick > button:hover { background: #f6f6f6; }
 .am-cg-pick small { color: #777; font-size: 12px; }
+
+/* Long drawers (2026-12-16, user: "스크롤 내리니까 왜 밑에가 하얗지?"): screen-reader-only words (sr-only, absolute) inside the
+   drawer had no positioned ancestor, escaped the scroll area and made the page taller than the screen. */
+.am-ops-sidepanel, .am-ops-sidepanel .am-ops-detail { position: relative; }
