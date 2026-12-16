@@ -19,7 +19,7 @@ import {
 } from "@/lib/kitchen-order";
 import { cancelKitchenOrderAction, checkKitchenSplitAction, type loadKitchenAssignmentSetupAction, mutateKitchenOrderAction, setKitchenLineAssigneeAction, splitKitchenLineAction } from "./actions";
 import { KitchenAvatar, KitchenSplitDialog } from "./KitchenAssignee";
-import { KitchenAssignmentDialog } from "./KitchenAssignmentRules";
+import { KitchenAssignmentDialog, preloadKitchenAssignment } from "./KitchenAssignmentRules";
 import type { KitchenAssignee } from "@/lib/kitchen-assignee";
 import { ChevronDown } from "@/app/components/ui/site-arrow";
 import KitchenNowPanel from "./KitchenNowPanel";
@@ -67,10 +67,17 @@ export default function KitchenDashboard({
   const [roomFilter, setRoomFilter] = useState("all");
   const [mineOnly, setMineOnly] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
+  // 조리 담당 목록은 화면이 조용해지면 미리 읽어 둬요 (2026-12-16): the window then opens without waiting.
+  const preloadAssignment = () => { void preloadKitchenAssignment(menuSiteId, assignmentLoad).catch(() => undefined); };
   const [splitTarget, setSplitTarget] = useState<{ orderId: string; itemId: string }>();
   const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
   const seenAssignees = useRef<Map<string, string | null> | null>(null);
   const assignOn = Boolean(people && people.length > 1);
+  useEffect(() => {
+    if (!assignOn) return;
+    const timer = window.setTimeout(() => { void preloadKitchenAssignment(menuSiteId, assignmentLoad).catch(() => undefined); }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [assignOn, menuSiteId, assignmentLoad]);
   const mineKey = `artimenu:kitchen-mine:${menuSiteId}`;
   const [finishId, setFinishId] = useState<string>();
   const [bulkFinishIds, setBulkFinishIds] = useState<string[]>([]);
@@ -343,7 +350,8 @@ export default function KitchenDashboard({
           <span className="am-kt-late" data-late={lateCount > 0 || undefined} role="status"><Clock aria-hidden="true" />15분 넘은 주문 <b>{lateCount}</b></span>
           <span className="am-kf-tools">
             {assignOn ? <>
-              <button type="button" className="am-kt-asg" data-empty={assignedPeople.length === 0 || undefined} onClick={() => setRulesOpen(true)}>
+              <button type="button" className="am-kt-asg" data-empty={assignedPeople.length === 0 || undefined} onClick={() => setRulesOpen(true)}
+                onPointerEnter={preloadAssignment} onFocus={preloadAssignment}>
                 {assignedPeople.length ? <span className="am-kt-stack">{assignedPeople.slice(0, 3).map(person => <KitchenAvatar key={person.userId} person={person} size={24} />)}</span>
                   : <KitchenAvatar person={null} size={24} />}
                 {assignedPeople.length ? <>조리 담당<ChevronDown aria-hidden="true" /></> : "조리 담당 정하기"}

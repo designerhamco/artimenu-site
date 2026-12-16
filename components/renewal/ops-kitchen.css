@@ -510,7 +510,7 @@
 /* Left: rooms | 15분 넘은 주문. Right: 조리 담당 · 내 것만 | 메뉴 필터 · 어둡게 보기. Every control 40px. */
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf {
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 64px; padding: 12px 32px;
-  border-top: 1px solid var(--kt-line); background: var(--kt-face); color: var(--kt-ink);
+  background: var(--kt-face); /* no top line: the page head above already draws one 1px line (2026-12-16) */ color: var(--kt-ink);
 }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf-vr { flex: none; width: 1px; height: 20px; background: var(--kt-line); }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kf-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
