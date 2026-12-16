@@ -4,7 +4,8 @@ import { createHash, randomInt } from "node:crypto";
 
 import {
   STEP_UP_CODE_TTL_MS,
-  STEP_UP_WINDOW_MS,
+  stepUpWindowMs,
+  type StepUpScope,
   nextSendAllowedAt,
   parseVerifyOutcome,
   type StepUpStatus,
@@ -57,11 +58,14 @@ async function hasTotp(supabase: ServerClient) {
   return Boolean(data?.totp?.some(factor => factor.status === "verified"));
 }
 
-/** 지금 로그인 세션이 10분 안에 본인 확인을 마쳤는지. 기록을 읽지 못하면 false(막는다). */
-export async function hasRecentStepUp(supabase?: ServerClient): Promise<boolean> {
+/**
+ * 지금 로그인 세션이 정해진 시간(기본 10분, 직원 관리 1시간) 안에 본인 확인을 마쳤는지.
+ * 기록을 읽지 못하면 false(막는다).
+ */
+export async function hasRecentStepUp(supabase?: ServerClient, scope: StepUpScope = "default"): Promise<boolean> {
   const session = await readSession(supabase);
   if (!session) return false;
-  const since = new Date(Date.now() - STEP_UP_WINDOW_MS).toISOString();
+  const since = new Date(Date.now() - stepUpWindowMs(scope)).toISOString();
   const { data, error } = await admin().from(TABLE)
     .select("id")
     .eq("user_id", session.userId)
@@ -75,11 +79,11 @@ export async function hasRecentStepUp(supabase?: ServerClient): Promise<boolean>
   return Array.isArray(data) && data.length > 0;
 }
 
-export async function getStepUpStatus(): Promise<StepUpStatus | null> {
+export async function getStepUpStatus(scope: StepUpScope = "default"): Promise<StepUpStatus | null> {
   const supabase = await createClient();
   const session = await readSession(supabase);
   if (!session) return null;
-  const [verified, totpEnabled] = await Promise.all([hasRecentStepUp(supabase), hasTotp(supabase)]);
+  const [verified, totpEnabled] = await Promise.all([hasRecentStepUp(supabase, scope), hasTotp(supabase)]);
   return { verified, email: session.email, totpEnabled };
 }
 

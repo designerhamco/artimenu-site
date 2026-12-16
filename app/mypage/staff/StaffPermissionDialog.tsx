@@ -62,7 +62,7 @@ export default function StaffPermissionDialog({ membershipId, subject, role, eff
 
   async function openDialog() {
     // 보안 3단계 (2026-12-10): 역할·권한 변경 전 본인 확인.
-    if (!(await stepUp.ensure("직원 권한 변경"))) return;
+    if (!(await stepUp.ensure("직원 권한 변경", "staff"))) return;
     setSelectedRole(role);
     setChecked(new Set(effectivePermissions));
     setOpen(true);

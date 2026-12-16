@@ -49,3 +49,7 @@
 .am .am-mfa-out { font-weight: 400; color: var(--ds-ink-3, #555); }
 @media (max-width: 639px) { .am.am-mfa-page { padding-top: 48px; } }
 .am .am-mfa-form { display: grid; gap: 18px; }
+
+/* 다시 묻지 않는 시간 안내 (2026-12-16): 직원 관리 1시간, 그 밖 10분. */
+.am .am-stepup-grace { margin: 0; padding: 10px 12px; background: var(--ds-surface-muted, #f6f6f6); border-radius: var(--ds-radius); font-size: 13px; line-height: 1.5; color: var(--ds-ink-2, #333); }
+.am .am-stepup-grace b { color: var(--ds-ink, #000); font-weight: 600; }
