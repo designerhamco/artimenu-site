@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Bell, MessageSquare, Volume2 } from "@/app/components/ui/site-icon";
+import { ChevronDown } from "@/app/components/ui/site-arrow";
+import { buildCounterShortcutScript, COUNTER_SHORTCUT_FILE_NAME } from "@/lib/kitchen-shortcut";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import { AmOpsCard, AmOpsSummary } from "@/components/renewal/AmOps";
 import MenuEditorActionBar from "@/components/mypage/menu-editor/MenuEditorActionBar";
@@ -28,6 +30,18 @@ const PERMISSION_TEXT: Record<DashboardBrowserNotificationPermission, [string, "
  * 켜는 방법. Saved only in this browser (same keys as before); the browser prompt opens only from 알림 켜기.
  * `saveMode="inline"` puts 저장 in the card head, for pages that already own a bottom save bar (호출 설정).
  */
+function downloadCounterShortcut(menuSiteId: string) {
+  const script = buildCounterShortcutScript(new URL(`/mypage/menus/${menuSiteId}/orders`, window.location.origin).toString());
+  const href = URL.createObjectURL(new Blob([script], { type: "application/octet-stream" }));
+  const link = document.createElement("a");
+  link.href = href;
+  link.download = COUNTER_SHORTCUT_FILE_NAME;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+}
+
 export default function OperationalSoundSettings({ menuSiteId, kinds, saveMode = "bar", acceptReminder }: {
   menuSiteId: string; kinds: DashboardArrivalKind[]; saveMode?: "bar" | "inline";
   /** 접수 안 된 주문 다시 알리기 (2026-12-13, user: "알림소리에 왜 다시 알리기가 없어?"): a store setting saved with 주문 받는
@@ -144,6 +158,18 @@ export default function OperationalSoundSettings({ menuSiteId, kinds, saveMode =
             <a className="am-ops-link" href={acceptReminder.href}>바꾸러 가기</a></span>
         </div> : null}
         <p className="am-ops-nt-tip"><Volume2 aria-hidden="true" /><span>컴퓨터 음량 안에서의 크기예요. 작게 들리면 컴퓨터(윈도우 · 맥) 음량과 음소거도 확인해 주세요. 0이면 소리가 나지 않아요.</span></p>
+        {kinds.includes("orders") ? <details className="am-ops-nt-fold">
+          <summary>새로고침해도 소리가 꺼지지 않게 <span className="am-ops-muted">(선택 · 윈도우)</span><ChevronDown aria-hidden="true" /></summary>
+          <p className="am-ops-nt-fold-lead">브라우저는 새로 열거나 새로고침하면 화면을 한 번 누르기 전까지 소리를 막아요. 카운터 컴퓨터에서 이 바로가기로 열면 누르지 않아도 바로 소리가 나요.</p>
+          <ol className="am-ops-nt-steps">
+            <li>아래 버튼으로 <code>{COUNTER_SHORTCUT_FILE_NAME}</code>를 받아 바탕화면에 두고 두 번 눌러요. ‘위험할 수 있는 파일’ 안내가 나오면 ‘유지’ 또는 ‘실행’을 눌러요.</li>
+            <li>열린 카운터 창에서 처음 한 번만 로그인해요. 이 창에서는 ‘소리가 꺼져 있어요’ 띠가 나오지 않아요.</li>
+            <li>컴퓨터를 켤 때마다 저절로 열리게 하려면, 윈도우 키 + R → <code>shell:startup</code> → 열린 폴더에 이 파일을 넣어요.</li>
+          </ol>
+          <button type="button" className={amButtonClass({ variant: "outline", size: "sm" })} onClick={() => downloadCounterShortcut(menuSiteId)}>
+            카운터용 바로가기 받기
+          </button>
+        </details> : null}
       </AmOpsCard>
 
       <AmOpsCard title="다른 창을 볼 때 알림" meta={ready ? <span className="am-ops-nt-state" data-tone={permissionTone}>{permissionText}</span> : null}>

@@ -21,16 +21,38 @@ export function kitchenShortcutUrl(origin: string, kitchenPath: string, paper: R
 
 /** Plain ASCII with CRLF line ends so cmd.exe reads it on every Windows code page. */
 export function buildKitchenShortcutScript(url: string): string {
-  if (!/^https?:\/\/[A-Za-z0-9.:/?=&_~%-]+$/.test(url)) throw new Error("Unsafe kitchen shortcut address");
+  return buildShortcutScript(url, {
+    profile: "KitchenBrowser",
+    comment: ["ArtiMenu kitchen window: order slips print without the print dialog.", "Uses its own browser profile, so your other browser windows are not affected."],
+    flags: "--kiosk-printing ",
+  });
+}
+
+/**
+ * 카운터용 바로가기 (Windows, 2026-12-15, user: "소리가 꺼져 있어요 … 새로고침하면 계속 나오고" → "응, 넣어줘"):
+ * opens 카운터 in its own Chrome window that may play sound without a first press, so new-order sounds ring
+ * right after the computer starts and the 소리가 꺼져 있어요 band never shows there. No silent printing: 청구서 keeps
+ * the print dialog. Own profile, so the person signs in once there.
+ */
+export const COUNTER_SHORTCUT_FILE_NAME = "artimenu-counter.bat";
+export function buildCounterShortcutScript(url: string): string {
+  return buildShortcutScript(url, {
+    profile: "CounterBrowser",
+    comment: ["ArtiMenu counter window: order sounds play without pressing the screen first.", "Uses its own browser profile, so your other browser windows are not affected."],
+    flags: "",
+  });
+}
+
+function buildShortcutScript(url: string, { profile, comment, flags }: { profile: string; comment: string[]; flags: string }): string {
+  if (!/^https?:\/\/[A-Za-z0-9.:/?=&_~%-]+$/.test(url)) throw new Error("Unsafe shortcut address");
   return [
     "@echo off",
-    "rem ArtiMenu kitchen window: order slips print without the print dialog.",
-    "rem Uses its own browser profile, so your other browser windows are not affected.",
-    'set "PROFILE=%LOCALAPPDATA%\\ArtiMenu\\KitchenBrowser"',
+    ...comment.map(line => `rem ${line}`),
+    `set "PROFILE=%LOCALAPPDATA%\\ArtiMenu\\${profile}"`,
     'set "BROWSER=msedge"',
     'reg query "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\chrome.exe" >nul 2>&1 && set "BROWSER=chrome"',
     'reg query "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\chrome.exe" >nul 2>&1 && set "BROWSER=chrome"',
-    `start "" %BROWSER% --user-data-dir="%PROFILE%" --kiosk-printing --disable-backgrounding-occluded-windows --disable-background-timer-throttling --disable-renderer-backgrounding --no-first-run --no-default-browser-check "${url.replace(/%/g, "%%")}"`,
+    `start "" %BROWSER% --user-data-dir="%PROFILE%" ${flags}--autoplay-policy=no-user-gesture-required --disable-backgrounding-occluded-windows --disable-background-timer-throttling --disable-renderer-backgrounding --no-first-run --no-default-browser-check "${url.replace(/%/g, "%%")}"`,
     "",
   ].join("\r\n");
 }
