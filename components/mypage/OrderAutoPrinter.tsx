@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import ReceiptPrintSheet, { useAutoPrintSince, type ReceiptPrintEntry } from "@/components/mypage/ReceiptPrintSheet";
+import { useReceiptPrint } from "@/components/mypage/useReceiptPrint";
 import { loadTakenOrdersAction, stopPrintStationAction } from "@/components/mypage/order-auto-print-actions";
 import { isPrintDeviceId, PRINT_DEVICE_KEY } from "@/lib/print-station";
 import { AUTO_PRINT_POLL_MS, pickOrdersToPrint, readPrinted, writePrinted } from "@/lib/order-auto-print";
@@ -64,16 +65,7 @@ export default function OrderAutoPrinter({ menuSiteId, menuSiteName }: { menuSit
     return () => { stopped = true; window.clearInterval(timer); };
   }, [since, queue.length, menuSiteId, menuSiteName]);
 
-  useEffect(() => {
-    if (!queue.length) return;
-    const clear = () => setQueue([]);
-    window.addEventListener("afterprint", clear, { once: true });
-    const timer = window.setTimeout(() => window.print(), 0);
-    return () => {
-      window.removeEventListener("afterprint", clear);
-      window.clearTimeout(timer);
-    };
-  }, [queue]);
+  useReceiptPrint(queue, () => setQueue([]));
 
   useEffect(() => {
     if (!since) return;

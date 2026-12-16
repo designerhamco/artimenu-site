@@ -1,17 +1,9 @@
-import { CUSTOMER_ORDER_STATUS_LABELS } from "@/lib/customer-order-history";
 import { formatKoreanDateTime } from "@/lib/korean-date-time";
 import type { ReceiptPaper } from "@/lib/receipt-paper";
+import { formatAmount, PAYMENT_LABELS, STATUS_LABELS } from "@/lib/receipt-document";
 import type { OrderDashboardItem, OrderDashboardOrder } from "@/lib/server/order-management-service";
 
-export const STATUS_LABELS: Record<string, string> = { ...CUSTOMER_ORDER_STATUS_LABELS, ready: "조리완료", served: "픽업·서빙 완료" };
-export const PAYMENT_LABELS: Record<string, string> = {
-  unpaid: "미결제",
-  manual_paid: "외부 결제 완료",
-  paid: "결제 완료 · 온라인",
-  cancelled: "결제 취소",
-  refunded: "환불 완료",
-};
-export const formatAmount = (value: number) => `${value.toLocaleString("ko-KR")}원`;
+export { formatAmount, PAYMENT_LABELS, STATUS_LABELS };
 
 export type OrderReceiptData = Pick<OrderDashboardOrder, "orderNumber" | "tableLabel" | "createdAt" | "status" | "paymentStatus" | "totalAmount" | "requestText"> & {
   items: (Pick<OrderDashboardItem, "id" | "name" | "quantity" | "lineTotal"> & {
@@ -22,7 +14,8 @@ export type OrderReceiptData = Pick<OrderDashboardOrder, "orderNumber" | "tableL
 /**
  * One printed receipt / kitchen ticket. Sized for the chosen roll (`paper`: 80mm prints 72mm wide, 58mm prints
  * 48mm) in print units, so the thermal printer gets the same layout whatever the screen was. Styles live in
- * components/renewal/receipt.css (`.am-receipt`), loaded by ReceiptPrintSheet.
+ * components/renewal/receipt.css (`.am-receipt`), loaded by ReceiptPrintSheet. The ArtiMenu Android app prints the
+ * same content from `buildReceiptDocument` (lib/receipt-document.ts): change both together.
  */
 export default function OrderReceipt({
   order,

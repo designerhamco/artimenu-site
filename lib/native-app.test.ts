@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { parseNativePrinterInfo } from "@/lib/native-app";
+import { buildReceiptDocument } from "@/lib/receipt-document";
+
+test("parseNativePrinterInfo accepts only a configured printer with a known connection", () => {
+  assert.deepEqual(parseNativePrinterInfo('{"configured":true,"name":"SRP-B300","connection":"usb"}'), { name: "SRP-B300", connection: "usb" });
+  assert.equal(parseNativePrinterInfo('{"configured":false}'), null);
+  assert.equal(parseNativePrinterInfo('{"configured":true,"name":"x","connection":"wifi"}'), null);
+  assert.equal(parseNativePrinterInfo("not json"), null);
+  assert.equal(parseNativePrinterInfo(undefined), null);
+});
+
+const order = {
+  orderNumber: 7,
+  tableLabel: "T1",
+  createdAt: "2026-12-16T03:00:00.000Z",
+  status: "accepted",
+  paymentStatus: "unpaid",
+  totalAmount: 9000,
+  requestText: "덜 맵게",
+  items: [{ id: "a", name: "아메리카노", quantity: 2, lineTotal: 9000, options: [{ groupName: "온도", valueName: "아이스" }] }],
+};
+
+test("kitchen document has no prices and lists quantity, options, request and count", () => {
+  const doc = buildReceiptDocument(order, "가게", "kitchen", "58");
+  assert.equal(doc.paper, "58");
+  const text = JSON.stringify(doc.blocks);
+  assert.ok(!text.includes("원"));
+  assert.ok(text.includes("2 × 아메리카노"));
+  assert.ok(text.includes("- 온도: 아이스"));
+  assert.ok(text.includes("요청: 덜 맵게"));
+  assert.ok(text.includes("메뉴 2개"));
+});
+
+test("bill document has the line price and the total", () => {
+  const doc = buildReceiptDocument(order, "가게");
+  assert.equal(doc.paper, "80");
+  assert.ok(doc.blocks.some(block => block.type === "pair" && block.left === "합계" && block.right === "9,000원"));
+});

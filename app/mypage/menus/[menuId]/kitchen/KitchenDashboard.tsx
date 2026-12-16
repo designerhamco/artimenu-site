@@ -2,13 +2,14 @@
 
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { useRouter } from "next/navigation";
-import { Fragment, useEffect, useId, useState, useTransition, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useState, useTransition, type ReactNode } from "react";
 import { List, PrinterFill, LayoutGrid } from "@/app/components/ui/site-icon";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { AmCheck, AmOpsTitlebarTools, AmViewSwitch } from "@/components/renewal/AmOpsWork";
 import { X } from "@/app/components/ui/site-icon";
 import ReceiptPrintSheet from "@/components/mypage/ReceiptPrintSheet";
+import { useReceiptPrint } from "@/components/mypage/useReceiptPrint";
 import { readKitchenShortcutParams } from "@/lib/kitchen-shortcut";
 import { readAutoPrintSince, saveAutoPrint, saveReceiptPaper } from "@/lib/receipt-paper";
 import {
@@ -117,16 +118,8 @@ export default function KitchenDashboard({
     setDark(next);
     try { window.localStorage.setItem(KITCHEN_THEME_KEY, next ? "1" : "0"); } catch { /* storage unavailable */ }
   }
-  useEffect(() => {
-    if (!printing.length) return;
-    const clear = () => setPrinting([]);
-    window.addEventListener("afterprint", clear, { once: true });
-    const timer = window.setTimeout(() => window.print(), 0);
-    return () => {
-      window.removeEventListener("afterprint", clear);
-      window.clearTimeout(timer);
-    };
-  }, [printing]);
+  const printEntries = useMemo(() => printing.map(({ order, variant }) => ({ key: order.id, order, menuSiteName, variant })), [printing, menuSiteName]);
+  useReceiptPrint(printEntries, () => setPrinting([]));
 
   const activeRoom = rooms.some(room => room.id === roomFilter) ? roomFilter : "all";
   const roomNames = new Map(rooms.map(room => [room.id, room.name]));
@@ -251,7 +244,7 @@ export default function KitchenDashboard({
 
   return (
     <>
-      <ReceiptPrintSheet receipts={printing.map(({ order, variant }) => ({ key: order.id, order, menuSiteName, variant }))} />
+      <ReceiptPrintSheet receipts={printEntries} />
       <div className="print:hidden">
         <AmOpsTitlebarTools>
           {/* 룸 고르기는 룸이 둘 이상일 때만 (2026-12-14): one room needs no switch. Phones show it too. */}

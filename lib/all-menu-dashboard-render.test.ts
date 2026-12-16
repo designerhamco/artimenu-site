@@ -26,7 +26,7 @@ function dashboard(kind: "orders" | "calls") {
       "@/components/mypage/OrderHistoryTable": { default: stub },
     "@/components/mypage/OperationalArrivalAlert": { default: stub }, "@/components/account/ProfileAvatar": { default: stub }, "@/components/mypage/OrderAcceptReminder": { default: stub }, "@/components/ui/ActionFeedbackToast": { default: stub },
     "@/components/mypage/OperationsHistoryViews": { default: ({ records, renderDetail }: { records: { id: string }[]; renderDetail: (ids: string[]) => React.ReactNode }) => renderDetail(records.map(record => record.id)) },
-    "@/components/mypage/OrderReceipt": orderReceipt, "@/components/mypage/ReceiptPrintSheet": { default: () => null }, "@/components/mypage/useLiveOrderStatuses": liveOrderStatuses,
+    "@/components/mypage/OrderReceipt": orderReceipt, "@/components/mypage/ReceiptPrintSheet": { default: () => null }, "@/components/mypage/useReceiptPrint": { useReceiptPrint: () => undefined }, "@/components/mypage/useLiveOrderStatuses": liveOrderStatuses,
     "@/lib/dashboard-arrival-alerts": { shouldRefreshArrivalDashboard: stub }, "@/lib/korean-date-time": { formatKoreanDateTime: () => "2026. 11. 18.", formatKoreanShortDateTime: () => "2026.11.18 09:00", formatElapsedMinutes: () => "1분" },
     "@/lib/order-history-query": { isCurrentOrder: () => true, orderHistoryHref: stub },
     "@/lib/order-management": { canRefundPaidOrder: () => false },
