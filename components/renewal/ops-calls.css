@@ -37,7 +37,7 @@
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-chip[aria-pressed="true"] i { color: #bbb; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-pill {
   position: relative; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 14px;
-  border: 1px solid #e2e2e2; border-radius: 999px; background: #fff; font-size: 13px; font-weight: 600; color: #000;
+  border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; font-size: 13px; font-weight: 600; color: #000;
 }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-pill[data-on] { border-color: #000; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-pill svg { flex: none; width: 14px; height: 14px; pointer-events: none; }
