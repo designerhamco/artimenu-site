@@ -61,12 +61,11 @@ test("display starter badges use AA-safe foreground and background pairs", () =>
 
 test("homepage autoplay previews pause when reduced motion is requested", () => {
   const story = readSource("../components/marketing/ServiceFeatureStory.tsx");
-  const liveMenu = readSource("../components/marketing/HeroLiveMenu.tsx");
+  const hero = readSource("../components/marketing/HomeHeroMotion.tsx");
 
   assert.match(story, /useReducedMotion/);
   assert.match(story, /const running=visible && !reduced && !!feature/);
-  assert.match(liveMenu, /if\(reduced\)return/);
-  assert.match(liveMenu, /if\(!active\|\|!ready\|\|reduced\)return/);
+  assert.match(hero, /const playing=loaded&&inView&&visible&&!reduced/);
 });
 
 test("Aube swipe attributes stay hydration-stable when reduced motion differs", () => {

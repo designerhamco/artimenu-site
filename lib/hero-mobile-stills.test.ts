@@ -40,8 +40,8 @@ test('all mobile states render captured assets with no applications or interacti
   for(const [,source]of markup.matchAll(/src="([^"]+)"/g))assert.ok(statSync(new URL('../public'+source,import.meta.url)).size>0,source);
  }
  const component=readFileSync(new URL('../components/marketing/HomeHeroMotion.tsx',import.meta.url),'utf8');
- assert.match(component,/presentation==="live"\?heroLiveSceneAt/);
- assert.match(component,/presentation==="stills"\?<HeroMobileMenu/);
+ assert.match(component,/<HeroMobileMenu kind=\{image\}/,'every device shows the captured menus');
+ assert.doesNotMatch(component,/HeroLiveMenu/);
  const stills=readFileSync(new URL('../components/marketing/HeroMobileMenu.tsx',import.meta.url),'utf8');
  assert.doesNotMatch(stills,/setInterval|setTimeout|fetch\(|HeroLiveMenu/);
  assert.match(HERO_MOBILE_MEDIA,/max-width: 767px/);

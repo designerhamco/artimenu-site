@@ -1,8 +1,8 @@
-.story { position:relative; height:500svh; background:#e8e1d7; }
+.story { position:relative; height:100svh; background:#e8e1d7; }
 .stage { position:sticky; top:0; height:100svh; overflow:clip; isolation:isolate; }
 .scene,.plane { position:absolute; inset:0; overflow:hidden; }
 .scene { pointer-events:none; }
-/* A parent-document hit surface keeps iOS iframe scrolling out of the hero gesture. */
+/* A parent-document hit surface keeps touch scrolling on the page, above the transformed screens. */
 .gestureSurface { position:absolute; inset:0; z-index:2; touch-action:pan-y pinch-zoom; }
 .plane { visibility:hidden; transition:visibility 0s linear .45s; }
 .plane[data-active="true"] { visibility:visible; transition-delay:0s; }
@@ -15,11 +15,8 @@
 .screenMask { position:absolute; inset:0; mask-size:4608px 1536px; mask-position:-1536px -256px; mask-repeat:no-repeat; }
 .screenMask[data-flat-mask="true"] { mask-size:1536px 1024px; mask-position:0 0; }
 .screen { position:absolute; top:0; left:0; transform-origin:0 0; overflow:hidden; background:#f9faf7; backface-visibility:hidden; }
-.captured,.fallback { position:absolute; inset:0; display:block; width:100%; height:100%; max-width:none; object-fit:fill; }
+.captured { position:absolute; inset:0; display:block; width:100%; height:100%; max-width:none; object-fit:fill; }
 .captured { opacity:1; }
-.live { position:relative; width:100%; height:100%; overflow:hidden; }
-.buffer { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-.preview { position:absolute; inset:0; width:100%; height:100%; border:0; pointer-events:none; transition:opacity .35s; }
 .shade { position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(0deg,rgba(22,19,16,.8),rgba(22,19,16,.36) 20%,transparent 48%); }
 .headerShade { position:absolute; z-index:1; inset:0 0 auto; height:calc(var(--site-header-height) + var(--site-space-card)); background:linear-gradient(180deg,rgb(0 0 0 / 66%) var(--site-header-height),transparent); pointer-events:none; }
 .sceneCopy { position:absolute; left:0; right:0; bottom:var(--site-space-card); z-index:3; color:#fff; pointer-events:none; }
@@ -40,7 +37,7 @@
 }
 @media (prefers-reduced-motion:reduce) {
   .caption { opacity:1 !important; transform:none !important; }
-  .plane,.captured,.preview { transition:none; }
+  .plane,.captured { transition:none; }
   .cue,.qrPulse,.saleHighlight { display:none; }
   .canvas { will-change:auto; }
 }
