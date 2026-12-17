@@ -53,15 +53,15 @@ export default function DeleteOrderPoint({ menuSiteId, point, withHistory = fals
         {error ? <AmButton disabled={loading || pending} onClick={preview}>삭제 범위 다시 확인</AmButton> : null}
         <AmButton variant="danger-fill" disabled={!summary || !!block || loading || pending || (withHistory && (!accepted || label !== summary.label))} onClick={confirm}>{pending ? "삭제 중" : withHistory ? "영구 삭제" : "삭제"}</AmButton>
       </>}>
-      <div className="am-ops-dlg" aria-busy={loading || pending}>
-        {loading ? <p className="am-ops-dlg-copy" role="status">삭제할 데이터와 매출 영향을 확인하고 있어요…</p> : null}
+      <div className="am-pp-form" aria-busy={loading || pending}>
+        {loading ? <p className="am-pp-copy" role="status">삭제할 데이터와 매출 영향을 확인하고 있어요…</p> : null}
         {error ? <AmNotice tone="error" role="alert">{error}</AmNotice> : null}
         {summary ? <>
           <dl className="am-kv">
             {[["주문 내역", `${summary.orderCount}건`], ["호출 내역", `${summary.callCount}건`], ["주문 상품·옵션 기록", `${summary.itemCount}개 · ${summary.optionCount}개`], ["방문·기기 연결 기록", `${summary.visitCount}건 (매장 기기 ${summary.connectionCount}건 포함)`]].map(([term, detail]) => <div key={term}><dt>{term}</dt><dd>{detail}</dd></div>)}
           </dl>
           {withHistory ? <AmNotice tone="warning"><b>매출 집계에서 제외되는 결제 완료액</b><br />전체 {summary.collectedAmount.toLocaleString("ko-KR")}원 · 이번 달 {summary.monthCollectedAmount.toLocaleString("ko-KR")}원 · 오늘 {summary.todayCollectedAmount.toLocaleString("ko-KR")}원<br />주문 상품·옵션 기록과 방문·기기 연결, 테이블 QR 주소도 함께 사라져요. 결제 취소·환불은 실행하지 않아요. 삭제 실행자·시각과 집계 건수는 관리 기록으로 남아요.</AmNotice> : null}
-          {block ? <AmNotice tone="warning" role="status">{block}</AmNotice> : withHistory ? <fieldset className="am-ops-dlg am-ops-dlg-set" disabled={pending}>
+          {block ? <AmNotice tone="warning" role="status">{block}</AmNotice> : withHistory ? <fieldset className="am-pp-form am-pp-set" disabled={pending}>
             <AmField htmlFor={id} label={`확인을 위해 ‘${summary.label}’을 입력해 주세요.`}><AmInput id={id} value={label} autoComplete="off" onChange={event => setLabel(event.target.value)} /></AmField>
             <AmCheck checked={accepted} onChange={setAccepted}>표시된 데이터와 매출 집계에서 삭제되며 복원할 수 없음을 확인했어요.</AmCheck>
           </fieldset> : null}

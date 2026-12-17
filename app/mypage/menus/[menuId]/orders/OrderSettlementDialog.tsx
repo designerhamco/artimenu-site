@@ -109,11 +109,11 @@ export default function OrderSettlementDialog({ intent, menuSiteId, mutateAction
           {!paying ? titles[intent.action] : card.pending ? "결제 앱에서 결제 중…" : viaTerminal ? "카드 단말기로 결제" : "결제했어요"}
         </AmButton>
       </>}>
-      <form id={formId} action={submit} className="am-ops-dlg" aria-busy={busy} data-order-settlement-dialog>
-        <ul className="am-ops-dlg-tags" aria-label="선택한 테이블">
+      <form id={formId} action={submit} className="am-pp-form" aria-busy={busy} data-order-settlement-dialog>
+        <ul className="am-pp-tags" aria-label="선택한 테이블">
           {intent.tableLabels.map((label, index) => <li key={intent.tableIds[index]}>{label}</li>)}
         </ul>
-        {intent.action === "combine" && <p className="am-ops-dlg-note">두 테이블 주문을 한 번에 결제해요. 나중에 결합 해제할 수 있어요.</p>}
+        {intent.action === "combine" && <p className="am-pp-note">두 테이블 주문을 한 번에 결제해요. 나중에 결합 해제할 수 있어요.</p>}
         {intent.action !== "release" && <dl className="am-kv"><div className="am-kv-total">
           <dt>합계 · 주문 {intent.orderIds.length}건</dt><dd>{formatAmount(intent.total)}</dd>
         </div></dl>}

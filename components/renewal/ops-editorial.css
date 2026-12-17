@@ -204,59 +204,8 @@
    Ops dialogs are portalled out of the shell, so they follow the page: a page holding an editorial shell draws its
    ops dialogs with the My Page dialog frame (4px, title 20, one ✕, buttons bottom right). */
 .am.am-ops-shell[data-look="editorial"] :is(.am-btn, .am-input, .am-select, .am-textarea)[class] { border-radius: 4px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] { --ds-ink-3: #777; --ds-line: #e2e2e2; --ds-bg-2: #f6f6f6; --ds-radius: 4px; --am-line: #e2e2e2; --am-line-2: #e2e2e2; --am-field-line: #e2e2e2; --am-muted: #777; --am-ops-screen: #f6f6f6; --am-ops-card-radius: 4px; --am-ops-pill: 4px;
-  border: 0; border-radius: 4px; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog-overlay[data-surface="ops"] { background: rgb(0 0 0 / 40%); }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] :is(.am-btn, .am-input, .am-select, .am-textarea, .site-field, .site-button, .site-chip) { border-radius: 4px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-dialog-title { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-dialog-subtitle { color: #777; font-size: 14px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-dialog-foot { border-top: 1px solid #e2e2e2; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-dialog-foot .am-btn { height: 40px; min-height: 40px; font-size: 14px; font-weight: 700; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-ops-selbar-accent:not(:disabled), :root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-ops-btn-accent:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-kv { border-radius: 0; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-notice { border-radius: 4px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] :is(.am-segment, .am-seg) { border-radius: 4px; }
 
 /* 직접 주문 받기 (POS) */
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"][data-size="pos"] .am-pos-menu { background: #fff; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-tsel { height: 36px; min-height: 36px; border: 1px solid #e2e2e2; border-radius: 4px; font-size: 14px; font-weight: 600; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-cats { gap: 6px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-cats > button { height: 36px; padding: 0 14px; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; color: #333; font-size: 14px; font-weight: 600; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-cats > button[aria-pressed="true"] { border-color: #000; background: #000; color: #fff; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-search .am-input { height: 40px; min-height: 40px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-grid { gap: 8px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-item { min-height: 92px; padding: 14px; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; box-shadow: none; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-item:hover:not(:disabled) { border-color: #000; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-item[data-active] { border-color: #000; box-shadow: inset 0 0 0 1px #000; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-item > b { font-size: 15px; font-weight: 700; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-item > span { color: #777; font-size: 14px; font-weight: 600; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-item > i { min-width: 22px; height: 22px; border-radius: 11px; background: #000; color: #fff; font-size: 12px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-item[data-soldout] { border-color: #f6f6f6; background: #f6f6f6; opacity: 1; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-item[data-soldout] > :is(b, span) { color: #999; font-weight: 600; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-sheet { border: 1px solid #e2e2e2; border-radius: 4px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-chip { border-color: #e2e2e2; border-radius: 4px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-stepper { gap: 0; border: 1px solid #e2e2e2; border-radius: 4px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-stepper > button { width: 32px; height: 32px; border: 0; border-radius: 0; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-stepper > button:hover:not(:disabled) { background: #f6f6f6; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-stepper > output { min-width: 28px; font-size: 14px; font-weight: 700; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-cart { border-left-color: #e2e2e2; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-lines > li { border-bottom-color: #e2e2e2; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-lines > li > div > span { color: #777; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-lines > li > strong { font-size: 15px; font-weight: 700; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-foot { border-top: 1px solid #e2e2e2; background: #fff; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-pay { display: flex; gap: 0; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-pay > button { flex: 1 1 0; min-height: 40px; border: 1px solid #e2e2e2; border-radius: 0; background: #fff; color: #333; font-size: 13px; font-weight: 600; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-pay > button + button { margin-left: -1px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-pay > button:first-child { border-radius: 4px 0 0 4px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-pay > button:last-child { border-radius: 0 4px 4px 0; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-pay > button[aria-checked="true"] { position: relative; border-color: #000; background: #000; color: #fff; font-weight: 700; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-total { border-top: 0; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-total > span { color: #777; font-size: 14px; font-weight: 600; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-total > strong { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] :is(.am-pos-cart, .am-pos-foot) > .am-btn-primary:not(:disabled) { height: 48px; min-height: 48px; border-color: #ff4600; background: #ff4600; color: #fff; font-size: 15px; font-weight: 700; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] :is(.am-pos-cart, .am-pos-foot) > .am-btn-primary:not(:disabled):hover { border-color: #e63f00; background: #e63f00; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] :is(.am-pos-cart, .am-pos-foot) > .am-btn-primary:disabled { height: 48px; min-height: 48px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-pos-pay { padding: 0; border: 0; border-radius: 0; background: none; }
 /* Real orders (2026-12-15 fix): lines never squash into each other; extra menus fold into "외 n개"; the time stays on one line. */
 .am.am-ops-shell[data-look="editorial"] .am-ops-gt-it > * { flex: none; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-gt-more { color: #777; font-size: 13px; font-weight: 600; }
@@ -266,30 +215,11 @@
 .am.am-ops-shell[data-look="editorial"] .am-ops-gt-r > .am-ops-gt-ft { flex: none; }
 
 /* 결제 수단 (04): joined 카드 | 현금 boxes, chosen black. Plain boxes outside editorial pages too. */
-.am-ops-paymethod { min-width: 0; margin: 0; padding: 0; border: 0; }
 /* 환불 후 취소 of a card payment (app 0.3.0): the cancel-through-payment-app check and the approval number · day */
 .am-ops-cardcancel-check { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .am-ops-cardcancel-check > input { width: 18px; height: 18px; margin: 0; accent-color: #000; }
 .am-ops-cardcancel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-.am-ops-paymethod > legend { margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 700; }
-.am-ops-paymethod > div { display: flex; }
-.am-ops-paymethod label { position: relative; flex: 1 1 0; cursor: pointer; }
-.am-ops-paymethod label + label { margin-left: -1px; }
-.am-ops-paymethod input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.am-ops-paymethod span { display: grid; place-items: center; height: 40px; border: 1px solid #e2e2e2; background: #fff; color: #333; font-size: 14px; font-weight: 600; }
-.am-ops-paymethod label:first-child span { border-radius: 4px 0 0 4px; }
-.am-ops-paymethod label:last-child span { border-radius: 0 4px 4px 0; }
-.am-ops-paymethod input:checked + span { position: relative; border-color: #000; background: #000; color: #fff; font-weight: 700; }
-.am-ops-paymethod input:focus-visible + span { outline: 2px solid #000; outline-offset: 2px; }
 /* Locked while a card terminal payment is pending or approved (OrderPointOperationDialog): 카드 stays chosen. */
-.am-ops-paymethod:disabled input[type="radio"] { opacity: 0; appearance: none; cursor: default; }
-.am-ops-paymethod:disabled label { cursor: default; }
-.am-ops-paymethod:disabled input:not(:checked) + span { color: #999; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] [data-ops-key]:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] [data-ops-key]:not(:disabled):hover { border-color: #e63f00; background: #e63f00; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-kv-total dd { font-size: 20px; font-weight: 700; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-kv > [data-minus] dd { color: #e00000; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-ops-dlg-note { padding: 12px 14px; border-radius: 4px; background: #f6f6f6; color: #333; font-size: 13px; }
 
 /* ── Page frame like OpsCounterE (2026-12-15, user: "시안이랑 너무 다르잖아") ──
    White head: title + tools on one row, the sub tabs under it on a full-width line; white filter row: rooms | stages;
@@ -318,7 +248,6 @@
 .am.am-ops-shell[data-look="editorial"] .am-ops-orderbody > .am-ops-sidepanel { border-left: 1px solid #e2e2e2; background: #fff; }
 /* Type like the mockup: thin (antialiased) smoothing and no tightened letters; titles from 20px keep −0.02em. */
 .am.am-ops-shell[data-look="editorial"],
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; letter-spacing: normal; }
 .am.am-ops-shell[data-look="editorial"] :where(*) { letter-spacing: inherit; }
 .am.am-ops-shell[data-look="editorial"] :is(h1, h2, h3, .am-ops-gt-nm) { letter-spacing: -.02em; }
 
@@ -394,42 +323,8 @@
 }
 
 /* Below 1280px the same order detail opens in a popup: same look as the drawer. */
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-important-toggle { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; color: #333; font-size: 13px; font-weight: 600; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-important-toggle[aria-pressed="true"] { border-color: #000; background: #000; color: #fff; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-important-toggle svg { width: 14px; height: 14px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-important > :not(form) { grid-column: 1 / -1; margin-top: 8px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-tmemo { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 0; border-radius: 4px; background: #f6f6f6; color: #333; font-size: 13px; font-weight: 400; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-tmemo > svg { display: none; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-tmemo > span { flex: 1; font-weight: 400; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-tmemo-edit { color: #000; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 /* (popup copy) each order: number · time on the left, stage and payment as dot labels on the right */
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dorder { padding: 20px 0; border: 0; border-bottom: 1px solid #e2e2e2; border-radius: 0; background: none; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dorder-head { gap: 10px; color: #777; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dorder-head > h3 { font-size: 15px; font-weight: 700; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dorder-head > time { color: #777; font-size: 13px; font-weight: 400; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dorder-head > .am-order-stage { margin-left: auto; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-chip { display: inline-flex; align-items: center; gap: 6px; height: auto; padding: 0; border: 0; border-radius: 0; background: none; color: #000; font-size: 13px; font-weight: 600; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #999; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-chip[data-tone="accent"]::before { background: #ff4600; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-chip[data-tone="info"]::before { background: #2f6bff; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-chip[data-tone="success"]::before { background: #0a8a4a; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-chip[data-tone="danger"] { color: #e00000; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-chip[data-tone="danger"]::before { background: #e00000; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-chip[data-tone="neutral"] { color: #777; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-ditems > li { padding: 6px 0; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-ditem-n { font-weight: 600; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-ditem-n :is(small, em) { display: block; color: #777; font-size: 13px; font-style: normal; font-weight: 400; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-btn { height: 40px; font-size: 14px; font-weight: 600; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-acc-row { gap: 8px; }
 /* (popup copy) foot: white, black rule on top, 48px buttons with black outlines */
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dfoot { padding: 20px 24px 24px; border-top: 1px solid #000; background: #fff; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dtotal > span { color: #777; font-size: 14px; font-weight: 400; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dtotal > b { font-size: 26px; font-weight: 700; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dfoot-row { gap: 8px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dfoot-row .am-btn { height: 48px; padding: 0 20px; font-size: 15px; font-weight: 600; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dfoot-row .am-btn:not(.am-btn-primary):not(:disabled) { border-color: #000; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dlink { font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-btn[data-danger]:not(:disabled) { color: #e00000; }
 /* Nothing on a floor card is cut (2026-12-15, user: "모바일에서 잘리는 부분"): long names and long times
    ("22시간 4분 지남", "키오스크 1") wrap onto a second line instead of ending in "…". */
 .am.am-ops-shell[data-look="editorial"] .am-ops-gt-l :is(.am-ops-gt-el, .am-ops-gt-late) { overflow: visible; text-overflow: clip; white-space: normal; word-break: keep-all; }
@@ -478,19 +373,13 @@
 /* empty slots (no table there) are drawn, as the mockup's empty tables are, with a dashed line */
 .am.am-ops-shell[data-look="editorial"] .am-ops-ogrid > .am-ops-ocell-empty { border: 1px dashed #d6d6d6; background: transparent; }
 /* drawer: no help line under 접수하기; 테이블 이동 under the foot buttons */
-.am.am-ops-shell[data-look="editorial"] .am-ops-acc > p,
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-acc > p { display: none; }
-.am.am-ops-shell[data-look="editorial"] .am-ops-dfoot .am-ops-dlinks,
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dfoot .am-ops-dlinks { display: flex; gap: 16px; margin: 16px 0 0; padding: 0; border: 0; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-acc > p { display: none; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-dfoot .am-ops-dlinks { display: flex; gap: 16px; margin: 16px 0 0; padding: 0; border: 0; }
 /* 중요 테이블 memo being typed: its own full-width row under the name (input · n/20 · 저장) */
-.am.am-ops-shell[data-look="editorial"] .am-ops-important-memo,
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-important-memo { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-.am.am-ops-shell[data-look="editorial"] .am-ops-important-memo > .am-input,
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-important-memo > .am-input { flex: 1; min-width: 0; height: 40px; border-radius: 4px; font-size: 14px; }
-.am.am-ops-shell[data-look="editorial"] .am-ops-important-count,
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-important-count { color: #999; font-size: 13px; white-space: nowrap; }
-.am.am-ops-shell[data-look="editorial"] .am-ops-important-memo > .am-btn,
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-important-memo > .am-btn { height: 40px; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-important-memo { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-important-memo > .am-input { flex: 1; min-width: 0; height: 40px; border-radius: 4px; font-size: 14px; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-important-count { color: #999; font-size: 13px; white-space: nowrap; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-important-memo > .am-btn { height: 40px; }
 /* menu names on a floor card wrap instead of ending in "…" (never cut text) */
 .am.am-ops-shell[data-look="editorial"] .am-ops-gt-it > *,
 .am.am-ops-shell[data-look="editorial"] .am-ops-gt-it em { overflow: visible; white-space: normal; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; }
@@ -1005,11 +894,9 @@
    청구서 and 주문 추가 take their own width, 결제하기 takes all the rest; 주문 추가 has the lighter line. */
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row { grid-template-columns: max-content max-content minmax(0, 1fr); }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row > .am-btn:not(.am-btn-primary):nth-child(2) { border-color: #e2e2e2; }
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dfoot-row { grid-template-columns: max-content max-content minmax(0, 1fr); }
 /* Selection band: 청구서 인쇄 keeps its printer icon (user: "아이콘+청구서인쇄가 낫겠어"). */
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-selbar .am-ops-selbar-print > svg { display: inline-block; width: 16px; height: 16px; margin-right: 6px; }
 /* Ops popups: the line above the foot buttons stands 20px clear of them (it touched them). */
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog[data-surface="ops"] .am-dialog-foot { padding-top: 20px; }
 /* The counter board ends at the window's bottom edge: the editorial top bar (64px) and page head (137px with its tabs)
    are taller than the old 60px + 88px the fill height was counted from, so the last row ran below the screen. */
 @media (min-width: 1024px) {
@@ -1019,10 +906,8 @@
 }
 @media (min-width: 1280px) { .am.am-ops-shell.am-ops-shell[data-look="editorial"] { --ops-head: 201px; } }
 /* Drawer foot: 결제하기 on its own full row right under the amount, 청구서 · 주문 추가 half and half under it. */
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row,
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dfoot-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row > .am-ops-dfoot-main,
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dfoot-row > .am-ops-dfoot-main { grid-column: 1 / -1; order: -1; width: 100%; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row > .am-ops-dfoot-main { grid-column: 1 / -1; order: -1; width: 100%; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row > .am-btn:only-child { grid-column: 1 / -1; }
 
 /* ===== Counter fit, canvas OpsCounterFit (2026-12-15, user: "시안대로 만들어") ===== */
@@ -1124,30 +1009,21 @@
 
 /* ===== Counter drawer polish (2026-12-15, user screenshots) ===== */
 /* Stage and payment right after the time; print and the tick stay at the right end. */
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dorder-head > .am-order-stage,
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dorder-head > .am-order-stage { margin-left: 6px; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dorder-head > .am-ops-actions,
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dorder-head > .am-ops-actions { margin-left: auto; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dorder-head > .am-order-stage { margin-left: 6px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dorder-head > .am-ops-actions { margin-left: auto; }
 /* One tick look: the order tick in the drawer is the same round mark as on the floor card. */
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dorder-head .am-ops-check > input,
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dorder-head .am-ops-check > input { appearance: none; display: grid; place-items: center; width: 22px; height: 22px; margin: 0; border: 1.5px solid #b4b4b4; border-radius: 50%; background: #fff; cursor: pointer; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dorder-head .am-ops-check > input:checked,
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-dorder-head .am-ops-check > input:checked { border-color: #000; background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M10 15.17l9.19-9.19 1.42 1.42L10 18 3.64 11.64l1.42-1.42z'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dorder-head .am-ops-check > input { appearance: none; display: grid; place-items: center; width: 22px; height: 22px; margin: 0; border: 1.5px solid #b4b4b4; border-radius: 50%; background: #fff; cursor: pointer; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dorder-head .am-ops-check > input:checked { border-color: #000; background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M10 15.17l9.19-9.19 1.42 1.42L10 18 3.64 11.64l1.42-1.42z'/%3E%3C/svg%3E") center / 14px no-repeat; }
 /* A mouse press leaves no focus ring around the round tick (the doubled ring on a ticked card); keyboard keeps it. */
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-check > input:focus:not(:focus-visible) { outline: none; }
 /* Order and table subtotals read quieter than the amount to pay. */
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-detail-orders .am-ops-dtotal > b,
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-detail-orders .am-ops-dtotal > b { font-size: 17px; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-detail-orders .am-ops-dtotal > span,
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-detail-orders .am-ops-dtotal > span { font-size: 13px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-detail-orders .am-ops-dtotal > b { font-size: 17px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-detail-orders .am-ops-dtotal > span { font-size: 13px; }
 /* Combined drawer: the table line stands clear of the line above; the last order of a table has no line of its own
    when the table total follows (it drew two lines). */
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-detail-group > h3,
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-detail-group > h3 { margin: 0; padding-top: 20px; font-size: 14px; font-weight: 700; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-detail-group > .am-ops-dorder:has(+ .am-ops-dtotal),
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-detail-group > .am-ops-dorder:has(+ .am-ops-dtotal) { border-bottom: 0; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-detail-group > .am-ops-dtotal,
-:root:has(.am-ops-shell[data-look="editorial"]) .am.am-dialog .am-ops-detail-group > .am-ops-dtotal { margin: 0; padding: 14px 0 16px; border-top: 1px solid #e2e2e2; border-bottom: 1px solid #e2e2e2; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-detail-group > h3 { margin: 0; padding-top: 20px; font-size: 14px; font-weight: 700; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-detail-group > .am-ops-dorder:has(+ .am-ops-dtotal) { border-bottom: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-detail-group > .am-ops-dtotal { margin: 0; padding: 14px 0 16px; border-top: 1px solid #e2e2e2; border-bottom: 1px solid #e2e2e2; }
 /* Combined card: "결합 n" sits on the bottom line next to the time; under 280px only the link mark and the number. */
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-grp { flex: none; display: inline-flex; align-items: center; gap: 3px; color: #ff4600; font-size: 13px; font-weight: 700; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-gt-grp > svg { width: 14px; height: 14px; }
@@ -1167,10 +1043,10 @@
 }
 /* Scroll areas show their bar all the time (2026-12-15, user: "스크롤이 겉으로 보여지는게 나은거같애"): macOS hides
    overlay bars until you scroll, so store operations draws its own 8px bar. Strips with scrollbar-width: none stay bare. */
-.am.am-ops-shell *::-webkit-scrollbar, :root:has(.am-ops-shell) .am.am-dialog[data-surface="ops"] *::-webkit-scrollbar { width: 8px; height: 8px; }
-.am.am-ops-shell *::-webkit-scrollbar-thumb, :root:has(.am-ops-shell) .am.am-dialog[data-surface="ops"] *::-webkit-scrollbar-thumb { border-radius: 4px; background: #c8c8c8; }
-.am.am-ops-shell *::-webkit-scrollbar-thumb:hover, :root:has(.am-ops-shell) .am.am-dialog[data-surface="ops"] *::-webkit-scrollbar-thumb:hover { background: #999; }
-.am.am-ops-shell *::-webkit-scrollbar-track, :root:has(.am-ops-shell) .am.am-dialog[data-surface="ops"] *::-webkit-scrollbar-track { background: transparent; }
+.am.am-ops-shell *::-webkit-scrollbar { width: 8px; height: 8px; }
+.am.am-ops-shell *::-webkit-scrollbar-thumb { border-radius: 4px; background: #c8c8c8; }
+.am.am-ops-shell *::-webkit-scrollbar-thumb:hover { background: #999; }
+.am.am-ops-shell *::-webkit-scrollbar-track { background: transparent; }
 /* Drawer fade (2026-12-15, user: "흐려지는 효과 넣어줘"): where the order list runs under the foot, the last 32px fade to
    white so it reads as "more below"; the list ends with 32px of space, so at the very end nothing is hidden. */
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-detail { padding-bottom: 32px; }

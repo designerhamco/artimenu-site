@@ -82,15 +82,7 @@ a.am-ops-dk:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; 
 .am-ops-fav-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .am-ops-fav-end { flex: none; width: 14px; height: 14px; margin-left: auto; color: var(--ds-ink-3); }
 .am-ops-fav-empty { margin: 0; font-size: var(--ds-fs-13); color: var(--ds-ink-3); }
-.am-ops-fav-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-sp-2); }
-.am-ops-fav-option { display: flex; align-items: center; gap: var(--ds-sp-2); min-height: 44px; padding: 0 var(--ds-sp-3); border: var(--ds-border); border-radius: var(--ds-radius); font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); cursor: pointer; }
-.am-ops-fav-option[data-checked] { border-color: var(--ds-ink); box-shadow: inset 0 0 0 1px var(--ds-ink); }
-.am-ops-fav-option[data-disabled] { color: var(--ds-ink-4); cursor: not-allowed; }
-.am-ops-fav-option > input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ds-ink); }
-.am-ops-fav-option > span { flex: 1; min-width: 0; }
-.am-ops-fav-option > small { font-size: 12px; font-weight: var(--ds-fw-heavy); color: var(--ds-ink-3); }
 .am-ops-fav-note { margin: var(--ds-sp-3) 0 0; font-size: var(--ds-fs-13); line-height: 1.5; color: var(--ds-ink-3); }
-@media (max-width: 639px) { .am-ops-fav-options { grid-template-columns: minmax(0, 1fr); } }
 
 /* 대시보드 (OpsDashC D1, measured 2026-12-10): row buttons 32px, the two columns share one height and the rest of
    지금 할 일 is a dashed box. */
@@ -123,9 +115,6 @@ a.am-ops-dk:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; 
 .am-ops-lockc > p { margin: 0; font-size: 14px; font-weight: 600; color: #6b6b6b; }
 .am-ops-lockc > p > b { display: block; font-size: 15px; color: #000; }
 /* 자주 찾는 메뉴 편집 (OpsDashC D1-2 .favpop). */
-.am.am-ops-shell .am-ops-fav-option, .am.am-dialog .am-ops-fav-option { min-height: 0; padding: 10px 12px; border: 1px solid #dcdcdc; border-radius: 10px; box-shadow: none; font-size: 14px; font-weight: 600; }
-.am.am-ops-shell .am-ops-fav-option[data-checked], .am.am-dialog .am-ops-fav-option[data-checked] { padding: 9px 11px; border: 2px solid #000; box-shadow: none; }
-.am-ops-fav-options { gap: 8px; }
 
 /* 전체 메뉴판 dashboard (OpsSubC7 17): one row per menu beside the recent orders and calls. */
 @media (min-width: 1280px) { .am.am-ops-shell .am-ops-all-main { grid-template-columns: minmax(0, 1fr) 400px; align-items: start; } }

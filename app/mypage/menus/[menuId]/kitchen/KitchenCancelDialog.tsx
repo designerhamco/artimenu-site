@@ -46,25 +46,25 @@ export default function KitchenCancelDialog({ menuSiteId, order, busy: saving, e
       <button type="button" className={amButtonClass({ variant: "danger-fill" })} disabled={busy || !reason} aria-busy={busy}
         onClick={confirm}>{card.busy ? cardRefundButtonLabel(card, "") : saving ? "취소하는 중" : paid ? cardRefundButtonLabel(card, "환불 후 취소") : "주문 취소"}</button>
     </>}>
-    <fieldset className="am-ops-kcancel">
+    <fieldset className="am-pp-reasons">
       <legend className="sr-only">취소 사유</legend>
-      {[...KITCHEN_CANCEL_REASONS, "other" as const].map(value => <label key={value} className="am-ops-kcancel-row" data-on={choice === value ? "" : undefined}>
+      {[...KITCHEN_CANCEL_REASONS, "other" as const].map(value => <label key={value} className="am-pp-reason" data-on={choice === value ? "" : undefined}>
         <input type="radio" name={`${prefix}-reason`} value={value} checked={choice === value} disabled={busy} onChange={() => setChoice(value)} />
         <span>{value === "other" ? "기타 (직접 쓰기)" : value}</span>
       </label>)}
       {choice === "other" ? <input className="am-input" aria-label="기타 취소 사유" value={other} maxLength={500} autoFocus disabled={busy}
         placeholder="취소 사유를 적어 주세요" onChange={event => setOther(event.target.value)} /> : null}
     </fieldset>
-    {online ? <p className="am-ops-kcancel-note" data-paid=""><b>휴대폰으로 결제한 주문이에요 · {order ? order.totalAmount.toLocaleString("ko-KR") : 0}원을 토스로 바로 환불해요</b>
+    {online ? <p className="am-pp-paid" data-paid=""><b>휴대폰으로 결제한 주문이에요 · {order ? order.totalAmount.toLocaleString("ko-KR") : 0}원을 토스로 바로 환불해요</b>
       <span>손님 카드로 전액 취소돼요(카드사에 따라 3~5일). 취소하면 오늘 매출에서 빠져요.</span></p>
     : paid && card.applies ? <>
-      <p className="am-ops-kcancel-note" data-paid=""><b>카드로 결제한 주문이에요 · {order ? order.totalAmount.toLocaleString("ko-KR") : 0}원</b>
+      <p className="am-pp-paid" data-paid=""><b>카드로 결제한 주문이에요 · {order ? order.totalAmount.toLocaleString("ko-KR") : 0}원</b>
         <span>취소하면 환불로 기록되고 오늘 매출에서 빠져요.</span></p>
       <CardRefundCancelFields card={card} idPrefix={prefix} disabled={saving} />
     </>
-    : paid ? <p className="am-ops-kcancel-note" data-paid=""><b>결제한 주문이에요 · {order ? order.totalAmount.toLocaleString("ko-KR") : 0}원을 손님에게 돌려 주세요</b>
+    : paid ? <p className="am-pp-paid" data-paid=""><b>결제한 주문이에요 · {order ? order.totalAmount.toLocaleString("ko-KR") : 0}원을 손님에게 돌려 주세요</b>
       <span>아티메뉴는 돈을 옮기지 않아요. 취소하면 환불로 기록되고 오늘 매출에서 빠져요.</span></p>
-    : <p className="am-ops-kcancel-note"><b>결제 전 주문이라 환불할 금액은 없어요</b>
+    : <p className="am-pp-paid"><b>결제 전 주문이라 환불할 금액은 없어요</b>
       <span>취소하면 카운터와 픽업 요청에서도 빠지고, 주문 이력에 취소 사유가 남아요.</span></p>}
     <CardRefundCancelNotices card={card} recordFailed={Boolean(error)} retryLabel="환불 후 취소" />
     {error ? <AmNotice tone="error" role="alert">{error}</AmNotice> : null}

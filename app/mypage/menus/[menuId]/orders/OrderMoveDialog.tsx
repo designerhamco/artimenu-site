@@ -67,9 +67,9 @@ export default function OrderMoveDialog({ source, destinations, menuSiteId, muta
           {pending ? "이동 중…" : showConfirmation ? "확인하고 이동" : destination ? `${destination.label}로 옮기기` : "이동"}
         </AmButton>
       </>}>
-      <div className="am-ops-dlg" aria-busy={pending} data-order-move>
+      <div className="am-pp-form" aria-busy={pending} data-order-move>
         {showConfirmation && destination ? (
-          <p className="am-ops-dlg-copy">{source.label}에서 {destination.label}까지 지금 주문 {source.orderIds.length}건을 옮겨요.</p>
+          <p className="am-pp-copy">{source.label}에서 {destination.label}까지 지금 주문 {source.orderIds.length}건을 옮겨요.</p>
         ) : (
           <>
             <AmField htmlFor={selectId} label="옮길 테이블">
@@ -83,7 +83,7 @@ export default function OrderMoveDialog({ source, destinations, menuSiteId, muta
                 {destinations.map(point => <option key={point.id} value={point.id}>{point.label}</option>)}
               </AmSelect>
             </AmField>
-            {destination ? <p className="am-ops-dlg-note">{source.label}의 처리할 주문 {source.orderIds.length}건을 {destination.label}로 옮겨요. 결제 기록은 그대로예요.</p> : null}
+            {destination ? <p className="am-pp-note">{source.label}의 처리할 주문 {source.orderIds.length}건을 {destination.label}로 옮겨요. 결제 기록은 그대로예요.</p> : null}
           </>
         )}
         {error ? <AmNotice tone="error" role="alert">{error}</AmNotice>

@@ -520,8 +520,8 @@ export default function KitchenDashboard({
               submit({ menuSiteId, orderIds: [order.id], action: "finish", completeItemIds: open.map(item => item.id) });
             }}>모두 완료하고 조리 완료</button>
           </>}>
-          {order ? <div className="am-ops-dlg"><p className="am-ops-dlg-copy">{open.map(item => `${item.name} ${item.quantity}`).join(" · ")}</p>
-            <p className="am-ops-dlg-copy">조리 완료하면 이 메뉴들도 완료로 표시되고 서빙 대기로 넘어가요.</p></div> : null}
+          {order ? <div className="am-pp-form"><p className="am-pp-copy">{open.map(item => `${item.name} ${item.quantity}`).join(" · ")}</p>
+            <p className="am-pp-copy">조리 완료하면 이 메뉴들도 완료로 표시되고 서빙 대기로 넘어가요.</p></div> : null}
         </AmDialog>;
       })()}
       {(() => {
@@ -538,8 +538,8 @@ export default function KitchenDashboard({
               submit({ menuSiteId, orderIds: picked.map(order => order.id), action: "finish", completeItems: open });
             }}>모두 완료하고 조리 완료</button>
           </>}>
-          <div className="am-ops-dlg"><p className="am-ops-dlg-copy">{waiting.slice(0, 6).map(order => `#${order.orderNumber} ${order.items.filter(item => !item.done).map(item => `${item.name} ${item.quantity}`).join(", ")}`).join(" · ")}{waiting.length > 6 ? ` 외 ${waiting.length - 6}건` : ""}</p>
-            <p className="am-ops-dlg-copy">조리 완료하면 이 메뉴들도 완료로 표시되고 서빙 대기로 넘어가요.</p></div>
+          <div className="am-pp-form"><p className="am-pp-copy">{waiting.slice(0, 6).map(order => `#${order.orderNumber} ${order.items.filter(item => !item.done).map(item => `${item.name} ${item.quantity}`).join(", ")}`).join(" · ")}{waiting.length > 6 ? ` 외 ${waiting.length - 6}건` : ""}</p>
+            <p className="am-pp-copy">조리 완료하면 이 메뉴들도 완료로 표시되고 서빙 대기로 넘어가요.</p></div>
         </AmDialog>;
       })()}
       <AmDialog open={returnIds.length > 0} onOpenChange={open => { if (!open) setReturnIds([]); }} size="sm" surface="ops"

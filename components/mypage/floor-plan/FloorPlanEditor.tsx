@@ -569,7 +569,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
         <AmButton variant="primary" disabled={pending || !canChangeLayout || !targetRoom || !targetRoomId}
           onClick={() => { if (targetRoom) moveSelection(targetRoom.id); }}>이동</AmButton>
       </>}>
-      <div className="am-ops-dlg">
+      <div className="am-pp-form">
         <AmField htmlFor={`${transferId}-dialog`} label="옮길 룸">
           <AmSelect id={`${transferId}-dialog`} value={targetRoomId} onChange={event => { setTargetRoomId(event.target.value); setMoveError(""); }}>
             <option value="">룸을 고르세요</option>
