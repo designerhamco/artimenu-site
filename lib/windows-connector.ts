@@ -9,8 +9,8 @@ import type { ReceiptDocument } from "@/lib/receipt-document";
  * The site draws each receipt itself (lib/receipt-raster.ts) and sends ready ESC/POS bytes.
  */
 export const WINDOWS_CONNECTOR_ORIGIN = "http://127.0.0.1:27183";
-/** Where stores download the program; null until that is decided (docs/windows-connector.md#배포). */
-export const WINDOWS_CONNECTOR_DOWNLOAD: string | null = null;
+/** Where stores download the program (시범 1.0.0, unsigned; docs/windows-connector.md#배포); null hides 프로그램 받기. */
+export const WINDOWS_CONNECTOR_DOWNLOAD: string | null = "/downloads/artimenu-connector.exe";
 export const WINDOWS_CONNECTOR_EVENT = "artimenu-windows-connector";
 const ENABLED_KEY = "artimenu:windows-connector";
 const POLL_MS = 5_000;

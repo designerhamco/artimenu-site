@@ -95,6 +95,7 @@ export default function ReceiptPrintSettings({ menuSiteName, kitchenPath }: { me
             <SwitchPrimitive.Thumb className="am-switch-thumb" />
           </SwitchPrimitive.Root>
         </div> : null}
+        {showConnector && connector.status !== "connected" && WINDOWS_CONNECTOR_DOWNLOAD ? <p className="am-st-nt-tip"><span>시범 버전이에요. 받을 때 ‘흔히 다운로드되지 않는 파일’이 뜨면 ‘유지’를, 실행할 때 ‘Windows의 PC 보호’가 뜨면 ‘추가 정보 → 실행’을 눌러 주세요. 설치 뒤 이 스위치를 켜요.</span></p> : null}
         {native.inApp ? <div className="am-st-nt-row">
           <b>프린터 <span className="am-st-muted">({native.platform === "windows" ? "윈도우 연결 프로그램" : "아티메뉴 앱"})</span><small>{native.printer ? `${native.printer.name} · ${CONNECTION_LABELS[native.printer.connection]}` : "아직 고르지 않았어요. 고르기 전에는 인쇄 창으로 인쇄해요"}</small></b>
           <button type="button" className={amButtonClass({ variant: "outline", size: "sm" })} onClick={openNativePrinterSettings}>프린터 설정</button>
