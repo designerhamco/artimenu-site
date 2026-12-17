@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import StoreSalesSummary from "@/components/mypage/StoreSalesSummary";
+import Link from "next/link";
+import StoreSalesSummary, { SalesMonthNav } from "@/components/mypage/StoreSalesSummary";
 import { notFound, redirect } from "next/navigation";
 
 import StoreOperationsShell from "@/components/mypage/StoreOperationsShell";
@@ -61,12 +62,13 @@ export default async function SalesSummaryPage({
   const selectedSite = operationsContext.sites.find((site) => site.menuSiteId === menuId) ?? null;
   if (!selectedSite?.operationAccess.sales) return <OperationLockedPage menuId={menuId} feature="sales" />;
 
-  return <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="sales">
-    <div className="site-stack-content">
-      <StoreSalesSummary summary={data.summary} menuId={menuId} ordersAvailable={selectedSite.operationAccess.orders}
-        navigation={{ label: selection.label, current: selection.current,
-          previousHref: selection.previousMonth ? `/mypage/menus/${menuId}/sales?month=${selection.previousMonth}` : null,
-          nextHref: selection.nextMonth ? `/mypage/menus/${menuId}/sales?month=${selection.nextMonth}` : null }} />
-    </div>
+  const navigation = { label: selection.label, current: selection.current,
+    previousHref: selection.previousMonth ? `/mypage/menus/${menuId}/sales?month=${selection.previousMonth}` : null,
+    nextHref: selection.nextMonth ? `/mypage/menus/${menuId}/sales?month=${selection.nextMonth}` : null };
+  const ordersAvailable = selectedSite.operationAccess.orders;
+  return <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="sales" look="editorial"
+    titleMeta={<SalesMonthNav navigation={navigation} />}
+    titleTools={ordersAvailable ? <Link href={`/mypage/menus/${menuId}/orders`} className="am-sl-orders">주문 내역 보기</Link> : undefined}>
+    <StoreSalesSummary summary={data.summary} menuId={menuId} ordersAvailable={ordersAvailable} navigation={navigation} />
   </StoreOperationsShell>;
 }
