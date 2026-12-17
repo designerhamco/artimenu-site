@@ -78,6 +78,7 @@ export async function mutateOrderAction(
         menuSiteId, action: intent, requestId: formString(formData, "requestId"), groupId: formString(formData, "groupId"),
         tableIds: formData.getAll("tableIds"), orderIds: formData.getAll("orderIds"),
         expectedTotal: formString(formData, "expectedTotal"), method: formString(formData, "method"),
+        cardApproval: intent === "pay" ? formCardApproval(formData) : null,
       });
       orderId = result.groupId;
       groupMessage = intent === "combine" ? `주문 ${result.count}건을 결합했어요.`

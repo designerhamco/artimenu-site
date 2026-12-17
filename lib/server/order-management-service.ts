@@ -1093,6 +1093,8 @@ export async function manageOrderSettlement(input: {
   orderIds: unknown[];
   expectedTotal: unknown;
   method: unknown;
+  /** 결합 결제 through the ArtiMenu app's payment app (2026-12-17): saved on every paid order of the group. */
+  cardApproval?: OrderCardApproval | null;
 }) {
   const menuSiteId = normalizedId(input.menuSiteId);
   const creating = input.action === "combine";
@@ -1122,5 +1124,6 @@ export async function manageOrderSettlement(input: {
     throw new OrderManagementError("ORDER_CONFLICT", "테이블이나 주문 상태가 바뀌었어요. 주문 관리에서 다시 확인해 주세요.", 409);
   }
   if (error || !data) mapUpdateError(error);
+  if (paying && method === "manual_card" && input.cardApproval) await saveOrderCardApproval(supabase, menuSiteId, orderIds, input.cardApproval);
   return { count: data, groupId: groupId ?? requestId };
 }

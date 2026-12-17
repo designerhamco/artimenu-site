@@ -8,11 +8,17 @@ import type { PostpayOrderCatalogItem } from "@/components/public-menu/order-cal
 import { manualItemNeedsOptions, type ManualOrderActions, type ManualOrderCategory, type ManualOrderPayNow } from "@/lib/manual-order";
 import { getApplicableOrderCustomization, getApplicableOrderOptionGroups, isOrderCustomizationValid, resolveOrderOptionChoices, ORDER_LINE_REQUEST_LIMIT } from "@/lib/menu-order-customization";
 import { normalizeOrderPhone } from "@/lib/order-session-policy";
+import { useNativeCardTerminal } from "@/components/mypage/useNativeCardTerminal";
+import { payWithNativeCardTerminal, rememberCardApproval, type NativeCardApproval } from "@/lib/native-app";
+import { initialOrderManagementActionState } from "./action-state";
+import type { PointOrderMutation } from "./OrderPointOperationDialog";
 import { POSTPAY_ORDER_MAX_LINES, POSTPAY_ORDER_MAX_LINE_UNITS, POSTPAY_ORDER_MAX_REQUEST_LENGTH, POSTPAY_ORDER_MAX_TOTAL_UNITS, type PostpayOrderLineInput } from "@/lib/postpay-order-payload";
 
 type CartLine = { id: string; itemId: string; name: string; unitPrice: number; labels: string[]; input: PostpayOrderLineInput };
 type Point = { id: string; label: string };
 type Pay = "later" | ManualOrderPayNow;
+/** 지금 받음 · 카드 through the payment app: the order is already in, then the card is charged and recorded. */
+type CardStage = { orderId: string; label: string; amount: number; charging: boolean; approval?: NativeCardApproval; error?: string };
 
 const won = (value: number) => `${value.toLocaleString("ko-KR")}원`;
 const plus = (value: number) => value > 0 ? `+${value.toLocaleString("ko-KR")}` : value < 0 ? value.toLocaleString("ko-KR") : "";
@@ -134,11 +140,13 @@ function OptionSheet({ item, remaining, close, add }: { item: PostpayOrderCatalo
  * (나중에 결제 / 지금 받음) and "{table}에 주문 넣기". Staff orders skip 접수 and go to the kitchen's 조리 전. Menu,
  * option and price checks and the 20-line / 50-unit limits are unchanged (server RPC).
  */
-export default function ManualOrderDialog({ actions, points, initialPointId, canPayNow = false, close, onSuccess, onCloseAutoFocus }: {
+export default function ManualOrderDialog({ actions, points, initialPointId, canPayNow = false, cardPayment, close, onSuccess, onCloseAutoFocus }: {
   actions: ManualOrderActions;
   points: Point[];
   initialPointId?: string;
   canPayNow?: boolean;
+  /** 지금 받음 · 카드 inside the ArtiMenu app (2026-12-17): records the payment app's approval on the new order. */
+  cardPayment?: { menuSiteId: string; record: PointOrderMutation };
   close: () => void;
   onSuccess: (result: { orderId: string; label: string; paid: boolean; paymentError?: string }) => void;
   onCloseAutoFocus: (event: Event) => void;
@@ -159,6 +167,13 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
   const [pending, startTransition] = useTransition();
   const requestId = useRef("");
   const id = useId();
+  // 지금 받음 · 카드 with a payment app connected (2026-12-17): the order goes in first (unpaid), then the payment app
+  // charges the total, then the approval is recorded on that order. A declined card leaves the order unpaid and never
+  // charges without an order; a failed record keeps the approval here, so the retry records without charging again.
+  const { terminal } = useNativeCardTerminal();
+  const [card, setCard] = useState<CardStage>();
+  const viaTerminal = pay === "manual_card" && terminal !== null && Boolean(cardPayment);
+  const busy = pending || Boolean(card);
   const point = points.find(candidate => candidate.id === pointId);
   const total = lines.reduce((sum, line) => sum + line.unitPrice * line.input.quantity, 0);
   const units = lines.reduce((sum, line) => sum + line.input.quantity, 0);
@@ -200,16 +215,60 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
       input: { ...(item.id.startsWith("course:") ? { menuCategoryId: item.id.slice(7) } : { menuItemId: item.id }), quantity: 1, optionValueIds: [], productOption: null, lineRequest: null },
     }]);
   }
+  function charge(stage: CardStage) {
+    setError("");
+    setCard({ ...stage, charging: true, error: undefined });
+    payWithNativeCardTerminal(stage.amount).then(approval => {
+      const approved = { ...stage, charging: false, approval, error: undefined };
+      setCard(approved);
+      record(approved);
+    }, (cause: unknown) => {
+      setCard({ ...stage, charging: false, error: cause instanceof Error ? cause.message : "카드 결제를 하지 못했어요." });
+    });
+  }
+  function record(stage: CardStage) {
+    const approval = stage.approval;
+    if (!cardPayment || !approval) return;
+    const form = new FormData();
+    form.set("intent", "manual-payment");
+    form.set("menuSiteId", cardPayment.menuSiteId);
+    form.set("orderId", stage.orderId);
+    form.set("method", "manual_card");
+    form.set("cardApprovalNo", approval.approvalNo);
+    form.set("cardApprovalDate", approval.approvalDate);
+    form.set("cardApprovalAmount", String(approval.amount));
+    startTransition(async () => {
+      let message = "결제 완료를 기록하지 못했어요.";
+      try {
+        const result = await cardPayment.record(initialOrderManagementActionState, form);
+        if (result.status === "success") {
+          rememberCardApproval([stage.orderId], approval);
+          onSuccess({ orderId: stage.orderId, label: stage.label, paid: true });
+          return;
+        }
+        message = result.message;
+      } catch { /* the message above */ }
+      setCard({ ...stage, error: message });
+    });
+  }
+  /** Closing in the card step leaves the order in, unpaid unless it was recorded; the counter says so. */
+  function finishCard(stage: CardStage) {
+    onSuccess({ orderId: stage.orderId, label: stage.label, paid: false, paymentError: stage.approval
+      ? `카드는 승인됐어요(승인번호 ${stage.approval.approvalNo}). 다시 결제하지 말고 결제 기록만 남겨 주세요.`
+      : "카드 결제를 하지 않았어요. 카운터에서 결제해 주세요." });
+  }
   function submit() {
+    if (card) { if (!card.charging && !pending) { if (card.approval) record(card); else charge(card); } return; }
     if (!point) { setError("주문을 넣을 테이블을 골라 주세요."); return; }
     try { normalizeOrderPhone(phone.trim()); } catch { setPhoneError("휴대폰 번호를 확인해 주세요."); return; }
     setError("");
     requestId.current ||= crypto.randomUUID();
-    const clientRequestId = requestId.current, label = point.label;
+    const clientRequestId = requestId.current, label = point.label, amount = total, viaCard = viaTerminal;
     startTransition(async () => {
       try {
-        const result = await actions.submit({ tableId: point.id, clientRequestId, lines: lines.map(line => line.input), notificationPhone: phone, requestText: orderRequest.trim() || undefined, expectedTotal: total, payNow: pay === "later" ? null : pay });
+        const result = await actions.submit({ tableId: point.id, clientRequestId, lines: lines.map(line => line.input), notificationPhone: phone, requestText: orderRequest.trim() || undefined, expectedTotal: total, payNow: pay === "later" || viaCard ? null : pay });
         if ("error" in result) { setError(result.error); setCatalogStale(Boolean(result.refreshCatalog)); }
+        else if (viaCard) charge({ orderId: result.orderId, label, amount, charging: true })
         else onSuccess({ orderId: result.orderId, label, paid: Boolean(result.paid), paymentError: result.paymentError });
       } catch {
         setError("주문 저장 결과를 확인하지 못했어요. 같은 내용으로 다시 시도해 주세요.");
@@ -224,9 +283,9 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
   const shownItems = shown.flatMap(group => group.items);
   const shownSoldOut = shown.flatMap(group => group.soldOut ?? []);
 
-  return <AmDialog open onOpenChange={open => { if (!open && !pending) close(); }} title="직접 주문 받기" size="pos" surface="ops" busy={pending} onCloseAutoFocus={onCloseAutoFocus}
+  return <AmDialog open onOpenChange={open => { if (open || pending || card?.charging) return; if (card) finishCard(card); else close(); }} title="직접 주문 받기" size="pos" surface="ops" busy={pending || card?.charging} onCloseAutoFocus={onCloseAutoFocus}
     subtitle={<>
-      <select className="am-pos-tsel" aria-label="주문을 넣을 테이블" value={pointId} disabled={pending} onChange={event => { setPointId(event.target.value); setError(""); }}>
+      <select className="am-pos-tsel" aria-label="주문을 넣을 테이블" value={pointId} disabled={busy} onChange={event => { setPointId(event.target.value); setError(""); }}>
         {!pointId ? <option value="">테이블 고르기</option> : null}
         {points.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.label}</option>)}
       </select>
@@ -251,7 +310,7 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
               const count = counts.get(item.id) ?? 0;
               return <button key={item.id} type="button" className="am-pos-item" data-active={activeItem?.id === item.id || undefined}
                 aria-label={`${item.name} ${won(item.price)}${count ? `, ${count}개 담김` : ""}`}
-                disabled={pending || catalogStale || full} onClick={() => pressItem(item)}>
+                disabled={busy || catalogStale || full} onClick={() => pressItem(item)}>
                 <b>{item.name}</b><span>{won(item.price)}</span>
                 {count ? <i aria-hidden="true">{count}</i> : null}
               </button>;
@@ -273,20 +332,20 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
           {lines.map(line => <li key={line.id}>
             <div><b>{line.name}</b>{line.labels.length ? <span>{line.labels.join(" · ")}</span> : null}</div>
             <Stepper name={line.name} value={line.input.quantity} removable
-              maximum={pending ? line.input.quantity : Math.min(POSTPAY_ORDER_MAX_LINE_UNITS, line.input.quantity + remaining)}
-              change={quantity => { if (pending) return; changeLines(quantity < 1 ? lines.filter(row => row.id !== line.id) : lines.map(row => row.id === line.id ? { ...row, input: { ...row.input, quantity } } : row)); }} />
+              maximum={busy ? line.input.quantity : Math.min(POSTPAY_ORDER_MAX_LINE_UNITS, line.input.quantity + remaining)}
+              change={quantity => { if (busy) return; changeLines(quantity < 1 ? lines.filter(row => row.id !== line.id) : lines.map(row => row.id === line.id ? { ...row, input: { ...row.input, quantity } } : row)); }} />
             <strong>{won(line.unitPrice * line.input.quantity)}</strong>
           </li>)}
         </ul>
         {full ? <p className="am-ops-muted am-pos-note">한 주문에 최대 20개 항목, 모두 50개까지 담을 수 있어요.</p> : null}
         <label className="am-pos-field">
           <span>주문 요청사항 <small>(선택)</small></span>
-          <textarea className="am-input am-pos-request" rows={2} maxLength={POSTPAY_ORDER_MAX_REQUEST_LENGTH} disabled={pending} value={orderRequest}
+          <textarea className="am-input am-pos-request" rows={2} maxLength={POSTPAY_ORDER_MAX_REQUEST_LENGTH} disabled={busy} value={orderRequest}
             placeholder="예: 소스는 따로 담아 주세요" onChange={event => { setOrderRequest(event.target.value); requestId.current = ""; }} />
         </label>
         <label className="am-pos-field">
           <span>휴대폰 번호 <small>(선택)</small></span>
-          <input id={id + "-phone"} type="tel" className="am-input" maxLength={30} disabled={pending} value={phone} placeholder="010-0000-0000"
+          <input id={id + "-phone"} type="tel" className="am-input" maxLength={30} disabled={busy} value={phone} placeholder="010-0000-0000"
             aria-invalid={Boolean(phoneError)} aria-describedby={id + "-phone-note"}
             onChange={event => { setPhone(event.target.value); setPhoneError(""); requestId.current = ""; }} />
           <small id={id + "-phone-note"} className={phoneError ? "am-pos-error" : "am-ops-muted"} role={phoneError ? "alert" : undefined}>
@@ -297,13 +356,20 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
         <div className="am-pos-foot">
         <div className="am-pos-pay" role="radiogroup" aria-label="결제 방식">
           {([["later", "나중에 결제"], ...(canPayNow ? [["manual_cash", "지금 받음 · 현금"], ["manual_card", "지금 받음 · 카드"]] as const : [])] as Array<[Pay, string]>).map(([value, label]) =>
-            <button key={value} type="button" role="radio" aria-checked={pay === value} disabled={pending} onClick={() => setPay(value)}>{label}</button>)}
+            <button key={value} type="button" role="radio" aria-checked={pay === value} disabled={busy} onClick={() => setPay(value)}>{label}</button>)}
         </div>
+        {viaTerminal && terminal && !card ? <p className="am-ops-muted am-pos-note">주문을 넣은 뒤 {terminal.name}으로 결제해요{terminal.testMode ? " (시험 서버)" : ""}.</p> : null}
+        {card ? <p className={card.error ? "am-pos-error" : "am-ops-muted am-pos-note"} role={card.error ? "alert" : "status"}>
+          {card.label}에 주문을 넣었어요. {card.charging ? "결제 앱에서 결제하고 있어요."
+            : card.approval ? `카드 승인 완료 · 승인번호 ${card.approval.approvalNo}${card.error ? `. 결제 기록을 남기지 못했어요: ${card.error}` : ""}`
+            : `카드 결제를 하지 못했어요${card.error ? `: ${card.error}` : ""}. 닫으면 미결제로 남아요.`}
+        </p> : null}
         {error ? <p className="am-pos-error" role="alert">{error}</p> : null}
         {catalogStale || (!catalog && error) ? <button type="button" className={amButtonClass({ variant: "outline" })} onClick={refreshCatalog}>{catalogStale ? "담긴 메뉴 비우고 메뉴 다시 불러오기" : "메뉴 다시 불러오기"}</button> : null}
         <div className="am-pos-total"><span>합계</span><strong>{won(total)}</strong></div>
-        <button type="button" className={amButtonClass({ variant: "primary" })} data-pos-submit disabled={!lines.length || pending || catalogStale || !point} onClick={submit}>
-          {pending ? "주문 넣는 중…" : point ? `${point.label}에 주문 넣기` : "테이블을 골라 주세요"}
+        <button type="button" className={amButtonClass({ variant: "primary" })} data-pos-submit disabled={card ? pending || card.charging : !lines.length || pending || catalogStale || !point} onClick={submit}>
+          {card ? (card.charging ? "결제 앱에서 결제 중…" : pending ? "결제 기록하는 중…" : card.approval ? "결제 기록 다시 하기" : "카드 단말기로 다시 결제")
+            : pending ? "주문 넣는 중…" : !point ? "테이블을 골라 주세요" : viaTerminal ? `${point.label}에 주문 넣고 카드 결제` : `${point.label}에 주문 넣기`}
         </button>
         </div>
       </section>

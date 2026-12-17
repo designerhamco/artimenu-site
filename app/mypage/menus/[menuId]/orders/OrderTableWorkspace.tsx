@@ -629,6 +629,7 @@ export default function OrderTableWorkspace({ initialStage = "all", autoAccept =
       {manualOrder && manualOrderActions && (
         <ManualOrderDialog actions={manualOrderActions} points={manualPointOrder()} initialPointId={manualOrder.pointId}
           canPayNow={permissions.canMarkManualPayment}
+          cardPayment={permissions.canMarkManualPayment ? { menuSiteId, record: mutateAction } : undefined}
           close={() => setManualOrder(undefined)} onCloseAutoFocus={restoreFocus}
           onSuccess={({ orderId, label, paid, paymentError }) => {
             setManualOrder(undefined);

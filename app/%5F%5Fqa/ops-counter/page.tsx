@@ -43,9 +43,10 @@ async function loadSampleCatalog() {
     { id: "pasta", name: "파스타", items: [item("p1", "트러플 파스타", 24000), item("p2", "뇨끼", 18000)] },
   ] };
 }
-async function submitSampleOrder() {
+/** `?pay=1` (2026-12-17): the order "goes in" so 지금 받음 · 카드 can open the payment app (nothing is saved). */
+async function submitSampleOrder(accept: boolean) {
   "use server";
-  return { error: "시험 화면이라 주문을 넣지 않아요." };
+  return accept ? { orderId: "00000000-0000-4000-8000-000000000999" } : { error: "시험 화면이라 주문을 넣지 않아요." };
 }
 
 async function sampleMutation(): Promise<OrderManagementActionState> {
@@ -63,6 +64,7 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
   if (process.env.NODE_ENV === "production") notFound();
   const query = await searchParams;
   const history = query.view === "history";
+  const pay = query.pay === "1";
   const now = sampleNow();
   const tables = ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "k1", "t9", "t10", "t11"];
   const grid = { columns: 4, rows: query.rows === "5" ? 5 : 3 };
@@ -89,7 +91,7 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
     // 결합 주문 (2026-12-16): T9 + T10 + T11 combined, one order still cooking.
     order(now, 1062, "t9", 40, "served", [["아메리카노", 2, 5000, "샷 추가"], ["치즈케이크", 1, 7500]], { settlementGroupId: "g1" }),
     order(now, 1068, "t9", 21, "served", [["레몬 에이드", 1, 6500]], { settlementGroupId: "g1" }),
-    order(now, 1063, "t10", 38, "cooking", [["트러플 파스타", 2, 18000, "면 적게"]], { settlementGroupId: "g1" }),
+    order(now, 1063, "t10", 38, pay ? "served" : "cooking", [["트러플 파스타", 2, 18000, "면 적게"]], { settlementGroupId: "g1" }),
     order(now, 1071, "t10", 12, "served", [["리코타 샐러드", 1, 14000]], { settlementGroupId: "g1" }),
     order(now, 1065, "t11", 30, "served", [["스테이크", 1, 38000, "미디엄"]], { settlementGroupId: "g1" }),
   ].map(item => ({ ...item, tableLabel: floorPlan.points.find(point => point.id === item.tableId)?.label ?? item.tableLabel }));
@@ -119,7 +121,7 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
         ? { kind: "history", filters: {} as never, totalCount: orders.length, olderCursor: null, newerCursor: null, tables: [], rooms: [{ id: "hall", name: "1층 홀" }, { id: "terrace", name: "테라스" }], handlers: [] }
         : { kind: "current", filters: {} as never, totalCount: null, olderCursor: null, newerCursor: null, tables: [] }}
       permissions={{ canManage: true, canManageKitchen: true, canCancelUnpaid: true, canMarkManualPayment: true }}
-      autoAccept={false} manualOrderActions={{ load: loadSampleCatalog, submit: submitSampleOrder }}
+      autoAccept={false} manualOrderActions={{ load: loadSampleCatalog, submit: submitSampleOrder.bind(null, pay) }}
       moveAction={sampleMutation} mutationAction={sampleMutation}
       settlementGroups={[{ id: "g1", tableIds: ["t9", "t10", "t11"] }]} settlementAction={sampleMutation} />
   </AmOpsShell>;
