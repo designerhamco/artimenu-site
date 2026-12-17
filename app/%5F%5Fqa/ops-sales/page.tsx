@@ -33,7 +33,7 @@ export default async function SalesFixture({ searchParams }: { searchParams: Pro
     topItems: empty ? [] : [
       ["말차 라떼", 86, 1462000], ["아메리카노", 120, 1080000], ["크루아상", 64, 768000], ["바스크 치즈케이크", 41, 697000], ["딸기 라떼", 38, 646000],
       ["트러플 파스타", 22, 528000], ["카페 라떼", 40, 520000], ["레몬 에이드", 30, 390000], ["스콘", 33, 297000], ["리코타 샐러드", 18, 252000],
-    ].map(([name, quantity, collectedAmount]) => ({ name: String(name), quantity: Number(quantity), collectedAmount: Number(collectedAmount) })),
+    ].sort((a, b) => Number(b[1]) - Number(a[1])).map(([name, quantity, collectedAmount]) => ({ name: String(name), quantity: Number(quantity), collectedAmount: Number(collectedAmount) })),
     days: past ? days.slice(0, 30).map(day => ({ ...day, date: day.date.replace("-12-", "-11-") })) : days,
   };
   const navigation: SalesMonthNavigation = past

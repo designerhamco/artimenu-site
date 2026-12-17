@@ -80,7 +80,8 @@ export default function StoreSalesSummary({ summary, menuId, ordersAvailable, na
   const month = `${summary.month}월`;
   const visibleDays = navigation.current ? summary.days.slice(0, Number(summary.today.date.slice(-2))) : summary.days;
   const paidDays = visibleDays.filter(day => day.paidOrderCount > 0).length;
-  const topMax = Math.max(1, ...summary.topItems.map(item => item.collectedAmount));
+  // Ranked by quantity (lib/sales-summary.ts), so the bar follows quantity too and shrinks with the rank.
+  const topMax = Math.max(1, ...summary.topItems.map(item => item.quantity));
   const methodTotal = summary.paymentMethods.reduce((sum, method) => sum + method.collectedAmount, 0);
   const stats = navigation.current ? [
     { label: "오늘 결제 완료", value: formatSalesAmount(summary.today.collectedAmount), foot: `결제 완료 ${count(summary.today.paidOrderCount)}건` },
@@ -97,7 +98,7 @@ export default function StoreSalesSummary({ summary, menuId, ordersAvailable, na
     <span className="am-sl-nm">{item.name}</span>
     <span className="am-sl-q">{count(item.quantity)}개</span>
     <b>{count(item.collectedAmount)}<span className="sr-only">원</span></b>
-    <span className="am-sl-bar" aria-hidden="true"><u style={{ width: `${Math.max(2, Math.round(item.collectedAmount / topMax * 100))}%` }} /></span>
+    <span className="am-sl-bar" aria-hidden="true"><u style={{ width: `${Math.max(2, Math.round(item.quantity / topMax * 100))}%` }} /></span>
   </li>);
   return <div className="am-sl">
     <section className="am-sl-main" aria-label="매출 요약">
