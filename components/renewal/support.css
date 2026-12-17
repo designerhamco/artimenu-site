@@ -280,3 +280,17 @@
 }
 .am .am-sup-ans[hidden] { display: none; }
 .am .am-sup-ans a { display: inline-flex; align-items: center; gap: 2px; justify-self: start; font-size: 15px; }
+
+/* 이용가이드 · 카드 단말기 연결 (2026-12-17): the chosen kind's line drawing in the media slot. */
+.am .am-sup-card-art { color: #000; }
+.am .am-sup-card-art > svg { width: 30%; max-width: 200px; height: auto; color: #000; }
+.am .am-sup-card-art > b { color: #000; font-size: 17px; }
+/* Four kinds (카드 단말기 연결): equal cells, two by two on phones. */
+.am .am-sup-os[data-many] { display: grid; grid-template-columns: repeat(4, auto); }
+.am .am-sup-os[data-many] > button { justify-content: center; white-space: nowrap; }
+@media (max-width: 639px) {
+  .am .am-sup-os[data-many] { justify-self: stretch; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .am .am-sup-os[data-many] > button { height: 40px; }
+  .am .am-sup-os[data-many] > button:nth-child(3) { border-left: 0; }
+  .am .am-sup-os[data-many] > button:nth-child(n + 3) { border-top: 1px solid var(--am-line); }
+}
