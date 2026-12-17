@@ -20,7 +20,8 @@ function listen(navigateTo: (href: string) => void) {
     };
     const submit = (event: SubmitEvent) => {
       const form = event.target instanceof HTMLFormElement ? event.target : null;
-      if (!form || form.hasAttribute("data-unsaved-commit") || !unsavedChanges.hasChanges()) return;
+      // A form inside a [data-unsaved-commit] area (e.g. the menu editor, whose saves are form submits) is never asked.
+      if (!form || form.closest("[data-unsaved-commit]") || !unsavedChanges.hasChanges()) return;
       event.preventDefault(); event.stopImmediatePropagation();
       const button = event.submitter;
       void confirmUnsavedChanges().then(allowed => { if (allowed && form.isConnected) form.requestSubmit(button ?? undefined); });

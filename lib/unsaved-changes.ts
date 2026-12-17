@@ -4,6 +4,8 @@ export function createUnsavedChangesRegistry() {
   return {
     register(entry: UnsavedChange) { entries.add(entry); return () => { entries.delete(entry); }; },
     hasChanges() { return [...entries].some(entry => entry.dirty || entry.pending); },
+    /** The person already chose to throw the changes away (e.g. 수정 취소 reloads the page): do not ask again on unload. */
+    forgetChanges() { for (const entry of entries) entry.dirty = false; },
     async confirm(ask: () => boolean | Promise<boolean>, busy: () => void | Promise<void>) {
       if ([...entries].some(entry => entry.pending)) { await busy(); return false; }
       const dirty = [...entries].filter(entry => entry.dirty);

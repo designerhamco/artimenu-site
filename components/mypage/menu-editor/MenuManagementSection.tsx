@@ -44,6 +44,7 @@ import SwitchField from "@/components/mypage/menu-editor/SwitchField";
 import { useCafeAStarterResetCoordinator } from "@/components/mypage/menu-editor/CafeAStarterResetCoordinator";
 import HelpTooltip from "@/components/ui/HelpTooltip";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { useUnsavedChanges } from "@/components/ui/useUnsavedChanges";
 import type { StarterPreset } from "@/lib/menu-starter-presets";
 import {
   buildCafeAStarterResetSnapshot,
@@ -5870,6 +5871,9 @@ function DraftPriceOptionsEditor({
   );
 }
 
+/** Leaving unmounts the editor, so its drafts need no clearing. */
+function keepDraftsOnLeave() {}
+
 export default function MenuManagementSection({
   menuId,
   templateKey,
@@ -9750,6 +9754,8 @@ export default function MenuManagementSection({
     if (priceDisplayModeDraft !== base.priceDisplay) unsavedChanges.push({ key: "price-display", id: "price-display", kind: "설정", status: "수정", label: "가격 표시 형식" });
   }
   const unsavedIds = new Set(unsavedChanges.filter(change => change.status !== "삭제").map(change => change.id));
+  // Leaving 메뉴판 구성 (another step, the site header, back, closing the tab) with unsaved drafts asks first.
+  useUnsavedChanges({ dirty: basicEditor && unsavedChanges.length > 0, pending: basicFinalSavePending, discard: keepDraftsOnLeave });
   const sampleResetButton = basicEditor ? (
     <button type="button" className="am-savebar-link" onClick={() => setIsSampleResetConfirming(true)} disabled={Boolean(sampleResetDisabledReason)} title={sampleResetDisabledReason || undefined}>
       <RotateCcw size={16} aria-hidden="true" />템플릿 샘플로 되돌리기

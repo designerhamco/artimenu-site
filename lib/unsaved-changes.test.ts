@@ -23,3 +23,11 @@ test("자동 저장 중에는 이동을 차단하고 성공 후에는 다시 묻
   guard.register({ dirty: true, discard: () => assert.fail() });
   assert.equal(await guard.confirm(() => false, () => assert.fail()), false);
 });
+test("수정 취소로 이미 버리기로 한 변경은 새로고침 때 다시 묻지 않는다", () => {
+  const guard = createUnsavedChangesRegistry();
+  const unregister = guard.register({ dirty: true, discard: () => assert.fail("forget은 초안을 직접 지우지 않는다") });
+  assert.equal(guard.hasChanges(), true);
+  guard.forgetChanges();
+  assert.equal(guard.hasChanges(), false);
+  unregister();
+});
