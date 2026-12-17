@@ -1,6 +1,7 @@
 "use client";
 
 import { EDITOR_SAVED_EVENT } from "@/lib/menu-editor-events";
+import { unsavedChanges } from "@/lib/unsaved-changes";
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import AmDialog from "@/components/renewal/AmDialog";
@@ -139,6 +140,7 @@ export default function MenuEditorActionBar({ children, pending: externalPending
       url.searchParams.delete("error");
       url.searchParams.delete("designDraft");
       url.searchParams.delete("designReset");
+      unsavedChanges.forgetChanges();
       window.location.assign(url.toString());
     }
   }

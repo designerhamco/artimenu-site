@@ -3258,7 +3258,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   return (
     <>
       <OfficialSiteNavbar />
-      <main className={renewedEditorTab ? "site-editor-workspace min-h-screen am am-editor" : `site-management-scope site-page-spacing-compact site-editor-workspace min-h-screen text-zinc-950${useBasicEditorLayout ? " am am-editor" : ""}`} data-editor-layout="workspace" data-page-canvas={renewedEditorTab ? "muted" : undefined}>
+      <main className={renewedEditorTab ? "site-editor-workspace min-h-screen am am-editor" : `site-management-scope site-page-spacing-compact site-editor-workspace min-h-screen text-zinc-950${useBasicEditorLayout ? " am am-editor" : ""}`} data-editor-layout="workspace" data-page-canvas={renewedEditorTab ? "muted" : undefined} data-unsaved-commit="">
         <MenuEditorScrollRestoration menuId={menuId} />
         {renewedEditorTab && <AmHeaderAutoHide />}
         {menuImportDialog ? <MenuImportDialogHost menu={menuImportDialog.menu} state={menuImportDialog.state} menuHref={`/mypage/menus/${encodeURIComponent(site.id)}/edit?tab=menu`} /> : null}
