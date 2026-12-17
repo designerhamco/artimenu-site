@@ -303,8 +303,8 @@ test("배치도에서 기기별 Switch와 연결 팝업을 유지한다", async 
   const editor = read("components/mypage/floor-plan/FloorPlanEditor.tsx");
   assert.doesNotMatch(editor, /사각형 그리기|setDrawing|사각형을 선택하면/);
   assert.match(editor, /renderSelectedEditor\?\.\(selectedPoint/);
-  // OpsSubC2 06: 보관하기 · 삭제 sit on the last row of the selected box, under the switches.
-  assert.match(editor, /am-ops-floor-arch">\{pointActions\}/);
+  // TablesE (2026-12-17): 다른 룸으로 옮기기 · 보관하기 · 삭제 are text links at the end of the picked table's column.
+  assert.match(editor, /am-tb-links">\{moveButton\}\{pointActions\}/);
   assert.match(editor, /renderSelectedActions\?\.\(selectedPoint/);
   // Renewal C step 3-2: the selected point's settings live in the side column, not a popover on the card.
   assert.match(editor, /am-ops-floor-side[\s\S]*\{pointSettings\}/);
@@ -354,7 +354,7 @@ test("category capsules and room add actions keep their shared roles", async () 
   assert.match(css, /\.site-filter \{[^}]*border-radius: var\(--ui-radius-control\)/);
   assert.match(css, /\.site-button\.site-button-icon\.site-button-rounded \{ border-radius: var\(--ui-radius-control-rounded\); \}/);
   assert.match(tabCss, /\.site-document-tab-item:has\(> \[data-state="active"\]\) \{[^}]*border-bottom-color: var\(--ui-surface\)/);
-  assert.match(read("components/mypage/floor-plan/FloorPlanEditor.tsx"), /className="am-ops-sbtn" onClick=\{addRoom\}/);
+  assert.match(read("components/mypage/floor-plan/FloorPlanEditor.tsx"), /className="am-tb-ibtn" onClick=\{addRoom\}/);
   assert.match(read("components/apply/TemplateGallery.tsx"), /label: "업종"/);
   assert.match(read("styles/site-spacing.css"), /\.site-document-tabs\[data-overflow-right="true"\]/);
 });

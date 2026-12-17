@@ -34,6 +34,7 @@ export default async function TablesFixture({ searchParams }: { searchParams: Pr
     brand={<AmOpsBrandMark name="메종 마레 성수" colorKey={SITE} />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}>
     <div className="site-stack-content">
       <MenuTableManager menuSiteId={SITE} tables={tables} canConfigure canDelete pointSettingsAvailable
+        connectionState={{ available: true, connections: [{ tableId: "t2", device: null }, { tableId: "k1", device: null }], lost: ["t5"] }}
         floorPlan={{ available: true, revision: 1, document }} />
     </div>
   </AmOpsShell>;
