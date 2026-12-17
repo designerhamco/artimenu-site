@@ -168,7 +168,7 @@ export default function OrderSettingsForm({
             <AmOpsSettingRow label={<span id={`${ids}-checkout`}>손님 휴대폰 (QR)</span>} description="손님이 돈 내는 방법을 골라요">
               <Segment name="customerCheckout" value={customerCheckout} options={checkoutOptions(prepayReady)} onChange={setCustomerCheckout} labelledBy={`${ids}-checkout`} disabled={pending} />
             </AmOpsSettingRow>
-            {(customerCheckout === "prepay" || customerCheckout === "both") && !prepayReady ? <div className="am-ops-srow-note"><AmNotice tone="warning" role="status">아래 &lsquo;온라인 결제 연결&rsquo;에서 토스 키를 연결해야 손님이 휴대폰으로 결제할 수 있어요. {customerCheckout === "prepay" ? "그 전에는 손님 휴대폰으로 주문을 받을 수 없어요." : "그 전에는 매장에서 결제만 보여요."}</AmNotice></div> : null}
+            {(customerCheckout === "prepay" || customerCheckout === "both") && !prepayReady ? <div className="am-ops-srow-note"><AmNotice tone="warning" role="status">아래 &lsquo;연결 단계&rsquo;에서 토스 키를 연결해야(사장님) 손님이 휴대폰으로 결제할 수 있어요. {customerCheckout === "prepay" ? "그 전에는 손님 휴대폰으로 주문을 받을 수 없어요." : "그 전에는 매장에서 결제만 보여요."}</AmNotice></div> : null}
             <AmOpsSettingRow label="매장 태블릿·키오스크" description="여러 손님이 함께 쓰는 기기라 나중에 결제만 돼요">
               <span className="am-ops-srow-value">후결제</span>
             </AmOpsSettingRow>
