@@ -19,6 +19,7 @@ import {
   type MenuOrderSettings,
 } from "@/lib/menu-order-settings";
 import type { Json } from "@/lib/supabase/types";
+import type { MenuStoreType } from "@/lib/store-type";
 import { loadReceivingReadiness } from "./order-point-receiving";
 import { syncTerminalReception } from "./table-terminal-service";
 
@@ -31,7 +32,7 @@ export async function loadOperationReceptionSummary(menuId: string) {
   if (error || !data) throw new Error("사용 설정을 불러오지 못했어요.");
   const settings = readMenuOrderSettings(data.settings);
   return { orderEnabled: canReadOrders ? settings.orderEnabled : null, callEnabled: canReadCalls ? settings.callEnabled : null,
-    terminalOrderEnabled: canReadOrders ? settings.terminalOrderEnabled : undefined, customerCheckout: canReadOrders ? settings.customerCheckout : undefined,
+    terminalOrderEnabled: canReadOrders ? settings.terminalOrderEnabled : undefined, customerCheckout: canReadOrders ? settings.customerCheckout : undefined, storeType: settings.storeType,
     runtime: { orders: isPostpayOrderRuntimeEnabledForSite(menuId) && isTableManagementRuntimeEnabledForSite(menuId), calls: isCallRuntimeEnabledForSite(menuId) && isTableManagementRuntimeEnabledForSite(menuId) } };
 }
 export async function loadMenuOrderSettings(menuId: string) {
@@ -93,6 +94,12 @@ export async function setMenuOrderFeatureEnabled(
     delete autoOff[section];
     return { ...settings, [key]: enabled, receptionAutoOff: autoOff };
   });
+}
+
+/** 매장 유형 from the 요약 setup popup (2026-12-18): changes only `storeType`, owner only (same write rules). */
+export async function setMenuStoreType(menuId: string, storeType: MenuStoreType) {
+  if (storeType !== "table" && storeType !== "counter" && storeType !== "both") throw new Error("매장 유형을 다시 골라 주세요.");
+  return writeMenuOrderSettings(menuId, "orders", (settings) => ({ ...settings, storeType }));
 }
 
 async function writeMenuOrderSettings(

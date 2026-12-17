@@ -60,6 +60,11 @@ a.am-sm-num:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
 .am-sm-btn:hover { border-color: #000; }
 .am-sm-btn[data-primary] { border-color: #000; background: #000; color: #fff; }
 .am-sm-btn[data-primary]:hover { background: #333; }
+/* 운영 시작하기: the current step's button is the screen's one orange action (2026-12-18, user: 버튼은 브랜드색, 막대는 검정). */
+.am-sm-btn[data-accent] { border-color: #ff4600; background: #ff4600; color: #fff; }
+.am-sm-btn[data-accent]:hover { border-color: #e03e00; background: #e03e00; }
+.am-sm-steplink { padding: 0; border: 0; background: none; color: #000; font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.am-sm-steplink:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 .am-sm-btn svg { width: 14px; height: 14px; }
 .am-sm-btn:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 

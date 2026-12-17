@@ -89,21 +89,33 @@ export function SmMenuTag({ mark, name }: { mark?: ReactNode; name: string }) {
   return <span className="am-sm-mtag" title={name}>{mark}<span>{name}</span></span>;
 }
 
-export type SmSetupStep = { label: string; detail?: ReactNode; state: "done" | "now" | "todo"; action?: { href: string; label: string } };
+export type SmSetupStep = {
+  label: string; detail?: ReactNode; state: "done" | "now" | "todo";
+  /** Where to do this step; every unfinished step has one (2026-12-18). */
+  action?: { href: string; label: string };
+  /** A button of its own instead of a link (매장 유형 opens a popup). */
+  button?: ReactNode;
+  /** Not counted in "n단계 중 n단계 완료" (알림 · 프린터). */
+  optional?: boolean;
+};
 
-/** 운영 시작하기: title, progress, the steps joined in one box; only the current step has a (black) button. */
+/**
+ * 운영 시작하기: title, progress (black), the steps joined in one box. Every unfinished step has its own button; the
+ * current step's is the screen's one orange action, the others white (2026-12-18, canvas StoreTypeE 04).
+ */
 export function SmSetup({ steps }: { steps: SmSetupStep[] }) {
-  const done = steps.filter(step => step.state === "done").length;
+  const counted = steps.filter(step => !step.optional);
+  const done = counted.filter(step => step.state === "done").length;
   return <section className="am-sm-setup" aria-labelledby="am-sm-setup-title">
-    <div className="am-sm-setup-head"><h2 id="am-sm-setup-title">운영 시작하기</h2><span>{steps.length}단계 중 {done}단계 완료</span></div>
-    <div className="am-sm-setup-bar" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done} aria-label="운영 준비"><i style={{ width: `${(done / steps.length) * 100}%` }} /></div>
+    <div className="am-sm-setup-head"><h2 id="am-sm-setup-title">운영 시작하기</h2><span>{counted.length}단계 중 {done}단계 완료</span></div>
+    <div className="am-sm-setup-bar" role="progressbar" aria-valuemin={0} aria-valuemax={counted.length} aria-valuenow={done} aria-label="운영 준비"><i style={{ width: `${(done / Math.max(1, counted.length)) * 100}%` }} /></div>
     <ol className="am-sm-steps" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
       {steps.map((step, index) => <li key={step.label} data-state={step.state}>
         <span className="am-sm-step-no" aria-hidden="true">{step.state === "done" ? <Check /> : index + 1}</span>
         <b>{step.label}</b>
-        {step.detail ? <span>{step.detail}</span> : null}
-        <span className="sr-only">{step.state === "done" ? "완료" : step.state === "now" ? "지금 할 단계" : "다음 단계"}</span>
-        {step.action ? <Link href={step.action.href} className="am-sm-btn" data-primary="true">{step.action.label}</Link> : null}
+        {step.detail ? <span className="am-sm-step-detail">{step.detail}</span> : null}
+        <span className="sr-only">{step.state === "done" ? "완료" : step.state === "now" ? "지금 할 단계" : step.optional ? "선택 단계" : "다음 단계"}</span>
+        {step.state !== "done" ? step.button ?? (step.action ? <Link href={step.action.href} className="am-sm-btn" data-primary={step.state === "now" || undefined} data-accent={step.state === "now" || undefined}>{step.action.label}</Link> : null) : null}
       </li>)}
     </ol>
   </section>;
