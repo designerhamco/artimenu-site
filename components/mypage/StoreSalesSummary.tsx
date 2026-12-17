@@ -29,12 +29,15 @@ export function salesDayLevel(amount: number, max: number) {
 }
 
 /**
- * Daily collected amount as a month calendar (editorial, canvas SalesE ①): gray-to-black steps instead of orange,
+ * Daily collected amount as a month calendar (editorial, canvas SalesO): soft orange steps, the one best day strong orange,
  * today has a 2px black edge, days still to come are light. Each cell keeps the full figure as its title and for
  * screen readers.
  */
 function DailyCalendar({ days, todayDate }: { days: SalesMonthSummary["days"]; todayDate: string | null }) {
   const max = Math.max(1, ...days.map(day => day.collectedAmount));
+  // The one strong orange cell: the best day, only when a single day holds the month's highest amount.
+  const bestDays = days.filter(day => day.collectedAmount > 0 && day.collectedAmount === max);
+  const bestDate = bestDays.length === 1 && (todayDate === null || bestDays[0].date <= todayDate) ? bestDays[0].date : null;
   const lead = days.length ? new Date(`${days[0].date}T00:00:00Z`).getUTCDay() : 0;
   return <div className="am-sl-cal">
     <div className="am-sl-wk" aria-hidden="true">{WEEKDAYS.map(day => <span key={day}>{day}</span>)}</div>
@@ -45,18 +48,18 @@ function DailyCalendar({ days, todayDate }: { days: SalesMonthSummary["days"]; t
         const future = todayDate !== null && day.date > todayDate;
         const detail = `${date}일 · ${formatSalesAmount(day.collectedAmount)} · 접수 ${count(day.orderCount)}건 · 결제 완료 ${count(day.paidOrderCount)}건`;
         return <li key={day.date} title={future ? `${date}일` : detail} data-today={day.date === todayDate ? "" : undefined}
-          data-future={future ? "" : undefined} data-level={future ? undefined : salesDayLevel(day.collectedAmount, max)}>
+          data-future={future ? "" : undefined} data-level={future ? undefined : salesDayLevel(day.collectedAmount, max)} data-best={day.date === bestDate ? "" : undefined}>
           <b aria-hidden="true">{date}</b>
           {!future ? <em aria-hidden="true">{formatCalendarAmount(day.collectedAmount) || "–"}</em> : null}
-          <span className="sr-only">{future ? `${date}일 · 아직` : detail}</span>
+          <span className="sr-only">{future ? `${date}일 · 아직` : `${detail}${day.date === bestDate ? " · 이달 최고" : ""}`}</span>
         </li>;
       })}
     </ol>
   </div>;
 }
 
-/** Payment method colours: ink steps, no accent (the accent stays for 미결제). */
-const METHOD_TONES = ["#000", "#777", "#b4b4b4", "#e2e2e2"];
+/** Payment method colours: the first method in soft orange, the rest gray (2026-12-17 orange refinement). */
+const METHOD_TONES = ["#ffa070", "#ffd2bc", "#e2e2e2", "#f0f0f0"];
 
 /** ‹ 2026년 12월 › beside the page title (StoreOperationsShell titleMeta). */
 export function SalesMonthNav({ navigation }: { navigation: SalesMonthNavigation }) {
@@ -71,7 +74,7 @@ export function SalesMonthNav({ navigation }: { navigation: SalesMonthNavigation
 
 /**
  * 매출, editorial look (canvas SalesE, 2026-12-17, user: "여기서 추천대로 만들어줘"): a white box with the month's
- * collected amount (34px) and three numbers, then the daily calendar in ink steps; beside it 많이 팔린 메뉴 (6 then
+ * collected amount (34px) and three numbers, then the daily calendar in soft orange steps (the best day strong orange); beside it 많이 팔린 메뉴 (6 then
  * 모두 보기), 결제 수단 and 취소 · 미결제. Values are the existing monthly summary; nothing new is computed.
  */
 export default function StoreSalesSummary({ summary, menuId, ordersAvailable, navigation }: {
@@ -107,6 +110,7 @@ export default function StoreSalesSummary({ summary, menuId, ordersAvailable, na
           <p>{month} 결제 완료<InfoTooltip label="결제 완료액 안내"><p>매장에서 결제 완료로 처리한 카드·현금 주문과 온라인 결제 주문을 더해요. 취소·환불·미결제 주문은 빼고, 정산 금액이나 수수료는 반영하지 않아요.</p><p>주문 수는 주문이 들어온 날, 결제 완료액은 결제를 마친 날을 기준으로 세고, 날짜는 한국 시간이에요.</p></InfoTooltip></p>
           <b>{formatSalesAmount(summary.monthTotals.collectedAmount)}</b>
           <small>{summary.monthTotals.paidOrderCount > 0 ? `결제 완료 ${count(summary.monthTotals.paidOrderCount)}건` : "아직 결제된 주문이 없어요"}</small>
+          {navigation.current && summary.today.collectedAmount > 0 ? <span className="am-sl-today">오늘 <b>+{formatSalesAmount(summary.today.collectedAmount)}</b></span> : null}
         </div>
         <dl className="am-sl-stats">
           {stats.map(stat => <div key={stat.label} title={stat.foot}><dt>{stat.label}</dt><dd>{stat.value}</dd><dd className="sr-only">{stat.foot}</dd></div>)}
