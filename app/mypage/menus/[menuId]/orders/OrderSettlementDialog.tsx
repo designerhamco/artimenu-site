@@ -8,6 +8,7 @@ import { initialOrderManagementActionState, type OrderManagementActionState } fr
 import { amButtonClass, AmButton, AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { useNativeCardTerminal } from "@/components/mypage/useNativeCardTerminal";
+import CardPayHint from "@/components/mypage/CardPayHint";
 import { CardInstallmentSelect, canChooseCardInstallment } from "@/components/mypage/CardInstallmentSelect";
 import { payWithNativeCardTerminal, rememberCardApproval, type NativeCardApproval, withRoParticle } from "@/lib/native-app";
 import { PaymentMethodChoice, type PointOrderMutation } from "./OrderPointOperationDialog";
@@ -121,6 +122,7 @@ export default function OrderSettlementDialog({ intent, menuSiteId, mutateAction
         {paying && <CardInstallmentSelect id={`${formId}-installment`} value={installment} onChange={setInstallment}
           show={viaTerminal && canChooseCardInstallment(terminal, intent.total)} disabled={busy} />}
         {viaTerminal && terminal && !card.error && <AmNotice tone="info">카드는 {withRoParticle(terminal.name)} 결제해요{terminal.testMode ? " (시험 서버)" : ""}. 승인되면 결제 완료로 기록해요.</AmNotice>}
+        {paying && !terminal && method === "manual_card" && <CardPayHint menuSiteId={menuSiteId} amount={intent.total} />}
         {card.error && <AmNotice tone="error" role="alert">{card.error}</AmNotice>}
         {card.approval && <AmNotice tone={error ? "warning" : "success"} role="status">
           카드 승인 완료 · {card.approval.cardName ? `${card.approval.cardName} · ` : ""}승인번호 {card.approval.approvalNo}

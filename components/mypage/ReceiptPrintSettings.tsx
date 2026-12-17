@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
-import { PrinterFill } from "@/app/components/ui/site-icon";
+import { Check, PrinterFill } from "@/app/components/ui/site-icon";
 import { ChevronDown } from "@/app/components/ui/site-arrow";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import { StCard } from "@/components/renewal/AmSt";
@@ -61,6 +61,87 @@ function downloadKitchenShortcut(kitchenPath: string, paper: "80" | "58") {
   window.setTimeout(() => URL.revokeObjectURL(href), 1000);
 }
 
+const PRINT_DIALOG_ONLY_KEY = "artimenu:print-dialog-only";
+
+const PRINT_DIALOG_ONLY_EVENT = "artimenu-print-dialog-only";
+
+function readDialogOnly(): boolean {
+  try { return window.localStorage.getItem(PRINT_DIALOG_ONLY_KEY) === "1"; } catch { return false; }
+}
+
+function subscribeDialogOnly(change: () => void) {
+  window.addEventListener(PRINT_DIALOG_ONLY_EVENT, change);
+  return () => window.removeEventListener(PRINT_DIALOG_ONLY_EVENT, change);
+}
+
+function saveDialogOnly(on: boolean) {
+  try { if (on) window.localStorage.setItem(PRINT_DIALOG_ONLY_KEY, "1"); else window.localStorage.removeItem(PRINT_DIALOG_ONLY_KEY); } catch { /* not kept */ }
+  window.dispatchEvent(new Event(PRINT_DIALOG_ONLY_EVENT));
+}
+
+/**
+ * 인쇄 방법 (2026-12-17, canvas CardTerminal 04; user: "영수증 프린터는 … 다시 생각해줘"): nothing to choose, because
+ * the device decides how it can print. Only this device's box is shown: the app or connector printer, the Windows
+ * connector steps (or 인쇄 창 when the person said so), or the 인쇄 창 note for other computers.
+ */
+function PrintMethod({ native, connector, connectorSwitch }: {
+  native: ReturnType<typeof useNativePrinter>;
+  connector: ReturnType<typeof useWindowsConnector>;
+  connectorSwitch: ReactNode;
+}) {
+  const dialogOnly = useSyncExternalStore(subscribeDialogOnly, readDialogOnly, () => false);
+  const choose = saveDialogOnly;
+
+  if (native.inApp) {
+    const windows = native.platform === "windows";
+    return <section className="am-st-pm" aria-label="인쇄 방법">
+      <div className="am-st-pm-head"><b>{windows ? "윈도우 PC · 연결 프로그램" : "아티메뉴 앱"}</b>
+        <span className="am-st-ct-dot" data-tone={native.printer ? "success" : undefined}>{native.printer ? "인쇄 창 없이 바로" : "프린터를 골라 주세요"}</span>
+        {windows ? connectorSwitch : null}
+      </div>
+      <div className="am-st-nt-row" data-first>
+        <b>프린터<small>{native.printer ? `${native.printer.name} · ${CONNECTION_LABELS[native.printer.connection]}` : "아직 고르지 않았어요. 고르기 전에는 인쇄 창으로 인쇄해요"}</small></b>
+        <button type="button" className={amButtonClass({ variant: "outline", size: "sm" })} onClick={openNativePrinterSettings}>{native.printer ? "프린터 바꾸기" : "프린터 고르기"}</button>
+      </div>
+    </section>;
+  }
+  if (connector.windows || connector.enabled) {
+    if (dialogOnly && !connector.enabled) return <section className="am-st-pm" aria-label="인쇄 방법">
+      <div className="am-st-pm-head"><b>윈도우 PC · 인쇄 창</b><span className="am-st-ct-dot">인쇄할 때마다 창이 떠요</span></div>
+      <p>창에서 영수증 프린터를 고르고 ‘인쇄’를 눌러요. <button type="button" className="am-st-ct-link" onClick={() => choose(false)}>연결 프로그램 쓰기</button></p>
+    </section>;
+    const status = connector.status;
+    return <section className="am-st-pm" aria-label="인쇄 방법">
+      <div className="am-st-pm-head"><b>윈도우 PC</b>
+        <span className="am-st-ct-dot" data-tone={status === "connected" ? "success" : undefined}>{status === "checking" ? "연결 프로그램 찾는 중" : status === "unreachable" ? "연결 프로그램이 응답하지 않아요" : "연결 프로그램 없음"}</span>
+      </div>
+      <p>{status === "unreachable" ? CONNECTOR_LINES.unreachable : "지금은 인쇄할 때마다 인쇄 창이 떠요. 연결 프로그램을 깔면 주문이 들어오자마자 창 없이 바로 나와요."}</p>
+      <ol className="am-st-ct-steps">
+        <li className="am-st-ct-step" data-state={connector.enabled ? "done" : "now"}>
+          <span className="am-st-ct-num" aria-hidden="true">{connector.enabled ? <Check /> : 1}</span>
+          <div className="am-st-ct-copy"><b>연결 프로그램 받기 <span className="am-st-muted">(추천)</span></b>
+            <p>받아서 두 번 누르면 끝이에요. 받을 때 ‘흔히 다운로드되지 않는 파일’이 뜨면 ‘유지’를, 실행할 때 ‘Windows의 PC 보호’가 뜨면 ‘추가 정보 → 실행’을 눌러 주세요. 시범 버전이에요.</p></div>
+          {WINDOWS_CONNECTOR_DOWNLOAD ? <div className="am-st-ct-act"><a className={amButtonClass({ variant: connector.enabled ? "outline" : "primary", size: "sm" })} href={WINDOWS_CONNECTOR_DOWNLOAD} download>프로그램 받기</a></div> : null}
+        </li>
+        <li className="am-st-ct-step" data-state={connector.enabled ? "now" : "todo"}>
+          <span className="am-st-ct-num" aria-hidden="true">2</span>
+          <div className="am-st-ct-copy"><b>설치했으면 켜기</b><p>이 브라우저가 PC의 연결 프로그램을 쓰게 해요. 브라우저가 ‘이 기기의 다른 앱 접근’을 물으면 허용해 주세요.</p></div>
+          <div className="am-st-ct-act">{connectorSwitch}</div>
+        </li>
+        <li className="am-st-ct-step" data-state="todo">
+          <span className="am-st-ct-num" aria-hidden="true">3</span>
+          <div className="am-st-ct-copy"><b>프로그램에서 프린터 고르기</b><p>USB 프린터는 드라이버를 먼저 깔아요. 네트워크 프린터는 IP 주소만 넣으면 돼요. 그다음 위의 시험 인쇄로 확인해요.</p></div>
+        </li>
+      </ol>
+      {!connector.enabled ? <p><button type="button" className="am-st-ct-link" onClick={() => choose(true)}>설치 없이 인쇄 창으로 쓸게요</button></p> : null}
+    </section>;
+  }
+  return <section className="am-st-pm" aria-label="인쇄 방법">
+    <div className="am-st-pm-head"><b>이 기기 · 인쇄 창</b><span className="am-st-ct-dot">인쇄할 때마다 창이 떠요</span></div>
+    <p>이 기기는 인쇄 창으로만 인쇄할 수 있어요. 주문이 들어오자마자 창 없이 뽑으려면 윈도우 PC나 아티메뉴 앱(안드로이드)에서 이 화면을 열어 주세요.</p>
+  </section>;
+}
+
 export default function ReceiptPrintSettings({ menuSiteName, kitchenPath }: { menuSiteName: string; kitchenPath?: string }) {
   const id = useId();
   const paper = useReceiptPaper();
@@ -69,7 +150,6 @@ export default function ReceiptPrintSettings({ menuSiteName, kitchenPath }: { me
   const [unsaved, setUnsaved] = useState(false);
   const native = useNativePrinter();
   const connector = useWindowsConnector();
-  const showConnector = native.platform !== "android" && (connector.windows || connector.enabled);
 
   useReceiptPrint(testing, () => setTesting([]));
 
@@ -86,20 +166,10 @@ export default function ReceiptPrintSettings({ menuSiteName, kitchenPath }: { me
             <PrinterFill aria-hidden="true" />시험 인쇄
           </button>
         </div>
-        {showConnector ? <div className="am-st-nt-row">
-          <b id={`${id}-connector`}>윈도우 연결 프로그램 <span className="am-st-muted">(선택 · 윈도우)</span>
-            <small>{connector.status === "connected" ? `${CONNECTOR_LINES.connected}${connector.version ? ` · 버전 ${connector.version}` : ""}` : CONNECTOR_LINES[connector.status]}</small></b>
-          {connector.status !== "connected" && WINDOWS_CONNECTOR_DOWNLOAD ? <a className={amButtonClass({ variant: "outline", size: "sm" })} href={WINDOWS_CONNECTOR_DOWNLOAD} download>프로그램 받기</a> : null}
-          <SwitchPrimitive.Root className="am-switch" aria-labelledby={`${id}-connector`} checked={connector.enabled}
-            onCheckedChange={on => setUnsaved(!setWindowsConnectorEnabled(on))}>
-            <SwitchPrimitive.Thumb className="am-switch-thumb" />
-          </SwitchPrimitive.Root>
-        </div> : null}
-        {showConnector && connector.status !== "connected" && WINDOWS_CONNECTOR_DOWNLOAD ? <p className="am-st-nt-tip"><span>시범 버전이에요. 받을 때 ‘흔히 다운로드되지 않는 파일’이 뜨면 ‘유지’를, 실행할 때 ‘Windows의 PC 보호’가 뜨면 ‘추가 정보 → 실행’을 눌러 주세요. 설치 뒤 이 스위치를 켜요.</span></p> : null}
-        {native.inApp ? <div className="am-st-nt-row">
-          <b>프린터 <span className="am-st-muted">({native.platform === "windows" ? "윈도우 연결 프로그램" : "아티메뉴 앱"})</span><small>{native.printer ? `${native.printer.name} · ${CONNECTION_LABELS[native.printer.connection]}` : "아직 고르지 않았어요. 고르기 전에는 인쇄 창으로 인쇄해요"}</small></b>
-          <button type="button" className={amButtonClass({ variant: "outline", size: "sm" })} onClick={openNativePrinterSettings}>프린터 설정</button>
-        </div> : null}
+        <PrintMethod native={native} connector={connector} connectorSwitch={<SwitchPrimitive.Root className="am-switch" aria-label="윈도우 연결 프로그램 사용" checked={connector.enabled}
+          onCheckedChange={on => setUnsaved(!setWindowsConnectorEnabled(on))}>
+          <SwitchPrimitive.Thumb className="am-switch-thumb" />
+        </SwitchPrimitive.Root>} />
         <div className="am-st-nt-row">
           <b id={`${id}-auto`}>주문이 접수되면 자동 인쇄<small>매장 운영 화면이 켜져 있는 동안, 접수된 주문마다 가격 없는 주방 주문서를 한 장씩 뽑아요</small></b>
           <SwitchPrimitive.Root className="am-switch" aria-labelledby={`${id}-auto`} checked={autoPrint}
@@ -110,7 +180,7 @@ export default function ReceiptPrintSettings({ menuSiteName, kitchenPath }: { me
         {unsaved ? <AmNotice tone="warning" role="status">이 브라우저가 저장을 막고 있어요. 새로고침하면 처음 설정으로 돌아가요.</AmNotice> : null}
         {native.printer ? <p className="am-st-nt-tip"><PrinterFill aria-hidden="true" /><span>{native.platform === "windows" ? "연결 프로그램에서" : "앱에서"} 고른 프린터로 인쇄 창 없이 바로 나와요. 시험 인쇄는 주방 주문서와 청구서를 한 장씩 뽑아요.</span></p>
         : <p className="am-st-nt-tip"><PrinterFill aria-hidden="true" /><span>인쇄 창에서 대상을 영수증 프린터로 고르고, 용지 크기가 프린터 용지와 같은지 확인해 주세요. 시험 인쇄는 주방 주문서와 청구서를 한 장씩 뽑아요. 두 장이 따로 잘리지 않으면 프린터 인쇄 기본 설정의 용지 절단에서 ‘페이지’를 부분 절단으로 바꿔 주세요.</span></p>}
-        {kitchenPath && !native.inApp ? <details className="am-st-nt-fold">
+        {kitchenPath && !native.inApp && connector.windows ? <details className="am-st-nt-fold">
           <summary>인쇄 창 없이 바로 인쇄 <span className="am-st-muted">(선택 · 윈도우)</span><ChevronDown aria-hidden="true" /></summary>
           <p className="am-st-nt-fold-lead">자동 인쇄 때마다 뜨는 인쇄 창을 없애고 싶을 때만 써요. 주방 PC에서 받아 두 번 누르면, 인쇄 창 없이 바로 나오는 주방 전용 창이 열려요.</p>
           <ol className="am-st-nt-steps">
