@@ -8,6 +8,7 @@ import { initialOrderManagementActionState, type OrderManagementActionState } fr
 import { amButtonClass, AmButton, AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { useNativeCardTerminal } from "@/components/mypage/useNativeCardTerminal";
+import { CardInstallmentSelect, canChooseCardInstallment } from "@/components/mypage/CardInstallmentSelect";
 import { payWithNativeCardTerminal, rememberCardApproval, type NativeCardApproval } from "@/lib/native-app";
 import { PaymentMethodChoice, type PointOrderMutation } from "./OrderPointOperationDialog";
 
@@ -46,6 +47,7 @@ export default function OrderSettlementDialog({ intent, menuSiteId, mutateAction
   // same request id and approval are reused on a retry, so a failed record never charges the card twice.
   const { terminal } = useNativeCardTerminal();
   const [method, setMethod] = useState("manual_card");
+  const [installment, setInstallment] = useState(0);
   const [card, setCard] = useState<{ pending: boolean; approval?: NativeCardApproval; error?: string }>({ pending: false });
   const approvalRef = useRef<NativeCardApproval | null>(null);
   const viaTerminal = paying && terminal !== null && method === "manual_card" && !card.approval;
@@ -56,7 +58,7 @@ export default function OrderSettlementDialog({ intent, menuSiteId, mutateAction
     setError("");
     if (viaTerminal && !approvalRef.current) {
       setCard({ pending: true });
-      payWithNativeCardTerminal(intent.total).then(approval => {
+      payWithNativeCardTerminal(intent.total, installment).then(approval => {
         approvalRef.current = approval;
         setCard({ pending: false, approval });
         record(input);
@@ -116,7 +118,9 @@ export default function OrderSettlementDialog({ intent, menuSiteId, mutateAction
           <dt>합계 · 주문 {intent.orderIds.length}건</dt><dd>{formatAmount(intent.total)}</dd>
         </div></dl>}
         {paying && <PaymentMethodChoice onMethodChange={setMethod} locked={Boolean(card.approval) || card.pending} />}
-        {viaTerminal && !card.error && <AmNotice tone="info">카드는 {terminal.name}으로 결제해요{terminal.testMode ? " (시험 서버)" : ""}. 승인되면 결제 완료로 기록해요.</AmNotice>}
+        {paying && <CardInstallmentSelect id={`${formId}-installment`} value={installment} onChange={setInstallment}
+          show={viaTerminal && canChooseCardInstallment(terminal, intent.total)} disabled={busy} />}
+        {viaTerminal && terminal && !card.error && <AmNotice tone="info">카드는 {terminal.name}으로 결제해요{terminal.testMode ? " (시험 서버)" : ""}. 승인되면 결제 완료로 기록해요.</AmNotice>}
         {card.error && <AmNotice tone="error" role="alert">{card.error}</AmNotice>}
         {card.approval && <AmNotice tone={error ? "warning" : "success"} role="status">
           카드 승인 완료 · {card.approval.cardName ? `${card.approval.cardName} · ` : ""}승인번호 {card.approval.approvalNo}

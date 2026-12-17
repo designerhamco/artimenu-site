@@ -97,17 +97,26 @@ export const NATIVE_CARD_RESULT_EVENT = "artimenu-native-card";
 /** The customer may take a while at the terminal (card, PIN, signature): wait up to five minutes. */
 const NATIVE_CARD_TIMEOUT_MS = 5 * 60_000;
 
-/** `canCancel`: this app version can also cancel an approval through the payment app (0.3.0+). */
-export type NativeCardTerminalInfo = { provider: string; name: string; testMode: boolean; canCancel: boolean };
+/** `canCancel`: this app version can also cancel an approval through the payment app (0.3.0+).
+ *  `installment`: it passes 할부 months to the payment app (0.3.1+); older apps always pay 일시불. */
+export type NativeCardTerminalInfo = { provider: string; name: string; testMode: boolean; canCancel: boolean; installment: boolean };
+
+/** 할부 (2026-12-17): only from 50,000원 (Korean card rule), 2–12 months; 0 = 일시불. */
+export const CARD_INSTALLMENT_MIN_AMOUNT = 50_000;
+export const CARD_INSTALLMENT_MONTHS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+
+export function isValidCardInstallment(months: number, amount: number): boolean {
+  return months === 0 || (Number.isInteger(months) && months >= 2 && months <= 12 && amount >= CARD_INSTALLMENT_MIN_AMOUNT);
+}
 export type NativeCardApproval = { approvalNo: string; approvalDate: string; cardName: string; amount: number; installment: string };
 
 /** The app's answer to cardTerminalInfo(): `{ "configured": true, "provider": "kis", "name": "...", "testMode": true }`. */
 export function parseNativeCardTerminalInfo(raw: unknown): NativeCardTerminalInfo | null {
   if (typeof raw !== "string") return null;
   try {
-    const value = JSON.parse(raw) as { configured?: unknown; provider?: unknown; name?: unknown; testMode?: unknown };
+    const value = JSON.parse(raw) as { configured?: unknown; provider?: unknown; name?: unknown; testMode?: unknown; installment?: unknown };
     if (value.configured !== true || typeof value.provider !== "string" || !value.provider || typeof value.name !== "string" || !value.name) return null;
-    return { provider: value.provider, name: value.name, testMode: value.testMode === true, canCancel: false };
+    return { provider: value.provider, name: value.name, testMode: value.testMode === true, canCancel: false, installment: value.installment === true };
   } catch {
     return null;
   }
@@ -180,13 +189,15 @@ function cardJobId() {
   return `card-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-/** Opens the connected payment app for [amount] won and resolves with the approval, or rejects with the reason. */
-export function payWithNativeCardTerminal(amount: number): Promise<NativeCardApproval> {
+/** Opens the connected payment app for [amount] won ([installment] months, 0 = 일시불) and resolves with the approval,
+ *  or rejects with the reason. */
+export function payWithNativeCardTerminal(amount: number, installment = 0): Promise<NativeCardApproval> {
   const native = bridge();
   if (!native || typeof native.payByCard !== "function") return Promise.reject(new Error("아티메뉴 앱에서만 카드 단말기로 결제할 수 있어요."));
   if (!Number.isInteger(amount) || amount <= 0) return Promise.reject(new Error("결제할 금액이 없어요."));
+  if (!isValidCardInstallment(installment, amount)) return Promise.reject(new Error("할부는 5만 원 이상에서 2~12개월로 골라 주세요."));
   const jobId = cardJobId();
-  return awaitNativeCardAnswer<NativeCardApproval>(jobId, () => native.payByCard!(jobId, JSON.stringify({ amount })), detail => {
+  return awaitNativeCardAnswer<NativeCardApproval>(jobId, () => native.payByCard!(jobId, JSON.stringify(installment ? { amount, installment } : { amount })), detail => {
     const result = readNativeCardAnswer(detail, amount);
     return "approval" in result ? { value: result.approval } : result;
   });

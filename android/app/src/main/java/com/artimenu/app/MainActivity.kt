@@ -142,8 +142,8 @@ class MainActivity : Activity() {
     }
 
     /** Opens the chosen payment app (앱투앱) for [amount] won; the answer goes back to the page through the bridge. */
-    fun startCardPayment(jobId: String, amount: Long) = startCardJob(jobId, cancel = false) { config ->
-        CardRequest.approvalQuery(amount, config)
+    fun startCardPayment(jobId: String, amount: Long, installment: Int = 0) = startCardJob(jobId, cancel = false) { config ->
+        CardRequest.approvalQuery(amount, config, installment)
     }
 
     /** Cancels an earlier approval through the same payment app (KIS D2 with the original number and day). */

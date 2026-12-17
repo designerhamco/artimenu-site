@@ -9,6 +9,7 @@ import { manualItemNeedsOptions, type ManualOrderActions, type ManualOrderCatego
 import { getApplicableOrderCustomization, getApplicableOrderOptionGroups, isOrderCustomizationValid, resolveOrderOptionChoices, ORDER_LINE_REQUEST_LIMIT } from "@/lib/menu-order-customization";
 import { normalizeOrderPhone } from "@/lib/order-session-policy";
 import { useNativeCardTerminal } from "@/components/mypage/useNativeCardTerminal";
+import { CardInstallmentSelect, canChooseCardInstallment } from "@/components/mypage/CardInstallmentSelect";
 import { payWithNativeCardTerminal, rememberCardApproval, type NativeCardApproval } from "@/lib/native-app";
 import { initialOrderManagementActionState } from "./action-state";
 import type { PointOrderMutation } from "./OrderPointOperationDialog";
@@ -18,7 +19,7 @@ type CartLine = { id: string; itemId: string; name: string; unitPrice: number; l
 type Point = { id: string; label: string };
 type Pay = "later" | ManualOrderPayNow;
 /** 지금 받음 · 카드 through the payment app: the order is already in, then the card is charged and recorded. */
-type CardStage = { orderId: string; label: string; amount: number; charging: boolean; approval?: NativeCardApproval; error?: string };
+type CardStage = { orderId: string; label: string; amount: number; installment: number; charging: boolean; approval?: NativeCardApproval; error?: string };
 
 const won = (value: number) => `${value.toLocaleString("ko-KR")}원`;
 const plus = (value: number) => value > 0 ? `+${value.toLocaleString("ko-KR")}` : value < 0 ? value.toLocaleString("ko-KR") : "";
@@ -172,6 +173,7 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
   // charges without an order; a failed record keeps the approval here, so the retry records without charging again.
   const { terminal } = useNativeCardTerminal();
   const [card, setCard] = useState<CardStage>();
+  const [installment, setInstallment] = useState(0);
   const viaTerminal = pay === "manual_card" && terminal !== null && Boolean(cardPayment);
   const busy = pending || Boolean(card);
   const point = points.find(candidate => candidate.id === pointId);
@@ -218,7 +220,7 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
   function charge(stage: CardStage) {
     setError("");
     setCard({ ...stage, charging: true, error: undefined });
-    payWithNativeCardTerminal(stage.amount).then(approval => {
+    payWithNativeCardTerminal(stage.amount, stage.installment).then(approval => {
       const approved = { ...stage, charging: false, approval, error: undefined };
       setCard(approved);
       record(approved);
@@ -263,12 +265,12 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
     try { normalizeOrderPhone(phone.trim()); } catch { setPhoneError("휴대폰 번호를 확인해 주세요."); return; }
     setError("");
     requestId.current ||= crypto.randomUUID();
-    const clientRequestId = requestId.current, label = point.label, amount = total, viaCard = viaTerminal;
+    const clientRequestId = requestId.current, label = point.label, amount = total, viaCard = viaTerminal, months = installment;
     startTransition(async () => {
       try {
         const result = await actions.submit({ tableId: point.id, clientRequestId, lines: lines.map(line => line.input), notificationPhone: phone, requestText: orderRequest.trim() || undefined, expectedTotal: total, payNow: pay === "later" || viaCard ? null : pay });
         if ("error" in result) { setError(result.error); setCatalogStale(Boolean(result.refreshCatalog)); }
-        else if (viaCard) charge({ orderId: result.orderId, label, amount, charging: true })
+        else if (viaCard) charge({ orderId: result.orderId, label, amount, installment: months, charging: true })
         else onSuccess({ orderId: result.orderId, label, paid: Boolean(result.paid), paymentError: result.paymentError });
       } catch {
         setError("주문 저장 결과를 확인하지 못했어요. 같은 내용으로 다시 시도해 주세요.");
@@ -358,6 +360,8 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
           {([["later", "나중에 결제"], ...(canPayNow ? [["manual_cash", "지금 받음 · 현금"], ["manual_card", "지금 받음 · 카드"]] as const : [])] as Array<[Pay, string]>).map(([value, label]) =>
             <button key={value} type="button" role="radio" aria-checked={pay === value} disabled={busy} onClick={() => setPay(value)}>{label}</button>)}
         </div>
+        <CardInstallmentSelect id={id + "-installment"} variant="pos" value={card ? card.installment : installment} onChange={setInstallment}
+          show={viaTerminal && canChooseCardInstallment(terminal, total)} disabled={busy} />
         {viaTerminal && terminal && !card ? <p className="am-ops-muted am-pos-note">주문을 넣은 뒤 {terminal.name}으로 결제해요{terminal.testMode ? " (시험 서버)" : ""}.</p> : null}
         {card ? <p className={card.error ? "am-pos-error" : "am-ops-muted am-pos-note"} role={card.error ? "alert" : "status"}>
           {card.label}에 주문을 넣었어요. {card.charging ? "결제 앱에서 결제하고 있어요."

@@ -28,6 +28,17 @@ class CardTerminalTest {
     }
 
     @Test
+    fun installmentMonthsGoIntoTheApprovalRequest() {
+        assertTrue(CardRequest.approvalQuery(60000, config, 3).endsWith("&inInstallment=03"))
+        assertTrue(CardRequest.approvalQuery(600000, config, 12).endsWith("&inInstallment=12"))
+        assertTrue(CardRequest.isValidInstallment(0, 1000))
+        assertTrue(CardRequest.isValidInstallment(2, 50000))
+        assertFalse(CardRequest.isValidInstallment(3, 49999))
+        assertFalse(CardRequest.isValidInstallment(1, 60000))
+        assertFalse(CardRequest.isValidInstallment(13, 600000))
+    }
+
+    @Test
     fun approvedOnlyWithCode0000AndApprovalNumber() {
         val approved = CardResult.from(mapOf("outReplyCode" to "0000", "outReplyMsg1" to "승인", "outAuthNo" to "12345678", "outTotAmt" to "15000", "outIssuerName" to "신한카드"))
         assertTrue(approved.ok)

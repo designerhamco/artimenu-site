@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cardApprovalDateForCancel, nativeCardCancelProblem, parseNativeCardTerminalInfo, parseNativePrinterInfo, readNativeCardAnswer } from "@/lib/native-app";
+import { cardApprovalDateForCancel, isValidCardInstallment, nativeCardCancelProblem, parseNativeCardTerminalInfo, parseNativePrinterInfo, readNativeCardAnswer } from "@/lib/native-app";
 import { buildReceiptDocument } from "@/lib/receipt-document";
 
 test("parseNativePrinterInfo accepts only a configured printer with a known connection", () => {
@@ -40,7 +40,8 @@ test("bill document has the line price and the total", () => {
 });
 
 test("card terminal info needs a provider and a name", () => {
-  assert.deepEqual(parseNativeCardTerminalInfo('{"configured":true,"provider":"kis","name":"KIS 결제 앱","testMode":true}'), { provider: "kis", name: "KIS 결제 앱", testMode: true, canCancel: false });
+  assert.deepEqual(parseNativeCardTerminalInfo('{"configured":true,"provider":"kis","name":"KIS 결제 앱","testMode":true}'), { provider: "kis", name: "KIS 결제 앱", testMode: true, canCancel: false, installment: false });
+  assert.equal(parseNativeCardTerminalInfo('{"configured":true,"provider":"kis","name":"KIS","installment":true}')?.installment, true);
   assert.equal(parseNativeCardTerminalInfo('{"configured":false}'), null);
   assert.equal(parseNativeCardTerminalInfo("oops"), null);
 });
@@ -66,4 +67,12 @@ test("card cancel needs an amount, an approval number and a day", () => {
   assert.match(nativeCardCancelProblem({ amount: 29700, approvalNo: " ", approvalDate: "2026-12-17" }) ?? "", /승인번호/);
   assert.match(nativeCardCancelProblem({ amount: 29700, approvalNo: "12-34", approvalDate: "2026-12-17" }) ?? "", /승인번호/);
   assert.match(nativeCardCancelProblem({ amount: 29700, approvalNo: "12345678", approvalDate: "" }) ?? "", /승인일/);
+});
+
+test("할부 is 일시불, or 2–12 months from 50,000원", () => {
+  assert.equal(isValidCardInstallment(0, 1000), true);
+  assert.equal(isValidCardInstallment(3, 50000), true);
+  assert.equal(isValidCardInstallment(3, 49999), false);
+  assert.equal(isValidCardInstallment(1, 60000), false);
+  assert.equal(isValidCardInstallment(13, 60000), false);
 });
