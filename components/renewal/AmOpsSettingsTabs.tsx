@@ -10,8 +10,14 @@ export type AmOpsSettingsTab<K extends string> = { value: K; label: string; icon
  * on the right. Every panel stays mounted (hidden when not chosen), so unsaved edits survive switching. Arrow keys,
  * Home and End move between tabs. `after` renders below the tabs inside the same list card (for links to other pages).
  */
-export default function AmOpsSettingsTabs<K extends string>({ label, tabs, initial, after }: {
+export default function AmOpsSettingsTabs<K extends string>({ label, tabs, initial, after, shared }: {
   label: string; tabs: AmOpsSettingsTab<K>[]; initial: K; after?: ReactNode;
+  /**
+   * A panel that also shows for other tabs: { panel: owner, with: [tabs] }. While one of those tabs is chosen the owner
+   * panel stays visible with `data-view` set to that tab, so it can show only its part (one form split over two tabs,
+   * 주문 · 결제, 2026-12-17).
+   */
+  shared?: { panel: K; with: K[] };
 }) {
   const [current, setCurrent] = useState<K>(initial);
   const id = useId();
@@ -36,8 +42,13 @@ export default function AmOpsSettingsTabs<K extends string>({ label, tabs, initi
     </div>
     {after}
   </>}>
-    {tabs.map(tab => <div key={tab.value} id={`${id}-panel-${tab.value}`} role="tabpanel" aria-labelledby={`${id}-tab-${tab.value}`} hidden={current !== tab.value}>
+    {tabs.map(tab => {
+      const sharedHere = shared?.panel === tab.value && current !== tab.value && shared.with.includes(current);
+      // A panel shown only for its shared part is not this tab's panel for assistive tech: plain region, no tab link.
+      return <div key={tab.value} id={`${id}-panel-${tab.value}`} role={sharedHere ? undefined : "tabpanel"} aria-labelledby={sharedHere ? `${id}-tab-${current}` : `${id}-tab-${tab.value}`}
+        hidden={current !== tab.value && !sharedHere} data-view={shared?.panel === tab.value ? current : undefined}>
       {tab.panel}
-    </div>)}
+    </div>;
+    })}
   </AmOpsSettingsLayout>;
 }

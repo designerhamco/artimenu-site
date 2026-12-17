@@ -1,0 +1,67 @@
+/*
+ * 설정 editorial (2026-12-17, canvas SettingsE / SettingsE2 / SettingsMenu; user: "추천대로 만들기"). Classes `am-st-*`
+ * and the shared settings parts, only inside the editorial settings pages (주문 설정, 호출 설정).
+ */
+
+/* 주문 and 결제 are two tabs of one form: the 주문 panel stays on 결제, showing only its 결제 part. */
+.am-st-part { display: contents; }
+[data-view="pay"] [data-part="order"] { display: none; }
+[data-view]:not([data-view="pay"]) [data-part="pay"] { display: none; }
+.am-st-aside { display: grid; align-content: start; gap: 16px; }
+.am-st-pay, .am-st-device { display: grid; gap: 16px; }
+[data-view="pay"]:not([hidden]) ~ [role="tabpanel"]:not([hidden]) > .am-st-pay { margin-top: 16px; }
+
+/* Settings list: white box, chosen row gray with a 2px black left edge (My Page, editor). */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setlayout { gap: 20px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav { gap: 0; padding: 8px 0; border-radius: 4px; background: #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav-item { height: 44px; min-height: 44px; padding: 0 16px; border-radius: 0; font-size: 14px; font-weight: 400; color: #333; box-shadow: none; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav-item .am-ops-setnav-icon { color: #777; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav-item:hover:not([aria-disabled="true"]) { background: #f6f6f6; color: #000; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav-item:is([aria-selected="true"], [aria-current="page"]) { background: #f6f6f6; box-shadow: inset 2px 0 #000; color: #000; font-weight: 700; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav-item:is([aria-selected="true"], [aria-current="page"]) .am-ops-setnav-icon { color: #000; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav-item > small { font-size: 12px; font-weight: 400; color: #999; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav > [role="tablist"] + nav, .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav > nav + nav { margin: 8px 16px 0; padding: 8px 0 0; border-top: 1px solid #e2e2e2; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav > [role="tablist"] + nav .am-ops-setnav-item, .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav > nav + nav .am-ops-setnav-item { margin: 0 -16px; width: calc(100% + 32px); }
+
+/* Cards: white, 4px, no lift; title 17px. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setmain .am-ops-card { padding: 20px; border-radius: 4px; box-shadow: none; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setmain .am-ops-card-head > h2 { font-size: 17px; font-weight: 700; letter-spacing: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setmain .am-ops-srow { border-top-color: #e2e2e2; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setmain .am-ops-srow-copy > span { color: #777; }
+
+/* Choices: one joined box, the chosen cell black (카운터 배치도 | 리스트). */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-chips { display: inline-flex; flex-wrap: nowrap; gap: 0; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; overflow: hidden; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-chips > button { height: 36px; min-height: 36px; min-width: 56px; padding: 0 12px; border: 0; border-left: 1px solid #e2e2e2; border-radius: 0; background: #fff; font-size: 13px; font-weight: 600; color: #333; white-space: nowrap; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-chips > button:first-child, .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-chips > input + button { border-left: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-chips > button[aria-pressed="true"] { background: #000; color: #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-chips > button[data-soon]:not([aria-pressed="true"]) { border-style: solid; color: #bbb; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-chips > button:disabled { opacity: 1; color: #bbb; cursor: not-allowed; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-chips > button[aria-pressed="true"]:disabled { background: #e2e2e2; color: #777; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-chips > button small { font-weight: 400; }
+
+/* 음식 전달 방식: 1px cards, the chosen one 2px black. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-opt2 > label { border-color: #e2e2e2; border-radius: 4px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-opt2 > label[data-on] { border-color: #000; }
+
+/* Save band: white, under the middle column, an orange dot before the count. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-savebar { border-radius: 4px; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-savebar .am-savebar-status, .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-savebar[data-state="dirty"] .am-savebar-status { display: inline-flex; align-items: center; gap: 8px; color: #000; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-savebar[data-state="dirty"] .am-savebar-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #ff4600; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-savebar .am-savebar-controls .am-btn { border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; color: #000; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-savebar .am-savebar-controls [data-editor-save-action] { border-color: #000; background: #000; color: #fff; }
+
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-kt-rules-set[data-plain] { border: 0; border-radius: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-kt-rules-set[data-plain] > label { padding: 16px 0; border-top: 1px solid #e2e2e2; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-kt-rules-set[data-plain] > label:first-child { padding-top: 4px; border-top: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-kt-rules-set[data-plain] > label:last-of-type { padding-bottom: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-card-tools > .am-link { font-size: 13px; font-weight: 600; color: #000; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 639px) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav { padding: 0; border-radius: 0; background: none; box-shadow: inset 0 -1px #e2e2e2; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav-item { padding: 0 12px; background: none; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav-item:is([aria-selected="true"], [aria-current="page"]) { background: none; box-shadow: inset 0 -2px #000; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav > [role="tablist"] + nav, .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav > nav + nav { margin: 0; padding: 0; border-top: 0; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav > [role="tablist"] + nav .am-ops-setnav-item, .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-setnav > nav + nav .am-ops-setnav-item { margin: 0; width: auto; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-chips { display: flex; width: 100%; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-st .am-ops-chips > button { flex: 1 1 0; min-width: 0; padding-inline: 6px; }
+}

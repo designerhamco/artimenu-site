@@ -1,6 +1,6 @@
 "use client";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
-import { useActionState, useEffect, useId, useState } from "react";
+import { useActionState, useEffect, useId, useState, type ReactNode } from "react";
 import { AmNotice } from "@/components/renewal";
 import { AmOpsCard, AmOpsSettingRow, AmOpsSummary } from "@/components/renewal/AmOps";
 import MenuEditorActionBar from "@/components/mypage/menu-editor/MenuEditorActionBar";
@@ -59,8 +59,11 @@ export default function OrderSettingsForm({
   receivingReady = true,
   published,
   prepayReady = false,
+  extra,
 }: {
   prepayReady?: boolean;
+  /** Shown after the order cards (주문 tab): the 조리 담당 switches. */
+  extra?: ReactNode;
   menuId: string;
   settings: MenuOrderSettings;
   section: MenuOrderSettingsSection;
@@ -98,14 +101,21 @@ export default function OrderSettingsForm({
   const blocked = operationFeatureBlockedReason({ feature: section, published, activeTablesReady, receivingReady, canEnable: runtime[section] || featureEnabled });
   const blockedLink = blocked?.link === "publish" ? { href: `/mypage/menus/${menuId}/edit?tab=publish`, label: "공개 설정으로 가기" }
     : blocked?.link === "tables" ? { href: `/mypage/menus/${menuId}/tables`, label: "테이블 배치로 가기" } : null;
-  const summary = section === "orders" ? <AmOpsSummary rows={[
-    ["주문 받기", canTurnOn && settings.orderEnabled ? "켜짐" : "꺼짐"],
-    ["결제 방식", label(CHECKOUT_OPTIONS, savedCheckout)],
-    ["휴대폰 번호", label(PHONE_OPTIONS, savedPhone)],
-    ["태블릿 번호", label(PHONE_OPTIONS, savedTerminalPhone)],
-    ["음식 전달", savedFulfillment === "pickup" ? "픽업" : "서빙"],
-    ["자동 접수", settings.autoAccept !== false ? "켜짐" : "꺼짐"],
-  ]} /> : null;
+  // 주문 and 결제 are two tabs of this one form (2026-12-17); each part has its own 지금 적용 중.
+  const summary = section === "orders" ? <div className="am-st-aside">
+    <div data-part="order" className="am-st-part"><AmOpsSummary rows={[
+      ["주문 받기", canTurnOn && settings.orderEnabled ? "켜짐" : "꺼짐"],
+      ["음식 전달", savedFulfillment === "pickup" ? "픽업" : "서빙"],
+      ["자동 접수", settings.autoAccept !== false ? "켜짐" : "꺼짐"],
+      ...(settings.autoAccept !== false ? [] : [["다시 알리기", label(REMINDER_OPTIONS, savedReminder)] as [string, string]]),
+      ["휴대폰 번호", label(PHONE_OPTIONS, savedPhone)],
+      ["태블릿 번호", label(PHONE_OPTIONS, savedTerminalPhone)],
+    ]} /></div>
+    <div data-part="pay" className="am-st-part"><AmOpsSummary rows={[
+      ["손님 휴대폰", label(CHECKOUT_OPTIONS, savedCheckout)],
+      ["태블릿 · 키오스크", "후결제"],
+    ]} /></div>
+  </div> : null;
 
   return (
     <form id={formId} action={action} className="am-ops-settings" data-summary={Boolean(summary)}>
@@ -114,6 +124,7 @@ export default function OrderSettingsForm({
       <div className="am-ops-settings-cards">
         {state.status === "error" ? <AmNotice tone="error" role="alert">{state.message}</AmNotice> : null}
         {state.status === "success" ? <AmNotice tone="success" role="status">{state.message}</AmNotice> : null}
+        <div data-part="order" className="am-st-part">
         <AmOpsCard title={`${featureLabel} 받기`} flush>
           <AmOpsSettingRow htmlFor={`${ids}-feature`} label="매장 전체"
             description={section === "orders" ? "위쪽 막대의 '주문 받기'와 같은 스위치예요. 끄면 모든 테이블에서 주문이 멈춰요." : "위쪽 막대의 '호출 받기'와 같은 스위치예요. 끄면 모든 테이블에서 호출이 멈춰요."}>
@@ -122,7 +133,9 @@ export default function OrderSettingsForm({
           </AmOpsSettingRow>
           {blocked ? <div id={blockedId} className="am-ops-srow-note"><AmNotice tone="info">{blocked.text}{blockedLink ? <> <Link href={blockedLink.href} className="am-link">{blockedLink.label}</Link></> : null}</AmNotice></div> : null}
         </AmOpsCard>
+        </div>
         {section === "orders" ? <>
+          <div data-part="order" className="am-st-part">
           <AmOpsCard title="음식 전달 방식">
             <input type="hidden" name="fulfillmentPresent" value="1" />
             <div className="am-ops-opt2" role="radiogroup" aria-label="음식 전달 방식">
@@ -143,21 +156,25 @@ export default function OrderSettingsForm({
               <Segment name="acceptReminderMinutes" value={acceptReminder} options={REMINDER_OPTIONS} onChange={setAcceptReminder} labelledBy={`${ids}-reminder`} disabled={pending || autoAccept} />
             </AmOpsSettingRow>
           </AmOpsCard>
-          {/* 기기별로 묶음 (2026-12-14, user: "휴대폰에서 어떻게, 태블릿에서 어떻게 주문 접수 받을거야? 이 뜻"). */}
-          <AmOpsCard title="기기별 주문 받기" flush help={<span className="am-ops-help"><InfoTooltip label="기기별 주문 받기 안내">
+          </div>
+          {/* 기기별로 묶음 (2026-12-14), 결제 탭으로 (2026-12-17, user: 결제 방식은 결제에서). */}
+          <div data-part="pay" className="am-st-part">
+          <AmOpsCard title="결제 방식" flush help={<span className="am-ops-help"><InfoTooltip label="결제 방식 안내">
             <p>모든 테이블에 함께 적용돼요. 테이블마다 휴대폰 · 태블릿 주문을 받을지는 테이블 배치에서 따로 켜요.</p>
             <p>손님 휴대폰: 주문 권한 1시간 · 만료 5분 전 연장 안내 · 완전 만료 후 QR 재스캔 · 같은 브라우저의 내역 확인 24시간</p>
             <p>태블릿·키오스크: 장바구니가 있는 상태로 2분간 쓰지 않으면 주문하지 않은 상품을 비워요. 30초 전에 안내해요.</p>
           </InfoTooltip></span>}>
             <input type="hidden" name="terminalOrderEnabled" value="on" />
-            <AmOpsSettingRow label={<span id={`${ids}-checkout`}>손님 휴대폰 (QR)</span>} description="결제 방식을 골라요">
+            <AmOpsSettingRow label={<span id={`${ids}-checkout`}>손님 휴대폰 (QR)</span>} description="손님이 돈 내는 방법을 골라요">
               <Segment name="customerCheckout" value={customerCheckout} options={checkoutOptions(prepayReady)} onChange={setCustomerCheckout} labelledBy={`${ids}-checkout`} disabled={pending} />
             </AmOpsSettingRow>
-            {(customerCheckout === "prepay" || customerCheckout === "both") && !prepayReady ? <div className="am-ops-srow-note"><AmNotice tone="warning" role="status">선결제 설정에서 토스 키를 연결해야 손님이 휴대폰으로 결제할 수 있어요. {customerCheckout === "prepay" ? "그 전에는 손님 휴대폰으로 주문을 받을 수 없어요." : "그 전에는 매장에서 결제만 보여요."}</AmNotice></div> : null}
+            {(customerCheckout === "prepay" || customerCheckout === "both") && !prepayReady ? <div className="am-ops-srow-note"><AmNotice tone="warning" role="status">아래 &lsquo;온라인 결제 연결&rsquo;에서 토스 키를 연결해야 손님이 휴대폰으로 결제할 수 있어요. {customerCheckout === "prepay" ? "그 전에는 손님 휴대폰으로 주문을 받을 수 없어요." : "그 전에는 매장에서 결제만 보여요."}</AmNotice></div> : null}
             <AmOpsSettingRow label="매장 태블릿·키오스크" description="여러 손님이 함께 쓰는 기기라 나중에 결제만 돼요">
               <span className="am-ops-srow-value">후결제</span>
             </AmOpsSettingRow>
           </AmOpsCard>
+          </div>
+          <div data-part="order" className="am-st-part">
           <AmOpsCard title="손님 휴대폰 번호" flush>
             <AmOpsSettingRow label={<span id={`${ids}-phone`}>손님 휴대폰 (QR)</span>} description="이전에 쓴 번호를 미리 넣어 줘요">
               <Segment name="customerPhone" value={customerPhone} options={PHONE_OPTIONS} onChange={setCustomerPhone} labelledBy={`${ids}-phone`} disabled={pending} />
@@ -169,6 +186,8 @@ export default function OrderSettingsForm({
               조리 완료 알림톡은 번호를 남긴 손님에게만 가요.{fulfillment === "pickup" ? " 키오스크에서 손님 번호를 받으면, 음식이 나왔을 때 알림톡으로 가지러 오라고 알릴 수 있어요." : null}
             </AmNotice></div>
           </AmOpsCard>
+          {extra}
+          </div>
         </> : null}
       </div>
       {summary}

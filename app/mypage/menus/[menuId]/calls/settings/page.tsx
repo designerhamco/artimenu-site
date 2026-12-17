@@ -24,8 +24,8 @@ export default async function CallSettingsPage({ params, searchParams }: { param
   const { operations, site, data, canManageDevices } = await loadOperationSettingsPage(menuId, "calls", { includeConfiguration: true, includeDevices: false });
   const canManageCallItems = site.permissions.includes("call.manage");
   const items = canManageCallItems ? await listStaffCallItems({ menuSiteId: menuId, includeInactive: true }) : [];
-  return <StoreOperationsShell sites={operations.sites} selectedSite={site} activeSection="call-settings" titleMeta="주문 · 호출 · 알림을 한곳에서">
-    <div className="am-ops-page">
+  return <StoreOperationsShell sites={operations.sites} selectedSite={site} activeSection="call-settings" titleMeta="주문 · 호출 · 알림을 한곳에서" look="editorial">
+    <div className="am-ops-page am-st">
       <AmOpsSettingsLayout nav={<>
         <AmOpsSettingsLinks label="주문 설정" items={orderSettingsLinks(site)} />
         <AmOpsSettingsLinks label="호출 설정" items={callSettingsLinks(site, "settings")} />

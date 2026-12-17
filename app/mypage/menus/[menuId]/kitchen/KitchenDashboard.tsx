@@ -495,7 +495,7 @@ export default function KitchenDashboard({
         </div>
       </div>
       {assignOn ? <KitchenAssignmentDialog menuSiteId={menuSiteId} load={assignmentLoad} open={rulesOpen} onClose={() => { setRulesOpen(false); router.refresh(); }}
-        settingsHref={`/mypage/menus/${menuSiteId}/orders/settings?tab=kitchen`} /> : null}
+        settingsHref={`/mypage/menus/${menuSiteId}/orders/settings#kitchen-assign`} /> : null}
       {(() => {
         const order = orders.find(entry => entry.id === splitTarget?.orderId);
         const item = order?.items.find(entry => entry.id === splitTarget?.itemId);

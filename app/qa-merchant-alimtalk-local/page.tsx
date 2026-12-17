@@ -35,7 +35,8 @@ export default async function LocalMerchantAlimtalk() {
         <form action={reset}><Button type="submit" variant="outline">연결 체험 초기화</Button></form>
       </div>
       {/* Renewal B parts need the .am scope, as inside StoreOperationsShell. */}
-      <div className="am"><OrderSettingsCategories payment={<p className="type-body">조리완료 알림톡 탭에서 매장 채널 연결을 체험할 수 있습니다.</p>}
+      <div className="am"><OrderSettingsCategories payment={<p className="type-body">알림톡 탭에서 매장 채널 연결을 체험할 수 있습니다.</p>}
+        pay={null}
         notifications={<p className="type-body">알림음 설정은 기존 기능을 유지합니다.</p>}
         ready={<OrderReadyNotificationSettings key={connection?.challengeId ?? "unlinked"} initial={initial} action={connect} />} /></div>
     </div>
