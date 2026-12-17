@@ -9,6 +9,7 @@ import InfoTooltip from "@/components/ui/InfoTooltip";
 import { operationFeatureBlockedReason } from "@/lib/operation-feature-toggle-state";
 import { EDITOR_SAVED_EVENT } from "@/lib/menu-editor-events";
 import type { MenuOrderFulfillment, MenuOrderSettings, MenuOrderSettingsSection } from "@/lib/menu-order-settings";
+import { STORE_TYPE_OPTIONS, storeTypeOption, type MenuStoreType } from "@/lib/store-type";
 import { updateOrderSettings, type OrderSettingsState } from "./actions";
 
 type Checkout = NonNullable<MenuOrderSettings["customerCheckout"]>;
@@ -86,13 +87,14 @@ export default function OrderSettingsForm({
   const [acceptReminder, setAcceptReminder] = useState(savedReminder);
   const savedFulfillment: MenuOrderFulfillment = settings.fulfillment ?? "serving";
   const [fulfillment, setFulfillment] = useState(savedFulfillment);
+  const [storeType, setStoreType] = useState<MenuStoreType | undefined>(settings.storeType);
   const [state, action, pending] = useActionState(updateOrderSettings, { status: "idle", message: "" } as OrderSettingsState);
   useEffect(() => { if (state.status === "success") window.dispatchEvent(new Event(EDITOR_SAVED_EVENT)); }, [state]);
   const reset = () => {
     setFeatureEnabled(published && settings[featureKey]); setCustomerCheckout(savedCheckout);
     setCustomerPhone(savedPhone); setTerminalPhone(savedTerminalPhone);
     setAutoAccept(settings.autoAccept !== false); setAcceptReminder(savedReminder);
-    setFulfillment(savedFulfillment);
+    setFulfillment(savedFulfillment); setStoreType(settings.storeType);
   };
   const featureLabel = section === "orders" ? "주문" : "호출";
   const canTurnOn = published && activeTablesReady === true && receivingReady === true;
@@ -105,6 +107,7 @@ export default function OrderSettingsForm({
   const summary = section === "orders" ? <div className="am-st-aside">
     <div data-part="order" className="am-st-part"><StSummary rows={[
       ["주문 받기", canTurnOn && settings.orderEnabled ? "켜짐" : "꺼짐"],
+      ["매장 유형", settings.storeType ? storeTypeOption(settings.storeType).short : "고르지 않음"],
       ["음식 전달", savedFulfillment === "pickup" ? "픽업" : "서빙"],
       ["자동 접수", settings.autoAccept !== false ? "켜짐" : "꺼짐"],
       ...(settings.autoAccept !== false ? [] : [["다시 알리기", label(REMINDER_OPTIONS, savedReminder)] as [string, string]]),
@@ -136,6 +139,18 @@ export default function OrderSettingsForm({
         </div>
         {section === "orders" ? <>
           <div data-part="order" className="am-st-part">
+          {/* 매장 유형 (2026-12-18, canvas StoreTypeE 05): a title and one short line each; the rest in the help. */}
+          <StCard title="우리 매장 손님은 주로" help={<InfoTooltip label="우리 매장 손님은 주로 도움말">
+            카운터가 처음 열리는 모습이 바뀌어요. 카운터 매장은 주문 번호 목록으로, 나머지는 테이블 배치도로 열려요. 어떤 유형이든 모든 주문 방식은 그대로 쓸 수 있어요.
+          </InfoTooltip>}>
+            <input type="hidden" name="storeTypePresent" value="1" />
+            <div className="am-st-opt2" data-cols="3" role="radiogroup" aria-label="우리 매장 손님은 주로">
+              {STORE_TYPE_OPTIONS.map(option => <label key={option.value} data-on={storeType === option.value ? "" : undefined}>
+                <input type="radio" name="storeType" value={option.value} checked={storeType === option.value} disabled={pending} onChange={() => setStoreType(option.value)} />
+                <span><b>{option.label}</b><span>{option.description}</span></span>
+              </label>)}
+            </div>
+          </StCard>
           <StCard title="음식 전달 방식">
             <input type="hidden" name="fulfillmentPresent" value="1" />
             <div className="am-st-opt2" role="radiogroup" aria-label="음식 전달 방식">

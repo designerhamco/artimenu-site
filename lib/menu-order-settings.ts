@@ -1,4 +1,5 @@
 import { ACCEPT_REMINDER_MINUTES, type AcceptReminderMinutes } from "./order-accept";
+import { readStoreType, type MenuStoreType } from "./store-type";
 export type MenuOrderSettings = {
   orderEnabled: boolean;
   callEnabled: boolean;
@@ -16,6 +17,8 @@ export type MenuOrderSettings = {
   acceptReminderMinutes?: AcceptReminderMinutes;
   /** 음식 전달 방식 (renewal C step 4-1), one per store: 서빙 = staff bring it, 픽업 = customers collect it. Missing = 서빙. */
   fulfillment?: MenuOrderFulfillment;
+  /** 매장 유형 (2026-12-18): what the counter opens with. Missing = not chosen yet. */
+  storeType?: MenuStoreType;
   /** When 주문/호출 받기 was switched off because no table took them (ISO time; 2026-12-14). Cleared when turned on again. */
   receptionAutoOff?: { orders?: string; calls?: string };
 };
@@ -58,6 +61,7 @@ export function mergeMenuOrderSettingsSection(
         ...(next.autoAccept !== undefined ? { autoAccept: next.autoAccept } : {}),
         ...(next.acceptReminderMinutes !== undefined ? { acceptReminderMinutes: next.acceptReminderMinutes } : {}),
         ...(next.fulfillment !== undefined ? { fulfillment: next.fulfillment } : {}),
+        ...(next.storeType !== undefined ? { storeType: next.storeType } : {}),
       };
 }
 export function readMenuOrderSettings(settings: unknown): MenuOrderSettings {
@@ -97,6 +101,7 @@ export function readMenuOrderSettings(settings: unknown): MenuOrderSettings {
     autoAccept: value.autoAccept !== false,
     acceptReminderMinutes: ACCEPT_REMINDER_MINUTES.find(minutes => minutes === value.acceptReminderMinutes) ?? 0,
     fulfillment: value.fulfillment === "pickup" ? "pickup" : "serving",
+    ...(readStoreType(value.storeType) ? { storeType: readStoreType(value.storeType) } : {}),
     ...(value.receptionAutoOff && typeof value.receptionAutoOff === "object" && !Array.isArray(value.receptionAutoOff) ? { receptionAutoOff: Object.fromEntries(
       (["orders", "calls"] as const).flatMap(key => { const at = (value.receptionAutoOff as Record<string, unknown>)[key]; return typeof at === "string" && !Number.isNaN(Date.parse(at)) ? [[key, at]] : []; })) } : {}),
   };

@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { isUuid } from "@/lib/postpay-order-runtime";
-import { setMenuOrderFeatureEnabled } from "@/lib/server/menu-order-settings-service";
+import { setMenuOrderFeatureEnabled, setMenuStoreType } from "@/lib/server/menu-order-settings-service";
+import type { MenuStoreType } from "@/lib/store-type";
+
+const STORE_TYPE_NAMES: Record<MenuStoreType, string> = { table: "테이블 매장", counter: "카운터 매장", both: "둘 다 받는 매장" };
 import type { MenuOrderSettingsSection } from "@/lib/menu-order-settings";
 import { setMenuPublicationStatus } from "@/lib/server/menu-publication-service";
 
@@ -60,5 +63,19 @@ export async function updateOperationFeature(input: {
     // displays an unconfirmed change as successfully saved.
     revalidatePath("/mypage/operations");
     return { status: "error", message: error instanceof Error ? error.message : "사용 설정을 저장하지 못했어요. 다시 시도해 주세요." };
+  }
+}
+
+/** 매장 유형 from the 요약 setup popup (2026-12-18, canvas StoreTypeE 04). */
+export async function updateOperationStoreType(input: { menuId: string; storeType: MenuStoreType }): Promise<OperationFeatureUpdateResult> {
+  try {
+    if (!input || !isUuid(input.menuId) || !Object.hasOwn(STORE_TYPE_NAMES, input.storeType)) throw new Error("매장 유형을 다시 골라 주세요.");
+    await setMenuStoreType(input.menuId, input.storeType);
+    revalidatePath(`/mypage/menus/${input.menuId}/orders`);
+    revalidatePath(`/mypage/menus/${input.menuId}/orders/settings`);
+    revalidatePath("/mypage/operations");
+    return { status: "success", message: `${STORE_TYPE_NAMES[input.storeType]}으로 정했어요.` };
+  } catch (error) {
+    return { status: "error", message: error instanceof Error ? error.message : "매장 유형을 저장하지 못했어요. 다시 시도해 주세요." };
   }
 }

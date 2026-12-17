@@ -394,3 +394,12 @@
   .am .am-pp-dev-list > li { flex-direction: column; align-items: stretch; }
   .am .am-pp-archived-body { padding-left: 4px; }
 }
+
+/* 우리 매장 손님은 주로? (2026-12-18, canvas StoreTypeE 04): three radio cards, the chosen one 2px black. */
+.am .am-pp-types { display: grid; gap: 8px; }
+.am .am-pp-types > label { display: flex; align-items: center; gap: 14px; padding: 16px; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; cursor: pointer; }
+.am .am-pp-types > label[data-on] { padding: 15px; border: 2px solid #000; }
+.am .am-pp-types input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #000; }
+.am .am-pp-types b { display: block; font-size: 15px; font-weight: 700; }
+.am .am-pp-types small { display: block; margin-top: 2px; font-size: 13px; color: #777; }
+.am .am-pp-types > label:has(input:focus-visible) { outline: 2px solid #000; outline-offset: 2px; }

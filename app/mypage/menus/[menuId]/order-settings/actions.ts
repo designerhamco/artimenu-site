@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { saveMenuOrderSettings } from "@/lib/server/menu-order-settings-service";
 import { readMenuOrderSettings } from "@/lib/menu-order-settings";
+import { readStoreType } from "@/lib/store-type";
 export type OrderSettingsState = {
   status: "idle" | "success" | "error";
   message: string;
@@ -34,6 +35,8 @@ export async function updateOrderSettings(
       } : {}),
       // 음식 전달 방식 (renewal C step 4-1): same presence rule.
       ...(form.get("fulfillmentPresent") === "1" ? { fulfillment: form.get("fulfillment") === "pickup" ? "pickup" as const : "serving" as const } : {}),
+      // 매장 유형 (2026-12-18): only a chosen value is written; nothing picked keeps "not chosen yet".
+      ...(form.get("storeTypePresent") === "1" && readStoreType(form.get("storeType")) ? { storeType: readStoreType(form.get("storeType")) } : {}),
     }, section);
     revalidatePath("/menu", "layout");
     revalidatePath("/mypage/operations");

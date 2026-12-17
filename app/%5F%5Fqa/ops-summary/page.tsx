@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { AmOpsBrandMark, AmOpsShell, type AmOpsNavItem } from "@/components/renewal/AmOpsShell";
+import StoreTypePicker from "@/components/mypage/StoreTypePicker";
 import { SmBox, SmEmpty, SmLocked, SmNum, SmRows, SmSetup, SmSide, SmStatus, SmStrip, SmTodo, SmWork, smElapsed } from "@/components/renewal/AmSm";
 import AmOpsFavorites from "@/components/renewal/AmOpsFavorites";
 import { BarChart3, ChefHat, Package, Pencil, QrCode } from "@/app/components/ui/site-icon";
@@ -12,7 +13,7 @@ const SITE = "00000000-0000-4000-8000-0000000000c1";
 export default async function SummaryFixture({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (process.env.NODE_ENV === "production") notFound();
   const query = await searchParams;
-  const empty = query.empty === "1", setup = query.setup === "1";
+  const empty = query.empty === "1", setup = query.setup === "1", typed = query.type === "counter";
   const items: AmOpsNavItem[] = [
     { key: "home", label: "요약", group: "home", href: "#", active: true },
     { key: "orders", label: "카운터", group: "live", href: "#" },
@@ -41,9 +42,12 @@ export default async function SummaryFixture({ searchParams }: { searchParams: P
     brand={<AmOpsBrandMark name="메종 마레 성수" colorKey={SITE} />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}>
     <div className="am-sm">
       {setup ? <SmSetup steps={[
-        { label: "메뉴판 공개", detail: "손님이 QR로 볼 수 있어요", state: "done" },
-        { label: "테이블 등록", detail: "테이블마다 QR이 생겨요", state: "now", action: { href: "#", label: "테이블 등록하기" } },
-        { label: "주문 · 호출 켜기", detail: "위쪽 막대의 스위치로 켜요", state: "todo" },
+        typed ? { label: "카운터 매장", detail: <>카페 · 베이커리 · <StoreTypePicker menuId={SITE} value="counter" label="바꾸기" link /></>, state: "done" }
+          : { label: "우리 매장 손님은 주로?", detail: "고르면 카운터가 알맞게 열려요", state: "now", button: <StoreTypePicker menuId={SITE} label="선택하기" primary /> },
+        { label: "메뉴판 공개", detail: "손님이 메뉴판을 볼 수 있어요", state: "done" },
+        { label: "테이블 배치", detail: "테이블마다 QR이 생겨요", state: typed ? "now" : "todo", action: { href: "#", label: "테이블 배치하러 가기" } },
+        { label: "주문 · 호출 켜기", detail: "테이블을 등록하면 켤 수 있어요", state: "todo" },
+        { label: "알림 · 프린터", detail: "선택 · 새 주문 소리, 영수증", state: "todo", optional: true, action: { href: "#", label: "설정하러 가기" } },
       ]} /> : null}
       <SmStrip label="오늘 숫자">
         <SmNum label="처리할 주문" hot={!empty} value={empty ? "0" : "7"} unit="건" sub="접수 전 3 · 조리 전 1 · 조리 중 2 · 서빙 대기 1" href="#" />

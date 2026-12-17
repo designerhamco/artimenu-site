@@ -8,6 +8,8 @@ import Link from "next/link";
 import { BarChart3, BellRing, ChefHat, Monitor, Package, Pencil, QrCode, Users } from "@/app/components/ui/site-icon";
 import { ArrowUpRight } from "@/app/components/ui/site-arrow";
 import { AnnouncementBar } from "@/app/components/ui/data-display";
+import StoreTypePicker from "@/components/mypage/StoreTypePicker";
+import { storeTypeOption } from "@/lib/store-type";
 import { SmBox, SmEmpty, SmLocked, SmNum, SmRows, SmSetup, SmSide, SmStatus, SmStrip, SmTodo, SmWork, smElapsed, type SmSetupStep, type SmTodoItem, type SmTone } from "@/components/renewal/AmSm";
 import AmOpsFavorites, { type AmOpsFavoriteOption } from "@/components/renewal/AmOpsFavorites";
 import { LATE_ORDER_MINUTES } from "@/components/mypage/OrderCardSummary";
@@ -196,26 +198,36 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
 
   const tablesDone = selectedSite.activeTablesReady === true;
   const receptionDone = receptionOn("orders") || receptionOn("calls");
+  // 매장 유형 (2026-12-18, canvas StoreTypeE 04): the first step, picked in a popup (owner only, the save is owner only).
+  const storeType = reception.settingsData?.settings.storeType ?? reception.summary?.storeType;
+  const storeTypeStep: SmSetupStep = { label: storeType ? storeTypeOption(storeType).short : "우리 매장 손님은 주로?", state: "todo",
+    detail: storeType ? <>{storeTypeOption(storeType).description}{selectedSite.isOwner ? <> · <StoreTypePicker menuId={selectedSite.menuSiteId} value={storeType} label="바꾸기" link /></> : null}</>
+      : selectedSite.isOwner ? "고르면 카운터가 알맞게 열려요" : "사장님이 정해요" };
   const setupSteps: SmSetupStep[] = [
-    { label: "메뉴판 공개", state: "todo", detail: published ? "손님이 메뉴판을 볼 수 있어요" : "메뉴판을 공개하면 주문·호출을 켤 수 있어요",
-      action: !published && selectedSite.permissions.includes("menu.publish") ? { href: `${menuBase}/edit?tab=publish`, label: "공개 설정" } : undefined },
-    { label: "테이블·키오스크 등록", state: "todo",
+    storeTypeStep,
+    { label: "메뉴판 공개", state: "todo", detail: published ? "손님이 메뉴판을 볼 수 있어요" : "손님이 QR로 볼 수 있어요",
+      action: !published && selectedSite.permissions.includes("menu.publish") ? { href: `${menuBase}/edit?tab=publish`, label: "메뉴판 공개하러 가기" } : undefined },
+    { label: "테이블 배치", state: "todo",
       detail: !selectedSite.tableSetupAvailable ? "지금 이용권에는 테이블 기능이 없어요"
-        : selectedSite.activeTablesReady === null ? "테이블 상태를 불러오지 못했어요. 관리 화면에서 확인해 주세요"
+        : selectedSite.activeTablesReady === null ? "테이블 상태를 불러오지 못했어요. 테이블 배치에서 확인해 주세요"
           : tablesDone ? "사용 중인 테이블·키오스크가 있어요"
-            : canManageTables ? "사용 중인 테이블·키오스크가 없어요. 등록하거나 보관 목록에서 복원해 주세요"
+            : canManageTables ? "테이블마다 QR이 생겨요"
               : "사장님 또는 테이블 관리 권한이 있는 직원이 등록할 수 있어요",
       action: !selectedSite.tableSetupAvailable ? selectedSite.canConfigure ? { href: "/pricing", label: "이용권 보기" } : undefined
-        : canManageTables ? { href: `${menuBase}/tables`, label: "테이블 배치" } : undefined },
-    { label: "주문·호출 켜기", state: "todo", detail: tablesDone ? "위쪽 주문 받기 · 호출 받기 스위치나 설정에서 켤 수 있어요" : "테이블을 등록하면 켤 수 있어요",
-      action: tablesDone && selectedSite.canConfigure ? { href: `${menuBase}/orders/settings`, label: "주문 설정" } : undefined },
+        : canManageTables ? { href: `${menuBase}/tables`, label: "테이블 배치하러 가기" } : undefined },
+    { label: "주문 · 호출 켜기", state: "todo", detail: tablesDone ? "위쪽 막대의 스위치로 켜요" : "테이블을 등록하면 켤 수 있어요",
+      action: tablesDone && selectedSite.canConfigure ? { href: `${menuBase}/orders/settings`, label: "주문 받기 켜기" } : undefined },
   ];
-  const doneFlags = [published, tablesDone, receptionDone];
-  const firstOpen = doneFlags.indexOf(false);
-  setupSteps.forEach((step, index) => {
-    step.state = doneFlags[index] ? "done" : index === firstOpen ? "now" : "todo";
-    if (step.state !== "now") step.action = undefined;
-  });
+  // Only the original three steps decide whether the box shows, so a store set up before 매장 유형 existed is not asked again.
+  const baseFlags = [published, tablesDone, receptionDone];
+  const doneFlags = [Boolean(storeType), ...baseFlags];
+  const firstOpen = baseFlags.indexOf(false);
+  const nowIndex = doneFlags.indexOf(false);
+  setupSteps.forEach((step, index) => { step.state = doneFlags[index] ? "done" : index === nowIndex ? "now" : "todo"; });
+  if (!storeType && selectedSite.isOwner) storeTypeStep.button = <StoreTypePicker menuId={selectedSite.menuSiteId} label="선택하기" primary={storeTypeStep.state === "now"} />;
+  // 알림 · 프린터: optional, not counted; always offered while the box shows.
+  if (access.orders) setupSteps.push({ label: "알림 · 프린터", state: "todo", optional: true, detail: "선택 · 새 주문 소리, 영수증",
+    action: { href: `${menuBase}/orders/settings?tab=notifications`, label: "설정하러 가기" } });
   const showSetup = storeOperationsTemplate && firstOpen !== -1;
   const lockedFeatures = [
     !access.orders && { key: "kitchen", label: "주방 화면", copy: "주문이 들어오면 조리 순서대로 보여요" },
