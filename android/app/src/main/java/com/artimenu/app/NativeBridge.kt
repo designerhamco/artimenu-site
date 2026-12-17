@@ -45,13 +45,19 @@ class NativeBridge(private val activity: Activity, private val webView: WebView)
         return CardTerminalConfig.load(activity)?.toInfoJson() ?: CardTerminalConfig.NOT_CONFIGURED
     }
 
-    /** [request] = `{ "amount": 15000 }`. Answers with an `artimenu-native-card` event (CardResult.toJson). */
+    /**
+     * [request] = `{ "amount": 15000, "installment": 3 }` (installment: months, 0 or missing = 일시불, else 2–12; 0.3.1+).
+     * Answers with an `artimenu-native-card` event (CardResult.toJson).
+     */
     @JavascriptInterface
     fun payByCard(jobId: String, request: String) {
         if (!trusted) return
-        val amount = try { JSONObject(request).optLong("amount", 0) } catch (error: Exception) { 0L }
+        val json = try { JSONObject(request) } catch (error: Exception) { null }
+        val amount = json?.optLong("amount", 0) ?: 0L
+        val installment = json?.optInt("installment", 0) ?: 0
         if (amount <= 0) { answerCard(jobId, CardResult(false, "invalid", "결제할 금액이 없어요.")); return }
-        activity.runOnUiThread { (activity as? MainActivity)?.startCardPayment(jobId, amount) }
+        if (!CardRequest.isValidInstallment(installment, amount)) { answerCard(jobId, CardResult(false, "invalid", "할부는 5만 원 이상에서 2~12개월로 골라 주세요.")); return }
+        activity.runOnUiThread { (activity as? MainActivity)?.startCardPayment(jobId, amount, installment) }
     }
 
     /**

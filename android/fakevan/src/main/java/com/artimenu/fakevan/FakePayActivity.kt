@@ -34,24 +34,29 @@ class FakePayActivity : Activity() {
             text = "부가세 ${query?.getQueryParameter("inVatAmt")}원 · 단말기 ${query?.getQueryParameter("inCatId")} · 시험 서버 ${query?.getQueryParameter("inTestMode")}"
             textSize = 14f
         })
+        val installment = query?.getQueryParameter("inInstallment").orEmpty().ifEmpty { "00" }
+        if (!cancel) column.addView(TextView(this).apply {
+            text = if (installment == "00") "일시불" else "할부 ${installment.toInt()}개월"
+            textSize = 18f
+        })
         if (cancel) column.addView(TextView(this).apply {
             text = "원 승인번호 ${query?.getQueryParameter("inOrgAuthNo")} · 원 승인일 ${query?.getQueryParameter("inOrgAuthDate")}"
             textSize = 14f
         })
-        column.addView(Button(this).apply { text = if (cancel) "취소 승인" else "승인"; setOnClickListener { approve(amount, cancel) } })
+        column.addView(Button(this).apply { text = if (cancel) "취소 승인" else "승인"; setOnClickListener { approve(amount, cancel, installment) } })
         column.addView(Button(this).apply { text = if (cancel) "거절 (원거래 없음)" else "거절 (한도 초과)"; setOnClickListener { decline(cancel) } })
         column.addView(Button(this).apply { text = "닫기 (손님이 취소)"; setOnClickListener { setResult(RESULT_CANCELED); finish() } })
         setContentView(column)
     }
 
-    private fun approve(amount: Long, cancel: Boolean) {
+    private fun approve(amount: Long, cancel: Boolean, installment: String) {
         val data = Intent()
             .putExtra("outReplyCode", "0000")
             .putExtra("outReplyMsg1", if (cancel) "취소" else "승인")
             .putExtra("outAuthNo", Random.nextInt(10_000_000, 99_999_999).toString())
             .putExtra("outAuthDate", SimpleDateFormat("yyyyMMdd", Locale.KOREA).format(Date()))
             .putExtra("outTotAmt", amount.toString())
-            .putExtra("outInstallment", "00")
+            .putExtra("outInstallment", installment)
             .putExtra("outIssuerName", "시험카드")
             .putExtra("outCardNo", "123456")
             .putExtra("outWCC", "C")

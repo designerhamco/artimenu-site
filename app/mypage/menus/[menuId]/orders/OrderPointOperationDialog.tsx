@@ -5,6 +5,7 @@ import { AmButton, AmField, AmNotice, AmTextarea } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { formatAmount } from "@/components/mypage/OrderReceipt";
 import { useNativeCardTerminal } from "@/components/mypage/useNativeCardTerminal";
+import { CardInstallmentSelect, canChooseCardInstallment } from "@/components/mypage/CardInstallmentSelect";
 import { CardRefundCancelFields, CardRefundCancelNotices, cardRefundButtonLabel, useCardRefundCancel } from "@/components/mypage/CardRefundCancel";
 import { payWithNativeCardTerminal, rememberCardApproval, type NativeCardApproval } from "@/lib/native-app";
 import { canCancelTableOrder, canRecordTableOrderPayment, canRefundPaidOrder } from "@/lib/order-management";
@@ -77,6 +78,7 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
   // opens the payment app first and records the payment only after it approves. Outside the app nothing changes.
   const { terminal } = useNativeCardTerminal();
   const [method, setMethod] = useState("manual_card");
+  const [installment, setInstallment] = useState(0);
   const [card, setCard] = useState<{ pending: boolean; approval?: NativeCardApproval; error?: string }>({ pending: false });
   const approvedRef = useRef(false);
   const approvalRef = useRef<NativeCardApproval | null>(null);
@@ -102,7 +104,7 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
     const form = event.currentTarget;
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     setCard({ pending: true });
-    payWithNativeCardTerminal(amount).then(approval => {
+    payWithNativeCardTerminal(amount, installment).then(approval => {
       approvedRef.current = true;
       approvalRef.current = approval;
       setCard({ pending: false, approval });
@@ -159,6 +161,8 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
             </AmField>
           </>
         ))}
+        {payment && <CardInstallmentSelect id={`${formId}-installment`} value={installment} onChange={setInstallment}
+          show={viaTerminal && canChooseCardInstallment(terminal, amount)} disabled={busy} />}
         {payment && terminal && method === "manual_card" && !card.approval && !card.error && <AmNotice tone="info">카드는 {terminal.name}으로 결제해요{terminal.testMode ? " (시험 서버)" : ""}. 승인되면 결제 완료로 기록해요.</AmNotice>}
         {card.error && <AmNotice tone="error" role="alert">{card.error}</AmNotice>}
         <CardRefundCancelNotices card={cardCancel} recordFailed={feedback.status === "error"} retryLabel="환불하고 취소" />

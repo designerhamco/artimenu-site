@@ -30,6 +30,7 @@ data class CardTerminalConfig(val provider: CardTerminals.Provider, val catId: S
         .put("provider", provider.key)
         .put("name", provider.name)
         .put("testMode", testMode)
+        .put("installment", true)
         .toString()
 
     companion object {
@@ -60,6 +61,11 @@ data class CardTerminalConfig(val provider: CardTerminals.Provider, val catId: S
 object CardRequest {
     /** VAT inside a tax-included amount: amount − round(amount ÷ 1.1). */
     fun vatOf(amount: Long): Long = amount - Math.round(amount * 10.0 / 11.0)
+
+    /** 할부 (0.3.1): 0 = 일시불, otherwise 2–12 months and only from 50,000원 (Korean card rule). */
+    fun isValidInstallment(months: Int, amount: Long): Boolean = months == 0 || (months in 2..12 && amount >= INSTALLMENT_MIN_AMOUNT)
+
+    const val INSTALLMENT_MIN_AMOUNT = 50_000L
 
     fun approvalQuery(amount: Long, config: CardTerminalConfig, installmentMonths: Int = 0): String =
         query(baseFields(amount, config, "D1") + ("inInstallment" to installmentMonths.coerceIn(0, 99).toString().padStart(2, '0')))
