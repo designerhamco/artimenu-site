@@ -129,3 +129,20 @@
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-floor-canvas[data-mobile-cards="true"] .am-floor-obj-interaction { padding: 14px 16px; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-floor-canvas[data-mobile-cards="true"] .am-floor-obj-label { font-size: 17px; }
 }
+
+/* 2026-12-17 follow-up (canvas TablesE 01 · 02): the 새로 등록 form and the save box keep the editorial values,
+   not the older rounded gray C parts (am-ops-fseg / am-ops-fadd / gray disabled buttons). */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-ops-fseg { display: flex; margin: 0 0 10px; padding: 0; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; overflow: hidden; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-ops-fseg > button { flex: 1; height: 38px; padding: 0 14px; border: 0; border-left: 1px solid #e2e2e2; border-radius: 0; background: #fff; box-shadow: none; color: #777; font-size: 14px; font-weight: 400; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-ops-fseg > button:first-child { border-left: 0; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-ops-fseg > button[aria-pressed="true"] { background: #000; color: #fff; font-weight: 600; box-shadow: none; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-ops-fseg > button:disabled { opacity: 1; color: #bbb; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-ops-fseg > button[aria-pressed="true"]:disabled { background: #999; color: #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-ops-fadd > input { border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-ops-fadd > input::placeholder { color: #999; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-ops-fadd > input:disabled { background: #f6f6f6; color: #999; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-ops-fadd > button { border-radius: 4px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-ops-fadd > button:disabled { border-color: #f6f6f6; background: #f6f6f6; color: #999; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-tb-save .am-btn:disabled { border-color: #f6f6f6; background: #f6f6f6; color: #999; }
+/* Page head tools: outline with a light line (QR 모두 받기 · 크게 보기). */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main:has(.am-tb) .am-ops-titlebar .am-btn:not(.am-btn-primary) { border-color: #e2e2e2; }
