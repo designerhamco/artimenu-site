@@ -69,7 +69,7 @@ export default function StoryProgress({ label, chapters, active, progress, onSel
               event.currentTarget.closest("nav")?.querySelectorAll<HTMLButtonElement>("button")[next]?.focus({ preventScroll:true });
             }}
           />
-          <ProgressBar label={`${chapter} 장면 스크롤 진행`} value={value} appearance="media"/>
+          <ProgressBar label={`${chapter} 장면 ${story === "hero" ? "재생" : "스크롤"} 진행`} value={value} appearance="media"/>
         </div>;
       })}
     </div>

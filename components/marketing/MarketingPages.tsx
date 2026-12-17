@@ -11,7 +11,7 @@ import { templateSubscriptionPricing } from "@/lib/template-subscription-pricing
 import MarketingVisual, { type VisualKind } from "./MarketingVisual";
 import UsageGuides from "./UsageGuides";
 import styles from "./marketing.module.css";
-import HomeHeroMotion from "./HomeHeroMotion";
+import HomeHeroVideo from "./HomeHeroVideo";
 import DevicePlatformStory from "./DevicePlatformStory";
 import MarketingCopyReveal from "./MarketingCopyReveal";
 import ServiceStackStory from "./ServiceStackStory";
@@ -260,7 +260,7 @@ export function MarketingHome() {
   ];
   return (
     <div className={`site-marketing-page ${styles.page}`} data-marketing-page="home">
-      <HomeHeroMotion />
+      <HomeHeroVideo />
       <div className={styles.presentationSequence}>
         <DevicePlatformStory />
         <ServiceStackStory />

@@ -489,9 +489,9 @@ test("animated home uses one title style while the larger hero role remains avai
   assert.match(home, /data-marketing-page="home"/);
   assert.deepEqual(Object.values(SITE_HOME_SECTION_TITLE_POLICY), [26, 34, 34]);
   assert.match(typographySource, /\.site-marketing-page\[data-marketing-page="home"\]\s*\{[^}]*--type-section-title-size: var\(--site-home-section-title-size\);/);
-  assert.match(home, /<HomeHeroMotion \/>/);
-  const motion = readFileSync(join(projectRoot, "components/marketing/HomeHeroMotion.tsx"), "utf8");
-  assert.match(motion, /Heading=chapter===0\?"h1":"h2"/);
+  assert.match(home, /<HomeHeroVideo \/>/);
+  const motion = readFileSync(join(projectRoot, "components/marketing/HomeHeroVideo.tsx"), "utf8");
+  assert.match(motion, /Heading = chapter === 0 \? "h1" : "h2"/);
   assert.match(motion, /<Heading className="type-section-title">\{scene.title\}<\/Heading>/);
   assert.match(readFileSync(join(projectRoot, "components/layout/SitePageHeader.tsx"), "utf8"), /titleRole === "hero" \? "type-display" : "type-page-title"/);
 });
