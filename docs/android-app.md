@@ -1,7 +1,7 @@
 # 아티메뉴 안드로이드 앱 (매장 기기용) — 현행
 
 > 담당 기능: 매장 태블릿·휴대폰·결제 단말기에서 아티메뉴 매장 운영을 띄우고, 영수증 프린터로 인쇄 창 없이 인쇄해요. 0.2.0부터 같은 기기의 결제사(VAN) 앱으로 카드 결제를 부를 수 있어요(앱투앱, 결제사 시험 전).
-> 상태 (2026-12-16): 첫 버전 코드와 디버그 빌드만 있어요. 실제 안드로이드 기기·실제 프린터 시험, 서명한 릴리스 빌드, 플레이스토어 등록은 하지 않았어요.
+> 상태 (2026-12-17): 1.0.0 출시 빌드 설정과 Play 스토어 등록 자료까지 준비했어요([출시 준비](android-play-release.md)). 업로드 키, Play 등록, 실제 안드로이드 기기·실제 프린터 시험은 아직이에요.
 
 ## 무엇을 하나
 
@@ -53,7 +53,7 @@
 
 ## 빌드와 시험
 
-- 도구: JDK 17, Android SDK 35 (`brew install openjdk@17`, `brew install --cask android-commandlinetools`, `sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"`). `android/local.properties`에 `sdk.dir`을 적어요(커밋하지 않아요).
+- 도구: JDK 17, Android SDK 36 (`brew install openjdk@17`, `brew install --cask android-commandlinetools`, `sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"`). 출시 빌드는 [출시 준비](android-play-release.md#1-준비된-것-코드)를 봐요. `android/local.properties`에 `sdk.dir`을 적어요(커밋하지 않아요).
 - `cd android && ./gradlew testDebugUnitTest assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`.
 - 2026-12-16 로컬 시험: 에뮬레이터 + `adb reverse tcp:3417 tcp:3417` + 개발 서버의 `/__qa/native-print`(개발 전용, 로그인 없이 주방 주문서·청구서를 앱으로 인쇄). 개발 서버는 `localhost`가 아닌 주소(10.0.2.2)에서 온 요청을 막아 화면이 살아나지 않으니 `adb reverse`로 `localhost`를 써요. 디버그 빌드는 `adb shell am start -n com.artimenu.app/.MainActivity -e url <주소>`로 시작 주소를 바꿀 수 있어요. 9100번 포트로 받은 래스터를 PNG로 풀어 보는 가상 네트워크 프린터로, 두 장이 따로 잘리고 한글이 잘 나오는 것, 프린터가 꺼졌을 때 사유 문구가 돌아오는 것, 프린터 설정 화면의 시험 인쇄를 확인했어요.
 - 확인하지 못한 것: 실제 USB·블루투스 프린터(빅솔론 SRP-B300II 등), 실제 기기에서 로그인(Turnstile·카카오 로그인), 앱을 뒤로 보냈을 때 자동 인쇄가 계속되는지.
@@ -61,7 +61,7 @@
 ## 남은 일
 
 1. 실제 안드로이드 기기와 영수증 프린터로 시험.
-2. 릴리스 서명 키 만들기와 보관, 배포 방법(플레이스토어 또는 설치 파일).
+2. 업로드 키 만들기와 Play 등록·심사: 순서와 등록 문안은 [Play 스토어 출시 준비](android-play-release.md)에 있어요.
 3. VAN(KIS · NICE정보통신) 제휴 문의 → 규격·시험 가맹 정보를 받아 카드 결제 · 취소를 실제 결제 앱으로 시험.
 
 ## 앱 아이콘 (2026-12-17)
@@ -71,4 +71,4 @@
 
 - `android/app/src/main/res/drawable-anydpi-v26/ic_launcher.xml`: 안드로이드 8 이상의 적응형 아이콘이에요. 바탕은 `ic_launcher_background`(검정), 앞면은 `ic_launcher_foreground`(A와 점)예요. 안드로이드 13 이상에서 테마 색으로 칠하는 아이콘은 `ic_launcher_monochrome`을 써요. A와 점은 66dp 안전 원 안에 있어서 기기가 동그라미·둥근 사각형 어느 모양으로 잘라도 잘리지 않아요.
 - `android/app/src/main/res/drawable/ic_launcher.xml`: 안드로이드 7용 통 그림이에요.
-- 아티메뉴 로고가 생기면 위 앞면 파일 세 개(`ic_launcher_foreground`, `ic_launcher_monochrome`, `drawable/ic_launcher.xml`의 글자 부분)만 바꾸면 돼요. 플레이스토어에 올리는 512px 아이콘도 같은 그림으로 따로 만들어야 해요.
+- 아티메뉴 로고가 생기면 위 앞면 파일 세 개(`ic_launcher_foreground`, `ic_launcher_monochrome`, `drawable/ic_launcher.xml`의 글자 부분)만 바꾸면 돼요. 플레이스토어용 512px 아이콘은 `android/store/icon-512.png`예요(같은 그림, `android/store/make-store-assets.mjs`로 다시 만들어요).

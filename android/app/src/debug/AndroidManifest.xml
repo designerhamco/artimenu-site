@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: lets the app see the stand-in payment app android/fakevan (CardTerminals.FAKE). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <package android:name="com.artimenu.fakevan" />
+    </queries>
+</manifest>
