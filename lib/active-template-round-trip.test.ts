@@ -14,7 +14,7 @@ const ACTIVE_TEMPLATE_EXPECTATIONS = {
   cafe_design_a: { pages: 1, categories: 5, items: 22 },
   cafe_mocha_forest_a: { pages: 1, categories: 5, items: 22 },
   cafe_sunday_line_a: { pages: 1, categories: 5, items: 20 },
-  cafe_van_gogh_a: { pages: 1, categories: 5, items: 20 },
+  cafe_van_gogh_a: { pages: 1, categories: 6, items: 26 },
   cafe_round_focus_a: { pages: 1, categories: 5, items: 20 },
   fast_food_loop_bagel_a: { pages: 1, categories: 4, items: 18 },
   cafe_brew_chapter_a: { pages: 1, categories: 5, items: 20 },

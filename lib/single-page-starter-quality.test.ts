@@ -13,7 +13,7 @@ const SINGLE_PAGE_DENSITY_CONTRACT = {
   cafe_design_a: [4, 4, 4, 4, 6],
   cafe_mocha_forest_a: [4, 6, 4, 4, 4],
   cafe_sunday_line_a: [4, 4, 2, 4, 6],
-  cafe_van_gogh_a: [4, 4, 4, 4, 4],
+  cafe_van_gogh_a: [4, 4, 4, 4, 4, 6],
   cafe_round_focus_a: [4, 4, 4, 4, 4],
   fast_food_loop_bagel_a: [6, 4, 4, 4],
 } as const;
