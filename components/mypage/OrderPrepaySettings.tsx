@@ -151,6 +151,7 @@ export default function OrderPrepaySettings({ menuId, initial, actions, testResu
     { label: "손님 결제 켜기", done: false, at: null },
   ];
   const current = steps.findIndex(step => !step.done);
+  const connected = live ?? test;
   const stateChip = stage === "live" ? <StChip tone="success">사용 중</StChip> : stage === "test" ? <StChip tone="info">테스트 키 연결됨</StChip> : <StChip>연결 전</StChip>;
 
   const keyForm = <StCard flush title={stage === "none" ? "키 넣기" : stage === "live" ? "키 바꾸기" : testPassed ? "실제 키 넣기" : "키 넣기"}>
@@ -191,12 +192,21 @@ export default function OrderPrepaySettings({ menuId, initial, actions, testResu
     <div className="am-st-prepay-main">
       {result ? <AmNotice tone={result.tone} role="status">{result.text}</AmNotice> : null}
       {plainError ? <AmNotice tone="error" role="alert">{plainError}</AmNotice> : null}
+      {connected ? <StCard flush title="연결 정보" meta={stateChip}>
+        <StRow label={`토스페이먼츠 · ${live ? "실제 키" : "테스트 키"}`}
+          description={`${connected.clientKeyMasked} · sk ••••${connected.secretLast4}${connected.verifiedAt ? ` · ${formatKoreanShortDateTime(connected.verifiedAt)} 연결` : ""}`}><span /></StRow>
+        {live ? <StRow label="결제 취소" description="조리 전 주문만, 전체 금액을 취소해요. 돈은 토스페이먼츠가 손님 카드로 돌려줘요."><span /></StRow>
+          : <StRow label="지금은 시험용 연결이에요" description="이 매장의 토스페이먼츠 테스트 키예요. 실제로 돈이 오가지 않아요. 테스트 결제를 통과한 뒤 실제 키를 넣으면 손님이 결제할 수 있어요."><span /></StRow>}
+        <StRow label="연결 끊기" description={live ? "끊으면 손님은 나중에 결제로 주문해요. 지난 결제 기록은 남아요." : "끊으면 저장한 테스트 키가 지워져요. 언제든 다시 넣을 수 있어요."}>
+          <button type="button" className={amButtonClass({ variant: "danger", size: "sm" })} disabled={disabled} onClick={() => setConfirmOff(true)}>{live ? "연결 끊기" : "테스트 연결 끊기"}</button>
+        </StRow>
+      </StCard> : null}
       {stage === "none" ? <StCard flush title="결제 회사" meta={stateChip}>
         <div className="am-st-prepay-pg" role="radiogroup" aria-label="결제 회사">
           <label className="am-st-prepay-pgopt" data-on="true"><input type="radio" name={`${prefix}-pg`} defaultChecked /><span><b>토스페이먼츠</b><small>토스페이먼츠와 계약한 매장. 카드 · 간편결제 · 계좌이체</small></span></label>
           <label className="am-st-prepay-pgopt" data-disabled="true"><input type="radio" name={`${prefix}-pg`} disabled /><span><b>다른 결제 회사 <StChip>준비 중</StChip></b><small>KG이니시스 · NICE · KCP 등은 포트원으로 연결해요</small></span></label>
         </div>
-      </StCard> : <StCard flush title="연결 단계" meta={stateChip}>
+      </StCard> : <StCard flush title="연결 단계">
         <ol className="am-st-prepay-steps">
           {steps.map((step, index) => <li key={step.label} data-state={step.done ? "done" : index === current ? "now" : "later"} aria-current={index === current ? "step" : undefined}>
             <i aria-hidden="true">{step.done ? <Check /> : index + 1}</i><b>{step.label}</b>
@@ -209,13 +219,6 @@ export default function OrderPrepaySettings({ menuId, initial, actions, testResu
           <button type="button" className={amButtonClass({ variant: testPassed ? "outline" : "primary" })} disabled={disabled} aria-busy={testing} onClick={runTest}>{testing ? "여는 중" : testPassed ? "다시 해 보기" : "테스트 결제 해 보기"}</button>
         </StRow>
       </StCard> : null}
-      {stage === "live" && live ? <StCard flush title="연결 정보" meta={stateChip}>
-        <StRow label="토스페이먼츠 · 실제 키" description={`${live.clientKeyMasked} · sk ••••${live.secretLast4}${live.verifiedAt ? ` · ${formatKoreanShortDateTime(live.verifiedAt)} 연결` : ""}`}><span /></StRow>
-        <StRow label="결제 취소" description="조리 전 주문만, 전체 금액을 취소해요. 돈은 토스페이먼츠가 손님 카드로 돌려줘요."><span /></StRow>
-        <StRow label="연결 끊기" description="끊으면 손님은 나중에 결제로 주문해요. 지난 결제 기록은 남아요.">
-          <button type="button" className={amButtonClass({ variant: "danger", size: "sm" })} disabled={disabled} onClick={() => setConfirmOff(true)}>연결 끊기</button>
-        </StRow>
-      </StCard> : null}
       {stage === "live" ? <details className="am-st-fold"><summary><b>키 바꾸기</b><span>새 키를 넣으면 지금 키를 바꿔요</span></summary><div className="am-st-fold-body">{keyForm}</div></details> : keyForm}
       {stage !== "none" ? <StCard flush title="웹훅 주소" meta={<StChip>손님 결제와 함께 열려요</StChip>}>
         <StRow label={<span className="am-st-prepay-url">{webhookUrl(live ?? test)}</span>} description="토스페이먼츠 개발자센터 › 웹훅 › 웹훅 등록에 넣고 ‘결제 상태 변경’을 고르세요. 손님이 결제 중 창을 닫아도 주문을 놓치지 않게 해 줘요.">
@@ -223,16 +226,8 @@ export default function OrderPrepaySettings({ menuId, initial, actions, testResu
         </StRow>
       </StCard> : null}
       {/* 손님 결제 방식 is the 결제 방식 card right above this, on the same 결제 tab (2026-12-17). */}
-      {stage === "test" && actions ? <div className="am-st-prepay-off"><button type="button" className="am-st-prepay-link" disabled={disabled} onClick={() => setConfirmOff(true)}>테스트 연결 끊기</button></div> : null}
     </div>
     <aside className="am-st-prepay-aside">
-      {stage !== "none" ? <StCard flush title="지금 연결">
-        <dl className="am-st-summary">
-          <div><dt>결제 회사</dt><dd>토스페이먼츠</dd></div>
-          <div><dt>키</dt><dd>{(live ?? test) ? `${live ? "실제" : "테스트"} · sk ••••${(live ?? test)!.secretLast4}` : "-"}</dd></div>
-          <div><dt>확인한 시각</dt><dd>{(live ?? test)?.verifiedAt ? formatKoreanShortDateTime((live ?? test)!.verifiedAt!) : "-"}</dd></div>
-        </dl>
-      </StCard> : null}
       <StCard flush title="키는 어디서 찾나요?">
         <div className="am-st-prepay-help">
           <ol><li>토스페이먼츠 <b>개발자센터</b>에 로그인</li><li><b>API 키</b> 메뉴에서 <b>API 개별 연동 키</b>를 열어요</li><li>클라이언트 키(ck)와 시크릿 키(sk)를 복사해 넣어요</li></ol>
@@ -243,9 +238,9 @@ export default function OrderPrepaySettings({ menuId, initial, actions, testResu
         <ul className="am-st-prepay-help"><li>결제한 돈은 토스페이먼츠가 <b>매장 계좌</b>로 정산해요</li><li>수수료와 정산일은 매장과 토스페이먼츠의 계약대로예요</li><li>아티메뉴는 결제를 확인하고 주문을 만드는 일만 해요</li></ul>
       </StCard>
     </aside>
-    <AmDialog open={confirmOff} onOpenChange={setConfirmOff} title="선결제 연결을 끊을까요?" size="sm" surface="ops" busy={busy}
+    <AmDialog open={confirmOff} onOpenChange={setConfirmOff} title={live ? "선결제 연결을 끊을까요?" : "테스트 연결을 끊을까요?"} size="sm" surface="ops" busy={busy}
       footer={<><button type="button" className={amButtonClass()} disabled={busy} onClick={() => setConfirmOff(false)}>돌아가기</button><button type="button" className={amButtonClass({ variant: "danger-fill" })} disabled={busy} aria-busy={busy} onClick={disconnect}>{busy ? "끊는 중" : "연결 끊기"}</button></>}>
-      <ul className="am-st-prepay-help"><li>손님은 지금부터 <b>나중에 결제</b>로 주문해요</li><li>저장한 키는 지워져요. 다시 쓰려면 키를 새로 넣어요</li><li>지난 결제와 취소 기록은 남아요</li></ul>
+      <ul className="am-st-prepay-help">{live ? <li>손님은 지금부터 <b>나중에 결제</b>로 주문해요</li> : <li>아직 손님 결제에 쓰지 않는 시험용 연결이라 손님 주문은 그대로예요</li>}<li>저장한 키는 지워져요. 다시 쓰려면 키를 새로 넣어요</li><li>지난 결제와 취소 기록은 남아요</li></ul>
     </AmDialog>
   </section>;
 }
