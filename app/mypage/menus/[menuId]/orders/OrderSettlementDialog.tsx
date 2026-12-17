@@ -9,7 +9,7 @@ import { amButtonClass, AmButton, AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { useNativeCardTerminal } from "@/components/mypage/useNativeCardTerminal";
 import { CardInstallmentSelect, canChooseCardInstallment } from "@/components/mypage/CardInstallmentSelect";
-import { payWithNativeCardTerminal, rememberCardApproval, type NativeCardApproval } from "@/lib/native-app";
+import { payWithNativeCardTerminal, rememberCardApproval, type NativeCardApproval, withRoParticle } from "@/lib/native-app";
 import { PaymentMethodChoice, type PointOrderMutation } from "./OrderPointOperationDialog";
 
 export function SettlementButtons({ intent, disabled, open, reason }: {
@@ -120,7 +120,7 @@ export default function OrderSettlementDialog({ intent, menuSiteId, mutateAction
         {paying && <PaymentMethodChoice onMethodChange={setMethod} locked={Boolean(card.approval) || card.pending} />}
         {paying && <CardInstallmentSelect id={`${formId}-installment`} value={installment} onChange={setInstallment}
           show={viaTerminal && canChooseCardInstallment(terminal, intent.total)} disabled={busy} />}
-        {viaTerminal && terminal && !card.error && <AmNotice tone="info">카드는 {terminal.name}으로 결제해요{terminal.testMode ? " (시험 서버)" : ""}. 승인되면 결제 완료로 기록해요.</AmNotice>}
+        {viaTerminal && terminal && !card.error && <AmNotice tone="info">카드는 {withRoParticle(terminal.name)} 결제해요{terminal.testMode ? " (시험 서버)" : ""}. 승인되면 결제 완료로 기록해요.</AmNotice>}
         {card.error && <AmNotice tone="error" role="alert">{card.error}</AmNotice>}
         {card.approval && <AmNotice tone={error ? "warning" : "success"} role="status">
           카드 승인 완료 · {card.approval.cardName ? `${card.approval.cardName} · ` : ""}승인번호 {card.approval.approvalNo}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import ReceiptPrintSheet, { type ReceiptPrintEntry } from "@/components/mypage/ReceiptPrintSheet";
 import { useNativePrinter, useReceiptPrint } from "@/components/mypage/useReceiptPrint";
 import { openNativePrinterSettings } from "@/lib/native-app";
+import WindowsConnectorBridge from "@/components/mypage/WindowsConnectorBridge";
 
 const order: ReceiptPrintEntry["order"] = {
   orderNumber: 1024,
@@ -25,6 +26,7 @@ export default function NativePrintFixture() {
   const native = useNativePrinter();
   useReceiptPrint(entries, () => setEntries([]));
   return <main style={{ padding: 24, display: "grid", gap: 12, maxWidth: 480 }}>
+    <WindowsConnectorBridge />
     <h1>앱 인쇄 시험</h1>
     <p data-native-state>{native.inApp ? `앱 안 · 프린터: ${native.printer ? `${native.printer.name} (${native.printer.connection})` : "없음"}` : "앱 밖 (브라우저)"}</p>
     <button type="button" data-print-kitchen onClick={() => setEntries([{ key: "k", order, menuSiteName: "시험 가게", variant: "kitchen" }])}>주방 주문서 인쇄</button>

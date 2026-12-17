@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cardApprovalDateForCancel, isValidCardInstallment, nativeCardCancelProblem, parseNativeCardTerminalInfo, parseNativePrinterInfo, readNativeCardAnswer } from "@/lib/native-app";
+import { cardApprovalDateForCancel, isValidCardInstallment, nativeCardCancelProblem, parseNativeCardTerminalInfo, parseNativePrinterInfo, readNativeCardAnswer, withRoParticle } from "@/lib/native-app";
 import { buildReceiptDocument } from "@/lib/receipt-document";
 
 test("parseNativePrinterInfo accepts only a configured printer with a known connection", () => {
@@ -75,4 +75,12 @@ test("할부 is 일시불, or 2–12 months from 50,000원", () => {
   assert.equal(isValidCardInstallment(3, 49999), false);
   assert.equal(isValidCardInstallment(1, 60000), false);
   assert.equal(isValidCardInstallment(13, 60000), false);
+});
+
+test("the particle after a terminal name follows its last syllable", () => {
+  assert.equal(withRoParticle("시험용 가짜 단말기"), "시험용 가짜 단말기로");
+  assert.equal(withRoParticle("KIS 결제 앱"), "KIS 결제 앱으로");
+  assert.equal(withRoParticle("KIS정보통신"), "KIS정보통신으로");
+  assert.equal(withRoParticle("카드 결제 앱 서울"), "카드 결제 앱 서울로");
+  assert.equal(withRoParticle("KIS"), "KIS(으)로");
 });

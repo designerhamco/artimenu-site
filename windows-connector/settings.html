@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아티메뉴 연결 프로그램</title>
+<style>
+  :root { --line: #e2e2e2; --ink: #000; --ink2: #333; --muted: #777; --face: #f6f6f6; --accent: #ff4600; --ok: #0a8a4a; --err: #e00000; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--face); color: var(--ink); font: 15px/1.5 "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; -webkit-font-smoothing: antialiased; }
+  header { background: #fff; border-bottom: 1px solid var(--line); padding: 0 32px; height: 64px; display: flex; align-items: center; gap: 12px; }
+  .mark { width: 32px; height: 32px; background: #000; color: #fff; display: grid; place-items: center; font: 20px/1 Georgia, serif; position: relative; border-radius: 4px; }
+  .mark::after { content: ""; position: absolute; right: 5px; bottom: 7px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+  header b { font-size: 17px; }
+  header small { color: var(--muted); margin-left: auto; font-size: 13px; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 20px 48px; display: grid; gap: 16px; }
+  .lead { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 16px 20px; color: var(--ink2); font-size: 14px; }
+  .lead strong { color: var(--ink); }
+  section { background: #fff; border-radius: 4px; padding: 20px 24px; display: grid; gap: 14px; }
+  h2 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 10px; }
+  .state { font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; color: var(--ink2); }
+  .state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #999; }
+  .state[data-tone="ok"]::before { background: var(--ok); }
+  .state[data-tone="warn"]::before { background: var(--accent); }
+  label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+  label small, .hint { font-weight: 400; color: var(--muted); font-size: 13px; }
+  select, input[type=text], input[type=number] { height: 44px; border: 1px solid var(--line); border-radius: 4px; padding: 0 12px; font: inherit; font-size: 16px; background: #fff; color: var(--ink); width: 100%; }
+  select:focus, input:focus, button:focus-visible { outline: 2px solid #000; outline-offset: 1px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: 1fr 140px; gap: 8px; }
+  button { height: 40px; padding: 0 16px; border-radius: 4px; border: 1px solid #000; background: #fff; color: #000; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  button.primary { background: #000; color: #fff; }
+  button.danger { border-color: var(--line); color: var(--err); }
+  button:disabled { background: #f6f6f6; border-color: #e6e6e6; color: #a3a3a3; cursor: default; }
+  .msg { font-size: 13px; min-height: 20px; margin: 0; }
+  .msg[data-tone="ok"] { color: var(--ok); }
+  .msg[data-tone="error"] { color: var(--err); }
+  .switch { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-weight: 600; font-size: 14px; }
+  .switch input { width: 44px; height: 24px; appearance: none; background: #e2e2e2; border-radius: 999px; position: relative; cursor: pointer; flex: none; margin: 0; }
+  .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .switch input:checked { background: #000; }
+  .switch input:checked::after { left: 23px; }
+  .pending { border: 2px solid var(--accent); border-radius: 4px; padding: 16px; display: grid; gap: 10px; }
+  .pending strong { font-size: 26px; }
+  .hidden { display: none !important; }
+  footer { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; }
+  @media (max-width: 560px) { header { padding: 0 16px; } section { padding: 16px; } .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><span class="mark" aria-hidden="true">A</span><b>아티메뉴 연결 프로그램</b><small id="version"></small></header>
+<main>
+  <p class="lead">이 프로그램이 켜져 있으면 아티메뉴 <strong>매장 운영</strong>에서 인쇄 창 없이 영수증 프린터로 바로 인쇄해요.
+    매장 운영 › 설정 › 인쇄에서 <strong>‘윈도우 연결 프로그램’</strong>을 켜 주세요. 이 창은 닫아도 프로그램은 계속 켜져 있어요.</p>
+
+  <section aria-labelledby="printer-title">
+    <h2 id="printer-title">영수증 프린터 <span class="state" id="printer-state"></span></h2>
+    <label>연결 방식
+      <select id="printer-kind">
+        <option value="">사용 안 함</option>
+        <option value="windows">윈도우에 설치한 프린터 (USB)</option>
+        <option value="network">네트워크 프린터 (LAN · IP 주소)</option>
+        <option value="file" class="dev-only">파일로 저장 (개발용)</option>
+      </select>
+    </label>
+    <label id="windows-field">프린터
+      <select id="printer-name"></select>
+      <small>목록에 없으면 프린터 회사의 윈도우 드라이버를 먼저 설치해 주세요.</small>
+    </label>
+    <div id="network-field" class="grid2">
+      <label>IP 주소<input type="text" id="printer-host" placeholder="192.168.0.100" inputmode="decimal" autocomplete="off"></label>
+      <label>포트<input type="number" id="printer-port" placeholder="9100" min="1" max="65535"></label>
+    </div>
+    <div class="row">
+      <button type="button" class="primary" id="printer-save">저장</button>
+      <button type="button" id="printer-test">시험 인쇄</button>
+    </div>
+    <p class="msg" id="printer-msg" role="status"></p>
+    <p class="hint">시험 인쇄는 영문만 나와요. 한글 영수증은 매장 운영 › 설정 › 인쇄의 시험 인쇄로 확인해 주세요.</p>
+  </section>
+
+  <section aria-labelledby="card-title">
+    <h2 id="card-title">카드 단말기 <span class="state" id="card-state"></span></h2>
+    <label>결제사
+      <select id="card-provider"></select>
+      <small>결제사(VAN)와 계약한 뒤 그 결제사의 윈도우 프로그램과 연결해요. 준비 중인 결제사는 고를 수 없어요.</small>
+    </label>
+    <label id="cat-field">단말기 번호 (CAT ID, 선택)<input type="text" id="card-cat" autocomplete="off" maxlength="20"></label>
+    <div class="row">
+      <button type="button" class="primary" id="card-save">저장</button>
+    </div>
+    <p class="msg" id="card-msg" role="status"></p>
+    <div class="pending hidden" id="pending" role="alert">
+      <span id="pending-kind">결제 요청</span>
+      <strong id="pending-amount"></strong>
+      <span class="hint" id="pending-detail"></span>
+      <div class="row"><button type="button" class="primary" id="pending-ok">승인</button><button type="button" id="pending-no">거절</button></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="run-title">
+    <h2 id="run-title">실행</h2>
+    <div class="switch"><span>윈도우를 켤 때 자동으로 실행</span><input type="checkbox" role="switch" id="autostart" aria-label="윈도우를 켤 때 자동으로 실행"></div>
+    <p class="msg" id="run-msg" role="status"></p>
+  </section>
+
+  <footer><span>이 PC(127.0.0.1)에서만 접속을 받고, 아티메뉴 사이트의 요청에만 답해요.</span><button type="button" class="danger" id="quit">프로그램 끄기</button></footer>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const won = n => n.toLocaleString("ko-KR") + "원";
+  let state = null;
+  let editing = false;
+
+  async function post(path, body) {
+    const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-ArtiMenu-Connector": "1" }, body: JSON.stringify(body || {}) });
+    return response.json();
+  }
+  function say(el, text, tone) { el.textContent = text || ""; el.dataset.tone = tone || ""; }
+
+  function showPrinterFields() {
+    const kind = $("printer-kind").value;
+    $("windows-field").classList.toggle("hidden", kind !== "windows");
+    $("network-field").classList.toggle("hidden", kind !== "network");
+    $("printer-test").disabled = !state || !state.printer.kind;
+  }
+
+  function render() {
+    $("version").textContent = "버전 " + state.version;
+    document.querySelectorAll(".dev-only").forEach(el => { if (!state.dev) el.remove(); });
+    const printer = state.printer;
+    const printerReady = printer.kind && (printer.kind !== "windows" || printer.name) && (printer.kind !== "network" || printer.host);
+    $("printer-state").textContent = printerReady ? "연결됨" : "고르지 않음";
+    $("printer-state").dataset.tone = printerReady ? "ok" : "warn";
+    if (!editing) {
+      const names = state.printers || [];
+      const select = $("printer-name");
+      select.innerHTML = "";
+      const empty = new Option(names.length ? "프린터를 골라 주세요" : "설치된 프린터가 없어요", "");
+      select.add(empty);
+      for (const name of names) select.add(new Option(name, name));
+      if (printer.name && !names.includes(printer.name)) select.add(new Option(printer.name + " (찾을 수 없음)", printer.name));
+      select.value = printer.name || "";
+      $("printer-kind").value = printer.kind || "";
+      $("printer-host").value = printer.host || "";
+      $("printer-port").value = printer.port || "";
+      const providers = $("card-provider");
+      providers.innerHTML = "";
+      providers.add(new Option("사용 안 함", ""));
+      for (const provider of state.cardProviders) {
+        const option = new Option(provider.name + (provider.ready ? "" : " · 준비 중"), provider.id);
+        option.disabled = !provider.ready;
+        providers.add(option);
+      }
+      providers.value = state.card.provider || "";
+      $("card-cat").value = state.card.catId || "";
+    }
+    const cardReady = Boolean(state.card.provider);
+    $("card-state").textContent = cardReady ? "연결됨" : "사용 안 함";
+    $("card-state").dataset.tone = cardReady ? "ok" : "";
+    $("cat-field").classList.toggle("hidden", !$("card-provider").value);
+    $("autostart").checked = state.autostart;
+    const pending = state.pendingCard;
+    $("pending").classList.toggle("hidden", !pending);
+    if (pending) {
+      $("pending-kind").textContent = pending.cancel ? "카드 취소 요청 (시험용 단말기)" : "카드 결제 요청 (시험용 단말기)";
+      $("pending-amount").textContent = won(pending.amount);
+      $("pending-detail").textContent = pending.cancel ? "승인번호 " + pending.approvalNo : (pending.installment ? pending.installment + "개월 할부" : "일시불");
+      $("pending").dataset.id = pending.id;
+    }
+    showPrinterFields();
+  }
+
+  async function refresh() {
+    try {
+      state = await (await fetch("/api/state", { cache: "no-store" })).json();
+      render();
+    } catch {
+      say($("run-msg"), "프로그램이 꺼졌어요. 다시 켜려면 ‘아티메뉴 연결 프로그램’을 실행해 주세요.", "error");
+    }
+  }
+
+  ["printer-kind", "printer-name", "printer-host", "printer-port", "card-provider", "card-cat"].forEach(id => {
+    $(id).addEventListener("input", () => { editing = true; showPrinterFields(); $("cat-field").classList.toggle("hidden", !$("card-provider").value); });
+  });
+  $("printer-save").addEventListener("click", async () => {
+    const kind = $("printer-kind").value;
+    const result = await post("/api/printer", { kind, name: $("printer-name").value, host: $("printer-host").value, port: Number($("printer-port").value) || 0 });
+    say($("printer-msg"), result.ok ? "저장했어요." : result.message, result.ok ? "ok" : "error");
+    if (result.ok) { editing = false; await refresh(); }
+  });
+  $("printer-test").addEventListener("click", async () => {
+    $("printer-test").disabled = true;
+    say($("printer-msg"), "인쇄하는 중이에요…");
+    const result = await post("/api/printer/test");
+    say($("printer-msg"), result.ok ? "프린터로 보냈어요. 종이가 나왔는지 확인해 주세요." : result.message, result.ok ? "ok" : "error");
+    $("printer-test").disabled = false;
+  });
+  $("card-save").addEventListener("click", async () => {
+    const result = await post("/api/card", { provider: $("card-provider").value, catId: $("card-cat").value });
+    say($("card-msg"), result.ok ? "저장했어요." : result.message, result.ok ? "ok" : "error");
+    if (result.ok) { editing = false; await refresh(); }
+  });
+  $("pending-ok").addEventListener("click", () => post("/api/card/answer", { id: $("pending").dataset.id, approve: true }).then(refresh));
+  $("pending-no").addEventListener("click", () => post("/api/card/answer", { id: $("pending").dataset.id, approve: false }).then(refresh));
+  $("autostart").addEventListener("change", async event => {
+    const result = await post("/api/autostart", { on: event.target.checked });
+    say($("run-msg"), result.ok ? (event.target.checked ? "윈도우를 켤 때 자동으로 실행해요." : "자동 실행을 껐어요.") : result.message, result.ok ? "ok" : "error");
+    await refresh();
+  });
+  $("quit").addEventListener("click", async () => {
+    if (!confirm("연결 프로그램을 끌까요? 끄면 매장 운영은 인쇄 창으로 인쇄해요.")) return;
+    await post("/api/quit");
+    say($("run-msg"), "프로그램을 껐어요. 이 창을 닫아도 돼요.", "ok");
+  });
+
+  refresh();
+  setInterval(() => { if (!document.hidden) refresh(); }, 1500);
+})();
+</script>
+</body>
+</html>

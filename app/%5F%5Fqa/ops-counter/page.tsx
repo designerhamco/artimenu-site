@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import WindowsConnectorBridge from "@/components/mypage/WindowsConnectorBridge";
 import { AmOpsBrandMark, AmOpsShell, type AmOpsNavItem } from "@/components/renewal/AmOpsShell";
 import OperationFeatureNavigation from "@/components/mypage/OperationFeatureNavigation";
 import OperationFeatureToggle from "@/components/mypage/OperationFeatureToggle";
@@ -116,6 +117,7 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
       <AmOpsFullscreen labelled={false} />
     </>}
     account={<AmOpsAccount userId="00000000-0000-4000-8000-0000000000aa" email="owner@example.com" name="김사장" avatarUrl={null} owner />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}>
+    <WindowsConnectorBridge />
     <OrderDashboard menuSiteId={SITE} menuSiteName="메종 마레 성수" orders={orders} floorPlan={floorPlan} autoRefresh={false}
       view={history
         ? { kind: "history", filters: {} as never, totalCount: orders.length, olderCursor: null, newerCursor: null, tables: [], rooms: [{ id: "hall", name: "1층 홀" }, { id: "terrace", name: "테라스" }], handlers: [] }
