@@ -187,8 +187,8 @@ export default function PickupQueueDashboard({
       </div>
       <AmDialog open={historyOpen} onOpenChange={setHistoryOpen} title="오늘 처리 이력" subtitle={`${koreanDay(businessDate)} · ${processed.length}건`} size="lg" surface="ops">
         {processed.length > 0 ? (
-          <div className="am-ops-tablewrap">
-            <table className="am-ops-table" data-density="dense">
+          <div className="am-pp-tablewrap">
+            <table className="am-pp-table">
               <thead>
                 <tr>
                   <th scope="col">번호</th>
@@ -202,7 +202,7 @@ export default function PickupQueueDashboard({
                 {processed.map((entry) => (
                   <tr key={entry.id} data-row="done">
                     <td data-nowrap><b className="tabular-nums">{entry.queueNumber}</b></td>
-                    <td data-nowrap><span className="am-pk-dl" style={{ "--d": STATUS_DOTS[entry.status] } as CSSProperties}>{STATUS_LABELS[entry.status]}{entry.autoCompleted ? " · 자동" : ""}</span></td>
+                    <td data-nowrap><span className="am-pp-dot" style={{ "--d": STATUS_DOTS[entry.status] } as CSSProperties}>{STATUS_LABELS[entry.status]}{entry.autoCompleted ? " · 자동" : ""}</span></td>
                     <td data-nowrap className="tabular-nums">{formatTime(entry.createdAt)}</td>
                     <td data-nowrap className="tabular-nums">{formatTime(entry.completedAt ?? entry.cancelledAt)}</td>
                     <td data-nowrap>{entry.status === "completed" ? <RecallButton menuSiteId={menuSiteId} entryId={entry.id} /> : null}</td>

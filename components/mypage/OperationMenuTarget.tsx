@@ -42,9 +42,9 @@ export default function OperationMenuTarget({ label, items, navigation = false, 
     ) : <button type="button" className="am-btn am-btn-sm" disabled={!items.length} onClick={() => setOpen(true)}>{children ?? label}</button>}
     <AmDialog open={open} onOpenChange={close} size="sm" surface="ops" title={label} subtitle="메뉴판을 골라 주세요" busy={pending}
       footer={<button type="button" className={amButtonClass()} disabled={pending} onClick={() => close(false)}>취소</button>}>
-      <ul className="am-ops-picklist" aria-busy={pending}>
+      <ul className="am-pp-picklist" aria-busy={pending}>
         {items.map(item => <li key={item.id}>
-          <button type="button" className="am-ops-pick" disabled={pending} onClick={() => go(item)}>
+          <button type="button" className="am-pp-pick" disabled={pending} onClick={() => go(item)}>
             <AmOpsBrandMark name={item.label} colorKey={item.id}/>
             <b>{item.label}</b>
             {pending && going === item.id ? <LoadingSpinner/> : <ChevronRight aria-hidden="true"/>}

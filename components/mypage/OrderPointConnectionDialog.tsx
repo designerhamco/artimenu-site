@@ -12,7 +12,7 @@ import OrderPointDeviceConnection from "./OrderPointDeviceConnection";
 /** 공용 태블릿 연결 안내 (2026-12-14, user: 연결 팝업에 동영상 안내 → "만들어줘"): the drawn connection scene over the three steps. */
 function TabletConnectGuide({ kiosk }: { kiosk: boolean }) {
   const device = kiosk ? "키오스크" : "태블릿";
-  return <section className="am-ops-tguide" aria-label={`${device} 연결하는 방법`}>
+  return <section className="am-pp-tguide" aria-label={`${device} 연결하는 방법`}>
     <AmTabletConnectScene />
     <ol>
       <li>매장에 둘 {device}에서 아티메뉴에 로그인해요</li>
