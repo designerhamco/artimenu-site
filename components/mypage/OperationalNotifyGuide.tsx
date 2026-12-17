@@ -43,14 +43,14 @@ export default function OperationalNotifyGuide({ open, onOpenChange }: { open: b
       <button type="button" className={amButtonClass({ variant: "outline" })} onClick={() => onOpenChange(false)}>닫기</button>
       <button type="button" className={amButtonClass({ variant: "primary" })} onClick={() => window.location.reload()}><RefreshCw aria-hidden="true" />새로고침</button>
     </>}>
-    <div className="am-ops-notify-guide">
+    <div className="am-pp-steps">
       <div className="am-segment" role="group" aria-label="브라우저">
         {BROWSERS.map(([key, label]) => <button key={key} type="button" aria-pressed={current === key} onClick={() => setBrowser(key)}>{label}</button>)}
       </div>
       <ol>
         {steps.map(([title, note], index) => <li key={title}><span aria-hidden="true">{index + 1}</span><div><b>{title}</b>
-          {addressBar && index === 0 ? <div className="am-ops-nt-pic" aria-hidden="true"><span><i><Lock /></i>{host}</span></div> : null}
-          {addressBar && index === 1 ? <div className="am-ops-nt-pop" aria-hidden="true"><Bell />알림<span>허용 <ChevronDown /></span></div> : null}
+          {addressBar && index === 0 ? <div className="am-pp-ntpic" aria-hidden="true"><span><i><Lock /></i>{host}</span></div> : null}
+          {addressBar && index === 1 ? <div className="am-pp-ntpop" aria-hidden="true"><Bell />알림<span>허용 <ChevronDown /></span></div> : null}
           {note ? <p>{note}</p> : null}</div></li>)}
       </ol>
     </div>

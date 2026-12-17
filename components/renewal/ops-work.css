@@ -512,13 +512,6 @@
 .am-ops-stagebar[data-all-menus] > .am-select { width: auto; min-width: 160px; margin-left: auto; }
 
 /* 룸 삭제 팝업 (2026-12-10, C look). */
-.am .am-ops-roomdel { display: grid; gap: 14px; }
-.am .am-ops-roomdel > ul { display: grid; gap: 4px; max-height: 180px; margin: 0; padding: 12px 14px; overflow: auto; border-radius: 10px; background: #f7f7f7; list-style: none; font-size: 14px; }
-.am .am-ops-roomdel-opt { display: grid; gap: 8px; }
-.am .am-ops-roomdel-opt > label { font-size: 13px; font-weight: 600; }
-.am .am-ops-roomdel-opt > div { display: flex; gap: 8px; }
-.am .am-ops-roomdel-opt > div > select { flex: 1; min-width: 0; }
-.am .am-ops-roomdel-note { margin: 0; color: #6b6b6b; font-size: 13px; line-height: 1.5; }
 /* Older shared parts shown inside an ops dialog (보관함 목록) take the rounded corners. */
 
 /* ── Order dialogs and alimtalk cell without the old site parts (2026-12-13) ── */
@@ -584,20 +577,6 @@
 
 /* 보관한 테이블·키오스크 popup list and restore form (2026-12-13) */
 .am .am-ops-tables { display: grid; gap: 16px; min-width: 0; }
-.am .am-ops-archived { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.am .am-ops-archived > li { border: 1px solid #dcdcdc; border-radius: 12px; background: #fff; }
-.am .am-ops-archived > li[data-open] { border-color: #000; }
-.am .am-ops-archived-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
-.am .am-ops-archived-head:disabled { cursor: not-allowed; opacity: .5; }
-.am .am-ops-archived-icon { display: inline-grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #f7f7f7; }
-.am .am-ops-archived-icon > svg { width: 18px; height: 18px; }
-.am .am-ops-archived-name { display: grid; flex: 1; gap: 2px; min-width: 0; }
-.am .am-ops-archived-name > b { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
-.am .am-ops-archived-name > small { font-size: 13px; color: #6b6b6b; font-variant-numeric: tabular-nums; }
-.am .am-ops-archived-more { flex: none; font-size: 13px; font-weight: 600; color: #6b6b6b; }
-.am .am-ops-archived-body { display: grid; gap: 14px; padding: 4px 14px 14px; }
-.am .am-ops-archived-body > p { margin: 0; font-size: 13px; line-height: 1.6; color: #6b6b6b; }
-.am .am-ops-archived-del { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid #ececec; }
 .am .am-ops-restore { display: grid; gap: 12px; }
 .am .am-ops-restore-row { display: flex; gap: 8px; }
 .am .am-ops-restore-row > .am-input { flex: 1; min-width: 0; }
@@ -606,35 +585,7 @@
 /* Delete table/kiosk dialog (2026-12-13) */
 
 /* 기기 연결 (2026-12-13): device connection popup and the terminal section of 호출 설정, without the old site parts */
-.am.am-ops-dev-wrap, .am.am-ops-dev { display: grid; gap: 16px; min-width: 0; }
-.am.am-ops-dev-wrap[data-divided] { padding-top: 16px; border-top: 1px solid #ececec; }
-.am .am-ops-dev-block, .am.am-ops-dev > .am-ops-dev-block { display: grid; gap: 12px; min-width: 0; }
-.am-ops-dev-block[data-divided] { padding-top: 16px; border-top: 1px solid #ececec; }
-.am-ops-dev-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.am-ops-dev-head[data-align="center"] { align-items: center; }
-.am-ops-dev-head > div { display: grid; gap: 4px; min-width: 0; }
-.am-ops-dev h4 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.4; }
-.am-ops-dev-name { margin: 0; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
-.am-ops-dev-note { margin: 0; font-size: 13px; line-height: 1.6; color: #6b6b6b; }
-.am-ops-dev-note[data-tone="danger"] { color: #c81e1e; }
-.am-ops-dev-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.am-ops-dev-actions:empty { display: none; }
-.am-ops-dev-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.am-ops-dev-list > li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #f7f7f7; }
-.am-ops-dev-list > li > div { display: grid; gap: 6px; min-width: 0; }
-.am-ops-dev-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #6b6b6b; }
-.am-ops-dev-edit { display: grid; gap: 10px; }
-.am-ops-dev-edit > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
-.am-ops-dev-edit > summary::-webkit-details-marker { display: none; }
 /* Chevron like the other folds (was the browser's ▶). */
-.am-ops-dev-edit > summary::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
-.am-ops-dev-edit[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
-.am-ops-dev-edit[open] > summary { margin-bottom: 10px; }
-.am-ops-dev-edit-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
-@media (max-width: 639px) {
-  .am-ops-dev-edit-row { grid-template-columns: minmax(0, 1fr); }
-  .am-ops-dev-list > li { flex-direction: column; align-items: stretch; }
-}
 
 /* A receipt prints from its own portal: store-operations popups stay off the paper (was print:hidden on the old dialog). */
 
@@ -920,10 +871,6 @@
 .am.am-ops-shell .am-ops-phint { margin: 0; padding: 0 0 10px; font-size: 12px; line-height: 1.5; color: #6b6b6b; }
 
 /* 공용 태블릿 연결 guide at the top of the connection dialog (video slot + steps). */
-.am .am-ops-tguide { display: grid; gap: 12px; margin-bottom: 16px; padding: 12px; border-radius: 12px; background: #f7f7f7; }
-.am .am-ops-tguide .am-gs { border-radius: 8px; }
-.am .am-ops-tguide ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13px; line-height: 1.5; color: #333; list-style: decimal; }
-.am .am-ops-tguide b { font-weight: 700; color: #000; }
 
 /* 테이블 배치 on phones (2026-12-14 검토): cards are as tall as their name and reception line, not 16rem. */
 @media (max-width: 767px) {

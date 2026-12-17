@@ -71,8 +71,8 @@ export function TableQrRow({ menuSiteId, tableId, label, qr }: { menuSiteId: str
         <button type="button" className={amButtonClass()} disabled={pending} onClick={() => setOpen(false)}>돌아가기</button>
         <button type="button" className={amButtonClass({ variant: "primary" })} disabled={pending} aria-busy={pending} onClick={rotate}>{pending ? "바꾸는 중" : "주소 바꾸기"}</button>
       </>}>
-      <p className="am-ops-qrpop-lead">QR이 밖으로 새어 나갔거나 장난 주문이 들어올 때 써요. 새 주소로 QR이 다시 만들어지고, 이미 들어온 주문 · 호출은 그대로 남아요.</p>
-      <p className="am-ops-qrpop-warn"><TriangleAlert aria-hidden="true" /><span>지금 붙여 둔 QR은 바로 못 쓰게 돼요. 주문하던 손님도 더 주문 · 호출할 수 없어요. 바꾼 뒤 새 QR을 받아 다시 붙여 주세요.</span></p>
+      <p className="am-pp-lead">QR이 밖으로 새어 나갔거나 장난 주문이 들어올 때 써요. 새 주소로 QR이 다시 만들어지고, 이미 들어온 주문 · 호출은 그대로 남아요.</p>
+      <p className="am-pp-warn"><TriangleAlert aria-hidden="true" /><span>지금 붙여 둔 QR은 바로 못 쓰게 돼요. 주문하던 손님도 더 주문 · 호출할 수 없어요. 바꾼 뒤 새 QR을 받아 다시 붙여 주세요.</span></p>
       {error ? <AmNotice tone="error" role="alert">{error}</AmNotice> : null}
     </AmDialog>
   </>;

@@ -16,19 +16,19 @@ export default function TableTerminalConnections({ menuSiteId, table, connection
 }) {
   const kiosk = table.kind === "kiosk", pointLabel = kiosk ? "키오스크" : "테이블";
   // Store-operations C (2026-12-13): renewal parts only; the same forms, confirms and intents.
-  return <div className="am am-ops-dev" aria-label={`${table.label} 기기 연결`}>
-    <div className="am-ops-dev-block" aria-busy={pending}>
-      <div className="am-ops-dev-head">
+  return <div className="am am-pp-dev" aria-label={`${table.label} 기기 연결`}>
+    <div className="am-pp-dev-block" aria-busy={pending}>
+      <div className="am-pp-dev-head">
         <div>
           <h4>현재 접속한 기기</h4>
-          <p className="am-ops-dev-name">{formatTerminalDevice(device)}</p>
-          <p className="am-ops-dev-note">{!currentKnown ? "이 기기의 연결 상태를 확인하지 못했어요." : currentTableId === table.id ? `${table.label}에 연결돼 있어요.` : currentTableId ? "이 기기는 다른 테이블이나 키오스크에 연결돼 있어요. 연결하면 기존 연결이 바뀌어요." : `이 기기는 아직 이 ${pointLabel}에 연결돼 있지 않아요.`}</p>
+          <p className="am-pp-dev-name">{formatTerminalDevice(device)}</p>
+          <p className="am-pp-dev-note">{!currentKnown ? "이 기기의 연결 상태를 확인하지 못했어요." : currentTableId === table.id ? `${table.label}에 연결돼 있어요.` : currentTableId ? "이 기기는 다른 테이블이나 키오스크에 연결돼 있어요. 연결하면 기존 연결이 바뀌어요." : `이 기기는 아직 이 ${pointLabel}에 연결돼 있지 않아요.`}</p>
         </div>
         {onRefresh ? <button type="button" className="am-ops-iconbtn" aria-label={refreshing ? "연결 상태 새로고침 중" : "연결 상태 새로고침"} title="연결 상태 새로고침" aria-busy={refreshing} disabled={pending || refreshing} onClick={onRefresh}><RefreshCw aria-hidden="true" /></button> : null}
       </div>
       {deviceEditor}
-      {pending ? <p className="am-ops-dev-note" role="status">기기 연결을 처리하고 있어요. 잠시만 기다려 주세요.</p> : null}
-      <div className="am-ops-dev-actions">
+      {pending ? <p className="am-pp-dev-note" role="status">기기 연결을 처리하고 있어요. 잠시만 기다려 주세요.</p> : null}
+      <div className="am-pp-dev-actions">
         {currentTableId !== table.id || enableRequest ? <form data-unsaved-commit action={action} aria-busy={pending} onSubmit={event => {
           // Toggle activation is confirmed by the shared connection dialog and its Save action.
           if (enableRequest) return;
@@ -44,17 +44,17 @@ export default function TableTerminalConnections({ menuSiteId, table, connection
         </form> : null}
       </div>
     </div>
-    <div className="am-ops-dev-block" data-divided="">
-      <div className="am-ops-dev-head" data-align="center">
+    <div className="am-pp-dev-block" data-divided="">
+      <div className="am-pp-dev-head" data-align="center">
         <h4>연결된 기기{available && connections.length ? ` · ${connections.length}대` : ""}</h4>
         {available ? <AmOpsChip tone={connections.length ? "success" : "neutral"}>{connections.length ? "연결됨" : "연결 안 됨"}</AmOpsChip> : null}
       </div>
-      {!available ? <p className="am-ops-dev-note" data-tone="danger" role="alert">연결 상태를 불러오지 못했어요. 새로고침 버튼을 눌러 주세요.</p>
-        : !connections.length ? <p className="am-ops-dev-note">이 {pointLabel}에 연결된 매장 기기가 없어요.</p>
-          : <ul className="am-ops-dev-list">{connections.map(connection => <li key={connection.id}>
+      {!available ? <p className="am-pp-dev-note" data-tone="danger" role="alert">연결 상태를 불러오지 못했어요. 새로고침 버튼을 눌러 주세요.</p>
+        : !connections.length ? <p className="am-pp-dev-note">이 {pointLabel}에 연결된 매장 기기가 없어요.</p>
+          : <ul className="am-pp-dev-list">{connections.map(connection => <li key={connection.id}>
             <div>
-              <p className="am-ops-dev-name">{connection.device ? formatTerminalDevice(connection.device) : connection.current ? formatTerminalDevice(device) : "기기 정보가 없는 이전 연결이에요."}</p>
-              <div className="am-ops-dev-meta"><AmOpsChip>{connection.current ? "현재 기기" : "다른 기기"}</AmOpsChip><span>연결일 {formatKoreanDateTime(connection.createdAt)}</span></div>
+              <p className="am-pp-dev-name">{connection.device ? formatTerminalDevice(connection.device) : connection.current ? formatTerminalDevice(device) : "기기 정보가 없는 이전 연결이에요."}</p>
+              <div className="am-pp-dev-meta"><AmOpsChip>{connection.current ? "현재 기기" : "다른 기기"}</AmOpsChip><span>연결일 {formatKoreanDateTime(connection.createdAt)}</span></div>
             </div>
             <form data-unsaved-commit action={action} aria-busy={pending} onSubmit={event => {
               if (!window.confirm(`${table.label}의 ${connection.current ? "현재 기기" : connection.device ? formatTerminalDevice(connection.device) : "선택한 기기"} 연결을 해제할까요? 이 기기로는 주문·호출을 받지 않게 되고, 기존 주문과 다른 기기의 연결은 그대로예요.`)) event.preventDefault();

@@ -188,20 +188,20 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
     </section>
 
     <AmDialog open={archivedOpen} onOpenChange={setArchivedOpen} surface="ops" size="lg" title="보관한 테이블·키오스크" subtitle={`${archivedTables.length.toLocaleString("ko-KR")}개 · 복원하면 주문·호출이 꺼진 채로 돌아와요`} busy={mutationPending}>
-      {!archivedTables.length ? <AmOpsEmpty>보관한 테이블·키오스크가 없어요</AmOpsEmpty> : <ul className="am-ops-archived" aria-label="보관된 테이블·키오스크 목록">
+      {!archivedTables.length ? <AmOpsEmpty>보관한 테이블·키오스크가 없어요</AmOpsEmpty> : <ul className="am-pp-archived" aria-label="보관된 테이블·키오스크 목록">
         {archivedTables.map(point => {
           const open = expandedPointId === point.id;
           return <li key={point.id} data-open={open ? "" : undefined}>
-            <button type="button" className="am-ops-archived-head" aria-expanded={open} disabled={mutationPending}
+            <button type="button" className="am-pp-archived-head" aria-expanded={open} disabled={mutationPending}
               onClick={() => { if (!open) setExpanded(point.id, true); else void confirmUnsavedChanges().then(allowed => { if (allowed) setExpanded(point.id, false); }); }}>
-              <span className="am-ops-archived-icon" aria-hidden="true">{point.kind === "kiosk" ? <Monitor /> : <Armchair />}</span>
-              <span className="am-ops-archived-name"><span className="sr-only">{point.kind === "kiosk" ? "키오스크 · " : "테이블 · "}</span><b>{point.label}</b><small>보관일 {formatKoreanShortDateTime(point.archivedAt)}</small></span>
-              <span className="am-ops-archived-more">{open ? "접기" : "복원 · 삭제"}</span>
+              <span className="am-pp-archived-icon" aria-hidden="true">{point.kind === "kiosk" ? <Monitor /> : <Armchair />}</span>
+              <span className="am-pp-archived-name"><span className="sr-only">{point.kind === "kiosk" ? "키오스크 · " : "테이블 · "}</span><b>{point.label}</b><small>보관일 {formatKoreanShortDateTime(point.archivedAt)}</small></span>
+              <span className="am-pp-archived-more">{open ? "접기" : "복원 · 삭제"}</span>
             </button>
-            {open ? <div className="am-ops-archived-body">
+            {open ? <div className="am-pp-archived-body">
               <p>복원하면 운영 목록으로 돌아오며 주문·호출은 모두 꺼진 상태로 시작해요. 필요한 기기의 주문·호출 스위치만 켜 주세요.</p>
               <OrderPointRestoreForm roomId={selectedRoomId} rooms={restoreRooms} point={point} menuSiteId={menuSiteId} operatingPoints={tables} action={mutationAction} pending={mutationPending} disabled={orderEnabled} serverError={mutationState.tableId === point.id ? mutationState.labelError : undefined} />
-              {canDelete ? <div className="am-ops-archived-del"><DeleteOrderPoint menuSiteId={menuSiteId} point={point} disabled={mutationPending} /><DeleteOrderPoint menuSiteId={menuSiteId} point={point} withHistory disabled={mutationPending} /></div> : null}
+              {canDelete ? <div className="am-pp-archived-del"><DeleteOrderPoint menuSiteId={menuSiteId} point={point} disabled={mutationPending} /><DeleteOrderPoint menuSiteId={menuSiteId} point={point} withHistory disabled={mutationPending} /></div> : null}
             </div> : null}
           </li>;
         })}
