@@ -1,5 +1,5 @@
 /**
- * Card approvals saved on orders (2026-12-17, migration 20261217120000_add_order_card_approvals.sql): the approval the
+ * Card approvals saved on orders (2026-12-17, migration 20261217084309_add_order_card_approvals.sql): the approval the
  * ArtiMenu app got from the payment app, so 환불 후 취소 on any device can cancel it through the payment app.
  */
 export type OrderCardApproval = { approvalNo: string; approvalDate: string | null; amount: number | null };
