@@ -23,7 +23,7 @@ export const HERO_CAFE_SCREENS = {
 /** Narrative seconds each scene's timeline is authored in (camera, cues, captured states). */
 export const HERO_CHAPTER_DURATION_MS = [12000, 46000, 36000, 66000] as const;
 /** 2026-12-17: the hero plays by itself in one screen; real time per scene, repeating. */
-export const HERO_CHAPTER_PLAYBACK_MS = [5000, 9000, 7000, 10000] as const;
+export const HERO_CHAPTER_PLAYBACK_MS = [4000, 7000, 7000, 10000] as const;
 export const HERO_PLAYBACK_MS = HERO_CHAPTER_PLAYBACK_MS.reduce((sum, length) => sum + length, 0);
 export function heroPlaybackStartMs(chapter: number) {
   const index = Math.max(0, Math.min(HERO_CAFE_CHAPTERS.length - 1, Number.isFinite(chapter) ? Math.floor(chapter) : 0));

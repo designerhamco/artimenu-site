@@ -24,12 +24,12 @@ test("initial hero renders no nested applications and one capture per venue scre
  assert.match(markup,/data-hero-edge-source="mobile-flat"/);
 });
 
-test("the hero plays four scenes in 31 seconds by itself and repeats",()=>{
+test("the hero plays four scenes in 28 seconds by itself and repeats",()=>{
  assert.equal(HERO_CAFE_CHAPTERS.length,4);
- assert.deepEqual([...HERO_CHAPTER_PLAYBACK_MS],[5000,9000,7000,10000]);
- assert.equal(HERO_PLAYBACK_MS,31000);
- assert.deepEqual([0,1,2,3].map(heroPlaybackStartMs),[0,5000,14000,21000]);
- assert.deepEqual([-1,9,NaN].map(heroPlaybackStartMs),[0,21000,0]);
+ assert.deepEqual([...HERO_CHAPTER_PLAYBACK_MS],[4000,7000,7000,10000]);
+ assert.equal(HERO_PLAYBACK_MS,28000);
+ assert.deepEqual([0,1,2,3].map(heroPlaybackStartMs),[0,4000,11000,18000]);
+ assert.deepEqual([-1,9,NaN].map(heroPlaybackStartMs),[0,18000,0]);
  for(let chapter=0;chapter<4;chapter++){
   const start=heroPlaybackStartMs(chapter);
   assert.deepEqual(heroPlaybackAt(start),{chapter,fraction:0});
@@ -38,7 +38,7 @@ test("the hero plays four scenes in 31 seconds by itself and repeats",()=>{
   if(chapter>0)assert.equal(heroPlaybackAt(start-.001).chapter,chapter-1);
  }
  assert.deepEqual(heroPlaybackAt(HERO_PLAYBACK_MS),{chapter:0,fraction:0},"after the last scene it starts again");
- assert.deepEqual(heroPlaybackAt(HERO_PLAYBACK_MS+5000),{chapter:1,fraction:0});
+ assert.deepEqual(heroPlaybackAt(HERO_PLAYBACK_MS+4000),{chapter:1,fraction:0});
  for(const value of [-1,NaN,Infinity])assert.deepEqual(heroPlaybackAt(value),{chapter:0,fraction:0});
  assert.ok(heroPlaybackAt(HERO_PLAYBACK_MS-1).fraction<1);
 });
@@ -111,7 +111,7 @@ test("sale zoom is stronger on desktop while preserving the approved compact cam
  assert.ok(heroSaleZoom(30,1440)<heroSaleZoom(36,1440));
  const duration=HERO_CHAPTER_DURATION_MS[1]/1000;
  const holdMs=(duration-HERO_COUNTER_TIMELINE.zoom[1])/duration*HERO_CHAPTER_PLAYBACK_MS[1];
- assert.ok(holdMs>=1900,"the enlarged countdown stays on screen for about two seconds");
+ assert.ok(holdMs>=1500,"the enlarged countdown stays on screen for about one and a half seconds");
 });
 
 test("sale annotation begins after zoom and makes exactly three reversible waves",()=>{
@@ -128,10 +128,10 @@ test("sale annotation begins after zoom and makes exactly three reversible waves
  assert.deepEqual([45,43,41,39,37].map(heroSaleHighlightAt),[...forward].reverse());
 });
 
-test("tablet browsing plays for over four seconds before sale enlargement starts",()=>{
+test("tablet browsing plays for over three seconds before sale enlargement starts",()=>{
  const duration=HERO_CHAPTER_DURATION_MS[1]/1000;
  const browseMs=(HERO_COUNTER_TIMELINE.focus[1]-HERO_COUNTER_TIMELINE.browse[0])/duration*HERO_CHAPTER_PLAYBACK_MS[1];
- assert.ok(browseMs>=4000);
+ assert.ok(browseMs>=3000);
  assert.ok(HERO_COUNTER_TIMELINE.zoom[0]>HERO_COUNTER_TIMELINE.focus[1]);
  assert.equal(heroSaleZoom(HERO_COUNTER_TIMELINE.focus[1],390),0);
  const middle=heroTween(HERO_COUNTER_TIMELINE.browse[0]+8,...HERO_COUNTER_TIMELINE.browse);

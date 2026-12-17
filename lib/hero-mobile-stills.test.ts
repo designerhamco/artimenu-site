@@ -6,7 +6,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import sharp from 'sharp';
 import HeroMobileMenu from '../components/marketing/HeroMobileMenu';
 import {HERO_MOBILE_MEDIA,mobileCounterAt,mobileDiningAt,mobilePhoneAt} from './hero-mobile-stills';
-import {HERO_CAFE_SCREENS} from './hero-cafe-motion';
+import {HERO_CAFE_SCREENS,HERO_CHAPTER_DURATION_MS,HERO_CHAPTER_PLAYBACK_MS} from './hero-cafe-motion';
 
 test('stills seek directly and restore every modal/page when scrolling backwards',()=>{
  for(const at of [mobileCounterAt,mobileDiningAt,mobilePhoneAt]){
@@ -16,8 +16,8 @@ test('stills seek directly and restore every modal/page when scrolling backwards
  assert.deepEqual(mobileCounterAt(0).slides,[1,0,0]);
  assert.deepEqual(mobileCounterAt(10).slides,[0,1,0]);
  assert.deepEqual(mobileCounterAt(17).slides,[0,0,1]);
- // Identity slides change during the menu scroll, each fade taking about 0.6s of real time.
- for(const [start,end] of [[7,10],[14,17]]){assert.ok(start>=5&&end<=21);assert.ok((end-start)/46*9000>=550);}
+ // Identity slides change during the menu scroll, each fade taking about half a second of real time.
+ for(const [start,end] of [[7,10],[14,17]]){assert.ok(start>=5&&end<=21);assert.ok((end-start)/HERO_CHAPTER_DURATION_MS[1]*1000*HERO_CHAPTER_PLAYBACK_MS[1]>=450);}
  assert.equal(mobileCounterAt(21).offset,152);
  assert.equal(mobileCounterAt(27).offset,0);
  assert.deepEqual(mobileDiningAt(11).pages,[0,0,1]);
