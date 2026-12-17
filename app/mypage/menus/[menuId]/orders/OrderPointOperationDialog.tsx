@@ -126,7 +126,7 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
             : refund ? cardRefundButtonLabel(cardCancel, "환불하고 취소") : "주문취소"}
         </AmButton>
       </>}>
-      <form id={formId} action={submit} onSubmit={onSubmit} className="am-ops-dlg">
+      <form id={formId} action={submit} onSubmit={onSubmit} className="am-pp-form">
         <input type="hidden" name="source" value="table-detail" />
         <input type="hidden" name="menuSiteId" value={menuSiteId} />
         <input type="hidden" name="orderId" value={operation.orderId} />
@@ -182,7 +182,7 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
 export function PaymentMethodChoice({ onMethodChange, locked = false }: { onMethodChange?: (method: string) => void; locked?: boolean } = {}) {
   return (<>
     {locked && <input type="hidden" name="method" value="manual_card" />}
-    <fieldset className="am-ops-paymethod" disabled={locked}
+    <fieldset className="am-pp-pay" disabled={locked}
       onChange={event => { const target = event.target; if (target instanceof HTMLInputElement && target.name === "method") onMethodChange?.(target.value); }}>
       <legend>결제 수단</legend>
       <div>

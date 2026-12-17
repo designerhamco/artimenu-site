@@ -217,85 +217,7 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am-ops-important-memo-box svg { flex: none; margin-top: 2px; }
 .am-ops-important-inline { color: var(--ds-ink-3); font-weight: var(--ds-fw-regular); }
 /* 주문 받기 (renewal C, OpsSubC4 13): POS-style two columns inside AmDialog size="pos". */
-.am.am-dialog[data-size="pos"] { width: min(calc(100% - 32px), 1120px); height: min(calc(100dvh - 48px), 820px); }
-.am.am-dialog[data-size="pos"] > .am-dialog-body { display: flex; flex: 1; min-height: 0; padding: 0; overflow: hidden; }
-.am-pos { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) 360px; min-height: 0; border-top: 1px solid var(--ds-line, #e2e2e2); }
-.am-pos-menu { position: relative; display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 16px 20px; background: #f7f7f7; }
-.am-pos-top { display: flex; flex-wrap: wrap; gap: 8px; }
-.am-pos-table { display: flex; align-items: center; gap: 8px; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); white-space: nowrap; }
-.am-pos-table .am-select { min-width: 200px; }
-.am-pos-search { position: relative; flex: 1; min-width: 180px; }
-.am-pos-search > svg { position: absolute; top: 50%; left: 12px; width: 16px; height: 16px; color: #6b6b6b; transform: translateY(-50%); pointer-events: none; }
-.am-pos-search .am-input { width: 100%; padding-left: 36px; }
-.am-pos-cats { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-.am-pos-cats > button { flex: none; height: 36px; padding: 0 14px; border: 1px solid #dcdcdc; border-radius: 999px; background: #fff; color: #333; font: inherit; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); cursor: pointer; }
-.am-pos-cats > button[aria-pressed="true"] { border-color: #000; background: #000; color: #fff; }
-.am-pos-grid-wrap { flex: 1; min-height: 0; overflow-y: auto; }
-.am-pos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.am-pos-item { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 92px; padding: 14px; border: 2px solid transparent; border-radius: 12px; background: #fff; color: #000; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgb(0 0 0 / 6%); }
-.am-pos-item:hover:not(:disabled) { border-color: #dcdcdc; }
-.am-pos-item[data-active] { border-color: #000; }
-.am-pos-item > b { font-size: var(--ds-fs-15); line-height: 1.35; word-break: keep-all; }
-.am-pos-item > span { color: #333; font-size: var(--ds-fs-14); }
-.am-pos-item > i { position: absolute; top: 8px; right: 8px; display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: #000; color: #fff; font-size: 12px; font-style: normal; font-weight: var(--ds-fw-heavy); }
-.am-pos-item:disabled { cursor: not-allowed; }
-.am-pos-item[data-soldout] { opacity: .45; box-shadow: none; }
-.am-pos-item[data-soldout] > span { color: var(--ds-tint-danger-ink, #c81e1e); font-weight: var(--ds-fw-bold); }
-.am-pos-sheet { position: absolute; right: 12px; bottom: 12px; left: 12px; display: flex; flex-direction: column; max-height: 72%; border-radius: 14px; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
-.am-pos-sheet-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 16px 20px 8px; }
-.am-pos-sheet-head > b { font-size: var(--ds-fs-17); }
-.am-pos-sheet-head > .am-ops-muted { margin-left: auto; font-size: var(--ds-fs-13); }
-.am-pos-sheet-body { display: grid; gap: 14px; padding: 4px 20px 12px; overflow-y: auto; }
-.am-pos-group { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.am-pos-group > legend { margin-bottom: 8px; padding: 0; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); }
-.am-pos-group > legend > span { margin-left: 6px; color: #6b6b6b; font-size: var(--ds-fs-13); font-weight: 400; }
-.am-pos-group > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.am-pos-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); cursor: pointer; }
-.am-pos-chip:focus-within { outline: 2px solid #000; outline-offset: 2px; }
-.am-pos-chip[data-checked] { border-color: #000; background: #000; color: #fff; }
-.am-pos-chip[data-disabled] { opacity: .45; cursor: not-allowed; }
-.am-pos-chip > small { font-size: 12px; font-weight: 400; opacity: .8; }
-.am-pos-clear { border: 0; background: none; color: #6b6b6b; font: inherit; font-size: var(--ds-fs-13); text-decoration: underline; cursor: pointer; }
-.am-pos-field { display: grid; gap: 6px; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); }
-.am-pos-field small { font-size: var(--ds-fs-13); font-weight: 400; }
 /* 주문 요청사항 (2026-12-07): two lines, grows by hand up to about five. */
-.am .am-pos-request { height: auto; min-height: 64px; max-height: 140px; padding: 10px 12px; font-weight: 400; line-height: 1.5; resize: vertical; }
-.am-pos-sheet-foot { display: flex; align-items: center; gap: 8px; padding: 12px 20px 16px; border-top: 1px solid #efefef; }
-.am-pos-sheet-foot > .am-pos-stepper { margin-right: auto; }
-.am-pos-stepper { display: inline-flex; align-items: center; gap: 4px; }
-.am-pos-stepper > button { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1px solid #dcdcdc; border-radius: 999px; background: #fff; color: #000; cursor: pointer; }
-.am-pos-stepper > button:disabled { opacity: .4; cursor: not-allowed; }
-.am-pos-stepper > button > svg { width: 16px; height: 16px; }
-.am-pos-stepper > output { min-width: 24px; font-size: var(--ds-fs-15); font-weight: var(--ds-fw-heavy); text-align: center; font-variant-numeric: tabular-nums; }
-.am-pos-cart { display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 16px 20px 20px; border-left: 1px solid var(--ds-line, #e2e2e2); background: #fff; overflow-y: auto; }
-.am-pos-cart-head { display: flex; align-items: baseline; justify-content: space-between; font-size: var(--ds-fs-15); }
-.am-pos-lines { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-.am-pos-lines > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid #efefef; }
-.am-pos-lines > li > div { display: grid; grid-row: 1 / span 2; gap: 2px; min-width: 0; }
-.am-pos-lines > li > div > b { font-size: var(--ds-fs-15); }
-.am-pos-lines > li > div > span { color: #6b6b6b; font-size: var(--ds-fs-13); }
-.am-pos-lines > li > .am-pos-stepper { grid-column: 2; grid-row: 1; }
-.am-pos-lines > li > strong { grid-column: 2; grid-row: 2; justify-self: end; font-size: var(--ds-fs-14); font-variant-numeric: tabular-nums; }
-.am-pos-lines > li.am-pos-empty { display: block; padding: 24px 0; border: 0; text-align: center; }
-.am-pos-note { margin: 0; font-size: var(--ds-fs-13); }
-.am-pos-pay { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
-.am-pos-pay > button { min-height: 40px; padding: 0 8px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; color: #333; font: inherit; font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); cursor: pointer; }
-.am-pos-pay > button[aria-checked="true"] { border-color: #000; background: #000; color: #fff; }
-.am-pos-error { margin: 0; color: var(--ds-tint-danger-ink, #c81e1e); font-size: var(--ds-fs-13); }
-.am-pos-total { display: flex; align-items: baseline; justify-content: space-between; margin-top: auto; padding-top: 12px; border-top: 1px solid #000; }
-.am-pos-total > span { font-size: var(--ds-fs-15); font-weight: var(--ds-fw-bold); }
-.am-pos-total > strong { font-size: var(--ds-fs-26); font-variant-numeric: tabular-nums; }
-.am-pos-cart > [data-pos-submit] { width: 100%; min-height: 56px; font-size: var(--ds-fs-17); }
-@media (max-width: 1023px) {
-  .am.am-dialog[data-size="pos"] { height: auto; max-height: 92dvh; }
-  .am.am-dialog[data-size="pos"] > .am-dialog-body { overflow-y: auto; }
-  .am-pos { grid-template-columns: 1fr; }
-  .am-pos-menu { min-height: 420px; }
-  .am-pos-cart { border-left: 0; border-top: 1px solid var(--ds-line, #e2e2e2); overflow: visible; }
-  .am-pos-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
-  .am-pos-sheet-head > .am-ops-muted { display: none; }
-}
-@media (max-width: 639px) { .am.am-dialog[data-size="pos"] { width: 100%; } }
 [data-pos-open] { flex: none; white-space: nowrap; }
 /* 알림 · 소리 (renewal C 15): sound blocked band, ask-first card, 켜는 방법 steps. */
 .am-ops-soundband { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 7px 8px 7px 16px; border-radius: 12px; background: #000; color: #fff; }
@@ -331,9 +253,6 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am-ops-nt-pop > span { display: flex; align-items: center; gap: 6px; height: 30px; margin-left: auto; padding: 0 10px; border: 2px solid #ff4600; border-radius: 8px; font-weight: 700; }
 .am-ops-nt-pop > span > svg { width: 14px; height: 14px; }
 /* 주방에서 조리 전 취소 (renewal C): reason choices in the cancel dialog. */
-.am .am-ops-kcancel { display: grid; gap: var(--ds-sp-2); margin: 0 0 var(--ds-sp-3); padding: 0; border: 0; }
-.am .am-ops-kcancel-row { display: flex; align-items: center; gap: var(--ds-sp-2); min-height: 40px; font-size: var(--ds-fs-14, 14px); cursor: pointer; }
-.am .am-ops-kcancel-row input { width: 18px; height: 18px; accent-color: var(--ds-ink); }
 
 /* 주방 주문표 (OpsSubC 04): ⋯ in the head, next step as one outline button on the right of the foot (black once all done). */
 .am-ops-kcard-foot { justify-content: space-between; border-top: 1px solid #e6e6e6; padding: 10px var(--ds-sp-4) 12px; }
@@ -372,11 +291,11 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 /* Buttons and fields follow the canvas's named parts (2026-12-14, user: "버튼 스타일이 왜 이렇게 제각각"): .btn 40px · 10px ·
    14px 600, .btn.s 32px · 8px · 13px 600, .inp 44px · 10px · 15px. The earlier 16px regular came from canvas buttons that
    had no named size and was wrongly applied to every button. Disabled buttons share one look (gray face, gray words). */
-:is(.am.am-ops-shell, .am.am-dialog[data-surface="ops"]) .am-btn { height: 40px; min-height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; }
-:is(.am.am-ops-shell, .am.am-dialog[data-surface="ops"]) .am-btn.am-btn-sm { height: 32px; min-height: 32px; padding: 0 10px; border-radius: 8px; font-size: 13px; }
-:is(.am.am-ops-shell, .am.am-dialog[data-surface="ops"]) .am-btn:is(:disabled, [aria-disabled="true"]) { border-color: #e6e6e6; background: #f7f7f7; color: #a3a3a3; opacity: 1; }
-:is(.am.am-ops-shell, .am.am-dialog[data-surface="ops"]) :is(.am-input, .am-select) { height: 44px; min-height: 44px; border-radius: 10px; font-size: 15px; }
-:is(.am.am-ops-shell, .am.am-dialog[data-surface="ops"]) .am-select:disabled { background-color: #f7f7f7; }
+.am.am-ops-shell .am-btn { height: 40px; min-height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+.am.am-ops-shell .am-btn.am-btn-sm { height: 32px; min-height: 32px; padding: 0 10px; border-radius: 8px; font-size: 13px; }
+.am.am-ops-shell .am-btn:is(:disabled, [aria-disabled="true"]) { border-color: #e6e6e6; background: #f7f7f7; color: #a3a3a3; opacity: 1; }
+.am.am-ops-shell :is(.am-input, .am-select) { height: 44px; min-height: 44px; border-radius: 10px; font-size: 15px; }
+.am.am-ops-shell .am-select:disabled { background-color: #f7f7f7; }
 /* One text link (canvas .lnk): 14px 600, black, underlined; a disabled one turns gray but keeps its underline. */
 .am.am-ops-shell .am-text-link, .am.am-ops-shell .am-text-link[data-tone="muted"] { color: #000; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .am.am-ops-shell .am-text-link:disabled { color: #a3a3a3; cursor: default; }
@@ -493,13 +412,6 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am-ops-kmenu [data-slot="dropdown-menu-item"][data-variant="destructive"] { color: #c81e1e; }
 .am-ops-kmenu [data-slot="dropdown-menu-item"] svg { width: 18px; height: 18px; flex: none; }
 .am-ops-kmenu-hint { margin: 0; padding: 4px 12px 8px; font-size: 12px; line-height: 1.5; color: #6b6b6b; }
-.am .am-ops-kcancel { display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px; padding: 0; border: 0; }
-.am .am-ops-kcancel-row { display: flex; align-items: center; gap: 10px; min-height: 0; padding: 12px 14px; border: 1px solid #dcdcdc; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
-.am .am-ops-kcancel-row[data-on] { padding: 11px 13px; border: 2px solid #000; }
-.am .am-ops-kcancel-row input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #000; }
-.am .am-ops-kcancel-note { display: grid; gap: 2px; margin: 0; padding: 12px 14px; border-radius: 10px; background: #f7f7f7; font-size: 14px; line-height: 1.6; }
-.am .am-ops-kcancel-note > b { font-weight: 400; color: #000; }
-.am .am-ops-kcancel-note > span { font-size: 13px; color: #6b6b6b; }
 
 /* 알림톡 충전금 띠 (OpsSubC3 12 · 12-3, measured 2026-12-10). */
 .am .am-ops-atk-balance { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; background: #fff1eb; color: #c23600; font-size: 14px; font-weight: 600; }
@@ -511,43 +423,6 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 
 /* 주문 받기 (OpsSubC4 13, measured 2026-12-10): the table select sits in the title row, bordered menu buttons,
    cart lines with the price above the − n +, and a gray foot holding 결제 방식 · 합계 · the order button. */
-.am.am-dialog[data-size="pos"] > .am-dialog-head { min-height: 64px; align-items: center; padding: 0 20px 0 24px; border-bottom: 1px solid #efefef; }
-.am.am-dialog[data-size="pos"] .am-dialog-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.am.am-dialog[data-size="pos"] .am-dialog-title { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
-.am.am-dialog[data-size="pos"] .am-dialog-subtitle { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; font-size: 13px; font-weight: 600; color: #6b6b6b; }
-.am .am-pos-tsel { height: 40px; min-width: 120px; padding: 0 34px 0 12px; border: 1px solid #dcdcdc; border-radius: 10px; appearance: none; background: #fff url("/icons/site-chevron-down.svg") no-repeat right 10px center / 16px; color: #000; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
-.am .am-pos-tsel:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
-.am .am-pos { grid-template-columns: minmax(0, 1fr) 380px; border-top: 0; }
-.am .am-pos-menu { gap: 0; padding: 0; }
-.am .am-pos-cats { flex: none; padding: 14px 20px 10px; }
-.am .am-pos-search { flex: none; margin: 0 20px 12px; }
-.am .am-pos-search .am-input { height: 40px; border-radius: 10px; font-size: 14px; }
-.am .am-pos-grid-wrap { padding: 0 20px 20px; }
-.am .am-pos-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; }
-.am .am-pos-item { height: 92px; min-height: 92px; padding: 12px; border: 1px solid #dcdcdc; }
-.am .am-pos-item[data-active] { padding: 11px; border: 2px solid #000; }
-.am .am-pos-item > b { font-size: 15px; font-weight: 700; }
-.am .am-pos-item > span { font-size: 13px; font-weight: 600; color: #6b6b6b; }
-.am .am-pos-item > i { top: 10px; right: 10px; min-width: 22px; height: 22px; }
-.am .am-pos-sheet { right: 20px; bottom: 20px; left: 20px; border: 1px solid #dcdcdc; }
-.am .am-pos-cart { gap: 0; padding: 0; border-left: 1px solid #efefef; overflow: hidden; }
-.am .am-pos-cart-scroll { display: flex; flex: 1; flex-direction: column; gap: 14px; min-height: 0; padding: 16px 20px; overflow-y: auto; }
-.am .am-pos-cart-head { font-size: 14px; }
-.am .am-pos-lines > li { gap: 4px 10px; }
-.am .am-pos-lines > li > div { grid-row: 1 / span 2; align-self: start; }
-.am .am-pos-lines > li > strong { grid-row: 1; font-size: 15px; font-weight: 700; }
-.am .am-pos-lines > li > .am-pos-stepper { grid-row: 2; justify-self: end; gap: 0; border: 1px solid #dcdcdc; border-radius: 8px; }
-.am .am-pos-lines > li > .am-pos-stepper > button { width: 30px; height: 30px; border: 0; border-radius: 7px; }
-.am .am-pos-lines > li > .am-pos-stepper > output { min-width: 26px; font-size: 14px; font-weight: 700; }
-.am .am-pos-foot { display: flex; flex: none; flex-direction: column; gap: 12px; padding: 14px 20px 18px; border-top: 1px solid #efefef; background: #f7f7f7; }
-.am .am-pos-pay { display: flex; gap: 0; padding: 3px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; }
-.am .am-pos-pay > button { flex: 1 1 0; min-height: 38px; border: 0; border-radius: 8px; background: none; font-size: 13px; font-weight: 700; }
-.am .am-pos-pay > button[aria-checked="true"] { background: #000; color: #fff; }
-.am .am-pos-total { margin: 0; padding: 0; border: 0; }
-.am .am-pos-total > span { font-size: 14px; font-weight: 600; color: #6b6b6b; }
-.am .am-pos-total > strong { font-size: 24px; font-weight: 700; }
-.am .am-pos-foot > [data-pos-submit] { width: 100%; height: 52px; min-height: 52px; font-size: 16px; }
-@media (max-width: 1023px) { .am .am-pos { grid-template-columns: 1fr; } .am .am-pos-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } .am .am-pos-cart { border-left: 0; overflow: visible; } .am .am-pos-cart-scroll { overflow: visible; } }
 /* 휴대폰 · 호출 (OpsSubC2 09): a waiting call shows 확인하러 and 처리 완료 side by side; from 640px only 확인하러. */
 .am .am-ops-call [data-call-finish] { display: none; }
 @media (max-width: 639px) {
@@ -596,8 +471,6 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am-ops-warnline > svg { flex: none; width: 16px; height: 16px; margin-top: 1px; }
 .am.am-ops-shell [data-wallet-empty] .am-balance > strong { color: #c81e1e; }
 .am.am-ops-shell [data-wallet-empty] .am-row-actions > .am-btn-primary:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }
-.am .am-ops-kcancel-note[data-paid] { background: #fdeeee; }
-.am .am-ops-kcancel-note[data-paid] > b { font-weight: 700; color: #c81e1e; }
 
 /* 새 주문 · 호출이 들어왔어요 (2026-12-10): the C look instead of the old square notice. */
 .am-ops-newband { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 8px 7px 16px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 2px #ff4600; }
@@ -636,11 +509,7 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
 .am-ops-shell .am-ops-kcard-head > .am-ops-elapsed { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* 직접 주문 받기 loading (2026-12-14, user: "화면 중앙에 띄워주고 progress bar"): centred over the menu side with a moving bar. */
-.am .am-pos-loading { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #f7f7f7; font-size: 14px; font-weight: 600; color: #6b6b6b; }
-.am-pos-loading-bar { position: relative; display: block; width: 200px; height: 4px; overflow: hidden; border-radius: 999px; background: #e2e2e2; }
-.am-pos-loading-bar > span { position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: inherit; background: #000; animation: am-pos-loading 1.1s ease-in-out infinite; }
 @keyframes am-pos-loading { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
-@media (prefers-reduced-motion: reduce) { .am-pos-loading-bar > span { animation: none; left: 30%; } }
 
 /* 주방 검토 (2026-12-14, user: "추천대로", "어둡게 했을 때 스위치가 잘 안보이네"). */
 /* 메뉴 필터: a white outlined icon button like the other tools, a black count while it filters. */
@@ -745,15 +614,6 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
 .am-ops-main[data-kitchen-theme="dark"] .am-ops-th .am-ops-kfilter:hover:not(:disabled) { background: #333; }
 /* 직접 주문 받기 (2026-12-14 팝업 검토): below 1024px the single column is minmax(0, 1fr), so the category row can no
    longer widen the dialog past a phone screen; from 768px the menu and the cart stay side by side (cart 320px). */
-@media (max-width: 1023px) { .am .am-pos { grid-template-columns: minmax(0, 1fr); } }
-@media (min-width: 768px) and (max-width: 1023px) {
-  .am .am-pos { grid-template-columns: minmax(0, 1fr) 320px; }
-  .am .am-pos-cart { border-left: 1px solid var(--ds-line, #e2e2e2); overflow: hidden; }
-  .am .am-pos-cart-scroll { overflow: auto; }
-  .am .am-pos-menu { min-height: 0; }
-  .am .am-pos-foot { padding-inline: 14px; }
-  .am .am-pos-pay > button { padding: 0 4px; font-size: 12px; white-space: nowrap; }
-}
 
 /* 주방 어둡게 보기 (2026-12-14, user: "옵션쪽 글자가 좀 어두워서 잘 안보이는거같은데"): option lines (– Glass), the list's
    option and memo lines and the ⋯ menu hint were fixed dark grays; on the dark screen they read as light gray, the card

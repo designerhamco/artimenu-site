@@ -29,7 +29,7 @@ export function CardInstallmentSelect({ id, value, onChange, show, disabled, var
     <option value={0}>일시불</option>
     {CARD_INSTALLMENT_MONTHS.map(months => <option key={months} value={months}>{months}개월</option>)}
   </>;
-  if (variant === "pos") return <label className="am-pos-field">
+  if (variant === "pos") return <label className="am-pps-field">
     <span>할부</span>
     <select id={id} className="am-input" value={value} disabled={disabled} onChange={event => onChange(Number(event.target.value))}>{options}</select>
   </label>;

@@ -95,7 +95,7 @@ export default function OrderAlimtalkCell({ details, orderId, orderNumber, order
               <AmButton variant="primary" disabled={working} aria-busy={working} onClick={() => update("send")}>{working ? "발송 요청 중" : sendLabel}</AmButton>
             </>}>
             {error ? <AmNotice tone="error" role="alert">{error}</AmNotice>
-              : <p className="am-ops-dlg-copy">손님 휴대폰으로 조리 완료 알림톡을 보내요.</p>}
+              : <p className="am-pp-copy">손님 휴대폰으로 조리 완료 알림톡을 보내요.</p>}
           </AmDialog>
         </>
       )}

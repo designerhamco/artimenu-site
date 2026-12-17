@@ -24,7 +24,7 @@ export default function OperationsHistoryViews({ noun, records, renderList, rend
     {renderList(openRecord)}
     <AmDialog open={selection !== null} onOpenChange={open => { if (!open) setSelection(null); }} surface="ops"
       title={`${selected[0]?.pointLabel ?? selection?.label ?? "테이블·키오스크"} ${noun} 내역`}>
-      {selected.length ? renderDetail(selected.map(item => item.id)) : <p className="am-ops-dlg-copy">조건에 맞는 내역이 없어요</p>}
+      {selected.length ? renderDetail(selected.map(item => item.id)) : <p className="am-pp-copy">조건에 맞는 내역이 없어요</p>}
     </AmDialog>
   </>;
 }
