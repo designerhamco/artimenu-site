@@ -50,8 +50,7 @@ async function renderDashboard(menuSiteId: string) {
   const icons = Object.fromEntries(["BarChart3", "BellRing", "ChefHat", "Monitor", "Package", "Pencil", "QrCode", "Ticket", "Users"].map(name => [name, stub]));
   const dependencies: Record<string, unknown> = {
     "react/jsx-runtime": jsxRuntime, "next/link": { default: stub }, "@/app/components/ui/site-icon": icons, "@/app/components/ui/site-arrow": { ArrowUpRight: stub },
-    "@/components/renewal/AmOps": Object.fromEntries(["AmOpsChip", "AmOpsGrid", "AmOpsLocked", "AmOpsSetup"].map(name => [name, wrap])),
-    "@/components/renewal/AmOpsDash": Object.fromEntries(["AmOpsDashCard", "AmOpsDashKpi", "AmOpsRows", "AmOpsTodoList"].map(name => [name, wrap])),
+    "@/components/renewal/AmSm": { ...Object.fromEntries(["SmBox", "SmEmpty", "SmLocked", "SmNum", "SmRows", "SmSetup", "SmSide", "SmStatus", "SmStrip", "SmTodo", "SmWork"].map(name => [name, wrap])), smElapsed: (minutes: number) => `${minutes}분` },
     "@/components/renewal/AmOpsFavorites": { default: stub },
     "@/components/renewal/AmOpsNewWindowLink": { default: stub },
     "@/components/mypage/OrderCardSummary": { LATE_ORDER_MINUTES: 15 },

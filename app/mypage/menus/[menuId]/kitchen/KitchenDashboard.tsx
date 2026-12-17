@@ -22,7 +22,7 @@ import { cancelKitchenOrderAction, checkKitchenSplitAction, type loadKitchenAssi
 import { KitchenAvatar, KitchenSplitDialog } from "./KitchenAssignee";
 import { KitchenAssignmentDialog, preloadKitchenAssignment } from "./KitchenAssignmentRules";
 import type { KitchenAssignee } from "@/lib/kitchen-assignee";
-import { ChevronDown } from "@/app/components/ui/site-arrow";
+import { ChevronDown, Undo2 } from "@/app/components/ui/site-arrow";
 import KitchenNowPanel from "./KitchenNowPanel";
 import KitchenCancelDialog from "./KitchenCancelDialog";
 import KitchenMenuFilter from "./KitchenMenuFilter";
@@ -473,7 +473,7 @@ export default function KitchenDashboard({
               if (!ready && !asksFirst) return null;
               return <button key={action} type="button" className={amButtonClass({ variant: action === "return" ? undefined : "primary" })} disabled={pending}
                 title={asksFirst ? "남은 메뉴도 함께 완료로 처리해요" : undefined}
-                onClick={() => { const ids = selectedOrders.map(order => order.id); if (!asksFirst) move(ids, action); else if (!filterBlocks(ids, "finish")) setBulkFinishIds(ids); }}>{BULK_LABELS[action]}</button>;
+                onClick={() => { const ids = selectedOrders.map(order => order.id); if (!asksFirst) move(ids, action); else if (!filterBlocks(ids, "finish")) setBulkFinishIds(ids); }}>{action === "return" ? <Undo2 aria-hidden="true" /> : null}{BULK_LABELS[action]}</button>;
             })}
             <button type="button" className={amButtonClass()} disabled={pending} onClick={() => setPrinting(selectedOrders.map(order => ({ order, variant: "kitchen" as const })))}><PrinterFill aria-hidden="true" /> 주방 영수증 인쇄</button>
             <button type="button" className="am-ops-iconbtn" aria-label="선택 해제" onClick={() => setSelection([])}><X aria-hidden="true" /></button>

@@ -150,9 +150,9 @@ test("대시보드는 전체 현황과 준비 안내를 보여주고 기기 연�
   // Renewal C: reception switches live in the store operations bar (every page), then 운영 시작하기, the numbers and lists.
   const status = readFileSync(new URL("../components/mypage/OperationReceptionStatus.tsx", import.meta.url), "utf8");
   assert.match(status, /<OperationFeatureToggle key=\{`\$\{site\.menuSiteId\}:\$\{feature\}`\}/);
-  assert.ok(page.indexOf("<AmOpsSetup") < page.indexOf('aria-label="오늘 숫자"'));
+  assert.ok(page.indexOf("<SmSetup") < page.indexOf('<SmStrip label="오늘 숫자"'));
   assert.doesNotMatch(page, /CurrentTabletConnectionPanel|getCurrentTableTerminalId/);
-  assert.ok(page.indexOf('aria-label="오늘 숫자"') < page.indexOf('title="최근 호출"'));
+  assert.ok(page.indexOf('<SmStrip label="오늘 숫자"') < page.indexOf('title="최근 호출"'));
   assert.doesNotMatch(page, /OperationTerminalPanel|unregister-terminal/);
   const shell = readFileSync(new URL("../components/mypage/StoreOperationsShell.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(shell, /OperationTableSetupNotice/);

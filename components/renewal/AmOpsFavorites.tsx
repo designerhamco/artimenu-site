@@ -54,37 +54,37 @@ export default function AmOpsFavorites({ options }: { options: AmOpsFavoriteOpti
     : current.length >= OPS_FAVORITES_LIMIT ? current : [...current, key]);
   if (!options.length) return null;
 
-  return <section className="am-ops-fav" aria-labelledby="am-ops-fav-title">
-    <div className="am-ops-fav-head">
-      <h2 id="am-ops-fav-title">자주 찾는 메뉴</h2>
-      <button type="button" className="am-btn am-btn-sm" onClick={() => { setDraft(keys); setOpen(true); }}>편집</button>
+  return <section className="am-sm-quick" aria-labelledby="am-sm-quick-title">
+    <div className="am-sm-quick-head">
+      <h2 id="am-sm-quick-title">자주 찾는 메뉴</h2>
+      <button type="button" className="am-sm-quick-edit" onClick={() => { setDraft(keys); setOpen(true); }}>바꾸기</button>
     </div>
-    {shown.length ? <ul className="am-ops-fav-grid">
+    {shown.length ? <ul className="am-sm-quick-grid">
       {shown.map(option => <li key={option.key}>
-        <Link href={option.href} {...(option.newWindow ? { target: "_blank", rel: "noopener" } : {})} className="am-ops-fav-link">
-          <span className="am-ops-fav-icon" aria-hidden="true">{option.icon}</span>
-          <span className="am-ops-fav-label">{option.label}{option.newWindow ? <span className="sr-only"> (새 창)</span> : null}</span>
-          {option.newWindow ? <ArrowUpRight className="am-ops-fav-end" aria-hidden="true" /> : <ChevronRight className="am-ops-fav-end" aria-hidden="true" />}
+        <Link href={option.href} {...(option.newWindow ? { target: "_blank", rel: "noopener" } : {})} className="am-sm-quick-link">
+          <span className="am-sm-quick-icon" aria-hidden="true">{option.icon}</span>
+          <span className="am-sm-quick-label">{option.label}{option.newWindow ? <span className="sr-only"> (새 창)</span> : null}</span>
+          {option.newWindow ? <ArrowUpRight className="am-sm-quick-end" aria-hidden="true" /> : <ChevronRight className="am-sm-quick-end" aria-hidden="true" />}
         </Link>
       </li>)}
-    </ul> : <p className="am-ops-fav-empty">‘편집’을 눌러 자주 쓰는 기능을 골라 주세요.</p>}
+    </ul> : <p className="am-sm-quick-empty">‘바꾸기’를 눌러 자주 쓰는 기능을 골라 주세요.</p>}
 
-    <AmDialog open={open} onOpenChange={setOpen} title="자주 찾는 메뉴" subtitle={`${OPS_FAVORITES_LIMIT}개까지 · ${draft.length} / ${OPS_FAVORITES_LIMIT}`} size="sm"
+    <AmDialog open={open} onOpenChange={setOpen} surface="ops" title="자주 찾는 메뉴" subtitle={`${OPS_FAVORITES_LIMIT}개까지 · ${draft.length} / ${OPS_FAVORITES_LIMIT}`} size="sm"
       footer={<>
         <button type="button" className="am-btn" onClick={() => save(null)}>기본으로</button>
         <button type="button" className="am-btn am-btn-primary" onClick={() => save(draft)}>저장</button>
       </>}>
-      <div className="am-ops-fav-options" role="group" aria-label="고를 기능">
+      <div className="am-sm-pick" role="group" aria-label="고를 기능">
         {options.map(option => {
           const checked = draft.includes(option.key), full = !checked && draft.length >= OPS_FAVORITES_LIMIT;
-          return <label key={option.key} className="am-ops-fav-option" data-checked={checked || undefined} data-disabled={full || undefined}>
+          return <label key={option.key} className="am-sm-pick-item" data-checked={checked || undefined} data-disabled={full || undefined}>
             <input type="checkbox" checked={checked} disabled={full} onChange={() => toggle(option.key)} />
             <span>{option.label}</span>
             {checked ? <small>{draft.indexOf(option.key) + 1}</small> : null}
           </label>;
         })}
       </div>
-      <p className="am-ops-fav-note">이 브라우저에만 저장돼요. 고른 순서대로 놓여요. {OPS_FAVORITES_LIMIT}개를 다 고르면 하나를 빼야 다른 걸 고를 수 있어요.</p>
+      <p className="am-sm-pick-note">이 브라우저에만 저장돼요. 고른 순서대로 놓여요. {OPS_FAVORITES_LIMIT}개를 다 고르면 하나를 빼야 다른 걸 고를 수 있어요.</p>
     </AmDialog>
   </section>;
 }

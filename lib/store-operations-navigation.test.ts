@@ -83,8 +83,8 @@ test("매장 운영 화면은 리뉴얼 C 작업 화면(위쪽 메뉴 줄 + 제�
   assert.match(shellSource, /key: "settings", label: "설정"/);
   assert.doesNotMatch(shellSource, /shadow-sm|breadcrumbs/);
 
-  assert.match(dashboardSource, /<AmOpsDashKpi/);
-  assert.match(dashboardSource, /<AmOpsSetup/);
+  assert.match(dashboardSource, /<SmNum/);
+  assert.match(dashboardSource, /<SmSetup/);
   assert.match(dashboardSource, /<AnnouncementBar label="권한 안내"/);
   assert.doesNotMatch(dashboardSource, /shadow-sm/);
 });

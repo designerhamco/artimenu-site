@@ -8,6 +8,7 @@ import "./ops-calls.css";
 import "./ops-sales.css";
 import "./ops-tables.css";
 import "./ops-settings.css";
+import "./ops-summary.css";
 import "./ops-combine.css";
 
 import Link from "next/link";
