@@ -14,8 +14,10 @@ test('stills seek directly and restore every modal/page when scrolling backwards
   assert.deepEqual([...times].reverse().map(t=>at(t)),times.map(t=>at(t)).reverse());
  }
  assert.deepEqual(mobileCounterAt(0).slides,[1,0,0]);
- assert.deepEqual(mobileCounterAt(2).slides,[0,1,0]);
- assert.deepEqual(mobileCounterAt(4).slides,[0,0,1]);
+ assert.deepEqual(mobileCounterAt(10).slides,[0,1,0]);
+ assert.deepEqual(mobileCounterAt(17).slides,[0,0,1]);
+ // Identity slides change during the menu scroll, each fade taking about 0.6s of real time.
+ for(const [start,end] of [[7,10],[14,17]]){assert.ok(start>=5&&end<=21);assert.ok((end-start)/46*9000>=550);}
  assert.equal(mobileCounterAt(21).offset,152);
  assert.equal(mobileCounterAt(27).offset,0);
  assert.deepEqual(mobileDiningAt(11).pages,[0,0,1]);

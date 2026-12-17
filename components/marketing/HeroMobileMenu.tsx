@@ -33,7 +33,7 @@ function Counter({seconds:t,reduced,onDetail,onSaleTarget}:Props){
   },[t,reduced,onDetail,onSaleTarget,sale]);
   useEffect(()=>()=>onSaleTarget?.(null),[onSaleTarget]);
   return <div className={styles.surface} data-hero-still="counter" data-still-offset={state.offset.toFixed(2)}>
-    {state.slides.map((opacity,index)=>opacity>0?<Still key={index} name={`counter-identity-${index+1}`} style={{width:345,height:800,opacity}}/>:null)}
+    {state.slides.map((opacity,index)=><Still key={index} name={`counter-identity-${index+1}`} style={{width:345,height:800,opacity}}/>)}
     <div className={styles.menuWindow} style={{left:345,top:34,width:902,height:733}}><Still name="counter-menu" style={{width:902,height:COUNTER.menu.contentHeight,transform:`translateY(${-state.offset}px)`}}/></div>
     {state.scrolling?<><Scrollbar offset={state.offset} contentHeight={COUNTER.menu.contentHeight} height={733} left={1241} top={34}/><Cue id="menu-scroll" x={1011} y={464} time={t} start={5} end={27} gesture="swipe-y" width={1280} height={800}/></>:null}
   </div>;
