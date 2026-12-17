@@ -53,10 +53,16 @@
 .am-cg-link > svg { width: 14px; height: 14px; }
 .am-cg-link[data-danger] { color: #c81e1e; }
 .am-cg-link:disabled { color: #b4b4b4; cursor: default; }
-.am-cg-pick.am-cg-pick { display: grid; width: 220px; padding: 4px 0; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
-.am-cg-pick > button { display: flex; align-items: baseline; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; background: none; color: #000; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
-.am-cg-pick > button:hover { background: #f6f6f6; }
-.am-cg-pick small { color: #777; font-size: 12px; }
+/* z 70: below 1280px the drawer is an ops dialog (z 60); the list used to open behind it. */
+.am-cg-pick.am-cg-pick { z-index: 70; display: grid; width: 240px; padding: 6px 0; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
+.am-cg-pick-h { margin: 0; padding: 6px 16px 8px; color: #777; font-size: 13px; font-weight: 400; line-height: 1.4; }
+.am-cg-pick > button {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; margin: 0; padding: 0 16px;
+  border: 0; border-radius: 0; background: none; color: #000; font: inherit; font-size: 15px; font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer;
+}
+.am-cg-pick > button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am-cg-pick > button:hover, .am-cg-pick > button:focus-visible { background: #f6f6f6; }
+.am-cg-pick small { flex: none; color: #777; font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
 
 /* Long drawers (2026-12-16, user: "스크롤 내리니까 왜 밑에가 하얗지?"): screen-reader-only words (sr-only, absolute) inside the
    drawer had no positioned ancestor, escaped the scroll area and made the page taller than the screen. */

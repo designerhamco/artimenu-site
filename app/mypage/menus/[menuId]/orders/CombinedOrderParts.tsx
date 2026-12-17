@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/app/components/ui/popover";
+import { useRef, useState } from "react";
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/app/components/ui/popover";
 import { CaretDown } from "@/app/components/ui/site-arrow";
 import { Check, CircleAlert, Link2, X } from "@/app/components/ui/site-icon";
 import { formatAmount } from "@/components/mypage/OrderReceipt";
@@ -85,18 +85,30 @@ export function CombinedPayReason({ sections, ordered, ready }: { sections: Comb
   );
 }
 
-/** 주문 추가 for a combined table: pick which table first. */
+/**
+ * 주문 추가 for a combined table: pick which table first. The list opens beside the whole drawer foot (2026-12-17,
+ * user: it covered the "모두 서빙…" line): to its left when the drawer is a side column (from 1280px), above it otherwise,
+ * so it never covers the amount, the reason line or the pay button.
+ */
 export function CombinedAddOrder({ sections, disabled, onAdd }: { sections: CombinedSection[]; disabled: boolean; onAdd: (tableId: string, button: HTMLButtonElement) => void }) {
   const [open, setOpen] = useState(false);
+  const [side, setSide] = useState<"left" | "top">("top");
+  const footRef = useRef<HTMLElement | null>(null);
+  const onOpenChange = (next: boolean) => {
+    if (next) setSide(window.matchMedia("(min-width: 1280px)").matches ? "left" : "top");
+    setOpen(next);
+  };
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={onOpenChange}>
+      <PopoverAnchor virtualRef={footRef as React.RefObject<HTMLElement>} />
       <PopoverTrigger asChild>
-        <button type="button" className="am-cg-link" disabled={disabled}>주문 추가<CaretDown aria-hidden="true" /></button>
+        <button type="button" className="am-cg-link" disabled={disabled} ref={node => { footRef.current = node?.closest<HTMLElement>(".am-cg-f") ?? node; }}>주문 추가<CaretDown aria-hidden="true" /></button>
       </PopoverTrigger>
-      <PopoverContent className="am-cg-pick" side="top" align="start" collisionPadding={12}>
+      <PopoverContent className="am-cg-pick" side={side} align={side === "left" ? "end" : "start"} alignOffset={side === "left" ? 0 : 24} sideOffset={8} collisionPadding={12}>
+        <p className="am-cg-pick-h">어느 테이블에 받을까요?</p>
         {sections.map(section => (
           <button key={section.id} type="button" onClick={event => { setOpen(false); onAdd(section.id, event.currentTarget); }}>
-            {section.label}<small>주문 {section.orders.filter(live).length}건</small>
+            <span>{section.label}</span><small>주문 {section.orders.filter(live).length}건</small>
           </button>
         ))}
       </PopoverContent>
