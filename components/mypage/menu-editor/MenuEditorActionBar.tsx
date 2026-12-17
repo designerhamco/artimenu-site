@@ -34,7 +34,9 @@ export function getChangedFieldCount(baseline: Array<[string, string]>, current:
   return count;
 }
 
-export default function MenuEditorActionBar({ children, pending: externalPending = false, dirty: externalDirty, formId, onCancel, countChanges = false, cancelLabel = "미저장 수정 취소", cancelDescription, layout, appearance, leading }: {
+export default function MenuEditorActionBar({ children, pending: externalPending = false, dirty: externalDirty, formId, onCancel, countChanges = false, cancelLabel = "미저장 수정 취소", cancelDescription, layout, appearance, leading, surface }: {
+  /** "settings": the store-operations 설정 save band with its own `am-st-save` class (ops-settings.css). */
+  surface?: "settings";
   /** Body of the cancel confirmation; defaults to the editor wording. */
   cancelDescription?: string;
   /** Renewal bar: tab-level actions on the left, next to the status (템플릿 샘플로 되돌리기). */
@@ -156,7 +158,7 @@ export default function MenuEditorActionBar({ children, pending: externalPending
   </>;
   if (renewal) {
     const listedChanges = !pending && !hasError && changes && changes.length > 0 ? changes : null;
-    return <div ref={ref} className="am-savebar" data-state={state} aria-label="편집 작업">
+    return <div ref={ref} className={surface === "settings" ? "am-st-save" : "am-savebar"} data-state={state} aria-label="편집 작업">
       <div className="site-container">
         <div className="am-savebar-inner">
           <div className="am-savebar-leading">

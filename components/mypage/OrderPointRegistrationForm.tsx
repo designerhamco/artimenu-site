@@ -16,15 +16,15 @@ export default function OrderPointRegistrationForm({ embedded = false, floorTool
   const roomReason = roomReady ? null : blockedReason ?? "룸을 먼저 추가하면 테이블·키오스크를 만들 수 있어요.";
   const kioskReason = !kioskAvailable ? "키오스크 등록 기능을 현재 사용할 수 없어요. 기존 등록 정보는 계속 확인할 수 있어요." : null;
   const content = <>
-    <form data-unsaved-commit action={action} aria-busy={pending} aria-describedby={!roomReady ? reasonId : undefined} className={floorToolbar ? "am-ops-fregister" : "am am-ops-regrow"}>
+    <form data-unsaved-commit action={action} aria-busy={pending} aria-describedby={!roomReady ? reasonId : undefined} className={floorToolbar ? "am-tb-reg" : "am am-ops-regrow"}>
       <input type="hidden" name="menuSiteId" value={menuSiteId} /><input type="hidden" name="roomId" value={roomId} />
       {floorToolbar ? <>
         <input type="hidden" name="kind" value={kind} />
-        <div className="am-ops-fseg" role="group" aria-label="등록 종류">
+        <div className="am-tb-kind" role="group" aria-label="등록 종류">
           <button type="button" disabled={blocked} aria-pressed={!kiosk} onClick={() => onKindChange("table")}>테이블</button>
           <button type="button" disabled={blocked || !kioskAvailable} aria-pressed={kiosk} onClick={() => onKindChange("kiosk")}>키오스크</button>
         </div>
-        <div className="am-ops-fadd">
+        <div className="am-tb-add">
           <input name="label" required={!suggestedName} maxLength={80} disabled={blocked} value={name} aria-label={`${registrationNoun} 이름`} onChange={event => onNameChange(event.target.value)} placeholder={suggestedName ?? (kiosk ? "예: 입구 키오스크" : "예: 1번 테이블")} />
           <button type="submit" disabled={blocked || (kiosk && !kioskAvailable)}>{pending ? "추가 중" : "추가"}</button>
           {roomReason || kioskReason ? <HelpTooltip label="테이블·키오스크 등록 도움말" side="bottom" align="end" hover>

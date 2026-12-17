@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { getOrderPointNameError } from "@/lib/order-point-name";
 import { normalizeMenuTableLabel } from "@/lib/menu-table-validation";
 import { DEFAULT_ORDER_POINT_POLICY } from "@/lib/order-point-policy";
@@ -166,8 +165,7 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
           <FloorPlanEditor requireEdit layoutLock={orderEnabled ? FLOOR_RECEPTION_LOCK : undefined}
             onArchivePoints={archivePointsAction} canArchivePoints={ids => ids.every(id => tables.some(point => point.id === id))}
             onRoomChange={roomChanged} onRemoveRoom={removeFloorRoomAction} restoredPoint={recentRestore} externalDirty={editsDirty} onSaveEdits={saveEdits} onDiscardEdits={discardEdits} createdPoint={createState.status === "success" && createState.tableId && createState.registrationRoomId ? { pointId: createState.tableId, roomId: createState.registrationRoomId } : undefined} registration={registration} initial={floorPlan} points={draftTables}
-            titleTools={<>{orderEnabled ? <Link className="am-ops-plink" href={`/mypage/menus/${menuSiteId}/order-settings`}>주문 설정</Link> : null}
-              {qr && Object.keys(qr.tables).length ? <MenuQrDownloadModal menuSiteId={menuSiteId} menuName={qr.menuName} surface="ops" manageLink={false} triggerLabel="QR 모두 받기" triggerClassName="am-btn" /> : null}</>}
+            titleTools={<>{qr && Object.keys(qr.tables).length ? <MenuQrDownloadModal menuSiteId={menuSiteId} menuName={qr.menuName} surface="ops" manageLink={false} triggerLabel="QR 모두 받기" triggerClassName="am-btn am-tb-headbtn" /> : null}</>}
             pointMeta={point => cardSummary(draftTables.find(item => item.id === point.id), connectionState)}
             sideFooter={<button type="button" className="am-tb-archived" onClick={() => setArchivedOpen(true)}>보관한 테이블 {archivedTables.length.toLocaleString("ko-KR")}개<ChevronRight aria-hidden="true" /></button>}
             renderSelectedPoint={(point, pending) => {

@@ -17,7 +17,8 @@ function readWide() {
  * 크게 보기 (canvas OpsCounterFit 03): folds the store-operations top bar so the board gets the whole screen; the sub
  * tabs and the room · stage row stay. Remembered in this browser, Esc or 원래대로 brings the top bar back.
  */
-export function AmOpsWideToggle() {
+/** `className` adds a screen's own class (테이블 배치 draws it with a light line, canvas TablesE). */
+export function AmOpsWideToggle({ className }: { className?: string } = {}) {
   const ref = useRef<HTMLButtonElement>(null);
   const wide = useSyncExternalStore(subscribe, readWide, () => false);
   useEffect(() => {
@@ -41,7 +42,7 @@ export function AmOpsWideToggle() {
     return () => window.removeEventListener("keydown", onKey);
   }, [wide, change]);
   return (
-    <button ref={ref} type="button" className="am-btn am-ops-wide" aria-pressed={wide} onClick={() => change(!wide)}>
+    <button ref={ref} type="button" className={className ? `am-btn am-ops-wide ${className}` : "am-btn am-ops-wide"} aria-pressed={wide} onClick={() => change(!wide)}>
       {wide ? (
         <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M18 7H22V9H16V3H18V7ZM8 9H2V7H6V3H8V9ZM18 17V21H16V15H22V17H18ZM8 15V21H6V17H2V15H8Z" /></svg>
       ) : (

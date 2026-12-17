@@ -9,17 +9,17 @@ export type AmOpsSettingsLink = { key: string; label: string; icon: ReactNode; h
  * own cards, forms and save bar.
  */
 export function AmOpsSettingsLayout({ nav, children }: { nav: ReactNode; children: ReactNode }) {
-  return <div className="am-ops-setlayout">
-    <aside className="am-ops-setnav">{nav}</aside>
-    <div className="am-ops-setmain">{children}</div>
+  return <div className="am-st-setlayout">
+    <aside className="am-st-setnav">{nav}</aside>
+    <div className="am-st-setmain">{children}</div>
   </div>;
 }
 
 /** One row of the settings list: icon, name and a quiet note on the right. */
 export function AmOpsSettingsItemBody({ icon, label, meta }: { icon: ReactNode; label: string; meta?: string }) {
   return <>
-    <span className="am-ops-setnav-icon" aria-hidden="true">{icon}</span>
-    <span className="am-ops-setnav-label">{label}</span>
+    <span className="am-st-setnav-icon" aria-hidden="true">{icon}</span>
+    <span className="am-st-setnav-label">{label}</span>
     {meta ? <small>{meta}</small> : null}
   </>;
 }
@@ -28,11 +28,11 @@ export function AmOpsSettingsItemBody({ icon, label, meta }: { icon: ReactNode; 
 export function AmOpsSettingsLinks({ label, items }: { label: string; items: AmOpsSettingsLink[] }) {
   if (!items.length) return null;
   return <nav aria-label={label}>
-    <ul className="am-ops-setnav-list">
+    <ul className="am-st-setnav-list">
       {items.map(item => <li key={item.key}>
         {item.disabledReason
-          ? <span className="am-ops-setnav-item" aria-disabled="true" title={item.disabledReason}><AmOpsSettingsItemBody icon={item.icon} label={item.label} meta={item.meta} /><span className="sr-only"> · {item.disabledReason}</span></span>
-          : <Link href={item.href} className="am-ops-setnav-item" aria-current={item.active ? "page" : undefined}><AmOpsSettingsItemBody icon={item.icon} label={item.label} meta={item.meta} /></Link>}
+          ? <span className="am-st-setnav-item" aria-disabled="true" title={item.disabledReason}><AmOpsSettingsItemBody icon={item.icon} label={item.label} meta={item.meta} /><span className="sr-only"> · {item.disabledReason}</span></span>
+          : <Link href={item.href} className="am-st-setnav-item" aria-current={item.active ? "page" : undefined}><AmOpsSettingsItemBody icon={item.icon} label={item.label} meta={item.meta} /></Link>}
       </li>)}
     </ul>
   </nav>;

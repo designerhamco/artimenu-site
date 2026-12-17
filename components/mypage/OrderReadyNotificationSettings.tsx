@@ -2,7 +2,7 @@
 import { useEffect, useEffectEvent, useId, useState, useTransition } from "react";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { amButtonClass, AmField, AmNotice } from "@/components/renewal";
-import { AmOpsCard, AmOpsChip, AmOpsSettingRow } from "@/components/renewal/AmOps";
+import { StCard, StChip, StRow } from "@/components/renewal/AmSt";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import { formatKoreanShortDateTime } from "@/lib/korean-date-time";
@@ -74,30 +74,30 @@ export default function OrderReadyNotificationSettings({ initial, action, aside,
   const fieldError = (field: MerchantChannelResult["field"]) => feedback?.field === field ? feedback?.error : undefined;
   const stateLabel = connected ? "연결 완료" : waiting ? "인증 대기" : "미연결";
   const sample = ORDER_READY_TEMPLATE_CONTENT.replace("#{매장명}", "우리 매장").replace("#{룸명}", "홀").replace("#{테이블명}", "테이블 1").replace("#{주문번호}", "123");
-  return <section className="am-ops-atk-wrap" aria-label="조리완료 알림톡 채널 설정">
+  return <section className="am-st-atk-wrap" aria-label="조리완료 알림톡 채널 설정">
     <ActionFeedbackToast message={notice?.text} eventKey={notice?.event} />
-    <AmOpsCard flush title="카카오 채널 연결" meta={<span role="status"><AmOpsChip tone={connected && empty ? "danger" : connected ? "success" : waiting ? "info" : "neutral"}>{connected && empty ? "충전금 없음 · 발송 멈춤" : stateLabel}</AmOpsChip></span>}
-      help={<span className="am-ops-help"><InfoTooltip label="채널 연결 도움말"><p>카카오 비즈니스 인증을 받은 매장 채널이 필요해요. 검색용 ID와 카카오 채널 관리자 계정에 등록된 휴대폰 번호를 입력해 주세요. 인증번호는 해당 번호의 카카오톡으로 도착해요.</p><p>인증을 마치면 고정된 조리완료 안내 문구를 매장 채널에 등록하고 심사 상태를 확인해요.</p></InfoTooltip></span>}>
-      <div className="am-ops-atk">
-        <div className="am-ops-atk-main">
-          {!initial.available && <div className="am-ops-srow-note"><AmNotice tone="info" role="status">{initial.message ?? "채널 연결을 사용할 수 없어요."}</AmNotice></div>}
+    <StCard flush title="카카오 채널 연결" meta={<span role="status"><StChip tone={connected && empty ? "danger" : connected ? "success" : waiting ? "info" : "neutral"}>{connected && empty ? "충전금 없음 · 발송 멈춤" : stateLabel}</StChip></span>}
+      help={<span className="am-st-help"><InfoTooltip label="채널 연결 도움말"><p>카카오 비즈니스 인증을 받은 매장 채널이 필요해요. 검색용 ID와 카카오 채널 관리자 계정에 등록된 휴대폰 번호를 입력해 주세요. 인증번호는 해당 번호의 카카오톡으로 도착해요.</p><p>인증을 마치면 고정된 조리완료 안내 문구를 매장 채널에 등록하고 심사 상태를 확인해요.</p></InfoTooltip></span>}>
+      <div className="am-st-atk">
+        <div className="am-st-atk-main">
+          {!initial.available && <div className="am-st-srow-note"><AmNotice tone="info" role="status">{initial.message ?? "채널 연결을 사용할 수 없어요."}</AmNotice></div>}
           {connected ? <>
-            <AmOpsSettingRow label="매장 채널" description={connection.verifiedAt ? `연결일 ${formatKoreanShortDateTime(connection.verifiedAt)}` : undefined}>
-              <b className="am-ops-atk-value">{connection.channelId}</b>
-            </AmOpsSettingRow>
-            <AmOpsSettingRow label="조리완료 안내 메시지" description={<><span role="status"><AmOpsChip tone={templateStatus === "approved" ? "success" : templateProblem ? "accent" : "neutral"}>{MERCHANT_TEMPLATE_LABELS[templateStatus]}</AmOpsChip></span>{template?.checkedAt ? <> · 확인일 {formatKoreanShortDateTime(template.checkedAt)}</> : null}</>}>
+            <StRow label="매장 채널" description={connection.verifiedAt ? `연결일 ${formatKoreanShortDateTime(connection.verifiedAt)}` : undefined}>
+              <b className="am-st-atk-value">{connection.channelId}</b>
+            </StRow>
+            <StRow label="조리완료 안내 메시지" description={<><span role="status"><StChip tone={templateStatus === "approved" ? "success" : templateProblem ? "accent" : "neutral"}>{MERCHANT_TEMPLATE_LABELS[templateStatus]}</StChip></span>{template?.checkedAt ? <> · 확인일 {formatKoreanShortDateTime(template.checkedAt)}</> : null}</>}>
               <button type="button" className={amButtonClass({ variant: "outline", size: "sm" })} disabled={disabled} aria-busy={busy}
                 onClick={() => run({ intent: templateStatus === "unregistered" ? "prepare-template" : "refresh-template" })}>{templateStatus === "unregistered" ? "메시지 준비" : "상태 새로고침"}</button>
-            </AmOpsSettingRow>
-            {templateProblem && <div className="am-ops-srow-note"><AmNotice tone="error" role="alert">{templateProblem}</AmNotice></div>}
-          </> : <div className="am-ops-atk-form">
-            {initial.existingChannelId && <div className="am-ops-actions">
+            </StRow>
+            {templateProblem && <div className="am-st-srow-note"><AmNotice tone="error" role="alert">{templateProblem}</AmNotice></div>}
+          </> : <div className="am-st-atk-form">
+            {initial.existingChannelId && <div className="am-st-actions">
               <button type="button" className={amButtonClass({ variant: "outline" })} disabled={disabled || waiting} aria-busy={busy}
                 onClick={() => run({ intent: "connect-existing" })}>기존 {initial.existingChannelId} 연결</button>
               <InfoTooltip label="기존 채널 연결 안내"><p>NHN에서 이미 인증했고 이 매장에 연결하도록 승인된 채널이에요. 등록 상태를 다시 확인한 뒤 연결하며, 고객 알림톡 발송은 켜지지 않아요.</p></InfoTooltip>
             </div>}
-            <form className="am-ops-atk-form" onSubmit={event => { event.preventDefault(); run({ intent: "request", channelId, adminPhone: phone, categoryCode }); }}>
-              <div className="am-ops-fgrid" data-columns="2">
+            <form className="am-st-atk-form" onSubmit={event => { event.preventDefault(); run({ intent: "request", channelId, adminPhone: phone, categoryCode }); }}>
+              <div className="am-st-fgrid" data-columns="2">
                 <AmField htmlFor={`${prefix}-channel`} label="채널 검색용 ID" error={fieldError("channelId")} errorId={`${prefix}-channel-error`}>
                   <input id={`${prefix}-channel`} className="am-input" value={channelId} onChange={event => setChannelId(event.target.value)} placeholder="@매장채널" autoComplete="off" maxLength={30} required
                     disabled={disabled || waiting} aria-invalid={Boolean(fieldError("channelId"))} aria-describedby={fieldError("channelId") ? `${prefix}-channel-error` : undefined} />
@@ -108,9 +108,9 @@ export default function OrderReadyNotificationSettings({ initial, action, aside,
                     aria-invalid={Boolean(fieldError("adminPhone"))} aria-describedby={fieldError("adminPhone") ? `${prefix}-phone-error` : undefined} />
                 </AmField>
               </div>
-              <fieldset className="am-ops-atk-fieldset" disabled={disabled || waiting}>
+              <fieldset className="am-st-atk-fieldset" disabled={disabled || waiting}>
                 <legend className="am-label">사업자 업종</legend>
-                <div className="am-ops-fgrid" data-columns="3">
+                <div className="am-st-fgrid" data-columns="3">
                   <select className="am-select" aria-label="업종 대분류" required value={major?.code ?? ""} onChange={event => setCategoryCode(event.target.value)}>
                     <option value="">대분류 선택</option>{majors.map(row => <option key={row.code} value={row.code}>{row.name}</option>)}
                   </select>
@@ -123,17 +123,17 @@ export default function OrderReadyNotificationSettings({ initial, action, aside,
                 </div>
                 {fieldError("categoryCode") && <p className="am-error" role="alert">{fieldError("categoryCode")}</p>}
               </fieldset>
-              <div className="am-ops-actions">
+              <div className="am-st-actions">
                 <button type="submit" className={amButtonClass({ variant: "outline" })} disabled={disabled || Boolean(connection && seconds > 0) || connection?.state === "verifying"} aria-busy={busy}>
                   {busy ? "처리 중" : connection && seconds > 0 ? `${seconds}초 후 재요청` : waiting ? "인증번호 다시 요청" : "인증번호 요청"}
                 </button>
                 {waiting && <button type="button" className={amButtonClass({ variant: "outline" })} disabled={disabled || connection?.state === "verifying"} onClick={() => run({ intent: "cancel", challengeId: connection!.challengeId })}>입력 변경</button>}
               </div>
             </form>
-            {active && <form className="am-ops-atk-form am-ops-atk-verify" onSubmit={event => { event.preventDefault(); run({ intent: "verify", challengeId: connection!.challengeId, token }); }}>
-              <p className="am-ops-muted">{connection!.maskedPhone} · {expired ? "인증 시간 만료" : "요청 후 10분 이내 입력"} · 남은 입력 {connection!.attemptsRemaining}회</p>
+            {active && <form className="am-st-atk-form am-st-atk-verify" onSubmit={event => { event.preventDefault(); run({ intent: "verify", challengeId: connection!.challengeId, token }); }}>
+              <p className="am-st-muted">{connection!.maskedPhone} · {expired ? "인증 시간 만료" : "요청 후 10분 이내 입력"} · 남은 입력 {connection!.attemptsRemaining}회</p>
               <AmField htmlFor={`${prefix}-token`} label="인증번호" error={fieldError("token")} errorId={`${prefix}-token-error`}>
-                <div className="am-ops-preg">
+                <div className="am-st-preg">
                   <input id={`${prefix}-token`} className="am-input" value={token} onChange={event => setToken(event.target.value.replace(/\D/g, ""))} inputMode="numeric" autoComplete="one-time-code" placeholder="6자리 숫자" maxLength={6}
                     required disabled={disabled || expired || connection!.attemptsRemaining === 0} aria-invalid={Boolean(fieldError("token"))} aria-describedby={fieldError("token") ? `${prefix}-token-error` : undefined} />
                   <button type="submit" className={amButtonClass({ variant: "primary" })} disabled={disabled || expired || token.length !== 6 || connection!.attemptsRemaining === 0} aria-busy={busy}>채널 연결</button>
@@ -142,16 +142,16 @@ export default function OrderReadyNotificationSettings({ initial, action, aside,
             </form>}
             {feedback?.error && !feedback.field && <AmNotice tone="error" role="alert">{feedback.error}</AmNotice>}
           </div>}
-          <AmOpsSettingRow htmlFor={`${prefix}-sending`} label="알림톡 사용" description={<span id={`${prefix}-sending-state`}>채널과 안내 메시지를 준비할 수 있어요. 실제 고객 발송은 중지되어 있어요.</span>}>
+          <StRow htmlFor={`${prefix}-sending`} label="알림톡 사용" description={<span id={`${prefix}-sending-state`}>채널과 안내 메시지를 준비할 수 있어요. 실제 고객 발송은 중지되어 있어요.</span>}>
             <SwitchPrimitive.Root id={`${prefix}-sending`} disabled checked={false} aria-describedby={`${prefix}-sending-state`} className="am-switch"><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>
-          </AmOpsSettingRow>
+          </StRow>
         </div>
       </div>
-    </AmOpsCard>
-    <div className="am-ops-chatcol">
-      <aside className="am-ops-chat" aria-label="손님이 받는 알림톡">
+    </StCard>
+    <div className="am-st-chatcol">
+      <aside className="am-st-chat" aria-label="손님이 받는 알림톡">
         <small>손님이 받는 알림톡</small>
-        <div className="am-ops-bubble"><b>우리 매장</b><p>{sample}</p></div>
+        <div className="am-st-bubble"><b>우리 매장</b><p>{sample}</p></div>
       </aside>
       {aside}
     </div>

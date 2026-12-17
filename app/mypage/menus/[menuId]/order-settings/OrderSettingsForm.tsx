@@ -2,7 +2,7 @@
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { useActionState, useEffect, useId, useState, type ReactNode } from "react";
 import { AmNotice } from "@/components/renewal";
-import { AmOpsCard, AmOpsSettingRow, AmOpsSummary } from "@/components/renewal/AmOps";
+import { StCard, StRow, StSummary } from "@/components/renewal/AmSt";
 import MenuEditorActionBar from "@/components/mypage/menu-editor/MenuEditorActionBar";
 import Link from "next/link";
 import InfoTooltip from "@/components/ui/InfoTooltip";
@@ -31,7 +31,7 @@ function Segment<T extends string>({ name, value, options, onChange, labelledBy,
   name: string; value: T; options: Array<[T, string, string?]>; onChange: (value: T) => void; labelledBy: string; disabled?: boolean;
 }) {
   // data-cols: phones lay the chips out as an even grid (four → 2 × 2) on their own row.
-  return <div className="am-ops-chips" role="group" aria-labelledby={labelledBy} data-cols={options.length > 3 ? 2 : options.length}>
+  return <div className="am-st-chips" role="group" aria-labelledby={labelledBy} data-cols={options.length > 3 ? 2 : options.length}>
     <input type="hidden" name={name} value={value} />
     {options.map(([key, text, hint]) => <button key={key} type="button" aria-pressed={value === key} disabled={disabled} data-soon={hint ? "" : undefined} onClick={() => onChange(key)}>
       {text}{hint ? <small> · {hint}</small> : null}
@@ -103,7 +103,7 @@ export default function OrderSettingsForm({
     : blocked?.link === "tables" ? { href: `/mypage/menus/${menuId}/tables`, label: "테이블 배치로 가기" } : null;
   // 주문 and 결제 are two tabs of this one form (2026-12-17); each part has its own 지금 적용 중.
   const summary = section === "orders" ? <div className="am-st-aside">
-    <div data-part="order" className="am-st-part"><AmOpsSummary rows={[
+    <div data-part="order" className="am-st-part"><StSummary rows={[
       ["주문 받기", canTurnOn && settings.orderEnabled ? "켜짐" : "꺼짐"],
       ["음식 전달", savedFulfillment === "pickup" ? "픽업" : "서빙"],
       ["자동 접수", settings.autoAccept !== false ? "켜짐" : "꺼짐"],
@@ -111,87 +111,87 @@ export default function OrderSettingsForm({
       ["휴대폰 번호", label(PHONE_OPTIONS, savedPhone)],
       ["태블릿 번호", label(PHONE_OPTIONS, savedTerminalPhone)],
     ]} /></div>
-    <div data-part="pay" className="am-st-part"><AmOpsSummary rows={[
+    <div data-part="pay" className="am-st-part"><StSummary rows={[
       ["손님 휴대폰", label(CHECKOUT_OPTIONS, savedCheckout)],
       ["태블릿 · 키오스크", "후결제"],
     ]} /></div>
   </div> : null;
 
   return (
-    <form id={formId} action={action} className="am-ops-settings" data-summary={Boolean(summary)}>
+    <form id={formId} action={action} className="am-st-settings" data-summary={Boolean(summary)}>
       <input type="hidden" name="menuId" value={menuId} />
       <input type="hidden" name="section" value={section} />
-      <div className="am-ops-settings-cards">
+      <div className="am-st-settings-cards">
         {state.status === "error" ? <AmNotice tone="error" role="alert">{state.message}</AmNotice> : null}
         {state.status === "success" ? <AmNotice tone="success" role="status">{state.message}</AmNotice> : null}
         <div data-part="order" className="am-st-part">
-        <AmOpsCard title={`${featureLabel} 받기`} flush>
-          <AmOpsSettingRow htmlFor={`${ids}-feature`} label="매장 전체"
+        <StCard title={`${featureLabel} 받기`} flush>
+          <StRow htmlFor={`${ids}-feature`} label="매장 전체"
             description={section === "orders" ? "위쪽 막대의 '주문 받기'와 같은 스위치예요. 끄면 모든 테이블에서 주문이 멈춰요." : "위쪽 막대의 '호출 받기'와 같은 스위치예요. 끄면 모든 테이블에서 호출이 멈춰요."}>
             <SettingSwitch id={`${ids}-feature`} name={featureKey} checked={canTurnOn && featureEnabled} onCheckedChange={setFeatureEnabled}
               disabled={pending || !canTurnOn || (!runtime[section] && !featureEnabled)} describedBy={blocked ? blockedId : undefined} />
-          </AmOpsSettingRow>
-          {blocked ? <div id={blockedId} className="am-ops-srow-note"><AmNotice tone="info">{blocked.text}{blockedLink ? <> <Link href={blockedLink.href} className="am-link">{blockedLink.label}</Link></> : null}</AmNotice></div> : null}
-        </AmOpsCard>
+          </StRow>
+          {blocked ? <div id={blockedId} className="am-st-srow-note"><AmNotice tone="info">{blocked.text}{blockedLink ? <> <Link href={blockedLink.href} className="am-link">{blockedLink.label}</Link></> : null}</AmNotice></div> : null}
+        </StCard>
         </div>
         {section === "orders" ? <>
           <div data-part="order" className="am-st-part">
-          <AmOpsCard title="음식 전달 방식">
+          <StCard title="음식 전달 방식">
             <input type="hidden" name="fulfillmentPresent" value="1" />
-            <div className="am-ops-opt2" role="radiogroup" aria-label="음식 전달 방식">
+            <div className="am-st-opt2" role="radiogroup" aria-label="음식 전달 방식">
               {FULFILLMENT_OPTIONS.map(option => <label key={option.value} data-on={fulfillment === option.value ? "" : undefined}>
                 <input type="radio" name="fulfillment" value={option.value} checked={fulfillment === option.value} disabled={pending} onChange={() => setFulfillment(option.value)} />
-                <span><b>{option.label}</b><span>{option.description}</span><span className="am-ops-opt2-flow">{option.flow}</span></span>
+                <span><b>{option.label}</b><span>{option.description}</span><span className="am-st-opt2-flow">{option.flow}</span></span>
               </label>)}
             </div>
-          </AmOpsCard>
-          <AmOpsCard title="주문 접수" flush>
+          </StCard>
+          <StCard title="주문 접수" flush>
             <input type="hidden" name="acceptSettingsPresent" value="1" />
-            <AmOpsSettingRow htmlFor={`${ids}-accept`} label="자동 접수"
+            <StRow htmlFor={`${ids}-accept`} label="자동 접수"
               description="켜면 ‘접수하기’를 누르지 않아도 손님 주문이 바로 주방 ‘조리 전’으로 넘어가요.">
               <SettingSwitch id={`${ids}-accept`} name="autoAccept" checked={autoAccept} onCheckedChange={setAutoAccept} disabled={pending} />
-            </AmOpsSettingRow>
-            <AmOpsSettingRow label={<span id={`${ids}-reminder`}>접수 안 된 주문 다시 알리기</span>}
+            </StRow>
+            <StRow label={<span id={`${ids}-reminder`}>접수 안 된 주문 다시 알리기</span>}
               description={autoAccept ? "자동 접수를 끄면 고를 수 있어요" : "접수하지 않은 주문이 있으면 알림음을 다시 울려요"}>
               <Segment name="acceptReminderMinutes" value={acceptReminder} options={REMINDER_OPTIONS} onChange={setAcceptReminder} labelledBy={`${ids}-reminder`} disabled={pending || autoAccept} />
-            </AmOpsSettingRow>
-          </AmOpsCard>
+            </StRow>
+          </StCard>
           </div>
           {/* 기기별로 묶음 (2026-12-14), 결제 탭으로 (2026-12-17, user: 결제 방식은 결제에서). */}
           <div data-part="pay" className="am-st-part">
-          <AmOpsCard title="결제 방식" flush help={<span className="am-ops-help"><InfoTooltip label="결제 방식 안내">
+          <StCard title="결제 방식" flush help={<span className="am-st-help"><InfoTooltip label="결제 방식 안내">
             <p>모든 테이블에 함께 적용돼요. 테이블마다 휴대폰 · 태블릿 주문을 받을지는 테이블 배치에서 따로 켜요.</p>
             <p>손님 휴대폰: 주문 권한 1시간 · 만료 5분 전 연장 안내 · 완전 만료 후 QR 재스캔 · 같은 브라우저의 내역 확인 24시간</p>
             <p>태블릿·키오스크: 장바구니가 있는 상태로 2분간 쓰지 않으면 주문하지 않은 상품을 비워요. 30초 전에 안내해요.</p>
           </InfoTooltip></span>}>
             <input type="hidden" name="terminalOrderEnabled" value="on" />
-            <AmOpsSettingRow label={<span id={`${ids}-checkout`}>손님 휴대폰 (QR)</span>} description="손님이 돈 내는 방법을 골라요">
+            <StRow label={<span id={`${ids}-checkout`}>손님 휴대폰 (QR)</span>} description="손님이 돈 내는 방법을 골라요">
               <Segment name="customerCheckout" value={customerCheckout} options={checkoutOptions(prepayReady)} onChange={setCustomerCheckout} labelledBy={`${ids}-checkout`} disabled={pending} />
-            </AmOpsSettingRow>
-            {(customerCheckout === "prepay" || customerCheckout === "both") && !prepayReady ? <div className="am-ops-srow-note"><AmNotice tone="warning" role="status">아래 &lsquo;연결 단계&rsquo;에서 토스 키를 연결해야(사장님) 손님이 휴대폰으로 결제할 수 있어요. {customerCheckout === "prepay" ? "그 전에는 손님 휴대폰으로 주문을 받을 수 없어요." : "그 전에는 매장에서 결제만 보여요."}</AmNotice></div> : null}
-            <AmOpsSettingRow label="매장 태블릿·키오스크" description="여러 손님이 함께 쓰는 기기라 나중에 결제만 돼요">
-              <span className="am-ops-srow-value">후결제</span>
-            </AmOpsSettingRow>
-          </AmOpsCard>
+            </StRow>
+            {(customerCheckout === "prepay" || customerCheckout === "both") && !prepayReady ? <div className="am-st-srow-note"><AmNotice tone="warning" role="status">아래 &lsquo;연결 단계&rsquo;에서 토스 키를 연결해야(사장님) 손님이 휴대폰으로 결제할 수 있어요. {customerCheckout === "prepay" ? "그 전에는 손님 휴대폰으로 주문을 받을 수 없어요." : "그 전에는 매장에서 결제만 보여요."}</AmNotice></div> : null}
+            <StRow label="매장 태블릿·키오스크" description="여러 손님이 함께 쓰는 기기라 나중에 결제만 돼요">
+              <span className="am-st-srow-value">후결제</span>
+            </StRow>
+          </StCard>
           </div>
           <div data-part="order" className="am-st-part">
-          <AmOpsCard title="손님 휴대폰 번호" flush>
-            <AmOpsSettingRow label={<span id={`${ids}-phone`}>손님 휴대폰 (QR)</span>} description="이전에 쓴 번호를 미리 넣어 줘요">
+          <StCard title="손님 휴대폰 번호" flush>
+            <StRow label={<span id={`${ids}-phone`}>손님 휴대폰 (QR)</span>} description="이전에 쓴 번호를 미리 넣어 줘요">
               <Segment name="customerPhone" value={customerPhone} options={PHONE_OPTIONS} onChange={setCustomerPhone} labelledBy={`${ids}-phone`} disabled={pending} />
-            </AmOpsSettingRow>
-            <AmOpsSettingRow label={<span id={`${ids}-tphone`}>매장 태블릿·키오스크</span>} description="앞 손님 번호는 남기지 않고 주문마다 지워요">
+            </StRow>
+            <StRow label={<span id={`${ids}-tphone`}>매장 태블릿·키오스크</span>} description="앞 손님 번호는 남기지 않고 주문마다 지워요">
               <Segment name="terminalPhone" value={terminalPhone} options={PHONE_OPTIONS} onChange={setTerminalPhone} labelledBy={`${ids}-tphone`} disabled={pending} />
-            </AmOpsSettingRow>
-            <div className="am-ops-srow-note"><AmNotice tone={fulfillment === "pickup" ? "warning" : "info"}>
+            </StRow>
+            <div className="am-st-srow-note"><AmNotice tone={fulfillment === "pickup" ? "warning" : "info"}>
               조리 완료 알림톡은 번호를 남긴 손님에게만 가요.{fulfillment === "pickup" ? " 키오스크에서 손님 번호를 받으면, 음식이 나왔을 때 알림톡으로 가지러 오라고 알릴 수 있어요." : null}
             </AmNotice></div>
-          </AmOpsCard>
+          </StCard>
           {extra}
           </div>
         </> : null}
       </div>
       {summary}
-      <MenuEditorActionBar appearance="renewal" countChanges formId={formId} pending={pending} cancelLabel="수정 취소" cancelDescription="저장하지 않은 수정만 버리고 마지막 저장 상태로 돌아가요." onCancel={reset}>
+      <MenuEditorActionBar appearance="renewal" surface="settings" countChanges formId={formId} pending={pending} cancelLabel="수정 취소" cancelDescription="저장하지 않은 수정만 버리고 마지막 저장 상태로 돌아가요." onCancel={reset}>
         <button type="submit" form={formId} className="am-btn am-btn-primary" data-editor-save-action disabled={pending}>{pending ? "저장 중…" : "저장"}</button>
       </MenuEditorActionBar>
     </form>
