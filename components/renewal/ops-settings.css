@@ -326,9 +326,6 @@ div.am-st-prepay-help { padding-left: 20px; }
 .am ul.am-st-prepay-help > li::marker { color: #999; }
 div.am-st-prepay-help ol { margin: 0; padding-left: 18px; }
 .am-st-prepay-warn { margin: 10px 0 0; font-size: 13px; font-weight: 600; color: #c23600; }
-.am-st-prepay-off { display: flex; justify-content: flex-end; }
-.am-st-prepay-link { border: 0; background: none; padding: 8px 0; font-size: 13px; font-weight: 600; color: #e00000; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.am-st-prepay-link:disabled { color: #999; cursor: default; }
 .am-st-prepay .am-st-chip svg { width: 12px; height: 12px; margin-right: 4px; }
 
 
