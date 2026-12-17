@@ -1483,6 +1483,7 @@ cafeVanGoghStarterPreset.mixed_content_order = [
   { block_type: "category", page_key: "main-menu", category_key: "pizza", sort_order: 2, visible: true },
   { block_type: "category", page_key: "main-menu", category_key: "secondi", sort_order: 3, visible: true },
   { block_type: "category", page_key: "main-menu", category_key: "dolci", sort_order: 4, visible: true },
+  { block_type: "category", page_key: "main-menu", category_key: "bevande", sort_order: 5, visible: true },
 ];
 cafeVanGoghStarterPreset.pages = [
   {
@@ -1543,6 +1544,19 @@ cafeVanGoghStarterPreset.pages = [
           item("판나코타", 8000, "바닐라 빈을 넣어 부드럽게 굳힌 크림 푸딩에 새콤한 베리 콤포트를 얹어 산뜻하게 마무리합니다", { key: "panna-cotta" }),
           item("칸놀리", 8000, "바삭한 원통 모양 과자 안에 리코타 크림과 피스타치오, 초콜릿 칩을 채운 시칠리아 디저트입니다", { key: "cannoli" }),
           item("아포가토", 7000, "바닐라 젤라토 위에 갓 추출한 에스프레소를 부어 따뜻함과 차가움을 한 번에 즐기는 디저트입니다", { key: "affogato" }),
+        ],
+      },
+      {
+        key: "bevande",
+        name: "BEVANDE",
+        section_key: "dessert_drink",
+        items: [
+          item("하우스 레드 와인", 9000, "토스카나 산조베제로 만든 글라스 와인으로 붉은 과실 향과 부드러운 탄닌이 라구 파스타와 잘 어울립니다", { key: "house-red-wine" }),
+          item("하우스 화이트 와인", 9000, "산뜻한 산미의 피노 그리지오 글라스 와인으로 봉골레와 해산물 요리에 잘 어울립니다", { key: "house-white-wine" }),
+          item("프로세코", 11000, "베네토에서 온 가볍고 섬세한 기포의 스파클링 와인으로 식전주로 즐기기 좋습니다", { key: "prosecco" }),
+          item("아페롤 스프리츠", 13000, "아페롤과 프로세코, 탄산수에 오렌지 슬라이스를 띄운 쌉싸름하고 상큼한 이탈리아 식전 칵테일입니다", { key: "aperol-spritz" }),
+          item("레모나타", 7000, "시칠리아 레몬을 직접 짜서 탄산수와 섞은 논알코올 레모네이드로 입안을 개운하게 합니다", { key: "limonata" }),
+          item("에스프레소", 4000, "식사 끝에 마시기 좋은 진하고 짧은 이탈리아식 에스프레소 한 잔입니다", { key: "espresso" }),
         ],
       },
     ],
