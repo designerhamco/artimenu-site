@@ -45,5 +45,14 @@
 ## 남은 일
 
 1. 실제 안드로이드 기기와 영수증 프린터로 시험.
-2. 릴리스 서명 키 만들기와 보관, 앱 아이콘(지금은 임시 표시), 배포 방법(플레이스토어 또는 설치 파일).
+2. 릴리스 서명 키 만들기와 보관, 배포 방법(플레이스토어 또는 설치 파일).
 3. VAN(KIS · NICE정보통신) 제휴 문의 → 규격·시험 가맹 정보를 받아 카드 결제 연결을 실제 결제 앱으로 시험, 승인번호 저장과 취소 연결.
+
+## 앱 아이콘 (2026-12-17)
+
+사용자가 시안 캔버스의 B안을 골랐어요. 검정 바탕에 사이트 로고 글꼴(Tenor Sans)의 흰 A, 오른쪽 아래 주황 점(#FF4600)이에요.
+글자 모양은 Tenor Sans(SIL OFL 1.1) 글꼴에서 그대로 뽑은 벡터예요.
+
+- `android/app/src/main/res/drawable-anydpi-v26/ic_launcher.xml`: 안드로이드 8 이상의 적응형 아이콘이에요. 바탕은 `ic_launcher_background`(검정), 앞면은 `ic_launcher_foreground`(A와 점)예요. 안드로이드 13 이상에서 테마 색으로 칠하는 아이콘은 `ic_launcher_monochrome`을 써요. A와 점은 66dp 안전 원 안에 있어서 기기가 동그라미·둥근 사각형 어느 모양으로 잘라도 잘리지 않아요.
+- `android/app/src/main/res/drawable/ic_launcher.xml`: 안드로이드 7용 통 그림이에요.
+- 아티메뉴 로고가 생기면 위 앞면 파일 세 개(`ic_launcher_foreground`, `ic_launcher_monochrome`, `drawable/ic_launcher.xml`의 글자 부분)만 바꾸면 돼요. 플레이스토어에 올리는 512px 아이콘도 같은 그림으로 따로 만들어야 해요.
