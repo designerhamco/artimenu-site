@@ -14,6 +14,7 @@ import { LATE_ORDER_MINUTES } from "@/components/mypage/OrderCardSummary";
 import { redirect } from "next/navigation";
 
 import StoreOperationsShell from "@/components/mypage/StoreOperationsShell";
+import { LkPage } from "@/components/renewal/AmLk";
 import { AllMenuOperationsDashboard } from "@/components/mypage/AllMenuOperationsPage";
 import { isReceptionOn, loadReception } from "@/components/mypage/OperationReceptionStatus";
 import OperationsDashboardRefresh from "@/components/mypage/OperationsDashboardRefresh";
@@ -130,23 +131,13 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   const selectedSite = operationsContext.selectedSite;
 
   if (!selectedSite) {
+    // Editorial empty state (2026-12-17, canvas RestE2 05): the lock-screen box with a box icon.
     return (
-      <StoreOperationsShell sites={operationsContext.sites} selectedSite={null} activeSection="dashboard">
-        <div className="space-y-5">
-          {permissionNotice ? <PermissionNotice message={permissionNotice} /> : null}
-          <article className="site-card p-8 text-center md:p-12">
-            <h2 className="type-subsection-title">운영 가능한 메뉴판이 없어요</h2>
-            <p className="mx-auto mt-3 max-w-xl break-keep text-copy font-medium leading-relaxed text-zinc-500">
-              사장 계정의 베이직·다이닝 메뉴판에서 주문·호출 설정을 준비할 수 있어요. 직원은 운영 중이며 권한이 부여된 메뉴판을 확인할 수 있어요.
-            </p>
-            <Link
-              href="/mypage?tab=menus"
-              className="site-button site-button-primary mt-6"
-            >
-              나의 메뉴판 확인
-            </Link>
-          </article>
-        </div>
+      <StoreOperationsShell sites={operationsContext.sites} selectedSite={null} activeSection="dashboard" look="editorial">
+        <LkPage icon="box" title="운영할 메뉴판이 없어요" notice={permissionNotice ? <PermissionNotice message={permissionNotice} /> : undefined}
+          actions={[{ href: "/mypage?tab=menus", label: "내 메뉴판 보기", primary: true }]}>
+          베이직 · 다이닝 메뉴판을 만들면 주문 · 호출을 준비할 수 있어요. 직원은 사장님이 권한을 준 메뉴판만 보여요.
+        </LkPage>
       </StoreOperationsShell>
     );
   }

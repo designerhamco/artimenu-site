@@ -8,7 +8,6 @@ import { initialMenuTableActionState } from "./action-state";
 import QrAddressActions from "@/components/mypage/QrAddressActions";
 import { amButtonClass, AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
-import "@/components/renewal/ops-qr.css";
 import { canRotateTableQr, QR_ROTATION_BLOCKED_MESSAGE } from "@/lib/qr-rotation-policy";
 
 /** What 테이블 배치 needs to hand out table QRs (2026-12-14: the QR page moved here, OpsNav N4). */

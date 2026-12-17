@@ -44,18 +44,15 @@ export default function AllMenuStatusOverview({ overviews, activity = {}, counts
   const summary = summarizeOperationOverviews(overviews);
   const none = "운영할 수 있는 베이직·다이닝 메뉴판이 없어요";
   const activityValue = (feature: "orders" | "calls") => typeof activity[feature] === "number" ? activity[feature]!.toLocaleString("ko-KR") : "–";
-  const canManage = (feature: "orders" | "calls") => overviews.some(item => item.status.historyAccess[feature]);
   const registered = summary.tables + summary.kiosks;
   return <>
     <SmStrip label="전체 메뉴판 숫자">
       <SmNum label="처리할 주문" off={typeof activity.orders !== "number"} hot={!!activity.orders}
         value={activityValue("orders")} unit={typeof activity.orders === "number" ? "건" : undefined}
-        sub={!summary.total ? none : activity.orders === null ? "주문 정보를 불러오지 못했어요" : typeof activity.orders === "number" ? `주문 받는 메뉴판 ${summary.orders}개${summary.unknownOrders ? ` · 확인 필요 ${summary.unknownOrders}개` : ""}` : "주문을 켜면 보여요"}
-        href={canManage("orders") ? "/mypage/operations/orders" : null}/>
+        sub={!summary.total ? none : activity.orders === null ? "주문 정보를 불러오지 못했어요" : typeof activity.orders === "number" ? `주문 받는 메뉴판 ${summary.orders}개${summary.unknownOrders ? ` · 확인 필요 ${summary.unknownOrders}개` : ""}` : "주문을 켜면 보여요"}/>
       <SmNum label="기다리는 호출" off={typeof activity.calls !== "number"} hot={!!activity.calls}
         value={activityValue("calls")} unit={typeof activity.calls === "number" ? "건" : undefined}
-        sub={!summary.total ? none : activity.calls === null ? "호출 정보를 불러오지 못했어요" : typeof activity.calls === "number" ? `호출 받는 메뉴판 ${summary.calls}개${summary.unknownCalls ? ` · 확인 필요 ${summary.unknownCalls}개` : ""}` : "호출을 켜면 보여요"}
-        href={canManage("calls") ? "/mypage/operations/calls" : null}/>
+        sub={!summary.total ? none : activity.calls === null ? "호출 정보를 불러오지 못했어요" : typeof activity.calls === "number" ? `호출 받는 메뉴판 ${summary.calls}개${summary.unknownCalls ? ` · 확인 필요 ${summary.unknownCalls}개` : ""}` : "호출을 켜면 보여요"}/>
       <SmNum label="공개한 메뉴판" off={!summary.total} value={summary.total ? summary.published.toLocaleString("ko-KR") : "–"} unit={summary.total ? "개" : undefined}
         sub={summary.total ? `비공개 ${summary.total - summary.published} · 전체 ${summary.total}` : none}/>
       <SmNum label="등록한 테이블 · 키오스크" off={!summary.knownTableSources}

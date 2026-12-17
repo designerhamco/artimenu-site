@@ -154,3 +154,43 @@
   .am.am-ops-shell[data-look="editorial"] .am-sl-top > li { grid-template-columns: 20px minmax(0, 1fr) auto 72px; }
   .am.am-ops-shell[data-look="editorial"] .am-sl-leg > li { grid-template-columns: 10px minmax(0, 1fr) auto 84px; }
 }
+
+/* 전체 메뉴판 매출 (2026-12-17, canvas RestE2 04): 매장별 table, the store marks on top items, unpaid per store. */
+.am.am-ops-shell[data-look="editorial"] .am-sl-scope { font-size: 13px; font-weight: 400; color: #777; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-stores { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-stores thead th {
+  height: 40px; padding: 0 12px; border-top: 1px solid #000; border-bottom: 1px solid #e2e2e2;
+  font-size: 13px; font-weight: 600; color: #777; text-align: left; white-space: nowrap;
+}
+.am.am-ops-shell[data-look="editorial"] .am-sl-stores :is(th, td) { padding: 0 12px; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-stores :is(th, td):first-child { padding-left: 0; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-stores :is(th, td):last-child { padding-right: 0; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-stores tbody :is(th, td) { height: 60px; border-bottom: 1px solid #e2e2e2; text-align: left; font-weight: 400; white-space: nowrap; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-stores [data-num] { text-align: right; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-stores tbody [data-num] > b { font-weight: 700; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-stores td[data-link] { width: 1%; text-align: right; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-stores td[data-link] > .am-sl-link { display: inline-flex; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-stores tr[data-off] :is(th, td) { color: #999; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-store { display: inline-flex; align-items: center; gap: 10px; max-width: 240px; font-weight: 700; color: #000; text-decoration: none; }
+.am.am-ops-shell[data-look="editorial"] a.am-sl-store:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-store > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-sl-store > .am-ops-mark,
+.am.am-ops-shell[data-look="editorial"] .am-sl-store-off {
+  display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 4px; font-size: 13px; font-weight: 700;
+}
+.am.am-ops-shell[data-look="editorial"] .am-sl-store-off { background: #e2e2e2; color: #777; }
+.am.am-ops-shell[data-look="editorial"] tr[data-off] .am-sl-store { color: #999; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-share { display: flex; align-items: center; gap: 10px; min-width: 140px; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-share > i { display: block; flex: 1; max-width: 160px; height: 8px; border-radius: 2px; background: #f0f0f0; overflow: hidden; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-share > i > u { display: block; height: 100%; background: #ffbb99; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-share > small { font-size: 13px; color: #777; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-tmk { display: inline-flex; vertical-align: -3px; margin-right: 6px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-sl-tmk > .am-ops-mark { width: 16px; height: 16px; border-radius: 3px; font-size: 9px; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-by { grid-column: 1 / -1; font-size: 13px; color: #777; }
+@media (max-width: 639px) {
+  .am.am-ops-shell[data-look="editorial"] .am-sl-stores :is([data-wide], [data-link], thead th:last-child) { display: none; }
+  .am.am-ops-shell[data-look="editorial"] .am-sl-share { min-width: 0; }
+  .am.am-ops-shell[data-look="editorial"] .am-sl-share > i { display: none; }
+  .am.am-ops-shell[data-look="editorial"] .am-sl-store { max-width: 150px; }
+}
+.am.am-ops-shell[data-look="editorial"] .am-sl-none { margin: 20px 32px; padding: 24px; border: 1px dashed #d6d6d6; border-radius: 4px; background: #fff; font-size: 14px; color: #777; text-align: center; }

@@ -1,0 +1,50 @@
+/*
+ * Store-operations lock screens and the empty state, editorial (2026-12-17, canvas RestE 01 · 02 · RestE2 05).
+ * Own classes only (am-lk-*); nothing here touches the older ops files.
+ */
+.am-lk { display: grid; justify-items: center; align-content: start; gap: 16px; min-height: calc(100vh - 160px); padding: 56px 32px 72px; background: #f6f6f6; color: #000; }
+.am-lk-notice { width: min(560px, 100%); }
+.am-lk-box, .am-lk-tier { box-sizing: border-box; width: min(560px, 100%); padding: 40px 40px 36px; border-radius: 4px; background: #fff; text-align: center; }
+.am-lk-tier { width: min(720px, 100%); padding: 0; background: none; }
+.am-lk-icon { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 4px; background: #f6f6f6; color: #000; }
+.am-lk-tier .am-lk-icon { background: #fff; }
+.am-lk-icon > svg { width: 22px; height: 22px; }
+.am-lk-title { margin: 20px 0 0; font-size: 26px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; word-break: keep-all; }
+.am-lk-copy { margin: 10px auto 0; max-width: 480px; font-size: 15px; line-height: 1.6; color: #333; word-break: keep-all; }
+.am-lk-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 28px; }
+.am-lk-btn {
+  display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 24px; border: 1px solid #000; border-radius: 4px;
+  background: #fff; color: #000; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.am-lk-btn:hover { background: #f6f6f6; }
+.am-lk-btn[data-primary] { background: #000; color: #fff; }
+.am-lk-btn[data-primary]:hover { background: #333; border-color: #333; }
+.am-lk-btn:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.am-lk-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 28px 0 0; padding: 20px 0 0; border-top: 1px solid #e2e2e2; font-size: 13px; color: #777; text-align: left; }
+.am-lk-facts > dt { font-weight: 600; color: #000; }
+.am-lk-facts > dd { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.am-lk-facts > dd > svg { width: 14px; height: 14px; color: #0a8a4a; }
+.am-lk-facts > dd > i { width: 6px; height: 6px; border-radius: 50%; background: #ff4600; }
+.am-lk-facts > dd:not([data-done]) { color: #000; }
+.am-lk-ranges { display: grid; grid-template-columns: repeat(2, 320px); justify-content: center; gap: 16px; margin-top: 32px; text-align: left; }
+.am-lk-ranges[data-count="1"] { grid-template-columns: 360px; }
+.am-lk-range { display: grid; align-content: start; gap: 12px; padding: 24px; border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 1px #e2e2e2; }
+.am-lk-range[data-recommended] { box-shadow: inset 0 0 0 2px #000; }
+.am-lk-range-h { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; font-weight: 700; }
+.am-lk-range-h > em { margin-left: auto; font-size: 12px; font-style: normal; font-weight: 700; color: #ff4600; }
+.am-lk-range-p { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.am-lk-range-p > small { margin-left: 2px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: #777; }
+.am-lk-range > ul { display: grid; gap: 8px; margin: 0; padding: 12px 0 0; border-top: 1px solid #e2e2e2; list-style: none; font-size: 14px; color: #333; }
+.am-lk-range > ul > li { display: flex; gap: 8px; }
+.am-lk-range > ul > li > svg { flex: none; width: 14px; height: 14px; margin-top: 3px; }
+.am-lk-range > .am-lk-btn { margin-top: 8px; }
+.am-lk-foot { margin: 20px 0 0; font-size: 13px; color: #777; }
+@media (max-width: 767px) {
+  .am-lk-ranges, .am-lk-ranges[data-count="1"] { grid-template-columns: minmax(0, 1fr); width: 100%; }
+}
+@media (max-width: 639px) {
+  .am-lk { padding: 24px 16px 40px; min-height: calc(100vh - 140px); }
+  .am-lk-box { padding: 28px 20px 24px; }
+  .am-lk-title { font-size: 20px; }
+  .am-lk-actions { flex-direction: column; align-items: stretch; }
+}
