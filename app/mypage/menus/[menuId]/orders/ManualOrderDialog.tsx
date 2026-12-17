@@ -10,7 +10,7 @@ import { getApplicableOrderCustomization, getApplicableOrderOptionGroups, isOrde
 import { normalizeOrderPhone } from "@/lib/order-session-policy";
 import { useNativeCardTerminal } from "@/components/mypage/useNativeCardTerminal";
 import { CardInstallmentSelect, canChooseCardInstallment } from "@/components/mypage/CardInstallmentSelect";
-import { payWithNativeCardTerminal, rememberCardApproval, type NativeCardApproval } from "@/lib/native-app";
+import { payWithNativeCardTerminal, rememberCardApproval, type NativeCardApproval, withRoParticle } from "@/lib/native-app";
 import { initialOrderManagementActionState } from "./action-state";
 import type { PointOrderMutation } from "./OrderPointOperationDialog";
 import { POSTPAY_ORDER_MAX_LINES, POSTPAY_ORDER_MAX_LINE_UNITS, POSTPAY_ORDER_MAX_REQUEST_LENGTH, POSTPAY_ORDER_MAX_TOTAL_UNITS, type PostpayOrderLineInput } from "@/lib/postpay-order-payload";
@@ -362,7 +362,7 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
         </div>
         <CardInstallmentSelect id={id + "-installment"} variant="pos" value={card ? card.installment : installment} onChange={setInstallment}
           show={viaTerminal && canChooseCardInstallment(terminal, total)} disabled={busy} />
-        {viaTerminal && terminal && !card ? <p className="am-ops-muted am-pos-note">주문을 넣은 뒤 {terminal.name}으로 결제해요{terminal.testMode ? " (시험 서버)" : ""}.</p> : null}
+        {viaTerminal && terminal && !card ? <p className="am-ops-muted am-pos-note">주문을 넣은 뒤 {withRoParticle(terminal.name)} 결제해요{terminal.testMode ? " (시험 서버)" : ""}.</p> : null}
         {card ? <p className={card.error ? "am-pos-error" : "am-ops-muted am-pos-note"} role={card.error ? "alert" : "status"}>
           {card.label}에 주문을 넣었어요. {card.charging ? "결제 앱에서 결제하고 있어요."
             : card.approval ? `카드 승인 완료 · 승인번호 ${card.approval.approvalNo}${card.error ? `. 결제 기록을 남기지 못했어요: ${card.error}` : ""}`

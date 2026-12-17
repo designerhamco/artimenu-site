@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useReceiptPaper, type ReceiptPrintEntry } from "@/components/mypage/ReceiptPrintSheet";
-import { isNativeApp, NATIVE_PRINTER_CHANGED_EVENT, nativePrinterInfo, printWithNativeApp, type NativePrinterInfo } from "@/lib/native-app";
+import { isNativeApp, NATIVE_PRINTER_CHANGED_EVENT, nativePlatform, nativePrinterInfo, printWithNativeApp, type NativePrinterInfo } from "@/lib/native-app";
 import { buildReceiptDocument } from "@/lib/receipt-document";
 
 /**
@@ -39,11 +39,11 @@ export function useReceiptPrint(entries: ReceiptPrintEntry[], done: () => void) 
   }, [entries]);
 }
 
-/** Inside the ArtiMenu app: the printer chosen there, refreshed when the app says it may have changed. */
-export function useNativePrinter(): { inApp: boolean; printer: NativePrinterInfo | null } {
-  const [state, setState] = useState<{ inApp: boolean; printer: NativePrinterInfo | null }>({ inApp: false, printer: null });
+/** Inside the ArtiMenu app (or with the Windows connector): the printer chosen there, refreshed when it may have changed. */
+export function useNativePrinter(): { inApp: boolean; platform: "android" | "windows" | null; printer: NativePrinterInfo | null } {
+  const [state, setState] = useState<{ inApp: boolean; platform: "android" | "windows" | null; printer: NativePrinterInfo | null }>({ inApp: false, platform: null, printer: null });
   useEffect(() => {
-    const sync = () => setState({ inApp: isNativeApp(), printer: nativePrinterInfo() });
+    const sync = () => setState({ inApp: isNativeApp(), platform: nativePlatform(), printer: nativePrinterInfo() });
     sync();
     window.addEventListener(NATIVE_PRINTER_CHANGED_EVENT, sync);
     document.addEventListener("visibilitychange", sync);
