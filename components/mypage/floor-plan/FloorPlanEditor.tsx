@@ -421,9 +421,9 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
   // 배치도 저장 is a white box at the bottom of the right column, always there (2026-12-14, user: "오른쪽에 일반적으로 늘
   // 보여지게", "검은띠 형태로 보여줄 필요도 없을 거같고"). Below 1280px it floats at the bottom of the window; phones show
   // it only while something is unsaved, because positions cannot be dragged there.
-  const saveBox = <section className="am-ops-floor-savebox am-tb-save" aria-label="배치도 저장" data-dirty={dirty || pending || undefined}>
+  const saveBox = <section className="am-tb-save" aria-label="배치도 저장" data-dirty={dirty || pending || undefined}>
     <p role="status">{dirty && !pending ? <i aria-hidden="true" /> : null}{savedState}</p>
-    <div className="am-ops-floor-savebox-tools">
+    <div className="am-tb-save-tools">
       <button type="button" className="am-btn" disabled={pending || !dirty} onClick={resetLayout}>수정 취소</button>
       <button type="button" className="am-btn am-btn-primary" onClick={save} disabled={pending || !dirty || Boolean(layoutLock)}>{pending ? "저장 중" : "배치도 저장"}</button>
     </div>
@@ -503,7 +503,7 @@ export default function FloorPlanEditor({ initial, points, onSave, registration,
       {room ? <span className="am-tb-meta">{room.name || "이름 없는 룸"} · {mobile || !grid ? `${roomPlacements.length}개 배치` : `${grid.columns * grid.rows}칸 중 ${roomPlacements.length}개 배치`}</span> : null}
       <AmOpsSpacer />
       {titleTools}
-      {!mobile ? <AmOpsWideToggle /> : null}
+      {!mobile ? <AmOpsWideToggle className="am-tb-headbtn" /> : null}
     </AmOpsTitlebarTools>
     <div className="am-ops-floor-body">
     <FloorPlanWorkspace roomManagement tools={<FloorPlanDesktopNotice returnFocusRef={registrationToolbarRef} />} footer={<><p id={helpId} className="sr-only" role="status">{selectedPoint ? `${selectedPoint.label} 선택됨 · ${mobile ? "모바일에서는 위치를 편집할 수 없어요." : "끌거나 방향키로 다른 빈칸에 옮길 수 있어요. ✕를 누르면 아직 배치 안 한 것으로 빠져요."}` : "테이블·키오스크를 고르거나 빈칸을 눌러 배치해 주세요."}</p></>}>

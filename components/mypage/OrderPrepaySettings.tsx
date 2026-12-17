@@ -3,7 +3,7 @@ import { useId, useState, useSyncExternalStore, useTransition } from "react";
 import "@/components/renewal/ops-prepay.css";
 import { amButtonClass, AmField, AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
-import { AmOpsCard, AmOpsChip, AmOpsSettingRow } from "@/components/renewal/AmOps";
+import { StCard, StChip, StRow } from "@/components/renewal/AmSt";
 import { useStepUp } from "@/components/renewal/AmStepUp";
 import { AlertCircle, Check, Copy, Eye, EyeOff, Lock } from "@/app/components/ui/site-icon";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
@@ -76,14 +76,14 @@ export default function OrderPrepaySettings({ menuId, initial, actions, testResu
   const result = testResult ? TEST_RESULTS[testResult] : undefined;
 
   if (!page.available) {
-    return <section className="am-ops-prepay" aria-label="선결제 설정">
-      <AmOpsCard flush title="선결제 설정"><div className="am-ops-srow-note">
+    return <section className="am-st-prepay" aria-label="선결제 설정">
+      <StCard flush title="선결제 설정"><div className="am-st-srow-note">
         <AmNotice tone={page.reason === "load-failed" ? "warning" : "info"} role="status">
           {page.reason === "not-ready" ? "선결제 연결을 준비하고 있어요. 열리면 여기서 결제 키를 넣을 수 있어요."
             : page.reason === "owner-only" ? "선결제는 사장님이 연결해요."
               : "연결 정보를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요."}
         </AmNotice>
-      </div></AmOpsCard>
+      </div></StCard>
     </section>;
   }
 
@@ -151,17 +151,17 @@ export default function OrderPrepaySettings({ menuId, initial, actions, testResu
     { label: "손님 결제 켜기", done: false, at: null },
   ];
   const current = steps.findIndex(step => !step.done);
-  const stateChip = stage === "live" ? <AmOpsChip tone="success">사용 중</AmOpsChip> : stage === "test" ? <AmOpsChip tone="info">테스트 키 연결됨</AmOpsChip> : <AmOpsChip>연결 전</AmOpsChip>;
+  const stateChip = stage === "live" ? <StChip tone="success">사용 중</StChip> : stage === "test" ? <StChip tone="info">테스트 키 연결됨</StChip> : <StChip>연결 전</StChip>;
 
-  const keyForm = <AmOpsCard flush title={stage === "none" ? "키 넣기" : stage === "live" ? "키 바꾸기" : testPassed ? "실제 키 넣기" : "키 넣기"}>
-    <div className="am-ops-prepay-form">
-      {rejected ? <p className="am-ops-prepay-band" role="alert"><AlertCircle aria-hidden="true" /><span>{rejected.error}</span></p> : null}
-      <div className="am-ops-prepay-envrow">
-        <div className="am-ops-chips" role="group" aria-label="키 종류">
+  const keyForm = <StCard flush title={stage === "none" ? "키 넣기" : stage === "live" ? "키 바꾸기" : testPassed ? "실제 키 넣기" : "키 넣기"}>
+    <div className="am-st-prepay-form">
+      {rejected ? <p className="am-st-prepay-band" role="alert"><AlertCircle aria-hidden="true" /><span>{rejected.error}</span></p> : null}
+      <div className="am-st-prepay-envrow">
+        <div className="am-st-chips" role="group" aria-label="키 종류">
           <button type="button" aria-pressed={environment === "test"} disabled={disabled} onClick={() => setEnvironment("test")}>테스트 키</button>
           <button type="button" aria-pressed={environment === "live"} disabled={disabled || liveLocked} onClick={() => setEnvironment("live")}>{liveLocked ? <Lock aria-hidden="true" /> : null}실제 키</button>
         </div>
-        {liveLocked ? <span className="am-ops-prepay-hint">테스트 결제를 통과하면 실제 키를 넣을 수 있어요</span> : null}
+        {liveLocked ? <span className="am-st-prepay-hint">테스트 결제를 통과하면 실제 키를 넣을 수 있어요</span> : null}
       </div>
       {fieldError("environment") ? <p className="am-error" role="alert">{fieldError("environment")}</p> : null}
       <AmField htmlFor={`${prefix}-ck`} label="클라이언트 키" error={fieldError("clientKey")} errorId={`${prefix}-ck-error`}>
@@ -169,7 +169,7 @@ export default function OrderPrepaySettings({ menuId, initial, actions, testResu
           placeholder={environment === "test" ? "test_ck_로 시작" : "live_ck_로 시작"} aria-invalid={Boolean(fieldError("clientKey"))} aria-describedby={fieldError("clientKey") ? `${prefix}-ck-error` : undefined} />
       </AmField>
       <AmField htmlFor={`${prefix}-sk`} label="시크릿 키" error={fieldError("secretKey")} errorId={`${prefix}-sk-error`}>
-        <div className="am-ops-prepay-secret">
+        <div className="am-st-prepay-secret">
           <input id={`${prefix}-sk`} className="am-input" type={showSecret ? "text" : "password"} value={secretKey} onChange={event => setSecretKey(event.target.value)} disabled={disabled} autoComplete="off" spellCheck={false}
             placeholder={environment === "test" ? "test_sk_로 시작" : "live_sk_로 시작"} aria-invalid={Boolean(fieldError("secretKey"))} aria-describedby={fieldError("secretKey") ? `${prefix}-sk-error` : undefined} />
           <button type="button" className={amButtonClass({ size: "icon" })} aria-label={showSecret ? "시크릿 키 가리기" : "시크릿 키 보기"} aria-pressed={showSecret} onClick={() => setShowSecret(value => !value)}>{showSecret ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}</button>
@@ -178,74 +178,74 @@ export default function OrderPrepaySettings({ menuId, initial, actions, testResu
       <AmField htmlFor={`${prefix}-wk`} label="웹훅 보안 키 · 선택">
         <input id={`${prefix}-wk`} className="am-input" type="password" value={webhookSecret} onChange={event => setWebhookSecret(event.target.value)} disabled={disabled} autoComplete="off" spellCheck={false} placeholder="개발자센터 › 웹훅에서 받은 보안 키" />
       </AmField>
-      <div className="am-ops-prepay-foot">
+      <div className="am-st-prepay-foot">
         <span>저장하면 키는 암호화돼요. 화면에는 끝 4자리만 보여요.</span>
         <button type="button" className={amButtonClass({ variant: "primary" })} disabled={disabled || !clientKey.trim() || !secretKey.trim() || (environment === "live" && liveLocked)} aria-busy={busy} onClick={save}>{busy ? "확인 중" : "연결 확인하고 저장"}</button>
       </div>
     </div>
-  </AmOpsCard>;
+  </StCard>;
 
-  return <section className="am-ops-prepay" aria-label="선결제 설정">
+  return <section className="am-st-prepay" aria-label="선결제 설정">
     <ActionFeedbackToast message={notice?.text} eventKey={notice?.event} />
     {stepUp.dialog}
-    <div className="am-ops-prepay-main">
+    <div className="am-st-prepay-main">
       {result ? <AmNotice tone={result.tone} role="status">{result.text}</AmNotice> : null}
       {plainError ? <AmNotice tone="error" role="alert">{plainError}</AmNotice> : null}
-      {stage === "none" ? <AmOpsCard flush title="결제 회사" meta={stateChip}>
-        <div className="am-ops-prepay-pg" role="radiogroup" aria-label="결제 회사">
-          <label className="am-ops-prepay-pgopt" data-on="true"><input type="radio" name={`${prefix}-pg`} defaultChecked /><span><b>토스페이먼츠</b><small>토스페이먼츠와 계약한 매장. 카드 · 간편결제 · 계좌이체</small></span></label>
-          <label className="am-ops-prepay-pgopt" data-disabled="true"><input type="radio" name={`${prefix}-pg`} disabled /><span><b>다른 결제 회사 <AmOpsChip>준비 중</AmOpsChip></b><small>KG이니시스 · NICE · KCP 등은 포트원으로 연결해요</small></span></label>
+      {stage === "none" ? <StCard flush title="결제 회사" meta={stateChip}>
+        <div className="am-st-prepay-pg" role="radiogroup" aria-label="결제 회사">
+          <label className="am-st-prepay-pgopt" data-on="true"><input type="radio" name={`${prefix}-pg`} defaultChecked /><span><b>토스페이먼츠</b><small>토스페이먼츠와 계약한 매장. 카드 · 간편결제 · 계좌이체</small></span></label>
+          <label className="am-st-prepay-pgopt" data-disabled="true"><input type="radio" name={`${prefix}-pg`} disabled /><span><b>다른 결제 회사 <StChip>준비 중</StChip></b><small>KG이니시스 · NICE · KCP 등은 포트원으로 연결해요</small></span></label>
         </div>
-      </AmOpsCard> : <AmOpsCard flush title="연결 단계" meta={stateChip}>
-        <ol className="am-ops-prepay-steps">
+      </StCard> : <StCard flush title="연결 단계" meta={stateChip}>
+        <ol className="am-st-prepay-steps">
           {steps.map((step, index) => <li key={step.label} data-state={step.done ? "done" : index === current ? "now" : "later"} aria-current={index === current ? "step" : undefined}>
             <i aria-hidden="true">{step.done ? <Check /> : index + 1}</i><b>{step.label}</b>
             <span>{step.done ? (step.at ? `${formatKoreanShortDateTime(step.at)} 완료` : "완료") : index === current ? "지금 할 일" : "다음에"}</span>
           </li>)}
         </ol>
-      </AmOpsCard>}
-      {stage === "test" ? <AmOpsCard flush title="테스트 결제" meta={testPassed ? <AmOpsChip tone="success">통과</AmOpsChip> : undefined}>
-        <AmOpsSettingRow label="1,000원 테스트 결제 해 보기" description="토스페이먼츠 결제창이 열려요. 테스트 키라 실제로 돈이 나가지 않고, 결제하면 바로 취소까지 해요.">
+      </StCard>}
+      {stage === "test" ? <StCard flush title="테스트 결제" meta={testPassed ? <StChip tone="success">통과</StChip> : undefined}>
+        <StRow label="1,000원 테스트 결제 해 보기" description="토스페이먼츠 결제창이 열려요. 테스트 키라 실제로 돈이 나가지 않고, 결제하면 바로 취소까지 해요.">
           <button type="button" className={amButtonClass({ variant: testPassed ? "outline" : "primary" })} disabled={disabled} aria-busy={testing} onClick={runTest}>{testing ? "여는 중" : testPassed ? "다시 해 보기" : "테스트 결제 해 보기"}</button>
-        </AmOpsSettingRow>
-      </AmOpsCard> : null}
-      {stage === "live" && live ? <AmOpsCard flush title="연결 정보" meta={stateChip}>
-        <AmOpsSettingRow label="토스페이먼츠 · 실제 키" description={`${live.clientKeyMasked} · sk ••••${live.secretLast4}${live.verifiedAt ? ` · ${formatKoreanShortDateTime(live.verifiedAt)} 연결` : ""}`}><span /></AmOpsSettingRow>
-        <AmOpsSettingRow label="결제 취소" description="조리 전 주문만, 전체 금액을 취소해요. 돈은 토스페이먼츠가 손님 카드로 돌려줘요."><span /></AmOpsSettingRow>
-        <AmOpsSettingRow label="연결 끊기" description="끊으면 손님은 나중에 결제로 주문해요. 지난 결제 기록은 남아요.">
+        </StRow>
+      </StCard> : null}
+      {stage === "live" && live ? <StCard flush title="연결 정보" meta={stateChip}>
+        <StRow label="토스페이먼츠 · 실제 키" description={`${live.clientKeyMasked} · sk ••••${live.secretLast4}${live.verifiedAt ? ` · ${formatKoreanShortDateTime(live.verifiedAt)} 연결` : ""}`}><span /></StRow>
+        <StRow label="결제 취소" description="조리 전 주문만, 전체 금액을 취소해요. 돈은 토스페이먼츠가 손님 카드로 돌려줘요."><span /></StRow>
+        <StRow label="연결 끊기" description="끊으면 손님은 나중에 결제로 주문해요. 지난 결제 기록은 남아요.">
           <button type="button" className={amButtonClass({ variant: "danger", size: "sm" })} disabled={disabled} onClick={() => setConfirmOff(true)}>연결 끊기</button>
-        </AmOpsSettingRow>
-      </AmOpsCard> : null}
-      {stage === "live" ? <details className="am-ops-fold"><summary><b>키 바꾸기</b><span>새 키를 넣으면 지금 키를 바꿔요</span></summary><div className="am-ops-fold-body">{keyForm}</div></details> : keyForm}
-      {stage !== "none" ? <AmOpsCard flush title="웹훅 주소" meta={<AmOpsChip>손님 결제와 함께 열려요</AmOpsChip>}>
-        <AmOpsSettingRow label={<span className="am-ops-prepay-url">{webhookUrl(live ?? test)}</span>} description="토스페이먼츠 개발자센터 › 웹훅 › 웹훅 등록에 넣고 ‘결제 상태 변경’을 고르세요. 손님이 결제 중 창을 닫아도 주문을 놓치지 않게 해 줘요.">
+        </StRow>
+      </StCard> : null}
+      {stage === "live" ? <details className="am-st-fold"><summary><b>키 바꾸기</b><span>새 키를 넣으면 지금 키를 바꿔요</span></summary><div className="am-st-fold-body">{keyForm}</div></details> : keyForm}
+      {stage !== "none" ? <StCard flush title="웹훅 주소" meta={<StChip>손님 결제와 함께 열려요</StChip>}>
+        <StRow label={<span className="am-st-prepay-url">{webhookUrl(live ?? test)}</span>} description="토스페이먼츠 개발자센터 › 웹훅 › 웹훅 등록에 넣고 ‘결제 상태 변경’을 고르세요. 손님이 결제 중 창을 닫아도 주문을 놓치지 않게 해 줘요.">
           <button type="button" className={amButtonClass({ size: "sm" })} disabled={!origin} onClick={() => copy(webhookUrl(live ?? test))}><Copy aria-hidden="true" />주소 복사</button>
-        </AmOpsSettingRow>
-      </AmOpsCard> : null}
+        </StRow>
+      </StCard> : null}
       {/* 손님 결제 방식 is the 결제 방식 card right above this, on the same 결제 tab (2026-12-17). */}
-      {stage === "test" && actions ? <div className="am-ops-prepay-off"><button type="button" className="am-ops-prepay-link" disabled={disabled} onClick={() => setConfirmOff(true)}>테스트 연결 끊기</button></div> : null}
+      {stage === "test" && actions ? <div className="am-st-prepay-off"><button type="button" className="am-st-prepay-link" disabled={disabled} onClick={() => setConfirmOff(true)}>테스트 연결 끊기</button></div> : null}
     </div>
-    <aside className="am-ops-prepay-aside">
-      {stage !== "none" ? <AmOpsCard flush title="지금 연결">
-        <dl className="am-ops-summary">
+    <aside className="am-st-prepay-aside">
+      {stage !== "none" ? <StCard flush title="지금 연결">
+        <dl className="am-st-summary">
           <div><dt>결제 회사</dt><dd>토스페이먼츠</dd></div>
           <div><dt>키</dt><dd>{(live ?? test) ? `${live ? "실제" : "테스트"} · sk ••••${(live ?? test)!.secretLast4}` : "-"}</dd></div>
           <div><dt>확인한 시각</dt><dd>{(live ?? test)?.verifiedAt ? formatKoreanShortDateTime((live ?? test)!.verifiedAt!) : "-"}</dd></div>
         </dl>
-      </AmOpsCard> : null}
-      <AmOpsCard flush title="키는 어디서 찾나요?">
-        <div className="am-ops-prepay-help">
+      </StCard> : null}
+      <StCard flush title="키는 어디서 찾나요?">
+        <div className="am-st-prepay-help">
           <ol><li>토스페이먼츠 <b>개발자센터</b>에 로그인</li><li><b>API 키</b> 메뉴에서 <b>API 개별 연동 키</b>를 열어요</li><li>클라이언트 키(ck)와 시크릿 키(sk)를 복사해 넣어요</li></ol>
-          <p className="am-ops-prepay-warn">결제위젯 키(gck · gsk)는 쓸 수 없어요</p>
+          <p className="am-st-prepay-warn">결제위젯 키(gck · gsk)는 쓸 수 없어요</p>
         </div>
-      </AmOpsCard>
-      <AmOpsCard flush title="알아 두세요">
-        <ul className="am-ops-prepay-help"><li>결제한 돈은 토스페이먼츠가 <b>매장 계좌</b>로 정산해요</li><li>수수료와 정산일은 매장과 토스페이먼츠의 계약대로예요</li><li>아티메뉴는 결제를 확인하고 주문을 만드는 일만 해요</li></ul>
-      </AmOpsCard>
+      </StCard>
+      <StCard flush title="알아 두세요">
+        <ul className="am-st-prepay-help"><li>결제한 돈은 토스페이먼츠가 <b>매장 계좌</b>로 정산해요</li><li>수수료와 정산일은 매장과 토스페이먼츠의 계약대로예요</li><li>아티메뉴는 결제를 확인하고 주문을 만드는 일만 해요</li></ul>
+      </StCard>
     </aside>
     <AmDialog open={confirmOff} onOpenChange={setConfirmOff} title="선결제 연결을 끊을까요?" size="sm" surface="ops" busy={busy}
       footer={<><button type="button" className={amButtonClass()} disabled={busy} onClick={() => setConfirmOff(false)}>돌아가기</button><button type="button" className={amButtonClass({ variant: "danger-fill" })} disabled={busy} aria-busy={busy} onClick={disconnect}>{busy ? "끊는 중" : "연결 끊기"}</button></>}>
-      <ul className="am-ops-prepay-help"><li>손님은 지금부터 <b>나중에 결제</b>로 주문해요</li><li>저장한 키는 지워져요. 다시 쓰려면 키를 새로 넣어요</li><li>지난 결제와 취소 기록은 남아요</li></ul>
+      <ul className="am-st-prepay-help"><li>손님은 지금부터 <b>나중에 결제</b>로 주문해요</li><li>저장한 키는 지워져요. 다시 쓰려면 키를 새로 넣어요</li><li>지난 결제와 취소 기록은 남아요</li></ul>
     </AmDialog>
   </section>;
 }

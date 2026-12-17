@@ -193,6 +193,7 @@ test("이전 기기별 설정 주소는 설정 데이터를 읽기 전에 테이
     "@/components/mypage/OrderSettingsCategories": {},
     "@/components/mypage/operation-settings-links": { callSettingsLinks: () => [], orderSettingsTab: () => "payment" },
     "@/components/renewal/AmOps": {},
+    "@/components/renewal/AmSt": {},
     "../../kitchen/KitchenAssignmentRules": {},
     "@/components/mypage/OrderReadyNotificationSettings": {},
     "@/components/mypage/AlimtalkWalletSettings": {},

@@ -18,7 +18,7 @@ import { initialCallItemActionState } from "./action-state";
 import { saveCallItemsAction } from "./actions";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { amButtonClass, AmNotice } from "@/components/renewal";
-import { AmOpsCard } from "@/components/renewal/AmOps";
+import { StCard } from "@/components/renewal/AmSt";
 
 export default function CallItemManager({
   menuSiteId,
@@ -65,7 +65,7 @@ export default function CallItemManager({
 
   // Store-operations C (2026-12-13): ops card and rows without the old site parts; the same draft, limits and save action.
   return (
-    <AmOpsCard title="호출 항목" meta={`${draft.length} / ${MAX_STAFF_CALL_ITEMS}`}
+    <StCard title="호출 항목" meta={`${draft.length} / ${MAX_STAFF_CALL_ITEMS}`}
       tools={<>
         <button type="button" disabled={pending} onClick={() => setDraft(getServiceStaffCallItems(service))} className={amButtonClass({ size: "sm" })}>
           기본 항목 불러오기
@@ -80,7 +80,7 @@ export default function CallItemManager({
         tone={state.status === "success" ? "success" : "error"}
         eventKey={state}
       />
-      <p className="am-ops-citems-lead">
+      <p className="am-st-citems-lead">
         손님이 고르는 요청 항목이에요. 최대 {MAX_STAFF_CALL_ITEMS}개까지, 저장해야 손님 화면에 반영돼요. 지난 호출 내역의 이름은 바뀌지 않아요.
       </p>
       {draft.length > MAX_STAFF_CALL_ITEMS ? (
@@ -88,13 +88,13 @@ export default function CallItemManager({
       ) : null}
 
       <form action={action}>
-        <fieldset disabled={pending} className="am-ops-citems">
+        <fieldset disabled={pending} className="am-st-citems">
         <input type="hidden" name="menuSiteId" value={menuSiteId} />
         <input type="hidden" name="itemsJson" value={serializedItems} />
         <ol>
         {draft.map((item, index) => (
-          <li key={item.key} className="am-ops-citem">
-            <span className="am-ops-citem-no" aria-hidden="true">{index + 1}</span>
+          <li key={item.key} className="am-st-citem">
+            <span className="am-st-citem-no" aria-hidden="true">{index + 1}</span>
             <input
               aria-label={`${index + 1}번 항목 이름`}
               value={item.label}
@@ -103,20 +103,20 @@ export default function CallItemManager({
               maxLength={MAX_STAFF_CALL_ITEM_LABEL_LENGTH}
               className="am-input"
             />
-            <label className="am-ops-citem-use">
+            <label className="am-st-citem-use">
               <SwitchPrimitive.Root checked={item.active} onCheckedChange={active => updateItem(index, { active })}
                 className="am-switch am-switch-sm" aria-label={`${item.label} 사용`}>
                 <SwitchPrimitive.Thumb className="am-switch-thumb" />
               </SwitchPrimitive.Root>
             </label>
-            <div className="am-ops-citem-tools">
-              <button type="button" onClick={() => moveItem(index, -1)} disabled={index === 0} className="am-ops-iconbtn" aria-label={`${item.label} 위로 이동`}>
+            <div className="am-st-citem-tools">
+              <button type="button" onClick={() => moveItem(index, -1)} disabled={index === 0} className="am-st-iconbtn" aria-label={`${item.label} 위로 이동`}>
                 <ArrowUp aria-hidden="true" />
               </button>
-              <button type="button" onClick={() => moveItem(index, 1)} disabled={index === draft.length - 1} className="am-ops-iconbtn" aria-label={`${item.label} 아래로 이동`}>
+              <button type="button" onClick={() => moveItem(index, 1)} disabled={index === draft.length - 1} className="am-st-iconbtn" aria-label={`${item.label} 아래로 이동`}>
                 <ArrowDown aria-hidden="true" />
               </button>
-              <button type="button" onClick={() => removeItem(index)} disabled={draft.length <= 1} className="am-ops-iconbtn" data-tone="danger" aria-label={`${item.label} 제거`}>
+              <button type="button" onClick={() => removeItem(index)} disabled={draft.length <= 1} className="am-st-iconbtn" data-tone="danger" aria-label={`${item.label} 제거`}>
                 <Trash2 aria-hidden="true" />
               </button>
             </div>
@@ -126,13 +126,13 @@ export default function CallItemManager({
 
         {state.status === "error" && state.message ? <AmNotice tone="error" role="alert">{state.message}</AmNotice> : null}
 
-        <div className="am-ops-citems-foot">
+        <div className="am-st-citems-foot">
           <button type="submit" disabled={pending} className={amButtonClass({ variant: "primary" })}>
             {pending ? "저장 중" : "호출 항목 저장"}
           </button>
         </div>
         </fieldset>
       </form>
-    </AmOpsCard>
+    </StCard>
   );
 }

@@ -39,7 +39,7 @@ export default function SelectedPointNameForm({ label, kind, disabled, actions, 
     }
   }}>
     <label htmlFor={inputId}>이름<span className="sr-only"> ({fieldLabel})</span></label>
-    <div className="am-ops-fadd">
+    <div className="am-tb-add">
       <input id={inputId} ref={input} name="pointName" value={value}
         required maxLength={80} disabled={disabled || pending} aria-invalid={Boolean(error)}
         aria-describedby={error ? `${inputId}-error` : undefined} onChange={event => { setInputValue(event.target.value); setError(""); }} />

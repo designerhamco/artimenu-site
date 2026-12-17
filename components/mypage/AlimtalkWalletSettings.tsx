@@ -15,7 +15,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import { ChevronLeft, ChevronRight, RefreshCw } from "@/app/components/ui/site-arrow";
-import { AmOpsCard } from "@/components/renewal/AmOps";
+import { StCard } from "@/components/renewal/AmSt";
 import { formatKoreanDateTime, formatKoreanShortDateTime } from "@/lib/korean-date-time";
 import { ALIMTALK_TOPUP_AMOUNTS, ALIMTALK_ENTRY_LABELS, ALIMTALK_REFUND_LABELS, type AlimtalkWalletAction, type AlimtalkWalletInput, type AlimtalkWalletView } from "@/lib/alimtalk-wallet";
 import { ALIMTALK_BILLING_TERMS_VERSION, ALIMTALK_BILLING_TERMS, ALIMTALK_BILLING_TERMS_TITLE } from "@/lib/alimtalk-billing-policy";
@@ -91,20 +91,20 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
       {compact ? (() => {
         const available = wallet.balance - wallet.reserved, empty = available <= 0;
         const count = wallet.unitPrice ? Math.max(0, Math.floor(available / wallet.unitPrice)) : 0;
-        return <div className="am-ops-walletcard" data-wallet-empty={empty ? "" : undefined}><AmOpsCard flush title="충전금"
+        return <div className="am-st-walletcard" data-wallet-empty={empty ? "" : undefined}><StCard flush title="충전금"
           help={<InfoTooltip label="알림톡 요금과 잔액 안내"><p>이 계정에서 관리하는 모든 메뉴판이 함께 쓰는 잔액이에요. 성공한 발송만 빠지고, 다시 보내도 성공하면 1건으로 세요.</p><p>발송 결과 확인·환불 처리 중인 금액은 쓸 수 있는 잔액에서 먼저 빼 둬요. 발송 실패나 환불 신청 취소가 확인되면 다시 쓸 수 있어요. 충전금은 따로 사라지지 않아요.</p><p>미사용 잔액은 수수료 없이 원래 결제수단으로 환불 신청할 수 있어요. 결과 확인 중인 발송이 있거나 이미 환불 신청 중이면 새로 신청할 수 없어요.</p></InfoTooltip>}
           tools={<><button type="button" className="am-text-link" aria-haspopup="dialog" onClick={()=>setGuideOpen(true)}>충전·환불 안내</button>
             <button type="button" className={amButtonClass({ size: "icon" })} disabled={busy || !action} aria-label="충전금 새로고침" title="새로고침" onClick={() => perform({ intent: "refresh" })}><RefreshCw aria-hidden="true" /></button></>}>
-          <div className="am-ops-srow am-ops-wallet">
-            <div className="am-ops-wl"><b className="am-num">{available.toLocaleString("ko-KR")}원</b>
+          <div className="am-st-srow am-st-wallet">
+            <div className="am-st-wl"><b className="am-num">{available.toLocaleString("ko-KR")}원</b>
               <span>{wallet.unitPrice === null ? "요금 설정 전" : `1건 ${won(wallet.unitPrice)} · ${empty ? "보낼 수 있는 건 0건" : `약 ${count.toLocaleString("ko-KR")}건`}`}{wallet.reserved > 0 ? ` · 확인 중 ${won(wallet.reserved)}` : ""}</span></div>
             {!empty && <button type="button" className={amButtonClass({ size: "sm" })} disabled={refundDisabled} onClick={()=>{setError(undefined);setRefundQuote({id:crypto.randomUUID(),amount:wallet.balance});}}>미사용 잔액 환불</button>}
             {allowCheckout && <button type="button" className={amButtonClass({ variant: "primary", size: "sm" })} disabled={busy || !action || !wallet.checkoutEnabled} onClick={() => {setError(undefined);setAgreed(false);setCheckoutOpen(true);}}>충전하기</button>}
           </div>
-          {wallet.frozen && <div className="am-ops-srow-note"><AmNotice tone="error" role="alert">취소된 충전 결제 확인이 필요해 잔액 사용을 멈췄어요. 고객지원에 문의해 주세요.</AmNotice></div>}
-          {allowCheckout && !wallet.checkoutEnabled && <div className="am-ops-srow-note"><AmNotice tone="info">{wallet.message ?? "충전 결제와 요금 안내를 검수하고 있어요. 실제 카드 결제는 아직 열리지 않았어요."}</AmNotice></div>}
-          {error && !checkoutOpen && !refundQuote && <div className="am-ops-srow-note"><AmNotice tone="error" role="alert">{error}</AmNotice></div>}
-        </AmOpsCard></div>;
+          {wallet.frozen && <div className="am-st-srow-note"><AmNotice tone="error" role="alert">취소된 충전 결제 확인이 필요해 잔액 사용을 멈췄어요. 고객지원에 문의해 주세요.</AmNotice></div>}
+          {allowCheckout && !wallet.checkoutEnabled && <div className="am-st-srow-note"><AmNotice tone="info">{wallet.message ?? "충전 결제와 요금 안내를 검수하고 있어요. 실제 카드 결제는 아직 열리지 않았어요."}</AmNotice></div>}
+          {error && !checkoutOpen && !refundQuote && <div className="am-st-srow-note"><AmNotice tone="error" role="alert">{error}</AmNotice></div>}
+        </StCard></div>;
       })() : <section className="am-card" aria-label="알림톡 잔액" data-wallet-empty={wallet.balance - wallet.reserved <= 0 ? "" : undefined}>
         <div className="am-row-between">
           <AmBalance
@@ -175,7 +175,7 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
         </nav> : null}
         </>;
         const count = <span className="am-count">모든 메뉴판 함께 · 최근 50건</span>;
-        return foldHistory ? <details className="am-ops-fold" aria-label="알림톡 충전 및 이용 내역">
+        return foldHistory ? <details className="am-st-fold" aria-label="알림톡 충전 및 이용 내역">
           <summary><b>충전·이용 내역</b>{count}</summary>
           <div className="am-card" data-flush="">{list}</div>
         </details> : <section className="am-card" data-flush="" aria-label="알림톡 충전 및 이용 내역">

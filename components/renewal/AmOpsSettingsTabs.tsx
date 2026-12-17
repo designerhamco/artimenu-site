@@ -33,10 +33,10 @@ export default function AmOpsSettingsTabs<K extends string>({ label, tabs, initi
     refs.current[next]?.focus();
   };
   return <AmOpsSettingsLayout nav={<>
-    <div role="tablist" aria-label={label} aria-orientation="vertical" className="am-ops-setnav-list">
+    <div role="tablist" aria-label={label} aria-orientation="vertical" className="am-st-setnav-list">
       {tabs.map((tab, index) => <button key={tab.value} ref={element => { refs.current[index] = element; }} type="button" role="tab"
         id={`${id}-tab-${tab.value}`} aria-controls={`${id}-panel-${tab.value}`} aria-selected={current === tab.value} tabIndex={current === tab.value ? 0 : -1}
-        className="am-ops-setnav-item" onClick={() => setCurrent(tab.value)} onKeyDown={event => onKeyDown(event, index)}>
+        className="am-st-setnav-item" onClick={() => setCurrent(tab.value)} onKeyDown={event => onKeyDown(event, index)}>
         <AmOpsSettingsItemBody icon={tab.icon} label={tab.label} meta={tab.meta} />
       </button>)}
     </div>
