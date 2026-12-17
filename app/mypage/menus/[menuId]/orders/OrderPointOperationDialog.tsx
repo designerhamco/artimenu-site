@@ -7,7 +7,7 @@ import { formatAmount } from "@/components/mypage/OrderReceipt";
 import { useNativeCardTerminal } from "@/components/mypage/useNativeCardTerminal";
 import { CardInstallmentSelect, canChooseCardInstallment } from "@/components/mypage/CardInstallmentSelect";
 import { CardRefundCancelFields, CardRefundCancelNotices, cardRefundButtonLabel, useCardRefundCancel } from "@/components/mypage/CardRefundCancel";
-import { payWithNativeCardTerminal, rememberCardApproval, type NativeCardApproval } from "@/lib/native-app";
+import { payWithNativeCardTerminal, rememberCardApproval, type NativeCardApproval, withRoParticle } from "@/lib/native-app";
 import { canCancelTableOrder, canRecordTableOrderPayment, canRefundPaidOrder } from "@/lib/order-management";
 import type { OrderDashboardOrder, OrderDashboardPageData } from "@/lib/server/order-management-service";
 import { initialOrderManagementActionState, type OrderManagementActionState } from "./action-state";
@@ -163,7 +163,7 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
         ))}
         {payment && <CardInstallmentSelect id={`${formId}-installment`} value={installment} onChange={setInstallment}
           show={viaTerminal && canChooseCardInstallment(terminal, amount)} disabled={busy} />}
-        {payment && terminal && method === "manual_card" && !card.approval && !card.error && <AmNotice tone="info">카드는 {terminal.name}으로 결제해요{terminal.testMode ? " (시험 서버)" : ""}. 승인되면 결제 완료로 기록해요.</AmNotice>}
+        {payment && terminal && method === "manual_card" && !card.approval && !card.error && <AmNotice tone="info">카드는 {withRoParticle(terminal.name)} 결제해요{terminal.testMode ? " (시험 서버)" : ""}. 승인되면 결제 완료로 기록해요.</AmNotice>}
         {card.error && <AmNotice tone="error" role="alert">{card.error}</AmNotice>}
         <CardRefundCancelNotices card={cardCancel} recordFailed={feedback.status === "error"} retryLabel="환불하고 취소" />
         {card.approval && <AmNotice tone={feedback.status === "error" ? "warning" : "success"} role="status">

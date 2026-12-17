@@ -70,6 +70,13 @@ const serviceCopy = {
   },
 } as const;
 
+function homePlanPrice(service: "basic" | "dining" | "display") {
+  if (service === "display") return templateSubscriptionPricing.display;
+  return service === "basic"
+    ? templateSubscriptionPricing.singlePage
+    : templateSubscriptionPricing.multiPage;
+}
+
 export function MarketingShell({ children, surface = "default" }: { children: React.ReactNode; surface?: "default" | "dining" }) {
   return (
     <div className={styles.shell} data-surface={surface}>
@@ -355,35 +362,18 @@ export function MarketingHome() {
                     ][i]
                   }
                 </p>
-                {service === "display" ? (
-                  <div className={styles.planPrice}>준비 중</div>
-                ) : (
-                  <div className={styles.planPrice}>
-                    <small>월</small>
-                    <strong>
-                      {(service === "basic"
-                        ? templateSubscriptionPricing.singlePage
-                            .earlyBirdMonthly
-                        : templateSubscriptionPricing.multiPage.earlyBirdMonthly
-                      ).toLocaleString("ko-KR")}
-                    </strong>
-                    <small>원</small>
-                  </div>
-                )}
-                {service !== "display" ? (
-                  <p className={styles.priceNote}>
-                    얼리버드 · 정상가 월{" "}
-                    {(service === "basic"
-                      ? templateSubscriptionPricing.singlePage.regularMonthly
-                      : templateSubscriptionPricing.multiPage.regularMonthly
-                    ).toLocaleString("ko-KR")}
-                    원 · 부가세 포함
-                  </p>
-                ) : (
-                  <p className={styles.priceNote}>
-                    신규 신청은 정식 공개 후 안내합니다.
-                  </p>
-                )}
+                <div className={styles.planPrice}>
+                  <small>월</small>
+                  <strong>
+                    {homePlanPrice(service).earlyBirdMonthly.toLocaleString("ko-KR")}
+                  </strong>
+                  <small>원</small>
+                </div>
+                <p className={styles.priceNote}>
+                  얼리버드 · 정상가 월{" "}
+                  {homePlanPrice(service).regularMonthly.toLocaleString("ko-KR")}
+                  원 · 부가세 포함
+                </p>
                 <ServiceHomeLink
                   href={SERVICE_HOME_HREFS[service]}
                   className={buttonVariants({ variant: "outline", size: "lg" })}
@@ -391,18 +381,12 @@ export function MarketingHome() {
                   플랜 알아보기
                   <ArrowRight size={16} aria-hidden="true" />
                 </ServiceHomeLink>
-                {service !== "display" ? (
-                  <Link
-                    href="/templates"
-                    className={buttonVariants({ size: "lg" })}
-                  >
-                    이 플랜으로 시작
-                  </Link>
-                ) : (
-                  <span className={styles.disabledAction} aria-disabled="true">
-                    신청 준비 중
-                  </span>
-                )}
+                <Link
+                  href={`/templates?plan=${service}`}
+                  className={buttonVariants({ size: "lg" })}
+                >
+                  이 플랜으로 시작
+                </Link>
               </article>
             ))}
           </div>

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import WindowsConnectorBridge from "@/components/mypage/WindowsConnectorBridge";
 import Link from "next/link";
 import { AmOpsBrandMark, AmOpsShell, type AmOpsNavItem } from "@/components/renewal/AmOpsShell";
 import { StCard, StRow, StSummary } from "@/components/renewal/AmSt";
@@ -80,6 +81,7 @@ export default async function SettingsFixture({ searchParams }: { searchParams: 
       </div>} />;
   return <AmOpsShell canvas="muted" look="editorial" title="설정" meta="주문 · 호출 · 알림을 한곳에서" items={items}
     brand={<AmOpsBrandMark name="메종 마레 성수" colorKey={SITE} />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}>
+    <WindowsConnectorBridge />
     <div className="am-st">{body}</div>
   </AmOpsShell>;
 }

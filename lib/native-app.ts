@@ -12,6 +12,8 @@ export const NATIVE_PRINTER_CHANGED_EVENT = "artimenu-native-printer-changed";
 const NATIVE_PRINT_TIMEOUT_MS = 45_000;
 
 type NativeBridge = {
+  /** "windows" for the Windows connector's bridge (lib/windows-connector.ts); missing in the Android app. */
+  platform?(): string;
   version(): string;
   printerInfo(): string;
   print(jobId: string, documents: string): void;
@@ -24,7 +26,8 @@ type NativeBridge = {
   cancelCardPayment?(jobId: string, request: string): void;
 };
 
-export type NativePrinterConnection = "usb" | "bluetooth" | "network";
+/** "windows": a printer installed in Windows, reached through the Windows connector. */
+export type NativePrinterConnection = "usb" | "bluetooth" | "network" | "windows";
 export type NativePrinterInfo = { name: string; connection: NativePrinterConnection };
 
 function bridge(): NativeBridge | null {
@@ -33,9 +36,20 @@ function bridge(): NativeBridge | null {
   return candidate && typeof candidate.print === "function" ? candidate : null;
 }
 
-/** True inside the ArtiMenu app. */
+/** True inside the ArtiMenu app, or with the Windows connector answering on this PC. */
 export function isNativeApp(): boolean {
   return bridge() !== null;
+}
+
+/** Which bridge the page has: the Android app, the Windows connector, or none. */
+export function nativePlatform(): "android" | "windows" | null {
+  const native = bridge();
+  if (!native) return null;
+  try {
+    return native.platform?.() === "windows" ? "windows" : "android";
+  } catch {
+    return "android";
+  }
 }
 
 /** The app's answer to printerInfo(): `{ "configured": true, "name": "...", "connection": "usb" }`. */
@@ -44,7 +58,7 @@ export function parseNativePrinterInfo(raw: unknown): NativePrinterInfo | null {
   try {
     const value = JSON.parse(raw) as { configured?: unknown; name?: unknown; connection?: unknown };
     if (value.configured !== true || typeof value.name !== "string" || !value.name) return null;
-    if (value.connection !== "usb" && value.connection !== "bluetooth" && value.connection !== "network") return null;
+    if (value.connection !== "usb" && value.connection !== "bluetooth" && value.connection !== "network" && value.connection !== "windows") return null;
     return { name: value.name, connection: value.connection };
   } catch {
     return null;
@@ -107,6 +121,14 @@ export const CARD_INSTALLMENT_MONTHS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as c
 
 export function isValidCardInstallment(months: number, amount: number): boolean {
   return months === 0 || (Number.isInteger(months) && months >= 2 && months <= 12 && amount >= CARD_INSTALLMENT_MIN_AMOUNT);
+}
+/** "{name}으로" / "{name}로": the right particle after the terminal's name (no 받침 or ㄹ 받침 → 로). */
+export function withRoParticle(name: string): string {
+  const last = name.trim().slice(-1);
+  const code = last.charCodeAt(0) - 0xac00;
+  if (code < 0 || code > 11171) return `${name}(으)로`;
+  const final = code % 28;
+  return final === 0 || final === 8 ? `${name}로` : `${name}으로`;
 }
 export type NativeCardApproval = { approvalNo: string; approvalDate: string; cardName: string; amount: number; installment: string };
 

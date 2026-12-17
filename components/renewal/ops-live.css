@@ -509,7 +509,6 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
 .am-ops-shell .am-ops-kcard-head > .am-ops-elapsed { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* 직접 주문 받기 loading (2026-12-14, user: "화면 중앙에 띄워주고 progress bar"): centred over the menu side with a moving bar. */
-@keyframes am-pos-loading { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
 
 /* 주방 검토 (2026-12-14, user: "추천대로", "어둡게 했을 때 스위치가 잘 안보이네"). */
 /* 메뉴 필터: a white outlined icon button like the other tools, a black count while it filters. */
