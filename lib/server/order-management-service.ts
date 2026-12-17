@@ -941,7 +941,7 @@ export async function markOrderManualPayment({
 }
 
 /**
- * 카드 승인번호 저장 (2026-12-17, migration 20261217120000_add_order_card_approvals.sql). Best effort after the payment
+ * 카드 승인번호 저장 (2026-12-17, migration 20261217084309_add_order_card_approvals.sql). Best effort after the payment
  * is recorded: before the migration (or on any error) the payment stands and only the approval is not kept, so
  * 환불 후 취소 falls back to this device's copy or the card slip.
  */
