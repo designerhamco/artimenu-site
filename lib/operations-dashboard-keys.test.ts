@@ -52,6 +52,7 @@ async function renderDashboard(menuSiteId: string) {
     "react/jsx-runtime": jsxRuntime, "next/link": { default: stub }, "@/app/components/ui/site-icon": icons, "@/app/components/ui/site-arrow": { ArrowUpRight: stub },
     "@/components/renewal/AmSm": { ...Object.fromEntries(["SmBox", "SmEmpty", "SmLocked", "SmNum", "SmRows", "SmSetup", "SmSide", "SmStatus", "SmStrip", "SmTodo", "SmWork"].map(name => [name, wrap])), smElapsed: (minutes: number) => `${minutes}분` },
     "@/components/renewal/AmOpsFavorites": { default: stub },
+    "@/components/renewal/AmLk": { LkPage: wrap },
     "@/components/renewal/AmOpsNewWindowLink": { default: stub },
     "@/components/mypage/OrderCardSummary": { LATE_ORDER_MINUTES: 15 },
     "next/navigation": { redirect() { assert.fail("Authenticated dashboard must render"); } },

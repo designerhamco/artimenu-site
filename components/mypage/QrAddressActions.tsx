@@ -21,7 +21,7 @@ export default function QrAddressActions({
   appearance,
 }: {
   /** "renewal": am-* markup for the renewal QR dialog; "compact": just the two small am-* buttons (table rows). */
-  appearance?: "renewal" | "compact" | "icons" | "ops";
+  appearance?: "renewal" | "compact" | "icons" | "page" | "row";
   copyKey: string;
   feedbackLabel: string;
   fileName: string;
@@ -45,6 +45,16 @@ export default function QrAddressActions({
     }
   }
 
+  // QR page rows, editorial (2026-12-17, canvas RestE2 03): two 36px outlined icon buttons.
+  if (appearance === "row") {
+    return <>
+      <button type="button" onClick={copyUrl} disabled={disabled} aria-label={`${feedbackLabel} 주소 복사`} title={disabled ? disabledReason ?? undefined : "주소 복사"} className="am-qp-ib">
+        {copyStatus === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+      </button>
+      <QrDownloadButton feedbackLabel={feedbackLabel} fileName={fileName} path={path} publicBaseUrl={publicBaseUrl} disabled={disabled} disabledReason={disabledReason}
+        className="am-qp-ib" icon={<Download aria-hidden="true" />} />
+    </>;
+  }
   // Store-operations QR cards (OpsSubC6 16): two 36px icon buttons.
   if (appearance === "icons") {
     return <>
@@ -55,16 +65,16 @@ export default function QrAddressActions({
         className="am-ops-ibtn" icon={<Download aria-hidden="true" />} />
     </>;
   }
-  // Store-operations 대표 메뉴 QR (OpsSubC6 16): the address on a gray line, then two equal buttons.
-  if (appearance === "ops") {
+  // 대표 메뉴 QR on the QR page, editorial (2026-12-17, canvas RestE2 03): the address on a gray line, then two equal buttons.
+  if (appearance === "page") {
     return <>
-      <span className="am-ops-qrm-url" title={publicUrl}>{publicUrl.replace(/^https?:\/\//, "").replace(/\?mode=customer$/, "")}</span>
-      <div className="am-ops-qrm-row" title={disabled ? disabledReason ?? undefined : undefined}>
-        <button type="button" onClick={copyUrl} disabled={disabled} className="am-btn"><Copy aria-hidden="true" />{copyStatus === "copied" ? "복사 완료" : "주소 복사"}</button>
+      <span className="am-qp-url" title={publicUrl}>{publicUrl.replace(/^https?:\/\//, "").replace(/\?mode=customer$/, "")}</span>
+      <div className="am-qp-two" title={disabled ? disabledReason ?? undefined : undefined}>
+        <button type="button" onClick={copyUrl} disabled={disabled} className="am-qp-btn"><Copy aria-hidden="true" />{copyStatus === "copied" ? "복사 완료" : "주소 복사"}</button>
         <QrDownloadButton feedbackLabel={feedbackLabel} fileName={fileName} path={path} publicBaseUrl={publicBaseUrl} disabled={disabled} disabledReason={disabledReason}
-          className="am-btn" icon={<><Download aria-hidden="true" />QR 받기</>} />
+          className="am-qp-btn" icon={<><Download aria-hidden="true" />QR 받기</>} />
       </div>
-      {disabled && disabledReason ? <p className="am-ops-qrm-why">{disabledReason}</p> : null}
+      {disabled && disabledReason ? <p className="am-qp-why">{disabledReason}</p> : null}
     </>;
   }
 

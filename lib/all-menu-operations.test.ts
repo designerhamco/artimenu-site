@@ -30,8 +30,10 @@ test("전체 메뉴판은 기능별로 허용된 베이직·다이닝만 포함�
   const sites = [site(1), site(2, "dining_aube_table_a", false, true), site(3, "display_menu_a"), site(4, "unknown"), site(5, "cafe_design_a", false, false)];
   assert.deepEqual(allMenuOperationSites(sites, "orders").map(site => site.menuSiteId), [id(1)]);
   assert.deepEqual(allMenuOperationSites(sites, "calls").map(site => site.menuSiteId), [id(1), id(2)]);
-  assert.equal(allMenuOperationsHref("orders"), "/mypage/operations/orders");
-  assert.equal(allMenuOperationsHref("call-items"), "/mypage/operations/calls");
+  // 전체 메뉴판 has 요약 and 매출 only (2026-12-17): counter and calls are per store.
+  assert.equal(allMenuOperationsHref("orders"), "/mypage/operations?site=all");
+  assert.equal(allMenuOperationsHref("call-items"), "/mypage/operations?site=all");
+  assert.equal(allMenuOperationsHref("sales"), "/mypage/operations/sales");
   assert.equal(allMenuOperationsHref("tables"), "/mypage/operations?site=all");
 });
 

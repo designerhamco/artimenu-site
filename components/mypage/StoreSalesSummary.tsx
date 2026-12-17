@@ -2,6 +2,9 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "@/app/components/ui/site-arrow";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import type { SalesMonthSummary } from "@/lib/sales-summary";
+import type { AllMenuSalesStore } from "@/lib/all-menu-sales";
+import type { AllMenuSalesSkipped } from "@/lib/server/all-menu-sales-service";
+import { AmOpsBrandMark } from "@/components/renewal/AmOpsShell";
 
 export const formatSalesAmount = (amount: number) => `${amount.toLocaleString("ko-KR")}원`;
 const count = (value: number) => value.toLocaleString("ko-KR");
@@ -77,8 +80,14 @@ export function SalesMonthNav({ navigation }: { navigation: SalesMonthNavigation
  * collected amount (34px) and three numbers, then the daily calendar in soft orange steps (the best day strong orange); beside it 많이 팔린 메뉴 (6 then
  * 모두 보기), 결제 수단 and 취소 · 미결제. Values are the existing monthly summary; nothing new is computed.
  */
-export default function StoreSalesSummary({ summary, menuId, ordersAvailable, navigation }: {
-  summary: SalesMonthSummary; menuId: string; ordersAvailable: boolean; navigation: SalesMonthNavigation;
+export default function StoreSalesSummary({ summary, menuId, ordersAvailable, navigation, scope }: {
+  summary: Omit<SalesMonthSummary, "topItems"> & { topItems: Array<SalesMonthSummary["topItems"][number] & { store?: { id: string; name: string } }> };
+  /** The menu of a one-menu page; 전체 메뉴판 has none (no 카운터 link). */
+  menuId?: string;
+  ordersAvailable: boolean;
+  navigation: SalesMonthNavigation;
+  /** 전체 메뉴판 매출 (2026-12-17, canvas RestE2 04): the menus added up, one row each, plus the ones left out. */
+  scope?: { stores: AllMenuSalesStore[]; skipped: AllMenuSalesSkipped[]; month: string | null };
 }) {
   const month = `${summary.month}월`;
   const visibleDays = navigation.current ? summary.days.slice(0, Number(summary.today.date.slice(-2))) : summary.days;
@@ -95,10 +104,11 @@ export default function StoreSalesSummary({ summary, menuId, ordersAvailable, na
     { label: "취소 주문", value: `${count(summary.orderStates.cancelledOrderCount)}건`, foot: formatSalesAmount(summary.orderStates.cancelledOrderAmount) },
     { label: "접수 주문", value: `${count(summary.monthTotals.orderCount)}건`, foot: "취소 포함" },
   ];
-  const unpaidLink = navigation.current && ordersAvailable && summary.orderStates.unpaidOrderCount > 0;
-  const topRows = summary.topItems.map((item, index) => <li key={item.name} title={`${count(item.quantity)}개 · ${formatSalesAmount(item.collectedAmount)}`}>
+  const unpaidLink = Boolean(menuId) && navigation.current && ordersAvailable && summary.orderStates.unpaidOrderCount > 0;
+  const unpaidBy = scope ? scope.stores.filter(store => store.unpaidOrderCount > 0).map(store => `${store.name} ${count(store.unpaidOrderCount)}`).join(" · ") : "";
+  const topRows = summary.topItems.map((item, index) => <li key={`${item.store?.id ?? ""}:${item.name}`} title={`${item.store ? `${item.store.name} · ` : ""}${count(item.quantity)}개 · ${formatSalesAmount(item.collectedAmount)}`}>
     <i>{index + 1}</i>
-    <span className="am-sl-nm">{item.name}</span>
+    <span className="am-sl-nm">{item.store ? <span className="am-sl-tmk"><AmOpsBrandMark name={item.store.name} colorKey={item.store.id} /><span className="sr-only">{item.store.name} · </span></span> : null}{item.name}</span>
     <span className="am-sl-q">{count(item.quantity)}개</span>
     <b>{count(item.collectedAmount)}<span className="sr-only">원</span></b>
     <span className="am-sl-bar" aria-hidden="true"><u style={{ width: `${Math.max(2, Math.round(item.quantity / topMax * 100))}%` }} /></span>
@@ -107,7 +117,7 @@ export default function StoreSalesSummary({ summary, menuId, ordersAvailable, na
     <section className="am-sl-main" aria-label="매출 요약">
       <div className="am-sl-hero">
         <div className="am-sl-total">
-          <p>{month} 결제 완료<InfoTooltip label="결제 완료액 안내"><p>매장에서 결제 완료로 처리한 카드·현금 주문과 온라인 결제 주문을 더해요. 취소·환불·미결제 주문은 빼고, 정산 금액이나 수수료는 반영하지 않아요.</p><p>주문 수는 주문이 들어온 날, 결제 완료액은 결제를 마친 날을 기준으로 세고, 날짜는 한국 시간이에요.</p></InfoTooltip></p>
+          <p>{month} 결제 완료{scope ? <small className="am-sl-scope"> · 메뉴판 {count(scope.stores.length)}곳 합계</small> : null}<InfoTooltip label="결제 완료액 안내">{scope ? <p>매출을 볼 수 있는 메뉴판의 결제 완료액을 더했어요. 메뉴판마다의 값은 매장별 표에서, 자세한 내용은 그 메뉴판의 매출에서 봐요.</p> : null}<p>매장에서 결제 완료로 처리한 카드·현금 주문과 온라인 결제 주문을 더해요. 취소·환불·미결제 주문은 빼고, 정산 금액이나 수수료는 반영하지 않아요.</p><p>주문 수는 주문이 들어온 날, 결제 완료액은 결제를 마친 날을 기준으로 세고, 날짜는 한국 시간이에요.</p></InfoTooltip></p>
           <b>{formatSalesAmount(summary.monthTotals.collectedAmount)}</b>
           <small>{summary.monthTotals.paidOrderCount > 0 ? `결제 완료 ${count(summary.monthTotals.paidOrderCount)}건` : "아직 결제된 주문이 없어요"}</small>
           {navigation.current && summary.today.collectedAmount > 0 ? <span className="am-sl-today">오늘 <b>+{formatSalesAmount(summary.today.collectedAmount)}</b></span> : null}
@@ -116,16 +126,40 @@ export default function StoreSalesSummary({ summary, menuId, ordersAvailable, na
           {stats.map(stat => <div key={stat.label} title={stat.foot}><dt>{stat.label}</dt><dd>{stat.value}</dd><dd className="sr-only">{stat.foot}</dd></div>)}
         </dl>
       </div>
+      {scope ? <>
+        <div className="am-sl-calh"><h2>매장별</h2><span>{month} 결제 완료가 많은 순</span></div>
+        <table className="am-sl-stores">
+          <thead><tr>
+            <th scope="col">매장</th><th scope="col" data-num>결제 완료</th><th scope="col">비율</th>
+            {navigation.current ? <th scope="col" data-num data-wide>오늘</th> : null}
+            <th scope="col" data-num data-wide>결제 건수</th><th scope="col"><span className="sr-only">매출 보기</span></th>
+          </tr></thead>
+          <tbody>
+            {scope.stores.map(store => <tr key={store.id}>
+              <th scope="row"><Link href={`/mypage/menus/${store.id}/sales${scope.month ? `?month=${scope.month}` : ""}`} className="am-sl-store"><AmOpsBrandMark name={store.name} colorKey={store.id} /><span>{store.name}</span></Link></th>
+              <td data-num><b>{formatSalesAmount(store.collectedAmount)}</b></td>
+              <td><span className="am-sl-share"><i aria-hidden="true"><u style={{ width: `${Math.max(store.share ? 2 : 0, store.share)}%` }} /></i><small>{store.share}%</small></span></td>
+              {navigation.current ? <td data-num data-wide>{formatSalesAmount(store.todayAmount)}</td> : null}
+              <td data-num data-wide>{count(store.paidOrderCount)}건</td>
+              <td data-link aria-hidden="true"><Link tabIndex={-1} href={`/mypage/menus/${store.id}/sales${scope.month ? `?month=${scope.month}` : ""}`} className="am-sl-link">매출 보기<ChevronRight aria-hidden="true" /></Link></td>
+            </tr>)}
+            {scope.skipped.map(store => <tr key={store.id} data-off="">
+              <th scope="row"><span className="am-sl-store"><span className="am-sl-store-off" aria-hidden="true">{store.name.slice(0, 1)}</span><span>{store.name}</span></span></th>
+              <td colSpan={navigation.current ? 5 : 4}>{store.reason}</td>
+            </tr>)}
+          </tbody>
+        </table>
+      </> : null}
       <div className="am-sl-calh">
         <h2>날마다 결제 완료액</h2>
-        <span>진할수록 많이 판 날{navigation.current ? " · 오늘은 굵은 테두리" : ""}</span>
+        <span>{scope ? "메뉴판 합계 · " : ""}진할수록 많이 판 날{navigation.current ? " · 오늘은 굵은 테두리" : ""}</span>
         <span className="am-sl-key" aria-hidden="true">적음<i data-level="1" /><i data-level="2" /><i data-level="3" /><i data-level="4" />많음</span>
       </div>
       <DailyCalendar days={summary.days} todayDate={navigation.current ? summary.today.date : null} />
     </section>
     <div className="am-sl-side">
       <section className="am-sl-box" aria-label="많이 팔린 메뉴">
-        <h2>많이 팔린 메뉴 <small>10위까지</small></h2>
+        <h2>많이 팔린 메뉴 <small>{scope ? "메뉴판마다 따로 · " : ""}10위까지</small></h2>
         {!summary.topItems.length ? <p className="am-sl-empty">아직 결제된 메뉴가 없어요</p> : <>
           <ol className="am-sl-top">{topRows.slice(0, TOP_VISIBLE)}</ol>
           {topRows.length > TOP_VISIBLE ? <details className="am-sl-more">
@@ -160,6 +194,7 @@ export default function StoreSalesSummary({ summary, menuId, ordersAvailable, na
           <li data-alert={summary.orderStates.unpaidOrderCount > 0 ? "" : undefined}>
             <span className="am-sl-nm">{navigation.current ? "아직 결제 안 됨" : "미결제로 남은 주문"}</span>
             <b>{count(summary.orderStates.unpaidOrderCount)}건 · {formatSalesAmount(summary.orderStates.unpaidOrderAmount)}</b>
+            {unpaidBy ? <small className="am-sl-by">{unpaidBy}</small> : null}
             {unpaidLink ? <Link href={`/mypage/menus/${menuId}/orders?stage=unpaid`} className="am-sl-link">카운터에서 보기<ChevronRight aria-hidden="true" /></Link> : null}
           </li>
         </ul>

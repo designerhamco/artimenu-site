@@ -98,5 +98,7 @@ test("쓸 수 없는 운영 기능은 대시보드로 조용히 돌아가지 않
   }
   const locked = readSource("components/mypage/OperationLockedPage.tsx");
   assert.match(locked, /if \(!site\.permissions\.includes\(permission\)\) redirect\(`\$\{dashboard\}&message=permission-denied&feature=\$\{notice\}`\)/);
-  assert.match(locked, /<AmOpsLockPage/);
+  // Editorial lock screen (2026-12-17, canvas RestE 01): own parts, with 지금 상태 for owners and managers.
+  assert.match(locked, /<LkPage title=/);
+  assert.match(locked, /facts=\{facts\}/);
 });

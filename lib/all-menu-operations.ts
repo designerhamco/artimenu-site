@@ -16,10 +16,9 @@ export type OperationRecordSource = {
 export type OperationRecordSources = Record<string, OperationRecordSource>;
 export type OperationArrivalGroup = { menuSiteId: string; menuSiteName: string; arrivalIds: string[] };
 
+/** 전체 메뉴판 has 요약 and 매출 only (2026-12-17); every other section opens 요약. */
 export function allMenuOperationsHref(section: string) {
-  if (section === "orders" || section.startsWith("order-")) return "/mypage/operations/orders";
-  if (section === "calls" || section.startsWith("call-")) return "/mypage/operations/calls";
-  return "/mypage/operations?site=all";
+  return section === "sales" ? "/mypage/operations/sales" : "/mypage/operations?site=all";
 }
 
 /** Aggregation never adds a capability or an employee permission to a site. */

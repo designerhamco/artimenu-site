@@ -26,6 +26,8 @@ function loadPage(section: "tables" | "kiosks" | "qr", context: () => Promise<un
     "@/app/components/ui/section-header": {SectionHeader:()=>null},
     "@/app/components/ui/content-panel": {},
     "@/components/mypage/RepresentativeQrCard": {},
+    "@/components/mypage/MenuQrDownloadModal": {},
+    "@/components/renewal/ops-qrpage.css": {},
     "@/components/renewal/AmOps": {},
     "@/lib/menu-site-permissions": { MenuSiteAccessError },
     "@/lib/product-focus-policy": { isStoreOperationsAvailable: () => true },

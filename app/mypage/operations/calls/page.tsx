@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
-import AllMenuOperationsPage from "@/components/mypage/AllMenuOperationsPage";
-import type { OrderHistorySearch } from "@/lib/order-history-query";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "전체 메뉴판 호출 | 아티메뉴", robots: { index: false, follow: false } };
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
-export default async function Page({ searchParams }: { searchParams: Promise<OrderHistorySearch> }) {
-  return <AllMenuOperationsPage feature="calls" search={await searchParams}/>;
+/** 전체 메뉴판 호출 처리 was removed (2026-12-17, user: "요약 · 매출 두 가지만"): old links open 전체 메뉴판 요약. */
+export default function Page() {
+  redirect("/mypage/operations?site=all");
 }
