@@ -25,12 +25,13 @@
 - **KIS**: 공개 개발 문서(kisdevice.gitbook.io, Android Agent IntentURL 예제 · 신용 거래 규격)대로 `intent://start?{요청}#Intent;scheme=kisagent;action=kr.co.kisvan.andagent.inapp;package=kr.co.kisvan.andagent;end`를 `startActivityForResult`로 열어요. 요청: `inTestMode`, `inFullScreenMode=N`, `inTranCode=D1`, `inResultType=0`, `inCatId`, `inTotAmt`, `inVatAmt`(금액 − 금액÷1.1 반올림), `inSvcAmt=0`, `inInstallment=00`. 응답 이름은 `outReplyCode`, `outReplyMsg1/2`, `outAuthNo`, `outAuthDate`, `outIssuerName`, `outTotAmt` 등이에요. **문서에 응답을 돌려주는 방법(extra 이름)이 없어서**, 앱은 `out*` extra, 또는 한 extra에 담긴 JSON·`key=value&…`를 모두 읽어요(`CardResult.fromIntent`). KIS 전체 개발 가이드와 시험 가맹 정보를 받으면 이 부분부터 맞춰 봐야 해요.
 - **시험용 가짜 결제 앱** `android/fakevan`(`com.artimenu.fakevan`, 배포하지 않음): KIS와 같은 이름으로 승인 · 거절(한도 초과) · 닫기(손님 취소)를 돌려줘요. 디버그 빌드의 카드 결제 연결에서만 고를 수 있어요. `./gradlew :fakevan:assembleDebug`.
 - 2026-12-16 에뮬레이터 시험: `/__qa/ops-counter`에서 키오스크 1(29,700원) 결제 → 가짜 결제 앱에 금액 29,700원·부가세 2,700원·단말기 번호가 넘어감, 거절 → 사유 표시·기록 안 함, 닫기 → '결제를 취소했어요', 승인 → 승인번호 표시 후 기록 요청(시험 화면이라 저장은 안 됨, 다시 눌러도 결제 앱이 안 열리고 `method=manual_card`만 보냄).
-- 아직 없는 것: 승인번호를 서버에 저장하기(지금은 '카드로 결제함'만 남고, 승인번호는 결제한 기기에만 남아요 · DB 칸 필요), 할부 고르기, 결합 결제·직접 주문 받기의 '지금 받음 · 카드', 주방 ⋯ 와 주문 이력의 환불에서 카드 취소, 실제 KIS 결제 앱과 시험 가맹 정보로 한 시험.
+- 아직 없는 것: 할부 고르기, 결합 결제·직접 주문 받기의 '지금 받음 · 카드', 주방 ⋯ 와 주문 이력의 환불에서 카드 취소, 실제 KIS 결제 앱과 시험 가맹 정보로 한 시험.
 
 ## 카드 취소 (환불 후 취소, 0.3.0 · 2026-12-17)
 
 - 카운터의 '환불 후 취소'(`OrderPointOperationDialog`, kind `refund`)에서 매장이 카드로 결제했다고 기록한 주문(`manual_paid` · `manual_card`)이고, 앱에 결제 앱이 연결돼 있고, 앱이 취소를 할 수 있으면(0.3.0+, `cancelCardPayment`) '○○으로 카드 승인도 취소해요' 체크(기본 켜짐)와 승인번호 · 승인일 칸이 나와요. 버튼은 '카드 취소하고 환불'.
 - 누르면 앱이 결제 앱을 취소 요청으로 열어요: KIS 신용 규격대로 `inTranCode=D2`, `inOrgAuthNo`(원 승인번호), `inOrgAuthDate`(원 승인일 YYMMDD), 금액 · 부가세는 승인 때와 같은 방식(`CardRequest.cancelQuery`). 결제 앱이 0000으로 답할 때만 기존 `refund` 기록을 보내요. 거절 · 닫기면 '카드 취소가 되지 않아 환불은 기록하지 않았어요 · {사유}'. 취소는 됐는데 기록만 실패하면 경고를 보여 주고, 다시 눌러도 결제 앱을 또 열지 않고 기록만 해요(환불 사유도 그대로 남아요).
+- 승인번호 서버 저장 (2026-12-17, migration `20261217120000_add_order_card_approvals.sql` — 운영 DB에 적용해야 동작해요. 적용 전에도 코드는 안전해요): 앱으로 카드 결제가 승인되면 결제 기록과 함께 `cardApprovalNo` · `cardApprovalDate` · `cardApprovalAmount`를 보내고, 서버가 결제를 기록한 뒤 주문의 `card_approval_no` · `card_approval_date` · `card_approval_amount`에 남겨요(`lib/order-card-approval.ts`로 검사: 영문·숫자 20자 이내, 날짜는 YYYYMMDD · YYMMDD, 금액은 0보다 커야 해요). 여러 주문을 한 번에 결제했으면 같은 승인이 주문마다 남고 금액은 승인 전체예요. 저장은 결제 기록 뒤 따로 해서, 칸이 없거나 실패해도 결제 기록은 그대로예요. 환불 창은 열릴 때 서버에서 읽고(`loadOrderCardApprovalAction`, `payment.manual` 필요), 있으면 이 기기 기록보다 먼저 채워요(이미 손으로 고친 칸은 그대로). 읽지 못하면 아래 기기 기록이나 영수증으로 넣어요. 손으로 넣은 승인번호는 저장하지 않아요.
 - 승인번호 · 승인일은 그 기기에서 카드로 결제했으면 자동으로 채워져요: 결제 기록이 성공하면 브라우저 저장소 `artimenu:card-approvals`에 주문별로 90일 · 최대 300건 남겨요(`rememberCardApproval`). 다른 기기에서 결제했거나 지워졌으면 카드 영수증을 보고 넣어요. 승인일 기본값은 결제 기록 시각(없으면 주문 시각)의 날짜예요. 여러 주문을 한 번에 카드로 결제했으면 이 주문 금액만 부분 취소한다고 알려요(부분 취소가 되는지는 결제 앱에 달려 있어요).
 - 체크를 끄면 예전처럼 기록만 하고 '카드 취소는 결제 앱이나 단말기에서 직접 해 주세요'라고 알려요. 0.3.0 전 앱, 일반 브라우저, 현금 주문, 토스 선결제 주문은 바뀌지 않아요.
 - 가짜 결제 앱도 D2를 알아들어요(원 승인번호 · 승인일 표시, '취소 승인' · '거절 (원거래 없음)' · 닫기).
@@ -56,7 +57,7 @@
 
 1. 실제 안드로이드 기기와 영수증 프린터로 시험.
 2. 릴리스 서명 키 만들기와 보관, 배포 방법(플레이스토어 또는 설치 파일).
-3. VAN(KIS · NICE정보통신) 제휴 문의 → 규격·시험 가맹 정보를 받아 카드 결제 · 취소를 실제 결제 앱으로 시험, 승인번호 서버 저장.
+3. VAN(KIS · NICE정보통신) 제휴 문의 → 규격·시험 가맹 정보를 받아 카드 결제 · 취소를 실제 결제 앱으로 시험.
 
 ## 앱 아이콘 (2026-12-17)
 
