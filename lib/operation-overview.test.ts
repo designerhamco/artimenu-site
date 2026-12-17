@@ -109,7 +109,7 @@ test("통합 대시보드는 숫자 카드 네 개를 순서대로 보여 주고
   const stub = () => null, card = () => null, toggle = () => null;
   const overviewModule = loadModule("../components/mypage/AllMenuStatusOverview.tsx", {
     "react/jsx-runtime": jsxRuntime, "next/link": { default: stub }, "@/app/components/ui/site-arrow": { ArrowRight: stub },
-    "@/components/renewal/AmOpsDash": { AmOpsDashKpi: card, AmOpsDashCard: stub },
+    "@/components/renewal/AmSm": { SmNum: card, SmBox: stub, SmEmpty: stub, SmSide: stub, SmStrip: stub, SmWork: stub },
     "@/components/ui/InfoTooltip": { default: stub }, "./OperationFeatureToggle": { default: toggle },
     "@/lib/operation-overview": { operationOverviewReception, summarizeOperationOverviews },
     "@/components/renewal/AmOpsShell": { AmOpsBrandMark: stub }, "@/lib/operations-dashboard": { isStoreOperationsTemplate },

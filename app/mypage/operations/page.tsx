@@ -4,13 +4,11 @@ import AmOpsNewWindowLink from "@/components/renewal/AmOpsNewWindowLink";
 import { loadOrderAlimtalkStatus } from "@/lib/server/order-alimtalk-auto-service";
 import { alimtalkBalanceMessage } from "@/components/mypage/AlimtalkBalanceNotice";
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import Link from "next/link";
-import { BarChart3, BellRing, ChefHat, Monitor, Package, Pencil, QrCode, Ticket, Users } from "@/app/components/ui/site-icon";
+import { BarChart3, BellRing, ChefHat, Monitor, Package, Pencil, QrCode, Users } from "@/app/components/ui/site-icon";
 import { ArrowUpRight } from "@/app/components/ui/site-arrow";
 import { AnnouncementBar } from "@/app/components/ui/data-display";
-import { AmOpsChip, AmOpsGrid, AmOpsLocked, AmOpsSetup, type AmOpsSetupStep } from "@/components/renewal/AmOps";
-import { AmOpsDashCard, AmOpsDashKpi, AmOpsRows, AmOpsTodoList, type AmOpsTodo } from "@/components/renewal/AmOpsDash";
+import { SmBox, SmEmpty, SmLocked, SmNum, SmRows, SmSetup, SmSide, SmStatus, SmStrip, SmTodo, SmWork, smElapsed, type SmSetupStep, type SmTodoItem, type SmTone } from "@/components/renewal/AmSm";
 import AmOpsFavorites, { type AmOpsFavoriteOption } from "@/components/renewal/AmOpsFavorites";
 import { LATE_ORDER_MINUTES } from "@/components/mypage/OrderCardSummary";
 import { redirect } from "next/navigation";
@@ -60,8 +58,7 @@ const CALL_STATUS_LABELS: Record<string, string> = {
   cancelled: "손님 취소",
 };
 
-type ChipTone = "accent" | "info" | "success" | "neutral";
-const CALL_TONES: Record<string, ChipTone> = { pending: "accent", acknowledged: "info", completed: "success" };
+const CALL_TONES: Record<string, SmTone> = { pending: "accent", acknowledged: "info", completed: "success" };
 
 function todayLabel() {
   const parts = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", weekday: "short" }).formatToParts(new Date());
@@ -208,7 +205,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
 
   const tablesDone = selectedSite.activeTablesReady === true;
   const receptionDone = receptionOn("orders") || receptionOn("calls");
-  const setupSteps: AmOpsSetupStep[] = [
+  const setupSteps: SmSetupStep[] = [
     { label: "메뉴판 공개", state: "todo", detail: published ? "손님이 메뉴판을 볼 수 있어요" : "메뉴판을 공개하면 주문·호출을 켤 수 있어요",
       action: !published && selectedSite.permissions.includes("menu.publish") ? { href: `${menuBase}/edit?tab=publish`, label: "공개 설정" } : undefined },
     { label: "테이블·키오스크 등록", state: "todo",
@@ -230,12 +227,12 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
   });
   const showSetup = storeOperationsTemplate && firstOpen !== -1;
   const lockedFeatures = [
-    !access.orders && { key: "kitchen", icon: <ChefHat />, label: "주방 화면", copy: "주문이 들어오면 조리 순서대로 보여요" },
-    !access.pickup && { key: "pickup", icon: <Ticket />, label: "픽업 요청", copy: "포장 손님 번호를 화면에 띄워요" },
-    !access.sales && { key: "sales", icon: <BarChart3 />, label: "매출", copy: "날짜·메뉴별 매출을 모아 봐요" },
-  ].filter(Boolean) as Array<{ key: string; icon: ReactNode; label: string; copy: string }>;
+    !access.orders && { key: "kitchen", label: "주방 화면", copy: "주문이 들어오면 조리 순서대로 보여요" },
+    !access.pickup && { key: "pickup", label: "픽업 요청", copy: "포장 손님 번호를 화면에 띄워요" },
+    !access.sales && { key: "sales", label: "매출", copy: "날짜 · 메뉴별 매출을 모아 봐요" },
+  ].filter(Boolean) as Array<{ key: string; label: string; copy: string }>;
 
-  const todos: AmOpsTodo[] = [];
+  const todos: SmTodoItem[] = [];
   // 알림톡 잔액 (renewal C step 4-4): red when nothing can be sent, the accent when the 잔액 알림 is reached.
   const balanceMessage = alimtalkBalanceMessage(alimtalkStatus);
   if (balanceMessage) todos.push({ key: "alimtalk", tone: balanceMessage.tone === "error" ? "danger" : "accent",
@@ -244,8 +241,8 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
     action: selectedSite.isOwner ? { href: `${menuBase}/orders/settings?tab=ready`, label: "충전하기" } : undefined });
   if (waitingOrders.length) todos.push({ key: "waiting", tone: "accent", title: `${autoAccept ? "조리 기다리는 주문" : "접수 기다리는 주문"} ${waitingOrders.length}건`,
     detail: `${labels(waitingOrders)} · 가장 오래된 것 ${minutesSince(waitingOrders[0].createdAt)}분`,
-    action: autoAccept ? { href: `${menuBase}/kitchen`, label: "주방 보기", primary: true } : { href: `${menuBase}/orders`, label: "접수하러", primary: true } });
-  if (lateOrders.length) todos.push({ key: "late", tone: "danger", title: `늦은 주문 ${lateOrders.length}건`, late: `${minutesSince(lateOrders[0].createdAt)}분 · 늦음`,
+    action: autoAccept ? { href: `${menuBase}/kitchen`, label: "주방 보기" } : { href: `${menuBase}/orders`, label: "접수하러" } });
+  if (lateOrders.length) todos.push({ key: "late", tone: "danger", title: `늦은 주문 ${lateOrders.length}건`, late: `${smElapsed(minutesSince(lateOrders[0].createdAt))} · 늦음`,
     detail: [lateOrders[0].tableLabel, firstItem(lateOrders[0]), orderLabel(lateOrders[0], autoAccept)].filter(Boolean).join(" · "), action: { href: `${menuBase}/kitchen`, label: "주방 보기" } });
   if (pendingCalls.length) todos.push({ key: "calls", tone: "accent", title: `호출 ${pendingCalls.length}건`,
     detail: byOldest(pendingCalls).slice(0, 2).map(call => `${call.tableLabel} ${call.requestLabel}`).join(" · "), action: { href: `${menuBase}/calls`, label: "호출 보기" } });
@@ -289,75 +286,73 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
 
   const today = salesData?.summary.today;
   const titleTools = <>
-    {access.orders ? <AmOpsNewWindowLink href={`${menuBase}/kitchen`} className="am-btn am-btn-sm"><ChefHat aria-hidden="true" />주방 화면<ArrowUpRight className="am-ops-nw" aria-hidden="true" /></AmOpsNewWindowLink> : null}
-    {access.pickup ? <AmOpsNewWindowLink href={`/pickup/${encodeURIComponent(selectedSite.slug)}`} className="am-btn am-btn-sm"><Monitor aria-hidden="true" />고객 대기판<ArrowUpRight className="am-ops-nw" aria-hidden="true" /></AmOpsNewWindowLink> : null}
+    {access.orders ? <AmOpsNewWindowLink href={`${menuBase}/kitchen`} className="am-sm-headbtn"><ChefHat aria-hidden="true" />주방 화면<ArrowUpRight className="am-sm-nw" aria-hidden="true" /></AmOpsNewWindowLink> : null}
+    {access.pickup ? <AmOpsNewWindowLink href={`/pickup/${encodeURIComponent(selectedSite.slug)}`} className="am-sm-headbtn"><Monitor aria-hidden="true" />고객 대기판<ArrowUpRight className="am-sm-nw" aria-hidden="true" /></AmOpsNewWindowLink> : null}
   </>;
 
   return (
-    <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="dashboard" canvas="muted" titleTools={titleTools} titleMeta={todayLabel()}
+    <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="dashboard" canvas="muted" look="editorial" titleTools={titleTools} titleMeta={todayLabel()}
       reception={reception} liveStatus={orderData || callData || pickupData ? <OperationsDashboardRefresh live /> : null}>
-      <div className="am am-ops-dash">
-        {permissionNotice ? <PermissionNotice message={permissionNotice} /> : null}
+      <div className="am-sm">
         <SectionHeader titleHidden title="요약"/>
-        {showSetup ? <AmOpsSetup steps={setupSteps} note={!published ? "메뉴판을 공개하면 주문·호출을 켤 수 있어요." : !tablesDone ? "테이블을 등록하면 주문·호출을 켤 수 있어요." : "주문이나 호출을 켜면 손님이 바로 쓸 수 있어요."} /> : null}
+        {permissionNotice ? <div className="am-sm-notice"><PermissionNotice message={permissionNotice} /></div> : null}
+        {showSetup ? <SmSetup steps={setupSteps} /> : null}
 
-        <section className="am-ops-dk-row" aria-label="오늘 숫자">
-          <AmOpsDashKpi label="처리할 주문" dot={orderData && openOrders.length ? "var(--ds-accent)" : undefined} off={!orderData} hot={waitingOrders.length > 0}
-            value={orderData ? openOrders.length.toLocaleString("ko-KR") : "—"} unit={orderData ? "건" : undefined}
+        <SmStrip label="오늘 숫자">
+          <SmNum label="처리할 주문" off={!orderData} hot={Boolean(orderData && openOrders.length)}
+            value={orderData ? openOrders.length.toLocaleString("ko-KR") : "–"} unit={orderData ? "건" : undefined}
             sub={orderData ? `${autoAccept ? "조리 전" : `접수 전 ${waitingOrders.length} · 조리 전`} ${autoAccept ? waitingOrders.length : acceptedOrders.length} · 조리 중 ${cookingOrders.length} · 서빙 대기 ${readyOrders.length}` : access.orders ? "주문 정보를 불러오지 못했어요" : "주문을 켜면 보여요"}
             href={access.orders ? `${menuBase}/orders` : null} />
-          <AmOpsDashKpi label="기다리는 호출" dot={callData && pendingCalls.length ? "var(--ds-accent)" : undefined} off={!callData}
-            value={callData ? pendingCalls.length.toLocaleString("ko-KR") : "—"} unit={callData ? "건" : undefined}
+          <SmNum label="기다리는 호출" off={!callData} hot={Boolean(callData && pendingCalls.length)}
+            value={callData ? pendingCalls.length.toLocaleString("ko-KR") : "–"} unit={callData ? "건" : undefined}
             sub={callData ? oldestCall ? `가장 오래된 것 ${minutesSince(oldestCall.createdAt)}분 전` : "기다리는 호출이 없어요" : access.calls ? "호출 정보를 불러오지 못했어요" : "호출을 켜면 보여요"}
             href={access.calls ? `${menuBase}/calls` : null} />
           {canReadSales ? <>
-            <AmOpsDashKpi label="오늘 결제 완료" off={!today}
-              value={today ? today.collectedAmount.toLocaleString("ko-KR") : "—"} unit={today ? "원" : undefined}
+            <SmNum label="오늘 결제 완료" off={!today}
+              value={today ? today.collectedAmount.toLocaleString("ko-KR") : "–"} unit={today ? "원" : undefined}
               sub={today ? `결제 ${today.paidOrderCount.toLocaleString("ko-KR")}건 · 미결제 ${unpaidOrders.length.toLocaleString("ko-KR")}건` : "매출 정보를 불러오지 못했어요"}
               href={`${menuBase}/sales`} />
-            <AmOpsDashKpi label="오늘 들어온 주문" off={!today}
-              value={today ? today.orderCount.toLocaleString("ko-KR") : "—"} unit={today ? "건" : undefined}
+            <SmNum label="오늘 들어온 주문" off={!today}
+              value={today ? today.orderCount.toLocaleString("ko-KR") : "–"} unit={today ? "건" : undefined}
               sub={today ? today.paidOrderCount ? `결제 1건 평균 ${Math.round(today.collectedAmount / today.paidOrderCount).toLocaleString("ko-KR")}원` : "결제가 생기면 평균 금액이 보여요" : "매출 정보를 불러오지 못했어요"}
               href={`${menuBase}/sales`} />
           </> : <>
-            <AmOpsDashKpi label="운영 테이블" off={!tableData}
-              value={tableData ? activeTables.length.toLocaleString("ko-KR") : "—"} unit={tableData ? `/ ${tableData.tables.length.toLocaleString("ko-KR")}` : undefined}
+            <SmNum label="운영 테이블" off={!tableData}
+              value={tableData ? activeTables.length.toLocaleString("ko-KR") : "–"} unit={tableData ? `/ ${tableData.tables.length.toLocaleString("ko-KR")}` : undefined}
               sub={tableData ? `등록 테이블 ${tableData.tables.length.toLocaleString("ko-KR")}개` : canReadTables ? "테이블 정보를 불러오지 못했어요" : "테이블을 등록하면 보여요"}
               href={canReadTables ? `${menuBase}/tables` : null} />
-            <AmOpsDashKpi label="활성 대기번호" off={!pickupData}
-              value={pickupData ? activePickup.length.toLocaleString("ko-KR") : "—"} unit={pickupData ? "건" : undefined}
+            <SmNum label="활성 대기번호" off={!pickupData}
+              value={pickupData ? activePickup.length.toLocaleString("ko-KR") : "–"} unit={pickupData ? "건" : undefined}
               sub={pickupData ? `오늘 등록 ${pickupData.entries.length.toLocaleString("ko-KR")}건` : access.pickup ? "대기번호 정보를 불러오지 못했어요" : "대기번호를 켜면 보여요"}
               href={access.pickup ? `${menuBase}/pickup` : null} />
           </>}
-        </section>
+        </SmStrip>
+        {showSetup ? <SmLocked items={lockedFeatures} /> : null}
 
-        {showSetup && lockedFeatures.length ? <AmOpsGrid columns="three" label="아직 쓸 수 없는 기능">
-          {lockedFeatures.map(feature => <AmOpsLocked key={feature.key} icon={feature.icon} label={feature.label}>{feature.copy}</AmOpsLocked>)}
-        </AmOpsGrid> : null}
-
-        {showTodo || access.orders || access.calls ? <div className="am-ops-dash-main">
-          {showTodo ? <AmOpsDashCard title="지금 할 일" count={todos.length}>
-            <AmOpsTodoList items={todos} empty="다 처리했어요 · 새 일이 생기면 여기에 떠요" />
-          </AmOpsDashCard> : null}
-          <div className="am-ops-dash-side">
-            {access.orders ? <AmOpsDashCard title="최근 주문" tools={<Link href={`${menuBase}/orders`} className="am-ops-link">현재 주문 전체</Link>}>
-              {recentOrders.length ? <AmOpsRows label="최근 주문" kind="orders">{recentOrders.map(order => <li key={order.id}>
-                <span data-cell="muted">{shortTime(order.createdAt)}</span>
-                <span data-cell="strong">{order.tableLabel}</span>
-                <span data-cell="text" data-optional>{firstItem(order)}</span>
-                <AmOpsChip tone={orderTone(order, autoAccept)}>{orderLabel(order, autoAccept)}</AmOpsChip>
-                <span data-cell="amount" data-optional>{order.totalAmount.toLocaleString("ko-KR")}</span>
-              </li>)}</AmOpsRows> : <p className="am-ops-rows-empty">{orderData ? "진행 중인 주문이 없어요" : "주문 정보를 불러오지 못했어요."}</p>}
-            </AmOpsDashCard> : null}
-            {access.calls ? <AmOpsDashCard title="최근 호출" tools={<Link href={`${menuBase}/calls`} className="am-ops-link">호출 전체</Link>}>
-              {recentCalls.length ? <AmOpsRows label="최근 호출" kind="calls">{recentCalls.map(call => <li key={call.id}>
-                <span data-cell="muted">{relative(minutesSince(call.createdAt))}</span>
-                <span data-cell="text"><b>{call.tableLabel}</b> {call.requestLabel}</span>
-                <AmOpsChip tone={CALL_TONES[call.status] ?? "neutral"}>{CALL_STATUS_LABELS[call.status] ?? call.status}</AmOpsChip>
-              </li>)}</AmOpsRows> : <p className="am-ops-rows-empty">{callData ? "들어온 호출이 없어요" : "호출 정보를 불러오지 못했어요."}</p>}
-            </AmOpsDashCard> : null}
-          </div>
-        </div> : null}
+        {showTodo || access.orders || access.calls ? <SmWork single={!showTodo || !(access.orders || access.calls)}>
+          {showTodo ? <SmBox title="지금 할 일" count={todos.length}>
+            <SmTodo items={todos} empty="다 처리했어요 · 새 일이 생기면 여기에 떠요" />
+          </SmBox> : null}
+          {access.orders || access.calls ? <SmSide>
+            {access.orders ? <SmBox title="최근 주문" tools={<Link href={`${menuBase}/orders`}>카운터로</Link>}>
+              {recentOrders.length ? <SmRows label="최근 주문" kind="orders">{recentOrders.map(order => <li key={order.id}>
+                <span data-cell="time">{shortTime(order.createdAt)}</span>
+                <span data-cell="table">{order.tableLabel}</span>
+                <span data-cell="text">{firstItem(order)}</span>
+                <SmStatus tone={orderTone(order, autoAccept)}>{orderLabel(order, autoAccept)}</SmStatus>
+                <span data-cell="amount">{order.totalAmount.toLocaleString("ko-KR")}</span>
+              </li>)}</SmRows> : <SmEmpty>{orderData ? "진행 중인 주문이 없어요" : "주문 정보를 불러오지 못했어요"}</SmEmpty>}
+            </SmBox> : null}
+            {access.calls ? <SmBox title="최근 호출" tools={<Link href={`${menuBase}/calls`}>호출 처리로</Link>}>
+              {recentCalls.length ? <SmRows label="최근 호출" kind="calls">{recentCalls.map(call => <li key={call.id}>
+                <span data-cell="time">{relative(minutesSince(call.createdAt))}</span>
+                <span data-cell="table">{call.tableLabel}</span>
+                <span data-cell="text">{call.requestLabel}</span>
+                <SmStatus tone={CALL_TONES[call.status] ?? "neutral"}>{CALL_STATUS_LABELS[call.status] ?? call.status}</SmStatus>
+              </li>)}</SmRows> : <SmEmpty>{callData ? "들어온 호출이 없어요" : "호출 정보를 불러오지 못했어요"}</SmEmpty>}
+            </SmBox> : null}
+          </SmSide> : null}
+        </SmWork> : null}
 
         <AmOpsFavorites options={favoriteOptions} />
       </div>
@@ -370,9 +365,9 @@ function orderLabel(order: { status: string; paymentStatus: string; acceptStage?
   // Same words as the order screen: an order already taken (staff orders, 접수하기) is 조리 전, never 접수 전.
   if (order.acceptStage) return order.acceptStage === "waiting" ? "접수 전" : "조리 전";
   if (autoAccept && order.status === "received") return "조리 전";
-  return order.status === "served" && order.paymentStatus === "unpaid" ? "결제 남음" : STAGE_LABELS[order.status] ?? order.status;
+  return order.status === "served" && order.paymentStatus === "unpaid" ? "서빙 완료 · 미결제" : STAGE_LABELS[order.status] ?? order.status;
 }
-function orderTone(order: { status: string; paymentStatus: string; acceptStage?: string }, autoAccept: boolean): "accent" | "info" | "success" | "neutral" {
+function orderTone(order: { status: string; paymentStatus: string; acceptStage?: string }, autoAccept: boolean): SmTone {
   if (order.acceptStage) return order.acceptStage === "waiting" ? "accent" : "neutral";
   if (autoAccept && order.status === "received") return "neutral";
   if (order.status === "served") return order.paymentStatus === "unpaid" ? "neutral" : "success";

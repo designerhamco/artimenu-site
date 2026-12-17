@@ -1,0 +1,210 @@
+/*
+ * 요약 editorial (2026-12-17, canvas SummaryE / SummaryE2; user: "추천대로 만들기"). Only `am-sm-*` classes, rendered by
+ * components/renewal/AmSm.tsx and AmOpsFavorites on the summary pages (one menu, 전체 메뉴판). No old C rule (ops-dash.css)
+ * reaches these parts and nothing here touches an old class.
+ * Layout: page head → (운영 시작하기) → white number row split by 1px lines → gray work area (지금 할 일 | 440px column)
+ * → 자주 찾는 메뉴 as one white row.
+ */
+.am-ops-main:has(> .am-ops-content > .am-sm) { background: #f6f6f6; }
+.am-sm { display: block; min-width: 0; padding: 0 0 32px; background: #f6f6f6; color: #000; }
+.am-sm-notice { display: grid; gap: 8px; padding: 16px 32px 0; }
+
+/* Page head buttons: white with a light line (canvas SummaryE). */
+.am.am-ops-shell.am-ops-shell .am-sm-headbtn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; color: #000; font-size: 14px; font-weight: 600; white-space: nowrap; text-decoration: none; }
+.am.am-ops-shell.am-ops-shell .am-sm-headbtn:hover { border-color: #000; }
+.am.am-ops-shell.am-ops-shell .am-sm-headbtn svg { width: 16px; height: 16px; }
+.am.am-ops-shell.am-ops-shell .am-sm-headbtn .am-sm-nw { width: 14px; height: 14px; color: #777; }
+
+/* Numbers: one white row, four cells split by 1px lines; a cell with a link shows a gray › at the top right. */
+.am-sm-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #fff; border-bottom: 1px solid #e2e2e2; }
+.am-sm-num { position: relative; display: block; min-width: 0; padding: 20px 32px 22px; border-left: 1px solid #e2e2e2; color: #000; text-decoration: none; }
+.am-sm-num:first-child { border-left: 0; }
+a.am-sm-num::after { content: "›"; position: absolute; top: 18px; right: 24px; font-size: 18px; line-height: 1; color: #bbb; }
+a.am-sm-num:hover { background: #fafafa; }
+a.am-sm-num:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
+.am-sm-num-label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #777; }
+.am-sm-num-label i { width: 6px; height: 6px; border-radius: 50%; background: #ff4600; }
+.am-sm-num-value { display: block; margin-top: 6px; font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.am-sm-num-value small { margin-left: 2px; font-size: 17px; font-weight: 600; letter-spacing: 0; }
+.am-sm-num[data-off] .am-sm-num-value { color: #bbb; }
+.am-sm-num-sub { display: block; margin-top: 6px; font-size: 13px; color: #777; }
+
+/* Gray work area. */
+.am-sm-work { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 20px; align-items: start; padding: 20px 32px 0; }
+.am-sm-work[data-single] { grid-template-columns: minmax(0, 1fr); }
+.am-sm-side { display: grid; gap: 16px; min-width: 0; }
+.am-sm-box { min-width: 0; border-radius: 4px; background: #fff; }
+.am-sm-box-head { display: flex; align-items: center; gap: 8px; padding: 18px 20px 14px; }
+.am-sm-box-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0; }
+.am-sm-box-head small { font-size: 15px; font-weight: 700; color: #ff4600; }
+.am-sm-box-head small[data-zero] { color: #999; }
+.am-sm-box-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.am-sm-box-tools a { font-size: 13px; font-weight: 600; color: #000; text-decoration: underline; text-underline-offset: 3px; }
+.am-sm-empty { margin: 0 20px 20px; padding: 28px 20px; border: 1px dashed #d6d6d6; border-radius: 4px; text-align: center; font-size: 14px; color: #777; }
+.am-sm-caption { margin: 0 0 10px; font-size: 13px; font-weight: 400; color: #777; }
+
+/* 지금 할 일. */
+.am-sm-todo { margin: 0; padding: 0 20px 8px; list-style: none; }
+.am-sm-todo li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; column-gap: 14px; padding: 16px 0; border-top: 1px solid #e2e2e2; }
+.am-sm-todo li > i { align-self: start; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: #999; }
+.am-sm-todo li[data-tone="accent"] > i { background: #ff4600; }
+.am-sm-todo li[data-tone="danger"] > i { background: #e00000; }
+.am-sm-todo-copy { display: grid; gap: 4px; min-width: 0; }
+.am-sm-todo-copy > b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+.am-sm-todo-copy > span { font-size: 13px; color: #777; overflow-wrap: anywhere; }
+.am-sm-late { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 6px; border: 1px solid #f3c2c2; border-radius: 4px; font-size: 12px; font-weight: 600; color: #e00000; white-space: nowrap; }
+.am-sm-late svg { width: 12px; height: 12px; }
+
+/* Buttons inside the summary: 32px white with a light line; the one key action black. */
+.am-sm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 32px; padding: 0 12px; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; color: #000; font-size: 13px; font-weight: 600; white-space: nowrap; text-decoration: none; }
+.am-sm-btn:hover { border-color: #000; }
+.am-sm-btn[data-primary] { border-color: #000; background: #000; color: #fff; }
+.am-sm-btn[data-primary]:hover { background: #333; }
+.am-sm-btn svg { width: 14px; height: 14px; }
+.am-sm-btn:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+
+/* Recent orders / calls. */
+.am-sm-rows { margin: 0; padding: 0 20px 8px; list-style: none; }
+.am-sm-rows li { display: grid; grid-template-columns: 44px 56px minmax(0, 1fr) auto 76px; align-items: center; column-gap: 10px; min-height: 48px; border-top: 1px solid #e2e2e2; font-size: 14px; }
+.am-sm-rows[data-kind="calls"] li { grid-template-columns: 56px 56px minmax(0, 1fr) auto; }
+.am-sm-rows li[data-menu] { grid-template-columns: 44px minmax(0, 96px) minmax(0, 1fr) auto 76px; }
+.am-sm-rows[data-kind="calls"] li[data-menu] { grid-template-columns: 44px minmax(0, 96px) minmax(0, 1fr) auto; }
+.am-sm-rows [data-cell="time"] { font-size: 13px; color: #777; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.am-sm-rows [data-cell="table"] { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am-sm-rows [data-cell="text"] { min-width: 0; overflow: hidden; color: #333; text-overflow: ellipsis; white-space: nowrap; }
+.am-sm-rows [data-cell="text"] b { color: #000; }
+.am-sm-rows [data-cell="amount"] { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.am-sm-status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #777; white-space: nowrap; }
+.am-sm-status::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.am-sm-status[data-tone="accent"] { color: #c23800; }
+.am-sm-status[data-tone="info"] { color: #1f6fe5; }
+.am-sm-status[data-tone="success"] { color: #0a8a4a; }
+.am-sm-status[data-tone="danger"] { color: #e00000; }
+.am-sm-mtag { display: inline-flex; min-width: 0; align-items: center; gap: 6px; font-size: 13px; color: #333; }
+.am-sm-mtag > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am-sm-mtag .am-ops-mark { flex: none; width: 18px; height: 18px; border-radius: 4px; font-size: 11px; }
+
+/* 운영 시작하기: white row above the numbers. */
+.am-sm-setup { padding: 24px 32px; border-bottom: 1px solid #e2e2e2; background: #fff; }
+.am-sm-setup-head { display: flex; align-items: baseline; gap: 12px; }
+.am-sm-setup-head h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.am-sm-setup-head span { font-size: 13px; color: #777; }
+.am-sm-setup-bar { height: 4px; margin: 14px 0 18px; background: #e2e2e2; }
+.am-sm-setup-bar i { display: block; height: 4px; background: #000; }
+.am-sm-steps { display: grid; margin: 0; padding: 0; border: 1px solid #e2e2e2; border-radius: 4px; list-style: none; }
+.am-sm-steps li { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-content: start; column-gap: 12px; row-gap: 4px; padding: 16px 18px; border-left: 1px solid #e2e2e2; }
+.am-sm-steps li:first-child { border-left: 0; }
+.am-sm-steps li > :not(.am-sm-step-no) { grid-column: 2; }
+.am-sm-step-no { grid-row: span 3; display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid #e2e2e2; border-radius: 50%; font-size: 12px; font-weight: 700; color: #777; }
+.am-sm-step-no svg { width: 14px; height: 14px; }
+.am-sm-steps li[data-state="done"] .am-sm-step-no { border-color: #0a8a4a; background: #0a8a4a; color: #fff; }
+.am-sm-steps li[data-state="now"] { box-shadow: inset 0 0 0 2px #000; }
+.am-sm-steps li[data-state="now"] .am-sm-step-no { border-color: #000; color: #000; }
+.am-sm-steps li > b { font-size: 15px; font-weight: 700; }
+.am-sm-steps li > span:not(.am-sm-step-no):not(.sr-only) { font-size: 13px; line-height: 1.5; color: #777; }
+.am-sm-steps li > .am-sm-btn { justify-self: start; margin-top: 8px; }
+
+/* 아직 쓸 수 없는 기능: one white row of three. */
+.am-sm-locked { padding: 20px 32px 0; }
+.am-sm-locked ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); margin: 0; padding: 0; border-radius: 4px; background: #fff; list-style: none; }
+.am-sm-locked li { display: flex; align-items: center; gap: 12px; padding: 18px 20px; border-left: 1px solid #e2e2e2; }
+.am-sm-locked li:first-child { border-left: 0; }
+.am-sm-locked li > span { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 4px; background: #f6f6f6; color: #777; }
+.am-sm-locked li > span svg { width: 18px; height: 18px; }
+.am-sm-locked p { display: grid; gap: 2px; margin: 0; font-size: 13px; color: #777; }
+.am-sm-locked p b { font-size: 14px; color: #000; }
+
+/* 자주 찾는 메뉴: a caption line, then one white row of four links. */
+.am-sm-quick { padding: 20px 32px 0; }
+.am-sm-quick-head { display: flex; align-items: center; margin: 0 0 10px; }
+.am-sm-quick-head h2 { margin: 0; font-size: 13px; font-weight: 400; color: #777; }
+.am-sm-quick-edit { margin-left: auto; padding: 0; border: 0; background: none; color: #000; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.am-sm-quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; border-radius: 4px; background: #fff; list-style: none; }
+.am-sm-quick-grid li { min-width: 0; border-left: 1px solid #e2e2e2; }
+.am-sm-quick-grid li:first-child { border-left: 0; }
+.am-sm-quick-link { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 20px; color: #000; font-size: 14px; font-weight: 600; text-decoration: none; }
+.am-sm-quick-link:hover { background: #fafafa; }
+.am-sm-quick-link:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
+.am-sm-quick-icon { display: inline-flex; color: #777; }
+.am-sm-quick-icon svg { width: 18px; height: 18px; }
+.am-sm-quick-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am-sm-quick-end { width: 16px; height: 16px; margin-left: auto; color: #bbb; flex: none; }
+.am-sm-quick-empty { margin: 0; padding: 18px 20px; border-radius: 4px; background: #fff; font-size: 13px; color: #777; }
+/* Its dialog: checkboxes as 1px cards, the chosen one 2px black with its order number. */
+.am-sm-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.am-sm-pick-item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid #e2e2e2; border-radius: 4px; font-size: 14px; cursor: pointer; }
+.am-sm-pick-item[data-checked] { border-color: #000; box-shadow: inset 0 0 0 1px #000; font-weight: 600; }
+.am-sm-pick-item[data-disabled] { color: #999; cursor: not-allowed; }
+.am-sm-pick-item input { width: 18px; height: 18px; margin: 0; accent-color: #000; }
+.am-sm-pick-item small { margin-left: auto; font-size: 12px; font-weight: 700; color: #777; }
+.am-sm-pick-note { margin: 12px 0 0; font-size: 13px; line-height: 1.6; color: #777; }
+
+/* 전체 메뉴판: one row per menu, a black rule under the head. */
+.am-sm-mrows { margin: 0; padding: 0; list-style: none; }
+.am-sm-mrow { display: grid; grid-template-columns: 28px minmax(0, 1.4fr) 88px 96px minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 60px; margin: 0 20px; border-bottom: 1px solid #e2e2e2; font-size: 14px; }
+.am-sm-mrow[data-head] { min-height: 40px; border-bottom-color: #000; font-size: 13px; font-weight: 600; color: #777; }
+.am-sm-mrow .am-ops-mark { width: 28px; height: 28px; border-radius: 4px; }
+.am-sm-mrow-name { display: grid; gap: 2px; min-width: 0; }
+.am-sm-mrow-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am-sm-mrow-name small { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #777; }
+.am-sm-mrow-name small i { width: 6px; height: 6px; border-radius: 50%; background: #999; }
+.am-sm-mrow-name small i[data-on] { background: #0a8a4a; }
+.am-sm-mrow-label { display: none; }
+.am-sm-mrow-n { font-weight: 700; font-variant-numeric: tabular-nums; }
+.am-sm-mrow-n[data-hot] { color: #c23800; }
+.am-sm-mrow-n[data-off] { color: #999; font-weight: 400; }
+.am-sm-mrow-rx { display: flex; min-width: 0; align-items: center; gap: 6px; font-size: 13px; color: #777; }
+.am-sm-mrow-rx[data-on] { color: #0a8a4a; font-weight: 600; }
+.am-sm-mrow-rx > :last-child:not(:first-child) { margin-left: auto; }
+.am-sm-mrow-only { grid-column: span 2; margin: 0; font-size: 13px; color: #777; }
+.am-sm-mnote { margin: 0; padding: 12px 20px 18px; font-size: 13px; line-height: 1.6; color: #777; }
+
+/* Tablet: the right column goes under 지금 할 일; numbers 2 × 2 below 1024px. */
+@media (max-width: 1279px) {
+  .am-sm-work { grid-template-columns: minmax(0, 1fr); }
+  .am-sm-side { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+}
+@media (max-width: 1023px) {
+  .am-sm-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .am-sm-num { padding: 16px 20px; }
+  .am-sm-num:nth-child(odd) { border-left: 0; }
+  .am-sm-num:nth-child(n+3) { border-top: 1px solid #e2e2e2; }
+  .am-sm-num-value { font-size: 26px; }
+  .am-sm-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .am-sm-quick-grid li:nth-child(odd) { border-left: 0; }
+  .am-sm-quick-grid li:nth-child(n+3) { border-top: 1px solid #e2e2e2; }
+  .am-sm-mrow { grid-template-columns: 28px minmax(0, 1fr) auto; row-gap: 8px; padding: 14px 0; }
+  .am-sm-mrow[data-head] { display: none; }
+  .am-sm-mrow > .am-sm-mrow-count, .am-sm-mrow > .am-sm-mrow-rx, .am-sm-mrow > .am-sm-mrow-only { grid-column: 2 / -1; }
+  .am-sm-mrow-label { display: inline; min-width: 88px; font-size: 13px; font-weight: 400; color: #777; }
+  .am-sm-mrow-count { display: flex; gap: 8px; }
+  .am-sm-mrow > .am-sm-btn { grid-column: 2 / -1; justify-self: start; }
+}
+@media (max-width: 639px) {
+  .am-sm-notice, .am-sm-work, .am-sm-locked, .am-sm-quick { padding-inline: 16px; }
+  .am-sm-work { padding-top: 12px; gap: 12px; }
+  .am-sm-num { padding: 14px 16px; }
+  .am-sm-num-sub { font-size: 12px; }
+  a.am-sm-num::after { right: 14px; top: 14px; }
+  .am-sm-setup { padding: 20px 16px; }
+  .am-sm-steps { grid-template-columns: 1fr !important; }
+  .am-sm-steps li { border-left: 0; border-top: 1px solid #e2e2e2; }
+  .am-sm-steps li:first-child { border-top: 0; }
+  .am-sm-locked ul { grid-template-columns: 1fr; }
+  .am-sm-locked li { border-left: 0; border-top: 1px solid #e2e2e2; }
+  .am-sm-locked li:first-child { border-top: 0; }
+  .am-sm-box-head { padding: 16px 16px 12px; }
+  .am-sm-todo, .am-sm-rows { padding-inline: 16px; }
+  .am-sm-todo li { grid-template-columns: 8px minmax(0, 1fr); row-gap: 10px; }
+  .am-sm-todo li > .am-sm-btn { grid-column: 2; justify-self: start; }
+  .am-sm-rows li { grid-template-columns: 44px 56px minmax(0, 1fr) 72px; }
+  .am-sm-rows li > .am-sm-status { display: none; }
+  .am-sm-rows[data-kind="calls"] li { grid-template-columns: 56px 56px minmax(0, 1fr) auto; }
+  .am-sm-rows[data-kind="calls"] li > .am-sm-status { display: inline-flex; }
+  .am-sm-rows li[data-menu] { grid-template-columns: 44px minmax(0, 1fr) 72px; }
+  .am-sm-rows li[data-menu] > .am-sm-mtag { display: none; }
+  .am-sm-rows[data-kind="calls"] li[data-menu] { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .am-sm-empty { margin: 0 16px 16px; }
+  .am-sm-mrow { margin: 0 16px; }
+  .am-sm-pick { grid-template-columns: 1fr; }
+}

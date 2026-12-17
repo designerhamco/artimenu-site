@@ -2,6 +2,7 @@
 
 import { AmImportantMemo, AmImportantStar } from "@/components/renewal/AmImportantMark";
 import { Clock, MoreHorizontal, PrinterFill, X } from "@/app/components/ui/site-icon";
+import { Undo2 } from "@/app/components/ui/site-arrow";
 import { ArrowRight } from "@/app/components/ui/site-arrow";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/app/components/ui/dropdown-menu";
 import { amButtonClass } from "@/components/renewal";
@@ -80,8 +81,8 @@ function KitchenCardMenu({ order, canManage, busy, move, cancel, print }: Pick<K
       <DropdownMenuContent align="end" className="am-kt-menu">
         {/* 주방 영수증 (no prices) on every stage, 조리 전 included (2026-12-15, user note). */}
         <DropdownMenuItem onSelect={() => print(order, "kitchen")}><PrinterFill aria-hidden="true" /> 주방 영수증 인쇄</DropdownMenuItem>
-        {canReturn ? <DropdownMenuItem onSelect={() => move("return")}>조리 전으로 되돌리기</DropdownMenuItem> : null}
-        {returnLocked ? <><DropdownMenuItem disabled>조리 전으로 되돌리기</DropdownMenuItem>
+        {canReturn ? <DropdownMenuItem onSelect={() => move("return")}><Undo2 aria-hidden="true" /> 조리 전으로 되돌리기</DropdownMenuItem> : null}
+        {returnLocked ? <><DropdownMenuItem disabled><Undo2 aria-hidden="true" /> 조리 전으로 되돌리기</DropdownMenuItem>
           <p className="am-kt-menu-hint">완성 깃발을 누른 주문은 조리 전으로 되돌릴 수 없어요.</p></> : null}
         {cancel ? <><DropdownMenuItem variant="destructive" onSelect={cancel}><X aria-hidden="true" /> {order.paymentStatus === "manual_paid" || order.paymentStatus === "paid" ? "환불 후 취소" : "주문 취소"}</DropdownMenuItem>
           <p className="am-kt-menu-hint">조리 전 주문만 여기서 취소해요. 조리 중부터는 카운터에서 취소해요.</p></> : null}

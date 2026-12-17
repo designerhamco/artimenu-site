@@ -1,0 +1,76 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { AmOpsBrandMark, AmOpsShell, type AmOpsNavItem } from "@/components/renewal/AmOpsShell";
+import { SmBox, SmEmpty, SmLocked, SmNum, SmRows, SmSetup, SmSide, SmStatus, SmStrip, SmTodo, SmWork, smElapsed } from "@/components/renewal/AmSm";
+import AmOpsFavorites from "@/components/renewal/AmOpsFavorites";
+import { BarChart3, ChefHat, Package, Pencil, QrCode } from "@/app/components/ui/site-icon";
+
+export const metadata = { title: "Summary fixture", robots: { index: false, follow: false } };
+const SITE = "00000000-0000-4000-8000-0000000000c1";
+
+/** Local sample data only: 요약 (?empty=1 nothing to do, ?setup=1 운영 시작하기). Saves nothing. */
+export default async function SummaryFixture({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  if (process.env.NODE_ENV === "production") notFound();
+  const query = await searchParams;
+  const empty = query.empty === "1", setup = query.setup === "1";
+  const items: AmOpsNavItem[] = [
+    { key: "home", label: "요약", group: "home", href: "#", active: true },
+    { key: "orders", label: "카운터", group: "live", href: "#" },
+    { key: "kitchen", label: "주방", group: "live", href: "#" },
+    { key: "pickup", label: "픽업 요청", group: "live", href: "#" },
+    { key: "calls", label: "호출 처리", group: "live", href: "#" },
+    { key: "tables", label: "테이블 배치", group: "manage", href: "#" },
+    { key: "sales", label: "매출", group: "manage", href: "#" },
+    { key: "settings", label: "설정", group: "manage", href: "#" },
+  ];
+  const todos = empty || setup ? [] : [
+    { key: "wait", tone: "accent" as const, title: "접수 기다리는 주문 3건", detail: "T4 · T7 · T12", action: { href: "#", label: "접수하러" } },
+    { key: "late", tone: "danger" as const, title: "늦은 주문 1건", late: `${smElapsed(2729)} · 늦음`, detail: "#50 테이블4 · 초콜릿과 헤이즐넛", action: { href: "#", label: "주방 보기" } },
+    { key: "call", tone: "accent" as const, title: "기다리는 호출 2건", detail: "T3 물 주세요 · T9 앞접시", action: { href: "#", label: "호출 처리" } },
+    { key: "pay", tone: "neutral" as const, title: "서빙 끝 · 결제 남음 2건", detail: "T2 · T8", action: { href: "#", label: "카운터" } },
+  ];
+  const favorites = [
+    { key: "soldout", label: "메뉴 품절 처리", href: "#", icon: <Package /> },
+    { key: "edit", label: "메뉴판 편집", href: "#", icon: <Pencil /> },
+    { key: "sales", label: "매출", href: "#", icon: <BarChart3 /> },
+    { key: "qr", label: "테이블 QR 인쇄", href: "#", icon: <QrCode /> },
+    { key: "kitchen", label: "주방 화면", href: "#", icon: <ChefHat />, newWindow: true },
+  ];
+  return <AmOpsShell canvas="muted" look="editorial" title="요약" meta="12월 17일 (목)" items={items}
+    tools={<Link href="#" className="am-sm-headbtn"><ChefHat aria-hidden="true" />주방 화면</Link>}
+    brand={<AmOpsBrandMark name="메종 마레 성수" colorKey={SITE} />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}>
+    <div className="am-sm">
+      {setup ? <SmSetup steps={[
+        { label: "메뉴판 공개", detail: "손님이 QR로 볼 수 있어요", state: "done" },
+        { label: "테이블 등록", detail: "테이블마다 QR이 생겨요", state: "now", action: { href: "#", label: "테이블 등록하기" } },
+        { label: "주문 · 호출 켜기", detail: "위쪽 막대의 스위치로 켜요", state: "todo" },
+      ]} /> : null}
+      <SmStrip label="오늘 숫자">
+        <SmNum label="처리할 주문" hot={!empty} value={empty ? "0" : "7"} unit="건" sub="접수 전 3 · 조리 전 1 · 조리 중 2 · 서빙 대기 1" href="#" />
+        <SmNum label="기다리는 호출" hot={!empty} value={empty ? "0" : "2"} unit="건" sub={empty ? "기다리는 호출이 없어요" : "가장 오래된 것 4분 전"} href="#" />
+        <SmNum label="오늘 결제 완료" value="1,284,000" unit="원" sub="결제 41건 · 미결제 2건" href="#" />
+        <SmNum label="오늘 들어온 주문" off={setup} value={setup ? "–" : "48"} unit={setup ? undefined : "건"} sub="결제 1건 평균 31,317원" />
+      </SmStrip>
+      {setup ? <SmLocked items={[{ key: "kitchen", label: "주방 화면", copy: "주문이 들어오면 조리 순서대로 보여요" }, { key: "sales", label: "매출", copy: "날짜 · 메뉴별 매출을 모아 봐요" }]} /> : null}
+      <SmWork>
+        <SmBox title="지금 할 일" count={todos.length}><SmTodo items={todos} empty="다 처리했어요 · 새 일이 생기면 여기에 떠요" /></SmBox>
+        <SmSide>
+          <SmBox title="최근 주문" tools={<Link href="#">카운터로</Link>}>
+            {empty ? <SmEmpty>진행 중인 주문이 없어요</SmEmpty> : <SmRows label="최근 주문" kind="orders">
+              {[["14:52", "T4", "트러플 리조또 외 2개", "accent", "접수 전", "68,000"], ["14:48", "T7", "한우 안심", "info", "조리 중", "52,000"], ["14:40", "T2", "초콜릿과 헤이즐넛", "neutral", "서빙 완료 · 미결제", "18,000"]].map(([t, table, text, tone, label, amount]) => <li key={t}>
+                <span data-cell="time">{t}</span><span data-cell="table">{table}</span><span data-cell="text">{text}</span>
+                <SmStatus tone={tone as "accent"}>{label}</SmStatus><span data-cell="amount">{amount}</span></li>)}
+            </SmRows>}
+          </SmBox>
+          <SmBox title="최근 호출" tools={<Link href="#">호출 처리로</Link>}>
+            {empty ? <SmEmpty>들어온 호출이 없어요</SmEmpty> : <SmRows label="최근 호출" kind="calls">
+              <li><span data-cell="time">2분 전</span><span data-cell="table">T3</span><span data-cell="text">물 주세요</span><SmStatus tone="accent">기다리는 중</SmStatus></li>
+              <li><span data-cell="time">9분 전</span><span data-cell="table">T9</span><span data-cell="text">앞접시 주세요</span><SmStatus tone="success">처리 완료</SmStatus></li>
+            </SmRows>}
+          </SmBox>
+        </SmSide>
+      </SmWork>
+      <AmOpsFavorites options={favorites} />
+    </div>
+  </AmOpsShell>;
+}
