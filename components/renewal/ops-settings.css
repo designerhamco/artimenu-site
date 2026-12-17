@@ -457,3 +457,67 @@ div.am-st-prepay-help ol { margin: 0; padding-left: 18px; }
   .am.am-ops-shell.am-ops-shell .am-st.am-st .am-st-chips[data-cols] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: #e2e2e2; }
   .am.am-ops-shell.am-ops-shell .am-st.am-st .am-st-chips[data-cols] > button { border-left: 0; }
 }
+
+/* ---- 설정 › 결제 › 카드 단말기 연결 (2026-12-17, canvas CardTerminal · CardTerminalMobile) ---- */
+.am-st-ct { display: grid; gap: 14px; }
+.am-st-ct-lead { margin: 0; font-size: 14px; line-height: 1.6; color: #777; }
+.am-st-ct-device { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 10px 12px; border-radius: 4px; background: #f6f6f6; font-size: 13px; color: #333; }
+.am-st-ct-device > b { font-weight: 600; color: #000; }
+.am-st-ct-dot { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-weight: 600; color: #777; }
+.am-st-ct-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #999; }
+.am-st-ct-dot[data-tone="success"] { color: #000; }
+.am-st-ct-dot[data-tone="success"]::before { background: #0a8a4a; }
+.am-st-ct-q { margin: 4px 0 -2px; font-size: 15px; font-weight: 700; }
+.am-st-ct-picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1023px) { .am-st-ct-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+.am-st-ct-pick { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px 14px 14px; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; color: #000; text-align: left; cursor: pointer; }
+.am-st-ct-pick:hover { border-color: #999; }
+.am-st-ct-pick[data-on] { border-color: #000; box-shadow: inset 0 0 0 1px #000; }
+.am-st-ct-pick:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.am-st-ct-pick > b { font-size: 15px; font-weight: 700; line-height: 1.35; }
+.am-st-ct-pick > small { font-size: 13px; line-height: 1.5; color: #777; }
+.am-st-ct-ill { display: grid; place-items: center; height: 84px; border-radius: 4px; background: #f6f6f6; }
+.am-st-ct-need { margin-top: auto; padding-top: 10px; border-top: 1px solid #e2e2e2; font-size: 13px; font-weight: 600; color: #333; }
+.am-st-ct-need[data-tone="success"] { color: #0a8a4a; }
+.am-st-ct-tag { position: absolute; top: 10px; left: 10px; height: 20px; padding: 0 6px; border-radius: 2px; background: #000; color: #fff; font-size: 11px; font-weight: 700; line-height: 20px; }
+.am-st-ct-check { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #000; color: #fff; }
+.am-st-ct-check > svg { width: 13px; height: 13px; }
+@media (max-width: 767px) {
+  .am-st-ct-pick { padding: 12px; gap: 6px; }
+  .am-st-ct-pick > b { font-size: 14px; }
+  .am-st-ct-pick > small, .am-st-ct-need { font-size: 12px; }
+  .am-st-ct-ill { height: 64px; }
+  .am-st-ct-ill > svg { transform: scale(.8); }
+  .am-st-ct-tag { top: 8px; left: 8px; height: 18px; font-size: 10px; line-height: 18px; }
+  .am-st-ct-check { top: 8px; right: 8px; }
+}
+.am-st-ct-steps { display: grid; margin: 0 0 14px; padding: 0; list-style: none; }
+.am .am-st-ct-steps { list-style: none; }
+.am-st-ct-step { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 16px 0; border-top: 1px solid #e2e2e2; }
+.am-st-ct-step:first-child { padding-top: 0; border-top: 0; }
+.am-st-ct-num { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid #d6d6d6; border-radius: 50%; font-size: 13px; font-weight: 700; color: #777; }
+.am-st-ct-num > svg { width: 15px; height: 15px; }
+.am-st-ct-step[data-state="done"] .am-st-ct-num { border-color: #0a8a4a; background: #0a8a4a; color: #fff; }
+.am-st-ct-step[data-state="now"] .am-st-ct-num, .am-st-ct-step[data-state="plain"] .am-st-ct-num { border-color: #000; background: #000; color: #fff; }
+.am-st-ct-step[data-state="plain"] .am-st-ct-num { border-color: #f0f0f0; background: #f0f0f0; color: #000; }
+.am-st-ct-copy { min-width: 0; padding-top: 3px; }
+.am-st-ct-copy > b { display: block; font-size: 15px; font-weight: 700; }
+.am-st-ct-copy > p { margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: #777; }
+.am-st-ct-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; align-self: center; }
+.am-st-ct-hint { font-size: 13px; }
+@media (max-width: 767px) {
+  .am-st-ct-step { grid-template-columns: 28px minmax(0, 1fr); gap: 12px; }
+  .am-st-ct-act { grid-column: 2; }
+}
+.am-st-ct-link, .am-st-pm a.am-st-ct-link { font-weight: 600; color: #000; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.am-st-ct-link:is(button) { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; }
+
+/* 인쇄 방법 by device (2026-12-17, canvas CardTerminal 04): the box for this device only. */
+.am-st-pm { display: grid; gap: 12px; padding: 16px 0; border-top: 1px solid #e2e2e2; }
+.am-st-pm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.am-st-pm-head > b { font-size: 15px; font-weight: 700; }
+.am-st-pm-head > .am-st-ct-dot { margin-left: auto; }
+.am-st-pm > p { margin: 0; font-size: 13px; line-height: 1.6; color: #777; }
+.am-st-pm .am-st-ct-steps { margin: 0; }
+.am-st-pm .am-st-ct-step { padding: 12px 0; }
+.am-st-pm .am-st-ct-step:first-child { padding-top: 0; }
