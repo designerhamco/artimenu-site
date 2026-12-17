@@ -2,7 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AnimatePresence, motion, useInView } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import StoryProgress from "./StoryProgress";
 import { HERO_CAFE_CHAPTERS, HERO_CAFE_PHOTOS, HERO_CAFE_SCREENS, HERO_CHAPTER_DURATION_MS, HERO_TEMPLATE_SCREENS, HERO_COUNTER_TIMELINE, HERO_PHONE_TIMELINE, HERO_PLAYBACK_MS, heroTween, heroPlaybackAt, heroPlaybackStartMs, heroSaleZoom, heroSaleHighlightAt, heroScreenMatrix, heroScaleQuad, heroTemplateAt, heroPulseAt, type HeroQuad, type HeroScreenRect } from "@/lib/hero-cafe-motion";
 import styles from "./HomeHeroMotion.module.css";
@@ -40,7 +40,7 @@ function CapturedScreen({ selected }: { selected: number }) {
 export default function HomeHeroMotion() {
   const root=useRef<HTMLElement>(null), stage=useRef<HTMLDivElement>(null), firstPhoto=useRef<HTMLImageElement>(null);
   const reduced=useSyncExternalStore(subscribeToReducedMotion,getReducedMotion,getServerReducedMotion);
-  const inView=useInView(stage,{amount:.15});
+  const [inView,setInView]=useState(false);
   const [detailFocus,setDetailFocus]=useState<readonly [number,number]>([1220,370]), [elapsed,setElapsed]=useState(0), [visible,setVisible]=useState(true), [loaded,setLoaded]=useState(false), [size,setSize]=useState({width:1536,height:1024,gutter:40,copyHeight:0,copyBottom:0});
   const [restart,setRestart]=useState({revision:0,atStart:false});
   const [saleTarget,setSaleTarget]=useState<HeroScreenRect|null>(null);
@@ -99,6 +99,14 @@ export default function HomeHeroMotion() {
     window.addEventListener(HOME_START_EVENT,restartScene);
     window.addEventListener("resize",schedule);update();
     return()=>{cancelAnimationFrame(scheduled);observer.disconnect();window.removeEventListener("resize",schedule);window.removeEventListener(HOME_START_EVENT,restartScene);};
+  },[]);
+  // Measure the stage itself: an observer's first report can arrive before layout and never repeat.
+  useEffect(()=>{
+    const element=stage.current;if(!element)return;
+    const check=()=>{const rect=element.getBoundingClientRect();setInView(Math.min(rect.bottom,innerHeight)-Math.max(rect.top,0)>=rect.height*.15);};
+    const observer=new IntersectionObserver(check,{threshold:[0,.15,.5,1]});observer.observe(element);
+    const frame=requestAnimationFrame(check);window.addEventListener("resize",check);
+    return()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener("resize",check);};
   },[]);
   useEffect(()=>{const update=()=>setVisible(!document.hidden);update();document.addEventListener("visibilitychange",update);return()=>document.removeEventListener("visibilitychange",update);},[]);
   useEffect(()=>{
