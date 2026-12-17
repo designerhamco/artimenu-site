@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Check, Minus } from "@/app/components/ui/site-icon";
 import { displayPricing } from "@/lib/display-pricing";
+import { PROMOTION_PERIOD_LABEL } from "@/lib/policy-dates";
 import { SERVICE_TIERS, SERVICE_TIER_LABELS, serviceTierPricebook, type ServiceTier } from "@/lib/service-tiers";
 import { amButtonClass } from "./index";
 
@@ -133,7 +134,7 @@ export default function AmPricing() {
       </div>
 
       <dl className="am-price-facts">
-        <div><dt>오픈 멤버 가격</dt><dd>오픈 후 6개월 안에 가입하면, 해지하기 전까지 이 가격이 계속돼요.</dd></div>
+        <div><dt>오픈 멤버 가격</dt><dd>{PROMOTION_PERIOD_LABEL}에 시작한 구독은 해지하기 전까지 이 가격이 계속돼요.</dd></div>
         <div><dt>범위는 언제든 바꿔요</dt><dd>올리면 바로 열리고 남은 날만큼만 결제, 내리면 다음 결제일부터예요.</dd></div>
         <div><dt>템플릿 교체 무료</dt><dd>같은 서비스의 다른 템플릿으로 추가 요금 없이 바꿔요. 부가세 포함 금액이에요.</dd></div>
       </dl>
