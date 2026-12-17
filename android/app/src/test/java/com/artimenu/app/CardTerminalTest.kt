@@ -47,4 +47,16 @@ class CardTerminalTest {
         assertEquals("1", CardResult.parseBundle("{\"outReplyCode\":\"0000\",\"outAuthNo\":\"1\"}")["outAuthNo"])
         assertTrue(CardResult.parseBundle("hello").isEmpty())
     }
+
+    @Test
+    fun cancelQueryUsesD2WithTheOriginalApproval() {
+        assertEquals(
+            "inTestMode=Y&inFullScreenMode=N&inTranCode=D2&inResultType=0&inCatId=1234567&inTotAmt=15000&inVatAmt=1364&inSvcAmt=0&inInstallment=00&inOrgAuthNo=12345678&inOrgAuthDate=261217",
+            CardRequest.cancelQuery(15000, config, " 12345678 ", "20261217"),
+        )
+        assertEquals("261217", CardRequest.cancelDate("261217"))
+        assertEquals(null, CardRequest.cancelQuery(15000, config, "", "20261217"))
+        assertEquals(null, CardRequest.cancelQuery(15000, config, "12&34", "20261217"))
+        assertEquals(null, CardRequest.cancelQuery(15000, config, "12345678", "1217"))
+    }
 }

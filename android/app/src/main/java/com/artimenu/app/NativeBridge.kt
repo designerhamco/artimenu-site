@@ -54,6 +54,21 @@ class NativeBridge(private val activity: Activity, private val webView: WebView)
         activity.runOnUiThread { (activity as? MainActivity)?.startCardPayment(jobId, amount) }
     }
 
+    /**
+     * [request] = `{ "amount": 15000, "approvalNo": "12345678", "approvalDate": "261217" }`: cancels that approval
+     * through the same payment app. Answers with the same `artimenu-native-card` event.
+     */
+    @JavascriptInterface
+    fun cancelCardPayment(jobId: String, request: String) {
+        if (!trusted) return
+        val json = try { JSONObject(request) } catch (error: Exception) { null }
+        val amount = json?.optLong("amount", 0) ?: 0
+        val approvalNo = json?.optString("approvalNo").orEmpty()
+        val approvalDate = json?.optString("approvalDate").orEmpty()
+        if (amount <= 0) { answerCard(jobId, CardResult(false, "invalid", "취소할 금액이 없어요.")); return }
+        activity.runOnUiThread { (activity as? MainActivity)?.startCardCancel(jobId, amount, approvalNo, approvalDate) }
+    }
+
     @JavascriptInterface
     fun openCardTerminalSettings() {
         if (!trusted) return

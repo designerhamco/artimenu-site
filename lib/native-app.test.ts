@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseNativeCardTerminalInfo, parseNativePrinterInfo, readNativeCardAnswer } from "@/lib/native-app";
+import { cardApprovalDateForCancel, nativeCardCancelProblem, parseNativeCardTerminalInfo, parseNativePrinterInfo, readNativeCardAnswer } from "@/lib/native-app";
 import { buildReceiptDocument } from "@/lib/receipt-document";
 
 test("parseNativePrinterInfo accepts only a configured printer with a known connection", () => {
@@ -40,7 +40,7 @@ test("bill document has the line price and the total", () => {
 });
 
 test("card terminal info needs a provider and a name", () => {
-  assert.deepEqual(parseNativeCardTerminalInfo('{"configured":true,"provider":"kis","name":"KIS 결제 앱","testMode":true}'), { provider: "kis", name: "KIS 결제 앱", testMode: true });
+  assert.deepEqual(parseNativeCardTerminalInfo('{"configured":true,"provider":"kis","name":"KIS 결제 앱","testMode":true}'), { provider: "kis", name: "KIS 결제 앱", testMode: true, canCancel: false });
   assert.equal(parseNativeCardTerminalInfo('{"configured":false}'), null);
   assert.equal(parseNativeCardTerminalInfo("oops"), null);
 });
@@ -51,4 +51,19 @@ test("a card answer counts only with ok, an approval number and the asked amount
   assert.deepEqual(readNativeCardAnswer({ ok: false, message: "한도 초과" }, 15000), { error: "한도 초과" });
   assert.ok("error" in readNativeCardAnswer({ ok: true, approvalNo: " " }, 15000));
   assert.ok("error" in readNativeCardAnswer({ ok: true, approvalNo: "1", amount: 9000 }, 15000));
+});
+
+test("card cancel takes the approval day as YYMMDD", () => {
+  assert.equal(cardApprovalDateForCancel("20261217"), "261217");
+  assert.equal(cardApprovalDateForCancel("2026-12-17"), "261217");
+  assert.equal(cardApprovalDateForCancel("261217"), "261217");
+  assert.equal(cardApprovalDateForCancel("1217"), null);
+});
+
+test("card cancel needs an amount, an approval number and a day", () => {
+  assert.equal(nativeCardCancelProblem({ amount: 29700, approvalNo: "12345678", approvalDate: "2026-12-17" }), null);
+  assert.match(nativeCardCancelProblem({ amount: 0, approvalNo: "12345678", approvalDate: "2026-12-17" }) ?? "", /금액/);
+  assert.match(nativeCardCancelProblem({ amount: 29700, approvalNo: " ", approvalDate: "2026-12-17" }) ?? "", /승인번호/);
+  assert.match(nativeCardCancelProblem({ amount: 29700, approvalNo: "12-34", approvalDate: "2026-12-17" }) ?? "", /승인번호/);
+  assert.match(nativeCardCancelProblem({ amount: 29700, approvalNo: "12345678", approvalDate: "" }) ?? "", /승인일/);
 });
