@@ -84,6 +84,8 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
     order(now, 1061, "t7", 1, "received", [["트러플 파스타", 2, 24000]], { acceptStage: "waiting" }),
     order(now, 1049, "t8", 17, "cooking", [["스테이크", 1, 45000], ["구운 감자", 1, 7000]], { important: { memo: null } }),
     order(now, 1046, "k1", 22, "served", [["샌드위치", 3, 9900]]),
+    // 카드로 먼저 결제한 주문 (2026-12-17): 환불 후 취소 → 결제 앱으로 카드 승인 취소.
+    order(now, 1058, "t6", 6, "cooking", [["바닐라 라떼", 2, 5500], ["스콘", 1, 3800]], { paymentStatus: "manual_paid", paymentMethod: "manual_card", paymentCompletedAt: new Date(now - 5 * 60_000).toISOString() }),
     // 결합 주문 (2026-12-16): T9 + T10 + T11 combined, one order still cooking.
     order(now, 1062, "t9", 40, "served", [["아메리카노", 2, 5000, "샷 추가"], ["치즈케이크", 1, 7500]], { settlementGroupId: "g1" }),
     order(now, 1068, "t9", 21, "served", [["레몬 에이드", 1, 6500]], { settlementGroupId: "g1" }),

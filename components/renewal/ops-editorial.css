@@ -267,6 +267,10 @@
 
 /* 결제 수단 (04): joined 카드 | 현금 boxes, chosen black. Plain boxes outside editorial pages too. */
 .am-ops-paymethod { min-width: 0; margin: 0; padding: 0; border: 0; }
+/* 환불 후 취소 of a card payment (app 0.3.0): the cancel-through-payment-app check and the approval number · day */
+.am-ops-cardcancel-check { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.am-ops-cardcancel-check > input { width: 18px; height: 18px; margin: 0; accent-color: #000; }
+.am-ops-cardcancel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .am-ops-paymethod > legend { margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 700; }
 .am-ops-paymethod > div { display: flex; }
 .am-ops-paymethod label { position: relative; flex: 1 1 0; cursor: pointer; }

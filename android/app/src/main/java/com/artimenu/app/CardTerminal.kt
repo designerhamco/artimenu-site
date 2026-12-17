@@ -61,20 +61,39 @@ object CardRequest {
     /** VAT inside a tax-included amount: amount − round(amount ÷ 1.1). */
     fun vatOf(amount: Long): Long = amount - Math.round(amount * 10.0 / 11.0)
 
-    fun approvalQuery(amount: Long, config: CardTerminalConfig, installmentMonths: Int = 0): String {
-        val fields = linkedMapOf(
-            "inTestMode" to if (config.testMode) "Y" else "N",
-            "inFullScreenMode" to "N",
-            "inTranCode" to "D1",
-            "inResultType" to "0",
-            "inCatId" to config.catId,
-            "inTotAmt" to amount.toString(),
-            "inVatAmt" to vatOf(amount).toString(),
-            "inSvcAmt" to "0",
-            "inInstallment" to installmentMonths.coerceIn(0, 99).toString().padStart(2, '0'),
-        )
-        return fields.entries.joinToString("&") { (key, value) -> "$key=${java.net.URLEncoder.encode(value, "UTF-8")}" }
+    fun approvalQuery(amount: Long, config: CardTerminalConfig, installmentMonths: Int = 0): String =
+        query(baseFields(amount, config, "D1") + ("inInstallment" to installmentMonths.coerceIn(0, 99).toString().padStart(2, '0')))
+
+    /**
+     * Cancels an earlier credit approval (KIS credit spec: inTranCode D2 with the original approval number and the
+     * original approval day as YYMMDD). [approvalDate] may be YYYYMMDD or YYMMDD; anything else gives null.
+     */
+    fun cancelQuery(amount: Long, config: CardTerminalConfig, approvalNo: String, approvalDate: String): String? {
+        val day = cancelDate(approvalDate) ?: return null
+        val number = approvalNo.trim()
+        if (number.isEmpty() || number.length > 20 || !number.all { it.isLetterOrDigit() && it.code < 128 }) return null
+        return query(baseFields(amount, config, "D2") + listOf("inInstallment" to "00", "inOrgAuthNo" to number, "inOrgAuthDate" to day))
     }
+
+    /** YYYYMMDD or YYMMDD (digits only) → YYMMDD. */
+    fun cancelDate(raw: String): String? {
+        val digits = raw.filter { it.isDigit() }
+        return when (digits.length) { 8 -> digits.substring(2); 6 -> digits; else -> null }
+    }
+
+    private fun baseFields(amount: Long, config: CardTerminalConfig, tranCode: String): List<Pair<String, String>> = listOf(
+        "inTestMode" to if (config.testMode) "Y" else "N",
+        "inFullScreenMode" to "N",
+        "inTranCode" to tranCode,
+        "inResultType" to "0",
+        "inCatId" to config.catId,
+        "inTotAmt" to amount.toString(),
+        "inVatAmt" to vatOf(amount).toString(),
+        "inSvcAmt" to "0",
+    )
+
+    private fun query(fields: List<Pair<String, String>>): String =
+        fields.joinToString("&") { (key, value) -> "$key=${java.net.URLEncoder.encode(value, "UTF-8")}" }
 
     fun intentUri(provider: CardTerminals.Provider, query: String): String =
         "intent://start?$query#Intent;scheme=${provider.scheme};action=${provider.action};package=${provider.packageName};end"
@@ -112,6 +131,7 @@ data class CardResult(
 
     companion object {
         val CANCELLED = CardResult(false, "cancelled", "결제를 취소했어요.")
+        val CANCEL_CLOSED = CardResult(false, "cancelled", "결제 앱을 닫아 카드 취소를 하지 않았어요.")
 
         /** [values] = the `out*` fields however they came (extras, a query string or JSON). */
         fun from(values: Map<String, String>): CardResult {

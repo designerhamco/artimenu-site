@@ -20,6 +20,8 @@ type NativeBridge = {
   cardTerminalInfo?(): string;
   payByCard?(jobId: string, request: string): void;
   openCardTerminalSettings?(): void;
+  /** Since app 0.3.0: cancels an earlier card approval through the same payment app (`{ amount, approvalNo, approvalDate }`). */
+  cancelCardPayment?(jobId: string, request: string): void;
 };
 
 export type NativePrinterConnection = "usb" | "bluetooth" | "network";
@@ -95,7 +97,8 @@ export const NATIVE_CARD_RESULT_EVENT = "artimenu-native-card";
 /** The customer may take a while at the terminal (card, PIN, signature): wait up to five minutes. */
 const NATIVE_CARD_TIMEOUT_MS = 5 * 60_000;
 
-export type NativeCardTerminalInfo = { provider: string; name: string; testMode: boolean };
+/** `canCancel`: this app version can also cancel an approval through the payment app (0.3.0+). */
+export type NativeCardTerminalInfo = { provider: string; name: string; testMode: boolean; canCancel: boolean };
 export type NativeCardApproval = { approvalNo: string; approvalDate: string; cardName: string; amount: number; installment: string };
 
 /** The app's answer to cardTerminalInfo(): `{ "configured": true, "provider": "kis", "name": "...", "testMode": true }`. */
@@ -104,7 +107,7 @@ export function parseNativeCardTerminalInfo(raw: unknown): NativeCardTerminalInf
   try {
     const value = JSON.parse(raw) as { configured?: unknown; provider?: unknown; name?: unknown; testMode?: unknown };
     if (value.configured !== true || typeof value.provider !== "string" || !value.provider || typeof value.name !== "string" || !value.name) return null;
-    return { provider: value.provider, name: value.name, testMode: value.testMode === true };
+    return { provider: value.provider, name: value.name, testMode: value.testMode === true, canCancel: false };
   } catch {
     return null;
   }
@@ -115,7 +118,8 @@ export function nativeCardTerminal(): NativeCardTerminalInfo | null {
   const native = bridge();
   if (!native || typeof native.cardTerminalInfo !== "function" || typeof native.payByCard !== "function") return null;
   try {
-    return parseNativeCardTerminalInfo(native.cardTerminalInfo());
+    const info = parseNativeCardTerminalInfo(native.cardTerminalInfo());
+    return info && { ...info, canCancel: typeof native.cancelCardPayment === "function" };
   } catch {
     return null;
   }
@@ -149,29 +153,116 @@ export function readNativeCardAnswer(detail: NativeCardAnswer, amount: number): 
   };
 }
 
+/** Waits for the app's `artimenu-native-card` answer to [jobId]; [send] hands the request to the app. */
+function awaitNativeCardAnswer<T>(jobId: string, send: () => void, read: (detail: NativeCardAnswer) => { value: T } | { error: string }): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const finish = (result: { value: T } | { error: string }) => {
+      window.removeEventListener(NATIVE_CARD_RESULT_EVENT, onResult);
+      window.clearTimeout(timer);
+      if ("value" in result) resolve(result.value); else reject(new Error(result.error));
+    };
+    const onResult = (event: Event) => {
+      const detail = (event as CustomEvent<NativeCardAnswer>).detail;
+      if (!detail || detail.jobId !== jobId) return;
+      finish(read(detail));
+    };
+    const timer = window.setTimeout(() => finish({ error: "결제 앱이 응답하지 않아요. 결제 앱에서 처리됐는지 확인해 주세요." }), NATIVE_CARD_TIMEOUT_MS);
+    window.addEventListener(NATIVE_CARD_RESULT_EVENT, onResult);
+    try {
+      send();
+    } catch {
+      finish({ error: "아티메뉴 앱에 결제를 넘기지 못했어요." });
+    }
+  });
+}
+
+function cardJobId() {
+  return `card-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 /** Opens the connected payment app for [amount] won and resolves with the approval, or rejects with the reason. */
 export function payWithNativeCardTerminal(amount: number): Promise<NativeCardApproval> {
   const native = bridge();
   if (!native || typeof native.payByCard !== "function") return Promise.reject(new Error("아티메뉴 앱에서만 카드 단말기로 결제할 수 있어요."));
   if (!Number.isInteger(amount) || amount <= 0) return Promise.reject(new Error("결제할 금액이 없어요."));
-  const jobId = `card-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  return new Promise((resolve, reject) => {
-    const finish = (result: { approval: NativeCardApproval } | { error: string }) => {
-      window.removeEventListener(NATIVE_CARD_RESULT_EVENT, onResult);
-      window.clearTimeout(timer);
-      if ("approval" in result) resolve(result.approval); else reject(new Error(result.error));
-    };
-    const onResult = (event: Event) => {
-      const detail = (event as CustomEvent<NativeCardAnswer>).detail;
-      if (!detail || detail.jobId !== jobId) return;
-      finish(readNativeCardAnswer(detail, amount));
-    };
-    const timer = window.setTimeout(() => finish({ error: "결제 앱이 응답하지 않아요. 결제 앱에서 승인됐는지 확인해 주세요." }), NATIVE_CARD_TIMEOUT_MS);
-    window.addEventListener(NATIVE_CARD_RESULT_EVENT, onResult);
-    try {
-      native.payByCard!(jobId, JSON.stringify({ amount }));
-    } catch {
-      finish({ error: "아티메뉴 앱에 결제를 넘기지 못했어요." });
-    }
+  const jobId = cardJobId();
+  return awaitNativeCardAnswer<NativeCardApproval>(jobId, () => native.payByCard!(jobId, JSON.stringify({ amount })), detail => {
+    const result = readNativeCardAnswer(detail, amount);
+    return "approval" in result ? { value: result.approval } : result;
   });
+}
+
+/** Approval date as the cancel request wants it (YYMMDD): accepts YYYYMMDD, YYMMDD or YYYY-MM-DD. */
+export function cardApprovalDateForCancel(raw: string): string | null {
+  const digits = raw.replace(/[^0-9]/g, "");
+  if (digits.length === 8) return digits.slice(2);
+  if (digits.length === 6) return digits;
+  return null;
+}
+
+/** The original approval a cancel needs: the number and day printed on the card slip. */
+export type NativeCardCancelRequest = { amount: number; approvalNo: string; approvalDate: string };
+
+/** Checks a cancel request before it goes to the app; returns the reason it cannot, or null. */
+export function nativeCardCancelProblem(request: NativeCardCancelRequest): string | null {
+  if (!Number.isInteger(request.amount) || request.amount <= 0) return "취소할 금액이 없어요.";
+  if (!/^[0-9A-Za-z]{1,20}$/.test(request.approvalNo.trim())) return "승인번호를 확인해 주세요. 카드 영수증에 있어요.";
+  if (!cardApprovalDateForCancel(request.approvalDate)) return "승인일을 확인해 주세요.";
+  return null;
+}
+
+/** Cancels an earlier card approval through the connected payment app; resolves once the payment app confirms. */
+export function cancelWithNativeCardTerminal(request: NativeCardCancelRequest): Promise<{ cancelNo: string }> {
+  const native = bridge();
+  if (!native || typeof native.cancelCardPayment !== "function") return Promise.reject(new Error("이 아티메뉴 앱에서는 카드 취소를 할 수 없어요. 앱을 업데이트해 주세요."));
+  const problem = nativeCardCancelProblem(request);
+  if (problem) return Promise.reject(new Error(problem));
+  const jobId = cardJobId();
+  const payload = JSON.stringify({ amount: request.amount, approvalNo: request.approvalNo.trim(), approvalDate: cardApprovalDateForCancel(request.approvalDate) });
+  return awaitNativeCardAnswer<{ cancelNo: string }>(jobId, () => native.cancelCardPayment!(jobId, payload), detail => {
+    if (!detail.ok) return { error: detail.message || "카드 취소가 되지 않았어요." };
+    const paid = typeof detail.amount === "number" ? detail.amount : 0;
+    if (paid > 0 && paid !== request.amount) return { error: `결제 앱이 ${paid.toLocaleString("ko-KR")}원을 취소했어요. 금액을 확인해 주세요.` };
+    return { value: { cancelNo: typeof detail.approvalNo === "string" ? detail.approvalNo : "" } };
+  });
+}
+
+const CARD_APPROVALS_KEY = "artimenu:card-approvals";
+const CARD_APPROVAL_KEEP_MS = 90 * 24 * 60 * 60_000;
+const CARD_APPROVAL_MAX = 300;
+export type RememberedCardApproval = { approvalNo: string; approvalDate: string; amount: number; at: number };
+
+/**
+ * Card approvals made in this app, kept on this device so 환불 후 취소 can fill in the approval number and day
+ * (the server does not store them yet). One approval may cover several orders paid at once.
+ */
+export function rememberCardApproval(orderIds: string[], approval: NativeCardApproval, now = Date.now()) {
+  if (typeof window === "undefined" || !orderIds.length) return;
+  try {
+    const all = readCardApprovals(now);
+    for (const id of orderIds) all[id] = { approvalNo: approval.approvalNo, approvalDate: approval.approvalDate, amount: approval.amount, at: now };
+    const kept = Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, CARD_APPROVAL_MAX);
+    window.localStorage.setItem(CARD_APPROVALS_KEY, JSON.stringify(Object.fromEntries(kept)));
+  } catch {
+    // storage full or blocked: the person can still type the approval from the slip
+  }
+}
+
+export function rememberedCardApproval(orderId: string, now = Date.now()): RememberedCardApproval | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return readCardApprovals(now)[orderId] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function readCardApprovals(now: number): Record<string, RememberedCardApproval> {
+  const raw = window.localStorage.getItem(CARD_APPROVALS_KEY);
+  const parsed = raw ? JSON.parse(raw) as Record<string, RememberedCardApproval> : {};
+  const fresh: Record<string, RememberedCardApproval> = {};
+  for (const [id, value] of Object.entries(parsed ?? {})) {
+    if (value && typeof value.approvalNo === "string" && typeof value.at === "number" && now - value.at < CARD_APPROVAL_KEEP_MS) fresh[id] = value;
+  }
+  return fresh;
 }

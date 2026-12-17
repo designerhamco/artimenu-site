@@ -21,27 +21,33 @@ class FakePayActivity : Activity() {
         super.onCreate(savedInstanceState)
         val query = intent.data
         val amount = query?.getQueryParameter("inTotAmt")?.toLongOrNull() ?: 0
+        // D1 = 신용 승인, D2 = 신용 취소 (with inOrgAuthNo · inOrgAuthDate), as in KIS's credit spec.
+        val cancel = query?.getQueryParameter("inTranCode") == "D2"
         val padding = (24 * resources.displayMetrics.density).toInt()
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(padding, padding, padding, padding)
         }
-        column.addView(TextView(this).apply { text = "가짜 결제 앱 (시험용)"; textSize = 20f; setTypeface(typeface, Typeface.BOLD) })
+        column.addView(TextView(this).apply { text = if (cancel) "가짜 결제 앱 (시험용) · 승인 취소" else "가짜 결제 앱 (시험용)"; textSize = 20f; setTypeface(typeface, Typeface.BOLD) })
         column.addView(TextView(this).apply { text = "%,d원".format(amount); textSize = 32f; setTypeface(typeface, Typeface.BOLD) })
         column.addView(TextView(this).apply {
             text = "부가세 ${query?.getQueryParameter("inVatAmt")}원 · 단말기 ${query?.getQueryParameter("inCatId")} · 시험 서버 ${query?.getQueryParameter("inTestMode")}"
             textSize = 14f
         })
-        column.addView(Button(this).apply { text = "승인"; setOnClickListener { approve(amount) } })
-        column.addView(Button(this).apply { text = "거절 (한도 초과)"; setOnClickListener { decline() } })
+        if (cancel) column.addView(TextView(this).apply {
+            text = "원 승인번호 ${query?.getQueryParameter("inOrgAuthNo")} · 원 승인일 ${query?.getQueryParameter("inOrgAuthDate")}"
+            textSize = 14f
+        })
+        column.addView(Button(this).apply { text = if (cancel) "취소 승인" else "승인"; setOnClickListener { approve(amount, cancel) } })
+        column.addView(Button(this).apply { text = if (cancel) "거절 (원거래 없음)" else "거절 (한도 초과)"; setOnClickListener { decline(cancel) } })
         column.addView(Button(this).apply { text = "닫기 (손님이 취소)"; setOnClickListener { setResult(RESULT_CANCELED); finish() } })
         setContentView(column)
     }
 
-    private fun approve(amount: Long) {
+    private fun approve(amount: Long, cancel: Boolean) {
         val data = Intent()
             .putExtra("outReplyCode", "0000")
-            .putExtra("outReplyMsg1", "승인")
+            .putExtra("outReplyMsg1", if (cancel) "취소" else "승인")
             .putExtra("outAuthNo", Random.nextInt(10_000_000, 99_999_999).toString())
             .putExtra("outAuthDate", SimpleDateFormat("yyyyMMdd", Locale.KOREA).format(Date()))
             .putExtra("outTotAmt", amount.toString())
@@ -53,8 +59,9 @@ class FakePayActivity : Activity() {
         finish()
     }
 
-    private fun decline() {
-        setResult(RESULT_OK, Intent().putExtra("outReplyCode", "8000").putExtra("outReplyMsg1", "한도 초과 (시험)").putExtra("outAuthNo", ""))
+    private fun decline(cancel: Boolean) {
+        val message = if (cancel) "원거래 없음 (시험)" else "한도 초과 (시험)"
+        setResult(RESULT_OK, Intent().putExtra("outReplyCode", "8000").putExtra("outReplyMsg1", message).putExtra("outAuthNo", ""))
         finish()
     }
 }

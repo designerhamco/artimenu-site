@@ -31,11 +31,14 @@ class MainActivity : Activity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     /** The card payment waiting for the payment app's answer (one at a time). */
     private var cardJob: String? = null
+    /** Whether [cardJob] is a cancel (취소) rather than a payment, for the wording of a missing answer. */
+    private var cardCancel = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         cardJob = savedInstanceState?.getString(CARD_JOB)
+        cardCancel = savedInstanceState?.getBoolean(CARD_CANCEL) ?: false
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
 
@@ -135,20 +138,33 @@ class MainActivity : Activity() {
         super.onSaveInstanceState(outState)
         webView.saveState(outState)
         cardJob?.let { outState.putString(CARD_JOB, it) }
+        outState.putBoolean(CARD_CANCEL, cardCancel)
     }
 
     /** Opens the chosen payment app (앱투앱) for [amount] won; the answer goes back to the page through the bridge. */
-    fun startCardPayment(jobId: String, amount: Long) {
+    fun startCardPayment(jobId: String, amount: Long) = startCardJob(jobId, cancel = false) { config ->
+        CardRequest.approvalQuery(amount, config)
+    }
+
+    /** Cancels an earlier approval through the same payment app (KIS D2 with the original number and day). */
+    fun startCardCancel(jobId: String, amount: Long, approvalNo: String, approvalDate: String) = startCardJob(jobId, cancel = true) { config ->
+        CardRequest.cancelQuery(amount, config, approvalNo, approvalDate)
+    }
+
+    private fun startCardJob(jobId: String, cancel: Boolean, query: (CardTerminalConfig) -> String?) {
         val config = CardTerminalConfig.load(this)
         if (config == null) { bridge.answerCard(jobId, CardResult(false, "not-configured", "앱에서 카드 결제 연결을 먼저 해 주세요.")); return }
-        if (cardJob != null) { bridge.answerCard(jobId, CardResult(false, "busy", "이미 결제 중이에요. 결제 앱 화면을 확인해 주세요.")); return }
+        if (cardJob != null) { bridge.answerCard(jobId, CardResult(false, "busy", "이미 결제 앱이 열려 있어요. 결제 앱 화면을 확인해 주세요.")); return }
+        val request = query(config)
+        if (request == null) { bridge.answerCard(jobId, CardResult(false, "invalid", "승인번호와 승인일을 확인해 주세요.")); return }
         val intent = try {
-            CardRequest.intent(config.provider, CardRequest.approvalQuery(amount, config))
+            CardRequest.intent(config.provider, request)
         } catch (error: Exception) {
             bridge.answerCard(jobId, CardResult(false, "invalid", "결제 요청을 만들지 못했어요.")); return
         }
         try {
             cardJob = jobId
+            cardCancel = cancel
             startActivityForResult(intent, CARD_REQUEST)
         } catch (error: ActivityNotFoundException) {
             cardJob = null
@@ -167,8 +183,8 @@ class MainActivity : Activity() {
             val job = cardJob ?: return
             cardJob = null
             val result = CardResult.fromIntent(data)
-                ?: if (resultCode == RESULT_CANCELED) CardResult.CANCELLED
-                else CardResult(false, "unknown", "결제 앱의 답을 읽지 못했어요. 결제 앱에서 승인됐는지 꼭 확인해 주세요.")
+                ?: if (resultCode == RESULT_CANCELED) (if (cardCancel) CardResult.CANCEL_CLOSED else CardResult.CANCELLED)
+                else CardResult(false, "unknown", if (cardCancel) "결제 앱의 답을 읽지 못했어요. 결제 앱에서 취소됐는지 꼭 확인해 주세요." else "결제 앱의 답을 읽지 못했어요. 결제 앱에서 승인됐는지 꼭 확인해 주세요.")
             bridge.answerCard(job, result)
             return
         }
@@ -189,6 +205,7 @@ class MainActivity : Activity() {
         private const val FILE_REQUEST = 1
         private const val CARD_REQUEST = 3000
         private const val CARD_JOB = "cardJob"
+        private const val CARD_CANCEL = "cardCancel"
 
         /** Android 15 draws apps under the status and navigation bars: keep [root] clear of them and the keyboard. */
         fun keepClearOfSystemBars(root: View) {
