@@ -102,3 +102,15 @@ test("fullscreen guides say other browsers work too", () => {
     assert.match(fullscreen?.note ?? "", /웨일·엣지·사파리 같은 다른 브라우저에서도 메뉴판은 똑같이 보이며/);
   }
 });
+
+test("card terminal guide: Basic · Dining only, four kinds with their own steps", () => {
+  const basic = getGuideSections("basic", "windows", "chrome");
+  const card = basic.find(section => section.id === "card");
+  assert.ok(card);
+  assert.equal(basic.at(-1)?.id, "card");
+  assert.deepEqual(card.screens?.map(screen => screen.id), ["standalone", "pc", "bluetooth", "terminal"]);
+  assert.ok(card.screens?.every(screen => screen.steps.length >= 3));
+  assert.equal(card.steps, card.screens?.[0]?.steps);
+  assert.ok(getGuideSections("dining", "windows", "chrome").some(section => section.id === "card"));
+  assert.equal(getGuideSections("display", "windows", "chrome").some(section => section.id === "card"), false);
+});

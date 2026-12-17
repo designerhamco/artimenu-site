@@ -20,7 +20,8 @@ import {
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import { AmSupportTop } from "./AmSupport";
 import AmGuideScene from "./AmGuideScene";
-import AmDisplayGuideScene from "./AmDisplayGuideScene";
+import AmDisplayGuideScene, { type DisplayGuideScreen } from "./AmDisplayGuideScene";
+import { CARD_TERMINAL_ART, type CardTerminalArtKind } from "./CardTerminalArt";
 
 const GUIDE_DEVICE = "windows";
 const GUIDE_BROWSER = "chrome";
@@ -107,7 +108,7 @@ function GuideArticle({ section, plan, index, os, onOsChange }: {
   const buttonSteps = section.button ? <div><h3>메뉴판 버튼으로</h3>{list(section.button)}</div> : null;
   const steps = (
     <div>
-      <h3>{section.id === "connection" ? "연결 순서" : section.button ? "버튼이 안 될 때 · 브라우저 메뉴로" : "브라우저 메뉴로"}</h3>
+      <h3>{section.id === "connection" || section.id === "card" ? "연결 순서" : section.button ? "버튼이 안 될 때 · 브라우저 메뉴로" : "브라우저 메뉴로"}</h3>
       {list(sectionSteps)}
     </div>
   );
@@ -138,7 +139,12 @@ function GuideArticle({ section, plan, index, os, onOsChange }: {
             if (!video && plan === "basic" && (section.id === "fullscreen" || section.id === "zoom"))
               return <AmGuideScene scene={section.id} os={os} />;
             // Display GUIDE 01 plays the drawn smart TV / 일반 모니터 scene for the chosen screen type.
-            if (!video && plan === "display" && section.id === "connection") return <AmDisplayGuideScene screen={screen} />;
+            if (!video && plan === "display" && section.id === "connection") return <AmDisplayGuideScene screen={screen as DisplayGuideScreen} />;
+            // 카드 단말기 연결: the chosen kind's drawing, as in 설정 › 결제.
+            if (!video && section.id === "card") {
+              const label = section.screens?.find(item => item.id === screen)?.label ?? "";
+              return <div className="am-sup-vid am-sup-card-art" role="img" aria-label={`${label} 그림`}>{CARD_TERMINAL_ART[screen as CardTerminalArtKind]}<b>{label}</b></div>;
+            }
             // Display GUIDE 02: fullscreen first, then the menu's own 다음 button turns pages.
             if (!video && plan === "display" && section.id === "fullscreen") return <AmGuideScene scene="display-fullscreen" os={os} />;
             return <VideoFrame title={section.title} video={video} />;
@@ -146,7 +152,7 @@ function GuideArticle({ section, plan, index, os, onOsChange }: {
         </div>
         <div className="am-sup-how">
           {section.screens ? (
-            <div className="am-sup-os" role="group" aria-label="화면 종류">
+            <div className="am-sup-os" role="group" aria-label={section.screensLabel ?? "화면 종류"} data-many={section.screens.length > 2 || undefined}>
               {section.screens.map(item => (
                 <button key={item.id} type="button" aria-pressed={screen === item.id} onClick={() => setScreen(item.id)}>{item.label}</button>
               ))}
@@ -203,7 +209,7 @@ export default function AmUsageGuide({ initialPlan = "basic", help }: { initialP
 
   return (
     <div data-usage-guide>
-      <AmSupportTop active="/guides" title="이용가이드" lead="매장 화면에 메뉴판을 보기 좋게 띄우는 방법이에요." />
+      <AmSupportTop active="/guides" title="이용가이드" lead="매장 화면에 메뉴판을 보기 좋게 띄우고, 매장 기기를 연결하는 방법이에요." />
       <div className="am-sup-body">
         <div className="am-sup-wrap">
           <div className="am-sup-plan">

@@ -521,3 +521,4 @@ div.am-st-prepay-help ol { margin: 0; padding-left: 18px; }
 .am-st-pm .am-st-ct-steps { margin: 0; }
 .am-st-pm .am-st-ct-step { padding: 12px 0; }
 .am-st-pm .am-st-ct-step:first-child { padding-top: 0; }
+.am-st-ct-guide { margin: -4px 0 0; font-size: 13px; color: #777; }

@@ -2,11 +2,11 @@ export type GuidePlan = "basic" | "dining" | "display";
 export type GuideTabPlan = "basic" | "display";
 export type GuideDevice = "windows" | "mac" | "ipad" | "android";
 export type GuideBrowser = "chrome" | "edge" | "safari" | "samsung";
-export type GuideSectionId = "connection" | "fullscreen" | "zoom";
+export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card";
 export type GuideVideo = { src: string; captionsSrc: string; poster?: string };
 export type GuideControl = "more" | "fullscreen" | "menu-fullscreen" | "menu-fullscreen-wide" | "zoom-in" | "zoom-out";
 export type GuideStep = string | readonly (string | { control: GuideControl })[];
-export type GuideScreen = "tv" | "monitor";
+export type GuideScreen = "tv" | "monitor" | "standalone" | "pc" | "bluetooth" | "terminal";
 export type GuideShortcut = {
   device: string;
   commands: readonly { label: string; keys: readonly string[] }[];
@@ -22,6 +22,8 @@ export type GuideSection = {
   toolbar?: readonly { device: string; steps: readonly string[] }[];
   /** Steps per screen type (display connection); the guide shows a 화면 종류 switch, the first entry is the default. */
   screens?: readonly { id: GuideScreen; label: string; steps: readonly GuideStep[] }[];
+  /** Accessible name of the `screens` switch (default 화면 종류). */
+  screensLabel?: string;
   note?: string;
   sources?: readonly { label: string; href: string }[];
 };
@@ -36,6 +38,58 @@ const DISPLAY_TV_STEPS: readonly GuideStep[] = [
   "TV 설정에서 화면 보호기와 절전(자동 꺼짐)을 끕니다.",
   DISPLAY_MULTI_TV_STEP,
 ];
+
+// 카드 단말기 연결 (2026-12-17, user: "이용가이드 안내 만들어줘"): the four kinds of 설정 › 결제 › 카드 단말기 연결.
+const CARD_TEST_STEP: GuideStep = "카운터에서 작은 금액의 주문을 카드로 결제해 금액이 넘어가고 승인번호가 돌아오는지 확인한 뒤, ‘환불 후 취소’로 되돌립니다.";
+const CARD_STANDALONE_STEPS: readonly GuideStep[] = [
+  "카운터에서 테이블을 누르고 ‘결제하기’를 누른 뒤 결제 수단으로 ‘카드’를 고릅니다.",
+  "카드 단말기에 결제할 금액을 직접 입력하고 카드를 받습니다.",
+  "승인되면 ‘결제했어요’를 눌러 결제를 기록합니다.",
+  "환불할 때는 단말기에서 먼저 취소한 뒤 아티메뉴에서 ‘환불 후 취소’를 누릅니다. 영수증의 승인번호를 적어 두면 편합니다.",
+];
+export const CARD_TERMINAL_GUIDE: GuideSection = {
+  id: "card",
+  title: "카드 단말기 연결하기",
+  body: "매장에서 쓰는 카드 단말기 종류를 고르면 연결 순서가 나옵니다. 인터넷선에 꽂아 쓰는 일반 단말기는 연결 없이 바로 쓸 수 있습니다.",
+  steps: CARD_STANDALONE_STEPS,
+  screensLabel: "카드 단말기 종류",
+  screens: [
+    { id: "standalone", label: "따로 쓰는 단말기", steps: CARD_STANDALONE_STEPS },
+    {
+      id: "pc",
+      label: "PC에 꽂은 리더기",
+      steps: [
+        "결제사(VAN)와 계약하고, 결제사가 주는 PC 프로그램과 USB 카드 리더기를 받습니다.",
+        "리더기를 꽂을 윈도우 PC에서 매장 운영 › 설정 › 이 기기 › 인쇄로 가 아티메뉴 연결 프로그램을 받아 설치하고, 같은 화면에서 켭니다.",
+        "결제사 PC 프로그램을 설치하고 카드 리더기를 USB로 꽂습니다.",
+        "매장 운영 › 설정 › 결제 › 카드 단말기 연결에서 ‘PC에 꽂은 카드 리더기’를 고르고 ‘연결 프로그램 열기’를 눌러 결제사를 고릅니다.",
+        CARD_TEST_STEP,
+      ],
+    },
+    {
+      id: "bluetooth",
+      label: "블루투스 리더기",
+      steps: [
+        "결제사(VAN)와 계약하고, 결제사 앱과 블루투스 카드 리더기를 받습니다.",
+        "안드로이드 태블릿·휴대폰에 결제사 앱을 설치하고, 결제사 앱에서 리더기를 찾아 연결합니다.",
+        "같은 기기에 아티메뉴 앱을 설치하고 매장 계정으로 로그인합니다.",
+        "앱의 매장 운영 › 설정 › 결제 › 카드 단말기 연결에서 ‘블루투스 리더기’를 고르고 ‘결제 연결 설정’에서 결제사 앱을 고릅니다.",
+        CARD_TEST_STEP,
+      ],
+    },
+    {
+      id: "terminal",
+      label: "화면 달린 단말기",
+      steps: [
+        "결제사(VAN)에 “아티메뉴 앱을 이 결제 단말기에 설치하고 싶다”고 알립니다. 결제사가 미리 넣어 주기도 합니다.",
+        "결제 단말기에서 아티메뉴 앱을 열고 매장 계정으로 로그인합니다.",
+        "앱의 매장 운영 › 설정 › 결제 › 카드 단말기 연결에서 ‘화면 달린 결제 단말기’를 고르고 ‘결제 연결 설정’에서 단말기의 결제 앱을 고릅니다.",
+        CARD_TEST_STEP,
+      ],
+    },
+  ],
+  note: "따로 쓰는 단말기 말고는 결제사(VAN) 계약이 필요합니다. 아티메뉴와 연결되는 결제사는 KIS정보통신부터 준비하고 있고, 아티메뉴 앱(안드로이드)은 출시를 준비하고 있습니다. 연결은 기기마다 따로 합니다. 계약 전이거나 단말기가 고장 났을 때도 금액을 직접 입력하는 방식으로 계속 영업할 수 있습니다.",
+};
 
 export const GUIDE_PLANS = [
   {
@@ -345,7 +399,8 @@ export function getGuideSections(
       ...sections[0],
       body: "다이닝 메뉴에서 표시할 페이지를 선택한 뒤 전체 화면을 켜세요.",
     };
-  if (plan !== "display") return sections;
+  // 카드 단말기 연결 (2026-12-17): Basic · Dining only; Display menus take no orders or payments.
+  if (plan !== "display") return [...sections, CARD_TERMINAL_GUIDE];
   // Display: fullscreen first, then pick the page to show with the menu's own 이전 / 다음 (shown while the mouse moves).
   const fullscreen = sections.findIndex(section => section.id === "fullscreen");
   if (fullscreen >= 0)
