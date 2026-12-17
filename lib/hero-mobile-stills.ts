@@ -5,13 +5,15 @@ export const HERO_MOBILE_MEDIA = '(max-width: 767px), (pointer: coarse) and (max
 export const HERO_MOBILE_ASSETS = '/assets/hero-mobile-v1/';
 export const HERO_COUNTER_CAPTURE = {
   width:1280,height:800,identityWidth:345,
-  menu:{left:345,top:34,width:902,height:733,contentHeight:900},
-  sale:{left:968,top:143,width:96,height:18},
+  menu:{left:345,top:34,width:902,height:733,contentHeight:885},
+  sale:{left:968,top:141,width:96,height:18},
 } as const;
-export const HERO_PHONE_CAPTURE = {width:390,height:900,contentHeight:3314,tileHeight:900} as const;
+/** 2026-12-17: captures are stored at 2x pixel density; every number here stays in CSS pixels. */
+export const HERO_PHONE_CAPTURE = {width:390,height:900,contentHeight:3349,tileHeight:900,item:{top:405,height:495}} as const;
 
 export function mobileCounterAt(t:number) {
-  const second=heroTween(t,1.3,1.9),third=heroTween(t,3,3.7);
+  // 2026-12-17: the three identity slides change slowly while the menu scrolls (5–21), not before it.
+  const second=heroTween(t,7,10),third=heroTween(t,14,17);
   const maximum=HERO_COUNTER_CAPTURE.menu.contentHeight-HERO_COUNTER_CAPTURE.menu.height;
   const offset=maximum*heroTween(t,...HERO_COUNTER_TIMELINE.browse)*(1-heroTween(t,...HERO_COUNTER_TIMELINE.focus));
   return {slides:[1-second,second*(1-third),third],offset,scrolling:t>=5&&t<27};

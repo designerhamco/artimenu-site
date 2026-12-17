@@ -10,13 +10,6 @@ export const HERO_CAFE_CHAPTERS = [
   { label: "QR 모바일 메뉴판", title: "QR을 찍으면, 내 휴대폰이 메뉴판", body: "테이블 위 QR코드를 찍으면, 손님 휴대폰에서 바로 메뉴판이 열려요.", image: "phone", focus: [880, 500], mobileFocus: [860, 490], zoom: 1 },
 ] as const;
 export const HERO_CAFE_PHOTOS = { venue: "venue.webp", counter: "counter.webp", dining: "dining.webp", phone: "phone-v3.webp" } as const;
-/** Prepare at most one demo; the tablet may warm up near the end of the opening. */
-export function heroLiveSceneAt(chapter: number, inView: boolean, visible: boolean, reduced: boolean, openingProgress = 0): "counter" | "dining" | "phone" | null {
-  if (!inView || !visible || reduced) return null;
-  if (chapter === 0 && openingProgress >= .65) return "counter";
-  const image = HERO_CAFE_CHAPTERS[chapter]?.image;
-  return image && image !== "venue" ? image : null;
-}
 /** Measured from the approved flat photos; all UI shares the unchanged1536×1024 camera plane. */
 const measuredScreen = (scene: keyof typeof photoGeometry, index = 0) => photoGeometry[scene].screens[index] as unknown as HeroQuad;
 export const HERO_CAFE_SCREENS = {
@@ -27,10 +20,26 @@ export const HERO_CAFE_SCREENS = {
   phone: measuredScreen("phone"),
   qrCode: measuredScreen("phone",1),
 };
-/** Enough time for each native preview to finish its visible action sequence. */
-/** Seconds are narrative positions, never a running playback clock. */
+/** Narrative seconds each scene's timeline is authored in (camera, cues, captured states). */
 export const HERO_CHAPTER_DURATION_MS = [12000, 46000, 36000, 66000] as const;
-export const HERO_CHAPTER_SCROLL_LENGTHS = [1.6, 5.06, 2.8, 6.6] as const;
+/** 2026-12-17: the hero plays by itself in one screen; real time per scene, repeating. */
+export const HERO_CHAPTER_PLAYBACK_MS = [4000, 7000, 7000, 10000] as const;
+export const HERO_PLAYBACK_MS = HERO_CHAPTER_PLAYBACK_MS.reduce((sum, length) => sum + length, 0);
+export function heroPlaybackStartMs(chapter: number) {
+  const index = Math.max(0, Math.min(HERO_CAFE_CHAPTERS.length - 1, Number.isFinite(chapter) ? Math.floor(chapter) : 0));
+  return HERO_CHAPTER_PLAYBACK_MS.slice(0, index).reduce((sum, length) => sum + length, 0);
+}
+/** Elapsed playback time → current scene and its 0–1 position; wraps after the last scene. */
+export function heroPlaybackAt(elapsedMs: number) {
+  const safe = Number.isFinite(elapsedMs) ? Math.max(0, elapsedMs) : 0;
+  let position = safe % HERO_PLAYBACK_MS;
+  for (let chapter = 0; chapter < HERO_CHAPTER_PLAYBACK_MS.length; chapter++) {
+    const length = HERO_CHAPTER_PLAYBACK_MS[chapter];
+    if (position < length) return { chapter, fraction: position / length };
+    position -= length;
+  }
+  return { chapter: 0, fraction: 0 };
+}
 export const HERO_COUNTER_TIMELINE = { browse: [5, 21], focus: [21, 27], zoom: [28, 36] } as const;
 export const HERO_SALE_HIGHLIGHT = { start: 36.5, end: 45.5, cycles: 3, spread: 14 } as const;
 export function heroSaleHighlightAt(seconds: number) {
@@ -43,12 +52,6 @@ export const HERO_PHONE_TIMELINE = {
   item: [22, 28, 29], add: [29, 35, 36], cart: [36, 42, 43],
   typing: [44, 51], order: [53, 60, 62],
 } as const;
-export const HERO_SCROLL_LENGTH = HERO_CHAPTER_SCROLL_LENGTHS.reduce((sum, length) => sum + length, 0);
-export const HERO_STORY_SVH = (1 + HERO_SCROLL_LENGTH) * 100;
-export function heroProgressAt(chapter: number, fraction = 0) {
-  const index = Math.max(0, Math.min(HERO_CAFE_CHAPTERS.length - 1, Math.floor(chapter)));
-  return (HERO_CHAPTER_SCROLL_LENGTHS.slice(0, index).reduce((sum, length) => sum + length, 0) + HERO_CHAPTER_SCROLL_LENGTHS[index] * clampHeroProgress(fraction)) / HERO_SCROLL_LENGTH;
-}
 export function heroTween(time: number, start: number, end: number) {
   const t = clampHeroProgress((time - start) / (end - start));
   return t * t * (3 - 2 * t);
@@ -56,10 +59,10 @@ export function heroTween(time: number, start: number, end: number) {
 export function heroSaleZoom(seconds: number, width: number) { return heroTween(seconds, ...HERO_COUNTER_TIMELINE.zoom) * (width < 1024 ? 1.8 : .8); }
 /** Three templates appear once each; the opening never wraps back to the first. */
 export function heroTemplateAt(progress: number) { return Math.min(HERO_TEMPLATE_SCREENS.length - 1, Math.floor(clampHeroProgress(progress) * HERO_TEMPLATE_SCREENS.length)); }
-/** Repeating ripples are sampled from scroll, so a stopped/reversed scroll holds/reverses them. */
+/** Repeating ripples are sampled from the scene position, so seeking holds/reverses them. */
 export function heroPulseAt(progress: number, cycles = 3) { return progress < 0 || progress >= 1 ? 0 : 1 - (clampHeroProgress(progress) * cycles) % 1; }
 export function heroPhoneValue(seconds: number) { return "01000000000".slice(0, Math.floor(clampHeroProgress((seconds - HERO_PHONE_TIMELINE.typing[0]) / (HERO_PHONE_TIMELINE.typing[1] - HERO_PHONE_TIMELINE.typing[0])) * 11 + 1e-7)); }
-/** Completed chapters stay full; current progress rewinds with the document scroll. */
+/** Completed chapters stay full; the current one fills with its playback position. */
 export function heroSegmentProgressAt(segment: number, chapter: number, progress: number) {
   return segment < chapter ? 1 : segment === chapter ? clampHeroProgress(progress) : 0;
 }
@@ -70,22 +73,6 @@ export function heroDemoPhase(kind: "counter" | "dining" | "phone", seconds: num
 
 export const HERO_TEMPLATE_SCREENS = ["matcha", "rosy", "loop"] as const;
 export const clampHeroProgress = (value: number) => Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
-export function heroChapterAt(progress: number) {
-  const position = clampHeroProgress(progress) * HERO_SCROLL_LENGTH;
-  let end = 0;
-  for (let index = 0; index < HERO_CHAPTER_SCROLL_LENGTHS.length; index++) {
-    end += HERO_CHAPTER_SCROLL_LENGTHS[index];
-    if (position < end - 1e-9) return index;
-  }
-  return HERO_CAFE_CHAPTERS.length - 1;
-}
-/** Scroll seeking uses the current scene's own clock, including the final scene's inclusive end. */
-export function heroSceneAt(progress: number) {
-  const chapter = heroChapterAt(progress);
-  const start = HERO_CHAPTER_SCROLL_LENGTHS.slice(0, chapter).reduce((sum, length) => sum + length, 0);
-  const fraction = clampHeroProgress(progress) === 1 ? 1 : clampHeroProgress((clampHeroProgress(progress) * HERO_SCROLL_LENGTH - start) / HERO_CHAPTER_SCROLL_LENGTHS[chapter]);
-  return { chapter, fraction, elapsed: fraction * HERO_CHAPTER_DURATION_MS[chapter] };
-}
 
 /** Scale in photo coordinates so every sticker edge retains its original angle. */
 export function heroScaleQuad(quad: HeroQuad, scale: number): HeroQuad {

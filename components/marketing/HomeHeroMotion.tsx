@@ -2,11 +2,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AnimatePresence, motion, useInView } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import StoryProgress from "./StoryProgress";
-import { HERO_CAFE_CHAPTERS, HERO_CAFE_PHOTOS, HERO_CAFE_SCREENS, HERO_CHAPTER_DURATION_MS, HERO_TEMPLATE_SCREENS, HERO_STORY_SVH, HERO_COUNTER_TIMELINE, HERO_PHONE_TIMELINE, heroTween, heroSceneAt, heroProgressAt, heroSaleZoom, heroSaleHighlightAt, heroScreenMatrix, heroScaleQuad, heroTemplateAt, heroPulseAt, heroLiveSceneAt, type HeroQuad, type HeroScreenRect } from "@/lib/hero-cafe-motion";
+import { HERO_CAFE_CHAPTERS, HERO_CAFE_PHOTOS, HERO_CAFE_SCREENS, HERO_CHAPTER_DURATION_MS, HERO_TEMPLATE_SCREENS, HERO_COUNTER_TIMELINE, HERO_PHONE_TIMELINE, HERO_PLAYBACK_MS, heroTween, heroPlaybackAt, heroPlaybackStartMs, heroSaleZoom, heroSaleHighlightAt, heroScreenMatrix, heroScaleQuad, heroTemplateAt, heroPulseAt, type HeroQuad, type HeroScreenRect } from "@/lib/hero-cafe-motion";
 import styles from "./HomeHeroMotion.module.css";
-import HeroLiveMenu from "./HeroLiveMenu";
 import HeroMobileMenu from "./HeroMobileMenu";
 import HeroSaleHighlight from "./HeroSaleHighlight";
 import { HOME_START_EVENT } from "@/lib/service-home-scroll";
@@ -37,32 +36,25 @@ function Screen({ quad, width=1280, height=800, children, phone=false }: { quad:
 function CapturedScreen({ selected }: { selected: number }) {
   return <AnimatePresence initial={false}><motion.img key={selected} data-hero-capture src={`${ASSETS}screen-${HERO_TEMPLATE_SCREENS[selected]}.webp`} width={1280} height={800} alt="" draggable={false} className={styles.captured} initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:.6,ease:"easeOut"}}/></AnimatePresence>;
 }
-function IdleScreen({ image }: { image: "counter" | "dining" | "phone" }) {
-  return <img className={styles.fallback} src={image==="phone"?"/assets/device-platform-v2/menu-phone.webp":`${ASSETS}screen-${image==="counter"?"matcha":"dining-v2"}.webp`} alt="" loading="lazy"/>;
-}
 
 export default function HomeHeroMotion() {
   const root=useRef<HTMLElement>(null), stage=useRef<HTMLDivElement>(null), firstPhoto=useRef<HTMLImageElement>(null);
   const reduced=useSyncExternalStore(subscribeToReducedMotion,getReducedMotion,getServerReducedMotion);
-  const inView=useInView(stage,{amount:.15});
-  const [detailFocus,setDetailFocus]=useState<readonly [number,number]>([1220,370]), [progress,setProgress]=useState(0), [visible,setVisible]=useState(true), [loaded,setLoaded]=useState(false), [size,setSize]=useState({width:1536,height:1024,gutter:40,copyHeight:0,copyBottom:0});
+  const [inView,setInView]=useState(false);
+  const [detailFocus,setDetailFocus]=useState<readonly [number,number]>([1220,370]), [elapsed,setElapsed]=useState(0), [visible,setVisible]=useState(true), [loaded,setLoaded]=useState(false), [size,setSize]=useState({width:1536,height:1024,gutter:40,copyHeight:0,copyBottom:0});
   const [restart,setRestart]=useState({revision:0,atStart:false});
   const [saleTarget,setSaleTarget]=useState<HeroScreenRect|null>(null);
-  // Unknown/server renders are image-only. Never briefly mount a preview app on a phone.
-  const [presentation,setPresentation]=useState<"stills"|"live"|null>(null);
+  // Phones get the flat pre-composited photo; unknown/server renders show only the active scene.
+  const [flat,setFlat]=useState<boolean|null>(null);
   const [preparedChapters, setPreparedChapters] = useState<readonly number[]>([0]);
-  const scenePosition=heroSceneAt(progress),chapter=scenePosition.chapter,scene=HERO_CAFE_CHAPTERS[chapter];
-  const liveScene=presentation==="live"?heroLiveSceneAt(chapter,inView,visible,reduced,scenePosition.fraction):null;
-  const localProgress=scenePosition.fraction;
+  // 2026-12-17: plays by itself inside one screen, repeating; captured menus only (no live previews).
+  const playing=loaded&&inView&&visible&&!reduced&&flat!==null;
+  const {chapter,fraction:localProgress}=heroPlaybackAt(elapsed),scene=HERO_CAFE_CHAPTERS[chapter];
   const Heading=chapter===0?"h1":"h2";
   const selected=heroTemplateAt(localProgress);
   const phoneTime=localProgress*HERO_CHAPTER_DURATION_MS[3]/1000;
   const qrProgress=(phoneTime-HERO_PHONE_TIMELINE.qr[0])/(HERO_PHONE_TIMELINE.qr[1]-HERO_PHONE_TIMELINE.qr[0]);
-  const select=useCallback((index:number)=>{
-    if(!root.current||!stage.current)return;
-    const top=window.scrollY+root.current.getBoundingClientRect().top;
-    window.scrollTo({top:top+(root.current.offsetHeight-stage.current.offsetHeight)*heroProgressAt(index)+.5,behavior:"instant"});
-  },[]);
+  const select=useCallback((index:number)=>setElapsed(heroPlaybackStartMs(index)),[]);
   const onDetail=useCallback((point:readonly [number,number])=>setDetailFocus(current=>Math.abs(current[0]-point[0])+Math.abs(current[1]-point[1])<.2?current:point),[]);
   const onSaleTarget=useCallback((next:HeroScreenRect|null)=>setSaleTarget(current=>{
     if(current&&next&&(["left","top","width","height"] as const).every(key=>Math.abs(current[key]-next[key])<.0001))return current;
@@ -74,45 +66,52 @@ export default function HomeHeroMotion() {
     return()=>{active=false;};
   },[]);
   useEffect(()=>{
+    if(!playing)return;
+    let last=performance.now(),frame=0;
+    const tick=(now:number)=>{
+      // A long frame (or a throttled tab) never skips more than 100ms of the story.
+      const step=Math.min(100,Math.max(0,now-last));last=now;
+      setElapsed(current=>(current+step)%HERO_PLAYBACK_MS);
+      frame=requestAnimationFrame(tick);
+    };
+    frame=requestAnimationFrame(tick);
+    return()=>cancelAnimationFrame(frame);
+  },[playing]);
+  // Request the next scene's photo during the current one, and keep prepared planes mounted for fades.
+  // Adjusted while rendering (guarded), so no extra effect pass is needed.
+  const missingChapters=[chapter,...(localProgress>=.35?[(chapter+1)%HERO_CAFE_CHAPTERS.length]:[])].filter(index=>!preparedChapters.includes(index));
+  if(missingChapters.length)setPreparedChapters([...preparedChapters,...missingChapters]);
+  if(chapter!==0&&restart.atStart)setRestart({...restart,atStart:false});
+  useEffect(()=>{
     const update=()=>{
-      if(!root.current || !stage.current)return;
-      const rect=root.current.getBoundingClientRect(),height=stage.current.clientHeight;
-      const next=Math.max(0,Math.min(1,-rect.top/Math.max(1,root.current.offsetHeight-height)));
-      setProgress(next);
-      // Request the next full-size photo during its lead-in. Keep prepared planes
-      // mounted for fades and reverse scrolling, including after a direct jump.
-      if (next < 1 && rect.top < height && rect.bottom > 0) {
-        const { chapter, fraction } = heroSceneAt(next);
-        const upcoming = chapter + 1;
-        const prepareUpcoming = fraction >= .35 && upcoming < HERO_CAFE_CHAPTERS.length;
-        setPreparedChapters(current => {
-          const activePrepared = current.includes(chapter);
-          const nextPrepared = !prepareUpcoming || current.includes(upcoming);
-          if (activePrepared && nextPrepared) return current;
-          return [...current, ...(activePrepared ? [] : [chapter]), ...(nextPrepared ? [] : [upcoming])];
-        });
-      }
-      if(next>0) setRestart(current=>current.atStart?{...current,atStart:false}:current);
-      const copy=root.current.querySelector<HTMLElement>("[data-hero-copy]");
-      setSize({width:stage.current.clientWidth,height,gutter:copy?parseFloat(getComputedStyle(copy).paddingLeft)||0:0,copyHeight:copy?.offsetHeight??0,copyBottom:copy?parseFloat(getComputedStyle(copy).bottom)||0:0});
+      if(!stage.current)return;
+      const copy=root.current?.querySelector<HTMLElement>("[data-hero-copy]");
+      setSize({width:stage.current.clientWidth,height:stage.current.clientHeight,gutter:copy?parseFloat(getComputedStyle(copy).paddingLeft)||0:0,copyHeight:copy?.offsetHeight??0,copyBottom:copy?parseFloat(getComputedStyle(copy).bottom)||0:0});
     };
     let scheduled=0;const schedule=()=>{if(!scheduled)scheduled=requestAnimationFrame(()=>{scheduled=0;update();});};
-    const scroll=schedule;
-    // An explicit logo click resets the stage before its previous scene can fade out.
+    // An explicit logo click restarts the story before its previous scene can fade out.
     const restartScene=()=>{
-      setProgress(0);
+      setElapsed(0);
       setRestart(current=>({revision:current.revision+1,atStart:true}));
     };
     const observer=new ResizeObserver(schedule);if(stage.current)observer.observe(stage.current);
     const copy=root.current?.querySelector("[data-hero-copy]");if(copy)observer.observe(copy);
     window.addEventListener(HOME_START_EVENT,restartScene);
-    window.addEventListener("scroll",scroll,{passive:true});window.addEventListener("resize",scroll);update();
-    return()=>{cancelAnimationFrame(scheduled);observer.disconnect();window.removeEventListener("scroll",scroll);window.removeEventListener("resize",scroll);window.removeEventListener(HOME_START_EVENT,restartScene);};
+    window.addEventListener("resize",schedule);update();
+    return()=>{cancelAnimationFrame(scheduled);observer.disconnect();window.removeEventListener("resize",schedule);window.removeEventListener(HOME_START_EVENT,restartScene);};
+  },[]);
+  // Measure the stage itself: an observer's first report can arrive before layout and never repeat.
+  useEffect(()=>{
+    const element=stage.current;if(!element)return;
+    const check=()=>{const rect=element.getBoundingClientRect();setInView(Math.min(rect.bottom,innerHeight)-Math.max(rect.top,0)>=rect.height*.15);};
+    const observer=new IntersectionObserver(check,{threshold:[0,.15,.5,1]});observer.observe(element);
+    const frame=requestAnimationFrame(check);window.addEventListener("resize",check);
+    return()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener("resize",check);};
   },[]);
   useEffect(()=>{const update=()=>setVisible(!document.hidden);update();document.addEventListener("visibilitychange",update);return()=>document.removeEventListener("visibilitychange",update);},[]);
   useEffect(()=>{
     const media=window.matchMedia(HERO_MOBILE_MEDIA);
-    const update=()=>setPresentation(media.matches?"stills":"live");
+    const update=()=>setFlat(media.matches);
     update();media.addEventListener("change",update);
     return()=>media.removeEventListener("change",update);
   },[]);
@@ -141,15 +140,15 @@ export default function HomeHeroMotion() {
     }
     return {...position,scale};
   };
-  return <section ref={root} className={styles.story} style={{height:`${HERO_STORY_SVH}svh`}} data-hero-motion data-chapter={chapter} data-live-scene={liveScene??"none"} data-presentation={presentation??"pending"} data-scroll-driven="true" data-template={selected} data-progress={localProgress.toFixed(3)} data-scroll-progress={progress.toFixed(3)} data-image-ready={loaded} data-in-view={inView} data-reduced={reduced} aria-label="매장에서 만나는 아티메뉴">
-    <div ref={stage} className={styles.stage} data-rendering={(inView || progress === 0) && visible}>
+  return <section ref={root} className={styles.story} data-hero-motion data-chapter={chapter} data-presentation={flat===null?"pending":flat?"stills":"photo"} data-autoplay={playing} data-template={selected} data-progress={localProgress.toFixed(3)} data-image-ready={loaded} data-in-view={inView} data-reduced={reduced} aria-label="매장에서 만나는 아티메뉴">
+    <div ref={stage} className={styles.stage} data-rendering={(inView || elapsed === 0) && visible}>
       <div key={restart.revision} className={styles.scene} aria-hidden="true" inert>
         {HERO_CAFE_CHAPTERS.map(({ image }, index) => {
           const active = index === chapter;
-          if (presentation === "live" ? !preparedChapters.includes(index) : !active) return null;
+          if (flat === null ? !active : !preparedChapters.includes(index)) return null;
           const camera = cameraFor(index);
           return <motion.div key={image} className={styles.plane} initial={false} animate={{opacity:active?1:0}} transition={{duration:reduced?0:.45}} style={{zIndex:active?1:0}} data-hero-plane={image} data-active={active}>
-            <img src={presentation==="stills"?`${HERO_MOBILE_ASSETS}ambient.webp`:`${ASSETS}${HERO_CAFE_PHOTOS.venue}`} className={styles.ambient} data-hero-ambient alt=""/>
+            <img src={flat?`${HERO_MOBILE_ASSETS}ambient.webp`:`${ASSETS}${HERO_CAFE_PHOTOS.venue}`} className={styles.ambient} data-hero-ambient alt=""/>
             <div className={styles.framing} data-hero-framing style={{left:frame.left,width:frame.width}}>
             <motion.div className={styles.canvas} data-hero-canvas animate={camera} transition={{duration:reduced?0:.18,ease:[.22,1,.36,1]}}>
               <picture>
@@ -158,9 +157,9 @@ export default function HomeHeroMotion() {
                 <img ref={image==="venue"?firstPhoto:undefined} src={HERO_COMPOSITIONS[image]} className={styles.composition} data-hero-composition={image} width={4608} height={1536} alt="" fetchPriority={active?"high":"low"} onLoad={()=>{if(image==="venue")setLoaded(true);}}/>
               </picture>
               {image==="venue"?<>{HERO_CAFE_SCREENS.televisions.map((quad,i)=><Screen key={i} quad={quad}><CapturedScreen selected={selected}/></Screen>)}<Screen quad={HERO_CAFE_SCREENS.venueTablet}><CapturedScreen selected={selected}/></Screen></>:null}
-              {image!=="venue"?<div className={styles.screenMask} style={{maskImage:presentation==="stills"?`url(${HERO_MOBILE_ASSETS}${image}-mask.png)`:`url(/assets/hero-cafe-v7/${image}-screen-mask.png)`}} data-hero-ui-mask={image} data-flat-mask={presentation==="stills"}>
+              {image!=="venue"?<div className={styles.screenMask} style={{maskImage:flat?`url(${HERO_MOBILE_ASSETS}${image}-mask.png)`:`url(/assets/hero-cafe-v7/${image}-screen-mask.png)`}} data-hero-ui-mask={image} data-flat-mask={flat===true}>
                 <Screen quad={HERO_CAFE_SCREENS[image]} width={image==="phone"?390:image==="dining"?820:1280} height={image==="phone"?900:image==="dining"?512:800} phone={image==="phone"}>
-                  {presentation==="stills"?<HeroMobileMenu kind={image} seconds={localProgress*HERO_CHAPTER_DURATION_MS[chapter]/1000} reduced={reduced} onDetail={image==="counter"?onDetail:undefined} onSaleTarget={image==="counter"?onSaleTarget:undefined}/>:liveScene===image?<HeroLiveMenu key={image} kind={image} active={active} onDetail={image==="counter"?onDetail:undefined} onSaleTarget={image==="counter"?onSaleTarget:undefined} seconds={active?localProgress*HERO_CHAPTER_DURATION_MS[chapter]/1000:0} reduced={false}/>:<IdleScreen image={image}/>}
+                  <HeroMobileMenu kind={image} seconds={active?localProgress*HERO_CHAPTER_DURATION_MS[index]/1000:0} reduced={reduced} onDetail={image==="counter"&&active?onDetail:undefined} onSaleTarget={image==="counter"&&active?onSaleTarget:undefined}/>
                 </Screen>
               </div>:null}
               {image==="phone"&&chapter===3?<span className={styles.qrPulse} data-hero-qr-cue aria-hidden="true" style={{transform:heroScreenMatrix(heroScaleQuad(HERO_CAFE_SCREENS.qrCode,1.4),156,80),opacity:qrProgress>=0&&qrProgress<1?.2+.8*heroPulseAt(qrProgress):0}}/>:null}

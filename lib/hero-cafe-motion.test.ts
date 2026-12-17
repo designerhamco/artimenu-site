@@ -4,25 +4,13 @@ import test from "node:test";
 import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import HomeHeroMotion from "../components/marketing/HomeHeroMotion";
-import {HERO_CAFE_CHAPTERS,HERO_CAFE_SCREENS,HERO_CHAPTER_DURATION_MS,HERO_CHAPTER_SCROLL_LENGTHS,HERO_SCROLL_LENGTH,HERO_COUNTER_TIMELINE,HERO_SALE_HIGHLIGHT,HERO_PHONE_TIMELINE,heroTween,heroProgressAt,heroChapterAt,heroSceneAt,heroScreenMatrix,heroScaleQuad,heroSaleZoom,heroSaleHighlightAt,heroDemoPhase,heroTemplateAt,heroPulseAt,heroPhoneValue,heroLiveSceneAt,heroSegmentProgressAt,type HeroQuad} from "./hero-cafe-motion";
+import {HERO_CAFE_CHAPTERS,HERO_CAFE_SCREENS,HERO_CHAPTER_DURATION_MS,HERO_CHAPTER_PLAYBACK_MS,HERO_PLAYBACK_MS,HERO_COUNTER_TIMELINE,HERO_SALE_HIGHLIGHT,HERO_PHONE_TIMELINE,heroTween,heroPlaybackAt,heroPlaybackStartMs,heroScreenMatrix,heroScaleQuad,heroSaleZoom,heroSaleHighlightAt,heroDemoPhase,heroTemplateAt,heroPulseAt,heroPhoneValue,heroSegmentProgressAt,type HeroQuad} from "./hero-cafe-motion";
 
-test("only one demo is eligible, with a bounded tablet warmup before its scene",()=>{
- assert.deepEqual([0,1,2,3,4,-1].map(chapter=>heroLiveSceneAt(chapter,true,true,false)),[null,"counter","dining","phone",null,null]);
- assert.equal(heroLiveSceneAt(0,true,true,false,.649),null);
- assert.equal(heroLiveSceneAt(0,true,true,false,.65),"counter");
- assert.equal(heroLiveSceneAt(0,false,true,false,1),null);
- assert.equal(heroLiveSceneAt(0,true,false,false,1),null);
- assert.equal(heroLiveSceneAt(0,true,true,true,1),null);
- for(const chapter of [1,2,3]){
-  assert.equal(heroLiveSceneAt(chapter,false,true,false),null);
-  assert.equal(heroLiveSceneAt(chapter,true,false,false),null);
-  assert.equal(heroLiveSceneAt(chapter,true,true,true),null);
- }
-});
 test("initial hero renders no nested applications and one capture per venue screen",()=>{
  const markup=renderToStaticMarkup(createElement(HomeHeroMotion));
  assert.doesNotMatch(markup,/<iframe\b/);
- assert.match(markup,/data-live-scene="none"/);
+ assert.match(markup,/data-autoplay="false"/);
+ assert.doesNotMatch(markup,/data-scroll-driven|data-live-scene|svh/);
  assert.equal((markup.match(/role="progressbar"/g)??[]).length,4);
  assert.equal((markup.match(/data-hero-segment="/g)??[]).length,4);
  assert.doesNotMatch(markup,/data-hero-dots|ARTIMENU ·/);
@@ -36,35 +24,23 @@ test("initial hero renders no nested applications and one capture per venue scre
  assert.match(markup,/data-hero-edge-source="mobile-flat"/);
 });
 
-test("hero chapters follow scroll boundaries in either direction",()=>{
+test("the hero plays four scenes in 28 seconds by itself and repeats",()=>{
  assert.equal(HERO_CAFE_CHAPTERS.length,4);
- for(const [progress,chapter] of [[-1,0],[0,0],[1,3],[2,3],[NaN,0]]) assert.equal(heroChapterAt(progress),chapter);
- assert.equal(HERO_CHAPTER_SCROLL_LENGTHS[0],1.6,"opening has twice the former scroll distance");
- for(let index=1;index<4;index++)assert.ok(HERO_CHAPTER_SCROLL_LENGTHS[index]>.8*2);
- for(let index=1;index<HERO_CAFE_CHAPTERS.length;index++){
-  assert.equal(heroChapterAt(heroProgressAt(index)-.00001),index-1);
-  assert.equal(heroChapterAt(heroProgressAt(index)),index);
+ assert.deepEqual([...HERO_CHAPTER_PLAYBACK_MS],[4000,7000,7000,10000]);
+ assert.equal(HERO_PLAYBACK_MS,28000);
+ assert.deepEqual([0,1,2,3].map(heroPlaybackStartMs),[0,4000,11000,18000]);
+ assert.deepEqual([-1,9,NaN].map(heroPlaybackStartMs),[0,18000,0]);
+ for(let chapter=0;chapter<4;chapter++){
+  const start=heroPlaybackStartMs(chapter);
+  assert.deepEqual(heroPlaybackAt(start),{chapter,fraction:0});
+  assert.equal(heroPlaybackAt(start+HERO_CHAPTER_PLAYBACK_MS[chapter]/2).chapter,chapter);
+  assert.ok(Math.abs(heroPlaybackAt(start+HERO_CHAPTER_PLAYBACK_MS[chapter]/2).fraction-.5)<1e-10);
+  if(chapter>0)assert.equal(heroPlaybackAt(start-.001).chapter,chapter-1);
  }
-});
-test("each scene owns a complete 0–100% timeline, with reversible scroll seeking",()=>{
- for(let chapter=0;chapter<HERO_CAFE_CHAPTERS.length;chapter++) {
-  const start=heroSceneAt(heroProgressAt(chapter));
-  assert.equal(start.chapter,chapter);
-  assert.ok(start.fraction<1e-10);
-  const middle=heroSceneAt(heroProgressAt(chapter,.5));
-  assert.equal(middle.chapter,chapter);
-  assert.ok(Math.abs(middle.fraction-.5)<1e-10);
-  assert.ok(Math.abs(middle.elapsed-HERO_CHAPTER_DURATION_MS[chapter]/2)<1e-10);
- }
- const forward=heroSceneAt(heroProgressAt(1,.75)),backward=heroSceneAt(heroProgressAt(1,.25));
- assert.ok(Math.abs(forward.fraction-.75)<1e-10);
- assert.ok(Math.abs(backward.fraction-.25)<1e-10);
- assert.ok(Math.abs(heroSceneAt(1).fraction-1)<1e-10);
- assert.ok(Math.abs(heroSceneAt(1).elapsed-HERO_CHAPTER_DURATION_MS[3])<1e-7);
- assert.ok(Math.abs(heroProgressAt(3,1)-1)<1e-10);
- assert.ok(HERO_SCROLL_LENGTH>10);
- assert.deepEqual(heroSceneAt(-1),{chapter:0,fraction:0,elapsed:0});
- assert.deepEqual(heroSceneAt(NaN),{chapter:0,fraction:0,elapsed:0});
+ assert.deepEqual(heroPlaybackAt(HERO_PLAYBACK_MS),{chapter:0,fraction:0},"after the last scene it starts again");
+ assert.deepEqual(heroPlaybackAt(HERO_PLAYBACK_MS+4000),{chapter:1,fraction:0});
+ for(const value of [-1,NaN,Infinity])assert.deepEqual(heroPlaybackAt(value),{chapter:0,fraction:0});
+ assert.ok(heroPlaybackAt(HERO_PLAYBACK_MS-1).fraction<1);
 });
 test("projective screen overlays meet every authored device corner",()=>{
  for(const quad of [...HERO_CAFE_SCREENS.televisions,HERO_CAFE_SCREENS.venueTablet,HERO_CAFE_SCREENS.counter,HERO_CAFE_SCREENS.dining,HERO_CAFE_SCREENS.phone,HERO_CAFE_SCREENS.qrCode]) {
@@ -84,20 +60,15 @@ test("QR enlargement preserves the sticker center and every edge angle",()=>{
   for(let i=0;i<4;i++)assert.ok(Math.abs((outline[(i+1)%4][axis]-outline[i][axis])-(sticker[(i+1)%4][axis]-sticker[i][axis])*1.4)<1e-8);
  }
 });
-test("hero automation uses isolated synthetic catalog previews and preserves customer renderers",()=>{
- const component=readFileSync(new URL("../components/marketing/HeroLiveMenu.tsx",import.meta.url),"utf8");
- const route=readFileSync(new URL("../app/templates/[templateKey]/preview/page.tsx",import.meta.url),"utf8");
- assert.match(component,/view=actual&embedded=1&heroDemo=1&device=/);
- assert.doesNotMatch(component,/fetch\(|\/api\/public-menu/);
- assert.match(route,/getFirstParam\(resolvedSearchParams.heroDemo\) === "1"[\s\S]*?orderCallConfig.previewOnly = true;[\s\S]*?cartScope = `hero-demo-\$\{crypto.randomUUID\(\)\}`/);
-});
-
-test("scroll-only narrative has no timer-driven playback or advertisement steps",()=>{
+test("hero runs on its own clock with captured menus only, never live previews or page scrolling",()=>{
  const component=readFileSync(new URL("../components/marketing/HomeHeroMotion.tsx",import.meta.url),"utf8");
- const native=readFileSync(new URL("../components/marketing/HeroLiveMenu.tsx",import.meta.url),"utf8");
- assert.doesNotMatch(component,/useHeroPlayback|setInterval|setTimeout|일시 정지|다시 재생/);
- assert.match(native,/popupPreview=off/);
- assert.doesNotMatch(native,/id:"advert|id:"popup"/);
+ const css=readFileSync(new URL("../components/marketing/HomeHeroMotion.module.css",import.meta.url),"utf8");
+ assert.match(component,/requestAnimationFrame\(tick\)/);
+ assert.match(component,/Math\.min\(100,/);
+ assert.match(component,/const playing=loaded&&inView&&visible&&!reduced&&flat!==null/);
+ assert.doesNotMatch(component,/HeroLiveMenu|<iframe|setInterval|setTimeout|addEventListener\("scroll"/);
+ assert.match(component,/setElapsed\(heroPlaybackStartMs\(index\)\)/);
+ assert.match(css,/\.story \{[^}]*height:100svh/);
  const times=[0,HERO_PHONE_TIMELINE.item[1],HERO_PHONE_TIMELINE.add[1],HERO_PHONE_TIMELINE.cart[1],HERO_PHONE_TIMELINE.typing[1],HERO_PHONE_TIMELINE.order[1],66];
  const forwards=times.map(t=>heroDemoPhase("phone",t));
  const backwards=[...times].reverse().map(t=>heroDemoPhase("phone",t));
@@ -139,8 +110,8 @@ test("sale zoom is stronger on desktop while preserving the approved compact cam
  assert.equal(heroSaleZoom(40,820),1.8);
  assert.ok(heroSaleZoom(30,1440)<heroSaleZoom(36,1440));
  const duration=HERO_CHAPTER_DURATION_MS[1]/1000;
- const holdDistance=(duration-HERO_COUNTER_TIMELINE.zoom[1])/duration*HERO_CHAPTER_SCROLL_LENGTHS[1];
- assert.ok(holdDistance>=1.09,"the enlarged countdown remains for over one viewport of scrolling");
+ const holdMs=(duration-HERO_COUNTER_TIMELINE.zoom[1])/duration*HERO_CHAPTER_PLAYBACK_MS[1];
+ assert.ok(holdMs>=1500,"the enlarged countdown stays on screen for about one and a half seconds");
 });
 
 test("sale annotation begins after zoom and makes exactly three reversible waves",()=>{
@@ -157,10 +128,10 @@ test("sale annotation begins after zoom and makes exactly three reversible waves
  assert.deepEqual([45,43,41,39,37].map(heroSaleHighlightAt),[...forward].reverse());
 });
 
-test("tablet browsing owns over two viewport lengths before sale enlargement starts",()=>{
+test("tablet browsing plays for over three seconds before sale enlargement starts",()=>{
  const duration=HERO_CHAPTER_DURATION_MS[1]/1000;
- const browseDistance=(HERO_COUNTER_TIMELINE.focus[1]-HERO_COUNTER_TIMELINE.browse[0])/duration*HERO_CHAPTER_SCROLL_LENGTHS[1];
- assert.ok(browseDistance>=2);
+ const browseMs=(HERO_COUNTER_TIMELINE.focus[1]-HERO_COUNTER_TIMELINE.browse[0])/duration*HERO_CHAPTER_PLAYBACK_MS[1];
+ assert.ok(browseMs>=3000);
  assert.ok(HERO_COUNTER_TIMELINE.zoom[0]>HERO_COUNTER_TIMELINE.focus[1]);
  assert.equal(heroSaleZoom(HERO_COUNTER_TIMELINE.focus[1],390),0);
  const middle=heroTween(HERO_COUNTER_TIMELINE.browse[0]+8,...HERO_COUNTER_TIMELINE.browse);
