@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId, useRef, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { AmButton, AmField, AmInput, AmNotice, AmTextarea } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { formatAmount } from "@/components/mypage/OrderReceipt";
@@ -9,6 +9,7 @@ import { cancelWithNativeCardTerminal, payWithNativeCardTerminal, rememberCardAp
 import { canCancelTableOrder, canRecordTableOrderPayment, canRefundPaidOrder } from "@/lib/order-management";
 import type { OrderDashboardOrder, OrderDashboardPageData } from "@/lib/server/order-management-service";
 import { initialOrderManagementActionState, type OrderManagementActionState } from "./action-state";
+import { loadOrderCardApprovalAction } from "./actions";
 
 type Order = OrderDashboardOrder;
 /** `orderIds` (payment only): several orders of the table paid at once (2026-12-13). */
@@ -45,6 +46,13 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
 }) {
   const [feedback, submit, pending] = useActionState(async (previous: OrderManagementActionState, form: FormData) => {
     try {
+      // The payment app's approval goes with the payment record so 환불 후 취소 on any device can cancel it.
+      const approval = approvalRef.current;
+      if (approval) {
+        form.set("cardApprovalNo", approval.approvalNo);
+        form.set("cardApprovalDate", approval.approvalDate);
+        form.set("cardApprovalAmount", String(approval.amount));
+      }
       const result = await mutateAction(previous, form);
       if (result.status === "success") {
         // Keep the approval on this device so 환불 후 취소 can cancel it through the payment app later.
@@ -80,6 +88,24 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
   const [approvalNo, setApprovalNo] = useState(remembered?.approvalNo ?? "");
   const [approvalDate, setApprovalDate] = useState(() => dateInputValue(remembered?.approvalDate) ?? (order ? kstDateInputValue(order.paymentCompletedAt ?? order.createdAt) : ""));
   const [cancel, setCancel] = useState<{ pending: boolean; done?: boolean; error?: string }>({ pending: false });
+  // The approval saved with the order (server) wins over this device's copy; fields the person already typed stay.
+  const [saved, setSaved] = useState<{ amount: number | null } | null>(null);
+  const typedRef = useRef(false);
+  const approvedAmount = saved?.amount ?? remembered?.amount ?? null;
+  const orderId = order?.id;
+  useEffect(() => {
+    if (!cardRefund || !orderId) return;
+    let live = true;
+    loadOrderCardApprovalAction(menuSiteId, orderId).then(approval => {
+      if (!live || !approval) return;
+      setSaved({ amount: approval.amount });
+      if (typedRef.current) return;
+      setApprovalNo(approval.approvalNo);
+      const day = dateInputValue(approval.approvalDate ?? undefined);
+      if (day) setApprovalDate(day);
+    }, () => undefined);
+    return () => { live = false; };
+  }, [cardRefund, menuSiteId, orderId]);
   const cancelledRef = useRef(false);
   // Kept in state so a failed save (the form resets after its action) does not empty the reason before a retry.
   const [reason, setReason] = useState("");
@@ -165,15 +191,15 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
                   {cancelByCard ? <>
                     <div className="am-ops-cardcancel">
                       <AmField htmlFor={`${formId}-auth`} label="승인번호">
-                        <AmInput id={`${formId}-auth`} value={approvalNo} onChange={event => setApprovalNo(event.target.value)} inputMode="numeric" autoComplete="off"
+                        <AmInput id={`${formId}-auth`} value={approvalNo} onChange={event => { typedRef.current = true; setApprovalNo(event.target.value); }} inputMode="numeric" autoComplete="off"
                           required pattern="[0-9A-Za-z]{1,20}" maxLength={20} disabled={busy || cancel.done} />
                       </AmField>
                       <AmField htmlFor={`${formId}-authday`} label="승인일">
-                        <AmInput id={`${formId}-authday`} type="date" value={approvalDate} onChange={event => setApprovalDate(event.target.value)} required disabled={busy || cancel.done} />
+                        <AmInput id={`${formId}-authday`} type="date" value={approvalDate} onChange={event => { typedRef.current = true; setApprovalDate(event.target.value); }} required disabled={busy || cancel.done} />
                       </AmField>
                     </div>
-                    {!remembered && <AmNotice tone="info">카드 영수증의 승인번호와 승인일을 넣어 주세요. 이 기기에서 결제했다면 자동으로 채워져요.</AmNotice>}
-                    {remembered && remembered.amount !== order.totalAmount && <AmNotice tone="warning">여러 주문을 한 번에 결제한 카드예요({formatAmount(remembered.amount)}). 이 주문 금액만 부분 취소해요. 결제 앱이 부분 취소를 받지 않으면 결제 앱에서 직접 취소해 주세요.</AmNotice>}
+                    {!remembered && !saved && <AmNotice tone="info">카드 영수증의 승인번호와 승인일을 넣어 주세요. 아티메뉴 앱으로 결제했다면 자동으로 채워져요.</AmNotice>}
+                    {approvedAmount !== null && approvedAmount !== order.totalAmount && <AmNotice tone="warning">여러 주문을 한 번에 결제한 카드예요({formatAmount(approvedAmount)}). 이 주문 금액만 부분 취소해요. 결제 앱이 부분 취소를 받지 않으면 결제 앱에서 직접 취소해 주세요.</AmNotice>}
                   </> : <AmNotice tone="warning">앱에서는 환불로 기록만 해요. 카드 취소는 결제 앱이나 단말기에서 직접 해 주세요.</AmNotice>}
                 </>
                 : <AmNotice tone="warning">앱에서는 환불로 기록만 해요. 결제한 돈은 매장에서 직접 돌려주세요.</AmNotice>}

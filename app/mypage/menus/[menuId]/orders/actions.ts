@@ -11,15 +11,35 @@ import {
   moveTableOrders,
   OrderManagementError,
   refundPaidOrder,
+  readOrderCardApproval,
   removeOrderItem,
   transitionOrderStatus,
   acceptWaitingOrders,
 } from "@/lib/server/order-management-service";
+import { parseOrderCardApproval, type OrderCardApproval } from "@/lib/order-card-approval";
 import type { OrderManagementActionState } from "./action-state";
 
 function formString(formData: FormData, key: string) {
   const value = formData.get(key);
   return typeof value === "string" ? value : "";
+}
+
+/** The payment app's approval a card payment form carries (아티메뉴 앱 only); null when absent or malformed. */
+function formCardApproval(formData: FormData) {
+  return parseOrderCardApproval({
+    approvalNo: formData.get("cardApprovalNo"),
+    approvalDate: formData.get("cardApprovalDate"),
+    amount: formData.get("cardApprovalAmount"),
+  });
+}
+
+/** 환불 후 취소: the card approval saved with an order, so any device can cancel it through the payment app. */
+export async function loadOrderCardApprovalAction(menuSiteId: string, orderId: string): Promise<OrderCardApproval | null> {
+  try {
+    return await readOrderCardApproval({ menuSiteId, orderId });
+  } catch {
+    return null;
+  }
 }
 
 function actionError(error: unknown, orderId: string): OrderManagementActionState {
@@ -96,7 +116,7 @@ export async function mutateOrderAction(
         groupMessage = `주문을 취소하고 온라인 결제 ${refunded.onlineRefund.toLocaleString("ko-KR")}원을 손님 카드로 환불했어요.`;
       }
     } else if (intent === "manual-payment-batch") {
-      const result = await markOrdersManualPayment({ menuSiteId, orderIds: formData.getAll("orderIds"), method: formString(formData, "method") });
+      const result = await markOrdersManualPayment({ menuSiteId, orderIds: formData.getAll("orderIds"), method: formString(formData, "method"), cardApproval: formCardApproval(formData) });
       groupMessage = `주문 ${result.paid}건의 결제를 기록했어요.`
         + (result.skipped ? ` 상태가 바뀐 ${result.skipped}건은 건너뛰었어요.` : "");
     } else if (intent === "manual-payment") {
@@ -105,6 +125,7 @@ export async function mutateOrderAction(
         orderId,
         method: formString(formData, "method"),
         fromTableDetail,
+        cardApproval: formCardApproval(formData),
       });
     } else {
       return { status: "error", message: "올바른 주문 작업을 선택해 주세요.", orderId };

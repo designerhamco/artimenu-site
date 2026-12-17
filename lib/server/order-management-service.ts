@@ -34,6 +34,7 @@ import { clearFinishedImportantTables } from "@/lib/server/important-table-clean
 import { importantMark, type ImportantTableMark } from "@/lib/important-table";
 import { loadMenuSiteStaff, type MenuSiteStaffPerson } from "@/lib/server/menu-site-people";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { parseOrderCardApproval, type OrderCardApproval } from "@/lib/order-card-approval";
 import type { Database } from "@/lib/supabase/types";
 
 type OrderRow = Pick<
@@ -889,11 +890,14 @@ export async function markOrderManualPayment({
   orderId: orderIdValue,
   method,
   fromTableDetail = false,
+  cardApproval = null,
 }: {
   menuSiteId: unknown;
   orderId: unknown;
   method: ManualPaymentMethod | unknown;
   fromTableDetail?: boolean;
+  /** The approval the ArtiMenu app got from the payment app (카드 only); saved best effort. */
+  cardApproval?: OrderCardApproval | null;
 }) {
   const menuSiteId = normalizedId(menuSiteIdValue);
   const orderId = normalizedId(orderIdValue);
@@ -931,16 +935,59 @@ export async function markOrderManualPayment({
   const { data, error } = await eligible.select("id, payment_status, payment_method")
     .maybeSingle();
   if (error) mapUpdateError(error);
-  return assertUpdated(data);
+  const updated = assertUpdated(data);
+  if (paymentMethod === "manual_card" && cardApproval) await saveOrderCardApproval(supabase, menuSiteId, [orderId], cardApproval);
+  return updated;
+}
+
+/**
+ * 카드 승인번호 저장 (2026-12-17, migration 20261217120000_add_order_card_approvals.sql). Best effort after the payment
+ * is recorded: before the migration (or on any error) the payment stands and only the approval is not kept, so
+ * 환불 후 취소 falls back to this device's copy or the card slip.
+ */
+async function saveOrderCardApproval(supabase: ReturnType<typeof createAdminClient>, menuSiteId: string, orderIds: string[], approval: OrderCardApproval) {
+  try {
+    const { error } = await supabase.from("menu_customer_orders")
+      .update({ card_approval_no: approval.approvalNo, card_approval_date: approval.approvalDate, card_approval_amount: approval.amount } as never)
+      .eq("menu_site_id", menuSiteId)
+      .in("id", orderIds)
+      .eq("payment_status", "manual_paid")
+      .eq("payment_method", "manual_card");
+    if (error) console.warn("[order-card-approval] save failed", error.code ?? error.message);
+  } catch (error) {
+    console.warn("[order-card-approval] save failed", error instanceof Error ? error.message : error);
+  }
+}
+
+/** The saved card approval of one card-paid order, for 환불 후 취소; null when none is saved or it cannot be read. */
+export async function readOrderCardApproval({ menuSiteId: menuSiteIdValue, orderId: orderIdValue }: { menuSiteId: unknown; orderId: unknown }): Promise<OrderCardApproval | null> {
+  const menuSiteId = normalizedId(menuSiteIdValue);
+  const orderId = normalizedId(orderIdValue);
+  const { supabase } = await requireMenuSiteWriteAccess(menuSiteId, "payment.manual", "order_manual_payment");
+  try {
+    const { data, error } = await supabase.from("menu_customer_orders")
+      .select("card_approval_no, card_approval_date, card_approval_amount" as never)
+      .eq("menu_site_id", menuSiteId)
+      .eq("id", orderId)
+      .eq("payment_method", "manual_card")
+      .maybeSingle();
+    if (error || !data) return null;
+    const row = data as unknown as { card_approval_no: string | null; card_approval_date: string | null; card_approval_amount: number | null };
+    const approval = parseOrderCardApproval({ approvalNo: row.card_approval_no, approvalDate: row.card_approval_date, amount: row.card_approval_amount });
+    return approval;
+  } catch {
+    return null;
+  }
 }
 
 /** 여러 건 한 번에 결제 (2026-12-13, user: "한 번에 결제 ok"): the table detail records an outside payment for several
  *  served, unpaid, ungrouped orders of one menu at once. All of them must qualify or nothing is written; the update
  *  repeats every condition so an order that changed in between is not touched, and a shortfall is reported. */
-export async function markOrdersManualPayment({ menuSiteId: menuSiteIdValue, orderIds: orderIdValues, method }: {
+export async function markOrdersManualPayment({ menuSiteId: menuSiteIdValue, orderIds: orderIdValues, method, cardApproval = null }: {
   menuSiteId: unknown;
   orderIds: unknown[];
   method: ManualPaymentMethod | unknown;
+  cardApproval?: OrderCardApproval | null;
 }) {
   const menuSiteId = normalizedId(menuSiteIdValue);
   const orderIds = [...new Set(orderIdValues.map(normalizedId))];
@@ -976,6 +1023,7 @@ export async function markOrdersManualPayment({ menuSiteId: menuSiteIdValue, ord
   if (error) mapUpdateError(error);
   const paid = data?.length ?? 0;
   if (paid === 0) throw new OrderManagementError("ORDER_CONFLICT", "결제할 주문이 없어요. 주문 상태를 확인해 주세요.", 409);
+  if (paymentMethod === "manual_card" && cardApproval) await saveOrderCardApproval(supabase, menuSiteId, data!.map(row => row.id), cardApproval);
   return { paid, skipped: orderIds.length - paid };
 }
 

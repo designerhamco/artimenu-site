@@ -234,7 +234,8 @@ export type RememberedCardApproval = { approvalNo: string; approvalDate: string;
 
 /**
  * Card approvals made in this app, kept on this device so 환불 후 취소 can fill in the approval number and day
- * (the server does not store them yet). One approval may cover several orders paid at once.
+ * (also saved on the order by the server since 2026-12-17; this copy fills in before that migration or when the
+ * server read fails). One approval may cover several orders paid at once.
  */
 export function rememberCardApproval(orderIds: string[], approval: NativeCardApproval, now = Date.now()) {
   if (typeof window === "undefined" || !orderIds.length) return;
