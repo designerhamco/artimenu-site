@@ -504,7 +504,7 @@ export default function KitchenDashboard({
           onClose={() => setSplitTarget(undefined)}
           onSave={parts => { setSplitTarget(undefined); assignStep(() => splitKitchenLineAction({ menuSiteId, itemId: item.id, parts })); }} />;
       })()}
-      <KitchenCancelDialog key={cancelId ?? "none"} order={orders.find(order => order.id === cancelId)} busy={pending} error={cancelError}
+      <KitchenCancelDialog key={cancelId ?? "none"} menuSiteId={menuSiteId} order={orders.find(order => order.id === cancelId)} busy={pending} error={cancelError}
         onClose={() => { if (!pending) setCancelId(undefined); }} onConfirm={cancelOrder} />
       {(() => {
         const order = orders.find(item => item.id === finishId);

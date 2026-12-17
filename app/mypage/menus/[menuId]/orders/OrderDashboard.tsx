@@ -8,7 +8,8 @@ import OrderTableWorkspace from "./OrderTableWorkspace";
 import OrderHistoryFilters from "@/components/mypage/OrderHistoryFilters";
 import {orderHistoryHref,isCurrentOrder} from "@/lib/order-history-query";
 import { canRefundPaidOrder } from "@/lib/order-management";
-import { useActionState, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { CardRefundCancelFields, CardRefundCancelNotices, cardRefundButtonLabel, useCardRefundCancel } from "@/components/mypage/CardRefundCancel";
 import { useRouter } from "next/navigation";
 import { PrinterFill } from "@/app/components/ui/site-icon";
 import { amButtonClass, AmField, AmNotice, AmSelect, AmTextarea } from "@/components/renewal";
@@ -209,21 +210,8 @@ export default function OrderDashboard({
           </form>
         ) : null}
         {recordPermissions?.canCancelUnpaid && recordPermissions.canMarkManualPayment && canRefundPaidOrder(order.status, order.paymentStatus) ? (
-          <form action={action} className="am-ops-odetail-form">
-            <input type="hidden" name="menuSiteId" value={recordMenuSiteId} />
-            <input type="hidden" name="orderId" value={order.id} />
-            <AmField htmlFor={`${field}-refund`} label="환불 후 주문 취소"
-              hint={order.paymentStatus === "paid"
-                ? `손님이 휴대폰으로 결제한 주문이에요. 취소하면 ${formatAmount(order.totalAmount)}이 토스로 전액 환불돼요.`
-                : `앱에서는 환불로 기록만 해요. 결제한 ${formatAmount(order.totalAmount)}은 매장에서 직접 돌려주세요.`}>
-              <AmTextarea id={`${field}-refund`} name="reason" required maxLength={500} rows={2} placeholder="환불 사유" />
-            </AmField>
-            <div className="am-ops-odetail-actions">
-              <button name="intent" value="refund" disabled={pending} className={amButtonClass({ variant: "danger" })}>
-                환불하고 취소
-              </button>
-            </div>
-          </form>
+          <HistoryRefundForm order={order} menuSiteId={recordMenuSiteId} field={field} action={action} pending={pending}
+            recordFailed={state.status === "error" && state.orderId === order.id} />
         ) : null}
       </article>
     );
@@ -366,4 +354,49 @@ function historyDay(value: string | undefined) {
   if (!match) return value ?? "";
   const weekday = new Intl.DateTimeFormat("ko-KR", { weekday: "short", timeZone: "Asia/Seoul" }).format(new Date(`${value}T12:00:00+09:00`));
   return `${Number(match[2])}월 ${Number(match[3])}일 (${weekday})`;
+}
+
+/** 주문 이력 상세 › 환불 후 주문 취소. Inside the ArtiMenu app a card payment's approval is cancelled through the payment
+ *  app before the refund is recorded (components/mypage/CardRefundCancel.tsx); otherwise the same record-only form. */
+function HistoryRefundForm({ order, menuSiteId, field, action, pending, recordFailed }: {
+  order: Order;
+  menuSiteId: string;
+  field: string;
+  action: (form: FormData) => void;
+  pending: boolean;
+  recordFailed: boolean;
+}) {
+  const card = useCardRefundCancel(menuSiteId, order);
+  // Kept in state so a failed save (the form resets after its action) does not empty the reason before a retry.
+  const [reason, setReason] = useState("");
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (!card.needsCancel || card.isDone()) return;
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    if (!form.reportValidity()) return;
+    void card.run().then(ok => { if (ok) form.requestSubmit(submitter instanceof HTMLElement ? submitter : undefined); });
+  };
+  const busy = pending || card.busy;
+  return (
+    <form action={action} onSubmit={onSubmit} className="am-ops-odetail-form">
+      <input type="hidden" name="menuSiteId" value={menuSiteId} />
+      <input type="hidden" name="orderId" value={order.id} />
+      {card.applies ? <CardRefundCancelFields card={card} idPrefix={`${field}-card`} disabled={pending} /> : null}
+      <AmField htmlFor={`${field}-refund`} label="환불 후 주문 취소"
+        hint={order.paymentStatus === "paid"
+          ? `손님이 휴대폰으로 결제한 주문이에요. 취소하면 ${formatAmount(order.totalAmount)}이 토스로 전액 환불돼요.`
+          : card.applies ? `${formatAmount(order.totalAmount)}을 환불로 기록하고 주문을 취소해요.`
+          : `앱에서는 환불로 기록만 해요. 결제한 ${formatAmount(order.totalAmount)}은 매장에서 직접 돌려주세요.`}>
+        <AmTextarea id={`${field}-refund`} name="reason" required maxLength={500} rows={2} placeholder="환불 사유"
+          value={reason} onChange={event => setReason(event.target.value)} />
+      </AmField>
+      <CardRefundCancelNotices card={card} recordFailed={recordFailed} retryLabel="환불하고 취소" />
+      <div className="am-ops-odetail-actions">
+        <button name="intent" value="refund" disabled={busy} className={amButtonClass({ variant: "danger" })}>
+          {cardRefundButtonLabel(card, "환불하고 취소")}
+        </button>
+      </div>
+    </form>
+  );
 }

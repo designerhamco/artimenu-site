@@ -540,6 +540,8 @@ export async function listKitchenDashboard(menuSiteId: string) {
       important: order.important ?? null,
       totalAmount: order.totalAmount,
       paymentStatus: order.paymentStatus,
+      paymentMethod: order.paymentMethod,
+      paymentCompletedAt: order.paymentCompletedAt,
       status,
       createdAt: order.createdAt,
       requestText: order.requestText,

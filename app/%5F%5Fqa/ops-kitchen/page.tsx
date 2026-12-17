@@ -72,7 +72,7 @@ export default async function KitchenFixture({ searchParams }: { searchParams: P
   const now = sampleNow();
   const orders = [
     order(now, 1061, "t7", 1, "accepted", [["트러플 파스타", 2, "면 적게"]], { requestText: "한 접시는 치즈 빼 주세요" }),
-    order(now, 1063, "t4", 0, "accepted", [["스테이크", 1, "미디엄 레어"], ["구운 감자", 2]]),
+    order(now, 1063, "t4", 0, "accepted", [["스테이크", 1, "미디엄 레어"], ["구운 감자", 2]], { paymentStatus: "manual_paid", paymentMethod: "manual_card" }),
     order(now, 1052, "t2", 12, "cooking", [["뇨끼", 1, undefined, true], ["리코타 샐러드", 1]]),
     order(now, 1049, "t8", 17, "cooking", [["스테이크", 1, "미디엄"], ["구운 감자", 1, undefined, true]], { important: { memo: "단골 · 덜 맵게" } }),
     order(now, 1046, "t1", 9, "cooking", [["아메리카노", 3, "샷 추가", true]]),
@@ -99,7 +99,7 @@ export default async function KitchenFixture({ searchParams }: { searchParams: P
     </>}
     account={<AmOpsAccount userId="00000000-0000-4000-8000-0000000000aa" email="owner@example.com" name="김사장" avatarUrl={null} owner />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}>
     <KitchenDashboard menuSiteId={SITE} menuSiteName="메종 마레 성수" orders={assign ? withAssignees(orders) : orders}
-      people={assign ? PEOPLE : null} assignmentLoad={sampleSetup} viewerUserId={PEOPLE[0].userId} canManage canCancel
+      people={assign ? PEOPLE : null} assignmentLoad={sampleSetup} viewerUserId={PEOPLE[0].userId} canManage canCancel canRefund
       rooms={[{ id: "hall", name: "1층 홀" }, { id: "terrace", name: "테라스" }]}
       roomIdByTable={{ t1: "hall", t2: "hall", t3: "hall", t4: "hall", t7: "terrace", t8: "hall" }}
       mutateAction={sampleMutation} cancelAction={sampleMutation} />

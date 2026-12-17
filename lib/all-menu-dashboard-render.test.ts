@@ -30,6 +30,7 @@ function dashboard(kind: "orders" | "calls") {
     "@/lib/dashboard-arrival-alerts": { shouldRefreshArrivalDashboard: stub }, "@/lib/korean-date-time": { formatKoreanDateTime: () => "2026. 11. 18.", formatKoreanShortDateTime: () => "2026.11.18 09:00", formatElapsedMinutes: () => "1분" },
     "@/lib/order-history-query": { isCurrentOrder: () => true, orderHistoryHref: stub },
     "@/lib/order-management": { canRefundPaidOrder: () => false },
+    "@/components/mypage/CardRefundCancel": { useCardRefundCancel: () => ({ applies: false, needsCancel: false, busy: false, isDone: () => false, run: async () => true }), CardRefundCancelFields: () => null, CardRefundCancelNotices: () => null, cardRefundButtonLabel: (_: unknown, fallback: string) => fallback },
     "./OrderAlimtalkCell": { default: stub },
     "@/components/renewal": { amButtonClass: () => "am-btn", AmNotice: panel, AmSelect: stub, AmTextarea: stub, AmField: panel },
     "@/lib/order-management-list": { orderMatchesStage: () => true },

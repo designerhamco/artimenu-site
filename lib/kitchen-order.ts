@@ -35,6 +35,9 @@ export type KitchenOrder = {
   tableId: string;
   totalAmount: number;
   paymentStatus: string;
+  /** manual_card / manual_cash / pg: 환불 후 취소 of a card payment can cancel it through the app's payment app. */
+  paymentMethod?: string | null;
+  paymentCompletedAt?: string | null;
   tableLabel: string;
   /** 중요 테이블 (renewal C): ★ + memo, shown above 요청사항 on the ticket. */
   important?: ImportantTableMark | null;
