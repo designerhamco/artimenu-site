@@ -8,10 +8,9 @@
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
-    <!-- Payment apps opened for card payment (앱투앱): KIS, and the debug stand-in android/fakevan. -->
+    <!-- Payment apps opened for card payment (앱투앱): KIS. The debug stand-in android/fakevan is added in src/debug. -->
     <queries>
         <package android:name="kr.co.kisvan.andagent" />
-        <package android:name="com.artimenu.fakevan" />
     </queries>
 
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
