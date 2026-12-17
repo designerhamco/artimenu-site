@@ -37,7 +37,7 @@ import { emptyFloorDocument, FLOOR_RECEPTION_LOCK, type FloorPlanSnapshot, type 
 
 type ManagedPoint = ManagedOrderPoint;
 
-/** The small line on a floor card (OpsSubC2 06): which requests this table or kiosk takes. */
+/** Which requests this table or kiosk takes (left of the card's bottom line). */
 function receptionSummary(point?: ManagedPoint) {
   if (!point) return undefined;
   if (point.draft) return "저장 필요";
@@ -45,7 +45,30 @@ function receptionSummary(point?: ManagedPoint) {
   if (!policy || point.status !== "active") return "받지 않음";
   const order = policy.terminalOrderEnabled || (point.kind !== "kiosk" && policy.customerOrderEnabled);
   const call = policy.terminalCallEnabled || (point.kind !== "kiosk" && policy.customerCallEnabled);
-  return order && call ? "주문·호출" : order ? "주문만" : call ? "호출만" : "받지 않음";
+  return order && call ? "주문 · 호출" : order ? "주문만" : call ? "호출만" : "받지 않음";
+}
+
+/**
+ * Floor card (2026-12-17, canvas TablesE; user: "오른쪽 하단이 상태값으로 '연결됨'으로 통일하고 오른쪽 상단이 기기명"):
+ * bottom left = what it takes; top right = the shop device (태블릿 · 키오스크); bottom right = its connection
+ * (연결됨 · 연결 끊김 · 연결 안 됨). A table used only through customers' phones (QR) shows no device.
+ */
+function cardSummary(point: ManagedPoint | undefined, state?: OrderPointConnectionState) {
+  if (!point) return undefined;
+  const takes = receptionSummary(point);
+  const kiosk = point.kind === "kiosk";
+  const known = Boolean(state?.available) && !point.draft;
+  const connected = known && state!.connections.some(item => item.tableId === point.id);
+  const lost = known && !connected && Boolean(state!.lost?.includes(point.id));
+  const device = kiosk ? "키오스크" : connected || lost ? "태블릿" : null;
+  const conn = !device || !known ? null : connected ? "on" : lost ? "lost" : "off";
+  return <>
+    {device ? <span className="am-tb-dev">{device}</span> : null}
+    <span className="am-tb-foot">
+      <span className="am-tb-takes" data-off={takes === "받지 않음" || takes === "저장 필요" || undefined}>{takes}</span>
+      {conn ? <span className="am-tb-conn" data-state={conn}>{conn === "on" ? "연결됨" : conn === "lost" ? "연결 끊김" : "연결 안 됨"}</span> : null}
+    </span>
+  </>;
 }
 
 export default function MenuTableManager({ menuSiteId, tables, archivedTables = [], pointSettingsAvailable = false, canDelete = false, canConfigure = false, published = false, deviceSetup = null, connectionState, saveFloorPlanAction, removeFloorRoomAction, orderEnabled = false, archivePointsAction, createPointAction = createMenuTableAction, mutatePointAction = mutateMenuTableAction, updateFeatureAction = updateOrderPointFeature, qr, floorPlan = { available: false, revision: 0, document: emptyFloorDocument() } }: {
@@ -134,7 +157,7 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
 
   const registration = ({ canRegister, roomId, pending, blockedReason }: { canRegister: boolean; roomId: string; pending: boolean; blockedReason?: string }) => <OrderPointRegistrationForm embedded floorToolbar={floorPlan.available} menuSiteId={menuSiteId} kind={registrationKind} suggestedName={nextPointName(registrationKind)} onKindChange={setRegistrationKind} name={nameDrafts[registrationKind]} onNameChange={name => setNameDrafts(current => ({ ...current, [registrationKind]: name }))} roomReady={canRegister} roomId={roomId} blockedReason={blockedReason} pending={false} disabled={pending} kioskAvailable={pointSettingsAvailable} action={createAction} />;
 
-  return <div className="am-ops-tables" data-ops-tables>
+  return <div className="am-ops-tables am-tb" data-ops-tables>
     <OrderPointConnectionDialog menuSiteId={menuSiteId} mutateAction={mutatePointAction} point={tables.find(point => point.id === connectionPointId) ?? null} published={published} setup={deviceSetup} returnFocusRef={connectionTriggerRef} enableRequest={enableRequest} onClose={() => { setConnectionPointId(null); setEnableRequest(undefined); }} />
     <ActionFeedbackToast message={createState.message} tone={createState.status === "success" ? "success" : "error"} eventKey={createState} />
     <ActionFeedbackToast message={mutationState.message} tone={mutationState.status === "success" ? "success" : "error"} eventKey={mutationState} />
@@ -144,9 +167,9 @@ export default function MenuTableManager({ menuSiteId, tables, archivedTables = 
             onArchivePoints={archivePointsAction} canArchivePoints={ids => ids.every(id => tables.some(point => point.id === id))}
             onRoomChange={roomChanged} onRemoveRoom={removeFloorRoomAction} restoredPoint={recentRestore} externalDirty={editsDirty} onSaveEdits={saveEdits} onDiscardEdits={discardEdits} createdPoint={createState.status === "success" && createState.tableId && createState.registrationRoomId ? { pointId: createState.tableId, roomId: createState.registrationRoomId } : undefined} registration={registration} initial={floorPlan} points={draftTables}
             titleTools={<>{orderEnabled ? <Link className="am-ops-plink" href={`/mypage/menus/${menuSiteId}/order-settings`}>주문 설정</Link> : null}
-              {qr && Object.keys(qr.tables).length ? <MenuQrDownloadModal menuSiteId={menuSiteId} menuName={qr.menuName} surface="ops" manageLink={false} triggerLabel="QR 모두 받기" triggerClassName="am-btn am-btn-primary" /> : null}</>}
-            pointMeta={point => receptionSummary(draftTables.find(item => item.id === point.id))}
-            sideFooter={<button type="button" className="am-ops-floor-box am-ops-floor-archived" onClick={() => setArchivedOpen(true)}>보관한 테이블 {archivedTables.length.toLocaleString("ko-KR")}개<ChevronRight aria-hidden="true" /></button>}
+              {qr && Object.keys(qr.tables).length ? <MenuQrDownloadModal menuSiteId={menuSiteId} menuName={qr.menuName} surface="ops" manageLink={false} triggerLabel="QR 모두 받기" triggerClassName="am-btn" /> : null}</>}
+            pointMeta={point => cardSummary(draftTables.find(item => item.id === point.id), connectionState)}
+            sideFooter={<button type="button" className="am-tb-archived" onClick={() => setArchivedOpen(true)}>보관한 테이블 {archivedTables.length.toLocaleString("ko-KR")}개<ChevronRight aria-hidden="true" /></button>}
             renderSelectedPoint={(point, pending) => {
               const managed = draftTables.find(item => item.id === point.id)!;
               const shared = { menuSiteId, point: managed, connectionState, onConnect: openConnection, onUpdate: updateFeatureAction, readOnly: !canConfigure || Boolean(managed.draft), disabled: pending || mutationPending };
