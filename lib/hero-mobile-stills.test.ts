@@ -16,14 +16,14 @@ test('stills seek directly and restore every modal/page when scrolling backwards
  assert.deepEqual(mobileCounterAt(0).slides,[1,0,0]);
  assert.deepEqual(mobileCounterAt(2).slides,[0,1,0]);
  assert.deepEqual(mobileCounterAt(4).slides,[0,0,1]);
- assert.equal(mobileCounterAt(21).offset,167);
+ assert.equal(mobileCounterAt(21).offset,152);
  assert.equal(mobileCounterAt(27).offset,0);
  assert.deepEqual(mobileDiningAt(11).pages,[0,0,1]);
  assert.equal(mobileDiningAt(18).modal,0);
  assert.equal(mobileDiningAt(20).modal,1);
  assert.equal(mobileDiningAt(25).dialog,'wine');
  assert.equal(mobileDiningAt(31).dialog,'sent');
- assert.equal(mobilePhoneAt(20).offset,2414);
+ assert.equal(mobilePhoneAt(20).offset,2449);
  assert.equal(mobilePhoneAt(28).item,0);
  assert.equal(mobilePhoneAt(29).item,1);
  assert.equal(mobilePhoneAt(36).item,0);
@@ -63,10 +63,13 @@ test('mobile backgrounds are flattened and long menu tiles have a bounded decode
  for(const tile of manifest.phone.tiles){
   assert.equal(tile.top,end);
   const meta=await sharp(readFileSync(new URL(`../public/assets/hero-mobile-v1/${tile.file}`,import.meta.url))).metadata();
-  assert.equal(meta.width,tile.width);assert.equal(meta.height,tile.height);
+  assert.equal(meta.width,tile.width*manifest.scale);assert.equal(meta.height,tile.height*manifest.scale);
   assert.ok(tile.height<=900);end+=tile.height;
  }
- assert.equal(end,3314);
+ assert.equal(end,3349);
+ assert.equal(manifest.scale,2,'menu captures keep twice the CSS pixels for sharp text on PC');
+ const counter=await sharp(readFileSync(new URL('../public/assets/hero-mobile-v1/counter-menu.webp',import.meta.url))).metadata();
+ assert.equal(counter.width,902*2);assert.equal(counter.height,885*2);
  for(const kind of ['counter','dining','phone'] as const){
   const {data,info}=await sharp(readFileSync(new URL(`../public/assets/hero-mobile-v1/${kind}-mask.png`,import.meta.url))).ensureAlpha().raw().toBuffer({resolveWithObject:true});
   const q=HERO_CAFE_SCREENS[kind];

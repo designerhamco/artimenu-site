@@ -34,8 +34,8 @@ function Counter({seconds:t,reduced,onDetail,onSaleTarget}:Props){
   useEffect(()=>()=>onSaleTarget?.(null),[onSaleTarget]);
   return <div className={styles.surface} data-hero-still="counter" data-still-offset={state.offset.toFixed(2)}>
     {state.slides.map((opacity,index)=>opacity>0?<Still key={index} name={`counter-identity-${index+1}`} style={{width:345,height:800,opacity}}/>:null)}
-    <div className={styles.menuWindow} style={{left:345,top:34,width:902,height:733}}><Still name="counter-menu" style={{width:902,height:900,transform:`translateY(${-state.offset}px)`}}/></div>
-    {state.scrolling?<><Scrollbar offset={state.offset} contentHeight={900} height={733} left={1241} top={34}/><Cue id="menu-scroll" x={1011} y={464} time={t} start={5} end={27} gesture="swipe-y" width={1280} height={800}/></>:null}
+    <div className={styles.menuWindow} style={{left:345,top:34,width:902,height:733}}><Still name="counter-menu" style={{width:902,height:COUNTER.menu.contentHeight,transform:`translateY(${-state.offset}px)`}}/></div>
+    {state.scrolling?<><Scrollbar offset={state.offset} contentHeight={COUNTER.menu.contentHeight} height={733} left={1241} top={34}/><Cue id="menu-scroll" x={1011} y={464} time={t} start={5} end={27} gesture="swipe-y" width={1280} height={800}/></>:null}
   </div>;
 }
 function Dining({seconds:t,reduced}:Props){
@@ -62,7 +62,7 @@ function Phone({seconds:t,reduced}:Props){
       </div>
       <Still name={`phone-order-${state.added?1:0}`} style={{left:24,top:836,width:342,height:52}}/>
       {state.scrolling?<><Scrollbar offset={state.offset} contentHeight={PHONE.contentHeight} height={800} left={383} top={20}/><Cue id="menu-scroll" x={261} y={513} time={t} start={9} end={20} gesture="swipe-y" width={390} height={900}/></>:null}
-      {state.item>0?<><div className={styles.dim} style={{opacity:state.item*.35}}/><Still name="phone-item" className={styles.dialog} style={{top:640,width:390,height:260,opacity:state.item,transform:`translateY(${(1-state.item)*270}px)`}}/></>:null}
+      {state.item>0?<><div className={styles.dim} style={{opacity:state.item*.35}}/><Still name="phone-item" className={styles.dialog} style={{top:PHONE.item.top,width:390,height:PHONE.item.height,opacity:state.item,transform:`translateY(${(1-state.item)*(PHONE.item.height+10)}px)`}}/></>:null}
       {state.toast>0?<Still name="phone-toast" className={styles.dialog} style={{left:97,top:752,width:196,height:68,opacity:state.toast,transform:`translateY(${(1-state.toast)*12}px)`}}/>:null}
     </>:null}
     {state.cart>0?<Still name="phone-cart" style={{opacity:state.cart}}/>:null}

@@ -35,10 +35,11 @@ export function heroOpeningCamera(width: number, height: number, desiredScale: n
 }
 const scenes = ["venue", "counter", "dining", "phone"] as const;
 function compositionSources(profile: keyof typeof edgeProfiles.variants) {
-  return Object.fromEntries(scenes.map(scene => [scene, `/assets/hero-cafe-v8/${scene}${profile === "normal" ? "" : `-${profile}`}-composition.svg`])) as Record<typeof scenes[number], string>;
+  return Object.fromEntries(scenes.map(scene => [scene, `/assets/hero-cafe-v8/${scene}${profile === "normal" ? "" : `-${profile}`}-composition.webp`])) as Record<typeof scenes[number], string>;
 }
 
-/** One finished photo; browser-selected edges never change the camera or source pixels. */
+/** One finished photo; browser-selected edges never change the camera or source pixels.
+ * 2026-12-17: served as WebP flattened from the SVG source (scripts/build-hero-composition-webp.mjs), so the edge blur is not recomputed while the camera moves. */
 export const HERO_COMPOSITIONS = compositionSources("normal");
 export const HERO_RESPONSIVE_COMPOSITIONS = (["ultrawide", "wide"] as const).map(profile => ({
   profile,

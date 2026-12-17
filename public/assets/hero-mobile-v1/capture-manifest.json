@@ -1,6 +1,7 @@
 {
-  "version": 1,
-  "captured": "2026-11-19",
+  "version": 2,
+  "captured": "2026-12-17",
+  "scale": 2,
   "source": "ArtiMenu public catalog previewOnly; current starter data",
   "counter": {
     "width": 1280,
@@ -11,11 +12,11 @@
       "top": 34,
       "width": 902,
       "height": 733,
-      "contentHeight": 900
+      "contentHeight": 885
     },
     "sale": {
       "left": 968,
-      "top": 143,
+      "top": 141,
       "width": 96,
       "height": 18
     }
@@ -27,7 +28,13 @@
   "phone": {
     "width": 390,
     "height": 900,
-    "contentHeight": 3314,
+    "contentHeight": 3349,
+    "item": {
+      "left": 0,
+      "top": 405,
+      "width": 390,
+      "height": 495
+    },
     "tiles": [
       {
         "file": "phone-menu-0.webp",
@@ -51,7 +58,7 @@
         "file": "phone-menu-3.webp",
         "top": 2700,
         "width": 390,
-        "height": 614
+        "height": 649
       }
     ]
   }

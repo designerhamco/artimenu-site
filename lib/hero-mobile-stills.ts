@@ -5,10 +5,11 @@ export const HERO_MOBILE_MEDIA = '(max-width: 767px), (pointer: coarse) and (max
 export const HERO_MOBILE_ASSETS = '/assets/hero-mobile-v1/';
 export const HERO_COUNTER_CAPTURE = {
   width:1280,height:800,identityWidth:345,
-  menu:{left:345,top:34,width:902,height:733,contentHeight:900},
-  sale:{left:968,top:143,width:96,height:18},
+  menu:{left:345,top:34,width:902,height:733,contentHeight:885},
+  sale:{left:968,top:141,width:96,height:18},
 } as const;
-export const HERO_PHONE_CAPTURE = {width:390,height:900,contentHeight:3314,tileHeight:900} as const;
+/** 2026-12-17: captures are stored at 2x pixel density; every number here stays in CSS pixels. */
+export const HERO_PHONE_CAPTURE = {width:390,height:900,contentHeight:3349,tileHeight:900,item:{top:405,height:495}} as const;
 
 export function mobileCounterAt(t:number) {
   const second=heroTween(t,1.3,1.9),third=heroTween(t,3,3.7);

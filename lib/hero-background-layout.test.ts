@@ -43,3 +43,17 @@ test("ultrawide width is left outside the clear frame; narrower windows remain b
   assert.equal(heroLandscapeScale(1440,900),.9375);
   assert.equal(heroLandscapeScale(5120,1440),1.5);
 });
+
+test("hero photos are served as flattened WebP, lighter than their SVG sources", async () => {
+  const { statSync } = await import("node:fs");
+  const { HERO_COMPOSITIONS, HERO_RESPONSIVE_COMPOSITIONS } = await import("./hero-background-layout");
+  const sources = [...Object.values(HERO_COMPOSITIONS), ...HERO_RESPONSIVE_COMPOSITIONS.flatMap(item => Object.values(item.sources))];
+  assert.equal(sources.length, 12);
+  for (const source of sources) {
+    assert.match(source, /-composition\.webp$/);
+    const file = new URL(`../public${source}`, import.meta.url);
+    const svg = new URL(`../public${source.replace(/\.webp$/, ".svg")}`, import.meta.url);
+    assert.ok(statSync(file).size > 100_000, `${source} holds the photograph`);
+    assert.ok(statSync(file).size < statSync(svg).size, `${source} is lighter than its SVG source`);
+  }
+});
