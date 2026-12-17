@@ -47,7 +47,7 @@ function draftOf(setup: KitchenAssignmentSetup): Draft {
 /**
  * 조리 담당 정하기 (canvas OpsKitchenE 02 ②, OpsKitchenE2 07): a person per category, and per menu only where it
  * differs. Saved rules apply to lines the kitchen sees from now on; lines already in the kitchen keep their person.
- * `withSettings` adds the two switches of 설정 › 주방.
+ * `settingsOnly` shows only the two switches (설정 › 주문 › 조리 담당, 2026-12-17): each saves at once, keeping the rules.
  */
 type SetupResult = Awaited<ReturnType<typeof loadKitchenAssignmentSetupAction>>;
 /** 조리 담당 목록 미리 읽기 (2026-12-16, user: "그 목록 불러오는게 생각보다 느린데"): the list used to be read only when the
@@ -69,8 +69,8 @@ export function preloadKitchenAssignment(menuSiteId: string, load: typeof loadKi
   return result;
 }
 
-export function KitchenAssignmentRules({ menuSiteId, withSettings, onSaved, load = loadKitchenAssignmentSetupAction }: {
-  menuSiteId: string; withSettings?: boolean; onSaved?: () => void; load?: typeof loadKitchenAssignmentSetupAction;
+export function KitchenAssignmentRules({ menuSiteId, settingsOnly, onSaved, load = loadKitchenAssignmentSetupAction }: {
+  menuSiteId: string; settingsOnly?: boolean; onSaved?: () => void; load?: typeof loadKitchenAssignmentSetupAction;
 }) {
   const [setup, setSetup] = useState<KitchenAssignmentSetup | null>(null);
   const [error, setError] = useState<string>();
@@ -93,28 +93,35 @@ export function KitchenAssignmentRules({ menuSiteId, withSettings, onSaved, load
   const people = setup.people;
   const locked = !setup.canEdit || pending;
   const toggle = (id: string) => setOpen(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
-  const save = () => startTransition(async () => {
+  const save = (next: Draft = draft, settings = false) => startTransition(async () => {
     const result = await saveKitchenAssignmentRulesAction({
       menuSiteId,
-      categories: Object.entries(draft.categories).map(([id, userId]) => ({ id, userId })),
-      items: Object.entries(draft.items).map(([id, userId]) => ({ id, userId })),
-      ...(withSettings ? { settings: draft.settings } : {}),
+      categories: Object.entries(next.categories).map(([id, userId]) => ({ id, userId })),
+      items: Object.entries(next.items).map(([id, userId]) => ({ id, userId })),
+      ...(settings ? { settings: next.settings } : {}),
     });
-    if (result.error) { toast.error(result.error); return; }
+    if (result.error) { toast.error(result.error); setDraft(draft); return; }
     setupCache.delete(menuSiteId);
-    toast.success("조리 담당을 저장했어요. 다음 주문부터 붙어요.");
+    toast.success(settings ? "조리 담당 설정을 저장했어요." : "조리 담당을 저장했어요. 다음 주문부터 붙어요.");
     onSaved?.();
   });
+  // A switch saves at once with the rules as they are (the rules themselves are set in the kitchen).
+  const flip = (key: keyof Draft["settings"], value: boolean) => {
+    const next = { ...draft, settings: { ...draft.settings, [key]: value } };
+    setDraft(next);
+    save(next, true);
+  };
+  if (settingsOnly) return <div className="am-kt-rules-set" data-plain>
+    <label><span><b>조리 담당 배정</b><small>메뉴 줄마다 만들 사람을 정해요. 직원이 없으면 주방에 동그라미가 보이지 않아요.</small></span>
+      <input type="checkbox" role="switch" className="am-kt-sw" checked={draft.settings.assign} disabled={locked}
+        onChange={event => flip("assign", event.target.checked)} /></label>
+    <label><span><b>깃발 다 누르면 조리 완료 묻기</b><small>마지막 깃발을 누르면 아래 띠로 &lsquo;조리 완료&rsquo;를 보여 줘요. 저절로 넘기지는 않아요.</small></span>
+      <input type="checkbox" role="switch" className="am-kt-sw" checked={draft.settings.askFinish} disabled={locked}
+        onChange={event => flip("askFinish", event.target.checked)} /></label>
+    {!setup.canEdit ? <p className="am-kt-rules-note">사장님이나 매니저만 바꿀 수 있어요.</p> : null}
+  </div>;
   return (
     <div className="am-kt-rules">
-      {withSettings ? <div className="am-kt-rules-set">
-        <label><span><b>조리 담당 배정</b><small>메뉴 줄마다 만들 사람을 정해요. 직원이 없으면 주방에 동그라미가 보이지 않아요.</small></span>
-          <input type="checkbox" role="switch" className="am-kt-sw" checked={draft.settings.assign} disabled={locked}
-            onChange={event => setDraft({ ...draft, settings: { ...draft.settings, assign: event.target.checked } })} /></label>
-        <label><span><b>깃발 다 누르면 조리 완료 묻기</b><small>마지막 깃발을 누르면 아래 띠로 &lsquo;조리 완료&rsquo;를 보여 줘요. 저절로 넘기지는 않아요.</small></span>
-          <input type="checkbox" role="switch" className="am-kt-sw" checked={draft.settings.askFinish} disabled={locked}
-            onChange={event => setDraft({ ...draft, settings: { ...draft.settings, askFinish: event.target.checked } })} /></label>
-      </div> : null}
       {/* The category list always shows (2026-12-16, user: "카테고리 담당은 원래부터 디폴트값으로"); without staff only the
           owner can be picked, and the kitchen shows no circles until someone else can do kitchen work. */}
       {people.length < 2 ? <p className="am-kt-rules-note">아직 주방 일을 할 수 있는 직원이 없어 사장님만 고를 수 있어요. 직원을 초대하면 여기서 바로 고를 수 있고, 그때부터 주방에 담당 동그라미가 보여요.</p> : null}
@@ -152,7 +159,7 @@ export function KitchenAssignmentRules({ menuSiteId, withSettings, onSaved, load
       )}
       <div className="am-kt-rules-f">
         {!setup.canEdit ? <small>사장님이나 매니저만 바꿀 수 있어요</small> : <small>저장하면 다음 주문부터 자동으로 붙어요. 이미 들어온 주문은 그대로예요.</small>}
-        <button type="button" className={amButtonClass({ variant: "primary" })} disabled={locked} onClick={save}>저장</button>
+        <button type="button" className={amButtonClass({ variant: "primary" })} disabled={locked} onClick={() => save()}>저장</button>
       </div>
     </div>
   );
@@ -166,7 +173,7 @@ export function KitchenAssignmentDialog({ menuSiteId, open, onClose, settingsHre
     <AmDialog open={open} onOpenChange={next => { if (!next) onClose(); }} surface="ops" title="조리 담당 정하기"
       subtitle="정해 두면 주문이 들어올 때마다 자동으로 붙어요. 주문마다 바꾸는 건 메뉴 줄 동그라미에서 해요.">
       {open ? <KitchenAssignmentRules menuSiteId={menuSiteId} onSaved={onClose} load={load} /> : null}
-      <a className="am-kt-rules-link" href={settingsHref}>설정 › 주방에서도 바꿀 수 있어요</a>
+      <a className="am-kt-rules-link" href={settingsHref}>담당 배정을 끄거나 켜는 건 설정 › 주문에서 해요</a>
     </AmDialog>
   );
 }

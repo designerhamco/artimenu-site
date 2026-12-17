@@ -1,6 +1,7 @@
 import { KitchenAssignmentRules } from "../../kitchen/KitchenAssignmentRules";
 import OrderSettingsCategories from "@/components/mypage/OrderSettingsCategories";
-import { callSettingsLinks } from "@/components/mypage/operation-settings-links";
+import { callSettingsLinks, orderSettingsTab } from "@/components/mypage/operation-settings-links";
+import { AmOpsCard } from "@/components/renewal/AmOps";
 import OrderReadyNotificationSettings from "@/components/mypage/OrderReadyNotificationSettings";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -60,14 +61,27 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
         categories: [],
         message: "매장 채널은 사장님만 연결할 수 있어요.",
       }, null];
-  return <StoreOperationsShell sites={operations.sites} selectedSite={site} activeSection="order-settings" titleMeta="주문 · 호출 · 알림을 한곳에서">
-    <div className="am-ops-page">
-      <OrderSettingsCategories initialCategory={tab === "ready" || tab === "notifications" || tab === "print" || tab === "kitchen" || tab === "online" || tab === "postpay" ? tab : "payment"}
-        online={prepay ? <OrderPrepaySettings key={`prepay-${menuId}`} menuId={menuId} initial={prepay} testResult={tab === "online" ? testResult : undefined}
-          actions={{ save: savePrepayKeysAction.bind(null, menuId), disconnect: disconnectPrepayAction.bind(null, menuId), startTest: startPrepayTestAction.bind(null, menuId) }} /> : undefined}
-        onlineMeta={prepayMeta} postpay={<PostpayTerminalSettings />} callLinks={callSettingsLinks(site)} payment={<>
-      {data ? <OrderSettingsForm menuId={menuId} section="orders" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} receivingReady={site.receivingReady?.orders} prepayReady={prepayReady} /> : <AmNotice tone="info">주문 사용 설정은 사장님이 변경할 수 있어요. {canManageDevices ? "기기 연결은 ‘테이블·키오스크 관리’에서 관리하세요." : "이 브라우저의 주문 알림음은 ‘알림 · 소리’에서 설정할 수 있어요."}</AmNotice>}
-      </>} notifications={alertKinds.length ? <OperationalSoundSettings menuSiteId={menuId} kinds={alertKinds} acceptReminder={data ? { autoAccept: data.settings.autoAccept !== false, minutes: Number(data.settings.acceptReminderMinutes ?? 0), href: `/mypage/menus/${menuId}/orders/settings` } : undefined} /> : null} kitchen={<KitchenAssignmentRules menuSiteId={menuId} withSettings />} print={<ReceiptPrintSettings menuSiteName={site.name} kitchenPath={`/mypage/menus/${menuId}/kitchen`} />} ready={<div className="am-ops-page am-ops-readygrid">
+  const initial = orderSettingsTab(tab);
+  // 주문 · 결제 · 알림톡 · 이 기기 (2026-12-17, user: "메뉴가 너무 많고, 합칠 부분은 합치고"). 주방 left the list:
+  // its two switches sit in 주문 › 조리 담당, the 담당 표 in the kitchen's 조리 담당 정하기.
+  const kitchenCard = <div id="kitchen-assign" className="am-ops-anchor"><AmOpsCard title="조리 담당" flush tools={<a className="am-link" href={`/mypage/menus/${menuId}/kitchen`}>담당 표는 주방 화면에서</a>}>
+    <KitchenAssignmentRules menuSiteId={menuId} settingsOnly />
+  </AmOpsCard></div>;
+  return <StoreOperationsShell sites={operations.sites} selectedSite={site} activeSection="order-settings" titleMeta="주문 · 호출 · 알림을 한곳에서" look="editorial">
+    <div className="am-ops-page am-st">
+      <OrderSettingsCategories initialCategory={initial} payMeta={prepayMeta} callLinks={callSettingsLinks(site)}
+        payment={data ? <OrderSettingsForm menuId={menuId} section="orders" settings={data.settings} runtime={data.runtime} published={site.status === "published"} activeTablesReady={site.activeTablesReady} receivingReady={site.receivingReady?.orders} prepayReady={prepayReady} extra={kitchenCard} />
+          : <div data-part="order" className="am-st-part"><AmNotice tone="info">주문 사용 설정은 사장님이 변경할 수 있어요. {canManageDevices ? "기기 연결은 ‘테이블 배치’에서 관리하세요." : "이 브라우저의 주문 알림음은 ‘이 기기’에서 설정할 수 있어요."}</AmNotice></div>}
+        pay={<div className="am-st-pay">
+          {prepay ? <OrderPrepaySettings key={`prepay-${menuId}`} menuId={menuId} initial={prepay} testResult={tab === "online" || tab === "pay" ? testResult : undefined}
+            actions={{ save: savePrepayKeysAction.bind(null, menuId), disconnect: disconnectPrepayAction.bind(null, menuId), startTest: startPrepayTestAction.bind(null, menuId) }} /> : null}
+          <PostpayTerminalSettings />
+        </div>}
+        notifications={<div className="am-st-device">
+          {alertKinds.length ? <OperationalSoundSettings menuSiteId={menuId} kinds={alertKinds} acceptReminder={data ? { autoAccept: data.settings.autoAccept !== false, minutes: Number(data.settings.acceptReminderMinutes ?? 0), href: `/mypage/menus/${menuId}/orders/settings` } : undefined} /> : null}
+          <ReceiptPrintSettings menuSiteName={site.name} kitchenPath={`/mypage/menus/${menuId}/kitchen`} />
+        </div>}
+        ready={<div className="am-ops-page am-ops-readygrid">
         <AlimtalkBalanceNotice status={alimtalk} menuId={menuId} canCharge={site.isOwner} onSettings />
         <OrderReadyNotificationSettings key={menuId} initial={channel} action={site.isOwner ? updateMerchantAlimtalkChannel.bind(null, menuId) : undefined} empty={Boolean(alimtalk?.connected && alimtalk.balance?.insufficient)} aside={sentLog ? <OrderAlimtalkSentLog log={sentLog} /> : null} />
         {/* 보내는 방법 and 충전금 always open; only 충전·이용 내역 folds (2026-12-14, user: "너무 많이 접은거같아서"). */}
