@@ -7,6 +7,8 @@ import type { OrderSettlementIntent } from "@/lib/order-settlement";
 import { initialOrderManagementActionState, type OrderManagementActionState } from "./action-state";
 import { amButtonClass, AmButton, AmNotice } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
+import { useNativeCardTerminal } from "@/components/mypage/useNativeCardTerminal";
+import { payWithNativeCardTerminal, rememberCardApproval, type NativeCardApproval } from "@/lib/native-app";
 import { PaymentMethodChoice, type PointOrderMutation } from "./OrderPointOperationDialog";
 
 export function SettlementButtons({ intent, disabled, open, reason }: {
@@ -39,10 +41,34 @@ export default function OrderSettlementDialog({ intent, menuSiteId, mutateAction
   const request = useRef("");
   const paying = intent.action === "pay";
   const formId = useId();
+  // 결합 결제 through the ArtiMenu app's payment app (2026-12-17, as the single-table payment): with 카드 chosen the
+  // button opens the payment app for the combined total first and records the payment only after it approves. The
+  // same request id and approval are reused on a retry, so a failed record never charges the card twice.
+  const { terminal } = useNativeCardTerminal();
+  const [method, setMethod] = useState("manual_card");
+  const [card, setCard] = useState<{ pending: boolean; approval?: NativeCardApproval; error?: string }>({ pending: false });
+  const approvalRef = useRef<NativeCardApproval | null>(null);
+  const viaTerminal = paying && terminal !== null && method === "manual_card" && !card.approval;
+  const busy = pending || card.pending;
 
   function submit(input: FormData) {
-    if (pending) return;
+    if (busy) return;
     setError("");
+    if (viaTerminal && !approvalRef.current) {
+      setCard({ pending: true });
+      payWithNativeCardTerminal(intent.total).then(approval => {
+        approvalRef.current = approval;
+        setCard({ pending: false, approval });
+        record(input);
+      }, (cause: unknown) => {
+        setCard({ pending: false, error: cause instanceof Error ? cause.message : "카드 결제를 하지 못했어요." });
+      });
+      return;
+    }
+    record(input);
+  }
+
+  function record(input: FormData) {
     request.current ||= crypto.randomUUID();
     input.set("requestId", request.current);
     input.set("intent", intent.action);
@@ -51,10 +77,21 @@ export default function OrderSettlementDialog({ intent, menuSiteId, mutateAction
     if (intent.groupId) input.set("groupId", intent.groupId);
     intent.tableIds.forEach(id => input.append("tableIds", id));
     intent.orderIds.forEach(id => input.append("orderIds", id));
+    const approval = approvalRef.current;
+    if (approval) {
+      input.set("method", "manual_card");
+      input.set("cardApprovalNo", approval.approvalNo);
+      input.set("cardApprovalDate", approval.approvalDate);
+      input.set("cardApprovalAmount", String(approval.amount));
+    }
     startTransition(async () => {
       try {
         const result = await mutateAction(initialOrderManagementActionState, input);
-        if (result.status === "success") onSuccess(result);
+        if (result.status === "success") {
+          // Keep the approval on this device too, so 환불 후 취소 can fill it in even before the server copy is read.
+          if (approval) rememberCardApproval(intent.orderIds, approval);
+          onSuccess(result);
+        }
         else setError(result.message);
       } catch {
         setError("저장 결과를 확인하지 못했어요. 같은 내용으로 다시 시도해 주세요.");
@@ -62,13 +99,15 @@ export default function OrderSettlementDialog({ intent, menuSiteId, mutateAction
     });
   }
   return (
-    <AmDialog open onOpenChange={open => { if (!open) close(); }} busy={pending} size="sm" surface="ops" onCloseAutoFocus={onCloseAutoFocus}
+    <AmDialog open onOpenChange={open => { if (!open) close(); }} busy={busy} size="sm" surface="ops" onCloseAutoFocus={onCloseAutoFocus}
       title={titles[intent.action]}
       footer={<>
-        <AmButton disabled={pending} onClick={close}>취소</AmButton>
-        <AmButton type="submit" form={formId} variant="primary" disabled={pending} data-ops-key={paying || undefined}>{paying ? "결제했어요" : titles[intent.action]}</AmButton>
+        <AmButton disabled={busy} onClick={close}>취소</AmButton>
+        <AmButton type="submit" form={formId} variant="primary" disabled={busy} data-ops-key={paying || undefined}>
+          {!paying ? titles[intent.action] : card.pending ? "결제 앱에서 결제 중…" : viaTerminal ? "카드 단말기로 결제" : "결제했어요"}
+        </AmButton>
       </>}>
-      <form id={formId} action={submit} className="am-ops-dlg" aria-busy={pending} data-order-settlement-dialog>
+      <form id={formId} action={submit} className="am-ops-dlg" aria-busy={busy} data-order-settlement-dialog>
         <ul className="am-ops-dlg-tags" aria-label="선택한 테이블">
           {intent.tableLabels.map((label, index) => <li key={intent.tableIds[index]}>{label}</li>)}
         </ul>
@@ -76,7 +115,13 @@ export default function OrderSettlementDialog({ intent, menuSiteId, mutateAction
         {intent.action !== "release" && <dl className="am-kv"><div className="am-kv-total">
           <dt>합계 · 주문 {intent.orderIds.length}건</dt><dd>{formatAmount(intent.total)}</dd>
         </div></dl>}
-        {paying && <PaymentMethodChoice />}
+        {paying && <PaymentMethodChoice onMethodChange={setMethod} locked={Boolean(card.approval) || card.pending} />}
+        {viaTerminal && !card.error && <AmNotice tone="info">카드는 {terminal.name}으로 결제해요{terminal.testMode ? " (시험 서버)" : ""}. 승인되면 결제 완료로 기록해요.</AmNotice>}
+        {card.error && <AmNotice tone="error" role="alert">{card.error}</AmNotice>}
+        {card.approval && <AmNotice tone={error ? "warning" : "success"} role="status">
+          카드 승인 완료 · {card.approval.cardName ? `${card.approval.cardName} · ` : ""}승인번호 {card.approval.approvalNo}
+          {error && ". 결제 기록만 남지 않았어요. ‘결제했어요’를 다시 눌러 기록해 주세요."}
+        </AmNotice>}
         {error && <AmNotice tone="error" role="alert">{error}</AmNotice>}
       </form>
     </AmDialog>

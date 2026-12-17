@@ -25,7 +25,9 @@
 - **KIS**: 공개 개발 문서(kisdevice.gitbook.io, Android Agent IntentURL 예제 · 신용 거래 규격)대로 `intent://start?{요청}#Intent;scheme=kisagent;action=kr.co.kisvan.andagent.inapp;package=kr.co.kisvan.andagent;end`를 `startActivityForResult`로 열어요. 요청: `inTestMode`, `inFullScreenMode=N`, `inTranCode=D1`, `inResultType=0`, `inCatId`, `inTotAmt`, `inVatAmt`(금액 − 금액÷1.1 반올림), `inSvcAmt=0`, `inInstallment=00`. 응답 이름은 `outReplyCode`, `outReplyMsg1/2`, `outAuthNo`, `outAuthDate`, `outIssuerName`, `outTotAmt` 등이에요. **문서에 응답을 돌려주는 방법(extra 이름)이 없어서**, 앱은 `out*` extra, 또는 한 extra에 담긴 JSON·`key=value&…`를 모두 읽어요(`CardResult.fromIntent`). KIS 전체 개발 가이드와 시험 가맹 정보를 받으면 이 부분부터 맞춰 봐야 해요.
 - **시험용 가짜 결제 앱** `android/fakevan`(`com.artimenu.fakevan`, 배포하지 않음): KIS와 같은 이름으로 승인 · 거절(한도 초과) · 닫기(손님 취소)를 돌려줘요. 디버그 빌드의 카드 결제 연결에서만 고를 수 있어요. `./gradlew :fakevan:assembleDebug`.
 - 2026-12-16 에뮬레이터 시험: `/__qa/ops-counter`에서 키오스크 1(29,700원) 결제 → 가짜 결제 앱에 금액 29,700원·부가세 2,700원·단말기 번호가 넘어감, 거절 → 사유 표시·기록 안 함, 닫기 → '결제를 취소했어요', 승인 → 승인번호 표시 후 기록 요청(시험 화면이라 저장은 안 됨, 다시 눌러도 결제 앱이 안 열리고 `method=manual_card`만 보냄).
-- 아직 없는 것: 할부 고르기, 결합 결제·직접 주문 받기의 '지금 받음 · 카드', 실제 KIS 결제 앱과 시험 가맹 정보로 한 시험.
+- 결합 결제 (2026-12-17): '결합 결제하기' 창도 카드를 고르면 '카드 단말기로 결제'로 바뀌어 결합 합계로 결제 앱을 열고, 승인된 뒤에만 결합 결제를 기록해요. 승인번호는 결합된 주문 모두에 저장돼요. 기록이 실패하면 같은 요청 번호와 승인으로 '결제했어요'를 다시 눌러 기록만 해요(결제 앱을 다시 열지 않아요).
+- 직접 주문 받기 '지금 받음 · 카드' (2026-12-17): 버튼이 '{테이블}에 주문 넣고 카드 결제'로 바뀌어요. 주문을 먼저 넣고(미결제), 결제 앱으로 합계를 결제한 뒤, 승인되면 그 주문에 카드 결제와 승인번호를 기록해요. 그래서 메뉴가 바뀌어 주문이 거절되면 카드는 결제되지 않아요. 결제 앱에서 거절·취소되면 주문은 미결제로 남고 '카드 단말기로 다시 결제'를 누를 수 있어요. 승인 뒤 기록이 실패하면 '결제 기록 다시 하기'로 기록만 해요. 그 상태에서 창을 닫으면 '카드는 승인됐어요(승인번호 …). 다시 결제하지 말고 결제 기록만 남겨 주세요'라고 알려 줘요. 시험 화면 `/__qa/ops-counter?pay=1`(결합 주문이 모두 서빙 완료, 직접 주문이 들어간 것처럼 답함)에서 에뮬레이터와 가짜 결제 앱으로 확인했어요.
+- 아직 없는 것: 할부 고르기, 실제 KIS 결제 앱과 시험 가맹 정보로 한 시험.
 
 ## 카드 취소 (환불 후 취소, 0.3.0 · 2026-12-17)
 
