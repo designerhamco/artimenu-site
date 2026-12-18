@@ -23,7 +23,7 @@ export async function saveMenuFloorPlan(menuSiteId: string, revision: unknown, i
   if (!Number.isSafeInteger(revision) || (revision as number) < 0 || (revision as number) >= 2147483647) throw new FloorPlanError("배치도 버전을 확인해 주세요.");
   let document = normalizeFloorDocument(input);
   const { context, supabase } = await requireMenuTableWriteAccess(siteId, { layoutChange: true });
-  const points = await supabase.from("menu_tables").select("id").eq("menu_site_id", siteId).in("status", ["active", "disabled"]);
+  const points = await supabase.from("menu_tables").select("id").eq("menu_site_id", siteId).neq("point_kind", "counter").in("status", ["active", "disabled"]);
   if (points.error) throw new FloorPlanError("등록된 테이블 정보를 확인하지 못했습니다.");
   if (retainRegisteredFloorPoints(document, points.data ?? []).placements.length !== document.placements.length || (document.memberships && retainRegisteredFloorPoints(document,points.data ?? []).memberships?.length !== document.memberships.length)) throw new FloorPlanError("삭제·보관되었거나 다른 메뉴판의 테이블이 포함되어 있습니다. 목록을 새로고침해 주세요.");
   const previous = await supabase.from("menu_floor_plans").select("document, revision").eq("menu_site_id",siteId).maybeSingle();

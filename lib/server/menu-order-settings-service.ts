@@ -138,7 +138,7 @@ async function writeMenuOrderSettings(
       throw new Error("테이블 기능 연결 후 테이블을 등록·활성화해 주세요.");
     if (!runtime[section]) throw new Error("현재 이 기능을 사용할 수 없어요. 잠시 후 다시 시도해 주세요.");
     const { data: table, error: tableError } = await createAdminClient().from("menu_tables")
-      .select("id").eq("menu_site_id", menuId).eq("status", "active").limit(1).maybeSingle();
+      .select("id").eq("menu_site_id", menuId).eq("status", "active").neq("point_kind", "counter").limit(1).maybeSingle();
     if (tableError) throw new Error("테이블 상태를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.");
     if (!table) throw new Error("활성 테이블 또는 키오스크를 먼저 준비해 주세요. 테이블·키오스크 관리에서 등록·활성화할 수 있어요.");
     const receiving = await loadReceivingReadiness([menuId]);

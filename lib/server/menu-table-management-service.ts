@@ -153,6 +153,7 @@ export async function listMenuTables(menuSiteId: string, { includeArchived = fal
       .from("menu_tables")
       .select("*")
       .eq("menu_site_id", normalizedMenuSiteId)
+      .neq("point_kind", "counter")
       .in("status", includeArchived ? ["active", "disabled", "archived"] : ["active", "disabled"])
       .order("display_order", { ascending: true })
       .order("created_at", { ascending: true });
@@ -199,7 +200,7 @@ export async function restoreMenuTable({ menuSiteId, tableId, label, roomId }: {
   } catch {
     throw new MenuTableManagementError("ROOM_REQUIRED", "복원할 배치도 정보를 확인하지 못했습니다.", 409);
   }
-  const points = await supabase.from("menu_tables").select("id").eq("menu_site_id", normalizedMenuSiteId).in("status", ["active", "disabled"]);
+  const points = await supabase.from("menu_tables").select("id").eq("menu_site_id", normalizedMenuSiteId).neq("point_kind", "counter").in("status", ["active", "disabled"]);
   if (points.error) throw new MenuTableManagementError("ROOM_REQUIRED", "복원할 룸의 빈 칸을 확인하지 못했습니다.", 409);
   const occupied = gridFloorDocument(layout, points.data ?? []);
   if (!canPlaceFloorPoint(occupied, normalizedRoomId) || occupied.placements.length >= 200) {

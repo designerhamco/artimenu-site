@@ -1082,6 +1082,7 @@ export type Database = {
           ready_at: string | null
           request_text: string | null
           served_at: string | null
+          service_mode: string
           status: string
           status_updated_by: string | null
           subtotal_amount: number
@@ -1113,6 +1114,7 @@ export type Database = {
           ready_at?: string | null
           request_text?: string | null
           served_at?: string | null
+          service_mode?: string
           status?: string
           status_updated_by?: string | null
           subtotal_amount: number
@@ -1144,6 +1146,7 @@ export type Database = {
           ready_at?: string | null
           request_text?: string | null
           served_at?: string | null
+          service_mode?: string
           status?: string
           status_updated_by?: string | null
           subtotal_amount?: number
@@ -4465,6 +4468,24 @@ export type Database = {
           p_source_table_id: string
         }
         Returns: number
+      }
+      ensure_counter_point: {
+        Args: { p_menu_site_id: string }
+        Returns: string
+      }
+      submit_manual_staff_order_v3: {
+        Args: {
+          p_actor_user_id: string
+          p_client_request_id: string
+          p_expected_total: number
+          p_lines: Json
+          p_menu_site_id: string
+          p_notification_phone: string | null
+          p_request_text: string
+          p_service_mode: string
+          p_table_id: string
+        }
+        Returns: Database["public"]["Functions"]["submit_postpay_order_v2"]["Returns"]
       }
       submit_manual_staff_order_v2: {
         Args: {

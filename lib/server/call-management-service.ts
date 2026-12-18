@@ -136,7 +136,7 @@ export async function listCallDashboard(menuSiteIdValue: unknown): Promise<CallD
       .eq("menu_site_id", menuSiteId)
       .order("created_at", { ascending: false })
       .limit(100),
-    supabase.from("menu_tables").select("*").eq("menu_site_id", menuSiteId),
+    supabase.from("menu_tables").select("*").eq("menu_site_id", menuSiteId).neq("point_kind", "counter"),
     listStaffCallItems({ menuSiteId, includeInactive: true }),
     supabase
       .from("menu_site_invitations")

@@ -1,4 +1,5 @@
 import "server-only";
+import { orderPlaceLabel, readOrderServiceMode } from "@/lib/order-service-mode";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -482,20 +483,18 @@ async function loadOrderLabels(menuSiteId: string, orderIds: string[]) {
   const ids = [...new Set(orderIds)].slice(0, 300);
   if (ids.length === 0) return labels;
   const admin = createAdminClient();
-  const orders = await admin.from("menu_customer_orders").select("id, menu_table_id, service_table_id, notification_phone")
+  const orders = await admin.from("menu_customer_orders").select("id, menu_table_id, service_table_id, service_mode, notification_phone")
     .eq("menu_site_id", menuSiteId).in("id", ids);
   if (orders.error) {
     console.warn("[pickup-queue] order labels unavailable", { code: orders.error.code });
     return labels;
   }
   const tableIds = [...new Set((orders.data ?? []).flatMap((row) => { const id = row.service_table_id ?? row.menu_table_id; return id ? [id] : []; }))];
-  const tables = new Map<string, string>();
+  const tables = new Map<string, { label: string; point_kind: string }>();
   if (tableIds.length) {
     const result = await admin.from("menu_tables").select("id, label, point_kind").eq("menu_site_id", menuSiteId).in("id", tableIds);
     if (result.error) console.warn("[pickup-queue] table labels unavailable", { code: result.error.code });
-    for (const point of result.data ?? []) {
-      tables.set(point.id, point.point_kind === "kiosk" && !point.label.startsWith("키오스크") ? `키오스크 · ${point.label}` : point.label);
-    }
+    for (const point of result.data ?? []) tables.set(point.id, point);
   }
   // Which of these orders had a message go out (read only; a failed read just shows 대기판에 띄움).
   const sentOrders = new Set<string>();
@@ -506,7 +505,7 @@ async function loadOrderLabels(menuSiteId: string, orderIds: string[]) {
   for (const row of orders.data ?? []) {
     const tableId = row.service_table_id ?? row.menu_table_id;
     const digits = typeof row.notification_phone === "string" ? row.notification_phone.replace(/\D/g, "") : "";
-    labels.set(row.id, { tableLabel: tableId ? tables.get(tableId) ?? null : null, phoneTail: digits.length >= 8 ? digits.slice(-4) : null, alimtalkSent: sentOrders.has(row.id) });
+    labels.set(row.id, { tableLabel: readOrderServiceMode(row.service_mode) !== "table" || (tableId && tables.has(tableId)) ? orderPlaceLabel(tableId ? tables.get(tableId) : undefined, readOrderServiceMode(row.service_mode)) : null, phoneTail: digits.length >= 8 ? digits.slice(-4) : null, alimtalkSent: sentOrders.has(row.id) });
   }
   return labels;
 }
@@ -536,10 +535,13 @@ export async function enqueueFinishedPickupOrders({ menuSiteId, orderIds, actorU
   if (orderIds.length === 0 || !isPickupQueueRuntimeEnabledForSite(menuSiteId)) return;
   const admin = createAdminClient();
   const site = await admin.from("menu_sites").select("template_key, settings").eq("id", menuSiteId).maybeSingle();
-  if (site.error || !site.data || !isStoreOperationsTemplate(site.data.template_key)
-    || readMenuOrderSettings(site.data.settings).fulfillment !== "pickup") return;
-  const orders = await admin.from("menu_customer_orders").select("id, order_number")
+  if (site.error || !site.data || !isStoreOperationsTemplate(site.data.template_key)) return;
+  // 테이블 없는 주문 (2026-12-18): 매장 · 자리 미정 / 포장 orders are always called by number, whatever 음식 전달 방식 says.
+  const pickupStore = readMenuOrderSettings(site.data.settings).fulfillment === "pickup";
+  let query = admin.from("menu_customer_orders").select("id, order_number")
     .eq("menu_site_id", menuSiteId).in("id", orderIds).eq("status", "ready");
+  if (!pickupStore) query = query.neq("service_mode", "table");
+  const orders = await query;
   if (orders.error) {
     console.warn("[pickup-queue] finished orders unavailable", { code: orders.error.code });
     return;

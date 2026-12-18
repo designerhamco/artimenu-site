@@ -27,7 +27,7 @@ function settingsFixture({ activeTable = true, runtime = true, tableError = fals
     const query = {
       select() { return this; },
       eq(key: string, value: unknown) { if (name === "menu_tables") tableReads.push([key, value]); return this; },
-      gt() { return this; }, limit(value: number) { assert.equal(value, 1); return this; },
+      gt() { return this; }, neq() { return this; }, limit(value: number) { assert.equal(value, 1); return this; },
       async single() { return { data: { id: menuId, status: published ? "published" : "draft", settings: { appearance: { theme: "preserve" }, table_order: { orderEnabled: currentOrder, callEnabled: currentCall, ...currentPreferences } }, updated_at: "v1", template_key: "cafe_design_a" }, error: null }; },
       async order() { return { data: [], error: null }; },
       async maybeSingle() { return { data: activeTable ? { id: "active-table" } : null, error: tableError ? { code: "failed" } : null }; },
@@ -129,7 +129,7 @@ function contextFixture({ ready = true, error = false, runtime = true } = {}) {
     },
     "@/lib/supabase/admin": { createAdminClient: () => ({ from() {
       let ids: string[] = [];
-      return { select(value: string) { assert.equal(value, "menu_site_id"); return this; }, in(key: string, values: string[]) { assert.equal(key, "menu_site_id"); ids = values; queried.push(...values); return this; }, eq(key: string, value: string) { assert.deepEqual([key, value], ["status", "active"]); return this; }, then(resolve: (value: unknown) => unknown) { return Promise.resolve(resolve({ data: ready ? ids.map(menu_site_id => ({ menu_site_id })) : [], error: error ? { code: "error" } : null })); } };
+      return { select(value: string) { assert.equal(value, "menu_site_id"); return this; }, in(key: string, values: string[]) { assert.equal(key, "menu_site_id"); ids = values; queried.push(...values); return this; }, eq(key: string, value: string) { assert.deepEqual([key, value], ["status", "active"]); return this; }, neq(key: string, value: string) { assert.deepEqual([key, value], ["point_kind", "counter"]); return this; }, then(resolve: (value: unknown) => unknown) { return Promise.resolve(resolve({ data: ready ? ids.map(menu_site_id => ({ menu_site_id })) : [], error: error ? { code: "error" } : null })); } };
     } }) },
     "@/lib/order-dashboard-runtime": { isOrderDashboardRuntimeEnabledForSite: () => runtime },
     "@/lib/call-runtime": { isCallRuntimeEnabledForSite: () => runtime },

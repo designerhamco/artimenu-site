@@ -1,4 +1,5 @@
 import "server-only";
+import { readOrderServiceMode, SERVICE_MODE_LABEL } from "@/lib/order-service-mode";
 
 import { normalizeOrderManagementId } from "@/lib/order-management";
 import { floorMemberships, normalizeFloorDocument } from "@/lib/menu-floor-plan";
@@ -152,7 +153,7 @@ async function startReadyAlimtalk(supabase: Db, menuSiteId: string, orderId: str
   const provider = createOrderAlimtalkProvider(config);
 
   const { data: order, error: readError } = await supabase.from("menu_customer_orders")
-    .select("status, notification_phone, order_number, menu_table_id, service_table_id").eq("menu_site_id", menuSiteId).eq("id", orderId).maybeSingle();
+    .select("status, notification_phone, order_number, menu_table_id, service_table_id, service_mode").eq("menu_site_id", menuSiteId).eq("id", orderId).maybeSingle();
   const phone = getOrderAlimtalkPhone(order?.notification_phone);
   if (readError || order?.status !== "ready" || !phone) {
     throw new OrderAlimtalkError("연락처가 있는 조리완료 주문만 발송할 수 있어요.");
@@ -196,7 +197,10 @@ async function startReadyAlimtalk(supabase: Db, menuSiteId: string, orderId: str
     message = await provider.prepare({
       phone, orderNumber: order.order_number,
       storeName: store.data.restaurant_name || store.data.business_name || store.data.name,
-      roomName, tableName: point.data.label,
+      // 포장 / 매장 · 자리 미정 (2026-12-18): no room, the mode stands where the table name goes.
+      ...(readOrderServiceMode(order.service_mode) !== "table"
+        ? { roomName: "카운터", tableName: SERVICE_MODE_LABEL[readOrderServiceMode(order.service_mode) as "here" | "takeout"] }
+        : { roomName, tableName: point.data.label }),
     });
   } catch {
     return resolve(attempt, "failed", "prepare");

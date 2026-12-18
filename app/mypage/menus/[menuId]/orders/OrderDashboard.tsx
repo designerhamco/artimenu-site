@@ -67,8 +67,9 @@ export default function OrderDashboard({
   floorPlan, view, onHistoryFilterApply, autoRefresh = true,
   recordSources, arrivalGroups, historyPath, receptionControl, manualOrderActions, moveAction, settlementAction, settlementGroups = [], mutationAction = mutateOrderAction,
   acceptReminderMinutes = 0, autoAccept = true,
-  askNotifications = false, initialStage, initialView,
+  askNotifications = false, initialStage, initialView, storeType,
 }: {
+  storeType?: import("@/lib/store-type").MenuStoreType;
   /** 매장 유형 카운터 매장 (2026-12-18): open the counter as the list. */
   initialView?: "list";
   /** Counter stage to open with (매출 → 미결제). */
@@ -297,7 +298,7 @@ export default function OrderDashboard({
           <AmNotice tone="error" role="alert">{state.message}</AmNotice>
         ) : null}
         {tableWorkspace ? (!view?.error && (
-          <OrderTableWorkspace initialStage={initialStage} initialView={initialView} menuSiteId={menuSiteId} floorPlan={floorPlan} records={records} orders={orders}
+          <OrderTableWorkspace initialStage={initialStage} initialView={initialView} storeType={storeType} menuSiteId={menuSiteId} floorPlan={floorPlan} records={records} orders={orders}
             permissions={permissions} autoAccept={autoAccept} receptionControl={receptionControl} mutateAction={mutationAction}
             alimtalkAction={alimtalkAction}
             transitionAction={action} pending={pending} onPrint={setPrintOrders} manualOrderActions={manualOrderActions} moveAction={moveAction} settlementAction={settlementAction} settlementGroups={settlementGroups} />

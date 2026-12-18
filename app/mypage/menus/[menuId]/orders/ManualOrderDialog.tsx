@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
+import { SERVICE_MODE_LABEL, type OrderServiceMode } from "@/lib/order-service-mode";
 import { Minus, Plus, Search, Trash2 } from "@/app/components/ui/site-icon";
 import AmDialog from "@/components/renewal/AmDialog";
 import { amButtonClass } from "@/components/renewal";
@@ -141,8 +142,20 @@ function OptionSheet({ item, remaining, close, add }: { item: PostpayOrderCatalo
  * (나중에 결제 / 지금 받음) and "{table}에 주문 넣기". Staff orders skip 접수 and go to the kitchen's 조리 전. Menu,
  * option and price checks and the 20-line / 50-unit limits are unchanged (server RPC).
  */
-export default function ManualOrderDialog({ actions, points, initialPointId, canPayNow = false, cardPayment, close, onSuccess, onCloseAutoFocus }: {
+const MODE_OPTIONS: Array<[OrderServiceMode, string]> = [["table", "테이블"], ["here", "매장 · 자리 미정"], ["takeout", "포장"]];
+const modeKey = (menuSiteId: string) => `artimenu:pos-mode:${menuSiteId}`;
+function readSavedMode(menuSiteId?: string): OrderServiceMode | undefined {
+  if (!menuSiteId) return;
+  try { const value = window.localStorage.getItem(modeKey(menuSiteId)); return value === "table" || value === "here" || value === "takeout" ? value : undefined; } catch { return; }
+}
+
+export default function ManualOrderDialog({ actions, points, initialPointId, canPayNow = false, cardPayment, close, onSuccess, onCloseAutoFocus, counter }: {
   actions: ManualOrderActions;
+  /**
+   * 테이블 없는 주문 (2026-12-18, canvas TakeoutE): 어디서 먹나요 [테이블 | 매장 · 자리 미정 | 포장] beside the title. Opened
+   * from a table it starts on 테이블; otherwise on the mode last used on this device, else the store type's default.
+   */
+  counter?: { menuSiteId: string; defaultMode: OrderServiceMode };
   points: Point[];
   initialPointId?: string;
   canPayNow?: boolean;
@@ -156,6 +169,7 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
   const [category, setCategory] = useState("");
   const [query, setQuery] = useState("");
   const [pointId, setPointId] = useState(initialPointId ?? "");
+  const [mode, setModeState] = useState<OrderServiceMode>(() => counter && !initialPointId ? readSavedMode(counter.menuSiteId) ?? counter.defaultMode : "table");
   const [activeItem, setActiveItem] = useState<PostpayOrderCatalogItem>();
   const [lines, setLines] = useState<CartLine[]>([]);
   const [phone, setPhone] = useState("");
@@ -167,6 +181,11 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
   const [catalogStale, setCatalogStale] = useState(false);
   const [pending, startTransition] = useTransition();
   const requestId = useRef("");
+  const setMode = (next: OrderServiceMode) => {
+    setModeState(next); setError(""); requestId.current = "";
+    if (counter) try { window.localStorage.setItem(modeKey(counter.menuSiteId), next); } catch { /* this dialog only */ }
+  };
+  const noTable = mode !== "table";
   const id = useId();
   // 지금 받음 · 카드 with a payment app connected (2026-12-17): the order goes in first (unpaid), then the payment app
   // charges the total, then the approval is recorded on that order. A declined card leaves the order unpaid and never
@@ -261,14 +280,14 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
   }
   function submit() {
     if (card) { if (!card.charging && !pending) { if (card.approval) record(card); else charge(card); } return; }
-    if (!point) { setError("주문을 넣을 테이블을 골라 주세요."); return; }
+    if (!noTable && !point) { setError("주문을 넣을 테이블을 골라 주세요."); return; }
     try { normalizeOrderPhone(phone.trim()); } catch { setPhoneError("휴대폰 번호를 확인해 주세요."); return; }
     setError("");
     requestId.current ||= crypto.randomUUID();
-    const clientRequestId = requestId.current, label = point.label, amount = total, viaCard = viaTerminal, months = installment;
+    const clientRequestId = requestId.current, label = noTable ? SERVICE_MODE_LABEL[mode] : point!.label, amount = total, viaCard = viaTerminal, months = installment;
     startTransition(async () => {
       try {
-        const result = await actions.submit({ tableId: point.id, clientRequestId, lines: lines.map(line => line.input), notificationPhone: phone, requestText: orderRequest.trim() || undefined, expectedTotal: total, payNow: pay === "later" || viaCard ? null : pay });
+        const result = await actions.submit({ tableId: noTable ? "" : point!.id, serviceMode: mode, clientRequestId, lines: lines.map(line => line.input), notificationPhone: phone, requestText: orderRequest.trim() || undefined, expectedTotal: total, payNow: pay === "later" || viaCard ? null : pay });
         if ("error" in result) { setError(result.error); setCatalogStale(Boolean(result.refreshCatalog)); }
         else if (viaCard) charge({ orderId: result.orderId, label, amount, installment: months, charging: true })
         else onSuccess({ orderId: result.orderId, label, paid: Boolean(result.paid), paymentError: result.paymentError });
@@ -287,10 +306,14 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
 
   return <AmDialog open onOpenChange={open => { if (open || pending || card?.charging) return; if (card) finishCard(card); else close(); }} title="직접 주문 받기" size="pos" surface="ops" busy={pending || card?.charging} onCloseAutoFocus={onCloseAutoFocus}
     subtitle={<>
-      <select className="am-pps-tsel" aria-label="주문을 넣을 테이블" value={pointId} disabled={busy} onChange={event => { setPointId(event.target.value); setError(""); }}>
-        {!pointId ? <option value="">테이블 고르기</option> : null}
-        {points.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.label}</option>)}
-      </select>
+      {counter ? <span className="am-pps-mode" role="radiogroup" aria-label="어디서 먹나요">
+        {MODE_OPTIONS.map(([value, text]) => <button key={value} type="button" role="radio" aria-checked={mode === value} disabled={busy} onClick={() => setMode(value)}>{text}</button>)}
+      </span> : null}
+      {noTable ? <span className="am-pps-callnum">주문 번호로 불러요</span>
+        : <select className="am-pps-tsel" aria-label="주문을 넣을 테이블" value={pointId} disabled={busy} onChange={event => { setPointId(event.target.value); setError(""); }}>
+          {!pointId ? <option value="">테이블 고르기</option> : null}
+          {points.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.label}</option>)}
+        </select>}
       <span>접수 없이 바로 주방 ‘조리 전’에 들어가요</span>
     </>}>
     <div className="am-pps" data-manual-order aria-busy={pending}>
@@ -375,9 +398,9 @@ export default function ManualOrderDialog({ actions, points, initialPointId, can
         {error ? <p className="am-pps-error" role="alert">{error}</p> : null}
         {catalogStale || (!catalog && error) ? <button type="button" className={amButtonClass({ variant: "outline" })} onClick={refreshCatalog}>{catalogStale ? "담긴 메뉴 비우고 메뉴 다시 불러오기" : "메뉴 다시 불러오기"}</button> : null}
         <div className="am-pps-total"><span>합계</span><strong>{won(total)}</strong></div>
-        <button type="button" className={amButtonClass({ variant: "primary" })} data-pos-submit disabled={card ? pending || card.charging : !lines.length || pending || catalogStale || !point} onClick={submit}>
+        <button type="button" className={amButtonClass({ variant: "primary" })} data-pos-submit disabled={card ? pending || card.charging : !lines.length || pending || catalogStale || (!noTable && !point)} onClick={submit}>
           {card ? (card.charging ? "결제 앱에서 결제 중…" : pending ? "결제 기록하는 중…" : card.approval ? "결제 기록 다시 하기" : "카드 단말기로 다시 결제")
-            : pending ? "주문 넣는 중…" : !point ? "테이블을 골라 주세요" : viaTerminal ? `${point.label}에 주문 넣고 카드 결제` : `${point.label}에 주문 넣기`}
+            : pending ? "주문 넣는 중…" : noTable ? `${mode === "takeout" ? "포장" : "매장"} 주문 넣기${viaTerminal ? "고 카드 결제" : ""}` : !point ? "테이블을 골라 주세요" : viaTerminal ? `${point.label}에 주문 넣고 카드 결제` : `${point.label}에 주문 넣기`}
         </button>
         </div>
       </section>

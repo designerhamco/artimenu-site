@@ -170,7 +170,7 @@ export default function OrderPointDetail({ onRelease, onAddOrderTo, pointLabel, 
               {!group ? <AmImportantStar mark={ordered.find(order => order.important)?.important} /> : null}{group ? "결합 주문" : pointLabel}
               {leadState && !group ? <small>{leadState.label}{leadElapsed ? ` · ${leadElapsed} 지남` : ""}</small> : null}
             </h3>
-            {!group && ordered.length > 0 && <ImportantTableControl key={ordered[0].tableId} menuSiteId={menuSiteId} tableId={ordered[0].tableId}
+            {!group && ordered.length > 0 && !ordered[0].serviceMode && <ImportantTableControl key={ordered[0].tableId} menuSiteId={menuSiteId} tableId={ordered[0].tableId}
           mark={ordered.find(order => order.important)?.important ?? null} canManage={permissions.canManage}
           hasOpenOrders={ordered.some(order => isCurrentOrder({ status: order.status, paymentStatus: order.paymentStatus }))} />}
           </div>
@@ -185,7 +185,7 @@ export default function OrderPointDetail({ onRelease, onAddOrderTo, pointLabel, 
           </div>
         )}
         {!drawer ? <>
-        {!group && ordered.length > 0 && <ImportantTableControl key={ordered[0].tableId} menuSiteId={menuSiteId} tableId={ordered[0].tableId}
+        {!group && ordered.length > 0 && !ordered[0].serviceMode && <ImportantTableControl key={ordered[0].tableId} menuSiteId={menuSiteId} tableId={ordered[0].tableId}
           mark={ordered.find(order => order.important)?.important ?? null} canManage={permissions.canManage}
           hasOpenOrders={ordered.some(order => isCurrentOrder({ status: order.status, paymentStatus: order.paymentStatus }))} />}
         </> : null}
