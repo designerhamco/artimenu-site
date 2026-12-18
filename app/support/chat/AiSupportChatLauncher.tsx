@@ -2,6 +2,7 @@
 
 import { LoadingState } from "@/app/components/ui/loading-state";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowLeft } from "@/app/components/ui/site-arrow";
 import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
@@ -12,7 +13,32 @@ import AiSupportChat from "./AiSupportChat";
 import SupportHome from "./SupportHome";
 import styles from "./support-home.module.css";
 
+/** Phones only: the home hero's two buttons sit where the launcher floats (2026-12-18, user request). */
+const HERO_PHONE_MEDIA = "(max-width: 767px)";
+
+/** True while at least half of the home hero is on a phone screen. */
+function useOverHomeHero(active: boolean) {
+  const [overHero, setOverHero] = useState(false);
+  useEffect(() => {
+    if (!active) return;
+    const phone = window.matchMedia(HERO_PHONE_MEDIA);
+    let observer: IntersectionObserver | null = null, ratio = 0;
+    const update = () => setOverHero(phone.matches && ratio >= .5);
+    // The hero mounts with the page, after this shared header: look for it on the next frame.
+    const frame = requestAnimationFrame(() => {
+      const hero = document.querySelector("[data-hero-motion]");
+      if (!hero || typeof IntersectionObserver === "undefined") return;
+      observer = new IntersectionObserver(entries => { ratio = entries[entries.length - 1].intersectionRatio; update(); }, { threshold: [0, .5, 1] });
+      observer.observe(hero);
+    });
+    phone.addEventListener("change", update);
+    return () => { cancelAnimationFrame(frame); observer?.disconnect(); phone.removeEventListener("change", update); };
+  }, [active]);
+  return active && overHero;
+}
+
 export default function AiSupportChatLauncher() {
+  const hiddenOverHero = useOverHomeHero(usePathname() === "/");
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<"home" | "chat">("home");
   const [chatVisited, setChatVisited] = useState(false);
@@ -43,7 +69,7 @@ export default function AiSupportChatLauncher() {
   useEffect(() => { if (open) titleRef.current?.focus(); }, [open, view]);
 
   return <Dialog open={open} onOpenChange={setOpen}>
-    <div className="site-support-launcher fixed z-40">
+    <div className="site-support-launcher fixed z-40" data-over-hero={hiddenOverHero} inert={hiddenOverHero} aria-hidden={hiddenOverHero || undefined}>
       <DialogTrigger asChild>
         <button type="button" className="site-button site-button-ai site-support-launcher-control" data-ai-support-launcher aria-label="고객지원 열기" title="AI 상담·고객지원"
           onClick={event => { returnFocusRef.current = event.currentTarget; setView("home"); setChatVisited(false); }}>
