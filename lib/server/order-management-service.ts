@@ -36,6 +36,7 @@ import { loadMenuSiteStaff, type MenuSiteStaffPerson } from "@/lib/server/menu-s
 import { createAdminClient } from "@/lib/supabase/admin";
 import { parseOrderCardApproval, type OrderCardApproval } from "@/lib/order-card-approval";
 import type { Database } from "@/lib/supabase/types";
+import { orderPlaceLabel, readOrderServiceMode, type OrderServiceMode } from "@/lib/order-service-mode";
 
 type OrderRow = Pick<
   Database["public"]["Tables"]["menu_customer_orders"]["Row"],
@@ -43,6 +44,7 @@ type OrderRow = Pick<
   | "order_number"
   | "menu_table_id"
   | "service_table_id"
+  | "service_mode"
   | "settlement_group_id"
   | "status"
   | "payment_status"
@@ -120,6 +122,8 @@ export type OrderDashboardOrder = {
   settlementGroupId?: string;
   orderNumber: number;
   tableLabel: string;
+  /** 테이블 없는 주문 (2026-12-18): here = 매장 · 자리 미정, takeout = 포장 (they sit on the hidden counter point). */
+  serviceMode?: OrderServiceMode;
   /** 중요 테이블 (renewal C): ★ + memo of the point the order is shown on; current views only. */
   important?: ImportantTableMark | null;
   status: string;
@@ -320,14 +324,14 @@ export async function listOrderDashboard(
   let request: ReturnType<typeof normalizeOrderHistory> | undefined, queryError: string | undefined;
   if (history) try {request = normalizeOrderHistory(search);} catch (error) {if (!(error instanceof OrderHistoryInputError)) throw error;queryError=error.message;}
   const view: OrderDashboardView = {kind:history?"history":"current", filters:request?.filters??defaultOrderHistoryFilters(), error:queryError, totalCount:0, olderCursor:null, newerCursor:null, tables:[]};
-  const columns = "id, order_number, menu_table_id, service_table_id, settlement_group_id, status, payment_status, payment_method, request_text, total_amount, currency, status_updated_by, payment_completed_by, accepted_at, cooking_at, ready_at, served_at, cancelled_at, cancellation_reason, payment_completed_at, created_at, updated_at, staff_created_by";
+  const columns = "id, order_number, menu_table_id, service_table_id, service_mode, settlement_group_id, status, payment_status, payment_method, request_text, total_amount, currency, status_updated_by, payment_completed_by, accepted_at, cooking_at, ready_at, served_at, cancelled_at, cancellation_reason, payment_completed_at, created_at, updated_at, staff_created_by";
   let orders: OrderRow[] = [];
   let historyRooms:{rooms:Array<{id:string;name:string}>;tableRoomIds:Record<string,string>}={rooms:[],tableRoomIds:{}};
   if (history) {
     for(let offset=0;;offset+=500){
       const choices=await supabase.from("menu_tables").select("id,label,point_kind,status").eq("menu_site_id",menuSiteId).order("id",{ascending:true}).range(offset,offset+499);
       if(choices.error)mapReadError(choices.error);
-      const batch=choices.data??[];view.tables.push(...batch.map(point=>({id:point.id,label:point.point_kind==="kiosk"&&!point.label.startsWith("키오스크")?`키오스크 · ${point.label}`:point.label,archived:point.status==="archived"})));
+      const batch=choices.data??[];view.tables.push(...batch.map(point=>({id:point.id,label:point.point_kind==="counter"?"포장 · 매장":point.point_kind==="kiosk"&&!point.label.startsWith("키오스크")?`키오스크 · ${point.label}`:point.label,archived:point.status==="archived"})));
       if(batch.length<500)break;
     }
     view.tables.sort((a,b)=>a.label.localeCompare(b.label,"ko-KR"));
@@ -438,7 +442,7 @@ export async function listOrderDashboard(
   }
   const handlerOf = (userId: string | null) => !userId ? null
     : userId === ownerUserId ? { name: "사장", owner: true } : { name: staffNames.get(userId) ?? "직원", owner: false };
-  const tableLabelById = new Map(tables.map(table=>[table.id,table.point_kind==="kiosk"&&!table.label.startsWith("키오스크")?`키오스크 · ${table.label}`:table.label]));
+  const tableById = new Map(tables.map(table=>[table.id,table]));
   const optionsByItemId = new Map<string, OptionRow[]>();
   for (const option of options) {
     const bucket = optionsByItemId.get(option.order_item_id) ?? [];
@@ -470,7 +474,8 @@ export async function listOrderDashboard(
       orderNumber: order.order_number,
       tableId: displayedTable(order),
       ...(order.settlement_group_id ? { settlementGroupId: order.settlement_group_id } : {}),
-      tableLabel: tableLabelById.get(displayedTable(order)) ?? "알 수 없는 테이블",
+      tableLabel: orderPlaceLabel(tableById.get(displayedTable(order)), readOrderServiceMode(order.service_mode)),
+      ...(readOrderServiceMode(order.service_mode) !== "table" ? { serviceMode: readOrderServiceMode(order.service_mode) } : {}),
       ...(!history ? { important: importantById.get(displayedTable(order)) ?? null } : {}),
       status: order.status,
       nextStatus: order.status === "cooking" ? null : getNextOrderStatus(order.status),

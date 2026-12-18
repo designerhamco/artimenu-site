@@ -12,7 +12,7 @@ export async function removeMenuFloorRoom(menuSiteId: string, revision: number, 
   const {context,supabase}=await requireMenuTableWriteAccess(siteId, { layoutChange: true });
   const stored=await supabase.from("menu_floor_plans").select("document,revision").eq("menu_site_id",siteId).maybeSingle();
   if (stored.error || !stored.data || stored.data.revision!==revision) throw new FloorPlanError("다른 화면에서 룸이 변경되었습니다. 새로고침 후 다시 확인해 주세요.");
-  const points=await supabase.from("menu_tables").select("id").eq("menu_site_id",siteId).in("status",["active","disabled"]);
+  const points=await supabase.from("menu_tables").select("id").eq("menu_site_id",siteId).neq("point_kind","counter").in("status",["active","disabled"]);
   if (points.error) throw new FloorPlanError("룸의 테이블·키오스크를 확인하지 못했습니다.");
   const ids=(points.data ?? []).map(point=>point.id);
   const document=resolveFloorRoomRemoval(retainRegisteredFloorPoints(normalizeFloorDocument(stored.data.document),points.data ?? []),normalized,ids);

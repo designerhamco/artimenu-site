@@ -48,6 +48,7 @@ export async function loadOperationsFloorPlan(
         .from("menu_tables")
         .select("id, label, point_kind, status")
         .eq("menu_site_id", menuSiteId)
+        .neq("point_kind", "counter")
         .in("status", ["active", "disabled"]),
     ]);
     if (floor.error || points.error) return unavailable;

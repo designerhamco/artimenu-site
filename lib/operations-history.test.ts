@@ -105,6 +105,9 @@ function fixture({
         in() {
           return query;
         },
+        neq() {
+          return query;
+        },
         async maybeSingle() {
           return result();
         },

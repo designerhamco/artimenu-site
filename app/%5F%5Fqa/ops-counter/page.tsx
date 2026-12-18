@@ -95,6 +95,10 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
     order(now, 1063, "t10", 38, pay ? "served" : "cooking", [["트러플 파스타", 2, 18000, "면 적게"]], { settlementGroupId: "g1" }),
     order(now, 1071, "t10", 12, "served", [["리코타 샐러드", 1, 14000]], { settlementGroupId: "g1" }),
     order(now, 1065, "t11", 30, "served", [["스테이크", 1, 38000, "미디엄"]], { settlementGroupId: "g1" }),
+    // 테이블 없는 주문 (2026-12-18): on the hidden counter point, shown in the 포장 · 매장 tab.
+    order(now, 1072, "counter", 4, "cooking", [["아이스 라떼", 2, 5500], ["소금빵", 2, 3800]], { serviceMode: "takeout", tableLabel: "포장" }),
+    order(now, 1073, "counter", 2, "accepted", [["아메리카노", 1, 4500]], { serviceMode: "here", tableLabel: "매장 · 자리 미정" }),
+    order(now, 1069, "counter", 9, "ready", [["딸기 케이크", 1, 7500]], { serviceMode: "takeout", tableLabel: "포장", paymentStatus: "manual_paid", paymentMethod: "manual_card" }),
   ].map(item => ({ ...item, tableLabel: floorPlan.points.find(point => point.id === item.tableId)?.label ?? item.tableLabel }));
   const items: AmOpsNavItem[] = [
     { key: "home", label: "요약", group: "home", href: "#" },

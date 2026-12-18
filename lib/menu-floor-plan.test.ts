@@ -42,7 +42,7 @@ function fixture({ denied = false, missingSchema = false, stale = false, foreign
     const filters: Record<string, unknown> = {};
     let values: Record<string, unknown> | undefined, inserting = false;
     const q = {
-      select() { return q; }, eq(k: string, v: unknown) { filters[k] = v; return q; }, in() { return q; },
+      select() { return q; }, eq(k: string, v: unknown) { filters[k] = v; return q; }, in() { return q; }, neq() { return q; },
       insert(v: Record<string, unknown>) { values = v; inserting = true; return q; },
       update(v: Record<string, unknown>) { values = v; return q; },
       async maybeSingle() {

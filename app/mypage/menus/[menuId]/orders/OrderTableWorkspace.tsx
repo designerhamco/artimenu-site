@@ -1,6 +1,7 @@
 "use client";
 
 import { floorGridCell, floorRoomGrid } from "@/lib/menu-floor-plan";
+import type { MenuStoreType } from "@/lib/store-type";
 import type { OrderAlimtalkAction } from "@/lib/order-ready-alimtalk";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { useFreshOrders } from "@/lib/order-fresh";
@@ -53,11 +54,15 @@ function useFloorDensity() {
   return [density, set] as const;
 }
 
-export default function OrderTableWorkspace({ initialStage = "all", initialView, autoAccept = true, menuSiteId, floorPlan, records, orders, permissions, receptionControl, mutateAction, transitionAction, pending, onPrint, manualOrderActions, moveAction, settlementGroups, settlementAction, alimtalkAction }: {
+const COUNTER_ROOM = "__counter";
+
+export default function OrderTableWorkspace({ initialStage = "all", initialView, storeType, autoAccept = true, menuSiteId, floorPlan, records, orders, permissions, receptionControl, mutateAction, transitionAction, pending, onPrint, manualOrderActions, moveAction, settlementGroups, settlementAction, alimtalkAction }: {
   /** ?stage=unpaid (매출's "아직 결제 안 됨" link) opens the counter on that stage. */
   initialStage?: Stage;
   /** 카운터 매장 (2026-12-18): open as the list. */
   initialView?: "list";
+  /** 매장 유형 (2026-12-18): 직접 주문 받기 starts a counter store on 매장 · 자리 미정. */
+  storeType?: MenuStoreType;
   menuSiteId: string;
   floorPlan: OperationsFloorPlan;
   records: OperationHistoryRecord[];
@@ -143,6 +148,12 @@ export default function OrderTableWorkspace({ initialStage = "all", initialView,
     if (fresh.has(order.id)) freshByTable.set(order.tableId, [...(freshByTable.get(order.tableId) ?? []), order]);
   }
   const groups = groupOperationHistory(records.filter(record => record.attention));
+  // 포장 · 매장 (2026-12-18, canvas TakeoutE; user: "테이블 배치 화면이랑 같게"): orders without a table sit on the hidden
+  // counter point; in the floor view they get their own tab after the rooms, one card per order, newest last.
+  const counterOrders = activeOrders.filter(order => order.serviceMode).sort((a, b) => a.orderNumber - b.orderNumber);
+  const counterPointIds = new Set(orders.filter(order => order.serviceMode).map(order => order.tableId));
+  const showCounterTab = counterOrders.length > 0 || (storeType !== undefined && storeType !== "table");
+  const counterOpen = view === "map" && showCounterTab && (roomId === COUNTER_ROOM || !floor.rooms.length);
   const ordersById = new Map(orders.map(order => [order.id, order]));
   const combineSources = new Map<string, Order[]>();
   const moveSources = new Map<string, OrderMoveSource>();
@@ -162,7 +173,7 @@ export default function OrderTableWorkspace({ initialStage = "all", initialView,
       }
     }
   }
-  const unplaced = [...groups].filter(([id]) => !placed.has(id));
+  const unplaced = [...groups].filter(([id]) => !placed.has(id) && !counterPointIds.has(id));
   const availableIds = roomPoints.filter(({ point }) => point.status === "active").map(({ point }) => point.id);
   const selectedHere = availableIds.filter(id => selection?.kind === "single" ? selection.id === id : selection?.ids.has(id));
   const selectedPointIds = new Set(selectedHere.flatMap(id => settlementByTable.get(id)?.tableIds ?? [id]));
@@ -329,7 +340,8 @@ export default function OrderTableWorkspace({ initialStage = "all", initialView,
   }
 
   // Every cell of a gridded room in reading order: a placed point keeps its saved cell, the rest are empty slots.
-  const roomGrid = room ? floorRoomGrid(room) : undefined;
+  const roomGrid = room && !counterOpen ? floorRoomGrid(room) : undefined;
+  const counterColumns = Math.max(3, Math.min(6, (floor.rooms[0] ? floorRoomGrid(floor.rooms[0])?.columns : undefined) ?? 4));
   // 직접 주문 받기 lists tables as the board shows them (2026-12-15, user: "어떻게 정렬해야하지?"): room order, then
   // top to bottom and left to right on the floor plan; tables not placed come after, by name (테이블2 before 테이블10).
   function manualPointOrder() {
@@ -422,7 +434,7 @@ export default function OrderTableWorkspace({ initialStage = "all", initialView,
         <AmViewSwitch label="주문 보기 방식" value={view === "list" ? "list" : "map"} onChange={value => { setView(value); setDetail(undefined); setSelection(previous => previous?.kind === "single" ? undefined : previous); }}
           items={[{ value: "map", label: "배치도", icon: <Grid2X2 aria-hidden="true" /> }, { value: "list", label: "리스트", icon: <List aria-hidden="true" /> }]} />
       </span>
-      {manualPoints?.size ? <button type="button" className={amButtonClass({ variant: "primary" })} data-pos-open disabled={pending}
+      {manualPoints ? <button type="button" className={amButtonClass({ variant: "primary" })} data-pos-open disabled={pending}
         onClick={event => openManualOrder(manualTarget, event.currentTarget)}><Plus aria-hidden="true" />직접 주문 받기</button> : null}
     </AmOpsTitlebarTools>
   );
@@ -498,6 +510,28 @@ export default function OrderTableWorkspace({ initialStage = "all", initialView,
             settlementNumbers={settlementNumbers} settlementIntent={settlementIntent} openSettlement={openSettlement}
             openDetail={(order, button) => openDetail({ id: order.tableId, label: order.tableLabel }, button, order.id)}
             openOperation={(kind, order, button) => openOperation(kind, order, { id: order.tableId, label: order.tableLabel }, button)} />
+        ) : counterOpen ? (
+          <div className="am-ops-floor" data-order-density={density}>
+            {counterOrders.length ? <div className="am-ops-ogrid" role="group" aria-label="포장 · 매장 주문" data-mobile-cards="true" data-counter=""
+              style={{ "--og-cols": counterColumns, "--og-rows": Math.max(1, Math.ceil(counterOrders.length / counterColumns)) } as CSSProperties}>
+              {counterOrders.map(order => {
+                const label = `#${order.orderNumber} ${order.tableLabel}`;
+                const records = (groups.get(order.tableId) ?? []).filter(record => record.id === order.id);
+                const representative = representativeOperationOrder(records);
+                const open = detail?.orderId === order.id;
+                const dim = stage !== "all" && !orderMatchesStage(order, stage);
+                return <div key={order.id} className="am-ops-ocell" role="group" aria-label={label} data-order-table-card=""
+                  data-order-open={open || undefined} data-order-dim={dim || undefined} data-order-fresh={fresh.has(order.id) || undefined}
+                  data-order-new={order.acceptStage === "waiting" || undefined}>
+                  <button type="button" className="am-ocard-select" aria-label={`${label} 주문 보기`} aria-pressed={open}
+                    onClick={event => { if (open) setDetail(undefined); else openDetail({ id: order.tableId, label }, event.currentTarget, order.id); }} />
+                  {representative ? <OrderGridTile pointLabel={label} order={representative} records={records} now={now} accept={order.acceptStage}
+                    compact={density === "compact"} fresh={fresh.has(order.id) ? order : undefined} freshCount={fresh.has(order.id) ? 1 : 0}
+                    items={order.items.map(item => ({ name: item.name, quantity: item.quantity, options: item.options.map(option => option.valueName).join(" · ") || undefined }))} /> : null}
+                </div>;
+              })}
+            </div> : <p role="status" className="am-ops-floor-empty">지금 처리할 포장 · 매장 주문이 없어요</p>}
+          </div>
         ) : !floorPlan.available || !room ? (
           <p role="status" className="am-ops-floor-empty">{floorPlan.available ? "저장된 룸 배치도가 없어요." : floorPlan.unavailableMessage}</p>
         ) : (
@@ -592,11 +626,13 @@ export default function OrderTableWorkspace({ initialStage = "all", initialView,
           {roomRow ? null : stages}
           {roomRow ? null : freshBar}
           {room && floorPlan.available ? (
-            <AmRoomTabs label="주문 내역 룸" rooms={floor.rooms.map(item => ({ ...item, count: roomCounts.get(item.id) ?? 0, fresh: roomFresh.get(item.id) }))} includeAll={view === "list"} allFresh={allFresh} value={view === "list" ? activeListRoom : room.id}
+            <AmRoomTabs label="주문 내역 룸" rooms={[...floor.rooms.map(item => ({ ...item, count: roomCounts.get(item.id) ?? 0, fresh: roomFresh.get(item.id) })),
+              ...(showCounterTab && view === "map" ? [{ id: COUNTER_ROOM, name: "포장 · 매장", count: counterOrders.length, fresh: counterOrders.filter(order => fresh.has(order.id)).length || undefined }] : [])]}
+              includeAll={view === "list"} allFresh={allFresh} value={view === "list" ? activeListRoom : counterOpen ? COUNTER_ROOM : room.id}
               after={roomRow ? <><span className="am-ops-filter-sep" aria-hidden="true" />{stages}</> : undefined}
               trailing={view === "list" ? <span className="am-ops-listtools-slot" ref={setListToolsSlot} /> : <span className="am-ops-widetools">
                 {/* 크게 보기 hides the page head, so 직접 주문 받기 comes down here while it is on. */}
-                {manualPoints?.size ? <button type="button" className={`${amButtonClass({ variant: "primary" })} am-ops-wide-only`} disabled={pending}
+                {manualPoints ? <button type="button" className={`${amButtonClass({ variant: "primary" })} am-ops-wide-only`} disabled={pending}
                   onClick={event => openManualOrder(manualTarget, event.currentTarget)}><Plus aria-hidden="true" />직접 주문 받기</button> : null}
                 <AmOpsWideToggle />
               </span>} onValueChange={id => {
@@ -606,6 +642,7 @@ export default function OrderTableWorkspace({ initialStage = "all", initialView,
               }
               setRoomId(id);
               setSelection(undefined);
+              if (detail?.orderId && (id === COUNTER_ROOM) !== counterPointIds.has(detail.id)) setDetail(undefined);
             }}>
               {freshBar}
               {work}
@@ -630,6 +667,7 @@ export default function OrderTableWorkspace({ initialStage = "all", initialView,
         }} />}
       {manualOrder && manualOrderActions && (
         <ManualOrderDialog actions={manualOrderActions} points={manualPointOrder()} initialPointId={manualOrder.pointId}
+          counter={{ menuSiteId, defaultMode: storeType === "counter" || !manualPoints?.size ? "here" : "table" }}
           canPayNow={permissions.canMarkManualPayment}
           cardPayment={permissions.canMarkManualPayment ? { menuSiteId, record: mutateAction } : undefined}
           close={() => setManualOrder(undefined)} onCloseAutoFocus={restoreFocus}

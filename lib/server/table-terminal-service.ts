@@ -141,7 +141,7 @@ export async function syncTerminalReception(menuSiteIdValue: string): Promise<{ 
   const db = await requireTerminalManagement(menuSiteId, false);
   const now = Date.now(), since = new Date(now - (30 + TERMINAL_LOST_NOTICE_DAYS) * 86_400_000).toISOString();
   const [points, sessions] = await Promise.all([
-    db.from("menu_tables").select("id,label,status,terminal_order_enabled,terminal_call_enabled").eq("menu_site_id", menuSiteId).neq("status", "archived").limit(1000),
+    db.from("menu_tables").select("id,label,status,terminal_order_enabled,terminal_call_enabled").eq("menu_site_id", menuSiteId).neq("status", "archived").neq("point_kind", "counter").limit(1000),
     db.from("table_visit_sessions").select("menu_table_id,expires_at,revoked_at,created_at").eq("menu_site_id", menuSiteId).eq("access_channel", "terminal")
       .gt("expires_at", since).order("created_at", { ascending: false }).limit(2000),
   ]);

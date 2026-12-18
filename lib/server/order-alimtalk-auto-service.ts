@@ -1,4 +1,5 @@
 import "server-only";
+import { orderPlaceLabel, readOrderServiceMode } from "@/lib/order-service-mode";
 
 import { normalizeOrderManagementId } from "@/lib/order-management";
 import {
@@ -121,18 +122,18 @@ export async function loadTodayAlimtalkLog(menuSiteIdInput: string): Promise<Ali
     const all = [...sent, ...skipped.map(row => ({ ...row, status: "blocked", failure_reason: null }))].sort((a, b) => b.created_at.localeCompare(a.created_at));
     const shown = all.slice(0, 20);
     const orderIds = [...new Set(shown.map(row => row.order_id))];
-    const orders = orderIds.length ? await db.from("menu_customer_orders").select("id, order_number, menu_table_id").eq("menu_site_id", menuSiteId).in("id", orderIds) : null;
-    const orderRows = (orders?.data ?? []) as Array<{ id: string; order_number: number; menu_table_id: string }>;
+    const orders = orderIds.length ? await db.from("menu_customer_orders").select("id, order_number, menu_table_id, service_mode").eq("menu_site_id", menuSiteId).in("id", orderIds) : null;
+    const orderRows = (orders?.data ?? []) as Array<{ id: string; order_number: number; menu_table_id: string; service_mode?: string }>;
     const tableIds = [...new Set(orderRows.map(row => row.menu_table_id))];
     const tables = tableIds.length ? await db.from("menu_tables").select("id, label, point_kind").eq("menu_site_id", menuSiteId).in("id", tableIds) : null;
-    const labels = new Map(((tables?.data ?? []) as Array<{ id: string; label: string; point_kind: string }>)
-      .map(row => [row.id, row.point_kind === "kiosk" && !row.label.startsWith("키오스크") ? `키오스크 · ${row.label}` : row.label]));
+    const points = new Map(((tables?.data ?? []) as Array<{ id: string; label: string; point_kind: string }>).map(row => [row.id, row]));
+    const labels = new Map(orderRows.map(row => [row.menu_table_id + ":" + row.id, orderPlaceLabel(points.get(row.menu_table_id), readOrderServiceMode(row.service_mode))]));
     const byOrder = new Map(orderRows.map(row => [row.id, row]));
     return {
       total: sent.length, failed: sent.filter(row => row.status === "failed").length, blocked: skipped.length,
       rows: shown.map(row => {
         const order = byOrder.get(row.order_id);
-        return { id: row.id, at: row.created_at, table: order ? labels.get(order.menu_table_id) ?? "테이블" : "주문",
+        return { id: row.id, at: row.created_at, table: order ? labels.get(order.menu_table_id + ":" + order.id) ?? "테이블" : "주문",
           orderNumber: order ? Number(order.order_number) : null, status: row.status === "sent" || row.status === "failed" || row.status === "blocked" ? row.status : "pending",
           ...(row.failure_reason ? { reason: row.failure_reason } : {}) };
       }),
