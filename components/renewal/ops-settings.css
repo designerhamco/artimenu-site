@@ -524,3 +524,23 @@ div.am-st-prepay-help ol { margin: 0; padding-left: 18px; }
 .am-st-pm .am-st-ct-step { padding: 12px 0; }
 .am-st-pm .am-st-ct-step:first-child { padding-top: 0; }
 .am-st-ct-guide { margin: -4px 0 0; font-size: 13px; color: #777; }
+
+/* 연결되는 결제사 (2026-12-18) */
+.am-st-ct-prov { display: grid; gap: 10px; margin-bottom: 14px; padding: 14px 16px; border-radius: 4px; background: #f6f6f6; }
+.am-st-ct-prov-head { display: grid; gap: 2px; margin: 0; }
+.am-st-ct-prov-head > b { font-size: 14px; font-weight: 700; color: #000; }
+.am-st-ct-prov-head > span, .am-st-ct-prov-foot { font-size: 13px; line-height: 1.6; color: #777; }
+.am-st-ct-prov-foot { margin: 0; }
+.am .am-st-ct-prov-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+@media (max-width: 767px) { .am .am-st-ct-prov-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.am-st-ct-prov-list > li { display: flex; align-items: center; gap: 8px; min-width: 0; height: 40px; padding: 0 12px; border-radius: 4px; background: #fff; font-size: 14px; font-weight: 600; color: #000; }
+.am-st-ct-prov-list > li > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am-st-ct-prov-list .am-st-ct-dot { flex: none; font-size: 12px; }
+.am-st-ct-prov-list > li[data-state="planned"] { color: #777; }
+.am-st-ct-dot[data-tone="accent"] { color: #000; }
+.am-st-ct-dot[data-tone="accent"]::before { background: #ff4600; }
+@media (max-width: 767px) {
+  .am-st-ct-prov-list > li { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; height: auto; min-height: 52px; padding: 8px 12px; }
+  .am-st-ct-prov-list > li > span:first-child { white-space: normal; }
+  .am-st-ct-prov-list .am-st-ct-dot { margin-left: 0; }
+}

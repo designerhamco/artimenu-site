@@ -87,3 +87,19 @@ export function currentCardTerminalStep(steps: CardTerminalStep[]): CardTerminal
 export function cardTerminalReady(device: CardTerminalDevice): boolean {
   return device.terminal !== null;
 }
+
+export type CardPaymentProviderState = "ready" | "preparing" | "planned";
+
+/**
+ * 연결되는 결제사 (2026-12-18, user: "설정 화면에 지원 결제사 목록 넣어줘"): ArtiMenu connects to a VAN's own program or
+ * payment app, so the list is per VAN, not per reader model. Move a VAN to "ready" only after a real approval and
+ * cancel went through with it.
+ */
+export const CARD_PAYMENT_PROVIDERS: readonly { id: string; name: string; state: CardPaymentProviderState }[] = [
+  { id: "kis", name: "KIS정보통신", state: "preparing" },
+  { id: "ksnet", name: "KSNET", state: "planned" },
+  { id: "nice", name: "NICE정보통신", state: "planned" },
+  { id: "kicc", name: "KICC", state: "planned" },
+  { id: "kovan", name: "KOVAN", state: "planned" },
+  { id: "smartro", name: "스마트로", state: "planned" },
+];

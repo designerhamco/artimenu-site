@@ -11,7 +11,7 @@ import { useWindowsConnector } from "@/components/mypage/useWindowsConnector";
 import { NATIVE_PRINTER_CHANGED_EVENT, nativePlatform, openNativeCardTerminalSettings } from "@/lib/native-app";
 import { setWindowsConnectorEnabled, WINDOWS_CONNECTOR_DOWNLOAD, WINDOWS_CONNECTOR_EVENT } from "@/lib/windows-connector";
 import {
-  CARD_TERMINAL_KIND_EVENT, CARD_TERMINAL_KINDS, cardTerminalSteps, currentCardTerminalStep, defaultCardTerminalKind, saveCardTerminalKind, storedCardTerminalKind,
+  CARD_PAYMENT_PROVIDERS, CARD_TERMINAL_KIND_EVENT, CARD_TERMINAL_KINDS, cardTerminalSteps, currentCardTerminalStep, defaultCardTerminalKind, saveCardTerminalKind, storedCardTerminalKind,
   type CardTerminalDevice, type CardTerminalKind, type CardTerminalStepId,
 } from "@/lib/card-terminal-setup";
 
@@ -107,16 +107,32 @@ export default function CardTerminalSetup() {
           <Step n={2} state="plain" title="단말기에 금액을 직접 입력하고 카드를 꽂아요" />
           <Step n={3} state="plain" title="승인되면 ‘결제했어요’를 눌러 기록해요">영수증의 승인번호를 적어 두면 나중에 환불할 때 편해요.</Step>
         </ol>
-        <AmNotice tone="info">나중에 결제사(VAN)와 계약하면 다른 방식으로 바꿔 금액 입력을 없앨 수 있어요.</AmNotice>
+        <AmNotice tone="info">단말기 회사나 결제사와 상관없이 쓸 수 있어요. 나중에 아티메뉴와 연결되는 결제사로 바꾸면 금액 입력을 없앨 수 있어요.</AmNotice>
       </StCard>
       : <StCard title={`${KINDS[chosen].name} 연결하기`} meta={<StChip tone={device.terminal ? "success" : "accent"}>{steps.length}단계 중 {device.terminal ? `${doneCount}단계 완료` : `${Math.max(1, steps.findIndex(step => step.id === current) + 1)}단계`}</StChip>}>
         <ol className="am-st-ct-steps">
           {steps.map((step, index) => <Step key={step.id} n={index + 1} state={step.done ? "done" : step.id === current ? "now" : "todo"}
             title={stepTitle(chosen, step.id)} action={stepAction(chosen, step.id, device, step.id === current)}>{stepDetail(chosen, step.id, device)}</Step>)}
         </ol>
+        <ProviderList />
         <AmNotice tone="warning">결제사와 계약 전이거나 아티메뉴와 아직 연결되지 않은 결제사라면, ‘따로 쓰는 카드 단말기’처럼 금액을 직접 입력하고 ‘결제했어요’로 기록하면 돼요.</AmNotice>
       </StCard>}
     </div>
+  </div>;
+}
+
+const PROVIDER_STATE = { ready: "연결돼요", preparing: "준비 중", planned: "예정" } as const;
+
+/** Which VANs ArtiMenu talks to; the reader model follows the VAN, so the store only needs to know its VAN. */
+function ProviderList() {
+  return <div className="am-st-ct-prov">
+    <p className="am-st-ct-prov-head"><b>연결되는 결제사</b><span>결제사마다 연결해요. 그 결제사가 인증한 단말기·리더기면 모델과 상관없이 써요.</span></p>
+    <ul className="am-st-ct-prov-list">
+      {CARD_PAYMENT_PROVIDERS.map(provider => <li key={provider.id} data-state={provider.state}>
+        <span>{provider.name}</span><span className="am-st-ct-dot" data-tone={provider.state === "ready" ? "success" : provider.state === "preparing" ? "accent" : "neutral"}>{PROVIDER_STATE[provider.state]}</span>
+      </li>)}
+    </ul>
+    <p className="am-st-ct-prov-foot">목록에 없거나 예정인 결제사를 쓰고 있다면 <Link href="/mypage/inquiries" className="am-st-ct-link">1:1 문의</Link>로 알려 주세요. 많이 쓰는 결제사부터 연결해요.</p>
   </div>;
 }
 
@@ -142,7 +158,7 @@ function stepTitle(kind: CardTerminalKind, step: CardTerminalStepId): string {
 
 function stepDetail(kind: CardTerminalKind, step: CardTerminalStepId, device: CardTerminalDevice): ReactNode {
   switch (step) {
-    case "contract": return "아티메뉴와 연결할 결제사는 KIS정보통신부터 준비하고 있어요. 다른 결제사를 쓰고 있다면 1:1 문의로 알려 주세요.";
+    case "contract": return "이미 단말기를 쓰고 있다면 그 결제사와 계약돼 있어요. 아래 ‘연결되는 결제사’에 있는지 확인해 주세요.";
     case "connector": return device.connector === "connected" ? "이 PC에서 연결 프로그램이 켜져 있어요. 윈도우를 켤 때 같이 켜지고, 영수증 프린터도 이 프로그램으로 연결돼요."
       : device.windowsBrowser ? "이 PC에 한 번만 깔면 윈도우를 켤 때 같이 켜져요. 받을 때 ‘유지’를, 실행할 때 ‘추가 정보 → 실행’을 눌러 주세요. 설치한 뒤 설정 › 이 기기 › 인쇄에서 연결 프로그램을 켜요."
       : "카드 리더기를 꽂을 윈도우 PC에서 이 화면을 열어 설치해요.";

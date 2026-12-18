@@ -41,3 +41,10 @@ test("app steps are done only inside the app", () => {
   assert.deepEqual(app.map(step => [step.id, step.done]), [["contract", false], ["vanApp", false], ["app", true], ["appTerminal", false], ["test", false]]);
   assert.equal(currentCardTerminalStep(app), "appTerminal");
 });
+
+test("payment provider list keeps unique ids and no VAN marked ready before a real test", async () => {
+  const { CARD_PAYMENT_PROVIDERS } = await import("./card-terminal-setup");
+  const ids = CARD_PAYMENT_PROVIDERS.map(provider => provider.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(CARD_PAYMENT_PROVIDERS.some(provider => provider.state === "ready"), false);
+});

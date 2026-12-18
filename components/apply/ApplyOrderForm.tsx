@@ -941,10 +941,14 @@ export default function ApplyOrderForm({
   });
   const [recoverySubscriptionIdInput, setRecoverySubscriptionIdInput] = useState(initialRecoverSubscriptionId);
   const [slugState, setSlugState] = useState<SlugState>({ slug: "", type: "idle", message: MENU_ADDRESS_HELPER_TEXT });
+  // The purchase page has no picker: start from the chosen design's own template, or the server refuses the
+  // design/template pair ("선택한 요금제와 디자인이 일치하지 않습니다") for every template but the first one.
+  const initialFormTemplate = (isMenuService ? eligibleServiceTemplates.find((template) => template.key === selectedMenuDesign?.templateKey) : undefined)
+    ?? firstEligibleTemplate;
   const [form, setForm] = useState<FormState>({
     buyerType: isDisplayBusinessOnly || initialBasicProduct.requires_business_verification ? "business" : "individual",
-    template_category: firstEligibleTemplate?.template_category ?? firstCategory,
-    template_key: firstEligibleTemplate?.key ?? "",
+    template_category: initialFormTemplate?.template_category ?? firstCategory,
+    template_key: initialFormTemplate?.key ?? "",
     menuName: "",
     desiredSlug: "",
     restaurantName: "",

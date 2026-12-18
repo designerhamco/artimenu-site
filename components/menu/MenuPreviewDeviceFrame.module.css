@@ -85,3 +85,23 @@
 .phoneActions :global(.site-preview-control) { justify-content: center; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid var(--ui-text); background: #ffffff; color: var(--ui-text); font-size: var(--site-type-15); }
 .phoneActions :global([data-preview-detached-link] span) { display: inline; }
 .phoneActions :global([data-preview-start]) { background: var(--ui-text); color: #ffffff; font-weight: 600; }
+
+/* 미리보기 상단 막대 A안 (2026-12-18, canvas "미리보기 상단 막대 정리 시안"; user: "A안으로 만들기"): on a catalog or saved-menu
+   preview bar (with the ‹ name) at a 70rem-wide bar and wider, the bar is three zones — name on the left, the view tools as one
+   group whose centre sits on the screen centre (기기 · 회전 │ 묶음형 · 채움형 │ 호출 · 주문), the actions on the right.
+   When the right side is wider than the left, the tools move left within the space between them instead of overlapping.
+   Elsewhere (design editor, phones, narrower bars) the zones are `display: contents`, so the bar is laid out as before. */
+.zone { display: contents; }
+@container (min-width: 70rem) {
+  .toolbar.toolbar[data-toolbar-open="true"]:not([data-phone-bar]) .toolbarContent:has(> [data-preview-identity]) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); gap: 1rem; padding-inline-end: 0;
+  }
+  /* The fold button's space sits inside the right zone, so both side zones measure alike and the middle stays centred. */
+  .toolbarContent:has(> [data-preview-identity]) > .zone[data-preview-toolbar-zone="actions"] { padding-inline-end: 2.5rem; }
+  .toolbarContent:has(> [data-preview-identity]) > [data-preview-identity] { justify-self: start; min-width: 0; max-width: 100%; border-right: 0; }
+  .toolbarContent:has(> [data-preview-identity]) > .zone { display: flex; align-items: center; gap: .75rem; }
+  .toolbarContent:has(> [data-preview-identity]) > .zone[data-preview-toolbar-zone="actions"] { justify-content: flex-end; gap: .5rem; }
+  .toolbarContent:has(> [data-preview-identity]) > .zone :global([data-preview-detached-link]) { margin-inline-start: 0; }
+  .toolbarContent:has(> [data-preview-identity]) :global([data-preview-layout-group]) { order: 1; }
+  .toolbarContent:has(> [data-preview-identity]) :global([data-preview-feature-group]) { order: 2; border-width: 0 0 0 1px; padding-inline-end: 0; }
+}

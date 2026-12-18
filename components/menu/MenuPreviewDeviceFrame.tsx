@@ -411,6 +411,7 @@ export default function MenuPreviewDeviceFrame(
                 닫기
               </Link>
             )}
+            <div className={styles.zone} data-preview-toolbar-zone="tools">
             {showsDisplayControls ? <nav aria-label="디스플레이 페이지 이동" className={`${styles.displayPages} flex min-w-0 flex-1 items-center justify-center`}>
               <button type="button" className="site-preview-control" aria-label="이전 페이지" title="이전 페이지" tabIndex={showToolbar ? undefined : -1} disabled={!displayNavigation.ready || displayNavigation.page <= 1 || isPending} onClick={() => displayNavigation.select(displayNavigation.page - 1)}><ChevronLeft className="h-4 w-4" aria-hidden="true" /><span className="hidden min-[640px]:inline">이전 페이지</span></button>
               <span role="status" aria-live="polite" aria-label={`전체 ${props.displayPages?.length ?? 0}페이지 중 ${displayNavigation.page}페이지`} className="type-caption tabular-nums" data-display-page-count="">{displayNavigation.page} / {props.displayPages?.length ?? 0}</span>
@@ -471,7 +472,7 @@ export default function MenuPreviewDeviceFrame(
                 <button type="button" className="site-icon-control site-preview-control site-preview-control-icon" data-icon-appearance="bare" aria-label="다음 페이지" title="다음 페이지" tabIndex={showToolbar ? undefined : -1} disabled={disabled || index >= count - 1} onClick={() => diningNavigation.select(index + 1)}><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>
               </nav>;
             })() : null}
-            {supportsCallPreview || supportsOrderPreview ? <div className="site-preview-control-group" role="group" aria-label="호출·주문 기능 미리보기">
+            {supportsCallPreview || supportsOrderPreview ? <div className="site-preview-control-group" role="group" aria-label="호출·주문 기능 미리보기" data-preview-feature-group="">
             {supportsCallPreview ? (
               <CallPreviewToggle checked={features.call} disabled={!showToolbar || isPending}
                 onChange={(enabled) => changeFeature("call", enabled)} />
@@ -482,7 +483,7 @@ export default function MenuPreviewDeviceFrame(
             ) : null}
             </div> : null}
             {supportsLayoutPreview && device !== "mobile" ? (
-              <div className="site-preview-control-group" role="group" aria-label="메뉴 배치 방식">
+              <div className="site-preview-control-group" role="group" aria-label="메뉴 배치 방식" data-preview-layout-group="">
                 {([['orderedBalancedFit', '묶음형'], ['orderedFit', '채움형']] as const).map(([mode, label]) => (
                   <Link key={mode} href={buildPreviewUrl({device, orientation, layoutMode: mode})} scroll={false}
                     tabIndex={showToolbar ? undefined : -1}
@@ -491,6 +492,8 @@ export default function MenuPreviewDeviceFrame(
                 ))}
               </div>
             ) : null}
+            </div>
+            <div className={styles.zone} data-preview-toolbar-zone="actions">
             {designEditor?.saveAction && props.menuId && (
               // Basic 디자인 편집 (2026-12-02): save right here — the owner decides while looking at the result.
               <form action={designEditor.saveAction} className="site-preview-control-group" data-design-editor-save="">
@@ -508,6 +511,7 @@ export default function MenuPreviewDeviceFrame(
                 tabIndex={showToolbar ? undefined : -1}>{startLabel}</Link>
             ) : null}
             {isDisplayPreview ? <DisplayPreviewGuide tabIndex={showToolbar ? undefined : -1} /> : null}
+            </div>
           </div>
           <button
             type="button"
