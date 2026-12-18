@@ -1,11 +1,11 @@
 .reveal,.group { position:relative; }
 /* Hidden only by script, for blocks still below the reveal line after hydration. */
-.reveal[data-reveal="hidden"],.group[data-reveal="hidden"] > * { opacity:0; transform:translateY(20px); }
-.reveal[data-reveal="shown"],.group[data-reveal="shown"] > * { opacity:1; transform:none; transition:opacity .7s ease-out var(--reveal-delay),transform .7s cubic-bezier(.2,.7,.2,1) var(--reveal-delay); }
-.group[data-reveal="shown"] > :nth-child(2) { transition-delay:calc(var(--reveal-delay) + 90ms); }
-.group[data-reveal="shown"] > :nth-child(3) { transition-delay:calc(var(--reveal-delay) + 180ms); }
-.group[data-reveal="shown"] > :nth-child(4) { transition-delay:calc(var(--reveal-delay) + 270ms); }
-.group[data-reveal="shown"] > :nth-child(n+5) { transition-delay:calc(var(--reveal-delay) + 360ms); }
+.reveal[data-reveal="hidden"],.group[data-reveal="hidden"] > * { opacity:0; transform:translateY(72px); }
+.reveal[data-reveal="shown"],.group[data-reveal="shown"] > * { opacity:1; transform:none; transition:opacity 1s ease-out var(--reveal-delay),transform 1s cubic-bezier(.2,.7,.2,1) var(--reveal-delay); }
+.group[data-reveal="shown"] > :nth-child(2) { transition-delay:calc(var(--reveal-delay) + 120ms); }
+.group[data-reveal="shown"] > :nth-child(3) { transition-delay:calc(var(--reveal-delay) + 240ms); }
+.group[data-reveal="shown"] > :nth-child(4) { transition-delay:calc(var(--reveal-delay) + 360ms); }
+.group[data-reveal="shown"] > :nth-child(n+5) { transition-delay:calc(var(--reveal-delay) + 480ms); }
 @media (prefers-reduced-motion:reduce) {
   .reveal,.group > * { opacity:1 !important; transform:none !important; transition:none !important; }
 }
