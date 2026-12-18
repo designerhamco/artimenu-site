@@ -39,7 +39,7 @@ export default async function PickupFixture({ searchParams }: { searchParams: Pr
   const entries = empty ? [] : [
     entry(now, 1069, "waiting", 2),
     entry(now, 1070, "waiting", 0, { canAlimtalk: false, phoneTail: null }),
-    entry(now, 58, "waiting", 4, { orderId: null, memo: "배달앱", tableLabel: null, canAlimtalk: false }),
+    entry(now, 58, "waiting", 4, { orderId: null, memo: "전화 주문", tableLabel: null, canAlimtalk: false }),
     entry(now, 1066, "ready", 7),
     entry(now, 1068, "ready", 1, { alimtalkSent: false }),
     entry(now, 1065, "completed", 20),

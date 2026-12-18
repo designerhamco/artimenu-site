@@ -44,7 +44,9 @@
 .am-cg-why[data-ok] > svg { color: #0a8a4a; }
 .am-cg-why b { font-weight: 700; color: #000; }
 .am-cg-pay.am-cg-pay { width: 100%; height: 48px; margin-top: 14px; border-radius: 4px; font-size: 15px; font-weight: 700; }
-.am-cg-pay.am-cg-pay:not(:disabled) { border-color: #000; background: #000; color: #fff; }
+/* 결합 결제하기 = the one money action of the drawer: orange (2026-12-18, user: 결제하기 같은 중요한 버튼은 브랜드색). */
+.am .am-cg-pay.am-cg-pay:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }
+.am .am-cg-pay.am-cg-pay:not(:disabled):hover { border-color: #e63f00; background: #e63f00; }
 .am-cg-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; }
 .am-cg-link {
   display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: none; color: #000; cursor: pointer;

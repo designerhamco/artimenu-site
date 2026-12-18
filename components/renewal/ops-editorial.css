@@ -582,6 +582,9 @@
 .am.am-ops-shell.am-ops-shell .am-ops-titlebar .am-ops-view > button { min-width: 0 !important; font-weight: 600 !important; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dorder-head .am-ops-iconbtn { margin: -3px 0; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row .am-btn.am-btn-primary:not(:disabled) { border-color: transparent; background: #000; color: #fff; }
+/* 결제하기 is the drawer's one money action: orange (2026-12-18, user: 결제하기 같은 중요한 버튼은 브랜드색). */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row .am-btn.am-btn-primary.am-ops-dfoot-main:not(:disabled) { background: #ff4600; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row .am-btn.am-btn-primary.am-ops-dfoot-main:not(:disabled):hover { background: #e63f00; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-dfoot-row > :last-child { width: 100%; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-acc-row .am-btn svg { display: none; }
 
