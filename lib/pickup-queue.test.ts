@@ -68,7 +68,8 @@ test("주문 번호 = 대기번호 (4-2): 주문 연결 칸, 큰 주문 번호 �
   const kitchen = readFileSync(new URL("./server/order-management-service.ts", import.meta.url), "utf8");
   assert.match(kitchen, /action === "finish"[\s\S]*enqueueFinishedPickupOrders/);
   const service = readFileSync(new URL("./server/pickup-queue-service.ts", import.meta.url), "utf8");
-  assert.match(service, /fulfillment !== "pickup"\) return;/);
+  // A serving store enqueues only 매장 · 자리 미정 / 포장 orders (2026-12-18, 테이블 없는 주문).
+  assert.match(service, /if \(!pickupStore\) query = query\.neq\("service_mode", "table"\);/);
   assert.match(service, /source: "order"/);
   assert.match(service, /status: "served"[\s\S]*\.eq\("status", "ready"\)/);
 });

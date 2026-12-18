@@ -31,7 +31,7 @@ test("다른 룸·변경된 대상·마지막 룸의 미소속 운영 항목을 
 function fixture({denied=false,revision=3,archiveError=false,saveError=false,missing=false}={}){
  let stored=doc();const writes:unknown[]=[];let saves=0,gates=0;const archived:string[]=[];
  const db={from(table:string){const filters:Record<string,unknown>={};let update:unknown;const query={
- select(){return query;},eq(key:string,value:unknown){filters[key]=value;return query;},in(key:string,value:unknown){filters[key]=value;return query;},update(value:unknown){update=value;return query;},
+ select(){return query;},eq(key:string,value:unknown){filters[key]=value;return query;},in(key:string,value:unknown){filters[key]=value;return query;},neq(){return query;},update(value:unknown){update=value;return query;},
  async maybeSingle(){assert.equal(table,"menu_floor_plans");assert.equal(filters.menu_site_id,site);return{data:{document:stored,revision},error:null};},
  then(resolve:(value:unknown)=>void){assert.equal(table,"menu_tables");assert.equal(filters.menu_site_id,site);if(update){writes.push(update);assert.deepEqual(filters.status,["active","disabled"]);const ids=filters.id as string[];archived.push(...ids);resolve({data:missing?[{id:p}]:ids.map(id=>({id})),error:archiveError?{code:"failure"}:null});}else resolve({data:[{id:p},{id:q}],error:null});}
  };return query;}};

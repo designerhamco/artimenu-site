@@ -8,8 +8,12 @@ export type ManualOrderCategory = { id: string; name: string; items: PostpayOrde
 /** 결제 방식 in 주문 받기: 나중에 결제 (null) or 지금 받음, recorded as an outside payment right after the order. */
 export type ManualOrderPayNow = "manual_cash" | "manual_card";
 
+import type { OrderServiceMode } from "./order-service-mode";
+
 export type ManualOrderSubmission = {
+  /** The table's id; ignored for 매장 · 자리 미정 / 포장 (the server puts those on the store's counter point). */
   tableId: string;
+  serviceMode?: OrderServiceMode;
   clientRequestId: string;
   lines: PostpayOrderLineInput[];
   notificationPhone: string;

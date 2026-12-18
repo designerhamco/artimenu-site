@@ -132,7 +132,7 @@ export async function getStoreOperationsContext(
     const { data, error } = await createAdminClient().from("menu_tables")
       .select("menu_site_id")
       .in("menu_site_id", tableSites.map((site) => site.menuSiteId))
-      .eq("status", "active");
+      .eq("status", "active").neq("point_kind", "counter");
     if (error) console.warn("[store-operations] table readiness unavailable");
     const activeTableMenuSiteIds = new Set((data ?? []).map((table) => table.menu_site_id));
     const receiving = await loadReceivingReadiness(tableSites.map(site => site.menuSiteId));

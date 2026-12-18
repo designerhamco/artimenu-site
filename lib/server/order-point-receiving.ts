@@ -15,7 +15,7 @@ export async function loadReceivingReadiness(menuSiteIds: readonly string[]): Pr
   const db = createAdminClient();
   const [points, sessions] = await Promise.all([
     db.from("menu_tables").select("id,menu_site_id,point_kind,status,customer_order_enabled,customer_call_enabled,terminal_order_enabled,terminal_call_enabled")
-      .in("menu_site_id", ids).eq("status", "active").limit(5000),
+      .in("menu_site_id", ids).eq("status", "active").neq("point_kind", "counter").limit(5000),
     db.from("table_visit_sessions").select("menu_table_id").in("menu_site_id", ids).eq("access_channel", "terminal")
       .is("revoked_at", null).gt("expires_at", new Date().toISOString()).limit(5000),
   ]);

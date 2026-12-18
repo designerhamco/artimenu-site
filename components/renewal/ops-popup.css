@@ -169,6 +169,14 @@
 .am.am-pp[data-size="pos"] > .am-pp-body { display: flex; flex: 1; min-height: 0; padding: 0; overflow: hidden; }
 .am .am-pps-tsel { height: 40px; min-width: 160px; padding: 0 36px 0 12px; border: 1px solid #e2e2e2; border-radius: 4px; appearance: none; background: #fff url("/icons/site-chevron-down.svg") no-repeat right 10px center / 16px; color: #000; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .am .am-pps-tsel:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+/* 어디서 먹나요 (2026-12-18, canvas TakeoutE 01): one joined box, chosen black; then the table select or "주문 번호로 불러요". */
+.am .am-pps-mode { display: inline-flex; border: 1px solid #e2e2e2; border-radius: 4px; overflow: hidden; }
+.am .am-pps-mode > button { height: 38px; padding: 0 14px; border: 0; border-left: 1px solid #e2e2e2; background: #fff; color: #333; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.am .am-pps-mode > button:first-child { border-left: 0; }
+.am .am-pps-mode > button[aria-checked="true"] { background: #000; color: #fff; }
+.am .am-pps-mode > button:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
+.am .am-pps-mode > button:disabled { cursor: default; }
+.am .am-pps-callnum { display: inline-flex; align-items: center; height: 40px; font-size: 15px; font-weight: 600; color: #000; }
 .am .am-pps { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) 380px; min-height: 0; width: 100%; }
 .am .am-pps-menu { position: relative; display: flex; flex-direction: column; min-height: 0; background: #fff; }
 .am .am-pps-cats { display: flex; flex: none; margin: 20px 24px 12px; overflow-x: auto; scrollbar-width: none; }
