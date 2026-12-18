@@ -5,6 +5,8 @@ import { AmNotice } from "@/components/renewal";
 import { StCard, StRow, StSummary } from "@/components/renewal/AmSt";
 import MenuEditorActionBar from "@/components/mypage/menu-editor/MenuEditorActionBar";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import { operationFeatureBlockedReason } from "@/lib/operation-feature-toggle-state";
 import { EDITOR_SAVED_EVENT } from "@/lib/menu-editor-events";
@@ -89,7 +91,9 @@ export default function OrderSettingsForm({
   const [fulfillment, setFulfillment] = useState(savedFulfillment);
   const [storeType, setStoreType] = useState<MenuStoreType | undefined>(settings.storeType);
   const [state, action, pending] = useActionState(updateOrderSettings, { status: "idle", message: "" } as OrderSettingsState);
-  useEffect(() => { if (state.status === "success") window.dispatchEvent(new Event(EDITOR_SAVED_EVENT)); }, [state]);
+  // After a save the page reads the saved values again (2026-12-18, user: 저장했다는데 화면은 새로고침해야 바뀜).
+  const router = useRouter();
+  useEffect(() => { if (state.status === "success") { window.dispatchEvent(new Event(EDITOR_SAVED_EVENT)); router.refresh(); } }, [state, router]);
   const reset = () => {
     setFeatureEnabled(published && settings[featureKey]); setCustomerCheckout(savedCheckout);
     setCustomerPhone(savedPhone); setTerminalPhone(savedTerminalPhone);
@@ -125,8 +129,8 @@ export default function OrderSettingsForm({
       <input type="hidden" name="menuId" value={menuId} />
       <input type="hidden" name="section" value={section} />
       <div className="am-st-settings-cards">
-        {state.status === "error" ? <AmNotice tone="error" role="alert">{state.message}</AmNotice> : null}
-        {state.status === "success" ? <AmNotice tone="success" role="status">{state.message}</AmNotice> : null}
+        {/* Saved / failed as a toast at the bottom like the other store-operations screens, so the cards never move. */}
+        <ActionFeedbackToast message={state.status === "idle" ? undefined : state.message} tone={state.status === "error" ? "error" : "success"} eventKey={state} />
         <div data-part="order" className="am-st-part">
         <StCard title={`${featureLabel} 받기`} flush>
           <StRow htmlFor={`${ids}-feature`} label="매장 전체"
