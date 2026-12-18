@@ -2,6 +2,7 @@
 
 import { EDITOR_SAVED_EVENT } from "@/lib/menu-editor-events";
 import { unsavedChanges } from "@/lib/unsaved-changes";
+import { useUnsavedChanges } from "@/components/ui/useUnsavedChanges";
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import AmDialog from "@/components/renewal/AmDialog";
@@ -33,6 +34,14 @@ export function getChangedFieldCount(baseline: Array<[string, string]>, current:
     if (JSON.stringify((before.get(name) ?? []).sort()) !== JSON.stringify((after.get(name) ?? []).sort())) count += 1;
   }
   return count;
+}
+
+/** Leaving unmounts the tab, so its form needs no clearing. */
+function keepChangesOnLeave() {}
+/** Mounted only inside the menu editor (it needs the app router). */
+function EditorLeaveGuard({ dirty, pending }: { dirty: boolean; pending: boolean }) {
+  useUnsavedChanges({ dirty, pending, discard: keepChangesOnLeave });
+  return null;
 }
 
 export default function MenuEditorActionBar({ children, pending: externalPending = false, dirty: externalDirty, formId, onCancel, countChanges = false, cancelLabel = "미저장 수정 취소", cancelDescription, layout, appearance, leading, surface }: {
@@ -129,7 +138,11 @@ export default function MenuEditorActionBar({ children, pending: externalPending
   }, [formId, countChanges]);
 
   const dirty = Boolean(workspaceDirty || externalDirty || edited || (changes && changes.length > 0));
-  const state = pending ? "pending" : hasError ? "error" : dirty ? "dirty" : "saved";
+  // Inside the menu editor, leaving a tab with unsaved changes asks first. Store-operations settings use this
+  // bar too, but their pages are not marked [data-unsaved-commit], so their own saves must stay unguarded.
+  const [inMenuEditor, setInMenuEditor] = useState(false);
+  useEffect(() => { setInMenuEditor(Boolean(ref.current?.closest('[data-editor-layout="workspace"][data-unsaved-commit]'))); }, []);
+  const state =pending ? "pending" : hasError ? "error" : dirty ? "dirty" : "saved";
   function cancelChanges() {
     if (pending || !dirty) return;
     setCancelOpen(false);
@@ -161,6 +174,7 @@ export default function MenuEditorActionBar({ children, pending: externalPending
   if (renewal) {
     const listedChanges = !pending && !hasError && changes && changes.length > 0 ? changes : null;
     return <div ref={ref} className={surface === "settings" ? "am-st-save" : "am-savebar"} data-state={state} aria-label="편집 작업">
+      {inMenuEditor && <EditorLeaveGuard dirty={dirty} pending={pending} />}
       <div className="site-container">
         <div className="am-savebar-inner">
           <div className="am-savebar-leading">
@@ -196,6 +210,7 @@ export default function MenuEditorActionBar({ children, pending: externalPending
     </div>;
   }
   return <div ref={ref} className="site-editor-action-bar" data-state={state} data-layout={layout} aria-label="편집 작업">
+    {inMenuEditor && <EditorLeaveGuard dirty={dirty} pending={pending} />}
     <div className="site-container">
       <div className="site-editor-action-bar-inner">
         <div className="site-editor-action-bar-leading">
