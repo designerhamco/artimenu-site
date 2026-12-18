@@ -51,7 +51,7 @@ export async function updateOrderSettings(
     return {
       status: "success",
       message:
-        section === "calls" ? "호출 설정을 저장했어요." : "접속 환경별 주문 설정을 저장했어요. 실제 선결제와 알림톡 발송은 준비 중이에요.",
+        section === "calls" ? "호출 설정을 저장했어요." : "주문 설정을 저장했어요.",
     };
   } catch (e) {
     return {
