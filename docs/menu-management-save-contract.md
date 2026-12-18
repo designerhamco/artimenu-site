@@ -40,7 +40,7 @@
 
 ## 이동·취소·초안 수명
 
-[공통 미저장 registry](../lib/unsaved-changes.ts)와 [연결 hook](../components/ui/useUnsavedChanges.ts)은 등록된 dirty/pending 상태를 보호한다. **2026-12-17부터 리뉴얼 `MenuManagementSection`(베이직·다이닝·디스플레이 메뉴판 구성)은 저장 바의 "저장하지 않은 변경 n개"가 1개 이상이면 이 hook에 등록된다**: 다른 단계·사이트 메뉴 링크·뒤로 가기는 "저장하지 않고 이동할까요?"를 묻고, 탭 닫기·새로고침은 브라우저 확인을 띄우며, 저장 중에는 이동을 막는다. 편집기 `<main>`은 `data-unsaved-commit`이라 그 안의 폼 제출(저장 등)은 묻지 않고, 수정 취소는 확인 뒤 `forgetChanges()`로 새로고침 때 다시 묻지 않는다. **`DirtySubmitButton`을 쓰는 다른 탭과 `LocalizationSection`에서는 아직 연결되지 않았다.** 저장 버튼의 dirty/pending 제어를 모든 탭/브라우저 이동의 미저장 경고 보장으로 설명하지 않는다. 구성 내부 `confirmDiscardDraft`는 새 항목/위젯 등의 편집창 전환에 쓰이는 별도 확인이다. 전역 메뉴 초안 이동 보호는 보완 대상으로 남긴다.
+[공통 미저장 registry](../lib/unsaved-changes.ts)와 [연결 hook](../components/ui/useUnsavedChanges.ts)은 등록된 dirty/pending 상태를 보호한다. **2026-12-17부터 리뉴얼 `MenuManagementSection`(베이직·다이닝·디스플레이 메뉴판 구성)은 저장 바의 "저장하지 않은 변경 n개"가 1개 이상이면 이 hook에 등록된다**: 다른 단계·사이트 메뉴 링크·뒤로 가기는 "저장하지 않고 이동할까요?"를 묻고, 탭 닫기·새로고침은 브라우저 확인을 띄우며, 저장 중에는 이동을 막는다. 편집기 `<main>`은 `data-unsaved-commit`이라 그 안의 폼 제출(저장 등)은 묻지 않고, 수정 취소는 확인 뒤 `forgetChanges()`로 새로고침 때 다시 묻지 않는다. **2026-12-18부터 편집기의 모든 탭**(기본 정보·커버·대표 영역·광고·다국어·디자인·공개 설정 등)도 같은 확인을 받는다: 공통 저장 바 `MenuEditorActionBar`가 편집기 `<main data-editor-layout="workspace" data-unsaved-commit>` 안에 있을 때만, 바가 "저장하지 않은 변경"으로 보이는 동안(dirty) 또는 저장 중(pending) 이 hook에 등록된다(`EditorLeaveGuard`). 매장 운영 설정처럼 편집기 밖에서 같은 바를 쓰는 화면은 등록하지 않는다(그 화면의 저장 제출이 막히지 않도록). 저장 바가 dirty로 알아채지 못하는 입력은 보호하지 않는다. 구성 내부 `confirmDiscardDraft`는 새 항목/위젯 등의 편집창 전환에 쓰이는 별도 확인이다.
 
 구성 내부 ‘취소’, 탭/경로 이동 시 버리기, 새로고침/브라우저 종료, 서버 저장 취소는 같은 동작이 아니다. 이미 완료된 저장을 이동 취소로 되돌릴 수 없다. 모든 입력이 자동 저장되거나 브라우저 종료 후 복구된다고 안내하지 않는다.
 
