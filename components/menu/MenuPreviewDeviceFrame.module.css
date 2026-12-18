@@ -94,8 +94,10 @@
 .zone { display: contents; }
 @container (min-width: 72rem) {
   .toolbar.toolbar[data-toolbar-open="true"]:not([data-phone-bar]) .toolbarContent:has(> [data-preview-identity]) {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); gap: 1rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); gap: 1rem; padding-inline-end: 0;
   }
+  /* The fold button's space sits inside the right zone, so both side zones measure alike and the middle stays centred. */
+  .toolbarContent:has(> [data-preview-identity]) > .zone[data-preview-toolbar-zone="actions"] { padding-inline-end: 2.5rem; }
   .toolbarContent:has(> [data-preview-identity]) > [data-preview-identity] { justify-self: start; min-width: 0; max-width: 100%; border-right: 0; }
   .toolbarContent:has(> [data-preview-identity]) > .zone { display: flex; align-items: center; gap: .75rem; }
   .toolbarContent:has(> [data-preview-identity]) > .zone[data-preview-toolbar-zone="actions"] { justify-content: flex-end; gap: .5rem; }
