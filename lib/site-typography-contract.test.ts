@@ -491,8 +491,9 @@ test("animated home uses one title style while the larger hero role remains avai
   assert.match(typographySource, /\.site-marketing-page\[data-marketing-page="home"\]\s*\{[^}]*--type-section-title-size: var\(--site-home-section-title-size\);/);
   assert.match(home, /<HomeHeroMotion \/>/);
   const motion = readFileSync(join(projectRoot, "components/marketing/HomeHeroMotion.tsx"), "utf8");
-  assert.match(motion, /Heading=chapter===0\?"h1":"h2"/);
-  assert.match(motion, /<Heading className="type-section-title">\{scene.title\}<\/Heading>/);
+  // 2026-12-18 (canvas HeroLeft): one headline, the reserved hero role, is the home page h1.
+  assert.match(motion, /<h1 className=\{`type-display \$\{styles.title\}`\}>/);
+  assert.equal(motion.match(/<h1\b/g)?.length, 1);
   assert.match(readFileSync(join(projectRoot, "components/layout/SitePageHeader.tsx"), "utf8"), /titleRole === "hero" \? "type-display" : "type-page-title"/);
 });
 

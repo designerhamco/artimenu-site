@@ -278,7 +278,7 @@ export function MarketingHome() {
               테이블과 키오스크, 주문과 호출까지. 매장에 필요한 운영 도구를 한곳에 모았습니다.
             </p>
           </MarketingCopyReveal>
-          <div className={styles.bentoGrid}>
+          <MarketingCopyReveal group className={styles.bentoGrid}>
             {operations.map((feature) => (
               <article key={feature.kind}>
                 <div className={styles.cardCopy}>
@@ -303,7 +303,7 @@ export function MarketingHome() {
               </div>
               <MarketingOperationsVisual kind="overview" />
             </article>
-          </div>
+          </MarketingCopyReveal>
         </div>
       </section>
       <section className={styles.capabilities} data-home-section="capabilities">
@@ -319,7 +319,7 @@ export function MarketingHome() {
               손님의 선택은 편하게, 메뉴 관리는 간결하게.
             </p>
           </MarketingCopyReveal>
-          <div className={styles.capabilityGrid}>
+          <MarketingCopyReveal group className={styles.capabilityGrid}>
             {capabilities.map((feature) => (
               <article key={feature.kind}>
                 <MarketingVisual kind={feature.kind} />
@@ -330,7 +330,7 @@ export function MarketingHome() {
                 </div>
               </article>
             ))}
-          </div>
+          </MarketingCopyReveal>
         </div>
       </section>
       <section className={styles.pricing} aria-labelledby="pricing-heading">
@@ -346,7 +346,7 @@ export function MarketingHome() {
               메뉴의 구성과 사용할 화면에 맞는 플랜을 선택하세요.
             </p>
           </MarketingCopyReveal>
-          <div className={styles.priceGrid}>
+          <MarketingCopyReveal group className={styles.priceGrid}>
             {(["basic", "dining", "display"] as const).map((service, i) => (
               <article key={service}>
 
@@ -389,13 +389,13 @@ export function MarketingHome() {
                 </Link>
               </article>
             ))}
-          </div>
-          <div className={styles.centerAction}>
+          </MarketingCopyReveal>
+          <MarketingCopyReveal className={styles.centerAction}>
             <Link href="/templates" className={buttonVariants({ size: "lg" })}>
               나만의 메뉴판 시작하기
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
-          </div>
+          </MarketingCopyReveal>
         </div>
       </section>
     </div>

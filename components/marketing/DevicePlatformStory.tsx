@@ -96,7 +96,7 @@ export default function DevicePlatformStory() {
               <p className="type-body-lg site-copy-muted">매장 모니터부터 손님 휴대폰까지, 다양한 화면에서 메뉴판을 이용해 보세요.</p>
             </MarketingCopyReveal>
           </div>
-          <div className={`site-marketing-container ${styles.visual}`}>
+          <MarketingCopyReveal className={`site-marketing-container ${styles.visual}`} delay={150}>
             <div ref={visual} className={styles.scene} style={style} role="img"
               aria-label="PC 모니터, 가로·세로 태블릿, 모바일에서 보는 멜로크레마 메뉴판">
               <div className={styles.shadow} />
@@ -121,7 +121,7 @@ export default function DevicePlatformStory() {
                 </div>
               </div>
             </div>
-          </div>
+          </MarketingCopyReveal>
         </div>
       </div>
     </section>
