@@ -3,12 +3,15 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import styles from "./MarketingCopyReveal.module.css";
 
-/** How far into the screen a block must come before it appears (2026-12-18, user: not too early). */
-export const MARKETING_REVEAL_LINE = .78;
+/**
+ * A block appears once its top rises above this share of the screen height, near the middle
+ * (2026-12-18, user: "훨씬 늦게 떠야" — .78 showed blocks as soon as they entered).
+ */
+export const MARKETING_REVEAL_LINE = .6;
 const REVEAL_MARGIN = `0px 0px -${Math.round((1 - MARKETING_REVEAL_LINE) * 100)}% 0px`;
 
 /**
- * Appears once, rising slightly, after it is about 22% into the screen; never hides again.
+ * Appears once, rising from below, after its top passes 60% of the screen; never hides again.
  * The server and first paint show the content: only blocks still below the line after
  * hydration are hidden, so late or failed scripts never leave text invisible.
  * `group` reveals the direct children one after another (cards).
