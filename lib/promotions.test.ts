@@ -50,7 +50,11 @@ test("OPEN is accepted only during the announced KST launch window", () => {
     4_900,
   );
   assert.equal(
-    getOpenPromotionSnapshot("business_basic_single_monthly", new Date("2026-12-31T15:00:00.000Z")),
+    getOpenPromotionSnapshot("business_basic_single_monthly", new Date("2027-03-31T14:59:59.999Z"))?.finalAmount,
+    4_900,
+  );
+  assert.equal(
+    getOpenPromotionSnapshot("business_basic_single_monthly", new Date("2027-03-31T15:00:00.000Z")),
     null,
   );
 });
