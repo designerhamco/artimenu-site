@@ -1,19 +1,23 @@
 /* eslint-disable @next/next/no-img-element -- Authored screen composites use pixel-exact geometry and pre-encoded local WebP assets. */
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import StoryProgress from "./StoryProgress";
-import { HERO_CAFE_CHAPTERS, HERO_CAFE_PHOTOS, HERO_CAFE_SCREENS, HERO_CHAPTER_DURATION_MS, HERO_TEMPLATE_SCREENS, HERO_COUNTER_TIMELINE, HERO_PHONE_TIMELINE, HERO_PLAYBACK_MS, heroTween, heroPlaybackAt, heroPlaybackStartMs, heroSaleZoom, heroSaleHighlightAt, heroScreenMatrix, heroScaleQuad, heroTemplateAt, heroPulseAt, type HeroQuad, type HeroScreenRect } from "@/lib/hero-cafe-motion";
+import Link from "next/link";
+import { HERO_CAFE_CHAPTERS, HERO_CAFE_PHOTOS, HERO_CAFE_SCREENS, HERO_CHAPTER_DURATION_MS, HERO_TEMPLATE_SCREENS, HERO_COUNTER_TIMELINE, HERO_PHONE_TIMELINE, HERO_PLAYBACK_MS, heroTween, heroPlaybackAt, heroSaleZoom, heroSaleHighlightAt, heroScreenMatrix, heroScaleQuad, heroTemplateAt, heroPulseAt, type HeroQuad, type HeroScreenRect } from "@/lib/hero-cafe-motion";
 import styles from "./HomeHeroMotion.module.css";
 import HeroMobileMenu from "./HeroMobileMenu";
 import HeroSaleHighlight from "./HeroSaleHighlight";
 import { HOME_START_EVENT } from "@/lib/service-home-scroll";
 import { HERO_MOBILE_MEDIA, HERO_MOBILE_ASSETS } from "@/lib/hero-mobile-stills";
-import { HERO_COMPOSITIONS, HERO_RESPONSIVE_COMPOSITIONS, heroLandscapeFrame, heroLandscapeScale, heroLandscapePosition, heroOpeningCamera } from "@/lib/hero-background-layout";
+import { HERO_COMPOSITIONS, HERO_DEVICE_CENTERS, HERO_RESPONSIVE_COMPOSITIONS, HERO_SCENE_GROWTH, heroDeviceCamera } from "@/lib/hero-background-layout";
 
 const ASSETS = "/assets/hero-cafe-v1/";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+/** Phones and portrait screens put the device on top and the copy below (canvas HeroLeftMobile). */
+const HERO_STACKED_MEDIA = "(max-width: 767px), (orientation: portrait)";
+/** The headline's changing word, one per scene. */
+export const HERO_SCENE_WORDS = ["천장 TV", "카운터", "테이블", "손님 휴대폰"] as const;
 
 function subscribeToReducedMotion(onChange: () => void) {
   const preference = window.matchMedia(REDUCED_MOTION_QUERY);
@@ -41,20 +45,18 @@ export default function HomeHeroMotion() {
   const root=useRef<HTMLElement>(null), stage=useRef<HTMLDivElement>(null), firstPhoto=useRef<HTMLImageElement>(null);
   const reduced=useSyncExternalStore(subscribeToReducedMotion,getReducedMotion,getServerReducedMotion);
   const [inView,setInView]=useState(false);
-  const [detailFocus,setDetailFocus]=useState<readonly [number,number]>([1220,370]), [elapsed,setElapsed]=useState(0), [visible,setVisible]=useState(true), [loaded,setLoaded]=useState(false), [size,setSize]=useState({width:1536,height:1024,gutter:40,copyHeight:0,copyBottom:0});
+  const [detailFocus,setDetailFocus]=useState<readonly [number,number]>([1220,370]), [elapsed,setElapsed]=useState(0), [visible,setVisible]=useState(true), [loaded,setLoaded]=useState(false), [size,setSize]=useState({width:1536,height:1024,contentLeft:40,contentWidth:1456});
   const [restart,setRestart]=useState({revision:0,atStart:false});
   const [saleTarget,setSaleTarget]=useState<HeroScreenRect|null>(null);
   // Phones get the flat pre-composited photo; unknown/server renders show only the active scene.
-  const [flat,setFlat]=useState<boolean|null>(null);
+  const [flat,setFlat]=useState<boolean|null>(null), [stacked,setStacked]=useState(false);
   const [preparedChapters, setPreparedChapters] = useState<readonly number[]>([0]);
   // 2026-12-17: plays by itself inside one screen, repeating; captured menus only (no live previews).
   const playing=loaded&&inView&&visible&&!reduced&&flat!==null;
-  const {chapter,fraction:localProgress}=heroPlaybackAt(elapsed),scene=HERO_CAFE_CHAPTERS[chapter];
-  const Heading=chapter===0?"h1":"h2";
+  const {chapter,fraction:localProgress}=heroPlaybackAt(elapsed);
   const selected=heroTemplateAt(localProgress);
   const phoneTime=localProgress*HERO_CHAPTER_DURATION_MS[3]/1000;
   const qrProgress=(phoneTime-HERO_PHONE_TIMELINE.qr[0])/(HERO_PHONE_TIMELINE.qr[1]-HERO_PHONE_TIMELINE.qr[0]);
-  const select=useCallback((index:number)=>setElapsed(heroPlaybackStartMs(index)),[]);
   const onDetail=useCallback((point:readonly [number,number])=>setDetailFocus(current=>Math.abs(current[0]-point[0])+Math.abs(current[1]-point[1])<.2?current:point),[]);
   const onSaleTarget=useCallback((next:HeroScreenRect|null)=>setSaleTarget(current=>{
     if(current&&next&&(["left","top","width","height"] as const).every(key=>Math.abs(current[key]-next[key])<.0001))return current;
@@ -85,8 +87,10 @@ export default function HomeHeroMotion() {
   useEffect(()=>{
     const update=()=>{
       if(!stage.current)return;
-      const copy=root.current?.querySelector<HTMLElement>("[data-hero-copy]");
-      setSize({width:stage.current.clientWidth,height:stage.current.clientHeight,gutter:copy?parseFloat(getComputedStyle(copy).paddingLeft)||0:0,copyHeight:copy?.offsetHeight??0,copyBottom:copy?parseFloat(getComputedStyle(copy).bottom)||0:0});
+      // The copy box is the site content box (max 1600px plus the shared gutters).
+      const copy=root.current?.querySelector<HTMLElement>("[data-hero-copy]"),style=copy?getComputedStyle(copy):null;
+      const left=(copy?.offsetLeft??0)+(style?parseFloat(style.paddingLeft)||0:0),inner=copy?copy.clientWidth-(parseFloat(style!.paddingLeft)||0)-(parseFloat(style!.paddingRight)||0):stage.current.clientWidth;
+      setSize({width:stage.current.clientWidth,height:stage.current.clientHeight,contentLeft:left,contentWidth:inner});
     };
     let scheduled=0;const schedule=()=>{if(!scheduled)scheduled=requestAnimationFrame(()=>{scheduled=0;update();});};
     // An explicit logo click restarts the story before its previous scene can fade out.
@@ -110,46 +114,43 @@ export default function HomeHeroMotion() {
   },[]);
   useEffect(()=>{const update=()=>setVisible(!document.hidden);update();document.addEventListener("visibilitychange",update);return()=>document.removeEventListener("visibilitychange",update);},[]);
   useEffect(()=>{
-    const media=window.matchMedia(HERO_MOBILE_MEDIA);
-    const update=()=>setFlat(media.matches);
-    update();media.addEventListener("change",update);
-    return()=>media.removeEventListener("change",update);
+    const media=window.matchMedia(HERO_MOBILE_MEDIA),layout=window.matchMedia(HERO_STACKED_MEDIA);
+    const update=()=>{setFlat(media.matches);setStacked(layout.matches);};
+    update();media.addEventListener("change",update);layout.addEventListener("change",update);
+    return()=>{media.removeEventListener("change",update);layout.removeEventListener("change",update);};
   },[]);
-  const mobile=size.width<1024;
-  const frame=mobile?{left:0,width:size.width}:heroLandscapeFrame(size.width,size.height);
+  // The scene before the current one keeps its finished state while it fades out.
+  const progressFor=(index:number)=>index===chapter?localProgress:index===(chapter+HERO_CAFE_CHAPTERS.length-1)%HERO_CAFE_CHAPTERS.length?1:0;
   const cameraFor=(index:number)=>{
-    const item=HERO_CAFE_CHAPTERS[index],active=index===chapter,t=active?localProgress*HERO_CHAPTER_DURATION_MS[index]/1000:0;
+    const item=HERO_CAFE_CHAPTERS[index],t=progressFor(index)*HERO_CHAPTER_DURATION_MS[index]/1000;
     const detailZoom=!reduced&&index===1?heroTween(t,...HERO_COUNTER_TIMELINE.zoom):0;
     const phoneZoom=!reduced&&index===3?heroTween(t,...HERO_PHONE_TIMELINE.camera):0;
-    const fit=mobile&&item.image==="counter"?.63:mobile&&item.image==="dining"?.59:mobile&&item.image==="phone"?.95:1;
-    const fitted=(mobile?Math.max(size.width/1536,size.height/1024):heroLandscapeScale(size.width,size.height))*fit;
-    const tabletFit=mobile&&(item.image==="counter"||item.image==="dining")?Math.min(fitted,(size.width-2*size.gutter)/(item.image==="counter"?760:840)):fitted;
-    const desiredScale=tabletFit*(reduced?1:(index===3?1+phoneZoom*.16:item.zoom)*(1+(active?localProgress:0)*.035+(index===1?heroSaleZoom(t,size.width):0)));
-    const phoneRoom=Math.max(1,size.height-size.copyHeight-size.copyBottom-size.gutter);
-    const scale=mobile&&item.image==="phone"?Math.min(desiredScale,Math.max(1,phoneRoom-size.gutter)/700,(size.width-2*size.gutter)/(600-phoneZoom*260)):desiredScale;
-    const start=mobile?item.mobileFocus:item.focus;
+    const start=HERO_DEVICE_CENTERS[item.image];
     const baseFocus=item.image==="phone"?[start[0]+(970-start[0])*phoneZoom,start[1]+(490-start[1])*phoneZoom]:start;
     const focus=[baseFocus[0]+(detailFocus[0]-baseFocus[0])*detailZoom,baseFocus[1]+(detailFocus[1]-baseFocus[1])*detailZoom];
-    if (!mobile && item.image === "venue") {
-      return heroOpeningCamera(size.width, size.height, scale, focus);
-    }
-    const position=mobile?{x:size.width/2-focus[0]*scale,y:(item.image==="phone"?phoneRoom/2:size.height*.52)-focus[1]*scale}:heroLandscapePosition(frame.width,size.height,scale,focus);
-    if(item.image==="phone"&&size.width<768){
-      const copyClearance=size.height-size.copyHeight-size.copyBottom-size.gutter-(position.y+810*scale);
-      position.y+=Math.max(0,Math.min(24,size.height*.025,copyClearance));
-    }
-    return {...position,scale};
+    // 2026-12-18: each scene grows slowly to 1.07 while it plays; reduced motion keeps it still.
+    const zoom=reduced?1:(1+(HERO_SCENE_GROWTH-1)*progressFor(index))*(index===3?1+phoneZoom*.16:1)*(1+(index===1?heroSaleZoom(t,size.width):0));
+    return heroDeviceCamera({...size,stacked},item.image,focus,zoom);
   };
-  return <section ref={root} className={styles.story} data-hero-motion data-chapter={chapter} data-presentation={flat===null?"pending":flat?"stills":"photo"} data-autoplay={playing} data-template={selected} data-progress={localProgress.toFixed(3)} data-image-ready={loaded} data-in-view={inView} data-reduced={reduced} aria-label="매장에서 만나는 아티메뉴">
+  const scrollDown=(event:MouseEvent<HTMLAnchorElement>)=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+    const target=document.getElementById("device-platform");
+    if(!target)return;
+    event.preventDefault();
+    const inset=parseFloat(getComputedStyle(target).scrollMarginTop)||0;
+    window.scrollTo({top:Math.ceil(window.scrollY+target.getBoundingClientRect().top-inset),behavior:reduced?"instant":"smooth"});
+    document.getElementById("device-platform-heading")?.focus({preventScroll:true});
+  };
+  return <section ref={root} className={styles.story} data-hero-motion data-chapter={chapter} data-presentation={flat===null?"pending":flat?"stills":"photo"} data-autoplay={playing} data-template={selected} data-progress={localProgress.toFixed(3)} data-layout={stacked?"stacked":"side"} data-image-ready={loaded} data-in-view={inView} data-reduced={reduced} aria-label="매장에서 만나는 아티메뉴" style={{"--hero-content-left":`${size.contentLeft}px`,"--hero-content-width":`${size.contentWidth}px`} as CSSProperties}>
     <div ref={stage} className={styles.stage} data-rendering={(inView || elapsed === 0) && visible}>
       <div key={restart.revision} className={styles.scene} aria-hidden="true" inert>
         {HERO_CAFE_CHAPTERS.map(({ image }, index) => {
           const active = index === chapter;
           if (flat === null ? !active : !preparedChapters.includes(index)) return null;
           const camera = cameraFor(index);
-          return <motion.div key={image} className={styles.plane} initial={false} animate={{opacity:active?1:0}} transition={{duration:reduced?0:.45}} style={{zIndex:active?1:0}} data-hero-plane={image} data-active={active}>
+          return <motion.div key={image} className={styles.plane} initial={false} animate={{opacity:active?1:0}} transition={{duration:reduced?0:1,ease:"easeInOut"}} style={{zIndex:active?1:0}} data-hero-plane={image} data-active={active}>
             <img src={flat?`${HERO_MOBILE_ASSETS}ambient.webp`:`${ASSETS}${HERO_CAFE_PHOTOS.venue}`} className={styles.ambient} data-hero-ambient alt=""/>
-            <div className={styles.framing} data-hero-framing style={{left:frame.left,width:frame.width}}>
+            <div className={styles.framing} data-hero-framing>
             <motion.div className={styles.canvas} data-hero-canvas animate={camera} transition={{duration:reduced?0:.18,ease:[.22,1,.36,1]}}>
               <picture>
                 <source media={HERO_MOBILE_MEDIA} srcSet={`${HERO_MOBILE_ASSETS}${image}-background.webp`} data-hero-edge-source="mobile-flat"/>
@@ -159,7 +160,7 @@ export default function HomeHeroMotion() {
               {image==="venue"?<>{HERO_CAFE_SCREENS.televisions.map((quad,i)=><Screen key={i} quad={quad}><CapturedScreen selected={selected}/></Screen>)}<Screen quad={HERO_CAFE_SCREENS.venueTablet}><CapturedScreen selected={selected}/></Screen></>:null}
               {image!=="venue"?<div className={styles.screenMask} style={{maskImage:flat?`url(${HERO_MOBILE_ASSETS}${image}-mask.png)`:`url(/assets/hero-cafe-v7/${image}-screen-mask.png)`}} data-hero-ui-mask={image} data-flat-mask={flat===true}>
                 <Screen quad={HERO_CAFE_SCREENS[image]} width={image==="phone"?390:image==="dining"?820:1280} height={image==="phone"?900:image==="dining"?512:800} phone={image==="phone"}>
-                  <HeroMobileMenu kind={image} seconds={active?localProgress*HERO_CHAPTER_DURATION_MS[index]/1000:0} reduced={reduced} onDetail={image==="counter"&&active?onDetail:undefined} onSaleTarget={image==="counter"&&active?onSaleTarget:undefined}/>
+                  <HeroMobileMenu kind={image} seconds={progressFor(index)*HERO_CHAPTER_DURATION_MS[index]/1000} reduced={reduced} onDetail={image==="counter"&&active?onDetail:undefined} onSaleTarget={image==="counter"&&active?onSaleTarget:undefined}/>
                 </Screen>
               </div>:null}
               {image==="phone"&&chapter===3?<span className={styles.qrPulse} data-hero-qr-cue aria-hidden="true" style={{transform:heroScreenMatrix(heroScaleQuad(HERO_CAFE_SCREENS.qrCode,1.4),156,80),opacity:qrProgress>=0&&qrProgress<1?.2+.8*heroPulseAt(qrProgress):0}}/>:null}
@@ -169,29 +170,24 @@ export default function HomeHeroMotion() {
         })}
 
       </div>
-      <div className={styles.shade}/>
+      <div className={styles.shade} aria-hidden="true"/>
       <div className={styles.headerShade} aria-hidden="true"/>
       <HeroSaleHighlight stage={stage} target={saleTarget} minimumScale={cameraFor(1).scale*.995} pulse={chapter===1&&inView&&visible&&!reduced?heroSaleHighlightAt(localProgress*HERO_CHAPTER_DURATION_MS[1]/1000):null}/>
       {/* Keep native touch scrolling on the home document, above transformed preview frames. */}
       <div className={styles.gestureSurface} data-hero-gesture-surface aria-hidden="true"/>
       <div className={`site-marketing-container ${styles.sceneCopy}`} data-hero-copy>
-        <motion.div key={`${restart.revision}-${chapter}`} className={styles.caption} aria-live="off" initial={reduced||restart.atStart?false:{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:reduced?0:.5,ease:[.22,1,.36,1]}}>
-          <p className="type-caption" data-home-eyebrow>{scene.label}</p>
-          <Heading className="type-section-title">{scene.title}</Heading>
-          <p className="type-body-lg">{scene.body}</p>
-        </motion.div>
-        <StoryProgress label="서비스 소개 진행" chapters={HERO_CAFE_CHAPTERS.map(item=>item.label)} active={chapter} progress={localProgress} onSelect={select} story="hero" className={styles.progress} skip={
-          <a className="type-caption" href="#device-platform" aria-label="Skip: 소개를 건너뛰고 다음 섹션으로 이동" data-hero-skip onClick={event=>{
-            if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
-            const target=document.getElementById("device-platform");
-            if(!target)return;
-            event.preventDefault();
-            const inset=parseFloat(getComputedStyle(target).scrollMarginTop)||0;
-            window.scrollTo({top:Math.ceil(window.scrollY+target.getBoundingClientRect().top-inset),behavior:"instant"});
-            document.getElementById("device-platform-heading")?.focus({preventScroll:true});
-          }}>Skip</a>
-        }/>
+        <div className={styles.copy}>
+          <h1 className={`type-display ${styles.title}`}>
+            <span className="sr-only">메뉴판 하나로 천장 TV, 카운터, 테이블, 손님 휴대폰까지</span>
+            <span aria-hidden="true">메뉴판 하나로<br/><span className={styles.wordSlot}><motion.span key={`${restart.revision}-${chapter}`} className={styles.word} data-hero-word initial={reduced||restart.atStart||elapsed===0?false:{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:reduced?0:.6,ease:[.2,.7,.2,1]}}>{HERO_SCENE_WORDS[chapter]}</motion.span></span>까지</span>
+          </h1>
+          <div className={styles.actions}>
+            <Link href="/templates" className={styles.primary} data-hero-start>30일 무료로 시작</Link>
+            <Link href="/templates" className={styles.secondary} data-hero-templates>템플릿 둘러보기</Link>
+          </div>
+        </div>
       </div>
+      <a className={styles.scrollCue} href="#device-platform" onClick={scrollDown} data-hero-scroll-cue>아래로 내려 보기 <span aria-hidden="true">↓</span></a>
     </div>
   </section>;
 }

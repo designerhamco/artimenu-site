@@ -11,8 +11,16 @@ test("initial hero renders no nested applications and one capture per venue scre
  assert.doesNotMatch(markup,/<iframe\b/);
  assert.match(markup,/data-autoplay="false"/);
  assert.doesNotMatch(markup,/data-scroll-driven|data-live-scene|svh/);
- assert.equal((markup.match(/role="progressbar"/g)??[]).length,4);
- assert.equal((markup.match(/data-hero-segment="/g)??[]).length,4);
+ // 2026-12-18 (canvas HeroLeft): one headline whose word follows the scene, two actions, no captions or progress bar.
+ assert.doesNotMatch(markup,/role="progressbar"|data-hero-segment|data-hero-skip/);
+ assert.equal((markup.match(/<h1\b/g)??[]).length,1);
+ assert.match(markup,/<span class="sr-only">메뉴판 하나로 천장 TV, 카운터, 테이블, 손님 휴대폰까지<\/span>/);
+ assert.match(markup,/data-hero-word="true"[^>]*>천장 TV</);
+ assert.match(markup,/<a class="primary" data-hero-start="true" href="\/templates">30일 무료로 시작<\/a>/);
+ assert.match(markup,/<a class="secondary" data-hero-templates="true" href="\/templates">템플릿 둘러보기<\/a>/);
+ // The first word is visible before any script runs.
+ assert.doesNotMatch(markup,/data-hero-word="true" style="opacity:0/);
+ assert.match(markup,/href="#device-platform"[^>]*data-hero-scroll-cue="true"/);
  assert.doesNotMatch(markup,/data-hero-dots|ARTIMENU ·/);
  assert.equal((markup.match(/data-hero-capture="true"/g)??[]).length,4);
  assert.doesNotMatch(markup,/hero-cafe-v2|expanded\.webp|data-hero-expanded/);
@@ -67,7 +75,8 @@ test("hero runs on its own clock with captured menus only, never live previews o
  assert.match(component,/Math\.min\(100,/);
  assert.match(component,/const playing=loaded&&inView&&visible&&!reduced&&flat!==null/);
  assert.doesNotMatch(component,/HeroLiveMenu|<iframe|setInterval|setTimeout|addEventListener\("scroll"/);
- assert.match(component,/setElapsed\(heroPlaybackStartMs\(index\)\)/);
+ assert.match(component,/HERO_SCENE_GROWTH-1\)\*progressFor\(index\)/);
+ assert.match(component,/const zoom=reduced\?1:/);
  assert.match(css,/\.story \{[^}]*height:100svh/);
  const times=[0,HERO_PHONE_TIMELINE.item[1],HERO_PHONE_TIMELINE.add[1],HERO_PHONE_TIMELINE.cart[1],HERO_PHONE_TIMELINE.typing[1],HERO_PHONE_TIMELINE.order[1],66];
  const forwards=times.map(t=>heroDemoPhase("phone",t));

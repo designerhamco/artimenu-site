@@ -10,6 +10,8 @@ export type SiteSystemViolation = { file: string; rule: string; line: number; de
 export type SiteSystemBaseline = Record<string, Record<string, string[]>>;
 const owners = new Set(["app/globals.css", "styles/ui-system.css", "styles/site-design.css", "styles/site-spacing.css", "styles/typography.css", "styles/theme.css"]);
 const infrastructure = new Set(["components/layout/SitePage.tsx", "components/layout/SitePageHeader.tsx"]);
+// The home page has no SitePageHeader: its hero headline is the page h1 (2026-12-18, canvas HeroLeft).
+const pageHeadingOwners = new Set(["components/marketing/HomeHeroMotion.tsx"]);
 const sharedControls = new Set(["Tabs", "TabsList", "TabsTrigger", "NavigationTabs", "Button", "Input", "Textarea", "InputGroup", "InputGroupInput", "InputGroupAddon", "InputGroupAction", "SearchField", "PasswordField", "FilterToolbar", "ToggleGroup", "ToggleGroupItem", "SelectTrigger", "CategoryFilter"]);
 const headingNames = new Set(["SitePage", "SitePageHeader"]);
 const appearance = /^(?:p[trblxyse]?|h|min-h|max-h|rounded(?:-[a-z]+)?|font|text|bg|border(?:-[trblxyse])?|leading|shadow|opacity)-|^\[(?:padding|font|color|background|border|height|opacity|box-shadow|line-height):/;
@@ -131,7 +133,7 @@ export function auditSiteSystem(files: FileMap): SiteSystemViolation[] {
         const name = bindings.get(raw)?.name ?? raw;
         tags.add(raw);
         const line = tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1;
-        if (raw === "h1" && !infrastructure.has(file)) add(file, "shared-heading", "Use SitePage/SitePageHeader instead of a private h1.", node.getText(tree), line);
+        if (raw === "h1" && !infrastructure.has(file) && !pageHeadingOwners.has(file)) add(file, "shared-heading", "Use SitePage/SitePageHeader instead of a private h1.", node.getText(tree), line);
         const attrs = node.attributes.properties.filter(ts.isJsxAttribute);
         const designPreview = file.startsWith("components/design-system/");
         if (name === "Tabs" && attrs.some(attr => attr.name.getText(tree) === "variant") && !designPreview && !file.startsWith("app/components/ui/")) add(file, "tab-purpose", "Choose a semantic tab purpose instead of a private visual variant.", node.getText(tree), line);
