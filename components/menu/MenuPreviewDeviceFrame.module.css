@@ -87,12 +87,12 @@
 .phoneActions :global([data-preview-start]) { background: var(--ui-text); color: #ffffff; font-weight: 600; }
 
 /* 미리보기 상단 막대 A안 (2026-12-18, canvas "미리보기 상단 막대 정리 시안"; user: "A안으로 만들기"): on a catalog or saved-menu
-   preview bar (with the ‹ name) at 72rem and wider, the bar is three zones — name on the left, the view tools as one
+   preview bar (with the ‹ name) at a 70rem-wide bar and wider, the bar is three zones — name on the left, the view tools as one
    group whose centre sits on the screen centre (기기 · 회전 │ 묶음형 · 채움형 │ 호출 · 주문), the actions on the right.
    When the right side is wider than the left, the tools move left within the space between them instead of overlapping.
    Elsewhere (design editor, phones, narrower bars) the zones are `display: contents`, so the bar is laid out as before. */
 .zone { display: contents; }
-@container (min-width: 72rem) {
+@container (min-width: 70rem) {
   .toolbar.toolbar[data-toolbar-open="true"]:not([data-phone-bar]) .toolbarContent:has(> [data-preview-identity]) {
     display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); gap: 1rem; padding-inline-end: 0;
   }
