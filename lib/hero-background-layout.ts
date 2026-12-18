@@ -66,7 +66,7 @@ export function heroDeviceCamera(view: HeroViewport, scene: typeof scenes[number
     ? Math.max(HERO_STACKED_SCALES[scene] * Math.min(width / 390, height / 844), height / 1536)
     : 1.06 * Math.min(height / 1024, width / 1638);
   const scale = base * zoom;
-  const target = stacked ? [width / 2, height * .34] : [contentLeft + contentWidth * .66, height * .52];
+  const target = stacked ? [width / 2, height * .37] : [contentLeft + contentWidth * .66, height * .52];
   const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
   return {
     x: clamp(target[0] - focus[0] * scale, width - 3072 * scale, 1536 * scale),

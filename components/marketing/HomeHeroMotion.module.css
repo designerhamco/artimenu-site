@@ -35,7 +35,7 @@
 .primary:focus-visible,.secondary:focus-visible,.scrollCue:focus-visible { outline:2px solid #fff; outline-offset:3px; }
 .scrollCue { position:absolute; z-index:3; left:50%; bottom:1.5rem; transform:translateX(-50%); color:#fff; font-size:var(--site-type-13); font-weight:var(--font-weight-semibold); text-decoration:none; opacity:.85; }
 .scrollCue:hover { opacity:1; }
-.story[data-layout="stacked"] .sceneCopy { align-items:flex-end; padding-bottom:112px; }
+.story[data-layout="stacked"] .sceneCopy { align-items:flex-end; padding-bottom:72px; }
 .story[data-layout="stacked"] .copy { width:100%; max-width:none; }
 .story[data-layout="stacked"] .actions { margin-top:1.5rem; }
 .story[data-layout="stacked"] :is(.primary,.secondary) { flex:1 1 0; height:52px; padding:0; font-size:var(--site-type-16); }

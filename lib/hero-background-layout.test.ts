@@ -68,7 +68,7 @@ test("2026-12-18 hero camera puts each device beside the copy (66% of the conten
   for (const view of views) for (const [scene, center] of Object.entries(HERO_DEVICE_CENTERS)) for (const zoom of [1, 1.07]) {
     const camera = heroDeviceCamera(view, scene as keyof typeof HERO_DEVICE_CENTERS, center, zoom);
     const x = camera.x + center[0] * camera.scale, y = camera.y + center[1] * camera.scale;
-    const target = view.stacked ? [view.width / 2, view.height * .34] : [view.contentLeft + view.contentWidth * .66, view.height * .52];
+    const target = view.stacked ? [view.width / 2, view.height * .37] : [view.contentLeft + view.contentWidth * .66, view.height * .52];
     // The device stays on its mark unless the photo edge would show.
     if (camera.y > view.height - 1280 * camera.scale + 1e-6 && camera.y < 256 * camera.scale - 1e-6) assert.ok(Math.abs(y - target[1]) < 1e-6, `${scene} y at ${view.width}`);
     assert.ok(Math.abs(x - target[0]) < 1e-6, `${scene} x at ${view.width}`);
