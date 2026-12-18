@@ -25,7 +25,7 @@ Basic/Dining 원본은 [menu-plan-pricing.ts](../lib/menu-plan-pricing.ts)의 `m
 
 디자인 추가 요금은 없다. 과거 견적/동의 금액은 `legacyMenuPlanPricebook`에 보존하며 현재 가격을 계산하는 원본으로 사용하지 않는다. Display 금액은 [display-pricing.ts](../lib/display-pricing.ts), 실제 신청 준비 상태는 [Display 신청 페이지](../app/apply/display/page.tsx)를 함께 확인한다. Display의 판매/결제 준비 게이트는 열지 않는다. 연간 가격·예전 금액은 과거 계약/환불 호환용일 수 있으므로 신규 월요금으로 사용하지 않는다.
 
-프로모션 기간은 [policy-dates.ts](../lib/policy-dates.ts)가 소유한다. 현재 표시는 2026년 10월 1일~12월 31일이며 실제 적용 여부는 서버의 자격/기간 검증을 따른다. 코드의 현재 가격과 이미 결제·동의한 계약 금액을 구분한다.
+프로모션 기간은 [policy-dates.ts](../lib/policy-dates.ts)가 소유한다. 현재 표시는 2026년 10월 1일~2027년 3월 31일이며 (2026-12-18 사용자 결정으로 12월 31일에서 연장) 실제 적용 여부는 서버의 자격/기간 검증을 따른다. 코드의 현재 가격과 이미 결제·동의한 계약 금액을 구분한다.
 
 ## 체험·청구·기존 계약
 
