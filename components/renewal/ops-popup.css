@@ -403,3 +403,12 @@
 .am .am-pp-types b { display: block; font-size: 15px; font-weight: 700; }
 .am .am-pp-types small { display: block; margin-top: 2px; font-size: 13px; color: #777; }
 .am .am-pp-types > label:has(input:focus-visible) { outline: 2px solid #000; outline-offset: 2px; }
+
+/* Money actions in popups are the screen's one orange button (2026-12-18, canvas TakeoutE; user: 주문받기·결제하기 같은 중요한
+   버튼은 브랜드색): 결제했어요 · 결합 결제 (`data-ops-key`), 직접 주문 받기's 주문 넣기, and the table popup's 결제하기. */
+.am.am-pp .am-pp-foot .am-btn.am-btn-primary[data-ops-key]:not(:disabled),
+.am.am-pp .am-pps-foot > .am-btn[data-pos-submit]:not(:disabled),
+.am.am-pp .am-ops-dfoot-row > .am-btn.am-ops-dfoot-main:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }
+.am.am-pp .am-pp-foot .am-btn.am-btn-primary[data-ops-key]:not(:disabled):hover,
+.am.am-pp .am-pps-foot > .am-btn[data-pos-submit]:not(:disabled):hover,
+.am.am-pp .am-ops-dfoot-row > .am-btn.am-ops-dfoot-main:not(:disabled):hover { border-color: #e63f00; background: #e63f00; }

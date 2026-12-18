@@ -248,7 +248,7 @@ function ManualRegister({ menuSiteId, pickupOrders }: { menuSiteId: string; pick
             <h5>번호 직접 등록</h5>
             <button type="button" aria-label="닫기" onClick={() => setOpen(false)}><X aria-hidden="true" /></button>
           </div>
-          <p>포스 · 배달앱 · 전화 주문 번호를 대기판에 띄워요 (1~9999)</p>
+          <p>포스 · 전화 주문 번호를 대기판에 띄워요 (1~9999)</p>
           <input type="hidden" name="menuSiteId" value={menuSiteId} />
           <label className="am-pk-reg-field">
             <span>번호</span>
@@ -256,7 +256,7 @@ function ManualRegister({ menuSiteId, pickupOrders }: { menuSiteId: string; pick
           </label>
           <label className="am-pk-reg-field">
             <span>메모 <small>(선택)</small></span>
-            <input name="memo" type="text" maxLength={20} placeholder="예: 배달앱" autoComplete="off" className="am-input" />
+            <input name="memo" type="text" maxLength={20} placeholder="예: 전화 주문" autoComplete="off" className="am-input" />
           </label>
           {state.status === "error" && state.message ? <AmNotice tone="error" role="alert">{state.message}</AmNotice> : null}
           <button type="submit" disabled={pending} className={`${amButtonClass({ variant: "primary" })} am-pk-w`}>
