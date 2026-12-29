@@ -7,6 +7,7 @@ import { readMenuOrderSettings } from "@/lib/menu-order-settings";
 
 import { getMenuSiteAccessStateForMenuSite } from "@/lib/server/menu-site-access-service";
 import type { ResolvedTableVisitSession } from "@/lib/server/table-visit-session-service";
+import { hasUnpickedPriceColumn } from "@/lib/server/order-price-column-service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { PostpayOrderInput } from "@/lib/postpay-order-payload";
 import { isPostpayOrderRuntimeEnabledForSite } from "@/lib/postpay-order-runtime";
@@ -111,6 +112,7 @@ export async function submitPostpayOrder({
   try { phone = phoneMode === "hidden" ? null : normalizeOrderPhone(input.notificationPhone); }
   catch { throw new PostpayOrderSubmissionError("휴대폰 번호를 확인해 주세요.", "INVALID_PHONE"); }
   if (phoneMode === "required" && !phone) throw new PostpayOrderSubmissionError("휴대폰 번호를 입력해 주세요.", "INVALID_PHONE");
+  if (await hasUnpickedPriceColumn(supabase, input)) throw new PostpayOrderSubmissionError("메뉴 가격 선택이 바뀌었어요. 메뉴판을 새로고침한 뒤 다시 담아 주세요.", "ITEM_UNAVAILABLE");
   const { data, error } = await supabase.rpc(
     "submit_postpay_order_v3",
     {

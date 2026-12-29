@@ -25,6 +25,7 @@ create table menu_order_option_values(id uuid primary key,menu_site_id uuid,opti
 await db.exec(sql);
 await db.exec(await fs.readFile(new URL('../supabase/migrations/20261204145744_add_course_order_groups.sql',import.meta.url),'utf8'));
 await db.exec(await fs.readFile(new URL('../supabase/migrations/20261204151233_order_item_price_options.sql',import.meta.url),'utf8'));
+await db.exec(await fs.readFile(new URL('../supabase/migrations/20261229020213_order_price_columns_without_groups.sql',import.meta.url),'utf8'));
 const u=()=>crypto.randomUUID();
 const site=u(),table=u(),session=u(),cat=u(),hot=u(),ice=u(),tea=u(),plain=u(),legacy=u(),vHot=u(),vIce=u(),staff=u();
 await q('insert into menu_sites(id) values($1)',[site]);await q('insert into menu_tables(id,menu_site_id) values($1,$2)',[table,site]);
@@ -113,4 +114,17 @@ await ok([L(single,[],[])],90000);
 await ok([L(single,[oSingle],[])],90000);
 await ok([L(plain,[],[])],3000);
 await ok([L(tea,[vHot],['s30'])],4500);
+// Price columns without option groups (2026-12-29): the picked column is charged and recorded.
+const latte=u(),lHot=u(),lIce=u(),lHidden=u(),large=u();
+await q("insert into menu_items(id,menu_site_id,name,price,category_id) values($1,$2,'카푸치노',5000,$3)",[latte,site,cat]);
+await q("insert into menu_category_price_columns values($1,$2,$3,'LARGE')",[large,cat,site]);
+await q("insert into menu_item_price_column_values values($1,$4,$5,5000,true),($2,$4,$6,5500,true),($3,$4,$7,7000,false)",[lHot,lIce,lHidden,latte,hot,ice,large]);
+const lr=await ok([L(latte,[lIce],[],{quantity:2})],11000);
+assert.deepEqual((await q('select o.group_name_snapshot g,o.value_name_snapshot v from menu_customer_order_item_options o join menu_customer_order_items i on i.id=o.order_item_id where i.order_id=$1',[lr.order_id])),[{g:'가격 옵션',v:'ICE'}]);
+await ok([L(latte,[lHot],[])],5000);
+await bad([L(latte,[lHot,lIce],[])]);
+await bad([L(latte,[lHidden],[])]);
+await bad([L(latte,[vIce],[])]);
+// Menus still open on the old code send no pick; the app server refuses new ones.
+await ok([L(latte,[],[])],5000);
 console.log('checks',n);

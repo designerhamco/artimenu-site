@@ -29,3 +29,8 @@ export function isOrderOptionSelectionValid(
   if (count > 0 && count < group.minSelections) return false;
   return count <= group.maxSelections;
 }
+
+/** A menu sold in one price column only (ICE) opens with it picked; two or more are left for the customer to pick. */
+export function getInitialOrderOptionIds(groups: PostpayOrderCatalogOptionGroup[]) {
+  return new Set(groups.flatMap(group => group.isRequired && group.values.length === 1 && group.values[0].priceColumnId ? [group.values[0].id] : []));
+}

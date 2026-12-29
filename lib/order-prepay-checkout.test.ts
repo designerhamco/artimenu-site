@@ -72,7 +72,7 @@ function service(db: ReturnType<typeof fakeDb>) {
     "@/lib/order-prepay-verification": { checkPrepayResult, shouldAutoCancel },
     "@/lib/order-prepay-checkout": { prepayMethodLabel, prepayOrderFailure, prepayOrderName, prepayWindowFailure },
     "@/lib/order-pg-toss": { TossApiError, createTossClient: () => { throw new Error("real toss"); }, createTossOrderId: () => "AM-new" },
-    "@/lib/postpay-order-runtime": {}, "@/lib/service-tiers": {}, "@/lib/server/menu-site-access-service": {},
+    "@/lib/postpay-order-runtime": {}, "@/lib/service-tiers": {}, "@/lib/server/menu-site-access-service": {}, "@/lib/server/order-price-column-service": {},
     "@/lib/supabase/admin": { createAdminClient: () => db.client }, "./order-pg-secret-store": { openOrderPgSecret: () => "test_sk_x" },
   };
   new Function("require", "module", "exports", output)((name: string) => { if (!(name in deps)) throw new Error(`unmocked ${name}`); return deps[name]; }, mod, mod.exports);

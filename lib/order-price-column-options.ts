@@ -35,3 +35,21 @@ export function getOrderPriceColumnOptions(
     },
   };
 }
+
+/** Menus whose visible price columns carry a price but whose order line picked none of them. */
+export function findUnpickedPriceColumnItemIds(
+  lines: { menuItemId?: string; optionValueIds: string[] }[],
+  items: { id: string; category_id: string | null }[],
+  values: { id: string; menu_item_id: string; price_column_id: string }[],
+  columns: { id: string; category_id: string }[],
+) {
+  const categoryByItem = new Map(items.map(item => [item.id, item.category_id]));
+  const categoryByColumn = new Map(columns.map(column => [column.id, column.category_id]));
+  return lines.flatMap(line => {
+    if (!line.menuItemId) return [];
+    const selectable = values.filter(value => value.menu_item_id === line.menuItemId
+      && categoryByColumn.has(value.price_column_id)
+      && categoryByColumn.get(value.price_column_id) === categoryByItem.get(line.menuItemId));
+    return selectable.length > 0 && !selectable.some(value => line.optionValueIds.includes(value.id)) ? [line.menuItemId] : [];
+  });
+}

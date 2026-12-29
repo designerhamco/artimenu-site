@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
 import * as orderCustomization from "./menu-order-customization";
+import { getInitialOrderOptionIds } from "./order-cart-options";
 import * as orderPriceColumns from "./order-price-column-options";
 
 function fixture({ enabled = true, failed = false, scoped = false, priceOptions = [] as unknown[] } = {}) {
@@ -68,6 +69,39 @@ test("실제 주문 카탈로그는 조건부 상품 옵션에 저장된 컬럼 
   assert.deepEqual(item?.optionGroups[0].values.map(option => [option.priceColumnId, option.name, option.priceDelta]),
     [["single", "단품", 0], ["set", "세트", 3900]]);
   assert.deepEqual(item?.customization?.priceColumnIds, ["set"]);
+});
+
+test("주문 옵션이 없는 메뉴도 HOT / ICE 가격이 있으면 손님이 하나를 고른다", async () => {
+  const { service } = fixture();
+  const load = async (prices: (number | null)[]) => (await service.getPostpayOrderCatalog("site", {
+    categories: [{ id: "ordinary", visible: true, priceColumns: [{ id: "hot", label: "HOT", visible: true }, { id: "ice", label: "ICE", visible: true }] }],
+    items: [{ id: "ordinary", category_id: "ordinary", priceColumnValues: prices.map((price, index) => ({ id: ["hot-value", "ice-value"][index], priceColumnId: ["hot", "ice"][index], price, visible: price != null })) }],
+    timeSales: [], initialNowMs: 0,
+  } as unknown as Parameters<typeof service.getPostpayOrderCatalog>[1])).find(entry => entry.id === "ordinary");
+  const both = await load([5000, 5500]);
+  assert.equal(both?.price, 5000);
+  assert.equal(both?.optionGroups[0].isRequired, true);
+  assert.deepEqual(both?.optionGroups[0].values.map(option => [option.id, option.name, option.priceDelta]), [["hot-value", "HOT", 0], ["ice-value", "ICE", 500]]);
+  const iceOnly = await load([null, 5500]);
+  assert.equal(iceOnly?.price, 5500);
+  assert.deepEqual([...getInitialOrderOptionIds(iceOnly?.optionGroups ?? [])], ["ice-value"]);
+  assert.deepEqual([...getInitialOrderOptionIds(both?.optionGroups ?? [])], []);
+  const single = await load([null, null]);
+  assert.equal(single?.price, 5000);
+  assert.deepEqual(single?.optionGroups, []);
+});
+
+test("가격 컬럼을 고르지 않은 주문 줄을 찾는다", () => {
+  const items = [{ id: "latte", category_id: "coffee" }, { id: "cookie", category_id: "dessert" }];
+  const values = [{ id: "hot-value", menu_item_id: "latte", price_column_id: "hot" }, { id: "moved-value", menu_item_id: "cookie", price_column_id: "hot" }];
+  const find = (menuItemId: string | undefined, optionValueIds: string[], columns = [{ id: "hot", category_id: "coffee" }]) =>
+    orderPriceColumns.findUnpickedPriceColumnItemIds([{ menuItemId, optionValueIds }], items, values, columns);
+  assert.deepEqual(find("latte", []), ["latte"]);
+  assert.deepEqual(find("latte", ["other"]), ["latte"]);
+  assert.deepEqual(find("latte", ["hot-value"]), []);
+  assert.deepEqual(find("latte", [], []), []);
+  assert.deepEqual(find("cookie", []), []);
+  assert.deepEqual(find(undefined, []), []);
 });
 
 test("가격 옵션(Glass / Bottle)으로 값을 매긴 메뉴는 고른 옵션 가격으로 주문 목록에 나온다", async () => {

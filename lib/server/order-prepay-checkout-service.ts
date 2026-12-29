@@ -18,6 +18,7 @@ import { isPostpayOrderRuntimeEnabledForSite } from "@/lib/postpay-order-runtime
 import { accessAllowsTierFeature } from "@/lib/service-tiers";
 import { getMenuSiteAccessStateForMenuSite } from "@/lib/server/menu-site-access-service";
 import type { ResolvedTableVisitSession } from "@/lib/server/table-visit-session-service";
+import { hasUnpickedPriceColumn } from "@/lib/server/order-price-column-service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { openOrderPgSecret } from "./order-pg-secret-store";
 
@@ -109,6 +110,7 @@ export async function preparePrepayCheckout({ input, tableSession }: { input: Po
     throw new PrepayCheckoutError("이미 처리한 결제예요. 주문내역을 확인해 주세요.", "PREPAY_DUPLICATE");
   }
 
+  if (await hasUnpickedPriceColumn(supabase, input)) throw new PrepayCheckoutError("메뉴 가격 선택이 바뀌었어요. 메뉴판을 새로고침한 뒤 다시 담아 주세요.", "ITEM_UNAVAILABLE");
   const { data: amount, error: quoteError } = await supabase.rpc("quote_prepay_order", {
     p_menu_site_id: input.menuSiteId, p_table_visit_session_id: tableSession.id,
     p_request_text: input.requestText as string, p_lines: input.lines as unknown as never,

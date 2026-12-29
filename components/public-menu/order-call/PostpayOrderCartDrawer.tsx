@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import {
   toggleOrderOption,
+  getInitialOrderOptionIds,
   isOrderOptionSelectionValid,
 } from "@/lib/order-cart-options";
 import { createPortal } from "react-dom";
@@ -440,7 +441,7 @@ export default function PostpayOrderCartDrawer({
       if (cancelled) return;
       setActiveItem(item);
       setEditingLineKey(null);
-      setSelectedOptionIds(new Set());
+      setSelectedOptionIds(getInitialOrderOptionIds(item.optionGroups));
       setProductOption(null);
       setLineRequest("");
       setChoiceIds([]);
