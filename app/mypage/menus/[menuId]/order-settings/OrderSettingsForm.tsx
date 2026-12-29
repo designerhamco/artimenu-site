@@ -138,7 +138,7 @@ export default function OrderSettingsForm({
             <SettingSwitch id={`${ids}-feature`} name={featureKey} checked={canTurnOn && featureEnabled} onCheckedChange={setFeatureEnabled}
               disabled={pending || !canTurnOn || (!runtime[section] && !featureEnabled)} describedBy={blocked ? blockedId : undefined} />
           </StRow>
-          {blocked ? <div id={blockedId} className="am-st-srow-note"><AmNotice tone="info">{blocked.text}{blockedLink ? <> <Link href={blockedLink.href} className="am-link">{blockedLink.label}</Link></> : null}</AmNotice></div> : null}
+          {blocked ? <div id={blockedId} className="am-st-srow-note"><AmNotice tone="warning">{blocked.text}{blockedLink ? <> <Link href={blockedLink.href} className="am-link">{blockedLink.label}</Link></> : null}</AmNotice></div> : null}
         </StCard>
         </div>
         {section === "orders" ? <>
