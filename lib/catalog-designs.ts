@@ -21,7 +21,7 @@ export type CatalogLayoutFilter = typeof CATALOG_LAYOUT_FILTERS[number]['key'];
 export function normalizeCatalogLayoutFilter(value: unknown): CatalogLayoutFilter {
   return value === 'list' || value === 'album' ? value : 'all';
 }
-export type CatalogImage = { src: string; label: string };
+export type CatalogImage = { src: string; label: string; motion?: string };
 export type CatalogDesign = CatalogFacets & {
   id: string; name: string; description: string; service: CatalogService; kind: CatalogKind;
   templateKey: string; structureLabel: string; itemLayout: 'list' | 'album'; categories: TemplateCategoryKey[];
@@ -115,6 +115,16 @@ const catalogGalleries: Readonly<Partial<Record<string, readonly CatalogImage[]>
     { src: '/template-previews/fast_food_loop_bagel_a-desktop-20261229b.jpg', label: 'PC 메뉴 모니터' },
     { src: '/template-previews/fast_food_loop_bagel_a-tablet-stand-20261229b.jpg', label: '태블릿 스탠드' },
     { src: '/template-previews/fast_food_loop_bagel_a-tablet-kiosk-20261229b.jpg', label: '태블릿 키오스크' },
+  ],
+  // One moving thumbnail each (2026-12-29): the tablet turns through the menu pages, the left monitor plays the video.
+  dining_aube_table_a: [
+    { src: '/template-previews/dining_aube_table_a-tablet-hands-20261229.jpg', label: '손에 든 태블릿 메뉴판', motion: '/template-previews/dining_aube_table_a-tablet-hands-motion-20261229.webp' },
+  ],
+  dining_aube_table_b: [
+    { src: '/template-previews/dining_aube_table_b-tablet-hands-20261229.jpg', label: '손에 든 태블릿 메뉴판', motion: '/template-previews/dining_aube_table_b-tablet-hands-motion-20261229.webp' },
+  ],
+  display_menu_a: [
+    { src: '/template-previews/display_menu_a-ceiling-three-20261229.jpg', label: '천장 모니터 3대', motion: '/template-previews/display_menu_a-ceiling-three-motion-20261229.webp' },
   ],
 };
 const designers: CatalogDesign[]=templateCatalog.filter(t=>t.status==='available'||t.key==='cafe_round_focus_a').map(t=>{
