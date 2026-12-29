@@ -88,7 +88,7 @@ const catalogImages: Readonly<Partial<Record<string, string>>> = {
 const catalogGalleries: Readonly<Partial<Record<string, readonly CatalogImage[]>>> = {
   cafe_sunday_roasters_a: [
     { src: '/template-previews/cafe_sunday_roasters_a-tablet-20261113.jpg', label: '태블릿 스탠드' },
-    { src: '/template-previews/cafe_sunday_roasters_a-mobile-20261113.jpg', label: '모바일 QR 메뉴' },
+    { src: '/template-previews/cafe_sunday_roasters_a-mobile-20261229.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/cafe_sunday_roasters_a-tablet-kiosk-20261113.jpg', label: '태블릿 키오스크' },
     { src: '/template-previews/cafe_sunday_roasters_a-desktop-20261229.jpg', label: 'PC 메뉴 모니터' },
   ],
