@@ -36,6 +36,9 @@ export function menuColorContrast(first: string, second: string) {
 }
 /** Readable ink on a Dining left-navigation fill the user picked (background or 메뉴 버튼 색). */
 export const getSidebarAutoInk = (fill: string) => menuColorContrast(fill, "#ffffff") >= 4.5 ? "#ffffff" : "#191c1b";
+/** Dining PREV · NEXT gray, and the readable ink that replaces it on a picked page background it is too faint on. */
+export const DINING_PAGE_NAV_INK = "#5d6470";
+export const getDiningPageNavInk = (page: string) => menuColorContrast(DINING_PAGE_NAV_INK, page) >= 4.5 ? undefined : getSidebarAutoInk(page);
 export function resolveMenuInteractionTheme({ category, pageTitle, surfaces, inks = [] }: {
   category: string; pageTitle?: string; surfaces: string[]; inks?: string[];
 }) {

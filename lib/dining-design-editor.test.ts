@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import MenuAppearanceScope from "../components/menu-templates/shared/MenuAppearanceScope";
 import { applyBasicEditorPreviewDesign } from "./basic-editor-preview-design";
 import { buildMenuDesignReset } from "./menu-design-mutation";
 import { readPreviewDesign, serializePreviewDesign } from "./menu-preview-design";
 import { readMenuSurfaceSettings } from "./menu-design-surfaces";
+import { DINING_PAGE_NAV_INK, getDiningPageNavInk, menuColorContrast } from "./menu-interaction-theme";
 
 // Dining 디자인 편집 (2026-12-03): the design editor window saves the same keys as the old Dining 디자인 form,
 // plus 커버 배경색 진하기 moved from the 커버 페이지 tab.
@@ -55,5 +60,30 @@ test("The design editor never saves 텍스트칩 colours (2026-12-29); a colour 
     assert.deepEqual(applyBasicEditorPreviewDesign({}, {}, key, { chipColors: { generalBackground: "#0d172a", saleBackground: "#ff0000" } }, false), {});
     const old = { design: { chipColors: { generalBackground: "#0D172A" } } };
     assert.deepEqual(applyBasicEditorPreviewDesign(old, {}, key, { chipColors: { generalBackground: "#ffffff" } }, false), old);
+  }
+});
+
+test("the paged Dining bottom fade follows the saved page background and stays white without one", async () => {
+  const css = await readFile(new URL("../components/menu-templates/DiningAubeTableA.css", import.meta.url), "utf8");
+  const fade = css.split("\n").find((line) => line.startsWith(".aube-table-bottom-fade {") && line.includes("background:"));
+  assert.ok(fade);
+  assert.equal(fade.match(/var\(--menu-design-page-rgb, 255, 255, 255\)/g)?.length, 3);
+  assert.doesNotMatch(fade.replaceAll("var(--menu-design-page-rgb, 255, 255, 255)", ""), /255|#fff/i);
+
+  const channels = (pageSettings: unknown) => {
+    const props = { pageSettings, templateKey: "dining_aube_table_a", children: null };
+    return renderToStaticMarkup(createElement(MenuAppearanceScope, props)).match(/--menu-design-page-rgb:([^;"]+)/)?.[1];
+  };
+  const saved = applyBasicEditorPreviewDesign({}, {}, "dining_aube_table_a", { pageBackground: "#1E2B26" }, false);
+  assert.equal(channels(saved), "30, 43, 38");
+  assert.equal(channels({}), undefined);
+});
+
+test("Dining PREV · NEXT keep their gray where it reads and switch only on backgrounds where it is too faint", () => {
+  assert.equal(getDiningPageNavInk("#FFFFFF"), undefined);
+  assert.equal(getDiningPageNavInk("#FAF7F2"), undefined);
+  assert.equal(getDiningPageNavInk("#1E2B26"), "#ffffff");
+  for (const page of ["#1E2B26", "#F3D9C6", "#401E24", "#C5A165"]) {
+    assert.ok(menuColorContrast(getDiningPageNavInk(page) ?? DINING_PAGE_NAV_INK, page) >= 4.5, page);
   }
 });
