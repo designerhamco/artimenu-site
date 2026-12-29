@@ -13,7 +13,7 @@ const BASIC_FEATURE_EXPECTATIONS = {
   cafe_design_a: { widgets: true, images: true, starterImages: false, starterBadges: true, priceOptions: true, cover: "section", timeSales: 2, soldOut: 0 },
   cafe_mocha_forest_a: { widgets: true, images: true, starterImages: false, starterBadges: true, priceOptions: true, cover: "section", timeSales: 2, soldOut: 0 },
   cafe_sunday_line_a: { widgets: true, images: true, starterImages: false, starterBadges: true, priceOptions: true, cover: "section", timeSales: 2, soldOut: 0 },
-  cafe_van_gogh_a: { widgets: true, images: true, starterImages: false, starterBadges: false, priceOptions: true, cover: "section", timeSales: 2, soldOut: 0 },
+  cafe_van_gogh_a: { widgets: true, images: true, starterImages: true, starterBadges: false, priceOptions: true, cover: "section", timeSales: 2, soldOut: 0 },
   cafe_round_focus_a: { widgets: true, images: true, starterImages: true, starterBadges: true, priceOptions: true, cover: "section", timeSales: 2, soldOut: 0 },
   fast_food_loop_bagel_a: { widgets: true, images: true, starterImages: true, starterBadges: true, priceOptions: true, cover: "section", timeSales: 2, soldOut: 0 },
   cafe_brew_chapter_a: { widgets: false, images: true, starterImages: true, starterBadges: true, priceOptions: true, cover: "page", timeSales: 1, soldOut: 1 },

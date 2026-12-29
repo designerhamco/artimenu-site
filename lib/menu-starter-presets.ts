@@ -1496,10 +1496,10 @@ cafeVanGoghStarterPreset.pages = [
         name: "ANTIPASTI",
         section_key: "main_menu",
         items: [
-          item("부라타 카프레제", 19000, "갓 만든 부라타 치즈를 가르면 흘러나오는 크림에 제철 토마토와 바질, 엑스트라 버진 올리브유를 곁들였습니다", { key: "burrata-caprese" }),
-          item("프로슈토 에 멜로네", 21000, "18개월 숙성한 파르마산 프로슈토를 달콤한 멜론 위에 얹어 짭조름함과 단맛을 함께 즐기는 전채입니다", { key: "prosciutto-melone" }),
-          item("브루스케타 트리오", 14000, "구운 사워도우 위에 토마토 바질, 버섯 트러플, 리코타 꿀 세 가지 토핑을 올려 한 입씩 나눠 먹기 좋습니다", { key: "bruschetta-trio" }),
-          item("아란치니", 13000, "라구 소스와 모차렐라를 채운 리소토 볼을 바삭하게 튀겨 매콤한 아라비아타 소스와 함께 냅니다", { key: "arancini" }),
+          item("부라타 카프레제", 19000, "갓 만든 부라타 치즈를 가르면 흘러나오는 크림에 제철 토마토와 바질, 엑스트라 버진 올리브유를 곁들였습니다", { key: "burrata-caprese", image_url: "/menu-templates/cafe_van_gogh_a/burrata-caprese.jpg" }),
+          item("프로슈토 에 멜로네", 21000, "18개월 숙성한 파르마산 프로슈토를 달콤한 멜론 위에 얹어 짭조름함과 단맛을 함께 즐기는 전채입니다", { key: "prosciutto-melone", image_url: "/menu-templates/cafe_van_gogh_a/prosciutto-melone.jpg" }),
+          item("브루스케타 트리오", 14000, "구운 사워도우 위에 토마토 바질, 버섯 트러플, 리코타 꿀 세 가지 토핑을 올려 한 입씩 나눠 먹기 좋습니다", { key: "bruschetta-trio", image_url: "/menu-templates/cafe_van_gogh_a/bruschetta-trio.jpg" }),
+          item("아란치니", 13000, "라구 소스와 모차렐라를 채운 리소토 볼을 바삭하게 튀겨 매콤한 아라비아타 소스와 함께 냅니다", { key: "arancini", image_url: "/menu-templates/cafe_van_gogh_a/arancini.jpg" }),
         ],
       },
       {
@@ -1507,10 +1507,10 @@ cafeVanGoghStarterPreset.pages = [
         name: "PASTA",
         section_key: "main_menu",
         items: [
-          item("카초 에 페페", 18000, "생면 톤나렐리에 페코리노 로마노와 굵게 간 후추만으로 맛을 낸 로마식 파스타로 단순하지만 깊은 맛입니다", { key: "cacio-e-pepe" }),
-          item("카르보나라", 19000, "관찰레와 달걀 노른자, 페코리노 치즈로 크림 없이 진하게 만드는 정통 방식의 카르보나라입니다", { key: "carbonara" }),
-          item("봉골레", 21000, "바지락을 화이트 와인과 마늘로 쪄 낸 국물에 링귀네를 버무리고 이탈리안 파슬리로 향을 더했습니다", { key: "vongole" }),
-          item("탈리아텔레 알 라구", 22000, "소고기와 돼지고기를 레드 와인에 네 시간 동안 끓인 볼로냐식 라구를 넓은 생면 탈리아텔레에 얹었습니다", { key: "tagliatelle-ragu" }),
+          item("카초 에 페페", 18000, "생면 톤나렐리에 페코리노 로마노와 굵게 간 후추만으로 맛을 낸 로마식 파스타로 단순하지만 깊은 맛입니다", { key: "cacio-e-pepe", image_url: "/menu-templates/cafe_van_gogh_a/cacio-e-pepe.jpg" }),
+          item("카르보나라", 19000, "관찰레와 달걀 노른자, 페코리노 치즈로 크림 없이 진하게 만드는 정통 방식의 카르보나라입니다", { key: "carbonara", image_url: "/menu-templates/cafe_van_gogh_a/carbonara.jpg" }),
+          item("봉골레", 21000, "바지락을 화이트 와인과 마늘로 쪄 낸 국물에 링귀네를 버무리고 이탈리안 파슬리로 향을 더했습니다", { key: "vongole", image_url: "/menu-templates/cafe_van_gogh_a/vongole.jpg" }),
+          item("탈리아텔레 알 라구", 22000, "소고기와 돼지고기를 레드 와인에 네 시간 동안 끓인 볼로냐식 라구를 넓은 생면 탈리아텔레에 얹었습니다", { key: "tagliatelle-ragu", image_url: "/menu-templates/cafe_van_gogh_a/tagliatelle-ragu.jpg" }),
         ],
       },
       {
@@ -1518,10 +1518,10 @@ cafeVanGoghStarterPreset.pages = [
         name: "PIZZA",
         section_key: "main_menu",
         items: [
-          item("마르게리타", 18000, "산 마르차노 토마토 소스와 생 모차렐라, 바질만 올려 장작 화덕에서 90초 동안 구워 낸 나폴리 피자입니다", { key: "margherita" }),
-          item("디아볼라", 20000, "매콤한 살라미와 칼라브리아 고추 오일을 더해 끝맛이 알싸하게 남는 피자로 맥주와 잘 어울립니다", { key: "diavola" }),
-          item("콰트로 포르마지", 22000, "모차렐라, 고르곤졸라, 탈레지오, 파르미지아노 네 가지 치즈를 올리고 꿀을 곁들여 단짠으로 즐깁니다", { key: "quattro-formaggi" }),
-          item("프로슈토 에 루콜라", 23000, "화덕에서 막 나온 피자 위에 프로슈토와 루콜라, 파르미지아노를 듬뿍 얹어 신선하게 마무리했습니다", { key: "prosciutto-rucola" }),
+          item("마르게리타", 18000, "산 마르차노 토마토 소스와 생 모차렐라, 바질만 올려 장작 화덕에서 90초 동안 구워 낸 나폴리 피자입니다", { key: "margherita", image_url: "/menu-templates/cafe_van_gogh_a/margherita.jpg" }),
+          item("디아볼라", 20000, "매콤한 살라미와 칼라브리아 고추 오일을 더해 끝맛이 알싸하게 남는 피자로 맥주와 잘 어울립니다", { key: "diavola", image_url: "/menu-templates/cafe_van_gogh_a/diavola.jpg" }),
+          item("콰트로 포르마지", 22000, "모차렐라, 고르곤졸라, 탈레지오, 파르미지아노 네 가지 치즈를 올리고 꿀을 곁들여 단짠으로 즐깁니다", { key: "quattro-formaggi", image_url: "/menu-templates/cafe_van_gogh_a/quattro-formaggi.jpg" }),
+          item("프로슈토 에 루콜라", 23000, "화덕에서 막 나온 피자 위에 프로슈토와 루콜라, 파르미지아노를 듬뿍 얹어 신선하게 마무리했습니다", { key: "prosciutto-rucola", image_url: "/menu-templates/cafe_van_gogh_a/prosciutto-rucola.jpg" }),
         ],
       },
       {
@@ -1529,10 +1529,10 @@ cafeVanGoghStarterPreset.pages = [
         name: "SECONDI",
         section_key: "dessert_drink",
         items: [
-          item("비스테카 알라 피오렌티나", 58000, "두툼한 티본 스테이크를 숯불에 구워 굵은 소금과 로즈메리, 올리브유만으로 피렌체식으로 냅니다", { key: "bistecca", price_note: "WITH SIDE" }),
-          item("살팀보카", 29000, "얇게 편 송아지 고기에 프로슈토와 세이지를 얹어 버터와 화이트 와인 소스로 부드럽게 익혔습니다", { key: "saltimbocca", price_note: "WITH SIDE" }),
-          item("오소부코", 34000, "송아지 정강이를 채소와 토마토에 오래 끓여 뼈 속 골수까지 부드럽게 즐기는 밀라노식 찜 요리입니다", { key: "ossobuco", price_note: "WITH SIDE" }),
-          item("해산물 그릴", 32000, "오늘 들어온 새우와 오징어, 흰살생선을 숯불에 굽고 레몬과 허브 살사 베르데를 곁들였습니다", { key: "grigliata-mare", price_note: "WITH SIDE" }),
+          item("비스테카 알라 피오렌티나", 58000, "두툼한 티본 스테이크를 숯불에 구워 굵은 소금과 로즈메리, 올리브유만으로 피렌체식으로 냅니다", { key: "bistecca", image_url: "/menu-templates/cafe_van_gogh_a/bistecca.jpg", price_note: "WITH SIDE" }),
+          item("살팀보카", 29000, "얇게 편 송아지 고기에 프로슈토와 세이지를 얹어 버터와 화이트 와인 소스로 부드럽게 익혔습니다", { key: "saltimbocca", image_url: "/menu-templates/cafe_van_gogh_a/saltimbocca.jpg", price_note: "WITH SIDE" }),
+          item("오소부코", 34000, "송아지 정강이를 채소와 토마토에 오래 끓여 뼈 속 골수까지 부드럽게 즐기는 밀라노식 찜 요리입니다", { key: "ossobuco", image_url: "/menu-templates/cafe_van_gogh_a/ossobuco.jpg", price_note: "WITH SIDE" }),
+          item("해산물 그릴", 32000, "오늘 들어온 새우와 오징어, 흰살생선을 숯불에 굽고 레몬과 허브 살사 베르데를 곁들였습니다", { key: "grigliata-mare", image_url: "/menu-templates/cafe_van_gogh_a/grigliata-mare.jpg", price_note: "WITH SIDE" }),
         ],
       },
       {
@@ -1540,10 +1540,10 @@ cafeVanGoghStarterPreset.pages = [
         name: "DOLCI",
         section_key: "dessert_drink",
         items: [
-          item("티라미수", 9000, "에스프레소에 적신 사보이아르디와 마스카르포네 크림을 겹겹이 쌓아 하루 동안 숙성한 하우스 티라미수입니다", { key: "tiramisu" }),
-          item("판나코타", 8000, "바닐라 빈을 넣어 부드럽게 굳힌 크림 푸딩에 새콤한 베리 콤포트를 얹어 산뜻하게 마무리합니다", { key: "panna-cotta" }),
-          item("칸놀리", 8000, "바삭한 원통 모양 과자 안에 리코타 크림과 피스타치오, 초콜릿 칩을 채운 시칠리아 디저트입니다", { key: "cannoli" }),
-          item("아포가토", 7000, "바닐라 젤라토 위에 갓 추출한 에스프레소를 부어 따뜻함과 차가움을 한 번에 즐기는 디저트입니다", { key: "affogato" }),
+          item("티라미수", 9000, "에스프레소에 적신 사보이아르디와 마스카르포네 크림을 겹겹이 쌓아 하루 동안 숙성한 하우스 티라미수입니다", { key: "tiramisu", image_url: "/menu-templates/cafe_van_gogh_a/tiramisu.jpg" }),
+          item("판나코타", 8000, "바닐라 빈을 넣어 부드럽게 굳힌 크림 푸딩에 새콤한 베리 콤포트를 얹어 산뜻하게 마무리합니다", { key: "panna-cotta", image_url: "/menu-templates/cafe_van_gogh_a/panna-cotta.jpg" }),
+          item("칸놀리", 8000, "바삭한 원통 모양 과자 안에 리코타 크림과 피스타치오, 초콜릿 칩을 채운 시칠리아 디저트입니다", { key: "cannoli", image_url: "/menu-templates/cafe_van_gogh_a/cannoli.jpg" }),
+          item("아포가토", 7000, "바닐라 젤라토 위에 갓 추출한 에스프레소를 부어 따뜻함과 차가움을 한 번에 즐기는 디저트입니다", { key: "affogato", image_url: "/menu-templates/cafe_van_gogh_a/affogato.jpg" }),
         ],
       },
       {
