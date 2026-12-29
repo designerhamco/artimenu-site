@@ -10,14 +10,16 @@ const METHODS: Record<string, string> = { manual_card: "카드", manual_cash: "�
 
 const kstDay = (value: string) => new Date(Date.parse(value) + 9 * 3_600_000).toISOString().slice(0, 10);
 
-/** "14:38"; "12.14 14:38" when the list spans more than one day; "2025.12.30 14:38" when it crosses a year (KST). */
+/** "14:38"; "12.14 14:38" when the list spans more than one day; "2025.12.30 14:38" when it crosses a year (KST).
+    The date is its own span so phones can put it on the line above the time. */
 const shortTime = (value: string, withDate = false, withYear = false) => {
   const date = new Date(Date.parse(value) + 9 * 3_600_000);
   if (!Number.isFinite(date.getTime())) return "–";
   const pad = (n: number) => String(n).padStart(2, "0");
   const time = `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
   const day = `${pad(date.getUTCMonth() + 1)}.${pad(date.getUTCDate())}`;
-  return withYear ? `${date.getUTCFullYear()}.${day} ${time}` : withDate ? `${day} ${time}` : time;
+  if (!withDate && !withYear) return time;
+  return <><span>{withYear ? `${date.getUTCFullYear()}.${day}` : day}</span> <span>{time}</span></>;
 };
 
 /** One chip per order (OpsSubC 02-2): 완료 · 진행 중 · {단계} · 취소 · {사유} · 환불 · {사유}. */
@@ -52,7 +54,7 @@ export default function OrderHistoryTable({ orders, floorPlan, open }: {
   const rooms = new Map(getOperationHistoryRows(floorPlan, orders).flatMap(row => row.record ? [[row.record.id, row.roomName] as const] : []));
   return (
     <div className="am-ops-tablewrap">
-      <table className="am-ops-otable" data-history aria-label="주문 이력">
+      <table className="am-ops-otable" data-history data-dates={manyYears ? "year" : manyDays ? "day" : undefined} aria-label="주문 이력">
         <thead><tr><th>주문 시각</th><th>주문번호</th><th>룸</th><th>테이블</th><th>메뉴</th><th>결제</th><th>상태</th><th>처리한 사람</th><th data-align="end">금액</th><th data-align="end"><span className="sr-only">상세</span></th></tr></thead>
         <tbody>
           {orders.length ? orders.map(order => {
