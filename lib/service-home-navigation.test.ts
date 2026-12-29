@@ -4,13 +4,14 @@ import { readFileSync } from "node:fs";
 import { activeHomeService, HOME_OPERATIONS_HREF, HOME_OPERATIONS_ID, isServiceHomeHref, SERVICE_HOME_HREFS } from "./service-home-navigation";
 import { SITE_NAV_ITEMS, isSiteNavItemActive } from "./site-navigation";
 
-test("서비스 lists the 베이직 page and two home cards, and 주문·주방 관리 opens its own home section", () => {
+test("서비스 lists the 베이직 and 다이닝 pages and one home card, and 주문·주방 관리 opens its own home section", () => {
   assert.deepEqual(SITE_NAV_ITEMS.map(item => item.label), ["서비스", "주문·주방 관리", "디자인 템플릿", "요금", "고객센터"]);
   const [services, operations, templates, pricing, support] = SITE_NAV_ITEMS;
   assert.deepEqual(services.links?.map(link => link.href), Object.values(SERVICE_HOME_HREFS));
-  assert.deepEqual(services.links!.map(link => isServiceHomeHref(link.href)), [false, true, true]);
+  assert.deepEqual(services.links!.map(link => isServiceHomeHref(link.href)), [false, false, true]);
   assert.equal(services.links![0].href, "/basic");
-  assert.ok(isSiteNavItemActive(services, "/basic"));
+  assert.equal(services.links![1].href, "/dining");
+  for (const page of ["/basic", "/dining"]) assert.ok(isSiteNavItemActive(services, page));
   assert.equal(operations.path, HOME_OPERATIONS_HREF);
   assert.ok(isServiceHomeHref(operations.path));
   assert.ok(isSiteNavItemActive(operations, "/", HOME_OPERATIONS_ID));
@@ -19,7 +20,7 @@ test("서비스 lists the 베이직 page and two home cards, and 주문·주방 
   assert.ok(isSiteNavItemActive(templates, "/templates/example"));
   assert.ok(isSiteNavItemActive(pricing, "/pricing"));
   assert.ok(isSiteNavItemActive(support, "/guides/example"));
-  for (const href of ["/", "/basic", "/templates", "/#unknown", { pathname: "/" }, null]) assert.equal(isServiceHomeHref(href), false);
+  for (const href of ["/", "/basic", "/dining", "/templates", "/#unknown", { pathname: "/" }, null]) assert.equal(isServiceHomeHref(href), false);
   const story = readFileSync(new URL("../components/renewal/home/HomeStory.tsx", import.meta.url), "utf8");
   const flow = readFileSync(new URL("../components/renewal/home/HomeOpsFlow.tsx", import.meta.url), "utf8");
   assert.match(story, /id=\{SERVICE_HOME_SECTIONS\[id\]\}/);

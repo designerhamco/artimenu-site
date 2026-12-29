@@ -1,0 +1,72 @@
+/*
+ * 다이닝 소개 페이지 (2026-12-29, canvas Dining · DiningM). Sections, feature cards, the price band and the last cards
+ * are the 베이직 page's own (../basic/basic.module.css); only the turning screens and the three wide cards live here.
+ */
+
+/* 1. The same tablet and phone as 베이직, with the menu's pages laid on their screens. */
+.stage { position:absolute; left:-198px; top:-102px; width:1417px; height:911px; transform-origin:0 0; }
+.stage > img { position:static; width:1417px; height:auto; opacity:1; }
+.screens { position:absolute; inset:0; }
+.screen { position:absolute; left:0; top:0; height:1000px; overflow:hidden; outline:1px solid transparent; background:#0d1119; transform-origin:0 0; }
+.screen[data-device="tablet"] { width:1442px; border-radius:30px; }
+.screen[data-device="phone"] { width:462px; border-radius:68px; }
+.pages { display:flex; width:100%; height:100%; transition:transform .9s cubic-bezier(.45,.05,.15,1); }
+/* Back at the first page without a visible jump. */
+.pages[data-first] { transition:none; }
+.screen .pages img { position:static; width:100%; height:100%; flex:none; opacity:1; animation:none; }
+.screen u { position:absolute; left:50%; top:30px; width:24px; height:24px; margin-left:-12px; border-radius:50%; background:#101114; }
+
+/* 2. Three wide cards. */
+.strengths { display:grid; gap:24px; margin-top:56px !important; list-style:none; }
+.strength { position:relative; height:460px; overflow:hidden; border-radius:var(--ds-radius); background:var(--ds-bg-2); }
+.copy { position:absolute; z-index:2; left:50px; top:50%; width:350px; transform:translateY(-50%); }
+.copy h3 { font-size:var(--site-type-32); line-height:1.3; letter-spacing:var(--ds-ls-title); font-weight:var(--ds-fw-heavy); }
+.strength .copy p { margin-top:8px; color:var(--ds-ink-2); font-size:var(--site-type-20); line-height:1.6; font-weight:500; }
+.art { position:absolute; left:430px; top:0; width:570px; height:460px; }
+.paper { position:absolute; box-sizing:border-box; border-radius:var(--ds-radius); background:#fff; box-shadow:0 20px 50px rgb(0 0 0 / 14%); }
+
+.course { left:0; top:44px; width:344px; height:470px; overflow:hidden; }
+.course img { position:absolute; left:-13px; top:-174px; width:370px; aspect-ratio:897 / 1941; }
+.order { right:32px; top:176px; width:262px; padding:18px; box-shadow:0 20px 50px rgb(0 0 0 / 22%); }
+.order > p { font-size:var(--site-type-18); }
+.order > p small { font-size:var(--site-type-15); }
+.order > span { height:46px; padding:0 14px; font-size:var(--site-type-15); }
+.order > span:last-child { height:48px; margin-top:12px; font-size:var(--site-type-16); }
+
+.prices { left:0; top:68px; width:526px; height:324px; padding:26px 32px; opacity:0; transition:opacity .4s; }
+.prices[data-on] { opacity:1; }
+.prices > p { display:flex; align-items:center; gap:8px; padding-bottom:18px !important; border-bottom:1px solid var(--ds-ink); }
+.prices > p b { margin-right:auto; font-size:var(--site-type-26); line-height:1.3; font-weight:400; }
+.prices > p i { padding:4px 12px; border-radius:var(--ds-radius); box-shadow:inset 0 0 0 1.5px var(--ds-ink); font-size:var(--site-type-15); line-height:1.5; font-style:normal; font-weight:var(--ds-fw-bold); }
+.prices > div { display:flex; align-items:flex-start; padding-top:15px; }
+.prices > div b { font-size:var(--site-type-18); line-height:1.5; font-weight:500; }
+.prices u { flex:1; margin:15px 12px 0; border-top:2px dotted #ddd; }
+.prices > div > span { display:grid; grid-template-columns:auto auto; column-gap:10px; color:#a8803a; font-size:var(--site-type-17); line-height:1.5; font-weight:var(--ds-fw-bold); text-align:right; }
+.prices > div > span > span { display:contents; }
+.prices em { font-style:normal; font-weight:400; text-align:left; }
+
+.tablet { position:absolute; left:0; top:48px; width:526px; height:371px; box-sizing:border-box; overflow:hidden; border:10px solid #141517; border-radius:20px; background:#141517; box-shadow:0 20px 50px rgb(0 0 0 / 18%); }
+.tablet img { position:absolute; inset:0; width:100%; height:100%; border-radius:10px; opacity:0; transition:opacity .6s; }
+.tablet img[data-on] { opacity:1; }
+.controls { right:14px; bottom:20px; width:264px; padding:16px 18px; box-shadow:0 20px 50px rgb(0 0 0 / 30%); }
+.controls p { display:flex; justify-content:space-between; font-size:var(--site-type-15); line-height:1.5; font-weight:var(--ds-fw-bold); }
+.colors { display:flex; gap:10px; margin:10px 0 16px; }
+.colors i { width:32px; height:32px; border-radius:var(--ds-radius); transition:box-shadow .3s; }
+.colors i[data-on] { box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ds-ink); }
+.range { height:6px; margin:14px 0 6px; border-radius:3px; background:#e2e2e2; }
+.range i { position:relative; display:block; height:100%; border-radius:3px; background:var(--ds-ink); transition:width .6s; }
+.range i::after { content:""; position:absolute; right:-9px; top:-6px; width:18px; height:18px; box-sizing:border-box; border:2px solid var(--ds-ink); border-radius:50%; background:#fff; }
+
+/* The course reads one dish after another. */
+@keyframes serve { 0%,6% { clip-path:inset(0 0 62% 0); } 12%,17% { clip-path:inset(0 0 55% 0); } 23%,28% { clip-path:inset(0 0 48% 0); } 34%,39% { clip-path:inset(0 0 41% 0); } 45%,100% { clip-path:inset(0); } }
+@media (prefers-reduced-motion:no-preference) { .course img { animation:serve 9s infinite; } }
+
+@media (max-width:767px) {
+  .stage { left:-68px; top:-38px; transform:scale(.3712); }
+  .strengths { gap:16px; margin-top:36px !important; }
+  .strength { height:auto; padding:28px 24px 0; }
+  .copy { position:static; width:auto; transform:none; }
+  .copy h3 { font-size:var(--site-type-20); }
+  .strength .copy p { margin-top:4px; font-size:var(--site-type-16); }
+  .art { position:relative; left:calc(50% - 159px); width:530px; margin:4px 0 -184px; transform:scale(.6); transform-origin:0 0; }
+}

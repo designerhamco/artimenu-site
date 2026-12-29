@@ -8,7 +8,7 @@ export type HomeService = keyof typeof SERVICE_HOME_SECTIONS;
 /** Where each service is introduced: its own page once it has one, otherwise its home card. */
 export const SERVICE_HOME_HREFS = {
   basic: "/basic",
-  dining: `/#${SERVICE_HOME_SECTIONS.dining}`,
+  dining: "/dining",
   display: `/#${SERVICE_HOME_SECTIONS.display}`,
 } as const;
 
