@@ -4,21 +4,6 @@ import { getTemplateDetailInfo, type PublicTemplateDetail } from "./template-det
 
 /** One slide of a feature: a still image, or a muted looping clip (`video`) with the image as its poster. */
 export type DetailFeatureSlide = { title: string; description: string; image: string; video?: string };
-// Temporary local photos. Replace each image here when the final artwork is supplied.
-const photos = {
-  matcha: "/menu-templates/cafe_design_a/real-matcha-menu-featured.jpg",
-  latte: "/menu-templates/cafe_design_a/real-matcha-latte-featured.jpg",
-  cream: "/menu-templates/cafe_design_a/nutty-cream-featured.jpg",
-  coffee: "/menu-templates/cafe_round_focus_a/round-cream-coffee.jpg",
-  coffee2: "/menu-templates/cafe_round_focus_a/brown-sugar-flat-white.jpg",
-  coffee3: "/menu-templates/cafe_round_focus_a/orange-cream-coldbrew.jpg",
-  bagel: "/menu-templates/fast_food_loop_bagel_a/featured-plain-bagel-loop-packaging.webp",
-  bakery: "/menu-templates/fast_food_loop_bagel_a/featured-baked-fresh-every-day.webp",
-  dining: "/menu-templates/restaurant_onue_a/onue-dining-atmosphere-v1.webp",
-  platter: "/menu-templates/cafe_round_focus_a/cheese-platter.jpg",
-  cocktail: "/menu-templates/cafe_round_focus_a/rosy-orange-cocktail.jpg",
-  dessert: "/menu-templates/fast_food_loop_bagel_a/strawberry-cream-cheese.webp",
-};
 
 export type DetailFeatureId = "cover" | "images" | "prices" | "sale" | "widgets" | "ads" | "call" | "order";
 
@@ -174,7 +159,7 @@ function getBasicDetailFeatures(template: PublicTemplateDetail): TemplateDetailF
       { title: "썸네일로 메뉴를 소개", description: "상품 이미지를 켜면 메뉴 이름 옆에 작은 사진이 나타나요.", image: basicShot("images-thumbs") },
       { title: "사진을 누르면 더 크게", description: "썸네일을 누르면 큰 사진으로 메뉴를 자세히 볼 수 있어요.", image: basicShot("images-zoom") },
       { title: "글자만으로 간결하게", description: "상품 사진을 끄면 메뉴 이름과 설명 중심으로 보여줘요.", image: basicShot("images-off") },
-      ...(album ? [{ title: "앨범 사진 비율 선택", description: "1:1, 4:5, 5:4 중 메뉴 사진에 어울리는 비율을 고를 수 있어요.", image: photos.coffee2 }] : []),
+      ...(album ? [{ title: "앨범 사진 비율 선택", description: "1:1, 4:5, 5:4 중 메뉴 사진에 어울리는 비율을 고를 수 있어요. 화면은 4:5예요.", image: basicShot("album-ratio") }] : []),
     ] },
     { id: "prices", label: "가격 옵션", on: supported.prices, note: null, slides: [
       { title: "HOT·ICE를 나란히", description: "카테고리에 가격 열을 더해 온도별 가격을 한 줄에 보여주세요.", image: basicShot("prices-hot-ice") },
