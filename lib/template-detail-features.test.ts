@@ -53,7 +53,7 @@ test("다이닝 상세는 다이닝이 지원하는 기능만 칩으로 보여 �
     assert.deepEqual(features.map(feature => feature.id), ["cover", "pages", "images", "prices", "widgets", "ads", "call", "order"], design.id);
     assert.equal(features[0].label, "커버 페이지", design.id);
     for (const feature of features) {
-      assert.ok(feature.slides.length >= 2, `${design.id}:${feature.id}`);
+      assert.ok(feature.slides.length >= (feature.id === "widgets" ? 1 : 2), `${design.id}:${feature.id}`);
       assert.equal(new Set(feature.slides.map(slide => slide.title)).size, feature.slides.length, `${design.id}:${feature.id}`);
       assert.ok(!/제공하지 않|베이직|대표 영역|습니다/.test(`${feature.note ?? ""}${feature.slides.map(slide => slide.title + slide.description).join("")}`), `${design.id}:${feature.id}`);
       for (const slide of feature.slides) assert.ok(existsSync(join(process.cwd(), "public", slide.image)), slide.image);

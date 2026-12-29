@@ -94,8 +94,8 @@ export type DisplayDetailFeatureId = typeof DISPLAY_DETAIL_FEATURES[number]["id"
 export type TemplateDetailFeatureItem = { id: string; label: string; slides: readonly DetailFeatureSlide[]; note: string | null };
 
 // Dining (2026-12-29): its own chips. Screens are real captures of the catalog previews (tablet landscape, 1280×720):
-// AUBE TABLE for the pages, MAISON MARAIS for the left navigation, and each design's own cover. Product photos, widgets
-// and ads keep sample food photos because the Dining starters carry no food photos.
+// AUBE TABLE for the pages, MAISON MARAIS for the left navigation, and each design's own cover. Product photos keep sample
+// food photos (the Dining starters carry none); the widget and ad screens had sample photos put in at capture time.
 const diningShot = (name: string) => `/template-details/dining/${name}.jpg`;
 const DINING_COVER_SHOTS: Record<string, string> = {
   dining_aube_table_a: "cover-aube-a", dining_aube_table_b: "cover-aube-b",
@@ -132,13 +132,11 @@ function getDiningDetailFeatures(template: PublicTemplateDetail): TemplateDetail
       { title: "기본 가격은 깔끔하게", description: "옵션이 없는 메뉴는 하나의 가격으로 간결하게 안내해요.", image: diningShot("alacarte") },
     ] },
     { id: "widgets", label: "위젯", on: supported.widgets, note: null, slides: [
-      { title: "이미지만으로 생생하게", description: "이미지 위젯으로 이벤트나 추천 메뉴 사진을 보여주세요.", image: photos.platter },
-      { title: "텍스트로 또렷하게", description: "텍스트 위젯에 영업 안내나 매장 소식을 간단히 적어보세요.", image: photos.dining },
-      { title: "이미지와 설명을 함께", description: "사진에 제목과 본문을 더해 소식을 자세히 전할 수 있어요.", image: photos.cocktail },
+      { title: "사진과 글로 매장 소식", description: "메뉴 사이나 페이지 끝에 사진과 제목, 본문을 담은 위젯을 넣을 수 있어요.", image: diningShot("widget") },
     ] },
     { id: "ads", label: "광고", on: supported.ads, note: null, slides: [
-      { title: "첫 화면에서 소식 전하기", description: "메뉴판 위에 팝업을 띄워 손님에게 중요한 소식을 먼저 알려요.", image: photos.cocktail },
-      { title: "여러 장을 순서대로", description: "준비한 광고 이미지가 한 장씩 차례로 넘어가요.", image: photos.platter },
+      { title: "첫 화면에서 소식 전하기", description: "메뉴판 위에 팝업을 띄워 손님에게 중요한 소식을 먼저 알려요.", image: diningShot("ad-1") },
+      { title: "여러 장을 순서대로", description: "준비한 광고 이미지가 한 장씩 차례로 넘어가요.", image: diningShot("ad-2") },
     ] },
     { id: "call", label: "호출", on: supported.call, note: SERVICE_NOTE, slides: [
       { title: "호출 버튼 열기", description: "화면 한쪽의 호출 버튼을 누르면 요청할 항목이 나와요.", image: diningShot("call-button") },
@@ -156,7 +154,8 @@ function getDiningDetailFeatures(template: PublicTemplateDetail): TemplateDetail
 
 // Basic (2026-12-29): only what the design supports. Screens are real catalog-preview captures (tablet landscape
 // 1280×720; zoomed parts at 2×): REAL MATCHA for most, LOOP BAGEL and VAN GOGH for product photos, MELLO CREMA and
-// VAN GOGH for price columns. Widgets and ads keep sample food photos (the starters carry no such images).
+// VAN GOGH for price columns. Widget and ad screens are the real renderer with sample photos and copy put in at capture time
+// (the starters carry no widget or ad images): the widget fixture `/__qa/cafe-a-widget-length` and the ad popup.
 const basicShot = (name: string) => `/template-details/basic/${name}.jpg`;
 const BASIC_COVER_SHOTS: Record<string, string> = {
   cafe_design_a: "cover-real-matcha", cafe_sunday_line_a: "cover-mello-crema", restaurant_onue_a: "cover-onue", fast_food_loop_bagel_a: "cover-loop-bagel",
@@ -187,12 +186,12 @@ function getBasicDetailFeatures(template: PublicTemplateDetail): TemplateDetailF
     ] },
     { id: "promo", label: "위젯 · 광고", on: supported.widgets || supported.ads, note: null, slides: [
       ...(supported.widgets ? [
-        { title: "메뉴 사이에 매장 소식", description: "사진과 글을 조합한 위젯으로 이벤트나 안내를 메뉴 사이에 넣어요.", image: photos.bakery },
-        { title: "글만 넣어도 또렷하게", description: "텍스트 위젯에 영업 안내나 매장 소식을 간단히 적어보세요.", image: photos.coffee3 },
+        { title: "메뉴 사이에 매장 소식", description: "사진과 글을 조합한 위젯으로 이벤트나 안내를 메뉴 사이에 넣어요.", image: basicShot("widget-image") },
+        { title: "글만 넣어도 또렷하게", description: "텍스트 위젯에 영업 안내나 매장 소식을 간단히 적어보세요.", image: basicShot("widget-text") },
       ] : []),
       ...(supported.ads ? [
-        { title: "첫 화면에서 광고 팝업", description: "메뉴판을 열면 팝업으로 신메뉴와 이벤트를 먼저 알려요.", image: photos.dessert },
-        { title: "광고는 여러 장을 차례로", description: "준비한 광고 이미지가 한 장씩 넘어가고, 손님이 직접 넘겨 볼 수도 있어요.", image: photos.cocktail },
+        { title: "첫 화면에서 광고 팝업", description: "메뉴판을 열면 팝업으로 신메뉴와 이벤트를 먼저 알려요.", image: basicShot("ad-1") },
+        { title: "광고는 여러 장을 차례로", description: "준비한 광고 이미지가 한 장씩 넘어가고, 손님이 직접 넘겨 볼 수도 있어요.", image: basicShot("ad-2") },
       ] : []),
     ] },
     { id: "design", label: "디자인 편집", on: true, note: null, slides: [
