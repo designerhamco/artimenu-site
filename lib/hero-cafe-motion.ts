@@ -45,6 +45,13 @@ export function heroSceneAtScroll(scrolled: number, travel: number) {
   if (!(travel > 0) || !Number.isFinite(scrolled)) return 0;
   return Math.max(0, Math.min(HERO_CAFE_CHAPTERS.length - 1, Math.floor(scrolled / travel * HERO_CAFE_CHAPTERS.length)));
 }
+/**
+ * Where the page rests for a scene, as a share of the pinned distance. A third into its step, so a small scroll back
+ * (a finger or trackpad settling) does not fall into the scene before and play it again.
+ */
+export function heroSceneScroll(chapter: number) {
+  return chapter <= 0 ? 0 : (chapter + 1 / 3) / HERO_CAFE_CHAPTERS.length;
+}
 export const HERO_COUNTER_TIMELINE = { browse: [5, 21], focus: [21, 27], zoom: [28, 36] } as const;
 export const HERO_SALE_HIGHLIGHT = { start: 36.5, end: 45.5, cycles: 3, spread: 14 } as const;
 export function heroSaleHighlightAt(seconds: number) {

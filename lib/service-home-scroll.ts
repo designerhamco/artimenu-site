@@ -47,6 +47,11 @@ export function scrollToHomeService(id: string, behavior: ScrollBehavior) {
   return scrollHome(id, behavior);
 }
 
+/** The hero moving itself to its next scene is not a drift to undo: it ends the hold on the page top. */
+export function releaseHomeStart() {
+  pendingCleanup?.();
+}
+
 /** Brand navigation restarts the scroll-driven hero until the next user input. */
 export function scrollToHomeStart() {
   return scrollHome(null, "instant");

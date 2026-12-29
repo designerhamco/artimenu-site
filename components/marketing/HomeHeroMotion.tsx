@@ -4,11 +4,11 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { HERO_CAFE_CHAPTERS, HERO_CAFE_PHOTOS, HERO_CAFE_SCREENS, HERO_CHAPTER_DURATION_MS, HERO_TEMPLATE_SCREENS, HERO_COUNTER_TIMELINE, HERO_PHONE_TIMELINE, HERO_PLAYBACK_MS, heroTween, heroPlaybackAt, heroPlaybackStartMs, heroSceneAtScroll, heroSegmentProgressAt, heroSaleZoom, heroSaleHighlightAt, heroScreenMatrix, heroScaleQuad, heroTemplateAt, heroPulseAt, type HeroQuad, type HeroScreenRect } from "@/lib/hero-cafe-motion";
+import { HERO_CAFE_CHAPTERS, HERO_CAFE_PHOTOS, HERO_CAFE_SCREENS, HERO_CHAPTER_DURATION_MS, HERO_TEMPLATE_SCREENS, HERO_COUNTER_TIMELINE, HERO_PHONE_TIMELINE, HERO_PLAYBACK_MS, heroTween, heroPlaybackAt, heroPlaybackStartMs, heroSceneAtScroll, heroSceneScroll, heroSegmentProgressAt, heroSaleZoom, heroSaleHighlightAt, heroScreenMatrix, heroScaleQuad, heroTemplateAt, heroPulseAt, type HeroQuad, type HeroScreenRect } from "@/lib/hero-cafe-motion";
 import styles from "./HomeHeroMotion.module.css";
 import HeroMobileMenu from "./HeroMobileMenu";
 import HeroSaleHighlight from "./HeroSaleHighlight";
-import { HOME_START_EVENT } from "@/lib/service-home-scroll";
+import { HOME_START_EVENT, releaseHomeStart } from "@/lib/service-home-scroll";
 import { HERO_MOBILE_MEDIA, HERO_MOBILE_ASSETS } from "@/lib/hero-mobile-stills";
 import { HERO_COMPOSITIONS, HERO_DEVICE_CENTERS, HERO_RESPONSIVE_COMPOSITIONS, HERO_SCENE_GROWTH, heroDeviceCamera } from "@/lib/hero-background-layout";
 
@@ -51,7 +51,7 @@ export default function HomeHeroMotion() {
   // Phones get the flat pre-composited photo; unknown/server renders show only the active scene.
   const [flat,setFlat]=useState<boolean|null>(null), [stacked,setStacked]=useState(false);
   const [preparedChapters, setPreparedChapters] = useState<readonly number[]>([0]);
-  // 2026-12-29: plays by itself and also follows the scroll — one scroll step is one scene, and a finished scene moves the page on.
+  // 2026-12-29: plays once by itself (the last scene stays finished) and also follows the scroll — one scroll step is one scene, and a finished scene moves the page on.
   const playing=loaded&&inView&&visible&&!reduced&&flat!==null;
   const {chapter,fraction:localProgress}=heroPlaybackAt(elapsed);
   const selected=heroTemplateAt(localProgress);
@@ -71,9 +71,9 @@ export default function HomeHeroMotion() {
   const seek=useCallback((ms:number)=>{clock.current=Math.min(HERO_PLAYBACK_MS-1,Math.max(0,ms));setElapsed(clock.current);},[]);
   const sceneTop=useCallback((index:number)=>{
     const box=root.current!.getBoundingClientRect(),travel=box.height-stage.current!.getBoundingClientRect().height;
-    return Math.ceil(window.scrollY+box.top+travel*index/HERO_CAFE_CHAPTERS.length);
+    return Math.ceil(window.scrollY+box.top+travel*heroSceneScroll(index));
   },[]);
-  const showScene=(index:number)=>{seek(heroPlaybackStartMs(index));if(!reduced)window.scrollTo({top:sceneTop(index),behavior:"instant"});};
+  const showScene=(index:number)=>{releaseHomeStart();seek(heroPlaybackStartMs(index));if(!reduced)window.scrollTo({top:sceneTop(index),behavior:"instant"});};
   useEffect(()=>{
     if(reduced)return;
     const follow=()=>{
@@ -99,7 +99,7 @@ export default function HomeHeroMotion() {
       if(from===HERO_CAFE_CHAPTERS.length-1||next<heroPlaybackStartMs(from+1)){if(clock.current<HERO_PLAYBACK_MS-1)seek(next);return;}
       // The person's own scrolling always wins; the last scene stays until they move on.
       if(touching.current||now-lastScroll.current<250){seek(heroPlaybackStartMs(from+1)-1);return;}
-      seek(heroPlaybackStartMs(from+1));
+      seek(heroPlaybackStartMs(from+1));releaseHomeStart();
       window.scrollTo({top:sceneTop(from+1),behavior:"instant"});
     };
     frame=requestAnimationFrame(tick);
