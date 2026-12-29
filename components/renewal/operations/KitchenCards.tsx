@@ -56,7 +56,7 @@ function MineCard() {
 function FilterCard() {
   const { ref, step } = useScene(FILTER_SCENE), only = step.typed!, shown = (kind: number) => only < 0 || kind === only;
   return (
-    <KitchenCard title="메뉴 필터" lines={["메인만, 전채만 골라서", "필요한 메뉴만 봐요."]} wide cardRef={ref}>
+    <KitchenCard title="메뉴 필터" lines={["원하는 카테고리를 골라서", "필요한 메뉴만 봐요."]} wide cardRef={ref}>
       <div className={styles.sheet} data-place="left"><Head>메뉴 필터</Head>{FILTER_NAMES.map((name, kind) => <p key={name} className={styles.line}>{name}<i className={styles.check} data-on={shown(kind) || undefined}><Tick size={16} /></i></p>)}</div>
       <div className={styles.sheet} data-place="right"><Head>주방 화면</Head>{([[0, 2, "한우 안심 스테이크"], [1, 1, "관자 구이"], [0, 1, "양갈비 구이"], [2, 1, "티라미수"]] as const).map(([kind, count, name]) => <p key={name} className={styles.line} data-hidden={!shown(kind) || undefined}><b>{count}×</b>{name}</p>)}</div>
     </KitchenCard>
