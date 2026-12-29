@@ -120,7 +120,8 @@ export async function getPostpayOrderCatalog(
       const customization = readMenuOrderCustomization(item.order_customization);
       const groups = groupsByItem.get(item.id) ?? [];
       const publicItem = publicItems.get(item.id);
-      const columnPricing = (customization.priceColumnIds || customization.groups?.length || staffCategoryIds) && publicItem && getOrderPriceColumnOptions(
+      // 가격 옵션 컬럼(HOT / ICE)에 가격이 있으면 주문 옵션이 없어도 늘 하나를 고른다 (2026-12-29).
+      const columnPricing = publicItem && getOrderPriceColumnOptions(
         publicItem,
         publicData?.categories.find(category => category.id === item.category_id),
         publicData?.timeSales ?? [],
