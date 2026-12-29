@@ -62,22 +62,23 @@ function designerStructureLabel(templateKey: string, service: CatalogService) {
   const layout = shell === "brand_top_band" && getOnePageTopRowAlignment(templateKey) === "left" ? "basic-top-row-left-logo" : shellLayouts[shell];
   return MENU_LAYOUTS[layout].label;
 }
-const standardPreviewVersions: Readonly<Record<string, string>> = {
-  "basic-first-column": "20261119-current",
-  "basic-top-row": "20261119-current",
-  "basic-top-row-left-logo": "20261119-current",
-  "basic-center-column": "20261119-current",
-  "basic-upper-left": "20261119-current",
-  "basic-first-column-album": "20261119-current",
-  "basic-top-row-album": "20261119-current",
-};
+// One thumbnail per standard design on the site's light gray (2026-12-29): Basic = tablet + phone, Dining = a tablet turning its pages.
+function standardThumbnail(id: string, service: string): CatalogImage {
+  // Retired design: no longer selectable, kept for menus that still use it.
+  if (id === "basic-center-column") return { src: "/template-previews/default-basic-center-column-20261119-current.jpg", label: "메뉴판 디자인" };
+  const base = `/template-previews/default-${id}`;
+  return service === "dining"
+    ? { src: `${base}-tablet-20261229.jpg`, label: "태블릿 메뉴판", motion: `${base}-tablet-motion-20261229.webp` }
+    : { src: `${base}-devices-20261229.jpg`, label: "태블릿과 모바일 메뉴판" };
+}
 const standards: CatalogDesign[]=DEFAULT_DESIGN_REVIEWS.map(design=>{
   const service=MENU_LAYOUTS[design.layout].service;
+  const thumbnail=standardThumbnail(design.id, service);
   return {...getCatalogFacets(design.renderer, "standard"),id:design.id,name:`${MENU_LAYOUTS[design.layout].label} · ${design.itemLayout==='album'?'앨범형':'리스트형'}`,
     description:design.itemLayout==='album'?'상품 사진을 중심으로 메뉴를 보여주는 기본 디자인입니다. 색상과 서체를 매장에 맞게 꾸며보세요.':'흰 배경과 검정 글자를 바탕으로 메뉴를 정갈하게 보여주는 기본 디자인입니다.',
     service,kind:'standard',templateKey:design.renderer,structureLabel:MENU_LAYOUTS[design.layout].label,itemLayout:design.itemLayout,categories:[],categoryLabel:'기본 디자인',
-    image:`/template-previews/default-${design.id}-${standardPreviewVersions[design.id] ?? "20261021"}.jpg`,
-    images:[{src:`/template-previews/default-${design.id}-${standardPreviewVersions[design.id] ?? "20261021"}.jpg`,label:"메뉴판 디자인"}],previewHref:getDefaultDesignReviewUrl(design),detailHref:`/templates/${design.id}`,
+    image:thumbnail.src,
+    images:[thumbnail],previewHref:getDefaultDesignReviewUrl(design),detailHref:`/templates/${design.id}`,
     startHref:getCatalogStartHref(service,design.renderer,design.id)};
 });
 // Catalog cards, detail galleries and checkout media share the same image.
