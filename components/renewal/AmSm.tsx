@@ -18,14 +18,15 @@ export function SmStrip({ label, children }: { label: string; children: ReactNod
 export function SmNum({ label, value, unit, sub, href, hot = false, off = false }: {
   label: string; value: ReactNode; unit?: string; sub?: ReactNode; href?: string | null; hot?: boolean; off?: boolean;
 }) {
+  const zero = value === "0" || undefined;
   const body = <>
     <span className="am-sm-num-label">{hot ? <i aria-hidden="true" /> : null}{label}</span>
     <b className="am-sm-num-value">{value}{unit ? <small>{unit}</small> : null}</b>
     {sub ? <span className="am-sm-num-sub">{sub}</span> : null}
   </>;
   return href
-    ? <Link href={href} className="am-sm-num" data-off={off || undefined}>{body}</Link>
-    : <div className="am-sm-num" data-off={off || undefined}>{body}</div>;
+    ? <Link href={href} className="am-sm-num" data-off={off || undefined} data-hot={hot || undefined} data-zero={zero}>{body}</Link>
+    : <div className="am-sm-num" data-off={off || undefined} data-hot={hot || undefined} data-zero={zero}>{body}</div>;
 }
 
 /** Gray work area: 지금 할 일 on the left, a 440px column on the right. */

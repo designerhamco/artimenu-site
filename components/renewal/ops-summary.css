@@ -27,15 +27,19 @@ a.am-sm-num:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
 .am-sm-num-value { display: block; margin-top: 6px; font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .am-sm-num-value small { margin-left: 2px; font-size: 17px; font-weight: 600; letter-spacing: 0; }
 .am-sm-num[data-off] .am-sm-num-value { color: #bbb; }
+/* A zero steps back; orders to handle (the first cell) are the one orange number (2026-12-29). */
+.am-sm-num[data-zero] .am-sm-num-value { color: #999; }
+.am-sm-num[data-hot]:first-child .am-sm-num-value { color: #ff4600; }
 .am-sm-num-sub { display: block; margin-top: 6px; font-size: 13px; color: #777; }
 
 /* Gray work area. */
 .am-sm-work { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 20px; align-items: start; padding: 20px 32px 0; }
 .am-sm-work[data-single] { grid-template-columns: minmax(0, 1fr); }
 .am-sm-side { display: grid; gap: 16px; min-width: 0; }
-.am-sm-box { min-width: 0; border-radius: 4px; background: #fff; }
+.am-sm-box { min-width: 0; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; }
+.am-sm-work > .am-sm-box { border-top: 3px solid #000; }
 .am-sm-box-head { display: flex; align-items: center; gap: 8px; padding: 18px 20px 14px; }
-.am-sm-box-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0; }
+.am-sm-box-head h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
 .am-sm-box-head small { font-size: 15px; font-weight: 700; color: #ff4600; }
 .am-sm-box-head small[data-zero] { color: #999; }
 .am-sm-box-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
@@ -50,7 +54,7 @@ a.am-sm-num:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
 .am-sm-todo li[data-tone="accent"] > i { background: #ff4600; }
 .am-sm-todo li[data-tone="danger"] > i { background: #e00000; }
 .am-sm-todo-copy { display: grid; gap: 4px; min-width: 0; }
-.am-sm-todo-copy > b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+.am-sm-todo-copy > b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; }
 .am-sm-todo-copy > span { font-size: 13px; color: #777; overflow-wrap: anywhere; }
 .am-sm-late { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 6px; border: 1px solid #f3c2c2; border-radius: 4px; font-size: 12px; font-weight: 600; color: #e00000; white-space: nowrap; }
 .am-sm-late svg { width: 12px; height: 12px; }
@@ -90,7 +94,7 @@ a.am-sm-num:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
 .am-sm-mtag .am-ops-mark { flex: none; width: 18px; height: 18px; border-radius: 4px; font-size: 11px; }
 
 /* 운영 시작하기: white row above the numbers. */
-.am-sm-setup { padding: 24px 32px; border-bottom: 1px solid #e2e2e2; background: #fff; }
+.am-sm-setup { padding: 28px 32px; border-bottom: 1px solid #e2e2e2; background: #fff; }
 .am-sm-setup-head { display: flex; align-items: baseline; gap: 12px; }
 .am-sm-setup-head h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
 .am-sm-setup-head span { font-size: 13px; color: #777; }
@@ -108,6 +112,11 @@ a.am-sm-num:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
 .am-sm-steps li > b { font-size: 15px; font-weight: 700; }
 .am-sm-steps li > span:not(.am-sm-step-no):not(.sr-only) { font-size: 13px; line-height: 1.5; color: #777; }
 .am-sm-steps li > .am-sm-btn { justify-self: start; margin-top: 8px; }
+/* Finished steps step back, the current one is the biggest (2026-12-29). */
+.am-sm-steps li[data-state="done"] { background: #f6f6f6; }
+.am-sm-steps li[data-state="done"] > b, .am-sm-steps li[data-state="done"] > .am-sm-step-detail.am-sm-step-detail { color: #707070; }
+.am-sm-steps li[data-state="now"] > b { font-size: 17px; }
+.am-sm-steps li[data-state="todo"] > b { color: #333; }
 
 /* 아직 쓸 수 없는 기능: one white row of three. */
 .am-sm-locked { padding: 20px 32px 0; }
@@ -170,6 +179,10 @@ a.am-sm-num:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
   .am-sm-side { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
 }
 @media (max-width: 1023px) {
+  /* 운영 시작하기 as a list: five narrow cells pushed the step buttons out of their box. */
+  .am-sm-steps { grid-template-columns: 1fr !important; }
+  .am-sm-steps li { border-left: 0; border-top: 1px solid #e2e2e2; }
+  .am-sm-steps li:first-child { border-top: 0; }
   .am-sm-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .am-sm-num { padding: 16px 20px; }
   .am-sm-num:nth-child(odd) { border-left: 0; }
@@ -192,9 +205,6 @@ a.am-sm-num:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
   .am-sm-num-sub { font-size: 12px; }
   a.am-sm-num::after { right: 14px; top: 14px; }
   .am-sm-setup { padding: 20px 16px; }
-  .am-sm-steps { grid-template-columns: 1fr !important; }
-  .am-sm-steps li { border-left: 0; border-top: 1px solid #e2e2e2; }
-  .am-sm-steps li:first-child { border-top: 0; }
   .am-sm-locked ul { grid-template-columns: 1fr; }
   .am-sm-locked li { border-left: 0; border-top: 1px solid #e2e2e2; }
   .am-sm-locked li:first-child { border-top: 0; }

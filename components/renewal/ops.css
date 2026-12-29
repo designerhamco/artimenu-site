@@ -30,7 +30,15 @@
    with the browser's normal smoothing, as in the canvas (the site-wide thin "antialiased" made weights look lighter). */
 .am.am-ops-shell { --site-header-height: 0px; display: flex; flex-direction: column; min-height: calc(100vh / var(--ops-z, 1)); background: var(--am-ops-screen); color: var(--ds-ink); }
 .am.am-ops-shell { -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }
-.am-ops-top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: var(--ds-sp-5); min-height: 60px; padding: 0 var(--ds-sp-5); border-bottom: var(--ds-border); background: var(--ds-bg); }
+/* Black bar on every store-operations page (2026-12-29, user: "너무 하얗다 · 위계가 안 느껴진다" → 이대로 만들기): white words,
+   gray for what is not chosen, an orange underline on the current page; switches and focus rings take light values here. */
+.am-ops-top {
+  position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: var(--ds-sp-5); min-height: 60px; padding: 0 var(--ds-sp-5); border-bottom: 1px solid #000; background: #000; color: #fff;
+  --ds-focus-ring: 2px solid #fff;
+  --ui-switch-off: #8a8a8a; --ui-switch-off-hover: #a8a8a8; --ui-switch-on: #fff; --ui-switch-on-hover: #e2e2e2; --ui-switch-thumb: #000;
+  --ui-switch-disabled-track: #4a4a4a; --ui-switch-disabled-edge: #4a4a4a; --ui-switch-disabled-thumb: #8a8a8a; --ui-switch-disabled-on: #a8a8a8; --ui-switch-focus: #fff;
+}
+.am-ops-top .site-help-trigger.site-button-icon.site-button-icon:is(:hover, [data-state="open"]) { color: #fff; }
 .am-ops-top > * { min-width: 0; }
 /* OpsSubC .brand: 32px mark + the menu name (15px bold) and a chevron, no box; at least 220px wide. */
 .am-ops-brand { display: flex; flex: none; align-items: center; gap: 10px; min-width: 220px; }
@@ -53,16 +61,16 @@
 .am-ops-site-select > .am-ops-site-native { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; }
 .am-ops-site-select > .am-ops-site-native:disabled { cursor: progress; }
 .am-ops-site-select:has(.am-ops-site-native:focus-visible) .am-ops-site-name { outline: var(--ds-focus-ring); outline-offset: 4px; }
-.am-ops-site-select:hover .am-ops-site-name { color: var(--ds-ink-2); }
+.am-ops-site-select:hover .am-ops-site-name { color: #d6d6d6; }
 .am-ops-nav { display: flex; flex: 1; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; }
 .am-ops-nav::-webkit-scrollbar { display: none; }
 .am-ops-nav-slot { display: contents; }
-.am-ops-nav-sep { flex: none; width: 1px; height: 18px; margin: 0 var(--ds-sp-2); background: var(--ds-line); }
-.am-ops-nav-item { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 36px; padding: 0 var(--ds-sp-3); border: 0; border-radius: var(--am-ops-pill); background: transparent; color: #444; font: inherit; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); text-decoration: none; white-space: nowrap; cursor: pointer; }
-.am-ops-nav-item:hover:not([data-locked]):not([data-active="true"]) { background: var(--ds-bg-2); color: var(--ds-ink); }
+.am-ops-nav-sep { flex: none; width: 1px; height: 18px; margin: 0 var(--ds-sp-2); background: #444; }
+.am-ops-nav-item { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 36px; padding: 0 var(--ds-sp-3); border: 0; border-radius: var(--am-ops-pill); background: transparent; color: #a8a8a8; font: inherit; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.am-ops-nav-item:hover:not([data-locked]):not([data-active="true"]) { color: #fff; }
 .am-ops-nav-item:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; }
-.am-ops-nav-item[data-active="true"] { background: var(--ds-ink); color: #fff; }
-.am-ops-nav-item[data-locked] { color: var(--ds-ink-4); cursor: default; }
+.am-ops-nav-item[data-active="true"] { color: #fff; }
+.am-ops-nav-item[data-locked] { color: #777; cursor: default; }
 .am-ops-nav-end { flex: none; width: 14px; height: 14px; }
 .am-ops-nav-label { min-width: 0; }
 .am-ops-status { display: flex; flex: none; align-items: center; gap: var(--ds-sp-4); }
@@ -102,17 +110,17 @@
 .am-ops-date { font-size: var(--ds-fs-14); color: var(--ds-ink-3); }
 .am-ops-spacer { flex: 1; }
 /* OpsSubC .live: green 8px dot, "실시간 · 방금" 13px #4d4d4d; pressing it refreshes. */
-.am-ops-live { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 13px; color: #4d4d4d; cursor: pointer; white-space: nowrap; }
-.am-ops-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #0a8a4a; }
-.am-ops-live:hover { color: var(--ds-ink); }
+.am-ops-live { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 13px; color: #a8a8a8; cursor: pointer; white-space: nowrap; }
+.am-ops-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2fbf71; }
+.am-ops-live:hover { color: #fff; }
 .am-ops-live:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; }
 .am-ops-live[aria-busy="true"]::before { background: var(--ds-ink-4); box-shadow: none; }
 .am-ops-state { display: inline-flex; align-items: center; gap: 8px; height: var(--ds-h-sm); font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); white-space: nowrap; }
 .am-ops-state:not([data-control])::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ds-success); }
-.am-ops-state[data-on="false"] { color: var(--ds-ink-3); }
+.am-ops-state[data-on="false"] { color: #a8a8a8; }
 .am-ops-state[data-on="false"]::before { background: var(--ds-ink-4); }
 .am-ops-state .site-action-row { gap: 8px; }
-.am-ops-state label { font-size: inherit; font-weight: inherit; color: var(--ds-ink); }
+.am-ops-state label { font-size: inherit; font-weight: inherit; color: #fff; }
 /* Below 1024px: title + date on the first line, the live/state/tool row underneath. */
 @media (max-width: 1023px) {
   .am-ops-titlebar > .am-ops-spacer { flex: 0 0 100%; height: 0; }
@@ -272,7 +280,7 @@
 .am .am-segment > button[role="tab"][aria-selected="true"] { background: var(--ds-ink); color: #fff; font-weight: var(--ds-fw-bold); }
 .am .am-segment > button[role="tab"]:not([aria-selected="true"]):hover { background: var(--ds-bg-2); color: var(--ds-ink); }
 a.am-ops-nav-item[data-locked] { cursor: pointer; }
-a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active] { background: var(--ds-bg-2); }
+a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active] { color: #a8a8a8; }
 
 
 /* QR 관리 (frame 04) */
@@ -430,7 +438,6 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 @media (max-width: 639px) { .am-ops-nt-rcv { grid-template-columns: 1fr; } .am-ops-nt-snd { grid-template-columns: 56px minmax(0, 1fr) 40px; } .am.am-ops-shell .am-ops-nt-snd > button { width: 40px; min-width: 40px; height: 40px; padding: 0; justify-content: center; } .am-ops-nt-sndtext { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .am-ops-nt-blocked { flex-wrap: wrap; } }
 /* Top bar numbers (canvas .nav a i): work waiting in 주문 · 호출 · 주방 · 대기번호. */
 .am-ops-nav-count { display: grid; flex: none; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ff4600; color: #fff; font-style: normal; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.am-ops-nav-item[data-active="true"] .am-ops-nav-count { background: #fff; color: #000; }
 
 .am-ops-nt-value { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; white-space: nowrap; }
 
@@ -441,11 +448,11 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 @media (min-width: 2560px) { .am.am-ops-shell { --ops-z: 1.25; } }
 @media (min-width: 3200px) { .am.am-ops-shell { --ops-z: 1.5; } }
 /* 전체 화면 (2026-12-14): icon button beside the clock; 요약 adds the words. */
-.am.am-ops-shell .am-ops-fs { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 9px; border: 1px solid var(--ds-line, #dcdcdc); border-radius: 10px; background: #fff; color: #000; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.am.am-ops-shell .am-ops-fs { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 9px; border: 1px solid #555; border-radius: 4px; background: none; color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .am.am-ops-shell .am-ops-fs:not([data-labelled]) { padding: 0; width: 36px; }
 .am.am-ops-shell .am-ops-fs svg { width: 18px; height: 18px; flex: none; }
-.am.am-ops-shell .am-ops-fs:hover { background: var(--ds-surface-muted, #f7f7f7); }
-.am.am-ops-shell .am-ops-fs:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.am.am-ops-shell .am-ops-fs:hover { border-color: #fff; }
+.am.am-ops-shell .am-ops-fs:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (max-width: 767px) { .am.am-ops-shell .am-ops-fs { display: none; } }
 
 /* 휴대폰 메뉴 줄 끝 (2026-12-14): items running past either edge fade out instead of being cut off hard. */
