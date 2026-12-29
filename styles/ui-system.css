@@ -165,12 +165,12 @@
  * light edge, disabled on #999. */
 :root,
 .site-switch[data-surface="light"] {
-  --ui-switch-off: #e2e2e2;
+  --ui-switch-off: #cccccc;
   --ui-switch-on: #000000;
   --ui-switch-thumb: #ffffff;
-  --ui-switch-off-hover: #cccccc;
+  --ui-switch-off-hover: #b3b3b3;
   --ui-switch-on-hover: #333333;
-  --ui-switch-disabled-track: #f6f6f6;
+  --ui-switch-disabled-track: #e2e2e2;
   --ui-switch-disabled-edge: #e2e2e2;
   --ui-switch-disabled-thumb: #ffffff;
   --ui-switch-disabled-on: #999999;
@@ -232,6 +232,7 @@
   height: var(--ui-switch-thumb-size);
   border-radius: 50%;
   background: var(--ui-switch-thumb);
+  box-shadow: 0 1px 2px rgb(21 24 30 / .2);
   transition: transform var(--ui-transition);
 }
 

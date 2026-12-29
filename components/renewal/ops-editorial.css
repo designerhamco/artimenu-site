@@ -26,7 +26,7 @@
 .am.am-ops-shell[data-look="editorial"] .am-ops-nav-item { position: relative; height: 100%; min-height: 44px; padding: 0; border-radius: 0; background: none; color: #777; font-size: 15px; font-weight: 600; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-nav-item:hover:not([data-locked]):not([data-active="true"]) { background: none; color: #000; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-nav-item[data-active="true"] { background: none; color: #000; font-weight: 700; }
-.am.am-ops-shell[data-look="editorial"] .am-ops-nav-item[data-active="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: #000; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-nav-item[data-active="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: #000; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-nav-item[data-active="true"] .am-ops-nav-count { background: #ff4600; color: #fff; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-nav-count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; }
 
@@ -35,7 +35,7 @@
 .am.am-ops-shell[data-look="editorial"] .am-ops-tabs { gap: 24px; padding: 0; border: 0; border-radius: 0; background: none; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-tab { height: 40px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: #777; font-size: 15px; font-weight: 600; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-tab[aria-current="page"] { background: none; box-shadow: none; color: #000; font-weight: 700; }
-.am.am-ops-shell[data-look="editorial"] .am-ops-tab[aria-current="page"]::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: #000; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-tab[aria-current="page"]::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: #000; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-tab-count { margin-left: 2px; background: none; color: inherit; font-size: 13px; font-weight: 600; }
 
 /* Two-choice switches (배치도 | 리스트, 자세히 | 간단히): a gray groove with the chosen side white. */
@@ -493,7 +493,7 @@
   .am.am-ops-shell.am-ops-shell .am-ops-nav-item { position: relative; display: flex; align-items: center; gap: 6px; height: 64px; min-height: 64px; padding: 0 12px; border: 0; border-radius: 0; background: none; font-size: 15px; font-weight: 600; color: #777; white-space: nowrap; }
   .am.am-ops-shell.am-ops-shell .am-ops-nav-item:hover:not([data-locked]) { background: none; color: #000; }
   .am.am-ops-shell.am-ops-shell .am-ops-nav-item[data-active="true"] { background: none; color: #000; font-weight: 600; }
-  .am.am-ops-shell.am-ops-shell .am-ops-nav-item[data-active="true"]::after { content: ""; position: absolute; inset: auto 12px -1px; height: 2px; background: #000; }
+  .am.am-ops-shell.am-ops-shell .am-ops-nav-item[data-active="true"]::after { content: ""; position: absolute; inset: auto 12px 0; height: 3px; background: #000; }
   .am.am-ops-shell.am-ops-shell .am-ops-nav-item[data-locked] { color: #999; }
   .am.am-ops-shell.am-ops-shell .am-ops-nav-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #ff4600; color: #fff; font-size: 11px; font-style: normal; font-weight: 700; line-height: 1; }
   .am.am-ops-shell.am-ops-shell .am-ops-nav-item[data-active="true"] .am-ops-nav-count { background: #ff4600; color: #fff; }
@@ -522,7 +522,7 @@
   .am.am-ops-shell.am-ops-shell .am-ops-titlebar > .am-ops-tabs .am-ops-tab { position: relative; display: flex; align-items: center; gap: 6px; height: 48px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 15px; font-weight: 600; color: #999; white-space: nowrap; }
   .am.am-ops-shell.am-ops-shell .am-ops-titlebar > .am-ops-tabs .am-ops-tab:hover { color: #000; background: none; }
   .am.am-ops-shell.am-ops-shell .am-ops-titlebar > .am-ops-tabs .am-ops-tab[aria-current="page"] { color: #000; background: none; }
-  .am.am-ops-shell.am-ops-shell .am-ops-titlebar > .am-ops-tabs .am-ops-tab[aria-current="page"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: #000; }
+  .am.am-ops-shell.am-ops-shell .am-ops-titlebar > .am-ops-tabs .am-ops-tab[aria-current="page"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: #000; }
   .am.am-ops-shell.am-ops-shell .am-ops-titlebar > .am-ops-tabs .am-ops-tab-count { font-size: 13px; font-weight: 600; color: #ff4600; }
   .am.am-ops-shell.am-ops-shell .am-ops-titlebar > .am-ops-tabs .am-ops-tab:not([aria-current="page"]) .am-ops-tab-count { color: #ff4600; }
   /* view switch (.vt): gray groove, chosen white with a 1px line */
@@ -687,7 +687,7 @@
   .am.am-ops-shell.am-ops-shell .am-ops-nav { padding: 0 8px; gap: 4px; }
   .am.am-ops-shell.am-ops-shell .am-ops-nav-item { position: relative; height: 48px; min-height: 48px; padding: 0 10px; border-radius: 0; background: none; font-size: 15px; font-weight: 600; color: #777; }
   .am.am-ops-shell.am-ops-shell .am-ops-nav-item[data-active="true"] { background: none; color: #000; }
-  .am.am-ops-shell.am-ops-shell .am-ops-nav-item[data-active="true"]::after { content: ""; position: absolute; inset: auto 10px -1px; height: 2px; background: #000; }
+  .am.am-ops-shell.am-ops-shell .am-ops-nav-item[data-active="true"]::after { content: ""; position: absolute; inset: auto 10px 0; height: 3px; background: #000; }
   .am.am-ops-shell.am-ops-shell .am-ops-nav-count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; font-size: 11px; }
 
   /* sub tabs as one joined box on the gray area */
@@ -1073,3 +1073,6 @@
 /* Order actions as in the mockup: 14px from the lines, 40px buttons, 14/600. */
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-acc { margin: 14px 0 0; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-acc .am-btn { height: 40px; min-height: 40px; font-size: 14px; font-weight: 600; }
+
+/* Notices that say what to fix are orange (2026-12-29, user: "안내 같은거는 주황색 스타일"), as the 테이블 배치 lock band. */
+.am.am-ops-shell .am-notice[data-tone="warning"] { background-color: #fff4e5; box-shadow: inset 0 0 0 1px #ffc9a8; background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23e04400%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16m-1-5h2v2h-2zm0-8h2v6h-2z%22/%3E%3C/svg%3E"); }

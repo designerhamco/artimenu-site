@@ -98,7 +98,7 @@
 .am.am-ops-shell .am-st-setmain .am-st-srow-copy > b { font-size: 15px; font-weight: 700; }
 .am.am-ops-shell .am-st-setmain .am-st-srow-copy > span { font-size: 13px; color: #777; }
 .am.am-ops-shell .am-st-setmain .am-st-srow-note { padding: 0 0 14px; }
-.am.am-ops-shell .am-st-setmain .am-switch { width: 36px; height: 20px; border-radius: 999px; background: #e2e2e2; }
+.am.am-ops-shell .am-st-setmain .am-switch { width: 36px; height: 20px; border-radius: 999px; background: #ccc; }
 .am.am-ops-shell .am-st-setmain .am-switch[data-state="checked"] { background: #000; }
 .am.am-ops-shell .am-st-setmain .am-switch-thumb { width: 14px; height: 14px; }
 .am.am-ops-shell .am-st-setmain .am-switch[data-state="checked"] .am-switch-thumb { transform: translateX(16px); }
@@ -390,6 +390,7 @@ div.am-st-prepay-help ol { margin: 0; padding-left: 18px; }
 
 /* 음식 전달 방식 · 결제 회사 · 받을 알림: 1px cards, the chosen one 2px black. */
 .am.am-ops-shell.am-ops-shell .am-st.am-st :is(.am-st-opt2 > label, .am-st-prepay-pgopt, .am-st-nt-rcv > label) { border-color: #e2e2e2; border-radius: 4px; }
+.am.am-ops-shell.am-ops-shell .am-st.am-st :is(.am-st-opt2 > label[data-on], .am-st-prepay-pgopt[data-on="true"], .am-st-nt-rcv > label[data-on]) { border-color: #000; }
 
 /* 연결 단계: white boxes on a 1px line, the current one 2px black. */
 .am.am-ops-shell.am-ops-shell .am-st.am-st .am-st-prepay-steps li { border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; }
