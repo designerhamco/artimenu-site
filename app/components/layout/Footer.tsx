@@ -45,7 +45,7 @@ function BusinessDetails() {
   );
 }
 
-/** `column="home"` lines the content up with the home page's 62.5rem column. */
+/** `column="home"` lines the content up with the 62.5rem column of the home, pricing and support pages. */
 const Footer = ({ column }: { column?: "home" }) => {
   const showAdminLink = process.env.NODE_ENV !== "production";
 

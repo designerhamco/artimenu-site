@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 
 import { formatNotificationBadgeCount, getNotificationDisplaySince, NOTIFICATION_COMPACT_NOTICE, NOTIFICATION_FALLBACK_HREF, NOTIFICATION_VISIBLE_CHANNELS } from '@/lib/notification-display-policy';
 import { createClient } from '@/lib/supabase/client';
-import { getSiteHeaderSurface } from '@/lib/site-header-policy';
+import { getSiteHeaderSurface, usesHomeColumn } from '@/lib/site-header-policy';
 import { useHomeHeaderSurface } from '@/components/layout/useHomeHeaderSurface';
 import { useActiveHomeService } from '@/components/layout/useActiveHomeService';
 import ServiceHomeLink from '@/components/layout/ServiceHomeLink';
@@ -326,7 +326,7 @@ const Navbar = () => {
   return (
     <Dialog.Root open={isOpen} onOpenChange={setIsOpen}>
       <nav aria-label="공식 사이트 메뉴" data-site-header data-site-control-kit={standardControls ? "standard" : undefined} data-header-surface={getSiteHeaderSurface(pathname)} data-scrolled={isScrolled} data-home-hero={homeHeroHeader} className={styles.shell}>
-        <div data-home-column={pathname === "/" ? authState.isAuthenticated ? "account" : "guest" : undefined} className={`site-container relative flex h-full items-center justify-between ${styles.panel}`}>
+        <div data-home-column={usesHomeColumn(pathname) ? authState.isAuthenticated ? "account" : "guest" : undefined} className={`site-container relative flex h-full items-center justify-between ${styles.panel}`}>
           <HomeStartLink className={`group z-50 flex shrink-0 items-center ${styles.brand}`}>
             <span className={styles.wordmark}>아티메뉴</span>
           </HomeStartLink>

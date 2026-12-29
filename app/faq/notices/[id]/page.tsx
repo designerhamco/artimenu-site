@@ -49,7 +49,7 @@ export default async function AnnouncementDetail({
           </AmNoticeArticle>
         </div>
       </main>
-      <Footer />
+      <Footer column="home" />
     </>
   );
 }
