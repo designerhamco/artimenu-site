@@ -5,7 +5,7 @@
 
 /* 1. The same tablet and phone as 베이직, with the menu's pages laid on their screens. */
 .stage { position:absolute; left:-198px; top:-102px; width:1417px; height:911px; transform-origin:0 0; }
-.stage > img { position:static; width:1417px; height:auto; opacity:1; }
+.stage.stage > img { position:static; width:1417px; height:auto; opacity:1; }
 .screens { position:absolute; inset:0; }
 .screen { position:absolute; left:0; top:0; height:1000px; overflow:hidden; outline:1px solid transparent; background:#0d1119; transform-origin:0 0; }
 .screen[data-device="tablet"] { width:1442px; border-radius:30px; }
@@ -13,7 +13,7 @@
 .pages { display:flex; width:100%; height:100%; transition:transform .9s cubic-bezier(.45,.05,.15,1); }
 /* Back at the first page without a visible jump. */
 .pages[data-first] { transition:none; }
-.screen .pages img { position:static; width:100%; height:100%; flex:none; opacity:1; animation:none; }
+.screens .screen .pages img { position:static; width:100%; height:100%; flex:none; opacity:1; animation:none; }
 .screen u { position:absolute; left:50%; top:30px; width:24px; height:24px; margin-left:-12px; border-radius:50%; background:#101114; }
 
 /* 2. Three wide cards. */

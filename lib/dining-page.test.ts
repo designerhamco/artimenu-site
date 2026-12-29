@@ -38,3 +38,13 @@ test("the page has no start button and takes its price from the pricebook", () =
   assert.doesNotMatch(page, /시작|\/templates|6,900|8,900/);
   assert.match(page, /menuPlanPricebook\.dining/);
 });
+
+test("service pages win over the shared page's rules in any stylesheet order", () => {
+  // Coming from the home page, basic.module.css may load last; a rule of equal weight would then lose.
+  const css = (path: string) => readFileSync(new URL(`../components/renewal/${path}.module.css`, import.meta.url), "utf8");
+  assert.match(css("dining/dining"), /^\.stage\.stage > img \{/m);
+  assert.match(css("dining/dining"), /^\.screens \.screen \.pages img \{/m);
+  for (const name of ["browser", "item", "switch", "swatches", "number"]) assert.match(css("display/display"), new RegExp(`^\\.${name}\\.${name} \\{`, "m"));
+  assert.match(css("display/display"), /\.browser\.browser,\.item\.item\) \{ left:-206px/);
+  for (const rule of ["free.free", "page .sounds p", "page .lines p", "page .best p"]) assert.ok(css("operations/operations").includes(`.${rule} {`), rule);
+});
