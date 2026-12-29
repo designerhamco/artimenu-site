@@ -465,7 +465,7 @@ export default function DiningAubeTableA({
                 type="button"
                 className="aube-table-pagination-dot"
                 key={unit.id}
-                aria-label={t("{0} 페이지로 이동", unit.label)}
+                aria-label={t("{0} 페이지로 이동", unit.type === "cover" ? t(unit.label) : unit.label)}
                 aria-current={index === safeActiveIndex ? "page" : undefined}
                 data-active={index === safeActiveIndex ? "true" : "false"}
                 onClick={() => selectUnit(index)}

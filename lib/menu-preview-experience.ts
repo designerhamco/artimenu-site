@@ -11,6 +11,7 @@ import type {
 import { isMenuTimeSaleActive } from "@/lib/menu-time-sale-display";
 import type { SupportedLocale } from "@/lib/locales";
 import type { MenuOrderCustomization } from "./menu-order-customization";
+import { getCourseOrderName } from "./order-option-copy";
 import { getOrderPriceColumnOptions } from "./order-price-column-options";
 
 const PREVIEW_TABLE_LABELS: Record<SupportedLocale, string> = {
@@ -34,6 +35,7 @@ export function buildMenuPreviewOrderCatalog(
   timeSales: PublicMenuTimeSale[] = [],
   now = Date.now(),
   customizationByItem?: ReadonlyMap<string, MenuOrderCustomization>,
+  locale: SupportedLocale = "ko",
 ): PostpayOrderCatalogItem[] {
   const categoriesById = new Map(
     categories.map((category) => [category.id, category]),
@@ -145,7 +147,7 @@ export function buildMenuPreviewOrderCatalog(
     )
       catalog.push({
         id: "course:" + category.id,
-        name: category.name + " · 코스",
+        name: getCourseOrderName(category.name, locale),
         price: category.course_price,
         optionGroups: [],
       });

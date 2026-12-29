@@ -29,6 +29,7 @@ export function buildInteractivePreviewConfig(
     data.timeSales,
     data.initialNowMs,
     customizationByItem,
+    data.locale,
   );
   return {
     mode: "active",

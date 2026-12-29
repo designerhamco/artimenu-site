@@ -1,5 +1,6 @@
 "use client";
 import { formatMenuMoney } from "@/lib/menu-ui-copy";
+import { translateOrderOptionLine } from "@/lib/order-option-copy";
 import { useMenuLocale, useMenuText } from "@/components/menu-templates/shared/MenuLocaleScope";
 
 import { useState } from "react";
@@ -60,7 +61,7 @@ export default function CustomerOrderHistory({ orders, onCancel, onExamples, pre
           </li>)}
         </ol> : null}
         <ul className={styles.historyLines}>{order.lines.map((line, index) => <li key={index}>
-          <div><p>{line.name} <span>× {line.quantity}</span></p>{line.options.length ? <small>{line.options.join(", ")}</small> : null}</div>
+          <div><p>{line.name} <span>× {line.quantity}</span></p>{line.options.length ? <small>{line.options.map(option => translateOrderOptionLine(option, locale)).join(", ")}</small> : null}</div>
           <span>{money(line.unitPrice * line.quantity)}</span>
         </li>)}</ul>
         <div className={styles.historyTotal}><span>{t("주문 금액")}</span><strong>{money(order.totalAmount)}</strong></div>

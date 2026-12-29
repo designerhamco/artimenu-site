@@ -4,6 +4,7 @@ import test from "node:test";
 import ts from "typescript";
 import * as orderCustomization from "./menu-order-customization";
 import { getInitialOrderOptionIds } from "./order-cart-options";
+import * as orderOptionCopy from "./order-option-copy";
 import * as orderPriceColumns from "./order-price-column-options";
 
 function fixture({ enabled = true, failed = false, scoped = false, priceOptions = [] as unknown[] } = {}) {
@@ -18,6 +19,7 @@ function fixture({ enabled = true, failed = false, scoped = false, priceOptions 
     "server-only": {},
     "@/lib/menu-order-customization": orderCustomization,
     "@/lib/order-price-column-options": orderPriceColumns,
+    "@/lib/order-option-copy": orderOptionCopy,
     "@/lib/server/table-operations-eligibility-service": { hasPaidTableOperationsAccess: async () => true }, "node:crypto": {},
     "@/lib/menu-time-sale-display": { isMenuTimeSaleActive: () => true },
     "@/lib/postpay-order-runtime": { isPostpayOrderRuntimeEnabledForSite: () => enabled },
@@ -89,6 +91,26 @@ test("주문 옵션이 없는 메뉴도 HOT / ICE 가격이 있으면 손님이 
   const single = await load([null, null]);
   assert.equal(single?.price, 5000);
   assert.deepEqual(single?.optionGroups, []);
+});
+
+test("다른 언어 메뉴판의 주문 목록은 번역된 메뉴 · 코스 · 가격 옵션 이름을 쓰고 저장된 이름도 함께 준다", async () => {
+  const { service } = fixture({ priceOptions: [
+    { id: "glass", menu_item_id: "ordinary", label: "잔", price: 35000, sort_order: 0 }, { id: "bottle", menu_item_id: "ordinary", label: "병", price: 210000, sort_order: 1 },
+  ] });
+  const catalog = await service.getPostpayOrderCatalog("site", {
+    locale: "ja",
+    categories: [{ id: "ordinary", visible: true, priceColumns: [] }, { id: "course", name: "シグネチャー", course_price: 185000, visible: true }],
+    items: [{ id: "ordinary", name: "赤ワイン", category_id: "ordinary", priceColumnValues: [] }],
+    priceOptions: [{ id: "glass", label: "グラス" }, { id: "bottle", label: "ボトル" }],
+    timeSales: [], initialNowMs: 0,
+  } as unknown as Parameters<typeof service.getPostpayOrderCatalog>[1]);
+  const wine = catalog.find(entry => entry.id === "ordinary");
+  assert.equal(wine?.name, "赤ワイン");
+  assert.equal(wine?.sourceName, "ordinary");
+  assert.deepEqual(wine?.optionGroups[0].values.map(value => value.name), ["グラス", "ボトル"]);
+  assert.equal(catalog.find(entry => entry.id === "course:course")?.name, "シグネチャー · コース");
+  assert.equal(orderOptionCopy.getCourseOrderName("시그니처"), "시그니처 · 코스");
+  assert.equal(orderOptionCopy.getCourseOrderName("招牌套餐", "zh"), "招牌套餐");
 });
 
 test("가격 컬럼을 고르지 않은 주문 줄을 찾는다", () => {

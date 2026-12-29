@@ -42,7 +42,7 @@ import { BASIC_RIGHT_EDGE_SAFETY_GAP_PX } from "@/lib/basic-template-constants";
 import { getCafeAMenuWrapScaleCandidates, hasCafeAMenuWrapDensityImproved, type CafeAMenuWrapDensityDecision } from "@/lib/cafe-a-wrap-density";
 import { DEFAULT_LOCALE } from "@/lib/locales";
 import { translateMenuText } from "@/lib/menu-ui-copy";
-import { useMenuLocale } from "./shared/MenuLocaleScope";
+import { useMenuLocale, useMenuText } from "./shared/MenuLocaleScope";
 import { getMenuItemBadgeLabel } from "@/lib/menu-badges";
 import { isMenuCoverVisibleOnDevice } from "@/lib/menu-cover-device-visibility";
 import { getPcTabletLayoutModeFromPageSettings } from "@/lib/menu-layout-modes";
@@ -1336,13 +1336,14 @@ function CategoryPriceColumnHeader({
   columns: CafeDesignAPriceRailColumn[];
   density: MenuLayoutDensity;
 }) {
+  const t = useMenuText();
   const priceClassName = getMenuPriceSizeClassName(density);
 
   return (
     <div
       className="menu-font-en cafe-a-price-column-header"
       style={{ "--cafe-a-price-column-count": columns.length } as CSSProperties}
-      aria-label="가격 옵션 컬럼"
+      aria-label={t("가격 옵션")}
     >
       {columns.map((column) => (
         <span key={column.id} className="cafe-a-price-column-heading">
@@ -1568,6 +1569,7 @@ function MenuItemRow({
   onOpenImage?: (preview: CafeMenuImagePreview, trigger: HTMLElement) => void;
 }) {
   const initialNowMs = useCafeATimeSaleInitialNowMs();
+  const t = useMenuText();
   const { decorations, album } = useMenuDecorations();
   const referenceDevice = useMenuCoverRenderDevice(previewDevice);
   const isSoldOut = item.is_sold_out === true;
@@ -1844,11 +1846,11 @@ function MenuItemRow({
           type="button"
           className="cafe-a-menu-item-image-slot"
           onClick={handleOpenImage}
-          aria-label={`${item.name} 이미지 크게 보기`}
+          aria-label={t("{0} 이미지 크게 보기", item.name)}
         >
           <img
             src={imageUrl}
-            alt={`${item.name} 이미지`}
+            alt={t("{0} 이미지", item.name)}
             className="cafe-a-menu-item-image"
             loading="lazy"
             decoding="async"
@@ -1885,6 +1887,7 @@ function CafeMenuImageLightbox({
   templateKey: string;
   zIndex?: number;
 }) {
+  const t = useMenuText();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
@@ -1942,7 +1945,7 @@ function CafeMenuImageLightbox({
       data-template-key={templateKey}
       role="dialog"
       aria-modal="true"
-      aria-label={`${preview.title} 이미지 크게 보기`}
+      aria-label={t("{0} 이미지 크게 보기", preview.title)}
       onClick={onClose}
     >
       <div className="relative flex max-h-[85vh] w-fit max-w-[90vw] flex-col items-center gap-3" onClick={(event) => event.stopPropagation()}>
@@ -1951,14 +1954,14 @@ function CafeMenuImageLightbox({
           type="button"
           className="cafe-a-image-lightbox-close fixed right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-10 inline-flex h-11 w-11 items-center justify-center bg-transparent text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)] transition-[opacity,transform] hover:opacity-75 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent md:absolute md:right-[-3.75rem] md:top-[-0.75rem]"
           onClick={onClose}
-          aria-label="이미지 크게 보기 닫기"
+          aria-label={t("이미지 크게 보기 닫기")}
         >
           <X aria-hidden="true" className="h-6 w-6" strokeWidth={1.9} />
         </button>
         <img
           src={preview.src}
           style={{ borderRadius: preview.borderRadius ?? "0px" }}
-          alt={`${preview.title} 이미지`}
+          alt={t("{0} 이미지", preview.title)}
           className="max-h-[78vh] max-w-full object-contain"
           decoding="async"
         />
@@ -1998,6 +2001,7 @@ function CoverHero({
   const [isDragging, setIsDragging] = useState(false);
   const [isDocumentHidden, setIsDocumentHidden] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const t = useMenuText();
   const [carouselProgress, setCarouselProgress] = useState(0);
   const progressElapsedMsRef = useRef(0);
   const progressFrameRef = useRef<number | null>(null);
@@ -2203,7 +2207,7 @@ function CoverHero({
                   key={slide.id}
                   type="button"
                   className="relative h-4 w-4 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  aria-label={`${index + 1}번째 대표 슬라이드 보기`}
+                  aria-label={t("{0}번째 대표 슬라이드 보기", index + 1)}
                   aria-current={isActive ? "true" : undefined}
                   onClick={() => goToSlide(index)}
                 >
@@ -2293,10 +2297,11 @@ function StoreIdentity({
   const defaultDesign = useDefaultDesign();
   const defaultLayout = useDefaultDesignLayout();
   const logoImageRef = useDefaultDesignLogoImage(data.menuSite.logo_url, () => setLogoFailed(true));
+  const t = useMenuText();
 
   if (useLogo) {
     return (
-      <MenuBrandLogo src={data.menuSite.logo_url ?? ""} alt={`${title} 로고`} mobile={device === "mobile"}
+      <MenuBrandLogo src={data.menuSite.logo_url ?? ""} alt={t("{0} 로고", title)} mobile={device === "mobile"}
         topRow={(layoutShell ?? getFixedOnePageLayoutShell(data.menuSite.template_key)) === "brand_top_band"}
         leftAligned={getOnePageTopRowAlignment(data.menuSite.template_key) === "left" || defaultLayout === "basic-top-row-left-logo"}
         className={logoClassName} defaultDesign={defaultDesign} imageRef={logoImageRef} onError={() => setLogoFailed(true)}>

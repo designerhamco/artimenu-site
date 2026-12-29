@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Clock3 } from "lucide-react";
+import { useMenuText } from "@/components/menu-templates/shared/MenuLocaleScope";
 import MenuViewerPagination from "@/components/menu/MenuViewerPagination";
 import { getDisplayCategoryWeight, splitDisplayColumns } from "@/lib/display-menu-columns";
 import { DISPLAY_NATIVE_COLORS, readDisplayMenuDesign, resolveDisplayStroke } from "@/lib/display-menu-design";
@@ -1434,6 +1435,7 @@ function DirectVideoPromotion({ videoUrl }: { videoUrl: string }) {
 }
 
 function VideoPromotion({ videoUrl }: { videoUrl: string }) {
+  const t = useMenuText();
   const embedUrl = getYouTubeEmbedUrl(videoUrl);
 
   if (isDirectVideoUrl(videoUrl)) return <DirectVideoPromotion videoUrl={videoUrl} />;
@@ -1443,7 +1445,7 @@ function VideoPromotion({ videoUrl }: { videoUrl: string }) {
     return (
       <iframe
         src={embedUrl}
-        title="프로모션 영상"
+        title={t("프로모션 영상")}
         className="pointer-events-none absolute inset-0 h-full w-full"
         allow="autoplay; encrypted-media; picture-in-picture"
         allowFullScreen

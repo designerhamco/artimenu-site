@@ -1,5 +1,6 @@
 "use client";
 import { formatMenuMoney } from "@/lib/menu-ui-copy";
+import { translateOrderOption, translateOrderOptionLine } from "@/lib/order-option-copy";
 import { useMenuLocale, useMenuText } from "@/components/menu-templates/shared/MenuLocaleScope";
 
 import {
@@ -208,6 +209,7 @@ export default function PostpayOrderCartDrawer({
   const t = useMenuText();
   const locale = useMenuLocale();
   const formatPrice = (value: number) => formatMenuMoney(value, locale);
+  const optionText = (name: string) => translateOrderOption(name, locale);
   const dialogRef = useRef<HTMLDivElement>(null);
   const tabId = useId();
   const [activeTab, setActiveTab] = useState<"cart" | "history">("cart");
@@ -217,6 +219,11 @@ export default function PostpayOrderCartDrawer({
   const historyKey = `artimenu-preview-order-history:${menuSiteId}:${cartScope}`;
   const liveHistory = useCustomerOrderHistory(menuSiteId, cartScope, open && !previewOnly && historySurface && activeTab === "history", pointKind === "kiosk" ? receiptId : undefined);
   const history = previewOnly ? (historyState.scope === historyKey ? historyState.orders : []) : liveHistory.orders;
+  // Saved orders carry the stored Korean names; show the ones still on the menu in the menu language.
+  const storedNames = new Map(catalog.flatMap(item => item.sourceName ? [[item.sourceName, item.name] as const] : []));
+  const localizedHistory = storedNames.size
+    ? history.map(order => ({ ...order, lines: order.lines.map(line => ({ ...line, name: storedNames.get(line.name) ?? line.name })) }))
+    : history;
   useEffect(() => {
     if (pointKind !== "kiosk" || !open || !receiptId) return;
     let timer: ReturnType<typeof setTimeout>;
@@ -488,7 +495,7 @@ export default function PostpayOrderCartDrawer({
     } else if (selectedInGroup.length < group.max) {
       setChoiceIds([...choiceIds, choiceId]);
     } else {
-      setMessage(t("{0}: 최대 {1}개까지 고를 수 있어요.", t(group.name), group.max));
+      setMessage(t("{0}: 최대 {1}개까지 고를 수 있어요.", optionText(group.name), group.max));
     }
   }
 
@@ -539,7 +546,7 @@ export default function PostpayOrderCartDrawer({
     const optionChoiceIds = choiceIds.filter(id => allowedChoiceIds.has(id));
     const missingGroup = choiceGroups.find(group => group.required && !group.choices.some(choice => optionChoiceIds.includes(choice.id)));
     if (missingGroup) {
-      setMessage(t("{0}: 필수 옵션을 골라 주세요.", t(missingGroup.name)));
+      setMessage(t("{0}: 필수 옵션을 골라 주세요.", optionText(missingGroup.name)));
       return;
     }
     const optionValueIds = [...selectedOptionIds].sort();
@@ -883,7 +890,7 @@ export default function PostpayOrderCartDrawer({
                 className="border-0 border-b border-zinc-200 px-0 pb-4"
               >
                 <legend className="px-1 text-sm font-semibold">
-                  {t(group.name)}{" "}
+                  {optionText(group.name)}{" "}
                   {group.isRequired ? (
                     <span className="text-zinc-500">{t("필수")}</span>
                   ) : null}
@@ -922,14 +929,14 @@ export default function PostpayOrderCartDrawer({
             {activeCustomization && activeCustomization.choices.length > 0 && (
               <fieldset className="space-y-2 border-0 border-b border-zinc-200 pb-4">
                 <legend className="mb-2 px-1 text-sm font-semibold">
-                  {t(activeCustomization.title)}
+                  {optionText(activeCustomization.title)}
                   {activeCustomization.priceColumnIds && <span className="ml-2 text-zinc-500">{t("필수")}</span>}
                 </legend>
                 {activeCustomization.choices.map(choice => (
                   <button key={choice} type="button" aria-pressed={productOption === choice}
                     className={`flex w-full items-center justify-between rounded-lg border px-3 py-3 text-left text-sm font-medium ${productOption === choice ? ui.primary : "border-zinc-200"}`}
                     onClick={() => { setProductOption(productOption === choice ? null : choice); setMessage(""); }}>
-                    {choice}
+                    {optionText(choice)}
                     {productOption === choice && <Check aria-hidden="true" className="h-4 w-4" />}
                   </button>
                 ))}
@@ -938,7 +945,7 @@ export default function PostpayOrderCartDrawer({
             {activeChoiceGroups.map(group => (
               <fieldset key={group.id} className="border-0 border-b border-zinc-200 px-0 pb-4" data-order-option-group>
                 <legend className="px-1 text-sm font-semibold">
-                  {t(group.name)}{" "}
+                  {optionText(group.name)}{" "}
                   {group.required ? <span className="text-zinc-500">{t("필수")}</span> : null}
                 </legend>
                 <p className="mb-3 text-xs font-medium text-zinc-400">
@@ -950,7 +957,7 @@ export default function PostpayOrderCartDrawer({
                       <button key={choice.id} type="button" aria-pressed={selected}
                         className={`flex w-full items-center justify-between rounded-lg border px-3 py-3 text-left text-sm font-medium ${selected ? ui.primary : "border-zinc-200"}`}
                         onClick={() => toggleChoice(group, choice.id)}>
-                        <span>{t(choice.name)}</span>
+                        <span>{optionText(choice.name)}</span>
                         <span>{choice.price > 0 ? `+${formatPrice(choice.price)}` : selected ? <Check aria-hidden="true" className="h-4 w-4" /> : ""}</span>
                       </button>
                     );
@@ -1054,8 +1061,8 @@ export default function PostpayOrderCartDrawer({
           aria-labelledby={(cart.length > 0 || historySurface) ? `${tabId}-${activeTab}` : undefined}>
 
           <div className="space-y-6">
-            {pointKind === "kiosk" && activeTab === "history" && !cart.length ? <button type="button" className={styles.historyLink} onClick={onClose}>처음으로 · 새 주문 시작</button> : null}
-            {activeTab === "history" ? <CustomerOrderHistory orders={history} onCancel={cancelOrder} onExamples={previewOnly ? showHistoryExamples : undefined}
+            {pointKind === "kiosk" && activeTab === "history" && !cart.length ? <button type="button" className={styles.historyLink} onClick={onClose}>{t("처음으로 · 새 주문 시작")}</button> : null}
+            {activeTab === "history" ? <CustomerOrderHistory orders={localizedHistory} onCancel={cancelOrder} onExamples={previewOnly ? showHistoryExamples : undefined}
               previewOnly={previewOnly} loading={!previewOnly && liveHistory.loading} error={previewOnly ? "" : liveHistory.error}
               pendingId={liveHistory.pendingId} hasMore={!previewOnly && liveHistory.hasMore} onRefresh={liveHistory.refresh} /> : cart.length ? (
               <>
@@ -1068,7 +1075,7 @@ export default function PostpayOrderCartDrawer({
                             <p className="font-semibold">{line.name}</p>
                             {line.optionNames.length ? (
                               <p className="mt-1 text-xs font-medium text-zinc-400">
-                                {line.optionNames.join(", ")}
+                                {line.optionNames.map(option => translateOrderOptionLine(option, locale)).join(", ")}
                               </p>
                             ) : null}
                           </div>
