@@ -7,10 +7,11 @@
 .page .hero h1 { color:#fff; }
 .page [data-hit="true"] { transform:scale(.95); filter:brightness(.86); }
 
-/* 1. Dark ground, light from behind, the devices run past the lower edge. */
-.hero { position:relative; box-sizing:border-box; height:min(var(--view),960px); min-height:760px; padding-top:112px; overflow:hidden; background:radial-gradient(58% 60% at 50% 78%,#5a2a14 0,#2b1710 42%,rgb(13 13 14 / 0) 100%),#0d0d0e; color:#fff; text-align:center; }
+/* 1. Dark ground, light from behind, the devices run past the lower edge. On a taller window they grow (--grow) so they
+   still reach it; --grow is the height left for them over their drawn height, never wider than the window. */
+.hero { --grow:clamp(1,min(tan(atan2(var(--view) - 352px,630px)),tan(atan2(100vw / var(--home-zoom),1240px))),1.6); position:relative; box-sizing:border-box; height:min(var(--view),352px + 630px * var(--grow)); min-height:760px; padding-top:112px; overflow:hidden; background:radial-gradient(58% 60% at 50% 78%,#5a2a14 0,#2b1710 42%,rgb(13 13 14 / 0) 100%),#0d0d0e; color:#fff; text-align:center; }
 .page .hero > p { margin-top:14px; color:rgb(255 255 255 / 82%); }
-.devices { position:absolute; left:50%; top:352px; width:1180px; height:760px; margin-left:-590px; }
+.devices { position:absolute; left:50%; top:352px; width:1180px; height:760px; margin-left:-590px; transform:scale(var(--grow)); transform-origin:50% 0; }
 .tablet,.phone { position:absolute; box-sizing:border-box; overflow:hidden; background:#0b0b0c; isolation:isolate; }
 .tablet { left:40px; top:0; width:1000px; padding:20px; border-radius:38px; box-shadow:inset 0 0 0 2px #56575b,inset 0 0 0 4px #1a1a1c,0 -10px 90px rgb(255 110 50 / 16%),0 40px 90px rgb(0 0 0 / 60%); }
 .phone { right:20px; top:92px; width:262px; padding:9px; border-radius:44px; box-shadow:inset 0 0 0 2px #6a6b70,inset 0 0 0 4px #1a1a1c,-22px 20px 60px rgb(0 0 0 / 55%); }
@@ -25,7 +26,7 @@
 /* 2. The day: a clock runs along the line while the cards slide past. */
 .day { height:calc(var(--view) * 6); }
 .pin { position:sticky; top:0; height:var(--view); overflow:hidden; }
-.stage { position:absolute; left:50%; top:50%; width:1440px; height:900px; margin:-450px 0 0 -720px; transform:scale(var(--fit,1)); text-align:center; }
+.stage { position:absolute; left:50%; top:50%; width:1440px; height:900px; margin:-450px 0 0 -720px; transform:translateY(var(--drop,0)) scale(var(--fit,1)); text-align:center; }
 .page .stage h2 { position:absolute; left:0; right:0; top:92px; font-size:var(--site-type-44); line-height:1.3; }
 .rail { position:absolute; left:220px; top:252px; width:1000px; height:96px; }
 .rail > u { position:absolute; left:0; right:0; top:50px; height:2px; background:var(--ds-line); }
@@ -139,8 +140,8 @@
 .card[data-wide] { grid-column:1 / -1; height:480px; }
 .cardCopy { position:absolute; z-index:2; left:50px; top:44px; }
 .card[data-wide] .cardCopy { top:50%; transform:translateY(-50%); }
-.cardCopy h3 { font-size:var(--site-type-32); line-height:1.3; letter-spacing:var(--ds-ls-title); font-weight:var(--ds-fw-heavy); }
-.page .cardCopy p { margin-top:8px; color:var(--ds-ink-2); font-size:var(--site-type-20); line-height:1.6; font-weight:500; }
+.cardCopy h3 { font-size:var(--site-type-26); line-height:1.3; letter-spacing:var(--ds-ls-title); font-weight:var(--ds-fw-heavy); }
+.page .cardCopy p { margin-top:8px; color:var(--ds-ink-2); font-size:var(--site-type-18); line-height:1.6; font-weight:500; }
 .window { position:absolute; inset:auto 0 0; height:396px; }
 .card[data-wide] .window { left:330px; height:480px; }
 .scene { position:absolute; left:50%; top:50%; width:0; height:0; }
@@ -179,8 +180,27 @@
 .included li[data-on] { background:#fff; color:var(--ds-ink); }
 .included li[data-on] svg { opacity:1; transform:none; }
 
+/* Tablets draw the page at .72 / .8, so reading text is set larger. */
+@media (min-width:768px) and (max-width:1279px) { .page .cardCopy p { font-size:var(--site-type-20); } }
+@media (min-width:768px) and (max-width:1023px) {
+  .cardCopy h3 { font-size:var(--site-type-28); }
+  .page .cardCopy p { font-size:calc(var(--site-type-44) / 2); }
+}
+/* An upright tablet has height to spare: the day is drawn a third larger. */
+@media (min-width:768px) and (max-width:1023px) and (min-height:1000px) {
+  .stage { height:1120px; margin-top:-560px; }
+  .page .stage h2 { top:60px; }
+  .rail { top:238px; }
+  .rail button span,.clock { font-size:var(--site-type-20); }
+  .clock { top:-12px; }
+  .track { top:392px; transform:translateX(calc(var(--at,0) * -820px)); }
+  .step { left:calc(var(--index) * 820px - 345px); width:690px; }
+  .page .step > p { font-size:var(--site-type-24); }
+  .box { zoom:1.75; }
+}
+
 @media (max-width:767px) {
-  .hero { height:min(var(--view),850px); min-height:560px; padding-top:128px; }
+  .hero { --grow:1; height:min(var(--view),850px); min-height:560px; padding-top:128px; }
   .page .hero > p { margin-top:10px; }
   .devices { top:322px; width:390px; height:460px; margin-left:-195px; }
   .tablet { left:-440px; width:800px; padding:14px; border-radius:28px; }
@@ -225,6 +245,14 @@
   .free.free { height:560px; }
   .included { left:24px; right:24px; top:266px; bottom:28px; width:auto; }
   .included li { padding:0 14px; font-size:var(--site-type-16); }
+}
+
+/* The smallest phones draw the page at .82; the example cards keep their small print readable. */
+@media (max-width:359px) {
+  .rail button span { font-size:var(--site-type-14); letter-spacing:-.04em; }
+  .row small,.board em,.message > i,.quiet,.dot,.rooms,.message div,.floor small,.waiter { font-size:var(--site-type-17); }
+  .floor small { letter-spacing:-.04em; }
+  .page .lines p,.page .best p,.late span { font-size:var(--site-type-17); }
 }
 
 @media (prefers-reduced-motion:reduce) {

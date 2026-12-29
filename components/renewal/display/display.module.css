@@ -62,7 +62,7 @@
 .view[data-on] img { opacity:1; }
 /* Colours of the menu itself. */
 .item.item { left:-220px; width:440px; padding:26px 28px; color:#17211f; }
-.item p { display:flex; align-items:center; gap:10px; font-size:var(--site-type-22); line-height:1.4; font-weight:var(--ds-fw-heavy); }
+.item p { display:flex; align-items:center; gap:10px; font-size:var(--site-type-18); line-height:1.4; font-weight:var(--ds-fw-heavy); }
 .item em { padding:2px 8px; border-radius:2px; background:#126ca8; color:#fff; font-size:var(--site-type-14); line-height:1.5; font-style:normal; }
 .item em[data-sold] { background:#eef0ee; box-shadow:inset 0 0 0 1px #c7ccc8; color:#3f4945; transition:opacity .25s; }
 .item em[data-sold="off"] { opacity:0; }

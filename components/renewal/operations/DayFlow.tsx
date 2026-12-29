@@ -70,8 +70,11 @@ const CARDS: readonly ReactNode[] = [
   </div>,
 ];
 
-/** The fixed stage is drawn 900px tall on PC and 740px on phones; shorter windows shrink it whole. */
-const STAGE = { wide: 900, phone: 740 };
+/**
+ * The fixed stage is drawn 900px tall on PC and 740px on phones; shorter windows shrink it whole. On PC its title starts
+ * 92px down and its tallest card ends at 882px, so both stay `gap` below the header and `foot` above the lower edge.
+ */
+const STAGE = { wide: 900, phone: 740, top: 92, bottom: 882, header: 64, gap: 28, foot: 16 };
 
 export default function DayFlow() {
   const section = useRef<HTMLElement>(null), clock = useRef<HTMLElement>(null);
@@ -80,7 +83,11 @@ export default function DayFlow() {
     if (!root) return;
     const at = prefersStill() ? Math.round(position) : heldPosition(position, .22, true), now = Math.round(at);
     root.style.setProperty("--at", at.toFixed(4));
-    root.style.setProperty("--fit", Math.min(1, pin.clientHeight / (window.innerWidth < 768 ? STAGE.phone : STAGE.wide)).toFixed(3));
+    const height = pin.clientHeight, phone = window.innerWidth < 768;
+    const start = STAGE.header * height / (pin.getBoundingClientRect().height || height) + STAGE.gap;
+    const fit = Math.min(1, phone ? height / STAGE.phone : (height - start - STAGE.foot) / (STAGE.bottom - STAGE.top));
+    root.style.setProperty("--fit", fit.toFixed(3));
+    root.style.setProperty("--drop", `${phone || fit === 1 ? 0 : (start - STAGE.top * fit - (height - STAGE.wide * fit) / 2).toFixed(1)}px`);
     if (clock.current) clock.current.textContent = dayClock(at);
     root.querySelectorAll<HTMLElement>("[data-stop]").forEach((element, index) => {
       element.dataset.past = String(index <= at + .02);
