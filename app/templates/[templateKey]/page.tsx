@@ -88,7 +88,7 @@ export default async function TemplateDetailPage({ params }: Props) {
           <AmDetailSection title="이 템플릿으로 할 수 있는 것" titleId="template-detail-highlights"><AmDetailFacts items={highlights} /></AmDetailSection>
           <AmDetailSection title="쓸 수 있는 기능" titleId="template-detail-features"
             action={<Link href={info.display ? "/guides?plan=display" : "/guides?plan=basic"} target="_blank" rel="noopener noreferrer" aria-label="사용 방법 (새 창)" className="am-detail-link">사용 방법<ArrowUpRight size={16} aria-hidden="true" /></Link>}>
-            <AmTemplateFeatures features={features} wide={info.display || info.multiPage} />
+            <AmTemplateFeatures features={features} wide />
           </AmDetailSection>
         </AmDetailPage>
       </div>

@@ -5,7 +5,7 @@ import { catalogDesigns } from "./catalog-designs";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-import { DETAIL_FEATURES, DISPLAY_DETAIL_FEATURES, getDetailFeatureSlides, getDetailHighlights, getTemplateDetailFeatures } from "./template-detail-features";
+import { DISPLAY_DETAIL_FEATURES, getDetailHighlights, getTemplateDetailFeatures } from "./template-detail-features";
 import { getPublicTemplateDetail, getTemplateDetailInfo } from "./template-details";
 
 test("템플릿 상세의 요약 타일은 최대 4개이고 직접 바꾸기와 언어로 시작한다", () => {
@@ -20,22 +20,7 @@ test("템플릿 상세의 요약 타일은 최대 4개이고 직접 바꾸기와
   }
 });
 
-test("기능 슬라이드는 제목·설명·이미지를 갖는다", () => {
-  for (const design of catalogDesigns) {
-    const detail = getPublicTemplateDetail(design.id);
-    if (!detail) continue;
-    const info = getTemplateDetailInfo(detail);
-    for (const feature of DETAIL_FEATURES) {
-      const slides = getDetailFeatureSlides(feature, { album: design.itemLayout === "album", multiPage: info.multiPage });
-      assert.ok(slides.length >= 1, `${design.id}:${feature.id}`);
-      for (const slide of slides) assert.ok(slide.title && slide.description && slide.image, `${design.id}:${feature.id}`);
-      assert.equal(new Set(slides.map(slide => slide.title)).size, slides.length, `${design.id}:${feature.id}`);
-    }
-  }
-});
-
-test("디스플레이 상세는 디스플레이 전용 기능 8개만 보여 주고, 베이직은 공통 8개를 그대로 쓴다", () => {
-  const basicIds = DETAIL_FEATURES.map(feature => feature.id);
+test("디스플레이 상세는 디스플레이 전용 기능 8개만 보여 준다", () => {
   const displayIds = DISPLAY_DETAIL_FEATURES.map(feature => feature.id);
   assert.equal(displayIds.length, 8);
   for (const design of catalogDesigns) {
@@ -43,11 +28,7 @@ test("디스플레이 상세는 디스플레이 전용 기능 8개만 보여 주
     if (!detail) continue;
     const features = getTemplateDetailFeatures(detail);
     const info = getTemplateDetailInfo(detail);
-    if (info.multiPage) continue;
-    if (!info.display) {
-      assert.deepEqual(features.map(feature => feature.id), basicIds, design.id);
-      continue;
-    }
+    if (!info.display) continue;
     assert.deepEqual(features.map(feature => feature.id), displayIds, design.id);
     for (const absent of ["cover", "images", "widgets", "ads", "call", "order"]) assert.ok(!features.some(feature => feature.id === absent), `${design.id}:${absent}`);
     for (const feature of features) {
@@ -79,4 +60,26 @@ test("다이닝 상세는 다이닝이 지원하는 기능만 칩으로 보여 �
     }
   }
   assert.ok(checked >= 6);
+});
+
+test("베이직 상세는 그 디자인이 지원하는 기능만 칩으로 보여 주고 미지원 안내를 붙이지 않는다", () => {
+  let checked = 0;
+  for (const design of catalogDesigns) {
+    const detail = getPublicTemplateDetail(design.id);
+    if (!detail) continue;
+    const info = getTemplateDetailInfo(detail);
+    if (info.display || info.multiPage) continue;
+    checked += 1;
+    const features = getTemplateDetailFeatures(detail);
+    const ids = features.map(feature => feature.id);
+    assert.ok(ids.length <= 8 && ids.includes("design") && ids.includes("promo"), design.id);
+    assert.equal(ids.includes("prices"), design.itemLayout !== "album", design.id);
+    for (const feature of features) {
+      assert.ok(feature.slides.length >= 2, `${design.id}:${feature.id}`);
+      assert.equal(new Set(feature.slides.map(slide => slide.title)).size, feature.slides.length, `${design.id}:${feature.id}`);
+      assert.ok(!/제공하지 않|공통 기능|습니다/.test(`${feature.note ?? ""}${feature.slides.map(slide => slide.title + slide.description).join("")}`), `${design.id}:${feature.id}`);
+      for (const slide of feature.slides) assert.ok(existsSync(join(process.cwd(), "public", slide.image)), slide.image);
+    }
+  }
+  assert.ok(checked >= 12);
 });
