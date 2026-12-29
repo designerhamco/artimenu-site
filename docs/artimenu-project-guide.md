@@ -15,6 +15,7 @@
 | 아티메뉴 메인 페이지 (현행) | [home-page.md](home-page.md) | 메인 섹션 순서·움직임·화면 크기·헤더 메뉴 |
 | 아티메뉴 베이직 소개 페이지 (현행) | [basic-page.md](basic-page.md) | `/basic` 섹션 순서·움직임·지킬 것 |
 | 아티메뉴 다이닝 소개 페이지 (현행) | [dining-page.md](dining-page.md) | `/dining` 섹션 순서·움직임·지킬 것 |
+| 아티메뉴 디스플레이 소개 페이지 (현행) | [display-page.md](display-page.md) | `/display` 섹션 순서·움직임·지킬 것 |
 | 아티메뉴 기능별 문서 범위·보완 점검표 | [feature-documentation-coverage.md](feature-documentation-coverage.md) | 실제 기능별 관련 문서·코드와 누락/분산/미확인 영역 |
 | 아티메뉴 Supabase 데이터 저장·보관·삭제 안내 | [supabase-data-lifecycle-guide.md](supabase-data-lifecycle-guide.md) | DB·파일·Auth·권한·보관/복구·실삭제와 백업의 구분 |
 | 아티메뉴 백업·장애 복구 운영 절차 | [backup-disaster-recovery.md](runbooks/backup-disaster-recovery.md) | DB·파일·Auth·외부 결제 대조, 격리 복원/재개 순서. 운영값·훈련은 미확인 |

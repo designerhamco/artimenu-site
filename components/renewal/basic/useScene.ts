@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { SceneStep } from "@/lib/basic-page";
 
 /** Runs `tick` only while the element is on screen, the tab is open and motion is welcome. */
-export function useOnScreen<T extends HTMLElement>(start: () => () => void) {
+export function useOnScreen<T extends HTMLElement>(start: (element: T) => () => void) {
   const ref = useRef<T>(null);
   const startRef = useRef(start);
   useEffect(() => { startRef.current = start; });
@@ -14,7 +14,7 @@ export function useOnScreen<T extends HTMLElement>(start: () => () => void) {
     let stop: (() => void) | null = null, seen = false;
     const sync = () => {
       const run = seen && !document.hidden;
-      if (run && !stop) stop = startRef.current();
+      if (run && !stop) stop = startRef.current(element);
       else if (!run && stop) { stop(); stop = null; }
     };
     const observer = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; sync(); }, { threshold: .2 });

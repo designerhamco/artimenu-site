@@ -8,7 +8,7 @@ import { CALL_SCENE, PHOTO_SCENE, QR_SCENE, pasteScene } from "@/lib/basic-page"
 import { useScene } from "./useScene";
 import styles from "./basic.module.css";
 
-/* The feature cards of the 베이직 and 다이닝 pages: one shape, each page brings its own menu. */
+/* The feature cards of the 베이직, 다이닝 and 디스플레이 pages: one shape, each page brings its own menu. */
 
 export const Shot = ({ src, style }: { src: string; style?: CSSProperties }) => <img src={src} alt="" loading="lazy" decoding="async" style={style} />;
 
@@ -27,12 +27,13 @@ export const Crop = ({ src, height, top }: { src: string; height: number; top: n
 export const Pointer = ({ hit }: { hit?: boolean }) => <svg className={styles.pointer} data-hit={hit || undefined} viewBox="0 0 24 24"><path d="M5 2l15 11.5-6.8.9L9.6 21z" /></svg>;
 
 export type AiCardGroup = { title: string; items: readonly (readonly [string, string])[] };
-export function AiCard({ pasted, more, groups }: { pasted: string; more: string; groups: readonly [AiCardGroup, AiCardGroup] }) {
+/** `back` takes the place of the phone behind the panel. */
+export function AiCard({ pasted, more = "", groups, back }: { pasted: string; more?: string; groups: readonly [AiCardGroup, AiCardGroup]; back?: ReactNode }) {
   const [steps] = useState(() => pasteScene(pasted));
   const scene = useScene(steps), { k, hit, typed } = scene.step;
   return (
     <Card title="AI 메뉴 정리" lines={["메뉴를 붙여 넣으면", "AI가 알아서 나눠요."]} scene={scene}>
-      <Phone top={-330}><p className={styles.memo}>{`${pasted}\n${more}`}</p></Phone>
+      {back ?? <Phone top={-330}><p className={styles.memo}>{`${pasted}\n${more}`}</p></Phone>}
       <div className={`${styles.lifted} ${styles.panel} ${styles.ai}`}>
         <div data-page="before"><div className={styles.paste}>{k === "type" ? pasted.slice(0, typed) : pasted}</div><span className={styles.action} data-hit={hit}>{k === "work" ? "정리하는 중" : "AI로 정리하기"}</span></div>
         <div data-page="after">{groups.map((group, at) => [
