@@ -320,6 +320,9 @@ export const MENU_UI_COPY: Record<string, readonly [string, string, string]> = {
   "주문 이용 시간이 끝났어요. 테이블 QR을 다시 스캔해 주세요.": ["Your ordering time ended. Please scan the table QR again.", "注文可能時間が終了しました。テーブルのQRをもう一度読み取ってください。", "点单时间已结束，请重新扫描桌上的二维码。"],
   "지금은 이 테이블에서 주문을 받지 않아요.": ["This table isn't taking orders right now.", "現在このテーブルでは注文を受け付けていません。", "该桌目前不接受点单。"],
   "주문을 넣지 못했어요.": ["The order couldn't be placed.", "注文できませんでした。", "未能下单。"],
+  "{0}: 최대 {1}개까지 고를 수 있어요.": ["{0}: choose up to {1}.", "{0}：最大{1}つまで選べます。", "{0}：最多可选{1}项。"],
+  "{0}: 필수 옵션을 골라 주세요.": ["{0}: please choose a required option.", "{0}：必須オプションを選んでください。", "{0}：请选择必选项。"],
+  "처음으로 · 새 주문 시작": ["Back to start · New order", "最初に戻る・新しい注文", "返回首页 · 开始新订单"],
   "전체 화면 끝내기": ["Exit full screen", "全画面を終了", "退出全屏"],
   "전체 화면으로 보기": ["View full screen", "全画面で表示", "全屏查看"]
 };

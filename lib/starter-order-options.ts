@@ -3,8 +3,8 @@ import type { MenuOrderCustomization, MenuOrderOptionGroup } from "./menu-order-
 /**
  * Order options of the starter menus (템플릿 샘플). One source for the catalog
  * preview and for a newly created menu, so both show the same 담기 choices.
- * Existing purchased menus are never touched. Names are shown as typed in every
- * language: option names have no translations yet.
+ * Existing purchased menus are never touched. Every name here needs its English,
+ * Japanese and Chinese copy in lib/order-option-copy.ts.
  */
 type StarterOrderGroup = {
   name: string;
