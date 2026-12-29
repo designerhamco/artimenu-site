@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Clock3 } from "lucide-react";
 import MenuViewerPagination from "@/components/menu/MenuViewerPagination";
+import { getDisplayCategoryWeight, splitDisplayColumns } from "@/lib/display-menu-columns";
 import { getDisplayVideoSource } from "@/lib/display-video-variants";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
@@ -114,6 +115,9 @@ const DISPLAY_MAX_PRICE_OPTIONS = 3;
 // The px ceilings are the 1920×1080 values; past that screen size they grow with the screen
 // (vw for side padding, vh for price columns), so a larger TV keeps the same proportions.
 const DISPLAY_OPTION_GRID_GAP = "clamp(16px, calc(var(--display-row) * 0.4), max(34px, 3.148vh))";
+// 2px at 1080p, thicker in proportion on larger TVs.
+const DISPLAY_RULE_WIDTH = "max(2px, 0.18519vh)";
+const DISPLAY_SOLD_OUT_CHIP_STYLE: CSSProperties = { backgroundColor: "#EEF0EE", color: "#3F4945", boxShadow: "inset 0 0 0 1px #C7CCC8" };
 const DISPLAY_FIT_MAX_ITERATIONS = 10;
 const DISPLAY_FIT_MAX_PHASE = 4;
 const DISPLAY_FIT_MIN_SCALE = 0.08;
@@ -202,7 +206,7 @@ function getRowBudgetConfig(rowCqh: number, fontSizeScale: number, fitPhase = 0)
   return {
     categoryTitleStyle: { fontSize: `calc(var(--display-row) * ${categoryTitleScale * fontScale})`, lineHeight: 1.05 },
     categoryHeadingStyle: { marginBottom: `calc(var(--display-row) * ${categoryHeadingGapScale * gapScale * categoryHeadingAirScale})` },
-    categoryRuleStyle: rowCqh > 1.2 ? { marginTop: `calc(var(--display-row) * ${categoryRuleGapScale})`, borderBottomWidth: "2px" } : { display: "none" },
+    categoryRuleStyle: rowCqh > 1.2 ? { marginTop: `calc(var(--display-row) * ${categoryRuleGapScale})`, borderBottomWidth: DISPLAY_RULE_WIDTH } : { display: "none" },
     categoryItemsStyle: { rowGap: `calc(var(--display-row) * ${itemGapScale * gapScale * rhythmAirScale})` },
     itemStyle: {
       paddingTop: 0,
@@ -421,14 +425,8 @@ function getCategoryRowUnits({
   categoryGapWeight: number;
   fontSizeScale: number;
 }) {
-  const fontWeightScale = 1 + (Math.min(Math.max(fontSizeScale, 0.88), 1.16) - 1) * 0.45;
-  const categoryHeaderWeight = 0.86 * fontWeightScale;
-  const itemRowWeight = 0.82 * fontWeightScale;
-  const itemGapWeight = 0.14;
-  const itemRows = group.items.length;
-  const longCategoryWeight = Math.max(0, itemRows - 8) * 0.18;
   const optionHeaders = group.optionHeaders ?? getCategoryOptionHeaders(group.items, priceOptions);
-  const optionExtraRows = group.items.reduce((itemSum, item) => {
+  const extraRows = group.items.reduce((itemSum, item) => {
     const priceRowCount = getItemPriceRows(item, priceOptions).length;
     const optionWeight = optionHeaders.length > 0 ? 0 : Math.max(0, priceRowCount - 1) * 0.12;
     const metaWeight = item.set_name ? 0.06 : 0;
@@ -436,7 +434,7 @@ function getCategoryRowUnits({
     return itemSum + optionWeight + metaWeight;
   }, 0);
 
-  return categoryHeaderWeight + itemRows * itemRowWeight + optionExtraRows + Math.max(0, itemRows - 1) * itemGapWeight + longCategoryWeight + categoryGapWeight;
+  return getDisplayCategoryWeight({ itemCount: group.items.length, extraRows, categoryGapWeight, fontSizeScale });
 }
 
 function getMaxCategoryItemCount(categoryBlocks: DisplayCategoryBlock[]) {
@@ -476,41 +474,11 @@ function distributeCategoryBlocks({
   categoryGapWeight: number;
   fontSizeScale: number;
 }) {
-  if (categoryBlocks.length <= 1) return [categoryBlocks, []];
-
-  const weightedBlocks = categoryBlocks.map((group, index) => ({
+  return splitDisplayColumns(categoryBlocks.map((group) => ({
     group,
-    index,
     itemCount: group.items.length,
     weight: getCategoryRowUnits({ group, priceOptions, categoryGapWeight, fontSizeScale }),
-  }));
-  const maxMask = 1 << weightedBlocks.length;
-  let bestColumns: [DisplayCategoryBlock[], DisplayCategoryBlock[]] = [categoryBlocks, []];
-  let bestScore = Number.POSITIVE_INFINITY;
-
-  for (let mask = 1; mask < maxMask - 1; mask += 1) {
-    const left = weightedBlocks.filter((block) => (mask & (1 << block.index)) !== 0);
-    const right = weightedBlocks.filter((block) => (mask & (1 << block.index)) === 0);
-    const leftWeight = left.reduce((sum, block) => sum + block.weight, 0);
-    const rightWeight = right.reduce((sum, block) => sum + block.weight, 0);
-    const leftItems = left.reduce((sum, block) => sum + block.itemCount, 0);
-    const rightItems = right.reduce((sum, block) => sum + block.itemCount, 0);
-    const score =
-      Math.max(leftWeight, rightWeight) * 10 +
-      Math.abs(leftWeight - rightWeight) * 1.35 +
-      Math.abs(leftItems - rightItems) * 0.28 +
-      Math.abs(left.length - right.length) * 0.12;
-
-    if (score < bestScore) {
-      bestScore = score;
-      bestColumns = [
-        left.sort((a, b) => a.index - b.index).map((block) => block.group),
-        right.sort((a, b) => a.index - b.index).map((block) => block.group),
-      ];
-    }
-  }
-
-  return bestColumns;
+  }))).map((column) => column.map((block) => block.group));
 }
 
 function getMenuRowUnits({
@@ -910,6 +878,10 @@ function MenuItemRow({
   const timeSaleAuxiliaryLabel = showTimeSale && timeSale
     ? getMenuTimeSaleAuxiliaryLabels(timeSale.promotion, nowMs, locale).join(" · ")
     : "";
+  const isLiveCountdown = timeSale?.promotion.timeDisplayMode === "countdown" || timeSale?.promotion.timeDisplayMode === "message_and_countdown";
+  const timeSaleSpokenLabel = timeSaleAuxiliaryLabel && isLiveCountdown && timeSale
+    ? getMenuTimeSaleAuxiliaryLabels(timeSale.promotion, nowMs, locale, "words").join(" · ")
+    : undefined;
 
   return (
     <article
@@ -936,11 +908,13 @@ function MenuItemRow({
                   className={`menu-badge cafe-a-menu-badge inline-flex shrink-0 rounded-none font-black uppercase leading-none tracking-normal ${isSoldOut ? "cafe-a-sold-out-chip" : ""}`}
                   style={{
                     ...densityConfig.badgeStyle,
-                    ...(!isSoldOut && showTimeSale && timeSale
-                      ? getDisplayTimeSaleBadgeStyle(timeSale.promotion)
-                      : !isSoldOut && badgeStyle
-                        ? getBadgeStyleCss(badgeStyle)
-                        : {}),
+                    ...(isSoldOut
+                      ? DISPLAY_SOLD_OUT_CHIP_STYLE
+                      : showTimeSale && timeSale
+                        ? getDisplayTimeSaleBadgeStyle(timeSale.promotion)
+                        : badgeStyle
+                          ? getBadgeStyleCss(badgeStyle)
+                          : {}),
                   }}
                   data-display-time-sale-badge={showTimeSale ? "" : undefined}
                 >
@@ -963,6 +937,8 @@ function MenuItemRow({
               className="menu-font-en flex min-w-0 items-center gap-[0.28em] truncate font-black uppercase tabular-nums"
               style={{ ...densityConfig.timeSaleLabelStyle, color: timeSaleAccentColor }}
               data-display-time-sale-label=""
+              role={timeSaleSpokenLabel ? "timer" : undefined}
+              aria-label={timeSaleSpokenLabel}
             >
               <Clock3 aria-hidden="true" className="h-[1.08em] w-[1.08em] shrink-0" strokeWidth={2.05} />
               <span className="truncate tracking-normal">{timeSaleAuxiliaryLabel}</span>

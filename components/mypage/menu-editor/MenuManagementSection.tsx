@@ -123,7 +123,7 @@ import {
   normalizeMenuBadgeLabel,
 } from "@/lib/menu-badges";
 import type { AiUsage } from "@/lib/menu-ai-usage";
-import { DISPLAY_MENU_QUALITY_RULES, getDisplayMenuPageQuality, type DisplayMenuPageQuality } from "@/lib/display-menu-quality";
+import { getDisplayMenuPageQuality, getDisplayMenuQualityCopy, type DisplayMenuPageQuality } from "@/lib/display-menu-quality";
 import { MENU_FIELD_LIMITS, MENU_LIMITS } from "@/lib/menu-limits";
 import {
   AUBE_TABLE_MAX_MENU_PAGES,
@@ -1750,103 +1750,14 @@ function DetailValue({ label, children }: { label: string; children: ReactNode }
   );
 }
 
-type DisplayMenuQualityNotice = {
-  tone: "notice" | "strong";
-  quality: DisplayMenuPageQuality;
-};
-type DisplayMenuCategoryQualityNotice = {
-  tone: "notice" | "strong";
-  itemCount: number;
-  message: string;
-};
-
-const DISPLAY_A_MENU_QUALITY_NOTICE_TEXT =
-  "표시 품질 안내";
-const DISPLAY_A_MENU_QUALITY_STRONG_TEXT =
-  "표시 품질을 더 좋게 다듬을 수 있습니다";
-const DISPLAY_A_MENU_QUALITY_CTA_TEXT =
-  "저장은 그대로 가능하며, Display가 화면에 맞춰 글자와 간격을 자동으로 조정합니다.";
-
-function DisplayMenuQualityNoticeBox({ notice }: { notice: DisplayMenuQualityNotice }) {
-  const isStrong = notice.tone === "strong";
-
-  return (
-    <div className={`site-notice   p-4 ${isStrong ? "site-notice-warning" : "site-notice-info"}`}>
-      <p className="break-keep text-copy font-medium leading-relaxed">
-        {isStrong ? DISPLAY_A_MENU_QUALITY_STRONG_TEXT : DISPLAY_A_MENU_QUALITY_NOTICE_TEXT}
-      </p>
-      <p className="mt-2 break-keep text-support font-medium leading-relaxed opacity-90">
-        현재 구성: 카테고리 {notice.quality.categoryCount}개, 메뉴 {notice.quality.itemCount}개
-      </p>
-      <p className="mt-2 break-keep text-support font-medium leading-relaxed opacity-80">{DISPLAY_A_MENU_QUALITY_CTA_TEXT}</p>
-      {notice.quality.messages.map((message) => (
-        <p key={message} className="mt-2 break-keep text-support font-semibold leading-relaxed opacity-70">{message}</p>
-      ))}
+function DisplayMenuQualityNoticeBox({ quality }: { quality: DisplayMenuPageQuality }) {
+  const copy = getDisplayMenuQualityCopy(quality);
+  return copy && (
+    <div className="am-notice" data-tone="warning" data-outline="" role="note" data-display-quality={quality.level}>
+      <strong>{copy.title}</strong>
+      <span>{copy.body}</span>
     </div>
   );
-}
-
-function DisplayMenuCategoryQualityNoticeBox({
-  notice,
-  compact = false,
-}: {
-  notice: DisplayMenuCategoryQualityNotice;
-  compact?: boolean;
-}) {
-  const isStrong = notice.tone === "strong";
-
-  return (
-    <div className={`site-notice   ${isStrong ? "site-notice-warning" : "site-notice-info"} ${compact ? "px-2 py-1.5" : "p-4"}`}>
-      <p className={`${compact ? "text-support" : "text-copy"} break-keep font-bold leading-relaxed`}>
-        카테고리 표시 품질 안내
-      </p>
-      <p className={`${compact ? "mt-0.5 text-support" : "mt-2 text-support"} break-keep font-bold leading-relaxed opacity-80`}>
-        현재 {notice.itemCount}개 메뉴입니다. {notice.message}
-      </p>
-    </div>
-  );
-}
-
-function getDisplayMenuQualityNotice(
-  settings: MenuPageDisplaySettings,
-  categories: MenuCategory[],
-  items: MenuItem[],
-  priceOptions: MenuItemPriceOption[]
-): DisplayMenuQualityNotice | null {
-  if (settings.pageType !== "menu") return null;
-
-  const quality = getDisplayMenuPageQuality({
-    layoutType: settings.menuLayoutType === "split_image_menu" ? "split_image_menu" : "full_menu",
-    categories,
-    items,
-    priceOptions,
-  });
-
-  if (quality.level === "ok") return null;
-
-  return {
-    tone: quality.level === "strongWarning" ? "strong" : "notice",
-    quality,
-  };
-}
-
-function getDisplayMenuCategoryQualityNotice(
-  category: MenuCategory,
-  items: MenuItem[],
-  enabled: boolean
-): DisplayMenuCategoryQualityNotice | null {
-  if (!enabled || category.visible === false) return null;
-
-  const itemCount = items.filter((item) => item.visible !== false).length;
-  if (itemCount < DISPLAY_MENU_QUALITY_RULES.category.warningItemMin) return null;
-
-  return {
-    tone: itemCount >= DISPLAY_MENU_QUALITY_RULES.category.strongWarningItemMin ? "strong" : "notice",
-    itemCount,
-    message: itemCount >= DISPLAY_MENU_QUALITY_RULES.category.strongWarningItemMin
-      ? "글자가 작게 보일 수 있습니다. 더 읽기 좋게 보이려면 카테고리를 나누어보세요."
-      : "표시에는 문제가 없지만, 더 읽기 좋게 보이려면 카테고리를 나누는 것도 좋습니다.",
-  };
 }
 
 function DraftDeleteConfirmButton({
@@ -4271,9 +4182,9 @@ function MenuItemForm({
         }}
       >
         <option value="deadline">종료 일시 표시 · 오늘 17:00까지</option>
-        <option value="countdown">남은 시간 카운트다운 · 00:42:18 남음</option>
+        <option value="countdown">남은 시간 카운트다운 · 00:42:18</option>
         <option value="message">원하는 문구 · 매일 오전 8시부터 10시까지</option>
-        <option value="message_and_countdown">문구 + 카운트다운 · 오늘만 특별 할인가 · 00:42:18 남음</option>
+        <option value="message_and_countdown">문구 + 카운트다운 · 오늘만 특별 할인가 · 00:42:18</option>
       </Select>
       {!basicEditor && <p className="mt-2 break-keep type-footnote text-zinc-600">
         문구 표시는 마감 시각을 차분하게 보여주고, 카운트다운은 남은 시간을 1초 단위로 보여줍니다.
@@ -6382,21 +6293,17 @@ export default function MenuManagementSection({
     visiblePageId && !selectedPageIsPromotion
       ? sortCategories(draftedCategories.filter((category) => category.menu_page_id === visiblePageId))
       : [];
-  const visibleCategoriesForSelectedPage = categoriesForPage.filter((category) => category.visible);
-  const visibleCategoryIdsForSelectedPage = new Set(visibleCategoriesForSelectedPage.map((category) => category.id));
-  const visibleItemsForSelectedPage = draftedItems.filter((item) => {
-    const categoryId = item.category_id;
-    return item.visible && typeof categoryId === "string" && visibleCategoryIdsForSelectedPage.has(categoryId);
-  });
-  const selectedPageDisplayQualityNotice =
-    supportsDisplayMenuQualityWarnings
-      ? getDisplayMenuQualityNotice(
-          selectedPageDisplaySettings,
-          visibleCategoriesForSelectedPage,
-          visibleItemsForSelectedPage,
-          priceOptions
-        )
-      : null;
+  const getPageDisplayQuality = (page: MenuPage) => {
+    const settings = getDraftedPageDisplaySettings(page);
+    if (!supportsDisplayMenuQualityWarnings || settings.pageType !== "menu") return null;
+    const quality = getDisplayMenuPageQuality({
+      layoutType: settings.menuLayoutType === "split_image_menu" ? "split_image_menu" : "full_menu",
+      categories: draftedCategories.filter((category) => category.menu_page_id === page.id),
+      items: draftedItems,
+    });
+    return quality.level === "ok" ? null : quality;
+  };
+  const selectedPageDisplayQuality = selectedPage ? getPageDisplayQuality(selectedPage) : null;
 
   const [selectedCategoryId, setSelectedCategoryId] = useState(firstVisibleCategoryIdForInitialPage);
   const [selectedWidgetId, setSelectedWidgetId] = useState("");
@@ -6413,9 +6320,6 @@ export default function MenuManagementSection({
   const directItemsForSelectedPage = sortItems(
     draftedItems.filter((item) => !item.category_id && item.menu_page_id === visiblePageId)
   );
-  const selectedCategoryDisplayQualityNotice = selectedCategory
-    ? getDisplayMenuCategoryQualityNotice(selectedCategory, itemsForCategory, supportsDisplayMenuQualityWarnings)
-    : null;
   const selectedEditingItem = editingItemId ? draftedItems.find((item) => item.id === editingItemId) ?? null : null;
   const selectedWidgetDraft = selectedWidgetId ? widgetDraftsById[selectedWidgetId] ?? null : null;
   const usesCategoryPriceOptionColumns = Boolean(capabilities.categoryPriceOptionColumns && capabilities.priceOptions);
@@ -8991,7 +8895,10 @@ export default function MenuManagementSection({
     resetModes();
     setSelectedPageId(pageId);
     setSelectedCategoryId("");
-    if (basicEditor && canManagePages) setEditingPageId(pageId);
+    if (basicEditor && canManagePages) {
+      setEditingPageId(pageId);
+      setExpandedPageIds((current) => new Set([...current, pageId]));
+    }
   }
 
   function selectCategory(pageId: string, categoryId: string) {
@@ -10162,6 +10069,7 @@ export default function MenuManagementSection({
                               {isAubeTable && <span className="am-tree-page-meta">{getDiningPageMeta(getDraftedDiningPageColumns(page), getDraftedDiningPageAlignment(page))}</span>}
                             </span>
                           </button>
+                          {getPageDisplayQuality(page)?.level === "tooMany" && <span className="am-tree-warn" role="img" aria-label="메뉴가 많아 글자가 작아져요" title="메뉴가 많아 글자가 작아져요"><Info size={14} aria-hidden="true" /></span>}
                           {unsavedIds.has(page.id) && <span className="am-unsaved-dot" role="img" aria-label="저장 안 됨" />}
                           {pageActive && rowMoveControls}
                           {pageCanCollapse && <span className="am-tree-count">{pageCategories.length}</span>}
@@ -10301,7 +10209,6 @@ export default function MenuManagementSection({
                           const category = pageCategoryById.get(block.id);
                           if (!category) return null;
                           const categoryItems = sortItems(draftedItems.filter((item) => item.category_id === category.id));
-                          const categoryQualityNotice = getDisplayMenuCategoryQualityNotice(category, categoryItems, supportsDisplayMenuQualityWarnings);
                           const categoryActive = category.id === visibleCategoryId && !editingItemId && !isWidgetSelected;
                           const categoryCanCollapse = categoryItems.length > 0;
                           const categoryExpanded = expandedCategoryIds.has(category.id);
@@ -10364,11 +10271,6 @@ export default function MenuManagementSection({
                                   </button>
                                 )}
                               </div>
-                              {categoryQualityNotice && (
-                                <div className="ml-3 mt-1">
-                                  <DisplayMenuCategoryQualityNoticeBox notice={categoryQualityNotice} compact />
-                                </div>
-                              )}
                               {categoryExpanded && categoryItems.length > 0 && (
                                 <div className={basicEditor ? "am-tree-items" : "ml-3 mt-1 grid min-w-0 gap-1 border-l border-zinc-100 pl-3"}>
                                   {categoryItems.map((item) => (
@@ -10533,7 +10435,7 @@ export default function MenuManagementSection({
                     .filter((page) => page.id !== selectedPage.id && !deletedPageIds.has(page.id))
                     .map((page) => getDraftedPageDisplaySettings(page))).size}
                   typeError={pageDraftFeedback || undefined}
-                  qualityNotice={selectedPageDisplayQualityNotice ? <DisplayMenuQualityNoticeBox notice={selectedPageDisplayQualityNotice} /> : null}
+                  qualityNotice={selectedPageDisplayQuality ? <DisplayMenuQualityNoticeBox quality={selectedPageDisplayQuality} /> : null}
                   categories={categoriesForPage.map((category) => ({ id: category.id, name: category.name, itemCount: draftedItems.filter((item) => item.category_id === category.id).length }))}
                   onSelectCategory={(categoryId) => selectCategory(selectedPage.id, categoryId)}
                   onAddCategory={startCreateCategory}
@@ -10619,7 +10521,7 @@ export default function MenuManagementSection({
                   supportsPromotionText={capabilities.promotionText}
                   displaySettingsDraft={pageBasicDrafts[selectedPage.id]?.displaySettings ?? normalizeMenuPageDisplaySettings(selectedPage.display_settings)}
                   displayQualityNotice={
-                    selectedPageDisplayQualityNotice ? <DisplayMenuQualityNoticeBox notice={selectedPageDisplayQualityNotice} /> : null
+                    selectedPageDisplayQuality ? <DisplayMenuQualityNoticeBox quality={selectedPageDisplayQuality} /> : null
                   }
                   canUseDisplayVideoUpload={canUseDisplayVideoUpload}
                   supportsAubeTablePageSettings={isAubeTable}
@@ -10833,11 +10735,6 @@ export default function MenuManagementSection({
                       : undefined
                   }
                 />
-                {selectedCategoryDisplayQualityNotice ? (
-                  <div className="mt-4">
-                    <DisplayMenuCategoryQualityNoticeBox notice={selectedCategoryDisplayQualityNotice} />
-                  </div>
-                ) : null}
                     </>
                   );
                 })()}
@@ -10975,11 +10872,6 @@ export default function MenuManagementSection({
                     </div>
                   )}
                 </div>
-                {selectedCategoryDisplayQualityNotice ? (
-                  <div className="mt-4">
-                    <DisplayMenuCategoryQualityNoticeBox notice={selectedCategoryDisplayQualityNotice} />
-                  </div>
-                ) : null}
                 <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
                   <button
                     type="button"
@@ -11082,9 +10974,9 @@ export default function MenuManagementSection({
                     </>
                   )}
                 </div>
-                {selectedPageDisplayQualityNotice ? (
+                {selectedPageDisplayQuality ? (
                   <div className="mt-4">
-                    <DisplayMenuQualityNoticeBox notice={selectedPageDisplayQualityNotice} />
+                    <DisplayMenuQualityNoticeBox quality={selectedPageDisplayQuality} />
                   </div>
                 ) : null}
                 <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
@@ -11174,11 +11066,6 @@ export default function MenuManagementSection({
             {supportsPriceDisplayMode && (
               <input type="hidden" name="price_display_mode" value={priceDisplayModeDraft} />
             )}
-            {selectedPageDisplayQualityNotice ? (
-              <div className="mb-4">
-                <DisplayMenuQualityNoticeBox notice={selectedPageDisplayQualityNotice} />
-              </div>
-            ) : null}
 
             {(!basicEditor || (!showCategorySettings && !editingItemId && !isCreatingCategory && !isCreatingItem && !activeWidgetEditor)) && <FinalActionRow pending={basicEditor ? basicFinalSavePending : undefined} dirty={basicEditor ? menuManagementDirty : undefined}>
               {basicEditor ? (
