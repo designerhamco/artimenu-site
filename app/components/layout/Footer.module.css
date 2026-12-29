@@ -15,6 +15,7 @@
   color: var(--footer-muted);
 }
 
+@media (min-width: 768px) { .footer > [data-footer-column="home"] { max-width: calc(62.5rem * var(--home-zoom) + var(--site-gutter) * 2); } }
 .surface { position: relative; }
 .content { padding-block: 2.5rem 1.5rem; }
 .top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 3fr); align-items: start; gap: 2rem; padding-bottom: 2rem; }
@@ -92,6 +93,11 @@
 .familyTrigger[data-state="open"] svg { transform: rotate(180deg); }
 .footer :is(a, summary):focus-visible { outline: 2px solid var(--footer-ink); outline-offset: 3px; border-radius: var(--ui-radius-control-rounded); }
 .familyTrigger:focus-visible { outline: 2px solid var(--footer-ink); outline-offset: 3px; }
+/* The narrower home column keeps the e-mail address on one line. */
+@media (min-width: 1024px) {
+  [data-footer-column="home"] .top { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); }
+  [data-footer-column="home"] .navigation { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content; }
+}
 @media (max-width: 1023px) {
   .top { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
 }
