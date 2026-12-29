@@ -98,6 +98,13 @@ export const ORDER_OPTION_COPY: Record<string, readonly [string, string, string]
   "허니 월넛 크림치즈": ["Honey walnut cream cheese", "ハニーウォルナッツクリームチーズ", "蜂蜜核桃奶油奶酪"],
 };
 
+/** A priced 코스 as an order line ("시그니처 · 코스"); a translated name that already says it is not doubled ("招牌套餐"). */
+export function getCourseOrderName(name: string, locale: SupportedLocale = "ko"): string {
+  if (locale === "ko") return `${name} · 코스`;
+  const label = translateMenuText("코스", locale);
+  return name.toLowerCase().includes(label.toLowerCase()) ? name : `${name} · ${label}`;
+}
+
 const REQUEST_LABEL = "요청사항";
 
 /** The name of an option group or choice in the menu language; unknown names stay as typed. */

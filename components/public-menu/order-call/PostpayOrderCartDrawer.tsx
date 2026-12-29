@@ -219,6 +219,11 @@ export default function PostpayOrderCartDrawer({
   const historyKey = `artimenu-preview-order-history:${menuSiteId}:${cartScope}`;
   const liveHistory = useCustomerOrderHistory(menuSiteId, cartScope, open && !previewOnly && historySurface && activeTab === "history", pointKind === "kiosk" ? receiptId : undefined);
   const history = previewOnly ? (historyState.scope === historyKey ? historyState.orders : []) : liveHistory.orders;
+  // Saved orders carry the stored Korean names; show the ones still on the menu in the menu language.
+  const storedNames = new Map(catalog.flatMap(item => item.sourceName ? [[item.sourceName, item.name] as const] : []));
+  const localizedHistory = storedNames.size
+    ? history.map(order => ({ ...order, lines: order.lines.map(line => ({ ...line, name: storedNames.get(line.name) ?? line.name })) }))
+    : history;
   useEffect(() => {
     if (pointKind !== "kiosk" || !open || !receiptId) return;
     let timer: ReturnType<typeof setTimeout>;
@@ -1057,7 +1062,7 @@ export default function PostpayOrderCartDrawer({
 
           <div className="space-y-6">
             {pointKind === "kiosk" && activeTab === "history" && !cart.length ? <button type="button" className={styles.historyLink} onClick={onClose}>{t("처음으로 · 새 주문 시작")}</button> : null}
-            {activeTab === "history" ? <CustomerOrderHistory orders={history} onCancel={cancelOrder} onExamples={previewOnly ? showHistoryExamples : undefined}
+            {activeTab === "history" ? <CustomerOrderHistory orders={localizedHistory} onCancel={cancelOrder} onExamples={previewOnly ? showHistoryExamples : undefined}
               previewOnly={previewOnly} loading={!previewOnly && liveHistory.loading} error={previewOnly ? "" : liveHistory.error}
               pendingId={liveHistory.pendingId} hasMore={!previewOnly && liveHistory.hasMore} onRefresh={liveHistory.refresh} /> : cart.length ? (
               <>

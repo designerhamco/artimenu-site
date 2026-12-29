@@ -323,6 +323,17 @@ export const MENU_UI_COPY: Record<string, readonly [string, string, string]> = {
   "{0}: 최대 {1}개까지 고를 수 있어요.": ["{0}: choose up to {1}.", "{0}：最大{1}つまで選べます。", "{0}：最多可选{1}项。"],
   "{0}: 필수 옵션을 골라 주세요.": ["{0}: please choose a required option.", "{0}：必須オプションを選んでください。", "{0}：请选择必选项。"],
   "처음으로 · 새 주문 시작": ["Back to start · New order", "最初に戻る・新しい注文", "返回首页 · 开始新订单"],
+  "코스": ["Course", "コース", "套餐"],
+  "이전": ["Prev", "前へ", "上一页"],
+  "다음": ["Next", "次へ", "下一页"],
+  "이전 페이지": ["Previous page", "前のページ", "上一页"],
+  "다음 페이지": ["Next page", "次のページ", "下一页"],
+  "전체 {0}페이지 중 {1}페이지": ["Page {1} of {0}", "全{0}ページ中{1}ページ", "共{0}页，第{1}页"],
+  "프로모션 영상": ["Promotion video", "プロモーション動画", "宣传视频"],
+  "mellow 베이커리 일러스트": ["mellow bakery illustration", "mellowのベーカリーイラスト", "mellow烘焙插画"],
+  "커버": ["Cover", "表紙", "封面"],
+  "이미지 크게 보기 닫기": ["Close enlarged image", "拡大画像を閉じる", "关闭大图"],
+  "{0}번째 대표 슬라이드 보기": ["Show featured slide {0}", "メインスライド{0}を表示", "查看第{0}张主图"],
   "전체 화면 끝내기": ["Exit full screen", "全画面を終了", "退出全屏"],
   "전체 화면으로 보기": ["View full screen", "全画面で表示", "全屏查看"]
 };

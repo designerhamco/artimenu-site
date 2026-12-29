@@ -26,7 +26,10 @@ export type PostpayOrderCatalogOptionGroup = {
 
 export type PostpayOrderCatalogItem = {
   id: string;
+  /** In the menu language. */
   name: string;
+  /** The stored (Korean) name when it differs from `name`: saved orders carry this one. */
+  sourceName?: string;
   price: number;
   imageUrl?: string;
   optionGroups: PostpayOrderCatalogOptionGroup[];

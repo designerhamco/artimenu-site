@@ -4,6 +4,7 @@ import { hasPaidTableOperationsAccess } from "@/lib/server/table-operations-elig
 
 import type { PublicMenuTemplateProps } from "@/components/menu-templates/types";
 import { isMenuTimeSaleActive } from "@/lib/menu-time-sale-display";
+import { getCourseOrderName } from "@/lib/order-option-copy";
 import { getOrderPriceColumnOptions } from "@/lib/order-price-column-options";
 import { createHash } from "node:crypto";
 
@@ -23,7 +24,7 @@ export async function getPostpayOrderCatalog(
   publicData?: Pick<
     PublicMenuTemplateProps,
     "categories" | "timeSales" | "menuSite" | "initialNowMs"
-  > & Partial<Pick<PublicMenuTemplateProps, "items">>,
+  > & Partial<Pick<PublicMenuTemplateProps, "items" | "priceOptions" | "locale">>,
   staffCategoryIds?: Map<string, string | null>,
 ): Promise<PostpayOrderCatalogItem[]> {
   if (!isPostpayOrderRuntimeEnabledForSite(menuSiteId) || !await hasPaidTableOperationsAccess(menuSiteId, "orders")) return [];
@@ -57,7 +58,7 @@ export async function getPostpayOrderCatalog(
       .eq("status", "active")
       .order("display_order")
       .limit(5000),
-    supabase.from("menu_categories").select("id, allow_course_order_request, course_order_groups")
+    supabase.from("menu_categories").select("id, name, allow_course_order_request, course_order_groups")
       .eq("menu_site_id", menuSiteId).limit(500),
     // Menus priced by their own price options (e.g. Dining "Glass / Bottle").
     supabase.from("menu_item_price_options").select("id, menu_item_id, label, price, sort_order")
@@ -97,11 +98,13 @@ export async function getPostpayOrderCatalog(
     groupsByItem.set(group.menu_item_id, groups);
   }
 
+  // The page data carries the menu language; the database rows only the stored name.
+  const localizedPriceOptions = new Map(publicData?.priceOptions?.map(option => [option.id, option.label]));
   const priceOptionsByItem = new Map<string, { id: string; name: string; price: number }[]>();
   for (const option of priceOptionsResult.data ?? []) {
     if (typeof option.price !== "number" || !Number.isInteger(option.price) || option.price <= 0) continue;
     const options = priceOptionsByItem.get(option.menu_item_id) ?? [];
-    options.push({ id: option.id, name: option.label, price: option.price });
+    options.push({ id: option.id, name: localizedPriceOptions.get(option.id) || option.label, price: option.price });
     priceOptionsByItem.set(option.menu_item_id, options);
   }
 
@@ -120,6 +123,8 @@ export async function getPostpayOrderCatalog(
       const customization = readMenuOrderCustomization(item.order_customization);
       const groups = groupsByItem.get(item.id) ?? [];
       const publicItem = publicItems.get(item.id);
+      const name = publicItem?.name || item.name;
+      const names = { name, ...(name !== item.name ? { sourceName: item.name } : {}) };
       // 가격 옵션 컬럼(HOT / ICE)에 가격이 있으면 주문 옵션이 없어도 늘 하나를 고른다 (2026-12-29).
       const columnPricing = publicItem && getOrderPriceColumnOptions(
         publicItem,
@@ -130,7 +135,7 @@ export async function getPostpayOrderCatalog(
       if (columnPricing) {
         return [{
           id: item.id,
-          name: item.name,
+          ...names,
           price: columnPricing.price,
           imageUrl: item.image_url ?? undefined,
           optionGroups: [columnPricing.group, ...groups],
@@ -144,7 +149,7 @@ export async function getPostpayOrderCatalog(
         const price = Math.min(...priceOptions.map(option => option.price));
         return [{
           id: item.id,
-          name: item.name,
+          ...names,
           price,
           imageUrl: item.image_url ?? undefined,
           optionGroups: [
@@ -163,7 +168,7 @@ export async function getPostpayOrderCatalog(
       }
       return [{
         id: item.id,
-        name: item.name,
+        ...names,
         price: !item.price_label
           ? (publicData?.timeSales
               .filter((sale) =>
@@ -195,7 +200,12 @@ export async function getPostpayOrderCatalog(
     )
       catalog.push({
         id: "course:" + course.id,
-        name: course.name + " · 코스",
+        ...(() => {
+          const name = getCourseOrderName(course.name, publicData?.locale);
+          const storedName = courseSettings.get(course.id)?.name;
+          const sourceName = storedName ? getCourseOrderName(storedName) : name;
+          return { name, ...(sourceName !== name ? { sourceName } : {}) };
+        })(),
         price: course.course_price,
         optionGroups: [],
         customization: (() => {

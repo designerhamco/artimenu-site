@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 import type { CSSProperties } from "react";
 
+import { useMenuText } from "@/components/menu-templates/shared/MenuLocaleScope";
+
 import type {
   MenuWidgetAspectRatio,
   MenuWidgetObjectFit,
@@ -99,7 +101,7 @@ function getWidgetAspectRatio(widget: CafeAWidgetPreview) {
   return widget.type === "text" ? null : widget.aspectRatio;
 }
 
-function renderMedia(widget: CafeAImageWidget | CafeAImageTextWidget) {
+function renderMedia(widget: CafeAImageWidget | CafeAImageTextWidget, t: (text: string) => string) {
   const mediaStyle = {
     "--cafe-a-widget-ratio": ASPECT_RATIO_VALUE[widget.aspectRatio],
   } as CSSProperties;
@@ -118,7 +120,7 @@ function renderMedia(widget: CafeAImageWidget | CafeAImageTextWidget) {
       {hasRenderableImage && widget.imageUrl ? (
         <img
           src={widget.imageUrl}
-          alt={widget.altText}
+          alt={t(widget.altText)}
           data-widget-object-position={objectPosition}
           style={{ objectPosition: OBJECT_POSITION_VALUE[objectPosition] }}
           className={joinClassNames(
@@ -159,6 +161,7 @@ function renderCopy({
 }
 
 export default function CafeAWidgetBlock({ widget, className }: CafeAWidgetBlockProps) {
+  const t = useMenuText();
   if (!widget.visible) return null;
 
   const aspectRatio = getWidgetAspectRatio(widget);
@@ -171,7 +174,7 @@ export default function CafeAWidgetBlock({ widget, className }: CafeAWidgetBlock
         data-widget-type={widget.type}
         data-widget-aspect-ratio={aspectRatio ?? undefined}
       >
-        <div className={styles.shell} data-cafe-a-widget-shell>{renderMedia(widget)}</div>
+        <div className={styles.shell} data-cafe-a-widget-shell>{renderMedia(widget, t)}</div>
       </section>
     );
   }
@@ -199,7 +202,7 @@ export default function CafeAWidgetBlock({ widget, className }: CafeAWidgetBlock
       data-widget-aspect-ratio={aspectRatio ?? undefined}
     >
       <div className={joinClassNames(styles.shell, styles.imageText)} data-cafe-a-widget-shell>
-        {renderMedia(widget)}
+        {renderMedia(widget, t)}
         {renderCopy({ title: widget.title, body: widget.body, textAlign: widget.textAlign })}
       </div>
     </section>
