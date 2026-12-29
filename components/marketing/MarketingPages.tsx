@@ -68,7 +68,7 @@ export function MarketingShell({ children, surface = "default" }: { children: Re
     <div className={styles.shell} data-surface={surface}>
       <OfficialSiteNavbar />
       <main>{children}</main>
-      <Footer />
+      <Footer column="home" />
     </div>
   );
 }
