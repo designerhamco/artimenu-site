@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { existsSync, readFileSync } from "node:fs";
-import { BASIC_LOOKS, BASIC_PASTED, BASIC_PLACES, BASIC_SCENES, lookPlace, orderTotal } from "./basic-page";
+import { BASIC_LOOKS, BASIC_PASTED, BASIC_PLACES, CALL_SCENE, lookPlace, ORDER_SCENE, orderTotal, pasteScene, PHOTO_SCENE, QR_SCENE } from "./basic-page";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -22,10 +22,10 @@ test("the design phones keep one in front and one on each side", () => {
 });
 
 test("scenes rest on their finished picture, which is all people without motion see", () => {
-  for (const name of ["ai", "qr", "photo", "call"] as const) assert.equal(BASIC_SCENES[name].at(-1)!.k, "done", name);
-  assert.equal(BASIC_SCENES.ai.filter(step => step.k === "type").at(-1)!.typed, BASIC_PASTED.length);
+  for (const scene of [pasteScene(BASIC_PASTED), QR_SCENE, PHOTO_SCENE, CALL_SCENE]) assert.equal(scene.at(-1)!.k, "done");
+  assert.equal(pasteScene(BASIC_PASTED).filter(step => step.k === "type").at(-1)!.typed, BASIC_PASTED.length);
   assert.deepEqual([0, 1, 2].map(orderTotal), [3500, 4000, 5000]);
-  assert.equal(orderTotal(Number(BASIC_SCENES.order.at(-1)!.k)), 5000);
+  assert.equal(orderTotal(Number(ORDER_SCENE.at(-1)!.k)), 5000);
 });
 
 test("the page has no start button and takes its price from the pricebook", () => {
