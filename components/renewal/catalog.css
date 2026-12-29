@@ -135,10 +135,6 @@
 }
 
 /* 크게 보기 is the PC default (2026-12-04, TplPage canvas): three cards a row on wide screens, two below 1280px. */
-/* The photos spread wider than the 62.5rem line that holds the title, filters, header and footer. */
-@media (min-width: 768px) {
-  .site-catalog-results { width: var(--site-gallery-width); margin-inline: calc((100% - var(--site-gallery-width)) / 2); }
-}
 @media (min-width: 1280px) {
   .site-catalog-results .site-template-grid[data-thumbnail-size="large"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

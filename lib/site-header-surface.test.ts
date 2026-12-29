@@ -60,6 +60,6 @@ test("header and footer keep one width on every page; only the page body uses th
   const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
   for (const file of ["Navbar.tsx", "Navbar.module.css", "Footer.tsx", "Footer.module.css"]) assert.doesNotMatch(read(`app/components/layout/${file}`), /home-column|footer-column|--site-column-max/);
   for (const page of ["page", "pricing/page", "faq/page", "guides/page", "templates/[templateKey]/page"]) assert.doesNotMatch(read(`app/${page}.tsx`), /<Footer [a-z]/);
-  assert.match(read("app/templates/page.tsx"), /column="home"/);
+  assert.match(read("app/templates/page.tsx"), /column="gallery"/);
   for (const css of ["pricing", "support"]) assert.match(read(`components/renewal/${css}.css`), /max-width: var\(--site-column-max\)/);
 });
