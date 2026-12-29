@@ -90,11 +90,13 @@ const catalogGalleries: Readonly<Partial<Record<string, readonly CatalogImage[]>
     { src: '/template-previews/cafe_sunday_roasters_a-tablet-20261113.jpg', label: '태블릿 스탠드' },
     { src: '/template-previews/cafe_sunday_roasters_a-mobile-20261113.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/cafe_sunday_roasters_a-tablet-kiosk-20261113.jpg', label: '태블릿 키오스크' },
+    { src: '/template-previews/cafe_sunday_roasters_a-desktop-20261229.jpg', label: 'PC 메뉴 모니터' },
   ],
   cafe_real_matcha_a: [
     { src: '/template-previews/cafe_real_matcha_a-mobile-qr-20261111.jpg', label: '모바일 QR 메뉴' },
-    { src: '/template-previews/cafe_real_matcha_a-desktop-20261113.jpg', label: '메뉴판 디자인' },
+    { src: '/template-previews/cafe_real_matcha_a-desktop-20261113.jpg', label: 'PC 메뉴 모니터' },
     { src: '/template-previews/cafe_real_matcha_a-tablet-stand-20261111-v2.jpg', label: '태블릿 스탠드' },
+    { src: '/template-previews/cafe_real_matcha_a-tablet-kiosk-20261229.jpg', label: '태블릿 키오스크' },
   ],
   cafe_mocha_forest_a: [
     { src: '/template-previews/cafe_mocha_forest_a-exterior-20261113-v2.jpg', label: '매장 외관' },
