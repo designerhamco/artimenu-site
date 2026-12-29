@@ -117,6 +117,24 @@
   line-height: 1;
 }
 
+/* Unseen: the widest digit of the number font at 100px, for the portrait sizes below. */
+.digitProbe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: max-content;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-size: 100px !important;
+  font-weight: 900 !important;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.digitProbe i { font-style: normal; }
+
 .waitList li {
   display: grid;
   place-items: center;
@@ -202,7 +220,22 @@
     overflow: visible;
   }
   .body { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
-  .ready { order: -1; min-height: 55vh; }
+  .ready { order: -1; min-height: 55vh; container-type: inline-size; }
   .waiting { min-height: 30vh; }
   .hint { display: none; }
+
+  /*
+   * Numbers never outgrow their box (four digits from order 1000 on): the usual size, or the free width shared by the
+   * digits (--digits × --digit-width em, read from the real font). 160u = the big box's padding, gap and tag;
+   * 12u = a tile's border and side space.
+   */
+  .now b { font-size: min(calc(120 * var(--u)), calc((100cqi - 160 * var(--u)) / (var(--digits) * var(--digit-width)))); }
+  .readyList li { font-size: min(calc(52 * var(--u)), calc(((100cqi - 24 * var(--u)) / 3 - 12 * var(--u)) / (var(--digits) * var(--digit-width)))); }
+  .readyList[data-dense] li { font-size: min(calc(38 * var(--u)), calc(((100cqi - 36 * var(--u)) / 4 - 12 * var(--u)) / (var(--digits) * var(--digit-width)))); }
+}
+
+/* Phones: long numbers in a rush keep three columns, so they stay readable. */
+@media (max-width: 479px) {
+  .readyList[data-dense][data-long] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .readyList[data-dense][data-long] li { font-size: min(calc(38 * var(--u)), calc(((100cqi - 24 * var(--u)) / 3 - 12 * var(--u)) / (var(--digits) * var(--digit-width)))); }
 }
