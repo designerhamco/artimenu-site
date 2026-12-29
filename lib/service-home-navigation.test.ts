@@ -1,20 +1,27 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { activeHomeService, isServiceHomeHref, SERVICE_HOME_HREFS, SERVICE_HOME_SECTIONS } from "./service-home-navigation";
+import { readFileSync } from "node:fs";
+import { activeHomeService, HOME_OPERATIONS_HREF, HOME_OPERATIONS_ID, isServiceHomeHref, SERVICE_HOME_HREFS } from "./service-home-navigation";
 import { SITE_NAV_ITEMS, isSiteNavItemActive } from "./site-navigation";
 
-test("service navigation targets the corresponding home frame while other routes keep page selection", () => {
-  for (const service of ["basic", "dining", "display"] as const) {
-    const item = SITE_NAV_ITEMS.find(item => item.sectionId === SERVICE_HOME_SECTIONS[service])!;
-    assert.equal(item.path, SERVICE_HOME_HREFS[service]);
-    assert.ok(isServiceHomeHref(item.path));
-    assert.ok(isSiteNavItemActive(item, "/", SERVICE_HOME_SECTIONS[service]));
-    assert.equal(isSiteNavItemActive(item, "/templates", SERVICE_HOME_SECTIONS[service]), false);
-    assert.equal(isSiteNavItemActive(item, "/", null), false);
-  }
-  assert.ok(isSiteNavItemActive(SITE_NAV_ITEMS[3], "/templates/example"));
-  assert.ok(isSiteNavItemActive(SITE_NAV_ITEMS[4], "/guides/example"));
+test("서비스 lists the three home cards and 주문·주방 관리 opens its own home section", () => {
+  assert.deepEqual(SITE_NAV_ITEMS.map(item => item.label), ["서비스", "주문·주방 관리", "디자인 템플릿", "요금", "고객센터"]);
+  const [services, operations, templates, pricing, support] = SITE_NAV_ITEMS;
+  assert.deepEqual(services.links?.map(link => link.href), Object.values(SERVICE_HOME_HREFS));
+  for (const link of services.links!) assert.ok(isServiceHomeHref(link.href));
+  assert.equal(operations.path, HOME_OPERATIONS_HREF);
+  assert.ok(isServiceHomeHref(operations.path));
+  assert.ok(isSiteNavItemActive(operations, "/", HOME_OPERATIONS_ID));
+  assert.equal(isSiteNavItemActive(operations, "/templates", HOME_OPERATIONS_ID), false);
+  assert.equal(isSiteNavItemActive(services, "/", null), false);
+  assert.ok(isSiteNavItemActive(templates, "/templates/example"));
+  assert.ok(isSiteNavItemActive(pricing, "/pricing"));
+  assert.ok(isSiteNavItemActive(support, "/guides/example"));
   for (const href of ["/", "/templates", "/#unknown", { pathname: "/" }, null]) assert.equal(isServiceHomeHref(href), false);
+  const story = readFileSync(new URL("../components/renewal/home/HomeStory.tsx", import.meta.url), "utf8");
+  const flow = readFileSync(new URL("../components/renewal/home/HomeOpsFlow.tsx", import.meta.url), "utf8");
+  assert.match(story, /id=\{SERVICE_HOME_SECTIONS\[id\]\}/);
+  assert.match(flow, /id=\{HOME_OPERATIONS_ID\}[^>]*data-service-stack data-service-anchor/);
 });
 
 test("flow anchors select the current service when scrolling in either direction and clear outside the stack", () => {

@@ -26,7 +26,7 @@ function useOverHomeHero(active: boolean) {
     const update = () => setOverHero(phone.matches && ratio >= .5);
     // The hero mounts with the page, after this shared header: look for it on the next frame.
     const frame = requestAnimationFrame(() => {
-      const hero = document.querySelector("[data-hero-motion]");
+      const hero = document.querySelector("[data-hero-motion] > :first-child");
       if (!hero || typeof IntersectionObserver === "undefined") return;
       observer = new IntersectionObserver(entries => { ratio = entries[entries.length - 1].intersectionRatio; update(); }, { threshold: [0, .5, 1] });
       observer.observe(hero);

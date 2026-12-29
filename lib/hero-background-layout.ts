@@ -58,7 +58,7 @@ export const HERO_SCENE_GROWTH = 1.07;
 
 export type HeroViewport = { width: number; height: number; contentLeft: number; contentWidth: number; stacked: boolean };
 
-/** Where a scene's device sits: 66% of the content width at 52% height beside the copy,
+/** Where a scene's device sits: 80.5% of the home column at 52% height beside the copy,
  * or the top third above the copy when stacked. The photo always covers the screen. */
 export function heroDeviceCamera(view: HeroViewport, scene: typeof scenes[number], focus: readonly number[], zoom = 1) {
   const { width, height, contentLeft, contentWidth, stacked } = view;
@@ -66,7 +66,7 @@ export function heroDeviceCamera(view: HeroViewport, scene: typeof scenes[number
     ? Math.max(HERO_STACKED_SCALES[scene] * Math.min(width / 390, height / 844), height / 1536)
     : 1.06 * Math.min(height / 1024, width / 1638);
   const scale = base * zoom;
-  const target = stacked ? [width / 2, height * .37] : [contentLeft + contentWidth * .66, height * .52];
+  const target = stacked ? [width / 2, height * .37] : [contentLeft + contentWidth * .805, height * .52];
   const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
   return {
     x: clamp(target[0] - focus[0] * scale, width - 3072 * scale, 1536 * scale),

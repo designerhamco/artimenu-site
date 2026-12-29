@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { isHomeBasicHeaderApproach, isHomeHeroHeaderOverlay, isHomeServiceHeaderOverlay } from "@/lib/site-header-policy";
+import { isHomeHeroHeaderOverlay, isHomeServiceHeaderOverlay } from "@/lib/site-header-policy";
 
-type HomeHeaderSurface = "default" | "dark-overlay" | "clear";
+type HomeHeaderSurface = "default" | "dark-overlay";
 
 export function useHomeHeaderSurface(pathname: string): HomeHeaderSurface {
   const [state, setState] = useState<{ pathname: string; surface: HomeHeaderSurface }>({
@@ -22,14 +22,12 @@ export function useHomeHeaderSurface(pathname: string): HomeHeaderSurface {
       const hero = document.querySelector<HTMLElement>("[data-hero-motion]");
       const services = document.querySelector<HTMLElement>("[data-service-stack]");
       const header = document.querySelector<HTMLElement>("[data-site-header]");
-      const deviceStage = document.querySelector<HTMLElement>("[data-device-stage]");
-      for (const target of [hero, services, deviceStage]) if (target && !observed.has(target)) { resize.observe(target); observed.add(target); }
-      if (hero && services && deviceStage) content.disconnect();
+      for (const target of [hero, services]) if (target && !observed.has(target)) { resize.observe(target); observed.add(target); }
+      if (hero && services) content.disconnect();
       const bounds = services?.getBoundingClientRect(), height = header?.offsetHeight ?? 0;
       const overlay = isHomeHeroHeaderOverlay(pathname, hero?.getBoundingClientRect().bottom ?? null, height)
         || isHomeServiceHeaderOverlay(pathname, bounds?.top ?? null, bounds?.bottom ?? null, height);
-      const approachingBasic = isHomeBasicHeaderApproach(pathname, bounds?.top ?? null, deviceStage ? deviceStage.offsetHeight + height : 0);
-      const surface = overlay ? "dark-overlay" : approachingBasic ? "clear" : "default";
+      const surface = overlay ? "dark-overlay" : "default";
       setState(current => current.pathname === pathname && current.surface === surface ? current : { pathname, surface });
     };
     const schedule = () => { if (!scheduled) scheduled = requestAnimationFrame(update); };
