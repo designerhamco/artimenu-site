@@ -6,8 +6,10 @@ import { ChevronLeft, ChevronRight } from "@/app/components/ui/site-arrow";
 import useEmblaCarousel from "embla-carousel-react";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "./button";
+import { MotionPicture } from "./motion-picture";
 
-export type ImageCarouselItem = { src: string; label: string };
+/** `motion`: an animated picture of the same frame, shown over the still photo while it is on screen. */
+export type ImageCarouselItem = { src: string; label: string; motion?: string };
 type ImageCarouselProps = {
   images: readonly ImageCarouselItem[];
   name: string;
@@ -59,9 +61,9 @@ export function ImageCarousel({ images, name, href, presentation = "catalog", sh
       <div className="site-image-carousel-viewport" ref={viewportRef}>
         <div className="site-image-carousel-track">
           {images.map((image, index) => {
-            const picture = <Image src={image.src} alt={`${name} ${image.label}`} fill
+            const picture = <><Image src={image.src} alt={`${name} ${image.label}`} fill
               sizes={sizes ?? (presentation === "gallery" ? "(min-width: 768px) 400px, 100vw" : "(min-width: 1280px) 28vw, (min-width: 640px) 45vw, 100vw")}
-              loading={index === 0 && presentation === "gallery" ? "eager" : "lazy"} draggable={false} />;
+              loading={index === 0 && presentation === "gallery" ? "eager" : "lazy"} draggable={false} />{image.motion ? <MotionPicture src={image.motion} /> : null}</>;
             return <div key={image.src} className="site-image-carousel-slide" role={multiple ? "group" : undefined}
               aria-roledescription={multiple ? "슬라이드" : undefined} aria-label={multiple ? `${index + 1} / ${images.length}` : undefined}
               aria-hidden={multiple ? selected !== index : undefined}>

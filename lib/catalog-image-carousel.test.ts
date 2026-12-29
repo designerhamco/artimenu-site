@@ -30,3 +30,14 @@ test("media tools have guarded states, focus contrast and shared typography", ()
   assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\[data-arrow-visibility="on-interaction"\]:not\(:hover, :focus-visible, :has\(:focus-visible\)\)[\s\S]*?\.site-image-carousel-arrows \{ opacity: 0/);
   assert.match(css, /filter: drop-shadow\(var\(--ui-media-arrow-shadow\)\)/);
 });
+
+test("Dining and Display designs move over their own still photo, without autoplay for reduced motion", () => {
+  for (const id of ["dining_aube_table_a", "dining_aube_table_b", "display_menu_a"]) {
+    const design = getCatalogDesign(id)!;
+    assert.equal(design.images.length, 1, id);
+    assert.ok(design.images[0].motion && existsSync(`public${design.images[0].motion}`), id);
+  }
+  const source = readFileSync("app/components/ui/motion-picture.tsx", "utf8");
+  assert.match(source, /prefers-reduced-motion: reduce/);
+  assert.match(source, /IntersectionObserver/);
+});
