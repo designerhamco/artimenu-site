@@ -8761,7 +8761,9 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       name: normalizeDraftString(item.name),
       set_name: normalizeDraftString(item.setName) || null,
       origin_info: normalizeDraftString(item.originInfo) || null,
-      price: usesOptionPricing || usesDirectPriceText ? 0 : numericPrice ?? 0,
+      // The base price field is hidden in a category with option columns, so it follows the first column price:
+      // if the columns are removed later, the menu keeps a real price instead of an old one or 0 (2026-12-29).
+      price: usesOptionPricing || usesDirectPriceText ? 0 : normalizedBasicPriceColumnValues[0]?.price ?? numericPrice ?? 0,
       price_label: usesOptionPricing ? null : priceLabel || null,
       ...(shouldSavePriceNote ? { price_note: priceNote || null } : {}),
       badge_label: badgeLabel,
