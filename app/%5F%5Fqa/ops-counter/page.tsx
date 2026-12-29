@@ -60,13 +60,14 @@ function sampleNow() {
   return new Date().getTime();
 }
 
-/** Local sample data only: the 카운터 screen with a gridded room (?view=history for 주문 이력). Never reads a customer menu. */
+/** Local sample data only: the 카운터 screen with a gridded room (?view=history for 주문 이력, &days=2 or &days=year for a list over several days). Never reads a customer menu. */
 export default async function CounterFixture({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (process.env.NODE_ENV === "production") notFound();
   const query = await searchParams;
   const history = query.view === "history";
   const pay = query.pay === "1";
   const now = sampleNow();
+  const older = query.days === "year" ? 370 * 1440 : query.days ? 1440 : 0;
   const tables = ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "k1", "t9", "t10", "t11"];
   const grid = { columns: 4, rows: query.rows === "5" ? 5 : 3 };
   const floorPlan: OperationsFloorPlan = {
@@ -83,10 +84,10 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
     order(now, 1060, "t1", 3, "received", [["아메리카노", 2, 4500, "샷 추가 · 얼음 적게"], ["크루아상", 1, 10500]], { acceptStage: "waiting", important: { memo: "단골 · 아메리카노는 연하게" }, requestText: "포크 2개 주세요" }),
     order(now, 1052, "t2", 12, "cooking", [["뇨끼", 1, 18000], ["리코타 샐러드", 1, 16000]]),
     order(now, 1041, "t3", 1324, "served", [["Chardonnay", 1, 90000, "Bottle"], ["한우 안심", 1, 98000], ["제주 은도", 1, 42000], ["Non-alcohol pairing", 1, 60000], ["Champagne", 1, 143000]]),
-    order(now, 1055, "t5", 9, "ready", [["라자냐", 1, 21000], ["탄산수", 2, 3000]]),
+    order(now, 1055, "t5", 9 + older, "ready", [["라자냐", 1, 21000], ["탄산수", 2, 3000]]),
     order(now, 1061, "t7", 1, "received", [["트러플 파스타", 2, 24000]], { acceptStage: "waiting" }),
     order(now, 1049, "t8", 17, "cooking", [["스테이크", 1, 45000], ["구운 감자", 1, 7000]], { important: { memo: null } }),
-    order(now, 1046, "k1", 22, "served", [["샌드위치", 3, 9900]]),
+    order(now, 1046, "k1", 22 + older, "served", [["샌드위치", 3, 9900]]),
     // 카드로 먼저 결제한 주문 (2026-12-17): 환불 후 취소 → 결제 앱으로 카드 승인 취소.
     order(now, 1058, "t6", 6, "cooking", [["바닐라 라떼", 2, 5500], ["스콘", 1, 3800]], { paymentStatus: "manual_paid", paymentMethod: "manual_card", paymentCompletedAt: new Date(now - 5 * 60_000).toISOString() }),
     // 결합 주문 (2026-12-16): T9 + T10 + T11 combined, one order still cooking.

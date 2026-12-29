@@ -669,6 +669,10 @@
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] th:nth-child(8) { width: 122px; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] th:nth-child(9) { width: 124px; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] th:nth-child(10) { width: 90px; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history][data-dates="year"] th:nth-child(1) { width: 152px; }
+/* Tablets: the menu column keeps its room and the table slides inside its own box, never the page. */
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-hpanel .am-ops-tablewrap { position: relative; }
+@media (min-width: 640px) { .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] { min-width: 1180px; } }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-hfilter button.am-ops-fsel.am-ops-fsel { border-color: transparent; background: #000; color: #fff; }
 
 /* Tablet: the floor card has no inner padding (the board lines up with the filter row). */
@@ -755,10 +759,14 @@
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] tr { position: relative; display: grid; grid-template-columns: 52px auto minmax(0, 1fr) auto; grid-template-areas: "t n r a" "t m m s"; align-items: baseline; gap: 4px 8px; padding: 16px; border-bottom: 1px solid #e2e2e2; background: #fff; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] td { display: block; width: auto; height: auto; min-height: 0; padding: 0 !important; border: 0; background: none; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] td:nth-child(1) { grid-area: t; font-size: 14px; color: #777; }
+  /* Several days: the date on the first line, the time under it (one line ran over the table name). */
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] td:nth-child(1) time > span { display: block; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] td:nth-child(1) time > span + span { margin-top: 4px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history][data-dates="year"] tr { grid-template-columns: 76px auto minmax(0, 1fr) auto; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] td:nth-child(4) { grid-area: n; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] td:nth-child(4) b { font-size: 15px; font-weight: 700; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] td:nth-child(3) { grid-area: r; font-size: 13px; color: #777; }
-  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] td:nth-child(5) { grid-area: m; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; color: #777; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] td:nth-child(5) { grid-area: m; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; color: #777; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] td:nth-child(9) { grid-area: a; text-align: right; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] td:nth-child(7) { grid-area: s; justify-self: end; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-otable[data-history] td:is(:nth-child(2), :nth-child(6), :nth-child(8)) { display: none; }
