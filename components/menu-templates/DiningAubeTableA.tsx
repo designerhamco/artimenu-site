@@ -123,11 +123,11 @@ const AUBE_TABLE_COURSE_REVEAL_GROUP = {
   },
 };
 
+// Menus fade in without moving (2026-12-30): a cart pressed right after a page turn is already in its final place.
 const AUBE_TABLE_COURSE_REVEAL_HEADING = {
-  hidden: { opacity: 0, y: 18 },
+  hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    y: 0,
     transition: { duration: 0.72, ease: [0.25, 0.1, 0.25, 1] as const },
   },
 };
@@ -138,10 +138,9 @@ const AUBE_TABLE_COURSE_REVEAL_RULE = {
 };
 
 const AUBE_TABLE_COURSE_REVEAL_ITEMS = {
-  hidden: { opacity: 0, y: 22 },
+  hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    y: 0,
     transition: { duration: 0.84, ease: [0.25, 0.1, 0.25, 1] as const },
   },
 };
