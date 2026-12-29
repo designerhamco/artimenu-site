@@ -59,7 +59,7 @@ export default async function TemplateDetailPage({ params }: Props) {
   return <>
     <OfficialSiteNavbar showSupportLauncher={false} />
     <main className="am-detail-page">
-      <div className="site-container">
+      <div className="site-container" data-site-column="gallery">
         <AmDetailPage
           crumbs={[{ label: "디자인 템플릿", href: "/templates" }, { label: info.serviceLabel, href: info.listHref }, { label: template.name }]}
           gallery={<TemplateDetailGallery images={info.images} name={template.name} />}
@@ -94,7 +94,7 @@ export default async function TemplateDetailPage({ params }: Props) {
         </AmDetailPage>
       </div>
     </main>
-    <Footer />
+    <Footer column="home" />
     <AmDetailBarSpace />
     <AmDetailBar price={info.selectable ? price : undefined}>
       <Link href={info.previewHref} target="_blank" rel="noopener noreferrer" aria-label={previewLabel} className={amButtonClass({ size: "icon" })}><Eye aria-hidden="true" /></Link>

@@ -17,5 +17,5 @@ export function isHomeServiceHeaderOverlay(pathname: string, top: number | null,
 
 /** Pages whose content, header and footer share the home page's 62.5rem column. */
 export function usesHomeColumn(pathname: string): boolean {
-  return pathname === "/" || ["/pricing", "/faq", "/guides"].some(path => pathname === path || pathname.startsWith(`${path}/`));
+  return pathname === "/" || ["/pricing", "/faq", "/guides", "/templates"].some(path => pathname === path || pathname.startsWith(`${path}/`));
 }
