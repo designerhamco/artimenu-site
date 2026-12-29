@@ -81,7 +81,8 @@ export function AmRoomTabs({ label, rooms, value, onValueChange, action, after, 
     <div className="am-ops-rooms-wrap">
       <div className="am-ops-rooms">
         {action}
-        <div ref={listRef} role="tablist" aria-label={label} className="am-ops-roomlist" onKeyDown={move}>
+        {/* No rooms yet: an empty joined box would show as a stray dot before the + button. */}
+        {tabs.length ? <div ref={listRef} role="tablist" aria-label={label} className="am-ops-roomlist" onKeyDown={move}>
           {tabs.map(tab => {
             const selected = tab.id === value;
             return (
@@ -96,7 +97,7 @@ export function AmRoomTabs({ label, rooms, value, onValueChange, action, after, 
               </button>
             );
           })}
-        </div>
+        </div> : null}
         {after}
         {trailing ? <><span className="am-ops-spacer" aria-hidden="true" />{trailing}</> : null}
       </div>
