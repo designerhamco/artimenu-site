@@ -33,8 +33,8 @@
 .am .am-detail-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border: 1px solid var(--am-line); border-radius: var(--ds-radius); background: transparent; color: #707070; font-size: 13px; font-weight: 500; white-space: nowrap; }
 .am .am-detail-rule { margin: 0; border: 0; border-top: 1px solid var(--am-line); }
 .am .am-detail-price { display: grid; gap: 6px; }
-.am .am-detail-plan { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--am-muted); font-size: 14px; }
-.am .am-detail-plan > b { color: var(--am-ink); font-size: 15px; font-weight: 600; }
+.am .am-detail-plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; color: var(--am-muted); font-size: 14px; }
+.am .am-detail-plan > b { white-space: nowrap; color: var(--am-ink); font-size: 15px; font-weight: 600; }
 .am .am-detail-amount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 0; color: var(--am-ink-2); font-size: 15px; }
 .am .am-detail-amount > strong { color: var(--am-ink); font-size: 30px; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .am .am-detail-amount > del { color: var(--am-faint); font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -74,6 +74,7 @@
 .am .am-detail-fslide { flex: 0 0 100%; min-width: 0; display: grid; gap: 18px; }
 .am .am-detail-fstage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 0; background: var(--am-line-2); }
 .am .am-detail-fstage img, .am .am-detail-fstage video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.am .am-detail-fview[data-wide] .am-detail-fstage { outline: 1px solid var(--am-line); outline-offset: -1px; }
 .am .am-detail-fplay { position: absolute; right: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px; border: 0; border-radius: 16px; background: rgb(21 24 30 / .62); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .am .am-detail-fplay > svg { width: 16px; height: 16px; }
 .am .am-detail-ftext { display: grid; gap: 6px; min-height: 68px; padding-right: 168px; }
@@ -137,6 +138,8 @@
   .am .am-detail-ftext > p { font-size: 15px; }
   .am .am-detail-fnav { display: none; }
   .am .am-detail-fdots { position: absolute; left: 0; right: 0; top: calc(75cqw + 12px); display: flex; justify-content: center; gap: 6px; }
+  .am .am-detail-fview[data-wide] .am-detail-fstage { aspect-ratio: 16 / 9; }
+  .am .am-detail-fview[data-wide] .am-detail-fdots { top: calc(56.25cqw + 12px); }
   .am .am-detail-fdots > i { width: 6px; height: 6px; border-radius: 3px; background: #d9dce1; }
   .am .am-detail-fdots > i[data-on] { width: 18px; background: var(--am-ink); }
   .am .am-detail-related { display: flex; gap: 12px; margin-right: -16px; padding-right: 16px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }

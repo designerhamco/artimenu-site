@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import Footer from "@/app/components/layout/Footer";
 import { ArrowUpRight } from "@/app/components/ui/site-arrow";
-import { Bell, Eye, Globe, LayoutPanelTop, Megaphone, Monitor, Palette, Timer } from "@/app/components/ui/site-icon";
+import { Bell, Eye, Globe, LayoutPanelTop, LayoutTemplate, Megaphone, Monitor, Palette, Timer } from "@/app/components/ui/site-icon";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
 import { AmButton, amButtonClass } from "@/components/renewal";
 import AmTemplateFeatures from "@/components/renewal/AmTemplateFeatures";
@@ -15,12 +15,12 @@ import TemplateDetailRelated from "@/components/templates/TemplateDetailRelated"
 import { catalogDesigns, getCatalogDesign } from "@/lib/catalog-designs";
 import { isDisplayCheckoutEnabled } from "@/lib/display-checkout-qa";
 import { formatProductPrice } from "@/lib/public-product-details";
-import { DETAIL_FEATURES, getDetailFeatureNote, getDetailFeaturePresentation, getDetailFeatureSlides, getDetailHighlights, type DetailHighlight } from "@/lib/template-detail-features";
+import { getDetailHighlights, getTemplateDetailFeatures, type DetailHighlight } from "@/lib/template-detail-features";
 import { getPublicTemplateDetail, getTemplateDetailInfo } from "@/lib/template-details";
 
 type Props = { params: Promise<{ templateKey: string }> };
 
-const HIGHLIGHT_ICONS: Record<DetailHighlight["id"], typeof Palette> = { design: Palette, languages: Globe, sale: Timer, promo: Megaphone, service: Bell, cover: LayoutPanelTop, screens: Monitor };
+const HIGHLIGHT_ICONS: Record<DetailHighlight["id"], typeof Palette> = { design: Palette, languages: Globe, sale: Timer, promo: Megaphone, service: Bell, cover: LayoutPanelTop, screens: LayoutTemplate, multi: Monitor };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const template = getPublicTemplateDetail((await params).templateKey);
@@ -35,12 +35,11 @@ export default async function TemplateDetailPage({ params }: Props) {
   const info = getTemplateDetailInfo(template);
   const checkoutEnabled = !info.display || isDisplayCheckoutEnabled();
   const design = getCatalogDesign(template.key);
-  const { album } = getDetailFeaturePresentation(template);
   // Same industry name as the catalog and related cards ("카페베이커리"), falling back to the template record.
   const categoryLabel = design?.categoryLabel ?? template.categoryLabel;
   const price = formatProductPrice(info.pricing.earlyBirdMonthly);
 
-  const features = DETAIL_FEATURES.map(feature => ({ id: feature.id, label: feature.label, slides: getDetailFeatureSlides(feature, { album, multiPage: info.multiPage }), note: getDetailFeatureNote(template, feature.id) }));
+  const features = getTemplateDetailFeatures(template);
   const highlights = getDetailHighlights(template).map(item => {
     const Icon = HIGHLIGHT_ICONS[item.id];
     return { key: item.id, icon: <Icon aria-hidden="true" />, label: item.label, value: item.value };
@@ -70,7 +69,7 @@ export default async function TemplateDetailPage({ params }: Props) {
             description={template.description}
             chips={design ? templateCardChips(design) : undefined}
             plan={info.selectable ? info.formatLabel : undefined}
-            planNote={info.display ? "디스플레이 1개 · TV 여러 대 · 월 구독" : "메뉴판 1개 · 월 구독"}
+            planNote={info.display ? "TV 여러 대 · 월 구독" : "메뉴판 1개 · 월 구독"}
             price={price}
             regularPrice={formatProductPrice(info.pricing.regularMonthly)}
             notice={info.selectable ? (checkoutEnabled ? <><b>첫 구독은 30일 무료</b>계정당 한 번, 결제수단을 등록하고 시작해요. 체험이 끝나면 매월 자동 결제돼요.</> : "디스플레이는 현재 출시 준비 중입니다.") : undefined}
@@ -88,8 +87,8 @@ export default async function TemplateDetailPage({ params }: Props) {
         >
           <AmDetailSection title="이 템플릿으로 할 수 있는 것" titleId="template-detail-highlights"><AmDetailFacts items={highlights} /></AmDetailSection>
           <AmDetailSection title="쓸 수 있는 기능" titleId="template-detail-features"
-            action={<Link href="/guides?plan=basic" target="_blank" rel="noopener noreferrer" aria-label="사용 방법 (새 창)" className="am-detail-link">사용 방법<ArrowUpRight size={16} aria-hidden="true" /></Link>}>
-            <AmTemplateFeatures features={features} />
+            action={<Link href={info.display ? "/guides?plan=display" : "/guides?plan=basic"} target="_blank" rel="noopener noreferrer" aria-label="사용 방법 (새 창)" className="am-detail-link">사용 방법<ArrowUpRight size={16} aria-hidden="true" /></Link>}>
+            <AmTemplateFeatures features={features} wide={info.display} />
           </AmDetailSection>
         </AmDetailPage>
       </div>
