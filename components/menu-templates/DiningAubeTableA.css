@@ -170,6 +170,8 @@
 .aube-table-pagination-dot[data-active="true"]:focus { outline: none; }
 .aube-table-pagination-dot:focus-visible:not([data-active="true"]), .aube-table-pagination-direction:focus-visible { outline: 2px solid var(--aube-accent); outline-offset: 5px; }
 .aube-table-pagination-direction { --cafe-a-script-ko-font: var(--menu-role-supporting-font-ko, var(--menu-font-ko)); --cafe-a-script-en-font: var(--menu-role-supporting-font-en, var(--menu-font-en)); display: none; align-items: center; gap: 12px; border: 0; padding: 8px 0; background: transparent; color: #5d6470; font-family: var(--menu-role-supporting-font-en, var(--menu-font-en)), var(--menu-role-supporting-font-ko, var(--menu-font-ko)), sans-serif; font-size: 14px; font-weight: var(--menu-role-supporting-font-weight, 400); letter-spacing: .16em; text-transform: uppercase; transition: color .22s ease; }
+/* On menu pages PREV · NEXT stay readable on a picked page background; the cover has its own surface and keeps the gray. */
+.aube-table-root:not([data-cover-active="true"]) .aube-table-pagination-direction:not(:hover, :focus-visible), .aube-table-root:not([data-cover-active="true"]) .aube-table-pagination-direction:disabled { color: var(--menu-design-page-nav-ink, #5d6470); }
 .aube-table-pagination-arrow { display: block; width: 9px; height: 11px; flex: 0 0 auto; background: currentColor; -webkit-mask: url("/menu-templates/dining_aube_table_a/aube-pagination-arrow.svg") center / contain no-repeat; mask: url("/menu-templates/dining_aube_table_a/aube-pagination-arrow.svg") center / contain no-repeat; }
 .aube-table-pagination-prev .aube-table-pagination-arrow { transform: rotate(180deg); }
 .aube-table-pagination-direction:disabled { opacity: .2; cursor: default; }

@@ -8,6 +8,7 @@ import { applyBasicEditorPreviewDesign } from "./basic-editor-preview-design";
 import { buildMenuDesignReset } from "./menu-design-mutation";
 import { readPreviewDesign, serializePreviewDesign } from "./menu-preview-design";
 import { readMenuSurfaceSettings } from "./menu-design-surfaces";
+import { DINING_PAGE_NAV_INK, getDiningPageNavInk, menuColorContrast } from "./menu-interaction-theme";
 
 // Dining 디자인 편집 (2026-12-03): the design editor window saves the same keys as the old Dining 디자인 form,
 // plus 커버 배경색 진하기 moved from the 커버 페이지 tab.
@@ -76,4 +77,13 @@ test("the paged Dining bottom fade follows the saved page background and stays w
   const saved = applyBasicEditorPreviewDesign({}, {}, "dining_aube_table_a", { pageBackground: "#1E2B26" }, false);
   assert.equal(channels(saved), "30, 43, 38");
   assert.equal(channels({}), undefined);
+});
+
+test("Dining PREV · NEXT keep their gray where it reads and switch only on backgrounds where it is too faint", () => {
+  assert.equal(getDiningPageNavInk("#FFFFFF"), undefined);
+  assert.equal(getDiningPageNavInk("#FAF7F2"), undefined);
+  assert.equal(getDiningPageNavInk("#1E2B26"), "#ffffff");
+  for (const page of ["#1E2B26", "#F3D9C6", "#401E24", "#C5A165"]) {
+    assert.ok(menuColorContrast(getDiningPageNavInk(page) ?? DINING_PAGE_NAV_INK, page) >= 4.5, page);
+  }
 });
