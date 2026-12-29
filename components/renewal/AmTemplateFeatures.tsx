@@ -8,9 +8,9 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "re
 
 import { ChevronLeft, ChevronRight } from "@/app/components/ui/site-arrow";
 import { Pause, Play } from "@/app/components/ui/site-icon";
-import type { DetailFeatureId, DetailFeatureSlide } from "@/lib/template-detail-features";
+import type { DetailFeatureSlide, TemplateDetailFeatureItem } from "@/lib/template-detail-features";
 
-export type TemplateDetailFeature = { id: DetailFeatureId; label: string; slides: readonly DetailFeatureSlide[]; note: string | null };
+export type TemplateDetailFeature = TemplateDetailFeatureItem;
 
 /** A muted looping clip with its own pause button; the still image is its poster. */
 function FeatureClip({ slide, active }: { slide: DetailFeatureSlide; active: boolean }) {
@@ -34,7 +34,7 @@ function FeatureClip({ slide, active }: { slide: DetailFeatureSlide; active: boo
  * Feature viewer (2026-12-04, TplDetail canvas): eight buttons, then one slide at a time. A slide is the screen (clip or
  * image), its title and its description, and the three move together: ‹ › on PC, swipe on phones, arrow keys anywhere.
  */
-export default function AmTemplateFeatures({ features }: { features: readonly TemplateDetailFeature[] }) {
+export default function AmTemplateFeatures({ features, wide = false }: { features: readonly TemplateDetailFeature[]; /** TV screens (Display): the stage stays 16:9 on phones so the screen is not cut. */ wide?: boolean }) {
   const [selected, setSelected] = useState(0);
   const [index, setIndex] = useState(0);
   const feature = features[selected];
@@ -62,7 +62,7 @@ export default function AmTemplateFeatures({ features }: { features: readonly Te
     <div className="am-detail-fchips" role="group" aria-label="기능 선택">
       {features.map((item, position) => <button key={item.id} type="button" aria-pressed={selected === position} data-feature-chip={item.id} onClick={() => choose(position)}>{item.label}</button>)}
     </div>
-    <div className="am-detail-fview" role="region" aria-roledescription="캐러셀" aria-label={`${feature.label} 안내`} tabIndex={0} onKeyDown={onKeyDown} data-feature-view={feature.id} data-selected-slide={index}>
+    <div className="am-detail-fview" role="region" aria-roledescription="캐러셀" aria-label={`${feature.label} 안내`} tabIndex={0} onKeyDown={onKeyDown} data-feature-view={feature.id} data-selected-slide={index} data-wide={wide || undefined}>
       <div className="am-detail-fport" ref={viewport}>
         <div className="am-detail-ftrack">
           {feature.slides.map((slide, position) => (

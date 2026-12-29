@@ -96,7 +96,68 @@ export function getDetailFeaturePresentation(template: PublicTemplateDetail) {
   return { album, supported, info };
 }
 
-export type DetailHighlight = { id: "design" | "languages" | "sale" | "promo" | "service" | "cover" | "screens"; label: string; value: string };
+// Display (2026-12-29): its own eight features. Images are real SUMMER BLUE screens and the pickup board fixture.
+const displayShot = (name: string) => `/template-details/display/${name}.jpg`;
+const displayPhotos = {
+  promo: displayShot("page-promo"), split: displayShot("page-split"), splitRight: displayShot("page-split-right"), full: displayShot("page-full"),
+  videoPoster: displayShot("page-video"), pager: displayShot("pager"), en: displayShot("lang-en"), ja: displayShot("lang-ja"),
+  langMenu: displayShot("lang-menu"), pickup: displayShot("pickup"), pickupMany: displayShot("pickup-many"),
+  ceiling: "/template-previews/display_menu_a-ceiling-three-20261229.jpg", fullscreen: "/guides/display/windows-1-hover.jpg",
+  video: "/menu-templates/display_menu_a/summer-blue-dessert-promo.mp4",
+};
+
+export const DISPLAY_DETAIL_FEATURES = [
+  { id: "screens", label: "화면 구성", steps: [
+    { title: "페이지마다 화면 종류를 골라요", description: "메뉴만 가득 채운 화면으로 많은 메뉴를 한눈에 보여주세요.", image: displayPhotos.full },
+    { title: "사진과 메뉴를 반반씩", description: "한쪽에는 사진, 한쪽에는 메뉴를 두는 분할 화면이에요.", image: displayPhotos.split },
+    { title: "사진 위치는 왼쪽·오른쪽 자유롭게", description: "매장 동선에 맞춰 사진을 오른쪽으로 옮길 수 있어요.", image: displayPhotos.splitRight },
+    { title: "화면 가득 홍보 이미지", description: "신메뉴나 시즌 소식을 한 화면 전체에 띄워보세요.", image: displayPhotos.promo },
+  ] },
+  { id: "video", label: "홍보 영상", steps: [
+    { title: "영상으로 시선을 끌어요", description: "홍보 페이지에 영상을 넣으면 소리 없이 자동으로 반복 재생돼요.", image: displayPhotos.videoPoster, video: displayPhotos.video },
+    { title: "링크로 넣거나 직접 올리기", description: "영상 링크를 붙여 넣거나 MP4 파일을 직접 올릴 수 있어요.", image: displayPhotos.promo },
+  ] },
+  { id: "multi", label: "TV 여러 대", steps: [
+    { title: "모니터마다 다른 페이지를", description: "디스플레이 하나로 TV 여러 대에 페이지를 나눠 띄울 수 있어요.", image: displayPhotos.ceiling },
+    { title: "화면 아래에서 페이지 넘기기", description: "화면 아래쪽에 마우스를 대면 이전·다음 버튼이 나타나요.", image: displayPhotos.pager },
+    { title: "고른 페이지는 그대로 유지", description: "새로고침하거나 언어를 바꿔도 그 모니터에 띄워 둔 페이지가 그대로예요.", image: displayPhotos.full },
+  ] },
+  { id: "fullscreen", label: "전체 화면", steps: [
+    { title: "버튼 하나로 전체 화면", description: "메뉴판 아래의 전체 화면 버튼으로 주소창 없이 화면을 꽉 채워요.", image: displayPhotos.fullscreen },
+    { title: "큰 TV에서도 같은 비율로", description: "글자와 간격이 화면 크기에 맞춰 커져서 4K TV에서도 또렷해요.", image: displayPhotos.split },
+  ] },
+  { id: "prices", label: "가격 옵션", steps: [
+    { title: "HOT·ICE를 나란히", description: "카테고리에 가격 열을 더해 온도·사이즈별 가격을 한 줄에 보여주세요.", image: displayPhotos.full },
+    { title: "가격은 간결하게", description: "6.2처럼 짧은 표기로 멀리서도 가격이 잘 보여요.", image: displayPhotos.split },
+  ] },
+  { id: "sale", label: "기간 할인", steps: [
+    { title: "정해진 시간에만 할인 가격", description: "할인 중인 메뉴는 원래 가격과 할인 가격이 함께 표시돼요.", image: displayPhotos.full },
+    { title: "텍스트칩으로 눈에 띄게", description: "BEST·NEW 같은 텍스트칩과 품절 표시로 메뉴 상태를 알려주세요.", image: displayPhotos.split },
+  ] },
+  { id: "languages", label: "다국어", steps: [
+    { title: "한·영·중·일 4개 언어", description: "번역해 둔 언어로 메뉴판 전체를 바꿔 보여줄 수 있어요.", image: displayPhotos.en },
+    { title: "화면에서 바로 언어 바꾸기", description: "화면 아래의 언어 버튼으로 모니터마다 다른 언어를 띄워보세요.", image: displayPhotos.langMenu },
+    { title: "일본어·중국어도 그대로", description: "언어를 바꿔도 화면 구성과 가격은 그대로 유지돼요.", image: displayPhotos.ja },
+    { title: "메뉴 이름 옆 보조 언어", description: "한글 이름 옆에 영문 이름을 작게 함께 적을 수 있어요.", image: displayPhotos.split },
+  ] },
+  { id: "pickup", label: "픽업 대기판", steps: [
+    { title: "주문 번호를 대기판에", description: "번호를 등록하면 손님용 대기판에 준비 중인 번호가 나타나요.", image: displayPhotos.pickup },
+    { title: "준비되면 크게 알려요", description: "픽업할 번호를 크게 띄우고, 번호가 많아도 한 화면에 정리돼요.", image: displayPhotos.pickupMany },
+  ] },
+] as const;
+
+export type DisplayDetailFeatureId = typeof DISPLAY_DETAIL_FEATURES[number]["id"];
+export type TemplateDetailFeatureItem = { id: string; label: string; slides: readonly DetailFeatureSlide[]; note: string | null };
+
+/** The feature chips of a template: Display has its own eight; Basic and Dining share the common eight. */
+export function getTemplateDetailFeatures(template: PublicTemplateDetail): TemplateDetailFeatureItem[] {
+  const { album, info } = getDetailFeaturePresentation(template);
+  if (info.display) return DISPLAY_DETAIL_FEATURES.map(feature => ({ id: feature.id, label: feature.label, slides: feature.steps,
+    note: feature.id === "pickup" ? "매장 운영의 픽업 요청에서 번호를 등록해 사용해요." : null }));
+  return DETAIL_FEATURES.map(feature => ({ id: feature.id, label: feature.label, slides: getDetailFeatureSlides(feature, { album, multiPage: info.multiPage }), note: getDetailFeatureNote(template, feature.id) }));
+}
+
+export type DetailHighlight = { id: "design" | "languages" | "sale" | "promo" | "service" | "cover" | "screens" | "multi"; label: string; value: string };
 /**
  * Up to four things worth pointing out about a template (2026-12-04, TplDetail canvas). Only what the template really
  * supports is listed; obvious facts (it is a menu, it opens on a phone) are left out.
@@ -108,6 +169,7 @@ export function getDetailHighlights(template: PublicTemplateDetail): DetailHighl
     { id: "languages", label: "언어", value: "한 · 영 · 중 · 일 4개 언어" },
   ];
   if (info.display) items.push({ id: "screens", label: "화면 구성", value: "메뉴 · 이미지 · 영상 페이지" });
+  if (info.display) items.push({ id: "multi", label: "TV 여러 대", value: "모니터마다 다른 페이지" });
   if (supported.sale) items.push({ id: "sale", label: "기간 할인", value: "정해진 시간에만 할인 가격" });
   if (supported.ads || supported.widgets) items.push({ id: "promo", label: supported.ads && supported.widgets ? "광고 · 위젯" : supported.ads ? "광고" : "위젯",
     value: supported.ads && supported.widgets ? "팝업과 사진으로 매장 소식" : supported.ads ? "팝업으로 매장 소식" : "사진과 글로 매장 소식" });
