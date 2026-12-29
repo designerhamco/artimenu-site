@@ -45,6 +45,7 @@ import { useCafeAStarterResetCoordinator } from "@/components/mypage/menu-editor
 import HelpTooltip from "@/components/ui/HelpTooltip";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { useUnsavedChanges } from "@/components/ui/useUnsavedChanges";
+import { getOptionColumnFillPrice, getOptionColumnPriceState } from "@/lib/option-column-pricing";
 import type { StarterPreset } from "@/lib/menu-starter-presets";
 import {
   buildCafeAStarterResetSnapshot,
@@ -3561,8 +3562,15 @@ function MenuItemForm({
       visible: true,
     }))
     .filter((target) => target.salePrice);
-  const priceColumnValueInvalid = false;
-  const canEditPriceNote = supportsPriceNote && (!hasVisiblePriceColumnValue || supportsPriceNoteWithPriceColumns);
+  // A category with option columns has no base price field: every menu carries its price in the columns (2026-12-29).
+  const usesOptionColumnPrices = effectiveDraftPriceColumnValues.length > 0;
+  const optionColumnPriceState = usesOptionColumnPrices
+    ? getOptionColumnPriceState({ values: effectiveDraftPriceColumnValues, savedValues: item?.priceColumnValues, basePrice: priceValue, basePriceLabel: priceLabelValue })
+    : null;
+  const priceColumnValueInvalid = optionColumnPriceState === "missing";
+  const columnFillPrice = usesOptionColumnPrices ? getOptionColumnFillPrice(effectiveDraftPriceColumnValues, priceValue) : null;
+  const columnFillDisabled = columnFillPrice == null || effectiveDraftPriceColumnValues.every((value) => Number(value.price) === columnFillPrice);
+  const canEditPriceNote = supportsPriceNote && (!usesOptionColumnPrices || supportsPriceNoteWithPriceColumns);
   const isDirectPriceTextMode = isSingleMode && singlePriceInputMode === "text";
   const basePriceNumber = Number(priceValue);
   const hasNumericBasePrice = Number.isFinite(basePriceNumber) && basePriceNumber > 0;
@@ -3654,7 +3662,7 @@ function MenuItemForm({
                 : canManageTimeSales && effectiveTimeSaleEnabled && normalizedTimeSaleDisplayText.length > TIME_SALE_DISPLAY_TEXT_MAX_LENGTH
                   ? `타임세일 표시 문구는 ${TIME_SALE_DISPLAY_TEXT_MAX_LENGTH}자 이내로 입력해주세요.`
                 : "";
-  const singlePriceInvalid = isSingleMode && (isDirectPriceTextMode ? !priceLabelValue.trim() : !priceValue.trim());
+  const singlePriceInvalid = isSingleMode && !usesOptionColumnPrices && (isDirectPriceTextMode ? !priceLabelValue.trim() : !priceValue.trim());
   const optionsPriceInvalid = isOptionsMode && !hasDraftPriceOption;
   const draftPriceOptionLimitExceeded = isOptionsMode && effectiveDraftPriceOptions.length > maxPriceOptionsPerItem;
   const draftPriceOptionInvalid =
@@ -3684,7 +3692,7 @@ function MenuItemForm({
           ? "표시 문구를 입력해야 반영할 수 있습니다."
           : `${labels.priceLabel}을 숫자로 입력해야 반영할 수 있습니다.`
         : priceColumnValueInvalid
-          ? "옵션 컬럼 가격을 하나 이상 입력해주세요."
+          ? "옵션별 가격을 하나 이상 입력해 주세요."
         : optionsPriceInvalid
           ? "옵션별 가격을 1개 이상 추가해야 반영할 수 있습니다."
         : draftPriceOptionLimitExceeded
@@ -4069,6 +4077,23 @@ function MenuItemForm({
     updateDraftItem({ priceOptions: nextOptions });
   }
 
+  /** Column prices replace an old '직접 문구' price, which cannot be shown beside them. */
+  function commitDraftPriceColumnValues(nextValues: ItemPriceColumnValueDraft[]) {
+    setDraftPriceColumnValues(nextValues);
+    if (singlePriceInputMode === "text" && nextValues.some((value) => value.price)) {
+      setSinglePriceInputMode("number");
+      setPriceLabelValue("");
+      updateDraftItem({ priceColumnValues: nextValues, singlePriceInputMode: "number", priceLabel: "" });
+      return;
+    }
+    updateDraftItem({ priceColumnValues: nextValues });
+  }
+
+  function fillAllPriceColumns() {
+    if (columnFillPrice == null) return;
+    commitDraftPriceColumnValues(effectiveDraftPriceColumnValues.map((value) => ({ ...value, price: String(columnFillPrice), visible: true })));
+  }
+
   function updateDraftPriceColumnValue(priceColumnId: string, patch: Partial<ItemPriceColumnValueDraft>) {
     const nextValues = normalizeItemPriceColumnValueDrafts(
       draftPriceColumnValues.some((value) => value.priceColumnId === priceColumnId)
@@ -4084,8 +4109,7 @@ function MenuItemForm({
             },
           ]
     );
-    setDraftPriceColumnValues(nextValues);
-    updateDraftItem({ priceColumnValues: nextValues });
+    commitDraftPriceColumnValues(nextValues);
   }
 
   function handleTraitLabelChange(index: number, value: string) {
@@ -4437,7 +4461,7 @@ function MenuItemForm({
       )}
     </AmCard>
   );
-  const basicPriceInputModeField = basicEditor && isSingleMode && canManageCategoryPriceColumns && (
+  const basicPriceInputModeField = basicEditor && isSingleMode && !usesOptionColumnPrices && canManageCategoryPriceColumns && (
     <div className="am-field">
       <AmFieldHead label="입력 방식" help="숫자 가격은 4500처럼 입력하면 표시 형식으로 자동 변환합니다. 직접 문구는 4.5/5.5처럼 그대로 보여줄 문구를 입력합니다." />
       <div className="am-segment" role="group" aria-label="가격 입력 방식">
@@ -4454,6 +4478,17 @@ function MenuItemForm({
           }}>{option.label}</button>
         ))}
       </div>
+    </div>
+  );
+  const basePriceText = isDirectPriceTextMode ? priceLabelValue.trim() : `${Number(priceValue).toLocaleString("ko-KR")}원`;
+  const columnBaseOnlyNotice = optionColumnPriceState === "base-only" && (
+    <AmNotice tone="warning">지금은 예전에 넣은 가격 {basePriceText} 하나로 보여요. 옵션별 가격을 넣어 주세요.</AmNotice>
+  );
+  const columnFillButton = (effectiveDraftPriceColumnValues.length > 1 || optionColumnPriceState === "base-only") && (
+    <div>
+      <button type="button" className={basicEditor ? "am-btn am-btn-sm" : "site-button site-button-outline site-button-compact"} disabled={columnFillDisabled} onClick={fillAllPriceColumns}>
+        {columnFillDisabled || columnFillPrice == null ? "모든 옵션에 같은 가격 넣기" : `모든 옵션에 ${columnFillPrice.toLocaleString("ko-KR")}원 넣기`}
+      </button>
     </div>
   );
   const renderPriceCard = (body: ReactNode) => basicEditor ? (
@@ -4712,7 +4747,7 @@ function MenuItemForm({
 
       {renderPriceCard(<>
         {basicEditor && (basicPriceInputModeField || basicPriceDisplayField) && <div className="am-price-modes">{basicPriceInputModeField}{basicPriceDisplayField}</div>}
-        {!basicEditor && isSingleMode && canManageCategoryPriceColumns && (
+        {!basicEditor && isSingleMode && !usesOptionColumnPrices && canManageCategoryPriceColumns && (
           <div className="site-section site-editor-subpanel mt-4 p-4">
             <h5 className="type-label text-zinc-950">가격 입력 방식</h5>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -4818,7 +4853,7 @@ function MenuItemForm({
           </>
         )}
         {!basicEditor && !isSingleMode && basicPriceDisplayField}
-        {isSingleMode && (
+        {isSingleMode && !usesOptionColumnPrices && (
           <div className={basicEditor ? "am-price-row" : "mt-4"} data-basic-price-row={!basicEditor && basicPriceDisplayField ? "" : undefined}>
             {isDirectPriceTextMode ? (
               <ValidatedTextInput
@@ -4871,7 +4906,8 @@ function MenuItemForm({
         )}
         {basicEditor && canManageCategoryPriceColumns && currentCategoryPriceColumns.length > 0 && (
           <div className="am-field" data-editor-item-price-columns="">
-            <AmFieldHead label="옵션별 가격" help="이 메뉴가 속한 카테고리의 공통 가격 옵션입니다. 가격을 입력한 옵션만 공개 메뉴판에 표시됩니다." />
+            <AmFieldHead label="옵션별 가격" help="이 카테고리는 옵션마다 가격을 넣어요. 하나 이상 넣어 주세요. 비워 둔 옵션은 ‘-’로 보이고 주문할 수 없어요." />
+            {columnBaseOnlyNotice}
             <div className="am-cols-2">
               {effectiveDraftPriceColumnValues.map((value, index) => {
                 const column = currentCategoryPriceColumns.find((entry) => entry.id === value.priceColumnId);
@@ -4879,8 +4915,8 @@ function MenuItemForm({
                 return (
                   <div key={value.priceColumnId} className="am-field">
                     <div className="am-label-row"><span className="am-label"><label htmlFor={`${formId}-price-column-${index}`}>{columnLabel}</label></span></div>
-                    <input id={`${formId}-price-column-${index}`} className="am-input" form={formId} name={`item_price_column_${index}_price`} type="number" min={0} step={1} defaultValue={value.price} placeholder="4500"
-                      aria-invalid={(attemptedItemSubmit && priceColumnValueInvalid) || undefined}
+                    <input id={`${formId}-price-column-${index}`} className="am-input" form={formId} name={`item_price_column_${index}_price`} type="number" min={0} step={1} value={value.price} placeholder="4500"
+                      aria-invalid={priceColumnValueInvalid || undefined}
                       onChange={(event) => {
                         const price = event.target.value.replace(/[^0-9]/g, "");
                         updateDraftPriceColumnValue(value.priceColumnId, { price, visible: Boolean(price), sortOrder: index });
@@ -4889,7 +4925,8 @@ function MenuItemForm({
                 );
               })}
             </div>
-            {attemptedItemSubmit && priceColumnValueInvalid ? <p className="am-error">옵션 가격을 하나 이상 입력해주세요.</p> : null}
+            {priceColumnValueInvalid ? <p className="am-error">옵션별 가격을 하나 이상 입력해 주세요.</p> : null}
+            {columnFillButton}
           </div>
         )}
         {!basicEditor && canManageCategoryPriceColumns && currentCategoryPriceColumns.length > 0 && (
@@ -4930,7 +4967,7 @@ function MenuItemForm({
                         type="number"
                         min={0}
                         step={1}
-                        defaultValue={value.price}
+                        value={value.price}
                         placeholder="4500"
                         aria-label={`${columnLabel} 가격`}
                         className="site-field h-10 w-full border-zinc-200 px-3 text-zinc-900 transition"
@@ -4948,7 +4985,8 @@ function MenuItemForm({
                 );
               })}
             </div>
-            {attemptedItemSubmit && priceColumnValueInvalid ? (
+            {columnFillButton}
+            {priceColumnValueInvalid ? (
               <p className="mt-3 break-keep text-support font-medium leading-relaxed text-red-600">
                 옵션 컬럼 가격을 하나 이상 입력해주세요.
               </p>
@@ -6392,6 +6430,13 @@ export default function MenuManagementSection({
     const category = draftedCategories.find((entry) => entry.id === categoryId) ?? categories.find((entry) => entry.id === categoryId);
     return normalizeCategoryPriceColumnDrafts(category?.priceColumns);
   }, [categories, categoryBasicDrafts, draftedCategories]);
+  /** Price shown in the structure list: the first column price where a category uses option columns, else the menu's own price. */
+  const getListPrice = (item: MenuItem) => {
+    const values = canManageCategoryPriceColumns && item.category_id
+      ? getItemPriceColumnValuesForColumns(itemBasicDrafts[item.id]?.priceColumnValues ?? item.priceColumnValues, getCategoryPriceColumns(item.category_id))
+      : [];
+    return Number(values.find((value) => value.price)?.price ?? item.price);
+  };
   const getCategoryPriceOptionLabels = useCallback((categoryId: string) => {
     const draftLabels = categoryBasicDrafts[categoryId]?.priceOptionLabels;
     if (draftLabels !== undefined) {
@@ -6838,6 +6883,23 @@ export default function MenuManagementSection({
       if (unpricedMovedItem) {
         toast.error(`'${unpricedMovedItem.name}'의 가격을 입력해 주세요. 일반 카테고리의 메뉴는 이 가격으로 주문돼요.`);
         selectItem(unpricedMovedItem.menu_page_id ?? visiblePageId, unpricedMovedItem.category_id ?? "", unpricedMovedItem.id);
+        return;
+      }
+    }
+    if (canManageCategoryPriceColumns) {
+      // An edited menu in a category with option columns needs at least one column price (a menu that only has an old
+      // base price keeps it until its columns are filled).
+      const unpricedItemId = Object.entries({ ...itemBasicDrafts, ...pendingItemDrafts }).find(([id, draft]) => {
+        if (!draft || deletedItemIds.has(id)) return false;
+        const savedItem = items.find((entry) => entry.id === id);
+        const values = getItemPriceColumnValuesForColumns(draft.priceColumnValues ?? savedItem?.priceColumnValues, getCategoryPriceColumns(draft.categoryId ?? savedItem?.category_id ?? ""));
+        return values.length > 0
+          && getOptionColumnPriceState({ values, savedValues: savedItem?.priceColumnValues, basePrice: draft.price, basePriceLabel: draft.priceLabel }) === "missing";
+      })?.[0];
+      if (unpricedItemId) {
+        const draft = pendingItemDrafts[unpricedItemId] ?? itemBasicDrafts[unpricedItemId];
+        toast.error(`'${draft.name || "이름 없는 메뉴"}'의 옵션별 가격을 하나 이상 입력해 주세요.`);
+        selectItem(draft.pageId ?? visiblePageId, draft.categoryId ?? "", unpricedItemId);
         return;
       }
     }
@@ -9832,7 +9894,7 @@ export default function MenuManagementSection({
                 <span className="am-list-name">{item.name}</span>
                 {item.is_sold_out ? <span className="am-tag" data-tone="sold">품절</span>
                   : !item.visible ? <span className="am-tag" data-tone="neutral">숨김</span>
-                  : item.price_visible !== false && Number(item.price) > 0 ? <span className="am-tree-price">{Number(item.price).toLocaleString("ko-KR")}</span>
+                  : item.price_visible !== false && getListPrice(item) > 0 ? <span className="am-tree-price">{getListPrice(item).toLocaleString("ko-KR")}</span>
                   : null}
                 <ChevronRight size={18} aria-hidden="true" />
               </button>
@@ -10191,7 +10253,7 @@ export default function MenuManagementSection({
                                 {item.id === editingItemId && rowMoveControls}
                                 {item.is_sold_out ? <span className="am-tag" data-tone="sold">품절</span>
                                   : !item.visible ? <span className="am-tag" data-tone="neutral">숨김</span>
-                                  : item.price_visible !== false && Number(item.price) > 0 ? <span className="am-tree-price">{Number(item.price).toLocaleString("ko-KR")}</span>
+                                  : item.price_visible !== false && getListPrice(item) > 0 ? <span className="am-tree-price">{getListPrice(item).toLocaleString("ko-KR")}</span>
                                   : null}
                               </div>
                             ))}
@@ -10360,7 +10422,7 @@ export default function MenuManagementSection({
                                       {basicEditor && (
                                         item.is_sold_out ? <span className="am-tag" data-tone="sold">품절</span>
                                           : !item.visible ? <span className="am-tag" data-tone="neutral">숨김</span>
-                                          : item.price_visible !== false && Number(item.price) > 0 ? <span className="am-tree-price">{Number(item.price).toLocaleString("ko-KR")}</span>
+                                          : item.price_visible !== false && getListPrice(item) > 0 ? <span className="am-tree-price">{getListPrice(item).toLocaleString("ko-KR")}</span>
                                           : null
                                       )}
                                     </div>

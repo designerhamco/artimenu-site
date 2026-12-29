@@ -388,8 +388,8 @@ const fullItems: DemoItem[] = [
     badge: "BEST",
     recommended: true,
   },
-  {pageIndex:0,categoryIndex:0,itemIndex:6,name:"헤이즐넛 크림 라떼",setName:"HAZELNUT CREAM LATTE",priceLabel:"6.8",sortOrder:7},
-  {pageIndex:0,categoryIndex:1,itemIndex:6,name:"에스프레소 토닉",setName:"ESPRESSO TONIC",priceLabel:"5.8",sortOrder:7},
+  {pageIndex:0,categoryIndex:0,itemIndex:6,name:"헤이즐넛 크림 라떼",setName:"HAZELNUT CREAM LATTE",priceLabel:"6.8",options:hotIce("6.8","6.8"),sortOrder:7},
+  {pageIndex:0,categoryIndex:1,itemIndex:6,name:"에스프레소 토닉",setName:"ESPRESSO TONIC",priceLabel:"5.8",options:iceOnly("5.8"),sortOrder:7},
 ];
 
 const splitItems: DemoItem[] = [
