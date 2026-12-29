@@ -29,7 +29,7 @@ import {
   getReadableTextColorForTimeSaleBadge,
   normalizeTimeSaleBadgeBackgroundColor,
 } from "@/lib/menu-time-sales";
-import { getBadgeStyleCss, getBadgeStyleForItem } from "@/lib/template-badge-styles";
+import { getBadgeStyleCss, getBadgeStyleForItem, getCustomBadgeStyles, type BadgeStyles } from "@/lib/template-badge-styles";
 import { getCustomTypographySettings, getEnglishFontLoadAssets, getFontSizeMultiplier, getKoreanFontLoadAssets, getTypographyCssVariables, mergeTypographySettings } from "@/lib/template-typography-presets";
 import { sortMenuPages } from "@/types/menu";
 import { DISPLAY_PREVIEW_REQUEST, DISPLAY_PREVIEW_SELECT, DISPLAY_PREVIEW_STATE } from "@/lib/display-preview";
@@ -118,6 +118,8 @@ const DISPLAY_MAX_PRICE_OPTIONS = 3;
 // (vw for side padding, vh for price columns), so a larger TV keeps the same proportions.
 const DISPLAY_OPTION_GRID_GAP = "clamp(16px, calc(var(--display-row) * 0.4), max(34px, 3.148vh))";
 const DisplayDecorationContext = createContext<MenuDecorations>({});
+/** 칩 종류별 색 chosen in 메뉴판 구성 › 배지. */
+const DisplayBadgeStylesContext = createContext<Partial<BadgeStyles> | null>(null);
 const DISPLAY_SOLD_OUT_CHIP_STYLE: CSSProperties = { backgroundColor: "#EEF0EE", color: "#3F4945", boxShadow: "inset 0 0 0 1px #C7CCC8" };
 const DISPLAY_FIT_MAX_ITERATIONS = 10;
 const DISPLAY_FIT_MAX_PHASE = 4;
@@ -283,7 +285,7 @@ function getDisplayTimeSaleBadgeStyle(timeSale: DisplayMenuTimeSaleMatch["promot
   return {
     backgroundColor,
     borderColor: backgroundColor,
-    color: getReadableTextColorForTimeSaleBadge(backgroundColor),
+    color: timeSale.badgeTextColor ?? getReadableTextColorForTimeSaleBadge(backgroundColor),
   };
 }
 
@@ -866,7 +868,8 @@ function MenuItemRow({
   const itemName = normalizeDisplayText(item.name) || "";
   const itemPriceOptions = priceOptions.filter((option) => option.menu_item_id === item.id && option.visible);
   const priceRows = getItemPriceRows(item, priceOptions);
-  const badgeStyle = badge ? getBadgeStyleForItem(item, "display_menu_a") : null;
+  const customBadgeStyles = useContext(DisplayBadgeStylesContext);
+  const badgeStyle = badge ? getBadgeStyleForItem(item, "display_menu_a", customBadgeStyles) : null;
   const optionPriceByLabel = optionHeaders.length > 0 ? getItemPriceByOptionLabel(item, priceOptions) : null;
   const optionGridStyle = optionHeaders.length > 0 ? getOptionGridStyle(optionHeaders) : null;
   const baseTimeSaleTarget = timeSale && canShowDisplayMenuTimeSale({
@@ -1804,6 +1807,7 @@ export default function DisplayMenuA(props: PublicMenuTemplateProps) {
         }`}>
           <div className="relative flex h-full min-h-0 flex-col">
             <div className="min-h-0 flex-1">
+              <DisplayBadgeStylesContext value={getCustomBadgeStyles(props.menuSite.settings, props.menuSite.page_settings)}>
               <DisplayDecorationContext value={displayDesign.decorations}>
                 <DisplayPageView
                   renderPage={activeRenderPage}
@@ -1813,6 +1817,7 @@ export default function DisplayMenuA(props: PublicMenuTemplateProps) {
                   nowMs={timeSaleNowMs}
                 />
               </DisplayDecorationContext>
+              </DisplayBadgeStylesContext>
             </div>
           </div>
         </section>

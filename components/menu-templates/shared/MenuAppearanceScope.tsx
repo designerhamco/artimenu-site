@@ -7,7 +7,7 @@ import { menuAppearanceStyle, resolveMenuAppearance } from "@/lib/menu-appearanc
 import { getMenuDesignBackgrounds } from "@/lib/template-background-colors";
 import { getSidebarAutoInk } from "@/lib/menu-interaction-theme";
 import { getTypographyTitleColorOverrides } from "@/lib/template-typography-presets";
-import { readPreviewChipColors, resolvePreviewChipColors } from "@/lib/menu-preview-chip-colors";
+import { mergePreviewChipColors, readPreviewChipColors, resolvePreviewChipColors } from "@/lib/menu-preview-chip-colors";
 import { getDefaultRepresentativeAlignment, menuSurfaceRecord, readMenuSurfaceSettings } from "@/lib/menu-design-surfaces";
 import { MENU_TEXT_COLOR_GROUPS, resolvedMenuTextColors } from "@/lib/menu-text-colors";
 import { useRegularPriceColors } from "./useRegularPriceColors";
@@ -30,10 +30,8 @@ export default function MenuAppearanceScope({ pageSettings, templateKey, designI
   const surfaces = readMenuSurfaceSettings(pageSettings);
   const alignment = basic ? surfaces.representativeAlignment ?? getDefaultRepresentativeAlignment(templateKey, { menu_design_id: designId }) : undefined;
   const design = menuSurfaceRecord(menuSurfaceRecord(pageSettings).design);
-  const previewChipColors = resolvePreviewChipColors({
-    ...readPreviewChipColors(design.chipColors),
-    ...readPreviewChipColors(design.previewChipColors),
-  });
+  const previewChipColors = resolvePreviewChipColors(mergePreviewChipColors(
+    readPreviewChipColors(design.chipColors), readPreviewChipColors(design.previewChipColors)));
   const chipColorStyle = {
     ...(previewChipColors.generalBackground ? { "--menu-preview-chip-bg": previewChipColors.generalBackground } : {}),
     ...(previewChipColors.generalText ? { "--menu-preview-chip-text": previewChipColors.generalText } : {}),

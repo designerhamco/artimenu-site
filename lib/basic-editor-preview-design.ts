@@ -1,7 +1,6 @@
 import { normalizeMenuAppearance, readMenuAppearance } from "./menu-appearance";
 import { menuSurfaceRecord, readMenuSurfaceSettings, withMenuSurfaceSettings } from "./menu-design-surfaces";
 import { readPreviewDesign } from "./menu-preview-design";
-import { readPreviewChipColors } from "./menu-preview-chip-colors";
 import { resolvedMenuTextColors } from "./menu-text-colors";
 import { getSafeEnglishFontValueForTemplate } from "./font-options";
 import { supportsMenuDecorations } from "./menu-decorations";
@@ -10,10 +9,12 @@ import { isAubeTableTemplate } from "./aube-table";
 
 /** Use the same settings for the editable preview and its final save. */
 export function applyBasicEditorPreviewDesign(pageSettings: unknown, settings: unknown, templateKey: string, raw: unknown, album: boolean) {
-  const draft = readPreviewDesign(raw);
+  // 텍스트칩 색 is chosen per chip kind (and per sale) in 메뉴판 구성, never here (2026-12-29): a saved colour stays as it is.
+  const { chipColors: _chipColors, ...draft } = readPreviewDesign(raw);
+  void _chipColors;
   let page = menuSurfaceRecord(pageSettings);
   if (templateKey === "display_menu_a") {
-    // Fonts, page background, text/chip colours, chip shape and two decorations; the catalog preview uses the same rule.
+    // Fonts, page background, text colours, chip shape and two decorations; the catalog preview uses the same rule.
     return applyDisplayDesignDraft(page, draft);
   }
   const dining = isAubeTableTemplate(templateKey);
@@ -59,12 +60,6 @@ export function applyBasicEditorPreviewDesign(pageSettings: unknown, settings: u
       if (!draft.textColors.supporting) delete colors.supporting;
       if (!draft.textColors.price) delete colors.price;
     }
-  }
-  if (draft.chipColors) {
-    // Dining 텍스트칩 (2026-12-04) has no time-sale chip: only the general background, border and text colours are stored.
-    const next = { ...readPreviewChipColors(design.chipColors), ...draft.chipColors };
-    if (dining) { delete next.saleBackground; delete next.saleText; } else delete next.generalBorder;
-    design.chipColors = next;
   }
   if (draft.imageRadii || draft.chipShape || (album && draft.albumImageRatio)) {
     const saved = readMenuAppearance(page);

@@ -129,10 +129,7 @@ import {
   getBasicPricingCapabilities,
   getTemplateCapabilities,
 } from "@/lib/template-capabilities";
-import {
-  getCustomBadgeStyles,
-  mergeBadgeStyles,
-} from "@/lib/template-badge-styles";
+import { getDiningChipEditorColors, readSharedSaleChip, resolveSavedBadgeStyles } from "@/lib/menu-chip-colors";
 import { getMenuDesignDisplayName } from "@/lib/menu-design-identity";
 import { MAX_MENU_WIDGET_DESCRIPTION_LENGTH, MAX_MENU_WIDGET_TITLE_LENGTH, type MenuWidget } from "@/lib/menu-widgets";
 import {
@@ -1503,7 +1500,11 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   }
   const basicPricingCapabilities = getBasicPricingCapabilities(site.template_key);
   const canManageTimeSales = isBasicTimeSaleTemplate(site.template_key, site.template_category);
-  const editorTimeSales = canManageTimeSales ? await loadEditorTimeSales(site.id, supabase) : [];
+  // A sale colour shared by every sale (old 디자인 편집 or a starter) is what customers see, so the editor starts from it.
+  const sharedSaleChip = readSharedSaleChip(site.page_settings);
+  const editorTimeSales = (canManageTimeSales ? await loadEditorTimeSales(site.id, supabase) : []).map(sale => ({
+    ...sale, badgeBackgroundColor: sharedSaleChip.background ?? sale.badgeBackgroundColor, badgeTextColor: sharedSaleChip.text ?? sale.badgeTextColor,
+  }));
   let initialMenuWidgets: MenuWidget[] = [];
 
   if (templateCapabilities.menuWidgets.enabled) {
@@ -1611,8 +1612,11 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   const menuManagementStarterPreset = getStarterPreset(site.template_key, site.restaurant_category, site.template_category, getSavedMenuDesign(site.template_key, site.settings)?.id);
   const canConfigurePcTabletLayoutMode = supportsPcTabletLayoutMode(site.template_key);
   const pcTabletLayoutMode = getPcTabletLayoutModeFromPageSettings(site.page_settings, site.template_key);
-  const customBadgeStyles = getCustomBadgeStyles(site.settings, site.page_settings);
-  const badgeStyles = mergeBadgeStyles(site.template_key, customBadgeStyles);
+  const badgeStyles = resolveSavedBadgeStyles(site.template_key, site.settings, site.page_settings);
+  const chipEditor = {
+    dining: isAubeTableTemplate(site.template_key) ? getDiningChipEditorColors(site.template_key!, site.settings, site.page_settings) : undefined,
+    sale: sharedSaleChip,
+  };
   const customTypography = getCustomTypographySettings(site.settings, site.page_settings);
   const typographySettings = mergeTypographySettings(site.template_key, customTypography);
   const customKoreanFont = getCustomKoreanFontValue(site.page_settings);
@@ -2437,7 +2441,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
       {pendingDesignReset && <input type="hidden" name="basic_design_reset" value="1" />}
       {pendingDesign && <input type="hidden" name="basic_design_draft" value={pendingDesign} />}
       <BasicDesignWorkspace appearance="renewal" thumbnail={getCatalogDesign(savedMenuDesignId)?.image} savedAtLabel={designSavedAtLabel} menuId={site.id} pendingDesign={pendingDesign} pendingReset={pendingDesignReset} disabled={isReadOnly} canPreview={canPreview}
-        copy="색, 글꼴, 장식선은 실제 화면을 보면서 바꾸고, 그 화면에서 바로 저장해요." chips={["배경·글자 색", "한글·영문 글꼴", "텍스트칩", "장식선"]} />
+        copy="색, 글꼴, 장식선은 실제 화면을 보면서 바꾸고, 그 화면에서 바로 저장해요." chips={["배경·글자 색", "한글·영문 글꼴", "텍스트칩 모양", "장식선"]} />
       <MenuDesignSwitcher
         key={savedMenuDesignId} menuId={site.id} current={savedMenuDesignId}
         service="display" access={menuDesignPlan?.access ?? "standard"} basic disabled={isReadOnly || !menuDesignPlan}
@@ -2842,6 +2846,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     aiDescriptionUsage={aiUsage.ai_description}
                     aiMenuCleanupUsage={aiUsage.ai_menu_cleanup}
                     badgeStyles={badgeStyles}
+                    chipEditor={chipEditor}
                     itemImageVisibility={getMenuItemImageVisibility(site.settings)}
                     editorLabels={menuManagementLabels}
                     starterPreset={menuManagementStarterPreset}

@@ -1,5 +1,6 @@
 "use client";
 
+import { diningChipBorder, type DiningChipEditorColors } from "@/lib/menu-chip-colors";
 import AmLayer, { AmLayerSection } from "@/components/renewal/AmLayer";
 import { Info, Sparkles } from "@/app/components/ui/site-icon";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
@@ -169,6 +170,7 @@ import type { Database } from "@/lib/supabase/types";
 import {
   BADGE_STYLE_LABELS,
   getBadgeStyleCss,
+  getBadgeLabelStyleKey,
   getBadgeStyleKey,
   type BadgeStyle,
   type BadgeStyleKey,
@@ -264,6 +266,7 @@ type MenuManagementSectionProps = {
   aiDescriptionUsage: AiUsage;
   aiMenuCleanupUsage: AiUsage;
   badgeStyles: BadgeStyles;
+  chipEditor?: ChipEditor;
   editorLabels?: TemplateEditorLabels;
   starterPreset?: StarterPreset | null;
   canConfigurePcTabletLayoutMode?: boolean;
@@ -393,6 +396,8 @@ type ItemBasicDraft = {
   badgeStyleKey?: BadgeStyleKey;
   badgeBackgroundColor?: string;
   badgeTextColor?: string;
+  /** Dining only: chips are outlined. */
+  badgeBorderColor?: string;
 };
 
 type SinglePriceInputMode = "number" | "text";
@@ -1014,6 +1019,10 @@ function areDraftPriceOptionsEqual(left?: DraftPriceOption[], right?: DraftPrice
 
 /** Basic editor renewal: file-local field helpers render components/renewal markup (am-*) inside this provider. */
 const AmFieldsContext = createContext(false);
+/** 텍스트칩 colours the item pane starts from: Dining's outlined chips and a sale colour shared by every sale. */
+type ChipEditor = { dining?: DiningChipEditorColors; sale: { background?: string; text?: string } };
+const NO_CHIP_EDITOR: ChipEditor = { sale: {} };
+const ChipEditorContext = createContext<ChipEditor>(NO_CHIP_EDITOR);
 const useAmFields = () => useContext(AmFieldsContext);
 
 function AmCountText({ length, max }: { length: number; max: number }) {
@@ -1623,6 +1632,42 @@ function BadgeColorFields({
       </div>
     </div>
   );
+}
+
+/** The latest choice for a chip kind wins, whichever menu it was made on. */
+function withoutOtherChipDrafts(drafts: Record<string, ItemBasicDraft>, itemId: string, styleKey: BadgeStyleKey | undefined) {
+  if (!styleKey || !Object.entries(drafts).some(([id, draft]) => id !== itemId && draft?.badgeStyleKey === styleKey)) return drafts;
+  return Object.fromEntries(Object.entries(drafts).map(([id, draft]) => [id, id !== itemId && draft?.badgeStyleKey === styleKey
+    ? { ...draft, badgeStyleKey: undefined, badgeBackgroundColor: undefined, badgeTextColor: undefined, badgeBorderColor: undefined } : draft]));
+}
+
+/** Dining chips are outlined: background (empty = transparent), border and text. Untouched colours follow the others as on the menu. */
+function DiningChipColorFields({ styleKey, displayLabel, colors, onColorChange }: {
+  styleKey: BadgeStyleKey;
+  displayLabel: string;
+  colors: DiningChipEditorColors;
+  onColorChange: (patch: Pick<ItemBasicDraft, "badgeStyleKey" | "badgeBackgroundColor" | "badgeTextColor" | "badgeBorderColor">) => void;
+}) {
+  const saved = colors.styles[styleKey];
+  const [picked, setPicked] = useState<{ background?: string; text?: string; border?: string }>(
+    { background: saved?.background_color, text: saved?.text_color, border: saved?.border_color });
+  const show = (style: typeof picked) => {
+    const ink = style.text ?? (style.background ? getReadableTextColorForTimeSaleBadge(style.background) : colors.ink);
+    return { background: style.background, text: ink, border: style.border ?? style.background ?? diningChipBorder(ink, colors.page) };
+  };
+  const shown = show(picked);
+  const change = (patch: typeof picked) => {
+    const next = { ...picked, ...patch }, visible = show(next);
+    setPicked(next);
+    onColorChange({ badgeStyleKey: styleKey, badgeBackgroundColor: visible.background ?? "", badgeTextColor: visible.text, badgeBorderColor: visible.border });
+  };
+  return <div className="am-badge-colors" data-dining-chip-colors="">
+    <HexColorField label="배경색" accessibleLabel="배지 배경색" value={shown.background ?? colors.page} onChange={background => change({ background })} />
+    <HexColorField label="테두리색" accessibleLabel="배지 테두리색" value={shown.border} onChange={border => change({ border })} />
+    <HexColorField label="글자색" accessibleLabel="배지 글자색" value={shown.text} onChange={text => change({ text })} />
+    <span className="am-badge-preview" style={{ backgroundColor: shown.background ?? colors.page, color: shown.text, boxShadow: `inset 0 0 0 1px ${shown.border}` }}>{displayLabel}</span>
+    <InfoTooltip label="배지 색상 적용 범위">{styleKey === "default" ? "직접 입력한 배지와 기타 배지에 함께 적용돼요." : `모든 ${BADGE_STYLE_LABELS[styleKey]} 배지에 함께 적용돼요.`}</InfoTooltip>
+  </div>;
 }
 
 function EmptyState({ children }: { children: ReactNode }) {
@@ -3291,6 +3336,7 @@ function MenuItemForm({
   priceDisplayMode?: PriceDisplayMode;
   onPriceDisplayModeChange?: (mode: PriceDisplayMode) => void;
 }) {
+  const chipEditor = useContext(ChipEditorContext);
   const initialBadgeLabel = draftItem?.badgeLabel ?? (item ? getMenuItemBadgeLabel(item) : "");
   const initialDefaultBadgeLabel = normalizeMenuBadgeLabel(initialBadgeLabel);
   const [name, setName] = useState(draftItem?.name ?? item?.name ?? "");
@@ -3362,9 +3408,9 @@ function MenuItemForm({
   );
   const [timeSaleDisplayText, setTimeSaleDisplayText] = useState(draftItem?.timeSale?.displayText ?? "");
   const [timeSaleBadgeText, setTimeSaleBadgeText] = useState(draftItem?.timeSale?.badgeText ?? DEFAULT_TIME_SALE_BADGE_TEXT);
-  const [timeSaleBadgeTextColor, setTimeSaleBadgeTextColor] = useState<string | undefined>(draftItem?.timeSale?.badgeTextColor);
+  const [timeSaleBadgeTextColor, setTimeSaleBadgeTextColor] = useState<string | undefined>(draftItem?.timeSale ? draftItem.timeSale.badgeTextColor : chipEditor.sale.text);
   const [timeSaleBadgeBackgroundColor, setTimeSaleBadgeBackgroundColor] = useState(
-    normalizeTimeSaleBadgeBackgroundColor(draftItem?.timeSale?.badgeBackgroundColor ?? DEFAULT_TIME_SALE_BADGE_BACKGROUND_COLOR)
+    normalizeTimeSaleBadgeBackgroundColor(draftItem?.timeSale?.badgeBackgroundColor ?? chipEditor.sale.background ?? DEFAULT_TIME_SALE_BADGE_BACKGROUND_COLOR)
   );
   const [timeSaleActive, setTimeSaleActive] = useState(draftItem?.timeSale?.active ?? true);
   const [portionVisibleValue, setPortionVisibleValue] = useState(draftItem?.portionVisible ?? item?.portion_visible ?? true);
@@ -3681,7 +3727,8 @@ function MenuItemForm({
         committedDraftItem?.timeSale
       )) ||
     normalizeDraftText(draftItem?.badgeBackgroundColor) !== normalizeDraftText(committedDraftItem?.badgeBackgroundColor) ||
-    normalizeDraftText(draftItem?.badgeTextColor) !== normalizeDraftText(committedDraftItem?.badgeTextColor);
+    normalizeDraftText(draftItem?.badgeTextColor) !== normalizeDraftText(committedDraftItem?.badgeTextColor) ||
+    normalizeDraftText(draftItem?.badgeBorderColor) !== normalizeDraftText(committedDraftItem?.badgeBorderColor);
   const itemApplyDisabled = item ? itemDraftSaveDisabled || !hasPendingItemChanges : itemDraftSaveDisabled;
 
   function updateBadgeDraft(nextSelectedBadgeLabel: string, nextCustomBadgeLabel = customBadgeLabel) {
@@ -4065,6 +4112,8 @@ function MenuItemForm({
         <input id={`${formId}-badge-copy`} className="am-input" form={formId} name="item_custom_badge_label" value={customBadgeLabel} maxLength={MENU_BADGE_MAX_LENGTH} placeholder="예: SIGNATURE" onChange={event => { setCustomBadgeLabel(event.target.value); updateBadgeDraft(selectedBadgeLabel, event.target.value); }} />
       </>}
       {capabilities.itemBadgeColorControl !== false && <BadgeColorInlineSettings formId={formId} selectedBadgeLabel={visibleBadgeLabel} forceStyleKey={isCustomBadge ? "default" : undefined} badgeStyles={badgeStyles} inline onColorChange={patch => updateDraftItem(patch)} />}
+      {chipEditor.dining && (visibleBadgeLabel || isCustomBadge) ? <DiningChipColorFields key={isCustomBadge ? "default" : getBadgeStyleKey(visibleBadgeLabel)} styleKey={isCustomBadge ? "default" : getBadgeStyleKey(visibleBadgeLabel)}
+        displayLabel={visibleBadgeLabel || "직접 입력"} colors={chipEditor.dining} onColorChange={patch => updateDraftItem(patch)} /> : null}
     </div>
   ) : capabilities.itemBadges ? (
             <div className="min-w-0">
@@ -5850,7 +5899,8 @@ export default function MenuManagementSection({
   supportsDisplayMenuLayoutTypes = false,
   aiDescriptionUsage,
   aiMenuCleanupUsage,
-  badgeStyles,
+  badgeStyles: savedBadgeStyles,
+  chipEditor: savedChipEditor = NO_CHIP_EDITOR,
   itemImageVisibility = {},
   editorLabels,
   starterPreset,
@@ -5978,6 +6028,14 @@ export default function MenuManagementSection({
     )
   );
   const [pendingItemDrafts, setPendingItemDrafts] = useState<Record<string, ItemBasicDraft>>({});
+  // A chip colour belongs to its kind, so an unsaved choice shows on every menu with that chip.
+  const { badgeStyles, chipEditor } = useMemo(() => {
+    const drafts = Object.values({ ...itemBasicDrafts, ...pendingItemDrafts }).filter(draft => draft?.badgeStyleKey && draft.badgeTextColor);
+    if (!drafts.length) return { badgeStyles: savedBadgeStyles, chipEditor: savedChipEditor };
+    if (savedChipEditor.dining) return { badgeStyles: savedBadgeStyles, chipEditor: { ...savedChipEditor, dining: { ...savedChipEditor.dining, styles: { ...savedChipEditor.dining.styles,
+      ...Object.fromEntries(drafts.map(draft => [draft.badgeStyleKey, { background_color: draft.badgeBackgroundColor || undefined, text_color: draft.badgeTextColor, border_color: draft.badgeBorderColor }])) } } } };
+    return { badgeStyles: { ...savedBadgeStyles, ...Object.fromEntries(drafts.map(draft => [draft.badgeStyleKey, { background_color: draft.badgeBackgroundColor, text_color: draft.badgeTextColor }])) } as BadgeStyles, chipEditor: savedChipEditor };
+  }, [itemBasicDrafts, pendingItemDrafts, savedBadgeStyles, savedChipEditor]);
   const [menuManagementDirtyState, setMenuManagementDirtyState] = useState({
     dirty: Boolean(finalSaveError && !finalSaveMessage),
     saveMessage: finalSaveMessage ?? null,
@@ -6578,6 +6636,7 @@ export default function MenuManagementSection({
               badgeStyleKey: draft?.badgeStyleKey,
               badgeBackgroundColor: draft?.badgeBackgroundColor,
               badgeTextColor: draft?.badgeTextColor,
+              badgeBorderColor: draft?.badgeBorderColor,
             };
           })
       ),
@@ -7427,14 +7486,16 @@ export default function MenuManagementSection({
       badgeStyleKey: existingDraft?.badgeStyleKey,
       badgeBackgroundColor: existingDraft?.badgeBackgroundColor,
       badgeTextColor: existingDraft?.badgeTextColor,
+      badgeBorderColor: existingDraft?.badgeBorderColor,
     };
   }
 
   function updatePendingItemDraft(itemId: string, patch: Partial<ItemBasicDraft>) {
     clearFinalSaveSummary();
     setItemDraftFeedback("");
+    if (patch.badgeStyleKey) setItemBasicDrafts(currentDrafts => withoutOtherChipDrafts(currentDrafts, itemId, patch.badgeStyleKey));
     setPendingItemDrafts((currentDrafts) => ({
-      ...currentDrafts,
+      ...withoutOtherChipDrafts(currentDrafts, itemId, patch.badgeStyleKey),
       [itemId]: {
         ...getItemDraftBase(itemId),
         ...currentDrafts[itemId],
@@ -8579,7 +8640,7 @@ export default function MenuManagementSection({
             priceOptions: sourceDraft?.priceOptions ?? priceOptions.filter((option) => option.menu_item_id === item.id).sort((a, b) => a.sort_order - b.sort_order).map(toDraftPriceOption),
             badgeStyleKey: sourceDraft?.badgeStyleKey,
             badgeBackgroundColor: sourceDraft?.badgeBackgroundColor,
-            badgeTextColor: sourceDraft?.badgeTextColor,
+            badgeTextColor: sourceDraft?.badgeTextColor, badgeBorderColor: sourceDraft?.badgeBorderColor,
           };
         });
       });
@@ -8703,7 +8764,7 @@ export default function MenuManagementSection({
         priceOptions: sourceDraft?.priceOptions ?? priceOptions.filter((option) => option.menu_item_id === sourceItem.id).sort((a, b) => a.sort_order - b.sort_order).map(toDraftPriceOption),
         badgeStyleKey: sourceDraft?.badgeStyleKey,
         badgeBackgroundColor: sourceDraft?.badgeBackgroundColor,
-        badgeTextColor: sourceDraft?.badgeTextColor,
+        badgeTextColor: sourceDraft?.badgeTextColor, badgeBorderColor: sourceDraft?.badgeBorderColor,
       };
       const nextDrafts = {
         ...currentDrafts,
@@ -8832,7 +8893,7 @@ export default function MenuManagementSection({
           priceOptions: sourceDraft?.priceOptions ?? priceOptions.filter((option) => option.menu_item_id === item.id).sort((a, b) => a.sort_order - b.sort_order).map(toDraftPriceOption),
           badgeStyleKey: sourceDraft?.badgeStyleKey,
           badgeBackgroundColor: sourceDraft?.badgeBackgroundColor,
-          badgeTextColor: sourceDraft?.badgeTextColor,
+          badgeTextColor: sourceDraft?.badgeTextColor, badgeBorderColor: sourceDraft?.badgeBorderColor,
         };
       });
       return nextDrafts;
@@ -9849,7 +9910,7 @@ export default function MenuManagementSection({
     <MenuEditorDirtyContext.Provider value={menuManagementDirty || Object.keys(pendingItemDrafts).length > 0}>
     <MenuEditorWorkspaceActionsContext.Provider value={sampleResetButton}>
     <MenuEditorChangesContext.Provider value={basicEditor ? { changes: unsavedChanges, onSelect: openUnsavedChange } : null}>
-    <AmFieldsContext.Provider value={basicEditor}>
+    <AmFieldsContext.Provider value={basicEditor}><ChipEditorContext.Provider value={chipEditor}>
     <div
       className="space-y-6"
       data-menu-widgets-enabled={menuWidgetCapability.enabled ? "true" : "false"}
@@ -11190,7 +11251,7 @@ export default function MenuManagementSection({
         )}
       </section>
     </div>
-    </AmFieldsContext.Provider>
+    </ChipEditorContext.Provider></AmFieldsContext.Provider>
     </MenuEditorChangesContext.Provider>
     </MenuEditorWorkspaceActionsContext.Provider>
     </MenuEditorDirtyContext.Provider>
@@ -11283,7 +11344,7 @@ function MenuItemCard({
   selectedPageId?: string;
 }) {
   const badgeLabel = capabilities.itemBadges ? getMenuItemBadgeLabel(item) : null;
-  const badgeStyle = badgeLabel ? badgeStyles[getBadgeStyleKey(item)] : null;
+  const badgeStyle = badgeLabel ? badgeStyles[getBadgeLabelStyleKey(item)] : null;
   const usesFixedBadgePreviewStyle = capabilities.itemBadgeColorControl === false;
   const price = formatMenuPrice(item);
   const portion = capabilities.itemPortionLabel ? formatPortionLabel(item) : "";

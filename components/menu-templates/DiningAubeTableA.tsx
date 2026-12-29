@@ -9,7 +9,7 @@ import { formatMenuMoney } from "@/lib/menu-ui-copy";
 import type { SupportedLocale } from "@/lib/locales";
 import { useMenuLocale, useMenuText } from "@/components/menu-templates/shared/MenuLocaleScope";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "motion/react";
 
 import MenuOrderAddButton from "@/components/public-menu/order-call/MenuOrderAddButton";
@@ -51,6 +51,8 @@ import { CafeMenuImageLightbox } from "./CafeDesignA";
 import { useDefaultAlbum, useDefaultDesign, useDefaultDesignLogoImage } from "./defaults/DefaultDesignScope";
 import type { CafeMenuImagePreview } from "./shared/cafe-template-types";
 import { getMenuItemBadgeLabel } from "@/lib/menu-badges";
+import { getBadgeLabelStyleKey } from "@/lib/template-badge-styles";
+import { readDiningChipStyles, resolveDiningChipStyle, type DiningChipStyles } from "@/lib/menu-chip-colors";
 import { DINING_PREVIEW_REQUEST, DINING_PREVIEW_SELECT, DINING_PREVIEW_STATE } from "@/lib/dining-preview";
 
 type OpenItemImage = (preview: CafeMenuImagePreview, trigger: HTMLElement) => void;
@@ -159,6 +161,19 @@ function CoursePrice({ course }: { course: CourseWithItems }) {
   return <p className="aube-table-course-price"><ScriptAwareText text={price} /></p>;
 }
 
+/** 칩 종류별 색 chosen in 메뉴판 구성 › 배지 (2026-12-29); a missing colour keeps the template chip. */
+const DiningChipStylesContext = createContext<DiningChipStyles>({});
+function useDiningChipStyle(item: PublicMenuItem) {
+  const style = useContext(DiningChipStylesContext)[getBadgeLabelStyleKey(item)];
+  if (!style) return undefined;
+  const resolved = resolveDiningChipStyle(style);
+  return {
+    ...(resolved.background_color ? { "--aube-badge-bg": resolved.background_color } : {}),
+    ...(resolved.text_color ? { "--aube-badge-text": resolved.text_color } : {}),
+    ...(resolved.border_color ? { "--aube-badge-border": resolved.border_color } : {}),
+  } as CSSProperties;
+}
+
 function MenuItemRow({
   item,
   priceOptions,
@@ -178,6 +193,7 @@ function MenuItemRow({
   const album = useDefaultAlbum();
   const options = !showPrice || item.price_visible === false ? [] : getPriceOptions(item, priceOptions, locale);
   const price = !showPrice || item.price_visible === false ? "" : options.length ? options.map(option => option.text).join(" · ") : formatMenuPrice(item);
+  const chipStyle = useDiningChipStyle(item);
   // 텍스트칩 (2026-12-04): the badge saved in the editor sits beside the menu name; built-in labels follow the language.
   const badge = getMenuItemBadgeLabel(item, locale);
   return (
@@ -188,7 +204,7 @@ function MenuItemRow({
       </button> : null}
       <div className="aube-table-item-copy" data-price-options={options.length && price ? "true" : undefined}>
         <div className="aube-table-item-heading" data-has-price={price ? "true" : "false"} data-price-options={options.length && price ? "true" : undefined}>
-          <h3>{badge ? <span className="aube-table-item-name"><ScriptAwareText text={item.name} /></span> : <ScriptAwareText text={item.name} />}{badge ? <span className="aube-table-item-badge" data-aube-table-item-badge=""><ScriptAwareText text={badge} /></span> : null}</h3>
+          <h3>{badge ? <span className="aube-table-item-name"><ScriptAwareText text={item.name} /></span> : <ScriptAwareText text={item.name} />}{badge ? <span className="aube-table-item-badge" data-aube-table-item-badge="" style={chipStyle}><ScriptAwareText text={badge} /></span> : null}</h3>
           <div className="aube-table-item-purchase">
             {price && album ? <div className="aube-table-item-price aube-table-album-prices">
               {(options.length ? options : [{ id: item.id, text: price }]).map(option => <div className="aube-table-album-price-row" key={option.id}>
@@ -263,6 +279,7 @@ export default function DiningAubeTableA({
   const defaultDesign = useDefaultDesign();
   const album = useDefaultAlbum();
   const usesSidebarNavigation = layoutVariant === "sidebar";
+  const diningChipStyles = readDiningChipStyles(data.menuSite.settings);
   const customTypography = getCustomTypographySettings(data.menuSite.settings, data.menuSite.page_settings);
   const typographySettings = mergeTypographySettings(data.menuSite.template_key, customTypography);
   const typographyStyle = getTypographyCssVariables(typographySettings, data.menuSite.template_key);
@@ -469,7 +486,7 @@ export default function DiningAubeTableA({
       ) : null;
 
   return (
-    <>
+    <DiningChipStylesContext value={diningChipStyles}>
       <KoreanFontAssets assets={fontAssets} />
       <div className="aube-table-viewport" data-preview-device={data.previewDevice}>
       <div
@@ -626,6 +643,6 @@ export default function DiningAubeTableA({
 
       </div>
       <CafeMenuImageLightbox zIndex={1500} preview={imagePreview} templateKey={data.menuSite.template_key} onClose={closeImage} />
-    </>
+    </DiningChipStylesContext>
   );
 }

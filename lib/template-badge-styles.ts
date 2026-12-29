@@ -222,13 +222,20 @@ export function getBadgeStyleKey(itemOrLabel: BadgeableMenuItem | string | null 
   return "default";
 }
 
+/** The kind the editor shows for this chip: its label when it has one, else the older type fields. */
+export function getBadgeLabelStyleKey(item: BadgeableMenuItem): BadgeStyleKey {
+  const label = (item.badge_style_label ?? item.badge_label)?.trim();
+  return label ? getBadgeStyleKey(label) : getBadgeStyleKey(item);
+}
+
 export function getBadgeStyleForItem(
   item: BadgeableMenuItem,
   templateKey?: string | null,
   customBadgeStyles?: unknown
 ): BadgeStyle {
-  const styles = mergeBadgeStyles(templateKey, customBadgeStyles);
-  return styles[getBadgeStyleKey(item)];
+  // The editor saves a colour under the kind of the visible label, so that choice wins over an older 추천 flag on the item.
+  const chosen = normalizeBadgeStyles(customBadgeStyles)?.[getBadgeLabelStyleKey(item)];
+  return chosen ?? mergeBadgeStyles(templateKey, customBadgeStyles)[getBadgeStyleKey(item)];
 }
 
 export function getBadgeStyleCss(style: BadgeStyle): CSSProperties {

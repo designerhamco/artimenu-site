@@ -197,7 +197,7 @@ test("Basic design edits preserve saved content, pattern bands and other appeara
   assert.deepEqual(design.patternBands, { enabled: true });
   assert.equal(design.backgroundColor, "#123456");
   assert.deepEqual(design.textColors, { category: "#202020", product: "#333333" });
-  assert.deepEqual(design.chipColors, { saleText: "#ABCDEF" });
+  assert.equal(design.chipColors, undefined, "chip colours are chosen in 메뉴판 구성");
   assert.deepEqual(design.appearance, { imageRadii: { logo: 8, item: 16 }, chipShape: "template", albumImageRatio: "1:1" });
   assert.equal(saved.design.backgroundColor, "#FFFFFF");
 });

@@ -1,6 +1,7 @@
 "use server";
 
 import { applyBasicEditorPreviewDesign } from "@/lib/basic-editor-preview-design";
+import { readSharedSaleChip, saveBadgeStyleDrafts, withoutSharedSaleChip, withSharedSaleChip } from "@/lib/menu-chip-colors";
 import { readMenuDecorations } from "@/lib/menu-decorations";
 import { MENU_NOTICE_KEYS, getMenuNoticeVisibleKey } from "@/lib/menu-notices";
 import { readPreviewDesign, serializePreviewDesign } from "@/lib/menu-preview-design";
@@ -1802,7 +1803,7 @@ export async function generateMenuSiteTranslationDraftAction(input: {
 async function saveBadgeStyleFromMenuItemForm(
   supabase: Awaited<ReturnType<typeof createClient>>,
   menuId: string,
-  menuSite: { settings: unknown },
+  menuSite: { settings: unknown; page_settings: unknown; template_key: string | null },
   formData: FormData
 ) {
   const styleKey = getString(formData, "badge_style_key") as BadgeStyleKey;
@@ -1819,20 +1820,37 @@ async function saveBadgeStyleFromMenuItemForm(
     redirectToMenuEditWithError(menuId, "배지 색상은 #RRGGBB 형식으로 입력해주세요.");
   }
 
-  const settings = getJsonObject(menuSite.settings);
-  const badgeStyles = getJsonObject(settings.badge_styles);
-  badgeStyles[styleKey] = {
-    background_color: backgroundColor.toUpperCase(),
-    text_color: textColor.toUpperCase(),
-  };
-  settings.badge_styles = badgeStyles;
+  const saved = saveBadgeStyleDrafts({
+    templateKey: menuSite.template_key ?? "", settings: menuSite.settings, pageSettings: menuSite.page_settings,
+    drafts: [{ styleKey, backgroundColor, textColor }],
+  });
 
   const { error } = await supabase
     .from("menu_sites")
-    .update({ settings, updated_at: new Date().toISOString() })
+    .update({ settings: saved.settings as Json, ...(saved.pageChanged ? { page_settings: saved.pageSettings as Json } : {}), updated_at: new Date().toISOString() })
     .eq("id", menuId);
 
   if (error) redirectToMenuEditWithError(menuId, `배지 색상 저장에 실패했습니다: ${error.message}`);
+}
+
+/** A sale colour that covered every sale (old 디자인 편집 or a starter) becomes each sale's own colour
+ * once one sale gets a different colour, so only that sale changes. */
+async function moveSharedSaleChipToSales(supabase: SupabaseServerClient, menuId: string, entries: { badgeBackgroundColor?: unknown; badgeTextColor?: unknown }[]) {
+  if (entries.length === 0) return;
+  const { data: site, error: siteError } = await supabase.from("menu_sites").select("page_settings").eq("id", menuId).maybeSingle();
+  if (siteError) redirectToMenuEditWithError(menuId, `타임세일 색상 확인에 실패했습니다: ${siteError.message}`);
+  const shared = readSharedSaleChip(site?.page_settings);
+  const differs = (value: unknown, color?: string) => Boolean(color) && typeof value === "string" && value.toUpperCase() !== color;
+  if (!entries.some(entry => differs(entry.badgeBackgroundColor, shared.background) || differs(entry.badgeTextColor, shared.text))) return;
+
+  const { data: sales, error: salesError } = await supabase.from("menu_promotions").select("id, settings").eq("menu_site_id", menuId).eq("type", TIME_SALE_TYPE);
+  if (salesError) redirectToMenuEditWithError(menuId, `타임세일 색상 확인에 실패했습니다: ${salesError.message}`);
+  const updates = await Promise.all((sales ?? []).map(sale => supabase.from("menu_promotions")
+    .update({ settings: withSharedSaleChip(sale.settings, shared) as Json }).eq("id", sale.id).eq("menu_site_id", menuId)));
+  const failed = updates.find(result => result.error)?.error;
+  if (failed) redirectToMenuEditWithError(menuId, `타임세일 색상 저장에 실패했습니다: ${failed.message}`);
+  const { error } = await supabase.from("menu_sites").update({ page_settings: withoutSharedSaleChip(site?.page_settings) as Json }).eq("id", menuId);
+  if (error) redirectToMenuEditWithError(menuId, `타임세일 색상 저장에 실패했습니다: ${error.message}`);
 }
 
 function getTypographyRoleSettingsFromFormData(formData: FormData, templateKey?: string | null): TypographyRoleSettings {
@@ -5451,6 +5469,8 @@ type MenuManagementBasicItemDraft = {
   badgeStyleKey?: string;
   badgeBackgroundColor?: string;
   badgeTextColor?: string;
+  /** Dining only: chips are outlined, and an empty background keeps them transparent. */
+  badgeBorderColor?: string;
 };
 
 function parseDraftArray<T extends Record<string, unknown>>(formData: FormData, key: string): T[] {
@@ -8134,6 +8154,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     const badgeStyleKey = normalizeDraftString(item.badgeStyleKey) as BadgeStyleKey;
     const badgeBackgroundColor = normalizeDraftString(item.badgeBackgroundColor);
     const badgeTextColor = normalizeDraftString(item.badgeTextColor);
+    const badgeBorderColor = normalizeDraftString(item.badgeBorderColor);
     const categoryId = normalizeDraftString(item.categoryId);
     const pageId = normalizeDraftString(item.pageId);
     if (!itemId || deletedItemIdSet.has(itemId) || categoryIdDeleteSet.has(categoryId)) continue;
@@ -8219,7 +8240,8 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       );
     }
     if (badgeStyleKey || badgeBackgroundColor || badgeTextColor) {
-      if (!BADGE_STYLE_KEYS.includes(badgeStyleKey) || !isHexColor(badgeBackgroundColor) || !isHexColor(badgeTextColor)) {
+      const validBackground = isHexColor(badgeBackgroundColor) || (isAubeTableTemplate(menuSite.template_key) && !badgeBackgroundColor);
+      if (!BADGE_STYLE_KEYS.includes(badgeStyleKey) || !validBackground || !isHexColor(badgeTextColor) || (badgeBorderColor && !isHexColor(badgeBorderColor))) {
         redirectToMenuEditWithError(menuId, "배지 색상은 #RRGGBB 형식으로 입력해주세요.");
       }
     }
@@ -8230,11 +8252,12 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       styleKey: normalizeDraftString(item.badgeStyleKey) as BadgeStyleKey,
       backgroundColor: normalizeDraftString(item.badgeBackgroundColor),
       textColor: normalizeDraftString(item.badgeTextColor),
+      borderColor: normalizeDraftString(item.badgeBorderColor),
     }))
     .filter(
       (draft) =>
         BADGE_STYLE_KEYS.includes(draft.styleKey) &&
-        isHexColor(draft.backgroundColor) &&
+        (isHexColor(draft.backgroundColor) || (isAubeTableTemplate(menuSite.template_key) && !draft.backgroundColor)) &&
         isHexColor(draft.textColor)
     );
 
@@ -8972,16 +8995,15 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     }
   }
   if (badgeStyleDrafts.length > 0 || nextPriceDisplayMode || itemDrafts.some(item => item.imageEnabled !== undefined)) {
-    const settings = getJsonObject(menuSite.settings);
+    let settings = getJsonObject(menuSite.settings);
+    let chipPageSettings: Json | undefined;
     if (badgeStyleDrafts.length > 0) {
-      const badgeStyles = getJsonObject(settings.badge_styles);
-      badgeStyleDrafts.forEach((draft) => {
-        badgeStyles[draft.styleKey] = {
-          background_color: draft.backgroundColor.toUpperCase(),
-          text_color: draft.textColor.toUpperCase(),
-        };
-      });
-      settings.badge_styles = badgeStyles;
+      // Read again: the layout mode above may have just saved page_settings.
+      const { data: currentSite, error: currentSiteError } = await supabase.from("menu_sites").select("page_settings").eq("id", menuId).maybeSingle();
+      if (currentSiteError) redirectToMenuEditWithError(menuId, `배지 색상 확인에 실패했습니다: ${currentSiteError.message}`);
+      const saved = saveBadgeStyleDrafts({ templateKey: menuSite.template_key ?? "", settings, pageSettings: currentSite?.page_settings, drafts: badgeStyleDrafts });
+      settings = getJsonObject(saved.settings);
+      if (saved.pageChanged) chipPageSettings = saved.pageSettings as Json;
     }
     if (nextPriceDisplayMode) {
       settings.price_display_mode = nextPriceDisplayMode;
@@ -8990,7 +9012,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     settings.item_image_visibility = mergeMenuItemImageVisibility(menuSite.settings, itemDrafts, itemIdMap);
     const { error } = await supabase
       .from("menu_sites")
-      .update({ settings, updated_at: now })
+      .update({ settings, ...(chipPageSettings ? { page_settings: chipPageSettings } : {}), updated_at: now })
       .eq("id", menuId);
 
     if (error) redirectToMenuEditWithError(menuId, `메뉴판 설정 저장에 실패했습니다: ${error.message}`);
@@ -9010,6 +9032,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     trace,
   });
 
+  await moveSharedSaleChipToSales(supabase, menuId, menuTimeSaleSavePayload?.entries ?? []);
   await syncMenuTimeSalesFromPayload({
     supabase,
     menuId,

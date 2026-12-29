@@ -1,4 +1,5 @@
 import { getTemplateMenuAppearance } from "../menu-appearance";
+import { DISPLAY_STARTER_CHIP_COLORS } from "../display-menu-design";
 import type { MenuPageData } from "@/lib/menu-page-data";
 import { DEFAULT_ENABLED_LOCALES, DEFAULT_LOCALE } from "@/lib/locales";
 import {
@@ -818,7 +819,7 @@ export const DISPLAY_STARTER_COUNTDOWN_MINUTES = 60;
 
 export function buildDisplayMenuAPreviewData(qaCase: DisplayMenuAQaCase | null = null): MenuPageData {
   const nowMs = Date.now();
-  const pageSettings = { ...getDefaultPageSettings(), design: { appearance: getTemplateMenuAppearance("display_menu_a") } };
+  const pageSettings = { ...getDefaultPageSettings(), design: { appearance: getTemplateMenuAppearance("display_menu_a"), chipColors: { ...DISPLAY_STARTER_CHIP_COLORS } } };
   const fixture = qaCase ? buildDisplayMenuAQaFixture(qaCase) : null;
   const categories = fixture?.categories ?? [...fullCategories, ...splitCategories];
   const items = fixture?.items ?? starterItems;

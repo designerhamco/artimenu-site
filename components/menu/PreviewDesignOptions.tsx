@@ -17,7 +17,7 @@ import styles from "./PreviewDesignOptions.module.css";
 import optionStyles from "./MenuPreviewOptionsPanel.module.css";
 import { RefreshCw } from "@/app/components/ui/site-arrow";
 
-export default function PreviewDesignOptions({ value, defaults, renderedDesign, templateKey, album, dining, disabled, alignmentDisabled = false, onChange, children, resetLabel = "디자인 초기화", savedFallback = false, coverOpacity = false, display = false }: {
+export default function PreviewDesignOptions({ value, defaults, renderedDesign, templateKey, album, dining, disabled, alignmentDisabled = false, onChange, children, resetLabel = "디자인 초기화", savedFallback = false, coverOpacity = false, display = false, chipColorOptions = true }: {
   value: PreviewDesign;
   defaults: PreviewDesignDefaults;
   renderedDesign?: PreviewRenderedDesign;
@@ -34,6 +34,8 @@ export default function PreviewDesignOptions({ value, defaults, renderedDesign, 
   coverOpacity?: boolean;
   /** Display (썸머블루, 2026-12-29): the same panel without the parts a TV menu does not have. */
   display?: boolean;
+  /** Off in the saved design editor (2026-12-29): there chip colours belong to 메뉴판 구성 › 배지. */
+  chipColorOptions?: boolean;
 }) {
   const set = (patch: Partial<PreviewDesign>) => onChange({ ...value, ...patch });
   const textColor = (group: MenuTextColorGroup, color?: string) => set({
@@ -78,14 +80,14 @@ export default function PreviewDesignOptions({ value, defaults, renderedDesign, 
       return <PreviewColorPicker savedFallback={savedFallback} key={group} label={label} accessibleLabel={`${label} 글자색`} value={value.textColors?.[group]} defaultColor={colorDefault(group)} onChange={color => textColor(group, color)} disabled={disabled} loading={!renderedDesign} />;
     })}</div></fieldset>
     {album ? <fieldset className={styles.albumRatio}><legend className={styles.legend}>앨범형 상품 이미지</legend><label className={styles.option}>상품 이미지 비율<select aria-label="앨범형 상품 이미지 비율" value={value.albumImageRatio ?? defaults.appearance.albumImageRatio} onChange={event => set({ albumImageRatio: event.target.value as PreviewDesign["albumImageRatio"] })} disabled={disabled} className={styles.select}>{ALBUM_IMAGE_RATIOS.map(ratio => <option key={ratio} value={ratio}>{ratio}</option>)}</select></label></fieldset> : null}
-    {dining ? <fieldset data-preview-chip-colors><legend className={styles.legend}>텍스트칩 색상<InfoTooltip layer="preview" label="텍스트칩 색상 적용 범위">메뉴 이름 옆의 추천·시즌 같은 텍스트칩에 적용돼요. 품절 칩은 바뀌지 않아요.</InfoTooltip></legend><div className={styles.colorGrid}>
+    {dining && chipColorOptions ? <fieldset data-preview-chip-colors><legend className={styles.legend}>텍스트칩 색상<InfoTooltip layer="preview" label="텍스트칩 색상 적용 범위">메뉴 이름 옆의 추천·시즌 같은 모든 텍스트칩에 적용돼요. 메뉴판을 만든 뒤에는 메뉴판 구성에서 칩마다 다른 색을 고를 수 있어요. 품절 칩은 바뀌지 않아요.</InfoTooltip></legend><div className={styles.colorGrid}>
       <PreviewColorPicker savedFallback={savedFallback} label="배경색" accessibleLabel="텍스트칩 배경색" value={value.chipColors?.generalBackground} defaultColor={defaults.colors.page} onChange={color => setChipColor("generalBackground", color)} disabled={disabled}/>
       <PreviewColorPicker savedFallback={savedFallback} label="테두리색" accessibleLabel="텍스트칩 테두리색" value={value.chipColors?.generalBorder} defaultColor={value.chipColors?.generalBackground ?? chipColors.generalText ?? colorDefault("supporting")} onChange={color => setChipColor("generalBorder", color)} disabled={disabled} loading={!renderedDesign}/>
       <PreviewColorPicker savedFallback={savedFallback} label="글자색" accessibleLabel="텍스트칩 글자색" value={value.chipColors?.generalText} defaultColor={chipColors.generalText ?? colorDefault("supporting")} onChange={color => setChipColor("generalText", color)} disabled={disabled} loading={!renderedDesign}/>
     </div></fieldset> : null}
-    {!dining ? <fieldset data-preview-chip-colors><legend className={styles.legend}>텍스트칩 색상</legend>
+    {!dining && chipColorOptions ? <fieldset data-preview-chip-colors><legend className={styles.legend}>텍스트칩 색상</legend>
       <div className={styles.chipColors}>
-        <fieldset><legend>일반 텍스트칩{display ? <InfoTooltip layer="preview" label="일반 텍스트칩 색상 적용 범위">원래는 BEST·NEW마다 색이 달라요. 색을 고르면 모든 일반 텍스트칩이 같은 색이 돼요.</InfoTooltip> : null}</legend><div className={styles.colorGrid}>
+        <fieldset><legend>일반 텍스트칩<InfoTooltip layer="preview" label="일반 텍스트칩 색상 적용 범위">BEST·NEW 같은 모든 텍스트칩에 적용돼요. 메뉴판을 만든 뒤에는 메뉴판 구성에서 칩마다 다른 색을 고를 수 있어요.</InfoTooltip></legend><div className={styles.colorGrid}>
           <PreviewColorPicker savedFallback={savedFallback} label="배경색" accessibleLabel="일반 텍스트칩 배경색" value={value.chipColors?.generalBackground} defaultColor={defaults.chipColors.generalBackground} onChange={color => setChipColor("generalBackground", color)} disabled={disabled}/>
           <PreviewColorPicker savedFallback={savedFallback} label="글자색" accessibleLabel="일반 텍스트칩 글자색" value={value.chipColors?.generalText} defaultColor={chipColors.generalText ?? defaults.chipColors.generalText} onChange={color => setChipColor("generalText", color)} disabled={disabled}/>
         </div></fieldset>
