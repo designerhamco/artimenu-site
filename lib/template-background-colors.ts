@@ -52,6 +52,11 @@ export function getResolvedBackgroundColor(templateKey: string | null | undefine
   return getCustomBackgroundColor(pageSettings) ?? getTemplateDefaultBackgroundColor(templateKey);
 }
 
+/** "#RRGGBB" as "r, g, b", for CSS that needs the same colour at several opacities. */
+export function getColorChannels(color: string): string {
+  return [1, 3, 5].map((start) => Number.parseInt(color.slice(start, start + 2), 16)).join(", ");
+}
+
 /** Optional secondary surfaces share the same saved Design JSON as page paper. */
 export function getMenuDesignBackgrounds(templateKey: string, pageSettings: unknown) {
   const design = getRecord(getRecord(pageSettings)?.design);

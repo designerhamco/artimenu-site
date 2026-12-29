@@ -161,7 +161,8 @@
 /* The gap belongs to the name, so a chip that wraps to the next line starts at the line edge. */
 .aube-table-item-name { margin-right: .6em; }
 .aube-table-sold-out { --cafe-a-script-ko-font: var(--menu-role-supporting-font-ko, var(--menu-font-ko)); --cafe-a-script-en-font: var(--menu-role-supporting-font-en, var(--menu-font-en)); display: inline-flex; margin-top: 14px; padding: 6px 10px; background: var(--aube-ink); color: var(--aube-surface); font-family: var(--menu-role-supporting-font-ko, var(--menu-font-ko)); font-size: clamp(11px, .9vw, 13px); font-weight: var(--menu-role-supporting-font-weight, 700); letter-spacing: .08em; }
-.aube-table-bottom-fade { position: fixed; z-index: 15; inset: auto 0 0; height: clamp(116px, 17vh, 174px); pointer-events: none; background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, .82) 52%, #fff 86%); }
+/* The fade follows the page paper: the scope passes a saved or previewed page background as r, g, b; white otherwise. */
+.aube-table-bottom-fade { position: fixed; z-index: 15; inset: auto 0 0; height: clamp(116px, 17vh, 174px); pointer-events: none; background: linear-gradient(to bottom, rgba(var(--menu-design-page-rgb, 255, 255, 255), 0), rgba(var(--menu-design-page-rgb, 255, 255, 255), .82) 52%, rgb(var(--menu-design-page-rgb, 255, 255, 255)) 86%); }
 .aube-table-pagination { position: fixed; z-index: 20; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; justify-content: center; padding: 0; }
 .aube-table-pagination-dots { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .aube-table-pagination-dot { appearance: none; width: 5.5px; height: 5.5px; border: 0; border-radius: 999px; padding: 0; background: #c9c9c9; transition: background-color .2s ease, transform .2s ease; }
