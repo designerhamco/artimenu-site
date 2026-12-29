@@ -8,8 +8,8 @@ import shared from "../basic/basic.module.css";
 import { useOnScreen, useScene } from "../basic/useScene";
 import styles from "./dining.module.css";
 
-/** What only 다이닝 has: one wide card each, copy on the left and the menu itself on the right. */
-function Strength({ title, lines, art, children }: { title: string; lines: readonly [string, string]; art?: Ref<HTMLDivElement>; children: ReactNode }) {
+/** What only this menu has: one wide card each, copy on the left and the menu itself on the right. 디스플레이 uses it too. */
+export function Strength({ title, lines, art, children }: { title: string; lines: readonly [string, string]; art?: Ref<HTMLDivElement>; children: ReactNode }) {
   return (
     <li className={styles.strength}>
       <div className={styles.copy}><h3>{title}</h3><p>{lines[0]}<br />{lines[1]}</p></div>
@@ -18,7 +18,7 @@ function Strength({ title, lines, art, children }: { title: string; lines: reado
   );
 }
 /** Goes round `count` pictures, starting at `first`, which is also the still one. */
-function useTurns(count: number, ms: number, first = 0) {
+export function useTurns(count: number, ms: number, first = 0) {
   const [now, setNow] = useState(first);
   const ref = useOnScreen<HTMLDivElement>(() => {
     const timer = window.setInterval(() => setNow(current => (current + 1) % count), ms);

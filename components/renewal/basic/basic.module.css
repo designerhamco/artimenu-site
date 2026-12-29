@@ -145,6 +145,9 @@
 .looks[data-tablets] img { border-radius:11px; }
 .looks[data-tablets] [data-place="1"] { transform:translateX(74px) scale(.86); }
 .looks[data-tablets] [data-place="5"] { transform:translateX(-74px) scale(.86); }
+.looks[data-tvs] { right:290px; top:62px; }
+.looks[data-tvs] i { left:-240px; width:480px; height:270px; border-width:7px 7px 9px; border-radius:6px; }
+.looks[data-tvs] img { border-radius:0; }
 
 /* 5. The other two menus. */
 .others .card { height:360px; transition:background .3s; }
@@ -210,6 +213,10 @@
   .looks[data-tablets] img { border-radius:9px; }
   .looks[data-tablets] [data-place="1"] { transform:translateX(30px) scale(.88); }
   .looks[data-tablets] [data-place="5"] { transform:translateX(-30px) scale(.88); }
+  .free:has([data-tvs]) { height:470px; }
+  .looks[data-tvs] { right:auto; top:252px; }
+  .looks[data-tvs] i { left:-151px; width:302px; height:170px; border-width:5px 5px 6px; border-radius:5px; }
+  .looks[data-tvs] img { border-radius:0; }
   .others { grid-template-columns:minmax(0,1fr); gap:16px; margin-top:36px !important; }
   .others .card { height:290px; }
   .others img { left:calc(50% - 215px); top:98px; width:380px; }

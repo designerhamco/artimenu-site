@@ -2,7 +2,7 @@
 
 주소는 `/dining`. 헤더·푸터의 서비스 › 다이닝이 여기로 온다. 옛 주소 `/services/dining`도 여기로 보낸다. 시안은 캔버스 보드 Dining · DiningM.
 
-코드: `app/dining/page.tsx`, `components/renewal/dining/*`, 문구·그림·장면 시간은 `lib/dining-page.ts`, 그림은 `public/assets/dining-v1/`. 기능 카드·검정 띠·마지막 카드는 [베이직 페이지](basic-page.md)와 같은 부품(`components/renewal/basic/FeatureCards.tsx`, `BasicLooks.tsx`, `basic.module.css`)을 쓴다. 그 부품을 고치면 두 페이지가 같이 바뀐다.
+코드: `app/dining/page.tsx`, `components/renewal/dining/*`, 문구·그림·장면 시간은 `lib/dining-page.ts`, 그림은 `public/assets/dining-v1/`. 기능 카드·검정 띠·마지막 카드는 [베이직 페이지](basic-page.md)와 같은 부품(`components/renewal/basic/FeatureCards.tsx`, `BasicLooks.tsx`, `basic.module.css`)을 쓴다. 그 부품을 고치면 [디스플레이 페이지](display-page.md)까지 세 페이지가 같이 바뀐다. 긴 카드 틀(`Strength`)도 디스플레이가 같이 쓴다.
 
 | 순서 | 내용 | 움직임 |
 | --- | --- | --- |
