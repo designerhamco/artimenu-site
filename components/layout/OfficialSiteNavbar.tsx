@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 
 import Navbar from "@/app/components/layout/Navbar";
-import { getSiteHeaderSurface } from "@/lib/site-header-policy";
+import { getSiteHeaderSurface, hasHeroBehindHeader } from "@/lib/site-header-policy";
 import ScrollToTopButton from "@/app/components/ui/ScrollToTop";
 import AiSupportChatLauncher from "@/app/support/chat/AiSupportChatLauncher";
 
@@ -21,7 +21,7 @@ export default function OfficialSiteNavbar({ showSupportLauncher = true }: { sho
       <Navbar />
       {shouldShowSupportLauncher ? <AiSupportChatLauncher /> : null}
       {isHome ? <ScrollToTopButton adaptToBackdrop /> : null}
-      <div className="site-header-spacer" data-header-surface={getSiteHeaderSurface(pathname)} data-home-hero={isHome || undefined} aria-hidden="true" />
+      <div className="site-header-spacer" data-header-surface={getSiteHeaderSurface(pathname)} data-home-hero={hasHeroBehindHeader(pathname) || undefined} aria-hidden="true" />
     </>
   );
 }

@@ -3,10 +3,10 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { ArrowUpRight, ChevronDown } from "@/app/components/ui/site-arrow";
 import styles from "./Footer.module.css";
 import ServiceHomeLink from "@/components/layout/ServiceHomeLink";
-import { HOME_OPERATIONS_HREF, SERVICE_HOME_HREFS } from "@/lib/service-home-navigation";
+import { OPERATIONS_HREF, SERVICE_HOME_HREFS } from "@/lib/service-home-navigation";
 
 const groups = [
-  { title: "서비스", links: [["베이직", SERVICE_HOME_HREFS.basic], ["다이닝", SERVICE_HOME_HREFS.dining], ["디스플레이", SERVICE_HOME_HREFS.display], ["주문·주방 관리", HOME_OPERATIONS_HREF], ["디자인 템플릿", "/templates"], ["요금", "/pricing"]] },
+  { title: "서비스", links: [["베이직", SERVICE_HOME_HREFS.basic], ["다이닝", SERVICE_HOME_HREFS.dining], ["디스플레이", SERVICE_HOME_HREFS.display], ["주문·주방 관리", OPERATIONS_HREF], ["디자인 템플릿", "/templates"], ["요금", "/pricing"]] },
   { title: "이용 안내", links: [["자주 묻는 질문", "/faq"], ["공지사항", "/faq/notices"], ["이용가이드", "/guides"], ["마이 메뉴", "/mypage"]] },
 ] as const;
 

@@ -1,10 +1,10 @@
-import { HOME_OPERATIONS_HREF, HOME_OPERATIONS_ID, SERVICE_HOME_HREFS } from "./service-home-navigation";
+import { OPERATIONS_HREF, SERVICE_HOME_HREFS } from "./service-home-navigation";
 import { SITE_SUPPORT_LINKS } from "./site-support-navigation";
 import type { SiteChipTone } from "./site-chip";
 
 export type SiteNavLink = { label: string; href: string };
 /** An item with links opens a short list instead of navigating. */
-export type SiteNavItem = { label: string; path: string; links?: readonly SiteNavLink[]; sectionId?: string; activePaths?: readonly string[]; disabled?: boolean; chip?: { label: string; tone: SiteChipTone } };
+export type SiteNavItem = { label: string; path: string; links?: readonly SiteNavLink[]; activePaths?: readonly string[]; disabled?: boolean; chip?: { label: string; tone: SiteChipTone } };
 
 export const SITE_SERVICE_LINKS: readonly SiteNavLink[] = [
   { label: "베이직", href: SERVICE_HOME_HREFS.basic },
@@ -14,14 +14,13 @@ export const SITE_SERVICE_LINKS: readonly SiteNavLink[] = [
 
 export const SITE_NAV_ITEMS: readonly SiteNavItem[] = [
   { label: "서비스", path: "/#home-services", activePaths: Object.values(SERVICE_HOME_HREFS), links: SITE_SERVICE_LINKS },
-  { label: "주문·주방 관리", path: HOME_OPERATIONS_HREF, sectionId: HOME_OPERATIONS_ID },
+  { label: "주문·주방 관리", path: OPERATIONS_HREF },
   { label: "디자인 템플릿", path: "/templates", activePaths: ["/templates"], chip: { label: "만들기", tone: "create" } },
   { label: "요금", path: "/pricing" },
   { label: "고객센터", path: "/faq", activePaths: ["/faq", "/guides", "/support/chat"], links: SITE_SUPPORT_LINKS },
 ];
 
-export function isSiteNavItemActive(item: SiteNavItem, pathname: string, activeSection: string | null = null) {
-  if (item.sectionId) return pathname === "/" && item.sectionId === activeSection;
+export function isSiteNavItemActive(item: SiteNavItem, pathname: string) {
   return (item.activePaths ?? [item.path]).some(path => pathname === path || pathname.startsWith(`${path}/`));
 }
 
