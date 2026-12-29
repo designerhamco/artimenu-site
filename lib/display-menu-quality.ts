@@ -2,9 +2,9 @@ import { getDisplayCategoryWeight, splitDisplayColumns } from "@/lib/display-men
 
 /**
  * 디스플레이 메뉴 페이지의 '메뉴가 많아요' 안내 (2026-12-29). 한 열에 실제로 들어가는 수로 판단한다.
- * "many" = 한 열 13–16개 또는 카테고리 3개, "tooMany" = 한 열 17개 이상.
+ * "many" = 한 열 11–16개 또는 카테고리 3개, "tooMany" = 한 열 17개 이상.
  */
-export const DISPLAY_COLUMN_LIMITS = { readableItems: 12, manyItems: 13, tooManyItems: 17, manyCategories: 3 } as const;
+export const DISPLAY_COLUMN_LIMITS = { readableItems: 10, manyItems: 11, tooManyItems: 17, manyCategories: 3 } as const;
 
 export type DisplayMenuPageQuality = { level: "ok" | "many" | "tooMany"; itemCount: number; categoryCount: number };
 

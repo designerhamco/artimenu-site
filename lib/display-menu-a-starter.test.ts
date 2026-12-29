@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
+import { DISPLAY_COLUMN_LIMITS } from "./display-menu-quality";
 import { getActiveDisplayMenuTimeSalesByItemId } from "./display-menu-time-sales";
 import { getMenuLocalizationStructure } from "./menu-localization-structure";
 import { buildDisplayMenuAPreviewData } from "./template-demo-data/display-menu-a";
@@ -11,7 +12,12 @@ test("Summer Blue starter keeps a concise menu and distinct discount copy", () =
 
   assert.equal(data.pages.length, 4);
   assert.equal(data.categories.length, 6);
-  assert.equal(data.items.length, 32);
+  assert.equal(data.items.length, 30);
+  // 10 menus a column: the most that still reads well from a few metres (the editor notice uses the same number).
+  for (const [page, keys] of [[1, ["1-0", "1-1"]], [2, ["0-0", "0-1"]], [2, ["0-2", "0-3"]]] as const) {
+    const count = data.items.filter((item) => keys.some((key) => item.category_id?.endsWith(`category-${key}`))).length;
+    assert.equal(count, DISPLAY_COLUMN_LIMITS.readableItems, `page ${page + 1} ${keys.join()}`);
+  }
   assert.equal(data.items.filter((item) => item.badge_label).length, 6);
   assert.equal(data.timeSales.length, 2);
 
