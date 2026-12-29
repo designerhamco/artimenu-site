@@ -16,8 +16,8 @@ export default function SitePage({ title, description, descriptionPurpose, child
   typography?: "standard" | "management";
   /** Work screens on the gray canvas (page-canvas hook in styles/site-design.css); never a free colour. */
   canvas?: "muted";
-  /** "home": content on the home page's 62.5rem line (docs/home-page.md). */
-  column?: "home";
+  /** "gallery": the whole page body on the wider template-photo width (docs/home-page.md). */
+  column?: "gallery";
   /**
    * Full-width work screen (store operations renewal, 2026-12-06): the children draw their own side menu and title
    * (components/renewal), so the page container, intro and account layout are left out. Header and footer stay.

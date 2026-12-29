@@ -84,7 +84,7 @@ body {
 /* The 62.5rem line of the home page, shared by the public reading pages (pricing, support) with their header and footer. */
 :root { --site-column-max: 100%; --site-gallery-width: 100%; }
 @media (min-width: 768px) { :root { --site-column-max: calc(62.5rem * var(--home-zoom) + var(--site-gutter) * 2); } }
-/* Template photos spread 6.25rem further on each side than that line, never past the page gutters. */
+/* Template pages (list and detail) use one wider line, 6.25rem more on each side, never past the page gutters. */
 @media (min-width: 768px) { :root { --site-gallery-width: min(75rem * var(--home-zoom), 100vw - var(--site-gutter) * 2); } }
 @media (max-width: 359px) { :root { --home-zoom: .82; } }
 @media (min-width: 360px) and (max-width: 389px) { :root { --home-zoom: .92; } }
@@ -108,7 +108,6 @@ body {
   max-width: var(--site-content-max);
 }
 
-.site-container[data-site-column="home"] { max-width: var(--site-column-max); }
 @media (min-width: 768px) { .site-container[data-site-column="gallery"] { max-width: calc(var(--site-gallery-width) + var(--site-gutter) * 2); } }
 
 .site-page-spacing {
