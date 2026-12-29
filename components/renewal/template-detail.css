@@ -96,6 +96,7 @@
 .am.am-detail-bar { display: none; }
 .am-detail-bar-space { display: none; }
 
+@media (max-width: 1439px) { .am .am-detail-layout { grid-template-columns: minmax(0, 1fr) 360px; gap: 36px; } }
 @media (max-width: 1199px) {
   .am .am-detail-layout { grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; }
   .am .am-detail-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }

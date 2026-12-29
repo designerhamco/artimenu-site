@@ -22,7 +22,7 @@
 
 그 아래 섹션은 1440px(휴대폰 390px)에서 그린 그대로 `--home-zoom`(`app/globals.css`)으로 통째로 커지거나 작아진다. 높이는 `100svh / --home-zoom`으로 나눠 쓰고, 스크롤 위치는 요소 크기의 비율로 읽어 배율과 무관하다. 본문 폭은 62.5rem이며 첫 화면 문구와 메인의 헤더·푸터(`<Footer column="home" />`)도 같은 줄에 맞춘다(로그인한 사람의 헤더는 버튼이 많아 1728px부터).
 
-요금(`/pricing`)과 고객센터(`/faq`, `/faq/notices`, `/guides`)도 2026-12-29부터 같은 줄을 쓴다. 폭 값은 `--site-column-max`(`app/globals.css`), 헤더가 따르는 주소는 `usesHomeColumn`(`lib/site-header-policy.ts`), 푸터는 `<Footer column="home" />`이다. 이용가이드는 영상과 설명이 각각 380px을 못 가지면 설명을 영상 아래로 내린다. 마이페이지·편집기·매장 운영은 넓은 폭을 그대로 쓴다.
+요금(`/pricing`)과 고객센터(`/faq`, `/faq/notices`, `/guides`)도 2026-12-29부터 같은 줄을 쓴다. 폭 값은 `--site-column-max`(`app/globals.css`), 헤더가 따르는 주소는 `usesHomeColumn`(`lib/site-header-policy.ts`), 푸터는 `<Footer column="home" />`이다. 이용가이드는 영상과 설명이 각각 380px을 못 가지면 설명을 영상 아래로 내린다. 템플릿 목록(`/templates`)은 제목·필터·상담 띠를 같은 줄에 두고 사진만 양옆으로 6.25rem씩 더 펼치며(`--site-gallery-width`), 템플릿 상세는 본문 전체가 그 넓은 폭이다. 마이페이지·편집기·매장 운영은 넓은 폭을 그대로 쓴다.
 
 ## 메뉴
 
