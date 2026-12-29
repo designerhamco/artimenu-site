@@ -94,7 +94,7 @@ export default async function TemplateDetailPage({ params }: Props) {
         </AmDetailPage>
       </div>
     </main>
-    <Footer column="home" />
+    <Footer />
     <AmDetailBarSpace />
     <AmDetailBar price={info.selectable ? price : undefined}>
       <Link href={info.previewHref} target="_blank" rel="noopener noreferrer" aria-label={previewLabel} className={amButtonClass({ size: "icon" })}><Eye aria-hidden="true" /></Link>

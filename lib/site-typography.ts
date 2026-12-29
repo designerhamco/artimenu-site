@@ -352,5 +352,5 @@ export const SITE_MANAGEMENT_INTRO = {
 
 /** Reserved homepage-only hero, with the shared title weight and leading. */
 export const SITE_HOME_HERO_TITLE_POLICY = {
-  mobile: 32, tablet: 44, desktop: 56, weight: 700, lineHeight: 1.28,
+  mobile: 28, tablet: 36, desktop: 44, weight: 700, lineHeight: 1.28,
 } as const;

@@ -14,8 +14,3 @@ export function isHomeServiceHeaderOverlay(pathname: string, top: number | null,
   const reachesViewportTop = top !== null && Number.isFinite(top) && top < 1;
   return pathname === "/" && reachesViewportTop && bottom !== null && Number.isFinite(bottom) && bottom > Math.max(0, headerHeight);
 }
-
-/** Pages whose content, header and footer share the home page's 62.5rem column. */
-export function usesHomeColumn(pathname: string): boolean {
-  return pathname === "/" || ["/pricing", "/faq", "/guides", "/templates"].some(path => pathname === path || pathname.startsWith(`${path}/`));
-}

@@ -480,7 +480,7 @@ test("reading UI cannot use off-scale large utilities or private numeric type si
 
 
 test("animated home uses one title style while the larger hero role remains available", () => {
-  assert.deepEqual([SITE_HOME_HERO_TITLE_POLICY.mobile, SITE_HOME_HERO_TITLE_POLICY.tablet, SITE_HOME_HERO_TITLE_POLICY.desktop], [32,44,56]);
+  assert.deepEqual([SITE_HOME_HERO_TITLE_POLICY.mobile, SITE_HOME_HERO_TITLE_POLICY.tablet, SITE_HOME_HERO_TITLE_POLICY.desktop], [28,36,44]);
   const source = readFileSync(join(projectRoot, "components/marketing/MarketingPages.tsx"), "utf8");
   const home = source.slice(source.indexOf("export function MarketingHome"));
   assert.doesNotMatch(home, /titleRole="hero"/);

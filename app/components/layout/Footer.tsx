@@ -45,13 +45,12 @@ function BusinessDetails() {
   );
 }
 
-/** `column="home"` lines the content up with the 62.5rem column of the home, pricing and support pages. */
-const Footer = ({ column }: { column?: "home" }) => {
+const Footer = () => {
   const showAdminLink = process.env.NODE_ENV !== "production";
 
   return (
     <footer id="site-footer" className={styles.footer} aria-label="사이트 정보">
-      <div className="site-container" data-footer-column={column}>
+      <div className="site-container">
         <div className={styles.surface}>
           <div className={styles.content}>
             <div className={styles.top}>

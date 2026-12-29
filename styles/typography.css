@@ -235,7 +235,7 @@
 }
 
 /* The homepage uses the page-title scale for chapters and service sections. */
-:root { --site-home-hero-title-size: 2rem; }
+:root { --site-home-hero-title-size: 1.75rem; }
 .site-marketing-page[data-marketing-page="home"] {
   --type-display-size: var(--site-home-hero-title-size);
   --type-section-title-size: var(--site-home-section-title-size);
@@ -251,8 +251,8 @@
   .site-marketing-page[data-marketing-page="home"] [data-home-eyebrow] { font-size: var(--site-type-16); }
 }
 @media (min-width: 768px) {
-  :root { --site-home-hero-title-size: 2.75rem; }
+  :root { --site-home-hero-title-size: 2.25rem; }
 }
 @media (min-width: 1024px) {
-  :root { --site-home-hero-title-size: 3.5rem; }
+  :root { --site-home-hero-title-size: 2.75rem; }
 }

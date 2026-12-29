@@ -29,7 +29,7 @@ export default async function FAQPage({
           bottomHelp={<AmSupportHelp variant="cards" aiEnabled={enabled} />}
         />
       </main>
-      <Footer column="home" />
+      <Footer />
     </>
   );
 }
