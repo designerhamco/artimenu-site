@@ -28,7 +28,7 @@ test("display preview choices preserve pages, media and source while hiding only
   assert.ok(restored.items.some(item => item.is_sold_out));
 });
 
-test("display font previews use saved font settings without changing palette, layout or source", () => {
+test("display previews use saved font and background settings without unsupported choices, layout or source changes", () => {
   const source = buildStarterPreviewData("display_menu_a"), before = structuredClone(source);
   const result = applyPreviewDesign(source, { fontFamily: { ko: "noto-serif-kr", en: "tenor-sans" }, pageBackground: "#123456", representativeAlignment: "right", imageRadii: { item: 16 } }, false);
   const typography = mergeTypographySettings("display_menu_a", getCustomTypographySettings(result.menuSite.settings, result.menuSite.page_settings));
@@ -37,7 +37,7 @@ test("display font previews use saved font settings without changing palette, la
   assert.deepEqual(source, before);
   assert.deepEqual(result.pages, before.pages);
   const design = (result.menuSite.page_settings as { design: Record<string, unknown> }).design;
-  assert.equal(design.backgroundColor, undefined);
+  assert.equal(design.backgroundColor, "#123456");
   assert.equal(design.representativeAlignment, undefined);
   assert.deepEqual(design.appearance, (before.menuSite.page_settings as { design: Record<string, unknown> }).design.appearance);
 });

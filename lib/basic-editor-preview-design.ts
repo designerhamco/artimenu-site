@@ -5,6 +5,7 @@ import { readPreviewChipColors } from "./menu-preview-chip-colors";
 import { resolvedMenuTextColors } from "./menu-text-colors";
 import { getSafeEnglishFontValueForTemplate } from "./font-options";
 import { supportsMenuDecorations } from "./menu-decorations";
+import { applyDisplayDesignDraft } from "./display-menu-design";
 import { isAubeTableTemplate } from "./aube-table";
 
 /** Use the same settings for the editable preview and its final save. */
@@ -12,13 +13,8 @@ export function applyBasicEditorPreviewDesign(pageSettings: unknown, settings: u
   const draft = readPreviewDesign(raw);
   let page = menuSurfaceRecord(pageSettings);
   if (templateKey === "display_menu_a") {
-    // Display design editor (2026-12-03): the same saved keys as the old Display 디자인 form
-    // (design.koreanFont / englishFont / fontSizeScale). Display owns its palette, so colours are not editable.
-    const design = menuSurfaceRecord(page.design);
-    if (draft.fontFamily?.ko) design.koreanFont = draft.fontFamily.ko;
-    if (draft.fontFamily?.en) design.englishFont = getSafeEnglishFontValueForTemplate(templateKey, draft.fontFamily.en);
-    if (draft.fontSizeScale) design.fontSizeScale = draft.fontSizeScale;
-    return Object.keys(design).length ? { ...page, design } : page;
+    // Fonts, page background, text/chip colours, chip shape and two decorations; the catalog preview uses the same rule.
+    return applyDisplayDesignDraft(page, draft);
   }
   const dining = isAubeTableTemplate(templateKey);
   if (dining && (draft.pageBackground || draft.coverBackground || draft.sidebarBackground || draft.sidebarActive || draft.sidebarText || draft.coverDescriptionColor)) {
