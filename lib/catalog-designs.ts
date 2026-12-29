@@ -125,7 +125,7 @@ const catalogGalleries: Readonly<Partial<Record<string, readonly CatalogImage[]>
   ],
   // One moving thumbnail each (2026-12-29): the tablet turns through the menu pages, the left monitor plays the video.
   dining_aube_table_a: [
-    { src: '/template-previews/dining_aube_table_a-tablet-hands-20261229.jpg', label: '손에 든 태블릿 메뉴판', motion: '/template-previews/dining_aube_table_a-tablet-hands-motion-20261229.webp' },
+    { src: '/template-previews/dining_aube_table_a-tablet-hands-20261229b.jpg', label: '손에 든 태블릿 메뉴판', motion: '/template-previews/dining_aube_table_a-tablet-hands-motion-20261229b.webp' },
   ],
   dining_aube_table_b: [
     { src: '/template-previews/dining_aube_table_b-tablet-hands-20261229.jpg', label: '손에 든 태블릿 메뉴판', motion: '/template-previews/dining_aube_table_b-tablet-hands-motion-20261229.webp' },
