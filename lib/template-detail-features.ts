@@ -149,11 +149,73 @@ export const DISPLAY_DETAIL_FEATURES = [
 export type DisplayDetailFeatureId = typeof DISPLAY_DETAIL_FEATURES[number]["id"];
 export type TemplateDetailFeatureItem = { id: string; label: string; slides: readonly DetailFeatureSlide[]; note: string | null };
 
-/** The feature chips of a template: Display has its own eight; Basic and Dining share the common eight. */
+// Dining (2026-12-29): its own chips. Screens are real captures of the catalog previews (tablet landscape, 1280×720):
+// AUBE TABLE for the pages, MAISON MARAIS for the left navigation, and each design's own cover. Product photos, widgets
+// and ads keep sample food photos because the Dining starters carry no food photos.
+const diningShot = (name: string) => `/template-details/dining/${name}.jpg`;
+const DINING_COVER_SHOTS: Record<string, string> = {
+  dining_aube_table_a: "cover-aube-a", dining_aube_table_b: "cover-aube-b",
+  "dining-full-page": "cover-full", "dining-full-page-album": "cover-full", "dining-sidebar": "cover-sidebar", "dining-sidebar-album": "cover-sidebar",
+};
+const SERVICE_NOTE = "이용할 수 있는 매장에서 테이블을 설정한 뒤 쓸 수 있어요.";
+
+function getDiningDetailFeatures(template: PublicTemplateDetail): TemplateDetailFeatureItem[] {
+  const { album, supported } = getDetailFeaturePresentation(template);
+  const design = getCatalogDesign(template.key);
+  const sidebar = template.key.includes("sidebar") || (design?.templateKey ?? template.key) === "dining_aube_table_b";
+  const cover = diningShot(DINING_COVER_SHOTS[template.key] ?? (sidebar ? "cover-sidebar" : "cover-full"));
+  const items: (TemplateDetailFeatureItem & { on: boolean })[] = [
+    { id: "cover", label: "커버 페이지", on: supported.cover, note: null, slides: [
+      { title: "첫 화면은 커버 페이지로", description: "매장 이름과 소개, 안내사항을 담은 커버가 손님을 먼저 맞아요.", image: cover },
+      sidebar
+        ? { title: "왼쪽 메뉴에서 페이지 고르기", description: "커버 옆 메뉴에서 보고 싶은 페이지를 바로 열 수 있어요.", image: diningShot("sidebar") }
+        : { title: "커버를 넘기면 메뉴 페이지", description: "아래 버튼을 누르거나 옆으로 넘겨 페이지를 차례로 볼 수 있어요.", image: diningShot("course") },
+    ] },
+    { id: "pages", label: "페이지 · 코스", on: true, note: null, slides: [
+      { title: "코스는 한 묶음으로", description: "코스 이름과 가격, 구성 메뉴를 한 페이지에 순서대로 보여줘요.", image: diningShot("course") },
+      { title: "페이지마다 1열·2열 배치", description: "단품 메뉴는 두 열로 나눠 한눈에 보이게 구성할 수 있어요.", image: diningShot("alacarte") },
+      sidebar
+        ? { title: "왼쪽 내비게이션으로 이동", description: "왼쪽 메뉴에서 원하는 페이지를 바로 열 수 있어요.", image: diningShot("sidebar") }
+        : { title: "메뉴 성격에 따라 페이지 나누기", description: "코스·단품·음료처럼 페이지를 나눠 차례로 넘겨 보게 하세요.", image: diningShot("drink") },
+    ] },
+    { id: "images", label: "상품 이미지", on: supported.images, note: null, slides: [
+      { title: "사진으로 메뉴를 소개", description: "상품 이미지를 켜면 메뉴와 함께 사진이 나타나요.", image: photos.dining },
+      { title: "사진을 누르면 더 크게", description: "사진을 누르면 큰 이미지로 메뉴를 자세히 볼 수 있어요.", image: photos.platter },
+      ...(album ? [{ title: "앨범 사진 비율 선택", description: "1:1, 4:5, 5:4 중 메뉴 사진에 어울리는 비율을 고를 수 있어요.", image: photos.cocktail }] : []),
+    ] },
+    { id: "prices", label: "가격 옵션", on: supported.prices, note: null, slides: [
+      { title: "잔과 보틀처럼 옵션별 가격", description: "같은 메뉴의 여러 구성을 옵션 이름과 가격으로 나눠 보여주세요.", image: diningShot("drink") },
+      { title: "기본 가격은 깔끔하게", description: "옵션이 없는 메뉴는 하나의 가격으로 간결하게 안내해요.", image: diningShot("alacarte") },
+    ] },
+    { id: "widgets", label: "위젯", on: supported.widgets, note: null, slides: [
+      { title: "이미지만으로 생생하게", description: "이미지 위젯으로 이벤트나 추천 메뉴 사진을 보여주세요.", image: photos.platter },
+      { title: "텍스트로 또렷하게", description: "텍스트 위젯에 영업 안내나 매장 소식을 간단히 적어보세요.", image: photos.dining },
+      { title: "이미지와 설명을 함께", description: "사진에 제목과 본문을 더해 소식을 자세히 전할 수 있어요.", image: photos.cocktail },
+    ] },
+    { id: "ads", label: "광고", on: supported.ads, note: null, slides: [
+      { title: "첫 화면에서 소식 전하기", description: "메뉴판 위에 팝업을 띄워 손님에게 중요한 소식을 먼저 알려요.", image: photos.cocktail },
+      { title: "여러 장을 순서대로", description: "준비한 광고 이미지가 한 장씩 차례로 넘어가요.", image: photos.platter },
+    ] },
+    { id: "call", label: "호출", on: supported.call, note: SERVICE_NOTE, slides: [
+      { title: "호출 버튼 열기", description: "화면 한쪽의 호출 버튼을 누르면 요청할 항목이 나와요.", image: diningShot("call-button") },
+      { title: "필요한 항목 선택", description: "주문 요청, 계산 요청처럼 매장에서 준비한 항목을 골라요.", image: diningShot("call-dialog") },
+      { title: "직원에게 요청 보내기", description: "요청을 보내면 접수됐는지 바로 확인할 수 있어요.", image: diningShot("call-sent") },
+    ] },
+    { id: "order", label: "주문", on: supported.order, note: SERVICE_NOTE, slides: [
+      { title: "원하는 메뉴 담기", description: "메뉴와 코스 옆의 장바구니 버튼으로 바로 담을 수 있어요.", image: diningShot("order-menu") },
+      { title: "페어링·굽기 같은 옵션 고르기", description: "매장이 정해 둔 주문 옵션을 고르고 추가 금액도 함께 확인해요.", image: diningShot("order-options") },
+      { title: "장바구니에서 확인하고 주문", description: "담은 메뉴와 금액을 확인하고 주문을 보내요. 결제는 매장에서 해요.", image: diningShot("order-cart") },
+    ] },
+  ];
+  return items.filter(item => item.on).map(({ id, label, slides, note }) => ({ id, label, slides, note }));
+}
+
+/** The feature chips of a template: Display and Dining have their own; Basic uses the common eight. */
 export function getTemplateDetailFeatures(template: PublicTemplateDetail): TemplateDetailFeatureItem[] {
   const { album, info } = getDetailFeaturePresentation(template);
   if (info.display) return DISPLAY_DETAIL_FEATURES.map(feature => ({ id: feature.id, label: feature.label, slides: feature.steps,
     note: feature.id === "pickup" ? "매장 운영의 픽업 요청에서 번호를 등록해 사용해요." : null }));
+  if (info.multiPage) return getDiningDetailFeatures(template);
   return DETAIL_FEATURES.map(feature => ({ id: feature.id, label: feature.label, slides: getDetailFeatureSlides(feature, { album, multiPage: info.multiPage }), note: getDetailFeatureNote(template, feature.id) }));
 }
 
@@ -174,15 +236,14 @@ export function getDetailHighlights(template: PublicTemplateDetail): DetailHighl
   if (supported.ads || supported.widgets) items.push({ id: "promo", label: supported.ads && supported.widgets ? "광고 · 위젯" : supported.ads ? "광고" : "위젯",
     value: supported.ads && supported.widgets ? "팝업과 사진으로 매장 소식" : supported.ads ? "팝업으로 매장 소식" : "사진과 글로 매장 소식" });
   if (supported.call || supported.order) items.push({ id: "service", label: supported.call && supported.order ? "호출 · 주문" : supported.call ? "호출" : "주문", value: "테이블에서 바로 요청" });
-  if (supported.cover) items.push({ id: "cover", label: "대표 영역", value: "인기 메뉴를 사진으로 먼저" });
+  if (supported.cover) items.push(info.multiPage ? { id: "cover", label: "커버 페이지", value: "매장 소개를 첫 화면에" } : { id: "cover", label: "대표 영역", value: "인기 메뉴를 사진으로 먼저" });
   return items.slice(0, 4);
 }
 
-/** Note shown under a feature the selected template does not offer (same wording as before the renewal). */
+/** Note shown under a Basic feature: how to start call/order, or that the selected design does not offer the feature. */
 export function getDetailFeatureNote(template: PublicTemplateDetail, feature: DetailFeatureId): string | null {
   const { info, album, supported } = getDetailFeaturePresentation(template);
-  if (supported[feature]) return feature === "call" || feature === "order" ? "이용 가능한 매장에서 테이블 설정 후 사용할 수 있습니다." : null;
-  if (info.display) return feature === "call" || feature === "order" ? "디스플레이에서는 호출·주문을 제공하지 않습니다. 베이직·다이닝의 공통 기능 안내입니다." : "베이직·다이닝의 공통 기능 안내입니다. 디스플레이의 구성은 실제 미리보기에서 확인해보세요.";
+  if (supported[feature]) return feature === "call" || feature === "order" ? SERVICE_NOTE : null;
   if (feature === "prices" && album && !info.multiPage) return "베이직 앨범형에서는 가격 옵션 열을 제공하지 않습니다. 베이직 리스트형의 기능 안내입니다.";
   return "선택한 디자인에서는 이 기능을 제공하지 않습니다. 베이직 메뉴판의 공통 기능 안내입니다.";
 }
