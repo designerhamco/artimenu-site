@@ -10,13 +10,13 @@ import type { PreviewRenderedDesign } from "@/lib/menu-preview-rendered-design";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import PreviewDesignOptions from "./PreviewDesignOptions";
 import PreviewDecorationOptions from "./PreviewDecorationOptions";
-import { isDiningDecorationTemplate } from "@/lib/menu-decorations";
+import { isDiningDecorationTemplate, isDisplayDecorationTemplate } from "@/lib/menu-decorations";
 import type { MenuPreviewDevice } from "@/lib/menu-preview-devices";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/components/ui/tabs";
 import styles from "./MenuPreviewOptionsPanel.module.css";
 import designStyles from "./PreviewDesignOptions.module.css";
 
-export default function MenuPreviewOptionsPanel({ open, onToggle, tab, onTabChange, groups, values, onFeatureChange, onFeatureReset, canResetFeatures, pending, templateKey, defaults, renderedDesign, design, onDesignChange, album, device, patternBandsAvailable, alignmentDisabled = false, featureContent, designContent, designOnly = false }: {
+export default function MenuPreviewOptionsPanel({ open, onToggle, tab, onTabChange, groups, values, onFeatureChange, onFeatureReset, canResetFeatures, pending, templateKey, defaults, renderedDesign, design, onDesignChange, album, device, patternBandsAvailable, alignmentDisabled = false, featureContent, designOnly = false }: {
   open: boolean;
   onToggle: () => void;
   tab: string;
@@ -37,7 +37,6 @@ export default function MenuPreviewOptionsPanel({ open, onToggle, tab, onTabChan
   patternBandsAvailable?: boolean;
   alignmentDisabled?: boolean;
   featureContent?: ReactNode;
-  designContent?: ReactNode;
   designOnly?: boolean;
 }) {
   const toggle = useRef<HTMLButtonElement>(null);
@@ -52,9 +51,9 @@ export default function MenuPreviewOptionsPanel({ open, onToggle, tab, onTabChan
       </label>
     </div>
   </fieldset> : null;
-  const designPanel = open && defaults ? designContent ?? (
+  const designPanel = open && defaults ? (
     <PreviewDesignOptions templateKey={templateKey} defaults={defaults} renderedDesign={renderedDesign} value={design}
-      album={album} dining={templateKey.startsWith("dining_")} disabled={pending} alignmentDisabled={alignmentDisabled}
+      album={album} dining={templateKey.startsWith("dining_")} display={isDisplayDecorationTemplate(templateKey)} disabled={pending} alignmentDisabled={alignmentDisabled}
       onChange={onDesignChange} savedFallback={designOnly} coverOpacity resetLabel={designOnly ? "편집 내용 되돌리기" : undefined}>
       {patternOption}
     </PreviewDesignOptions>
@@ -91,7 +90,7 @@ export default function MenuPreviewOptionsPanel({ open, onToggle, tab, onTabChan
         {designPanel}
         </TabsContent>
         {decorationsAvailable && defaults ? <TabsContent value="decorations" id="preview-decorations-panel" aria-labelledby="preview-decorations-tab">
-          <PreviewDecorationOptions value={design} defaults={defaults} renderedDesign={renderedDesign} album={album} device={device} disabled={pending} savedFallback={designOnly} dining={isDiningDecorationTemplate(templateKey)} onChange={onDesignChange} />
+          <PreviewDecorationOptions value={design} defaults={defaults} renderedDesign={renderedDesign} album={album} device={device} disabled={pending} savedFallback={designOnly} dining={isDiningDecorationTemplate(templateKey)} display={isDisplayDecorationTemplate(templateKey)} onChange={onDesignChange} />
         </TabsContent> : null}
       </Tabs>}
     </div>

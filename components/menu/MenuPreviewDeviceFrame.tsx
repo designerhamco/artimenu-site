@@ -10,13 +10,11 @@ import { ChevronDown, ChevronUp } from "@/app/components/ui/site-arrow";
 import PreviewActualView from "./PreviewActualView";
 import { usePreviewRenderedDesign } from "./usePreviewRenderedDesign";
 import DisplayPreviewGuide from "./DisplayPreviewGuide";
-import DisplayPreviewOptions from "./DisplayPreviewOptions";
 import { useDiningPreviewNavigation } from "./useDiningPreviewNavigation";
 import { isAubeTableTemplate } from "@/lib/aube-table";
 import { useDisplayPreviewNavigation } from "./useDisplayPreviewNavigation";
 import { ChevronLeft, ChevronRight } from "@/app/components/ui/site-arrow";
 import type { DisplayPreviewPage } from "@/lib/display-preview";
-import { normalizeFontSizeScaleKey } from "@/lib/template-typography-presets";
 
 import { fitMenuPreviewFrame } from "@/lib/menu-preview-fit";
 import PreviewDeviceIcon, { PreviewOrientationIcon } from "@/components/menu/PreviewDeviceIcon";
@@ -362,7 +360,6 @@ export default function MenuPreviewDeviceFrame(
   const changeDisplayQuery = (patch: TemplatePreviewQuery) => startTransition(() => {
     router.replace(buildPreviewUrl({ device: "pc" }, { ...templateQuery, ...patch }), { scroll: false });
   });
-  const fontSizeScale = normalizeFontSizeScaleKey(Array.isArray(templateQuery.fontSizeScale) ? templateQuery.fontSizeScale[0] : templateQuery.fontSizeScale);
 
   return (
     <main className={`${styles.workspace} h-screen overflow-hidden bg-[var(--ui-surface-muted)] text-black`} data-preview-device={device} data-has-options={hasDisplayOptions ? "true" : "false"} data-options-open={areDisplayOptionsOpen ? "true" : "false"} data-toolbar-open={showToolbar ? "true" : "false"} data-phone-bar={phoneBar ? "" : undefined}
@@ -532,8 +529,7 @@ export default function MenuPreviewDeviceFrame(
         </header>
         {hasDisplayOptions && templateKey ? <MenuPreviewOptionsPanel device={device} designOnly={Boolean(designEditor)} open={areDisplayOptionsOpen} onToggle={() => setDisplayOptionsOpenOverride(!areDisplayOptionsOpen)} tab={optionsTab} onTabChange={changeOptionsTab}
           patternBandsAvailable={patternBandsAvailable} groups={displayGroups} values={displayOptions} onFeatureChange={changeDisplayOption} onFeatureReset={resetDisplayOptions} canResetFeatures={canResetFeatures} pending={isPending} templateKey={templateKey} defaults={props.previewDesignDefaults} renderedDesign={renderedDesign} design={designOptions} onDesignChange={changeDesign} alignmentDisabled={device !== "mobile" && hasFixedHeaderAlignment(templateKey, { menu_design_id: defaultDesign?.id })} album={defaultDesign?.itemLayout === "album"}
-          featureContent={isDisplayPreview && props.displayPages?.[displayNavigation.page - 1]?.split ? <label className="site-field-stack type-label"><span>이미지 위치</span><select className="site-field" aria-label="디스플레이 이미지 위치" value={templateQuery.displayImagePosition === "right" ? "right" : "left"} disabled={isPending} onChange={event => changeDisplayQuery({ displayImagePosition: event.target.value })}><option value="left">왼쪽</option><option value="right">오른쪽</option></select></label> : undefined}
-          designContent={showsDisplayControls && props.previewDesignDefaults ? <DisplayPreviewOptions editor={isDisplayEditor} value={designOptions} defaults={props.previewDesignDefaults} scale={fontSizeScale} pending={isPending} onChange={changeDesign} onScaleChange={scale => changeDisplayQuery({ fontSizeScale: scale })} onReset={() => isDisplayEditor ? changeDesign({}) : changeDisplayQuery({ designPreview: undefined, fontSizeScale: undefined })} /> : undefined} /> : null}
+          featureContent={isDisplayPreview && props.displayPages?.[displayNavigation.page - 1]?.split ? <label className="site-field-stack type-label"><span>이미지 위치</span><select className="site-field" aria-label="디스플레이 이미지 위치" value={templateQuery.displayImagePosition === "right" ? "right" : "left"} disabled={isPending} onChange={event => changeDisplayQuery({ displayImagePosition: event.target.value })}><option value="left">왼쪽</option><option value="right">오른쪽</option></select></label> : undefined} /> : null}
       </div>
 
       <section className={styles.stage} data-preview-stage=""

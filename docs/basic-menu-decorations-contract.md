@@ -100,3 +100,6 @@ ONUE(`restaurant_onue_a`)와 기본 좌상단(`basic-upper-left`)은 패턴 띠�
 - 메뉴는 글자만 있는 인쇄 카드처럼 이미지 없이 시작한다(`image_url: null`).
 - 템플릿 고유 기본값(Noto Serif KR / Cormorant Garamond 등)은 그대로라 이미 만든 메종 마레 메뉴판은 바뀌지 않는다.
 
+## 디스플레이 장식 (2026-12-29)
+
+썸머블루는 카테고리명 아래 선과 메뉴명–가격 연결선만 지원한다. 같은 장식 탭과 `design.decorations`를 쓰지만 선은 공통 CSS가 아니라 `DisplayMenuA`가 화면 크기에 비례해 직접 그린다. 자세한 규칙은 [디스플레이 계약](display-template-contract.md)을 따른다.

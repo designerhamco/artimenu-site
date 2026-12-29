@@ -2437,7 +2437,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
       {pendingDesignReset && <input type="hidden" name="basic_design_reset" value="1" />}
       {pendingDesign && <input type="hidden" name="basic_design_draft" value={pendingDesign} />}
       <BasicDesignWorkspace appearance="renewal" thumbnail={getCatalogDesign(savedMenuDesignId)?.image} savedAtLabel={designSavedAtLabel} menuId={site.id} pendingDesign={pendingDesign} pendingReset={pendingDesignReset} disabled={isReadOnly} canPreview={canPreview}
-        copy="글꼴은 실제 화면을 보면서 바꾸고, 그 화면에서 바로 저장해요." chips={["한글·영문 글꼴"]} />
+        copy="색, 글꼴, 장식선은 실제 화면을 보면서 바꾸고, 그 화면에서 바로 저장해요." chips={["배경·글자 색", "한글·영문 글꼴", "텍스트칩", "장식선"]} />
       <MenuDesignSwitcher
         key={savedMenuDesignId} menuId={site.id} current={savedMenuDesignId}
         service="display" access={menuDesignPlan?.access ?? "standard"} basic disabled={isReadOnly || !menuDesignPlan}

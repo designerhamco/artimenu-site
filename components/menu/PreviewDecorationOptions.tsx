@@ -9,9 +9,9 @@ import styles from "./PreviewDesignOptions.module.css";
 import optionStyles from "./MenuPreviewOptionsPanel.module.css";
 import { RefreshCw } from "@/app/components/ui/site-arrow";
 
-export default function PreviewDecorationOptions({ value, defaults, renderedDesign, album, device, disabled, savedFallback, dining = false, onChange }: {
+export default function PreviewDecorationOptions({ value, defaults, renderedDesign, album, device, disabled, savedFallback, dining = false, display = false, onChange }: {
   value: PreviewDesign; defaults: PreviewDesignDefaults; renderedDesign?: PreviewRenderedDesign;
-  album: boolean; device?: MenuPreviewDevice; disabled: boolean; savedFallback: boolean; dining?: boolean;
+  album: boolean; device?: MenuPreviewDevice; disabled: boolean; savedFallback: boolean; dining?: boolean; display?: boolean;
   onChange: (value: PreviewDesign) => void;
 }) {
   const current = value.decorations ?? { ...defaults.decorations, ...(value.hidePatternBands ? { patternBands: false } : {}) };
@@ -19,8 +19,8 @@ export default function PreviewDecorationOptions({ value, defaults, renderedDesi
     onChange({ ...value, decorations: { ...current, [key]: { ...current[key], ...patch } } });
   };
   const visible = (key: MenuDecorationLine) => current[key]?.visible ?? defaults.decorationVisibilityDefaults?.[key] ?? false;
-  const lines = MENU_DECORATION_LINES.filter(key => supportsMenuDecorationLine(key, album, undefined, dining));
-  const editable = lines.filter(key => visible(key) && supportsMenuDecorationLine(key, album, device, dining));
+  const lines = MENU_DECORATION_LINES.filter(key => supportsMenuDecorationLine(key, album, undefined, dining, display));
+  const editable = lines.filter(key => visible(key) && supportsMenuDecorationLine(key, album, device, dining, display));
   const name = (key: MenuDecorationLine) => dining && key === "columnDivider" ? "열 사이 세로선" : MENU_DECORATION_NAMES[key];
   const patternVisible = current.patternBands ?? defaults.decorationVisibilityDefaults?.patternBands ?? false;
   const colorDefault = (key: MenuDecorationLine) => {
@@ -34,6 +34,8 @@ export default function PreviewDecorationOptions({ value, defaults, renderedDesi
     columnDivider: "PC·태블릿의 2열 페이지에서 두 열 사이에 표시됩니다. 코스의 두 메뉴 열 사이에도 표시됩니다.",
     categoryDivider: "카테고리와 카테고리 사이에만 표시됩니다. 2열 페이지에서는 한 줄 아래에 긴 선으로 표시되며, 위젯 앞뒤와 마지막에는 표시하지 않습니다.",
     priceLeader: "메뉴명과 가격이 나란히 놓인 리스트형에 표시됩니다.",
+  } : display ? {
+    priceLeader: "메뉴명과 가격 사이에 자리가 남는 줄에만 표시돼요.",
   } : {
     columnDivider: "리스트형 PC·태블릿에서 실제로 이웃한 메뉴 열이 두 개 이상일 때 표시됩니다. 대표 영역과 메뉴 영역 사이에는 표시하지 않습니다.",
     categoryDivider: "같은 열 안에서 연속된 카테고리 사이에 표시됩니다. 위젯이나 새 열의 시작에는 표시하지 않습니다.",
@@ -45,14 +47,14 @@ export default function PreviewDecorationOptions({ value, defaults, renderedDesi
     <fieldset data-preview-decoration-choices>
       <legend className={styles.legend}>장식 선택</legend>
       <div className={optionStyles.choices}>
-        {dining ? null : <div className={optionStyles.choice} data-preview-pattern-bands>
+        {dining || display ? null : <div className={optionStyles.choice} data-preview-pattern-bands>
           <label className={optionStyles.choice}><input type="checkbox" aria-label="상·하단 패턴 띠 표시" checked={patternVisible}
             disabled={disabled || !defaults.patternBandsSupported || (!defaults.patternBandsAssetAvailable && !patternVisible)}
             onChange={event => onChange({ ...value, hidePatternBands: undefined, decorations: { ...current, patternBands: event.target.checked } })} />상·하단 패턴 띠</label>
           <InfoTooltip layer="preview" label="패턴 띠 적용 범위">{!defaults.patternBandsSupported ? "기본 좌상단 디자인은 패턴 띠를 지원하지 않습니다." : "패턴 이미지와 띠 두께는 메뉴판 관리의 디자인 설정에서 바꿀 수 있어요. 패턴 이미지를 등록한 뒤 표시할 수 있습니다."}</InfoTooltip>
         </div>}
         {lines.map(key => <div key={key} className={optionStyles.choice}>
-          <label className={optionStyles.choice}><input type="checkbox" aria-label={`${name(key)} 표시`} checked={visible(key)} disabled={disabled || !supportsMenuDecorationLine(key, album, device, dining)} onChange={event => update(key, { visible: event.target.checked })} />{name(key)}</label>
+          <label className={optionStyles.choice}><input type="checkbox" aria-label={`${name(key)} 표시`} checked={visible(key)} disabled={disabled || !supportsMenuDecorationLine(key, album, device, dining, display)} onChange={event => update(key, { visible: event.target.checked })} />{name(key)}</label>
           {tips[key] ? <InfoTooltip layer="preview" label={`${name(key)} 적용 범위`}>{tips[key]}</InfoTooltip> : null}
         </div>)}
       </div>

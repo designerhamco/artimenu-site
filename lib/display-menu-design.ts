@@ -1,0 +1,74 @@
+import { normalizeMenuAppearance, readMenuAppearance } from "./menu-appearance";
+import { getSafeEnglishFontValueForTemplate } from "./font-options";
+import { normalizeMenuDecorations, type MenuDecorations, type MenuDecorationLine, type MenuLineDecoration } from "./menu-decorations";
+import { readPreviewChipColors } from "./menu-preview-chip-colors";
+import type { PreviewDesign } from "./menu-preview-design";
+import { normalizeMenuTextColors, type MenuTextColorGroup, type MenuTextColors } from "./menu-text-colors";
+import { normalizeBackgroundColor } from "./template-background-colors";
+
+export const DISPLAY_MENU_TEMPLATE_KEY = "display_menu_a";
+export const isDisplayMenuTemplate = (templateKey: string | null | undefined) => templateKey === DISPLAY_MENU_TEMPLATE_KEY;
+
+/** 썸머블루의 원래 색. 고른 색이 없으면 언제나 이 값으로 보인다. */
+export const DISPLAY_NATIVE_COLORS = { page: "#FFFFFF", category: "#007C89", product: "#17211F", supporting: "#5F6F6B" } as const;
+export const DISPLAY_TEXT_COLOR_GROUPS = ["category", "product", "price", "supporting"] as const satisfies readonly MenuTextColorGroup[];
+/** 1080p 기준 두께. 화면이 커지면 같은 비율로 굵어진다. */
+export const DISPLAY_NATIVE_STROKES = {
+  categoryUnderline: { width: 2, style: "solid" },
+  priceLeader: { width: 2, style: "dotted" },
+} as const satisfies Partial<Record<MenuDecorationLine, Required<Pick<MenuLineDecoration, "width" | "style">>>>;
+
+const record = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+
+export type DisplayMenuDesign = { pageBackground?: string; textColors: MenuTextColors; decorations: MenuDecorations };
+
+/** 예전 디스플레이 디자인 폼이 남긴 (화면에 쓰이지 않던) 색은 읽지 않는다. 새 편집기로 저장한 값에만 버전이 있다. */
+export function readDisplayMenuDesign(pageSettings: unknown): DisplayMenuDesign {
+  const design = record(record(pageSettings).design);
+  if (design.displayDesignVersion !== 1) return { textColors: {}, decorations: {} };
+  const colors = normalizeMenuTextColors(design.textColors);
+  const decorations = normalizeMenuDecorations(design.decorations);
+  return {
+    pageBackground: normalizeBackgroundColor(design.backgroundColor) ?? undefined,
+    textColors: Object.fromEntries(DISPLAY_TEXT_COLOR_GROUPS.flatMap(group => colors[group] ? [[group, colors[group]]] : [])),
+    decorations: {
+      ...(decorations.categoryUnderline ? { categoryUnderline: decorations.categoryUnderline } : {}),
+      ...(decorations.priceLeader ? { priceLeader: decorations.priceLeader } : {}),
+    },
+  };
+}
+
+/** 미리보기와 최종 저장이 함께 쓰는 한 가지 규칙. 디스플레이에 없는 항목(정렬·보조 배경 등)은 버린다. */
+export function applyDisplayDesignDraft(pageSettings: unknown, draft: PreviewDesign): Record<string, unknown> {
+  const page = { ...record(pageSettings) }, design = { ...record(page.design) };
+  if (draft.fontFamily?.ko) design.koreanFont = draft.fontFamily.ko;
+  if (draft.fontFamily?.en) design.englishFont = getSafeEnglishFontValueForTemplate(DISPLAY_MENU_TEMPLATE_KEY, draft.fontFamily.en);
+  if (draft.fontSizeScale) design.fontSizeScale = draft.fontSizeScale;
+  if (draft.pageBackground || draft.textColors || draft.decorations) {
+    const saved = readDisplayMenuDesign(page);
+    const textColors = { ...saved.textColors, ...draft.textColors };
+    const next = readDisplayMenuDesign({ design: { displayDesignVersion: 1, backgroundColor: draft.pageBackground ?? saved.pageBackground, textColors, decorations: draft.decorations ?? saved.decorations } });
+    for (const key of ["backgroundColor", "textColors", "textColorGroupsVersion", "decorations"]) delete design[key];
+    design.displayDesignVersion = 1;
+    if (next.pageBackground) design.backgroundColor = next.pageBackground;
+    if (Object.keys(next.textColors).length) Object.assign(design, { textColors: next.textColors, textColorGroupsVersion: 2 });
+    if (Object.keys(next.decorations).length) design.decorations = next.decorations;
+  }
+  if (draft.chipColors) {
+    const next = { ...readPreviewChipColors(design.chipColors), ...draft.chipColors };
+    delete next.generalBorder;
+    design.chipColors = next;
+  }
+  if (draft.chipShape) design.appearance = normalizeMenuAppearance({ ...readMenuAppearance(page), chipShape: draft.chipShape });
+  return Object.keys(design).length ? { ...page, design } : page;
+}
+
+/** n px at 1080p, thicker in proportion on larger TVs. */
+export const displayStrokeWidth = (width: number) => `max(${width}px, ${Number((width * 0.092593).toFixed(5))}vh)`;
+
+/** 고른 값에 썸머블루 기본값을 채운, 실제로 그릴 선. 끈 선은 undefined. */
+export function resolveDisplayStroke(decorations: MenuDecorations, key: keyof typeof DISPLAY_NATIVE_STROKES): { width: string; style: NonNullable<MenuLineDecoration["style"]>; color?: string } | undefined {
+  const line = decorations[key], native = DISPLAY_NATIVE_STROKES[key];
+  if (!(line?.visible ?? key === "categoryUnderline")) return;
+  return { width: displayStrokeWidth(line?.width ?? native.width), style: line?.style ?? native.style, color: line?.color };
+}

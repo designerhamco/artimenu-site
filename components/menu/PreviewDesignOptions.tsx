@@ -8,6 +8,7 @@ import { type PreviewDesign, type PreviewDesignDefaults } from "@/lib/menu-previ
 import { resolvePreviewChipColors, type PreviewChipColors } from "@/lib/menu-preview-chip-colors";
 import { REPRESENTATIVE_ALIGNMENTS } from "@/lib/menu-design-surfaces";
 import { getMenuTextColorGroups, getMenuTextColorLabel, resolvedMenuTextColors, type MenuTextColorGroup } from "@/lib/menu-text-colors";
+import { DISPLAY_TEXT_COLOR_GROUPS } from "@/lib/display-menu-design";
 import { FontSelect } from "@/app/components/ui/font-select";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import ImageRadiusSelect from "./ImageRadiusSelect";
@@ -16,7 +17,7 @@ import styles from "./PreviewDesignOptions.module.css";
 import optionStyles from "./MenuPreviewOptionsPanel.module.css";
 import { RefreshCw } from "@/app/components/ui/site-arrow";
 
-export default function PreviewDesignOptions({ value, defaults, renderedDesign, templateKey, album, dining, disabled, alignmentDisabled = false, onChange, children, resetLabel = "디자인 초기화", savedFallback = false, coverOpacity = false }: {
+export default function PreviewDesignOptions({ value, defaults, renderedDesign, templateKey, album, dining, disabled, alignmentDisabled = false, onChange, children, resetLabel = "디자인 초기화", savedFallback = false, coverOpacity = false, display = false }: {
   value: PreviewDesign;
   defaults: PreviewDesignDefaults;
   renderedDesign?: PreviewRenderedDesign;
@@ -31,6 +32,8 @@ export default function PreviewDesignOptions({ value, defaults, renderedDesign, 
   savedFallback?: boolean;
   /** Saved Dining design editor only: 커버 배경색 진하기 lives here instead of the 커버 페이지 tab. */
   coverOpacity?: boolean;
+  /** Display (썸머블루, 2026-12-29): the same panel without the parts a TV menu does not have. */
+  display?: boolean;
 }) {
   const set = (patch: Partial<PreviewDesign>) => onChange({ ...value, ...patch });
   const textColor = (group: MenuTextColorGroup, color?: string) => set({
@@ -56,7 +59,7 @@ export default function PreviewDesignOptions({ value, defaults, renderedDesign, 
       <PreviewColorPicker savedFallback={savedFallback} label={dining ? "본문 페이지 배경색" : "페이지 배경색"} value={value.pageBackground} defaultColor={defaults.colors.page} onChange={pageBackground => set({ pageBackground })} disabled={disabled} />
       {dining ? <>
         <PreviewColorPicker savedFallback={savedFallback} label="커버 배경색" value={value.coverBackground} defaultColor={defaults.colors.cover} onChange={coverBackground => set({ coverBackground })} disabled={disabled} />
-      </> : <PreviewColorPicker savedFallback={savedFallback} label="보조 배경색" value={value.auxiliaryBackground} defaultColor={defaults.colors.auxiliary} onChange={auxiliaryBackground => set({ auxiliaryBackground })} disabled={disabled} />}
+      </> : display ? null : <PreviewColorPicker savedFallback={savedFallback} label="보조 배경색" value={value.auxiliaryBackground} defaultColor={defaults.colors.auxiliary} onChange={auxiliaryBackground => set({ auxiliaryBackground })} disabled={disabled} />}
     </div>
       {dining && coverOpacity ? <CoverOpacityRange key={value.coverBackgroundOpacity ?? defaults.colors.coverOpacity} value={value.coverBackgroundOpacity ?? defaults.colors.coverOpacity} disabled={disabled}
         onCommit={coverBackgroundOpacity => set({ coverBackgroundOpacity })} /> : null}
@@ -70,8 +73,8 @@ export default function PreviewDesignOptions({ value, defaults, renderedDesign, 
       <div className={styles.option}><span>한글 서체</span><FontSelect label="공통 한글 서체" script="ko" options={KOREAN_FONT_OPTIONS} defaultOption={getKoreanFontOption(defaults.fontFamily.ko)!} value={value.fontFamily?.ko ?? ""} disabled={disabled} className={styles.select} size="sm" defaultLabel="기본값" onChange={ko => set({fontFamily:{...value.fontFamily,ko:ko || undefined}})} /></div>
       <div className={styles.option}><span>영문 서체</span><FontSelect label="공통 영문 서체" script="en" options={getAvailableEnglishFontsForTemplate(templateKey)} defaultOption={getEnglishFontOption(defaults.fontFamily.en)!} value={value.fontFamily?.en ?? ""} disabled={disabled} className={styles.select} size="sm" defaultLabel="기본값" onChange={en => set({fontFamily:{...value.fontFamily,en:en || undefined}})} /></div>
     </div></fieldset>
-    <fieldset><legend className={styles.legend}>글자색</legend><div className={styles.colorGrid} data-preview-font-groups>{getMenuTextColorGroups(dining).map(group => {
-      const label = getMenuTextColorLabel(group, dining);
+    <fieldset><legend className={styles.legend}>글자색</legend><div className={styles.colorGrid} data-preview-font-groups>{(display ? DISPLAY_TEXT_COLOR_GROUPS : getMenuTextColorGroups(dining)).map(group => {
+      const label = display && group === "supporting" ? "보조 언어명" : getMenuTextColorLabel(group, dining);
       return <PreviewColorPicker savedFallback={savedFallback} key={group} label={label} accessibleLabel={`${label} 글자색`} value={value.textColors?.[group]} defaultColor={colorDefault(group)} onChange={color => textColor(group, color)} disabled={disabled} loading={!renderedDesign} />;
     })}</div></fieldset>
     {album ? <fieldset className={styles.albumRatio}><legend className={styles.legend}>앨범형 상품 이미지</legend><label className={styles.option}>상품 이미지 비율<select aria-label="앨범형 상품 이미지 비율" value={value.albumImageRatio ?? defaults.appearance.albumImageRatio} onChange={event => set({ albumImageRatio: event.target.value as PreviewDesign["albumImageRatio"] })} disabled={disabled} className={styles.select}>{ALBUM_IMAGE_RATIOS.map(ratio => <option key={ratio} value={ratio}>{ratio}</option>)}</select></label></fieldset> : null}
@@ -82,7 +85,7 @@ export default function PreviewDesignOptions({ value, defaults, renderedDesign, 
     </div></fieldset> : null}
     {!dining ? <fieldset data-preview-chip-colors><legend className={styles.legend}>텍스트칩 색상</legend>
       <div className={styles.chipColors}>
-        <fieldset><legend>일반 텍스트칩</legend><div className={styles.colorGrid}>
+        <fieldset><legend>일반 텍스트칩{display ? <InfoTooltip layer="preview" label="일반 텍스트칩 색상 적용 범위">원래는 BEST·NEW마다 색이 달라요. 색을 고르면 모든 일반 텍스트칩이 같은 색이 돼요.</InfoTooltip> : null}</legend><div className={styles.colorGrid}>
           <PreviewColorPicker savedFallback={savedFallback} label="배경색" accessibleLabel="일반 텍스트칩 배경색" value={value.chipColors?.generalBackground} defaultColor={defaults.chipColors.generalBackground} onChange={color => setChipColor("generalBackground", color)} disabled={disabled}/>
           <PreviewColorPicker savedFallback={savedFallback} label="글자색" accessibleLabel="일반 텍스트칩 글자색" value={value.chipColors?.generalText} defaultColor={chipColors.generalText ?? defaults.chipColors.generalText} onChange={color => setChipColor("generalText", color)} disabled={disabled}/>
         </div></fieldset>
@@ -92,19 +95,22 @@ export default function PreviewDesignOptions({ value, defaults, renderedDesign, 
         </div></fieldset>
       </div>
     </fieldset> : null}
-    {!dining ? <fieldset data-preview-representative-alignment><legend className={styles.legend}>가게명·가게 설명 정렬{alignmentDisabled ? <InfoTooltip layer="preview" label="정렬 변경 제한">상단행 고정형의 PC·태블릿에서는 템플릿에 정해진 정렬을 유지합니다.</InfoTooltip> : null}</legend>
+    {!dining && !display ? <fieldset data-preview-representative-alignment><legend className={styles.legend}>가게명·가게 설명 정렬{alignmentDisabled ? <InfoTooltip layer="preview" label="정렬 변경 제한">상단행 고정형의 PC·태블릿에서는 템플릿에 정해진 정렬을 유지합니다.</InfoTooltip> : null}</legend>
       <label className={styles.option}><select aria-label="가게명·가게 설명 정렬" value={renderedDesign?.alignment.value ?? "current"} disabled={disabled || alignmentDisabled || !renderedDesign} className={styles.select} onChange={event => { if (REPRESENTATIVE_ALIGNMENTS.includes(event.target.value as PreviewDesign["representativeAlignment"] & string)) set({ representativeAlignment: event.target.value as PreviewDesign["representativeAlignment"] }); }}>
         {REPRESENTATIVE_ALIGNMENTS.map(align => <option key={align} value={align}>{{ left: "왼쪽 정렬", center: "가운데 정렬", right: "오른쪽 정렬" }[align]}</option>)}
         {(!renderedDesign || renderedDesign.alignment.value === "current") ? <option value="current">{renderedDesign?.alignment.label ?? "설정 확인 중"}</option> : null}
       </select></label>
     </fieldset> : null}
-    <fieldset data-preview-image-radii><legend className={styles.legend}>이미지·텍스트칩 라운드</legend>
+    {display ? <fieldset data-preview-image-radii><legend className={styles.legend}>텍스트칩 라운드</legend>
+      <label className={styles.option}><ImageRadiusSelect label="텍스트칩" selection={renderedDesign?.radius ?? { value: "current", label: "설정 확인 중" }} showTemplateOption={false} disabled={disabled || !renderedDesign} className={styles.select}
+        onChange={next => set({ chipShape: next === undefined ? undefined : withUnifiedAppearanceRadius(appearance, next, false).chipShape })} /></label>
+    </fieldset> : <fieldset data-preview-image-radii><legend className={styles.legend}>이미지·텍스트칩 라운드</legend>
       <label className={styles.option}><span>광고·{!dining ? "대표·" : ""}위젯·상품 이미지·텍스트칩</span><ImageRadiusSelect label="이미지·텍스트칩" selection={renderedDesign?.radius ?? {value:"current",label:"설정 확인 중"}} showTemplateOption={false} disabled={disabled || !renderedDesign} className={styles.select}
         onChange={next => {
           const unified = withUnifiedAppearanceRadius(appearance, next, !dining);
           set({ imageRadii: next === undefined ? undefined : unified.imageRadii, chipShape: next === undefined ? undefined : unified.chipShape });
         }}/></label>
-    </fieldset>
+    </fieldset>}
     {children}
   </div>;
 }

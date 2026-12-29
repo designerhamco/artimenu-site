@@ -14,6 +14,7 @@ import { normalizeAubeTableCoverBackgroundOpacity } from "./aube-table";
 import { MOCHA_FOREST_PANEL_COLORS } from "./mocha-forest-panels";
 import { MENU_DECORATION_LINES, nativeMenuDecorationVisible, normalizeMenuDecorations, readMenuDecorations, supportsMenuDecorations, type MenuDecorationLine, type MenuDecorations } from "./menu-decorations";
 import { getMenuPatternBands, supportsMenuPatternBands } from "./menu-pattern-bands";
+import { applyDisplayDesignDraft, DISPLAY_NATIVE_COLORS, isDisplayMenuTemplate, readDisplayMenuDesign } from "./display-menu-design";
 import { getSidebarAutoInk } from "./menu-interaction-theme";
 
 export const PREVIEW_FONT_GROUPS = ["brand", "category", "other"] as const;
@@ -42,7 +43,7 @@ export type PreviewDesign = {
   chipShape?: MenuAppearance["chipShape"];
   chipColors?: PreviewChipColors;
   albumImageRatio?: MenuAppearance["albumImageRatio"];
-  /** Display design editor (2026-12-03): the S/M/L text size is part of the saved draft. */
+  /** Decode-only: older Display drafts carried the S/M/L text size, which is no longer offered. */
   fontSizeScale?: FontSizeScaleKey;
 };
 const record = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -89,17 +90,18 @@ export function serializePreviewDesign(value: PreviewDesign) { const clean = rea
 export function previewDesignDefaults(data: MenuPageData) {
   const key = data.menuSite.template_key;
   const dining = key?.startsWith("dining_aube_table_") === true;
+  const display = isDisplayMenuTemplate(key) ? readDisplayMenuDesign(data.menuSite.page_settings) : undefined;
   const typography = mergeTypographySettings(key, getCustomTypographySettings(data.menuSite.settings, data.menuSite.page_settings));
   const backgrounds = getMenuDesignBackgrounds(key, data.menuSite.page_settings);
   const savedDesignId = record(data.menuSite.settings).menu_design_id;
   const neutral = data.menuSite.id.startsWith("default-design-preview-") || Boolean(getDefaultDesignReview(typeof savedDesignId === "string" ? savedDesignId : undefined, key ?? ""));
-  const page = backgrounds.page ?? (key === "cafe_mocha_forest_a" ? MOCHA_FOREST_PANEL_COLORS.ivory : !neutral && key === "dining_aube_table_b" ? "#F7F2EA" : getResolvedBackgroundColor(key, data.menuSite.page_settings));
-  const badge = mergeBadgeStyles(key, getCustomBadgeStyles(data.menuSite.settings, data.menuSite.page_settings)).default;
+  const page = display ? display.pageBackground ?? DISPLAY_NATIVE_COLORS.page : backgrounds.page ?? (key === "cafe_mocha_forest_a" ? MOCHA_FOREST_PANEL_COLORS.ivory : !neutral && key === "dining_aube_table_b" ? "#F7F2EA" : getResolvedBackgroundColor(key, data.menuSite.page_settings));
+  const badge = mergeBadgeStyles(key, getCustomBadgeStyles(data.menuSite.settings, data.menuSite.page_settings))[display ? "best" : "default"];
   const savedChips = readPreviewChipColors(record(record(data.menuSite.page_settings).design).chipColors);
   const saleBackground = savedChips.saleBackground ?? data.timeSales?.[0]?.badgeBackgroundColor ?? DEFAULT_TIME_SALE_BADGE_BACKGROUND_COLOR;
   const nativeDecorationPage = { ...record(data.menuSite.page_settings), design: { ...record(record(data.menuSite.page_settings).design), decorations: undefined } };
   return {
-    textColors: resolvedMenuTextColors(data.menuSite.page_settings, key?.startsWith("dining_aube_table_") === true),
+    textColors: display ? display.textColors : resolvedMenuTextColors(data.menuSite.page_settings, dining),
     textColorDefaults: {
       brand: typography.typography_roles.brand.color ?? normalizeBackgroundColor(data.menuSite.brand_color) ?? "#191C1B",
       pageTitle: typography.typography_roles.category.color ?? (dining ? getDiningTextColorDefaults(key, neutral).pageTitle : normalizeBackgroundColor(data.menuSite.brand_color) ?? "#191C1B"),
@@ -112,9 +114,9 @@ export function previewDesignDefaults(data: MenuPageData) {
       representative: typography.typography_roles.supporting.color ?? "#191C1B",
       supporting: typography.typography_roles.supporting.color ?? "#191C1B",
       information: typography.typography_roles.supporting.color ?? "#191C1B",
+      ...(display ? { category: DISPLAY_NATIVE_COLORS.category, product: DISPLAY_NATIVE_COLORS.product, price: display.textColors.product ?? DISPLAY_NATIVE_COLORS.product, supporting: DISPLAY_NATIVE_COLORS.supporting } : {}),
     },
     fontFamily: { ko: typography.korean_font_key, en: typography.english_font_key },
-    ...(key === "display_menu_a" ? { fontSizeScale: typography.font_size_scale_key } : {}),
     chipColors: { generalBackground: savedChips.generalBackground ?? badge.background_color, generalText: savedChips.generalText ?? badge.text_color, saleBackground, saleText: savedChips.saleText ?? getTemplateTimeSaleBadgeTextColor(key, saleBackground) },
     fonts: Object.fromEntries(PREVIEW_FONT_GROUPS.map(group => {
       const role = typography.typography_roles[group === "other" ? "supporting" : group];
@@ -132,7 +134,7 @@ export function previewDesignDefaults(data: MenuPageData) {
     ...(resolveMenuPatternBands(key, data.menuSite.settings, data.menuSite.page_settings, data.pagePresentation) ? { patternBandsAvailable: true } : {}),
     appearance: resolveMenuAppearance(data.menuSite.page_settings, key, typeof savedDesignId === "string" ? savedDesignId : undefined),
     ...(supportsMenuDecorations(key, data.pagePresentation) ? {
-      decorations: readMenuDecorations(data.menuSite.page_settings),
+      decorations: display ? display.decorations : readMenuDecorations(data.menuSite.page_settings),
       decorationVisibilityDefaults: {
         ...Object.fromEntries(MENU_DECORATION_LINES.map(line => [line, nativeMenuDecorationVisible(line, key ?? "", neutral)])) as Record<MenuDecorationLine, boolean>,
         patternBands: Boolean(resolveMenuPatternBands(key, data.menuSite.settings, nativeDecorationPage, data.pagePresentation)),
@@ -149,13 +151,9 @@ export function applyPreviewDesign(source: MenuPageData, value: unknown, album: 
   const overrides = readPreviewDesign(value);
   if (!Object.keys(overrides).length) return source;
   if (source.menuSite.template_key === "display_menu_a") {
-    // Display owns its palette and geometry. Only existing font settings are previewable.
-    if (!overrides.fontFamily) return source;
-    const data = structuredClone(source), page = record(data.menuSite.page_settings), design = record(page.design);
-    design.commonFonts = true;
-    if (overrides.fontFamily.ko) design.koreanFont = overrides.fontFamily.ko;
-    if (overrides.fontFamily.en) design.englishFont = getSafeEnglishFontValueForTemplate("display_menu_a", overrides.fontFamily.en);
-    data.menuSite.page_settings = { ...page, design } as typeof data.menuSite.page_settings;
+    // The catalog preview and the saved design editor share one rule; Display drops the options it does not have.
+    const data = structuredClone(source);
+    data.menuSite.page_settings = applyDisplayDesignDraft(data.menuSite.page_settings, overrides) as typeof data.menuSite.page_settings;
     return data;
   }
   const data = structuredClone(source), page = record(data.menuSite.page_settings), design = record(page.design);

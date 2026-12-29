@@ -50,6 +50,7 @@ export function buildMenuDesignReset(templateKey: string, savedSettings: unknown
   delete designSettings.commonFonts;
   delete designSettings.textColors;
   delete designSettings.textColorGroupsVersion;
+  delete designSettings.displayDesignVersion;
   delete designSettings.typographyRoles;
   delete designSettings.typography_roles;
   delete designSettings.onePageLayoutShell;

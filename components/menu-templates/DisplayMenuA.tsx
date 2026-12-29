@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Clock3 } from "lucide-react";
 import MenuViewerPagination from "@/components/menu/MenuViewerPagination";
 import { getDisplayCategoryWeight, splitDisplayColumns } from "@/lib/display-menu-columns";
+import { DISPLAY_NATIVE_COLORS, readDisplayMenuDesign, resolveDisplayStroke } from "@/lib/display-menu-design";
+import type { MenuDecorations } from "@/lib/menu-decorations";
 import { getDisplayVideoSource } from "@/lib/display-video-variants";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
@@ -115,16 +117,11 @@ const DISPLAY_MAX_PRICE_OPTIONS = 3;
 // The px ceilings are the 1920×1080 values; past that screen size they grow with the screen
 // (vw for side padding, vh for price columns), so a larger TV keeps the same proportions.
 const DISPLAY_OPTION_GRID_GAP = "clamp(16px, calc(var(--display-row) * 0.4), max(34px, 3.148vh))";
-// 2px at 1080p, thicker in proportion on larger TVs.
-const DISPLAY_RULE_WIDTH = "max(2px, 0.18519vh)";
+const DisplayDecorationContext = createContext<MenuDecorations>({});
 const DISPLAY_SOLD_OUT_CHIP_STYLE: CSSProperties = { backgroundColor: "#EEF0EE", color: "#3F4945", boxShadow: "inset 0 0 0 1px #C7CCC8" };
 const DISPLAY_FIT_MAX_ITERATIONS = 10;
 const DISPLAY_FIT_MAX_PHASE = 4;
 const DISPLAY_FIT_MIN_SCALE = 0.08;
-const DISPLAY_SURFACE_COLOR = "#FFFFFF";
-const DISPLAY_TEXT_COLOR = "#17211F";
-const DISPLAY_MUTED_TEXT_COLOR = "#5F6F6B";
-const DISPLAY_COOL_ACCENT_COLOR = "#007C89";
 const DISPLAY_COOL_ACCENT_SOFT_COLOR = "#D7F4F3";
 const DISPLAY_KOREAN_TEXT_FONT_STYLE: CSSProperties = {
   fontFamily: "var(--menu-font-ko), var(--menu-font-en), system-ui, sans-serif",
@@ -206,7 +203,7 @@ function getRowBudgetConfig(rowCqh: number, fontSizeScale: number, fitPhase = 0)
   return {
     categoryTitleStyle: { fontSize: `calc(var(--display-row) * ${categoryTitleScale * fontScale})`, lineHeight: 1.05 },
     categoryHeadingStyle: { marginBottom: `calc(var(--display-row) * ${categoryHeadingGapScale * gapScale * categoryHeadingAirScale})` },
-    categoryRuleStyle: rowCqh > 1.2 ? { marginTop: `calc(var(--display-row) * ${categoryRuleGapScale})`, borderBottomWidth: DISPLAY_RULE_WIDTH } : { display: "none" },
+    categoryRuleStyle: rowCqh > 1.2 ? { marginTop: `calc(var(--display-row) * ${categoryRuleGapScale})` } : { display: "none" },
     categoryItemsStyle: { rowGap: `calc(var(--display-row) * ${itemGapScale * gapScale * rhythmAirScale})` },
     itemStyle: {
       paddingTop: 0,
@@ -290,6 +287,22 @@ function getDisplayTimeSaleBadgeStyle(timeSale: DisplayMenuTimeSaleMatch["promot
   };
 }
 
+/** The chosen 기간할인 텍스트칩 배경색 also paints the sale words and price (same rule as Basic). */
+const displaySaleInk = (native: string) => `var(--menu-preview-sale-chip-bg, ${native})`;
+
+/** Dots like Basic's: diameter = width, clear gap = 2 × width. */
+function displayLineStyle(stroke: NonNullable<ReturnType<typeof resolveDisplayStroke>>, ink: string): CSSProperties {
+  const color = stroke.color ?? ink;
+  if (stroke.style !== "dotted") return { borderBottomWidth: stroke.width, borderBottomStyle: stroke.style, borderBottomColor: color };
+  return {
+    borderBottomWidth: 0,
+    height: stroke.width,
+    backgroundImage: `radial-gradient(circle closest-side at calc(${stroke.width} / 2) 50%, ${color} 92%, transparent 100%)`,
+    backgroundSize: `calc(${stroke.width} * 3) 100%`,
+    backgroundRepeat: "repeat-x",
+  };
+}
+
 function DisplayTimeSalePrice({
   originalPrice,
   salePrice,
@@ -310,7 +323,7 @@ function DisplayTimeSalePrice({
       <span className="text-[0.62em] font-bold line-through decoration-1 text-[var(--display-muted-text-color)]">
         {originalPrice}
       </span>
-      <span className="font-black" style={{ color: accentColor }}>
+      <span className="font-black" style={{ color: displaySaleInk(accentColor) }}>
         {salePrice}
       </span>
     </span>
@@ -871,6 +884,12 @@ function MenuItemRow({
         : [];
     }),
   );
+  const leader = resolveDisplayStroke(useContext(DisplayDecorationContext), "priceLeader");
+  const hasPrice = optionHeaders.length > 0 ? Boolean(optionPriceByLabel?.size || priceRows[0]?.price) : priceRows.length > 0;
+  const showLeader = Boolean(leader) && hasPrice;
+  // With a leader the name column is only as wide as its words; the line takes what is left before the price.
+  // The middle track keeps the ordinary name–price gap, so long names wrap exactly where they did.
+  const leaderLabelStyle: CSSProperties = showLeader ? { gridColumn: "1 / 3", gridRow: 2 } : {};
   const showTimeSale = Boolean(baseTimeSaleTarget || optionTimeSaleTargetById.size > 0);
   const timeSaleAccentColor = showTimeSale && timeSale
     ? normalizeTimeSaleBadgeBackgroundColor(timeSale.promotion.badgeBackgroundColor)
@@ -891,10 +910,12 @@ function MenuItemRow({
       data-display-sold-out={isSoldOut ? "true" : undefined}
     >
       <div
-        className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start overflow-visible"
-        style={densityConfig.itemGridStyle}
+        className={`grid min-w-0 items-start overflow-visible ${showLeader ? "" : "grid-cols-[minmax(0,1fr)_auto]"}`}
+        style={showLeader
+          ? { gridTemplateColumns: `minmax(0, max-content) minmax(${densityConfig.itemGridStyle.columnGap}, 1fr) auto`, gridTemplateRows: "auto 1fr" }
+          : densityConfig.itemGridStyle}
       >
-        <div className="min-w-0">
+        <div className={showLeader ? "contents" : "min-w-0"}>
           <div className="cafe-a-menu-title-row flex min-w-0 flex-wrap items-center" style={densityConfig.titleRowStyle}>
             <span className="cafe-a-menu-title-badge inline-flex max-w-full shrink-0 items-center" style={{ columnGap: densityConfig.titleRowStyle.columnGap }}>
               <h4
@@ -905,7 +926,7 @@ function MenuItemRow({
               </h4>
               {densityConfig.showBadge && (isSoldOut || showTimeSale || badge) && (
                 <span
-                  className={`menu-badge cafe-a-menu-badge inline-flex shrink-0 rounded-none font-black uppercase leading-none tracking-normal ${isSoldOut ? "cafe-a-sold-out-chip" : ""}`}
+                  className={`menu-badge cafe-a-menu-badge inline-flex shrink-0 rounded-none font-black uppercase leading-none tracking-normal ${isSoldOut ? "cafe-a-sold-out-chip" : showTimeSale ? "cafe-a-time-sale-badge" : ""}`}
                   style={{
                     ...densityConfig.badgeStyle,
                     ...(isSoldOut
@@ -927,7 +948,7 @@ function MenuItemRow({
               )}
             </span>
             {densityConfig.showMeta && item.set_name && (
-              <span className="menu-font-en cafe-a-menu-meta min-w-0 max-w-[52%] break-words font-semibold uppercase tracking-normal text-[var(--display-muted-text-color)]" style={densityConfig.metaStyle}>
+              <span className={`menu-font-en cafe-a-menu-meta min-w-0 ${showLeader ? "" : "max-w-[52%]"} break-words font-semibold uppercase tracking-normal text-[var(--display-muted-text-color)]`} style={densityConfig.metaStyle}>
                 {item.set_name}
               </span>
             )}
@@ -935,7 +956,7 @@ function MenuItemRow({
           {timeSaleAuxiliaryLabel && timeSaleAccentColor ? (
             <span
               className="menu-font-en flex min-w-0 items-center gap-[0.28em] truncate font-black uppercase tabular-nums"
-              style={{ ...densityConfig.timeSaleLabelStyle, color: timeSaleAccentColor }}
+              style={{ ...densityConfig.timeSaleLabelStyle, ...leaderLabelStyle, color: displaySaleInk(timeSaleAccentColor) }}
               data-display-time-sale-label=""
               role={timeSaleSpokenLabel ? "timer" : undefined}
               aria-label={timeSaleSpokenLabel}
@@ -945,8 +966,14 @@ function MenuItemRow({
             </span>
           ) : null}
         </div>
+        {showLeader && leader ? (
+          <span aria-hidden="true" className="block" data-display-price-leader=""
+            style={{ gridColumn: 2, gridRow: 1, fontSize: densityConfig.menuTitleStyle.fontSize, margin: "0.64em calc(var(--display-row) * 0.2) 0" }}>
+            <span className="block" style={displayLineStyle(leader, "var(--display-muted-text-color)")} />
+          </span>
+        ) : null}
         {optionHeaders.length > 0 && optionGridStyle ? (
-          <div className="menu-price cafe-a-price-options-grid grid shrink-0 justify-items-center text-center text-[var(--display-text-color)]" style={optionGridStyle}>
+          <div className="menu-price cafe-a-price-options-grid grid shrink-0 justify-items-center text-center text-[var(--display-price-color)]" style={{ ...optionGridStyle, ...(showLeader ? { gridColumn: 3, gridRow: "1 / 3" } : {}) }}>
             {optionPriceByLabel && optionPriceByLabel.size > 0 ? (
               optionHeaders.map((header) => {
                 const originalPrice = optionPriceByLabel.get(header.label) ?? "";
@@ -965,7 +992,7 @@ function MenuItemRow({
                     accentColor={timeSaleAccentColor}
                   />
                 ) : (
-                  <span key={header.label} className="cafe-a-menu-price block w-full whitespace-nowrap text-center font-bold leading-none text-[var(--display-text-color)]" style={densityConfig.priceStyle}>
+                  <span key={header.label} className="cafe-a-menu-price block w-full whitespace-nowrap text-center font-bold leading-none text-[var(--display-price-color)]" style={densityConfig.priceStyle}>
                     {originalPrice || "-"}
                   </span>
                 );
@@ -981,18 +1008,18 @@ function MenuItemRow({
                   />
                 </span>
               ) : (
-                <span className="cafe-a-menu-price block w-full whitespace-nowrap text-center font-bold leading-none text-[var(--display-text-color)]" style={{ ...densityConfig.priceStyle, gridColumn: "1 / -1" }}>
+                <span className="cafe-a-menu-price block w-full whitespace-nowrap text-center font-bold leading-none text-[var(--display-price-color)]" style={{ ...densityConfig.priceStyle, gridColumn: "1 / -1" }}>
                   {priceRows[0].price}
                 </span>
               )
             ) : null}
           </div>
         ) : priceRows.length > 0 ? (
-          <div className="menu-price cafe-a-price-stack grid shrink-0 justify-items-end text-right text-[var(--display-text-color)]" style={densityConfig.priceStackStyle}>
+          <div className="menu-price cafe-a-price-stack grid shrink-0 justify-items-end text-right text-[var(--display-price-color)]" style={{ ...densityConfig.priceStackStyle, ...(showLeader ? { gridColumn: 3, gridRow: "1 / 3" } : {}) }}>
             {priceRows.map((row, index) => (
               <div key={`${row.label ?? "price"}-${row.price}-${index}`} className="cafe-a-price-row grid grid-cols-[auto_auto] items-baseline" style={densityConfig.priceRowStyle}>
                 {row.label ? (
-                  <span className="cafe-a-price-label whitespace-nowrap font-bold uppercase leading-none tracking-normal text-[var(--display-text-color)]" style={densityConfig.priceLabelStyle}>
+                  <span className="cafe-a-price-label whitespace-nowrap font-bold uppercase leading-none tracking-normal text-[var(--display-price-color)]" style={densityConfig.priceLabelStyle}>
                     {row.label}
                   </span>
                 ) : null}
@@ -1004,7 +1031,7 @@ function MenuItemRow({
                     accentColor={timeSaleAccentColor}
                   />
                 ) : (
-                  <span className="cafe-a-menu-price whitespace-nowrap font-bold leading-none text-[var(--display-text-color)]" style={densityConfig.priceStyle}>
+                  <span className="cafe-a-menu-price whitespace-nowrap font-bold leading-none text-[var(--display-price-color)]" style={densityConfig.priceStyle}>
                     {row.price}
                   </span>
                 )}
@@ -1039,6 +1066,7 @@ function CategoryBlock({
   const optionHeaders = providedOptionHeaders ?? getCategoryOptionHeaders(items, priceOptions);
   const optionGridStyle = optionHeaders.length > 0 ? getOptionGridStyle(optionHeaders) : null;
   const categoryName = normalizeDisplayText(category.name) || "";
+  const underline = resolveDisplayStroke(useContext(DisplayDecorationContext), "categoryUnderline");
 
   return (
     <section className="min-w-0" data-display-category-section="" data-display-category-block="">
@@ -1060,7 +1088,7 @@ function CategoryBlock({
             </div>
           ) : null}
         </div>
-        <div className="cafe-a-category-rule border-b border-[var(--display-accent-color)]" style={densityConfig.categoryRuleStyle} />
+        {underline ? <div className="cafe-a-category-rule" style={{ ...displayLineStyle(underline, "var(--display-accent-color)"), ...densityConfig.categoryRuleStyle }} /> : null}
       </div>
       <div
         className="cafe-a-category-items grid grid-cols-1"
@@ -1613,12 +1641,15 @@ export default function DisplayMenuA(props: PublicMenuTemplateProps) {
   const typographySettings = mergeTypographySettings(props.menuSite.template_key, customTypography);
   const koreanFontAssets = getKoreanFontLoadAssets(typographySettings.korean_font_key);
   const englishFontAssets = getEnglishFontLoadAssets(typographySettings.english_font_key);
+  const displayDesign = useMemo(() => readDisplayMenuDesign(props.menuSite.page_settings), [props.menuSite.page_settings]);
   const typographyStyle = {
     ...getTypographyCssVariables(typographySettings, props.menuSite.template_key),
-    "--display-surface-color": DISPLAY_SURFACE_COLOR,
-    "--display-text-color": DISPLAY_TEXT_COLOR,
-    "--display-muted-text-color": DISPLAY_MUTED_TEXT_COLOR,
-    "--display-accent-color": DISPLAY_COOL_ACCENT_COLOR,
+    "--display-surface-color": displayDesign.pageBackground ?? DISPLAY_NATIVE_COLORS.page,
+    "--display-text-color": displayDesign.textColors.product ?? DISPLAY_NATIVE_COLORS.product,
+    // An unset price follows 메뉴명, as in Basic.
+    "--display-price-color": displayDesign.textColors.price ?? displayDesign.textColors.product ?? DISPLAY_NATIVE_COLORS.product,
+    "--display-muted-text-color": displayDesign.textColors.supporting ?? DISPLAY_NATIVE_COLORS.supporting,
+    "--display-accent-color": displayDesign.textColors.category ?? DISPLAY_NATIVE_COLORS.category,
     "--display-accent-soft-color": DISPLAY_COOL_ACCENT_SOFT_COLOR,
   } as CSSProperties;
   const fontSizeScale = getFontSizeMultiplier(typographySettings.font_size_scale_key, props.menuSite.template_key);
@@ -1773,13 +1804,15 @@ export default function DisplayMenuA(props: PublicMenuTemplateProps) {
         }`}>
           <div className="relative flex h-full min-h-0 flex-col">
             <div className="min-h-0 flex-1">
-              <DisplayPageView
-                renderPage={activeRenderPage}
-                data={resolvedData}
-                fontSizeScale={fontSizeScale}
-                timeSaleByItemId={timeSaleByItemId}
-                nowMs={timeSaleNowMs}
-              />
+              <DisplayDecorationContext value={displayDesign.decorations}>
+                <DisplayPageView
+                  renderPage={activeRenderPage}
+                  data={resolvedData}
+                  fontSizeScale={fontSizeScale}
+                  timeSaleByItemId={timeSaleByItemId}
+                  nowMs={timeSaleNowMs}
+                />
+              </DisplayDecorationContext>
             </div>
           </div>
         </section>
