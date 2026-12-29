@@ -66,6 +66,8 @@ import type {
   EditableTranslationLocale,
   PartialTranslationActionResult,
 } from "@/lib/menu-localization-draft";
+import { CUSTOM_TRANSLATION_MAX_LENGTH, CUSTOM_TRANSLATIONS_KEY, withCustomTranslations } from "@/lib/menu-custom-translations";
+import { loadCustomPhrases, syncLinkedCustomTranslations } from "@/lib/server/menu-custom-phrase-service";
 import { PARTIAL_TRANSLATION_FAILURE_MESSAGE, getSafeTranslationErrorMessage } from "@/lib/menu-translation-errors";
 import {
   createStarterMenuData,
@@ -1652,13 +1654,15 @@ export async function generateMenuSiteTranslationDraftAction(input: {
       menu_item_price_option_translations: "priceOption",
       menu_promotion_translations: "promotion",
       menu_widget_translations: "widget",
+      menu_custom_phrases: "phrase",
     } as const satisfies Record<string, EditableTranslationEntityType>;
     const data: AutoTranslationDraftPatch[] = result.rows.flatMap((row) => {
       const entityType = entityTypeByTable[row.table as keyof typeof entityTypeByTable];
       if (!entityType) return [];
 
       return Object.entries(row.fields).flatMap(([field, value]) => {
-        if (!value) return [];
+        // A name longer than its field stays empty ("번역 필요") instead of failing the save later.
+        if (!value || (entityType === "phrase" && value.length > CUSTOM_TRANSLATION_MAX_LENGTH)) return [];
         return [
           {
             entityType,
@@ -2025,7 +2029,8 @@ function getTranslationDraftValues(formData: FormData) {
           candidate.entityType === "item" ||
           candidate.entityType === "priceOption" ||
           candidate.entityType === "promotion" ||
-          candidate.entityType === "widget") &&
+          candidate.entityType === "widget" ||
+          candidate.entityType === "phrase") &&
         typeof candidate.entityId === "string" &&
         typeof candidate.field === "string" &&
         typeof candidate.sourceHash === "string" &&
@@ -2130,10 +2135,36 @@ function setEditableTranslationValue(row: Record<string, unknown>, field: string
   row[field] = value;
 }
 
+type TableTranslationDraftValue = EditableTranslationDraftValue & { entityType: Exclude<EditableTranslationEntityType, "phrase"> };
+
+/** Edited option, price column and call item names as the next `menu_sites.settings`, or null when nothing changed. */
+async function getCustomTranslationSettings(
+  supabase: SupabaseServerClient,
+  menuId: string,
+  templateKey: string | null | undefined,
+  currentSettings: Record<string, unknown>,
+  drafts: EditableTranslationDraftValue[],
+) {
+  if (drafts.length === 0) return null;
+  const phrases = new Map((await loadCustomPhrases(supabase, menuId, templateKey)).map((phrase) => [phrase.id, phrase]));
+  const edits = drafts.flatMap((draft) => {
+    // A name changed in another tab since this page opened has no row to save any more.
+    const phrase = draft.field === "text" ? phrases.get(draft.entityId) : undefined;
+    if (!phrase) return [];
+    const translations = Object.fromEntries(TRANSLATABLE_LOCALES.map((locale) => [locale, getEditableTranslationText(draft.translations[locale]) ?? ""]));
+    if (Object.values(translations).some((text) => text.length > CUSTOM_TRANSLATION_MAX_LENGTH)) {
+      redirectToTabEditWithError(menuId, "localization", `'${phrase.name}' 번역은 ${CUSTOM_TRANSLATION_MAX_LENGTH}자 이하로 입력해 주세요.`);
+    }
+    return [{ kind: phrase.kind, name: phrase.name, translations }];
+  });
+  const next = withCustomTranslations(currentSettings, edits);
+  return jsonValuesEqualForDiff(next[CUSTOM_TRANSLATIONS_KEY] as Json, withCustomTranslations(currentSettings, [])[CUSTOM_TRANSLATIONS_KEY] as Json) ? null : next;
+}
+
 async function saveEditableTranslationDrafts(
   supabase: SupabaseServerClient,
   menuId: string,
-  draftValues: EditableTranslationDraftValue[],
+  draftValues: TableTranslationDraftValue[],
   templateKey?: string | null,
   errorLabel = "다국어 저장"
 ) {
@@ -2141,13 +2172,13 @@ async function saveEditableTranslationDrafts(
 
   const isDisplayLocalization = templateKey === "display_menu_a";
   const supportsWidgetLocalization = templateKey ? getTemplateCapabilities(templateKey).menuWidgets.enabled : false;
-  const allowedFields: Record<EditableTranslationEntityType, readonly string[]> = isDisplayLocalization ? {
+  const allowedFields: Record<TableTranslationDraftValue["entityType"], readonly string[]> = isDisplayLocalization ? {
     site: ["restaurant_name"],
     page: [],
     category: ["name"],
     item: ["name", "set_name", "price_label", "badge_label"],
     priceOption: [],
-    promotion: [],
+    promotion: isBasicTimeSaleTemplate(templateKey) ? ["badge_text", "time_display_text"] : [],
     widget: [],
   } : {
     site: [
@@ -2165,7 +2196,7 @@ async function saveEditableTranslationDrafts(
     category: isAubeTableTemplate(templateKey)
       ? ["name", "description", "course_price_label", "course_price_description"]
       : ["name", "description"],
-    item: ["name", "set_name", "description", "price_label", "portion_label", "badge_label"],
+    item: ["name", "set_name", "description", "price_label", "price_note", "portion_label", "badge_label"],
     priceOption: ["label", "price_label"],
     promotion: isBasicTimeSaleTemplate(templateKey) ? ["badge_text", "time_display_text"] : [],
     widget: supportsWidgetLocalization ? ["title", "description"] : [],
@@ -2196,7 +2227,7 @@ async function saveEditableTranslationDrafts(
     widget: new Map<string, Record<string, unknown>>(),
   };
 
-  const idsByType = saveableDraftValues.reduce<Record<EditableTranslationEntityType, Set<string>>>(
+  const idsByType = saveableDraftValues.reduce<Record<TableTranslationDraftValue["entityType"], Set<string>>>(
     (result, draft) => {
       result[draft.entityType].add(draft.entityId);
       return result;
@@ -2428,26 +2459,28 @@ export async function updateLocalizationSettingsAction(formData: FormData) {
   const { supabase, user, menuSite } = await requireOwnedMenuSite(menuId);
   const translationDraftValues = getTranslationDraftValues(formData);
   const currentSettings = getJsonObject(menuSite.settings);
+  const customSettings = saveMode === "languages" ? null : await getCustomTranslationSettings(
+    supabase, menuId, menuSite.template_key, currentSettings, translationDraftValues.filter((draft) => draft.entityType === "phrase"));
 
   if (saveMode !== "languages") {
     await saveEditableTranslationDrafts(
       supabase,
       menuId,
-      translationDraftValues,
+      translationDraftValues.filter((draft): draft is TableTranslationDraftValue => draft.entityType !== "phrase"),
       menuSite.template_key,
       saveMode === "translations" ? "번역 저장" : "다국어 저장"
     );
   }
 
-  if (saveMode !== "translations") {
-    const enabledLocales = [
+  if (saveMode !== "translations" || customSettings) {
+    const enabledLocales = saveMode === "translations" ? null : [
       DEFAULT_LOCALE,
       ...TRANSLATABLE_LOCALES.filter((locale) => requestedLocales.includes(locale)),
     ] satisfies SupportedLocale[];
     const settings = {
-      ...currentSettings,
-      enabled_locales: enabledLocales,
-    };
+      ...(customSettings ?? currentSettings),
+      ...(enabledLocales ? { enabled_locales: enabledLocales } : {}),
+    } as Json;
 
     const { error } = await supabase
       .from("menu_sites")
@@ -2455,8 +2488,13 @@ export async function updateLocalizationSettingsAction(formData: FormData) {
       .eq("id", menuId);
 
     if (error) {
-      const errorLabel = saveMode === "languages" ? "언어 설정 저장" : "다국어 저장";
+      const errorLabel = saveMode === "languages" ? "언어 설정 저장" : saveMode === "translations" ? "번역 저장" : "다국어 저장";
       redirectToTabEditWithError(menuId, "localization", `${errorLabel} 중 오류가 발생했습니다: ${error.message}`);
+    }
+    if (customSettings) {
+      await syncLinkedCustomTranslations(menuId).catch((syncError) => {
+        console.error("[localization:save] linked option names were not updated", { menuId, message: syncError instanceof Error ? syncError.message : "unknown" });
+      });
     }
   }
 

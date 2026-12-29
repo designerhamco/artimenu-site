@@ -12,6 +12,7 @@ import {
 } from "@/lib/menu-catalog";
 import { isUuid } from "@/lib/menu-widget-save-contract";
 import { getMenuSiteAccessStateForMenuSite } from "@/lib/server/menu-site-access-service";
+import { copyMenuCustomTranslations } from "@/lib/server/menu-custom-phrase-service";
 import { createClient } from "@/lib/supabase/server";
 
 export type MenuImportMutationResult = {
@@ -112,6 +113,10 @@ async function importMenuContent(targetMenuSiteId: string, formData: FormData): 
     p_mode: mode,
   });
   if (error) return failure(getSafeImportErrorMessage(error));
+  // Option and price column translations live in the settings, which the import itself does not copy.
+  await copyMenuCustomTranslations(sourceMenuSiteId, targetMenuSiteId).catch((copyError) => {
+    console.error("[menu-import] option translations were not copied", { targetMenuSiteId, message: copyError instanceof Error ? copyError.message : "unknown" });
+  });
 
   const result = data && typeof data === "object" && !Array.isArray(data) ? data : {};
   const itemCount = typeof result.itemCount === "number" ? result.itemCount : 0;

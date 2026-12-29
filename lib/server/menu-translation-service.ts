@@ -17,7 +17,9 @@ import {
   TIME_SALE_TYPE,
   isBasicTimeSaleTemplate,
 } from "@/lib/menu-time-sales";
+import { getBuiltInTranslation, readCustomTranslations } from "@/lib/menu-custom-translations";
 import { MAX_MENU_WIDGET_DESCRIPTION_LENGTH, MAX_MENU_WIDGET_TITLE_LENGTH } from "@/lib/menu-widgets";
+import { loadCustomPhrases } from "@/lib/server/menu-custom-phrase-service";
 import type { Database, Json } from "@/lib/supabase/types";
 import { getTemplateCapabilities } from "@/lib/template-capabilities";
 
@@ -36,7 +38,9 @@ export type TranslationTable =
   | "menu_chef_translations"
   | "menu_social_link_translations"
   | "menu_promotion_translations"
-  | "menu_widget_translations";
+  | "menu_widget_translations"
+  // Owner-made option, price column and call item names; saved in menu_sites.settings, never as rows of a table.
+  | "menu_custom_phrases";
 
 type TranslationEntity = {
   table: TranslationTable;
@@ -51,8 +55,11 @@ type TranslationEntity = {
     | "chef_id"
     | "social_link_id"
     | "menu_promotion_id"
-    | "menu_widget_id";
+    | "menu_widget_id"
+    | "phrase_id";
   id: string;
+  /** Languages that already have this text (owner-made names only). */
+  translatedLocales?: TargetTranslationLocale[];
   fields: Record<string, string>;
   sourceTextHash: string;
 };
@@ -1255,7 +1262,7 @@ async function loadTranslationEntities(supabase: Supabase, menuSiteId: string) {
       .eq("visible", true),
     supabase
       .from("menu_items")
-      .select("id, name, set_name, description, price_label, price_visible, portion_label, portion_visible, badge_label, origin_info, visible")
+      .select("id, name, set_name, description, price_label, price_note, price_visible, portion_label, portion_visible, badge_label, origin_info, visible")
       .eq("menu_site_id", menuSiteId)
       .eq("visible", true),
     supabase
@@ -1320,6 +1327,8 @@ async function loadTranslationEntities(supabase: Supabase, menuSiteId: string) {
   const footerNotice3 = hasFooterNotice3
     ? getJsonString(siteSettings, "footer_notice_3")
     : getJsonString(siteSettings, "footer_sns_text") || getJsonString(siteSettings, "footer_note");
+  const phrases = await loadCustomPhrases(supabase, menuSiteId, siteResult.data?.template_key);
+  const customTranslations = readCustomTranslations(siteSettings);
   const siteTranslationFields = siteResult.data
     ? usesAubeTableLocalization
       ? {
@@ -1328,6 +1337,10 @@ async function loadTranslationEntities(supabase: Supabase, menuSiteId: string) {
           menu_cover_label: menuCoverCapabilities.usesCoverLabel ? siteResult.data.menu_cover_label : null,
           menu_cover_title: menuCoverCapabilities.usesCoverTitle ? siteResult.data.menu_cover_title : null,
           menu_cover_description: menuCoverCapabilities.usesCoverDescription ? siteResult.data.menu_cover_description : null,
+          // The cover shows 안내사항 1·2·3 (2026-12-29); same columns as Basic.
+          opening_hours: footerNotice1,
+          restaurant_address: footerNotice2,
+          restaurant_phone: footerNotice3,
         }
       : usesBasicVisibleLocalization
       ? {
@@ -1396,6 +1409,10 @@ async function loadTranslationEntities(supabase: Supabase, menuSiteId: string) {
           ? {
               name: row.name,
               description: templateCapabilities.itemDescription ? row.description : null,
+              price_label: row.price_visible !== false ? row.price_label : null,
+              price_note: row.price_visible !== false ? row.price_note : null,
+              portion_label: templateCapabilities.itemPortionLabel && row.portion_visible !== false ? row.portion_label : null,
+              badge_label: templateCapabilities.itemBadges ? row.badge_label : null,
             }
           : usesDisplayLocalization
             ? {
@@ -1466,6 +1483,12 @@ async function loadTranslationEntities(supabase: Supabase, menuSiteId: string) {
           })
         )
       : []),
+    ...phrases.map((phrase) => {
+      const entity: TranslationEntity | null = buildEntity("menu_custom_phrases", "phrase_id", phrase.id, { text: phrase.name });
+      if (!entity) return null;
+      const own = customTranslations[phrase.kind].get(phrase.name);
+      return { ...entity, translatedLocales: TARGET_TRANSLATION_LOCALES.filter((locale) => own?.[locale] || getBuiltInTranslation(phrase.kind, phrase.name, locale)) };
+    }),
   ].filter((entity): entity is TranslationEntity => Boolean(entity));
 
   if (entities.length === 0) {
@@ -1512,6 +1535,7 @@ const translationTableSourceIdFields = {
   menu_social_link_translations: "social_link_id",
   menu_promotion_translations: "menu_promotion_id",
   menu_widget_translations: "menu_widget_id",
+  menu_custom_phrases: "phrase_id",
 } as const satisfies Record<TranslationTable, TranslationEntity["sourceIdField"]>;
 
 function hasCompleteTranslatedFields(row: Record<string, unknown>, entity: TranslationEntity, locale: TargetTranslationLocale) {
@@ -1791,7 +1815,7 @@ function getEntitiesToTranslateForLocale(
   let skippedEntities = 0;
   const entitiesToTranslate = entities.flatMap((entity) => {
     const existingHash = existingHashes.get(getEntityKey(entity, locale));
-    if (existingHash === entity.sourceTextHash) {
+    if (existingHash === entity.sourceTextHash || entity.translatedLocales?.includes(locale)) {
       skippedEntities += 1;
       return [];
     }
@@ -2047,7 +2071,9 @@ export async function runMenuTranslationUpdate(
 
   const startedAt = Date.now();
   logTranslationStage("start", { mode: "update", menuSiteId, targetLocales });
-  const entities = await loadTranslationEntities(supabase, menuSiteId);
+  const entities = (await loadTranslationEntities(supabase, menuSiteId))
+    // Names kept in the settings are saved through the 다국어 form only.
+    .filter((entity) => entity.table !== "menu_custom_phrases");
   const existingHashes = await loadExistingTranslationHashes(supabase, entities, targetLocales);
   const existingFieldLevelTranslatedFields = await loadExistingFieldLevelTranslatedFields(supabase, entities, targetLocales);
   let translatedEntities = 0;

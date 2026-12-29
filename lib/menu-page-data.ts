@@ -1,5 +1,6 @@
 import { getMenuItemImageVisibility } from "@/lib/menu-item-image-visibility";
 import { hideSwitchedOffMenuNotices } from "@/lib/menu-notices";
+import { getCustomCopy, translateCustomName } from "./menu-custom-translations";
 import { translateMenuText } from "./menu-ui-copy";
 import "server-only";
 
@@ -606,6 +607,7 @@ async function applyMenuTranslations(
 ): Promise<MenuPageData> {
   if (locale === DEFAULT_LOCALE) return data;
 
+  const columnCopy = getCustomCopy(data.menuSite.settings, ["priceColumn"], locale);
   const pageIds = data.pages.map((page) => page.id);
   const categoryIds = data.categories.map((category) => category.id);
   const itemIds = data.items.map((item) => item.id);
@@ -716,13 +718,20 @@ async function applyMenuTranslations(
           }
         : page;
     }),
-    categories: data.categories.map((category) => {
+    categories: data.categories.map((storedCategory) => {
+      // Price columns carry no translation row of their own: the owner's text, then the dictionary.
+      const category = {
+        ...storedCategory,
+        priceColumns: storedCategory.priceColumns.map(column => ({
+          ...column,
+          label: translateCustomName(column.label.trim(), columnCopy) ?? translateMenuText(column.label, locale),
+        })),
+      };
       const translation = categoryTranslations.get(category.id);
       return translation
         ? {
             ...category,
             name: getLocalizedRequiredValue(category.name, translation.name),
-            priceColumns: category.priceColumns.map(column => ({ ...column, label: translateMenuText(column.label, locale) })),
             description: getLocalizedValue(category.description, translation.description),
             course_price_label: getLocalizedValue(
               category.course_price_label,

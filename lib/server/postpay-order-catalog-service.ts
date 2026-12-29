@@ -100,11 +100,12 @@ export async function getPostpayOrderCatalog(
 
   // The page data carries the menu language; the database rows only the stored name.
   const localizedPriceOptions = new Map(publicData?.priceOptions?.map(option => [option.id, option.label]));
-  const priceOptionsByItem = new Map<string, { id: string; name: string; price: number }[]>();
+  const priceOptionsByItem = new Map<string, { id: string; name: string; sourceName?: string; price: number }[]>();
   for (const option of priceOptionsResult.data ?? []) {
     if (typeof option.price !== "number" || !Number.isInteger(option.price) || option.price <= 0) continue;
     const options = priceOptionsByItem.get(option.menu_item_id) ?? [];
-    options.push({ id: option.id, name: localizedPriceOptions.get(option.id) || option.label, price: option.price });
+    const name = localizedPriceOptions.get(option.id) || option.label;
+    options.push({ id: option.id, name, ...(name !== option.label ? { sourceName: option.label } : {}), price: option.price });
     priceOptionsByItem.set(option.menu_item_id, options);
   }
 
@@ -159,7 +160,9 @@ export async function getPostpayOrderCatalog(
               isRequired: true,
               minSelections: 1,
               maxSelections: 1,
-              values: priceOptions.map(option => ({ id: option.id, name: option.name, priceDelta: option.price - price })),
+              values: priceOptions.map(option => ({
+                id: option.id, name: option.name, ...(option.sourceName ? { sourceName: option.sourceName } : {}), priceDelta: option.price - price,
+              })),
             }] : []),
             ...groups,
           ],
