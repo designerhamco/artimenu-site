@@ -107,9 +107,10 @@ export function getCourseOrderName(name: string, locale: SupportedLocale = "ko")
 
 const REQUEST_LABEL = "요청사항";
 
-/** The name of an option group or choice in the menu language; unknown names stay as typed. */
-export function translateOrderOption(name: string, locale: SupportedLocale): string {
+/** The name of an option group or choice in the menu language: the owner's own translation, the dictionary, else as typed. */
+export function translateOrderOption(name: string, locale: SupportedLocale, own?: Record<string, string>): string {
   if (locale === "ko") return name;
+  if (own && Object.hasOwn(own, name)) return own[name];
   const copy = Object.hasOwn(ORDER_OPTION_COPY, name) ? ORDER_OPTION_COPY[name] : undefined;
   return copy ? copy[locale === "en" ? 0 : locale === "ja" ? 1 : 2] : translateMenuText(name, locale);
 }
@@ -118,13 +119,13 @@ export function translateOrderOption(name: string, locale: SupportedLocale): str
  * One saved option line of a cart or order ("추가 토핑: 살라미 (+3,000원)", "요청사항: …") in the menu language.
  * What the customer typed as a request is never changed.
  */
-export function translateOrderOptionLine(line: string, locale: SupportedLocale): string {
+export function translateOrderOptionLine(line: string, locale: SupportedLocale, own?: Record<string, string>): string {
   if (locale === "ko") return line;
   const at = line.indexOf(": ");
-  if (at < 0) return translateOrderOption(line, locale);
+  if (at < 0) return translateOrderOption(line, locale, own);
   const group = line.slice(0, at), rest = line.slice(at + 2);
   if (group === REQUEST_LABEL) return `${translateMenuText(group, locale)}: ${rest}`;
   const price = / \(\+([\d,]+)원\)$/.exec(rest);
-  const choice = translateOrderOption(price ? rest.slice(0, price.index) : rest, locale);
-  return `${translateOrderOption(group, locale)}: ${choice}${price ? ` (+${formatMenuMoney(Number(price[1].replaceAll(",", "")), locale)})` : ""}`;
+  const choice = translateOrderOption(price ? rest.slice(0, price.index) : rest, locale, own);
+  return `${translateOrderOption(group, locale, own)}: ${choice}${price ? ` (+${formatMenuMoney(Number(price[1].replaceAll(",", "")), locale)})` : ""}`;
 }

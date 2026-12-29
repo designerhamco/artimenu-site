@@ -1,6 +1,7 @@
 import type { OrderCallEntryConfig } from "@/components/public-menu/order-call/types";
 import type { PublicMenuTemplateProps } from "@/components/menu-templates/types";
 import { buildMenuPreviewOrderCatalog } from "./menu-preview-experience";
+import { getCustomCopy } from "./menu-custom-translations";
 import { translateMenuText } from "./menu-ui-copy";
 import { isAubeTableTemplate } from "./aube-table";
 import { getPreviewStaffCallItems } from "./staff-call-preview";
@@ -51,6 +52,7 @@ export function buildInteractivePreviewConfig(
       };
     }),
     checkoutModes: ["postpay", "prepay"],
+    optionCopy: getCustomCopy(data.menuSite.settings, ["option", "priceColumn"], data.locale),
     previewOnly: true,
     callItems: getPreviewStaffCallItems(isAubeTableTemplate(data.menuSite.template_key) ? "dining" : "basic").map(item => ({ ...item, label: translateMenuText(item.label, data.locale) })),
   };

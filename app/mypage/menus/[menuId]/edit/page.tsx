@@ -114,6 +114,9 @@ import {
   type EditableTranslationLocale,
   type RecoverableAutoTranslationJob,
 } from "@/lib/menu-localization-draft";
+import type { CustomPhrase } from "@/lib/menu-custom-phrases";
+import { CUSTOM_TRANSLATION_MAX_LENGTH, getBuiltInTranslation, readCustomTranslations } from "@/lib/menu-custom-translations";
+import { loadCustomPhrases } from "@/lib/server/menu-custom-phrase-service";
 import { getMenuLocalizationStructure, type MenuLocalizationStructure } from "@/lib/menu-localization-structure";
 import { getPcTabletLayoutModeFromPageSettings, supportsPcTabletLayoutMode } from "@/lib/menu-layout-modes";
 import { getPriceDisplayModeFromSettings } from "@/lib/menu-price-format";
@@ -169,7 +172,7 @@ import { resolveAccountName } from "@/lib/account-name";
 import { loadMenuSiteStaff, type MenuSiteStaffPerson } from "@/lib/server/menu-site-people";
 import AmHeaderAutoHide from "@/components/renewal/AmHeaderAutoHide";
 import AmNoticeField from "@/components/renewal/AmNoticeField";
-import { getMenuNoticeVisibleKey, isMenuNoticeVisible } from "@/lib/menu-notices";
+import { getMenuNoticeTexts, getMenuNoticeVisibleKey, isMenuNoticeVisible } from "@/lib/menu-notices";
 
 type MenuSite = Pick<
   Database["public"]["Tables"]["menu_sites"]["Row"],
@@ -407,6 +410,7 @@ function buildEditableTranslationFields({
   includePageDescriptions,
   menuCoverCapabilities,
   localizationStructure,
+  customPhrases,
 }: {
   site: MenuSite;
   pages: MenuPage[];
@@ -429,6 +433,7 @@ function buildEditableTranslationFields({
   includePageDescriptions: boolean;
   menuCoverCapabilities: ReturnType<typeof getTemplateCapabilities>["menuCover"];
   localizationStructure: MenuLocalizationStructure;
+  customPhrases: CustomPhrase[];
 }) {
   const fields: EditableTranslationField[] = [];
   const siteTranslationsByLocale = new Map(
@@ -526,6 +531,7 @@ function buildEditableTranslationFields({
     });
   }
 
+  const notices = getMenuNoticeTexts(site);
   if (localizationStructure === "basic") {
     const siteSettings = getJsonRecord(site.settings);
     const hasFooterNotice1 = Object.prototype.hasOwnProperty.call(siteSettings, "footer_notice_1");
@@ -587,6 +593,8 @@ function buildEditableTranslationFields({
         menu_cover_label: menuCoverCapabilities.usesCoverLabel ? site.menu_cover_label : null,
         menu_cover_title: menuCoverCapabilities.usesCoverTitle ? site.menu_cover_title : null,
         menu_cover_description: menuCoverCapabilities.usesCoverDescription ? site.menu_cover_description : null,
+        // The Dining cover shows the three notices; the translation columns are the ones Basic uses.
+        ...(isAubeTableTemplate(site.template_key) ? { opening_hours: notices[0], restaurant_address: notices[1], restaurant_phone: notices[2] } : {}),
       },
       translationsByLocale: siteTranslationsByLocale,
       fieldLabels: {
@@ -595,8 +603,11 @@ function buildEditableTranslationFields({
         menu_cover_label: "커버 이미지 라벨",
         menu_cover_title: "커버 이미지 제목",
         menu_cover_description: "커버 이미지 설명",
+        opening_hours: "안내사항 1",
+        restaurant_address: "안내사항 2",
+        restaurant_phone: "안내사항 3",
       },
-      multilineFields: ["brand_description", "menu_cover_description"],
+      multilineFields: ["brand_description", "menu_cover_description", "opening_hours", "restaurant_address", "restaurant_phone"],
     });
 
     pages
@@ -666,11 +677,12 @@ function buildEditableTranslationFields({
           set_name: localizationStructure !== "basic" ? item.set_name : null,
           description: includeItemDescriptions ? item.description : null,
           price_label: item.price_visible !== false ? item.price_label : null,
+          price_note: localizationStructure === "basic" && item.price_visible !== false ? item.price_note : null,
           portion_label: includeItemPortionLabel && item.portion_visible !== false ? item.portion_label : null,
           badge_label: includeItemBadges ? item.badge_label : null,
         },
         translationsByLocale: itemTranslationsById.get(item.id) ?? new Map(),
-        fieldLabels: { name: "메뉴명", set_name: "보조 메뉴명", description: "메뉴 설명", price_label: "표시 가격 문구", portion_label: "제공량 표시 문구", badge_label: "배지 문구" },
+        fieldLabels: { name: "메뉴명", set_name: "보조 메뉴명", description: "메뉴 설명", price_label: "표시 가격 문구", price_note: "가격 설명", portion_label: "제공량 표시 문구", badge_label: "배지 문구" },
         multilineFields: ["description"],
       });
     });
@@ -752,6 +764,27 @@ function buildEditableTranslationFields({
         multilineFields: ["description"],
       });
     });
+
+  // Owner-made names. A name the dictionary knows starts with the text customers already see.
+  const customTranslations = readCustomTranslations(site.settings);
+  for (const phrase of customPhrases) {
+    const own = customTranslations[phrase.kind].get(phrase.name);
+    const text = (locale: EditableTranslationLocale) => own?.[locale] ?? getBuiltInTranslation(phrase.kind, phrase.name, locale);
+    fields.push({
+      entityType: "phrase",
+      entityId: phrase.id,
+      field: "text",
+      group: "options",
+      groupLabel: phrase.block,
+      blockKey: phrase.blockKey,
+      parentGroupLabel: phrase.section,
+      label: phrase.label,
+      sourceText: phrase.name,
+      sourceHash: buildLocalizationSourceHash({ text: phrase.name }),
+      maxLength: CUSTOM_TRANSLATION_MAX_LENGTH,
+      translations: { en: text("en"), zh: text("zh"), ja: text("ja") },
+    });
+  }
 
   return fields;
 }
@@ -1669,6 +1702,12 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     includePageDescriptions: templateCapabilities.pageDescription,
     menuCoverCapabilities,
     localizationStructure,
+    customPhrases: requestedActiveTab === "localization"
+      ? await loadCustomPhrases(supabase, site.id, site.template_key).catch((error) => {
+          console.error("[localization:load] option names could not be read", { menuSiteId: site.id, message: error instanceof Error ? error.message : "unknown" });
+          return [];
+        })
+      : [],
   });
   const recoverableAutoTranslationJob = buildRecoverableAutoTranslationJob(latestTranslationRecoveryJob, editableTranslationFields);
   const categoryNameById = new Map(categories.map((category) => [category.id, category.name]));

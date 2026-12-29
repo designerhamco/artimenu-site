@@ -15,7 +15,7 @@ import ui from "./MenuInteractionUI.module.css";
 
 
 /** Shared preview/live presentation; live state and cancellation remain server-authoritative. */
-export default function CustomerOrderHistory({ orders, onCancel, onExamples, previewOnly = true, loading = false, error = "", pendingId = null, hasMore = false, onRefresh }: {
+export default function CustomerOrderHistory({ orders, onCancel, onExamples, previewOnly = true, loading = false, error = "", pendingId = null, hasMore = false, onRefresh, optionCopy }: {
   orders: CustomerOrderSnapshot[];
   onCancel: (id: string) => void;
   onExamples?: () => void;
@@ -25,6 +25,7 @@ export default function CustomerOrderHistory({ orders, onCancel, onExamples, pre
   pendingId?: string | null;
   hasMore?: boolean;
   onRefresh?: () => void;
+  optionCopy?: Record<string, string>;
 }) {
   const t = useMenuText();
   const locale = useMenuLocale();
@@ -61,7 +62,7 @@ export default function CustomerOrderHistory({ orders, onCancel, onExamples, pre
           </li>)}
         </ol> : null}
         <ul className={styles.historyLines}>{order.lines.map((line, index) => <li key={index}>
-          <div><p>{line.name} <span>× {line.quantity}</span></p>{line.options.length ? <small>{line.options.map(option => translateOrderOptionLine(option, locale)).join(", ")}</small> : null}</div>
+          <div><p>{line.name} <span>× {line.quantity}</span></p>{line.options.length ? <small>{line.options.map(option => translateOrderOptionLine(option, locale, optionCopy)).join(", ")}</small> : null}</div>
           <span>{money(line.unitPrice * line.quantity)}</span>
         </li>)}</ul>
         <div className={styles.historyTotal}><span>{t("주문 금액")}</span><strong>{money(order.totalAmount)}</strong></div>

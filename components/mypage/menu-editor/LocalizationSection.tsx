@@ -259,6 +259,7 @@ const defaultTranslationTargetLabels: Record<TranslationTargetGroup, string> = {
   items: "메뉴 아이템",
   promotions: "특가세일",
   widgets: "위젯",
+  options: "옵션 · 호출",
 };
 
 const basicTranslationTargetLabels = {
@@ -267,6 +268,7 @@ const basicTranslationTargetLabels = {
   items: "메뉴 목록",
   promotions: "특가세일",
   widgets: "위젯",
+  options: "옵션 · 호출",
 } satisfies Partial<Record<TranslationTargetGroup, string>>;
 
 const displayTranslationTargetLabels = {
@@ -275,6 +277,7 @@ const displayTranslationTargetLabels = {
   items: "메뉴 목록",
   promotions: "특가세일",
   widgets: "위젯",
+  options: "옵션 · 호출",
 } satisfies Partial<Record<TranslationTargetGroup, string>>;
 
 const partialTranslationFieldAliases: Record<string, string[]> = {
@@ -316,11 +319,12 @@ function getPartialTranslationPatches(fields: EditableTranslationField[], data: 
 
 function groupFieldsByEntity(fields: EditableTranslationField[]) {
   return fields.reduce<{ entityId: string; groupLabel: string; fields: EditableTranslationField[] }[]>((result, field) => {
-    const existingGroup = result.find((group) => group.entityId === field.entityId);
+    const entityId = field.blockKey ?? field.entityId;
+    const existingGroup = result.find((group) => group.entityId === entityId);
     if (existingGroup) {
       existingGroup.fields.push(field);
     } else {
-      result.push({ entityId: field.entityId, groupLabel: field.groupLabel, fields: [field] });
+      result.push({ entityId, groupLabel: field.groupLabel, fields: [field] });
     }
     return result;
   }, []);
@@ -629,7 +633,7 @@ function LocalizationSectionContent({
   const translationTargetGroups = useMemo(
     () =>
       (Object.keys(translationTargetLabels) as TranslationTargetGroup[]).filter((group) => {
-        if (group !== "widgets" && group !== "promotions") return true;
+        if (group !== "widgets" && group !== "promotions" && group !== "options") return true;
         return editableTranslationFields.some((field) => field.group === group);
       }),
     [editableTranslationFields, translationTargetLabels]
@@ -667,7 +671,7 @@ function LocalizationSectionContent({
           result[field.group].push(field);
           return result;
         },
-        { site: [], pages: [], categories: [], items: [], promotions: [], widgets: [] }
+        { site: [], pages: [], categories: [], items: [], promotions: [], widgets: [], options: [] }
       ),
     [editableTranslationFields]
   );
@@ -977,7 +981,7 @@ function LocalizationSectionContent({
                   </span>
                   <Input value={value} maxLength={field.maxLength} rows={field.multiline ? 2 : undefined}
                     className={field.multiline ? "am-textarea" : "am-input"} data-empty={empty || undefined}
-                    aria-label={`${group.groupLabel} ${field.label} ${editLocale ? LOCALE_LABELS[editLocale] : ""} 번역`}
+                    aria-label={`${group.groupLabel} ${field.label}${field.blockKey ? ` ${field.sourceText}` : ""} ${editLocale ? LOCALE_LABELS[editLocale] : ""} 번역`}
                     placeholder="번역을 입력하세요"
                     onChange={(event) => updateDraft(field, event.target.value)} />
                 </label>
@@ -987,7 +991,7 @@ function LocalizationSectionContent({
         </div>
       );
     });
-    const itemsByCategory = activeTargetGroup === "items"
+    const itemsByCategory = activeTargetGroup === "items" || activeTargetGroup === "options"
       ? [...visibleFields.reduce((map, field) => map.set(field.parentGroupLabel ?? "기타", [...(map.get(field.parentGroupLabel ?? "기타") ?? []), field]), new Map<string, EditableTranslationField[]>()).entries()]
       : [];
 
@@ -1074,9 +1078,10 @@ function LocalizationSectionContent({
                     <button type="button" aria-pressed={rowFilter === "needed"} onClick={() => { setNeededKeys(new Set(neededFields.map(getFieldKey))); setRowFilter("needed"); }}>번역 필요 <em className="am-l10n-need-count" data-zero={neededFields.length === 0 || undefined}>{neededFields.length}</em></button>
                   </div>
                 </div>
+                {activeTargetGroup === "options" && <p className="am-note">같은 이름은 한 번만 번역하면 모든 메뉴에 적용돼요.</p>}
                 {visibleFields.length === 0 ? (
                   <p className="am-empty">{rowFilter === "needed" ? "이 항목은 모두 번역했어요." : "이 항목에 번역할 문구가 없어요."}</p>
-                ) : activeTargetGroup === "items" ? (
+                ) : activeTargetGroup === "items" || activeTargetGroup === "options" ? (
                   itemsByCategory.map(([category, fields]) => (
                     <section key={category} className="am-l10n-category">
                       <p className="am-l10n-category-title" role="heading" aria-level={3}>{category}</p>

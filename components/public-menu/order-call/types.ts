@@ -12,6 +12,8 @@ export type PostpayOrderCatalogOptionValue = {
   id: string;
   name: string;
   priceDelta: number;
+  /** The stored Korean name when `name` is translated; saved orders keep it. */
+  sourceName?: string;
   priceColumnId?: string;
 };
 
@@ -57,6 +59,9 @@ export type OrderCallEntryConfig = {
   prepayResult?: PrepayReturn | null;
   previewOnly?: boolean;
   callItems?: StaffCallItem[];
+  /** The owner's own translations of option and call item names in the menu language, by Korean name. */
+  optionCopy?: Record<string, string>;
+  callCopy?: Record<string, string>;
   pointKind?: "table" | "kiosk";
   channel?: "customer" | "terminal";
   orderExpiresAt?: string | null;

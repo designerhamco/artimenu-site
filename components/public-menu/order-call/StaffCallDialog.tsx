@@ -1,4 +1,5 @@
 "use client";
+import { translateCustomName } from "@/lib/menu-custom-translations";
 import { useMenuText } from "@/components/menu-templates/shared/MenuLocaleScope";
 
 import {
@@ -46,6 +47,7 @@ export default function StaffCallDialog({
   tableLabel,
   previewOnly = false,
   callItems,
+  callCopy,
   presentation = "default",
   interactionStyle,
 }: {
@@ -55,10 +57,13 @@ export default function StaffCallDialog({
   tableLabel?: string;
   previewOnly?: boolean;
   callItems?: StaffCallItem[];
+  callCopy?: Record<string, string>;
   presentation?: "default" | "aube";
   interactionStyle?: CSSProperties;
 }) {
   const t = useMenuText();
+  // Staff always receive the Korean name; only the customer's screen shows the owner's translation.
+  const itemText = (name: string) => translateCustomName(name, callCopy) ?? t(name);
   const [call, setCall] = useState<StaffCall | null>(null);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -288,7 +293,7 @@ export default function StaffCallDialog({
             {call ? (
               <div className={styles.status} data-call-status>
                 <p className={styles.statusTitle}>{t(STATUS_COPY[call.status])}</p>
-                <p className={styles.request}>{t(call.requestLabel)} {t(" · 호출 #")}{call.callNumber}</p>
+                <p className={styles.request}>{call.requestLabel.split(" · ").map(itemText).join(" · ")} {t(" · 호출 #")}{call.callNumber}</p>
                 {call.status === "pending" ? (
                   <button type="button" onClick={cancelCall} disabled={pending} className={`${styles.cancel} ${ui.secondary}`}>
                     {t("호출 취소")}</button>
@@ -311,7 +316,7 @@ export default function StaffCallDialog({
                         const selected = selectedItemKeys.includes(item.key);
                         return <button key={item.key} type="button" aria-pressed={selected} disabled={pending}
                           onClick={() => selectItem(item.key)}>
-                          <span>{t(item.label)}</span>
+                          <span>{itemText(item.label)}</span>
                           {selected ? <Check size={18} aria-hidden="true" /> : null}
                         </button>;
                       })}
@@ -322,7 +327,7 @@ export default function StaffCallDialog({
                 <button type="button" onClick={requestCall} disabled={pending || !selectedItem}
                   className={`${styles.submit} ${ui.primary}`} data-smart-call-submit>
                   {pending ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : null}
-                  {selectedItem ? t("{0} 보내기", t(selectedItem.label)) : t("요청할 항목을 선택해 주세요")}
+                  {selectedItem ? t("{0} 보내기", itemText(selectedItem.label)) : t("요청할 항목을 선택해 주세요")}
                 </button>
               </div>
             )}

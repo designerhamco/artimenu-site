@@ -66,6 +66,7 @@ type CartLine = StoredCartLine & {
 };
 
 type PostpayOrderCartDrawerProps = {
+  optionCopy?: Record<string, string>;
   pointKind?: "table" | "kiosk";
   channel?: OrderChannel;
   orderExpiresAt?: string | null;
@@ -205,11 +206,12 @@ export default function PostpayOrderCartDrawer({
   selectedMenuItemId = null,
   onCountChange,
   onItemAdded,
+  optionCopy,
 }: PostpayOrderCartDrawerProps) {
   const t = useMenuText();
   const locale = useMenuLocale();
   const formatPrice = (value: number) => formatMenuMoney(value, locale);
-  const optionText = (name: string) => translateOrderOption(name, locale);
+  const optionText = (name: string) => translateOrderOption(name, locale, optionCopy);
   const dialogRef = useRef<HTMLDivElement>(null);
   const tabId = useId();
   const [activeTab, setActiveTab] = useState<"cart" | "history">("cart");
@@ -1062,7 +1064,7 @@ export default function PostpayOrderCartDrawer({
 
           <div className="space-y-6">
             {pointKind === "kiosk" && activeTab === "history" && !cart.length ? <button type="button" className={styles.historyLink} onClick={onClose}>{t("처음으로 · 새 주문 시작")}</button> : null}
-            {activeTab === "history" ? <CustomerOrderHistory orders={localizedHistory} onCancel={cancelOrder} onExamples={previewOnly ? showHistoryExamples : undefined}
+            {activeTab === "history" ? <CustomerOrderHistory optionCopy={optionCopy} orders={localizedHistory} onCancel={cancelOrder} onExamples={previewOnly ? showHistoryExamples : undefined}
               previewOnly={previewOnly} loading={!previewOnly && liveHistory.loading} error={previewOnly ? "" : liveHistory.error}
               pendingId={liveHistory.pendingId} hasMore={!previewOnly && liveHistory.hasMore} onRefresh={liveHistory.refresh} /> : cart.length ? (
               <>
@@ -1075,7 +1077,7 @@ export default function PostpayOrderCartDrawer({
                             <p className="font-semibold">{line.name}</p>
                             {line.optionNames.length ? (
                               <p className="mt-1 text-xs font-medium text-zinc-400">
-                                {line.optionNames.map(option => translateOrderOptionLine(option, locale)).join(", ")}
+                                {line.optionNames.map(option => translateOrderOptionLine(option, locale, optionCopy)).join(", ")}
                               </p>
                             ) : null}
                           </div>

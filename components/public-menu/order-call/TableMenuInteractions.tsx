@@ -260,6 +260,7 @@ export default function TableMenuInteractions({
             ) : null}
             {order ? (
               <PostpayOrderCartDrawer
+                optionCopy={config.optionCopy}
                 open={cartOpen}
                 onClose={() => {
                   setCartOpen(false);
@@ -299,7 +300,7 @@ export default function TableMenuInteractions({
                 tableLabel={actions.table}
                 interactionStyle={interactionStyle}
                 previewOnly={config.previewOnly}
-                callItems={config.callItems}
+                callItems={config.callItems} callCopy={config.callCopy}
                 presentation={presentation === "aube" ? "aube" : "default"}
               />
             ) : null}

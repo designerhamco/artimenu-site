@@ -72,7 +72,7 @@ export default function OrderCallEntryLayer({
       {children}
       {enabled ? <StaffCallDialog open={callOpen} onClose={() => setCallOpen(false)}
         menuSiteId={config.menuSiteId!} tableLabel={config.tableLabel}
-        previewOnly={config.previewOnly ?? false} callItems={config.callItems} /> : null}
+        previewOnly={config.previewOnly ?? false} callItems={config.callItems} callCopy={config.callCopy} /> : null}
     </OnePageCallProvider>;
   }
 
@@ -184,6 +184,7 @@ export default function OrderCallEntryLayer({
         ) : null}
         {canOpenCart ? (
           <PostpayOrderCartDrawer
+          optionCopy={config.optionCopy}
           channel={config.channel}
           orderExpiresAt={config.orderExpiresAt}
           customerPhone={config.customerPhone}
@@ -211,7 +212,7 @@ export default function OrderCallEntryLayer({
           menuSiteId={config.menuSiteId!}
           tableLabel={config.tableLabel}
           previewOnly={config.previewOnly ?? false}
-          callItems={config.callItems}
+          callItems={config.callItems} callCopy={config.callCopy}
           presentation={usesAubeCallPresentation ? "aube" : "default"}
           />
         ) : null}

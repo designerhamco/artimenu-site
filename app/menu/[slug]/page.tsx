@@ -15,6 +15,7 @@ import {
 } from "@/components/public-menu/order-call/types";
 import { isCallRuntimeEnabledForSite } from "@/lib/call-runtime";
 import { normalizeLocale } from "@/lib/locales";
+import { getCustomCopy } from "@/lib/menu-custom-translations";
 import { getPublicMenuDataBySlug, type MenuPageData } from "@/lib/menu-page-data";
 import { isPostpayOrderRuntimeEnabledForSite } from "@/lib/postpay-order-runtime";
 import { listStaffCallItems } from "@/lib/server/call-item-service";
@@ -177,6 +178,12 @@ export default async function PublicMenuPage({ params, searchParams }: PageProps
 
   const customerMode = tableSession ? tableSession.channel !== "terminal" : usesCustomerMenuPresentation(getSearchParamValue(query.mode), data.menuSite.template_key);
   if (orderCallConfig) {
+    orderCallConfig.optionCopy = {
+      // Price options (글라스 / 보틀) have their own translation rows; the order history knows only the stored name.
+      ...Object.fromEntries(orderCatalog.flatMap((item) => item.optionGroups.flatMap((group) => group.values.flatMap((value) => value.sourceName ? [[value.sourceName, value.name]] : [])))),
+      ...getCustomCopy(data.menuSite.settings, ["option", "priceColumn"], data.locale),
+    };
+    orderCallConfig.callCopy = getCustomCopy(data.menuSite.settings, ["callItem"], data.locale);
     const preferences = readMenuOrderSettings(data.menuSite.settings);
     const allowed = getAllowedCheckoutModes(preferences, orderCallConfig.channel ?? "customer");
     // 선결제는 손님 휴대폰(QR)에서, 스위치가 켜지고 확인된 토스 키가 있을 때만 연다 (2026-12-14, 시안 CustPrepay).

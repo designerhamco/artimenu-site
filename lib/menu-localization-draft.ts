@@ -1,14 +1,17 @@
+import { CUSTOM_TRANSLATION_MAX_LENGTH } from "@/lib/menu-custom-translations";
 import type { SupportedLocale } from "@/lib/locales";
 
 export type EditableTranslationLocale = Exclude<SupportedLocale, "ko">;
-export type EditableTranslationEntityType = "site" | "page" | "category" | "item" | "priceOption" | "promotion" | "widget";
+export type EditableTranslationEntityType = "site" | "page" | "category" | "item" | "priceOption" | "promotion" | "widget" | "phrase";
 
 export type EditableTranslationField = {
   entityType: EditableTranslationEntityType;
   entityId: string;
   field: string;
-  group: "site" | "pages" | "categories" | "items" | "promotions" | "widgets";
+  group: "site" | "pages" | "categories" | "items" | "promotions" | "widgets" | "options";
   groupLabel: string;
+  /** Rows shown under one heading when they are saved one by one (owner-made option names). */
+  blockKey?: string;
   parentGroupLabel?: string;
   label: string;
   sourceText: string;
@@ -53,7 +56,7 @@ export type RecoverableAutoTranslationJob = {
   staleRowCount: number;
 };
 
-const EDITABLE_TRANSLATION_ENTITY_TYPES = ["site", "page", "category", "item", "priceOption", "promotion", "widget"] as const;
+const EDITABLE_TRANSLATION_ENTITY_TYPES = ["site", "page", "category", "item", "priceOption", "promotion", "widget", "phrase"] as const;
 const EDITABLE_TRANSLATION_LOCALES = ["en", "zh", "ja"] as const;
 const TRANSLATION_RECOVERY_TEXT_MAX_LENGTH = 10000;
 const TRANSLATION_RECOVERY_UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -71,10 +74,11 @@ const TRANSLATION_RECOVERY_ALLOWED_FIELDS = {
   ],
   page: ["title", "description"],
   category: ["name", "description", "course_price_label", "course_price_description"],
-  item: ["name", "description", "price_label", "portion_label", "badge_label", "set_name"],
+  item: ["name", "description", "price_label", "price_note", "portion_label", "badge_label", "set_name"],
   priceOption: ["label", "price_label"],
   promotion: ["badge_text", "time_display_text"],
   widget: ["title", "description"],
+  phrase: ["text"],
 } as const satisfies Record<EditableTranslationEntityType, readonly string[]>;
 
 function isEditableTranslationEntityType(value: unknown): value is EditableTranslationEntityType {
@@ -86,7 +90,9 @@ function isEditableTranslationLocale(value: unknown): value is EditableTranslati
 }
 
 function isValidRecoveryEntityId(entityType: EditableTranslationEntityType, value: unknown) {
-  return typeof value === "string" && value.length > 0 && (entityType === "site" || TRANSLATION_RECOVERY_UUID_PATTERN.test(value));
+  if (typeof value !== "string" || value.length === 0) return false;
+  if (entityType === "phrase") return /^(option|priceColumn|callItem)-[0-9a-f]{20}$/.test(value);
+  return entityType === "site" || TRANSLATION_RECOVERY_UUID_PATTERN.test(value);
 }
 
 function isAllowedRecoveryField(entityType: EditableTranslationEntityType, field: unknown): field is string {
@@ -108,7 +114,7 @@ export function parseAutoTranslationDraftPayload(value: unknown): AutoTranslatio
     if (!isAllowedRecoveryField(candidate.entityType, candidate.field)) return false;
     if (!isEditableTranslationLocale(candidate.locale)) return false;
     if (typeof candidate.value !== "string" || candidate.value.length === 0) return false;
-    if (candidate.value.length > TRANSLATION_RECOVERY_TEXT_MAX_LENGTH) return false;
+    if (candidate.value.length > (candidate.entityType === "phrase" ? CUSTOM_TRANSLATION_MAX_LENGTH : TRANSLATION_RECOVERY_TEXT_MAX_LENGTH)) return false;
     if (typeof candidate.sourceHash !== "string" || candidate.sourceHash.length === 0) return false;
 
     return true;
