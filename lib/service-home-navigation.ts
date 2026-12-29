@@ -5,8 +5,9 @@ export const SERVICE_HOME_SECTIONS = {
   display: "service-display",
 } as const;
 export type HomeService = keyof typeof SERVICE_HOME_SECTIONS;
+/** Where each service is introduced: its own page once it has one, otherwise its home card. */
 export const SERVICE_HOME_HREFS = {
-  basic: `/#${SERVICE_HOME_SECTIONS.basic}`,
+  basic: "/basic",
   dining: `/#${SERVICE_HOME_SECTIONS.dining}`,
   display: `/#${SERVICE_HOME_SECTIONS.display}`,
 } as const;
@@ -15,8 +16,8 @@ export const SERVICE_HOME_HREFS = {
 export const HOME_OPERATIONS_ID = "home-operations";
 export const HOME_OPERATIONS_HREF = `/#${HOME_OPERATIONS_ID}` as const;
 
-export function isServiceHomeHref(href: unknown): href is typeof SERVICE_HOME_HREFS[HomeService] | typeof HOME_OPERATIONS_HREF {
-  return typeof href === "string" && [HOME_OPERATIONS_HREF, ...Object.values(SERVICE_HOME_HREFS)].some(value => value === href);
+export function isServiceHomeHref(href: unknown): href is `/#${string}` {
+  return typeof href === "string" && href.startsWith("/#") && [HOME_OPERATIONS_HREF, ...Object.values(SERVICE_HOME_HREFS)].some(value => value === href);
 }
 
 /** Flow anchors, rather than sticky panel bounds, determine the visible section. */
