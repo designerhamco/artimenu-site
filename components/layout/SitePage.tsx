@@ -16,7 +16,7 @@ export default function SitePage({ title, description, descriptionPurpose, child
   typography?: "standard" | "management";
   /** Work screens on the gray canvas (page-canvas hook in styles/site-design.css); never a free colour. */
   canvas?: "muted";
-  /** "home": content and footer on the home page's 62.5rem line (docs/home-page.md). */
+  /** "home": content on the home page's 62.5rem line (docs/home-page.md). */
   column?: "home";
   /**
    * Full-width work screen (store operations renewal, 2026-12-06): the children draw their own side menu and title
@@ -53,7 +53,7 @@ export default function SitePage({ title, description, descriptionPurpose, child
           {sidebar ? <SiteAccountLayout heading={heading} sidebar={sidebar}>{content}</SiteAccountLayout> : <>{heading}{content}</>}
         </div>
       </main>
-      <Footer column={column} />
+      <Footer />
     </>
   );
 }

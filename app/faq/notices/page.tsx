@@ -17,7 +17,7 @@ export default function AnnouncementsPage() {
         <AmSupportTop active="/faq/notices" title="공지사항" lead="서비스 소식과 점검 일정을 알려드려요." />
         <div className="am-sup-body"><div className="am-sup-wrap"><AmNoticeBoard /></div></div>
       </main>
-      <Footer column="home" />
+      <Footer />
     </>
   );
 }

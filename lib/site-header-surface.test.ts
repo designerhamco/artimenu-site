@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { usesHomeColumn, getSiteHeaderSurface, isHomeHeroHeaderOverlay, isHomeServiceHeaderOverlay } from "./site-header-policy";
+import { getSiteHeaderSurface, isHomeHeroHeaderOverlay, isHomeServiceHeaderOverlay } from "./site-header-policy";
 
 const navbarSource = readFileSync(
   new URL("../app/components/layout/Navbar.tsx", import.meta.url),
@@ -56,12 +56,10 @@ test("service header becomes transparent only over dark panels and restores at e
   for (const path of ["/services/basic","/services/dining","/services/display","/templates"]) assert.equal(isHomeServiceHeaderOverlay(path,-10,900,72),false);
 });
 
-test("pricing, support and templates share the home column with their header and footer; work pages do not", () => {
-  for (const path of ["/", "/pricing", "/faq", "/faq/notices", "/faq/notices/1", "/guides", "/templates", "/templates/cafe_real_matcha_a"]) assert.ok(usesHomeColumn(path), path);
-  for (const path of ["/mypage", "/mypage/operations", "/faqs", "/terms"]) assert.equal(usesHomeColumn(path), false, path);
-  for (const page of ["pricing", "faq", "faq/notices", "faq/notices/[id]", "guides", "templates/[templateKey]"]) {
-    assert.match(readFileSync(new URL(`../app/${page}/page.tsx`, import.meta.url), "utf8"), /<Footer column="home" \/>/);
-  }
-  assert.match(readFileSync(new URL("../app/templates/page.tsx", import.meta.url), "utf8"), /column="home"/);
-  for (const css of ["pricing", "support"]) assert.match(readFileSync(new URL(`../components/renewal/${css}.css`, import.meta.url), "utf8"), /max-width: var\(--site-column-max\)/);
+test("header and footer keep one width on every page; only the page body uses the home column", () => {
+  const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+  for (const file of ["Navbar.tsx", "Navbar.module.css", "Footer.tsx", "Footer.module.css"]) assert.doesNotMatch(read(`app/components/layout/${file}`), /home-column|footer-column|--site-column-max/);
+  for (const page of ["page", "pricing/page", "faq/page", "guides/page", "templates/[templateKey]/page"]) assert.doesNotMatch(read(`app/${page}.tsx`), /<Footer [a-z]/);
+  assert.match(read("app/templates/page.tsx"), /column="home"/);
+  for (const css of ["pricing", "support"]) assert.match(read(`components/renewal/${css}.css`), /max-width: var\(--site-column-max\)/);
 });

@@ -28,7 +28,7 @@ export default async function GuidesRoute({
           help={<AmSupportHelp variant="side" aiEnabled={isAiSupportChatEnabled()} />}
         />
       </main>
-      <Footer column="home" />
+      <Footer />
     </>
   );
 }

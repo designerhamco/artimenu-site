@@ -29,8 +29,8 @@
 .title { margin:0; text-shadow:0 2px 16px rgb(0 0 0 / 25%); }
 .wordSlot { display:inline-block; }
 .word { display:inline-block; }
-.actions { display:flex; gap:.625rem; margin-top:2.25rem; }
-.primary,.secondary { display:inline-flex; align-items:center; justify-content:center; height:56px; padding:0 1.5rem; border-radius:4px; font-size:var(--site-type-17); font-weight:var(--font-weight-strong); text-decoration:none; }
+.actions { display:flex; gap:.625rem; margin-top:1.75rem; }
+.primary,.secondary { display:inline-flex; align-items:center; justify-content:center; height:48px; padding:0 1.25rem; border-radius:4px; font-size:var(--site-type-15); font-weight:var(--font-weight-strong); text-decoration:none; }
 .primary { background:#ff4600; color:#fff; }
 .secondary { background:#fff; color:#000; }
 .primary:hover { background:#e63f00; }
@@ -49,7 +49,7 @@
 .story[data-layout="stacked"] .sceneCopy { align-items:flex-end; padding-bottom:72px; }
 .story[data-layout="stacked"] .copy { width:100%; max-width:none; }
 .story[data-layout="stacked"] .actions { margin-top:1.5rem; }
-.story[data-layout="stacked"] :is(.primary,.secondary) { flex:1 1 0; height:52px; padding:0; font-size:var(--site-type-16); }
+.story[data-layout="stacked"] :is(.primary,.secondary) { flex:1 1 0; height:48px; padding:0; }
 .story[data-layout="stacked"] .bars { right:var(--hero-content-left); bottom:24px; }
 .story[data-layout="stacked"] .bars button { flex:1; }
 /* Tablets keep the help button in the corner. */

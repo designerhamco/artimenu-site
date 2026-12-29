@@ -18,7 +18,7 @@ export default function PricingPage() {
       <main className="am am-price-page">
         <AmPricing />
       </main>
-      <Footer column="home" />
+      <Footer />
     </>
   );
 }
