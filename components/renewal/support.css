@@ -1,7 +1,7 @@
 /* 고객센터 (FAQ · 공지사항 · 이용가이드). Values from the SupFaq / SupNotice / SupNoticeDetail / SupGuide canvas (2026-12-05). */
 .am.am-sup { min-height: 100vh; background: #fff; letter-spacing: -0.01em; word-break: keep-all; }
-/* Same width and side gutters as every other site page (.site-container). */
-.am .am-sup-wrap { box-sizing: border-box; width: 100%; max-width: var(--site-content-max); margin: 0 auto; padding: 0 var(--site-gutter); }
+/* The home page column (2026-12-29), shared with the header and footer of these pages. */
+.am .am-sup-wrap { box-sizing: border-box; width: 100%; max-width: var(--site-column-max); margin: 0 auto; padding: 0 var(--site-gutter); }
 
 /* Top band */
 /* The gray band holds the centred kicker, title, search and popular questions. The tabs get their own
@@ -33,7 +33,7 @@
 
 /* Body + side column */
 .am .am-sup-body { padding: 56px 0 96px; }
-.am .am-sup-two { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 64px; align-items: start; }
+.am .am-sup-two { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(32px, 4.4vw, 64px); align-items: start; }
 .am .am-sup-side { position: sticky; top: calc(var(--site-header-height, 72px) + 24px); display: grid; gap: 2px; min-width: 0; }
 .am .am-sup-side-title { margin: 0 0 10px 12px; color: var(--am-subtle); font-size: 14px; font-weight: 600; }
 .am .am-sup-cats { display: grid; gap: 2px; }
@@ -173,7 +173,8 @@
 .am .am-sup-no { color: var(--am-subtle); font-size: 15px; letter-spacing: .04em; }
 .am .am-sup-ga > h2 { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 26px; font-weight: 700; letter-spacing: -0.04em; }
 .am .am-sup-ds { margin: 8px 0 0; color: var(--am-ink-3); font-size: 17px; line-height: 1.6; }
-.am .am-sup-gg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 28px; }
+/* The steps sit beside the video only where both keep 380px; otherwise under it. */
+.am .am-sup-gg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 32px; align-items: start; margin-top: 28px; }
 .am .am-sup-vid { display: grid; place-items: center; align-content: center; gap: 10px; aspect-ratio: 16 / 10; border-radius: 0; background: #f6f6f6; color: var(--am-subtle); font-size: 15px; text-align: center; }
 .am .am-sup-vid > svg { margin: 0 auto; color: var(--am-faint); }
 .am .am-sup-vid > b { color: var(--am-ink-3); font-size: 16px; }

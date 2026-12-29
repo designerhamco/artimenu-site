@@ -81,6 +81,9 @@ body {
 /* Home page (2026-12-29): the story below the hero is drawn at 1440px and grows or shrinks whole in steps
    (docs/home-page.md). Text sizes stay the shared tokens; only this one number changes with the window. */
 :root { --home-zoom: 1; }
+/* The 62.5rem line of the home page, shared by the public reading pages (pricing, support) with their header and footer. */
+:root { --site-column-max: 100%; }
+@media (min-width: 768px) { :root { --site-column-max: calc(62.5rem * var(--home-zoom) + var(--site-gutter) * 2); } }
 @media (max-width: 359px) { :root { --home-zoom: .82; } }
 @media (min-width: 360px) and (max-width: 389px) { :root { --home-zoom: .92; } }
 @media (min-width: 430px) and (max-width: 767px) { :root { --home-zoom: 1.1; } }

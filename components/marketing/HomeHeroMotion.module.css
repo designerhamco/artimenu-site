@@ -25,7 +25,7 @@
 .sceneCopy { position:absolute; inset:0; z-index:3; display:flex; align-items:center; color:#fff; pointer-events:none; }
 .copy { max-width:35rem; pointer-events:auto; }
 /* The copy starts on the same 62.5rem column as the sections below. */
-@media (min-width:1024px) { .story[data-layout="side"] .sceneCopy { max-width:calc(62.5rem * var(--home-zoom) + var(--site-gutter) * 2); } }
+@media (min-width:768px) { .story[data-layout] .sceneCopy { max-width:var(--site-column-max); } }
 .title { margin:0; text-shadow:0 2px 16px rgb(0 0 0 / 25%); }
 .wordSlot { display:inline-block; }
 .word { display:inline-block; }
