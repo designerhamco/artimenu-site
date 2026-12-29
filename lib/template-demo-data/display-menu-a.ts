@@ -813,7 +813,11 @@ function buildDisplayMenuAQaFixture(qaCase: DisplayMenuAQaCase) {
   return { categories, items };
 }
 
+/** The sample countdown runs for an hour from opening the preview or creating the menu, like the Basic starters. */
+export const DISPLAY_STARTER_COUNTDOWN_MINUTES = 60;
+
 export function buildDisplayMenuAPreviewData(qaCase: DisplayMenuAQaCase | null = null): MenuPageData {
+  const nowMs = Date.now();
   const pageSettings = { ...getDefaultPageSettings(), design: { appearance: getTemplateMenuAppearance("display_menu_a") } };
   const fixture = qaCase ? buildDisplayMenuAQaFixture(qaCase) : null;
   const categories = fixture?.categories ?? [...fullCategories, ...splitCategories];
@@ -855,13 +859,13 @@ export function buildDisplayMenuAPreviewData(qaCase: DisplayMenuAQaCase | null =
       id: `${siteId}-time-sale-cappuccino`,
       name: "클래식 커피 할인",
       scheduleType: "once",
-      startsAt: "2026-01-01T00:00:00.000Z",
-      endsAt: "2099-12-31T23:59:59.999Z",
+      startsAt: new Date(nowMs).toISOString(),
+      endsAt: new Date(nowMs + DISPLAY_STARTER_COUNTDOWN_MINUTES * 60_000).toISOString(),
       dailyStartTime: null,
       dailyEndTime: null,
       timezone: "Asia/Seoul",
-      timeDisplayMode: "message",
-      displayText: "클래식 커피 특별가",
+      timeDisplayMode: "countdown",
+      displayText: null,
       badgeText: "커피할인",
       badgeBackgroundColor: "#126CA8",
       items: [
@@ -1015,6 +1019,6 @@ export function buildDisplayMenuAPreviewData(qaCase: DisplayMenuAQaCase | null =
     socialLinks: [],
     timeSales: starterTimeSales,
     nextTimeSaleStartAt: null,
-    initialNowMs: Date.now(),
+    initialNowMs: nowMs,
   };
 }

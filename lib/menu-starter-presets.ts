@@ -14,7 +14,7 @@ import type { SocialLinkType } from "@/lib/social-links";
 import { CAFE_DESIGN_A_STITCH_SAMPLE } from "@/lib/template-demo-data/cafe-design-a";
 import { ONUE_STARTER } from "@/lib/template-demo-data/onue";
 import type { MenuDecorations } from "@/lib/menu-decorations";
-import { buildDisplayMenuAPreviewData } from "@/lib/template-demo-data/display-menu-a";
+import { DISPLAY_STARTER_COUNTDOWN_MINUTES, buildDisplayMenuAPreviewData } from "@/lib/template-demo-data/display-menu-a";
 import {
   SINGLE_PAGE_STARTER_TRANSLATION_LOCALES,
   getSinglePageStarterTranslations,
@@ -511,7 +511,7 @@ function cloneStarterPresetForTemplate(preset: StarterPreset, templateKey: strin
   };
 }
 
-function getStarterTimeSaleCampaignWindow(timeSale?: StarterTimeSale, now = new Date()) {
+function getStarterTimeSaleCampaignWindow(timeSale?: Pick<StarterTimeSale, "duration_minutes">, now = new Date()) {
   const start = Number.isFinite(now.getTime()) ? now : new Date();
   const end = new Date(start.getTime());
   const durationMinutes = timeSale?.duration_minutes;
@@ -3383,7 +3383,7 @@ async function createDisplayMenuAStarterData(
     });
     if (resolvedTargets.length === 0) continue;
 
-    const campaignWindow = getStarterTimeSaleCampaignWindow();
+    const campaignWindow = getStarterTimeSaleCampaignWindow(timeSale.timeDisplayMode === "countdown" ? { duration_minutes: DISPLAY_STARTER_COUNTDOWN_MINUTES } : undefined);
     const promotionSettings: Record<string, Json> = {
       time_display_mode: timeSale.timeDisplayMode,
       badge_text: timeSale.badgeText,

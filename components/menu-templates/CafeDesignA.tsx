@@ -848,13 +848,15 @@ function TimeSaleMenuBadge({ timeSale, locale }: { timeSale: PublicTimeSale; loc
   const displayText = timeSale.displayText?.trim() ?? "";
   let label = "";
   let accessibleLabel = "";
-  const isDigitalCountdown = timeSale.timeDisplayMode === "countdown";
+  const isDigitalOnly = timeSale.timeDisplayMode === "countdown";
+  const isDigitalCountdown = isDigitalOnly || timeSale.timeDisplayMode === "message_and_countdown";
 
   if (timeSale.timeDisplayMode === "message") {
     label = displayText;
   } else if (timeSale.timeDisplayMode === "message_and_countdown") {
     if (displayText && activeEndsAtMs != null && activeEndsAtMs > nowMs) {
-      label = `${displayText} · ${formatCountdownLabel(activeEndsAtMs, nowMs, locale)}`;
+      label = `${displayText} · ${formatTimeSaleDigitalCountdownLabel(activeEndsAtMs, nowMs)}`;
+      accessibleLabel = `${displayText} · ${formatCountdownLabel(activeEndsAtMs, nowMs, locale)}`;
     }
   } else if (timeSale.timeDisplayMode === "countdown") {
     if (activeEndsAtMs != null && activeEndsAtMs > nowMs) {
@@ -876,7 +878,7 @@ function TimeSaleMenuBadge({ timeSale, locale }: { timeSale: PublicTimeSale; loc
       aria-label={isDigitalCountdown ? accessibleLabel : undefined}
     >
       <Clock3 aria-hidden="true" focusable="false" className="cafe-a-time-sale-time-icon" strokeWidth={2} />
-      <span className={`tracking-normal ${isDigitalCountdown ? "cafe-a-time-sale-digital-value" : ""}`} aria-hidden={isDigitalCountdown ? true : undefined}>
+      <span className={`tracking-normal ${isDigitalOnly ? "cafe-a-time-sale-digital-value" : ""}`} aria-hidden={isDigitalCountdown ? true : undefined}>
         <ScriptAwareText text={label} />
       </span>
     </span>

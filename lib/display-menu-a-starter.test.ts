@@ -19,7 +19,7 @@ test("Summer Blue starter keeps a concise menu and distinct discount copy", () =
     data.timeSales.map((sale) => [sale.badgeText, sale.displayText]),
     [
       ["시즌할인", "썸머 시그니처 특별가"],
-      ["커피할인", "클래식 커피 특별가"],
+      ["커피할인", null],
     ],
   );
   const targets = data.timeSales.flatMap((sale) => sale.items).map((target) => ({
@@ -48,8 +48,10 @@ test("Summer Blue starter keeps a concise menu and distinct discount copy", () =
     );
   }
 
-  const activeSales = getActiveDisplayMenuTimeSalesByItemId(data.timeSales, Date.parse("2026-09-14T03:00:00.000Z"));
+  const activeSales = getActiveDisplayMenuTimeSalesByItemId(data.timeSales, Date.now() + 1000);
   assert.equal(activeSales.size, 2);
+  assert.deepEqual(data.timeSales.map((sale) => sale.timeDisplayMode), ["message", "countdown"]);
+  assert.equal(Date.parse(data.timeSales[1].endsAt ?? "") - Date.parse(data.timeSales[1].startsAt ?? ""), 60 * 60_000);
   const basilSale = data.timeSales[0];
   const cappuccinoSale = data.timeSales[1];
   assert.equal(activeSales.get(basilSale.items[0].menuItemId)?.optionItemsByPriceColumnId.get(basilSale.items[0].priceColumnId ?? "")?.salePrice, 5700);

@@ -24,3 +24,12 @@ test("saved optional time-sale badge ink is validated without changing automatic
   assert.equal(getTimeSaleBadgeTextColorFromSettings({}), undefined);
   assert.equal(getTemplateTimeSaleBadgeTextColor("cafe_design_a", "#ffffff"), "#191C1B");
 });
+
+test("both countdown modes show the digital clock, with words kept for screen readers", async () => {
+  const { getMenuTimeSaleAuxiliaryLabels } = await import("./menu-time-sale-display");
+  const nowMs = Date.parse("2026-09-21T00:00:00.000Z");
+  const sale = { scheduleType: "once" as const, startsAt: new Date(nowMs - 60_000).toISOString(), endsAt: new Date(nowMs + (42 * 60 + 18) * 1000).toISOString(), dailyStartTime: null, dailyEndTime: null, timezone: "Asia/Seoul", displayText: "오늘만 특가" };
+  assert.deepEqual(getMenuTimeSaleAuxiliaryLabels({ ...sale, timeDisplayMode: "countdown" }, nowMs, "ko"), ["00:42:18"]);
+  assert.deepEqual(getMenuTimeSaleAuxiliaryLabels({ ...sale, timeDisplayMode: "message_and_countdown" }, nowMs, "ko"), ["오늘만 특가", "00:42:18"]);
+  assert.deepEqual(getMenuTimeSaleAuxiliaryLabels({ ...sale, timeDisplayMode: "countdown" }, nowMs, "ko", "words"), ["43분 남음"]);
+});

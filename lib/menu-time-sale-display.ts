@@ -141,13 +141,14 @@ export function getActiveMenuTimeSaleEndMs(timeSale: MenuTimeSaleDisplaySource, 
   return getActiveTimeSaleWindowEndMs(getTimeSaleSchedule(timeSale), nowMs);
 }
 
-export function getMenuTimeSaleAuxiliaryLabels(timeSale: MenuTimeSaleDisplaySource, nowMs: number, locale: SupportedLocale) {
+/** "digital" is what the menu shows (00:42:18); "words" is the same time for screen readers. */
+export function getMenuTimeSaleAuxiliaryLabels(timeSale: MenuTimeSaleDisplaySource, nowMs: number, locale: SupportedLocale, countdownFormat: "digital" | "words" = "digital") {
   if (!isMenuTimeSaleActive(timeSale, nowMs)) return [];
 
   const activeEndsAtMs = getActiveMenuTimeSaleEndMs(timeSale, nowMs);
   const displayText = timeSale.displayText?.trim() ?? "";
   const countdownText = activeEndsAtMs != null && activeEndsAtMs > nowMs
-    ? formatTimeSaleCountdownLabel(activeEndsAtMs, nowMs, locale)
+    ? countdownFormat === "words" ? formatTimeSaleCountdownLabel(activeEndsAtMs, nowMs, locale) : formatTimeSaleDigitalCountdownLabel(activeEndsAtMs, nowMs)
     : "";
 
   if (timeSale.timeDisplayMode === "message") return displayText ? [displayText] : [];
