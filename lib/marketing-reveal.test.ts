@@ -5,7 +5,7 @@ import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import MarketingCopyReveal, { MARKETING_REVEAL_LINE } from "../components/marketing/MarketingCopyReveal";
 
-test("home sections appear once, once they rise past 60% of the screen, and are never hidden before scripts run", () => {
+test("introduction blocks appear once, once they rise past 60% of the screen, and are never hidden before scripts run", () => {
   const markup = renderToStaticMarkup(createElement(MarketingCopyReveal, { group: true, delay: 150 } as ComponentProps<typeof MarketingCopyReveal>, createElement("article", null, "카드")));
   // The server render is visible: only a script that finds the block below the line hides it.
   assert.doesNotMatch(markup, /data-reveal/);
@@ -21,8 +21,6 @@ test("home sections appear once, once they rise past 60% of the screen, and are 
   assert.match(css, /opacity 1s/);
   // The device mockup follows its heading a little later; cards follow one another.
   assert.match(readFileSync(new URL("../components/marketing/DevicePlatformStory.tsx", import.meta.url), "utf8"), /styles\.visual\}`\} delay=\{250\}/);
-  const home = readFileSync(new URL("../components/marketing/MarketingPages.tsx", import.meta.url), "utf8");
-  for (const grid of ["bentoGrid", "capabilityGrid", "priceGrid"]) assert.match(home, new RegExp(`<MarketingCopyReveal group className=\\{styles\\.${grid}\\}>`));
 });
 
 test("on phones the AI help launcher steps aside while the home hero is on screen, also for keyboards and screen readers", () => {
@@ -30,6 +28,8 @@ test("on phones the AI help launcher steps aside while the home hero is on scree
   assert.match(launcher, /useOverHomeHero\(usePathname\(\) === "\/"\)/);
   assert.match(launcher, /"\(max-width: 767px\)"/);
   assert.match(launcher, /ratio >= \.5/);
+  // The hero is taller than the screen, so its pinned stage is what the launcher watches.
+  assert.match(launcher, /\[data-hero-motion\] > :first-child/);
   assert.match(launcher, /data-over-hero=\{hiddenOverHero\} inert=\{hiddenOverHero\} aria-hidden=\{hiddenOverHero \|\| undefined\}/);
   assert.doesNotMatch(launcher, /addEventListener\("scroll"/);
   const css = readFileSync(new URL("../styles/site-design.css", import.meta.url), "utf8");

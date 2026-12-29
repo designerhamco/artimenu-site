@@ -40,6 +40,11 @@ export function heroPlaybackAt(elapsedMs: number) {
   }
   return { chapter: 0, fraction: 0 };
 }
+/** Pinned scroll distance → scene, in four equal steps. */
+export function heroSceneAtScroll(scrolled: number, travel: number) {
+  if (!(travel > 0) || !Number.isFinite(scrolled)) return 0;
+  return Math.max(0, Math.min(HERO_CAFE_CHAPTERS.length - 1, Math.floor(scrolled / travel * HERO_CAFE_CHAPTERS.length)));
+}
 export const HERO_COUNTER_TIMELINE = { browse: [5, 21], focus: [21, 27], zoom: [28, 36] } as const;
 export const HERO_SALE_HIGHLIGHT = { start: 36.5, end: 45.5, cycles: 3, spread: 14 } as const;
 export function heroSaleHighlightAt(seconds: number) {

@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { HERO_CAFE_CHAPTERS, HERO_CAFE_PHOTOS, HERO_CAFE_SCREENS, HERO_CHAPTER_DURATION_MS, HERO_TEMPLATE_SCREENS, HERO_COUNTER_TIMELINE, HERO_PHONE_TIMELINE, HERO_PLAYBACK_MS, heroTween, heroPlaybackAt, heroSaleZoom, heroSaleHighlightAt, heroScreenMatrix, heroScaleQuad, heroTemplateAt, heroPulseAt, type HeroQuad, type HeroScreenRect } from "@/lib/hero-cafe-motion";
+import { HERO_CAFE_CHAPTERS, HERO_CAFE_PHOTOS, HERO_CAFE_SCREENS, HERO_CHAPTER_DURATION_MS, HERO_TEMPLATE_SCREENS, HERO_COUNTER_TIMELINE, HERO_PHONE_TIMELINE, HERO_PLAYBACK_MS, heroTween, heroPlaybackAt, heroPlaybackStartMs, heroSceneAtScroll, heroSegmentProgressAt, heroSaleZoom, heroSaleHighlightAt, heroScreenMatrix, heroScaleQuad, heroTemplateAt, heroPulseAt, type HeroQuad, type HeroScreenRect } from "@/lib/hero-cafe-motion";
 import styles from "./HomeHeroMotion.module.css";
 import HeroMobileMenu from "./HeroMobileMenu";
 import HeroSaleHighlight from "./HeroSaleHighlight";
@@ -51,7 +51,7 @@ export default function HomeHeroMotion() {
   // Phones get the flat pre-composited photo; unknown/server renders show only the active scene.
   const [flat,setFlat]=useState<boolean|null>(null), [stacked,setStacked]=useState(false);
   const [preparedChapters, setPreparedChapters] = useState<readonly number[]>([0]);
-  // 2026-12-17: plays by itself inside one screen, repeating; captured menus only (no live previews).
+  // 2026-12-29: plays by itself and also follows the scroll — one scroll step is one scene, and a finished scene moves the page on.
   const playing=loaded&&inView&&visible&&!reduced&&flat!==null;
   const {chapter,fraction:localProgress}=heroPlaybackAt(elapsed);
   const selected=heroTemplateAt(localProgress);
@@ -67,18 +67,44 @@ export default function HomeHeroMotion() {
     void firstPhoto.current?.decode().then(()=>{if(active)setLoaded(true);}).catch(()=>{});
     return()=>{active=false;};
   },[]);
+  const clock=useRef(0), touching=useRef(false), lastScroll=useRef(0);
+  const seek=useCallback((ms:number)=>{clock.current=Math.min(HERO_PLAYBACK_MS-1,Math.max(0,ms));setElapsed(clock.current);},[]);
+  const sceneTop=useCallback((index:number)=>{
+    const box=root.current!.getBoundingClientRect(),travel=box.height-stage.current!.getBoundingClientRect().height;
+    return Math.ceil(window.scrollY+box.top+travel*index/HERO_CAFE_CHAPTERS.length);
+  },[]);
+  const showScene=(index:number)=>{seek(heroPlaybackStartMs(index));if(!reduced)window.scrollTo({top:sceneTop(index),behavior:"instant"});};
+  useEffect(()=>{
+    if(reduced)return;
+    const follow=()=>{
+      const box=root.current?.getBoundingClientRect();if(!box||!stage.current)return;
+      lastScroll.current=performance.now();
+      const next=heroSceneAtScroll(-box.top,box.height-stage.current.getBoundingClientRect().height);
+      if(next!==heroPlaybackAt(clock.current).chapter)seek(heroPlaybackStartMs(next));
+    };
+    const hold=()=>{touching.current=true;},release=()=>{touching.current=false;};
+    follow();lastScroll.current=0;
+    window.addEventListener("scroll",follow,{passive:true});
+    window.addEventListener("touchstart",hold,{passive:true});window.addEventListener("touchend",release);window.addEventListener("touchcancel",release);
+    return()=>{window.removeEventListener("scroll",follow);window.removeEventListener("touchstart",hold);window.removeEventListener("touchend",release);window.removeEventListener("touchcancel",release);};
+  },[reduced,seek]);
   useEffect(()=>{
     if(!playing)return;
     let last=performance.now(),frame=0;
     const tick=(now:number)=>{
+      frame=requestAnimationFrame(tick);
       // A long frame (or a throttled tab) never skips more than 100ms of the story.
       const step=Math.min(100,Math.max(0,now-last));last=now;
-      setElapsed(current=>(current+step)%HERO_PLAYBACK_MS);
-      frame=requestAnimationFrame(tick);
+      const from=heroPlaybackAt(clock.current).chapter,next=clock.current+step;
+      if(from===HERO_CAFE_CHAPTERS.length-1||next<heroPlaybackStartMs(from+1)){if(clock.current<HERO_PLAYBACK_MS-1)seek(next);return;}
+      // The person's own scrolling always wins; the last scene stays until they move on.
+      if(touching.current||now-lastScroll.current<250){seek(heroPlaybackStartMs(from+1)-1);return;}
+      seek(heroPlaybackStartMs(from+1));
+      window.scrollTo({top:sceneTop(from+1),behavior:"instant"});
     };
     frame=requestAnimationFrame(tick);
     return()=>cancelAnimationFrame(frame);
-  },[playing]);
+  },[playing,seek,sceneTop]);
   // Request the next scene's photo during the current one, and keep prepared planes mounted for fades.
   // Adjusted while rendering (guarded), so no extra effect pass is needed.
   const missingChapters=[chapter,...(localProgress>=.35?[(chapter+1)%HERO_CAFE_CHAPTERS.length]:[])].filter(index=>!preparedChapters.includes(index));
@@ -95,7 +121,7 @@ export default function HomeHeroMotion() {
     let scheduled=0;const schedule=()=>{if(!scheduled)scheduled=requestAnimationFrame(()=>{scheduled=0;update();});};
     // An explicit logo click restarts the story before its previous scene can fade out.
     const restartScene=()=>{
-      setElapsed(0);
+      seek(0);
       setRestart(current=>({revision:current.revision+1,atStart:true}));
     };
     const observer=new ResizeObserver(schedule);if(stage.current)observer.observe(stage.current);
@@ -103,7 +129,7 @@ export default function HomeHeroMotion() {
     window.addEventListener(HOME_START_EVENT,restartScene);
     window.addEventListener("resize",schedule);update();
     return()=>{cancelAnimationFrame(scheduled);observer.disconnect();window.removeEventListener("resize",schedule);window.removeEventListener(HOME_START_EVENT,restartScene);};
-  },[]);
+  },[seek]);
   // Measure the stage itself: an observer's first report can arrive before layout and never repeat.
   useEffect(()=>{
     const element=stage.current;if(!element)return;
@@ -139,7 +165,6 @@ export default function HomeHeroMotion() {
     event.preventDefault();
     const inset=parseFloat(getComputedStyle(target).scrollMarginTop)||0;
     window.scrollTo({top:Math.ceil(window.scrollY+target.getBoundingClientRect().top-inset),behavior:reduced?"instant":"smooth"});
-    document.getElementById("device-platform-heading")?.focus({preventScroll:true});
   };
   return <section ref={root} className={styles.story} data-hero-motion data-chapter={chapter} data-presentation={flat===null?"pending":flat?"stills":"photo"} data-autoplay={playing} data-template={selected} data-progress={localProgress.toFixed(3)} data-layout={stacked?"stacked":"side"} data-image-ready={loaded} data-in-view={inView} data-reduced={reduced} aria-label="매장에서 만나는 아티메뉴" style={{"--hero-content-left":`${size.contentLeft}px`,"--hero-content-width":`${size.contentWidth}px`} as CSSProperties}>
     <div ref={stage} className={styles.stage} data-rendering={(inView || elapsed === 0) && visible}>
@@ -188,6 +213,9 @@ export default function HomeHeroMotion() {
         </div>
       </div>
       <a className={styles.scrollCue} href="#device-platform" onClick={scrollDown} data-hero-scroll-cue>아래로 내려 보기 <span aria-hidden="true">↓</span></a>
+      <div className={styles.bars} role="group" aria-label="장면 고르기" data-hero-bars>
+        {HERO_SCENE_WORDS.map((word,index)=><button key={word} type="button" aria-label={word} aria-current={index===chapter||undefined} onClick={()=>showScene(index)}><span style={{transform:`scaleX(${reduced?Number(index<=chapter):heroSegmentProgressAt(index,chapter,localProgress)})`}}/></button>)}
+      </div>
     </div>
   </section>;
 }

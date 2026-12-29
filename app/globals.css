@@ -78,6 +78,20 @@ body {
   padding-inline: var(--site-gutter);
 }
 
+/* Home page (2026-12-29): the story below the hero is drawn at 1440px and grows or shrinks whole in steps
+   (docs/home-page.md). Text sizes stay the shared tokens; only this one number changes with the window. */
+:root { --home-zoom: 1; }
+@media (max-width: 359px) { :root { --home-zoom: .82; } }
+@media (min-width: 360px) and (max-width: 389px) { :root { --home-zoom: .92; } }
+@media (min-width: 430px) and (max-width: 767px) { :root { --home-zoom: 1.1; } }
+@media (min-width: 540px) and (max-width: 767px) and (min-height: 700px) { :root { --home-zoom: 1.35; } }
+@media (min-width: 768px) and (max-width: 1023px) { :root { --home-zoom: .72; } }
+@media (min-width: 1024px) and (max-width: 1279px) { :root { --home-zoom: .8; } }
+@media (min-width: 1280px) and (max-width: 1439px) { :root { --home-zoom: .9; } }
+@media (min-width: 1728px) and (min-height: 900px) { :root { --home-zoom: 1.2; } }
+@media (min-width: 2200px) and (min-height: 1200px) { :root { --home-zoom: 1.5; } }
+@media (min-width: 3200px) and (min-height: 1700px) { :root { --home-zoom: 2; } }
+
 /* Marketing gutters remain shared; the current homepage bounds content only. */
 .site-marketing-container {
   width: 100%;

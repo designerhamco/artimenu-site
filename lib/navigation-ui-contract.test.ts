@@ -7,14 +7,14 @@ function readSource(relativePath: string) {
   return readFileSync(new URL(`../${relativePath}`, import.meta.url), "utf8");
 }
 
-test("모바일 전체 메뉴는 공통 Dialog와 같은 단계의 고객센터 펼침 탐색을 사용한다", () => {
+test("모바일 전체 메뉴는 공통 Dialog와 같은 단계의 서비스·고객센터 펼침 탐색을 사용한다", () => {
   const navbarSource = readSource("app/components/layout/Navbar.tsx");
   const menuSource = readSource("components/layout/MobileSiteMenu.tsx");
   assert.match(navbarSource, /<Dialog.Content/);
   assert.match(navbarSource, /<MobileSiteMenu/);
   assert.match(menuSource, /<CollapsibleTrigger asChild>/);
-  assert.match(menuSource, /aria-controls=\{supportId\}/);
-  assert.match(menuSource, /SITE_SUPPORT_LINKS.map/);
+  assert.match(menuSource, /aria-controls=\{`\$\{groupId\}-\$\{item\.label\}`\}/);
+  assert.match(menuSource, /item\.links\.map/);
   for (const label of ["로그인", "회원가입", "내 메뉴판", "매장 운영", "로그아웃"]) assert.ok(menuSource.includes(label));
   assert.doesNotMatch(menuSource, /href="\/apply"/);
   assert.match(menuSource, /<SiteNavigationLabel item=\{item\}/);

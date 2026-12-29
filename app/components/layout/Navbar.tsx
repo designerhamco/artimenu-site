@@ -19,7 +19,7 @@ import { useIsMobile } from '@/app/components/ui/use-mobile';
 import { Popover, PopoverContent, PopoverTrigger } from '@/app/components/ui/popover';
 import styles from './Navbar.module.css';
 import { NewWindowIndicator } from '@/app/components/ui/new-window-indicator';
-import SupportNavigation from '@/components/layout/SupportNavigation';
+import NavigationDropdown from '@/components/layout/NavigationDropdown';
 import { SITE_NAV_ITEMS as NAV_ITEMS, isSiteNavItemActive as isNavItemActive, type NavigationAccount } from '@/lib/site-navigation';
 import MobileSiteMenu from '@/components/layout/MobileSiteMenu';
 import HomeStartLink from '@/components/layout/HomeStartLink';
@@ -325,10 +325,10 @@ const Navbar = () => {
 
   return (
     <Dialog.Root open={isOpen} onOpenChange={setIsOpen}>
-      <nav aria-label="공식 사이트 메뉴" data-site-header data-site-control-kit={standardControls ? "standard" : undefined} data-header-surface={getSiteHeaderSurface(pathname)} data-scrolled={isScrolled} data-home-hero={homeHeroHeader} data-home-basic-approach={homeHeaderSurface === "clear" || undefined} className={styles.shell}>
-        <div className={`site-container relative flex h-full items-center justify-between ${styles.panel}`}>
+      <nav aria-label="공식 사이트 메뉴" data-site-header data-site-control-kit={standardControls ? "standard" : undefined} data-header-surface={getSiteHeaderSurface(pathname)} data-scrolled={isScrolled} data-home-hero={homeHeroHeader} className={styles.shell}>
+        <div data-home-column={pathname === "/" ? authState.isAuthenticated ? "account" : "guest" : undefined} className={`site-container relative flex h-full items-center justify-between ${styles.panel}`}>
           <HomeStartLink className={`group z-50 flex shrink-0 items-center ${styles.brand}`}>
-            <span className={styles.wordmark}>ArtiMenu</span>
+            <span className={styles.wordmark}>아티메뉴</span>
           </HomeStartLink>
 
           <div className={styles.primaryNav}>
@@ -340,7 +340,7 @@ const Navbar = () => {
                   key={item.path}
                   className="relative flex h-full items-center"
                 >
-                  {item.path === "/faq" ? <SupportNavigation pathname={pathname} /> : <ServiceHomeLink
+                  {item.links ? <NavigationDropdown label={item.label} links={item.links} active={isActive} pathname={pathname} /> : <ServiceHomeLink
                     href={item.path}
                     instant
                     aria-current={isActive ? item.sectionId ? 'location' : 'page' : undefined}

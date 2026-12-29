@@ -3,10 +3,10 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { ArrowUpRight, ChevronDown } from "@/app/components/ui/site-arrow";
 import styles from "./Footer.module.css";
 import ServiceHomeLink from "@/components/layout/ServiceHomeLink";
-import { SERVICE_HOME_HREFS } from "@/lib/service-home-navigation";
+import { HOME_OPERATIONS_HREF, SERVICE_HOME_HREFS } from "@/lib/service-home-navigation";
 
 const groups = [
-  { title: "서비스", links: [["베이직", SERVICE_HOME_HREFS.basic], ["다이닝", SERVICE_HOME_HREFS.dining], ["디스플레이", SERVICE_HOME_HREFS.display], ["디자인 템플릿", "/templates"]] },
+  { title: "서비스", links: [["베이직", SERVICE_HOME_HREFS.basic], ["다이닝", SERVICE_HOME_HREFS.dining], ["디스플레이", SERVICE_HOME_HREFS.display], ["주문·주방 관리", HOME_OPERATIONS_HREF], ["디자인 템플릿", "/templates"], ["요금", "/pricing"]] },
   { title: "이용 안내", links: [["자주 묻는 질문", "/faq"], ["공지사항", "/faq/notices"], ["이용가이드", "/guides"], ["마이 메뉴", "/mypage"]] },
 ] as const;
 
@@ -55,7 +55,7 @@ const Footer = () => {
           <div className={styles.content}>
             <div className={styles.top}>
               <div className={styles.identity}>
-                <Link href="/" className={styles.brand} aria-label="ArtiMenu 홈">ArtiMenu</Link>
+                <Link href="/" className={styles.brand} aria-label="아티메뉴 홈">아티메뉴</Link>
                 <p>디지털 혁신과 시각적 스토리텔링을 통해<br />다이닝 경험의 새로운 장면을 만듭니다.</p>
               </div>
               <nav className={`${styles.navigation} ${styles.desktopNavigation}`} aria-label="푸터 메뉴">
@@ -129,7 +129,6 @@ const Footer = () => {
                 </div>
               </div>
             </div>
-            <p className={styles.wordmark} aria-hidden="true">ArtiMenu</p>
           </div>
         </div>
       </div>

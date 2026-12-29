@@ -4,7 +4,7 @@ import test from "node:test";
 import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import HomeHeroMotion from "../components/marketing/HomeHeroMotion";
-import {HERO_CAFE_CHAPTERS,HERO_CAFE_SCREENS,HERO_CHAPTER_DURATION_MS,HERO_CHAPTER_PLAYBACK_MS,HERO_PLAYBACK_MS,HERO_COUNTER_TIMELINE,HERO_SALE_HIGHLIGHT,HERO_PHONE_TIMELINE,heroTween,heroPlaybackAt,heroPlaybackStartMs,heroScreenMatrix,heroScaleQuad,heroSaleZoom,heroSaleHighlightAt,heroDemoPhase,heroTemplateAt,heroPulseAt,heroPhoneValue,heroSegmentProgressAt,type HeroQuad} from "./hero-cafe-motion";
+import { heroSceneAtScroll,HERO_CAFE_CHAPTERS,HERO_CAFE_SCREENS,HERO_CHAPTER_DURATION_MS,HERO_CHAPTER_PLAYBACK_MS,HERO_PLAYBACK_MS,HERO_COUNTER_TIMELINE,HERO_SALE_HIGHLIGHT,HERO_PHONE_TIMELINE,heroTween,heroPlaybackAt,heroPlaybackStartMs,heroScreenMatrix,heroScaleQuad,heroSaleZoom,heroSaleHighlightAt,heroDemoPhase,heroTemplateAt,heroPulseAt,heroPhoneValue,heroSegmentProgressAt,type HeroQuad} from "./hero-cafe-motion";
 
 test("initial hero renders no nested applications and one capture per venue screen",()=>{
  const markup=renderToStaticMarkup(createElement(HomeHeroMotion));
@@ -68,16 +68,22 @@ test("QR enlargement preserves the sticker center and every edge angle",()=>{
   for(let i=0;i<4;i++)assert.ok(Math.abs((outline[(i+1)%4][axis]-outline[i][axis])-(sticker[(i+1)%4][axis]-sticker[i][axis])*1.4)<1e-8);
  }
 });
-test("hero runs on its own clock with captured menus only, never live previews or page scrolling",()=>{
+test("hero plays by itself with captured menus, follows the scroll one scene per step, and holds the last scene",()=>{
  const component=readFileSync(new URL("../components/marketing/HomeHeroMotion.tsx",import.meta.url),"utf8");
  const css=readFileSync(new URL("../components/marketing/HomeHeroMotion.module.css",import.meta.url),"utf8");
  assert.match(component,/requestAnimationFrame\(tick\)/);
  assert.match(component,/Math\.min\(100,/);
  assert.match(component,/const playing=loaded&&inView&&visible&&!reduced&&flat!==null/);
- assert.doesNotMatch(component,/HeroLiveMenu|<iframe|setInterval|setTimeout|addEventListener\("scroll"/);
+ assert.doesNotMatch(component,/HeroLiveMenu|<iframe|setInterval|setTimeout/);
+ assert.match(component,/heroSceneAtScroll\(/);
+ assert.match(component,/touching\.current\|\|now-lastScroll\.current<250/);
+ assert.match(component,/HERO_SCENE_WORDS\.map\(\(word,index\)=><button/);
+ assert.deepEqual([-50,0,249,250,500,999,1000,NaN].map(y=>heroSceneAtScroll(y,1000)),[0,0,0,1,2,3,3,0]);
+ assert.equal(heroSceneAtScroll(100,0),0);
  assert.match(component,/HERO_SCENE_GROWTH-1\)\*progressFor\(index\)/);
  assert.match(component,/const zoom=reduced\?1:/);
- assert.match(css,/\.story \{[^}]*height:100svh/);
+ assert.match(css,/\.story \{[^}]*height:280svh/);
+ assert.match(css,/prefers-reduced-motion:reduce\) \{\s*\.story \{ height:100svh/);
  const times=[0,HERO_PHONE_TIMELINE.item[1],HERO_PHONE_TIMELINE.add[1],HERO_PHONE_TIMELINE.cart[1],HERO_PHONE_TIMELINE.typing[1],HERO_PHONE_TIMELINE.order[1],66];
  const forwards=times.map(t=>heroDemoPhase("phone",t));
  const backwards=[...times].reverse().map(t=>heroDemoPhase("phone",t));

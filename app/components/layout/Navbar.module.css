@@ -9,14 +9,13 @@
   transition: background-color 240ms ease, color 240ms ease;
 }
 /* Design standard ⑬ (2026-12-05): white header with one 1px line below; the current page is a black 2px underline. */
-.shell[data-header-surface="default"]:not([data-home-hero="true"]):not([data-home-basic-approach="true"]) { background: var(--ui-surface); }
+.shell[data-header-surface="default"]:not([data-home-hero="true"]) { background: var(--ui-surface); }
 .shell[data-scrolled="true"] { background: var(--ui-surface); }
 .shell[data-header-surface="dark"][data-scrolled="false"] {
   color: #fff;
   --site-header-link-hover: rgb(255 255 255 / 75%);
 }
 .shell[data-header-surface="dark"][data-scrolled="false"] .accountDivider { background: rgb(255 255 255 / 30%); }
-.shell[data-home-basic-approach="true"] { background: transparent; transition-property: color; }
 .shell[data-home-hero="true"] {
   background: transparent;
   color: var(--ui-media-ink);
@@ -27,7 +26,10 @@
   background: transparent;
   border-radius: var(--ui-radius-control);
 }
-.wordmark { font-size: var(--site-type-28); font-weight: 700; line-height: 1; letter-spacing: -.055em; }
+/* Home: the header lines up with the page's 62.5rem column; signed-in tools need the room below 1728px. */
+@media (min-width: 1280px) { .panel[data-home-column="guest"] { max-width: calc(62.5rem * var(--home-zoom) + var(--site-gutter) * 2); } }
+@media (min-width: 1728px) and (min-height: 900px) { .panel[data-home-column="account"] { max-width: calc(62.5rem * var(--home-zoom) + var(--site-gutter) * 2); } }
+.wordmark { font-size: var(--site-type-24); font-weight: 700; line-height: 1; letter-spacing: -.03em; }
 .primaryNav { display: none; }
 .actions, .drawerHeaderActions { gap: clamp(.5rem, 1.5vw, 1.25rem); }
 .accountTools { display: contents; }

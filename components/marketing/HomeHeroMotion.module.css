@@ -1,4 +1,5 @@
-.story { position:relative; height:100svh; background:#e8e1d7; }
+/* Each scene is one short scroll step; the stage stays pinned until the fourth is done. */
+.story { position:relative; height:280svh; background:#e8e1d7; }
 .stage { position:sticky; top:0; height:100svh; overflow:clip; isolation:isolate; }
 .scene,.plane { position:absolute; inset:0; overflow:hidden; }
 .scene { pointer-events:none; }
@@ -23,6 +24,8 @@
 .headerShade { position:absolute; z-index:1; inset:0 0 auto; height:calc(var(--site-header-height) + 3.5rem); background:linear-gradient(180deg,rgb(0 0 0 / 45%),transparent); pointer-events:none; }
 .sceneCopy { position:absolute; inset:0; z-index:3; display:flex; align-items:center; color:#fff; pointer-events:none; }
 .copy { max-width:35rem; pointer-events:auto; }
+/* The copy starts on the same 62.5rem column as the sections below. */
+@media (min-width:1024px) { .story[data-layout="side"] .sceneCopy { max-width:calc(62.5rem * var(--home-zoom) + var(--site-gutter) * 2); } }
 .title { margin:0; text-shadow:0 2px 16px rgb(0 0 0 / 25%); }
 .wordSlot { display:inline-block; }
 .word { display:inline-block; }
@@ -32,15 +35,25 @@
 .secondary { background:#fff; color:#000; }
 .primary:hover { background:#e63f00; }
 .secondary:hover { background:#f6f6f6; }
-.primary:focus-visible,.secondary:focus-visible,.scrollCue:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+.primary:focus-visible,.secondary:focus-visible,.bars button:focus-visible,.scrollCue:focus-visible { outline:2px solid #fff; outline-offset:3px; }
 .scrollCue { position:absolute; z-index:3; left:50%; bottom:1.5rem; transform:translateX(-50%); color:#fff; font-size:var(--site-type-13); font-weight:var(--font-weight-semibold); text-decoration:none; opacity:.85; }
 .scrollCue:hover { opacity:1; }
+.story[data-layout="stacked"] .scrollCue { display:none; }
+@media (max-width:1023px) { .scrollCue { display:none; } }
+.bars { position:absolute; z-index:3; left:var(--hero-content-left); bottom:44px; display:flex; gap:8px; }
+.bars button { position:relative; width:72px; height:28px; padding:0; border:0; background:none; cursor:pointer; }
+.bars button::before,.bars span { content:""; position:absolute; inset:calc(50% - 1.5px) 0 auto; height:3px; border-radius:2px; background:#fff; }
+.bars button::before { opacity:.35; }
+.bars button:hover::before { opacity:.6; }
+.bars span { transform-origin:0 50%; }
 .story[data-layout="stacked"] .sceneCopy { align-items:flex-end; padding-bottom:72px; }
 .story[data-layout="stacked"] .copy { width:100%; max-width:none; }
 .story[data-layout="stacked"] .actions { margin-top:1.5rem; }
 .story[data-layout="stacked"] :is(.primary,.secondary) { flex:1 1 0; height:52px; padding:0; font-size:var(--site-type-16); }
-.story[data-layout="stacked"] .scrollCue { display:none; }
-@media (max-width:1023px) { .scrollCue { display:none; } }
+.story[data-layout="stacked"] .bars { right:var(--hero-content-left); bottom:24px; }
+.story[data-layout="stacked"] .bars button { flex:1; }
+/* Tablets keep the help button in the corner. */
+@media (min-width:768px) { .story[data-layout="stacked"] .bars { right:calc(var(--hero-content-left) + 4.5rem); } }
 .cue { position:absolute; z-index:5; display:grid; place-items:center; width:28px; height:28px; border:1px solid rgb(255 255 255 / 85%); border-radius:50%; background:rgb(16 20 22 / 45%); color:#fff; pointer-events:none; box-shadow:0 1px 4px rgb(0 0 0 / 16%); }
 .cue svg { width:18px; height:18px; }
 .cue[data-gesture="click"] { width:24px; height:24px; }
@@ -50,6 +63,7 @@
 .typingCaret { position:absolute; z-index:5; width:1.5px; background:#191c1b; pointer-events:none; }
 .qrPulse { position:absolute; left:0; top:0; width:156px; height:80px; border:3px solid #fff; border-radius:10px; transform-origin:0 0; box-shadow:0 0 0 1px rgb(0 0 0 / 20%); pointer-events:none; }
 @media (prefers-reduced-motion:reduce) {
+  .story { height:100svh; }
   .word { opacity:1 !important; transform:none !important; }
   .plane,.captured { transition:none; }
   .cue,.qrPulse,.saleHighlight { display:none; }
