@@ -344,7 +344,7 @@ test("starter-specific image and promotion presentation stays intentional", () =
   assert.equal(vanGoghTypography.english_font_key, "belleza");
   const vanGoghDesign = getStarterPageSettings(vanGogh).design as Record<string, unknown>;
   assert.equal(vanGoghDesign.englishFont, "yeseva-one");
-  assert.deepEqual(vanGoghDesign.textColors, { brand: "#C8191F", category: "#6B6B6B", product: "#C8191F", price: "#4A4A4A", representative: "#4A4A4A", supporting: "#757575", information: "#6B6B6B" });
+  assert.deepEqual(vanGoghDesign.textColors, { brand: "#C8191F", category: "#2B2B2B", product: "#C8191F", price: "#4A4A4A", representative: "#4A4A4A", supporting: "#757575", information: "#6B6B6B" });
   assert.equal(vanGogh.time_sales?.every((sale) => sale.badge_background_color === "#C8191F"), true);
   assert.equal(vanGogh.pages[0]?.categories[0]?.name, "ANTIPASTI");
   assert.equal(vanGogh.pages[0]?.categories[0]?.items[0]?.name, "부라타 카프레제");
