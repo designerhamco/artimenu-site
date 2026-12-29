@@ -25,7 +25,7 @@ create table menu_order_option_values(id uuid primary key,menu_site_id uuid,opti
 await db.exec(sql);
 await db.exec(await fs.readFile(new URL('../supabase/migrations/20261204145744_add_course_order_groups.sql',import.meta.url),'utf8'));
 await db.exec(await fs.readFile(new URL('../supabase/migrations/20261204151233_order_item_price_options.sql',import.meta.url),'utf8'));
-await db.exec(await fs.readFile(new URL('../supabase/migrations/20261229090000_order_price_columns_without_groups.sql',import.meta.url),'utf8'));
+await db.exec(await fs.readFile(new URL('../supabase/migrations/20261229020213_order_price_columns_without_groups.sql',import.meta.url),'utf8'));
 const u=()=>crypto.randomUUID();
 const site=u(),table=u(),session=u(),cat=u(),hot=u(),ice=u(),tea=u(),plain=u(),legacy=u(),vHot=u(),vIce=u(),staff=u();
 await q('insert into menu_sites(id) values($1)',[site]);await q('insert into menu_tables(id,menu_site_id) values($1,$2)',[table,site]);
