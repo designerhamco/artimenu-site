@@ -223,7 +223,10 @@
 /* ── Page frame like OpsCounterE (2026-12-15, user: "시안이랑 너무 다르잖아") ──
    White head: title + tools on one row, the sub tabs under it on a full-width line; white filter row: rooms | stages;
    then the gray work area (#f6f6f6) holding the new-order line and the board; the drawer stays white on the right. */
-.am.am-ops-shell[data-look="editorial"] .am-ops-main { gap: 0; padding: 0; background: #fff; }
+/* The gray work area runs to the window bottom on every page, also when the content is short (2026-12-29); the page head,
+   filter rows and the counter's sound band keep their own white. */
+.am.am-ops-shell[data-look="editorial"] .am-ops-main { gap: 0; padding: 0; background: #f6f6f6; }
+@media (min-width: 640px) { .am.am-ops-shell[data-look="editorial"] .am-ops-main :has(> :is(.am-ops-soundband, .am-ops-newband)) { background: #fff; } }
 .am.am-ops-shell[data-look="editorial"] .am-ops-main > .am-ops-titlebar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 16px; min-height: 0; height: auto; margin: 0; padding: 28px 32px 0; border-bottom: 1px solid #e2e2e2; background: #fff; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-titlebar > h1 { grid-row: 1; grid-column: 1; margin: 0; line-height: 40px; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-titlebar > .am-ops-spacer { display: none; }
@@ -485,7 +488,7 @@
   .am.am-ops-shell.am-ops-shell .am-ops-top { height: 64px; min-height: 64px; gap: 20px; padding: 0 24px; border-bottom: 1px solid #000; background: #000; box-shadow: none; }
   .am.am-ops-shell.am-ops-shell .am-ops-brand { gap: 10px; font-size: 15px; font-weight: 600; color: #fff; }
   .am.am-ops-shell.am-ops-shell .am-ops-brand :is(.am-ops-site-name, select, .am-ops-site-trigger) { font-size: 15px; font-weight: 600; color: #fff; }
-  .am.am-ops-shell.am-ops-shell .am-ops-mark { width: 32px; height: 32px; border-radius: 4px; font-size: 15px; font-weight: 700; line-height: normal; }
+  .am.am-ops-shell.am-ops-shell .am-ops-top .am-ops-mark { width: 32px; height: 32px; border-radius: 4px; font-size: 15px; font-weight: 700; line-height: normal; }
   .am.am-ops-shell.am-ops-shell .am-ops-nav { align-self: stretch; display: flex; align-items: stretch; gap: 0; height: 64px; margin: 0 0 0 12px; justify-content: flex-start; }
   .am.am-ops-shell.am-ops-shell .am-ops-nav-slot { display: flex; align-items: stretch; }
   .am.am-ops-shell.am-ops-shell .am-ops-nav-sep { align-self: center; width: 1px; height: 16px; margin: 0 8px; background: #444; }
@@ -676,7 +679,7 @@
   /* top: store · ● 실시간 · profile, then the two switches, then the menu */
   .am.am-ops-shell.am-ops-shell .am-ops-top { position: relative; padding: 0; background: #000; border-bottom: 1px solid #000; }
   .am.am-ops-shell.am-ops-shell .am-ops-brand { min-height: 56px; padding: 0 16px; gap: 10px; font-size: 15px; font-weight: 600; }
-  .am.am-ops-shell.am-ops-shell .am-ops-mark { width: 32px; height: 32px; border-radius: 4px; font-size: 15px; }
+  .am.am-ops-shell.am-ops-shell .am-ops-top .am-ops-mark { width: 32px; height: 32px; border-radius: 4px; font-size: 15px; }
   .am.am-ops-shell.am-ops-shell .am-ops-account { margin-right: 16px; }
   .am.am-ops-shell.am-ops-shell .am-ops-account .site-profile-avatar { width: 32px; height: 32px; }
   .am.am-ops-shell.am-ops-shell .am-ops-status { gap: 20px; min-height: 0; padding: 0 16px 12px; }

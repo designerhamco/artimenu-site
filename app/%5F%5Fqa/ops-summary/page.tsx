@@ -7,13 +7,31 @@ import { AmOpsState } from "@/components/renewal/AmOps";
 import AmOpsFullscreen from "@/components/renewal/AmOpsFullscreen";
 import AmOpsClock from "@/components/renewal/AmOpsClock";
 import OperationFeatureToggle from "@/components/mypage/OperationFeatureToggle";
+import { AllMenuOperationsDashboardContent } from "@/components/mypage/AllMenuOperationsPage";
 import AmOpsFavorites from "@/components/renewal/AmOpsFavorites";
 import { BarChart3, ChefHat, Package, Pencil, QrCode } from "@/app/components/ui/site-icon";
 
 export const metadata = { title: "Summary fixture", robots: { index: false, follow: false } };
 const SITE = "00000000-0000-4000-8000-0000000000c1";
 
-/** Local sample data only: 요약 (?empty=1 nothing to do, ?setup=1 운영 시작하기). Saves nothing. */
+/** `?all=1`: the 전체 메뉴판 summary with three sample menus. */
+function AllMenuSample() {
+  const site = (id: string, name: string, templateKey: string) => ({ menuSiteId: id, name, templateKey, operationAccess: { orders: true, calls: true }, permissions: [] });
+  const sites = [site(SITE, "메종 마레 성수", "cafe_design_a"), site(SITE.replace("c1", "c2"), "리얼 말차", "cafe_design_a"), site(SITE.replace("c1", "c3"), "오브테이블 서울숲 본점", "cafe_design_a")];
+  const status = (on: boolean) => ({ published: true, settings: { orderEnabled: on, callEnabled: on }, runtime: { orders: true, calls: true }, canConfigure: true,
+    activeTablesReady: on, receivingReady: { orders: on, calls: on }, permissions: { orders: true, calls: true, tables: true },
+    tableCounts: { registered: on ? 6 : 0, active: on ? 6 : 0 }, kioskCounts: { registered: 0, active: 0 } });
+  const source = (index: number) => ({ menuSiteId: sites[index].menuSiteId, menuSiteName: sites[index].name });
+  const at = "2026-12-29T05:52:00.000Z";
+  const order = (id: string, tableLabel: string, name: string, state: string, totalAmount: number) => ({ id, tableLabel, items: [{ name, quantity: 1 }], status: state, paymentStatus: "unpaid", totalAmount, createdAt: at });
+  const call = (id: string, tableLabel: string, requestLabel: string, state: string) => ({ id, tableLabel, requestLabel, status: state, createdAt: at });
+  return <AllMenuOperationsDashboardContent sites={sites as never} overviews={sites.map((item, index) => ({ site: item, status: status(index === 0), failed: false })) as never}
+    orders={{ siteCount: 3, failures: [], sources: { o1: source(0), o2: source(2), o3: source(1) },
+      orders: [order("o1", "테이블 4", "초콜릿과 헤이즐넛", "cooking", 19000), order("o2", "테이블 12", "한우 안심", "served", 275000), order("o3", "키오스크 1", "말차 라떼", "ready", 6500)] } as never}
+    calls={{ siteCount: 3, failures: [], sources: { c1: source(0), c2: source(2) }, calls: [call("c1", "테이블 3", "물 주세요", "pending"), call("c2", "테이블 12", "계산 요청", "cancelled")] } as never} />;
+}
+
+/** Local sample data only: 요약 (?empty=1 nothing to do, ?setup=1 운영 시작하기, ?all=1 전체 메뉴판). Saves nothing. */
 export default async function SummaryFixture({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (process.env.NODE_ENV === "production") notFound();
   const query = await searchParams;
@@ -47,7 +65,7 @@ export default async function SummaryFixture({ searchParams }: { searchParams: P
     status={<><button type="button" className="am-ops-live"><span className="am-ops-live-text">실시간 · 방금</span></button>
       {(["orders", "calls"] as const).map(feature => <AmOpsState key={feature} on={!setup} control><OperationFeatureToggle menuId={SITE} feature={feature} enabled={!setup && feature === "orders"} canEnable activeTablesReady={!setup} toolbarLabel={feature === "orders" ? "주문 받기" : "호출 받기"} /></AmOpsState>)}
       <AmOpsClock /><AmOpsFullscreen labelled /></>}>
-    <div className="am-sm">
+    {query.all === "1" ? <AllMenuSample /> : <div className="am-sm">
       {setup ? <SmSetup steps={[
         typed ? { label: "카운터 매장", detail: <>카페 · 베이커리 · <StoreTypePicker menuId={SITE} value="counter" label="바꾸기" link /></>, state: "done" }
           : { label: "우리 매장 손님은 주로?", detail: "고르면 카운터가 알맞게 열려요", state: "now", button: <StoreTypePicker menuId={SITE} label="선택하기" primary /> },
@@ -82,6 +100,6 @@ export default async function SummaryFixture({ searchParams }: { searchParams: P
         </SmSide>
       </SmWork>
       <AmOpsFavorites options={favorites} />
-    </div>
+    </div>}
   </AmOpsShell>;
 }

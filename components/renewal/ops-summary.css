@@ -74,10 +74,12 @@ a.am-sm-num:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
 
 /* Recent orders / calls. */
 .am-sm-rows { margin: 0; padding: 0 20px 8px; list-style: none; }
-.am-sm-rows li { display: grid; grid-template-columns: 44px 56px minmax(0, 1fr) auto 76px; align-items: center; column-gap: 10px; min-height: 48px; border-top: 1px solid #e2e2e2; font-size: 14px; }
-.am-sm-rows[data-kind="calls"] li { grid-template-columns: 56px 56px minmax(0, 1fr) auto; }
-.am-sm-rows li[data-menu] { grid-template-columns: 44px minmax(0, 96px) minmax(0, 1fr) auto 76px; }
-.am-sm-rows[data-kind="calls"] li[data-menu] { grid-template-columns: 44px minmax(0, 96px) minmax(0, 1fr) auto; }
+.am-sm-rows li { display: grid; grid-template-columns: 44px 72px minmax(0, 1fr) auto 76px; align-items: center; column-gap: 10px; min-height: 48px; border-top: 1px solid #e2e2e2; font-size: 14px; }
+.am-sm-rows[data-kind="calls"] li { grid-template-columns: 56px 72px minmax(0, 1fr) auto; }
+/* 전체 메뉴판: table and menu first, the menu name under them, so the table name is never cut (2026-12-29). */
+.am-sm-rows li[data-menu] { grid-template-columns: 44px minmax(0, 1fr) auto 76px; row-gap: 2px; padding: 10px 0; }
+.am-sm-rows[data-kind="calls"] li[data-menu] { grid-template-columns: 44px minmax(0, 1fr) auto; }
+.am-sm-rows li[data-menu] > .am-sm-mtag { grid-column: 2; grid-row: 2; }
 .am-sm-rows [data-cell="time"] { font-size: 13px; color: #777; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .am-sm-rows [data-cell="table"] { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .am-sm-rows [data-cell="text"] { min-width: 0; overflow: hidden; color: #333; text-overflow: ellipsis; white-space: nowrap; }
@@ -155,7 +157,8 @@ a.am-sm-num:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
 
 /* 전체 메뉴판: one row per menu, a black rule under the head. */
 .am-sm-mrows { margin: 0; padding: 0; list-style: none; }
-.am-sm-mrow { display: grid; grid-template-columns: 28px minmax(0, 1.4fr) 88px 96px minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 60px; margin: 0 20px; border-bottom: 1px solid #e2e2e2; font-size: 14px; }
+.am-sm-mrow { display: grid; grid-template-columns: 28px minmax(0, 1.4fr) 88px 96px minmax(0, 1fr) minmax(0, 1fr) 120px; align-items: center; column-gap: 12px; min-height: 60px; margin: 0 20px; border-bottom: 1px solid #e2e2e2; font-size: 14px; }
+.am-sm-mrow > .am-sm-btn { justify-self: end; }
 .am-sm-mrow[data-head] { min-height: 40px; border-bottom-color: #000; font-size: 13px; font-weight: 600; color: #777; }
 .am-sm-mrow .am-ops-mark { width: 28px; height: 28px; border-radius: 4px; }
 .am-sm-mrow-name { display: grid; gap: 2px; min-width: 0; }
