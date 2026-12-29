@@ -1421,7 +1421,7 @@ cafeVanGoghStarterPreset.decorations = {
   priceLeader: { visible: false },
   columnDivider: { visible: false },
 };
-// Red store and dish names; category names, option columns and prices in quiet grays.
+// Red store and dish names; category names and option columns in near-black (the Order button follows this ink); prices in gray.
 cafeVanGoghStarterPreset.design_overrides = {
   backgroundColor: "#FAFAF8",
   koreanFont: "pretendard",
@@ -1429,7 +1429,7 @@ cafeVanGoghStarterPreset.design_overrides = {
   textColorGroupsVersion: 2,
   textColors: {
     brand: VAN_GOGH_RED,
-    category: "#6B6B6B",
+    category: "#2B2B2B",
     product: VAN_GOGH_RED,
     price: "#4A4A4A",
     representative: "#4A4A4A",
