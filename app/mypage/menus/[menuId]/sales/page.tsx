@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import StoreSalesSummary, { SalesMonthNav } from "@/components/mypage/StoreSalesSummary";
+import StoreSalesReport from "@/components/mypage/StoreSalesReport";
+import { SalesPeriodBar } from "@/components/mypage/SalesReportParts";
 import { notFound, redirect } from "next/navigation";
 
 import StoreOperationsShell from "@/components/mypage/StoreOperationsShell";
 import OperationLockedPage from "@/components/mypage/OperationLockedPage";
 import { MenuSiteAccessError } from "@/lib/menu-site-permissions";
 import { isStoreOperationsAvailable } from "@/lib/product-focus-policy";
-import {
-  getSalesSummaryDashboard,
-  SalesSummaryError,
-} from "@/lib/server/sales-summary-service";
+import { getSalesReport } from "@/lib/server/sales-report-service";
+import { SalesSummaryError } from "@/lib/server/sales-summary-service";
 import { getStoreOperationsContext } from "@/lib/server/store-operations-context";
-import { resolveSalesMonth } from "@/lib/sales-month";
+import { resolveSalesPeriod, salesDateLimits, salesQuickRanges, type SalesPeriodQuery } from "@/lib/sales-period";
 
 export const metadata: Metadata = {
   title: "매출 | 아티메뉴",
@@ -26,18 +25,21 @@ export default async function SalesSummaryPage({
   params, searchParams,
 }: {
   params: Promise<{ menuId: string }>;
-  searchParams: Promise<{ month?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   if (!isStoreOperationsAvailable()) redirect("/mypage?tab=menus");
 
   const [{ menuId }, query] = await Promise.all([params, searchParams]);
-  const selection = resolveSalesMonth(Array.isArray(query.month) ? query.month[0] : query.month);
+  const first = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
+  const now = new Date();
+  const periodQuery: SalesPeriodQuery = { period: first(query.period), date: first(query.date), month: first(query.month), from: first(query.from), to: first(query.to) };
+  const period = resolveSalesPeriod(periodQuery, now);
   let data;
   let operationsContext;
 
   try {
     [data, operationsContext] = await Promise.all([
-      getSalesSummaryDashboard(menuId, selection.at),
+      getSalesReport(menuId, period, now),
       getStoreOperationsContext(menuId),
     ]);
   } catch (error) {
@@ -62,13 +64,13 @@ export default async function SalesSummaryPage({
   const selectedSite = operationsContext.sites.find((site) => site.menuSiteId === menuId) ?? null;
   if (!selectedSite?.operationAccess.sales) return <OperationLockedPage menuId={menuId} feature="sales" />;
 
-  const navigation = { label: selection.label, current: selection.current,
-    previousHref: selection.previousMonth ? `/mypage/menus/${menuId}/sales?month=${selection.previousMonth}` : null,
-    nextHref: selection.nextMonth ? `/mypage/menus/${menuId}/sales?month=${selection.nextMonth}` : null };
+  const basePath = `/mypage/menus/${menuId}/sales`;
   const ordersAvailable = selectedSite.operationAccess.orders;
+  const hourNow = period.kind === "day" && period.current ? new Date(now.getTime() + 9 * 60 * 60 * 1000).getUTCHours() : null;
   return <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="sales" look="editorial"
-    titleMeta={<SalesMonthNav navigation={navigation} />}
+    titleMeta={<SalesPeriodBar key={period.query} basePath={basePath} kind={period.kind} label={period.label} sub={period.sub} previousQuery={period.previousQuery} nextQuery={period.nextQuery}
+      from={period.from} to={period.to} limits={salesDateLimits(now)} quick={salesQuickRanges(now)} />}
     titleTools={ordersAvailable ? <Link href={`/mypage/menus/${menuId}/orders`} className="am-sl-orders">주문 내역 보기</Link> : undefined}>
-    <StoreSalesSummary summary={data.summary} menuId={menuId} ordersAvailable={ordersAvailable} navigation={navigation} />
+    <StoreSalesReport report={data.report} period={period} basePath={basePath} menuId={menuId} ordersAvailable={ordersAvailable} hourNow={hourNow} />
   </StoreOperationsShell>;
 }
