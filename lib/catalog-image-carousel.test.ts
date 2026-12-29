@@ -32,7 +32,7 @@ test("media tools have guarded states, focus contrast and shared typography", ()
 });
 
 test("Dining and Display designs move over their own still photo, without autoplay for reduced motion", () => {
-  for (const id of ["dining_aube_table_a", "dining_aube_table_b", "display_menu_a"]) {
+  for (const id of ["dining_aube_table_a", "dining_aube_table_b", "display_menu_a", "dining-full-page", "dining-sidebar", "dining-full-page-album", "dining-sidebar-album"]) {
     const design = getCatalogDesign(id)!;
     assert.equal(design.images.length, 1, id);
     assert.ok(design.images[0].motion && existsSync(`public${design.images[0].motion}`), id);
