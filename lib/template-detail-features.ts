@@ -94,8 +94,8 @@ export type DisplayDetailFeatureId = typeof DISPLAY_DETAIL_FEATURES[number]["id"
 export type TemplateDetailFeatureItem = { id: string; label: string; slides: readonly DetailFeatureSlide[]; note: string | null };
 
 // Dining (2026-12-29): its own chips. Screens are real captures of the catalog previews (tablet landscape, 1280×720):
-// AUBE TABLE for the pages, MAISON MARAIS for the left navigation, and each design's own cover. Product photos keep sample
-// food photos (the Dining starters carry none); the widget and ad screens had sample photos put in at capture time.
+// AUBE TABLE for the pages, MAISON MARAIS for the left navigation, and each design's own cover. Product photos, widgets and ads
+// are real screens with sample photos put in at capture time (the Dining starters carry none).
 const diningShot = (name: string) => `/template-details/dining/${name}.jpg`;
 const DINING_COVER_SHOTS: Record<string, string> = {
   dining_aube_table_a: "cover-aube-a", dining_aube_table_b: "cover-aube-b",
@@ -123,9 +123,10 @@ function getDiningDetailFeatures(template: PublicTemplateDetail): TemplateDetail
         : { title: "메뉴 성격에 따라 페이지 나누기", description: "코스·단품·음료처럼 페이지를 나눠 차례로 넘겨 보게 하세요.", image: diningShot("drink") },
     ] },
     { id: "images", label: "상품 이미지", on: supported.images, note: null, slides: [
-      { title: "사진으로 메뉴를 소개", description: "상품 이미지를 켜면 메뉴와 함께 사진이 나타나요.", image: photos.dining },
-      { title: "사진을 누르면 더 크게", description: "사진을 누르면 큰 이미지로 메뉴를 자세히 볼 수 있어요.", image: photos.platter },
-      ...(album ? [{ title: "앨범 사진 비율 선택", description: "1:1, 4:5, 5:4 중 메뉴 사진에 어울리는 비율을 고를 수 있어요.", image: photos.cocktail }] : []),
+      album
+        ? { title: "앨범처럼 사진을 크게", description: "메뉴마다 큰 사진을 보여 주고, 사진 비율은 1:1, 4:5, 5:4 중에서 고를 수 있어요.", image: diningShot(sidebar ? "images-album-sidebar" : "images-album") }
+        : { title: "사진으로 메뉴를 소개", description: "상품 이미지를 켜면 메뉴와 함께 사진이 나타나요.", image: diningShot("images-list") },
+      { title: "사진을 누르면 더 크게", description: "사진을 누르면 큰 이미지로 메뉴를 자세히 볼 수 있어요.", image: diningShot("images-zoom") },
     ] },
     { id: "prices", label: "가격 옵션", on: supported.prices, note: null, slides: [
       { title: "잔과 보틀처럼 옵션별 가격", description: "같은 메뉴의 여러 구성을 옵션 이름과 가격으로 나눠 보여주세요.", image: diningShot("drink") },
