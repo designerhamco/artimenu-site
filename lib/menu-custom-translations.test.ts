@@ -92,3 +92,9 @@ test("the 다국어 save keeps Display time-sale copy", () => {
   const display = source.slice(source.indexOf("= isDisplayLocalization ? {"), source.indexOf("} : {", source.indexOf("= isDisplayLocalization ? {")));
   assert.match(display, /promotion: isBasicTimeSaleTemplate\(templateKey\) \? \["badge_text", "time_display_text"\]/);
 });
+
+test("a Dining menu offers every language the owner turned on, also while some texts are not translated", () => {
+  const source = readFileSync(new URL("./menu-page-data.ts", import.meta.url), "utf8");
+  assert.match(source, /const enabledLocales = configuredEnabledLocales;/);
+  assert.doesNotMatch(source, /getReadyAubeTableLocales/);
+});
