@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { HOME_START_EVENT, scrollToHomeService, scrollToHomeStart } from "./service-home-scroll";
+import { HOME_START_EVENT, releaseHomeStart, scrollToHomeService, scrollToHomeStart } from "./service-home-scroll";
 
 function environment(initialReady: boolean) {
   let nextFrame = 0, ready = initialReady, scrollY = 7000;
@@ -125,4 +125,16 @@ test("a ready demo cannot move the explicit home start, but the next user scroll
     env.scrollY = 300; env.input("scroll"); env.flush();
     assert.equal(env.scrollY, 300);
   } finally { cleanup(); env.restore(); }
+});
+
+test("the hero moving to its next scene ends the brand hold instead of being pulled back to the top", () => {
+  const env = environment(true);
+  try {
+    scrollToHomeStart();
+    releaseHomeStart();
+    env.scrollY = 540;
+    env.input("scroll");
+    env.flush();
+    assert.equal(env.scrollY, 540);
+  } finally { env.restore(); }
 });

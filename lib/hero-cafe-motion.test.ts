@@ -4,7 +4,7 @@ import test from "node:test";
 import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import HomeHeroMotion from "../components/marketing/HomeHeroMotion";
-import { heroSceneAtScroll,HERO_CAFE_CHAPTERS,HERO_CAFE_SCREENS,HERO_CHAPTER_DURATION_MS,HERO_CHAPTER_PLAYBACK_MS,HERO_PLAYBACK_MS,HERO_COUNTER_TIMELINE,HERO_SALE_HIGHLIGHT,HERO_PHONE_TIMELINE,heroTween,heroPlaybackAt,heroPlaybackStartMs,heroScreenMatrix,heroScaleQuad,heroSaleZoom,heroSaleHighlightAt,heroDemoPhase,heroTemplateAt,heroPulseAt,heroPhoneValue,heroSegmentProgressAt,type HeroQuad} from "./hero-cafe-motion";
+import { heroSceneAtScroll,heroSceneScroll,HERO_CAFE_CHAPTERS,HERO_CAFE_SCREENS,HERO_CHAPTER_DURATION_MS,HERO_CHAPTER_PLAYBACK_MS,HERO_PLAYBACK_MS,HERO_COUNTER_TIMELINE,HERO_SALE_HIGHLIGHT,HERO_PHONE_TIMELINE,heroTween,heroPlaybackAt,heroPlaybackStartMs,heroScreenMatrix,heroScaleQuad,heroSaleZoom,heroSaleHighlightAt,heroDemoPhase,heroTemplateAt,heroPulseAt,heroPhoneValue,heroSegmentProgressAt,type HeroQuad} from "./hero-cafe-motion";
 
 test("initial hero renders no nested applications and one capture per venue screen",()=>{
  const markup=renderToStaticMarkup(createElement(HomeHeroMotion));
@@ -165,4 +165,14 @@ test("chapter segments fill completed scenes, seek the current one and rewind to
  assert.deepEqual(at(3,1),[1,1,1,1]);
  assert.deepEqual(at(1,2),[1,1,0,0]);
  assert.deepEqual(at(1,-1),[1,0,0,0]);
+});
+
+test("each scene plays once: its resting scroll is inside its own step and the hero ends the logo's hold on the top",()=>{
+ for(let chapter=0;chapter<4;chapter++)for(const travel of [900,1296,1620.5])
+  for(const drift of chapter?[-60,0,60]:[0,60])assert.equal(heroSceneAtScroll(travel*heroSceneScroll(chapter)+drift,travel),chapter);
+ const hero=readFileSync(new URL("../components/marketing/HomeHeroMotion.tsx",import.meta.url),"utf8");
+ assert.equal((hero.match(/releaseHomeStart\(\);/g)??[]).length,2);
+ const css=readFileSync(new URL("../components/renewal/home/home.module.css",import.meta.url),"utf8");
+ assert.match(css,/\.serviceArt img:not\(:first-child\) \{ animation:three /);
+ assert.doesNotMatch(css,/\.serviceArt img \{ animation/);
 });
