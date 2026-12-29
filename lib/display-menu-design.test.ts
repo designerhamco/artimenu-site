@@ -38,7 +38,8 @@ test("the preview and the saved editor store the same Display design and only su
   const source = buildStarterPreviewData(KEY), before = structuredClone(source);
   const preview = applyPreviewDesign(source, draft, false).menuSite.page_settings;
   assert.deepEqual(source, before);
-  assert.deepEqual(preview, applyBasicEditorPreviewDesign(source.menuSite.page_settings, {}, KEY, draft, false));
+  // Chip colours are a preview-only trial; the design editor saves everything else the same way.
+  assert.deepEqual(applyPreviewDesign(source, { ...draft, chipColors: undefined }, false).menuSite.page_settings, applyBasicEditorPreviewDesign(source.menuSite.page_settings, {}, KEY, draft, false));
   const design = readDisplayMenuDesign(preview);
   assert.equal(design.pageBackground, "#101820");
   assert.deepEqual(design.textColors, { category: "#FFAA00", product: "#FFFFFF", supporting: "#CCCCCC" });

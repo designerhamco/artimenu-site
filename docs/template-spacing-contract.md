@@ -750,3 +750,7 @@ All seven Basic standard designs share `ARTIMENU` and “따뜻한 한 끼를 �
 Basic standard list starters and catalog previews default product images and category descriptions OFF. Category-description copy remains available when enabled. Album starters retain their existing initial image/description presentation. Explicit preview options can enable the examples. Existing customer menus retain their saved content and settings.
 
 List designs show 단품/세트 columns on every main item, with the set priced 3,000 won above the single dish. Names contain only the dish name. The normal menu description is followed by “(세트 선택 시 오늘의 수프 + 에이드 1잔 추가)”. Other categories have one price and no price options. Only drinks carry the price note `ICE ONLY`; sides and desserts have no price notes or portion labels. Preserve the existing album exclusion from price options; its main dishes keep single prices and food descriptions without the set sentence. English, Japanese and Chinese examples must use this same content without restoring the renderer’s café copy. Featured and sale references must resolve to the new sample items. Catalog thumbnails must match the updated samples.
+
+## 다이닝 텍스트칩 색은 종류별 (2026-12-29)
+
+- 다이닝 칩은 메뉴판 구성 › 배지에서 종류별로 배경·테두리·글자색을 고른다. 고르지 않은 값은 기존 외곽선 모양(투명 배경, 보조 글자색, 40% 테두리)을 그대로 쓴다. 기본 디자인의 채움형 `badge_styles`는 다이닝에서 읽지 않는다.

@@ -12,6 +12,13 @@ export function readPreviewChipColors(raw: unknown): PreviewChipColors {
   }
   return result;
 }
+/** A newly chosen background picks its own readable text (as the options panel shows), not the text saved for the old one. */
+export function mergePreviewChipColors(saved: PreviewChipColors, chosen: PreviewChipColors): PreviewChipColors {
+  const base = { ...saved };
+  if (chosen.generalBackground) { delete base.generalText; delete base.generalBorder; }
+  if (chosen.saleBackground) delete base.saleText;
+  return { ...base, ...chosen };
+}
 export function resolvePreviewChipColors(value: PreviewChipColors): PreviewChipColors {
   return { ...value,
     ...(value.generalBackground && !value.generalText ? { generalText: getReadableTextColorForTimeSaleBadge(value.generalBackground) } : {}),

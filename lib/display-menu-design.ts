@@ -1,7 +1,7 @@
 import { normalizeMenuAppearance, readMenuAppearance } from "./menu-appearance";
 import { getSafeEnglishFontValueForTemplate } from "./font-options";
 import { normalizeMenuDecorations, type MenuDecorations, type MenuDecorationLine, type MenuLineDecoration } from "./menu-decorations";
-import { readPreviewChipColors } from "./menu-preview-chip-colors";
+import { mergePreviewChipColors, readPreviewChipColors } from "./menu-preview-chip-colors";
 import type { PreviewDesign } from "./menu-preview-design";
 import { normalizeMenuTextColors, type MenuTextColorGroup, type MenuTextColors } from "./menu-text-colors";
 import { normalizeBackgroundColor } from "./template-background-colors";
@@ -12,6 +12,8 @@ export const isDisplayMenuTemplate = (templateKey: string | null | undefined) =>
 /** 썸머블루의 원래 색. 고른 색이 없으면 언제나 이 값으로 보인다. */
 export const DISPLAY_NATIVE_COLORS = { page: "#FFFFFF", category: "#007C89", product: "#17211F", supporting: "#5F6F6B" } as const;
 export const DISPLAY_TEXT_COLOR_GROUPS = ["category", "product", "price", "supporting"] as const satisfies readonly MenuTextColorGroup[];
+/** 스타터의 일반 텍스트칩은 한 색(연한 민트)이고 할인 칩은 저마다의 색(진한 파랑)을 쓴다 (2026-12-29). */
+export const DISPLAY_STARTER_CHIP_COLORS = { generalBackground: "#B8F1EA", generalText: "#064E52" } as const;
 /** 1080p 기준 두께. 화면이 커지면 같은 비율로 굵어진다. */
 export const DISPLAY_NATIVE_STROKES = {
   categoryUnderline: { width: 2, style: "solid" },
@@ -55,7 +57,7 @@ export function applyDisplayDesignDraft(pageSettings: unknown, draft: PreviewDes
     if (Object.keys(next.decorations).length) design.decorations = next.decorations;
   }
   if (draft.chipColors) {
-    const next = { ...readPreviewChipColors(design.chipColors), ...draft.chipColors };
+    const next = mergePreviewChipColors(readPreviewChipColors(design.chipColors), draft.chipColors);
     delete next.generalBorder;
     design.chipColors = next;
   }

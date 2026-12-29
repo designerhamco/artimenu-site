@@ -54,7 +54,7 @@ export default function MenuPreviewOptionsPanel({ open, onToggle, tab, onTabChan
   const designPanel = open && defaults ? (
     <PreviewDesignOptions templateKey={templateKey} defaults={defaults} renderedDesign={renderedDesign} value={design}
       album={album} dining={templateKey.startsWith("dining_")} display={isDisplayDecorationTemplate(templateKey)} disabled={pending} alignmentDisabled={alignmentDisabled}
-      onChange={onDesignChange} savedFallback={designOnly} coverOpacity resetLabel={designOnly ? "편집 내용 되돌리기" : undefined}>
+      onChange={onDesignChange} savedFallback={designOnly} chipColorOptions={!designOnly} coverOpacity resetLabel={designOnly ? "편집 내용 되돌리기" : undefined}>
       {patternOption}
     </PreviewDesignOptions>
   ) : null;

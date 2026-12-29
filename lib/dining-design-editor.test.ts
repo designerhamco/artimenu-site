@@ -50,9 +50,10 @@ test("Left-navigation colours: 메뉴 버튼 색 and 글자색 save beside the b
   assert.equal(readMenuSurfaceSettings(paged).sidebarActive, undefined);
 });
 
-test("Dining 텍스트칩 colours: background, border and text are saved; sale colours are not", () => {
-  const saved = applyBasicEditorPreviewDesign({}, {}, "dining_aube_table_a", { chipColors: { generalBackground: "#0d172a", generalBorder: "#c5a165", generalText: "#c5a165", saleBackground: "#ff0000" } }, false) as { design: { chipColors: unknown } };
-  assert.deepEqual(saved.design.chipColors, { generalBackground: "#0D172A", generalText: "#C5A165", generalBorder: "#C5A165" });
-  const basic = applyBasicEditorPreviewDesign({}, {}, "cafe_design_a", { chipColors: { generalBackground: "#0d172a", generalBorder: "#c5a165" } }, false) as { design: { chipColors: unknown } };
-  assert.deepEqual(basic.design.chipColors, { generalBackground: "#0D172A" });
+test("The design editor never saves 텍스트칩 colours (2026-12-29); a colour saved before stays", () => {
+  for (const key of ["dining_aube_table_a", "cafe_design_a", "display_menu_a"]) {
+    assert.deepEqual(applyBasicEditorPreviewDesign({}, {}, key, { chipColors: { generalBackground: "#0d172a", saleBackground: "#ff0000" } }, false), {});
+    const old = { design: { chipColors: { generalBackground: "#0D172A" } } };
+    assert.deepEqual(applyBasicEditorPreviewDesign(old, {}, key, { chipColors: { generalBackground: "#ffffff" } }, false), old);
+  }
 });
