@@ -526,7 +526,6 @@ const STARTER_FULL_ITEM_KEYS = new Set([
   "1:1",
   "1:3",
   "1:4",
-  "1:5",
   "2:0",
   "2:1",
   "2:2",
@@ -538,7 +537,6 @@ const STARTER_FULL_ITEM_KEYS = new Set([
   "3:2",
   "3:3",
   "0:6",
-  "1:6",
 ]);
 
 const STARTER_SPLIT_ITEM_KEYS = new Set([

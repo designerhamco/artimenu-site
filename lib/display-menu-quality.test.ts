@@ -12,12 +12,12 @@ function page(layoutType: "full_menu" | "split_image_menu", counts: number[]) {
 }
 
 test("Display notice follows the fullest column, not the page total", () => {
-  assert.equal(page("full_menu", [12, 12]).level, "ok");
-  assert.equal(page("full_menu", [13, 12]).level, "many");
+  assert.equal(page("full_menu", [10, 10]).level, "ok");
+  assert.equal(page("full_menu", [11, 10]).level, "many");
   assert.equal(page("full_menu", [16, 4]).level, "many");
   assert.equal(page("full_menu", [17, 4]).level, "tooMany");
-  assert.equal(page("split_image_menu", [6, 6]).level, "ok");
-  assert.equal(page("split_image_menu", [7, 6]).level, "many");
+  assert.equal(page("split_image_menu", [5, 5]).level, "ok");
+  assert.equal(page("split_image_menu", [6, 5]).level, "many");
   assert.equal(page("split_image_menu", [9, 8]).level, "tooMany");
 });
 
