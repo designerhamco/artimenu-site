@@ -9,7 +9,6 @@ import { formatNotificationBadgeCount, getNotificationDisplaySince, NOTIFICATION
 import { createClient } from '@/lib/supabase/client';
 import { getSiteHeaderSurface } from '@/lib/site-header-policy';
 import { useHomeHeaderSurface } from '@/components/layout/useHomeHeaderSurface';
-import { useActiveHomeService } from '@/components/layout/useActiveHomeService';
 import ServiceHomeLink from '@/components/layout/ServiceHomeLink';
 import { applyNotificationsReadAll, getNotificationsReadAll, NOTIFICATIONS_READ_ALL_EVENT, requestNotificationsReadAll } from '@/lib/notification-read-state';
 import { isStoreOperationsAvailable } from '@/lib/product-focus-policy';
@@ -83,7 +82,6 @@ const Navbar = () => {
   const standardControls = !/^\/(templates|menu|m|pickup|table)(\/|$)/.test(pathname) && !pathname.split("/").includes("preview");
   const homeHeaderSurface = useHomeHeaderSurface(pathname);
   const homeHeroHeader = homeHeaderSurface === "dark-overlay";
-  const activeHomeService = useActiveHomeService(pathname);
 
   const closeMobileMenu = () => {
     setIsOpen(false);
@@ -333,7 +331,7 @@ const Navbar = () => {
 
           <div className={styles.primaryNav}>
             {NAV_ITEMS.map((item) => {
-              const isActive = isNavItemActive(item, pathname, activeHomeService);
+              const isActive = isNavItemActive(item, pathname);
 
               return (
                 <div
@@ -343,7 +341,7 @@ const Navbar = () => {
                   {item.links ? <NavigationDropdown label={item.label} links={item.links} active={isActive} pathname={pathname} /> : <ServiceHomeLink
                     href={item.path}
                     instant
-                    aria-current={isActive ? item.sectionId ? 'location' : 'page' : undefined}
+                    aria-current={isActive ? 'page' : undefined}
                     aria-disabled={item.disabled ? true : undefined}
                     tabIndex={item.disabled ? -1 : undefined}
                     onClick={(event) => {
@@ -453,7 +451,7 @@ const Navbar = () => {
           <Dialog.Content className={styles.drawer} onCloseAutoFocus={event => { if (isNotificationOpen) event.preventDefault(); }}>
             <Dialog.Title className="sr-only">아티메뉴 전체 메뉴</Dialog.Title>
             <Dialog.Description className="sr-only">서비스와 계정 메뉴를 선택하세요.</Dialog.Description>
-            <MobileSiteMenu pathname={pathname} activeSection={activeHomeService} authenticated={authState.isAuthenticated} loading={authState.loading}
+            <MobileSiteMenu pathname={pathname} authenticated={authState.isAuthenticated} loading={authState.loading}
               account={accountIdentity} userId={authState.userId}
               accountLoading={Boolean(authState.userId && navigationAccount?.userId !== authState.userId)}
               showOperations={showStoreOperations} unreadCount={unreadCount} close={closeMobileMenu} onNotifications={openNotificationsFromMenu}

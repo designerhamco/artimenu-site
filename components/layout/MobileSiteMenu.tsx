@@ -19,8 +19,8 @@ import HomeStartLink from "./HomeStartLink";
 import ProfileAvatar from "@/components/account/ProfileAvatar";
 import SiteNavigationLabel from "./SiteNavigationLabel";
 
-export default function MobileSiteMenu({ pathname, activeSection = null, authenticated, loading, account, userId, accountLoading = false, showOperations, unreadCount, close, onNotifications, closeButton, signOutControl }: {
-  pathname: string; activeSection?: string | null; authenticated: boolean; loading: boolean; account: NavigationAccount | null;
+export default function MobileSiteMenu({ pathname, authenticated, loading, account, userId, accountLoading = false, showOperations, unreadCount, close, onNotifications, closeButton, signOutControl }: {
+  pathname: string; authenticated: boolean; loading: boolean; account: NavigationAccount | null;
   userId?: string | null; accountLoading?: boolean; showOperations: boolean; unreadCount: number; close: () => void; onNotifications: () => void; closeButton: ReactNode; signOutControl?: ReactNode;
 }) {
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -55,7 +55,7 @@ export default function MobileSiteMenu({ pathname, activeSection = null, authent
         {SITE_NAV_ITEMS.map(item => item.links ? <Collapsible key={item.path} open={openGroup === item.path} onOpenChange={open => setOpenGroup(open ? item.path : null)}>
           <CollapsibleTrigger asChild><button type="button" className={styles.drawerNavLink} data-active={isSiteNavItemActive(item, pathname) || undefined} aria-controls={`${groupId}-${item.label}`}>{item.label}{openGroup === item.path ? <Minus size={20} aria-hidden="true" /> : <Plus size={20} aria-hidden="true" />}</button></CollapsibleTrigger>
           <CollapsibleContent id={`${groupId}-${item.label}`}><div className={styles.drawerSupportNavigation}>{item.links.map(link => <ServiceHomeLink key={link.href} href={link.href} instant onClick={close} aria-current={isSupportLinkActive(link.href, pathname) ? "page" : undefined} className={styles.drawerSupportLink}>{link.label}</ServiceHomeLink>)}</div></CollapsibleContent>
-        </Collapsible> : <ServiceHomeLink key={item.path} href={item.path} instant onClick={close} className={styles.drawerNavLink} aria-current={isSiteNavItemActive(item, pathname, activeSection) ? item.sectionId ? "location" : "page" : undefined} data-active={isSiteNavItemActive(item, pathname, activeSection) || undefined}><SiteNavigationLabel item={item} /><ChevronRight size={20} aria-hidden="true" /></ServiceHomeLink>)}
+        </Collapsible> : <ServiceHomeLink key={item.path} href={item.path} instant onClick={close} className={styles.drawerNavLink} aria-current={isSiteNavItemActive(item, pathname) ? "page" : undefined} data-active={isSiteNavItemActive(item, pathname) || undefined}><SiteNavigationLabel item={item} /><ChevronRight size={20} aria-hidden="true" /></ServiceHomeLink>)}
       </nav>
       <div className={styles.drawerFooter}>
         <div className={styles.drawerSupportLinks}><Link href="/mypage/inquiries" onClick={close}>1:1 문의</Link><Link href="/support/chat" onClick={close}>채팅상담</Link>{authenticated && !loading ? signOutControl ?? <form action={signOutAction}><Button type="submit" variant="link" data-purpose="navigation">로그아웃</Button></form> : null}</div>

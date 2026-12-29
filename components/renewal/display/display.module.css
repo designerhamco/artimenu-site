@@ -54,14 +54,14 @@
 .back { left:-270px; top:-180px; width:540px; }
 .back .tv { border-color:#4a4a4a; background:#4a4a4a; box-shadow:none; }
 .back .tv::after { content:""; position:absolute; inset:0; background:rgb(255 255 255 / 62%); }
-.browser { left:-220px; top:-116px; width:440px; padding:14px; }
+.browser.browser { left:-220px; top:-116px; width:440px; padding:14px; }
 .address { display:flex; height:48px; align-items:center; gap:10px; padding:0 16px; border-radius:var(--ds-radius); background:var(--ds-bg-2); font-size:var(--site-type-17); font-weight:var(--ds-fw-bold); white-space:nowrap; }
 .address svg { flex:none; color:var(--muted); }
 .view { aspect-ratio:16 / 9; margin-top:12px; overflow:hidden; border-radius:var(--ds-radius); background:#e9e9e9; }
 .view img { display:block; width:100%; height:100%; opacity:0; transition:opacity .5s; }
 .view[data-on] img { opacity:1; }
 /* Colours of the menu itself. */
-.item { left:-220px; width:440px; padding:26px 28px; color:#17211f; }
+.item.item { left:-220px; width:440px; padding:26px 28px; color:#17211f; }
 .item p { display:flex; align-items:center; gap:10px; font-size:var(--site-type-22); line-height:1.4; font-weight:var(--ds-fw-heavy); }
 .item em { padding:2px 8px; border-radius:2px; background:#126ca8; color:#fff; font-size:var(--site-type-14); line-height:1.5; font-style:normal; }
 .item em[data-sold] { background:#eef0ee; box-shadow:inset 0 0 0 1px #c7ccc8; color:#3f4945; transition:opacity .25s; }
@@ -70,20 +70,20 @@
 .item strong { color:#126ca8; }
 .item span { margin-left:auto; }
 .item .clock { gap:8px; margin-top:8px !important; color:#126ca8; font-size:var(--site-type-20); line-height:1.5; font-variant-numeric:tabular-nums; }
-.switch { left:-120px; top:-2px; display:flex; width:240px; height:56px; align-items:center; justify-content:space-between; padding:0 18px; font-size:var(--site-type-18); font-weight:var(--ds-fw-bold); }
+.switch.switch { left:-120px; top:-2px; display:flex; width:240px; height:56px; align-items:center; justify-content:space-between; padding:0 18px; font-size:var(--site-type-18); font-weight:var(--ds-fw-bold); }
 .switch i { position:relative; width:44px; height:24px; border-radius:12px; background:#ccc; transition:background .25s; }
 .switch i::after { content:""; position:absolute; left:3px; top:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .25s; }
 .switch i[data-on] { background:var(--ds-ink); }
 .switch i[data-on]::after { transform:translateX(20px); }
 .colored { left:-230px; top:-138px; width:460px; }
-.swatches { left:-104px; top:86px; display:flex; width:208px; justify-content:space-between; padding:12px; box-shadow:0 20px 50px rgb(0 0 0 / 28%); }
+.swatches.swatches { left:-104px; top:86px; display:flex; width:208px; justify-content:space-between; padding:12px; box-shadow:0 20px 50px rgb(0 0 0 / 28%); }
 .swatches i { width:36px; height:36px; border-radius:var(--ds-radius); box-shadow:inset 0 0 0 1px rgb(0 0 0 / 12%); transition:box-shadow .3s; }
 .swatches i[data-on] { box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ds-ink); }
 .board { left:-240px; top:-140px; width:480px; }
 /* Covers the newest number on the captured board until it is pressed. */
 .board u { position:absolute; left:35.8%; top:25.6%; width:61.8%; height:27.2%; background:#007c89; transition:opacity .35s; }
 .board u[data-off] { opacity:0; }
-.number { left:-150px; top:70px; display:flex; width:300px; align-items:center; gap:14px; padding:14px 16px; box-shadow:0 20px 50px rgb(0 0 0 / 28%); }
+.number.number { left:-150px; top:70px; display:flex; width:300px; align-items:center; gap:14px; padding:14px 16px; box-shadow:0 20px 50px rgb(0 0 0 / 28%); }
 .number b { font-size:var(--site-type-28); line-height:1.3; font-weight:var(--ds-fw-heavy); }
 .number > span { flex:1; height:46px; margin-top:0; font-size:var(--site-type-16); }
 
@@ -103,7 +103,7 @@
   .growing .poles { height:66px; }
   .trio { top:76px; }
   .turner { top:236px; }
-  :is(.back,.colored,.board,.browser,.item) { left:-206px; width:412px; }
+  :is(.back,.colored,.board,.browser.browser,.item.item) { left:-206px; width:412px; }
   .colored { top:-118px; }
   .board { top:-120px; }
 }

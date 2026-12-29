@@ -1,17 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { isHomeHeroHeaderOverlay, isHomeServiceHeaderOverlay } from "@/lib/site-header-policy";
+import { hasHeroBehindHeader, isHomeHeroHeaderOverlay, isHomeServiceHeaderOverlay } from "@/lib/site-header-policy";
 
 type HomeHeaderSurface = "default" | "dark-overlay";
 
 export function useHomeHeaderSurface(pathname: string): HomeHeaderSurface {
   const [state, setState] = useState<{ pathname: string; surface: HomeHeaderSurface }>({
     pathname,
-    surface: pathname === "/" ? "dark-overlay" : "default",
+    surface: hasHeroBehindHeader(pathname) ? "dark-overlay" : "default",
   });
   useEffect(() => {
-    if (pathname !== "/") {
+    if (!hasHeroBehindHeader(pathname)) {
       const reset = requestAnimationFrame(() => setState({ pathname, surface: "default" }));
       return () => cancelAnimationFrame(reset);
     }
@@ -23,7 +23,7 @@ export function useHomeHeaderSurface(pathname: string): HomeHeaderSurface {
       const services = document.querySelector<HTMLElement>("[data-service-stack]");
       const header = document.querySelector<HTMLElement>("[data-site-header]");
       for (const target of [hero, services]) if (target && !observed.has(target)) { resize.observe(target); observed.add(target); }
-      if (hero && services) content.disconnect();
+      if (hero && (services || pathname !== "/")) content.disconnect();
       const bounds = services?.getBoundingClientRect(), height = header?.offsetHeight ?? 0;
       const overlay = isHomeHeroHeaderOverlay(pathname, hero?.getBoundingClientRect().bottom ?? null, height)
         || isHomeServiceHeaderOverlay(pathname, bounds?.top ?? null, bounds?.bottom ?? null, height);
@@ -44,6 +44,6 @@ export function useHomeHeaderSurface(pathname: string): HomeHeaderSurface {
       window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule);
     };
   }, [pathname]);
-  if (pathname !== "/") return "default";
+  if (!hasHeroBehindHeader(pathname)) return "default";
   return state.pathname === pathname ? state.surface : "dark-overlay";
 }

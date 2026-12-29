@@ -3,9 +3,14 @@ export function getSiteHeaderSurface(pathname: string): "dark" | "default" {
   return pathname.replace(/\/$/, "") === "/services/dining" ? "dark" : "default";
 }
 
+/** Pages whose dark first screen (`data-hero-motion`) starts behind the transparent header. */
+export function hasHeroBehindHeader(pathname: string): boolean {
+  return pathname === "/" || pathname.replace(/\/$/, "") === "/operations";
+}
+
 /** Change to the solid header when the story's bottom reaches the header's lower edge. */
 export function isHomeHeroHeaderOverlay(pathname: string, heroBottom: number | null, headerHeight: number): boolean {
-  return pathname === "/" && heroBottom !== null && Number.isFinite(heroBottom) && heroBottom > Math.max(0, headerHeight);
+  return hasHeroBehindHeader(pathname) && heroBottom !== null && Number.isFinite(heroBottom) && heroBottom > Math.max(0, headerHeight);
 }
 
 /** The dark 주문·주방 관리 section extends behind the fixed header only after reaching the top. */
