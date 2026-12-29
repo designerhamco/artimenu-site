@@ -3,6 +3,10 @@ import Link from "next/link";
 import { AmOpsBrandMark, AmOpsShell, type AmOpsNavItem } from "@/components/renewal/AmOpsShell";
 import StoreTypePicker from "@/components/mypage/StoreTypePicker";
 import { SmBox, SmEmpty, SmLocked, SmNum, SmRows, SmSetup, SmSide, SmStatus, SmStrip, SmTodo, SmWork, smElapsed } from "@/components/renewal/AmSm";
+import { AmOpsState } from "@/components/renewal/AmOps";
+import AmOpsFullscreen from "@/components/renewal/AmOpsFullscreen";
+import AmOpsClock from "@/components/renewal/AmOpsClock";
+import OperationFeatureToggle from "@/components/mypage/OperationFeatureToggle";
 import AmOpsFavorites from "@/components/renewal/AmOpsFavorites";
 import { BarChart3, ChefHat, Package, Pencil, QrCode } from "@/app/components/ui/site-icon";
 
@@ -39,7 +43,10 @@ export default async function SummaryFixture({ searchParams }: { searchParams: P
   ];
   return <AmOpsShell canvas="muted" look="editorial" title="요약" meta="12월 17일 (목)" items={items}
     tools={<Link href="#" className="am-sm-headbtn"><ChefHat aria-hidden="true" />주방 화면</Link>}
-    brand={<AmOpsBrandMark name="메종 마레 성수" colorKey={SITE} />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}>
+    brand={<AmOpsBrandMark name="메종 마레 성수" colorKey={SITE} />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}
+    status={<><button type="button" className="am-ops-live"><span className="am-ops-live-text">실시간 · 방금</span></button>
+      {(["orders", "calls"] as const).map(feature => <AmOpsState key={feature} on={!setup} control><OperationFeatureToggle menuId={SITE} feature={feature} enabled={!setup && feature === "orders"} canEnable activeTablesReady={!setup} toolbarLabel={feature === "orders" ? "주문 받기" : "호출 받기"} /></AmOpsState>)}
+      <AmOpsClock /><AmOpsFullscreen labelled /></>}>
     <div className="am-sm">
       {setup ? <SmSetup steps={[
         typed ? { label: "카운터 매장", detail: <>카페 · 베이커리 · <StoreTypePicker menuId={SITE} value="counter" label="바꾸기" link /></>, state: "done" }
@@ -50,7 +57,7 @@ export default async function SummaryFixture({ searchParams }: { searchParams: P
         { label: "알림 · 프린터", detail: "선택 · 새 주문 소리, 영수증", state: "todo", optional: true, action: { href: "#", label: "설정하러 가기" } },
       ]} /> : null}
       <SmStrip label="오늘 숫자">
-        <SmNum label="처리할 주문" hot={!empty} value={empty ? "0" : "7"} unit="건" sub="접수 전 3 · 조리 전 1 · 조리 중 2 · 서빙 대기 1" href="#" />
+        <SmNum label="처리할 주문" hot={!empty} value={empty ? "0" : "7"} unit="건" sub={setup ? "주문을 켜면 여기에 보여요" : "접수 전 3 · 조리 전 1 · 조리 중 2 · 서빙 대기 1"} href="#" />
         <SmNum label="기다리는 호출" hot={!empty} value={empty ? "0" : "2"} unit="건" sub={empty ? "기다리는 호출이 없어요" : "가장 오래된 것 4분 전"} href="#" />
         <SmNum label="오늘 결제 완료" value="1,284,000" unit="원" sub="결제 41건 · 미결제 2건" href="#" />
         <SmNum label="오늘 들어온 주문" off={setup} value={setup ? "–" : "48"} unit={setup ? undefined : "건"} sub="결제 1건 평균 31,317원" />

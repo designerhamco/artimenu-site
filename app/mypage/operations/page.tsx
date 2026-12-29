@@ -304,7 +304,7 @@ export default async function StoreOperationsPage({ searchParams }: { searchPara
         <SmStrip label="오늘 숫자">
           <SmNum label="처리할 주문" off={!orderData} hot={Boolean(orderData && openOrders.length)}
             value={orderData ? openOrders.length.toLocaleString("ko-KR") : "–"} unit={orderData ? "건" : undefined}
-            sub={orderData ? `${autoAccept ? "조리 전" : `접수 전 ${waitingOrders.length} · 조리 전`} ${autoAccept ? waitingOrders.length : acceptedOrders.length} · 조리 중 ${cookingOrders.length} · 서빙 대기 ${readyOrders.length}` : access.orders ? "주문 정보를 불러오지 못했어요" : "주문을 켜면 보여요"}
+            sub={orderData && showSetup && !openOrders.length && ownSettings && !ownSettings.orderEnabled ? "주문을 켜면 여기에 보여요" : orderData ? `${autoAccept ? "조리 전" : `접수 전 ${waitingOrders.length} · 조리 전`} ${autoAccept ? waitingOrders.length : acceptedOrders.length} · 조리 중 ${cookingOrders.length} · 서빙 대기 ${readyOrders.length}` : access.orders ? "주문 정보를 불러오지 못했어요" : "주문을 켜면 보여요"}
             href={access.orders ? `${menuBase}/orders` : null} />
           <SmNum label="기다리는 호출" off={!callData} hot={Boolean(callData && pendingCalls.length)}
             value={callData ? pendingCalls.length.toLocaleString("ko-KR") : "–"} unit={callData ? "건" : undefined}
