@@ -60,7 +60,7 @@ function sampleNow() {
   return new Date().getTime();
 }
 
-/** Local sample data only: the 카운터 screen with a gridded room (?view=history for 주문 이력, &days=2 or &days=year for a list over several days). Never reads a customer menu. */
+/** Local sample data only: the 카운터 screen with a gridded room (?view=history for 주문 이력, &days=2 or &days=year for a list over several days, &empty=1 for none). Never reads a customer menu. */
 export default async function CounterFixture({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (process.env.NODE_ENV === "production") notFound();
   const query = await searchParams;
@@ -100,7 +100,7 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
     order(now, 1072, "counter", 4, "cooking", [["아이스 라떼", 2, 5500], ["소금빵", 2, 3800]], { serviceMode: "takeout", tableLabel: "포장" }),
     order(now, 1073, "counter", 2, "accepted", [["아메리카노", 1, 4500]], { serviceMode: "here", tableLabel: "매장 · 자리 미정" }),
     order(now, 1069, "counter", 9, "ready", [["딸기 케이크", 1, 7500]], { serviceMode: "takeout", tableLabel: "포장", paymentStatus: "manual_paid", paymentMethod: "manual_card" }),
-  ].map(item => ({ ...item, tableLabel: floorPlan.points.find(point => point.id === item.tableId)?.label ?? item.tableLabel }));
+  ].filter(() => query.empty !== "1").map(item => ({ ...item, tableLabel: floorPlan.points.find(point => point.id === item.tableId)?.label ?? item.tableLabel }));
   const items: AmOpsNavItem[] = [
     { key: "home", label: "요약", group: "home", href: "#" },
     { key: "orders", label: "카운터", group: "live", href: "#", active: true, count: 2 },
