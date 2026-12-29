@@ -13,7 +13,7 @@ export const SITE_SERVICE_LINKS: readonly SiteNavLink[] = [
 ];
 
 export const SITE_NAV_ITEMS: readonly SiteNavItem[] = [
-  { label: "서비스", path: "/#home-services", activePaths: [], links: SITE_SERVICE_LINKS },
+  { label: "서비스", path: "/#home-services", activePaths: ["/basic"], links: SITE_SERVICE_LINKS },
   { label: "주문·주방 관리", path: HOME_OPERATIONS_HREF, sectionId: HOME_OPERATIONS_ID },
   { label: "디자인 템플릿", path: "/templates", activePaths: ["/templates"], chip: { label: "만들기", tone: "create" } },
   { label: "요금", path: "/pricing" },
