@@ -194,7 +194,8 @@ function getRowBudgetConfig(rowCqh: number, fontSizeScale: number, fitPhase = 0)
   const titleGapScale = 0.18 + 0.03 * spaciousFillScale + 0.012 * verticalFillScale;
   const titleRowGapScale = 0.06 + 0.02 * spaciousFillScale;
   const badgeFontScale = 0.205 + 0.022 * spaciousFillScale;
-  const metaFontScale = 0.17 + 0.018 * spaciousFillScale + 0.006 * verticalFillScale;
+  // 1.15 (2026-12-29): about 16px at 1080p with ten menus a column, level with the badge and half the name.
+  const metaFontScale = (0.17 + 0.018 * spaciousFillScale + 0.006 * verticalFillScale) * 1.15;
   const optionHeaderScale = 0.235 + 0.04 * spaciousFillScale + 0.01 * verticalFillScale;
   const priceScale = 0.344 + 0.058 * spaciousFillScale + 0.0185 * verticalFillScale;
   const columnGapScale = 0.75 + 0.18 * spaciousFillScale + 0.095 * verticalFillScale;
