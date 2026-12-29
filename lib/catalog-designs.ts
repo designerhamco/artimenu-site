@@ -88,7 +88,7 @@ const catalogImages: Readonly<Partial<Record<string, string>>> = {
 const catalogGalleries: Readonly<Partial<Record<string, readonly CatalogImage[]>>> = {
   cafe_sunday_roasters_a: [
     { src: '/template-previews/cafe_sunday_roasters_a-tablet-20261113.jpg', label: '태블릿 스탠드' },
-    { src: '/template-previews/cafe_sunday_roasters_a-mobile-20261113.jpg', label: '모바일 QR 메뉴' },
+    { src: '/template-previews/cafe_sunday_roasters_a-mobile-20261229.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/cafe_sunday_roasters_a-tablet-kiosk-20261113.jpg', label: '태블릿 키오스크' },
     { src: '/template-previews/cafe_sunday_roasters_a-desktop-20261229.jpg', label: 'PC 메뉴 모니터' },
   ],
@@ -99,10 +99,22 @@ const catalogGalleries: Readonly<Partial<Record<string, readonly CatalogImage[]>
     { src: '/template-previews/cafe_real_matcha_a-tablet-kiosk-20261229.jpg', label: '태블릿 키오스크' },
   ],
   cafe_mocha_forest_a: [
-    { src: '/template-previews/cafe_mocha_forest_a-exterior-20261113-v2.jpg', label: '매장 외관' },
-    { src: '/template-previews/cafe_mocha_forest_a-mobile-20261113.jpg', label: '모바일 QR 메뉴' },
-    { src: '/template-previews/cafe_mocha_forest_a-tablet-stand-20261113.png', label: '태블릿 스탠드' },
-    { src: '/template-previews/cafe_mocha_forest_a-desktop-20261113-v2.png', label: 'PC 메뉴 모니터' },
+    { src: '/template-previews/cafe_mocha_forest_a-desktop-20261229.jpg', label: 'PC 메뉴 모니터' },
+    { src: '/template-previews/cafe_mocha_forest_a-mobile-20261229.jpg', label: '모바일 QR 메뉴' },
+    { src: '/template-previews/cafe_mocha_forest_a-tablet-stand-20261229.jpg', label: '태블릿 스탠드' },
+    { src: '/template-previews/cafe_mocha_forest_a-tablet-kiosk-20261229.jpg', label: '태블릿 키오스크' },
+  ],
+  restaurant_onue_a: [
+    { src: '/template-previews/restaurant_onue_a-tablet-stand-20261229.jpg', label: '태블릿 스탠드' },
+    { src: '/template-previews/restaurant_onue_a-mobile-20261229.jpg', label: '모바일 QR 메뉴' },
+    { src: '/template-previews/restaurant_onue_a-desktop-20261229.jpg', label: 'PC 메뉴 모니터' },
+    { src: '/template-previews/restaurant_onue_a-tablet-kiosk-20261229.jpg', label: '태블릿 키오스크' },
+  ],
+  fast_food_loop_bagel_a: [
+    { src: '/template-previews/fast_food_loop_bagel_a-mobile-20261229.jpg', label: '모바일 QR 메뉴' },
+    { src: '/template-previews/fast_food_loop_bagel_a-desktop-20261229.jpg', label: 'PC 메뉴 모니터' },
+    { src: '/template-previews/fast_food_loop_bagel_a-tablet-stand-20261229.jpg', label: '태블릿 스탠드' },
+    { src: '/template-previews/fast_food_loop_bagel_a-tablet-kiosk-20261229.jpg', label: '태블릿 키오스크' },
   ],
 };
 const designers: CatalogDesign[]=templateCatalog.filter(t=>t.status==='available'||t.key==='cafe_round_focus_a').map(t=>{
