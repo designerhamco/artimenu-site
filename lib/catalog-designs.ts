@@ -1,7 +1,7 @@
 import { getFixedOnePageLayoutShell, getOnePageTopRowAlignment, type OnePageLayoutShell } from "./one-page-layout-shells";
 import { getCatalogTemplateName } from "./catalog-template-names";
 import { getCatalogFacets, normalizeCatalogSearch, normalizeCatalogSelections, CATALOG_MOODS, CATALOG_COLORS, type CatalogFacets, type CatalogMoodFilter, type CatalogColorFilter } from "./catalog-facets";
-import { DEFAULT_DESIGN_REVIEWS, MENU_LAYOUTS, RETIRED_STANDARD_DESIGN_IDS, getDefaultDesignReviewUrl, type MenuLayoutId } from './menu-design-policy';
+import { DEFAULT_DESIGN_REVIEWS, MENU_LAYOUTS, RETIRED_STANDARD_DESIGN_IDS, getDefaultDesignReviewUrl, isAlbumMenuDesign, type MenuLayoutId } from './menu-design-policy';
 import { getDiningTemplateTier } from './dining-product-tiers';
 import { getMenuPlanMonthlyPrice } from './menu-plan-pricing';
 import { getTemplatePreviewRouteKey, templateCatalog, type TemplateCategoryKey } from './templates';
@@ -44,7 +44,7 @@ export function getCatalogPricing(service: 'basic'|'dining', _kind: CatalogKind)
   return {regularMonthly:getMenuPlanMonthlyPrice(service,'all','regular'),earlyBirdMonthly:getMenuPlanMonthlyPrice(service,'all','earlyBird')};
 }
 export function getCatalogStartHref(service: CatalogService, templateKey: string, designId: string) {
-  if(service==='display') return `/apply/display?template=${templateKey}`;
+  if(service==='display') return `/apply/display?template=${templateKey}${designId===templateKey?'':`&design=${designId}`}`;
   return `/apply/basic?${new URLSearchParams({product:service==='dining'?'business_basic_multi_monthly':'business_basic_single_monthly',template:templateKey,design:designId})}`;
 }
 // Card metadata follows the renderer's registered shell; it never configures it.
@@ -67,6 +67,7 @@ function standardThumbnail(id: string, service: string): CatalogImage {
   // Retired design: no longer selectable, kept for menus that still use it.
   if (id === "basic-center-column") return { src: "/template-previews/default-basic-center-column-20261119-current.jpg", label: "메뉴판 디자인" };
   const base = `/template-previews/default-${id}`;
+  if (service === "display") return { src: `${base}-screens-20261230.jpg`, label: "TV 화면 3대" };
   return service === "dining"
     ? { src: `${base}-tablet-20261229.jpg`, label: "태블릿 메뉴판", motion: `${base}-tablet-motion-20261229.webp` }
     : { src: `${base}-devices-20261229.jpg`, label: "태블릿과 모바일 메뉴판" };
@@ -117,6 +118,36 @@ const catalogGalleries: Readonly<Partial<Record<string, readonly CatalogImage[]>
     { src: '/template-previews/restaurant_onue_a-desktop-20261229.jpg', label: 'PC 메뉴 모니터' },
     { src: '/template-previews/restaurant_onue_a-tablet-kiosk-20261229.jpg', label: '태블릿 키오스크' },
   ],
+  restaurant_aonami_a: [
+    { src: '/template-previews/restaurant_aonami_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
+    { src: '/template-previews/restaurant_aonami_a-desktop-20261230.jpg', label: 'PC 메뉴 모니터' },
+    { src: '/template-previews/restaurant_aonami_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
+    { src: '/template-previews/restaurant_aonami_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
+  ],
+  restaurant_hanago_a: [
+    { src: '/template-previews/restaurant_hanago_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
+    { src: '/template-previews/restaurant_hanago_a-desktop-20261230.jpg', label: 'PC 메뉴 모니터' },
+    { src: '/template-previews/restaurant_hanago_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
+    { src: '/template-previews/restaurant_hanago_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
+  ],
+  fast_food_pauls_burger_a: [
+    { src: '/template-previews/fast_food_pauls_burger_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
+    { src: '/template-previews/fast_food_pauls_burger_a-desktop-20261230.jpg', label: 'PC 메뉴 모니터' },
+    { src: '/template-previews/fast_food_pauls_burger_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
+    { src: '/template-previews/fast_food_pauls_burger_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
+  ],
+  restaurant_gnq_a: [
+    { src: '/template-previews/restaurant_gnq_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
+    { src: '/template-previews/restaurant_gnq_a-desktop-20261230.jpg', label: 'PC 메뉴 모니터' },
+    { src: '/template-previews/restaurant_gnq_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
+    { src: '/template-previews/restaurant_gnq_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
+  ],
+  restaurant_toriclub_a: [
+    { src: '/template-previews/restaurant_toriclub_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
+    { src: '/template-previews/restaurant_toriclub_a-desktop-20261230.jpg', label: 'PC 메뉴 모니터' },
+    { src: '/template-previews/restaurant_toriclub_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
+    { src: '/template-previews/restaurant_toriclub_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
+  ],
   fast_food_loop_bagel_a: [
     { src: '/template-previews/fast_food_loop_bagel_a-mobile-20261229b.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/fast_food_loop_bagel_a-desktop-20261229b.jpg', label: 'PC 메뉴 모니터' },
@@ -140,7 +171,7 @@ const designers: CatalogDesign[]=templateCatalog.filter(t=>t.status==='available
   const facets=getCatalogFacets(t.key,"designer");
   const categories=facets.industries?[...facets.industries]:[...t.categories];
   const images=catalogGalleries[route]??[{src:catalogImages[route]??`/template-previews/${route}.jpg`,label:"메뉴판 디자인"}];
-  return {...facets,id:t.key,name:getCatalogTemplateName(t.key,t.name),description:t.description,service,kind:'designer',templateKey:t.key,structureLabel:designerStructureLabel(t.key,service),itemLayout:'list',categories,categoryLabel:getCatalogIndustryLabel(categories,t.categoryLabel),
+  return {...facets,id:t.key,name:getCatalogTemplateName(t.key,t.name),description:t.description,service,kind:'designer',templateKey:t.key,structureLabel:designerStructureLabel(t.key,service),itemLayout:isAlbumMenuDesign(t.key)?'album':'list',categories,categoryLabel:getCatalogIndustryLabel(categories,t.categoryLabel),
     image:images[0].src,images,previewHref:`/templates/${route}/preview`,detailHref:`/templates/${route}`,startHref:getCatalogStartHref(service,t.key,t.key)};
 });
 const registeredDesigns: readonly CatalogDesign[] = [...standards, ...designers];
@@ -179,9 +210,8 @@ export function normalizeCatalogFilters(input: { industry?: unknown; layout?: un
 }
 export function filterCatalogDesigns(service: CatalogService, kind: CatalogKind, filter: string | readonly string[] = 'all', layout: CatalogLayoutFilter | readonly CatalogLayoutFilter[] = 'all', facets: { mood?: CatalogMoodFilter | readonly CatalogMoodFilter[]; color?: CatalogColorFilter | readonly CatalogColorFilter[]; query?: string } = {}) {
   const search = normalizeCatalogSearch(facets.query);
-  const effectiveKind = service === "display" ? "designer" : kind;
-  const selections = normalizeCatalogFilters({ industry: filter, layout: layout === "all" ? undefined : layout, ...facets }, effectiveKind);
-  return catalogDesigns.filter(design => design.service === service && design.kind === effectiveKind)
+  const selections = normalizeCatalogFilters({ industry: filter, layout: layout === "all" ? undefined : layout, ...facets }, kind);
+  return catalogDesigns.filter(design => design.service === service && design.kind === kind)
     .filter(design => !selections.industry.length || selections.industry.some(key => CATALOG_INDUSTRIES.find(industry => industry.key === key)!.categories.some(category => design.categories.includes(category as TemplateCategoryKey))))
     .filter(design => !selections.layout.length || selections.layout.includes(design.itemLayout))
     .filter(design => !selections.mood.length || selections.mood.some(mood => design.moods.includes(mood)))

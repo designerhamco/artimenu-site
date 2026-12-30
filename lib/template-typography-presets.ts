@@ -171,6 +171,66 @@ export const TEMPLATE_TYPOGRAPHY_PRESETS: Record<string, Partial<TypographySetti
       price: { ...createDefaultTypographyRoleSettings().price, color: "#000000" },
     },
   },
+  restaurant_aonami_a: {
+    korean_font_key: "pretendard",
+    english_font_key: getDefaultEnglishFontForTemplate("restaurant_aonami_a").value,
+    font_size_scale_key: "m",
+    typography_roles: {
+      brand: { ...createDefaultTypographyRoleSettings().brand, color: "#234A73" },
+      category: { ...createDefaultTypographyRoleSettings().category, color: "#234A73" },
+      itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#1C1C1C" },
+      supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#1C1C1C" },
+      price: { ...createDefaultTypographyRoleSettings().price, color: "#1C1C1C" },
+    },
+  },
+  restaurant_hanago_a: {
+    korean_font_key: "pretendard",
+    english_font_key: getDefaultEnglishFontForTemplate("restaurant_hanago_a").value,
+    font_size_scale_key: "m",
+    typography_roles: {
+      brand: { ...createDefaultTypographyRoleSettings().brand, color: "#234A73" },
+      category: { ...createDefaultTypographyRoleSettings().category, color: "#234A73" },
+      itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#1C1C1C" },
+      supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#1C1C1C" },
+      price: { ...createDefaultTypographyRoleSettings().price, color: "#1C1C1C" },
+    },
+  },
+  fast_food_pauls_burger_a: {
+    korean_font_key: "pretendard",
+    english_font_key: getDefaultEnglishFontForTemplate("fast_food_pauls_burger_a").value,
+    font_size_scale_key: "m",
+    typography_roles: {
+      brand: { ...createDefaultTypographyRoleSettings().brand, color: "#FFFFFF" },
+      category: { ...createDefaultTypographyRoleSettings().category, color: "#C4161C" },
+      itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#C4161C" },
+      supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#C4161C" },
+      price: { ...createDefaultTypographyRoleSettings().price, color: "#C4161C" },
+    },
+  },
+  restaurant_gnq_a: {
+    korean_font_key: "pretendard",
+    english_font_key: getDefaultEnglishFontForTemplate("restaurant_gnq_a").value,
+    font_size_scale_key: "m",
+    typography_roles: {
+      brand: { ...createDefaultTypographyRoleSettings().brand, color: "#C81E26" },
+      category: { ...createDefaultTypographyRoleSettings().category, color: "#C81E26" },
+      itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#C81E26" },
+      supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#C81E26" },
+      price: { ...createDefaultTypographyRoleSettings().price, color: "#C81E26" },
+    },
+  },
+  restaurant_toriclub_a: {
+    korean_font_key: "pretendard",
+    english_font_key: getDefaultEnglishFontForTemplate("restaurant_toriclub_a").value,
+    font_size_scale_key: "m",
+    typography_roles: {
+      brand: { ...createDefaultTypographyRoleSettings().brand, color: "#111111" },
+      category: { ...createDefaultTypographyRoleSettings().category, color: "#111111" },
+      itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#111111" },
+      supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#111111" },
+      price: { ...createDefaultTypographyRoleSettings().price, color: "#111111" },
+    },
+  },
   cafe_round_focus_a: {
     korean_font_key: "pretendard",
     english_font_key: "aboreto",
@@ -238,6 +298,11 @@ function usesCafeARoleTypographyPolicy(templateKey?: string | null) {
     templateKey === "cafe_mocha_forest_a" ||
     templateKey === "cafe_sunday_line_a" ||
     templateKey === "cafe_van_gogh_a" ||
+    templateKey === "restaurant_aonami_a" ||
+    templateKey === "restaurant_hanago_a" ||
+    templateKey === "fast_food_pauls_burger_a" ||
+    templateKey === "restaurant_gnq_a" ||
+    templateKey === "restaurant_toriclub_a" ||
     templateKey === "cafe_round_focus_a" ||
     templateKey === "fast_food_loop_bagel_a" ||
     templateKey === "cafe_brew_chapter_a"

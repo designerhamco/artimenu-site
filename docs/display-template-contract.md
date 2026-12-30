@@ -72,7 +72,7 @@
 
 - 기능/디자인 초기화의 독립성, 원본 스타터 불변, 페이지·언어·새 창 유지, 첫/끝 이동 경계, 직접 안내·도움말 재열기, 수동 이동 유지와 전체화면 진입을 검사한다.
 - PC/태블릿/휴대폰 실제 CSS viewport 및 iframe 크기, 카운터 줄바꿈/가로 넘침, 메뉴·미디어 표시, Basic/Dining 회귀를 확인한다.
-- 신규 디스플레이 디자인 및 앨범형 기본 템플릿은 후속 작업이다. 이번 변경에는 신규 디자인 등록·결제/신청 활성화·DB/Auth/Storage 변경이 없다.
+- 2026-11-19 변경에는 신규 디자인 등록·결제/신청 활성화·DB/Auth/Storage 변경이 없다.
 
 원본: [디스플레이 렌더러](../components/menu-templates/DisplayMenuA.tsx), [페이지 설정](../lib/display-page-settings.ts), [표시 옵션](../lib/template-preview-options.ts), [샘플 변환](../lib/template-preview-data.ts), [스타터](../lib/template-demo-data/display-menu-a.ts). 공통 간격은 [템플릿 공통 규칙](template-spacing-contract.md), 구조 경계는 [렌더러 구조](menu-template-architecture.md)를 따른다.
 
@@ -106,3 +106,14 @@
 ## 보조 언어명 크기 (2026-12-29)
 
 - 메뉴명 옆 보조 언어명은 줄 높이 대비 비율을 1.15배로 키웠다. 1080p에서 한 열 10개일 때 약 16px(이전 14px)이다. 이미 만든 디스플레이 메뉴판에도 적용된다. 메뉴명·가격·칩 크기와, 메뉴가 많을 때 보조 언어명을 먼저 줄이거나 숨기는 단계는 그대로다.
+
+## 기본 디자인 2종 (2026-12-30)
+
+- 디스플레이에도 기본 템플릿이 있다: `display-screen`(TV·모니터형 · 리스트형, 썸머블루의 2열 구조)과 `display-screen-album`(앨범형). 렌더러는 `display_menu_a` 하나이고 `settings.menu_design_id`로 구분한다. 값이 없거나 `display_menu_a`면 썸머블루다.
+- 색은 흰 바탕, 카테고리명·메뉴명·가격 #191C1B, 보조 언어명 #606561, 글꼴은 Pretendard, 칩은 모두 #191C1B. 썸머블루의 색과 배치는 바뀌지 않는다. 가격 이름이 없는 줄은 가격 오른쪽 끝을 밑줄 끝에 맞춘다(기본 디자인만).
+- 앨범형 배치는 `lib/display-album-layout.ts`가 정한다. 카테고리마다 새 줄에서 시작하고, 화면 비율과 메뉴 수로 한 줄 개수(최대 6)와 글자 크기를 고른다. 크기는 모두 cqh라 4K에서 두 배가 된다. 사진 줄과 글자 줄을 나눠 한 화면의 사진 크기는 항상 같다.
+- 앨범형의 메뉴 수 안내는 한 화면 8개(이미지 분할은 4개)를 넘으면 1단계, 17개(9개) 이상이면 2단계다.
+- 앨범형은 보기 옵션에 '상품 이미지'가 있고, 장식은 카테고리명 아래 선만 있다. 상품 이미지 비율은 화면에 맞춰 정해지므로 고르지 않는다.
+- 샘플은 베이직 기본 디자인과 같은 메뉴이고 원본은 `lib/display-standard-sample.ts`, 번역은 베이직 기본 번역과 `DISPLAY_STANDARD_COPY`다. 새 메뉴판 생성과 미리보기가 같은 자료를 쓴다.
+- 구매: `/apply/display?template=display_menu_a&design={id}`. 디스플레이 디자인은 가격이 모두 같아 디자인은 금액이나 구독 계약에 쓰이지 않고 시작 디자인만 정한다(`getDisplayStarterDesignId`). DB 스키마 변경은 없다.
+- 썸네일은 #F6F6F6 바탕에 정면 TV 3대다: `public/template-previews/default-{id}-screens-20261230.jpg`.

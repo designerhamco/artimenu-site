@@ -424,7 +424,7 @@ function getItemPriceColumnDisplay(
 
 
 function isCafeDesignATimeSaleTemplate(templateKey?: string | null) {
-  return templateKey === "restaurant_onue_a" || templateKey === "cafe_design_a" || templateKey === "cafe_mocha_forest_a" || templateKey === "cafe_sunday_line_a" || templateKey === "cafe_van_gogh_a" || templateKey === "cafe_round_focus_a" || templateKey === "fast_food_loop_bagel_a";
+  return templateKey === "restaurant_onue_a" || templateKey === "cafe_design_a" || templateKey === "cafe_mocha_forest_a" || templateKey === "cafe_sunday_line_a" || templateKey === "cafe_van_gogh_a" || templateKey === "restaurant_aonami_a" || templateKey === "restaurant_hanago_a" || templateKey === "fast_food_pauls_burger_a" || templateKey === "restaurant_gnq_a" || templateKey === "restaurant_toriclub_a" || templateKey === "cafe_round_focus_a" || templateKey === "fast_food_loop_bagel_a";
 }
 
 
@@ -7888,7 +7888,7 @@ function CafeDesignAClassic(data: CafeDesignAProps) {
 
 export default function CafeDesignA(data: CafeDesignAProps) {
   const device = useMenuCoverRenderDevice(data.previewDevice);
-  if (device !== "mobile" && data.pagePresentation !== "multi" && ["cafe_mocha_forest_a", "fast_food_loop_bagel_a", "cafe_sunday_line_a", "cafe_van_gogh_a", "cafe_round_focus_a", "restaurant_onue_a"].includes(data.menuSite.template_key)) {
+  if (device !== "mobile" && data.pagePresentation !== "multi" && ["cafe_mocha_forest_a", "fast_food_loop_bagel_a", "cafe_sunday_line_a", "cafe_van_gogh_a", "restaurant_aonami_a", "cafe_round_focus_a", "restaurant_onue_a"].includes(data.menuSite.template_key)) {
     return <NativeBasicScroll data={{ ...data, previewDevice: device }} device={device} />;
   }
   if (data.menuSite.template_key === "cafe_noir_a") {

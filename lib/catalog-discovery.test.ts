@@ -65,9 +65,10 @@ test("unknown URL choices safely restore default controls", () => {
 
 test("multiple choices union within a facet and intersect between facets without duplicate cards", () => {
   const result = filterCatalogDesigns("basic", "designer", ["cafe_bakery", "restaurant_dining"], ["list", "album"], { mood: ["cozy", "lively"], color: ["red", "green"] });
-  assert.deepEqual(ids(result), ["cafe_design_a", "cafe_mocha_forest_a"]);
-  assert.deepEqual(ids(filterCatalogDesigns("basic", "designer", [], [], { color: ["red", "blue", "blue"] })), ["cafe_mocha_forest_a", "cafe_sunday_line_a", "cafe_van_gogh_a", "fast_food_loop_bagel_a"]);
-  assert.equal(filterCatalogDesigns("basic", "designer", [], ["album"], { color: ["red", "green"] }).length, 0);
+  assert.deepEqual(ids(result), ["cafe_design_a", "cafe_mocha_forest_a", "restaurant_gnq_a"]);
+  assert.deepEqual(ids(filterCatalogDesigns("basic", "designer", [], [], { color: ["red", "blue", "blue"] })), ["cafe_mocha_forest_a", "cafe_sunday_line_a", "cafe_van_gogh_a", "restaurant_gnq_a", "restaurant_aonami_a", "restaurant_hanago_a", "fast_food_loop_bagel_a", "fast_food_pauls_burger_a"]);
+  assert.deepEqual(ids(filterCatalogDesigns("basic", "designer", [], ["album"], { color: ["red", "green"] })), ["restaurant_gnq_a", "fast_food_pauls_burger_a"]);
+  assert.equal(filterCatalogDesigns("basic", "designer", [], ["album"], { color: ["orange"] }).length, 0);
   assert.deepEqual(filterCatalogDesigns("basic", "designer", [], [], { mood: [], color: [] }), filterCatalogDesigns("basic", "designer"));
   assert.deepEqual(ids(filterCatalogDesigns("basic", "designer", [], [], { mood: ["cozy", "lively"], color: ["red", "green"], query: "mellow" })), ["cafe_mocha_forest_a"]);
 });
@@ -78,10 +79,11 @@ test("CSV and repeated URL choices restore in canonical order with unknown and d
   assert.deepEqual(normalizeCatalogFilters({ industry: "unknown", mood: [null], color: { red: true }, layout: "all" }, "designer"), { industry: [], mood: [], color: [], layout: [] });
 });
 
-test("standard designs use only layout and search; Display facets remain effective with a retained standard kind", () => {
+test("standard designs use only layout and search; Display follows the same kinds", () => {
   assert.deepEqual(normalizeCatalogFilters({ industry: "album", mood: "cozy", color: "red" }, "standard"), { industry: [], mood: [], color: [], layout: ["album"] });
   assert.equal(filterCatalogDesigns("basic", "standard", ["japanese"], ["list", "album"], { mood: ["cozy"], color: ["red"] }).length, 6);
   assert.equal(filterCatalogDesigns("basic", "standard", [], ["list", "album"], { query: "앨범" }).length, 2);
-  assert.equal(filterCatalogDesigns("display", "standard", [], [], { color: ["red"] }).length, 0);
-  assert.equal(filterCatalogDesigns("display", "standard", [], [], { color: ["blue", "red"] }).length, 1);
+  assert.equal(filterCatalogDesigns("display", "standard", [], [], { color: ["red"] }).length, 2);
+  assert.equal(filterCatalogDesigns("display", "designer", [], [], { color: ["blue", "red"] }).length, 1);
+  assert.deepEqual(filterCatalogDesigns("display", "standard", [], ["album"]).map(design => design.id), ["display-screen-album"]);
 });

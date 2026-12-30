@@ -5,7 +5,15 @@
  * shows the orange NEW band for TEMPLATE_NEW_DAYS days and it disappears on its own. Templates released before this
  * list existed are not listed, so they never show NEW.
  */
-export const TEMPLATE_RELEASE_DATES: Readonly<Record<string, string>> = {};
+export const TEMPLATE_RELEASE_DATES: Readonly<Record<string, string>> = {
+  "restaurant_aonami_a": "2026-12-30",
+  "restaurant_hanago_a": "2026-12-30",
+  "fast_food_pauls_burger_a": "2026-12-30",
+  "restaurant_gnq_a": "2026-12-30",
+  "restaurant_toriclub_a": "2026-12-30",
+  "display-screen": "2026-12-30",
+  "display-screen-album": "2026-12-30",
+};
 
 export const TEMPLATE_NEW_DAYS = 30;
 

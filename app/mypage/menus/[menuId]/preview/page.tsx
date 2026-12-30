@@ -1,3 +1,4 @@
+import { isAlbumMenuDesign } from "@/lib/menu-design-policy";
 import { updateDesignSettingsAction } from "@/app/mypage/menus/actions";
 import { applyPreviewDesign, previewDesignDefaults, readPreviewDesign, serializePreviewDesign } from "@/lib/menu-preview-design";
 import { applyBasicEditorPreviewDesign } from "@/lib/basic-editor-preview-design";
@@ -188,7 +189,7 @@ export default async function MenuPreviewPage({ params, searchParams }: PageProp
   const editorDraft = isDesignEditor ? readPreviewDesign(getSearchParamValue(query.designPreview)) : undefined;
   if (isActualView && templateKey && editorDraft && Object.keys(editorDraft).length) {
     const pageSettings = applyBasicEditorPreviewDesign(
-      data.menuSite.page_settings, data.menuSite.settings, templateKey, editorDraft, design?.itemLayout === "album",
+      data.menuSite.page_settings, data.menuSite.settings, templateKey, editorDraft, isAlbumMenuDesign(data.menuSite.template_key, design?.id),
     );
     data.menuSite.page_settings = pageSettings as typeof data.menuSite.page_settings;
   }
@@ -246,7 +247,7 @@ export default async function MenuPreviewPage({ params, searchParams }: PageProp
         debugCafeA={debugCafeA}
         initialPreviewPageId={getDisplayPreviewInitialPageId(data, requestedPageIndex)}
         orderCallConfig={previewOrderCallConfig}
-        {...(previewQuery.patternBandsPreview === "off" ? applyPreviewDesign(data, { hidePatternBands: true }, design?.itemLayout === "album") : data)}
+        {...(previewQuery.patternBandsPreview === "off" ? applyPreviewDesign(data, { hidePatternBands: true }, isAlbumMenuDesign(data.menuSite.template_key, design?.id)) : data)}
       />
       {usesDevicePreviewFrame && !isEmbedded ? (
         <Link

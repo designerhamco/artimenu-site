@@ -1,6 +1,6 @@
 import { IMAGE_RADIUS_PRESETS, MENU_SHAPE_PRESETS } from "./menu-appearance";
 import { MENU_TEXT_COLOR_GROUPS, type MenuTextColors, type MenuTextColorGroup } from "./menu-text-colors";
-import { DISPLAY_NATIVE_COLORS, DISPLAY_NATIVE_STROKES } from "./display-menu-design";
+import { getDisplayNativeColors, DISPLAY_NATIVE_STROKES } from "./display-menu-design";
 import { MENU_DECORATION_STYLES, type MenuDecorationLine, type MenuLineDecoration } from "./menu-decorations";
 
 export type PreviewDesignSelection = { value: string; label?: string };
@@ -131,11 +131,12 @@ export function readPreviewRenderedDesign(doc: Document): PreviewRenderedDesign 
   if (root.getAttribute("data-menu-appearance") === "display_menu_a") {
     const screen = root.querySelector("[data-display-active-page]");
     if (!screen) return;
+    const native = getDisplayNativeColors(Boolean(doc.querySelector("[data-default-design]")));
     const product = previewCssColorHex(win.getComputedStyle(screen).getPropertyValue("--display-text-color").trim());
     const chip = parseFloat(win.getComputedStyle(root).getPropertyValue("--menu-chip-radius")) || 0;
     const shape = Object.entries(MENU_SHAPE_PRESETS).find(([, preset]) => preset.chipRadius === chip)?.[0];
     return {
-      nativeTextColors: { category: DISPLAY_NATIVE_COLORS.category, product: DISPLAY_NATIVE_COLORS.product, price: product ?? DISPLAY_NATIVE_COLORS.product, supporting: DISPLAY_NATIVE_COLORS.supporting },
+      nativeTextColors: { category: native.category, product: native.product, price: product ?? native.product, supporting: native.supporting },
       alignment: { value: "current", label: "표시 대상 없음" },
       radius: shape ? { value: shape } : { value: "current", label: `칩 ${chip}px` },
       decorationStrokes: DISPLAY_NATIVE_STROKES,

@@ -5,7 +5,9 @@ import { Clock3 } from "lucide-react";
 import { useMenuText } from "@/components/menu-templates/shared/MenuLocaleScope";
 import MenuViewerPagination from "@/components/menu/MenuViewerPagination";
 import { getDisplayCategoryWeight, splitDisplayColumns } from "@/lib/display-menu-columns";
-import { DISPLAY_NATIVE_COLORS, readDisplayMenuDesign, resolveDisplayStroke } from "@/lib/display-menu-design";
+import { getDisplayNativeColors, readDisplayMenuDesign, resolveDisplayStroke } from "@/lib/display-menu-design";
+import { getDisplayAlbumLayout } from "@/lib/display-album-layout";
+import { useDefaultAlbum, useDefaultDesign } from "@/components/menu-templates/defaults/DefaultDesignScope";
 import type { MenuDecorations } from "@/lib/menu-decorations";
 import { getDisplayVideoSource } from "@/lib/display-video-variants";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -865,6 +867,7 @@ function MenuItemRow({
   timeSale?: DisplayMenuTimeSaleMatch;
   nowMs: number;
 }) {
+  const standard = useDefaultDesign();
   const badge = getMenuItemBadgeLabel(item, locale);
   const isSoldOut = item.is_sold_out === true;
   const itemName = normalizeDisplayText(item.name) || "";
@@ -1022,7 +1025,7 @@ function MenuItemRow({
         ) : priceRows.length > 0 ? (
           <div className="menu-price cafe-a-price-stack grid shrink-0 justify-items-end text-right text-[var(--display-price-color)]" style={{ ...densityConfig.priceStackStyle, ...(showLeader ? { gridColumn: 3, gridRow: "1 / 3" } : {}) }}>
             {priceRows.map((row, index) => (
-              <div key={`${row.label ?? "price"}-${row.price}-${index}`} className="cafe-a-price-row grid grid-cols-[auto_auto] items-baseline" style={densityConfig.priceRowStyle}>
+              <div key={`${row.label ?? "price"}-${row.price}-${index}`} className={`cafe-a-price-row grid items-baseline ${standard && !row.label ? "grid-cols-[auto]" : "grid-cols-[auto_auto]"}`} style={densityConfig.priceRowStyle}>
                 {row.label ? (
                   <span className="cafe-a-price-label whitespace-nowrap font-bold uppercase leading-none tracking-normal text-[var(--display-price-color)]" style={densityConfig.priceLabelStyle}>
                     {row.label}
@@ -1332,6 +1335,148 @@ function MenuList({
   );
 }
 
+function useElementAspect(fallback: number) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [aspect, setAspect] = useState(fallback);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return undefined;
+    const measure = () => {
+      if (element.clientHeight > 0) setAspect(Number((element.clientWidth / element.clientHeight).toFixed(3)));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, aspect] as const;
+}
+
+/** 앨범형 카드: 사진이 남는 높이를 채우고, 아래에 메뉴명·가격을 크게 보여 준다. */
+function AlbumCard({ item, priceOptions, nameSize, startsRow, bottomGap, locale, timeSale, nowMs }: {
+  item: DisplayItem;
+  priceOptions: DisplayPriceOption[];
+  nameSize: number;
+  startsRow: boolean;
+  /** cqh; 0 on the last row */
+  bottomGap: number;
+  locale: DisplayLocale;
+  timeSale?: DisplayMenuTimeSaleMatch;
+  nowMs: number;
+}) {
+  const badge = getMenuItemBadgeLabel(item, locale);
+  const customBadgeStyles = useContext(DisplayBadgeStylesContext);
+  const badgeStyle = badge ? getBadgeStyleForItem(item, "display_menu_a", customBadgeStyles) : null;
+  const isSoldOut = item.is_sold_out === true;
+  const options = item.price_visible === false ? [] : sortByOrder(priceOptions.filter((option) => option.menu_item_id === item.id && option.visible)).slice(0, DISPLAY_MAX_PRICE_OPTIONS);
+  const priceRows = getItemPriceRows(item, priceOptions);
+  const baseSale = timeSale && canShowDisplayMenuTimeSale({ item, target: timeSale.item, priceOptionCount: options.length }) ? timeSale.item : null;
+  const optionSales = options.map((option) => {
+    const target = timeSale?.optionItemsByPriceColumnId.get(option.id);
+    return target && canShowDisplayMenuOptionTimeSale({ item, target, originalPrice: option.price }) ? target : null;
+  });
+  const onSale = Boolean(timeSale && (baseSale || optionSales.some(Boolean)));
+  const saleColor = onSale && timeSale ? normalizeTimeSaleBadgeBackgroundColor(timeSale.promotion.badgeBackgroundColor) : null;
+  const saleLabel = onSale && timeSale ? getMenuTimeSaleAuxiliaryLabels(timeSale.promotion, nowMs, locale).join(" · ") : "";
+  const isLiveCountdown = timeSale?.promotion.timeDisplayMode === "countdown" || timeSale?.promotion.timeDisplayMode === "message_and_countdown";
+  const chip = isSoldOut ? DISPLAY_SOLD_OUT_LABELS[locale] : onSale && timeSale ? translateMenuText(timeSale.promotion.badgeText, locale) : badge;
+  const chipStyle = isSoldOut ? DISPLAY_SOLD_OUT_CHIP_STYLE : onSale && timeSale ? getDisplayTimeSaleBadgeStyle(timeSale.promotion) : badgeStyle ? getBadgeStyleCss(badgeStyle) : {};
+  const priceText = (row: DisplayPriceRow, sale: { salePrice: number | null; salePriceLabel: string | null } | null) => sale && saleColor ? (
+    <span className="inline-flex items-baseline gap-[0.25em] whitespace-nowrap">
+      <span className="text-[0.66em] line-through decoration-1 text-[var(--display-muted-text-color)]">{row.price}</span>
+      <span style={{ color: displaySaleInk(saleColor) }}>{formatDisplayMenuAPrice(sale.salePrice, sale.salePriceLabel)}</span>
+    </span>
+  ) : <span className="whitespace-nowrap">{row.price}</span>;
+  // One price stands beside the name; HOT · ICE style prices get their own line under it.
+  const single = options.length === 0 ? priceRows[0] : undefined;
+
+  return (
+    <article className="grid min-h-0 min-w-0 grid-rows-subgrid" data-display-menu-item="" data-display-album-card="" data-display-sold-out={isSoldOut ? "true" : undefined} style={{ fontSize: `${nameSize}cqh`, gridRow: "span 2", gridColumnStart: startsRow ? 1 : undefined }}>
+      <div className="relative min-h-0 min-w-0 overflow-hidden bg-[#F4F4F5]" style={{ borderRadius: "var(--menu-image-item-radius, 0px)" }} data-display-album-photo="">
+        {item.image_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={item.image_url} alt="" className={`absolute inset-0 h-full w-full object-cover ${isSoldOut ? "opacity-45" : ""}`} />
+        ) : null}
+        {chip ? (
+          <span className="menu-badge absolute left-[0.6em] top-[0.6em] inline-flex max-w-[calc(100%-1.2em)] font-bold uppercase leading-none" style={{ fontSize: "0.62em", padding: "0.42em 0.7em", borderRadius: "var(--menu-chip-radius, 0px)", ...chipStyle }}>
+            {chip}
+          </span>
+        ) : null}
+      </div>
+      <div className="min-w-0 pt-[0.55em]" style={{ marginBottom: `${bottomGap}cqh` }} data-display-album-copy="">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-[0.6em]">
+          <h4 className="line-clamp-2 min-w-0 break-keep font-semibold leading-[1.18] text-[var(--display-text-color)]">{renderDisplayTypographyText(normalizeDisplayText(item.name) ?? "")}</h4>
+          {single ? <span className="menu-price font-semibold leading-[1.18] text-[var(--display-price-color)]">{priceText(single, baseSale)}</span> : null}
+        </div>
+        {options.length > 0 ? (
+          <div className="menu-price mt-[0.2em] flex flex-wrap items-baseline gap-x-[0.9em] font-semibold leading-[1.2] text-[var(--display-price-color)]">
+            {options.map((option, index) => {
+              const row = getPriceOptionRow(option);
+              return row ? (
+                <span key={option.id} className="inline-flex items-baseline gap-[0.3em]">
+                  {row.label ? <span className="menu-font-en text-[0.6em] uppercase text-[var(--display-muted-text-color)]">{row.label}</span> : null}
+                  {priceText(row, optionSales[index])}
+                </span>
+              ) : null;
+            })}
+          </div>
+        ) : null}
+        {item.set_name ? <p className="menu-font-en mt-[0.35em] truncate text-[0.54em] font-semibold uppercase leading-[1.2] text-[var(--display-muted-text-color)]">{item.set_name}</p> : null}
+        {saleLabel && saleColor && timeSale ? (
+          <p className="menu-font-en mt-[0.35em] flex min-w-0 items-center gap-[0.28em] text-[0.62em] font-black uppercase leading-[1.2] tabular-nums" style={{ color: displaySaleInk(saleColor) }}
+            role={isLiveCountdown ? "timer" : undefined} aria-label={isLiveCountdown ? getMenuTimeSaleAuxiliaryLabels(timeSale.promotion, nowMs, locale, "words").join(" · ") : undefined}>
+            <Clock3 aria-hidden="true" className="h-[1.08em] w-[1.08em] shrink-0" strokeWidth={2.05} />
+            <span className="truncate">{saleLabel}</span>
+          </p>
+        ) : null}
+      </div>
+    </article>
+  );
+}
+
+function AlbumList({ categoryBlocks, priceOptions, locale, timeSaleByItemId, nowMs, split = false }: {
+  categoryBlocks: DisplayCategoryBlock[];
+  priceOptions: DisplayPriceOption[];
+  locale: DisplayLocale;
+  timeSaleByItemId: DisplayMenuTimeSaleMap;
+  nowMs: number;
+  split?: boolean;
+}) {
+  const [ref, aspect] = useElementAspect(split ? 0.85 : 1.82);
+  const underline = resolveDisplayStroke(useContext(DisplayDecorationContext), "categoryUnderline");
+  if (categoryBlocks.length === 0) return <EmptyDisplayPage />;
+  const layout = getDisplayAlbumLayout(categoryBlocks.map((group) => group.items.length), aspect);
+  // Photo and copy are separate rows, so every photo on the page keeps one size however long the words are.
+  const gridTemplateRows = categoryBlocks.map((group) => `auto repeat(${Math.ceil(group.items.length / layout.columns)}, minmax(0, 1fr) auto)`).join(" ");
+  const lastGroup = categoryBlocks.at(-1);
+
+  return (
+    <div className="h-full min-h-0 overflow-hidden bg-[var(--display-surface-color)]" data-display-menu-area=""
+      style={{ padding: "clamp(24px, 2.5vw, max(46px, 2.396vw)) clamp(33px, 3.45vw, max(62px, 3.229vw))" }}>
+      <div ref={ref} className="h-full min-h-0" style={{ containerType: "size" }}>
+        <div className="grid h-full min-h-0" data-display-album-grid="" data-display-item-columns={layout.columns}
+          style={{ gridTemplateColumns: `repeat(${layout.columns}, minmax(0, 1fr))`, gridTemplateRows, columnGap: `${layout.columnGap}cqh` }}>
+          {categoryBlocks.map((group) => (
+            <section key={group.category.id} className="contents" data-display-category-section="">
+              <div style={{ gridColumn: "1 / -1", marginBottom: `${layout.rowGap * 0.6}cqh` }}>
+                <h3 className="cafe-a-category-title break-keep font-black uppercase leading-[1.1] text-[var(--display-accent-color)]" style={{ fontSize: `${layout.headingSize}cqh` }}>
+                  {renderDisplayTypographyText(normalizeDisplayText(group.category.name) ?? "")}
+                </h3>
+                {underline ? <div style={{ ...displayLineStyle(underline, "var(--display-accent-color)"), marginTop: `${layout.headingSize * 0.3}cqh` }} /> : null}
+              </div>
+              {group.items.map((item, index) => (
+                <AlbumCard key={item.id} item={item} priceOptions={priceOptions} nameSize={layout.nameSize} startsRow={index % layout.columns === 0}
+                  bottomGap={group === lastGroup && index >= Math.floor((group.items.length - 1) / layout.columns) * layout.columns ? 0 : layout.rowGap}
+                  locale={locale} timeSale={timeSaleByItemId.get(item.id)} nowMs={nowMs} />
+              ))}
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function SplitImagePanel({ settings }: { settings: MenuPageDisplaySettings }) {
   const { splitImage } = settings;
 
@@ -1358,9 +1503,10 @@ function FullMenuPageView(props: {
   timeSaleByItemId: DisplayMenuTimeSaleMap;
   nowMs: number;
 }) {
+  const album = useDefaultAlbum();
   return (
     <section className="h-full min-h-0">
-      <MenuList {...props} />
+      {album ? <AlbumList {...props} categoryBlocks={props.categoryBlocks ?? []} /> : <MenuList {...props} />}
     </section>
   );
 }
@@ -1377,10 +1523,11 @@ function SplitMenuPageView(props: {
   timeSaleByItemId: DisplayMenuTimeSaleMap;
   nowMs: number;
 }) {
+  const album = useDefaultAlbum();
   const imageFirst = props.settings.splitImagePosition !== "right";
   const menuPanel = (
     <div className="min-h-0 bg-[var(--display-surface-color)]" data-display-split-menu-panel="">
-      <MenuList {...props} columns="single" />
+      {album ? <AlbumList {...props} categoryBlocks={props.categoryBlocks ?? []} split /> : <MenuList {...props} columns="single" />}
     </div>
   );
   const imagePanel = <SplitImagePanel settings={props.settings} />;
@@ -1648,14 +1795,16 @@ export default function DisplayMenuA(props: PublicMenuTemplateProps) {
   const koreanFontAssets = getKoreanFontLoadAssets(typographySettings.korean_font_key);
   const englishFontAssets = getEnglishFontLoadAssets(typographySettings.english_font_key);
   const displayDesign = useMemo(() => readDisplayMenuDesign(props.menuSite.page_settings), [props.menuSite.page_settings]);
+  // 기본 디자인 shares this renderer with 썸머블루 and only starts from neutral colours.
+  const nativeColors = getDisplayNativeColors(useDefaultDesign());
   const typographyStyle = {
     ...getTypographyCssVariables(typographySettings, props.menuSite.template_key),
-    "--display-surface-color": displayDesign.pageBackground ?? DISPLAY_NATIVE_COLORS.page,
-    "--display-text-color": displayDesign.textColors.product ?? DISPLAY_NATIVE_COLORS.product,
+    "--display-surface-color": displayDesign.pageBackground ?? nativeColors.page,
+    "--display-text-color": displayDesign.textColors.product ?? nativeColors.product,
     // An unset price follows 메뉴명, as in Basic.
-    "--display-price-color": displayDesign.textColors.price ?? displayDesign.textColors.product ?? DISPLAY_NATIVE_COLORS.product,
-    "--display-muted-text-color": displayDesign.textColors.supporting ?? DISPLAY_NATIVE_COLORS.supporting,
-    "--display-accent-color": displayDesign.textColors.category ?? DISPLAY_NATIVE_COLORS.category,
+    "--display-price-color": displayDesign.textColors.price ?? displayDesign.textColors.product ?? nativeColors.product,
+    "--display-muted-text-color": displayDesign.textColors.supporting ?? nativeColors.supporting,
+    "--display-accent-color": displayDesign.textColors.category ?? nativeColors.category,
     "--display-accent-soft-color": DISPLAY_COOL_ACCENT_SOFT_COLOR,
   } as CSSProperties;
   const fontSizeScale = getFontSizeMultiplier(typographySettings.font_size_scale_key, props.menuSite.template_key);

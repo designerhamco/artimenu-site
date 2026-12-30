@@ -6,10 +6,10 @@ import { Check, Globe, Info, Lock } from "@/app/components/ui/site-icon";
 import PublicAddressCopyButton from "@/components/mypage/menu-editor/PublicAddressCopyButton";
 import { readMenuTextColors } from "@/lib/menu-text-colors";
 import { getSavedMenuDesign } from "@/lib/menu-design-identity";
-import { getDefaultDesignReview } from "@/lib/menu-design-policy";
+import { isAlbumMenuDesign } from "@/lib/menu-design-policy";
 import { hasFixedHeaderAlignment } from "@/lib/menu-design-surfaces";
 import MenuPatternBandsForm from "@/components/mypage/menu-editor/MenuPatternBandsForm";
-import { getMenuPatternBands, supportsMenuPatternBands } from "@/lib/menu-pattern-bands";
+import { getNativePatternBand, getMenuPatternBands, supportsMenuPatternBands } from "@/lib/menu-pattern-bands";
 import MenuSurfaceSettingsForm from "@/components/mypage/menu-editor/MenuSurfaceSettingsForm";
 import MenuDesignSwitcher from "@/components/mypage/menu-editor/MenuDesignSwitcher";
 import { getMenuPlanEntitlement } from "@/lib/server/menu-plan-design-service";
@@ -2462,7 +2462,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
         key={savedMenuDesignId} menuId={site.id} current={savedMenuDesignId}
         service="basic" access={menuDesignPlan?.access ?? "standard"} basic disabled={isReadOnly || !menuDesignPlan}
       />
-      {patternBands ? <MenuPatternBandsForm key={JSON.stringify([pendingDesignReset, patternBands])} menuId={site.id} initial={patternBands} hasDefault={site.template_key === "fast_food_loop_bagel_a"} disabled={isReadOnly} basic /> : null}
+      {patternBands ? <MenuPatternBandsForm key={JSON.stringify([pendingDesignReset, patternBands])} menuId={site.id} initial={patternBands} nativeLabel={getNativePatternBand(site.template_key)?.label} disabled={isReadOnly} basic /> : null}
       <FinalActionRow countChanges cancelLabel="수정 취소" appearance="renewal"
         leading={<ResetTabActionButton menuId={site.id} kind="design" appearance="renewal" disabled={isReadOnly || (pendingDesignReset && !pendingDesign)} draftHref={`/mypage/menus/${encodeURIComponent(site.id)}/edit?tab=design&designReset=1`} />}>
         <SubmitButton tone="renewal" dirtyFormId={pendingDesign || pendingDesignReset ? undefined : "design-settings-form"} disabled={isReadOnly} data-editor-save-action>저장</SubmitButton>
@@ -2886,6 +2886,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     aiMenuCleanupUsage={aiUsage.ai_menu_cleanup}
                     badgeStyles={badgeStyles}
                     chipEditor={chipEditor}
+                    displayAlbum={site.template_key === "display_menu_a" && getSavedMenuDesign(site.template_key, site.settings)?.itemLayout === "album"}
                     itemImageVisibility={getMenuItemImageVisibility(site.settings)}
                     editorLabels={menuManagementLabels}
                     starterPreset={menuManagementStarterPreset}
@@ -3038,7 +3039,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                         templateKey={site.template_key}
                       />
                     </div>
-                    {(menuCoverCapabilities.coverMode === "section" || isAubeTableTemplate(site.template_key)) ? <MenuAppearanceSettingsForm key={JSON.stringify(resolveMenuAppearance(site.page_settings, site.template_key, typeof (site.settings as Record<string, unknown> | null)?.menu_design_id === "string" ? (site.settings as Record<string, string>).menu_design_id : undefined))} initial={resolveMenuAppearance(site.page_settings, site.template_key, typeof (site.settings as Record<string, unknown> | null)?.menu_design_id === "string" ? (site.settings as Record<string, string>).menu_design_id : undefined)} basic={menuCoverCapabilities.coverMode === "section"} album={getDefaultDesignReview(typeof (site.settings as Record<string, unknown> | null)?.menu_design_id === "string" ? (site.settings as Record<string, string>).menu_design_id : undefined, site.template_key)?.itemLayout === "album"} formId="design-settings-form" /> : null}
+                    {(menuCoverCapabilities.coverMode === "section" || isAubeTableTemplate(site.template_key)) ? <MenuAppearanceSettingsForm key={JSON.stringify(resolveMenuAppearance(site.page_settings, site.template_key, typeof (site.settings as Record<string, unknown> | null)?.menu_design_id === "string" ? (site.settings as Record<string, string>).menu_design_id : undefined))} initial={resolveMenuAppearance(site.page_settings, site.template_key, typeof (site.settings as Record<string, unknown> | null)?.menu_design_id === "string" ? (site.settings as Record<string, string>).menu_design_id : undefined)} basic={menuCoverCapabilities.coverMode === "section"} album={isAlbumMenuDesign(site.template_key, (site.settings as Record<string, unknown> | null)?.menu_design_id)} formId="design-settings-form" /> : null}
                         </>
                       );
                       return useBasicEditorLayout ? (
@@ -3059,7 +3060,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                         industryLabel={getTemplateCategoryLabel(site.restaurant_category ?? site.template_category)}
                       />
                     )}
-                    {patternBands ? <MenuPatternBandsForm key={JSON.stringify([pendingDesignReset, patternBands])} menuId={site.id} initial={patternBands} hasDefault={site.template_key === "fast_food_loop_bagel_a"} disabled={isReadOnly} basic={useBasicEditorLayout} /> : null}
+                    {patternBands ? <MenuPatternBandsForm key={JSON.stringify([pendingDesignReset, patternBands])} menuId={site.id} initial={patternBands} nativeLabel={getNativePatternBand(site.template_key)?.label} disabled={isReadOnly} basic={useBasicEditorLayout} /> : null}
                     <FinalActionRow>
                       {!useBasicEditorLayout && <ResetTabActionButton menuId={site.id} kind="design" disabled={isReadOnly} />}
                       <SubmitButton tone="final" dirtyFormId={pendingDesign || pendingDesignReset ? undefined : "design-settings-form"} disabled={isReadOnly}>디자인 설정 저장</SubmitButton>

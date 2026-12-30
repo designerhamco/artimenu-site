@@ -24,6 +24,31 @@ const TEMPLATE_CONTENT_LIMIT_OVERRIDES: Record<string, TemplateContentLimits> = 
     brandDescription: 80,
     footerNotice: 36,
   },
+  restaurant_aonami_a: {
+    restaurantName: 16,
+    brandDescription: 80,
+    footerNotice: 36,
+  },
+  restaurant_hanago_a: {
+    restaurantName: 16,
+    brandDescription: 80,
+    footerNotice: 36,
+  },
+  fast_food_pauls_burger_a: {
+    restaurantName: 16,
+    brandDescription: 80,
+    footerNotice: 36,
+  },
+  restaurant_gnq_a: {
+    restaurantName: 16,
+    brandDescription: 80,
+    footerNotice: 36,
+  },
+  restaurant_toriclub_a: {
+    restaurantName: 16,
+    brandDescription: 80,
+    footerNotice: 36,
+  },
 };
 
 export function getTemplateContentLimits(templateKey: string | null | undefined, settings?: unknown): TemplateContentLimits {

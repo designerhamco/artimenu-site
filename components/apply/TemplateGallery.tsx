@@ -63,11 +63,10 @@ export default function TemplateGallery({
 }) {
   const [service, setService] = useState(initialService);
   const [kind, setKind] = useState<CatalogKind>(initialKind);
-  const effectiveKind = service === "display" ? "designer" : kind;
   const [filters, setFilters] = useState(() => normalizeCatalogFilters({
     industry: initialFilter, layout: initialLayoutFilter === "all" ? undefined : initialLayoutFilter,
     mood: initialMoodFilter, color: initialColorFilter,
-  }, effectiveKind));
+  }, kind));
   const [query, setQuery] = useState(initialQuery.slice(0, 100));
   const [thumbnailSize, setThumbnailSize] = useState<CatalogThumbnailSize | undefined>(initialThumbnailSize === "small" || initialThumbnailSize === "large" ? initialThumbnailSize : undefined);
   const isMobile = useIsMobile();
@@ -75,7 +74,7 @@ export default function TemplateGallery({
   const [page, setPage] = useState(1);
   const galleryStartRef = useRef<HTMLDivElement>(null);
   const { favorites, toggle, busy, message } = useTemplateFavorites();
-  const visibleTemplates = useMemo(() => filterCatalogDesigns(service, effectiveKind, filters.industry, filters.layout, { mood: filters.mood, color: filters.color, query }), [service, effectiveKind, filters, query]);
+  const visibleTemplates = useMemo(() => filterCatalogDesigns(service, kind, filters.industry, filters.layout, { mood: filters.mood, color: filters.color, query }), [service, kind, filters, query]);
   const totalPages = Math.ceil(visibleTemplates.length / TEMPLATES_PER_PAGE);
   const currentPage = Math.min(page, Math.max(totalPages, 1));
   const paginatedTemplates = visibleTemplates.slice((currentPage - 1) * TEMPLATES_PER_PAGE, currentPage * TEMPLATES_PER_PAGE);
@@ -91,7 +90,7 @@ export default function TemplateGallery({
     history.replaceState(null, "", url);
   }
   function selectService(nextService: CatalogService) {
-    const nextFilters = normalizeCatalogFilters(filters, nextService === "display" ? "designer" : kind);
+    const nextFilters = normalizeCatalogFilters(filters, kind);
     setService(nextService); setFilters(nextFilters); setPage(1); keepUrl(nextService, kind, nextFilters);
   }
   function selectKind(next: CatalogKind) {
@@ -112,7 +111,7 @@ export default function TemplateGallery({
   }
 
   const filterDefs = [
-    ...(effectiveKind !== "standard" ? [
+    ...(kind !== "standard" ? [
       { key: "industry" as const, label: "업종", icon: <Store aria-hidden="true" />, options: withoutAll(industryOptions), appearance: undefined },
       { key: "mood" as const, label: "분위기", icon: <Sparkles aria-hidden="true" />, options: withoutAll(CATALOG_MOODS), appearance: undefined },
       { key: "color" as const, label: "색상", icon: <Palette aria-hidden="true" />, options: withoutAll(colorOptions), appearance: "swatches" as const },
@@ -136,16 +135,14 @@ export default function TemplateGallery({
       <AmCatalogServices value={service} onChange={selectService} options={SERVICE_OPTIONS} />
       <div className="am-ctools">
         <div className="am-crow">
-          {service !== "display"
-            ? <AmCatalogKind value={effectiveKind} onChange={selectKind} options={KIND_TABS.map(tab => ({ value: tab.key, label: tab.label, caption: tab.description, count: kindCounts(tab.key) }))} />
-            : <span />}
+          <AmCatalogKind value={kind} onChange={selectKind} options={KIND_TABS.map(tab => ({ value: tab.key, label: tab.label, caption: tab.description, count: kindCounts(tab.key) }))} />
           <div className="am-crow-end">
             {search}
             <AmCatalogView value={resolvedThumbnailSize} onChange={selectThumbnailSize} />
           </div>
         </div>
         <AmCatalogMobileFilters search={search} count={selectedCount}>
-          {effectiveKind !== "standard" ? <>
+          {kind !== "standard" ? <>
             <CatalogFilterSelect label="업종" presentation="accordion" icon={<Store aria-hidden="true" />} options={industryOptions} value={filters.industry} onValueChange={value => selectFilter("industry", value)} />
             <CatalogFilterSelect label="분위기" presentation="accordion" icon={<Sparkles aria-hidden="true" />} options={CATALOG_MOODS} value={filters.mood} onValueChange={value => selectFilter("mood", value)} />
             <CatalogFilterSelect label="색상" presentation="accordion" appearance="swatches" icon={<Palette aria-hidden="true" />} options={colorOptions} value={filters.color} onValueChange={value => selectFilter("color", value)} />

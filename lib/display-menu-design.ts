@@ -11,6 +11,9 @@ export const isDisplayMenuTemplate = (templateKey: string | null | undefined) =>
 
 /** 썸머블루의 원래 색. 고른 색이 없으면 언제나 이 값으로 보인다. */
 export const DISPLAY_NATIVE_COLORS = { page: "#FFFFFF", category: "#007C89", product: "#17211F", supporting: "#5F6F6B" } as const;
+/** 기본 디자인(리스트형·앨범형)의 색: 흰 배경과 검정 글자. */
+export const DISPLAY_STANDARD_COLORS = { page: "#FFFFFF", category: "#191C1B", product: "#191C1B", supporting: "#606561" } as const;
+export const getDisplayNativeColors = (standard: boolean) => standard ? DISPLAY_STANDARD_COLORS : DISPLAY_NATIVE_COLORS;
 export const DISPLAY_TEXT_COLOR_GROUPS = ["category", "product", "price", "supporting"] as const satisfies readonly MenuTextColorGroup[];
 /** 스타터의 일반 텍스트칩은 한 색(연한 민트)이고 할인 칩은 저마다의 색(진한 파랑)을 쓴다 (2026-12-29). */
 export const DISPLAY_STARTER_CHIP_COLORS = { generalBackground: "#B8F1EA", generalText: "#064E52" } as const;

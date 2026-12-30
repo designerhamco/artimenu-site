@@ -1,3 +1,4 @@
+import { getDesignerAlbumLayout } from "./menu-design-policy";
 import { usesOnePageProportionPolicy } from "./one-page-proportion-policy";
 import type { MenuPreviewDevice } from "./menu-preview-devices";
 
@@ -45,7 +46,7 @@ export function supportsMenuDecorations(templateKey: string | null | undefined, 
 
 /** 카테고리명 옆 선 exists only in Dining and 메뉴 아이템 사이 구분선 only in Basic; each service has five lines. */
 export function supportsMenuDecorationLine(key: MenuDecorationLine, album: boolean, device?: MenuPreviewDevice, dining = false, display = false) {
-  if (display) return key === "categoryUnderline" || key === "priceLeader";
+  if (display) return key === "categoryUnderline" || (key === "priceLeader" && !album);
   if (key === "categorySideLine" && !dining) return false;
   // Dining dropped 메뉴 아이템 사이 구분선 (2026-12-04); a saved value is ignored.
   if (key === "itemDivider" && dining) return false;
@@ -58,7 +59,7 @@ export function supportsMenuDecorationLine(key: MenuDecorationLine, album: boole
 export function nativeMenuDecorationVisible(key: MenuDecorationLine, templateKey: string, neutral = false) {
   if (isDisplayDecorationTemplate(templateKey)) return key === "categoryUnderline";
   if (isDiningDecorationTemplate(templateKey)) return key === "categorySideLine" || key === "priceLeader";
-  if (neutral) return false;
+  if (neutral || getDesignerAlbumLayout(templateKey)) return false;
   return key === "categoryUnderline" ? templateKey === "cafe_design_a"
     : key === "columnDivider" ? templateKey === "cafe_mocha_forest_a"
     : key === "itemDivider" ? templateKey === "cafe_van_gogh_a"

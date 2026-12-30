@@ -2,7 +2,7 @@ import { CORNER_PANEL_BACKGROUND } from "./one-page-panel-flow";
 import { getTemplateCapabilities } from "./template-capabilities";
 import { getAubeTableDefaultCoverBackgroundColor, isAubeTableTemplate } from "./aube-table";
 import { getFixedOnePageLayoutShell, getOnePageTopRowAlignment } from "./one-page-layout-shells";
-import { getDefaultDesignReview } from "./menu-design-policy";
+import { getDefaultDesignReview, getDesignerAlbumLayout } from "./menu-design-policy";
 import { MOCHA_FOREST_PANEL_COLORS } from "./mocha-forest-panels";
 import { getTemplateDefaultBackgroundColor, normalizeBackgroundColor } from "./template-background-colors";
 
@@ -29,7 +29,7 @@ export function hasFixedHeaderAlignment(templateKey: string, settings: unknown =
 /** This fallback never writes settings. Fixed desktop headers ignore it;
  * mobile left-logo identities start centered and keep an explicit saved choice. */
 export function getDefaultRepresentativeAlignment(templateKey: string, settings: unknown = {}): RepresentativeAlignment | undefined {
-  return menuSurfaceRecord(settings).menu_design_id === "basic-upper-left" || getFixedHeaderIdentityAlignment(templateKey, settings) === "left" ? "center" : undefined;
+  return menuSurfaceRecord(settings).menu_design_id === "basic-upper-left" || getDesignerAlbumLayout(templateKey) || getFixedHeaderIdentityAlignment(templateKey, settings) === "left" ? "center" : undefined;
 }
 export function readMenuSurfaceSettings(pageSettings: unknown): MenuSurfaceSettings {
   const page = menuSurfaceRecord(pageSettings), design = menuSurfaceRecord(page.design), result: MenuSurfaceSettings = {};

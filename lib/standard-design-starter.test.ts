@@ -14,7 +14,8 @@ import { ensurePurchasedMenuStarter } from "./server/purchased-menu-provisioning
 
 import { StarterClient } from "./test-support/starter-provisioning-client";
 
-for (const design of DEFAULT_DESIGN_REVIEWS) {
+// Display saves its own pages and sample; see display-standard.test.ts.
+for (const design of DEFAULT_DESIGN_REVIEWS.filter(design => design.renderer !== "display_menu_a")) {
   test(`${design.id}: purchased starter is neutral, keeps stable links and merchant fields`, async () => {
     const native = structuredClone(getStarterPreset(design.renderer));
     const preset = getStarterPreset(design.renderer, null, null, design.id);

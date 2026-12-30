@@ -1,3 +1,8 @@
+import { AONAMI_TRANSLATIONS } from "./aonami-translations";
+import { HANAGO_TRANSLATIONS } from "./hanago-translations";
+import { PAULS_BURGER_TRANSLATIONS } from "./pauls-burger-translations";
+import { GNQ_TRANSLATIONS } from "./gnq-translations";
+import { TORICLUB_TRANSLATIONS } from "./toriclub-translations";
 import { ONUE_TRANSLATIONS } from "./onue-translations";
 
 export const SINGLE_PAGE_STARTER_TRANSLATION_LOCALES = ["en", "zh", "ja"] as const;
@@ -857,6 +862,11 @@ const LOOP_BAGEL_TRANSLATIONS: SinglePageStarterTranslationBundle = {
 export const SINGLE_PAGE_STARTER_TRANSLATIONS = {
   cafe_design_a: REAL_MATCHA_TRANSLATIONS,
   restaurant_onue_a: ONUE_TRANSLATIONS,
+  restaurant_aonami_a: AONAMI_TRANSLATIONS,
+  restaurant_hanago_a: HANAGO_TRANSLATIONS,
+  fast_food_pauls_burger_a: PAULS_BURGER_TRANSLATIONS,
+  restaurant_gnq_a: GNQ_TRANSLATIONS,
+  restaurant_toriclub_a: TORICLUB_TRANSLATIONS,
 
   cafe_mocha_forest_a: MOCHA_FOREST_TRANSLATIONS,
   cafe_sunday_line_a: SUNDAY_LINE_TRANSLATIONS,
