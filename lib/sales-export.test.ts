@@ -97,3 +97,21 @@ test("sheet names and columns", () => {
   assert.equal(xlsxColumn(26), "AA");
   assert.deepEqual(xlsxSheetNames(["요약", "요약", "a/b:c", ""]), ["요약", "요약 (2)", "a b c", "Sheet4"]);
 });
+
+test("결제 내역 lists the paid orders and adds them up", () => {
+  const orders = { cut: false, rows: [
+    { paidAt: "2026-12-29T03:05:00.000Z", createdAt: "2026-12-29T02:40:00.000Z", orderNumber: 1061, table: "T3", mode: "table", method: "manual_card", amount: 110_000, items: "아메리카노 2, 크루아상 1" },
+    { paidAt: "2026-12-30T04:10:00.000Z", createdAt: "2026-12-30T03:55:00.000Z", orderNumber: 1062, table: "", mode: "takeout", method: "pg", amount: 200_000, items: "말차 라떼 1" },
+  ] };
+  const sheet = buildSalesExportSheets({ report, period, name: "말차 카페", now: NOW, orders }).at(-1);
+  assert.equal(sheet?.name, "결제 내역");
+  assert.deepEqual(sheet?.rows[1], ["2026.12.29 12:05", "2026.12.29 11:40", 1061, "T3", "테이블", "카드", 110_000, "아메리카노 2, 크루아상 1"]);
+  assert.deepEqual(sheet?.rows[2], ["2026.12.30 13:10", "2026.12.30 12:55", 1062, "", "포장", "온라인 결제", 200_000, "말차 라떼 1"]);
+  // The sum of the rows is the period's 결제 완료.
+  assert.deepEqual(sheet?.rows[3].map(plain), ["합계", null, "2건", null, null, null, 310_000]);
+  const all = buildSalesExportSheets({ report, period, name: "전체 메뉴판", now: NOW, scope: { stores: [], skipped: [] }, orders: { cut: true, rows: orders.rows.map(order => ({ ...order, store: "본점" })) } }).at(-1);
+  assert.deepEqual(all?.rows[0].slice(0, 2), ["메뉴판", "결제 시각"]);
+  assert.equal(all?.rows[1][0], "본점");
+  assert.deepEqual(all?.rows[3].map(plain), [null, "합계", null, "2건", null, null, null, 310_000]);
+  assert.match(String(all?.rows[5][0]), /20,000건까지만/);
+});

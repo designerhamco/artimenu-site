@@ -9,6 +9,17 @@ import type { XlsxCell, XlsxSheet } from "./xlsx-lite";
 export const SALES_METHOD_NAMES = { manual_card: "카드", manual_cash: "현금", pg: "온라인 결제", other: "기타" } as const;
 export const SALES_MODE_NAMES = { table: "테이블", here: "매장 · 자리 미정", takeout: "포장" } as const;
 
+/** The 결제 내역 sheet holds at most this many orders of one menu. */
+export const SALES_EXPORT_MAX_ORDERS = 20_000;
+/** One paid order of the period (no customer phone number or request). */
+export type SalesExportOrder = {
+  paidAt: string; createdAt: string; orderNumber: number | null; table: string; mode: string; method: string; amount: number;
+  /** "말차 라떼 2, 크루아상 1" */
+  items: string;
+  /** 전체 메뉴판: the menu the order belongs to. */
+  store?: string;
+};
+
 export type SalesExportScope = { stores: SalesReportStore[]; skipped: Array<{ id: string; name: string; reason: string }> };
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -17,6 +28,8 @@ export function salesExportStamp(now: Date) {
   const local = new Date(now.getTime() + 9 * 60 * 60 * 1000);
   return `${local.getUTCFullYear()}.${pad(local.getUTCMonth() + 1)}.${pad(local.getUTCDate())} ${pad(local.getUTCHours())}:${pad(local.getUTCMinutes())}`;
 }
+/** An ISO time as Korean time: 2026.12.30 14:20. */
+export const salesExportTime = (iso: string) => { const at = new Date(iso); return Number.isNaN(at.getTime()) ? "" : salesExportStamp(at); };
 const dotted = (key: string) => key.replace(/-/g, ".");
 /** The period as dates: 2026.12.01 – 2026.12.31 (one date for a single day). */
 export const salesExportRange = (period: SalesPeriod) => period.from === period.to ? dotted(period.from) : `${dotted(period.from)} – ${dotted(period.to)}`;
@@ -34,7 +47,7 @@ export const salesAveragePayment = (report: SalesReport) => report.totals.paidCo
 const share = (part: number, total: number) => total > 0 ? Math.round(part / total * 100) : 0;
 const bold = (value: string | number): XlsxCell => ({ value, bold: true });
 
-export function buildSalesExportSheets({ report, period, name, now, scope }: {
+export function buildSalesExportSheets({ report, period, name, now, scope, orders }: {
   report: SalesReport;
   period: SalesPeriod;
   /** The menu's name, or 전체 메뉴판. */
@@ -42,6 +55,8 @@ export function buildSalesExportSheets({ report, period, name, now, scope }: {
   now: Date;
   /** 전체 메뉴판 매출: one row per menu, and the menu of every item. */
   scope?: SalesExportScope;
+  /** 결제 내역: the paid orders of the period, oldest first; left out when not read. `cut` = more orders than the sheet holds. */
+  orders?: { rows: SalesExportOrder[]; cut: boolean };
 }): XlsxSheet[] {
   const { totals } = report;
   const compare = period.compare.label;
@@ -115,5 +130,21 @@ export function buildSalesExportSheets({ report, period, name, now, scope }: {
     { name: "메뉴별", rows: itemSheet, headRows: 1, widths: scope ? [8, 22, 30, 10, 14, 40] : [8, 30, 10, 14, 40] },
     { name: "시간대별 메뉴", rows: hourItemSheet, headRows: 1, widths: scope ? [8, 22, 30, 10, 14] : [8, 30, 10, 14] },
   );
+  if (orders) {
+    const methodName = (value: string) => SALES_METHOD_NAMES[value as keyof typeof SALES_METHOD_NAMES] ?? SALES_METHOD_NAMES.other;
+    const modeName = (value: string) => SALES_MODE_NAMES[value as keyof typeof SALES_MODE_NAMES] ?? SALES_MODE_NAMES.table;
+    const lead = scope ? [null] : [];
+    sheets.push({
+      name: "결제 내역", headRows: 1, widths: scope ? [22, 18, 18, 10, 14, 16, 12, 14, 60] : [18, 18, 10, 14, 16, 12, 14, 60],
+      rows: [
+        [...(scope ? ["메뉴판"] : []), "결제 시각", "주문 시각", "주문번호", "테이블", "매장 · 포장", "결제 수단", "금액(원)", "메뉴"],
+        ...orders.rows.map(order => [...(scope ? [order.store ?? ""] : []), salesExportTime(order.paidAt), salesExportTime(order.createdAt), order.orderNumber, order.table, modeName(order.mode), methodName(order.method), order.amount, order.items] as XlsxCell[]),
+        [...lead, bold("합계"), null, bold(`${orders.rows.length.toLocaleString("ko-KR")}건`), null, null, null, bold(orders.rows.reduce((sum, order) => sum + order.amount, 0))],
+        ...(orders.cut ? [[], [`주문이 많아 ${scope ? "메뉴판마다 " : ""}먼저 결제한 ${SALES_EXPORT_MAX_ORDERS.toLocaleString("ko-KR")}건까지만 담았어요. 기간을 나눠 받으면 모두 볼 수 있어요.`]] as XlsxCell[][] : []),
+        [],
+        ["결제 완료로 처리한 주문만 담아요(취소 · 환불 · 미결제 제외). 시각은 한국 시간이에요."],
+      ],
+    });
+  }
   return sheets;
 }

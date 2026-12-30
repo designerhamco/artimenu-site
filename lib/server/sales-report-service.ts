@@ -4,6 +4,7 @@ import { isStoreOperationsTemplate } from "@/lib/operations-dashboard";
 import { isOrderDashboardRuntimeEnabledForSite } from "@/lib/order-dashboard-runtime";
 import { normalizeOrderManagementId, OrderManagementInputError } from "@/lib/order-management";
 import type { SalesPeriod } from "@/lib/sales-period";
+import { SALES_EXPORT_MAX_ORDERS, type SalesExportOrder } from "@/lib/sales-export";
 import { buildSalesReport, combineSalesReports, parseSalesReportRows, type SalesReport, type SalesReportRows } from "@/lib/sales-report";
 import { requireMenuSitePermission } from "@/lib/server/menu-site-access-service";
 import { SalesSummaryError } from "@/lib/server/sales-summary-service";
@@ -104,4 +105,72 @@ export async function loadAllMenuSalesReport(sites: readonly StoreOperationsSite
     else skipped.push({ id: site.menuSiteId, name, reason: "이 메뉴판은 아직 매출을 쓸 수 없어요" });
   }
   return { combined: combineSalesReports(entries), skipped };
+}
+
+type PaidOrderRow = { id: string; order_number: number | string | null; menu_table_id: string | null; service_mode: string | null; payment_method: string | null; total_amount: number | string; payment_completed_at: string; created_at: string };
+type PaidOrderItemRow = { order_id: string; item_name_snapshot: string | null; quantity: number | string };
+
+/**
+ * 매출 엑셀의 결제 내역 시트 (2026-12-30): the paid orders of the period, one row each, by the same rule as
+ * `get_menu_sales_report` — recorded as paid (manual_paid / paid), not cancelled, amount 0 or more, at the payment
+ * time — so their sum is the period's 결제 완료. No customer phone number or request text is read. Call only after
+ * `getSalesReport` has passed for the same menu (it checks sales.read and the plan).
+ */
+export async function loadSalesExportOrders(menuSiteId: string, period: SalesPeriod): Promise<{ orders: SalesExportOrder[]; cut: boolean }> {
+  const supabase = createAdminClient();
+  const rows: PaidOrderRow[] = [];
+  const page = 1000;
+  let cut = false;
+  for (let offset = 0; ; offset += page) {
+    const result = await supabase.from("menu_customer_orders")
+      .select("id, order_number, menu_table_id, service_mode, payment_method, total_amount, payment_completed_at, created_at")
+      .eq("menu_site_id", menuSiteId).gte("payment_completed_at", period.startIso).lt("payment_completed_at", period.endIso)
+      .in("payment_status", ["manual_paid", "paid"]).neq("status", "cancelled").gte("total_amount", 0)
+      .order("payment_completed_at", { ascending: true }).order("id", { ascending: true }).range(offset, offset + page - 1);
+    if (result.error) readFailed("export-orders", result.error);
+    const batch = (result.data ?? []) as unknown as PaidOrderRow[];
+    rows.push(...batch);
+    if (batch.length < page) break;
+    if (rows.length >= SALES_EXPORT_MAX_ORDERS) { cut = true; break; }
+  }
+  const listed = rows.slice(0, SALES_EXPORT_MAX_ORDERS);
+
+  const tableIds = [...new Set(listed.flatMap(row => row.menu_table_id ? [row.menu_table_id] : []))];
+  const labels = new Map<string, string>();
+  for (let offset = 0; offset < tableIds.length; offset += 200) {
+    const result = await supabase.from("menu_tables").select("id, label").eq("menu_site_id", menuSiteId).in("id", tableIds.slice(offset, offset + 200));
+    if (result.error) readFailed("export-tables", result.error);
+    for (const table of result.data ?? []) labels.set(table.id, table.label ?? "");
+  }
+
+  const lines = new Map<string, string[]>();
+  const chunks: string[][] = [];
+  for (let offset = 0; offset < listed.length; offset += 100) chunks.push(listed.slice(offset, offset + 100).map(row => row.id));
+  for (let offset = 0; offset < chunks.length; offset += 4) {
+    await Promise.all(chunks.slice(offset, offset + 4).map(async ids => {
+      for (let from = 0; ; from += page) {
+        const result = await supabase.from("menu_customer_order_items").select("order_id, item_name_snapshot, quantity")
+          .eq("menu_site_id", menuSiteId).in("order_id", ids).order("order_id", { ascending: true }).order("id", { ascending: true }).range(from, from + page - 1);
+        if (result.error) readFailed("export-items", result.error);
+        const batch = (result.data ?? []) as unknown as PaidOrderItemRow[];
+        for (const item of batch) {
+          const quantity = Number(item.quantity);
+          if (!(quantity >= 1)) continue;
+          const known = lines.get(item.order_id) ?? [];
+          known.push(`${item.item_name_snapshot?.trim() || "이름 없는 메뉴"} ${quantity}`);
+          lines.set(item.order_id, known);
+        }
+        if (batch.length < page) break;
+      }
+    }));
+  }
+
+  return {
+    cut,
+    orders: listed.map(row => ({
+      paidAt: row.payment_completed_at, createdAt: row.created_at, orderNumber: row.order_number === null ? null : Number(row.order_number),
+      table: row.menu_table_id ? labels.get(row.menu_table_id) ?? "" : "", mode: row.service_mode ?? "table", method: row.payment_method ?? "other",
+      amount: Number(row.total_amount) || 0, items: (lines.get(row.id) ?? []).join(", "),
+    })),
+  };
 }
