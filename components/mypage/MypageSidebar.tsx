@@ -24,8 +24,8 @@ function getNavigationClassName(isActive: boolean) {
     : "site-nav-item";
 }
 
-function NavigationCount({ active, children }: { active: boolean; children: React.ReactNode }) {
-  return <span className={`text-support ${active ? "text-white/60" : "text-zinc-600"}`}>{children}</span>;
+function NavigationCount({ children }: { children: React.ReactNode }) {
+  return <span className="text-support site-copy-muted">{children}</span>;
 }
 
 function DisabledNavigationItem({ label, reason }: { label: string; reason: string }) {
@@ -109,7 +109,7 @@ export function MypageNavigation({
     <MypageNavigationRail activeKey={active}>
       <Link href="/mypage?tab=menus" aria-current={active === "menus" ? "page" : undefined} className={getNavigationClassName(active === "menus")}>
         <NavigationLabel icon={<LayoutTemplate className="site-nav-item-icon" aria-hidden="true" />}>내 메뉴판</NavigationLabel>
-        <NavigationCount active={active === "menus"}>{totalMenuCount.toLocaleString("ko-KR")}</NavigationCount>
+        <NavigationCount>{totalMenuCount.toLocaleString("ko-KR")}</NavigationCount>
       </Link>
       {canShowOwnerCommerce ? (
         <Link href="/mypage?tab=payments" aria-current={active === "payments" ? "page" : undefined} className={getNavigationClassName(active === "payments")}>
@@ -133,7 +133,7 @@ export function MypageNavigation({
       <Link href="/mypage?tab=notifications" aria-current={active === "notifications" ? "page" : undefined} className={getNavigationClassName(active === "notifications")}>
         <NavigationLabel icon={<Bell className="site-nav-item-icon" aria-hidden="true" />}>알림 내역</NavigationLabel>
         {unreadNotificationCount > 0 ? (
-          <NavigationCount active={active === "notifications"}>
+          <NavigationCount>
             {formatNotificationBadgeCount(unreadNotificationCount)}
           </NavigationCount>
         ) : null}

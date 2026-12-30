@@ -50,7 +50,6 @@ test("mypage navigation uses a sticky phone rail and a shared wider-screen sideb
   assert.match(navigationRailSource, /aria-label=\{moreLabel\}/);
   assert.match(navigationRailSource, /nav\.scrollBy/);
   assert.match(siteDesignSource, /\.site-account-sidebar \{ display: contents; \}/);
-  assert.match(siteDesignSource, /\.site-account-summary \{[\s\S]*?border: 0[\s\S]*?background: var\(--ui-surface-muted\)/);
   assert.match(siteDesignSource, /\.site-account-nav-shell \{[\s\S]*?position: sticky/);
   assert.match(siteDesignSource, /\.site-account-nav \{[\s\S]*?flex-wrap: nowrap[\s\S]*?overflow-x: auto/);
   assert.match(siteDesignSource, /\.site-account-nav-shell\[data-has-more="true"\]::after \{[\s\S]*?linear-gradient/);

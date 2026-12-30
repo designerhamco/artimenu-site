@@ -5,7 +5,6 @@
 .am-ops-card-head .am-ops-card-tools > .am-ops-actions { flex-wrap: wrap; justify-content: flex-end; }
 .am .am-ops-card-tools .am-select, .am .am-ops-card-tools .am-input { width: auto; height: var(--ds-h-sm); font-size: var(--ds-fs-13); }
 .am .am-ops-card-tools .am-ops-search > .am-input { width: 200px; }
-.am .am-ops-card-tools .am-ops-date-input { width: 150px; }
 @media (max-width: 639px) {
   .am-ops-card-head .am-ops-card-tools { flex: 1 1 100%; margin-left: 0; }
   .am-ops-card-head .am-ops-card-tools > .am-ops-actions { justify-content: flex-start; }
@@ -16,142 +15,32 @@
 /* Calls, renewal C (OpsSubC frame 03): white 16px cards on the gray screen; waiting = 2px orange edge; table 20px with
    its room in gray, a state pill and the elapsed time; the request is the biggest line; the one next action is a 48px
    button at the bottom (처리 완료 black with a check). A dashed slot after the cards says where new calls appear. */
-.am-ops-callgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-sp-4); align-content: start; align-items: stretch; }
-@media (max-width: 1023px) { .am-ops-callgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 639px) { .am-ops-callgrid { grid-template-columns: minmax(0, 1fr); } }
-.am-ops-call { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 200px; padding: 18px 20px; border-radius: 16px; background: var(--ds-bg); box-shadow: 0 1px 3px rgb(0 0 0 / 8%); }
-.am-ops-call[data-new] { box-shadow: inset 0 0 0 2px var(--ds-accent); }
-.am-ops-call-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; font-size: var(--ds-fs-14); }
-.am-ops-call-head > b { font-size: 20px; font-weight: var(--ds-fw-heavy); }
-.am-ops-call-place { min-width: 0; overflow: hidden; color: var(--ds-ink-3); text-overflow: ellipsis; white-space: nowrap; }
-.am-ops-call-head .am-ops-elapsed { font-size: var(--ds-fs-14); font-weight: var(--ds-fw-heavy); }
-.am-ops-call-head .am-ops-elapsed[data-tone="accent"] { color: var(--ds-tint-accent-ink); }
-.am-ops-call-req { margin: 0; font-size: 22px; font-weight: var(--ds-fw-heavy); line-height: 1.35; overflow-wrap: anywhere; }
-.am-ops-call-req[data-long] { font-size: var(--ds-fs-17); font-weight: 600; line-height: 1.5; }
-/* Long requests (2026-12-07): four lines, then 더 보기 opens the rest in place. */
-.am-ops-call-req[data-clamped] { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.am-ops-call-more { align-self: flex-start; margin-top: -6px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); color: var(--ds-ink-3); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.am-ops-call-more:focus-visible { outline: 2px solid var(--ds-focus, #000); outline-offset: 2px; }
 /* 오늘 처리한 호출 (OpsSubC frame 03): a 360px white column beside the cards from 1280px, below them otherwise. */
-.am-ops-callwrap { display: grid; gap: var(--ds-sp-4); align-items: start; }
-@media (min-width: 1280px) { .am-ops-callwrap { grid-template-columns: minmax(0, 1fr) 360px; } }
-.am-ops-calltoday { min-width: 0; padding: 18px 20px; border-radius: 14px; background: var(--ds-bg); }
-.am-ops-calltoday-title { margin: 0 0 12px; font-size: var(--ds-fs-15); font-weight: var(--ds-fw-bold); }
-.am-ops-calltoday > ol { margin: 0; padding: 0; list-style: none; }
-.am-ops-calltoday li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--ds-line); font-size: var(--ds-fs-14); }
-.am-ops-calltoday-time { color: var(--ds-ink-3); font-weight: 600; font-variant-numeric: tabular-nums; }
-.am-ops-calltoday-text { min-width: 0; overflow-wrap: anywhere; }
-.am-ops-calltoday-text > small { font-size: var(--ds-fs-12); color: var(--ds-ink-3); }
-.am-ops-calltoday-who { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: var(--ds-fs-12); font-weight: 600; color: var(--ds-ink-3); }
-.am-ops-calltoday-who > .site-profile-avatar { width: 22px; height: 22px; }
-.am-ops-calltoday-who > .site-profile-avatar [data-slot="avatar-fallback"] { font-size: 11px; }
-.am-ops-calltoday-all { display: inline-block; margin-top: 14px; font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); color: var(--ds-ink); text-decoration: underline; text-underline-offset: 3px; }
 .am-ops-card-head > h2[id] { scroll-margin-top: 140px; }
-.am-ops-call-by { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); color: var(--ds-tint-info-ink); }
 /* 확인한 직원 · 처리자 (2026-12-07): the person's avatar circle beside the nickname. */
 .am-ops-handler { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--ds-fs-13); color: var(--ds-ink-2); }
 :is(.am-ops-call-by, .am-ops-handler) > .site-profile-avatar { width: 24px; height: 24px; }
 :is(.am-ops-call-by, .am-ops-handler) > .site-profile-avatar [data-slot="avatar-fallback"] { font-size: var(--ds-fs-12); }
 .am-ops-handler > .site-profile-avatar { width: 20px; height: 20px; }
-.am-ops-call > form, .am-ops-call > .am-ops-muted { margin-top: auto; }
-.am .am-ops-call [data-call-next] { width: 100%; height: 48px; border-radius: 10px; font-size: var(--ds-fs-15); }
-.am .am-ops-call [data-call-next]:not(.am-btn-primary) { border-color: var(--ds-line); background: var(--ds-bg); }
-.am-ops-call [data-call-next] > svg { width: 18px; height: 18px; }
-.am-ops-call-slot { display: grid; place-items: center; min-height: 200px; margin: 0; padding: var(--ds-sp-4); border: 1.5px dashed #cfcfcf; border-radius: 16px; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); color: var(--ds-ink-3); text-align: center; }
-@media (max-width: 639px) { .am-ops-call, .am-ops-call-slot { min-height: 0; } .am-ops-call-slot { display: none; } }
-.am-ops-call-empty { display: grid; place-items: center; min-height: 160px; border: 1.5px dashed #cfcfcf; border-radius: 16px; }
 .am-ops-elapsed { display: inline-flex; align-items: center; gap: 3px; font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); color: var(--ds-ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .am-ops-elapsed > svg { width: 14px; height: 14px; }
 
 /* Kitchen order card, renewal C (OpsSubC2 section 04): white rounded card on the gray screen, a 3px stage line on top
    (before gray · cooking blue · ready green), the table as a black chip, a red "n분 · 늦음" chip when late, big
    quantities, "– option" lines, a gray 요청사항 box and the next step as an outline button on the right half. */
-.am-ops-kcard { --kcard-line: #8c8c8c; display: grid; min-width: 0; border-radius: 12px; background: var(--ds-bg); box-shadow: inset 0 3px 0 var(--kcard-line), 0 1px 3px rgb(0 0 0 / 8%); }
-.am-ops-kcard[data-kitchen-stage="cooking"] { --kcard-line: var(--ds-tint-info-ink); }
-.am-ops-kcard[data-kitchen-stage="ready"] { --kcard-line: var(--ds-tint-success-ink); }
-.am-ops-kcard-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--ds-sp-2); padding: 16px var(--ds-sp-4) 4px; }
-.am-ops-kcard-no { font-size: 20px; font-weight: var(--ds-fw-heavy); font-variant-numeric: tabular-nums; }
-.am-ops-kcard-table { min-width: 0; max-width: 100%; overflow: hidden; padding: 3px 8px; border-radius: 6px; background: var(--ds-ink); color: var(--ds-bg); font-size: var(--ds-fs-14); font-weight: var(--ds-fw-heavy); text-overflow: ellipsis; white-space: nowrap; }
-.am-ops-kcard .am-ops-elapsed { font-size: var(--ds-fs-15); font-weight: var(--ds-fw-heavy); color: var(--ds-ink); }
-.am-ops-kcard .am-ops-elapsed[data-late] { gap: 4px; height: 28px; padding: 0 10px; border-radius: var(--am-ops-pill, 999px); background: var(--ds-tint-danger); color: var(--ds-tint-danger-ink); font-size: var(--ds-fs-14); }
-.am-ops-kitems { display: grid; margin: 0; padding: 4px 0; list-style: none; }
-.am-ops-kitems > li { display: flex; align-items: flex-start; gap: 10px; padding: 8px var(--ds-sp-4); }
-.am-ops-kitem-qty { flex: none; min-width: 2.2em; font-size: 20px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.am-ops-kitems > li[data-done] .am-ops-kitem-copy, .am-ops-kitems > li[data-done] > b { color: var(--ds-ink-4); text-decoration: line-through; }
-.am-ops-kitem-copy { display: grid; flex: 1; gap: 2px; min-width: 0; padding-top: 2px; font-size: var(--ds-fs-17); font-weight: var(--ds-fw-heavy); line-height: 1.3; overflow-wrap: anywhere; }
-.am-ops-kitem-copy > em { font-size: var(--ds-fs-14); font-style: normal; font-weight: var(--ds-fw-regular); color: #444; }
-.am-ops-krequest { display: grid; gap: 2px; margin: 4px var(--ds-sp-4) 0; padding: 10px 12px; border-radius: 8px; background: var(--ds-bg-2); font-size: var(--ds-fs-14); line-height: 1.45; overflow-wrap: anywhere; }
-.am-ops-krequest > b { font-size: 12px; font-weight: var(--ds-fw-heavy); color: var(--ds-ink-3); }
-.am-ops-kcard-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px var(--ds-sp-4) 14px; font-size: 12px; font-weight: var(--ds-fw-bold); }
-.am-ops-kcard-foot > .am-ops-muted { color: var(--ds-ink-3); font-variant-numeric: tabular-nums; }
 .am-ops-kstate { font-size: var(--ds-fs-13); font-weight: var(--ds-fw-bold); color: var(--ds-tint-success-ink); }
 
 /* Sales: month navigation. */
-/* Sales, renewal C (OpsSubC2 section 07): hero card (month total + three numbers) above a month calendar whose orange
-   strength follows the day's collected amount (today = black edge, days to come gray); beside it Top 10 with bars,
-   payment methods as one split bar with a legend, then cancelled / unpaid. */
-.am-ops-foot-note { margin: 0; font-size: var(--ds-fs-12); }
 
 /* Order/call settings (frame 13): browser-only tag and the first note inside a flush card. */
-.am-ops-card-body > .am-ops-srow-note:first-child { padding-top: 14px; }
-.am-ops-card-body > p.am-ops-srow-note { margin: 0; font-size: var(--ds-fs-13); }
 .am .am-ops-srow-control > .am-ops-actions { flex-wrap: nowrap; }
 .am .am-ops-srow-control > .am-ops-actions > .am-select { width: auto; }
 @media (max-width: 639px) { .am .am-ops-srow-control > .am-ops-actions { flex-wrap: wrap; } .am .am-ops-srow-control > .am-ops-actions > .am-select { width: 100%; } }
 
 /* 조리완료 알림톡 (frame 13): rows beside the message bubble. */
-.am-ops-atk { display: grid; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 1024px) { .am-ops-atk { grid-template-columns: minmax(0, 1fr) 260px; } }
-.am-ops-atk-main { display: grid; min-width: 0; align-content: start; }
-.am-ops-atk-value { font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); overflow-wrap: anywhere; }
-.am-ops-atk-form { display: grid; gap: var(--ds-sp-4); min-width: 0; padding: var(--ds-sp-4); }
-.am-ops-atk-form .am-ops-atk-form { padding: 0; }
-.am-ops-atk-verify { border-top: var(--ds-border); }
-.am-ops-atk-verify > p { margin: 0; font-size: var(--ds-fs-13); }
-.am-ops-atk-fieldset { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.am-ops-fgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-sp-3); }
-@media (min-width: 640px) { .am-ops-fgrid[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .am-ops-fgrid[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.am-ops-bubble { display: grid; gap: 6px; padding: 12px 14px; border-radius: 4px 14px 14px 14px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .06); }
-.am-ops-bubble > b { font-size: var(--ds-fs-13); }
-.am-ops-bubble > p { margin: 0; font-size: var(--ds-fs-13); line-height: 1.55; white-space: pre-line; }
 
 /* 테이블·키오스크: 보관 목록은 카드 안에 바로 놓는다 (공통 목록 패널의 겹친 테두리를 뺀다). */
 .am .am-ops-card-body > .site-content-panel { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
-
-/* 지금 만들 것 (2026-12-07, OpsSubC2 04): menus still to make with a flag each, a three-part meter
-   (done green · cooking blue · not started gray), per-order lines on unfold, and 오늘 서빙 완료 at the bottom. */
-.am-ops-know { display: grid; gap: 10px; min-width: 0; padding: 18px 18px 14px; border-radius: 14px; background: var(--ds-bg); }
-.am-ops-know-head { display: flex; align-items: center; gap: 8px; }
-.am-ops-know-title { flex: 1; margin: 0; font-size: var(--ds-fs-17); font-weight: var(--ds-fw-heavy); }
-.am-ops-know-lead { margin: -6px 0 0; font-size: var(--ds-fs-12); color: var(--ds-ink-3); }
-.am-ops-know-list { display: grid; margin: 0; padding: 0; list-style: none; }
-.am-ops-know-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 32px; align-items: center; gap: 4px 8px; padding: 10px 0; border-bottom: 1px solid var(--ds-line); }
-.am-ops-know-row[data-finished] .am-ops-know-name b { color: var(--ds-ink-3); text-decoration: line-through; }
-.am-ops-know-flag { display: inline-grid; place-items: center; width: 36px; height: 36px; }
-.am-ops-know-flag[data-waiting] { opacity: .35; }
-.am-ops-know-name { display: grid; min-width: 0; }
-.am-ops-know-name > b { overflow-wrap: anywhere; font-size: var(--ds-fs-15); font-weight: var(--ds-fw-bold); }
-.am-ops-know-name > small, .am-ops-know-count > small { font-size: var(--ds-fs-12); font-weight: 600; color: var(--ds-ink-3); }
-.am-ops-know-count { display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
-.am-ops-know-count > b { font-size: 20px; font-weight: var(--ds-fw-heavy); line-height: 1.1; }
-.am-ops-know-more[aria-expanded="true"] > svg { transform: rotate(180deg); }
-.am-ops-know-meter { display: flex; grid-column: 2 / -1; height: 4px; overflow: hidden; border-radius: 999px; background: var(--ds-bg-2); }
-.am-ops-know-meter > i[data-part="done"] { background: var(--ds-tint-success-ink); }
-.am-ops-know-meter > i[data-part="cooking"] { background: var(--ds-tint-info-ink); }
-.am-ops-know-meter > i[data-part="before"] { background: #a3a3a3; }
-.am-ops-know-sub { display: grid; grid-column: 2 / -1; gap: 2px; margin: 4px 0 0; padding: 0; list-style: none; }
-.am-ops-know-sub > li { display: grid; grid-template-columns: minmax(0, 1fr) auto 36px; align-items: center; gap: 8px; font-size: var(--ds-fs-13); font-weight: 600; }
-.am-ops-know-sub > li[data-stage="before"] { color: var(--ds-ink-3); }
-.am-ops-know-qty { font-variant-numeric: tabular-nums; }
-.am-ops-know-served { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 48px; margin-top: 4px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--ds-bg-2); color: var(--ds-ink); font: inherit; font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); cursor: pointer; }
-.am-ops-know-served > b { font-size: var(--ds-fs-17); font-variant-numeric: tabular-nums; }
-.am-ops-know-served:disabled { cursor: default; color: var(--ds-ink-3); }
-.am-ops-know-served:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; }
-.am-ops-know-served-list { display: grid; margin: 0; padding: 0; list-style: none; }
-.am-ops-know-served-list > li { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: baseline; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--ds-line); font-size: var(--ds-fs-14); }
-.am-ops-know-served-table { font-weight: var(--ds-fw-bold); }
-.am-ops-know-served-items { min-width: 0; overflow-wrap: anywhere; color: var(--ds-ink-2); }
-.am-ops-kitchen-theme { display: inline-flex; align-items: center; gap: 8px; font-size: var(--ds-fs-13); font-weight: 600; color: var(--ds-ink-2); white-space: nowrap; }
 
 /* 어둡게 보기 (this device only): the store-operations main area (work bar + board) turns dark through the renewal tokens; KitchenDashboard puts the attribute on .am-ops-main. */
 .am [data-kitchen-theme="dark"] {
@@ -215,7 +104,6 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am-ops-important > .am-ops-alert { flex-basis: 100%; margin: 0; }
 .am-ops-important-memo-box { display: flex; align-items: flex-start; gap: 6px; margin: 4px var(--ds-sp-4) 0; padding: 8px 12px; border: 2px solid var(--ds-ink); border-radius: 8px; background: var(--ds-bg); font-size: var(--ds-fs-14); font-weight: var(--ds-fw-bold); line-height: 1.45; overflow-wrap: anywhere; }
 .am-ops-important-memo-box svg { flex: none; margin-top: 2px; }
-.am-ops-important-inline { color: var(--ds-ink-3); font-weight: var(--ds-fw-regular); }
 /* 주문 받기 (renewal C, OpsSubC4 13): POS-style two columns inside AmDialog size="pos". */
 /* 주문 요청사항 (2026-12-07): two lines, grows by hand up to about five. */
 [data-pos-open] { flex: none; white-space: nowrap; }
@@ -238,36 +126,6 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am-ops-notify-ask > div { display: flex; justify-content: flex-end; gap: 8px; }
 @media (max-width: 639px) { .am-ops-notify-ask { right: 16px; bottom: 16px; } .am-ops-soundband { flex-wrap: wrap; } .am-ops-soundband button { width: 100%; } }
 /* 주방에서 조리 전 취소 (renewal C): reason choices in the cancel dialog. */
-
-/* 주방 주문표 (OpsSubC 04): ⋯ in the head, next step as one outline button on the right of the foot (black once all done). */
-.am-ops-kcard-foot { justify-content: space-between; border-top: 1px solid #e6e6e6; padding: 10px var(--ds-sp-4) 12px; }
-.am-ops-kcard-foot > .am-ops-muted b { color: #0a7a40; }
-.am-ops-knext { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 46%; height: 44px; padding: 0 14px; border: 1px solid #cfcfcf; border-radius: 10px; background: #fff; color: #000; font: inherit; font-size: 15px; font-weight: var(--ds-fw-bold); cursor: pointer; }
-.am-ops-knext > svg { width: 18px; height: 18px; }
-.am-ops-knext[data-ready] { border-color: #000; background: #000; color: #fff; }
-.am-ops-knext:disabled { cursor: not-allowed; opacity: .5; }
-.am-ops-knext:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
-.am-ops-kwait { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: var(--ds-fw-bold); color: #0a7a40; }
-.am-ops-kcard-head .am-ops-iconbtn { width: 36px; height: 36px; border: 1px solid #dcdcdc; border-radius: 8px; background: #fff; color: #444; }
-.am-ops-titlebar-note b[data-late] { color: #c23600; }
-.am-ops-titlebar-note { font-size: 14px; font-weight: var(--ds-fw-bold); color: #6b6b6b; white-space: nowrap; }
-/* 주방 주문표 측정값 (OpsSubC 04) */
-.am-ops-shell .am-ops-kcard-head { gap: 8px; padding: 12px 14px 10px; }
-.am-ops-shell .am-ops-kitems { gap: 8px; padding: 4px 14px 12px; }
-.am-ops-shell .am-ops-kitems > li { display: grid; grid-template-columns: 40px 1fr 36px; align-items: center; gap: 0; padding: 0; }
-.am-ops-shell .am-ops-kitem-qty { width: 40px; }
-.am-ops-shell .am-ops-kitem-copy > em { line-height: 1.5; }
-.am-ops-shell .am-ops-krequest { margin: 0 14px 12px; font-weight: 500; }
-.am-ops-shell .am-ops-kcard [class*="memo"] { margin-left: 14px; margin-right: 14px; padding: 8px 10px; font-size: 13px; font-weight: 700; line-height: 1.4; }
-.am-ops-shell .am-ops-kcard-foot { padding: 10px 14px 12px; gap: 8px; }
-.am-ops-shell .am-ops-kwait { font-weight: 700; }
-.am-ops-shell .am-ops-kitchen-theme { color: #4d4d4d; }
-/* 조리 완료 column: finished lines read normally (OpsSubC 04), only the flag shows they are done. */
-.am-ops-kcard[data-kitchen-stage="ready"] .am-ops-kitems > li[data-done] .am-ops-kitem-copy, .am-ops-kcard[data-kitchen-stage="ready"] .am-ops-kitems > li[data-done] > b { color: #000; text-decoration: none; }
-.am-ops-kcard[data-kitchen-stage="ready"] .am-ops-kitems > li[data-done] .am-ops-kitem-copy > em { color: #444; }
-/* 주방 열 머리 글자 (OpsSubC 04 .kc-h): 16px 이름, 14px 회색 건수 */
-.am-ops-shell .am-ops-kcol-name { font-size: 16px; font-weight: 700; }
-.am-ops-shell .am-ops-kcol-count, .am-ops-shell .am-ops-kcol-empty { font-size: 14px; }
 
 /* ─── 시안 C 실측값 맞춤 (2026-12-10, OpsSubC 01 · 02 · 02-2 · 03) ───
    The canvas resets every button to its parent's type (`.c button { font: inherit }`), so its buttons render
@@ -297,21 +155,11 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am.am-ops-shell .am-ops-acc .am-btn { font-size: 16px; }
 /* 리스트 */
 .am.am-ops-shell .am-ops-otable-todo .am-btn { min-height: 0; height: 32px; padding: 0 10px; font-size: 13px; }
-.am.am-ops-shell .am-ops-olist-tools :is(.am-select, .am-input) { height: 40px; font-size: 14px; }
 /* 주문 이력 조회 줄: 40px 상자, 14px 보통 글자 */
 .am.am-ops-shell form[aria-label="주문 이력 조회 조건"] :is(.am-select, .am-input) { height: 40px; font-size: 14px; font-weight: 400; }
 .am.am-ops-shell form[aria-label="주문 이력 조회 조건"] .am-btn { height: 40px; }
 .am.am-ops-shell .am-ops-hstate { font-size: 14px; font-weight: 400; color: #000; }
 /* 호출 카드 */
-.am.am-ops-shell .am-ops-callgrid { gap: 14px; }
-.am.am-ops-shell .am-ops-call { min-height: 236px; }
-.am.am-ops-shell .am-ops-call-head { font-weight: 600; color: #4d4d4d; }
-.am.am-ops-shell .am-ops-call-head > b { font-size: 16px; font-weight: 900; color: #000; }
-.am.am-ops-shell .am-ops-call-place { color: #4d4d4d; }
-.am.am-ops-shell .am-ops-call .am-btn { height: 48px; padding: 0 16px; font-size: 15px; font-weight: 400; }
-.am.am-ops-shell .am-ops-call-by { font-size: 13px; font-weight: 600; color: #000; gap: 6px; }
-.am.am-ops-shell .am-ops-call-by > .site-profile-avatar { width: 26px; height: 26px; }
-.am.am-ops-shell .am-ops-calltoday-title { font-size: 16px; font-weight: 700; }
 .am.am-ops-shell .am-ops-chip { font-weight: 700; }
 /* 중요 테이블 메모 (OpsSubC 01 .dr .tmemo): one black-edged line, 수정 at the end. */
 .am-ops-tmemo { display: flex; align-items: center; gap: 6px; flex-basis: 100%; margin: 0; padding: 8px 10px; border: 1.5px solid #000; border-radius: 8px; background: #fff; font-size: 14px; font-weight: 700; line-height: 1.4; }
@@ -323,80 +171,21 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am-ops-ibtn:hover:not(:disabled) { border-color: #000; }
 .am-ops-ibtn:disabled { cursor: progress; opacity: .5; }
 .am-ops-ibtn:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
-/* 호출 카드: 확인 중인 사람과 처리 완료가 한 줄 (OpsSubC 03 .call2 .ft) */
-.am-ops-call-ft { display: flex; align-items: center; gap: 8px; margin-top: auto; min-width: 0; }
-.am-ops-call-ft > .am-ops-call-by { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.am-ops-call-ft > :not(.am-ops-call-by) { flex: none; margin-top: 0; }
-.am.am-ops-shell .am-ops-call-ft .am-btn { width: auto; padding: 0 14px; }
-/* 빈 자리 안내: 카드 아래 남은 폭 전체 */
-.am.am-ops-shell .am-ops-call-slot { grid-column: 1 / -1; }
-
-/* ── 대기번호 (OpsSubC4 14 · 14-2 measured) ── */
-
-.am.am-ops-shell .am-ops-plink { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; font-size: 14px; font-weight: 600; color: #000; text-decoration: none; white-space: nowrap; }
-.am.am-ops-shell .am-ops-plink > svg { width: 14px; height: 14px; }
-
-.am-ops-preg { position: absolute; z-index: 30; top: calc(100% + 8px); right: 0; width: 340px; display: grid; gap: 12px; padding: 18px; border: 1px solid #dcdcdc; border-radius: 14px; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
-
-.am-ops-preg > p { margin: 0; font-size: 13px; line-height: 1.5; color: #6b6b6b; }
-
-.am.am-ops-shell .am-ops-preg > .am-btn { width: 100%; height: 40px; }
 
 /* Number fields in store operations: no browser spin arrows (번호 직접 등록). */
 .am.am-ops-shell input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .am.am-ops-shell input[type="number"]::-webkit-inner-spin-button,
 .am.am-ops-shell input[type="number"]::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
-
-.am-ops-lnk { padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: #000; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.am-ops-lnk:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
-@media (max-width: 767px) {   .am-ops-preg { right: auto; left: 0; width: min(340px, calc(100vw - 32px)); } }
 .am.am-ops-shell .am-ops-titlebar .am-btn { min-height: 0; }
-
-.am.am-ops-shell .am-ops-titlebar .am-ops-preg > .am-btn { min-height: 0; height: 40px; }
-
-/* 설정 · 조리완료 알림톡 (OpsSubC2 08-2, measured 2026-12-10): boxes on the left, the customer's message as a
-   chat bubble in a 320px column on the right (below the first box under 1280px). */
-.am-ops-atk-wrap { display: grid; gap: 16px; min-width: 0; }
-.am.am-ops-shell .am-ops-atk { grid-template-columns: minmax(0, 1fr); }
-.am.am-ops-shell .am-ops-setmain .am-ops-atk-form { padding: 0; }
 /* The channel form keeps 16px above the next row's line (인증번호 요청 sat on it, 2026-12-14). */
-.am.am-ops-shell .am-ops-setmain .am-ops-atk-main > .am-ops-atk-form:has(+ .am-ops-srow) { padding-bottom: 16px; }
-.am-ops-chat { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 18px; border-radius: 14px; background: #b9cde0; }
-.am-ops-chat > small { font-size: 12px; font-weight: 600; color: #2f3b47; }
-.am.am-ops-shell .am-ops-chat .am-ops-bubble { padding: 14px 16px; border-radius: 4px 16px 16px 16px; background: #fce84a; box-shadow: none; color: #000; }
-.am.am-ops-shell .am-ops-chat .am-ops-bubble > b, .am.am-ops-shell .am-ops-chat .am-ops-bubble > p { font-size: 14px; line-height: 1.6; }
-@media (min-width: 1280px) {
-  .am-ops-readygrid { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
-  .am-ops-readygrid > * { grid-column: 1; }
-  .am-ops-readygrid > .am-ops-atk-wrap { display: contents; }
-  .am-ops-readygrid > .am-ops-atk-wrap > .am-ops-card { grid-column: 1; }
-  .am-ops-readygrid > .am-ops-atk-wrap > .am-ops-chatcol { grid-column: 2; grid-row: 1 / span 6; }
-}
 /* 조리완료 알림톡: the 충전금 boxes take the store-operations card look (no edge, 14px, white table head);
    before a channel is connected they sit in one fold under the connection box. */
-.am.am-ops-shell .am-ops-readygrid .am-card { border: 0; border-radius: 14px; box-shadow: none; }
-.am.am-ops-shell .am-ops-readygrid .am-rows-head { background: #fff; border-bottom: 1px solid #e6e6e6; }
-.am-ops-fold { min-width: 0; border-radius: 14px; background: #fff; }
-.am-ops-fold > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 18px 20px; cursor: pointer; list-style: none; }
-.am-ops-fold > summary::-webkit-details-marker { display: none; }
-.am-ops-fold > summary::after { content: ""; width: 8px; height: 8px; margin-left: auto; align-self: center; border-right: 1.5px solid #000; border-bottom: 1.5px solid #000; transform: rotate(45deg); }
-.am-ops-fold[open] > summary::after { transform: rotate(-135deg); }
-.am-ops-fold > summary > b { font-size: 17px; font-weight: 700; }
-.am-ops-fold > summary > span { font-size: 13px; color: #6b6b6b; }
-.am-ops-fold > summary:focus-visible { outline: 2px solid #000; outline-offset: 2px; border-radius: 14px; }
-.am-ops-fold-body { display: grid; gap: 16px; padding: 16px 0 0; background: #f7f7f7; }
-@media (max-width: 639px) { .am.am-ops-shell .am-ops-atk-form .am-ops-actions > .am-btn { flex: 1 1 100%; } }
-/* 휴대폰 · 주방 (OpsSubC2 09): the three stages are one black box, the chosen stage white. */
-.am.am-ops-shell .am-ops-kstages { display: flex; width: 100%; padding: 3px; border: 0; border-radius: 10px; background: #000; }
-.am.am-ops-shell .am-ops-kstages > button { flex: 1 1 0; min-width: 0; height: 38px; border: 0; border-radius: 8px; background: none; color: #bdbdbd; font-size: 13px; font-weight: 600; }
-.am.am-ops-shell .am-ops-kstages > button[aria-pressed="true"] { background: #fff; color: #000; font-weight: 700; }
 
 /* 주방 ⋯ 메뉴와 취소 팝업 (OpsSubC3 11 · 11-2, measured 2026-12-10). */
 .am-ops-kmenu[data-slot="dropdown-menu-content"] { width: 240px; padding: 6px; border: 1px solid #dcdcdc; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
 .am-ops-kmenu [data-slot="dropdown-menu-item"] { display: flex; align-items: center; gap: 10px; height: 42px; min-height: 42px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: #333; }
 .am-ops-kmenu [data-slot="dropdown-menu-item"][data-variant="destructive"] { color: #c81e1e; }
 .am-ops-kmenu [data-slot="dropdown-menu-item"] svg { width: 18px; height: 18px; flex: none; }
-.am-ops-kmenu-hint { margin: 0; padding: 4px 12px 8px; font-size: 12px; line-height: 1.5; color: #6b6b6b; }
 
 /* 알림톡 충전금 띠 (OpsSubC3 12 · 12-3, measured 2026-12-10). */
 .am .am-ops-atk-balance { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; background: #fff1eb; color: #c23600; font-size: 14px; font-weight: 600; }
@@ -409,11 +198,6 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 /* 주문 받기 (OpsSubC4 13, measured 2026-12-10): the table select sits in the title row, bordered menu buttons,
    cart lines with the price above the − n +, and a gray foot holding 결제 방식 · 합계 · the order button. */
 /* 휴대폰 · 호출 (OpsSubC2 09): a waiting call shows 확인하러 and 처리 완료 side by side; from 640px only 확인하러. */
-.am .am-ops-call [data-call-finish] { display: none; }
-@media (max-width: 639px) {
-  .am .am-ops-call form:has([data-call-finish]) { display: flex; gap: 8px; }
-  .am .am-ops-call form:has([data-call-finish]) > button { display: inline-flex; flex: 1; width: auto; height: 48px; border-radius: 10px; font-size: var(--ds-fs-15); }
-}
 
 /* 대기번호 직접 입력 안내 — ①·② 매장 (2026-12-10 시안 06) */
 .am-ops-manualnote { display: flex; align-items: flex-start; gap: 16px; padding: 24px 28px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 2px var(--ds-accent, #ff4600); }
@@ -439,20 +223,7 @@ p.am-ops-important span { color: var(--ds-ink-3); }
   .am-ops-manualnote-line { flex-basis: 100%; order: 3; }
 }
 /* 번호 직접 등록 메모 (OpsSubC4 14-2): optional note beside the 직접 등록 chip, staff screen only. */
-
-/* 오늘 보낸 알림톡 (OpsSubC2 08-2 .sentlog): under the message bubble in the right column from 1280px. */
-.am.am-ops-shell .am-ops-sentlog-card { padding: 18px; border: 0; border-radius: 14px; background: #fff; }
-.am.am-ops-shell .am-ops-sentlog-card > h4 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; font-size: 16px; font-weight: 700; }
-.am.am-ops-shell .am-ops-sentlog-card > h4 > span { font-size: 13px; font-weight: 600; color: #6b6b6b; font-variant-numeric: tabular-nums; }
-.am-ops-sentlog { display: grid; margin: 0; padding: 0; list-style: none; }
-.am-ops-sentlog > li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid #e6e6e6; font-size: 13px; }
-.am-ops-sentlog > li:first-child { border-top: 0; }
-.am-ops-sentlog time, .am-ops-sentlog small { color: #6b6b6b; font-variant-numeric: tabular-nums; }
-.am-ops-sentlog-empty { margin: 0; font-size: 13px; color: #6b6b6b; }
-.am-ops-chatcol { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 /* 알림톡 충전금이 없을 때 · 설정 (OpsSubC3 12-2): red line under the switch, red 0원, the one orange 충전하기. */
-.am-ops-warnline { display: flex; align-items: flex-start; gap: 8px; margin: -4px 0 0; padding: 10px 12px; border-radius: 10px; background: #fdeeee; color: #c81e1e; font-size: 13px; font-weight: 600; line-height: 1.5; }
-.am-ops-warnline > svg { flex: none; width: 16px; height: 16px; margin-top: 1px; }
 .am.am-ops-shell [data-wallet-empty] .am-balance > strong { color: #c81e1e; }
 .am.am-ops-shell [data-wallet-empty] .am-row-actions > .am-btn-primary:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }
 
@@ -468,29 +239,7 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
 /* 대기번호 카드의 ⋯ (취소가 들어 있음). */
 
 /* 주방 · 여러 장 골랐을 때 (OpsSubC2 04, 2026-12-13): a white card floating at the bottom centre, not a black band. */
-.am-ops-kbulk { position: fixed; left: 50%; bottom: 24px; z-index: 60; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 10px 10px 10px 18px; border-radius: 14px; background: #fff; color: #000; box-shadow: 0 10px 30px rgb(0 0 0 / 18%); font-size: 14px; font-weight: 700; white-space: nowrap; transform: translateX(-50%); }
-.am.am-ops-shell .am-ops-kbulk .am-btn { height: 40px; min-height: 0; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; }
-.am.am-ops-shell .am-ops-kbulk .am-btn > svg { width: 16px; height: 16px; }
-.am.am-ops-shell .am-ops-kbulk .am-ops-iconbtn { width: 40px; height: 40px; color: #000; }
-[data-kitchen-theme="dark"] .am-ops-kbulk { box-shadow: 0 10px 30px rgb(0 0 0 / 35%); }
-@media (max-width: 639px) { .am-ops-kbulk { bottom: 88px; overflow-x: auto; } }
 /* Kitchen bottom note (2026-12-15): 필터 풀기 / 모든 메뉴 완료 · 조리 완료. Same white card as the bulk bar; sits above it while tickets are picked. */
-.am-ops-knote { position: fixed; left: 50%; bottom: 24px; z-index: 61; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 10px 10px 10px 18px; border-radius: 14px; background: #fff; color: #000; box-shadow: 0 10px 30px rgb(0 0 0 / 18%); font-size: 14px; font-weight: 600; white-space: nowrap; transform: translateX(-50%); }
-.am-ops-knote[data-above-bulk] { bottom: 96px; }
-.am.am-ops-shell .am-ops-knote .am-btn { height: 40px; min-height: 0; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; }
-.am.am-ops-shell .am-ops-knote .am-ops-iconbtn { width: 40px; height: 40px; color: #000; }
-[data-kitchen-theme="dark"] .am-ops-knote { box-shadow: 0 10px 30px rgb(0 0 0 / 35%); }
-@media (max-width: 639px) { .am-ops-knote { bottom: 88px; white-space: normal; } .am-ops-knote[data-above-bulk] { bottom: 160px; } }
-
-/* 주방 주문표 간격 (2026-12-13, user: "중요 테이블 내용이랑 요청사항 간격이 너무 없고 하단 간격도"): the 중요 테이블 box
-   keeps 8px to 요청사항 and 12px to the card foot; the head stays one line (⋯ never drops to its own row — the time pill
-   shortens instead). */
-.am-ops-shell .am-ops-kcard .am-ops-important-memo-box { margin-top: 4px; margin-bottom: 12px; }
-.am-ops-shell .am-ops-kcard .am-ops-important-memo-box + .am-ops-krequest { margin-top: -4px; }
-.am-ops-shell .am-ops-kcard-head { flex-wrap: nowrap; }
-.am-ops-shell .am-ops-kcard-head > :is(.am-ops-kcard-no, .am-ops-iconbtn, .am-check, label) { flex: none; }
-.am-ops-shell .am-ops-kcard-head > .am-ops-kcard-table { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.am-ops-shell .am-ops-kcard-head > .am-ops-elapsed { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* 직접 주문 받기 loading (2026-12-14, user: "화면 중앙에 띄워주고 progress bar"): centred over the menu side with a moving bar. */
 
@@ -504,29 +253,17 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
    its own black box. */
 .am.am-ops-shell:has(.am-ops-main[data-kitchen-theme="dark"]) { background: #121212; }
 .am-ops-main[data-kitchen-theme="dark"] .am-ops-titlebar > h1 { color: #fff; }
-.am.am-ops-shell .am-ops-main[data-kitchen-theme="dark"] .am-ops-titlebar-note { color: #bdbdbd; }
-.am.am-ops-shell .am-ops-main[data-kitchen-theme="dark"] .am-ops-titlebar-note b[data-late] { color: #ff8f6b; }
-.am.am-ops-shell .am-ops-main[data-kitchen-theme="dark"] .am-ops-kitchen-theme { color: #e6e6e6; }
 .am-ops-main[data-kitchen-theme="dark"] .am-ops-ibtn { border-color: #4a4a4a; background: #262626; color: #fff; }
 .am-ops-main[data-kitchen-theme="dark"] .am-ops-kfilter[data-on] { border-color: #fff; }
 .am-ops-main[data-kitchen-theme="dark"] .am-ops-kfilter > i { background: #fff; color: #000; }
-.am-ops-main[data-kitchen-theme="dark"] .am-ops-kcol-empty { border-color: #3d3d3d; color: #8a8a8a; }
 /* Switches on the dark face: on = white track with a black thumb, off = grey track with a white thumb. */
 .am .am-ops-main[data-kitchen-theme="dark"] .am-switch { background: #5a5a5a; }
 .am .am-ops-main[data-kitchen-theme="dark"] .am-switch .am-switch-thumb { background: #fff; }
 .am .am-ops-main[data-kitchen-theme="dark"] .am-switch[data-state="checked"] { background: #fff; }
 .am .am-ops-main[data-kitchen-theme="dark"] .am-switch[data-state="checked"] .am-switch-thumb { background: #121212; }
-/* 빈 칸: a dashed box with the words in the middle; 지금 만들 것 says the same in the same size. */
-.am-ops-shell .am-ops-kcol-empty { padding: 28px 12px; border: 1.5px dashed #dcdcdc; border-radius: 12px; text-align: center; font-weight: 600; color: #8c8c8c; }
-.am-ops-know-empty { margin: 0; padding: 20px 12px; border: 1.5px dashed var(--ds-line); border-radius: 12px; text-align: center; font-size: 14px; font-weight: 600; color: var(--ds-ink-3); }
 /* Phones: the room switch shows (it was hidden with the order screen's view switch); the column name under the
    stage buttons repeats them, so only the select-all box stays. */
-@media (max-width: 639px) {
-  .am.am-ops-shell .am-ops-titlebar-slot .am-ops-krooms { display: flex; flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; }
-  .am.am-ops-shell .am-ops-titlebar-slot .am-ops-krooms > .am-ops-view { display: inline-flex; flex: none; }
-}
 @media (max-width: 1023px) {
-  .am-ops-shell [data-room-tabs-surface] .am-ops-kcol-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .am-ops-shell [data-room-tabs-surface] [class*="columnHeader"] { min-height: 0; justify-content: flex-end; }
   .am-ops-shell [data-room-tabs-surface] [class*="columnHeader"]::after { display: none; }
 }
@@ -535,45 +272,13 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
    could grow to the head's one-line width, so every row spilled past the card edge. The column now never exceeds
    the card, and in a narrow card the elapsed pill moves under the number so the table name keeps its room
    (⋯ stays top right). */
-.am-ops-kcard { grid-template-columns: minmax(0, 1fr); container-type: inline-size; }
-@container (max-width: 30rem) {
-  .am.am-ops-shell .am-ops-kcard-head { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; row-gap: 8px; }
-  .am-ops-kcard-head > .am-ops-bar-spacer { display: none; }
-  .am-ops-kcard-head > .am-ops-kcard-table { justify-self: start; max-width: 100%; }
-  .am.am-ops-shell .am-ops-kcard-head > .am-ops-elapsed { grid-row: 2; grid-column: 1 / -1; justify-self: start; }
-  .am-ops-kcard-head > :last-child { grid-row: 1; grid-column: 4; }
-}
 
 /* 픽업 요청 검토 (2026-12-14, 시안 "픽업 요청 화면 고칠 점"): no numbers at all → the columns are only as tall as
    their content, so 오늘 처리 sits right under them; on phones the two head buttons share one row evenly. */
 
-@media (max-width: 639px) {
-  .am.am-ops-shell .am-ops-titlebar-slot:has(.am-ops-plink) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  
-  .am.am-ops-shell .am-ops-titlebar-slot:has(.am-ops-plink) > .am-ops-bar-spacer { display: none; }
-  .am.am-ops-shell .am-ops-titlebar-slot:has(.am-ops-plink) > * { min-width: 0; }
-  .am.am-ops-shell .am-ops-titlebar-slot .am-ops-plink { justify-content: center; }
-}
-
 /* 호출 처리 검토 (2026-12-14, user: "추천대로 고치기"). */
 /* 날짜 필터: the global read-only rule painted it grey like a disabled field; it is a white pill with a calendar. */
-.am.am-ops-shell .am-ops-callfilter > input.am-ops-fsel { width: 96px; background-color: #fff !important; color: #000 !important; }
-.am.am-ops-shell .am-ops-callfilter > input.am-ops-fsel:not([readonly]) { width: 150px; }
-.am.am-ops-shell .am-ops-callfilter > input.am-ops-fsel[readonly] { padding-left: 34px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") no-repeat 12px center / 15px !important; }
-.am.am-ops-shell .am-ops-callfilter > input.am-ops-fsel::placeholder { color: #000; opacity: 1; }
-.am-ops-calltoday-empty { margin: 0; padding: 16px 8px; border: 1.5px dashed #dcdcdc; border-radius: 12px; text-align: center; font-size: 13px; font-weight: 600; color: #6b6b6b; }
 @media (max-width: 639px) {
-  /* 호출 내역 head: title + count on top, 상태 · 처리자 half and half, 날짜 and search full width. */
-  .am-ops-card-head:has(.am-ops-callfilter) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; row-gap: 10px; padding-block: 12px; }
-  .am-ops-card-head:has(.am-ops-callfilter) > h2, .am-ops-card-head:has(.am-ops-callfilter) > .am-ops-card-meta { white-space: nowrap; }
-  .am-ops-card-head:has(.am-ops-callfilter) > .am-ops-card-tools { grid-column: 1 / -1; margin: 0; }
-  /* ops-work.css loads later with a same-weight flex rule, so this one names the card tools too. */
-  .am.am-ops-shell .am-ops-card-tools > .am-ops-callfilter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
-  .am.am-ops-shell .am-ops-callfilter > select:first-child { grid-area: 1 / 1; }
-  .am.am-ops-shell .am-ops-callfilter > input.am-ops-fsel { grid-area: 2 / 1 / 3 / -1; width: 100%; }
-  .am.am-ops-shell .am-ops-callfilter > select:nth-of-type(2) { grid-area: 1 / 2; }
-  .am.am-ops-shell .am-ops-callfilter > .am-ops-hsearch { grid-area: 3 / 1 / 4 / -1; width: 100%; }
-  .am.am-ops-shell .am-ops-callfilter > .am-ops-fsel { width: 100%; min-width: 0; }
   /* The call table drops 룸 and 호출 번호 on phones (테이블 · 내역 · 시간 · 상태 · 관리 stay). */
   .am-ops-shell .am-ops-table[data-noun="호출"]:not([data-sources]) :is(th, td):is(:nth-child(1), :nth-child(3)) { display: none; }
   .am-ops-shell .am-ops-table[data-noun="호출"]:not([data-sources]) td[colspan] { display: table-cell; }
@@ -586,40 +291,8 @@ body:has(.am-ops-shell) .site-toast { border-radius: 12px !important; }
    (the menu column wraps instead), and the 메뉴 필터 in the column head is the same small icon button as 진행's. */
 .am.am-ops-shell .am-ops-otable-todo { flex-wrap: nowrap; }
 .am.am-ops-shell .am-ops-otable td:has(> .am-ops-otable-todo) { width: 1%; white-space: nowrap; }
-@media (max-width: 1023.98px) { .am.am-ops-shell .am-ops-klist-menu { min-width: 160px; } }
-.am.am-ops-shell .am-ops-klist-name { word-break: keep-all; overflow-wrap: anywhere; }
-.am.am-ops-shell .am-ops-th .am-ops-kfilter { width: 28px; height: 28px; min-height: 0; border-color: transparent; border-radius: 8px; background: transparent; }
-.am.am-ops-shell .am-ops-th .am-ops-kfilter > svg { width: 14px; height: 14px; }
-.am.am-ops-shell .am-ops-th .am-ops-kfilter:hover:not(:disabled) { border-color: transparent; background: var(--ds-bg-2); }
-.am.am-ops-shell .am-ops-th .am-ops-kfilter[data-on] { border-color: transparent; color: #000; }
-.am.am-ops-shell .am-ops-th .am-ops-kfilter > i { top: -4px; right: -6px; min-width: 16px; height: 16px; font-size: 10px; }
-.am-ops-main[data-kitchen-theme="dark"] .am-ops-th .am-ops-kfilter { border-color: transparent; background: transparent; color: #fff; }
-.am-ops-main[data-kitchen-theme="dark"] .am-ops-th .am-ops-kfilter:hover:not(:disabled) { background: #333; }
 /* 직접 주문 받기 (2026-12-14 팝업 검토): below 1024px the single column is minmax(0, 1fr), so the category row can no
    longer widen the dialog past a phone screen; from 768px the menu and the cart stay side by side (cart 320px). */
 
-/* 주방 어둡게 보기 (2026-12-14, user: "옵션쪽 글자가 좀 어두워서 잘 안보이는거같은데"): option lines (– Glass), the list's
-   option and memo lines and the ⋯ menu hint were fixed dark grays; on the dark screen they read as light gray, the card
-   foot line and the ⋯ button take the dark faces. */
-.am-ops-main[data-kitchen-theme="dark"] .am-ops-kitem-copy > em,
-.am-ops-main[data-kitchen-theme="dark"] .am-ops-kcard[data-kitchen-stage="ready"] .am-ops-kitems > li[data-done] .am-ops-kitem-copy > em { color: #c8c8c8; }
-.am-ops-main[data-kitchen-theme="dark"] .am-ops-kitems > li[data-done] .am-ops-kitem-copy > em { color: #8a8a8a; }
-.am-ops-main[data-kitchen-theme="dark"] .am-ops-klist-name > small,
-.am-ops-main[data-kitchen-theme="dark"] .am-ops-klist-memo { color: #c8c8c8; }
-.am-ops-main[data-kitchen-theme="dark"] .am-ops-klist-menu li[data-done] .am-ops-klist-name { color: #8a8a8a; }
-.am-ops-main[data-kitchen-theme="dark"] .am-ops-klist { background: var(--ds-bg); }
-.am-ops-main[data-kitchen-theme="dark"] .am-ops-klist-req { background: #2a2a2a; color: #e6e6e6; }
-.am-ops-main[data-kitchen-theme="dark"] .am-ops-kcard-foot { border-top-color: #3d3d3d; }
-.am-ops-main[data-kitchen-theme="dark"] .am-ops-kcard-head .am-ops-iconbtn { border-color: #4a4a4a; background: #262626; color: #fff; }
-
 /* 충전금 box (canvas OpsSubC2 08-2 · OpsSubC3 12-2): amount 30px · "1건 15원 · 약 n건" 13px gray, then 미사용 잔액 환불 · 충전하기
    small buttons on one row; an empty wallet shows a red amount and an orange 충전하기 (2026-12-14). */
-.am.am-ops-shell .am-ops-wallet { flex-wrap: nowrap; justify-content: flex-start; }
-.am.am-ops-shell .am-ops-wl { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; }
-.am.am-ops-shell .am-ops-wl > b { font-size: 30px; font-weight: 700; letter-spacing: -.02em; color: #000; }
-.am.am-ops-shell .am-ops-wl > span { font-size: 13px; font-weight: 600; color: #6b6b6b; }
-.am.am-ops-shell .am-ops-walletcard[data-wallet-empty] .am-ops-wl > b { color: #c81e1e; }
-.am.am-ops-shell .am-ops-walletcard[data-wallet-empty] .am-ops-wallet > .am-btn-primary:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }
-.am.am-ops-shell .am-ops-walletcard .am-ops-card-tools { display: flex; align-items: center; gap: 8px; }
-.am.am-ops-shell .am-ops-walletcard .am-ops-card-tools > .am-btn-icon { width: 32px; height: 32px; min-height: 32px; border-radius: 8px; }
-@media (max-width: 639px) { .am.am-ops-shell .am-ops-wallet { flex-wrap: wrap; } .am.am-ops-shell .am-ops-wallet > .am-btn { flex: 1 1 0; } }

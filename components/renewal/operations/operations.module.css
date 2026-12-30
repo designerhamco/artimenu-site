@@ -43,7 +43,7 @@
 .step[data-day-step="결제"] { --wait:1.6s; }
 .page .step > p { margin-bottom:24px; font-size:var(--site-type-20); line-height:1.5; font-weight:var(--ds-fw-bold); }
 .box { position:relative; width:394px; box-sizing:border-box; padding:22px 24px; border-radius:var(--ds-radius); background:#fff; box-shadow:0 0 0 1px #e8e8e8,0 16px 40px rgb(0 0 0 / 10%); font-size:var(--site-type-16); text-align:left; zoom:1.32; }
-.step[data-day-step="주문"] .box { box-shadow:inset 4px 0 0 var(--ds-accent),0 0 0 1px #e8e8e8,0 16px 40px rgb(0 0 0 / 10%); }
+.step[data-day-step="주문"] .box { border-top-left-radius:0; border-bottom-left-radius:0; box-shadow:inset 4px 0 0 var(--ds-accent),0 0 0 1px #e8e8e8,0 16px 40px rgb(0 0 0 / 10%); }
 .row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .row b { font-size:var(--site-type-24); line-height:1.35; letter-spacing:var(--ds-ls-title); font-weight:var(--ds-fw-heavy); }
 .row b[data-size="price"] { font-size:var(--site-type-20); }

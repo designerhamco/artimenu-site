@@ -103,8 +103,7 @@
   letter-spacing: var(--site-tracking-title);
 }
 
-.type-page-title,
-.site-page-title {
+.type-page-title {
   word-break: keep-all;
   font-size: var(--type-page-title-size);
   font-weight: var(--font-weight-strong);
@@ -120,8 +119,7 @@
   letter-spacing: 0em;
 }
 
-.type-section-title,
-.site-section-title {
+.type-section-title {
   word-break: keep-all;
   font-size: var(--type-section-title-size);
   font-weight: var(--site-weight-section-title);
@@ -211,7 +209,7 @@
 }
 
 /* Small assistance shares the site reading floor. */
-.type-footnote, .site-footnote { font-size: var(--type-footnote-size); font-weight: var(--font-weight-regular); line-height: 1.5; letter-spacing: var(--site-tracking-meta); overflow-wrap: anywhere; }
+.type-footnote { font-size: var(--type-footnote-size); font-weight: var(--font-weight-regular); line-height: 1.5; letter-spacing: var(--site-tracking-meta); overflow-wrap: anywhere; }
 
 /* Compact information cards opt into these roles; full-page sections do not shrink. */
 .type-card-title { font-size: var(--type-card-title-size); font-weight: var(--font-weight-semibold); line-height: 1.4; letter-spacing: var(--site-tracking-copy); word-break: keep-all; }
