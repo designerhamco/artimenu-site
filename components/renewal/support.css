@@ -50,6 +50,7 @@
 .am .am-sup-cats > button:focus-visible,
 .am .am-sup-toc > a:focus-visible { outline: 2px solid var(--am-focus); outline-offset: -2px; }
 .am .am-sup-toc { display: grid; gap: 2px; }
+.am .am-sup-toc-select { display: none; }
 .am .am-sup-toc > a,
 .am .am-sup-toc > span { justify-content: flex-start; }
 .am .am-sup-toc i { flex: none; width: 18px; color: var(--am-faint); font-size: 14px; font-style: normal; }
@@ -233,6 +234,8 @@
 }
 
 @media (width < 48rem) {
+  .am .am-sup-toc-select { display: block; width: 100%; height: 48px; font-size: 16px; font-weight: 600; }
+  .am .am-sup-toc { display: none; }
   .am .am-sup-hero > .am-sup-wrap { padding-top: 48px; padding-bottom: 48px; }
   .am .am-sup-top h1 { font-size: 30px; }
   .am .am-sup-lead { font-size: 16px; }
