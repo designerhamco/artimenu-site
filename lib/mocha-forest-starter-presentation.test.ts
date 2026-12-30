@@ -29,10 +29,10 @@ test("MELLOW starter uses Pretendard and Poetsen One", () => {
 test("legacy notice face remains available to excluded engines; one-page uses its scoped saved-font rule", () => {
   assert.match(
     globalStylesSource,
-    /\.cafe-a-typography :is\([\s\S]*?\.brew-chapter-cover-notices[\s\S]*?--cafe-a-script-ko-font: "Pretendard";[\s\S]*?--cafe-a-script-en-font: "Pretendard";[\s\S]*?font-family: "Pretendard", system-ui, sans-serif;/,
+    /\.cafe-a-typography :is\([\s\S]*?\.brew-chapter-cover-notices[\s\S]*?--cafe-a-script-ko-font: var\(--menu-font-han, "Pretendard"\), "Pretendard";[\s\S]*?--cafe-a-script-en-font: "Pretendard";[\s\S]*?font-family: "Pretendard", system-ui, sans-serif;/,
   );
   assert.match(cafeSource, /const noticeFontAssets = getKoreanFontLoadAssets\("pretendard"\);/);
-  assert.match(cafeSource, /assets=\{\[koreanFontAssets, englishFontAssets, noticeFontAssets, \.\.\.roleFontAssets\]\}/);
+  assert.match(cafeSource, /assets=\{\[koreanFontAssets, englishFontAssets, noticeFontAssets, \.\.\.roleFontAssets, \.\.\.hanFontAssets\]\}/);
 });
 
 test("Mocha Forest widens category rhythm off mobile without overriding the shared mobile category size", () => {

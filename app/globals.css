@@ -594,7 +594,7 @@ video {
   .cafe-a-round-focus-mobile-notices,
   .brew-chapter-cover-notices
 ) {
-  --cafe-a-script-ko-font: "Pretendard";
+  --cafe-a-script-ko-font: var(--menu-font-han, "Pretendard"), "Pretendard";
   --cafe-a-script-en-font: "Pretendard";
   font-family: "Pretendard", system-ui, sans-serif;
   font-weight: var(--menu-role-supporting-font-weight, 400);
@@ -610,7 +610,7 @@ video {
   .cafe-a-round-focus-mobile-notices,
   .brew-chapter-cover-notices
 ) .cafe-a-description-text {
-  --cafe-a-script-ko-font: "Pretendard";
+  --cafe-a-script-ko-font: var(--menu-font-han, "Pretendard"), "Pretendard";
   --cafe-a-script-en-font: "Pretendard";
   font-family: "Pretendard", system-ui, sans-serif;
 }

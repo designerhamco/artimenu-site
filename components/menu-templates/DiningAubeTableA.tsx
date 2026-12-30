@@ -5,8 +5,6 @@ import CafeAWidgetBlock, { toCafeAWidgetPreview } from "./CafeAWidgetBlock";
 import { resolveMenuToolsInk } from "@/lib/menu-interaction-theme";
 import { resolvedMenuTextColors } from "@/lib/menu-text-colors";
 import { getMenuNoticeRows } from "@/lib/menu-notices";
-import { formatMenuMoney } from "@/lib/menu-ui-copy";
-import type { SupportedLocale } from "@/lib/locales";
 import { useMenuLocale, useMenuText } from "@/components/menu-templates/shared/MenuLocaleScope";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -146,17 +144,19 @@ const AUBE_TABLE_COURSE_REVEAL_ITEMS = {
   },
 };
 
-function getPriceOptions(item: PublicMenuItem, options: PublicMenuItemPriceOption[], locale: SupportedLocale) {
+/** Menu, size and course prices share one form (₩16,500), whatever the language. */
+const formatWon = (price: number) => formatMenuPrice({ price, price_label: null, price_visible: true }) ?? "";
+
+function getPriceOptions(item: PublicMenuItem, options: PublicMenuItemPriceOption[]) {
   return options
     .filter((option) => option.menu_item_id === item.id && option.visible !== false)
     .sort((left, right) => left.sort_order - right.sort_order)
-    .map((option) => ({ id: option.id, text: `${option.label} ${option.price_label?.trim() || (option.price == null ? "" : formatMenuMoney(option.price, locale))}`.trim() }));
+    .map((option) => ({ id: option.id, text: `${option.label} ${option.price_label?.trim() || (option.price == null ? "" : formatWon(option.price))}`.trim() }));
 }
 
 function CoursePrice({ course }: { course: CourseWithItems }) {
-  const t = useMenuText();
   if (course.course_price_visible === false) return null;
-  const price = course.course_price_label?.trim() || (course.course_price == null ? "" : t("{0}원", course.course_price.toLocaleString("ko-KR")));
+  const price = course.course_price_label?.trim() || (course.course_price == null ? "" : formatWon(course.course_price));
   if (!price) return null;
   return <p className="aube-table-course-price"><ScriptAwareText text={price} /></p>;
 }
@@ -191,7 +191,7 @@ function MenuItemRow({
   const t = useMenuText();
   const locale = useMenuLocale();
   const album = useDefaultAlbum();
-  const options = !showPrice || item.price_visible === false ? [] : getPriceOptions(item, priceOptions, locale);
+  const options = !showPrice || item.price_visible === false ? [] : getPriceOptions(item, priceOptions);
   const price = !showPrice || item.price_visible === false ? "" : options.length ? options.map(option => option.text).join(" · ") : formatMenuPrice(item);
   const chipStyle = useDiningChipStyle(item);
   // An English menu would repeat the English secondary name under the same name.

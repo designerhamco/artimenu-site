@@ -76,6 +76,7 @@ import {
   getCustomTypographySettings,
   getEnglishFontLoadAssets,
   getEnglishFontOpticalSizeScale,
+  getHanFontLoadAssets,
   getKoreanFontLoadAssets,
   getTypographyCssVariables,
   getTypographyCustomColorRoles,
@@ -3402,7 +3403,7 @@ function CafeNoirA({ data }: { data: PublicMenuTemplateProps }) {
   const typographySettings = mergeTypographySettings(data.menuSite.template_key, customTypography);
   const koreanFontAssets = getKoreanFontLoadAssets(typographySettings.korean_font_key);
   const englishFontAssets = getEnglishFontLoadAssets(typographySettings.english_font_key);
-  const typographyStyle = getTypographyCssVariables(typographySettings, data.menuSite.template_key);
+  const typographyStyle = getTypographyCssVariables(typographySettings, data.menuSite.template_key, data.locale);
   const pageGroups = publicCapabilities.menuPages ? getVisibleMenuPageGroups(data) : [];
   const menuGroups = getFlatMenuGroups(pageGroups);
   const menuColumns = getCafeNoirMenuColumns(menuGroups);
@@ -3473,7 +3474,7 @@ function CafeNoirA({ data }: { data: PublicMenuTemplateProps }) {
 
   return (
     <>
-      <KoreanFontAssets assets={[koreanFontAssets, englishFontAssets]} />
+      <KoreanFontAssets assets={[koreanFontAssets, englishFontAssets, ...getHanFontLoadAssets(typographySettings, data.locale)]} />
       <main
         className="menu-typography menu-font-ko min-h-screen overflow-x-hidden bg-[#f9f9f6] text-[#111111] lg:h-[100dvh] lg:overflow-hidden"
         style={{ ...typographyStyle, backgroundColor: "#f9f9f6", "--noir-top-band-height": "clamp(56px,7vh,76px)" } as CSSProperties}
@@ -3892,13 +3893,14 @@ function DesktopToplineFeaturedSlot({
 export function CafeATypographyFontAssets({ typographySettings }: { typographySettings: TypographySettings }) {
   const layout = useDefaultDesignLayout();
   const timeSaleAsset = layout?.startsWith("basic-") ? getBasicTimeSaleFont(typographySettings.korean_font_key).asset : null;
+  const hanFontAssets = getHanFontLoadAssets(typographySettings, useMenuLocale());
   const koreanFontAssets = getKoreanFontLoadAssets(typographySettings.korean_font_key);
   const englishFontAssets = getEnglishFontLoadAssets(typographySettings.english_font_key);
   const noticeFontAssets = getKoreanFontLoadAssets("pretendard");
   const roleFontAssets = getTypographyRoleFontLoadAssets(typographySettings.typography_roles);
 
   return <>
-    <KoreanFontAssets assets={[koreanFontAssets, englishFontAssets, noticeFontAssets, ...roleFontAssets]} />
+    <KoreanFontAssets assets={[koreanFontAssets, englishFontAssets, noticeFontAssets, ...roleFontAssets, ...hanFontAssets]} />
     {timeSaleAsset ? <KoreanFontAssets assets={timeSaleAsset} /> : null}
   </>;
 }
@@ -4657,7 +4659,7 @@ function CafeDesignAClassic(data: CafeDesignAProps) {
   const desktopGridClassName = getDesktopGridClassName(hasCoverSection, onePageLayoutShell);
   const outerGridGapClassName = getOuterGridGapClassName(density);
   const itemStackSpacing = getItemStackSpacing(density);
-  const typographyStyle = getTypographyCssVariables(typographySettings, data.menuSite.template_key);
+  const typographyStyle = getTypographyCssVariables(typographySettings, data.menuSite.template_key, data.locale);
   const brandEnglishFontKey = typographySettings.typography_roles.brand.font_en_key ?? typographySettings.english_font_key;
   const categoryEnglishFontKey = typographySettings.typography_roles.category.font_en_key ?? typographySettings.english_font_key;
   const isMochaForest = isMochaForestSkin(data.templateSkin);

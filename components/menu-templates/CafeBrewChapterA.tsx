@@ -18,6 +18,7 @@ import { getBadgeStyleCss, getBadgeStyleForItem, getCustomBadgeStyles } from "@/
 import {
   getCustomTypographySettings,
   getEnglishFontLoadAssets,
+  getHanFontLoadAssets,
   getKoreanFontLoadAssets,
   getTypographyCssVariables,
   getTypographyRoleFontLoadAssets,
@@ -464,14 +465,15 @@ export default function CafeBrewChapterA(data: PublicMenuTemplateProps) {
     return mergeTypographySettings(data.menuSite.template_key, customTypography);
   }, [data.menuSite.page_settings, data.menuSite.settings, data.menuSite.template_key]);
   const typographyStyle = useMemo(
-    () => getTypographyCssVariables(typographySettings, data.menuSite.template_key),
-    [data.menuSite.template_key, typographySettings],
+    () => getTypographyCssVariables(typographySettings, data.menuSite.template_key, data.locale),
+    [data.locale, data.menuSite.template_key, typographySettings],
   );
   const typographyFontAssets = useMemo(() => [
     getKoreanFontLoadAssets(typographySettings.korean_font_key),
     getEnglishFontLoadAssets(typographySettings.english_font_key),
     ...getTypographyRoleFontLoadAssets(typographySettings.typography_roles),
-  ], [typographySettings]);
+    ...getHanFontLoadAssets(typographySettings, data.locale),
+  ], [data.locale, typographySettings]);
   const [activeUnitIndex, setActiveUnitIndex] = useState(0);
   const safeUnitIndex = Math.min(activeUnitIndex, Math.max(0, units.length - 1));
   const activeUnit = units[safeUnitIndex] ?? units[0];

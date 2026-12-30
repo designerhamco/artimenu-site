@@ -44,7 +44,8 @@
 ## 메뉴 배치 규칙
 
 - 커버 글자 표시 (2026-12-30, Dining): `page_settings.cover_text_visible` (missing = shown). Off hides the logo, title, description and nothing else on the cover so a picture with its own words can stand alone; entered text is kept and the store name stays as a screen-reader heading. The switch sits under 커버 이미지 in the menu editor; switching or resetting a design leaves it as is.
-- 다이닝 중국어·일본어 글꼴: 한글 글꼴에는 일부 한자가 없어 섞여 보이므로 `getHanFontOption`이 같은 계열(고딕/명조)의 Noto SC·JP를 앞에 둔다. 한글과 영문은 고른 글꼴 그대로다.
+- 중국어·일본어 글꼴 (베이직·다이닝·디스플레이 공통): 한글 글꼴에는 일부 한자가 없어 섞여 보이므로 `getHanFontOption`이 같은 계열(고딕/명조)의 Noto SC·JP를 앞에 둔다. 템플릿은 `getTypographyCssVariables`에 언어를 넘기고 `getHanFontLoadAssets`를 같이 불러온다. 한글과 영문은 고른 글꼴 그대로다.
+- 다이닝 가격은 메뉴·용량별·코스 모두 `₩16,500` 한 가지로 쓴다. 베이직은 편집 페이지의 가격 표시 설정을 따른다.
 - 아티플레이트·메종헤이즐·와일드크러스트 다이닝 템플릿 (2026-12-31, user references): `dining_artiplate_a` = 좌측 내비게이션 · 앨범형, `dining_maison_hazel_a` = 전면 페이지형 · 리스트형 with one image widget between the two categories of each page, `dining_wild_crust_a` = 전면 페이지형 · 앨범형 with one text widget. Only values the editor can set. Migration `20261230134549` is applied to production (2026-12-30). Shared rules for new templates: docs/designer-template-guide.md.
 - 숙성한우·샐러디아·수아추 앨범형 템플릿 (2026-12-30, user references): Basic `restaurant_aged_hanwoo_a` = 1열 고정형 · 앨범형; Dining `dining_saladia_a` = 좌측 내비게이션 · 앨범형, `dining_suachu_a` = 전면 페이지형 · 앨범형. Only values the editor can set. Migrations `20261230100906`, `20261230100909` and `20261230100913` are applied to production (2026-12-30). See docs/basic-menu-decorations-contract.md.
 - TORICLUB 앨범형 야키토리 템플릿 (2026-12-30, user reference: YARI CLUB menu): Basic designer album `restaurant_toriclub_a` = 상단행 고정형 · 앨범형, photos 4:5. White paper, black ink, one thin rule; the sample pictures are black pen drawings. Migration `20261230080122_add_toriclub_template.sql` is applied to production (2026-12-30). See docs/basic-menu-decorations-contract.md.

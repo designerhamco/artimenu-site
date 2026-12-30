@@ -674,6 +674,13 @@ export function getTypographyCssVariables(settings: TypographySettings, template
     "--menu-time-sale-font-family": timeSaleFont.family,
   };
 
+  // Notices always use Pretendard and time-sale copy has its own heavy face, so both take the menu's complete font too.
+  const hanFont = getHanFontOption(locale, settings.korean_font_key);
+  if (hanFont) {
+    cssVariables["--menu-font-han"] = hanFont.family;
+    cssVariables["--menu-time-sale-font-family"] = `${hanFont.family}, ${timeSaleFont.family}`;
+  }
+
   TYPOGRAPHY_ROLE_KEYS.forEach((role) => {
     const setting = settings.typography_roles[role];
     const cssRoleKey = role.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
