@@ -29,7 +29,7 @@ export function hasFixedHeaderAlignment(templateKey: string, settings: unknown =
 /** This fallback never writes settings. Fixed desktop headers ignore it;
  * mobile left-logo identities start centered and keep an explicit saved choice. */
 export function getDefaultRepresentativeAlignment(templateKey: string, settings: unknown = {}): RepresentativeAlignment | undefined {
-  return menuSurfaceRecord(settings).menu_design_id === "basic-upper-left" || getDesignerAlbumLayout(templateKey) || getFixedHeaderIdentityAlignment(templateKey, settings) === "left" ? "center" : undefined;
+  return menuSurfaceRecord(settings).menu_design_id === "basic-upper-left" || getDesignerAlbumLayout(templateKey)?.layout === "basic-top-row" || getFixedHeaderIdentityAlignment(templateKey, settings) === "left" ? "center" : undefined;
 }
 export function readMenuSurfaceSettings(pageSettings: unknown): MenuSurfaceSettings {
   const page = menuSurfaceRecord(pageSettings), design = menuSurfaceRecord(page.design), result: MenuSurfaceSettings = {};

@@ -12,6 +12,7 @@ export const ONE_PAGE_PROPORTION_TEMPLATE_KEYS = [
   "fast_food_pauls_burger_a",
   "restaurant_gnq_a",
   "restaurant_toriclub_a",
+  "restaurant_aged_hanwoo_a",
   "cafe_round_focus_a",
   "fast_food_loop_bagel_a",
 ] as const;

@@ -7,7 +7,7 @@ import { TemplateThumbnail } from "./TemplateCard";
 
 const previewKeys = new Set([
   "cafe_real_matcha_a", "cafe_mocha_forest_a", "cafe_sunday_roasters_a",
-  "cafe_van_gogh_a", "restaurant_aonami_a", "restaurant_hanago_a", "fast_food_pauls_burger_a", "restaurant_gnq_a", "restaurant_toriclub_a", "cafe_round_focus_a", "fast_food_loop_bagel_a",
+  "cafe_van_gogh_a", "restaurant_aonami_a", "restaurant_hanago_a", "fast_food_pauls_burger_a", "restaurant_gnq_a", "restaurant_toriclub_a", "restaurant_aged_hanwoo_a", "cafe_round_focus_a", "fast_food_loop_bagel_a",
   "restaurant_onue_a", "dining_aube_table_a", "dining_aube_table_b", "display_menu_a",
 ]);
 

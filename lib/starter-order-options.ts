@@ -145,6 +145,19 @@ const TEMPLATE_OPTIONS: Record<string, Record<string, StarterCategoryOrderOption
     } },
     drinks: { groups: [ICE], items: { "draft-beer": null, sake: { groups: [group("온도", [["따뜻하게", 0], ["차갑게", 0]], { required: true })] } } },
   },
+  restaurant_aged_hanwoo_a: {
+    aged: { allowRequest: true, groups: [DONENESS, group("곁들임 추가", [["구운 채소", 6000], ["생와사비", 2000]], { max: 2 })] },
+    meals: { allowRequest: true, groups: [], items: {
+      tomahawk: { groups: [DONENESS, group("곁들임 추가", [["구운 채소", 6000], ["생와사비", 2000]], { max: 2 })] },
+      yukhoe: { groups: [group("추가", [["달걀노른자", 1000]])] },
+      "doenjang-stew": { groups: [group("추가", [["공깃밥", 1000], ["소고기 추가", 5000]], { max: 2 })] },
+      naengmyeon: { groups: [group("추가", [["면 사리 추가", 3000], ["달걀 추가", 1000]], { max: 2 })] },
+    } },
+    drinks: { groups: [], items: {
+      "yuzu-highball": { groups: [ICE] },
+      "pear-tea": { groups: [group("온도", [["따뜻하게", 0], ["차갑게", 0]], { required: true })] },
+    } },
+  },
   fast_food_loop_bagel_a: {
     "classic-bagels": { groups: [
       group("베이글 옵션", [["토스팅", 0], ["반으로 커팅", 0]], { max: 2 }),

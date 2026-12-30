@@ -80,6 +80,7 @@ const NATIVE_ACCENTS: Readonly<Record<string, readonly string[]>> = {
   fast_food_pauls_burger_a: ["#C4161C"], // PAUL'S BURGER
   restaurant_gnq_a: ["#C81E26"], // GNQ
   restaurant_toriclub_a: ["#111111"], // TORICLUB
+  restaurant_aged_hanwoo_a: ["#1B1614"], // AGED HANWOO
   cafe_round_focus_a: ["#A42E2E"], // ROSY ORANGE
   fast_food_loop_bagel_a: ["#4354EF"], // LOOP BAGEL
   restaurant_onue_a: ["#713F36"], // ONUE TABLE

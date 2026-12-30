@@ -22,6 +22,7 @@ test("사용 가능한 다이닝 템플릿을 페이지 등급에 맞는 교체 
       "restaurant_aonami_a",
       "restaurant_hanago_a",
       "restaurant_toriclub_a",
+      "restaurant_aged_hanwoo_a",
       "dining_aube_table_a",
       "dining_aube_table_b",
       "fast_food_loop_bagel_a",

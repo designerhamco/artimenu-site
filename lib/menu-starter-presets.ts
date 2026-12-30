@@ -18,6 +18,7 @@ import { HANAGO_STARTER } from "@/lib/template-demo-data/hanago";
 import { PAULS_BURGER_STARTER } from "@/lib/template-demo-data/pauls-burger";
 import { GNQ_STARTER } from "@/lib/template-demo-data/gnq";
 import { TORICLUB_STARTER } from "@/lib/template-demo-data/toriclub";
+import { AGED_HANWOO_STARTER } from "@/lib/template-demo-data/aged-hanwoo";
 import type { MenuDecorations } from "@/lib/menu-decorations";
 import { DISPLAY_STARTER_COUNTDOWN_MINUTES, buildDisplayMenuAPreviewData } from "@/lib/template-demo-data/display-menu-a";
 import { getNeutralDesignAppearance } from "@/lib/menu-design-mutation";
@@ -2251,6 +2252,7 @@ const templateStarterPresets: Partial<Record<string, StarterPreset>> = {
   fast_food_pauls_burger_a: PAULS_BURGER_STARTER,
   restaurant_gnq_a: GNQ_STARTER,
   restaurant_toriclub_a: TORICLUB_STARTER,
+  restaurant_aged_hanwoo_a: AGED_HANWOO_STARTER,
   cafe_round_focus_a: cafeRoundFocusStarterPreset,
   restaurant_onue_a: ONUE_STARTER,
   fast_food_loop_bagel_a: loopBagelStarterPreset,

@@ -11,6 +11,7 @@ export const TEMPLATE_RELEASE_DATES: Readonly<Record<string, string>> = {
   "fast_food_pauls_burger_a": "2026-12-30",
   "restaurant_gnq_a": "2026-12-30",
   "restaurant_toriclub_a": "2026-12-30",
+  "restaurant_aged_hanwoo_a": "2026-12-30",
   "display-screen": "2026-12-30",
   "display-screen-album": "2026-12-30",
 };
