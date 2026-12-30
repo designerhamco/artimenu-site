@@ -12,13 +12,15 @@ import ImageUploadField from "./ImageUploadField";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { AmCard } from "@/components/renewal";
 
-export default function MenuPatternBandsForm({ menuId, initial, hasDefault, disabled, basic = false }: {
+export default function MenuPatternBandsForm({ menuId, initial, nativeLabel, disabled, basic = false }: {
   menuId: string;
   initial: MenuPatternBands;
-  hasDefault: boolean;
+  /** Name of the template's own band; a template without one needs an uploaded image. */
+  nativeLabel?: string;
   disabled: boolean;
   basic?: boolean;
 }) {
+  const hasDefault = Boolean(nativeLabel);
   const [enabled, setEnabled] = useState(initial.enabled);
   const [enabledChanged, setEnabledChanged] = useState(false);
   const [uploadPending, setUploadPending] = useState(false);
@@ -90,7 +92,7 @@ export default function MenuPatternBandsForm({ menuId, initial, hasDefault, disa
         draftImagePathInputName="pattern_bands_image_path"
         description={basic ? "메뉴판 위아래에 반복해서 표시할 패턴 이미지입니다." : undefined}
         optimizationGuidance={basic ? undefined : ""}
-        emptyPreview={hasDefault ? <span className="type-label">기본 체크무늬</span> : undefined}
+        emptyPreview={hasDefault ? <span className="type-label">{nativeLabel}</span> : undefined}
         onUploadPendingChange={setUploadPending}
         onDraftImageChange={({ imageAction }) => { if (imageAction === "delete" && !hasDefault) { setEnabled(false); setEnabledChanged(true); } }}
       />

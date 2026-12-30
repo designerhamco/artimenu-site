@@ -5,6 +5,14 @@ import { readMenuDecorations } from "./menu-decorations";
 export const MENU_PATTERN_BAND_THICKNESSES = [8, 12, 16, 20, 24, 28, 32] as const;
 export const MENU_PATTERN_DEFAULT_THICKNESS = 16;
 export type MenuPatternBandThickness = typeof MENU_PATTERN_BAND_THICKNESSES[number];
+/** Templates that ship their own band: LOOP BAGEL draws a checker, AONAMI repeats a seigaiha (wave) tile. */
+const NATIVE_PATTERN_BANDS: Readonly<Record<string, { label: string; imageUrl?: string; thickness?: MenuPatternBandThickness }>> = {
+  fast_food_loop_bagel_a: { label: "기본 체크무늬" },
+  restaurant_aonami_a: { label: "기본 물결무늬", imageUrl: "/menu-templates/restaurant_aonami_a/seigaiha.png", thickness: 28 },
+};
+export function getNativePatternBand(templateKey: string | null | undefined) {
+  return templateKey ? NATIVE_PATTERN_BANDS[templateKey] : undefined;
+}
 type PatternImage = { imagePath: string; imageUrl: string };
 export type MenuPatternBands = { enabled: boolean; thickness?: MenuPatternBandThickness; image?: PatternImage };
 
@@ -44,7 +52,7 @@ function readPatternImage(value: unknown): PatternImage | undefined {
 export function getMenuPatternBands(templateKey: string | null | undefined, pageSettings: unknown): MenuPatternBands {
   const saved = record(record(record(pageSettings).design).patternBands);
   return {
-    enabled: readMenuDecorations(pageSettings).patternBands ?? (typeof saved.enabled === "boolean" ? saved.enabled : templateKey === "fast_food_loop_bagel_a"),
+    enabled: readMenuDecorations(pageSettings).patternBands ?? (typeof saved.enabled === "boolean" ? saved.enabled : Boolean(getNativePatternBand(templateKey))),
     thickness: isMenuPatternBandThickness(saved.thickness) ? saved.thickness : undefined,
     image: readPatternImage(saved.image),
   };
@@ -53,18 +61,20 @@ export function getMenuPatternBands(templateKey: string | null | undefined, page
 export function resolveMenuPatternBands(templateKey: string | null | undefined, settings: unknown, pageSettings: unknown, presentation?: "one" | "multi") {
   if (!supportsMenuPatternBands(templateKey, settings, presentation)) return;
   const pattern = getMenuPatternBands(templateKey, pageSettings);
-  if (!pattern.enabled || (!pattern.image && templateKey !== "fast_food_loop_bagel_a")) return;
+  if (!pattern.enabled || (!pattern.image && !getNativePatternBand(templateKey))) return;
   return pattern;
 }
 
 export function menuPatternBandRenderProps(templateKey: string | null | undefined, settings: unknown, pageSettings: unknown, presentation?: "one" | "multi") {
   const pattern = resolveMenuPatternBands(templateKey, settings, pageSettings, presentation);
-  const thickness = pattern?.thickness ?? (templateKey !== "fast_food_loop_bagel_a" && pattern?.image ? MENU_PATTERN_DEFAULT_THICKNESS : undefined);
+  const native = getNativePatternBand(templateKey);
+  const imageUrl = pattern?.image?.imageUrl ?? (pattern ? native?.imageUrl : undefined);
+  const thickness = pattern?.thickness ?? (pattern ? native ? native.thickness : MENU_PATTERN_DEFAULT_THICKNESS : undefined);
   return {
-    kind: pattern ? (pattern.image ? "image" : "checker") : undefined,
+    kind: pattern ? (imageUrl ? "image" : "checker") : undefined,
     style: {
       ...(thickness ? { "--menu-pattern-band-size": `${thickness / 16}rem` } : {}),
-      ...(pattern?.image ? { "--menu-pattern-band-image": `url(${JSON.stringify(pattern.image.imageUrl)})` } : {}),
+      ...(imageUrl ? { "--menu-pattern-band-image": `url(${JSON.stringify(imageUrl)})` } : {}),
     },
   };
 }

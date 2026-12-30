@@ -7,6 +7,7 @@ export const ONE_PAGE_PROPORTION_TEMPLATE_KEYS = [
   "cafe_mocha_forest_a",
   "cafe_sunday_line_a",
   "cafe_van_gogh_a",
+  "restaurant_aonami_a",
   "cafe_round_focus_a",
   "fast_food_loop_bagel_a",
 ] as const;

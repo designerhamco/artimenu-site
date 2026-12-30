@@ -63,6 +63,7 @@ export default function MenuTemplateRenderer(props: PublicMenuTemplateProps) {
     case "cafe_sunday_line_a":
       return withPublicMenuShell(<CafeSundayLineA {...props} />);
     case "cafe_van_gogh_a":
+    case "restaurant_aonami_a":
       return withPublicMenuShell(<CafeSundayLineA {...props} />);
     case "cafe_round_focus_a":
       return withPublicMenuShell(<CafeRoundFocusA {...props} />);

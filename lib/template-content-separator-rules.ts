@@ -31,6 +31,11 @@ const TEMPLATE_CONTENT_SEPARATOR_RULES = {
     widgetBoundary: "none",
     itemDivider: "between-items",
   },
+  restaurant_aonami_a: {
+    categoryDivider: "none",
+    widgetBoundary: "none",
+    itemDivider: "none",
+  },
   cafe_round_focus_a: {
     categoryDivider: "before-category-except-first-block",
     widgetBoundary: "none",

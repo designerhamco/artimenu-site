@@ -13,6 +13,7 @@ import type { Database, Json, MenuSectionKey } from "@/lib/supabase/types";
 import type { SocialLinkType } from "@/lib/social-links";
 import { CAFE_DESIGN_A_STITCH_SAMPLE } from "@/lib/template-demo-data/cafe-design-a";
 import { ONUE_STARTER } from "@/lib/template-demo-data/onue";
+import { AONAMI_STARTER } from "@/lib/template-demo-data/aonami";
 import type { MenuDecorations } from "@/lib/menu-decorations";
 import { DISPLAY_STARTER_COUNTDOWN_MINUTES, buildDisplayMenuAPreviewData } from "@/lib/template-demo-data/display-menu-a";
 import { getNeutralDesignAppearance } from "@/lib/menu-design-mutation";
@@ -2241,6 +2242,7 @@ const templateStarterPresets: Partial<Record<string, StarterPreset>> = {
   cafe_mocha_forest_a: cafeMochaForestStarterPreset,
   cafe_sunday_line_a: cafeSundayLineStarterPreset,
   cafe_van_gogh_a: cafeVanGoghStarterPreset,
+  restaurant_aonami_a: AONAMI_STARTER,
   cafe_round_focus_a: cafeRoundFocusStarterPreset,
   restaurant_onue_a: ONUE_STARTER,
   fast_food_loop_bagel_a: loopBagelStarterPreset,

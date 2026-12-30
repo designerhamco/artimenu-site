@@ -1,4 +1,4 @@
-import { resolveMenuPatternBands } from "./menu-pattern-bands";
+import { getNativePatternBand, resolveMenuPatternBands } from "./menu-pattern-bands";
 import { getDefaultDesignReview } from "./menu-design-policy";
 import { REPRESENTATIVE_ALIGNMENTS, type RepresentativeAlignment } from "./menu-design-surfaces";
 import type { MenuPageData } from "./menu-page-data";
@@ -141,7 +141,7 @@ export function previewDesignDefaults(data: MenuPageData) {
         patternBands: Boolean(resolveMenuPatternBands(key, data.menuSite.settings, nativeDecorationPage, data.pagePresentation)),
       },
       patternBandsSupported: supportsMenuPatternBands(key, data.menuSite.settings, data.pagePresentation),
-      patternBandsAssetAvailable: Boolean(getMenuPatternBands(key, data.menuSite.page_settings).image || key === "fast_food_loop_bagel_a"),
+      patternBandsAssetAvailable: Boolean(getMenuPatternBands(key, data.menuSite.page_settings).image || getNativePatternBand(key)),
     } : {}),
   };
 }

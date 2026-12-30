@@ -3397,7 +3397,7 @@ video {
  * separation. The separation ratio is shared by every device; its pixel value
  * remains fluid because it is based on each device's local item rhythm.
  */
-.cafe-a-typography[data-template-key="cafe_van_gogh_a"] {
+.cafe-a-typography:is([data-template-key="cafe_van_gogh_a"], [data-template-key="restaurant_aonami_a"]) {
   --cafe-a-category-separation-ratio: 3.25;
   --cafe-a-category-title-to-first-ratio: 1.15;
   --cafe-a-van-gogh-notice-size: clamp(0.7rem, 1.5vmin, 0.82rem);
@@ -3406,11 +3406,17 @@ video {
   color: #000000;
 }
 
-.cafe-a-typography[data-template-key="cafe_van_gogh_a"] .cafe-a-menu-category-top-divider {
+/* AONAMI (2026-12-30): navy store and category names on the same skin. */
+.cafe-a-typography[data-template-key="restaurant_aonami_a"] {
+  --menu-role-brand-color: #234a73;
+  --menu-role-category-color: #234a73;
+}
+
+.cafe-a-typography:is([data-template-key="cafe_van_gogh_a"], [data-template-key="restaurant_aonami_a"]) .cafe-a-menu-category-top-divider {
   display: none !important;
 }
 
-.cafe-a-typography[data-template-key="cafe_van_gogh_a"] :is(
+.cafe-a-typography:is([data-template-key="cafe_van_gogh_a"], [data-template-key="restaurant_aonami_a"]) :is(
   .cafe-a-store-title,
   .cafe-a-store-description,
   .cafe-a-menu-title,
@@ -3430,11 +3436,11 @@ video {
   color: #000000;
 }
 
-.cafe-a-typography[data-template-key="cafe_van_gogh_a"] .cafe-a-time-sale-badge {
+.cafe-a-typography:is([data-template-key="cafe_van_gogh_a"], [data-template-key="restaurant_aonami_a"]) .cafe-a-time-sale-badge {
   color: #ffffff !important;
 }
 
-.cafe-a-typography[data-template-key="cafe_van_gogh_a"] :is(
+.cafe-a-typography:is([data-template-key="cafe_van_gogh_a"], [data-template-key="restaurant_aonami_a"]) :is(
   [data-cafe-a-menu-badge],
   .cafe-a-featured-badge,
   .cafe-a-time-sale-badge
@@ -3446,11 +3452,11 @@ video {
   text-align: center;
 }
 
-.cafe-a-typography[data-template-key="cafe_van_gogh_a"] .cafe-a-topline-notice-text.cafe-a-menu-description {
+.cafe-a-typography:is([data-template-key="cafe_van_gogh_a"], [data-template-key="restaurant_aonami_a"]) .cafe-a-topline-notice-text.cafe-a-menu-description {
   font-size: var(--cafe-a-van-gogh-notice-size);
 }
 
-.cafe-a-typography[data-template-key="cafe_van_gogh_a"] :is(
+.cafe-a-typography:is([data-template-key="cafe_van_gogh_a"], [data-template-key="restaurant_aonami_a"]) :is(
   .cafe-a-topline-mobile-notices,
   .cafe-a-footer-info
 ) .cafe-a-description-text {
@@ -3458,17 +3464,17 @@ video {
 }
 
 @media (max-width: 1023px) {
-  .cafe-a-typography[data-template-key="cafe_van_gogh_a"] .cafe-a-menu-category-block + .cafe-a-menu-category-block {
+  .cafe-a-typography:is([data-template-key="cafe_van_gogh_a"], [data-template-key="restaurant_aonami_a"]) .cafe-a-menu-category-block + .cafe-a-menu-category-block {
     margin-top: calc(var(--cafe-a-local-item-rhythm-gap) * var(--cafe-a-category-separation-ratio));
   }
 }
 
 @media (min-width: 1024px) {
-  .cafe-a-typography[data-template-key="cafe_van_gogh_a"] .cafe-a-desktop-fit-board .cafe-a-menu-category-block[data-cafe-a-visual-next-block-type="category"] {
+  .cafe-a-typography:is([data-template-key="cafe_van_gogh_a"], [data-template-key="restaurant_aonami_a"]) .cafe-a-desktop-fit-board .cafe-a-menu-category-block[data-cafe-a-visual-next-block-type="category"] {
     margin-bottom: var(--cafe-a-category-no-divider-gap);
   }
 
-  .cafe-a-typography[data-template-key="cafe_van_gogh_a"]:is([data-preview-device="pc"], :not([data-preview-device])) {
+  .cafe-a-typography:is([data-template-key="cafe_van_gogh_a"], [data-template-key="restaurant_aonami_a"]):is([data-preview-device="pc"], :not([data-preview-device])) {
     --cafe-a-device-type-scale: 1;
     --cafe-a-shell-category-block-rhythm-scale: 0.92;
     --cafe-a-shell-category-title-boost: 1.24;
@@ -3478,11 +3484,11 @@ video {
     --cafe-a-store-title-device-scale: 1.08;
   }
 
-  .cafe-a-typography[data-template-key="cafe_van_gogh_a"]:is([data-preview-device="pc"], :not([data-preview-device])) .cafe-a-menu-title {
+  .cafe-a-typography:is([data-template-key="cafe_van_gogh_a"], [data-template-key="restaurant_aonami_a"]):is([data-preview-device="pc"], :not([data-preview-device])) .cafe-a-menu-title {
     line-height: 1.28;
   }
 
-  .cafe-a-typography[data-template-key="cafe_van_gogh_a"]:is([data-preview-device="pc"], :not([data-preview-device])) :is(
+  .cafe-a-typography:is([data-template-key="cafe_van_gogh_a"], [data-template-key="restaurant_aonami_a"]):is([data-preview-device="pc"], :not([data-preview-device])) :is(
     .cafe-a-menu-description,
     .cafe-a-description-text
   ) {
