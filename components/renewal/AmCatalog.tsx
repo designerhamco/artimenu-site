@@ -12,18 +12,12 @@ import { ChevronDown } from "@/app/components/ui/site-arrow";
 import { Check, Grid2X2, Grid3X3, Search, SlidersHorizontal, X } from "@/app/components/ui/site-icon";
 
 /*
- * Template catalog controls (2026-12-04, TplPage / TplPageMobile canvas). Reading order: service cards (what it is and
- * what it costs) → template kind (two large segments) with search and view size → filters with the result count →
+ * Template catalog controls (2026-12-04, TplPage / TplPageMobile canvas). Reading order: service cards (what it is,
+ * with a square device picture) → template kind (two large segments) with search and view size → filters with the result count →
  * active conditions. Only the look lives here; the catalog keeps its own state, URL and filtering.
  */
 
-export type AmCatalogServiceOption<T extends string> = { value: T; label: string; description: string; price: string; regularPrice: string; count: number };
-
-/** Whole-percent discount of the early-bird price against the regular price ("4,900원" vs "5,900원" → 17). */
-function discountPercent(price: string, regular: string) {
-  const now = Number(price.replace(/[^0-9]/g, "")), before = Number(regular.replace(/[^0-9]/g, ""));
-  return now > 0 && before > now ? Math.round((1 - now / before) * 100) : 0;
-}
+export type AmCatalogServiceOption<T extends string> = { value: T; label: string; description: string; image: string; count: number };
 
 /** Service cards on PC (joined square cells, sheet ⑪); on phones a three-part segment plus the selected service's card. */
 export function AmCatalogServices<T extends string>({ value, onChange, options }: { value: T; onChange: (value: T) => void; options: readonly AmCatalogServiceOption<T>[] }) {
@@ -36,9 +30,12 @@ export function AmCatalogServices<T extends string>({ value, onChange, options }
         {options.map(option => (
           <button key={option.value} type="button" className="am-sv" aria-pressed={value === option.value} onClick={() => onChange(option.value)}>
             {value === option.value ? <span className="am-sv-mark" aria-hidden="true"><Check /></span> : null}
-            <span className="am-sv-top"><strong>{option.label}</strong><span>{option.count}개</span></span>
-            <span className="am-sv-desc">{option.description}</span>
-            <span className="am-sv-price">얼리버드 <b>월 {option.price}</b><del>{option.regularPrice}</del>{discountPercent(option.price, option.regularPrice) ? <i>{discountPercent(option.price, option.regularPrice)}%</i> : null}</span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- small fixed square, already sized */}
+            <img className="am-sv-image" src={option.image} alt="" width={400} height={400} decoding="async" />
+            <span className="am-sv-copy">
+              <span className="am-sv-top"><strong>{option.label}</strong><span>{option.count}개</span></span>
+              <span className="am-sv-desc">{option.description}</span>
+            </span>
           </button>
         ))}
       </div>

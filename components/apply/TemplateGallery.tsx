@@ -7,16 +7,13 @@ import {
   CATALOG_LAYOUT_FILTERS,
   catalogDesigns,
   filterCatalogDesigns,
-  getCatalogPricing,
   normalizeCatalogFilters,
   type CatalogFilters,
   type CatalogKind,
   type CatalogService,
 } from "@/lib/catalog-designs";
 import { CATALOG_COLORS, CATALOG_MOODS, normalizeCatalogThumbnailSize, type CatalogThumbnailSize } from "@/lib/catalog-facets";
-import { formatProductPrice } from "@/lib/public-product-details";
 import { SERVICE_CATEGORY_LABELS } from "@/lib/service-categories";
-import { templateSubscriptionPricing } from "@/lib/template-subscription-pricing";
 import { useIsMobile } from "@/app/components/ui/use-mobile";
 import { AmButton } from "@/components/renewal";
 import { AmCatalogBlank, AmCatalogFilter, AmCatalogKind, AmCatalogMobileFilters, AmCatalogResult, AmCatalogSearch, AmCatalogServices, AmCatalogView } from "@/components/renewal/AmCatalog";
@@ -38,11 +35,10 @@ const SERVICE_COPY: Record<CatalogService, string> = {
   dining: "커버와 여러 페이지로 넘겨 보는 메뉴판",
   display: "매장 TV · 모니터에 띄우는 메뉴 보드",
 };
-const SERVICE_OPTIONS = (["basic", "dining", "display"] as const).map(value => {
-  const pricing = value === "display" ? templateSubscriptionPricing.display : getCatalogPricing(value, "designer");
-  return { value, label: SERVICE_CATEGORY_LABELS[value], description: SERVICE_COPY[value], price: formatProductPrice(pricing.earlyBirdMonthly),
-    regularPrice: formatProductPrice(pricing.regularMonthly), count: catalogDesigns.filter(design => design.service === value).length };
-});
+const SERVICE_OPTIONS = (["basic", "dining", "display"] as const).map(value => ({
+  value, label: SERVICE_CATEGORY_LABELS[value], description: SERVICE_COPY[value], image: `/assets/catalog-v1/${value}.webp`,
+  count: catalogDesigns.filter(design => design.service === value).length,
+}));
 const DEFAULT_FILTERS: CatalogFilters = { industry: [], mood: [], color: [], layout: [] };
 // Industry choices are plain checkboxes (sheet ⑪), without the industry pictograms.
 const industryOptions = CATALOG_INDUSTRIES.map(item => ({ ...item, label: item.key === "all" ? "전체 업종" : item.label }));
