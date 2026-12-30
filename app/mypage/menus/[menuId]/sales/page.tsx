@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import StoreSalesReport from "@/components/mypage/StoreSalesReport";
-import { SalesPeriodBar } from "@/components/mypage/SalesReportParts";
+import SalesPrintSheet from "@/components/mypage/SalesPrintSheet";
+import { SalesExportTools, SalesPeriodBar } from "@/components/mypage/SalesReportParts";
 import { notFound, redirect } from "next/navigation";
 
 import StoreOperationsShell from "@/components/mypage/StoreOperationsShell";
@@ -70,7 +70,9 @@ export default async function SalesSummaryPage({
   return <StoreOperationsShell sites={operationsContext.sites} selectedSite={selectedSite} activeSection="sales" look="editorial"
     titleMeta={<SalesPeriodBar key={period.query} basePath={basePath} kind={period.kind} label={period.label} sub={period.sub} previousQuery={period.previousQuery} nextQuery={period.nextQuery}
       from={period.from} to={period.to} limits={salesDateLimits(now)} quick={salesQuickRanges(now)} />}
-    titleTools={ordersAvailable ? <Link href={`/mypage/menus/${menuId}/orders`} className="am-sl-orders">주문 내역 보기</Link> : undefined}>
+    titleTools={<SalesExportTools exportHref={`/api/sales/export?site=${encodeURIComponent(menuId)}&${period.query}`} ordersHref={ordersAvailable ? `/mypage/menus/${menuId}/orders` : undefined}>
+      <SalesPrintSheet report={data.report} period={period} name={data.menuSite.name?.trim() || selectedSite.name || "메뉴판"} now={now} hourNow={hourNow} />
+    </SalesExportTools>}>
     <StoreSalesReport report={data.report} period={period} basePath={basePath} menuId={menuId} ordersAvailable={ordersAvailable} hourNow={hourNow} />
   </StoreOperationsShell>;
 }
