@@ -4,21 +4,19 @@
 /* Service cards */
 .am .am-svc-wrap { display: grid; gap: 10px; min-width: 0; }
 .am .am-svc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
-.am .am-sv { position: relative; display: grid; align-content: start; gap: 6px; min-width: 0; padding: 20px 22px; border: 1px solid var(--am-field-line); border-radius: 0; background: #fff; color: var(--am-ink); font: inherit; text-align: left; cursor: pointer; }
+.am .am-sv { position: relative; display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 20px; min-width: 0; padding: 16px; border: 1px solid var(--am-field-line); border-radius: 0; background: #fff; color: var(--am-ink); font: inherit; text-align: left; cursor: pointer; }
 .am .am-sv + .am-sv { margin-left: -1px; }
 .am .am-sv:hover { z-index: 1; border-color: var(--am-subtle); }
 .am .am-sv[aria-pressed="true"] { z-index: 2; border-color: var(--am-ink); box-shadow: inset 0 0 0 1px var(--am-ink); }
 .am .am-sv-mark { position: absolute; top: -1px; right: -1px; display: grid; place-items: center; width: 24px; height: 24px; background: var(--am-ink); color: #fff; }
 .am .am-sv-mark > svg { width: 14px; height: 14px; }
 .am .am-sv:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
-.am .am-sv-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.am .am-sv-image { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--ds-radius); background: #f6f6f6; }
+.am .am-sv-copy { display: grid; gap: 6px; min-width: 0; }
+.am .am-sv-top { display: flex; align-items: baseline; gap: 8px; }
 .am .am-sv-top > strong { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
 .am .am-sv-top > span { flex: none; color: var(--am-muted); font-size: 13px; font-weight: 500; }
 .am .am-sv-desc { color: var(--am-muted); font-size: 14px; line-height: 1.5; }
-.am .am-sv-price { margin-top: 6px; color: var(--am-ink-2); font-size: 14px; }
-.am .am-sv-price > b { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.am .am-sv-price > del { margin-left: 6px; color: var(--am-faint); font-size: 13px; font-variant-numeric: tabular-nums; }
-.am .am-sv-price > i { margin-left: 6px; color: #ff4600; font-size: 13px; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Two classes: must beat `.am .am-kseg { display: inline-flex }` below. */
 .am .am-kseg.am-svc-seg { display: none; }
 

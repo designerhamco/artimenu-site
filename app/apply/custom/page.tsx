@@ -6,6 +6,7 @@ import { createConsultingApplyAction } from "@/app/apply/actions";
 import Footer from "@/app/components/layout/Footer";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
 import { getBusinessTypeOptions } from "@/lib/business-types";
+import CustomWorks from "@/components/renewal/custom/CustomWorks";
 import { createClient } from "@/lib/supabase/server";
 
 type PageProps = {
@@ -115,6 +116,7 @@ export default async function ApplyCustomPage({ searchParams }: PageProps) {
       <main className="site-gutter site-page-spacing-compact bg-white text-zinc-950">
         <div className="mx-auto w-full max-w-[var(--site-content-width)]">
           <SitePageHeader title="아티메뉴 커스텀 견적 문의" descriptionPurpose="content" description="브랜딩과 인터랙션을 담은 프리미엄 웹 메뉴 경험을 주문제작 프로젝트로 상담합니다." />
+          <CustomWorks />
           <div className="site-section p-6"><p className="type-content-title">상담형 · 견적 문의형</p><p className="type-body-sm mt-3 text-zinc-500">결제 없이 프로젝트 범위와 예산을 먼저 확인합니다. 접수 후 담당자가 맞춤 제작 범위와 일정, 견적을 안내합니다.</p></div>
 
           <form action={createConsultingApplyAction} className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">

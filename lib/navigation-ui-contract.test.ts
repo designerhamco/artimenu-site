@@ -63,10 +63,10 @@ test("데스크톱 헤더는 내 메뉴판·매장 운영 버튼 뒤에 구분�
   assert.doesNotMatch(navbarSource, /styles.accountLink/);
 });
 
-test("만들기 칩은 PC와 모바일의 디자인 템플릿 레이블에 함께 붙고 카탈로그로 이동한다", () => {
+test("시작하기 칩은 PC와 모바일의 디자인 템플릿 레이블에 함께 붙고 카탈로그로 이동한다", () => {
   const navbarSource = readSource("app/components/layout/Navbar.tsx");
   const templates = SITE_NAV_ITEMS.find(item => item.path === "/templates");
-  assert.deepEqual(templates?.chip, { label: "만들기", tone: "create" });
+  assert.deepEqual(templates?.chip, { label: "시작하기", tone: "create" });
   assert.equal(SITE_NAV_ITEMS.filter(item => item.chip).length, 1);
   assert.match(navbarSource, /<SiteNavigationLabel item=\{item\}/);
   assert.match(readSource("components/layout/MobileSiteMenu.tsx"), /<SiteNavigationLabel item=\{item\}/);

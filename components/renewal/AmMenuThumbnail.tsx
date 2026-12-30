@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import type { MenuThumbnail } from "@/lib/menu-thumbnail";
 
 import "./menu-thumbnail.css";
@@ -23,15 +25,17 @@ function Tv({ src, left }: { src: string; left: string }) {
   return <div className="am-mt-dev am-mt-tv" style={{ left }}><span className="am-mt-wire" style={{ left: "24%" }} /><span className="am-mt-wire" style={{ right: "24%" }} /><span className="am-mt-wall-shadow" /><span className="am-mt-shell" /><Screen src={src} /></div>;
 }
 
-export default function AmMenuThumbnail({ thumbnail, pictureUrl, label }: {
+export default function AmMenuThumbnail({ thumbnail, pictureUrl, label, tone }: {
   thumbnail: MenuThumbnail;
   /** Turns a saved Storage path into an address the browser can load. */
   pictureUrl: (path: string) => string;
   label: string;
+  /** Backdrop colour from the menu's own colours (`getMenuThumbnailTone`); gray without it. */
+  tone?: string;
 }) {
   const { kind, files } = thumbnail;
   return (
-    <div className="am-mt" data-kind={kind} role="img" aria-label={label}>
+    <div className="am-mt" data-kind={kind} data-tone={tone ? "" : undefined} style={tone ? { "--am-mt-tone": tone } as CSSProperties : undefined} role="img" aria-label={label}>
       <span className="am-mt-studio" />
       {kind === "display" ? <span className="am-mt-ceiling" /> : null}
       {kind === "display" && files.screens

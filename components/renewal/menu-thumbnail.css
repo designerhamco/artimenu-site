@@ -9,6 +9,12 @@
 .am-mt[data-kind="display"] .am-mt-studio { background:
   radial-gradient(60% 70% at 50% 55%, #ededed 0, rgb(237 237 237 / 0) 72%),
   linear-gradient(180deg, #d6d6d6 0, #dedede 18%, #e2e2e2 100%); }
+/* The menu's own colour (2026-12-30): lit from above, a shade deeper toward the floor. */
+.am-mt[data-tone] .am-mt-studio { background:
+  radial-gradient(70% 60% at 50% 38%, rgb(255 255 255 / 34%) 0, rgb(255 255 255 / 0) 70%),
+  linear-gradient(180deg, rgb(0 0 0 / 0) 0 64%, rgb(0 0 0 / 7%) 78%, rgb(0 0 0 / 3%) 100%), var(--am-mt-tone); }
+.am-mt[data-tone][data-kind="display"] .am-mt-studio { background: radial-gradient(60% 70% at 50% 55%, rgb(255 255 255 / 34%) 0, rgb(255 255 255 / 0) 72%), var(--am-mt-tone); }
+.am-mt[data-tone] .am-mt-ceiling { background: linear-gradient(rgb(0 0 0 / 22%), rgb(0 0 0 / 14%)), var(--am-mt-tone); }
 /* Above the TVs so the hanging wires disappear into the ceiling. */
 .am-mt-ceiling { position: absolute; z-index: 1; inset: 0 0 auto; height: 11%; background: linear-gradient(180deg, #b4b4b4, #c4c4c4); box-shadow: 0 1px 0 rgb(0 0 0 / 14%), 0 .6cqw 1.2cqw rgb(0 0 0 / 8%); }
 

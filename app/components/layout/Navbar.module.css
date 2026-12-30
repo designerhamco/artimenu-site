@@ -8,17 +8,23 @@
   --site-header-link-hover: var(--ui-text-muted);
   transition: background-color 240ms ease, color 240ms ease;
 }
-/* Design standard ⑬ (2026-12-05): white header with one 1px line below; the current page is a black 2px underline. */
+/* Design standard ⑬ (2026-12-05): white header; the current page is the one item in full ink. */
 .shell[data-header-surface="default"]:not([data-home-hero="true"]) { background: var(--ui-surface); }
 .shell[data-scrolled="true"] { background: var(--ui-surface); }
 .shell[data-header-surface="dark"][data-scrolled="false"] {
   color: #fff;
+  --site-header-link-rest: rgb(255 255 255 / 62%);
+  --site-nav-chip-fill: #fff;
+  --site-nav-chip-ink: #000;
   --site-header-link-hover: rgb(255 255 255 / 75%);
 }
 .shell[data-header-surface="dark"][data-scrolled="false"] .accountDivider { background: rgb(255 255 255 / 30%); }
 .shell[data-home-hero="true"] {
   background: transparent;
   color: var(--ui-media-ink);
+  --site-header-link-rest: rgb(255 255 255 / 62%);
+  --site-nav-chip-fill: #fff;
+  --site-nav-chip-ink: #000;
   --site-header-link-hover: var(--ui-media-hover-ink);
 }
 .shell[data-home-hero="true"] .accountDivider { background: rgb(255 255 255 / 30%); }
@@ -45,7 +51,9 @@
   border-radius: 0;
 }
 .navLink { align-self: stretch; color: inherit; transition: color 180ms ease; }
-.navLink[aria-current] { box-shadow: inset 0 -2px 0 currentColor; }
+/* The current page keeps full ink while the other items step back (2026-12-30; was an underline at the header's lower edge). */
+.primaryNav:has(:is(.navLink[aria-current], .supportTrigger[data-active])) :is(.navLink:not([aria-current]), .supportTrigger:not([data-active])) { color: var(--site-header-link-rest, #707070); }
+.primaryNav:has(:is(.navLink[aria-current], .supportTrigger[data-active])) :is(.navLink, .supportTrigger):hover { color: inherit; }
 .primaryNav :global(.type-nav) { font-weight: var(--font-weight-semibold); }
 .navLink:hover { color: var(--site-header-link-hover); }
 .drawerOverlay {
