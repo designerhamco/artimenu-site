@@ -34,7 +34,7 @@ type CancelRpcRow = {
 
 export class StaffCallSubmissionError extends Error {
   constructor(
-    message = "직원 호출을 전송하지 못했습니다. 테이블 상태를 확인해 주세요.",
+    message = "직원 호출을 전송하지 못했어요. 테이블 상태를 확인해 주세요.",
     public readonly code: "UNAVAILABLE" | "COOLDOWN" | "RATE_LIMIT" | "NOT_CANCELLABLE" = "UNAVAILABLE",
   ) {
     super(message);
@@ -45,16 +45,16 @@ export class StaffCallSubmissionError extends Error {
 function mapRpcError(error: { message?: string } | null): never {
   const message = error?.message ?? "";
   if (message.includes("CALL_COOLDOWN")) {
-    throw new StaffCallSubmissionError("호출 완료 또는 취소 후 2분 뒤 다시 요청할 수 있습니다.", "COOLDOWN");
+    throw new StaffCallSubmissionError("호출 완료 또는 취소 후 2분 뒤 다시 요청할 수 있어요.", "COOLDOWN");
   }
   if (message.includes("CALL_RATE_LIMIT")) {
-    throw new StaffCallSubmissionError("호출 횟수가 많습니다. 잠시 후 직원에게 직접 말씀해 주세요.", "RATE_LIMIT");
+    throw new StaffCallSubmissionError("호출 횟수가 많아요. 잠시 후 직원에게 직접 말씀해 주세요.", "RATE_LIMIT");
   }
   if (message.includes("CALL_NOT_CANCELLABLE")) {
-    throw new StaffCallSubmissionError("이미 확인된 호출은 손님이 취소할 수 없습니다.", "NOT_CANCELLABLE");
+    throw new StaffCallSubmissionError("이미 확인된 호출은 손님이 취소할 수 없어요.", "NOT_CANCELLABLE");
   }
   if (message.includes("CALL_ITEM_UNAVAILABLE")) {
-    throw new StaffCallSubmissionError("현재 사용할 수 없는 호출 항목입니다. 화면을 새로고침해 주세요.");
+    throw new StaffCallSubmissionError("현재 사용할 수 없는 호출 항목이에요. 화면을 새로고침해 주세요.");
   }
   throw new StaffCallSubmissionError();
 }
@@ -93,7 +93,7 @@ export async function submitStaffCall({
 }): Promise<SubmittedStaffCall> {
   assertRuntimeAndSession(menuSiteId, tableSession);
   await assertPublicBusinessAccess(menuSiteId);
-  if (tableSession.callAllowed === false) throw new StaffCallSubmissionError("이 사용 방식에서는 호출을 이용할 수 없습니다.");
+  if (tableSession.callAllowed === false) throw new StaffCallSubmissionError("이 사용 방식에서는 호출을 이용할 수 없어요.");
   if (typeof callItemKey !== "string" || !/^[a-z0-9_]{1,64}$/.test(callItemKey)) {
     throw new StaffCallSubmissionError("호출 항목을 다시 선택해 주세요.");
   }
@@ -171,6 +171,6 @@ export async function readCustomerStaffCall({
     .eq("menu_table_id", tableSession.menuTableId)
     .eq("table_visit_session_id", tableSession.id)
     .maybeSingle();
-  if (error) throw new StaffCallSubmissionError("호출 상태를 불러오지 못했습니다.");
+  if (error) throw new StaffCallSubmissionError("호출 상태를 불러오지 못했어요.");
   return data ? {callId: data.id, status: data.status} : null;
 }

@@ -106,7 +106,7 @@ export function normalizeBadgeLabelForSave(
     const customLabel = typeof customValue === "string" ? customValue.trim() : "";
     if (!customLabel) return null;
     if (customLabel.length > MENU_BADGE_MAX_LENGTH) {
-      throw new Error(`배지 문구는 최대 ${MENU_BADGE_MAX_LENGTH}자까지 입력할 수 있습니다.`);
+      throw new Error(`배지 문구는 최대 ${MENU_BADGE_MAX_LENGTH}자까지 입력할 수 있어요.`);
     }
     return customLabel;
   }

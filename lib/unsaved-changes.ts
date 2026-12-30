@@ -27,8 +27,8 @@ export function confirmUnsavedChanges(): Promise<boolean> {
   if (confirmation) return confirmation;
   if (!unsavedChanges.hasChanges()) return Promise.resolve(true);
   confirmation = unsavedChanges.confirm(
-    () => prompt ? prompt(false) : window.confirm("저장하지 않은 변경사항이 있습니다. 저장하지 않고 이동할까요?"),
-    async () => { if (prompt) await prompt(true); else window.alert("변경사항을 저장하고 있습니다. 저장이 끝난 뒤 다시 이동해 주세요."); },
+    () => prompt ? prompt(false) : window.confirm("저장하지 않은 변경사항이 있어요. 저장하지 않고 이동할까요?"),
+    async () => { if (prompt) await prompt(true); else window.alert("변경사항을 저장하고 있어요. 저장이 끝난 뒤 다시 이동해 주세요."); },
   ).finally(() => { confirmation = null; });
   return confirmation;
 }

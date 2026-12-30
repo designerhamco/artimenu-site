@@ -89,9 +89,9 @@ export function buildStaffInvitationEmail({
   }).format(expiresAt);
   const siteLines = menuSiteNames.map((name) => `- ${name}`).join("\n");
   const text = [
-    "안녕하세요, 아티메뉴입니다.",
+    "안녕하세요, 아티메뉴예요.",
     "",
-    `${inviterEmail} 님이 메뉴판 운영 직원으로 초대했습니다.`,
+    `${inviterEmail} 님이 메뉴판 운영 직원으로 초대했어요.`,
     `역할: ${roleLabel}`,
     "",
     "초대된 메뉴판",
@@ -102,7 +102,7 @@ export function buildStaffInvitationEmail({
     inviteUrl,
     "",
     "본인이 요청하지 않은 초대라면 이 이메일을 무시해 주세요.",
-    "감사합니다.",
+    "감사해요.",
     "아티메뉴 드림",
   ].join("\n");
   const siteItems = menuSiteNames
@@ -115,8 +115,8 @@ export function buildStaffInvitationEmail({
     html: [
       '<div style="font-family:Arial,\'Apple SD Gothic Neo\',\'Noto Sans KR\',sans-serif;line-height:1.7;color:#18181b;max-width:600px;margin:0 auto;padding:32px;">',
       '<p style="font-size:13px;font-weight:800;letter-spacing:.04em;color:#059669;">ArtiMenu</p>',
-      '<h1 style="font-size:24px;line-height:1.35;margin:12px 0;">메뉴판 운영 직원으로 초대되었습니다</h1>',
-      `<p><strong>${escapeHtml(inviterEmail)}</strong> 님이 <strong>${escapeHtml(roleLabel)}</strong> 역할로 초대했습니다.</p>`,
+      '<h1 style="font-size:24px;line-height:1.35;margin:12px 0;">메뉴판 운영 직원으로 초대됐어요</h1>',
+      `<p><strong>${escapeHtml(inviterEmail)}</strong> 님이 <strong>${escapeHtml(roleLabel)}</strong> 역할로 초대했어요.</p>`,
       `<ul style="padding-left:22px;">${siteItems}</ul>`,
       `<p style="color:#71717a;font-size:14px;">초대 유효기간: ${escapeHtml(expiryLabel)}</p>`,
       `<p style="margin:28px 0;"><a href="${escapeHtml(inviteUrl)}" style="display:inline-block;border-radius:999px;background:#18181b;color:#fff;text-decoration:none;font-weight:800;padding:13px 22px;">초대 확인하기</a></p>`,

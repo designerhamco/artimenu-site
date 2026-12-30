@@ -93,12 +93,12 @@ export default function PreviewColorPicker({ label, accessibleLabel = label, val
             if (event.key === "End") next.s = 1;
             update(next);
           }}><span className={styles.cursor} style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%` }} /></div>
-        <span id={`${id}-hint`} className={styles.hint}>좌우 방향키로 채도, 위아래 방향키로 밝기를 조절합니다.</span>
+        <span id={`${id}-hint`} className={styles.hint}>좌우 방향키로 채도, 위아래 방향키로 밝기를 조절해요.</span>
         <input className={styles.hue} aria-label={`${accessibleLabel} 색조`} type="range" min={0} max={359} value={Math.round(hsv.h)}
           onChange={event => update({ ...colorRef.current, h: Number(event.target.value) })} />
         <label className={styles.hexRow}><span>HEX</span><input className={styles.hex} aria-label={`${accessibleLabel} 색상값`} value={draft} placeholder={draftEmpty ? "색상 없음" : undefined} maxLength={7} autoComplete="off" spellCheck={false} aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined}
           onChange={event => { setDraftEmpty(false); setDraft(event.target.value); setInvalid(false); }} onBlur={validateHex} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); validateHex(); } }} /></label>
-        {invalid ? <p id={`${id}-error`} className={styles.error}>#과 여섯 자리 색상값을 입력해주세요.</p> : null}
+        {invalid ? <p id={`${id}-error`} className={styles.error}>#과 여섯 자리 색상값을 입력해 주세요.</p> : null}
         <div className={styles.actions}>
           <Popover.Close asChild><button type="button" className="site-button site-button-outline">취소</button></Popover.Close>
           <button type="button" className="site-button site-button-primary" onClick={apply} disabled={disabled}>적용</button>
@@ -110,7 +110,7 @@ export default function PreviewColorPicker({ label, accessibleLabel = label, val
       <AlertDialogContent layer="preview" data-preview-color-reset>
         <AlertDialogHeader>
           <AlertDialogTitle>{resetTarget}으로 되돌릴까요?</AlertDialogTitle>
-          <AlertDialogDescription>{accessibleLabel}을 {resetTarget}으로 되돌립니다.</AlertDialogDescription>
+          <AlertDialogDescription>{accessibleLabel}을 {resetTarget}으로 되돌려요.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>취소</AlertDialogCancel>

@@ -41,7 +41,7 @@ export function buildDefaultDesignPreview(source: MenuPageData, design: DefaultD
       badge_styles: Object.fromEntries(BADGE_STYLE_KEYS.map(key => [key, { background_color: ink, text_color: "#ffffff" }])),
       footer_notice_1: "영업시간 10:00–21:00",
       footer_notice_2: "알레르기가 있다면 주문 전 알려주세요.",
-      footer_notice_3: "모든 가격은 부가세 포함입니다.",
+      footer_notice_3: "모든 가격은 부가세 포함이에요.",
     },
   };
   data.pageSettings = {
@@ -78,7 +78,7 @@ export function buildDefaultDesignPreview(source: MenuPageData, design: DefaultD
       data.categories = data.categories.map(category => ({ ...category, priceColumns: [] }));
       data.items = data.items.map(item => ({ ...item, priceColumnValues: [] }));
     }
-    data.widgets = [{ id: "default-full-widget", menuSiteId: data.menuSite.id, menuPageId: data.pages[0].id, type: "image_text", title: "매장 이용 안내", description: "모든 음료는 포장할 수 있습니다.", imageUrl: image, imagePath: null, sortOrder: 100, visible: true, settings: { schemaVersion: 1, placement: "flow", textAlign: "left", aspectRatio: "3:1", objectFit: "cover", objectPosition: "center", altText: "매장 이용 안내" } }];
+    data.widgets = [{ id: "default-full-widget", menuSiteId: data.menuSite.id, menuPageId: data.pages[0].id, type: "image_text", title: "매장 이용 안내", description: "모든 음료는 포장할 수 있어요.", imageUrl: image, imagePath: null, sortOrder: 100, visible: true, settings: { schemaVersion: 1, placement: "flow", textAlign: "left", aspectRatio: "3:1", objectFit: "cover", objectPosition: "center", altText: "매장 이용 안내" } }];
   }
   if (!basic && !options.priceOptionsPreview) data.priceOptions = [];
   // One clear sold-out example, away from the first orderable product/course.

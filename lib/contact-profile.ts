@@ -23,18 +23,18 @@ export type ContactProfileStorageErrorResult = {
 };
 
 export const CONTACT_PROFILE_MESSAGES = {
-  invalidRequest: "담당자 정보 요청 형식을 확인해주세요.",
-  unauthenticated: "로그인이 필요합니다.",
-  invalidName: "담당자명은 2~20자로 입력해주세요.",
-  invalidPhone: "연락처 형식을 확인해주세요. 예: 010-1234-5678",
-  missingEmail: "문의/알림 수신 이메일을 입력해주세요.",
-  invalidEmail: "올바른 이메일 주소를 입력해주세요.",
-  saveFailed: "담당자 정보 저장에 실패했습니다. 잠시 후 다시 시도해주세요.",
-  missingTable: "담당자 정보 저장 테이블이 아직 적용되지 않았습니다. 관리자에게 문의해주세요.",
-  missingColumn: "담당자 정보 저장 컬럼이 최신 상태가 아닙니다. 관리자에게 문의해주세요.",
-  permissionDenied: "담당자 정보 저장 권한이 설정되지 않았습니다. 관리자에게 문의해주세요.",
-  invalidStorageValue: "담당자 정보 값이 저장 정책과 맞지 않습니다. 입력값을 확인해주세요.",
-  saved: "담당자 정보가 저장되었습니다.",
+  invalidRequest: "담당자 정보 요청 형식을 확인해 주세요.",
+  unauthenticated: "로그인이 필요해요.",
+  invalidName: "담당자명은 2~20자로 입력해 주세요.",
+  invalidPhone: "연락처 형식을 확인해 주세요. 예: 010-1234-5678",
+  missingEmail: "문의/알림 수신 이메일을 입력해 주세요.",
+  invalidEmail: "올바른 이메일 주소를 입력해 주세요.",
+  saveFailed: "담당자 정보 저장에 실패했어요. 잠시 후 다시 시도해 주세요.",
+  missingTable: "담당자 정보 저장 테이블이 아직 적용되지 않았어요. 관리자에게 문의해 주세요.",
+  missingColumn: "담당자 정보 저장 컬럼이 최신 상태가 아니에요. 관리자에게 문의해 주세요.",
+  permissionDenied: "담당자 정보 저장 권한이 설정되지 않았어요. 관리자에게 문의해 주세요.",
+  invalidStorageValue: "담당자 정보 값이 저장 정책과 맞지 않아요. 입력값을 확인해 주세요.",
+  saved: "담당자 정보가 저장됐어요.",
 } as const;
 
 const EMAIL_PATTERN = /^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$/i;

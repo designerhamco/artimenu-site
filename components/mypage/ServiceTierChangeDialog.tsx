@@ -122,7 +122,7 @@ export default function ServiceTierChangeDialog({ menuSiteId, open, onOpenChange
       busy={busy}
       footer={(
         <>
-          <button type="button" className={amButtonClass()} disabled={busy} onClick={() => onOpenChange(false)}>닫기</button>
+          <button type="button" className={amButtonClass()} disabled={busy} onClick={() => onOpenChange(false)}>취소</button>
           <button
             type="button"
             className={amButtonClass({ variant: "primary" })}

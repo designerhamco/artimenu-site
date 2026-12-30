@@ -79,14 +79,14 @@ function StaffPreviewReadOnlyBanner({ role }: { role: MenuSiteMemberRole }) {
   return (
     <div className="fixed left-0 right-0 top-0 z-[1000] px-3 py-3">
       <div className="site-notice site-notice-info mx-auto max-w-3xl px-4 py-3 text-center backdrop-blur">
-        {STAFF_ROLE_LABELS[role]} 권한으로 보는 읽기 전용 미리보기입니다. 배정된 메뉴판의 공개 화면만 확인할 수 있습니다.
+        {STAFF_ROLE_LABELS[role]} 권한으로 보는 읽기 전용 미리보기예요. 배정된 메뉴판의 공개 화면만 확인할 수 있어요.
       </div>
     </div>
   );
 }
 
 function LockedMenuPreview({ menuId, accessState }: { menuId: string; accessState: MenuSiteAccessState | null }) {
-  const message = accessState?.message ?? "보관 기간이 종료되어 미리보기를 사용할 수 없습니다. 복구 가능 기간이 종료되었습니다.";
+  const message = accessState?.message ?? "보관 기간이 종료되어 미리보기를 사용할 수 없어요. 복구 가능 기간이 종료됐어요.";
 
   return (
     <main className="site-management-scope site-gutter site-page-spacing-compact min-h-screen bg-white text-zinc-950">
@@ -96,7 +96,7 @@ function LockedMenuPreview({ menuId, accessState }: { menuId: string; accessStat
         </Link>
         <div className="site-card p-6 sm:p-8">
           <Badge>미리보기 제한</Badge>
-          <h1 className="type-subsection-title mt-6 text-zinc-950">이 메뉴판은 현재 미리보기할 수 없습니다.</h1>
+          <h1 className="type-subsection-title mt-6 text-zinc-950">이 메뉴판은 현재 미리보기할 수 없어요.</h1>
           <p className="mt-4 break-keep text-copy font-medium leading-relaxed text-zinc-600">{message}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             {accessState?.canConvertToBusiness ? (
@@ -125,7 +125,7 @@ function OwnerPreviewReadOnlyBanner({ accessState }: { accessState: MenuSiteAcce
   return (
     <div className="fixed left-0 right-0 top-0 z-[1000] px-3 py-3">
       <div className="site-notice site-notice-warning mx-auto max-w-3xl px-4 py-3 text-center backdrop-blur">
-        보관 중 미리보기입니다. 현재 메뉴판은 손님에게 공개되지 않으며, 편집과 QR 다운로드가 제한됩니다. 보관 기간 안에 재구독하면 기존 공개 링크와 QR을 다시 사용할 수 있습니다.
+        보관 중 미리보기예요. 현재 메뉴판은 손님에게 공개되지 않으며, 편집과 QR 다운로드가 제한돼요. 보관 기간 안에 재구독하면 기존 공개 링크와 QR을 다시 사용할 수 있어요.
       </div>
     </div>
   );

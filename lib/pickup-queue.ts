@@ -22,7 +22,7 @@ export class PickupQueueInputError extends Error {
 export function normalizePickupQueueId(value: unknown) {
   const normalized = typeof value === "string" ? value.trim().toLowerCase() : "";
   if (!UUID_PATTERN.test(normalized)) {
-    throw new PickupQueueInputError("올바른 대기번호 정보가 필요합니다.");
+    throw new PickupQueueInputError("올바른 대기번호 정보가 필요해요.");
   }
   return normalized;
 }
@@ -50,7 +50,7 @@ export function assertPickupQueueTransition(current: unknown, next: unknown): Pi
     || next === "waiting"
     || !PICKUP_QUEUE_TRANSITIONS[current].includes(next)
   ) {
-    throw new PickupQueueInputError("현재 단계에서는 요청한 대기번호 상태로 변경할 수 없습니다.");
+    throw new PickupQueueInputError("현재 단계에서는 요청한 대기번호 상태로 변경할 수 없어요.");
   }
   return next;
 }

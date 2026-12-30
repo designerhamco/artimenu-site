@@ -151,7 +151,7 @@ export async function createStaffInvitation(
   if (!isStaffInvitationCreationEnabled()) {
     throw new StaffInvitationError(
       "INVITATIONS_DISABLED",
-      "직원 초대 발송은 수락 화면과 이메일 환경 검증이 끝난 뒤 활성화됩니다.",
+      "직원 초대 발송은 수락 화면과 이메일 환경 검증이 끝난 뒤 활성화돼요.",
       503,
     );
   }
@@ -177,7 +177,7 @@ export async function createStaffInvitation(
     );
   }
   if (actorEmail === email) {
-    throw new StaffInvitationError("SELF_INVITATION", "본인 계정은 직원으로 초대할 수 없습니다.", 400);
+    throw new StaffInvitationError("SELF_INVITATION", "본인 계정은 직원으로 초대할 수 없어요.", 400);
   }
 
   const { data: menuSitesData, error: menuSitesError } = await adminClient
@@ -188,10 +188,10 @@ export async function createStaffInvitation(
   const menuSites = menuSitesData ?? [];
 
   if (menuSitesError || menuSites.length !== menuSiteIds.length) {
-    throw new StaffInvitationError("OWNER_ACCESS_REQUIRED", "선택한 모든 메뉴판의 사장 권한이 필요합니다.", 403);
+    throw new StaffInvitationError("OWNER_ACCESS_REQUIRED", "선택한 모든 메뉴판의 사장 권한이 필요해요.", 403);
   }
   if (menuSites.some((menuSite) => menuSite.status === "archived")) {
-    throw new StaffInvitationError("MENU_SITE_UNAVAILABLE", "보관된 메뉴판에는 직원을 초대할 수 없습니다.", 409);
+    throw new StaffInvitationError("MENU_SITE_UNAVAILABLE", "보관된 메뉴판에는 직원을 초대할 수 없어요.", 409);
   }
 
   const oneHourAgoIso = new Date(now.getTime() - 60 * 60 * 1000).toISOString();
@@ -202,10 +202,10 @@ export async function createStaffInvitation(
     .gte("created_at", oneHourAgoIso);
 
   if (rateLimitError) {
-    throw new StaffInvitationError("INVITATION_CREATE_FAILED", "초대 요청 한도를 확인하지 못했습니다.", 500);
+    throw new StaffInvitationError("INVITATION_CREATE_FAILED", "초대 요청 한도를 확인하지 못했어요.", 500);
   }
   if ((recentInvitationCount ?? 0) + menuSiteIds.length > STAFF_INVITATION_MAX_ROWS_PER_HOUR) {
-    throw new StaffInvitationError("RATE_LIMITED", "초대 요청이 너무 많습니다. 1시간 뒤 다시 시도해 주세요.", 429);
+    throw new StaffInvitationError("RATE_LIMITED", "초대 요청이 너무 많아요. 1시간 뒤 다시 시도해 주세요.", 429);
   }
 
   const { data: pendingData, error: pendingError } = await adminClient
@@ -216,7 +216,7 @@ export async function createStaffInvitation(
     .eq("status", "pending");
 
   if (pendingError) {
-    throw new StaffInvitationError("INVITATION_CREATE_FAILED", "기존 초대 상태를 확인하지 못했습니다.", 500);
+    throw new StaffInvitationError("INVITATION_CREATE_FAILED", "기존 초대 상태를 확인하지 못했어요.", 500);
   }
 
   const nowIso = now.toISOString();
@@ -235,11 +235,11 @@ export async function createStaffInvitation(
       .eq("status", "pending");
 
     if (expireError) {
-      throw new StaffInvitationError("INVITATION_CREATE_FAILED", "만료된 초대 상태를 정리하지 못했습니다.", 500);
+      throw new StaffInvitationError("INVITATION_CREATE_FAILED", "만료된 초대 상태를 정리하지 못했어요.", 500);
     }
   }
   if (activePending.length > 0) {
-    throw new StaffInvitationError("PENDING_INVITATION_EXISTS", "선택한 메뉴판에 아직 유효한 동일 이메일 초대가 있습니다.", 409);
+    throw new StaffInvitationError("PENDING_INVITATION_EXISTS", "선택한 메뉴판에 아직 유효한 동일 이메일 초대가 있어요.", 409);
   }
 
   const { data: acceptedInvitations, error: acceptedError } = await adminClient
@@ -251,7 +251,7 @@ export async function createStaffInvitation(
     .not("accepted_by", "is", null);
 
   if (acceptedError) {
-    throw new StaffInvitationError("INVITATION_CREATE_FAILED", "기존 직원 상태를 확인하지 못했습니다.", 500);
+    throw new StaffInvitationError("INVITATION_CREATE_FAILED", "기존 직원 상태를 확인하지 못했어요.", 500);
   }
 
   const acceptedUserIds = [...new Set(
@@ -266,7 +266,7 @@ export async function createStaffInvitation(
       .eq("status", "active");
 
     if (activeMembersError) {
-      throw new StaffInvitationError("INVITATION_CREATE_FAILED", "기존 직원 상태를 확인하지 못했습니다.", 500);
+      throw new StaffInvitationError("INVITATION_CREATE_FAILED", "기존 직원 상태를 확인하지 못했어요.", 500);
     }
 
     const activeMembershipKeys = new Set(
@@ -278,7 +278,7 @@ export async function createStaffInvitation(
     );
 
     if (hasActiveMember) {
-      throw new StaffInvitationError("ACTIVE_MEMBER_EXISTS", "선택한 메뉴판에 이미 활동 중인 직원입니다.", 409);
+      throw new StaffInvitationError("ACTIVE_MEMBER_EXISTS", "선택한 메뉴판에 이미 활동 중인 직원이에요.", 409);
     }
   }
 
@@ -307,8 +307,8 @@ export async function createStaffInvitation(
     throw new StaffInvitationError(
       createError?.code === "23505" ? "PENDING_INVITATION_EXISTS" : "INVITATION_CREATE_FAILED",
       createError?.code === "23505"
-        ? "선택한 메뉴판에 아직 유효한 동일 이메일 초대가 있습니다."
-        : "직원 초대를 만들지 못했습니다.",
+        ? "선택한 메뉴판에 아직 유효한 동일 이메일 초대가 있어요."
+        : "직원 초대를 만들지 못했어요.",
       createError?.code === "23505" ? 409 : 500,
     );
   }
@@ -325,13 +325,13 @@ export async function createStaffInvitation(
 
   if (auditCreateError) {
     await revokeInvitationBatch(adminClient, inviteBatchId, nowIso);
-    throw new StaffInvitationError("INVITATION_CREATE_FAILED", "초대 감사 기록을 만들지 못했습니다.", 500);
+    throw new StaffInvitationError("INVITATION_CREATE_FAILED", "초대 감사 기록을 만들지 못했어요.", 500);
   }
 
   const siteOrigin = getStaffInvitationSiteOrigin();
   if (!siteOrigin) {
     await revokeInvitationBatch(adminClient, inviteBatchId, nowIso);
-    throw new StaffInvitationError("INVITATIONS_DISABLED", "직원 초대 링크 환경이 설정되지 않았습니다.", 503);
+    throw new StaffInvitationError("INVITATIONS_DISABLED", "직원 초대 링크 환경이 설정되지 않았어요.", 503);
   }
 
   const inviteUrl = new URL("/staff/invitations/accept", siteOrigin);
@@ -366,7 +366,7 @@ export async function createStaffInvitation(
       role: input.role,
       extraMetadata: { provider: emailResult.provider },
     }));
-    throw new StaffInvitationError("EMAIL_DELIVERY_FAILED", "초대 이메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.", 502);
+    throw new StaffInvitationError("EMAIL_DELIVERY_FAILED", "초대 이메일을 보내지 못했어요. 잠시 후 다시 시도해 주세요.", 502);
   }
 
   const { error: auditSentError } = await adminClient
@@ -382,7 +382,7 @@ export async function createStaffInvitation(
 
   if (auditSentError) {
     await revokeInvitationBatch(adminClient, inviteBatchId, nowIso);
-    throw new StaffInvitationError("INVITATION_CREATE_FAILED", "초대 발송 감사 기록을 만들지 못했습니다.", 500);
+    throw new StaffInvitationError("INVITATION_CREATE_FAILED", "초대 발송 감사 기록을 만들지 못했어요.", 500);
   }
 
   return {
@@ -411,7 +411,7 @@ async function getOwnedPendingInvitationBatch({
   inviteBatchId: string;
 }) {
   if (!actorUserId || !isUuid(inviteBatchId)) {
-    throw new StaffInvitationError("INVITATION_NOT_FOUND", "대기 중인 초대를 찾을 수 없습니다.", 404);
+    throw new StaffInvitationError("INVITATION_NOT_FOUND", "대기 중인 초대를 찾을 수 없어요.", 404);
   }
 
   const { data, error } = await adminClient
@@ -423,10 +423,10 @@ async function getOwnedPendingInvitationBatch({
   const invitations = (data ?? []) as PendingInvitationBatchRow[];
 
   if (error || invitations.length === 0) {
-    throw new StaffInvitationError("INVITATION_NOT_FOUND", "대기 중인 초대를 찾을 수 없습니다.", 404);
+    throw new StaffInvitationError("INVITATION_NOT_FOUND", "대기 중인 초대를 찾을 수 없어요.", 404);
   }
   if (invitations.some((invitation) => invitation.invited_by !== actorUserId)) {
-    throw new StaffInvitationError("OWNER_ACCESS_REQUIRED", "이 초대를 관리할 사장 권한이 없습니다.", 403);
+    throw new StaffInvitationError("OWNER_ACCESS_REQUIRED", "이 초대를 관리할 사장 권한이 없어요.", 403);
   }
 
   const menuSiteIds = [...new Set(invitations.map((invitation) => invitation.menu_site_id))];
@@ -438,7 +438,7 @@ async function getOwnedPendingInvitationBatch({
   const menuSites = menuSitesData ?? [];
 
   if (menuSitesError || menuSites.length !== menuSiteIds.length) {
-    throw new StaffInvitationError("OWNER_ACCESS_REQUIRED", "이 초대를 관리할 사장 권한이 없습니다.", 403);
+    throw new StaffInvitationError("OWNER_ACCESS_REQUIRED", "이 초대를 관리할 사장 권한이 없어요.", 403);
   }
 
   return { invitations, menuSites };
@@ -467,7 +467,7 @@ export async function resendStaffInvitationBatch(
   if (!isStaffInvitationCreationEnabled()) {
     throw new StaffInvitationError(
       "INVITATIONS_DISABLED",
-      "직원 초대 재전송은 실제 이메일 환경 검증이 끝난 뒤 활성화됩니다.",
+      "직원 초대 재전송은 실제 이메일 환경 검증이 끝난 뒤 활성화돼요.",
       503,
     );
   }
@@ -493,10 +493,10 @@ export async function resendStaffInvitationBatch(
     || oldExpiryValues.size !== 1
     || !isStaffInvitationRole(role)
   ) {
-    throw new StaffInvitationError("INVITATION_BATCH_CHANGED", "초대 묶음 상태가 변경되었습니다.", 409);
+    throw new StaffInvitationError("INVITATION_BATCH_CHANGED", "초대 묶음 상태가 변경됐어요.", 409);
   }
   if (menuSites.some((menuSite) => menuSite.status === "archived")) {
-    throw new StaffInvitationError("MENU_SITE_UNAVAILABLE", "보관된 메뉴판의 초대는 다시 보낼 수 없습니다.", 409);
+    throw new StaffInvitationError("MENU_SITE_UNAVAILABLE", "보관된 메뉴판의 초대는 다시 보낼 수 없어요.", 409);
   }
 
   const oneHourAgoIso = new Date(now.getTime() - 60 * 60 * 1000).toISOString();
@@ -507,15 +507,15 @@ export async function resendStaffInvitationBatch(
     .gte("updated_at", oneHourAgoIso);
 
   if (rateLimitError) {
-    throw new StaffInvitationError("INVITATION_CREATE_FAILED", "재전송 요청 한도를 확인하지 못했습니다.", 500);
+    throw new StaffInvitationError("INVITATION_CREATE_FAILED", "재전송 요청 한도를 확인하지 못했어요.", 500);
   }
   if ((recentlyUpdatedCount ?? 0) + invitations.length > STAFF_INVITATION_MAX_ROWS_PER_HOUR) {
-    throw new StaffInvitationError("RATE_LIMITED", "초대 요청이 너무 많습니다. 1시간 뒤 다시 시도해 주세요.", 429);
+    throw new StaffInvitationError("RATE_LIMITED", "초대 요청이 너무 많아요. 1시간 뒤 다시 시도해 주세요.", 429);
   }
 
   const siteOrigin = getStaffInvitationSiteOrigin();
   if (!siteOrigin) {
-    throw new StaffInvitationError("INVITATIONS_DISABLED", "직원 초대 링크 환경이 설정되지 않았습니다.", 503);
+    throw new StaffInvitationError("INVITATIONS_DISABLED", "직원 초대 링크 환경이 설정되지 않았어요.", 503);
   }
 
   const nowIso = now.toISOString();
@@ -538,7 +538,7 @@ export async function resendStaffInvitationBatch(
   const rotatedInvitations = rotatedData ?? [];
 
   if (rotateError || rotatedInvitations.length !== invitations.length) {
-    throw new StaffInvitationError("INVITATION_BATCH_CHANGED", "초대 묶음 상태가 변경되었습니다.", 409);
+    throw new StaffInvitationError("INVITATION_BATCH_CHANGED", "초대 묶음 상태가 변경됐어요.", 409);
   }
 
   const rollbackRotation = async () => {
@@ -581,7 +581,7 @@ export async function resendStaffInvitationBatch(
       role,
       extraMetadata: { provider: emailResult.provider, operation: "resend" },
     }));
-    throw new StaffInvitationError("EMAIL_DELIVERY_FAILED", "초대 이메일을 다시 보내지 못했습니다.", 502);
+    throw new StaffInvitationError("EMAIL_DELIVERY_FAILED", "초대 이메일을 다시 보내지 못했어요.", 502);
   }
 
   const { error: auditError } = await adminClient.from("menu_site_audit_logs").insert(buildAuditRows({
@@ -595,7 +595,7 @@ export async function resendStaffInvitationBatch(
 
   if (auditError) {
     await rollbackRotation();
-    throw new StaffInvitationError("INVITATION_CREATE_FAILED", "재전송 감사 기록을 만들지 못했습니다.", 500);
+    throw new StaffInvitationError("INVITATION_CREATE_FAILED", "재전송 감사 기록을 만들지 못했어요.", 500);
   }
 
   return { invitationCount: rotatedInvitations.length, expiresAt: expiresAt.toISOString() };
@@ -634,7 +634,7 @@ export async function cancelStaffInvitationBatch(
   const revokedInvitations = revokedData ?? [];
 
   if (revokeError || revokedInvitations.length === 0) {
-    throw new StaffInvitationError("INVITATION_BATCH_CHANGED", "초대 묶음 상태가 변경되었습니다.", 409);
+    throw new StaffInvitationError("INVITATION_BATCH_CHANGED", "초대 묶음 상태가 변경됐어요.", 409);
   }
 
   const auditRows: AuditInsert[] = revokedInvitations.map((invitation) => ({
@@ -649,7 +649,7 @@ export async function cancelStaffInvitationBatch(
   const { error: auditError } = await adminClient.from("menu_site_audit_logs").insert(auditRows);
 
   if (auditError) {
-    throw new StaffInvitationError("INVITATION_CREATE_FAILED", "초대는 취소했지만 감사 기록을 만들지 못했습니다.", 500);
+    throw new StaffInvitationError("INVITATION_CREATE_FAILED", "초대는 취소했지만 감사 기록을 만들지 못했어요.", 500);
   }
 
   return { invitationCount: Math.min(revokedInvitations.length, invitations.length) };

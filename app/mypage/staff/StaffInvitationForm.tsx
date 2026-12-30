@@ -85,7 +85,7 @@ export default function StaffInvitationForm({
       >
         <form id={formId} action={formAction} aria-busy={pending} style={{ display: "contents" }}>
           {!enabled ? (
-            <AmNotice tone="info">초대 수락 화면과 이메일 운영 환경을 검증한 뒤 발송 기능이 활성화됩니다. 지금은 실제 이메일을 보내지 않습니다.</AmNotice>
+            <AmNotice tone="info">초대 수락 화면과 이메일 운영 환경을 검증한 뒤 발송 기능이 활성화돼요. 지금은 실제 이메일을 보내지 않아요.</AmNotice>
           ) : null}
           <div className="am-field">
             <span className="am-label"><label htmlFor={`${formId}-email`}>직원 이메일</label></span>
@@ -124,13 +124,13 @@ export default function StaffInvitationForm({
                 ))}
               </fieldset>
             ) : (
-              <p className="am-fine">직원을 초대할 활성 메뉴판이 없습니다.</p>
+              <p className="am-fine">직원을 초대할 활성 메뉴판이 없어요.</p>
             )}
           </div>
           {state.status === "error" && state.message ? (
             <AmNotice tone="error" role="alert">{state.message}</AmNotice>
           ) : null}
-          <p className="am-fine">역할은 선택한 메뉴판에 똑같이 적용돼요. 세부 권한은 수락한 뒤 직원별로 바꿀 수 있어요. 초대는 7일 동안 유효합니다.</p>
+          <p className="am-fine">역할은 선택한 메뉴판에 똑같이 적용돼요. 세부 권한은 수락한 뒤 직원별로 바꿀 수 있어요. 초대는 7일 동안 유효해요.</p>
         </form>
       </AmDialog>
       {addPerson ? (

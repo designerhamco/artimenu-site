@@ -63,7 +63,7 @@ export default function BasicDesignWorkspace({ menuId, disabled, canPreview, pen
     <section className="site-stack-block">
       <ContentPanel surface="muted" data-basic-design-launch>
         <div className="site-stack-copy" data-basic-design-launch-actions>
-          {pendingReset || pendingDesign ? <p className="type-body-sm" role="status">{pendingReset ? "템플릿 샘플 디자인을 임시 반영했어요." : "디자인 변경사항을 임시 반영했어요."} 최종 저장을 누르면 적용됩니다.</p> : null}
+          {pendingReset || pendingDesign ? <p className="type-body-sm" role="status">{pendingReset ? "템플릿 샘플 디자인을 임시 반영했어요." : "디자인 변경사항을 임시 반영했어요."} 최종 저장을 누르면 적용돼요.</p> : null}
           {!disabled && canPreview ? (
             <Link href={editorHref} className="site-button site-button-outline">
               디자인 설정 <ArrowUpRight aria-hidden />

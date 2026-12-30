@@ -36,7 +36,7 @@ export async function hasUsedPersonalTrial(userId: string) {
     .or(`plan_type.eq.personal_trial,product_key.eq.${personalTrialBasicProduct.product_key}`);
 
   if (entitlementsError && !isMissingPersonalTrialSource(entitlementsError, "service_entitlements")) {
-    throw Object.assign(new Error(entitlementsError.message || "개인 체험 이용 이력 확인에 실패했습니다."), {
+    throw Object.assign(new Error(entitlementsError.message || "개인 체험 이용 이력 확인에 실패했어요."), {
       code: entitlementsError.code,
       details: entitlementsError.details,
       hint: entitlementsError.hint,
@@ -66,7 +66,7 @@ export async function hasUsedPersonalTrial(userId: string) {
       return { used: false };
     }
 
-    throw Object.assign(new Error(menuSitesError.message || "개인 체험 메뉴판 확인에 실패했습니다."), {
+    throw Object.assign(new Error(menuSitesError.message || "개인 체험 메뉴판 확인에 실패했어요."), {
       code: menuSitesError.code,
       details: menuSitesError.details,
       hint: menuSitesError.hint,

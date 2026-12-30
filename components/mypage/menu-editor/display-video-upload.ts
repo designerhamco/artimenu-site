@@ -8,9 +8,9 @@ import { createClient } from "@/lib/supabase/client";
 export function getDisplayVideoValidationMessage(file: File) {
   const acceptedMimeTypes = DISPLAY_VIDEO_UPLOAD_ACCEPTED_MIME_TYPES as readonly string[];
   const isMp4 = acceptedMimeTypes.includes(file.type) && file.name.trim().toLowerCase().endsWith(".mp4");
-  if (!isMp4) return "MP4 파일만 업로드할 수 있습니다.";
+  if (!isMp4) return "MP4 파일만 업로드할 수 있어요.";
   if (file.size > DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB * 1024 * 1024) {
-    return `동영상 파일은 최대 ${DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB}MB까지 업로드할 수 있습니다.`;
+    return `동영상 파일은 최대 ${DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB}MB까지 업로드할 수 있어요.`;
   }
   return "";
 }
@@ -38,13 +38,13 @@ export async function uploadDisplayVideo({ file, menuId, pageId }: { file: File;
   const serverErrorMessage = result?.message ?? result?.error;
 
   if (!response.ok || !result?.ok) {
-    if (response.status === 401 || response.status === 403) throw new Error("동영상 파일 직접 업로드 권한이 없습니다.");
-    if (response.status === 413) throw new Error(`동영상 파일은 최대 ${DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB}MB까지 업로드할 수 있습니다.`);
+    if (response.status === 401 || response.status === 403) throw new Error("동영상 파일 직접 업로드 권한이 없어요.");
+    if (response.status === 413) throw new Error(`동영상 파일은 최대 ${DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB}MB까지 업로드할 수 있어요.`);
     if (serverErrorMessage) throw new Error(serverErrorMessage);
-    throw new Error("동영상 업로드 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
+    throw new Error("동영상 업로드 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.");
   }
   if (!result.bucket || !result.path || !result.token || !result.publicUrl) {
-    throw new Error("동영상 업로드 응답이 올바르지 않습니다.");
+    throw new Error("동영상 업로드 응답이 올바르지 않아요.");
   }
 
   const { error } = await createClient()
@@ -57,9 +57,9 @@ export async function uploadDisplayVideo({ file, menuId, pageId }: { file: File;
   if (error) {
     const message = error.message.toLowerCase();
     if (message.includes("size") || message.includes("too large") || message.includes("exceeded")) {
-      throw new Error(`동영상 파일은 최대 ${DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB}MB까지 업로드할 수 있습니다.`);
+      throw new Error(`동영상 파일은 최대 ${DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB}MB까지 업로드할 수 있어요.`);
     }
-    throw new Error("동영상 업로드 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
+    throw new Error("동영상 업로드 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.");
   }
 
   return { path: result.path, publicUrl: result.publicUrl };

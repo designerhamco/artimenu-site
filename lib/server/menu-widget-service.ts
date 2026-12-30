@@ -113,7 +113,7 @@ export async function getMenuWidgetsForPage(args: {
 
   if (error) {
     logDbError("getMenuWidgetsForPage", { menuSiteId: args.menuSiteId, menuPageId: args.menuPageId }, error);
-    return databaseError("위젯 목록을 불러오지 못했습니다.");
+    return databaseError("위젯 목록을 불러오지 못했어요.");
   }
 
   const parsed = parseMenuWidgetRows((data ?? []) as MenuWidgetRow[]);
@@ -141,7 +141,7 @@ export async function getMenuWidgetsForMenuSite(args: {
 
   if (error) {
     logDbError("getMenuWidgetsForMenuSite", { menuSiteId: args.menuSiteId }, error);
-    return databaseError("위젯 목록을 불러오지 못했습니다.");
+    return databaseError("위젯 목록을 불러오지 못했어요.");
   }
 
   const parsed = parseMenuWidgetRows((data ?? []) as MenuWidgetRow[]);
@@ -172,7 +172,7 @@ export async function createMenuWidgetForOwner(args: {
   if (countResult.count >= MAX_MENU_WIDGETS_PER_PAGE) {
     return serviceError(
       "MAX_WIDGETS_PER_PAGE",
-      `한 페이지에는 위젯을 최대 ${MAX_MENU_WIDGETS_PER_PAGE}개까지 등록할 수 있습니다.`,
+      `한 페이지에는 위젯을 최대 ${MAX_MENU_WIDGETS_PER_PAGE}개까지 등록할 수 있어요.`,
       "widgets",
     );
   }
@@ -191,7 +191,7 @@ export async function createMenuWidgetForOwner(args: {
 
   if (error) {
     logDbError("createMenuWidgetForOwner", { menuSiteId: args.menuSiteId, menuPageId: args.draft.menuPageId }, error);
-    return mapDbMutationError(error, "위젯을 저장하지 못했습니다.");
+    return mapDbMutationError(error, "위젯을 저장하지 못했어요.");
   }
 
   const parsed = parseMenuWidgetRow(data as MenuWidgetRow);
@@ -202,7 +202,7 @@ export async function createMenuWidgetForOwner(args: {
       widgetId: data.id,
       issues: parsed.issues.map((issue) => ({ code: issue.code, field: issue.field })),
     });
-    return serviceError("VALIDATION_FAILED", "저장된 위젯 정보를 확인하지 못했습니다.", "widget");
+    return serviceError("VALIDATION_FAILED", "저장된 위젯 정보를 확인하지 못했어요.", "widget");
   }
 
   return {
@@ -225,7 +225,7 @@ export async function updateMenuWidgetForOwner(args: {
 
   const existingParse = parseMenuWidgetRow(existingResult.row);
   if (!existingParse.ok) {
-    return mapParseIssuesToServiceError(existingParse.issues, "기존 위젯 정보를 수정할 수 없습니다.");
+    return mapParseIssuesToServiceError(existingParse.issues, "기존 위젯 정보를 수정할 수 없어요.");
   }
 
   const shouldMovePage = Boolean(args.includePageId && args.draft.menuPageId !== existingParse.widget.menuPageId);
@@ -239,7 +239,7 @@ export async function updateMenuWidgetForOwner(args: {
     if (countResult.count >= MAX_MENU_WIDGETS_PER_PAGE) {
       return serviceError(
         "MAX_WIDGETS_PER_PAGE",
-        `이동할 페이지에는 위젯을 최대 ${MAX_MENU_WIDGETS_PER_PAGE}개까지 등록할 수 있습니다.`,
+        `이동할 페이지에는 위젯을 최대 ${MAX_MENU_WIDGETS_PER_PAGE}개까지 등록할 수 있어요.`,
         "menuPageId",
       );
     }
@@ -263,11 +263,11 @@ export async function updateMenuWidgetForOwner(args: {
 
   if (error) {
     logDbError("updateMenuWidgetForOwner", { menuSiteId: args.menuSiteId, widgetId: args.widgetId }, error);
-    return mapDbMutationError(error, "위젯을 수정하지 못했습니다.");
+    return mapDbMutationError(error, "위젯을 수정하지 못했어요.");
   }
 
   if (!data) {
-    return serviceError("WIDGET_NOT_FOUND", "위젯을 찾을 수 없거나 수정 권한이 없습니다.", "widgetId");
+    return serviceError("WIDGET_NOT_FOUND", "위젯을 찾을 수 없거나 수정 권한이 없어요.", "widgetId");
   }
 
   const updatedParse = parseMenuWidgetRow(data as MenuWidgetRow);
@@ -278,7 +278,7 @@ export async function updateMenuWidgetForOwner(args: {
       widgetId: args.widgetId,
       issues: updatedParse.issues.map((issue) => ({ code: issue.code, field: issue.field })),
     });
-    return mapParseIssuesToServiceError(updatedParse.issues, "수정된 위젯 정보를 확인하지 못했습니다.");
+    return mapParseIssuesToServiceError(updatedParse.issues, "수정된 위젯 정보를 확인하지 못했어요.");
   }
 
   return {
@@ -300,7 +300,7 @@ export async function deleteMenuWidgetForOwner(args: {
 
   const existingParse = parseMenuWidgetRow(existingResult.row);
   if (!existingParse.ok) {
-    return mapParseIssuesToServiceError(existingParse.issues, "기존 위젯 정보를 삭제할 수 없습니다.");
+    return mapParseIssuesToServiceError(existingParse.issues, "기존 위젯 정보를 삭제할 수 없어요.");
   }
 
   const deletePlan = createMenuWidgetDeletePlan(existingParse.widget);
@@ -312,7 +312,7 @@ export async function deleteMenuWidgetForOwner(args: {
 
   if (error) {
     logDbError("deleteMenuWidgetForOwner", { menuSiteId: args.menuSiteId, widgetId: args.widgetId }, error);
-    return mapDbMutationError(error, "위젯을 삭제하지 못했습니다.");
+    return mapDbMutationError(error, "위젯을 삭제하지 못했어요.");
   }
 
   return {
@@ -335,7 +335,7 @@ async function requireOwnedMenuSiteContext(menuSiteId: string): Promise<MenuWidg
       );
     }
 
-    return databaseError("메뉴판 권한을 확인하지 못했습니다.");
+    return databaseError("메뉴판 권한을 확인하지 못했어요.");
   }
 
   const { supabase, context } = writeAccess;
@@ -348,11 +348,11 @@ async function requireOwnedMenuSiteContext(menuSiteId: string): Promise<MenuWidg
 
   if (error) {
     logDbError("requireOwnedMenuSiteContext", { menuSiteId }, error);
-    return databaseError("메뉴판 권한을 확인하지 못했습니다.");
+    return databaseError("메뉴판 권한을 확인하지 못했어요.");
   }
 
   if (!menuSite) {
-    return serviceError("MENU_SITE_NOT_FOUND", "메뉴판을 찾을 수 없거나 권한이 없습니다.", "menuSiteId");
+    return serviceError("MENU_SITE_NOT_FOUND", "메뉴판을 찾을 수 없거나 권한이 없어요.", "menuSiteId");
   }
 
   return {
@@ -376,15 +376,15 @@ async function requirePageBelongsToMenuSite(
 
   if (error) {
     logDbError("requirePageBelongsToMenuSite", { menuSiteId, menuPageId }, error);
-    return databaseError("메뉴 페이지를 확인하지 못했습니다.");
+    return databaseError("메뉴 페이지를 확인하지 못했어요.");
   }
 
   if (!page) {
-    return serviceError("MENU_PAGE_NOT_FOUND", "메뉴 페이지를 찾을 수 없습니다.", "menuPageId");
+    return serviceError("MENU_PAGE_NOT_FOUND", "메뉴 페이지를 찾을 수 없어요.", "menuPageId");
   }
 
   if (page.menu_site_id !== menuSiteId) {
-    return serviceError("PAGE_SITE_MISMATCH", "메뉴 페이지가 해당 메뉴판에 속하지 않습니다.", "menuPageId");
+    return serviceError("PAGE_SITE_MISMATCH", "메뉴 페이지가 해당 메뉴판에 속하지 않아요.", "menuPageId");
   }
 
   return {
@@ -406,16 +406,16 @@ async function requireWidgetBelongsToMenuSite(
 
   if (error) {
     logDbError("requireWidgetBelongsToMenuSite", { menuSiteId, widgetId }, error);
-    return databaseError("위젯 정보를 확인하지 못했습니다.");
+    return databaseError("위젯 정보를 확인하지 못했어요.");
   }
 
   if (!row) {
-    return serviceError("WIDGET_NOT_FOUND", "위젯을 찾을 수 없습니다.", "widgetId");
+    return serviceError("WIDGET_NOT_FOUND", "위젯을 찾을 수 없어요.", "widgetId");
   }
 
   const widgetRow = row as MenuWidgetRow;
   if (widgetRow.menu_site_id !== menuSiteId) {
-    return serviceError("WIDGET_SITE_MISMATCH", "위젯이 해당 메뉴판에 속하지 않습니다.", "widgetId");
+    return serviceError("WIDGET_SITE_MISMATCH", "위젯이 해당 메뉴판에 속하지 않아요.", "widgetId");
   }
 
   return {
@@ -437,7 +437,7 @@ async function countWidgetsForPage(
 
   if (error) {
     logDbError("countWidgetsForPage", { menuSiteId, menuPageId }, error);
-    return databaseError("페이지 위젯 개수를 확인하지 못했습니다.");
+    return databaseError("페이지 위젯 개수를 확인하지 못했어요.");
   }
 
   return {
@@ -450,7 +450,7 @@ function validationError(errors: readonly MenuWidgetValidationError[]): MenuWidg
   const firstError = errors[0];
   return serviceError(
     "VALIDATION_FAILED",
-    firstError?.message ?? "위젯 입력값을 다시 확인해주세요.",
+    firstError?.message ?? "위젯 입력값을 다시 확인해 주세요.",
     firstError?.field,
     errors.map((error) => ({ code: error.code, field: error.field, message: error.message })),
   );
@@ -463,7 +463,7 @@ function mapParseIssuesToServiceError(
   const firstIssue = issues[0];
 
   if (firstIssue?.code === "UNSUPPORTED_LEGACY_TYPE") {
-    return serviceError("LEGACY_WIDGET_UNSUPPORTED", "기존 위젯 유형은 이 MVP 서비스에서 수정하거나 삭제하지 않습니다.", firstIssue.field);
+    return serviceError("LEGACY_WIDGET_UNSUPPORTED", "기존 위젯 유형은 이 MVP 서비스에서 수정하거나 삭제하지 않아요.", firstIssue.field);
   }
 
   if (firstIssue?.code === "INVALID_WIDGET_TYPE") {
@@ -480,15 +480,15 @@ function mapParseIssuesToServiceError(
 
 function mapDbMutationError(error: { code?: string; message?: string }, fallbackMessage: string): MenuWidgetServiceResult<never> {
   if (error.code === "23503") {
-    return serviceError("VALIDATION_FAILED", "연결된 메뉴판 또는 페이지 정보를 확인해주세요.");
+    return serviceError("VALIDATION_FAILED", "연결된 메뉴판 또는 페이지 정보를 확인해 주세요.");
   }
 
   if (error.code === "23514") {
-    return serviceError("VALIDATION_FAILED", "위젯 입력값이 저장 정책에 맞지 않습니다.");
+    return serviceError("VALIDATION_FAILED", "위젯 입력값이 저장 정책에 맞지 않아요.");
   }
 
   if (error.code === "23505") {
-    return serviceError("VALIDATION_FAILED", "이미 저장된 위젯 정보와 충돌합니다.");
+    return serviceError("VALIDATION_FAILED", "이미 저장된 위젯 정보와 충돌해요.");
   }
 
   return databaseError(fallbackMessage);

@@ -71,22 +71,22 @@ function getRoleLabel(value: string) {
 
 function getResultNotice(value: string | string[] | undefined) {
   const result = Array.isArray(value) ? value[0] : value;
-  if (result === "resent") return { tone: "success", message: "초대 링크를 새로 만들어 이메일을 다시 보냈습니다." } as const;
-  if (result === "cancelled") return { tone: "success", message: "대기 중인 초대를 취소했습니다." } as const;
-  if (result === "role-updated") return { tone: "success", message: "직원 역할 프리셋을 변경하고 개별 권한을 초기화했습니다." } as const;
-  if (result === "permissions-updated") return { tone: "success", message: "직원의 개별 권한을 저장했습니다." } as const;
-  if (result === "access-revoked") return { tone: "success", message: "직원의 메뉴판 접근을 회수했습니다." } as const;
-  if (result === "delivery-disabled") return { tone: "warning", message: "실제 이메일 환경 검증 전에는 재전송할 수 없습니다." } as const;
-  if (result === "rate-limited") return { tone: "error", message: "초대 요청이 너무 많습니다. 1시간 뒤 다시 시도해 주세요." } as const;
-  if (result === "invitation-changed") return { tone: "error", message: "초대 상태가 변경되었습니다. 목록을 새로 확인해 주세요." } as const;
-  if (result === "member-changed") return { tone: "error", message: "직원 상태가 변경되었습니다. 목록을 새로 확인해 주세요." } as const;
+  if (result === "resent") return { tone: "success", message: "초대 링크를 새로 만들어 이메일을 다시 보냈어요." } as const;
+  if (result === "cancelled") return { tone: "success", message: "대기 중인 초대를 취소했어요." } as const;
+  if (result === "role-updated") return { tone: "success", message: "직원 역할 프리셋을 변경하고 개별 권한을 초기화했어요." } as const;
+  if (result === "permissions-updated") return { tone: "success", message: "직원의 개별 권한을 저장했어요." } as const;
+  if (result === "access-revoked") return { tone: "success", message: "직원의 메뉴판 접근을 회수했어요." } as const;
+  if (result === "delivery-disabled") return { tone: "warning", message: "실제 이메일 환경 검증 전에는 재전송할 수 없어요." } as const;
+  if (result === "rate-limited") return { tone: "error", message: "초대 요청이 너무 많아요. 1시간 뒤 다시 시도해 주세요." } as const;
+  if (result === "invitation-changed") return { tone: "error", message: "초대 상태가 변경됐어요. 목록을 새로 확인해 주세요." } as const;
+  if (result === "member-changed") return { tone: "error", message: "직원 상태가 변경됐어요. 목록을 새로 확인해 주세요." } as const;
   if (result === "invalid-role") return { tone: "error", message: "올바른 직원 역할을 선택해 주세요." } as const;
-  if (result === "invalid-permissions") return { tone: "error", message: "변경할 수 없는 직원 권한이 포함되어 있습니다." } as const;
-  if (result === "menu-unavailable") return { tone: "error", message: "보관된 메뉴판의 초대는 다시 보낼 수 없습니다." } as const;
-  if (result === "access-denied") return { tone: "error", message: "이 초대를 관리할 사장 권한이 없습니다." } as const;
+  if (result === "invalid-permissions") return { tone: "error", message: "변경할 수 없는 직원 권한이 포함되어 있어요." } as const;
+  if (result === "menu-unavailable") return { tone: "error", message: "보관된 메뉴판의 초대는 다시 보낼 수 없어요." } as const;
+  if (result === "access-denied") return { tone: "error", message: "이 초대를 관리할 사장 권한이 없어요." } as const;
   if (result === "step-up-required") return { tone: "error", message: "본인 확인이 필요해요. 다시 눌러 본인 확인을 마쳐 주세요." } as const;
   if (result === "auth-required") return { tone: "error", message: "로그인 정보를 다시 확인해 주세요." } as const;
-  if (result === "operation-failed" || result === "unexpected") return { tone: "error", message: "초대 작업을 완료하지 못했습니다. 잠시 후 다시 시도해 주세요." } as const;
+  if (result === "operation-failed" || result === "unexpected") return { tone: "error", message: "초대 작업을 완료하지 못했어요. 잠시 후 다시 시도해 주세요." } as const;
   return null;
 }
 
@@ -101,7 +101,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
   if (!user) redirect("/sign-in?next=/mypage/staff");
   if (isDeletedAccountStatus(user.app_metadata)) {
     await supabase.auth.signOut();
-    redirect(`/sign-in?error=${encodeURIComponent("탈퇴 처리된 계정입니다.")}`);
+    redirect(`/sign-in?error=${encodeURIComponent("탈퇴 처리된 계정이에요.")}`);
   }
 
   const { data: menuSitesData, error: menuSitesError } = await supabase
@@ -240,7 +240,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
         />
         <AmScope>
         {menuSitesError ? (
-          <AmNotice tone="error" role="alert">메뉴판 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</AmNotice>
+          <AmNotice tone="error" role="alert">메뉴판 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</AmNotice>
         ) : null}
 
         {resultNotice && resultNotice.tone !== "success" ? (
@@ -253,7 +253,7 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
           </div>
 
           {membershipResult.error || acceptedInvitationResult.error ? (
-            <div className="am-blank"><b>직원 목록을 불러오지 못했습니다.</b></div>
+            <div className="am-blank"><b>직원 목록을 불러오지 못했어요.</b></div>
           ) : activeMemberships.length === 0 ? (
             <div className="am-blank">
               <b>아직 함께 관리하는 직원이 없어요</b>
@@ -333,9 +333,9 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
           </div>
 
           {invitationResult.error ? (
-            <div className="am-blank"><b>초대 목록을 불러오지 못했습니다.</b></div>
+            <div className="am-blank"><b>초대 목록을 불러오지 못했어요.</b></div>
           ) : pendingInvitationBatches.length === 0 ? (
-            <div className="am-blank"><span>대기 중인 초대가 없습니다.</span></div>
+            <div className="am-blank"><span>대기 중인 초대가 없어요.</span></div>
           ) : (
             <div className="am-rows" style={{ "--am-rows-columns": "minmax(0, 1.8fr) 110px 170px 196px" } as CSSProperties}>
               <div className="am-rows-head" aria-hidden="true">

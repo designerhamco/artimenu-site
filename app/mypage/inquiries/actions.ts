@@ -67,8 +67,8 @@ async function createInquirySubmittedNotification(userId: string, inquiryId: str
     userId,
     inquiryId,
     eventType: "inquiry_submitted",
-    title: "문의가 접수되었습니다.",
-    message: "문의가 정상적으로 접수되었습니다. 답변이 등록되면 알림으로 알려드릴게요.",
+    title: "문의가 접수됐어요.",
+    message: "문의가 정상적으로 접수됐어요. 답변이 등록되면 알림으로 알려드릴게요.",
     href: "/mypage?tab=inquiries",
     periodKey: `inquiry_submitted:${inquiryId}`,
   });
@@ -97,15 +97,15 @@ export async function createInquiryAction(formData: FormData) {
   const category = normalizeInquiryCategory(getString(formData, "category"));
 
   if (!title) {
-    redirectWithError(formData, "문의 제목을 입력해주세요.");
+    redirectWithError(formData, "문의 제목을 입력해 주세요.");
   }
 
   if (title.length > 120) {
-    redirectWithError(formData, "문의 제목은 120자 이하로 입력해주세요.");
+    redirectWithError(formData, "문의 제목은 120자 이하로 입력해 주세요.");
   }
 
   if (!message) {
-    redirectWithError(formData, "문의 내용을 입력해주세요.");
+    redirectWithError(formData, "문의 내용을 입력해 주세요.");
   }
 
   const attachments = getAttachments(formData) ?? [];
@@ -131,7 +131,7 @@ export async function createInquiryAction(formData: FormData) {
 
   if (error) {
     await removeInquiryAttachmentFiles(attachments.map(attachment => attachment.path));
-    redirectWithError(formData, `문의 등록에 실패했습니다: ${error.message}`);
+    redirectWithError(formData, `문의 등록에 실패했어요: ${error.message}`);
   }
 
   await createInquirySubmittedNotification(user.id, inquiryId);
@@ -156,19 +156,19 @@ export async function updateInquiryAction(formData: FormData) {
   const category = normalizeInquiryCategory(getString(formData, "category"));
 
   if (!inquiryId) {
-    redirectWithError(formData, "수정할 문의를 찾을 수 없습니다.");
+    redirectWithError(formData, "수정할 문의를 찾을 수 없어요.");
   }
 
   if (!title) {
-    redirectWithError(formData, "문의 제목을 입력해주세요.");
+    redirectWithError(formData, "문의 제목을 입력해 주세요.");
   }
 
   if (title.length > 120) {
-    redirectWithError(formData, "문의 제목은 120자 이하로 입력해주세요.");
+    redirectWithError(formData, "문의 제목은 120자 이하로 입력해 주세요.");
   }
 
   if (!message) {
-    redirectWithError(formData, "문의 내용을 입력해주세요.");
+    redirectWithError(formData, "문의 내용을 입력해 주세요.");
   }
 
   const attachments = getAttachments(formData);
@@ -183,7 +183,7 @@ export async function updateInquiryAction(formData: FormData) {
       .maybeSingle();
 
     if (currentError || !current) {
-      redirectWithError(formData, "수정할 문의를 찾을 수 없습니다.");
+      redirectWithError(formData, "수정할 문의를 찾을 수 없어요.");
     }
 
     const attachmentError = await verifyOwnedInquiryAttachments(user.id, attachments);
@@ -213,7 +213,7 @@ export async function updateInquiryAction(formData: FormData) {
     .eq("user_id", user.id);
 
   if (error) {
-    redirectWithError(formData, `문의 수정에 실패했습니다: ${error.message}`);
+    redirectWithError(formData, `문의 수정에 실패했어요: ${error.message}`);
   }
 
   // 저장된 뒤에만 뺀 사진을 지운다 (저장이 실패하면 사진은 그대로).
@@ -237,7 +237,7 @@ export async function deleteInquiryAction(formData: FormData) {
   const inquiryId = getString(formData, "inquiryId");
 
   if (!inquiryId) {
-    redirectWithError(formData, "삭제할 문의를 찾을 수 없습니다.");
+    redirectWithError(formData, "삭제할 문의를 찾을 수 없어요.");
   }
 
   // 첨부 칸이 아직 없는 DB에서는 읽기가 실패해도 문의 삭제는 그대로 한다.
@@ -255,7 +255,7 @@ export async function deleteInquiryAction(formData: FormData) {
     .eq("user_id", user.id);
 
   if (error) {
-    redirectWithError(formData, `문의 삭제에 실패했습니다: ${error.message}`);
+    redirectWithError(formData, `문의 삭제에 실패했어요: ${error.message}`);
   }
 
   await removeInquiryAttachmentFiles(parseInquiryAttachments(current?.attachments).map(attachment => attachment.path));

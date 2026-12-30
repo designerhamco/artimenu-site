@@ -49,7 +49,7 @@ export function normalizeBusinessRegistrationNumber(value: string) {
   const digits = value.replace(/\D/g, "");
 
   if (digits.length !== 10) {
-    throw new Error("사업자등록번호는 숫자 10자리로 입력해주세요.");
+    throw new Error("사업자등록번호는 숫자 10자리로 입력해 주세요.");
   }
 
   return digits;
@@ -59,11 +59,11 @@ export function normalizeRepresentativeName(value: string) {
   const representativeName = value.trim();
 
   if (!representativeName) {
-    throw new Error("대표자명을 입력해주세요.");
+    throw new Error("대표자명을 입력해 주세요.");
   }
 
   if (representativeName.length > 30) {
-    throw new Error("대표자명은 최대 30자까지 입력할 수 있습니다.");
+    throw new Error("대표자명은 최대 30자까지 입력할 수 있어요.");
   }
 
   return representativeName;
@@ -74,7 +74,7 @@ export function normalizeOpeningDate(value: string) {
   const digits = trimmed.replace(/\D/g, "");
 
   if (digits.length !== 8) {
-    throw new Error("개업일자는 YYYY-MM-DD 또는 YYYYMMDD 형식으로 입력해주세요.");
+    throw new Error("개업일자는 YYYY-MM-DD 또는 YYYYMMDD 형식으로 입력해 주세요.");
   }
 
   const year = Number(digits.slice(0, 4));
@@ -87,7 +87,7 @@ export function normalizeOpeningDate(value: string) {
     date.getUTCMonth() !== month - 1 ||
     date.getUTCDate() !== day
   ) {
-    throw new Error("개업일자가 올바르지 않습니다.");
+    throw new Error("개업일자가 올바르지 않아요.");
   }
 
   return {
@@ -127,7 +127,7 @@ export async function callNtsBusinessVerificationApi(input: NormalizedBusinessVe
   const serviceKey = getNtsServiceKey();
 
   if (!serviceKey) {
-    throw new Error("사업자 인증 API 키가 설정되어 있지 않습니다.");
+    throw new Error("사업자 인증 API 키가 설정되어 있지 않아요.");
   }
 
   const controller = new AbortController();
@@ -159,7 +159,7 @@ export async function callNtsBusinessVerificationApi(input: NormalizedBusinessVe
     const payload = (await response.json().catch(() => ({}))) as NtsBusinessVerificationResponse;
 
     if (!response.ok) {
-      throw new Error(`사업자 인증 API 요청에 실패했습니다. (${response.status})`);
+      throw new Error(`사업자 인증 API 요청에 실패했어요. (${response.status})`);
     }
 
     return payload;
@@ -184,8 +184,8 @@ export function normalizeNtsBusinessVerificationResponse(
     businessStatus,
     taxType,
     message: verified
-      ? "사업자 인증이 완료되었습니다."
-      : validMessage || "입력한 사업자 정보가 국세청 정보와 일치하지 않습니다.",
+      ? "사업자 인증이 완료됐어요."
+      : validMessage || "입력한 사업자 정보가 국세청 정보와 일치하지 않아요.",
     safeRaw: {
       status_code: response.status_code ?? null,
       data: item

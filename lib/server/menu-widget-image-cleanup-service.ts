@@ -136,7 +136,7 @@ export async function cleanupSavedMenuWidgetImages(args: {
       warnings: [
         {
           code: "ADMIN_CLIENT_UNAVAILABLE",
-          message: error instanceof Error ? error.message : "Supabase admin client를 생성할 수 없습니다.",
+          message: error instanceof Error ? error.message : "Supabase admin client를 생성할 수 없어요.",
         },
       ],
     };

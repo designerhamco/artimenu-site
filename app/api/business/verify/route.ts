@@ -74,7 +74,7 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return jsonError("로그인이 필요합니다.", 401);
+    return jsonError("로그인이 필요해요.", 401);
   }
 
   let body: BusinessVerifyRequestBody;
@@ -82,7 +82,7 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as BusinessVerifyRequestBody;
   } catch {
-    return jsonError("요청 본문이 올바른 JSON이 아닙니다.");
+    return jsonError("요청 본문이 올바른 JSON이 아니에요.");
   }
 
   let normalizedInput: NormalizedBusinessVerificationInput;
@@ -96,7 +96,7 @@ export async function POST(request: Request) {
       phone: getString(body.phone),
     });
   } catch (error) {
-    return jsonError(error instanceof Error ? error.message : "사업자 정보 입력값이 올바르지 않습니다.");
+    return jsonError(error instanceof Error ? error.message : "사업자 정보 입력값이 올바르지 않아요.");
   }
 
   if (!process.env.DATA_GO_KR_SERVICE_KEY?.trim() && !process.env.NTS_BUSINESS_API_KEY?.trim()) {
@@ -105,13 +105,13 @@ export async function POST(request: Request) {
         userId: user.id,
         input: normalizedInput,
         result: "error",
-        errorMessage: "사업자 인증 API 키가 설정되어 있지 않습니다.",
+        errorMessage: "사업자 인증 API 키가 설정되어 있지 않아요.",
       });
     } catch {
       // Verification history is best-effort for configuration failures.
     }
 
-    return jsonError("사업자 인증 API 설정이 필요합니다. 관리자에게 문의해주세요.", 500);
+    return jsonError("사업자 인증 API 설정이 필요해요. 관리자에게 문의해 주세요.", 500);
   }
 
   let normalizedResponse: NormalizedNtsBusinessVerificationResponse;
@@ -125,13 +125,13 @@ export async function POST(request: Request) {
         userId: user.id,
         input: normalizedInput,
         result: "error",
-        errorMessage: "사업자 인증 API 요청에 실패했습니다.",
+        errorMessage: "사업자 인증 API 요청에 실패했어요.",
       });
     } catch {
       // Verification history is best-effort when the external API is unavailable.
     }
 
-    return jsonError("사업자 인증 API 요청에 실패했습니다. 잠시 후 다시 시도해주세요.", 502);
+    return jsonError("사업자 인증 API 요청에 실패했어요. 잠시 후 다시 시도해 주세요.", 502);
   }
 
   const adminSupabase = createAdminClient();
@@ -166,10 +166,10 @@ export async function POST(request: Request) {
         input: normalizedInput,
         normalizedResponse,
         result: "error",
-        errorMessage: "사업자 인증 결과 저장에 실패했습니다.",
+        errorMessage: "사업자 인증 결과 저장에 실패했어요.",
       });
 
-      return jsonError("사업자 인증 결과 저장에 실패했습니다. 관리자에게 문의해주세요.", 500);
+      return jsonError("사업자 인증 결과 저장에 실패했어요. 관리자에게 문의해 주세요.", 500);
     }
 
     businessProfileId = (profile as { id: string }).id;
@@ -217,6 +217,6 @@ export async function POST(request: Request) {
     businessStatus: normalizedResponse.businessStatus,
     taxType: normalizedResponse.taxType,
     verifiedAt: new Date().toISOString(),
-    message: "사업자 인증이 완료되었습니다.",
+    message: "사업자 인증이 완료됐어요.",
   });
 }

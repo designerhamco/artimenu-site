@@ -82,7 +82,7 @@ export default function CoverSampleResetButton({ formId, sampleDraft, representa
           if (!disabled) setOpen(true);
         }}
         disabled={disabled}
-        title={disabled ? `이 템플릿의 ${settingLabel} 샘플을 찾을 수 없습니다.` : undefined}
+        title={disabled ? `이 템플릿의 ${settingLabel} 샘플을 찾을 수 없어요.` : undefined}
         className={appearance === "renewal" ? "am-savebar-link" : "site-button site-button-outline inline-flex items-center justify-center"}
       >
         {appearance === "renewal" && <RotateCcw size={16} aria-hidden="true" />}
@@ -96,8 +96,8 @@ export default function CoverSampleResetButton({ formId, sampleDraft, representa
         </>}>
           <p className="am-dialog-text">
             {representativeArea
-              ? "대표 영역 설정과 등록된 이미지·상품이 템플릿 샘플로 바뀝니다. 대표 영역 저장을 눌러야 적용돼요."
-              : `${settingLabel} 설정이 템플릿 샘플로 바뀝니다. 저장을 눌러야 적용돼요.`}
+              ? "대표 영역 설정과 등록된 이미지·상품이 템플릿 샘플로 바뀌어요. 대표 영역 저장을 눌러야 적용돼요."
+              : `${settingLabel} 설정이 템플릿 샘플로 바뀌어요. 저장을 눌러야 적용돼요.`}
           </p>
         </AmLayer>
       )}

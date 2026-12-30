@@ -56,7 +56,7 @@ export default function AiUsageMeter({ label, used, limit, compact = false }: Ai
       </div>
       {remaining <= 0 && (
         <p className="mt-2 break-keep text-support font-medium leading-relaxed text-red-700">
-          보유 AI 크레딧을 모두 사용했습니다.
+          보유 AI 크레딧을 모두 사용했어요.
         </p>
       )}
     </div>

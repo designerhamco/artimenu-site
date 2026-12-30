@@ -65,7 +65,7 @@ export default function PreviewFullscreenControl({ displayGuide = false }: { dis
   const enterFullscreen = async () => {
     setErrorMessage(null);
     if (!document.fullscreenEnabled || !document.documentElement.requestFullscreen) {
-      setErrorMessage("이 브라우저에서는 전체화면을 사용할 수 없습니다. 이용 가이드를 참고해 주세요.");
+      setErrorMessage("이 브라우저에서는 전체화면을 사용할 수 없어요. 이용 가이드를 참고해 주세요.");
       setGuideOpen(true);
       return;
     }
@@ -110,14 +110,14 @@ export default function PreviewFullscreenControl({ displayGuide = false }: { dis
           <section className={styles.section} aria-labelledby="actual-preview-fullscreen-title">
             <h3 className="type-item-title" id="actual-preview-fullscreen-title">전체화면 보기</h3>
             {fullscreenSupported ? <>
-            <p className="type-body-sm">아래 버튼을 누르면 주소창을 숨기고 메뉴판만 화면 가득 보여줍니다.</p>
+            <p className="type-body-sm">아래 버튼을 누르면 주소창을 숨기고 메뉴판만 화면 가득 보여 줘요.</p>
             <button type="button" onClick={enterFullscreen} className="site-button site-button-primary">전체화면 보기</button>
             <p className="type-body-sm">{desktop ? <>일반 화면으로 돌아오려면 <strong>ESC</strong>를 눌러주세요.</> : "일반 화면으로 돌아오려면 브라우저의 전체화면 종료 기능을 사용해 주세요."}</p>
             <div className={styles.help}>
               <p className="type-body-sm text-zinc-600">주소창이 가려지지 않으면 이용 가이드를 참고해 주세요.</p>
               <a href="/guides" target="_blank" rel="noopener noreferrer" className="site-button site-button-outline">이용 가이드</a>
             </div>
-            </> : <p className="type-body-sm">현재 브라우저에서는 전체화면을 지원하지 않습니다. 메뉴판은 현재 화면 크기에 맞게 표시됩니다.</p>}
+            </> : <p className="type-body-sm">현재 브라우저에서는 전체화면을 지원하지 않아요. 메뉴판은 현재 화면 크기에 맞게 표시돼요.</p>}
             {errorMessage ? <p className="type-body-sm text-red-700" role="status">{errorMessage}</p> : null}
           </section>
         </div>

@@ -47,10 +47,38 @@ export default function AmTemplateFeatures({ features, wide = false }: { feature
     return () => { api.off("select", sync).off("reInit", sync); };
   }, [api, sync]);
 
+  // Chip row: where it scrolls sideways (tablets), arrows show which side still has chips.
+  const chips = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState({ left: false, right: false });
+  useEffect(() => {
+    const row = chips.current;
+    if (!row) return;
+    const update = () => {
+      const left = row.scrollLeft > 4, right = row.scrollLeft < row.scrollWidth - row.clientWidth - 4;
+      setMore(current => current.left === left && current.right === right ? current : { left, right });
+    };
+    update();
+    row.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(row);
+    return () => { row.removeEventListener("scroll", update); observer.disconnect(); };
+  }, [features.length]);
+  function scrollChips(direction: -1 | 1) {
+    const row = chips.current;
+    if (!row) return;
+    row.scrollBy({ left: direction * row.clientWidth * 0.7, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+
   function choose(next: number) {
     setSelected(next);
     setIndex(0);
     api?.scrollTo(0, true);
+    const row = chips.current, chip = row?.children[next] as HTMLElement | undefined;
+    // Keep the chosen chip clear of the arrows (40px each side) without moving the page.
+    if (row && chip) {
+      if (chip.offsetLeft < row.scrollLeft + 40) row.scrollTo({ left: chip.offsetLeft - 40 });
+      else if (chip.offsetLeft + chip.offsetWidth > row.scrollLeft + row.clientWidth - 40) row.scrollTo({ left: chip.offsetLeft + chip.offsetWidth - row.clientWidth + 40 });
+    }
   }
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -59,8 +87,12 @@ export default function AmTemplateFeatures({ features, wide = false }: { feature
   }
 
   return <>
-    <div className="am-detail-fchips" role="group" aria-label="기능 선택">
-      {features.map((item, position) => <button key={item.id} type="button" aria-pressed={selected === position} data-feature-chip={item.id} onClick={() => choose(position)}>{item.label}</button>)}
+    <div className="am-detail-fchipwrap" data-more-left={more.left || undefined} data-more-right={more.right || undefined}>
+      <div className="am-detail-fchips" role="group" aria-label="기능 선택" ref={chips}>
+        {features.map((item, position) => <button key={item.id} type="button" aria-pressed={selected === position} data-feature-chip={item.id} onClick={() => choose(position)}>{item.label}</button>)}
+      </div>
+      <button type="button" className="am-detail-fchiparrow" data-side="left" aria-label="앞쪽 기능 보기" tabIndex={-1} onClick={() => scrollChips(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
+      <button type="button" className="am-detail-fchiparrow" data-side="right" aria-label="뒤쪽 기능 보기" tabIndex={-1} onClick={() => scrollChips(1)}><ChevronRight size={18} aria-hidden="true" /></button>
     </div>
     <div className="am-detail-fview" role="region" aria-roledescription="캐러셀" aria-label={`${feature.label} 안내`} tabIndex={0} onKeyDown={onKeyDown} data-feature-view={feature.id} data-selected-slide={index} data-wide={wide || undefined}>
       <div className="am-detail-fport" ref={viewport}>
