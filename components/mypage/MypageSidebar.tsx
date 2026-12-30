@@ -101,7 +101,8 @@ export function MypageNavigation({
   unreadNotificationCount = 0,
 }: {
   active: MypageNavigationKey;
-  totalMenuCount: number;
+  /** null = the count could not be read; no number is shown. */
+  totalMenuCount: number | null;
   canShowOwnerCommerce: boolean;
   unreadNotificationCount?: number;
 }) {
@@ -109,7 +110,7 @@ export function MypageNavigation({
     <MypageNavigationRail activeKey={active}>
       <Link href="/mypage?tab=menus" aria-current={active === "menus" ? "page" : undefined} className={getNavigationClassName(active === "menus")}>
         <NavigationLabel icon={<LayoutTemplate className="site-nav-item-icon" aria-hidden="true" />}>내 메뉴판</NavigationLabel>
-        <NavigationCount>{totalMenuCount.toLocaleString("ko-KR")}</NavigationCount>
+        {totalMenuCount === null ? null : <NavigationCount>{totalMenuCount.toLocaleString("ko-KR")}</NavigationCount>}
       </Link>
       {canShowOwnerCommerce ? (
         <Link href="/mypage?tab=payments" aria-current={active === "payments" ? "page" : undefined} className={getNavigationClassName(active === "payments")}>

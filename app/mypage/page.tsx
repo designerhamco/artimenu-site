@@ -21,6 +21,7 @@ import { findPendingStaffInvitation } from "@/lib/server/staff-invitation-inbox"
 import FavoriteTemplates from "@/components/mypage/FavoriteTemplates";
 import { readTemplateFavorites } from "@/lib/template-favorites";
 import { redirect } from "next/navigation";
+import { pickEntitlementBySite, resolveMenuCardSection } from "@/lib/menu-card-section";
 
 import Footer from "@/app/components/layout/Footer";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
@@ -118,7 +119,6 @@ const MYPAGE_SLOW_QUERY_LOG_MS = 750;
 
 type MyPageTab = "menus" | "payments" | "inquiries" | "notifications" | "account" | "favorites";
 type MenuTab = "active" | "holding";
-type MenuLifecycleSection = MenuTab | "deleted";
 type BillingTab = "history" | "active" | "holding" | "deleted" | "ai-credits" | "alimtalk";
 
 const MENU_SITE_MEMBER_ROLE_LABELS: Record<MenuSiteMemberRole, string> = {
@@ -497,14 +497,6 @@ function getSettingsString(settings: Record<string, unknown>, key: string) {
 function getEntitlementString(entitlement: ServiceEntitlement | undefined, key: keyof ServiceEntitlement) {
   const value = entitlement?.[key];
   return typeof value === "string" ? value : "";
-}
-
-function getEntitlementPriority(entitlement: ServiceEntitlement) {
-  if (entitlement.plan_type === "business_basic" && entitlement.status === "active") return 0;
-  if (entitlement.plan_type === "business_basic") return 1;
-  if (entitlement.plan_type === "personal_trial" && entitlement.status === "active") return 2;
-  if (entitlement.plan_type === "personal_trial") return 3;
-  return 4;
 }
 
 function getProductLabel(productKey: string | null | undefined) {
@@ -1358,12 +1350,13 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   // still finds the invitation here, and /staff/invitations/review accepts it without the e-mail link.
   const pendingStaffInvitation = activeTab === "menus" && user.email_confirmed_at
     ? await findPendingStaffInvitation(user.email) : null;
-  const shouldLoadServiceEntitlements = activeTab === "menus" || activeTab === "payments";
+  // Every tab needs both: the sidebar "내 메뉴판" count depends on them (2026-12-30).
+  const shouldLoadServiceEntitlements = true;
   // The sidebar account summary (name, AI credits, staff count) shows on every tab since 2026-12-04.
   const shouldLoadAiCreditBalance = true;
   const shouldLoadBusinessProfiles = true;
   const shouldLoadContactProfile = activeTab === "account";
-  const shouldLoadBusinessSubscriptions = activeTab === "menus" || activeTab === "payments" || activeTab === "account";
+  const shouldLoadBusinessSubscriptions = true;
   const shouldLoadAccountStaffCount = isStaffManagementAvailable()
     && !menuSitesError
     && menuSiteIds.length > 0;
@@ -1635,7 +1628,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   const openInquiryComposer = (Array.isArray(compose) ? compose[0] : compose) === "1";
   const businessProfile = businessProfilesError ? null : ((businessProfiles ?? [])[0] as BusinessProfile | undefined ?? null);
   const businessProfileById = new Map<string, BusinessProfile>();
-  const entitlementByMenuSiteId = new Map<string, ServiceEntitlement>();
+  const entitlementByMenuSiteId = pickEntitlementBySite(serviceEntitlementsError ? [] : (serviceEntitlements ?? []) as ServiceEntitlement[]);
   const siteById = new Map<string, MenuSite>();
 
   if (!businessProfilesError) {
@@ -1644,18 +1637,6 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
 
       if (profileId) {
         businessProfileById.set(profileId, profile);
-      }
-    }
-  }
-
-  if (!serviceEntitlementsError) {
-    for (const entitlement of (serviceEntitlements ?? []) as ServiceEntitlement[]) {
-      const menuSiteId = getSafeString(entitlement.menu_site_id);
-
-      const currentEntitlement = entitlementByMenuSiteId.get(menuSiteId);
-
-      if (menuSiteId && (!currentEntitlement || getEntitlementPriority(entitlement) < getEntitlementPriority(currentEntitlement))) {
-        entitlementByMenuSiteId.set(menuSiteId, entitlement);
       }
     }
   }
@@ -2301,11 +2282,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       planType: planType || activeBusinessSubscription?.plan_type || anyBusinessSubscription?.plan_type || null,
       templateKey: site.template_key,
     });
-    const section: MenuLifecycleSection = isRenewalProcessing || lifecycle.isRenewalOverdue
-      ? "active"
-      : isAccessRestricted || hasPaymentIssue || isTrialExpired || hasInactiveEntitlement
-        ? isRecoveryWindowOpen ? "holding" : "deleted"
-        : "active";
+    const section = resolveMenuCardSection({ site, entitlement, subscriptions: businessSubscriptions });
     const visibility = section === "active" ? getMenuCardVisibility(site.status, site.published_at, canOpenPublicPage) : null;
     const unavailableActionReason = lifecycle.isRenewalOverdue
       ? "자동 갱신 상태를 확인하는 동안에는 사용할 수 없어요. 추가 결제 없이 구독/결제 내역을 확인해 주세요."
