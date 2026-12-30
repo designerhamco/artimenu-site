@@ -158,7 +158,7 @@ ONUE(`restaurant_onue_a`)와 기본 좌상단(`basic-upper-left`)은 패턴 띠�
 
 ## ARTIPLATE · MAISON HAZEL · WILD CRUST 다이닝 템플릿 (2026-12-31)
 
-- 모두 `DiningAubeTableA` renderer를 쓰고 색은 `getDiningNativeColors`와 `DiningAubeTableA.css`에 같은 값으로 둔다. 커버 배경색 진하기는 0이다.
+- 모두 `DiningAubeTableA` renderer를 쓰고 색은 `getDiningNativeColors`와 `DiningAubeTableA.css`에 같은 값으로 둔다. 커버 배경색 진하기는 0이다. ARTIPLATE와 WILD CRUST의 커버는 제목이 든 그림 한 장이라 `커버 글자 표시`를 끈 상태로 시작한다. 제목은 휴대폰에서도 보이도록 그림 가운데에 둔다.
 - `dining_artiplate_a`는 좌측 내비게이션 · 앨범형, 사진 5:4, 글꼴은 Pretendard + Young Serif(새로 등록)다.
 - `dining_maison_hazel_a`는 전면 페이지형 · 리스트형, 글꼴은 나눔명조 + Forum이다. 페이지마다 두 분류 사이에 이미지 위젯 하나가 있다.
-- `dining_wild_crust_a`는 전면 페이지형 · 앨범형, 사진 5:4, 글꼴은 Pretendard + Walter Turncoat다. 커버는 로고 그림을 쓰고, 빵 나오는 시간은 글 위젯으로 둔다.
+- `dining_wild_crust_a`는 전면 페이지형 · 앨범형, 사진 5:4, 글꼴은 Pretendard + Walter Turncoat다. 빵 나오는 시간은 글 위젯으로 둔다.

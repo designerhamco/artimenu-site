@@ -2,7 +2,7 @@ import type { StarterItem, StarterPreset } from "@/lib/menu-starter-presets";
 
 /**
  * ARTIPLATE (2026-12-30): a designer album for brunch cafes, on the standard left-navigation album. Each plate sits on one of four
- * solid colour tiles; the cover is cream paper with an orange retro serif title and plates crossing onto a mustard block.
+ * solid colour tiles; the cover is one picture (kraft paper, a huge orange retro serif title tucked behind three plates), so its text is switched off (커버 페이지 › 글자 표시).
  */
 const INK = "#231512", ORANGE = "#CB3D0C", PAPER = "#F6F0E6", MAROON = "#4A170E", BROWN = "#6B5148";
 const asset = (name: string) => `/menu-templates/dining_artiplate_a/${name}.webp`;
@@ -34,9 +34,9 @@ export const ARTIPLATE_STARTER: StarterPreset = {
     logo_url: null,
     logo_path: null,
     settings: {
-      footer_notice_1: "마지막 주문은 저녁 8시 30분이에요",
-      footer_notice_2: "달걀 익힘 정도는 주문할 때 알려 주세요",
-      footer_notice_3: "알레르기가 있으면 직원에게 말씀해 주세요",
+      footer_notice_1: "",
+      footer_notice_2: "",
+      footer_notice_3: "",
       typography: { korean_font_key: "pretendard", english_font_key: "young-serif", font_size_scale_key: "m" },
     },
   },
@@ -59,7 +59,7 @@ export const ARTIPLATE_STARTER: StarterPreset = {
     chipColors: { generalBackground: ORANGE, generalBorder: ORANGE, generalText: "#FFFFFF" },
   },
   decorations: { categorySideLine: { visible: false }, categoryUnderline: { visible: false }, categoryDivider: { visible: false } },
-  cover_background: { color: PAPER, opacity: 0 },
+  cover_background: { color: "#EFE4D0", opacity: 0, text_visible: false },
   pages: [
     {
       key: "brunch", title: "All-Day Brunch", description: "달걀 한 알까지 주문이 들어오면 그때 조리해요", description_visible: true,

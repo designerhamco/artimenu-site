@@ -132,6 +132,9 @@
   --aube-rule: rgba(31, 28, 25, .3);
   --aube-leader-dot: rgba(31, 28, 25, .5);
 }
+/* MAISON HAZEL: the ink accent would vanish on the dark cover, so the page controls take the cover copy colour there. */
+.aube-table-root[data-theme="maison-hazel"][data-cover-active="true"] { --aube-accent: var(--aube-cover-tools-ink); }
+.aube-table-root[data-theme="maison-hazel"][data-cover-active="true"] .aube-table-pagination-direction { color: var(--aube-cover-tools-ink); }
 .aube-table-root:is([data-theme="suachu"], [data-theme="artiplate"], [data-theme="maison-hazel"], [data-theme="wild-crust"]) .aube-table-cover-description { text-wrap: balance; word-break: keep-all; }
 [data-public-menu-entry-layer] .aube-table-root[data-layout="sidebar"] { --aube-sidebar-mobile-top: calc(56px + env(safe-area-inset-top)); }
 .aube-table-root.cafe-a-typography .cafe-a-script-ko { font-family: var(--cafe-a-script-ko-font, var(--menu-font-ko)), "Pretendard", sans-serif; }

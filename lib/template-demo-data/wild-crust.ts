@@ -2,7 +2,8 @@ import type { StarterItem, StarterPreset } from "@/lib/menu-starter-presets";
 
 /**
  * WILD CRUST (2026-12-30): a designer album for sandwich cafes, on the standard full-page album. Cut-out focaccia sandwiches on a
- * pure white page with hand-lettered black English; the cover carries the hand-drawn logo above one huge sandwich.
+ * pure white page with hand-lettered black English; the cover is one picture (hand-painted logo above
+ * one huge sandwich), so its text is switched off (커버 페이지 › 글자 표시).
  */
 const INK = "#121212", GREY = "#4B4B4B", LEAF = "#D9E86B";
 const asset = (name: string) => `/menu-templates/dining_wild_crust_a/${name}.webp`;
@@ -57,7 +58,7 @@ export const WILD_CRUST_STARTER: StarterPreset = {
     chipColors: { generalBackground: LEAF, generalBorder: LEAF, generalText: INK },
   },
   decorations: { categorySideLine: { visible: true, width: 2, style: "solid", color: INK }, categoryUnderline: { visible: false }, categoryDivider: { visible: false } },
-  cover_background: { color: "#FFFFFF", opacity: 0 },
+  cover_background: { color: "#FFFFFF", opacity: 0, text_visible: false },
   pages: [
     {
       key: "sandwiches", title: "Sandwiches", description: "매일 굽는 포카치아 사이에 재료를 아낌없이 넣어요", description_visible: true,
