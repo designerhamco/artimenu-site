@@ -2,7 +2,7 @@ import type { SupportedLocale } from "@/lib/locales";
 import { TIME_SALE_SCHEDULE_TIME_ZONE, getActiveTimeSaleWindowEndMs, isTimeSaleActiveAt, type NormalizedTimeSaleSchedule, type TimeSaleScheduleType } from "@/lib/menu-time-sale-schedule";
 import type { TimeSaleDisplayMode } from "@/lib/menu-time-sales";
 
-type MenuTimeSaleDisplaySource = {
+export type MenuTimeSaleDisplaySource = {
   scheduleType: TimeSaleScheduleType;
   startsAt: string;
   endsAt: string;

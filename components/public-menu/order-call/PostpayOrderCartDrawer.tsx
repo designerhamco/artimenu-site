@@ -17,6 +17,7 @@ import {
   getInitialOrderOptionIds,
   isOrderOptionSelectionValid,
 } from "@/lib/order-cart-options";
+import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import {
   useEffect,
@@ -46,24 +47,8 @@ import OrderPolicyDialog from "./OrderPolicyDialog";
 import PrepayResultScreen from "./PrepayResultScreen";
 import { openPrepayWindow, type PreparedPrepayWindow } from "./prepay-window";
 import type { PrepayReturn } from "@/lib/order-prepay-checkout";
-import { getApplicableOrderCustomization, getApplicableOrderOptionGroups, resolveOrderOptionChoices, ORDER_LINE_REQUEST_LIMIT, PRODUCT_OPTION_NAME_LIMIT, isOrderCustomizationValid, readOrderLineText } from "@/lib/menu-order-customization";
-
-type StoredCartLine = {
-  menuItemId: string;
-  quantity: number;
-  optionValueIds: string[];
-  productOption?: string | null;
-  lineRequest?: string | null;
-  optionChoiceIds?: string[];
-};
-
-type CartLine = StoredCartLine & {
-  key: string;
-  name: string;
-  unitPrice: number;
-  optionNames: string[];
-  canEditOptions: boolean;
-};
+import { ORDER_LINE_REQUEST_LIMIT, isOrderCustomizationValid } from "@/lib/menu-order-customization";
+import { getSelectedItemCustomization, getSelectedItemOptionGroups, hydrateCartLine, type CartLine, type StoredCartLine } from "@/lib/order-cart-line";
 
 type PostpayOrderCartDrawerProps = {
   optionCopy?: Record<string, string>;
@@ -94,88 +79,10 @@ type PostpayOrderCartDrawerProps = {
 };
 
 
-function getLineKey(line: StoredCartLine) {
-  return JSON.stringify([line.menuItemId, [...line.optionValueIds].sort(), line.productOption, line.lineRequest,
-    ...(line.optionChoiceIds?.length ? [[...line.optionChoiceIds].sort()] : [])]);
-}
-
 function selectionHint(t: (key: string, ...values: Array<string | number>) => string, required: boolean, min: number, max: number) {
   if (!required || min < 1) return t("선택 사항 · 최대 {0}개", max);
   if (max <= 1) return t("1개 선택");
   return min === max ? t("{0}개 선택", max) : t("최대 {0}개 선택", max);
-}
-
-function getSelectedItemOptionGroups(item: PostpayOrderCatalogItem, selectedIds: ReadonlySet<string>) {
-  const column = item.optionGroups.flatMap(group => group.values)
-    .find(value => value.priceColumnId && selectedIds.has(value.id));
-  return getApplicableOrderOptionGroups(item.customization, column?.priceColumnId);
-}
-
-function getSelectedItemCustomization(item: PostpayOrderCatalogItem, selectedIds: ReadonlySet<string>) {
-  const column = item.optionGroups.flatMap(group => group.values)
-    .find(value => value.priceColumnId && selectedIds.has(value.id));
-  return getApplicableOrderCustomization(item.customization, column?.priceColumnId);
-}
-
-function hydrateCartLine(
-  line: StoredCartLine,
-  catalog: PostpayOrderCatalogItem[],
-): CartLine | null {
-  const item = catalog.find((candidate) => candidate.id === line.menuItemId);
-  if (
-    !item ||
-    !Number.isInteger(line.quantity) ||
-    line.quantity < 1 ||
-    line.quantity > 20
-  )
-    return null;
-  if (
-    !Array.isArray(line.optionValueIds) ||
-    new Set(line.optionValueIds).size !== line.optionValueIds.length ||
-    item.optionGroups.some(
-      (group) =>
-        !isOrderOptionSelectionValid(group, new Set(line.optionValueIds)),
-    )
-  )
-    return null;
-  const values = item.optionGroups.flatMap((group) => group.values);
-  const selected = line.optionValueIds.map((id) =>
-    values.find((value) => value.id === id),
-  );
-  if (selected.some((value) => !value)) return null;
-  const customization = getSelectedItemCustomization(item, new Set(line.optionValueIds));
-  const priceOption = selected.find(value => value?.priceColumnId);
-  let productOption: string | null;
-  let lineRequest: string | null;
-  try {
-    productOption = readOrderLineText(line.productOption, PRODUCT_OPTION_NAME_LIMIT);
-    lineRequest = readOrderLineText(line.lineRequest, ORDER_LINE_REQUEST_LIMIT);
-  } catch {
-    return null;
-  }
-  if (!isOrderCustomizationValid(customization, productOption, lineRequest)) return null;
-  const optionChoiceIds = Array.isArray(line.optionChoiceIds) ? line.optionChoiceIds.filter(id => typeof id === "string") : [];
-  const picked = resolveOrderOptionChoices(getSelectedItemOptionGroups(item, new Set(line.optionValueIds)), optionChoiceIds);
-  if (!picked) return null;
-  return {
-    ...line,
-    productOption,
-    lineRequest,
-    optionChoiceIds,
-    key: getLineKey({ ...line, productOption, lineRequest, optionChoiceIds }),
-    name: item.name,
-    unitPrice:
-      item.price +
-      selected.reduce((sum, value) => sum + (value?.priceDelta ?? 0), 0) + picked.price,
-    canEditOptions: Boolean(item.optionGroups.length || customization.choices.length || customization.allowRequest || customization.groups?.length),
-    optionNames: [
-      ...(priceOption ? [priceOption.name] : []),
-      ...selected.flatMap((value) => value && !value.priceColumnId ? [value.name] : []),
-      ...picked.lines.map(entry => `${entry.group}: ${entry.choice}${entry.price > 0 ? ` (+${entry.price.toLocaleString("ko-KR")}원)` : ""}`),
-      ...(productOption ? [`${customization.title}: ${productOption}`] : []),
-      ...(lineRequest ? [`요청사항: ${lineRequest}`] : []),
-    ],
-  };
 }
 
 function getCheckoutModeLabel(mode: OrderCheckoutMode) {
@@ -209,6 +116,7 @@ export default function PostpayOrderCartDrawer({
   optionCopy,
 }: PostpayOrderCartDrawerProps) {
   const t = useMenuText();
+  const router = useRouter();
   const locale = useMenuLocale();
   const formatPrice = (value: number) => formatMenuMoney(value, locale);
   const optionText = (name: string) => translateOrderOption(name, locale, optionCopy);
@@ -320,9 +228,13 @@ export default function PostpayOrderCartDrawer({
   }, []);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [hydratedScope, setHydratedScope] = useState<string | null>(null);
-  const [activeItem, setActiveItem] = useState<PostpayOrderCatalogItem | null>(
+  const [openedItem, setActiveItem] = useState<PostpayOrderCatalogItem | null>(
     null,
   );
+  // 담기 창이 열린 동안 목록이 새로 오면(할인 시작 · 끝) 새 가격으로 보여 준다.
+  const activeItem = openedItem ? catalog.find(item => item.id === openedItem.id) ?? openedItem : null;
+  const initializedItemId = useRef<string | null>(null);
+  const shownCart = useRef<{ scope: string; lines: CartLine[] } | null>(null);
   const [editingLineKey, setEditingLineKey] = useState<string | null>(null);
   const [productOption, setProductOption] = useState<string | null>(null);
   const [lineRequest, setLineRequest] = useState("");
@@ -389,6 +301,8 @@ export default function PostpayOrderCartDrawer({
     }
     queueMicrotask(() => {
       if (cancelled) return;
+      const shownPrices = new Map(shownCart.current?.scope === storageKey ? shownCart.current.lines.map(line => [line.key, line.unitPrice]) : []);
+      if (nextCart.some(line => shownPrices.has(line.key) && shownPrices.get(line.key) !== line.unitPrice)) setMessage(t("가격이 바뀌었어요. 새 금액을 확인해 주세요."));
       setCart(clearPaidCart.current ? [] : nextCart);
       setPendingRequestId(clearPaidCart.current ? null : nextRequestId);
       clearPaidCart.current = false;
@@ -397,10 +311,13 @@ export default function PostpayOrderCartDrawer({
     return () => {
       cancelled = true;
     };
+    // t only words the message; a new function each render must not reload the cart.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [catalog, previewOnly, storageKey]);
 
   useEffect(() => {
     if (hydratedScope !== storageKey) return;
+    shownCart.current = { scope: storageKey, lines: cart };
     const stored = cart.map(
       ({ menuItemId, quantity: lineQuantity, optionValueIds, productOption, lineRequest, optionChoiceIds }) => ({
         menuItemId,
@@ -433,6 +350,7 @@ export default function PostpayOrderCartDrawer({
   useEffect(() => {
     if (!open) {
       queueMicrotask(() => {
+        initializedItemId.current = null;
         setActiveItem(null);
         setEditingLineKey(null);
         setActiveTab("cart");
@@ -440,7 +358,8 @@ export default function PostpayOrderCartDrawer({
       });
       return;
     }
-    if (!selectedMenuItemId) return;
+    // 목록만 새로 온 것이면 손님이 고르던 옵션과 수량을 그대로 둔다.
+    if (!selectedMenuItemId || initializedItemId.current === selectedMenuItemId) return;
     const item = catalog.find(
       (candidate) => candidate.id === selectedMenuItemId,
     );
@@ -448,6 +367,7 @@ export default function PostpayOrderCartDrawer({
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
+      initializedItemId.current = selectedMenuItemId;
       setActiveItem(item);
       setEditingLineKey(null);
       setSelectedOptionIds(getInitialOrderOptionIds(item.optionGroups));
@@ -683,6 +603,7 @@ export default function PostpayOrderCartDrawer({
           requestText: "",
           notificationPhone,
           repeatOrderId:confirmedRepeatId,
+          expectedTotal: totalAmount,
           lines: cart.map(
             ({ menuItemId, quantity: lineQuantity, optionValueIds, productOption, lineRequest, optionChoiceIds }) => ({
               ...(menuItemId.startsWith("course:")
@@ -705,6 +626,7 @@ export default function PostpayOrderCartDrawer({
         order?: { orderId?: string; orderNumber?: number };
       };
       if(body.code==="ORDER_REPEAT_CONFIRM"&&body.repeatOrderId){setPendingRequestId(null);setRepeatOrderId(body.repeatOrderId);return;}
+      if (body.code === "PRICE_CHANGED") { showPriceChanged(); return; }
       if(body.code==="ORDER_ACCESS_EXPIRED")access.expire();
       if (!result.ok || !body.ok) {
         if (result.status < 500) setPendingRequestId(null);
@@ -729,6 +651,13 @@ export default function PostpayOrderCartDrawer({
     }
   }
 
+  /** 서버가 본 금액이 화면과 달라 주문을 받지 않았다: 새 가격을 불러오고 손님이 다시 누르게 한다. */
+  function showPriceChanged() {
+    setPendingRequestId(null);
+    setMessage(t("가격이 바뀌었어요. 새 금액을 확인한 뒤 다시 주문해 주세요."));
+    router.refresh();
+  }
+
   /** 지금 결제: 서버가 금액을 정해 결제 시도를 만들고, 토스 결제창을 연다. 결과는 메뉴판 주소로 돌아온다. */
   async function startPrepay(notificationPhone: string | null) {
     setSubmitting(true);
@@ -740,7 +669,7 @@ export default function PostpayOrderCartDrawer({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          menuSiteId, clientRequestId: crypto.randomUUID(), requestText: "", notificationPhone,
+          menuSiteId, clientRequestId: crypto.randomUUID(), requestText: "", notificationPhone, expectedTotal: totalAmount,
           lines: cart.map(({ menuItemId, quantity: lineQuantity, optionValueIds, productOption, lineRequest, optionChoiceIds }) => ({
             ...(menuItemId.startsWith("course:") ? { menuCategoryId: menuItemId.slice(7) } : { menuItemId }),
             quantity: lineQuantity, optionValueIds, productOption, lineRequest,
@@ -749,6 +678,7 @@ export default function PostpayOrderCartDrawer({
         }),
       });
       const body = (await result.json().catch(() => ({}))) as { ok?: boolean; code?: string; message?: string; payment?: PreparedPrepayWindow };
+      if (body.code === "PRICE_CHANGED") { showPriceChanged(); return; }
       if (body.code === "ORDER_ACCESS_EXPIRED") access.expire();
       if (!result.ok || !body.ok || !body.payment) throw new Error(body.message || t("결제창을 열지 못했어요. 다시 시도해 주세요."));
       try { window.sessionStorage.setItem(`${storageKey}:phone`, phone); } catch {}

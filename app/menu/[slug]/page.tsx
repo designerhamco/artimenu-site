@@ -17,6 +17,7 @@ import { isCallRuntimeEnabledForSite } from "@/lib/call-runtime";
 import { normalizeLocale } from "@/lib/locales";
 import { getCustomCopy } from "@/lib/menu-custom-translations";
 import { getPublicMenuDataBySlug, type MenuPageData } from "@/lib/menu-page-data";
+import { getNextPriceChangeDelayMs } from "@/lib/order-price-change";
 import { isPostpayOrderRuntimeEnabledForSite } from "@/lib/postpay-order-runtime";
 import { listStaffCallItems } from "@/lib/server/call-item-service";
 import {
@@ -178,6 +179,7 @@ export default async function PublicMenuPage({ params, searchParams }: PageProps
 
   const customerMode = tableSession ? tableSession.channel !== "terminal" : usesCustomerMenuPresentation(getSearchParamValue(query.mode), data.menuSite.template_key);
   if (orderCallConfig) {
+    orderCallConfig.priceChangesInMs = getNextPriceChangeDelayMs(data.timeSales, data.nextTimeSaleStartAt, data.initialNowMs);
     orderCallConfig.optionCopy = {
       // Price options (글라스 / 보틀) have their own translation rows; the order history knows only the stored name.
       ...Object.fromEntries(orderCatalog.flatMap((item) => item.optionGroups.flatMap((group) => group.values.flatMap((value) => value.sourceName ? [[value.sourceName, value.name]] : [])))),
