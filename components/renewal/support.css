@@ -8,7 +8,8 @@
    white bar below it, left-aligned to the content and set off by a gray line above and below (2026-12-05 follow-up). */
 .am .am-sup-hero { background: linear-gradient(rgb(0 0 0 / 48%), rgb(0 0 0 / 48%)), var(--am-sup-photo) 50% 45% / cover, #2b2522; }
 .am .am-sup-hero :is(h1, .am-sup-kicker, .am-sup-lead, .am-sup-hot > span) { color: #fff; }
-.am .am-sup-hero > .am-sup-wrap { display: grid; justify-items: center; padding: 72px var(--site-gutter); text-align: center; }
+/* minmax(0, …): the one-line chip row scrolls inside itself and never widens the page (2026-12-31). */
+.am .am-sup-hero > .am-sup-wrap { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 72px var(--site-gutter); text-align: center; }
 .am .am-sup-tabbar { border-top: 1px solid #e2e2e2; border-bottom: 1px solid #e2e2e2; background: #fff; }
 .am .am-sup-kicker { color: var(--am-muted); font-size: 15px; font-weight: 600; }
 .am .am-sup-top h1 { margin: 10px 0 0; color: var(--am-ink); font-size: 40px; font-weight: 700; line-height: 1.25; letter-spacing: -0.05em; }
