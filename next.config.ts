@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   },
   redirects() {
     return [
+      // 옛 테이블씬 주소는 아티메뉴로 보낸다 (2026-12-31). 결제 알림·예약 작업이 부르는 /api는 그대로 둔다.
+      { source: "/:path((?!api/).*)", has: [{ type: "host", value: "tablescene-menu-site2.vercel.app" }], destination: "https://artimenu-site.vercel.app/:path", permanent: true },
       { source: "/apply/order", destination: "/apply", permanent: true },
       { source: "/services/order", destination: "/", permanent: true },
       { source: "/services/pro-v1", destination: "/", permanent: true },
