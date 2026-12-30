@@ -10,11 +10,11 @@ import { ChevronRight } from "@/app/components/ui/site-arrow";
 import { Mail, SupportSparkle } from "@/app/components/ui/site-icon";
 import { SITE_SUPPORT_LINKS } from "@/lib/site-support-navigation";
 
-/** One restaurant photo a page: an evening dining room, a dim velvet lounge, a bright trattoria. */
+/** One restaurant photo a page: all dark wood and amber light: copper kitchen lamps, wine glasses, velvet chairs. */
 const SUPPORT_PHOTOS: Readonly<Record<string, string>> = {
-  "/faq": "/assets/support-v1/faq.webp",
-  "/faq/notices": "/assets/support-v1/notices.webp",
-  "/guides": "/assets/support-v1/guides.webp",
+  "/faq": "/assets/support-v1/kitchen.webp",
+  "/faq/notices": "/assets/support-v1/wine-glasses.webp",
+  "/guides": "/assets/support-v1/velvet-chairs.webp",
 };
 
 /** 고객센터 top: a photo band (kicker, page title, optional lead/search) above a white bar with the three support tabs (SupFaq canvas, 2026-12-05). */
