@@ -29,7 +29,7 @@ export function AmTemplateCard({ media, meta, name, href, heading: Heading = "h3
   /** "media" (sheet ⑪ catalog, 2026-12-06): no card box; the actions sit on the photo's bottom edge and rise on
    * hover or keyboard focus (always shown on touch screens), and the chips read as one quiet text line. */
   actionsPlacement?: "body" | "media";
-  /** Sheet ⑤ band on the photo's top-left corner, e.g. "NEW" (orange). */
+  /** Sheet ⑤ band on the photo's top-left corner, e.g. "NEW" (black). */
   badge?: string;
   [key: `data-${string}`]: string | undefined;
 }) {
