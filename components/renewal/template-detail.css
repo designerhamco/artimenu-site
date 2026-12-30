@@ -108,9 +108,10 @@
   .am .am-detail-related { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Tablets keep the two-column layout with a narrow features column: the chips wrap there. */
+/* Tablets keep the two-column layout with a narrow features column (350–400px): one row that scrolls sideways, as on phones. */
 @media (min-width: 768px) and (max-width: 1023px) {
-  .am .am-detail-fchips { flex-wrap: wrap; gap: 8px; }
+  .am .am-detail-fchips { gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .am .am-detail-fchips::-webkit-scrollbar { display: none; }
   .am .am-detail-fchips > button { flex: none; padding: 0 14px; font-size: 14px; }
 }
 @media (max-width: 767px) {
