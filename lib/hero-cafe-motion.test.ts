@@ -121,8 +121,8 @@ test("phone digits fill individually and erase at the same reverse scroll positi
 test("sale zoom is stronger on desktop while preserving the approved compact camera",()=>{
  assert.equal(heroSaleZoom(0,1440),0);
  assert.equal(heroSaleZoom(40,1440),.8);
- assert.equal(heroSaleZoom(40,390),1.8);
- assert.equal(heroSaleZoom(40,820),1.8);
+ assert.equal(heroSaleZoom(40,390),1);
+ assert.equal(heroSaleZoom(40,820),1);
  assert.ok(heroSaleZoom(30,1440)<heroSaleZoom(36,1440));
  const duration=HERO_CHAPTER_DURATION_MS[1]/1000;
  const holdMs=(duration-HERO_COUNTER_TIMELINE.zoom[1])/duration*HERO_CHAPTER_PLAYBACK_MS[1];

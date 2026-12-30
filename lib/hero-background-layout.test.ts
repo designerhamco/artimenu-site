@@ -58,8 +58,8 @@ test("hero photos are served as flattened WebP, lighter than their SVG sources",
   }
 });
 
-test("2026-12-18 hero camera puts each device beside the copy (66% of the content) or above it when stacked, and the photo always covers the screen", async () => {
-  const { heroDeviceCamera, HERO_DEVICE_CENTERS } = await import("./hero-background-layout");
+test("2026-12-30 hero camera puts each device on its own place beside the copy, or whole above it when stacked, without a bare photo edge", async () => {
+  const { heroDeviceCamera, HERO_DEVICE_CENTERS, HERO_SIDE_FRAMES } = await import("./hero-background-layout");
   const views = [
     { width: 1440, height: 900, contentLeft: 220, contentWidth: 1000, stacked: false },
     { width: 2560, height: 1080, contentLeft: 680, contentWidth: 1200, stacked: false },
@@ -68,12 +68,14 @@ test("2026-12-18 hero camera puts each device beside the copy (66% of the conten
   for (const view of views) for (const [scene, center] of Object.entries(HERO_DEVICE_CENTERS)) for (const zoom of [1, 1.07]) {
     const camera = heroDeviceCamera(view, scene as keyof typeof HERO_DEVICE_CENTERS, center, zoom);
     const x = camera.x + center[0] * camera.scale, y = camera.y + center[1] * camera.scale;
-    const target = view.stacked ? [view.width / 2, view.height * .37] : [view.contentLeft + view.contentWidth * .805, view.height * .52];
+    const target = view.stacked ? [view.width / 2, view.height * .37] : [view.contentLeft + view.contentWidth * HERO_SIDE_FRAMES[scene as keyof typeof HERO_SIDE_FRAMES].x, view.height * .52];
     // The device stays on its mark unless the photo edge would show.
-    if (camera.y > view.height - 1280 * camera.scale + 1e-6 && camera.y < 256 * camera.scale - 1e-6) assert.ok(Math.abs(y - target[1]) < 1e-6, `${scene} y at ${view.width}`);
+    if (!view.stacked && camera.y > view.height - 1280 * camera.scale + 1e-6 && camera.y < 256 * camera.scale - 1e-6) assert.ok(Math.abs(y - target[1]) < 1e-6, `${scene} y at ${view.width}`);
     assert.ok(Math.abs(x - target[0]) < 1e-6, `${scene} x at ${view.width}`);
     assert.ok(camera.x - 1536 * camera.scale <= 0 && camera.x + 3072 * camera.scale >= view.width);
-    assert.ok(camera.y - 256 * camera.scale <= 1e-6 && camera.y + 1280 * camera.scale >= view.height - 1e-6);
+    assert.ok(camera.y - 256 * camera.scale <= (view.stacked ? view.height * .08 : 0) + 1e-6);
+    // Stacked photos end above the copy and fade there; they still reach past the middle of the screen.
+    assert.ok(camera.y + 1280 * camera.scale >= view.height * (view.stacked ? .5 : 1) - 1e-6);
   }
   // Wide monitors keep the device inside the 1600px content, not at the screen's 66%.
   const wide = heroDeviceCamera(views[1], "counter", HERO_DEVICE_CENTERS.counter);

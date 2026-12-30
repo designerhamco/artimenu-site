@@ -51,26 +51,30 @@ export const HERO_RESPONSIVE_COMPOSITIONS = (["ultrawide", "wide"] as const).map
 export const HERO_DEVICE_CENTERS = {
   venue: [1020, 450], counter: [1045, 495], dining: [830, 530], phone: [945, 485],
 } as const satisfies Record<typeof scenes[number], readonly [number, number]>;
-/** Stacked (phone) layout scale per scene at a 390×844 screen, as drawn in HeroLeftMobile. */
-export const HERO_STACKED_SCALES = { venue: .52, counter: .55, dining: .5, phone: .62 } as const;
+/** Stacked (phone) layout scale per scene at a 390×844 screen: the whole device fits the width (2026-12-30; was cropped). */
+export const HERO_STACKED_SCALES = { venue: .285, counter: .46, dining: .41, phone: .52 } as const;
+/** Beside the copy: photo scale and place on the home column per scene (2026-12-30; every scene was 1.06 at 80.5%). */
+export const HERO_SIDE_FRAMES = {
+  venue: { scale: .74, x: .755 }, counter: { scale: 1, x: .7 }, dining: { scale: .98, x: .7 }, phone: { scale: 1.06, x: .78 },
+} as const satisfies Record<typeof scenes[number], { scale: number; x: number }>;
 /** Each scene grows slowly to this scale while it plays. */
 export const HERO_SCENE_GROWTH = 1.07;
 
 export type HeroViewport = { width: number; height: number; contentLeft: number; contentWidth: number; stacked: boolean };
 
-/** Where a scene's device sits: 80.5% of the home column at 52% height beside the copy,
- * or the top third above the copy when stacked. The photo always covers the screen. */
+/** Where a scene's device sits: beside the copy at 52% height, or above the copy when stacked. Beside the copy the photo
+ * always covers the screen; when stacked it covers both sides, starts within the header and fades into the dark copy area below. */
 export function heroDeviceCamera(view: HeroViewport, scene: typeof scenes[number], focus: readonly number[], zoom = 1) {
   const { width, height, contentLeft, contentWidth, stacked } = view;
   const base = stacked
-    ? Math.max(HERO_STACKED_SCALES[scene] * Math.min(width / 390, height / 844), height / 1536)
-    : 1.06 * Math.min(height / 1024, width / 1638);
+    ? HERO_STACKED_SCALES[scene] * Math.min(width / 390, height / 844)
+    : HERO_SIDE_FRAMES[scene].scale * Math.min(height / 1024, width / 1638);
   const scale = base * zoom;
-  const target = stacked ? [width / 2, height * .37] : [contentLeft + contentWidth * .805, height * .52];
+  const target = stacked ? [width / 2, height * .37] : [contentLeft + contentWidth * HERO_SIDE_FRAMES[scene].x, height * .52];
   const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
   return {
     x: clamp(target[0] - focus[0] * scale, width - 3072 * scale, 1536 * scale),
-    y: clamp(target[1] - focus[1] * scale, height - 1280 * scale, 256 * scale),
+    y: stacked ? Math.min(256 * scale + height * .08, target[1] - focus[1] * scale) : clamp(target[1] - focus[1] * scale, height - 1280 * scale, 256 * scale),
     scale,
   };
 }

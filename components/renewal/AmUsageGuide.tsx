@@ -225,6 +225,14 @@ export default function AmUsageGuide({ initialPlan = "basic", help }: { initialP
           <div className="am-sup-two">
             <nav className="am-sup-side" aria-label="이 페이지의 가이드">
               <p className="am-sup-side-title" aria-hidden="true">이 페이지의 가이드</p>
+              {/* Phones pick the guide from one select instead of the button row (2026-12-30). */}
+              <select className="am-select am-sup-toc-select" aria-label="가이드 고르기" value={current} onChange={event => {
+                const id = event.currentTarget.value;
+                setCurrent(id);
+                document.getElementById(id)?.scrollIntoView();
+              }}>
+                {sections.map((section, index) => <option key={section.id} value={`${plan}-${section.id}`}>{`${String(index + 1).padStart(2, "0")} ${section.title}`}</option>)}
+              </select>
               <div className="am-sup-toc">
                 {sections.map((section, index) => (
                   <a key={section.id} href={`#${plan}-${section.id}`} aria-current={current === `${plan}-${section.id}` ? "location" : undefined}>
