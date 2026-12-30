@@ -156,10 +156,16 @@ function getBasicDetailFeatures(template: PublicTemplateDetail): TemplateDetailF
       { title: "스위치 하나로 켜고 끄기", description: "대표 영역을 끄면 그 자리까지 메뉴로 채워져요.", image: basicShot("cover-off") },
     ] },
     { id: "images", label: "상품 이미지", on: supported.images, note: null, slides: [
-      { title: "썸네일로 메뉴를 소개", description: "상품 이미지를 켜면 메뉴 이름 옆에 작은 사진이 나타나요.", image: basicShot("images-thumbs") },
-      { title: "사진을 누르면 더 크게", description: "썸네일을 누르면 큰 사진으로 메뉴를 자세히 볼 수 있어요.", image: basicShot("images-zoom") },
-      { title: "글자만으로 간결하게", description: "상품 사진을 끄면 메뉴 이름과 설명 중심으로 보여줘요.", image: basicShot("images-off") },
-      ...(album ? [{ title: "앨범 사진 비율 선택", description: "1:1, 4:5, 5:4 중 메뉴 사진에 어울리는 비율을 고를 수 있어요. 화면은 4:5예요.", image: basicShot("album-ratio") }] : []),
+      ...(album ? [
+        { title: "앨범처럼 사진을 크게", description: "메뉴마다 큰 사진을 먼저 보여 주고, 이름과 가격은 사진 아래에 나와요.", image: basicShot("album") },
+        { title: "사진을 누르면 더 크게", description: "사진을 누르면 큰 사진으로 메뉴를 자세히 볼 수 있어요.", image: basicShot("album-zoom") },
+        { title: "앨범 사진 비율 선택", description: "1:1, 4:5, 5:4 중 메뉴 사진에 어울리는 비율을 고를 수 있어요. 화면은 4:5예요.", image: basicShot("album-ratio") },
+        { title: "글자만으로 간결하게", description: "상품 사진을 끄면 메뉴 이름과 설명 중심으로 보여줘요.", image: basicShot("album-off") },
+      ] : [
+        { title: "썸네일로 메뉴를 소개", description: "상품 이미지를 켜면 메뉴 이름 옆에 작은 사진이 나타나요.", image: basicShot("images-thumbs") },
+        { title: "사진을 누르면 더 크게", description: "썸네일을 누르면 큰 사진으로 메뉴를 자세히 볼 수 있어요.", image: basicShot("images-zoom") },
+        { title: "글자만으로 간결하게", description: "상품 사진을 끄면 메뉴 이름과 설명 중심으로 보여줘요.", image: basicShot("images-off") },
+      ]),
     ] },
     { id: "prices", label: "가격 옵션", on: supported.prices, note: null, slides: [
       { title: "HOT·ICE를 나란히", description: "카테고리에 가격 열을 더해 온도별 가격을 한 줄에 보여주세요.", image: basicShot("prices-hot-ice") },
