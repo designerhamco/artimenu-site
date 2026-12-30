@@ -26,7 +26,14 @@ for (const [templateKey, translations] of Object.entries(SINGLE_PAGE_STARTER_TRA
           "vanilla-bean-latte",
           "lemon-sparkling",
         ])
-      : new Set<string>();
+      : templateKey === "restaurant_aonami_a"
+        ? new Set([
+            "edamame", "tako-wasabi", "agedashi-tofu", "nasu-dengaku", "chawanmushi", "karaage",
+            "sushi-sake", "sushi-hirame", "sushi-akami", "sushi-otoro", "sushi-hotate", "sushi-amaebi", "sushi-unagi", "sushi-tamago",
+            "matcha-ice-cream", "warabi-mochi", "yuzu-sorbet", "dorayaki",
+            "draft-beer", "yuzu-highball", "umeshu-soda", "hojicha",
+          ])
+        : new Set<string>();
 
     assert.equal(pageKeys.length, preset.pages.length, "Korean starter pages must have stable keys");
     assert.equal(categoryKeys.length, preset.pages.flatMap((page) => page.categories).length, "Korean starter categories must have stable keys");

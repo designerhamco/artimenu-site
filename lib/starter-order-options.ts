@@ -76,6 +76,13 @@ const TEMPLATE_OPTIONS: Record<string, Record<string, StarterCategoryOrderOption
       espresso: { groups: [group("커피 옵션", [["샷 추가", 500], ["디카페인 변경", 500]], { max: 2 })] },
     } },
   },
+  restaurant_aonami_a: {
+    sashimi: { allowRequest: true, groups: [group("추가", [["생와사비", 1000], ["밥 추가", 2000]], { max: 2 })] },
+    sushi: { groups: [group("와사비", [["와사비 적게", 0], ["와사비 빼기", 0]])] },
+    maki: { groups: [group("추가 토핑", [["날치알", 1500], ["아보카도", 2000]], { max: 2 })] },
+    donburi: { allowRequest: true, groups: [group("추가", [["밥 추가", 2000], ["온천 달걀", 1500], ["미소국", 2000]], { max: 3 })] },
+    drink: { groups: [ICE], items: { "draft-beer": null, hojicha: { groups: [group("온도", [["따뜻하게", 0], ["차갑게", 0]], { required: true })] } } },
+  },
   fast_food_loop_bagel_a: {
     "classic-bagels": { groups: [
       group("베이글 옵션", [["토스팅", 0], ["반으로 커팅", 0]], { max: 2 }),

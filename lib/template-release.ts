@@ -6,6 +6,7 @@
  * list existed are not listed, so they never show NEW.
  */
 export const TEMPLATE_RELEASE_DATES: Readonly<Record<string, string>> = {
+  "restaurant_aonami_a": "2026-12-30",
   "display-screen": "2026-12-30",
   "display-screen-album": "2026-12-30",
 };

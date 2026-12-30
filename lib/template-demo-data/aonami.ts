@@ -53,11 +53,13 @@ const categories: StarterPreset["pages"][number]["categories"] = [
     dish("matcha-ice-cream", "말차 아이스크림", 5000),
     dish("warabi-mochi", "와라비 모찌", 7000),
     dish("yuzu-sorbet", "유자 셔벗", 6000),
+    dish("dorayaki", "도라야키", 5000),
   ] },
   { key: "sake", name: "SAKE", section_key: "dessert_drink", price_columns: [{ key: "glass", label: "GLASS" }, { key: "bottle", label: "BOTTLE" }], items: [
     sake("junmai", "준마이", 9000, 58000, "쌀의 감칠맛이 또렷한 담백한 술"),
     sake("junmai-ginjo", "준마이 긴조", 12000, 78000, "은은한 과실 향이 도는 산뜻한 술"),
     sake("junmai-daiginjo", "준마이 다이긴조", 16000, 110000, "맑고 화사한 향이 길게 남는 술"),
+    sake("nigori", "니고리", 11000, 68000, "쌀 앙금이 남아 부드럽고 달콤한 술"),
   ] },
   { key: "drink", name: "DRINK", section_key: "dessert_drink", items: [
     dish("draft-beer", "생맥주", 7000),
@@ -69,6 +71,7 @@ const categories: StarterPreset["pages"][number]["categories"] = [
 
 export const AONAMI_STARTER: StarterPreset = {
   key: "restaurant",
+  sample_items_visible: true,
   template_key: "restaurant_aonami_a",
   site: {
     restaurant_name: "AONAMI",

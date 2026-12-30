@@ -96,6 +96,18 @@ export const ORDER_OPTION_COPY: Record<string, readonly [string, string, string]
   "포카치아": ["Focaccia", "フォカッチャ", "佛卡夏面包"],
   "플레인 크림치즈": ["Plain cream cheese", "プレーンクリームチーズ", "原味奶油奶酪"],
   "허니 월넛 크림치즈": ["Honey walnut cream cheese", "ハニーウォルナッツクリームチーズ", "蜂蜜核桃奶油奶酪"],
+  // AONAMI
+  "와사비": ["Wasabi", "わさび", "芥末"],
+  "온도": ["Temperature", "温度", "温度"],
+  "생와사비": ["Fresh wasabi", "生わさび", "现磨芥末"],
+  "밥 추가": ["Extra rice", "ごはん追加", "加米饭"],
+  "와사비 적게": ["Less wasabi", "わさび少なめ", "少芥末"],
+  "와사비 빼기": ["No wasabi", "さび抜き", "不要芥末"],
+  "날치알": ["Flying fish roe", "とびこ", "飞鱼籽"],
+  "온천 달걀": ["Onsen egg", "温泉卵", "温泉蛋"],
+  "미소국": ["Miso soup", "味噌汁", "味噌汤"],
+  "따뜻하게": ["Hot", "ホット", "热"],
+  "차갑게": ["Cold", "アイス", "冰"],
 };
 
 /** A priced 코스 as an order line ("시그니처 · 코스"); a translated name that already says it is not doubled ("招牌套餐"). */

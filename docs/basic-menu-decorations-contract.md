@@ -103,3 +103,10 @@ ONUE(`restaurant_onue_a`)와 기본 좌상단(`basic-upper-left`)은 패턴 띠�
 ## 디스플레이 장식 (2026-12-29)
 
 썸머블루는 카테고리명 아래 선과 메뉴명–가격 연결선만 지원한다. 같은 장식 탭과 `design.decorations`를 쓰지만 선은 공통 CSS가 아니라 `DisplayMenuA`가 화면 크기에 비례해 직접 그린다. 자세한 규칙은 [디스플레이 계약](display-template-contract.md)을 따른다.
+
+## AONAMI 일식 템플릿 (2026-12-30)
+
+- 베이직 디자이너 템플릿 `restaurant_aonami_a`는 상단행 고정형 · 리스트형이며 반고흐와 같은 렌더러(`CafeSundayLineA`)를 쓴다. 새 배치나 새 데이터는 없다. 모양은 편집기에서 바꿀 수 있는 값(로고 이미지, 영문 Oswald · 한글 Pretendard, 글자색, 장식, 패턴 띠)으로만 만든다.
+- 상·하단 띠는 템플릿 기본 패턴(물결무늬, 28px)이다. 기본 패턴은 `lib/menu-pattern-bands.ts`의 `NATIVE_PATTERN_BANDS` 한 곳에서 관리한다(루프베이글 체크무늬, 아오나미 물결무늬). 점주가 이미지를 올리면 그 이미지가 우선하고, 장식 기능에서 끌 수 있다.
+- 스타터는 `lib/template-demo-data/aonami.ts`, 영·중·일 번역은 `aonami-translations.ts`, 주문 옵션은 `lib/starter-order-options.ts`에 있다. 할인 칩은 카운트다운형 1개와 자유 문구형 1개, 일반 칩은 인기·추천이다.
+- 판매 전에 `supabase/migrations/20261230060000_add_aonami_template.sql`을 운영 DB에 먼저 적용해야 한다. 적용 전에는 이용권이 있는 사장님이 이 템플릿으로 바꾸면 DB가 거절한다. (2026-12-30 현재 미적용)

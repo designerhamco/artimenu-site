@@ -118,6 +118,9 @@ const catalogGalleries: Readonly<Partial<Record<string, readonly CatalogImage[]>
     { src: '/template-previews/restaurant_onue_a-desktop-20261229.jpg', label: 'PC 메뉴 모니터' },
     { src: '/template-previews/restaurant_onue_a-tablet-kiosk-20261229.jpg', label: '태블릿 키오스크' },
   ],
+  restaurant_aonami_a: [
+    { src: '/template-previews/restaurant_aonami_a-devices-20261230.jpg', label: '태블릿과 모바일 메뉴판' },
+  ],
   fast_food_loop_bagel_a: [
     { src: '/template-previews/fast_food_loop_bagel_a-mobile-20261229b.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/fast_food_loop_bagel_a-desktop-20261229b.jpg', label: 'PC 메뉴 모니터' },

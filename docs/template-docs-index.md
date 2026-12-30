@@ -52,7 +52,7 @@ ID·renderer key·서비스·구조·상품 표시 형식을 분리해서 다룬
 
 베이직 기본 디자인은 `cafe_design_a` renderer를 공유한다. 다이닝 전면형은 `dining_aube_table_a`, 좌측형은 `dining_aube_table_b`를 사용한다. 다이닝 두 기본 구조의 스타터 예시는 같은 중립 메뉴 원본을 사용한다. 목록과 카탈로그는 [catalog-designs](../lib/catalog-designs.ts)에서 구성하며, 은퇴/호환 renderer의 존재는 신규 판매 등록을 뜻하지 않는다.
 
-현재 전체 카탈로그는 기본 11종과 디자이너 10종(Basic 7, Dining 2, Display 1)의 21종이다. 이 수와 표는 등록 변경 시 함께 갱신한다. Display는 Basic/Dining 기본 디자인 구조표에 포함하지 않는다.
+현재 전체 카탈로그는 기본 12종(Basic 6, Dining 4, Display 2)과 디자이너 10종(Basic 7, Dining 2, Display 1)의 22종이다. 이 수와 표는 등록 변경 시 함께 갱신한다. Display는 Basic/Dining 기본 디자인 구조표에 포함하지 않는다.
 
 ## 구조별 레이아웃 경계
 
@@ -68,7 +68,7 @@ ID·renderer key·서비스·구조·상품 표시 형식을 분리해서 다룬
 
 좌상단 기본형/ONUE의 사진 대표영역은 PC·태블릿 4:3, 모바일 1:1이다. 일반 대표 이미지, 로고, 상품 앨범 이미지, 위젯의 비율을 이 비율과 혼동하지 않는다. [공통 계약](template-spacing-contract.md)의 해당 기기·구조별 최신 절을 따른다.
 
-디자이너 Basic의 등록 구조는 [one-page-layout-shells](../lib/one-page-layout-shells.ts)를 따른다. REAL MATCHA·Loop Bagel은 왼쪽 대표열, Sunday Roasters·Van Gogh는 중앙 가게명의 상단행, MELLOW는 왼쪽 로고 상단행, ROSY ORANGE는 중앙열, ONUE는 첫 패널 상단 배치다. 공통 규칙을 적용하면서 각 스킨의 승인된 장식·색상·비율은 보존한다.
+디자이너 Basic의 등록 구조는 [one-page-layout-shells](../lib/one-page-layout-shells.ts)를 따른다. REAL MATCHA·Loop Bagel은 왼쪽 대표열, Sunday Roasters·Van Gogh·AONAMI(일식, `restaurant_aonami_a`)는 중앙 가게명·로고의 상단행, MELLOW는 왼쪽 로고 상단행, ROSY ORANGE는 중앙열, ONUE는 첫 패널 상단 배치다. 공통 규칙을 적용하면서 각 스킨의 승인된 장식·색상·비율은 보존한다.
 
 ## 리스트형·앨범형과 배치 규칙
 

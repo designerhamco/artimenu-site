@@ -18,6 +18,7 @@ test("사용 가능한 다이닝 템플릿을 페이지 등급에 맞는 교체 
       "cafe_sunday_line_a",
       "cafe_van_gogh_a",
       "restaurant_onue_a",
+      "restaurant_aonami_a",
       "dining_aube_table_a",
       "dining_aube_table_b",
       "fast_food_loop_bagel_a",
