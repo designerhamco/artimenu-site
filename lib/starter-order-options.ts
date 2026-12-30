@@ -39,6 +39,9 @@ const CAFE: Record<string, StarterCategoryOrderOptions> = {
   bakery: { groups: [BAKERY_SIDE] },
 };
 
+const DIM_SUM_SAUCE = group("소스", [["간장 소스", 0], ["고추기름", 0]], { max: 2 });
+const FLOWER_BUNS = group("추가", [["꽃빵 튀김", 4000]]);
+
 const TEMPLATE_OPTIONS: Record<string, Record<string, StarterCategoryOrderOptions>> = {
   cafe_design_a: {
     "signature-coffee": { groups: [group("추가 옵션", [["말차 샷 추가", 800], ["크림 추가", 700]], { max: 2 }), MILK] },
@@ -168,9 +171,10 @@ const TEMPLATE_OPTIONS: Record<string, Record<string, StarterCategoryOrderOption
     drinks: { groups: [ICE], items: { americano: { groups: [COFFEE_EXTRA, ICE] }, "matcha-latte": { groups: [MILK, ICE] } } },
   },
   dining_suachu_a: {
-    cold: { allowRequest: true, groups: [] },
-    seafood: { allowRequest: true, groups: [], items: { "chili-shrimp": { groups: [group("추가", [["꽃빵 튀김", 4000]])] } } },
-    meat: { allowRequest: true, groups: [], items: { "dongpo-pork": { groups: [group("추가", [["꽃빵 튀김", 4000]])] } } },
+    starters: { allowRequest: true, groups: [], items: {
+      xiaolongbao: { groups: [DIM_SUM_SAUCE] }, hagao: { groups: [DIM_SUM_SAUCE] }, "siu-mai": { groups: [DIM_SUM_SAUCE] }, "spring-rolls": { groups: [DIM_SUM_SAUCE] },
+    } },
+    mains: { allowRequest: true, groups: [], items: { "chili-shrimp": { groups: [FLOWER_BUNS] }, "dongpo-pork": { groups: [FLOWER_BUNS] } } },
     rice: { allowRequest: true, groups: [], items: {
       jjamppong: { groups: [group("맵기", [["순한맛", 0], ["보통맛", 0], ["매운맛", 0]], { required: true }), group("추가", [["곱빼기", 3000]])] },
       jajangmyeon: { groups: [group("추가", [["곱빼기", 3000], ["계란 프라이", 1000]], { max: 2 })] },

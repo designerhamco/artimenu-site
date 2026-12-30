@@ -25,3 +25,10 @@ test("resetting the design brings back the starter cover tint", () => {
     assert.equal(reset.pageSettings.cover_text_visible, false, "a design reset keeps the owner's cover text choice");
   }
 });
+
+test("SUACHU centres its course page and never looks limited to four menus", () => {
+  const pages = getStarterPreset("dining_suachu_a", null).pages;
+  const course = pages.find(page => page.categories.some(category => category.course_price != null));
+  assert.equal(course?.text_alignment, "center");
+  assert.deepEqual(pages.filter(page => page !== course).map(page => page.categories.map(category => category.items.length)), [[8], [8, 4], [4]]);
+});
