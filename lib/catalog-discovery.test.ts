@@ -78,10 +78,11 @@ test("CSV and repeated URL choices restore in canonical order with unknown and d
   assert.deepEqual(normalizeCatalogFilters({ industry: "unknown", mood: [null], color: { red: true }, layout: "all" }, "designer"), { industry: [], mood: [], color: [], layout: [] });
 });
 
-test("standard designs use only layout and search; Display facets remain effective with a retained standard kind", () => {
+test("standard designs use only layout and search; Display follows the same kinds", () => {
   assert.deepEqual(normalizeCatalogFilters({ industry: "album", mood: "cozy", color: "red" }, "standard"), { industry: [], mood: [], color: [], layout: ["album"] });
   assert.equal(filterCatalogDesigns("basic", "standard", ["japanese"], ["list", "album"], { mood: ["cozy"], color: ["red"] }).length, 6);
   assert.equal(filterCatalogDesigns("basic", "standard", [], ["list", "album"], { query: "앨범" }).length, 2);
-  assert.equal(filterCatalogDesigns("display", "standard", [], [], { color: ["red"] }).length, 0);
-  assert.equal(filterCatalogDesigns("display", "standard", [], [], { color: ["blue", "red"] }).length, 1);
+  assert.equal(filterCatalogDesigns("display", "standard", [], [], { color: ["red"] }).length, 2);
+  assert.equal(filterCatalogDesigns("display", "designer", [], [], { color: ["blue", "red"] }).length, 1);
+  assert.deepEqual(filterCatalogDesigns("display", "standard", [], ["album"]).map(design => design.id), ["display-screen-album"]);
 });

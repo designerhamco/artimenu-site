@@ -44,7 +44,7 @@ export function getCatalogPricing(service: 'basic'|'dining', _kind: CatalogKind)
   return {regularMonthly:getMenuPlanMonthlyPrice(service,'all','regular'),earlyBirdMonthly:getMenuPlanMonthlyPrice(service,'all','earlyBird')};
 }
 export function getCatalogStartHref(service: CatalogService, templateKey: string, designId: string) {
-  if(service==='display') return `/apply/display?template=${templateKey}`;
+  if(service==='display') return `/apply/display?template=${templateKey}${designId===templateKey?'':`&design=${designId}`}`;
   return `/apply/basic?${new URLSearchParams({product:service==='dining'?'business_basic_multi_monthly':'business_basic_single_monthly',template:templateKey,design:designId})}`;
 }
 // Card metadata follows the renderer's registered shell; it never configures it.
@@ -67,6 +67,7 @@ function standardThumbnail(id: string, service: string): CatalogImage {
   // Retired design: no longer selectable, kept for menus that still use it.
   if (id === "basic-center-column") return { src: "/template-previews/default-basic-center-column-20261119-current.jpg", label: "메뉴판 디자인" };
   const base = `/template-previews/default-${id}`;
+  if (service === "display") return { src: `${base}-screens-20261230.jpg`, label: "TV 화면 3대" };
   return service === "dining"
     ? { src: `${base}-tablet-20261229.jpg`, label: "태블릿 메뉴판", motion: `${base}-tablet-motion-20261229.webp` }
     : { src: `${base}-devices-20261229.jpg`, label: "태블릿과 모바일 메뉴판" };
@@ -179,9 +180,8 @@ export function normalizeCatalogFilters(input: { industry?: unknown; layout?: un
 }
 export function filterCatalogDesigns(service: CatalogService, kind: CatalogKind, filter: string | readonly string[] = 'all', layout: CatalogLayoutFilter | readonly CatalogLayoutFilter[] = 'all', facets: { mood?: CatalogMoodFilter | readonly CatalogMoodFilter[]; color?: CatalogColorFilter | readonly CatalogColorFilter[]; query?: string } = {}) {
   const search = normalizeCatalogSearch(facets.query);
-  const effectiveKind = service === "display" ? "designer" : kind;
-  const selections = normalizeCatalogFilters({ industry: filter, layout: layout === "all" ? undefined : layout, ...facets }, effectiveKind);
-  return catalogDesigns.filter(design => design.service === service && design.kind === effectiveKind)
+  const selections = normalizeCatalogFilters({ industry: filter, layout: layout === "all" ? undefined : layout, ...facets }, kind);
+  return catalogDesigns.filter(design => design.service === service && design.kind === kind)
     .filter(design => !selections.industry.length || selections.industry.some(key => CATALOG_INDUSTRIES.find(industry => industry.key === key)!.categories.some(category => design.categories.includes(category as TemplateCategoryKey))))
     .filter(design => !selections.layout.length || selections.layout.includes(design.itemLayout))
     .filter(design => !selections.mood.length || selections.mood.some(mood => design.moods.includes(mood)))

@@ -14,7 +14,7 @@ import { normalizeAubeTableCoverBackgroundOpacity } from "./aube-table";
 import { MOCHA_FOREST_PANEL_COLORS } from "./mocha-forest-panels";
 import { MENU_DECORATION_LINES, nativeMenuDecorationVisible, normalizeMenuDecorations, readMenuDecorations, supportsMenuDecorations, type MenuDecorationLine, type MenuDecorations } from "./menu-decorations";
 import { getMenuPatternBands, supportsMenuPatternBands } from "./menu-pattern-bands";
-import { applyDisplayDesignDraft, DISPLAY_NATIVE_COLORS, isDisplayMenuTemplate, readDisplayMenuDesign } from "./display-menu-design";
+import { applyDisplayDesignDraft, getDisplayNativeColors, isDisplayMenuTemplate, readDisplayMenuDesign } from "./display-menu-design";
 import { getSidebarAutoInk } from "./menu-interaction-theme";
 
 export const PREVIEW_FONT_GROUPS = ["brand", "category", "other"] as const;
@@ -95,7 +95,8 @@ export function previewDesignDefaults(data: MenuPageData) {
   const backgrounds = getMenuDesignBackgrounds(key, data.menuSite.page_settings);
   const savedDesignId = record(data.menuSite.settings).menu_design_id;
   const neutral = data.menuSite.id.startsWith("default-design-preview-") || Boolean(getDefaultDesignReview(typeof savedDesignId === "string" ? savedDesignId : undefined, key ?? ""));
-  const page = display ? display.pageBackground ?? DISPLAY_NATIVE_COLORS.page : backgrounds.page ?? (key === "cafe_mocha_forest_a" ? MOCHA_FOREST_PANEL_COLORS.ivory : !neutral && key === "dining_aube_table_b" ? "#F7F2EA" : getResolvedBackgroundColor(key, data.menuSite.page_settings));
+  const displayNative = getDisplayNativeColors(neutral);
+  const page = display ? display.pageBackground ?? displayNative.page : backgrounds.page ?? (key === "cafe_mocha_forest_a" ? MOCHA_FOREST_PANEL_COLORS.ivory : !neutral && key === "dining_aube_table_b" ? "#F7F2EA" : getResolvedBackgroundColor(key, data.menuSite.page_settings));
   const badge = mergeBadgeStyles(key, getCustomBadgeStyles(data.menuSite.settings, data.menuSite.page_settings))[display ? "best" : "default"];
   const savedChips = readPreviewChipColors(record(record(data.menuSite.page_settings).design).chipColors);
   const saleBackground = savedChips.saleBackground ?? data.timeSales?.[0]?.badgeBackgroundColor ?? DEFAULT_TIME_SALE_BADGE_BACKGROUND_COLOR;
@@ -114,7 +115,7 @@ export function previewDesignDefaults(data: MenuPageData) {
       representative: typography.typography_roles.supporting.color ?? "#191C1B",
       supporting: typography.typography_roles.supporting.color ?? "#191C1B",
       information: typography.typography_roles.supporting.color ?? "#191C1B",
-      ...(display ? { category: DISPLAY_NATIVE_COLORS.category, product: DISPLAY_NATIVE_COLORS.product, price: display.textColors.product ?? DISPLAY_NATIVE_COLORS.product, supporting: DISPLAY_NATIVE_COLORS.supporting } : {}),
+      ...(display ? { category: displayNative.category, product: displayNative.product, price: display.textColors.product ?? displayNative.product, supporting: displayNative.supporting } : {}),
     },
     fontFamily: { ko: typography.korean_font_key, en: typography.english_font_key },
     chipColors: { generalBackground: savedChips.generalBackground ?? badge.background_color, generalText: savedChips.generalText ?? badge.text_color, saleBackground, saleText: savedChips.saleText ?? getTemplateTimeSaleBadgeTextColor(key, saleBackground) },

@@ -1,4 +1,5 @@
 import { getMenuPlanSelection, getNewMenuPlanSelection, getRecoveredMenuPlanSnapshot } from "@/lib/menu-plan-contract";
+import { getDisplayStarterDesignId } from "@/lib/display-starter-design";
 import { initializePurchasedMenuDesign } from "@/lib/server/menu-plan-design-service";
 import { NextResponse } from "next/server";
 
@@ -118,6 +119,8 @@ type RecoverableSubscription = {
 };
 
 type NormalizedBusinessOrder = MenuOrderPayload & {
+  /** The design the new menu starts with; for Basic and Dining the same as menuDesignId. */
+  starterDesignId?: string;
   product_key:
     | "business_basic_monthly"
     | "business_basic_yearly"
@@ -457,6 +460,9 @@ function normalizeBusinessOrder(value: unknown, recoveryContract?: { amount: num
   const planKey = getString(payload.plan_key) || "basic";
   const restaurantType = getString(payload.restaurantType);
   const menuDesignId = recoveryContract ? recoveryContract.designId ?? undefined : product && ["business_basic_single_monthly", "business_basic_multi_monthly"].includes(product.productKey) ? getString(payload.menuDesignId) || templateKey : undefined;
+  // Display designs share one price: the design only picks the starter, never the amount or the plan contract.
+  const displayDesignId = isDisplayQaOrder ? getDisplayStarterDesignId(payload.menuDesignId, templateKey) : undefined;
+  if (displayDesignId === null) return null;
   const requestedServiceTier = !recoveryContract && menuDesignId ? getOrderServiceTier(payload.serviceTier) : undefined;
   if (requestedServiceTier === null) return null;
   const serviceTier = requestedServiceTier ?? undefined;
@@ -499,6 +505,7 @@ function normalizeBusinessOrder(value: unknown, recoveryContract?: { amount: num
 
   const order: NormalizedBusinessOrder = {
     menuDesignId,
+    starterDesignId: menuDesignId ?? (displayDesignId === templateKey ? undefined : displayDesignId),
     serviceTier,
     product_key: product.productKey as NormalizedBusinessOrder["product_key"],
     plan_type: product.planType,
@@ -1149,7 +1156,7 @@ async function createBusinessMenuSite({
   billingPeriod: SubscriptionBillingPeriod;
 }) {
   const settings = {
-    ...(order.menuDesignId ? {menu_design_id: order.menuDesignId} : {}),
+    ...(order.starterDesignId ? {menu_design_id: order.starterDesignId} : {}),
     source: "business_subscription",
     table_order: { ...NEW_MENU_TABLE_ORDER_SETTINGS },
     product_key: product.productKey,
@@ -1315,7 +1322,7 @@ async function createBusinessMenuSite({
       order.restaurantCategory,
       order.template_category,
       product.productKey,
-      { designId: order.menuDesignId }
+      { designId: order.starterDesignId }
     );
   } catch (error) {
     throw new BusinessSubscriptionRouteError(
@@ -2596,7 +2603,7 @@ export async function POST(request: Request) {
         restaurantCategory: (order as NormalizedBusinessOrder).restaurantCategory,
         templateCategory: (order as NormalizedBusinessOrder).template_category,
         productKey: product.productKey,
-        designId: (order as NormalizedBusinessOrder).menuDesignId,
+        designId: (order as NormalizedBusinessOrder).starterDesignId,
       });
     }
 
@@ -2610,7 +2617,9 @@ export async function POST(request: Request) {
       slug: menuSite.slug,
     });
 
-    if (mode === "new" && order?.menuDesignId) await initializePurchasedMenuDesign(adminSupabase, menuSite.id, order.menuDesignId);
+    // A recovered Display menu already has its design; never overwrite what the owner may have changed since.
+    const purchasedDesignId = order?.menuDesignId ?? (recoveredSubscriptionMenuSite ? undefined : order?.starterDesignId);
+    if (mode === "new" && purchasedDesignId) await initializePurchasedMenuDesign(adminSupabase, menuSite.id, purchasedDesignId);
 
     await markSubscriptionActive({
       adminSupabase,

@@ -1177,7 +1177,7 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
     return <><MenuPreviewDeviceFrame device={device} orientation={orientation} templateKey={templateKey} query={resolvedSearchParams}
       displayPages={templateKey === "display_menu_a" ? sortMenuPages(data.pages.filter(page => page.visible)).map(page => ({ id: page.id, title: page.title, split: normalizeMenuPageDisplaySettings(page.display_settings).menuLayoutType === "split_image_menu" })) : undefined}
       previewDesignDefaults={designDefaults} previewDisplayOptions={getTemplatePreviewOptions(localizedData, resolvedSearchParams)} previewDisplayDefaults={getTemplatePreviewOptions(localizedData, {})}
-      toolbarIdentity={previewToolbarIdentity(templateKey)} />{templateKey !== "display_menu_a" ? <MobilePreviewEntryNotice /> : null}</>;
+      toolbarIdentity={previewToolbarIdentity(templateKey === "display_menu_a" && defaultDesign ? defaultDesign.id : templateKey)} />{templateKey !== "display_menu_a" ? <MobilePreviewEntryNotice /> : null}</>;
   }
   if (templateKey === "cafe_real_matcha_paged_test") applyPagedMatchaFixture(data, getFirstParam(resolvedSearchParams.pageTest));
   const requestedRenderMode = Array.isArray(resolvedSearchParams.renderMode)

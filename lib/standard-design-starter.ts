@@ -1,7 +1,8 @@
 import { getBasicStandardCategories, translateBasicStandardText } from "./basic-standard-sample";
 import { translateDiningStarterText } from "./template-demo-data/starter-preview-localization";
 import type { StarterItem, StarterPreset } from "./menu-starter-presets";
-import { getDefaultDesignReview } from "./menu-design-policy";
+import { getDefaultDesignReview, type DefaultDesignReview } from "./menu-design-policy";
+import { getDisplayStandardPages, isDisplayStandardDesign } from "./display-standard-sample";
 import { getDefaultDesignOptions } from "./default-design-options";
 import { getNeutralDesignAppearance } from "./menu-design-mutation";
 import { diningSampleNames, getStandardDesignCopy, neutralizeDiningSampleText } from "./standard-design-copy";
@@ -15,10 +16,11 @@ export function buildStandardDesignStarter(source: StarterPreset, designId?: str
   if (!designId) return source;
   const design = getDefaultDesignReview(designId, targetTemplateKey ?? "");
   if (!design) {
-    if (designId.startsWith("basic-") || designId.startsWith("dining-")) throw new Error("기본 디자인과 생성할 템플릿이 일치하지 않습니다.");
+    if (designId.startsWith("basic-") || designId.startsWith("dining-") || designId.startsWith("display-")) throw new Error("기본 디자인과 생성할 템플릿이 일치하지 않습니다.");
     return source;
   }
   const preset = structuredClone(source);
+  if (isDisplayStandardDesign(design)) return buildDisplayStandardStarter(preset, design);
   const basic = design.layout.startsWith("basic-");
   const copy = getStandardDesignCopy(design);
   const options = getDefaultDesignOptions({ design: design.id });
@@ -87,6 +89,20 @@ export function buildStandardDesignStarter(source: StarterPreset, designId?: str
     preset.widgets = preset.widgets?.map(widget => ({...widget, image_url: "/placeholders/starter/default-menu-item.svg", image_path: null, visible: false}));
   }
   return preset;
+}
+
+/** The editor's "샘플로 되돌리기" for Display standard designs: the same menu pages a new menu starts with. */
+function buildDisplayStandardStarter(preset: StarterPreset, design: DefaultDesignReview): StarterPreset {
+  const album = design.itemLayout === "album";
+  return { ...preset, design_id: design.id, template_key: design.renderer,
+    site: { ...preset.site, restaurant_name: "ARTIMENU", restaurant_category: "음식점", restaurant_address: "", restaurant_phone: "", settings: getNeutralDesignAppearance() },
+    pages: getDisplayStandardPages(album).filter(page => page.type === "menu").map((page, index) => ({
+      key: `${design.id}-page-${index}`, title: page.title, legacy_section_key: "main_menu",
+      categories: page.categories.map(category => ({ ...category, description: null,
+        items: category.items.map(item => ({ ...item, description: "", image_url: album ? "/placeholders/starter/default-menu-item.svg" : null })) })),
+    })),
+    time_sales: undefined, widgets: undefined, mixed_content_order: undefined, featured_slides: undefined, featured_item_key: undefined, featured_item_name: undefined,
+  };
 }
 
 /** Translate neutral samples too, without restoring the renderer's sample store identity. */

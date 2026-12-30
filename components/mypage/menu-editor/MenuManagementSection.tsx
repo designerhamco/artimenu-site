@@ -238,6 +238,8 @@ type MenuItemPriceOption = Database["public"]["Tables"]["menu_item_price_options
 
 type MenuManagementSectionProps = {
   itemImageVisibility?: Record<string, boolean>;
+  /** Display 앨범형: the quantity notice counts photos on the screen. */
+  displayAlbum?: boolean;
   menuId: string;
   templateKey: string;
   /** Basic renewal: step position shown at the top of the structure card, e.g. "3 / 7 단계". */
@@ -5902,6 +5904,7 @@ export default function MenuManagementSection({
   badgeStyles: savedBadgeStyles,
   chipEditor: savedChipEditor = NO_CHIP_EDITOR,
   itemImageVisibility = {},
+  displayAlbum = false,
   editorLabels,
   starterPreset,
   canConfigurePcTabletLayoutMode = false,
@@ -6355,6 +6358,7 @@ export default function MenuManagementSection({
     const settings = getDraftedPageDisplaySettings(page);
     if (!supportsDisplayMenuQualityWarnings || settings.pageType !== "menu") return null;
     const quality = getDisplayMenuPageQuality({
+      album: displayAlbum,
       layoutType: settings.menuLayoutType === "split_image_menu" ? "split_image_menu" : "full_menu",
       categories: draftedCategories.filter((category) => category.menu_page_id === page.id),
       items: draftedItems,

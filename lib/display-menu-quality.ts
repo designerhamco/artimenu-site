@@ -6,9 +6,13 @@ import { getDisplayCategoryWeight, splitDisplayColumns } from "@/lib/display-men
  */
 export const DISPLAY_COLUMN_LIMITS = { readableItems: 10, manyItems: 11, tooManyItems: 17, manyCategories: 3 } as const;
 
-export type DisplayMenuPageQuality = { level: "ok" | "many" | "tooMany"; itemCount: number; categoryCount: number };
+export type DisplayMenuPageQuality = { level: "ok" | "many" | "tooMany"; itemCount: number; categoryCount: number; album?: { readableItems: number } };
 
-export function getDisplayMenuPageQuality({ layoutType, categories, items }: {
+/** 앨범형은 화면에 놓이는 사진 수로 판단한다 (2026-12-30). 분할 화면은 절반만 쓴다. */
+export const DISPLAY_ALBUM_LIMITS = { full_menu: { readableItems: 8, tooManyItems: 17 }, split_image_menu: { readableItems: 4, tooManyItems: 9 } } as const;
+
+export function getDisplayMenuPageQuality({ layoutType, categories, items, album = false }: {
+  album?: boolean;
   layoutType: "full_menu" | "split_image_menu";
   categories: readonly { id: string; visible?: boolean | null }[];
   items: readonly { category_id: string | null; visible?: boolean | null; set_name?: string | null }[];
@@ -21,6 +25,13 @@ export function getDisplayMenuPageQuality({ layoutType, categories, items }: {
       weight: getDisplayCategoryWeight({ itemCount: own.length, extraRows: own.filter((item) => item.set_name).length * 0.06, categoryGapWeight: 0.12 }),
     }] : [];
   });
+  if (album) {
+    const limits = DISPLAY_ALBUM_LIMITS[layoutType];
+    const itemCount = blocks.reduce((total, block) => total + block.itemCount, 0);
+    const level = itemCount >= limits.tooManyItems ? "tooMany"
+      : itemCount > limits.readableItems || blocks.length >= DISPLAY_COLUMN_LIMITS.manyCategories ? "many" : "ok";
+    return { level, itemCount, categoryCount: blocks.length, album: { readableItems: limits.readableItems } };
+  }
   const columns = layoutType === "full_menu" ? splitDisplayColumns(blocks) : [blocks];
   // The fullest column decides, since every column on the page shares one text size.
   const itemCount = Math.max(0, ...columns.map((column) => column.reduce((total, block) => total + block.itemCount, 0)));
@@ -30,8 +41,13 @@ export function getDisplayMenuPageQuality({ layoutType, categories, items }: {
   return { level, itemCount, categoryCount };
 }
 
-export function getDisplayMenuQualityCopy({ level, itemCount, categoryCount }: DisplayMenuPageQuality) {
+export function getDisplayMenuQualityCopy({ level, itemCount, categoryCount, album }: DisplayMenuPageQuality) {
   if (level === "ok") return null;
+  if (album) {
+    if (level === "tooMany") return { title: "사진이 작아져서 멀리서 보기 어려워요", body: `이 페이지에 메뉴가 ${itemCount}개예요. 카테고리나 메뉴 일부를 다른 페이지로 옮겨 주세요.` };
+    if (itemCount > album.readableItems) return { title: "메뉴가 조금 많아요", body: `이 화면은 메뉴 ${album.readableItems}개까지가 사진이 크게 보여요. 지금은 ${itemCount}개예요.` };
+    return { title: "카테고리가 조금 많아요", body: `한 화면에 카테고리 2개까지가 사진이 크게 보여요. 지금은 ${categoryCount}개예요.` };
+  }
   if (level === "tooMany") return {
     title: "글자가 작아져서 멀리서 읽기 어려워요",
     body: `한 열에 메뉴가 ${itemCount}개예요. 카테고리나 메뉴 일부를 다른 페이지로 옮겨 주세요.`,

@@ -27,7 +27,7 @@ test("review choice survives device, feature and new-window URLs and rejects mis
     const url = buildTemplatePreviewUrl(design.renderer, { design: design.id }, { device: "mobile", actual: true, orderPreview: true });
     assert.ok(url.includes(`design=${design.id}`));
     assert.equal(getDefaultDesignReview(design.id, design.renderer), design);
-    assert.equal(getDefaultDesignReview(design.id, "display_menu_a"), undefined);
+    assert.equal(getDefaultDesignReview(design.id, design.renderer === "display_menu_a" ? "cafe_design_a" : "display_menu_a"), undefined);
   }
   assert.equal(getDefaultDesignReview("unknown", "cafe_design_a"), undefined);
 });

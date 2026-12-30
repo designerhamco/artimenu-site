@@ -51,6 +51,7 @@ export default async function ApplyDisplayPage({
         initialRecoverPaymentId={getSingleSearchParam(resolvedSearchParams.recoverPaymentId)}
         initialRecoverSubscriptionId={getSingleSearchParam(resolvedSearchParams.recoverSubscriptionId)}
         initialTemplateKey={getSingleSearchParam(resolvedSearchParams.template)}
+        initialMenuDesignId={getSingleSearchParam(resolvedSearchParams.design)}
       />
     );
   }

@@ -10,6 +10,7 @@ export const MENU_LAYOUTS = {
   "basic-upper-left": { service: "basic", label: "좌상단 배치형" },
   "dining-full-page": { service: "dining", label: "전면 페이지형" },
   "dining-sidebar": { service: "dining", label: "좌측 내비게이션형" },
+  "display-screen": { service: "display", label: "TV·모니터형" },
 } as const;
 export type MenuLayoutId = keyof typeof MENU_LAYOUTS;
 
@@ -21,7 +22,7 @@ export type MenuDesign = {
 };
 
 /** Access only; publication, ownership and payment checks remain separate gates. */
-export function canUseMenuDesign(service: MenuService, _access: MenuDesignAccess, design: MenuDesign) {
+export function canUseMenuDesign(service: MenuTemplateService, _access: MenuDesignAccess, design: MenuDesign) {
   return MENU_LAYOUTS[design.layout].service === service;
 }
 
@@ -40,6 +41,8 @@ export const DEFAULT_DESIGN_REVIEWS = [
   { id: "basic-top-row-album", label: "베이직 기본 디자인 · 앨범형", layout: "basic-top-row", kind: "standard", renderer: "cafe_design_a", itemLayout: "album" },
   { id: "dining-full-page-album", label: "다이닝 기본 디자인 · 앨범형", layout: "dining-full-page", kind: "standard", renderer: "dining_aube_table_a", itemLayout: "album" },
   { id: "dining-sidebar-album", label: "다이닝 기본 디자인 · 앨범형", layout: "dining-sidebar", kind: "standard", renderer: "dining_aube_table_b", itemLayout: "album" },
+  { id: "display-screen", label: "디스플레이 기본 디자인", layout: "display-screen", kind: "standard", renderer: "display_menu_a", itemLayout: "list" },
+  { id: "display-screen-album", label: "디스플레이 기본 디자인 · 앨범형", layout: "display-screen", kind: "standard", renderer: "display_menu_a", itemLayout: "album" },
 ] as const satisfies readonly (MenuDesign & { renderer: string; itemLayout: "list" | "album" })[];
 export type DefaultDesignReview = typeof DEFAULT_DESIGN_REVIEWS[number];
 
@@ -48,5 +51,7 @@ export function getDefaultDesignReview(value: string | undefined, renderer: stri
 }
 
 export function getDefaultDesignReviewUrl(design: DefaultDesignReview) {
+  // Display has no device, layout-mode or order/call choices.
+  if (design.layout === "display-screen") return `/templates/${design.renderer}/preview?design=${design.id}`;
   return `/templates/${design.renderer}/preview?design=${design.id}&device=tablet&layoutMode=orderedBalancedFit&callPreview=on&orderPreview=on`;
 }

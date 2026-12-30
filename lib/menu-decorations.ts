@@ -45,7 +45,7 @@ export function supportsMenuDecorations(templateKey: string | null | undefined, 
 
 /** 카테고리명 옆 선 exists only in Dining and 메뉴 아이템 사이 구분선 only in Basic; each service has five lines. */
 export function supportsMenuDecorationLine(key: MenuDecorationLine, album: boolean, device?: MenuPreviewDevice, dining = false, display = false) {
-  if (display) return key === "categoryUnderline" || key === "priceLeader";
+  if (display) return key === "categoryUnderline" || (key === "priceLeader" && !album);
   if (key === "categorySideLine" && !dining) return false;
   // Dining dropped 메뉴 아이템 사이 구분선 (2026-12-04); a saved value is ignored.
   if (key === "itemDivider" && dining) return false;

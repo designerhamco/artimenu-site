@@ -9,6 +9,8 @@ import { getNextTimeSaleStartMs } from "./menu-time-sale-schedule";
 import { MENU_WIDGET_SETTINGS_VERSION, type MenuWidget } from "./menu-widgets";
 import type { MenuOrderCustomization } from "./menu-order-customization";
 import { getStarterCourseOrderOptions, getStarterItemOrderCustomization } from "./starter-order-options";
+import { getDefaultDesignReview } from "./menu-design-policy";
+import { buildDisplayStandardPreviewData } from "./template-demo-data/display-standard";
 import { buildDisplayMenuAPreviewData, normalizeDisplayMenuAQaCase } from "./template-demo-data/display-menu-a";
 
 /**
@@ -38,7 +40,9 @@ export function buildStarterPreviewOrderCustomization(templateKey: TemplateKey, 
 /** Project the provisioning preset into the public renderer without database writes. */
 export function buildStarterPreviewData(templateKey: TemplateKey, qaCase: string | null = null, designId?: string): MenuPageData {
   if (templateKey === "display_menu_a") {
-    return buildDisplayMenuAPreviewData(normalizeDisplayMenuAQaCase(qaCase));
+    const design = getDefaultDesignReview(designId, templateKey);
+    const qa = normalizeDisplayMenuAQaCase(qaCase);
+    return design ? buildDisplayStandardPreviewData(design, qa) : buildDisplayMenuAPreviewData(qa);
   }
 
   const template = getTemplateByKey(templateKey);

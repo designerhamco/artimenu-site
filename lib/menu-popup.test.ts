@@ -26,10 +26,10 @@ test("popup save accepts only matching Storage URLs owned by this menu", () => {
     { imagePath: null, imageUrl },
   ]) assert.equal(validateMenuPopupImage(candidate, "menu-one", "https://storage.example.com"), false);
 });
-test("four album reviews share existing structures while all previews default popup OFF", () => {
+test("five album reviews share existing structures while all previews default popup OFF", () => {
   const albums = DEFAULT_DESIGN_REVIEWS.filter(design => design.itemLayout === "album");
-  assert.equal(albums.length, 4);
-  assert.equal(DEFAULT_DESIGN_REVIEWS.filter(design => design.itemLayout === "list").length, 7);
+  assert.equal(albums.length, 5);
+  assert.equal(DEFAULT_DESIGN_REVIEWS.filter(design => design.itemLayout === "list").length, 8);
   for (const design of DEFAULT_DESIGN_REVIEWS) {
     assert.equal(getDefaultDesignOptions({ design: design.id }).popupPreview, false);
     assert.equal(getDefaultDesignOptions({ design: design.id }).widgetsPreview, false);

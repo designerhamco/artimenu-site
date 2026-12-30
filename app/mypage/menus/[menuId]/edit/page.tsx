@@ -2886,6 +2886,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     aiMenuCleanupUsage={aiUsage.ai_menu_cleanup}
                     badgeStyles={badgeStyles}
                     chipEditor={chipEditor}
+                    displayAlbum={site.template_key === "display_menu_a" && getSavedMenuDesign(site.template_key, site.settings)?.itemLayout === "album"}
                     itemImageVisibility={getMenuItemImageVisibility(site.settings)}
                     editorLabels={menuManagementLabels}
                     starterPreset={menuManagementStarterPreset}

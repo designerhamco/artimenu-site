@@ -20,6 +20,10 @@
 .surface :global(.cafe-a-menu-badge),
 .surface :global(.cafe-a-menu-chip),
 .surface :global(.cafe-a-time-sale-time-text) { font-weight: 500; }
+/* TV menus are read from a distance: one step heavier than the tablet and phone designs. */
+.surface[data-default-design^="display-"] :global(.cafe-a-menu-title),
+.surface[data-default-design^="display-"] :global(.cafe-a-menu-price),
+.surface[data-default-design^="display-"] :global(.cafe-a-menu-badge) { font-weight: 600; }
 .surface[data-default-design^="basic-"] :global(.cafe-a-typography .cafe-a-time-sale-time-text) {
   font-family: var(--menu-time-sale-font-family, var(--menu-font-ko)) !important;
   font-weight: var(--menu-time-sale-font-weight, 900);
