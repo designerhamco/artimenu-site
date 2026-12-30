@@ -110,3 +110,11 @@ ONUE(`restaurant_onue_a`)와 기본 좌상단(`basic-upper-left`)은 패턴 띠�
 - 상·하단 띠는 템플릿 기본 패턴(물결무늬, 28px)이다. 기본 패턴은 `lib/menu-pattern-bands.ts`의 `NATIVE_PATTERN_BANDS` 한 곳에서 관리한다(루프베이글 체크무늬, 아오나미 물결무늬). 점주가 이미지를 올리면 그 이미지가 우선하고, 장식 기능에서 끌 수 있다.
 - 스타터는 `lib/template-demo-data/aonami.ts`, 영·중·일 번역은 `aonami-translations.ts`, 주문 옵션은 `lib/starter-order-options.ts`에 있다. 할인 칩은 카운트다운형 1개와 자유 문구형 1개, 일반 칩은 인기·추천이다.
 - 판매 전에 `supabase/migrations/20261230060000_add_aonami_template.sql`을 운영 DB에 먼저 적용해야 한다. 적용 전에는 이용권이 있는 사장님이 이 템플릿으로 바꾸면 DB가 거절한다. (2026-12-30 현재 미적용)
+
+## HANAGO 앨범형 일식 템플릿 (2026-12-30)
+
+- 베이직 디자이너 템플릿 `restaurant_hanago_a`는 상단행 고정형 · 앨범형이며 디자이너 템플릿 가운데 첫 앨범형이다. 화면 배치는 기본 디자인 `basic-top-row-album`과 같은 렌더러(`RealMatchaPaged`)를 그대로 빌려 쓰고, 색·글꼴·로고·사진 비율(5:4)·패턴 띠는 편집기에서 바꿀 수 있는 값으로만 정한다.
+- 앨범 여부는 `lib/menu-design-policy.ts`의 `DESIGNER_ALBUMS` 한 곳에 등록하고 `isAlbumMenuDesign(templateKey, designId)`로 읽는다. `getDefaultDesignReview`는 기본 디자인만 돌려주므로 앨범 여부 확인에 쓰지 않는다. 디자이너 앨범형은 기본 디자인으로 취급하지 않는다(기본 색, 초기화, 픽업 대기판 색은 디자이너 규칙).
+- 앨범형 공통 제한이 같다: 가격 옵션 열, 열 사이 구분선, 메뉴 아이템 구분선, 메뉴명–가격 연결선을 쓰지 않는다. 휴대폰에서 가게 설명과 안내사항은 기본이 가운데 정렬이고 저장한 정렬이 있으면 그 값이 우선한다.
+- 스타터는 `lib/template-demo-data/hanago.ts`(5개 분류 · 20개 메뉴, 메뉴마다 사진 1장), 번역은 `hanago-translations.ts`, 사진·로고·물결무늬는 `public/menu-templates/restaurant_hanago_a/`에 있다. 음식 사진은 Adobe Firefly로 만든 예시 이미지다.
+- 판매 전에 `supabase/migrations/20261230070000_add_hanago_template.sql`을 운영 DB에 먼저 적용해야 한다. (2026-12-30 현재 미적용)

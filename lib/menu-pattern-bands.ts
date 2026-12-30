@@ -5,10 +5,11 @@ import { readMenuDecorations } from "./menu-decorations";
 export const MENU_PATTERN_BAND_THICKNESSES = [8, 12, 16, 20, 24, 28, 32] as const;
 export const MENU_PATTERN_DEFAULT_THICKNESS = 16;
 export type MenuPatternBandThickness = typeof MENU_PATTERN_BAND_THICKNESSES[number];
-/** Templates that ship their own band: LOOP BAGEL draws a checker, AONAMI repeats a seigaiha (wave) tile. */
+/** Templates that ship their own band: LOOP BAGEL draws a checker, AONAMI and HANAGO repeat a seigaiha (wave) tile. */
 const NATIVE_PATTERN_BANDS: Readonly<Record<string, { label: string; imageUrl?: string; thickness?: MenuPatternBandThickness }>> = {
   fast_food_loop_bagel_a: { label: "기본 체크무늬" },
   restaurant_aonami_a: { label: "기본 물결무늬", imageUrl: "/menu-templates/restaurant_aonami_a/seigaiha.png", thickness: 28 },
+  restaurant_hanago_a: { label: "기본 물결무늬", imageUrl: "/menu-templates/restaurant_hanago_a/seigaiha.png", thickness: 28 },
 };
 export function getNativePatternBand(templateKey: string | null | undefined) {
   return templateKey ? NATIVE_PATTERN_BANDS[templateKey] : undefined;

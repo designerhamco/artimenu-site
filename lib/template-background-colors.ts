@@ -9,6 +9,7 @@ const TEMPLATE_DEFAULT_BACKGROUND_COLORS: Record<string, string> = {
   cafe_sunday_line_a: "#FAF8F1",
   cafe_van_gogh_a: "#FFFFFF",
   restaurant_aonami_a: "#FFFFFF",
+  restaurant_hanago_a: "#FFFFFF",
   cafe_round_focus_a: "#FFFFFF",
   fast_food_loop_bagel_a: "#FFFFFF",
   cafe_noir_a: "#FFFFFF",

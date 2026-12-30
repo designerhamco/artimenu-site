@@ -6,7 +6,7 @@ import { Check, Globe, Info, Lock } from "@/app/components/ui/site-icon";
 import PublicAddressCopyButton from "@/components/mypage/menu-editor/PublicAddressCopyButton";
 import { readMenuTextColors } from "@/lib/menu-text-colors";
 import { getSavedMenuDesign } from "@/lib/menu-design-identity";
-import { getDefaultDesignReview } from "@/lib/menu-design-policy";
+import { isAlbumMenuDesign } from "@/lib/menu-design-policy";
 import { hasFixedHeaderAlignment } from "@/lib/menu-design-surfaces";
 import MenuPatternBandsForm from "@/components/mypage/menu-editor/MenuPatternBandsForm";
 import { getNativePatternBand, getMenuPatternBands, supportsMenuPatternBands } from "@/lib/menu-pattern-bands";
@@ -3039,7 +3039,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                         templateKey={site.template_key}
                       />
                     </div>
-                    {(menuCoverCapabilities.coverMode === "section" || isAubeTableTemplate(site.template_key)) ? <MenuAppearanceSettingsForm key={JSON.stringify(resolveMenuAppearance(site.page_settings, site.template_key, typeof (site.settings as Record<string, unknown> | null)?.menu_design_id === "string" ? (site.settings as Record<string, string>).menu_design_id : undefined))} initial={resolveMenuAppearance(site.page_settings, site.template_key, typeof (site.settings as Record<string, unknown> | null)?.menu_design_id === "string" ? (site.settings as Record<string, string>).menu_design_id : undefined)} basic={menuCoverCapabilities.coverMode === "section"} album={getDefaultDesignReview(typeof (site.settings as Record<string, unknown> | null)?.menu_design_id === "string" ? (site.settings as Record<string, string>).menu_design_id : undefined, site.template_key)?.itemLayout === "album"} formId="design-settings-form" /> : null}
+                    {(menuCoverCapabilities.coverMode === "section" || isAubeTableTemplate(site.template_key)) ? <MenuAppearanceSettingsForm key={JSON.stringify(resolveMenuAppearance(site.page_settings, site.template_key, typeof (site.settings as Record<string, unknown> | null)?.menu_design_id === "string" ? (site.settings as Record<string, string>).menu_design_id : undefined))} initial={resolveMenuAppearance(site.page_settings, site.template_key, typeof (site.settings as Record<string, unknown> | null)?.menu_design_id === "string" ? (site.settings as Record<string, string>).menu_design_id : undefined)} basic={menuCoverCapabilities.coverMode === "section"} album={isAlbumMenuDesign(site.template_key, (site.settings as Record<string, unknown> | null)?.menu_design_id)} formId="design-settings-form" /> : null}
                         </>
                       );
                       return useBasicEditorLayout ? (

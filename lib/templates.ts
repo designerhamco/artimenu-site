@@ -51,7 +51,10 @@ export const TEMPLATE_CATEGORIES = [
   {
     key: "japanese",
     label: "일식",
-    templates: [{ key: "restaurant_aonami_a", label: "AONAMI", design: "design_a" }],
+    templates: [
+      { key: "restaurant_aonami_a", label: "AONAMI", design: "design_a" },
+      { key: "restaurant_hanago_a", label: "HANAGO", design: "design_a" },
+    ],
   },
   {
     key: "fine_dining",
@@ -245,6 +248,7 @@ const templateDescriptionByKey: Partial<Record<string, string>> = {
   cafe_sunday_line_a: "선명한 블루와 Alata 영문 서체, 크림 라떼 이미지를 담은 멜로크레마 카페 메뉴판입니다.",
   cafe_van_gogh_a: "흰 지면에 붉은 디스플레이 서체와 가는 구분선으로 파스타·피자를 정갈하게 보여주는 이탈리안 트라토리아 메뉴판입니다.",
   restaurant_aonami_a: "흰 지면에 남색 글자, 위아래 물결무늬 띠와 금색 도미 로고로 구성한 일식 메뉴판입니다. 스시·사시미부터 덮밥과 사케까지 많은 메뉴를 한눈에 보여줍니다.",
+  restaurant_hanago_a: "메뉴마다 큰 사진을 보여주는 앨범형 일식 메뉴판입니다. 흰 지면과 남색 글자, 위아래 물결무늬 띠에 금색 국화 로고를 더해 사시미와 스시, 덮밥을 먹음직스럽게 담아냅니다.",
   cafe_round_focus_a: "오렌지 그라데이션 브랜드 영역을 중앙 축에 두고 칵테일과 하이볼, 바 푸드를 좌우로 나누는 바·주점 메뉴판입니다.",
   fast_food_loop_bagel_a: "블루 체커보드 포인트와 베이글 사진을 중심으로 구성한 밝고 경쾌한 패스트푸드 메뉴판입니다.",
   cafe_brew_chapter_a: "메뉴 페이지를 장처럼 넘기며 보는 멀티 페이지 카페 메뉴판입니다.",
@@ -268,6 +272,7 @@ const availableTemplateKeys = [
   "cafe_sunday_line_a",
   "cafe_van_gogh_a",
   "restaurant_aonami_a",
+  "restaurant_hanago_a",
   "fast_food_loop_bagel_a",
   "dining_aube_table_a",
   "dining_aube_table_b",

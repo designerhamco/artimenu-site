@@ -1,6 +1,6 @@
 import type { DefaultDesignOptionKey, DefaultDesignOptions } from "./default-design-options";
 import { getDefaultDesignOptions } from "./default-design-options";
-import type { DefaultDesignReview } from "./menu-design-policy";
+import { isAlbumMenuDesign, type DefaultDesignReview } from "./menu-design-policy";
 import type { MenuPageData } from "./menu-page-data";
 import type { TemplatePreviewQuery } from "./menu-preview-devices";
 import { isAubeTableTemplate } from "./aube-table";
@@ -35,7 +35,7 @@ export function getTemplatePreviewOptionGroups(templateKey: string, design?: Def
       ...(basic && capabilities.itemBadges ? [["badgesPreview", "일반 텍스트칩"] as [DefaultDesignOptionKey, string]] : []),
     ] },
     { label: "가격·판매 상태", choices: [
-      ...((capabilities.priceOptions || capabilities.supportsBasicPriceColumns) && !(basic && design?.itemLayout === "album") ? [["priceOptionsPreview", "가격 옵션"] as [DefaultDesignOptionKey, string]] : []),
+      ...((capabilities.priceOptions || capabilities.supportsBasicPriceColumns) && !(basic && isAlbumMenuDesign(templateKey, design?.id)) ? [["priceOptionsPreview", "가격 옵션"] as [DefaultDesignOptionKey, string]] : []),
       ...(capabilities.supportsPriceNote ? [["priceNotesPreview", "가격 설명"] as [DefaultDesignOptionKey, string]] : []),
       ...(basic ? [["timeSalesPreview", "기간 할인"] as [DefaultDesignOptionKey, string]] : []),
       ["soldOutPreview", "품절"],

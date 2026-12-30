@@ -12,7 +12,7 @@ import { getPublicTemplateDetail, getTemplateDetailHref, getTemplateDetailInfo }
 import PreviewFullscreenControl from "@/components/menu/PreviewFullscreenControl";
 import MobilePreviewEntryNotice from "@/components/menu/MobilePreviewEntryNotice";
 import previewDisplayStyles from "@/components/menu/template-preview-display.module.css";
-import { getDefaultDesignReview } from "@/lib/menu-design-policy";
+import { getDefaultDesignReview, isAlbumMenuDesign } from "@/lib/menu-design-policy";
 import { getTemplatePreviewOptionOverride, getTemplatePreviewOptions } from "@/lib/template-preview-options";
 import { applyTemplatePreviewOptions } from "@/lib/template-preview-data";
 import type { OrderCallEntryConfig } from "@/components/public-menu/order-call/types";
@@ -287,7 +287,7 @@ function applyActiveTemplateFeatureQaFixture(
     templateKey === "cafe_design_a" ||
     templateKey === "cafe_mocha_forest_a" ||
     templateKey === "cafe_sunday_line_a" ||
-    templateKey === "cafe_van_gogh_a" || templateKey === "restaurant_aonami_a" ||
+    templateKey === "cafe_van_gogh_a" || templateKey === "restaurant_aonami_a" || templateKey === "restaurant_hanago_a" ||
     templateKey === "cafe_round_focus_a" ||
     templateKey === "fast_food_loop_bagel_a" ||
     templateKey === "cafe_brew_chapter_a"
@@ -1171,8 +1171,8 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
   const presentation = isMultiPagePresentationPreview(resolvedSearchParams.pagePresentation) ? "multi" : "one";
   data = { ...data, pagePresentation: presentation };
   const designDefaults = previewDesignDefaults(data);
-  data.menuSite.page_settings = menuAppearancePreview(data.menuSite.page_settings, resolvedSearchParams, defaultDesign?.itemLayout === "album") as typeof data.menuSite.page_settings;
-  data = applyPreviewDesign(data, getFirstParam(resolvedSearchParams.designPreview), defaultDesign?.itemLayout === "album");
+  data.menuSite.page_settings = menuAppearancePreview(data.menuSite.page_settings, resolvedSearchParams, isAlbumMenuDesign(templateKey, defaultDesign?.id)) as typeof data.menuSite.page_settings;
+  data = applyPreviewDesign(data, getFirstParam(resolvedSearchParams.designPreview), isAlbumMenuDesign(templateKey, defaultDesign?.id));
   if (!isActualView && (usesDevicePreviewFrame || templateKey === "display_menu_a")) {
     return <><MenuPreviewDeviceFrame device={device} orientation={orientation} templateKey={templateKey} query={resolvedSearchParams}
       displayPages={templateKey === "display_menu_a" ? sortMenuPages(data.pages.filter(page => page.visible)).map(page => ({ id: page.id, title: page.title, split: normalizeMenuPageDisplaySettings(page.display_settings).menuLayoutType === "split_image_menu" })) : undefined}

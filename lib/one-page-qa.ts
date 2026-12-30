@@ -6,6 +6,7 @@ export const ONE_PAGE_QA_TEMPLATES = [
   { key: "cafe_sunday_line_a", name: "멜로크레마" },
   { key: "cafe_van_gogh_a", name: "Van Gogh" },
   { key: "restaurant_aonami_a", name: "AONAMI" },
+  { key: "restaurant_hanago_a", name: "HANAGO" },
   { key: "cafe_round_focus_a", name: "ROSY ORANGE" },
   { key: "fast_food_loop_bagel_a", name: "LOOP BAGEL" },
   { key: "restaurant_onue_a", name: "ONUE TABLE" },

@@ -76,6 +76,7 @@ const NATIVE_ACCENTS: Readonly<Record<string, readonly string[]>> = {
   cafe_sunday_line_a: ["#2237A0"], // MELLO CREMA
   cafe_van_gogh_a: ["#000000"], // VAN GOGH
   restaurant_aonami_a: ["#234A73"], // AONAMI
+  restaurant_hanago_a: ["#234A73"], // HANAGO
   cafe_round_focus_a: ["#A42E2E"], // ROSY ORANGE
   fast_food_loop_bagel_a: ["#4354EF"], // LOOP BAGEL
   restaurant_onue_a: ["#713F36"], // ONUE TABLE

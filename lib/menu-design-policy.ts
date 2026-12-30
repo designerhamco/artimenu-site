@@ -50,6 +50,21 @@ export function getDefaultDesignReview(value: string | undefined, renderer: stri
   return DEFAULT_DESIGN_REVIEWS.find(design => design.id === value && design.renderer === renderer);
 }
 
+/**
+ * Designer templates that show their menus as an album (2026-12-30: HANAGO is the first). They borrow the standard album's
+ * layout only; every other rule still treats them as designer templates, never as a standard design.
+ */
+const DESIGNER_ALBUMS: Readonly<Record<string, DefaultDesignReview["id"]>> = { restaurant_hanago_a: "basic-top-row-album" };
+export function getDesignerAlbumLayout(templateKey: string | null | undefined): DefaultDesignReview | undefined {
+  const id = templateKey ? DESIGNER_ALBUMS[templateKey] : undefined;
+  return id ? DEFAULT_DESIGN_REVIEWS.find(design => design.id === id) : undefined;
+}
+/** Album or list, for a standard design (by its saved design id) and for a designer template alike. */
+export function isAlbumMenuDesign(templateKey: string | null | undefined, designId?: unknown): boolean {
+  const design = getDefaultDesignReview(typeof designId === "string" ? designId : undefined, templateKey ?? "") ?? getDesignerAlbumLayout(templateKey);
+  return design?.itemLayout === "album";
+}
+
 export function getDefaultDesignReviewUrl(design: DefaultDesignReview) {
   // Display has no device, layout-mode or order/call choices.
   if (design.layout === "display-screen") return `/templates/${design.renderer}/preview?design=${design.id}`;

@@ -83,6 +83,25 @@ const TEMPLATE_OPTIONS: Record<string, Record<string, StarterCategoryOrderOption
     donburi: { allowRequest: true, groups: [group("추가", [["밥 추가", 2000], ["온천 달걀", 1500], ["미소국", 2000]], { max: 3 })] },
     drink: { groups: [ICE], items: { "draft-beer": null, hojicha: { groups: [group("온도", [["따뜻하게", 0], ["차갑게", 0]], { required: true })] } } },
   },
+  restaurant_hanago_a: {
+    signature: { allowRequest: true, groups: [], items: {
+      "sashimi-moriawase": { groups: [group("추가", [["생와사비", 1000], ["밥 추가", 2000]], { max: 2 })] },
+      "salmon-sushi": { groups: [group("와사비", [["와사비 적게", 0], ["와사비 빼기", 0]])] },
+      "kaisen-don": { allowRequest: true, groups: [group("추가", [["밥 추가", 2000], ["온천 달걀", 1500], ["미소국", 2000]], { max: 3 })] },
+      "ebi-ten-roll": { groups: [group("추가 토핑", [["날치알", 1500], ["아보카도", 2000]], { max: 2 })] },
+    } },
+    sashimi: { allowRequest: true, groups: [group("추가", [["생와사비", 1000], ["밥 추가", 2000]], { max: 2 })] },
+    sushi: { groups: [group("와사비", [["와사비 적게", 0], ["와사비 빼기", 0]])] },
+    "roll-donburi": { allowRequest: true, groups: [group("추가", [["밥 추가", 2000], ["온천 달걀", 1500], ["미소국", 2000]], { max: 3 })], items: {
+      "salmon-avocado-roll": { groups: [group("추가 토핑", [["날치알", 1500], ["아보카도", 2000]], { max: 2 })] },
+      futomaki: { groups: [group("추가 토핑", [["날치알", 1500], ["아보카도", 2000]], { max: 2 })] },
+    } },
+    drink: { groups: [], items: {
+      "yuzu-highball": { groups: [ICE] },
+      "cold-sake": { groups: [group("온도", [["따뜻하게", 0], ["차갑게", 0]], { required: true })] },
+      hojicha: { groups: [group("온도", [["따뜻하게", 0], ["차갑게", 0]], { required: true })] },
+    } },
+  },
   fast_food_loop_bagel_a: {
     "classic-bagels": { groups: [
       group("베이글 옵션", [["토스팅", 0], ["반으로 커팅", 0]], { max: 2 }),

@@ -1,3 +1,4 @@
+import { getDesignerAlbumLayout } from "./menu-design-policy";
 import { usesOnePageProportionPolicy } from "./one-page-proportion-policy";
 import type { MenuPreviewDevice } from "./menu-preview-devices";
 
@@ -58,7 +59,7 @@ export function supportsMenuDecorationLine(key: MenuDecorationLine, album: boole
 export function nativeMenuDecorationVisible(key: MenuDecorationLine, templateKey: string, neutral = false) {
   if (isDisplayDecorationTemplate(templateKey)) return key === "categoryUnderline";
   if (isDiningDecorationTemplate(templateKey)) return key === "categorySideLine" || key === "priceLeader";
-  if (neutral) return false;
+  if (neutral || getDesignerAlbumLayout(templateKey)) return false;
   return key === "categoryUnderline" ? templateKey === "cafe_design_a"
     : key === "columnDivider" ? templateKey === "cafe_mocha_forest_a"
     : key === "itemDivider" ? templateKey === "cafe_van_gogh_a"
