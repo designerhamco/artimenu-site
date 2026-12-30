@@ -381,19 +381,19 @@ export function validateMenuWidgetDraft(draft: MenuWidgetDraft): MenuWidgetValid
   const hasText = Boolean(title || description);
 
   if (!isMenuWidgetType(draft.type)) {
-    errors.push(createMenuWidgetValidationError("INVALID_TYPE", "type", "지원하지 않는 위젯 유형입니다."));
+    errors.push(createMenuWidgetValidationError("INVALID_TYPE", "type", "지원하지 않는 위젯 유형이에요."));
   }
 
   if (!normalizeText(draft.menuPageId)) {
-    errors.push(createMenuWidgetValidationError("INVALID_PAGE_ID", "menuPageId", "메뉴 페이지가 필요합니다."));
+    errors.push(createMenuWidgetValidationError("INVALID_PAGE_ID", "menuPageId", "메뉴 페이지가 필요해요."));
   }
 
   if (!Number.isInteger(draft.sortOrder) || draft.sortOrder < 0) {
-    errors.push(createMenuWidgetValidationError("INVALID_SORT_ORDER", "sortOrder", "정렬 순서는 0 이상의 정수여야 합니다."));
+    errors.push(createMenuWidgetValidationError("INVALID_SORT_ORDER", "sortOrder", "정렬 순서는 0 이상의 정수여야 해요."));
   }
 
   if (rawTitle.length > MAX_MENU_WIDGET_TITLE_LENGTH) {
-    errors.push(createMenuWidgetValidationError("TITLE_TOO_LONG", "title", `위젯 제목은 ${MAX_MENU_WIDGET_TITLE_LENGTH}자 이하로 입력해주세요.`));
+    errors.push(createMenuWidgetValidationError("TITLE_TOO_LONG", "title", `위젯 제목은 ${MAX_MENU_WIDGET_TITLE_LENGTH}자 이하로 입력해 주세요.`));
   }
 
   if (rawDescription.length > MAX_MENU_WIDGET_DESCRIPTION_LENGTH) {
@@ -401,31 +401,31 @@ export function validateMenuWidgetDraft(draft: MenuWidgetDraft): MenuWidgetValid
       createMenuWidgetValidationError(
         "DESCRIPTION_TOO_LONG",
         "description",
-        `위젯 내용은 ${MAX_MENU_WIDGET_DESCRIPTION_LENGTH}자 이하로 입력해주세요.`,
+        `위젯 내용은 ${MAX_MENU_WIDGET_DESCRIPTION_LENGTH}자 이하로 입력해 주세요.`,
       ),
     );
   }
 
   if (rawAltText.length > MAX_MENU_WIDGET_ALT_TEXT_LENGTH) {
     errors.push(
-      createMenuWidgetValidationError("ALT_TEXT_TOO_LONG", "settings.altText", `대체 텍스트는 ${MAX_MENU_WIDGET_ALT_TEXT_LENGTH}자 이하로 입력해주세요.`),
+      createMenuWidgetValidationError("ALT_TEXT_TOO_LONG", "settings.altText", `대체 텍스트는 ${MAX_MENU_WIDGET_ALT_TEXT_LENGTH}자 이하로 입력해 주세요.`),
     );
   }
 
   if ((draft.type === "image" || draft.type === "image_text") && !hasImage) {
-    errors.push(createMenuWidgetValidationError("MISSING_IMAGE", "imageUrl", "이미지 위젯에는 이미지가 필요합니다."));
+    errors.push(createMenuWidgetValidationError("MISSING_IMAGE", "imageUrl", "이미지 위젯에는 이미지가 필요해요."));
   }
 
   if ((draft.type === "text" || draft.type === "image_text") && !hasText) {
-    errors.push(createMenuWidgetValidationError("MISSING_TEXT", "description", "텍스트 위젯에는 제목 또는 본문이 필요합니다."));
+    errors.push(createMenuWidgetValidationError("MISSING_TEXT", "description", "텍스트 위젯에는 제목 또는 본문이 필요해요."));
   }
 
   if ((draft.type === "image" || draft.type === "image_text") && !isMenuWidgetAspectRatio(draft.settings.aspectRatio)) {
-    errors.push(createMenuWidgetValidationError("INVALID_ASPECT_RATIO", "settings.aspectRatio", "지원하지 않는 이미지 비율입니다."));
+    errors.push(createMenuWidgetValidationError("INVALID_ASPECT_RATIO", "settings.aspectRatio", "지원하지 않는 이미지 비율이에요."));
   }
 
   if ((draft.type === "image" || draft.type === "image_text") && !isMenuWidgetObjectFit(draft.settings.objectFit)) {
-    errors.push(createMenuWidgetValidationError("INVALID_OBJECT_FIT", "settings.objectFit", "지원하지 않는 이미지 맞춤 방식입니다."));
+    errors.push(createMenuWidgetValidationError("INVALID_OBJECT_FIT", "settings.objectFit", "지원하지 않는 이미지 맞춤 방식이에요."));
   }
 
   if (
@@ -433,15 +433,15 @@ export function validateMenuWidgetDraft(draft: MenuWidgetDraft): MenuWidgetValid
     draft.settings.objectPosition != null &&
     !isMenuWidgetObjectPosition(draft.settings.objectPosition)
   ) {
-    errors.push(createMenuWidgetValidationError("INVALID_OBJECT_POSITION", "settings.objectPosition", "지원하지 않는 이미지 기준 위치입니다."));
+    errors.push(createMenuWidgetValidationError("INVALID_OBJECT_POSITION", "settings.objectPosition", "지원하지 않는 이미지 기준 위치예요."));
   }
 
   if ((draft.type === "text" || draft.type === "image_text") && !isMenuWidgetTextAlign(draft.settings.textAlign)) {
-    errors.push(createMenuWidgetValidationError("INVALID_TEXT_ALIGN", "settings.textAlign", "지원하지 않는 텍스트 정렬입니다."));
+    errors.push(createMenuWidgetValidationError("INVALID_TEXT_ALIGN", "settings.textAlign", "지원하지 않는 텍스트 정렬이에요."));
   }
 
   if (!isMenuWidgetPlacement(draft.settings.placement)) {
-    errors.push(createMenuWidgetValidationError("INVALID_PLACEMENT", "settings.placement", "지원하지 않는 위젯 배치 방식입니다."));
+    errors.push(createMenuWidgetValidationError("INVALID_PLACEMENT", "settings.placement", "지원하지 않는 위젯 배치 방식이에요."));
   }
 
   return createMenuWidgetValidationResult(errors);
@@ -458,7 +458,7 @@ export function validateMenuWidgetsForPage(widgets: readonly MenuWidgetDraft[]):
       createMenuWidgetValidationError(
         "TOO_MANY_WIDGETS",
         "widgets",
-        `한 페이지에는 위젯을 최대 ${MAX_MENU_WIDGETS_PER_PAGE}개까지 등록할 수 있습니다.`,
+        `한 페이지에는 위젯을 최대 ${MAX_MENU_WIDGETS_PER_PAGE}개까지 등록할 수 있어요.`,
       ),
     );
   }
@@ -469,17 +469,17 @@ export function validateMenuWidgetsForPage(widgets: readonly MenuWidgetDraft[]):
     widgetErrors.forEach((error) => errors.push({ ...error, field: `widgets.${index}.${error.field}` }));
 
     if (firstPageId != null && widget.menuPageId !== firstPageId) {
-      errors.push(createMenuWidgetValidationError("MIXED_PAGE_WIDGETS", `widgets.${index}.menuPageId`, "한 번에 한 페이지의 위젯만 저장할 수 있습니다."));
+      errors.push(createMenuWidgetValidationError("MIXED_PAGE_WIDGETS", `widgets.${index}.menuPageId`, "한 번에 한 페이지의 위젯만 저장할 수 있어요."));
     }
 
     const normalizedId = normalizeText(widget.id);
     if (seenIds.has(normalizedId)) {
-      errors.push(createMenuWidgetValidationError("DUPLICATE_WIDGET_ID", `widgets.${index}.id`, "중복된 위젯 ID가 있습니다."));
+      errors.push(createMenuWidgetValidationError("DUPLICATE_WIDGET_ID", `widgets.${index}.id`, "중복된 위젯 ID가 있어요."));
     }
     seenIds.add(normalizedId);
 
     if (seenSortOrders.has(widget.sortOrder)) {
-      errors.push(createMenuWidgetValidationError("DUPLICATE_SORT_ORDER", `widgets.${index}.sortOrder`, "중복된 sortOrder는 저장 전 재정렬이 필요합니다."));
+      errors.push(createMenuWidgetValidationError("DUPLICATE_SORT_ORDER", `widgets.${index}.sortOrder`, "중복된 sortOrder는 저장 전 재정렬이 필요해요."));
     }
     seenSortOrders.add(widget.sortOrder);
   });

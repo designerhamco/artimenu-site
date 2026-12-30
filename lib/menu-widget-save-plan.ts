@@ -62,22 +62,22 @@ export function createMenuWidgetSavePlan(args: {
   args.payload.widgetDrafts.forEach((draft, index) => {
     const block = blockWidgetsById.get(draft.id);
     if (!block) {
-      errors.push(createError("DRAFT_WITHOUT_WIDGET_BLOCK", `widgetDrafts.${index}.id`, "위젯 draft가 콘텐츠 순서에 포함되어 있지 않습니다."));
+      errors.push(createError("DRAFT_WITHOUT_WIDGET_BLOCK", `widgetDrafts.${index}.id`, "위젯 draft가 콘텐츠 순서에 포함되어 있지 않아요."));
       return;
     }
 
     if (block.menuPageId !== draft.menuPageId) {
-      errors.push(createError("WIDGET_PAGE_MISMATCH", `widgetDrafts.${index}.menuPageId`, "위젯 draft의 페이지와 블록 페이지가 다릅니다."));
+      errors.push(createError("WIDGET_PAGE_MISMATCH", `widgetDrafts.${index}.menuPageId`, "위젯 draft의 페이지와 블록 페이지가 달라요."));
     }
   });
 
   blockWidgetsById.forEach((block, widgetId) => {
     if (!draftsById.has(widgetId)) {
-      errors.push(createError("WIDGET_BLOCK_WITHOUT_DRAFT", block.field, "위젯 블록에 대응하는 draft가 없습니다."));
+      errors.push(createError("WIDGET_BLOCK_WITHOUT_DRAFT", block.field, "위젯 블록에 대응하는 draft가 없어요."));
     }
 
     if (deletedIds.has(widgetId)) {
-      errors.push(createError("DELETED_WIDGET_IN_BLOCKS", block.field, "삭제할 위젯이 콘텐츠 순서에 포함되어 있습니다."));
+      errors.push(createError("DELETED_WIDGET_IN_BLOCKS", block.field, "삭제할 위젯이 콘텐츠 순서에 포함되어 있어요."));
     }
   });
 
@@ -90,7 +90,7 @@ export function createMenuWidgetSavePlan(args: {
         createError(
           "FINAL_WIDGET_COUNT_EXCEEDED",
           `contentBlocksByPage.${pageIndex}.blocks`,
-          `한 페이지에는 위젯을 최대 ${MAX_MENU_WIDGETS_PER_PAGE}개까지 등록할 수 있습니다.`,
+          `한 페이지에는 위젯을 최대 ${MAX_MENU_WIDGETS_PER_PAGE}개까지 등록할 수 있어요.`,
         ),
       );
     }
@@ -101,7 +101,7 @@ export function createMenuWidgetSavePlan(args: {
 
     const draft = draftsById.get(widget.id);
     if (draft && draft.menuPageId !== widget.menuPageId && !finalWidgetCountsByPage.has(draft.menuPageId)) {
-      errors.push(createError("EXISTING_WIDGET_PAGE_MISMATCH", `widgetDrafts.${draft.id}.menuPageId`, "위젯을 이동할 대상 페이지 순서가 없습니다."));
+      errors.push(createError("EXISTING_WIDGET_PAGE_MISMATCH", `widgetDrafts.${draft.id}.menuPageId`, "위젯을 이동할 대상 페이지 순서가 없어요."));
     }
   });
 
@@ -164,7 +164,7 @@ function indexExistingWidgets(widgets: readonly MenuWidget[], errors: MenuWidget
 
   widgets.forEach((widget, index) => {
     if (existingById.has(widget.id)) {
-      errors.push(createError("EXISTING_WIDGET_DUPLICATE", `existingWidgets.${index}.id`, "기존 위젯 목록에 중복 ID가 있습니다."));
+      errors.push(createError("EXISTING_WIDGET_DUPLICATE", `existingWidgets.${index}.id`, "기존 위젯 목록에 중복 ID가 있어요."));
     }
     existingById.set(widget.id, widget);
   });
@@ -184,7 +184,7 @@ function indexWidgetBlocks(
 
       const field = `contentBlocksByPage.${pageIndex}.blocks.${blockIndex}.id`;
       if (blockWidgetsById.has(block.id)) {
-        errors.push(createError("DUPLICATE_BLOCK", field, "중복된 위젯 블록이 있습니다."));
+        errors.push(createError("DUPLICATE_BLOCK", field, "중복된 위젯 블록이 있어요."));
       }
 
       blockWidgetsById.set(block.id, {

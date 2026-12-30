@@ -42,7 +42,7 @@ test("다른 디자인 템플릿 변경은 별도 구독과 메뉴 가져오기�
   assert.deepEqual(sameTier, {
     allowed: false,
     reason: "separate_subscription_required",
-    message: "디자인 템플릿은 각각 별도 구독 상품입니다. 새 템플릿을 구독한 뒤 메뉴 가져오기를 이용해주세요.",
+    message: "디자인 템플릿은 각각 별도 구독 상품이에요. 새 템플릿을 구독한 뒤 메뉴 가져오기를 이용해 주세요.",
   });
 
   const retired = getTemplateSwitchDecision("cafe_design_a", "cafe_noir_a");
@@ -53,14 +53,14 @@ test("다른 디자인 템플릿 변경은 별도 구독과 메뉴 가져오기�
   assert.deepEqual(crossService, {
     allowed: false,
     reason: "separate_subscription_required",
-    message: "디자인 템플릿은 각각 별도 구독 상품입니다. 새 템플릿을 구독한 뒤 메뉴 가져오기를 이용해주세요.",
+    message: "디자인 템플릿은 각각 별도 구독 상품이에요. 새 템플릿을 구독한 뒤 메뉴 가져오기를 이용해 주세요.",
   });
 
   const crossTier = getTemplateSwitchDecision("cafe_design_a", "dining_aube_table_a");
   assert.deepEqual(crossTier, {
     allowed: false,
     reason: "separate_subscription_required",
-    message: "디자인 템플릿은 각각 별도 구독 상품입니다. 새 템플릿을 구독한 뒤 메뉴 가져오기를 이용해주세요.",
+    message: "디자인 템플릿은 각각 별도 구독 상품이에요. 새 템플릿을 구독한 뒤 메뉴 가져오기를 이용해 주세요.",
   });
 
   const comingSoon = getTemplateSwitchDecision("cafe_design_a", "cafe_design_b");

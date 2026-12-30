@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   const { supabase } = contextResult;
 
   if (!(file instanceof File)) {
-    return jsonError(createMenuWidgetImageError("INVALID_FILE", "업로드할 이미지 파일이 없습니다.", "file"));
+    return jsonError(createMenuWidgetImageError("INVALID_FILE", "업로드할 이미지 파일이 없어요.", "file"));
   }
 
   const fileError = validateMenuWidgetImageUploadFile(file);
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
 
   const extension = getMenuWidgetImageUploadExtension(file.type);
   if (!extension) {
-    return jsonError(createMenuWidgetImageError("INVALID_FILE", "이미지 파일만 업로드할 수 있습니다.", "file"));
+    return jsonError(createMenuWidgetImageError("INVALID_FILE", "이미지 파일만 업로드할 수 있어요.", "file"));
   }
 
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -88,7 +88,7 @@ export async function POST(request: Request) {
       code: uploadError.name,
       message: uploadError.message,
     });
-    return jsonError(createMenuWidgetImageError("UPLOAD_FAILED", "이미지 업로드 중 문제가 발생했습니다."), 500);
+    return jsonError(createMenuWidgetImageError("UPLOAD_FAILED", "이미지 업로드 중 문제가 발생했어요."), 500);
   }
 
   if (previousUnsavedImagePath) {
@@ -133,7 +133,7 @@ export async function DELETE(request: Request) {
   const imagePath = typeof body?.imagePath === "string" ? body.imagePath.trim() : "";
 
   if (!imagePath) {
-    return jsonError(createMenuWidgetImageError("INVALID_IMAGE_PATH", "삭제할 이미지 경로가 없습니다.", "imagePath"));
+    return jsonError(createMenuWidgetImageError("INVALID_IMAGE_PATH", "삭제할 이미지 경로가 없어요.", "imagePath"));
   }
 
   const contextResult = await requireMenuWidgetImageContext({
@@ -162,7 +162,7 @@ export async function DELETE(request: Request) {
       code: removeError.name,
       message: removeError.message,
     });
-    return jsonError(createMenuWidgetImageError("DELETE_FAILED", "이미지 삭제 중 문제가 발생했습니다."), 500);
+    return jsonError(createMenuWidgetImageError("DELETE_FAILED", "이미지 삭제 중 문제가 발생했어요."), 500);
   }
 
   return NextResponse.json({
@@ -181,15 +181,15 @@ async function requireMenuWidgetImageContext(args: {
   | { ok: false; error: MenuWidgetImageError }
 > {
   if (!args.menuSiteId) {
-    return imageFailure("INVALID_MENU_SITE", "menuSiteId가 없습니다.", "menuSiteId");
+    return imageFailure("INVALID_MENU_SITE", "menuSiteId가 없어요.", "menuSiteId");
   }
 
   if (!isUuid(args.widgetId)) {
-    return imageFailure("INVALID_WIDGET_ID", "위젯 ID가 올바르지 않습니다.", "widgetId");
+    return imageFailure("INVALID_WIDGET_ID", "위젯 ID가 올바르지 않아요.", "widgetId");
   }
 
   if (args.widgetType !== null && !isMenuWidgetImageUploadWidgetType(args.widgetType)) {
-    return imageFailure("INVALID_WIDGET_TYPE", "이미지형 위젯에서만 이미지를 업로드할 수 있습니다.", "widgetType");
+    return imageFailure("INVALID_WIDGET_TYPE", "이미지형 위젯에서만 이미지를 업로드할 수 있어요.", "widgetType");
   }
 
   let writeAccess: Awaited<ReturnType<typeof requireMenuSiteWriteAccess>>;
@@ -203,7 +203,7 @@ async function requireMenuWidgetImageContext(args: {
         "menuSiteId",
       );
     }
-    return imageFailure("DATABASE_ERROR", "메뉴판 권한을 확인하지 못했습니다.");
+    return imageFailure("DATABASE_ERROR", "메뉴판 권한을 확인하지 못했어요.");
   }
 
   const { supabase } = writeAccess;
@@ -220,11 +220,11 @@ async function requireMenuWidgetImageContext(args: {
       code: menuSiteError.code,
       message: menuSiteError.message,
     });
-    return imageFailure("DATABASE_ERROR", "메뉴판 권한을 확인하지 못했습니다.");
+    return imageFailure("DATABASE_ERROR", "메뉴판 권한을 확인하지 못했어요.");
   }
 
   if (!menuSite) {
-    return imageFailure("INVALID_MENU_SITE", "메뉴판을 찾을 수 없거나 권한이 없습니다.", "menuSiteId");
+    return imageFailure("INVALID_MENU_SITE", "메뉴판을 찾을 수 없거나 권한이 없어요.", "menuSiteId");
   }
 
   const capabilities = getTemplateCapabilities(menuSite.template_key);
@@ -232,7 +232,7 @@ async function requireMenuWidgetImageContext(args: {
     capabilities.menuWidgets.enabled &&
     (args.widgetType === null || capabilities.menuWidgets.supportedTypes.includes(args.widgetType));
   if (!supportsWidgetImageUploads) {
-    return imageFailure("UNSUPPORTED_TEMPLATE", "이 메뉴판에는 위젯 이미지를 업로드할 수 없습니다.", "template");
+    return imageFailure("UNSUPPORTED_TEMPLATE", "이 메뉴판에는 위젯 이미지를 업로드할 수 없어요.", "template");
   }
 
   if (args.menuPageId) {
@@ -249,11 +249,11 @@ async function requireMenuWidgetImageContext(args: {
         code: pageError.code,
         message: pageError.message,
       });
-      return imageFailure("DATABASE_ERROR", "메뉴 페이지를 확인하지 못했습니다.");
+      return imageFailure("DATABASE_ERROR", "메뉴 페이지를 확인하지 못했어요.");
     }
 
     if (!page || page.menu_site_id !== args.menuSiteId) {
-      return imageFailure("INVALID_MENU_PAGE", "메뉴 페이지가 해당 메뉴판에 속하지 않습니다.", "menuPageId");
+      return imageFailure("INVALID_MENU_PAGE", "메뉴 페이지가 해당 메뉴판에 속하지 않아요.", "menuPageId");
     }
   }
 
@@ -292,11 +292,11 @@ async function getExistingWidgetImagePath(
       code: error.code,
       message: error.message,
     });
-    return imageFailure("DATABASE_ERROR", "위젯 정보를 확인하지 못했습니다.");
+    return imageFailure("DATABASE_ERROR", "위젯 정보를 확인하지 못했어요.");
   }
 
   if (widget && widget.menu_site_id !== menuSiteId) {
-    return imageFailure("INVALID_WIDGET_ID", "위젯 ID가 해당 메뉴판에 속하지 않습니다.", "widgetId");
+    return imageFailure("INVALID_WIDGET_ID", "위젯 ID가 해당 메뉴판에 속하지 않아요.", "widgetId");
   }
 
   return {
@@ -328,7 +328,7 @@ async function removePreviousUnsavedWidgetImageIfSafe(args: {
 
   const { error } = await args.supabase.storage.from(MENU_WIDGET_IMAGES_BUCKET).remove([args.previousUnsavedImagePath]);
   if (error) {
-    return imageFailure("DELETE_FAILED", "이전 임시 이미지를 정리하지 못했습니다.");
+    return imageFailure("DELETE_FAILED", "이전 임시 이미지를 정리하지 못했어요.");
   }
 
   return { ok: true as const };
@@ -342,11 +342,11 @@ async function validateUnsavedWidgetImageRemoval(args: {
   currentDbImagePath: string | null;
 }) {
   if (!isMenuWidgetImageVersionPath(args)) {
-    return imageFailure("INVALID_IMAGE_PATH", "삭제할 수 없는 이미지 경로입니다.", "imagePath");
+    return imageFailure("INVALID_IMAGE_PATH", "삭제할 수 없는 이미지 경로예요.", "imagePath");
   }
 
   if (args.currentDbImagePath && args.currentDbImagePath === args.imagePath) {
-    return imageFailure("IMAGE_IN_USE", "현재 저장된 이미지는 여기서 삭제할 수 없습니다.", "imagePath");
+    return imageFailure("IMAGE_IN_USE", "현재 저장된 이미지는 여기서 삭제할 수 없어요.", "imagePath");
   }
 
   const { data, error } = await args.supabase
@@ -363,11 +363,11 @@ async function validateUnsavedWidgetImageRemoval(args: {
       code: error.code,
       message: error.message,
     });
-    return imageFailure("DATABASE_ERROR", "이미지 사용 여부를 확인하지 못했습니다.");
+    return imageFailure("DATABASE_ERROR", "이미지 사용 여부를 확인하지 못했어요.");
   }
 
   if ((data ?? []).length > 0) {
-    return imageFailure("IMAGE_IN_USE", "현재 저장된 이미지는 여기서 삭제할 수 없습니다.", "imagePath");
+    return imageFailure("IMAGE_IN_USE", "현재 저장된 이미지는 여기서 삭제할 수 없어요.", "imagePath");
   }
 
   return { ok: true as const };

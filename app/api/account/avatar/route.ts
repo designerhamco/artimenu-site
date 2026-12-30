@@ -16,7 +16,7 @@ async function updateAvatar(request: Request, remove: boolean) {
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) return fail("로그인 후 다시 시도해 주세요.", 401);
-  if (isDeletedAccountStatus(user.app_metadata)) return fail("프로필을 변경할 수 없는 계정입니다.", 403);
+  if (isDeletedAccountStatus(user.app_metadata)) return fail("프로필을 변경할 수 없는 계정이에요.", 403);
   let image: Uint8Array | null = null;
   if (!remove) {
     try {
@@ -45,7 +45,7 @@ async function updateAvatar(request: Request, remove: boolean) {
     });
     return NextResponse.json({ ok: true, avatarUrl: getAccountAvatarUrl(user.id, { profile_avatar_path: path }) }, { headers });
   } catch {
-    return fail("프로필 사진을 저장하지 못했습니다. 다시 시도해 주세요.", 500);
+    return fail("프로필 사진을 저장하지 못했어요. 다시 시도해 주세요.", 500);
   }
 }
 

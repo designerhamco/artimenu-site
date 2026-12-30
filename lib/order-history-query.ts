@@ -35,7 +35,7 @@ export function parseOrderCursor(value:string):OrderCursor{
 export function encodeOrderCursor(row:{created_at:string;id:string}){return `${row.created_at}|${row.id}`;}
 export function normalizeOrderHistory(params:OrderHistorySearch={},now=new Date()):OrderHistoryRequest{
   const defaults=defaultOrderHistoryFilters(now),from=single(params,"from")||defaults.from,to=single(params,"to")||defaults.to;
-  if(!validDate(from)||!validDate(to)||from>to)throw new OrderHistoryInputError("시작일과 종료일을 확인해 주세요. 종료일은 시작일보다 빠를 수 없습니다.");
+  if(!validDate(from)||!validDate(to)||from>to)throw new OrderHistoryInputError("시작일과 종료일을 확인해 주세요. 종료일은 시작일보다 빠를 수 없어요.");
   const status=single(params,"status")||"all",paymentStatus=single(params,"paymentStatus")||"all";
   if(status!=="all"&&!(ORDER_STATUSES as readonly string[]).includes(status))throw new OrderHistoryInputError("주문 상태를 다시 선택해 주세요.");
   if(paymentStatus!=="all"&&!(ORDER_PAYMENT_STATUSES as readonly string[]).includes(paymentStatus))throw new OrderHistoryInputError("결제 상태를 다시 선택해 주세요.");

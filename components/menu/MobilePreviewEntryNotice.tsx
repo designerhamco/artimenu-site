@@ -30,7 +30,7 @@ export default function MobilePreviewEntryNotice() {
     <DialogContent layer="preview" data-preview-mobile-entry="">
       <DialogHeader reserveCloseButton>
         <DialogTitle>PC에서 더 편하게 볼 수 있어요</DialogTitle>
-        <DialogDescription>넓은 화면에서 템플릿의 전체 구성과 디자인 옵션을 자세히 확인할 수 있습니다.</DialogDescription>
+        <DialogDescription>넓은 화면에서 템플릿의 전체 구성과 디자인 옵션을 자세히 확인할 수 있어요.</DialogDescription>
       </DialogHeader>
       <DialogFooter><DialogClose asChild><Button type="button">모바일로 계속 보기</Button></DialogClose></DialogFooter>
     </DialogContent>

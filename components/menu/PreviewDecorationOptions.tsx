@@ -29,18 +29,18 @@ export default function PreviewDecorationOptions({ value, defaults, renderedDesi
     return value.textColors?.[group] ?? defaults.textColors[group] ?? renderedDesign?.nativeTextColors[group] ?? defaults.textColorDefaults[group];
   };
   const tips: Partial<Record<MenuDecorationLine, string>> = dining ? {
-    categorySideLine: "왼쪽 정렬 페이지에서 카테고리명 오른쪽에 긴 선으로 표시됩니다. 가운데 정렬 페이지와 코스에는 옆 선이 없습니다.",
-    categoryUnderline: "가운데 정렬 페이지와 코스는 이름 아래 짧은 선으로, 왼쪽 정렬 페이지는 카테고리 폭 전체에 표시됩니다.",
-    columnDivider: "PC·태블릿의 2열 페이지에서 두 열 사이에 표시됩니다. 코스의 두 메뉴 열 사이에도 표시됩니다.",
-    categoryDivider: "카테고리와 카테고리 사이에만 표시됩니다. 2열 페이지에서는 한 줄 아래에 긴 선으로 표시되며, 위젯 앞뒤와 마지막에는 표시하지 않습니다.",
-    priceLeader: "메뉴명과 가격이 나란히 놓인 리스트형에 표시됩니다.",
+    categorySideLine: "왼쪽 정렬 페이지에서 카테고리명 오른쪽에 긴 선으로 표시돼요. 가운데 정렬 페이지와 코스에는 옆 선이 없어요.",
+    categoryUnderline: "가운데 정렬 페이지와 코스는 이름 아래 짧은 선으로, 왼쪽 정렬 페이지는 카테고리 폭 전체에 표시돼요.",
+    columnDivider: "PC·태블릿의 2열 페이지에서 두 열 사이에 표시돼요. 코스의 두 메뉴 열 사이에도 표시돼요.",
+    categoryDivider: "카테고리와 카테고리 사이에만 표시돼요. 2열 페이지에서는 한 줄 아래에 긴 선으로 표시되며, 위젯 앞뒤와 마지막에는 표시하지 않아요.",
+    priceLeader: "메뉴명과 가격이 나란히 놓인 리스트형에 표시돼요.",
   } : display ? {
     priceLeader: "메뉴명과 가격 사이에 자리가 남는 줄에만 표시돼요.",
   } : {
-    columnDivider: "리스트형 PC·태블릿에서 실제로 이웃한 메뉴 열이 두 개 이상일 때 표시됩니다. 대표 영역과 메뉴 영역 사이에는 표시하지 않습니다.",
-    categoryDivider: "같은 열 안에서 연속된 카테고리 사이에 표시됩니다. 위젯이나 새 열의 시작에는 표시하지 않습니다.",
-    itemDivider: "같은 카테고리·같은 열의 메뉴 아이템 사이에만 표시됩니다.",
-    priceLeader: "메뉴명과 가격이 나란히 배치된 리스트형에 표시됩니다.",
+    columnDivider: "리스트형 PC·태블릿에서 실제로 이웃한 메뉴 열이 두 개 이상일 때 표시돼요. 대표 영역과 메뉴 영역 사이에는 표시하지 않아요.",
+    categoryDivider: "같은 열 안에서 연속된 카테고리 사이에 표시돼요. 위젯이나 새 열의 시작에는 표시하지 않아요.",
+    itemDivider: "같은 카테고리·같은 열의 메뉴 아이템 사이에만 표시돼요.",
+    priceLeader: "메뉴명과 가격이 나란히 배치된 리스트형에 표시돼요.",
   };
   return <div className={styles.panel} data-preview-decoration-options>
     <div className={styles.intro}><button type="button" className={optionStyles.resetLink} disabled={disabled || (savedFallback ? value.decorations === undefined : !Object.keys(current).length)} onClick={() => onChange({ ...value, hidePatternBands: undefined, decorations: savedFallback ? undefined : {} })}><RefreshCw size={14} aria-hidden="true" />{savedFallback ? "장식 편집 되돌리기" : "장식 초기화"}</button></div>
@@ -51,7 +51,7 @@ export default function PreviewDecorationOptions({ value, defaults, renderedDesi
           <label className={optionStyles.choice}><input type="checkbox" aria-label="상·하단 패턴 띠 표시" checked={patternVisible}
             disabled={disabled || !defaults.patternBandsSupported || (!defaults.patternBandsAssetAvailable && !patternVisible)}
             onChange={event => onChange({ ...value, hidePatternBands: undefined, decorations: { ...current, patternBands: event.target.checked } })} />상·하단 패턴 띠</label>
-          <InfoTooltip layer="preview" label="패턴 띠 적용 범위">{!defaults.patternBandsSupported ? "기본 좌상단 디자인은 패턴 띠를 지원하지 않습니다." : "패턴 이미지와 띠 두께는 메뉴판 관리의 디자인 설정에서 바꿀 수 있어요. 패턴 이미지를 등록한 뒤 표시할 수 있습니다."}</InfoTooltip>
+          <InfoTooltip layer="preview" label="패턴 띠 적용 범위">{!defaults.patternBandsSupported ? "기본 좌상단 디자인은 패턴 띠를 지원하지 않아요." : "패턴 이미지와 띠 두께는 메뉴판 관리의 디자인 설정에서 바꿀 수 있어요. 패턴 이미지를 등록한 뒤 표시할 수 있어요."}</InfoTooltip>
         </div>}
         {lines.map(key => <div key={key} className={optionStyles.choice}>
           <label className={optionStyles.choice}><input type="checkbox" aria-label={`${name(key)} 표시`} checked={visible(key)} disabled={disabled || !supportsMenuDecorationLine(key, album, device, dining, display)} onChange={event => update(key, { visible: event.target.checked })} />{name(key)}</label>
@@ -77,7 +77,7 @@ export default function PreviewDecorationOptions({ value, defaults, renderedDesi
           <PreviewColorPicker label="선 색상" accessibleLabel={`${label} 색상`} value={line.color} defaultColor={colorDefault(key)} onChange={color => update(key, { color })} disabled={disabled} loading={!renderedDesign} resetTarget="기본 연결색" />
         </div>
       </fieldset>;
-    }) : <p className="type-caption site-copy-muted">선 장식을 선택하면 디자인 설정이 표시됩니다.</p>}
+    }) : <p className="type-caption site-copy-muted">선 장식을 선택하면 디자인 설정이 표시돼요.</p>}
     </div>
   </div>;
 }

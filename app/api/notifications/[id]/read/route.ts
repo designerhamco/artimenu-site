@@ -17,7 +17,7 @@ export async function POST(_request: NextRequest, { params }: NotificationReadRo
   } = await supabase.auth.getUser();
 
   if (userError || !user) {
-    return NextResponse.json({ ok: false, message: "로그인이 필요합니다." }, { status: 401 });
+    return NextResponse.json({ ok: false, message: "로그인이 필요해요." }, { status: 401 });
   }
 
   const { data, error } = await supabase
@@ -29,11 +29,11 @@ export async function POST(_request: NextRequest, { params }: NotificationReadRo
     .maybeSingle();
 
   if (error) {
-    return NextResponse.json({ ok: false, message: "알림 읽음 처리에 실패했습니다." }, { status: 500 });
+    return NextResponse.json({ ok: false, message: "알림 읽음 처리에 실패했어요." }, { status: 500 });
   }
 
   if (!data) {
-    return NextResponse.json({ ok: false, message: "알림을 찾을 수 없습니다." }, { status: 404 });
+    return NextResponse.json({ ok: false, message: "알림을 찾을 수 없어요." }, { status: 404 });
   }
 
   return NextResponse.json({ ok: true, notification: data });

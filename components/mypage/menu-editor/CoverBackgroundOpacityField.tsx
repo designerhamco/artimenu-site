@@ -76,7 +76,7 @@ export default function CoverBackgroundOpacityField({ defaultValue, renewal = fa
         </output>
       </div>
       <p className="mt-3 break-keep text-support font-medium leading-relaxed text-zinc-600">
-        이미지 위에 배경색이 겹쳐지는 정도입니다. 0%는 이미지만, 100%는 배경색만 표시합니다.
+        이미지 위에 배경색이 겹쳐지는 정도예요. 0%는 이미지만, 100%는 배경색만 표시해요.
       </p>
     </div>
   );

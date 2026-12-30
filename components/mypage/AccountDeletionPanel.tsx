@@ -50,17 +50,17 @@ export default function AccountDeletionPanel({
       const data = await response.json().catch(() => null) as { message?: string } | null;
 
       if (!response.ok) {
-        setErrorMessage(data?.message ?? "회원탈퇴 신청을 처리하지 못했습니다.");
+        setErrorMessage(data?.message ?? "회원탈퇴 신청을 처리하지 못했어요.");
         setIsSubmitting(false);
         return;
       }
 
       const supabase = createClient();
       await supabase.auth.signOut();
-      router.replace("/sign-in?error=" + encodeURIComponent("회원탈퇴 신청이 접수되어 계정 이용이 중단되었습니다."));
+      router.replace("/sign-in?error=" + encodeURIComponent("회원탈퇴 신청이 접수되어 계정 이용이 중단됐어요."));
       router.refresh();
     } catch {
-      setErrorMessage("회원탈퇴 신청 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
+      setErrorMessage("회원탈퇴 신청 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.");
       setIsSubmitting(false);
     }
   };
