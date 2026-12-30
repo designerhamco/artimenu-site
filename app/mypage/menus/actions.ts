@@ -2,6 +2,7 @@
 
 import { applyBasicEditorPreviewDesign } from "@/lib/basic-editor-preview-design";
 import { readSharedSaleChip, saveBadgeStyleDrafts, withoutSharedSaleChip, withSharedSaleChip } from "@/lib/menu-chip-colors";
+import { planPriceOptionSave } from "@/lib/price-option-save";
 import { readMenuDecorations } from "@/lib/menu-decorations";
 import { MENU_NOTICE_KEYS, getMenuNoticeVisibleKey } from "@/lib/menu-notices";
 import { readPreviewDesign, serializePreviewDesign } from "@/lib/menu-preview-design";
@@ -5463,6 +5464,7 @@ type MenuManagementBasicItemDraft = {
   traitsVisible?: boolean;
   traitDrafts?: MenuItemTraitDraftInput[];
   priceOptions?: {
+    id?: string;
     label?: string;
     price?: string | number | null;
     priceLabel?: string | null;
@@ -8774,6 +8776,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
           .map((option, index) => {
             const rawOptionPrice = typeof option.price === "number" ? String(option.price) : normalizeDraftString(option.price);
             return {
+              id: normalizeDraftString(option.id),
               label: normalizeDraftString(option.label),
               price: rawOptionPrice ? normalizeDraftNumber(rawOptionPrice) : null,
               priceLabel: normalizeDraftString(option.priceLabel),
@@ -8997,34 +9000,65 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     if (!updatedItemId) redirectToMenuEditWithError(menuId, "저장할 아이템을 찾지 못했습니다. 새로고침 후 다시 시도해주세요.");
     itemIdMap.set(itemId, updatedItemId);
     if (templateCapabilities.priceOptions && hasPriceOptionDraft) {
-      const { error: deletePriceOptionsError } = await supabase
+      const { data: savedPriceOptions, error: readPriceOptionsError } = await supabase
         .from("menu_item_price_options")
-        .delete()
+        .select("id, label, price_label")
         .eq("menu_site_id", menuId)
         .eq("menu_item_id", itemId);
       const missingPriceOptionsTable =
-        deletePriceOptionsError &&
-        (deletePriceOptionsError.message.toLowerCase().includes("menu_item_price_options") ||
-          deletePriceOptionsError.message.toLowerCase().includes("does not exist") ||
-          deletePriceOptionsError.code === "42P01");
+        readPriceOptionsError &&
+        (readPriceOptionsError.message.toLowerCase().includes("menu_item_price_options") ||
+          readPriceOptionsError.message.toLowerCase().includes("does not exist") ||
+          readPriceOptionsError.code === "42P01");
 
-      if (deletePriceOptionsError && !missingPriceOptionsTable) {
-        redirectToMenuEditWithError(menuId, `아이템 가격 옵션 정리에 실패했습니다: ${deletePriceOptionsError.message}`);
+      if (readPriceOptionsError && !missingPriceOptionsTable) {
+        redirectToMenuEditWithError(menuId, `아이템 가격 옵션 확인에 실패했습니다: ${readPriceOptionsError.message}`);
       }
 
-      if (!deletePriceOptionsError && priceOptionDrafts.length > 0) {
-        const priceOptionInserts: MenuItemPriceOptionInsert[] = priceOptionDrafts.map((option) => ({
-          menu_site_id: menuId,
-          menu_item_id: itemId,
+      if (!readPriceOptionsError) {
+        const plan = planPriceOptionSave(savedPriceOptions ?? [], priceOptionDrafts);
+        const toRow = (option: (typeof priceOptionDrafts)[number]) => ({
           label: option.label,
           price: option.price,
           price_label: option.priceLabel || null,
           visible: option.visible,
           sort_order: option.sortOrder,
-        }));
-        const { error: insertPriceOptionsError } = await supabase.from("menu_item_price_options").insert(priceOptionInserts);
-        if (insertPriceOptionsError) {
-          redirectToMenuEditWithError(menuId, `아이템 가격 옵션 저장에 실패했습니다: ${insertPriceOptionsError.message}`);
+        });
+
+        for (const { id, draft } of plan.updates) {
+          const { error: updatePriceOptionError } = await supabase
+            .from("menu_item_price_options")
+            .update({ ...toRow(draft), updated_at: now })
+            .eq("id", id)
+            .eq("menu_site_id", menuId)
+            .eq("menu_item_id", itemId);
+          if (updatePriceOptionError) {
+            redirectToMenuEditWithError(menuId, `아이템 가격 옵션 저장에 실패했습니다: ${updatePriceOptionError.message}`);
+          }
+        }
+
+        if (plan.inserts.length > 0) {
+          const priceOptionInserts: MenuItemPriceOptionInsert[] = plan.inserts.map((option) => ({
+            menu_site_id: menuId,
+            menu_item_id: itemId,
+            ...toRow(option),
+          }));
+          const { error: insertPriceOptionsError } = await supabase.from("menu_item_price_options").insert(priceOptionInserts);
+          if (insertPriceOptionsError) {
+            redirectToMenuEditWithError(menuId, `아이템 가격 옵션 저장에 실패했습니다: ${insertPriceOptionsError.message}`);
+          }
+        }
+
+        if (plan.deleteIds.length > 0) {
+          const { error: deletePriceOptionsError } = await supabase
+            .from("menu_item_price_options")
+            .delete()
+            .eq("menu_site_id", menuId)
+            .eq("menu_item_id", itemId)
+            .in("id", plan.deleteIds);
+          if (deletePriceOptionsError) {
+            redirectToMenuEditWithError(menuId, `아이템 가격 옵션 정리에 실패했습니다: ${deletePriceOptionsError.message}`);
+          }
         }
       }
     }
