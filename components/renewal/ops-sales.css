@@ -31,8 +31,6 @@
 .am.am-ops-shell[data-look="editorial"] .am-sl-total > p { display: flex; align-items: center; gap: 2px; margin: 0 0 8px; font-size: 14px; font-weight: 600; color: #333; }
 .am.am-ops-shell[data-look="editorial"] .am-sl-total > b { display: block; font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .am.am-ops-shell[data-look="editorial"] .am-sl-total > small { display: block; margin-top: 6px; font-size: 13px; color: #777; }
-.am.am-ops-shell[data-look="editorial"] .am-sl-today { display: block; margin-top: 4px; font-size: 13px; color: #777; }
-.am.am-ops-shell[data-look="editorial"] .am-sl-today > b { font-weight: 700; color: #ff4600; font-variant-numeric: tabular-nums; }
 .am.am-ops-shell[data-look="editorial"] .am-sl-stats { display: flex; margin: 0; }
 .am.am-ops-shell[data-look="editorial"] .am-sl-stats > div { padding: 0 28px; border-left: 1px solid #e2e2e2; }
 .am.am-ops-shell[data-look="editorial"] .am-sl-stats > div:last-child { padding-right: 0; }

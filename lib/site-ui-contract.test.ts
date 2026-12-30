@@ -8,7 +8,6 @@ const projectRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const globalsSource = readFileSync(join(projectRoot, "app/globals.css"), "utf8");
 const uiSystemSource = readFileSync(join(projectRoot, "styles/ui-system.css"), "utf8");
 const buttonSource = readFileSync(join(projectRoot, "app/components/ui/button.tsx"), "utf8");
-const cardSource = readFileSync(join(projectRoot, "app/components/ui/card.tsx"), "utf8");
 
 test("사이트 버튼과 카드 시스템은 전역 스타일 진입점에 연결된다", () => {
   assert.match(globalsSource, /@import "\.\.\/styles\/ui-system\.css";/);
@@ -33,7 +32,6 @@ test("공통 Button과 Card는 의미 기반 사이트 UI 클래스를 사용한
   assert.match(buttonSource, /site-button-primary/);
   assert.match(buttonSource, /site-button-secondary/);
   assert.match(buttonSource, /site-button-danger/);
-  assert.match(cardSource, /site-card/);
 });
 
 test("메뉴판 고유 디자인은 사이트 버튼과 카드 호환 규칙에서 제외한다", () => {

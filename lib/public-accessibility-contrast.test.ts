@@ -14,7 +14,6 @@ test("public product and support surfaces keep secondary copy at accessible cont
   assert.doesNotMatch(gallery, /border-transparent text-zinc-400/);
   // 2026-12-04 renewal (TplPage canvas): the catalog controls are the renewal AmCatalog parts.
   assert.match(gallery, /<AmCatalogServices value=\{service\}/);
-  assert.match(readSource("../components/templates/CatalogServiceButtons.tsx"), /<ToggleGroup type="single" appearance="segmented" size="lg" aria-label="메뉴판 유형"/);
   assert.doesNotMatch(pricing, /text-zinc-400/);
   assert.match(faq, /site-filter/);
   const controls = readSource("../styles/ui-system.css");
@@ -60,11 +59,8 @@ test("display starter badges use AA-safe foreground and background pairs", () =>
 });
 
 test("homepage autoplay previews pause when reduced motion is requested", () => {
-  const story = readSource("../components/marketing/ServiceFeatureStory.tsx");
   const hero = readSource("../components/marketing/HomeHeroMotion.tsx");
 
-  assert.match(story, /useReducedMotion/);
-  assert.match(story, /const running=visible && !reduced && !!feature/);
   assert.match(hero, /const playing=loaded&&inView&&visible&&!reduced/);
 });
 

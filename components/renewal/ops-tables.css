@@ -24,7 +24,6 @@
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-tb-trail { display: inline-flex; align-items: center; gap: 16px; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-tb-axis { display: inline-flex; align-items: center; gap: 8px; color: #333; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-tb-step { display: inline-flex; align-items: stretch; height: 40px; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; overflow: hidden; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-ops-rooms .am-tb-step > button.am-tb-sb,
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-ops-rooms .am-tb-step.am-tb-step > button { display: grid; place-items: center; width: 40px; height: 38px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: #fff; color: #000; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-ops-rooms .am-tb-step.am-tb-step > button:hover:not(:disabled) { background: #f6f6f6; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-tb .am-ops-rooms .am-tb-step.am-tb-step > button:disabled { background: #fff; color: #ccc; cursor: not-allowed; opacity: 1; }

@@ -29,9 +29,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Official-site responsive UI
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 - 커스텀 견적 문의 예시 썸네일 가로 비율 (2026-12-30, user: "썸네일 비율 왜이래 그냥 가로가 긴 비율이 낫지않나"; look only): the five 이런 메뉴판을 만들어요 pictures (`CustomWorks`, `custom-works.module.css`) are 4:3 landscape (was 4:5 portrait); `public/assets/custom-v1/*.webp` are 1200×900 captures of each example's first screen at a 1440×1080 window. Links, names and the phone sideways row are unchanged.
 =======
 - 템플릿 상세 기능 칩 넘기기 화살표 (2026-12-30, user: "태블릿 칩에 옆으로 넘기는 화살표 안내도 넣어줘"; look and scroll only): at 768–1023px, where the 쓸 수 있는 기능 chip row scrolls sideways, a ‹ / › button sits over the row's edge on a white fade, only on the side that still has chips (`.am-detail-fchipwrap[data-more-left|right]`, `.am-detail-fchiparrow`; `AmTemplateFeatures` reads the row's scroll position). A press moves the row by 70% of its width; choosing a chip keeps it clear of the arrows. The arrows are not tab stops (the chips themselves are reachable by keyboard). PC (one full row) and phones (plain sideways scroll) show no arrows.
+>>>>>>> origin/main
+=======
+- 템플릿 상세 기능 칩 넘기기 화살표 (2026-12-30, user: "태블릿 칩에 옆으로 넘기는 화살표 안내도 넣어줘"; look and scroll only): at 768–1023px, where the 쓸 수 있는 기능 chip row scrolls sideways, a ‹ / › button sits over the row's edge on a white fade, only on the side that still has chips (`.am-detail-fchipwrap[data-more-left|right]`, `.am-detail-fchiparrow`; `AmTemplateFeatures` reads the row's scroll position). A press moves the row by 70% of its width; choosing a chip keeps it clear of the arrows. The arrows are not tab stops (the chips themselves are reachable by keyboard). Phones show the same arrows since 2026-12-30 (user: "휴대폰에도 화살표 넣어줘"; below 1024px, 48px wide, the right one runs to the screen edge like the row); PC (one full row) shows none.
 >>>>>>> origin/main
 - 템플릿 상세 기능 칩 한 줄 (2026-12-30, user: "디스플레이 칩 1440에서 두 줄 되는 것도 고쳐줘"; look only): from 1024px the 쓸 수 있는 기능 chips of every service stay on one row (`.am-detail-fchips` is a size container, `flex-wrap: nowrap`, chips share the row with `flex: 1 1 auto`; gap, side padding and type follow the row width: 13px at a 564–650px row up to 15px from 750px). 768–1023px is also one row, 14px chips that scroll sideways as on phones (the features column is only 350–490px there; user: "태블릿에서도 칩 한 줄로").
 - Help launcher (2026-12-30, user: that style, not a copy; look only): a round button (62px, 68px from 768px) in the ArtiMenu AI gradient with our own mark, an outlined chat bubble opening into the AI sparkle, and "AI 상담" under it, centred over 맨 위로. 맨 위로 keeps its 44px size, colours and place and is round too. Actions and hiding rules stay.

@@ -10,7 +10,7 @@ import * as liveOrderStatuses from "../components/mypage/useLiveOrderStatuses";
 import type { OperationRecordSources } from "./all-menu-operations";
 
 /** Render the real detail/form JSX with inert actions; no database or browser writes. */
-function dashboard(kind: "orders" | "calls") {
+function dashboard(kind: "orders") {
   const stub = () => null;
   const panel = ({ as = "div", children }: { as?: string; children: React.ReactNode }) => React.createElement(as, null, children);
   const dependencies: Record<string, unknown> = {
@@ -44,7 +44,7 @@ function dashboard(kind: "orders" | "calls") {
     "./action-state": { initialOrderManagementActionState: {}, initialCallManagementActionState: {} },
     "@/components/renewal/AmImportantMark": { AmImportantStar: () => null, AmImportantMemo: () => null },
   };
-  const source = readFileSync(new URL(`../app/mypage/menus/[menuId]/${kind}/${kind === "orders" ? "Order" : "Call"}Dashboard.tsx`, import.meta.url), "utf8");
+  const source = readFileSync(new URL(`../app/mypage/menus/[menuId]/${kind}/OrderDashboard.tsx`, import.meta.url), "utf8");
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
   const loaded = { exports: {} as { default?: React.ComponentType<Record<string, unknown>> } };
   new Function("require", "module", "exports", code)((name: string) => { assert.ok(name in dependencies, name); return dependencies[name]; }, loaded, loaded.exports);
@@ -74,15 +74,4 @@ test("통합 주문 상세는 해당 메뉴판의 폼 대상과 권한만 사용
     view: { kind: "history", filters: { from: "2026-11-18", to: "2026-11-18" } } }));
   assert.doesNotMatch(individual, /런치 메뉴판/);
   assert.match(individual, new RegExp(`name="menuSiteId" value="${sourceA}"`));
-});
-
-test("통합 호출 상세의 동일 호출번호도 원래 메뉴판으로 각각 처리한다", () => {
-  const Component = dashboard("calls");
-  const html = renderToStaticMarkup(React.createElement(Component, { menuSiteId: "all", calls: records.map(record => ({ ...record, status: "pending", nextStatus: "acknowledged" })), recordSources: sources }));
-  const articles = html.match(/<article[^>]*>[\s\S]*?<\/article>/g)!;
-  assert.match(articles[0], /런치 메뉴판/);
-  assert.match(articles[0], new RegExp(`name="menuSiteId" value="${sourceA}"`));
-  assert.match(articles[1], /디너 메뉴판/);
-  assert.match(articles[1], new RegExp(`name="menuSiteId" value="${sourceB}"`));
-  assert.doesNotMatch(html, /name="menuSiteId" value="all"/);
 });

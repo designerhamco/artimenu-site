@@ -51,7 +51,6 @@ test("테이블·키오스크 관리에는 배치도만 있고 목록 보기 도
   assert.match(manager, /<FloorPlanEditor requireEdit layoutLock=/);
   assert.match(manager, /<FloorPlanEditor[\s\S]*<AmDialog[^>]*title="보관한 테이블·키오스크"[\s\S]*<ul className="am-pp-archived" aria-label="보관된 테이블·키오스크 목록"/);
   assert.doesNotMatch(manager, /pointTools=|DialogTrigger/);
-  assert.match(read("../app/components/ui/view-style-select.tsx"), /<ToggleGroup[^>]*appearance="segmented"[^>]*aria-label=\{label\}/);
 });
 
 

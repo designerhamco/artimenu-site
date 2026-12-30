@@ -16,7 +16,6 @@ test("공통 액션 피드백은 현재 viewport의 Sonner 토스트로 표시�
 
 test("매장 운영·직원 액션은 단순 성공을 토스트로, 실패 원인은 작업 위치에 표시한다", () => {
   const inlineErrorSurfaces = [
-    "app/mypage/menus/[menuId]/calls/CallDashboard.tsx",
     "app/mypage/menus/[menuId]/calls/CallItemManager.tsx",
     "app/mypage/menus/[menuId]/orders/OrderDashboard.tsx",
     "app/mypage/menus/[menuId]/orders/OrderPointDetail.tsx",

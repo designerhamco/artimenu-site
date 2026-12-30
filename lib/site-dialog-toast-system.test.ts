@@ -6,7 +6,6 @@ const uiSource = readFileSync(new URL("../styles/ui-system.css", import.meta.url
 const dialogSource = readFileSync(new URL("../app/components/ui/dialog.tsx", import.meta.url), "utf8");
 const alertDialogSource = readFileSync(new URL("../app/components/ui/alert-dialog.tsx", import.meta.url), "utf8");
 const sheetSource = readFileSync(new URL("../app/components/ui/sheet.tsx", import.meta.url), "utf8");
-const drawerSource = readFileSync(new URL("../app/components/ui/drawer.tsx", import.meta.url), "utf8");
 const toasterSource = readFileSync(new URL("../app/components/ui/sonner.tsx", import.meta.url), "utf8");
 const aiLauncherSource = readFileSync(new URL("../app/support/chat/AiSupportChatLauncher.tsx", import.meta.url), "utf8");
 // 2026-12-04 renewal: 구독/결제 and 계정 정보 popups use the renewal dialog instead of the shared site dialog.
@@ -40,7 +39,6 @@ test("공통 모달과 패널은 중립선·무그림자 표면을 사용한다"
   assert.match(alertDialogSource, /site-dialog-overlay/);
   assert.match(alertDialogSource, /site-dialog /);
   assert.match(sheetSource, /site-dialog-panel/);
-  assert.match(drawerSource, /site-dialog-panel/);
 });
 
 test("공통 모달의 제목과 설명은 의미 기반 타이포를 사용한다", () => {

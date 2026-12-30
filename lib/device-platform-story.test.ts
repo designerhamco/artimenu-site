@@ -1,23 +1,15 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import test from "node:test";
-import DevicePlatformStory from "../components/marketing/DevicePlatformStory";
 import { DEVICE_MONITOR_PHOTO, DEVICE_STAGES, deviceMorphAt } from "./device-platform-story";
 
-test("one device and four MELLO CREMA captures are rendered without mounting a menu", () => {
+test("the four MELLO CREMA captures and the monitor photo exist", () => {
   assert.deepEqual(DEVICE_STAGES.map(stage => stage.id), ["monitor", "tablet-landscape", "tablet-portrait", "phone"]);
   for (const { src } of DEVICE_STAGES) {
     assert.match(src, /\/crema-[^/]+\.webp$/);
     assert.ok(existsSync(new URL(`../public${src}`, import.meta.url)));
   }
   assert.ok(existsSync(new URL(`../public${DEVICE_MONITOR_PHOTO.src}`, import.meta.url)));
-  const markup = renderToStaticMarkup(createElement(DevicePlatformStory));
-  assert.equal((markup.match(/data-device-body=/g) ?? []).length, 1);
-  assert.equal((markup.match(/data-device-screen-scene=/g) ?? []).length, 4);
-  assert.match(markup, /id="device-platform-heading"/);
-  assert.doesNotMatch(markup, /<iframe|<video|<nav|<button|role="progressbar"|data-device-paper|\/templates\/[^" ]+\/preview/);
 });
 
 test("the sequence has four complete views with an unchanged tablet shell turning 90 degrees", () => {

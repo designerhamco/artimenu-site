@@ -38,7 +38,7 @@ test("중요 테이블 is wired into the screens, the server and the migration",
   assert.match(read("./server/order-management-service.ts"), /if \(!history\) await clearFinishedImportantTables\(menuSiteId\);/);
   assert.match(read("./server/call-management-service.ts"), /await clearFinishedImportantTables\(menuSiteId\);/);
   assert.match(read("../app/mypage/menus/[menuId]/kitchen/KitchenOrderCard.tsx"), /<AmImportantMemo mark=\{order\.important\} \/>/);
-  assert.match(read("../app/mypage/menus/[menuId]/calls/CallDashboard.tsx"), /<AmImportantStar mark=\{call\.important\} \/>/);
+  assert.match(read("../app/mypage/menus/[menuId]/calls/CallBoard.tsx"), /<AmImportantStar mark=\{call\.important\} \/>/);
   assert.match(read("../components/mypage/OrderCardSummary.tsx"), /<AmImportantStar mark=\{important\} \/>/);
   assert.match(read("../app/mypage/menus/[menuId]/orders/OrderPointDetail.tsx"), /<ImportantTableControl /);
 });

@@ -1,8 +1,0 @@
-.stack { position:relative; isolation:isolate; scroll-margin-top:0; }
-.anchor { height:0; scroll-margin-top:0; }
-.panel { --service-panel-background:#101111; position:sticky; top:min(0px,calc(100svh - var(--service-panel-height,100svh))); min-height:100svh; color:var(--ui-media-ink); background:var(--service-panel-background); scroll-margin-top:0; overflow:clip; }
-.panel[data-service-panel="dining"] { --service-panel-background:#3D041C; }
-.panel[data-service-panel="display"] { --service-panel-background:#051D3D; }
-@media (max-height:650px), (prefers-reduced-motion:reduce) {
-  .panel { --service-panel-background:#101111; position:relative; top:auto; }
-}
