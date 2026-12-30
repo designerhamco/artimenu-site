@@ -28,4 +28,6 @@
 
 ## 아직 옮기는 중
 
+색은 `components/renewal/tokens.css`, 버튼은 `components/renewal/button.tsx`(`AmButton`) 한 곳에서 바꾼다. 옛 `site-button`은 미리보기 도구, 입력칸 안 아이콘, 손님 안내 화면에만 남아 있다.
+
 사이트에는 위와 다른 옛 색과 부품이 남아 있다. 새로 고치는 곳부터 이 기준을 따르고, 손대지 않은 화면의 옛 모양은 규칙으로 보지 않는다.
