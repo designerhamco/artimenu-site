@@ -32,3 +32,7 @@ test("SUACHU centres its course page and never looks limited to four menus", () 
   assert.equal(course?.text_alignment, "center");
   assert.deepEqual(pages.filter(page => page !== course).map(page => page.categories.map(category => category.items.length)), [[8], [8, 4], [4]]);
 });
+
+test("SALADIA food pages hold six menus and its drinks page four", () => {
+  assert.deepEqual(getStarterPreset("dining_saladia_a", null).pages.map(page => page.categories.map(category => category.items.length)), [[6], [6], [6], [4]]);
+});

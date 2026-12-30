@@ -127,6 +127,7 @@ export const ORDER_OPTION_COPY: Record<string, readonly [string, string, string]
   "고수 추가": ["Add cilantro", "パクチー追加", "加香菜"],
   "소고기 추가": ["Extra beef", "牛肉を追加", "加牛肉"],
   "꽃빵 튀김": ["Fried mantou buns", "揚げ花巻", "炸银丝卷"],
+  "피타 추가": ["Extra pita", "ピタ追加", "加皮塔饼"],
   "달걀 추가": ["Add egg", "卵を追加", "加蛋"],
   "곱빼기": ["Large portion", "大盛り", "加大份"],
   "펄 추가": ["Extra pearls", "タピオカ追加", "加珍珠"],
