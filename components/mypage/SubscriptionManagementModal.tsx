@@ -103,22 +103,14 @@ async function parseApiResult(response: Response) {
 }
 
 function formatKrwLabel(amount: number) {
-  return new Intl.NumberFormat("ko-KR", {
-    style: "currency",
-    currency: "KRW",
-    maximumFractionDigits: 0,
-  }).format(amount);
+  return `${Math.round(amount).toLocaleString("ko-KR")}원`;
 }
 
+/** "2026.12.30", like every other date in 마이페이지. */
 function formatDateLabel(value: string) {
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return "-";
-
-  return new Intl.DateTimeFormat("ko-KR", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(date);
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, "0")).join(".");
 }
 
 export default function SubscriptionManagementModal({

@@ -106,7 +106,7 @@ export default function ResetTabActionButton({ menuId, kind, disabled: readOnly 
       {open && (
         <AmLayer title={copy.title} size="md" onClose={closeDialog} busy={isPending} footer={<>
           <button type="button" onClick={closeDialog} disabled={isPending} className="am-btn">취소</button>
-          <button type="button" onClick={handleReset} disabled={isPending} className="am-btn am-btn-danger-fill">
+          <button type="button" onClick={handleReset} disabled={isPending} className={draftHref ? "am-btn am-btn-primary" : "am-btn am-btn-danger-fill"}>
             {isPending ? <><LoadingSpinner className="h-4 w-4" />적용 중...</> : copy.submitLabel}
           </button>
         </>}>

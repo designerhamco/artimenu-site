@@ -1,5 +1,6 @@
 "use client";
 
+import { josa } from "@/lib/korean-particle";
 import { catalogDesigns, getCatalogDesign, getCatalogPricing } from "@/lib/catalog-designs";
 import { getMenuPlanSelection, getNewMenuPlanSelection } from "@/lib/menu-plan-contract";
 
@@ -551,7 +552,7 @@ function isBusinessNumber(value: string) {
 }
 
 function getRequiredMessage(label: string, value: string) {
-  return value.trim() ? null : `${label}은 필수 입력입니다.`;
+  return value.trim() ? null : `${josa(label, "은")} 필수 입력입니다.`;
 }
 
 function formatBusinessNumber(value: string) {
@@ -677,11 +678,11 @@ function validatePersonName(label: string, value: string) {
   const trimmed = value.trim();
 
   if (!trimmed) {
-    return `${label}을 입력해주세요.`;
+    return `${josa(label, "을")} 입력해주세요.`;
   }
 
   if (trimmed.length > 30) {
-    return `${label}은 최대 30자까지 입력할 수 있습니다.`;
+    return `${josa(label, "은")} 최대 30자까지 입력할 수 있습니다.`;
   }
 
   return null;

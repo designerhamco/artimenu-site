@@ -163,7 +163,7 @@ export default function MenuEditorActionBar({ children, pending: externalPending
   const statusLabel = pending ? "저장 중…" : hasError ? "입력값과 저장 결과를 확인해 주세요" : dirty ? dirtyLabel : "모든 변경사항이 저장됨";
   // The save bar sits inside a transformed/sticky area, so this one uses the portal dialog.
   const cancelDialog = dirty && <>
-    <button type="button" className={renewal ? "am-btn" : "am-btn"} data-editor-cancel disabled={!dirty || pending} aria-haspopup="dialog" onClick={() => setCancelOpen(true)}>{cancelLabel}</button>
+    <button type="button" className="am-btn" data-editor-cancel disabled={!dirty || pending} aria-haspopup="dialog" onClick={() => setCancelOpen(true)}>{cancelLabel}</button>
     <AmDialog open={cancelOpen} onOpenChange={setCancelOpen} size="sm" title="저장하지 않은 수정을 취소할까요?" footer={<>
       <button type="button" className="am-btn" onClick={() => setCancelOpen(false)}>계속 편집</button>
       <button type="button" className="am-btn am-btn-primary" disabled={pending} onClick={cancelChanges}>수정 취소</button>

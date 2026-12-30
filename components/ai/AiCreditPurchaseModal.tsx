@@ -178,7 +178,7 @@ export default function AiCreditPurchaseModal({
       open={open}
       onOpenChange={next => { if (!next) closeModal(); }}
       title="AI 크레딧 충전"
-      subtitle="충전한 AI 크레딧은 내 계정의 모든 메뉴판에서 사용할 수 있습니다."
+      subtitle="충전한 AI 크레딧은 내 모든 메뉴판에서 써요."
       size="lg"
       busy={busy}
       footer={<>

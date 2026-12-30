@@ -1,5 +1,6 @@
 "use client";
 
+import { josa } from "@/lib/korean-particle";
 import { diningChipBorder, type DiningChipEditorColors } from "@/lib/menu-chip-colors";
 import { useAmAsk } from "@/components/renewal/AmAsk";
 import AmLayer, { AmLayerSection } from "@/components/renewal/AmLayer";
@@ -1175,7 +1176,7 @@ function ValidatedTextInput({
   const renewal = useAmFields();
   const inputId = useId();
   if (renewal) {
-    const message = errorText ?? (isMissing ? `${label}은 필수 입력이에요.` : isTooLong ? `최대 ${maxLength}자까지 입력 가능해요.` : "");
+    const message = errorText ?? (isMissing ? `${josa(label, "은")} 필수 입력이에요.` : isTooLong ? `최대 ${maxLength}자까지 입력 가능해요.` : "");
     return <div className="am-field">
       {label && <AmFieldHead htmlFor={inputId} label={label} required={Boolean(required || requiredIndicator)} help={helperText} length={value.length} max={maxLength} />}
       <input id={inputId} name={name} aria-label={label ? undefined : name} form={form} type={type} value={value} min={min} max={max} step={step} inputMode={inputMode} maxLength={maxLength} placeholder={placeholder} required={required} aria-invalid={hasError || undefined} aria-describedby={message ? `${inputId}-error` : undefined} className="am-input"
@@ -1210,7 +1211,7 @@ function ValidatedTextInput({
       />
       <div className="mt-2 flex items-center justify-between gap-3 type-footnote">
         <span className={hasError ? "text-red-600" : "text-zinc-600"}>
-          {errorText ?? (isMissing ? `${label}은 필수 입력이에요.` : isTooLong ? `최대 ${maxLength}자까지 입력 가능해요.` : helperText ?? "")}
+          {errorText ?? (isMissing ? `${josa(label, "은")} 필수 입력이에요.` : isTooLong ? `최대 ${maxLength}자까지 입력 가능해요.` : helperText ?? "")}
         </span>
         {typeof maxLength === "number" && <span className={isTooLong ? "text-red-600" : "text-zinc-600"}>{value.length} / {maxLength}</span>}
       </div>
@@ -2048,7 +2049,7 @@ function MenuPageForm({
           defaultValue={description}
           placeholder={`${labels.pageLabel} 설명을 입력하세요`}
           maxLength={MENU_FIELD_LIMITS.menuPages.description}
-          helperText={descriptionVisible ? `${labels.pageLabel}를 설명하는 짧은 문구예요.` : "사용 안 함 상태에서는 공개 메뉴판에 설명이 표시되지 않아요."}
+          helperText={descriptionVisible ? `${josa(labels.pageLabel, "을")} 설명하는 짧은 문구예요.` : "사용 안 함 상태에서는 공개 메뉴판에 설명이 표시되지 않아요."}
           onValueChange={(value) => {
             setDescription(value);
             if (!page) onDraftChange?.({ description: value });
@@ -3632,7 +3633,7 @@ function MenuItemForm({
   const singlePriceErrorText = attemptedItemSubmit && singlePriceInvalid
     ? isDirectPriceTextMode
       ? "표시 문구를 입력해 주세요."
-      : `${labels.priceLabel}을 숫자로 입력해 주세요.`
+      : `${josa(labels.priceLabel, "을")} 숫자로 입력해 주세요.`
     : undefined;
   const isCustomBadge = selectedBadgeLabel === MENU_BADGE_CUSTOM_VALUE;
   const customBadgeTooLong = isCustomBadge && customBadgeLabel.length > MENU_BADGE_MAX_LENGTH;
@@ -3642,13 +3643,13 @@ function MenuItemForm({
     catch (error) { orderCustomizationError = error instanceof Error ? error.message : "상품 옵션 설정을 확인해 주세요."; }
   }
   const itemSaveDisabledReason = nameInvalid
-    ? `${labels.itemNameLabel}을 입력해야 반영할 수 있어요.`
+    ? `${josa(labels.itemNameLabel, "을")} 입력해야 반영할 수 있어요.`
     : categoryInvalid
-      ? `${labels.categoryLabel}을 선택해야 반영할 수 있어요.`
+      ? `${josa(labels.categoryLabel, "을")} 선택해야 반영할 수 있어요.`
       : singlePriceInvalid
         ? isDirectPriceTextMode
           ? "표시 문구를 입력해야 반영할 수 있어요."
-          : `${labels.priceLabel}을 숫자로 입력해야 반영할 수 있어요.`
+          : `${josa(labels.priceLabel, "을")} 숫자로 입력해야 반영할 수 있어요.`
         : priceColumnValueInvalid
           ? "옵션별 가격을 하나 이상 입력해 주세요."
         : optionsPriceInvalid
@@ -4382,10 +4383,10 @@ function MenuItemForm({
         <Select id={`${formId}-category`} name="item_category_id" form={formId} value={categoryId} required={!allowDirectItem} aria-invalid={categoryInvalid || undefined}
           onChange={(event) => { setCategoryId(event.target.value); updateDraftItem({ categoryId: event.target.value }); }}>
           {allowDirectItem && <option value="">{labels.categoryLabel} 없이 단독 메뉴</option>}
-          {!allowDirectItem && categories.length === 0 && <option value="">{labels.categoryLabel}을 선택하세요</option>}
+          {!allowDirectItem && categories.length === 0 && <option value="">{josa(labels.categoryLabel, "을")} 선택하세요</option>}
           {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
         </Select>
-        {categoryInvalid && <p className="am-error">{labels.categoryLabel}을 선택해 주세요.</p>}
+        {categoryInvalid && <p className="am-error">{josa(labels.categoryLabel, "을")} 선택해 주세요.</p>}
       </div>
       <div className="am-field">
         <AmFieldHead htmlFor={`${formId}-name`} label={labels.itemNameLabel} required length={nameValue.length} max={nameMax} />
@@ -4396,7 +4397,7 @@ function MenuItemForm({
             if (item) updateDraftItem({ name: event.target.value });
             if (!item) onDraftNameChange?.(event.target.value);
           }} />
-        {nameInvalid && <p className="am-error">{!nameValue.trim() ? `${labels.itemNameLabel}을 입력해 주세요.` : `최대 ${nameMax}자까지 입력 가능해요`}</p>}
+        {nameInvalid && <p className="am-error">{!nameValue.trim() ? `${josa(labels.itemNameLabel, "을")} 입력해 주세요.` : `최대 ${nameMax}자까지 입력 가능해요`}</p>}
       </div>
       <div className="am-field">
         <AmFieldHead htmlFor={`${formId}-set-name`} label="보조 언어명" help="한국어 메뉴명 아래에 작게 함께 표시돼요." length={setNameValue.length} max={MENU_FIELD_LIMITS.menuItems.setName} />
@@ -4447,7 +4448,7 @@ function MenuItemForm({
   );
   const columnFillButton = (effectiveDraftPriceColumnValues.length > 1 || optionColumnPriceState === "base-only") && (
     <div>
-      <button type="button" className={basicEditor ? "am-btn am-btn-sm" : "am-btn am-btn-sm"} disabled={columnFillDisabled} onClick={fillAllPriceColumns}>
+      <button type="button" className="am-btn am-btn-sm" disabled={columnFillDisabled} onClick={fillAllPriceColumns}>
         {columnFillDisabled || columnFillPrice == null ? "모든 옵션에 같은 가격 넣기" : `모든 옵션에 ${columnFillPrice.toLocaleString("ko-KR")}원 넣기`}
       </button>
     </div>
@@ -4569,7 +4570,7 @@ function MenuItemForm({
               }}
             >
               {allowDirectItem && <option value="">{labels.categoryLabel} 없이 단독 메뉴</option>}
-              {!allowDirectItem && categories.length === 0 && <option value="">{labels.categoryLabel}을 선택하세요</option>}
+              {!allowDirectItem && categories.length === 0 && <option value="">{josa(labels.categoryLabel, "을")} 선택하세요</option>}
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.name}
@@ -4578,10 +4579,10 @@ function MenuItemForm({
             </Select>
             {(!basicEditor || categoryInvalid) && <p className={`mt-2 break-keep text-support font-medium leading-relaxed ${categoryInvalid ? "text-red-600" : "text-zinc-600"}`}>
               {categoryInvalid
-                ? `${labels.categoryLabel}을 선택해 주세요.`
+                ? `${josa(labels.categoryLabel, "을")} 선택해 주세요.`
                 : allowDirectItem && !categoryId
-                  ? `이 ${labels.itemLabel}는 현재 메뉴 페이지에 단독으로 표시돼요.`
-                  : `이 ${labels.itemLabel}가 표시될 ${labels.categoryLabel}을 선택하세요.`}
+                  ? `이 ${josa(labels.itemLabel, "은")} 현재 메뉴 페이지에 단독으로 표시돼요.`
+                  : `이 ${josa(labels.itemLabel, "이")} 표시될 ${josa(labels.categoryLabel, "을")} 선택하세요.`}
             </p>}
           </div>
           <div>
@@ -4606,7 +4607,7 @@ function MenuItemForm({
             <div className="mt-2 flex items-center justify-between text-support font-medium">
               <span className={nameInvalid ? "text-red-600" : "text-zinc-600"}>
                 {!nameValue.trim()
-                  ? `${labels.itemNameLabel}을 입력해 주세요.`
+                  ? `${josa(labels.itemNameLabel, "을")} 입력해 주세요.`
                   : nameValue.length > MENU_FIELD_LIMITS.menuItems.name
                     ? `최대 ${MENU_FIELD_LIMITS.menuItems.name}자까지 입력 가능해요`
                     : ""}
@@ -4804,7 +4805,7 @@ function MenuItemForm({
                     {mode === "single" ? "단일 가격" : "옵션별 가격"}
                     <span className="mt-1 block text-support font-semibold leading-relaxed text-zinc-600">
                       {mode === "single"
-                        ? `기본 가격 또는 ${labels.priceLabelLabel}을 한 번만 보여 줘요.`
+                        ? `기본 가격 또는 ${josa(labels.priceLabelLabel, "을")} 한 번만 보여 줘요.`
                         : "HOT/ICE, 사이즈, 중량처럼 가격이 나뉘는 경우 사용해요."}
                     </span>
                   </span>
@@ -7018,18 +7019,18 @@ export default function MenuManagementSection({
     }
 
     if (categoriesToApply.length > MENU_LIMITS.maxCategoriesPerPage) {
-      toast.error(`AI 정리 결과의 ${labels.categoryLabel}가 ${categoriesToApply.length}개예요. ${labels.categoryLabel}는 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 등록할 수 있어요.`);
+      toast.error(`AI 정리 결과의 ${josa(labels.categoryLabel, "이")} ${categoriesToApply.length}개예요. ${josa(labels.categoryLabel, "은")} 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 등록할 수 있어요.`);
       return false;
     }
 
     const overflowingCategory = categoriesToApply.find((category) => category.items.length > MENU_LIMITS.maxItemsPerCategory);
     if (overflowingCategory) {
-      toast.error(`"${overflowingCategory.name}"에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerCategory}개까지 추가할 수 있어요.`);
+      toast.error(`"${overflowingCategory.name}"에는 ${josa(labels.itemLabel, "을")} 최대 ${MENU_LIMITS.maxItemsPerCategory}개까지 추가할 수 있어요.`);
       return false;
     }
 
     if (itemCount > MENU_LIMITS.maxItemsPerSite) {
-      toast.error(`한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`);
+      toast.error(`한 메뉴판에는 ${josa(labels.itemLabel, "을")} 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`);
       return false;
     }
 
@@ -7049,7 +7050,7 @@ export default function MenuManagementSection({
     const targetPage = selectedPage ?? sortedPages.find((page) => page.visible) ?? sortedPages[0] ?? null;
     const shouldCreatePage = !targetPage;
     if (shouldCreatePage && sortedPages.length >= MENU_LIMITS.maxPagesPerSite) {
-      toast.error(`${labels.pageLabel}는 최대 ${MENU_LIMITS.maxPagesPerSite}개까지 추가할 수 있어요.`);
+      toast.error(`${josa(labels.pageLabel, "은")} 최대 ${MENU_LIMITS.maxPagesPerSite}개까지 추가할 수 있어요.`);
       setMenuCleanupApplyMode(null);
       return;
     }
@@ -7064,7 +7065,7 @@ export default function MenuManagementSection({
     }
 
     if (draftedItems.length + itemsToAddCount > MENU_LIMITS.maxItemsPerSite) {
-      toast.error(`한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`);
+      toast.error(`한 메뉴판에는 ${josa(labels.itemLabel, "을")} 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`);
       setMenuCleanupApplyMode(null);
       return;
     }
@@ -7168,7 +7169,7 @@ export default function MenuManagementSection({
     }
 
     if (sortedPages.length >= MENU_LIMITS.maxPagesPerSite) {
-      toast.error(`${labels.pageLabel}는 최대 ${MENU_LIMITS.maxPagesPerSite}개까지 추가할 수 있어요.`);
+      toast.error(`${josa(labels.pageLabel, "은")} 최대 ${MENU_LIMITS.maxPagesPerSite}개까지 추가할 수 있어요.`);
       setMenuCleanupApplyMode(null);
       return;
     }
@@ -8141,7 +8142,7 @@ export default function MenuManagementSection({
       setEditingPageId(draftId);
       return;
     }
-    toast.success(`${labels.pageLabel}가 임시 추가됐어요. 저장 후 공개 메뉴판에 반영돼요.`);
+    toast.success(`${josa(labels.pageLabel, "이")} 임시 추가됐어요. 저장 후 공개 메뉴판에 반영돼요.`);
   }
 
   function commitPageDraft() {
@@ -8272,7 +8273,7 @@ export default function MenuManagementSection({
       setEditingCategoryId(draftId);
       return;
     }
-    toast.success(`${labels.categoryLabel}가 임시 추가됐어요. 저장 후 공개 메뉴판에 반영돼요.`);
+    toast.success(`${josa(labels.categoryLabel, "이")} 임시 추가됐어요. 저장 후 공개 메뉴판에 반영돼요.`);
   }
 
   function commitCategoryDraft() {
@@ -8389,8 +8390,8 @@ export default function MenuManagementSection({
     }
     const isCopiedDraft = draft?.isNew && (itemId.startsWith("temp-item-copy-") || itemId.startsWith("temp-item-category-copy-") || itemId.startsWith("temp-item-page-copy-"));
     const message = isCopiedDraft
-      ? `복사본 ${labels.itemLabel}이 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`
-      : `${labels.itemLabel}이 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
+      ? `복사본 ${josa(labels.itemLabel, "이")} 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`
+      : `${josa(labels.itemLabel, "이")} 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
     toast.success(message);
   }
 
@@ -8411,8 +8412,8 @@ export default function MenuManagementSection({
     }
     setContentBlockDraftsByPageId((currentDrafts) => removeCategoryContentBlock(currentDrafts, categoryId));
     const message = isCopiedDraft
-      ? `복사본 ${labels.categoryLabel}가 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`
-      : `${labels.categoryLabel}가 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
+      ? `복사본 ${josa(labels.categoryLabel, "이")} 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`
+      : `${josa(labels.categoryLabel, "이")} 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
     toast.success(message);
     setConfirmingDeleteKey("");
     setEditingCategoryId("");
@@ -8466,8 +8467,8 @@ export default function MenuManagementSection({
     resetModes();
     const isCopiedDraft = pageBasicDrafts[pageId]?.isNew && pageId.startsWith("temp-page-copy-");
     const message = isCopiedDraft
-      ? `복사본 ${labels.pageLabel}가 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`
-      : `${labels.pageLabel}가 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
+      ? `복사본 ${josa(labels.pageLabel, "이")} 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`
+      : `${josa(labels.pageLabel, "이")} 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
     toast.success(message);
 
     const nextPageId = remainingPages.find((page) => page.visible)?.id ?? remainingPages[0]?.id ?? "";
@@ -8481,7 +8482,7 @@ export default function MenuManagementSection({
 
   function getPageCopyDisabledReason(pageId: string) {
     if (reachedPageLimit) {
-      return `${labels.pageLabel}는 최대 ${isAubeTable ? AUBE_TABLE_MAX_MENU_PAGES : MENU_LIMITS.maxPagesPerSite}개까지 추가할 수 있어요.`;
+      return `${josa(labels.pageLabel, "은")} 최대 ${isAubeTable ? AUBE_TABLE_MAX_MENU_PAGES : MENU_LIMITS.maxPagesPerSite}개까지 추가할 수 있어요.`;
     }
 
     const sourcePage = sortedPages.find((page) => page.id === pageId);
@@ -8512,7 +8513,7 @@ export default function MenuManagementSection({
         (isAubeTable && !item.category_id && item.menu_page_id === pageId)
     );
     if (draftedItems.length + sourceItems.length > MENU_LIMITS.maxItemsPerSite) {
-      return `한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`;
+      return `한 메뉴판에는 ${josa(labels.itemLabel, "을")} 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`;
     }
 
     const overflowingCategory = sourceCategories.find(
@@ -8716,7 +8717,7 @@ export default function MenuManagementSection({
     setExpandedPageIds(new Set([draftPageId]));
     setExpandedCategoryIds(new Set());
     markMenuManagementDirty();
-    const message = `${labels.pageLabel}가 임시 복사됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
+    const message = `${josa(labels.pageLabel, "이")} 임시 복사됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
     toast.success(message);
   }
 
@@ -8808,7 +8809,7 @@ export default function MenuManagementSection({
     setIsCreatingItem(false);
     setConfirmingDeleteKey("");
     markMenuManagementDirty();
-    const message = `${labels.itemLabel}이 임시 복사됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
+    const message = `${josa(labels.itemLabel, "이")} 임시 복사됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
     toast.success(message);
   }
 
@@ -8820,7 +8821,7 @@ export default function MenuManagementSection({
     if (!pageId) return;
     const pageCategories = sortCategories(draftedCategories.filter((category) => category.menu_page_id === pageId));
     if (pageCategories.length >= MENU_LIMITS.maxCategoriesPerPage) {
-      setCategoryDraftFeedback(`이 ${labels.pageLabel}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.`);
+      setCategoryDraftFeedback(`이 ${labels.pageLabel}에는 ${josa(labels.categoryLabel, "을")} 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.`);
       return;
     }
 
@@ -8830,7 +8831,7 @@ export default function MenuManagementSection({
       return;
     }
     if (draftedItems.length + sourceItems.length > MENU_LIMITS.maxItemsPerSite) {
-      setCategoryDraftFeedback(`한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`);
+      setCategoryDraftFeedback(`한 메뉴판에는 ${josa(labels.itemLabel, "을")} 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`);
       return;
     }
 
@@ -8927,7 +8928,7 @@ export default function MenuManagementSection({
     setExpandedPageIds(new Set([pageId]));
     setExpandedCategoryIds(new Set([draftCategoryId]));
     markMenuManagementDirty();
-    const message = `${labels.categoryLabel}가 임시 복사됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
+    const message = `${josa(labels.categoryLabel, "이")} 임시 복사됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
     toast.success(message);
   }
 
@@ -9699,8 +9700,8 @@ export default function MenuManagementSection({
   const structureHelp = (
     <HelpTooltip label="메뉴판 구조 도움말">
       {canManagePages
-        ? `${labels.pageLabel} 안에 ${labels.categoryLabel}가 있고, ${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어가요.`
-        : `${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어가요.`} 왼쪽 순서 이동 아이콘을 드래그하거나, 선택한 줄의 위/아래 버튼으로 순서를 바꿀 수 있어요. 페이지를 닫으면 하위 카테고리와 메뉴 아이템이 접혀서 숨겨져요. 변경사항은 저장 후 공개 메뉴판에 반영돼요.
+        ? `${labels.pageLabel} 안에 ${josa(labels.categoryLabel, "이")} 있고, ${labels.categoryLabel} 안에 ${josa(labels.itemLabel, "이")} 들어가요.`
+        : `${labels.categoryLabel} 안에 ${josa(labels.itemLabel, "이")} 들어가요.`} 왼쪽 순서 이동 아이콘을 드래그하거나, 선택한 줄의 위/아래 버튼으로 순서를 바꿀 수 있어요. 페이지를 닫으면 하위 카테고리와 메뉴 아이템이 접혀서 숨겨져요. 변경사항은 저장 후 공개 메뉴판에 반영돼요.
     </HelpTooltip>
   );
   const menuCleanupButton = (
@@ -9882,7 +9883,7 @@ export default function MenuManagementSection({
             </li>
           ))}
         </ul>
-      ) : <p className="am-note">아직 등록된 {labels.itemLabel}가 없어요.</p>}
+      ) : <p className="am-note">아직 등록된 {josa(labels.itemLabel, "이")} 없어요.</p>}
     </AmCard>
   ) : itemsForCategory.length > 0 && (
     <section className="site-content-divider site-stack-block">
@@ -9948,7 +9949,7 @@ export default function MenuManagementSection({
               {!basicEditor && (
                 <>
                   <p className="mt-2 break-words text-copy font-semibold leading-relaxed text-zinc-600">
-                    {labels.pageLabel}, {labels.categoryLabel}, {labels.itemPluralLabel}을 관리해요.
+                    {labels.pageLabel}, {labels.categoryLabel}, {josa(labels.itemPluralLabel, "을")} 관리해요.
                   </p>
                   <p className="mt-3 break-keep rounded-none border border-zinc-100 bg-zinc-50 px-4 py-3 text-support font-medium leading-relaxed text-zinc-600">
                     메뉴명, 가격, 원산지, 알레르기, 이벤트 정보는 실제 매장 운영 기준과 일치하는지 반드시 확인해 주세요. 잘못 입력된 정보로 인한 소비자 분쟁은 메뉴판 운영자에게 책임이 있어요.
@@ -10029,8 +10030,8 @@ export default function MenuManagementSection({
                 <span className="min-w-0 truncate">메뉴판 구조</span>
                 <HelpTooltip label="메뉴판 구조 도움말">
                   {canManagePages
-                    ? `${labels.pageLabel} 안에 ${labels.categoryLabel}가 있고, ${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어가요.`
-                    : `${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어가요.`} 왼쪽 순서 이동 아이콘을 드래그하거나, 아래의 위/아래 버튼으로 선택한 항목의 순서를 바꿀 수 있어요. 페이지를 닫으면 하위 카테고리와 메뉴 아이템이 접혀서 숨겨져요. 변경사항은 저장 후 공개 메뉴판에 반영돼요.
+                    ? `${labels.pageLabel} 안에 ${josa(labels.categoryLabel, "이")} 있고, ${labels.categoryLabel} 안에 ${josa(labels.itemLabel, "이")} 들어가요.`
+                    : `${labels.categoryLabel} 안에 ${josa(labels.itemLabel, "이")} 들어가요.`} 왼쪽 순서 이동 아이콘을 드래그하거나, 아래의 위/아래 버튼으로 선택한 항목의 순서를 바꿀 수 있어요. 페이지를 닫으면 하위 카테고리와 메뉴 아이템이 접혀서 숨겨져요. 변경사항은 저장 후 공개 메뉴판에 반영돼요.
                 </HelpTooltip>
               </h3>
               )}
@@ -10094,7 +10095,7 @@ export default function MenuManagementSection({
             {sortedPages.length === 0 ? (
               <div className="mt-6 grid gap-3">
                 {canManagePages && draftTarget?.type === "page" && <DraftNameInput value={draftTarget.title} onChange={updateDraftTitle} placeholder={labels.pageLabel === "가격표 페이지" ? "새 가격표 페이지명 입력" : "새 페이지명 입력"} level="page" />}
-                <EmptyState>{labels.pageLabel}가 없어요</EmptyState>
+                <EmptyState>{josa(labels.pageLabel, "이")} 없어요</EmptyState>
               </div>
             ) : (
               <div className={basicEditor ? "grid gap-1.5" : "mt-5 grid gap-1.5"} data-editor-structure-tree={basicEditor ? "" : undefined}>
@@ -10461,16 +10462,16 @@ export default function MenuManagementSection({
                   }}
                   onAddCategory={startCreateCategory}
                   onAddWidget={menuWidgetCapability.enabled ? startCreateWidget : undefined}
-                  addCategoryDisabledReason={reachedCategoryLimit ? `이 ${labels.pageLabel}에는 ${labels.categoryLabel}를 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.` : undefined}
+                  addCategoryDisabledReason={reachedCategoryLimit ? `이 ${labels.pageLabel}에는 ${josa(labels.categoryLabel, "을")} 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.` : undefined}
                   addWidgetDisabledReason={reachedWidgetLimit ? `한 페이지에는 위젯을 최대 ${maxMenuWidgetsPerPage}개까지 등록할 수 있어요.` : undefined}
                   onBack={resetModes}
                   actions={<>
                     <button type="button" className="am-btn am-btn-sm" disabled={Boolean(selectedPageCopyDisabledReason)} title={selectedPageCopyDisabledReason || undefined}
                       aria-label={`${labels.pageLabel} 복사`} onClick={() => copyPageDraft(selectedPage.id)}>복사</button>
                     <DraftDeleteConfirmButton label={`${labels.pageLabel} 삭제`}
-                      title={`${labels.pageLabel}를 삭제할까요?`}
+                      title={`${josa(labels.pageLabel, "을")} 삭제할까요?`}
                       description={`이 ${labels.pageLabel}에 포함된 ${labels.categoryLabel}와 ${labels.itemLabel}도 함께 삭제돼요. 저장 전까지 실제 데이터에는 반영되지 않아요.`}
-                      disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${labels.pageLabel}는 필요해요.` : undefined}
+                      disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${josa(labels.pageLabel, "은")} 필요해요.` : undefined}
                       isConfirming={confirmingDeleteKey === `page:${selectedPage.id}`}
                       onRequestConfirm={() => startConfirmDelete(`page:${selectedPage.id}`)}
                       onConfirm={() => deletePageDraft(selectedPage.id)}
@@ -10513,15 +10514,15 @@ export default function MenuManagementSection({
                   categories={categoriesForPage.map((category) => ({ id: category.id, name: category.name, itemCount: draftedItems.filter((item) => item.category_id === category.id).length }))}
                   onSelectCategory={(categoryId) => selectCategory(selectedPage.id, categoryId)}
                   onAddCategory={startCreateCategory}
-                  addCategoryDisabledReason={reachedCategoryLimit ? `이 ${labels.pageLabel}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.` : undefined}
+                  addCategoryDisabledReason={reachedCategoryLimit ? `이 ${labels.pageLabel}에는 ${josa(labels.categoryLabel, "을")} 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.` : undefined}
                   onBack={resetModes}
                   actions={<>
                     <button type="button" className="am-btn am-btn-sm" disabled={Boolean(selectedPageCopyDisabledReason)} title={selectedPageCopyDisabledReason || undefined}
                       aria-label={`${labels.pageLabel} 복사`} onClick={() => copyPageDraft(selectedPage.id)}>복사</button>
                     <DraftDeleteConfirmButton label={`${labels.pageLabel} 삭제`}
-                      title={`${labels.pageLabel}를 삭제할까요?`}
+                      title={`${josa(labels.pageLabel, "을")} 삭제할까요?`}
                       description={`이 ${labels.pageLabel}에 포함된 ${labels.categoryLabel}과 ${labels.itemLabel}도 함께 삭제돼요. 저장 전까지 실제 데이터에는 반영되지 않아요.`}
-                      disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${labels.pageLabel}는 필요해요.` : undefined}
+                      disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${josa(labels.pageLabel, "은")} 필요해요.` : undefined}
                       isConfirming={confirmingDeleteKey === `page:${selectedPage.id}`}
                       onRequestConfirm={() => startConfirmDelete(`page:${selectedPage.id}`)}
                       onConfirm={() => deletePageDraft(selectedPage.id)}
@@ -10532,7 +10533,7 @@ export default function MenuManagementSection({
               </DisplayPagePaneHost>
             ) : canManagePages && isCreatingPage ? (
               <div>
-                <PanelHeader title={`새 ${labels.pageLabel} 추가`} description={`${labels.pageLabel}를 추가하면 왼쪽 구조 트리에 새 구역이 생길어요.`} />
+                <PanelHeader title={`새 ${labels.pageLabel} 추가`} description={`${josa(labels.pageLabel, "을")} 추가하면 왼쪽 구조 트리에 새 구역이 생길어요.`} />
                 <MenuPageForm
                   menuId={menuId}
                   count={sortedPages.length}
@@ -10601,13 +10602,13 @@ export default function MenuManagementSection({
                   supportsAubeTablePageSettings={isAubeTable}
                   deleteAction={
                     <DraftDeleteConfirmButton label={`${labels.pageLabel} 삭제`}
-                      title={isCopiedPage ? "이 복사본을 삭제할까요?" : `${labels.pageLabel}를 삭제할까요?`}
+                      title={isCopiedPage ? "이 복사본을 삭제할까요?" : `${josa(labels.pageLabel, "을")} 삭제할까요?`}
                       description={
                         isCopiedPage
                           ? "삭제해도 하단의 저장을 누르기 전까지 공개 메뉴판에는 반영되지 않아요."
                           : `이 페이지에 포함된 ${labels.categoryLabel}과 ${labels.itemLabel}도 함께 삭제돼요. 저장 전까지 실제 데이터에는 반영되지 않아요.`
                       }
-                      disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${labels.pageLabel}는 필요해요.` : undefined}
+                      disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${josa(labels.pageLabel, "은")} 필요해요.` : undefined}
                       isConfirming={confirmingDeleteKey === `page:${selectedPage.id}`}
                       onRequestConfirm={() => startConfirmDelete(`page:${selectedPage.id}`)}
                       onConfirm={() => deletePageDraft(selectedPage.id)}
@@ -10703,8 +10704,8 @@ export default function MenuManagementSection({
                   title={`새 ${labels.categoryLabel} 추가`}
                   description={
                     canManagePages
-                      ? `${getMenuPageTitle(selectedPage)} 안에 새 ${labels.categoryLabel}을 추가해요.`
-                      : `메뉴판에 새 ${labels.categoryLabel}을 추가해요.`
+                      ? `${getMenuPageTitle(selectedPage)} 안에 새 ${josa(labels.categoryLabel, "을")} 추가해요.`
+                      : `메뉴판에 새 ${josa(labels.categoryLabel, "을")} 추가해요.`
                   }
                 />}
                 <MenuCategoryForm
@@ -10791,7 +10792,7 @@ export default function MenuManagementSection({
                   ) : undefined}
                   deleteAction={
                     <DraftDeleteConfirmButton label={`${labels.categoryLabel} 삭제`}
-                      title={isCopiedCategory ? "이 복사본을 삭제할까요?" : `${labels.categoryLabel}을 삭제할까요?`}
+                      title={isCopiedCategory ? "이 복사본을 삭제할까요?" : `${josa(labels.categoryLabel, "을")} 삭제할까요?`}
                       description={
                         isCopiedCategory
                           ? "삭제해도 하단의 저장을 누르기 전까지 공개 메뉴판에는 반영되지 않아요."
@@ -10820,8 +10821,8 @@ export default function MenuManagementSection({
                   title={`새 ${labels.itemLabel} 추가`}
                   description={
                     selectedCategory
-                      ? `현재 선택한 ${labels.categoryLabel}에 새 ${labels.itemLabel}을 추가해요.`
-                      : `현재 메뉴 페이지에 코스 없이 표시되는 새 ${labels.itemLabel}을 추가해요.`
+                      ? `현재 선택한 ${labels.categoryLabel}에 새 ${josa(labels.itemLabel, "을")} 추가해요.`
+                      : `현재 메뉴 페이지에 코스 없이 표시되는 새 ${josa(labels.itemLabel, "을")} 추가해요.`
                   }
                 />}
                 <MenuItemForm
@@ -10929,7 +10930,7 @@ export default function MenuManagementSection({
               <div>
                 <PanelHeader
                   title={selectedCategory.name}
-                  description={`${labels.categoryLabel} 정보를 확인하고, 이 그룹의 ${labels.itemPluralLabel}을 관리해요.`}
+                  description={`${labels.categoryLabel} 정보를 확인하고, 이 그룹의 ${josa(labels.itemPluralLabel, "을")} 관리해요.`}
                 />
                 <div className="site-section site-editor-subpanel grid gap-4 p-5 md:grid-cols-2">
                   <DetailValue label={`${labels.categoryLabel} 이름`}>{selectedCategory.name}</DetailValue>
@@ -10953,9 +10954,9 @@ export default function MenuManagementSection({
                     disabled={reachedItemLimit}
                     title={
                       reachedItemsPerCategoryLimit
-                        ? `이 ${labels.categoryLabel}에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerCategory}개까지 추가할 수 있어요.`
+                        ? `이 ${labels.categoryLabel}에는 ${josa(labels.itemLabel, "을")} 최대 ${MENU_LIMITS.maxItemsPerCategory}개까지 추가할 수 있어요.`
                         : reachedItemsPerSiteLimit
-                        ? `한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`
+                        ? `한 메뉴판에는 ${josa(labels.itemLabel, "을")} 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`
                         : undefined
                     }
                     className="am-btn am-btn-primary mr-auto"
@@ -10971,9 +10972,9 @@ export default function MenuManagementSection({
                     disabled={reachedCategoryLimit || reachedItemsPerSiteLimit}
                     title={
                       reachedCategoryLimit
-                        ? `${canManagePages ? `이 ${labels.pageLabel}` : "이 메뉴판"}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.`
+                        ? `${canManagePages ? `이 ${labels.pageLabel}` : "이 메뉴판"}에는 ${josa(labels.categoryLabel, "을")} 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.`
                         : reachedItemsPerSiteLimit
-                        ? `한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`
+                        ? `한 메뉴판에는 ${josa(labels.itemLabel, "을")} 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`
                         : undefined
                     }
                     className="am-btn"
@@ -10981,7 +10982,7 @@ export default function MenuManagementSection({
                     {labels.categoryLabel} 복사
                   </button>
                   <DraftDeleteConfirmButton label={`${labels.categoryLabel} 삭제`}
-                    title={`${labels.categoryLabel}을 삭제할까요?`}
+                    title={`${josa(labels.categoryLabel, "을")} 삭제할까요?`}
                     description={`이 ${labels.categoryLabel}에 포함된 ${labels.itemLabel}도 함께 삭제돼요. 저장 전까지 실제 데이터에는 반영되지 않아요.`}
                     isConfirming={confirmingDeleteKey === `category:${selectedCategory.id}`}
                     onRequestConfirm={() => startConfirmDelete(`category:${selectedCategory.id}`)}
@@ -10997,8 +10998,8 @@ export default function MenuManagementSection({
                 {(reachedCategoryLimit || reachedItemsPerSiteLimit) && (
                   <p className="mt-3 rounded-none bg-zinc-50 px-4 py-3 text-right text-support font-medium leading-relaxed text-zinc-600">
                     {reachedCategoryLimit
-                      ? `${canManagePages ? `이 ${labels.pageLabel}` : "이 메뉴판"}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.`
-                      : `한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`}
+                      ? `${canManagePages ? `이 ${labels.pageLabel}` : "이 메뉴판"}에는 ${josa(labels.categoryLabel, "을")} 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.`
+                      : `한 메뉴판에는 ${josa(labels.itemLabel, "을")} 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`}
                   </p>
                 )}
                 {registeredItems}
@@ -11061,7 +11062,7 @@ export default function MenuManagementSection({
                       disabled={reachedCategoryLimit}
                       title={
                         reachedCategoryLimit
-                          ? `이 ${labels.pageLabel}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.`
+                          ? `이 ${labels.pageLabel}에는 ${josa(labels.categoryLabel, "을")} 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.`
                           : undefined
                       }
                       className="am-btn am-btn-primary mr-auto"
@@ -11082,9 +11083,9 @@ export default function MenuManagementSection({
                     {labels.pageLabel} 복사
                   </button>
                   <DraftDeleteConfirmButton label={`${labels.pageLabel} 삭제`}
-                    title={`${labels.pageLabel}를 삭제할까요?`}
+                    title={`${josa(labels.pageLabel, "을")} 삭제할까요?`}
                     description={`이 페이지에 포함된 ${labels.categoryLabel}과 ${labels.itemLabel}도 함께 삭제돼요. 저장 전까지 실제 데이터에는 반영되지 않아요.`}
-                    disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${labels.pageLabel}는 필요해요.` : undefined}
+                    disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${josa(labels.pageLabel, "은")} 필요해요.` : undefined}
                     isConfirming={confirmingDeleteKey === `page:${selectedPage.id}`}
                     onRequestConfirm={() => startConfirmDelete(`page:${selectedPage.id}`)}
                     onConfirm={() => deletePageDraft(selectedPage.id)}
@@ -11105,11 +11106,11 @@ export default function MenuManagementSection({
             ) : !canManagePages && selectedPage ? (
               <EmptyState>
                 {categoriesForPage.length > 0
-                  ? `왼쪽에서 ${labels.categoryLabel} 또는 ${labels.itemLabel}을 선택해 수정할 수 있어요.`
-                  : `${labels.categoryLabel}을 추가해 메뉴를 구성해 주세요.`}
+                  ? `왼쪽에서 ${labels.categoryLabel} 또는 ${josa(labels.itemLabel, "을")} 선택해 수정할 수 있어요.`
+                  : `${josa(labels.categoryLabel, "을")} 추가해 메뉴를 구성해 주세요.`}
               </EmptyState>
             ) : (
-              <EmptyState>{labels.pageLabel}를 선택하거나 새로 추가해 주세요.</EmptyState>
+              <EmptyState>{josa(labels.pageLabel, "을")} 선택하거나 새로 추가해 주세요.</EmptyState>
             )}
           </section>
         </div>
@@ -11444,7 +11445,7 @@ function MenuItemCard({
             cancelLabel={isCopiedDraftItem ? "목록으로" : cancelLabel}
             deleteAction={
               <DraftDeleteConfirmButton label={`${labels.itemLabel} 삭제`}
-                title={isCopiedDraftItem ? "이 복사본을 삭제할까요?" : `이 ${labels.itemLabel}을 삭제할까요?`}
+                title={isCopiedDraftItem ? "이 복사본을 삭제할까요?" : `이 ${josa(labels.itemLabel, "을")} 삭제할까요?`}
                 description={
                   isCopiedDraftItem
                     ? "삭제해도 하단의 저장을 누르기 전까지 공개 메뉴판에는 반영되지 않아요."
@@ -11497,7 +11498,7 @@ function MenuItemCard({
             {labels.itemLabel} 복사
           </SubmitButton>
           <DraftDeleteConfirmButton label={`${labels.itemLabel} 삭제`}
-            title={`이 ${labels.itemLabel}을 삭제할까요?`}
+            title={`이 ${josa(labels.itemLabel, "을")} 삭제할까요?`}
             description={labels.itemLabel === "서비스" ? "저장을 누르기 전까지는 실제 가격표에 반영되지 않아요." : "저장을 누르기 전까지는 실제 메뉴판에 반영되지 않아요."}
             isConfirming={isConfirmingDelete}
             onRequestConfirm={onRequestDelete}
