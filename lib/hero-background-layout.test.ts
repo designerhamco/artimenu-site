@@ -59,7 +59,7 @@ test("hero photos are served as flattened WebP, lighter than their SVG sources",
 });
 
 test("2026-12-30 hero camera puts each device on its own place beside the copy, or whole above it when stacked, without a bare photo edge", async () => {
-  const { heroDeviceCamera, HERO_DEVICE_CENTERS, HERO_SIDE_FRAMES } = await import("./hero-background-layout");
+  const { heroDeviceCamera, HERO_DEVICE_CENTERS, HERO_SIDE_FRAMES, HERO_STACKED_PHOTOS } = await import("./hero-background-layout");
   const views = [
     { width: 1440, height: 900, contentLeft: 220, contentWidth: 1000, stacked: false },
     { width: 2560, height: 1080, contentLeft: 680, contentWidth: 1200, stacked: false },
@@ -73,7 +73,7 @@ test("2026-12-30 hero camera puts each device on its own place beside the copy, 
     if (!view.stacked && camera.y > view.height - 1280 * camera.scale + 1e-6 && camera.y < 256 * camera.scale - 1e-6) assert.ok(Math.abs(y - target[1]) < 1e-6, `${scene} y at ${view.width}`);
     assert.ok(Math.abs(x - target[0]) < 1e-6, `${scene} x at ${view.width}`);
     assert.ok(camera.x - 1536 * camera.scale <= 0 && camera.x + 3072 * camera.scale >= view.width);
-    assert.ok(camera.y - 256 * camera.scale <= (view.stacked ? view.height * .08 : 0) + 1e-6);
+    assert.ok(camera.y + (view.stacked ? HERO_STACKED_PHOTOS[scene as keyof typeof HERO_STACKED_PHOTOS].y : -256) * camera.scale <= 1e-6);
     // Stacked photos end above the copy and fade there; they still reach past the middle of the screen.
     assert.ok(camera.y + 1280 * camera.scale >= view.height * (view.stacked ? .5 : 1) - 1e-6);
   }
