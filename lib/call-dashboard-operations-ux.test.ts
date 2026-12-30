@@ -10,7 +10,7 @@ function readSource(relativePath: string) {
 }
 
 test("호출 운영 화면은 설정과 내역을 분리하고 실무 필터를 제공한다", () => {
-  const source = readSource("app/mypage/menus/[menuId]/calls/CallDashboard.tsx");
+  const source = readSource("app/mypage/menus/[menuId]/calls/CallBoard.tsx");
 
   assert.match(source, /호출 내역/);
   const navigation = renderToStaticMarkup(createElement(OperationFeatureNavigation, { menuId: "menu-1", feature: "calls", settings: false, historyAvailable: true, canConfigure: true }));
@@ -22,14 +22,13 @@ test("호출 운영 화면은 설정과 내역을 분리하고 실무 필터를 
   assert.match(settings, /orderSettingsLinks\(site\)\.length \? null[\s\S]*<OperationalSoundSettings/);
   assert.doesNotMatch(settings, /<AmOpsCard title="알림 · 소리">/);
   assert.doesNotMatch(source, /<CallItemManager/);
-  assert.match(source, /테이블·요청·처리자 검색/);
-  assert.match(source, /미처리만/);
-  assert.match(source, /모든 처리자/);
-  assert.match(source, /type=\{dateFilter \? "date" : "text"\}/);
+  assert.match(source, /테이블 · 요청 검색/);
+  assert.match(source, /기다리는 중/);
+  assert.match(source, /aria-label="처리한 사람"/);
 });
 
 test("호출 이력은 접수·확인·완료 시각과 담당자를 함께 표시한다", () => {
-  const dashboard = readSource("app/mypage/menus/[menuId]/calls/CallDashboard.tsx");
+  const dashboard = readSource("app/mypage/menus/[menuId]/calls/CallBoard.tsx");
   const service = readSource("lib/server/call-management-service.ts");
 
   assert.match(dashboard, /acknowledgedByLabel/);

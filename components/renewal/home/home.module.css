@@ -174,7 +174,7 @@ a.card[data-card="basic"] { grid-column:1/-1; height:396px; scroll-margin-top:ca
 .ops:not([data-step="4"]) .ticket span:last-child,.ops[data-step="4"] .ticket span:first-child { max-width:0; opacity:0; }
 .opsCard { box-sizing:border-box; padding:28px; border-radius:var(--ds-radius); background:#fff; color:var(--ds-ink); font-size:var(--site-type-17); line-height:1.5; }
 .opsCard small { color:var(--muted); font-size:inherit; }
-.opsCard[data-new] { border-left:5px solid var(--ds-accent); }
+.opsCard[data-new] { border-left:5px solid var(--ds-accent); border-top-left-radius:0; border-bottom-left-radius:0; }
 .opsCard[data-call] { box-shadow:inset 0 0 0 2px var(--ds-accent); }
 .opsCard[data-board] { background:#000; box-shadow:inset 0 0 0 1px #333; color:#fff; }
 .opsCard small[data-now] { color:var(--ds-accent); font-weight:var(--ds-fw-bold); }
