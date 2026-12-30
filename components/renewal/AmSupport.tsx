@@ -10,7 +10,7 @@ import { ChevronRight } from "@/app/components/ui/site-arrow";
 import { Mail, SupportSparkle } from "@/app/components/ui/site-icon";
 import { SITE_SUPPORT_LINKS } from "@/lib/site-support-navigation";
 
-/** One store photo a page, from the home page's first screen: a phone at the table, the counter screen, the ceiling TVs. */
+/** One restaurant photo a page: an evening dining room, a dim velvet lounge, a bright trattoria. */
 const SUPPORT_PHOTOS: Readonly<Record<string, string>> = {
   "/faq": "/assets/support-v1/faq.webp",
   "/faq/notices": "/assets/support-v1/notices.webp",

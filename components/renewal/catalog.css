@@ -4,7 +4,7 @@
 /* Service cards */
 .am .am-svc-wrap { display: grid; gap: 10px; min-width: 0; }
 .am .am-svc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
-.am .am-sv { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 20px; min-width: 0; padding: 16px; border: 1px solid var(--am-field-line); border-radius: 0; background: #fff; color: var(--am-ink); font: inherit; text-align: left; cursor: pointer; }
+.am .am-sv { position: relative; display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 20px; min-width: 0; padding: 16px; border: 1px solid var(--am-field-line); border-radius: 0; background: #fff; color: var(--am-ink); font: inherit; text-align: left; cursor: pointer; }
 .am .am-sv + .am-sv { margin-left: -1px; }
 .am .am-sv:hover { z-index: 1; border-color: var(--am-subtle); }
 .am .am-sv[aria-pressed="true"] { z-index: 2; border-color: var(--am-ink); box-shadow: inset 0 0 0 1px var(--am-ink); }
