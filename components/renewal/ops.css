@@ -14,7 +14,7 @@
   --ds-line: #dcdcdc;
   --ds-bg-2: #efefef; /* work area: board, kanban columns, table head */
   --ds-radius: 10px; /* buttons, fields, chips' boxes */
-  --ds-tint-accent: #ffe8dd; --ds-tint-accent-ink: #c23600; /* new, waiting for action */
+  --ds-tint-accent: #ffe8dd; --ds-tint-accent-ink: var(--ds-accent-text); /* new, waiting for action */
   --ds-tint-info: #e6eeff; --ds-tint-info-ink: #1e48b5; /* in progress */
   --ds-tint-success: #e2f4e9; --ds-tint-success-ink: #0a7a40; /* done */
   --ds-tint-neutral: #ebebeb; --ds-tint-neutral-ink: #444;
@@ -42,7 +42,7 @@
 .am-ops-top > * { min-width: 0; }
 /* OpsSubC .brand: 32px mark + the menu name (15px bold) and a chevron, no box; at least 220px wide. */
 .am-ops-brand { display: flex; flex: none; align-items: center; gap: 10px; min-width: 220px; }
-.am-ops-mark { display: grid; flex: none; place-items: center; width: 32px; height: 32px; overflow: hidden; border-radius: 9px; background: var(--ui-profile-orange, #ff4600); color: #fff; font-size: 15px; font-weight: 700; line-height: 1; }
+.am-ops-mark { display: grid; flex: none; place-items: center; width: 32px; height: 32px; overflow: hidden; border-radius: 9px; background: var(--ui-profile-orange, var(--ds-accent)); color: #fff; font-size: 15px; font-weight: 700; line-height: 1; }
 .am-ops-mark[data-color="orange"] { background: var(--ui-profile-orange); }
 .am-ops-mark[data-color="indigo"] { background: var(--ui-profile-indigo); }
 .am-ops-mark[data-color="violet"] { background: var(--ui-profile-violet); }
@@ -207,7 +207,7 @@
 .am-ops-tab { position: relative; display: inline-flex; flex: none; align-items: center; gap: 4px; height: 44px; font-size: var(--ds-fs-15); font-weight: var(--ds-fw-bold); color: var(--ds-ink-4); white-space: nowrap; text-decoration: none; }
 .am-ops-tab:hover:not([aria-disabled="true"]) { color: var(--ds-ink); }
 .am-ops-tab[aria-current="page"] { color: var(--ds-ink); }
-.am-ops-tab[aria-current="page"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--ds-ink); }
+.am-ops-tab[aria-current="page"]::after { content: ""; position: absolute; inset: auto 0 0; height: var(--ds-tab-line); background: var(--ds-ink); }
 .am-ops-tab[aria-disabled="true"] { cursor: not-allowed; }
 .am-ops-tab > small { font-size: var(--ds-fs-12); font-weight: var(--ds-fw-regular); }
 .am-ops-tab:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; }
@@ -303,7 +303,7 @@ a.am-ops-nav-item[data-locked]:hover, a.am-ops-nav-item[data-locked][data-active
 
 /* 설정 · 알림 · 소리 (OpsSubC5 15-3, measured 2026-12-10). */
 /* Top bar numbers (canvas .nav a i): work waiting in 주문 · 호출 · 주방 · 대기번호. */
-.am-ops-nav-count { display: grid; flex: none; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ff4600; color: #fff; font-style: normal; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.am-ops-nav-count { display: grid; flex: none; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--ds-accent); color: #fff; font-style: normal; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Large screens (2026-12-14, user: "해상도 커도 비율 맞춰서, 글자도 커 보이게"): store operations grow in steps from
    1920px — text, controls and spacing together — through CSS zoom on the shell and its dialogs. Heights that use the

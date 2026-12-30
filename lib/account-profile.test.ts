@@ -37,9 +37,13 @@ test("사장은 브랜드 주황, 직원은 진한 10색을 쓰고 흰 이니셜
   const siteCss = readFileSync(new URL("../styles/site-design.css", import.meta.url), "utf8");
   assert.match(siteCss, /\.site-profile-avatar \[data-slot="avatar-fallback"\] \{ background: var\(--profile-avatar-color\); color: #fff;/);
   const css = readFileSync(new URL("../styles/ui-system.css", import.meta.url), "utf8");
+  const tokens = readFileSync(new URL("../components/renewal/tokens.css", import.meta.url), "utf8");
   for (const color of [ACCOUNT_OWNER_AVATAR_COLOR, ...ACCOUNT_AVATAR_COLORS]) {
     assert.match(siteCss, new RegExp(`\\.site-profile-avatar\\[data-color="${color}"\\]`));
-    const hex = css.match(new RegExp(`--ui-profile-${color}:\\s*#([0-9a-f]{6})`))?.[1];
+    // The owner colour is the brand colour, which lives only in tokens.css.
+    const hex = color === "orange"
+      ? css.includes("--ui-profile-orange: var(--ds-accent);") && tokens.match(/--ds-accent:\s*#([0-9a-f]{6})/)?.[1]
+      : css.match(new RegExp(`--ui-profile-${color}:\\s*#([0-9a-f]{6})`))?.[1];
     assert.ok(hex, color);
     const rgb = hex.match(/../g)!.map(value => parseInt(value, 16) / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
     const luminance = .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];

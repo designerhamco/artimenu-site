@@ -40,7 +40,7 @@
 .am .am-detail-amount > del { color: var(--am-faint); font-size: 14px; font-variant-numeric: tabular-nums; }
 .am .am-detail-trial { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: var(--ds-radius); background: #f6f6f6; color: var(--am-ink-2); font-size: 14px; line-height: 1.5; }
 .am .am-detail-trial[data-tone="info"] { background: #f6f6f6; }
-.am .am-detail-trial > svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: #0a8a4a; }
+.am .am-detail-trial > svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--ds-success); }
 .am .am-detail-trial[data-tone="info"] > svg { color: var(--am-muted); }
 .am .am-detail-trial b { display: block; color: var(--am-ink); font-weight: 600; }
 .am .am-detail-actions { display: grid; gap: 8px; }

@@ -3,7 +3,7 @@
  * The kitchen uses its own class names (am-kw / am-kb / am-kc / am-kt / am-kn) so these values are not mixed with the
  * older ops-live.css kitchen rules (am-ops-kcard …), which no longer match anything on this screen.
  * Rule: type 12 / 13 / 15 / 17 / 20, weights 400 / 600 / 700, 4px corners, #e2e2e2 lines, black primary,
- * stage lines 조리 전 #999 · 조리 중 #1f6fe5 · 조리 완료 #0a8a4a, late = red tint.
+ * stage lines 조리 전 #999 · 조리 중 var(--ds-info) · 조리 완료 var(--ds-success), late = red tint.
  */
 
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] {
@@ -17,8 +17,8 @@
   --kt-ink-4: #999;
   --kt-late-bg: #fdeeee;
   --kt-late-ink: #c81e1e;
-  --kt-done: #0a8a4a;
-  --kt-cook: #1f6fe5;
+  --kt-done: var(--ds-success);
+  --kt-cook: var(--ds-info);
   --kt-wait: #999;
 }
 
@@ -182,7 +182,7 @@
 .am-kt-menu.am-kt-menu [role="menuitem"] { gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 4px; font-size: 14px; font-weight: 600; color: #333; }
 .am-kt-menu.am-kt-menu [role="menuitem"] svg { width: 16px; height: 16px; }
 .am-kt-menu.am-kt-menu [role="menuitem"][data-disabled] { color: #b4b4b4; }
-.am-kt-menu.am-kt-menu [role="menuitem"][data-variant="destructive"] { color: #e00000; }
+.am-kt-menu.am-kt-menu [role="menuitem"][data-variant="destructive"] { color: var(--ds-error); }
 .am-kt-menu-hint { margin: 0; padding: 0 10px 6px; font-size: 12px; line-height: 1.5; color: #999; }
 
 /* ---------- list view (canvas OpsKitchenE2 05; its own table, not the counter list) ---------- */
@@ -230,7 +230,7 @@
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-menu > ul > li {
   display: grid; grid-template-columns: 28px minmax(0, 340px) 32px 32px; gap: 8px; align-items: center; min-height: 32px;
 }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-menu > ul > li[data-fresh] { margin-left: -12px; padding-left: 9px; border-left: 3px solid #ff4600; background: #fff4ed; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-menu > ul > li[data-fresh] { margin-left: -12px; padding-left: 9px; border-left: 3px solid var(--ds-accent); background: var(--ds-accent-tint); }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-q { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-n { min-width: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kl-n > small { font-size: 13px; font-weight: 400; color: var(--kt-ink-3); }
@@ -331,7 +331,7 @@
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kt .am-ops-important-memo-box svg { color: #fff; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kt-flag { border-color: #444; background: #1f1f1f; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kt-flag .am-ops-cookflag { --flag-ink: #777; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kt-flag:has(.am-ops-cookflag[data-done="true"]) { border-color: #0a8a4a; background: #0a8a4a; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kt-flag:has(.am-ops-cookflag[data-done="true"]) { border-color: var(--ds-success); background: var(--ds-success); }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kt-flag .am-ops-cookflag[data-done="true"] { --flag-ink: #fff; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kt-next { border-color: #444; background: #1f1f1f; color: #fff; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main[data-kitchen-theme="dark"] .am-kt-next[data-ready] { border-color: #fff; background: #fff; color: #000; }
@@ -387,7 +387,7 @@
 /* A line that just became mine: light orange with an orange left bar for 10 seconds. */
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-items > li[data-fresh] {
   margin: 0 -12px 0 -16px; padding-right: 12px; padding-left: 13px;
-  border-left: 3px solid #ff4600; background: #fff4ed;
+  border-left: 3px solid var(--ds-accent); background: var(--ds-accent-tint);
 }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-kt-items > li.am-kt-hidden {
   display: block; padding: 8px 0; font-size: 13px; color: var(--kt-ink-3);

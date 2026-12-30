@@ -15,13 +15,13 @@
 .am .am-imp-arrow { display: grid; place-items: center; color: var(--ds-ink, #000); }
 .am .am-imp-arrow > svg { width: 20px; height: 20px; }
 .am .am-imp-arrow[data-empty] { color: var(--ds-ink-4, #999); }
-.am .am-imp-arrow[data-linked] { color: var(--ds-success, #0a8a4a); }
+.am .am-imp-arrow[data-linked] { color: var(--ds-success, var(--ds-success)); }
 
 .am .am-imp-note { margin: -4px 0 0; font-size: 13px; line-height: 1.6; color: var(--ds-ink-2, #333); word-break: keep-all; }
 .am .am-imp-note[data-flush] { margin: 0; }
 .am .am-imp-note em { font-style: normal; font-weight: 600; }
 .am .am-imp-chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
-.am .am-imp-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ds-success, #0a8a4a); }
+.am .am-imp-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ds-success, var(--ds-success)); }
 
 /* 가져온 뒤에는: two choice cards. */
 .am .am-imp-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
@@ -44,7 +44,7 @@
 .am .am-imp-lists p { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
 .am .am-imp-lists ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.5; color: var(--ds-ink-2, #333); }
 .am .am-imp-lists li { display: flex; gap: 6px; }
-.am .am-imp-lists li > svg { flex: none; width: 14px; height: 14px; margin-top: 3px; color: var(--ds-success, #0a8a4a); }
+.am .am-imp-lists li > svg { flex: none; width: 14px; height: 14px; margin-top: 3px; color: var(--ds-success, var(--ds-success)); }
 .am .am-imp-lists [data-kind="separate"] li::before { content: "·"; color: var(--ds-ink-4, #999); }
 
 /* Source side: one row per linked menu. */

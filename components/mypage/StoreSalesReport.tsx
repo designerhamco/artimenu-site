@@ -12,7 +12,7 @@ const count = (value: number) => value.toLocaleString("ko-KR");
 const METHODS = { manual_card: "카드", manual_cash: "현금", pg: "온라인 결제", other: "기타" } as const;
 const MODES = { table: "테이블", here: "매장 · 자리 미정", takeout: "포장" } as const;
 /** First share in soft orange, the rest gray (2026-12-17 orange refinement). */
-const TONES = ["#ffa070", "#ffd2bc", "#e2e2e2", "#f0f0f0"];
+const TONES = ["var(--ds-accent-5)", "var(--ds-accent-3)", "#e2e2e2", "#f0f0f0"];
 /** Rows shown before 모두 보기. */
 const TOP_VISIBLE = 6;
 const RANK_MAX = 10;
@@ -161,6 +161,23 @@ function HourMenus({ report, period, hourNow }: { report: SalesReport; period: S
   </section>;
 }
 
+/** The three numbers beside the amount (결제 1건 평균 · 접수 주문 · 오늘 / 가장 바쁜 시간 / 평균); shared with the print sheet. */
+export function salesHeroStats(report: SalesReport, period: SalesPeriod) {
+  const { totals } = report;
+  const average = totals.paidCount > 0 ? Math.round(totals.collected / totals.paidCount / 100) * 100 : 0;
+  const busiest = report.hours.reduce<{ hour: number; collected: number } | null>((bestHour, row) => row.collected > (bestHour?.collected ?? 0) ? row : bestHour, null);
+  const passedSlots = Math.max(1, period.slots.filter(slot => !slot.future).length);
+  const third = period.kind === "day" ? { label: "가장 바쁜 시간", value: busiest ? `${busiest.hour}시` : "–", foot: busiest ? formatSalesAmount(busiest.collected) : "결제가 없었어요" }
+    : period.current && report.today ? { label: "오늘 결제 완료", value: formatSalesAmount(report.today.collected), foot: `결제 완료 ${count(report.today.paidCount)}건` }
+      : period.bucket === "month" ? { label: "한 달 평균", value: formatSalesAmount(Math.round(totals.collected / passedSlots / 1000) * 1000), foot: `${count(passedSlots)}달 기준` }
+        : { label: "하루 평균", value: formatSalesAmount(Math.round(totals.collected / passedSlots / 1000) * 1000), foot: `${count(passedSlots)}일 기준` };
+  return [
+    { label: "결제 1건 평균", value: totals.paidCount > 0 ? formatSalesAmount(average) : "–", foot: `결제 완료 ${count(totals.paidCount)}건` },
+    { label: "접수 주문", value: `${count(totals.orderCount)}건`, foot: "취소 포함" },
+    third,
+  ];
+}
+
 /**
  * 매출 기간 보기 (2026-12-30, canvas SalesP · SalesP2; user: "추천대로 진행"): the chosen period's collected amount with
  * the change against the period before, three numbers, a bar chart (days or months | hours | the month calendar),
@@ -181,18 +198,7 @@ export default function StoreSalesReport({ report, period, basePath, menuId, ord
   scope?: { stores: SalesReportStore[]; skipped: Array<{ id: string; name: string; reason: string }> };
 }) {
   const { totals } = report;
-  const average = totals.paidCount > 0 ? Math.round(totals.collected / totals.paidCount / 100) * 100 : 0;
-  const busiest = report.hours.reduce<{ hour: number; collected: number } | null>((bestHour, row) => row.collected > (bestHour?.collected ?? 0) ? row : bestHour, null);
-  const passedSlots = Math.max(1, period.slots.filter(slot => !slot.future).length);
-  const third = period.kind === "day" ? { label: "가장 바쁜 시간", value: busiest ? `${busiest.hour}시` : "–", foot: busiest ? formatSalesAmount(busiest.collected) : "결제가 없었어요" }
-    : period.current && report.today ? { label: "오늘 결제 완료", value: formatSalesAmount(report.today.collected), foot: `결제 완료 ${count(report.today.paidCount)}건` }
-      : period.bucket === "month" ? { label: "한 달 평균", value: formatSalesAmount(Math.round(totals.collected / passedSlots / 1000) * 1000), foot: `${count(passedSlots)}달 기준` }
-        : { label: "하루 평균", value: formatSalesAmount(Math.round(totals.collected / passedSlots / 1000) * 1000), foot: `${count(passedSlots)}일 기준` };
-  const stats = [
-    { label: "결제 1건 평균", value: totals.paidCount > 0 ? formatSalesAmount(average) : "–", foot: `결제 완료 ${count(totals.paidCount)}건` },
-    { label: "접수 주문", value: `${count(totals.orderCount)}건`, foot: "취소 포함" },
-    third,
-  ];
+  const stats = salesHeroStats(report, period);
   const difference = totals.collected - report.previousCollected;
   const up = difference >= 0;
 
@@ -206,7 +212,7 @@ export default function StoreSalesReport({ report, period, basePath, menuId, ord
     now: hourNow === row.hour, future: hourNow !== null && row.hour > hourNow, href: null,
   }));
   const legend = (compare: boolean) => <>
-    <span><i style={{ background: "#ffbb99" }} aria-hidden="true" />{period.legend}</span>
+    <span><i style={{ background: "var(--ds-accent-4)" }} aria-hidden="true" />{period.legend}</span>
     {compare ? <span><i style={{ background: "#e2e2e2" }} aria-hidden="true" />{period.compare.label}</span> : null}
   </>;
   const unit = period.bucket === "month" ? "월별" : period.kind === "week" ? "요일별" : "일별";

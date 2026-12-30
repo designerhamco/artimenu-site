@@ -103,7 +103,7 @@ test("tab purpose maps main views, independent sections, categories and states t
     assert.match(preview, new RegExp(`id="preview-${value}-panel" aria-labelledby="preview-${value}-tab"`));
   }
   assert.match(read("components/renewal/AmUsageGuide.tsx"), /role="group" aria-label="플랜별 사용가이드"/);
-  assert.match(tabCss, /--site-tab-indicator-width: 3px;/);
+  assert.match(tabCss, /--site-tab-indicator-width: var\(--ds-tab-line\);/);
   for (const cls of ["site-tab", "site-topic-tab", "site-area-tab"]) {
     assert.match(tabCss, new RegExp(`\\.${cls}:is\\(:focus-visible, \\[data-ui-state="focus"\\]\\)`));
   }
@@ -234,10 +234,10 @@ test("edit pencil glyphs stay small while icon-control geometry remains independ
 });
 
 
-test("gray secondary and disabled actions omit decorative edges without changing white outline states", () => {
+test("disabled actions share one gray face with a light line", () => {
   assert.match(css, /--ui-button-boundary: var\(--ui-border\);/);
   assert.match(css, /\.site-button-secondary \{[^}]*border-color: transparent;/);
-  assert.match(css, /\.site-button:is\(:disabled, \[aria-disabled="true"\]\):not\(\.site-button-ghost, \.site-button-danger-ghost, \.site-button-link\) \{\s*border-color: transparent;\s*\}/);
+  assert.match(css, /\.site-button:is\(:disabled, \[aria-disabled="true"\]\):not\(\.site-button-ghost, \.site-button-danger-ghost, \.site-button-link\) \{\s*border-color: var\(--ds-off-line\);\s*\}/);
 });
 
 

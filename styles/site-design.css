@@ -7,7 +7,7 @@
   --site-text-secondary: var(--ui-text-muted);
   --site-text-muted: var(--ui-text-subtle);
   --site-divider: var(--ui-border);
-  --site-tab-indicator-width: 3px;
+  --site-tab-indicator-width: var(--ds-tab-line);
   /* One floating-layer shadow (sheets ②·⑧, 2026-12-06): menus, popovers, dialogs and toasts. */
   --site-shadow-popover: 0 8px 24px rgb(0 0 0 / 12%);
   --site-shadow-tooltip: var(--site-shadow-popover);
@@ -243,7 +243,7 @@ main[data-page-canvas] { background-color: transparent; }
 @media (max-width: 767px) {
   .site-account-nav-shell > .site-account-nav { gap: 1.25rem; border: 0; border-block-end: 1px solid var(--ui-border); border-radius: 0; padding: 0; scroll-padding-inline: 0 4.75rem; }
   .site-account-nav .site-nav-item, .site-account-nav .site-nav-item:hover { min-height: 2.75rem; padding: 0; gap: .375rem; background: transparent; color: var(--ui-text-subtle); font-size: var(--site-type-15); font-weight: var(--font-weight-regular); }
-  .site-account-nav .site-nav-item-active, .site-account-nav .site-nav-item-active:hover { background: transparent; color: var(--ui-text); font-weight: var(--font-weight-semibold); box-shadow: inset 0 -2px 0 var(--ui-text); }
+  .site-account-nav .site-nav-item-active, .site-account-nav .site-nav-item-active:hover { background: transparent; color: var(--ui-text); font-weight: var(--font-weight-semibold); box-shadow: inset 0 calc(-1 * var(--ds-tab-line)) 0 var(--ui-text); }
   .site-account-nav .site-nav-item-disabled, .site-account-nav .site-nav-item-disabled:hover { color: var(--ui-disabled-text); }
   .site-account-nav-shell[data-has-more="true"]::after { inset: 0 0 1px auto; border-radius: 0; }
 }
@@ -767,7 +767,7 @@ body:has(.site-scroll-top) .site-support-launcher { bottom: calc(var(--menu-edit
 /* Unread indicators stay anchored to the bell glyph, never the button hit target. */
 .site-notification-bell { position: relative; display: inline-flex; flex: none; width: 23px; height: 23px; }
 .site-notification-bell > svg { display: block; width: 100%; height: 100%; }
-.site-notification-bell-badge { position: absolute; top: 0; inset-inline-end: 0; display: flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; padding-inline: .25rem; border-radius: 9999px; background: #ff4600; color: var(--ui-surface); line-height: 1; font-variant-numeric: tabular-nums; transform: translate(45%, -45%); pointer-events: none; }
+.site-notification-bell-badge { position: absolute; top: 0; inset-inline-end: 0; display: flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; padding-inline: .25rem; border-radius: 9999px; background: var(--ds-accent); color: var(--ui-surface); line-height: 1; font-variant-numeric: tabular-nums; transform: translate(45%, -45%); pointer-events: none; }
 .site-notification-bell-badge[data-compact] { min-width: 1rem; height: 1rem; padding-inline: .125rem; }
 .site-notification-bell-badge[data-indicator="dot"] { top: 2px; inset-inline-end: 1px; min-width: .375rem; width: .375rem; height: .375rem; padding: 0; transform: none; }
 .site-notification-panel { --type-body-size: var(--type-dialog-body-size); --type-body-sm-size: var(--type-dialog-body-size); --type-caption-size: var(--type-footnote-size); min-width: 0; overflow: hidden; border-radius: var(--ui-radius-panel); background: var(--ui-surface); color: var(--ui-text); }

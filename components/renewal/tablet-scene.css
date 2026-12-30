@@ -25,7 +25,7 @@
 .am .am-tc-mypage { background: #f5f6f8; }
 .am .am-tc-head { display: flex; align-items: center; gap: 28px; height: 64px; padding: 0 32px; border-bottom: 1px solid #e2e2e2; background: #fff; font-size: 15px; font-weight: 600; }
 .am .am-tc-head i { flex: 1; }
-.am .am-tc-head [data-hot] { padding: 8px 12px; outline: 2px solid #ff4600; outline-offset: 2px; }
+.am .am-tc-head [data-hot] { padding: 8px 12px; outline: 2px solid var(--ds-accent); outline-offset: 2px; }
 .am .am-tc-mybody { padding: 32px; }
 .am .am-tc-mybody > b { font-size: 26px; }
 .am .am-tc-mycards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 22px; }
@@ -65,8 +65,8 @@
 .am .am-tc-group p { display: flex; align-items: center; justify-content: space-between; height: 30px; margin: 0; font-size: 14px; }
 .am .am-tc-status { display: flex; align-items: center; gap: 5px; color: #6b6b6b; font-size: 12px; font-weight: 600; }
 .am .am-tc-status i { width: 7px; height: 7px; border-radius: 50%; background: #b5b5b5; }
-.am .am-tc-status[data-state="on"] { color: #0a8a4a; }
-.am .am-tc-status[data-state="on"] i { background: #0a8a4a; }
+.am .am-tc-status[data-state="on"] { color: var(--ds-success); }
+.am .am-tc-status[data-state="on"] i { background: var(--ds-success); }
 .am .am-tc-mini { display: none; padding: 5px 10px; border: 1px solid #dcdcdc; border-radius: 8px; background: #fff; font-size: 12px; font-style: normal; font-weight: 600; }
 .am .am-tc-mini[data-on] { display: inline-block; }
 .am .am-tc-sw { position: relative; width: 36px; height: 20px; border-radius: 999px; background: #d0d0d0; transition: background .25s; }
@@ -86,7 +86,7 @@
 .am .am-tc-dlg .am-tc-btn { border-radius: 10px; }
 .am .am-tc-linked { display: grid; gap: 12px; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .4s, opacity .4s; }
 .am .am-tc-linked[data-on] { max-height: 140px; opacity: 1; }
-.am .am-tc-chip { justify-self: start; padding: 4px 10px; border-radius: 999px; background: #e6f4ec; color: #0a8a4a; font-size: 13px; font-weight: 600; }
+.am .am-tc-chip { justify-self: start; padding: 4px 10px; border-radius: 999px; background: #e6f4ec; color: var(--ds-success); font-size: 13px; font-weight: 600; }
 .am .am-tc-confirm { position: absolute; top: 120px; left: 50%; width: 400px; margin-left: -200px; padding: 22px; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 20%); opacity: 0; transform: translateY(-8px); transition: opacity .25s, transform .25s; }
 .am .am-tc-confirm[data-on] { opacity: 1; transform: none; }
 .am .am-tc-confirm p { margin: 0 0 18px; font-size: 16px; }
@@ -105,7 +105,7 @@
 .am .am-tc-finger[data-on] { opacity: 1; }
 .am .am-tc-finger[data-tap] { scale: .8; }
 .am .am-tc-ripple { position: absolute; top: 0; left: 0; z-index: 49; width: 70px; height: 70px; margin: -35px 0 0 -35px; pointer-events: none; }
-.am .am-tc-ripple::after { position: absolute; inset: 0; border: 3px solid rgb(255 70 0 / 90%); border-radius: 50%; opacity: 0; content: ""; }
+.am .am-tc-ripple::after { position: absolute; inset: 0; border: 3px solid var(--ds-accent); border-radius: 50%; opacity: 0; content: ""; }
 .am .am-tc-ripple[data-go]::after { animation: am-gs-ripple .5s ease-out; }
 .am .am-tc-cap { position: absolute; top: 18px; left: 50%; z-index: 40; display: flex; align-items: center; gap: 14px; max-width: 1200px; padding: 10px 20px 10px 10px; border: 1px solid #e2e2e2; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); color: #000; font-size: 30px; font-weight: 700; white-space: nowrap; transform: translateX(-50%); transition: opacity .3s, translate .3s; }
 .am .am-tc-cap b { display: grid; place-items: center; width: 44px; height: 44px; background: #000; color: #fff; font-size: 24px; }
