@@ -47,7 +47,7 @@ import {
   CafeAStarterCoverTextInput,
 } from "@/components/mypage/menu-editor/CafeAStarterCoverDraftFields";
 import CoverSampleResetButton from "@/components/mypage/menu-editor/CoverSampleResetButton";
-import CoverBackgroundOpacityField, { CoverImageVisibleSwitch } from "@/components/mypage/menu-editor/CoverBackgroundOpacityField";
+import CoverBackgroundOpacityField, { CoverImageVisibleSwitch, CoverTextVisibleSwitch } from "@/components/mypage/menu-editor/CoverBackgroundOpacityField";
 import MenuEditorSaveFeedback from "@/components/mypage/menu-editor/MenuEditorSaveFeedback";
 import DirtySubmitButton from "@/components/mypage/menu-editor/DirtySubmitButton";
 import FeaturedSlidesEditor, { type FeaturedSlideDraft } from "@/components/mypage/menu-editor/FeaturedSlidesEditor";
@@ -1635,6 +1635,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   const menuCoverEnabled = pageSettings.menu_cover_enabled !== false;
   const supportsMenuCoverDeviceVisibility = coverMode === "section";
   const coverImageVisible = pageSettings.cover_image_visible !== false;
+  const coverTextVisible = pageSettings.cover_text_visible !== false;
   const coverTabLabel = getCoverTabLabel(coverMode);
   const coverToggleLabel = getCoverToggleLabel(coverMode);
   const coverDescription = getCoverDescription(coverMode);
@@ -1767,9 +1768,9 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
         featuredItemEnabled: Boolean(canUseFeaturedItemCover && sampleFeaturedItem),
         featuredItemId: canUseFeaturedItemCover ? sampleFeaturedItem?.id ?? null : null,
         ...(isAubeTable ? (() => {
-          const starterPage = getStarterPageSettings(menuManagementStarterPreset) as { multi_page_cover_background_color?: string; multi_page_cover_background_opacity?: number; cover_image_visible?: boolean };
+          const starterPage = getStarterPageSettings(menuManagementStarterPreset) as { multi_page_cover_background_color?: string; multi_page_cover_background_opacity?: number; cover_image_visible?: boolean; cover_text_visible?: boolean };
           // 커버 배경색·진하기 live in the design editor now (2026-12-03); the 디자인 tab's reset restores them.
-          return { coverImageVisible: starterPage.cover_image_visible !== false };
+          return { coverImageVisible: starterPage.cover_image_visible !== false, coverTextVisible: starterPage.cover_text_visible !== false };
         })() : {}),
         featuredSlides:
           canUseFeaturedSlides
@@ -2346,6 +2347,10 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                   maxLength={MENU_FIELD_LIMITS.menuSites.menuCoverDescription} placeholder="예: 매장의 대표 메뉴와 추천 구성을 소개해보세요." />
               </AmField>
             )}
+            {coverMode === "page" && <div>
+              <CoverTextVisibleSwitch defaultChecked={coverTextVisible} />
+              <p className="am-caption">끄면 커버에 제목·설명·로고 없이 이미지만 보여요. 입력한 내용은 지워지지 않아요.</p>
+            </div>}
           </>,
         }}
       >

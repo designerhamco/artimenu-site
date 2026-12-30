@@ -2,7 +2,7 @@
  * Template release dates (2026-12-06, user: show NEW on newly released templates).
  * Add one line `"<catalog design id>": "YYYY-MM-DD"` (Korean date) when a template goes on sale — the id is the
  * `data-catalog-design` value, e.g. `cafe_design_a` for REAL MATCHA, not the address name; the catalog card then
- * shows the orange NEW band for TEMPLATE_NEW_DAYS days and it disappears on its own. Templates released before this
+ * comes first in the list (on the same day the lower line comes first) and shows the orange NEW band for TEMPLATE_NEW_DAYS days and it disappears on its own. Templates released before this
  * list existed are not listed, so they never show NEW.
  */
 export const TEMPLATE_RELEASE_DATES: Readonly<Record<string, string>> = {
@@ -11,8 +11,11 @@ export const TEMPLATE_RELEASE_DATES: Readonly<Record<string, string>> = {
   "fast_food_pauls_burger_a": "2026-12-30",
   "restaurant_gnq_a": "2026-12-30",
   "restaurant_toriclub_a": "2026-12-30",
-  "display-screen": "2026-12-30",
+  "restaurant_aged_hanwoo_a": "2026-12-30",
+  "dining_saladia_a": "2026-12-30",
+  "dining_suachu_a": "2026-12-30",
   "display-screen-album": "2026-12-30",
+  "display-screen": "2026-12-30",
 };
 
 export const TEMPLATE_NEW_DAYS = 30;

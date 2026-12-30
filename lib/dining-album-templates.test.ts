@@ -1,0 +1,27 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { getDiningNativeColors, getDiningStarterCoverOpacity, isDiningSidebarTemplate } from "./aube-table";
+import { getStarterPageSettings, getStarterPreset } from "./menu-starter-presets";
+import { buildMenuDesignReset } from "./menu-design-mutation";
+import { isAlbumMenuDesign } from "./menu-design-policy";
+
+test("SALADIA is a left-navigation album and SUACHU a full-page album", () => {
+  assert.deepEqual(["dining_saladia_a", "dining_suachu_a"].map(isDiningSidebarTemplate), [true, false]);
+  for (const key of ["dining_saladia_a", "dining_suachu_a"]) assert.equal(isAlbumMenuDesign(key, key), true);
+  assert.equal(getDiningNativeColors("dining_saladia_a").sidebarActive, "#DDE650");
+});
+
+test("the cover text switch is off only where the cover picture carries the words", () => {
+  const settings = (key: string) => getStarterPageSettings(getStarterPreset(key, null)) as Record<string, unknown>;
+  assert.equal(settings("dining_saladia_a").cover_text_visible, false);
+  for (const key of ["dining_suachu_a", "dining_aube_table_a", "dining_aube_table_b"]) assert.notEqual(settings(key).cover_text_visible, false, key);
+});
+
+test("resetting the design brings back the starter cover tint", () => {
+  for (const [key, opacity] of [["dining_saladia_a", 0], ["dining_suachu_a", 0], ["dining_aube_table_a", 75]] as const) {
+    assert.equal(getDiningStarterCoverOpacity(key), opacity);
+    const reset = buildMenuDesignReset(key, {}, { multi_page_cover_background_opacity: 40, cover_text_visible: false });
+    assert.equal(reset.pageSettings.multi_page_cover_background_opacity, opacity);
+    assert.equal(reset.pageSettings.cover_text_visible, false, "a design reset keeps the owner's cover text choice");
+  }
+});

@@ -24,7 +24,7 @@ import CatalogLayoutSelect from "@/components/templates/CatalogLayoutSelect";
 import useTemplateFavorites from "@/components/templates/useTemplateFavorites";
 import TemplatePagination from "./TemplatePagination";
 
-const TEMPLATES_PER_PAGE = 24;
+const TEMPLATES_PER_PAGE = 12;
 const KIND_TABS = [
   { key: "designer", label: "디자인 템플릿", description: "완성된 디자인으로 바로 시작해요" },
   { key: "standard", label: "기본 템플릿", description: "레이아웃을 고르고 직접 꾸며요" },

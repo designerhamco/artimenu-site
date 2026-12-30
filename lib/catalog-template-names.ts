@@ -9,11 +9,14 @@ export const CATALOG_TEMPLATE_NAMES: Readonly<Record<string, { english: string; 
   fast_food_pauls_burger_a: { english: "PAUL'S BURGER", korean: "폴스버거" },
   restaurant_gnq_a: { english: "GNQ", korean: "지엔큐" },
   restaurant_toriclub_a: { english: "TORICLUB", korean: "토리클럽" },
+  restaurant_aged_hanwoo_a: { english: "AGED HANWOO", korean: "숙성한우" },
   cafe_round_focus_a: { english: "ROSY ORANGE", korean: "로지오렌지" },
   fast_food_loop_bagel_a: { english: "LOOP BAGEL", korean: "루프베이글" },
   restaurant_onue_a: { english: "ONUE TABLE", korean: "온유 테이블" },
   dining_aube_table_a: { english: "AUBE TABLE", korean: "오브 테이블" },
   dining_aube_table_b: { english: "MAISON MARAIS", korean: "메종 마레" },
+  dining_saladia_a: { english: "SALADIA", korean: "샐러디아" },
+  dining_suachu_a: { english: "SUACHU", korean: "수아추" },
   display_menu_a: { english: "SUMMER BLUE", korean: "썸머 블루" },
 };
 

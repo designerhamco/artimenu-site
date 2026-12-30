@@ -1,3 +1,4 @@
+import { TEMPLATE_RELEASE_DATES } from "./template-release";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { catalogDesigns, filterCatalogDesigns, normalizeCatalogFilters, normalizeCatalogService } from "./catalog-designs";
@@ -64,13 +65,14 @@ test("unknown URL choices safely restore default controls", () => {
 });
 
 test("multiple choices union within a facet and intersect between facets without duplicate cards", () => {
+  const sorted = (list: string[]) => [...list].sort();
   const result = filterCatalogDesigns("basic", "designer", ["cafe_bakery", "restaurant_dining"], ["list", "album"], { mood: ["cozy", "lively"], color: ["red", "green"] });
-  assert.deepEqual(ids(result), ["cafe_design_a", "cafe_mocha_forest_a", "restaurant_gnq_a"]);
-  assert.deepEqual(ids(filterCatalogDesigns("basic", "designer", [], [], { color: ["red", "blue", "blue"] })), ["cafe_mocha_forest_a", "cafe_sunday_line_a", "cafe_van_gogh_a", "restaurant_gnq_a", "restaurant_aonami_a", "restaurant_hanago_a", "fast_food_loop_bagel_a", "fast_food_pauls_burger_a"]);
-  assert.deepEqual(ids(filterCatalogDesigns("basic", "designer", [], ["album"], { color: ["red", "green"] })), ["restaurant_gnq_a", "fast_food_pauls_burger_a"]);
+  assert.deepEqual(sorted(ids(result)), sorted(["cafe_design_a", "cafe_mocha_forest_a", "restaurant_gnq_a"]));
+  assert.deepEqual(sorted(ids(filterCatalogDesigns("basic", "designer", [], [], { color: ["red", "blue", "blue"] }))), sorted(["cafe_mocha_forest_a", "cafe_sunday_line_a", "cafe_van_gogh_a", "restaurant_gnq_a", "restaurant_aonami_a", "restaurant_hanago_a", "fast_food_loop_bagel_a", "fast_food_pauls_burger_a"]));
+  assert.deepEqual(sorted(ids(filterCatalogDesigns("basic", "designer", [], ["album"], { color: ["red", "green"] }))), sorted(["restaurant_gnq_a", "fast_food_pauls_burger_a"]));
   assert.equal(filterCatalogDesigns("basic", "designer", [], ["album"], { color: ["orange"] }).length, 0);
   assert.deepEqual(filterCatalogDesigns("basic", "designer", [], [], { mood: [], color: [] }), filterCatalogDesigns("basic", "designer"));
-  assert.deepEqual(ids(filterCatalogDesigns("basic", "designer", [], [], { mood: ["cozy", "lively"], color: ["red", "green"], query: "mellow" })), ["cafe_mocha_forest_a"]);
+  assert.deepEqual(sorted(ids(filterCatalogDesigns("basic", "designer", [], [], { mood: ["cozy", "lively"], color: ["red", "green"], query: "mellow" }))), sorted(["cafe_mocha_forest_a"]));
 });
 
 test("CSV and repeated URL choices restore in canonical order with unknown and duplicate values removed", () => {
@@ -86,4 +88,11 @@ test("standard designs use only layout and search; Display follows the same kind
   assert.equal(filterCatalogDesigns("display", "standard", [], [], { color: ["red"] }).length, 2);
   assert.equal(filterCatalogDesigns("display", "designer", [], [], { color: ["blue", "red"] }).length, 1);
   assert.deepEqual(filterCatalogDesigns("display", "standard", [], ["album"]).map(design => design.id), ["display-screen-album"]);
+});
+
+test("the newest release comes first and undated designs keep their registered order after it", () => {
+  const list = ids(filterCatalogDesigns("basic", "designer")), dates = list.map(id => TEMPLATE_RELEASE_DATES[id] ?? "");
+  assert.deepEqual(dates, [...dates].sort().reverse());
+  assert.equal(list[0], "restaurant_aged_hanwoo_a", "on the same day the line added last comes first");
+  assert.deepEqual(list.filter(id => !TEMPLATE_RELEASE_DATES[id]), ["cafe_design_a", "cafe_mocha_forest_a", "cafe_sunday_line_a", "cafe_van_gogh_a", "restaurant_onue_a", "fast_food_loop_bagel_a"]);
 });

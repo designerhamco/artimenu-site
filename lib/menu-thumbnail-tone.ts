@@ -17,11 +17,14 @@ const TEMPLATE_COLORS: Readonly<Record<string, string>> = {
   fast_food_pauls_burger_a: "#C4161C", // PAUL'S BURGER
   restaurant_gnq_a: "#C81E26", // GNQ
   restaurant_toriclub_a: "#111111", // TORICLUB
+  restaurant_aged_hanwoo_a: "#1B1614", // AGED HANWOO
   cafe_round_focus_a: "#D9692F", // ROSY ORANGE
   fast_food_loop_bagel_a: "#4354EF", // LOOP BAGEL
   restaurant_onue_a: "#713F36", // ONUE TABLE
   dining_aube_table_a: "#C5A165", // AUBE TABLE
   dining_aube_table_b: "#6E2A35", // MAISON MARAIS
+  dining_saladia_a: "#8FA62E", // SALADIA
+  dining_suachu_a: "#BC3820", // SUACHU
   display_menu_a: "#007C89", // SUMMER BLUE
 };
 const LIGHTNESS = 0.87;

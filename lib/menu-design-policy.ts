@@ -54,7 +54,7 @@ export function getDefaultDesignReview(value: string | undefined, renderer: stri
  * Designer templates that show their menus as an album (2026-12-30: HANAGO is the first). They borrow the standard album's
  * layout only; every other rule still treats them as designer templates, never as a standard design.
  */
-const DESIGNER_ALBUMS: Readonly<Record<string, DefaultDesignReview["id"]>> = { restaurant_hanago_a: "basic-top-row-album", fast_food_pauls_burger_a: "basic-top-row-album", restaurant_gnq_a: "basic-top-row-album", restaurant_toriclub_a: "basic-top-row-album" };
+const DESIGNER_ALBUMS: Readonly<Record<string, DefaultDesignReview["id"]>> = { restaurant_hanago_a: "basic-top-row-album", fast_food_pauls_burger_a: "basic-top-row-album", restaurant_gnq_a: "basic-top-row-album", restaurant_toriclub_a: "basic-top-row-album", restaurant_aged_hanwoo_a: "basic-first-column-album", dining_saladia_a: "dining-sidebar-album", dining_suachu_a: "dining-full-page-album" };
 export function getDesignerAlbumLayout(templateKey: string | null | undefined): DefaultDesignReview | undefined {
   const id = templateKey ? DESIGNER_ALBUMS[templateKey] : undefined;
   return id ? DEFAULT_DESIGN_REVIEWS.find(design => design.id === id) : undefined;

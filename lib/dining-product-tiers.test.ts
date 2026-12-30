@@ -59,12 +59,12 @@ test("단일·멀티페이지 상품은 같은 페이지 등급 템플릿에만 
   );
 });
 
-test("신규 판매 화면에는 같은 멀티페이지 요금제로 구매 가능한 두 템플릿을 노출한다", () => {
+test("신규 판매 화면에는 같은 멀티페이지 요금제로 구매 가능한 다이닝 템플릿을 노출한다", () => {
   assert.deepEqual(
     getAvailableTemplatesForService("basic")
       .filter((template) => getDiningTemplateTier(template.key) === "multi")
       .map((template) => template.key),
-    ["dining_aube_table_a", "dining_aube_table_b"],
+    ["dining_aube_table_a", "dining_aube_table_b", "dining_saladia_a", "dining_suachu_a"],
   );
 });
 

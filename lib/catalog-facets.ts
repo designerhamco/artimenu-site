@@ -49,11 +49,14 @@ const designerFacets: Readonly<Record<string, CatalogFacets>> = {
   fast_food_pauls_burger_a: { searchNames: ["폴스버거", "pauls burger", "수제버거"], moods: ["lively", "vintage"], colors: ["red", "white"] },
   restaurant_gnq_a: { searchNames: ["지엔큐", "gnq", "딤섬", "중식", "홍콩", "대만"], moods: ["lively", "vintage"], colors: ["red", "green", "beige"] },
   restaurant_toriclub_a: { industries: ["japanese"], searchNames: ["토리클럽", "tori club", "야키토리", "꼬치", "이자카야"], moods: ["minimal", "modern"], colors: ["black", "white"] },
+  restaurant_aged_hanwoo_a: { searchNames: ["숙성한우", "aged hanwoo", "한우", "소고기", "고깃집"], moods: ["elegant", "modern"], colors: ["black", "beige"] },
   restaurant_onue_a: { searchNames: ["ONUE TABLE"], moods: ["elegant", "cozy", "minimal"], colors: ["brown", "beige", "white"] },
   cafe_round_focus_a: { moods: ["lively", "modern"], colors: ["orange", "white"] },
   fast_food_loop_bagel_a: { searchNames: ["LOOP BAGEL"], moods: ["lively", "vintage"], colors: ["blue", "white"] },
   dining_aube_table_a: { searchNames: ["AUBE TABLE"], moods: ["elegant", "minimal"], colors: ["blue", "white"] },
   dining_aube_table_b: { searchNames: ["MAISON MARE"], moods: ["elegant", "modern"], colors: ["red", "beige"] },
+  dining_saladia_a: { industries: ["cafe", "restaurant"], searchNames: ["샐러디아", "saladia", "샐러드", "브런치", "샐러드바"], moods: ["lively", "modern"], colors: ["green", "beige"] },
+  dining_suachu_a: { industries: ["restaurant"], searchNames: ["수아추", "suachu", "중식", "중식당", "중국집"], moods: ["elegant", "modern"], colors: ["red", "beige"] },
   display_menu_a: { searchNames: ["SUMMER BLUE"], industries: ["cafe", "bakery", "dessert"], moods: ["lively", "modern"], colors: ["blue", "yellow"] },
 };
 // Neutral previews demonstrate configurable shapes, not editorial mood/color facets.

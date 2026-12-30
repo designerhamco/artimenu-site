@@ -64,6 +64,35 @@
   --aube-sidebar-text: #f8f1e8;
   --aube-sidebar-active-text: #35171d;
 }
+/* SALADIA and SUACHU borrow the standard album layout, so their colours must outrank its neutral ones. */
+[data-default-design] .aube-table-root.aube-table-root[data-theme="saladia"] {
+  --aube-accent: #1b1b18;
+  --aube-surface: #f3f5e8;
+  --aube-ink: #1b1b18;
+  --aube-muted: #2f4f3c;
+  --aube-subtle: #2f4f3c;
+  --aube-course-copy: #2f4f3c;
+  --aube-item-copy: #2f4f3c;
+  --aube-rule: rgba(47, 79, 60, .28);
+  --aube-leader-dot: rgba(47, 79, 60, .4);
+  --aube-sidebar: #e4ead2;
+  --aube-sidebar-hover: #d8e1bf;
+  --aube-sidebar-border: #ced8b3;
+  --aube-sidebar-text: #1d2b1f;
+  --aube-sidebar-active: #dde650;
+  --aube-sidebar-active-text: #1b1b18;
+}
+[data-default-design] .aube-table-root.aube-table-root[data-theme="suachu"] {
+  --aube-accent: #bc3820;
+  --aube-surface: #ebe4d8;
+  --aube-ink: #1e1916;
+  --aube-muted: #5b4e45;
+  --aube-subtle: #5b4e45;
+  --aube-course-copy: #5b4e45;
+  --aube-item-copy: #5b4e45;
+  --aube-rule: rgba(188, 56, 32, .4);
+  --aube-leader-dot: rgba(188, 56, 32, .45);
+}
 [data-public-menu-entry-layer] .aube-table-root[data-layout="sidebar"] { --aube-sidebar-mobile-top: calc(56px + env(safe-area-inset-top)); }
 .aube-table-root.cafe-a-typography .cafe-a-script-ko { font-family: var(--cafe-a-script-ko-font, var(--menu-font-ko)), "Pretendard", sans-serif; }
 .aube-table-root.cafe-a-typography .cafe-a-script-en { font-family: var(--cafe-a-script-en-font, var(--menu-font-en)), "Tenor Sans", var(--menu-font-ko), sans-serif; }

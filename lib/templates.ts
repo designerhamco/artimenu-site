@@ -49,6 +49,7 @@ export const TEMPLATE_CATEGORIES = [
     templates: [
       { key: "restaurant_onue_a", label: "온유 테이블", design: "design_a" },
       { key: "restaurant_gnq_a", label: "GNQ", design: "design_a" },
+      { key: "restaurant_aged_hanwoo_a", label: "AGED HANWOO", design: "design_a" },
     ],
   },
   {
@@ -66,6 +67,8 @@ export const TEMPLATE_CATEGORIES = [
     templates: [
       { key: "dining_aube_table_a", label: "오브 테이블", design: "design_a" },
       { key: "dining_aube_table_b", label: "메종 마레", design: "design_b" },
+      { key: "dining_saladia_a", label: "SALADIA", design: "design_a" },
+      { key: "dining_suachu_a", label: "SUACHU", design: "design_a" },
       { key: "fine_dining_design_a", label: "Fine Dining Design A", design: "design_a" },
       { key: "fine_dining_design_b", label: "Fine Dining Design B", design: "design_b" },
     ],
@@ -257,11 +260,14 @@ const templateDescriptionByKey: Partial<Record<string, string>> = {
   fast_food_pauls_burger_a: "빨간 상단에 흰 필기체 로고를 얹은 앨범형 버거 메뉴판입니다. 하얀 지면에 빨간 접시에 담은 버거와 사이드 사진을 크게 보여주는 미국식 레트로 스타일입니다.",
   restaurant_gnq_a: "아이보리 지면에 빨간 붓글씨 간판과 초록 겹선을 얹은 앨범형 메뉴판입니다. 딤섬과 면, 덮밥 사진을 큼직하게 보여주는 홍콩·대만 식당 스타일입니다.",
   restaurant_toriclub_a: "하얀 지면에 검은 손글씨 로고와 펜 그림을 얹은 앨범형 메뉴판입니다. 가는 선으로 나눈 인쇄물 같은 구성으로 꼬치와 안주, 술을 담백하게 보여줍니다.",
+  restaurant_aged_hanwoo_a: "검은 대표 사진 곁에 상아색 지면을 둔 앨범형 메뉴판입니다. 숙성한우의 결과 마블링을 큰 사진으로 보여주고, 부위와 중량을 차분하게 정리합니다.",
   cafe_round_focus_a: "오렌지 그라데이션 브랜드 영역을 중앙 축에 두고 칵테일과 하이볼, 바 푸드를 좌우로 나누는 바·주점 메뉴판입니다.",
   fast_food_loop_bagel_a: "블루 체커보드 포인트와 베이글 사진을 중심으로 구성한 밝고 경쾌한 패스트푸드 메뉴판입니다.",
   cafe_brew_chapter_a: "메뉴 페이지를 장처럼 넘기며 보는 멀티 페이지 카페 메뉴판입니다.",
   dining_aube_table_a: "커버와 여러 메뉴 페이지로 코스의 흐름을 섬세하게 보여주는 파인다이닝 메뉴판입니다.",
   dining_aube_table_b: "버건디 사이드 메뉴와 크림색 지면, 갈색 영문 제목으로 인쇄 메뉴판처럼 구성한 모던 프렌치 멀티페이지 메뉴판입니다.",
+  dining_saladia_a: "연한 크림빛 지면에 둥근 사진 타일과 라임색 포인트를 더한 앨범형 다이닝 메뉴판입니다. 왼쪽 메뉴에서 샐러드와 브런치, 음료를 골라 볼 수 있습니다.",
+  dining_suachu_a: "붉은 붓 자국 위에 요리 사진을 올린 앨범형 다이닝 메뉴판입니다. 진홍빛 커버와 한지 같은 지면으로 고급 중식당의 코스와 요리를 한 장씩 보여줍니다.",
   cafe_noir_a: "화이트 배경과 절제된 타이포그래피로 구성한 에디토리얼 카페 메뉴판입니다.\n커피와 디저트 메뉴를 여러 열로 정갈하게 보여줍니다.",
   display_menu_a: "시원하고 선명한 화면 구성이 돋보이는 디스플레이 템플릿입니다.\n카페와 베이커리 매장의 메뉴를 TV·모니터에 보기 좋게 보여줍니다.",
 };
@@ -284,9 +290,12 @@ const availableTemplateKeys = [
   "fast_food_pauls_burger_a",
   "restaurant_gnq_a",
   "restaurant_toriclub_a",
+  "restaurant_aged_hanwoo_a",
   "fast_food_loop_bagel_a",
   "dining_aube_table_a",
   "dining_aube_table_b",
+  "dining_saladia_a",
+  "dining_suachu_a",
   "display_menu_a",
 ] as const satisfies readonly string[];
 const hiddenTemplateKeys = ["cafe_real_matcha_paged_test"] as const satisfies readonly string[];

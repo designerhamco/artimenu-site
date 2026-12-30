@@ -1,3 +1,4 @@
+import { isDiningSidebarTemplate } from "./aube-table";
 import { getCatalogDesign } from "./catalog-designs";
 import { getTemplateCapabilities } from "./template-capabilities";
 import { getTemplateDetailInfo, type PublicTemplateDetail } from "./template-details";
@@ -83,7 +84,7 @@ export type TemplateDetailFeatureItem = { id: string; label: string; slides: rea
 // are real screens with sample photos put in at capture time (the Dining starters carry none).
 const diningShot = (name: string) => `/template-details/dining/${name}.jpg`;
 const DINING_COVER_SHOTS: Record<string, string> = {
-  dining_aube_table_a: "cover-aube-a", dining_aube_table_b: "cover-aube-b",
+  dining_aube_table_a: "cover-aube-a", dining_aube_table_b: "cover-aube-b", dining_saladia_a: "cover-saladia", dining_suachu_a: "cover-suachu",
   "dining-full-page": "cover-full", "dining-full-page-album": "cover-full", "dining-sidebar": "cover-sidebar", "dining-sidebar-album": "cover-sidebar",
 };
 const SERVICE_NOTE = "이용할 수 있는 매장에서 테이블을 설정한 뒤 쓸 수 있어요.";
@@ -91,7 +92,7 @@ const SERVICE_NOTE = "이용할 수 있는 매장에서 테이블을 설정한 �
 function getDiningDetailFeatures(template: PublicTemplateDetail): TemplateDetailFeatureItem[] {
   const { album, supported } = getDetailFeaturePresentation(template);
   const design = getCatalogDesign(template.key);
-  const sidebar = template.key.includes("sidebar") || (design?.templateKey ?? template.key) === "dining_aube_table_b";
+  const sidebar = template.key.includes("sidebar") || isDiningSidebarTemplate(design?.templateKey ?? template.key);
   const cover = diningShot(DINING_COVER_SHOTS[template.key] ?? (sidebar ? "cover-sidebar" : "cover-full"));
   const items: (TemplateDetailFeatureItem & { on: boolean })[] = [
     { id: "cover", label: "커버 페이지", on: supported.cover, note: null, slides: [

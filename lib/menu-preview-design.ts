@@ -10,7 +10,7 @@ import { getCustomBadgeStyles, mergeBadgeStyles } from "./template-badge-styles"
 import { DEFAULT_TIME_SALE_BADGE_BACKGROUND_COLOR, getTemplateTimeSaleBadgeTextColor } from "./menu-time-sales";
 import { readPreviewChipColors, type PreviewChipColors } from "./menu-preview-chip-colors";
 import { getDiningTextColorDefaults, normalizeMenuTextColors, resolvedMenuTextColors, type MenuTextColors } from "./menu-text-colors";
-import { normalizeAubeTableCoverBackgroundOpacity } from "./aube-table";
+import { getDiningNativeColors, isAubeTableTemplate, normalizeAubeTableCoverBackgroundOpacity } from "./aube-table";
 import { MOCHA_FOREST_PANEL_COLORS } from "./mocha-forest-panels";
 import { MENU_DECORATION_LINES, nativeMenuDecorationVisible, normalizeMenuDecorations, readMenuDecorations, supportsMenuDecorations, type MenuDecorationLine, type MenuDecorations } from "./menu-decorations";
 import { getMenuPatternBands, supportsMenuPatternBands } from "./menu-pattern-bands";
@@ -89,14 +89,14 @@ export function readPreviewDesign(raw: unknown): PreviewDesign {
 export function serializePreviewDesign(value: PreviewDesign) { const clean = readPreviewDesign(value); return Object.keys(clean).length ? JSON.stringify(clean) : undefined; }
 export function previewDesignDefaults(data: MenuPageData) {
   const key = data.menuSite.template_key;
-  const dining = key?.startsWith("dining_aube_table_") === true;
+  const dining = isAubeTableTemplate(key), native = getDiningNativeColors(key);
   const display = isDisplayMenuTemplate(key) ? readDisplayMenuDesign(data.menuSite.page_settings) : undefined;
   const typography = mergeTypographySettings(key, getCustomTypographySettings(data.menuSite.settings, data.menuSite.page_settings));
   const backgrounds = getMenuDesignBackgrounds(key, data.menuSite.page_settings);
   const savedDesignId = record(data.menuSite.settings).menu_design_id;
   const neutral = data.menuSite.id.startsWith("default-design-preview-") || Boolean(getDefaultDesignReview(typeof savedDesignId === "string" ? savedDesignId : undefined, key ?? ""));
   const displayNative = getDisplayNativeColors(neutral);
-  const page = display ? display.pageBackground ?? displayNative.page : backgrounds.page ?? (key === "cafe_mocha_forest_a" ? MOCHA_FOREST_PANEL_COLORS.ivory : !neutral && key === "dining_aube_table_b" ? "#F7F2EA" : getResolvedBackgroundColor(key, data.menuSite.page_settings));
+  const page = display ? display.pageBackground ?? displayNative.page : backgrounds.page ?? (key === "cafe_mocha_forest_a" ? MOCHA_FOREST_PANEL_COLORS.ivory : !neutral && dining ? native.page : getResolvedBackgroundColor(key, data.menuSite.page_settings));
   const badge = mergeBadgeStyles(key, getCustomBadgeStyles(data.menuSite.settings, data.menuSite.page_settings))[display ? "best" : "default"];
   const savedChips = readPreviewChipColors(record(record(data.menuSite.page_settings).design).chipColors);
   const saleBackground = savedChips.saleBackground ?? data.timeSales?.[0]?.badgeBackgroundColor ?? DEFAULT_TIME_SALE_BADGE_BACKGROUND_COLOR;
@@ -127,11 +127,11 @@ export function previewDesignDefaults(data: MenuPageData) {
     colors: { page, auxiliary: backgrounds.auxiliary ?? (key === "cafe_mocha_forest_a" ? MOCHA_FOREST_PANEL_COLORS.brown : key === "cafe_round_focus_a" ? page : null),
       cover: normalizeBackgroundColor(data.pageSettings.multi_page_cover_background_color) ?? "#FFFFFF",
       coverOpacity: normalizeAubeTableCoverBackgroundOpacity(data.pageSettings.multi_page_cover_background_opacity),
-      sidebar: backgrounds.sidebar ?? (neutral ? "#F4F5F3" : "#401E24"),
-      sidebarActive: backgrounds.sidebarActive ?? (neutral ? "#191C1B" : "#A66D52"),
+      sidebar: backgrounds.sidebar ?? (neutral ? "#F4F5F3" : native.sidebar),
+      sidebarActive: backgrounds.sidebarActive ?? (neutral ? "#191C1B" : native.sidebarActive),
       // Without a saved colour the text follows a custom background automatically (same rule as the renderer).
-      sidebarText: backgrounds.sidebarText ?? (backgrounds.sidebar ? getSidebarAutoInk(backgrounds.sidebar) : neutral ? "#191C1B" : "#F8F1E8"),
-      coverDescription: normalizeBackgroundColor(record(record(data.menuSite.page_settings).design).coverDescriptionColor) ?? (neutral ? "#606561" : "#FFFFFF") },
+      sidebarText: backgrounds.sidebarText ?? (backgrounds.sidebar ? getSidebarAutoInk(backgrounds.sidebar) : neutral ? "#191C1B" : native.sidebarText),
+      coverDescription: normalizeBackgroundColor(record(record(data.menuSite.page_settings).design).coverDescriptionColor) ?? (neutral ? "#606561" : native.coverDescription) },
     ...(resolveMenuPatternBands(key, data.menuSite.settings, data.menuSite.page_settings, data.pagePresentation) ? { patternBandsAvailable: true } : {}),
     appearance: resolveMenuAppearance(data.menuSite.page_settings, key, typeof savedDesignId === "string" ? savedDesignId : undefined),
     ...(supportsMenuDecorations(key, data.pagePresentation) ? {
@@ -170,7 +170,7 @@ export function applyPreviewDesign(source: MenuPageData, value: unknown, album: 
   }
   if (overrides.textColors) {
     // Resolve the previous combined group before entering the independent scheme.
-    design.textColors = { ...resolvedMenuTextColors(page, data.menuSite.template_key?.startsWith("dining_aube_table_") === true), ...overrides.textColors };
+    design.textColors = { ...resolvedMenuTextColors(page, isAubeTableTemplate(data.menuSite.template_key)), ...overrides.textColors };
     if (overrides.diningTextColorGroupsVersion === 1 || overrides.diningTextColorGroupsVersion === 2 || overrides.diningTextColorGroupsVersion === 3) design.diningTextColorGroupsVersion = overrides.diningTextColorGroupsVersion;
     if (overrides.textColorGroupsVersion === 2) design.textColorGroupsVersion = 2;
   }
@@ -179,7 +179,7 @@ export function applyPreviewDesign(source: MenuPageData, value: unknown, album: 
     // An absent price after a new independent edit means native/reset, not legacy product ink.
     if (!overrides.textColors?.price && design.textColors) delete (design.textColors as MenuTextColors).price;
   }
-  if (data.menuSite.template_key?.startsWith("dining_aube_table_") && overrides.diningTextColorGroupsVersion === 3) {
+  if (isAubeTableTemplate(data.menuSite.template_key) && overrides.diningTextColorGroupsVersion === 3) {
     const colors = (design.textColors ??= {}) as MenuTextColors;
     delete colors.sectionDescription;
     if (!overrides.textColors?.supporting) delete colors.supporting;

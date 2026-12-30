@@ -1,3 +1,4 @@
+import { getDiningNativeColors } from "./aube-table";
 import { getDefaultDesignReview } from "./menu-design-policy";
 import { isAubeTableTemplate } from "./aube-table";
 import { readPreviewChipColors, resolvePreviewChipColors } from "./menu-preview-chip-colors";
@@ -67,12 +68,12 @@ export type DiningChipEditorColors = { page: string; ink: string; styles: Dining
 export function getDiningChipEditorColors(templateKey: string, settings: unknown, pageSettings: unknown): DiningChipEditorColors {
   const designId = record(settings).menu_design_id;
   const neutral = Boolean(getDefaultDesignReview(typeof designId === "string" ? designId : undefined, templateKey));
-  const sidebar = templateKey === "dining_aube_table_b";
+  const native = getDiningNativeColors(templateKey);
   const typography = mergeTypographySettings(templateKey, getCustomTypographySettings(settings, pageSettings));
   const general = generalDiningStyle(pageSettings), saved = readDiningChipStyles(settings);
   return {
-    page: getMenuDesignBackgrounds(templateKey, pageSettings).page ?? (!neutral && sidebar ? "#F7F2EA" : "#FFFFFF"),
-    ink: resolvedMenuTextColors(pageSettings, true).supporting ?? typography.typography_roles.supporting.color ?? (neutral ? "#606561" : sidebar ? "#756A66" : "#70737A"),
+    page: getMenuDesignBackgrounds(templateKey, pageSettings).page ?? (neutral ? "#FFFFFF" : native.page),
+    ink: resolvedMenuTextColors(pageSettings, true).supporting ?? typography.typography_roles.supporting.color ?? (neutral ? "#606561" : native.chipInk),
     styles: Object.fromEntries(BADGE_STYLE_KEYS.flatMap(key => {
       const style = { ...saved[key], ...general };
       return Object.keys(style).length ? [[key, style]] : [];

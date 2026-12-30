@@ -1,3 +1,4 @@
+import { isAubeTableTemplate } from "./aube-table";
 export type TemplateType = "menu" | "price_list" | "schedule";
 export type TemplateServiceType = "basic" | "display";
 
@@ -94,11 +95,14 @@ const TEMPLATE_SERVICE_ALLOWLIST: Record<TemplateServiceType, readonly string[]>
     "fast_food_pauls_burger_a",
     "restaurant_gnq_a",
     "restaurant_toriclub_a",
+    "restaurant_aged_hanwoo_a",
     "cafe_round_focus_a",
     "fast_food_loop_bagel_a",
     "cafe_brew_chapter_a",
     "dining_aube_table_a",
     "dining_aube_table_b",
+    "dining_saladia_a",
+    "dining_suachu_a",
     "cafe_noir_a",
     "cafe_design_b",
     "cafe_design_c",
@@ -132,11 +136,14 @@ const TEMPLATE_TYPE_BY_TEMPLATE_KEY: Record<string, TemplateType> = {
   fast_food_pauls_burger_a: "menu",
   restaurant_gnq_a: "menu",
   restaurant_toriclub_a: "menu",
+  restaurant_aged_hanwoo_a: "menu",
   cafe_round_focus_a: "menu",
   fast_food_loop_bagel_a: "menu",
   cafe_brew_chapter_a: "menu",
   dining_aube_table_a: "menu",
   dining_aube_table_b: "menu",
+  dining_saladia_a: "menu",
+  dining_suachu_a: "menu",
   cafe_noir_a: "menu",
   cafe_design_b: "menu",
   cafe_design_c: "menu",
@@ -327,6 +334,7 @@ export const TEMPLATE_EDIT_CONFIG = {
   fast_food_pauls_burger_a: { tabs: CAFE_DESIGN_A_EDITOR_TABS, heroMode: "featured" },
   restaurant_gnq_a: { tabs: CAFE_DESIGN_A_EDITOR_TABS, heroMode: "featured" },
   restaurant_toriclub_a: { tabs: CAFE_DESIGN_A_EDITOR_TABS, heroMode: "featured" },
+  restaurant_aged_hanwoo_a: { tabs: CAFE_DESIGN_A_EDITOR_TABS, heroMode: "featured" },
   restaurant_onue_a: { tabs: CAFE_DESIGN_A_EDITOR_TABS, heroMode: "featured" },
   fast_food_loop_bagel_a: {
     tabs: CAFE_DESIGN_A_EDITOR_TABS,
@@ -341,6 +349,14 @@ export const TEMPLATE_EDIT_CONFIG = {
     heroMode: "cover",
   },
   dining_aube_table_b: {
+    tabs: AUBE_TABLE_EDITOR_TABS,
+    heroMode: "cover",
+  },
+  dining_saladia_a: {
+    tabs: AUBE_TABLE_EDITOR_TABS,
+    heroMode: "cover",
+  },
+  dining_suachu_a: {
     tabs: AUBE_TABLE_EDITOR_TABS,
     heroMode: "cover",
   },
@@ -366,11 +382,14 @@ const TEMPLATE_EDIT_CONFIG_ALIASES: Record<string, keyof typeof TEMPLATE_EDIT_CO
   fast_food_pauls_burger_a: "fast_food_pauls_burger_a",
   restaurant_gnq_a: "restaurant_gnq_a",
   restaurant_toriclub_a: "restaurant_toriclub_a",
+  restaurant_aged_hanwoo_a: "restaurant_aged_hanwoo_a",
   cafe_round_focus_a: "cafe_round_focus_a",
   fast_food_loop_bagel_a: "fast_food_loop_bagel_a",
   cafe_brew_chapter_a: "cafe_brew_chapter_a",
   dining_aube_table_a: "dining_aube_table_a",
   dining_aube_table_b: "dining_aube_table_b",
+  dining_saladia_a: "dining_saladia_a",
+  dining_suachu_a: "dining_suachu_a",
   cafe_noir_a: "cafe_noir_a",
 };
 
@@ -443,7 +462,7 @@ export function getEditorLabelsByTemplateType(templateType: TemplateType): Templ
 }
 
 export function getTemplateEditorLabels(templateKey: string | null | undefined): TemplateEditorLabels {
-  if (["dining_aube_table_a", "dining_aube_table_b"].includes(normalizeTemplateConfigKey(templateKey))) {
+  if (isAubeTableTemplate(normalizeTemplateConfigKey(templateKey))) {
     return {
       ...TEMPLATE_EDITOR_LABELS.menu,
       pageLabel: "메뉴 페이지",

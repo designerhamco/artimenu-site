@@ -1,3 +1,4 @@
+import { isAubeTableTemplate } from "@/lib/aube-table";
 import { notFound } from "next/navigation";
 import MenuPatternBandsForm from "@/components/mypage/menu-editor/MenuPatternBandsForm";
 import { getMenuPatternBands, supportsMenuPatternBands } from "@/lib/menu-pattern-bands";
@@ -31,7 +32,7 @@ export default async function BasicDesignFixture({ searchParams }: { searchParam
     },
   } } } : {};
   const editorSettings = { menu_design_id: first("design") };
-  const editorKey = first("template") === "dining_aube_table_a" || first("template") === "dining_aube_table_b" ? first("template")! : "cafe_design_a";
+  const editorKey = isAubeTableTemplate(first("template")) ? first("template")! : "cafe_design_a";
   if (first("editor") === "on") return <main className="mx-auto max-w-5xl p-6"><h1>공통 디자인 설정 검증</h1><form id="fixture-design">
       {supportsMenuPatternBands(editorKey, editorSettings) ? <MenuPatternBandsForm menuId="pattern-qa" initial={getMenuPatternBands(editorKey, patternSettings)}  disabled={false} /> : null}
     </form>

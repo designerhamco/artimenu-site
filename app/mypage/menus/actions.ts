@@ -678,7 +678,7 @@ function parseCafeAStarterResetFinalSavePayloadFromForm({
   const rawValue = getString(formData, CAFE_A_STARTER_RESET_FINAL_SAVE_PAYLOAD_FIELD);
   if (!rawValue) return null;
 
-  if (menuSite.template_key !== "cafe_design_a" && menuSite.template_key !== "cafe_mocha_forest_a" && menuSite.template_key !== "cafe_sunday_line_a" && menuSite.template_key !== "cafe_van_gogh_a" && menuSite.template_key !== "restaurant_aonami_a" && menuSite.template_key !== "restaurant_hanago_a" && menuSite.template_key !== "fast_food_pauls_burger_a" && menuSite.template_key !== "restaurant_gnq_a" && menuSite.template_key !== "restaurant_toriclub_a" && menuSite.template_key !== "cafe_round_focus_a" && menuSite.template_key !== "fast_food_loop_bagel_a") {
+  if (menuSite.template_key !== "cafe_design_a" && menuSite.template_key !== "cafe_mocha_forest_a" && menuSite.template_key !== "cafe_sunday_line_a" && menuSite.template_key !== "cafe_van_gogh_a" && menuSite.template_key !== "restaurant_aonami_a" && menuSite.template_key !== "restaurant_hanago_a" && menuSite.template_key !== "fast_food_pauls_burger_a" && menuSite.template_key !== "restaurant_gnq_a" && menuSite.template_key !== "restaurant_toriclub_a" && menuSite.template_key !== "restaurant_aged_hanwoo_a" && menuSite.template_key !== "cafe_round_focus_a" && menuSite.template_key !== "fast_food_loop_bagel_a") {
     redirectToMenuEditWithError(menuId, "CafeA starter family 샘플 저장 정보가 현재 템플릿과 맞지 않아요.");
   }
 
@@ -1875,7 +1875,7 @@ function getTypographyRoleSettingsFromFormData(formData: FormData, templateKey?:
 }
 
 function setDesignTypographyRoleSettings(designSettings: Record<string, unknown>, roleSettings: TypographyRoleSettings, templateKey?: string | null) {
-  if (templateKey === "cafe_design_a" || templateKey === "cafe_mocha_forest_a" || templateKey === "cafe_sunday_line_a" || templateKey === "cafe_van_gogh_a" || templateKey === "restaurant_aonami_a" || templateKey === "restaurant_hanago_a" || templateKey === "fast_food_pauls_burger_a" || templateKey === "restaurant_gnq_a" || templateKey === "restaurant_toriclub_a" || templateKey === "cafe_round_focus_a" || templateKey === "fast_food_loop_bagel_a") {
+  if (templateKey === "cafe_design_a" || templateKey === "cafe_mocha_forest_a" || templateKey === "cafe_sunday_line_a" || templateKey === "cafe_van_gogh_a" || templateKey === "restaurant_aonami_a" || templateKey === "restaurant_hanago_a" || templateKey === "fast_food_pauls_burger_a" || templateKey === "restaurant_gnq_a" || templateKey === "restaurant_toriclub_a" || templateKey === "restaurant_aged_hanwoo_a" || templateKey === "cafe_round_focus_a" || templateKey === "fast_food_loop_bagel_a") {
     const cafeARolePayload = getCafeATypographyRolePayload(roleSettings);
     if (cafeARolePayload) {
       designSettings.typographyRoles = cafeARolePayload;
@@ -1926,7 +1926,7 @@ export async function updateTypographySettingsAction(formData: FormData) {
     delete designSettings.englishFont;
   }
 
-  if (menuSite.template_key !== "cafe_design_a" && menuSite.template_key !== "cafe_mocha_forest_a" && menuSite.template_key !== "cafe_sunday_line_a" && menuSite.template_key !== "cafe_van_gogh_a" && menuSite.template_key !== "restaurant_aonami_a" && menuSite.template_key !== "restaurant_hanago_a" && menuSite.template_key !== "fast_food_pauls_burger_a" && menuSite.template_key !== "restaurant_gnq_a" && menuSite.template_key !== "restaurant_toriclub_a" && menuSite.template_key !== "cafe_round_focus_a" && menuSite.template_key !== "fast_food_loop_bagel_a") {
+  if (menuSite.template_key !== "cafe_design_a" && menuSite.template_key !== "cafe_mocha_forest_a" && menuSite.template_key !== "cafe_sunday_line_a" && menuSite.template_key !== "cafe_van_gogh_a" && menuSite.template_key !== "restaurant_aonami_a" && menuSite.template_key !== "restaurant_hanago_a" && menuSite.template_key !== "fast_food_pauls_burger_a" && menuSite.template_key !== "restaurant_gnq_a" && menuSite.template_key !== "restaurant_toriclub_a" && menuSite.template_key !== "restaurant_aged_hanwoo_a" && menuSite.template_key !== "cafe_round_focus_a" && menuSite.template_key !== "fast_food_loop_bagel_a") {
     designSettings.fontSizeScale = fontSizeScaleKey;
   }
   setDesignTypographyRoleSettings(designSettings, typographyRoleSettings, menuSite.template_key);
@@ -3172,7 +3172,7 @@ export async function updateDesignSettingsAction(formData: FormData) {
       delete designSettings.englishFont;
     }
 
-    if (menuSite.template_key !== "cafe_design_a" && menuSite.template_key !== "cafe_mocha_forest_a" && menuSite.template_key !== "cafe_sunday_line_a" && menuSite.template_key !== "cafe_van_gogh_a" && menuSite.template_key !== "restaurant_aonami_a" && menuSite.template_key !== "restaurant_hanago_a" && menuSite.template_key !== "fast_food_pauls_burger_a" && menuSite.template_key !== "restaurant_gnq_a" && menuSite.template_key !== "restaurant_toriclub_a" && menuSite.template_key !== "cafe_round_focus_a" && menuSite.template_key !== "fast_food_loop_bagel_a") {
+    if (menuSite.template_key !== "cafe_design_a" && menuSite.template_key !== "cafe_mocha_forest_a" && menuSite.template_key !== "cafe_sunday_line_a" && menuSite.template_key !== "cafe_van_gogh_a" && menuSite.template_key !== "restaurant_aonami_a" && menuSite.template_key !== "restaurant_hanago_a" && menuSite.template_key !== "fast_food_pauls_burger_a" && menuSite.template_key !== "restaurant_gnq_a" && menuSite.template_key !== "restaurant_toriclub_a" && menuSite.template_key !== "restaurant_aged_hanwoo_a" && menuSite.template_key !== "cafe_round_focus_a" && menuSite.template_key !== "fast_food_loop_bagel_a") {
       designSettings.fontSizeScale = fontSizeScaleKey;
     }
     setDesignTypographyRoleSettings(designSettings, typographyRoleSettings, menuSite.template_key);
@@ -3723,6 +3723,10 @@ export async function updateMenuCoverAction(formData: FormData) {
   const coverImageVisible = supportsCoverImageVisibility
     ? getBoolean(formData, "cover_image_visible")
     : currentSettings.cover_image_visible !== false;
+  // 커버 글자 표시 (2026-12-30): a form without the switch keeps the saved choice.
+  const coverTextVisible = supportsCoverImageVisibility && getBoolean(formData, "cover_text_visible_present")
+    ? getBoolean(formData, "cover_text_visible")
+    : currentSettings.cover_text_visible !== false;
   const templateType = getTemplateType(menuSite.template_key);
   const canUseFeaturedItem = templateType === "menu" && menuCoverCapabilities.usesFeaturedItem;
   const canUseFeaturedSlides = canUseFeaturedItem && getTemplateCapabilities(menuSite.template_key).featuredItemCarousel === true;
@@ -3767,6 +3771,7 @@ export async function updateMenuCoverAction(formData: FormData) {
       menu_cover_enabled: menuCoverEnabled,
       ...menuCoverDeviceVisibilitySettings,
       cover_image_visible: coverImageVisible,
+      cover_text_visible: coverTextVisible,
       featured_item_enabled: featuredSlidesEnabled,
       featured_item_id: firstLinkedSlide?.featured_item_id ?? null,
       [FEATURED_SLIDES_PAGE_SETTINGS_KEY]: featuredSlides,
@@ -3838,6 +3843,7 @@ export async function updateMenuCoverAction(formData: FormData) {
         menu_cover_enabled: true,
         ...menuCoverDeviceVisibilitySettings,
         cover_image_visible: coverImageVisible,
+      cover_text_visible: coverTextVisible,
         featured_item_enabled: featuredItemEnabled,
         featured_item_id: featuredItemEnabled ? featuredItemId : null,
       }
@@ -3848,6 +3854,7 @@ export async function updateMenuCoverAction(formData: FormData) {
         menu_cover_enabled: false,
         ...menuCoverDeviceVisibilitySettings,
         cover_image_visible: coverImageVisible,
+      cover_text_visible: coverTextVisible,
       }
     : {
         ...pageSettingsRecord,
@@ -3855,6 +3862,7 @@ export async function updateMenuCoverAction(formData: FormData) {
         menu_cover_enabled: menuCoverEnabled,
         ...menuCoverDeviceVisibilitySettings,
         cover_image_visible: coverImageVisible,
+      cover_text_visible: coverTextVisible,
         featured_item_enabled: false,
         featured_item_id: null,
       };

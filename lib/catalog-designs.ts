@@ -1,7 +1,8 @@
+import { TEMPLATE_RELEASE_DATES } from './template-release';
 import { getFixedOnePageLayoutShell, getOnePageTopRowAlignment, type OnePageLayoutShell } from "./one-page-layout-shells";
 import { getCatalogTemplateName } from "./catalog-template-names";
 import { getCatalogFacets, normalizeCatalogSearch, normalizeCatalogSelections, CATALOG_MOODS, CATALOG_COLORS, type CatalogFacets, type CatalogMoodFilter, type CatalogColorFilter } from "./catalog-facets";
-import { DEFAULT_DESIGN_REVIEWS, MENU_LAYOUTS, RETIRED_STANDARD_DESIGN_IDS, getDefaultDesignReviewUrl, isAlbumMenuDesign, type MenuLayoutId } from './menu-design-policy';
+import { DEFAULT_DESIGN_REVIEWS, MENU_LAYOUTS, RETIRED_STANDARD_DESIGN_IDS, getDefaultDesignReviewUrl, getDesignerAlbumLayout, isAlbumMenuDesign, type MenuLayoutId } from './menu-design-policy';
 import { getDiningTemplateTier } from './dining-product-tiers';
 import { getMenuPlanMonthlyPrice } from './menu-plan-pricing';
 import { getTemplatePreviewRouteKey, templateCatalog, type TemplateCategoryKey } from './templates';
@@ -56,7 +57,7 @@ function designerStructureLabel(templateKey: string, service: CatalogService) {
   if (service === "display") return "TV·모니터형";
   if (service === "dining") {
     const design = DEFAULT_DESIGN_REVIEWS.find(item => item.renderer === templateKey);
-    return design ? MENU_LAYOUTS[design.layout].label : "페이지형";
+    return MENU_LAYOUTS[(design ?? getDesignerAlbumLayout(templateKey))?.layout ?? "dining-full-page"].label;
   }
   const shell = getFixedOnePageLayoutShell(templateKey);
   const layout = shell === "brand_top_band" && getOnePageTopRowAlignment(templateKey) === "left" ? "basic-top-row-left-logo" : shellLayouts[shell];
@@ -125,28 +126,34 @@ const catalogGalleries: Readonly<Partial<Record<string, readonly CatalogImage[]>
     { src: '/template-previews/restaurant_aonami_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
   ],
   restaurant_hanago_a: [
+    { src: '/template-previews/restaurant_hanago_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
     { src: '/template-previews/restaurant_hanago_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/restaurant_hanago_a-desktop-20261230.jpg', label: 'PC 메뉴 모니터' },
     { src: '/template-previews/restaurant_hanago_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
-    { src: '/template-previews/restaurant_hanago_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
   ],
   fast_food_pauls_burger_a: [
+    { src: '/template-previews/fast_food_pauls_burger_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
     { src: '/template-previews/fast_food_pauls_burger_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/fast_food_pauls_burger_a-desktop-20261230.jpg', label: 'PC 메뉴 모니터' },
-    { src: '/template-previews/fast_food_pauls_burger_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
     { src: '/template-previews/fast_food_pauls_burger_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
   ],
   restaurant_gnq_a: [
-    { src: '/template-previews/restaurant_gnq_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/restaurant_gnq_a-desktop-20261230.jpg', label: 'PC 메뉴 모니터' },
+    { src: '/template-previews/restaurant_gnq_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/restaurant_gnq_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
     { src: '/template-previews/restaurant_gnq_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
   ],
   restaurant_toriclub_a: [
-    { src: '/template-previews/restaurant_toriclub_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/restaurant_toriclub_a-desktop-20261230.jpg', label: 'PC 메뉴 모니터' },
+    { src: '/template-previews/restaurant_toriclub_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/restaurant_toriclub_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
     { src: '/template-previews/restaurant_toriclub_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
+  ],
+  restaurant_aged_hanwoo_a: [
+    { src: '/template-previews/restaurant_aged_hanwoo_a-desktop-20261230.jpg', label: 'PC 메뉴 모니터' },
+    { src: '/template-previews/restaurant_aged_hanwoo_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
+    { src: '/template-previews/restaurant_aged_hanwoo_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
+    { src: '/template-previews/restaurant_aged_hanwoo_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
   ],
   fast_food_loop_bagel_a: [
     { src: '/template-previews/fast_food_loop_bagel_a-mobile-20261229b.jpg', label: '모바일 QR 메뉴' },
@@ -160,6 +167,12 @@ const catalogGalleries: Readonly<Partial<Record<string, readonly CatalogImage[]>
   ],
   dining_aube_table_b: [
     { src: '/template-previews/dining_aube_table_b-tablet-hands-20261229.jpg', label: '손에 든 태블릿 메뉴판', motion: '/template-previews/dining_aube_table_b-tablet-hands-motion-20261229.webp' },
+  ],
+  dining_saladia_a: [
+    { src: '/template-previews/dining_saladia_a-tablet-hands-20261230.jpg', label: '손에 든 태블릿 메뉴판', motion: '/template-previews/dining_saladia_a-tablet-hands-motion-20261230.webp' },
+  ],
+  dining_suachu_a: [
+    { src: '/template-previews/dining_suachu_a-tablet-hands-20261230.jpg', label: '손에 든 태블릿 메뉴판', motion: '/template-previews/dining_suachu_a-tablet-hands-motion-20261230.webp' },
   ],
   display_menu_a: [
     { src: '/template-previews/display_menu_a-ceiling-three-20261229.jpg', label: '천장 모니터 3대', motion: '/template-previews/display_menu_a-ceiling-three-motion-20261229.webp' },
@@ -177,9 +190,13 @@ const designers: CatalogDesign[]=templateCatalog.filter(t=>t.status==='available
 const registeredDesigns: readonly CatalogDesign[] = [...standards, ...designers];
 const availableRendererKeys = new Set<string>(templateCatalog.filter(template => template.status === "available").map(template => template.key));
 
+// Newest release first; designs without a date (released before the list existed) keep the registered order after them.
+const releaseDate = (id: string) => TEMPLATE_RELEASE_DATES[id] ?? '';
+const releaseOrder = Object.keys(TEMPLATE_RELEASE_DATES);
 export const catalogDesigns = registeredDesigns.filter(design =>
   availableRendererKeys.has(design.templateKey) && !RETIRED_STANDARD_DESIGN_IDS.has(design.id),
-);
+)
+  .sort((a, b) => releaseDate(b.id).localeCompare(releaseDate(a.id)) || releaseOrder.indexOf(b.id) - releaseOrder.indexOf(a.id));
 
 function findCatalogDesign(designs: readonly CatalogDesign[], id: unknown) {
   if (typeof id !== "string") return null;

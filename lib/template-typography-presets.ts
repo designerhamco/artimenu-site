@@ -123,6 +123,30 @@ export const TEMPLATE_TYPOGRAPHY_PRESETS: Record<string, Partial<TypographySetti
     english_font_key: "cormorant-garamond",
     font_size_scale_key: "m",
   },
+  dining_saladia_a: {
+    korean_font_key: "pretendard",
+    english_font_key: "figtree",
+    font_size_scale_key: "m",
+    typography_roles: {
+      brand: { ...createDefaultTypographyRoleSettings().brand, color: "#1B1B18" },
+      category: { ...createDefaultTypographyRoleSettings().category, color: "#1B1B18" },
+      itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#1B1B18" },
+      supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#2F4F3C" },
+      price: { ...createDefaultTypographyRoleSettings().price, color: "#1B1B18" },
+    },
+  },
+  dining_suachu_a: {
+    korean_font_key: "noto-serif-kr",
+    english_font_key: "eb-garamond",
+    font_size_scale_key: "m",
+    typography_roles: {
+      brand: { ...createDefaultTypographyRoleSettings().brand, color: "#F6E7CE" },
+      category: { ...createDefaultTypographyRoleSettings().category, color: "#BC3820" },
+      itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#1E1916" },
+      supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#5B4E45" },
+      price: { ...createDefaultTypographyRoleSettings().price, color: "#BC3820" },
+    },
+  },
   cafe_design_a: {
     korean_font_key: "pretendard",
     english_font_key: "oswald",
@@ -231,6 +255,18 @@ export const TEMPLATE_TYPOGRAPHY_PRESETS: Record<string, Partial<TypographySetti
       price: { ...createDefaultTypographyRoleSettings().price, color: "#111111" },
     },
   },
+  restaurant_aged_hanwoo_a: {
+    korean_font_key: "gowun-batang",
+    english_font_key: getDefaultEnglishFontForTemplate("restaurant_aged_hanwoo_a").value,
+    font_size_scale_key: "m",
+    typography_roles: {
+      brand: { ...createDefaultTypographyRoleSettings().brand, color: "#E9E5DF" },
+      category: { ...createDefaultTypographyRoleSettings().category, color: "#1B1614" },
+      itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#1B1614" },
+      supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#1B1614" },
+      price: { ...createDefaultTypographyRoleSettings().price, color: "#1B1614" },
+    },
+  },
   cafe_round_focus_a: {
     korean_font_key: "pretendard",
     english_font_key: "aboreto",
@@ -303,6 +339,7 @@ function usesCafeARoleTypographyPolicy(templateKey?: string | null) {
     templateKey === "fast_food_pauls_burger_a" ||
     templateKey === "restaurant_gnq_a" ||
     templateKey === "restaurant_toriclub_a" ||
+    templateKey === "restaurant_aged_hanwoo_a" ||
     templateKey === "cafe_round_focus_a" ||
     templateKey === "fast_food_loop_bagel_a" ||
     templateKey === "cafe_brew_chapter_a"
