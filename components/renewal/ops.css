@@ -207,7 +207,7 @@
 .am-ops-tab { position: relative; display: inline-flex; flex: none; align-items: center; gap: 4px; height: 44px; font-size: var(--ds-fs-15); font-weight: var(--ds-fw-bold); color: var(--ds-ink-4); white-space: nowrap; text-decoration: none; }
 .am-ops-tab:hover:not([aria-disabled="true"]) { color: var(--ds-ink); }
 .am-ops-tab[aria-current="page"] { color: var(--ds-ink); }
-.am-ops-tab[aria-current="page"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--ds-ink); }
+.am-ops-tab[aria-current="page"]::after { content: ""; position: absolute; inset: auto 0 0; height: var(--ds-tab-line); background: var(--ds-ink); }
 .am-ops-tab[aria-disabled="true"] { cursor: not-allowed; }
 .am-ops-tab > small { font-size: var(--ds-fs-12); font-weight: var(--ds-fw-regular); }
 .am-ops-tab:focus-visible { outline: var(--ds-focus-ring); outline-offset: 2px; }

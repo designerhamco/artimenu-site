@@ -188,7 +188,7 @@
 .am .am-noti-tab { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 180px; height: 60px; padding: 0 24px; border: 0; background: transparent; color: var(--am-muted); font: inherit; font-size: 18px; font-weight: 500; cursor: pointer; }
 .am .am-noti-tab:hover { color: var(--am-ink-2); }
 .am .am-noti-tab[aria-selected="true"] { color: var(--am-ink); font-weight: 700; }
-.am .am-noti-tab[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--am-ink); }
+.am .am-noti-tab[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: var(--ds-tab-line); background: var(--am-ink); }
 .am .am-noti-tab:focus-visible { outline: 2px solid var(--am-focus); outline-offset: -2px; border-radius: 0; }
 .am .am-noti-tab-count { color: var(--am-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
 .am .am-noti-error { padding: 16px 24px 0; }

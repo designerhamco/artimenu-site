@@ -193,7 +193,7 @@
   text-decoration: none;
 }
 .am .am-tab:hover { color: var(--am-ink); }
-.am .am-tab[aria-current="page"] { color: var(--am-ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--am-ink); }
+.am .am-tab[aria-current="page"] { color: var(--am-ink); font-weight: 600; box-shadow: inset 0 calc(-1 * var(--ds-tab-line)) 0 var(--am-ink); }
 .am .am-tab[aria-disabled="true"] { color: var(--am-faint); cursor: not-allowed; }
 .am .am-tab:focus-visible { outline: 2px solid var(--am-focus); outline-offset: -2px; border-radius: 0; }
 
@@ -664,7 +664,7 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
   .am .am-stepbar-tabs > ol { display: flex; gap: 22px; margin: 0; padding: 0; overflow-x: auto; scrollbar-width: none; list-style: none; }
   .am .am-stepbar-tabs > ol::-webkit-scrollbar { display: none; }
   .am .am-stepbar-tab { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; padding: 14px 0; color: var(--am-muted); font-size: 15px; font-weight: 500; text-decoration: none; white-space: nowrap; }
-  .am .am-stepbar-tab[aria-current="step"] { color: var(--am-ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--am-ink); }
+  .am .am-stepbar-tab[aria-current="step"] { color: var(--am-ink); font-weight: 600; box-shadow: inset 0 calc(-1 * var(--ds-tab-line)) 0 var(--am-ink); }
   .am .am-stepbar-tab[aria-current="step"] .am-stepbar-num { background: var(--am-ink); color: #fff; }
   .am .am-stepbar-tab[aria-disabled="true"] { color: var(--am-faint); }
   .am .am-stepbar-compact { display: none; }
@@ -721,7 +721,7 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-link-pending { display: none; }
 .am :is(.am-step, .am-rail-step, .am-sheet-step):has(> .am-link-pending[data-pending]) { background: var(--am-ink); color: #fff; }
 .am :is(.am-step, .am-sheet-step):has(> .am-link-pending[data-pending]) :is(.am-step-dot, .am-stepbar-num) { background: #fff; color: var(--am-ink); }
-.am .am-stepbar-tab:has(> .am-link-pending[data-pending]) { color: var(--am-ink); box-shadow: inset 0 -2px 0 var(--am-ink); }
+.am .am-stepbar-tab:has(> .am-link-pending[data-pending]) { color: var(--am-ink); box-shadow: inset 0 calc(-1 * var(--ds-tab-line)) 0 var(--am-ink); }
 .am .am-stepbar-tab:has(> .am-link-pending[data-pending]) .am-stepbar-num { background: var(--am-ink); color: #fff; }
 .am a:has(> .am-link-pending[data-pending]) { cursor: progress; animation: am-link-pending 0.9s ease-in-out infinite; }
 @keyframes am-link-pending { 50% { opacity: 0.55; } }
