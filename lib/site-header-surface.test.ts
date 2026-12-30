@@ -66,3 +66,9 @@ test("header and footer keep one width on every page; only the page body uses th
   assert.match(read("app/templates/page.tsx"), /column="gallery"/);
   for (const css of ["pricing", "support"]) assert.match(read(`components/renewal/${css}.css`), /max-width: var\(--site-column-max\)/);
 });
+
+test("the long introduction pages share the home page's 맨 위로 button", async () => {
+  const { hasScrollTopButton } = await import("./site-header-policy");
+  for (const path of ["/", "/basic", "/dining", "/display", "/operations", "/basic/"]) assert.equal(hasScrollTopButton(path), true, path);
+  for (const path of ["/templates", "/faq", "/mypage", "/basic/preview"]) assert.equal(hasScrollTopButton(path), false, path);
+});
