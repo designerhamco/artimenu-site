@@ -7,17 +7,17 @@ import { getPromoBand, promoBandDay, PROMO_BAND_BOOT_SCRIPT } from "./site-promo
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 test("each page shows the one promo band that fits it", () => {
-  for (const path of ["/", "/basic", "/dining/", "/display", "/operations", "/faq", "/faq/notices", "/guides", "/support/chat"]) assert.equal(getPromoBand(path), "open-sale", path);
+  for (const path of ["/basic", "/dining/", "/display", "/operations", "/faq", "/faq/notices", "/guides", "/support/chat"]) assert.equal(getPromoBand(path), "open-sale", path);
   for (const path of ["/templates", "/templates/", "/templates/cafe_design_a"]) assert.equal(getPromoBand(path), "design-request", path);
 });
 
 test("no promo band on pricing, purchase, account, editor, preview, store and customer screens", () => {
-  for (const path of ["/pricing", "/apply/design-request", "/apply/custom", "/apply/basic", "/sign-in", "/sign-up", "/mypage", "/mypage/menus/1/edit", "/templates/cafe_design_a/preview",
+  for (const path of ["/", "/pricing", "/apply/design-request", "/apply/custom", "/apply/basic", "/sign-in", "/sign-up", "/mypage", "/mypage/menus/1/edit", "/templates/cafe_design_a/preview",
     "/menu/abc", "/m/abc", "/pickup/abc", "/table/abc", "/staff", "/terms", "/privacy"]) assert.equal(getPromoBand(path), null, path);
 });
 
 test("the open sale band ends with the sale; the design request band stays", () => {
-  assert.equal(getPromoBand("/", false), null);
+  assert.equal(getPromoBand("/basic", false), null);
   assert.equal(getPromoBand("/templates", false), "design-request");
 });
 
@@ -44,4 +44,7 @@ test("the band reads the price and the end date from the price list, and the hea
   assert.match(band, /isOpenDiscountPeriod\(\)/);
   assert.doesNotMatch(band, /4,900|2027년/);
   assert.match(read("app/components/layout/Navbar.module.css"), /top: var\(--site-promo-offset, 0px\)/);
+  // The header is tied to the scroll position by the browser where it can, so it does not drag behind the band.
+  assert.match(read("app/components/layout/Navbar.module.css"), /animation-timeline: scroll\(root\); animation-range: 0 var\(--site-promo-offset, 0px\)/);
+  assert.match(band, /if \(!scrollLinked\) window\.addEventListener\("scroll"/);
 });

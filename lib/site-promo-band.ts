@@ -9,7 +9,8 @@ export const PROMO_BAND_STORAGE_PREFIX = "artimenu:promo-band:";
 /** 닫은 띠의 이름들을 띄어 적는 <html> 속성. 첫 그림 전에 app/layout.tsx의 짧은 스크립트가 채운다. */
 export const PROMO_BAND_OFF_ATTRIBUTE = "data-promo-off";
 
-const OPEN_SALE_PAGES = new Set(["/", "/basic", "/dining", "/display", "/operations", "/faq", "/guides"]);
+/** 메인에는 띠를 두지 않는다(2026-12-30 사용자: 첫 화면과 어울리지 않음). */
+const OPEN_SALE_PAGES = new Set(["/basic", "/dining", "/display", "/operations", "/faq", "/guides"]);
 
 /** 어느 띠를 보일지. 요금·구매·로그인·내 메뉴판·편집기·미리보기·매장 운영·손님 화면에는 없다. */
 export function getPromoBand(pathname: string, openSaleRunning = true): PromoBandId | null {
