@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { saveMenuOrderSettings } from "@/lib/server/menu-order-settings-service";
-import { readMenuOrderSettings } from "@/lib/menu-order-settings";
+import { DEFAULT_MENU_ORDER_SETTINGS, readMenuOrderSettings } from "@/lib/menu-order-settings";
 import { readStoreType } from "@/lib/store-type";
 export type OrderSettingsState = {
   status: "idle" | "success" | "error";
@@ -19,8 +19,9 @@ export async function updateOrderSettings(
     if (section !== "orders" && section !== "calls") throw new Error("변경할 설정을 확인해 주세요.");
     const preferences=readMenuOrderSettings({table_order:{customerCheckout:form.get("customerCheckout"),terminalOrderEnabled:form.get("terminalOrderEnabled")==="on",customerPhone:form.get("customerPhone"),terminalPhone:form.get("terminalPhone")}});
     await saveMenuOrderSettings(id, {
-      orderEnabled: form.get("orderEnabled") === "on",
-      callEnabled: form.get("callEnabled") === "on",
+      // 주문 받기 · 호출 받기 save by their own switch (updateOperationFeature); the service keeps the stored value here.
+      orderEnabled: DEFAULT_MENU_ORDER_SETTINGS.orderEnabled,
+      callEnabled: DEFAULT_MENU_ORDER_SETTINGS.callEnabled,
       mobilePrepayVisible: preferences.customerCheckout === "both" || preferences.customerCheckout === "prepay",
       postpayEnabled: true,
       orderableCourseIds: [], // Legacy IDs are preserved by the server merge; no per-course opt-in.
@@ -37,7 +38,7 @@ export async function updateOrderSettings(
       ...(form.get("fulfillmentPresent") === "1" ? { fulfillment: form.get("fulfillment") === "pickup" ? "pickup" as const : "serving" as const } : {}),
       // 매장 유형 (2026-12-18): only a chosen value is written; nothing picked keeps "not chosen yet".
       ...(form.get("storeTypePresent") === "1" && readStoreType(form.get("storeType")) ? { storeType: readStoreType(form.get("storeType")) } : {}),
-    }, section);
+    }, section, { keepFeature: true });
     revalidatePath("/menu", "layout");
     revalidatePath("/mypage/operations");
     revalidatePath("/mypage/menus/" + id + "/order-settings");

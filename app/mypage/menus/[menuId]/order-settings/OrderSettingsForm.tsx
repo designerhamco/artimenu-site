@@ -1,6 +1,6 @@
 "use client";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
-import { useActionState, useEffect, useId, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useId, useState, useTransition, type ReactNode } from "react";
 import { AmNotice } from "@/components/renewal";
 import { StCard, StRow, StSummary } from "@/components/renewal/AmSt";
 import MenuEditorActionBar from "@/components/mypage/menu-editor/MenuEditorActionBar";
@@ -12,6 +12,7 @@ import { operationFeatureBlockedReason } from "@/lib/operation-feature-toggle-st
 import { EDITOR_SAVED_EVENT } from "@/lib/menu-editor-events";
 import type { MenuOrderFulfillment, MenuOrderSettings, MenuOrderSettingsSection } from "@/lib/menu-order-settings";
 import { STORE_TYPE_OPTIONS, storeTypeOption, type MenuStoreType } from "@/lib/store-type";
+import { updateOperationFeature, type OperationFeatureUpdateResult } from "@/app/mypage/operations/actions";
 import { updateOrderSettings, type OrderSettingsState } from "./actions";
 
 type Checkout = NonNullable<MenuOrderSettings["customerCheckout"]>;
@@ -42,11 +43,11 @@ function Segment<T extends string>({ name, value, options, onChange, labelledBy,
   </div>;
 }
 
-function SettingSwitch({ id, name, checked, onCheckedChange, disabled, describedBy }: {
-  id: string; name: string; checked: boolean; onCheckedChange: (checked: boolean) => void; disabled?: boolean; describedBy?: string;
+function SettingSwitch({ id, name, checked, onCheckedChange, disabled, describedBy, busy }: {
+  id: string; name?: string; checked: boolean; onCheckedChange: (checked: boolean) => void; disabled?: boolean; describedBy?: string; busy?: boolean;
 }) {
   return <SwitchPrimitive.Root id={id} name={name} checked={checked} onCheckedChange={onCheckedChange} disabled={disabled}
-    aria-describedby={describedBy} className="am-switch"><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>;
+    aria-describedby={describedBy} aria-busy={busy || undefined} className="am-switch"><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>;
 }
 
 /**
@@ -79,7 +80,22 @@ export default function OrderSettingsForm({
   const featureKey = section === "orders" ? "orderEnabled" : "callEnabled";
   const savedCheckout: Checkout = settings.customerCheckout ?? (settings.mobilePrepayVisible ? "both" : "postpay");
   const savedPhone: Phone = settings.customerPhone ?? "required";
-  const [featureEnabled, setFeatureEnabled] = useState(published && settings[featureKey]);
+  // The same switch as the top bar's (2026-12-31): it always shows the saved value and saves at once, so it is not part of this form.
+  const savedFeature = settings[featureKey];
+  const [featurePending, startFeature] = useTransition();
+  const [nextFeature, setNextFeature] = useState(savedFeature);
+  const [featureResult, setFeatureResult] = useState<OperationFeatureUpdateResult | null>(null);
+  const featureEnabled = featurePending ? nextFeature : savedFeature;
+  const changeFeature = (enabled: boolean) => {
+    setNextFeature(enabled);
+    startFeature(async () => {
+      try {
+        setFeatureResult(await updateOperationFeature({ menuId, feature: section, enabled, expectedEnabled: savedFeature }));
+      } catch {
+        setFeatureResult({ status: "error", message: "저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요." });
+      }
+    });
+  };
   const [customerCheckout, setCustomerCheckout] = useState<Checkout>(savedCheckout);
   const [customerPhone, setCustomerPhone] = useState<Phone>(savedPhone);
   const savedTerminalPhone: Phone = settings.terminalPhone ?? "hidden";
@@ -95,7 +111,7 @@ export default function OrderSettingsForm({
   const router = useRouter();
   useEffect(() => { if (state.status === "success") { window.dispatchEvent(new Event(EDITOR_SAVED_EVENT)); router.refresh(); } }, [state, router]);
   const reset = () => {
-    setFeatureEnabled(published && settings[featureKey]); setCustomerCheckout(savedCheckout);
+    setCustomerCheckout(savedCheckout);
     setCustomerPhone(savedPhone); setTerminalPhone(savedTerminalPhone);
     setAutoAccept(settings.autoAccept !== false); setAcceptReminder(savedReminder);
     setFulfillment(savedFulfillment); setStoreType(settings.storeType);
@@ -131,12 +147,13 @@ export default function OrderSettingsForm({
       <div className="am-st-settings-cards">
         {/* Saved / failed as a toast at the bottom like the other store-operations screens, so the cards never move. */}
         <ActionFeedbackToast message={state.status === "idle" ? undefined : state.message} tone={state.status === "error" ? "error" : "success"} eventKey={state} />
+        <ActionFeedbackToast message={featureResult?.status === "error" ? featureResult.message : undefined} tone="error" eventKey={featureResult} />
         <div data-part="order" className="am-st-part">
         <StCard title={`${featureLabel} 받기`} flush>
           <StRow htmlFor={`${ids}-feature`} label="매장 전체"
-            description={section === "orders" ? "위쪽 막대의 '주문 받기'와 같은 스위치예요. 끄면 모든 테이블에서 주문이 멈춰요." : "위쪽 막대의 '호출 받기'와 같은 스위치예요. 끄면 모든 테이블에서 호출이 멈춰요."}>
-            <SettingSwitch id={`${ids}-feature`} name={featureKey} checked={canTurnOn && featureEnabled} onCheckedChange={setFeatureEnabled}
-              disabled={pending || !canTurnOn || (!runtime[section] && !featureEnabled)} describedBy={blocked ? blockedId : undefined} />
+            description={section === "orders" ? "위쪽 막대의 '주문 받기'와 같은 스위치예요. 누르면 바로 저장돼요. 끄면 모든 테이블에서 주문이 멈춰요." : "위쪽 막대의 '호출 받기'와 같은 스위치예요. 누르면 바로 저장돼요. 끄면 모든 테이블에서 호출이 멈춰요."}>
+            <SettingSwitch id={`${ids}-feature`} checked={canTurnOn && featureEnabled} onCheckedChange={changeFeature} busy={featurePending}
+              disabled={pending || featurePending || !canTurnOn || (!runtime[section] && !featureEnabled)} describedBy={blocked ? blockedId : undefined} />
           </StRow>
           {blocked ? <div id={blockedId} className="am-st-srow-note"><AmNotice tone="warning">{blocked.text}{blockedLink ? <> <Link href={blockedLink.href} className="am-link">{blockedLink.label}</Link></> : null}</AmNotice></div> : null}
         </StCard>

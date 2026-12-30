@@ -38,7 +38,7 @@ export default async function SettingsFixture({ searchParams }: { searchParams: 
     { key: "sales", label: "매출", group: "manage", href: "#" },
     { key: "settings", label: "설정", group: "manage", href: "#", active: true },
   ];
-  const settings = { orderEnabled: true, callEnabled: true, mobilePrepayVisible: true, postpayEnabled: true, orderableCourseIds: [], customerCheckout: "both" as const, customerPhone: "required" as const, terminalPhone: "hidden" as const, autoAccept: false, acceptReminderMinutes: 3 as const, fulfillment: "serving" as const };
+  const settings = { orderEnabled: query.off !== "1", callEnabled: query.off !== "1", mobilePrepayVisible: true, postpayEnabled: true, orderableCourseIds: [], customerCheckout: "both" as const, customerPhone: "required" as const, terminalPhone: "hidden" as const, autoAccept: false, acceptReminderMinutes: 3 as const, fulfillment: "serving" as const };
   const orderLinks = [
     { key: "payment", label: "주문", icon: <Receipt />, href: "/__qa/ops-settings" },
     { key: "pay", label: "결제", icon: <CreditCard />, href: "/__qa/ops-settings?tab=pay", meta: "테스트 중" },

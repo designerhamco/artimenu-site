@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEdgeFade } from "./useEdgeFade";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { DETAILED_FAQ_DATA } from "@/app/components/common/FAQ";
 import { ChevronDown, ChevronRight } from "@/app/components/ui/site-arrow";
@@ -24,6 +25,7 @@ const GUIDE_LINKS: Readonly<Record<string, { href: string; label: string }>> = {
 /** 자주 묻는 질문 (SupFaq canvas, 2026-12-05): search band, sticky category list with help links, grouped questions. */
 export default function AmSupportFaq({ sideHelp, bottomHelp }: { sideHelp?: ReactNode; bottomHelp?: ReactNode }) {
   const uid = useId();
+  const hotRow = useEdgeFade<HTMLDivElement>(), categoryRow = useEdgeFade<HTMLElement>();
   const [query, setQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [category, setCategory] = useState("all");
@@ -64,7 +66,7 @@ export default function AmSupportFaq({ sideHelp, bottomHelp }: { sideHelp?: Reac
             onKeyDown={event => { if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault(); }} />
           <button type="submit" aria-label="검색"><Search size={20} aria-hidden="true" /></button>
         </form>
-        <div className="am-sup-hot" role="group" aria-label="많이 찾는 질문">
+        <div ref={hotRow} className="am-sup-hot" role="group" aria-label="많이 찾는 질문">
           <span aria-hidden="true">많이 찾는 질문</span>
           {POPULAR_SEARCHES.map(item => (
             <button key={item.query} type="button" onClick={() => { setQuery(item.query); submitSearch(item.query); }}>{item.label}</button>
@@ -74,7 +76,7 @@ export default function AmSupportFaq({ sideHelp, bottomHelp }: { sideHelp?: Reac
 
       <div className="am-sup-body">
         <div className="am-sup-wrap am-sup-two">
-          <nav className="am-sup-side" aria-label="질문 분류">
+          <nav ref={categoryRow} className="am-sup-side" aria-label="질문 분류">
             <p className="am-sup-side-title" aria-hidden="true">분류</p>
             <div className="am-sup-cats">
               {[{ value: "all", label: "전체", count: matching.length }, ...DETAILED_FAQ_DATA.map(group => ({
