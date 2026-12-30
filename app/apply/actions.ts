@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/types";
 
 type InquiryInsert = Database["public"]["Tables"]["inquiries"]["Insert"];
-type ConsultingServiceType = "order" | "custom";
+type ConsultingServiceType = "order" | "custom" | "design-request";
 
 function getString(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -24,7 +24,7 @@ function getStringList(formData: FormData, key: string) {
 }
 
 function getServiceType(value: string): ConsultingServiceType | null {
-  return value === "order" || value === "custom" ? value : null;
+  return value === "order" || value === "custom" || value === "design-request" ? value : null;
 }
 
 function redirectWithApplyError(serviceType: ConsultingServiceType, message: string): never {
@@ -75,6 +75,29 @@ function buildCustomMessage(formData: FormData) {
   ].join("\n");
 }
 
+function buildDesignMessage(formData: FormData) {
+  const images = getStringList(formData, "designImages");
+  const businessType = getString(formData, "businessCategory");
+  const businessTypeLabel = getBusinessTypeLabel(businessType) ?? businessType;
+
+  return [
+    "[아티메뉴 디자인 의뢰]",
+    `만들 이미지: ${images.length > 0 ? images.join(", ") : "-"}`,
+    `매장명: ${getString(formData, "storeName")}`,
+    `업종: ${businessTypeLabel || "-"}`,
+    `담당자명: ${getString(formData, "contactName")}`,
+    `연락처: ${getString(formData, "contactPhone")}`,
+    `이메일: ${getString(formData, "contactEmail")}`,
+    `쓰는 템플릿: ${getString(formData, "templateName") || "-"}`,
+    `원하는 분위기: ${getString(formData, "desiredMood") || "-"}`,
+    `참고 이미지 · 매장 사진 주소: ${getString(formData, "referenceSite") || "-"}`,
+    `희망 일정: ${getString(formData, "timeline") || "-"}`,
+    "",
+    "[요청 내용]",
+    getString(formData, "message"),
+  ].join("\n");
+}
+
 export async function createConsultingApplyAction(formData: FormData) {
   const requestedServiceType = getString(formData, "serviceType");
   const serviceType = getServiceType(requestedServiceType);
@@ -119,19 +142,25 @@ export async function createConsultingApplyAction(formData: FormData) {
     redirectWithApplyError(serviceType, "이메일을 입력해주세요.");
   }
 
+  if (serviceType === "design-request" && getStringList(formData, "designImages").length === 0) {
+    redirectWithApplyError(serviceType, "만들 이미지를 하나 이상 골라주세요.");
+  }
+
   if (!message) {
-    redirectWithApplyError(serviceType, "문의 내용을 입력해주세요.");
+    redirectWithApplyError(serviceType, serviceType === "design-request" ? "요청 내용을 입력해주세요." : "문의 내용을 입력해주세요.");
   }
 
   const title =
     serviceType === "order"
       ? `[상담 신청] 아티메뉴 오더 1.0 - ${storeName}`
-      : `[견적 문의] 아티메뉴 커스텀 - ${storeName}`;
+      : serviceType === "design-request"
+        ? `[디자인 의뢰] 대표 · 커버 이미지 - ${storeName}`
+        : `[견적 문의] 아티메뉴 커스텀 - ${storeName}`;
 
   const payload: InquiryInsert = {
     user_id: user.id,
     title: title.slice(0, 120),
-    message: serviceType === "order" ? buildOrderMessage(formData) : buildCustomMessage(formData),
+    message: serviceType === "order" ? buildOrderMessage(formData) : serviceType === "design-request" ? buildDesignMessage(formData) : buildCustomMessage(formData),
     status: "open",
   };
 

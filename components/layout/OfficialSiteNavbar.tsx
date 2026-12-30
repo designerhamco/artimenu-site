@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Navbar from "@/app/components/layout/Navbar";
 import { getSiteHeaderSurface, hasHeroBehindHeader, hasScrollTopButton } from "@/lib/site-header-policy";
 import ScrollToTopButton from "@/app/components/ui/ScrollToTop";
+import AmPromoBand from "@/components/renewal/AmPromoBand";
 import AiSupportChatLauncher from "@/app/support/chat/AiSupportChatLauncher";
 
 export default function OfficialSiteNavbar({ showSupportLauncher = true }: { showSupportLauncher?: boolean }) {
@@ -17,6 +18,7 @@ export default function OfficialSiteNavbar({ showSupportLauncher = true }: { sho
 
   return (
     <>
+      <AmPromoBand pathname={pathname} />
       <Navbar />
       {shouldShowSupportLauncher ? <AiSupportChatLauncher /> : null}
       {hasScrollTopButton(pathname) ? <ScrollToTopButton adaptToBackdrop /> : null}
