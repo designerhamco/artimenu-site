@@ -119,6 +119,9 @@ export async function preparePrepayCheckout({ input, tableSession }: { input: Po
     const failure = prepayOrderFailure(quoteError?.message ?? "");
     throw new PrepayCheckoutError(`${failure.text} 메뉴판을 새로고침한 뒤 다시 주문해 주세요.`, failure.code);
   }
+  if (input.expectedTotal != null && input.expectedTotal !== amount) {
+    throw new PrepayCheckoutError("가격이 바뀌었어요. 새 금액을 확인한 뒤 다시 주문해 주세요.", "PRICE_CHANGED");
+  }
   const orderId = createTossOrderId();
   const { error: insertError } = await supabase.from("menu_order_payment_attempts").insert({
     menu_site_id: input.menuSiteId, provider_config_id: provider.id, provider_order_id: orderId,

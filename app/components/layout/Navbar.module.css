@@ -1,12 +1,20 @@
 .shell {
   position: fixed;
   inset: 0 0 auto;
+  /* Below the promo band while it is on screen (AmPromoBand measures it); 0 once it has scrolled away. */
+  top: var(--site-promo-offset, 0px);
   z-index: 50;
   height: var(--site-header-height);
   background: transparent;
   color: var(--ui-text);
   --site-header-link-hover: var(--ui-text-muted);
   transition: background-color 240ms ease, color 240ms ease;
+}
+/* The browser moves the header with the scroll position itself, so it never trails the promo band by a frame.
+   Here --site-promo-offset is the band's height; without this support AmPromoBand updates it on scroll and `top` follows. */
+@supports (animation-timeline: scroll()) {
+  .shell { top: 0; animation: promoHeader linear both; animation-timeline: scroll(root); animation-range: 0 var(--site-promo-offset, 0px); }
+  @keyframes promoHeader { from { translate: 0 var(--site-promo-offset, 0px); } to { translate: 0 0; } }
 }
 /* Design standard ⑬ (2026-12-05): white header; the current page is the one item in full ink. */
 .shell[data-header-surface="default"]:not([data-home-hero="true"]) { background: var(--ui-surface); }

@@ -39,11 +39,7 @@
 .secondary { background:#fff; color:#000; }
 .primary:hover { background:var(--ds-accent-strong); }
 .secondary:hover { background:#f6f6f6; }
-.primary:focus-visible,.secondary:focus-visible,.bars button:focus-visible,.scrollCue:focus-visible { outline:2px solid #fff; outline-offset:3px; }
-.scrollCue { position:absolute; z-index:3; left:50%; bottom:1.5rem; transform:translateX(-50%); color:#fff; font-size:var(--site-type-13); font-weight:var(--font-weight-semibold); text-decoration:none; opacity:.85; }
-.scrollCue:hover { opacity:1; }
-.story[data-layout="stacked"] .scrollCue { display:none; }
-@media (max-width:1023px) { .scrollCue { display:none; } }
+.primary:focus-visible,.secondary:focus-visible,.bars button:focus-visible { outline:2px solid #fff; outline-offset:3px; }
 .bars { position:absolute; z-index:3; left:var(--hero-content-left); bottom:44px; display:flex; gap:8px; }
 .bars button { position:relative; width:72px; height:28px; padding:0; border:0; background:none; cursor:pointer; }
 .bars button::before,.bars span { content:""; position:absolute; inset:calc(50% - 1.5px) 0 auto; height:3px; border-radius:2px; background:#fff; }

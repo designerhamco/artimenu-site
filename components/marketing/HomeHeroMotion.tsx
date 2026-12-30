@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- Authored screen composites use pixel-exact geometry and pre-encoded local WebP assets. */
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { HERO_CAFE_CHAPTERS, HERO_CAFE_PHOTOS, HERO_CAFE_SCREENS, HERO_CHAPTER_DURATION_MS, HERO_TEMPLATE_SCREENS, HERO_COUNTER_TIMELINE, HERO_PHONE_TIMELINE, HERO_PLAYBACK_MS, heroTween, heroPlaybackAt, heroPlaybackStartMs, heroSceneAtScroll, heroSceneScroll, heroSegmentProgressAt, heroSaleZoom, heroSaleHighlightAt, heroScreenMatrix, heroScaleQuad, heroTemplateAt, heroPulseAt, type HeroQuad, type HeroScreenRect } from "@/lib/hero-cafe-motion";
@@ -158,14 +158,6 @@ export default function HomeHeroMotion() {
     const zoom=reduced?1:(1+(HERO_SCENE_GROWTH-1)*progressFor(index))*(index===3?1+phoneZoom*.16:1)*(1+(index===1?heroSaleZoom(t,size.width):0));
     return heroDeviceCamera({...size,stacked},item.image,focus,zoom);
   };
-  const scrollDown=(event:MouseEvent<HTMLAnchorElement>)=>{
-    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
-    const target=document.getElementById("device-platform");
-    if(!target)return;
-    event.preventDefault();
-    const inset=parseFloat(getComputedStyle(target).scrollMarginTop)||0;
-    window.scrollTo({top:Math.ceil(window.scrollY+target.getBoundingClientRect().top-inset),behavior:reduced?"instant":"smooth"});
-  };
   return <section ref={root} className={styles.story} data-hero-motion data-chapter={chapter} data-presentation={flat===null?"pending":flat?"stills":"photo"} data-autoplay={playing} data-template={selected} data-progress={localProgress.toFixed(3)} data-layout={stacked?"stacked":"side"} data-image-ready={loaded} data-in-view={inView} data-reduced={reduced} aria-label="매장에서 만나는 아티메뉴" style={{"--hero-content-left":`${size.contentLeft}px`,"--hero-content-width":`${size.contentWidth}px`} as CSSProperties}>
     <div ref={stage} className={styles.stage} data-rendering={(inView || elapsed === 0) && visible}>
       <div key={restart.revision} className={styles.scene} aria-hidden="true" inert>
@@ -212,7 +204,6 @@ export default function HomeHeroMotion() {
           </div>
         </div>
       </div>
-      <a className={styles.scrollCue} href="#device-platform" onClick={scrollDown} data-hero-scroll-cue>아래로 내려 보기 <span aria-hidden="true">↓</span></a>
       <div className={styles.bars} role="group" aria-label="장면 고르기" data-hero-bars>
         {HERO_SCENE_WORDS.map((word,index)=><button key={word} type="button" aria-label={word} aria-current={index===chapter||undefined} onClick={()=>showScene(index)}><span style={{transform:`scaleX(${reduced?Number(index<=chapter):heroSegmentProgressAt(index,chapter,localProgress)})`}}/></button>)}
       </div>
