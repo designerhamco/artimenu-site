@@ -37,7 +37,7 @@ export default function OperationalNotifyGuide({ open, onOpenChange }: { open: b
   const steps = [...STEPS[current], ["이 화면을 새로고침해요", "상태가 ‘켜짐’으로 바뀌면 끝이에요."] as [string, string]];
   // Chrome and Edge change it from the address bar, so they get the two small pictures of the canvas (15-4).
   const addressBar = current === "chrome" || current === "edge";
-  const host = typeof window === "undefined" ? "artimenu.kr" : window.location.host;
+  const host = typeof window === "undefined" ? "artimenu-site.vercel.app" : window.location.host;
   return <AmDialog open={open} onOpenChange={onOpenChange} title="알림 켜는 방법" size="lg" surface="ops"
     footer={<>
       <button type="button" className={amButtonClass({ variant: "outline" })} onClick={() => onOpenChange(false)}>닫기</button>
