@@ -95,6 +95,8 @@ export const SALADIA_STARTER: StarterPreset = {
           dish("tomato-soup", "토마토 바질 수프", "TOMATO BASIL SOUP", 7500, "잘 익은 토마토를 오래 끓여 크림을 두른 수프"),
           dish("sweet-potato", "구운 고구마 웨지", "SWEET POTATO WEDGES", 6500, "바다소금을 뿌린 고구마와 요거트 딥"),
           dish("grilled-broccoli", "그릴드 브로콜리", "GRILLED BROCCOLI", 7000, "센 불에 구워 레몬과 칠리를 더한 브로콜리"),
+          dish("pumpkin-soup", "단호박 수프", "PUMPKIN SOUP", 7500, "단호박을 곱게 갈아 호박씨를 올린 수프"),
+          dish("hummus-pita", "후무스 & 피타", "HUMMUS & PITA", 9000, "병아리콩을 곱게 갈아 따뜻한 피타와 내는 딥"),
         ] },
       ],
     },

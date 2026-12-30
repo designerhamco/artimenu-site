@@ -39,6 +39,7 @@ const CAFE: Record<string, StarterCategoryOrderOptions> = {
   bakery: { groups: [BAKERY_SIDE] },
 };
 
+const FOCACCIA = group("빵 추가", [["포카치아", 2500]]);
 const DIM_SUM_SAUCE = group("소스", [["간장 소스", 0], ["고추기름", 0]], { max: 2 });
 const FLOWER_BUNS = group("추가", [["꽃빵 튀김", 4000]]);
 
@@ -167,7 +168,7 @@ const TEMPLATE_OPTIONS: Record<string, Record<string, StarterCategoryOrderOption
       "french-toast": { groups: [group("추가", [["바닐라 아이스크림", 2500]])] },
       "ricotta-pancakes": { groups: [group("추가", [["바닐라 아이스크림", 2500]])] },
     } },
-    sides: { groups: [], items: { "tomato-soup": { groups: [group("빵 추가", [["포카치아", 2500]])] } } },
+    sides: { groups: [], items: { "tomato-soup": { groups: [FOCACCIA] }, "pumpkin-soup": { groups: [FOCACCIA] }, "hummus-pita": { groups: [group("추가", [["피타 추가", 2000]])] } } },
     drinks: { groups: [ICE], items: { americano: { groups: [COFFEE_EXTRA, ICE] }, "matcha-latte": { groups: [MILK, ICE] } } },
   },
   dining_suachu_a: {
