@@ -383,13 +383,13 @@
 .am.am-ops-shell[data-look="editorial"] .am-sl-tool:disabled { color: #999; cursor: default; }
 @media (max-width: 639px) {
   .am.am-ops-shell[data-look="editorial"] .am-sl-tool[data-print] { display: none; }
-  .am.am-ops-shell[data-look="editorial"] .am-sl-tool { width: 40px; padding: 0; }
+  .am.am-ops-shell[data-look="editorial"] .am-sl-tool { width: 32px; height: 32px; padding: 0; }
   .am.am-ops-shell[data-look="editorial"] .am-sl-tool > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* the icon sits at the right end of the period's second row, so the period keeps the full width */
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main > .am-ops-titlebar:has(.am-sl-tools) { position: relative; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main > .am-ops-titlebar:has(.am-sl-tools) > .am-ops-titlebar-meta { grid-column: 1 / -1; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main > .am-ops-titlebar > .am-sl-tools { position: absolute; right: 16px; bottom: 24px; }
-  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-titlebar:has(.am-sl-tools) .am-sl-period > :is(.am-sl-month, .am-sl-range) { max-width: calc(100% - 48px); }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-titlebar:has(.am-sl-tools) .am-sl-period > :is(.am-sl-month, .am-sl-range) { max-width: calc(100% - 44px); }
 }
 
 /*

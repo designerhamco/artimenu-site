@@ -364,6 +364,7 @@ function getStatusLabel(status: MenuSite["status"]) {
   return status ? labels[status] ?? status : "상태 미확인";
 }
 
+/** "2026.12.31", the one date form of 마이페이지. */
 function formatDate(date: string | null) {
   if (!date) {
     return "-";
@@ -374,7 +375,7 @@ function formatDate(date: string | null) {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(new Date(date));
+  }).format(new Date(date)).replace(/\.\s*/g, ".").replace(/\.$/, "");
 }
 
 function formatMonthDay(date: string) {
