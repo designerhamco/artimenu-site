@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAccessibleMenuSiteList } from "@/lib/server/menu-site-access-service";
+import { countMyMenus } from "@/lib/server/my-menu-count";
 import { getNavigationRole } from "@/lib/site-navigation";
 import { getAccountAvatarUrl } from "@/lib/account-profile";
 import { getAiCreditBalanceForUser } from "@/lib/server/ai-credits-service";
@@ -20,6 +21,7 @@ export async function GET() {
       supabase.from("business_profiles").select("business_name").eq("user_id", user.id).eq("verification_status", "verified").order("last_verified_at", { ascending: false }).limit(1).maybeSingle(),
     ]);
     const role = getNavigationRole(sites);
+    const menuCountRead = countMyMenus(supabase, user.id, sites.filter(site => !site.isOwner).length);
     let aiCredits: number | null = null;
     let staffCount: number | null = null;
     if (role !== "직원") {
@@ -33,7 +35,7 @@ export async function GET() {
     }
     return NextResponse.json({ account: {
       name: resolveAccountName({ appMetadata: user.app_metadata, userMetadata: user.user_metadata, businessName: business.data?.business_name }), email: user.email ?? "", role,
-      avatarUrl: getAccountAvatarUrl(user.id, user.user_metadata), menuCount: sites.length, aiCredits, staffCount,
+      avatarUrl: getAccountAvatarUrl(user.id, user.user_metadata), menuCount: await menuCountRead, aiCredits, staffCount,
     } }, { headers });
   } catch {
     return NextResponse.json({ account: null }, { status: 503, headers });
