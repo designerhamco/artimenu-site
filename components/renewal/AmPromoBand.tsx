@@ -42,7 +42,7 @@ function DesignRequestBand() {
     <Link href="/apply/design-request" className="am-promo-in">
       <span className="am-promo-copy">
         <b><span className="am-promo-tag am-promo-wide">DESIGN</span>대표 이미지, <em>대신 만들어</em> 드려요</b>
-        <span><span className="am-promo-wide">메뉴판 맨 위 대표 이미지와 커버 페이지 이미지 디자인 의뢰</span><span className="am-promo-narrow">대표·커버 이미지 디자인 의뢰</span></span>
+        <span><span className="am-promo-wide">메뉴판 대표 이미지와 커버 페이지 이미지 디자인 의뢰</span><span className="am-promo-narrow">대표·커버 이미지 디자인 의뢰</span></span>
       </span>
       <span className="am-promo-art am-promo-cards" aria-hidden="true">
         {/* eslint-disable @next/next/no-img-element -- three already-sized 240px covers */}
