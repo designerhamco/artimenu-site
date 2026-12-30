@@ -51,7 +51,7 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return jsonError("로그인이 필요합니다.", 401);
+    return jsonError("로그인이 필요해요.", 401);
   }
 
   let body: { order?: unknown; orderPayload?: unknown };
@@ -59,13 +59,13 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as { order?: unknown; orderPayload?: unknown };
   } catch {
-    return jsonError("요청 본문이 올바른 JSON이 아닙니다.");
+    return jsonError("요청 본문이 올바른 JSON이 아니에요.");
   }
 
   const orderSource = body.order ?? body.orderPayload;
 
   if (!orderSource || typeof orderSource !== "object") {
-    return jsonError("결제 전 검증을 위한 주문 정보가 없습니다.");
+    return jsonError("결제 전 검증을 위한 주문 정보가 없어요.");
   }
 
   const order = orderSource as Record<string, unknown>;
@@ -83,9 +83,9 @@ export async function POST(request: Request) {
   const buyerType = getString(order.buyerType) === "business" ? "business" : "individual";
   const menuDesignId = ["business_basic_single_monthly", "business_basic_multi_monthly"].includes(productKey) ? getString(order.menuDesignId) || templateKey : undefined;
   const requestedServiceTier = menuDesignId ? getOrderServiceTier(order.serviceTier) : undefined;
-  if (requestedServiceTier === null) return jsonError("선택한 이용 범위가 올바르지 않습니다.");
+  if (requestedServiceTier === null) return jsonError("선택한 이용 범위가 올바르지 않아요.");
   const serviceTier = requestedServiceTier ?? undefined;
-  if (menuDesignId && !getNewMenuPlanSelection(productKey, menuDesignId, templateKey, serviceTier)) return jsonError("선택한 요금제와 디자인이 일치하지 않습니다.");
+  if (menuDesignId && !getNewMenuPlanSelection(productKey, menuDesignId, templateKey, serviceTier)) return jsonError("선택한 요금제와 디자인이 일치하지 않아요.");
   const promotionValidation = validatePromotionForOrder({
     menuDesignId,
     serviceTier,
@@ -95,15 +95,15 @@ export async function POST(request: Request) {
   });
 
   if (!product) {
-    return jsonError("선택한 상품 정보가 올바르지 않습니다.", 400, { productKey });
+    return jsonError("선택한 상품 정보가 올바르지 않아요.", 400, { productKey });
   }
 
   if (isLegacyDiningProductKey(product.product_key)) {
-    return jsonError("기존 고객 전용 상품은 새로 신청할 수 없습니다.", 409, { productKey });
+    return jsonError("기존 고객 전용 상품은 새로 신청할 수 없어요.", 409, { productKey });
   }
 
   if (!promotionValidation.ok) {
-    return jsonError(promotionValidation.message || "사용할 수 없는 프로모션 코드입니다.", 400, {
+    return jsonError(promotionValidation.message || "사용할 수 없는 프로모션 코드예요.", 400, {
       productKey,
       hasPromotionCode: Boolean(getString(order.promotionCode)),
     });
@@ -112,7 +112,7 @@ export async function POST(request: Request) {
   const expectedAmount = getPromotionAwareChargeAmount(productKey, promotionValidation.promotion, menuDesignId, serviceTier);
 
   if (product.template_service === "display" && (!isDisplayCheckoutEnabled() || product.product_key !== "business_display_monthly")) {
-    return jsonError("아티메뉴 디스플레이 신청은 아직 준비 중입니다.", 403, {
+    return jsonError("아티메뉴 디스플레이 신청은 아직 준비 중이에요.", 403, {
       productKey,
       templateKey,
       planKey,
@@ -129,7 +129,7 @@ export async function POST(request: Request) {
     getString(order.payment_type) !== product.payment_type ||
     getString(order.billing_cycle) !== product.billing_cycle
   ) {
-    return jsonError("결제 전 검증에 실패했습니다. 선택한 상품과 신청 정보를 다시 확인해주세요.", 400, {
+    return jsonError("결제 전 검증에 실패했어요. 선택한 상품과 신청 정보를 다시 확인해 주세요.", 400, {
       productKey,
       templateKey,
       planKey,
@@ -163,7 +163,7 @@ export async function POST(request: Request) {
   );
 
   if (!hasRequiredFields) {
-    return jsonError("결제 전 검증에 실패했습니다. 신청 필수 정보를 다시 확인해주세요.", 400, {
+    return jsonError("결제 전 검증에 실패했어요. 신청 필수 정보를 다시 확인해 주세요.", 400, {
       productKey,
       templateKey,
       planKey,
@@ -174,7 +174,7 @@ export async function POST(request: Request) {
   }
 
   if (product.template_service !== templateServiceType) {
-    return jsonError("선택한 상품과 서비스 유형이 일치하지 않습니다.", 400, {
+    return jsonError("선택한 상품과 서비스 유형이 일치하지 않아요.", 400, {
       productKey,
       productTemplateService: product.template_service,
       templateServiceType,
@@ -183,14 +183,14 @@ export async function POST(request: Request) {
   }
 
   if (templateServiceType === "basic" && !isDiningProductCompatibleWithTemplate(product.product_key, templateKey)) {
-    return jsonError("선택한 상품과 디자인의 서비스(베이직·다이닝)가 일치하지 않습니다.", 400, {
+    return jsonError("선택한 상품과 디자인의 서비스(베이직·다이닝)가 일치하지 않아요.", 400, {
       productKey,
       templateKey,
     });
   }
 
   if (!isTemplateSupportedForCheckout(templateKey, templateServiceType)) {
-    return jsonError("선택한 상품에서 사용할 수 없는 템플릿입니다.", 400, {
+    return jsonError("선택한 상품에서 사용할 수 없는 템플릿이에요.", 400, {
       productKey,
       templateKey,
       templateServiceType,

@@ -87,7 +87,7 @@ export function setMenuTextColorsFromForm(design: Record<string, unknown>, form:
     const raw = form.get(`text_color_${group}`);
     if (raw == null || raw === "") continue;
     const color = normalizeBackgroundColor(raw);
-    if (!color) throw new Error("글자색은 #RRGGBB 형식으로 선택해주세요.");
+    if (!color) throw new Error("글자색은 #RRGGBB 형식으로 선택해 주세요.");
     colors[group] = color;
   }
   const previous = readMenuTextColors({ design });

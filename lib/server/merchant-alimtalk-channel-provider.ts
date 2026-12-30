@@ -45,16 +45,16 @@ export function createMerchantChannelProvider(config: NonNullable<ReturnType<typ
         method: body ? "POST" : "GET", headers: { "X-Secret-Key": config.secretKey, "Content-Type": "application/json;charset=UTF-8" },
         body: body ? JSON.stringify(body) : undefined, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8_000),
       });
-    } catch { throw new MerchantChannelProviderError("NHN 응답을 확인하지 못했습니다. 잠시 후 다시 확인해 주세요.", true); }
+    } catch { throw new MerchantChannelProviderError("NHN 응답을 확인하지 못했어요. 잠시 후 다시 확인해 주세요.", true); }
     const result = await response.json().catch(() => null) as { header?: Header; categories?: RawCategory[]; sender?: {
       plusFriendId?: string; senderKey?: string; categoryCode?: string; status?: string;
       kakaoStatus?: string; kakaoProfileStatus?: string; block?: boolean; dormant?: boolean;
     } } | null;
     if (!response.ok || result?.header?.isSuccessful !== true || result.header.resultCode !== 0) {
       const code = result?.header?.resultCode;
-      if (code === -1004) throw new MerchantChannelProviderError("이미 NHN에 등록된 채널입니다. 기존 연결을 확인해 주세요.");
-      if (code === -1008) throw new MerchantChannelProviderError("인증번호가 올바르지 않거나 만료되었습니다.");
-      if (response.status >= 500 || !result) throw new MerchantChannelProviderError("NHN 처리 결과를 확인하지 못했습니다.", true);
+      if (code === -1004) throw new MerchantChannelProviderError("이미 NHN에 등록된 채널이에요. 기존 연결을 확인해 주세요.");
+      if (code === -1008) throw new MerchantChannelProviderError("인증번호가 올바르지 않거나 만료됐어요.");
+      if (response.status >= 500 || !result) throw new MerchantChannelProviderError("NHN 처리 결과를 확인하지 못했어요.", true);
       throw new MerchantChannelProviderError("채널의 비즈니스 인증, 검색용 ID와 관리자 번호를 확인해 주세요.");
     }
     return result;
@@ -67,13 +67,13 @@ export function createMerchantChannelProvider(config: NonNullable<ReturnType<typ
       if (sender?.plusFriendId !== binding.channelId || sender.senderKey !== binding.senderKey
         || sender.status !== "YSC03" || sender.kakaoStatus !== "A" || sender.kakaoProfileStatus !== "A"
         || sender.block !== false || sender.dormant !== false || !sender.categoryCode || !/^\d{11}$/.test(sender.categoryCode)) {
-        throw new MerchantChannelProviderError("기존 채널의 등록·활성 상태를 확인하지 못했습니다. NHN 연결을 확인해 주세요.");
+        throw new MerchantChannelProviderError("기존 채널의 등록·활성 상태를 확인하지 못했어요. NHN 연결을 확인해 주세요.");
       }
       return { channelId: sender.plusFriendId, senderKey: sender.senderKey, categoryCode: sender.categoryCode };
     },
     async categories(): Promise<AlimtalkCategory[]> {
       const result = await request("/sender/categories");
-      if (!Array.isArray(result.categories) || !result.categories.length) throw new MerchantChannelProviderError("업종 목록을 불러오지 못했습니다.");
+      if (!Array.isArray(result.categories) || !result.categories.length) throw new MerchantChannelProviderError("업종 목록을 불러오지 못했어요.");
       return categories(result.categories);
     },
     async requestToken(input: { channelId: string; adminPhone: string; categoryCode: string }) {
@@ -84,7 +84,7 @@ export function createMerchantChannelProvider(config: NonNullable<ReturnType<typ
       const sender = result.sender;
       if (sender?.plusFriendId !== channelId || sender.status !== "YSC03"
         || typeof sender.senderKey !== "string" || !/^[a-f0-9]{40}$/i.test(sender.senderKey)) {
-        throw new MerchantChannelProviderError("채널 인증 결과를 확인하지 못했습니다.", true);
+        throw new MerchantChannelProviderError("채널 인증 결과를 확인하지 못했어요.", true);
       }
       return { senderKey: sender.senderKey };
     },

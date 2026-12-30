@@ -124,7 +124,7 @@ function parseMenuWidgetFinalSavePayloadInternal(
   const errors: MenuWidgetFinalSaveValidationError[] = [];
 
   if (!isPlainObject(value)) {
-    return parseFailure([createError("INVALID_PAYLOAD", "payload", "위젯 저장 payload는 object여야 합니다.")]);
+    return parseFailure([createError("INVALID_PAYLOAD", "payload", "위젯 저장 payload는 object여야 해요.")]);
   }
 
   const rawWidgetDrafts = value.widgetDrafts;
@@ -132,15 +132,15 @@ function parseMenuWidgetFinalSavePayloadInternal(
   const rawContentBlocksByPage = value.contentBlocksByPage;
 
   if (!Array.isArray(rawWidgetDrafts)) {
-    errors.push(createError("INVALID_ARRAY", "widgetDrafts", "위젯 목록은 배열이어야 합니다."));
+    errors.push(createError("INVALID_ARRAY", "widgetDrafts", "위젯 목록은 배열이어야 해요."));
   }
 
   if (!Array.isArray(rawDeletedWidgetIds)) {
-    errors.push(createError("INVALID_ARRAY", "deletedWidgetIds", "삭제 위젯 목록은 배열이어야 합니다."));
+    errors.push(createError("INVALID_ARRAY", "deletedWidgetIds", "삭제 위젯 목록은 배열이어야 해요."));
   }
 
   if (!Array.isArray(rawContentBlocksByPage)) {
-    errors.push(createError("INVALID_ARRAY", "contentBlocksByPage", "페이지별 콘텐츠 순서는 배열이어야 합니다."));
+    errors.push(createError("INVALID_ARRAY", "contentBlocksByPage", "페이지별 콘텐츠 순서는 배열이어야 해요."));
   }
 
   if (errors.length > 0) {
@@ -186,7 +186,7 @@ function parseWidgetDrafts(
   rawDrafts.forEach((rawDraft, index) => {
     const field = `widgetDrafts.${index}`;
     if (!isPlainObject(rawDraft)) {
-      errors.push(createError("INVALID_WIDGET_DRAFT", field, "위젯 draft는 object여야 합니다."));
+      errors.push(createError("INVALID_WIDGET_DRAFT", field, "위젯 draft는 object여야 해요."));
       return;
     }
 
@@ -194,15 +194,15 @@ function parseWidgetDrafts(
     widgetDrafts.push(draft);
 
     if (!isUuid(draft.id)) {
-      errors.push(createError("INVALID_UUID", `${field}.id`, "위젯 ID는 UUID여야 합니다."));
+      errors.push(createError("INVALID_UUID", `${field}.id`, "위젯 ID는 UUID여야 해요."));
     }
 
     if (!isValidReferenceId(draft.menuPageId, options.allowDraftPageAndCategoryIds)) {
-      errors.push(createError("INVALID_UUID", `${field}.menuPageId`, "위젯 페이지 ID는 UUID여야 합니다."));
+      errors.push(createError("INVALID_UUID", `${field}.menuPageId`, "위젯 페이지 ID는 UUID여야 해요."));
     }
 
     if (seenWidgetIds.has(draft.id)) {
-      errors.push(createError("DUPLICATE_WIDGET_ID", `${field}.id`, "중복된 위젯 ID가 있습니다."));
+      errors.push(createError("DUPLICATE_WIDGET_ID", `${field}.id`, "중복된 위젯 ID가 있어요."));
     }
     seenWidgetIds.add(draft.id);
 
@@ -230,13 +230,13 @@ function parseDeletedWidgetIds(rawDeletedWidgetIds: unknown[], errors: MenuWidge
   rawDeletedWidgetIds.forEach((rawId, index) => {
     const field = `deletedWidgetIds.${index}`;
     if (!isUuid(rawId)) {
-      errors.push(createError("INVALID_UUID", field, "삭제 위젯 ID는 UUID여야 합니다."));
+      errors.push(createError("INVALID_UUID", field, "삭제 위젯 ID는 UUID여야 해요."));
       return;
     }
 
     deletedWidgetIds.push(rawId);
     if (seenDeletedIds.has(rawId)) {
-      errors.push(createError("DUPLICATE_DELETED_WIDGET_ID", field, "중복된 삭제 위젯 ID가 있습니다."));
+      errors.push(createError("DUPLICATE_DELETED_WIDGET_ID", field, "중복된 삭제 위젯 ID가 있어요."));
     }
     seenDeletedIds.add(rawId);
   });
@@ -255,21 +255,21 @@ function parseContentBlocksByPage(
   rawPages.forEach((rawPage, pageIndex) => {
     const pageField = `contentBlocksByPage.${pageIndex}`;
     if (!isPlainObject(rawPage)) {
-      errors.push(createError("INVALID_PAYLOAD", pageField, "페이지별 콘텐츠 순서는 object여야 합니다."));
+      errors.push(createError("INVALID_PAYLOAD", pageField, "페이지별 콘텐츠 순서는 object여야 해요."));
       return;
     }
 
     const menuPageId = rawPage.menuPageId;
     if (!isValidReferenceId(menuPageId, options.allowDraftPageAndCategoryIds)) {
-      errors.push(createError("INVALID_UUID", `${pageField}.menuPageId`, "메뉴 페이지 ID는 UUID여야 합니다."));
+      errors.push(createError("INVALID_UUID", `${pageField}.menuPageId`, "메뉴 페이지 ID는 UUID여야 해요."));
     } else if (seenPageIds.has(menuPageId)) {
-      errors.push(createError("DUPLICATE_PAGE_ID", `${pageField}.menuPageId`, "중복된 메뉴 페이지 순서 payload가 있습니다."));
+      errors.push(createError("DUPLICATE_PAGE_ID", `${pageField}.menuPageId`, "중복된 메뉴 페이지 순서 payload가 있어요."));
     }
 
     seenPageIds.add(typeof menuPageId === "string" ? menuPageId : "");
 
     if (!Array.isArray(rawPage.blocks)) {
-      errors.push(createError("INVALID_ARRAY", `${pageField}.blocks`, "콘텐츠 블록은 배열이어야 합니다."));
+      errors.push(createError("INVALID_ARRAY", `${pageField}.blocks`, "콘텐츠 블록은 배열이어야 해요."));
       return;
     }
 
@@ -296,7 +296,7 @@ function parseContentBlocks(
   rawBlocks.forEach((rawBlock, blockIndex) => {
     const field = `${pageField}.blocks.${blockIndex}`;
     if (!isPlainObject(rawBlock)) {
-      errors.push(createError("INVALID_PAYLOAD", field, "콘텐츠 블록은 object여야 합니다."));
+      errors.push(createError("INVALID_PAYLOAD", field, "콘텐츠 블록은 object여야 해요."));
       return;
     }
 
@@ -305,19 +305,19 @@ function parseContentBlocks(
     const sortOrder = Number.isInteger(rawBlock.sortOrder) ? (rawBlock.sortOrder as number) : null;
 
     if (blockType !== "category" && blockType !== "widget") {
-      errors.push(createError("INVALID_BLOCK_TYPE", `${field}.blockType`, "블록 유형은 category 또는 widget이어야 합니다."));
+      errors.push(createError("INVALID_BLOCK_TYPE", `${field}.blockType`, "블록 유형은 category 또는 widget이어야 해요."));
     }
 
     const normalizedBlockType = blockType === "category" || blockType === "widget" ? blockType : "category";
     const allowsDraftId = normalizedBlockType === "category" && options.allowDraftPageAndCategoryIds;
     if (!isValidReferenceId(id, allowsDraftId)) {
-      errors.push(createError("INVALID_UUID", `${field}.id`, "블록 ID는 UUID여야 합니다."));
+      errors.push(createError("INVALID_UUID", `${field}.id`, "블록 ID는 UUID여야 해요."));
     }
 
     if (sortOrder == null || sortOrder < 0) {
-      errors.push(createError("INVALID_SORT_ORDER", `${field}.sortOrder`, "정렬 순서는 0 이상의 정수여야 합니다."));
+      errors.push(createError("INVALID_SORT_ORDER", `${field}.sortOrder`, "정렬 순서는 0 이상의 정수여야 해요."));
     } else if (seenSortOrders.has(sortOrder)) {
-      errors.push(createError("INVALID_SORT_ORDER", `${field}.sortOrder`, "중복된 sortOrder가 있습니다."));
+      errors.push(createError("INVALID_SORT_ORDER", `${field}.sortOrder`, "중복된 sortOrder가 있어요."));
     }
 
     const normalizedId = typeof id === "string" ? id : "";
@@ -325,7 +325,7 @@ function parseContentBlocks(
     const blockKey = `${normalizedBlockType}:${normalizedId}`;
 
     if (seenBlockKeys.has(blockKey)) {
-      errors.push(createError("DUPLICATE_BLOCK", `${field}.id`, "중복된 콘텐츠 블록이 있습니다."));
+      errors.push(createError("DUPLICATE_BLOCK", `${field}.id`, "중복된 콘텐츠 블록이 있어요."));
     }
 
     seenBlockKeys.add(blockKey);
@@ -340,7 +340,7 @@ function parseContentBlocks(
 
   for (let sortOrder = 0; sortOrder < rawBlocks.length; sortOrder += 1) {
     if (!seenSortOrders.has(sortOrder)) {
-      errors.push(createError("INVALID_SORT_ORDER", `${pageField}.blocks`, "sortOrder는 0부터 연속된 값이어야 합니다."));
+      errors.push(createError("INVALID_SORT_ORDER", `${pageField}.blocks`, "sortOrder는 0부터 연속된 값이어야 해요."));
       break;
     }
   }
@@ -359,7 +359,7 @@ function validateFinalSavePayloadRelations(
 
   payload.widgetDrafts.forEach((draft, index) => {
     if (deletedIds.has(draft.id)) {
-      errors.push(createError("DRAFT_DELETE_CONFLICT", `widgetDrafts.${index}.id`, "저장할 위젯과 삭제할 위젯 ID가 겹칩니다."));
+      errors.push(createError("DRAFT_DELETE_CONFLICT", `widgetDrafts.${index}.id`, "저장할 위젯과 삭제할 위젯 ID가 겹쳐요."));
     }
   });
 
@@ -373,14 +373,14 @@ function validateFinalSavePayloadRelations(
       pageWidgetCount += 1;
 
       if (deletedIds.has(block.id)) {
-        errors.push(createError("DELETED_WIDGET_IN_BLOCKS", `${field}.id`, "삭제할 위젯이 콘텐츠 순서에 포함되어 있습니다."));
+        errors.push(createError("DELETED_WIDGET_IN_BLOCKS", `${field}.id`, "삭제할 위젯이 콘텐츠 순서에 포함되어 있어요."));
       }
 
       const draft = draftsById.get(block.id);
       if (!draft) {
-        errors.push(createError("WIDGET_BLOCK_WITHOUT_DRAFT", `${field}.id`, "위젯 블록에 대응하는 draft가 없습니다."));
+        errors.push(createError("WIDGET_BLOCK_WITHOUT_DRAFT", `${field}.id`, "위젯 블록에 대응하는 draft가 없어요."));
       } else if (draft.menuPageId !== pageBlocks.menuPageId) {
-        errors.push(createError("WIDGET_PAGE_MISMATCH", `${field}.id`, "위젯 draft의 페이지와 블록 페이지가 다릅니다."));
+        errors.push(createError("WIDGET_PAGE_MISMATCH", `${field}.id`, "위젯 draft의 페이지와 블록 페이지가 달라요."));
       }
 
       blockWidgetsById.set(block.id, { pageId: pageBlocks.menuPageId, field });
@@ -392,7 +392,7 @@ function validateFinalSavePayloadRelations(
         createError(
           "TOO_MANY_WIDGETS_PER_PAGE",
           `contentBlocksByPage.${pageIndex}.blocks`,
-          `한 페이지에는 위젯을 최대 ${MAX_MENU_WIDGETS_PER_PAGE}개까지 등록할 수 있습니다.`,
+          `한 페이지에는 위젯을 최대 ${MAX_MENU_WIDGETS_PER_PAGE}개까지 등록할 수 있어요.`,
         ),
       );
     }
@@ -400,7 +400,7 @@ function validateFinalSavePayloadRelations(
 
   payload.widgetDrafts.forEach((draft, index) => {
     if (!blockWidgetsById.has(draft.id)) {
-      errors.push(createError("DRAFT_WITHOUT_WIDGET_BLOCK", `widgetDrafts.${index}.id`, "위젯 draft가 콘텐츠 순서에 포함되어 있지 않습니다."));
+      errors.push(createError("DRAFT_WITHOUT_WIDGET_BLOCK", `widgetDrafts.${index}.id`, "위젯 draft가 콘텐츠 순서에 포함되어 있지 않아요."));
     }
   });
 }

@@ -10,13 +10,13 @@ import { ORDER_READY_TEMPLATE_CONTENT, type MerchantTemplateStatus } from "@/lib
 export async function prepareMerchantAlimtalkTemplate(menuIdInput: string, { registerMissing = true } = {}): Promise<MerchantChannelResult> {
   const menuId = normalizeOrderManagementId(menuIdInput);
   const { context, supabase } = await requireMenuSiteWriteAccess(menuId, "menu.edit", "menu_order_settings");
-  if (!context.isOwner) return { error: "안내 메시지 연결은 사장님만 변경할 수 있습니다." };
+  if (!context.isOwner) return { error: "안내 메시지 연결은 사장님만 변경할 수 있어요." };
   const credentials = getMerchantChannelCredentials();
-  if (!credentials) return { error: "채널 연결을 준비하고 있습니다. 잠시 뒤 다시 확인해 주세요." };
+  if (!credentials) return { error: "채널 연결을 준비하고 있어요. 잠시 뒤 다시 확인해 주세요." };
   const reservation = await supabase.rpc("reserve_menu_alimtalk_template", { p_menu_id: menuId, p_actor_id: context.actorUserId }).single();
   if (reservation.error || !reservation.data?.sender_key) {
     const message = reservation.error?.message ?? "";
-    return { error: /TEMPLATE_COOLDOWN|TEMPLATE_BUSY/.test(message) ? "안내 메시지를 확인 중입니다. 잠시 뒤 다시 확인해 주세요."
+    return { error: /TEMPLATE_COOLDOWN|TEMPLATE_BUSY/.test(message) ? "안내 메시지를 확인 중이에요. 잠시 뒤 다시 확인해 주세요."
       : "매장 채널 연결과 소유자를 다시 확인해 주세요." };
   }
   const row = reservation.data;
@@ -35,7 +35,7 @@ export async function prepareMerchantAlimtalkTemplate(menuIdInput: string, { reg
         .eq("menu_site_id", menuId).eq("actor_id", context.actorUserId).eq("state", "connected")
         .eq("sender_key", binding.senderKey).eq("template_check_id", row.template_check_id!)
         .is("template_registration_started_at", null).select(MERCHANT_CHANNEL_COLUMNS).maybeSingle();
-      if (claimed.error || !claimed.data) return { error: "메시지 연결 상태가 변경됐습니다. 새로고침 후 확인해 주세요." };
+      if (claimed.error || !claimed.data) return { error: "메시지 연결 상태가 변경됐어요. 새로고침 후 확인해 주세요." };
       started = true;
       await provider.register(binding);
       status = "pending"; content = ORDER_READY_TEMPLATE_CONTENT;
@@ -45,7 +45,7 @@ export async function prepareMerchantAlimtalkTemplate(menuIdInput: string, { reg
     template_checked_at: new Date().toISOString() }).eq("menu_site_id", menuId).eq("actor_id", context.actorUserId)
     .eq("state", "connected").eq("sender_key", binding.senderKey).eq("template_check_id", row.template_check_id!)
     .select(MERCHANT_CHANNEL_COLUMNS).maybeSingle();
-  if (saved.error || !saved.data) return { error: "메시지 연결 상태를 저장하지 못했습니다. 새로고침 후 확인해 주세요." };
-  return { connection: merchantChannelView(saved.data), notice: status === "approved" ? "안내 메시지 승인을 확인했습니다."
-    : status === "pending" ? "안내 메시지는 심사 중입니다." : undefined };
+  if (saved.error || !saved.data) return { error: "메시지 연결 상태를 저장하지 못했어요. 새로고침 후 확인해 주세요." };
+  return { connection: merchantChannelView(saved.data), notice: status === "approved" ? "안내 메시지 승인을 확인했어요."
+    : status === "pending" ? "안내 메시지는 심사 중이에요." : undefined };
 }

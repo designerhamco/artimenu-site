@@ -7,9 +7,9 @@ const TYPE_OPTIONS: Array<{
   label: string;
   description: string;
 }> = [
-  { value: "image", label: "이미지", description: "이미지만 크게 보여줍니다." },
-  { value: "text", label: "텍스트", description: "공지나 안내 문구를 보여줍니다." },
-  { value: "image_text", label: "이미지 + 텍스트", description: "이미지와 설명을 함께 보여줍니다." },
+  { value: "image", label: "이미지", description: "이미지만 크게 보여 줘요." },
+  { value: "text", label: "텍스트", description: "공지나 안내 문구를 보여 줘요." },
+  { value: "image_text", label: "이미지 + 텍스트", description: "이미지와 설명을 함께 보여 줘요." },
 ];
 
 type MenuWidgetTypePickerProps = {

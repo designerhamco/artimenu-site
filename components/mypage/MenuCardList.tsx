@@ -100,7 +100,7 @@ export default function MenuCardList({ tabs, cards, allowVisibilityFilter, empty
         {result.totalPages > 1 ? <span className="sr-only">{hasConditions ? " · " : ""}{result.page}/{result.totalPages}페이지</span> : null}
       </p>
       {result.cards.length ? <div className="site-menu-card-list">{result.cards.map(card => <div key={card.key}>{card.content}</div>)}</div>
-        : hasConditions ? <EmptyState headingLevel={2} icon={<Search />} title="조건에 맞는 메뉴판이 없습니다" description="검색어 또는 필터 조건을 확인해 주세요."
+        : hasConditions ? <EmptyState headingLevel={2} icon={<Search />} title="조건에 맞는 메뉴판이 없어요" description="검색어 또는 필터 조건을 확인해 주세요."
           action={<div className="site-action-row">
             {query.trim() ? <Button type="button" variant="outline" onClick={() => changeQuery("")}>검색어 지우기</Button> : null}
             {filterCount ? <Button type="button" variant="outline" onClick={() => changeFilters(EMPTY_MENU_CARD_FILTERS)}>필터 초기화</Button> : null}

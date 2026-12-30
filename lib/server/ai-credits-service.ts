@@ -68,7 +68,7 @@ async function getMenuSiteOwner(adminSupabase: AdminClient, menuSiteId: string) 
     .eq("id", menuSiteId)
     .maybeSingle();
 
-  if (error) throw new Error(`메뉴판 소유자 확인에 실패했습니다: ${error.message}`);
+  if (error) throw new Error(`메뉴판 소유자 확인에 실패했어요: ${error.message}`);
   return data as MenuSiteOwnerRow | null;
 }
 
@@ -81,7 +81,7 @@ async function getAccountBalance(adminSupabase: AdminClient, userId: string) {
 
   if (error) {
     if (isMissingAiCreditTable(error)) return null;
-    throw new Error(`계정 AI 크레딧 정보를 불러오지 못했습니다: ${error.message}`);
+    throw new Error(`계정 AI 크레딧 정보를 불러오지 못했어요: ${error.message}`);
   }
 
   return data as unknown as AccountCreditBalanceRow | null;
@@ -111,7 +111,7 @@ export async function getAiCreditBalancesForMenuSites(menuSiteIds: string[]) {
     .select("id, user_id")
     .in("id", menuSiteIds);
 
-  if (menuSitesError) throw new Error(`메뉴판 소유자 확인에 실패했습니다: ${menuSitesError.message}`);
+  if (menuSitesError) throw new Error(`메뉴판 소유자 확인에 실패했어요: ${menuSitesError.message}`);
 
   const ownerRows = (menuSites ?? []) as MenuSiteOwnerRow[];
   if (ownerRows.length === 0) return new Map<string, AiCreditBalance>();
@@ -124,7 +124,7 @@ export async function getAiCreditBalancesForMenuSites(menuSiteIds: string[]) {
 
   if (error) {
     if (isMissingAiCreditTable(error)) return new Map(ownerRows.map((row) => [row.id, emptyBalance()]));
-    throw new Error(`계정 AI 크레딧 정보를 불러오지 못했습니다: ${error.message}`);
+    throw new Error(`계정 AI 크레딧 정보를 불러오지 못했어요: ${error.message}`);
   }
 
   const accountBalanceByUserId = new Map<string, AccountCreditBalanceRow>();
@@ -155,7 +155,7 @@ async function spendAiCreditsWithAccountBalanceFallback({
 }) {
   const accountBalance = await getAccountBalance(adminSupabase, userId);
   if (!accountBalance) {
-    throw new Error("AI 크레딧이 부족합니다. 크레딧을 충전하면 계속 사용할 수 있습니다.");
+    throw new Error("AI 크레딧이 부족해요. 크레딧을 충전하면 계속 사용할 수 있어요.");
   }
 
   const grantedCredits = positiveInteger(accountBalance.granted_credits);
@@ -165,7 +165,7 @@ async function spendAiCreditsWithAccountBalanceFallback({
   const remainingBefore = Math.max(0, totalCredits - usedCreditsBefore);
 
   if (remainingBefore < cost) {
-    throw new Error("AI 크레딧이 부족합니다. 크레딧을 충전하면 계속 사용할 수 있습니다.");
+    throw new Error("AI 크레딧이 부족해요. 크레딧을 충전하면 계속 사용할 수 있어요.");
   }
 
   const grantedRemainingBefore = Math.max(0, grantedCredits - usedCreditsBefore);
@@ -185,13 +185,13 @@ async function spendAiCreditsWithAccountBalanceFallback({
 
   if (updateError) {
     if (isMissingAiCreditTable(updateError)) {
-      throw new Error("AI 크레딧 테이블 migration 적용이 필요합니다.");
+      throw new Error("AI 크레딧 테이블 migration 적용이 필요해요.");
     }
-    throw new Error(updateError.message || "AI 크레딧 차감에 실패했습니다.");
+    throw new Error(updateError.message || "AI 크레딧 차감에 실패했어요.");
   }
 
   if (!updatedBalance) {
-    throw new Error("AI 크레딧 차감 중 잔액이 변경되었습니다. 다시 시도해주세요.");
+    throw new Error("AI 크레딧 차감 중 잔액이 변경됐어요. 다시 시도해 주세요.");
   }
 
   const { error: insertError } = await adminSupabase.from("ai_credit_transactions" as never).insert({
@@ -215,7 +215,7 @@ async function spendAiCreditsWithAccountBalanceFallback({
       .eq("id" as never, accountBalance.id as never)
       .eq("used_credits" as never, usedCreditsAfter as never);
 
-    throw new Error(insertError.message || "AI 크레딧 사용 내역 저장에 실패했습니다.");
+    throw new Error(insertError.message || "AI 크레딧 사용 내역 저장에 실패했어요.");
   }
 
   const latestAccountBalance = await getAccountBalance(adminSupabase, userId);
@@ -260,7 +260,7 @@ export async function grantAiWelcomeCreditsForFirstMenuCreation({
         },
       };
     }
-    throw Object.assign(new Error(error.message || "AI 크레딧 기본 지급에 실패했습니다."), {
+    throw Object.assign(new Error(error.message || "AI 크레딧 기본 지급에 실패했어요."), {
       code: error.code,
       details: error.details,
       hint: error.hint,
@@ -314,13 +314,13 @@ export async function purchaseAiCredits({
 
   if (error) {
     if (isMissingAiCreditTable(error)) {
-      throw Object.assign(new Error("AI 크레딧 테이블 migration 적용이 필요합니다."), {
+      throw Object.assign(new Error("AI 크레딧 테이블 migration 적용이 필요해요."), {
         code: error.code,
         details: error.details,
         hint: error.hint,
       });
     }
-    throw Object.assign(new Error(error.message || "AI 크레딧 충전에 실패했습니다."), {
+    throw Object.assign(new Error(error.message || "AI 크레딧 충전에 실패했어요."), {
       code: error.code,
       details: error.details,
       hint: error.hint,
@@ -361,7 +361,7 @@ export async function spendAiCredits({
 
   if (error) {
     if (isMissingAiCreditTable(error)) {
-      throw new Error("AI 크레딧 테이블 migration 적용이 필요합니다.");
+      throw new Error("AI 크레딧 테이블 migration 적용이 필요해요.");
     }
     if (isAmbiguousColumnError(error)) {
       return spendAiCreditsWithAccountBalanceFallback({
@@ -372,7 +372,7 @@ export async function spendAiCredits({
         cost,
       });
     }
-    throw new Error(error.message || "AI 크레딧 차감에 실패했습니다.");
+    throw new Error(error.message || "AI 크레딧 차감에 실패했어요.");
   }
 
   const result = Array.isArray(data) ? data[0] : data;
@@ -381,7 +381,7 @@ export async function spendAiCredits({
     : null;
 
   if (remainingCredits === null) {
-    throw new Error("AI 크레딧이 부족합니다. 크레딧을 충전하면 계속 사용할 수 있습니다.");
+    throw new Error("AI 크레딧이 부족해요. 크레딧을 충전하면 계속 사용할 수 있어요.");
   }
 
   const usedCredits = typeof (result as { used_credits?: unknown } | null)?.used_credits === "number"

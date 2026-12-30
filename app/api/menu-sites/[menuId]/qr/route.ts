@@ -22,6 +22,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ men
       return Response.json({ error: error.message }, { status: error.status, headers });
     }
     console.error("[menu-qr-downloads] failed to load QR list");
-    return Response.json({ error: "QR 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." }, { status: 500, headers });
+    return Response.json({ error: "QR 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요." }, { status: 500, headers });
   }
 }

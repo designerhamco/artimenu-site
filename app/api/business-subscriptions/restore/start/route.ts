@@ -135,7 +135,7 @@ function getPortOneDebug(error: unknown) {
 
 export async function POST(request: Request) {
   if (!isRestoreSubscriptionQaEnabled()) {
-    return jsonError("RESTORE_SUBSCRIPTION_QA_DISABLED", "재구독 복구 결제는 현재 QA 준비 중입니다.", 503);
+    return jsonError("RESTORE_SUBSCRIPTION_QA_DISABLED", "재구독 복구 결제는 현재 QA 준비 중이에요.", 503);
   }
 
   const supabase = await createClient();
@@ -144,14 +144,14 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return jsonError("UNAUTHORIZED", "로그인이 필요합니다.", 401);
+    return jsonError("UNAUTHORIZED", "로그인이 필요해요.", 401);
   }
 
   let body: RestoreStartBody;
   try {
     body = (await request.json()) as RestoreStartBody;
   } catch {
-    return jsonError("INVALID_JSON_BODY", "요청 본문이 올바른 JSON이 아닙니다.", 400, { userId: user.id });
+    return jsonError("INVALID_JSON_BODY", "요청 본문이 올바른 JSON이 아니에요.", 400, { userId: user.id });
   }
 
   const restoreMenuSiteId = getString(body.restoreMenuSiteId);
@@ -160,19 +160,19 @@ export async function POST(request: Request) {
   const acceptedRestoreTerms = body.acceptedRestoreTerms === true;
 
   if (!restoreMenuSiteId) {
-    return jsonError("RESTORE_MENU_SITE_ID_REQUIRED", "복구할 메뉴판 정보를 확인할 수 없습니다.", 400, { userId: user.id });
+    return jsonError("RESTORE_MENU_SITE_ID_REQUIRED", "복구할 메뉴판 정보를 확인할 수 없어요.", 400, { userId: user.id });
   }
 
   if (!selectedProductKey) {
-    return jsonError("RESTORE_PRODUCT_KEY_REQUIRED", "복구할 구독 상품을 선택해주세요.", 400, { userId: user.id, restoreMenuSiteId });
+    return jsonError("RESTORE_PRODUCT_KEY_REQUIRED", "복구할 구독 상품을 선택해 주세요.", 400, { userId: user.id, restoreMenuSiteId });
   }
 
   if (!acceptedRestoreTerms) {
-    return jsonError("RESTORE_TERMS_REQUIRED", "재구독 복구 결제 조건 확인이 필요합니다.", 400, { userId: user.id, restoreMenuSiteId, selectedProductKey });
+    return jsonError("RESTORE_TERMS_REQUIRED", "재구독 복구 결제 조건 확인이 필요해요.", 400, { userId: user.id, restoreMenuSiteId, selectedProductKey });
   }
 
   if (!billingKey) {
-    return jsonError("BILLING_KEY_REQUIRED", "빌링키가 없습니다.", 400, { userId: user.id, restoreMenuSiteId, selectedProductKey });
+    return jsonError("BILLING_KEY_REQUIRED", "빌링키가 없어요.", 400, { userId: user.id, restoreMenuSiteId, selectedProductKey });
   }
 
   const adminSupabase = createAdminClient();
@@ -190,7 +190,7 @@ export async function POST(request: Request) {
       return jsonError(error.code, error.message, error.status, { userId: user.id, restoreMenuSiteId, selectedProductKey });
     }
 
-    return jsonError("RESTORE_PREFLIGHT_FAILED", "복구 가능 상태 확인에 실패했습니다.", 500, {
+    return jsonError("RESTORE_PREFLIGHT_FAILED", "복구 가능 상태 확인에 실패했어요.", 500, {
       userId: user.id,
       restoreMenuSiteId,
       selectedProductKey,
@@ -200,7 +200,7 @@ export async function POST(request: Request) {
 
   const businessProfileId = restore.latestSubscription?.business_profile_id ?? null;
   if (!businessProfileId) {
-    return jsonError("BUSINESS_PROFILE_ID_MISSING", "기존 구독의 사업자 인증 정보를 확인할 수 없습니다.", 409, {
+    return jsonError("BUSINESS_PROFILE_ID_MISSING", "기존 구독의 사업자 인증 정보를 확인할 수 없어요.", 409, {
       userId: user.id,
       restoreMenuSiteId,
       selectedProductKey,
@@ -211,7 +211,7 @@ export async function POST(request: Request) {
   try {
     businessProfile = await getVerifiedBusinessProfile({ adminSupabase, userId: user.id, businessProfileId });
   } catch (error) {
-    return jsonError("BUSINESS_PROFILE_NOT_VERIFIED", "인증 완료된 사업자 정보가 필요합니다.", 403, {
+    return jsonError("BUSINESS_PROFILE_NOT_VERIFIED", "인증 완료된 사업자 정보가 필요해요.", 403, {
       userId: user.id,
       businessProfileId,
       message: error instanceof Error ? error.message : "unknown",
@@ -236,7 +236,7 @@ export async function POST(request: Request) {
       currency: restore.product.currency,
     });
   } catch (error) {
-    return jsonError("RESTORE_SUBSCRIPTION_INSERT_FAILED", "재구독 준비 기록 생성에 실패했습니다.", 500, {
+    return jsonError("RESTORE_SUBSCRIPTION_INSERT_FAILED", "재구독 준비 기록 생성에 실패했어요.", 500, {
       userId: user.id,
       restoreMenuSiteId,
       selectedProductKey,
@@ -259,7 +259,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     await markRestoreSubscriptionFailed(adminSupabase, subscriptionId);
-    return jsonError("PORTONE_RESTORE_FIRST_PAYMENT_FAILED", "재구독 첫 결제에 실패했습니다.", 502, {
+    return jsonError("PORTONE_RESTORE_FIRST_PAYMENT_FAILED", "재구독 첫 결제에 실패했어요.", 502, {
       userId: user.id,
       restoreMenuSiteId,
       selectedProductKey,
@@ -284,14 +284,14 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
-      message: "재구독 결제가 완료되어 메뉴판을 다시 이용할 수 있습니다.",
+      message: "재구독 결제가 완료되어 메뉴판을 다시 이용할 수 있어요.",
       menuSiteId: result.menuSiteId,
       slug: result.slug,
       subscriptionId,
       paymentId,
     });
   } catch (error) {
-    return jsonError("RESTORE_AFTER_PAYMENT_FAILED", "결제는 승인되었지만 메뉴판 복구 처리에 실패했습니다. 재결제하지 말고 고객지원으로 문의해주세요.", 500, {
+    return jsonError("RESTORE_AFTER_PAYMENT_FAILED", "결제는 승인되었지만 메뉴판 복구 처리에 실패했어요. 재결제하지 말고 고객지원으로 문의해 주세요.", 500, {
       userId: user.id,
       restoreMenuSiteId,
       selectedProductKey,

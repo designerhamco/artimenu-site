@@ -6,13 +6,13 @@ export type SignInErrorLike = {
 };
 
 const SIGN_IN_ERROR_MESSAGES: Record<string, string> = {
-  "account-deleted": "탈퇴 처리된 계정입니다.",
+  "account-deleted": "탈퇴 처리된 계정이에요.",
   "captcha-failed": CAPTCHA_FAILED_MESSAGE,
-  "email-not-confirmed": "이메일 인증을 완료한 후 로그인해주세요.",
-  "invalid-credentials": "이메일 또는 비밀번호가 올바르지 않습니다.",
-  "missing-fields": "이메일과 비밀번호를 입력해주세요.",
-  "sign-in-failed": "로그인 중 문제가 발생했습니다. 잠시 후 다시 시도해주세요.",
-  "user-banned": "로그인이 제한된 계정입니다. 고객센터에 문의해주세요.",
+  "email-not-confirmed": "이메일 인증을 완료한 후 로그인해 주세요.",
+  "invalid-credentials": "이메일 또는 비밀번호가 올바르지 않아요.",
+  "missing-fields": "이메일과 비밀번호를 입력해 주세요.",
+  "sign-in-failed": "로그인 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.",
+  "user-banned": "로그인이 제한된 계정이에요. 고객센터에 문의해 주세요.",
 };
 
 export function getSignInErrorCode(error: SignInErrorLike) {

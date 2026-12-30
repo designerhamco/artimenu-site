@@ -38,8 +38,8 @@ export function getMenuCatalogImportModeLabel(mode: MenuCatalogImportMode) {
 
 export function getMenuCatalogImportModeDescription(mode: MenuCatalogImportMode) {
   return mode === "linked"
-    ? "가져온 카테고리와 메뉴의 공통 정보가 두 메뉴판에서 함께 변경됩니다. 배치와 디자인은 각각 유지됩니다."
-    : "현재 메뉴 내용을 한 번만 복사합니다. 이후 변경사항은 다른 메뉴판에 반영되지 않습니다.";
+    ? "가져온 카테고리와 메뉴의 공통 정보가 두 메뉴판에서 함께 변경돼요. 배치와 디자인은 각각 유지돼요."
+    : "현재 메뉴 내용을 한 번만 복사해요. 이후 변경사항은 다른 메뉴판에 반영되지 않아요.";
 }
 
 export function getMenuCatalogImportResultMessage(input: {
@@ -48,6 +48,6 @@ export function getMenuCatalogImportResultMessage(input: {
 }) {
   const count = Number.isFinite(input.itemCount) && input.itemCount >= 0 ? Math.floor(input.itemCount) : 0;
   return input.mode === "linked"
-    ? `메뉴 ${count}개를 가져오고 공통 메뉴 연결을 시작했습니다.`
-    : `메뉴 ${count}개를 독립 복사본으로 가져왔습니다.`;
+    ? `메뉴 ${count}개를 가져오고 공통 메뉴 연결을 시작했어요.`
+    : `메뉴 ${count}개를 독립 복사본으로 가져왔어요.`;
 }

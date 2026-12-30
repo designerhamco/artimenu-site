@@ -16,7 +16,7 @@ export async function saveOrderPointDrafts({ revision, document, added, names, c
     for (const point of added) {
       if (ids[point.id]) continue;
       const result = await create(point);
-      if (result.status !== "success" || !result.tableId) throw new Error(result.message || "테이블·키오스크를 저장하지 못했습니다.");
+      if (result.status !== "success" || !result.tableId) throw new Error(result.message || "테이블·키오스크를 저장하지 못했어요.");
       ids[point.id] = result.tableId; wrote = true; onCreated(point.id, result.tableId);
     }
     for (const [id, name] of Object.entries(names)) {
@@ -29,6 +29,6 @@ export async function saveOrderPointDrafts({ revision, document, added, names, c
     return result;
   } catch (error) {
     const message = error instanceof Error ? error.message : "연결을 확인하고 다시 시도해 주세요.";
-    return { status: "error", message: `${wrote ? "일부 등록·이름 변경은 저장됐지만 전체 저장을 완료하지 못했습니다. 초안은 유지됩니다. 다시 저장해 주세요. " : "저장하지 못했습니다. 초안은 유지됩니다. "}${message}` };
+    return { status: "error", message: `${wrote ? "일부 등록·이름 변경은 저장됐지만 전체 저장을 완료하지 못했어요. 초안은 유지돼요. 다시 저장해 주세요. " : "저장하지 못했어요. 초안은 유지돼요. "}${message}` };
   }
 }

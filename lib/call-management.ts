@@ -19,7 +19,7 @@ export class CallManagementInputError extends Error {
 
 export function normalizeCallId(value: unknown) {
   if (typeof value !== "string" || !UUID_PATTERN.test(value)) {
-    throw new CallManagementInputError("올바른 호출 식별자가 필요합니다.");
+    throw new CallManagementInputError("올바른 호출 식별자가 필요해요.");
   }
   return value;
 }
@@ -40,7 +40,7 @@ export function assertStaffCallTransition(
   const expected = getNextStaffCallStatus(currentStatus);
   const finishAtOnce = currentStatus === "pending" && nextStatus === "completed";
   if ((nextStatus !== expected && !finishAtOnce) || (nextStatus !== "acknowledged" && nextStatus !== "completed")) {
-    throw new CallManagementInputError("호출 상태는 접수 확인 후 완료 순서로만 변경할 수 있습니다.");
+    throw new CallManagementInputError("호출 상태는 접수 확인 후 완료 순서로만 변경할 수 있어요.");
   }
   return nextStatus;
 }

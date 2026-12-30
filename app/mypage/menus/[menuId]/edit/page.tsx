@@ -897,7 +897,7 @@ function LockedMenuEditorScreen({ site, accessState }: { site: MenuSite; accessS
   const statusLabel = accessState?.statusLabel ?? (isMenuSiteStatus(site.status) ? statusLabels[site.status] : "이용 제한");
   const message =
     accessState?.message ??
-    "서비스 이용 기간이 종료되었거나 결제 확인이 필요해 이 메뉴판을 편집할 수 없습니다. 보관 기간 안에 재구독하거나 결제를 정상화하면 기존 데이터를 다시 사용할 수 있습니다.";
+    "서비스 이용 기간이 종료되었거나 결제 확인이 필요해 이 메뉴판을 편집할 수 없어요. 보관 기간 안에 재구독하거나 결제를 정상화하면 기존 데이터를 다시 사용할 수 있어요.";
   const templateDisplayName = getMenuDesignDisplayName(site.template_key, site.template_category, site.settings);
 
   return (
@@ -913,10 +913,10 @@ function LockedMenuEditorScreen({ site, accessState }: { site: MenuSite; accessS
               <Badge>{statusLabel}</Badge>
               <Badge>{templateDisplayName}</Badge>
             </div>
-            <h1 className="type-subsection-title mt-6 text-zinc-950">이 메뉴판은 현재 편집할 수 없습니다.</h1>
+            <h1 className="type-subsection-title mt-6 text-zinc-950">이 메뉴판은 현재 편집할 수 없어요.</h1>
             <p className="mt-4 break-keep text-copy font-medium leading-relaxed text-zinc-600">{message}</p>
             <p className="site-notice site-notice-warning mt-4 p-4">
-              보관/만료 상태에서는 편집, 저장, 이미지 업로드, 샘플 되돌리기, 공개 설정 변경이 제한됩니다. 미리보기로 기존 메뉴판 상태는 확인할 수 있습니다.
+              보관/만료 상태에서는 편집, 저장, 이미지 업로드, 샘플 되돌리기, 공개 설정 변경이 제한돼요. 미리보기로 기존 메뉴판 상태는 확인할 수 있어요.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               {accessState?.canOwnerPreview ? (
@@ -1134,7 +1134,7 @@ function FinalSaveFeedback({ error }: { error?: string | null }) {
 function normalizeFinalSaveError(error?: string | null) {
   if (!error) return null;
   if (error.includes("배지 문구는 최대")) {
-    return "일부 메뉴 아이템 입력값을 확인해주세요.";
+    return "일부 메뉴 아이템 입력값을 확인해 주세요.";
   }
   return error;
 }
@@ -1159,10 +1159,10 @@ function CustomEditorUnavailable({ siteName }: { siteName: string }) {
             <ArrowLeft size={16} className="inline-block align-text-bottom" aria-hidden="true" /> 메뉴판 목록으로
           </Link>
           <section className="site-card site-editor-panel p-6 sm:p-8">
-            <h1 className="type-subsection-title text-zinc-950">아티메뉴 커스텀은 맞춤 제작형 서비스입니다.</h1>
+            <h1 className="type-subsection-title text-zinc-950">아티메뉴 커스텀은 맞춤 제작형 서비스예요.</h1>
             <div className="mt-5 space-y-3 break-keep text-copy font-semibold leading-relaxed text-zinc-500">
-              <p>담당자 상담을 통해 제작이 진행되며, 일반 편집 페이지에서는 수정할 수 없습니다.</p>
-              <p>{siteName} 프로젝트는 상담 및 제작 진행 상황에 맞춰 별도로 안내됩니다.</p>
+              <p>담당자 상담을 통해 제작이 진행되며, 일반 편집 페이지에서는 수정할 수 없어요.</p>
+              <p>{siteName} 프로젝트는 상담 및 제작 진행 상황에 맞춰 별도로 안내돼요.</p>
             </div>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/mypage" className="site-button site-button-primary">
@@ -1188,10 +1188,10 @@ function SchedulePlaceholder() {
   return (
     <SectionCard title="일정표 관리">
       <div className="site-section site-editor-subpanel p-6">
-        <h3 className="type-content-title text-zinc-950">일정표형 템플릿은 준비 중입니다.</h3>
+        <h3 className="type-content-title text-zinc-950">일정표형 템플릿은 준비 중이에요.</h3>
         <div className="mt-3 space-y-2 break-keep text-copy font-semibold leading-relaxed text-zinc-500">
-          <p>이번 1차 작업에서는 템플릿 유형, 관리자 라벨, 탭 구성만 준비합니다.</p>
-          <p>schedule_items 테이블, 일정 CRUD, 공개 일정표 렌더링은 2차 개발에서 추가할 예정입니다.</p>
+          <p>이번 1차 작업에서는 템플릿 유형, 관리자 라벨, 탭 구성만 준비해요.</p>
+          <p>schedule_items 테이블, 일정 CRUD, 공개 일정표 렌더링은 2차 개발에서 추가할 예정이에요.</p>
         </div>
       </div>
     </SectionCard>
@@ -1284,7 +1284,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   const canViewPublic = Boolean(accessState?.canViewPublic);
   const canDownloadQr = Boolean(accessState?.canDownloadQr);
   const readOnlyMessage =
-    accessState?.message ?? "체험 기간이 종료되어 편집과 공개가 제한되었습니다. 월 구독으로 전환하면 기존 메뉴판을 이어서 사용할 수 있습니다.";
+    accessState?.message ?? "체험 기간이 종료되어 편집과 공개가 제한됐어요. 월 구독으로 전환하면 기존 메뉴판을 이어서 사용할 수 있어요.";
   const [
     { data: menuPagesData },
     { data: categoriesData },
@@ -1443,7 +1443,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
       itemPriceColumnValuesError.message.toLowerCase().includes("does not exist") ||
       itemPriceColumnValuesError.code === "42P01");
   if (itemPriceColumnValuesError && !isMissingItemPriceColumnValuesTable) {
-    redirect(`/mypage/menus/${menuId}/edit?tab=menu&error=${encodeURIComponent(`가격 옵션 컬럼 가격값 확인에 실패했습니다: ${itemPriceColumnValuesError.message}`)}`);
+    redirect(`/mypage/menus/${menuId}/edit?tab=menu&error=${encodeURIComponent(`가격 옵션 컬럼 가격값 확인에 실패했어요: ${itemPriceColumnValuesError.message}`)}`);
   }
   const priceColumnValueSortOrderByColumnId = new Map<string, number>();
   priceColumnsByCategoryId.forEach((columns) => {
@@ -1619,8 +1619,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   const usesSeparateLogoSlot = site.template_key === "cafe_noir_a";
   const logoReplacesNameLabel = usesSeparateLogoSlot ? "공개 메뉴판에 로고 표시" : "공개 메뉴판에서 매장명 대신 로고를 표시";
   const logoReplacesNameDescription = usesSeparateLogoSlot
-    ? "로고가 등록되어 있고 이 옵션이 켜져 있으면, 공개 메뉴판의 로고 영역에 로고가 표시됩니다."
-    : "로고가 등록되어 있고 이 옵션이 켜져 있으면, 공개 메뉴판의 매장명 위치에 로고가 표시됩니다.";
+    ? "로고가 등록되어 있고 이 옵션이 켜져 있으면, 공개 메뉴판의 로고 영역에 로고가 표시돼요."
+    : "로고가 등록되어 있고 이 옵션이 켜져 있으면, 공개 메뉴판의 매장명 위치에 로고가 표시돼요.";
   const supportsFooterStoreInfo = templateCapabilities.footerStoreInfo;
   const logoReplacesName = siteSettings.logo_replaces_name === true;
   const hasFooterNotice1 = Object.prototype.hasOwnProperty.call(siteSettings, "footer_notice_1");
@@ -1825,7 +1825,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     }
 
     if (item.key === "publish" && !canManagePublish) {
-      return [{ ...item, disabledReason: "현재 직원 역할에는 공개 설정 권한이 없습니다." }];
+      return [{ ...item, disabledReason: "현재 직원 역할에는 공개 설정 권한이 없어요." }];
     }
 
     if (item.key === "cover" && coverTabLabel) {
@@ -1908,23 +1908,23 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
         menuId={site.id}
         target="site-logo-draft"
         currentUrl={site.logo_url}
-        description={useBasicEditorLayout ? "메뉴판에 표시될 로고를 등록하세요. 등록하지 않는 경우 매장명이 노출됩니다." : "공개 메뉴판에서는 템플릿별 안전 크기 안에서 비율에 맞춰 표시됩니다."}
+        description={useBasicEditorLayout ? "메뉴판에 표시될 로고를 등록하세요. 등록하지 않는 경우 매장명이 노출돼요." : "공개 메뉴판에서는 템플릿별 안전 크기 안에서 비율에 맞춰 표시돼요."}
         fileGuidance="최대 2MB · 가로 512px 이상 · 투명 배경 PNG 권장 (JPG, WebP도 가능)"
         optimizationGuidance={useBasicEditorLayout ? "" : undefined}
         deferredDeleteName="delete_logo_image"
         draftImageUrlInputName="draft_logo_image_url"
         draftImagePathInputName="draft_logo_image_path"
-        uploadSuccessMessage="새 로고 이미지는 저장 후 공개 메뉴판에 반영됩니다."
-        deleteSuccessMessage="로고 이미지가 임시 삭제되었습니다. 저장 후 공개 메뉴판에 반영됩니다."
+        uploadSuccessMessage="새 로고 이미지는 저장 후 공개 메뉴판에 반영돼요."
+        deleteSuccessMessage="로고 이미지가 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요."
         deleteConfirmTitle="이 로고 이미지를 삭제할까요?"
-        deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않습니다."
+        deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않아요."
       />
       {!useBasicEditorLayout && logoVisibilityField}
     </div>
   );
   const storeNoticeFields = (
     <div className={useBasicEditorLayout ? "site-basic-editor-notices" : "grid gap-4 md:grid-cols-3"} data-editor-span={useBasicEditorLayout ? "full" : undefined}>
-      {usesTopRowCopyLimit && <p className="type-caption md:col-span-3" data-editor-span="full">PC·태블릿에서는 안내사항 1·2·3을 합쳐 최대 3줄까지 표시하며, 문구가 길면 …으로 표시될 수 있습니다. 짧고 간결하게 입력해주세요.</p>}
+      {usesTopRowCopyLimit && <p className="type-caption md:col-span-3" data-editor-span="full">PC·태블릿에서는 안내사항 1·2·3을 합쳐 최대 3줄까지 표시하며, 문구가 길면 …으로 표시될 수 있어요. 짧고 간결하게 입력해 주세요.</p>}
       <div className={useBasicEditorLayout ? "site-field-stack" : undefined}>
         <FieldLabel htmlFor="editor-notice-1">안내사항 1</FieldLabel>
         <TextArea
@@ -1937,7 +1937,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
           placeholder={useBasicEditorLayout ? "예: Wi-Fi REAL_MATCHA · PW 1234-5678" : "예: 매일 10:00~22:00"}
           helperText={
             <>
-              {!useBasicEditorLayout && `입력한 문구만 표시됩니다. 최대 ${templateContentLimits.footerNotice}자까지 입력할 수 있습니다.`}
+              {!useBasicEditorLayout && `입력한 문구만 표시돼요. 최대 ${templateContentLimits.footerNotice}자까지 입력할 수 있어요.`}
               {basicFooterNotice1Error && <span className="mt-1 block text-red-600">{basicFooterNotice1Error}</span>}
             </>
           }
@@ -1955,7 +1955,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
           placeholder={useBasicEditorLayout ? "예: Instagram @artimenu.official" : "예: 포장 가능 · 주차 가능"}
           helperText={
             <>
-              {!useBasicEditorLayout && `업종에 맞는 짧은 안내를 입력하세요. 최대 ${templateContentLimits.footerNotice}자까지 입력할 수 있습니다.`}
+              {!useBasicEditorLayout && `업종에 맞는 짧은 안내를 입력하세요. 최대 ${templateContentLimits.footerNotice}자까지 입력할 수 있어요.`}
               {basicFooterNotice2Error && <span className="mt-1 block text-red-600">{basicFooterNotice2Error}</span>}
             </>
           }
@@ -1973,7 +1973,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
           placeholder={useBasicEditorLayout ? "예: 포장 주문 가능" : "예: Instagram @artimenu_official"}
           helperText={
             <>
-              {!useBasicEditorLayout && `링크가 아닌 단순 텍스트로 표시됩니다. 최대 ${templateContentLimits.footerNotice}자까지 입력할 수 있습니다.`}
+              {!useBasicEditorLayout && `링크가 아닌 단순 텍스트로 표시돼요. 최대 ${templateContentLimits.footerNotice}자까지 입력할 수 있어요.`}
               {basicFooterNotice3Error && <span className="mt-1 block text-red-600">{basicFooterNotice3Error}</span>}
             </>
           }
@@ -1995,18 +1995,18 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     />
   ) : accessState?.canUseAi ? (
     <div className="site-notice site-notice-info p-4">
-      AI 기능은 소유자의 크레딧을 사용합니다. 크레딧 충전은 소유자에게 요청해주세요.
+      AI 기능은 소유자의 크레딧을 사용해요. 크레딧 충전은 소유자에게 요청해 주세요.
     </div>
   ) : (
     <div className="site-notice site-notice-warning p-4">
-      현재 메뉴판은 서비스 이용 기간이 종료되어 AI 기능을 사용할 수 없습니다.
+      현재 메뉴판은 서비스 이용 기간이 종료되어 AI 기능을 사용할 수 없어요.
     </div>
   );
 
   const editorTemplateLabel = (
     <div className="site-editor-template-label">
       <span>{useBasicEditorLayout ? `선택한 템플릿: ${templateDisplayName}` : templateDisplayName}</span>
-      <HelpTooltip label="템플릿 도움말">디자인 탭에서 같은 서비스의 다른 템플릿으로 변경할 수 있습니다.</HelpTooltip>
+      <HelpTooltip label="템플릿 도움말">디자인 탭에서 같은 서비스의 다른 템플릿으로 변경할 수 있어요.</HelpTooltip>
     </div>
   );
 
@@ -2047,16 +2047,16 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
               menuId={site.id}
               target="site-logo-draft"
               currentUrl={site.logo_url}
-              description="메뉴판에 표시될 로고를 등록하세요. 등록하지 않는 경우 매장명이 노출됩니다."
+              description="메뉴판에 표시될 로고를 등록하세요. 등록하지 않는 경우 매장명이 노출돼요."
               fileGuidance="최대 2MB · 가로 512px 이상 · 투명 배경 PNG 권장 (JPG, WebP도 가능)"
               optimizationGuidance=""
               deferredDeleteName="delete_logo_image"
               draftImageUrlInputName="draft_logo_image_url"
               draftImagePathInputName="draft_logo_image_path"
-              uploadSuccessMessage="새 로고 이미지는 저장 후 공개 메뉴판에 반영됩니다."
-              deleteSuccessMessage="로고 이미지가 임시 삭제되었습니다. 저장 후 공개 메뉴판에 반영됩니다."
+              uploadSuccessMessage="새 로고 이미지는 저장 후 공개 메뉴판에 반영돼요."
+              deleteSuccessMessage="로고 이미지가 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요."
               deleteConfirmTitle="이 로고 이미지를 삭제할까요?"
-              deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않습니다."
+              deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않아요."
             />
           )}
           {supportsBasicBrandDescription && (
@@ -2065,7 +2065,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
               htmlFor="editor-brand-description"
               label="매장 소개"
               counter={{ name: "brand_description", initialLength: (site.brand_description ?? "").length, maxLength: templateContentLimits.brandDescription }}
-              help={usesTopRowCopyLimit ? "메뉴판 상단에 표시되는 소개 문구예요. PC·태블릿에서는 최대 3줄까지 표시되며, 문구가 길면 …으로 표시될 수 있습니다." : "메뉴판 상단에 표시되는 소개 문구예요."}
+              help={usesTopRowCopyLimit ? "메뉴판 상단에 표시되는 소개 문구예요. PC·태블릿에서는 최대 3줄까지 표시되며, 문구가 길면 …으로 표시될 수 있어요." : "메뉴판 상단에 표시되는 소개 문구예요."}
               error={basicBrandDescriptionError}
               errorId="editor-brand-description-error"
             >
@@ -2075,7 +2075,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                 rows={3}
                 defaultValue={site.brand_description ?? ""}
                 maxLength={templateContentLimits.brandDescription}
-                placeholder="예: 신선한 재료와 정성스러운 서비스로 매일의 시간을 더 특별하게 만드는 공간입니다."
+                placeholder="예: 신선한 재료와 정성스러운 서비스로 매일의 시간을 더 특별하게 만드는 공간이에요."
                 aria-invalid={basicBrandDescriptionError ? true : undefined}
                 aria-describedby={basicBrandDescriptionError ? "editor-brand-description-error" : undefined}
               />
@@ -2132,7 +2132,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     name: "menu_cover_enabled",
     label: coverToggleLabel,
     defaultChecked: menuCoverEnabled,
-    inactiveMessage: `${coverToggleLabel}을 켜면 아래 설정을 편집할 수 있습니다. 꺼도 기존 입력값은 삭제되지 않습니다.`,
+    inactiveMessage: `${coverToggleLabel}을 켜면 아래 설정을 편집할 수 있어요. 꺼도 기존 입력값은 삭제되지 않아요.`,
   };
   const coverFields = (
     <>
@@ -2153,7 +2153,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                           required
                           maxLength={MENU_FIELD_LIMITS.menuSites.menuCoverTitle}
                           placeholder={isPriceListTemplate ? "예: 우리 매장의 대표 서비스 안내" : "예: 오늘의 대표 메뉴"}
-                          helperText={isPriceListTemplate ? "가격표 상단에 표시할 대표 제목입니다." : "메뉴 영역 상단에 표시되는 제목입니다."}
+                          helperText={isPriceListTemplate ? "가격표 상단에 표시할 대표 제목이에요." : "메뉴 영역 상단에 표시되는 제목이에요."}
                         />
                       </div>
                     )}
@@ -2167,7 +2167,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                           required
                           maxLength={MENU_FIELD_LIMITS.menuSites.menuCoverDescription}
                           placeholder={isPriceListTemplate ? "예: 기본 관리부터 프리미엄 케어까지, 필요한 서비스를 한눈에 확인해보세요." : "예: 매장의 대표 메뉴와 추천 구성을 소개해보세요."}
-                          helperText={`${isPriceListTemplate ? "가격표 소개 문구" : "메뉴 소개 문구"}를 입력해주세요. 최대 ${MENU_FIELD_LIMITS.menuSites.menuCoverDescription}자까지 입력할 수 있습니다.`}
+                          helperText={`${isPriceListTemplate ? "가격표 소개 문구" : "메뉴 소개 문구"}를 입력해 주세요. 최대 ${MENU_FIELD_LIMITS.menuSites.menuCoverDescription}자까지 입력할 수 있어요.`}
                         />
                       </div>
                     )}
@@ -2183,7 +2183,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                             aria-label="커버 배경색 선택"
                           />
                           <p className="break-keep text-support font-medium leading-relaxed text-zinc-400">
-                            이미지가 없으면 커버 전체에 표시되고, 이미지가 있으면 이미지 위에 겹쳐집니다.
+                            이미지가 없으면 커버 전체에 표시되고, 이미지가 있으면 이미지 위에 겹쳐져요.
                           </p>
                         </div>
                         <div className="mt-5 border-t border-zinc-100 pt-4">
@@ -2202,7 +2202,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                           defaultChecked={coverImageVisible}
                         />
                         <p className="mt-2 break-keep type-footnote text-zinc-600">
-                          꺼도 등록된 커버 이미지는 삭제되지 않습니다. 다시 켜면 저장된 이미지를 그대로 사용할 수 있습니다.
+                          꺼도 등록된 커버 이미지는 삭제되지 않아요. 다시 켜면 저장된 이미지를 그대로 사용할 수 있어요.
                         </p>
                       </div>
                     )}
@@ -2213,13 +2213,13 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                           menuId={site.id}
                           target="site-cover-draft"
                           currentUrl={site.cover_image_url}
-                          description={isPriceListTemplate ? "매장 분위기, 대표 시술, 서비스 이미지를 등록해주세요." : "메뉴판 첫 화면이나 상단 영역에 사용할 이미지를 등록해주세요."}
+                          description={isPriceListTemplate ? "매장 분위기, 대표 시술, 서비스 이미지를 등록해 주세요." : "메뉴판 첫 화면이나 상단 영역에 사용할 이미지를 등록해 주세요."}
                           deferredDeleteName="delete_cover_image"
                           draftImageUrlInputName="draft_cover_image_url"
                           draftImagePathInputName="draft_cover_image_path"
-                          uploadSuccessMessage="새 커버 이미지는 저장 후 공개 메뉴판에 반영됩니다."
+                          uploadSuccessMessage="새 커버 이미지는 저장 후 공개 메뉴판에 반영돼요."
                           deleteConfirmTitle="이 커버 이미지를 삭제할까요?"
-                          deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않습니다."
+                          deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않아요."
                         />
                       </div>
                     )}
@@ -2241,7 +2241,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                         <div className="mb-4">
                           <h3 className="type-content-title text-zinc-950">대표 추천 메뉴</h3>
                           <p className="mt-2 break-keep text-copy font-semibold leading-relaxed text-zinc-500">
-                            대표 추천 메뉴는 일부 템플릿에서 커버 이미지 영역의 메뉴 정보로 표시됩니다. 커버 이미지는 별도로 등록한 이미지만 사용합니다.
+                            대표 추천 메뉴는 일부 템플릿에서 커버 이미지 영역의 메뉴 정보로 표시돼요. 커버 이미지는 별도로 등록한 이미지만 사용해요.
                           </p>
                         </div>
                         <div className="grid gap-5">
@@ -2257,12 +2257,12 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                               defaultValue={pageSettings.featured_item_id ?? ""}
                               helperText={
                                 <>
-                                  대표 추천 메뉴 사용을 켠 경우 필수입니다. 메뉴 이미지는 커버 이미지 대체로 사용되지 않습니다.
+                                  대표 추천 메뉴 사용을 켠 경우 필수예요. 메뉴 이미지는 커버 이미지 대체로 사용되지 않아요.
                                   {coverFeaturedItemError && <span className="mt-1 block text-red-600">{coverFeaturedItemError}</span>}
                                 </>
                               }
                             >
-                              <option value="">대표로 보여줄 메뉴를 선택해주세요</option>
+                              <option value="">대표로 보여줄 메뉴를 선택해 주세요</option>
                               {selectedFeaturedItemInactive && selectedFeaturedItem && (
                                 <option value={selectedFeaturedItem.id} disabled>
                                   {selectedFeaturedItem.name} · 숨김 처리됨
@@ -2277,15 +2277,15 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                             {selectedFeaturedItemInactive && (
                               <p className="site-notice site-notice-warning mt-3 break-keep p-4 text-copy font-medium leading-relaxed">
                                 {selectedFeaturedItem
-                                  ? `선택한 대표 추천 메뉴 “${selectedFeaturedItem.name}”이 숨김 처리되어 공개 메뉴판에는 표시되지 않습니다.`
-                                  : "선택한 대표 추천 메뉴가 삭제되었거나 존재하지 않아 공개 메뉴판에는 표시되지 않습니다."}{" "}
-                                선택을 해제하려면 “대표 추천 메뉴 사용”을 끄거나 선택값을 비운 뒤 저장해주세요.
+                                  ? `선택한 대표 추천 메뉴 “${selectedFeaturedItem.name}”이 숨김 처리되어 공개 메뉴판에는 표시되지 않아요.`
+                                  : "선택한 대표 추천 메뉴가 삭제되었거나 존재하지 않아 공개 메뉴판에는 표시되지 않아요."}{" "}
+                                선택을 해제하려면 “대표 추천 메뉴 사용”을 끄거나 선택값을 비운 뒤 저장해 주세요.
                               </p>
                             )}
                           </div>
                           {!templateCapabilities.featuredItemHero && (
                             <p className="site-notice site-notice-warning break-keep p-4 text-copy font-medium leading-relaxed">
-                              현재 선택한 템플릿은 대표 추천 메뉴 영역을 사용하지 않습니다. 설정값은 저장되지만 공개 메뉴판에는 표시되지 않을 수 있습니다.
+                              현재 선택한 템플릿은 대표 추천 메뉴 영역을 사용하지 않아요. 설정값은 저장되지만 공개 메뉴판에는 표시되지 않을 수 있어요.
                             </p>
                           )}
                         </div>
@@ -2365,9 +2365,9 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
               deferredDeleteName="delete_cover_image"
               draftImageUrlInputName="draft_cover_image_url"
               draftImagePathInputName="draft_cover_image_path"
-              uploadSuccessMessage="새 커버 이미지는 저장 후 공개 메뉴판에 반영됩니다."
+              uploadSuccessMessage="새 커버 이미지는 저장 후 공개 메뉴판에 반영돼요."
               deleteConfirmTitle="이 커버 이미지를 삭제할까요?"
-              deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않습니다."
+              deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않아요."
             />
           )}
         </AmCard>
@@ -2537,7 +2537,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     <>
         {!accessContext.isOwner && (
           <div className="site-notice site-notice-info mb-5 p-4 text-copy font-medium leading-relaxed">
-            직원 권한으로 편집 중입니다. AI는 메뉴판 소유자의 크레딧을 사용하며, 충전과 결제 관리는 소유자만 할 수 있습니다.
+            직원 권한으로 편집 중이에요. AI는 메뉴판 소유자의 크레딧을 사용하며, 충전과 결제 관리는 소유자만 할 수 있어요.
           </div>
         )}
         {permissionTabNotice ? (
@@ -2577,11 +2577,11 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
       meta={`베이직 · ${templateDisplayName} 템플릿${staffRoleLabel ? ` · 직원 · ${staffRoleLabel}` : ""}`}
       address={publicUrl}
       copyButton={<PublicAddressCopyButton url={publicUrl} appearance="renewal" />}
-      preview={canPreview ? { href: previewUrl } : { disabledReason: "미리보기를 사용할 수 없는 상태입니다." }}
-      publicMenu={canViewPublic ? { href: publicUrl } : { disabledReason: "공개 중인 활성 메뉴판에서만 사용할 수 있습니다." }}
-      qr={canViewPublic && canDownloadQr ? null : canViewPublic ? null : { disabledReason: "공개 중인 메뉴판에서만 QR을 다운로드할 수 있습니다." }}
+      preview={canPreview ? { href: previewUrl } : { disabledReason: "미리보기를 사용할 수 없는 상태예요." }}
+      publicMenu={canViewPublic ? { href: publicUrl } : { disabledReason: "공개 중인 활성 메뉴판에서만 사용할 수 있어요." }}
+      qr={canViewPublic && canDownloadQr ? null : canViewPublic ? null : { disabledReason: "공개 중인 메뉴판에서만 QR을 다운로드할 수 있어요." }}
       qrDialog={canViewPublic && canDownloadQr ? <MenuQrDownloadModal menuSiteId={site.id} menuName={site.name} triggerLabel="QR" triggerAriaLabel="QR 다운로드" triggerClassName="am-btn" /> : undefined}
-      importMenu={accessContext.isOwner && site.status === "draft" && !isReadOnly ? { href: `/mypage/menus/${site.id}/import` } : accessContext.isOwner ? { disabledReason: "편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있습니다." } : null}
+      importMenu={accessContext.isOwner && site.status === "draft" && !isReadOnly ? { href: `/mypage/menus/${site.id}/import` } : accessContext.isOwner ? { disabledReason: "편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있어요." } : null}
       credit={accessContext.isOwner && accessState?.canUseAi ? (
         <AiCreditRechargePanel
           menuSiteId={site.id}
@@ -2626,7 +2626,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                       maxLength={MENU_FIELD_LIMITS.menuSites.name}
                       helperText={
                         <>
-                          {useBasicEditorLayout ? "언제든 변경할 수 있어요." : `마이페이지에서 구분할 이름입니다. 최대 ${MENU_FIELD_LIMITS.menuSites.name}자까지 입력할 수 있습니다.`}
+                          {useBasicEditorLayout ? "언제든 변경할 수 있어요." : `마이페이지에서 구분할 이름이에요. 최대 ${MENU_FIELD_LIMITS.menuSites.name}자까지 입력할 수 있어요.`}
                           {basicNameError && <span className="mt-1 block text-red-600">{basicNameError}</span>}
                         </>
                       }
@@ -2643,7 +2643,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                       maxLength={templateContentLimits.restaurantName}
                       helperText={
                         <>
-                          {useBasicEditorLayout ? "메뉴판에 표시될 매장명을 입력하세요." : `공개 메뉴판에 표시될 매장명입니다. 최대 ${templateContentLimits.restaurantName}자까지 입력할 수 있습니다.`}
+                          {useBasicEditorLayout ? "메뉴판에 표시될 매장명을 입력하세요." : `공개 메뉴판에 표시될 매장명이에요. 최대 ${templateContentLimits.restaurantName}자까지 입력할 수 있어요.`}
                           {basicRestaurantNameError && <span className="mt-1 block text-red-600">{basicRestaurantNameError}</span>}
                         </>
                       }
@@ -2660,11 +2660,11 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                         rows={useBasicEditorLayout ? 4 : undefined}
                         defaultValue={site.brand_description ?? ""}
                         maxLength={templateContentLimits.brandDescription}
-                        placeholder="예: 신선한 재료와 정성스러운 서비스로 매일의 시간을 더 특별하게 만드는 공간입니다."
+                        placeholder="예: 신선한 재료와 정성스러운 서비스로 매일의 시간을 더 특별하게 만드는 공간이에요."
                         helperText={
                           <>
-                            {useBasicEditorLayout ? "메뉴판에 표시될 소개 문구를 입력하세요." : `공개 메뉴판 상단에 매장 소개 문구로 표시됩니다. 최대 ${templateContentLimits.brandDescription}자까지 입력할 수 있습니다.`}
-                            {usesTopRowCopyLimit && <span className="block">PC·태블릿에서는 최대 3줄까지 표시되며, 문구가 길면 …으로 표시될 수 있습니다.</span>}
+                            {useBasicEditorLayout ? "메뉴판에 표시될 소개 문구를 입력하세요." : `공개 메뉴판 상단에 매장 소개 문구로 표시돼요. 최대 ${templateContentLimits.brandDescription}자까지 입력할 수 있어요.`}
+                            {usesTopRowCopyLimit && <span className="block">PC·태블릿에서는 최대 3줄까지 표시되며, 문구가 길면 …으로 표시될 수 있어요.</span>}
                             {basicBrandDescriptionError && <span className="mt-1 block text-red-600">{basicBrandDescriptionError}</span>}
                           </>
                         }
@@ -2682,8 +2682,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                       data-copyable-readonly="true"
                       helperText={
                         <>
-                          QR 코드와 공유 링크에 사용되는 주소입니다. 결제 후에는 변경할 수 없습니다.
-                          {!site.slug && <span className="mt-1 block text-red-600">공개 메뉴판 주소가 비어 있습니다. 관리자에게 문의해주세요.</span>}
+                          QR 코드와 공유 링크에 사용되는 주소예요. 결제 후에는 변경할 수 없어요.
+                          {!site.slug && <span className="mt-1 block text-red-600">공개 메뉴판 주소가 비어 있어요. 관리자에게 문의해 주세요.</span>}
                         </>
                       }
                     />
@@ -2693,7 +2693,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     <TextInput
                       value={templateDisplayName}
                       readOnly
-                      helperText="디자인 탭에서 같은 서비스의 다른 템플릿으로 변경할 수 있습니다."
+                      helperText="디자인 탭에서 같은 서비스의 다른 템플릿으로 변경할 수 있어요."
                     />
                   </div>
                   {(supportsBrandLogo || supportsFooterStoreInfo) && (
@@ -2702,7 +2702,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                         <p className="text-support font-medium uppercase tracking-[0.16em] text-zinc-400">Store Display</p>
                         <h3 className="type-content-title mt-1 text-zinc-950">매장 표시 정보</h3>
                         <p className="mt-2 break-keep text-copy font-semibold leading-relaxed text-zinc-500">
-                          템플릿이 지원하는 경우 공개 메뉴판의 매장명, 하단 매장 안내 정보에 반영됩니다.
+                          템플릿이 지원하는 경우 공개 메뉴판의 매장명, 하단 매장 안내 정보에 반영돼요.
                         </p>
                       </div>
 
@@ -2717,7 +2717,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                       <SubmitButton tone="final" dirtyFormId="basic-info-form" disabled={isReadOnly}>기본 정보 저장</SubmitButton>
                       <FinalSaveFeedback error={finalSaveError} />
                       {!useBasicEditorLayout && <p className="basis-full break-keep text-center text-support font-medium leading-relaxed text-zinc-400">
-                        변경사항은 저장 후 미리보기와 공개 메뉴판에 반영됩니다. 상단의 미리보기에서 반영 내용을 확인할 수 있습니다.
+                        변경사항은 저장 후 미리보기와 공개 메뉴판에 반영돼요. 상단의 미리보기에서 반영 내용을 확인할 수 있어요.
                       </p>}
                     </FinalActionRow>
                   </div>
@@ -2750,7 +2750,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                       <SubmitButton tone="final" dirtyFormId="page-settings-form" disabled={isReadOnly}>페이지 설정 저장</SubmitButton>
                       <FinalSaveFeedback error={finalSaveError} />
                       <p className="basis-full break-keep text-center text-support font-medium leading-relaxed text-zinc-400">
-                        변경사항은 저장 후 미리보기와 공개 메뉴판에 반영됩니다. 상단의 미리보기에서 반영 내용을 확인할 수 있습니다.
+                        변경사항은 저장 후 미리보기와 공개 메뉴판에 반영돼요. 상단의 미리보기에서 반영 내용을 확인할 수 있어요.
                       </p>
                     </FinalActionRow>
                   </div>
@@ -2764,11 +2764,11 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                   <HiddenMenuId menuId={site.id} />
                   <div>
                     <FieldLabel required>인트로 제목</FieldLabel>
-                    <TextInput name="intro_title" defaultValue={site.intro_title ?? ""} required maxLength={MENU_FIELD_LIMITS.menuSites.introTitle} helperText="첫 화면에서 가장 크게 보이는 제목입니다." />
+                    <TextInput name="intro_title" defaultValue={site.intro_title ?? ""} required maxLength={MENU_FIELD_LIMITS.menuSites.introTitle} helperText="첫 화면에서 가장 크게 보이는 제목이에요." />
                   </div>
                   <div className="md:col-span-2">
                     <FieldLabel required>인트로 설명</FieldLabel>
-                    <TextArea name="intro_description" defaultValue={site.intro_description ?? ""} required maxLength={MENU_FIELD_LIMITS.menuSites.introDescription} helperText={`매장의 첫인상을 설명하는 문구입니다. 최대 ${MENU_FIELD_LIMITS.menuSites.introDescription}자까지 입력할 수 있습니다.`} />
+                    <TextArea name="intro_description" defaultValue={site.intro_description ?? ""} required maxLength={MENU_FIELD_LIMITS.menuSites.introDescription} helperText={`매장의 첫인상을 설명하는 문구예요. 최대 ${MENU_FIELD_LIMITS.menuSites.introDescription}자까지 입력할 수 있어요.`} />
                   </div>
                   <div className="md:col-span-2">
                     <ImageUploadField
@@ -2776,14 +2776,14 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                       menuId={site.id}
                       target="site-intro-image-draft"
                       currentUrl={site.intro_image_url}
-                      description="등록하면 어두운 오버레이가 적용되고 흰색 텍스트로 표시됩니다. 등록하지 않으면 단색 배경으로 표시됩니다."
+                      description="등록하면 어두운 오버레이가 적용되고 흰색 텍스트로 표시돼요. 등록하지 않으면 단색 배경으로 표시돼요."
                       deferredDeleteName="delete_intro_image"
                       draftImageUrlInputName="draft_intro_image_url"
                       draftImagePathInputName="draft_intro_image_path"
-                      uploadSuccessMessage="새 인트로 배경 이미지는 저장 후 공개 메뉴판에 반영됩니다."
-                      deleteSuccessMessage="인트로 배경 이미지가 임시 삭제되었습니다. 저장 후 공개 메뉴판에 반영됩니다."
+                      uploadSuccessMessage="새 인트로 배경 이미지는 저장 후 공개 메뉴판에 반영돼요."
+                      deleteSuccessMessage="인트로 배경 이미지가 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요."
                       deleteConfirmTitle="이 인트로 배경 이미지를 삭제할까요?"
-                      deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않습니다."
+                      deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않아요."
                     />
                   </div>
                   <div className="md:col-span-2">
@@ -2791,7 +2791,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                       <SubmitButton tone="final" dirtyFormId="intro-form" disabled={isReadOnly}>인트로 저장</SubmitButton>
                       <FinalSaveFeedback error={finalSaveError} />
                       <p className="basis-full break-keep text-center text-support font-medium leading-relaxed text-zinc-400">
-                        변경사항은 저장 후 미리보기와 공개 메뉴판에 반영됩니다. 상단의 미리보기에서 반영 내용을 확인할 수 있습니다.
+                        변경사항은 저장 후 미리보기와 공개 메뉴판에 반영돼요. 상단의 미리보기에서 반영 내용을 확인할 수 있어요.
                       </p>
                     </FinalActionRow>
                   </div>
@@ -2811,10 +2811,10 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     <p className="break-keep text-copy font-medium leading-relaxed text-zinc-600">
                       {coverDescription ||
                         (usesStoreIdentityForCover
-                        ? "이 템플릿은 상단 제목과 설명에 기본 정보의 매장명과 매장 설명을 사용합니다. 이 탭에서는 메뉴판에 표시되는 커버 이미지와 추천 메뉴를 설정합니다."
+                        ? "이 템플릿은 상단 제목과 설명에 기본 정보의 매장명과 매장 설명을 사용해요. 이 탭에서는 메뉴판에 표시되는 커버 이미지와 추천 메뉴를 설정해요."
                         : isPriceListTemplate
-                        ? "가격표 상단에 보여줄 대표 문구와 이미지를 설정합니다. 등록된 서비스 중 하나를 고르는 방식이 아니라, 가격표 전체를 소개하는 커버 내용을 직접 입력합니다."
-                        : "메뉴판 첫 화면이나 상단 영역에 강조해서 보여줄 내용을 설정합니다. 대표 추천 메뉴를 선택하면 템플릿에 따라 상단 강조 영역에 표시될 수 있습니다.")}
+                        ? "가격표 상단에 보여줄 대표 문구와 이미지를 설정해요. 등록된 서비스 중 하나를 고르는 방식이 아니라, 가격표 전체를 소개하는 커버 내용을 직접 입력해요."
+                        : "메뉴판 첫 화면이나 상단 영역에 강조해서 보여줄 내용을 설정해요. 대표 추천 메뉴를 선택하면 템플릿에 따라 상단 강조 영역에 표시될 수 있어요.")}
                     </p>
                   </div>}
                   <CoverDraftToggleSection
@@ -2822,7 +2822,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     label={coverToggleLabel}
                     defaultChecked={menuCoverEnabled}
                     basic={useBasicEditorLayout}
-                    inactiveMessage={`${coverToggleLabel}을 켜면 아래 설정을 편집할 수 있습니다. 꺼도 기존 입력값은 삭제되지 않습니다.`}
+                    inactiveMessage={`${coverToggleLabel}을 켜면 아래 설정을 편집할 수 있어요. 꺼도 기존 입력값은 삭제되지 않아요.`}
                     devices={useBasicEditorLayout && supportsMenuCoverDeviceVisibility ? (
                       <CoverDeviceVisibilityFields
                         basic
@@ -2853,7 +2853,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                   {!renewedMenuManagement && menuEditorCreditSummary}
                   {!renewedMenuManagement && (
                     <div className="site-card site-editor-panel site-card-compact p-4 text-support font-medium leading-relaxed text-zinc-500">
-                      메뉴명, 가격, 원산지, 알레르기, 이벤트 정보는 실제 매장 운영 기준과 일치하는지 반드시 확인해주세요. 잘못 입력된 정보로 인한 소비자 분쟁은 메뉴판 운영자에게 책임이 있습니다.
+                      메뉴명, 가격, 원산지, 알레르기, 이벤트 정보는 실제 매장 운영 기준과 일치하는지 반드시 확인해 주세요. 잘못 입력된 정보로 인한 소비자 분쟁은 메뉴판 운영자에게 책임이 있어요.
                     </div>
                   )}
                   <MenuManagementSection
@@ -2918,7 +2918,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                         <SubmitButton tone="final" dirtyFormId="about-form" disabled={isReadOnly}>소개 저장</SubmitButton>
                         <FinalSaveFeedback error={finalSaveError} />
                         <p className="basis-full break-keep text-center text-support font-medium leading-relaxed text-zinc-400">
-                          변경사항은 저장 후 미리보기와 공개 메뉴판에 반영됩니다. 상단의 미리보기에서 반영 내용을 확인할 수 있습니다.
+                          변경사항은 저장 후 미리보기와 공개 메뉴판에 반영돼요. 상단의 미리보기에서 반영 내용을 확인할 수 있어요.
                         </p>
                       </FinalActionRow>
                     </div>
@@ -2940,7 +2940,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                         <SubmitButton tone="final" dirtyFormId="events-form" disabled={isReadOnly}>이벤트 저장</SubmitButton>
                         <FinalSaveFeedback error={finalSaveError} />
                         <p className="basis-full break-keep text-center text-support font-medium leading-relaxed text-zinc-400">
-                          이벤트 변경사항은 저장 후 미리보기와 공개 메뉴판에 반영됩니다. 이벤트 이미지는 후속 draft 단계 전까지 기존 업로드 정책을 따릅니다.
+                          이벤트 변경사항은 저장 후 미리보기와 공개 메뉴판에 반영돼요. 이벤트 이미지는 후속 draft 단계 전까지 기존 업로드 정책을 따라요.
                         </p>
                     </FinalActionRow>
                   </div>
@@ -2964,7 +2964,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                       <div>
                         <h3 className="type-content-title text-zinc-950">현재 템플릿</h3>
                         <p className="mt-2 break-keep text-copy font-semibold leading-relaxed text-zinc-500">
-                          {menuDesignPlan ? "같은 서비스의 모든 지원 템플릿을 위에서 선택해 교체할 수 있습니다." : "현재 이용 상태에서는 템플릿을 교체할 수 없습니다."}
+                          {menuDesignPlan ? "같은 서비스의 모든 지원 템플릿을 위에서 선택해 교체할 수 있어요." : "현재 이용 상태에서는 템플릿을 교체할 수 없어요."}
                         </p>
                       </div>
                       <div className="mt-5 space-y-4">
@@ -2972,7 +2972,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                           현재 템플릿 <strong className="ml-1 font-bold text-zinc-950">{getMenuDesignDisplayName(site.template_key, site.template_category, site.settings)}</strong>
                         </p>
                         <p className="break-keep text-copy font-semibold leading-relaxed text-zinc-500">
-                          {menuDesignPlan ? "디자인을 바꾸어도 메뉴 데이터와 공개 주소는 그대로 유지됩니다." : "이용 중인 서비스의 모든 지원 템플릿을 추가 요금 없이 교체할 수 있습니다."}
+                          {menuDesignPlan ? "디자인을 바꾸어도 메뉴 데이터와 공개 주소는 그대로 유지돼요." : "이용 중인 서비스의 모든 지원 템플릿을 추가 요금 없이 교체할 수 있어요."}
                         </p>
                         <div className="flex flex-wrap gap-2">
                           <Link
@@ -3000,7 +3000,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                       <div>
                         <h3 className="type-content-title text-zinc-950">배경색</h3>
                         <p className="mt-2 break-keep text-copy font-semibold leading-relaxed text-zinc-500">
-                          메뉴판 전체 배경색을 매장 분위기에 맞게 변경할 수 있습니다. 마음에 들지 않으면 언제든 템플릿 기본 색상으로 되돌릴 수 있습니다.
+                          메뉴판 전체 배경색을 매장 분위기에 맞게 변경할 수 있어요. 마음에 들지 않으면 언제든 템플릿 기본 색상으로 되돌릴 수 있어요.
                         </p>
                       </div>
                       <BackgroundColorSettingsForm
@@ -3017,8 +3017,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                         <div>
                           <h3 className="type-content-title text-zinc-950">폰트 설정</h3>
                           <p className="mt-2 break-keep text-copy font-semibold leading-relaxed text-zinc-500">
-                            템플릿에 어울리는 기본 폰트가 적용되어 있습니다. 원하는 경우 준비된 한글 폰트 목록에서 선택해 메뉴판 분위기를 바꿀 수 있습니다.
-                            마음에 들지 않으면 언제든 템플릿 기본 폰트로 되돌릴 수 있습니다.
+                            템플릿에 어울리는 기본 폰트가 적용되어 있어요. 원하는 경우 준비된 한글 폰트 목록에서 선택해 메뉴판 분위기를 바꿀 수 있어요.
+                            마음에 들지 않으면 언제든 템플릿 기본 폰트로 되돌릴 수 있어요.
                           </p>
                         </div>
                       </div>
@@ -3065,7 +3065,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                       <SubmitButton tone="final" dirtyFormId={pendingDesign || pendingDesignReset ? undefined : "design-settings-form"} disabled={isReadOnly}>디자인 설정 저장</SubmitButton>
                       <FinalSaveFeedback error={finalSaveError} />
                       {!useBasicEditorLayout && <p className="basis-full break-keep text-center text-support font-medium leading-relaxed text-zinc-400">
-                        미리보기에는 저장된 디자인 설정만 표시됩니다.
+                        미리보기에는 저장된 디자인 설정만 표시돼요.
                       </p>}
                     </FinalActionRow>
                   </form>
@@ -3087,11 +3087,11 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                   />
                 ) : accessState?.canUseAi ? (
                   <div className="site-notice site-notice-info mb-5 p-4 text-copy font-medium leading-relaxed">
-                    AI 번역은 소유자의 크레딧을 사용합니다. 크레딧 충전은 소유자에게 요청해주세요.
+                    AI 번역은 소유자의 크레딧을 사용해요. 크레딧 충전은 소유자에게 요청해 주세요.
                   </div>
                 ) : (
                   <div className="site-notice site-notice-warning mb-5 p-4 text-copy font-medium leading-relaxed">
-                    현재 메뉴판은 서비스 이용 기간이 종료되어 AI 기능을 사용할 수 없습니다.
+                    현재 메뉴판은 서비스 이용 기간이 종료되어 AI 기능을 사용할 수 없어요.
                   </div>
                 )}
                 <LocalizationSection
@@ -3118,7 +3118,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                         <legend className="site-editor-choice-legend">
                           <span className="site-action-row">
                             <span className="type-label">공개 상태</span>
-                            <HelpTooltip label="공개 상태 도움말">비공개 상태에서는 로그인한 뒤 미리볼 수 있으며, 공개 URL과 QR로 접속한 손님에게는 보이지 않습니다. 공개 상태를 바꾸려면 공개 설정 저장을 눌러주세요.</HelpTooltip>
+                            <HelpTooltip label="공개 상태 도움말">비공개 상태에서는 로그인한 뒤 미리볼 수 있으며, 공개 URL과 QR로 접속한 손님에게는 보이지 않아요. 공개 상태를 바꾸려면 공개 설정 저장을 눌러주세요.</HelpTooltip>
                           </span>
                         </legend>
                         <div className="site-basic-editor-publish-options">
@@ -3150,7 +3150,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                         <span>
                           <span className="block text-copy font-medium text-zinc-950">비공개</span>
                           <span className="mt-2 block break-keep text-copy font-semibold leading-relaxed text-zinc-500">
-                            공개 URL로 접속해도 손님에게 메뉴판이 보이지 않습니다.
+                            공개 URL로 접속해도 손님에게 메뉴판이 보이지 않아요.
                           </span>
                         </span>
                       </label>
@@ -3166,7 +3166,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                         <span>
                           <span className="block text-copy font-medium text-zinc-950">공개</span>
                           <span className="mt-2 block break-keep text-copy font-semibold leading-relaxed text-zinc-500">
-                            공개 URL과 QR 코드로 손님이 메뉴판을 볼 수 있습니다.
+                            공개 URL과 QR 코드로 손님이 메뉴판을 볼 수 있어요.
                           </span>
                         </span>
                       </label>
@@ -3175,20 +3175,20 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     )}
                     {site.status === "archived" && (
                       <p className="site-notice site-notice-warning mt-3 break-keep p-4 text-copy font-medium leading-relaxed">
-                        현재 보관된 메뉴판입니다. 공개 설정 탭에서는 비공개 상태로 표시됩니다.
+                        현재 보관된 메뉴판이에요. 공개 설정 탭에서는 비공개 상태로 표시돼요.
                       </p>
                     )}
                     {isReadOnly && (
                       <p className="site-notice site-notice-warning mt-3 break-keep p-4 text-copy font-medium leading-relaxed">
-                        체험 기간이 종료되어 공개 상태를 변경할 수 없습니다. 월 구독으로 전환 후 다시 이용해주세요.
+                        체험 기간이 종료되어 공개 상태를 변경할 수 없어요. 월 구독으로 전환 후 다시 이용해 주세요.
                       </p>
                     )}
                     {!useBasicEditorLayout && <p className="mt-3 break-keep text-support font-medium leading-relaxed text-zinc-400">
-                      공개 상태 변경은 저장 후 반영됩니다.
+                      공개 상태 변경은 저장 후 반영돼요.
                     </p>}
                   </div>
                   {!useBasicEditorLayout && <div className="site-notice site-notice-success p-4 text-copy font-medium leading-relaxed">
-                    저장 전에는 미리보기와 공개 메뉴판에 반영되지 않습니다. 공개 페이지 보기와 미리보기는 저장된 데이터 기준으로 열립니다.
+                    저장 전에는 미리보기와 공개 메뉴판에 반영되지 않아요. 공개 페이지 보기와 미리보기는 저장된 데이터 기준으로 열려요.
                   </div>}
                   <section className="site-stack-copy" aria-labelledby="publish-checklist-title">
                     <h3 id="publish-checklist-title" className="type-label">공개 전 필수 체크리스트</h3>
@@ -3215,17 +3215,17 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     </div>
                   )}
                   {!useBasicEditorLayout && <p className="break-keep text-copy font-medium text-amber-700">
-                    QR 코드는 결제 시 지정한 공개 메뉴판 주소로 연결됩니다.
+                    QR 코드는 결제 시 지정한 공개 메뉴판 주소로 연결돼요.
                   </p>}
                   <p className="site-notice site-notice-warning break-keep p-4 text-copy font-medium leading-relaxed">
-                    공개 전 메뉴명, 가격, 영업시간, 이벤트, 원산지, 알레르기 정보가 정확한지 확인해주세요. AI 기능을 통해 생성된 문구와 번역은 참고용 초안이며, 실제 매장 운영 정보와 일치하는지 직접 검토해야 합니다.
+                    공개 전 메뉴명, 가격, 영업시간, 이벤트, 원산지, 알레르기 정보가 정확한지 확인해 주세요. AI 기능을 통해 생성된 문구와 번역은 참고용 초안이며, 실제 매장 운영 정보와 일치하는지 직접 검토해야 해요.
                   </p>
                   <div>
                     <FinalActionRow>
                       <SubmitButton tone="final" dirtyFormId="publish-settings-form" disabled={isReadOnly}>공개 설정 저장</SubmitButton>
                       <FinalSaveFeedback error={finalSaveError} />
                       {!useBasicEditorLayout && <p className="basis-full break-keep text-center text-support font-medium leading-relaxed text-zinc-400">
-                        공개 상태 변경은 저장 후 DB와 미리보기, 공개 메뉴판에 반영됩니다.
+                        공개 상태 변경은 저장 후 DB와 미리보기, 공개 메뉴판에 반영돼요.
                       </p>}
                     </FinalActionRow>
                   </div>
@@ -3252,8 +3252,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
       meta={`${isDisplayEditor ? "디스플레이" : isAubeTable ? "다이닝" : "베이직"} · ${templateDisplayName.replace(/^(디스플레이|다이닝|베이직)\s*\/\s*/, "")}${staffRoleLabel ? ` · 직원 · ${staffRoleLabel}` : ""}`}
       address={publicUrl}
       copyButton={<PublicAddressCopyButton url={publicUrl} appearance="renewal" />}
-      preview={canPreview ? { href: previewUrl } : { disabledReason: "미리보기를 사용할 수 없는 상태입니다." }}
-      publicMenu={canViewPublic ? { href: publicUrl } : { disabledReason: "공개 중인 활성 메뉴판에서만 사용할 수 있습니다." }}
+      preview={canPreview ? { href: previewUrl } : { disabledReason: "미리보기를 사용할 수 없는 상태예요." }}
+      publicMenu={canViewPublic ? { href: publicUrl } : { disabledReason: "공개 중인 활성 메뉴판에서만 사용할 수 있어요." }}
       qr={null /* 2026-12-03: QR lives in 공개 설정 and the My Menu card, not in the editor's store bar. */}
       importMenu={menuImportDialog ? { dialog: "menu-import" } : accessContext.isOwner ? { disabledReason: "메뉴판 연결 상태를 불러오지 못했어요. 새로고침한 뒤 다시 시도해 주세요." } : null}
       credit={accessContext.isOwner && accessState?.canUseAi ? (
@@ -3330,7 +3330,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
               {useBasicEditorLayout && editorTemplateLabel}
               <p className="type-body-sm site-editor-public-address">
                 <span>{publicUrl}</span>
-                <HelpTooltip label="공개 주소 도움말">손님이 공개 메뉴판을 볼 때 사용하는 주소입니다.</HelpTooltip>
+                <HelpTooltip label="공개 주소 도움말">손님이 공개 메뉴판을 볼 때 사용하는 주소예요.</HelpTooltip>
               </p>
             </div>
             {useBasicEditorLayout && accessContext.isOwner && accessState?.canUseAi && (
@@ -3357,7 +3357,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     메뉴 가져오기·연결
                   </Link>
                 ) : useBasicEditorLayout && accessContext.isOwner ? (
-                  <button type="button" disabled className="site-button site-button-secondary" title="편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있습니다.">
+                  <button type="button" disabled className="site-button site-button-secondary" title="편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있어요.">
                     메뉴 가져오기·연결
                   </button>
                 ) : null}
@@ -3391,10 +3391,10 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                   </>
                 ) : (
                   <>
-                    <button type="button" disabled title="공개 중인 활성 메뉴판에서만 사용할 수 있습니다." className="site-button site-button-outline">
+                    <button type="button" disabled title="공개 중인 활성 메뉴판에서만 사용할 수 있어요." className="site-button site-button-outline">
                       공개 메뉴판 보기
                     </button>
-                    <button type="button" disabled title="공개 중인 메뉴판에서만 QR을 다운로드할 수 있습니다." className="site-button site-button-outline">
+                    <button type="button" disabled title="공개 중인 메뉴판에서만 QR을 다운로드할 수 있어요." className="site-button site-button-outline">
                       QR 다운로드
                     </button>
                   </>

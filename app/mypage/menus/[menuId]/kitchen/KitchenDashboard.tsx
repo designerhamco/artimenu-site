@@ -513,7 +513,7 @@ export default function KitchenDashboard({
           title={order ? `#${order.orderNumber} 조리 완료할까요?` : "조리 완료할까요?"}
           subtitle={`아직 완료 안 된 메뉴가 ${open.length}개 있어요.`}
           footer={<>
-            <button type="button" className={amButtonClass()} onClick={() => setFinishId(undefined)}>돌아가기</button>
+            <button type="button" className={amButtonClass()} onClick={() => setFinishId(undefined)}>취소</button>
             <button type="button" className={amButtonClass({ variant: "primary" })} disabled={pending || !order} onClick={() => {
               if (!order) return;
               setFinishId(undefined);
@@ -532,7 +532,7 @@ export default function KitchenDashboard({
           title={`주문 ${picked.length}건을 조리 완료할까요?`}
           subtitle={`아직 완료 안 된 메뉴가 ${open.length}개 있어요.`}
           footer={<>
-            <button type="button" className={amButtonClass()} onClick={() => setBulkFinishIds([])}>돌아가기</button>
+            <button type="button" className={amButtonClass()} onClick={() => setBulkFinishIds([])}>취소</button>
             <button type="button" className={amButtonClass({ variant: "primary" })} disabled={pending || !picked.length} onClick={() => {
               setBulkFinishIds([]);
               submit({ menuSiteId, orderIds: picked.map(order => order.id), action: "finish", completeItems: open });

@@ -49,7 +49,7 @@ export default async function NewMenuSitePage({
             <div className="site-card mt-6 p-6 sm:p-8 lg:p-10">
               <h1 className="type-page-title">새 메뉴판이 필요하신가요?</h1>
               <p className="type-page-description mt-4 max-w-xl text-zinc-600">
-                새 메뉴판은 추가 구매 후 생성할 수 있습니다. 기존 메뉴판과 구독은 그대로 유지되며, 새 구매가 완료되면 별도의 메뉴판 한 개가 생성됩니다.
+                새 메뉴판은 추가 구매 후 생성할 수 있어요. 기존 메뉴판과 구독은 그대로 유지되며, 새 구매가 완료되면 별도의 메뉴판 한 개가 생성돼요.
               </p>
 
               {errorMessage ? (

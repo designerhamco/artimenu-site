@@ -88,7 +88,7 @@ test("catalog previews keep controls without reintroducing deleted introductory 
   const html=renderToStaticMarkup(createElement(AppRouterContext.Provider,{value:{push(){}} as never},createElement(MenuPreviewDeviceFrame,{templateKey:"cafe_design_a",device:"pc",orientation:"landscape",query:{},previewDesignDefaults:previewDesignDefaults(fixture())})));
   assert.match(html,/data-preview-options-panel/);
   assert.match(html,/기능 옵션/);assert.match(html,/디자인 옵션/);assert.match(html,/기능 초기화/);
-  assert.doesNotMatch(html,/data-preview-experience-note|체험해 보세요|미리보기에만 적용|저장되지 않습니다/);
+  assert.doesNotMatch(html,/data-preview-experience-note|체험해 보세요|미리보기에만 적용|저장되지 않아요/);
   assert.match(html,/data-preview-call-toggle/);assert.match(html,/data-preview-order-toggle/);
 });
 
@@ -126,7 +126,7 @@ test("untouched neutral decoration options show unchecked choices and an empty d
   }));
   assert.equal((html.match(/type="checkbox"/g) ?? []).length, 6);
   assert.doesNotMatch(html, /type="checkbox"[^>]*checked|data-preview-decoration="/);
-  assert.match(html, /선 장식을 선택하면 디자인 설정이 표시됩니다/);
+  assert.match(html, /선 장식을 선택하면 디자인 설정이 표시돼요/);
 });
 
 test("decoration selects show actual native values without an inheritance option or an implicit save", () => {

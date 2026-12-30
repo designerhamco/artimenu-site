@@ -44,11 +44,11 @@ export async function ensurePurchasedMenuStarter(
   const queryError = pages.error ?? categories.error ?? items.error;
 
   if (queryError) {
-    throw new Error(`복구 대상 스타터 상태 확인에 실패했습니다: ${queryError.message}`);
+    throw new Error(`복구 대상 스타터 상태 확인에 실패했어요: ${queryError.message}`);
   }
 
   if ((pages.count ?? 0) === 0 || (categories.count ?? 0) === 0 || (items.count ?? 0) === 0) {
-    throw new Error("메뉴판 스타터가 부분적으로만 생성되어 자동 복구할 수 없습니다. 관리자 확인이 필요합니다.");
+    throw new Error("메뉴판 스타터가 부분적으로만 생성되어 자동 복구할 수 없어요. 관리자 확인이 필요해요.");
   }
 
   await assertPurchasedStarterTranslations(supabase, menuSiteId);

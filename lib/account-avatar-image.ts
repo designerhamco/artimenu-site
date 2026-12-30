@@ -11,7 +11,7 @@ export async function prepareAccountAvatarImage(bytes: Uint8Array, type: string)
     if (metadata.format !== formats[type] || (metadata.pages ?? 1) > 1) throw new Error("invalid image");
     return await image.rotate().resize(512, 512, { fit: "cover", position: "centre" }).webp({ quality: 88 }).toBuffer();
   } catch {
-    throw new Error("이미지를 읽을 수 없습니다. 정지 이미지 PNG, JPG, WebP 파일을 확인해 주세요.");
+    throw new Error("이미지를 읽을 수 없어요. 정지 이미지 PNG, JPG, WebP 파일을 확인해 주세요.");
   }
 }
 

@@ -46,7 +46,7 @@ async function getOwnedActiveMembership(
   membershipId: string,
 ) {
   if (!actorUserId || !isUuid(membershipId)) {
-    throw new StaffMembershipManagementError("MEMBERSHIP_NOT_FOUND", "활동 중인 직원을 찾을 수 없습니다.", 404);
+    throw new StaffMembershipManagementError("MEMBERSHIP_NOT_FOUND", "활동 중인 직원을 찾을 수 없어요.", 404);
   }
 
   const { data, error } = await adminClient
@@ -58,7 +58,7 @@ async function getOwnedActiveMembership(
   const membership = data as MembershipRow | null;
 
   if (error || !membership) {
-    throw new StaffMembershipManagementError("MEMBERSHIP_NOT_FOUND", "활동 중인 직원을 찾을 수 없습니다.", 404);
+    throw new StaffMembershipManagementError("MEMBERSHIP_NOT_FOUND", "활동 중인 직원을 찾을 수 없어요.", 404);
   }
 
   const { data: menuSite, error: menuSiteError } = await adminClient
@@ -69,7 +69,7 @@ async function getOwnedActiveMembership(
     .maybeSingle();
 
   if (menuSiteError || !menuSite) {
-    throw new StaffMembershipManagementError("OWNER_ACCESS_REQUIRED", "직원을 관리할 사장 권한이 없습니다.", 403);
+    throw new StaffMembershipManagementError("OWNER_ACCESS_REQUIRED", "직원을 관리할 사장 권한이 없어요.", 403);
   }
 
   return membership;
@@ -120,10 +120,10 @@ export async function updateStaffMembershipRole(
   );
 
   if (updateError) {
-    throw new StaffMembershipManagementError("MEMBERSHIP_UPDATE_FAILED", "직원 역할을 변경하지 못했습니다.", 500);
+    throw new StaffMembershipManagementError("MEMBERSHIP_UPDATE_FAILED", "직원 역할을 변경하지 못했어요.", 500);
   }
   if (!updated) {
-    throw new StaffMembershipManagementError("MEMBERSHIP_CHANGED", "직원 상태가 변경되었습니다.", 409);
+    throw new StaffMembershipManagementError("MEMBERSHIP_CHANGED", "직원 상태가 변경됐어요.", 409);
   }
 
   return { changed: true, role };
@@ -168,7 +168,7 @@ export async function updateStaffMembershipPermissions(
   if (permissions.some((permission) => !customizablePermissions.has(permission))) {
     throw new StaffMembershipManagementError(
       "INVALID_PERMISSIONS",
-      "변경할 수 없는 직원 권한이 포함되어 있습니다.",
+      "변경할 수 없는 직원 권한이 포함되어 있어요.",
       400,
     );
   }
@@ -181,7 +181,7 @@ export async function updateStaffMembershipPermissions(
     membershipId.trim(),
   );
   if (!isStaffInvitationRole(membership.role)) {
-    throw new StaffMembershipManagementError("INVALID_ROLE", "올바른 직원 역할을 확인할 수 없습니다.", 400);
+    throw new StaffMembershipManagementError("INVALID_ROLE", "올바른 직원 역할을 확인할 수 없어요.", 400);
   }
 
   const currentOverrides = normalizeMenuSitePermissionOverrides(membership.permission_overrides);
@@ -210,10 +210,10 @@ export async function updateStaffMembershipPermissions(
   );
 
   if (updateError) {
-    throw new StaffMembershipManagementError("MEMBERSHIP_UPDATE_FAILED", "직원 권한을 저장하지 못했습니다.", 500);
+    throw new StaffMembershipManagementError("MEMBERSHIP_UPDATE_FAILED", "직원 권한을 저장하지 못했어요.", 500);
   }
   if (!updated) {
-    throw new StaffMembershipManagementError("MEMBERSHIP_CHANGED", "직원 상태가 변경되었습니다.", 409);
+    throw new StaffMembershipManagementError("MEMBERSHIP_CHANGED", "직원 상태가 변경됐어요.", 409);
   }
 
   return { changed: true, permissionOverrides: nextOverrides };
@@ -253,7 +253,7 @@ export async function revokeStaffMembership(
     .maybeSingle();
 
   if (revokeError || !revokedData) {
-    throw new StaffMembershipManagementError("MEMBERSHIP_CHANGED", "직원 상태가 변경되었습니다.", 409);
+    throw new StaffMembershipManagementError("MEMBERSHIP_CHANGED", "직원 상태가 변경됐어요.", 409);
   }
 
   const { error: auditError } = await adminClient.from("menu_site_audit_logs").insert({
@@ -273,7 +273,7 @@ export async function revokeStaffMembership(
       .eq("id", membership.id)
       .eq("status", "revoked")
       .eq("revoked_at", nowIso);
-    throw new StaffMembershipManagementError("MEMBERSHIP_UPDATE_FAILED", "접근 회수 감사 기록을 만들지 못했습니다.", 500);
+    throw new StaffMembershipManagementError("MEMBERSHIP_UPDATE_FAILED", "접근 회수 감사 기록을 만들지 못했어요.", 500);
   }
 
   return { revoked: true };

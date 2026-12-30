@@ -54,7 +54,7 @@ test("룸 없음·비정상 문서·조회 실패는 토큰 생성과 테이블/
     }
   }
   const failed = fixture({ readError: true });
-  await assert.rejects(failed.service.createMenuTable({ menuSiteId: siteId, label: "1번 테이블" }), /룸 정보를 확인하지 못했습니다/);
+  await assert.rejects(failed.service.createMenuTable({ menuSiteId: siteId, label: "1번 테이블" }), /룸 정보를 확인하지 못했어요/);
   assert.equal(failed.writes.length, 0); assert.equal(failed.tokens(), 0);
 });
 

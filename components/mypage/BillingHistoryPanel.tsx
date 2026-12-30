@@ -1,5 +1,6 @@
 "use client";
 
+import { useAmAsk } from "@/components/renewal/AmAsk";
 import * as PortOne from "@portone/browser-sdk/v2";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -260,7 +261,7 @@ function RestoreSubscriptionModal({
     async function runPreflight() {
       setPreflightState({
         status: "loading",
-        message: "복구 가능 상태를 확인하고 있습니다.",
+        message: "복구 가능 상태를 확인하고 있어요.",
         nextBillingDescription: selectedOption?.nextBillingDescription ?? null,
         canRestore: null,
       });
@@ -289,7 +290,7 @@ function RestoreSubscriptionModal({
         if (!response.ok || !result.ok || !result.preflight) {
           setPreflightState({
             status: "error",
-            message: result.message ?? "복구 가능 상태를 확인하지 못했습니다.",
+            message: result.message ?? "복구 가능 상태를 확인하지 못했어요.",
             nextBillingDescription: selectedOption?.nextBillingDescription ?? null,
             canRestore: false,
           });
@@ -298,7 +299,7 @@ function RestoreSubscriptionModal({
 
         setPreflightState({
           status: "success",
-          message: result.preflight.message ?? "복구 가능한 메뉴판입니다.",
+          message: result.preflight.message ?? "복구 가능한 메뉴판이에요.",
           nextBillingDescription: result.preflight.nextBillingDescription ?? selectedOption?.nextBillingDescription ?? null,
           canRestore: Boolean(result.preflight.canRestore),
         });
@@ -306,7 +307,7 @@ function RestoreSubscriptionModal({
         if (cancelled) return;
         setPreflightState({
           status: "error",
-          message: "복구 가능 상태 확인 중 문제가 발생했습니다.",
+          message: "복구 가능 상태 확인 중 문제가 발생했어요.",
           nextBillingDescription: selectedOption?.nextBillingDescription ?? null,
           canRestore: false,
         });
@@ -320,19 +321,23 @@ function RestoreSubscriptionModal({
     };
   }, [open, restore.menuSiteId, selectedOption?.nextBillingDescription, selectedProductKey]);
 
+  const { ask, dialog: askDialog } = useAmAsk();
+
   async function startRestoreCheckout() {
     if (!canStartRestore || !restoreCheckoutConfig?.storeId || !restoreCheckoutConfig.billingChannelKey || !restoreCheckoutConfig.userId) {
-      setStartState({ status: "error", message: "재구독 복구 결제는 현재 QA 준비 중입니다." });
+      setStartState({ status: "error", message: "재구독 복구 결제는 현재 QA 준비 중이에요." });
       return;
     }
 
-    const confirmed = window.confirm(
-      "선택한 요금제로 재구독 결제를 진행합니다. 결제 완료 후 보관 중인 메뉴판이 다시 이용 가능한 상태로 전환됩니다. 재구독으로 AI 웰컴 크레딧은 추가되지 않습니다. 진행할까요?"
-    );
+    const confirmed = await ask({
+      title: "재구독 결제를 진행할까요?",
+      message: "선택한 요금제로 결제해요. 결제가 끝나면 보관 중인 메뉴판을 다시 쓸 수 있어요. AI 웰컴 크레딧은 추가되지 않아요.",
+      confirmLabel: "결제 진행",
+    });
 
     if (!confirmed) return;
 
-    setStartState({ status: "loading", message: "PortOne 빌링키 발급창을 준비하고 있습니다." });
+    setStartState({ status: "loading", message: "PortOne 빌링키 발급창을 준비하고 있어요." });
 
     try {
       const issueResponse = await PortOne.requestIssueBillingKey({
@@ -352,15 +357,15 @@ function RestoreSubscriptionModal({
       const issueResult = issueResponse as BillingKeyIssueResponse | null | undefined;
 
       if (!issueResponse || issueResult?.code) {
-        throw new Error(issueResult?.message ?? "빌링키 발급이 취소되었거나 실패했습니다.");
+        throw new Error(issueResult?.message ?? "빌링키 발급이 취소되었거나 실패했어요.");
       }
 
       const billingKey = getBillingKeyFromIssueResponse(issueResponse);
       if (!billingKey) {
-        throw new Error("빌링키 발급 결과를 확인하지 못했습니다.");
+        throw new Error("빌링키 발급 결과를 확인하지 못했어요.");
       }
 
-      setStartState({ status: "loading", message: "재구독 첫 결제를 요청하고 있습니다." });
+      setStartState({ status: "loading", message: "재구독 첫 결제를 요청하고 있어요." });
 
       const response = await fetch("/api/business-subscriptions/restore/start", {
         method: "POST",
@@ -378,15 +383,15 @@ function RestoreSubscriptionModal({
       };
 
       if (!response.ok || !result.ok) {
-        throw new Error(result.message ?? "재구독 복구 결제에 실패했습니다.");
+        throw new Error(result.message ?? "재구독 복구 결제에 실패했어요.");
       }
 
-      setStartState({ status: "success", message: result.message ?? "재구독 복구가 완료되었습니다." });
-      router.replace(`/mypage?tab=payments&message=${encodeURIComponent("재구독 복구가 완료되었습니다.")}`);
+      setStartState({ status: "success", message: result.message ?? "재구독 복구가 완료됐어요." });
+      router.replace(`/mypage?tab=payments&message=${encodeURIComponent("재구독 복구가 완료됐어요.")}`);
     } catch (error) {
       setStartState({
         status: "error",
-        message: error instanceof Error ? error.message : "재구독 복구 결제 중 문제가 발생했습니다.",
+        message: error instanceof Error ? error.message : "재구독 복구 결제 중 문제가 발생했어요.",
       });
     }
   }
@@ -396,6 +401,7 @@ function RestoreSubscriptionModal({
 
   return (
     <>
+      {askDialog}
       <button type="button" onClick={() => setOpen(true)} className={amButtonClass({ variant: "primary", size: "sm" })} aria-haspopup="dialog">
         재구독·복구
       </button>
@@ -408,7 +414,7 @@ function RestoreSubscriptionModal({
         size="lg"
         busy={starting}
         footer={<>
-          <button type="button" className={amButtonClass()} disabled={starting} onClick={() => setOpen(false)}>닫기</button>
+          <button type="button" className={amButtonClass()} disabled={starting} onClick={() => setOpen(false)}>취소</button>
           <button type="button" className={amButtonClass({ variant: "primary" })} disabled={!canStartRestore} onClick={startRestoreCheckout}>
             {starting ? "재구독 결제 진행 중" : restoreCheckoutEnabled ? "선택한 요금제로 재구독" : "결제 연결 준비 중"}
           </button>
@@ -434,13 +440,13 @@ function RestoreSubscriptionModal({
           ))}
         </div>
         <AmNotice tone={preflightTone} role={preflightState.status === "error" ? "alert" : "status"}>
-          {preflightState.message ?? "복구할 구독 상품을 선택해주세요."}
+          {preflightState.message ?? "복구할 구독 상품을 선택해 주세요."}
           {preflightState.nextBillingDescription ? <><br />다음 결제 예정일: {preflightState.nextBillingDescription}</> : null}
         </AmNotice>
         <AmPoints>
-          <li>보관 기간 안에 재구독하면 <strong>기존 메뉴판을 다시 사용</strong>할 수 있습니다.</li>
-          <li>새 구독은 결제 완료일 기준으로 시작되며, 기존 환불 내역과 결제 내역은 그대로 보관됩니다.</li>
-          <li>재구독으로 AI 웰컴 크레딧은 추가되지 않으며 기존 보유 잔액은 유지됩니다.</li>
+          <li>보관 기간 안에 재구독하면 <strong>기존 메뉴판을 다시 사용</strong>할 수 있어요.</li>
+          <li>새 구독은 결제 완료일 기준으로 시작되며, 기존 환불 내역과 결제 내역은 그대로 보관돼요.</li>
+          <li>재구독으로 AI 웰컴 크레딧은 추가되지 않으며 기존 보유 잔액은 유지돼요.</li>
         </AmPoints>
         {startState.message ? (
           <AmNotice tone={startState.status === "error" ? "error" : startState.status === "success" ? "success" : "info"} role={startState.status === "error" ? "alert" : "status"}>
@@ -449,8 +455,8 @@ function RestoreSubscriptionModal({
         ) : null}
         <p className="am-fine">
           {restoreCheckoutEnabled
-            ? "QA 환경에서만 복구 전용 결제 흐름이 활성화됩니다. 결제 완료 후 보관 중인 메뉴판이 다시 이용 가능한 상태로 전환됩니다."
-            : "이번 단계에서는 실제 결제를 실행하지 않습니다. 다음 단계에서 복구 전용 결제 흐름이 연결되면 결제 완료 후 보관 중인 메뉴판이 다시 이용 가능한 상태로 전환됩니다."}
+            ? "QA 환경에서만 복구 전용 결제 흐름이 활성화돼요. 결제 완료 후 보관 중인 메뉴판이 다시 이용 가능한 상태로 전환돼요."
+            : "이번 단계에서는 실제 결제를 실행하지 않아요. 다음 단계에서 복구 전용 결제 흐름이 연결되면 결제 완료 후 보관 중인 메뉴판이 다시 이용 가능한 상태로 전환돼요."}
         </p>
       </AmDialog>
     </>
@@ -626,8 +632,8 @@ export default function BillingHistoryPanel({ entries, menuSchedules = [], initi
           </>
         ) : (
           <div className="am-blank">
-            <b>조건에 맞는 결제내역이 없습니다</b>
-            <span>필터를 초기화하거나 다른 조건으로 다시 확인해주세요.</span>
+            <b>조건에 맞는 결제내역이 없어요</b>
+            <span>필터를 초기화하거나 다른 조건으로 다시 확인해 주세요.</span>
           </div>
         )}
       </section>
@@ -653,9 +659,9 @@ export default function BillingHistoryPanel({ entries, menuSchedules = [], initi
       <AmDialog open={guideOpen} onOpenChange={setGuideOpen} title="결제·환불 안내" size="sm"
         footer={<button type="button" className={amButtonClass({ variant: "primary" })} onClick={() => setGuideOpen(false)}>확인</button>}>
         <AmPoints>
-          <li>월결제와 연결제는 모두 <strong>정기결제 상품</strong>입니다. 해지 예약 시 다음 결제일부터 자동결제가 중단되며, 이미 결제된 이용 기간까지 계속 사용할 수 있습니다.</li>
-          <li>연결제는 매년 자동결제되는 연 정기결제 상품입니다. 중도해지/환불은 사용 기간을 월결제 기준 금액으로 재정산한 뒤, 잔여 환불 가능액에서 <strong>중도해지 수수료 10%</strong>를 공제하는 방식으로 안내합니다.</li>
-          <li>구독 해지, 환불 요청, 재구독하고 복구는 구독/결제내역에서 관리하고, 편집·미리보기·공개 메뉴판 보기·QR 관리는 내 메뉴판에서 사용할 수 있습니다.</li>
+          <li>월결제와 연결제는 모두 <strong>정기결제 상품</strong>이에요. 해지 예약 시 다음 결제일부터 자동결제가 중단되며, 이미 결제된 이용 기간까지 계속 사용할 수 있어요.</li>
+          <li>연결제는 매년 자동결제되는 연 정기결제 상품이에요. 중도해지/환불은 사용 기간을 월결제 기준 금액으로 재정산한 뒤, 잔여 환불 가능액에서 <strong>중도해지 수수료 10%</strong>를 공제하는 방식으로 안내해요.</li>
+          <li>구독 해지, 환불 요청, 재구독하고 복구는 구독/결제내역에서 관리하고, 편집·미리보기·공개 메뉴판 보기·QR 관리는 내 메뉴판에서 사용할 수 있어요.</li>
         </AmPoints>
       </AmDialog>
     </>

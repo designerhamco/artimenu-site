@@ -291,7 +291,7 @@ export default function AboutDraftSections({
         sort_order: visibleSocialDrafts.length + 1,
       },
     ]);
-    showDraftToast("SNS 링크가 임시 추가되었습니다. 저장 후 공개 메뉴판에 반영됩니다.");
+    showDraftToast("SNS 링크가 임시 추가됐어요. 저장 후 공개 메뉴판에 반영돼요.");
   }
 
   function addChef() {
@@ -308,7 +308,7 @@ export default function AboutDraftSections({
         sort_order: visibleChefDrafts.length + 1,
       },
     ]);
-    showDraftToast("셰프/인물 정보가 임시 추가되었습니다. 저장 후 공개 메뉴판에 반영됩니다.");
+    showDraftToast("셰프/인물 정보가 임시 추가됐어요. 저장 후 공개 메뉴판에 반영돼요.");
   }
 
   return (
@@ -319,11 +319,11 @@ export default function AboutDraftSections({
           <input type="hidden" name="about_social_links_draft" value={JSON.stringify(socialDrafts)} />
           <SectionCard title="SNS 링크">
             <p className="mb-5 break-keep text-copy font-semibold leading-relaxed text-zinc-600">
-              SNS 링크는 소개 탭의 저장을 눌렀을 때 반영됩니다. 최대 {MENU_LIMITS.maxSocialLinksPerSite}개까지 등록할 수 있습니다.
+              SNS 링크는 소개 탭의 저장을 눌렀을 때 반영돼요. 최대 {MENU_LIMITS.maxSocialLinksPerSite}개까지 등록할 수 있어요.
             </p>
             {visibleSocialDrafts.length === 0 ? (
               <EmptyState
-                message="등록된 SNS 링크가 없습니다"
+                message="등록된 SNS 링크가 없어요"
                 buttonLabel="+ SNS 추가"
                 onClick={addSocial}
                 disabled={visibleSocialDrafts.length >= MENU_LIMITS.maxSocialLinksPerSite}
@@ -337,7 +337,7 @@ export default function AboutDraftSections({
                       <Select
                         value={link.type}
                         required
-                        helperText="동일한 SNS 종류는 중복 등록할 수 없습니다."
+                        helperText="동일한 SNS 종류는 중복 등록할 수 없어요."
                         onChange={(event) => updateSocial(link.draftId, { type: event.target.value })}
                       >
                         <option value="">선택</option>
@@ -400,12 +400,12 @@ export default function AboutDraftSections({
                     <div className="flex flex-wrap items-center justify-end gap-3 md:col-span-2">
                       <DraftDeleteConfirmButton
                         title="이 SNS 링크를 삭제할까요?"
-                        description="삭제해도 소개 탭의 저장을 누르기 전까지 실제 공개 메뉴판에는 반영되지 않습니다."
+                        description="삭제해도 소개 탭의 저장을 누르기 전까지 실제 공개 메뉴판에는 반영되지 않아요."
                         isConfirming={confirmingDeleteKey === `social:${link.draftId}`}
                         onRequestConfirm={() => setConfirmingDeleteKey(`social:${link.draftId}`)}
                         onConfirm={() => {
                           setSocialDrafts((current) => removeOrMarkDeleted(current, link.draftId));
-                          showDraftToast("SNS 링크가 임시 삭제되었습니다. 저장 후 공개 메뉴판에 반영됩니다.");
+                          showDraftToast("SNS 링크가 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.");
                         }}
                         onCancel={() => setConfirmingDeleteKey("")}
                       />
@@ -433,7 +433,7 @@ export default function AboutDraftSections({
           <SectionCard title="셰프 / 인물">
             {visibleChefDrafts.length === 0 ? (
               <EmptyState
-                message="등록된 셰프/인물 정보가 없습니다"
+                message="등록된 셰프/인물 정보가 없어요"
                 buttonLabel="+ 셰프/인물 추가"
                 onClick={addChef}
                 disabled={visibleChefDrafts.length >= MENU_LIMITS.maxChefsPerSite}
@@ -475,7 +475,7 @@ export default function AboutDraftSections({
                     <div className="site-section site-editor-subpanel p-4 text-copy font-medium leading-relaxed text-zinc-600">
                       이미지: {chef.chef_image_url ? "기존 이미지 유지" : "없음"}
                       <br />
-                      이미지 업로드 draft화는 후속 작업에서 처리합니다.
+                      이미지 업로드 draft화는 후속 작업에서 처리해요.
                     </div>
                     <div>
                       <FieldLabel>정렬 순서</FieldLabel>
@@ -498,12 +498,12 @@ export default function AboutDraftSections({
                     <div className="flex flex-wrap items-center justify-end gap-3 md:col-span-2">
                       <DraftDeleteConfirmButton
                         title="이 셰프/인물 정보를 삭제할까요?"
-                        description="삭제해도 소개 탭의 저장을 누르기 전까지 실제 공개 메뉴판에는 반영되지 않습니다."
+                        description="삭제해도 소개 탭의 저장을 누르기 전까지 실제 공개 메뉴판에는 반영되지 않아요."
                         isConfirming={confirmingDeleteKey === `chef:${chef.draftId}`}
                         onRequestConfirm={() => setConfirmingDeleteKey(`chef:${chef.draftId}`)}
                         onConfirm={() => {
                           setChefDrafts((current) => removeOrMarkDeleted(current, chef.draftId));
-                          showDraftToast("셰프/인물 정보가 임시 삭제되었습니다. 저장 후 공개 메뉴판에 반영됩니다.");
+                          showDraftToast("셰프/인물 정보가 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.");
                         }}
                         onCancel={() => setConfirmingDeleteKey("")}
                       />
@@ -559,7 +559,7 @@ export function EventDraftSections({ events, showEvents }: EventDraftSectionsPro
         sort_order: visibleEventDrafts.length + 1,
       },
     ]);
-    showDraftToast("이벤트가 임시 추가되었습니다. 저장 후 공개 메뉴판에 반영됩니다.");
+    showDraftToast("이벤트가 임시 추가됐어요. 저장 후 공개 메뉴판에 반영돼요.");
   }
 
   if (!showEvents) {
@@ -572,11 +572,11 @@ export function EventDraftSections({ events, showEvents }: EventDraftSectionsPro
       <input type="hidden" name="events_draft" value={JSON.stringify(eventDrafts)} />
       <SectionCard title="이벤트 목록 관리">
         <p className="mb-5 break-keep text-copy font-semibold leading-relaxed text-zinc-600">
-          이벤트 추가, 수정, 삭제는 이벤트 탭의 저장을 눌렀을 때 반영됩니다. 최대 {MENU_LIMITS.maxEventsPerSite}개까지 등록할 수 있습니다.
+          이벤트 추가, 수정, 삭제는 이벤트 탭의 저장을 눌렀을 때 반영돼요. 최대 {MENU_LIMITS.maxEventsPerSite}개까지 등록할 수 있어요.
         </p>
         {visibleEventDrafts.length === 0 ? (
           <EmptyState
-            message="등록된 이벤트/공지가 없습니다"
+            message="등록된 이벤트/공지가 없어요"
             buttonLabel="+ 이벤트 추가"
             onClick={addEvent}
             disabled={visibleEventDrafts.length >= MENU_LIMITS.maxEventsPerSite}
@@ -628,7 +628,7 @@ export function EventDraftSections({ events, showEvents }: EventDraftSectionsPro
                   <div className="site-section site-editor-subpanel p-4 text-copy font-medium leading-relaxed text-zinc-600">
                     이미지: {event.event_image_url ? "기존 이미지 유지" : "없음"}
                     <br />
-                    이미지 업로드 draft화는 후속 작업에서 처리합니다.
+                    이미지 업로드 draft화는 후속 작업에서 처리해요.
                   </div>
                   <div>
                     <FieldLabel>혜택</FieldLabel>
@@ -707,7 +707,7 @@ export function EventDraftSections({ events, showEvents }: EventDraftSectionsPro
                       label="이벤트 가격 영역 표시"
                       defaultChecked={Boolean(event.event_price_visible && hasEventPriceData)}
                       canTurnOn={hasEventPriceData}
-                      blockedMessage="이벤트 가격 정보를 먼저 입력해주세요."
+                      blockedMessage="이벤트 가격 정보를 먼저 입력해 주세요."
                       onCheckedChange={(checked) => updateEvent(event.draftId, { event_price_visible: checked })}
                     />
                     <SwitchField
@@ -720,12 +720,12 @@ export function EventDraftSections({ events, showEvents }: EventDraftSectionsPro
                   <div className="flex flex-wrap items-center justify-end gap-3 md:col-span-2">
                     <DraftDeleteConfirmButton
                       title="이 이벤트를 삭제할까요?"
-                      description="삭제해도 이벤트 탭의 저장을 누르기 전까지 실제 공개 메뉴판에는 반영되지 않습니다."
+                      description="삭제해도 이벤트 탭의 저장을 누르기 전까지 실제 공개 메뉴판에는 반영되지 않아요."
                       isConfirming={confirmingDeleteKey === `event:${event.draftId}`}
                       onRequestConfirm={() => setConfirmingDeleteKey(`event:${event.draftId}`)}
                       onConfirm={() => {
                         setEventDrafts((current) => removeOrMarkDeleted(current, event.draftId));
-                        showDraftToast("이벤트가 임시 삭제되었습니다. 저장 후 공개 메뉴판에 반영됩니다.");
+                        showDraftToast("이벤트가 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.");
                       }}
                       onCancel={() => setConfirmingDeleteKey("")}
                     />

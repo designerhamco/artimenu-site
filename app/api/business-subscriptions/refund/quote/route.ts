@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return jsonError("UNAUTHORIZED", "로그인이 필요합니다.", 401);
+    return jsonError("UNAUTHORIZED", "로그인이 필요해요.", 401);
   }
 
   let body: unknown;
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
 
   const { subscriptionId } = parseBody(body);
   if (!subscriptionId) {
-    return jsonError("SUBSCRIPTION_ID_REQUIRED", "구독 정보를 확인할 수 없습니다.");
+    return jsonError("SUBSCRIPTION_ID_REQUIRED", "구독 정보를 확인할 수 없어요.");
   }
 
   try {
@@ -54,6 +54,6 @@ export async function POST(request: Request) {
       });
     }
 
-    return jsonError("REFUND_QUOTE_FAILED", "예상 환불금액을 계산하지 못했습니다.", 500);
+    return jsonError("REFUND_QUOTE_FAILED", "예상 환불금액을 계산하지 못했어요.", 500);
   }
 }
