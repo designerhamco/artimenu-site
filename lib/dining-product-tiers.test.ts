@@ -64,7 +64,7 @@ test("신규 판매 화면에는 같은 멀티페이지 요금제로 구매 가�
     getAvailableTemplatesForService("basic")
       .filter((template) => getDiningTemplateTier(template.key) === "multi")
       .map((template) => template.key),
-    ["dining_aube_table_a", "dining_aube_table_b", "dining_saladia_a", "dining_suachu_a"],
+    ["dining_aube_table_a", "dining_aube_table_b", "dining_saladia_a", "dining_suachu_a", "dining_artiplate_a", "dining_maison_hazel_a", "dining_wild_crust_a"],
   );
 });
 

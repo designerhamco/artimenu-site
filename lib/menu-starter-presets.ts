@@ -21,6 +21,9 @@ import { TORICLUB_STARTER } from "@/lib/template-demo-data/toriclub";
 import { AGED_HANWOO_STARTER } from "@/lib/template-demo-data/aged-hanwoo";
 import { SALADIA_STARTER } from "@/lib/template-demo-data/saladia";
 import { SUACHU_STARTER } from "@/lib/template-demo-data/suachu";
+import { ARTIPLATE_STARTER } from "@/lib/template-demo-data/artiplate";
+import { MAISON_HAZEL_STARTER } from "@/lib/template-demo-data/maison-hazel";
+import { WILD_CRUST_STARTER } from "@/lib/template-demo-data/wild-crust";
 import type { MenuDecorations } from "@/lib/menu-decorations";
 import { DISPLAY_STARTER_COUNTDOWN_MINUTES, buildDisplayMenuAPreviewData } from "@/lib/template-demo-data/display-menu-a";
 import { getNeutralDesignAppearance } from "@/lib/menu-design-mutation";
@@ -2265,6 +2268,9 @@ const templateStarterPresets: Partial<Record<string, StarterPreset>> = {
   dining_aube_table_b: diningAubeTableBStarterPreset,
   dining_saladia_a: SALADIA_STARTER,
   dining_suachu_a: SUACHU_STARTER,
+  dining_artiplate_a: ARTIPLATE_STARTER,
+  dining_maison_hazel_a: MAISON_HAZEL_STARTER,
+  dining_wild_crust_a: WILD_CRUST_STARTER,
   cafe_noir_a: cafeNoirAStarterPreset,
 };
 

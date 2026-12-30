@@ -1,6 +1,9 @@
 /** Catalog preview copy of SALADIA: the exact Korean text of the starter and its translation. */
 export const SALADIA_COPY: Record<"en" | "zh" | "ja", Record<string, string>> = {
   en: {
+    "채소는 매일 아침 손질해요": "Our greens are prepped every morning",
+    "드레싱은 따로 담아 드릴 수 있어요": "Dressing can be served on the side",
+    "알레르기가 있으면 직원에게 말씀해 주세요": "Please tell our staff about any allergies",
     "아침마다 손질한 채소로 한 그릇을 가득 채워요": "Bowls filled with greens we prep every morning",
     "시그니처 볼": "Signature Bowls",
     "하베스트 볼": "Harvest Bowl",
@@ -61,6 +64,9 @@ export const SALADIA_COPY: Record<"en" | "zh" | "ja", Record<string, string>> = 
     "비건": "VEGAN",
   },
   zh: {
+    "채소는 매일 아침 손질해요": "蔬菜每天清晨处理",
+    "드레싱은 따로 담아 드릴 수 있어요": "酱汁可以分开盛放",
+    "알레르기가 있으면 직원에게 말씀해 주세요": "如有过敏请告知店员",
     "아침마다 손질한 채소로 한 그릇을 가득 채워요": "每天清晨处理蔬菜，盛满一整碗",
     "시그니처 볼": "招牌沙拉碗",
     "하베스트 볼": "丰收碗",
@@ -121,6 +127,9 @@ export const SALADIA_COPY: Record<"en" | "zh" | "ja", Record<string, string>> = 
     "비건": "纯素",
   },
   ja: {
+    "채소는 매일 아침 손질해요": "野菜は毎朝仕込んでいます",
+    "드레싱은 따로 담아 드릴 수 있어요": "ドレッシングは別添えにできます",
+    "알레르기가 있으면 직원에게 말씀해 주세요": "アレルギーのある方はスタッフにお知らせください",
     "아침마다 손질한 채소로 한 그릇을 가득 채워요": "毎朝仕込む野菜で一杯に",
     "시그니처 볼": "シグネチャーボウル",
     "하베스트 볼": "ハーベストボウル",

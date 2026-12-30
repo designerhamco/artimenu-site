@@ -31,6 +31,7 @@ export default function MenuTemplateRenderer(props: PublicMenuTemplateProps) {
           getCustomTypographySettings(props.menuSite.settings, props.menuSite.page_settings),
         ),
         templateKey,
+        props.locale,
       )
     : undefined;
   const withPublicMenuShell = (children: ReactNode) => (
@@ -86,6 +87,12 @@ export default function MenuTemplateRenderer(props: PublicMenuTemplateProps) {
       return withPublicMenuShell(<DiningAubeTableA {...props} layoutVariant="sidebar" themeVariant="saladia" />);
     case "dining_suachu_a":
       return withPublicMenuShell(<DiningAubeTableA {...props} themeVariant="suachu" />);
+    case "dining_artiplate_a":
+      return withPublicMenuShell(<DiningAubeTableA {...props} layoutVariant="sidebar" themeVariant="artiplate" />);
+    case "dining_maison_hazel_a":
+      return withPublicMenuShell(<DiningAubeTableA {...props} themeVariant="maison-hazel" />);
+    case "dining_wild_crust_a":
+      return withPublicMenuShell(<DiningAubeTableA {...props} themeVariant="wild-crust" />);
     case "cafe_noir_a":
       return withPublicMenuShell(<CafeDesignA {...props} />);
     case "display_menu_a":

@@ -33,7 +33,7 @@ import {
   normalizeTimeSaleBadgeBackgroundColor,
 } from "@/lib/menu-time-sales";
 import { getBadgeStyleCss, getBadgeStyleForItem, getCustomBadgeStyles, type BadgeStyles } from "@/lib/template-badge-styles";
-import { getCustomTypographySettings, getEnglishFontLoadAssets, getFontSizeMultiplier, getKoreanFontLoadAssets, getTypographyCssVariables, mergeTypographySettings } from "@/lib/template-typography-presets";
+import { getCustomTypographySettings, getEnglishFontLoadAssets, getFontSizeMultiplier, getHanFontLoadAssets, getKoreanFontLoadAssets, getTypographyCssVariables, mergeTypographySettings } from "@/lib/template-typography-presets";
 import { sortMenuPages } from "@/types/menu";
 import { DISPLAY_PREVIEW_REQUEST, DISPLAY_PREVIEW_SELECT, DISPLAY_PREVIEW_STATE } from "@/lib/display-preview";
 
@@ -1793,12 +1793,13 @@ export default function DisplayMenuA(props: PublicMenuTemplateProps) {
   const customTypography = getCustomTypographySettings(props.menuSite.settings, props.menuSite.page_settings);
   const typographySettings = mergeTypographySettings(props.menuSite.template_key, customTypography);
   const koreanFontAssets = getKoreanFontLoadAssets(typographySettings.korean_font_key);
+  const hanFontAssets = getHanFontLoadAssets(typographySettings, props.locale);
   const englishFontAssets = getEnglishFontLoadAssets(typographySettings.english_font_key);
   const displayDesign = useMemo(() => readDisplayMenuDesign(props.menuSite.page_settings), [props.menuSite.page_settings]);
   // 기본 디자인 shares this renderer with 썸머블루 and only starts from neutral colours.
   const nativeColors = getDisplayNativeColors(useDefaultDesign());
   const typographyStyle = {
-    ...getTypographyCssVariables(typographySettings, props.menuSite.template_key),
+    ...getTypographyCssVariables(typographySettings, props.menuSite.template_key, props.locale),
     "--display-surface-color": displayDesign.pageBackground ?? nativeColors.page,
     "--display-text-color": displayDesign.textColors.product ?? nativeColors.product,
     // An unset price follows 메뉴명, as in Basic.
@@ -1899,7 +1900,7 @@ export default function DisplayMenuA(props: PublicMenuTemplateProps) {
   if (!activeRenderPage || !activePage) {
     return (
       <>
-        <KoreanFontAssets assets={[koreanFontAssets, englishFontAssets]} />
+        <KoreanFontAssets assets={[koreanFontAssets, englishFontAssets, ...hanFontAssets]} />
         <main className="flex min-h-screen items-center justify-center bg-white p-8 text-[var(--display-text-color)]" style={typographyStyle}>
           <h1 className="sr-only">{displayTitle}</h1>
           <div className="aspect-video w-full max-w-6xl">
@@ -1912,7 +1913,7 @@ export default function DisplayMenuA(props: PublicMenuTemplateProps) {
 
   return (
     <>
-      <KoreanFontAssets assets={[koreanFontAssets, englishFontAssets]} />
+      <KoreanFontAssets assets={[koreanFontAssets, englishFontAssets, ...hanFontAssets]} />
       <main
         className="menu-typography relative h-screen w-screen overflow-hidden bg-[var(--display-surface-color)] text-[var(--display-text-color)]"
         style={typographyStyle}

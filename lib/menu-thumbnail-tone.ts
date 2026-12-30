@@ -25,6 +25,9 @@ const TEMPLATE_COLORS: Readonly<Record<string, string>> = {
   dining_aube_table_b: "#6E2A35", // MAISON MARAIS
   dining_saladia_a: "#8FA62E", // SALADIA
   dining_suachu_a: "#BC3820", // SUACHU
+  dining_artiplate_a: "#CB3D0C", // ARTIPLATE
+  dining_maison_hazel_a: "#5A1F1B", // MAISON HAZEL
+  dining_wild_crust_a: "#C98A3A", // WILD CRUST
   display_menu_a: "#007C89", // SUMMER BLUE
 };
 const LIGHTNESS = 0.87;

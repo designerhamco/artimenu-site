@@ -17,6 +17,9 @@ export const CATALOG_TEMPLATE_NAMES: Readonly<Record<string, { english: string; 
   dining_aube_table_b: { english: "MAISON MARAIS", korean: "메종 마레" },
   dining_saladia_a: { english: "SALADIA", korean: "샐러디아" },
   dining_suachu_a: { english: "SUACHU", korean: "수아추" },
+  dining_artiplate_a: { english: "ARTIPLATE", korean: "아티플레이트" },
+  dining_maison_hazel_a: { english: "MAISON HAZEL", korean: "메종 헤이즐" },
+  dining_wild_crust_a: { english: "WILD CRUST", korean: "와일드 크러스트" },
   display_menu_a: { english: "SUMMER BLUE", korean: "썸머 블루" },
 };
 

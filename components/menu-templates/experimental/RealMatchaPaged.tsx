@@ -215,6 +215,7 @@ export default function RealMatchaPaged(data: PublicMenuTemplateProps) {
   const typography = getTypographyCssVariables(
     typographySettings,
     "cafe_design_a",
+    data.locale,
   );
   const allNotices = getCafeAFooterInfo(baseProps, capabilities);
   const notices = topRow && !leftLogo ? [] : allNotices;

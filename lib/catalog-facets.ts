@@ -57,6 +57,9 @@ const designerFacets: Readonly<Record<string, CatalogFacets>> = {
   dining_aube_table_b: { searchNames: ["MAISON MARE"], moods: ["elegant", "modern"], colors: ["red", "beige"] },
   dining_saladia_a: { industries: ["cafe", "restaurant"], searchNames: ["샐러디아", "saladia", "샐러드", "브런치", "샐러드바"], moods: ["lively", "modern"], colors: ["green", "beige"] },
   dining_suachu_a: { industries: ["restaurant"], searchNames: ["수아추", "suachu", "중식", "중식당", "중국집"], moods: ["elegant", "modern"], colors: ["red", "beige"] },
+  dining_artiplate_a: { industries: ["cafe", "restaurant"], searchNames: ["아티플레이트", "artiplate", "브런치", "브런치카페"], moods: ["lively", "vintage"], colors: ["red", "yellow"] },
+  dining_maison_hazel_a: { industries: ["restaurant"], searchNames: ["메종헤이즐", "메종 헤이즐", "maison hazel", "프렌치", "파인다이닝"], moods: ["elegant", "vintage"], colors: ["red", "beige"] },
+  dining_wild_crust_a: { industries: ["cafe", "bakery"], searchNames: ["와일드크러스트", "와일드 크러스트", "wildcrust", "샌드위치", "브런치"], moods: ["lively", "minimal"], colors: ["white"] },
   display_menu_a: { searchNames: ["SUMMER BLUE"], industries: ["cafe", "bakery", "dessert"], moods: ["lively", "modern"], colors: ["blue", "yellow"] },
 };
 // Neutral previews demonstrate configurable shapes, not editorial mood/color facets.
