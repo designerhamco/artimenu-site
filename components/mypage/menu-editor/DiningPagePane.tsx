@@ -82,7 +82,7 @@ export default function DiningPagePane({
           </div>
           <input id={`dining-page-title-${pageId}`} className="am-input" value={title} maxLength={titleMax} required aria-invalid={titleInvalid || undefined}
             placeholder={`${pageLabel} 이름을 입력하세요`} onChange={(event) => onChange({ title: event.target.value })} />
-          {titleInvalid && <p className="am-error">{!title.trim() ? "이름은 필수 입력입니다" : `최대 ${titleMax}자까지 입력 가능합니다`}</p>}
+          {titleInvalid && <p className="am-error">{!title.trim() ? "이름은 필수 입력이에요" : `최대 ${titleMax}자까지 입력 가능해요`}</p>}
         </div>
         {supportsDescription && (
           <div className="am-field">

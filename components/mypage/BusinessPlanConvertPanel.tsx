@@ -90,23 +90,23 @@ const convertConsentItems: readonly ConsentAgreementItem[] = [
     detailTitle: "사업자 정보 수집·이용 동의",
     detail: (
       <ConsentDetailText>
-        <p>첫 달 체험 메뉴판의 유료서비스 전환, 월 구독 결제, 사업자 확인, 정기구독 관리, 증빙 처리, 고객지원 및 부정 이용 방지를 위해 상호명, 대표자명, 사업자등록번호, 사업장 주소, 업종, 업태, 담당자명, 담당자 연락처, 담당자 이메일을 수집·이용합니다.</p>
-        <p>사업자 정보는 사업자 인증 API를 통해 유효성이 확인될 수 있으며, 사업자등록증 파일은 기본적으로 수집하지 않습니다.</p>
-        <p>보유기간은 유료서비스 이용기간 동안이며, 결제·정산·계약·소비자 분쟁 관련 기록은 관계 법령에 따라 일정 기간 보관됩니다.</p>
-        <p>동의를 거부할 경우 첫 달 체험 메뉴판의 유료 전환, 결제 및 유료서비스 이용이 제한될 수 있습니다.</p>
+        <p>첫 달 체험 메뉴판의 유료서비스 전환, 월 구독 결제, 사업자 확인, 정기구독 관리, 증빙 처리, 고객지원 및 부정 이용 방지를 위해 상호명, 대표자명, 사업자등록번호, 사업장 주소, 업종, 업태, 담당자명, 담당자 연락처, 담당자 이메일을 수집·이용해요.</p>
+        <p>사업자 정보는 사업자 인증 API를 통해 유효성이 확인될 수 있으며, 사업자등록증 파일은 기본적으로 수집하지 않아요.</p>
+        <p>보유기간은 유료서비스 이용기간 동안이며, 결제·정산·계약·소비자 분쟁 관련 기록은 관계 법령에 따라 일정 기간 보관돼요.</p>
+        <p>동의를 거부할 경우 첫 달 체험 메뉴판의 유료 전환, 결제 및 유료서비스 이용이 제한될 수 있어요.</p>
       </ConsentDetailText>
     ),
   },
   {
     key: "paymentPolicyAccepted",
-    label: "[필수] 결제 즉시 유료서비스가 시작되며, 정기결제·해지·환불 제한 조건을 확인했습니다.",
+    label: "[필수] 결제 즉시 유료서비스가 시작되며, 정기결제·해지·환불 제한 조건을 확인했어요.",
     required: true,
     detailTitle: "유료 전환 및 결제 조건",
     detail: (
       <ConsentDetailText>
-        <p>첫 달 체험 메뉴판을 유료서비스로 전환하면 기존 메뉴판 데이터가 유지되며, 선택한 요금제의 유료서비스 이용기간이 시작됩니다.</p>
-        <p>결제 완료 즉시 유료서비스 제공 및 AI 크레딧 지급이 시작되므로, 서비스 제공 개시 후에는 단순 변심, 착오 구매, 미사용 등을 이유로 한 청약철회 및 환불이 제한될 수 있습니다.</p>
-        <p>구독을 해지하는 경우 다음 결제일부터 결제가 중단되며, 이미 결제된 이용기간 동안은 서비스를 계속 이용할 수 있습니다.</p>
+        <p>첫 달 체험 메뉴판을 유료서비스로 전환하면 기존 메뉴판 데이터가 유지되며, 선택한 요금제의 유료서비스 이용기간이 시작돼요.</p>
+        <p>결제 완료 즉시 유료서비스 제공 및 AI 크레딧 지급이 시작되므로, 서비스 제공 개시 후에는 단순 변심, 착오 구매, 미사용 등을 이유로 한 청약철회 및 환불이 제한될 수 있어요.</p>
+        <p>구독을 해지하는 경우 다음 결제일부터 결제가 중단되며, 이미 결제된 이용기간 동안은 서비스를 계속 이용할 수 있어요.</p>
       </ConsentDetailText>
     ),
   },
@@ -114,7 +114,7 @@ const convertConsentItems: readonly ConsentAgreementItem[] = [
     key: "marketingAccepted",
     label: "[선택] 이벤트·혜택·신규 템플릿·AI 기능 업데이트 등 광고성 정보 수신에 동의합니다.",
     detailTitle: "마케팅 정보 수신 동의",
-    detail: <ConsentDetailText><p>마케팅 정보 수신 동의는 선택 사항이며, 동의하지 않아도 유료 전환 및 서비스 이용에는 제한이 없습니다. 동의는 마이페이지 또는 고객지원 문의를 통해 철회할 수 있습니다.</p></ConsentDetailText>,
+    detail: <ConsentDetailText><p>마케팅 정보 수신 동의는 선택 사항이며, 동의하지 않아도 유료 전환 및 서비스 이용에는 제한이 없어요. 동의는 마이페이지 또는 고객지원 문의를 통해 철회할 수 있어요.</p></ConsentDetailText>,
   },
 ];
 
@@ -128,11 +128,11 @@ function formatBusinessNumber(value: string) {
 
 function getBusinessNumberError(value: string) {
   const digits = value.replace(/\D/g, "");
-  return digits.length === 10 ? null : "사업자등록번호는 숫자 10자리로 입력해주세요.";
+  return digits.length === 10 ? null : "사업자등록번호는 숫자 10자리로 입력해 주세요.";
 }
 
 function getRequiredError(label: string, value: string) {
-  return value.trim() ? null : `${label}을 입력해주세요.`;
+  return value.trim() ? null : `${label}을 입력해 주세요.`;
 }
 
 export default function BusinessPlanConvertPanel({ menuSiteId, storeId, billingChannelKey }: BusinessPlanConvertPanelProps) {
@@ -155,7 +155,7 @@ export default function BusinessPlanConvertPanel({ menuSiteId, storeId, billingC
   });
   const [verificationState, setVerificationState] = useState<BusinessVerificationState>({
     type: "idle",
-    message: "사업자등록번호, 대표자명, 개업일자, 상호명을 입력한 뒤 확인합니다.",
+    message: "사업자등록번호, 대표자명, 개업일자, 상호명을 입력한 뒤 확인해요.",
   });
 
   const selectedProduct = conversionProducts.find((product) => product.product_key === selectedProductKey) ?? businessBasicMonthlyProduct;
@@ -163,7 +163,7 @@ export default function BusinessPlanConvertPanel({ menuSiteId, storeId, billingC
   const selectedAmount = selectedPromotion?.finalAmount ?? selectedProduct.amount;
   const businessNameError = getRequiredError("상호명", form.businessName);
   const representativeNameError = getRequiredError("대표자명", form.representativeName);
-  const businessNumberError = form.businessNumber.trim() ? getBusinessNumberError(form.businessNumber) : "사업자등록번호를 입력해주세요.";
+  const businessNumberError = form.businessNumber.trim() ? getBusinessNumberError(form.businessNumber) : "사업자등록번호를 입력해 주세요.";
   const openingDateError = getRequiredError("개업일자", form.openingDate);
   const isVerified = verificationState.type === "verified" && Boolean(verificationState.result.businessProfileId);
   const isPortOneReady = Boolean(storeId && billingChannelKey);
@@ -189,7 +189,7 @@ export default function BusinessPlanConvertPanel({ menuSiteId, storeId, billingC
     }));
     setVerificationState({
       type: "idle",
-      message: "사업자 정보가 변경되었습니다. 다시 확인해주세요.",
+      message: "사업자 정보가 변경됐어요. 다시 확인해 주세요.",
     });
   }
 
@@ -201,7 +201,7 @@ export default function BusinessPlanConvertPanel({ menuSiteId, storeId, billingC
       return;
     }
 
-    setVerificationState({ type: "checking", message: "사업자 정보를 확인하고 있습니다." });
+    setVerificationState({ type: "checking", message: "사업자 정보를 확인하고 있어요." });
 
     try {
       const response = await fetch("/api/business/verify", {
@@ -222,20 +222,20 @@ export default function BusinessPlanConvertPanel({ menuSiteId, storeId, billingC
       if (!response.ok || !result.ok || !result.verified) {
         setVerificationState({
           type: "failed",
-          message: result.message ?? "사업자 정보가 확인되지 않았습니다. 입력 정보를 다시 확인해주세요.",
+          message: result.message ?? "사업자 정보가 확인되지 않았어요. 입력 정보를 다시 확인해 주세요.",
         });
         return;
       }
 
       setVerificationState({
         type: "verified",
-        message: result.message ?? "사업자 인증이 완료되었습니다.",
+        message: result.message ?? "사업자 인증이 완료됐어요.",
         result,
       });
     } catch {
       setVerificationState({
         type: "failed",
-        message: "사업자 정보 확인 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.",
+        message: "사업자 정보 확인 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.",
       });
     }
   }
@@ -246,7 +246,7 @@ function getBillingKeyFromIssueResponse(response: unknown) {
 }
 
 function getBusinessSubscriptionErrorMessage(result: BusinessSubscriptionResponse) {
-  const baseMessage = result.message ?? "월 구독 전환 결제 처리에 실패했습니다.";
+  const baseMessage = result.message ?? "월 구독 전환 결제 처리에 실패했어요.";
 
   if (process.env.NODE_ENV === "production") {
     return baseMessage;
@@ -269,25 +269,25 @@ function getBusinessSubscriptionErrorMessage(result: BusinessSubscriptionRespons
     // menuSiteId 소유권, 개인 체험 전환 가능 상태, 기존 menu_site 유지, 기존 slug/메뉴/이미지 유지,
     // billing key/subscription 생성 성공, subscription_id 저장, 기존 entitlement 전환 또는 신규 entitlement 연결을 서버에서 검증해야 합니다.
     if (!isVerified || verificationState.type !== "verified") {
-      setVerificationState({ type: "failed", message: "사업자 인증 완료 후 전환할 수 있습니다." });
+      setVerificationState({ type: "failed", message: "사업자 인증 완료 후 전환할 수 있어요." });
       return;
     }
 
     if (!requiredConsentsAccepted) {
-      setVerificationState({ type: "failed", message: "필수 동의 항목을 확인해주세요." });
+      setVerificationState({ type: "failed", message: "필수 동의 항목을 확인해 주세요." });
       return;
     }
 
     if (!storeId || !billingChannelKey) {
       setVerificationState({
         type: "failed",
-        message: "사업자 정기결제용 PortOne 빌링키 채널 환경변수가 필요합니다. NEXT_PUBLIC_PORTONE_BILLING_CHANNEL_KEY 설정을 확인해주세요.",
+        message: "사업자 정기결제용 PortOne 빌링키 채널 환경변수가 필요해요. NEXT_PUBLIC_PORTONE_BILLING_CHANNEL_KEY 설정을 확인해 주세요.",
       });
       return;
     }
 
     setIsSubmitting(true);
-    setVerificationState((current) => ({ ...current, message: "PortOne 빌링키 발급창을 준비하고 있습니다." }));
+    setVerificationState((current) => ({ ...current, message: "PortOne 빌링키 발급창을 준비하고 있어요." }));
 
     try {
       const issueResponse = await PortOne.requestIssueBillingKey({
@@ -316,16 +316,16 @@ function getBusinessSubscriptionErrorMessage(result: BusinessSubscriptionRespons
       const issueResult = issueResponse as BillingKeyIssueResponse | null | undefined;
 
       if (!issueResponse || issueResult?.code) {
-        throw new Error(issueResult?.message ?? "빌링키 발급이 취소되었거나 실패했습니다.");
+        throw new Error(issueResult?.message ?? "빌링키 발급이 취소되었거나 실패했어요.");
       }
 
       const billingKey = getBillingKeyFromIssueResponse(issueResponse);
 
       if (!billingKey) {
-        throw new Error("빌링키 발급 결과를 확인하지 못했습니다.");
+        throw new Error("빌링키 발급 결과를 확인하지 못했어요.");
       }
 
-      setVerificationState((current) => ({ ...current, message: "빌링키로 첫 결제를 요청하고 있습니다." }));
+      setVerificationState((current) => ({ ...current, message: "빌링키로 첫 결제를 요청하고 있어요." }));
 
       const response = await fetch("/api/business-subscriptions/start", {
         method: "POST",
@@ -361,7 +361,7 @@ function getBusinessSubscriptionErrorMessage(result: BusinessSubscriptionRespons
     } catch (error) {
       setVerificationState({
         type: "failed",
-        message: error instanceof Error ? error.message : "월 구독 전환 중 알 수 없는 오류가 발생했습니다.",
+        message: error instanceof Error ? error.message : "월 구독 전환 중 알 수 없는 오류가 발생했어요.",
       });
     } finally {
       setIsSubmitting(false);
@@ -373,8 +373,8 @@ function getBusinessSubscriptionErrorMessage(result: BusinessSubscriptionRespons
       <section className="site-section p-7">
         <h2 className="type-subsection-title">구독 상품 선택</h2>
         <p className="mt-3 break-keep text-copy font-normal leading-relaxed text-zinc-600">
-          현재 메뉴판은 아티메뉴 체험 메뉴판입니다. 기존 메뉴판을 그대로 이어서 사용하려면 베이직·다이닝 월 구독으로 전환할 수 있습니다.
-          아티메뉴 디스플레이 플랜은 템플릿과 화면 구성이 달라 신규 신청으로 제공될 예정입니다.
+          현재 메뉴판은 아티메뉴 체험 메뉴판이에요. 기존 메뉴판을 그대로 이어서 사용하려면 베이직·다이닝 월 구독으로 전환할 수 있어요.
+          아티메뉴 디스플레이 플랜은 템플릿과 화면 구성이 달라 신규 신청으로 제공될 예정이에요.
         </p>
 
         <div className="mt-6 grid gap-4">
@@ -396,7 +396,7 @@ function getBusinessSubscriptionErrorMessage(result: BusinessSubscriptionRespons
                 </span>
                 <h3 className="type-content-title mt-4">{product.label}</h3>
                 <p className={`mt-2 text-copy font-medium leading-relaxed ${selected ? "text-white/70" : "text-zinc-600"}`}>
-                  사업자 인증 후 기존 메뉴판을 정식 플랜으로 전환합니다.
+                  사업자 인증 후 기존 메뉴판을 정식 플랜으로 전환해요.
                 </p>
                 <p className="mt-4 text-copy font-medium">
                   정상가 {formatKrw(product.regular_amount)} / 오픈 얼리버드 {formatKrw(getOpenPromotionSnapshot(product.product_key)?.finalAmount ?? product.amount)}
@@ -451,9 +451,9 @@ function getBusinessSubscriptionErrorMessage(result: BusinessSubscriptionRespons
         </div>
         <div className={`site-notice mt-6 whitespace-pre-line   p-4 text-copy font-medium leading-relaxed ${isVerified ? "site-notice-success" : verificationState.type === "failed" ? "site-notice-error" : "site-notice-warning"}`}>
           {isVerified
-            ? "사업자 인증이 완료되었습니다. 빌링키를 발급한 뒤 기존 메뉴판을 이어서 사용할 수 있습니다."
+            ? "사업자 인증이 완료됐어요. 빌링키를 발급한 뒤 기존 메뉴판을 이어서 사용할 수 있어요."
             : verificationState.type === "checking"
-              ? "사업자 정보를 확인하고 있습니다."
+              ? "사업자 정보를 확인하고 있어요."
               : verificationState.message}
         </div>
         <button
@@ -466,7 +466,7 @@ function getBusinessSubscriptionErrorMessage(result: BusinessSubscriptionRespons
         </button>
         {!isPortOneReady && (
           <p className="mt-3 break-keep type-footnote text-amber-700">
-            사업자 월/연 정기결제는 PortOne V2 빌링키 발급을 지원하는 채널의 channelKey가 필요합니다.
+            사업자 월/연 정기결제는 PortOne V2 빌링키 발급을 지원하는 채널의 channelKey가 필요해요.
           </p>
         )}
       </aside>
@@ -474,7 +474,7 @@ function getBusinessSubscriptionErrorMessage(result: BusinessSubscriptionRespons
       <section className="site-section p-7 lg:col-span-2">
         <h2 className="type-subsection-title">사업자 인증</h2>
         <p className="mt-3 break-keep text-copy font-normal leading-relaxed text-zinc-600">
-          사업자 정보를 확인한 뒤 구독 신청을 진행할 수 있습니다. 기존 메뉴판과 입력한 내용은 유지됩니다.
+          사업자 정보를 확인한 뒤 구독 신청을 진행할 수 있어요. 기존 메뉴판과 입력한 내용은 유지돼요.
         </p>
 
         <div className="mt-6 grid gap-4 md:grid-cols-2">

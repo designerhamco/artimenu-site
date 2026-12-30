@@ -110,7 +110,7 @@ export default function CoverDraftToggleSection({
         {toggle}
         {hasDraftToggleChange && (
           <p className="site-notice site-notice-warning mt-3 break-keep p-3 text-support font-medium leading-relaxed">
-            저장을 눌러야 미리보기와 공개 메뉴판에 반영됩니다.
+            저장을 눌러야 미리보기와 공개 메뉴판에 반영돼요.
           </p>
         )}
       </div>

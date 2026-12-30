@@ -61,7 +61,7 @@ function readFailed(error: DatabaseError | null) {
     code: error?.code ?? "unknown",
     message: error?.message ?? "unknown",
   });
-  throw new SalesSummaryError("READ_FAILED", "매출 요약을 불러오지 못했습니다.", 500);
+  throw new SalesSummaryError("READ_FAILED", "매출 요약을 불러오지 못했어요.", 500);
 }
 
 async function collectPages<T>(
@@ -75,7 +75,7 @@ async function collectPages<T>(
     rows.push(...page);
     if (page.length < PAGE_SIZE) return rows;
   }
-  throw new SalesSummaryError("READ_FAILED", "조회 범위가 너무 큽니다. 기간을 나누어 다시 시도해 주세요.", 500);
+  throw new SalesSummaryError("READ_FAILED", "조회 범위가 너무 커요. 기간을 나누어 다시 시도해 주세요.", 500);
 }
 
 async function loadPaidOrderItems({
@@ -103,7 +103,7 @@ async function loadPaidOrderItems({
     });
     items.push(...batch);
     if (items.length > MAX_ROWS) {
-      throw new SalesSummaryError("READ_FAILED", "메뉴 판매량 조회 범위가 너무 큽니다.", 500);
+      throw new SalesSummaryError("READ_FAILED", "메뉴 판매량 조회 범위가 너무 커요.", 500);
     }
   }
   return items;
@@ -119,7 +119,7 @@ export async function getSalesSummaryDashboard(
   if (!isOrderDashboardRuntimeEnabledForSite(menuSiteId) || !await hasPaidTableOperationsAccess(menuSiteId, "sales")) {
     throw new SalesSummaryError(
       "DASHBOARD_UNAVAILABLE",
-      "매출 관리는 이용 가능한 주문 관리 서비스에서 사용할 수 있습니다.",
+      "매출 관리는 이용 가능한 주문 관리 서비스에서 사용할 수 있어요.",
       403,
     );
   }
@@ -132,7 +132,7 @@ export async function getSalesSummaryDashboard(
     .maybeSingle();
   if (menuSiteResult.error) readFailed(menuSiteResult.error);
   if (!menuSiteResult.data) {
-    throw new SalesSummaryError("MENU_SITE_NOT_FOUND", "메뉴판을 찾을 수 없습니다.", 404);
+    throw new SalesSummaryError("MENU_SITE_NOT_FOUND", "메뉴판을 찾을 수 없어요.", 404);
   }
 
   // todayOnly (store operations dashboard, refreshed every 15s): read only today's KST rows; `summary.today` is exact,

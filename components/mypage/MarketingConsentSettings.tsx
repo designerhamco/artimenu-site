@@ -59,15 +59,15 @@ export default function MarketingConsentSettings({
       const result = (await response.json().catch(() => ({}))) as { ok?: boolean; message?: string };
 
       if (!response.ok || !result.ok) {
-        throw new Error(result.message || "마케팅 수신 설정 저장에 실패했습니다.");
+        throw new Error(result.message || "마케팅 수신 설정 저장에 실패했어요.");
       }
 
-      const message = result.message || "마케팅 수신 설정이 저장되었습니다.";
+      const message = result.message || "마케팅 수신 설정이 저장됐어요.";
       toast.success(message);
       router.refresh();
     } catch (updateError) {
       setAccepted(!nextAccepted);
-      const message = updateError instanceof Error ? updateError.message : "마케팅 수신 설정 저장에 실패했습니다.";
+      const message = updateError instanceof Error ? updateError.message : "마케팅 수신 설정 저장에 실패했어요.";
       setError(message);
       toast.error(message);
     } finally {

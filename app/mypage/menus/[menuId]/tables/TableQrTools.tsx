@@ -67,7 +67,7 @@ export function TableQrRow({ menuSiteId, tableId, label, qr }: { menuSiteId: str
     <AmDialog open={open} onOpenChange={next => { if (!next && !pending) setOpen(false); }} busy={pending} size="sm" surface="ops"
       title={`${label}의 QR 주소를 바꿀까요?`}
       footer={<>
-        <button type="button" className={amButtonClass()} disabled={pending} onClick={() => setOpen(false)}>돌아가기</button>
+        <button type="button" className={amButtonClass()} disabled={pending} onClick={() => setOpen(false)}>취소</button>
         <button type="button" className={amButtonClass({ variant: "primary" })} disabled={pending} aria-busy={pending} onClick={rotate}>{pending ? "바꾸는 중" : "주소 바꾸기"}</button>
       </>}>
       <p className="am-pp-lead">QR이 밖으로 새어 나갔거나 장난 주문이 들어올 때 써요. 새 주소로 QR이 다시 만들어지고, 이미 들어온 주문 · 호출은 그대로 남아요.</p>

@@ -180,7 +180,7 @@ export default function NotificationHistorySection({ events, userId, unreadCount
       <section id="notification-history" className="am-card am-noti" data-flush="" aria-label="알림 내역">
         <AmUnderlineTabs label="알림 분류" idBase={baseId} value={tab} onChange={setTab} items={tabs} />
 
-        <span className="sr-only" role="status">{readDone ? "모든 알림을 읽음으로 표시했습니다." : ""}</span>
+        <span className="sr-only" role="status">{readDone ? "모든 알림을 읽음으로 표시했어요." : ""}</span>
         {readError ? (
           <div className="am-noti-error"><AmNotice tone="error" role="alert">알림을 읽음 처리하지 못했어요. 다시 시도해 주세요.</AmNotice></div>
         ) : null}
@@ -198,7 +198,7 @@ export default function NotificationHistorySection({ events, userId, unreadCount
                   <span className="am-noti-tile" aria-hidden="true"><Bell />{unread ? <i /> : null}</span>
                   <span className="am-noti-copy">
                     <span className="am-noti-title">{event.title ?? "알림"}{unread ? <span className="sr-only"> · 읽지 않음</span> : null}</span>
-                    <span className="am-noti-message">{event.message ?? "알림 내용을 확인할 수 없습니다."}</span>
+                    <span className="am-noti-message">{event.message ?? "알림 내용을 확인할 수 없어요."}</span>
                     <span className="am-noti-meta">
                       <time dateTime={event.created_at ?? undefined}>{formatNotificationDateTime(event.created_at)}</time>
                       {delivery ? <span className="am-noti-mail"><Mail aria-hidden="true" />{delivery}</span> : null}

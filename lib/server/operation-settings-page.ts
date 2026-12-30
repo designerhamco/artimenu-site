@@ -30,7 +30,7 @@ export async function loadOperationSettingsPage(menuId: string, feature: "orders
     if (!site || !isStoreOperationsTemplate(site.templateKey)) redirect("/mypage/operations");
     const canManageDevices = site.tableSetupAvailable && site.permissions?.includes("table.manage") === true;
     if (feature === "orders" && !access.isOwner && !canManageDevices && !(site.operationAccess.orders && site.permissions?.includes("order.read")))
-      throw new MenuSiteAccessError("MENU_SITE_PERMISSION_DENIED", "주문 설정은 사장님만 변경할 수 있습니다.", 403);
+      throw new MenuSiteAccessError("MENU_SITE_PERMISSION_DENIED", "주문 설정은 사장님만 변경할 수 있어요.", 403);
     if (!site.isOwner && !site.operationAccess[feature] && !canManageDevices)
       redirect(`/mypage/operations?site=${encodeURIComponent(menuId)}&message=permission-denied&feature=${feature}`);
     if (site.receivingReady?.orders === false || site.receivingReady?.calls === false) {

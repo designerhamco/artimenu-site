@@ -48,7 +48,7 @@ export default function ProfileImageEditor({ userId, imageUrl, name, email, owne
       if (file) body!.append("file", file);
       const response = await fetch("/api/account/avatar", { method: file ? "POST" : "DELETE", body });
       const result = await response.json();
-      if (!response.ok || !result.ok) throw new Error(result.message || "프로필 사진을 저장하지 못했습니다.");
+      if (!response.ok || !result.ok) throw new Error(result.message || "프로필 사진을 저장하지 못했어요.");
       setSavedUrl(result.avatarUrl ?? null);
       setFile(null);
       setPreview(null);
@@ -56,9 +56,9 @@ export default function ProfileImageEditor({ userId, imageUrl, name, email, owne
       if (input.current) input.current.value = "";
       window.dispatchEvent(new Event(ACCOUNT_PROFILE_UPDATED_EVENT));
       router.refresh();
-      toast.success("프로필 사진이 저장되었습니다.");
+      toast.success("프로필 사진이 저장됐어요.");
     } catch (error) {
-      setError(error instanceof Error ? error.message : "프로필 사진을 저장하지 못했습니다.");
+      setError(error instanceof Error ? error.message : "프로필 사진을 저장하지 못했어요.");
     } finally { setPending(false); }
   }
 
@@ -92,7 +92,7 @@ export default function ProfileImageEditor({ userId, imageUrl, name, email, owne
           <>
             {shownUrl ? <button type="button" className="am-acc-ghost" disabled={pending} onClick={() => { reset(); setRemove(true); }}><Trash2 aria-hidden="true" />삭제</button> : null}
             <button type="button" className={amButtonClass({ size: "sm" })} disabled={pending} onClick={() => input.current?.click()}>{shownUrl ? "사진 변경" : "사진 선택"}</button>
-            <InfoTooltip label="프로필 사진 안내">PNG, JPG, WebP · 최대 3MB. 정사각형 사진을 권장하며 가운데를 기준으로 원형으로 표시합니다. 사진이 없으면 이름의 첫 글자와 계정의 기본 색상으로 표시합니다.</InfoTooltip>
+            <InfoTooltip label="프로필 사진 안내">PNG, JPG, WebP · 최대 3MB. 정사각형 사진을 권장하며 가운데를 기준으로 원형으로 표시해요. 사진이 없으면 이름의 첫 글자와 계정의 기본 색상으로 표시해요.</InfoTooltip>
           </>
         )}
       </span>

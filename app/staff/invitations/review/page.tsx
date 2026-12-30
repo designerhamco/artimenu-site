@@ -96,7 +96,7 @@ export default async function StaffInvitationReviewPage({ searchParams }: { sear
         ) : !canAccept ? (
           <>
             <p className="mt-5 break-keep text-copy font-semibold leading-relaxed text-zinc-600">
-              이메일 확인을 마친 활성 계정만 초대를 수락할 수 있습니다.
+              이메일 확인을 마친 활성 계정만 초대를 수락할 수 있어요.
             </p>
             <Link href={`/sign-in?next=${encodeURIComponent(returnPath)}`} className="site-button site-button-outline mt-7">
               다른 계정으로 로그인
@@ -109,7 +109,7 @@ export default async function StaffInvitationReviewPage({ searchParams }: { sear
               <p className="mt-2 break-all text-copy font-medium text-emerald-950">{user.email}</p>
             </div>
             <p className="mt-5 break-keep text-copy font-semibold leading-relaxed text-zinc-600">
-              수락하면 초대된 메뉴판이 마이페이지에 표시됩니다. 저장된 초대 이메일과 현재 계정 이메일이 정확히 일치해야 합니다.
+              수락하면 초대된 메뉴판이 마이페이지에 표시돼요. 저장된 초대 이메일과 현재 계정 이메일이 정확히 일치해야 해요.
             </p>
             <AcceptInvitationForm />
           </>

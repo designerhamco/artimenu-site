@@ -18,7 +18,7 @@ test("representative images and products use separate editor areas", () => {
 test("representative image editor keeps the five-slide limit", () => {
   assert.match(editorSource, /slides\.slice\(0, 5\)/);
   assert.match(editorSource, /Math\.min\(5, Math\.trunc\(maxSlides\)\)/);
-  assert.match(editorSource, /대표 이미지는 최대 \{effectiveMaxSlides\}개까지 등록할 수 있습니다/);
+  assert.match(editorSource, /대표 이미지는 최대 \{effectiveMaxSlides\}개까지 등록할 수 있어요/);
 });
 
 test("Basic slide edits expose a conditional product selector without saving the UI-only mode", () => {
@@ -34,7 +34,7 @@ test("representative image editor explains the recommended source and crop behav
   assert.match(editorSource, /fileGuidance="1:1 정사각형 권장/);
   assert.match(editorSource, /디자인과 기기에 따라/);
   assert.match(editorSource, /미리보기에서 표시 영역을 확인/);
-  assert.match(editorSource, /중앙 기준으로 일부 잘릴 수 있습니다/);
+  assert.match(editorSource, /중앙 기준으로 일부 잘릴 수 있어요/);
 });
 
 test("Basic 대표 영역 renders 표시 설정 / 대표 이미지·상품 renewal cards and saves only from the bottom bar (2026-12-01)", () => {

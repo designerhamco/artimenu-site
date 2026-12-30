@@ -149,7 +149,7 @@ function OrderOptionGroupsCard({ value, onChange, error, priceColumns, course = 
   };
   return (
     <AmCard title="주문 옵션" count={`묶음 ${groups.length}/${ORDER_OPTION_GROUP_LIMIT}`} audience="customer"
-      help={course ? "손님이 코스를 장바구니에 담을 때 고르는 항목입니다. 예: 와인 페어링 +120,000원. 메뉴판에는 보이지 않아요." : "손님이 장바구니에 담을 때 고르는 항목입니다. 메뉴판에는 보이지 않아요."}
+      help={course ? "손님이 코스를 장바구니에 담을 때 고르는 항목이에요. 예: 와인 페어링 +120,000원. 메뉴판에는 보이지 않아요." : "손님이 장바구니에 담을 때 고르는 항목이에요. 메뉴판에는 보이지 않아요."}
       {...(course ? { "data-am-course-order": "" } : { "data-editor-product-options": "" })}>
       {groups.length > 0 && <ol className="am-optgroup-list">
         {groups.map((group, index) => {

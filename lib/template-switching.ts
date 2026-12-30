@@ -183,7 +183,7 @@ export function getTemplateSwitchDecision(
     return {
       allowed: false,
       reason: "same_template",
-      message: "현재 사용 중인 템플릿입니다.",
+      message: "현재 사용 중인 템플릿이에요.",
     };
   }
 
@@ -191,7 +191,7 @@ export function getTemplateSwitchDecision(
     return {
       allowed: false,
       reason: "separate_subscription_required",
-      message: "디자인 템플릿은 각각 별도 구독 상품입니다. 새 템플릿을 구독한 뒤 메뉴 가져오기를 이용해주세요.",
+      message: "디자인 템플릿은 각각 별도 구독 상품이에요. 새 템플릿을 구독한 뒤 메뉴 가져오기를 이용해 주세요.",
     };
   }
 
@@ -207,7 +207,7 @@ export function getTemplateSwitchDecision(
     return {
       allowed: false,
       reason: "unknown_template",
-      message: "변경할 템플릿 정보를 확인하지 못했습니다.",
+      message: "변경할 템플릿 정보를 확인하지 못했어요.",
     };
   }
 
@@ -215,7 +215,7 @@ export function getTemplateSwitchDecision(
     return {
       allowed: false,
       reason: "coming_soon",
-      message: "아직 준비 중인 템플릿입니다.",
+      message: "아직 준비 중인 템플릿이에요.",
     };
   }
 
@@ -223,7 +223,7 @@ export function getTemplateSwitchDecision(
     return {
       allowed: false,
       reason: "cross_service",
-      message: "베이직·다이닝과 디스플레이 서비스 사이에서는 템플릿만 바꿀 수 없습니다.",
+      message: "베이직·다이닝과 디스플레이 서비스 사이에서는 템플릿만 바꿀 수 없어요.",
     };
   }
 
@@ -231,7 +231,7 @@ export function getTemplateSwitchDecision(
     return {
       allowed: false,
       reason: "cross_tier",
-      message: "베이직과 다이닝 서비스 사이에서는 템플릿만 바꿀 수 없습니다.",
+      message: "베이직과 다이닝 서비스 사이에서는 템플릿만 바꿀 수 없어요.",
     };
   }
 

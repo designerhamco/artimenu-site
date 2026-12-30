@@ -56,11 +56,11 @@ export function parseMenuItemOrderConfiguration(
   )
     throw new Error("상품을 새로고침 후 다시 저장해 주세요.");
   if (!Array.isArray(source.groups) || source.groups.length > 10)
-    throw new Error("옵션 그룹은 최대 10개입니다.");
+    throw new Error("옵션 그룹은 최대 10개예요.");
   const seen = new Set<string>();
   const uniqueId = (value: unknown) => {
     const key = id(value);
-    if (seen.has(key)) throw new Error("중복된 옵션 정보입니다.");
+    if (seen.has(key)) throw new Error("중복된 옵션 정보여요.");
     seen.add(key);
     return key;
   };

@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   const slug = normalizeMenuSlug(url.searchParams.get("slug") ?? "");
 
   if (!isValidMenuSlug(slug)) {
-    return jsonError("메뉴판 주소는 3자 이상이며 영문 소문자, 숫자, 하이픈만 사용할 수 있습니다.");
+    return jsonError("메뉴판 주소는 3자 이상이며 영문 소문자, 숫자, 하이픈만 사용할 수 있어요.");
   }
 
   let adminSupabase: ReturnType<typeof createAdminClient>;
@@ -32,7 +32,7 @@ export async function GET(request: Request) {
       hasSupabaseUrl: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()),
       hasServiceRoleKey: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()),
     });
-    return jsonError("주소 확인 설정에 문제가 있습니다. 관리자에게 문의해주세요.", 500);
+    return jsonError("주소 확인 설정에 문제가 있어요. 관리자에게 문의해 주세요.", 500);
   }
 
   const { data: existingSite, error } = await adminSupabase.from("menu_sites").select("id").eq("slug", slug).maybeSingle();
@@ -43,12 +43,12 @@ export async function GET(request: Request) {
       code: error.code,
       message: error.message,
     });
-    return jsonError("주소 확인 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.", 500);
+    return jsonError("주소 확인 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.", 500);
   }
 
   if (existingSite) {
-    return jsonAvailable(false, "이미 사용 중인 공개 주소입니다. 다른 주소를 입력해주세요.");
+    return jsonAvailable(false, "이미 사용 중인 공개 주소예요. 다른 주소를 입력해 주세요.");
   }
 
-  return jsonAvailable(true, "사용 가능한 주소입니다.");
+  return jsonAvailable(true, "사용 가능한 주소예요.");
 }

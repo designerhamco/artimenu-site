@@ -410,15 +410,15 @@ function assertMenuSiteDraftImage(
   tab: "basic" | "intro" | "cover" | "menu" = "menu",
 ) {
   if (imagePath && !imagePath.startsWith(`menu-sites/${menuId}/`)) {
-    redirectToTabEditWithError(menuId, tab, "이미지 경로가 해당 메뉴판에 속하지 않습니다.");
+    redirectToTabEditWithError(menuId, tab, "이미지 경로가 해당 메뉴판에 속하지 않아요.");
   }
 
   if (imagePath && !imageUrl) {
-    redirectToTabEditWithError(menuId, tab, "이미지 URL과 저장 경로를 함께 확인해주세요.");
+    redirectToTabEditWithError(menuId, tab, "이미지 URL과 저장 경로를 함께 확인해 주세요.");
   }
 
   if (imageUrl && !imagePath && !isPublicPresetImageUrl(imageUrl)) {
-    redirectToTabEditWithError(menuId, tab, "이미지 정보가 올바르지 않습니다.");
+    redirectToTabEditWithError(menuId, tab, "이미지 정보가 올바르지 않아요.");
   }
 }
 
@@ -438,17 +438,17 @@ function parseFeaturedSlidesPayload(menuId: string, formData: FormData, maxSlide
   try {
     parsed = JSON.parse(rawValue);
   } catch {
-    redirectToTabEditWithError(menuId, "cover", "대표 슬라이드 정보를 다시 확인해주세요.");
+    redirectToTabEditWithError(menuId, "cover", "대표 슬라이드 정보를 다시 확인해 주세요.");
   }
 
   if (!Array.isArray(parsed)) {
-    redirectToTabEditWithError(menuId, "cover", "대표 슬라이드 정보 형식이 올바르지 않습니다.");
+    redirectToTabEditWithError(menuId, "cover", "대표 슬라이드 정보 형식이 올바르지 않아요.");
   }
 
   const limit = Math.max(1, Math.min(5, Math.trunc(maxSlides)));
 
   if (parsed.length > limit) {
-    redirectToTabEditWithError(menuId, "cover", `대표 슬라이드는 최대 ${limit}개까지 등록할 수 있습니다.`);
+    redirectToTabEditWithError(menuId, "cover", `대표 슬라이드는 최대 ${limit}개까지 등록할 수 있어요.`);
   }
 
   const seenSlideIds = new Set<string>();
@@ -456,7 +456,7 @@ function parseFeaturedSlidesPayload(menuId: string, formData: FormData, maxSlide
 
   return parsed.map((rawSlide, index) => {
     if (!rawSlide || typeof rawSlide !== "object" || Array.isArray(rawSlide)) {
-      redirectToTabEditWithError(menuId, "cover", "대표 슬라이드 정보 형식이 올바르지 않습니다.");
+      redirectToTabEditWithError(menuId, "cover", "대표 슬라이드 정보 형식이 올바르지 않아요.");
     }
 
     const slide = rawSlide as Record<string, unknown>;
@@ -466,17 +466,17 @@ function parseFeaturedSlidesPayload(menuId: string, formData: FormData, maxSlide
     const featuredItemId = normalizeFeaturedSlideString(slide.featuredItemId) ?? normalizeFeaturedSlideString(slide.featured_item_id);
 
     if (!id) {
-      redirectToTabEditWithError(menuId, "cover", "대표 슬라이드 ID가 올바르지 않습니다.");
+      redirectToTabEditWithError(menuId, "cover", "대표 슬라이드 ID가 올바르지 않아요.");
     }
 
     if (seenSlideIds.has(id)) {
-      redirectToTabEditWithError(menuId, "cover", "대표 슬라이드 ID가 중복되었습니다.");
+      redirectToTabEditWithError(menuId, "cover", "대표 슬라이드 ID가 중복됐어요.");
     }
     seenSlideIds.add(id);
 
     if (featuredItemId) {
       if (seenFeaturedItemIds.has(featuredItemId)) {
-        redirectToTabEditWithError(menuId, "cover", "같은 대표 상품은 한 번만 선택할 수 있습니다.");
+        redirectToTabEditWithError(menuId, "cover", "같은 대표 상품은 한 번만 선택할 수 있어요.");
       }
       seenFeaturedItemIds.add(featuredItemId);
     }
@@ -486,16 +486,16 @@ function parseFeaturedSlidesPayload(menuId: string, formData: FormData, maxSlide
       ["이미지 경로", imagePath],
     ] as const) {
       if (value && value.length > 2048) {
-        redirectToTabEditWithError(menuId, "cover", `대표 슬라이드 ${label}이 너무 깁니다.`);
+        redirectToTabEditWithError(menuId, "cover", `대표 슬라이드 ${label}이 너무 길어요.`);
       }
     }
 
     if (imagePath && !imagePath.startsWith(`menu-sites/${menuId}/`)) {
-      redirectToTabEditWithError(menuId, "cover", "대표 슬라이드 이미지 경로가 올바르지 않습니다.");
+      redirectToTabEditWithError(menuId, "cover", "대표 슬라이드 이미지 경로가 올바르지 않아요.");
     }
 
     if (imageUrl && !imagePath && !isPublicPresetImageUrl(imageUrl)) {
-      redirectToTabEditWithError(menuId, "cover", "대표 슬라이드 이미지 정보가 올바르지 않습니다.");
+      redirectToTabEditWithError(menuId, "cover", "대표 슬라이드 이미지 정보가 올바르지 않아요.");
     }
 
     return {
@@ -523,14 +523,14 @@ async function getValidFeaturedItemIds(supabase: SupabaseServerClient, menuId: s
     .in("id", requestedItemIds);
 
   if (error) {
-    redirectToTabEditWithError(menuId, "cover", `대표 상품 확인에 실패했습니다: ${error.message}`);
+    redirectToTabEditWithError(menuId, "cover", `대표 상품 확인에 실패했어요: ${error.message}`);
   }
 
   const validItemIds = new Set((data ?? []).map((item) => item.id));
 
   for (const itemId of requestedItemIds) {
     if (!validItemIds.has(itemId)) {
-      redirectToTabEditWithError(menuId, "cover", "대표 상품은 공개/활성 메뉴 중에서 선택해주세요.");
+      redirectToTabEditWithError(menuId, "cover", "대표 상품은 공개/활성 메뉴 중에서 선택해 주세요.");
     }
   }
 
@@ -559,7 +559,7 @@ function getMenuItemBadgeLabelFromForm(menuId: string, formData: FormData) {
   try {
     return normalizeBadgeLabelForSave(formData.get("item_badge_label"), formData.get("item_custom_badge_label"));
   } catch (error) {
-    redirectToMenuEditWithError(menuId, error instanceof Error ? error.message : "배지 문구를 확인해주세요.");
+    redirectToMenuEditWithError(menuId, error instanceof Error ? error.message : "배지 문구를 확인해 주세요.");
   }
 }
 
@@ -601,7 +601,7 @@ async function canManageMenuPagesForMenuSite(supabase: SupabaseServerClient, men
 async function assertCanManageMenuPages(supabase: SupabaseServerClient, menuId: string, templateKey?: string | null) {
   if (await canManageMenuPagesForMenuSite(supabase, menuId, templateKey)) return;
 
-  redirectToMenuEditWithError(menuId, "베이직은 하나의 메뉴 구성으로 제공되어 페이지를 추가, 수정, 복사, 삭제하거나 정렬할 수 없습니다.");
+  redirectToMenuEditWithError(menuId, "베이직은 하나의 메뉴 구성으로 제공되어 페이지를 추가, 수정, 복사, 삭제하거나 정렬할 수 없어요.");
 }
 
 function getString(formData: FormData, key: string) {
@@ -647,7 +647,7 @@ function parseMenuWidgetFinalSavePayloadFromForm(
   try {
     parsed = JSON.parse(rawValue);
   } catch {
-    redirectToMenuEditWithError(menuId, "위젯 저장 정보 형식이 올바르지 않습니다.");
+    redirectToMenuEditWithError(menuId, "위젯 저장 정보 형식이 올바르지 않아요.");
   }
 
   const parseResult = parseMenuWidgetFinalSaveDraftPayload(parsed);
@@ -657,7 +657,7 @@ function parseMenuWidgetFinalSavePayloadFromForm(
 
   if (!widgetsEnabled) {
     if (shouldRunMenuWidgetFinalSave(parseResult.value)) {
-      redirectToMenuEditWithError(menuId, "이 템플릿에서는 메뉴 위젯을 사용할 수 없습니다.");
+      redirectToMenuEditWithError(menuId, "이 템플릿에서는 메뉴 위젯을 사용할 수 없어요.");
     }
     return null;
   }
@@ -678,19 +678,19 @@ function parseCafeAStarterResetFinalSavePayloadFromForm({
   if (!rawValue) return null;
 
   if (menuSite.template_key !== "cafe_design_a" && menuSite.template_key !== "cafe_mocha_forest_a" && menuSite.template_key !== "cafe_sunday_line_a" && menuSite.template_key !== "cafe_van_gogh_a" && menuSite.template_key !== "cafe_round_focus_a" && menuSite.template_key !== "fast_food_loop_bagel_a") {
-    redirectToMenuEditWithError(menuId, "CafeA starter family 샘플 저장 정보가 현재 템플릿과 맞지 않습니다.");
+    redirectToMenuEditWithError(menuId, "CafeA starter family 샘플 저장 정보가 현재 템플릿과 맞지 않아요.");
   }
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawValue);
   } catch {
-    redirectToMenuEditWithError(menuId, "오브커피 샘플 저장 정보 형식이 올바르지 않습니다.");
+    redirectToMenuEditWithError(menuId, "오브커피 샘플 저장 정보 형식이 올바르지 않아요.");
   }
 
   const parseResult = parseCafeAStarterResetFinalSavePayload(parsed);
   if (!parseResult.ok) {
-    redirectToMenuEditWithError(menuId, parseResult.errors[0]?.message ?? "오브커피 샘플 저장 정보를 확인해주세요.");
+    redirectToMenuEditWithError(menuId, parseResult.errors[0]?.message ?? "오브커피 샘플 저장 정보를 확인해 주세요.");
   }
 
   return parseResult.payload;
@@ -737,25 +737,25 @@ function parseMenuTimeSaleSavePayloadFromForm(menuId: string, formData: FormData
   try {
     parsed = JSON.parse(rawValue);
   } catch {
-    redirectToMenuEditWithError(menuId, "타임세일 저장 정보 형식이 올바르지 않습니다.");
+    redirectToMenuEditWithError(menuId, "타임세일 저장 정보 형식이 올바르지 않아요.");
   }
 
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    redirectToMenuEditWithError(menuId, "타임세일 저장 정보 형식이 올바르지 않습니다.");
+    redirectToMenuEditWithError(menuId, "타임세일 저장 정보 형식이 올바르지 않아요.");
   }
 
   const payload = parsed as Record<string, unknown>;
   if (payload.schemaVersion !== MENU_TIME_SALE_SAVE_PAYLOAD_SCHEMA_VERSION) {
-    redirectToMenuEditWithError(menuId, "타임세일 저장 정보 버전이 올바르지 않습니다. 새로고침 후 다시 저장해주세요.");
+    redirectToMenuEditWithError(menuId, "타임세일 저장 정보 버전이 올바르지 않아요. 새로고침 후 다시 저장해 주세요.");
   }
   if (payload.mode !== "merge" && payload.mode !== "replace") {
-    redirectToMenuEditWithError(menuId, "타임세일 저장 방식을 확인해주세요.");
+    redirectToMenuEditWithError(menuId, "타임세일 저장 방식을 확인해 주세요.");
   }
   if (!Array.isArray(payload.entries) || !payload.entries.every(isMenuTimeSaleManagementDraft)) {
-    redirectToMenuEditWithError(menuId, "타임세일 저장 항목을 확인해주세요.");
+    redirectToMenuEditWithError(menuId, "타임세일 저장 항목을 확인해 주세요.");
   }
   if (!Array.isArray(payload.deletedPromotionIds) || !payload.deletedPromotionIds.every((id) => typeof id === "string")) {
-    redirectToMenuEditWithError(menuId, "타임세일 삭제 요청을 확인해주세요.");
+    redirectToMenuEditWithError(menuId, "타임세일 삭제 요청을 확인해 주세요.");
   }
 
   return {
@@ -801,7 +801,7 @@ function createMenuTimeSaleSavePayloadFromCafeAStarterResetSnapshot(
 }
 
 function getMenuWidgetFinalSaveValidationMessage(errors: readonly MenuWidgetFinalSaveValidationError[]) {
-  return errors[0]?.message ?? "위젯 저장 정보를 확인해주세요.";
+  return errors[0]?.message ?? "위젯 저장 정보를 확인해 주세요.";
 }
 
 function getMenuWidgetFinalSaveActionErrorMessage(error: MenuWidgetFinalSaveError) {
@@ -809,22 +809,22 @@ function getMenuWidgetFinalSaveActionErrorMessage(error: MenuWidgetFinalSaveErro
     return error.message;
   }
 
-  return "위젯 저장 중 문제가 발생했습니다. 내용을 확인한 뒤 다시 저장해주세요.";
+  return "위젯 저장 중 문제가 발생했어요. 내용을 확인한 뒤 다시 저장해 주세요.";
 }
 
 function validateRequiredText(menuId: string, value: string, label: string, maxLength: number, tab = "menu") {
   if (!value) {
-    redirectToTabEditWithError(menuId, tab, `${label}은 필수 입력입니다.`);
+    redirectToTabEditWithError(menuId, tab, `${label}은 필수 입력이에요.`);
   }
 
   if (value.length > maxLength) {
-    redirectToTabEditWithError(menuId, tab, `${label}은 최대 ${maxLength}자까지 입력 가능합니다.`);
+    redirectToTabEditWithError(menuId, tab, `${label}은 최대 ${maxLength}자까지 입력 가능해요.`);
   }
 }
 
 function validateOptionalText(menuId: string, value: string | null, label: string, maxLength: number, tab = "menu") {
   if (value && value.length > maxLength) {
-    redirectToTabEditWithError(menuId, tab, `${label}은 최대 ${maxLength}자까지 입력 가능합니다.`);
+    redirectToTabEditWithError(menuId, tab, `${label}은 최대 ${maxLength}자까지 입력 가능해요.`);
   }
 }
 
@@ -837,7 +837,7 @@ function validatePriceOptionForm(menuId: string, formData: FormData) {
   validateOptionalText(menuId, priceLabel, "옵션 가격 표시 문구", MENU_FIELD_LIMITS.menuItemPriceOptions.priceLabel);
 
   if (price === undefined) {
-    redirectToMenuEditWithError(menuId, "옵션 가격을 입력해주세요.");
+    redirectToMenuEditWithError(menuId, "옵션 가격을 입력해 주세요.");
   }
 
   return {
@@ -854,10 +854,10 @@ function getMaxPriceOptionsPerItem(capabilities: TemplateCapabilities) {
 
 function getPriceOptionLimitError(maxOptions: number) {
   if (maxOptions === 3) {
-    return "이 템플릿에서는 옵션별 가격을 최대 3개까지 표시할 수 있습니다.";
+    return "이 템플릿에서는 옵션별 가격을 최대 3개까지 표시할 수 있어요.";
   }
 
-  return `가격 옵션은 아이템당 최대 ${maxOptions}개까지 등록할 수 있습니다.`;
+  return `가격 옵션은 아이템당 최대 ${maxOptions}개까지 등록할 수 있어요.`;
 }
 
 function assertPriceOptionLimit(menuId: string, optionCount: number, maxOptions: number) {
@@ -879,7 +879,7 @@ function getNewMenuItemPriceOptions(menuId: string, formData: FormData, maxOptio
     validateOptionalText(menuId, priceLabel, "가격 표시 문구", MENU_FIELD_LIMITS.menuItemPriceOptions.priceLabel);
 
     if (price === undefined) {
-      redirectToMenuEditWithError(menuId, "옵션 가격을 입력해주세요.");
+      redirectToMenuEditWithError(menuId, "옵션 가격을 입력해 주세요.");
     }
 
     return {
@@ -994,7 +994,7 @@ async function syncMenuItemTraitSlots(
           .eq("menu_item_id", itemId);
 
         if (error) {
-          redirectToMenuEditWithError(menuId, `빈 맛/특징 지표 숨김 처리에 실패했습니다: ${error.message}`);
+          redirectToMenuEditWithError(menuId, `빈 맛/특징 지표 숨김 처리에 실패했어요: ${error.message}`);
         }
       }
 
@@ -1019,7 +1019,7 @@ async function syncMenuItemTraitSlots(
         .eq("menu_item_id", itemId);
 
       if (error) {
-        redirectToMenuEditWithError(menuId, `맛/특징 지표 저장에 실패했습니다: ${error.message}`);
+        redirectToMenuEditWithError(menuId, `맛/특징 지표 저장에 실패했어요: ${error.message}`);
       }
 
       continue;
@@ -1037,7 +1037,7 @@ async function syncMenuItemTraitSlots(
     const { error } = await supabase.from("menu_item_traits").insert(insertPayload);
 
     if (error) {
-      redirectToMenuEditWithError(menuId, `맛/특징 지표 저장에 실패했습니다: ${error.message}`);
+      redirectToMenuEditWithError(menuId, `맛/특징 지표 저장에 실패했어요: ${error.message}`);
     }
   }
 }
@@ -1053,11 +1053,11 @@ function isMissingBadgeLabelColumnError(error: { message: string; code?: string 
 
 function validateRequiredPhone(menuId: string, value: string | null, label: string, tab = "about") {
   if (!value) {
-    redirectToTabEditWithError(menuId, tab, `${label}은 필수 입력입니다.`);
+    redirectToTabEditWithError(menuId, tab, `${label}은 필수 입력이에요.`);
   }
 
   if (!isValidRestaurantPhone(value)) {
-    redirectToTabEditWithError(menuId, tab, `${label} 형식이 올바르지 않습니다.`);
+    redirectToTabEditWithError(menuId, tab, `${label} 형식이 올바르지 않아요.`);
   }
 }
 
@@ -1144,7 +1144,7 @@ async function removeMenuImagePath(
   }
 
   if (!imagePath.startsWith(`menu-sites/${menuId}/`)) {
-    return new Error("이미지 경로가 해당 메뉴판에 속하지 않습니다.");
+    return new Error("이미지 경로가 해당 메뉴판에 속하지 않아요.");
   }
 
   const { error } = await supabase.storage.from(MENU_IMAGES_BUCKET).remove([imagePath]);
@@ -1161,7 +1161,7 @@ async function removeMenuVideoPath(
   }
 
   if (!videoPath.startsWith(`menu-sites/${menuId}/draft/display-videos/`)) {
-    return new Error("동영상 경로가 해당 메뉴판에 속하지 않습니다.");
+    return new Error("동영상 경로가 해당 메뉴판에 속하지 않아요.");
   }
 
   const { error } = await supabase.storage.from(MENU_VIDEOS_BUCKET).remove([videoPath]);
@@ -1237,7 +1237,7 @@ async function requireOwnedMenuSite(
 
     const message = error instanceof MenuSiteAccessError
       ? options.inactiveMessage ?? error.message
-      : "메뉴판 권한을 확인하지 못했습니다.";
+      : "메뉴판 권한을 확인하지 못했어요.";
     redirectToEditWithError(menuId, message);
   }
 
@@ -1268,11 +1268,11 @@ async function requireOwnedMenuSite(
 
   if (error) {
     console.error("[menu-editor] menu site ownership check failed", { menuId, message: error.message, code: error.code });
-    redirectToEditWithError(menuId, "이 메뉴판을 수정할 권한이 없습니다.");
+    redirectToEditWithError(menuId, "이 메뉴판을 수정할 권한이 없어요.");
   }
 
   if (!menuSite) {
-    redirectToEditWithError(menuId, "이 메뉴판을 수정할 권한이 없습니다.");
+    redirectToEditWithError(menuId, "이 메뉴판을 수정할 권한이 없어요.");
   }
 
   return {
@@ -1293,7 +1293,7 @@ export async function updateBadgeStylesAction(formData: FormData) {
     const textColor = getString(formData, `badge_${key}_text_color`);
 
     if (!isHexColor(backgroundColor) || !isHexColor(textColor)) {
-      redirectToTabEditWithError(menuId, "design", "배지 색상은 #RRGGBB 형식으로 입력해주세요.");
+      redirectToTabEditWithError(menuId, "design", "배지 색상은 #RRGGBB 형식으로 입력해 주세요.");
     }
 
     styles[key] = {
@@ -1312,10 +1312,10 @@ export async function updateBadgeStylesAction(formData: FormData) {
     .update({ settings, updated_at: new Date().toISOString() })
     .eq("id", menuId);
 
-  if (error) redirectToTabEditWithError(menuId, "design", `배지 색상 저장에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "design", `배지 색상 저장에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "design", "배지/칩 색상이 저장되었습니다.");
+  redirectToTabEdit(menuId, "design", "배지/칩 색상이 저장됐어요.");
 }
 
 export async function switchMenuTemplateAction(formData: FormData) {
@@ -1326,7 +1326,7 @@ export async function switchMenuTemplateAction(formData: FormData) {
   redirectToTabEditWithError(
     menuId,
     "design",
-    "디자인 템플릿은 각각 별도 구독 상품입니다. 다른 템플릿을 구독한 뒤 메뉴 가져오기를 이용해주세요.",
+    "디자인 템플릿은 각각 별도 구독 상품이에요. 다른 템플릿을 구독한 뒤 메뉴 가져오기를 이용해 주세요.",
   );
 }
 
@@ -1343,10 +1343,10 @@ export async function resetBadgeStylesAction(formData: FormData) {
     .update({ settings, updated_at: new Date().toISOString() })
     .eq("id", menuId);
 
-  if (error) redirectToTabEditWithError(menuId, "design", `배지 기본값 복원에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "design", `배지 기본값 복원에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "design", "현재 템플릿의 기본 배지 색상으로 되돌렸습니다.");
+  redirectToTabEdit(menuId, "design", "현재 템플릿의 기본 배지 색상으로 되돌렸어요.");
 }
 
 export async function updateBadgeStyleKeyAction(formData: FormData) {
@@ -1358,11 +1358,11 @@ export async function updateBadgeStyleKeyAction(formData: FormData) {
   const textColor = getString(formData, "badge_text_color");
 
   if (!BADGE_STYLE_KEYS.includes(styleKey)) {
-    redirectToMenuEditWithError(menuId, "배지 종류를 다시 선택해주세요.");
+    redirectToMenuEditWithError(menuId, "배지 종류를 다시 선택해 주세요.");
   }
 
   if (!isHexColor(backgroundColor) || !isHexColor(textColor)) {
-    redirectToMenuEditWithError(menuId, "배지 색상은 #RRGGBB 형식으로 입력해주세요.");
+    redirectToMenuEditWithError(menuId, "배지 색상은 #RRGGBB 형식으로 입력해 주세요.");
   }
 
   const { supabase, menuSite } = await requireOwnedMenuSite(menuId);
@@ -1379,10 +1379,10 @@ export async function updateBadgeStyleKeyAction(formData: FormData) {
     .update({ settings, updated_at: new Date().toISOString() })
     .eq("id", menuId);
 
-  if (error) redirectToMenuEditWithError(menuId, `배지 색상 저장에 실패했습니다: ${error.message}`);
+  if (error) redirectToMenuEditWithError(menuId, `배지 색상 저장에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "배지 색상이 저장되었습니다.");
+  redirectToMenuEdit(menuId, "배지 색상이 저장됐어요.");
 }
 
 export async function resetBadgeStyleKeyAction(formData: FormData) {
@@ -1392,7 +1392,7 @@ export async function resetBadgeStyleKeyAction(formData: FormData) {
   const styleKey = getString(formData, "badge_style_key") as BadgeStyleKey;
 
   if (!BADGE_STYLE_KEYS.includes(styleKey)) {
-    redirectToMenuEditWithError(menuId, "배지 종류를 다시 선택해주세요.");
+    redirectToMenuEditWithError(menuId, "배지 종류를 다시 선택해 주세요.");
   }
 
   const { supabase, menuSite } = await requireOwnedMenuSite(menuId);
@@ -1411,10 +1411,10 @@ export async function resetBadgeStyleKeyAction(formData: FormData) {
     .update({ settings, updated_at: new Date().toISOString() })
     .eq("id", menuId);
 
-  if (error) redirectToMenuEditWithError(menuId, `배지 기본값 복원에 실패했습니다: ${error.message}`);
+  if (error) redirectToMenuEditWithError(menuId, `배지 기본값 복원에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "선택한 배지를 현재 템플릿의 기본 색상으로 되돌렸습니다.");
+  redirectToMenuEdit(menuId, "선택한 배지를 현재 템플릿의 기본 색상으로 되돌렸어요.");
 }
 
 export async function translateMenuSiteAction(formData: FormData) {
@@ -1432,11 +1432,11 @@ export async function translateMenuSiteAction(formData: FormData) {
   );
 
   if (targetLocales.length === 0) {
-    redirectToTabEditWithError(menuId, "localization", "자동 번역을 실행할 외국어를 먼저 선택해주세요.");
+    redirectToTabEditWithError(menuId, "localization", "자동 번역을 실행할 외국어를 먼저 선택해 주세요.");
   }
 
   if (hasFullTranslationCredits === false || (hasFullTranslationCredits === null && isAiUsageExceeded(fullTranslationUsage))) {
-    redirectToTabEditWithError(menuId, "localization", "AI 크레딧이 부족합니다. 크레딧을 충전하면 계속 사용할 수 있습니다.");
+    redirectToTabEditWithError(menuId, "localization", "AI 크레딧이 부족해요. 크레딧을 충전하면 계속 사용할 수 있어요.");
   }
 
   const startedAt = new Date().toISOString();
@@ -1481,7 +1481,7 @@ export async function translateMenuSiteAction(formData: FormData) {
       const { error: updateJobError } = await jobSupabase.from("menu_translation_jobs").update(updatePayload).eq("id", job.id);
 
       if (updateJobError && !isTranslationJobWritePermissionError(updateJobError)) {
-        throw new Error(`번역 작업 상태 저장에 실패했습니다: ${updateJobError.message}`);
+        throw new Error(`번역 작업 상태 저장에 실패했어요: ${updateJobError.message}`);
       }
     }
 
@@ -1490,7 +1490,7 @@ export async function translateMenuSiteAction(formData: FormData) {
     }
   } catch (error) {
     const failedAt = new Date().toISOString();
-    const errorMessage = error instanceof Error ? error.message : "번역 중 알 수 없는 오류가 발생했습니다.";
+    const errorMessage = error instanceof Error ? error.message : "번역 중 알 수 없는 오류가 발생했어요.";
     const safeMessage = translatedEntities > 0 ? PARTIAL_TRANSLATION_FAILURE_MESSAGE : getSafeTranslationErrorMessage(errorMessage);
     console.error("[menu-translation] update failed", { menuId, jobId: job?.id ?? null, message: errorMessage });
     if (job) {
@@ -1513,7 +1513,7 @@ export async function translateMenuSiteAction(formData: FormData) {
   redirectToTabEdit(
     menuId,
     "localization",
-    translatedEntities > 0 ? "자동 번역 업데이트가 완료되었습니다." : "최신 번역이 이미 준비되어 있습니다."
+    translatedEntities > 0 ? "자동 번역 업데이트가 완료됐어요." : "최신 번역이 이미 준비되어 있어요."
   );
 }
 
@@ -1525,7 +1525,7 @@ export async function generateMenuSiteTranslationDraftAction(input: {
 }): Promise<FullTranslationDraftActionResult> {
   const menuId = input.menuId?.trim();
   if (!menuId) {
-    return { ok: false, message: "자동 번역 초안 생성 중 오류가 발생했습니다. 다시 시도해주세요." };
+    return { ok: false, message: "자동 번역 초안 생성 중 오류가 발생했어요. 다시 시도해 주세요." };
   }
 
   const mode: TranslationRunMode = input.mode === "single" || input.mode === "retry_failed" ? input.mode : "all";
@@ -1535,15 +1535,15 @@ export async function generateMenuSiteTranslationDraftAction(input: {
   const uniqueTargetLocales = [...new Set(targetLocales)] as EditableTranslationLocale[];
 
   if (uniqueTargetLocales.length === 0) {
-    return { ok: false, message: "자동 번역을 실행할 외국어를 먼저 선택해주세요." };
+    return { ok: false, message: "자동 번역을 실행할 외국어를 먼저 선택해 주세요." };
   }
 
   if ((mode === "single" || mode === "retry_failed") && uniqueTargetLocales.length !== 1) {
-    return { ok: false, message: "언어별 자동 번역은 한 번에 하나의 언어만 실행할 수 있습니다." };
+    return { ok: false, message: "언어별 자동 번역은 한 번에 하나의 언어만 실행할 수 있어요." };
   }
 
   if (mode === "retry_failed" && !input.retryOfJobId?.trim()) {
-    return { ok: false, message: "실패한 언어 재시도 정보가 없어 일반 언어별 번역으로 다시 실행해주세요." };
+    return { ok: false, message: "실패한 언어 재시도 정보가 없어 일반 언어별 번역으로 다시 실행해 주세요." };
   }
 
   let draftJobId: string | null = null;
@@ -1560,7 +1560,7 @@ export async function generateMenuSiteTranslationDraftAction(input: {
     const requestedDisabledLocale = uniqueTargetLocales.find((locale) => !enabledTargetLocaleSet.has(locale));
 
     if (requestedDisabledLocale) {
-      return { ok: false, message: `${LOCALE_LABELS[requestedDisabledLocale]}를 먼저 사용 언어로 설정하고 저장해주세요.` };
+      return { ok: false, message: `${LOCALE_LABELS[requestedDisabledLocale]}를 먼저 사용 언어로 설정하고 저장해 주세요.` };
     }
 
     const productKey = await getLatestProductKeyForMenuSite(supabase, menuId);
@@ -1578,7 +1578,7 @@ export async function generateMenuSiteTranslationDraftAction(input: {
       : null;
 
     if (hasTranslationCredits === false || (hasTranslationCredits === null && isAiUsageExceeded(currentUsage))) {
-      return { ok: false, message: "AI 크레딧이 부족합니다. 크레딧을 충전하면 계속 사용할 수 있습니다.", usage: currentUsage };
+      return { ok: false, message: "AI 크레딧이 부족해요. 크레딧을 충전하면 계속 사용할 수 있어요.", usage: currentUsage };
     }
 
     const startedAt = new Date().toISOString();
@@ -1698,7 +1698,7 @@ export async function generateMenuSiteTranslationDraftAction(input: {
         .eq("id", job.id);
 
       if (updateJobError && !isTranslationJobWritePermissionError(updateJobError)) {
-        throw new Error(`번역 작업 상태 저장에 실패했습니다: ${updateJobError.message}`);
+        throw new Error(`번역 작업 상태 저장에 실패했어요: ${updateJobError.message}`);
       }
 
       if (updateJobError) {
@@ -1724,8 +1724,8 @@ export async function generateMenuSiteTranslationDraftAction(input: {
         ok: false,
         message:
           failedLocaleLabels
-            ? `${failedLocaleLabels} 번역에 실패했습니다. 성공한 번역 초안은 없습니다.`
-            : "자동 번역 초안 생성 중 오류가 발생했습니다. 다시 시도해주세요.",
+            ? `${failedLocaleLabels} 번역에 실패했어요. 성공한 번역 초안은 없어요.`
+            : "자동 번역 초안 생성 중 오류가 발생했어요. 다시 시도해 주세요.",
         usage,
         jobId: draftJobId,
         overallStatus,
@@ -1744,14 +1744,14 @@ export async function generateMenuSiteTranslationDraftAction(input: {
       usage,
       message:
         overallStatus === "partial_success" && failedLocaleLabels
-          ? `${failedLocaleLabels} 번역은 실패했지만, 완료된 번역 초안은 유지됩니다. 실패한 언어만 다시 시도할 수 있습니다.`
+          ? `${failedLocaleLabels} 번역은 실패했지만, 완료된 번역 초안은 유지돼요. 실패한 언어만 다시 시도할 수 있어요.`
         : untranslatedWarningCount > 0
-          ? "자동 번역 초안이 생성되었습니다. 일부 항목은 원문이 남아 있을 수 있으니 저장 전 내용을 확인해주세요."
+          ? "자동 번역 초안이 생성됐어요. 일부 항목은 원문이 남아 있을 수 있으니 저장 전 내용을 확인해 주세요."
           : result.translatedEntities > 0
           ? isFullRun
-            ? "전체 자동 번역 초안이 생성되었습니다. 저장 후 공개 메뉴판에 반영됩니다."
-            : `${LOCALE_LABELS[uniqueTargetLocales[0]]} 자동 번역 초안이 생성되었습니다. 저장 후 공개 메뉴판에 반영됩니다.`
-          : "최신 번역이 이미 준비되어 있습니다.",
+            ? "전체 자동 번역 초안이 생성됐어요. 저장 후 공개 메뉴판에 반영돼요."
+            : `${LOCALE_LABELS[uniqueTargetLocales[0]]} 자동 번역 초안이 생성됐어요. 저장 후 공개 메뉴판에 반영돼요.`
+          : "최신 번역이 이미 준비되어 있어요.",
       jobId: draftJobId,
       overallStatus,
       localeResults,
@@ -1785,7 +1785,7 @@ export async function generateMenuSiteTranslationDraftAction(input: {
     })}`);
     return {
       ok: false,
-      message: getSafeTranslationErrorMessage(error instanceof Error ? error.message : "자동 번역 초안 생성 중 오류가 발생했습니다."),
+      message: getSafeTranslationErrorMessage(error instanceof Error ? error.message : "자동 번역 초안 생성 중 오류가 발생했어요."),
       jobId: draftJobId,
       overallStatus: "failed",
       localeResults: uniqueTargetLocales.map((locale) => ({
@@ -1815,14 +1815,14 @@ async function saveBadgeStyleFromMenuItemForm(
   if (!styleKey) return;
 
   if (!BADGE_STYLE_KEYS.includes(styleKey)) {
-    redirectToMenuEditWithError(menuId, "배지 종류를 다시 선택해주세요.");
+    redirectToMenuEditWithError(menuId, "배지 종류를 다시 선택해 주세요.");
   }
 
   const backgroundColor = getString(formData, "badge_background_color");
   const textColor = getString(formData, "badge_text_color");
 
   if (!isHexColor(backgroundColor) || !isHexColor(textColor)) {
-    redirectToMenuEditWithError(menuId, "배지 색상은 #RRGGBB 형식으로 입력해주세요.");
+    redirectToMenuEditWithError(menuId, "배지 색상은 #RRGGBB 형식으로 입력해 주세요.");
   }
 
   const saved = saveBadgeStyleDrafts({
@@ -1835,7 +1835,7 @@ async function saveBadgeStyleFromMenuItemForm(
     .update({ settings: saved.settings as Json, ...(saved.pageChanged ? { page_settings: saved.pageSettings as Json } : {}), updated_at: new Date().toISOString() })
     .eq("id", menuId);
 
-  if (error) redirectToMenuEditWithError(menuId, `배지 색상 저장에 실패했습니다: ${error.message}`);
+  if (error) redirectToMenuEditWithError(menuId, `배지 색상 저장에 실패했어요: ${error.message}`);
 }
 
 /** A sale colour that covered every sale (old 디자인 편집 or a starter) becomes each sale's own colour
@@ -1843,19 +1843,19 @@ async function saveBadgeStyleFromMenuItemForm(
 async function moveSharedSaleChipToSales(supabase: SupabaseServerClient, menuId: string, entries: { badgeBackgroundColor?: unknown; badgeTextColor?: unknown }[]) {
   if (entries.length === 0) return;
   const { data: site, error: siteError } = await supabase.from("menu_sites").select("page_settings").eq("id", menuId).maybeSingle();
-  if (siteError) redirectToMenuEditWithError(menuId, `타임세일 색상 확인에 실패했습니다: ${siteError.message}`);
+  if (siteError) redirectToMenuEditWithError(menuId, `타임세일 색상 확인에 실패했어요: ${siteError.message}`);
   const shared = readSharedSaleChip(site?.page_settings);
   const differs = (value: unknown, color?: string) => Boolean(color) && typeof value === "string" && value.toUpperCase() !== color;
   if (!entries.some(entry => differs(entry.badgeBackgroundColor, shared.background) || differs(entry.badgeTextColor, shared.text))) return;
 
   const { data: sales, error: salesError } = await supabase.from("menu_promotions").select("id, settings").eq("menu_site_id", menuId).eq("type", TIME_SALE_TYPE);
-  if (salesError) redirectToMenuEditWithError(menuId, `타임세일 색상 확인에 실패했습니다: ${salesError.message}`);
+  if (salesError) redirectToMenuEditWithError(menuId, `타임세일 색상 확인에 실패했어요: ${salesError.message}`);
   const updates = await Promise.all((sales ?? []).map(sale => supabase.from("menu_promotions")
     .update({ settings: withSharedSaleChip(sale.settings, shared) as Json }).eq("id", sale.id).eq("menu_site_id", menuId)));
   const failed = updates.find(result => result.error)?.error;
-  if (failed) redirectToMenuEditWithError(menuId, `타임세일 색상 저장에 실패했습니다: ${failed.message}`);
+  if (failed) redirectToMenuEditWithError(menuId, `타임세일 색상 저장에 실패했어요: ${failed.message}`);
   const { error } = await supabase.from("menu_sites").update({ page_settings: withoutSharedSaleChip(site?.page_settings) as Json }).eq("id", menuId);
-  if (error) redirectToMenuEditWithError(menuId, `타임세일 색상 저장에 실패했습니다: ${error.message}`);
+  if (error) redirectToMenuEditWithError(menuId, `타임세일 색상 저장에 실패했어요: ${error.message}`);
 }
 
 function getTypographyRoleSettingsFromFormData(formData: FormData, templateKey?: string | null): TypographyRoleSettings {
@@ -1900,11 +1900,11 @@ export async function updateTypographySettingsAction(formData: FormData) {
   const englishFontKey = getString(formData, "english_font_key");
   const rawFontSizeScaleKey = getString(formData, "font_size_scale_key") || "m";
   if (koreanFontKey && !isKoreanFontValue(koreanFontKey)) {
-    redirectToTabEditWithError(menuId, "design", "한글 폰트 선택값이 올바르지 않습니다.");
+    redirectToTabEditWithError(menuId, "design", "한글 폰트 선택값이 올바르지 않아요.");
   }
 
   if (englishFontKey && !isEnglishFontValue(englishFontKey)) {
-    redirectToTabEditWithError(menuId, "design", "영문/숫자 폰트 선택값이 올바르지 않습니다.");
+    redirectToTabEditWithError(menuId, "design", "영문/숫자 폰트 선택값이 올바르지 않아요.");
   }
 
   const { supabase, menuSite } = await requireOwnedMenuSite(menuId);
@@ -1931,7 +1931,7 @@ export async function updateTypographySettingsAction(formData: FormData) {
   setDesignTypographyRoleSettings(designSettings, typographyRoleSettings, menuSite.template_key);
   if (formData.get("common_fonts_present") === "1") designSettings.commonFonts = true;
   try { setMenuTextColorsFromForm(designSettings, formData); }
-  catch (error) { redirectToTabEditWithError(menuId, "design", error instanceof Error ? error.message : "글자색을 확인해주세요."); }
+  catch (error) { redirectToTabEditWithError(menuId, "design", error instanceof Error ? error.message : "글자색을 확인해 주세요."); }
 
   if (Object.keys(designSettings).length > 0) {
     pageSettings.design = designSettings;
@@ -1947,10 +1947,10 @@ export async function updateTypographySettingsAction(formData: FormData) {
     .update({ page_settings: pageSettings, updated_at: new Date().toISOString() })
     .eq("id", menuId);
 
-  if (error) redirectToTabEditWithError(menuId, "design", `폰트 저장에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "design", `폰트 저장에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "design", koreanFontKey || englishFontKey ? "폰트 설정이 저장되었습니다." : "현재 템플릿의 기본 폰트로 되돌렸습니다.");
+  redirectToTabEdit(menuId, "design", koreanFontKey || englishFontKey ? "폰트 설정이 저장됐어요." : "현재 템플릿의 기본 폰트로 되돌렸어요.");
 }
 
 export async function updateBackgroundColorAction(formData: FormData) {
@@ -1959,7 +1959,7 @@ export async function updateBackgroundColorAction(formData: FormData) {
 
   const backgroundColor = normalizeBackgroundColor(getString(formData, "background_color"));
   if (!backgroundColor) {
-    redirectToTabEditWithError(menuId, "design", "배경색은 #RRGGBB 형식으로 입력해주세요.");
+    redirectToTabEditWithError(menuId, "design", "배경색은 #RRGGBB 형식으로 입력해 주세요.");
   }
 
   const { supabase, menuSite } = await requireOwnedMenuSite(menuId);
@@ -1979,10 +1979,10 @@ export async function updateBackgroundColorAction(formData: FormData) {
     .update({ page_settings: nextPageSettings, updated_at: new Date().toISOString() })
     .eq("id", menuId);
 
-  if (error) redirectToTabEditWithError(menuId, "design", `배경색 저장에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "design", `배경색 저장에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "design", "배경색이 저장되었습니다.");
+  redirectToTabEdit(menuId, "design", "배경색이 저장됐어요.");
 }
 
 export async function resetBackgroundColorAction(formData: FormData) {
@@ -2006,10 +2006,10 @@ export async function resetBackgroundColorAction(formData: FormData) {
     .update({ page_settings: pageSettings, updated_at: new Date().toISOString() })
     .eq("id", menuId);
 
-  if (error) redirectToTabEditWithError(menuId, "design", `배경색 기본값 복원에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "design", `배경색 기본값 복원에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "design", "현재 템플릿의 기본 배경색으로 되돌렸습니다.");
+  redirectToTabEdit(menuId, "design", "현재 템플릿의 기본 배경색으로 되돌렸어요.");
 }
 
 function getTranslationDraftValues(formData: FormData) {
@@ -2245,22 +2245,22 @@ async function saveEditableTranslationDrafts(
   );
 
   if (idsByType.site.size > 1 || (idsByType.site.size === 1 && !idsByType.site.has(menuId))) {
-    redirectToTabEditWithError(menuId, "localization", "번역 저장 대상 메뉴판을 확인할 수 없습니다.");
+    redirectToTabEditWithError(menuId, "localization", "번역 저장 대상 메뉴판을 확인할 수 없어요.");
   }
 
   const invalidWidgetEntityId = [...idsByType.widget].find((id) => !isUuid(id));
   if (invalidWidgetEntityId) {
-    redirectToTabEditWithError(menuId, "localization", "위젯 번역 저장 대상이 올바르지 않습니다.");
+    redirectToTabEditWithError(menuId, "localization", "위젯 번역 저장 대상이 올바르지 않아요.");
   }
 
   const invalidPromotionEntityId = [...idsByType.promotion].find((id) => !isUuid(id));
   if (invalidPromotionEntityId) {
-    redirectToTabEditWithError(menuId, "localization", "특가세일 번역 저장 대상이 올바르지 않습니다.");
+    redirectToTabEditWithError(menuId, "localization", "특가세일 번역 저장 대상이 올바르지 않아요.");
   }
 
   const invalidPriceOptionEntityId = [...idsByType.priceOption].find((id) => !isUuid(id));
   if (invalidPriceOptionEntityId) {
-    redirectToTabEditWithError(menuId, "localization", "가격 옵션 번역 저장 대상이 올바르지 않습니다.");
+    redirectToTabEditWithError(menuId, "localization", "가격 옵션 번역 저장 대상이 올바르지 않아요.");
   }
 
   const [pagesResult, categoriesResult, itemsResult, priceOptionsResult, promotionsResult, widgetsResult] = await Promise.all([
@@ -2296,7 +2296,7 @@ async function saveEditableTranslationDrafts(
     promotionsResult.error ??
     widgetsResult.error;
   if (readError) {
-    redirectToTabEditWithError(menuId, "localization", `번역 저장 대상 확인에 실패했습니다: ${readError.message}`);
+    redirectToTabEditWithError(menuId, "localization", `번역 저장 대상 확인에 실패했어요: ${readError.message}`);
   }
 
   const allowedIds = {
@@ -2321,7 +2321,7 @@ async function saveEditableTranslationDrafts(
         entityId: draft.entityId,
         field: draft.field,
       });
-      redirectToTabEditWithError(menuId, "localization", "저장할 수 없는 번역 항목이 포함되어 있습니다.");
+      redirectToTabEditWithError(menuId, "localization", "저장할 수 없는 번역 항목이 포함되어 있어요.");
     }
 
     targetLocales.forEach((locale) => {
@@ -2342,11 +2342,11 @@ async function saveEditableTranslationDrafts(
         if (typeof value === "string" && maxLength != null && value.length > maxLength) {
           const message = draft.entityType === "widget"
             ? draft.field === "title"
-              ? `위젯 제목 번역은 ${MAX_MENU_WIDGET_TITLE_LENGTH}자 이하로 입력해주세요.`
-              : `위젯 내용 번역은 ${MAX_MENU_WIDGET_DESCRIPTION_LENGTH}자 이하로 입력해주세요.`
+              ? `위젯 제목 번역은 ${MAX_MENU_WIDGET_TITLE_LENGTH}자 이하로 입력해 주세요.`
+              : `위젯 내용 번역은 ${MAX_MENU_WIDGET_DESCRIPTION_LENGTH}자 이하로 입력해 주세요.`
             : draft.field === "badge_text"
-              ? `특가세일 배지 문구 번역은 ${TIME_SALE_BADGE_TEXT_MAX_LENGTH}자 이하로 입력해주세요.`
-              : `특가세일 시간 표시 문구 번역은 ${TIME_SALE_DISPLAY_TEXT_MAX_LENGTH}자 이하로 입력해주세요.`;
+              ? `특가세일 배지 문구 번역은 ${TIME_SALE_BADGE_TEXT_MAX_LENGTH}자 이하로 입력해 주세요.`
+              : `특가세일 시간 표시 문구 번역은 ${TIME_SALE_DISPLAY_TEXT_MAX_LENGTH}자 이하로 입력해 주세요.`;
           redirectToTabEditWithError(menuId, "localization", message);
         }
       }
@@ -2412,7 +2412,7 @@ async function saveEditableTranslationDrafts(
   const saveError = siteError ?? pageError ?? categoryError ?? itemError ?? priceOptionError ?? promotionError ?? widgetError;
 
   if (saveError) {
-    redirectToTabEditWithError(menuId, "localization", `${errorLabel} 중 오류가 발생했습니다: ${saveError.message}`);
+    redirectToTabEditWithError(menuId, "localization", `${errorLabel} 중 오류가 발생했어요: ${saveError.message}`);
   }
 }
 
@@ -2442,7 +2442,7 @@ async function markTranslationRecoveryJobApplied({
     .is("discarded_at", null);
 
   if (error) {
-    redirectToTabEditWithError(menuId, "localization", `자동 번역 결과 적용 상태 저장에 실패했습니다: ${error.message}`);
+    redirectToTabEditWithError(menuId, "localization", `자동 번역 결과 적용 상태 저장에 실패했어요: ${error.message}`);
   }
 }
 
@@ -2490,7 +2490,7 @@ export async function updateLocalizationSettingsAction(formData: FormData) {
 
     if (error) {
       const errorLabel = saveMode === "languages" ? "언어 설정 저장" : saveMode === "translations" ? "번역 저장" : "다국어 저장";
-      redirectToTabEditWithError(menuId, "localization", `${errorLabel} 중 오류가 발생했습니다: ${error.message}`);
+      redirectToTabEditWithError(menuId, "localization", `${errorLabel} 중 오류가 발생했어요: ${error.message}`);
     }
     if (customSettings) {
       await syncLinkedCustomTranslations(menuId).catch((syncError) => {
@@ -2509,16 +2509,16 @@ export async function updateLocalizationSettingsAction(formData: FormData) {
 
   if (saveMode === "languages") {
     revalidateMenuPaths(menuId, menuSite.slug);
-    redirectAfterEditorSave(menuId, "localization", "언어 설정이 저장되었습니다.");
+    redirectAfterEditorSave(menuId, "localization", "언어 설정이 저장됐어요.");
   }
 
   if (saveMode === "translations") {
     revalidateMenuPaths(menuId, menuSite.slug);
-    redirectAfterEditorSave(menuId, "localization", "번역 수정 내용이 저장되었습니다.");
+    redirectAfterEditorSave(menuId, "localization", "번역 수정 내용이 저장됐어요.");
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectAfterEditorSave(menuId, "localization", "다국어 설정과 번역 내용이 저장되었습니다.");
+  redirectAfterEditorSave(menuId, "localization", "다국어 설정과 번역 내용이 저장됐어요.");
 }
 
 export async function generateMenuItemDescriptionAction(input: {
@@ -2538,11 +2538,11 @@ export async function generateMenuItemDescriptionAction(input: {
   const name = input.name?.trim();
 
   if (!menuId) {
-    return { ok: false, message: "AI 설명 작성 중 오류가 발생했습니다. 다시 시도해주세요." };
+    return { ok: false, message: "AI 설명 작성 중 오류가 발생했어요. 다시 시도해 주세요." };
   }
 
   if (!name) {
-    return { ok: false, message: "메뉴명을 먼저 입력해주세요." };
+    return { ok: false, message: "메뉴명을 먼저 입력해 주세요." };
   }
 
   try {
@@ -2550,7 +2550,7 @@ export async function generateMenuItemDescriptionAction(input: {
     const productKey = await getLatestProductKeyForMenuSite(supabase, menuId);
 
     if (!getTemplateCapabilities(menuSite.template_key).itemDescription) {
-      return { ok: false, message: "현재 템플릿에서는 아이템 설명을 사용하지 않습니다." };
+      return { ok: false, message: "현재 템플릿에서는 아이템 설명을 사용하지 않아요." };
     }
 
     if (itemId) {
@@ -2562,7 +2562,7 @@ export async function generateMenuItemDescriptionAction(input: {
         .maybeSingle();
 
       if (itemError || !item) {
-        return { ok: false, message: "AI 설명 작성 중 오류가 발생했습니다. 다시 시도해주세요." };
+        return { ok: false, message: "AI 설명 작성 중 오류가 발생했어요. 다시 시도해 주세요." };
       }
     }
 
@@ -2573,7 +2573,7 @@ export async function generateMenuItemDescriptionAction(input: {
     if (hasDescriptionCredits === false || (hasDescriptionCredits === null && isAiUsageExceeded(descriptionUsage))) {
       return {
         ok: false,
-        message: "AI 크레딧이 부족합니다. 크레딧을 충전하면 계속 사용할 수 있습니다.",
+        message: "AI 크레딧이 부족해요. 크레딧을 충전하면 계속 사용할 수 있어요.",
         usage: { used: descriptionUsage.used, limit: descriptionUsage.limit },
       };
     }
@@ -2592,7 +2592,7 @@ export async function generateMenuItemDescriptionAction(input: {
     if (!description.trim()) {
       return {
         ok: false,
-        message: "AI 설명 작성 중 오류가 발생했습니다. 다시 시도해주세요.",
+        message: "AI 설명 작성 중 오류가 발생했어요. 다시 시도해 주세요.",
         usage: { used: descriptionUsage.used, limit: descriptionUsage.limit },
       };
     }
@@ -2603,7 +2603,7 @@ export async function generateMenuItemDescriptionAction(input: {
     if (!normalizedGeneratedDescription) {
       return {
         ok: false,
-        message: "AI 설명 작성 중 오류가 발생했습니다. 다시 시도해주세요.",
+        message: "AI 설명 작성 중 오류가 발생했어요. 다시 시도해 주세요.",
         usage: { used: descriptionUsage.used, limit: descriptionUsage.limit },
       };
     }
@@ -2612,7 +2612,7 @@ export async function generateMenuItemDescriptionAction(input: {
     if (normalizedCurrentDescription && normalizedCurrentDescription === normalizedGeneratedDescription) {
       return {
         ok: false,
-        message: "기존 설명과 거의 동일한 결과입니다. 다른 문체로 다시 시도해보세요.",
+        message: "기존 설명과 거의 동일한 결과예요. 다른 문체로 다시 시도해보세요.",
         usage: { used: descriptionUsage.used, limit: descriptionUsage.limit },
       };
     }
@@ -2625,7 +2625,7 @@ export async function generateMenuItemDescriptionAction(input: {
       ok: true,
       description: description.trim(),
       usage: { used: nextUsage.used, limit: nextUsage.limit },
-      message: "AI 설명이 작성되었습니다. 수정 내용 반영 후 저장하면 공개 메뉴판에 반영됩니다.",
+      message: "AI 설명이 작성됐어요. 수정 내용 반영 후 저장하면 공개 메뉴판에 반영돼요.",
     };
   } catch (error) {
     console.error("[menu-ai] description generation failed", {
@@ -2633,7 +2633,7 @@ export async function generateMenuItemDescriptionAction(input: {
       itemId,
       message: error instanceof Error ? error.message : "unknown",
     });
-    return { ok: false, message: "AI 설명 작성 중 오류가 발생했습니다. 다시 시도해주세요." };
+    return { ok: false, message: "AI 설명 작성 중 오류가 발생했어요. 다시 시도해 주세요." };
   }
 }
 
@@ -2647,19 +2647,19 @@ export async function generateAiMenuCleanupAction(input: {
   const rawText = input.rawText?.trim();
 
   if (!menuId) {
-    return { ok: false, message: "AI 메뉴 정리 중 오류가 발생했습니다. 다시 시도해주세요." };
+    return { ok: false, message: "AI 메뉴 정리 중 오류가 발생했어요. 다시 시도해 주세요." };
   }
 
   if (!rawText) {
-    return { ok: false, message: "정리할 메뉴 내용을 입력해주세요." };
+    return { ok: false, message: "정리할 메뉴 내용을 입력해 주세요." };
   }
 
   if (rawText.length < 8) {
-    return { ok: false, message: "정리할 메뉴 내용을 조금 더 입력해주세요." };
+    return { ok: false, message: "정리할 메뉴 내용을 조금 더 입력해 주세요." };
   }
 
   if (rawText.length > 4000) {
-    return { ok: false, message: "입력 내용이 너무 깁니다. 4,000자 이하로 입력해주세요." };
+    return { ok: false, message: "입력 내용이 너무 길어요. 4,000자 이하로 입력해 주세요." };
   }
 
   try {
@@ -2672,7 +2672,7 @@ export async function generateAiMenuCleanupAction(input: {
     if (hasCleanupCredits === false || (hasCleanupCredits === null && isAiUsageExceeded(cleanupUsage))) {
       return {
         ok: false,
-        message: "AI 크레딧이 부족합니다. 크레딧을 충전하면 계속 사용할 수 있습니다.",
+        message: "AI 크레딧이 부족해요. 크레딧을 충전하면 계속 사용할 수 있어요.",
         usage: { used: cleanupUsage.used, limit: cleanupUsage.limit },
       };
     }
@@ -2687,7 +2687,7 @@ export async function generateAiMenuCleanupAction(input: {
     if (data.categories.length === 0 || totalItemCount === 0) {
       return {
         ok: false,
-        message: "AI 메뉴 정리 중 오류가 발생했습니다. 다시 시도해주세요.",
+        message: "AI 메뉴 정리 중 오류가 발생했어요. 다시 시도해 주세요.",
         usage: { used: cleanupUsage.used, limit: cleanupUsage.limit },
       };
     }
@@ -2700,14 +2700,14 @@ export async function generateAiMenuCleanupAction(input: {
       ok: true,
       data,
       usage: { used: nextUsage.used, limit: nextUsage.limit },
-      message: "AI가 메뉴를 정리했습니다. 결과를 확인한 뒤 메뉴 관리에 임시 추가하세요.",
+      message: "AI가 메뉴를 정리했어요. 결과를 확인한 뒤 메뉴 관리에 임시 추가하세요.",
     };
   } catch (error) {
     console.error("[menu-ai] menu cleanup failed", {
       menuId,
       message: error instanceof Error ? error.message : "unknown",
     });
-    return { ok: false, message: "AI 메뉴 정리 중 오류가 발생했습니다. 다시 시도해주세요." };
+    return { ok: false, message: "AI 메뉴 정리 중 오류가 발생했어요. 다시 시도해 주세요." };
   }
 }
 
@@ -2721,7 +2721,7 @@ export async function translateMenuItemPartialAction(input: {
   const targetLocale = input.targetLocale;
 
   if (!menuId || !itemId || !isTargetTranslationLocale(targetLocale)) {
-    return { ok: false, message: "부분 자동 번역 중 오류가 발생했습니다. 다시 시도해주세요." };
+    return { ok: false, message: "부분 자동 번역 중 오류가 발생했어요. 다시 시도해 주세요." };
   }
 
   try {
@@ -2734,7 +2734,7 @@ export async function translateMenuItemPartialAction(input: {
     if (hasPartialCredits === false || (hasPartialCredits === null && isAiUsageExceeded(partialUsage))) {
       return {
         ok: false,
-        message: "AI 크레딧이 부족합니다. 크레딧을 충전하면 계속 사용할 수 있습니다.",
+        message: "AI 크레딧이 부족해요. 크레딧을 충전하면 계속 사용할 수 있어요.",
         usage: { used: partialUsage.used, limit: partialUsage.limit },
       };
     }
@@ -2747,7 +2747,7 @@ export async function translateMenuItemPartialAction(input: {
       .maybeSingle();
 
     if (itemError || !item) {
-      return { ok: false, message: "부분 자동 번역 중 오류가 발생했습니다. 다시 시도해주세요." };
+      return { ok: false, message: "부분 자동 번역 중 오류가 발생했어요. 다시 시도해 주세요." };
     }
 
     const templateCapabilities = getTemplateCapabilities(menuSite.template_key);
@@ -2768,7 +2768,7 @@ export async function translateMenuItemPartialAction(input: {
     if (!hasTranslatableText) {
       return {
         ok: false,
-        message: "번역할 내용이 없습니다.",
+        message: "번역할 내용이 없어요.",
         usage: { used: partialUsage.used, limit: partialUsage.limit },
       };
     }
@@ -2784,7 +2784,7 @@ export async function translateMenuItemPartialAction(input: {
     if (Object.keys(meaningfulTranslatedFields).length === 0) {
       return {
         ok: false,
-        message: "번역 결과가 비어 있어 기존 번역을 변경하지 않았습니다.",
+        message: "번역 결과가 비어 있어 기존 번역을 변경하지 않았어요.",
         usage: { used: partialUsage.used, limit: partialUsage.limit },
       };
     }
@@ -2797,7 +2797,7 @@ export async function translateMenuItemPartialAction(input: {
       ok: true,
       data: meaningfulTranslatedFields,
       usage: { used: nextUsage.used, limit: nextUsage.limit },
-      message: "선택한 메뉴 아이템 번역이 생성되었습니다. 저장 후 공개 메뉴판에 반영됩니다.",
+      message: "선택한 메뉴 아이템 번역이 생성됐어요. 저장 후 공개 메뉴판에 반영돼요.",
     };
   } catch (error) {
     console.error("[menu-translation] partial item translation failed", {
@@ -2805,7 +2805,7 @@ export async function translateMenuItemPartialAction(input: {
       itemId,
       message: error instanceof Error ? error.message : "unknown",
     });
-    return { ok: false, message: "부분 자동 번역 중 오류가 발생했습니다. 다시 시도해주세요." };
+    return { ok: false, message: "부분 자동 번역 중 오류가 발생했어요. 다시 시도해 주세요." };
   }
 }
 
@@ -2819,7 +2819,7 @@ export async function translateMenuCategoryPartialAction(input: {
   const targetLocale = input.targetLocale;
 
   if (!menuId || !categoryId || !isTargetTranslationLocale(targetLocale)) {
-    return { ok: false, message: "부분 자동 번역 중 오류가 발생했습니다. 다시 시도해주세요." };
+    return { ok: false, message: "부분 자동 번역 중 오류가 발생했어요. 다시 시도해 주세요." };
   }
 
   try {
@@ -2832,7 +2832,7 @@ export async function translateMenuCategoryPartialAction(input: {
     if (hasPartialCredits === false || (hasPartialCredits === null && isAiUsageExceeded(partialUsage))) {
       return {
         ok: false,
-        message: "AI 크레딧이 부족합니다. 크레딧을 충전하면 계속 사용할 수 있습니다.",
+        message: "AI 크레딧이 부족해요. 크레딧을 충전하면 계속 사용할 수 있어요.",
         usage: { used: partialUsage.used, limit: partialUsage.limit },
       };
     }
@@ -2847,7 +2847,7 @@ export async function translateMenuCategoryPartialAction(input: {
       .maybeSingle();
 
     if (categoryError || !category) {
-      return { ok: false, message: "부분 자동 번역 중 오류가 발생했습니다. 다시 시도해주세요." };
+      return { ok: false, message: "부분 자동 번역 중 오류가 발생했어요. 다시 시도해 주세요." };
     }
 
     const supportsCategoryDescription = getTemplateCapabilities(menuSite.template_key).categoryDescription;
@@ -2878,7 +2878,7 @@ export async function translateMenuCategoryPartialAction(input: {
     if (!hasTranslatableText) {
       return {
         ok: false,
-        message: "번역할 내용이 없습니다.",
+        message: "번역할 내용이 없어요.",
         usage: { used: partialUsage.used, limit: partialUsage.limit },
       };
     }
@@ -2893,7 +2893,7 @@ export async function translateMenuCategoryPartialAction(input: {
     if (Object.keys(meaningfulTranslatedFields).length === 0) {
       return {
         ok: false,
-        message: "번역 결과가 비어 있어 기존 번역을 변경하지 않았습니다.",
+        message: "번역 결과가 비어 있어 기존 번역을 변경하지 않았어요.",
         usage: { used: partialUsage.used, limit: partialUsage.limit },
       };
     }
@@ -2906,7 +2906,7 @@ export async function translateMenuCategoryPartialAction(input: {
       ok: true,
       data: meaningfulTranslatedFields,
       usage: { used: nextUsage.used, limit: nextUsage.limit },
-      message: "선택한 카테고리 번역이 생성되었습니다. 저장 후 공개 메뉴판에 반영됩니다.",
+      message: "선택한 카테고리 번역이 생성됐어요. 저장 후 공개 메뉴판에 반영돼요.",
     };
   } catch (error) {
     console.error("[menu-translation] partial category translation failed", {
@@ -2914,7 +2914,7 @@ export async function translateMenuCategoryPartialAction(input: {
       categoryId,
       message: error instanceof Error ? error.message : "unknown",
     });
-    return { ok: false, message: "부분 자동 번역 중 오류가 발생했습니다. 다시 시도해주세요." };
+    return { ok: false, message: "부분 자동 번역 중 오류가 발생했어요. 다시 시도해 주세요." };
   }
 }
 
@@ -2926,7 +2926,7 @@ export async function translateMenuHeroPartialAction(input: {
   const targetLocale = input.targetLocale;
 
   if (!menuId || !isTargetTranslationLocale(targetLocale)) {
-    return { ok: false, message: "부분 자동 번역 중 오류가 발생했습니다. 다시 시도해주세요." };
+    return { ok: false, message: "부분 자동 번역 중 오류가 발생했어요. 다시 시도해 주세요." };
   }
 
   try {
@@ -2939,7 +2939,7 @@ export async function translateMenuHeroPartialAction(input: {
     if (hasPartialCredits === false || (hasPartialCredits === null && isAiUsageExceeded(partialUsage))) {
       return {
         ok: false,
-        message: "AI 크레딧이 부족합니다. 크레딧을 충전하면 계속 사용할 수 있습니다.",
+        message: "AI 크레딧이 부족해요. 크레딧을 충전하면 계속 사용할 수 있어요.",
         usage: { used: partialUsage.used, limit: partialUsage.limit },
       };
     }
@@ -2951,7 +2951,7 @@ export async function translateMenuHeroPartialAction(input: {
       .maybeSingle();
 
     if (siteError || !site) {
-      return { ok: false, message: "부분 자동 번역 중 오류가 발생했습니다. 다시 시도해주세요." };
+      return { ok: false, message: "부분 자동 번역 중 오류가 발생했어요. 다시 시도해 주세요." };
     }
 
     const menuCoverCapabilities = getTemplateCapabilities(site.template_key).menuCover;
@@ -2982,7 +2982,7 @@ export async function translateMenuHeroPartialAction(input: {
     if (!hasTranslatableText) {
       return {
         ok: false,
-        message: "번역할 내용이 없습니다.",
+        message: "번역할 내용이 없어요.",
         usage: { used: partialUsage.used, limit: partialUsage.limit },
       };
     }
@@ -2997,7 +2997,7 @@ export async function translateMenuHeroPartialAction(input: {
     if (Object.keys(meaningfulTranslatedFields).length === 0) {
       return {
         ok: false,
-        message: "번역 결과가 비어 있어 기존 번역을 변경하지 않았습니다.",
+        message: "번역 결과가 비어 있어 기존 번역을 변경하지 않았어요.",
         usage: { used: partialUsage.used, limit: partialUsage.limit },
       };
     }
@@ -3010,14 +3010,14 @@ export async function translateMenuHeroPartialAction(input: {
       ok: true,
       data: meaningfulTranslatedFields,
       usage: { used: nextUsage.used, limit: nextUsage.limit },
-      message: "커버 이미지 번역이 생성되었습니다. 저장 후 공개 메뉴판에 반영됩니다.",
+      message: "커버 이미지 번역이 생성됐어요. 저장 후 공개 메뉴판에 반영돼요.",
     };
   } catch (error) {
     console.error("[menu-translation] partial hero translation failed", {
       menuId,
       message: error instanceof Error ? error.message : "unknown",
     });
-    return { ok: false, message: "부분 자동 번역 중 오류가 발생했습니다. 다시 시도해주세요." };
+    return { ok: false, message: "부분 자동 번역 중 오류가 발생했어요. 다시 시도해 주세요." };
   }
 }
 
@@ -3060,10 +3060,10 @@ export async function resetTypographySettingsAction(formData: FormData) {
     .update({ settings, page_settings: pageSettings, updated_at: new Date().toISOString() })
     .eq("id", menuId);
 
-  if (error) redirectToTabEditWithError(menuId, "design", `폰트 기본값 복원에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "design", `폰트 기본값 복원에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "design", "현재 템플릿의 기본 폰트로 되돌렸습니다.");
+  redirectToTabEdit(menuId, "design", "현재 템플릿의 기본 폰트로 되돌렸어요.");
 }
 
 export async function updateDesignSettingsAction(formData: FormData) {
@@ -3075,7 +3075,7 @@ export async function updateDesignSettingsAction(formData: FormData) {
   const isBasicEditor = formData.get("basic_design_editor") === "1";
   const resetDesign = isBasicEditor && formData.get("basic_design_reset") === "1";
   if ((previewDraft || isBasicEditor) && !isTemplateSupportedForService(menuSite.template_key, "basic") && menuSite.template_key !== "display_menu_a" && !isAubeTableTemplate(menuSite.template_key)) {
-    redirectToTabEditWithError(menuId, "design", "이 메뉴판은 디자인 편집을 지원하지 않습니다.");
+    redirectToTabEditWithError(menuId, "design", "이 메뉴판은 디자인 편집을 지원하지 않아요.");
   }
   const fail = (message: string): never => {
     if (!previewDraft && !resetDesign) redirectToTabEditWithError(menuId, "design", message);
@@ -3091,15 +3091,15 @@ export async function updateDesignSettingsAction(formData: FormData) {
   const rawFontSizeScaleKey = getString(formData, "font_size_scale_key") || "m";
 
   if (!isBasicEditor && !backgroundColor) {
-    redirectToTabEditWithError(menuId, "design", "배경색은 #RRGGBB 형식으로 입력해주세요.");
+    redirectToTabEditWithError(menuId, "design", "배경색은 #RRGGBB 형식으로 입력해 주세요.");
   }
 
   if (koreanFontKey && !isKoreanFontValue(koreanFontKey)) {
-    redirectToTabEditWithError(menuId, "design", "한글 폰트 선택값이 올바르지 않습니다.");
+    redirectToTabEditWithError(menuId, "design", "한글 폰트 선택값이 올바르지 않아요.");
   }
 
   if (englishFontKey && !isEnglishFontValue(englishFontKey)) {
-    redirectToTabEditWithError(menuId, "design", "영문/숫자 폰트 선택값이 올바르지 않습니다.");
+    redirectToTabEditWithError(menuId, "design", "영문/숫자 폰트 선택값이 올바르지 않아요.");
   }
 
   const fontSizeScaleKey = normalizeFontSizeScaleKeyForTemplate(rawFontSizeScaleKey, menuSite.template_key);
@@ -3116,7 +3116,7 @@ export async function updateDesignSettingsAction(formData: FormData) {
     const surfaces = menuSurfaceSettingsFromForm(formData, menuSite.template_key);
     if (surfaces) pageSettings = withMenuSurfaceSettings(pageSettings, menuSite.settings, menuSite.template_key, surfaces) as typeof pageSettings;
   } catch (error) {
-    redirectToTabEditWithError(menuId, "design", error instanceof Error ? error.message : "배경 설정을 확인해주세요.");
+    redirectToTabEditWithError(menuId, "design", error instanceof Error ? error.message : "배경 설정을 확인해 주세요.");
   }
   const designSettings = getJsonObject(pageSettings.design);
 
@@ -3124,28 +3124,28 @@ export async function updateDesignSettingsAction(formData: FormData) {
     const appearance = menuAppearanceFromForm(formData);
     if (appearance) designSettings.appearance = JSON.parse(JSON.stringify(appearance));
   } catch (error) {
-    redirectToTabEditWithError(menuId, "design", error instanceof Error ? error.message : "이미지 모양 설정을 확인해주세요.");
+    redirectToTabEditWithError(menuId, "design", error instanceof Error ? error.message : "이미지 모양 설정을 확인해 주세요.");
   }
   if (formData.get("pattern_bands_present") === "1" && supportsMenuPatternBands(menuSite.template_key, menuSite.settings)) {
-    if (formData.get("pattern_bands_upload_pending") === "1") fail("패턴 이미지 업로드가 끝난 뒤 저장해주세요.");
+    if (formData.get("pattern_bands_upload_pending") === "1") fail("패턴 이미지 업로드가 끝난 뒤 저장해 주세요.");
     const patternEnabledChanged = formData.get("pattern_bands_enabled_changed") === "1";
     const enabled = patternEnabledChanged ? formData.get("pattern_bands_enabled") === "1"
       : readMenuDecorations(pageSettings).patternBands ?? formData.get("pattern_bands_enabled") === "1";
     if (patternEnabledChanged) designSettings.decorations = { ...readMenuDecorations(pageSettings), patternBands: enabled };
     const thicknessField = getString(formData, "pattern_bands_thickness");
     const thickness = thicknessField ? Number(thicknessField) : undefined;
-    if (thicknessField && !isMenuPatternBandThickness(thickness)) fail("패턴 띠 두께를 확인해주세요.");
+    if (thicknessField && !isMenuPatternBandThickness(thickness)) fail("패턴 띠 두께를 확인해 주세요.");
     const path = getString(formData, "pattern_bands_image_path");
     let image = formData.get("pattern_bands_remove_image") === "1"
       ? undefined : getMenuPatternBands(menuSite.template_key, pageSettings).image;
     if (path) {
-      if (!isMenuPatternBandPath(path, menuId)) fail("패턴 이미지 경로가 올바르지 않습니다.");
+      if (!isMenuPatternBandPath(path, menuId)) fail("패턴 이미지 경로가 올바르지 않아요.");
       const bucket = supabase.storage.from(MENU_IMAGES_BUCKET);
       const { error } = await bucket.info(path);
-      if (error) fail("업로드된 패턴 이미지를 확인하지 못했습니다.");
+      if (error) fail("업로드된 패턴 이미지를 확인하지 못했어요.");
       image = { imagePath: path, imageUrl: bucket.getPublicUrl(path).data.publicUrl };
     }
-    if (enabled && !image && menuSite.template_key !== "fast_food_loop_bagel_a") fail("패턴 띠를 사용하려면 정사각형 이미지를 등록해주세요.");
+    if (enabled && !image && menuSite.template_key !== "fast_food_loop_bagel_a") fail("패턴 띠를 사용하려면 정사각형 이미지를 등록해 주세요.");
     const templatePattern = getMenuPatternBands(menuSite.template_key, undefined);
     if (!resetDesign || enabled !== templatePattern.enabled || thickness !== undefined || image) {
       designSettings.patternBands = { enabled, ...(thickness === undefined ? {} : { thickness }), ...(image ? { image } : {}) };
@@ -3177,7 +3177,7 @@ export async function updateDesignSettingsAction(formData: FormData) {
     setDesignTypographyRoleSettings(designSettings, typographyRoleSettings, menuSite.template_key);
     if (formData.get("common_fonts_present") === "1") designSettings.commonFonts = true;
     try { setMenuTextColorsFromForm(designSettings, formData); }
-    catch (error) { redirectToTabEditWithError(menuId, "design", error instanceof Error ? error.message : "글자색을 확인해주세요."); }
+    catch (error) { redirectToTabEditWithError(menuId, "design", error instanceof Error ? error.message : "글자색을 확인해 주세요."); }
     delete designSettings.onePageLayoutShell;
     delete designSettings.one_page_layout_shell;
 
@@ -3208,14 +3208,14 @@ export async function updateDesignSettingsAction(formData: FormData) {
     })
     .eq("id", menuId);
 
-  if (error) fail(`디자인 설정 저장에 실패했습니다: ${error.message}`);
+  if (error) fail(`디자인 설정 저장에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
   // Saved from the design editor window (2026-12-02): stay there; the 디자인 tab refreshes itself.
   if (isBasicEditor && formData.get("return_to") === "editor") {
     redirect(`/mypage/menus/${encodeURIComponent(menuId)}/preview?editDesign=1&designSaved=1`);
   }
-  redirectAfterEditorSave(menuId, "design", "디자인 설정이 저장되었습니다.");
+  redirectAfterEditorSave(menuId, "design", "디자인 설정이 저장됐어요.");
 }
 
 export async function resetMenuCoverToPresetAction(formData: FormData) {
@@ -3232,7 +3232,7 @@ export async function resetMenuCoverToPresetAction(formData: FormData) {
     .order("sort_order", { ascending: true });
 
   if (visibleItemsError) {
-    redirectToTabEditWithError(menuId, "cover", `대표 추천 메뉴 확인에 실패했습니다: ${visibleItemsError.message}`);
+    redirectToTabEditWithError(menuId, "cover", `대표 추천 메뉴 확인에 실패했어요: ${visibleItemsError.message}`);
   }
 
   const starterFeaturedSlides = resolveStarterFeaturedSlides(preset, visibleItems ?? []);
@@ -3271,15 +3271,15 @@ export async function resetMenuCoverToPresetAction(formData: FormData) {
     })
     .eq("id", menuId);
 
-  if (error) redirectToTabEditWithError(menuId, "cover", `커버 이미지 초기화에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "cover", `커버 이미지 초기화에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
   redirectToTabEdit(
     menuId,
     "cover",
     featuredItemId
-      ? "커버 이미지 설정을 샘플 상태로 되돌렸습니다."
-      : "커버 이미지 설정을 샘플 상태로 되돌렸습니다. 대표 추천 메뉴는 현재 메뉴 목록에서 찾을 수 없어 선택 해제되었습니다."
+      ? "커버 이미지 설정을 샘플 상태로 되돌렸어요."
+      : "커버 이미지 설정을 샘플 상태로 되돌렸어요. 대표 추천 메뉴는 현재 메뉴 목록에서 찾을 수 없어 선택 해제됐어요."
   );
 }
 
@@ -3288,7 +3288,7 @@ export async function resetMenuManagementToPresetAction(formData: FormData) {
   if (!menuId) redirect("/mypage?error=missing-menu-id");
 
   await requireOwnedMenuSite(menuId);
-  redirectToMenuEditWithError(menuId, "샘플 복원 기능은 안전한 draft 저장 구조 적용 후 사용할 수 있습니다. 현재 데이터 보호를 위해 비활성화되어 있습니다.");
+  redirectToMenuEditWithError(menuId, "샘플 복원 기능은 안전한 draft 저장 구조 적용 후 사용할 수 있어요. 현재 데이터 보호를 위해 비활성화되어 있어요.");
 }
 
 export async function restoreEmptyMenuManagementFromStarterPresetAction(formData: FormData) {
@@ -3304,7 +3304,7 @@ export async function restoreEmptyMenuManagementFromStarterPresetAction(formData
   );
 
   if (preset.pages.length === 0 || presetCategoryCount === 0 || presetItemCount === 0) {
-    redirectToMenuEditWithError(menuId, "이 템플릿의 기본 샘플 데이터를 찾을 수 없습니다.");
+    redirectToMenuEditWithError(menuId, "이 템플릿의 기본 샘플 데이터를 찾을 수 없어요.");
   }
 
   const [{ count: pageCount, error: pageCountError }, { count: categoryCount, error: categoryCountError }, { count: itemCount, error: itemCountError }] =
@@ -3314,12 +3314,12 @@ export async function restoreEmptyMenuManagementFromStarterPresetAction(formData
       supabase.from("menu_items").select("id", { count: "exact", head: true }).eq("menu_site_id", menuId),
     ]);
 
-  if (pageCountError) redirectToMenuEditWithError(menuId, `페이지 상태 확인에 실패했습니다: ${pageCountError.message}`);
-  if (categoryCountError) redirectToMenuEditWithError(menuId, `카테고리 상태 확인에 실패했습니다: ${categoryCountError.message}`);
-  if (itemCountError) redirectToMenuEditWithError(menuId, `아이템 상태 확인에 실패했습니다: ${itemCountError.message}`);
+  if (pageCountError) redirectToMenuEditWithError(menuId, `페이지 상태 확인에 실패했어요: ${pageCountError.message}`);
+  if (categoryCountError) redirectToMenuEditWithError(menuId, `카테고리 상태 확인에 실패했어요: ${categoryCountError.message}`);
+  if (itemCountError) redirectToMenuEditWithError(menuId, `아이템 상태 확인에 실패했어요: ${itemCountError.message}`);
 
   if ((pageCount ?? 0) > 0 || (categoryCount ?? 0) > 0 || (itemCount ?? 0) > 0) {
-    redirectToMenuEditWithError(menuId, "복구 action은 메뉴 데이터가 비어 있을 때만 실행할 수 있습니다. 기존 데이터가 있는 경우 아무것도 변경하지 않았습니다.");
+    redirectToMenuEditWithError(menuId, "복구 action은 메뉴 데이터가 비어 있을 때만 실행할 수 있어요. 기존 데이터가 있는 경우 아무것도 변경하지 않았어요.");
   }
 
   try {
@@ -3338,11 +3338,11 @@ export async function restoreEmptyMenuManagementFromStarterPresetAction(formData
       }
     );
   } catch (error) {
-    redirectToMenuEditWithError(menuId, error instanceof Error ? error.message : "샘플 메뉴 복구에 실패했습니다.");
+    redirectToMenuEditWithError(menuId, error instanceof Error ? error.message : "샘플 메뉴 복구에 실패했어요.");
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "템플릿 기본 샘플 메뉴를 복구했습니다.");
+  redirectToMenuEdit(menuId, "템플릿 기본 샘플 메뉴를 복구했어요.");
 }
 
 export async function resetDesignSettingsToTemplateDefaultAction(formData: FormData) {
@@ -3365,10 +3365,10 @@ export async function resetDesignSettingsToTemplateDefaultAction(formData: FormD
     })
     .eq("id", menuId);
 
-  if (error) redirectToTabEditWithError(menuId, "design", `디자인 설정 초기화에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "design", `디자인 설정 초기화에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "design", "디자인 설정을 현재 템플릿의 기본값으로 되돌렸습니다.");
+  redirectToTabEdit(menuId, "design", "디자인 설정을 현재 템플릿의 기본값으로 되돌렸어요.");
 }
 
 async function assertCategoryBelongsToMenuSite(supabase: SupabaseServerClient, menuId: string, categoryId: string) {
@@ -3380,11 +3380,11 @@ async function assertCategoryBelongsToMenuSite(supabase: SupabaseServerClient, m
     .maybeSingle();
 
   if (error) {
-    redirectToEditWithError(menuId, `메뉴 카테고리 확인에 실패했습니다: ${error.message}`);
+    redirectToEditWithError(menuId, `메뉴 카테고리 확인에 실패했어요: ${error.message}`);
   }
 
   if (!category) {
-    redirectToEditWithError(menuId, "해당 메뉴 카테고리를 찾을 수 없습니다.");
+    redirectToEditWithError(menuId, "해당 메뉴 카테고리를 찾을 수 없어요.");
   }
 
   return category;
@@ -3399,11 +3399,11 @@ async function assertMenuPageBelongsToMenuSite(supabase: SupabaseServerClient, m
     .maybeSingle();
 
   if (error) {
-    redirectToEditWithError(menuId, `메뉴 페이지 확인에 실패했습니다: ${error.message}`);
+    redirectToEditWithError(menuId, `메뉴 페이지 확인에 실패했어요: ${error.message}`);
   }
 
   if (!menuPage) {
-    redirectToEditWithError(menuId, "해당 메뉴 페이지를 찾을 수 없습니다.");
+    redirectToEditWithError(menuId, "해당 메뉴 페이지를 찾을 수 없어요.");
   }
 
   return menuPage;
@@ -3418,11 +3418,11 @@ async function assertItemBelongsToMenuSite(supabase: SupabaseServerClient, menuI
     .maybeSingle();
 
   if (error) {
-    redirectToEditWithError(menuId, `메뉴 확인에 실패했습니다: ${error.message}`);
+    redirectToEditWithError(menuId, `메뉴 확인에 실패했어요: ${error.message}`);
   }
 
   if (!item) {
-    redirectToEditWithError(menuId, "해당 메뉴 아이템을 찾을 수 없습니다.");
+    redirectToEditWithError(menuId, "해당 메뉴 아이템을 찾을 수 없어요.");
   }
 
   return item;
@@ -3431,8 +3431,8 @@ async function assertItemBelongsToMenuSite(supabase: SupabaseServerClient, menuI
 async function assertChefBelongsToMenuSite(supabase: SupabaseServerClient, menuId: string, chefId: string) {
   const { data, error } = await supabase.from("menu_chefs").select("id, chef_image_path").eq("id", chefId).eq("menu_site_id", menuId).maybeSingle();
 
-  if (error) redirectToTabEditWithError(menuId, "about", `셰프/인물 확인에 실패했습니다: ${error.message}`);
-  if (!data) redirectToTabEditWithError(menuId, "about", "해당 셰프/인물 정보를 찾을 수 없습니다.");
+  if (error) redirectToTabEditWithError(menuId, "about", `셰프/인물 확인에 실패했어요: ${error.message}`);
+  if (!data) redirectToTabEditWithError(menuId, "about", "해당 셰프/인물 정보를 찾을 수 없어요.");
 
   return data;
 }
@@ -3440,8 +3440,8 @@ async function assertChefBelongsToMenuSite(supabase: SupabaseServerClient, menuI
 async function assertEventBelongsToMenuSite(supabase: SupabaseServerClient, menuId: string, eventId: string) {
   const { data, error } = await supabase.from("menu_events").select("id, event_image_path").eq("id", eventId).eq("menu_site_id", menuId).maybeSingle();
 
-  if (error) redirectToTabEditWithError(menuId, "events", `이벤트 확인에 실패했습니다: ${error.message}`);
-  if (!data) redirectToTabEditWithError(menuId, "events", "해당 이벤트를 찾을 수 없습니다.");
+  if (error) redirectToTabEditWithError(menuId, "events", `이벤트 확인에 실패했어요: ${error.message}`);
+  if (!data) redirectToTabEditWithError(menuId, "events", "해당 이벤트를 찾을 수 없어요.");
 
   return data;
 }
@@ -3449,15 +3449,15 @@ async function assertEventBelongsToMenuSite(supabase: SupabaseServerClient, menu
 async function assertSocialLinkBelongsToMenuSite(supabase: SupabaseServerClient, menuId: string, socialLinkId: string) {
   const { data, error } = await supabase.from("menu_social_links").select("id").eq("id", socialLinkId).eq("menu_site_id", menuId).maybeSingle();
 
-  if (error) redirectToTabEditWithError(menuId, "about", `SNS 링크 확인에 실패했습니다: ${error.message}`);
-  if (!data) redirectToTabEditWithError(menuId, "about", "해당 SNS 링크를 찾을 수 없습니다.");
+  if (error) redirectToTabEditWithError(menuId, "about", `SNS 링크 확인에 실패했어요: ${error.message}`);
+  if (!data) redirectToTabEditWithError(menuId, "about", "해당 SNS 링크를 찾을 수 없어요.");
 }
 
 async function assertTraitBelongsToMenuSite(supabase: SupabaseServerClient, menuId: string, traitId: string) {
   const { data, error } = await supabase.from("menu_item_traits").select("id").eq("id", traitId).eq("menu_site_id", menuId).maybeSingle();
 
-  if (error) redirectToEditWithError(menuId, `맛/특징 지표 확인에 실패했습니다: ${error.message}`);
-  if (!data) redirectToEditWithError(menuId, "해당 맛/특징 지표를 찾을 수 없습니다.");
+  if (error) redirectToEditWithError(menuId, `맛/특징 지표 확인에 실패했어요: ${error.message}`);
+  if (!data) redirectToEditWithError(menuId, "해당 맛/특징 지표를 찾을 수 없어요.");
 }
 
 async function assertPriceOptionBelongsToMenuSite(supabase: SupabaseServerClient, menuId: string, priceOptionId: string) {
@@ -3468,8 +3468,8 @@ async function assertPriceOptionBelongsToMenuSite(supabase: SupabaseServerClient
     .eq("menu_site_id", menuId)
     .maybeSingle();
 
-  if (error) redirectToEditWithError(menuId, `가격 옵션 확인에 실패했습니다: ${error.message}`);
-  if (!data) redirectToEditWithError(menuId, "해당 가격 옵션을 찾을 수 없습니다.");
+  if (error) redirectToEditWithError(menuId, `가격 옵션 확인에 실패했어요: ${error.message}`);
+  if (!data) redirectToEditWithError(menuId, "해당 가격 옵션을 찾을 수 없어요.");
 }
 
 export async function createMenuSiteAction() {
@@ -3484,7 +3484,7 @@ export async function createMenuSiteAction() {
 
   const params = new URLSearchParams({
     code: "ADDITIONAL_MENU_SITE_PURCHASE_REQUIRED",
-    error: "새 메뉴판은 추가 구매 후 생성할 수 있습니다.",
+    error: "새 메뉴판은 추가 구매 후 생성할 수 있어요.",
   });
   redirect(`/mypage/menus/new?${params.toString()}`);
 }
@@ -3518,7 +3518,7 @@ export async function updateMenuSiteAction(formData: FormData) {
   assertMenuSiteDraftImage(menuId, draftLogoImageUrl, draftLogoImagePath, "basic");
 
   if (!name) {
-    redirectToTabEditWithError(menuId, "basic", "메뉴판 이름을 입력해주세요.");
+    redirectToTabEditWithError(menuId, "basic", "메뉴판 이름을 입력해 주세요.");
   }
 
   validateRequiredText(menuId, name, "메뉴판 이름", MENU_FIELD_LIMITS.menuSites.name, "basic");
@@ -3596,11 +3596,11 @@ export async function updateMenuSiteAction(formData: FormData) {
   }
 
   if (error) {
-    redirectToTabEditWithError(menuId, "basic", `메뉴판 저장에 실패했습니다: ${error.message}`);
+    redirectToTabEditWithError(menuId, "basic", `메뉴판 저장에 실패했어요: ${error.message}`);
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectAfterEditorSave(menuId, "basic", "기본 정보가 저장되었습니다.");
+  redirectAfterEditorSave(menuId, "basic", "기본 정보가 저장됐어요.");
 }
 
 export async function updatePageSettingsAction(formData: FormData) {
@@ -3625,10 +3625,10 @@ export async function updatePageSettingsAction(formData: FormData) {
     .update({ page_settings: nextSettings, updated_at: new Date().toISOString() })
     .eq("id", menuId);
 
-  if (error) redirectToTabEditWithError(menuId, "pages", `페이지 설정 저장에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "pages", `페이지 설정 저장에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "pages", "페이지 설정이 저장되었습니다.");
+  redirectToTabEdit(menuId, "pages", "페이지 설정이 저장됐어요.");
 }
 
 export async function updateIntroAction(formData: FormData) {
@@ -3670,10 +3670,10 @@ export async function updateIntroAction(formData: FormData) {
 
   const { error } = await supabase.from("menu_sites").update(updatePayload).eq("id", menuId);
 
-  if (error) redirectToTabEditWithError(menuId, "intro", `인트로 저장에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "intro", `인트로 저장에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "intro", "인트로가 저장되었습니다.");
+  redirectToTabEdit(menuId, "intro", "인트로가 저장됐어요.");
 }
 
 export async function updateMenuCoverAction(formData: FormData) {
@@ -3686,7 +3686,7 @@ export async function updateMenuCoverAction(formData: FormData) {
   const menuCoverCapabilities = getTemplateCapabilities(menuSite.template_key).menuCover;
   const isAubeTable = isAubeTableTemplate(menuSite.template_key);
   if (menuCoverCapabilities.coverMode === "none") {
-    redirectToTabEditWithError(menuId, "basic", "현재 템플릿은 커버 이미지 기능을 지원하지 않습니다.");
+    redirectToTabEditWithError(menuId, "basic", "현재 템플릿은 커버 이미지 기능을 지원하지 않아요.");
   }
   const menuCoverEnabled = getBoolean(formData, "menu_cover_enabled");
   const menuCoverTitle = menuCoverCapabilities.usesCoverTitle ? getNullableString(formData, "menu_cover_title") : menuSite.menu_cover_title;
@@ -3736,7 +3736,7 @@ export async function updateMenuCoverAction(formData: FormData) {
     validateOptionalText(menuId, menuCoverLabel, "커버 이미지 라벨", MENU_FIELD_LIMITS.menuSites.menuCoverLabel, "cover");
   }
   if (hasFeaturedSlidesPayload && !canUseFeaturedSlides) {
-    redirectToTabEditWithError(menuId, "cover", "현재 템플릿은 대표 슬라이드를 지원하지 않습니다.");
+    redirectToTabEditWithError(menuId, "cover", "현재 템플릿은 대표 슬라이드를 지원하지 않아요.");
   }
   if (menuCoverEnabled && menuCoverCapabilities.usesCoverTitle) {
     validateRequiredText(menuId, menuCoverTitle ?? "", "커버 이미지 제목", MENU_FIELD_LIMITS.menuSites.menuCoverTitle, "cover");
@@ -3745,7 +3745,7 @@ export async function updateMenuCoverAction(formData: FormData) {
     validateRequiredText(menuId, menuCoverDescription ?? "", "커버 이미지 설명", MENU_FIELD_LIMITS.menuSites.menuCoverDescription, "cover");
   }
   if (!hasFeaturedSlidesPayload && wantsFeaturedItem && !requestedFeaturedItemId) {
-    redirectToTabEditWithError(menuId, "cover", "대표 추천 메뉴를 선택해주세요.");
+    redirectToTabEditWithError(menuId, "cover", "대표 추천 메뉴를 선택해 주세요.");
   }
 
   if (hasFeaturedSlidesPayload && canUseFeaturedSlides) {
@@ -3804,10 +3804,10 @@ export async function updateMenuCoverAction(formData: FormData) {
 
     const representativeSection = menuCoverCapabilities.coverMode === "section";
     const coverName = representativeSection ? "대표 영역" : "커버 이미지";
-    if (error) redirectToTabEditWithError(menuId, "cover", `${coverName} 저장에 실패했습니다: ${error.message}`);
+    if (error) redirectToTabEditWithError(menuId, "cover", `${coverName} 저장에 실패했어요: ${error.message}`);
 
     revalidateMenuPaths(menuId, menuSite.slug);
-    redirectAfterEditorSave(menuId, "cover", `${coverName} 설정이 저장되었습니다.`);
+    redirectAfterEditorSave(menuId, "cover", `${coverName} 설정이 저장됐어요.`);
   }
 
   if (featuredItemEnabled && requestedFeaturedItemId) {
@@ -3820,11 +3820,11 @@ export async function updateMenuCoverAction(formData: FormData) {
       .maybeSingle();
 
     if (featuredItemError) {
-      redirectToTabEditWithError(menuId, "cover", `대표 추천 메뉴 확인에 실패했습니다: ${featuredItemError.message}`);
+      redirectToTabEditWithError(menuId, "cover", `대표 추천 메뉴 확인에 실패했어요: ${featuredItemError.message}`);
     }
 
     if (!featuredItem) {
-      redirectToTabEditWithError(menuId, "cover", "대표 추천 메뉴는 공개/활성 메뉴 중에서 선택해주세요.");
+      redirectToTabEditWithError(menuId, "cover", "대표 추천 메뉴는 공개/활성 메뉴 중에서 선택해 주세요.");
     }
 
     featuredItemId = featuredItem.id;
@@ -3902,10 +3902,10 @@ export async function updateMenuCoverAction(formData: FormData) {
     error = fallbackResult.error;
   }
 
-  if (error) redirectToTabEditWithError(menuId, "cover", `커버 이미지 저장에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "cover", `커버 이미지 저장에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectAfterEditorSave(menuId, "cover", "커버 이미지 설정이 저장되었습니다.");
+  redirectAfterEditorSave(menuId, "cover", "커버 이미지 설정이 저장됐어요.");
 }
 
 type AboutSocialLinkDraft = {
@@ -3965,7 +3965,7 @@ function isDraftDeleted(value: unknown) {
 async function syncAboutSocialLinks(supabase: SupabaseServerClient, menuId: string, drafts: AboutSocialLinkDraft[]) {
   const activeDrafts = drafts.filter((draft) => !isDraftDeleted(draft.deleted));
   if (activeDrafts.length > MENU_LIMITS.maxSocialLinksPerSite) {
-    redirectToTabEditWithError(menuId, "about", `SNS 링크는 최대 ${MENU_LIMITS.maxSocialLinksPerSite}개까지 등록할 수 있습니다.`);
+    redirectToTabEditWithError(menuId, "about", `SNS 링크는 최대 ${MENU_LIMITS.maxSocialLinksPerSite}개까지 등록할 수 있어요.`);
   }
 
   const usedTypes = new Set<string>();
@@ -3975,15 +3975,15 @@ async function syncAboutSocialLinks(supabase: SupabaseServerClient, menuId: stri
     const displayName = normalizeDraftString(draft.display_name);
     const url = normalizeDraftString(draft.url);
 
-    if (!isSocialLinkType(type)) redirectToTabEditWithError(menuId, "about", "SNS 종류를 선택해주세요.");
-    if (usedTypes.has(type)) redirectToTabEditWithError(menuId, "about", "같은 SNS 종류는 한 번만 등록할 수 있습니다.");
+    if (!isSocialLinkType(type)) redirectToTabEditWithError(menuId, "about", "SNS 종류를 선택해 주세요.");
+    if (usedTypes.has(type)) redirectToTabEditWithError(menuId, "about", "같은 SNS 종류는 한 번만 등록할 수 있어요.");
     usedTypes.add(type);
-    if (!label) redirectToTabEditWithError(menuId, "about", "SNS 화면 표시 라벨을 입력해주세요.");
-    if (!displayName) redirectToTabEditWithError(menuId, "about", "SNS 아이디/표시명을 입력해주세요.");
+    if (!label) redirectToTabEditWithError(menuId, "about", "SNS 화면 표시 라벨을 입력해 주세요.");
+    if (!displayName) redirectToTabEditWithError(menuId, "about", "SNS 아이디/표시명을 입력해 주세요.");
     validateRequiredText(menuId, label, "SNS 화면 표시 라벨", MENU_FIELD_LIMITS.menuSocialLinks.label, "about");
     validateRequiredText(menuId, displayName, "SNS 아이디/표시명", MENU_FIELD_LIMITS.menuSocialLinks.displayName, "about");
     validateRequiredText(menuId, url, "SNS URL", MENU_FIELD_LIMITS.menuSocialLinks.url, "about");
-    if (!/^https?:\/\//i.test(url)) redirectToTabEditWithError(menuId, "about", "SNS URL은 http:// 또는 https://로 시작해야 합니다.");
+    if (!/^https?:\/\//i.test(url)) redirectToTabEditWithError(menuId, "about", "SNS URL은 http:// 또는 https://로 시작해야 해요.");
   }
 
   const { data: existingLinks, error: existingError } = await supabase
@@ -3991,7 +3991,7 @@ async function syncAboutSocialLinks(supabase: SupabaseServerClient, menuId: stri
     .select("id")
     .eq("menu_site_id", menuId);
 
-  if (existingError) redirectToTabEditWithError(menuId, "about", `SNS 링크 확인에 실패했습니다: ${existingError.message}`);
+  if (existingError) redirectToTabEditWithError(menuId, "about", `SNS 링크 확인에 실패했어요: ${existingError.message}`);
 
   const existingIds = new Set((existingLinks ?? []).map((link) => link.id));
 
@@ -4000,14 +4000,14 @@ async function syncAboutSocialLinks(supabase: SupabaseServerClient, menuId: stri
 
     if (isDraftDeleted(draft.deleted)) {
       if (!id) continue;
-      if (!existingIds.has(id)) redirectToTabEditWithError(menuId, "about", "삭제할 SNS 링크를 찾을 수 없습니다.");
+      if (!existingIds.has(id)) redirectToTabEditWithError(menuId, "about", "삭제할 SNS 링크를 찾을 수 없어요.");
       const { error } = await supabase.from("menu_social_links").delete().eq("id", id).eq("menu_site_id", menuId);
-      if (error) redirectToTabEditWithError(menuId, "about", `SNS 링크 삭제에 실패했습니다: ${error.message}`);
+      if (error) redirectToTabEditWithError(menuId, "about", `SNS 링크 삭제에 실패했어요: ${error.message}`);
       continue;
     }
 
     const type = normalizeDraftString(draft.type);
-    if (!isSocialLinkType(type)) redirectToTabEditWithError(menuId, "about", "SNS 종류를 선택해주세요.");
+    if (!isSocialLinkType(type)) redirectToTabEditWithError(menuId, "about", "SNS 종류를 선택해 주세요.");
 
     const payloadInput = {
       type,
@@ -4019,14 +4019,14 @@ async function syncAboutSocialLinks(supabase: SupabaseServerClient, menuId: stri
     };
 
     if (id) {
-      if (!existingIds.has(id)) redirectToTabEditWithError(menuId, "about", "저장할 SNS 링크를 찾을 수 없습니다.");
+      if (!existingIds.has(id)) redirectToTabEditWithError(menuId, "about", "저장할 SNS 링크를 찾을 수 없어요.");
       const payload: MenuSocialLinkUpdate = { ...payloadInput, updated_at: new Date().toISOString() };
       const { error } = await supabase.from("menu_social_links").update(payload).eq("id", id).eq("menu_site_id", menuId);
-      if (error) redirectToTabEditWithError(menuId, "about", `SNS 링크 저장에 실패했습니다: ${error.message}`);
+      if (error) redirectToTabEditWithError(menuId, "about", `SNS 링크 저장에 실패했어요: ${error.message}`);
     } else {
       const payload: MenuSocialLinkInsert = { menu_site_id: menuId, ...payloadInput };
       const { error } = await supabase.from("menu_social_links").insert(payload);
-      if (error) redirectToTabEditWithError(menuId, "about", `SNS 링크 추가에 실패했습니다: ${error.message}`);
+      if (error) redirectToTabEditWithError(menuId, "about", `SNS 링크 추가에 실패했어요: ${error.message}`);
     }
   }
 }
@@ -4034,7 +4034,7 @@ async function syncAboutSocialLinks(supabase: SupabaseServerClient, menuId: stri
 async function syncAboutChefs(supabase: SupabaseServerClient, menuId: string, drafts: AboutChefDraft[]) {
   const activeDrafts = drafts.filter((draft) => !isDraftDeleted(draft.deleted));
   if (activeDrafts.length > MENU_LIMITS.maxChefsPerSite) {
-    redirectToTabEditWithError(menuId, "about", `셰프/인물 정보는 최대 ${MENU_LIMITS.maxChefsPerSite}명까지 등록할 수 있습니다.`);
+    redirectToTabEditWithError(menuId, "about", `셰프/인물 정보는 최대 ${MENU_LIMITS.maxChefsPerSite}명까지 등록할 수 있어요.`);
   }
 
   for (const draft of activeDrafts) {
@@ -4042,9 +4042,9 @@ async function syncAboutChefs(supabase: SupabaseServerClient, menuId: string, dr
     const chefRole = normalizeDraftString(draft.chef_role);
     const chefDescription = normalizeDraftString(draft.chef_description);
 
-    if (!chefName) redirectToTabEditWithError(menuId, "about", "셰프/인물 이름을 입력해주세요.");
-    if (!chefRole) redirectToTabEditWithError(menuId, "about", "셰프/인물 역할을 입력해주세요.");
-    if (!chefDescription) redirectToTabEditWithError(menuId, "about", "셰프/인물 소개를 입력해주세요.");
+    if (!chefName) redirectToTabEditWithError(menuId, "about", "셰프/인물 이름을 입력해 주세요.");
+    if (!chefRole) redirectToTabEditWithError(menuId, "about", "셰프/인물 역할을 입력해 주세요.");
+    if (!chefDescription) redirectToTabEditWithError(menuId, "about", "셰프/인물 소개를 입력해 주세요.");
     validateRequiredText(menuId, chefName, "셰프/인물 이름", MENU_FIELD_LIMITS.menuChefs.chefName, "about");
     validateRequiredText(menuId, chefRole, "셰프/인물 역할", MENU_FIELD_LIMITS.menuChefs.chefRole, "about");
     validateRequiredText(menuId, chefDescription, "셰프/인물 소개", MENU_FIELD_LIMITS.menuChefs.chefDescription, "about");
@@ -4055,7 +4055,7 @@ async function syncAboutChefs(supabase: SupabaseServerClient, menuId: string, dr
     .select("id, chef_image_path")
     .eq("menu_site_id", menuId);
 
-  if (existingError) redirectToTabEditWithError(menuId, "about", `셰프/인물 확인에 실패했습니다: ${existingError.message}`);
+  if (existingError) redirectToTabEditWithError(menuId, "about", `셰프/인물 확인에 실패했어요: ${existingError.message}`);
 
   const existingById = new Map((existingChefs ?? []).map((chef) => [chef.id, chef]));
 
@@ -4065,14 +4065,14 @@ async function syncAboutChefs(supabase: SupabaseServerClient, menuId: string, dr
     if (isDraftDeleted(draft.deleted)) {
       if (!id) continue;
       const existingChef = existingById.get(id);
-      if (!existingChef) redirectToTabEditWithError(menuId, "about", "삭제할 셰프/인물 정보를 찾을 수 없습니다.");
+      if (!existingChef) redirectToTabEditWithError(menuId, "about", "삭제할 셰프/인물 정보를 찾을 수 없어요.");
 
       const { error } = await supabase.from("menu_chefs").delete().eq("id", id).eq("menu_site_id", menuId);
-      if (error) redirectToTabEditWithError(menuId, "about", `셰프/인물 삭제에 실패했습니다: ${error.message}`);
+      if (error) redirectToTabEditWithError(menuId, "about", `셰프/인물 삭제에 실패했어요: ${error.message}`);
 
       const removeError = await removeMenuImagePath(supabase, menuId, existingChef.chef_image_path);
       if (removeError) {
-        redirectToTabEditWithError(menuId, "about", `셰프/인물 정보는 삭제되었지만 Storage 이미지 정리에 실패했습니다: ${removeError.message}`);
+        redirectToTabEditWithError(menuId, "about", `셰프/인물 정보는 삭제되었지만 Storage 이미지 정리에 실패했어요: ${removeError.message}`);
       }
       continue;
     }
@@ -4086,14 +4086,14 @@ async function syncAboutChefs(supabase: SupabaseServerClient, menuId: string, dr
     };
 
     if (id) {
-      if (!existingById.has(id)) redirectToTabEditWithError(menuId, "about", "저장할 셰프/인물 정보를 찾을 수 없습니다.");
+      if (!existingById.has(id)) redirectToTabEditWithError(menuId, "about", "저장할 셰프/인물 정보를 찾을 수 없어요.");
       const payload: MenuChefUpdate = { ...payloadInput, updated_at: new Date().toISOString() };
       const { error } = await supabase.from("menu_chefs").update(payload).eq("id", id).eq("menu_site_id", menuId);
-      if (error) redirectToTabEditWithError(menuId, "about", `셰프/인물 저장에 실패했습니다: ${error.message}`);
+      if (error) redirectToTabEditWithError(menuId, "about", `셰프/인물 저장에 실패했어요: ${error.message}`);
     } else {
       const payload: MenuChefInsert = { menu_site_id: menuId, ...payloadInput };
       const { error } = await supabase.from("menu_chefs").insert(payload);
-      if (error) redirectToTabEditWithError(menuId, "about", `셰프/인물 추가에 실패했습니다: ${error.message}`);
+      if (error) redirectToTabEditWithError(menuId, "about", `셰프/인물 추가에 실패했어요: ${error.message}`);
     }
   }
 }
@@ -4101,15 +4101,15 @@ async function syncAboutChefs(supabase: SupabaseServerClient, menuId: string, dr
 async function syncEvents(supabase: SupabaseServerClient, menuId: string, drafts: AboutEventDraft[]) {
   const activeDrafts = drafts.filter((draft) => !isDraftDeleted(draft.deleted));
   if (activeDrafts.length > MENU_LIMITS.maxEventsPerSite) {
-    redirectToTabEditWithError(menuId, "events", `이벤트는 최대 ${MENU_LIMITS.maxEventsPerSite}개까지 등록할 수 있습니다.`);
+    redirectToTabEditWithError(menuId, "events", `이벤트는 최대 ${MENU_LIMITS.maxEventsPerSite}개까지 등록할 수 있어요.`);
   }
 
   for (const draft of activeDrafts) {
     const title = normalizeDraftString(draft.event_title);
     const description = normalizeDraftString(draft.event_description);
 
-    if (!title) redirectToTabEditWithError(menuId, "events", "이벤트 제목을 입력해주세요.");
-    if (!description) redirectToTabEditWithError(menuId, "events", "이벤트 설명을 입력해주세요.");
+    if (!title) redirectToTabEditWithError(menuId, "events", "이벤트 제목을 입력해 주세요.");
+    if (!description) redirectToTabEditWithError(menuId, "events", "이벤트 설명을 입력해 주세요.");
     validateRequiredText(menuId, title, "이벤트 제목", MENU_FIELD_LIMITS.menuEvents.eventTitle, "events");
     validateRequiredText(menuId, description, "이벤트 설명", MENU_FIELD_LIMITS.menuEvents.eventDescription, "events");
     validateOptionalText(menuId, normalizeDraftString(draft.event_subtitle) || null, "이벤트 부제목", MENU_FIELD_LIMITS.menuEvents.eventSubtitle, "events");
@@ -4126,7 +4126,7 @@ async function syncEvents(supabase: SupabaseServerClient, menuId: string, drafts
     .select("id, event_image_path")
     .eq("menu_site_id", menuId);
 
-  if (existingError) redirectToTabEditWithError(menuId, "events", `이벤트 확인에 실패했습니다: ${existingError.message}`);
+  if (existingError) redirectToTabEditWithError(menuId, "events", `이벤트 확인에 실패했어요: ${existingError.message}`);
 
   const existingById = new Map((existingEvents ?? []).map((event) => [event.id, event]));
 
@@ -4136,14 +4136,14 @@ async function syncEvents(supabase: SupabaseServerClient, menuId: string, drafts
     if (isDraftDeleted(draft.deleted)) {
       if (!id) continue;
       const existingEvent = existingById.get(id);
-      if (!existingEvent) redirectToTabEditWithError(menuId, "events", "삭제할 이벤트를 찾을 수 없습니다.");
+      if (!existingEvent) redirectToTabEditWithError(menuId, "events", "삭제할 이벤트를 찾을 수 없어요.");
 
       const { error } = await supabase.from("menu_events").delete().eq("id", id).eq("menu_site_id", menuId);
-      if (error) redirectToTabEditWithError(menuId, "events", `이벤트 삭제에 실패했습니다: ${error.message}`);
+      if (error) redirectToTabEditWithError(menuId, "events", `이벤트 삭제에 실패했어요: ${error.message}`);
 
       const removeError = await removeMenuImagePath(supabase, menuId, existingEvent.event_image_path);
       if (removeError) {
-        redirectToTabEditWithError(menuId, "events", `이벤트는 삭제되었지만 Storage 이미지 정리에 실패했습니다: ${removeError.message}`);
+        redirectToTabEditWithError(menuId, "events", `이벤트는 삭제되었지만 Storage 이미지 정리에 실패했어요: ${removeError.message}`);
       }
       continue;
     }
@@ -4169,14 +4169,14 @@ async function syncEvents(supabase: SupabaseServerClient, menuId: string, drafts
     };
 
     if (id) {
-      if (!existingById.has(id)) redirectToTabEditWithError(menuId, "events", "저장할 이벤트를 찾을 수 없습니다.");
+      if (!existingById.has(id)) redirectToTabEditWithError(menuId, "events", "저장할 이벤트를 찾을 수 없어요.");
       const payload: MenuEventUpdate = { ...payloadInput, updated_at: new Date().toISOString() };
       const { error } = await supabase.from("menu_events").update(payload).eq("id", id).eq("menu_site_id", menuId);
-      if (error) redirectToTabEditWithError(menuId, "events", `이벤트 저장에 실패했습니다: ${error.message}`);
+      if (error) redirectToTabEditWithError(menuId, "events", `이벤트 저장에 실패했어요: ${error.message}`);
     } else {
       const payload: MenuEventInsert = { menu_site_id: menuId, ...payloadInput };
       const { error } = await supabase.from("menu_events").insert(payload);
-      if (error) redirectToTabEditWithError(menuId, "events", `이벤트 추가에 실패했습니다: ${error.message}`);
+      if (error) redirectToTabEditWithError(menuId, "events", `이벤트 추가에 실패했어요: ${error.message}`);
     }
   }
 }
@@ -4233,7 +4233,7 @@ export async function updateAboutAction(formData: FormData) {
       .update(siteUpdate)
       .eq("id", menuId);
 
-    if (error) redirectToTabEditWithError(menuId, "about", `소개 정보 저장에 실패했습니다: ${error.message}`);
+    if (error) redirectToTabEditWithError(menuId, "about", `소개 정보 저장에 실패했어요: ${error.message}`);
   }
 
   if (getString(formData, "include_social_links") === "on") {
@@ -4245,7 +4245,7 @@ export async function updateAboutAction(formData: FormData) {
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "about", "소개 내용이 저장되었습니다.");
+  redirectToTabEdit(menuId, "about", "소개 내용이 저장됐어요.");
 }
 
 export async function updateEventsAction(formData: FormData) {
@@ -4259,7 +4259,7 @@ export async function updateEventsAction(formData: FormData) {
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "events", "이벤트 내용이 저장되었습니다.");
+  redirectToTabEdit(menuId, "events", "이벤트 내용이 저장됐어요.");
 }
 
 export async function updatePublishSettingsAction(formData: FormData) {
@@ -4273,7 +4273,7 @@ export async function updatePublishSettingsAction(formData: FormData) {
     ({ slug, templateKey } = await setMenuPublicationStatus(menuId, status));
   } catch (error) {
     if (error instanceof MenuSiteAccessError && error.code === "AUTH_REQUIRED") redirect(`/sign-in?next=/mypage/menus/${menuId}/edit?tab=publish`);
-    redirectToTabEditWithError(menuId, "publish", error instanceof Error ? error.message : "공개 설정을 저장하지 못했습니다.");
+    redirectToTabEditWithError(menuId, "publish", error instanceof Error ? error.message : "공개 설정을 저장하지 못했어요.");
   }
   revalidateMenuPaths(menuId, slug);
   revalidatePath("/mypage/operations");
@@ -4281,7 +4281,7 @@ export async function updatePublishSettingsAction(formData: FormData) {
   // A Display menu takes no orders or calls, so its notice says nothing about them (2026-12-14).
   const notice = templateKey === "display_menu_a"
     ? (status === "draft" ? "비공개로 바꿨어요. 이제 손님 화면에 보이지 않아요." : "공개 설정을 저장했어요.")
-    : (status === "draft" ? "비공개로 변경하고 주문·호출을 OFF로 저장했습니다. 기존 접수 내역은 유지됩니다." : "공개 설정이 저장되었습니다. 주문·호출은 매장 운영에서 직접 켜 주세요.");
+    : (status === "draft" ? "비공개로 변경하고 주문·호출을 OFF로 저장했어요. 기존 접수 내역은 유지돼요." : "공개 설정이 저장됐어요. 주문·호출은 매장 운영에서 직접 켜 주세요.");
   redirectToTabEdit(menuId, "publish", notice);
 }
 
@@ -4306,11 +4306,11 @@ export async function createMenuPageAction(formData: FormData) {
     .eq("menu_site_id", menuId);
 
   if (pageCountError) {
-    redirectToMenuEditWithError(menuId, `메뉴 페이지 개수 확인에 실패했습니다: ${pageCountError.message}`);
+    redirectToMenuEditWithError(menuId, `메뉴 페이지 개수 확인에 실패했어요: ${pageCountError.message}`);
   }
 
   if ((pageCount ?? 0) >= MENU_LIMITS.maxPagesPerSite) {
-    redirectToMenuEditWithError(menuId, `메뉴 페이지는 최대 ${MENU_LIMITS.maxPagesPerSite}개까지 추가할 수 있습니다.`);
+    redirectToMenuEditWithError(menuId, `메뉴 페이지는 최대 ${MENU_LIMITS.maxPagesPerSite}개까지 추가할 수 있어요.`);
   }
 
   const { data: existingPages, error: existingPagesError } = await supabase
@@ -4321,7 +4321,7 @@ export async function createMenuPageAction(formData: FormData) {
     .order("created_at", { ascending: true });
 
   if (existingPagesError) {
-    redirectToMenuEditWithError(menuId, `메뉴 페이지 정렬 확인에 실패했습니다: ${existingPagesError.message}`);
+    redirectToMenuEditWithError(menuId, `메뉴 페이지 정렬 확인에 실패했어요: ${existingPagesError.message}`);
   }
 
   const pageReorderResults = await Promise.all(
@@ -4336,7 +4336,7 @@ export async function createMenuPageAction(formData: FormData) {
   const pageReorderError = pageReorderResults.find((result) => result.error)?.error;
 
   if (pageReorderError) {
-    redirectToMenuEditWithError(menuId, `메뉴 페이지 정렬 저장에 실패했습니다: ${pageReorderError.message}`);
+    redirectToMenuEditWithError(menuId, `메뉴 페이지 정렬 저장에 실패했어요: ${pageReorderError.message}`);
   }
 
   const payload: MenuPageInsert = {
@@ -4351,11 +4351,11 @@ export async function createMenuPageAction(formData: FormData) {
   const { error } = await supabase.from("menu_pages").insert(payload);
 
   if (error) {
-    redirectToMenuEditWithError(menuId, `메뉴 페이지 추가에 실패했습니다: ${error.message}`);
+    redirectToMenuEditWithError(menuId, `메뉴 페이지 추가에 실패했어요: ${error.message}`);
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "메뉴 페이지가 추가되었습니다.");
+  redirectToMenuEdit(menuId, "메뉴 페이지가 추가됐어요.");
 }
 
 export async function updateMenuPageAction(formData: FormData) {
@@ -4392,11 +4392,11 @@ export async function updateMenuPageAction(formData: FormData) {
     .eq("menu_site_id", menuId);
 
   if (error) {
-    redirectToMenuEditWithError(menuId, `메뉴 페이지 저장에 실패했습니다: ${error.message}`);
+    redirectToMenuEditWithError(menuId, `메뉴 페이지 저장에 실패했어요: ${error.message}`);
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "메뉴 페이지가 저장되었습니다.");
+  redirectToMenuEdit(menuId, "메뉴 페이지가 저장됐어요.");
 }
 
 export async function reorderMenuPagesAction(formData: FormData) {
@@ -4404,7 +4404,7 @@ export async function reorderMenuPagesAction(formData: FormData) {
   const orderedIds = getOrderedIds(formData);
 
   if (!menuId || orderedIds.length === 0) {
-    redirectToMenuEditWithError(menuId, "페이지 순서를 저장할 항목이 없습니다.");
+    redirectToMenuEditWithError(menuId, "페이지 순서를 저장할 항목이 없어요.");
   }
 
   const { supabase, menuSite } = await requireOwnedMenuSite(menuId);
@@ -4412,14 +4412,14 @@ export async function reorderMenuPagesAction(formData: FormData) {
   const { data: pages, error: pagesError } = await supabase.from("menu_pages").select("id").eq("menu_site_id", menuId);
 
   if (pagesError) {
-    redirectToMenuEditWithError(menuId, `페이지 순서 확인에 실패했습니다: ${pagesError.message}`);
+    redirectToMenuEditWithError(menuId, `페이지 순서 확인에 실패했어요: ${pagesError.message}`);
   }
 
   const pageIds = new Set((pages ?? []).map((page) => page.id));
   const canSaveOrder = orderedIds.length === pageIds.size && orderedIds.every((id) => pageIds.has(id));
 
   if (!canSaveOrder) {
-    redirectToMenuEditWithError(menuId, "현재 페이지 목록과 순서 정보가 일치하지 않습니다. 새로고침 후 다시 시도해주세요.");
+    redirectToMenuEditWithError(menuId, "현재 페이지 목록과 순서 정보가 일치하지 않아요. 새로고침 후 다시 시도해 주세요.");
   }
 
   const results = await Promise.all(
@@ -4430,11 +4430,11 @@ export async function reorderMenuPagesAction(formData: FormData) {
   const error = results.find((result) => result.error)?.error;
 
   if (error) {
-    redirectToMenuEditWithError(menuId, `페이지 순서 저장에 실패했습니다: ${error.message}`);
+    redirectToMenuEditWithError(menuId, `페이지 순서 저장에 실패했어요: ${error.message}`);
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "페이지 순서가 저장되었습니다.");
+  redirectToMenuEdit(menuId, "페이지 순서가 저장됐어요.");
 }
 
 export async function copyMenuPageAction(formData: FormData) {
@@ -4456,11 +4456,11 @@ export async function copyMenuPageAction(formData: FormData) {
     .eq("menu_site_id", menuId);
 
   if (pageCountError) {
-    redirectToMenuEditWithError(menuId, `메뉴 페이지 개수 확인에 실패했습니다: ${pageCountError.message}`);
+    redirectToMenuEditWithError(menuId, `메뉴 페이지 개수 확인에 실패했어요: ${pageCountError.message}`);
   }
 
   if ((pageCount ?? 0) >= MENU_LIMITS.maxPagesPerSite) {
-    redirectToMenuEditWithError(menuId, `메뉴 페이지는 최대 ${MENU_LIMITS.maxPagesPerSite}개까지 추가할 수 있습니다.`);
+    redirectToMenuEditWithError(menuId, `메뉴 페이지는 최대 ${MENU_LIMITS.maxPagesPerSite}개까지 추가할 수 있어요.`);
   }
 
   const { data: sourcePage, error: sourcePageError } = await supabase
@@ -4471,7 +4471,7 @@ export async function copyMenuPageAction(formData: FormData) {
     .maybeSingle();
 
   if (sourcePageError || !sourcePage) {
-    redirectToMenuEditWithError(menuId, sourcePageError ? `복사할 메뉴 페이지 확인에 실패했습니다: ${sourcePageError.message}` : "복사할 메뉴 페이지를 찾을 수 없습니다.");
+    redirectToMenuEditWithError(menuId, sourcePageError ? `복사할 메뉴 페이지 확인에 실패했어요: ${sourcePageError.message}` : "복사할 메뉴 페이지를 찾을 수 없어요.");
   }
 
   const nextSortOrder = pageCount ?? 0;
@@ -4487,11 +4487,11 @@ export async function copyMenuPageAction(formData: FormData) {
       .contains("display_settings", { pageType: "promotion" });
 
     if (promotionPageCountError) {
-      redirectToMenuEditWithError(menuId, `프로모션 페이지 개수 확인에 실패했습니다: ${promotionPageCountError.message}`);
+      redirectToMenuEditWithError(menuId, `프로모션 페이지 개수 확인에 실패했어요: ${promotionPageCountError.message}`);
     }
 
     if ((promotionPageCount ?? 0) >= MENU_LIMITS.maxPromotionPagesPerSite) {
-      redirectToMenuEditWithError(menuId, `프로모션 페이지는 최대 ${MENU_LIMITS.maxPromotionPagesPerSite}개까지 추가할 수 있습니다.`);
+      redirectToMenuEditWithError(menuId, `프로모션 페이지는 최대 ${MENU_LIMITS.maxPromotionPagesPerSite}개까지 추가할 수 있어요.`);
     }
   }
 
@@ -4509,12 +4509,12 @@ export async function copyMenuPageAction(formData: FormData) {
   const { data: copiedPage, error: copiedPageError } = await supabase.from("menu_pages").insert(pagePayload).select("id").single();
 
   if (copiedPageError || !copiedPage) {
-    redirectToMenuEditWithError(menuId, copiedPageError ? `메뉴 페이지 복사에 실패했습니다: ${copiedPageError.message}` : "메뉴 페이지 복사에 실패했습니다.");
+    redirectToMenuEditWithError(menuId, copiedPageError ? `메뉴 페이지 복사에 실패했어요: ${copiedPageError.message}` : "메뉴 페이지 복사에 실패했어요.");
   }
 
   if (sourcePageIsPromotion) {
     revalidateMenuPaths(menuId, menuSite.slug);
-    redirectToMenuEdit(menuId, "프로모션 페이지가 복사되었습니다.");
+    redirectToMenuEdit(menuId, "프로모션 페이지가 복사됐어요.");
   }
 
   const { data: sourceCategories, error: categoriesError } = await supabase
@@ -4525,7 +4525,7 @@ export async function copyMenuPageAction(formData: FormData) {
     .order("sort_order", { ascending: true });
 
   if (categoriesError) {
-    redirectToMenuEditWithError(menuId, `페이지 복사 중 메뉴 그룹 확인에 실패했습니다: ${categoriesError.message}`);
+    redirectToMenuEditWithError(menuId, `페이지 복사 중 메뉴 그룹 확인에 실패했어요: ${categoriesError.message}`);
   }
 
   const categoryIdBySourceId = new Map<string, string>();
@@ -4549,7 +4549,7 @@ export async function copyMenuPageAction(formData: FormData) {
       .select("id, name, sort_order");
 
     if (copiedCategoriesError) {
-      redirectToMenuEditWithError(menuId, `페이지 복사 중 메뉴 그룹 생성에 실패했습니다: ${copiedCategoriesError.message}`);
+      redirectToMenuEditWithError(menuId, `페이지 복사 중 메뉴 그룹 생성에 실패했어요: ${copiedCategoriesError.message}`);
     }
 
     const copiedCategoryQueue = [...(copiedCategories ?? [])].sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name, "ko"));
@@ -4586,7 +4586,7 @@ export async function copyMenuPageAction(formData: FormData) {
   }
 
   if (itemsError) {
-    redirectToMenuEditWithError(menuId, `페이지 복사 중 메뉴 아이템 확인에 실패했습니다: ${itemsError.message}`);
+    redirectToMenuEditWithError(menuId, `페이지 복사 중 메뉴 아이템 확인에 실패했어요: ${itemsError.message}`);
   }
 
   const itemIdBySourceId = new Map<string, string>();
@@ -4643,7 +4643,7 @@ export async function copyMenuPageAction(formData: FormData) {
     }
 
     if (copiedItemsError) {
-      redirectToMenuEditWithError(menuId, `페이지 복사 중 메뉴 아이템 생성에 실패했습니다: ${copiedItemsError.message}`);
+      redirectToMenuEditWithError(menuId, `페이지 복사 중 메뉴 아이템 생성에 실패했어요: ${copiedItemsError.message}`);
     }
 
     const copiedItemsByCategory = new Map<string, NonNullable<typeof copiedItems>>();
@@ -4695,7 +4695,7 @@ export async function copyMenuPageAction(formData: FormData) {
       !priceOptionsError.message.toLowerCase().includes("does not exist") &&
       priceOptionsError.code !== "42P01"
     ) {
-      redirectToMenuEditWithError(menuId, `페이지 복사 중 가격 옵션 확인에 실패했습니다: ${priceOptionsError.message}`);
+      redirectToMenuEditWithError(menuId, `페이지 복사 중 가격 옵션 확인에 실패했어요: ${priceOptionsError.message}`);
     }
 
     const copiedPriceOptionCountsBySourceItemId = new Map<string, number>();
@@ -4720,7 +4720,7 @@ export async function copyMenuPageAction(formData: FormData) {
     if (priceOptionPayloads.length > 0) {
       const { error: copyPriceOptionsError } = await supabase.from("menu_item_price_options").insert(priceOptionPayloads);
       if (copyPriceOptionsError) {
-        redirectToMenuEditWithError(menuId, `페이지 복사 중 가격 옵션 생성에 실패했습니다: ${copyPriceOptionsError.message}`);
+        redirectToMenuEditWithError(menuId, `페이지 복사 중 가격 옵션 생성에 실패했어요: ${copyPriceOptionsError.message}`);
       }
     }
 
@@ -4736,7 +4736,7 @@ export async function copyMenuPageAction(formData: FormData) {
       !traitsError.message.toLowerCase().includes("does not exist") &&
       traitsError.code !== "42P01"
     ) {
-      redirectToMenuEditWithError(menuId, `페이지 복사 중 메뉴 특성 확인에 실패했습니다: ${traitsError.message}`);
+      redirectToMenuEditWithError(menuId, `페이지 복사 중 메뉴 특성 확인에 실패했어요: ${traitsError.message}`);
     }
 
     const traitPayloads: MenuItemTraitInsert[] = (sourceTraits ?? []).flatMap((trait) => {
@@ -4756,13 +4756,13 @@ export async function copyMenuPageAction(formData: FormData) {
     if (traitPayloads.length > 0) {
       const { error: copyTraitsError } = await supabase.from("menu_item_traits").insert(traitPayloads);
       if (copyTraitsError) {
-        redirectToMenuEditWithError(menuId, `페이지 복사 중 메뉴 특성 생성에 실패했습니다: ${copyTraitsError.message}`);
+        redirectToMenuEditWithError(menuId, `페이지 복사 중 메뉴 특성 생성에 실패했어요: ${copyTraitsError.message}`);
       }
     }
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "메뉴 페이지가 복사되었습니다.");
+  redirectToMenuEdit(menuId, "메뉴 페이지가 복사됐어요.");
 }
 
 export async function deleteMenuPageAction(formData: FormData) {
@@ -4783,11 +4783,11 @@ export async function deleteMenuPageAction(formData: FormData) {
     .eq("menu_site_id", menuId);
 
   if (pageCountError) {
-    redirectToMenuEditWithError(menuId, `메뉴 페이지 개수 확인에 실패했습니다: ${pageCountError.message}`);
+    redirectToMenuEditWithError(menuId, `메뉴 페이지 개수 확인에 실패했어요: ${pageCountError.message}`);
   }
 
   if ((pageCount ?? 0) <= 1) {
-    redirectToMenuEditWithError(menuId, "최소 1개의 메뉴 페이지는 필요합니다.");
+    redirectToMenuEditWithError(menuId, "최소 1개의 메뉴 페이지는 필요해요.");
   }
 
   const { data: pageCategories, error: categoriesError } = await supabase
@@ -4797,7 +4797,7 @@ export async function deleteMenuPageAction(formData: FormData) {
     .eq("menu_page_id", menuPageId);
 
   if (categoriesError) {
-    redirectToMenuEditWithError(menuId, `하위 메뉴 그룹 확인에 실패했습니다: ${categoriesError.message}`);
+    redirectToMenuEditWithError(menuId, `하위 메뉴 그룹 확인에 실패했어요: ${categoriesError.message}`);
   }
 
   const categoryIds = (pageCategories ?? []).map((category) => category.id);
@@ -4806,7 +4806,7 @@ export async function deleteMenuPageAction(formData: FormData) {
     : { data: [], error: null };
 
   if (itemsError) {
-    redirectToMenuEditWithError(menuId, `하위 메뉴 아이템 확인에 실패했습니다: ${itemsError.message}`);
+    redirectToMenuEditWithError(menuId, `하위 메뉴 아이템 확인에 실패했어요: ${itemsError.message}`);
   }
 
   const itemIds = (pageItems ?? []).map((item) => item.id);
@@ -4819,7 +4819,7 @@ export async function deleteMenuPageAction(formData: FormData) {
       !priceOptionsError.message.toLowerCase().includes("does not exist") &&
       priceOptionsError.code !== "42P01"
     ) {
-      redirectToMenuEditWithError(menuId, `가격 옵션 삭제에 실패했습니다: ${priceOptionsError.message}`);
+      redirectToMenuEditWithError(menuId, `가격 옵션 삭제에 실패했어요: ${priceOptionsError.message}`);
     }
 
     const { error: traitsError } = await supabase.from("menu_item_traits").delete().eq("menu_site_id", menuId).in("menu_item_id", itemIds);
@@ -4829,26 +4829,26 @@ export async function deleteMenuPageAction(formData: FormData) {
       !traitsError.message.toLowerCase().includes("does not exist") &&
       traitsError.code !== "42P01"
     ) {
-      redirectToMenuEditWithError(menuId, `메뉴 특성 삭제에 실패했습니다: ${traitsError.message}`);
+      redirectToMenuEditWithError(menuId, `메뉴 특성 삭제에 실패했어요: ${traitsError.message}`);
     }
 
     const { error: itemsDeleteError } = await supabase.from("menu_items").delete().eq("menu_site_id", menuId).in("id", itemIds);
     if (itemsDeleteError) {
-      redirectToMenuEditWithError(menuId, `메뉴 아이템 삭제에 실패했습니다: ${itemsDeleteError.message}`);
+      redirectToMenuEditWithError(menuId, `메뉴 아이템 삭제에 실패했어요: ${itemsDeleteError.message}`);
     }
   }
 
   if (categoryIds.length > 0) {
     const { error: categoriesDeleteError } = await supabase.from("menu_categories").delete().eq("menu_site_id", menuId).in("id", categoryIds);
     if (categoriesDeleteError) {
-      redirectToMenuEditWithError(menuId, `메뉴 그룹 삭제에 실패했습니다: ${categoriesDeleteError.message}`);
+      redirectToMenuEditWithError(menuId, `메뉴 그룹 삭제에 실패했어요: ${categoriesDeleteError.message}`);
     }
   }
 
   const { error } = await supabase.from("menu_pages").delete().eq("id", menuPageId).eq("menu_site_id", menuId);
 
   if (error) {
-    redirectToMenuEditWithError(menuId, `메뉴 페이지 삭제에 실패했습니다: ${error.message}`);
+    redirectToMenuEditWithError(menuId, `메뉴 페이지 삭제에 실패했어요: ${error.message}`);
   }
 
   const featuredItemId = getJsonObject(menuSite.page_settings).featured_item_id;
@@ -4862,7 +4862,7 @@ export async function deleteMenuPageAction(formData: FormData) {
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "메뉴 페이지가 삭제되었습니다.");
+  redirectToMenuEdit(menuId, "메뉴 페이지가 삭제됐어요.");
 }
 
 export async function createCategoryAction(formData: FormData) {
@@ -4884,7 +4884,7 @@ export async function createCategoryAction(formData: FormData) {
   }
 
   if (!menuPageId) {
-    redirectToMenuEditWithError(menuId, "메뉴 카테고리를 추가할 메뉴 페이지를 선택해주세요.");
+    redirectToMenuEditWithError(menuId, "메뉴 카테고리를 추가할 메뉴 페이지를 선택해 주세요.");
   }
 
   const menuPage = await assertMenuPageBelongsToMenuSite(supabase, menuId, menuPageId);
@@ -4896,11 +4896,11 @@ export async function createCategoryAction(formData: FormData) {
     .eq("menu_page_id", menuPageId);
 
   if (categoryCountError) {
-    redirectToMenuEditWithError(menuId, `메뉴 카테고리 개수 확인에 실패했습니다: ${categoryCountError.message}`);
+    redirectToMenuEditWithError(menuId, `메뉴 카테고리 개수 확인에 실패했어요: ${categoryCountError.message}`);
   }
 
   if ((categoryCount ?? 0) >= MENU_LIMITS.maxCategoriesPerPage) {
-    redirectToMenuEditWithError(menuId, `이 페이지에는 메뉴 카테고리를 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있습니다.`);
+    redirectToMenuEditWithError(menuId, `이 페이지에는 메뉴 카테고리를 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.`);
   }
 
   const { data: existingCategories, error: existingCategoriesError } = await supabase
@@ -4912,7 +4912,7 @@ export async function createCategoryAction(formData: FormData) {
     .order("created_at", { ascending: true });
 
   if (existingCategoriesError) {
-    redirectToMenuEditWithError(menuId, `메뉴 카테고리 정렬 확인에 실패했습니다: ${existingCategoriesError.message}`);
+    redirectToMenuEditWithError(menuId, `메뉴 카테고리 정렬 확인에 실패했어요: ${existingCategoriesError.message}`);
   }
 
   const categoryReorderResults = await Promise.all(
@@ -4927,7 +4927,7 @@ export async function createCategoryAction(formData: FormData) {
   const categoryReorderError = categoryReorderResults.find((result) => result.error)?.error;
 
   if (categoryReorderError) {
-    redirectToMenuEditWithError(menuId, `메뉴 카테고리 정렬 저장에 실패했습니다: ${categoryReorderError.message}`);
+    redirectToMenuEditWithError(menuId, `메뉴 카테고리 정렬 저장에 실패했어요: ${categoryReorderError.message}`);
   }
 
   const payload: MenuCategoryInsert = {
@@ -4944,11 +4944,11 @@ export async function createCategoryAction(formData: FormData) {
   const { error } = await supabase.from("menu_categories").insert(payload);
 
   if (error) {
-    redirectToMenuEditWithError(menuId, `메뉴 카테고리 추가에 실패했습니다: ${error.message}`);
+    redirectToMenuEditWithError(menuId, `메뉴 카테고리 추가에 실패했어요: ${error.message}`);
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "메뉴 카테고리가 추가되었습니다.");
+  redirectToMenuEdit(menuId, "메뉴 카테고리가 추가됐어요.");
 }
 
 export async function updateCategoryAction(formData: FormData) {
@@ -4972,7 +4972,7 @@ export async function updateCategoryAction(formData: FormData) {
   }
 
   if (!menuPageId) {
-    redirectToMenuEditWithError(menuId, "메뉴 카테고리가 속할 메뉴 페이지를 선택해주세요.");
+    redirectToMenuEditWithError(menuId, "메뉴 카테고리가 속할 메뉴 페이지를 선택해 주세요.");
   }
 
   const menuPage = await assertMenuPageBelongsToMenuSite(supabase, menuId, menuPageId);
@@ -4999,11 +4999,11 @@ export async function updateCategoryAction(formData: FormData) {
     .eq("menu_site_id", menuId);
 
   if (error) {
-    redirectToMenuEditWithError(menuId, `메뉴 카테고리 저장에 실패했습니다: ${error.message}`);
+    redirectToMenuEditWithError(menuId, `메뉴 카테고리 저장에 실패했어요: ${error.message}`);
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "메뉴 카테고리가 저장되었습니다.");
+  redirectToMenuEdit(menuId, "메뉴 카테고리가 저장됐어요.");
 }
 
 export async function reorderCategoriesAction(formData: FormData) {
@@ -5012,7 +5012,7 @@ export async function reorderCategoriesAction(formData: FormData) {
   const orderedIds = getOrderedIds(formData);
 
   if (!menuId || !menuPageId || orderedIds.length === 0) {
-    redirectToMenuEditWithError(menuId, "카테고리 순서를 저장할 항목이 없습니다.");
+    redirectToMenuEditWithError(menuId, "카테고리 순서를 저장할 항목이 없어요.");
   }
 
   const { supabase, menuSite } = await requireOwnedMenuSite(menuId);
@@ -5024,14 +5024,14 @@ export async function reorderCategoriesAction(formData: FormData) {
     .eq("menu_page_id", menuPageId);
 
   if (categoriesError) {
-    redirectToMenuEditWithError(menuId, `카테고리 순서 확인에 실패했습니다: ${categoriesError.message}`);
+    redirectToMenuEditWithError(menuId, `카테고리 순서 확인에 실패했어요: ${categoriesError.message}`);
   }
 
   const categoryIds = new Set((currentCategories ?? []).map((category) => category.id));
   const canSaveOrder = orderedIds.length === categoryIds.size && orderedIds.every((id) => categoryIds.has(id));
 
   if (!canSaveOrder) {
-    redirectToMenuEditWithError(menuId, "현재 카테고리 목록과 순서 정보가 일치하지 않습니다. 새로고침 후 다시 시도해주세요.");
+    redirectToMenuEditWithError(menuId, "현재 카테고리 목록과 순서 정보가 일치하지 않아요. 새로고침 후 다시 시도해 주세요.");
   }
 
   const results = await Promise.all(
@@ -5042,11 +5042,11 @@ export async function reorderCategoriesAction(formData: FormData) {
   const error = results.find((result) => result.error)?.error;
 
   if (error) {
-    redirectToMenuEditWithError(menuId, `카테고리 순서 저장에 실패했습니다: ${error.message}`);
+    redirectToMenuEditWithError(menuId, `카테고리 순서 저장에 실패했어요: ${error.message}`);
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "카테고리 순서가 저장되었습니다.");
+  redirectToMenuEdit(menuId, "카테고리 순서가 저장됐어요.");
 }
 
 export async function deleteCategoryAction(formData: FormData) {
@@ -5067,7 +5067,7 @@ export async function deleteCategoryAction(formData: FormData) {
     .eq("category_id", categoryId);
 
   if (countError) {
-    redirectToMenuEditWithError(menuId, `하위 아이템 확인에 실패했습니다: ${countError.message}`);
+    redirectToMenuEditWithError(menuId, `하위 아이템 확인에 실패했어요: ${countError.message}`);
   }
 
   if ((count ?? 0) > 0) {
@@ -5078,11 +5078,11 @@ export async function deleteCategoryAction(formData: FormData) {
       .eq("menu_site_id", menuId);
 
     if (hideError) {
-      redirectToMenuEditWithError(menuId, `메뉴 카테고리 숨김 처리에 실패했습니다: ${hideError.message}`);
+      redirectToMenuEditWithError(menuId, `메뉴 카테고리 숨김 처리에 실패했어요: ${hideError.message}`);
     }
 
     revalidateMenuPaths(menuId, menuSite.slug);
-    redirectToMenuEdit(menuId, "하위 아이템이 있어 삭제하지 않고 메뉴판 표시를 껐습니다.");
+    redirectToMenuEdit(menuId, "하위 아이템이 있어 삭제하지 않고 메뉴판 표시를 껐어요.");
   }
 
   const { error } = await supabase
@@ -5092,11 +5092,11 @@ export async function deleteCategoryAction(formData: FormData) {
     .eq("menu_site_id", menuId);
 
   if (error) {
-    redirectToMenuEditWithError(menuId, `메뉴 카테고리 삭제에 실패했습니다: ${error.message}`);
+    redirectToMenuEditWithError(menuId, `메뉴 카테고리 삭제에 실패했어요: ${error.message}`);
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "메뉴 카테고리가 삭제되었습니다.");
+  redirectToMenuEdit(menuId, "메뉴 카테고리가 삭제됐어요.");
 }
 
 export async function createMenuItemAction(formData: FormData) {
@@ -5134,17 +5134,17 @@ export async function createMenuItemAction(formData: FormData) {
   const newPriceOptions = getNewMenuItemPriceOptions(menuId, formData, maxPriceOptionsPerItem);
 
   if (priceMode === "single" && price === undefined) {
-    redirectToMenuEditWithError(menuId, "기본 가격을 입력해주세요.");
+    redirectToMenuEditWithError(menuId, "기본 가격을 입력해 주세요.");
   }
 
   if (priceMode === "options" && newPriceOptions.length < 1) {
-    redirectToMenuEditWithError(menuId, "옵션별 가격을 1개 이상 추가해주세요.");
+    redirectToMenuEditWithError(menuId, "옵션별 가격을 1개 이상 추가해 주세요.");
   }
 
   const categoryId = getString(formData, "item_category_id");
 
   if (!categoryId) {
-    redirectToMenuEditWithError(menuId, "아이템을 추가할 메뉴 카테고리를 선택해주세요.");
+    redirectToMenuEditWithError(menuId, "아이템을 추가할 메뉴 카테고리를 선택해 주세요.");
   }
 
   const category = await assertCategoryBelongsToMenuSite(supabase, menuId, categoryId);
@@ -5156,11 +5156,11 @@ export async function createMenuItemAction(formData: FormData) {
     .eq("category_id", categoryId);
 
   if (categoryItemCountError) {
-    redirectToMenuEditWithError(menuId, `아이템 개수 확인에 실패했습니다: ${categoryItemCountError.message}`);
+    redirectToMenuEditWithError(menuId, `아이템 개수 확인에 실패했어요: ${categoryItemCountError.message}`);
   }
 
   if ((categoryItemCount ?? 0) >= MENU_LIMITS.maxItemsPerCategory) {
-    redirectToMenuEditWithError(menuId, `이 카테고리에는 아이템을 최대 ${MENU_LIMITS.maxItemsPerCategory}개까지 추가할 수 있습니다.`);
+    redirectToMenuEditWithError(menuId, `이 카테고리에는 아이템을 최대 ${MENU_LIMITS.maxItemsPerCategory}개까지 추가할 수 있어요.`);
   }
 
   const { count: totalItemCount, error: totalItemCountError } = await supabase
@@ -5169,11 +5169,11 @@ export async function createMenuItemAction(formData: FormData) {
     .eq("menu_site_id", menuId);
 
   if (totalItemCountError) {
-    redirectToMenuEditWithError(menuId, `전체 아이템 개수 확인에 실패했습니다: ${totalItemCountError.message}`);
+    redirectToMenuEditWithError(menuId, `전체 아이템 개수 확인에 실패했어요: ${totalItemCountError.message}`);
   }
 
   if ((totalItemCount ?? 0) >= MENU_LIMITS.maxItemsPerSite) {
-    redirectToMenuEditWithError(menuId, `한 메뉴판에는 아이템을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있습니다.`);
+    redirectToMenuEditWithError(menuId, `한 메뉴판에는 아이템을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`);
   }
 
   const badgeLabel = getMenuItemBadgeLabelFromForm(menuId, formData);
@@ -5216,7 +5216,7 @@ export async function createMenuItemAction(formData: FormData) {
   }
 
   if (error) {
-    redirectToMenuEditWithError(menuId, `아이템 추가에 실패했습니다: ${error.message}`);
+    redirectToMenuEditWithError(menuId, `아이템 추가에 실패했어요: ${error.message}`);
   }
 
   if (createdItem?.id) {
@@ -5234,7 +5234,7 @@ export async function createMenuItemAction(formData: FormData) {
         revalidateMenuPaths(menuId, menuSite.slug);
         redirectToMenuEditWithError(
           menuId,
-          `아이템은 추가되었지만 옵션별 가격 저장에 실패했습니다: ${priceOptionsError.message}. 생성된 아이템 카드에서 옵션 가격을 다시 추가해주세요.`
+          `아이템은 추가되었지만 옵션별 가격 저장에 실패했어요: ${priceOptionsError.message}. 생성된 아이템 카드에서 옵션 가격을 다시 추가해 주세요.`
         );
       }
     }
@@ -5243,7 +5243,7 @@ export async function createMenuItemAction(formData: FormData) {
   await saveBadgeStyleFromMenuItemForm(supabase, menuId, menuSite, formData);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "아이템이 추가되었습니다.");
+  redirectToMenuEdit(menuId, "아이템이 추가됐어요.");
 }
 
 export async function updateMenuItemAction(formData: FormData) {
@@ -5282,7 +5282,7 @@ export async function updateMenuItemAction(formData: FormData) {
   validateOptionalText(menuId, getNullableString(formData, "item_origin_info"), "원산지 정보", MENU_FIELD_LIMITS.menuItems.originInfo);
 
   if (priceMode === "single" && price === undefined) {
-    redirectToMenuEditWithError(menuId, "기본 가격을 입력해주세요.");
+    redirectToMenuEditWithError(menuId, "기본 가격을 입력해 주세요.");
   }
 
   if (priceMode === "options") {
@@ -5294,7 +5294,7 @@ export async function updateMenuItemAction(formData: FormData) {
       .eq("visible", true);
 
     if (visiblePriceOptionCountError) {
-      redirectToMenuEditWithError(menuId, `가격 옵션 확인에 실패했습니다: ${visiblePriceOptionCountError.message}`);
+      redirectToMenuEditWithError(menuId, `가격 옵션 확인에 실패했어요: ${visiblePriceOptionCountError.message}`);
     }
 
     if ((count ?? 0) < 1) {
@@ -5309,7 +5309,7 @@ export async function updateMenuItemAction(formData: FormData) {
   const categoryId = getString(formData, "item_category_id");
 
   if (!categoryId) {
-    redirectToMenuEditWithError(menuId, "아이템이 속할 메뉴 카테고리를 선택해주세요.");
+    redirectToMenuEditWithError(menuId, "아이템이 속할 메뉴 카테고리를 선택해 주세요.");
   }
 
   const category = await assertCategoryBelongsToMenuSite(supabase, menuId, categoryId);
@@ -5368,7 +5368,7 @@ export async function updateMenuItemAction(formData: FormData) {
   }
 
   if (error) {
-    redirectToMenuEditWithError(menuId, `아이템 저장에 실패했습니다: ${error.message}`);
+    redirectToMenuEditWithError(menuId, `아이템 저장에 실패했어요: ${error.message}`);
   }
 
   await syncMenuItemTraitSlots(supabase, menuId, itemId, traitSlots);
@@ -5387,14 +5387,14 @@ export async function updateMenuItemAction(formData: FormData) {
         hidePriceOptionsError.code === "42P01");
 
     if (hidePriceOptionsError && !isMissingPriceOptionsTable) {
-      redirectToMenuEditWithError(menuId, `단일 가격 전환 중 기존 가격 옵션 숨김 처리에 실패했습니다: ${hidePriceOptionsError.message}`);
+      redirectToMenuEditWithError(menuId, `단일 가격 전환 중 기존 가격 옵션 숨김 처리에 실패했어요: ${hidePriceOptionsError.message}`);
     }
   }
 
   await saveBadgeStyleFromMenuItemForm(supabase, menuId, menuSite, formData);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "아이템이 저장되었습니다.");
+  redirectToMenuEdit(menuId, "아이템이 저장됐어요.");
 }
 
 type MenuManagementBasicPageDraft = {
@@ -5580,7 +5580,7 @@ function normalizeBasicPriceColumnDrafts(
 }[] {
   if (!Array.isArray(value)) return [];
   if (value.length > maxColumns) {
-    redirectToMenuEditWithError(menuId, `가격 옵션 컬럼은 최대 ${maxColumns}개까지 사용할 수 있습니다.`);
+    redirectToMenuEditWithError(menuId, `가격 옵션 컬럼은 최대 ${maxColumns}개까지 사용할 수 있어요.`);
   }
 
   const labelSet = new Set<string>();
@@ -5593,7 +5593,7 @@ function normalizeBasicPriceColumnDrafts(
     const key = normalizeDraftString(draft.key) || getBasicPriceColumnKey(label, index);
     const labelKey = label.toLocaleUpperCase("ko-KR");
     if (labelSet.has(labelKey) || keySet.has(key)) {
-      redirectToMenuEditWithError(menuId, "가격 옵션 컬럼 이름은 중복될 수 없습니다.");
+      redirectToMenuEditWithError(menuId, "가격 옵션 컬럼 이름은 중복될 수 없어요.");
     }
     labelSet.add(labelKey);
     keySet.add(key);
@@ -5638,7 +5638,7 @@ function normalizeItemPriceColumnValueDrafts(menuId: string, value: unknown): No
 
     if (!hasVisibleOrValue) return;
     if (seenColumnIds.has(priceColumnId)) {
-      redirectToMenuEditWithError(menuId, "같은 옵션 컬럼 가격값은 중복 저장할 수 없습니다.");
+      redirectToMenuEditWithError(menuId, "같은 옵션 컬럼 가격값은 중복 저장할 수 없어요.");
     }
     seenColumnIds.add(priceColumnId);
     normalizedValues.push({
@@ -5828,10 +5828,10 @@ async function remapFeaturedSlidesAfterMenuDraftSave({
     .maybeSingle();
 
   if (currentMenuSiteError) {
-    redirectToMenuEditWithError(menuId, `대표 슬라이드 설정 확인에 실패했습니다: ${currentMenuSiteError.message}`);
+    redirectToMenuEditWithError(menuId, `대표 슬라이드 설정 확인에 실패했어요: ${currentMenuSiteError.message}`);
   }
   if (!currentMenuSite) {
-    redirectToMenuEditWithError(menuId, "대표 슬라이드 설정을 확인할 메뉴판을 찾지 못했습니다.");
+    redirectToMenuEditWithError(menuId, "대표 슬라이드 설정을 확인할 메뉴판을 찾지 못했어요.");
   }
 
   const sourcePageSettings = currentMenuSite.page_settings ?? menuSite.page_settings;
@@ -5903,7 +5903,7 @@ async function remapFeaturedSlidesAfterMenuDraftSave({
     .eq("id", menuId);
 
   if (error) {
-    redirectToMenuEditWithError(menuId, `대표 슬라이드 상품 연결 보정에 실패했습니다: ${error.message}`);
+    redirectToMenuEditWithError(menuId, `대표 슬라이드 상품 연결 보정에 실패했어요: ${error.message}`);
   }
 }
 
@@ -5926,7 +5926,7 @@ function validateCafeAStarterResetDraftAlignment({
 }) {
   const validation = validateCafeAStarterResetSnapshot(snapshot);
   if (!validation.ok) {
-    redirectToMenuEditWithError(menuId, validation.errors[0]?.message ?? "오브커피 샘플 저장 정보를 확인해주세요.");
+    redirectToMenuEditWithError(menuId, validation.errors[0]?.message ?? "오브커피 샘플 저장 정보를 확인해 주세요.");
   }
 
   const pageDraftIds = new Set(pageDrafts.map((page) => normalizeDraftString(page.id)).filter(Boolean));
@@ -5937,23 +5937,23 @@ function validateCafeAStarterResetDraftAlignment({
   if (canManageMenuPages) {
     const missingPageId = snapshot.pages.map((page) => page.id).find((pageId) => !pageDraftIds.has(pageId));
     if (missingPageId) {
-      redirectToMenuEditWithError(menuId, "오브커피 샘플 페이지 저장 정보가 누락되었습니다.");
+      redirectToMenuEditWithError(menuId, "오브커피 샘플 페이지 저장 정보가 누락됐어요.");
     }
   }
 
   const missingCategoryId = snapshot.categories.map((category) => category.id).find((categoryId) => !categoryDraftIds.has(categoryId));
   if (missingCategoryId) {
-    redirectToMenuEditWithError(menuId, "오브커피 샘플 카테고리 저장 정보가 누락되었습니다.");
+    redirectToMenuEditWithError(menuId, "오브커피 샘플 카테고리 저장 정보가 누락됐어요.");
   }
 
   const missingItemId = snapshot.items.map((item) => item.id).find((itemId) => !itemDraftIds.has(itemId));
   if (missingItemId) {
-    redirectToMenuEditWithError(menuId, "오브커피 샘플 메뉴 저장 정보가 누락되었습니다.");
+    redirectToMenuEditWithError(menuId, "오브커피 샘플 메뉴 저장 정보가 누락됐어요.");
   }
 
   const missingWidgetId = snapshot.widgets.map((widget) => widget.id).find((widgetId) => !widgetDraftIds.has(widgetId));
   if (missingWidgetId) {
-    redirectToMenuEditWithError(menuId, "오브커피 샘플 위젯 저장 정보가 누락되었습니다.");
+    redirectToMenuEditWithError(menuId, "오브커피 샘플 위젯 저장 정보가 누락됐어요.");
   }
 }
 
@@ -5972,10 +5972,10 @@ async function assertCafeAStarterResetDeletedRowsBelongToMenuSite({
       .select("id")
       .eq("menu_site_id", menuId)
       .in("id", snapshot.deletedPageIds);
-    if (error) redirectToMenuEditWithError(menuId, `오브커피 샘플 기존 페이지 확인에 실패했습니다: ${error.message}`);
+    if (error) redirectToMenuEditWithError(menuId, `오브커피 샘플 기존 페이지 확인에 실패했어요: ${error.message}`);
     const foundIds = new Set((data ?? []).map((row) => row.id));
     if (snapshot.deletedPageIds.some((id) => !foundIds.has(id))) {
-      redirectToMenuEditWithError(menuId, "오브커피 샘플 삭제 대상 페이지가 현재 메뉴판과 맞지 않습니다.");
+      redirectToMenuEditWithError(menuId, "오브커피 샘플 삭제 대상 페이지가 현재 메뉴판과 맞지 않아요.");
     }
   }
 
@@ -5985,10 +5985,10 @@ async function assertCafeAStarterResetDeletedRowsBelongToMenuSite({
       .select("id")
       .eq("menu_site_id", menuId)
       .in("id", snapshot.deletedCategoryIds);
-    if (error) redirectToMenuEditWithError(menuId, `오브커피 샘플 기존 카테고리 확인에 실패했습니다: ${error.message}`);
+    if (error) redirectToMenuEditWithError(menuId, `오브커피 샘플 기존 카테고리 확인에 실패했어요: ${error.message}`);
     const foundIds = new Set((data ?? []).map((row) => row.id));
     if (snapshot.deletedCategoryIds.some((id) => !foundIds.has(id))) {
-      redirectToMenuEditWithError(menuId, "오브커피 샘플 삭제 대상 카테고리가 현재 메뉴판과 맞지 않습니다.");
+      redirectToMenuEditWithError(menuId, "오브커피 샘플 삭제 대상 카테고리가 현재 메뉴판과 맞지 않아요.");
     }
   }
 
@@ -5998,10 +5998,10 @@ async function assertCafeAStarterResetDeletedRowsBelongToMenuSite({
       .select("id")
       .eq("menu_site_id", menuId)
       .in("id", snapshot.deletedItemIds);
-    if (error) redirectToMenuEditWithError(menuId, `오브커피 샘플 기존 메뉴 확인에 실패했습니다: ${error.message}`);
+    if (error) redirectToMenuEditWithError(menuId, `오브커피 샘플 기존 메뉴 확인에 실패했어요: ${error.message}`);
     const foundIds = new Set((data ?? []).map((row) => row.id));
     if (snapshot.deletedItemIds.some((id) => !foundIds.has(id))) {
-      redirectToMenuEditWithError(menuId, "오브커피 샘플 삭제 대상 메뉴가 현재 메뉴판과 맞지 않습니다.");
+      redirectToMenuEditWithError(menuId, "오브커피 샘플 삭제 대상 메뉴가 현재 메뉴판과 맞지 않아요.");
     }
   }
 
@@ -6011,10 +6011,10 @@ async function assertCafeAStarterResetDeletedRowsBelongToMenuSite({
       .select("id")
       .eq("menu_site_id", menuId)
       .in("id", snapshot.deletedWidgetIds);
-    if (error) redirectToMenuEditWithError(menuId, `오브커피 샘플 기존 위젯 확인에 실패했습니다: ${error.message}`);
+    if (error) redirectToMenuEditWithError(menuId, `오브커피 샘플 기존 위젯 확인에 실패했어요: ${error.message}`);
     const foundIds = new Set((data ?? []).map((row) => row.id));
     if (snapshot.deletedWidgetIds.some((id) => !foundIds.has(id))) {
-      redirectToMenuEditWithError(menuId, "오브커피 샘플 삭제 대상 위젯이 현재 메뉴판과 맞지 않습니다.");
+      redirectToMenuEditWithError(menuId, "오브커피 샘플 삭제 대상 위젯이 현재 메뉴판과 맞지 않아요.");
     }
   }
 }
@@ -6041,7 +6041,7 @@ async function saveCafeAStarterResetCoverAndFeaturedAfterMenuDraftSave({
     if (!normalizedItemId) return null;
     const remappedItemId = itemIdMap.get(normalizedItemId);
     if (!remappedItemId || !isUuid(remappedItemId)) {
-      redirectToMenuEditWithError(menuId, `${label}의 메뉴 연결을 저장하지 못했습니다.`);
+      redirectToMenuEditWithError(menuId, `${label}의 메뉴 연결을 저장하지 못했어요.`);
     }
     return remappedItemId;
   };
@@ -6099,14 +6099,14 @@ async function saveCafeAStarterResetCoverAndFeaturedAfterMenuDraftSave({
     .eq("id", menuId);
 
   if (error) {
-    redirectToMenuEditWithError(menuId, `오브커피 대표 영역 저장에 실패했습니다: ${error.message}`);
+    redirectToMenuEditWithError(menuId, `오브커피 대표 영역 저장에 실패했어요: ${error.message}`);
   }
 }
 
 function parseTimeSaleDateTime(menuId: string, value: unknown, label: string) {
   const rawValue = normalizeDraftString(value);
   if (!rawValue) {
-    redirectToMenuEditWithError(menuId, `${label}를 입력해주세요.`);
+    redirectToMenuEditWithError(menuId, `${label}를 입력해 주세요.`);
   }
 
   const hasTimezone = /(?:z|[+-]\d{2}:\d{2})$/i.test(rawValue);
@@ -6114,7 +6114,7 @@ function parseTimeSaleDateTime(menuId: string, value: unknown, label: string) {
   const date = new Date(normalizedValue);
 
   if (Number.isNaN(date.getTime())) {
-    redirectToMenuEditWithError(menuId, `${label} 형식을 확인해주세요.`);
+    redirectToMenuEditWithError(menuId, `${label} 형식을 확인해 주세요.`);
   }
 
   return date;
@@ -6133,11 +6133,11 @@ function normalizeTimeSaleDisplayTextForSave(menuId: string, value: unknown, tim
   const requiresText = timeDisplayMode === "message" || timeDisplayMode === "message_and_countdown";
 
   if (requiresText && !normalizedValue) {
-    redirectToMenuEditWithError(menuId, "타임세일 표시 문구를 입력해주세요.");
+    redirectToMenuEditWithError(menuId, "타임세일 표시 문구를 입력해 주세요.");
   }
 
   if (normalizedValue.length > TIME_SALE_DISPLAY_TEXT_MAX_LENGTH) {
-    redirectToMenuEditWithError(menuId, `타임세일 표시 문구는 ${TIME_SALE_DISPLAY_TEXT_MAX_LENGTH}자 이하로 입력해주세요.`);
+    redirectToMenuEditWithError(menuId, `타임세일 표시 문구는 ${TIME_SALE_DISPLAY_TEXT_MAX_LENGTH}자 이하로 입력해 주세요.`);
   }
 
   return normalizeTimeSaleDisplayText(normalizedValue);
@@ -6168,13 +6168,13 @@ function normalizeTimeSaleDailyWindow({
   const normalizedStartTime = normalizeDailyTime(dailyStartTime);
   const normalizedEndTime = normalizeDailyTime(dailyEndTime);
   if (!normalizedStartTime || !normalizedEndTime) {
-    redirectToMenuEditWithError(menuId, "매일 반복 할인 시작 시간과 종료 시간을 입력해주세요.");
+    redirectToMenuEditWithError(menuId, "매일 반복 할인 시작 시간과 종료 시간을 입력해 주세요.");
   }
 
   const startSeconds = parseDailyTimeToSeconds(normalizedStartTime);
   const endSeconds = parseDailyTimeToSeconds(normalizedEndTime);
   if (startSeconds == null || endSeconds == null || endSeconds <= startSeconds) {
-    redirectToMenuEditWithError(menuId, "매일 종료 시간은 시작 시간보다 늦어야 합니다. 자정을 넘기는 반복 할인은 아직 지원하지 않습니다.");
+    redirectToMenuEditWithError(menuId, "매일 종료 시간은 시작 시간보다 늦어야 해요. 자정을 넘기는 반복 할인은 아직 지원하지 않아요.");
   }
 
   const nextStartMs = getNextTimeSaleStartMs(
@@ -6191,7 +6191,7 @@ function normalizeTimeSaleDailyWindow({
   );
 
   if (nextStartMs == null || nextStartMs >= endsAt.getTime()) {
-    redirectToMenuEditWithError(menuId, "행사 기간 안에 적용 가능한 할인 시간대가 없습니다.");
+    redirectToMenuEditWithError(menuId, "행사 기간 안에 적용 가능한 할인 시간대가 없어요.");
   }
 
   return {
@@ -6222,19 +6222,19 @@ function normalizeMenuTimeSaleTargetDrafts(
     const targetKey = `${itemDraftId}:${priceColumnId ?? "single"}`;
 
     if (!itemDraftId) {
-      redirectToMenuEditWithError(menuId, "타임세일 대상 메뉴 정보가 누락되었습니다.");
+      redirectToMenuEditWithError(menuId, "타임세일 대상 메뉴 정보가 누락됐어요.");
     }
     if (targetId && !isUuid(targetId)) {
-      redirectToMenuEditWithError(menuId, "타임세일 대상 ID 형식이 올바르지 않습니다.");
+      redirectToMenuEditWithError(menuId, "타임세일 대상 ID 형식이 올바르지 않아요.");
     }
 
     if (seenTargetKeys.has(targetKey)) {
-      redirectToMenuEditWithError(menuId, "같은 옵션 가격에 타임세일을 중복 적용할 수 없습니다.");
+      redirectToMenuEditWithError(menuId, "같은 옵션 가격에 타임세일을 중복 적용할 수 없어요.");
     }
     seenTargetKeys.add(targetKey);
 
     if (!Number.isFinite(salePrice) || salePrice <= 0 || !Number.isInteger(salePrice)) {
-      redirectToMenuEditWithError(menuId, "타임세일 할인가를 4.5 또는 4500처럼 입력해주세요.");
+      redirectToMenuEditWithError(menuId, "타임세일 할인가를 4.5 또는 4500처럼 입력해 주세요.");
     }
 
     targets.push({
@@ -6251,7 +6251,7 @@ function normalizeMenuTimeSaleTargetDrafts(
   }
 
   if (targets.length === 0) {
-    redirectToMenuEditWithError(menuId, "타임세일을 적용할 옵션 가격을 하나 이상 입력해주세요.");
+    redirectToMenuEditWithError(menuId, "타임세일을 적용할 옵션 가격을 하나 이상 입력해 주세요.");
   }
 
   return targets;
@@ -6260,11 +6260,11 @@ function normalizeMenuTimeSaleTargetDrafts(
 function normalizeMenuTimeSaleDraft(menuId: string, draft: MenuTimeSaleManagementDraft): NormalizedTimeSaleDraft {
   const clientKey = normalizeDraftString(draft.clientKey);
   if (!clientKey) {
-    redirectToMenuEditWithError(menuId, "타임세일 저장 키가 누락되었습니다.");
+    redirectToMenuEditWithError(menuId, "타임세일 저장 키가 누락됐어요.");
   }
   const promotionId = normalizeDraftString(draft.promotionId) || null;
   if (promotionId && !isUuid(promotionId)) {
-    redirectToMenuEditWithError(menuId, "타임세일 ID 형식이 올바르지 않습니다.");
+    redirectToMenuEditWithError(menuId, "타임세일 ID 형식이 올바르지 않아요.");
   }
   const name = normalizeDraftString(draft.name) || "타임세일";
   const targets = normalizeMenuTimeSaleTargetDrafts(menuId, draft);
@@ -6292,7 +6292,7 @@ function normalizeMenuTimeSaleDraft(menuId: string, draft: MenuTimeSaleManagemen
   validateRequiredText(menuId, badgeText, "타임세일 배지 문구", TIME_SALE_BADGE_TEXT_MAX_LENGTH);
 
   if (endsAt.getTime() <= startsAt.getTime()) {
-    redirectToMenuEditWithError(menuId, "타임세일 종료 일시는 시작 일시보다 뒤여야 합니다.");
+    redirectToMenuEditWithError(menuId, "타임세일 종료 일시는 시작 일시보다 뒤여야 해요.");
   }
 
   return {
@@ -6333,7 +6333,7 @@ async function deleteMenuTimeSalePromotions(supabase: SupabaseServerClient, menu
   }
 
   if (existingPromotionsError) {
-    redirectToMenuEditWithError(menuId, `타임세일 기존 설정 확인에 실패했습니다: ${existingPromotionsError.message}`);
+    redirectToMenuEditWithError(menuId, `타임세일 기존 설정 확인에 실패했어요: ${existingPromotionsError.message}`);
   }
 
   const promotionIds = (existingPromotions ?? []).map((promotion) => promotion.id);
@@ -6349,7 +6349,7 @@ async function deleteMenuTimeSalePromotions(supabase: SupabaseServerClient, menu
     .in("id", promotionIds);
 
   if (error) {
-    redirectToMenuEditWithError(menuId, `타임세일 기존 설정 정리에 실패했습니다: ${error.message}`);
+    redirectToMenuEditWithError(menuId, `타임세일 기존 설정 정리에 실패했어요: ${error.message}`);
   }
 }
 
@@ -6365,7 +6365,7 @@ async function deleteSpecificMenuTimeSalePromotions(supabase: SupabaseServerClie
     .in("id", uniquePromotionIds);
 
   if (error) {
-    redirectToMenuEditWithError(menuId, `타임세일 삭제에 실패했습니다: ${error.message}`);
+    redirectToMenuEditWithError(menuId, `타임세일 삭제에 실패했어요: ${error.message}`);
   }
 }
 
@@ -6384,7 +6384,7 @@ async function cleanupZeroTargetTimeSalePromotions(supabase: SupabaseServerClien
 
   if (missingPromotionTable) return;
   if (promotionsError) {
-    redirectToMenuEditWithError(menuId, `타임세일 정리 기준 확인에 실패했습니다: ${promotionsError.message}`);
+    redirectToMenuEditWithError(menuId, `타임세일 정리 기준 확인에 실패했어요: ${promotionsError.message}`);
   }
 
   const promotionIds = (promotions ?? []).map((promotion) => promotion.id);
@@ -6396,7 +6396,7 @@ async function cleanupZeroTargetTimeSalePromotions(supabase: SupabaseServerClien
     .in("promotion_id", promotionIds);
 
   if (promotionItemsError) {
-    redirectToMenuEditWithError(menuId, `타임세일 대상 정리 기준 확인에 실패했습니다: ${promotionItemsError.message}`);
+    redirectToMenuEditWithError(menuId, `타임세일 대상 정리 기준 확인에 실패했어요: ${promotionItemsError.message}`);
   }
 
   const promotionIdsWithTargets = new Set((promotionItems ?? []).map((item) => item.promotion_id));
@@ -6478,14 +6478,14 @@ async function prepareMenuTimeSaleForSave({
 
     if (menuItemError) {
       stageEnd("error", { operation: "validate-target-items", ...getSafeSupabaseErrorFields(menuItemError) });
-      redirectToMenuEditWithError(menuId, `타임세일 대상 메뉴 확인에 실패했습니다: ${menuItemError.message}`);
+      redirectToMenuEditWithError(menuId, `타임세일 대상 메뉴 확인에 실패했어요: ${menuItemError.message}`);
     }
     if (!menuItem) {
       if (draft.promotionId && existingPromotionIdSet.has(draft.promotionId)) continue;
-      redirectToMenuEditWithError(menuId, "타임세일 대상 메뉴를 찾을 수 없습니다.");
+      redirectToMenuEditWithError(menuId, "타임세일 대상 메뉴를 찾을 수 없어요.");
     }
     if (menuItem.price_visible === false) {
-      redirectToMenuEditWithError(menuId, "가격을 숨긴 메뉴에는 타임세일을 적용할 수 없습니다.");
+      redirectToMenuEditWithError(menuId, "가격을 숨긴 메뉴에는 타임세일을 적용할 수 없어요.");
     }
 
     selectQueryCount += 1;
@@ -6516,10 +6516,10 @@ async function prepareMenuTimeSaleForSave({
 
     if (priceOptionCountError && !missingPriceOptionsTable) {
       stageEnd("error", { operation: "validate-target-price-options", ...getSafeSupabaseErrorFields(priceOptionCountError) });
-      redirectToMenuEditWithError(menuId, `타임세일 대상 메뉴 가격 옵션 확인에 실패했습니다: ${priceOptionCountError.message}`);
+      redirectToMenuEditWithError(menuId, `타임세일 대상 메뉴 가격 옵션 확인에 실패했어요: ${priceOptionCountError.message}`);
     }
     if (!missingPriceOptionsTable && (priceOptionCount ?? 0) > 0) {
-      redirectToMenuEditWithError(menuId, "옵션별 가격 메뉴는 타임세일 MVP에서 지원하지 않습니다.");
+      redirectToMenuEditWithError(menuId, "옵션별 가격 메뉴는 타임세일 MVP에서 지원하지 않아요.");
     }
 
     let originalTargetPrice = Number(menuItem.price);
@@ -6527,7 +6527,7 @@ async function prepareMenuTimeSaleForSave({
 
     if (resolvedPriceColumnId === null) {
       if (!Number.isFinite(originalTargetPrice) || originalTargetPrice <= 0 || normalizeDraftString(menuItem.price_label)) {
-        redirectToMenuEditWithError(menuId, "숫자 기본 가격이 있는 메뉴만 타임세일을 사용할 수 있습니다.");
+        redirectToMenuEditWithError(menuId, "숫자 기본 가격이 있는 메뉴만 타임세일을 사용할 수 있어요.");
       }
     } else {
       selectQueryCount += 1;
@@ -6552,17 +6552,17 @@ async function prepareMenuTimeSaleForSave({
 
       if (priceColumnError) {
         stageEnd("error", { operation: "validate-price-columns", ...getSafeSupabaseErrorFields(priceColumnError) });
-        redirectToMenuEditWithError(menuId, `타임세일 옵션 컬럼 확인에 실패했습니다: ${priceColumnError.message}`);
+        redirectToMenuEditWithError(menuId, `타임세일 옵션 컬럼 확인에 실패했어요: ${priceColumnError.message}`);
       }
       if (!priceColumn) {
         if (draft.promotionId && existingPromotionIdSet.has(draft.promotionId)) continue;
-        redirectToMenuEditWithError(menuId, "선택한 옵션 가격을 찾을 수 없습니다.");
+        redirectToMenuEditWithError(menuId, "선택한 옵션 가격을 찾을 수 없어요.");
       }
       if (priceColumn.visible === false) {
-        redirectToMenuEditWithError(menuId, "숨김 처리된 옵션 가격에는 타임세일을 적용할 수 없습니다.");
+        redirectToMenuEditWithError(menuId, "숨김 처리된 옵션 가격에는 타임세일을 적용할 수 없어요.");
       }
       if (priceColumn.category_id !== menuItem.category_id) {
-        redirectToMenuEditWithError(menuId, "선택한 옵션 가격이 이 메뉴의 카테고리에 속하지 않습니다.");
+        redirectToMenuEditWithError(menuId, "선택한 옵션 가격이 이 메뉴의 카테고리에 속하지 않아요.");
       }
 
       selectQueryCount += 1;
@@ -6588,11 +6588,11 @@ async function prepareMenuTimeSaleForSave({
 
       if (priceColumnValueError) {
         stageEnd("error", { operation: "validate-target-price-column-values", ...getSafeSupabaseErrorFields(priceColumnValueError) });
-        redirectToMenuEditWithError(menuId, `타임세일 대상 메뉴 옵션 컬럼 가격 확인에 실패했습니다: ${priceColumnValueError.message}`);
+        redirectToMenuEditWithError(menuId, `타임세일 대상 메뉴 옵션 컬럼 가격 확인에 실패했어요: ${priceColumnValueError.message}`);
       }
       if (!priceColumnValue || typeof priceColumnValue.price !== "number" || !Number.isFinite(priceColumnValue.price) || priceColumnValue.price <= 0) {
         if (draft.promotionId && existingPromotionIdSet.has(draft.promotionId)) continue;
-        redirectToMenuEditWithError(menuId, "타임세일을 적용할 옵션 가격을 하나 이상 입력해주세요.");
+        redirectToMenuEditWithError(menuId, "타임세일을 적용할 옵션 가격을 하나 이상 입력해 주세요.");
       }
 
       originalTargetPrice = priceColumnValue.price;
@@ -6600,10 +6600,10 @@ async function prepareMenuTimeSaleForSave({
     }
 
     if (!Number.isFinite(originalTargetPrice) || originalTargetPrice <= 0) {
-      redirectToMenuEditWithError(menuId, "숫자 가격이 있는 메뉴만 타임세일을 사용할 수 있습니다.");
+      redirectToMenuEditWithError(menuId, "숫자 가격이 있는 메뉴만 타임세일을 사용할 수 있어요.");
     }
     if (target.salePrice >= originalTargetPrice) {
-      redirectToMenuEditWithError(menuId, "타임세일 가격은 기존 가격보다 낮아야 합니다.");
+      redirectToMenuEditWithError(menuId, "타임세일 가격은 기존 가격보다 낮아야 해요.");
     }
 
     preparedTargets.push({
@@ -6625,7 +6625,7 @@ async function prepareMenuTimeSaleForSave({
       return null;
     }
     stageEnd("error", { preparedTargetCount: 0, selectQueryCount, maxQueryElapsedMs });
-    redirectToMenuEditWithError(menuId, "타임세일을 적용할 옵션 가격을 하나 이상 입력해주세요.");
+    redirectToMenuEditWithError(menuId, "타임세일을 적용할 옵션 가격을 하나 이상 입력해 주세요.");
   }
 
   const promotionPayload: MenuPromotionInsert = {
@@ -6699,14 +6699,14 @@ async function buildExistingTimeSaleValidationEntries({
     ? await supabase.from("menu_items").select("id, name").in("id", itemIds)
     : { data: [], error: null };
   if (menuItemsError) {
-    redirectToMenuEditWithError(menuId, `기존 타임세일 메뉴 확인에 실패했습니다: ${menuItemsError.message}`);
+    redirectToMenuEditWithError(menuId, `기존 타임세일 메뉴 확인에 실패했어요: ${menuItemsError.message}`);
   }
 
   const { data: priceColumns, error: priceColumnsError } = priceColumnIds.length > 0
     ? await supabase.from("menu_category_price_columns").select("id, label").in("id", priceColumnIds)
     : { data: [], error: null };
   if (priceColumnsError) {
-    redirectToMenuEditWithError(menuId, `기존 타임세일 옵션 컬럼 확인에 실패했습니다: ${priceColumnsError.message}`);
+    redirectToMenuEditWithError(menuId, `기존 타임세일 옵션 컬럼 확인에 실패했어요: ${priceColumnsError.message}`);
   }
 
   const itemNameById = new Map((menuItems ?? []).map((item) => [item.id, item.name]));
@@ -6817,7 +6817,7 @@ async function syncPreparedTimeSaleTargets({
       });
       if (error) {
         stageEnd("error", { operation: "update-target", queryIndex: updateQueryCount, ...getSafeSupabaseErrorFields(error) });
-        redirectToMenuEditWithError(menuId, `타임세일 대상 메뉴 저장에 실패했습니다: ${error.message}`);
+        redirectToMenuEditWithError(menuId, `타임세일 대상 메뉴 저장에 실패했어요: ${error.message}`);
       }
       continue;
     }
@@ -6850,7 +6850,7 @@ async function syncPreparedTimeSaleTargets({
     });
     if (error) {
       stageEnd("error", { operation: "insert-target", queryIndex: insertQueryCount, ...getSafeSupabaseErrorFields(error) });
-      redirectToMenuEditWithError(menuId, `타임세일 대상 메뉴 저장에 실패했습니다: ${error.message}`);
+      redirectToMenuEditWithError(menuId, `타임세일 대상 메뉴 저장에 실패했어요: ${error.message}`);
     }
     if (data?.id) keptTargetIds.add(data.id);
   }
@@ -6880,7 +6880,7 @@ async function syncPreparedTimeSaleTargets({
     });
     if (error) {
       stageEnd("error", { operation: "delete-removed-target", queryIndex: deleteQueryCount, ...getSafeSupabaseErrorFields(error) });
-      redirectToMenuEditWithError(menuId, `타임세일 대상 메뉴 정리에 실패했습니다: ${error.message}`);
+      redirectToMenuEditWithError(menuId, `타임세일 대상 메뉴 정리에 실패했어요: ${error.message}`);
     }
   }
 
@@ -6955,7 +6955,7 @@ async function syncMenuTimeSalesFromPayload({
   if (!canUseTimeSales) {
     if (payload.entries.length > 0 || payload.deletedPromotionIds.length > 0) {
       stageEnd("error", { reason: "unsupported-template", entryCount: payload.entries.length });
-      redirectToMenuEditWithError(menuId, "이 템플릿에서는 타임세일을 사용할 수 없습니다.");
+      redirectToMenuEditWithError(menuId, "이 템플릿에서는 타임세일을 사용할 수 없어요.");
     }
     stageEnd("success", { skipped: true, reason: "unsupported-template" });
     return;
@@ -6963,7 +6963,7 @@ async function syncMenuTimeSalesFromPayload({
 
   if (payload.mode === "replace" && !cafeAStarterResetFinalSavePayload) {
     stageEnd("error", { reason: "replace-not-allowed" });
-    redirectToMenuEditWithError(menuId, "타임세일 전체 교체는 오브커피 샘플 초기화 저장에서만 사용할 수 있습니다.");
+    redirectToMenuEditWithError(menuId, "타임세일 전체 교체는 오브커피 샘플 초기화 저장에서만 사용할 수 있어요.");
   }
 
   const normalizedDrafts = payload.entries.map((entry) => normalizeMenuTimeSaleDraft(menuId, entry));
@@ -6985,23 +6985,23 @@ async function syncMenuTimeSalesFromPayload({
   for (const draft of normalizedDrafts) {
     const entryKey = draft.promotionId ? `promotion:${draft.promotionId}` : draft.clientKey;
     if (seenEntryKeys.has(entryKey)) {
-      redirectToMenuEditWithError(menuId, "같은 타임세일 저장 항목이 중복되었습니다. 새로고침 후 다시 시도해주세요.");
+      redirectToMenuEditWithError(menuId, "같은 타임세일 저장 항목이 중복됐어요. 새로고침 후 다시 시도해 주세요.");
     }
     seenEntryKeys.add(entryKey);
   }
   const promotionIdsInEntries = new Set(normalizedDrafts.map((draft) => draft.promotionId).filter((id): id is string => Boolean(id)));
   const deletedPromotionIds = Array.from(new Set(payload.deletedPromotionIds.map((id) => normalizeDraftString(id)).filter(Boolean)));
   if (payload.mode === "replace" && deletedPromotionIds.length > 0) {
-    redirectToMenuEditWithError(menuId, "오브커피 샘플 초기화에는 개별 타임세일 삭제 요청을 함께 보낼 수 없습니다.");
+    redirectToMenuEditWithError(menuId, "오브커피 샘플 초기화에는 개별 타임세일 삭제 요청을 함께 보낼 수 없어요.");
   }
   const invalidDeletedPromotionId = deletedPromotionIds.find((id) => !isUuid(id));
   if (invalidDeletedPromotionId) {
-    redirectToMenuEditWithError(menuId, "타임세일 삭제 요청 ID를 확인해주세요.");
+    redirectToMenuEditWithError(menuId, "타임세일 삭제 요청 ID를 확인해 주세요.");
   }
   const deletedPromotionIdSet = new Set(deletedPromotionIds);
   const entryAlsoDeleted = Array.from(promotionIdsInEntries).find((promotionId) => deletedPromotionIdSet.has(promotionId));
   if (entryAlsoDeleted) {
-    redirectToMenuEditWithError(menuId, "삭제할 타임세일과 저장할 타임세일이 중복되었습니다. 새로고침 후 다시 시도해주세요.");
+    redirectToMenuEditWithError(menuId, "삭제할 타임세일과 저장할 타임세일이 중복됐어요. 새로고침 후 다시 시도해 주세요.");
   }
 
   selectQueryCount += 1;
@@ -7033,14 +7033,14 @@ async function syncMenuTimeSalesFromPayload({
   if (missingPromotionTable) {
     if (payload.entries.length > 0 || deletedPromotionIds.length > 0) {
       stageEnd("error", { operation: "select-existing-promotions", reason: "missing-table" });
-      redirectToMenuEditWithError(menuId, "타임세일 저장 테이블을 찾을 수 없습니다.");
+      redirectToMenuEditWithError(menuId, "타임세일 저장 테이블을 찾을 수 없어요.");
     }
     stageEnd("success", { skipped: true, reason: "missing-table" });
     return;
   }
   if (existingPromotionsError) {
     stageEnd("error", { operation: "select-existing-promotions", ...getSafeSupabaseErrorFields(existingPromotionsError) });
-    redirectToMenuEditWithError(menuId, `타임세일 기존 설정 확인에 실패했습니다: ${existingPromotionsError.message}`);
+    redirectToMenuEditWithError(menuId, `타임세일 기존 설정 확인에 실패했어요: ${existingPromotionsError.message}`);
   }
 
   const existingPromotions = (existingPromotionsData ?? []) as MenuPromotionRow[];
@@ -7048,11 +7048,11 @@ async function syncMenuTimeSalesFromPayload({
   const existingPromotionById = new Map(existingPromotions.map((promotion) => [promotion.id, promotion]));
   const invalidEntryPromotionId = Array.from(promotionIdsInEntries).find((promotionId) => !existingPromotionIdSet.has(promotionId));
   if (invalidEntryPromotionId) {
-    redirectToMenuEditWithError(menuId, "수정할 타임세일이 현재 메뉴판에 없습니다. 새로고침 후 다시 시도해주세요.");
+    redirectToMenuEditWithError(menuId, "수정할 타임세일이 현재 메뉴판에 없어요. 새로고침 후 다시 시도해 주세요.");
   }
   const invalidDeletedOwnedId = deletedPromotionIds.find((promotionId) => !existingPromotionIdSet.has(promotionId));
   if (invalidDeletedOwnedId && payload.mode === "merge") {
-    redirectToMenuEditWithError(menuId, "삭제할 타임세일이 현재 메뉴판에 없습니다. 새로고침 후 다시 시도해주세요.");
+    redirectToMenuEditWithError(menuId, "삭제할 타임세일이 현재 메뉴판에 없어요. 새로고침 후 다시 시도해 주세요.");
   }
 
   const existingPromotionIds = existingPromotions.map((promotion) => promotion.id);
@@ -7079,7 +7079,7 @@ async function syncMenuTimeSalesFromPayload({
   });
   if (existingPromotionItemsError) {
     stageEnd("error", { operation: "select-existing-targets-for-menu", ...getSafeSupabaseErrorFields(existingPromotionItemsError) });
-    redirectToMenuEditWithError(menuId, `타임세일 기존 대상 확인에 실패했습니다: ${existingPromotionItemsError.message}`);
+    redirectToMenuEditWithError(menuId, `타임세일 기존 대상 확인에 실패했어요: ${existingPromotionItemsError.message}`);
   }
   const existingPromotionItems = (existingPromotionItemsData ?? []) as MenuPromotionItemRow[];
   const existingTargetsByPromotionId = new Map<string, MenuPromotionItemRow[]>();
@@ -7188,7 +7188,7 @@ async function syncMenuTimeSalesFromPayload({
         });
         if (error) {
           stageEnd("error", { operation: "update-promotion", queryIndex: promotionUpdateQueryCount, ...getSafeSupabaseErrorFields(error) });
-          redirectToMenuEditWithError(menuId, `타임세일 설정 저장에 실패했습니다: ${error.message}`);
+          redirectToMenuEditWithError(menuId, `타임세일 설정 저장에 실패했어요: ${error.message}`);
         }
       }
     } else {
@@ -7216,11 +7216,11 @@ async function syncMenuTimeSalesFromPayload({
       });
       if (error) {
         stageEnd("error", { operation: "insert-promotion", queryIndex: promotionInsertQueryCount, ...getSafeSupabaseErrorFields(error) });
-        redirectToMenuEditWithError(menuId, `타임세일 설정 생성에 실패했습니다: ${error.message}`);
+        redirectToMenuEditWithError(menuId, `타임세일 설정 생성에 실패했어요: ${error.message}`);
       }
       promotionId = data?.id ?? "";
       if (!promotionId) {
-        redirectToMenuEditWithError(menuId, "타임세일 설정을 저장할 수 없습니다.");
+        redirectToMenuEditWithError(menuId, "타임세일 설정을 저장할 수 없어요.");
       }
     }
 
@@ -7310,7 +7310,7 @@ async function syncBasicCategoryPriceColumnsFromDrafts({
   if (!canManageCategoryPriceColumns) {
     const hasColumnPayload = draftsWithColumns.some((category) => (category.priceColumns ?? []).length > 0);
     if (hasColumnPayload) {
-      redirectToMenuEditWithError(menuId, "이 템플릿에서는 가격 옵션 컬럼을 사용할 수 없습니다.");
+      redirectToMenuEditWithError(menuId, "이 템플릿에서는 가격 옵션 컬럼을 사용할 수 없어요.");
     }
     return priceColumnIdMap;
   }
@@ -7337,13 +7337,13 @@ async function syncBasicCategoryPriceColumnsFromDrafts({
     .in("id", categoryIds);
 
   if (categoriesError) {
-    redirectToMenuEditWithError(menuId, `가격 옵션 컬럼 카테고리 확인에 실패했습니다: ${categoriesError.message}`);
+    redirectToMenuEditWithError(menuId, `가격 옵션 컬럼 카테고리 확인에 실패했어요: ${categoriesError.message}`);
   }
 
   const categoryIdSet = new Set((categoriesData ?? []).map((category) => category.id));
   const invalidCategory = activeDrafts.find((category) => !categoryIdSet.has(category.categoryId));
   if (invalidCategory) {
-    redirectToMenuEditWithError(menuId, "가격 옵션 컬럼을 저장할 카테고리를 찾지 못했습니다.");
+    redirectToMenuEditWithError(menuId, "가격 옵션 컬럼을 저장할 카테고리를 찾지 못했어요.");
   }
 
   const { data: existingColumns, error: existingColumnsError } = await supabase
@@ -7353,7 +7353,7 @@ async function syncBasicCategoryPriceColumnsFromDrafts({
     .in("category_id", categoryIds);
 
   if (existingColumnsError) {
-    redirectToMenuEditWithError(menuId, `가격 옵션 컬럼 기존 값 확인에 실패했습니다: ${existingColumnsError.message}`);
+    redirectToMenuEditWithError(menuId, `가격 옵션 컬럼 기존 값 확인에 실패했어요: ${existingColumnsError.message}`);
   }
 
   const existingByCategoryId = new Map<string, { id: string; category_id: string }[]>();
@@ -7377,7 +7377,7 @@ async function syncBasicCategoryPriceColumnsFromDrafts({
         .eq("category_id", draft.categoryId)
         .in("id", idsToDelete);
       if (error) {
-        redirectToMenuEditWithError(menuId, `가격 옵션 컬럼 삭제에 실패했습니다: ${error.message}`);
+        redirectToMenuEditWithError(menuId, `가격 옵션 컬럼 삭제에 실패했어요: ${error.message}`);
       }
     }
 
@@ -7398,7 +7398,7 @@ async function syncBasicCategoryPriceColumnsFromDrafts({
           .eq("menu_site_id", menuId)
           .eq("category_id", draft.categoryId);
         if (error) {
-          redirectToMenuEditWithError(menuId, `가격 옵션 컬럼 저장에 실패했습니다: ${error.message}`);
+          redirectToMenuEditWithError(menuId, `가격 옵션 컬럼 저장에 실패했어요: ${error.message}`);
         }
         continue;
       }
@@ -7414,7 +7414,7 @@ async function syncBasicCategoryPriceColumnsFromDrafts({
       };
       const { data, error } = await supabase.from("menu_category_price_columns").insert(payload).select("id").single();
       if (error) {
-        redirectToMenuEditWithError(menuId, `가격 옵션 컬럼 생성에 실패했습니다: ${error.message}`);
+        redirectToMenuEditWithError(menuId, `가격 옵션 컬럼 생성에 실패했어요: ${error.message}`);
       }
       if (column.id && data?.id) {
         priceColumnIdMap.set(column.id, data.id);
@@ -7463,7 +7463,7 @@ async function syncBasicItemPriceColumnValuesFromDrafts({
     const hasValuePayload = draftsWithValues.some((item) => (item.priceColumnValues ?? []).length > 0);
     if (hasValuePayload) {
       stageEnd("error", { reason: "unsupported-price-columns", draftsWithValues: draftsWithValues.length });
-      redirectToMenuEditWithError(menuId, "이 템플릿에서는 옵션 컬럼 가격을 사용할 수 없습니다.");
+      redirectToMenuEditWithError(menuId, "이 템플릿에서는 옵션 컬럼 가격을 사용할 수 없어요.");
     }
     stageEnd("success", { skipped: true, reason: "unsupported-price-columns", draftsWithValues: draftsWithValues.length });
     return;
@@ -7520,13 +7520,13 @@ async function syncBasicItemPriceColumnValuesFromDrafts({
 
   if (menuItemsError) {
     stageEnd("error", { operation: "select-items", ...getSafeSupabaseErrorFields(menuItemsError) });
-    redirectToMenuEditWithError(menuId, `옵션 컬럼 가격 아이템 확인에 실패했습니다: ${menuItemsError.message}`);
+    redirectToMenuEditWithError(menuId, `옵션 컬럼 가격 아이템 확인에 실패했어요: ${menuItemsError.message}`);
   }
 
   const itemCategoryById = new Map((menuItems ?? []).map((item) => [item.id, item.category_id]));
   const invalidItem = activeDrafts.find((item) => !itemCategoryById.has(item.itemId));
   if (invalidItem) {
-    redirectToMenuEditWithError(menuId, "옵션 컬럼 가격을 저장할 아이템을 찾지 못했습니다.");
+    redirectToMenuEditWithError(menuId, "옵션 컬럼 가격을 저장할 아이템을 찾지 못했어요.");
   }
 
   const priceColumnIds = Array.from(new Set(activeDrafts.flatMap((item) => item.values.map((value) => value.priceColumnId))));
@@ -7553,7 +7553,7 @@ async function syncBasicItemPriceColumnValuesFromDrafts({
 
   if (priceColumnsError) {
     stageEnd("error", { operation: "select-price-columns", ...getSafeSupabaseErrorFields(priceColumnsError) });
-    redirectToMenuEditWithError(menuId, `옵션 컬럼 확인에 실패했습니다: ${priceColumnsError.message}`);
+    redirectToMenuEditWithError(menuId, `옵션 컬럼 확인에 실패했어요: ${priceColumnsError.message}`);
   }
 
   const columnCategoryById = new Map((priceColumns ?? []).map((column) => [column.id, column.category_id]));
@@ -7562,10 +7562,10 @@ async function syncBasicItemPriceColumnValuesFromDrafts({
     for (const value of draft.values) {
       const columnCategoryId = columnCategoryById.get(value.priceColumnId);
       if (!columnCategoryId) {
-        redirectToMenuEditWithError(menuId, "옵션 컬럼 가격을 저장할 컬럼을 찾지 못했습니다.");
+        redirectToMenuEditWithError(menuId, "옵션 컬럼 가격을 저장할 컬럼을 찾지 못했어요.");
       }
       if (columnCategoryId !== itemCategoryId) {
-        redirectToMenuEditWithError(menuId, "아이템이 속한 카테고리의 옵션 컬럼 가격만 저장할 수 있습니다.");
+        redirectToMenuEditWithError(menuId, "아이템이 속한 카테고리의 옵션 컬럼 가격만 저장할 수 있어요.");
       }
     }
   }
@@ -7590,7 +7590,7 @@ async function syncBasicItemPriceColumnValuesFromDrafts({
 
   if (existingValuesError) {
     stageEnd("error", { operation: "select-existing", ...getSafeSupabaseErrorFields(existingValuesError) });
-    redirectToMenuEditWithError(menuId, `기존 옵션 컬럼 가격 확인에 실패했습니다: ${existingValuesError.message}`);
+    redirectToMenuEditWithError(menuId, `기존 옵션 컬럼 가격 확인에 실패했어요: ${existingValuesError.message}`);
   }
 
   const existingByItemId = new Map<string, MenuItemPriceColumnValueRow[]>();
@@ -7651,7 +7651,7 @@ async function syncBasicItemPriceColumnValuesFromDrafts({
         });
         if (error) {
           stageEnd("error", { operation: "update", queryIndex: updateQueryCount, ...getSafeSupabaseErrorFields(error) });
-          redirectToMenuEditWithError(menuId, `옵션 컬럼 가격 저장에 실패했습니다: ${error.message}`);
+          redirectToMenuEditWithError(menuId, `옵션 컬럼 가격 저장에 실패했어요: ${error.message}`);
         }
         continue;
       }
@@ -7682,7 +7682,7 @@ async function syncBasicItemPriceColumnValuesFromDrafts({
       });
       if (error) {
         stageEnd("error", { operation: "insert", queryIndex: insertQueryCount, ...getSafeSupabaseErrorFields(error) });
-        redirectToMenuEditWithError(menuId, `옵션 컬럼 가격 생성에 실패했습니다: ${error.message}`);
+        redirectToMenuEditWithError(menuId, `옵션 컬럼 가격 생성에 실패했어요: ${error.message}`);
       }
     }
 
@@ -7713,7 +7713,7 @@ async function syncBasicItemPriceColumnValuesFromDrafts({
       });
       if (error) {
         stageEnd("error", { operation: "delete", queryIndex: deleteQueryCount, ...getSafeSupabaseErrorFields(error) });
-        redirectToMenuEditWithError(menuId, `옵션 컬럼 가격 삭제에 실패했습니다: ${error.message}`);
+        redirectToMenuEditWithError(menuId, `옵션 컬럼 가격 삭제에 실패했어요: ${error.message}`);
       }
     }
   }
@@ -7762,7 +7762,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       ? createMenuTimeSaleSavePayloadFromCafeAStarterResetSnapshot(cafeAStarterResetFinalSavePayload.snapshot)
       : null);
   if (cafeAStarterResetFinalSavePayload && menuTimeSaleSavePayload?.mode !== "replace") {
-    redirectToMenuEditWithError(menuId, "오브커피 샘플 타임세일 저장 방식이 올바르지 않습니다.");
+    redirectToMenuEditWithError(menuId, "오브커피 샘플 타임세일 저장 방식이 올바르지 않아요.");
   }
   const maxPriceOptionsPerItem = getMaxPriceOptionsPerItem(templateCapabilities);
   const now = new Date().toISOString();
@@ -7841,14 +7841,14 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
   const supportsPriceDisplayMode = basicPricingCapabilities.supportsPriceDisplayMode;
   const supportsPriceNote = basicPricingCapabilities.supportsPriceNote;
   const supportsPriceNoteWithPriceColumns = basicPricingCapabilities.supportsPriceNoteWithPriceColumns;
-  const pageManagementBlockedMessage = "베이직은 하나의 메뉴 구성으로 제공되어 페이지를 추가, 수정, 복사, 삭제하거나 정렬할 수 없습니다.";
+  const pageManagementBlockedMessage = "베이직은 하나의 메뉴 구성으로 제공되어 페이지를 추가, 수정, 복사, 삭제하거나 정렬할 수 없어요.";
   const pcTabletLayoutModeInput = formData.get("pc_tablet_layout_mode");
   const shouldSavePcTabletLayoutMode =
     typeof pcTabletLayoutModeInput === "string" && supportsPcTabletLayoutMode(menuSite.template_key);
   const priceDisplayModeInput = formData.get("price_display_mode");
   const shouldValidatePriceDisplayMode = supportsPriceDisplayMode && typeof priceDisplayModeInput === "string";
   if (shouldValidatePriceDisplayMode && !isPriceDisplayMode(priceDisplayModeInput)) {
-    redirectToMenuEditWithError(menuId, "가격 표시 형식을 확인해주세요.");
+    redirectToMenuEditWithError(menuId, "가격 표시 형식을 확인해 주세요.");
   }
   const nextPriceDisplayMode =
     supportsPriceDisplayMode && isPriceDisplayMode(priceDisplayModeInput) ? priceDisplayModeInput : null;
@@ -7877,7 +7877,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     .eq("menu_site_id", menuId);
 
   if (previousItemsForFeaturedSlidesError) {
-    redirectToMenuEditWithError(menuId, `대표 슬라이드 상품 연결 기준 확인에 실패했습니다: ${previousItemsForFeaturedSlidesError.message}`);
+    redirectToMenuEditWithError(menuId, `대표 슬라이드 상품 연결 기준 확인에 실패했어요: ${previousItemsForFeaturedSlidesError.message}`);
   }
 
   const previousItemNameById = new Map(
@@ -7916,12 +7916,12 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
         .limit(1);
 
       if (defaultPagesError) {
-        redirectToMenuEditWithError(menuId, `기본 페이지 확인에 실패했습니다: ${defaultPagesError.message}`);
+        redirectToMenuEditWithError(menuId, `기본 페이지 확인에 실패했어요: ${defaultPagesError.message}`);
       }
 
       const defaultPageId = defaultPages?.[0]?.id ?? "";
       if (!defaultPageId) {
-        redirectToMenuEditWithError(menuId, "기본 메뉴 페이지를 찾을 수 없어 샘플로 되돌릴 수 없습니다.");
+        redirectToMenuEditWithError(menuId, "기본 메뉴 페이지를 찾을 수 없어 샘플로 되돌릴 수 없어요.");
       }
 
       categoryDrafts = categoryDrafts.map((category) => {
@@ -7941,7 +7941,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
         .in("id", existingPageIds);
 
       if (existingPagesError) {
-        redirectToMenuEditWithError(menuId, `페이지 변경 가능 여부 확인에 실패했습니다: ${existingPagesError.message}`);
+        redirectToMenuEditWithError(menuId, `페이지 변경 가능 여부 확인에 실패했어요: ${existingPagesError.message}`);
       }
 
       const existingPageById = new Map((existingPages ?? []).map((page) => [page.id, page]));
@@ -7984,11 +7984,11 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       .eq("menu_site_id", menuId);
 
     if (pageCountError) {
-      redirectToMenuEditWithError(menuId, `페이지 삭제 가능 여부 확인에 실패했습니다: ${pageCountError.message}`);
+      redirectToMenuEditWithError(menuId, `페이지 삭제 가능 여부 확인에 실패했어요: ${pageCountError.message}`);
     }
 
     if ((pageCount ?? 0) - effectiveDeletedPageIds.length + newPageDraftCount < 1) {
-      redirectToMenuEditWithError(menuId, "최소 1개의 페이지는 필요합니다.");
+      redirectToMenuEditWithError(menuId, "최소 1개의 페이지는 필요해요.");
     }
   }
 
@@ -8001,7 +8001,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       .in("menu_page_id", effectiveDeletedPageIds);
 
     if (pageCategoriesError) {
-      redirectToMenuEditWithError(menuId, `삭제할 페이지의 카테고리 확인에 실패했습니다: ${pageCategoriesError.message}`);
+      redirectToMenuEditWithError(menuId, `삭제할 페이지의 카테고리 확인에 실패했어요: ${pageCategoriesError.message}`);
     }
 
     categoryIdsFromDeletedPages = (pageCategories ?? []).map((category) => category.id);
@@ -8031,7 +8031,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     if (isMissingBadgeLabelColumnError(originalBadgeItemsError)) {
       canCompareOriginalBadgeLabels = false;
     } else if (originalBadgeItemsError) {
-      redirectToMenuEditWithError(menuId, `아이템 배지 정보 확인에 실패했습니다: ${originalBadgeItemsError.message}`);
+      redirectToMenuEditWithError(menuId, `아이템 배지 정보 확인에 실패했어요: ${originalBadgeItemsError.message}`);
     } else {
       (originalBadgeItems ?? []).forEach((item) => {
         originalBadgeLabelsByItemId.set(item.id, normalizeDraftString(item.badge_label));
@@ -8061,7 +8061,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     }).length;
 
     if (promotionPageCount > MENU_LIMITS.maxPromotionPagesPerSite) {
-      redirectToMenuEditWithError(menuId, `프로모션 페이지는 최대 ${MENU_LIMITS.maxPromotionPagesPerSite}개까지 추가할 수 있습니다.`);
+      redirectToMenuEditWithError(menuId, `프로모션 페이지는 최대 ${MENU_LIMITS.maxPromotionPagesPerSite}개까지 추가할 수 있어요.`);
     }
   }
 
@@ -8075,7 +8075,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       .eq("menu_site_id", menuId);
 
     if (existingDisplayPagesError) {
-      redirectToMenuEditWithError(menuId, `디스플레이 미디어 정리 기준 확인에 실패했습니다: ${existingDisplayPagesError.message}`);
+      redirectToMenuEditWithError(menuId, `디스플레이 미디어 정리 기준 확인에 실패했어요: ${existingDisplayPagesError.message}`);
     }
 
     (existingDisplayPages ?? []).forEach((page) => {
@@ -8112,7 +8112,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
         .list(folder, { limit: 100 });
 
       if (storedVideoFilesError) {
-        redirectToMenuEditWithError(menuId, `올린 동영상을 확인하지 못했습니다: ${storedVideoFilesError.message}`);
+        redirectToMenuEditWithError(menuId, `올린 동영상을 확인하지 못했어요: ${storedVideoFilesError.message}`);
       }
 
       const problem = getNewDisplayVideoFileProblem({ folder, newPaths: newVideoPaths, files: storedVideoFiles ?? [] });
@@ -8142,7 +8142,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       const rawCoursePrice = normalizeDraftString(category.coursePrice);
       const coursePrice = rawCoursePrice ? Number(rawCoursePrice) : null;
       if (coursePrice != null && (!Number.isInteger(coursePrice) || coursePrice < 0)) {
-        redirectToMenuEditWithError(menuId, "코스 가격은 0 이상의 정수로 입력해주세요.");
+        redirectToMenuEditWithError(menuId, "코스 가격은 0 이상의 정수로 입력해 주세요.");
       }
       validateOptionalText(menuId, normalizeDraftString(category.coursePriceLabel) || null, "코스 가격 안내", 30);
       validateOptionalText(menuId, normalizeDraftString(category.coursePriceDescription) || null, "코스 가격 상세 설명", 120);
@@ -8150,7 +8150,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     if (usesCategoryPriceOptionColumns) {
       const labels = normalizeDraftPriceOptionLabels(category.priceOptionLabels, maxPriceOptionsPerItem);
       if (Array.isArray(category.priceOptionLabels) && category.priceOptionLabels.length > maxPriceOptionsPerItem) {
-        redirectToMenuEditWithError(menuId, "가격 옵션 열은 최대 3개까지 사용할 수 있습니다.");
+        redirectToMenuEditWithError(menuId, "가격 옵션 열은 최대 3개까지 사용할 수 있어요.");
       }
       for (const label of labels) {
         validateRequiredText(menuId, label, "가격 옵션 열", MENU_FIELD_LIMITS.menuItemPriceOptions.label);
@@ -8158,7 +8158,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     }
     if (Array.isArray(category.priceColumns)) {
       if (!canManageCategoryPriceColumns && category.priceColumns.length > 0) {
-        redirectToMenuEditWithError(menuId, "이 템플릿에서는 가격 옵션 컬럼을 사용할 수 없습니다.");
+        redirectToMenuEditWithError(menuId, "이 템플릿에서는 가격 옵션 컬럼을 사용할 수 없어요.");
       }
       if (canManageCategoryPriceColumns) {
         normalizeBasicPriceColumnDrafts(menuId, category.priceColumns, basicPricingCapabilities.maxCategoryPriceColumns);
@@ -8200,14 +8200,14 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     if (!itemId || deletedItemIdSet.has(itemId) || categoryIdDeleteSet.has(categoryId)) continue;
 
     if (isAubeTable && !categoryId && !pageId) {
-      redirectToMenuEditWithError(menuId, "단독 메뉴를 추가할 메뉴 페이지를 선택해주세요.");
+      redirectToMenuEditWithError(menuId, "단독 메뉴를 추가할 메뉴 페이지를 선택해 주세요.");
     }
 
     if (item.imageEnabled !== undefined && typeof item.imageEnabled !== "boolean") {
-      redirectToMenuEditWithError(menuId, "상품 이미지 사용 여부가 올바르지 않습니다.");
+      redirectToMenuEditWithError(menuId, "상품 이미지 사용 여부가 올바르지 않아요.");
     }
     if (item.isSoldOut !== undefined && typeof item.isSoldOut !== "boolean") {
-      redirectToMenuEditWithError(menuId, "품절 상태 값이 올바르지 않습니다.");
+      redirectToMenuEditWithError(menuId, "품절 상태 값이 올바르지 않아요.");
     }
 
     validateRequiredText(menuId, name, "아이템 이름", MENU_FIELD_LIMITS.menuItems.name);
@@ -8221,17 +8221,17 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     if (usesDirectPriceText) {
       validateRequiredText(menuId, priceLabel, "표시 문구", MENU_FIELD_LIMITS.menuItems.priceLabel);
       if (item.timeSale?.enabled === true) {
-        redirectToMenuEditWithError(menuId, "직접 표시 문구를 사용하려면 먼저 이 메뉴의 타임세일을 해제해주세요.");
+        redirectToMenuEditWithError(menuId, "직접 표시 문구를 사용하려면 먼저 이 메뉴의 타임세일을 해제해 주세요.");
       }
     } else {
       validateOptionalText(menuId, priceLabel || null, "가격 표시 문구", MENU_FIELD_LIMITS.menuItems.priceLabel);
       const rawPrice = normalizeDraftString(item.price);
       const numericPrice = rawPrice ? Number(rawPrice) : null;
       if (canManageCategoryPriceColumns && !usesLegacyOptionDrafts && !hasBasicPriceColumnDrafts && !rawPrice) {
-        redirectToMenuEditWithError(menuId, "가격은 숫자로 입력해주세요.");
+        redirectToMenuEditWithError(menuId, "가격은 숫자로 입력해 주세요.");
       }
       if (rawPrice && !Number.isFinite(numericPrice)) {
-        redirectToMenuEditWithError(menuId, "가격은 숫자로 입력해주세요.");
+        redirectToMenuEditWithError(menuId, "가격은 숫자로 입력해 주세요.");
       }
     }
     if (shouldUsePriceNote) {
@@ -8241,7 +8241,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       validateOptionalText(menuId, portionLabel || null, "제공량", MENU_FIELD_LIMITS.menuItems.portionLabel);
     }
     if (canManageCategoryPriceColumns && Array.isArray(item.priceOptions) && item.priceOptions.length > 0) {
-      redirectToMenuEditWithError(menuId, "새 가격 구조에서는 옵션별 가격 대신 카테고리 옵션 컬럼 가격을 사용해주세요.");
+      redirectToMenuEditWithError(menuId, "새 가격 구조에서는 옵션별 가격 대신 카테고리 옵션 컬럼 가격을 사용해 주세요.");
     }
     if (templateCapabilities.priceOptions && Array.isArray(item.priceOptions)) {
       assertPriceOptionLimit(menuId, item.priceOptions.length, maxPriceOptionsPerItem);
@@ -8252,13 +8252,13 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
           .map((option) => normalizeDraftString(option.label))
           .find((label) => label && !allowedLabelSet.has(label.toLocaleUpperCase("ko-KR")));
         if (invalidLabel) {
-          redirectToMenuEditWithError(menuId, "디스플레이에서는 카테고리에 설정된 가격 옵션 열만 사용할 수 있습니다.");
+          redirectToMenuEditWithError(menuId, "디스플레이에서는 카테고리에 설정된 가격 옵션 열만 사용할 수 있어요.");
         }
       }
     }
     if (Array.isArray(item.priceColumnValues)) {
       if (!canManageCategoryPriceColumns && item.priceColumnValues.length > 0) {
-        redirectToMenuEditWithError(menuId, "이 템플릿에서는 옵션 컬럼 가격을 사용할 수 없습니다.");
+        redirectToMenuEditWithError(menuId, "이 템플릿에서는 옵션 컬럼 가격을 사용할 수 없어요.");
       }
     }
     if (templateCapabilities.itemTraits) {
@@ -8276,13 +8276,13 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       const itemName = name || "이름 없는 아이템";
       redirectToMenuEditWithError(
         menuId,
-        `"${itemName}"의 배지 문구는 최대 ${MENU_BADGE_MAX_LENGTH}자까지 입력할 수 있습니다.`
+        `"${itemName}"의 배지 문구는 최대 ${MENU_BADGE_MAX_LENGTH}자까지 입력할 수 있어요.`
       );
     }
     if (badgeStyleKey || badgeBackgroundColor || badgeTextColor) {
       const validBackground = isHexColor(badgeBackgroundColor) || (isAubeTableTemplate(menuSite.template_key) && !badgeBackgroundColor);
       if (!BADGE_STYLE_KEYS.includes(badgeStyleKey) || !validBackground || !isHexColor(badgeTextColor) || (badgeBorderColor && !isHexColor(badgeBorderColor))) {
-        redirectToMenuEditWithError(menuId, "배지 색상은 #RRGGBB 형식으로 입력해주세요.");
+        redirectToMenuEditWithError(menuId, "배지 색상은 #RRGGBB 형식으로 입력해 주세요.");
       }
     }
   }
@@ -8320,7 +8320,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
         .update({ page_settings: pageSettings, updated_at: now })
         .eq("id", menuId);
 
-      if (error) redirectToMenuEditWithError(menuId, `PC/태블릿 배치 방식 저장에 실패했습니다: ${error.message}`);
+      if (error) redirectToMenuEditWithError(menuId, `PC/태블릿 배치 방식 저장에 실패했어요: ${error.message}`);
     }
   }
 
@@ -8333,7 +8333,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       .in("category_id", categoryIdsToDelete);
 
     if (categoryItemsError) {
-      redirectToMenuEditWithError(menuId, `삭제할 카테고리의 아이템 확인에 실패했습니다: ${categoryItemsError.message}`);
+      redirectToMenuEditWithError(menuId, `삭제할 카테고리의 아이템 확인에 실패했어요: ${categoryItemsError.message}`);
     }
 
     itemIdsFromDeletedCategories = (categoryItems ?? []).map((item) => item.id);
@@ -8349,7 +8349,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       .in("menu_page_id" as never, effectiveDeletedPageIds);
 
     if (directPageItemsError) {
-      redirectToMenuEditWithError(menuId, `삭제할 페이지의 단독 메뉴 확인에 실패했습니다: ${directPageItemsError.message}`);
+      redirectToMenuEditWithError(menuId, `삭제할 페이지의 단독 메뉴 확인에 실패했어요: ${directPageItemsError.message}`);
     }
     directItemIdsFromDeletedPages = (directPageItems ?? []).map((item) => item.id);
   }
@@ -8371,7 +8371,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
         priceOptionDeleteError.code === "42P01");
 
     if (priceOptionDeleteError && !missingPriceOptionsTable) {
-      redirectToMenuEditWithError(menuId, `삭제할 아이템의 가격 옵션 정리에 실패했습니다: ${priceOptionDeleteError.message}`);
+      redirectToMenuEditWithError(menuId, `삭제할 아이템의 가격 옵션 정리에 실패했어요: ${priceOptionDeleteError.message}`);
     }
 
     const { error: traitDeleteError } = await supabase
@@ -8387,7 +8387,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
         traitDeleteError.code === "42P01");
 
     if (traitDeleteError && !missingTraitsTable) {
-      redirectToMenuEditWithError(menuId, `삭제할 아이템의 맛/특징 지표 정리에 실패했습니다: ${traitDeleteError.message}`);
+      redirectToMenuEditWithError(menuId, `삭제할 아이템의 맛/특징 지표 정리에 실패했어요: ${traitDeleteError.message}`);
     }
 
     const { error } = await supabase
@@ -8396,7 +8396,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       .eq("menu_site_id", menuId)
       .in("id", itemIdsToDelete);
 
-    if (error) redirectToMenuEditWithError(menuId, `아이템 draft 삭제에 실패했습니다: ${error.message}`);
+    if (error) redirectToMenuEditWithError(menuId, `아이템 draft 삭제에 실패했어요: ${error.message}`);
   }
 
   if (categoryIdsToDelete.length > 0) {
@@ -8406,7 +8406,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       .eq("menu_site_id", menuId)
       .in("id", categoryIdsToDelete);
 
-    if (categoryDeleteError) redirectToMenuEditWithError(menuId, `카테고리 draft 삭제에 실패했습니다: ${categoryDeleteError.message}`);
+    if (categoryDeleteError) redirectToMenuEditWithError(menuId, `카테고리 draft 삭제에 실패했어요: ${categoryDeleteError.message}`);
   }
 
   if (effectiveDeletedPageIds.length > 0) {
@@ -8416,7 +8416,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       .eq("menu_site_id", menuId)
       .in("id", effectiveDeletedPageIds);
 
-    if (error) redirectToMenuEditWithError(menuId, `페이지 draft 삭제에 실패했습니다: ${error.message}`);
+    if (error) redirectToMenuEditWithError(menuId, `페이지 draft 삭제에 실패했어요: ${error.message}`);
   }
 
   const newPageDrafts = effectivePageDrafts
@@ -8440,12 +8440,12 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     .eq("menu_site_id", menuId);
 
   if (existingPageCountError) {
-    redirectToMenuEditWithError(menuId, `페이지 개수 확인에 실패했습니다: ${existingPageCountError.message}`);
+    redirectToMenuEditWithError(menuId, `페이지 개수 확인에 실패했어요: ${existingPageCountError.message}`);
   }
 
   const maxPagesPerSite = isAubeTable ? AUBE_TABLE_MAX_MENU_PAGES : MENU_LIMITS.maxPagesPerSite;
   if ((existingPageCount ?? 0) + newPageDrafts.length - effectiveDeletedPageIds.length > maxPagesPerSite) {
-    redirectToMenuEditWithError(menuId, `페이지는 최대 ${maxPagesPerSite}개까지 추가할 수 있습니다.`);
+    redirectToMenuEditWithError(menuId, `페이지는 최대 ${maxPagesPerSite}개까지 추가할 수 있어요.`);
   }
 
   const pageSaveEnd = startMenuSaveTraceStage(trace, "page-save", {
@@ -8468,7 +8468,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     };
 
     const { data, error } = await supabase.from("menu_pages").insert(payload as never).select("id").single();
-    if (error) redirectToMenuEditWithError(menuId, `새 페이지 draft 저장에 실패했습니다: ${error.message}`);
+    if (error) redirectToMenuEditWithError(menuId, `새 페이지 draft 저장에 실패했어요: ${error.message}`);
     if (data?.id) pageIdMap.set(page.id, data.id);
   }
 
@@ -8509,7 +8509,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
   const pageError = pageResults.find((result) => result.error)?.error;
   // TODO(display-video-upload): Add transaction-aware compensation for newly uploaded draft videos if page saving fails.
   if (pageError) pageSaveEnd("error", getSafeSupabaseErrorFields(pageError));
-  if (pageError) redirectToMenuEditWithError(menuId, `페이지 draft 저장에 실패했습니다: ${pageError.message}`);
+  if (pageError) redirectToMenuEditWithError(menuId, `페이지 draft 저장에 실패했어요: ${pageError.message}`);
   pageSaveEnd("success", {
     newPageCount: newPageDrafts.length,
     updatePageCount: pageResults.length,
@@ -8591,7 +8591,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
 
   for (const category of newCategoryDrafts) {
     const resolvedPageId = pageIdMap.get(category.pageId) ?? category.pageId;
-    if (!resolvedPageId) redirectToMenuEditWithError(menuId, "새 카테고리를 추가할 페이지를 찾을 수 없습니다.");
+    if (!resolvedPageId) redirectToMenuEditWithError(menuId, "새 카테고리를 추가할 페이지를 찾을 수 없어요.");
     const menuPage = await assertMenuPageBelongsToMenuSite(supabase, menuId, resolvedPageId);
 
     const payload: AubeTableMenuCategoryInsert = {
@@ -8624,7 +8624,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     };
 
     const { data, error } = await supabase.from("menu_categories").insert(payload as never).select("id").single();
-    if (error) redirectToMenuEditWithError(menuId, `새 카테고리 draft 저장에 실패했습니다: ${error.message}`);
+    if (error) redirectToMenuEditWithError(menuId, `새 카테고리 draft 저장에 실패했어요: ${error.message}`);
     if (data?.id) categoryIdMap.set(category.id, data.id);
   }
 
@@ -8679,7 +8679,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
   );
   const categoryError = categoryResults.find((result) => result.error)?.error;
   if (categoryError) categorySaveEnd("error", getSafeSupabaseErrorFields(categoryError));
-  if (categoryError) redirectToMenuEditWithError(menuId, `카테고리 draft 저장에 실패했습니다: ${categoryError.message}`);
+  if (categoryError) redirectToMenuEditWithError(menuId, `카테고리 draft 저장에 실패했어요: ${categoryError.message}`);
   if (isAubeTable) {
     // The renewal Dining editor clears a course's free-text price label so the number price shows. Translated copies of
     // that label would otherwise keep replacing the price in other languages, so they are cleared with it.
@@ -8696,7 +8696,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
         .update({ course_price_label: null } as never)
         .in("category_id", clearedLabelCategoryIds)
         .not("course_price_label", "is", null);
-      if (labelTranslationError) redirectToMenuEditWithError(menuId, `코스 가격 번역 정리에 실패했습니다: ${labelTranslationError.message}`);
+      if (labelTranslationError) redirectToMenuEditWithError(menuId, `코스 가격 번역 정리에 실패했어요: ${labelTranslationError.message}`);
     }
   }
   categorySaveEnd("success", {
@@ -8744,7 +8744,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     const rawPrice = normalizeDraftString(item.price);
     const numericPrice = rawPrice ? Number(rawPrice) : null;
     if (rawPrice && !Number.isFinite(numericPrice)) {
-      redirectToMenuEditWithError(menuId, "가격은 숫자로 입력해주세요.");
+      redirectToMenuEditWithError(menuId, "가격은 숫자로 입력해 주세요.");
     }
     const singlePriceInputMode = item.singlePriceInputMode === "text" ? "text" : "number";
     const hasBasicPriceColumnPayload = canManageCategoryPriceColumns && Array.isArray(item.priceColumnValues);
@@ -8793,18 +8793,18 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     const usesOptionPricing = templateCapabilities.priceOptions && (priceMode === "options" || priceOptionDrafts.length > 0);
 
     if (usesOptionPricing && priceOptionDrafts.length === 0) {
-      redirectToMenuEditWithError(menuId, "옵션별 가격은 가격 옵션을 1개 이상 입력해주세요.");
+      redirectToMenuEditWithError(menuId, "옵션별 가격은 가격 옵션을 1개 이상 입력해 주세요.");
     }
     if (usesDirectPriceText) {
       if (!priceLabel) {
-        redirectToMenuEditWithError(menuId, "표시 문구를 입력해주세요.");
+        redirectToMenuEditWithError(menuId, "표시 문구를 입력해 주세요.");
       }
       if (item.timeSale?.enabled === true) {
-        redirectToMenuEditWithError(menuId, "직접 표시 문구를 사용하려면 먼저 이 메뉴의 타임세일을 해제해주세요.");
+        redirectToMenuEditWithError(menuId, "직접 표시 문구를 사용하려면 먼저 이 메뉴의 타임세일을 해제해 주세요.");
       }
     }
     if (canManageCategoryPriceColumns && !usesOptionPricing && !hasBasicPriceColumnDrafts && !usesDirectPriceText && numericPrice == null) {
-      redirectToMenuEditWithError(menuId, "가격은 숫자로 입력해주세요.");
+      redirectToMenuEditWithError(menuId, "가격은 숫자로 입력해 주세요.");
     }
     const payloadInput = {
       ...(supportsOrderCustomization && item.orderCustomization !== undefined
@@ -8858,9 +8858,9 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
         : {};
 
     if (item.isNew) {
-      if (!categoryId && !isAubeTable) redirectToMenuEditWithError(menuId, "새 아이템을 추가할 카테고리를 선택해주세요.");
+      if (!categoryId && !isAubeTable) redirectToMenuEditWithError(menuId, "새 아이템을 추가할 카테고리를 선택해 주세요.");
       if (!categoryId && isAubeTable && !resolvedPageId) {
-        redirectToMenuEditWithError(menuId, "새 단독 메뉴를 추가할 메뉴 페이지를 선택해주세요.");
+        redirectToMenuEditWithError(menuId, "새 단독 메뉴를 추가할 메뉴 페이지를 선택해 주세요.");
       }
       if (categoryId) {
         const category = await assertCategoryBelongsToMenuSite(supabase, menuId, categoryId);
@@ -8878,13 +8878,13 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
         : await categoryItemCountQuery.is("category_id", null).eq("menu_page_id" as never, resolvedPageId);
 
       if (categoryItemCountError) {
-        redirectToMenuEditWithError(menuId, `아이템 개수 확인에 실패했습니다: ${categoryItemCountError.message}`);
+        redirectToMenuEditWithError(menuId, `아이템 개수 확인에 실패했어요: ${categoryItemCountError.message}`);
       }
 
       if ((categoryItemCount ?? 0) >= MENU_LIMITS.maxItemsPerCategory) {
         redirectToMenuEditWithError(
           menuId,
-          `${categoryId ? "이 코스" : "이 메뉴 페이지"}에는 아이템을 최대 ${MENU_LIMITS.maxItemsPerCategory}개까지 추가할 수 있습니다.`
+          `${categoryId ? "이 코스" : "이 메뉴 페이지"}에는 아이템을 최대 ${MENU_LIMITS.maxItemsPerCategory}개까지 추가할 수 있어요.`
         );
       }
 
@@ -8894,11 +8894,11 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
         .eq("menu_site_id", menuId);
 
       if (totalItemCountError) {
-        redirectToMenuEditWithError(menuId, `전체 아이템 개수 확인에 실패했습니다: ${totalItemCountError.message}`);
+        redirectToMenuEditWithError(menuId, `전체 아이템 개수 확인에 실패했어요: ${totalItemCountError.message}`);
       }
 
       if ((totalItemCount ?? 0) >= MENU_LIMITS.maxItemsPerSite) {
-        redirectToMenuEditWithError(menuId, `한 메뉴판에는 아이템을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있습니다.`);
+        redirectToMenuEditWithError(menuId, `한 메뉴판에는 아이템을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`);
       }
 
       const insertPayload: AubeTableMenuItemInsert = {
@@ -8923,7 +8923,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
         insertedItemId = fallbackResult.data?.id ?? "";
       }
 
-      if (error) redirectToMenuEditWithError(menuId, `새 아이템 draft 저장에 실패했습니다: ${error.message}`);
+      if (error) redirectToMenuEditWithError(menuId, `새 아이템 draft 저장에 실패했어요: ${error.message}`);
       if (insertedItemId) {
         itemIdMap.set(itemId, insertedItemId);
         if (priceOptionDrafts.length > 0) {
@@ -8944,7 +8944,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
               priceOptionsError.code === "42P01");
 
           if (priceOptionsError && !missingPriceOptionsTable) {
-            redirectToMenuEditWithError(menuId, `새 아이템 가격 옵션 저장에 실패했습니다: ${priceOptionsError.message}`);
+            redirectToMenuEditWithError(menuId, `새 아이템 가격 옵션 저장에 실패했어요: ${priceOptionsError.message}`);
           }
         }
         if (templateCapabilities.itemTraits) {
@@ -8961,7 +8961,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       } else if (resolvedPageId) {
         await assertMenuPageBelongsToMenuSite(supabase, menuId, resolvedPageId);
       } else {
-        redirectToMenuEditWithError(menuId, "단독 메뉴를 표시할 메뉴 페이지를 선택해주세요.");
+        redirectToMenuEditWithError(menuId, "단독 메뉴를 표시할 메뉴 페이지를 선택해 주세요.");
       }
     }
 
@@ -8996,8 +8996,8 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       updatedItemId = fallbackResult.data?.id ?? "";
     }
 
-    if (error) redirectToMenuEditWithError(menuId, `아이템 draft 저장에 실패했습니다: ${error.message}`);
-    if (!updatedItemId) redirectToMenuEditWithError(menuId, "저장할 아이템을 찾지 못했습니다. 새로고침 후 다시 시도해주세요.");
+    if (error) redirectToMenuEditWithError(menuId, `아이템 draft 저장에 실패했어요: ${error.message}`);
+    if (!updatedItemId) redirectToMenuEditWithError(menuId, "저장할 아이템을 찾지 못했어요. 새로고침 후 다시 시도해 주세요.");
     itemIdMap.set(itemId, updatedItemId);
     if (templateCapabilities.priceOptions && hasPriceOptionDraft) {
       const { data: savedPriceOptions, error: readPriceOptionsError } = await supabase
@@ -9012,7 +9012,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
           readPriceOptionsError.code === "42P01");
 
       if (readPriceOptionsError && !missingPriceOptionsTable) {
-        redirectToMenuEditWithError(menuId, `아이템 가격 옵션 확인에 실패했습니다: ${readPriceOptionsError.message}`);
+        redirectToMenuEditWithError(menuId, `아이템 가격 옵션 확인에 실패했어요: ${readPriceOptionsError.message}`);
       }
 
       if (!readPriceOptionsError) {
@@ -9033,7 +9033,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
             .eq("menu_site_id", menuId)
             .eq("menu_item_id", itemId);
           if (updatePriceOptionError) {
-            redirectToMenuEditWithError(menuId, `아이템 가격 옵션 저장에 실패했습니다: ${updatePriceOptionError.message}`);
+            redirectToMenuEditWithError(menuId, `아이템 가격 옵션 저장에 실패했어요: ${updatePriceOptionError.message}`);
           }
         }
 
@@ -9045,7 +9045,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
           }));
           const { error: insertPriceOptionsError } = await supabase.from("menu_item_price_options").insert(priceOptionInserts);
           if (insertPriceOptionsError) {
-            redirectToMenuEditWithError(menuId, `아이템 가격 옵션 저장에 실패했습니다: ${insertPriceOptionsError.message}`);
+            redirectToMenuEditWithError(menuId, `아이템 가격 옵션 저장에 실패했어요: ${insertPriceOptionsError.message}`);
           }
         }
 
@@ -9057,7 +9057,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
             .eq("menu_item_id", itemId)
             .in("id", plan.deleteIds);
           if (deletePriceOptionsError) {
-            redirectToMenuEditWithError(menuId, `아이템 가격 옵션 정리에 실패했습니다: ${deletePriceOptionsError.message}`);
+            redirectToMenuEditWithError(menuId, `아이템 가격 옵션 정리에 실패했어요: ${deletePriceOptionsError.message}`);
           }
         }
       }
@@ -9072,7 +9072,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     if (badgeStyleDrafts.length > 0) {
       // Read again: the layout mode above may have just saved page_settings.
       const { data: currentSite, error: currentSiteError } = await supabase.from("menu_sites").select("page_settings").eq("id", menuId).maybeSingle();
-      if (currentSiteError) redirectToMenuEditWithError(menuId, `배지 색상 확인에 실패했습니다: ${currentSiteError.message}`);
+      if (currentSiteError) redirectToMenuEditWithError(menuId, `배지 색상 확인에 실패했어요: ${currentSiteError.message}`);
       const saved = saveBadgeStyleDrafts({ templateKey: menuSite.template_key ?? "", settings, pageSettings: currentSite?.page_settings, drafts: badgeStyleDrafts });
       settings = getJsonObject(saved.settings);
       if (saved.pageChanged) chipPageSettings = saved.pageSettings as Json;
@@ -9087,7 +9087,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
       .update({ settings, ...(chipPageSettings ? { page_settings: chipPageSettings } : {}), updated_at: now })
       .eq("id", menuId);
 
-    if (error) redirectToMenuEditWithError(menuId, `메뉴판 설정 저장에 실패했습니다: ${error.message}`);
+    if (error) redirectToMenuEditWithError(menuId, `메뉴판 설정 저장에 실패했어요: ${error.message}`);
   }
 
   itemSaveEnd("success", { mappedItemCount: itemIdMap.size });
@@ -9226,7 +9226,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
   revalidateMenuPaths(menuId, menuSite.slug);
   revalidationEnd("success");
   actionEnd("success");
-  redirectAfterEditorSave(menuId, "menu", "메뉴 관리 내용이 저장되었습니다.");
+  redirectAfterEditorSave(menuId, "menu", "메뉴 관리 내용이 저장됐어요.");
 }
 
 export async function copyMenuItemAction(formData: FormData) {
@@ -9266,12 +9266,12 @@ export async function copyMenuItemAction(formData: FormData) {
   }
 
   if (sourceItemError || !sourceItem) {
-    redirectToMenuEditWithError(menuId, sourceItemError ? `복사할 아이템 확인에 실패했습니다: ${sourceItemError.message}` : "복사할 아이템을 찾을 수 없습니다.");
+    redirectToMenuEditWithError(menuId, sourceItemError ? `복사할 아이템 확인에 실패했어요: ${sourceItemError.message}` : "복사할 아이템을 찾을 수 없어요.");
   }
 
   const categoryId = sourceItem.category_id;
   if (!categoryId) {
-    redirectToMenuEditWithError(menuId, "카테고리가 없는 아이템은 복사할 수 없습니다.");
+    redirectToMenuEditWithError(menuId, "카테고리가 없는 아이템은 복사할 수 없어요.");
   }
 
   await assertCategoryBelongsToMenuSite(supabase, menuId, categoryId);
@@ -9283,11 +9283,11 @@ export async function copyMenuItemAction(formData: FormData) {
     .eq("category_id", categoryId);
 
   if (categoryItemCountError) {
-    redirectToMenuEditWithError(menuId, `아이템 개수 확인에 실패했습니다: ${categoryItemCountError.message}`);
+    redirectToMenuEditWithError(menuId, `아이템 개수 확인에 실패했어요: ${categoryItemCountError.message}`);
   }
 
   if ((categoryItemCount ?? 0) >= MENU_LIMITS.maxItemsPerCategory) {
-    redirectToMenuEditWithError(menuId, `이 카테고리에는 아이템을 최대 ${MENU_LIMITS.maxItemsPerCategory}개까지 추가할 수 있습니다.`);
+    redirectToMenuEditWithError(menuId, `이 카테고리에는 아이템을 최대 ${MENU_LIMITS.maxItemsPerCategory}개까지 추가할 수 있어요.`);
   }
 
   const { count: totalItemCount, error: totalItemCountError } = await supabase
@@ -9296,11 +9296,11 @@ export async function copyMenuItemAction(formData: FormData) {
     .eq("menu_site_id", menuId);
 
   if (totalItemCountError) {
-    redirectToMenuEditWithError(menuId, `전체 아이템 개수 확인에 실패했습니다: ${totalItemCountError.message}`);
+    redirectToMenuEditWithError(menuId, `전체 아이템 개수 확인에 실패했어요: ${totalItemCountError.message}`);
   }
 
   if ((totalItemCount ?? 0) >= MENU_LIMITS.maxItemsPerSite) {
-    redirectToMenuEditWithError(menuId, `한 메뉴판에는 아이템을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있습니다.`);
+    redirectToMenuEditWithError(menuId, `한 메뉴판에는 아이템을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`);
   }
 
   const itemWithOptionalBadgeLabel = sourceItem as typeof sourceItem & { badge_label?: string | null };
@@ -9339,7 +9339,7 @@ export async function copyMenuItemAction(formData: FormData) {
   }
 
   if (copiedItemError || !copiedItem) {
-    redirectToMenuEditWithError(menuId, copiedItemError ? `아이템 복사에 실패했습니다: ${copiedItemError.message}` : "아이템 복사에 실패했습니다.");
+    redirectToMenuEditWithError(menuId, copiedItemError ? `아이템 복사에 실패했어요: ${copiedItemError.message}` : "아이템 복사에 실패했어요.");
   }
 
   const { data: sourcePriceOptions, error: priceOptionsError } = await supabase
@@ -9355,7 +9355,7 @@ export async function copyMenuItemAction(formData: FormData) {
     !priceOptionsError.message.toLowerCase().includes("does not exist") &&
     priceOptionsError.code !== "42P01"
   ) {
-    redirectToMenuEditWithError(menuId, `아이템 복사 중 가격 옵션 확인에 실패했습니다: ${priceOptionsError.message}`);
+    redirectToMenuEditWithError(menuId, `아이템 복사 중 가격 옵션 확인에 실패했어요: ${priceOptionsError.message}`);
   }
 
   const priceOptionPayloads: MenuItemPriceOptionInsert[] = (sourcePriceOptions ?? []).slice(0, maxPriceOptionsPerItem).map((option) => ({
@@ -9371,7 +9371,7 @@ export async function copyMenuItemAction(formData: FormData) {
   if (priceOptionPayloads.length > 0) {
     const { error: copyPriceOptionsError } = await supabase.from("menu_item_price_options").insert(priceOptionPayloads);
     if (copyPriceOptionsError) {
-      redirectToMenuEditWithError(menuId, `아이템은 복사되었지만 가격 옵션 복사에 실패했습니다: ${copyPriceOptionsError.message}`);
+      redirectToMenuEditWithError(menuId, `아이템은 복사되었지만 가격 옵션 복사에 실패했어요: ${copyPriceOptionsError.message}`);
     }
   }
 
@@ -9387,7 +9387,7 @@ export async function copyMenuItemAction(formData: FormData) {
     !traitsError.message.toLowerCase().includes("does not exist") &&
     traitsError.code !== "42P01"
   ) {
-    redirectToMenuEditWithError(menuId, `아이템 복사 중 맛/특징 지표 확인에 실패했습니다: ${traitsError.message}`);
+    redirectToMenuEditWithError(menuId, `아이템 복사 중 맛/특징 지표 확인에 실패했어요: ${traitsError.message}`);
   }
 
   const traitPayloads: MenuItemTraitInsert[] = (sourceTraits ?? []).map((trait) => ({
@@ -9403,7 +9403,7 @@ export async function copyMenuItemAction(formData: FormData) {
   if (traitPayloads.length > 0) {
     const { error: copyTraitsError } = await supabase.from("menu_item_traits").insert(traitPayloads);
     if (copyTraitsError) {
-      redirectToMenuEditWithError(menuId, `아이템은 복사되었지만 맛/특징 지표 복사에 실패했습니다: ${copyTraitsError.message}`);
+      redirectToMenuEditWithError(menuId, `아이템은 복사되었지만 맛/특징 지표 복사에 실패했어요: ${copyTraitsError.message}`);
     }
   }
 
@@ -9411,7 +9411,7 @@ export async function copyMenuItemAction(formData: FormData) {
   const templateType = getTemplateType(menuSite.template_key);
   redirect(getEditPath(menuId, {
     tab: "menu",
-    message: templateType === "price_list" ? "서비스가 복사되었습니다." : "메뉴 아이템이 복사되었습니다.",
+    message: templateType === "price_list" ? "서비스가 복사됐어요." : "메뉴 아이템이 복사됐어요.",
     editingItemId: copiedItem.id,
   }));
 }
@@ -9422,7 +9422,7 @@ export async function reorderMenuItemsAction(formData: FormData) {
   const orderedIds = getOrderedIds(formData);
 
   if (!menuId || !categoryId || orderedIds.length === 0) {
-    redirectToMenuEditWithError(menuId, "아이템 순서를 저장할 항목이 없습니다.");
+    redirectToMenuEditWithError(menuId, "아이템 순서를 저장할 항목이 없어요.");
   }
 
   const { supabase, menuSite } = await requireOwnedMenuSite(menuId);
@@ -9434,14 +9434,14 @@ export async function reorderMenuItemsAction(formData: FormData) {
     .eq("category_id", categoryId);
 
   if (itemsError) {
-    redirectToMenuEditWithError(menuId, `아이템 순서 확인에 실패했습니다: ${itemsError.message}`);
+    redirectToMenuEditWithError(menuId, `아이템 순서 확인에 실패했어요: ${itemsError.message}`);
   }
 
   const itemIds = new Set((currentItems ?? []).map((item) => item.id));
   const canSaveOrder = orderedIds.length === itemIds.size && orderedIds.every((id) => itemIds.has(id));
 
   if (!canSaveOrder) {
-    redirectToMenuEditWithError(menuId, "현재 아이템 목록과 순서 정보가 일치하지 않습니다. 새로고침 후 다시 시도해주세요.");
+    redirectToMenuEditWithError(menuId, "현재 아이템 목록과 순서 정보가 일치하지 않아요. 새로고침 후 다시 시도해 주세요.");
   }
 
   const results = await Promise.all(
@@ -9452,11 +9452,11 @@ export async function reorderMenuItemsAction(formData: FormData) {
   const error = results.find((result) => result.error)?.error;
 
   if (error) {
-    redirectToMenuEditWithError(menuId, `아이템 순서 저장에 실패했습니다: ${error.message}`);
+    redirectToMenuEditWithError(menuId, `아이템 순서 저장에 실패했어요: ${error.message}`);
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "아이템 순서가 저장되었습니다.");
+  redirectToMenuEdit(menuId, "아이템 순서가 저장됐어요.");
 }
 
 export async function deleteMenuItemAction(formData: FormData) {
@@ -9477,7 +9477,7 @@ export async function deleteMenuItemAction(formData: FormData) {
     .eq("menu_item_id", itemId);
 
   if (countError) {
-    redirectToMenuEditWithError(menuId, `하위 맛/특징 지표 확인에 실패했습니다: ${countError.message}`);
+    redirectToMenuEditWithError(menuId, `하위 맛/특징 지표 확인에 실패했어요: ${countError.message}`);
   }
 
   if ((count ?? 0) > 0) {
@@ -9488,11 +9488,11 @@ export async function deleteMenuItemAction(formData: FormData) {
       .eq("menu_site_id", menuId);
 
     if (hideError) {
-      redirectToMenuEditWithError(menuId, `아이템 숨김 처리에 실패했습니다: ${hideError.message}`);
+      redirectToMenuEditWithError(menuId, `아이템 숨김 처리에 실패했어요: ${hideError.message}`);
     }
 
     revalidateMenuPaths(menuId, menuSite.slug);
-    redirectToMenuEdit(menuId, "하위 맛/특징 지표가 있어 삭제하지 않고 메뉴판 표시를 껐습니다.");
+    redirectToMenuEdit(menuId, "하위 맛/특징 지표가 있어 삭제하지 않고 메뉴판 표시를 껐어요.");
   }
 
   const { error } = await supabase
@@ -9502,17 +9502,17 @@ export async function deleteMenuItemAction(formData: FormData) {
     .eq("menu_site_id", menuId);
 
   if (error) {
-    redirectToMenuEditWithError(menuId, `아이템 삭제에 실패했습니다: ${error.message}`);
+    redirectToMenuEditWithError(menuId, `아이템 삭제에 실패했어요: ${error.message}`);
   }
 
   const removeError = await removeMenuImagePath(supabase, menuId, item.image_path);
 
   if (removeError) {
-    redirectToMenuEditWithError(menuId, `아이템은 삭제되었지만 Storage 이미지 정리에 실패했습니다: ${removeError.message}`);
+    redirectToMenuEditWithError(menuId, `아이템은 삭제되었지만 Storage 이미지 정리에 실패했어요: ${removeError.message}`);
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "아이템이 삭제되었습니다.");
+  redirectToMenuEdit(menuId, "아이템이 삭제됐어요.");
 }
 
 export async function createMenuItemPriceOptionAction(formData: FormData) {
@@ -9532,7 +9532,7 @@ export async function createMenuItemPriceOptionAction(formData: FormData) {
     .eq("menu_item_id", itemId);
 
   if (optionCountError) {
-    redirectToMenuEditWithError(menuId, `가격 옵션 개수 확인에 실패했습니다: ${optionCountError.message}`);
+    redirectToMenuEditWithError(menuId, `가격 옵션 개수 확인에 실패했어요: ${optionCountError.message}`);
   }
 
   if ((optionCount ?? 0) >= maxPriceOptionsPerItem) {
@@ -9548,10 +9548,10 @@ export async function createMenuItemPriceOptionAction(formData: FormData) {
   };
   const { error } = await supabase.from("menu_item_price_options").insert(payload);
 
-  if (error) redirectToMenuEditWithError(menuId, `가격 옵션 추가에 실패했습니다: ${error.message}`);
+  if (error) redirectToMenuEditWithError(menuId, `가격 옵션 추가에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "가격 옵션이 추가되었습니다.");
+  redirectToMenuEdit(menuId, "가격 옵션이 추가됐어요.");
 }
 
 export async function updateMenuItemPriceOptionAction(formData: FormData) {
@@ -9566,10 +9566,10 @@ export async function updateMenuItemPriceOptionAction(formData: FormData) {
   const payload: MenuItemPriceOptionUpdate = { ...payloadInput, updated_at: new Date().toISOString() };
   const { error } = await supabase.from("menu_item_price_options").update(payload).eq("id", priceOptionId).eq("menu_site_id", menuId);
 
-  if (error) redirectToMenuEditWithError(menuId, `가격 옵션 저장에 실패했습니다: ${error.message}`);
+  if (error) redirectToMenuEditWithError(menuId, `가격 옵션 저장에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "가격 옵션이 저장되었습니다.");
+  redirectToMenuEdit(menuId, "가격 옵션이 저장됐어요.");
 }
 
 export async function deleteMenuItemPriceOptionAction(formData: FormData) {
@@ -9581,10 +9581,10 @@ export async function deleteMenuItemPriceOptionAction(formData: FormData) {
   await assertPriceOptionBelongsToMenuSite(supabase, menuId, priceOptionId);
   const { error } = await supabase.from("menu_item_price_options").delete().eq("id", priceOptionId).eq("menu_site_id", menuId);
 
-  if (error) redirectToMenuEditWithError(menuId, `가격 옵션 삭제에 실패했습니다: ${error.message}`);
+  if (error) redirectToMenuEditWithError(menuId, `가격 옵션 삭제에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "가격 옵션이 삭제되었습니다.");
+  redirectToMenuEdit(menuId, "가격 옵션이 삭제됐어요.");
 }
 
 export async function createMenuItemTraitAction(formData: FormData) {
@@ -9602,11 +9602,11 @@ export async function createMenuItemTraitAction(formData: FormData) {
     .eq("menu_item_id", itemId);
 
   if (traitCountError) {
-    redirectToMenuEditWithError(menuId, `맛/특징 지표 개수 확인에 실패했습니다: ${traitCountError.message}`);
+    redirectToMenuEditWithError(menuId, `맛/특징 지표 개수 확인에 실패했어요: ${traitCountError.message}`);
   }
 
   if ((traitCount ?? 0) >= MENU_LIMITS.maxTraitsPerItem) {
-    redirectToMenuEditWithError(menuId, `맛/특징 지표는 아이템당 최대 ${MENU_LIMITS.maxTraitsPerItem}개까지 등록할 수 있습니다.`);
+    redirectToMenuEditWithError(menuId, `맛/특징 지표는 아이템당 최대 ${MENU_LIMITS.maxTraitsPerItem}개까지 등록할 수 있어요.`);
   }
 
   const validation = validateMenuItemTrait({
@@ -9626,10 +9626,10 @@ export async function createMenuItemTraitAction(formData: FormData) {
   };
   const { error } = await supabase.from("menu_item_traits").insert(payload);
 
-  if (error) redirectToMenuEditWithError(menuId, `맛/특징 지표 추가에 실패했습니다: ${error.message}`);
+  if (error) redirectToMenuEditWithError(menuId, `맛/특징 지표 추가에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "맛/특징 지표가 추가되었습니다.");
+  redirectToMenuEdit(menuId, "맛/특징 지표가 추가됐어요.");
 }
 
 export async function updateMenuItemTraitAction(formData: FormData) {
@@ -9653,10 +9653,10 @@ export async function updateMenuItemTraitAction(formData: FormData) {
   const payload: MenuItemTraitUpdate = { ...validation.trait, updated_at: new Date().toISOString() };
   const { error } = await supabase.from("menu_item_traits").update(payload).eq("id", traitId).eq("menu_site_id", menuId);
 
-  if (error) redirectToMenuEditWithError(menuId, `맛/특징 지표 저장에 실패했습니다: ${error.message}`);
+  if (error) redirectToMenuEditWithError(menuId, `맛/특징 지표 저장에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "맛/특징 지표가 저장되었습니다.");
+  redirectToMenuEdit(menuId, "맛/특징 지표가 저장됐어요.");
 }
 
 export async function deleteMenuItemTraitAction(formData: FormData) {
@@ -9668,10 +9668,10 @@ export async function deleteMenuItemTraitAction(formData: FormData) {
   await assertTraitBelongsToMenuSite(supabase, menuId, traitId);
   const { error } = await supabase.from("menu_item_traits").delete().eq("id", traitId).eq("menu_site_id", menuId);
 
-  if (error) redirectToMenuEditWithError(menuId, `맛/특징 지표 삭제에 실패했습니다: ${error.message}`);
+  if (error) redirectToMenuEditWithError(menuId, `맛/특징 지표 삭제에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToMenuEdit(menuId, "맛/특징 지표가 삭제되었습니다.");
+  redirectToMenuEdit(menuId, "맛/특징 지표가 삭제됐어요.");
 }
 
 export async function createChefAction(formData: FormData) {
@@ -9683,9 +9683,9 @@ export async function createChefAction(formData: FormData) {
   const chefRole = getString(formData, "chef_role");
   const chefDescription = getString(formData, "chef_description");
 
-  if (!chefName) redirectToTabEditWithError(menuId, "about", "셰프/인물 이름을 입력해주세요.");
-  if (!chefRole) redirectToTabEditWithError(menuId, "about", "셰프/인물 역할을 입력해주세요.");
-  if (!chefDescription) redirectToTabEditWithError(menuId, "about", "셰프/인물 소개를 입력해주세요.");
+  if (!chefName) redirectToTabEditWithError(menuId, "about", "셰프/인물 이름을 입력해 주세요.");
+  if (!chefRole) redirectToTabEditWithError(menuId, "about", "셰프/인물 역할을 입력해 주세요.");
+  if (!chefDescription) redirectToTabEditWithError(menuId, "about", "셰프/인물 소개를 입력해 주세요.");
   validateRequiredText(menuId, chefName, "셰프/인물 이름", MENU_FIELD_LIMITS.menuChefs.chefName, "about");
   validateRequiredText(menuId, chefRole, "셰프/인물 역할", MENU_FIELD_LIMITS.menuChefs.chefRole, "about");
   validateRequiredText(menuId, chefDescription, "셰프/인물 소개", MENU_FIELD_LIMITS.menuChefs.chefDescription, "about");
@@ -9695,9 +9695,9 @@ export async function createChefAction(formData: FormData) {
     .select("id", { count: "exact", head: true })
     .eq("menu_site_id", menuId);
 
-  if (chefCountError) redirectToTabEditWithError(menuId, "about", `셰프/인물 개수 확인에 실패했습니다: ${chefCountError.message}`);
+  if (chefCountError) redirectToTabEditWithError(menuId, "about", `셰프/인물 개수 확인에 실패했어요: ${chefCountError.message}`);
   if ((chefCount ?? 0) >= MENU_LIMITS.maxChefsPerSite) {
-    redirectToTabEditWithError(menuId, "about", `셰프/인물 정보는 최대 ${MENU_LIMITS.maxChefsPerSite}명까지 등록할 수 있습니다.`);
+    redirectToTabEditWithError(menuId, "about", `셰프/인물 정보는 최대 ${MENU_LIMITS.maxChefsPerSite}명까지 등록할 수 있어요.`);
   }
 
   const payload: MenuChefInsert = {
@@ -9710,10 +9710,10 @@ export async function createChefAction(formData: FormData) {
   };
   const { error } = await supabase.from("menu_chefs").insert(payload);
 
-  if (error) redirectToTabEditWithError(menuId, "about", `셰프/인물 추가에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "about", `셰프/인물 추가에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "about", "셰프/인물 정보가 추가되었습니다.");
+  redirectToTabEdit(menuId, "about", "셰프/인물 정보가 추가됐어요.");
 }
 
 export async function updateChefAction(formData: FormData) {
@@ -9727,9 +9727,9 @@ export async function updateChefAction(formData: FormData) {
   const chefRole = getString(formData, "chef_role");
   const chefDescription = getString(formData, "chef_description");
 
-  if (!chefName) redirectToTabEditWithError(menuId, "about", "셰프/인물 이름을 입력해주세요.");
-  if (!chefRole) redirectToTabEditWithError(menuId, "about", "셰프/인물 역할을 입력해주세요.");
-  if (!chefDescription) redirectToTabEditWithError(menuId, "about", "셰프/인물 소개를 입력해주세요.");
+  if (!chefName) redirectToTabEditWithError(menuId, "about", "셰프/인물 이름을 입력해 주세요.");
+  if (!chefRole) redirectToTabEditWithError(menuId, "about", "셰프/인물 역할을 입력해 주세요.");
+  if (!chefDescription) redirectToTabEditWithError(menuId, "about", "셰프/인물 소개를 입력해 주세요.");
   validateRequiredText(menuId, chefName, "셰프/인물 이름", MENU_FIELD_LIMITS.menuChefs.chefName, "about");
   validateRequiredText(menuId, chefRole, "셰프/인물 역할", MENU_FIELD_LIMITS.menuChefs.chefRole, "about");
   validateRequiredText(menuId, chefDescription, "셰프/인물 소개", MENU_FIELD_LIMITS.menuChefs.chefDescription, "about");
@@ -9744,10 +9744,10 @@ export async function updateChefAction(formData: FormData) {
   };
   const { error } = await supabase.from("menu_chefs").update(payload).eq("id", chefId).eq("menu_site_id", menuId);
 
-  if (error) redirectToTabEditWithError(menuId, "about", `셰프/인물 저장에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "about", `셰프/인물 저장에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "about", "셰프/인물 정보가 저장되었습니다.");
+  redirectToTabEdit(menuId, "about", "셰프/인물 정보가 저장됐어요.");
 }
 
 export async function deleteChefAction(formData: FormData) {
@@ -9759,16 +9759,16 @@ export async function deleteChefAction(formData: FormData) {
   const chef = await assertChefBelongsToMenuSite(supabase, menuId, chefId);
   const { error } = await supabase.from("menu_chefs").delete().eq("id", chefId).eq("menu_site_id", menuId);
 
-  if (error) redirectToTabEditWithError(menuId, "about", `셰프/인물 삭제에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "about", `셰프/인물 삭제에 실패했어요: ${error.message}`);
 
   const removeError = await removeMenuImagePath(supabase, menuId, chef.chef_image_path);
 
   if (removeError) {
-    redirectToTabEditWithError(menuId, "about", `셰프/인물 정보는 삭제되었지만 Storage 이미지 정리에 실패했습니다: ${removeError.message}`);
+    redirectToTabEditWithError(menuId, "about", `셰프/인물 정보는 삭제되었지만 Storage 이미지 정리에 실패했어요: ${removeError.message}`);
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "about", "셰프/인물 정보가 삭제되었습니다.");
+  redirectToTabEdit(menuId, "about", "셰프/인물 정보가 삭제됐어요.");
 }
 
 export async function createEventAction(formData: FormData) {
@@ -9779,8 +9779,8 @@ export async function createEventAction(formData: FormData) {
   const title = getString(formData, "event_title");
   const description = getString(formData, "event_description");
 
-  if (!title) redirectToTabEditWithError(menuId, "events", "이벤트 제목을 입력해주세요.");
-  if (!description) redirectToTabEditWithError(menuId, "events", "이벤트 설명을 입력해주세요.");
+  if (!title) redirectToTabEditWithError(menuId, "events", "이벤트 제목을 입력해 주세요.");
+  if (!description) redirectToTabEditWithError(menuId, "events", "이벤트 설명을 입력해 주세요.");
   validateRequiredText(menuId, title, "이벤트 제목", MENU_FIELD_LIMITS.menuEvents.eventTitle, "events");
   validateRequiredText(menuId, description, "이벤트 설명", MENU_FIELD_LIMITS.menuEvents.eventDescription, "events");
   validateOptionalText(menuId, getNullableString(formData, "event_subtitle"), "이벤트 부제목", MENU_FIELD_LIMITS.menuEvents.eventSubtitle, "events");
@@ -9799,9 +9799,9 @@ export async function createEventAction(formData: FormData) {
     .select("id", { count: "exact", head: true })
     .eq("menu_site_id", menuId);
 
-  if (eventCountError) redirectToTabEditWithError(menuId, "events", `이벤트 개수 확인에 실패했습니다: ${eventCountError.message}`);
+  if (eventCountError) redirectToTabEditWithError(menuId, "events", `이벤트 개수 확인에 실패했어요: ${eventCountError.message}`);
   if ((eventCount ?? 0) >= MENU_LIMITS.maxEventsPerSite) {
-    redirectToTabEditWithError(menuId, "events", `이벤트는 최대 ${MENU_LIMITS.maxEventsPerSite}개까지 등록할 수 있습니다.`);
+    redirectToTabEditWithError(menuId, "events", `이벤트는 최대 ${MENU_LIMITS.maxEventsPerSite}개까지 등록할 수 있어요.`);
   }
 
   const payload: MenuEventInsert = {
@@ -9823,10 +9823,10 @@ export async function createEventAction(formData: FormData) {
   };
   const { error } = await supabase.from("menu_events").insert(payload);
 
-  if (error) redirectToTabEditWithError(menuId, "events", `이벤트 추가에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "events", `이벤트 추가에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "events", "이벤트가 추가되었습니다.");
+  redirectToTabEdit(menuId, "events", "이벤트가 추가됐어요.");
 }
 
 export async function updateEventAction(formData: FormData) {
@@ -9839,8 +9839,8 @@ export async function updateEventAction(formData: FormData) {
   const title = getString(formData, "event_title");
   const description = getString(formData, "event_description");
 
-  if (!title) redirectToTabEditWithError(menuId, "events", "이벤트 제목을 입력해주세요.");
-  if (!description) redirectToTabEditWithError(menuId, "events", "이벤트 설명을 입력해주세요.");
+  if (!title) redirectToTabEditWithError(menuId, "events", "이벤트 제목을 입력해 주세요.");
+  if (!description) redirectToTabEditWithError(menuId, "events", "이벤트 설명을 입력해 주세요.");
   validateRequiredText(menuId, title, "이벤트 제목", MENU_FIELD_LIMITS.menuEvents.eventTitle, "events");
   validateRequiredText(menuId, description, "이벤트 설명", MENU_FIELD_LIMITS.menuEvents.eventDescription, "events");
   validateOptionalText(menuId, getNullableString(formData, "event_subtitle"), "이벤트 부제목", MENU_FIELD_LIMITS.menuEvents.eventSubtitle, "events");
@@ -9873,10 +9873,10 @@ export async function updateEventAction(formData: FormData) {
   };
   const { error } = await supabase.from("menu_events").update(payload).eq("id", eventId).eq("menu_site_id", menuId);
 
-  if (error) redirectToTabEditWithError(menuId, "events", `이벤트 저장에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "events", `이벤트 저장에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "events", "이벤트가 저장되었습니다.");
+  redirectToTabEdit(menuId, "events", "이벤트가 저장됐어요.");
 }
 
 export async function deleteEventAction(formData: FormData) {
@@ -9888,16 +9888,16 @@ export async function deleteEventAction(formData: FormData) {
   const event = await assertEventBelongsToMenuSite(supabase, menuId, eventId);
   const { error } = await supabase.from("menu_events").delete().eq("id", eventId).eq("menu_site_id", menuId);
 
-  if (error) redirectToTabEditWithError(menuId, "events", `이벤트 삭제에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "events", `이벤트 삭제에 실패했어요: ${error.message}`);
 
   const removeError = await removeMenuImagePath(supabase, menuId, event.event_image_path);
 
   if (removeError) {
-    redirectToTabEditWithError(menuId, "events", `이벤트는 삭제되었지만 Storage 이미지 정리에 실패했습니다: ${removeError.message}`);
+    redirectToTabEditWithError(menuId, "events", `이벤트는 삭제되었지만 Storage 이미지 정리에 실패했어요: ${removeError.message}`);
   }
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "events", "이벤트가 삭제되었습니다.");
+  redirectToTabEdit(menuId, "events", "이벤트가 삭제됐어요.");
 }
 
 async function validateSocialLinkForm(menuId: string, formData: FormData) {
@@ -9906,13 +9906,13 @@ async function validateSocialLinkForm(menuId: string, formData: FormData) {
   const displayName = getString(formData, "social_display_name");
   const url = getString(formData, "social_url");
 
-  if (!isSocialLinkType(type)) redirectToTabEditWithError(menuId, "about", "SNS 종류를 선택해주세요.");
-  if (!label) redirectToTabEditWithError(menuId, "about", "SNS 화면 표시 라벨을 입력해주세요.");
-  if (!displayName) redirectToTabEditWithError(menuId, "about", "SNS 아이디/표시명을 입력해주세요.");
+  if (!isSocialLinkType(type)) redirectToTabEditWithError(menuId, "about", "SNS 종류를 선택해 주세요.");
+  if (!label) redirectToTabEditWithError(menuId, "about", "SNS 화면 표시 라벨을 입력해 주세요.");
+  if (!displayName) redirectToTabEditWithError(menuId, "about", "SNS 아이디/표시명을 입력해 주세요.");
   validateRequiredText(menuId, label, "SNS 화면 표시 라벨", MENU_FIELD_LIMITS.menuSocialLinks.label, "about");
   validateRequiredText(menuId, displayName, "SNS 아이디/표시명", MENU_FIELD_LIMITS.menuSocialLinks.displayName, "about");
   validateRequiredText(menuId, url, "SNS URL", MENU_FIELD_LIMITS.menuSocialLinks.url, "about");
-  if (!/^https?:\/\//i.test(url)) redirectToTabEditWithError(menuId, "about", "SNS URL은 http:// 또는 https://로 시작해야 합니다.");
+  if (!/^https?:\/\//i.test(url)) redirectToTabEditWithError(menuId, "about", "SNS URL은 http:// 또는 https://로 시작해야 해요.");
 
   return {
     type,
@@ -9936,21 +9936,21 @@ export async function createSocialLinkAction(formData: FormData) {
     .select("id, type")
     .eq("menu_site_id", menuId);
 
-  if (existingError) redirectToTabEditWithError(menuId, "about", `SNS 링크 확인에 실패했습니다: ${existingError.message}`);
+  if (existingError) redirectToTabEditWithError(menuId, "about", `SNS 링크 확인에 실패했어요: ${existingError.message}`);
   if ((existingLinks ?? []).length >= MENU_LIMITS.maxSocialLinksPerSite) {
-    redirectToTabEditWithError(menuId, "about", `SNS 링크는 최대 ${MENU_LIMITS.maxSocialLinksPerSite}개까지 등록할 수 있습니다.`);
+    redirectToTabEditWithError(menuId, "about", `SNS 링크는 최대 ${MENU_LIMITS.maxSocialLinksPerSite}개까지 등록할 수 있어요.`);
   }
   if ((existingLinks ?? []).some((link) => link.type === payloadInput.type)) {
-    redirectToTabEditWithError(menuId, "about", "같은 SNS 종류는 한 번만 등록할 수 있습니다.");
+    redirectToTabEditWithError(menuId, "about", "같은 SNS 종류는 한 번만 등록할 수 있어요.");
   }
 
   const payload: MenuSocialLinkInsert = { menu_site_id: menuId, ...payloadInput };
   const { error } = await supabase.from("menu_social_links").insert(payload);
 
-  if (error) redirectToTabEditWithError(menuId, "about", `SNS 링크 추가에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "about", `SNS 링크 추가에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "about", "SNS 링크가 추가되었습니다.");
+  redirectToTabEdit(menuId, "about", "SNS 링크가 추가됐어요.");
 }
 
 export async function updateSocialLinkAction(formData: FormData) {
@@ -9970,16 +9970,16 @@ export async function updateSocialLinkAction(formData: FormData) {
     .neq("id", socialLinkId)
     .maybeSingle();
 
-  if (duplicateError) redirectToTabEditWithError(menuId, "about", `SNS 중복 확인에 실패했습니다: ${duplicateError.message}`);
-  if (duplicate) redirectToTabEditWithError(menuId, "about", "같은 SNS 종류는 한 번만 등록할 수 있습니다.");
+  if (duplicateError) redirectToTabEditWithError(menuId, "about", `SNS 중복 확인에 실패했어요: ${duplicateError.message}`);
+  if (duplicate) redirectToTabEditWithError(menuId, "about", "같은 SNS 종류는 한 번만 등록할 수 있어요.");
 
   const payload: MenuSocialLinkUpdate = { ...payloadInput, updated_at: new Date().toISOString() };
   const { error } = await supabase.from("menu_social_links").update(payload).eq("id", socialLinkId).eq("menu_site_id", menuId);
 
-  if (error) redirectToTabEditWithError(menuId, "about", `SNS 링크 저장에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "about", `SNS 링크 저장에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "about", "SNS 링크가 저장되었습니다.");
+  redirectToTabEdit(menuId, "about", "SNS 링크가 저장됐어요.");
 }
 
 export async function deleteSocialLinkAction(formData: FormData) {
@@ -9991,10 +9991,10 @@ export async function deleteSocialLinkAction(formData: FormData) {
   await assertSocialLinkBelongsToMenuSite(supabase, menuId, socialLinkId);
   const { error } = await supabase.from("menu_social_links").delete().eq("id", socialLinkId).eq("menu_site_id", menuId);
 
-  if (error) redirectToTabEditWithError(menuId, "about", `SNS 링크 삭제에 실패했습니다: ${error.message}`);
+  if (error) redirectToTabEditWithError(menuId, "about", `SNS 링크 삭제에 실패했어요: ${error.message}`);
 
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectToTabEdit(menuId, "about", "SNS 링크가 삭제되었습니다.");
+  redirectToTabEdit(menuId, "about", "SNS 링크가 삭제됐어요.");
 }
 
 /** Existing owner/staff write gate; stores only validated menu-owned Storage images. */
@@ -10002,23 +10002,23 @@ export async function updateMenuPopupSettingsAction(formData: FormData) {
   const menuId = getString(formData, "menuId");
   if (!menuId) redirect("/mypage?error=missing-menu-id");
   const { supabase, menuSite } = await requireOwnedMenuSite(menuId);
-  if (menuSite.template_key === "display_menu_a") redirectToTabEditWithError(menuId, "advertising", "이 메뉴판은 광고 팝업을 지원하지 않습니다.");
+  if (menuSite.template_key === "display_menu_a") redirectToTabEditWithError(menuId, "advertising", "이 메뉴판은 광고 팝업을 지원하지 않아요.");
   let raw: unknown;
   try { raw = JSON.parse(getString(formData, "popup_images") || "[]"); }
-  catch { redirectToTabEditWithError(menuId, "advertising", "광고 이미지 정보를 확인해주세요."); }
-  if (!Array.isArray(raw) || raw.length > MAX_MENU_POPUP_IMAGES) redirectToTabEditWithError(menuId, "advertising", "광고 이미지는 최대 3개까지 등록할 수 있습니다.");
+  catch { redirectToTabEditWithError(menuId, "advertising", "광고 이미지 정보를 확인해 주세요."); }
+  if (!Array.isArray(raw) || raw.length > MAX_MENU_POPUP_IMAGES) redirectToTabEditWithError(menuId, "advertising", "광고 이미지는 최대 3개까지 등록할 수 있어요.");
   const images: MenuPopupImage[] = [];
   for (const entry of raw) {
     if (!entry || typeof entry !== "object" || typeof entry.imageUrl !== "string" || typeof entry.imagePath !== "string" || !validateMenuPopupImage(entry, menuId, process.env.NEXT_PUBLIC_SUPABASE_URL ?? "")) {
-      redirectToTabEditWithError(menuId, "advertising", "광고 이미지는 이 메뉴판에 직접 등록한 이미지만 사용할 수 있습니다.");
+      redirectToTabEditWithError(menuId, "advertising", "광고 이미지는 이 메뉴판에 직접 등록한 이미지만 사용할 수 있어요.");
     }
     images.push({ imageUrl: entry.imageUrl, imagePath: entry.imagePath });
   }
   const enabled = getBoolean(formData, "popup_enabled");
-  if (enabled && !images.length) redirectToTabEditWithError(menuId, "advertising", "광고 이미지를 1개 이상 등록해주세요.");
+  if (enabled && !images.length) redirectToTabEditWithError(menuId, "advertising", "광고 이미지를 1개 이상 등록해 주세요.");
   const settings = { ...getJsonObject(menuSite.settings), advertisementPopup: { enabled, images } };
   const { error } = await supabase.from("menu_sites").update({ settings, updated_at: new Date().toISOString() }).eq("id", menuId);
-  if (error) redirectToTabEditWithError(menuId, "advertising", "광고를 저장하지 못했습니다.");
+  if (error) redirectToTabEditWithError(menuId, "advertising", "광고를 저장하지 못했어요.");
   revalidateMenuPaths(menuId, menuSite.slug);
-  redirectAfterEditorSave(menuId, "advertising", "광고가 저장되었습니다.");
+  redirectAfterEditorSave(menuId, "advertising", "광고가 저장됐어요.");
 }

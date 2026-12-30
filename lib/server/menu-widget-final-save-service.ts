@@ -97,7 +97,7 @@ export async function saveParsedMenuWidgetsForFinalDraft(args: {
       ok: false,
       error: {
         code: "EXISTING_WIDGET_INVALID",
-        message: "기존 위젯 중 MVP 저장 경로에서 처리할 수 없는 데이터가 있습니다.",
+        message: "기존 위젯 중 MVP 저장 경로에서 처리할 수 없는 데이터가 있어요.",
         field: "widgets",
         details: existingResult.issues.map((issue) => ({
           code: issue.code,
@@ -119,7 +119,7 @@ export async function saveParsedMenuWidgetsForFinalDraft(args: {
       ok: false,
       error: {
         code: "VALIDATION_FAILED",
-        message: planResult.errors[0]?.message ?? "위젯 저장 내용을 확인해주세요.",
+        message: planResult.errors[0]?.message ?? "위젯 저장 내용을 확인해 주세요.",
         field: planResult.errors[0]?.field,
         details: planResult.errors,
       },
@@ -226,7 +226,7 @@ async function requireMenuWidgetFinalSaveContext(
       );
     }
 
-    return serviceError("DATABASE_ERROR", "메뉴판 권한을 확인하지 못했습니다.");
+    return serviceError("DATABASE_ERROR", "메뉴판 권한을 확인하지 못했어요.");
   }
 
   const { supabase } = writeAccess;
@@ -243,21 +243,21 @@ async function requireMenuWidgetFinalSaveContext(
       code: siteError.code,
       message: siteError.message,
     });
-    return serviceError("DATABASE_ERROR", "메뉴판 권한을 확인하지 못했습니다.");
+    return serviceError("DATABASE_ERROR", "메뉴판 권한을 확인하지 못했어요.");
   }
 
   if (!menuSite) {
-    return serviceError("MENU_SITE_NOT_FOUND", "메뉴판을 찾을 수 없거나 권한이 없습니다.", "menuSiteId");
+    return serviceError("MENU_SITE_NOT_FOUND", "메뉴판을 찾을 수 없거나 권한이 없어요.", "menuSiteId");
   }
 
   const capabilities = getTemplateCapabilities(menuSite.template_key);
   if (!capabilities.menuWidgets.enabled) {
-    return serviceError("UNSUPPORTED_TEMPLATE", "이 템플릿은 메뉴 위젯을 지원하지 않습니다.", "template");
+    return serviceError("UNSUPPORTED_TEMPLATE", "이 템플릿은 메뉴 위젯을 지원하지 않아요.", "template");
   }
 
   const unsupportedType = findUnsupportedWidgetType(payload.widgetDrafts, capabilities.menuWidgets.supportedTypes);
   if (unsupportedType) {
-    return serviceError("UNSUPPORTED_TEMPLATE", "이 템플릿에서 지원하지 않는 위젯 유형입니다.", "widgetDrafts.type", {
+    return serviceError("UNSUPPORTED_TEMPLATE", "이 템플릿에서 지원하지 않는 위젯 유형이에요.", "widgetDrafts.type", {
       type: unsupportedType,
     });
   }
@@ -304,20 +304,20 @@ async function validatePayloadPagesBelongToMenuSite(
       code: error.code,
       message: error.message,
     });
-    return serviceError("DATABASE_ERROR", "메뉴 페이지를 확인하지 못했습니다.");
+    return serviceError("DATABASE_ERROR", "메뉴 페이지를 확인하지 못했어요.");
   }
 
   const pagesById = new Map((pages ?? []).map((page) => [page.id, page]));
   const missingPageId = pageIds.find((pageId) => !pagesById.has(pageId));
   if (missingPageId) {
-    return serviceError("MENU_PAGE_NOT_FOUND", "메뉴 페이지를 찾을 수 없습니다.", "menuPageId", {
+    return serviceError("MENU_PAGE_NOT_FOUND", "메뉴 페이지를 찾을 수 없어요.", "menuPageId", {
       menuPageId: missingPageId,
     });
   }
 
   const mismatchedPage = pageIds.find((pageId) => pagesById.get(pageId)?.menu_site_id !== menuSiteId);
   if (mismatchedPage) {
-    return serviceError("PAGE_SITE_MISMATCH", "메뉴 페이지가 해당 메뉴판에 속하지 않습니다.", "menuPageId", {
+    return serviceError("PAGE_SITE_MISMATCH", "메뉴 페이지가 해당 메뉴판에 속하지 않아요.", "menuPageId", {
       menuPageId: mismatchedPage,
     });
   }
@@ -337,7 +337,7 @@ function validationFailure(errors: readonly MenuWidgetFinalSaveValidationError[]
     ok: false,
     error: {
       code: "VALIDATION_FAILED",
-      message: errors[0]?.message ?? "위젯 저장 내용을 확인해주세요.",
+      message: errors[0]?.message ?? "위젯 저장 내용을 확인해 주세요.",
       field: errors[0]?.field,
       details: errors,
     },

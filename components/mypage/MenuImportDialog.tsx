@@ -210,7 +210,7 @@ function LinkedTargetForm({ menu, source, editHref, onClose, onBusy, onDone, foo
       </form>
       {footer ? createPortal(<>
         {editHref ? <Link href={editHref} className="am-imp-link am-push-start">메뉴판 편집으로 가기</Link> : null}
-        <button type="button" className={amButtonClass()} disabled={pending} onClick={onClose}>닫기</button>
+        <button type="button" className={amButtonClass()} disabled={pending} onClick={onClose}>취소</button>
         <button type="submit" form={formId} className={amButtonClass({ variant: "danger-fill" })} disabled={pending || !ready}>{pending ? "해제 중…" : "연결 해제"}</button>
       </>, footer) : null}
     </>

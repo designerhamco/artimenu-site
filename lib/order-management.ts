@@ -30,7 +30,7 @@ export class OrderManagementInputError extends Error {
 export function normalizeOrderManagementId(value: unknown) {
   const normalized = typeof value === "string" ? value.trim().toLowerCase() : "";
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(normalized)) {
-    throw new OrderManagementInputError("올바른 주문 정보가 필요합니다.");
+    throw new OrderManagementInputError("올바른 주문 정보가 필요해요.");
   }
   return normalized;
 }
@@ -41,7 +41,7 @@ export function isOrderStatus(value: unknown): value is OrderStatus {
 
 export function assertOrderStatusTransition(current: unknown, next: unknown) {
   if (!isOrderStatus(current) || !isOrderStatus(next) || !ORDER_STATUS_TRANSITIONS[current].includes(next)) {
-    throw new OrderManagementInputError("현재 단계에서 요청한 주문 상태로 변경할 수 없습니다.");
+    throw new OrderManagementInputError("현재 단계에서 요청한 주문 상태로 변경할 수 없어요.");
   }
   return next;
 }

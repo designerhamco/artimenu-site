@@ -30,7 +30,7 @@ export default function MenuDesignSwitcher({ menuId, current, service, basic = f
   const currentDesign = getCatalogDesign(current);
   const showCurrentDesign = currentDesign && !getSelectableCatalogDesign(current);
   const choices = catalogDesigns.filter((candidate) => candidate.service === service);
-  const help = "같은 서비스의 모든 지원 템플릿으로 추가 요금 없이 교체할 수 있습니다. 메뉴·사진·공개 주소는 유지됩니다.";
+  const help = "같은 서비스의 모든 지원 템플릿으로 추가 요금 없이 교체할 수 있어요. 메뉴·사진·공개 주소는 유지돼요.";
 
   async function applyDesign(target = selection) {
     if (pending || disabled || target === current || !choices.some((choice) => choice.id === target)) return;
@@ -44,10 +44,10 @@ export default function MenuDesignSwitcher({ menuId, current, service, basic = f
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message);
-      toast.success("디자인이 변경되었습니다.");
+      toast.success("디자인이 변경됐어요.");
       router.refresh();
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "변경에 실패했습니다.");
+      setErrorMessage(error instanceof Error ? error.message : "변경에 실패했어요.");
     } finally {
       setPending(false);
     }
