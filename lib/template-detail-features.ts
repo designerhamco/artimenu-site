@@ -150,6 +150,8 @@ const BASIC_COVER_SHOTS: Record<string, string> = {
 function getBasicDetailFeatures(template: PublicTemplateDetail): TemplateDetailFeatureItem[] {
   const { album, supported } = getDetailFeaturePresentation(template);
   const cover = basicShot(BASIC_COVER_SHOTS[template.key] ?? "cover-real-matcha");
+  // The first-column album design has its own album screens; other album designs use the top-row ones.
+  const albumShot = (name: string) => basicShot(template.key.includes("first-column") ? name.replace("album", "album-first-column") : name);
   const items: (TemplateDetailFeatureItem & { on: boolean })[] = [
     { id: "cover", label: "대표 영역", on: supported.cover, note: null, slides: [
       { title: "대표 영역으로 시그니처를 먼저", description: "인기 메뉴와 새 메뉴 사진을 메뉴판 맨 앞에서 차례로 보여줘요.", image: cover },
@@ -157,10 +159,10 @@ function getBasicDetailFeatures(template: PublicTemplateDetail): TemplateDetailF
     ] },
     { id: "images", label: "상품 이미지", on: supported.images, note: null, slides: [
       ...(album ? [
-        { title: "앨범처럼 사진을 크게", description: "메뉴마다 큰 사진을 먼저 보여 주고, 이름과 가격은 사진 아래에 나와요.", image: basicShot("album") },
-        { title: "사진을 누르면 더 크게", description: "사진을 누르면 큰 사진으로 메뉴를 자세히 볼 수 있어요.", image: basicShot("album-zoom") },
-        { title: "앨범 사진 비율 선택", description: "1:1, 4:5, 5:4 중 메뉴 사진에 어울리는 비율을 고를 수 있어요. 화면은 4:5예요.", image: basicShot("album-ratio") },
-        { title: "글자만으로 간결하게", description: "상품 사진을 끄면 메뉴 이름과 설명 중심으로 보여줘요.", image: basicShot("album-off") },
+        { title: "앨범처럼 사진을 크게", description: "메뉴마다 큰 사진을 먼저 보여 주고, 이름과 가격은 사진 아래에 나와요.", image: albumShot("album") },
+        { title: "사진을 누르면 더 크게", description: "사진을 누르면 큰 사진으로 메뉴를 자세히 볼 수 있어요.", image: albumShot("album-zoom") },
+        { title: "앨범 사진 비율 선택", description: "1:1, 4:5, 5:4 중 메뉴 사진에 어울리는 비율을 고를 수 있어요. 화면은 4:5예요.", image: albumShot("album-ratio") },
+        { title: "글자만으로 간결하게", description: "상품 사진을 끄면 메뉴 이름과 설명 중심으로 보여줘요.", image: albumShot("album-off") },
       ] : [
         { title: "썸네일로 메뉴를 소개", description: "상품 이미지를 켜면 메뉴 이름 옆에 작은 사진이 나타나요.", image: basicShot("images-thumbs") },
         { title: "사진을 누르면 더 크게", description: "썸네일을 누르면 큰 사진으로 메뉴를 자세히 볼 수 있어요.", image: basicShot("images-zoom") },
