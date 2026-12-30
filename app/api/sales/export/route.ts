@@ -38,20 +38,23 @@ export async function GET(request: Request) {
       if (!combined) return fail("메뉴판 매출을 불러오지 못했어요. 잠시 뒤 다시 해 주세요.", 500);
       name = "전체 메뉴판";
       // Only the menus whose report was read (each passed its own sales.read and plan check), one after another.
-      const rows = [];
-      let cut = false;
+      const rows = [], otherRows = [];
+      let cut = false, otherCut = false;
       for (const store of combined.stores) {
-        const listed = await loadSalesExportOrders(store.id, period);
+        const [listed, others] = await Promise.all([loadSalesExportOrders(store.id, period, "paid"), loadSalesExportOrders(store.id, period, "other")]);
         rows.push(...listed.orders.map(order => ({ ...order, store: store.name })));
+        otherRows.push(...others.orders.map(order => ({ ...order, store: store.name })));
         cut ||= listed.cut;
+        otherCut ||= others.cut;
       }
       rows.sort((left, right) => left.paidAt.localeCompare(right.paidAt));
-      sheets = buildSalesExportSheets({ report: combined.report, period, name, now, scope: { stores: combined.stores, skipped }, orders: { rows, cut } });
+      otherRows.sort((left, right) => left.createdAt.localeCompare(right.createdAt));
+      sheets = buildSalesExportSheets({ report: combined.report, period, name, now, scope: { stores: combined.stores, skipped }, orders: { rows, cut }, others: { rows: otherRows, cut: otherCut } });
     } else {
       const data = await getSalesReport(site, period, now);
       name = data.menuSite.name?.trim() || "메뉴판";
-      const listed = await loadSalesExportOrders(data.menuSite.id, period);
-      sheets = buildSalesExportSheets({ report: data.report, period, name, now, orders: { rows: listed.orders, cut: listed.cut } });
+      const [listed, others] = await Promise.all([loadSalesExportOrders(data.menuSite.id, period, "paid"), loadSalesExportOrders(data.menuSite.id, period, "other")]);
+      sheets = buildSalesExportSheets({ report: data.report, period, name, now, orders: { rows: listed.orders, cut: listed.cut }, others: { rows: others.orders, cut: others.cut } });
     }
     const bytes = createXlsx(sheets, now);
     const fileName = salesExportFileName(name, period);

@@ -115,3 +115,23 @@ test("결제 내역 lists the paid orders and adds them up", () => {
   assert.deepEqual(all?.rows[3].map(plain), [null, "합계", null, "2건", null, null, null, 310_000]);
   assert.match(String(all?.rows[5][0]), /20,000건까지만/);
 });
+
+test("취소 · 미결제 lists cancelled, refunded and unpaid orders with their sums", () => {
+  const order = (state: "cancelled" | "refunded" | "unpaid", orderNumber: number, amount: number, extra = {}) => ({
+    paidAt: "", createdAt: "2026-12-29T02:40:00.000Z", orderNumber, table: "T1", mode: "table", method: "other", amount, items: "아메리카노 1", state, ...extra,
+  });
+  const others = { cut: false, rows: [
+    order("cancelled", 1070, 5_000, { cancelledAt: "2026-12-29T02:45:00.000Z", reason: "재료가 떨어졌어요" }),
+    order("refunded", 1071, 7_000, { cancelledAt: "2026-12-29T03:00:00.000Z", reason: "손님 요청" }),
+    order("unpaid", 1072, 15_000), order("unpaid", 1073, 15_000),
+  ] };
+  const sheet = buildSalesExportSheets({ report, period, name: "말차 카페", now: NOW, orders: { rows: [], cut: false }, others }).at(-1);
+  assert.equal(sheet?.name, "취소 · 미결제");
+  assert.deepEqual(sheet?.rows[1], ["취소", "2026.12.29 11:40", "2026.12.29 11:45", 1070, "T1", "테이블", 5_000, "재료가 떨어졌어요", "아메리카노 1"]);
+  assert.deepEqual(sheet?.rows[2].slice(0, 3), ["환불 후 취소", "2026.12.29 11:40", "2026.12.29 12:00"]);
+  assert.deepEqual(sheet?.rows[3].slice(0, 3), ["아직 결제 안 됨", "2026.12.29 11:40", null]);
+  assert.deepEqual(sheet?.rows[6].map(plain), ["취소 주문 (환불 포함)", null, null, "2건", null, null, 12_000]);
+  assert.deepEqual(sheet?.rows[7].map(plain), ["그중 환불 후 취소", null, null, "1건", null, null, 7_000]);
+  // Same as the summary's 미결제 (2건 · 30,000원).
+  assert.deepEqual(sheet?.rows[8].map(plain), ["아직 결제 안 됨", null, null, "2건", null, null, 30_000]);
+});

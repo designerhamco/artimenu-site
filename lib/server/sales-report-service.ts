@@ -107,28 +107,38 @@ export async function loadAllMenuSalesReport(sites: readonly StoreOperationsSite
   return { combined: combineSalesReports(entries), skipped };
 }
 
-type PaidOrderRow = { id: string; order_number: number | string | null; menu_table_id: string | null; service_mode: string | null; payment_method: string | null; total_amount: number | string; payment_completed_at: string; created_at: string };
-type PaidOrderItemRow = { order_id: string; item_name_snapshot: string | null; quantity: number | string };
+type ExportOrderRow = {
+  id: string; order_number: number | string | null; menu_table_id: string | null; service_mode: string | null; payment_method: string | null;
+  total_amount: number | string; payment_completed_at: string | null; created_at: string; status: string; payment_status: string;
+  cancelled_at: string | null; cancellation_reason: string | null;
+};
+type ExportOrderItemRow = { order_id: string; item_name_snapshot: string | null; quantity: number | string };
 
 /**
- * 매출 엑셀의 결제 내역 시트 (2026-12-30): the paid orders of the period, one row each, by the same rule as
- * `get_menu_sales_report` — recorded as paid (manual_paid / paid), not cancelled, amount 0 or more, at the payment
- * time — so their sum is the period's 결제 완료. No customer phone number or request text is read. Call only after
- * `getSalesReport` has passed for the same menu (it checks sales.read and the plan).
+ * 매출 엑셀의 주문 목록 시트 (2026-12-30), one row an order, by the same rules as `get_menu_sales_report`:
+ * - "paid" (결제 내역): recorded as paid (manual_paid / paid), not cancelled, amount 0 or more, at the payment time — the
+ *   sum is the period's 결제 완료.
+ * - "other" (취소 · 미결제): cancelled orders (refunds included) and orders still unpaid, amount 0 or more, at the order
+ *   time — the counts and sums are the period's 취소 주문 and 미결제.
+ * No customer phone number or request text is read. Call only after `getSalesReport` has passed for the same menu
+ * (it checks sales.read and the plan).
  */
-export async function loadSalesExportOrders(menuSiteId: string, period: SalesPeriod): Promise<{ orders: SalesExportOrder[]; cut: boolean }> {
+export async function loadSalesExportOrders(menuSiteId: string, period: SalesPeriod, kind: "paid" | "other" = "paid"): Promise<{ orders: SalesExportOrder[]; cut: boolean }> {
   const supabase = createAdminClient();
-  const rows: PaidOrderRow[] = [];
+  const rows: ExportOrderRow[] = [];
   const page = 1000;
+  const at = kind === "paid" ? "payment_completed_at" : "created_at";
   let cut = false;
   for (let offset = 0; ; offset += page) {
-    const result = await supabase.from("menu_customer_orders")
-      .select("id, order_number, menu_table_id, service_mode, payment_method, total_amount, payment_completed_at, created_at")
-      .eq("menu_site_id", menuSiteId).gte("payment_completed_at", period.startIso).lt("payment_completed_at", period.endIso)
-      .in("payment_status", ["manual_paid", "paid"]).neq("status", "cancelled").gte("total_amount", 0)
-      .order("payment_completed_at", { ascending: true }).order("id", { ascending: true }).range(offset, offset + page - 1);
-    if (result.error) readFailed("export-orders", result.error);
-    const batch = (result.data ?? []) as unknown as PaidOrderRow[];
+    const base = supabase.from("menu_customer_orders")
+      .select("id, order_number, menu_table_id, service_mode, payment_method, total_amount, payment_completed_at, created_at, status, payment_status, cancelled_at, cancellation_reason")
+      .eq("menu_site_id", menuSiteId).gte(at, period.startIso).lt(at, period.endIso).gte("total_amount", 0);
+    const filtered = kind === "paid"
+      ? base.in("payment_status", ["manual_paid", "paid"]).neq("status", "cancelled")
+      : base.or("status.eq.cancelled,payment_status.eq.unpaid");
+    const result = await filtered.order(at, { ascending: true }).order("id", { ascending: true }).range(offset, offset + page - 1);
+    if (result.error) readFailed(`export-orders-${kind}`, result.error);
+    const batch = (result.data ?? []) as unknown as ExportOrderRow[];
     rows.push(...batch);
     if (batch.length < page) break;
     if (rows.length >= SALES_EXPORT_MAX_ORDERS) { cut = true; break; }
@@ -152,7 +162,7 @@ export async function loadSalesExportOrders(menuSiteId: string, period: SalesPer
         const result = await supabase.from("menu_customer_order_items").select("order_id, item_name_snapshot, quantity")
           .eq("menu_site_id", menuSiteId).in("order_id", ids).order("order_id", { ascending: true }).order("id", { ascending: true }).range(from, from + page - 1);
         if (result.error) readFailed("export-items", result.error);
-        const batch = (result.data ?? []) as unknown as PaidOrderItemRow[];
+        const batch = (result.data ?? []) as unknown as ExportOrderItemRow[];
         for (const item of batch) {
           const quantity = Number(item.quantity);
           if (!(quantity >= 1)) continue;
@@ -168,9 +178,11 @@ export async function loadSalesExportOrders(menuSiteId: string, period: SalesPer
   return {
     cut,
     orders: listed.map(row => ({
-      paidAt: row.payment_completed_at, createdAt: row.created_at, orderNumber: row.order_number === null ? null : Number(row.order_number),
+      paidAt: row.payment_completed_at ?? "", createdAt: row.created_at, orderNumber: row.order_number === null ? null : Number(row.order_number),
       table: row.menu_table_id ? labels.get(row.menu_table_id) ?? "" : "", mode: row.service_mode ?? "table", method: row.payment_method ?? "other",
       amount: Number(row.total_amount) || 0, items: (lines.get(row.id) ?? []).join(", "),
+      state: row.status === "cancelled" ? (row.payment_status === "refunded" ? "refunded" : "cancelled") : row.payment_status === "unpaid" ? "unpaid" : "paid",
+      cancelledAt: row.cancelled_at ?? "", reason: row.cancellation_reason?.trim() ?? "",
     })),
   };
 }

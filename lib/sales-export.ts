@@ -18,6 +18,10 @@ export type SalesExportOrder = {
   items: string;
   /** 전체 메뉴판: the menu the order belongs to. */
   store?: string;
+  /** 취소 · 미결제 sheet: what the order is, when it was cancelled and why. */
+  state?: "paid" | "cancelled" | "refunded" | "unpaid";
+  cancelledAt?: string;
+  reason?: string;
 };
 
 export type SalesExportScope = { stores: SalesReportStore[]; skipped: Array<{ id: string; name: string; reason: string }> };
@@ -47,7 +51,7 @@ export const salesAveragePayment = (report: SalesReport) => report.totals.paidCo
 const share = (part: number, total: number) => total > 0 ? Math.round(part / total * 100) : 0;
 const bold = (value: string | number): XlsxCell => ({ value, bold: true });
 
-export function buildSalesExportSheets({ report, period, name, now, scope, orders }: {
+export function buildSalesExportSheets({ report, period, name, now, scope, orders, others }: {
   report: SalesReport;
   period: SalesPeriod;
   /** The menu's name, or 전체 메뉴판. */
@@ -57,6 +61,8 @@ export function buildSalesExportSheets({ report, period, name, now, scope, order
   scope?: SalesExportScope;
   /** 결제 내역: the paid orders of the period, oldest first; left out when not read. `cut` = more orders than the sheet holds. */
   orders?: { rows: SalesExportOrder[]; cut: boolean };
+  /** 취소 · 미결제: cancelled (refunds included) and unpaid orders of the period by order time; left out when not read. */
+  others?: { rows: SalesExportOrder[]; cut: boolean };
 }): XlsxSheet[] {
   const { totals } = report;
   const compare = period.compare.label;
@@ -143,6 +149,30 @@ export function buildSalesExportSheets({ report, period, name, now, scope, order
         ...(orders.cut ? [[], [`주문이 많아 ${scope ? "메뉴판마다 " : ""}먼저 결제한 ${SALES_EXPORT_MAX_ORDERS.toLocaleString("ko-KR")}건까지만 담았어요. 기간을 나눠 받으면 모두 볼 수 있어요.`]] as XlsxCell[][] : []),
         [],
         ["결제 완료로 처리한 주문만 담아요(취소 · 환불 · 미결제 제외). 시각은 한국 시간이에요."],
+      ],
+    });
+  }
+  if (others) {
+    const modeName = (value: string) => SALES_MODE_NAMES[value as keyof typeof SALES_MODE_NAMES] ?? SALES_MODE_NAMES.table;
+    const STATES = { cancelled: "취소", refunded: "환불 후 취소", unpaid: period.current ? "아직 결제 안 됨" : "미결제", paid: "" } as const;
+    const lead = scope ? [null] : [];
+    const cancelled = others.rows.filter(order => order.state === "cancelled" || order.state === "refunded");
+    const refunded = cancelled.filter(order => order.state === "refunded");
+    const unpaid = others.rows.filter(order => order.state === "unpaid");
+    const total = (label: string, rows: SalesExportOrder[]): XlsxCell[] => [...lead, bold(label), null, null, bold(`${rows.length.toLocaleString("ko-KR")}건`), null, null, bold(rows.reduce((sum, order) => sum + order.amount, 0))];
+    sheets.push({
+      name: "취소 · 미결제", headRows: 1, widths: scope ? [22, 16, 18, 18, 10, 14, 16, 14, 30, 60] : [16, 18, 18, 10, 14, 16, 14, 30, 60],
+      rows: [
+        [...(scope ? ["메뉴판"] : []), "구분", "주문 시각", "취소 시각", "주문번호", "테이블", "매장 · 포장", "금액(원)", "취소 사유", "메뉴"],
+        ...others.rows.map(order => [...(scope ? [order.store ?? ""] : []), STATES[order.state ?? "paid"], salesExportTime(order.createdAt), order.cancelledAt ? salesExportTime(order.cancelledAt) : null,
+          order.orderNumber, order.table, modeName(order.mode), order.amount, order.reason || null, order.items] as XlsxCell[]),
+        [],
+        total("취소 주문 (환불 포함)", cancelled),
+        total("그중 환불 후 취소", refunded),
+        total(period.current ? "아직 결제 안 됨" : "미결제로 남은 주문", unpaid),
+        ...(others.cut ? [[], [`주문이 많아 ${scope ? "메뉴판마다 " : ""}먼저 들어온 ${SALES_EXPORT_MAX_ORDERS.toLocaleString("ko-KR")}건까지만 담았어요. 기간을 나눠 받으면 모두 볼 수 있어요.`]] as XlsxCell[][] : []),
+        [],
+        ["이 기간에 들어온 주문 가운데 취소한 주문(환불 후 취소 포함)과 아직 결제하지 않은 주문이에요. 매출에는 들어가지 않아요. 시각은 한국 시간이에요."],
       ],
     });
   }
