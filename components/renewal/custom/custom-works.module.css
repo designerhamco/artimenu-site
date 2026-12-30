@@ -1,10 +1,10 @@
-/* Sample custom menus above the inquiry form (2026-12-30): five equal covers in one straight row on PC, swiped sideways
+/* Sample custom menus above the inquiry form (2026-12-30): five equal 4:3 landscape covers (1200×900 captures of each cover at 1440×1080) in one straight row on PC, swiped sideways
    below that. The menu pages fill their boxes without a device frame. */
 .works { margin: 8px 0 64px; }
 .row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 24px 0 0; padding: 0; list-style: none; }
 .work { display: grid; gap: 14px; color: var(--ds-ink, #000); text-decoration: none; }
 .work:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
-.picture { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 4px; background: #111; }
+.picture { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 4px; background: #111; }
 .picture img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
 .picture::after { position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%); content: ""; }
 .copy { display: grid; gap: 2px; }
