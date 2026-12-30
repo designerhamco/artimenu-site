@@ -11,10 +11,13 @@ import { getStarterPreset } from "@/lib/menu-starter-presets";
 import { getSinglePageStarterTranslations, type SinglePageStarterTranslationLocale } from "@/lib/template-demo-data/single-page-starter-translations";
 import { SALADIA_COPY } from "@/lib/template-demo-data/saladia-translations";
 import { SUACHU_COPY } from "@/lib/template-demo-data/suachu-translations";
+import { ARTIPLATE_COPY } from "@/lib/template-demo-data/artiplate-translations";
+import { MAISON_HAZEL_COPY } from "@/lib/template-demo-data/maison-hazel-translations";
+import { WILD_CRUST_COPY } from "@/lib/template-demo-data/wild-crust-translations";
 
 type PreviewTextLocale = Exclude<SupportedLocale, "ko">;
 
-const DINING_ALBUM_COPY: Partial<Record<string, Record<PreviewTextLocale, Record<string, string>>>> = { dining_saladia_a: SALADIA_COPY, dining_suachu_a: SUACHU_COPY };
+const DINING_ALBUM_COPY: Partial<Record<string, Record<PreviewTextLocale, Record<string, string>>>> = { dining_saladia_a: SALADIA_COPY, dining_suachu_a: SUACHU_COPY, dining_artiplate_a: ARTIPLATE_COPY, dining_maison_hazel_a: MAISON_HAZEL_COPY, dining_wild_crust_a: WILD_CRUST_COPY };
 
 const COMMON_LABELS: Record<PreviewTextLocale, Record<string, string>> = {
   en: {
@@ -292,6 +295,7 @@ function applyTextMap(data: MenuPageData, locale: PreviewTextLocale, copy: Recor
       badge: translateText(item.badge, mergedCopy, locale),
       badge_label: translateText(item.badge_label, mergedCopy, locale),
     })),
+    widgets: data.widgets?.map((widget) => widget.type === "image" ? widget : { ...widget, title: translateText(widget.title, mergedCopy, locale), description: translateText(widget.description, mergedCopy, locale) }),
     priceOptions: data.priceOptions.map((option) => ({ ...option, label: translateMenuText(option.label, locale) })),
     timeSales: data.timeSales.map((sale) => ({ ...sale, name: translateText(sale.name, mergedCopy, locale) ?? sale.name, displayText: translateText(sale.displayText, mergedCopy, locale), badgeText: translateMenuText(translateText(sale.badgeText, mergedCopy, locale) ?? sale.badgeText, locale) })),
   };

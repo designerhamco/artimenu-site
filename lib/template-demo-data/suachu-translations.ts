@@ -1,6 +1,9 @@
 /** Catalog preview copy of SUACHU: the exact Korean text of the starter and its translation. */
 export const SUACHU_COPY: Record<"en" | "zh" | "ja", Record<string, string>> = {
   en: {
+    "베이징 덕은 40분 전에 주문해 주세요": "Please order roast duck 40 minutes ahead",
+    "매운맛은 조절해 드려요": "We can adjust the spice level",
+    "알레르기가 있으면 직원에게 말씀해 주세요": "Please tell our staff about any allergies",
     "차가운 요리와 갓 쪄 낸 딤섬": "Cold dishes and freshly steamed dim sum",
     "전채와 딤섬": "Starters & Dim Sum",
     "해파리 새우 냉채": "Jellyfish & Shrimp",
@@ -79,6 +82,9 @@ export const SUACHU_COPY: Record<"en" | "zh" | "ja", Record<string, string>> = {
     "그날의 재료로 차린 여섯 접시": "Six plates built on the day's ingredients",
   },
   zh: {
+    "베이징 덕은 40분 전에 주문해 주세요": "烤鸭请提前40分钟点单",
+    "매운맛은 조절해 드려요": "辣度可以调整",
+    "알레르기가 있으면 직원에게 말씀해 주세요": "如有过敏请告知店员",
     "차가운 요리와 갓 쪄 낸 딤섬": "凉菜与现蒸点心",
     "전채와 딤섬": "前菜与点心",
     "해파리 새우 냉채": "海蜇鲜虾凉菜",
@@ -157,6 +163,9 @@ export const SUACHU_COPY: Record<"en" | "zh" | "ja", Record<string, string>> = {
     "그날의 재료로 차린 여섯 접시": "以当日食材呈现的六道菜",
   },
   ja: {
+    "베이징 덕은 40분 전에 주문해 주세요": "ダックは40分前までにご注文ください",
+    "매운맛은 조절해 드려요": "辛さは調整できます",
+    "알레르기가 있으면 직원에게 말씀해 주세요": "アレルギーのある方はスタッフにお知らせください",
     "차가운 요리와 갓 쪄 낸 딤섬": "冷菜と蒸したての点心",
     "전채와 딤섬": "前菜と点心",
     "해파리 새우 냉채": "クラゲと海老の冷菜",

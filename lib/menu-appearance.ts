@@ -47,11 +47,14 @@ export const TEMPLATE_SHAPE_DEFAULTS = [
   { key: "dining_aube_table_b", label: "메종 마레", preset: "soft" },
   { key: "dining_saladia_a", label: "SALADIA", preset: "rounded" },
   { key: "dining_suachu_a", label: "SUACHU", preset: "square" },
+  { key: "dining_artiplate_a", label: "ARTIPLATE", preset: "round" },
+  { key: "dining_maison_hazel_a", label: "MAISON HAZEL", preset: "square" },
+  { key: "dining_wild_crust_a", label: "WILD CRUST", preset: "square" },
   { key: "display_menu_a", label: "썸머 블루", preset: "square" },
 ] as const;
 
 /** Photo ratio a designer album starts from; every other design starts from 1:1. */
-const TEMPLATE_ALBUM_IMAGE_RATIOS: Readonly<Record<string, AlbumImageRatio>> = { restaurant_hanago_a: "5:4", fast_food_pauls_burger_a: "1:1", restaurant_gnq_a: "1:1", restaurant_toriclub_a: "4:5", restaurant_aged_hanwoo_a: "1:1", dining_saladia_a: "1:1", dining_suachu_a: "1:1" };
+const TEMPLATE_ALBUM_IMAGE_RATIOS: Readonly<Record<string, AlbumImageRatio>> = { restaurant_hanago_a: "5:4", fast_food_pauls_burger_a: "1:1", restaurant_gnq_a: "1:1", restaurant_toriclub_a: "4:5", restaurant_aged_hanwoo_a: "1:1", dining_saladia_a: "1:1", dining_suachu_a: "1:1", dining_artiplate_a: "5:4", dining_wild_crust_a: "5:4" };
 
 /** One contract for catalog, initial provisioning, renderer, editor and reset. */
 export function getTemplateMenuAppearance(templateKey?: string | null, designId?: string | null): MenuAppearance {
