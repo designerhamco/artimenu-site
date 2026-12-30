@@ -5,7 +5,7 @@ import { Coins, PanelsTopLeft, QrCode } from "@/app/components/ui/site-icon";
 import { ArrowUp, ArrowUpRight } from "@/app/components/ui/site-arrow";
 import { LoadingState } from "@/app/components/ui/loading-state";
 import { FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
-import { Button } from "@/app/components/ui/button";
+import { AmButton, amButtonClass } from "@/components/renewal/button";
 import { Input } from "@/app/components/ui/input";
 import { SupportSparkleIcon } from "@/app/components/ui/support-chat-icon";
 import {
@@ -161,16 +161,14 @@ export default function AiSupportChat({ compact = false }: { compact?: boolean }
               <p className={`type-caption ${styles.suggestionLabel}`}>이런 질문은 어떠세요?</p>
               <div className={styles.suggestions}>
                 {SUGGESTIONS.map(({ icon: Icon, text }) => (
-                  <Button
+                  <AmButton
                     key={text}
-                    type="button"
-                    variant="outline"
                     onClick={() => void submitQuestion(text)}
                     disabled={pending || !overseasTransferConsent}
                     className={styles.suggestion}
                   >
                     <Icon size={16} aria-hidden="true" /><span>{text}</span><ArrowUpRight size={14} aria-hidden="true" />
-                  </Button>
+                  </AmButton>
                 ))}
               </div>
             </div>
@@ -194,9 +192,9 @@ export default function AiSupportChat({ compact = false }: { compact?: boolean }
               <h2 className="type-content-title">이번 AI 상담은 여기까지예요</h2>
               <p className="type-body-sm">추가 질문은 카카오톡으로 남겨 주세요.</p>
               <div className="site-action-row">
-                <Button asChild>
-                  <a href={access.kakaoChatUrl} target="_blank" rel="noopener noreferrer">카카오톡으로 문의하기</a>
-                </Button>
+                
+                  <a className={amButtonClass({ variant: "primary" })} href={access.kakaoChatUrl} target="_blank" rel="noopener noreferrer">카카오톡으로 문의하기</a>
+                
               </div>
               <p className="type-caption">AI 상담은 {resetTime.format(new Date(access.resetAt))}부터 다시 이용할 수 있어요.</p>
             </div>
@@ -205,7 +203,7 @@ export default function AiSupportChat({ compact = false }: { compact?: boolean }
             <div className="site-stack-title">
               <h2 className="type-content-title">로그인하고 AI 상담을 이용해 주세요</h2>
               <div className="site-action-row">
-                <Button asChild><Link href="/sign-in?next=%2Fsupport%2Fchat">로그인</Link></Button>
+                <Link className={amButtonClass({ variant: "primary" })} href="/sign-in?next=%2Fsupport%2Fchat">로그인</Link>
               </div>
             </div>
           ) : null}
@@ -213,7 +211,7 @@ export default function AiSupportChat({ compact = false }: { compact?: boolean }
             <div className="site-stack-title">
               <h2 className="type-content-title">{access.status === "busy" ? "이미 질문에 답변하고 있어요" : "상담 가능 여부를 확인하지 못했어요"}</h2>
               <div className="site-action-row">
-                <Button type="button" variant="outline" onClick={retryAccess}>다시 확인</Button>
+                <AmButton onClick={retryAccess}>다시 확인</AmButton>
               </div>
             </div>
           ) : null}
@@ -257,15 +255,13 @@ export default function AiSupportChat({ compact = false }: { compact?: boolean }
             placeholder="궁금한 내용을 입력해 주세요"
             className={styles.input}
           />
-          <Button
+          <AmButton variant="ghost" size="icon"
             type="submit"
-            variant="ai"
-            size="icon"
             disabled={pending || !question.trim() || !overseasTransferConsent}
             aria-label="질문 보내기"
           >
             <ArrowUp size={20} aria-hidden="true" />
-          </Button>
+          </AmButton>
         </div>
         <p className={`type-footnote ${styles.privacyNote}`}>
           비밀번호, 인증번호, 카드정보 등 민감한 정보는 입력하지 마세요. 아티메뉴 계정과 DB에는 대화를 저장하지 않습니다.

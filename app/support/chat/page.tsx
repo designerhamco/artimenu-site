@@ -21,7 +21,7 @@ export default function AiSupportChatPage() {
       <OfficialSiteNavbar />
       <main className="site-gutter site-page-spacing-compact min-h-screen bg-white text-zinc-950">
         <div className="mx-auto w-full max-w-4xl">
-          <SitePageHeader title="AI 상담"><Link href="/mypage/inquiries" className="site-button site-button-link">1:1 문의</Link></SitePageHeader>
+          <SitePageHeader title="AI 상담"><Link href="/mypage/inquiries" className="am-btn am-btn-link">1:1 문의</Link></SitePageHeader>
           {enabled ? (
             <AiSupportChat />
           ) : (
@@ -30,7 +30,7 @@ export default function AiSupportChatPage() {
               <p className="site-body-support mx-auto mt-3 max-w-lg text-zinc-500">
                 안전성과 답변 품질을 확인한 뒤 열 예정입니다. 지금은 1:1 문의를 남겨 주세요.
               </p>
-              <Link href="/mypage/inquiries" data-purpose="primary-action" className="site-button site-button-primary mt-6 inline-flex">
+              <Link href="/mypage/inquiries" data-purpose="primary-action" className="am-btn am-btn-primary mt-6">
                 1:1 문의
               </Link>
             </section>

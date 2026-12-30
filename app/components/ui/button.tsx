@@ -4,34 +4,21 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "./utils";
 
+/** 미리보기 도구·입력칸 안 아이콘·손님 안내 화면만 쓰는 옛 버튼. 새 화면은 components/renewal/button의 AmButton을 쓴다. */
 const buttonVariants = cva(
   "site-button whitespace-nowrap [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 aria-invalid:border-destructive",
   {
     variants: {
       variant: {
         default: "site-button-primary",
-        destructive:
-          "site-button-danger",
-        warning: "site-button-warning",
-        success: "site-button-success",
         outline: "site-button-outline",
         secondary: "site-button-secondary",
         ghost: "site-button-ghost",
         media: "site-button-media",
-        ai: "site-button-ai",
-        kakao: "site-button-kakao",
-        "outline-danger": "site-button-outline-danger",
-        "danger-ghost": "site-button-danger-ghost",
-        link: "site-button-link",
-      },
-      shape: {
-        pill: "site-button-pill",
-        rounded: "site-button-rounded",
       },
       size: {
         default: "",
         compact: "site-button-compact",
-        lg: "site-button-lg",
         icon: "site-button-icon",
       },
     },
@@ -46,7 +33,6 @@ function Button({
   className,
   variant,
   size,
-  shape,
   iconAppearance = "bare",
   iconSize,
   buttonWidth,
@@ -67,15 +53,10 @@ function Button({
       data-icon-appearance={size === "icon" ? iconAppearance : undefined}
       data-icon-size={size === "icon" ? iconSize : undefined}
       data-button-width={buttonWidth}
-      className={cn(buttonVariants({ variant, size, shape, className }))}
+      className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />
   );
 }
 
-/** Decorative boundary between neighboring button-shape groups, never a control. */
-function ButtonGroupDivider() {
-  return <span className="site-button-group-divider" aria-hidden="true" />;
-}
-
-export { Button, ButtonGroupDivider, buttonVariants };
+export { Button, buttonVariants };

@@ -88,8 +88,8 @@
 .site-management-table [data-operation-row="done"] > [data-slot="table-cell"] { color: var(--ui-text-subtle); }
 .site-management-table [data-align="center"] { text-align: center; }
 .site-management-table [data-align="end"] { text-align: end; font-variant-numeric: tabular-nums; }
-.site-management-table [data-cell="primary"] .site-button { max-inline-size: 100%; white-space: normal; text-align: start; }
-.site-management-table [data-cell="primary"] .site-button span { overflow-wrap: anywhere; }
+.site-management-table [data-cell="primary"] .am-btn { max-inline-size: 100%; white-space: normal; text-align: start; }
+.site-management-table [data-cell="primary"] .am-btn span { overflow-wrap: anywhere; }
 .site-management-table[data-appearance="grid"] [data-slot="table-header"] { background: var(--ui-surface); }
 .site-management-table[data-appearance="grid"] [data-slot="table-header"] [data-slot="table-row"] { border-bottom-color: var(--ui-border-strong); }
 .site-management-table[data-appearance="grid"] [data-slot="table-body"] [data-slot="table-row"] { border-bottom: 1px dotted var(--ui-border-strong); }

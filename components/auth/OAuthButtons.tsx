@@ -78,8 +78,7 @@ export default function OAuthButtons({
         type="button"
         onClick={handleKakaoSignIn}
         disabled={isLoading}
-        data-button-width="full"
-        className={`${showDivider ? "mt-5" : ""} site-button site-button-kakao site-button-lg`}
+        className={`${showDivider ? "mt-5" : ""} am-btn am-btn-block am-btn-kakao am-btn-lg`}
       >
         {isLoading ? loadingLabel : buttonLabel}
       </button>

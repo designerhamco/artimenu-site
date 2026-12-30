@@ -161,8 +161,7 @@ export default function SignUpAgreementFields({ action, safeNext }: SignUpAgreem
         <button
           type="submit"
           disabled={!canSubmit}
-          data-button-width="full"
-          className="site-button site-button-primary site-button-lg"
+          className="am-btn am-btn-block am-btn-primary am-btn-lg"
         >
           이메일로 가입하기
         </button>

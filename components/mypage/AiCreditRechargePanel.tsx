@@ -135,7 +135,7 @@ export default function AiCreditRechargePanel({
       <div className="site-stack-copy">
         <div className="site-action-row">
           <span className="type-body-sm">보유 AI 크레딧 <strong>{formatAiCredits(totalRemainingCredits)}</strong></span>
-          <button type="button" onClick={() => setIsOpen(true)} className="site-button site-button-outline site-button-compact" aria-label="AI 크레딧 충전">충전</button>
+          <button type="button" onClick={() => setIsOpen(true)} className="am-btn am-btn-sm" aria-label="AI 크레딧 충전">충전</button>
         </div>
         {message && <p className="type-body-sm" role="status">{message}</p>}
         {purchaseModal}
@@ -195,7 +195,7 @@ export default function AiCreditRechargePanel({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="site-button site-button-outline inline-flex items-center justify-center"
+          className="am-btn"
         >
           {compact ? "충전하기" : "AI 크레딧 충전하기"}
         </button>

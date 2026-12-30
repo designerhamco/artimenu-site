@@ -82,7 +82,7 @@ export default function AiSupportChatLauncher() {
       onOpenAutoFocus={event => { event.preventDefault(); titleRef.current?.focus(); }}
       onCloseAutoFocus={event => { if (returnFocusRef.current?.isConnected) { event.preventDefault(); returnFocusRef.current.focus(); } }}>
       <header className={styles.header}>
-        {view === "chat" ? <button type="button" className="site-button site-button-ghost site-button-icon" aria-label="고객지원 홈으로" onClick={() => setView("home")}><ArrowLeft size={20} aria-hidden="true" /></button> : null}
+        {view === "chat" ? <button type="button" className="am-btn am-btn-ghost am-btn-icon" aria-label="고객지원 홈으로" onClick={() => setView("home")}><ArrowLeft size={20} aria-hidden="true" /></button> : null}
         {view === "chat" ? <SupportSparkleIcon width={20} height={20} className={styles.chatMark} /> : null}
         <DialogTitle ref={titleRef} tabIndex={-1}>{view === "home" ? "도움이 필요하신가요?" : "AI 상담"}</DialogTitle>
       </header>
@@ -92,7 +92,7 @@ export default function AiSupportChatLauncher() {
           : enabled ? <AiSupportChat compact /> : <div className={styles.unavailable}>
             <SupportChatIcon width={40} height={40} className="text-zinc-400" /><h3 className="type-content-title">AI 상담 준비 중</h3>
             <p>AI 상담을 준비하고 있습니다. 궁금한 점은 1:1 문의로 남겨 주세요.</p>
-            <Link href="/mypage/inquiries" onClick={() => setOpen(false)} className="site-button site-button-primary">1:1 문의하기</Link>
+            <Link href="/mypage/inquiries" onClick={() => setOpen(false)} className="am-btn am-btn-primary">1:1 문의하기</Link>
           </div>}
       </div> : null}
     </DialogContent>

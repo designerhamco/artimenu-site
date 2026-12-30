@@ -82,7 +82,7 @@ export function ConsentAgreementBox<T extends string>({
               <button
                 type="button"
                 onClick={() => onOpen(key)}
-                className="site-button site-button-link site-consent-detail shrink-0"
+                className="am-btn am-btn-link site-consent-detail shrink-0"
               >
                 보기
               </button>
@@ -103,7 +103,7 @@ export function ConsentAgreementBox<T extends string>({
             <div className="border-b border-zinc-100 p-6">
               <div className="flex items-start justify-between gap-4">
                 <h3 className="type-subsection-title break-keep">{activeItem.detailTitle}</h3>
-                <button type="button" onClick={onClose} className="site-button site-button-outline">
+                <button type="button" onClick={onClose} className="am-btn">
                   닫기
                 </button>
               </div>
@@ -112,7 +112,7 @@ export function ConsentAgreementBox<T extends string>({
               {activeItem.detail}
             </div>
             <div className="border-t border-zinc-100 p-6">
-              <button type="button" onClick={onClose} className="site-button site-button-primary">
+              <button type="button" onClick={onClose} className="am-btn am-btn-primary">
                 확인
               </button>
             </div>

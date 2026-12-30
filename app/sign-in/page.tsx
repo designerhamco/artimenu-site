@@ -6,7 +6,7 @@ import { signInAction } from "@/app/auth/actions";
 import OAuthButtons from "@/components/auth/OAuthButtons";
 import TurnstileField from "@/components/auth/TurnstileField";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
-import { Button } from "@/app/components/ui/button";
+import { AmButton } from "@/components/renewal/button";
 import ActionFeedbackToast from "@/components/ui/ActionFeedbackToast";
 import { getSignInErrorMessage } from "@/lib/auth-login-errors";
 import { getSafeAuthRedirectPath } from "@/lib/auth-redirect";
@@ -96,9 +96,9 @@ export default async function SignInPage({
 
               <TurnstileField />
 
-              <Button type="submit" size="lg" buttonWidth="full">
+              <AmButton variant="primary" size="lg" block type="submit">
                 로그인
-              </Button>
+              </AmButton>
             </form>
 
             <OAuthButtons next={safeNext} buttonLabel="카카오로 로그인" />

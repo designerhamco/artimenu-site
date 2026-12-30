@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { signOutAction } from "@/app/auth/actions";
-import { Button } from "@/app/components/ui/button";
+import { AmButton } from "@/components/renewal/button";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import ProfileAvatar from "@/components/account/ProfileAvatar";
 
@@ -85,7 +85,7 @@ export function MypageAccountCard({ userId, avatarUrl, name, email, role, aiCred
 export function MypageSignOut() {
   return (
     <form action={signOutAction} className="site-mypage-sign-out" data-mypage-sign-out>
-      <Button type="submit" variant="link" data-purpose="navigation">로그아웃</Button>
+      <AmButton variant="link" type="submit" data-purpose="navigation">로그아웃</AmButton>
     </form>
   );
 }

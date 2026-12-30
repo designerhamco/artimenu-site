@@ -83,7 +83,7 @@ test("shared read-all action keeps the original outline and appears only for unr
   const item = { id: "notice", title: "Notice", message: "Message", createdAt: recentCreatedAt, unread: true, href: "/faq" };
   const render = (items: typeof item[], unreadCount?: number, enabled = true) => renderToStaticMarkup(createElement(NotificationPanel, { items, unreadCount, onReadAll: enabled ? () => {} : undefined }));
   const visible = render([item]);
-  assert.match(visible, /site-button-outline/);
+  assert.match(visible, /class="am-btn am-btn-sm site-notification-read-all"/);
   assert.match(visible, /모두 읽음/);
   assert.match(visible, /site-notification-read-all-dock/);
   assert.match(visible, /data-read-all="true"/);

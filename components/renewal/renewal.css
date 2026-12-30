@@ -48,42 +48,7 @@
 .am .am-error { margin: 0; font-size: 13px; color: var(--am-danger); }
 
 /* ---------- Buttons ---------- */
-.am .am-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--am-field-line);
-  border-radius: var(--ds-radius);
-  background: #fff;
-  color: var(--am-ink);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  box-sizing: border-box;
-  box-shadow: none;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color .15s, border-color .15s, color .15s;
-}
-.am .am-btn:hover:not(:disabled) { background: #f6f6f6; }
-.am .am-btn:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
-.am .am-btn > svg { flex: none; }
-.am .am-btn-primary { border-color: var(--am-ink); background: var(--am-ink); color: #fff; }
-.am .am-btn-primary:hover:not(:disabled) { background: #333; }
-.am .am-btn-danger { border-color: var(--am-danger-line); color: var(--am-danger); }
-.am .am-btn-danger:hover:not(:disabled) { background: #f6f6f6; }
-.am .am-btn:disabled,
-.am .am-btn[aria-disabled="true"] { border-color: var(--ds-off-line); background: var(--ds-off-bg); color: var(--ds-off-ink); cursor: not-allowed; }
-.am .am-btn-sm { min-height: 36px; height: 36px; padding: 0 12px; font-size: 14px; }
-.am .am-btn-icon { width: 36px; min-height: 36px; height: 36px; padding: 0; }
-.am .am-btn-block { width: 100%; }
-.am .am-btn-lg { min-height: 48px; height: 48px; font-size: 15px; }
+/* 모양은 button.css */
 .am .am-btn [data-label="short"] { display: none; }
 
 /* ---------- Tags (audience / status / mode) ---------- */
@@ -728,10 +693,10 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 @media (prefers-reduced-motion: reduce) { .am a:has(> .am-link-pending[data-pending]) { animation: none; } }
 
 /* AI actions (2026-12-02): white fill, AI-support gradient border, #c2389b ink (same family as the AI chat launcher). */
-.am .am-btn-ai, .am [data-ai-action] { border: 1px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, var(--site-ai-gradient, linear-gradient(120deg, #ff6a5c 0%, #f0529c 48%, #9f5cff 100%)) border-box !important; color: #c2389b !important; }
-.am .site-button-ai { border: 1px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, var(--site-ai-gradient, linear-gradient(120deg, #ff6a5c 0%, #f0529c 48%, #9f5cff 100%)) border-box !important; color: #c2389b !important; box-shadow: none !important; }
-.am .site-button-ai:hover:not(:disabled) { background: linear-gradient(#fdf3f8, #fdf3f8) padding-box, var(--site-ai-gradient-hover, linear-gradient(120deg, #f4584a 0%, #e23f8c 48%, #8e47f5 100%)) border-box !important; }
-.am .site-button-ai > svg { color: currentColor; }
+.am [data-ai-action] { border: 1px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, var(--site-ai-gradient, linear-gradient(120deg, #ff6a5c 0%, #f0529c 48%, #9f5cff 100%)) border-box !important; color: #c2389b !important; }
+.am .am-btn-ai { border: 1px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, var(--site-ai-gradient, linear-gradient(120deg, #ff6a5c 0%, #f0529c 48%, #9f5cff 100%)) border-box !important; color: #c2389b !important; box-shadow: none !important; }
+.am .am-btn-ai:hover:not(:disabled) { background: linear-gradient(#fdf3f8, #fdf3f8) padding-box, var(--site-ai-gradient-hover, linear-gradient(120deg, #f4584a 0%, #e23f8c 48%, #8e47f5 100%)) border-box !important; }
+.am .am-btn-ai > svg { color: currentColor; }
 @media (max-width: 639px) {
   .am .am-side-actions > .am-side-action { width: 100%; }
   .am .am-side-actions-row { justify-content: flex-end; }
@@ -774,7 +739,7 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-tree-row:has(.am-tree-move) .am-tree-count,
 .am .am-tree-row:has(.am-tree-move) .am-tree-price { display: none; }
 .am .am-tree-move + .am-tree-count { margin-left: 0; }
-.am .am-tree-head .site-button-ai { min-height: 36px; height: 36px; padding: 0 10px; border-radius: var(--ds-radius); font-size: 13px; font-weight: 600; gap: 4px; }
+.am .am-tree-head .am-btn-ai { min-height: 36px; height: 36px; padding: 0 10px; border-radius: var(--ds-radius); font-size: 13px; font-weight: 600; gap: 4px; }
 .am .am-tree-tools { display: flex; gap: 6px; }
 .am .am-tree-tools > .am-btn { flex: 1 1 0; min-width: 0; width: auto; padding: 0 6px; }
 .am [data-editor-structure-tree] { display: grid; gap: 2px; margin: 0; }
@@ -1339,7 +1304,7 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .site-editor-credit-link strong { color: var(--am-ink); font-weight: 600; }
 
 /* Disabled AI actions must look off: the AI gradient border otherwise hides the disabled state (2026-12-03). */
-.am .site-button-ai:disabled { background: var(--am-line-2) !important; border-color: transparent !important; color: var(--am-faint) !important; cursor: not-allowed; }
+.am .am-btn-ai:disabled { background: var(--am-line-2) !important; border-color: transparent !important; color: var(--am-faint) !important; cursor: not-allowed; }
 .am .am-ai-link:disabled { color: var(--am-faint); cursor: not-allowed; text-decoration: none; }
 
 /* ---------- Dining 커버 페이지 (2026-12-03, DiningCover canvas) ---------- */

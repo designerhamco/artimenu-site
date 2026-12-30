@@ -59,8 +59,8 @@ export default function MenuDesignSwitcher({ menuId, current, service, basic = f
   return <ContentPanel><div className="site-stack-copy"><div className="site-action-row"><h3 className="type-content-title">디자인 교체</h3><HelpTooltip label="디자인 교체 도움말">{help}</HelpTooltip></div>
     <form className="site-form-row" onSubmit={(event) => { event.preventDefault(); void applyDesign(); }}>
       <label className="site-field-stack type-label">디자인<select className="site-field site-input" value={selection} onChange={e=>setSelection(e.target.value)} disabled={pending || disabled}>{showCurrentDesign ? <option value={current}>{currentDesign.name} (현재 디자인)</option> : null}{choices.map(d=><option key={d.id} value={d.id}>{d.kind==='standard'?'기본 · ':''}{d.name}</option>)}</select></label>
-      {design?<Link href={design.previewHref} target="_blank" className="site-button site-button-outline">미리보기</Link>:null}
-      <button type="submit" className="site-button site-button-primary" disabled={pending||disabled||selection===current||!choices.some(choice=>choice.id===selection)}>{pending?'변경 중…':'선택한 디자인 적용'}</button>
+      {design?<Link href={design.previewHref} target="_blank" className="am-btn">미리보기</Link>:null}
+      <button type="submit" className="am-btn am-btn-primary" disabled={pending||disabled||selection===current||!choices.some(choice=>choice.id===selection)}>{pending?'변경 중…':'선택한 디자인 적용'}</button>
     </form>{errorMessage && <p role="alert" className="type-body-sm text-destructive">{errorMessage}</p>}
   </div></ContentPanel>;
 }

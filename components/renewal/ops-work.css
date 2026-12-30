@@ -218,7 +218,7 @@
 .am.am-ops-shell .am-ops-frow .am-ops-ptoggle > label { font-size: 12px; font-weight: 600; color: #6b6b6b; white-space: nowrap; }
 .am-ops-prow { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; }
 .am.am-ops-shell .am-ops-frow .am-ops-plabel { font-size: 13px; font-weight: 600; color: #444; }
-.am.am-ops-shell .am-ops-frow .site-button { height: 32px; min-height: 0; padding: 0 10px; border: 1px solid #dcdcdc; border-radius: 8px; background: #fff; color: #000; font-size: 13px; font-weight: 600; }
+.am.am-ops-shell .am-ops-frow .am-btn { height: 32px; min-height: 0; padding: 0 10px; border: 1px solid #dcdcdc; border-radius: 8px; background: #fff; color: #000; font-size: 13px; font-weight: 600; }
 
 .am-ops-shell [data-ops-tables] .am-floor-canvas > .am-ops-floor-cell { position: absolute; display: grid; place-items: center; box-sizing: border-box; padding: 0; border: 0; border-radius: 12px; background: transparent; color: #8c8c8c; cursor: pointer; }
 .am-ops-shell [data-ops-tables] .am-floor-canvas > .am-ops-floor-cell > svg { width: 16px; height: 16px; }

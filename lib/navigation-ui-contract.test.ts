@@ -58,7 +58,7 @@ test("데스크톱 헤더는 내 메뉴판·매장 운영 버튼 뒤에 구분�
   assert.match(navbarSource, /className=\{styles\.quietLink\}\s*data-site-header-account/);
   assert.match(navbarSource, /className=\{styles\.quietLink\}\s*data-site-header-operations/);
   assert.doesNotMatch(navbarSource, /site-button-primary|site-button-secondary/);
-  assert.match(readSource("components/layout/MobileSiteMenu.tsx"), /site-button-outline" data-outline-contrast="strong">내 메뉴판/);
+  assert.match(readSource("components/layout/MobileSiteMenu.tsx"), /className="am-btn" data-outline-contrast="strong">내 메뉴판/);
   assert.doesNotMatch(navbarSource, /href="\/apply"/);
   assert.doesNotMatch(navbarSource, /styles.accountLink/);
 });
@@ -80,6 +80,6 @@ test("모바일 로그아웃은 채팅상담 뒤의 텍스트 실행이며 로�
   const logout = source.indexOf('action={signOutAction}');
   assert.ok(footer > 0 && chat > footer && logout > chat);
   assert.match(source.slice(chat, logout), /authenticated && !loading/);
-  assert.match(source.slice(logout), /variant="link" data-purpose="navigation"/);
+  assert.match(source.slice(logout), /variant="link" type="submit" data-purpose="navigation"/);
   assert.doesNotMatch(source.slice(0, footer), /로그아웃|signOutControl \?\?/);
 });

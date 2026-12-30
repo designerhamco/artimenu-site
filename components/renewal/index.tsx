@@ -1,7 +1,7 @@
 import "./tokens.css";
 import "./renewal.css";
 
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import LiveCharacterCounter from "@/components/mypage/menu-editor/LiveCharacterCounter";
@@ -116,13 +116,7 @@ export function AmSelect(props: SelectHTMLAttributes<HTMLSelectElement>) {
   return <select {...props} className="am-select" />;
 }
 
-export function amButtonClass({ variant = "outline", size = "md", block = false }: { variant?: "outline" | "primary" | "danger" | "danger-fill"; size?: "md" | "sm" | "icon" | "lg"; block?: boolean } = {}) {
-  return ["am-btn", variant === "primary" && "am-btn-primary", variant === "danger" && "am-btn-danger", variant === "danger-fill" && "am-btn-danger-fill", size === "sm" && "am-btn-sm", size === "icon" && "am-btn-icon", size === "lg" && "am-btn-lg", block && "am-btn-block"].filter(Boolean).join(" ");
-}
-
-export function AmButton({ variant, size, block, type = "button", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & Parameters<typeof amButtonClass>[0]) {
-  return <button type={type} {...props} className={amButtonClass({ variant, size, block })} />;
-}
+export { AmButton, amButtonClass } from "./button";
 
 export { default as AmEditHead } from "./AmEditHead";
 

@@ -2,7 +2,7 @@ import { isActiveBusinessFreeTrial } from "@/lib/business-free-trial";
 import AvatarStack from "@/components/account/AvatarStack";
 import { loadMenuSiteStaff, type MenuSiteStaffPerson } from "@/lib/server/menu-site-people";
 import { getMenuPlanRenewalAmount } from "@/lib/menu-plan-pricing";
-import { Button } from "@/app/components/ui/button";
+import { AmButton, amButtonClass } from "@/components/renewal/button";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import MenuCardList from "@/components/mypage/MenuCardList";
 import MenuSummaryCard from "@/components/mypage/MenuSummaryCard";
@@ -2553,12 +2553,12 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   }) {
     const content = <>{icon}<span>{label}</span></>;
     if (enabled && href) return (
-      <Button asChild buttonWidth="full" variant={primary ? "default" : "outline"}>
-        <Link href={href} aria-label={accessibleLabel === label ? undefined : accessibleLabel} target={newWindow ? "_blank" : undefined} rel={newWindow ? "noopener noreferrer" : undefined}>{content}</Link>
-      </Button>
+      
+        <Link className={amButtonClass({ variant: primary ? "primary" : "outline", block: true })} href={href} aria-label={accessibleLabel === label ? undefined : accessibleLabel} target={newWindow ? "_blank" : undefined} rel={newWindow ? "noopener noreferrer" : undefined}>{content}</Link>
+      
     );
     const reason = disabledReason ?? "현재 상태에서는 사용할 수 없어요.";
-    return <Button type="button" variant="outline" buttonWidth="full" disabled title={reason} aria-label={`${accessibleLabel} 비활성화: ${reason}`}>{content}</Button>;
+    return <AmButton block disabled title={reason} aria-label={`${accessibleLabel} 비활성화: ${reason}`}>{content}</AmButton>;
   }
 
   function getMenuConnectionSummary(siteId: string | null, connections: MenuConnection[]) {
@@ -2601,7 +2601,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
         <MenuRecoveryGuide menuName={card.title} deadlineLabel={card.recoveryDeadlineLabel} message={card.primaryMessage}
           billingHref={menuBillingHref(card.publicPath, card.title)} />
       ) : card.section === "deleted" ? (
-        <Link href={menuBillingHref(card.publicPath, card.title)} className="site-button site-button-outline">결제내역</Link>
+        <Link href={menuBillingHref(card.publicPath, card.title)} className="am-btn">결제내역</Link>
       ) : undefined}
       primaryAction={card.section === "active" ? renderActionButton({ label: "편집하기", href: card.siteId ? `/mypage/menus/${card.siteId}/edit` : null, enabled: card.actions.canEdit, disabledReason: card.actions.editDisabledReason, primary: true, icon: <EditIcon /> }) : undefined}
       secondaryActions={card.section === "deleted" ? undefined : <>
@@ -2869,7 +2869,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                                   />
                                 ) : null}
                                 {menuSite?.id ? (
-                                  <Link href={`/mypage/menus/${menuSite.id}/edit`} className="site-button site-button-outline inline-flex items-center justify-center">
+                                  <Link href={`/mypage/menus/${menuSite.id}/edit`} className="am-btn">
                                     연결 메뉴판 보기
                                   </Link>
                                 ) : null}
@@ -3015,7 +3015,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                               </div>
                               <div className="flex shrink-0 flex-wrap gap-2 lg:flex-col">
                                 {!isDeletedTab && archivedDisplayState?.cta ? (
-                                  <Link href={archivedDisplayState.cta.href} className="site-button site-button-outline inline-flex items-center justify-center">
+                                  <Link href={archivedDisplayState.cta.href} className="am-btn">
                                     {archivedDisplayState.cta.label}
                                   </Link>
                                 ) : null}
@@ -3033,7 +3033,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                                   />
                                 ) : null}
                                 {!isDeletedTab && menuSite?.id ? (
-                                  <Link href={`/mypage/menus/${menuSite.id}/preview`} className="site-button site-button-outline inline-flex items-center justify-center">
+                                  <Link href={`/mypage/menus/${menuSite.id}/preview`} className="am-btn">
                                     연결 메뉴판 보기
                                   </Link>
                                 ) : null}

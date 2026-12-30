@@ -71,10 +71,10 @@ export default async function StaffInvitationReviewPage({ searchParams }: { sear
                 : "이메일 확인을 마친 뒤 이 화면으로 돌아오면 받은 초대를 찾을 수 있어요."}
             </p>
             <div className="mt-7 grid gap-3 sm:grid-cols-2">
-              <Link href={`/sign-in?next=${encodeURIComponent(returnPath)}`} className="site-button site-button-outline inline-flex items-center justify-center">
+              <Link href={`/sign-in?next=${encodeURIComponent(returnPath)}`} className="am-btn">
                 다른 계정으로 로그인
               </Link>
-              <Link href="/" className="site-button site-button-outline inline-flex items-center justify-center">
+              <Link href="/" className="am-btn">
                 홈으로 이동
               </Link>
             </div>
@@ -85,10 +85,10 @@ export default async function StaffInvitationReviewPage({ searchParams }: { sear
               초대받은 이메일 계정으로 로그인하거나 새 계정을 만들면 받은 초대를 바로 찾아 드려요.
             </p>
             <div className="mt-7 grid gap-3 sm:grid-cols-2">
-              <Link href={`/sign-in?next=${encodeURIComponent(returnPath)}`} className="site-button site-button-primary inline-flex items-center justify-center">
+              <Link href={`/sign-in?next=${encodeURIComponent(returnPath)}`} className="am-btn am-btn-primary">
                 로그인
               </Link>
-              <Link href={`/sign-up?next=${encodeURIComponent(returnPath)}`} className="site-button site-button-secondary inline-flex items-center justify-center">
+              <Link href={`/sign-up?next=${encodeURIComponent(returnPath)}`} className="am-btn">
                 회원가입
               </Link>
             </div>
@@ -98,7 +98,7 @@ export default async function StaffInvitationReviewPage({ searchParams }: { sear
             <p className="mt-5 break-keep text-copy font-semibold leading-relaxed text-zinc-600">
               이메일 확인을 마친 활성 계정만 초대를 수락할 수 있어요.
             </p>
-            <Link href={`/sign-in?next=${encodeURIComponent(returnPath)}`} className="site-button site-button-outline mt-7">
+            <Link href={`/sign-in?next=${encodeURIComponent(returnPath)}`} className="am-btn mt-7">
               다른 계정으로 로그인
             </Link>
           </>

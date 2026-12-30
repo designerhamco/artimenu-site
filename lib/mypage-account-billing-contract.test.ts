@@ -27,7 +27,7 @@ test("My Page shows its account summary above desktop and tablet navigation on e
   assert.match(menu, /AI 크레딧/);
   assert.match(menu, /billingTab=ai-credits/);
   assert.match(menu, /직원 계정/);
-  assert.match(sidebarSource, /<form action=\{signOutAction\} className="site-mypage-sign-out" data-mypage-sign-out>\s*<Button type="submit" variant="link" data-purpose="navigation">로그아웃/);
+  assert.match(sidebarSource, /<form action=\{signOutAction\} className="site-mypage-sign-out" data-mypage-sign-out>\s*<AmButton variant="link" type="submit" data-purpose="navigation">로그아웃/);
   assert.match(sidebarSource, /<MypageNavigationRail/);
 });
 
@@ -78,12 +78,12 @@ test("mypage menu cards use compact shared work panels and keep owner and staff 
   const connectionDialog = readFileSync(new URL("../components/mypage/MenuConnectionDialog.tsx", import.meta.url), "utf8");
   // Approved card (2026-12-01): white outline connection action, one meta line, two detail rows,
   // one primary action above an equal-width row of outline secondary actions.
-  assert.match(connectionDialog, /size="icon" iconSize="compact" iconAppearance="framed" variant="outline"/);
+  assert.match(connectionDialog, /<AmButton size="icon" className="site-menu-card-connection"/);
   assert.match(connectionDialog, /data-menu-linked="true"/);
   assert.match(card, /className="type-caption site-copy-muted site-menu-card-meta"/);
   assert.doesNotMatch(card, /이용 기간 종료일|복구 기한/);
   assert.match(mypageSource, /<MenuRecoveryGuide menuName=\{card.title\} deadlineLabel=\{card.recoveryDeadlineLabel\}/);
-  assert.match(mypageSource, /className="site-button site-button-outline">결제내역<\/Link>/);
+  assert.match(mypageSource, /className="am-btn">결제내역<\/Link>/);
   assert.match(card, /details.map/);
   assert.doesNotMatch(card, /publicPath|MenuLinkCopyButton/);
   assert.match(card, /className="site-menu-card-actions"/);

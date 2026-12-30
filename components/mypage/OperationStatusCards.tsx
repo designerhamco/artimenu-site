@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Globe, LayoutGrid, ShoppingBag, Bell } from "@/app/components/ui/site-icon";
 import { ArrowRight } from "@/app/components/ui/site-arrow";
 import { OverviewCard, OverviewCardResponsiveLabel, OverviewCardGroup } from "@/app/components/ui/overview-card";
-import { Button } from "@/app/components/ui/button";
+import { amButtonClass } from "@/components/renewal/button";
 import { getOperationReceptionState } from "@/lib/operation-reception-state";
 import OperationFeatureToggle from "./OperationFeatureToggle";
 
@@ -26,7 +26,7 @@ export default function OperationStatusCards(props: OperationStatusCardsProps) {
   const editHref = `/mypage/menus/${menuId}/edit`;
   const tablesHref = `/mypage/menus/${menuId}/tables`;
   const publicAction = permissions.edit || canPublish
-    ? <Button variant="outline" asChild><Link href={`${editHref}?tab=publish`} aria-label="메뉴판 공개 설정"><OverviewCardResponsiveLabel compact="공개 설정">메뉴판 공개 설정</OverviewCardResponsiveLabel><ArrowRight aria-hidden="true" /></Link></Button> : null;
+    ? <Link className={amButtonClass()} href={`${editHref}?tab=publish`} aria-label="메뉴판 공개 설정"><OverviewCardResponsiveLabel compact="공개 설정">메뉴판 공개 설정</OverviewCardResponsiveLabel><ArrowRight aria-hidden="true" /></Link> : null;
 
   return <OverviewCardGroup label="매장 운영 요약">
     <OverviewCard label="메뉴판 공개 상태" icon={<Globe />}
@@ -37,7 +37,7 @@ export default function OperationStatusCards(props: OperationStatusCardsProps) {
       value={tableCounts && props.kioskCounts ? tableCounts.registered + props.kioskCounts.registered === 0 ? "미등록" : `등록 ${(tableCounts.registered + props.kioskCounts.registered).toLocaleString("ko-KR")}개` : permissions.tables ? "상태 확인 불가" : "확인 불가"}
       detail={tableCounts && props.kioskCounts ? <><span className="block">테이블 {tableCounts.registered.toLocaleString("ko-KR")}개</span><span className="block">키오스크 {props.kioskCounts.registered.toLocaleString("ko-KR")}개</span></> : permissions.tables ? "등록 정보를 불러오지 못했어요." : "테이블·키오스크 관리 권한이 필요해요."}
       help="주문·호출 기능을 사용할 때만 등록해 주세요. 메뉴판만 보여주는 경우에는 등록하지 않아도 돼요. 같은 지도에서 두 유형을 함께 배치할 수 있어요."
-      footer={permissions.tables ? <Button variant="outline" asChild><Link href={tablesHref} aria-label="테이블·키오스크 관리"><OverviewCardResponsiveLabel compact="등록 관리">테이블·키오스크 관리</OverviewCardResponsiveLabel><ArrowRight aria-hidden="true" /></Link></Button> : <p className="type-footnote site-copy-muted">등록 설정은 사장님에게 요청해 주세요.</p>} />
+      footer={permissions.tables ? <Link className={amButtonClass()} href={tablesHref} aria-label="테이블·키오스크 관리"><OverviewCardResponsiveLabel compact="등록 관리">테이블·키오스크 관리</OverviewCardResponsiveLabel><ArrowRight aria-hidden="true" /></Link> : <p className="type-footnote site-copy-muted">등록 설정은 사장님에게 요청해 주세요.</p>} />
     {(["orders", "calls"] as const).map(feature => {
       const label = feature === "orders" ? "주문" : "호출";
       const flag = feature === "orders" ? settings?.orderEnabled : settings?.callEnabled;
@@ -49,8 +49,8 @@ export default function OperationStatusCards(props: OperationStatusCardsProps) {
           : historyAccess[feature] ? { href: `/mypage/menus/${menuId}/${feature}`, label: `${label} 관리` }
             : canConfigure ? { href: `/mypage/menus/${menuId}/${feature}/settings`, label: `${label} 설정` } : null;
       const action = canConfigure
-        ? <Button variant="outline" asChild><Link href={`/mypage/menus/${menuId}/${feature}/settings`}>{label} 설정<ArrowRight aria-hidden="true" /></Link></Button>
-        : target ? <Button variant="outline" asChild><Link href={target.href}>{target.label}<ArrowRight aria-hidden="true" /></Link></Button> : null;
+        ? <Link className={amButtonClass()} href={`/mypage/menus/${menuId}/${feature}/settings`}>{label} 설정<ArrowRight aria-hidden="true" /></Link>
+        : target ? <Link className={amButtonClass()} href={target.href}>{target.label}<ArrowRight aria-hidden="true" /></Link> : null;
       return <OverviewCard key={feature}
         label={`전체 ${label} 상태`} icon={feature === "orders" ? <ShoppingBag /> : <Bell />} value={<OverviewCardResponsiveLabel compact={state.value.startsWith(`${label} `) ? state.value.slice(label.length + 1) : state.value}>{state.value}</OverviewCardResponsiveLabel>} help={state.detail}
         control={canConfigure && typeof flag === "boolean" ? <OperationFeatureToggle menuId={menuId} feature={feature} enabled={flag}

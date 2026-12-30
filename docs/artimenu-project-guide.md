@@ -11,7 +11,11 @@
 | 표시 제목 | 파일 | 담당 내용 |
 | --- | --- | --- |
 | 아티메뉴 개발 작업 규칙 | [AGENTS.md](../AGENTS.md) | 개발 도구가 자동으로 읽는 작업 원칙과 승인된 공통 규칙 |
-| 아티메뉴 디자인 규칙 (현행) | [design-rules.md](design-rules.md) | 2026-12-05 기준 색·모서리·글자·높이·부품 종류. 값 원본은 `components/renewal/tokens.css` |
+| 아티메뉴 디자인 한 장 (현행) | [design-rules.md](design-rules.md) | 사이트에서 꼭 지킬 것 여덟 가지와 자유롭게 할 것 |
+| 아티메뉴 매장 운영 기능 규칙 | [rules/store-operations.md](rules/store-operations.md) | 주문·결제·환불·주방·픽업·인쇄·배치의 동작 |
+| 아티메뉴 내 메뉴판·편집기 기능 규칙 | [rules/my-page-editor.md](rules/my-page-editor.md) | 본인 확인·직원·저장·가격·번역·미리보기의 동작 |
+| 아티메뉴 공식 사이트 기능 규칙 | [rules/public-site.md](rules/public-site.md) | 주소·구매·고객센터·움직임의 동작 |
+| 아티메뉴 손님 메뉴판 규칙 | [rules/customer-menu.md](rules/customer-menu.md) | 손님 화면과 템플릿에서 지킬 것. AGENTS.md에서 그대로 옮김 |
 | 아티메뉴 메인 페이지 (현행) | [home-page.md](home-page.md) | 메인 섹션 순서·움직임·화면 크기·헤더 메뉴 |
 | 아티메뉴 베이직 소개 페이지 (현행) | [basic-page.md](basic-page.md) | `/basic` 섹션 순서·움직임·지킬 것 |
 | 아티메뉴 다이닝 소개 페이지 (현행) | [dining-page.md](dining-page.md) | `/dining` 섹션 순서·움직임·지킬 것 |

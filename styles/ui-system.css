@@ -450,7 +450,7 @@
 
 /* Disabled buttons look the same everywhere: gray face, light line, gray words.
    Native :disabled includes controls disabled by an ancestor fieldset. */
-.site-button:is(:disabled, [aria-disabled="true"]):not(.site-button-ghost, .site-button-danger-ghost, .site-button-link) {
+.site-button:is(:disabled, [aria-disabled="true"]):not(.site-button-ghost) {
   border-color: var(--ds-off-line);
 }
 
@@ -463,84 +463,15 @@
   opacity: 1;
 }
 
-.site-button-link { border-color: transparent; background: transparent; color: var(--ui-text); }
-.site-button-link:is(:hover, [data-ui-state="hover"]):not(:disabled):not([aria-disabled="true"]) { color: var(--ui-text-muted); }
-
-.site-button-danger {
-  border-color: var(--ui-danger);
-  background: var(--ui-danger);
-  color: #ffffff;
-}
-
-.site-button-danger:is(:hover, [data-ui-state="hover"]):not(:disabled):not([aria-disabled="true"]) {
-  border-color: var(--ui-danger-hover);
-  background: var(--ui-danger-hover);
-}
-
-.site-button-warning:not(:disabled):not([aria-disabled="true"]) {
-  border-color: var(--ui-state-attention);
-  background: var(--ui-state-attention);
-  color: #ffffff;
-}
-
-.site-button-warning:is(:hover, [data-ui-state="hover"]):not(:disabled):not([aria-disabled="true"]) {
-  border-color: color-mix(in srgb, var(--ui-state-attention) 65%, var(--ui-warning-text));
-  background: color-mix(in srgb, var(--ui-state-attention) 65%, var(--ui-warning-text));
-}
-
-.site-button-warning:is(:active, [data-ui-state="pressed"]):not(:disabled):not([aria-disabled="true"]) {
-  border-color: var(--ui-warning-text);
-  background: var(--ui-warning-text);
-}
-
-.site-button-success:not(:disabled):not([aria-disabled="true"]) {
-  border-color: var(--ui-state-positive);
-  background: var(--ui-state-positive);
-  color: #ffffff;
-}
-
-.site-button-success:is(:hover, [data-ui-state="hover"]):not(:disabled):not([aria-disabled="true"]) {
-  border-color: color-mix(in srgb, var(--ui-state-positive) 65%, var(--ui-success-text));
-  background: color-mix(in srgb, var(--ui-state-positive) 65%, var(--ui-success-text));
-}
-
-.site-button-success:is(:active, [data-ui-state="pressed"]):not(:disabled):not([aria-disabled="true"]) {
-  border-color: var(--ui-success-text);
-  background: var(--ui-success-text);
-}
-
-.site-button-danger-ghost { border-color: transparent; background: transparent; color: var(--ui-danger); }
-.site-button-danger-ghost:is(:hover, [data-ui-state="hover"]):not(:disabled):not([aria-disabled="true"]) { background: var(--ui-error-surface); }
-
-.site-button-outline-danger {
-  border-color: #fecaca;
-  background: var(--ui-surface);
-  color: var(--ui-danger);
-}
-
-.site-button-outline-danger:is(:hover, [data-ui-state="hover"]):not(:disabled):not([aria-disabled="true"]) {
-  border-color: #fca5a5;
-  background: #fef2f2;
-}
-
-.site-button-lg {
-  min-height: var(--ui-control-height-lg);
-  padding: .5rem var(--ui-control-padding-inline-lg);
-}
-
-.site-button:is(.site-button-lg.site-button-primary, [data-purpose="primary-action"]) {
-  font-size: var(--type-primary-button-size, var(--type-primary-control-size));
-}
-
 @media (min-width: 1024px) {
   .site-button { --ui-label-icon-size: var(--ui-label-icon-supporting); }
-  .site-button-primary:not(:where(.site-button-compact, .site-button-header, .site-button-icon, .site-preview-control)) {
+  .site-button-primary:not(:where(.site-button-compact, .site-button-icon, .site-preview-control)) {
     font-size: var(--site-type-16);
     --ui-label-icon-size: var(--ui-label-icon-action);
   }
-  .site-button[data-purpose="primary-action"]:not(:where(.site-button-compact, .site-button-header, .site-button-icon, .site-preview-control)),
+  .site-button[data-purpose="primary-action"]:not(:where(.site-button-compact, .site-button-icon, .site-preview-control)),
   .site-button-icon:not(:where([data-icon-size="compact"], .site-preview-control, .site-button-media)) { --ui-label-icon-size: var(--ui-label-icon-action); }
-  .site-button:not(:where(.site-button-header, .site-preview-control, .site-button-media)) svg[data-site-icon]:not(.site-edit-icon) {
+  .site-button:not(:where(.site-preview-control, .site-button-media)) svg[data-site-icon]:not(.site-edit-icon) {
     width: var(--ui-label-icon-size);
     height: var(--ui-label-icon-size);
   }
@@ -1153,12 +1084,6 @@ textarea.site-field,
 .site-choice:not(:disabled):hover { background-color: var(--ui-surface-soft); }
 .site-choice[class~="bg-zinc-950"]:not(:disabled):hover { background-color: var(--ui-action-hover); }
 
-@media (max-width: 639px) {
-  .site-button-lg {
-    min-height: 3rem;
-    padding-inline: 1.25rem;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .site-button {
@@ -1211,10 +1136,8 @@ textarea.site-field,
 }
 
 /* Action geometry is shared. Header and floating helpers explicitly opt into the pill shape. */
-.site-button-pill { border-radius: var(--ui-radius-control); }
 /* Floating AI launcher (design standard ⑬-59): the one naturally round button. */
 .site-button.site-button-ai[data-shape="circle"] { border-radius: var(--ui-radius-round); }
-.site-button.site-button-icon.site-button-rounded { border-radius: var(--ui-radius-control-rounded); }
 /* Sheet ② (2026-12-06): a chosen tile's icon square turns black, not the old yellow accent. */
 
 /* AI entry points and library examples share the same gradient states. */
@@ -1231,19 +1154,7 @@ textarea.site-field,
 .site-button-ai:is(:active, [data-ui-state="pressed"]):not(:disabled):not([aria-disabled="true"]) {
   background: var(--site-ai-gradient-pressed);
 }
-.site-button-danger:is(:active, [data-ui-state="pressed"]):not(:disabled):not([aria-disabled="true"]) {
-  border-color: #991b1b; background: #991b1b;
-}
-.site-button-outline-danger:is(:active, [data-ui-state="pressed"]):not(:disabled):not([aria-disabled="true"]),
-.site-button-danger-ghost:is(:active, [data-ui-state="pressed"]):not(:disabled):not([aria-disabled="true"]) {
-  background: #fee2e2; color: #991b1b;
-}
-.site-button-link { text-underline-offset: .2em; }
-.site-button-link:is(:hover, [data-ui-state="hover"]):not(:disabled):not([aria-disabled="true"]) { text-decoration: underline; }
-.site-button-link:is(:active, [data-ui-state="pressed"]):not(:disabled):not([aria-disabled="true"]) { color: var(--ui-action-pressed); }
 .site-button-ai:is(:disabled, [aria-disabled="true"]) { background: var(--ui-button-disabled-surface); color: var(--ui-disabled-text); box-shadow: none; }
-.site-button-link:is(:disabled, [aria-disabled="true"]),
-.site-button-danger-ghost:is(:disabled, [aria-disabled="true"]) { border-color: transparent; background: transparent; color: var(--ui-disabled-text); text-decoration: none; }
 
 /* Text-only filters are subordinate to tabs and never imitate primary actions. */
 .site-filter {
@@ -1273,13 +1184,6 @@ textarea.site-field,
 .site-filter-inverse[aria-pressed="true"] { border-color: #fff; background: #fff; color: var(--ui-text); }
 .site-filter-inverse:hover:not(:disabled) { background: #4b515b; color: #fff; }
 .site-filter-inverse[aria-pressed="true"]:hover:not(:disabled) { background: var(--ui-surface-soft); color: var(--ui-text); }
-
-.site-button-header { --ui-button-height: var(--ui-header-action-height); min-height: var(--ui-header-action-height); padding-block: var(--ui-menu-section-gap); padding-inline: var(--ui-control-padding-inline); border-radius: var(--ui-radius-control-rounded); }
-.site-button-link[data-purpose="navigation"] { min-height: var(--ui-control-height-header); padding-inline: 0; color: var(--ui-text-muted); font-size: var(--type-body-sm-size); font-weight: var(--font-weight-regular); }
-/* Provider identity is explicit; it shares action geometry and disabled behavior. */
-.site-button-kakao { border-color: #fee500; background: #fee500; color: #15181e; }
-.site-button-kakao:is(:hover, [data-ui-state="hover"]):not(:disabled):not([aria-disabled="true"]) { border-color: #f5dc00; background: #f5dc00; }
-.site-button-kakao:is(:active, [data-ui-state="pressed"]):not(:disabled):not([aria-disabled="true"]) { border-color: #e8d000; background: #e8d000; }
 @media (prefers-reduced-motion: reduce) { .site-choice-control { transition: none; } }
 
 .site-color-swatch { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--ui-control-height-md); height: var(--ui-control-height-md); padding: .3rem; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control-rounded); background: var(--ui-surface); cursor: pointer; }
@@ -1394,7 +1298,6 @@ textarea.site-field[data-field-size="lg"], textarea[data-field-size="lg"] { min-
   --ui-field-font-size: var(--ui-compact-field-font-size);
   --ui-field-md-padding-block: .5rem;
 }
-.site-button.site-consent-detail { min-height: 1.5rem; padding: 0; font-size: var(--type-body-sm-size); color: var(--ui-text-muted); text-decoration: underline; text-underline-offset: .2em; }
 
 /* Popup reading is compact; page headings and editable menu typography stay independent. */
 .site-dialog, .site-dialog-panel {
@@ -1409,8 +1312,8 @@ textarea.site-field[data-field-size="lg"], textarea[data-field-size="lg"] { min-
 [data-slot="form-message"] { color: var(--ui-danger); }
 
 /* User-approved floating notification action; keeps shared control type and states. */
-.site-button-notification-read-all { width: var(--ui-notification-read-all-width); border-radius: var(--ui-notification-read-all-radius); border-color: var(--ui-text-muted); box-shadow: var(--ui-notification-read-all-shadow); }
-.site-button-notification-read-all:is(:disabled, [aria-disabled="true"]) { box-shadow: none; }
+.am-btn.am-btn.site-notification-read-all { width: var(--ui-notification-read-all-width); border-radius: var(--ui-notification-read-all-radius); border-color: var(--ui-text-muted); box-shadow: var(--ui-notification-read-all-shadow); }
+.am-btn.am-btn.site-notification-read-all:disabled { box-shadow: none; }
 
 /* Shared compact label icons inherit ink and have no decorative tile. */
 .site-label-icon { display: inline-flex; flex: 0 0 auto; width: 1.125rem; height: 1.125rem; vertical-align: middle; color: inherit; }
@@ -1422,24 +1325,13 @@ textarea.site-field[data-field-size="lg"], textarea[data-field-size="lg"] { min-
 
 /* Operational maps share the editor geometry; summaries remain bounded and full details open on selection. */
 
-.site-button[data-order-table-cancel]:disabled { border-color: var(--ui-button-boundary); }
 
 /* Sheet ⑦: a card whose latest order is still new gets a 4px orange edge on the left. */
-.site-button[data-order-list-filter-active]:not(:disabled) { background: var(--ui-surface-hover); color: var(--ui-text); }
 .site-management-table[data-hall-order-list] [data-slot="table-cell"][rowspan]:not([rowspan="1"]) { vertical-align: top; }
 .site-management-table[data-hall-order-list] [data-hall-order-group] + [data-hall-order-group] { border-block-start: 1px solid var(--ui-border); }
 .site-management-table[data-hall-order-list] [data-first-order-row] > [data-slot="table-cell"] > .site-stack-detail { justify-items: start; }
 
 /* Keep this divider inside the following shape group so wrapping cannot orphan it. */
-.site-button-group-divider {
-  display: block;
-  flex: 0 0 auto;
-  align-self: center;
-  inline-size: 1px;
-  block-size: var(--ui-button-group-divider-height);
-  background: var(--ui-border);
-  pointer-events: none;
-}
 
 /* Edit glyph size belongs to the action, not to a tab or button container. */
 svg.site-edit-icon {
@@ -1659,7 +1551,7 @@ body:has([data-site-control-kit="standard"]) {
 }
 
 :where(body:has([data-site-control-kit="standard"])) {
-  & .site-button:not(:where(.site-button-icon, .site-button-link, .site-button-ghost, .site-button-danger-ghost, .site-button-header, .site-preview-control, .site-button-notification-read-all, .menu-typography *, .aube-table-root *, [data-template-artwork] *, [data-preview-device] *)) {
+  & .site-button:not(:where(.site-button-icon, .site-button-ghost, .site-preview-control, .menu-typography *, .aube-table-root *, [data-template-artwork] *, [data-preview-device] *)) {
     min-height: var(--ui-box-action-height, var(--ui-box-height-md));
     inline-size: fit-content;
     border-radius: var(--ui-radius-control-rounded);
@@ -1667,7 +1559,6 @@ body:has([data-site-control-kit="standard"]) {
 
   & .site-button[data-button-width="full"] { inline-size: 100%; }
   & .site-button-compact { --ui-box-action-height: var(--ui-box-height-sm); }
-  & .site-button-lg { --ui-box-action-height: var(--ui-box-height-lg); padding-inline: var(--ui-control-padding-inline-lg); }
 
   & :is(.site-button-outline, .site-button-secondary):not(:where(.site-scroll-top-control, .menu-typography *, .aube-table-root *, [data-template-artwork] *, [data-preview-device] *)):not(:disabled, [aria-disabled="true"], fieldset:disabled *) {
     border-color: var(--ui-outline-boundary, var(--ui-box-action-boundary));
@@ -1722,7 +1613,7 @@ body:has([data-site-control-kit="standard"]) {
   & :is(.site-field-action-row, .site-form-row[data-alignment="center"]):has(:is(.site-field, input, select)[data-field-size="lg"]):not(:has(:is(.site-field, input, select)[data-field-size="sm"], :is(.site-field, input, select)[data-field-size="md"])) {
     --ui-field-action-height: var(--ui-box-height-lg);
   }
-  & :is(.site-field-action-row, .site-form-row[data-alignment="center"]):has(:is(.site-field, input:not([type="hidden"]), select)) > .site-button:not(:where(.site-button-icon, .site-button-link, .site-button-ghost)) {
+  & :is(.site-field-action-row, .site-form-row[data-alignment="center"]):has(:is(.site-field, input:not([type="hidden"]), select)) > .site-button:not(:where(.site-button-icon, .site-button-ghost)) {
     --ui-box-action-height: var(--ui-field-action-height);
     padding-block: var(--ui-field-action-padding, .5rem);
   }
@@ -1748,7 +1639,6 @@ body:has([data-site-control-kit="standard"]) {
 :is(.site-icon-control, .site-button.site-button-icon):is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; }
 :is(.site-icon-control, .site-button-icon):not([data-icon-appearance="framed"]).site-button-primary:not(:disabled):not([aria-disabled="true"]) { color: var(--ui-text); }
 :is(.site-icon-control, .site-button-icon):not([data-icon-appearance="framed"]).site-button-ai:not(:disabled):not([aria-disabled="true"]) { color: var(--ui-focus); }
-:is(.site-icon-control, .site-button-icon):not([data-icon-appearance="framed"]).site-button-danger:not(:disabled):not([aria-disabled="true"]) { color: var(--ui-danger); }
 .site-button-icon.site-tool-button[aria-pressed="true"]:not(:disabled):not([aria-disabled="true"]) { color: var(--ui-focus); }
 .site-icon-control[draggable="true"] { cursor: grab; }
 .site-icon-control[draggable="true"]:active { cursor: grabbing; }

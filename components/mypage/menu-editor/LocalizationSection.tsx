@@ -150,7 +150,7 @@ function LocalizationSaveButton({ disabled = false, children = "저장", renewal
       type="submit"
       disabled={disabled || isPending}
       data-editor-save-action={renewal ? "" : undefined}
-      className={renewal ? "am-btn am-btn-primary" : "site-button site-button-primary shrink-0"}
+      className={renewal ? "am-btn am-btn-primary" : "am-btn am-btn-primary shrink-0"}
     >
       {isPending ? (
         <>
@@ -180,7 +180,7 @@ function TranslationSubmitButton({
       type="button"
       onClick={onClick}
       disabled={disabled || pending}
-      className="site-button site-button-primary shrink-0"
+      className="am-btn am-btn-primary shrink-0"
     >
       {pending ? (
         <>
@@ -370,7 +370,7 @@ function TranslationEditorGroup({
                     type="button"
                     disabled={Boolean(pendingPartialEntityKey) || isPartialUsageExceeded}
                     onClick={() => onPartialTranslate(group.fields)}
-                    className="site-button site-button-outline inline-flex items-center justify-center"
+                    className="am-btn"
                   >
                     {pendingPartialEntityKey === `${group.fields[0]?.entityType}:${group.entityId}` ? (
                       <>
@@ -1004,7 +1004,7 @@ function LocalizationSectionContent({
           {appliedRecoveryJobId ? <input type="hidden" name="translation_recovery_job_id" value={appliedRecoveryJobId} /> : null}
           <AmCard title="언어" data-l10n-languages=""
             help={<>한국어는 기본 언어예요. 언어를 꺼도 저장된 번역은 지워지지 않아요. AI 번역은 언어 하나당 {AI_FEATURE_CREDIT_COSTS.partial_translation}크레딧이에요(선택한 언어 모두 번역도 언어 수만큼). 번역에 실패한 언어는 크레딧이 차감되지 않고 다시 시도할 수 있어요. 언어를 새로 고르면 먼저 저장한 뒤 번역할 수 있어요. 빈 칸부터 채우고, 이미 입력한 번역은 바꾸지 않아요.</>}
-            tools={<button type="button" className="am-btn am-btn-sm site-button-ai" disabled={isTranslationDisabled || mustSaveLocales} onClick={() => void runTranslationDraft({ mode: "all" })}>
+            tools={<button type="button" className="am-btn am-btn-sm am-btn-ai" disabled={isTranslationDisabled || mustSaveLocales} onClick={() => void runTranslationDraft({ mode: "all" })}>
               {pendingTranslationRun === "all" ? <><LoadingSpinner className="h-3 w-3" />번역 중…</> : <><Sparkles size={16} aria-hidden="true" />선택한 언어 모두 AI 번역{targetLocales.length > 0 ? ` · ${fullCost}` : ""}</>}
             </button>}>
             <div className="am-lang-tiles">
@@ -1251,7 +1251,7 @@ function LocalizationSectionContent({
                             retryOfJobId: state.status === "failed" ? state.jobId ?? null : null,
                           })
                         }
-                        className={basic ? "site-button site-button-ai site-button-compact" : "site-button site-button-outline mt-2"}
+                        className={basic ? "am-btn am-btn-ai am-btn-sm" : "am-btn mt-2"}
                       >
                         {isPending ? (
                           <>
@@ -1300,7 +1300,7 @@ function LocalizationSectionContent({
               <button
                 type="button"
                 onClick={() => applyRecoverableTranslationDraft(recoverableAutoTranslationJob)}
-                className="site-button site-button-outline inline-flex shrink-0 items-center justify-center"
+                className="am-btn shrink-0"
               >
                 최근 자동 번역 결과 불러오기
               </button>

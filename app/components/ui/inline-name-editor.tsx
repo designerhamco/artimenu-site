@@ -53,7 +53,7 @@ export function InlineNameEditor({ value, label, maxLength = 40, iconOnly = fals
       <span id={`${id}-help`} className="sr-only">Enter 또는 입력칸을 벗어나면 저장합니다. Esc는 변경을 취소합니다.</span>
       {error ? <span id={id} className="type-footnote text-destructive" role="alert">{error}</span> : null}
       {pending ? <span className="sr-only" role="status">이름 저장 중</span> : null}
-    </> : <button ref={trigger} type="button" className={iconOnly ? "site-button site-button-ghost site-button-icon" : "site-button site-button-link site-button-compact"} disabled={disabled} aria-label={label} onClick={() => { cancelled.current = false; setDraft(display); setError(""); setEditing(true); }}>
+    </> : <button ref={trigger} type="button" className={iconOnly ? "am-btn am-btn-ghost am-btn-icon" : "am-btn am-btn-link am-btn-sm"} disabled={disabled} aria-label={label} onClick={() => { cancelled.current = false; setDraft(display); setError(""); setEditing(true); }}>
       {!iconOnly ? <span className="type-item-title min-w-0 break-words">{display}</span> : null}<EditIcon />
     </button>}
   </span>;

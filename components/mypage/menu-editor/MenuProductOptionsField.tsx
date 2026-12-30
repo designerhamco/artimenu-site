@@ -4,7 +4,7 @@ import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { useId, useState } from "react";
 import { AmCard } from "@/components/renewal";
 import { Plus, X } from "@/app/components/ui/site-icon";
-import { Button } from "@/app/components/ui/button";
+import { AmButton } from "@/components/renewal/button";
 import { Checkbox } from "@/app/components/ui/checkbox";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import { Input } from "@/app/components/ui/input";
@@ -56,13 +56,13 @@ export default function MenuProductOptionsField({ value, onChange, error, priceC
         <div key={index} className="site-form-row" data-alignment="center">
           <Input aria-label={`선택지 ${index + 1}`} value={choice} maxLength={PRODUCT_OPTION_NAME_LIMIT} placeholder={index === 0 ? "예: 덜 맵게" : undefined}
             onChange={event => onChange({ ...value, choices: value.choices.map((name, choiceIndex) => choiceIndex === index ? event.target.value : name) })} />
-          <Button type="button" variant="outline" aria-label={`선택지 ${index + 1} 삭제`}
-            onClick={() => onChange({ ...value, choices: value.choices.filter((_, choiceIndex) => choiceIndex !== index) })}>삭제</Button>
+          <AmButton aria-label={`선택지 ${index + 1} 삭제`}
+            onClick={() => onChange({ ...value, choices: value.choices.filter((_, choiceIndex) => choiceIndex !== index) })}>삭제</AmButton>
         </div>
       ))}
       <div className="site-action-row">
-        <Button type="button" variant="outline" disabled={value.choices.length >= PRODUCT_OPTION_LIMIT}
-          onClick={() => onChange({ ...value, choices: [...value.choices, ""] })}>선택지 추가</Button>
+        <AmButton disabled={value.choices.length >= PRODUCT_OPTION_LIMIT}
+          onClick={() => onChange({ ...value, choices: [...value.choices, ""] })}>선택지 추가</AmButton>
       </div>
       <OrderRequestSwitch label="고객 직접 입력 허용" checked={value.allowRequest}
         onCheckedChange={allowRequest => onChange({ ...value, allowRequest })} />
