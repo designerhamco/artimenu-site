@@ -28,6 +28,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Official-site responsive UI
 
+- Help launcher (2026-12-30, user: that style, not a copy; "top 버튼까지 바꿔버리면 안돼"; look only): a round button (56px, 60px from 768px) in the ArtiMenu AI gradient with our own mark, a chat bubble holding the AI sparkle, and "AI 상담" under it, centred over 맨 위로. The 44px 맨 위로 button is unchanged. Places, actions and hiding rules stay.
 - 고객센터 photos (2026-12-30, user: "이정도 대비는 나와줘야지 (무게감 있으면서 고급진 느낌)"; look only): all three top bands are dark wood with amber light. FAQ (wine glasses) and 이용가이드 (copper lamps over a chef's counter) are Firefly Image 5 pictures, `public/assets/support-v1/{faq-dark,guides-kitchen}.webp`; 공지사항 keeps its velvet chairs. New photos there need the same low-key contrast, no bright or colourful rooms, and three different subjects.
 - 맨 위로 button on the service pages (2026-12-30, user: "메인페이지처럼"): `/basic`, `/dining`, `/display` and `/operations` show the same button as the home page (`hasScrollTopButton`), after 200px of scroll, under the help launcher.
 - Custom inquiry without login (2026-12-30, user: "로그인 없이도 보이게"; no DB change): `/apply/custom` opens for everyone; only sending asks for the sign-in (`createConsultingApplyAction`). A visitor's answers stay in this tab (`InquiryDraftKeeper`, sessionStorage) and return after signing in. Signed-in people still pass the consent and 2-step checks on `/apply`.

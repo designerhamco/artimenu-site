@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowLeft } from "@/app/components/ui/site-arrow";
 import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
-import { SupportChatIcon, SupportSparkleIcon } from "@/app/components/ui/support-chat-icon";
+import { SupportAiChatIcon, SupportChatIcon, SupportSparkleIcon } from "@/app/components/ui/support-chat-icon";
 import { AI_SUPPORT_CHAT_ACCESS_PATH } from "@/lib/ai-support-chat";
 import { AI_SUPPORT_CHAT_OPEN_EVENT } from "@/lib/ai-support-chat-launcher";
 import AiSupportChat from "./AiSupportChat";
@@ -73,7 +73,8 @@ export default function AiSupportChatLauncher() {
       <DialogTrigger asChild>
         <button type="button" className="site-button site-button-ai site-support-launcher-control" data-ai-support-launcher aria-label="고객지원 열기" title="AI 상담·고객지원"
           onClick={event => { returnFocusRef.current = event.currentTarget; setView("home"); setChatVisited(false); }}>
-          <SupportChatIcon />
+          <SupportAiChatIcon />
+          <span aria-hidden="true">AI 상담</span>
         </button>
       </DialogTrigger>
     </div>
