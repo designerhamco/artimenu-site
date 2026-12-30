@@ -12,7 +12,7 @@ const count = (value: number) => value.toLocaleString("ko-KR");
 const METHODS = { manual_card: "카드", manual_cash: "현금", pg: "온라인 결제", other: "기타" } as const;
 const MODES = { table: "테이블", here: "매장 · 자리 미정", takeout: "포장" } as const;
 /** First share in soft orange, the rest gray (2026-12-17 orange refinement). */
-const TONES = ["#ffa070", "#ffd2bc", "#e2e2e2", "#f0f0f0"];
+const TONES = ["var(--ds-accent-5)", "var(--ds-accent-3)", "#e2e2e2", "#f0f0f0"];
 /** Rows shown before 모두 보기. */
 const TOP_VISIBLE = 6;
 const RANK_MAX = 10;
@@ -212,7 +212,7 @@ export default function StoreSalesReport({ report, period, basePath, menuId, ord
     now: hourNow === row.hour, future: hourNow !== null && row.hour > hourNow, href: null,
   }));
   const legend = (compare: boolean) => <>
-    <span><i style={{ background: "#ffbb99" }} aria-hidden="true" />{period.legend}</span>
+    <span><i style={{ background: "var(--ds-accent-4)" }} aria-hidden="true" />{period.legend}</span>
     {compare ? <span><i style={{ background: "#e2e2e2" }} aria-hidden="true" />{period.compare.label}</span> : null}
   </>;
   const unit = period.bucket === "month" ? "월별" : period.kind === "week" ? "요일별" : "일별";

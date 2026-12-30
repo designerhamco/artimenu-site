@@ -136,7 +136,7 @@ p.am-ops-important span { color: var(--ds-ink-3); }
    had no named size and was wrongly applied to every button. Disabled buttons share one look (gray face, gray words). */
 .am.am-ops-shell .am-btn { height: 40px; min-height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; }
 .am.am-ops-shell .am-btn.am-btn-sm { height: 32px; min-height: 32px; padding: 0 10px; border-radius: 8px; font-size: 13px; }
-.am.am-ops-shell .am-btn:is(:disabled, [aria-disabled="true"]) { border-color: #e6e6e6; background: #f7f7f7; color: #a3a3a3; opacity: 1; }
+.am.am-ops-shell .am-btn:is(:disabled, [aria-disabled="true"]) { border-color: var(--ds-off-line); background: var(--ds-off-bg); color: var(--ds-off-ink); opacity: 1; }
 .am.am-ops-shell :is(.am-input, .am-select) { height: 44px; min-height: 44px; border-radius: 10px; font-size: 15px; }
 .am.am-ops-shell .am-select:disabled { background-color: #f7f7f7; }
 /* One text link (canvas .lnk): 14px 600, black, underlined; a disabled one turns gray but keeps its underline. */
@@ -188,7 +188,7 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 .am-ops-kmenu [data-slot="dropdown-menu-item"] svg { width: 18px; height: 18px; flex: none; }
 
 /* 알림톡 충전금 띠 (OpsSubC3 12 · 12-3, measured 2026-12-10). */
-.am .am-ops-atk-balance { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; background: #fff1eb; color: #c23600; font-size: 14px; font-weight: 600; }
+.am .am-ops-atk-balance { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; background: #fff1eb; color: var(--ds-accent-text); font-size: 14px; font-weight: 600; }
 .am .am-ops-atk-balance[data-tone="error"] { background: #fdeeee; color: #c81e1e; }
 .am .am-ops-atk-balance > svg { flex: none; width: 18px; height: 18px; }
 .am .am-ops-atk-balance > span { flex: 1; min-width: 0; }
@@ -200,8 +200,8 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 /* 휴대폰 · 호출 (OpsSubC2 09): a waiting call shows 확인하러 and 처리 완료 side by side; from 640px only 확인하러. */
 
 /* 대기번호 직접 입력 안내 — ①·② 매장 (2026-12-10 시안 06) */
-.am-ops-manualnote { display: flex; align-items: flex-start; gap: 16px; padding: 24px 28px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 2px var(--ds-accent, #ff4600); }
-.am-ops-manualnote-icon { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: #ffe8dd; color: #c23600; }
+.am-ops-manualnote { display: flex; align-items: flex-start; gap: 16px; padding: 24px 28px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 2px var(--ds-accent, var(--ds-accent)); }
+.am-ops-manualnote-icon { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: #ffe8dd; color: var(--ds-accent-text); }
 .am-ops-manualnote-icon > svg { width: 24px; height: 24px; }
 .am-ops-manualnote-body { display: grid; flex: 1; justify-items: start; gap: 6px; min-width: 0; }
 .am-ops-manualnote-title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.35; }
@@ -225,11 +225,11 @@ p.am-ops-important span { color: var(--ds-ink-3); }
 /* 번호 직접 등록 메모 (OpsSubC4 14-2): optional note beside the 직접 등록 chip, staff screen only. */
 /* 알림톡 충전금이 없을 때 · 설정 (OpsSubC3 12-2): red line under the switch, red 0원, the one orange 충전하기. */
 .am.am-ops-shell [data-wallet-empty] .am-balance > strong { color: #c81e1e; }
-.am.am-ops-shell [data-wallet-empty] .am-row-actions > .am-btn-primary:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }
+.am.am-ops-shell [data-wallet-empty] .am-row-actions > .am-btn-primary:not(:disabled) { border-color: var(--ds-accent); background: var(--ds-accent); color: #fff; }
 
 /* 새 주문 · 호출이 들어왔어요 (2026-12-10): the C look instead of the old square notice. */
-.am-ops-newband { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 8px 7px 16px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 2px #ff4600; }
-.am-ops-newband > i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #ff4600; }
+.am-ops-newband { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 8px 7px 16px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 2px var(--ds-accent); }
+.am-ops-newband > i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ds-accent); }
 .am-ops-newband > p { flex: 1; margin: 0; color: #000; font-size: 15px; font-weight: 700; }
 .am-ops-newband > button { flex: none; height: 38px; padding: 0 16px; border: 0; border-radius: 10px; background: #000; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .am-ops-newband > button:focus-visible { outline: 2px solid #000; outline-offset: 2px; }

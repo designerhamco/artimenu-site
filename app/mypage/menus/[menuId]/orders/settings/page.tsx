@@ -88,7 +88,7 @@ export default async function OrderSettingsPage({ params, searchParams }: { para
 
         {alimtalk ? <OrderAlimtalkAutoSettings key={`auto-${menuId}`} initial={{ auto: alimtalk.auto, lowBalanceAlert: alimtalk.lowBalanceAlert }} connected={alimtalk.connected} empty={Boolean(alimtalk.connected && alimtalk.balance?.insufficient)}
           action={site.isOwner ? updateOrderAlimtalkAutoSettings.bind(null, menuId) : undefined} /> : null}
-        {wallet ? <AlimtalkWalletSettings key={`wallet-${menuId}`} initial={wallet} menuId={menuId} action={updateAlimtalkWallet.bind(null, menuId)} appearance="renewal" foldHistory compact />
+        {wallet ? <AlimtalkWalletSettings key={`wallet-${menuId}`} initial={wallet} menuId={menuId} action={updateAlimtalkWallet.bind(null, menuId)} foldHistory compact />
           : site.isOwner ? <AmNotice tone="warning" role="status">알림톡 잔액을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</AmNotice> : null}
       </div>} />
     </div>

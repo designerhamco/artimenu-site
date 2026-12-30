@@ -99,7 +99,7 @@
 .am .am-gs-cursor svg { transition: transform .1s; transform-origin: 2px 2px; }
 .am .am-gs-cursor[data-press] svg { transform: scale(.86); }
 .am .am-gs-cursor[data-hidden] { opacity: 0; }
-.am .am-gs-ripple { position: absolute; z-index: 49; width: 36px; height: 36px; margin: -18px 0 0 -18px; border: 2px solid rgb(255 70 0 / 90%); border-radius: 50%; opacity: 0; pointer-events: none; }
+.am .am-gs-ripple { position: absolute; z-index: 49; width: 36px; height: 36px; margin: -18px 0 0 -18px; border: 2px solid var(--ds-accent); border-radius: 50%; opacity: 0; pointer-events: none; }
 .am .am-gs-ripple[data-go] { animation: am-gs-ripple .5s ease-out; }
 @keyframes am-gs-ripple { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.4); } }
 /* Magnifiers (display scene): the menu's buttons sit at the screen's bottom edge, under the player bar, so a 2.2× view
@@ -110,7 +110,7 @@
 .am .am-gs-loupe-in img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .14s; }
 .am .am-gs-loupe-in img[data-on] { opacity: 1; }
 .am .am-gs-loupe-cursor { position: absolute; }
-.am .am-gs-loupe-ring { position: absolute; width: 72px; height: 72px; margin: -36px 0 0 -36px; border: 3px solid rgb(255 70 0 / 90%); border-radius: 50%; opacity: 0; }
+.am .am-gs-loupe-ring { position: absolute; width: 72px; height: 72px; margin: -36px 0 0 -36px; border: 3px solid var(--ds-accent); border-radius: 50%; opacity: 0; }
 .am .am-gs-loupe-ring[data-go] { animation: am-gs-ripple .5s ease-out; }
 .am .am-gs-fade { position: absolute; inset: 0; z-index: 60; background: #fff; opacity: 0; pointer-events: none; transition: opacity .4s; }
 .am .am-gs-fade[data-on] { opacity: 1; }
