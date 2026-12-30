@@ -42,9 +42,9 @@ export const MAISON_HAZEL_STARTER: StarterPreset = {
   },
   widgets: [
     { key: "hazel-chandelier", page_key: "course", type: "image", title: null, description: null, image_url: asset("chandelier"), image_path: null, sort_order: 1, visible: true, settings: { aspectRatio: "3:1", objectFit: "contain", objectPosition: "center", textAlign: "center", placement: "flow", altText: "샹들리에 일러스트" } },
-    { key: "hazel-shell", page_key: "carte", type: "image", title: null, description: null, image_url: asset("shell"), image_path: null, sort_order: 1, visible: true, settings: { aspectRatio: "3:1", objectFit: "contain", objectPosition: "center", textAlign: "center", placement: "flow", altText: "조개와 꽃 장식 일러스트" } },
-    { key: "hazel-candelabra", page_key: "dessert", type: "image", title: null, description: null, image_url: asset("candelabra"), image_path: null, sort_order: 1, visible: true, settings: { aspectRatio: "3:1", objectFit: "contain", objectPosition: "center", textAlign: "center", placement: "flow", altText: "촛대와 헤이즐넛 가지 일러스트" } },
-    { key: "hazel-wine", page_key: "wine", type: "image", title: null, description: null, image_url: asset("wine"), image_path: null, sort_order: 1, visible: true, settings: { aspectRatio: "3:1", objectFit: "contain", objectPosition: "center", textAlign: "center", placement: "flow", altText: "와인과 포도 덩굴 일러스트" } },
+    { key: "hazel-table", page_key: "carte", type: "image", title: null, description: null, image_url: asset("table"), image_path: null, sort_order: 1, visible: true, settings: { aspectRatio: "3:1", objectFit: "contain", objectPosition: "center", textAlign: "center", placement: "flow", altText: "식탁과 헤이즐넛 가지 일러스트" } },
+    { key: "hazel-candelabra", page_key: "dessert", type: "image", title: null, description: null, image_url: asset("candelabra"), image_path: null, sort_order: 1, visible: true, settings: { aspectRatio: "3:1", objectFit: "contain", objectPosition: "center", textAlign: "center", placement: "flow", altText: "촛대 일러스트" } },
+    { key: "hazel-wine", page_key: "wine", type: "image", title: null, description: null, image_url: asset("wine"), image_path: null, sort_order: 1, visible: true, settings: { aspectRatio: "3:1", objectFit: "contain", objectPosition: "center", textAlign: "center", placement: "flow", altText: "와인 디캔터와 잔 일러스트" } },
   ],
   chefs: [],
   events: [],

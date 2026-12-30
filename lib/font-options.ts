@@ -717,6 +717,20 @@ export function getResolvedEnglishFont({
   );
 }
 
+/**
+ * Korean fonts hold only part of the Han characters, so a Chinese or Japanese menu would mix two fonts inside one word.
+ * On those two languages a complete Noto font of the same kind (serif or sans) draws the characters; Hangul keeps the chosen font.
+ */
+export function getHanFontOption(locale: string | null | undefined, koreanFontKey: unknown): { family: string; assets: FontLoadAssets } | null {
+  const region = locale === "zh" ? "SC" : locale === "ja" ? "JP" : null;
+  if (!region) return null;
+  const kind = getKoreanFontOption(koreanFontKey)?.category === "classic" ? "Serif" : "Sans";
+  return {
+    family: `'Noto ${kind} ${region}'`,
+    assets: { key: `noto-${kind.toLowerCase()}-${region.toLowerCase()}`, href: `https://fonts.googleapis.com/css2?family=Noto+${kind}+${region}:wght@400;500;600;700&display=swap` },
+  };
+}
+
 export function getFontLoadAssets(fontOption: FontOption): FontLoadAssets {
   return {
     key: fontOption.value,

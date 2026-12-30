@@ -39,6 +39,7 @@ import {
 import {
   getCustomTypographySettings,
   getEnglishFontLoadAssets,
+  getHanFontLoadAssets,
   getKoreanFontLoadAssets,
   getTypographyCssVariables,
   getTypographyCustomColorRoles,
@@ -283,7 +284,7 @@ export default function DiningAubeTableA({
   const diningChipStyles = readDiningChipStyles(data.menuSite.settings);
   const customTypography = getCustomTypographySettings(data.menuSite.settings, data.menuSite.page_settings);
   const typographySettings = mergeTypographySettings(data.menuSite.template_key, customTypography);
-  const typographyStyle = getTypographyCssVariables(typographySettings, data.menuSite.template_key);
+  const typographyStyle = getTypographyCssVariables(typographySettings, data.menuSite.template_key, data.locale);
   const textColors = resolvedMenuTextColors(data.menuSite.page_settings, true);
   const categoryToolsInk = textColors.category ?? typographySettings.typography_roles.category.color ?? "#191c1b";
   const customColorRoles = getTypographyCustomColorRoles(typographySettings);
@@ -291,6 +292,7 @@ export default function DiningAubeTableA({
     getKoreanFontLoadAssets(typographySettings.korean_font_key),
     getEnglishFontLoadAssets(typographySettings.english_font_key),
     ...getTypographyRoleFontLoadAssets(typographySettings.typography_roles),
+    ...getHanFontLoadAssets(typographySettings, data.locale),
   ];
   const visiblePages = useMemo(
     () => sortAubeTablePages(pages.filter((page) => page.visible !== false)),
@@ -496,6 +498,7 @@ export default function DiningAubeTableA({
         className="aube-table-root cafe-a-typography"
         style={{ ...typographyStyle, ...toolsStyle }}
         data-menu-text-colors={customColorRoles}
+        lang={data.locale === "zh" ? "zh-Hans" : data.locale}
         data-aube-table=""
         data-layout={layoutVariant}
         data-item-layout={album ? "album" : undefined}

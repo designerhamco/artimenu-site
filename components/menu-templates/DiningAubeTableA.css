@@ -136,6 +136,21 @@
 .aube-table-root[data-theme="maison-hazel"][data-cover-active="true"] { --aube-accent: var(--aube-cover-tools-ink); }
 .aube-table-root[data-theme="maison-hazel"][data-cover-active="true"] .aube-table-pagination-direction { color: var(--aube-cover-tools-ink); }
 .aube-table-root:is([data-theme="suachu"], [data-theme="artiplate"], [data-theme="maison-hazel"], [data-theme="wild-crust"]) .aube-table-cover-description { text-wrap: balance; word-break: keep-all; }
+/* Korean copy breaks between words, and no language leaves one lone character on the last line. */
+.aube-table-root:is([data-theme="artiplate"], [data-theme="maison-hazel"], [data-theme="wild-crust"]) :is(.aube-table-item h3, .aube-table-item-secondary, .aube-table-item-description, .aube-table-page-description, .aube-table-course-description, .aube-table-course-price-description) { overflow-wrap: anywhere; text-wrap: pretty; }
+.aube-table-root:is([data-theme="artiplate"], [data-theme="maison-hazel"], [data-theme="wild-crust"]):lang(ko) :is(.aube-table-item h3, .aube-table-item-secondary, .aube-table-item-description, .aube-table-page-description, .aube-table-course-description, .aube-table-course-price-description) { word-break: keep-all; }
+.aube-table-root:is([data-theme="artiplate"], [data-theme="maison-hazel"], [data-theme="wild-crust"]):lang(ja) :is(.aube-table-item h3, .aube-table-item-secondary, .aube-table-item-description, .aube-table-page-description, .aube-table-course-description, .aube-table-course-price-description) { line-break: strict; }
+.aube-table-root:is([data-theme="artiplate"], [data-theme="maison-hazel"], [data-theme="wild-crust"]) .aube-table-item h3 { text-wrap: balance; }
+/* MAISON HAZEL is a price list: the name (and a wrapped chip) starts at the left edge, prices end at the right, on phones too. */
+.aube-table-root[data-theme="maison-hazel"] .aube-table-item-heading h3 { text-align: left; }
+@container aube (max-width: 767px) {
+  .aube-table-root[data-theme="maison-hazel"] .aube-table-item-copy[data-price-options="true"] { display: block; }
+  .aube-table-root[data-theme="maison-hazel"] .aube-table-item-heading[data-price-options="true"] { display: flex; }
+  .aube-table-root[data-theme="maison-hazel"] .aube-table-item-heading[data-price-options="true"]::after { display: block; }
+  .aube-table-root[data-theme="maison-hazel"] .aube-table-item-heading[data-price-options="true"] h3 { flex: 0 1 auto; }
+  .aube-table-root[data-theme="maison-hazel"] .aube-table-item-heading[data-price-options="true"] .aube-table-item-purchase { order: 3; width: auto; margin-top: 0; }
+  .aube-table-root[data-theme="maison-hazel"] .aube-table-item-heading[data-price-options="true"] .aube-table-item-purchase::before { display: none; }
+}
 [data-public-menu-entry-layer] .aube-table-root[data-layout="sidebar"] { --aube-sidebar-mobile-top: calc(56px + env(safe-area-inset-top)); }
 .aube-table-root.cafe-a-typography .cafe-a-script-ko { font-family: var(--cafe-a-script-ko-font, var(--menu-font-ko)), "Pretendard", sans-serif; }
 .aube-table-root.cafe-a-typography .cafe-a-script-en { font-family: var(--cafe-a-script-en-font, var(--menu-font-en)), "Tenor Sans", var(--menu-font-ko), sans-serif; }

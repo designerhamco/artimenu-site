@@ -31,6 +31,7 @@ export default function MenuTemplateRenderer(props: PublicMenuTemplateProps) {
           getCustomTypographySettings(props.menuSite.settings, props.menuSite.page_settings),
         ),
         templateKey,
+        props.locale,
       )
     : undefined;
   const withPublicMenuShell = (children: ReactNode) => (
