@@ -93,6 +93,7 @@
   --aube-rule: rgba(188, 56, 32, .4);
   --aube-leader-dot: rgba(188, 56, 32, .45);
 }
+[data-default-design] .aube-table-root[data-theme="suachu"] .aube-table-cover-description { text-wrap: balance; word-break: keep-all; }
 [data-public-menu-entry-layer] .aube-table-root[data-layout="sidebar"] { --aube-sidebar-mobile-top: calc(56px + env(safe-area-inset-top)); }
 .aube-table-root.cafe-a-typography .cafe-a-script-ko { font-family: var(--cafe-a-script-ko-font, var(--menu-font-ko)), "Pretendard", sans-serif; }
 .aube-table-root.cafe-a-typography .cafe-a-script-en { font-family: var(--cafe-a-script-en-font, var(--menu-font-en)), "Tenor Sans", var(--menu-font-ko), sans-serif; }

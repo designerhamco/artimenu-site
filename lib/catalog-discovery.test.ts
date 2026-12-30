@@ -96,3 +96,11 @@ test("the newest release comes first and undated designs keep their registered o
   assert.equal(list[0], "restaurant_aged_hanwoo_a", "on the same day the line added last comes first");
   assert.deepEqual(list.filter(id => !TEMPLATE_RELEASE_DATES[id]), ["cafe_design_a", "cafe_mocha_forest_a", "cafe_sunday_line_a", "cafe_van_gogh_a", "restaurant_onue_a", "fast_food_loop_bagel_a"]);
 });
+
+test("neighbouring cards in the Basic list open with different device pictures", () => {
+  const scenes = filterCatalogDesigns("basic", "designer").map(design => design.images[0].label);
+  scenes.forEach((scene, i) => {
+    if (i % 3) assert.notEqual(scene, scenes[i - 1], `cards ${i} and ${i + 1}`);
+    if (i > 2) assert.notEqual(scene, scenes[i - 3], `cards ${i - 2} and ${i + 1}`);
+  });
+});
