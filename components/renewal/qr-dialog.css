@@ -91,6 +91,6 @@
   .am .am-qrd-search { flex: 1 1 100%; max-width: none; }
   .am .am-qrd-bulk { order: 3; width: 100%; min-height: 48px; margin-left: 0; }
   .am .am-qrd-list { max-height: max(180px, calc(100dvh - 500px)); }
-  .am.am-dialog:has(.am-qrd) > .am-dialog-foot { justify-content: space-between; }
-  .am.am-dialog:has(.am-qrd) > .am-dialog-foot > .am-btn { width: auto; min-width: 96px; }
+  .am.am-dialog:has(.am-qrd) > .am-dialog-foot { flex-direction: column-reverse; align-items: stretch; text-align: center; }
+  .am.am-dialog:has(.am-qrd) > .am-dialog-foot > .am-btn { width: 100%; }
 }

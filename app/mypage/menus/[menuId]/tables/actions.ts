@@ -1,5 +1,6 @@
 "use server";
 
+import { josa } from "@/lib/korean-particle";
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -66,7 +67,7 @@ export async function createMenuTableAction(
     revalidateTableOperations(menuSiteId);
     return {
       status: "success",
-      message: `${result.table.label}을 만들었어요.`,
+      message: `${josa(result.table.label, "을")} 만들었어요.`,
       tableId: result.table.id,
       qrPath: result.qrPath,
       registrationRoomId: roomId,
@@ -152,7 +153,7 @@ export async function mutateMenuTableAction(
       if(!roomId)throw new MenuTableManagementError("ROOM_REQUIRED","복원할 룸을 먼저 추가하고 선택해 주세요.",409);
       const table = await restoreMenuTable({ menuSiteId, tableId, roomId, label: getFormString(formData, "label") });
       revalidateTableOperations(menuSiteId);
-      return { ...initialMenuTableActionState, status: "success", message: `${table.label}을 복원했어요. 주문·호출은 모두 OFF이며 각 설정에서 켤 수 있어요.`, tableId: table.id, registrationRoomId:roomId };
+      return { ...initialMenuTableActionState, status: "success", message: `${josa(table.label, "을")} 복원했어요. 주문·호출은 모두 OFF이며 각 설정에서 켤 수 있어요.`, tableId: table.id, registrationRoomId:roomId };
     }
     if (intent === "rotate-token") {
       const result = await rotateMenuTableToken({ menuSiteId, tableId });

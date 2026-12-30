@@ -462,7 +462,7 @@
 .am .am-ops-oitems > li { display: grid; gap: 2px; min-width: 0; }
 .am .am-ops-oitems > li > b { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .am .am-ops-oitems > li > span { font-size: 13px; line-height: 1.5; color: #6b6b6b; overflow-wrap: anywhere; }
-.am .am-ops-odetail-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: #f7f7f7; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.am .am-ops-odetail-note { margin: 0; padding: 10px 12px; border-radius: var(--ds-radius); background: #f7f7f7; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
 .am .am-ops-odetail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .am .am-ops-odetail-form { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid #ececec; }
 .am-ops-detail-group > h3, .am-ops-dorder-head > h3 { line-height: 1.4; letter-spacing: 0; }
