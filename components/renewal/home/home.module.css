@@ -11,8 +11,8 @@
 .title { font-size:var(--site-type-36); line-height:1.3; letter-spacing:var(--ds-ls-title); font-weight:var(--ds-fw-heavy); }
 .lead { font-size:var(--site-type-20); line-height:1.6; font-weight:500; color:var(--muted); }
 .title + .lead { margin-top:12px; }
-.cardTitle { font-size:var(--site-type-32); line-height:1.3; letter-spacing:var(--ds-ls-title); font-weight:var(--ds-fw-heavy); }
-.cardText { font-size:var(--site-type-20); line-height:1.6; font-weight:500; color:var(--ds-ink-2); }
+.cardTitle { font-size:var(--site-type-26); line-height:1.3; letter-spacing:var(--ds-ls-title); font-weight:var(--ds-fw-heavy); }
+.cardText { font-size:var(--site-type-18); line-height:1.6; font-weight:500; color:var(--ds-ink-2); }
 .section { padding-block:140px; }
 .pin { position:sticky; top:0; height:var(--view); overflow:hidden; }
 .quietButton,.darkButton { display:inline-flex; align-items:center; height:52px; padding:0 22px; border-radius:var(--ds-radius); background:var(--ds-bg-2); color:var(--ds-ink-2); font-size:var(--site-type-17); font-weight:var(--ds-fw-bold); transition:background .2s; }
@@ -231,7 +231,8 @@ a.card[data-card="basic"] { grid-column:1/-1; height:396px; scroll-margin-top:ca
 
 /* 7. Tablet as a POS, and the start band. */
 .pos { display:grid; grid-template-columns:minmax(0,1fr) 596px; column-gap:40px; align-items:center; box-sizing:border-box; padding:56px 0 48px 50px; overflow:hidden; border-radius:var(--ds-radius); background:var(--ds-bg-2); }
-.pos .cardText { margin-top:12px; }
+.pos .cardTitle { font-size:var(--site-type-32); }
+.pos .cardText { margin-top:12px; font-size:var(--site-type-20); }
 .posArt { position:relative; width:660px; height:532px; margin:-52px 0 -44px -48px; }
 .posArt img { position:absolute; inset:0; width:100%; height:100%; }
 .start { padding-block:140px; background:#000; color:#fff; text-align:center; }
@@ -275,6 +276,13 @@ a.card[data-card="basic"] { grid-column:1/-1; height:396px; scroll-margin-top:ca
   .wall { height:auto; }
   .wallPin { position:static; height:auto; padding-top:140px; }
   .wallRow { overflow-x:auto; }
+}
+
+/* Tablets draw the story at .72 / .8, so reading text is set larger to stay near 16px. */
+@media (min-width:768px) and (max-width:1279px) { .lead,.cardText,.pos .cardText { font-size:var(--site-type-20); } }
+@media (min-width:768px) and (max-width:1023px) {
+  .lead,.cardText,.pos .cardText { font-size:calc(var(--site-type-44) / 2); }
+  .cardTitle { font-size:var(--site-type-28); }
 }
 
 @media (max-width:767px) {
@@ -367,7 +375,8 @@ a.card[data-card="basic"] { grid-column:1/-1; height:396px; scroll-margin-top:ca
 
   .story > .section:has(.pos) { padding-block:80px; }
   .pos { display:block; padding:28px 20px 0; }
-  .pos .cardText { margin-top:8px; }
+  .pos .cardTitle { font-size:var(--site-type-20); }
+  .pos .cardText { margin-top:8px; font-size:var(--site-type-16); }
   .pos .cardText br { display:none; }
   .posArt { left:50%; width:392px; height:316px; margin:-8px 0 0 -196px; }
   .start { padding:112px 20px; }

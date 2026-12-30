@@ -555,6 +555,8 @@ export default function DiningAubeTableA({
           transition={prefersReducedMotion ? { duration: 0.01 } : AUBE_TABLE_STAGE_TRANSITION}
           drag={!usesSidebarNavigation && units.length > 1 ? "x" : false}
           dragConstraints={{ left: 0, right: 0 }}
+          // A press stops the page-turn slide; this lets it finish on release instead of leaving the page a few px off.
+          dragSnapToOrigin
           dragElastic={0.1}
           dragMomentum={false}
           whileDrag={prefersReducedMotion ? undefined : { opacity: 0.98 }}
