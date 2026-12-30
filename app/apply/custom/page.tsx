@@ -1,11 +1,11 @@
 import SitePageHeader from "@/components/layout/SitePageHeader";
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 
 import { createConsultingApplyAction } from "@/app/apply/actions";
 import Footer from "@/app/components/layout/Footer";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
 import { getBusinessTypeOptions } from "@/lib/business-types";
+import InquiryDraftKeeper from "@/components/apply/InquiryDraftKeeper";
 import CustomWorks from "@/components/renewal/custom/CustomWorks";
 import { createClient } from "@/lib/supabase/server";
 
@@ -106,10 +106,7 @@ export default async function ApplyCustomPage({ searchParams }: PageProps) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    redirect("/sign-in?next=/apply/custom");
-  }
-
+  // Reading and filling in is open to everyone; createConsultingApplyAction asks for the sign-in.
   return (
     <>
       <OfficialSiteNavbar />
@@ -121,6 +118,7 @@ export default async function ApplyCustomPage({ searchParams }: PageProps) {
 
           <form action={createConsultingApplyAction} className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
             <input type="hidden" name="serviceType" value="custom" />
+            <InquiryDraftKeeper signedIn={Boolean(user)} />
 
             <section className="site-section p-6 md:p-8">
               {error ? (
@@ -182,13 +180,14 @@ export default async function ApplyCustomPage({ searchParams }: PageProps) {
                 <h2 className="type-subsection-title">상담 신청하기</h2>
                 <p className="mt-3 break-keep text-copy font-semibold leading-relaxed text-zinc-500">
                   결제 버튼은 제공하지 않습니다. 접수된 내용은 문의 내역으로 저장되고, 프로젝트 상담 후 별도 견적을 안내합니다.
+                  {user ? null : " 보내실 때 로그인이 필요해요. 적은 내용은 로그인한 뒤에도 그대로 남아 있어요."}
                 </p>
                 <button
                   type="submit"
                   data-purpose="primary-action"
                   data-button-width="full" className="site-button site-button-primary mt-6"
                 >
-                  견적 문의하기
+                  {user ? "견적 문의하기" : "로그인하고 문의하기"}
                 </button>
               </section>
             </aside>
