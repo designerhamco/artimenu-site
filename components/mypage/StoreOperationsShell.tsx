@@ -15,7 +15,7 @@ import OperationReceptionStatus, { type loadReception } from "./OperationRecepti
 import { loadOperationNavCounts } from "@/lib/server/operation-nav-counts";
 import { isStoreOperationsTemplate } from "@/lib/operations-dashboard";
 import { ALL_MENU_SITE_ID, allMenuOperationsHref, allMenuOperationSites } from "@/lib/all-menu-operations";
-import { allMenuSalesSites } from "@/lib/server/all-menu-sales-service";
+import { allMenuSalesReportSites } from "@/lib/server/sales-report-service";
 import OrderUpdateRefresh from "./OrderUpdateRefresh";
 
 import type { MenuSitePermission } from "@/lib/menu-site-permissions";
@@ -164,7 +164,7 @@ export default async function StoreOperationsShell({
     // 전체 메뉴판 shows only 요약 and 매출 (2026-12-17, user: "요약 · 매출 두 가지만"): counter, kitchen and calls are
     // per store; 매출 adds up the menus whose sales this person may read.
     if (allMenus) {
-      if (item.key === "sales" && allMenuSalesSites(sites).length) items.push({ ...base, href: "/mypage/operations/sales" });
+      if (item.key === "sales" && allMenuSalesReportSites(sites).length) items.push({ ...base, href: "/mypage/operations/sales" });
       continue;
     }
     // 이용 범위로 잠긴 기능(2026-12-10): 잠금 화면이 있는 기능은 그 화면으로, 나머지는 잠긴 줄.
