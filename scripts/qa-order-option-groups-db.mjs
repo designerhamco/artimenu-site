@@ -133,7 +133,7 @@ create or replace function public.is_menu_promotion_active_now(boolean,timestamp
 create function public.is_menu_promotion_active_now(boolean,timestamptz,timestamptz,text,time,time,text,timestamptz) returns boolean language sql as 'select $1 and $8>=$2 and $8<$3';
 alter table menu_item_price_options add column price_label text;
 alter table menu_promotion_items enable row level security;`);
-await db.exec(await fs.readFile(new URL('../supabase/migrations/20261231090000_add_time_sale_price_options.sql',import.meta.url),'utf8'));
+await db.exec(await fs.readFile(new URL('../supabase/migrations/20261230170648_add_time_sale_price_options.sql',import.meta.url),'utf8'));
 await ok([L(wine,[oGlass],[])],35000);
 await ok([L(latte,[lIce],[])],5500);
 await ok([L(plain,[],[])],3000);
