@@ -30,6 +30,8 @@ export type PostpayOrderInput = {
   lines: PostpayOrderLineInput[];
   notificationPhone?: string | null;
   repeatOrderId?: string | null;
+  /** 손님 화면에 보인 합계. 서버의 지금 금액과 다르면 주문을 받지 않는다. 예전 화면은 보내지 않는다. */
+  expectedTotal?: number;
 };
 
 export class InvalidPostpayOrderPayloadError extends Error {
@@ -51,6 +53,7 @@ export function parsePostpayOrderPayload(value: unknown): PostpayOrderInput {
   const body = value as Record<string, unknown>;
   if (body.repeatOrderId != null && !isUuid(body.repeatOrderId)) throw new InvalidPostpayOrderPayloadError();
   if (body.notificationPhone != null && (typeof body.notificationPhone !== "string" || body.notificationPhone.length > 30)) throw new InvalidPostpayOrderPayloadError("휴대폰 번호를 확인해 주세요.");
+  if (body.expectedTotal != null && (parsePositiveInteger(body.expectedTotal) === null || (body.expectedTotal as number) < 0)) throw new InvalidPostpayOrderPayloadError();
   if (!isUuid(body.menuSiteId) || !isUuid(body.clientRequestId) || !Array.isArray(body.lines)) {
     throw new InvalidPostpayOrderPayloadError();
   }
@@ -121,5 +124,6 @@ export function parsePostpayOrderPayload(value: unknown): PostpayOrderInput {
     lines,
     ...(body.notificationPhone !== undefined ? { notificationPhone: body.notificationPhone as string | null } : {}),
     ...(body.repeatOrderId !== undefined ? { repeatOrderId: body.repeatOrderId as string | null } : {}),
+    ...(body.expectedTotal != null ? { expectedTotal: body.expectedTotal as number } : {}),
   };
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useTerminalConnection } from "./useTerminalConnection";
 import { useLiveOrderPointAccess } from "./useLiveOrderPointAccess";
+import { useOrderPriceRefresh } from "./useOrderPriceRefresh";
 import { useMenuText } from "@/components/menu-templates/shared/MenuLocaleScope";
 import { OnePageCallProvider } from "@/components/menu-templates/one-page/OnePageCallControls";
 import {
@@ -172,6 +173,7 @@ export default function TableMenuInteractions({
   const [count, setCount] = useState(0);
   const [toast, setToast] = useState("");
   const live = useLiveOrderPointAccess(config);
+  useOrderPriceRefresh(config);
   const visibility = getOrderCallEntryVisibility({ ...config, orderEnabled: config.orderEnabled && live.order, callEnabled: config.callEnabled && live.call, hasValidTableSession: config.hasValidTableSession && live.valid });
   const hasMobileHeader = presentation !== "aube" || config.orderEnabled || config.callEnabled || config.hasValidTableSession;
   const terminalConnected = live.valid && config.mode === "active" && config.hasValidTableSession && config.channel === "terminal" && Boolean(config.tableLabel?.trim());

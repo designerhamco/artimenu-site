@@ -315,6 +315,8 @@ export const MENU_UI_COPY: Record<string, readonly [string, string, string]> = {
   "돌아오는 때": ["Refund timing", "返金時期", "退款时间"],
   "카드사에 따라 3~5일": ["3–5 days, depending on your card", "カード会社により3〜5日", "视发卡行而定，3–5 天"],
   "장바구니 다시 보기": ["Back to cart", "カートに戻る", "返回购物车"],
+  "가격이 바뀌었어요. 새 금액을 확인해 주세요.": ["The price has changed. Please check the new total.", "価格が変わりました。新しい金額をご確認ください。", "价格已变动，请确认新的金额。"],
+  "가격이 바뀌었어요. 새 금액을 확인한 뒤 다시 주문해 주세요.": ["The price has changed. Please check the new total and order again.", "価格が変わりました。新しい金額をご確認のうえ、もう一度ご注文ください。", "价格已变动，请确认新的金额后重新下单。"],
   "그사이 메뉴 가격이 바뀌었어요.": ["A menu price changed in the meantime.", "その間にメニューの価格が変わりました。", "期间菜单价格有变动。"],
   "그사이 품절되었거나 바뀐 메뉴가 있어요.": ["Something sold out or changed in the meantime.", "その間に品切れまたは変更されたメニューがあります。", "期间有菜品售罄或变更。"],
   "주문 이용 시간이 끝났어요. 테이블 QR을 다시 스캔해 주세요.": ["Your ordering time ended. Please scan the table QR again.", "注文可能時間が終了しました。テーブルのQRをもう一度読み取ってください。", "点单时间已结束，请重新扫描桌上的二维码。"],
