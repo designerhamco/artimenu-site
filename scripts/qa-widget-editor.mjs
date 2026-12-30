@@ -30,7 +30,7 @@ for(const key of ['cafe_mocha_forest_a','cafe_design_a','dining_aube_table_a','d
  await p.getByRole('button',{name:'위로 이동',exact:true}).click();
  await p.getByPlaceholder('예: 오늘의 안내').fill('수정한 검수 위젯');
  // Apply only the local draft. Never submit the authorized final-save form.
- await p.locator('button.site-button-primary').filter({hasText:'수정 내용 반영'}).click();
+ await p.locator('button.am-btn-primary').filter({hasText:'수정 내용 반영'}).click();
  data=await payload();
  assert.deepEqual(data.contentBlocksByPage[0].blocks.map(b=>b.blockType),['category','widget','category']);
  assert.equal(data.widgetDrafts[0].settings.placement,'flow');

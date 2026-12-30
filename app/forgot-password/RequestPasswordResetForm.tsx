@@ -12,8 +12,7 @@ function SubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      data-button-width="full"
-      className="site-button site-button-primary site-button-lg"
+      className="am-btn am-btn-block am-btn-primary am-btn-lg"
     >
       {pending ? "재설정 메일 보내는 중..." : "재설정 메일 보내기"}
     </button>

@@ -42,7 +42,7 @@ test("auth consent avoids low-opacity essential copy", () => {
 
   assert.match(oauth, /text-support font-medium text-zinc-600/);
   assert.match(signUp, /text-support font-medium text-zinc-600/);
-  assert.match(consent, /site-button-outline/);
+  assert.match(consent, /className="am-btn"/);
 });
 
 test("display starter badges use AA-safe foreground and background pairs", () => {

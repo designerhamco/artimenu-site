@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -23,17 +24,13 @@ test("dialog headers can reserve the common close-button area without changing e
 
 test("ordinary action geometry is shared and icon / quick-menu shapes are explicit", () => {
   const button = read("app/components/ui/button.tsx");
-  assert.match(button, /pill: "site-button-pill"/);
   assert.doesNotMatch(button, /\b(?:sm|xl):/);
-  assert.match(button, /rounded: "site-button-rounded"/);
   assert.match(css, /\.site-button \{[^}]*min-height: var\(--ui-button-height\);[^}]*border-radius: var\(--ui-radius-control-rounded\);/);
   assert.match(css, /--ui-control-height-compact: 2rem/);
   assert.match(css, /--ui-control-height-md: 2\.5rem/);
   assert.match(css, /body:has\(\[data-site-header\]\) \{[^}]*--ui-button-height: var\(--ui-control-height-header\);/);
   assert.match(css, /--ui-control-height-header: 2\.75rem/);
   assert.match(css, /--ui-header-action-height: 2\.25rem/);
-  assert.match(css, /\.site-button-header \{[^}]*--ui-button-height: var\(--ui-header-action-height\);[^}]*min-height: var\(--ui-header-action-height\)/);
-  assert.match(css, /\.site-button-header \{[^}]*border-radius: var\(--ui-radius-control-rounded\)/);
   assert.match(css, /--ui-control-height-lg: 3rem/);
   assert.doesNotMatch(css, /--ui-control-height-(?:sm|xl):/);
   assert.match(css, /--ui-button-font-weight: 600/);
@@ -46,7 +43,7 @@ test("ordinary action geometry is shared and icon / quick-menu shapes are explic
 });
 
 test("shared state previews exercise the real guarded hover / pressed / focus selectors", () => {
-  for (const variant of ["primary", "outline", "secondary", "ghost", "danger", "warning", "success", "outline-danger", "danger-ghost", "ai", "link", "kakao"]) {
+  for (const variant of ["primary", "outline", "secondary", "ghost", "ai"]) {
     for (const state of ["hover", "pressed"]) {
       const selector = new RegExp(`\\.site-button-${variant}:is\\(:${state === "hover" ? "hover" : "active"}, \\[data-ui-state="${state}"\\]\\):not\\(:disabled\\):not\\(\\[aria-disabled="true"\\]\\)`);
       assert.match(css, selector, `${variant} ${state} must not override disabled appearance`);
@@ -226,7 +223,7 @@ test("edit pencil glyphs stay small while icon-control geometry remains independ
     assert.doesNotMatch(read(file), /<Pencil\b/);
   }
   assert.match(read("app/components/ui/tabs.tsx"), /className="site-document-tab-accessory">\{accessory\}/);
-  assert.match(read("app/components/ui/inline-name-editor.tsx"), /iconOnly \? "site-button site-button-ghost site-button-icon"/);
+  assert.match(read("app/components/ui/inline-name-editor.tsx"), /iconOnly \? "am-btn am-btn-ghost am-btn-icon"/);
   const iconBox = css.match(/\.site-button-icon \{([^}]+)\}/)![1];
   assert.match(iconBox, /width: var\(--ui-icon-control-size, var\(--ui-control-height-md\)\);/);
   assert.match(iconBox, /height: var\(--ui-icon-control-size, var\(--ui-control-height-md\)\);/);
@@ -237,7 +234,7 @@ test("edit pencil glyphs stay small while icon-control geometry remains independ
 test("disabled actions share one gray face with a light line", () => {
   assert.match(css, /--ui-button-boundary: var\(--ui-border\);/);
   assert.match(css, /\.site-button-secondary \{[^}]*border-color: transparent;/);
-  assert.match(css, /\.site-button:is\(:disabled, \[aria-disabled="true"\]\):not\(\.site-button-ghost, \.site-button-danger-ghost, \.site-button-link\) \{\s*border-color: var\(--ds-off-line\);\s*\}/);
+  assert.match(css, /\.site-button:is\(:disabled, \[aria-disabled="true"\]\):not\(\.site-button-ghost\) \{\s*border-color: var\(--ds-off-line\);\s*\}/);
 });
 
 
@@ -329,12 +326,10 @@ test("매장 운영의 룸 선택은 시안 부품 하나를 함께 쓴다", () 
 
 test("category capsules and room add actions keep their shared roles", async () => {
   const { Button } = await import("../app/components/ui/button");
-  const add = renderToStaticMarkup(createElement(Button, { shape: "rounded", size: "icon", iconAppearance: "framed", variant: "outline", "aria-label": "룸 추가", disabled: true }, "+"));
-  assert.match(add, /site-button-rounded/);
+  const add = renderToStaticMarkup(createElement(Button, { size: "icon", iconAppearance: "framed", variant: "outline", "aria-label": "룸 추가", disabled: true }, "+"));
   assert.match(add, /site-button-icon/);
   assert.match(add, /disabled=""/);
   assert.match(css, /\.site-filter \{[^}]*border-radius: var\(--ui-radius-control\)/);
-  assert.match(css, /\.site-button\.site-button-icon\.site-button-rounded \{ border-radius: var\(--ui-radius-control-rounded\); \}/);
   assert.match(tabCss, /\.site-document-tab-item:has\(> \[data-state="active"\]\) \{[^}]*border-bottom-color: var\(--ui-surface\)/);
   assert.match(read("components/mypage/floor-plan/FloorPlanEditor.tsx"), /className="am-tb-ibtn" onClick=\{addRoom\}/);
   assert.match(read("components/apply/TemplateGallery.tsx"), /label: "업종"/);
@@ -434,4 +429,11 @@ test("compact filter sections preserve partial checks and sibling clear controls
   assert.match(source, /side="bottom" avoidCollisions=\{false\}/);
   assert.doesNotMatch(source, /site-multiselect-reset/);
   assert.match(css, /\.site-multiselect-count \.site-button\.site-multiselect-clear:is\(:hover, :active, \[data-ui-state\]\):not\(:disabled\):not\(\[aria-disabled="true"\]\) \{ color: var\(--ui-media-ink\);/);
+});
+
+test("새 화면은 옛 버튼을 쓰지 않는다: 미리보기 도구 · 입력칸 안 아이콘 · 손님 안내 화면만 남긴다", () => {
+  const allowed = /^(?:components\/menu\/|components\/ui\/(?:Help|Info)Tooltip\.tsx|app\/components\/ui\/(?:button|alert-dialog|image-carousel|multi-select|password-field|search-field|ScrollToTop)\.tsx|app\/(?:m|menu)\/\[slug\]\/not-found\.tsx|app\/table\/unavailable\/|app\/mypage\/menus\/\[menuId\]\/preview\/|app\/support\/chat\/AiSupportChatLauncher\.tsx)/;
+  const files = execFileSync("git", ["ls-files", "-z", "app", "components"], { encoding: "utf8" }).split("\0").filter(file => file.endsWith(".tsx") && existsSync(file));
+  const left = files.filter(file => !allowed.test(file) && /\bsite-button\b|components\/ui\/button"/.test(readFileSync(file, "utf8")));
+  assert.deepEqual(left, []);
 });

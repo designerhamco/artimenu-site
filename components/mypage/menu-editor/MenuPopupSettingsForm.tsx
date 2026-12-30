@@ -158,11 +158,11 @@ export default function MenuPopupSettingsForm({ menuId, settings, disabled, basi
       <p className="text-copy leading-relaxed text-zinc-600">메뉴판을 열면 처음에 표시돼요. 이미지는 최대 3개이며 광고창 너비에 맞춰 표시돼요. 화면 높이를 넘는 긴 이미지는 일부 잘릴 수 있으므로 미리보기에서 확인해 주세요.</p>
       {images.map((image, index) => <div key={image.key} className="space-y-2">
         {imageInput(image, index)}
-        <button type="button" className="site-button site-button-secondary" onClick={() => setImages(current => current.filter(entry => entry.key !== image.key))}>이미지 {index + 1} 제외</button>
+        <button type="button" className="am-btn" onClick={() => setImages(current => current.filter(entry => entry.key !== image.key))}>이미지 {index + 1} 제외</button>
       </div>)}
-      {images.length < MAX_MENU_POPUP_IMAGES ? <button type="button" className="site-button site-button-secondary" onClick={addImage}>광고 이미지 추가 ({images.length}/3)</button> : null}
+      {images.length < MAX_MENU_POPUP_IMAGES ? <button type="button" className="am-btn" onClick={addImage}>광고 이미지 추가 ({images.length}/3)</button> : null}
       <p className="text-support text-zinc-600">등록 순서대로 표시돼요. 이미지는 저장 후 공개 메뉴판에 반영돼요.</p>
-      <MenuEditorActionBar><DirtySubmitButton formId="menu-popup-settings-form" className="site-button site-button-primary">광고 설정 저장</DirtySubmitButton><MenuEditorSaveFeedback error={finalSaveError} /></MenuEditorActionBar>
+      <MenuEditorActionBar><DirtySubmitButton formId="menu-popup-settings-form" className="am-btn am-btn-primary">광고 설정 저장</DirtySubmitButton><MenuEditorSaveFeedback error={finalSaveError} /></MenuEditorActionBar>
     </fieldset>
   </form>;
 }

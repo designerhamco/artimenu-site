@@ -348,7 +348,7 @@ export default function FeaturedSlidesEditor({
                       type="button"
                       onClick={() => moveSlide(index, -1)}
                       disabled={index === 0}
-                      className="site-button site-button-outline"
+                      className="am-btn"
                     >
                       위로
                     </button>
@@ -356,14 +356,14 @@ export default function FeaturedSlidesEditor({
                       type="button"
                       onClick={() => moveSlide(index, 1)}
                       disabled={index === slides.length - 1}
-                      className="site-button site-button-outline"
+                      className="am-btn"
                     >
                       아래로
                     </button>
                     <button
                       type="button"
                       onClick={() => setSlides((current) => normalizeSlides(current.filter((item) => item.id !== slide.id)))}
-                      className="site-button site-button-outline-danger"
+                      className="am-btn am-btn-danger"
                     >
                       삭제
                     </button>
@@ -410,7 +410,7 @@ export default function FeaturedSlidesEditor({
               )
             }
             disabled={slides.length >= effectiveMaxSlides}
-            className="site-button site-button-primary"
+            className="am-btn am-btn-primary"
           >
             대표 이미지 추가
           </button>

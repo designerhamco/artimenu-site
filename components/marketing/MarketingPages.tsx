@@ -3,7 +3,7 @@ import { MARKETING_SERVICE_FEATURES as features } from "@/lib/marketing-service-
 import SitePageHeader from "@/components/layout/SitePageHeader";
 import Link from "next/link";
 import { ArrowRight } from "@/app/components/ui/site-arrow";
-import { buttonVariants } from "@/app/components/ui/button";
+import { amButtonClass } from "@/components/renewal/button";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
 import Footer from "@/app/components/layout/Footer";
 import TabletTemplateCarousel from "@/app/components/home/TabletTemplateCarousel";
@@ -107,7 +107,7 @@ function Showcase({
                   ? "/templates?plan=dining"
                   : "/templates?plan=basic"
               }
-              className={buttonVariants({ variant: dark ? "secondary" : "outline", size: "lg" })}
+              className={amButtonClass({ variant: dark ? "outline" : "outline", size: "lg" })}
             >
               더 많은 디자인 보기
               <ArrowRight size={16} aria-hidden="true" />
@@ -133,7 +133,7 @@ export function MarketingServicePage({ service }: { service: Service }) {
             {service === "display" || service === "dining" ? (
               <Link
                 href={`/templates?plan=${service}`}
-                className={buttonVariants({ variant: dark ? "secondary" : "default", size: "lg" })}
+                className={amButtonClass({ variant: dark ? "outline" : "primary", size: "lg" })}
               >
                 {copy.name} 디자인 선택
                 <ArrowRight size={16} aria-hidden="true" />
@@ -195,7 +195,7 @@ export function MarketingServicePage({ service }: { service: Service }) {
             </h2>
             <Link
               href={`/templates?plan=${service}`}
-              className={buttonVariants({ variant: dark ? "secondary" : "default", size: "lg" })}
+              className={amButtonClass({ variant: dark ? "outline" : "primary", size: "lg" })}
             >
               디자인 고르고 시작하기
               <ArrowRight size={16} aria-hidden="true" />

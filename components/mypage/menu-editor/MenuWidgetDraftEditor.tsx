@@ -423,7 +423,7 @@ export default function MenuWidgetDraftEditor({
                   key={align}
                   type="button"
                   onClick={() => patchSettings({ textAlign: align })}
-                  className={`site-button ${draft.settings.textAlign === align ? "site-button-primary" : "site-button-secondary"}`} aria-pressed={draft.settings.textAlign === align}
+                  className={`am-btn ${draft.settings.textAlign === align ? "am-btn-primary" : ""}`} aria-pressed={draft.settings.textAlign === align}
                 >
                   {TEXT_ALIGN_LABELS[align] ?? align}
                 </button>
@@ -438,7 +438,7 @@ export default function MenuWidgetDraftEditor({
               type="button"
               onClick={onCopy}
               disabled={widgetCount >= maxWidgetCount}
-              className="site-button site-button-outline mr-auto"
+              className="am-btn mr-auto"
             >
               위젯 복사
             </button>
@@ -447,23 +447,23 @@ export default function MenuWidgetDraftEditor({
             isConfirmingDelete ? (
               <span className="flex flex-wrap items-center justify-end gap-2">
                 <span className="text-support font-medium text-red-600">이 위젯을 삭제할까요?</span>
-                <button type="button" onClick={onConfirmDelete} className="site-button site-button-danger">위젯 삭제</button>
-                <button type="button" onClick={onCancelDelete} className="site-button site-button-outline">취소</button>
+                <button type="button" onClick={onConfirmDelete} className="am-btn am-btn-danger-fill">위젯 삭제</button>
+                <button type="button" onClick={onCancelDelete} className="am-btn">취소</button>
               </span>
             ) : (
-              <button type="button" onClick={onRequestDelete} className="site-button site-button-outline-danger">
+              <button type="button" onClick={onRequestDelete} className="am-btn am-btn-danger">
                 위젯 삭제
               </button>
             )
           ) : null}
-          <button type="button" onClick={onCancel} className="site-button site-button-outline">
+          <button type="button" onClick={onCancel} className="am-btn">
             취소
           </button>
           <button
             type="button"
             onClick={onSave}
             disabled={saveDisabled}
-            className="site-button site-button-primary"
+            className="am-btn am-btn-primary"
           >
             {saveLabel}
           </button>

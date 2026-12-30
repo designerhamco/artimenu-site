@@ -84,7 +84,7 @@ test("compact menu records keep status and history actions without dates", async
     cardKey: "ended-menu", name, meta: "베이직", lifecycle: "deleted",
     thumbnail: h("span", null, "메뉴판 썸네일"), chips: h("span", null, "종료됨"),
     status: "보관 기간이 종료되어 복구할 수 없습니다.",
-    billingAction: h("a", { href: "/mypage?tab=payments&billingQuery=%2Fmenu%2Fended-menu", className: "site-button site-button-outline" }, "결제내역"),
+    billingAction: h("a", { href: "/mypage?tab=payments&billingQuery=%2Fmenu%2Fended-menu", className: "am-btn" }, "결제내역"),
   }));
   for (const text of [name, "종료됨", "복구할 수 없습니다", "결제내역"]) assert.ok(html.includes(text), text);
   assert.match(html, /<article[^>]*aria-labelledby="menu-card-ended-menu"[^>]*data-menu-lifecycle="deleted"/);
@@ -101,7 +101,7 @@ test("a card's billing link initializes the existing history search", () => {
 test("recovery starts with an outlined button and keeps the deadline in the closed dialog", async () => {
   const { default: MenuRecoveryGuide } = await import("../components/mypage/MenuRecoveryGuide");
   const html = render(h(MenuRecoveryGuide, { menuName: "보관 메뉴판", deadlineLabel: "2026. 12. 02.", billingHref: "/mypage?tab=payments" }));
-  assert.match(html, /class="site-button site-button-outline"/);
+  assert.match(html, /class="am-btn"/);
   assert.match(html, /aria-haspopup="dialog"/);
   assert.doesNotMatch(html, /2026\. 12\. 02\./);
 });

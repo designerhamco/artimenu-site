@@ -142,7 +142,7 @@ export function auditSiteSystem(files: FileMap): SiteSystemViolation[] {
         if (["Button", "button", "a", "Link"].includes(name)) {
           const tokens = classes ? strings(classes).flatMap(value => value.split(/\s+/)).map(utilityValue) : [];
           const iconSize = attrs.find(attr => attr.name.getText(tree) === "size");
-          const icon = tokens.includes("site-icon-control") || tokens.includes("site-button-icon") || (iconSize && strings(iconSize).includes("icon"));
+          const icon = tokens.includes("site-icon-control") || tokens.includes("site-button-icon") || tokens.includes("am-btn-icon") || (iconSize && strings(iconSize).includes("icon"));
           if (icon) {
             const paint = tokens.filter(value => /^(?:(?:p[trblxyse]?|size|[wh]|min-[wh]|max-[wh])-(?!0(?:$|\s))|rounded(?:-|$)|(?:bg|border|shadow|ring)(?:-|$))/.test(value));
             if (paint.length) add(file, "bare-icon-control", "Use shared icon appearance and size APIs; do not override icon-control geometry, paint or interaction states with private utilities.", classes!.getText(tree), line);
@@ -152,8 +152,8 @@ export function auditSiteSystem(files: FileMap): SiteSystemViolation[] {
           const tokens = new Set(classes ? strings(classes).flatMap(value => value.split(/\s+/)) : []);
           const variant = attrs.find(attr => attr.name.getText(tree) === "variant");
           const size = attrs.find(attr => attr.name.getText(tree) === "size");
-          const ghost = tokens.has("site-button-ghost") || tokens.has("site-button-danger-ghost") || (variant && strings(variant).some(value => value === "ghost" || value === "danger-ghost"));
-          const icon = tokens.has("site-button-icon") || tokens.has("site-icon-control") || (size && strings(size).includes("icon"));
+          const ghost = tokens.has("site-button-ghost") || tokens.has("am-btn-ghost") || (variant && strings(variant).some(value => value === "ghost" || value === "danger-ghost"));
+          const icon = tokens.has("site-button-icon") || tokens.has("am-btn-icon") || tokens.has("site-icon-control") || (size && strings(size).includes("icon"));
           const visibleText = (child: ts.Node): boolean => {
             if (ts.isJsxText(child)) return Boolean(child.text.trim());
             if (ts.isJsxExpression(child)) return strings(child).some(value => value.trim());

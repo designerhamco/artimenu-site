@@ -3,7 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Laptop, Monitor, X } from "@/app/components/ui/site-icon";
 import { ArrowUpRight } from "@/app/components/ui/site-arrow";
-import { buttonVariants } from "@/app/components/ui/button";
+import { amButtonClass } from "@/components/renewal/button";
 import styles from "./marketing.module.css";
 
 const guides = {
@@ -64,7 +64,7 @@ function GuideButton({
   const content = guides[guide];
   return (
     <Dialog.Root>
-      <Dialog.Trigger className={buttonVariants({ variant: "outline" })}>
+      <Dialog.Trigger className={amButtonClass({ variant: "outline" })}>
         {label}
         <ArrowUpRight size={16} aria-hidden="true" />
       </Dialog.Trigger>
@@ -87,7 +87,7 @@ function GuideButton({
           </ol>
           <p className={styles.guideNote}>{content.note}</p>
           <Dialog.Close
-            className={`site-button site-button-ghost site-button-icon ${styles.dialogClose}`}
+            className={`am-btn am-btn-ghost am-btn-icon ${styles.dialogClose}`}
             aria-label="사용법 닫기"
           >
             <X size={20} />

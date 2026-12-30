@@ -147,14 +147,14 @@ export default function TableOrderLab() {
       </div>
       <div className="mt-5 flex flex-wrap gap-4">
         <Link
-          className="site-button site-button-secondary"
+          className="am-btn"
           target="_blank"
           href={"/templates/cafe_real_matcha_paged_test/preview?" + new URLSearchParams({...Object.fromEntries(query), view: "", embedded: ""})}
         >
           전체 미리보기
         </Link>
         <Link
-          className="site-button site-button-secondary"
+          className="am-btn"
           target="_blank"
           href="/templates/cafe_design_a/preview"
         >
@@ -204,7 +204,7 @@ export default function TableOrderLab() {
               <div className="mt-5 flex gap-3">
                 {NEXT[o.status] ? (
                   <button
-                    className="site-button site-button-primary"
+                    className="am-btn am-btn-primary"
                     onClick={() =>
                       setOrders((all) =>
                         all.map((x) =>
@@ -218,7 +218,7 @@ export default function TableOrderLab() {
                 ) : null}
                 {!["served", "cancelled"].includes(o.status) ? (
                   <button
-                    className="site-button site-button-secondary"
+                    className="am-btn"
                     onClick={() =>
                       setOrders((all) =>
                         all.map((x) =>

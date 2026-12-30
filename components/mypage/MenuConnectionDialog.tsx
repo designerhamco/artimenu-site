@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Button } from "@/app/components/ui/button";
+import { AmButton } from "@/components/renewal/button";
 import { Link as LinkIcon } from "@/app/components/ui/site-icon";
 import { MenuImportDialog, withParticle, type MenuImportChoice, type MenuImportState } from "@/components/mypage/MenuImportDialog";
 
@@ -32,11 +32,11 @@ export default function MenuConnectionDialog({ menu, connections }: ConnectionPr
   return (
     <>
       {linked ? (
-        <Button type="button" size="icon" iconSize="compact" iconAppearance="framed" variant="outline" className="site-menu-card-connection"
+        <AmButton size="icon" className="site-menu-card-connection"
           data-menu-linked="true" aria-haspopup="dialog" onClick={() => setOpen(true)}
           aria-label={`${menu.name} 메뉴판 연결 (${connections.length}개 연결됨)`} title={label}>
           <LinkIcon aria-hidden="true" />
-        </Button>
+        </AmButton>
       ) : null}
       <MenuImportDialog open={open} onOpenChange={setOpen} menu={menu} state={state} menuHref={`${editHref}?tab=menu`} editHref={editHref} />
     </>

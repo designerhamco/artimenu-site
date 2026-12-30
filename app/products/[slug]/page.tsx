@@ -73,7 +73,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               <Link
                 href={purchaseHref}
                 data-purpose="primary-action"
-                className="site-button site-button-outline mt-6"
+                className="am-btn mt-6"
               >
                 이 상품 신청하기
               </Link>

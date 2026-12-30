@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import SitePage from "@/components/layout/SitePage";
 import OperationsViewLayout from "@/components/mypage/OperationsViewLayout";
-import { Button } from "@/app/components/ui/button";
+import { AmButton } from "@/components/renewal/button";
 import OrderDashboard from "@/app/mypage/menus/[menuId]/orders/OrderDashboard";
 import type { OrderManagementActionState } from "@/app/mypage/menus/[menuId]/orders/action-state";
 import type { OrderAlimtalkAction } from "@/lib/order-ready-alimtalk";
@@ -78,7 +78,7 @@ export default async function LocalAlimtalkPreview() {
         <div className="site-action-row" data-distribution="between">
           <p className="type-body-sm site-copy-muted">테이블뷰에서 주문 상자를 열거나 리스트뷰에서 테스트할 수 있어요. #201은 발송 성공, #202는 첫 발송 실패 후 재발송 성공을 체험할 수 있어요. 모든 발송은 모의 발송이에요.</p>
           <form action={reset}>
-            <Button variant="outline" type="submit">샘플 주문 초기화</Button>
+            <AmButton type="submit">샘플 주문 초기화</AmButton>
           </form>
         </div>
         <OperationsViewLayout title="주문 관리" selectable={false}>

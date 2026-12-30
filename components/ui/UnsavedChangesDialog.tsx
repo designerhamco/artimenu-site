@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/app/components/ui/alert-dialog";
+import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter } from "@/app/components/ui/alert-dialog";
+import { amButtonClass } from "@/components/renewal/button";
 import { registerUnsavedChangesPrompt } from "@/lib/unsaved-changes";
 
 export default function UnsavedChangesDialog() {
@@ -24,8 +26,8 @@ export default function UnsavedChangesDialog() {
       <AlertDialogTitle>{mode === "pending" ? "변경사항을 저장하고 있어요" : "저장하지 않고 이동할까요?"}</AlertDialogTitle>
       <AlertDialogDescription>{mode === "pending" ? "저장이 끝난 뒤 다시 이동해 주세요. 저장이 실패하면 입력한 내용은 그대로 유지돼요." : "저장하지 않은 배치와 입력 내용은 사라져요. 계속 편집하려면 ‘계속 편집’을 눌러 주세요."}</AlertDialogDescription>
     </AlertDialogHeader><AlertDialogFooter>
-      <AlertDialogCancel onClick={() => finish(false)}>{mode === "pending" ? "확인" : "계속 편집"}</AlertDialogCancel>
-      {mode === "dirty" ? <AlertDialogAction onClick={() => finish(true)}>저장하지 않고 이동</AlertDialogAction> : null}
+      <AlertDialogPrimitive.Cancel className={amButtonClass()} onClick={() => finish(false)}>{mode === "pending" ? "확인" : "계속 편집"}</AlertDialogPrimitive.Cancel>
+      {mode === "dirty" ? <AlertDialogPrimitive.Action className={amButtonClass({ variant: "primary" })} onClick={() => finish(true)}>저장하지 않고 이동</AlertDialogPrimitive.Action> : null}
     </AlertDialogFooter></AlertDialogContent>
   </AlertDialog>;
 }

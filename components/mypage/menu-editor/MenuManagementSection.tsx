@@ -1358,10 +1358,10 @@ function SubmitButton({
   const wasPendingRef = useRef(false);
   const renewal = useAmFields();
   const enabledClassName = {
-    dark: "site-button-primary",
-    light: "site-button-secondary",
-    danger: "site-button-outline-danger",
-    final: "site-button-primary",
+    dark: "am-btn-primary",
+    light: "",
+    danger: "am-btn-danger",
+    final: "am-btn-primary",
   }[tone];
 
 
@@ -1397,7 +1397,7 @@ function SubmitButton({
       type="submit"
       disabled={buttonDisabled}
       {...props}
-      className={renewal ? ["am-btn", (tone === "dark" || tone === "final") && "am-btn-primary", tone === "danger" && "am-btn-danger", customClassName].filter(Boolean).join(" ") : `site-button ${enabledClassName} ${customClassName ?? ""}`}
+      className={renewal ? ["am-btn", (tone === "dark" || tone === "final") && "am-btn-primary", tone === "danger" && "am-btn-danger", customClassName].filter(Boolean).join(" ") : `am-btn ${enabledClassName} ${customClassName ?? ""}`}
     >
       {isLoading ? (
         <>
@@ -1832,7 +1832,7 @@ function DraftDeleteConfirmButton({
         type="button"
         onClick={onRequestConfirm}
         aria-label={renewal ? label : undefined}
-        className={renewal ? "am-btn am-btn-sm am-btn-danger" : "site-button site-button-outline-danger inline-flex items-center justify-center"}
+        className={renewal ? "am-btn am-btn-sm am-btn-danger" : "am-btn am-btn-danger"}
       >
         {renewal ? "삭제" : label}
       </button>
@@ -2430,7 +2430,7 @@ function MenuPageForm({
                               type="button"
                               disabled={isDisplayVideoUploading || !canUploadDisplayVideoForPage}
                               onClick={() => displayVideoInputRef.current?.click()}
-                              className="site-button site-button-primary inline-flex shrink-0 items-center justify-center"
+                              className="am-btn am-btn-primary shrink-0"
                             >
                               {isDisplayVideoUploading ? (
                                 <>
@@ -2483,7 +2483,7 @@ function MenuPageForm({
               {draftActionLabel ?? (page ? "수정 내용 반영" : `${labels.pageLabel} 추가`)}
             </SubmitButton>
             {onCancel && (
-              <button type="button" onClick={onCancel} className="site-button site-button-outline">
+              <button type="button" onClick={onCancel} className="am-btn">
                 {cancelLabel}
               </button>
             )}
@@ -3030,7 +3030,7 @@ function MenuCategoryForm({
                 <button
                   type="button"
                   onClick={() => removeCategoryPriceOptionLabel(index)}
-                  className="site-button site-button-outline"
+                  className="am-btn"
                 >
                   삭제
                 </button>
@@ -3040,7 +3040,7 @@ function MenuCategoryForm({
               type="button"
               onClick={addCategoryPriceOptionLabel}
               disabled={categoryPriceOptionLabels.length >= maxPriceOptionColumns}
-              className="site-button site-button-outline w-fit"
+              className="am-btn w-fit"
             >
               옵션 열 추가
             </button>
@@ -3112,7 +3112,7 @@ function MenuCategoryForm({
               type="button"
               onClick={() => addCategoryPriceColumn()}
               disabled={categoryPriceColumns.length >= effectiveMaxCategoryPriceColumns}
-              className="site-button site-button-outline"
+              className="am-btn"
             >
               컬럼 추가
             </button>
@@ -3136,7 +3136,7 @@ function MenuCategoryForm({
                       type="button"
                       onClick={() => moveCategoryPriceColumn(index, -1)}
                       disabled={index === 0}
-                      className="site-button site-button-outline"
+                      className="am-btn"
                       aria-label={`${column.label || `컬럼 ${index + 1}`} 위로 이동`}
                     >
                       <ArrowUp size={16} className="inline-block align-text-bottom" aria-hidden="true" />
@@ -3145,7 +3145,7 @@ function MenuCategoryForm({
                       type="button"
                       onClick={() => moveCategoryPriceColumn(index, 1)}
                       disabled={index === categoryPriceColumns.length - 1}
-                      className="site-button site-button-outline"
+                      className="am-btn"
                       aria-label={`${column.label || `컬럼 ${index + 1}`} 아래로 이동`}
                     >
                       <ArrowDown size={16} className="inline-block align-text-bottom" aria-hidden="true" />
@@ -3153,14 +3153,14 @@ function MenuCategoryForm({
                     <button
                       type="button"
                       onClick={() => updateCategoryPriceColumn(index, { visible: !column.visible })}
-                      className="site-button site-button-outline"
+                      className="am-btn"
                     >
                       {column.visible ? "표시" : "숨김"}
                     </button>
                     <button
                       type="button"
                       onClick={() => removeCategoryPriceColumn(index)}
-                      className="site-button site-button-outline"
+                      className="am-btn"
                     >
                       삭제
                     </button>
@@ -3207,7 +3207,7 @@ function MenuCategoryForm({
           </SubmitButton>
         )}
         {!basicEditor && onCancel && (
-          <button type="button" onClick={onCancel} className="site-button site-button-outline">
+          <button type="button" onClick={onCancel} className="am-btn">
             {cancelLabel}
           </button>
         )}
@@ -4447,7 +4447,7 @@ function MenuItemForm({
   );
   const columnFillButton = (effectiveDraftPriceColumnValues.length > 1 || optionColumnPriceState === "base-only") && (
     <div>
-      <button type="button" className={basicEditor ? "am-btn am-btn-sm" : "site-button site-button-outline site-button-compact"} disabled={columnFillDisabled} onClick={fillAllPriceColumns}>
+      <button type="button" className={basicEditor ? "am-btn am-btn-sm" : "am-btn am-btn-sm"} disabled={columnFillDisabled} onClick={fillAllPriceColumns}>
         {columnFillDisabled || columnFillPrice == null ? "모든 옵션에 같은 가격 넣기" : `모든 옵션에 ${columnFillPrice.toLocaleString("ko-KR")}원 넣기`}
       </button>
     </div>
@@ -4643,7 +4643,7 @@ function MenuItemForm({
                   type="button"
                   disabled={isGeneratingDescription || aiDescriptionUsageExceeded}
                   onClick={requestAiDescriptionGeneration}
-                  className={basicEditor ? "site-button site-button-ai site-button-compact" : "site-button site-button-outline inline-flex items-center justify-center"}
+                  className={basicEditor ? "am-btn am-btn-ai am-btn-sm" : "am-btn"}
                 >
                   {isGeneratingDescription ? (
                     <>
@@ -5569,7 +5569,7 @@ function MenuItemForm({
               {basicEditor ? finalSavePending ? "저장 중..." : "저장" : itemDraftActionLabel}
             </SubmitButton>
             {!basicEditor && onCancel && (
-              <button type="button" onClick={onCancel} className="site-button site-button-outline">
+              <button type="button" onClick={onCancel} className="am-btn">
                 {cancelLabel}
               </button>
             )}
@@ -5814,14 +5814,14 @@ function DraftPriceOptionsEditor({
                       <button
                         type="button"
                         onClick={() => completeEditingOption(option.id)}
-                        className="site-button site-button-primary"
+                        className="am-btn am-btn-primary"
                       >
                         수정 완료
                       </button>
                       <button
                         type="button"
                         onClick={cancelEditingOption}
-                        className="site-button site-button-outline"
+                        className="am-btn"
                       >
                         취소
                       </button>
@@ -5849,11 +5849,11 @@ function DraftPriceOptionsEditor({
                     <button
                       type="button"
                       onClick={() => startEditingOption(option)}
-                      className="site-button site-button-outline"
+                      className="am-btn"
                     >
                       수정
                     </button>
-                    <button type="button" onClick={() => onRemove(option.id)} className="site-button site-button-outline-danger">
+                    <button type="button" onClick={() => onRemove(option.id)} className="am-btn am-btn-danger">
                       삭제
                     </button>
                   </div>
@@ -9713,7 +9713,7 @@ export default function MenuManagementSection({
       disabled={localAiMenuCleanupUsage.used >= localAiMenuCleanupUsage.limit}
       aria-label={basicEditor ? "AI 메뉴 정리 · 3크레딧" : undefined}
       title={basicEditor ? "AI 메뉴 정리 · 3크레딧" : undefined}
-      className={basicEditor ? "site-button site-button-ai site-button-compact" : "site-button site-button-outline"}
+      className={basicEditor ? "am-btn am-btn-ai am-btn-sm" : "am-btn"}
     >
       {basicEditor && <Sparkles size={16} aria-hidden="true" />}
       {basicEditor ? "AI 정리" : "AI 메뉴 정리 · 3크레딧"}
@@ -9809,7 +9809,7 @@ export default function MenuManagementSection({
       onClick={() => setIsSampleResetConfirming(true)}
       disabled={Boolean(sampleResetDisabledReason)}
       title={sampleResetDisabledReason || undefined}
-      className="site-button site-button-outline inline-flex items-center justify-center"
+      className="am-btn"
     >
       템플릿 샘플로 되돌리기
     </button>
@@ -9977,7 +9977,7 @@ export default function MenuManagementSection({
             <div className="flex min-w-max items-center gap-2">
               <a
                 href={`/mypage/menus/${menuId}/edit?tab=cover`}
-                className="site-button site-button-outline"
+                className="am-btn"
               >
                 커버
               </a>
@@ -10009,7 +10009,7 @@ export default function MenuManagementSection({
                 type="button"
                 onClick={startCreatePage}
                 disabled={reachedPageLimit}
-                className="site-button site-button-outline inline-flex items-center justify-center site-button-icon"
+                className="am-btn am-btn-icon am-btn-ghost"
                 aria-label="메뉴 페이지 추가"
                 title={`메뉴 페이지는 최대 ${AUBE_TABLE_MAX_MENU_PAGES}개까지 추가할 수 있어요.`}
               >
@@ -10043,7 +10043,7 @@ export default function MenuManagementSection({
                   type="button"
                   onClick={startCreatePage}
                   disabled={reachedPageLimit}
-                  className={basicEditor ? "am-btn am-btn-sm" : "site-button site-button-outline"}
+                  className={basicEditor ? "am-btn am-btn-sm" : "am-btn"}
                 >
                   + {labels.pageLabel}
                 </button>
@@ -10053,7 +10053,7 @@ export default function MenuManagementSection({
                   type="button"
                   onClick={startCreateCategory}
                   disabled={reachedCategoryLimit}
-                  className={basicEditor ? "am-btn am-btn-sm" : "site-button site-button-outline"}
+                  className={basicEditor ? "am-btn am-btn-sm" : "am-btn"}
                 >
                   + {labels.categoryLabel}
                 </button>
@@ -10064,7 +10064,7 @@ export default function MenuManagementSection({
                   onClick={startCreateWidget}
                   disabled={reachedWidgetLimit}
                   title={reachedWidgetLimit ? `한 페이지에는 위젯을 최대 ${maxMenuWidgetsPerPage}개까지 등록할 수 있어요.` : undefined}
-                  className={basicEditor ? "am-btn am-btn-sm" : "site-button site-button-outline"}
+                  className={basicEditor ? "am-btn am-btn-sm" : "am-btn"}
                 >
                   + 위젯
                 </button>
@@ -10074,7 +10074,7 @@ export default function MenuManagementSection({
                   type="button"
                   onClick={() => startCreateItem()}
                   disabled={reachedItemLimit}
-                  className={basicEditor ? "am-btn am-btn-sm" : "site-button site-button-outline"}
+                  className={basicEditor ? "am-btn am-btn-sm" : "am-btn"}
                 >
                   + {basicEditor ? "메뉴" : labels.itemLabel}
                 </button>
@@ -10421,7 +10421,7 @@ export default function MenuManagementSection({
                 disabled={!canMoveSelectedOrderUp}
                 aria-label="위로 이동"
                 title="위로 이동"
-                className="site-button site-button-outline inline-flex items-center justify-center site-button-icon"
+                className="am-btn am-btn-icon am-btn-ghost"
               >
                 <ArrowUp size={16} className="inline-block align-text-bottom" aria-hidden="true" />
               </button>
@@ -10431,7 +10431,7 @@ export default function MenuManagementSection({
                 disabled={!canMoveSelectedOrderDown}
                 aria-label="아래로 이동"
                 title="아래로 이동"
-                className="site-button site-button-outline inline-flex items-center justify-center site-button-icon"
+                className="am-btn am-btn-icon am-btn-ghost"
               >
                 <ArrowDown size={16} className="inline-block align-text-bottom" aria-hidden="true" />
               </button>
@@ -10677,21 +10677,21 @@ export default function MenuManagementSection({
                     type="button"
                     onClick={() => copyWidgetDraft(selectedWidgetDraft.id)}
                     disabled={widgetCountForVisiblePage >= maxMenuWidgetsPerPage}
-                    className="site-button site-button-outline mr-auto"
+                    className="am-btn mr-auto"
                   >
                     위젯 복사
                   </button>
-                  <button type="button" onClick={() => startEditWidget(selectedWidgetDraft.id)} className="site-button site-button-outline">
+                  <button type="button" onClick={() => startEditWidget(selectedWidgetDraft.id)} className="am-btn">
                     수정
                   </button>
                   {confirmingDeleteKey === `widget:${selectedWidgetDraft.id}` ? (
                     <span className="flex flex-wrap items-center justify-end gap-2">
                       <span className="text-support font-medium text-red-600">이 위젯을 삭제할까요?</span>
-                      <button type="button" onClick={() => deleteWidgetDraft(selectedWidgetDraft.id)} className="site-button site-button-danger">위젯 삭제</button>
-                      <button type="button" onClick={() => setConfirmingDeleteKey("")} className="site-button site-button-outline">취소</button>
+                      <button type="button" onClick={() => deleteWidgetDraft(selectedWidgetDraft.id)} className="am-btn am-btn-danger-fill">위젯 삭제</button>
+                      <button type="button" onClick={() => setConfirmingDeleteKey("")} className="am-btn">취소</button>
                     </span>
                   ) : (
-                    <button type="button" onClick={() => startConfirmDelete(`widget:${selectedWidgetDraft.id}`)} className="site-button site-button-outline-danger">
+                    <button type="button" onClick={() => startConfirmDelete(`widget:${selectedWidgetDraft.id}`)} className="am-btn am-btn-danger">
                       위젯 삭제
                     </button>
                   )}
@@ -10958,11 +10958,11 @@ export default function MenuManagementSection({
                         ? `한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`
                         : undefined
                     }
-                    className="site-button site-button-primary mr-auto"
+                    className="am-btn am-btn-primary mr-auto"
                   >
                     + {labels.itemLabel} 추가
                   </button>
-                  <button type="button" onClick={() => startEditCategory(selectedCategory.id)} className="site-button site-button-outline">
+                  <button type="button" onClick={() => startEditCategory(selectedCategory.id)} className="am-btn">
                     수정
                   </button>
                   <button
@@ -10976,7 +10976,7 @@ export default function MenuManagementSection({
                         ? `한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`
                         : undefined
                     }
-                    className="site-button site-button-outline"
+                    className="am-btn"
                   >
                     {labels.categoryLabel} 복사
                   </button>
@@ -11064,19 +11064,19 @@ export default function MenuManagementSection({
                           ? `이 ${labels.pageLabel}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.`
                           : undefined
                       }
-                      className="site-button site-button-primary mr-auto"
+                      className="am-btn am-btn-primary mr-auto"
                     >
                       + {labels.categoryLabel} 추가
                     </button>
                   )}
-                  <button type="button" onClick={() => startEditPage(selectedPage.id)} className="site-button site-button-outline">
+                  <button type="button" onClick={() => startEditPage(selectedPage.id)} className="am-btn">
                     수정
                   </button>
                   <button
                     type="button"
                     onClick={() => copyPageDraft(selectedPage.id)}
                     disabled={Boolean(selectedPageCopyDisabledReason)}
-                    className="site-button site-button-outline"
+                    className="am-btn"
                     title={selectedPageCopyDisabledReason || undefined}
                   >
                     {labels.pageLabel} 복사
@@ -11397,7 +11397,7 @@ function MenuItemCard({
         <>
           {!basicEditor && <div className="mb-4 min-w-0 border-b border-zinc-100 pb-4">
             <h4 className="type-content-title mt-1 line-clamp-2 break-words">{labels.itemLabel} 수정</h4>
-            <button ref={returnButtonRef} type="button" onClick={onCancel} className="site-button site-button-outline mt-3 inline-flex lg:hidden">
+            <button ref={returnButtonRef} type="button" onClick={onCancel} className="am-btn mt-3 lg:hidden">
               {isCopiedDraftItem ? "목록으로" : cancelLabel}
             </button>
           </div>}
@@ -11490,7 +11490,7 @@ function MenuItemCard({
           {traitText && <p className="mt-2 break-words text-support font-medium text-zinc-600">{traitText}</p>}
         </div>
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-3">
-          <button type="button" onClick={(event) => onEdit(event.currentTarget)} className="site-button site-button-outline">
+          <button type="button" onClick={(event) => onEdit(event.currentTarget)} className="am-btn">
             수정
           </button>
           <SubmitButton type="button" tone="light" onClick={() => onCopy()}>
