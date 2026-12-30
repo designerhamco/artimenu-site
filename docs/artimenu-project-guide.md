@@ -20,6 +20,7 @@
 | 아티메뉴 기능별 문서 범위·보완 점검표 | [feature-documentation-coverage.md](feature-documentation-coverage.md) | 실제 기능별 관련 문서·코드와 누락/분산/미확인 영역 |
 | 아티메뉴 Supabase 데이터 저장·보관·삭제 안내 | [supabase-data-lifecycle-guide.md](supabase-data-lifecycle-guide.md) | DB·파일·Auth·권한·보관/복구·실삭제와 백업의 구분 |
 | 아티메뉴 백업·장애 복구 운영 절차 | [backup-disaster-recovery.md](runbooks/backup-disaster-recovery.md) | DB·파일·Auth·외부 결제 대조, 격리 복원/재개 순서. 운영값·훈련은 미확인 |
+| 아티메뉴 자체 도메인 연결 체크리스트 | [custom-domain-switch.md](runbooks/custom-domain-switch.md) | `artimenu.kr` 연결 순서, 새 주소를 추가할 외부 서비스, QR·메일 링크를 정하는 환경 변수, 주소가 박힌 코드. 미실행 |
 | 아티메뉴 메뉴판 관리 초안·저장·공개 계약 | [menu-management-save-contract.md](menu-management-save-contract.md) | 탭별 저장·샘플 복원·파일/번역·미저장 이동·부분 실패 경계 |
 | 아티메뉴 구독·결제 상태와 실패 복구 계약 | [subscription-payment-state-contract.md](subscription-payment-state-contract.md) | 체험·승인·생성·갱신·해지·전환·환불/복구와 자동 재시도 한계 |
 | 아티메뉴 구독료 정기결제 PG 입점 준비 (검토안) | [pg-subscription-onboarding.md](pg-subscription-onboarding.md) | 포트원+NHN KCP 추천, 서류·신청 순서·사이트 고칠 것·확인 필요 항목. 계약·실결제 완료 아님 |

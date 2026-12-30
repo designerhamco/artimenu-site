@@ -84,6 +84,8 @@ const siteSelect = baseSiteSelect
   .replace("template_key", "template_key, template_category")
   .replace("restaurant_category", "restaurant_category, restaurant_type")
   .replace("menu_cover_title", "menu_cover_label, menu_cover_title");
+/** Settings are read on the server only (2026-12-30). */
+const withoutSettings = (select: string) => select.replace(" settings,", "");
 
 const pageSelect = "id, title, description, description_visible, display_settings, legacy_section_key, visible, sort_order, created_at";
 const aubeTablePageSelect = `${pageSelect}, layout_columns, text_alignment`;
@@ -1129,7 +1131,7 @@ export async function getPublicMenuPageData(slug: string, options: MenuPageDataO
   const supabase = createPublicReadClient();
   const primarySiteResult = await supabase
     .from("menu_sites")
-    .select(siteSelect)
+    .select(withoutSettings(siteSelect))
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle();
@@ -1140,7 +1142,7 @@ export async function getPublicMenuPageData(slug: string, options: MenuPageDataO
   if (error && ["template_category", "restaurant_type", "menu_cover_label"].some((column) => siteErrorMessage.includes(column))) {
     const fallbackResult = await supabase
       .from("menu_sites")
-      .select(baseSiteSelect)
+      .select(withoutSettings(baseSiteSelect))
       .eq("slug", slug)
       .eq("status", "published")
       .maybeSingle();
@@ -1158,7 +1160,15 @@ export async function getPublicMenuPageData(slug: string, options: MenuPageDataO
     return null;
   }
 
-  return normalizeMenuPageData(site as MenuSite, options, supabase);
+  const { data: saved, error: settingsError } = await createAdminClient()
+    .from("menu_sites")
+    .select("settings")
+    .eq("id", (site as MenuSite).id)
+    .eq("status", "published")
+    .maybeSingle();
+  if (settingsError || !saved) return null;
+
+  return normalizeMenuPageData({ ...(site as MenuSite), settings: saved.settings }, options, supabase);
 }
 
 async function loadPreviewMenuSite(
