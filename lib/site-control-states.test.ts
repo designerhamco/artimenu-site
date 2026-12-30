@@ -234,10 +234,10 @@ test("edit pencil glyphs stay small while icon-control geometry remains independ
 });
 
 
-test("gray secondary and disabled actions omit decorative edges without changing white outline states", () => {
+test("disabled actions share one gray face with a light line", () => {
   assert.match(css, /--ui-button-boundary: var\(--ui-border\);/);
   assert.match(css, /\.site-button-secondary \{[^}]*border-color: transparent;/);
-  assert.match(css, /\.site-button:is\(:disabled, \[aria-disabled="true"\]\):not\(\.site-button-ghost, \.site-button-danger-ghost, \.site-button-link\) \{\s*border-color: transparent;\s*\}/);
+  assert.match(css, /\.site-button:is\(:disabled, \[aria-disabled="true"\]\):not\(\.site-button-ghost, \.site-button-danger-ghost, \.site-button-link\) \{\s*border-color: var\(--ds-off-line\);\s*\}/);
 });
 
 

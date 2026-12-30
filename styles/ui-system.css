@@ -26,7 +26,7 @@
   --ui-control-height-header: 2.75rem;
   --ui-header-action-height: 2.25rem;
   --ui-header-action-gap: .75rem;
-  --ui-profile-orange: #ff4600;
+  --ui-profile-orange: var(--ds-accent);
   --ui-profile-indigo: #4f46e5;
   --ui-profile-violet: #7c3aed;
   --ui-profile-plum: #a21caf;
@@ -96,23 +96,23 @@
   --ui-text-subtle: #707070;
   --ui-tab-inactive-text: #999999;
   --ui-disabled-surface: #f6f6f6;
-  --ui-button-disabled-surface: var(--ui-action-soft-pressed);
+  --ui-button-disabled-surface: var(--ds-off-bg);
   --ui-disabled-text: #999999;
   --ui-wordmark: #d9dce1;
   --ui-brand-soft: #f6f6f6;
   --ui-brand-ink: #000000;
   --ui-focus: #000000;
-  --ui-danger: #e00000;
-  --ui-danger-hover: #e00000;
+  --ui-danger: var(--ds-error);
+  --ui-danger-hover: var(--ds-error);
   --ui-success-surface: #f6f6f6;
   --ui-success-border: #e2e2e2;
-  --ui-success-text: #0a8a4a;
+  --ui-success-text: var(--ds-success);
   --ui-warning-surface: #f6f6f6;
   --ui-warning-border: #e2e2e2;
   --ui-warning-text: #000000;
   --ui-error-surface: #f6f6f6;
   --ui-error-border: #e2e2e2;
-  --ui-error-text: #e00000;
+  --ui-error-text: var(--ds-error);
   --ui-info-surface: #f6f6f6;
   --ui-info-border: #e2e2e2;
   --ui-info-text: #000000;
@@ -122,18 +122,18 @@
   --ui-action-pressed: #333333;
   --ui-action-soft-pressed: #e2e2e2;
   /* Notice boxes (2026-12-03, NoticeSystem canvas A): faint state tint + matching Remix Line icon, dark-gray copy. */
-  --ui-notice-surface: #f6f6f6;
-  --ui-notice-info-surface: #f6f6f6;
-  --ui-notice-warning-surface: #f6f6f6;
-  --ui-notice-error-surface: #f6f6f6;
-  --ui-notice-success-surface: #f6f6f6;
+  --ui-notice-surface: var(--ds-notice-info);
+  --ui-notice-info-surface: var(--ds-notice-info);
+  --ui-notice-warning-surface: var(--ds-notice-warning);
+  --ui-notice-error-surface: var(--ds-notice-error);
+  --ui-notice-success-surface: var(--ds-notice-success);
   --ui-notice-ink: #333333;
-  --ui-notice-radius: 0;
+  --ui-notice-radius: var(--ds-radius);
   /* Soft status chips (2026-12-01): tinted fill + readable ink; only visibility states add a dot. */
   /* State colours for dots, stage marks and state buttons (2026-12-05). Chip fill tokens are faces, never dots. */
-  --ui-state-positive: #0a8a4a;
-  --ui-state-attention: #ff4600;
-  --ui-state-negative: #e00000;
+  --ui-state-positive: var(--ds-success);
+  --ui-state-attention: var(--ds-accent);
+  --ui-state-negative: var(--ds-error);
   --ui-chip-neutral: #f6f6f6;
   --ui-chip-neutral-ink: #333333;
   --ui-chip-create: #d9c3a3;
@@ -145,7 +145,7 @@
   --ui-chip-private-dot: #999999;
   --ui-chip-active: #f6f6f6;
   --ui-chip-active-ink: #000000;
-  --ui-chip-active-dot: #0a8a4a;
+  --ui-chip-active-dot: var(--ds-success);
   --ui-chip-paid: #f6f6f6;
   --ui-chip-paid-ink: #000000;
   --ui-chip-pending: #f6f6f6;
@@ -157,7 +157,7 @@
   --ui-chip-ended: #f6f6f6;
   --ui-chip-ended-ink: #707070;
   --ui-chip-error: #f6f6f6;
-  --ui-chip-error-ink: #e00000;
+  --ui-chip-error-ink: var(--ds-error);
 }
 
 /* Switch palettes are opaque: disabled controls must not disappear on a card.
@@ -337,7 +337,7 @@
 .site-chip:where(.site-chip-draft, .site-chip-private, .site-chip-active, .site-chip-paid, .site-chip-settled, .site-chip-pending, .site-chip-trial, .site-chip-ending, .site-chip-ended, .site-chip-error) { min-height: 1.5rem; padding-inline: 0; background: transparent; }
 .site-chip:where(.site-chip-draft, .site-chip-private, .site-chip-active, .site-chip-paid, .site-chip-settled, .site-chip-pending, .site-chip-trial, .site-chip-ending, .site-chip-ended, .site-chip-error)::before { content: ""; flex: none; width: .375rem; height: .375rem; border-radius: 50%; background: var(--ui-chip-dot, currentColor); }
 .site-chip:where(.site-chip-paid, .site-chip-settled) { --ui-chip-dot: var(--ui-chip-active-dot); color: var(--ui-text); }
-.site-chip:where(.site-chip-pending, .site-chip-ending) { --ui-chip-dot: rgb(255 70 0); }
+.site-chip:where(.site-chip-pending, .site-chip-ending) { --ui-chip-dot: var(--ds-accent); }
 .site-chip:where(.site-chip-trial) { --ui-chip-dot: var(--ui-text); }
 .site-chip:where(.site-chip-ended) { --ui-chip-dot: rgb(153 153 153); }
 .site-chip:where(.site-chip-error) { --ui-chip-dot: var(--ui-chip-error-ink); color: var(--ui-text); }
@@ -448,10 +448,10 @@
   color: var(--ui-text);
 }
 
-/* Filled disabled buttons communicate state through fill and ink, without a decorative edge.
+/* Disabled buttons look the same everywhere: gray face, light line, gray words.
    Native :disabled includes controls disabled by an ancestor fieldset. */
 .site-button:is(:disabled, [aria-disabled="true"]):not(.site-button-ghost, .site-button-danger-ghost, .site-button-link) {
-  border-color: transparent;
+  border-color: var(--ds-off-line);
 }
 
 /* Text/icon navigation keeps its ghost surface when unavailable. */
@@ -630,7 +630,7 @@
 .site-consent-all { margin-bottom: .25rem; padding: .75rem 1rem; border: 1px solid var(--ui-text); background: var(--ui-surface); font-weight: 600; }
 .site-consent-row { padding: .375rem 1rem; }
 .site-consent-tag { margin-right: .375rem; color: var(--ui-text-subtle); }
-.site-consent-tag[data-required] { color: #c23800; }
+.site-consent-tag[data-required] { color: var(--ds-accent-text); }
 
 /*
  * Form control contract. New screens use .site-field explicitly, while the
@@ -869,7 +869,7 @@ textarea.site-field,
   border: 0;
   border-radius: var(--ui-notice-radius);
   padding: 14px 16px 14px 44px;
-  background: var(--ui-notice-info-surface) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23686e78%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16M11 7h2v2h-2zm0 4h2v6h-2z%22/%3E%3C/svg%3E") no-repeat 16px calc(14px + .8em - 9px) / 18px 18px;
+  background: var(--ui-notice-info-surface) var(--ds-notice-icon-info) no-repeat 16px calc(14px + .8em - 9px) / 18px 18px;
   color: var(--ui-notice-ink);
   font-size: var(--type-body-size);
   font-weight: var(--font-weight-medium);
@@ -878,25 +878,25 @@ textarea.site-field,
 
 .site-notice-success {
   background-color: var(--ui-notice-success-surface);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%2316a34a%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16m-.997-4L6.76 11.757l1.414-1.414l2.829 2.829l5.656-5.657l1.415 1.414z%22/%3E%3C/svg%3E");
+  background-image: var(--ds-notice-icon-success);
   color: var(--ui-notice-ink);
 }
 
 .site-notice-warning {
   background-color: var(--ui-notice-warning-surface);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23e08a00%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16m-1-5h2v2h-2zm0-8h2v6h-2z%22/%3E%3C/svg%3E");
+  background-image: var(--ds-notice-icon-warning);
   color: var(--ui-notice-ink);
 }
 
 .site-notice-error {
   background-color: var(--ui-notice-error-surface);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23c41010%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16m0-9.414l2.828-2.829l1.415 1.415L13.414 12l2.829 2.828l-1.415 1.415L12 13.414l-2.828 2.829l-1.415-1.415L10.586 12L7.757 9.172l1.415-1.415z%22/%3E%3C/svg%3E");
+  background-image: var(--ds-notice-icon-error);
   color: var(--ui-notice-ink);
 }
 
 .site-notice-info {
   background-color: var(--ui-notice-info-surface);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23686e78%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16M11 7h2v2h-2zm0 4h2v6h-2z%22/%3E%3C/svg%3E");
+  background-image: var(--ds-notice-icon-info);
   color: var(--ui-notice-ink);
 }
 

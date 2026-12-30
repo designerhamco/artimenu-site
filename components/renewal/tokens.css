@@ -30,22 +30,38 @@
   --ds-dk-ink: #fff;
   --ds-dk-ink-3: #999;
 
-  /* Accent: one colour. Sale / discount, the payment or purchase button (max one per screen), today / the
-   * current value, notification dot and count, required mark, liked heart. Selection is black, never orange. */
+  /* 브랜드 색 한 벌 (2026-12-30). 브랜드 색을 바꿀 때는 이 묶음만 고친다. 다른 파일에 주황을 직접 적지 않는다.
+   * 가장 중요한 곳(시작, 결제, 새 소식, 지금 값)에만 쓴다. 고른 것은 검정이다. */
   --ds-accent: #ff4600;
-  --ds-accent-strong: #e03e00; /* hover / pressed */
-  --ds-accent-ink: #fff;
+  --ds-accent-strong: #e03e00; /* 마우스를 올렸을 때, 눌렀을 때 */
+  --ds-accent-text: #c23600; /* 흰색·옅은 바탕 위의 작은 글자 */
+  --ds-accent-ink: #fff; /* 브랜드 색 위의 글자 */
+  --ds-accent-tint: #fff3ec; /* 옅은 바탕 */
+  --ds-accent-line: #ffc9a8; /* 옅은 바탕의 선 */
+  /* 매출 달력·차트의 네 단계: 적음 → 많음 */
+  --ds-accent-1: #fff7f3; --ds-accent-2: #ffeadf; --ds-accent-3: #ffd2bc; --ds-accent-4: #ffbb99; --ds-accent-5: #ffa070;
 
   /* States: one each. Warnings use the accent. AI keeps its gradient (coral -> pink -> purple) as the only exception. */
   --ds-success: #0a8a4a;
   --ds-error: #e00000;
+  --ds-info: #1f6fe5;
   --ds-warning: var(--ds-accent);
+
+  /* 안내 상자: 상태마다 옅은 색 하나와 아이콘 하나. 옛 상자(.site-notice)와 새 상자(.am-notice)가 함께 쓴다.
+   * 그림 안의 색은 변수를 못 읽어서, 브랜드 색을 바꾸면 주의 아이콘의 ff4600도 함께 바꾼다. */
+  --ds-notice-info: #eff5ff; --ds-notice-warning: var(--ds-accent-tint); --ds-notice-error: #fff0f0; --ds-notice-success: #edf8f1;
+  --ds-notice-icon-info: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%231f6fe5%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16M11 7h2v2h-2zm0 4h2v6h-2z%22/%3E%3C/svg%3E");
+  --ds-notice-icon-warning: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23ff4600%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16m-1-5h2v2h-2zm0-8h2v6h-2z%22/%3E%3C/svg%3E");
+  --ds-notice-icon-error: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23e00000%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16m0-9.414l2.828-2.829l1.415 1.415L13.414 12l2.829 2.828l-1.415 1.415L12 13.414l-2.828 2.829l-1.415-1.415L10.586 12L7.757 9.172l1.415-1.415z%22/%3E%3C/svg%3E");
+  --ds-notice-icon-success: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%230a8a4a%22 d=%22M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10m0-2a8 8 0 1 0 0-16a8 8 0 0 0 0 16m-.997-4L6.76 11.757l1.414-1.414l2.829 2.829l5.656-5.657l1.415 1.414z%22/%3E%3C/svg%3E");
   --ds-ai: linear-gradient(120deg, #ff6a5c 0%, #f0529c 48%, #9f5cff 100%);
   --ds-ai-ink: #c2389b;
+  /* 누를 수 없는 버튼: 어디서나 한 가지 모양 */
+  --ds-off-bg: #f6f6f6; --ds-off-line: #e2e2e2; --ds-off-ink: #999;
   --ds-focus: #000; /* 2px outline, offset 2px */
 
   /* Work-screen state chips (2026-12-06, store operations B canvas): faint tint + darker ink, 4px box. */
-  --ds-tint-accent: #fff1eb; --ds-tint-accent-ink: #c23600; /* new, waiting for action */
+  --ds-tint-accent: #fff1eb; --ds-tint-accent-ink: var(--ds-accent-text); /* new, waiting for action */
   --ds-tint-info: #eef2f8; --ds-tint-info-ink: #2d4a7a; /* in progress */
   --ds-tint-success: #ecf8f0; --ds-tint-success-ink: #0a7a40; /* done */
   --ds-tint-neutral: #f3f4f6; --ds-tint-neutral-ink: #555; /* waiting, cancelled */

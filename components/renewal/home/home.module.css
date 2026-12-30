@@ -185,7 +185,7 @@ a.card[data-card="basic"] { grid-column:1/-1; height:396px; scroll-margin-top:ca
 .dotLabel { display:inline-flex; align-items:center; gap:7px; font-size:var(--site-type-15); font-weight:var(--ds-fw-bold); }
 .dotLabel::before { content:""; width:8px; height:8px; border-radius:50%; background:#999; }
 .dotLabel[data-tone="new"]::before { background:var(--ds-accent); }
-.dotLabel[data-tone="going"]::before { background:#1f6fe5; }
+.dotLabel[data-tone="going"]::before { background:var(--ds-info); }
 .opsLines { margin-block:16px; padding-block:14px; border-block:var(--ds-border); font-weight:var(--ds-fw-bold); }
 .opsLines p { display:flex; align-items:center; gap:10px; padding-block:3px; }
 .opsLines[data-kitchen] { margin-bottom:0; padding-bottom:0; border-bottom:0; }

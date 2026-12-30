@@ -27,7 +27,7 @@
 .am-ops-sus > li[data-state="now"] { padding: 13px; border: 2px solid #000; }
 .am-ops-sus-no { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #efefef; color: #6b6b6b; font-size: 13px; font-weight: 700; }
 .am-ops-sus-no > svg { width: 14px; height: 14px; }
-.am-ops-sus > li[data-state="done"] .am-ops-sus-no { background: #0a8a4a; color: #fff; }
+.am-ops-sus > li[data-state="done"] .am-ops-sus-no { background: var(--ds-success); color: #fff; }
 .am-ops-sus > li[data-state="now"] .am-ops-sus-no { background: #000; color: #fff; }
 .am-ops-sus > li > b { font-size: 15px; }
 .am-ops-sus > li > span:not([class]) { font-size: 13px; line-height: 1.5; color: #6b6b6b; }

@@ -35,9 +35,9 @@
 .word { display:inline-block; }
 .actions { display:flex; gap:.625rem; margin-top:1.75rem; }
 .primary,.secondary { display:inline-flex; align-items:center; justify-content:center; height:48px; padding:0 1.25rem; border-radius:4px; font-size:var(--site-type-15); font-weight:var(--font-weight-strong); text-decoration:none; }
-.primary { background:#ff4600; color:#fff; }
+.primary { background:var(--ds-accent); color:#fff; }
 .secondary { background:#fff; color:#000; }
-.primary:hover { background:#e63f00; }
+.primary:hover { background:var(--ds-accent-strong); }
 .secondary:hover { background:#f6f6f6; }
 .primary:focus-visible,.secondary:focus-visible,.bars button:focus-visible,.scrollCue:focus-visible { outline:2px solid #fff; outline-offset:3px; }
 .scrollCue { position:absolute; z-index:3; left:50%; bottom:1.5rem; transform:translateX(-50%); color:#fff; font-size:var(--site-type-13); font-weight:var(--font-weight-semibold); text-decoration:none; opacity:.85; }
