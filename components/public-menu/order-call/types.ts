@@ -51,6 +51,8 @@ export type OrderCallEntryConfig = {
   menuSiteId?: string;
   cartScope?: string;
   orderCatalog?: PostpayOrderCatalogItem[];
+  /** 이 목록의 가격이 다음에 바뀔 때까지 남은 시간(기간할인 시작 · 끝). */
+  priceChangesInMs?: number | null;
   checkoutMode?: OrderCheckoutMode;
   checkoutModes?: OrderCheckoutMode[];
   /** 선결제를 실제로 받을 수 있다(스위치 · 확인된 키). 아니면 '지금 결제'를 열지 않는다. */

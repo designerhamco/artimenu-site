@@ -751,6 +751,8 @@ Do not infer these in implementation:
 - 서버 검증: 선택한 가격 옵션에 적용되는 묶음만 허용, 필수 묶음 누락·최대 개수 초과·모르는 선택지·중복은 `ORDER_CUSTOMIZATION_INVALID`.
 - 묶음이 있고 가격 옵션 컬럼에 가격이 있는 메뉴는 주문할 때 항상 가격 옵션을 고른다.
 - 주문 기록: `menu_customer_order_item_options`에 묶음 이름·선택지 이름·추가 금액을 남긴다(순서 22부터, 요청사항은 199).
+- 화면 금액과 다르면 접수하지 않는다(2026-12-30): 손님 화면은 합계를 `expectedTotal`로 함께 보내고, 서버의 지금 금액과 다르면 후결제·선결제 모두 `PRICE_CHANGED`로 거절한 뒤 새 금액을 보여 준다. 합계를 보내지 않는 예전 화면의 주문은 그대로 받는다. 이미 접수된 주문의 재전송은 그 주문을 돌려준다. 코드: `lib/server/order-price-check-service.ts`(후결제), `order-prepay-checkout-service.ts`(선결제).
+- 기간할인이 시작하거나 끝나면 열려 있는 주문 화면이 목록을 새로 받아 장바구니 금액을 맞춘다: `useOrderPriceRefresh.ts`.
 - 배포 순서: 마이그레이션 `20261204134414_add_order_option_groups.sql` 적용 → 코드 배포. 순서가 바뀌면 옵션 금액이 주문 금액에 들어가지 않는다.
 - 검증: `lib/menu-order-customization.test.ts`, `lib/postpay-order-payload.test.ts`, `scripts/qa-order-option-groups-db.mjs`(PGlite, 20개 확인).
 - 아직 없는 것: 묶음 재사용, 묶음·선택지 이름 번역.
