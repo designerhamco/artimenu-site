@@ -20,8 +20,8 @@
 .strengths { display:grid; gap:24px; margin-top:56px !important; list-style:none; }
 .strength { position:relative; height:460px; overflow:hidden; border-radius:var(--ds-radius); background:var(--ds-bg-2); }
 .copy { position:absolute; z-index:2; left:50px; top:50%; width:350px; transform:translateY(-50%); }
-.copy h3 { font-size:var(--site-type-32); line-height:1.3; letter-spacing:var(--ds-ls-title); font-weight:var(--ds-fw-heavy); }
-.strength .copy p { margin-top:8px; color:var(--ds-ink-2); font-size:var(--site-type-20); line-height:1.6; font-weight:500; }
+.copy h3 { font-size:var(--site-type-26); line-height:1.3; letter-spacing:var(--ds-ls-title); font-weight:var(--ds-fw-heavy); }
+.strength .copy p { margin-top:8px; color:var(--ds-ink-2); font-size:var(--site-type-18); line-height:1.6; font-weight:500; }
 .art { position:absolute; left:430px; top:0; width:570px; height:460px; }
 .paper { position:absolute; box-sizing:border-box; border-radius:var(--ds-radius); background:#fff; box-shadow:0 20px 50px rgb(0 0 0 / 14%); }
 
@@ -60,6 +60,12 @@
 /* The course reads one dish after another. */
 @keyframes serve { 0%,6% { clip-path:inset(0 0 62% 0); } 12%,17% { clip-path:inset(0 0 55% 0); } 23%,28% { clip-path:inset(0 0 48% 0); } 34%,39% { clip-path:inset(0 0 41% 0); } 45%,100% { clip-path:inset(0); } }
 @media (prefers-reduced-motion:no-preference) { .course img { animation:serve 9s infinite; } }
+
+@media (min-width:768px) and (max-width:1279px) { .strength .copy p { font-size:var(--site-type-20); } }
+@media (min-width:768px) and (max-width:1023px) {
+  .copy h3 { font-size:var(--site-type-28); }
+  .strength .copy p { font-size:calc(var(--site-type-44) / 2); }
+}
 
 @media (max-width:767px) {
   .stage { left:-68px; top:-38px; transform:scale(.3712); }
