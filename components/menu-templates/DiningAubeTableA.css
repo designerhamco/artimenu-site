@@ -89,6 +89,9 @@
 .aube-table-cover h1 { --cafe-a-script-ko-font: var(--menu-role-brand-font-ko, var(--menu-font-ko)); --cafe-a-script-en-font: var(--menu-role-brand-font-en, var(--menu-font-en)); margin: 0; color: var(--menu-role-brand-color, var(--aube-accent)); font-family: var(--menu-role-brand-font-family, var(--menu-font-en)); font-size: clamp(60px, 7.5vw, 112px); font-weight: var(--menu-role-brand-font-weight, 400); line-height: .96; letter-spacing: .13em; text-indent: .13em; }
 .aube-table-cover-description { --cafe-a-script-ko-font: var(--menu-role-supporting-font-ko, var(--menu-font-ko)); --cafe-a-script-en-font: var(--menu-role-supporting-font-en, var(--menu-font-en)); max-width: 820px; margin: clamp(22px, 2.2vw, 32px) auto 0; font-family: var(--menu-role-supporting-font-family, var(--menu-font-ko)); font-size: clamp(18px, 1.8vw, 27px); font-weight: var(--menu-role-supporting-font-weight, 400); line-height: 1.5; letter-spacing: .02em; opacity: .88; }
 .aube-table-page-scroll { height: var(--aube-viewport-height, 100dvh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+/* The stage's own touch-action stops at this scroll area, so a sideways finger swipe was taken as a scroll and cancelled.
+   The left-navigation layout has no swipe and keeps the browser default. */
+.aube-table-root:not([data-layout="sidebar"]) .aube-table-page-scroll { touch-action: pan-y pinch-zoom; }
 .aube-table-page { width: min(100%, 1440px); min-height: 100%; margin: 0 auto; padding: var(--aube-page-padding-top) var(--aube-page-padding-inline) var(--aube-page-padding-bottom); }
 .aube-table-page[data-align="center"] { text-align: center; }
 .aube-table-page-header { --cafe-a-script-ko-font: var(--menu-role-category-font-ko, var(--menu-font-ko)); --cafe-a-script-en-font: var(--menu-role-category-font-en, var(--menu-font-en)); max-width: 820px; margin: 0 auto var(--aube-space-section-start); text-align: center; }
