@@ -6,6 +6,7 @@ import * as orderCustomization from "./menu-order-customization";
 import { getInitialOrderOptionIds } from "./order-cart-options";
 import * as orderOptionCopy from "./order-option-copy";
 import * as orderPriceColumns from "./order-price-column-options";
+import * as timeSaleTargets from "./time-sale-targets";
 
 function fixture({ enabled = true, failed = false, scoped = false, priceOptions = [] as unknown[] } = {}) {
   const scopes: [string, unknown][] = [];
@@ -20,6 +21,7 @@ function fixture({ enabled = true, failed = false, scoped = false, priceOptions 
     "@/lib/menu-order-customization": orderCustomization,
     "@/lib/order-price-column-options": orderPriceColumns,
     "@/lib/order-option-copy": orderOptionCopy,
+    "@/lib/time-sale-targets": timeSaleTargets,
     "@/lib/server/table-operations-eligibility-service": { hasPaidTableOperationsAccess: async () => true }, "node:crypto": {},
     "@/lib/menu-time-sale-display": { isMenuTimeSaleActive: () => true },
     "@/lib/postpay-order-runtime": { isPostpayOrderRuntimeEnabledForSite: () => enabled },

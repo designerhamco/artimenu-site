@@ -92,6 +92,7 @@ import {
   normalizeAubeTableLayoutColumns,
   normalizeAubeTableTextAlignment,
 } from "@/lib/aube-table";
+import { getTimeSaleTargetPriceId } from "@/lib/time-sale-targets";
 import { getTemplateContentLimits } from "@/lib/template-content-limits";
 import { normalizePcTabletLayoutMode, supportsPcTabletLayoutMode } from "@/lib/menu-layout-modes";
 import { isPriceDisplayMode } from "@/lib/menu-price-format";
@@ -100,7 +101,7 @@ import {
   normalizeTimeSaleDisplayMode,
   normalizeTimeSaleDisplayText,
   parseTimeSalePriceInputToWon,
-  isBasicTimeSaleTemplate,
+  isTimeSaleTemplate,
   isEmptyNewMenuTimeSalePlaceholder,
   normalizeTimeSaleBadgeBackgroundColor,
   normalizeTimeSaleBadgeText,
@@ -387,12 +388,12 @@ function isMenuPromotionUnchanged(existing: MenuPromotionRow, next: MenuPromotio
 }
 
 function isMenuPromotionTargetUnchanged(
-  existing: Pick<MenuPromotionItemRow, "menu_item_id" | "price_column_id" | "sale_price" | "sale_price_label" | "visible" | "settings">,
-  next: Pick<MenuPromotionItemUpdate, "menu_item_id" | "price_column_id" | "sale_price" | "sale_price_label" | "visible" | "settings">,
+  existing: Pick<MenuPromotionItemRow, "menu_item_id" | "price_column_id" | "price_option_id" | "sale_price" | "sale_price_label" | "visible" | "settings">,
+  next: Pick<MenuPromotionItemUpdate, "menu_item_id" | "price_column_id" | "price_option_id" | "sale_price" | "sale_price_label" | "visible" | "settings">,
 ) {
   return (
     existing.menu_item_id === next.menu_item_id &&
-    (existing.price_column_id ?? null) === (next.price_column_id ?? null) &&
+    getTimeSaleTargetPriceId(existing) === (next.price_column_id ?? next.price_option_id ?? null) &&
     normalizeNullableNumberForDiff(existing.sale_price) === normalizeNullableNumberForDiff(next.sale_price) &&
     normalizeNullableStringForDiff(existing.sale_price_label) === normalizeNullableStringForDiff(next.sale_price_label) &&
     Boolean(existing.visible) === Boolean(next.visible) &&
@@ -2180,7 +2181,7 @@ async function saveEditableTranslationDrafts(
     category: ["name"],
     item: ["name", "set_name", "price_label", "badge_label"],
     priceOption: [],
-    promotion: isBasicTimeSaleTemplate(templateKey) ? ["badge_text", "time_display_text"] : [],
+    promotion: isTimeSaleTemplate(templateKey) ? ["badge_text", "time_display_text"] : [],
     widget: [],
   } : {
     site: [
@@ -2200,7 +2201,7 @@ async function saveEditableTranslationDrafts(
       : ["name", "description"],
     item: ["name", "set_name", "description", "price_label", "price_note", "portion_label", "badge_label"],
     priceOption: ["label", "price_label"],
-    promotion: isBasicTimeSaleTemplate(templateKey) ? ["badge_text", "time_display_text"] : [],
+    promotion: isTimeSaleTemplate(templateKey) ? ["badge_text", "time_display_text"] : [],
     widget: supportsWidgetLocalization ? ["title", "description"] : [],
   };
   const saveableDraftValues = draftValues.filter((draft) => {
@@ -6413,8 +6414,8 @@ async function cleanupZeroTargetTimeSalePromotions(supabase: SupabaseServerClien
   await deleteSpecificMenuTimeSalePromotions(supabase, menuId, zeroTargetPromotionIds);
 }
 
-function getPromotionItemTargetKey(target: Pick<MenuPromotionItemRow, "menu_item_id" | "price_column_id">) {
-  return `${target.menu_item_id}:${target.price_column_id ?? "single"}`;
+function getPromotionItemTargetKey(target: Pick<MenuPromotionItemRow, "menu_item_id" | "price_column_id" | "price_option_id">) {
+  return `${target.menu_item_id}:${getTimeSaleTargetPriceId(target) ?? "single"}`;
 }
 
 type PreparedTimeSaleTarget = Omit<MenuPromotionItemInsert, "promotion_id"> & {
@@ -6436,6 +6437,8 @@ async function prepareMenuTimeSaleForSave({
   draft,
   itemIdMap,
   priceColumnIdMap,
+  priceOptionIdMap,
+  dining,
   deletedItemIdSet,
   existingPromotionIdSet,
   trace,
@@ -6445,6 +6448,8 @@ async function prepareMenuTimeSaleForSave({
   draft: NormalizedTimeSaleDraft;
   itemIdMap: Map<string, string>;
   priceColumnIdMap: Map<string, string>;
+  priceOptionIdMap: Map<string, string>;
+  dining: boolean;
   deletedItemIdSet: Set<string>;
   existingPromotionIdSet: Set<string>;
   trace?: MenuSaveTraceContext | null;
@@ -6463,7 +6468,9 @@ async function prepareMenuTimeSaleForSave({
     if (deletedItemIdSet.has(target.itemDraftId) || deletedItemIdSet.has(resolvedItemId)) {
       continue;
     }
-    const resolvedPriceColumnId = target.priceColumnId ? priceColumnIdMap.get(target.priceColumnId) ?? target.priceColumnId : null;
+    // Dining sends its price option (R / L, Glass / Bottle) in the same field; see lib/time-sale-targets.ts.
+    const resolvedPriceColumnId = target.priceColumnId && !dining ? priceColumnIdMap.get(target.priceColumnId) ?? target.priceColumnId : null;
+    const resolvedPriceOptionId = target.priceColumnId && dining ? priceOptionIdMap.get(`${resolvedItemId}:${target.priceColumnId}`) ?? target.priceColumnId : null;
 
     selectQueryCount += 1;
     let queryStartedAtMs = Date.now();
@@ -6496,6 +6503,20 @@ async function prepareMenuTimeSaleForSave({
     if (menuItem.price_visible === false) {
       redirectToMenuEditWithError(menuId, "가격을 숨긴 메뉴에는 타임세일을 적용할 수 없어요.");
     }
+    if (dining && menuItem.category_id) {
+      const { data: course, error: courseError } = await supabase
+        .from("menu_categories")
+        .select("course_price, course_price_label")
+        .eq("id", menuItem.category_id)
+        .eq("menu_site_id", menuId)
+        .maybeSingle();
+      if (courseError) redirectToMenuEditWithError(menuId, `타임세일 대상 메뉴의 코스 확인에 실패했어요: ${courseError.message}`);
+      if (course && (course.course_price != null || normalizeDraftString(course.course_price_label))) {
+        // A category turned into a priced 코스 drops the sale its menus had, like a deleted menu does.
+        if (draft.promotionId && existingPromotionIdSet.has(draft.promotionId)) continue;
+        redirectToMenuEditWithError(menuId, "가격이 있는 코스 안의 메뉴에는 타임세일을 적용할 수 없어요.");
+      }
+    }
 
     selectQueryCount += 1;
     queryStartedAtMs = Date.now();
@@ -6527,14 +6548,33 @@ async function prepareMenuTimeSaleForSave({
       stageEnd("error", { operation: "validate-target-price-options", ...getSafeSupabaseErrorFields(priceOptionCountError) });
       redirectToMenuEditWithError(menuId, `타임세일 대상 메뉴 가격 옵션 확인에 실패했어요: ${priceOptionCountError.message}`);
     }
-    if (!missingPriceOptionsTable && (priceOptionCount ?? 0) > 0) {
-      redirectToMenuEditWithError(menuId, "옵션별 가격 메뉴는 타임세일 MVP에서 지원하지 않아요.");
+    if (!resolvedPriceOptionId && !missingPriceOptionsTable && (priceOptionCount ?? 0) > 0) {
+      // Price options were added after this sale: its single price no longer exists.
+      if (dining && draft.promotionId && existingPromotionIdSet.has(draft.promotionId)) continue;
+      redirectToMenuEditWithError(menuId, dining ? "가격 옵션이 있는 메뉴는 옵션마다 할인가를 입력해 주세요." : "옵션별 가격 메뉴는 타임세일 MVP에서 지원하지 않아요.");
     }
 
     let originalTargetPrice = Number(menuItem.price);
     let priceColumnLabel: string | null = null;
 
-    if (resolvedPriceColumnId === null) {
+    if (resolvedPriceOptionId) {
+      const { data: priceOption, error: priceOptionError } = isUuid(resolvedPriceOptionId)
+        ? await supabase
+            .from("menu_item_price_options")
+            .select("label, price, price_label, visible")
+            .eq("id", resolvedPriceOptionId)
+            .eq("menu_site_id", menuId)
+            .eq("menu_item_id", resolvedItemId)
+            .maybeSingle()
+        : { data: null, error: null };
+      if (priceOptionError) redirectToMenuEditWithError(menuId, `타임세일 대상 옵션 가격 확인에 실패했어요: ${priceOptionError.message}`);
+      if (!priceOption || priceOption.visible === false || normalizeDraftString(priceOption.price_label) || !(Number(priceOption.price) > 0)) {
+        if (draft.promotionId && existingPromotionIdSet.has(draft.promotionId)) continue;
+        redirectToMenuEditWithError(menuId, "타임세일을 적용할 옵션 가격을 하나 이상 입력해 주세요.");
+      }
+      originalTargetPrice = Number(priceOption.price);
+      priceColumnLabel = priceOption.label;
+    } else if (resolvedPriceColumnId === null) {
       if (!Number.isFinite(originalTargetPrice) || originalTargetPrice <= 0 || normalizeDraftString(menuItem.price_label)) {
         redirectToMenuEditWithError(menuId, "숫자 기본 가격이 있는 메뉴만 타임세일을 사용할 수 있어요.");
       }
@@ -6619,6 +6659,7 @@ async function prepareMenuTimeSaleForSave({
       targetId: target.targetId,
       menu_item_id: resolvedItemId,
       price_column_id: resolvedPriceColumnId,
+      price_option_id: resolvedPriceOptionId,
       sale_price: target.salePrice,
       sale_price_label: target.salePriceLabel,
       visible: target.visible,
@@ -6674,7 +6715,7 @@ async function prepareMenuTimeSaleForSave({
         .map((target) => ({
           menuItemId: target.menu_item_id,
           itemName: target.itemName,
-          priceColumnId: target.price_column_id ?? null,
+          priceColumnId: target.price_column_id ?? target.price_option_id ?? null,
           priceColumnLabel: target.priceColumnLabel,
       })),
     },
@@ -6718,16 +6759,24 @@ async function buildExistingTimeSaleValidationEntries({
     redirectToMenuEditWithError(menuId, `기존 타임세일 옵션 컬럼 확인에 실패했어요: ${priceColumnsError.message}`);
   }
 
+  const priceOptionIds = Array.from(new Set(retainedItems.map((item) => item.price_option_id).filter((id): id is string => Boolean(id))));
+  const { data: priceOptions, error: priceOptionsError } = priceOptionIds.length > 0
+    ? await supabase.from("menu_item_price_options").select("id, label").in("id", priceOptionIds)
+    : { data: [], error: null };
+  if (priceOptionsError) {
+    redirectToMenuEditWithError(menuId, `기존 타임세일 옵션 가격 확인에 실패했어요: ${priceOptionsError.message}`);
+  }
+
   const itemNameById = new Map((menuItems ?? []).map((item) => [item.id, item.name]));
-  const priceColumnLabelById = new Map((priceColumns ?? []).map((column) => [column.id, column.label]));
+  const priceLabelById = new Map([...(priceColumns ?? []), ...(priceOptions ?? [])].map((price) => [price.id, price.label]));
   const targetsByPromotionId = new Map<string, TimeSaleValidationEntry["targets"]>();
   retainedItems.forEach((item) => {
     const targets = targetsByPromotionId.get(item.promotion_id) ?? [];
     targets.push({
       menuItemId: item.menu_item_id,
       itemName: itemNameById.get(item.menu_item_id) ?? "메뉴",
-      priceColumnId: item.price_column_id,
-      priceColumnLabel: item.price_column_id ? priceColumnLabelById.get(item.price_column_id) ?? null : null,
+      priceColumnId: getTimeSaleTargetPriceId(item),
+      priceColumnLabel: priceLabelById.get(getTimeSaleTargetPriceId(item) ?? "") ?? null,
     });
     targetsByPromotionId.set(item.promotion_id, targets);
   });
@@ -6782,7 +6831,7 @@ async function syncPreparedTimeSaleTargets({
   let writeElapsedMs = 0;
 
   for (const item of items) {
-    const key = `${item.menu_item_id}:${item.price_column_id ?? "single"}`;
+    const key = `${item.menu_item_id}:${item.price_column_id ?? item.price_option_id ?? "single"}`;
     const existingTarget =
       item.targetId && existingById.has(item.targetId)
         ? existingById.get(item.targetId)
@@ -6790,6 +6839,8 @@ async function syncPreparedTimeSaleTargets({
     const payload: MenuPromotionItemUpdate = {
       menu_item_id: item.menu_item_id,
       price_column_id: item.price_column_id,
+      // Only sent when an option is involved, so other sales still save on a database without the column.
+      ...(item.price_option_id || existingTarget?.price_option_id ? { price_option_id: item.price_option_id ?? null } : {}),
       sale_price: item.sale_price,
       sale_price_label: item.sale_price_label,
       visible: item.visible,
@@ -6835,6 +6886,7 @@ async function syncPreparedTimeSaleTargets({
       promotion_id: promotionId,
       menu_item_id: item.menu_item_id,
       price_column_id: item.price_column_id,
+      ...(item.price_option_id ? { price_option_id: item.price_option_id } : {}),
       sale_price: item.sale_price,
       sale_price_label: item.sale_price_label,
       visible: item.visible,
@@ -6924,6 +6976,7 @@ async function syncMenuTimeSalesFromPayload({
   cafeAStarterResetFinalSavePayload,
   itemIdMap,
   priceColumnIdMap,
+  priceOptionIdMap,
   deletedItemIdSet,
   trace,
 }: {
@@ -6934,6 +6987,7 @@ async function syncMenuTimeSalesFromPayload({
   cafeAStarterResetFinalSavePayload: CafeAStarterResetFinalSavePayload | null;
   itemIdMap: Map<string, string>;
   priceColumnIdMap: Map<string, string>;
+  priceOptionIdMap: Map<string, string>;
   deletedItemIdSet: Set<string>;
   trace?: MenuSaveTraceContext | null;
 }) {
@@ -6960,7 +7014,7 @@ async function syncMenuTimeSalesFromPayload({
     return;
   }
 
-  const canUseTimeSales = isBasicTimeSaleTemplate(menuSite.template_key, menuSite.template_category);
+  const canUseTimeSales = isTimeSaleTemplate(menuSite.template_key, menuSite.template_category);
   if (!canUseTimeSales) {
     if (payload.entries.length > 0 || payload.deletedPromotionIds.length > 0) {
       stageEnd("error", { reason: "unsupported-template", entryCount: payload.entries.length });
@@ -7107,6 +7161,8 @@ async function syncMenuTimeSalesFromPayload({
       draft,
       itemIdMap,
       priceColumnIdMap,
+      priceOptionIdMap,
+      dining: isAubeTableTemplate(menuSite.template_key),
       deletedItemIdSet,
       existingPromotionIdSet,
       trace,
@@ -8734,6 +8790,13 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
   priceColumnSaveEnd("success", { mappedPriceColumnCount: priceColumnIdMap.size });
 
   const itemIdMap = new Map<string, string>();
+  const priceOptionIdMap = new Map<string, string>();
+  // Keyed by menu too: an unsaved option in a category's R / L columns has the same draft id on every menu.
+  const createPriceOptionId = (menuItemId: string, draftId: string) => {
+    const id = randomUUID();
+    if (draftId) priceOptionIdMap.set(`${menuItemId}:${draftId}`, id);
+    return id;
+  };
   const itemSaveEnd = startMenuSaveTraceStage(trace, "item-save", {
     itemDraftCount: itemDrafts.length,
     deletedItemCount: itemIdsToDelete.length,
@@ -8937,6 +9000,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
         itemIdMap.set(itemId, insertedItemId);
         if (priceOptionDrafts.length > 0) {
           const priceOptionInserts: MenuItemPriceOptionInsert[] = priceOptionDrafts.map((option) => ({
+            id: createPriceOptionId(insertedItemId, option.id),
             menu_site_id: menuId,
             menu_item_id: insertedItemId,
             label: option.label,
@@ -9035,6 +9099,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
         });
 
         for (const { id, draft } of plan.updates) {
+          if (draft.id) priceOptionIdMap.set(`${itemId}:${draft.id}`, id);
           const { error: updatePriceOptionError } = await supabase
             .from("menu_item_price_options")
             .update({ ...toRow(draft), updated_at: now })
@@ -9048,6 +9113,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
 
         if (plan.inserts.length > 0) {
           const priceOptionInserts: MenuItemPriceOptionInsert[] = plan.inserts.map((option) => ({
+            id: createPriceOptionId(itemId, option.id),
             menu_site_id: menuId,
             menu_item_id: itemId,
             ...toRow(option),
@@ -9055,6 +9121,15 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
           const { error: insertPriceOptionsError } = await supabase.from("menu_item_price_options").insert(priceOptionInserts);
           if (insertPriceOptionsError) {
             redirectToMenuEditWithError(menuId, `아이템 가격 옵션 저장에 실패했어요: ${insertPriceOptionsError.message}`);
+          }
+          // A renamed option is a new row: move its sale over before the old row takes the sale with it.
+          for (const option of plan.inserts) {
+            const nextId = priceOptionIdMap.get(`${itemId}:${option.id}`);
+            if (!isAubeTable || !nextId || !plan.deleteIds.includes(option.id)) continue;
+            const { error: moveSaleError } = await supabase.from("menu_promotion_items").update({ price_option_id: nextId }).eq("price_option_id", option.id);
+            if (moveSaleError && !moveSaleError.message.includes("price_option_id")) {
+              redirectToMenuEditWithError(menuId, `가격 옵션의 타임세일을 옮기지 못했어요: ${moveSaleError.message}`);
+            }
           }
         }
 
@@ -9122,6 +9197,7 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     cafeAStarterResetFinalSavePayload,
     itemIdMap,
     priceColumnIdMap,
+    priceOptionIdMap,
     deletedItemIdSet,
     trace,
   });
