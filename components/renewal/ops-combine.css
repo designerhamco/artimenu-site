@@ -5,7 +5,7 @@
 .am-cg-h.am-cg-h { margin: 0 -24px; padding: 20px 24px 16px; border-bottom: 1px solid #e2e2e2; }
 .am-cg-k { display: flex; align-items: center; justify-content: space-between; min-height: 32px; color: #777; font-size: 13px; }
 .am-cg-t.am-cg-t { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; font-size: 26px; font-weight: 700; line-height: 32px; letter-spacing: -.02em; color: #000; outline: none; }
-.am-cg-t > svg { flex: none; width: 22px; height: 22px; color: #0a8a4a; }
+.am-cg-t > svg { flex: none; width: 22px; height: 22px; color: var(--ds-success); }
 .am-cg-t > span { min-width: 0; overflow-wrap: anywhere; }
 .am-cg-m { margin: 4px 0 0; color: #777; font-size: 13px; }
 .am-cg-h[data-popup] { margin: 0; padding: 0 0 12px; }
@@ -23,9 +23,9 @@
 .am-cg-sum em { font-style: normal; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .am-cg-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .am-cg-dot::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #999; }
-.am-cg-dot[data-tone="new"]::before { background: #ff4600; }
-.am-cg-dot[data-tone="cooking"]::before { background: #1f6fe5; }
-.am-cg-dot[data-tone="ready"]::before, .am-cg-dot[data-tone="served"]::before { background: #0a8a4a; }
+.am-cg-dot[data-tone="new"]::before { background: var(--ds-accent); }
+.am-cg-dot[data-tone="cooking"]::before { background: var(--ds-info); }
+.am-cg-dot[data-tone="ready"]::before, .am-cg-dot[data-tone="served"]::before { background: var(--ds-success); }
 
 .am-ops-detail-orders[data-combined] .am-ops-detail-group { scroll-margin-top: 8px; }
 .am-cg-sh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 20px; padding: 10px 0 8px; border-bottom: 1px solid #000; }
@@ -40,13 +40,13 @@
 .am-cg-amt > span { color: #333; font-size: 13px; }
 .am-cg-amt > b { font-size: 26px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .am-cg-why { display: flex; gap: 6px; align-items: flex-start; margin: 10px 0 0; color: #333; font-size: 13px; line-height: 1.5; }
-.am-cg-why > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: #ff4600; }
-.am-cg-why[data-ok] > svg { color: #0a8a4a; }
+.am-cg-why > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--ds-accent); }
+.am-cg-why[data-ok] > svg { color: var(--ds-success); }
 .am-cg-why b { font-weight: 700; color: #000; }
 .am-cg-pay.am-cg-pay { width: 100%; height: 48px; margin-top: 14px; border-radius: 4px; font-size: 15px; font-weight: 700; }
 /* 결합 결제하기 = the one money action of the drawer: orange (2026-12-18, user: 결제하기 같은 중요한 버튼은 브랜드색). */
-.am .am-cg-pay.am-cg-pay:not(:disabled) { border-color: #ff4600; background: #ff4600; color: #fff; }
-.am .am-cg-pay.am-cg-pay:not(:disabled):hover { border-color: #e63f00; background: #e63f00; }
+.am .am-cg-pay.am-cg-pay:not(:disabled) { border-color: var(--ds-accent); background: var(--ds-accent); color: #fff; }
+.am .am-cg-pay.am-cg-pay:not(:disabled):hover { border-color: var(--ds-accent-strong); background: var(--ds-accent-strong); }
 .am-cg-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; }
 .am-cg-link {
   display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: none; color: #000; cursor: pointer;

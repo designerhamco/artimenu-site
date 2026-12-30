@@ -77,7 +77,7 @@ export default async function SettingsFixture({ searchParams }: { searchParams: 
       ready={<div className="am-st-readygrid">
         <OrderReadyNotificationSettings initial={{ available: true, connection: null, categories: [] }} action={noop} />
         <OrderAlimtalkAutoSettings initial={{ auto: false, lowBalanceAlert: 10 }} connected={false} empty={false} action={noop} />
-        <AlimtalkWalletSettings initial={wallet} menuId={SITE} action={noop} appearance="renewal" foldHistory compact />
+        <AlimtalkWalletSettings initial={wallet} menuId={SITE} action={noop} foldHistory compact />
       </div>} />;
   return <AmOpsShell canvas="muted" look="editorial" title="설정" meta="주문 · 호출 · 알림을 한곳에서" items={items}
     brand={<AmOpsBrandMark name="메종 마레 성수" colorKey={SITE} />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}>

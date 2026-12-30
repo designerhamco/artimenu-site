@@ -77,8 +77,8 @@ a.card[data-card="basic"] { grid-column:1/-1; height:396px; scroll-margin-top:ca
 .lookOptions { position:relative; width:267px; height:582px; box-sizing:border-box; transform:scale(.8465); transform-origin:0 0; border:var(--ds-border); border-radius:var(--ds-radius); background:var(--ds-bg); color:var(--ds-ink-2); font-size:var(--site-type-13); line-height:20px; }
 .lookHead { display:flex; height:48px; align-items:center; gap:8px; padding:0 16px; border-bottom:var(--ds-border); color:var(--ds-ink); font-size:var(--site-type-14); font-weight:var(--ds-fw-bold); }
 .lookTabs { display:flex; gap:20px; margin:0 16px; border-bottom:var(--ds-border); }
-.lookTabs span { height:40px; margin-bottom:-1px; color:var(--muted); font-size:var(--site-type-14); line-height:40px; }
-.lookTabs [data-on="true"] { box-shadow:inset 0 -2px var(--ds-ink); color:var(--ds-ink); font-weight:var(--ds-fw-bold); }
+.lookTabs span { height:40px; color:var(--muted); font-size:var(--site-type-14); line-height:40px; }
+.lookTabs [data-on="true"] { box-shadow:inset 0 calc(-1 * var(--ds-tab-line)) var(--ds-ink); color:var(--ds-ink); font-weight:var(--ds-fw-bold); }
 .lookPage { display:none; gap:16px; padding:16px; }
 .lookPage[data-on="true"] { display:grid; }
 .lookGroup { display:grid; gap:12px; }
@@ -185,7 +185,7 @@ a.card[data-card="basic"] { grid-column:1/-1; height:396px; scroll-margin-top:ca
 .dotLabel { display:inline-flex; align-items:center; gap:7px; font-size:var(--site-type-15); font-weight:var(--ds-fw-bold); }
 .dotLabel::before { content:""; width:8px; height:8px; border-radius:50%; background:#999; }
 .dotLabel[data-tone="new"]::before { background:var(--ds-accent); }
-.dotLabel[data-tone="going"]::before { background:#1f6fe5; }
+.dotLabel[data-tone="going"]::before { background:var(--ds-info); }
 .opsLines { margin-block:16px; padding-block:14px; border-block:var(--ds-border); font-weight:var(--ds-fw-bold); }
 .opsLines p { display:flex; align-items:center; gap:10px; padding-block:3px; }
 .opsLines[data-kitchen] { margin-bottom:0; padding-bottom:0; border-bottom:0; }

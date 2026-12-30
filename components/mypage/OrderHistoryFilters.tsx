@@ -10,7 +10,7 @@ const payments:Record<string,string>={unpaid:"미결제",manual_paid:"외부 결
  * selects that apply as soon as they change (기간 · 룸 · 결제 · 처리한 사람 · 테이블), the two dates only for 직접 선택, and
  * an order-number search on the right (Enter). A chip clears an older detailed `status` from the address.
  */
-const GROUP_DOTS:Record<string,string>={done:"#0a7a40",open:"#1e48b5",cancelled:"#6b6b6b",refunded:"#e00000"};
+const GROUP_DOTS:Record<string,string>={done:"#0a7a40",open:"#1e48b5",cancelled:"#6b6b6b",refunded:"var(--ds-error)"};
 export default function OrderHistoryFilters({path,filters,tables,rooms=[],handlers=[],groupCounts,error,onApply}:{path:string;filters:Filters;tables:{id:string;label:string;archived:boolean}[];rooms?:{id:string;name:string}[];handlers?:{id:string;name:string}[];groupCounts?:Record<string,number>;error?:string;onApply?:(filters:Filters)=>void}){
   const router=useRouter(),id=useId();const [values,setValues]=useState(filters),[period,setPeriod]=useState(()=>["today","yesterday","week","month"].find(period=>{const dates=orderHistoryDates(period);return dates.from===filters.from&&dates.to===filters.to;})??"custom"),[pending,start]=useTransition();
   const invalid=values.from>values.to;
