@@ -3,14 +3,21 @@ import "./renewal.css";
 import "./support.css";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import AiSupportChatOpenButton from "@/app/support/chat/AiSupportChatOpenButton";
 import { ChevronRight } from "@/app/components/ui/site-arrow";
 import { Mail, SupportSparkle } from "@/app/components/ui/site-icon";
 import { SITE_SUPPORT_LINKS } from "@/lib/site-support-navigation";
 
-/** 고객센터 top: a gray band (kicker, page title, optional lead/search) above a white bar with the three support tabs (SupFaq canvas, 2026-12-05). */
+/** One restaurant photo a page: an evening dining room, a dim velvet lounge, a bright trattoria. */
+const SUPPORT_PHOTOS: Readonly<Record<string, string>> = {
+  "/faq": "/assets/support-v1/faq.webp",
+  "/faq/notices": "/assets/support-v1/notices.webp",
+  "/guides": "/assets/support-v1/guides.webp",
+};
+
+/** 고객센터 top: a photo band (kicker, page title, optional lead/search) above a white bar with the three support tabs (SupFaq canvas, 2026-12-05). */
 export function AmSupportTop({ active, title, lead, titleId, children }: {
   active: (typeof SITE_SUPPORT_LINKS)[number]["href"];
   title: ReactNode;
@@ -20,7 +27,7 @@ export function AmSupportTop({ active, title, lead, titleId, children }: {
 }) {
   return (
     <section className="am-sup-top" aria-labelledby={titleId}>
-      <div className="am-sup-hero">
+      <div className="am-sup-hero" style={{ "--am-sup-photo": `url(${SUPPORT_PHOTOS[active] ?? SUPPORT_PHOTOS["/faq"]})` } as CSSProperties}>
         <div className="am-sup-wrap">
           <span className="am-sup-kicker">고객센터</span>
           <h1 id={titleId}>{title}</h1>

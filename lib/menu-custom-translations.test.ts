@@ -98,3 +98,9 @@ test("a Dining menu offers every language the owner turned on, also while some t
   assert.match(source, /const enabledLocales = configuredEnabledLocales;/);
   assert.doesNotMatch(source, /getReadyAubeTableLocales/);
 });
+
+test("the picker and the cart name a price option the same way", () => {
+  const source = readFileSync(new URL("../components/public-menu/order-call/PostpayOrderCartDrawer.tsx", import.meta.url), "utf8");
+  assert.match(source, /<span>\{optionText\(value\.name\)\}<\/span>/);
+  assert.doesNotMatch(source, /<span>\{value\.name\}<\/span>/);
+});

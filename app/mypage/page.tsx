@@ -63,6 +63,7 @@ import {
 } from "@/lib/server/menu-site-access-service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { supabaseUrl } from "@/lib/supabase/env";
+import { getMenuThumbnailTone } from "@/lib/menu-thumbnail-tone";
 import { isMenuThumbnailStale, readMenuThumbnail, type MenuThumbnail } from "@/lib/menu-thumbnail";
 import AmMenuThumbnail from "@/components/renewal/AmMenuThumbnail";
 import MenuThumbnailRefresher from "@/components/mypage/MenuThumbnailRefresher";
@@ -1498,16 +1499,16 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
     ? { message: "직원으로 참여한 메뉴판 목록을 불러오는 데 시간이 오래 걸려 건너뛰었습니다." }
     : null;
   // 내 메뉴판 썸네일 (2026-12-07): the saved-menu pictures; a missing or older one asks for a new capture.
-  const menuThumbnailById = new Map<string, { thumbnail: MenuThumbnail | null; stale: boolean }>();
+  const menuThumbnailById = new Map<string, { thumbnail: MenuThumbnail | null; stale: boolean; tone: string }>();
   const thumbnailSiteIds = activeTab === "menus" ? [...new Set([...menuSiteIds, ...staffMenuSites.map(site => site.menuSiteId)])] : [];
   if (thumbnailSiteIds.length) {
     const thumbnailsResult = await runMypageQuery(
       "menu_site_thumbnails",
-      adminSupabase.from("menu_sites").select("id, template_key, thumbnail, content_changed_at").in("id", thumbnailSiteIds),
+      adminSupabase.from("menu_sites").select("id, template_key, settings, page_settings, thumbnail, content_changed_at").in("id", thumbnailSiteIds),
     );
     for (const row of thumbnailsResult?.error ? [] : thumbnailsResult?.data ?? []) {
       const thumbnail = readMenuThumbnail(row.thumbnail, row.id);
-      menuThumbnailById.set(row.id, { thumbnail, stale: isMenuThumbnailStale(thumbnail, row.template_key, row.content_changed_at) });
+      menuThumbnailById.set(row.id, { thumbnail, tone: getMenuThumbnailTone({ templateKey: row.template_key, settings: row.settings, pageSettings: row.page_settings }), stale: isMenuThumbnailStale(thumbnail, row.template_key, row.content_changed_at) });
     }
   }
   const hasOwnedMenuSites = sites.length > 0;
@@ -2571,7 +2572,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   function renderMenuThumbnail(siteId: string | null, title: string, fallback: React.ReactNode, canRefresh: boolean) {
     const entry = siteId ? menuThumbnailById.get(siteId) : undefined;
     const picture = entry?.thumbnail && supabaseUrl
-      ? <AmMenuThumbnail thumbnail={entry.thumbnail} label={`${title} 메뉴판 화면`}
+      ? <AmMenuThumbnail thumbnail={entry.thumbnail} tone={entry.tone} label={`${title} 메뉴판 화면`}
         pictureUrl={path => `${supabaseUrl}/storage/v1/object/public/menu-images/${path}`} />
       : fallback;
     return <>{picture}{siteId && canRefresh && entry?.stale ? <MenuThumbnailRefresher menuId={siteId} /> : null}</>;
