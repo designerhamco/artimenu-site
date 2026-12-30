@@ -6,6 +6,7 @@ export const CATALOG_TEMPLATE_NAMES: Readonly<Record<string, { english: string; 
   cafe_van_gogh_a: { english: "VAN GOGH", korean: "반고흐" },
   restaurant_aonami_a: { english: "AONAMI", korean: "아오나미" },
   restaurant_hanago_a: { english: "HANAGO", korean: "하나고" },
+  fast_food_pauls_burger_a: { english: "PAUL'S BURGER", korean: "폴스버거" },
   cafe_round_focus_a: { english: "ROSY ORANGE", korean: "로지오렌지" },
   fast_food_loop_bagel_a: { english: "LOOP BAGEL", korean: "루프베이글" },
   restaurant_onue_a: { english: "ONUE TABLE", korean: "온유 테이블" },

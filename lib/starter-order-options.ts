@@ -102,6 +102,26 @@ const TEMPLATE_OPTIONS: Record<string, Record<string, StarterCategoryOrderOption
       hojicha: { groups: [group("온도", [["따뜻하게", 0], ["차갑게", 0]], { required: true })] },
     } },
   },
+  fast_food_pauls_burger_a: {
+    burgers: { allowRequest: true, groups: [
+      group("세트 변경", [["감자튀김 + 콜라", 4500], ["어니언링 + 콜라", 5500]]),
+      group("추가 토핑", [["패티 추가", 3500], ["베이컨", 2000], ["치즈 추가", 1000]], { max: 3 }),
+      group("빼기", [["피클 빼기", 0], ["양파 빼기", 0]], { max: 2 }),
+    ] },
+    "chicken-fish": { allowRequest: true, groups: [
+      group("세트 변경", [["감자튀김 + 콜라", 4500], ["어니언링 + 콜라", 5500]]),
+      group("추가 토핑", [["베이컨", 2000], ["치즈 추가", 1000]], { max: 2 }),
+    ] },
+    sandwich: { allowRequest: true, groups: [
+      group("세트 변경", [["감자튀김 + 콜라", 4500], ["어니언링 + 콜라", 5500]]),
+      group("빼기", [["피클 빼기", 0], ["양파 빼기", 0]], { max: 2 }),
+    ] },
+    sides: { groups: [DIPPING], items: { "chili-cheese-fries": { groups: [group("추가 토핑", [["베이컨", 2000], ["치즈 추가", 1000]], { max: 2 })] } } },
+    drinks: { groups: [ICE], items: {
+      "vanilla-shake": { groups: [group("추가 옵션", [["생크림", 1000], ["샷 추가", 500]], { max: 2 })] },
+      "strawberry-shake": { groups: [group("추가 옵션", [["생크림", 1000]])] },
+    } },
+  },
   fast_food_loop_bagel_a: {
     "classic-bagels": { groups: [
       group("베이글 옵션", [["토스팅", 0], ["반으로 커팅", 0]], { max: 2 }),

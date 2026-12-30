@@ -108,6 +108,14 @@ export const ORDER_OPTION_COPY: Record<string, readonly [string, string, string]
   "미소국": ["Miso soup", "味噌汁", "味噌汤"],
   "따뜻하게": ["Hot", "ホット", "热"],
   "차갑게": ["Cold", "アイス", "冰"],
+  // PAUL'S BURGER
+  "세트 변경": ["Make it a set", "セットに変更", "换成套餐"],
+  "감자튀김 + 콜라": ["Fries + cola", "ポテト＋コーラ", "薯条＋可乐"],
+  "어니언링 + 콜라": ["Onion rings + cola", "オニオンリング＋コーラ", "洋葱圈＋可乐"],
+  "패티 추가": ["Extra patty", "パティを追加", "加一片肉饼"],
+  "빼기": ["Leave out", "抜き", "不要"],
+  "피클 빼기": ["No pickles", "ピクルス抜き", "不要酸黄瓜"],
+  "양파 빼기": ["No onion", "玉ねぎ抜き", "不要洋葱"],
 };
 
 /** A priced 코스 as an order line ("시그니처 · 코스"); a translated name that already says it is not doubled ("招牌套餐"). */

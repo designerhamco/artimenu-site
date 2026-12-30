@@ -15,6 +15,7 @@ import { CAFE_DESIGN_A_STITCH_SAMPLE } from "@/lib/template-demo-data/cafe-desig
 import { ONUE_STARTER } from "@/lib/template-demo-data/onue";
 import { AONAMI_STARTER } from "@/lib/template-demo-data/aonami";
 import { HANAGO_STARTER } from "@/lib/template-demo-data/hanago";
+import { PAULS_BURGER_STARTER } from "@/lib/template-demo-data/pauls-burger";
 import type { MenuDecorations } from "@/lib/menu-decorations";
 import { DISPLAY_STARTER_COUNTDOWN_MINUTES, buildDisplayMenuAPreviewData } from "@/lib/template-demo-data/display-menu-a";
 import { getNeutralDesignAppearance } from "@/lib/menu-design-mutation";
@@ -2245,6 +2246,7 @@ const templateStarterPresets: Partial<Record<string, StarterPreset>> = {
   cafe_van_gogh_a: cafeVanGoghStarterPreset,
   restaurant_aonami_a: AONAMI_STARTER,
   restaurant_hanago_a: HANAGO_STARTER,
+  fast_food_pauls_burger_a: PAULS_BURGER_STARTER,
   cafe_round_focus_a: cafeRoundFocusStarterPreset,
   restaurant_onue_a: ONUE_STARTER,
   fast_food_loop_bagel_a: loopBagelStarterPreset,

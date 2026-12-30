@@ -14,6 +14,7 @@ const TEMPLATE_COLORS: Readonly<Record<string, string>> = {
   cafe_van_gogh_a: "#C4202B", // VAN GOGH
   restaurant_aonami_a: "#234A73", // AONAMI
   restaurant_hanago_a: "#234A73", // HANAGO
+  fast_food_pauls_burger_a: "#C4161C", // PAUL'S BURGER
   cafe_round_focus_a: "#D9692F", // ROSY ORANGE
   fast_food_loop_bagel_a: "#4354EF", // LOOP BAGEL
   restaurant_onue_a: "#713F36", // ONUE TABLE

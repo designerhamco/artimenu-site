@@ -59,7 +59,7 @@ test('same-service templates share the promotion amount while forged prices rema
 });
 
 test('public catalog, checkout and filter identities are complete and unique',()=>{
-  assert.equal(catalogDesigns.length,23);assert.equal(new Set(catalogDesigns.map(d=>d.id)).size,23);
+  assert.equal(catalogDesigns.length,24);assert.equal(new Set(catalogDesigns.map(d=>d.id)).size,24);
   assert.equal(filterCatalogDesigns('basic','standard').length,6);
   assert.equal(getCatalogDesign('basic-top-row-left-logo')?.name,'상단행 고정형(왼쪽 로고) · 리스트형');
   assert.equal(canSelectMenuDesign('basic','standard','basic-top-row-left-logo'),true);
@@ -157,7 +157,7 @@ test('designer card industry labels agree with every matching catalog filter',()
 test('every designer title uses one English(Korean) label across catalog and detail aliases', async () => {
   const { getPublicTemplateDetail } = await import('./template-details');
   for (const design of catalogDesigns.filter(design => design.kind === 'designer')) {
-    assert.match(design.name, /^[A-Z][A-Z .É&-]+\([가-힣 ]+\)$/, design.id);
+    assert.match(design.name, /^[A-Z][A-Z '.É&-]+\([가-힣 ]+\)$/, design.id);
     assert.equal(getPublicTemplateDetail(design.id)?.name, design.name);
     assert.equal(getPublicTemplateDetail(design.detailHref.split('/').at(-1)!)?.name, design.name);
   }

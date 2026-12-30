@@ -179,7 +179,7 @@ export default function TypographySettingsForm({
 }: TypographySettingsFormProps) {
   const isDisplayTypography = isDisplayTypographyTemplate(templateKey);
   const isAubeTableTemplate = isAubeTableTemplateKey(templateKey);
-  const showRoleTypographyControl = isAubeTableTemplate || templateKey === "cafe_design_a" || templateKey === "restaurant_onue_a" || templateKey === "cafe_mocha_forest_a" || templateKey === "cafe_sunday_line_a" || templateKey === "cafe_van_gogh_a" || templateKey === "restaurant_aonami_a" || templateKey === "restaurant_hanago_a" || templateKey === "cafe_round_focus_a" || templateKey === "fast_food_loop_bagel_a";
+  const showRoleTypographyControl = isAubeTableTemplate || templateKey === "cafe_design_a" || templateKey === "restaurant_onue_a" || templateKey === "cafe_mocha_forest_a" || templateKey === "cafe_sunday_line_a" || templateKey === "cafe_van_gogh_a" || templateKey === "restaurant_aonami_a" || templateKey === "restaurant_hanago_a" || templateKey === "fast_food_pauls_burger_a" || templateKey === "cafe_round_focus_a" || templateKey === "fast_food_loop_bagel_a";
   const isSundayLineTemplate = templateKey === "cafe_sunday_line_a" || templateKey === "cafe_van_gogh_a";
   const isRoundFocusTemplate = templateKey === "cafe_round_focus_a";
   const isMochaForestTemplate = templateKey === "cafe_mocha_forest_a";

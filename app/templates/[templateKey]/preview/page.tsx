@@ -287,7 +287,7 @@ function applyActiveTemplateFeatureQaFixture(
     templateKey === "cafe_design_a" ||
     templateKey === "cafe_mocha_forest_a" ||
     templateKey === "cafe_sunday_line_a" ||
-    templateKey === "cafe_van_gogh_a" || templateKey === "restaurant_aonami_a" || templateKey === "restaurant_hanago_a" ||
+    templateKey === "cafe_van_gogh_a" || templateKey === "restaurant_aonami_a" || templateKey === "restaurant_hanago_a" || templateKey === "fast_food_pauls_burger_a" ||
     templateKey === "cafe_round_focus_a" ||
     templateKey === "fast_food_loop_bagel_a" ||
     templateKey === "cafe_brew_chapter_a"

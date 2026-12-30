@@ -59,6 +59,7 @@ export default function MenuTemplateRenderer(props: PublicMenuTemplateProps) {
       // Mobile still delegates to CafeDesignA inside RealMatchaPaged; multi-page stays above.
       return withPublicMenuShell(<RealMatchaPaged {...props} />);
     case "restaurant_hanago_a":
+    case "fast_food_pauls_burger_a":
       return withPublicMenuShell(<RealMatchaPaged {...props} />);
     case "cafe_mocha_forest_a":
       return withPublicMenuShell(<CafeMochaForestA {...props} />);

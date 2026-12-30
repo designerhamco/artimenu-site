@@ -34,6 +34,11 @@ const TEMPLATE_CONTENT_LIMIT_OVERRIDES: Record<string, TemplateContentLimits> = 
     brandDescription: 80,
     footerNotice: 36,
   },
+  fast_food_pauls_burger_a: {
+    restaurantName: 16,
+    brandDescription: 80,
+    footerNotice: 36,
+  },
 };
 
 export function getTemplateContentLimits(templateKey: string | null | undefined, settings?: unknown): TemplateContentLimits {

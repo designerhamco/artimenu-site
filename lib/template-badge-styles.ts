@@ -97,6 +97,13 @@ export const TEMPLATE_BADGE_STYLE_PRESETS: Record<string, Partial<BadgeStyles>> 
     recommended: { background_color: "#234A73", text_color: "#FFFFFF" },
     default: { background_color: "#234A73", text_color: "#FFFFFF" },
   },
+  fast_food_pauls_burger_a: {
+    best: { background_color: "#C4161C", text_color: "#FFFFFF" },
+    signature: { background_color: "#C4161C", text_color: "#FFFFFF" },
+    new: { background_color: "#C4161C", text_color: "#FFFFFF" },
+    recommended: { background_color: "#C4161C", text_color: "#FFFFFF" },
+    default: { background_color: "#C4161C", text_color: "#FFFFFF" },
+  },
   cafe_round_focus_a: {
     best: { background_color: "#F47A32", text_color: "#111111" },
     signature: { background_color: "#F47A32", text_color: "#111111" },

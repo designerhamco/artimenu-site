@@ -23,6 +23,7 @@ test("사용 가능한 다이닝 템플릿을 페이지 등급에 맞는 교체 
       "dining_aube_table_a",
       "dining_aube_table_b",
       "fast_food_loop_bagel_a",
+      "fast_food_pauls_burger_a",
     ],
   );
 });

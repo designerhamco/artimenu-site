@@ -118,3 +118,10 @@ ONUE(`restaurant_onue_a`)와 기본 좌상단(`basic-upper-left`)은 패턴 띠�
 - 앨범형 공통 제한이 같다: 가격 옵션 열, 열 사이 구분선, 메뉴 아이템 구분선, 메뉴명–가격 연결선을 쓰지 않는다. 휴대폰에서 가게 설명과 안내사항은 기본이 가운데 정렬이고 저장한 정렬이 있으면 그 값이 우선한다.
 - 스타터는 `lib/template-demo-data/hanago.ts`(5개 분류 · 20개 메뉴, 메뉴마다 사진 1장), 번역은 `hanago-translations.ts`, 사진·로고·물결무늬는 `public/menu-templates/restaurant_hanago_a/`에 있다. 음식 사진은 Adobe Firefly로 만든 예시 이미지다.
 - 판매 전에 `supabase/migrations/20261230070000_add_hanago_template.sql`을 운영 DB에 먼저 적용해야 한다. (2026-12-30 현재 미적용)
+
+## PAUL'S BURGER 앨범형 버거 템플릿 (2026-12-30)
+
+- 베이직 디자이너 템플릿 `fast_food_pauls_burger_a`는 HANAGO와 같은 상단행 고정형 · 앨범형이다(`DESIGNER_ALBUMS` 등록). 새 배치나 새 데이터는 없고 앨범형 공통 제한도 같다.
+- 빨간 상단행은 보조 배경색(#C4161C), 흰 글자는 가게명·대표 영역·안내 글자색이다. 본문은 흰 바탕, 분류명·메뉴명은 빨강, 가격은 검정이다. 영문은 Lilita One, 한글은 Pretendard, 사진 비율은 1:1, 장식은 카테고리 사이 구분선 1px만 쓴다. 기본 패턴 띠는 없다.
+- 스타터는 `lib/template-demo-data/pauls-burger.ts`(5개 분류 · 20개 메뉴), 번역은 `pauls-burger-translations.ts`, 사진·로고는 `public/menu-templates/fast_food_pauls_burger_a/`에 있다. 음식 사진과 로고 글씨는 Adobe Firefly로 만든 예시다.
+- 판매 전에 `supabase/migrations/20261230080000_add_pauls_burger_template.sql`을 운영 DB에 먼저 적용해야 한다. (2026-12-30 현재 미적용)
