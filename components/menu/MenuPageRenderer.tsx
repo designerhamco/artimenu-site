@@ -11,6 +11,7 @@ import MenuLocaleScope from "@/components/menu-templates/shared/MenuLocaleScope"
 import MenuFullscreenButton, { MenuFullscreenScope } from "@/components/menu-templates/shared/MenuFullscreenButton";
 import MenuTemplateRenderer from "@/components/menu-templates/MenuTemplateRenderer";
 import type { OrderCallEntryConfig } from "@/components/public-menu/order-call/types";
+import { toCustomerMenuSite } from "@/lib/customer-menu-site";
 import type { MenuPageData } from "@/lib/menu-page-data";
 import type { MenuPreviewDevice } from "@/lib/menu-preview-devices";
 
@@ -22,7 +23,9 @@ type MenuPageRendererProps = MenuPageData & {
   previewDevice?: MenuPreviewDevice;
 };
 
-export default function MenuPageRenderer({ mode, ...data }: MenuPageRendererProps) {
+export default function MenuPageRenderer({ mode, ...source }: MenuPageRendererProps) {
+  // Customer screens get only the settings they draw with.
+  const data = { ...source, menuSite: toCustomerMenuSite(source.menuSite) };
   const popup = readMenuPopupSettings(data.menuSite.settings);
   const basic = getTemplateCapabilities(data.menuSite.template_key).menuCover.coverMode === "section";
   const supportsShapes = basic || isAubeTableTemplate(data.menuSite.template_key);
