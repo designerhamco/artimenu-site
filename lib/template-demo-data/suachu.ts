@@ -32,9 +32,13 @@ export const SUACHU_STARTER: StarterPreset = {
     logo_url: null,
     logo_path: null,
     settings: {
-      footer_notice_1: "",
-      footer_notice_2: "",
-      footer_notice_3: "",
+      footer_notice_1: "베이징 덕은 40분 전에 주문해 주세요",
+      footer_notice_2: "매운맛은 조절해 드려요",
+      footer_notice_3: "알레르기가 있으면 직원에게 말씀해 주세요",
+      // Off while the cover picture speaks for itself; the owner switches each one on under 안내 문구.
+      footer_notice_1_visible: false,
+      footer_notice_2_visible: false,
+      footer_notice_3_visible: false,
       typography: { korean_font_key: "noto-serif-kr", english_font_key: "eb-garamond", font_size_scale_key: "m" },
     },
   },

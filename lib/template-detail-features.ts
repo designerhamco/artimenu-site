@@ -85,6 +85,7 @@ export type TemplateDetailFeatureItem = { id: string; label: string; slides: rea
 const diningShot = (name: string) => `/template-details/dining/${name}.jpg`;
 const DINING_COVER_SHOTS: Record<string, string> = {
   dining_aube_table_a: "cover-aube-a", dining_aube_table_b: "cover-aube-b", dining_saladia_a: "cover-saladia", dining_suachu_a: "cover-suachu",
+  dining_artiplate_a: "cover-artiplate", dining_maison_hazel_a: "cover-maison-hazel", dining_wild_crust_a: "cover-wild-crust",
   "dining-full-page": "cover-full", "dining-full-page-album": "cover-full", "dining-sidebar": "cover-sidebar", "dining-sidebar-album": "cover-sidebar",
 };
 const SERVICE_NOTE = "이용할 수 있는 매장에서 테이블을 설정한 뒤 쓸 수 있어요.";

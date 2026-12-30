@@ -16,6 +16,9 @@ export const TEMPLATE_RELEASE_DATES: Readonly<Record<string, string>> = {
   "dining_suachu_a": "2026-12-30",
   "display-screen-album": "2026-12-30",
   "display-screen": "2026-12-30",
+  "dining_artiplate_a": "2026-12-31",
+  "dining_maison_hazel_a": "2026-12-31",
+  "dining_wild_crust_a": "2026-12-31",
 };
 
 export const TEMPLATE_NEW_DAYS = 30;

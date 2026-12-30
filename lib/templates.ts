@@ -69,6 +69,9 @@ export const TEMPLATE_CATEGORIES = [
       { key: "dining_aube_table_b", label: "메종 마레", design: "design_b" },
       { key: "dining_saladia_a", label: "SALADIA", design: "design_a" },
       { key: "dining_suachu_a", label: "SUACHU", design: "design_a" },
+      { key: "dining_artiplate_a", label: "ARTIPLATE", design: "design_a" },
+      { key: "dining_maison_hazel_a", label: "MAISON HAZEL", design: "design_a" },
+      { key: "dining_wild_crust_a", label: "WILD CRUST", design: "design_a" },
       { key: "fine_dining_design_a", label: "Fine Dining Design A", design: "design_a" },
       { key: "fine_dining_design_b", label: "Fine Dining Design B", design: "design_b" },
     ],
@@ -268,6 +271,9 @@ const templateDescriptionByKey: Partial<Record<string, string>> = {
   dining_aube_table_b: "버건디 사이드 메뉴와 크림색 지면, 갈색 영문 제목으로 인쇄 메뉴판처럼 구성한 모던 프렌치 멀티페이지 메뉴판입니다.",
   dining_saladia_a: "연한 크림빛 지면에 둥근 사진 타일과 라임색 포인트를 더한 앨범형 다이닝 메뉴판입니다. 왼쪽 메뉴에서 샐러드와 브런치, 음료를 골라 볼 수 있습니다.",
   dining_suachu_a: "붉은 붓 자국 위에 요리 사진을 올린 앨범형 다이닝 메뉴판입니다. 진홍빛 커버와 한지 같은 지면으로 고급 중식당의 코스와 요리를 한 장씩 보여줍니다.",
+  dining_artiplate_a: "단색 타일 위에 접시를 올린 앨범형 다이닝 메뉴판입니다. 주황빛 레트로 제목과 적갈색 왼쪽 메뉴로 브런치와 파스타, 디저트를 경쾌하게 보여줍니다.",
+  dining_maison_hazel_a: "검은 글씨와 손으로 그린 듯한 일러스트로 구성한 리스트형 다이닝 메뉴판입니다. 촛불을 켠 커버와 가운데 정렬한 지면으로 정통 프렌치 코스를 차분하게 보여줍니다.",
+  dining_wild_crust_a: "하얀 지면에 포카치아 샌드위치 사진을 크게 올린 앨범형 다이닝 메뉴판입니다. 손글씨 로고와 영문 글씨로 자유로운 샌드위치 카페 분위기를 담았습니다.",
   cafe_noir_a: "화이트 배경과 절제된 타이포그래피로 구성한 에디토리얼 카페 메뉴판입니다.\n커피와 디저트 메뉴를 여러 열로 정갈하게 보여줍니다.",
   display_menu_a: "시원하고 선명한 화면 구성이 돋보이는 디스플레이 템플릿입니다.\n카페와 베이커리 매장의 메뉴를 TV·모니터에 보기 좋게 보여줍니다.",
 };
@@ -296,6 +302,9 @@ const availableTemplateKeys = [
   "dining_aube_table_b",
   "dining_saladia_a",
   "dining_suachu_a",
+  "dining_artiplate_a",
+  "dining_maison_hazel_a",
+  "dining_wild_crust_a",
   "display_menu_a",
 ] as const satisfies readonly string[];
 const hiddenTemplateKeys = ["cafe_real_matcha_paged_test"] as const satisfies readonly string[];

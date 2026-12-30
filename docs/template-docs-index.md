@@ -8,6 +8,7 @@
 
 | 확인할 내용 | 현행 문서 | 실제 등록·구현 경계 |
 | --- | --- | --- |
+| 새 디자이너 템플릿 만들기 | [디자이너 템플릿 만들기 안내](designer-template-guide.md) | 채울 내용·서비스별 차이·등록과 확인 |
 | 작업의 필수 기준 | [아티메뉴 손님 메뉴판 규칙](rules/customer-menu.md) | 사용자 승인 및 적용 범위 |
 | 템플릿 구조·리스트/앨범 구분 | 이 문서의 등록표, [렌더러 구조](menu-template-architecture.md) | [menu-design-policy](../lib/menu-design-policy.ts), [catalog-designs](../lib/catalog-designs.ts) |
 | 여백·글자·비율·카테고리·위젯·안내사항 | [템플릿 공통 계약](template-spacing-contract.md) | 해당 계약에서 연결한 공통 토큰·측정·배치 모듈 |
@@ -50,9 +51,9 @@ ID·renderer key·서비스·구조·상품 표시 형식을 분리해서 다룬
 | 다이닝 | 전면 페이지형 | `dining-full-page` | `dining-full-page-album` |
 | 다이닝 | 좌측 내비게이션형 | `dining-sidebar` | `dining-sidebar-album` |
 
-베이직 기본 디자인은 `cafe_design_a` renderer를 공유한다. 다이닝 전면형은 `dining_aube_table_a`, 좌측형은 `dining_aube_table_b`를 사용한다. 다이닝 디자이너 앨범형은 SALADIA(좌측, `dining_saladia_a`)와 SUACHU(전면, `dining_suachu_a`)다. 다이닝 두 기본 구조의 스타터 예시는 같은 중립 메뉴 원본을 사용한다. 목록과 카탈로그는 [catalog-designs](../lib/catalog-designs.ts)에서 구성하며, 은퇴/호환 renderer의 존재는 신규 판매 등록을 뜻하지 않는다.
+베이직 기본 디자인은 `cafe_design_a` renderer를 공유한다. 다이닝 전면형은 `dining_aube_table_a`, 좌측형은 `dining_aube_table_b`를 사용한다. 다이닝 디자이너 앨범형은 SALADIA(좌측, `dining_saladia_a`), ARTIPLATE(좌측, `dining_artiplate_a`), SUACHU(전면, `dining_suachu_a`), WILD CRUST(전면, `dining_wild_crust_a`)이고, MAISON HAZEL(전면, `dining_maison_hazel_a`)은 리스트형이다. 다이닝 두 기본 구조의 스타터 예시는 같은 중립 메뉴 원본을 사용한다. 목록과 카탈로그는 [catalog-designs](../lib/catalog-designs.ts)에서 구성하며, 은퇴/호환 renderer의 존재는 신규 판매 등록을 뜻하지 않는다.
 
-현재 전체 카탈로그는 기본 12종(Basic 6, Dining 4, Display 2)과 디자이너 17종(Basic 12, Dining 4, Display 1)의 29종이다. 이 수와 표는 등록 변경 시 함께 갱신한다. Display는 Basic/Dining 기본 디자인 구조표에 포함하지 않는다.
+현재 전체 카탈로그는 기본 12종(Basic 6, Dining 4, Display 2)과 디자이너 20종(Basic 12, Dining 7, Display 1)의 32종이다. 이 수와 표는 등록 변경 시 함께 갱신한다. Display는 Basic/Dining 기본 디자인 구조표에 포함하지 않는다.
 
 ## 구조별 레이아웃 경계
 

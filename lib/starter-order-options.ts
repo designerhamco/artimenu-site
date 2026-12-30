@@ -39,6 +39,7 @@ const CAFE: Record<string, StarterCategoryOrderOptions> = {
   bakery: { groups: [BAKERY_SIDE] },
 };
 
+const FOCACCIA = group("빵 추가", [["포카치아", 2500]]);
 const DIM_SUM_SAUCE = group("소스", [["간장 소스", 0], ["고추기름", 0]], { max: 2 });
 const FLOWER_BUNS = group("추가", [["꽃빵 튀김", 4000]]);
 
@@ -167,7 +168,7 @@ const TEMPLATE_OPTIONS: Record<string, Record<string, StarterCategoryOrderOption
       "french-toast": { groups: [group("추가", [["바닐라 아이스크림", 2500]])] },
       "ricotta-pancakes": { groups: [group("추가", [["바닐라 아이스크림", 2500]])] },
     } },
-    sides: { groups: [], items: { "tomato-soup": { groups: [group("빵 추가", [["포카치아", 2500]])] } } },
+    sides: { groups: [], items: { "tomato-soup": { groups: [FOCACCIA] }, "pumpkin-soup": { groups: [FOCACCIA] }, "hummus-pita": { groups: [group("추가", [["피타 추가", 2000]])] } } },
     drinks: { groups: [ICE], items: { americano: { groups: [COFFEE_EXTRA, ICE] }, "matcha-latte": { groups: [MILK, ICE] } } },
   },
   dining_suachu_a: {
@@ -181,6 +182,32 @@ const TEMPLATE_OPTIONS: Record<string, Record<string, StarterCategoryOrderOption
       "mapo-tofu": { groups: [group("추가", [["공깃밥", 1000]])] },
     } },
     "suachu-course": { groups: [], course: { allowRequest: true, groups: [group("식사 선택", [["유니짜장", 0], ["해물 짬뽕", 0]], { required: true })] } },
+  },
+  dining_artiplate_a: {
+    plates: { allowRequest: true, groups: [], items: {
+      "eggs-benedict": { groups: [group("추가", [["훈제 연어", 4000], ["아보카도", 2500]], { max: 2 })] },
+      "avocado-toast": { groups: [group("추가", [["훈제 연어", 4000], ["달걀 추가", 1500]], { max: 2 })] },
+      "mushroom-omelette": { groups: [group("추가", [["베이컨", 3000], ["아보카도", 2500]], { max: 2 })] },
+      "french-toast": { groups: [group("추가", [["바닐라 아이스크림", 2500]])] },
+      "steak-eggs": { groups: [group("굽기", [["레어", 0], ["미디엄 레어", 0], ["미디엄", 0], ["웰던", 0]], { required: true })] },
+    } },
+    pasta: { allowRequest: true, groups: [group("추가", [["그릴 치킨", 3500], ["베이컨", 3000]], { max: 2 })] },
+    bowls: { allowRequest: true, groups: [] },
+    coffee: { groups: [], items: { americano: { groups: [COFFEE_EXTRA] }, latte: { groups: [MILK] }, cappuccino: { groups: [MILK] } } },
+  },
+  dining_maison_hazel_a: {
+    lunch: { groups: [], course: { allowRequest: true, groups: [group("페어링", [["논알코올 페어링", 32000]])] } },
+    dinner: { groups: [], course: { allowRequest: true, groups: [group("페어링", [["와인 페어링", 98000], ["논알코올 페어링", 58000]]), group("메인 굽기", [["미디엄 레어", 0], ["미디엄", 0], ["웰던", 0]], { required: true })] } },
+    plats: { allowRequest: true, groups: [], items: {
+      "beef-rossini": { groups: [group("굽기", [["레어", 0], ["미디엄 레어", 0], ["미디엄", 0], ["웰던", 0]], { required: true })] },
+    } },
+    hors: { allowRequest: true, groups: [] },
+  },
+  dining_wild_crust_a: {
+    sandwiches: { allowRequest: true, groups: [group("추가", [["아보카도", 2500], ["베이컨", 3000], ["달걀 추가", 1500]], { max: 3 })] },
+    morning: { allowRequest: true, groups: [group("추가", [["아보카도", 2500], ["베이컨", 3000]], { max: 2 })] },
+    sides: { groups: [], items: { "tomato-soup": { groups: [FOCACCIA] } } },
+    coffee: { groups: [], items: { "iced-americano": { groups: [COFFEE_EXTRA, ICE] }, "iced-latte": { groups: [MILK, ICE] } } },
   },
   fast_food_loop_bagel_a: {
     "classic-bagels": { groups: [

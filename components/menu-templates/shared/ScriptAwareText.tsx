@@ -12,7 +12,8 @@ const CJK_RE = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u3040-\u30FF\u3400-\u9F
 
 function getScriptRunKind(character: string): ScriptRunKind | null {
   if (LATIN_NUMBER_RE.test(character)) return "en";
-  if (CJK_RE.test(character)) return "ko";
+  // Many English fonts lack ₩; one font draws it whether a label ("R ₩15,000") comes first or not.
+  if (character === "₩" || CJK_RE.test(character)) return "ko";
   return null;
 }
 

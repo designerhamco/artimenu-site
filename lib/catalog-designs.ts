@@ -174,6 +174,15 @@ const catalogGalleries: Readonly<Partial<Record<string, readonly CatalogImage[]>
   dining_suachu_a: [
     { src: '/template-previews/dining_suachu_a-tablet-hands-20261230b.jpg', label: '손에 든 태블릿 메뉴판', motion: '/template-previews/dining_suachu_a-tablet-hands-motion-20261230b.webp' },
   ],
+  dining_artiplate_a: [
+    { src: '/template-previews/dining_artiplate_a-tablet-hands-20261231.jpg', label: '손에 든 태블릿 메뉴판', motion: '/template-previews/dining_artiplate_a-tablet-hands-motion-20261231.webp' },
+  ],
+  dining_maison_hazel_a: [
+    { src: '/template-previews/dining_maison_hazel_a-tablet-hands-20261231.jpg', label: '손에 든 태블릿 메뉴판', motion: '/template-previews/dining_maison_hazel_a-tablet-hands-motion-20261231.webp' },
+  ],
+  dining_wild_crust_a: [
+    { src: '/template-previews/dining_wild_crust_a-tablet-hands-20261231.jpg', label: '손에 든 태블릿 메뉴판', motion: '/template-previews/dining_wild_crust_a-tablet-hands-motion-20261231.webp' },
+  ],
   display_menu_a: [
     { src: '/template-previews/display_menu_a-ceiling-three-20261229.jpg', label: '천장 모니터 3대', motion: '/template-previews/display_menu_a-ceiling-three-motion-20261229.webp' },
   ],

@@ -127,6 +127,7 @@ export const ORDER_OPTION_COPY: Record<string, readonly [string, string, string]
   "고수 추가": ["Add cilantro", "パクチー追加", "加香菜"],
   "소고기 추가": ["Extra beef", "牛肉を追加", "加牛肉"],
   "꽃빵 튀김": ["Fried mantou buns", "揚げ花巻", "炸银丝卷"],
+  "피타 추가": ["Extra pita", "ピタ追加", "加皮塔饼"],
   "달걀 추가": ["Add egg", "卵を追加", "加蛋"],
   "곱빼기": ["Large portion", "大盛り", "加大份"],
   "펄 추가": ["Extra pearls", "タピオカ追加", "加珍珠"],
@@ -137,6 +138,9 @@ export const ORDER_OPTION_COPY: Record<string, readonly [string, string, string]
   "달걀노른자": ["Egg yolk", "卵黄", "蛋黄"],
   "레몬 추가": ["Extra lemon", "レモン追加", "加柠檬"],
   "마요네즈": ["Mayonnaise", "マヨネーズ", "蛋黄酱"],
+  // ARTIPLATE
+  "레어": ["Rare", "レア", "一分熟"],
+  "훈제 연어": ["Smoked salmon", "スモークサーモン", "烟熏三文鱼"],
   // SUACHU
   "식사 선택": ["Choose a main", "お食事を選ぶ", "选择主食"],
   "유니짜장": ["Jajangmyeon", "ユニジャージャー麺", "肉末炸酱面"],
