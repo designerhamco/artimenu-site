@@ -910,7 +910,7 @@ export default function PostpayOrderCartDrawer({
                         aria-pressed={selected}
                         onClick={() => toggleOption(group, value.id)}
                       >
-                        <span>{value.name}</span>
+                        <span>{optionText(value.name)}</span>
                         <span>
                           {value.priceColumnId ? (
                             formatPrice(activeItem.price + value.priceDelta)
