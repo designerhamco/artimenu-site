@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import StoreOperationsShell from "@/components/mypage/StoreOperationsShell";
 import StoreSalesReport from "@/components/mypage/StoreSalesReport";
-import { SalesPeriodBar } from "@/components/mypage/SalesReportParts";
+import SalesPrintSheet from "@/components/mypage/SalesPrintSheet";
+import { SalesExportTools, SalesPeriodBar } from "@/components/mypage/SalesReportParts";
 import { MenuSiteAccessError } from "@/lib/menu-site-permissions";
 import { isStoreOperationsAvailable } from "@/lib/product-focus-policy";
 import { resolveSalesPeriod, salesDateLimits, salesQuickRanges } from "@/lib/sales-period";
@@ -33,7 +34,10 @@ export default async function AllMenuSalesPage({ searchParams }: { searchParams:
   const hourNow = period.kind === "day" && period.current ? new Date(now.getTime() + 9 * 60 * 60 * 1000).getUTCHours() : null;
   return <StoreOperationsShell sites={sites} selectedSite={null} allMenus activeSection="sales" canvas="muted" look="editorial"
     titleMeta={<SalesPeriodBar key={period.query} basePath={basePath} kind={period.kind} label={period.label} sub={period.sub} previousQuery={period.previousQuery} nextQuery={period.nextQuery}
-      from={period.from} to={period.to} limits={salesDateLimits(now)} quick={salesQuickRanges(now)} />}>
+      from={period.from} to={period.to} limits={salesDateLimits(now)} quick={salesQuickRanges(now)} />}
+    titleTools={combined ? <SalesExportTools exportHref={`/api/sales/export?site=all&${period.query}`}>
+      <SalesPrintSheet report={combined.report} period={period} name="전체 메뉴판" now={now} hourNow={hourNow} scope={{ stores: combined.stores, skipped }} />
+    </SalesExportTools> : undefined}>
     {combined ? <StoreSalesReport report={combined.report} period={period} basePath={basePath} ordersAvailable={false} hourNow={hourNow}
       scope={{ stores: combined.stores, skipped }} />
       : <p className="am-sl-none" role="alert">메뉴판 매출을 불러오지 못했어요. 새로고침해 주세요.</p>}
