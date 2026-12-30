@@ -147,7 +147,7 @@ function Toolbar({ site }: { site: SceneSite }) {
       <div className="am-gs-ib" style={{ left: 78 }}><Svg><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3" fill="none" stroke="#3c4043" strokeWidth="1.6" /></Svg></div>
       <div className="am-gs-omni">
         <span className="am-gs-chip"><Svg size={14}><path d="M2 5h7M12 5h2M2 11h2M7 11h7" stroke="#3c4043" strokeWidth="1.4" /><circle cx="10.5" cy="5" r="1.6" fill="none" stroke="#3c4043" strokeWidth="1.4" /><circle cx="5.5" cy="11" r="1.6" fill="none" stroke="#3c4043" strokeWidth="1.4" /></Svg></span>
-        <span className="am-gs-url">artimenu.com<i>/menu/{site.slug}</i></span>
+        <span className="am-gs-url">artimenu-site.vercel.app<i>/menu/{site.slug}</i></span>
         <span className="am-gs-zoomchip" data-gs="zoom-chip">
           <Svg><circle cx="7" cy="7" r="4.5" fill="none" stroke="#3c4043" strokeWidth="1.4" /><path d="M10.5 10.5L14 14M5 7h4" stroke="#3c4043" strokeWidth="1.4" /><path data-gs="zoom-plus" d="M7 5v4" stroke="#3c4043" strokeWidth="1.3" /></Svg>
         </span>

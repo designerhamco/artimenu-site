@@ -26,7 +26,7 @@ export const tvPage = (index: number, tv: number, page: number) => (index < tv ?
 /** Size of the drawing for each TV, against the largest. */
 export const DISPLAY_SIZES = [[43, .56], [55, .74], [75, 1]] as const;
 
-export const DISPLAY_ADDRESS = "artimenu.com/menu/summer-blue";
+export const DISPLAY_ADDRESS = "artimenu-site.vercel.app/menu/summer-blue";
 export const ADDRESS_SCENE: readonly SceneStep[] = [
   { ms: 700, k: "type", typed: 0 },
   ...Array.from(DISPLAY_ADDRESS, (_, index): SceneStep => ({ ms: 55, k: "type", typed: index + 1 })),

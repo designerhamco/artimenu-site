@@ -104,6 +104,8 @@
   .trio { top:76px; }
   .turner { top:236px; }
   :is(.back,.colored,.board,.browser.browser,.item.item) { left:-206px; width:412px; }
+  /* the address is longer since 2026-12-30 (artimenu-site.vercel.app): one step smaller so it fits the narrower window */
+  .address { font-size:var(--site-type-15); }
   .colored { top:-118px; }
   .board { top:-120px; }
 }
