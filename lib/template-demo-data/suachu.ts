@@ -57,45 +57,35 @@ export const SUACHU_STARTER: StarterPreset = {
   cover_background: { color: "#7A1318", opacity: 0 },
   pages: [
     {
-      key: "to-begin", title: "To begin", description: "식사의 문을 여는 차가운 요리", description_visible: true,
+      key: "to-begin", title: "To begin", description: "차가운 요리와 갓 쪄 낸 딤섬", description_visible: true,
       layout_columns: 1, text_alignment: "left", legacy_section_key: "main_menu",
       categories: [
-        { key: "cold", name: "냉채", items: [
+        { key: "starters", name: "전채와 딤섬", items: [
           dish("jellyfish", "해파리 새우 냉채", "JELLYFISH & SHRIMP", 32000, "아삭한 오이와 해파리에 겨자 소스를 더한 냉채", { badge_label: "추천" }),
           dish("five-spice-beef", "오향장육", "FIVE-SPICE BEEF", 35000, "다섯 가지 향신료에 졸여 얇게 저민 아롱사태"),
           dish("century-egg-tofu", "피단 두부", "CENTURY EGG TOFU", 18000, "차가운 연두부에 피단과 간장 소스를 올린 전채"),
           dish("smashed-cucumber", "마라 오이무침", "MALA CUCUMBER", 12000, "두드린 오이에 마늘과 고추기름을 버무린 찬"),
+          dish("xiaolongbao", "샤오롱바오", "XIAOLONGBAO", 14000, "얇은 피 안에 뜨거운 육즙을 가득 담은 만두"),
+          dish("hagao", "하가우", "HAR GOW", 15000, "투명한 피에 통새우를 넣어 찐 딤섬"),
+          dish("siu-mai", "시우마이", "SIU MAI", 14000, "돼지고기와 새우를 다져 노란 피로 감싼 딤섬", { badge_label: "추천" }),
+          dish("spring-rolls", "춘권", "SPRING ROLLS", 12000, "채소를 듬뿍 넣어 바삭하게 튀긴 춘권"),
         ] },
       ],
     },
     {
-      key: "from-the-sea", title: "From the sea", description: "매일 들여오는 해산물을 센 불에 볶고 찝니다", description_visible: true,
+      key: "from-the-wok", title: "From the wok", description: "센 불에 볶고 오래 조려 낸 요리와 식사", description_visible: true,
       layout_columns: 1, text_alignment: "left", legacy_section_key: "main_menu",
       categories: [
-        { key: "seafood", name: "해산물 요리", items: [
+        { key: "mains", name: "요리", items: [
           dish("chili-shrimp", "칠리 새우", "CHILI SHRIMP", 42000, "탱글한 새우를 매콤달콤한 칠리 소스에 볶아"),
           dish("cream-shrimp", "크림 새우", "CREAM SHRIMP", 42000, "바삭한 새우에 부드러운 크림 소스와 견과류", { badge_label: "인기" }),
           dish("braised-seafood", "전가복", "BRAISED TREASURES", 85000, "전복과 해삼, 관자를 진한 소스에 졸인 보양 요리"),
           dish("steamed-fish", "광둥식 농어찜", "STEAMED SEA BASS", 78000, "담백하게 찐 농어에 생강과 대파, 뜨거운 기름"),
-        ] },
-      ],
-    },
-    {
-      key: "from-the-land", title: "From the land", description: "오래 조리고 바삭하게 튀겨 낸 고기 요리", description_visible: true,
-      layout_columns: 1, text_alignment: "left", legacy_section_key: "main_menu",
-      categories: [
-        { key: "meat", name: "고기 요리", items: [
           dish("peking-duck", "베이징 덕", "PEKING DUCK", 98000, "껍질을 바삭하게 구워 얇게 저며 내는 오리", { badge_label: "SIGNATURE" }),
           dish("dongpo-pork", "동파육", "DONGPO PORK", 52000, "네 시간 넘게 조려 젓가락으로 갈라지는 삼겹살"),
           dish("guobaorou", "꿔바로우", "GUOBAOROU", 36000, "찹쌀 반죽으로 튀겨 새콤달콤한 소스를 입힌 돼지고기"),
           dish("chili-chicken", "깐풍기", "SPICY GARLIC CHICKEN", 38000, "마늘과 마른 고추를 센 불에 볶아 향을 입힌 닭고기"),
         ] },
-      ],
-    },
-    {
-      key: "noodles-and-rice", title: "Noodles & rice", description: "든든하게 마무리하는 식사", description_visible: true,
-      layout_columns: 1, text_alignment: "left", legacy_section_key: "main_menu",
-      categories: [
         { key: "rice", name: "면과 밥", items: [
           dish("jjamppong", "해물 짬뽕", "SEAFOOD JJAMPPONG", 16000, "불향을 입힌 채소와 해산물로 끓인 얼큰한 국물", { badge_label: "인기" }),
           dish("jajangmyeon", "유니짜장", "JAJANGMYEON", 12000, "곱게 다진 고기와 춘장을 볶아 부드러운 짜장면"),
@@ -105,20 +95,20 @@ export const SUACHU_STARTER: StarterPreset = {
       ],
     },
     {
-      key: "dim-sum", title: "Dim sum & sweets", description: "갓 쪄 낸 딤섬과 달콤한 후식", description_visible: true,
+      key: "sweets", title: "Sweets", description: "달콤하게 마무리하는 후식", description_visible: true,
       layout_columns: 1, text_alignment: "left", legacy_section_key: "dessert_drink",
       categories: [
-        { key: "dimsum", name: "딤섬과 후식", items: [
-          dish("xiaolongbao", "샤오롱바오", "XIAOLONGBAO", 14000, "얇은 피 안에 뜨거운 육즙을 가득 담은 만두"),
-          dish("hagao", "하가우", "HAR GOW", 15000, "투명한 피에 통새우를 넣어 찐 딤섬"),
+        { key: "dessert", name: "후식", items: [
           dish("mango-pudding", "망고 푸딩", "MANGO PUDDING", 9000, "잘 익은 망고를 갈아 차게 굳힌 후식"),
           dish("sesame-balls", "참깨 경단", "SESAME BALLS", 10000, "겉은 바삭하고 속은 달콤한 팥을 채운 경단"),
+          dish("almond-tofu", "행인두부", "ALMOND TOFU", 9000, "살구씨 향이 은은한 부드러운 두부 모양 푸딩"),
+          dish("egg-tarts", "에그 타르트", "EGG TARTS", 11000, "겹겹이 바삭한 반죽에 커스터드를 채워 구운 타르트"),
         ] },
       ],
     },
     {
       key: "course", title: "Chef's course", description: "셰프가 고른 여섯 접시를 차례로 내어 드려요", description_visible: true,
-      layout_columns: 1, text_alignment: "left", legacy_section_key: "main_menu",
+      layout_columns: 1, text_alignment: "center", legacy_section_key: "main_menu",
       categories: [
         { key: "suachu-course", name: "수아추 코스", description: "그날의 재료로 차린 여섯 접시", description_visible: true, course_price: 88000, course_price_label: "₩88,000", course_price_visible: true, course_price_description: "1인 기준 · 2인부터 주문할 수 있어요", course_price_description_visible: true, items: [
           step("course-1", "첫 번째", 12000, "새콤한 해파리 냉채"),
