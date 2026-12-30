@@ -76,6 +76,75 @@ const TEMPLATE_OPTIONS: Record<string, Record<string, StarterCategoryOrderOption
       espresso: { groups: [group("커피 옵션", [["샷 추가", 500], ["디카페인 변경", 500]], { max: 2 })] },
     } },
   },
+  restaurant_aonami_a: {
+    sashimi: { allowRequest: true, groups: [group("추가", [["생와사비", 1000], ["밥 추가", 2000]], { max: 2 })] },
+    sushi: { groups: [group("와사비", [["와사비 적게", 0], ["와사비 빼기", 0]])] },
+    maki: { groups: [group("추가 토핑", [["날치알", 1500], ["아보카도", 2000]], { max: 2 })] },
+    donburi: { allowRequest: true, groups: [group("추가", [["밥 추가", 2000], ["온천 달걀", 1500], ["미소국", 2000]], { max: 3 })] },
+    drink: { groups: [ICE], items: { "draft-beer": null, hojicha: { groups: [group("온도", [["따뜻하게", 0], ["차갑게", 0]], { required: true })] } } },
+  },
+  restaurant_hanago_a: {
+    signature: { allowRequest: true, groups: [], items: {
+      "sashimi-moriawase": { groups: [group("추가", [["생와사비", 1000], ["밥 추가", 2000]], { max: 2 })] },
+      "salmon-sushi": { groups: [group("와사비", [["와사비 적게", 0], ["와사비 빼기", 0]])] },
+      "kaisen-don": { allowRequest: true, groups: [group("추가", [["밥 추가", 2000], ["온천 달걀", 1500], ["미소국", 2000]], { max: 3 })] },
+      "ebi-ten-roll": { groups: [group("추가 토핑", [["날치알", 1500], ["아보카도", 2000]], { max: 2 })] },
+    } },
+    sashimi: { allowRequest: true, groups: [group("추가", [["생와사비", 1000], ["밥 추가", 2000]], { max: 2 })] },
+    sushi: { groups: [group("와사비", [["와사비 적게", 0], ["와사비 빼기", 0]])] },
+    "roll-donburi": { allowRequest: true, groups: [group("추가", [["밥 추가", 2000], ["온천 달걀", 1500], ["미소국", 2000]], { max: 3 })], items: {
+      "salmon-avocado-roll": { groups: [group("추가 토핑", [["날치알", 1500], ["아보카도", 2000]], { max: 2 })] },
+      futomaki: { groups: [group("추가 토핑", [["날치알", 1500], ["아보카도", 2000]], { max: 2 })] },
+    } },
+    drink: { groups: [], items: {
+      "yuzu-highball": { groups: [ICE] },
+      "cold-sake": { groups: [group("온도", [["따뜻하게", 0], ["차갑게", 0]], { required: true })] },
+      hojicha: { groups: [group("온도", [["따뜻하게", 0], ["차갑게", 0]], { required: true })] },
+    } },
+  },
+  fast_food_pauls_burger_a: {
+    burgers: { allowRequest: true, groups: [
+      group("세트 변경", [["감자튀김 + 콜라", 4500], ["어니언링 + 콜라", 5500]]),
+      group("추가 토핑", [["패티 추가", 3500], ["베이컨", 2000], ["치즈 추가", 1000]], { max: 3 }),
+      group("빼기", [["피클 빼기", 0], ["양파 빼기", 0]], { max: 2 }),
+    ] },
+    "chicken-fish": { allowRequest: true, groups: [
+      group("세트 변경", [["감자튀김 + 콜라", 4500], ["어니언링 + 콜라", 5500]]),
+      group("추가 토핑", [["베이컨", 2000], ["치즈 추가", 1000]], { max: 2 }),
+    ] },
+    sandwich: { allowRequest: true, groups: [
+      group("세트 변경", [["감자튀김 + 콜라", 4500], ["어니언링 + 콜라", 5500]]),
+      group("빼기", [["피클 빼기", 0], ["양파 빼기", 0]], { max: 2 }),
+    ] },
+    sides: { groups: [DIPPING], items: { "chili-cheese-fries": { groups: [group("추가 토핑", [["베이컨", 2000], ["치즈 추가", 1000]], { max: 2 })] } } },
+    drinks: { groups: [ICE], items: {
+      "vanilla-shake": { groups: [group("추가 옵션", [["생크림", 1000], ["샷 추가", 500]], { max: 2 })] },
+      "strawberry-shake": { groups: [group("추가 옵션", [["생크림", 1000]])] },
+    } },
+  },
+  restaurant_gnq_a: {
+    dimsum: { groups: [group("소스", [["간장 소스", 0], ["고추기름", 0]], { max: 2 })] },
+    noodles: { allowRequest: true, groups: [
+      group("맵기", [["순한맛", 0], ["보통맛", 0], ["매운맛", 0]]),
+      group("추가", [["면 사리 추가", 2000], ["고수 추가", 500]], { max: 2 }),
+    ], items: { "beef-noodle": { groups: [group("추가", [["소고기 추가", 4000], ["면 사리 추가", 2000], ["고수 추가", 500]], { max: 3 })] } } },
+    mains: { allowRequest: true, groups: [group("추가", [["공깃밥", 1000], ["꽃빵 튀김", 4000]], { max: 2 })] },
+    rice: { groups: [group("추가", [["달걀 추가", 1000], ["곱빼기", 2000]], { max: 2 })] },
+    sweets: { groups: [], items: {
+      "milk-tea": { groups: [group("온도", [["따뜻하게", 0], ["차갑게", 500]], { required: true })] },
+      "bubble-tea": { groups: [SWEETNESS, group("추가", [["펄 추가", 500]])] },
+    } },
+  },
+  restaurant_toriclub_a: {
+    tori: { allowRequest: true, groups: [group("양념", [["소금", 0], ["타레", 0]], { required: true })], items: { tsukune: { groups: [group("추가", [["달걀노른자", 1000]])] } } },
+    grill: { groups: [group("양념", [["소금", 0], ["타레", 0]], { required: true })] },
+    sides: { allowRequest: true, groups: [], items: { karaage: { groups: [group("추가", [["레몬 추가", 500], ["마요네즈", 500]], { max: 2 })] } } },
+    rice: { allowRequest: true, groups: [], items: {
+      oyakodon: { groups: [group("추가", [["밥 추가", 2000], ["온천 달걀", 1500], ["미소국", 2000]], { max: 3 })] },
+      "tori-ramen": { groups: [group("추가", [["면 사리 추가", 2000], ["온천 달걀", 1500]], { max: 2 })] },
+    } },
+    drinks: { groups: [ICE], items: { "draft-beer": null, sake: { groups: [group("온도", [["따뜻하게", 0], ["차갑게", 0]], { required: true })] } } },
+  },
   fast_food_loop_bagel_a: {
     "classic-bagels": { groups: [
       group("베이글 옵션", [["토스팅", 0], ["반으로 커팅", 0]], { max: 2 }),

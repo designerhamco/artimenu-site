@@ -2,6 +2,9 @@ import { diningSampleNames, neutralizeDiningSampleText } from "../standard-desig
 import { getMenuItemBadgeLabel } from "../menu-badges";
 import { getStarterTranslationCopy } from "../standard-design-starter";
 import { translateMenuText } from "@/lib/menu-ui-copy";
+import { translateBasicStandardText } from "../basic-standard-sample";
+import { DISPLAY_STANDARD_COPY } from "../display-standard-sample";
+import { getDefaultDesignReview } from "../menu-design-policy";
 import type { MenuPageData } from "@/lib/menu-page-data";
 import type { SupportedLocale } from "@/lib/locales";
 import { getStarterPreset } from "@/lib/menu-starter-presets";
@@ -371,6 +374,12 @@ function applySinglePageCopy(data: MenuPageData, locale: SinglePageStarterTransl
 }
 
 function applyDisplayCopy(data: MenuPageData, locale: PreviewTextLocale): MenuPageData {
+  const designId = (data.menuSite.settings as Record<string, unknown> | null)?.menu_design_id;
+  if (getDefaultDesignReview(typeof designId === "string" ? designId : undefined, "display_menu_a")) {
+    // Standard designs share the Basic standard sample and its translations (category names included).
+    return applyTextMap(data, locale, { ...DISPLAY_STANDARD_COPY[locale],
+      ...Object.fromEntries(["MAIN", "SIDES", "DESSERTS", "DRINKS"].map(name => [name, translateBasicStandardText(name, locale)])) });
+  }
   const itemNames = DISPLAY_ITEM_NAMES[locale];
   const copy = { ...DISPLAY_COPY[locale], ...itemNames };
   const withEnglishNames = locale === "en"

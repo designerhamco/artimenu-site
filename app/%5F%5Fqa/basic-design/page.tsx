@@ -33,7 +33,7 @@ export default async function BasicDesignFixture({ searchParams }: { searchParam
   const editorSettings = { menu_design_id: first("design") };
   const editorKey = first("template") === "dining_aube_table_a" || first("template") === "dining_aube_table_b" ? first("template")! : "cafe_design_a";
   if (first("editor") === "on") return <main className="mx-auto max-w-5xl p-6"><h1>공통 디자인 설정 검증</h1><form id="fixture-design">
-      {supportsMenuPatternBands(editorKey, editorSettings) ? <MenuPatternBandsForm menuId="pattern-qa" initial={getMenuPatternBands(editorKey, patternSettings)} hasDefault={false} disabled={false} /> : null}
+      {supportsMenuPatternBands(editorKey, editorSettings) ? <MenuPatternBandsForm menuId="pattern-qa" initial={getMenuPatternBands(editorKey, patternSettings)}  disabled={false} /> : null}
     </form>
     <MenuSurfaceSettingsForm pageSettings={{}} settings={{}} templateKey={editorKey} formId="fixture-design" />
     <TypographySettingsForm formId="fixture-design" initialFont={getKoreanFontOption("pretendard")!} defaultFont={getKoreanFontOption("pretendard")!} initialEnglishFont={getEnglishFontOption("alata")!} defaultEnglishFont={getEnglishFontOption("outfit")!} hasCustomKoreanFont hasCustomEnglishFont initialFontSizeScale="m" pageSettings={{design:{textColors:readPreviewDesign(first("designPreview")).textColors}}} initialRoleSettings={normalizeTypographyRoleSettings({ brand: { font_en_key: "mogra", color: "#123456" }, category: { font_en_key: "carme", color: "#654321" } })} templateType="menu" templateKey={editorKey} />

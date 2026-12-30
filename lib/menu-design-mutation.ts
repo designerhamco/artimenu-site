@@ -43,7 +43,7 @@ export function buildMenuDesignReset(templateKey: string, savedSettings: unknown
   delete designSettings.appearance;
   delete designSettings.chipColors;
   // 썸머블루 starter chips share one colour.
-  if (isDisplayMenuTemplate(templateKey)) designSettings.chipColors = { ...DISPLAY_STARTER_CHIP_COLORS };
+  if (isDisplayMenuTemplate(templateKey) && !getDefaultDesignReview(typeof settings.menu_design_id === "string" ? settings.menu_design_id : undefined, templateKey)) designSettings.chipColors = { ...DISPLAY_STARTER_CHIP_COLORS };
   delete designSettings.patternBands;
   delete designSettings.decorations;
   delete designSettings.backgroundColor;

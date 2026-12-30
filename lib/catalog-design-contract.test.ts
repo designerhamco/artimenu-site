@@ -59,7 +59,7 @@ test('same-service templates share the promotion amount while forged prices rema
 });
 
 test('public catalog, checkout and filter identities are complete and unique',()=>{
-  assert.equal(catalogDesigns.length,19);assert.equal(new Set(catalogDesigns.map(d=>d.id)).size,19);
+  assert.equal(catalogDesigns.length,26);assert.equal(new Set(catalogDesigns.map(d=>d.id)).size,26);
   assert.equal(filterCatalogDesigns('basic','standard').length,6);
   assert.equal(getCatalogDesign('basic-top-row-left-logo')?.name,'상단행 고정형(왼쪽 로고) · 리스트형');
   assert.equal(canSelectMenuDesign('basic','standard','basic-top-row-left-logo'),true);
@@ -87,7 +87,8 @@ test('layout and industry filters intersect without adding unsupported designs',
     assert.deepEqual(filterCatalogDesigns(service,'designer','cafe_bakery','list'),industry.filter(design=>design.itemLayout==='list'));
     assert.deepEqual(filterCatalogDesigns(service,'designer','cafe_bakery','album'),industry.filter(design=>design.itemLayout==='album'));
     assert.deepEqual(filterCatalogDesigns(service,'designer','all','all'),filterCatalogDesigns(service,'designer'));
-    assert.equal(filterCatalogDesigns(service,'designer','japanese','list').length,0);
+    assert.deepEqual(filterCatalogDesigns(service,'designer','japanese','list').map(design=>design.id),service==='basic'?['restaurant_aonami_a']:[]);
+    assert.deepEqual(filterCatalogDesigns(service,'designer','japanese','album').map(design=>design.id),service==='basic'?['restaurant_hanago_a','restaurant_toriclub_a']:[]);
   }
   assert.equal(normalizeCatalogLayoutFilter('album'),'album');
   assert.equal(normalizeCatalogLayoutFilter('list'),'list');
@@ -156,7 +157,7 @@ test('designer card industry labels agree with every matching catalog filter',()
 test('every designer title uses one English(Korean) label across catalog and detail aliases', async () => {
   const { getPublicTemplateDetail } = await import('./template-details');
   for (const design of catalogDesigns.filter(design => design.kind === 'designer')) {
-    assert.match(design.name, /^[A-Z][A-Z .É&-]+\([가-힣 ]+\)$/, design.id);
+    assert.match(design.name, /^[A-Z][A-Z '.É&-]+\([가-힣 ]+\)$/, design.id);
     assert.equal(getPublicTemplateDetail(design.id)?.name, design.name);
     assert.equal(getPublicTemplateDetail(design.detailHref.split('/').at(-1)!)?.name, design.name);
   }

@@ -13,8 +13,15 @@ import type { Database, Json, MenuSectionKey } from "@/lib/supabase/types";
 import type { SocialLinkType } from "@/lib/social-links";
 import { CAFE_DESIGN_A_STITCH_SAMPLE } from "@/lib/template-demo-data/cafe-design-a";
 import { ONUE_STARTER } from "@/lib/template-demo-data/onue";
+import { AONAMI_STARTER } from "@/lib/template-demo-data/aonami";
+import { HANAGO_STARTER } from "@/lib/template-demo-data/hanago";
+import { PAULS_BURGER_STARTER } from "@/lib/template-demo-data/pauls-burger";
+import { GNQ_STARTER } from "@/lib/template-demo-data/gnq";
+import { TORICLUB_STARTER } from "@/lib/template-demo-data/toriclub";
 import type { MenuDecorations } from "@/lib/menu-decorations";
 import { DISPLAY_STARTER_COUNTDOWN_MINUTES, buildDisplayMenuAPreviewData } from "@/lib/template-demo-data/display-menu-a";
+import { getNeutralDesignAppearance } from "@/lib/menu-design-mutation";
+import { buildDisplayStandardPreviewData } from "@/lib/template-demo-data/display-standard";
 import {
   SINGLE_PAGE_STARTER_TRANSLATION_LOCALES,
   getSinglePageStarterTranslations,
@@ -2239,6 +2246,11 @@ const templateStarterPresets: Partial<Record<string, StarterPreset>> = {
   cafe_mocha_forest_a: cafeMochaForestStarterPreset,
   cafe_sunday_line_a: cafeSundayLineStarterPreset,
   cafe_van_gogh_a: cafeVanGoghStarterPreset,
+  restaurant_aonami_a: AONAMI_STARTER,
+  restaurant_hanago_a: HANAGO_STARTER,
+  fast_food_pauls_burger_a: PAULS_BURGER_STARTER,
+  restaurant_gnq_a: GNQ_STARTER,
+  restaurant_toriclub_a: TORICLUB_STARTER,
   cafe_round_focus_a: cafeRoundFocusStarterPreset,
   restaurant_onue_a: ONUE_STARTER,
   fast_food_loop_bagel_a: loopBagelStarterPreset,
@@ -2947,9 +2959,11 @@ const starterPresets: Partial<Record<StarterPresetKey, StarterPreset>> & { cafe:
 
 export function getStarterPreset(templateKey?: string | null, restaurantCategory?: string | null, templateCategory?: string | null, designId?: string | null): StarterPreset {
   const native = getRendererStarterPreset(templateKey, restaurantCategory, templateCategory);
-  const design = getDefaultDesignReview(designId ?? undefined, native.template_key ?? "");
+  // Display has no preset of its own, so its key comes from the request, not from the fallback sample.
+  const rendererKey = isDisplayMenuATemplateKey(templateKey) ? "display_menu_a" : native.template_key;
+  const design = getDefaultDesignReview(designId ?? undefined, rendererKey ?? "");
   const sample = design ? getRendererStarterPreset(getStandardDesignSampleTemplateKey(design)) : native;
-  return buildStandardDesignStarter(sample, designId, native.template_key);
+  return buildStandardDesignStarter(sample, designId, rendererKey);
 }
 
 function getRendererStarterPreset(templateKey?: string | null, restaurantCategory?: string | null, templateCategory?: string | null): StarterPreset {
@@ -3116,7 +3130,8 @@ async function createDisplayMenuAStarterData(
   menuSiteId: string,
   options: CreateStarterMenuDataOptions = {}
 ) {
-  const previewData = buildDisplayMenuAPreviewData();
+  const standardDesign = getDefaultDesignReview(options.designId ?? undefined, "display_menu_a");
+  const previewData = standardDesign ? buildDisplayStandardPreviewData(standardDesign) : buildDisplayMenuAPreviewData();
   let translationOptions: unknown[] = [];
   const translationPromotions: unknown[] = [];
   const { count, error: countError } = await supabase
@@ -3145,9 +3160,9 @@ async function createDisplayMenuAStarterData(
 
     const sitePayload: MenuSiteUpdate = {
       restaurant_name: valueOrDefault(site?.restaurant_name, previewData.menuSite.restaurant_name ?? "ArtiMenu Display Cafe"),
-      restaurant_category: valueOrDefault(site?.restaurant_category, "디스플레이"),
-      restaurant_type: valueOrDefault(site?.restaurant_type, "cafe"),
-      settings: { ...getJsonRecord(site?.settings), enabled_locales: ["ko", ...SINGLE_PAGE_STARTER_TRANSLATION_LOCALES] },
+      restaurant_category: valueOrDefault(site?.restaurant_category, standardDesign ? "음식점" : "디스플레이"),
+      restaurant_type: valueOrDefault(site?.restaurant_type, standardDesign ? "restaurant" : "cafe"),
+      settings: { ...getJsonRecord(site?.settings), ...(standardDesign ? { ...getNeutralDesignAppearance(), menu_design_id: standardDesign.id } : {}), enabled_locales: ["ko", ...SINGLE_PAGE_STARTER_TRANSLATION_LOCALES] },
       restaurant_address: site?.restaurant_address ?? "",
       restaurant_phone: site?.restaurant_phone ?? "",
       page_settings: pageSettingsAreEmpty(site?.page_settings) ? (previewData.menuSite.page_settings as Json) : site?.page_settings,
@@ -3263,7 +3278,7 @@ async function createDisplayMenuAStarterData(
     price: item.price,
     price_label: item.price_label,
     portion_label: null,
-    image_url: null,
+    image_url: item.image_url,
     image_path: null,
     badge_label: item.badge_label,
     recommended: item.recommended,

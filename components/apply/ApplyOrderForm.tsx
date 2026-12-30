@@ -2,6 +2,7 @@
 
 import { josa } from "@/lib/korean-particle";
 import { catalogDesigns, getCatalogDesign, getCatalogPricing } from "@/lib/catalog-designs";
+import { getDisplayStarterDesignId } from "@/lib/display-starter-design";
 import { getMenuPlanSelection, getNewMenuPlanSelection } from "@/lib/menu-plan-contract";
 
 
@@ -868,6 +869,7 @@ export default function ApplyOrderForm({
   const firstMenuTemplateGroup = getMenuTemplateGroupByTemplateCategory(firstTemplate?.template_category).key;
   const firstDisplayTemplateGroup = getDisplayTemplateGroupByTemplateCategory(firstTemplate?.template_category).key;
   const [selectedMenuDesignId, setSelectedMenuDesignId] = useState(() => {
+    if (isScreenService) return getDisplayStarterDesignId(initialMenuDesignId, firstTemplate?.key) ?? firstTemplate?.key ?? "display_menu_a";
     const requestedDesign = getNewMenuPlanSelection(initialBasicProduct.product_key, initialMenuDesignId, firstTemplate?.key);
     if (requestedDesign) return requestedDesign.designId;
     if (compatibleRequestedTemplate) return compatibleRequestedTemplate.key;
@@ -1040,7 +1042,7 @@ export default function ApplyOrderForm({
 
   const payload = useMemo<DraftMenuOrderPayload>(
     () => ({
-      menuDesignId: isMenuService ? selectedMenuDesignId : undefined,
+      menuDesignId: isMenuService || isScreenService ? selectedMenuDesignId : undefined,
       serviceTier: menuServiceTier,
       product_key: activeProduct.product_key,
       plan_type: activeProduct.plan_type,
@@ -2139,10 +2141,10 @@ export default function ApplyOrderForm({
   // Basic · Dining purchase (2026-12-04, Apply canvas): the template is already chosen, so this layout has no
   // service or design picker. Same state, validation, verification and payment as the layout below.
   // Basic · Dining · Display (2026-12-10) share the renewal purchase page; only Basic · Dining have 이용 범위.
-  const renewalDesign = isMenuService ? selectedMenuDesign : isScreenService ? getCatalogDesign(form.template_key) : undefined;
+  const renewalDesign = isMenuService || isScreenService ? selectedMenuDesign : undefined;
   if ((isMenuService || isScreenService) && renewalDesign) {
     const serviceLabel = renewalDesign.service === "dining" ? "다이닝" : renewalDesign.service === "display" ? "디스플레이" : "베이직";
-    const kindLabel = renewalDesign.service === "display" ? "TV·모니터형" : renewalDesign.kind === "standard" ? "기본 템플릿" : "디자인 템플릿";
+    const kindLabel = renewalDesign.kind === "standard" ? "기본 템플릿" : renewalDesign.service === "display" ? "TV·모니터형" : "디자인 템플릿";
     const stepOffset = isMenuService ? 1 : 0;
     const publicUrlPrefix = getPublicMenuUrl("_").replace(/^https?:\/\//, "").replace(/_$/, "");
     const slugFailed = visibleSlugState.type === "unavailable" || visibleSlugState.type === "error";

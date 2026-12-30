@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AmOpsBrandMark, AmOpsShell, type AmOpsNavItem } from "@/components/renewal/AmOpsShell";
 import StoreSalesReport from "@/components/mypage/StoreSalesReport";
-import { SalesPeriodBar } from "@/components/mypage/SalesReportParts";
+import SalesPrintSheet from "@/components/mypage/SalesPrintSheet";
+import { SalesExportTools, SalesPeriodBar } from "@/components/mypage/SalesReportParts";
 import { resolveSalesPeriod, salesDateLimits, salesQuickRanges, type SalesPeriod } from "@/lib/sales-period";
 import { buildSalesReport, combineSalesReports, type SalesReportRows } from "@/lib/sales-report";
 
@@ -108,6 +108,8 @@ export default async function SalesFixture({ searchParams }: { searchParams: Pro
     ];
     return <AmOpsShell canvas="muted" look="editorial" title="매출" items={allItems}
       brand={<AmOpsBrandMark name="전체 메뉴판" colorKey={null} />} meta={bar}
+      tools={combined ? <SalesExportTools exportHref="/api/sales/export?site=all"><SalesPrintSheet report={combined.report} period={period} name="전체 메뉴판" now={NOW} hourNow={hourNow}
+        scope={{ stores: combined.stores, skipped: [{ id: "d", name: "디스플레이 성수", reason: "주문을 받지 않는 메뉴판이에요" }] }} /></SalesExportTools> : undefined}
       selector={<span className="am-ops-site-name">전체 메뉴판</span>}>
       {combined ? <StoreSalesReport report={combined.report} period={period} basePath={basePath} ordersAvailable={false} hourNow={hourNow}
         scope={{ stores: combined.stores, skipped: [{ id: "d", name: "디스플레이 성수", reason: "주문을 받지 않는 메뉴판이에요" }] }} />
@@ -126,7 +128,7 @@ export default async function SalesFixture({ searchParams }: { searchParams: Pro
   ];
   return <AmOpsShell canvas="muted" look="editorial" title="매출" items={items}
     brand={<AmOpsBrandMark name="메종 마레 성수" colorKey={SITE} />} meta={bar}
-    tools={<Link href="#" className="am-sl-orders">주문 내역 보기</Link>}
+    tools={<SalesExportTools exportHref={`/api/sales/export?site=${SITE}&${period.query}`} ordersHref="#"><SalesPrintSheet report={sampleReport(period, 1, empty, MENU_NAMES)} period={period} name="메종 마레 성수" now={NOW} hourNow={hourNow} /></SalesExportTools>}
     selector={<span className="am-ops-site-name">메종 마레 성수</span>}>
     <StoreSalesReport report={sampleReport(period, 1, empty, MENU_NAMES)} period={period} basePath={basePath} menuId={SITE} ordersAvailable hourNow={hourNow} />
   </AmOpsShell>;

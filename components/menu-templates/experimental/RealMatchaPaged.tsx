@@ -39,7 +39,8 @@ import type { CafeMenuImagePreview } from "../shared/cafe-template-types";
 import { OnePageCallPalette, useOnePageCallActions } from "../one-page/OnePageCallControls";
 import { getTemplateCapabilities } from "@/lib/template-capabilities";
 import { getPriceDisplayModeFromSettings } from "@/lib/menu-price-format";
-import { getCustomBadgeStyles } from "@/lib/template-badge-styles";
+import { getCustomBadgeStyles, mergeBadgeStyles } from "@/lib/template-badge-styles";
+import { getDesignerAlbumLayout } from "@/lib/menu-design-policy";
 import { getResolvedBackgroundColor } from "@/lib/template-background-colors";
 import { isMenuCoverVisibleOnDevice } from "@/lib/menu-cover-device-visibility";
 import CafeAWidgetBlock, { type CafeAWidgetPreview } from "../CafeAWidgetBlock";
@@ -188,19 +189,24 @@ export default function RealMatchaPaged(data: PublicMenuTemplateProps) {
       window.removeEventListener("focus", refresh);
     };
   }, [data.timeSales, saleNow]);
+  // A designer album (HANAGO) keeps its own default type, chip colours and pattern band on this shared layout.
+  const skinKey = getDesignerAlbumLayout(data.menuSite.template_key) ? data.menuSite.template_key : "cafe_design_a";
   const baseProps = {
     ...data,
     previewDevice: device,
-    menuSite: { ...data.menuSite, template_key: "cafe_design_a" },
+    menuSite: { ...data.menuSite, template_key: mobile ? skinKey : "cafe_design_a" },
   };
-  const customBadgeStyles = useMemo(() => getCustomBadgeStyles(data.menuSite.settings, data.menuSite.page_settings), [data.menuSite.settings, data.menuSite.page_settings]);
+  const customBadgeStyles = useMemo(() => {
+    const custom = getCustomBadgeStyles(data.menuSite.settings, data.menuSite.page_settings);
+    return skinKey === "cafe_design_a" ? custom : mergeBadgeStyles(skinKey, custom);
+  }, [skinKey, data.menuSite.settings, data.menuSite.page_settings]);
   const priceDisplayMode = getPriceDisplayModeFromSettings(data.menuSite.settings, "cafe_design_a");
   const timeSaleByItemId = useMemo(() => getTimeSaleByItemId(data.timeSales, "cafe_design_a", saleNow), [data.timeSales, saleNow]);
   const featuredSlides = getFeaturedHeroSlides(baseProps, capabilities);
   const showCover = data.pageSettings.menu_cover_enabled && featuredSlides.length > 0 && isMenuCoverVisibleOnDevice(data.pageSettings, device);
   const equalSideRail = leftColumn || (topRow && showCover);
   const typographySettings = mergeTypographySettings(
-    "cafe_design_a",
+    skinKey,
     getCustomTypographySettings(
       data.menuSite.settings,
       data.menuSite.page_settings,
