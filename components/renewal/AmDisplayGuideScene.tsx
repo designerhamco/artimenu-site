@@ -12,12 +12,12 @@ import "./display-scene.css";
  * 스마트 TV: power on → 홈 화면의 '인터넷' 앱 → type the menu address with the remote → the menu.
  * 일반 모니터: a TV stick goes into HDMI 1 at the back (USB power) → TV 홈 → 앱 스토어 → install a browser app → open
  * it → type the address → the menu. Drawn as a generic TV, not any product's screen; the remote button being pressed
- * lights orange. The menu is a capture of the 썸머블루 Display template; `artimenu.com/menu/summer-blue` is an example.
+ * lights orange. The menu is a capture of the 썸머블루 Display template; `artimenu-site.vercel.app/menu/summer-blue` is an example.
  */
 export type DisplayGuideScreen = "tv" | "monitor";
 
 const MENU_SHOT = "/guides/display/menu.jpg";
-const ADDRESS = "artimenu.com/menu/summer-blue";
+const ADDRESS = "artimenu-site.vercel.app/menu/summer-blue";
 const MOUNT_CAPTION = "매장에서는 보통 TV를 천장에 달아요";
 const PAGES = [1, 2, 3] as const;
 const MULTI_CAPTION = "TV가 여러 대면 주소 끝에 ?page=2처럼 붙여 TV마다 다른 페이지를 열어요";
