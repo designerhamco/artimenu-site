@@ -56,7 +56,8 @@
 /* In use: the label names the choice and a joined ✕ clears this filter (sheet ⑪). */
 .am .am-dd-wrap { display: inline-flex; }
 .am .am-dd-wrap[data-active] > .am-dd { padding-right: 8px; }
-.am .am-dd-clear { display: grid; place-items: center; width: 30px; height: 36px; padding: 0 8px 0 0; border: 1px solid var(--am-ink); border-left: 0; border-radius: var(--ds-radius); background: var(--am-ink); color: #fff; cursor: pointer; }
+.am .am-dd-clear { display: grid; place-items: center; width: 30px; height: 36px; padding: 0 8px 0 0; border: 1px solid var(--am-ink); border-left: 0; border-radius: 0 var(--ds-radius) var(--ds-radius) 0; background: var(--am-ink); color: #fff; cursor: pointer; }
+.am .am-dd:has(+ .am-dd-clear) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .am .am-dd-clear > svg { width: 14px; height: 14px; }
 .am .am-dd-clear:hover { color: #ccc; }
 .am .am-dd-clear:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 1px; }

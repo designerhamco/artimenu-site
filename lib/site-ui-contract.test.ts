@@ -31,7 +31,6 @@ test("공통 Button과 Card는 의미 기반 사이트 UI 클래스를 사용한
   assert.match(buttonSource, /site-button/);
   assert.match(buttonSource, /site-button-primary/);
   assert.match(buttonSource, /site-button-secondary/);
-  assert.match(buttonSource, /site-button-danger/);
 });
 
 test("메뉴판 고유 디자인은 사이트 버튼과 카드 호환 규칙에서 제외한다", () => {

@@ -62,7 +62,7 @@ export default function ConsentForm({ next, askMarketing, errorMessage }: { next
           onOpen={setActive}
           onClose={() => setActive(null)}
         />
-        <button type="submit" disabled={!canSubmit} data-button-width="full" className="site-button site-button-primary site-button-lg">
+        <button type="submit" disabled={!canSubmit} className="am-btn am-btn-block am-btn-primary am-btn-lg">
           동의하고 계속하기
         </button>
       </form>

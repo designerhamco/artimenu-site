@@ -64,13 +64,13 @@ export default async function NewMenuSitePage({
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href="/templates"
-                  className="site-button site-button-primary"
+                  className="am-btn am-btn-primary"
                 >
                   메뉴판 추가 구매
                 </Link>
                 <Link
                   href="/mypage?tab=menus"
-                  className="site-button site-button-secondary"
+                  className="am-btn"
                 >
                   기존 메뉴판 관리
                 </Link>

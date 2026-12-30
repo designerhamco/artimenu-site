@@ -14,8 +14,6 @@
 .am .am-text-link:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; border-radius: 0; }
 .am .am-text-link:disabled { color: var(--am-faint); cursor: not-allowed; text-decoration: none; }
 .am .am-text-link > svg { width: 16px; height: 16px; flex: none; }
-.am .am-btn-danger-fill { border-color: var(--am-danger); background: var(--am-danger); color: #fff; }
-.am .am-btn-danger-fill:hover:not(:disabled) { background: #a80d0d; }
 .am .am-btn > svg { width: 16px; height: 16px; flex: none; }
 
 /* Text tabs above lists (sheet ⑥, 2026-12-05): gray words split by a short line; the chosen one is black. */

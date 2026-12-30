@@ -71,13 +71,13 @@ export default async function ApplyDisplayPage({
               <Link
                 href="/templates"
                 data-purpose="primary-action"
-                className="site-button site-button-primary inline-flex items-center justify-center"
+                className="am-btn am-btn-primary"
               >
                 상품 선택으로 돌아가기
               </Link>
               <Link
                 href={SERVICE_HOME_HREFS.display}
-                className="site-button site-button-outline inline-flex items-center justify-center"
+                className="am-btn"
               >
                 아티메뉴 디스플레이 소개 보기
               </Link>

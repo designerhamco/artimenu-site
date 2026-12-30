@@ -176,13 +176,13 @@ export default function MenuWidgetImageField({
         onChange={event => { const file = event.currentTarget.files?.[0]; if (file) void uploadImage(file); }} />
       <div className="site-editor-file-row">
         <input id={fileNameId} aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined} className="site-field site-input" readOnly value={hasImage ? fileName || "등록된 이미지" : ""} placeholder="선택한 파일 없음" />
-        <button id={`${fileNameId}-choose`} aria-describedby={invalid ? errorId : undefined} type="button" className="site-button site-button-primary" disabled={isUploading || isRemoving}
+        <button id={`${fileNameId}-choose`} aria-describedby={invalid ? errorId : undefined} type="button" className="am-btn am-btn-primary" disabled={isUploading || isRemoving}
           onClick={() => fileInputRef.current?.click()}>{isUploading ? "업로드 중…" : hasImage ? "이미지 교체" : "파일 선택"}</button>
       </div>
       {hasImage && <div className="site-editor-image-preview">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {imageUrl && <img src={imageUrl} alt="" />}
-        <button type="button" className="site-button site-button-outline site-button-icon" data-icon-size="compact"
+        <button type="button" className="am-btn am-btn-icon am-btn-ghost" data-icon-size="compact"
           aria-label="위젯 이미지 삭제" disabled={isUploading || isRemoving} onClick={() => void removeImage()}><X /></button>
       </div>}
       <div className="site-stack-detail type-caption site-copy-muted">
@@ -221,7 +221,7 @@ export default function MenuWidgetImageField({
               }}
               className="hidden"
             />
-            <button type="button" disabled={isUploading || isRemoving} className="site-button site-button-primary" onClick={() => fileInputRef.current?.click()}>
+            <button type="button" disabled={isUploading || isRemoving} className="am-btn am-btn-primary" onClick={() => fileInputRef.current?.click()}>
               {isUploading ? "업로드 중…" : hasImage ? "이미지 교체" : "파일 선택"}
             </button>
             {hasImage && (
@@ -229,7 +229,7 @@ export default function MenuWidgetImageField({
                 type="button"
                 onClick={() => void removeImage()}
                 disabled={isUploading || isRemoving}
-                className="site-button site-button-outline"
+                className="am-btn"
               >
                 이미지 제거
               </button>

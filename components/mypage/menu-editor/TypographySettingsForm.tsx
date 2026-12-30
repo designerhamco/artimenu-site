@@ -284,7 +284,7 @@ export default function TypographySettingsForm({
                 <button
                   type="button"
                   onClick={() => { setSelectedRoleSettings(createDefaultTypographyRoleSettings()); setTextColors({}); }}
-                  className="site-button site-button-outline inline-flex shrink-0 items-center justify-center"
+                  className="am-btn shrink-0"
                 >
                   글자 설정 초기화
                 </button>

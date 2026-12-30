@@ -15,7 +15,7 @@ export default function MenuRecoveryGuide({ menuName, deadlineLabel, message, bi
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className="site-button site-button-outline" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>재구독·복구 안내</button>
+      <button type="button" className="am-btn" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>재구독·복구 안내</button>
       <AmDialog open={open} onOpenChange={setOpen} size="sm" title="재구독·복구 안내" subtitle={menuName}
         footer={<Link href={billingHref} className={amButtonClass({ variant: "primary" })}>구독/결제 내역</Link>}>
         <AmKv rows={[{ label: "복구 기한", value: deadlineLabel }]} />

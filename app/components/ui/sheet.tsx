@@ -72,7 +72,7 @@ function SheetContent({
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="site-button site-button-ghost site-button-icon absolute top-3 right-3">
+        <SheetPrimitive.Close className="am-btn am-btn-ghost am-btn-icon absolute top-3 right-3">
           <XIcon className="size-4" />
           <span className="sr-only">닫기</span>
         </SheetPrimitive.Close>

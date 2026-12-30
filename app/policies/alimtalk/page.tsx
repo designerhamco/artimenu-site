@@ -6,6 +6,6 @@ export default function AlimtalkBillingPolicyPage() {
   return <SitePage title={ALIMTALK_BILLING_TERMS_TITLE}><div className="site-stack-block">
     <p className="type-caption site-copy-muted">2026년 11월 25일 기준</p>
     {ALIMTALK_BILLING_TERMS.map(text=><p key={text} className="type-body">{text}</p>)}
-    <a href="/mypage/inquiries" className="site-button site-button-outline">고객지원 문의</a>
+    <a href="/mypage/inquiries" className="am-btn">고객지원 문의</a>
   </div></SitePage>;
 }

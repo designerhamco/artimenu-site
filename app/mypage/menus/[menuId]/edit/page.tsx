@@ -920,20 +920,20 @@ function LockedMenuEditorScreen({ site, accessState }: { site: MenuSite; accessS
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               {accessState?.canOwnerPreview ? (
-                <Link href={`/mypage/menus/${site.id}/preview`} target="_blank" rel="noopener noreferrer" className="site-button site-button-outline">
+                <Link href={`/mypage/menus/${site.id}/preview`} target="_blank" rel="noopener noreferrer" className="am-btn">
                   미리보기
                 </Link>
               ) : null}
               {accessState?.canConvertToBusiness ? (
-                <Link href={`/mypage/menus/${site.id}/convert`} className="site-button site-button-outline">
+                <Link href={`/mypage/menus/${site.id}/convert`} className="am-btn">
                   구독을 시작하고 복구
                 </Link>
               ) : (
-                <Link href="/mypage?tab=payments&billingTab=expired" className="site-button site-button-primary">
+                <Link href="/mypage?tab=payments&billingTab=expired" className="am-btn am-btn-primary">
                   구독/결제 상태 확인
                 </Link>
               )}
-              <Link href="/mypage?tab=inquiries" className="site-button site-button-outline">
+              <Link href="/mypage?tab=inquiries" className="am-btn">
                 고객지원 문의
               </Link>
             </div>
@@ -1089,13 +1089,13 @@ function SubmitButton({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { children: ReactNode; tone?: "dark" | "light" | "danger" | "final" | "renewal"; dirtyFormId?: string }) {
   const className = {
-    dark: "site-button-primary",
-    light: "site-button-secondary",
-    danger: "site-button-outline-danger",
-    final: "site-button-primary",
+    dark: "am-btn-primary",
+    light: "",
+    danger: "am-btn-danger",
+    final: "am-btn-primary",
     renewal: "",
   }[tone];
-  const buttonClassName = tone === "renewal" ? `am-btn am-btn-primary ${customClassName ?? ""}` : `site-button ${className} ${customClassName ?? ""}`;
+  const buttonClassName = tone === "renewal" ? `am-btn am-btn-primary ${customClassName ?? ""}` : `am-btn ${className} ${customClassName ?? ""}`;
 
   if (dirtyFormId) {
     return (
@@ -1165,10 +1165,10 @@ function CustomEditorUnavailable({ siteName }: { siteName: string }) {
               <p>{siteName} 프로젝트는 상담 및 제작 진행 상황에 맞춰 별도로 안내돼요.</p>
             </div>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/mypage" className="site-button site-button-primary">
+              <Link href="/mypage" className="am-btn am-btn-primary">
                 메뉴판 목록으로
               </Link>
-              <Link href="/mypage/inquiries" className="site-button site-button-outline">
+              <Link href="/mypage/inquiries" className="am-btn">
                 상담 내역 확인하기
               </Link>
             </div>
@@ -2552,14 +2552,14 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
               {accessState?.canConvertToBusiness ? (
                 <Link
                   href={`/mypage/menus/${site.id}/convert`}
-                  className="site-button site-button-outline"
+                  className="am-btn"
                 >
                   구독을 시작하고 복구
                 </Link>
               ) : (
                 <Link
                   href="/mypage/inquiries"
-                  className="site-button site-button-outline"
+                  className="am-btn"
                 >
                   고객지원 문의
                 </Link>
@@ -2977,14 +2977,14 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                         <div className="flex flex-wrap gap-2">
                           <Link
                             href="/templates"
-                            className="site-button site-button-primary inline-flex items-center justify-center"
+                            className="am-btn am-btn-primary"
                           >
                             다른 템플릿 보기
                           </Link>
                           {accessContext.isOwner ? (
                             <Link
                               href={`/mypage/menus/${site.id}/import`}
-                              className="site-button site-button-outline inline-flex items-center justify-center"
+                              className="am-btn"
                             >
                               메뉴 가져오기·연결
                             </Link>
@@ -3352,12 +3352,12 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                 {accessContext.isOwner && site.status === "draft" && !isReadOnly ? (
                   <Link
                     href={`/mypage/menus/${site.id}/import`}
-                    className="site-button site-button-secondary"
+                    className="am-btn"
                   >
                     메뉴 가져오기·연결
                   </Link>
                 ) : useBasicEditorLayout && accessContext.isOwner ? (
-                  <button type="button" disabled className="site-button site-button-secondary" title="편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있어요.">
+                  <button type="button" disabled className="am-btn" title="편집할 수 있는 작성 중 메뉴판에서 메뉴를 가져오거나 연결할 수 있어요.">
                     메뉴 가져오기·연결
                   </button>
                 ) : null}
@@ -3366,12 +3366,12 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     href={previewUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="site-button site-button-primary"
+                    className="am-btn am-btn-primary"
                   >
                     미리보기
                   </Link>
                 ) : (
-                  <button type="button" disabled className="site-button site-button-primary">
+                  <button type="button" disabled className="am-btn am-btn-primary">
                     미리보기
                   </button>
                 )}
@@ -3381,20 +3381,20 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                       href={publicUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="site-button site-button-outline"
+                      className="am-btn"
                     >
                       공개 메뉴판 보기
                     </Link>
                     {canDownloadQr ? (
-                      <MenuQrDownloadModal menuSiteId={site.id} menuName={site.name} showIcon={false} triggerLabel="QR 다운로드" triggerClassName="site-button site-button-outline" />
+                      <MenuQrDownloadModal menuSiteId={site.id} menuName={site.name} showIcon={false} triggerLabel="QR 다운로드" triggerClassName="am-btn" />
                     ) : null}
                   </>
                 ) : (
                   <>
-                    <button type="button" disabled title="공개 중인 활성 메뉴판에서만 사용할 수 있어요." className="site-button site-button-outline">
+                    <button type="button" disabled title="공개 중인 활성 메뉴판에서만 사용할 수 있어요." className="am-btn">
                       공개 메뉴판 보기
                     </button>
-                    <button type="button" disabled title="공개 중인 메뉴판에서만 QR을 다운로드할 수 있어요." className="site-button site-button-outline">
+                    <button type="button" disabled title="공개 중인 메뉴판에서만 QR을 다운로드할 수 있어요." className="am-btn">
                       QR 다운로드
                     </button>
                   </>

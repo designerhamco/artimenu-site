@@ -455,7 +455,7 @@ const Navbar = () => {
               account={accountIdentity} userId={authState.userId}
               accountLoading={Boolean(authState.userId && navigationAccount?.userId !== authState.userId)}
               showOperations={showStoreOperations} unreadCount={unreadCount} close={closeMobileMenu} onNotifications={openNotificationsFromMenu}
-              closeButton={<Dialog.Close className="site-button site-button-icon site-button-ghost" aria-label="메뉴 닫기"><X size={24} aria-hidden="true" /></Dialog.Close>} />
+              closeButton={<Dialog.Close className="am-btn am-btn-icon am-btn-ghost" aria-label="메뉴 닫기"><X size={24} aria-hidden="true" /></Dialog.Close>} />
           </Dialog.Content>
       </Dialog.Portal>
       <NotificationSheet open={isMobile && isNotificationOpen} onOpenChange={setIsNotificationOpen}

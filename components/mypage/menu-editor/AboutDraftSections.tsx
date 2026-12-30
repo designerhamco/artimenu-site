@@ -200,7 +200,7 @@ function EmptyState({ message, buttonLabel, onClick, disabled }: { message: stri
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className="site-button site-button-primary mt-5"
+        className="am-btn am-btn-primary mt-5"
       >
         {buttonLabel}
       </button>
@@ -240,7 +240,7 @@ function DraftDeleteConfirmButton({
       <button
         type="button"
         onClick={onRequestConfirm}
-        className="site-button site-button-outline-danger"
+        className="am-btn am-btn-danger"
       >
         삭제
       </button>
@@ -416,7 +416,7 @@ export default function AboutDraftSections({
                   type="button"
                   onClick={addSocial}
                   disabled={visibleSocialDrafts.length >= MENU_LIMITS.maxSocialLinksPerSite}
-                  className="site-button site-button-outline"
+                  className="am-btn"
                 >
                   + SNS 추가
                 </button>
@@ -514,7 +514,7 @@ export default function AboutDraftSections({
                   type="button"
                   onClick={addChef}
                   disabled={visibleChefDrafts.length >= MENU_LIMITS.maxChefsPerSite}
-                  className="site-button site-button-outline"
+                  className="am-btn"
                 >
                   + 셰프/인물 추가
                 </button>
@@ -737,7 +737,7 @@ export function EventDraftSections({ events, showEvents }: EventDraftSectionsPro
               type="button"
               onClick={addEvent}
               disabled={visibleEventDrafts.length >= MENU_LIMITS.maxEventsPerSite}
-              className="site-button site-button-outline"
+              className="am-btn"
             >
               + 이벤트 추가
             </button>

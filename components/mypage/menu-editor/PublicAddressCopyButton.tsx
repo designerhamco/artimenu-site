@@ -24,7 +24,7 @@ export default function PublicAddressCopyButton({ url, appearance }: { url: stri
     <button
       type="button"
       onClick={copy}
-      className={appearance === "renewal" ? "am-btn am-btn-icon" : "site-button site-button-outline site-button-icon"}
+      className={appearance === "renewal" ? "am-btn am-btn-icon" : "am-btn am-btn-icon am-btn-ghost"}
       data-icon-size={appearance === "renewal" ? undefined : "compact"}
       aria-label={copied ? "공개 주소 복사 완료" : "공개 주소 복사"}
     >

@@ -100,11 +100,11 @@ function LockedMenuPreview({ menuId, accessState }: { menuId: string; accessStat
           <p className="mt-4 break-keep text-copy font-medium leading-relaxed text-zinc-600">{message}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             {accessState?.canConvertToBusiness ? (
-              <Link href={`/mypage/menus/${menuId}/convert`} className="site-button site-button-outline">
+              <Link href={`/mypage/menus/${menuId}/convert`} className="am-btn">
                 구독을 시작하고 복구
               </Link>
             ) : null}
-            <Link href="/mypage?tab=payments&billingTab=history" className="site-button site-button-outline">
+            <Link href="/mypage?tab=payments&billingTab=history" className="am-btn">
               구독/결제 상태 확인
             </Link>
           </div>

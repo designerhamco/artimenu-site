@@ -1,7 +1,7 @@
 "use client";
 
 import "@/components/renewal/qr-dialog.css";
-import { Button } from "@/app/components/ui/button";
+import { AmButton } from "@/components/renewal/button";
 import Link from "next/link";
 import { toDataURL } from "qrcode";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -99,9 +99,9 @@ export default function MenuQrDownloadModal({
           {showIcon ? <QrCode size={16} aria-hidden="true" /> : null}{triggerLabel}
         </button>
       ) : (
-        <Button type="button" variant="outline" buttonWidth="full" disabled={disabled} title={disabled ? disabledReason ?? undefined : undefined} className={className} aria-label={triggerAriaLabel} aria-haspopup="dialog" onClick={() => change(true)}>
+        <AmButton block disabled={disabled} title={disabled ? disabledReason ?? undefined : undefined} className={className} aria-label={triggerAriaLabel} aria-haspopup="dialog" onClick={() => change(true)}>
           {showIcon ? <QrCode aria-hidden="true" /> : null}<span>{triggerLabel}</span>
-        </Button>
+        </AmButton>
       )}
       <AmDialog open={open} onOpenChange={change} title="QR 관리" subtitle={menuName} size="wide" surface={surface} footer={<>
         {manageLink ? <Link href={`/mypage/menus/${menuSiteId}/qr`} className="am-qrd-link am-push-start" onClick={() => setOpen(false)}>QR 관리에서 자세히 보기</Link> : null}

@@ -242,7 +242,7 @@ export default function ImageUploadField({
 
   const uploadButton = (
     <button type="button" disabled={isLoading || disabled} onClick={() => inputRef.current?.click()}
-      className="site-button site-button-primary">
+      className="am-btn am-btn-primary">
       {isLoading && <LoadingSpinner className="h-3 w-3" />}
       {isLoading ? "업로드 중..." : uploadButtonLabel ?? (previewUrl ? "이미지 교체" : editorLayout ? "파일 선택" : "이미지 등록")}
     </button>
@@ -351,7 +351,7 @@ export default function ImageUploadField({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={previewUrl} alt="" />
                   {!isConfirmingDelete && (
-                    <button type="button" className="site-button site-button-outline site-button-icon" data-icon-size="compact"
+                    <button type="button" className="am-btn am-btn-icon am-btn-ghost" data-icon-size="compact"
                       aria-label={`${label} 삭제`} disabled={isLoading} onClick={() => setIsConfirmingDelete(true)}>
                       <X aria-hidden="true" />
                     </button>
@@ -362,7 +362,7 @@ export default function ImageUploadField({
           )}
           {hidePreview && !hideDelete && previewUrl && !isConfirmingDelete && (
             <div className="site-action-row" data-distribution="end">
-              <button type="button" className="site-button site-button-outline-danger" disabled={isLoading} onClick={() => setIsConfirmingDelete(true)}>이미지 삭제</button>
+              <button type="button" className="am-btn am-btn-danger" disabled={isLoading} onClick={() => setIsConfirmingDelete(true)}>이미지 삭제</button>
             </div>
           )}
           {!barePicker && !guidanceInTooltip && <div className="site-stack-detail type-caption site-copy-muted">
@@ -402,7 +402,7 @@ export default function ImageUploadField({
                   type="button"
                   disabled={isLoading}
                   onClick={() => setIsConfirmingDelete(true)}
-                  className="site-button site-button-outline-danger inline-flex items-center justify-center"
+                  className="am-btn am-btn-danger"
                 >
                   이미지 삭제
                 </button>

@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import SitePage from "@/components/layout/SitePage";
 import OrderSettingsCategories from "@/components/mypage/OrderSettingsCategories";
 import OrderReadyNotificationSettings from "@/components/mypage/OrderReadyNotificationSettings";
-import { Button } from "@/app/components/ui/button";
+import { AmButton } from "@/components/renewal/button";
 import type { MerchantChannelAction, MerchantChannelPage } from "@/lib/merchant-alimtalk-channel";
 import { loadMerchantDemoCategories, merchantDemo, merchantDemoExistingBinding, readMerchantDemo } from "./state";
 
@@ -32,7 +32,7 @@ export default async function LocalMerchantAlimtalk() {
     <div className="site-stack-content">
       <div className="site-action-row" data-distribution="between">
         <p className="type-body-sm site-copy-muted">로컬 체험용입니다. 업종·기존 프로필은 NHN에서 조회하며, 인증 요청·연결 저장·고객 발송은 모의 처리합니다. 새 채널 체험 인증번호는 123456입니다.</p>
-        <form action={reset}><Button type="submit" variant="outline">연결 체험 초기화</Button></form>
+        <form action={reset}><AmButton type="submit">연결 체험 초기화</AmButton></form>
       </div>
       {/* Renewal B parts need the .am scope, as inside StoreOperationsShell. */}
       <div className="am"><OrderSettingsCategories payment={<p className="type-body">알림톡 탭에서 매장 채널 연결을 체험할 수 있습니다.</p>}

@@ -1,6 +1,6 @@
 # 연결형 탭·말풍선·이모지 검수 — 2026-10-25
 
-> 역사 기록: 이 문서의 `contained` 파일형 탭은 2026-10-28 폐기했다. 현재 탭 위계와 구현 기준은 `docs/tab-hierarchy-contract.md`를 따른다.
+> 역사 기록: 이 문서의 `contained` 파일형 탭은 2026-10-28 폐기했다. 현재 탭 위계와 구현 기준은 `docs/archive/design/tab-hierarchy-contract.md`를 따른다.
 
 ## 범위
 

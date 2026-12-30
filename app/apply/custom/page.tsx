@@ -184,8 +184,7 @@ export default async function ApplyCustomPage({ searchParams }: PageProps) {
                 </p>
                 <button
                   type="submit"
-                  data-purpose="primary-action"
-                  data-button-width="full" className="site-button site-button-primary mt-6"
+                  data-purpose="primary-action" className="am-btn am-btn-block am-btn-primary mt-6"
                 >
                   {user ? "견적 문의하기" : "로그인하고 문의하기"}
                 </button>

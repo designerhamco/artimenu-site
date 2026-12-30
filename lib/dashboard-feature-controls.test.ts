@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { MetricCard } from "../app/components/ui/data-display";
 import { OverviewCard, OverviewCardGroup, OverviewCardResponsiveLabel } from "../app/components/ui/overview-card";
-import { Button } from "../app/components/ui/button";
+import { AmButton, amButtonClass } from "../components/renewal/button";
 import { getOperationReceptionState } from "./operation-reception-state";
 import { isUuid } from "./postpay-order-runtime";
 
@@ -100,7 +100,7 @@ test("운영 요약의 미등록·비공개·조회 실패·권한 부족에도 
     "@/app/components/ui/site-icon": Object.fromEntries(["Globe", "LayoutGrid", "ShoppingBag", "Bell"].map(name => [name, () => createElement("svg", { "aria-hidden": true, "data-test-icon": name })])),
     "@/app/components/ui/site-arrow": { ArrowRight: () => createElement("svg", { "aria-hidden": true }) },
     "@/app/components/ui/overview-card": { OverviewCard, OverviewCardGroup, OverviewCardResponsiveLabel },
-    "@/app/components/ui/button": { Button },
+    "@/components/renewal/button": { AmButton, amButtonClass },
     "@/lib/operation-reception-state": { getOperationReceptionState },
     "./OperationFeatureToggle": { default: () => createElement("button", { role: "switch", "aria-checked": false }) },
   };

@@ -3,7 +3,7 @@
 import { LoadingState } from "@/app/components/ui/loading-state";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Bell } from "@/app/components/ui/site-icon";
-import { Button } from "./button";
+import { AmButton } from "@/components/renewal/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 import { EmptyState } from "./empty-state";
 import { formatNotificationDateTime } from "@/lib/notification-display-policy";
@@ -40,7 +40,7 @@ export function NotificationPanel({ items, loading = false, footer, compact = fa
   const readPending = useRef(false);
   const handleReadAll = async () => {
     if (!onReadAll || loading || readPending.current || totalUnread === 0) return;
-    restoreActionFocus.current = Boolean(panelRef.current?.querySelector(".site-button-notification-read-all:focus"));
+    restoreActionFocus.current = Boolean(panelRef.current?.querySelector(".site-notification-read-all:focus"));
     readPending.current = true;
     setReadingAll(true); setReadError(false); setReadDone(false);
     try { await onReadAll(); setReadDone(true); }
@@ -66,7 +66,7 @@ export function NotificationPanel({ items, loading = false, footer, compact = fa
           </a>
         </div>) : <EmptyState headingLevel={3} icon={<Bell />} title={key === "unread" ? "읽지 않은 알림이 없습니다" : "새 알림이 없습니다"} description="새로운 소식이 생기면 이곳에 표시됩니다." />}
       </TabsContent>)}
-      {showReadAll ? <div className="site-notification-read-all-dock"><Button type="button" variant="outline" size="compact" className="site-button-notification-read-all" disabled={loading || readingAll} aria-busy={readingAll} onClick={() => { void handleReadAll(); }}>{readingAll ? "처리 중…" : "모두 읽음"}</Button></div> : null}
+      {showReadAll ? <div className="site-notification-read-all-dock"><AmButton size="sm" className="site-notification-read-all" disabled={loading || readingAll} aria-busy={readingAll} onClick={() => { void handleReadAll(); }}>{readingAll ? "처리 중…" : "모두 읽음"}</AmButton></div> : null}
       </div>
     </Tabs>{footer ? <div className="site-notification-footer">{footer}</div> : null}
   </div>;

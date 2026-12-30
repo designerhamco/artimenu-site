@@ -29,7 +29,7 @@ export default function AccountMenuPanel({ userId, account, loading, failed, ret
         <Link href="/mypage?tab=payments&billingTab=ai-credits" onClick={close} className="site-account-menu-row"><span>AI 크레딧</span><strong>{count(account.aiCredits, "개")}</strong></Link>
         {isStaffManagementAvailable() ? <Link href="/mypage/staff" onClick={close} className="site-account-menu-row"><span>직원 계정</span><strong>{count(account.staffCount, "명")}</strong></Link> : null}
       </> : null}
-      {loading ? <LoadingState label="계정 정보 확인 중" inline /> : failed ? <div className="site-field-stack" role="status"><p className="type-caption site-copy-muted">계정 정보를 불러오지 못했습니다.</p><button type="button" className="site-button site-button-outline" onClick={retry}>다시 시도</button></div> : null}
+      {loading ? <LoadingState label="계정 정보 확인 중" inline /> : failed ? <div className="site-field-stack" role="status"><p className="type-caption site-copy-muted">계정 정보를 불러오지 못했습니다.</p><button type="button" className="am-btn" onClick={retry}>다시 시도</button></div> : null}
     </div>
     <div className="site-account-menu-section">
       {owner ? <Link href="/mypage?tab=payments" onClick={close} className="site-account-menu-row">구독/결제 내역</Link> : null}

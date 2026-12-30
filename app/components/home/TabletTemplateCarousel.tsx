@@ -311,7 +311,7 @@ export default function TabletTemplateCarousel({
           <>
             <button
               type="button"
-              className="site-button site-button-ghost site-button-icon"
+              className="am-btn am-btn-ghost am-btn-icon"
               aria-label="이전 메뉴 디자인"
               onClick={() => carousel?.scrollPrev(Boolean(reducedMotion))}
             >
@@ -331,7 +331,7 @@ export default function TabletTemplateCarousel({
             </span>
             <button
               type="button"
-              className="site-button site-button-ghost site-button-icon"
+              className="am-btn am-btn-ghost am-btn-icon"
               aria-label="다음 메뉴 디자인"
               onClick={() => carousel?.scrollNext(Boolean(reducedMotion))}
             >
@@ -342,7 +342,7 @@ export default function TabletTemplateCarousel({
         <button
           type="button"
           data-carousel-playback
-          className="site-button site-button-ghost site-button-icon"
+          className="am-btn am-btn-ghost am-btn-icon"
           aria-label={
             playbackPaused
               ? "메뉴 디자인 자동 넘김 재생"

@@ -30,8 +30,7 @@ export default function AcceptInvitationForm() {
       ) : null}
       <button
         type="submit"
-        disabled={pending}
-        data-button-width="full" className="site-button site-button-primary"
+        disabled={pending} className="am-btn am-btn-block am-btn-primary"
       >
         {pending ? "초대 확인 중..." : "직원 초대 수락하기"}
       </button>
