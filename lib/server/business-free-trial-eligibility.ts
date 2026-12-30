@@ -42,7 +42,7 @@ export async function getBusinessFreeTrialEligibility(
   const { data, error } = await query;
 
   if (error) {
-    throw Object.assign(new Error(error.message || "정기구독 무료체험 이용 이력 확인에 실패했습니다."), {
+    throw Object.assign(new Error(error.message || "정기구독 무료체험 이용 이력 확인에 실패했어요."), {
       code: error.code,
       details: error.details,
       hint: error.hint,

@@ -18,7 +18,7 @@ function toErrorResponse(error: unknown) {
     return NextResponse.json({ ok: false, code: error.code, message: error.message }, { status: error.status });
   }
 
-  return NextResponse.json({ ok: false, code: "UNKNOWN_ERROR", message: "구독 정보를 확인하지 못했습니다." }, { status: 500 });
+  return NextResponse.json({ ok: false, code: "UNKNOWN_ERROR", message: "구독 정보를 확인하지 못했어요." }, { status: 500 });
 }
 
 export async function GET(_request: Request, { params }: RouteContext) {
@@ -29,7 +29,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ ok: false, code: "UNAUTHORIZED", message: "로그인이 필요합니다." }, { status: 401 });
+    return NextResponse.json({ ok: false, code: "UNAUTHORIZED", message: "로그인이 필요해요." }, { status: 401 });
   }
 
   try {

@@ -16,7 +16,7 @@ export default function QrDownloadButton({
   publicBaseUrl = null,
   disabled = false,
   disabledReason,
-  className = "site-button site-button-outline ",
+  className = "am-btn ",
   icon,
 }: {
   /** Icon-only button (store-operations QR cards): the words stay as the accessible name. */

@@ -193,14 +193,14 @@ export default function TypographySettingsForm({
           ? "MELLOW mellow 2026"
           : "리얼 맛차 REAL MATCHA 2026";
   const cafeAMiniPreviewDescriptionText = isRoundFocusTemplate
-    ? "시트러스와 Deep 스피릿이 어우러지는 칵테일 바입니다."
+    ? "시트러스와 Deep 스피릿이 어우러지는 칵테일 바예요."
     : templateKey === "cafe_sunday_line_a"
-      ? "부드러운 Cream과 깊은 커피 향을 전하는 카페입니다."
+      ? "부드러운 Cream과 깊은 커피 향을 전하는 카페예요."
       : isSundayLineTemplate
-        ? "좋은 원두와 Simple 디저트를 준비하는 로스터리입니다."
+        ? "좋은 원두와 Simple 디저트를 준비하는 로스터리예요."
         : isMochaForestTemplate
-          ? "깊은 로스팅 향과 초콜릿 풍미를 담은 카페입니다."
-          : "좋은 맛차와 Organic 재료를 사용하는 카페입니다.";
+          ? "깊은 로스팅 향과 초콜릿 풍미를 담은 카페예요."
+          : "좋은 맛차와 Organic 재료를 사용하는 카페예요.";
   const showFontSizeControl = getTemplateCapabilities(templateKey).typographyFontSizeControl === "simple";
   const fontSizeScaleOptions = getFontSizeScaleOptionsForTemplate(templateKey);
   const initialDisplaySafeFontSizeScale = normalizeFontSizeScaleKeyForTemplate(initialFontSizeScale, templateKey);
@@ -255,8 +255,8 @@ export default function TypographySettingsForm({
             {getMenuTextColorGroups(isAubeTableTemplate).map(group => <input key={group} form={formId} type="hidden" name={`text_color_${group}`} value={textColors[group] ?? ""} />)}
             <input form={formId} type="hidden" name="font_size_scale_key" value={selectedFontSizeScale} />
             <div className="grid gap-4 xl:grid-cols-2" data-editor-common-fonts>
-              <FontPicker label="공통 한글 서체" description="가게명·카테고리·메뉴에 공통 적용됩니다. 설명과 안내사항은 영문도 이 서체를 사용합니다." name="korean_font_key" options={KOREAN_FONT_OPTIONS} categoryOptions={KOREAN_FONT_CATEGORY_OPTIONS} value={selectedFontValue} defaultOption={defaultFont} formId={formId} onChange={setSelectedFontValue} />
-              <FontPicker label="공통 영문 서체" description="가게명·카테고리·메뉴의 영문과 숫자에 공통 적용됩니다." name="english_font_key" options={englishFontOptions} categoryOptions={ENGLISH_FONT_CATEGORY_OPTIONS} value={safeSelectedEnglishFontValue} defaultOption={safeDefaultEnglishFont} formId={formId} onChange={setSelectedEnglishFontValue} />
+              <FontPicker label="공통 한글 서체" description="가게명·카테고리·메뉴에 공통 적용돼요. 설명과 안내사항은 영문도 이 서체를 사용해요." name="korean_font_key" options={KOREAN_FONT_OPTIONS} categoryOptions={KOREAN_FONT_CATEGORY_OPTIONS} value={selectedFontValue} defaultOption={defaultFont} formId={formId} onChange={setSelectedFontValue} />
+              <FontPicker label="공통 영문 서체" description="가게명·카테고리·메뉴의 영문과 숫자에 공통 적용돼요." name="english_font_key" options={englishFontOptions} categoryOptions={ENGLISH_FONT_CATEGORY_OPTIONS} value={safeSelectedEnglishFontValue} defaultOption={safeDefaultEnglishFont} formId={formId} onChange={setSelectedEnglishFontValue} />
             </div>
             <section className="site-section site-editor-subpanel p-4">
               {TYPOGRAPHY_ROLE_KEYS.map((role) => {
@@ -275,7 +275,7 @@ export default function TypographySettingsForm({
                 <div>
                   <h4 className="type-label text-zinc-950">글자 설정</h4>
                   <p className="mt-1 break-keep text-support font-medium leading-relaxed text-zinc-600">
-                    서체는 공통으로 적용하고, 글자색은 역할과 표시 영역에 따라 조정합니다.
+                    서체는 공통으로 적용하고, 글자색은 역할과 표시 영역에 따라 조정해요.
                   </p>
                   <p className="mt-2 break-keep text-support font-medium leading-relaxed text-zinc-600">
                     현재 템플릿 기본 폰트: 한글 <span className="text-zinc-700">{defaultFont.label}</span> · 영문/숫자 <span className="text-zinc-700">{safeDefaultEnglishFont.label}</span>
@@ -284,7 +284,7 @@ export default function TypographySettingsForm({
                 <button
                   type="button"
                   onClick={() => { setSelectedRoleSettings(createDefaultTypographyRoleSettings()); setTextColors({}); }}
-                  className="site-button site-button-outline inline-flex shrink-0 items-center justify-center"
+                  className="am-btn shrink-0"
                 >
                   글자 설정 초기화
                 </button>
@@ -305,7 +305,7 @@ export default function TypographySettingsForm({
             <div className="grid gap-4 xl:grid-cols-2">
               <FontPicker
                 label="한글 폰트"
-                description="카테고리명과 한글 메뉴명에 우선 적용됩니다."
+                description="카테고리명과 한글 메뉴명에 우선 적용돼요."
                 name="korean_font_key"
                 options={KOREAN_FONT_OPTIONS}
                 categoryOptions={KOREAN_FONT_CATEGORY_OPTIONS}
@@ -316,7 +316,7 @@ export default function TypographySettingsForm({
               />
               <FontPicker
                 label="영문 / 숫자 폰트"
-                description="영문 보조명, 가격, HOT/ICE, 텍스트칩에 적용됩니다."
+                description="영문 보조명, 가격, HOT/ICE, 텍스트칩에 적용돼요."
                 name="english_font_key"
                 options={englishFontOptions}
                 categoryOptions={ENGLISH_FONT_CATEGORY_OPTIONS}
@@ -327,7 +327,7 @@ export default function TypographySettingsForm({
               />
             </div>
             <p className="break-keep text-support font-medium leading-relaxed text-zinc-600">
-              고객에게는 폰트 이름만 표시됩니다. 웹폰트 주소와 CSS font-family 값은 코드에서 관리합니다.
+              고객에게는 폰트 이름만 표시돼요. 웹폰트 주소와 CSS font-family 값은 코드에서 관리해요.
             </p>
 
             <div>
@@ -336,18 +336,18 @@ export default function TypographySettingsForm({
                   <p className="text-support font-medium uppercase text-zinc-600">글자 크기</p>
                   <p className="mt-2 break-keep text-copy font-semibold leading-relaxed text-zinc-600">
                     {showFontSizeControl
-                      ? "메뉴판에 표시되는 메뉴명, 설명, 가격의 전체 크기를 조정합니다."
-                      : "이 템플릿은 화면 크기와 메뉴 수에 맞춰 글자 크기와 간격이 자동으로 조정됩니다."}
+                      ? "메뉴판에 표시되는 메뉴명, 설명, 가격의 전체 크기를 조정해요."
+                      : "이 템플릿은 화면 크기와 메뉴 수에 맞춰 글자 크기와 간격이 자동으로 조정돼요."}
                   </p>
                   {showFontSizeControl ? (
                     <>
                       <p className="mt-1 break-keep text-support font-medium leading-relaxed text-zinc-600">
                         {isDisplayTypography
-                          ? "디스플레이 화면에서는 선택한 크기에 맞춰 글자와 간격이 자동으로 조정됩니다."
-                          : "기본 크기는 대부분의 매장에 적합합니다. 글자를 크게 하면 멀리서 보기 좋지만 한 화면에 보이는 메뉴 수는 줄어들 수 있습니다."}
+                          ? "디스플레이 화면에서는 선택한 크기에 맞춰 글자와 간격이 자동으로 조정돼요."
+                          : "기본 크기는 대부분의 매장에 적합해요. 글자를 크게 하면 멀리서 보기 좋지만 한 화면에 보이는 메뉴 수는 줄어들 수 있어요."}
                       </p>
                       <p className="mt-1 break-keep text-support font-medium leading-relaxed text-zinc-600">
-                        화면 크기와 메뉴 수에 따라 글자 크기는 자동으로 보정됩니다.
+                        화면 크기와 메뉴 수에 따라 글자 크기는 자동으로 보정돼요.
                       </p>
                     </>
                   ) : null}
@@ -398,7 +398,7 @@ export default function TypographySettingsForm({
             <div>
               <h4 className="type-label text-zinc-950">미니 프리뷰</h4>
               <p className="mt-1 break-keep text-support font-medium leading-relaxed text-zinc-600">
-                저장 전 선택값이 이 작은 메뉴보드 조각에만 즉시 반영됩니다.
+                저장 전 선택값이 이 작은 메뉴보드 조각에만 즉시 반영돼요.
               </p>
             </div>
             <p className="menu-font-en text-support font-medium uppercase text-zinc-600">

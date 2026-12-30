@@ -56,7 +56,7 @@ function normalizeSlides(slides: FeaturedSlideDraft[]) {
 
 function getCompletionLabel(slide: FeaturedSlideDraft) {
   if (slide.imageUrl) return "";
-  return "이미지를 등록해야 공개 메뉴판에 표시됩니다.";
+  return "이미지를 등록해야 공개 메뉴판에 표시돼요.";
 }
 
 export default function FeaturedSlidesEditor({
@@ -175,9 +175,9 @@ export default function FeaturedSlidesEditor({
               currentUrl={editing.imageUrl}
               description="디자인과 기기에 따라 일부가 잘릴 수 있으니 중요한 내용은 가운데에 배치해 주세요."
               fileGuidance="1:1 정사각형 권장 · 최대 5MB · PNG, JPG, WebP"
-              uploadSuccessMessage="새 대표 이미지를 불러왔습니다."
+              uploadSuccessMessage="새 대표 이미지를 불러왔어요."
               deleteConfirmTitle="이 대표 이미지를 삭제할까요?"
-              deleteConfirmDescription="최종 저장을 눌러야 공개 메뉴판에 반영됩니다."
+              deleteConfirmDescription="최종 저장을 눌러야 공개 메뉴판에 반영돼요."
               onUploadPendingChange={setUploadPending}
               onDraftImageChange={({ imageUrl, imagePath }) => setEditing((current) =>
                 current?.id === editing.id ? { ...current, imageUrl, imagePath } : current)}
@@ -187,7 +187,7 @@ export default function FeaturedSlidesEditor({
             <div className="am-label-row">
               <span className="am-label">
                 <label htmlFor="basic-featured-item">{`대표 상품 ${displayIndex}`}<b aria-hidden="true"> *</b></label>
-                <HelpTooltip label="대표 상품 도움말">상품을 고르면 대표 이미지 위에 상품명, 설명, 배지, 가격이 함께 표시됩니다. 같은 상품은 한 번만 연결할 수 있어요.</HelpTooltip>
+                <HelpTooltip label="대표 상품 도움말">상품을 고르면 대표 이미지 위에 상품명, 설명, 배지, 가격이 함께 표시돼요. 같은 상품은 한 번만 연결할 수 있어요.</HelpTooltip>
               </span>
             </div>
             <AmSelect id="basic-featured-item" value={editing.featuredItemId ?? ""}
@@ -201,16 +201,16 @@ export default function FeaturedSlidesEditor({
                 </optgroup>
               ))}
             </AmSelect>
-            {itemUnavailable && <p className="am-error">선택한 상품을 표시할 수 없습니다. 다른 상품을 고르거나 이미지만 표시하세요.</p>}
-            {itemTaken && <p className="am-error">다른 대표 이미지에 연결된 상품입니다.</p>}
+            {itemUnavailable && <p className="am-error">선택한 상품을 표시할 수 없어요. 다른 상품을 고르거나 이미지만 표시하세요.</p>}
+            {itemTaken && <p className="am-error">다른 대표 이미지에 연결된 상품이에요.</p>}
           </div>}
         </div>
         <div className="am-slide-editor-actions">
           <MenuEditorSaveFeedback issues={[
             ...(!editing.imageUrl ? [{ message: "대표 이미지를 등록해 주세요." }] : []),
             ...(editing.mode === "linked" && !linkedItemId ? [{ message: "연결할 대표 상품을 선택해 주세요." }] : []),
-            ...(itemUnavailable ? [{ message: "선택한 상품을 사용할 수 없습니다. 다른 상품을 선택해 주세요." }] : []),
-            ...(itemTaken ? [{ message: "이미 다른 이미지에 연결된 상품입니다. 다른 상품을 선택해 주세요." }] : []),
+            ...(itemUnavailable ? [{ message: "선택한 상품을 사용할 수 없어요. 다른 상품을 선택해 주세요." }] : []),
+            ...(itemTaken ? [{ message: "이미 다른 이미지에 연결된 상품이에요. 다른 상품을 선택해 주세요." }] : []),
           ]} />
           <AmButton disabled={uploadPending} onClick={() => setEditing(null)}>취소</AmButton>
           {registered && (
@@ -319,9 +319,9 @@ export default function FeaturedSlidesEditor({
         <div>
           <h3 className="type-content-title text-zinc-950">대표 이미지</h3>
           <p className="mt-2 break-keep text-copy font-semibold leading-relaxed text-zinc-600">
-            메뉴판 대표 영역에 보여줄 이미지를 최대 {effectiveMaxSlides}개까지 등록하고 순서를 정할 수 있습니다.
+            메뉴판 대표 영역에 보여줄 이미지를 최대 {effectiveMaxSlides}개까지 등록하고 순서를 정할 수 있어요.
             <span className="mt-1 block text-support text-zinc-600">
-              디자인과 기기에 따라 이미지가 중앙 기준으로 일부 잘릴 수 있습니다. 등록 후 미리보기에서 표시 영역을 확인해 주세요.
+              디자인과 기기에 따라 이미지가 중앙 기준으로 일부 잘릴 수 있어요. 등록 후 미리보기에서 표시 영역을 확인해 주세요.
             </span>
           </p>
         </div>
@@ -329,7 +329,7 @@ export default function FeaturedSlidesEditor({
         <div className="mt-5 grid gap-4">
           {slides.length === 0 && (
             <div className="site-section site-editor-subpanel p-5 text-copy font-medium text-zinc-600">
-              아직 등록된 대표 이미지가 없습니다.
+              아직 등록된 대표 이미지가 없어요.
             </div>
           )}
 
@@ -348,7 +348,7 @@ export default function FeaturedSlidesEditor({
                       type="button"
                       onClick={() => moveSlide(index, -1)}
                       disabled={index === 0}
-                      className="site-button site-button-outline"
+                      className="am-btn"
                     >
                       위로
                     </button>
@@ -356,14 +356,14 @@ export default function FeaturedSlidesEditor({
                       type="button"
                       onClick={() => moveSlide(index, 1)}
                       disabled={index === slides.length - 1}
-                      className="site-button site-button-outline"
+                      className="am-btn"
                     >
                       아래로
                     </button>
                     <button
                       type="button"
                       onClick={() => setSlides((current) => normalizeSlides(current.filter((item) => item.id !== slide.id)))}
-                      className="site-button site-button-outline-danger"
+                      className="am-btn am-btn-danger"
                     >
                       삭제
                     </button>
@@ -376,10 +376,10 @@ export default function FeaturedSlidesEditor({
                   menuId={menuId}
                   target="site-cover-draft"
                   currentUrl={slide.imageUrl}
-                  description="이 순서에 표시할 대표 이미지를 등록해주세요. 상품 선택과 관계없이 이미지 단독으로 사용할 수 있습니다."
-                  uploadSuccessMessage="새 대표 이미지는 저장 후 공개 메뉴판에 반영됩니다."
+                  description="이 순서에 표시할 대표 이미지를 등록해 주세요. 상품 선택과 관계없이 이미지 단독으로 사용할 수 있어요."
+                  uploadSuccessMessage="새 대표 이미지는 저장 후 공개 메뉴판에 반영돼요."
                   deleteConfirmTitle="이 대표 이미지를 삭제할까요?"
-                  deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않습니다."
+                  deleteConfirmDescription="삭제해도 저장 전까지 공개 메뉴판에는 반영되지 않아요."
                   onDraftImageChange={(draft) =>
                     updateSlide(slide.id, (current) => ({
                       ...current,
@@ -410,13 +410,13 @@ export default function FeaturedSlidesEditor({
               )
             }
             disabled={slides.length >= effectiveMaxSlides}
-            className="site-button site-button-primary"
+            className="am-btn am-btn-primary"
           >
             대표 이미지 추가
           </button>
           {slides.length >= effectiveMaxSlides && (
             <p className="basis-full break-keep text-right text-support font-medium text-amber-700">
-              대표 이미지는 최대 {effectiveMaxSlides}개까지 등록할 수 있습니다.
+              대표 이미지는 최대 {effectiveMaxSlides}개까지 등록할 수 있어요.
             </p>
           )}
         </div>
@@ -426,7 +426,7 @@ export default function FeaturedSlidesEditor({
         <div>
           <h3 className="type-content-title text-zinc-950">대표 상품</h3>
           <p className="mt-2 break-keep text-copy font-semibold leading-relaxed text-zinc-600">
-            등록한 각 대표 이미지 위에 상품명·설명·배지·가격을 함께 보여줄지 선택합니다.
+            등록한 각 대표 이미지 위에 상품명·설명·배지·가격을 함께 보여줄지 선택해요.
           </p>
         </div>
 
@@ -437,14 +437,14 @@ export default function FeaturedSlidesEditor({
             label="대표 상품 정보 표시"
           />
           <p className="mt-2 break-keep text-support font-medium leading-relaxed text-zinc-600">
-            끄면 대표 이미지만 표시됩니다. 등록한 이미지와 상품 연결 정보는 삭제되지 않습니다.
+            끄면 대표 이미지만 표시돼요. 등록한 이미지와 상품 연결 정보는 삭제되지 않아요.
           </p>
         </div>
 
         <div className="mt-4 grid gap-4">
           {slides.length === 0 ? (
             <div className="site-section site-editor-subpanel p-5 text-copy font-medium text-zinc-600">
-              먼저 위의 대표 이미지 영역에서 이미지를 추가해주세요.
+              먼저 위의 대표 이미지 영역에서 이미지를 추가해 주세요.
             </div>
           ) : slides.map((slide, index) => {
             const completionLabel = getCompletionLabel(slide);
@@ -457,14 +457,14 @@ export default function FeaturedSlidesEditor({
               <div className="mb-3">
                 <div>
                   <h4 className="type-label text-zinc-950">대표 이미지 {index + 1}의 상품</h4>
-                  {completionLabel && <p className="mt-1 break-keep text-support font-medium text-amber-700">이미지를 등록한 뒤 공개 메뉴판에 표시됩니다.</p>}
+                  {completionLabel && <p className="mt-1 break-keep text-support font-medium text-amber-700">이미지를 등록한 뒤 공개 메뉴판에 표시돼요.</p>}
                   {selectedItemIsInvalid && (
                     <p className="mt-1 break-keep text-support font-medium text-red-600">
-                      선택된 대표 상품이 삭제되었거나 숨김 처리되었습니다. 다른 상품을 선택해주세요.
+                      선택된 대표 상품이 삭제되었거나 숨김 처리됐어요. 다른 상품을 선택해 주세요.
                     </p>
                   )}
                   {selectedItemIsDuplicate && (
-                    <p className="mt-1 break-keep text-support font-medium text-red-600">같은 대표 상품은 한 번만 선택할 수 있습니다.</p>
+                    <p className="mt-1 break-keep text-support font-medium text-red-600">같은 대표 상품은 한 번만 선택할 수 있어요.</p>
                   )}
                 </div>
               </div>
@@ -491,7 +491,7 @@ export default function FeaturedSlidesEditor({
                 ))}
               </select>
               <p className="mt-2 break-keep text-support font-medium leading-relaxed text-zinc-600">
-                선택하지 않으면 해당 순서에는 이미지만 표시됩니다. 같은 상품은 한 번만 연결할 수 있습니다.
+                선택하지 않으면 해당 순서에는 이미지만 표시돼요. 같은 상품은 한 번만 연결할 수 있어요.
               </p>
               </section>
             );

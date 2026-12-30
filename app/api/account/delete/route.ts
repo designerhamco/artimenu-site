@@ -155,7 +155,7 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return jsonResponse({ ok: false, message: "로그인이 필요합니다." }, 401);
+    return jsonResponse({ ok: false, message: "로그인이 필요해요." }, 401);
   }
 
   if (isDeletedAccountStatus(user.app_metadata)) {
@@ -168,7 +168,7 @@ export async function POST(request: NextRequest) {
   const acceptedPolicy = body.acceptedPolicy === true;
 
   if (confirmationText !== "회원탈퇴" || !acceptedPolicy) {
-    return jsonResponse({ ok: false, message: "회원탈퇴 안내 확인과 확인 문구 입력이 필요합니다." }, 400);
+    return jsonResponse({ ok: false, message: "회원탈퇴 안내 확인과 확인 문구 입력이 필요해요." }, 400);
   }
 
   if (!(await hasRecentStepUp(supabase))) {
@@ -210,7 +210,7 @@ export async function POST(request: NextRequest) {
 
     return jsonResponse({
       ok: true,
-      message: "회원탈퇴 신청이 접수되었습니다.",
+      message: "회원탈퇴 신청이 접수됐어요.",
       hardDeleted: false,
     });
   } catch (error) {
@@ -221,7 +221,7 @@ export async function POST(request: NextRequest) {
 
     return jsonResponse({
       ok: false,
-      message: error instanceof Error ? error.message : "회원탈퇴 신청 처리 중 오류가 발생했습니다.",
+      message: error instanceof Error ? error.message : "회원탈퇴 신청 처리 중 오류가 발생했어요.",
     }, 500);
   }
 }

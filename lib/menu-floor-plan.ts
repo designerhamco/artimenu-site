@@ -54,7 +54,7 @@ const id = (value: unknown) => {
   return value.toLowerCase();
 };
 const number = (value: unknown, min: number, max: number) => {
-  if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) throw new FloorPlanError("배치 위치와 크기가 허용 범위를 벗어났습니다.");
+  if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) throw new FloorPlanError("배치 위치와 크기가 허용 범위를 벗어났어요.");
   return Math.round(value * 100) / 100;
 };
 function validGridSize(size: unknown): size is number {
@@ -106,7 +106,7 @@ export function placeFloorPointInCell(document: FloorDocument, pointId: string, 
   if (others.some(placement => placement.roomId === roomId && (({ column, row }) => column === cell.column && row === cell.row)(floorGridCell(grid, placement)))) {
     throw new FloorPlanError("이미 다른 테이블·키오스크가 있는 칸이에요. 빈칸에 놓아 주세요.");
   }
-  if (others.length >= FLOOR_POINT_LIMIT) throw new FloorPlanError("배치도에는 200개까지 배치할 수 있습니다.");
+  if (others.length >= FLOOR_POINT_LIMIT) throw new FloorPlanError("배치도에는 200개까지 배치할 수 있어요.");
   const placements = [...others, { pointId, roomId, ...gridRect(grid, cell.column, cell.row) }];
   return { ...document, placements, memberships: floorMemberships({ ...document, placements }) };
 }
@@ -189,7 +189,7 @@ export function normalizeFloorDocument(input: unknown): FloorDocument {
   const value = record(input);
   if(value.layoutVersion!==undefined&&value.layoutVersion!==2&&value.layoutVersion!==3)throw new FloorPlanError("배치도 크기 규칙을 확인해 주세요.");
   const version:Pick<FloorDocument,"layoutVersion">=value.layoutVersion===2||value.layoutVersion===3?{layoutVersion:value.layoutVersion}:{};
-  if (!Array.isArray(value.rooms) || !Array.isArray(value.placements) || value.rooms.length > 30 || value.placements.length > 200) throw new FloorPlanError("배치도는 룸 30개, 테이블·키오스크 합계 200개까지 저장할 수 있습니다.");
+  if (!Array.isArray(value.rooms) || !Array.isArray(value.placements) || value.rooms.length > 30 || value.placements.length > 200) throw new FloorPlanError("배치도는 룸 30개, 테이블·키오스크 합계 200개까지 저장할 수 있어요.");
   const roomIds = new Set<string>(), names = new Set<string>(), pointIds = new Set<string>();
   const rooms = value.rooms.map(raw => {
     const room = record(raw), roomId = id(room.id);
@@ -215,7 +215,7 @@ export function normalizeFloorDocument(input: unknown): FloorDocument {
       }
       const key = `${rect.x},${rect.y}`;
       const used = occupiedCells.get(roomId) ?? new Set<string>();
-      if (used.has(key)) throw new FloorPlanError("한 칸에는 테이블·키오스크 한 개만 배치할 수 있습니다.");
+      if (used.has(key)) throw new FloorPlanError("한 칸에는 테이블·키오스크 한 개만 배치할 수 있어요.");
       used.add(key);
       occupiedCells.set(roomId, used);
       pointIds.add(pointId);
@@ -227,13 +227,13 @@ export function normalizeFloorDocument(input: unknown): FloorDocument {
     pointIds.add(pointId);
     return { pointId, roomId, x, y, width, height };
   });
-  if(value.layoutVersion!==undefined)for(let i=0;i<placements.length;i++)for(let j=i+1;j<placements.length;j++)if(placements[i].roomId===placements[j].roomId&&floorRectsOverlap(placements[i],placements[j]))throw new FloorPlanError("테이블·키오스크 영역은 서로 겹칠 수 없습니다.");
+  if(value.layoutVersion!==undefined)for(let i=0;i<placements.length;i++)for(let j=i+1;j<placements.length;j++)if(placements[i].roomId===placements[j].roomId&&floorRectsOverlap(placements[i],placements[j]))throw new FloorPlanError("테이블·키오스크 영역은 서로 겹칠 수 없어요.");
   if (value.memberships === undefined) return { ...version, rooms, placements };
   if (!Array.isArray(value.memberships) || value.memberships.length > 200) throw new FloorPlanError("룸 소속 정보를 확인해 주세요.");
   const assigned = new Set<string>();
   const memberships = value.memberships.map(raw => {
     const member = record(raw), pointId = id(member.pointId), roomId = id(member.roomId);
-    if (!roomIds.has(roomId) || assigned.has(pointId)) throw new FloorPlanError("항목은 존재하는 룸 한 곳에만 소속될 수 있습니다.");
+    if (!roomIds.has(roomId) || assigned.has(pointId)) throw new FloorPlanError("항목은 존재하는 룸 한 곳에만 소속될 수 있어요.");
     assigned.add(pointId); return member.held === true ? {pointId, roomId, held: true as const} : {pointId, roomId};
   });
   return { ...version, rooms, placements, memberships: floorMemberships({rooms, placements, memberships}) };
@@ -352,9 +352,9 @@ export function placeNewFloorPoints(document: FloorDocument, pointIds: readonly 
   if(!ids.length)return document;
   const next=readableFloorDocument(document),placements=[...next.placements];
   for(const pointId of new Set(ids)){
-    if (placements.length >= 200) throw new FloorPlanError("배치도에는 200개까지 배치할 수 있습니다.");
+    if (placements.length >= 200) throw new FloorPlanError("배치도에는 200개까지 배치할 수 있어요.");
     const rect = nextAvailableFloorRect(next, roomId, placements);
-    if(!rect)throw new FloorPlanError("룸의 빈 배치 공간이 부족합니다. 다른 룸을 선택해 주세요.");
+    if(!rect)throw new FloorPlanError("룸의 빈 배치 공간이 부족해요. 다른 룸을 선택해 주세요.");
     placements.push({pointId,roomId,...rect});
   }
   return {...next,placements,memberships:floorMemberships({...next,placements})};
@@ -388,8 +388,8 @@ export function resolveFloorRoomRemoval(document: FloorDocument, request: FloorR
     throw new FloorPlanError("테이블·키오스크를 이동하거나 보관해 룸을 비운 뒤 삭제해 주세요.");
   }
   const expected = [...new Set(request.pointIds)].sort(), actual = members.map(item=>item.pointId).sort();
-  if (expected.length!==request.pointIds.length || JSON.stringify(expected)!==JSON.stringify(actual)) throw new FloorPlanError("룸의 항목이 변경되었습니다. 목록을 새로고침한 뒤 다시 확인해 주세요.");
-  if (document.rooms.length===1 && activeIds.some(pointId=>!memberships.some(item=>item.pointId===pointId))) throw new FloorPlanError("소속 룸이 없는 항목이 있습니다. 먼저 룸에 배치한 뒤 정리해 주세요.");
+  if (expected.length!==request.pointIds.length || JSON.stringify(expected)!==JSON.stringify(actual)) throw new FloorPlanError("룸의 항목이 변경됐어요. 목록을 새로고침한 뒤 다시 확인해 주세요.");
+  if (document.rooms.length===1 && activeIds.some(pointId=>!memberships.some(item=>item.pointId===pointId))) throw new FloorPlanError("소속 룸이 없는 항목이 있어요. 먼저 룸에 배치한 뒤 정리해 주세요.");
   const affected = new Set(actual);
   const next: FloorDocument = {...(document.layoutVersion?{layoutVersion:document.layoutVersion}:{}),rooms:document.rooms.filter(room=>room.id!==request.roomId), placements:document.placements.filter(item=>!affected.has(item.pointId)), memberships:memberships.filter(item=>!affected.has(item.pointId))};
   if (request.mode==="move") {

@@ -42,7 +42,7 @@ export default function AmNoticeBoard() {
     return () => { active = false; controller.abort(); window.clearTimeout(timer); };
   }, [submittedQuery, category, page, retry]);
 
-  const status = loading ? <div className="am-sup-status"><LoadingState label="공지사항을 불러오는 중입니다." /></div>
+  const status = loading ? <div className="am-sup-status"><LoadingState label="공지사항을 불러오는 중이에요." /></div>
     : result.unavailable ? <div className="am-sup-status" role="status"><p>공지사항을 불러오지 못했어요.</p><button type="button" className="am-btn" onClick={() => { setLoading(true); setRetry(value => value + 1); }}>다시 시도</button></div>
     : result.items.length === 0 ? <div className="am-sup-status" role="status"><p>{submittedQuery || category !== "all" ? "조건에 맞는 공지사항이 없어요." : "등록된 공지사항이 없어요."}</p></div> : undefined;
 

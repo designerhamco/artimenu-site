@@ -143,7 +143,7 @@ export default function MenuWidgetDraftEditor({
   const positionField = positionOptions.length > 0 && <div className="site-field-stack" data-editor-span="full">
     <div className="site-action-row"><span className="type-label">{draft.settings.objectFit === "cover" ? "잘림 기준 위치" : "이미지 정렬 위치"}</span>
       <HelpTooltip label="이미지 기준 위치 도움말" hover>
-        {draft.settings.objectFit === "cover" ? "이미지와 위젯 비율에 따라 잘리는 방향이 자동으로 정해집니다. 남길 부분의 기준 위치를 선택하세요." : "이미지 전체를 표시한 뒤 여백 안의 위치를 선택하세요. 여백이 없는 방향은 선택해도 위치가 달라지지 않을 수 있습니다."}
+        {draft.settings.objectFit === "cover" ? "이미지와 위젯 비율에 따라 잘리는 방향이 자동으로 정해져요. 남길 부분의 기준 위치를 선택하세요." : "이미지 전체를 표시한 뒤 여백 안의 위치를 선택하세요. 여백이 없는 방향은 선택해도 위치가 달라지지 않을 수 있어요."}
       </HelpTooltip>
     </div>
     <div className={usesPositionGrid ? "site-editor-image-position" : "site-action-row"} role="group" aria-label="이미지 기준 위치">
@@ -206,7 +206,7 @@ export default function MenuWidgetDraftEditor({
     const amPositionField = positionOptions.length > 0 && <div className="am-field am-span-full">
       <div className="am-label-row"><span className="am-label"><span>{draft.settings.objectFit === "cover" ? "잘림 기준" : "정렬 위치"}</span>
         <InfoTooltip label="이미지 기준 위치 안내">
-          {draft.settings.objectFit === "cover" ? "이미지와 위젯 비율에 따라 잘리는 방향이 자동으로 정해집니다. 남길 부분의 기준 위치를 선택하세요." : "이미지 전체를 표시한 뒤 여백 안의 위치를 선택하세요. 여백이 없는 방향은 선택해도 위치가 달라지지 않을 수 있습니다."}
+          {draft.settings.objectFit === "cover" ? "이미지와 위젯 비율에 따라 잘리는 방향이 자동으로 정해져요. 남길 부분의 기준 위치를 선택하세요." : "이미지 전체를 표시한 뒤 여백 안의 위치를 선택하세요. 여백이 없는 방향은 선택해도 위치가 달라지지 않을 수 있어요."}
         </InfoTooltip>
       </span></div>
       <div className={usesPositionGrid ? "am-position-grid" : "am-segment"} role="group" aria-label="이미지 기준 위치">
@@ -236,7 +236,7 @@ export default function MenuWidgetDraftEditor({
         <button type="button" className="am-btn am-btn-sm" onClick={onCancelDelete}>취소</button>
       </div>}
       <fieldset disabled={busy} className="am-fieldset" aria-busy={busy}>
-        <AmCard title="위젯" audience="customer" help="이미지, 텍스트 또는 이미지와 텍스트를 함께 표시할 수 있습니다."
+        <AmCard title="위젯" audience="customer" help="이미지, 텍스트 또는 이미지와 텍스트를 함께 표시할 수 있어요."
           tools={<SwitchPrimitive.Root aria-label="위젯 사용 여부" className="am-switch" checked={draft.visible} onCheckedChange={visible => patchDraft({ visible })}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root>}>
           <div className="am-field">
             <div className="am-label-row"><span className="am-label"><span id={`${fieldId}-type`}>유형</span></span></div>
@@ -252,7 +252,7 @@ export default function MenuWidgetDraftEditor({
             onPendingChange={setImagePending} onChange={image => patchDraft(image)} />
           <div className="am-cols-2">
             <div className="am-field">
-              <div className="am-label-row"><span className="am-label"><label htmlFor={`${fieldId}-ratio`}>비율</label><InfoTooltip label="이미지 비율 안내">선택한 비율이 PC·태블릿·모바일에 동일하게 적용됩니다.</InfoTooltip></span></div>
+              <div className="am-label-row"><span className="am-label"><label htmlFor={`${fieldId}-ratio`}>비율</label><InfoTooltip label="이미지 비율 안내">선택한 비율이 PC·태블릿·모바일에 동일하게 적용돼요.</InfoTooltip></span></div>
               <select id={`${fieldId}-ratio`} className="am-select" value={draft.settings.aspectRatio}
                 onChange={event => patchSettings({ aspectRatio: event.currentTarget.value as MenuWidgetDraft["settings"]["aspectRatio"] })}>
                 {!MENU_WIDGET_ASPECT_RATIOS.some(ratio => ratio === draft.settings.aspectRatio) && <option value={draft.settings.aspectRatio}>{draft.settings.aspectRatio}</option>}
@@ -260,7 +260,7 @@ export default function MenuWidgetDraftEditor({
               </select>
             </div>
             <div className="am-field">
-              <div className="am-label-row"><span className="am-label"><span id={`${fieldId}-fit-label`}>맞춤</span><InfoTooltip label="이미지 맞춤 안내">채우기는 영역을 빈틈없이 채워 이미지 일부가 잘릴 수 있고, 전체 보이기는 여백이 생길 수 있습니다.</InfoTooltip></span></div>
+              <div className="am-label-row"><span className="am-label"><span id={`${fieldId}-fit-label`}>맞춤</span><InfoTooltip label="이미지 맞춤 안내">채우기는 영역을 빈틈없이 채워 이미지 일부가 잘릴 수 있고, 전체 보이기는 여백이 생길 수 있어요.</InfoTooltip></span></div>
               <div id={`${fieldId}-fit`} className="am-segment" role="group" aria-labelledby={`${fieldId}-fit-label`}>
                 {MENU_WIDGET_OBJECT_FITS.map(fit => <button key={fit} type="button" aria-pressed={draft.settings.objectFit === fit} onClick={() => patchSettings({ objectFit: fit })}>{OBJECT_FIT_LABELS[fit]}</button>)}
               </div>
@@ -295,7 +295,7 @@ export default function MenuWidgetDraftEditor({
           {mode !== "edit" && <button type="button" className="am-btn" onClick={onCancel}>{mode === "copy" ? "복사 취소" : "추가 취소"}</button>}
         <MenuEditorSaveFeedback id={feedbackId} error={finalSaveError} issues={[
           ...validationErrors.map(error => ({ message: error.message, fieldId: issueFieldIds[error.field] })),
-          ...(countExceeded ? [{ message: `한 페이지에는 위젯을 최대 ${maxWidgetCount}개까지 등록할 수 있습니다.` }] : []),
+          ...(countExceeded ? [{ message: `한 페이지에는 위젯을 최대 ${maxWidgetCount}개까지 등록할 수 있어요.` }] : []),
         ]} />
         </MenuEditorActionBar>
       </fieldset>
@@ -308,7 +308,7 @@ export default function MenuWidgetDraftEditor({
         <p className="text-support font-medium uppercase text-zinc-600">Widget Detail</p>
         <h3 className="type-subsection-title mt-2 text-zinc-950">{heading}</h3>
         <p className="mt-2 break-keep text-copy font-semibold leading-relaxed text-zinc-600">
-          위젯은 카테고리와 같은 최상위 콘텐츠입니다. 여기서 반영한 뒤 하단의 메뉴판 구성 저장을 눌러야 공개 메뉴판에 반영됩니다.
+          위젯은 카테고리와 같은 최상위 콘텐츠예요. 여기서 반영한 뒤 하단의 메뉴판 구성 저장을 눌러야 공개 메뉴판에 반영돼요.
         </p>
       </div>
 
@@ -363,7 +363,7 @@ export default function MenuWidgetDraftEditor({
                 value={draft.description}
                 maxLength={MAX_MENU_WIDGET_DESCRIPTION_LENGTH}
                 onChange={(event) => patchDraft({ description: event.currentTarget.value })}
-                placeholder="메뉴판에 함께 보여줄 문구를 입력해주세요."
+                placeholder="메뉴판에 함께 보여줄 문구를 입력해 주세요."
                 rows={5}
                 className="site-field w-full resize-y border-zinc-200 px-4 py-3 leading-relaxed text-zinc-900 transition"
               />
@@ -385,7 +385,7 @@ export default function MenuWidgetDraftEditor({
                 ))}
               </select>
               <p className="mt-2 break-keep text-support font-semibold leading-relaxed text-zinc-600">
-                선택한 비율이 PC·태블릿·모바일에 동일하게 적용됩니다.
+                선택한 비율이 PC·태블릿·모바일에 동일하게 적용돼요.
               </p>
             </FieldBlock>
             <FieldBlock label="이미지 맞춤">
@@ -423,7 +423,7 @@ export default function MenuWidgetDraftEditor({
                   key={align}
                   type="button"
                   onClick={() => patchSettings({ textAlign: align })}
-                  className={`site-button ${draft.settings.textAlign === align ? "site-button-primary" : "site-button-secondary"}`} aria-pressed={draft.settings.textAlign === align}
+                  className={`am-btn ${draft.settings.textAlign === align ? "am-btn-primary" : ""}`} aria-pressed={draft.settings.textAlign === align}
                 >
                   {TEXT_ALIGN_LABELS[align] ?? align}
                 </button>
@@ -438,7 +438,7 @@ export default function MenuWidgetDraftEditor({
               type="button"
               onClick={onCopy}
               disabled={widgetCount >= maxWidgetCount}
-              className="site-button site-button-outline mr-auto"
+              className="am-btn mr-auto"
             >
               위젯 복사
             </button>
@@ -447,29 +447,29 @@ export default function MenuWidgetDraftEditor({
             isConfirmingDelete ? (
               <span className="flex flex-wrap items-center justify-end gap-2">
                 <span className="text-support font-medium text-red-600">이 위젯을 삭제할까요?</span>
-                <button type="button" onClick={onConfirmDelete} className="site-button site-button-danger">위젯 삭제</button>
-                <button type="button" onClick={onCancelDelete} className="site-button site-button-outline">취소</button>
+                <button type="button" onClick={onConfirmDelete} className="am-btn am-btn-danger-fill">위젯 삭제</button>
+                <button type="button" onClick={onCancelDelete} className="am-btn">취소</button>
               </span>
             ) : (
-              <button type="button" onClick={onRequestDelete} className="site-button site-button-outline-danger">
+              <button type="button" onClick={onRequestDelete} className="am-btn am-btn-danger">
                 위젯 삭제
               </button>
             )
           ) : null}
-          <button type="button" onClick={onCancel} className="site-button site-button-outline">
+          <button type="button" onClick={onCancel} className="am-btn">
             취소
           </button>
           <button
             type="button"
             onClick={onSave}
             disabled={saveDisabled}
-            className="site-button site-button-primary"
+            className="am-btn am-btn-primary"
           >
             {saveLabel}
           </button>
         <MenuEditorSaveFeedback issues={[
           ...validationErrors.map(error => ({ message: error.message })),
-          ...(countExceeded ? [{ message: `한 페이지에는 위젯을 최대 ${maxWidgetCount}개까지 등록할 수 있습니다.` }] : []),
+          ...(countExceeded ? [{ message: `한 페이지에는 위젯을 최대 ${maxWidgetCount}개까지 등록할 수 있어요.` }] : []),
         ]} />
         </div>
 

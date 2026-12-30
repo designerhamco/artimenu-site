@@ -126,7 +126,7 @@ export default function DisplayPagePane({
       updatePromotion({ mediaType: "video", mediaUrl: null, mediaPath: null, videoUrl: result.publicUrl, videoPath: result.path, videoSource: "upload", videoLoop: true });
       setVideo({ type: "success", message: "동영상을 올렸어요. 저장하면 화면에 반영돼요." });
     } catch (error) {
-      setVideo({ type: "error", message: error instanceof Error ? error.message : "동영상 업로드 중 오류가 발생했습니다." });
+      setVideo({ type: "error", message: error instanceof Error ? error.message : "동영상 업로드 중 오류가 발생했어요." });
     }
   }
 
@@ -147,7 +147,7 @@ export default function DisplayPagePane({
           </div>
           <input id={`display-page-title-${pageId}`} className="am-input" value={title} maxLength={titleMax} required aria-invalid={titleInvalid || undefined}
             placeholder={`${pageLabel} 이름을 입력하세요`} onChange={(event) => onTitleChange(event.target.value)} />
-          {titleInvalid ? <p className="am-error">{!title.trim() ? "이름은 필수 입력입니다" : `최대 ${titleMax}자까지 입력 가능합니다`}</p>
+          {titleInvalid ? <p className="am-error">{!title.trim() ? "이름은 필수 입력이에요" : `최대 ${titleMax}자까지 입력 가능해요`}</p>
             : <p className="am-caption">순서는 구조에서 줄 왼쪽의 손잡이(≡)를 끌거나, 아래 ↑↓ 버튼으로 바꿔요.</p>}
         </div>
       </AmCard>

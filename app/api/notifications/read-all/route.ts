@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
   const supabase = await createClient();
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user || isDeletedAccountStatus(user.app_metadata)) {
-    return json({ ok: false, message: "로그인이 필요합니다." }, 401);
+    return json({ ok: false, message: "로그인이 필요해요." }, 401);
   }
 
   const readAt = new Date().toISOString();
@@ -27,6 +27,6 @@ export async function POST(request: NextRequest) {
     .gte("created_at" as never, getNotificationDisplaySince(readAt) as never)
     .is("read_at" as never, null)
     .lte("created_at" as never, readAt as never);
-  if (error) return json({ ok: false, message: "알림 읽음 처리에 실패했습니다." }, 500);
+  if (error) return json({ ok: false, message: "알림 읽음 처리에 실패했어요." }, 500);
   return json({ ok: true, readAt, userId: user.id });
 }

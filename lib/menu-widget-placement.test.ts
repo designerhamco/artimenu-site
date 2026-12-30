@@ -205,6 +205,6 @@ test("single-page image widgets expose the approved ratios on every device", () 
   assert.doesNotMatch(widgetStylesSource, /\.mediaFrame \{\s*aspect-ratio: 2 \/ 1;/);
   assert.match(
     widgetEditorSource,
-    /선택한 비율이 PC·태블릿·모바일에 동일하게 적용됩니다\./,
+    /선택한 비율이 PC·태블릿·모바일에 동일하게 적용돼요\./,
   );
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { diningChipBorder, type DiningChipEditorColors } from "@/lib/menu-chip-colors";
+import { useAmAsk } from "@/components/renewal/AmAsk";
 import AmLayer, { AmLayerSection } from "@/components/renewal/AmLayer";
 import { Info, Sparkles } from "@/app/components/ui/site-icon";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
@@ -592,19 +593,19 @@ function createCategoryPriceColumnDraft(index: number): CategoryPriceColumnDraft
 }
 
 function getCategoryPriceColumnValidationMessage(columns: readonly CategoryPriceColumnDraft[], maxColumns = 3) {
-  if (columns.length > maxColumns) return `가격 옵션 컬럼은 최대 ${maxColumns}개까지 사용할 수 있습니다.`;
+  if (columns.length > maxColumns) return `가격 옵션 컬럼은 최대 ${maxColumns}개까지 사용할 수 있어요.`;
 
   const labelSet = new Set<string>();
   const keySet = new Set<string>();
   for (const column of columns) {
     const label = normalizeDraftText(column.label);
-    if (!label) return "가격 옵션 컬럼 이름을 입력해주세요.";
+    if (!label) return "가격 옵션 컬럼 이름을 입력해 주세요.";
     const labelKey = label.toLocaleUpperCase("ko-KR");
-    if (labelSet.has(labelKey)) return "가격 옵션 컬럼 이름은 중복될 수 없습니다.";
+    if (labelSet.has(labelKey)) return "가격 옵션 컬럼 이름은 중복될 수 없어요.";
     labelSet.add(labelKey);
 
     const key = normalizeDraftText(column.key) || getCategoryPriceColumnKey(label, column.sortOrder);
-    if (keySet.has(key)) return "가격 옵션 컬럼 내부 키가 중복되었습니다.";
+    if (keySet.has(key)) return "가격 옵션 컬럼 내부 키가 중복됐어요.";
     keySet.add(key);
   }
 
@@ -693,11 +694,11 @@ const MOBILE_ITEM_EDITOR_QUERY = "(width < 64rem)";
 const PC_TABLET_LAYOUT_MODE_OPTION_LABELS = {
   orderedBalancedFit: {
     title: "묶음형 자동 배치",
-    description: "카테고리 묶음을 유지하면서 화면에 균형 있게 배치합니다.",
+    description: "카테고리 묶음을 유지하면서 화면에 균형 있게 배치해요.",
   },
   orderedFit: {
     title: "채움형 배치",
-    description: "등록한 순서대로 메뉴를 이어서 배치합니다.",
+    description: "등록한 순서대로 메뉴를 이어서 배치해요.",
   },
 } as const satisfies Record<PcTabletLayoutMode, { title: string; description: string }>;
 const PC_TABLET_LAYOUT_MODE_OPTIONS = BASIC_LAYOUT_MODE_ORDER.map((value) => ({
@@ -1056,9 +1057,9 @@ function FieldLabel({ children, required = false }: { children: ReactNode; requi
 function PromotionPageHelpText() {
   return (
     <>
-      프로모션 페이지는 이미지 또는 영상으로 매장 소식과 이벤트를 보여주는 화면입니다.
+      프로모션 페이지는 이미지 또는 영상으로 매장 소식과 이벤트를 보여주는 화면이에요.
       <br />
-      이 페이지에는 메뉴 카테고리와 메뉴 아이템을 추가하지 않습니다.
+      이 페이지에는 메뉴 카테고리와 메뉴 아이템을 추가하지 않아요.
     </>
   );
 }
@@ -1176,7 +1177,7 @@ function ValidatedTextInput({
   const renewal = useAmFields();
   const inputId = useId();
   if (renewal) {
-    const message = errorText ?? (isMissing ? `${label}은 필수 입력입니다.` : isTooLong ? `최대 ${maxLength}자까지 입력 가능합니다.` : "");
+    const message = errorText ?? (isMissing ? `${label}은 필수 입력이에요.` : isTooLong ? `최대 ${maxLength}자까지 입력 가능해요.` : "");
     return <div className="am-field">
       {label && <AmFieldHead htmlFor={inputId} label={label} required={Boolean(required || requiredIndicator)} help={helperText} length={value.length} max={maxLength} />}
       <input id={inputId} name={name} aria-label={label ? undefined : name} form={form} type={type} value={value} min={min} max={max} step={step} inputMode={inputMode} maxLength={maxLength} placeholder={placeholder} required={required} aria-invalid={hasError || undefined} aria-describedby={message ? `${inputId}-error` : undefined} className="am-input"
@@ -1211,7 +1212,7 @@ function ValidatedTextInput({
       />
       <div className="mt-2 flex items-center justify-between gap-3 type-footnote">
         <span className={hasError ? "text-red-600" : "text-zinc-600"}>
-          {errorText ?? (isMissing ? `${label}은 필수 입력입니다.` : isTooLong ? `최대 ${maxLength}자까지 입력 가능합니다.` : helperText ?? "")}
+          {errorText ?? (isMissing ? `${label}은 필수 입력이에요.` : isTooLong ? `최대 ${maxLength}자까지 입력 가능해요.` : helperText ?? "")}
         </span>
         {typeof maxLength === "number" && <span className={isTooLong ? "text-red-600" : "text-zinc-600"}>{value.length} / {maxLength}</span>}
       </div>
@@ -1250,7 +1251,7 @@ function ValidatedTextArea({
     <textarea id={inputId} name={name} aria-label={label ? undefined : name} form={form} value={value} maxLength={maxLength} placeholder={placeholder} aria-invalid={isTooLong || undefined} className="am-textarea"
       onChange={(event) => { if (controlledValue === undefined) setUncontrolledValue(event.target.value); onValueChange?.(event.target.value); }} />
     {!label && <div className="am-field-foot"><span className="am-caption">{helperText}</span><AmCountText length={value.length} max={maxLength} /></div>}
-    {isTooLong && <p className="am-error">최대 {maxLength}자까지 입력 가능합니다.</p>}
+    {isTooLong && <p className="am-error">최대 {maxLength}자까지 입력 가능해요.</p>}
   </div>;
 
   return (
@@ -1272,7 +1273,7 @@ function ValidatedTextArea({
         }`}
       />
       <div className="mt-2 flex items-center justify-between gap-3 type-footnote">
-        <span className={isTooLong ? "text-red-600" : "text-zinc-600"}>{isTooLong ? `최대 ${maxLength}자까지 입력 가능합니다.` : helperText ?? ""}</span>
+        <span className={isTooLong ? "text-red-600" : "text-zinc-600"}>{isTooLong ? `최대 ${maxLength}자까지 입력 가능해요.` : helperText ?? ""}</span>
         <span className={isTooLong ? "text-red-600" : "text-zinc-600"}>{value.length} / {maxLength}</span>
       </div>
     </div>
@@ -1359,10 +1360,10 @@ function SubmitButton({
   const wasPendingRef = useRef(false);
   const renewal = useAmFields();
   const enabledClassName = {
-    dark: "site-button-primary",
-    light: "site-button-secondary",
-    danger: "site-button-outline-danger",
-    final: "site-button-primary",
+    dark: "am-btn-primary",
+    light: "",
+    danger: "am-btn-danger",
+    final: "am-btn-primary",
   }[tone];
 
 
@@ -1398,7 +1399,7 @@ function SubmitButton({
       type="submit"
       disabled={buttonDisabled}
       {...props}
-      className={renewal ? ["am-btn", (tone === "dark" || tone === "final") && "am-btn-primary", tone === "danger" && "am-btn-danger", customClassName].filter(Boolean).join(" ") : `site-button ${enabledClassName} ${customClassName ?? ""}`}
+      className={renewal ? ["am-btn", (tone === "dark" || tone === "final") && "am-btn-primary", tone === "danger" && "am-btn-danger", customClassName].filter(Boolean).join(" ") : `am-btn ${enabledClassName} ${customClassName ?? ""}`}
     >
       {isLoading ? (
         <>
@@ -1521,7 +1522,7 @@ function BadgeColorInlineSettings({
   onColorChange?: (patch: Pick<ItemBasicDraft, "badgeStyleKey" | "badgeBackgroundColor" | "badgeTextColor">) => void;
 }) {
   if (!selectedBadgeLabel && !forceStyleKey) {
-    return inline ? null : <p className="mt-2 break-keep type-footnote text-zinc-600">배지를 선택하면 색상을 조정할 수 있습니다.</p>;
+    return inline ? null : <p className="mt-2 break-keep type-footnote text-zinc-600">배지를 선택하면 색상을 조정할 수 있어요.</p>;
   }
 
   const styleKey = forceStyleKey ?? getBadgeStyleKey(selectedBadgeLabel);
@@ -1564,8 +1565,8 @@ function BadgeColorFields({
   };
   const guideText =
     styleKey === "default"
-      ? "기타 배지 기본 색상에 적용됩니다."
-      : `${BADGE_STYLE_LABELS[styleKey]} 색상을 변경하면 모든 ${BADGE_STYLE_LABELS[styleKey]} 배지에 공통 적용됩니다.`;
+      ? "기타 배지 기본 색상에 적용돼요."
+      : `${BADGE_STYLE_LABELS[styleKey]} 색상을 변경하면 모든 ${BADGE_STYLE_LABELS[styleKey]} 배지에 공통 적용돼요.`;
 
   if (inline && renewal) return (
     <div className="am-badge-colors">
@@ -1809,7 +1810,7 @@ function DisplayMenuQualityNoticeBox({ quality }: { quality: DisplayMenuPageQual
 
 function DraftDeleteConfirmButton({
   label = "삭제",
-  title = "정말 삭제하시겠습니까?",
+  title = "정말 삭제할까요?",
   description,
   disabledReason,
   isConfirming,
@@ -1833,7 +1834,7 @@ function DraftDeleteConfirmButton({
         type="button"
         onClick={onRequestConfirm}
         aria-label={renewal ? label : undefined}
-        className={renewal ? "am-btn am-btn-sm am-btn-danger" : "site-button site-button-outline-danger inline-flex items-center justify-center"}
+        className={renewal ? "am-btn am-btn-sm am-btn-danger" : "am-btn am-btn-danger"}
       >
         {renewal ? "삭제" : label}
       </button>
@@ -1962,7 +1963,7 @@ function MenuPageForm({
 
   async function uploadDisplayVideoFile(file: File) {
     if (!canUploadDisplayVideoForPage || !page?.id) {
-      setDisplayVideoUploadState({ type: "error", message: "이 페이지를 먼저 저장한 뒤 동영상을 업로드할 수 있습니다." });
+      setDisplayVideoUploadState({ type: "error", message: "이 페이지를 먼저 저장한 뒤 동영상을 업로드할 수 있어요." });
       if (displayVideoInputRef.current) {
         displayVideoInputRef.current.value = "";
       }
@@ -1979,7 +1980,7 @@ function MenuPageForm({
       return;
     }
 
-    setDisplayVideoUploadState({ type: "loading", message: "동영상을 업로드하고 있습니다." });
+    setDisplayVideoUploadState({ type: "loading", message: "동영상을 업로드하고 있어요." });
 
     try {
       const result = await uploadDisplayVideo({ file, menuId, pageId: page.id });
@@ -1993,12 +1994,12 @@ function MenuPageForm({
         videoSource: "upload",
         videoLoop: true,
       });
-      setDisplayVideoUploadState({ type: "success", message: "동영상이 업로드되었습니다. 수정 내용 반영 후 저장하면 공개 메뉴판에 반영됩니다." });
-      toast.success("동영상이 업로드되었습니다. 수정 내용 반영 후 저장하면 공개 메뉴판에 반영됩니다.");
+      setDisplayVideoUploadState({ type: "success", message: "동영상이 업로드됐어요. 수정 내용 반영 후 저장하면 공개 메뉴판에 반영돼요." });
+      toast.success("동영상이 업로드됐어요. 수정 내용 반영 후 저장하면 공개 메뉴판에 반영돼요.");
     } catch (error) {
       setDisplayVideoUploadState({
         type: "error",
-        message: error instanceof Error ? error.message : "동영상 업로드 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.",
+        message: error instanceof Error ? error.message : "동영상 업로드 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.",
       });
     } finally {
       if (displayVideoInputRef.current) {
@@ -2037,7 +2038,7 @@ function MenuPageForm({
         />
         <div className="mt-2 flex items-center justify-between text-support font-medium">
           <span className={titleInvalid ? "text-red-600" : "text-zinc-600"}>
-            {!titleValue.trim() ? "이름은 필수 입력입니다" : titleValue.length > MENU_FIELD_LIMITS.menuPages.title ? `최대 ${MENU_FIELD_LIMITS.menuPages.title}자까지 입력 가능합니다` : ""}
+            {!titleValue.trim() ? "이름은 필수 입력이에요" : titleValue.length > MENU_FIELD_LIMITS.menuPages.title ? `최대 ${MENU_FIELD_LIMITS.menuPages.title}자까지 입력 가능해요` : ""}
           </span>
           <span className={titleValue.length > MENU_FIELD_LIMITS.menuPages.title ? "text-red-600" : "text-zinc-600"}>{titleValue.length} / {MENU_FIELD_LIMITS.menuPages.title}</span>
         </div>
@@ -2049,7 +2050,7 @@ function MenuPageForm({
           defaultValue={description}
           placeholder={`${labels.pageLabel} 설명을 입력하세요`}
           maxLength={MENU_FIELD_LIMITS.menuPages.description}
-          helperText={descriptionVisible ? `${labels.pageLabel}를 설명하는 짧은 문구입니다.` : "사용 안 함 상태에서는 공개 메뉴판에 설명이 표시되지 않습니다."}
+          helperText={descriptionVisible ? `${labels.pageLabel}를 설명하는 짧은 문구예요.` : "사용 안 함 상태에서는 공개 메뉴판에 설명이 표시되지 않아요."}
           onValueChange={(value) => {
             setDescription(value);
             if (!page) onDraftChange?.({ description: value });
@@ -2060,7 +2061,7 @@ function MenuPageForm({
         <section className="site-section site-editor-subpanel p-4">
           <h4 className="type-label text-zinc-950">메뉴 페이지 배치</h4>
           <p className="mt-1 break-keep text-support font-semibold leading-relaxed text-zinc-600">
-            PC와 태블릿의 열 수와 텍스트 정렬을 선택합니다. 모바일에서는 항상 1열로 표시됩니다.
+            PC와 태블릿의 열 수와 텍스트 정렬을 선택해요. 모바일에서는 항상 1열로 표시돼요.
           </p>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <div>
@@ -2113,7 +2114,7 @@ function MenuPageForm({
         defaultValue={sortOrder}
         placeholder="정렬 순서를 입력하세요"
         required
-        helperText="숫자가 낮을수록 먼저 표시됩니다."
+        helperText="숫자가 낮을수록 먼저 표시돼요."
         onValueChange={(value) => setSortOrder(Number(value))}
       />
       {supportsDisplaySettings && (
@@ -2127,7 +2128,7 @@ function MenuPageForm({
             )}
           </h4>
           <p className="mt-1 break-keep text-support font-semibold leading-relaxed text-zinc-600">
-            TV/모니터에 표시될 페이지 유형과 화면 구성을 설정합니다. 저장 전까지 공개 화면에는 반영되지 않습니다.
+            TV/모니터에 표시될 페이지 유형과 화면 구성을 설정해요. 저장 전까지 공개 화면에는 반영되지 않아요.
           </p>
           {displayQualityNotice ? <div className="mt-4">{displayQualityNotice}</div> : null}
           <div className="mt-4 grid gap-4">
@@ -2156,8 +2157,8 @@ function MenuPageForm({
                       <span className="block text-copy font-medium">{getDisplayPageTypeLabel(type)}</span>
                       <span className="mt-1 block break-keep text-support font-semibold leading-relaxed">
                         {type === "promotion"
-                          ? "신메뉴, 시즌 이벤트, 안내 포스터를 디스플레이에 보여주는 화면입니다."
-                          : "카테고리와 메뉴 아이템을 보여주는 기본 메뉴 화면입니다."}
+                          ? "신메뉴, 시즌 이벤트, 안내 포스터를 디스플레이에 보여주는 화면이에요."
+                          : "카테고리와 메뉴 아이템을 보여주는 기본 메뉴 화면이에요."}
                       </span>
                     </button>
                   );
@@ -2181,9 +2182,9 @@ function MenuPageForm({
                         <span className="mt-1 block break-keep text-support font-semibold leading-relaxed">
                           {type === "split_image_menu"
                             ? supportsSplitImageText
-                              ? "한쪽에는 이미지와 짧은 문구를, 다른 한쪽에는 메뉴 목록을 보여주는 구성입니다."
-                              : "한쪽에는 이미지를, 다른 한쪽에는 메뉴 목록을 보여주는 구성입니다."
-                            : "화면 전체를 메뉴 목록으로 사용하는 구성입니다."}
+                              ? "한쪽에는 이미지와 짧은 문구를, 다른 한쪽에는 메뉴 목록을 보여주는 구성이에요."
+                              : "한쪽에는 이미지를, 다른 한쪽에는 메뉴 목록을 보여주는 구성이에요."
+                            : "화면 전체를 메뉴 목록으로 사용하는 구성이에요."}
                         </span>
                       </button>
                     );
@@ -2196,7 +2197,7 @@ function MenuPageForm({
                 <div className="md:col-span-2">
                   <FieldLabel required>이미지 위치</FieldLabel>
                   <p className="mt-1 break-keep text-support font-semibold leading-relaxed text-zinc-600">
-                    이미지와 메뉴가 50:50으로 나뉘며, 선택한 방향에 따라 이미지 위치가 바뀝니다.
+                    이미지와 메뉴가 50:50으로 나뉘며, 선택한 방향에 따라 이미지 위치가 바뀌어요.
                   </p>
                   <div className="mt-2 grid gap-2 md:grid-cols-2">
                     {[
@@ -2224,19 +2225,19 @@ function MenuPageForm({
                     target="display-page-image-draft"
                     recordId={page?.id ?? formId}
                     currentUrl={displaySettings.splitImage.url}
-                    description="이미지 + 메뉴 분할형에서 선택한 이미지 영역에 표시할 이미지를 등록합니다."
+                    description="이미지 + 메뉴 분할형에서 선택한 이미지 영역에 표시할 이미지를 등록해요."
                     fileGuidance={
                       <>
                         <p>JPG, PNG, WebP / 최대 10MB</p>
                         <p>권장 비율: 8:9 또는 1:1에 가까운 고해상도 이미지</p>
-                        <p>분할형에서는 이미지가 화면의 절반 영역에 표시됩니다.</p>
-                        <p>업로드된 이미지는 화면에 맞게 자동 최적화될 수 있습니다.</p>
+                        <p>분할형에서는 이미지가 화면의 절반 영역에 표시돼요.</p>
+                        <p>업로드된 이미지는 화면에 맞게 자동 최적화될 수 있어요.</p>
                       </>
                     }
-                    uploadSuccessMessage="새 분할 이미지는 저장 후 디스플레이 설정에 반영됩니다."
-                    deleteSuccessMessage="분할 이미지 삭제가 임시 반영되었습니다. 저장 후 디스플레이 설정에 반영됩니다."
+                    uploadSuccessMessage="새 분할 이미지는 저장 후 디스플레이 설정에 반영돼요."
+                    deleteSuccessMessage="분할 이미지 삭제가 임시 반영됐어요. 저장 후 디스플레이 설정에 반영돼요."
                     deleteConfirmTitle="분할 이미지를 삭제할까요?"
-                    deleteConfirmDescription="삭제하면 저장 후 디스플레이 설정에 반영됩니다."
+                    deleteConfirmDescription="삭제하면 저장 후 디스플레이 설정에 반영돼요."
                     onDraftImageChange={(draft) =>
                       updateSplitImage({
                         url: draft.imageAction === "delete" ? null : draft.imageUrl,
@@ -2253,7 +2254,7 @@ function MenuPageForm({
                       defaultValue={displaySettings.splitImage.title ?? ""}
                       maxLength={MENU_FIELD_LIMITS.menuPageDisplaySettings.splitImageTitle}
                       placeholder="예: 시즌 추천"
-                      helperText="이미지와 함께 보여줄 짧은 제목입니다."
+                      helperText="이미지와 함께 보여줄 짧은 제목이에요."
                       onValueChange={(value) => updateSplitImage({ title: value })}
                     />
                     <ValidatedTextInput
@@ -2262,7 +2263,7 @@ function MenuPageForm({
                       defaultValue={displaySettings.splitImage.description ?? ""}
                       maxLength={MENU_FIELD_LIMITS.menuPageDisplaySettings.splitImageDescription}
                       placeholder="예: 이번 달에만 만나는 특별 메뉴"
-                      helperText="이미지 보조 문구입니다."
+                      helperText="이미지 보조 문구예요."
                       onValueChange={(value) => updateSplitImage({ description: value })}
                     />
                   </>
@@ -2291,7 +2292,7 @@ function MenuPageForm({
                         >
                           <span className="block text-copy font-medium">{getDisplayPromotionMediaTypeLabel(type)}</span>
                           <span className="mt-1 block break-keep text-support font-semibold leading-relaxed">
-                            {type === "video" ? "영상 URL을 등록합니다. 디스플레이에서는 반복 재생됩니다." : "이미지 파일을 직접 등록합니다."}
+                            {type === "video" ? "영상 URL을 등록해요. 디스플레이에서는 반복 재생돼요." : "이미지 파일을 직접 등록해요."}
                           </span>
                         </button>
                       );
@@ -2306,7 +2307,7 @@ function MenuPageForm({
                       defaultValue={displaySettings.promotion.title ?? ""}
                       maxLength={MENU_FIELD_LIMITS.menuPageDisplaySettings.promotionTitle}
                       placeholder="예: 봄 시즌 안내"
-                      helperText="프로모션 화면의 제목입니다."
+                      helperText="프로모션 화면의 제목이에요."
                       onValueChange={(value) => updatePromotion({ title: value })}
                     />
                     <ValidatedTextInput
@@ -2315,7 +2316,7 @@ function MenuPageForm({
                       defaultValue={displaySettings.promotion.description ?? ""}
                       maxLength={MENU_FIELD_LIMITS.menuPageDisplaySettings.promotionDescription}
                       placeholder="예: 신메뉴와 시즌 혜택을 확인해보세요."
-                      helperText="프로모션 화면의 보조 문구입니다."
+                      helperText="프로모션 화면의 보조 문구예요."
                       onValueChange={(value) => updatePromotion({ description: value })}
                     />
                   </>
@@ -2328,17 +2329,17 @@ function MenuPageForm({
                       target="display-page-image-draft"
                       recordId={page?.id ?? formId}
                       currentUrl={displaySettings.promotion.mediaUrl}
-                      description="프로모션 페이지에 표시할 이미지를 등록합니다."
+                      description="프로모션 페이지에 표시할 이미지를 등록해요."
                       fileGuidance={
                         <>
                           <p>JPG, PNG, WebP / 최대 10MB</p>
                           <p>권장 크기: 1920×1080px 이상</p>
                         </>
                       }
-                      uploadSuccessMessage="새 프로모션 이미지는 저장 후 디스플레이 설정에 반영됩니다."
-                      deleteSuccessMessage="프로모션 이미지 삭제가 임시 반영되었습니다. 저장 후 디스플레이 설정에 반영됩니다."
+                      uploadSuccessMessage="새 프로모션 이미지는 저장 후 디스플레이 설정에 반영돼요."
+                      deleteSuccessMessage="프로모션 이미지 삭제가 임시 반영됐어요. 저장 후 디스플레이 설정에 반영돼요."
                       deleteConfirmTitle="프로모션 이미지를 삭제할까요?"
-                      deleteConfirmDescription="삭제하면 저장 후 디스플레이 설정에 반영됩니다."
+                      deleteConfirmDescription="삭제하면 저장 후 디스플레이 설정에 반영돼요."
                       onDraftImageChange={(draft) =>
                         updatePromotion({
                           mediaType: "image",
@@ -2374,14 +2375,14 @@ function MenuPageForm({
                       className="site-field mt-2 w-full border-zinc-200 px-4 py-3 text-zinc-900 transition"
                     />
                     <p className="mt-2 break-keep text-support font-medium leading-relaxed text-amber-700">
-                      영상 URL 또는 MP4 파일을 등록하면 디스플레이에서 반복 재생됩니다.
+                      영상 URL 또는 MP4 파일을 등록하면 디스플레이에서 반복 재생돼요.
                     </p>
                     <div className="site-section site-editor-subpanel mt-4 p-4">
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div>
                           <p className="text-copy font-medium text-zinc-950">{DISPLAY_VIDEO_UPLOAD_NAME}</p>
                           <p className="mt-1 break-keep text-support font-semibold leading-relaxed text-zinc-600">
-                            아티메뉴 디스플레이 요금에 포함된 기능입니다. 짧고 가벼운 영상을 사용하면 매장 화면에서 더 안정적으로 재생됩니다.
+                            아티메뉴 디스플레이 요금에 포함된 기능이에요. 짧고 가벼운 영상을 사용하면 매장 화면에서 더 안정적으로 재생돼요.
                           </p>
                         </div>
                         <Badge>
@@ -2395,7 +2396,7 @@ function MenuPageForm({
                       </div>
                       {!canUseDisplayVideoUpload && (
                         <p className="mt-3 break-keep rounded-none bg-zinc-100 px-3 py-2 text-support font-medium leading-relaxed text-zinc-600">
-                          활성 아티메뉴 디스플레이 메뉴판에서 사용할 수 있습니다.
+                          활성 아티메뉴 디스플레이 메뉴판에서 사용할 수 있어요.
                         </p>
                       )}
                       {canUseDisplayVideoUpload && (
@@ -2412,13 +2413,13 @@ function MenuPageForm({
                           />
                           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                             <div>
-                              <p className="break-keep text-support font-medium text-zinc-950">MP4 파일을 업로드하면 아티메뉴에서 직접 재생됩니다.</p>
+                              <p className="break-keep text-support font-medium text-zinc-950">MP4 파일을 업로드하면 아티메뉴에서 직접 재생돼요.</p>
                               <p className="mt-1 break-keep text-support font-semibold leading-relaxed text-zinc-600">
-                                업로드 성공 시 현재 영상 URL 대신 업로드된 파일이 임시 반영됩니다.
+                                업로드 성공 시 현재 영상 URL 대신 업로드된 파일이 임시 반영돼요.
                               </p>
                               {!canUploadDisplayVideoForPage && (
                                 <p className="mt-2 break-keep text-support font-medium leading-relaxed text-amber-700">
-                                  새 프로모션 페이지는 먼저 저장한 뒤 동영상을 업로드할 수 있습니다.
+                                  새 프로모션 페이지는 먼저 저장한 뒤 동영상을 업로드할 수 있어요.
                                 </p>
                               )}
                               {displaySettings.promotion.videoSource === "upload" && displaySettings.promotion.videoPath && (
@@ -2431,7 +2432,7 @@ function MenuPageForm({
                               type="button"
                               disabled={isDisplayVideoUploading || !canUploadDisplayVideoForPage}
                               onClick={() => displayVideoInputRef.current?.click()}
-                              className="site-button site-button-primary inline-flex shrink-0 items-center justify-center"
+                              className="am-btn am-btn-primary shrink-0"
                             >
                               {isDisplayVideoUploading ? (
                                 <>
@@ -2463,7 +2464,7 @@ function MenuPageForm({
           <Checkbox
             name="menu_page_description_visible"
             label={
-              <LabelWithHelp help="사용 안 함으로 바꿔도 입력한 설명은 삭제되지 않습니다. 공개 메뉴판에만 표시되지 않습니다.">
+              <LabelWithHelp help="사용 안 함으로 바꿔도 입력한 설명은 삭제되지 않아요. 공개 메뉴판에만 표시되지 않아요.">
                 설명글 사용
               </LabelWithHelp>
             }
@@ -2484,7 +2485,7 @@ function MenuPageForm({
               {draftActionLabel ?? (page ? "수정 내용 반영" : `${labels.pageLabel} 추가`)}
             </SubmitButton>
             {onCancel && (
-              <button type="button" onClick={onCancel} className="site-button site-button-outline">
+              <button type="button" onClick={onCancel} className="am-btn">
                 {cancelLabel}
               </button>
             )}
@@ -2492,7 +2493,7 @@ function MenuPageForm({
       <MenuEditorSaveFeedback issues={titleInvalid ? [{ message: `${labels.pageLabel} 이름을 입력해 주세요.`, fieldName: "page_title" }] : []} />
           </div>
           <p className="break-keep text-right text-support font-medium leading-relaxed text-zinc-600">
-            변경 내용은 메뉴 관리 탭에 임시 반영됩니다.
+            변경 내용은 메뉴 관리 탭에 임시 반영돼요.
           </p>
           {draftFeedback && <p className="site-notice site-notice-success px-4 py-3 text-right text-support font-medium leading-relaxed">{draftFeedback}</p>}
         </>
@@ -2758,7 +2759,7 @@ function MenuCategoryForm({
           }
         }} className="site-field site-input" />
       <div id={`${formId}-name-hint`} className="site-editor-field-hint type-caption site-copy-muted">
-        <span>{!nameValue.trim() ? "이름은 필수 입력입니다" : nameValue.length > MENU_FIELD_LIMITS.menuCategories.name ? `최대 ${MENU_FIELD_LIMITS.menuCategories.name}자까지 입력 가능합니다` : ""}</span>
+        <span>{!nameValue.trim() ? "이름은 필수 입력이에요" : nameValue.length > MENU_FIELD_LIMITS.menuCategories.name ? `최대 ${MENU_FIELD_LIMITS.menuCategories.name}자까지 입력 가능해요` : ""}</span>
         <span>{nameValue.length} / {MENU_FIELD_LIMITS.menuCategories.name}</span>
       </div>
     </div>
@@ -2770,7 +2771,7 @@ function MenuCategoryForm({
           defaultValue={description}
           placeholder={`${labels.categoryLabel} 설명을 입력하세요`}
           maxLength={MENU_FIELD_LIMITS.menuCategories.description}
-          helperText={descriptionVisible ? `${labels.categoryLabel} 소개 문구입니다.` : "사용 안 함 상태에서는 공개 메뉴판에 설명이 표시되지 않습니다."}
+          helperText={descriptionVisible ? `${labels.categoryLabel} 소개 문구예요.` : "사용 안 함 상태에서는 공개 메뉴판에 설명이 표시되지 않아요."}
           onValueChange={(value) => {
             setDescription(value);
             if (!category || basicEditor) onDraftChange?.({ description: value });
@@ -2797,7 +2798,7 @@ function MenuCategoryForm({
         defaultValue={sortOrder}
         placeholder="정렬 순서를 입력하세요"
         required
-        helperText="숫자가 낮을수록 먼저 표시됩니다."
+        helperText="숫자가 낮을수록 먼저 표시돼요."
         onValueChange={(value) => setSortOrder(Number(value))}
       />
   );
@@ -2806,7 +2807,7 @@ function MenuCategoryForm({
             name="category_description_visible"
             compact={basicEditor}
             label={basicEditor ? "사용 여부" : (
-              <LabelWithHelp help="사용 안 함으로 바꿔도 입력한 설명은 삭제되지 않습니다. 공개 메뉴판에만 표시되지 않습니다.">
+              <LabelWithHelp help="사용 안 함으로 바꿔도 입력한 설명은 삭제되지 않아요. 공개 메뉴판에만 표시되지 않아요.">
                 설명글 사용
               </LabelWithHelp>
             )}
@@ -2860,7 +2861,7 @@ function MenuCategoryForm({
                 <AmFieldHead htmlFor={`${formId}-name`} label={`${kindLabel} 이름`} required length={nameValue.length} max={MENU_FIELD_LIMITS.menuCategories.name} />
                 <input id={`${formId}-name`} className="am-input" name="category_name" value={nameValue} maxLength={MENU_FIELD_LIMITS.menuCategories.name} placeholder={labels.categoryNamePlaceholder} required aria-invalid={nameInvalid || undefined}
                   onChange={(event) => { setName(event.target.value); onDraftNameChange?.(event.target.value); onDraftChange?.({ name: event.target.value }); }} />
-                {nameInvalid && <p className="am-error">{!nameValue.trim() ? "이름은 필수 입력입니다" : `최대 ${MENU_FIELD_LIMITS.menuCategories.name}자까지 입력 가능합니다`}</p>}
+                {nameInvalid && <p className="am-error">{!nameValue.trim() ? "이름은 필수 입력이에요" : `최대 ${MENU_FIELD_LIMITS.menuCategories.name}자까지 입력 가능해요`}</p>}
               </div>
               <div className="am-field">
                 <AmFieldHead htmlFor={`${formId}-order`} label="순서" />
@@ -2875,7 +2876,7 @@ function MenuCategoryForm({
             </div>
             {supportsDescription && (
               <div className="am-field">
-                <AmFieldHead htmlFor={`${formId}-description`} label={`${kindLabel} 설명`} help="사용을 꺼도 입력한 설명은 지워지지 않고, 공개 메뉴판에만 표시되지 않습니다." length={description.length} max={MENU_FIELD_LIMITS.menuCategories.description}
+                <AmFieldHead htmlFor={`${formId}-description`} label={`${kindLabel} 설명`} help="사용을 꺼도 입력한 설명은 지워지지 않고, 공개 메뉴판에만 표시되지 않아요." length={description.length} max={MENU_FIELD_LIMITS.menuCategories.description}
                   action={<label className="am-inline-switch"><SwitchPrimitive.Root name="category_description_visible" aria-label={`${kindLabel} 설명 사용`} className="am-switch am-switch-sm" checked={descriptionVisible} onCheckedChange={(checked) => { setDescriptionVisible(checked); onDraftChange?.({ descriptionVisible: checked }); }}><SwitchPrimitive.Thumb className="am-switch-thumb" /></SwitchPrimitive.Root></label>} />
                 <input id={`${formId}-description`} className="am-input" name="category_description" value={description} placeholder={`${kindLabel} 설명을 입력하세요`} maxLength={MENU_FIELD_LIMITS.menuCategories.description} disabled={!descriptionVisible}
                   onChange={(event) => { setDescription(event.target.value); onDraftChange?.({ description: event.target.value }); }} />
@@ -2910,7 +2911,7 @@ function MenuCategoryForm({
         <section className="site-section site-editor-subpanel p-4">
           <h4 className="type-label text-zinc-950">코스 가격</h4>
           <p className="mt-2 break-keep type-footnote text-zinc-600">
-            코스 가격과 가격에 대한 짧은 안내를 각각 설정할 수 있습니다.
+            코스 가격과 가격에 대한 짧은 안내를 각각 설정할 수 있어요.
           </p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <ValidatedTextInput
@@ -2921,7 +2922,7 @@ function MenuCategoryForm({
               step={1}
               defaultValue={coursePrice}
               placeholder="350000"
-              helperText="숫자만 입력하면 메뉴판에서 통화 형식으로 표시됩니다."
+              helperText="숫자만 입력하면 메뉴판에서 통화 형식으로 표시돼요."
               onValueChange={(value) => {
                 setCoursePrice(value);
                 onDraftChange?.({ coursePrice: value });
@@ -2933,7 +2934,7 @@ function MenuCategoryForm({
               defaultValue={coursePriceLabel}
               maxLength={30}
               placeholder="1인 기준"
-              helperText="가격 옆에 표시할 짧은 안내입니다."
+              helperText="가격 옆에 표시할 짧은 안내예요."
               onValueChange={(value) => {
                 setCoursePriceLabel(value);
                 onDraftChange?.({ coursePriceLabel: value });
@@ -2947,7 +2948,7 @@ function MenuCategoryForm({
               defaultValue={coursePriceDescription}
               maxLength={120}
               placeholder="와인 페어링 + ₩150,000"
-              helperText="추가 구성이나 가격 조건을 안내할 수 있습니다."
+              helperText="추가 구성이나 가격 조건을 안내할 수 있어요."
               onValueChange={(value) => {
                 setCoursePriceDescription(value);
                 onDraftChange?.({ coursePriceDescription: value });
@@ -3014,7 +3015,7 @@ function MenuCategoryForm({
         <section className="site-section site-editor-subpanel p-4">
           <h4 className="type-label text-zinc-950">가격 옵션 열</h4>
           <p className="mt-2 break-keep type-footnote text-zinc-600">
-            아티메뉴 디스플레이는 TV 메뉴판 가독성을 위해 카테고리별 공통 가격 열을 사용합니다. 예: HOT / ICE / LARGE
+            아티메뉴 디스플레이는 TV 메뉴판 가독성을 위해 카테고리별 공통 가격 열을 사용해요. 예: HOT / ICE / LARGE
           </p>
           <div className="mt-4 grid gap-3">
             {categoryPriceOptionLabels.map((label, index) => (
@@ -3025,13 +3026,13 @@ function MenuCategoryForm({
                   defaultValue={label}
                   placeholder={index === 0 ? "HOT" : index === 1 ? "ICE" : "LARGE"}
                   maxLength={MENU_FIELD_LIMITS.menuItemPriceOptions.label}
-                  helperText="이 카테고리의 모든 메뉴가 공유하는 가격 열 이름입니다."
+                  helperText="이 카테고리의 모든 메뉴가 공유하는 가격 열 이름이에요."
                   onValueChange={(value) => updateCategoryPriceOptionLabel(index, value)}
                 />
                 <button
                   type="button"
                   onClick={() => removeCategoryPriceOptionLabel(index)}
-                  className="site-button site-button-outline"
+                  className="am-btn"
                 >
                   삭제
                 </button>
@@ -3041,19 +3042,19 @@ function MenuCategoryForm({
               type="button"
               onClick={addCategoryPriceOptionLabel}
               disabled={categoryPriceOptionLabels.length >= maxPriceOptionColumns}
-              className="site-button site-button-outline w-fit"
+              className="am-btn w-fit"
             >
               옵션 열 추가
             </button>
           </div>
           <p className="mt-3 break-keep text-support font-medium leading-relaxed text-zinc-600">
-            아티메뉴 디스플레이에서는 가격 옵션 열을 최대 {maxPriceOptionColumns}개까지 사용할 수 있습니다.
+            아티메뉴 디스플레이에서는 가격 옵션 열을 최대 {maxPriceOptionColumns}개까지 사용할 수 있어요.
           </p>
         </section>
       )}
       {basicEditor && supportBasicPriceColumns && effectiveMaxCategoryPriceColumns > 0 && (
         <AmCard title="가격 옵션 컬럼" count={`${categoryPriceColumns.length}/${effectiveMaxCategoryPriceColumns}`} audience="customer" data-am-category-price-columns=""
-          help={`이 카테고리의 메뉴에 공통으로 적용할 가격 옵션입니다. 예: HOT, ICE, LARGE. 최대 ${effectiveMaxCategoryPriceColumns}개까지 등록할 수 있습니다.`}
+          help={`이 카테고리의 메뉴에 공통으로 적용할 가격 옵션이에요. 예: HOT, ICE, LARGE. 최대 ${effectiveMaxCategoryPriceColumns}개까지 등록할 수 있어요.`}
           tools={<SwitchPrimitive.Root aria-label="가격 옵션 컬럼 사용" className="am-switch" checked={hasVisiblePriceColumns} disabled={categoryPriceColumns.length === 0 || Boolean(editingPriceColumn)} onCheckedChange={(checked) => {
             const nextColumns = categoryPriceColumns.map((column) => ({ ...column, visible: checked }));
             setCategoryPriceColumns(nextColumns);
@@ -3106,14 +3107,14 @@ function MenuCategoryForm({
             <div>
               <h4 className="type-label text-zinc-950">가격 옵션 컬럼</h4>
               <p className="mt-2 break-keep type-footnote text-zinc-600">
-                이 카테고리 안의 메뉴에 공통으로 사용할 가격 옵션입니다. 예: HOT, ICE, LARGE
+                이 카테고리 안의 메뉴에 공통으로 사용할 가격 옵션이에요. 예: HOT, ICE, LARGE
               </p>
             </div>
             <button
               type="button"
               onClick={() => addCategoryPriceColumn()}
               disabled={categoryPriceColumns.length >= effectiveMaxCategoryPriceColumns}
-              className="site-button site-button-outline"
+              className="am-btn"
             >
               컬럼 추가
             </button>
@@ -3128,8 +3129,8 @@ function MenuCategoryForm({
                     defaultValue={column.label}
                     placeholder={index === 0 ? "HOT" : index === 1 ? "ICE" : "LARGE"}
                     maxLength={MENU_FIELD_LIMITS.menuItemPriceOptions.label}
-                    helperText="메뉴별 가격 입력 단계에서 이 이름의 가격 칸이 생깁니다."
-                    errorText={!column.label.trim() ? "컬럼 이름을 입력해주세요." : undefined}
+                    helperText="메뉴별 가격 입력 단계에서 이 이름의 가격 칸이 생길어요."
+                    errorText={!column.label.trim() ? "컬럼 이름을 입력해 주세요." : undefined}
                     onValueChange={(value) => updateCategoryPriceColumn(index, { label: value })}
                   />
                   <div className="flex flex-wrap gap-2">
@@ -3137,7 +3138,7 @@ function MenuCategoryForm({
                       type="button"
                       onClick={() => moveCategoryPriceColumn(index, -1)}
                       disabled={index === 0}
-                      className="site-button site-button-outline"
+                      className="am-btn"
                       aria-label={`${column.label || `컬럼 ${index + 1}`} 위로 이동`}
                     >
                       <ArrowUp size={16} className="inline-block align-text-bottom" aria-hidden="true" />
@@ -3146,7 +3147,7 @@ function MenuCategoryForm({
                       type="button"
                       onClick={() => moveCategoryPriceColumn(index, 1)}
                       disabled={index === categoryPriceColumns.length - 1}
-                      className="site-button site-button-outline"
+                      className="am-btn"
                       aria-label={`${column.label || `컬럼 ${index + 1}`} 아래로 이동`}
                     >
                       <ArrowDown size={16} className="inline-block align-text-bottom" aria-hidden="true" />
@@ -3154,14 +3155,14 @@ function MenuCategoryForm({
                     <button
                       type="button"
                       onClick={() => updateCategoryPriceColumn(index, { visible: !column.visible })}
-                      className="site-button site-button-outline"
+                      className="am-btn"
                     >
                       {column.visible ? "표시" : "숨김"}
                     </button>
                     <button
                       type="button"
                       onClick={() => removeCategoryPriceColumn(index)}
-                      className="site-button site-button-outline"
+                      className="am-btn"
                     >
                       삭제
                     </button>
@@ -3170,11 +3171,11 @@ function MenuCategoryForm({
               </div>
             ))}
             {categoryPriceColumns.length === 0 && (
-              <EmptyState>아직 설정된 가격 옵션 컬럼이 없습니다. HOT / ICE / LARGE 같은 공통 가격 컬럼을 추가할 수 있습니다.</EmptyState>
+              <EmptyState>아직 설정된 가격 옵션 컬럼이 없어요. HOT / ICE / LARGE 같은 공통 가격 컬럼을 추가할 수 있어요.</EmptyState>
             )}
           </div>
           <p className={`mt-3 break-keep text-support font-medium leading-relaxed ${categoryPriceColumnValidationMessage ? "text-red-600" : "text-zinc-600"}`}>
-            {categoryPriceColumnValidationMessage || `가격 옵션 컬럼은 카테고리당 최대 ${effectiveMaxCategoryPriceColumns}개까지 사용할 수 있습니다.`}
+            {categoryPriceColumnValidationMessage || `가격 옵션 컬럼은 카테고리당 최대 ${effectiveMaxCategoryPriceColumns}개까지 사용할 수 있어요.`}
           </p>
         </section>
       )}
@@ -3208,7 +3209,7 @@ function MenuCategoryForm({
           </SubmitButton>
         )}
         {!basicEditor && onCancel && (
-          <button type="button" onClick={onCancel} className="site-button site-button-outline">
+          <button type="button" onClick={onCancel} className="am-btn">
             {cancelLabel}
           </button>
         )}
@@ -3225,7 +3226,7 @@ function MenuCategoryForm({
       {draftOnly && !basicEditor && (
         <>
           <p className="break-keep text-right text-support font-medium leading-relaxed text-zinc-600">
-            변경 내용은 메뉴 관리 탭에 임시 반영됩니다.
+            변경 내용은 메뉴 관리 탭에 임시 반영돼요.
           </p>
           {draftFeedback && <p className="site-notice site-notice-success px-4 py-3 text-right text-support font-medium leading-relaxed">{draftFeedback}</p>}
         </>
@@ -3541,23 +3542,23 @@ function MenuItemForm({
     priceVisibleValue &&
     (hasVisiblePriceColumnValue ? visiblePriceColumnTimeSaleRows.length > 0 : hasNumericBasePrice);
   const timeSaleBlockedMessage = isOptionsMode
-      ? "옵션 가격이 있는 메뉴에는 타임세일을 사용할 수 없습니다."
+      ? "옵션 가격이 있는 메뉴에는 타임세일을 사용할 수 없어요."
       : isDirectPriceTextMode
-        ? "직접 표시 문구는 할인 계산에 사용할 수 없어 타임세일을 적용할 수 없습니다."
+        ? "직접 표시 문구는 할인 계산에 사용할 수 없어 타임세일을 적용할 수 없어요."
       : hasVisiblePriceColumnValue && visiblePriceColumnTimeSaleRows.length === 0
-        ? "가격이 입력된 옵션에만 타임세일을 적용할 수 있습니다."
+        ? "가격이 입력된 옵션에만 타임세일을 적용할 수 있어요."
         : !priceVisibleValue
-          ? "가격을 숨긴 메뉴에는 타임세일을 사용할 수 없습니다."
+          ? "가격을 숨긴 메뉴에는 타임세일을 사용할 수 없어요."
           : !hasVisiblePriceColumnValue && !hasNumericBasePrice
-            ? "숫자 가격이 있는 메뉴에만 타임세일을 사용할 수 있습니다."
+            ? "숫자 가격이 있는 메뉴에만 타임세일을 사용할 수 있어요."
             : "";
   const timeSalePriceNumber = parseTimeSalePriceInputToWon(timeSalePrice);
   const invalidPriceColumnTarget = activePriceColumnTimeSaleTargets
     .map((target) => {
       const row = visiblePriceColumnTimeSaleRows.find((entry) => entry.priceColumnId === target.priceColumnId);
       const salePriceNumber = parseTimeSalePriceInputToWon(target.salePrice);
-      if (!Number.isFinite(salePriceNumber) || salePriceNumber <= 0) return "타임세일 할인가를 4.5 또는 4500처럼 입력해주세요.";
-      if (row && salePriceNumber >= row.originalPrice) return "타임세일 가격은 기존 가격보다 낮아야 합니다.";
+      if (!Number.isFinite(salePriceNumber) || salePriceNumber <= 0) return "타임세일 할인가를 4.5 또는 4500처럼 입력해 주세요.";
+      if (row && salePriceNumber >= row.originalPrice) return "타임세일 가격은 기존 가격보다 낮아야 해요.";
       return "";
     })
     .find(Boolean) ?? "";
@@ -3593,33 +3594,33 @@ function MenuItemForm({
     );
   const timeSaleInvalidReason =
     canManageTimeSales && effectiveTimeSaleEnabled && !timeSaleEligible
-      ? timeSaleBlockedMessage || "타임세일 설정 조건을 확인해주세요."
+      ? timeSaleBlockedMessage || "타임세일 설정 조건을 확인해 주세요."
       : canManageTimeSales && effectiveTimeSaleEnabled && !timeSaleName.trim()
-        ? "타임세일 이름을 입력해주세요."
+        ? "타임세일 이름을 입력해 주세요."
         : canManageTimeSales && effectiveTimeSaleEnabled && hasVisiblePriceColumnValue && activePriceColumnTimeSaleTargets.length === 0
-          ? "타임세일을 적용할 옵션 가격을 하나 이상 입력해주세요."
+          ? "타임세일을 적용할 옵션 가격을 하나 이상 입력해 주세요."
         : canManageTimeSales && effectiveTimeSaleEnabled && hasVisiblePriceColumnValue && invalidPriceColumnTarget
           ? invalidPriceColumnTarget
         : canManageTimeSales && effectiveTimeSaleEnabled && !hasVisiblePriceColumnValue && (!Number.isFinite(timeSalePriceNumber) || timeSalePriceNumber <= 0)
-          ? "타임세일 할인가를 4.5 또는 4500처럼 입력해주세요."
+          ? "타임세일 할인가를 4.5 또는 4500처럼 입력해 주세요."
           : canManageTimeSales && effectiveTimeSaleEnabled && !hasVisiblePriceColumnValue && timeSalePriceNumber >= basePriceNumber
-            ? "타임세일 할인가는 기본 가격보다 낮아야 합니다."
+            ? "타임세일 할인가는 기본 가격보다 낮아야 해요."
             : canManageTimeSales && effectiveTimeSaleEnabled && (!Number.isFinite(timeSaleStartsAtMs) || !Number.isFinite(timeSaleEndsAtMs))
-              ? "타임세일 시작/종료 일시를 입력해주세요."
+              ? "타임세일 시작/종료 일시를 입력해 주세요."
               : canManageTimeSales && effectiveTimeSaleEnabled && timeSaleEndsAtMs <= timeSaleStartsAtMs
-                ? "타임세일 종료 일시는 시작 일시보다 뒤여야 합니다."
+                ? "타임세일 종료 일시는 시작 일시보다 뒤여야 해요."
                 : canManageTimeSales && effectiveTimeSaleEnabled && timeSaleScheduleType === "daily_window" && (!normalizedTimeSaleDailyStartTime || !normalizedTimeSaleDailyEndTime)
-                  ? "매일 시작 시간과 종료 시간을 입력해주세요."
+                  ? "매일 시작 시간과 종료 시간을 입력해 주세요."
                 : canManageTimeSales && effectiveTimeSaleEnabled && timeSaleScheduleType === "daily_window" && timeSaleDailyEndMinutes === timeSaleDailyStartMinutes
-                  ? "매일 종료 시간은 시작 시간보다 늦어야 합니다."
+                  ? "매일 종료 시간은 시작 시간보다 늦어야 해요."
                 : canManageTimeSales && effectiveTimeSaleEnabled && timeSaleScheduleType === "daily_window" && timeSaleDailyEndMinutes < timeSaleDailyStartMinutes
-                  ? "자정을 넘기는 반복 할인은 아직 지원하지 않습니다."
+                  ? "자정을 넘기는 반복 할인은 아직 지원하지 않아요."
                 : canManageTimeSales && effectiveTimeSaleEnabled && timeSaleScheduleType === "daily_window" && !dailyWindowHasValidOccurrence
-                  ? "행사 기간 안에 적용 가능한 반복 시간대가 없습니다."
+                  ? "행사 기간 안에 적용 가능한 반복 시간대가 없어요."
                 : canManageTimeSales && effectiveTimeSaleEnabled && timeSaleDisplayTextRequired && !normalizedTimeSaleDisplayText
-                  ? "타임세일 표시 문구를 입력해주세요."
+                  ? "타임세일 표시 문구를 입력해 주세요."
                 : canManageTimeSales && effectiveTimeSaleEnabled && normalizedTimeSaleDisplayText.length > TIME_SALE_DISPLAY_TEXT_MAX_LENGTH
-                  ? `타임세일 표시 문구는 ${TIME_SALE_DISPLAY_TEXT_MAX_LENGTH}자 이내로 입력해주세요.`
+                  ? `타임세일 표시 문구는 ${TIME_SALE_DISPLAY_TEXT_MAX_LENGTH}자 이내로 입력해 주세요.`
                 : "";
   const singlePriceInvalid = isSingleMode && !usesOptionColumnPrices && (isDirectPriceTextMode ? !priceLabelValue.trim() : !priceValue.trim());
   const optionsPriceInvalid = isOptionsMode && !hasDraftPriceOption;
@@ -3632,8 +3633,8 @@ function MenuItemForm({
     );
   const singlePriceErrorText = attemptedItemSubmit && singlePriceInvalid
     ? isDirectPriceTextMode
-      ? "표시 문구를 입력해주세요."
-      : `${labels.priceLabel}을 숫자로 입력해주세요.`
+      ? "표시 문구를 입력해 주세요."
+      : `${labels.priceLabel}을 숫자로 입력해 주세요.`
     : undefined;
   const isCustomBadge = selectedBadgeLabel === MENU_BADGE_CUSTOM_VALUE;
   const customBadgeTooLong = isCustomBadge && customBadgeLabel.length > MENU_BADGE_MAX_LENGTH;
@@ -3643,24 +3644,24 @@ function MenuItemForm({
     catch (error) { orderCustomizationError = error instanceof Error ? error.message : "상품 옵션 설정을 확인해 주세요."; }
   }
   const itemSaveDisabledReason = nameInvalid
-    ? `${labels.itemNameLabel}을 입력해야 반영할 수 있습니다.`
+    ? `${labels.itemNameLabel}을 입력해야 반영할 수 있어요.`
     : categoryInvalid
-      ? `${labels.categoryLabel}을 선택해야 반영할 수 있습니다.`
+      ? `${labels.categoryLabel}을 선택해야 반영할 수 있어요.`
       : singlePriceInvalid
         ? isDirectPriceTextMode
-          ? "표시 문구를 입력해야 반영할 수 있습니다."
-          : `${labels.priceLabel}을 숫자로 입력해야 반영할 수 있습니다.`
+          ? "표시 문구를 입력해야 반영할 수 있어요."
+          : `${labels.priceLabel}을 숫자로 입력해야 반영할 수 있어요.`
         : priceColumnValueInvalid
           ? "옵션별 가격을 하나 이상 입력해 주세요."
         : optionsPriceInvalid
-          ? "옵션별 가격을 1개 이상 추가해야 반영할 수 있습니다."
+          ? "옵션별 가격을 1개 이상 추가해야 반영할 수 있어요."
         : draftPriceOptionLimitExceeded
           ? priceOptionLimitMessage
         : draftPriceOptionInvalid
-          ? "가격 옵션의 옵션명과 가격 또는 표시용 가격을 입력해야 반영할 수 있습니다."
+          ? "가격 옵션의 옵션명과 가격 또는 표시용 가격을 입력해야 반영할 수 있어요."
             : customBadgeTooLong
-              ? `배지 문구는 최대 ${MENU_BADGE_MAX_LENGTH}자까지 입력할 수 있습니다.`
-              : imageUploadPending ? "이미지 업로드가 끝난 후 저장할 수 있습니다."
+              ? `배지 문구는 최대 ${MENU_BADGE_MAX_LENGTH}자까지 입력할 수 있어요.`
+              : imageUploadPending ? "이미지 업로드가 끝난 후 저장할 수 있어요."
               : productOptionEditing ? "수정 중인 상품 옵션을 등록해 주세요."
               : orderCustomizationError || timeSaleInvalidReason;
   const itemDraftSaveDisabled =
@@ -3914,12 +3915,12 @@ function MenuItemForm({
     const priceLabel = draftPriceOptionPriceLabel.trim();
 
     if (!label) {
-      setDraftPriceOptionError("옵션명을 입력해주세요.");
+      setDraftPriceOptionError("옵션명을 입력해 주세요.");
       return;
     }
 
     if (!price && !priceLabel) {
-      setDraftPriceOptionError("옵션 가격 또는 표시용 가격을 입력해주세요.");
+      setDraftPriceOptionError("옵션 가격 또는 표시용 가격을 입력해 주세요.");
       return;
     }
 
@@ -3953,12 +3954,12 @@ function MenuItemForm({
 
     const trimmedName = nameValue.trim();
     if (!trimmedName) {
-      toast.error("메뉴명을 먼저 입력해주세요.");
+      toast.error("메뉴명을 먼저 입력해 주세요.");
       return;
     }
 
     if (aiDescriptionUsageExceeded) {
-      toast.error(`AI 크레딧이 부족합니다. AI 설명 작성은 1크레딧이 필요합니다. 현재 보유 AI 크레딧: ${Math.max(0, aiDescriptionUsage.limit - aiDescriptionUsage.used)}개`);
+      toast.error(`AI 크레딧이 부족해요. AI 설명 작성은 1크레딧이 필요해요. 현재 보유 AI 크레딧: ${Math.max(0, aiDescriptionUsage.limit - aiDescriptionUsage.used)}개`);
       return;
     }
 
@@ -3997,7 +3998,7 @@ function MenuItemForm({
       onAiDescriptionUsageChange(result.usage);
       toast.success(result.message);
     } catch {
-      toast.error("AI 설명 작성 중 오류가 발생했습니다. 다시 시도해주세요.");
+      toast.error("AI 설명 작성 중 오류가 발생했어요. 다시 시도해 주세요.");
     } finally {
       setIsGeneratingDescription(false);
       setDescriptionOverwritePending(false);
@@ -4161,7 +4162,7 @@ function MenuItemForm({
                   />
                   <div className="mt-2 flex items-start justify-between gap-3 type-footnote text-zinc-600">
                     <span className={`break-keep ${customBadgeTooLong ? "text-red-600" : ""}`}>
-                      {customBadgeTooLong ? `배지 문구는 최대 ${MENU_BADGE_MAX_LENGTH}자까지 입력할 수 있습니다.` : "배지는 메뉴판에 작게 표시되는 문구입니다."}
+                      {customBadgeTooLong ? `배지 문구는 최대 ${MENU_BADGE_MAX_LENGTH}자까지 입력할 수 있어요.` : "배지는 메뉴판에 작게 표시되는 문구예요."}
                     </span>
                     <span className={`shrink-0 ${customBadgeTooLong ? "text-red-600" : ""}`}>{customBadgeLabel.length} / {MENU_BADGE_MAX_LENGTH}</span>
                   </div>
@@ -4187,7 +4188,7 @@ function MenuItemForm({
             name="item_price_visible"
             variant={basicEditor ? "tile" : undefined}
             label={basicEditor ? "가격 표시" : `공개 메뉴판에 ${labels.priceLabel} 표시`}
-            description={basicEditor ? undefined : `끄면 공개 메뉴판에서 이 ${labels.itemLabel}의 ${labels.priceLabel} 정보가 숨겨집니다.`}
+            description={basicEditor ? undefined : `끄면 공개 메뉴판에서 이 ${labels.itemLabel}의 ${labels.priceLabel} 정보가 숨겨져요.`}
             defaultChecked={priceVisibleValue}
             onCheckedChange={(checked) => {
               setPriceVisibleValue(checked);
@@ -4198,7 +4199,7 @@ function MenuItemForm({
   );
   const basicPriceDisplayField = basicEditor && supportsPriceDisplayMode && priceDisplayMode && onPriceDisplayModeChange && !isDirectPriceTextMode && (
     <div className="am-field">
-      <AmFieldHead label="표시 형식" help="이 메뉴판의 숫자 가격을 공개 메뉴판에 표시하는 형식입니다. 모든 메뉴에 함께 적용됩니다." />
+      <AmFieldHead label="표시 형식" help="이 메뉴판의 숫자 가격을 공개 메뉴판에 표시하는 형식이에요. 모든 메뉴에 함께 적용돼요." />
       <div className="am-segment" role="group" aria-label="가격 표시 형식">
         {([{ value: "compact_decimal", label: "간단 · 4.5" }, { value: "krw", label: "원화 · 4,500원" }] as const).map(option => (
           <button key={option.value} type="button" aria-pressed={priceDisplayMode === option.value} onClick={() => onPriceDisplayModeChange(normalizePriceDisplayMode(option.value, null))}>{option.label}</button>
@@ -4208,7 +4209,7 @@ function MenuItemForm({
   );
   const timeSaleDisplayField = (
     <div>
-      <FieldLabel><LabelWithHelp help="종료 일시, 카운트다운 또는 원하는 문구를 표시할 수 있습니다.">표시 방식</LabelWithHelp></FieldLabel>
+      <FieldLabel><LabelWithHelp help="종료 일시, 카운트다운 또는 원하는 문구를 표시할 수 있어요.">표시 방식</LabelWithHelp></FieldLabel>
       <Select
         form={formId}
         name="item_time_sale_display_mode"
@@ -4238,7 +4239,7 @@ function MenuItemForm({
         <option value="message_and_countdown">문구 + 카운트다운 · 오늘만 특별 할인가 · 00:42:18</option>
       </Select>
       {!basicEditor && <p className="mt-2 break-keep type-footnote text-zinc-600">
-        문구 표시는 마감 시각을 차분하게 보여주고, 카운트다운은 남은 시간을 1초 단위로 보여줍니다.
+        문구 표시는 마감 시각을 차분하게 보여주고, 카운트다운은 남은 시간을 1초 단위로 보여 줘요.
       </p>}
     </div>
   );
@@ -4255,11 +4256,11 @@ function MenuItemForm({
             target="menu-item-draft"
             recordId={item?.id ?? "new-item"}
             currentUrl={displayImageUrl}
-            description="메뉴판에 표시할 상품 이미지를 등록하세요. 사용을 끄면 이미지만 숨기고, 등록한 이미지는 보관됩니다."
+            description="메뉴판에 표시할 상품 이미지를 등록하세요. 사용을 끄면 이미지만 숨기고, 등록한 이미지는 보관돼요."
             fileGuidance="PNG, JPG, WebP · 최대 5MB"
-            uploadSuccessMessage="새 상품 이미지를 불러왔습니다."
+            uploadSuccessMessage="새 상품 이미지를 불러왔어요."
             deleteConfirmTitle="이 메뉴 이미지를 삭제할까요?"
-            deleteConfirmDescription="삭제해도 하단의 저장을 누르기 전까지 공개 메뉴판에는 반영되지 않습니다."
+            deleteConfirmDescription="삭제해도 하단의 저장을 누르기 전까지 공개 메뉴판에는 반영되지 않아요."
             onDraftImageChange={(draft) => {
               setDraftImageState(draft);
               updateDraftItem({ imageUrl: draft.imageUrl, imagePath: draft.imagePath, imageAction: draft.imageAction });
@@ -4271,11 +4272,11 @@ function MenuItemForm({
           <h4 className="type-label inline-flex items-center gap-2 text-zinc-950">
             이미지
             <HelpTooltip label="이미지 도움말">
-              이미지는 선택 사항입니다. 등록한 메뉴 이미지는 이미지형 메뉴판 배치에 사용할 수 있습니다.
+              이미지는 선택 사항이에요. 등록한 메뉴 이미지는 이미지형 메뉴판 배치에 사용할 수 있어요.
             </HelpTooltip>
           </h4>
           <p className="mt-2 text-support font-medium leading-relaxed text-zinc-600">
-            이미지가 있는 메뉴는 공개 메뉴판에서 이미지형 배치로 표시됩니다.
+            이미지가 있는 메뉴는 공개 메뉴판에서 이미지형 배치로 표시돼요.
           </p>
           </>}
           <div className={basicEditor ? "site-stack-copy" : "mt-4"}>
@@ -4285,16 +4286,16 @@ function MenuItemForm({
             editorLayout={basicEditor}
             disabled={basicEditor && !imageEnabled}
             onUploadPendingChange={setImageUploadPending}
-            labelAction={basicEditor ? <div className="site-action-row" data-wrap="nowrap"><span className="type-label">사용 여부</span><Switch aria-label="상품 이미지 사용 여부" size="sm" checked={imageEnabled} onCheckedChange={checked => { setImageEnabled(checked); updateDraftItem({ imageEnabled: checked }); }} /><HelpTooltip label="상품 이미지 사용 도움말">끄면 메뉴의 상품 이미지만 숨깁니다. 등록한 이미지는 보관되며 다시 켜면 표시됩니다.</HelpTooltip></div> : undefined}
+            labelAction={basicEditor ? <div className="site-action-row" data-wrap="nowrap"><span className="type-label">사용 여부</span><Switch aria-label="상품 이미지 사용 여부" size="sm" checked={imageEnabled} onCheckedChange={checked => { setImageEnabled(checked); updateDraftItem({ imageEnabled: checked }); }} /><HelpTooltip label="상품 이미지 사용 도움말">끄면 메뉴의 상품 이미지만 숨길어요. 등록한 이미지는 보관되며 다시 켜면 표시돼요.</HelpTooltip></div> : undefined}
             menuId={menuId}
             target="menu-item-draft"
             recordId={item?.id ?? "new-item"}
             currentUrl={displayImageUrl}
             description={basicEditor ? "메뉴판에 표시할 상품 이미지를 등록하세요." : undefined}
             fileGuidance={basicEditor ? "PNG, JPG, WebP · 최대 5MB" : undefined}
-            uploadSuccessMessage={basicEditor ? "새 상품 이미지를 불러왔습니다." : "새 이미지는 저장 후 공개 메뉴판에 반영됩니다."}
+            uploadSuccessMessage={basicEditor ? "새 상품 이미지를 불러왔어요." : "새 이미지는 저장 후 공개 메뉴판에 반영돼요."}
             deleteConfirmTitle="이 메뉴 이미지를 삭제할까요?"
-            deleteConfirmDescription="삭제해도 하단의 저장을 누르기 전까지 공개 메뉴판에는 반영되지 않습니다."
+            deleteConfirmDescription="삭제해도 하단의 저장을 누르기 전까지 공개 메뉴판에는 반영되지 않아요."
             onDraftImageChange={(draft) => {
               setDraftImageState(draft);
               updateDraftItem({
@@ -4332,7 +4333,7 @@ function MenuItemForm({
             defaultValue={sortOrderValue}
             placeholder="정렬 순서를 입력하세요"
             required
-            helperText="숫자가 낮을수록 먼저 표시됩니다."
+            helperText="숫자가 낮을수록 먼저 표시돼요."
             onValueChange={(value) => {
               const nextSortOrder = Number(value);
               setSortOrderValue(nextSortOrder);
@@ -4360,7 +4361,7 @@ function MenuItemForm({
               name="item_is_sold_out"
               compact={basicEditor}
               label={basicEditor ? "품절 여부" : "품절 처리"}
-              description={basicEditor ? undefined : "켜면 메뉴판 구성 저장 후 공개 메뉴판에서 품절 상태로 표시됩니다."}
+              description={basicEditor ? undefined : "켜면 메뉴판 구성 저장 후 공개 메뉴판에서 품절 상태로 표시돼요."}
               defaultChecked={soldOutValue}
               onText="품절"
               offText="판매 중"
@@ -4386,7 +4387,7 @@ function MenuItemForm({
           {!allowDirectItem && categories.length === 0 && <option value="">{labels.categoryLabel}을 선택하세요</option>}
           {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
         </Select>
-        {categoryInvalid && <p className="am-error">{labels.categoryLabel}을 선택해주세요.</p>}
+        {categoryInvalid && <p className="am-error">{labels.categoryLabel}을 선택해 주세요.</p>}
       </div>
       <div className="am-field">
         <AmFieldHead htmlFor={`${formId}-name`} label={labels.itemNameLabel} required length={nameValue.length} max={nameMax} />
@@ -4397,16 +4398,16 @@ function MenuItemForm({
             if (item) updateDraftItem({ name: event.target.value });
             if (!item) onDraftNameChange?.(event.target.value);
           }} />
-        {nameInvalid && <p className="am-error">{!nameValue.trim() ? `${labels.itemNameLabel}을 입력해주세요.` : `최대 ${nameMax}자까지 입력 가능합니다`}</p>}
+        {nameInvalid && <p className="am-error">{!nameValue.trim() ? `${labels.itemNameLabel}을 입력해 주세요.` : `최대 ${nameMax}자까지 입력 가능해요`}</p>}
       </div>
       <div className="am-field">
-        <AmFieldHead htmlFor={`${formId}-set-name`} label="보조 언어명" help="한국어 메뉴명 아래에 작게 함께 표시됩니다." length={setNameValue.length} max={MENU_FIELD_LIMITS.menuItems.setName} />
+        <AmFieldHead htmlFor={`${formId}-set-name`} label="보조 언어명" help="한국어 메뉴명 아래에 작게 함께 표시돼요." length={setNameValue.length} max={MENU_FIELD_LIMITS.menuItems.setName} />
         <input id={`${formId}-set-name`} className="am-input" name="item_set_name" form={formId} value={setNameValue} maxLength={MENU_FIELD_LIMITS.menuItems.setName} placeholder="예: BASIL CREAM LATTE"
           onChange={(event) => { setSetNameValue(event.target.value); updateDraftItem({ setName: event.target.value }); }} />
       </div>
       {capabilities.itemDescription ? (
         <div className="am-field">
-          <AmFieldHead htmlFor={`${formId}-description`} label={labels.itemDescriptionLabel} help="보조 언어명 하단에 표시됩니다. AI가 작성한 문구는 참고용 초안이니 실제 메뉴 정보와 맞는지 확인해 주세요." length={descriptionValue.length} max={descriptionMax}
+          <AmFieldHead htmlFor={`${formId}-description`} label={labels.itemDescriptionLabel} help="보조 언어명 하단에 표시돼요. AI가 작성한 문구는 참고용 초안이니 실제 메뉴 정보와 맞는지 확인해 주세요." length={descriptionValue.length} max={descriptionMax}
             action={<button type="button" className="am-ai-link" disabled={isGeneratingDescription || aiDescriptionUsageExceeded} onClick={requestAiDescriptionGeneration} aria-label="AI 설명 작성 · 1크레딧">
               {isGeneratingDescription ? <><LoadingSpinner className="h-3 w-3" />작성 중...</> : <><Sparkles size={14} aria-hidden="true" />AI로 작성 · 1</>}
             </button>} />
@@ -4416,7 +4417,7 @@ function MenuItemForm({
       ) : <input type="hidden" name="item_description" value="" form={formId} />}
       {capabilities.originInfo && (
         <div className="am-field">
-          <AmFieldHead htmlFor={`${formId}-origin`} label="원산지 정보" help="원산지 및 알레르기 정보는 실제 제공 상품 기준으로 직접 확인 후 입력해주세요. 예: 원두 브라질/콜롬비아, 돼지고기 국내산" length={originInfoValue.length} max={MENU_FIELD_LIMITS.menuItems.originInfo} />
+          <AmFieldHead htmlFor={`${formId}-origin`} label="원산지 정보" help="원산지 및 알레르기 정보는 실제 제공 상품 기준으로 직접 확인 후 입력해 주세요. 예: 원두 브라질/콜롬비아, 돼지고기 국내산" length={originInfoValue.length} max={MENU_FIELD_LIMITS.menuItems.originInfo} />
           <textarea id={`${formId}-origin`} className="am-textarea" name="item_origin_info" form={formId} value={originInfoValue} maxLength={MENU_FIELD_LIMITS.menuItems.originInfo} placeholder="원산지나 주요 재료 정보를 입력하세요"
             onChange={(event) => { setOriginInfoValue(event.target.value); updateDraftItem({ originInfo: event.target.value }); }} />
         </div>
@@ -4425,7 +4426,7 @@ function MenuItemForm({
   );
   const basicPriceInputModeField = basicEditor && isSingleMode && !usesOptionColumnPrices && canManageCategoryPriceColumns && (
     <div className="am-field">
-      <AmFieldHead label="입력 방식" help="숫자 가격은 4500처럼 입력하면 표시 형식으로 자동 변환합니다. 직접 문구는 4.5/5.5처럼 그대로 보여줄 문구를 입력합니다." />
+      <AmFieldHead label="입력 방식" help="숫자 가격은 4500처럼 입력하면 표시 형식으로 자동 변환해요. 직접 문구는 4.5/5.5처럼 그대로 보여줄 문구를 입력해요." />
       <div className="am-segment" role="group" aria-label="가격 입력 방식">
         {([{ value: "number", label: "숫자 가격" }, { value: "text", label: "직접 문구" }] as const).map((option) => (
           <button key={option.value} type="button" aria-pressed={singlePriceInputMode === option.value} onClick={() => {
@@ -4448,13 +4449,13 @@ function MenuItemForm({
   );
   const columnFillButton = (effectiveDraftPriceColumnValues.length > 1 || optionColumnPriceState === "base-only") && (
     <div>
-      <button type="button" className={basicEditor ? "am-btn am-btn-sm" : "site-button site-button-outline site-button-compact"} disabled={columnFillDisabled} onClick={fillAllPriceColumns}>
+      <button type="button" className={basicEditor ? "am-btn am-btn-sm" : "am-btn am-btn-sm"} disabled={columnFillDisabled} onClick={fillAllPriceColumns}>
         {columnFillDisabled || columnFillPrice == null ? "모든 옵션에 같은 가격 넣기" : `모든 옵션에 ${columnFillPrice.toLocaleString("ko-KR")}원 넣기`}
       </button>
     </div>
   );
   const renderPriceCard = (body: ReactNode) => basicEditor ? (
-    <AmCard title="가격" audience="customer" help="단일 가격은 하나의 가격을, 옵션별 가격은 HOT/ICE나 사이즈처럼 여러 가격을 보여줍니다." data-editor-item-price="">
+    <AmCard title="가격" audience="customer" help="단일 가격은 하나의 가격을, 옵션별 가격은 HOT/ICE나 사이즈처럼 여러 가격을 보여 줘요." data-editor-item-price="">
       {orderedWithCourse && <AmNotice>코스 안에서는 이 가격이 손님에게 보이지 않고, 주문은 코스 가격({Number(currentCourse?.course_price).toLocaleString("ko-KR")}원)으로 돼요. 일반 카테고리로 옮기면 이 가격으로 보이고 주문돼요.</AmNotice>}
       {body}
     </AmCard>
@@ -4463,24 +4464,24 @@ function MenuItemForm({
       <h4 className="type-label inline-flex items-center gap-2 text-zinc-950">
         가격 설정
         <HelpTooltip label="가격 설정 도움말">
-          단일 가격은 하나의 가격을 보여줄 때 사용하고, 옵션별 가격은 HOT/ICE나 사이즈별 가격처럼 여러 가격을 보여줄 때 사용합니다.
+          단일 가격은 하나의 가격을 보여줄 때 사용하고, 옵션별 가격은 HOT/ICE나 사이즈별 가격처럼 여러 가격을 보여줄 때 사용해요.
         </HelpTooltip>
       </h4>
       {body}
     </section>
   );
   const basicTimeSaleFields = canManageTimeSales && (
-    <AmCard title="타임 세일" help={`숫자 가격 메뉴에 적용할 수 있습니다. 메뉴판당 최대 ${MAX_TIME_SALES_PER_MENU_SITE}개까지 등록할 수 있습니다.`} data-editor-item-time-sale=""
+    <AmCard title="타임 세일" help={`숫자 가격 메뉴에 적용할 수 있어요. 메뉴판당 최대 ${MAX_TIME_SALES_PER_MENU_SITE}개까지 등록할 수 있어요.`} data-editor-item-time-sale=""
       tools={<Checkbox form={formId} name="item_time_sale_enabled" label={<span className="am-visually-hidden">타임 세일 사용</span>} defaultChecked={effectiveTimeSaleEnabled} canTurnOn={timeSaleEligible || effectiveTimeSaleEnabled} blockedMessage={timeSaleBlockedMessage} onCheckedChange={checked => {
         setTimeSaleEnabled(checked); setTimeSaleActive(checked); updateDraftItem({ timeSale: { enabled: checked, active: checked } });
       }} />}>
-      {isDirectPriceTextMode && <p className="am-note">숫자 가격을 선택하면 타임 세일을 사용할 수 있습니다.</p>}
+      {isDirectPriceTextMode && <p className="am-note">숫자 가격을 선택하면 타임 세일을 사용할 수 있어요.</p>}
       {effectiveTimeSaleEnabled && <>
         <input type="hidden" form={formId} name="item_time_sale_name" value={timeSaleName} />
         {timeSaleActive && <input type="hidden" form={formId} name="item_time_sale_active" value="on" />}
         <input type="hidden" form={formId} name="item_time_sale_schedule_type" value={timeSaleScheduleType} />
         <div className="am-field">
-          <AmFieldHead label="할인 일정" help="한 번만 적용은 시작 일시부터 종료 일시까지 한 번, 매일 적용은 행사 기간 안에서 매일 같은 시간대에 적용합니다." />
+          <AmFieldHead label="할인 일정" help="한 번만 적용은 시작 일시부터 종료 일시까지 한 번, 매일 적용은 행사 기간 안에서 매일 같은 시간대에 적용해요." />
           <div className="am-segment" role="group" aria-label="할인 일정">
             {([{ value: "once", label: "한 번만" }, { value: "daily_window", label: "매일 같은 시간" }] as const).map(option => <button key={option.value} type="button" aria-pressed={timeSaleScheduleType === option.value} onClick={() => { setTimeSaleScheduleType(option.value); updateDraftItem({ timeSale: { scheduleType: option.value } }); }}>{option.label}</button>)}
           </div>
@@ -4554,7 +4555,7 @@ function MenuItemForm({
       {basicEditor ? basicIdentityCard : <section className="site-section site-editor-subpanel p-4">
         <h4 className={basicEditor ? "type-content-title" : "type-label text-zinc-950"}>{basicEditor ? "메뉴 아이템 기본 설정" : "기본 정보"}</h4>
         {!basicEditor && <p className="mt-1 break-keep text-support font-semibold leading-relaxed text-zinc-600">
-          {labels.itemLabel}의 소속, 이름, 설명, 원산지 정보를 입력합니다.
+          {labels.itemLabel}의 소속, 이름, 설명, 원산지 정보를 입력해요.
         </p>}
         <div className="mt-4 grid gap-4 md:grid-cols-2" data-editor-item-identity={basicEditor ? "" : undefined}>
           <div>
@@ -4579,9 +4580,9 @@ function MenuItemForm({
             </Select>
             {(!basicEditor || categoryInvalid) && <p className={`mt-2 break-keep text-support font-medium leading-relaxed ${categoryInvalid ? "text-red-600" : "text-zinc-600"}`}>
               {categoryInvalid
-                ? `${labels.categoryLabel}을 선택해주세요.`
+                ? `${labels.categoryLabel}을 선택해 주세요.`
                 : allowDirectItem && !categoryId
-                  ? `이 ${labels.itemLabel}는 현재 메뉴 페이지에 단독으로 표시됩니다.`
+                  ? `이 ${labels.itemLabel}는 현재 메뉴 페이지에 단독으로 표시돼요.`
                   : `이 ${labels.itemLabel}가 표시될 ${labels.categoryLabel}을 선택하세요.`}
             </p>}
           </div>
@@ -4607,9 +4608,9 @@ function MenuItemForm({
             <div className="mt-2 flex items-center justify-between text-support font-medium">
               <span className={nameInvalid ? "text-red-600" : "text-zinc-600"}>
                 {!nameValue.trim()
-                  ? `${labels.itemNameLabel}을 입력해주세요.`
+                  ? `${labels.itemNameLabel}을 입력해 주세요.`
                   : nameValue.length > MENU_FIELD_LIMITS.menuItems.name
-                    ? `최대 ${MENU_FIELD_LIMITS.menuItems.name}자까지 입력 가능합니다`
+                    ? `최대 ${MENU_FIELD_LIMITS.menuItems.name}자까지 입력 가능해요`
                     : ""}
               </span>
               <span className={nameValue.length > MENU_FIELD_LIMITS.menuItems.name ? "text-red-600" : "text-zinc-600"}>{nameValue.length} / {MENU_FIELD_LIMITS.menuItems.name}</span>
@@ -4631,7 +4632,7 @@ function MenuItemForm({
             />
             <div className="mt-2 flex items-start justify-between gap-3 type-footnote text-zinc-600">
               <span className="break-keep">
-                한국어 메뉴명 아래에 작게 함께 표시됩니다.{!basicEditor && " 언어 전환 화면에서는 원래 한글 메뉴명이 보조 줄로 표시됩니다."}
+                한국어 메뉴명 아래에 작게 함께 표시돼요.{!basicEditor && " 언어 전환 화면에서는 원래 한글 메뉴명이 보조 줄로 표시돼요."}
               </span>
               <span className="shrink-0">{setNameValue.length} / {MENU_FIELD_LIMITS.menuItems.setName}</span>
             </div>
@@ -4644,7 +4645,7 @@ function MenuItemForm({
                   type="button"
                   disabled={isGeneratingDescription || aiDescriptionUsageExceeded}
                   onClick={requestAiDescriptionGeneration}
-                  className={basicEditor ? "site-button site-button-ai site-button-compact" : "site-button site-button-outline inline-flex items-center justify-center"}
+                  className={basicEditor ? "am-btn am-btn-ai am-btn-sm" : "am-btn"}
                 >
                   {isGeneratingDescription ? (
                     <>
@@ -4663,7 +4664,7 @@ function MenuItemForm({
                 value={descriptionValue}
                 placeholder={labels.itemDescriptionPlaceholder}
                 maxLength={MENU_FIELD_LIMITS.menuItems.description}
-                helperText={basicEditor ? "보조 언어명 하단에 표시됩니다." : labels.itemDescriptionHelperText}
+                helperText={basicEditor ? "보조 언어명 하단에 표시돼요." : labels.itemDescriptionHelperText}
                 onValueChange={(value) => {
                   setDescriptionValue(value);
                   updateDraftItem({ description: value });
@@ -4674,7 +4675,7 @@ function MenuItemForm({
                 <AiUsageMeter label="AI 설명 작성" used={aiDescriptionUsage.used} limit={aiDescriptionUsage.limit} compact />
               </div>
               <p className="mt-2 break-keep type-footnote text-zinc-600">
-                AI가 생성한 문구는 참고용 초안입니다. 공개 전 실제 메뉴 정보와 일치하는지 직접 확인해주세요.
+                AI가 생성한 문구는 참고용 초안이에요. 공개 전 실제 메뉴 정보와 일치하는지 직접 확인해 주세요.
               </p>
               </>}
             </div>
@@ -4697,7 +4698,7 @@ function MenuItemForm({
                 }}
               />
               <p className="mt-2 break-keep type-footnote text-zinc-600">
-                원산지 및 알레르기 정보는 실제 제공 상품 기준으로 직접 확인 후 입력해주세요.
+                원산지 및 알레르기 정보는 실제 제공 상품 기준으로 직접 확인 후 입력해 주세요.
               </p>
             </div>
           )}
@@ -4714,8 +4715,8 @@ function MenuItemForm({
             <h5 className="type-label text-zinc-950">가격 입력 방식</h5>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {[
-                { value: "number" as const, label: "숫자 가격", description: "4500처럼 숫자로 입력하고 표시 형식으로 자동 변환합니다." },
-                { value: "text" as const, label: "직접 표시 문구", description: "4.5/5.5처럼 그대로 보여줄 문구를 입력합니다." },
+                { value: "number" as const, label: "숫자 가격", description: "4500처럼 숫자로 입력하고 표시 형식으로 자동 변환해요." },
+                { value: "text" as const, label: "직접 표시 문구", description: "4.5/5.5처럼 그대로 보여줄 문구를 입력해요." },
               ].map((option) => {
                 const selected = singlePriceInputMode === option.value;
                 return (
@@ -4751,7 +4752,7 @@ function MenuItemForm({
               <div>
                 <h5 className="type-label text-zinc-950">가격 표시 형식</h5>
                 <p className="mt-1 break-keep text-support font-medium leading-relaxed text-zinc-600">
-                  이 메뉴판의 숫자 가격을 공개 메뉴판에 표시하는 기본 형식입니다.
+                  이 메뉴판의 숫자 가격을 공개 메뉴판에 표시하는 기본 형식이에요.
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-2 rounded-none bg-white p-1">
@@ -4780,7 +4781,7 @@ function MenuItemForm({
           <>
             <div className="mt-4">
               <FieldLabel>
-                <LabelWithHelp help="단일 가격은 기본 가격 또는 표시용 가격을 한 번만 보여줍니다. 옵션별 가격은 여러 가격 문구를 보여줄 때 사용합니다.">
+                <LabelWithHelp help="단일 가격은 기본 가격 또는 표시용 가격을 한 번만 보여 줘요. 옵션별 가격은 여러 가격 문구를 보여줄 때 사용해요.">
                   가격 표시 방식
                 </LabelWithHelp>
               </FieldLabel>
@@ -4805,8 +4806,8 @@ function MenuItemForm({
                     {mode === "single" ? "단일 가격" : "옵션별 가격"}
                     <span className="mt-1 block text-support font-semibold leading-relaxed text-zinc-600">
                       {mode === "single"
-                        ? `기본 가격 또는 ${labels.priceLabelLabel}을 한 번만 보여줍니다.`
-                        : "HOT/ICE, 사이즈, 중량처럼 가격이 나뉘는 경우 사용합니다."}
+                        ? `기본 가격 또는 ${labels.priceLabelLabel}을 한 번만 보여 줘요.`
+                        : "HOT/ICE, 사이즈, 중량처럼 가격이 나뉘는 경우 사용해요."}
                     </span>
                   </span>
                 </label>
@@ -4826,7 +4827,7 @@ function MenuItemForm({
                 placeholder="예: 4.5/5.5"
                 requiredIndicator
                 maxLength={MENU_FIELD_LIMITS.menuItems.priceLabel}
-                helperText="입력한 문구가 공개 메뉴판 가격 자리에 그대로 표시됩니다."
+                helperText="입력한 문구가 공개 메뉴판 가격 자리에 그대로 표시돼요."
                 errorText={singlePriceErrorText}
                 onValueChange={(value) => {
                   setPriceLabelValue(value);
@@ -4844,7 +4845,7 @@ function MenuItemForm({
                 defaultValue={priceValue}
                 placeholder={labels.pricePlaceholder}
                 requiredIndicator
-                helperText="숫자만 입력해주세요. 예: 4500"
+                helperText="숫자만 입력해 주세요. 예: 4500"
                 errorText={singlePriceErrorText}
                 onValueChange={(value) => {
                   const numericValue = value.replace(/[^0-9]/g, "");
@@ -4856,14 +4857,14 @@ function MenuItemForm({
             {!basicEditor && basicPriceDisplayField}
             {isDirectPriceTextMode ? (
               <p className={basicEditor ? "am-warn" : "mt-2 break-keep text-support font-medium leading-relaxed text-amber-700"}>
-                직접 표시 문구는 할인 계산에 사용할 수 없어 타임세일을 적용할 수 없습니다.
+                직접 표시 문구는 할인 계산에 사용할 수 없어 타임세일을 적용할 수 없어요.
               </p>
             ) : null}
           </div>
         )}
         {canManageCategoryPriceColumns && !hasCategoryPriceColumns && priceOptions.some((option) => option.visible) && (
           <p className="site-notice site-notice-warning mt-4 px-4 py-3 text-support font-medium leading-relaxed">
-            기존 옵션별 가격 데이터가 있습니다. 새 가격 구조에서는 카테고리 옵션 컬럼 사용을 권장합니다.
+            기존 옵션별 가격 데이터가 있어요. 새 가격 구조에서는 카테고리 옵션 컬럼 사용을 권장해요.
           </p>
         )}
         {basicEditor && canManageCategoryPriceColumns && currentCategoryPriceColumns.length > 0 && (
@@ -4897,10 +4898,10 @@ function MenuItemForm({
               <div>
                 <h5 className="type-label text-zinc-950">옵션 컬럼 가격</h5>
                 <p className="mt-1 break-keep text-support font-medium leading-relaxed text-zinc-600">
-                  이 메뉴가 속한 카테고리의 공통 가격 옵션입니다. 숫자 가격을 입력하면 선택한 표시 형식으로 자동 표시됩니다.
+                  이 메뉴가 속한 카테고리의 공통 가격 옵션이에요. 숫자 가격을 입력하면 선택한 표시 형식으로 자동 표시돼요.
                 </p>
                 <p className="mt-1 break-keep text-support font-medium leading-relaxed text-zinc-600">
-                  가격을 입력한 옵션만 공개 메뉴판에 표시됩니다.
+                  가격을 입력한 옵션만 공개 메뉴판에 표시돼요.
                 </p>
               </div>
               <Badge>
@@ -4950,7 +4951,7 @@ function MenuItemForm({
             {columnFillButton}
             {priceColumnValueInvalid ? (
               <p className="mt-3 break-keep text-support font-medium leading-relaxed text-red-600">
-                옵션 컬럼 가격을 하나 이상 입력해주세요.
+                옵션 컬럼 가격을 하나 이상 입력해 주세요.
               </p>
             ) : null}
           </div>
@@ -4976,17 +4977,17 @@ function MenuItemForm({
                   </li>
                 ))}
               </ol>
-              {(draftPriceOptionLimitExceeded || optionsPriceInvalid) && <p className="am-error">{draftPriceOptionLimitExceeded ? priceOptionLimitMessage : "옵션 가격을 1개 이상 입력해주세요."}</p>}
+              {(draftPriceOptionLimitExceeded || optionsPriceInvalid) && <p className="am-error">{draftPriceOptionLimitExceeded ? priceOptionLimitMessage : "옵션 가격을 1개 이상 입력해 주세요."}</p>}
             </div>
           ) : null
         ) : usesLegacyCategoryPriceOptionColumns ? (
           <div className="mt-4 rounded-none bg-zinc-50 p-4">
             <p className="break-keep text-support font-medium leading-relaxed text-zinc-600">
-              이 메뉴는 카테고리에 설정된 가격 옵션 열만 사용할 수 있습니다. 옵션명을 바꾸려면 카테고리의 “가격 옵션 열”을 수정해주세요.
+              이 메뉴는 카테고리에 설정된 가격 옵션 열만 사용할 수 있어요. 옵션명을 바꾸려면 카테고리의 “가격 옵션 열”을 수정해 주세요.
             </p>
             {normalizedCategoryPriceOptionLabels.length === 0 ? (
               <p className="site-notice site-notice-warning mt-4 px-4 py-3 text-support font-medium leading-relaxed">
-                먼저 카테고리에서 가격 옵션 열을 추가해주세요. 예: HOT / ICE / LARGE
+                먼저 카테고리에서 가격 옵션 열을 추가해 주세요. 예: HOT / ICE / LARGE
               </p>
             ) : (
               <div className="mt-4 grid gap-4">
@@ -5003,7 +5004,7 @@ function MenuItemForm({
                         step={1}
                         defaultValue={option.price}
                         placeholder="6500"
-                        helperText="제공하지 않는 옵션은 비워둘 수 있습니다."
+                        helperText="제공하지 않는 옵션은 비워둘 수 있어요."
                         onValueChange={(value) => updateDraftPriceOption(option.id, { label: option.label, price: value.replace(/[^0-9]/g, ""), sortOrder: index })}
                       />
                       <ValidatedTextInput
@@ -5013,7 +5014,7 @@ function MenuItemForm({
                         defaultValue={option.priceLabel}
                         placeholder="예: 6.5, 문의"
                         maxLength={MENU_FIELD_LIMITS.menuItemPriceOptions.priceLabel}
-                        helperText="있으면 이 문구를 우선 표시합니다."
+                        helperText="있으면 이 문구를 우선 표시해요."
                         onValueChange={(value) => updateDraftPriceOption(option.id, { label: option.label, priceLabel: value, sortOrder: index })}
                       />
                     </div>
@@ -5023,7 +5024,7 @@ function MenuItemForm({
             )}
             {(draftPriceOptionLimitExceeded || optionsPriceInvalid) && (
               <p className="mt-3 break-keep text-support font-medium leading-relaxed text-red-600">
-                {draftPriceOptionLimitExceeded ? priceOptionLimitMessage : "옵션 가격을 1개 이상 입력해주세요."}
+                {draftPriceOptionLimitExceeded ? priceOptionLimitMessage : "옵션 가격을 1개 이상 입력해 주세요."}
               </p>
             )}
           </div>
@@ -5035,7 +5036,7 @@ function MenuItemForm({
               label={draftPriceOptionLabel}
               price={draftPriceOptionPrice}
               priceLabel={draftPriceOptionPriceLabel}
-              error={draftPriceOptionError || (draftPriceOptionLimitExceeded ? priceOptionLimitMessage : optionsPriceInvalid ? "옵션별 가격을 1개 이상 추가해주세요." : "")}
+              error={draftPriceOptionError || (draftPriceOptionLimitExceeded ? priceOptionLimitMessage : optionsPriceInvalid ? "옵션별 가격을 1개 이상 추가해 주세요." : "")}
               maxOptions={maxPriceOptionsPerItem}
               limitMessage={priceOptionLimitMessage}
               onLabelChange={setDraftPriceOptionLabel}
@@ -5056,7 +5057,7 @@ function MenuItemForm({
               defaultValue={priceNoteValue}
               placeholder={basicEditor ? "예: ICE ONLY" : "예: HOT/ICE, HOT/ICE 동일가, 시즌 한정"}
               maxLength={MENU_FIELD_LIMITS.menuItems.priceNote}
-              helperText={basicEditor ? "메뉴명 옆 가격 영역에 표시됩니다." : "가격 오른쪽에 짧게 표시할 문구를 입력하세요."}
+              helperText={basicEditor ? "메뉴명 옆 가격 영역에 표시돼요." : "가격 오른쪽에 짧게 표시할 문구를 입력하세요."}
               onValueChange={(value) => {
                 setPriceNoteValue(value);
                 updateDraftItem({ priceNote: value });
@@ -5094,14 +5095,14 @@ function MenuItemForm({
           {isDirectPriceTextMode ? (
             <div className="site-notice site-notice-warning mt-4 space-y-3 px-4 py-3">
               <p className="break-keep text-support font-medium leading-relaxed text-amber-700">
-                직접 표시 문구는 할인 계산에 사용할 수 없어 타임세일을 적용할 수 없습니다.
+                직접 표시 문구는 할인 계산에 사용할 수 없어 타임세일을 적용할 수 없어요.
               </p>
               <p className="break-keep text-support font-medium leading-relaxed text-zinc-600">
-                숫자 가격을 선택하면 타임세일을 사용할 수 있습니다.
+                숫자 가격을 선택하면 타임세일을 사용할 수 있어요.
               </p>
               {timeSaleEnabled ? (
                 <p className="break-keep text-support font-medium leading-relaxed text-amber-800">
-                  현재 이 메뉴에 타임세일이 설정되어 있습니다. 직접 표시 문구로 저장하면 이 메뉴의 타임세일은 해제됩니다.
+                  현재 이 메뉴에 타임세일이 설정되어 있어요. 직접 표시 문구로 저장하면 이 메뉴의 타임세일은 해제돼요.
                 </p>
               ) : null}
             </div>
@@ -5113,7 +5114,7 @@ function MenuItemForm({
                 name="item_time_sale_enabled"
                 compact={basicEditor}
                 label={basicEditor ? "타임세일 사용" : "이 메뉴에 타임세일 적용"}
-                description={`여러 메뉴에 적용할 수 있으며, 한 메뉴판에 최대 ${MAX_TIME_SALES_PER_MENU_SITE}개까지 등록할 수 있습니다. 하단 저장 후 반영됩니다.`}
+                description={`여러 메뉴에 적용할 수 있으며, 한 메뉴판에 최대 ${MAX_TIME_SALES_PER_MENU_SITE}개까지 등록할 수 있어요. 하단 저장 후 반영돼요.`}
                 defaultChecked={effectiveTimeSaleEnabled}
                 canTurnOn={timeSaleEligible || effectiveTimeSaleEnabled}
                 blockedMessage={timeSaleBlockedMessage}
@@ -5150,7 +5151,7 @@ function MenuItemForm({
                     defaultValue={timeSaleName}
                     placeholder="타임세일"
                     maxLength={40}
-                    helperText="관리용 이름입니다."
+                    helperText="관리용 이름이에요."
                     onValueChange={(value) => {
                       setTimeSaleName(value);
                       updateDraftItem({
@@ -5177,7 +5178,7 @@ function MenuItemForm({
                       inputMode="decimal"
                       defaultValue={timeSalePrice}
                       placeholder="4.5"
-                      helperText="입력한 숫자 가격은 선택한 가격 표시 형식에 따라 공개 메뉴판에 표시됩니다."
+                      helperText="입력한 숫자 가격은 선택한 가격 표시 형식에 따라 공개 메뉴판에 표시돼요."
                       onValueChange={(value) => {
                         setTimeSalePrice(value);
                         updateDraftItem({
@@ -5243,7 +5244,7 @@ function MenuItemForm({
                       ))}
                     </div>
                     <p className="mt-2 break-keep type-footnote text-zinc-600">
-                      가격이 입력된 옵션만 타임세일을 적용할 수 있습니다. 빈 할인가 항목은 타임세일에서 제외됩니다.
+                      가격이 입력된 옵션만 타임세일을 적용할 수 있어요. 빈 할인가 항목은 타임세일에서 제외돼요.
                     </p>
                   </div>
                 ) : null}
@@ -5252,8 +5253,8 @@ function MenuItemForm({
                   <FieldLabel>할인 일정</FieldLabel>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {[
-                      { value: "once" as const, label: "한 번만 적용", description: "정해진 시작/종료 일시에 한 번만 할인가를 적용합니다." },
-                      { value: "daily_window" as const, label: "매일 정해진 시간에 적용", description: "행사 기간 동안 매일 같은 시간대에 할인가를 적용합니다." },
+                      { value: "once" as const, label: "한 번만 적용", description: "정해진 시작/종료 일시에 한 번만 할인가를 적용해요." },
+                      { value: "daily_window" as const, label: "매일 정해진 시간에 적용", description: "행사 기간 동안 매일 같은 시간대에 할인가를 적용해요." },
                     ].map((option) => {
                       const selected = timeSaleScheduleType === option.value;
                       return (
@@ -5275,7 +5276,7 @@ function MenuItemForm({
                   </div>
                   {timeSaleScheduleType === "daily_window" ? (
                     <p className="mt-3 break-keep text-support font-medium leading-relaxed text-zinc-600">
-                      설정한 행사 기간 동안 매일 같은 시간에 할인가가 적용됩니다. 예: 7월 15일부터 8월 14일까지 매일 오전 8시~10시
+                      설정한 행사 기간 동안 매일 같은 시간에 할인가가 적용돼요. 예: 7월 15일부터 8월 14일까지 매일 오전 8시~10시
                     </p>
                   ) : null}
                 </div>
@@ -5370,7 +5371,7 @@ function MenuItemForm({
                       defaultValue={timeSaleDisplayText}
                       placeholder="예: 매일 오전 8시부터 10시까지"
                       maxLength={TIME_SALE_DISPLAY_TEXT_MAX_LENGTH}
-                      helperText="타임세일이 적용되는 동안 시계 아이콘과 함께 표시됩니다."
+                      helperText="타임세일이 적용되는 동안 시계 아이콘과 함께 표시돼요."
                       onValueChange={(value) => {
                         const nextValue = value.replace(/[\r\n]+/g, " ");
                         setTimeSaleDisplayText(nextValue);
@@ -5390,7 +5391,7 @@ function MenuItemForm({
                       form={formId}
                       name="item_time_sale_active"
                       label="타임세일 활성화"
-                      description="끄면 설정값은 저장하되 공개 메뉴판에서는 비활성 상태로 둘 수 있습니다."
+                      description="끄면 설정값은 저장하되 공개 메뉴판에서는 비활성 상태로 둘 수 있어요."
                       defaultChecked={timeSaleActive}
                       onCheckedChange={(checked) => {
                         setTimeSaleActive(checked);
@@ -5420,7 +5421,7 @@ function MenuItemForm({
                     defaultValue={timeSaleBadgeText}
                     placeholder="타임세일"
                     maxLength={TIME_SALE_BADGE_TEXT_MAX_LENGTH}
-                    helperText="메뉴명 옆에 표시할 짧은 문구입니다. 예: 타임세일, HAPPY HOUR"
+                    helperText="메뉴명 옆에 표시할 짧은 문구예요. 예: 타임세일, HAPPY HOUR"
                     onValueChange={(value) => {
                       setTimeSaleBadgeText(value);
                       updateDraftItem({
@@ -5480,14 +5481,14 @@ function MenuItemForm({
                       </span>
                     </div>
                     <p className="mt-2 break-keep type-footnote text-zinc-600">
-                      원하는 색을 직접 고를 수 있습니다. 텍스트색은 배경 명도에 맞춰 자동으로 조정됩니다.
+                      원하는 색을 직접 고를 수 있어요. 텍스트색은 배경 명도에 맞춰 자동으로 조정돼요.
                     </p>
                   </div>
                 </div>
                 </>
               ) : (
                 <p className="break-keep text-support font-medium leading-relaxed text-zinc-600">
-                  타임세일을 켜면 할인가와 마감 표시 방식을 저장할 수 있습니다.
+                  타임세일을 켜면 할인가와 마감 표시 방식을 저장할 수 있어요.
                 </p>
               )}
             </div>
@@ -5519,7 +5520,7 @@ function MenuItemForm({
                 label="공개 메뉴판에 제공량 표시"
                 defaultChecked={Boolean(portionVisibleValue && hasPortionData)}
                 canTurnOn={hasPortionData}
-                blockedMessage="제공량 표시 문구를 먼저 입력해주세요."
+                blockedMessage="제공량 표시 문구를 먼저 입력해 주세요."
                 onCheckedChange={(checked) => {
                   setPortionVisibleValue(checked);
                   updateDraftItem({ portionVisible: checked });
@@ -5540,7 +5541,7 @@ function MenuItemForm({
               label="공개 메뉴판에 맛/특징 지표 표시"
               defaultChecked={Boolean(traitsVisibleValue && hasTraitData)}
               canTurnOn={hasTraitData}
-              blockedMessage="맛/특징 지표를 1개 이상 입력해주세요."
+              blockedMessage="맛/특징 지표를 1개 이상 입력해 주세요."
               onCheckedChange={(checked) => {
                 setTraitsVisibleValue(checked);
                 updateDraftItem({ traitsVisible: checked });
@@ -5570,7 +5571,7 @@ function MenuItemForm({
               {basicEditor ? finalSavePending ? "저장 중..." : "저장" : itemDraftActionLabel}
             </SubmitButton>
             {!basicEditor && onCancel && (
-              <button type="button" onClick={onCancel} className="site-button site-button-outline">
+              <button type="button" onClick={onCancel} className="am-btn">
                 {cancelLabel}
               </button>
             )}
@@ -5608,7 +5609,7 @@ function MenuItemForm({
             {isGeneratingDescription ? <><LoadingSpinner className="h-4 w-4" />작성 중...</> : "AI 설명으로 바꾸기 · 1크레딧"}
           </button>
         </>}>
-          <p className="am-dialog-text">{basicEditor ? "지금 설명이 AI가 쓴 설명으로 바뀌어요. 저장해야 손님 메뉴판에 반영돼요." : "현재 입력된 설명이 AI가 작성한 설명으로 바뀝니다. 수정 내용 반영 전까지는 저장 대상에 포함되지 않습니다."}</p>
+          <p className="am-dialog-text">{basicEditor ? "지금 설명이 AI가 쓴 설명으로 바뀌어요. 저장해야 손님 메뉴판에 반영돼요." : "현재 입력된 설명이 AI가 작성한 설명으로 바뀌어요. 수정 내용 반영 전까지는 저장 대상에 포함되지 않아요."}</p>
         </AmLayer>
       ) : null}
     </div>
@@ -5639,10 +5640,10 @@ function formatPriceOption(option: Pick<MenuItemPriceOption, "price" | "price_la
 
 function getPriceOptionLimitMessage(labels: TemplateEditorLabels, maxOptions: number) {
   if (maxOptions === 3) {
-    return "이 템플릿에서는 옵션별 가격을 최대 3개까지 표시할 수 있습니다.";
+    return "이 템플릿에서는 옵션별 가격을 최대 3개까지 표시할 수 있어요.";
   }
 
-  return `가격 옵션은 ${labels.itemLabel}당 최대 ${maxOptions}개까지 등록할 수 있습니다.`;
+  return `가격 옵션은 ${labels.itemLabel}당 최대 ${maxOptions}개까지 등록할 수 있어요.`;
 }
 
 function priceOptionSummary(options: MenuItemPriceOption[], maxOptions: number = MENU_LIMITS.maxPriceOptionsPerItem) {
@@ -5724,12 +5725,12 @@ function DraftPriceOptionsEditor({
     const nextPriceLabel = editingOptionDraft.priceLabel.trim();
 
     if (!nextLabel) {
-      setEditingOptionError("옵션명을 입력해주세요.");
+      setEditingOptionError("옵션명을 입력해 주세요.");
       return;
     }
 
     if (!nextPrice && !nextPriceLabel) {
-      setEditingOptionError("옵션 가격 또는 표시용 가격을 입력해주세요.");
+      setEditingOptionError("옵션 가격 또는 표시용 가격을 입력해 주세요.");
       return;
     }
 
@@ -5756,11 +5757,11 @@ function DraftPriceOptionsEditor({
           </div>
           <div>
             <FieldLabel required>가격</FieldLabel>
-            <TextInput value={price} onChange={(event) => onPriceChange(event.target.value.replace(/[^0-9]/g, ""))} type="number" min={0} step={1} placeholder="4000" helperText="표시용 가격만 쓸 경우 비워둘 수 있습니다." />
+            <TextInput value={price} onChange={(event) => onPriceChange(event.target.value.replace(/[^0-9]/g, ""))} type="number" min={0} step={1} placeholder="4000" helperText="표시용 가격만 쓸 경우 비워둘 수 있어요." />
           </div>
           <div>
             <FieldLabel>{labels.priceLabelLabel}</FieldLabel>
-            <TextInput value={priceLabel} onChange={(event) => onPriceLabelChange(event.target.value)} placeholder={labels.priceLabelPlaceholder} maxLength={MENU_FIELD_LIMITS.menuItemPriceOptions.priceLabel} helperText="있으면 이 문구를 우선 표시합니다." />
+            <TextInput value={priceLabel} onChange={(event) => onPriceLabelChange(event.target.value)} placeholder={labels.priceLabelPlaceholder} maxLength={MENU_FIELD_LIMITS.menuItemPriceOptions.priceLabel} helperText="있으면 이 문구를 우선 표시해요." />
           </div>
           <div className="flex flex-col gap-2">
             <SubmitButton type="button" tone="light" disabled={reachedPriceOptionLimit} onClick={onAdd}>
@@ -5772,7 +5773,7 @@ function DraftPriceOptionsEditor({
 
       <div className="mt-5">
         <h5 className="type-label text-zinc-950">옵션 목록</h5>
-        <p className="mt-1 break-keep text-support font-medium text-zinc-600">추가된 옵션은 기본 보기 상태로 표시됩니다. 값을 바꾸려면 해당 옵션의 수정 버튼을 눌러주세요.</p>
+        <p className="mt-1 break-keep text-support font-medium text-zinc-600">추가된 옵션은 기본 보기 상태로 표시돼요. 값을 바꾸려면 해당 옵션의 수정 버튼을 눌러주세요.</p>
         <div className="mt-3 space-y-3">
           {options.map((option) => {
             const isEditing = editingOptionId === option.id;
@@ -5815,14 +5816,14 @@ function DraftPriceOptionsEditor({
                       <button
                         type="button"
                         onClick={() => completeEditingOption(option.id)}
-                        className="site-button site-button-primary"
+                        className="am-btn am-btn-primary"
                       >
                         수정 완료
                       </button>
                       <button
                         type="button"
                         onClick={cancelEditingOption}
-                        className="site-button site-button-outline"
+                        className="am-btn"
                       >
                         취소
                       </button>
@@ -5850,21 +5851,21 @@ function DraftPriceOptionsEditor({
                     <button
                       type="button"
                       onClick={() => startEditingOption(option)}
-                      className="site-button site-button-outline"
+                      className="am-btn"
                     >
                       수정
                     </button>
-                    <button type="button" onClick={() => onRemove(option.id)} className="site-button site-button-outline-danger">
+                    <button type="button" onClick={() => onRemove(option.id)} className="am-btn am-btn-danger">
                       삭제
                     </button>
                   </div>
                 </div>
-                {!option.label.trim() && <p className="mt-2 text-support font-medium text-red-600">옵션명을 입력해주세요.</p>}
-                {!String(option.price).trim() && !option.priceLabel.trim() && <p className="mt-2 text-support font-medium text-red-600">가격 또는 표시용 가격을 입력해주세요.</p>}
+                {!option.label.trim() && <p className="mt-2 text-support font-medium text-red-600">옵션명을 입력해 주세요.</p>}
+                {!String(option.price).trim() && !option.priceLabel.trim() && <p className="mt-2 text-support font-medium text-red-600">가격 또는 표시용 가격을 입력해 주세요.</p>}
               </div>
             );
           })}
-          {options.length === 0 && <EmptyState>아직 등록된 가격 옵션이 없습니다. 위의 “새 가격 옵션 추가”에서 HOT / ICE, Small / Large 같은 옵션을 추가해주세요.</EmptyState>}
+          {options.length === 0 && <EmptyState>아직 등록된 가격 옵션이 없어요. 위의 “새 가격 옵션 추가”에서 HOT / ICE, Small / Large 같은 옵션을 추가해 주세요.</EmptyState>}
         </div>
       </div>
     </div>
@@ -6255,7 +6256,7 @@ export default function MenuManagementSection({
     ).length;
   }, [canManageTimeSales, draftedItems, itemBasicDrafts]);
   const timeSaleLimitExceeded = canManageTimeSales && enabledTimeSaleDraftCount > MAX_TIME_SALES_PER_MENU_SITE;
-  const timeSaleLimitMessage = `한 메뉴판에는 타임세일을 최대 ${MAX_TIME_SALES_PER_MENU_SITE}개까지 등록할 수 있습니다. 사용하지 않는 타임세일을 정리한 후 다시 저장해주세요.`;
+  const timeSaleLimitMessage = `한 메뉴판에는 타임세일을 최대 ${MAX_TIME_SALES_PER_MENU_SITE}개까지 등록할 수 있어요. 사용하지 않는 타임세일을 정리한 후 다시 저장해 주세요.`;
   const sortedPages = useMemo(() => sortMenuPages(draftedPages), [draftedPages]);
   const firstVisiblePageId = sortedPages.find((page) => page.visible)?.id ?? sortedPages[0]?.id ?? "";
   const firstVisibleCategoryIdForInitialPage = firstVisiblePageId
@@ -6272,6 +6273,8 @@ export default function MenuManagementSection({
   const [isCreatingCategory, setIsCreatingCategory] = useState(false);
   const [isCreatingItem, setIsCreatingItem] = useState(false);
   const [draftTarget, setDraftTarget] = useState<DraftTarget | null>(null);
+  const { ask: askDiscard, dialog: discardDialog } = useAmAsk();
+  const discardAccepted = useRef(false);
   const [expandedPageIds, setExpandedPageIds] = useState<Set<string>>(() => new Set(firstVisiblePageId ? [firstVisiblePageId] : []));
   const [expandedCategoryIds, setExpandedCategoryIds] = useState<Set<string>>(() => new Set(firstVisibleCategoryIdForInitialPage ? [firstVisibleCategoryIdForInitialPage] : []));
   const [dragState, setDragState] = useState<DragState>(null);
@@ -6922,22 +6925,22 @@ export default function MenuManagementSection({
     const rawText = menuCleanupText.trim();
 
     if (!rawText) {
-      toast.error("정리할 메뉴 내용을 입력해주세요.");
+      toast.error("정리할 메뉴 내용을 입력해 주세요.");
       return;
     }
 
     if (rawText.length < 8) {
-      toast.error("정리할 메뉴 내용을 조금 더 입력해주세요.");
+      toast.error("정리할 메뉴 내용을 조금 더 입력해 주세요.");
       return;
     }
 
     if (rawText.length > 4000) {
-      toast.error("입력 내용이 너무 깁니다. 4,000자 이하로 입력해주세요.");
+      toast.error("입력 내용이 너무 길어요. 4,000자 이하로 입력해 주세요.");
       return;
     }
 
     if (localAiMenuCleanupUsage.used >= localAiMenuCleanupUsage.limit) {
-      toast.error(`AI 크레딧이 부족합니다. AI 메뉴 정리는 3크레딧이 필요합니다. 현재 보유 AI 크레딧: ${Math.max(0, localAiMenuCleanupUsage.limit - localAiMenuCleanupUsage.used)}개`);
+      toast.error(`AI 크레딧이 부족해요. AI 메뉴 정리는 3크레딧이 필요해요. 현재 보유 AI 크레딧: ${Math.max(0, localAiMenuCleanupUsage.limit - localAiMenuCleanupUsage.used)}개`);
       return;
     }
 
@@ -6960,7 +6963,7 @@ export default function MenuManagementSection({
       setLocalAiMenuCleanupUsage(result.usage);
       toast.success(result.message);
     } catch {
-      toast.error("AI 메뉴 정리 중 오류가 발생했습니다. 다시 시도해주세요.");
+      toast.error("AI 메뉴 정리 중 오류가 발생했어요. 다시 시도해 주세요.");
     } finally {
       setIsMenuCleanupRunning(false);
     }
@@ -7014,23 +7017,23 @@ export default function MenuManagementSection({
   function validateAiMenuCleanupResultForApply(categoriesToApply: AiMenuCleanupCategory[]) {
     const itemCount = categoriesToApply.reduce((count, category) => count + category.items.length, 0);
     if (categoriesToApply.length === 0 || itemCount === 0) {
-      toast.error("메뉴 관리에 적용할 항목이 없습니다.");
+      toast.error("메뉴 관리에 적용할 항목이 없어요.");
       return false;
     }
 
     if (categoriesToApply.length > MENU_LIMITS.maxCategoriesPerPage) {
-      toast.error(`AI 정리 결과의 ${labels.categoryLabel}가 ${categoriesToApply.length}개입니다. ${labels.categoryLabel}는 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 등록할 수 있습니다.`);
+      toast.error(`AI 정리 결과의 ${labels.categoryLabel}가 ${categoriesToApply.length}개예요. ${labels.categoryLabel}는 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 등록할 수 있어요.`);
       return false;
     }
 
     const overflowingCategory = categoriesToApply.find((category) => category.items.length > MENU_LIMITS.maxItemsPerCategory);
     if (overflowingCategory) {
-      toast.error(`"${overflowingCategory.name}"에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerCategory}개까지 추가할 수 있습니다.`);
+      toast.error(`"${overflowingCategory.name}"에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerCategory}개까지 추가할 수 있어요.`);
       return false;
     }
 
     if (itemCount > MENU_LIMITS.maxItemsPerSite) {
-      toast.error(`한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있습니다.`);
+      toast.error(`한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`);
       return false;
     }
 
@@ -7050,7 +7053,7 @@ export default function MenuManagementSection({
     const targetPage = selectedPage ?? sortedPages.find((page) => page.visible) ?? sortedPages[0] ?? null;
     const shouldCreatePage = !targetPage;
     if (shouldCreatePage && sortedPages.length >= MENU_LIMITS.maxPagesPerSite) {
-      toast.error(`${labels.pageLabel}는 최대 ${MENU_LIMITS.maxPagesPerSite}개까지 추가할 수 있습니다.`);
+      toast.error(`${labels.pageLabel}는 최대 ${MENU_LIMITS.maxPagesPerSite}개까지 추가할 수 있어요.`);
       setMenuCleanupApplyMode(null);
       return;
     }
@@ -7059,13 +7062,13 @@ export default function MenuManagementSection({
     const targetPageCategories = sortCategories(draftedCategories.filter((category) => category.menu_page_id === targetPageId));
     const nextCategoryCount = targetPageCategories.length + categoriesToAdd.length;
     if (nextCategoryCount > MENU_LIMITS.maxCategoriesPerPage) {
-      toast.error(`현재 메뉴판에는 카테고리를 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 등록할 수 있습니다. 현재 ${targetPageCategories.length}개가 등록되어 있고, AI 정리 결과 ${categoriesToAdd.length}개를 추가하면 총 ${nextCategoryCount}개가 됩니다.`);
+      toast.error(`현재 메뉴판에는 카테고리를 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 등록할 수 있어요. 현재 ${targetPageCategories.length}개가 등록되어 있고, AI 정리 결과 ${categoriesToAdd.length}개를 추가하면 총 ${nextCategoryCount}개가 돼요.`);
       setMenuCleanupApplyMode(null);
       return;
     }
 
     if (draftedItems.length + itemsToAddCount > MENU_LIMITS.maxItemsPerSite) {
-      toast.error(`한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있습니다.`);
+      toast.error(`한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`);
       setMenuCleanupApplyMode(null);
       return;
     }
@@ -7155,7 +7158,7 @@ export default function MenuManagementSection({
     setExpandedCategoryIds(new Set(newCategoryIds[0] ? [newCategoryIds[0]] : []));
     markMenuManagementDirty();
     closeMenuCleanupDialog();
-    toast.success("AI가 정리한 메뉴가 현재 메뉴판에 임시 추가되었습니다. 저장 후 공개 메뉴판에 반영됩니다.");
+    toast.success("AI가 정리한 메뉴가 현재 메뉴판에 임시 추가됐어요. 저장 후 공개 메뉴판에 반영돼요.");
   }
 
   function applyAiMenuCleanupNewPageResult() {
@@ -7169,7 +7172,7 @@ export default function MenuManagementSection({
     }
 
     if (sortedPages.length >= MENU_LIMITS.maxPagesPerSite) {
-      toast.error(`${labels.pageLabel}는 최대 ${MENU_LIMITS.maxPagesPerSite}개까지 추가할 수 있습니다.`);
+      toast.error(`${labels.pageLabel}는 최대 ${MENU_LIMITS.maxPagesPerSite}개까지 추가할 수 있어요.`);
       setMenuCleanupApplyMode(null);
       return;
     }
@@ -7263,7 +7266,7 @@ export default function MenuManagementSection({
     setExpandedCategoryIds(new Set(newCategoryIds[0] ? [newCategoryIds[0]] : []));
     markMenuManagementDirty();
     closeMenuCleanupDialog();
-    toast.success("AI가 정리한 메뉴가 새 페이지에 임시 추가되었습니다. 저장 후 공개 메뉴판에 반영됩니다.");
+    toast.success("AI가 정리한 메뉴가 새 페이지에 임시 추가됐어요. 저장 후 공개 메뉴판에 반영돼요.");
   }
 
   function applyAiMenuCleanupReplaceResult() {
@@ -7338,22 +7341,32 @@ export default function MenuManagementSection({
     setExpandedCategoryIds(new Set(firstCategoryId ? [firstCategoryId] : []));
     markMenuManagementDirty();
     closeMenuCleanupDialog();
-    toast.success("AI가 정리한 메뉴로 임시 교체되었습니다. 저장 후 공개 메뉴판에 반영됩니다.");
+    toast.success("AI가 정리한 메뉴로 임시 교체됐어요. 저장 후 공개 메뉴판에 반영돼요.");
   }
 
-  function confirmDiscardDraft() {
+  /** Asks in our popup before unfinished input is lost. Returns false while asking; `proceed` runs the same action again on yes. */
+  function confirmDiscardDraft(proceed: () => void): boolean {
+    if (discardAccepted.current) return true;
+    let message: string | null = null;
     if (activeWidgetEditor && hasWidgetEditorChanges(activeWidgetEditor)) {
+      message = "저장하지 않은 위젯 수정 내용이 있어요. 이동하면 입력한 내용이 사라져요.";
       if (basicEditor) {
         // Like menus and categories, a complete widget keeps its edits when you move on; only an incomplete one asks.
         const draft = cloneMenuWidgetDraft(activeWidgetEditor.draft);
         draft.settings.placement = getEffectiveWidgetPlacement(templateKey, draft.settings.placement);
         if (validateMenuWidgetDraft(draft).valid && commitActiveWidgetEditor(false)) return true;
-        return window.confirm("이 위젯에는 아직 채워야 할 내용이 있어요. 이동하면 입력한 내용이 사라져요.");
+        message = "이 위젯에는 아직 채워야 할 내용이 있어요. 이동하면 입력한 내용이 사라져요.";
       }
-      return window.confirm("저장하지 않은 위젯 수정 내용이 있습니다. 이동하면 입력 내용이 사라집니다.");
+    } else if (draftTarget) {
+      message = "저장하지 않은 새 항목이 있어요. 이동하면 입력한 내용이 사라져요.";
     }
-    if (!draftTarget) return true;
-    return window.confirm("저장하지 않은 새 항목이 있습니다. 이동하면 입력 내용이 사라집니다.");
+    if (!message) return true;
+    void askDiscard({ title: "저장하지 않고 이동할까요?", message, confirmLabel: "저장하지 않고 이동", cancelLabel: "계속 편집" }).then(ok => {
+      if (!ok) return;
+      discardAccepted.current = true;
+      try { proceed(); } finally { discardAccepted.current = false; }
+    });
+    return false;
   }
 
   function updateDraftTitle(title: string) {
@@ -7510,7 +7523,7 @@ export default function MenuManagementSection({
 
   function commitPendingItemDraft(itemId: string, commitPatch?: Partial<ItemBasicDraft>) {
     clearFinalSaveSummary();
-    const appliedMessage = `수정 내용이 임시 반영되었습니다. ${finalSaveLabel} 후 공개 메뉴판에 반영됩니다.`;
+    const appliedMessage = `수정 내용이 임시 반영됐어요. ${finalSaveLabel} 후 공개 메뉴판에 반영돼요.`;
     const pendingDraft = pendingItemDrafts[itemId]
       ? { ...pendingItemDrafts[itemId], ...commitPatch }
       : commitPatch
@@ -7570,7 +7583,7 @@ export default function MenuManagementSection({
     }
     setConfirmingDeleteKey("");
     const message = isNewDraftCommit
-      ? `${labels.itemLabel === "서비스" ? "서비스가" : "아이템이"} 임시 추가되었습니다. ${finalSaveLabel} 후 공개 메뉴판에 반영됩니다.`
+      ? `${labels.itemLabel === "서비스" ? "서비스가" : "아이템이"} 임시 추가됐어요. ${finalSaveLabel} 후 공개 메뉴판에 반영돼요.`
       : appliedMessage;
     if (!basicEditor) toast.success(message);
   }
@@ -7821,7 +7834,7 @@ export default function MenuManagementSection({
       applyItemOrderDraft(orderedIds);
     }
 
-    toast.success("순서가 변경되었습니다. 하단의 메뉴판 구성 저장을 눌러야 공개 메뉴판에 반영됩니다.");
+    toast.success("순서가 변경됐어요. 하단의 메뉴판 구성 저장을 눌러야 공개 메뉴판에 반영돼요.");
   }
 
   function getSelectedTopLevelBlockIdForWidgetInsert() {
@@ -7897,14 +7910,14 @@ export default function MenuManagementSection({
   function createPendingWidgetDraft(mode: "create" | "copy", type: MenuWidgetType, source?: MenuWidgetDraft) {
     if (!visiblePageId || selectedPageIsPromotion) return;
     if (getWidgetCountForPage(visiblePageId) >= maxMenuWidgetsPerPage) {
-      toast.error(`한 페이지에는 위젯을 최대 ${maxMenuWidgetsPerPage}개까지 등록할 수 있습니다.`);
+      toast.error(`한 페이지에는 위젯을 최대 ${maxMenuWidgetsPerPage}개까지 등록할 수 있어요.`);
       return;
     }
-    if (!confirmDiscardDraft()) return;
+    if (!confirmDiscardDraft(() => createPendingWidgetDraft(mode, type, source))) return;
 
     const widgetId = window.crypto?.randomUUID?.();
     if (!widgetId) {
-      toast.error("위젯 ID를 생성하지 못했습니다. 브라우저를 새로고침한 뒤 다시 시도해주세요.");
+      toast.error("위젯 ID를 생성하지 못했어요. 브라우저를 새로고침한 뒤 다시 시도해 주세요.");
       return;
     }
 
@@ -7946,7 +7959,7 @@ export default function MenuManagementSection({
   }
 
   function startEditWidget(widgetId: string) {
-    if (!confirmDiscardDraft()) return;
+    if (!confirmDiscardDraft(() => startEditWidget(widgetId))) return;
     const draft = widgetDraftsById[widgetId];
     if (!draft) return;
 
@@ -7978,14 +7991,14 @@ export default function MenuManagementSection({
     draft.settings.placement = getEffectiveWidgetPlacement(templateKey, draft.settings.placement);
     const validation = validateMenuWidgetDraft(draft);
     if (!validation.valid) {
-      toast.error(validation.errors[0]?.message ?? "위젯 내용을 확인해주세요.");
+      toast.error(validation.errors[0]?.message ?? "위젯 내용을 확인해 주세요.");
       return false;
     }
 
     const pageWidgetCount = getWidgetCountForPage(draft.menuPageId);
     const isNewWidget = !widgetDraftsById[draft.id];
     if (isNewWidget && pageWidgetCount >= maxMenuWidgetsPerPage) {
-      toast.error(`한 페이지에는 위젯을 최대 ${maxMenuWidgetsPerPage}개까지 등록할 수 있습니다.`);
+      toast.error(`한 페이지에는 위젯을 최대 ${maxMenuWidgetsPerPage}개까지 등록할 수 있어요.`);
       return false;
     }
 
@@ -8023,7 +8036,7 @@ export default function MenuManagementSection({
       afterBlockId: null,
     });
     markMenuManagementDirty();
-    if (showFeedback) toast.success("위젯 내용이 임시 반영되었습니다. 저장 후 공개 메뉴판에 반영됩니다.");
+    if (showFeedback) toast.success("위젯 내용이 임시 반영됐어요. 저장 후 공개 메뉴판에 반영돼요.");
     return true;
   }
 
@@ -8061,13 +8074,13 @@ export default function MenuManagementSection({
     setSelectedWidgetId("");
     setConfirmingDeleteKey("");
     markMenuManagementDirty();
-    toast.success("위젯이 임시 삭제되었습니다. 저장 후 공개 메뉴판에 반영됩니다.");
+    toast.success("위젯이 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.");
   }
 
   function startCreatePage() {
     if (!canManagePages) return;
     if (reachedPageLimit) return;
-    if (!confirmDiscardDraft()) return;
+    if (!confirmDiscardDraft(() => startCreatePage())) return;
     resetModes();
     if (basicEditor) {
       addPageDraft(`새 ${labels.pageLabel} ${sortedPages.length + 1}`, DEFAULT_MENU_PAGE_DISPLAY_SETTINGS);
@@ -8083,7 +8096,7 @@ export default function MenuManagementSection({
 
   function startEditPage(pageId: string) {
     if (!canManagePages) return;
-    if (!confirmDiscardDraft()) return;
+    if (!confirmDiscardDraft(() => startEditPage(pageId))) return;
     resetModes();
     setEditingPageId(pageId);
   }
@@ -8132,7 +8145,7 @@ export default function MenuManagementSection({
       setEditingPageId(draftId);
       return;
     }
-    toast.success(`${labels.pageLabel}가 임시 추가되었습니다. 저장 후 공개 메뉴판에 반영됩니다.`);
+    toast.success(`${labels.pageLabel}가 임시 추가됐어요. 저장 후 공개 메뉴판에 반영돼요.`);
   }
 
   function commitPageDraft() {
@@ -8149,7 +8162,7 @@ export default function MenuManagementSection({
         isPromotionDisplayPage(displaySettings) &&
         getPromotionPageCountWithPatch(null, displaySettings) > MENU_LIMITS.maxPromotionPagesPerSite
       ) {
-        setPageDraftFeedback(`프로모션 페이지는 최대 ${MENU_LIMITS.maxPromotionPagesPerSite}개까지 추가할 수 있습니다.`);
+        setPageDraftFeedback(`프로모션 페이지는 최대 ${MENU_LIMITS.maxPromotionPagesPerSite}개까지 추가할 수 있어요.`);
         return;
       }
       addPageDraft(title, displaySettings, draftTarget?.type === "page" ? draftTarget : undefined);
@@ -8163,7 +8176,7 @@ export default function MenuManagementSection({
         isPromotionDisplayPage(displaySettings) &&
         getPromotionPageCountWithPatch(editingPageId, displaySettings) > MENU_LIMITS.maxPromotionPagesPerSite
       ) {
-        setPageDraftFeedback(`프로모션 페이지는 최대 ${MENU_LIMITS.maxPromotionPagesPerSite}개까지 추가할 수 있습니다.`);
+        setPageDraftFeedback(`프로모션 페이지는 최대 ${MENU_LIMITS.maxPromotionPagesPerSite}개까지 추가할 수 있어요.`);
         return;
       }
       if (canConfigureDisplayPages && isPromotionDisplayPage(displaySettings)) {
@@ -8173,14 +8186,14 @@ export default function MenuManagementSection({
         setExpandedCategoryIds(new Set());
       }
       markMenuManagementDirty();
-      const message = "수정 내용이 임시 반영되었습니다. 저장 후 공개 메뉴판에 반영됩니다.";
+      const message = "수정 내용이 임시 반영됐어요. 저장 후 공개 메뉴판에 반영돼요.";
       toast.success(message);
     }
   }
 
   function startCreateCategory() {
     if (!visiblePageId || selectedPageIsPromotion || reachedCategoryLimit) return;
-    if (!confirmDiscardDraft()) return;
+    if (!confirmDiscardDraft(() => startCreateCategory())) return;
     resetModes();
     if (basicEditor) {
       // Same as + 메뉴 / + 페이지: the row appears in the structure at once and is renamed in the pane.
@@ -8192,7 +8205,7 @@ export default function MenuManagementSection({
   }
 
   function startEditCategory(categoryId: string) {
-    if (!confirmDiscardDraft()) return;
+    if (!confirmDiscardDraft(() => startEditCategory(categoryId))) return;
     resetModes();
     setEditingCategoryId(categoryId);
   }
@@ -8263,7 +8276,7 @@ export default function MenuManagementSection({
       setEditingCategoryId(draftId);
       return;
     }
-    toast.success(`${labels.categoryLabel}가 임시 추가되었습니다. 저장 후 공개 메뉴판에 반영됩니다.`);
+    toast.success(`${labels.categoryLabel}가 임시 추가됐어요. 저장 후 공개 메뉴판에 반영돼요.`);
   }
 
   function commitCategoryDraft() {
@@ -8277,7 +8290,7 @@ export default function MenuManagementSection({
 
     if (editingCategoryId) {
       markMenuManagementDirty();
-      const message = "수정 내용이 임시 반영되었습니다. 저장 후 공개 메뉴판에 반영됩니다.";
+      const message = "수정 내용이 임시 반영됐어요. 저장 후 공개 메뉴판에 반영돼요.";
       if (!basicEditor) toast.success(message);
     }
   }
@@ -8285,7 +8298,7 @@ export default function MenuManagementSection({
   function startCreateItem() {
     // 새 메뉴는 항상 카테고리 안에 만든다. 예전에 저장된 단독 메뉴는 편집만 가능하다.
     if (!visibleCategoryId || !visiblePageId || selectedPageIsPromotion || reachedItemLimit) return;
-    if (!confirmDiscardDraft()) return;
+    if (!confirmDiscardDraft(() => startCreateItem())) return;
     resetModes();
     setExpandedPageIds(new Set([visiblePageId]));
     setExpandedCategoryIds(new Set([visibleCategoryId]));
@@ -8380,8 +8393,8 @@ export default function MenuManagementSection({
     }
     const isCopiedDraft = draft?.isNew && (itemId.startsWith("temp-item-copy-") || itemId.startsWith("temp-item-category-copy-") || itemId.startsWith("temp-item-page-copy-"));
     const message = isCopiedDraft
-      ? `복사본 ${labels.itemLabel}이 임시 삭제되었습니다. 저장 후 공개 메뉴판에 반영됩니다.`
-      : `${labels.itemLabel}이 임시 삭제되었습니다. 저장 후 공개 메뉴판에 반영됩니다.`;
+      ? `복사본 ${labels.itemLabel}이 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`
+      : `${labels.itemLabel}이 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
     toast.success(message);
   }
 
@@ -8402,8 +8415,8 @@ export default function MenuManagementSection({
     }
     setContentBlockDraftsByPageId((currentDrafts) => removeCategoryContentBlock(currentDrafts, categoryId));
     const message = isCopiedDraft
-      ? `복사본 ${labels.categoryLabel}가 임시 삭제되었습니다. 저장 후 공개 메뉴판에 반영됩니다.`
-      : `${labels.categoryLabel}가 임시 삭제되었습니다. 저장 후 공개 메뉴판에 반영됩니다.`;
+      ? `복사본 ${labels.categoryLabel}가 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`
+      : `${labels.categoryLabel}가 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
     toast.success(message);
     setConfirmingDeleteKey("");
     setEditingCategoryId("");
@@ -8457,8 +8470,8 @@ export default function MenuManagementSection({
     resetModes();
     const isCopiedDraft = pageBasicDrafts[pageId]?.isNew && pageId.startsWith("temp-page-copy-");
     const message = isCopiedDraft
-      ? `복사본 ${labels.pageLabel}가 임시 삭제되었습니다. 저장 후 공개 메뉴판에 반영됩니다.`
-      : `${labels.pageLabel}가 임시 삭제되었습니다. 저장 후 공개 메뉴판에 반영됩니다.`;
+      ? `복사본 ${labels.pageLabel}가 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`
+      : `${labels.pageLabel}가 임시 삭제됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
     toast.success(message);
 
     const nextPageId = remainingPages.find((page) => page.visible)?.id ?? remainingPages[0]?.id ?? "";
@@ -8472,7 +8485,7 @@ export default function MenuManagementSection({
 
   function getPageCopyDisabledReason(pageId: string) {
     if (reachedPageLimit) {
-      return `${labels.pageLabel}는 최대 ${isAubeTable ? AUBE_TABLE_MAX_MENU_PAGES : MENU_LIMITS.maxPagesPerSite}개까지 추가할 수 있습니다.`;
+      return `${labels.pageLabel}는 최대 ${isAubeTable ? AUBE_TABLE_MAX_MENU_PAGES : MENU_LIMITS.maxPagesPerSite}개까지 추가할 수 있어요.`;
     }
 
     const sourcePage = sortedPages.find((page) => page.id === pageId);
@@ -8482,18 +8495,18 @@ export default function MenuManagementSection({
       isPromotionDisplayPage(sourceDisplaySettings) &&
       getPromotionPageCountWithPatch(null, sourceDisplaySettings) > MENU_LIMITS.maxPromotionPagesPerSite
     ) {
-      return `프로모션 페이지는 최대 ${MENU_LIMITS.maxPromotionPagesPerSite}개까지 추가할 수 있습니다.`;
+      return `프로모션 페이지는 최대 ${MENU_LIMITS.maxPromotionPagesPerSite}개까지 추가할 수 있어요.`;
     }
 
     if (canConfigureDisplayPages && isPromotionDisplayPage(sourceDisplaySettings)) return "";
 
     if (pageHasWidgetContentBlocks(contentBlockDraftsByPageId, pageId)) {
-      return "위젯이 포함된 페이지 복사는 위젯 편집 연결 후 지원됩니다.";
+      return "위젯이 포함된 페이지 복사는 위젯 편집 연결 후 지원돼요.";
     }
 
     const sourceCategories = draftedCategories.filter((category) => category.menu_page_id === pageId);
     if (sourceCategories.length > MENU_LIMITS.maxCategoriesPerPage) {
-      return `복사할 ${labels.pageLabel}의 ${labels.categoryLabel} 수가 최대 개수를 초과합니다.`;
+      return `복사할 ${labels.pageLabel}의 ${labels.categoryLabel} 수가 최대 개수를 초과해요.`;
     }
 
     const sourceCategoryIds = new Set(sourceCategories.map((category) => category.id));
@@ -8503,14 +8516,14 @@ export default function MenuManagementSection({
         (isAubeTable && !item.category_id && item.menu_page_id === pageId)
     );
     if (draftedItems.length + sourceItems.length > MENU_LIMITS.maxItemsPerSite) {
-      return `한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있습니다.`;
+      return `한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`;
     }
 
     const overflowingCategory = sourceCategories.find(
       (category) => draftedItems.filter((item) => item.category_id === category.id).length > MENU_LIMITS.maxItemsPerCategory
     );
     if (overflowingCategory) {
-      return `복사할 ${labels.categoryLabel}의 ${labels.itemLabel} 수가 최대 개수를 초과합니다.`;
+      return `복사할 ${labels.categoryLabel}의 ${labels.itemLabel} 수가 최대 개수를 초과해요.`;
     }
 
     return "";
@@ -8707,7 +8720,7 @@ export default function MenuManagementSection({
     setExpandedPageIds(new Set([draftPageId]));
     setExpandedCategoryIds(new Set());
     markMenuManagementDirty();
-    const message = `${labels.pageLabel}가 임시 복사되었습니다. 저장 후 공개 메뉴판에 반영됩니다.`;
+    const message = `${labels.pageLabel}가 임시 복사됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
     toast.success(message);
   }
 
@@ -8799,7 +8812,7 @@ export default function MenuManagementSection({
     setIsCreatingItem(false);
     setConfirmingDeleteKey("");
     markMenuManagementDirty();
-    const message = `${labels.itemLabel}이 임시 복사되었습니다. 저장 후 공개 메뉴판에 반영됩니다.`;
+    const message = `${labels.itemLabel}이 임시 복사됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
     toast.success(message);
   }
 
@@ -8811,17 +8824,17 @@ export default function MenuManagementSection({
     if (!pageId) return;
     const pageCategories = sortCategories(draftedCategories.filter((category) => category.menu_page_id === pageId));
     if (pageCategories.length >= MENU_LIMITS.maxCategoriesPerPage) {
-      setCategoryDraftFeedback(`이 ${labels.pageLabel}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있습니다.`);
+      setCategoryDraftFeedback(`이 ${labels.pageLabel}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.`);
       return;
     }
 
     const sourceItems = sortItems(draftedItems.filter((item) => item.category_id === sourceCategory.id));
     if (sourceItems.length > MENU_LIMITS.maxItemsPerCategory) {
-      setCategoryDraftFeedback(`복사할 ${labels.categoryLabel}의 ${labels.itemLabel} 수가 최대 개수를 초과합니다.`);
+      setCategoryDraftFeedback(`복사할 ${labels.categoryLabel}의 ${labels.itemLabel} 수가 최대 개수를 초과해요.`);
       return;
     }
     if (draftedItems.length + sourceItems.length > MENU_LIMITS.maxItemsPerSite) {
-      setCategoryDraftFeedback(`한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있습니다.`);
+      setCategoryDraftFeedback(`한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`);
       return;
     }
 
@@ -8918,7 +8931,7 @@ export default function MenuManagementSection({
     setExpandedPageIds(new Set([pageId]));
     setExpandedCategoryIds(new Set([draftCategoryId]));
     markMenuManagementDirty();
-    const message = `${labels.categoryLabel}가 임시 복사되었습니다. 저장 후 공개 메뉴판에 반영됩니다.`;
+    const message = `${labels.categoryLabel}가 임시 복사됐어요. 저장 후 공개 메뉴판에 반영돼요.`;
     toast.success(message);
   }
 
@@ -8928,7 +8941,7 @@ export default function MenuManagementSection({
   }
 
   function startEditItem(itemId: string, trigger?: HTMLElement) {
-    if (!confirmDiscardDraft()) return;
+    if (!confirmDiscardDraft(() => startEditItem(itemId, trigger))) return;
     rememberMobileItemOrigin(trigger);
     const item = draftedItems.find((entry) => entry.id === itemId);
     const category = item?.category_id ? draftedCategories.find((entry) => entry.id === item.category_id) : null;
@@ -8951,12 +8964,12 @@ export default function MenuManagementSection({
   }
 
   function startConfirmDelete(key: string) {
-    if (!confirmDiscardDraft()) return;
+    if (!confirmDiscardDraft(() => startConfirmDelete(key))) return;
     setConfirmingDeleteKey(key);
   }
 
   function selectPage(pageId: string) {
-    if (!confirmDiscardDraft()) return;
+    if (!confirmDiscardDraft(() => selectPage(pageId))) return;
     resetModes();
     setSelectedPageId(pageId);
     setSelectedCategoryId("");
@@ -8967,7 +8980,7 @@ export default function MenuManagementSection({
   }
 
   function selectCategory(pageId: string, categoryId: string) {
-    if (!confirmDiscardDraft()) return;
+    if (!confirmDiscardDraft(() => selectCategory(pageId, categoryId))) return;
     resetModes();
     setSelectedPageId(pageId);
     setSelectedCategoryId(categoryId);
@@ -8978,7 +8991,7 @@ export default function MenuManagementSection({
   }
 
   function selectItem(pageId: string, categoryId: string, itemId: string, trigger?: HTMLElement) {
-    if (!confirmDiscardDraft()) return;
+    if (!confirmDiscardDraft(() => selectItem(pageId, categoryId, itemId, trigger))) return;
     rememberMobileItemOrigin(trigger);
     resetModes();
     setSelectedPageId(pageId);
@@ -8995,7 +9008,7 @@ export default function MenuManagementSection({
       widgetIds: initialMenuWidgets.map((widget) => widget.id),
     });
     if (!validation.ok) {
-      toast.error(`샘플 데이터 검증에 실패했습니다: ${validation.errors[0]?.message ?? "starter snapshot을 확인해주세요."}`);
+      toast.error(`샘플 데이터 검증에 실패했어요: ${validation.errors[0]?.message ?? "starter snapshot을 확인해 주세요."}`);
       return false;
     }
 
@@ -9213,13 +9226,13 @@ export default function MenuManagementSection({
     setExpandedCategoryIds(new Set(firstCategoryId ? [firstCategoryId] : []));
     markMenuManagementDirty();
     cafeAStarterReset?.applySnapshot(snapshot);
-    toast.success("오브커피 샘플이 임시 상태로 복원되었습니다. 메뉴, 대표 영역, 특가세일은 메뉴판 구성 저장 후 반영됩니다.");
+    toast.success("오브커피 샘플이 임시 상태로 복원됐어요. 메뉴, 대표 영역, 특가세일은 메뉴판 구성 저장 후 반영돼요.");
     return true;
   }
 
   function resetCafeAMenuManagementToStarterDraft(fixedPageId = "") {
     if (menuWidgetCapability.enabled && !globalThis.crypto?.randomUUID) {
-      toast.error("브라우저가 위젯 ID 생성을 지원하지 않아 오브커피 샘플을 복원할 수 없습니다.");
+      toast.error("브라우저가 위젯 ID 생성을 지원하지 않아 오브커피 샘플을 복원할 수 없어요.");
       return false;
     }
 
@@ -9236,7 +9249,7 @@ export default function MenuManagementSection({
     });
 
     if (!result.ok) {
-      toast.error(`샘플 데이터 검증에 실패했습니다: ${result.errors[0]?.message ?? "starter snapshot을 확인해주세요."}`);
+      toast.error(`샘플 데이터 검증에 실패했어요: ${result.errors[0]?.message ?? "starter snapshot을 확인해 주세요."}`);
       return false;
     }
 
@@ -9251,7 +9264,7 @@ export default function MenuManagementSection({
     }
     const fixedPageId = !canManagePages ? selectedPage?.id ?? firstVisiblePageId : "";
     if (!canManagePages && !fixedPageId) {
-      toast.error("기본 메뉴 페이지를 찾을 수 없어 샘플로 되돌릴 수 없습니다.");
+      toast.error("기본 메뉴 페이지를 찾을 수 없어 샘플로 되돌릴 수 없어요.");
       return;
     }
 
@@ -9464,7 +9477,7 @@ export default function MenuManagementSection({
     setExpandedPageIds(new Set(firstPageId ? [firstPageId] : []));
     setExpandedCategoryIds(new Set(firstCategoryId ? [firstCategoryId] : []));
     markMenuManagementDirty();
-    toast.success("메뉴 관리 내용이 샘플 데이터로 임시 변경되었습니다. 저장 후 공개 메뉴판에 반영됩니다.");
+    toast.success("메뉴 관리 내용이 샘플 데이터로 임시 변경됐어요. 저장 후 공개 메뉴판에 반영돼요.");
     setIsSampleResetApplying(false);
   }
 
@@ -9638,12 +9651,12 @@ export default function MenuManagementSection({
     setExpandedPageIds(new Set(firstPageId ? [firstPageId] : []));
     setExpandedCategoryIds(new Set(firstCategoryId ? [firstCategoryId] : []));
     markMenuManagementDirty();
-    toast.success("디스플레이 샘플 데이터가 임시 변경되었습니다. 저장 후 미리보기와 공개 메뉴판에 반영됩니다.");
+    toast.success("디스플레이 샘플 데이터가 임시 변경됐어요. 저장 후 미리보기와 공개 메뉴판에 반영돼요.");
     setIsSampleResetApplying(false);
   }
 
   const selectedPageCopyDisabledReason = selectedPage ? getPageCopyDisabledReason(selectedPage.id) : "";
-  const sampleResetDisabledReason = starterPreset ? "" : "이 템플릿의 샘플 데이터를 찾을 수 없습니다.";
+  const sampleResetDisabledReason = starterPreset ? "" : "이 템플릿의 샘플 데이터를 찾을 수 없어요.";
   const aiMenuCleanupCategories = getCleanedAiMenuCategories();
   const aiMenuCleanupCategoryCount = aiMenuCleanupCategories.length;
   const aiMenuCleanupTargetPage = selectedPage ?? sortedPages.find((page) => page.visible) ?? sortedPages[0] ?? null;
@@ -9690,8 +9703,8 @@ export default function MenuManagementSection({
   const structureHelp = (
     <HelpTooltip label="메뉴판 구조 도움말">
       {canManagePages
-        ? `${labels.pageLabel} 안에 ${labels.categoryLabel}가 있고, ${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어갑니다.`
-        : `${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어갑니다.`} 왼쪽 순서 이동 아이콘을 드래그하거나, 선택한 줄의 위/아래 버튼으로 순서를 바꿀 수 있습니다. 페이지를 닫으면 하위 카테고리와 메뉴 아이템이 접혀서 숨겨집니다. 변경사항은 저장 후 공개 메뉴판에 반영됩니다.
+        ? `${labels.pageLabel} 안에 ${labels.categoryLabel}가 있고, ${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어가요.`
+        : `${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어가요.`} 왼쪽 순서 이동 아이콘을 드래그하거나, 선택한 줄의 위/아래 버튼으로 순서를 바꿀 수 있어요. 페이지를 닫으면 하위 카테고리와 메뉴 아이템이 접혀서 숨겨져요. 변경사항은 저장 후 공개 메뉴판에 반영돼요.
     </HelpTooltip>
   );
   const menuCleanupButton = (
@@ -9704,7 +9717,7 @@ export default function MenuManagementSection({
       disabled={localAiMenuCleanupUsage.used >= localAiMenuCleanupUsage.limit}
       aria-label={basicEditor ? "AI 메뉴 정리 · 3크레딧" : undefined}
       title={basicEditor ? "AI 메뉴 정리 · 3크레딧" : undefined}
-      className={basicEditor ? "site-button site-button-ai site-button-compact" : "site-button site-button-outline"}
+      className={basicEditor ? "am-btn am-btn-ai am-btn-sm" : "am-btn"}
     >
       {basicEditor && <Sparkles size={16} aria-hidden="true" />}
       {basicEditor ? "AI 정리" : "AI 메뉴 정리 · 3크레딧"}
@@ -9800,7 +9813,7 @@ export default function MenuManagementSection({
       onClick={() => setIsSampleResetConfirming(true)}
       disabled={Boolean(sampleResetDisabledReason)}
       title={sampleResetDisabledReason || undefined}
-      className="site-button site-button-outline inline-flex items-center justify-center"
+      className="am-btn"
     >
       템플릿 샘플로 되돌리기
     </button>
@@ -9873,7 +9886,7 @@ export default function MenuManagementSection({
             </li>
           ))}
         </ul>
-      ) : <p className="am-note">아직 등록된 {labels.itemLabel}가 없습니다.</p>}
+      ) : <p className="am-note">아직 등록된 {labels.itemLabel}가 없어요.</p>}
     </AmCard>
   ) : itemsForCategory.length > 0 && (
     <section className="site-content-divider site-stack-block">
@@ -9883,7 +9896,7 @@ export default function MenuManagementSection({
   );
   const pcTabletLayoutSettings = canConfigurePcTabletLayoutMode && basicEditor ? (
     <>
-      <span className="am-label">PC·태블릿 배치<InfoTooltip label="PC·태블릿 배치 안내">{PC_TABLET_LAYOUT_MODE_OPTIONS.map(option => <span key={option.value} style={{ display: "block" }}>{option.title}: {option.description}</span>)}모바일은 등록 순서대로 표시됩니다.</InfoTooltip></span>
+      <span className="am-label">PC·태블릿 배치<InfoTooltip label="PC·태블릿 배치 안내">{PC_TABLET_LAYOUT_MODE_OPTIONS.map(option => <span key={option.value} style={{ display: "block" }}>{option.title}: {option.description}</span>)}모바일은 등록 순서대로 표시돼요.</InfoTooltip></span>
       <div className="am-segment" role="group" aria-label="PC·태블릿 배치">
         {PC_TABLET_LAYOUT_MODE_OPTIONS.map((option) => (
           <button key={option.value} type="button" aria-pressed={pcTabletLayoutModeDraft === option.value} onClick={() => updatePcTabletLayoutModeDraft(option.value)}>{option.title.replace(/ 자동 배치| 배치/, "")}</button>
@@ -9894,7 +9907,7 @@ export default function MenuManagementSection({
     <ContentPanel surface="muted">
       <div className="site-action-row">
         <h4 className="type-content-title">PC/태블릿 배치 방식</h4>
-        <HelpTooltip label="PC/태블릿 배치 방식 도움말">모바일은 등록 순서대로 표시됩니다.</HelpTooltip>
+        <HelpTooltip label="PC/태블릿 배치 방식 도움말">모바일은 등록 순서대로 표시돼요.</HelpTooltip>
       </div>
       <div className="site-stack-copy">
         {PC_TABLET_LAYOUT_MODE_OPTIONS.map((option) => (
@@ -9933,16 +9946,16 @@ export default function MenuManagementSection({
               <h2 className="type-subsection-title flex min-w-0 items-center gap-2">
                 <span className="min-w-0 truncate">{labels.itemPluralLabel.includes("서비스") ? "가격표 관리" : "메뉴판 구성"}</span>
                 <HelpTooltip label="메뉴판 구성 도움말">
-                  변경사항은 편집 화면에 먼저 반영되며, 하단의 {finalSaveLabel}을 눌러야 미리보기와 공개 메뉴판에 반영됩니다. 샘플로 되돌리기도 저장 전까지 공개 메뉴판에는 반영되지 않습니다.
+                  변경사항은 편집 화면에 먼저 반영되며, 하단의 {finalSaveLabel}을 눌러야 미리보기와 공개 메뉴판에 반영돼요. 샘플로 되돌리기도 저장 전까지 공개 메뉴판에는 반영되지 않아요.
                 </HelpTooltip>
               </h2>
               {!basicEditor && (
                 <>
                   <p className="mt-2 break-words text-copy font-semibold leading-relaxed text-zinc-600">
-                    {labels.pageLabel}, {labels.categoryLabel}, {labels.itemPluralLabel}을 관리합니다.
+                    {labels.pageLabel}, {labels.categoryLabel}, {labels.itemPluralLabel}을 관리해요.
                   </p>
                   <p className="mt-3 break-keep rounded-none border border-zinc-100 bg-zinc-50 px-4 py-3 text-support font-medium leading-relaxed text-zinc-600">
-                    메뉴명, 가격, 원산지, 알레르기, 이벤트 정보는 실제 매장 운영 기준과 일치하는지 반드시 확인해주세요. 잘못 입력된 정보로 인한 소비자 분쟁은 메뉴판 운영자에게 책임이 있습니다.
+                    메뉴명, 가격, 원산지, 알레르기, 이벤트 정보는 실제 매장 운영 기준과 일치하는지 반드시 확인해 주세요. 잘못 입력된 정보로 인한 소비자 분쟁은 메뉴판 운영자에게 책임이 있어요.
                   </p>
                 </>
               )}
@@ -9952,7 +9965,7 @@ export default function MenuManagementSection({
                 <div className="flex flex-col gap-3 sm:items-end">
                   {menuCleanupButton}
                   <p className="max-w-xs break-keep text-right text-support font-medium leading-relaxed text-zinc-600">
-                    AI가 생성한 문구와 번역은 참고용 초안입니다. 공개 전 실제 메뉴 정보와 일치하는지 직접 확인해주세요.
+                    AI가 생성한 문구와 번역은 참고용 초안이에요. 공개 전 실제 메뉴 정보와 일치하는지 직접 확인해 주세요.
                   </p>
                   <div className="w-full min-w-56">
                     <AiUsageMeter label="AI 메뉴 정리" used={localAiMenuCleanupUsage.used} limit={localAiMenuCleanupUsage.limit} compact />
@@ -9968,7 +9981,7 @@ export default function MenuManagementSection({
             <div className="flex min-w-max items-center gap-2">
               <a
                 href={`/mypage/menus/${menuId}/edit?tab=cover`}
-                className="site-button site-button-outline"
+                className="am-btn"
               >
                 커버
               </a>
@@ -10000,9 +10013,9 @@ export default function MenuManagementSection({
                 type="button"
                 onClick={startCreatePage}
                 disabled={reachedPageLimit}
-                className="site-button site-button-outline inline-flex items-center justify-center site-button-icon"
+                className="am-btn am-btn-icon am-btn-ghost"
                 aria-label="메뉴 페이지 추가"
-                title={`메뉴 페이지는 최대 ${AUBE_TABLE_MAX_MENU_PAGES}개까지 추가할 수 있습니다.`}
+                title={`메뉴 페이지는 최대 ${AUBE_TABLE_MAX_MENU_PAGES}개까지 추가할 수 있어요.`}
               >
                 +
               </button>
@@ -10020,8 +10033,8 @@ export default function MenuManagementSection({
                 <span className="min-w-0 truncate">메뉴판 구조</span>
                 <HelpTooltip label="메뉴판 구조 도움말">
                   {canManagePages
-                    ? `${labels.pageLabel} 안에 ${labels.categoryLabel}가 있고, ${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어갑니다.`
-                    : `${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어갑니다.`} 왼쪽 순서 이동 아이콘을 드래그하거나, 아래의 위/아래 버튼으로 선택한 항목의 순서를 바꿀 수 있습니다. 페이지를 닫으면 하위 카테고리와 메뉴 아이템이 접혀서 숨겨집니다. 변경사항은 저장 후 공개 메뉴판에 반영됩니다.
+                    ? `${labels.pageLabel} 안에 ${labels.categoryLabel}가 있고, ${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어가요.`
+                    : `${labels.categoryLabel} 안에 ${labels.itemLabel}이 들어가요.`} 왼쪽 순서 이동 아이콘을 드래그하거나, 아래의 위/아래 버튼으로 선택한 항목의 순서를 바꿀 수 있어요. 페이지를 닫으면 하위 카테고리와 메뉴 아이템이 접혀서 숨겨져요. 변경사항은 저장 후 공개 메뉴판에 반영돼요.
                 </HelpTooltip>
               </h3>
               )}
@@ -10034,7 +10047,7 @@ export default function MenuManagementSection({
                   type="button"
                   onClick={startCreatePage}
                   disabled={reachedPageLimit}
-                  className={basicEditor ? "am-btn am-btn-sm" : "site-button site-button-outline"}
+                  className={basicEditor ? "am-btn am-btn-sm" : "am-btn"}
                 >
                   + {labels.pageLabel}
                 </button>
@@ -10044,7 +10057,7 @@ export default function MenuManagementSection({
                   type="button"
                   onClick={startCreateCategory}
                   disabled={reachedCategoryLimit}
-                  className={basicEditor ? "am-btn am-btn-sm" : "site-button site-button-outline"}
+                  className={basicEditor ? "am-btn am-btn-sm" : "am-btn"}
                 >
                   + {labels.categoryLabel}
                 </button>
@@ -10054,8 +10067,8 @@ export default function MenuManagementSection({
                   type="button"
                   onClick={startCreateWidget}
                   disabled={reachedWidgetLimit}
-                  title={reachedWidgetLimit ? `한 페이지에는 위젯을 최대 ${maxMenuWidgetsPerPage}개까지 등록할 수 있습니다.` : undefined}
-                  className={basicEditor ? "am-btn am-btn-sm" : "site-button site-button-outline"}
+                  title={reachedWidgetLimit ? `한 페이지에는 위젯을 최대 ${maxMenuWidgetsPerPage}개까지 등록할 수 있어요.` : undefined}
+                  className={basicEditor ? "am-btn am-btn-sm" : "am-btn"}
                 >
                   + 위젯
                 </button>
@@ -10065,7 +10078,7 @@ export default function MenuManagementSection({
                   type="button"
                   onClick={() => startCreateItem()}
                   disabled={reachedItemLimit}
-                  className={basicEditor ? "am-btn am-btn-sm" : "site-button site-button-outline"}
+                  className={basicEditor ? "am-btn am-btn-sm" : "am-btn"}
                 >
                   + {basicEditor ? "메뉴" : labels.itemLabel}
                 </button>
@@ -10073,19 +10086,19 @@ export default function MenuManagementSection({
             </div>
             {hasActiveWidgetEditorChanges && (
               basicEditor ? <p className="am-tree-note" role="status"><Info size={16} aria-hidden="true" />위젯 수정을 저장한 뒤 순서를 바꿀 수 있어요.</p> : <p className="site-notice site-notice-warning mt-3 px-3 py-2 text-support font-medium leading-relaxed">
-                현재 위젯의 수정 내용을 반영하거나 취소한 뒤 순서를 변경해주세요.
+                현재 위젯의 수정 내용을 반영하거나 취소한 뒤 순서를 변경해 주세요.
               </p>
             )}
             {!basicEditor && menuWidgetCapability.enabled && (
               <p className="mt-3 text-support font-semibold leading-relaxed text-zinc-600">
-                {isAubeTable ? "위젯은 페이지 안에서 카테고리 앞·사이·뒤로 이동할 수 있습니다. 코스 제목부터 마지막 아이템까지는 하나의 카테고리로 유지됩니다." : "위젯은 카테고리처럼 맨 위·카테고리 사이·맨 아래로 자유롭게 이동할 수 있습니다."}
+                {isAubeTable ? "위젯은 페이지 안에서 카테고리 앞·사이·뒤로 이동할 수 있어요. 코스 제목부터 마지막 아이템까지는 하나의 카테고리로 유지돼요." : "위젯은 카테고리처럼 맨 위·카테고리 사이·맨 아래로 자유롭게 이동할 수 있어요."}
               </p>
             )}
 
             {sortedPages.length === 0 ? (
               <div className="mt-6 grid gap-3">
                 {canManagePages && draftTarget?.type === "page" && <DraftNameInput value={draftTarget.title} onChange={updateDraftTitle} placeholder={labels.pageLabel === "가격표 페이지" ? "새 가격표 페이지명 입력" : "새 페이지명 입력"} level="page" />}
-                <EmptyState>{labels.pageLabel}가 없습니다</EmptyState>
+                <EmptyState>{labels.pageLabel}가 없어요</EmptyState>
               </div>
             ) : (
               <div className={basicEditor ? "grid gap-1.5" : "mt-5 grid gap-1.5"} data-editor-structure-tree={basicEditor ? "" : undefined}>
@@ -10412,7 +10425,7 @@ export default function MenuManagementSection({
                 disabled={!canMoveSelectedOrderUp}
                 aria-label="위로 이동"
                 title="위로 이동"
-                className="site-button site-button-outline inline-flex items-center justify-center site-button-icon"
+                className="am-btn am-btn-icon am-btn-ghost"
               >
                 <ArrowUp size={16} className="inline-block align-text-bottom" aria-hidden="true" />
               </button>
@@ -10422,7 +10435,7 @@ export default function MenuManagementSection({
                 disabled={!canMoveSelectedOrderDown}
                 aria-label="아래로 이동"
                 title="아래로 이동"
-                className="site-button site-button-outline inline-flex items-center justify-center site-button-icon"
+                className="am-btn am-btn-icon am-btn-ghost"
               >
                 <ArrowDown size={16} className="inline-block align-text-bottom" aria-hidden="true" />
               </button>
@@ -10452,16 +10465,16 @@ export default function MenuManagementSection({
                   }}
                   onAddCategory={startCreateCategory}
                   onAddWidget={menuWidgetCapability.enabled ? startCreateWidget : undefined}
-                  addCategoryDisabledReason={reachedCategoryLimit ? `이 ${labels.pageLabel}에는 ${labels.categoryLabel}를 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있습니다.` : undefined}
-                  addWidgetDisabledReason={reachedWidgetLimit ? `한 페이지에는 위젯을 최대 ${maxMenuWidgetsPerPage}개까지 등록할 수 있습니다.` : undefined}
+                  addCategoryDisabledReason={reachedCategoryLimit ? `이 ${labels.pageLabel}에는 ${labels.categoryLabel}를 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.` : undefined}
+                  addWidgetDisabledReason={reachedWidgetLimit ? `한 페이지에는 위젯을 최대 ${maxMenuWidgetsPerPage}개까지 등록할 수 있어요.` : undefined}
                   onBack={resetModes}
                   actions={<>
                     <button type="button" className="am-btn am-btn-sm" disabled={Boolean(selectedPageCopyDisabledReason)} title={selectedPageCopyDisabledReason || undefined}
                       aria-label={`${labels.pageLabel} 복사`} onClick={() => copyPageDraft(selectedPage.id)}>복사</button>
                     <DraftDeleteConfirmButton label={`${labels.pageLabel} 삭제`}
                       title={`${labels.pageLabel}를 삭제할까요?`}
-                      description={`이 ${labels.pageLabel}에 포함된 ${labels.categoryLabel}와 ${labels.itemLabel}도 함께 삭제됩니다. 저장 전까지 실제 데이터에는 반영되지 않습니다.`}
-                      disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${labels.pageLabel}는 필요합니다.` : undefined}
+                      description={`이 ${labels.pageLabel}에 포함된 ${labels.categoryLabel}와 ${labels.itemLabel}도 함께 삭제돼요. 저장 전까지 실제 데이터에는 반영되지 않아요.`}
+                      disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${labels.pageLabel}는 필요해요.` : undefined}
                       isConfirming={confirmingDeleteKey === `page:${selectedPage.id}`}
                       onRequestConfirm={() => startConfirmDelete(`page:${selectedPage.id}`)}
                       onConfirm={() => deletePageDraft(selectedPage.id)}
@@ -10504,15 +10517,15 @@ export default function MenuManagementSection({
                   categories={categoriesForPage.map((category) => ({ id: category.id, name: category.name, itemCount: draftedItems.filter((item) => item.category_id === category.id).length }))}
                   onSelectCategory={(categoryId) => selectCategory(selectedPage.id, categoryId)}
                   onAddCategory={startCreateCategory}
-                  addCategoryDisabledReason={reachedCategoryLimit ? `이 ${labels.pageLabel}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있습니다.` : undefined}
+                  addCategoryDisabledReason={reachedCategoryLimit ? `이 ${labels.pageLabel}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.` : undefined}
                   onBack={resetModes}
                   actions={<>
                     <button type="button" className="am-btn am-btn-sm" disabled={Boolean(selectedPageCopyDisabledReason)} title={selectedPageCopyDisabledReason || undefined}
                       aria-label={`${labels.pageLabel} 복사`} onClick={() => copyPageDraft(selectedPage.id)}>복사</button>
                     <DraftDeleteConfirmButton label={`${labels.pageLabel} 삭제`}
                       title={`${labels.pageLabel}를 삭제할까요?`}
-                      description={`이 ${labels.pageLabel}에 포함된 ${labels.categoryLabel}과 ${labels.itemLabel}도 함께 삭제됩니다. 저장 전까지 실제 데이터에는 반영되지 않습니다.`}
-                      disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${labels.pageLabel}는 필요합니다.` : undefined}
+                      description={`이 ${labels.pageLabel}에 포함된 ${labels.categoryLabel}과 ${labels.itemLabel}도 함께 삭제돼요. 저장 전까지 실제 데이터에는 반영되지 않아요.`}
+                      disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${labels.pageLabel}는 필요해요.` : undefined}
                       isConfirming={confirmingDeleteKey === `page:${selectedPage.id}`}
                       onRequestConfirm={() => startConfirmDelete(`page:${selectedPage.id}`)}
                       onConfirm={() => deletePageDraft(selectedPage.id)}
@@ -10523,7 +10536,7 @@ export default function MenuManagementSection({
               </DisplayPagePaneHost>
             ) : canManagePages && isCreatingPage ? (
               <div>
-                <PanelHeader title={`새 ${labels.pageLabel} 추가`} description={`${labels.pageLabel}를 추가하면 왼쪽 구조 트리에 새 구역이 생깁니다.`} />
+                <PanelHeader title={`새 ${labels.pageLabel} 추가`} description={`${labels.pageLabel}를 추가하면 왼쪽 구조 트리에 새 구역이 생길어요.`} />
                 <MenuPageForm
                   menuId={menuId}
                   count={sortedPages.length}
@@ -10558,8 +10571,8 @@ export default function MenuManagementSection({
                   title={`${labels.pageLabel} 수정`}
                   description={
                     capabilities.pageDescription
-                      ? `${labels.pageLabel}의 이름, 설명, 표시 여부를 수정합니다.`
-                      : `${labels.pageLabel}의 이름과 표시 여부를 수정합니다.`
+                      ? `${labels.pageLabel}의 이름, 설명, 표시 여부를 수정해요.`
+                      : `${labels.pageLabel}의 이름과 표시 여부를 수정해요.`
                   }
                 />
                 <MenuPageForm
@@ -10595,10 +10608,10 @@ export default function MenuManagementSection({
                       title={isCopiedPage ? "이 복사본을 삭제할까요?" : `${labels.pageLabel}를 삭제할까요?`}
                       description={
                         isCopiedPage
-                          ? "삭제해도 하단의 저장을 누르기 전까지 공개 메뉴판에는 반영되지 않습니다."
-                          : `이 페이지에 포함된 ${labels.categoryLabel}과 ${labels.itemLabel}도 함께 삭제됩니다. 저장 전까지 실제 데이터에는 반영되지 않습니다.`
+                          ? "삭제해도 하단의 저장을 누르기 전까지 공개 메뉴판에는 반영되지 않아요."
+                          : `이 페이지에 포함된 ${labels.categoryLabel}과 ${labels.itemLabel}도 함께 삭제돼요. 저장 전까지 실제 데이터에는 반영되지 않아요.`
                       }
-                      disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${labels.pageLabel}는 필요합니다.` : undefined}
+                      disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${labels.pageLabel}는 필요해요.` : undefined}
                       isConfirming={confirmingDeleteKey === `page:${selectedPage.id}`}
                       onRequestConfirm={() => startConfirmDelete(`page:${selectedPage.id}`)}
                       onConfirm={() => deletePageDraft(selectedPage.id)}
@@ -10639,7 +10652,7 @@ export default function MenuManagementSection({
               <div>
                 <PanelHeader
                   title="위젯"
-                  description="위젯은 카테고리와 같은 최상위 콘텐츠입니다. 수정 내용은 하단의 메뉴판 구성 저장 후 공개 메뉴판에 반영됩니다."
+                  description="위젯은 카테고리와 같은 최상위 콘텐츠예요. 수정 내용은 하단의 메뉴판 구성 저장 후 공개 메뉴판에 반영돼요."
                 />
                 <div className="site-section site-editor-subpanel grid gap-4 p-5 md:grid-cols-2">
                   <DetailValue label="위젯 유형">{selectedWidgetDraft.type === "image" ? "이미지" : selectedWidgetDraft.type === "text" ? "텍스트" : "이미지 + 텍스트"}</DetailValue>
@@ -10668,21 +10681,21 @@ export default function MenuManagementSection({
                     type="button"
                     onClick={() => copyWidgetDraft(selectedWidgetDraft.id)}
                     disabled={widgetCountForVisiblePage >= maxMenuWidgetsPerPage}
-                    className="site-button site-button-outline mr-auto"
+                    className="am-btn mr-auto"
                   >
                     위젯 복사
                   </button>
-                  <button type="button" onClick={() => startEditWidget(selectedWidgetDraft.id)} className="site-button site-button-outline">
+                  <button type="button" onClick={() => startEditWidget(selectedWidgetDraft.id)} className="am-btn">
                     수정
                   </button>
                   {confirmingDeleteKey === `widget:${selectedWidgetDraft.id}` ? (
                     <span className="flex flex-wrap items-center justify-end gap-2">
                       <span className="text-support font-medium text-red-600">이 위젯을 삭제할까요?</span>
-                      <button type="button" onClick={() => deleteWidgetDraft(selectedWidgetDraft.id)} className="site-button site-button-danger">위젯 삭제</button>
-                      <button type="button" onClick={() => setConfirmingDeleteKey("")} className="site-button site-button-outline">취소</button>
+                      <button type="button" onClick={() => deleteWidgetDraft(selectedWidgetDraft.id)} className="am-btn am-btn-danger-fill">위젯 삭제</button>
+                      <button type="button" onClick={() => setConfirmingDeleteKey("")} className="am-btn">취소</button>
                     </span>
                   ) : (
-                    <button type="button" onClick={() => startConfirmDelete(`widget:${selectedWidgetDraft.id}`)} className="site-button site-button-outline-danger">
+                    <button type="button" onClick={() => startConfirmDelete(`widget:${selectedWidgetDraft.id}`)} className="am-btn am-btn-danger">
                       위젯 삭제
                     </button>
                   )}
@@ -10694,8 +10707,8 @@ export default function MenuManagementSection({
                   title={`새 ${labels.categoryLabel} 추가`}
                   description={
                     canManagePages
-                      ? `${getMenuPageTitle(selectedPage)} 안에 새 ${labels.categoryLabel}을 추가합니다.`
-                      : `메뉴판에 새 ${labels.categoryLabel}을 추가합니다.`
+                      ? `${getMenuPageTitle(selectedPage)} 안에 새 ${labels.categoryLabel}을 추가해요.`
+                      : `메뉴판에 새 ${labels.categoryLabel}을 추가해요.`
                   }
                 />}
                 <MenuCategoryForm
@@ -10735,8 +10748,8 @@ export default function MenuManagementSection({
                   title={`${labels.categoryLabel} 수정`}
                   description={
                     capabilities.categoryDescription
-                      ? `${labels.categoryLabel}의 이름, 설명, 표시 여부를 수정합니다.`
-                      : `${labels.categoryLabel}의 이름과 표시 여부를 수정합니다.`
+                      ? `${labels.categoryLabel}의 이름, 설명, 표시 여부를 수정해요.`
+                      : `${labels.categoryLabel}의 이름과 표시 여부를 수정해요.`
                   }
                 />}
                 <MenuCategoryForm
@@ -10785,8 +10798,8 @@ export default function MenuManagementSection({
                       title={isCopiedCategory ? "이 복사본을 삭제할까요?" : `${labels.categoryLabel}을 삭제할까요?`}
                       description={
                         isCopiedCategory
-                          ? "삭제해도 하단의 저장을 누르기 전까지 공개 메뉴판에는 반영되지 않습니다."
-                          : `이 ${labels.categoryLabel}에 포함된 ${labels.itemLabel}도 함께 삭제됩니다. 저장 전까지 실제 데이터에는 반영되지 않습니다.`
+                          ? "삭제해도 하단의 저장을 누르기 전까지 공개 메뉴판에는 반영되지 않아요."
+                          : `이 ${labels.categoryLabel}에 포함된 ${labels.itemLabel}도 함께 삭제돼요. 저장 전까지 실제 데이터에는 반영되지 않아요.`
                       }
                       isConfirming={confirmingDeleteKey === `category:${selectedCategory.id}`}
                       onRequestConfirm={() => startConfirmDelete(`category:${selectedCategory.id}`)}
@@ -10796,7 +10809,7 @@ export default function MenuManagementSection({
                   }
                   cancelHelperText={
                     isCopiedCategory
-                      ? "목록으로 돌아가도 복사본은 삭제되지 않습니다. 복사본을 없애려면 삭제 버튼을 사용해주세요."
+                      ? "목록으로 돌아가도 복사본은 삭제되지 않아요. 복사본을 없애려면 삭제 버튼을 사용해 주세요."
                       : undefined
                   }
                 />
@@ -10811,8 +10824,8 @@ export default function MenuManagementSection({
                   title={`새 ${labels.itemLabel} 추가`}
                   description={
                     selectedCategory
-                      ? `현재 선택한 ${labels.categoryLabel}에 새 ${labels.itemLabel}을 추가합니다.`
-                      : `현재 메뉴 페이지에 코스 없이 표시되는 새 ${labels.itemLabel}을 추가합니다.`
+                      ? `현재 선택한 ${labels.categoryLabel}에 새 ${labels.itemLabel}을 추가해요.`
+                      : `현재 메뉴 페이지에 코스 없이 표시되는 새 ${labels.itemLabel}을 추가해요.`
                   }
                 />}
                 <MenuItemForm
@@ -10920,7 +10933,7 @@ export default function MenuManagementSection({
               <div>
                 <PanelHeader
                   title={selectedCategory.name}
-                  description={`${labels.categoryLabel} 정보를 확인하고, 이 그룹의 ${labels.itemPluralLabel}을 관리합니다.`}
+                  description={`${labels.categoryLabel} 정보를 확인하고, 이 그룹의 ${labels.itemPluralLabel}을 관리해요.`}
                 />
                 <div className="site-section site-editor-subpanel grid gap-4 p-5 md:grid-cols-2">
                   <DetailValue label={`${labels.categoryLabel} 이름`}>{selectedCategory.name}</DetailValue>
@@ -10944,16 +10957,16 @@ export default function MenuManagementSection({
                     disabled={reachedItemLimit}
                     title={
                       reachedItemsPerCategoryLimit
-                        ? `이 ${labels.categoryLabel}에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerCategory}개까지 추가할 수 있습니다.`
+                        ? `이 ${labels.categoryLabel}에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerCategory}개까지 추가할 수 있어요.`
                         : reachedItemsPerSiteLimit
-                        ? `한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있습니다.`
+                        ? `한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`
                         : undefined
                     }
-                    className="site-button site-button-primary mr-auto"
+                    className="am-btn am-btn-primary mr-auto"
                   >
                     + {labels.itemLabel} 추가
                   </button>
-                  <button type="button" onClick={() => startEditCategory(selectedCategory.id)} className="site-button site-button-outline">
+                  <button type="button" onClick={() => startEditCategory(selectedCategory.id)} className="am-btn">
                     수정
                   </button>
                   <button
@@ -10962,18 +10975,18 @@ export default function MenuManagementSection({
                     disabled={reachedCategoryLimit || reachedItemsPerSiteLimit}
                     title={
                       reachedCategoryLimit
-                        ? `${canManagePages ? `이 ${labels.pageLabel}` : "이 메뉴판"}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있습니다.`
+                        ? `${canManagePages ? `이 ${labels.pageLabel}` : "이 메뉴판"}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.`
                         : reachedItemsPerSiteLimit
-                        ? `한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있습니다.`
+                        ? `한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`
                         : undefined
                     }
-                    className="site-button site-button-outline"
+                    className="am-btn"
                   >
                     {labels.categoryLabel} 복사
                   </button>
                   <DraftDeleteConfirmButton label={`${labels.categoryLabel} 삭제`}
                     title={`${labels.categoryLabel}을 삭제할까요?`}
-                    description={`이 ${labels.categoryLabel}에 포함된 ${labels.itemLabel}도 함께 삭제됩니다. 저장 전까지 실제 데이터에는 반영되지 않습니다.`}
+                    description={`이 ${labels.categoryLabel}에 포함된 ${labels.itemLabel}도 함께 삭제돼요. 저장 전까지 실제 데이터에는 반영되지 않아요.`}
                     isConfirming={confirmingDeleteKey === `category:${selectedCategory.id}`}
                     onRequestConfirm={() => startConfirmDelete(`category:${selectedCategory.id}`)}
                     onConfirm={() => deleteCategoryDraft(selectedCategory.id)}
@@ -10988,8 +11001,8 @@ export default function MenuManagementSection({
                 {(reachedCategoryLimit || reachedItemsPerSiteLimit) && (
                   <p className="mt-3 rounded-none bg-zinc-50 px-4 py-3 text-right text-support font-medium leading-relaxed text-zinc-600">
                     {reachedCategoryLimit
-                      ? `${canManagePages ? `이 ${labels.pageLabel}` : "이 메뉴판"}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있습니다.`
-                      : `한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있습니다.`}
+                      ? `${canManagePages ? `이 ${labels.pageLabel}` : "이 메뉴판"}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.`
+                      : `한 메뉴판에는 ${labels.itemLabel}을 최대 ${MENU_LIMITS.maxItemsPerSite}개까지 등록할 수 있어요.`}
                   </p>
                 )}
                 {registeredItems}
@@ -11009,7 +11022,7 @@ export default function MenuManagementSection({
                       getMenuPageTitle(selectedPage)
                     )
                   }
-                  description={`${labels.pageLabel} 정보를 확인합니다.`}
+                  description={`${labels.pageLabel} 정보를 확인해요.`}
                 />
                 <div className="site-section site-editor-subpanel grid gap-4 p-5 md:grid-cols-2">
                   <DetailValue label="페이지 이름">{selectedPage.title}</DetailValue>
@@ -11052,30 +11065,30 @@ export default function MenuManagementSection({
                       disabled={reachedCategoryLimit}
                       title={
                         reachedCategoryLimit
-                          ? `이 ${labels.pageLabel}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있습니다.`
+                          ? `이 ${labels.pageLabel}에는 ${labels.categoryLabel}을 최대 ${MENU_LIMITS.maxCategoriesPerPage}개까지 추가할 수 있어요.`
                           : undefined
                       }
-                      className="site-button site-button-primary mr-auto"
+                      className="am-btn am-btn-primary mr-auto"
                     >
                       + {labels.categoryLabel} 추가
                     </button>
                   )}
-                  <button type="button" onClick={() => startEditPage(selectedPage.id)} className="site-button site-button-outline">
+                  <button type="button" onClick={() => startEditPage(selectedPage.id)} className="am-btn">
                     수정
                   </button>
                   <button
                     type="button"
                     onClick={() => copyPageDraft(selectedPage.id)}
                     disabled={Boolean(selectedPageCopyDisabledReason)}
-                    className="site-button site-button-outline"
+                    className="am-btn"
                     title={selectedPageCopyDisabledReason || undefined}
                   >
                     {labels.pageLabel} 복사
                   </button>
                   <DraftDeleteConfirmButton label={`${labels.pageLabel} 삭제`}
                     title={`${labels.pageLabel}를 삭제할까요?`}
-                    description={`이 페이지에 포함된 ${labels.categoryLabel}과 ${labels.itemLabel}도 함께 삭제됩니다. 저장 전까지 실제 데이터에는 반영되지 않습니다.`}
-                    disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${labels.pageLabel}는 필요합니다.` : undefined}
+                    description={`이 페이지에 포함된 ${labels.categoryLabel}과 ${labels.itemLabel}도 함께 삭제돼요. 저장 전까지 실제 데이터에는 반영되지 않아요.`}
+                    disabledReason={sortedPages.length <= 1 ? `최소 1개의 ${labels.pageLabel}는 필요해요.` : undefined}
                     isConfirming={confirmingDeleteKey === `page:${selectedPage.id}`}
                     onRequestConfirm={() => startConfirmDelete(`page:${selectedPage.id}`)}
                     onConfirm={() => deletePageDraft(selectedPage.id)}
@@ -11096,11 +11109,11 @@ export default function MenuManagementSection({
             ) : !canManagePages && selectedPage ? (
               <EmptyState>
                 {categoriesForPage.length > 0
-                  ? `왼쪽에서 ${labels.categoryLabel} 또는 ${labels.itemLabel}을 선택해 수정할 수 있습니다.`
+                  ? `왼쪽에서 ${labels.categoryLabel} 또는 ${labels.itemLabel}을 선택해 수정할 수 있어요.`
                   : `${labels.categoryLabel}을 추가해 메뉴를 구성해 주세요.`}
               </EmptyState>
             ) : (
-              <EmptyState>{labels.pageLabel}를 선택하거나 새로 추가해주세요.</EmptyState>
+              <EmptyState>{labels.pageLabel}를 선택하거나 새로 추가해 주세요.</EmptyState>
             )}
           </section>
         </div>
@@ -11255,6 +11268,7 @@ export default function MenuManagementSection({
         )}
       </section>
     </div>
+    {discardDialog}
     </ChipEditorContext.Provider></AmFieldsContext.Provider>
     </MenuEditorChangesContext.Provider>
     </MenuEditorWorkspaceActionsContext.Provider>
@@ -11387,7 +11401,7 @@ function MenuItemCard({
         <>
           {!basicEditor && <div className="mb-4 min-w-0 border-b border-zinc-100 pb-4">
             <h4 className="type-content-title mt-1 line-clamp-2 break-words">{labels.itemLabel} 수정</h4>
-            <button ref={returnButtonRef} type="button" onClick={onCancel} className="site-button site-button-outline mt-3 inline-flex lg:hidden">
+            <button ref={returnButtonRef} type="button" onClick={onCancel} className="am-btn mt-3 lg:hidden">
               {isCopiedDraftItem ? "목록으로" : cancelLabel}
             </button>
           </div>}
@@ -11437,10 +11451,10 @@ function MenuItemCard({
                 title={isCopiedDraftItem ? "이 복사본을 삭제할까요?" : `이 ${labels.itemLabel}을 삭제할까요?`}
                 description={
                   isCopiedDraftItem
-                    ? "삭제해도 하단의 저장을 누르기 전까지 공개 메뉴판에는 반영되지 않습니다."
+                    ? "삭제해도 하단의 저장을 누르기 전까지 공개 메뉴판에는 반영되지 않아요."
                     : labels.itemLabel === "서비스"
-                    ? "저장을 누르기 전까지는 실제 가격표에 반영되지 않습니다."
-                    : "저장을 누르기 전까지는 실제 메뉴판에 반영되지 않습니다."
+                    ? "저장을 누르기 전까지는 실제 가격표에 반영되지 않아요."
+                    : "저장을 누르기 전까지는 실제 메뉴판에 반영되지 않아요."
                 }
                 isConfirming={isConfirmingDelete}
                 onRequestConfirm={onRequestDelete}
@@ -11450,7 +11464,7 @@ function MenuItemCard({
             }
             cancelHelperText={
               isCopiedDraftItem
-                ? "목록으로 돌아가도 복사본은 삭제되지 않습니다. 복사본을 없애려면 삭제 버튼을 사용해주세요."
+                ? "목록으로 돌아가도 복사본은 삭제되지 않아요. 복사본을 없애려면 삭제 버튼을 사용해 주세요."
                 : undefined
             }
           />
@@ -11480,7 +11494,7 @@ function MenuItemCard({
           {traitText && <p className="mt-2 break-words text-support font-medium text-zinc-600">{traitText}</p>}
         </div>
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-3">
-          <button type="button" onClick={(event) => onEdit(event.currentTarget)} className="site-button site-button-outline">
+          <button type="button" onClick={(event) => onEdit(event.currentTarget)} className="am-btn">
             수정
           </button>
           <SubmitButton type="button" tone="light" onClick={() => onCopy()}>
@@ -11488,7 +11502,7 @@ function MenuItemCard({
           </SubmitButton>
           <DraftDeleteConfirmButton label={`${labels.itemLabel} 삭제`}
             title={`이 ${labels.itemLabel}을 삭제할까요?`}
-            description={labels.itemLabel === "서비스" ? "저장을 누르기 전까지는 실제 가격표에 반영되지 않습니다." : "저장을 누르기 전까지는 실제 메뉴판에 반영되지 않습니다."}
+            description={labels.itemLabel === "서비스" ? "저장을 누르기 전까지는 실제 가격표에 반영되지 않아요." : "저장을 누르기 전까지는 실제 메뉴판에 반영되지 않아요."}
             isConfirming={isConfirmingDelete}
             onRequestConfirm={onRequestDelete}
             onConfirm={onConfirmDelete}
@@ -11529,7 +11543,7 @@ function MenuItemTraitSlots({
   return (
     <div className="mt-4 grid gap-3">
       <p className="break-keep text-support font-semibold leading-relaxed text-zinc-600">
-        지표명을 비워두면 저장하지 않습니다. 강도는 1/5부터 5/5까지 선택할 수 있습니다.
+        지표명을 비워두면 저장하지 않아요. 강도는 1/5부터 5/5까지 선택할 수 있어요.
       </p>
       <div className="grid gap-3 md:grid-cols-2">
         {slots.map((trait, index) => {
@@ -11549,7 +11563,7 @@ function MenuItemTraitSlots({
                   label="표시"
                   defaultChecked={Boolean((trait?.visible ?? false) && hasSlotLabel)}
                   canTurnOn={hasSlotLabel}
-                  blockedMessage="지표명을 먼저 입력해주세요."
+                  blockedMessage="지표명을 먼저 입력해 주세요."
                   onText="표시 중"
                   offText="숨김"
                 />
@@ -11576,7 +11590,7 @@ function MenuItemTraitSlots({
                       </option>
                     ))}
                   </Select>
-                  <p className="mt-2 break-keep type-footnote text-zinc-600">값이 높을수록 특징이 강하게 표시됩니다.</p>
+                  <p className="mt-2 break-keep type-footnote text-zinc-600">값이 높을수록 특징이 강하게 표시돼요.</p>
                 </div>
               </div>
             </div>
@@ -11585,7 +11599,7 @@ function MenuItemTraitSlots({
       </div>
       {traits.length > MENU_LIMITS.maxTraitsPerItem && (
         <p className="break-keep text-support font-medium leading-relaxed text-amber-700">
-          기존 지표가 {MENU_LIMITS.maxTraitsPerItem}개를 초과해도 삭제하지 않습니다. 편집 화면과 공개 메뉴판에는 정렬순서 기준 앞 {MENU_LIMITS.maxTraitsPerItem}개만 사용됩니다.
+          기존 지표가 {MENU_LIMITS.maxTraitsPerItem}개를 초과해도 삭제하지 않아요. 편집 화면과 공개 메뉴판에는 정렬순서 기준 앞 {MENU_LIMITS.maxTraitsPerItem}개만 사용돼요.
         </p>
       )}
     </div>

@@ -23,7 +23,7 @@ export type PaymentDetailModalProps = {
 };
 
 const AI_CREDIT_REFUND_NOTICE =
-  "이 결제는 AI 크레딧 충전 상품입니다. 충전된 크레딧은 계정의 모든 메뉴판에서 사용할 수 있으며, 지급 후 단순 변심에 따른 취소/환불이 불가합니다. 중복 결제 또는 크레딧 미지급이 발생한 경우 고객지원으로 문의해주세요.";
+  "이 결제는 AI 크레딧 충전 상품이에요. 충전된 크레딧은 계정의 모든 메뉴판에서 사용할 수 있으며, 지급 후 단순 변심에 따른 취소/환불이 불가해요. 중복 결제 또는 크레딧 미지급이 발생한 경우 고객지원으로 문의해 주세요.";
 
 /** 결제 상세 (2026-12-04 renewal): summary box, then one "name — value" row per fact. */
 export default function PaymentDetailModal({

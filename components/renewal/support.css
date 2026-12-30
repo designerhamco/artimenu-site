@@ -18,7 +18,7 @@
 .am .am-sup-tabs > a { position: relative; display: flex; flex: none; align-items: center; height: 56px; color: var(--am-muted); font-size: 18px; font-weight: 600; white-space: nowrap; }
 .am .am-sup-tabs > a:hover { color: var(--am-ink); }
 .am .am-sup-tabs > a[aria-current="page"] { color: var(--am-ink); font-weight: 700; }
-.am .am-sup-tabs > a[aria-current="page"]::after { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; border-radius: 0; background: var(--am-ink); content: ""; }
+.am .am-sup-tabs > a[aria-current="page"]::after { position: absolute; right: 0; bottom: 0; left: 0; height: var(--ds-tab-line); border-radius: 0; background: var(--am-ink); content: ""; }
 .am .am-sup-tabs > a:focus-visible { outline: 2px solid var(--am-focus); outline-offset: -2px; }
 
 /* FAQ search */
@@ -143,7 +143,7 @@
 .am .am-sup-status > p { margin: 0; }
 .am .am-sup-pager { display: flex; justify-content: center; margin-top: 40px; }
 .am .am-sup-chip { display: inline-flex; flex: none; align-items: center; width: fit-content; height: 24px; padding: 0 8px; border-radius: var(--ds-radius); background: #f6f6f6; color: var(--ds-ink); font-size: 13px; font-weight: 600; white-space: nowrap; }
-.am .am-sup-chip[data-tone="update"] { background: #e8f6ee; color: #0a8a4a; }
+.am .am-sup-chip[data-tone="update"] { background: #e8f6ee; color: var(--ds-success); }
 .am .am-sup-chip[data-tone="maintenance"] { background: var(--ds-tint-accent); color: var(--ds-tint-accent-ink); }
 
 /* Notice detail */

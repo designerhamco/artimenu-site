@@ -92,8 +92,8 @@ function getTranslationJobStatus(job: NonNullable<TranslationJob>) {
     return {
       label: isStale ? "처리 지연" : "번역 중",
       message: isStale
-        ? "자동 번역 처리가 지연되고 있습니다. 잠시 후 새로고침하거나 다시 시도해주세요."
-        : "자동 번역 중입니다. 메뉴 수에 따라 30초~2분 정도 걸릴 수 있어요. 완료될 때까지 창을 닫지 말아주세요.",
+        ? "자동 번역 처리가 지연되고 있어요. 잠시 후 새로고침하거나 다시 시도해 주세요."
+        : "자동 번역 중이에요. 메뉴 수에 따라 30초~2분 정도 걸릴 수 있어요. 완료될 때까지 창을 닫지 말아주세요.",
       tone: "text-amber-700 bg-amber-50 border-amber-100",
       isRunning: !isStale,
       isStale,
@@ -113,7 +113,7 @@ function getDraftTranslationStatus({ hasDraftChanges, hasSavedTranslations }: { 
   if (hasDraftChanges) {
     return {
       label: "번역 초안 생성됨",
-      message: "번역 초안이 생성되었습니다. 아래 직접 번역 수정 영역에서 확인한 뒤 저장하면 공개 메뉴판에 반영됩니다.",
+      message: "번역 초안이 생성됐어요. 아래 직접 번역 수정 영역에서 확인한 뒤 저장하면 공개 메뉴판에 반영돼요.",
       tone: "text-emerald-700 bg-emerald-50 border-emerald-100",
     };
   }
@@ -121,14 +121,14 @@ function getDraftTranslationStatus({ hasDraftChanges, hasSavedTranslations }: { 
   if (hasSavedTranslations) {
     return {
       label: "저장된 번역 있음",
-      message: "저장된 번역을 기준으로 공개 메뉴판에 표시됩니다. 필요한 경우 아래에서 수정할 수 있습니다.",
+      message: "저장된 번역을 기준으로 공개 메뉴판에 표시돼요. 필요한 경우 아래에서 수정할 수 있어요.",
       tone: "text-emerald-700 bg-emerald-50 border-emerald-100",
     };
   }
 
   return {
     label: "번역 초안 없음",
-    message: "아직 생성된 자동 번역 초안이 없습니다.",
+    message: "아직 생성된 자동 번역 초안이 없어요.",
     tone: "text-zinc-600 bg-zinc-50 border-zinc-100",
   };
 }
@@ -150,7 +150,7 @@ function LocalizationSaveButton({ disabled = false, children = "저장", renewal
       type="submit"
       disabled={disabled || isPending}
       data-editor-save-action={renewal ? "" : undefined}
-      className={renewal ? "am-btn am-btn-primary" : "site-button site-button-primary shrink-0"}
+      className={renewal ? "am-btn am-btn-primary" : "am-btn am-btn-primary shrink-0"}
     >
       {isPending ? (
         <>
@@ -180,7 +180,7 @@ function TranslationSubmitButton({
       type="button"
       onClick={onClick}
       disabled={disabled || pending}
-      className="site-button site-button-primary shrink-0"
+      className="am-btn am-btn-primary shrink-0"
     >
       {pending ? (
         <>
@@ -199,7 +199,7 @@ function TranslationPendingMessage({ pending }: { pending?: boolean }) {
 
   return (
     <p className="site-notice site-notice-warning mt-3 break-keep p-3 text-support font-medium leading-relaxed">
-      AI가 메뉴판 전체를 번역하고 있습니다. 메뉴 수에 따라 1~3분 정도 걸릴 수 있으니 페이지를 닫거나 새로고침하지 말아주세요.
+      AI가 메뉴판 전체를 번역하고 있어요. 메뉴 수에 따라 1~3분 정도 걸릴 수 있으니 페이지를 닫거나 새로고침하지 말아주세요.
     </p>
   );
 }
@@ -370,7 +370,7 @@ function TranslationEditorGroup({
                     type="button"
                     disabled={Boolean(pendingPartialEntityKey) || isPartialUsageExceeded}
                     onClick={() => onPartialTranslate(group.fields)}
-                    className="site-button site-button-outline inline-flex items-center justify-center"
+                    className="am-btn"
                   >
                     {pendingPartialEntityKey === `${group.fields[0]?.entityType}:${group.entityId}` ? (
                       <>
@@ -515,7 +515,7 @@ function ReadOnlyTranslationFields({ fields }: { fields: EditableTranslationFiel
   if (fields.length === 0) {
     return (
       <p className="break-keep rounded-none bg-zinc-50 p-4 text-copy font-medium leading-relaxed text-zinc-600">
-        이 영역에 표시할 원문이 없습니다.
+        이 영역에 표시할 원문이 없어요.
       </p>
     );
   }
@@ -751,7 +751,7 @@ function LocalizationSectionContent({
   function applyRecoverableTranslationDraft(job: RecoverableAutoTranslationJob) {
     applyFullTranslationDraft(job.patches);
     setAppliedRecoveryJobId(job.jobId);
-    toast.success("최근 자동 번역 결과를 불러왔습니다. 다국어 설정 저장을 눌러 반영해주세요.");
+    toast.success("최근 자동 번역 결과를 불러왔어요. 다국어 설정 저장을 눌러 반영해 주세요.");
   }
 
   function applyAiCreditUsage(usage?: { used: number; limit: number } | null) {
@@ -779,14 +779,14 @@ function LocalizationSectionContent({
       ? [locale]
       : [];
     if (targetLocales.length === 0) {
-      toast.error("자동 번역을 실행할 외국어를 먼저 선택해주세요.");
+      toast.error("자동 번역을 실행할 외국어를 먼저 선택해 주세요.");
       return;
     }
 
     const usage = isAllRun ? localFullUsage : localPartialUsage;
     const cost = isAllRun ? getFullTranslationCreditCost(targetLocales.length) : AI_FEATURE_CREDIT_COSTS.partial_translation;
     if (usage.used >= usage.limit) {
-      toast.error(`AI 크레딧이 부족합니다. ${isAllRun ? "전체 자동 번역" : "언어별 자동 번역"}은 ${cost}크레딧이 필요합니다. 현재 보유 AI 크레딧: ${Math.max(0, usage.limit - usage.used)}개`);
+      toast.error(`AI 크레딧이 부족해요. ${isAllRun ? "전체 자동 번역" : "언어별 자동 번역"}은 ${cost}크레딧이 필요해요. 현재 보유 AI 크레딧: ${Math.max(0, usage.limit - usage.used)}개`);
       return;
     }
 
@@ -847,11 +847,11 @@ function LocalizationSectionContent({
         toast.success(result.message);
       }
     } catch {
-      toast.error("전체 자동 번역 초안 생성 중 오류가 발생했습니다. 다시 시도해주세요.");
+      toast.error("전체 자동 번역 초안 생성 중 오류가 발생했어요. 다시 시도해 주세요.");
       setLocaleTranslationStates((current) => {
         const nextStates = { ...current };
         targetLocales.forEach((targetLocale) => {
-          nextStates[targetLocale] = { status: "failed", message: "자동 번역 초안 생성 중 오류가 발생했습니다." };
+          nextStates[targetLocale] = { status: "failed", message: "자동 번역 초안 생성 중 오류가 발생했어요." };
         });
         return nextStates;
       });
@@ -867,7 +867,7 @@ function LocalizationSectionContent({
     if (!firstField || locale === "ko") return;
     if (firstField.entityType !== "item" && firstField.entityType !== "category" && firstField.entityType !== "site") return;
     if (localPartialUsage.used >= localPartialUsage.limit) {
-      toast.error(`AI 크레딧이 부족합니다. 부분 자동 번역은 1크레딧이 필요합니다. 현재 보유 AI 크레딧: ${Math.max(0, localPartialUsage.limit - localPartialUsage.used)}개`);
+      toast.error(`AI 크레딧이 부족해요. 부분 자동 번역은 1크레딧이 필요해요. 현재 보유 AI 크레딧: ${Math.max(0, localPartialUsage.limit - localPartialUsage.used)}개`);
       return;
     }
 
@@ -900,7 +900,7 @@ function LocalizationSectionContent({
 
       const patches = getPartialTranslationPatches(fields, result.data);
       if (patches.length === 0) {
-        toast.error("번역 결과가 비어 있어 기존 번역을 변경하지 않았습니다.");
+        toast.error("번역 결과가 비어 있어 기존 번역을 변경하지 않았어요.");
         return;
       }
 
@@ -908,7 +908,7 @@ function LocalizationSectionContent({
       applyAiCreditUsage(result.usage);
       toast.success(result.message);
     } catch {
-      toast.error("부분 자동 번역 중 오류가 발생했습니다. 다시 시도해주세요.");
+      toast.error("부분 자동 번역 중 오류가 발생했어요. 다시 시도해 주세요.");
     } finally {
       setPendingPartialEntityKey(null);
       setOverwriteRequest(null);
@@ -1004,7 +1004,7 @@ function LocalizationSectionContent({
           {appliedRecoveryJobId ? <input type="hidden" name="translation_recovery_job_id" value={appliedRecoveryJobId} /> : null}
           <AmCard title="언어" data-l10n-languages=""
             help={<>한국어는 기본 언어예요. 언어를 꺼도 저장된 번역은 지워지지 않아요. AI 번역은 언어 하나당 {AI_FEATURE_CREDIT_COSTS.partial_translation}크레딧이에요(선택한 언어 모두 번역도 언어 수만큼). 번역에 실패한 언어는 크레딧이 차감되지 않고 다시 시도할 수 있어요. 언어를 새로 고르면 먼저 저장한 뒤 번역할 수 있어요. 빈 칸부터 채우고, 이미 입력한 번역은 바꾸지 않아요.</>}
-            tools={<button type="button" className="am-btn am-btn-sm site-button-ai" disabled={isTranslationDisabled || mustSaveLocales} onClick={() => void runTranslationDraft({ mode: "all" })}>
+            tools={<button type="button" className="am-btn am-btn-sm am-btn-ai" disabled={isTranslationDisabled || mustSaveLocales} onClick={() => void runTranslationDraft({ mode: "all" })}>
               {pendingTranslationRun === "all" ? <><LoadingSpinner className="h-3 w-3" />번역 중…</> : <><Sparkles size={16} aria-hidden="true" />선택한 언어 모두 AI 번역{targetLocales.length > 0 ? ` · ${fullCost}` : ""}</>}
             </button>}>
             <div className="am-lang-tiles">
@@ -1127,17 +1127,17 @@ function LocalizationSectionContent({
             <>
               <h3 className="type-content-title text-zinc-950">다국어 설정</h3>
               <p className="mt-2 break-keep text-copy font-semibold leading-relaxed text-zinc-600">
-                공개 메뉴판에서 사용할 언어를 선택하고, AI로 번역 초안을 만들 수 있습니다.
+                공개 메뉴판에서 사용할 언어를 선택하고, AI로 번역 초안을 만들 수 있어요.
               </p>
             </>
           )}
           <div className={basic ? "site-stack-block" : "mt-5"}>
             <div className="site-action-row">
               <h4 className="type-label">사용할 언어</h4>
-              {basic && <HelpTooltip label="사용할 언어 도움말">한국어는 기본 언어입니다. 선택한 언어는 다국어 설정 저장 후 메뉴판에 표시되며, 언어를 꺼도 기존 번역은 유지됩니다.</HelpTooltip>}
+              {basic && <HelpTooltip label="사용할 언어 도움말">한국어는 기본 언어예요. 선택한 언어는 다국어 설정 저장 후 메뉴판에 표시되며, 언어를 꺼도 기존 번역은 유지돼요.</HelpTooltip>}
             </div>
             {!basic && <p className="mt-2 break-keep text-copy font-semibold leading-relaxed text-zinc-600">
-              한국어는 기본 언어로 항상 사용됩니다. 선택한 언어는 하단 저장 후 공개 메뉴판의 언어 선택에 반영됩니다.
+              한국어는 기본 언어로 항상 사용돼요. 선택한 언어는 하단 저장 후 공개 메뉴판의 언어 선택에 반영돼요.
             </p>}
           <div className={basic ? "site-basic-editor-language-grid" : "mt-4 grid gap-3 md:grid-cols-2"}>
             {basic ? (
@@ -1168,7 +1168,7 @@ function LocalizationSectionContent({
             ))}
           </div>
           {!basic && <p className="mt-4 break-keep type-footnote text-zinc-600">
-            언어를 꺼도 기존 번역 데이터는 삭제되지 않습니다. 다시 켜면 저장된 번역을 재사용할 수 있습니다.
+            언어를 꺼도 기존 번역 데이터는 삭제되지 않아요. 다시 켜면 저장된 번역을 재사용할 수 있어요.
           </p>}
           </div>
 
@@ -1178,35 +1178,35 @@ function LocalizationSectionContent({
               <div className="site-action-row">
                 <h3 className="type-label">자동 번역</h3>
                 <HelpTooltip label="자동 번역 도움말">
-                  전체 자동 번역은 {AI_FEATURE_CREDIT_COSTS.full_translation}크레딧, 언어별·항목별 번역은 1크레딧이 차감됩니다. 빈 번역 칸부터 채웁니다. 공개 전에 실제 매장 정보와 일치하는지 확인하고, AI 입력창에는 민감정보나 타인의 개인정보를 입력하지 마세요.
+                  전체 자동 번역은 {AI_FEATURE_CREDIT_COSTS.full_translation}크레딧, 언어별·항목별 번역은 1크레딧이 차감돼요. 빈 번역 칸부터 채워요. 공개 전에 실제 매장 정보와 일치하는지 확인하고, AI 입력창에는 민감정보나 타인의 개인정보를 입력하지 마세요.
                 </HelpTooltip>
               </div>
             ) : (
               <div>
                 <h3 className="type-content-title text-zinc-950">AI 번역 크레딧</h3>
                 <p className="mt-2 break-keep text-copy font-semibold leading-relaxed text-zinc-600">
-                  선택한 외국어의 번역 초안을 생성합니다. 메뉴 수에 따라 보통 1~3분 정도 걸릴 수 있습니다.
-                  생성된 번역은 아래 “번역 확인 및 수정” 영역에서 확인하고 저장 후 공개 메뉴판에 반영됩니다.
+                  선택한 외국어의 번역 초안을 생성해요. 메뉴 수에 따라 보통 1~3분 정도 걸릴 수 있어요.
+                  생성된 번역은 아래 “번역 확인 및 수정” 영역에서 확인하고 저장 후 공개 메뉴판에 반영돼요.
                 </p>
                 <div className="mt-4 grid gap-3 md:grid-cols-2">
                   <AiUsageMeter label="전체 자동 번역" used={localFullUsage.used} limit={localFullUsage.limit} />
                   <AiUsageMeter label="부분 자동 번역" used={localPartialUsage.used} limit={localPartialUsage.limit} />
                 </div>
                 <p className="mt-3 break-keep type-footnote text-zinc-600">
-                  전체 자동 번역 초안이 실제로 생성되거나 항목별 AI 번역이 성공했을 때 계정 AI 크레딧이 차감됩니다.
+                  전체 자동 번역 초안이 실제로 생성되거나 항목별 AI 번역이 성공했을 때 계정 AI 크레딧이 차감돼요.
                 </p>
                 <p className="mt-2 break-keep type-footnote text-zinc-600">
-                  AI가 생성한 번역은 참고용 초안입니다. 공개 전 실제 메뉴 정보와 일치하는지 직접 확인해주세요.
+                  AI가 생성한 번역은 참고용 초안이에요. 공개 전 실제 메뉴 정보와 일치하는지 직접 확인해 주세요.
                 </p>
                 <p className="mt-2 break-keep type-footnote text-zinc-600">
                   주민등록번호, 카드번호, 계좌번호, 민감정보, 제3자의 개인정보는 AI 입력창에 입력하지 마세요.
                 </p>
                 {!hasTargetLocales && (
-                  <p className="mt-3 break-keep text-copy font-medium leading-relaxed text-amber-700">자동 번역을 실행하려면 영어, 중국어, 일본어 중 하나 이상을 사용 설정해주세요.</p>
+                  <p className="mt-3 break-keep text-copy font-medium leading-relaxed text-amber-700">자동 번역을 실행하려면 영어, 중국어, 일본어 중 하나 이상을 사용 설정해 주세요.</p>
                 )}
                 {localFullUsage.used >= localFullUsage.limit ? (
                   <p className="mt-3 break-keep text-copy font-medium leading-relaxed text-red-700">
-                    AI 크레딧이 부족합니다. 전체 자동 번역은 {AI_FEATURE_CREDIT_COSTS.full_translation}크레딧이 필요합니다. 현재 보유 AI 크레딧: {Math.max(0, localFullUsage.limit - localFullUsage.used)}개
+                    AI 크레딧이 부족해요. 전체 자동 번역은 {AI_FEATURE_CREDIT_COSTS.full_translation}크레딧이 필요해요. 현재 보유 AI 크레딧: {Math.max(0, localFullUsage.limit - localFullUsage.used)}개
                   </p>
                 ) : null}
                 <p className={`mt-4 inline-flex rounded-full border px-3 py-1 text-support font-medium ${translationStatus.tone}`}>
@@ -1251,7 +1251,7 @@ function LocalizationSectionContent({
                             retryOfJobId: state.status === "failed" ? state.jobId ?? null : null,
                           })
                         }
-                        className={basic ? "site-button site-button-ai site-button-compact" : "site-button site-button-outline mt-2"}
+                        className={basic ? "am-btn am-btn-ai am-btn-sm" : "am-btn mt-2"}
                       >
                         {isPending ? (
                           <>
@@ -1272,7 +1272,7 @@ function LocalizationSectionContent({
                 })}
               </div>
               {basic && (localFullUsage.used >= localFullUsage.limit || localPartialUsage.used >= localPartialUsage.limit) && (
-                <p className="type-caption site-copy-muted">보유 AI 크레딧이 부족하면 자동 번역을 실행할 수 없습니다.</p>
+                <p className="type-caption site-copy-muted">보유 AI 크레딧이 부족하면 자동 번역을 실행할 수 없어요.</p>
               )}
               {basic && translationStatus.message && <p className="type-caption site-copy-muted">{translationStatus.message}</p>}
               <TranslationPendingMessage pending={isGeneratingFullDraft} />
@@ -1285,10 +1285,10 @@ function LocalizationSectionContent({
           <section className="rounded-none border border-emerald-100 bg-emerald-50 p-5">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
               <div>
-                <h3 className="type-item-title text-emerald-900">최근 자동 번역 결과가 있습니다.</h3>
+                <h3 className="type-item-title text-emerald-900">최근 자동 번역 결과가 있어요.</h3>
                 <p className="mt-2 break-keep text-copy font-medium leading-relaxed text-emerald-800">
-                  {recoveryLocaleLabels ? `${recoveryLocaleLabels} 자동 번역 결과` : "최근 자동 번역 결과"}를 다시 불러올 수 있습니다.
-                  기존에 입력한 번역은 덮어쓰지 않고 비어 있는 칸만 채웁니다.
+                  {recoveryLocaleLabels ? `${recoveryLocaleLabels} 자동 번역 결과` : "최근 자동 번역 결과"}를 다시 불러올 수 있어요.
+                  기존에 입력한 번역은 덮어쓰지 않고 비어 있는 칸만 채워요.
                 </p>
                 <p className="mt-2 break-keep text-support font-medium leading-relaxed text-emerald-700">
                   적용 가능 {recoverableAutoTranslationJob.applicableRowCount}개
@@ -1300,7 +1300,7 @@ function LocalizationSectionContent({
               <button
                 type="button"
                 onClick={() => applyRecoverableTranslationDraft(recoverableAutoTranslationJob)}
-                className="site-button site-button-outline inline-flex shrink-0 items-center justify-center"
+                className="am-btn shrink-0"
               >
                 최근 자동 번역 결과 불러오기
               </button>
@@ -1313,19 +1313,19 @@ function LocalizationSectionContent({
           {!basic && <>
           <p className="mt-2 break-keep text-copy font-semibold leading-relaxed text-zinc-600">
             {localizationStructure === "basic"
-              ? "기본 정보, 메뉴 그룹, 메뉴 목록의 번역을 확인하고 필요한 문구만 직접 수정할 수 있습니다. 저장 후 공개 메뉴판의 언어 선택에 반영됩니다."
+              ? "기본 정보, 메뉴 그룹, 메뉴 목록의 번역을 확인하고 필요한 문구만 직접 수정할 수 있어요. 저장 후 공개 메뉴판의 언어 선택에 반영돼요."
               : localizationStructure === "display"
-              ? "기본 정보, 메뉴 그룹, 메뉴 목록의 번역을 확인하고 필요한 문구만 직접 수정할 수 있습니다. 저장 후 디스플레이 미리보기와 공개 화면에 반영됩니다."
-              : "자동 번역 초안을 확인하고 필요한 문구만 직접 수정할 수 있습니다. 저장 후 공개 메뉴판에 반영됩니다."}
+              ? "기본 정보, 메뉴 그룹, 메뉴 목록의 번역을 확인하고 필요한 문구만 직접 수정할 수 있어요. 저장 후 디스플레이 미리보기와 공개 화면에 반영돼요."
+              : "자동 번역 초안을 확인하고 필요한 문구만 직접 수정할 수 있어요. 저장 후 공개 메뉴판에 반영돼요."}
           </p>
           <p className="mt-2 break-keep type-footnote text-zinc-600">
-            항목별 AI 번역은 각 항목 옆의 AI 번역 버튼으로 사용할 수 있으며, 부분 자동 번역은 1크레딧이 차감됩니다.
+            항목별 AI 번역은 각 항목 옆의 AI 번역 버튼으로 사용할 수 있으며, 부분 자동 번역은 1크레딧이 차감돼요.
           </p>
           <p className="mt-2 break-keep type-footnote text-zinc-600">
-            전체 자동 번역은 {AI_FEATURE_CREDIT_COSTS.full_translation}크레딧, 부분 자동 번역은 {AI_FEATURE_CREDIT_COSTS.partial_translation}크레딧이 필요합니다. AI 크레딧이 부족하면 번역을 실행할 수 없습니다.
+            전체 자동 번역은 {AI_FEATURE_CREDIT_COSTS.full_translation}크레딧, 부분 자동 번역은 {AI_FEATURE_CREDIT_COSTS.partial_translation}크레딧이 필요해요. AI 크레딧이 부족하면 번역을 실행할 수 없어요.
           </p>
           <p className="mt-2 break-keep text-support font-medium leading-relaxed text-amber-700">
-            자동 번역 초안은 비어 있는 번역 칸에만 채워지며, 이미 입력한 번역은 유지됩니다.
+            자동 번역 초안은 비어 있는 번역 칸에만 채워지며, 이미 입력한 번역은 유지돼요.
           </p>
           </>}
           <div className={basic ? "site-editor-translation-surface" : undefined}>
@@ -1349,16 +1349,16 @@ function LocalizationSectionContent({
                     <div className="space-y-4">
                       <p className="break-keep rounded-none bg-zinc-50 p-4 text-copy font-medium leading-relaxed text-zinc-600">
                         {localizationStructure === "basic"
-                          ? "한국어 원문은 기본 정보와 메뉴 관리 탭에서 수정해주세요. 이 탭에서는 자동 번역 결과를 확인하고 필요한 문구만 직접 수정할 수 있습니다."
+                          ? "한국어 원문은 기본 정보와 메뉴 관리 탭에서 수정해 주세요. 이 탭에서는 자동 번역 결과를 확인하고 필요한 문구만 직접 수정할 수 있어요."
                           : localizationStructure === "display"
-                          ? "한국어 원문은 기본 정보와 메뉴 관리 탭의 메뉴 그룹, 메뉴 목록에서 수정해주세요. 이 탭에서는 번역 기준 원문만 확인할 수 있습니다."
-                          : "한국어 원문은 기본 정보, 커버 이미지, 메뉴 관리 탭에서 수정해주세요. 이 탭에서는 번역 기준 원문만 확인할 수 있습니다."}
+                          ? "한국어 원문은 기본 정보와 메뉴 관리 탭의 메뉴 그룹, 메뉴 목록에서 수정해 주세요. 이 탭에서는 번역 기준 원문만 확인할 수 있어요."
+                          : "한국어 원문은 기본 정보, 커버 이미지, 메뉴 관리 탭에서 수정해 주세요. 이 탭에서는 번역 기준 원문만 확인할 수 있어요."}
                       </p>
                       {activeTargetGroup === "items" ? <ReadOnlyItemGroups fields={activeTargetFields} /> : <ReadOnlyTranslationFields fields={activeTargetFields} />}
                     </div>
                   ) : editableTranslationFields.length === 0 ? (
                     <p className="break-keep rounded-none bg-zinc-50 p-4 text-copy font-medium leading-relaxed text-zinc-600">
-                      번역할 수 있는 문구가 없습니다. 한국어 메뉴 정보를 먼저 저장해주세요.
+                      번역할 수 있는 문구가 없어요. 한국어 메뉴 정보를 먼저 저장해 주세요.
                     </p>
                   ) : (
                     <div className="space-y-5">
@@ -1398,7 +1398,7 @@ function LocalizationSectionContent({
           <LocalizationSaveButton disabled={!hasLocaleChanges && !hasTranslationChanges}>다국어 설정 저장</LocalizationSaveButton>
           <MenuEditorSaveFeedback error={finalSaveError} />
           {!basic && <p className="basis-full break-keep text-center text-support font-medium leading-relaxed text-zinc-600">
-            언어 설정과 번역 내용을 저장합니다. 저장 후 미리보기와 공개 메뉴판에 반영됩니다.
+            언어 설정과 번역 내용을 저장해요. 저장 후 미리보기와 공개 메뉴판에 반영돼요.
           </p>}
         </MenuEditorActionBar>
       </form>

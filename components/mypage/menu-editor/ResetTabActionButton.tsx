@@ -36,21 +36,21 @@ const resetCopy: Record<
     buttonLabel: "샘플로 되돌리기",
     title: "커버 이미지 설정을 샘플 상태로 되돌릴까요?",
     description:
-      "커버 이미지와 대표 추천 메뉴 설정이 이 템플릿의 기본 샘플 상태로 되돌아갑니다. 메뉴 목록과 기본 정보는 변경되지 않습니다.",
+      "커버 이미지와 대표 추천 메뉴 설정이 이 템플릿의 기본 샘플 상태로 되돌아가요. 메뉴 목록과 기본 정보는 변경되지 않아요.",
     submitLabel: "샘플로 되돌리기",
   },
   menu: {
     buttonLabel: "샘플로 되돌리기 준비 중",
     title: "메뉴 목록을 샘플 메뉴로 초기화할까요?",
     description:
-      "샘플 복원 기능은 안전한 draft 저장 구조 적용 후 사용할 수 있습니다. 현재는 실제 데이터를 보호하기 위해 비활성화되어 있습니다.",
+      "샘플 복원 기능은 안전한 draft 저장 구조 적용 후 사용할 수 있어요. 현재는 실제 데이터를 보호하기 위해 비활성화되어 있어요.",
     submitLabel: "초기화하기",
   },
   design: {
     buttonLabel: "템플릿 샘플로 되돌리기",
     title: "디자인 설정을 기본값으로 되돌릴까요?",
     description:
-      "배지 색상, 한글 폰트, 배경색 등 디자인 설정이 현재 템플릿의 기본값으로 돌아갑니다. 메뉴 내용과 기본 정보는 변경되지 않습니다.",
+      "배지 색상, 한글 폰트, 배경색 등 디자인 설정이 현재 템플릿의 기본값으로 돌아가요. 메뉴 내용과 기본 정보는 변경되지 않아요.",
     submitLabel: "템플릿 샘플로 되돌리기",
   },
 };
@@ -96,8 +96,8 @@ export default function ResetTabActionButton({ menuId, kind, disabled: readOnly 
           if (!disabled) setOpen(true);
         }}
         disabled={disabled}
-        title={kind === "menu" ? "샘플 복원 기능은 안전한 draft 저장 구조 적용 후 사용할 수 있습니다." : undefined}
-        className={appearance === "renewal" ? "am-savebar-link" : "site-button site-button-secondary"}
+        title={kind === "menu" ? "샘플 복원 기능은 안전한 draft 저장 구조 적용 후 사용할 수 있어요." : undefined}
+        className={appearance === "renewal" ? "am-savebar-link" : "am-btn"}
       >
         {appearance === "renewal" && <RotateCcw size={16} aria-hidden="true" />}
         {copy.buttonLabel}
@@ -110,7 +110,7 @@ export default function ResetTabActionButton({ menuId, kind, disabled: readOnly 
             {isPending ? <><LoadingSpinner className="h-4 w-4" />적용 중...</> : copy.submitLabel}
           </button>
         </>}>
-          <p className="am-dialog-text">{copy.description}{draftHref ? " 최종 저장을 누르면 적용됩니다." : null}</p>
+          <p className="am-dialog-text">{copy.description}{draftHref ? " 최종 저장을 누르면 적용돼요." : null}</p>
         </AmLayer>
       )}
     </>

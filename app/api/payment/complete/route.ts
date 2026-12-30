@@ -92,15 +92,15 @@ type ExistingPaymentCompletion =
       message: string;
     };
 
-const SLUG_DUPLICATE_AFTER_PAYMENT_MESSAGE = "결제는 확인되었지만 공개 주소가 중복되어 메뉴판 생성에 실패했습니다. 관리자에게 문의해주세요.";
+const SLUG_DUPLICATE_AFTER_PAYMENT_MESSAGE = "결제는 확인되었지만 공개 주소가 중복되어 메뉴판 생성에 실패했어요. 관리자에게 문의해 주세요.";
 const PAYMENT_COMPLETE_RECOVERY_MESSAGE =
-  "결제는 확인되었지만 AI 크레딧 지급 중 문제가 발생했습니다. 재결제하지 말고 고객지원으로 문의해주세요.";
+  "결제는 확인되었지만 AI 크레딧 지급 중 문제가 발생했어요. 재결제하지 말고 고객지원으로 문의해 주세요.";
 const DUPLICATE_PERSONAL_TRIAL_PAYMENT_MESSAGE =
-  "결제는 완료되었으나 개인 체험 중복 신청으로 메뉴판이 생성되지 않았습니다. 고객지원으로 문의해주세요.";
+  "결제는 완료되었으나 개인 체험 중복 신청으로 메뉴판이 생성되지 않았어요. 고객지원으로 문의해 주세요.";
 
 class PaymentProvisioningRaceError extends Error {
   constructor() {
-    super("동일 결제의 메뉴판 생성이 이미 진행 중입니다.");
+    super("동일 결제의 메뉴판 생성이 이미 진행 중이에요.");
     this.name = "PaymentProvisioningRaceError";
   }
 }
@@ -126,8 +126,8 @@ async function createPaymentPaidNotification({
     const result = await createInAppNotificationOnce({
       userId,
       eventType: "payment_paid",
-      title: "결제가 완료되었습니다.",
-      message: "결제가 정상적으로 완료되었습니다. 결제/구독 내역에서 상세 내용을 확인할 수 있습니다.",
+      title: "결제가 완료됐어요.",
+      message: "결제가 정상적으로 완료됐어요. 결제/구독 내역에서 상세 내용을 확인할 수 있어요.",
       href: "/mypage?tab=payments",
       periodKey: `payment_paid:${paymentId}`,
       metadata: {
@@ -637,7 +637,7 @@ async function getCompletedMenuFromOrder(
   if (!menuSiteId) {
     return {
       kind: "incomplete",
-      message: "결제 처리 흔적은 있지만 연결된 메뉴판이 없습니다. 관리자 확인이 필요합니다.",
+      message: "결제 처리 흔적은 있지만 연결된 메뉴판이 없어요. 관리자 확인이 필요해요.",
     };
   }
 
@@ -650,7 +650,7 @@ async function getCompletedMenuFromOrder(
   if (!existingSite) {
     return {
       kind: "incomplete",
-      message: "결제 처리 흔적은 있지만 메뉴판 정보를 찾지 못했습니다. 관리자 확인이 필요합니다.",
+      message: "결제 처리 흔적은 있지만 메뉴판 정보를 찾지 못했어요. 관리자 확인이 필요해요.",
     };
   }
 
@@ -699,7 +699,7 @@ async function findExistingPaymentCompletion(
     if (!paymentForOrder) {
       return {
         kind: "incomplete",
-        message: "주문과 메뉴판은 존재하지만 결제 기록 연결이 완료되지 않았습니다.",
+        message: "주문과 메뉴판은 존재하지만 결제 기록 연결이 완료되지 않았어요.",
       };
     }
 
@@ -728,7 +728,7 @@ async function findExistingPaymentCompletion(
   if (!existingPayment.order_id) {
     return {
       kind: "incomplete",
-      message: "결제 기록은 이미 존재하지만 연결된 주문이 없습니다. 관리자 확인이 필요합니다.",
+      message: "결제 기록은 이미 존재하지만 연결된 주문이 없어요. 관리자 확인이 필요해요.",
     };
   }
 
@@ -741,7 +741,7 @@ async function findExistingPaymentCompletion(
   if (orderForPaymentError || !orderForPayment) {
     return {
       kind: "incomplete",
-      message: "결제 기록은 이미 존재하지만 연결된 주문을 찾지 못했습니다. 관리자 확인이 필요합니다.",
+      message: "결제 기록은 이미 존재하지만 연결된 주문을 찾지 못했어요. 관리자 확인이 필요해요.",
     };
   }
 
@@ -783,7 +783,7 @@ async function findProvisionedMenuSiteByPaymentId(
       userId,
       message: error.message,
     });
-    throw new Error("결제와 연결된 메뉴판 확인에 실패했습니다.");
+    throw new Error("결제와 연결된 메뉴판 확인에 실패했어요.");
   }
 
   return data as MenuSiteResult | null;
@@ -946,7 +946,7 @@ async function createMenuSiteWithStarterPreset(
         throw new PaymentProvisioningRaceError();
       }
 
-      throw new Error("동일 결제 식별자의 메뉴판 연결을 확인할 수 없습니다. 관리자 확인이 필요합니다.");
+      throw new Error("동일 결제 식별자의 메뉴판 연결을 확인할 수 없어요. 관리자 확인이 필요해요.");
     }
 
     const minimalMenuSiteInsert: LooseInsert = {
@@ -998,7 +998,7 @@ async function createMenuSiteWithStarterPreset(
         }
       }
 
-      throw new Error(`메뉴판 생성에 실패했습니다: ${menuSiteError.message}`);
+      throw new Error(`메뉴판 생성에 실패했어요: ${menuSiteError.message}`);
     }
   }
 
@@ -1100,12 +1100,12 @@ async function createOrderRecord(
     .maybeSingle();
 
   if (existingOrderError) {
-    throw new Error(`기존 주문 기록 확인에 실패했습니다: ${existingOrderError.message}`);
+    throw new Error(`기존 주문 기록 확인에 실패했어요: ${existingOrderError.message}`);
   }
 
   if (existingOrder) {
     if (existingOrder.menu_site_id && existingOrder.menu_site_id !== menuSiteId) {
-      throw new Error("동일 결제가 다른 메뉴판에 연결되어 있습니다. 관리자 확인이 필요합니다.");
+      throw new Error("동일 결제가 다른 메뉴판에 연결되어 있어요. 관리자 확인이 필요해요.");
     }
 
     if (!existingOrder.menu_site_id) {
@@ -1116,7 +1116,7 @@ async function createOrderRecord(
         .eq("user_id", userId);
 
       if (linkError) {
-        throw new Error(`기존 주문과 메뉴판 연결에 실패했습니다: ${linkError.message}`);
+        throw new Error(`기존 주문과 메뉴판 연결에 실패했어요: ${linkError.message}`);
       }
     }
 
@@ -1154,7 +1154,7 @@ async function createOrderRecord(
         .maybeSingle();
 
       if (concurrentOrderError || !concurrentOrder) {
-        throw new Error("동일 결제의 주문 기록을 재확인할 수 없습니다. 관리자 확인이 필요합니다.");
+        throw new Error("동일 결제의 주문 기록을 재확인할 수 없어요. 관리자 확인이 필요해요.");
       }
 
       if (
@@ -1162,7 +1162,7 @@ async function createOrderRecord(
         (concurrentOrder.menu_site_id && concurrentOrder.menu_site_id !== menuSiteId) ||
         (concurrentOrder.product_key && concurrentOrder.product_key !== product.key)
       ) {
-        throw new Error("동일 결제가 다른 주문 정보에 연결되어 있습니다. 관리자 확인이 필요합니다.");
+        throw new Error("동일 결제가 다른 주문 정보에 연결되어 있어요. 관리자 확인이 필요해요.");
       }
 
       if (!concurrentOrder.menu_site_id) {
@@ -1173,7 +1173,7 @@ async function createOrderRecord(
           .eq("user_id", userId);
 
         if (linkError) {
-          throw new Error(`기존 주문과 메뉴판 연결에 실패했습니다: ${linkError.message}`);
+          throw new Error(`기존 주문과 메뉴판 연결에 실패했어요: ${linkError.message}`);
         }
       }
 
@@ -1211,7 +1211,7 @@ async function createOrderRecord(
           (concurrentOrder.menu_site_id && concurrentOrder.menu_site_id !== menuSiteId) ||
           (concurrentOrder.product_key && concurrentOrder.product_key !== product.key)
         ) {
-          throw new Error("동일 결제의 주문 기록을 재확인할 수 없습니다. 관리자 확인이 필요합니다.");
+          throw new Error("동일 결제의 주문 기록을 재확인할 수 없어요. 관리자 확인이 필요해요.");
         }
 
         if (!concurrentOrder.menu_site_id) {
@@ -1222,14 +1222,14 @@ async function createOrderRecord(
             .eq("user_id", userId);
 
           if (linkError) {
-            throw new Error(`기존 주문과 메뉴판 연결에 실패했습니다: ${linkError.message}`);
+            throw new Error(`기존 주문과 메뉴판 연결에 실패했어요: ${linkError.message}`);
           }
         }
 
         return { id: concurrentOrder.id };
       }
 
-      throw new Error(`주문 기록 저장에 실패했습니다: ${orderError.message}`);
+      throw new Error(`주문 기록 저장에 실패했어요: ${orderError.message}`);
     }
   }
 
@@ -1260,12 +1260,12 @@ async function createPaymentRecord(
     .maybeSingle();
 
   if (existingPaymentError) {
-    throw new Error(`기존 결제 기록 확인에 실패했습니다: ${existingPaymentError.message}`);
+    throw new Error(`기존 결제 기록 확인에 실패했어요: ${existingPaymentError.message}`);
   }
 
   if (existingPayment) {
     if (existingPayment.order_id && existingPayment.order_id !== orderId) {
-      throw new Error("동일 결제가 다른 주문에 연결되어 있습니다. 관리자 확인이 필요합니다.");
+      throw new Error("동일 결제가 다른 주문에 연결되어 있어요. 관리자 확인이 필요해요.");
     }
 
     if (!existingPayment.order_id) {
@@ -1276,7 +1276,7 @@ async function createPaymentRecord(
         .eq("user_id", userId);
 
       if (linkError) {
-        throw new Error(`기존 결제와 주문 연결에 실패했습니다: ${linkError.message}`);
+        throw new Error(`기존 결제와 주문 연결에 실패했어요: ${linkError.message}`);
       }
     }
 
@@ -1333,7 +1333,7 @@ async function createPaymentRecord(
         (concurrentPayment.product_key && concurrentPayment.product_key !== product.key) ||
         (concurrentPayment.payment_id !== paymentId && concurrentPayment.portone_payment_id !== paymentId)
       ) {
-        throw new Error("동일 결제의 결제 기록을 재확인할 수 없습니다. 관리자 확인이 필요합니다.");
+        throw new Error("동일 결제의 결제 기록을 재확인할 수 없어요. 관리자 확인이 필요해요.");
       }
 
       if (!concurrentPayment.order_id) {
@@ -1344,7 +1344,7 @@ async function createPaymentRecord(
           .eq("user_id", userId);
 
         if (linkError) {
-          throw new Error(`기존 결제와 주문 연결에 실패했습니다: ${linkError.message}`);
+          throw new Error(`기존 결제와 주문 연결에 실패했어요: ${linkError.message}`);
         }
       }
 
@@ -1381,7 +1381,7 @@ async function createPaymentRecord(
           (concurrentPayment.order_id && concurrentPayment.order_id !== orderId) ||
           (concurrentPayment.product_key && concurrentPayment.product_key !== product.key)
         ) {
-          throw new Error("동일 결제의 결제 기록을 재확인할 수 없습니다. 관리자 확인이 필요합니다.");
+          throw new Error("동일 결제의 결제 기록을 재확인할 수 없어요. 관리자 확인이 필요해요.");
         }
 
         if (!concurrentPayment.order_id) {
@@ -1392,14 +1392,14 @@ async function createPaymentRecord(
             .eq("user_id", userId);
 
           if (linkError) {
-            throw new Error(`기존 결제와 주문 연결에 실패했습니다: ${linkError.message}`);
+            throw new Error(`기존 결제와 주문 연결에 실패했어요: ${linkError.message}`);
           }
         }
 
         return { id: concurrentPayment.id };
       }
 
-      throw new Error(`결제 기록 저장에 실패했습니다: ${paymentError.message}`);
+      throw new Error(`결제 기록 저장에 실패했어요: ${paymentError.message}`);
     }
   }
 
@@ -1435,7 +1435,7 @@ async function createServiceEntitlement(
       return;
     }
 
-    throw new Error(`기존 서비스 이용 상태 확인에 실패했습니다: ${existingEntitlementError.message}`);
+    throw new Error(`기존 서비스 이용 상태 확인에 실패했어요: ${existingEntitlementError.message}`);
   }
 
   if ((existingEntitlements?.length ?? 0) > 0) {
@@ -1486,7 +1486,7 @@ async function createServiceEntitlement(
     }
   }
 
-  throw new Error(`서비스 이용 상태 저장에 실패했습니다: ${error.message}`);
+  throw new Error(`서비스 이용 상태 저장에 실패했어요: ${error.message}`);
 }
 
 async function waitForExistingPaymentCompletion(
@@ -1522,7 +1522,7 @@ async function respondWithExistingPaymentCompletion({
   });
 
   if (!aiCreditGrant.ok) {
-    throw Object.assign(new Error("AI 크레딧 테이블 migration 적용이 필요합니다."), aiCreditGrant.error ?? {});
+    throw Object.assign(new Error("AI 크레딧 테이블 migration 적용이 필요해요."), aiCreditGrant.error ?? {});
   }
 
   await createPaymentPaidNotification({
@@ -1537,7 +1537,7 @@ async function respondWithExistingPaymentCompletion({
 
   return NextResponse.json({
     ok: true,
-    message: "이미 처리된 결제입니다.",
+    message: "이미 처리된 결제예요.",
     paymentId,
     orderId: completion.orderId,
     paymentRecordId: completion.paymentRecordId,
@@ -1550,7 +1550,7 @@ async function respondWithExistingPaymentCompletion({
 function createMockPortOnePayment(paymentId: string, orderPayload: MenuOrderPayload): VerifiedPayment {
   // development 전용 DB 생성 흐름 테스트입니다. production에서는 portOneMockEnabled가 절대 true가 되지 않습니다.
   if (!portOneMockEnabled || !paymentId.startsWith("mock_")) {
-    throw new Error("mock 결제 검증은 development 환경에서 PORTONE_MOCK_ENABLED=true와 mock_ paymentId로만 사용할 수 있습니다.");
+    throw new Error("mock 결제 검증은 development 환경에서 PORTONE_MOCK_ENABLED=true와 mock_ paymentId로만 사용할 수 있어요.");
   }
 
   const product = getPaymentProduct(orderPayload);
@@ -1621,55 +1621,55 @@ async function verifyPayment(paymentId: string, orderPayload: MenuOrderPayload):
   const customDesiredSlug = portOnePayment.customData?.desired_slug ?? portOnePayment.customData?.desiredSlug;
 
   if (verifiedPaymentId && verifiedPaymentId !== paymentId) {
-    throw new Error("조회한 결제 ID가 요청한 paymentId와 일치하지 않습니다.");
+    throw new Error("조회한 결제 ID가 요청한 paymentId와 일치하지 않아요.");
   }
 
   if (portOnePayment.status !== "PAID") {
-    throw new Error(`결제가 완료 상태가 아닙니다. 현재 상태: ${portOnePayment.status ?? "unknown"}`);
+    throw new Error(`결제가 완료 상태가 아니에요. 현재 상태: ${portOnePayment.status ?? "unknown"}`);
   }
 
   if (verifiedAmount !== orderPayload.amount) {
-    throw new Error(`결제 금액이 일치하지 않습니다. 요청 금액: ${orderPayload.amount}, 결제 금액: ${verifiedAmount ?? "unknown"}`);
+    throw new Error(`결제 금액이 일치하지 않아요. 요청 금액: ${orderPayload.amount}, 결제 금액: ${verifiedAmount ?? "unknown"}`);
   }
 
   if (verifiedCurrency && verifiedCurrency !== menuCreationProduct.currency && verifiedCurrency !== `CURRENCY_${menuCreationProduct.currency}`) {
-    throw new Error(`결제 통화가 일치하지 않습니다. 요청 통화: ${menuCreationProduct.currency}, 결제 통화: ${verifiedCurrency}`);
+    throw new Error(`결제 통화가 일치하지 않아요. 요청 통화: ${menuCreationProduct.currency}, 결제 통화: ${verifiedCurrency}`);
   }
 
   if (portOnePayment.orderName && portOnePayment.orderName !== product.name) {
-    throw new Error("결제 주문명이 요청 상품과 일치하지 않습니다.");
+    throw new Error("결제 주문명이 요청 상품과 일치하지 않아요.");
   }
 
   if (customProductKey && customProductKey !== product.key) {
-    throw new Error("결제 요청의 product_key와 완료 요청의 product_key가 일치하지 않습니다.");
+    throw new Error("결제 요청의 product_key와 완료 요청의 product_key가 일치하지 않아요.");
   }
 
   if (customPlanType && customPlanType !== orderPayload.plan_type) {
-    throw new Error("결제 요청의 plan_type과 완료 요청의 plan_type이 일치하지 않습니다.");
+    throw new Error("결제 요청의 plan_type과 완료 요청의 plan_type이 일치하지 않아요.");
   }
 
   if (customPaymentType && customPaymentType !== orderPayload.payment_type) {
-    throw new Error("결제 요청의 payment_type과 완료 요청의 payment_type이 일치하지 않습니다.");
+    throw new Error("결제 요청의 payment_type과 완료 요청의 payment_type이 일치하지 않아요.");
   }
 
   if (customBillingCycle && customBillingCycle !== orderPayload.billing_cycle) {
-    throw new Error("결제 요청의 billing_cycle과 완료 요청의 billing_cycle이 일치하지 않습니다.");
+    throw new Error("결제 요청의 billing_cycle과 완료 요청의 billing_cycle이 일치하지 않아요.");
   }
 
   if (customPlanKey && customPlanKey !== orderPayload.plan_key) {
-    throw new Error("결제 요청의 plan_key와 완료 요청의 plan_key가 일치하지 않습니다.");
+    throw new Error("결제 요청의 plan_key와 완료 요청의 plan_key가 일치하지 않아요.");
   }
 
   if (customTemplateKey && customTemplateKey !== orderPayload.template_key) {
-    throw new Error("결제 요청의 template_key와 완료 요청의 template_key가 일치하지 않습니다.");
+    throw new Error("결제 요청의 template_key와 완료 요청의 template_key가 일치하지 않아요.");
   }
 
   if (customTemplateCategory && customTemplateCategory !== orderPayload.template_category) {
-    throw new Error("결제 요청의 template_category와 완료 요청의 template_category가 일치하지 않습니다.");
+    throw new Error("결제 요청의 template_category와 완료 요청의 template_category가 일치하지 않아요.");
   }
 
   if (customDesiredSlug && customDesiredSlug !== orderPayload.desiredSlug) {
-    throw new Error("결제 요청의 desired_slug와 완료 요청의 desired_slug가 일치하지 않습니다.");
+    throw new Error("결제 요청의 desired_slug와 완료 요청의 desired_slug가 일치하지 않아요.");
   }
 
   return {
@@ -1687,7 +1687,7 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return jsonError("로그인이 필요합니다.", 401);
+    return jsonError("로그인이 필요해요.", 401);
   }
 
   let body: CompletePaymentRequest;
@@ -1695,7 +1695,7 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as CompletePaymentRequest;
   } catch {
-    return jsonError("요청 본문이 올바른 JSON이 아닙니다.");
+    return jsonError("요청 본문이 올바른 JSON이 아니에요.");
   }
 
   const paymentId = typeof body.paymentId === "string" ? body.paymentId.trim() : "";
@@ -1712,11 +1712,11 @@ export async function POST(request: Request) {
   const templateKey = orderPayload?.template_key ?? requestedTemplateKey;
 
   if (!paymentId) {
-    return jsonError("paymentId가 없습니다.");
+    return jsonError("paymentId가 없어요.");
   }
 
   if (!isTemplateKey(templateKey)) {
-    return jsonError("template_key가 올바르지 않습니다.");
+    return jsonError("template_key가 올바르지 않아요.");
   }
 
   if (!isTemplateSupportedForCheckout(templateKey, getTemplateServiceTypeForPlan(requestedPlanKey))) {
@@ -1729,7 +1729,7 @@ export async function POST(request: Request) {
       planType: orderPayload?.plan_type,
       hasOrderPayload: Boolean(orderPayload),
     });
-    return jsonError("선택한 상품에서 사용할 수 없는 템플릿입니다.");
+    return jsonError("선택한 상품에서 사용할 수 없는 템플릿이에요.");
   }
 
   if (!orderPayload) {
@@ -1739,7 +1739,7 @@ export async function POST(request: Request) {
       requestedTemplateKey,
       debug: getOrderPayloadDebug(orderSource),
     });
-    return jsonError("메뉴판 생성을 위한 주문 payload가 올바르지 않습니다.");
+    return jsonError("메뉴판 생성을 위한 주문 payload가 올바르지 않아요.");
   }
 
   if (orderPayload.payment_type === "subscription") {
@@ -1748,7 +1748,7 @@ export async function POST(request: Request) {
     // billing_cycle 매칭, billing key 생성 성공, subscription 생성 성공 후 entitlement 생성,
     // subscription renewal 처리를 별도 API에서 검증합니다.
     return jsonError(
-      "사업자 월 자동결제는 빌링키 결제 경로로 진행해주세요.",
+      "사업자 월 자동결제는 빌링키 결제 경로로 진행해 주세요.",
       501
     );
   }
@@ -1784,7 +1784,7 @@ export async function POST(request: Request) {
   try {
     recoveredMenuSite = await findProvisionedMenuSiteByPaymentId(supabase, user.id, paymentId);
   } catch (error) {
-    return jsonError(error instanceof Error ? error.message : "결제 복구 상태 확인에 실패했습니다.", 500);
+    return jsonError(error instanceof Error ? error.message : "결제 복구 상태 확인에 실패했어요.", 500);
   }
 
   if (existingCompletion?.kind === "incomplete" && !recoveredMenuSite) {
@@ -1794,7 +1794,7 @@ export async function POST(request: Request) {
   const existingPayment = await findExistingPaymentRecord(supabase, paymentId);
 
   if (existingPayment?.status === "paid" && !recoveredMenuSite) {
-    return jsonError("결제 기록은 이미 존재하지만 연결된 메뉴판을 찾지 못했습니다. 관리자 확인이 필요합니다.", 409);
+    return jsonError("결제 기록은 이미 존재하지만 연결된 메뉴판을 찾지 못했어요. 관리자 확인이 필요해요.", 409);
   }
 
   let verifiedPayment: VerifiedPayment;
@@ -1810,7 +1810,7 @@ export async function POST(request: Request) {
       amount: orderPayload.amount,
       message: error instanceof Error ? error.message : "unknown",
     });
-    return jsonError(error instanceof Error ? error.message : "결제 검증에 실패했습니다.", 502);
+    return jsonError(error instanceof Error ? error.message : "결제 검증에 실패했어요.", 502);
   }
 
   if (!recoveredMenuSite && orderPayload.product_key === personalTrialBasicProduct.product_key) {
@@ -1837,7 +1837,7 @@ export async function POST(request: Request) {
         });
       }
     } catch (error) {
-      return jsonError(error instanceof Error ? error.message : "개인 체험 이용 이력 확인에 실패했습니다.", 500);
+      return jsonError(error instanceof Error ? error.message : "개인 체험 이용 이력 확인에 실패했어요.", 500);
     }
   }
 
@@ -1846,7 +1846,7 @@ export async function POST(request: Request) {
   try {
     adminSupabase = createAdminClient();
   } catch {
-    return jsonError("메뉴판 주소 확인 설정에 문제가 있습니다. 관리자 확인이 필요합니다.", 500);
+    return jsonError("메뉴판 주소 확인 설정에 문제가 있어요. 관리자 확인이 필요해요.", 500);
   }
 
   const { data: existingSlug, error: existingSlugError } = recoveredMenuSite
@@ -1859,7 +1859,7 @@ export async function POST(request: Request) {
       desiredSlug: orderPayload.desiredSlug,
       message: existingSlugError.message,
     });
-    return jsonError("메뉴판 주소 확인 중 문제가 발생했습니다. 관리자 확인이 필요합니다.", 500);
+    return jsonError("메뉴판 주소 확인 중 문제가 발생했어요. 관리자 확인이 필요해요.", 500);
   }
 
   if (existingSlug) {
@@ -1885,7 +1885,7 @@ export async function POST(request: Request) {
       menuSite = await createMenuSiteWithStarterPreset(supabase, user.id, paymentId, orderPayload);
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : "메뉴판 생성 중 오류가 발생했습니다.";
+    const message = error instanceof Error ? error.message : "메뉴판 생성 중 오류가 발생했어요.";
     console.error("[payment-complete] menu site creation failed", {
       paymentId,
       productKey: orderPayload.product_key,
@@ -1910,7 +1910,7 @@ export async function POST(request: Request) {
         return jsonError(replayError instanceof Error ? replayError.message : PAYMENT_COMPLETE_RECOVERY_MESSAGE, 500);
       }
 
-      return jsonError("동일 결제의 메뉴판 생성이 진행 중입니다. 재결제하지 말고 잠시 후 완료 처리만 다시 확인해주세요.", 409);
+      return jsonError("동일 결제의 메뉴판 생성이 진행 중이에요. 재결제하지 말고 잠시 후 완료 처리만 다시 확인해 주세요.", 409);
     }
 
     if (message === SLUG_DUPLICATE_AFTER_PAYMENT_MESSAGE) {
@@ -1939,10 +1939,10 @@ export async function POST(request: Request) {
         supabase,
         menuSite,
         paymentId,
-        error instanceof Error ? error.message : "주문 기록 저장 중 알 수 없는 오류가 발생했습니다."
+        error instanceof Error ? error.message : "주문 기록 저장 중 알 수 없는 오류가 발생했어요."
       );
     }
-    return jsonError(error instanceof Error ? error.message : "주문 기록 저장 중 오류가 발생했습니다.", 500);
+    return jsonError(error instanceof Error ? error.message : "주문 기록 저장 중 오류가 발생했어요.", 500);
   }
 
   let paymentRecord: PaymentResult;
@@ -1958,7 +1958,7 @@ export async function POST(request: Request) {
       templateKey: orderPayload.template_key,
       message: error instanceof Error ? error.message : "unknown",
     });
-    return jsonError(error instanceof Error ? error.message : "결제 기록 저장 중 오류가 발생했습니다.", 500);
+    return jsonError(error instanceof Error ? error.message : "결제 기록 저장 중 오류가 발생했어요.", 500);
   }
 
   try {
@@ -1972,7 +1972,7 @@ export async function POST(request: Request) {
       templateKey: orderPayload.template_key,
       message: error instanceof Error ? error.message : "unknown",
     });
-    return jsonError(error instanceof Error ? error.message : "서비스 이용 상태 저장 중 오류가 발생했습니다.", 500);
+    return jsonError(error instanceof Error ? error.message : "서비스 이용 상태 저장 중 오류가 발생했어요.", 500);
   }
 
   try {
@@ -1982,7 +1982,7 @@ export async function POST(request: Request) {
       menuSiteId: menuSite.id,
     });
     if (!aiCreditGrant.ok) {
-      throw Object.assign(new Error("AI 크레딧 테이블 migration 적용이 필요합니다."), aiCreditGrant.error ?? {});
+      throw Object.assign(new Error("AI 크레딧 테이블 migration 적용이 필요해요."), aiCreditGrant.error ?? {});
     }
   } catch (error) {
     const debugContext = {
@@ -2011,7 +2011,7 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     ok: true,
-    message: "결제 검증이 완료되어 주문과 결제 기록을 저장했습니다.",
+    message: "결제 검증이 완료되어 주문과 결제 기록을 저장했어요.",
     paymentId,
     orderId: order.id,
     paymentRecordId: paymentRecord.id,

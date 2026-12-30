@@ -135,7 +135,7 @@ export default function AiCreditRechargePanel({
       <div className="site-stack-copy">
         <div className="site-action-row">
           <span className="type-body-sm">보유 AI 크레딧 <strong>{formatAiCredits(totalRemainingCredits)}</strong></span>
-          <button type="button" onClick={() => setIsOpen(true)} className="site-button site-button-outline site-button-compact" aria-label="AI 크레딧 충전">충전</button>
+          <button type="button" onClick={() => setIsOpen(true)} className="am-btn am-btn-sm" aria-label="AI 크레딧 충전">충전</button>
         </div>
         {message && <p className="type-body-sm" role="status">{message}</p>}
         {purchaseModal}
@@ -150,10 +150,10 @@ export default function AiCreditRechargePanel({
         <div className="am-row-between">
           <AmBalance
             label={<>보유 AI 크레딧<InfoTooltip label="AI 크레딧 안내">
-              <p>AI 크레딧은 아티메뉴 AI 기능 이용을 위한 통합 단위입니다. 계정의 첫 메뉴판 생성이 완료되면 웰컴 크레딧 6개를 계정당 1회 제공합니다.</p>
+              <p>AI 크레딧은 아티메뉴 AI 기능 이용을 위한 통합 단위예요. 계정의 첫 메뉴판 생성이 완료되면 웰컴 크레딧 6개를 계정당 1회 제공해요.</p>
               <p>차감 기준: AI 설명 작성 1크레딧 · 부분 자동 번역 1크레딧 · AI 메뉴 정리 3크레딧 · 전체 자동 번역 3크레딧</p>
-              <p>AI 웰컴 크레딧은 현금성 가치가 없으며 환불, 현금 교환 또는 양도 대상이 아닙니다.</p>
-              <p>AI 결과물은 참고용 초안이므로 공개 전 실제 메뉴 정보와 일치하는지 직접 확인해주세요.</p>
+              <p>AI 웰컴 크레딧은 현금성 가치가 없으며 환불, 현금 교환 또는 양도 대상이 아니에요.</p>
+              <p>AI 결과물은 참고용 초안이므로 공개 전 실제 메뉴 정보와 일치하는지 직접 확인해 주세요.</p>
             </InfoTooltip></>}
             value={Math.max(0, Math.floor(totalRemainingCredits)).toLocaleString("ko-KR")}
             unit="개"
@@ -180,7 +180,7 @@ export default function AiCreditRechargePanel({
           </h4>
           <p className="mt-2 break-keep text-support font-normal leading-relaxed text-zinc-600">
             {compact
-                ? "이 크레딧은 내 계정의 모든 메뉴판에서 사용할 수 있습니다."
+                ? "이 크레딧은 내 계정의 모든 메뉴판에서 사용할 수 있어요."
                 : `혜택 지급 ${formatAiCredits(totalGrantedCredits)} · 추가 충전 ${formatAiCredits(totalPurchasedCredits)} · 사용 ${formatAiCredits(totalUsedCredits)}`}
           </p>
           {balance && totalCredits > 0 ? (
@@ -195,7 +195,7 @@ export default function AiCreditRechargePanel({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="site-button site-button-outline inline-flex items-center justify-center"
+          className="am-btn"
         >
           {compact ? "충전하기" : "AI 크레딧 충전하기"}
         </button>
@@ -203,11 +203,11 @@ export default function AiCreditRechargePanel({
 
       {!compact ? (
         <div className="mt-3 space-y-1 break-keep text-support font-medium leading-relaxed text-zinc-600">
-          <p>AI 크레딧은 아티메뉴 AI 기능 이용을 위한 통합 단위입니다. 보유 AI 크레딧은 내 계정의 모든 메뉴판에서 사용할 수 있습니다.</p>
-          <p>계정의 첫 메뉴판 생성 완료 시 웰컴 크레딧 6개를 계정당 1회 제공합니다.</p>
+          <p>AI 크레딧은 아티메뉴 AI 기능 이용을 위한 통합 단위예요. 보유 AI 크레딧은 내 계정의 모든 메뉴판에서 사용할 수 있어요.</p>
+          <p>계정의 첫 메뉴판 생성 완료 시 웰컴 크레딧 6개를 계정당 1회 제공해요.</p>
           <p>AI 설명 작성 1크레딧 · 부분 자동 번역 1크레딧 · AI 메뉴 정리 3크레딧 · 전체 자동 번역 3크레딧</p>
-          <p>요금제에 포함된 AI 크레딧은 현금성 가치가 없으며 환불, 현금 교환 또는 양도 대상이 아닙니다.</p>
-          <p>AI가 생성한 문구와 번역은 참고용 초안입니다. 공개 전 실제 메뉴 정보와 일치하는지 직접 확인해주세요.</p>
+          <p>요금제에 포함된 AI 크레딧은 현금성 가치가 없으며 환불, 현금 교환 또는 양도 대상이 아니에요.</p>
+          <p>AI가 생성한 문구와 번역은 참고용 초안이에요. 공개 전 실제 메뉴 정보와 일치하는지 직접 확인해 주세요.</p>
           <p>주민등록번호, 카드번호, 계좌번호, 민감정보, 제3자의 개인정보는 AI 입력창에 입력하지 마세요.</p>
         </div>
       ) : null}

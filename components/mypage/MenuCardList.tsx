@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button } from "@/app/components/ui/button";
+import { AmButton } from "@/components/renewal/button";
 import { EmptyState } from "@/app/components/ui/empty-state";
 import { Popover, PopoverContent, PopoverTrigger } from "@/app/components/ui/popover";
 import { SearchField } from "@/app/components/ui/search-field";
@@ -66,9 +66,9 @@ export default function MenuCardList({ tabs, cards, allowVisibilityFilter, empty
         <SearchField label="메뉴판 이름 검색" placeholder="메뉴판 이름 검색" value={query} onValueChange={changeQuery} />
         <Popover>
           <PopoverTrigger asChild>
-            <Button type="button" variant="outline" aria-label={filterCount ? `필터, 활성 조건 ${filterCount}개` : "필터"}>
+            <AmButton aria-label={filterCount ? `필터, 활성 조건 ${filterCount}개` : "필터"}>
               <SlidersHorizontal aria-hidden="true" />필터{filterCount ? ` ${filterCount}` : ""}
-            </Button>
+            </AmButton>
           </PopoverTrigger>
           <PopoverContent align="end" collisionPadding={16} className="site-multiselect-content site-stack-block" aria-label="메뉴판 필터">
             <label className="site-field-stack type-label">
@@ -86,7 +86,7 @@ export default function MenuCardList({ tabs, cards, allowVisibilityFilter, empty
               </select>
             </label> : null}
             <div className="site-action-row">
-              <Button type="button" variant="outline" disabled={!filterCount} onClick={() => changeFilters(EMPTY_MENU_CARD_FILTERS)}>필터 초기화</Button>
+              <AmButton disabled={!filterCount} onClick={() => changeFilters(EMPTY_MENU_CARD_FILTERS)}>필터 초기화</AmButton>
             </div>
           </PopoverContent>
         </Popover>
@@ -100,10 +100,10 @@ export default function MenuCardList({ tabs, cards, allowVisibilityFilter, empty
         {result.totalPages > 1 ? <span className="sr-only">{hasConditions ? " · " : ""}{result.page}/{result.totalPages}페이지</span> : null}
       </p>
       {result.cards.length ? <div className="site-menu-card-list">{result.cards.map(card => <div key={card.key}>{card.content}</div>)}</div>
-        : hasConditions ? <EmptyState headingLevel={2} icon={<Search />} title="조건에 맞는 메뉴판이 없습니다" description="검색어 또는 필터 조건을 확인해 주세요."
+        : hasConditions ? <EmptyState headingLevel={2} icon={<Search />} title="조건에 맞는 메뉴판이 없어요" description="검색어 또는 필터 조건을 확인해 주세요."
           action={<div className="site-action-row">
-            {query.trim() ? <Button type="button" variant="outline" onClick={() => changeQuery("")}>검색어 지우기</Button> : null}
-            {filterCount ? <Button type="button" variant="outline" onClick={() => changeFilters(EMPTY_MENU_CARD_FILTERS)}>필터 초기화</Button> : null}
+            {query.trim() ? <AmButton onClick={() => changeQuery("")}>검색어 지우기</AmButton> : null}
+            {filterCount ? <AmButton onClick={() => changeFilters(EMPTY_MENU_CARD_FILTERS)}>필터 초기화</AmButton> : null}
           </div>} />
           : emptyState}
       <SitePagination currentPage={result.page} totalPages={result.totalPages} onSelect={selectPage} label="메뉴판 목록 페이지" />

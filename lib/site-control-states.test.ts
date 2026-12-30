@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -21,29 +22,15 @@ test("dialog headers can reserve the common close-button area without changing e
   assert.match(css, /\[data-slot="dialog-header"\]\[data-close-button\] \{ padding-inline-end: var\(--ui-control-height-md\); \}/);
 });
 
-test("support actions stay centered at content width instead of inheriting a card grid", () => {
-  const row = [...tabCss.matchAll(/\.site-support-actions\s*\{([^}]+)\}/g)].map(match => match[1]).join("\n");
-  assert.match(row, /display:\s*flex/);
-  assert.match(row, /justify-content:\s*center/);
-  assert.match(row, /flex-wrap:\s*wrap/);
-  assert.doesNotMatch(row, /grid-template-columns|display:\s*grid/);
-  // 2026-12-05 renewal: 1:1 문의 / AI 상담 sit under the category list (PC) and as cards below 1024px.
-  assert.match(read("app/faq/page.tsx"), /<AmSupportHelp variant="side"[\s\S]*<AmSupportHelp variant="cards"/);
-});
-
 test("ordinary action geometry is shared and icon / quick-menu shapes are explicit", () => {
   const button = read("app/components/ui/button.tsx");
-  assert.match(button, /pill: "site-button-pill"/);
   assert.doesNotMatch(button, /\b(?:sm|xl):/);
-  assert.match(button, /rounded: "site-button-rounded"/);
   assert.match(css, /\.site-button \{[^}]*min-height: var\(--ui-button-height\);[^}]*border-radius: var\(--ui-radius-control-rounded\);/);
   assert.match(css, /--ui-control-height-compact: 2rem/);
   assert.match(css, /--ui-control-height-md: 2\.5rem/);
   assert.match(css, /body:has\(\[data-site-header\]\) \{[^}]*--ui-button-height: var\(--ui-control-height-header\);/);
   assert.match(css, /--ui-control-height-header: 2\.75rem/);
   assert.match(css, /--ui-header-action-height: 2\.25rem/);
-  assert.match(css, /\.site-button-header \{[^}]*--ui-button-height: var\(--ui-header-action-height\);[^}]*min-height: var\(--ui-header-action-height\)/);
-  assert.match(css, /\.site-button-header \{[^}]*border-radius: var\(--ui-radius-control-rounded\)/);
   assert.match(css, /--ui-control-height-lg: 3rem/);
   assert.doesNotMatch(css, /--ui-control-height-(?:sm|xl):/);
   assert.match(css, /--ui-button-font-weight: 600/);
@@ -56,7 +43,7 @@ test("ordinary action geometry is shared and icon / quick-menu shapes are explic
 });
 
 test("shared state previews exercise the real guarded hover / pressed / focus selectors", () => {
-  for (const variant of ["primary", "outline", "secondary", "ghost", "danger", "warning", "success", "outline-danger", "danger-ghost", "ai", "link", "kakao"]) {
+  for (const variant of ["primary", "outline", "secondary", "ghost", "ai"]) {
     for (const state of ["hover", "pressed"]) {
       const selector = new RegExp(`\\.site-button-${variant}:is\\(:${state === "hover" ? "hover" : "active"}, \\[data-ui-state="${state}"\\]\\):not\\(:disabled\\):not\\(\\[aria-disabled="true"\\]\\)`);
       assert.match(css, selector, `${variant} ${state} must not override disabled appearance`);
@@ -113,7 +100,7 @@ test("tab purpose maps main views, independent sections, categories and states t
     assert.match(preview, new RegExp(`id="preview-${value}-panel" aria-labelledby="preview-${value}-tab"`));
   }
   assert.match(read("components/renewal/AmUsageGuide.tsx"), /role="group" aria-label="플랜별 사용가이드"/);
-  assert.match(tabCss, /--site-tab-indicator-width: 3px;/);
+  assert.match(tabCss, /--site-tab-indicator-width: var\(--ds-tab-line\);/);
   for (const cls of ["site-tab", "site-topic-tab", "site-area-tab"]) {
     assert.match(tabCss, new RegExp(`\\.${cls}:is\\(:focus-visible, \\[data-ui-state="focus"\\]\\)`));
   }
@@ -134,13 +121,9 @@ test("tab purpose maps main views, independent sections, categories and states t
   assert.equal(existsSync(path.join(process.cwd(), "public/images/ui/tab-folder-mask.svg")), false);
 });
 
-test("industry filters use shared monochrome category icons instead of platform emoji", () => {
-  const tile = read("app/components/ui/choice-tile.tsx");
+test("industry filters do not use platform emoji", () => {
   const gallery = read("components/apply/TemplateGallery.tsx");
-  const icons = read("components/templates/CatalogIndustryIcon.tsx");
-  assert.doesNotMatch(tile, /emoji/);
   assert.doesNotMatch(gallery, /INDUSTRY_EMOJI|[🗂️☕🍽️🍣🍸🥪]/u);
-  for (const icon of ["LayoutGrid", "Coffee", "UtensilsCrossed", "Fish", "Wine", "Sandwich"]) assert.match(icons, new RegExp(`\\b${icon}\\b`));
 });
 
 test("content and view controls share three sizes without promoting nested guide or translation controls", () => {
@@ -172,7 +155,10 @@ test("underline tab rails stop at their tab boundary without changing full-width
   assert.match(rail, /padding-inline: 0;/);
   assert.match(tab, /padding-inline: \.25rem;/);
   assert.match(tabCss, /\.site-notification-tabs\.site-topic-tabs \{[^}]*width: 100%;/);
-  assert.match(tabCss, /\.site-offer-tabs\.site-page-tabs \{[^}]*margin-inline: var\(--site-panel-inset\);/);
+});
+
+test("the FAQ page offers inquiry and AI help beside the list and as cards", () => {
+  assert.match(read("app/faq/page.tsx"), /<AmSupportHelp variant="side"[\s\S]*<AmSupportHelp variant="cards"/);
 });
 
 test("native and custom selects reserve a common chevron gutter without affecting listboxes or menu renderers", () => {
@@ -237,7 +223,7 @@ test("edit pencil glyphs stay small while icon-control geometry remains independ
     assert.doesNotMatch(read(file), /<Pencil\b/);
   }
   assert.match(read("app/components/ui/tabs.tsx"), /className="site-document-tab-accessory">\{accessory\}/);
-  assert.match(read("app/components/ui/inline-name-editor.tsx"), /iconOnly \? "site-button site-button-ghost site-button-icon"/);
+  assert.match(read("app/components/ui/inline-name-editor.tsx"), /iconOnly \? "am-btn am-btn-ghost am-btn-icon"/);
   const iconBox = css.match(/\.site-button-icon \{([^}]+)\}/)![1];
   assert.match(iconBox, /width: var\(--ui-icon-control-size, var\(--ui-control-height-md\)\);/);
   assert.match(iconBox, /height: var\(--ui-icon-control-size, var\(--ui-control-height-md\)\);/);
@@ -245,10 +231,10 @@ test("edit pencil glyphs stay small while icon-control geometry remains independ
 });
 
 
-test("gray secondary and disabled actions omit decorative edges without changing white outline states", () => {
+test("disabled actions share one gray face with a light line", () => {
   assert.match(css, /--ui-button-boundary: var\(--ui-border\);/);
   assert.match(css, /\.site-button-secondary \{[^}]*border-color: transparent;/);
-  assert.match(css, /\.site-button:is\(:disabled, \[aria-disabled="true"\]\):not\(\.site-button-ghost, \.site-button-danger-ghost, \.site-button-link\) \{\s*border-color: transparent;\s*\}/);
+  assert.match(css, /\.site-button:is\(:disabled, \[aria-disabled="true"\]\):not\(\.site-button-ghost\) \{\s*border-color: var\(--ds-off-line\);\s*\}/);
 });
 
 
@@ -330,29 +316,20 @@ test("매장 운영의 룸 선택은 시안 부품 하나를 함께 쓴다", () 
   // Renewal B (2026-12-06, OpsSubB): order, call and kitchen screens use the renewal room selector with the same tab semantics.
   for (const file of [
     "app/mypage/menus/[menuId]/orders/OrderTableWorkspace.tsx",
-    "app/mypage/menus/[menuId]/calls/CallDashboard.tsx",
     "components/mypage/floor-plan/FloorPlanEditor.tsx",
   ]) assert.match(read(file), /<AmRoomTabs\b/);
+  assert.match(read("app/mypage/menus/[menuId]/calls/CallBoard.tsx"), /<AmViewSwitch label="룸 선택"/);
   // Renewal C (2026-12-10, OpsSubC 04): the kitchen picks its room with the gray switch beside the page title.
   assert.match(read("app/mypage/menus/[menuId]/kitchen/KitchenDashboard.tsx"), /<AmViewSwitch label="룸 선택"/);
   assert.match(read("components/renewal/AmOpsWork.tsx"), /role="tablist"[\s\S]*role="tab"[\s\S]*role="tabpanel"/);
 });
 
 test("category capsules and room add actions keep their shared roles", async () => {
-  const { ChoiceTile } = await import("../app/components/ui/choice-tile");
   const { Button } = await import("../app/components/ui/button");
-  const filter = renderToStaticMarkup(createElement(ChoiceTile, { purpose: "filter", size: "compact", label: "전체", selected: true }));
-  const choice = renderToStaticMarkup(createElement(ChoiceTile, { label: "메뉴판 선택", selected: false }));
-  const add = renderToStaticMarkup(createElement(Button, { shape: "rounded", size: "icon", iconAppearance: "framed", variant: "outline", "aria-label": "룸 추가", disabled: true }, "+"));
-  assert.match(filter, /data-purpose="filter"/);
-  assert.match(filter, /aria-pressed="true"/);
-  assert.match(choice, /data-purpose="choice"/);
-  assert.match(add, /site-button-rounded/);
+  const add = renderToStaticMarkup(createElement(Button, { size: "icon", iconAppearance: "framed", variant: "outline", "aria-label": "룸 추가", disabled: true }, "+"));
   assert.match(add, /site-button-icon/);
   assert.match(add, /disabled=""/);
-  assert.match(css, /\.site-choice-tile\[data-purpose="filter"\] \{ border-radius: var\(--ui-radius-control\); \}/);
   assert.match(css, /\.site-filter \{[^}]*border-radius: var\(--ui-radius-control\)/);
-  assert.match(css, /\.site-button\.site-button-icon\.site-button-rounded \{ border-radius: var\(--ui-radius-control-rounded\); \}/);
   assert.match(tabCss, /\.site-document-tab-item:has\(> \[data-state="active"\]\) \{[^}]*border-bottom-color: var\(--ui-surface\)/);
   assert.match(read("components/mypage/floor-plan/FloorPlanEditor.tsx"), /className="am-tb-ibtn" onClick=\{addRoom\}/);
   assert.match(read("components/apply/TemplateGallery.tsx"), /label: "업종"/);
@@ -452,4 +429,11 @@ test("compact filter sections preserve partial checks and sibling clear controls
   assert.match(source, /side="bottom" avoidCollisions=\{false\}/);
   assert.doesNotMatch(source, /site-multiselect-reset/);
   assert.match(css, /\.site-multiselect-count \.site-button\.site-multiselect-clear:is\(:hover, :active, \[data-ui-state\]\):not\(:disabled\):not\(\[aria-disabled="true"\]\) \{ color: var\(--ui-media-ink\);/);
+});
+
+test("새 화면은 옛 버튼을 쓰지 않는다: 미리보기 도구 · 입력칸 안 아이콘 · 손님 안내 화면만 남긴다", () => {
+  const allowed = /^(?:components\/menu\/|components\/ui\/(?:Help|Info)Tooltip\.tsx|app\/components\/ui\/(?:button|alert-dialog|image-carousel|multi-select|password-field|search-field|ScrollToTop)\.tsx|app\/(?:m|menu)\/\[slug\]\/not-found\.tsx|app\/table\/unavailable\/|app\/mypage\/menus\/\[menuId\]\/preview\/|app\/support\/chat\/AiSupportChatLauncher\.tsx)/;
+  const files = execFileSync("git", ["ls-files", "-z", "app", "components"], { encoding: "utf8" }).split("\0").filter(file => file.endsWith(".tsx") && existsSync(file));
+  const left = files.filter(file => !allowed.test(file) && /\bsite-button\b|components\/ui\/button"/.test(readFileSync(file, "utf8")));
+  assert.deepEqual(left, []);
 });

@@ -372,7 +372,7 @@ export function assertMenuSitePermission(
   if (!hasMenuSitePermission(context, permission)) {
     throw new MenuSiteAccessError(
       "MENU_SITE_PERMISSION_DENIED",
-      "이 작업을 수행할 권한이 없습니다.",
+      "이 작업을 수행할 권한이 없어요.",
       403,
     );
   }

@@ -17,7 +17,7 @@ export default function RoomRemovalDialog({open,onOpenChange,room,rooms,points,p
  return <>{openButton}
   <AmDialog open={open} onOpenChange={onOpenChange} surface="ops" title={`‘${room?.name??""}’ 룸 삭제`} subtitle={lead} busy={pending}
    onCloseAutoFocus={e=>{e.preventDefault();returnFocusRef.current?.focus();}}
-   footer={<><AmButton disabled={pending} onClick={()=>onOpenChange(false)}>돌아가기</AmButton>{dirty?<AmButton variant="primary" disabled={pending} onClick={onSave}>변경 저장</AmButton>:!points.length?<AmButton variant="danger-fill" disabled={pending} onClick={()=>onRemove("archive")}>룸 삭제</AmButton>:null}</>}>
+   footer={<><AmButton disabled={pending} onClick={()=>onOpenChange(false)}>취소</AmButton>{dirty?<AmButton variant="primary" disabled={pending} onClick={onSave}>변경 저장</AmButton>:!points.length?<AmButton variant="danger-fill" disabled={pending} onClick={()=>onRemove("archive")}>룸 삭제</AmButton>:null}</>}>
    <div className="am-pp-roomdel" aria-busy={pending}>
     {points.length?<ul>{points.map(point=><li key={point.id}>{point.kind==="kiosk"?"키오스크":"테이블"} · {point.label}</li>)}</ul>:null}
     {dirty?<AmNotice tone="warning">저장하지 않은 배치 변경이 있어요. 먼저 저장한 뒤 룸을 정리해 주세요.</AmNotice>:points.length?<>

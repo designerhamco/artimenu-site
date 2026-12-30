@@ -59,13 +59,13 @@ export function menuSurfaceSettingsFromForm(form: Pick<FormData, "get">, templat
     const value = form.get(`surface_${key}`);
     if (value === "" || value == null) continue;
     const color = normalizeBackgroundColor(value);
-    if (!color) throw new Error("색상은 #RRGGBB 형식으로 선택해주세요.");
+    if (!color) throw new Error("색상은 #RRGGBB 형식으로 선택해 주세요.");
     result[key] = color;
   }
   if (support.basic) {
     const align = form.get("representative_alignment");
     if (align && align !== "template") {
-      if (!REPRESENTATIVE_ALIGNMENTS.includes(align as RepresentativeAlignment)) throw new Error("대표영역 정렬 선택값을 확인해주세요.");
+      if (!REPRESENTATIVE_ALIGNMENTS.includes(align as RepresentativeAlignment)) throw new Error("대표영역 정렬 선택값을 확인해 주세요.");
       result.representativeAlignment = align as RepresentativeAlignment;
     }
   }

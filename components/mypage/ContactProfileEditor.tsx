@@ -72,15 +72,15 @@ function getFieldStates({
 
   return {
     name: {
-      helperText: "2~20자, 한글/영문/숫자/공백과 -, _, ., · 기호만 사용할 수 있습니다.",
+      helperText: "2~20자, 한글/영문/숫자/공백과 -, _, ., · 기호만 사용할 수 있어요.",
       errorText: nameError,
     },
     phone: {
-      helperText: "선택 항목입니다. 휴대폰, 지역번호, 대표번호 형식으로 입력해주세요.",
+      helperText: "선택 항목이에요. 휴대폰, 지역번호, 대표번호 형식으로 입력해 주세요.",
       errorText: phoneError,
     },
     email: {
-      helperText: "문의 답변, 서비스 안내, 결제/구독 안내를 받을 이메일입니다. 최대 100자입니다.",
+      helperText: "문의 답변, 서비스 안내, 결제/구독 안내를 받을 이메일이에요. 최대 100자예요.",
       errorText: emailError,
     },
   };
@@ -180,14 +180,14 @@ export default function ContactProfileEditor({
 
       if (!response.ok || !result.ok) {
         setDebugInfo(formatSafeDebug(result));
-        throw new Error(result.message || "담당자 정보 저장에 실패했습니다.");
+        throw new Error(result.message || "담당자 정보 저장에 실패했어요.");
       }
 
       setIsOpen(false);
-      toast.success(result.message || "담당자 정보가 저장되었습니다.");
+      toast.success(result.message || "담당자 정보가 저장됐어요.");
       router.refresh();
     } catch (submitError) {
-      const message = submitError instanceof Error ? submitError.message : "담당자 정보 저장에 실패했습니다.";
+      const message = submitError instanceof Error ? submitError.message : "담당자 정보 저장에 실패했어요.";
       setError(message);
       toast.error(message);
     } finally {

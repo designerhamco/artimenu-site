@@ -108,7 +108,7 @@ export function parseMenuWidgetRow(row: MenuWidgetRow): MenuWidgetRowParseResult
           "UNSUPPORTED_LEGACY_TYPE",
           widgetId,
           "widget_type",
-          "기존 위젯 유형은 CafeA MVP 위젯으로 자동 변환하지 않습니다.",
+          "기존 위젯 유형은 CafeA MVP 위젯으로 자동 변환하지 않아요.",
         ),
       ],
     };
@@ -118,7 +118,7 @@ export function parseMenuWidgetRow(row: MenuWidgetRow): MenuWidgetRowParseResult
     return {
       ok: false,
       widget: null,
-      issues: [createRowIssue("INVALID_WIDGET_TYPE", widgetId, "widget_type", "지원하지 않는 위젯 유형입니다.")],
+      issues: [createRowIssue("INVALID_WIDGET_TYPE", widgetId, "widget_type", "지원하지 않는 위젯 유형이에요.")],
     };
   }
 
@@ -134,23 +134,23 @@ export function parseMenuWidgetRow(row: MenuWidgetRow): MenuWidgetRowParseResult
   const hasText = Boolean(title || description);
 
   if (!menuSiteId) {
-    issues.push(createRowIssue("INVALID_SITE_ID", widgetId, "menu_site_id", "메뉴 사이트 ID가 필요합니다."));
+    issues.push(createRowIssue("INVALID_SITE_ID", widgetId, "menu_site_id", "메뉴 사이트 ID가 필요해요."));
   }
 
   if (!menuPageId) {
-    issues.push(createRowIssue("INVALID_PAGE_ID", widgetId, "menu_page_id", "메뉴 페이지 ID가 필요합니다."));
+    issues.push(createRowIssue("INVALID_PAGE_ID", widgetId, "menu_page_id", "메뉴 페이지 ID가 필요해요."));
   }
 
   if (!Number.isInteger(sortOrder) || sortOrder < 0) {
-    issues.push(createRowIssue("INVALID_SORT_ORDER", widgetId, "sort_order", "정렬 순서는 0 이상의 정수여야 합니다."));
+    issues.push(createRowIssue("INVALID_SORT_ORDER", widgetId, "sort_order", "정렬 순서는 0 이상의 정수여야 해요."));
   }
 
   if ((type === "image" || type === "image_text") && !hasImage) {
-    issues.push(createRowIssue("MISSING_IMAGE", widgetId, "image_url", "이미지 위젯에는 이미지가 필요합니다."));
+    issues.push(createRowIssue("MISSING_IMAGE", widgetId, "image_url", "이미지 위젯에는 이미지가 필요해요."));
   }
 
   if ((type === "text" || type === "image_text") && !hasText) {
-    issues.push(createRowIssue("MISSING_TEXT", widgetId, "description", "텍스트 위젯에는 제목 또는 본문이 필요합니다."));
+    issues.push(createRowIssue("MISSING_TEXT", widgetId, "description", "텍스트 위젯에는 제목 또는 본문이 필요해요."));
   }
 
   const settingsResult = parseMenuWidgetSettings(row.settings, type, widgetId);
@@ -285,7 +285,7 @@ export function createMenuWidgetInsertPayload(args: {
     return {
       ok: false,
       payload: null,
-      errors: [createValidationError("INVALID_TYPE", "type", "위젯 저장 payload를 만들 수 없습니다.")],
+      errors: [createValidationError("INVALID_TYPE", "type", "위젯 저장 payload를 만들 수 없어요.")],
     };
   }
 }
@@ -320,7 +320,7 @@ export function createMenuWidgetUpdatePayload(
     return {
       ok: false,
       payload: null,
-      errors: [createValidationError("INVALID_TYPE", "type", "위젯 수정 payload를 만들 수 없습니다.")],
+      errors: [createValidationError("INVALID_TYPE", "type", "위젯 수정 payload를 만들 수 없어요.")],
     };
   }
 }
@@ -346,7 +346,7 @@ function parseMenuWidgetSettings(
   if (settings != null && !isPlainObject(settings)) {
     return {
       settings: null,
-      issues: [createRowIssue("INVALID_SETTINGS", widgetId, "settings", "위젯 설정은 JSON object여야 합니다.")],
+      issues: [createRowIssue("INVALID_SETTINGS", widgetId, "settings", "위젯 설정은 JSON object여야 해요.")],
     };
   }
 
@@ -361,7 +361,7 @@ function parseMenuWidgetSettings(
           "UNSUPPORTED_SETTINGS_VERSION",
           widgetId,
           "settings.schemaVersion",
-          "지원하지 않는 위젯 설정 버전입니다.",
+          "지원하지 않는 위젯 설정 버전이에요.",
         ),
       ],
     };
@@ -370,7 +370,7 @@ function parseMenuWidgetSettings(
   for (const key of ["aspectRatio", "objectFit", "objectPosition", "textAlign", "altText", "placement"] as const) {
     const value = objectSettings[key];
     if (value != null && typeof value !== "string") {
-      issues.push(createRowIssue("INVALID_SETTINGS", widgetId, `settings.${key}`, "위젯 설정 값은 문자열이어야 합니다."));
+      issues.push(createRowIssue("INVALID_SETTINGS", widgetId, `settings.${key}`, "위젯 설정 값은 문자열이어야 해요."));
     }
   }
 
@@ -382,23 +382,23 @@ function parseMenuWidgetSettings(
   const placement = getOptionalStringSetting(objectSettings, "placement");
 
   if (aspectRatio != null && !isMenuWidgetAspectRatio(aspectRatio)) {
-    issues.push(createRowIssue("INVALID_ASPECT_RATIO", widgetId, "settings.aspectRatio", "지원하지 않는 이미지 비율입니다."));
+    issues.push(createRowIssue("INVALID_ASPECT_RATIO", widgetId, "settings.aspectRatio", "지원하지 않는 이미지 비율이에요."));
   }
 
   if (objectFit != null && !isMenuWidgetObjectFit(objectFit)) {
-    issues.push(createRowIssue("INVALID_OBJECT_FIT", widgetId, "settings.objectFit", "지원하지 않는 이미지 맞춤 방식입니다."));
+    issues.push(createRowIssue("INVALID_OBJECT_FIT", widgetId, "settings.objectFit", "지원하지 않는 이미지 맞춤 방식이에요."));
   }
 
   if (objectPosition != null && !isMenuWidgetObjectPosition(objectPosition)) {
-    issues.push(createRowIssue("INVALID_OBJECT_POSITION", widgetId, "settings.objectPosition", "지원하지 않는 이미지 기준 위치입니다."));
+    issues.push(createRowIssue("INVALID_OBJECT_POSITION", widgetId, "settings.objectPosition", "지원하지 않는 이미지 기준 위치예요."));
   }
 
   if (textAlign != null && !isMenuWidgetTextAlign(textAlign)) {
-    issues.push(createRowIssue("INVALID_TEXT_ALIGN", widgetId, "settings.textAlign", "지원하지 않는 텍스트 정렬입니다."));
+    issues.push(createRowIssue("INVALID_TEXT_ALIGN", widgetId, "settings.textAlign", "지원하지 않는 텍스트 정렬이에요."));
   }
 
   if (placement != null && !isMenuWidgetPlacement(placement)) {
-    issues.push(createRowIssue("INVALID_PLACEMENT", widgetId, "settings.placement", "지원하지 않는 위젯 배치 방식입니다."));
+    issues.push(createRowIssue("INVALID_PLACEMENT", widgetId, "settings.placement", "지원하지 않는 위젯 배치 방식이에요."));
   }
 
   if (issues.length > 0) {

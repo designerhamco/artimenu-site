@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { signOutAction } from "@/app/auth/actions";
-import { Button } from "@/app/components/ui/button";
+import { AmButton } from "@/components/renewal/button";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import ProfileAvatar from "@/components/account/ProfileAvatar";
 
@@ -24,8 +24,8 @@ function getNavigationClassName(isActive: boolean) {
     : "site-nav-item";
 }
 
-function NavigationCount({ active, children }: { active: boolean; children: React.ReactNode }) {
-  return <span className={`text-support ${active ? "text-white/60" : "text-zinc-600"}`}>{children}</span>;
+function NavigationCount({ children }: { children: React.ReactNode }) {
+  return <span className="text-support site-copy-muted">{children}</span>;
 }
 
 function DisabledNavigationItem({ label, reason }: { label: string; reason: string }) {
@@ -85,7 +85,7 @@ export function MypageAccountCard({ userId, avatarUrl, name, email, role, aiCred
 export function MypageSignOut() {
   return (
     <form action={signOutAction} className="site-mypage-sign-out" data-mypage-sign-out>
-      <Button type="submit" variant="link" data-purpose="navigation">로그아웃</Button>
+      <AmButton variant="link" type="submit" data-purpose="navigation">로그아웃</AmButton>
     </form>
   );
 }
@@ -109,7 +109,7 @@ export function MypageNavigation({
     <MypageNavigationRail activeKey={active}>
       <Link href="/mypage?tab=menus" aria-current={active === "menus" ? "page" : undefined} className={getNavigationClassName(active === "menus")}>
         <NavigationLabel icon={<LayoutTemplate className="site-nav-item-icon" aria-hidden="true" />}>내 메뉴판</NavigationLabel>
-        <NavigationCount active={active === "menus"}>{totalMenuCount.toLocaleString("ko-KR")}</NavigationCount>
+        <NavigationCount>{totalMenuCount.toLocaleString("ko-KR")}</NavigationCount>
       </Link>
       {canShowOwnerCommerce ? (
         <Link href="/mypage?tab=payments" aria-current={active === "payments" ? "page" : undefined} className={getNavigationClassName(active === "payments")}>
@@ -125,7 +125,7 @@ export function MypageNavigation({
           <NavigationLabel icon={<Users className="site-nav-item-icon" aria-hidden="true" />}>직원 관리</NavigationLabel>
         </Link>
       ) : (
-        <DisabledNavigationItem label="직원 관리" reason="사장 계정만 직원을 초대하고 권한을 관리할 수 있습니다." />
+        <DisabledNavigationItem label="직원 관리" reason="사장 계정만 직원을 초대하고 권한을 관리할 수 있어요." />
       ) : null}
       <Link href="/mypage?tab=inquiries" aria-current={active === "inquiries" ? "page" : undefined} className={getNavigationClassName(active === "inquiries")}>
         <NavigationLabel icon={<MessageSquare className="site-nav-item-icon" aria-hidden="true" />}>문의 내역</NavigationLabel>
@@ -133,7 +133,7 @@ export function MypageNavigation({
       <Link href="/mypage?tab=notifications" aria-current={active === "notifications" ? "page" : undefined} className={getNavigationClassName(active === "notifications")}>
         <NavigationLabel icon={<Bell className="site-nav-item-icon" aria-hidden="true" />}>알림 내역</NavigationLabel>
         {unreadNotificationCount > 0 ? (
-          <NavigationCount active={active === "notifications"}>
+          <NavigationCount>
             {formatNotificationBadgeCount(unreadNotificationCount)}
           </NavigationCount>
         ) : null}

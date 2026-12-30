@@ -454,11 +454,11 @@ function parseTranslationResponse(text: string) {
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error("번역 API 응답을 JSON으로 해석하지 못했습니다.");
+    throw new Error("번역 API 응답을 JSON으로 해석하지 못했어요.");
   }
 
   if (!parsed || typeof parsed !== "object" || !Array.isArray((parsed as OpenAITranslationResponse).translations)) {
-    throw new Error("번역 API 응답 형식이 올바르지 않습니다.");
+    throw new Error("번역 API 응답 형식이 올바르지 않아요.");
   }
 
   return (parsed as OpenAITranslationResponse).translations.reduce<Record<string, string>>((result, item) => {
@@ -477,12 +477,12 @@ function parseDescriptionResponse(text: string) {
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error("AI 설명 작성 응답을 JSON으로 해석하지 못했습니다.");
+    throw new Error("AI 설명 작성 응답을 JSON으로 해석하지 못했어요.");
   }
 
   const description = cleanText((parsed as Partial<OpenAIDescriptionResponse> | null)?.description);
   if (!description) {
-    throw new Error("AI 설명 작성 결과가 비어 있습니다.");
+    throw new Error("AI 설명 작성 결과가 비어 있어요.");
   }
 
   return description;
@@ -494,11 +494,11 @@ function parseMenuCleanupResponse(text: string): MenuCleanupStructuredResult {
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error("AI 메뉴 정리 응답을 JSON으로 해석하지 못했습니다.");
+    throw new Error("AI 메뉴 정리 응답을 JSON으로 해석하지 못했어요.");
   }
 
   if (!parsed || typeof parsed !== "object" || !Array.isArray((parsed as Partial<OpenAIMenuCleanupResponse>).categories)) {
-    throw new Error("AI 메뉴 정리 응답 형식이 올바르지 않습니다.");
+    throw new Error("AI 메뉴 정리 응답 형식이 올바르지 않아요.");
   }
 
   const categories = (parsed as OpenAIMenuCleanupResponse).categories
@@ -538,7 +538,7 @@ async function translateChunk(
   const apiKey = process.env.OPENAI_API_KEY;
 
   if (!apiKey) {
-    throw new Error("OPENAI_API_KEY 환경변수가 설정되어 있지 않습니다.");
+    throw new Error("OPENAI_API_KEY 환경변수가 설정되어 있지 않아요.");
   }
 
   const model = process.env.OPENAI_TRANSLATION_MODEL || process.env.OPENAI_MODEL || DEFAULT_TRANSLATION_MODEL;
@@ -634,7 +634,7 @@ async function translateChunk(
     })}`);
 
     if (isAbortLikeError(error)) {
-      throw new Error("AI 번역 요청 시간이 초과되었습니다. 잠시 후 다시 시도해주세요.", { cause: error });
+      throw new Error("AI 번역 요청 시간이 초과됐어요. 잠시 후 다시 시도해 주세요.", { cause: error });
     }
 
     throw error;
@@ -654,8 +654,8 @@ async function translateChunk(
   if (!response.ok) {
     const errorMessage =
       payload && typeof payload === "object" && "error" in payload
-        ? ((payload as { error?: { message?: string } }).error?.message ?? "번역 API 호출에 실패했습니다.")
-        : "번역 API 호출에 실패했습니다.";
+        ? ((payload as { error?: { message?: string } }).error?.message ?? "번역 API 호출에 실패했어요.")
+        : "번역 API 호출에 실패했어요.";
     throw new Error(errorMessage);
   }
 
@@ -666,12 +666,12 @@ export async function generateMenuItemDescriptionDraft(input: MenuItemDescriptio
   const apiKey = process.env.OPENAI_API_KEY;
 
   if (!apiKey) {
-    throw new Error("OPENAI_API_KEY 환경변수가 설정되어 있지 않습니다.");
+    throw new Error("OPENAI_API_KEY 환경변수가 설정되어 있지 않아요.");
   }
 
   const name = cleanText(input.name);
   if (!name) {
-    throw new Error("메뉴명을 먼저 입력해주세요.");
+    throw new Error("메뉴명을 먼저 입력해 주세요.");
   }
 
   const model = process.env.OPENAI_DESCRIPTION_MODEL || process.env.OPENAI_MODEL || DEFAULT_TRANSLATION_MODEL;
@@ -741,8 +741,8 @@ export async function generateMenuItemDescriptionDraft(input: MenuItemDescriptio
     if (!response.ok) {
       const errorMessage =
         payload && typeof payload === "object" && "error" in payload
-          ? ((payload as { error?: { message?: string } }).error?.message ?? "AI 설명 작성 API 호출에 실패했습니다.")
-          : "AI 설명 작성 API 호출에 실패했습니다.";
+          ? ((payload as { error?: { message?: string } }).error?.message ?? "AI 설명 작성 API 호출에 실패했어요.")
+          : "AI 설명 작성 API 호출에 실패했어요.";
       throw new Error(errorMessage);
     }
 
@@ -756,19 +756,19 @@ export async function generateMenuItemDescriptionDraft(input: MenuItemDescriptio
     return description;
   }
 
-  throw new Error("AI 설명이 입력 정보와 일치하지 않습니다.");
+  throw new Error("AI 설명이 입력 정보와 일치하지 않아요.");
 }
 
 export async function generateMenuCleanupStructure(input: MenuCleanupStructureInput): Promise<MenuCleanupStructuredResult> {
   const apiKey = process.env.OPENAI_API_KEY;
 
   if (!apiKey) {
-    throw new Error("OPENAI_API_KEY 환경변수가 설정되어 있지 않습니다.");
+    throw new Error("OPENAI_API_KEY 환경변수가 설정되어 있지 않아요.");
   }
 
   const rawText = cleanText(input.rawText);
   if (!rawText) {
-    throw new Error("정리할 메뉴 내용을 입력해주세요.");
+    throw new Error("정리할 메뉴 내용을 입력해 주세요.");
   }
 
   const model = process.env.OPENAI_MENU_CLEANUP_MODEL || process.env.OPENAI_MODEL || DEFAULT_TRANSLATION_MODEL;
@@ -870,8 +870,8 @@ export async function generateMenuCleanupStructure(input: MenuCleanupStructureIn
   if (!response.ok) {
     const errorMessage =
       payload && typeof payload === "object" && "error" in payload
-        ? ((payload as { error?: { message?: string } }).error?.message ?? "AI 메뉴 정리 API 호출에 실패했습니다.")
-        : "AI 메뉴 정리 API 호출에 실패했습니다.";
+        ? ((payload as { error?: { message?: string } }).error?.message ?? "AI 메뉴 정리 API 호출에 실패했어요.")
+        : "AI 메뉴 정리 API 호출에 실패했어요.";
     throw new Error(errorMessage);
   }
 
@@ -1110,7 +1110,7 @@ export async function translatePartialMenuItemFields(
   const { protectedText, translatableTextUnits } = splitProtectedPriceTextUnits(textUnits);
 
   if (textUnits.length === 0) {
-    throw new Error("번역할 내용이 없습니다.");
+    throw new Error("번역할 내용이 없어요.");
   }
 
   const translations =
@@ -1160,7 +1160,7 @@ export async function translatePartialMenuCategoryFields(
   });
 
   if (textUnits.length === 0) {
-    throw new Error("번역할 내용이 없습니다.");
+    throw new Error("번역할 내용이 없어요.");
   }
 
   const translations = await translateChunk(locale, [
@@ -1207,7 +1207,7 @@ export async function translatePartialMenuHeroFields(
   });
 
   if (textUnits.length === 0) {
-    throw new Error("번역할 내용이 없습니다.");
+    throw new Error("번역할 내용이 없어요.");
   }
 
   const translations = await translateChunk(locale, [
@@ -1306,7 +1306,7 @@ async function loadTranslationEntities(supabase: Supabase, menuSiteId: string) {
   ].filter(Boolean);
 
   if (readErrors[0]) {
-    throw new Error(`번역 대상 데이터 조회에 실패했습니다: ${readErrors[0].message}`);
+    throw new Error(`번역 대상 데이터 조회에 실패했어요: ${readErrors[0].message}`);
   }
 
   const templateCapabilities = getTemplateCapabilities(siteResult.data?.template_key);
@@ -1492,7 +1492,7 @@ async function loadTranslationEntities(supabase: Supabase, menuSiteId: string) {
   ].filter((entity): entity is TranslationEntity => Boolean(entity));
 
   if (entities.length === 0) {
-    throw new Error("번역 대상 데이터가 없습니다. 한국어 메뉴 정보를 먼저 저장해주세요.");
+    throw new Error("번역 대상 데이터가 없어요. 한국어 메뉴 정보를 먼저 저장해 주세요.");
   }
 
   return entities;
@@ -1608,7 +1608,7 @@ async function loadExistingTranslationHashes(supabase: Supabase, entities: Trans
             .select("*")
             .in("menu_site_id", uniqueIds)
             .in("locale", targetLocales);
-          if (error) throw new Error(`기존 번역 상태 조회에 실패했습니다: ${error.message}`);
+          if (error) throw new Error(`기존 번역 상태 조회에 실패했어요: ${error.message}`);
           data?.forEach((row) => {
             rememberCompletedTranslationHash(existingHashes, entityByTableAndId, "menu_site_translations", row as Record<string, unknown>);
           });
@@ -1620,7 +1620,7 @@ async function loadExistingTranslationHashes(supabase: Supabase, entities: Trans
             .select("*")
             .in("menu_page_id", uniqueIds)
             .in("locale", targetLocales);
-          if (error) throw new Error(`기존 번역 상태 조회에 실패했습니다: ${error.message}`);
+          if (error) throw new Error(`기존 번역 상태 조회에 실패했어요: ${error.message}`);
           data?.forEach((row) => {
             rememberCompletedTranslationHash(existingHashes, entityByTableAndId, "menu_page_translations", row as Record<string, unknown>);
           });
@@ -1632,7 +1632,7 @@ async function loadExistingTranslationHashes(supabase: Supabase, entities: Trans
             .select("*")
             .in("category_id", uniqueIds)
             .in("locale", targetLocales);
-          if (error) throw new Error(`기존 번역 상태 조회에 실패했습니다: ${error.message}`);
+          if (error) throw new Error(`기존 번역 상태 조회에 실패했어요: ${error.message}`);
           data?.forEach((row) => {
             rememberCompletedTranslationHash(existingHashes, entityByTableAndId, "menu_category_translations", row as Record<string, unknown>);
           });
@@ -1644,7 +1644,7 @@ async function loadExistingTranslationHashes(supabase: Supabase, entities: Trans
             .select("*")
             .in("item_id", uniqueIds)
             .in("locale", targetLocales);
-          if (error) throw new Error(`기존 번역 상태 조회에 실패했습니다: ${error.message}`);
+          if (error) throw new Error(`기존 번역 상태 조회에 실패했어요: ${error.message}`);
           data?.forEach((row) => {
             rememberCompletedTranslationHash(existingHashes, entityByTableAndId, "menu_item_translations", row as Record<string, unknown>);
           });
@@ -1656,7 +1656,7 @@ async function loadExistingTranslationHashes(supabase: Supabase, entities: Trans
             .select("*")
             .in("price_option_id", uniqueIds)
             .in("locale", targetLocales);
-          if (error) throw new Error(`기존 번역 상태 조회에 실패했습니다: ${error.message}`);
+          if (error) throw new Error(`기존 번역 상태 조회에 실패했어요: ${error.message}`);
           data?.forEach((row) => {
             rememberCompletedTranslationHash(existingHashes, entityByTableAndId, "menu_item_price_option_translations", row as Record<string, unknown>);
           });
@@ -1668,7 +1668,7 @@ async function loadExistingTranslationHashes(supabase: Supabase, entities: Trans
             .select("*")
             .in("trait_id", uniqueIds)
             .in("locale", targetLocales);
-          if (error) throw new Error(`기존 번역 상태 조회에 실패했습니다: ${error.message}`);
+          if (error) throw new Error(`기존 번역 상태 조회에 실패했어요: ${error.message}`);
           data?.forEach((row) => {
             rememberCompletedTranslationHash(existingHashes, entityByTableAndId, "menu_item_trait_translations", row as Record<string, unknown>);
           });
@@ -1680,7 +1680,7 @@ async function loadExistingTranslationHashes(supabase: Supabase, entities: Trans
             .select("*")
             .in("event_id", uniqueIds)
             .in("locale", targetLocales);
-          if (error) throw new Error(`기존 번역 상태 조회에 실패했습니다: ${error.message}`);
+          if (error) throw new Error(`기존 번역 상태 조회에 실패했어요: ${error.message}`);
           data?.forEach((row) => {
             rememberCompletedTranslationHash(existingHashes, entityByTableAndId, "menu_event_translations", row as Record<string, unknown>);
           });
@@ -1692,7 +1692,7 @@ async function loadExistingTranslationHashes(supabase: Supabase, entities: Trans
             .select("*")
             .in("chef_id", uniqueIds)
             .in("locale", targetLocales);
-          if (error) throw new Error(`기존 번역 상태 조회에 실패했습니다: ${error.message}`);
+          if (error) throw new Error(`기존 번역 상태 조회에 실패했어요: ${error.message}`);
           data?.forEach((row) => {
             rememberCompletedTranslationHash(existingHashes, entityByTableAndId, "menu_chef_translations", row as Record<string, unknown>);
           });
@@ -1704,7 +1704,7 @@ async function loadExistingTranslationHashes(supabase: Supabase, entities: Trans
             .select("*")
             .in("social_link_id", uniqueIds)
             .in("locale", targetLocales);
-          if (error) throw new Error(`기존 번역 상태 조회에 실패했습니다: ${error.message}`);
+          if (error) throw new Error(`기존 번역 상태 조회에 실패했어요: ${error.message}`);
           data?.forEach((row) => {
             rememberCompletedTranslationHash(existingHashes, entityByTableAndId, "menu_social_link_translations", row as Record<string, unknown>);
           });
@@ -1716,7 +1716,7 @@ async function loadExistingTranslationHashes(supabase: Supabase, entities: Trans
             .select("*")
             .in("menu_widget_id", uniqueIds)
             .in("locale", targetLocales);
-          if (error) throw new Error(`기존 번역 상태 조회에 실패했습니다: ${error.message}`);
+          if (error) throw new Error(`기존 번역 상태 조회에 실패했어요: ${error.message}`);
           data?.forEach((row) => {
             rememberCompletedTranslationHash(existingHashes, entityByTableAndId, "menu_widget_translations", row as Record<string, unknown>);
           });
@@ -1728,7 +1728,7 @@ async function loadExistingTranslationHashes(supabase: Supabase, entities: Trans
             .select("*")
             .in("menu_promotion_id", uniqueIds)
             .in("locale", targetLocales);
-          if (error) throw new Error(`기존 특가세일 번역 상태 조회에 실패했습니다: ${error.message}`);
+          if (error) throw new Error(`기존 특가세일 번역 상태 조회에 실패했어요: ${error.message}`);
           data?.forEach((row) => {
             rememberCompletedTranslationHash(existingHashes, entityByTableAndId, "menu_promotion_translations", row as Record<string, unknown>);
           });
@@ -1786,7 +1786,7 @@ async function loadExistingFieldLevelTranslatedFields(
       .in("menu_widget_id", widgetIds)
       .in("locale", targetLocales);
 
-    if (error) throw new Error(`기존 위젯 번역 상태 조회에 실패했습니다: ${error.message}`);
+    if (error) throw new Error(`기존 위젯 번역 상태 조회에 실패했어요: ${error.message}`);
     collectExistingFields((data ?? []) as Record<string, unknown>[], new Map(widgetEntities.map((entity) => [entity.id, entity])), "menu_widget_id");
   }
 
@@ -1799,7 +1799,7 @@ async function loadExistingFieldLevelTranslatedFields(
       .in("menu_promotion_id", promotionIds)
       .in("locale", targetLocales);
 
-    if (error) throw new Error(`기존 특가세일 번역 상태 조회에 실패했습니다: ${error.message}`);
+    if (error) throw new Error(`기존 특가세일 번역 상태 조회에 실패했어요: ${error.message}`);
     collectExistingFields((data ?? []) as Record<string, unknown>[], new Map(promotionEntities.map((entity) => [entity.id, entity])), "menu_promotion_id");
   }
 
@@ -1870,7 +1870,7 @@ function validateTranslatedTextUnits(
       return;
     }
 
-    throw new Error(`번역 API 응답에서 ${missingCount}개 필드가 누락되었습니다. 다시 시도해주세요.`);
+    throw new Error(`번역 API 응답에서 ${missingCount}개 필드가 누락됐어요. 다시 시도해 주세요.`);
   }
 
   const untranslatedMenuItemCount = textUnits.filter((unit) => {
@@ -1890,7 +1890,7 @@ function validateTranslatedTextUnits(
       return;
     }
 
-    throw new Error(`메뉴 아이템 ${untranslatedMenuItemCount}개가 번역되지 않은 상태로 응답되었습니다. 다시 시도해주세요.`);
+    throw new Error(`메뉴 아이템 ${untranslatedMenuItemCount}개가 번역되지 않은 상태로 응답됐어요. 다시 시도해 주세요.`);
   }
 
   const oversizedWidgetTextUnit = textUnits.find((unit) => {
@@ -1909,14 +1909,14 @@ function validateTranslatedTextUnits(
     if (tableName === "menu_promotion_translations") {
       throw new Error(
         fieldName === "badge_text"
-          ? `특가세일 배지 문구 번역은 ${maxLength ?? TIME_SALE_BADGE_TEXT_MAX_LENGTH}자 이하로 생성되어야 합니다.`
-          : `특가세일 시간 표시 문구 번역은 ${maxLength ?? TIME_SALE_DISPLAY_TEXT_MAX_LENGTH}자 이하로 생성되어야 합니다.`
+          ? `특가세일 배지 문구 번역은 ${maxLength ?? TIME_SALE_BADGE_TEXT_MAX_LENGTH}자 이하로 생성되어야 해요.`
+          : `특가세일 시간 표시 문구 번역은 ${maxLength ?? TIME_SALE_DISPLAY_TEXT_MAX_LENGTH}자 이하로 생성되어야 해요.`
       );
     }
     throw new Error(
       fieldName === "title"
-        ? `위젯 제목 번역은 ${maxLength ?? MAX_MENU_WIDGET_TITLE_LENGTH}자 이하로 생성되어야 합니다.`
-        : `위젯 내용 번역은 ${maxLength ?? MAX_MENU_WIDGET_DESCRIPTION_LENGTH}자 이하로 생성되어야 합니다.`
+        ? `위젯 제목 번역은 ${maxLength ?? MAX_MENU_WIDGET_TITLE_LENGTH}자 이하로 생성되어야 해요.`
+        : `위젯 내용 번역은 ${maxLength ?? MAX_MENU_WIDGET_DESCRIPTION_LENGTH}자 이하로 생성되어야 해요.`
     );
   }
 }
@@ -1985,77 +1985,77 @@ async function upsertRows(supabase: Supabase, table: TranslationTable, rows: Rec
       const { error } = await supabase
         .from("menu_site_translations")
         .upsert(rows as Database["public"]["Tables"]["menu_site_translations"]["Insert"][], { onConflict: "menu_site_id,locale" });
-      if (error) throw new Error(`메뉴판 번역 저장에 실패했습니다: ${error.message}`);
+      if (error) throw new Error(`메뉴판 번역 저장에 실패했어요: ${error.message}`);
       return;
     }
     case "menu_page_translations": {
       const { error } = await supabase
         .from("menu_page_translations")
         .upsert(rows as Database["public"]["Tables"]["menu_page_translations"]["Insert"][], { onConflict: "menu_page_id,locale" });
-      if (error) throw new Error(`메뉴 페이지 번역 저장에 실패했습니다: ${error.message}`);
+      if (error) throw new Error(`메뉴 페이지 번역 저장에 실패했어요: ${error.message}`);
       return;
     }
     case "menu_category_translations": {
       const { error } = await supabase
         .from("menu_category_translations")
         .upsert(rows as never, { onConflict: "category_id,locale" });
-      if (error) throw new Error(`메뉴 카테고리 번역 저장에 실패했습니다: ${error.message}`);
+      if (error) throw new Error(`메뉴 카테고리 번역 저장에 실패했어요: ${error.message}`);
       return;
     }
     case "menu_item_translations": {
       const { error } = await supabase
         .from("menu_item_translations")
         .upsert(rows as Database["public"]["Tables"]["menu_item_translations"]["Insert"][], { onConflict: "item_id,locale" });
-      if (error) throw new Error(`메뉴 아이템 번역 저장에 실패했습니다: ${error.message}`);
+      if (error) throw new Error(`메뉴 아이템 번역 저장에 실패했어요: ${error.message}`);
       return;
     }
     case "menu_item_price_option_translations": {
       const { error } = await supabase
         .from("menu_item_price_option_translations")
         .upsert(rows as Database["public"]["Tables"]["menu_item_price_option_translations"]["Insert"][], { onConflict: "price_option_id,locale" });
-      if (error) throw new Error(`메뉴 가격 옵션 번역 저장에 실패했습니다: ${error.message}`);
+      if (error) throw new Error(`메뉴 가격 옵션 번역 저장에 실패했어요: ${error.message}`);
       return;
     }
     case "menu_item_trait_translations": {
       const { error } = await supabase
         .from("menu_item_trait_translations")
         .upsert(rows as Database["public"]["Tables"]["menu_item_trait_translations"]["Insert"][], { onConflict: "trait_id,locale" });
-      if (error) throw new Error(`메뉴 특징 번역 저장에 실패했습니다: ${error.message}`);
+      if (error) throw new Error(`메뉴 특징 번역 저장에 실패했어요: ${error.message}`);
       return;
     }
     case "menu_event_translations": {
       const { error } = await supabase
         .from("menu_event_translations")
         .upsert(rows as Database["public"]["Tables"]["menu_event_translations"]["Insert"][], { onConflict: "event_id,locale" });
-      if (error) throw new Error(`이벤트 번역 저장에 실패했습니다: ${error.message}`);
+      if (error) throw new Error(`이벤트 번역 저장에 실패했어요: ${error.message}`);
       return;
     }
     case "menu_chef_translations": {
       const { error } = await supabase
         .from("menu_chef_translations")
         .upsert(rows as Database["public"]["Tables"]["menu_chef_translations"]["Insert"][], { onConflict: "chef_id,locale" });
-      if (error) throw new Error(`셰프/인물 번역 저장에 실패했습니다: ${error.message}`);
+      if (error) throw new Error(`셰프/인물 번역 저장에 실패했어요: ${error.message}`);
       return;
     }
     case "menu_social_link_translations": {
       const { error } = await supabase
         .from("menu_social_link_translations")
         .upsert(rows as Database["public"]["Tables"]["menu_social_link_translations"]["Insert"][], { onConflict: "social_link_id,locale" });
-      if (error) throw new Error(`SNS 링크 번역 저장에 실패했습니다: ${error.message}`);
+      if (error) throw new Error(`SNS 링크 번역 저장에 실패했어요: ${error.message}`);
       return;
     }
     case "menu_promotion_translations": {
       const { error } = await supabase
         .from("menu_promotion_translations")
         .upsert(rows as Database["public"]["Tables"]["menu_promotion_translations"]["Insert"][], { onConflict: "menu_promotion_id,locale" });
-      if (error) throw new Error(`특가세일 번역 저장에 실패했습니다: ${error.message}`);
+      if (error) throw new Error(`특가세일 번역 저장에 실패했어요: ${error.message}`);
       return;
     }
     case "menu_widget_translations": {
       const { error } = await supabase
         .from("menu_widget_translations")
         .upsert(rows as Database["public"]["Tables"]["menu_widget_translations"]["Insert"][], { onConflict: "menu_widget_id,locale" });
-      if (error) throw new Error(`위젯 번역 저장에 실패했습니다: ${error.message}`);
+      if (error) throw new Error(`위젯 번역 저장에 실패했어요: ${error.message}`);
     }
   }
 }
@@ -2066,7 +2066,7 @@ export async function runMenuTranslationUpdate(
   targetLocales: readonly TargetTranslationLocale[] = TARGET_TRANSLATION_LOCALES
 ): Promise<MenuTranslationUpdateResult> {
   if (targetLocales.length === 0) {
-    throw new Error("자동 번역을 실행할 외국어를 먼저 선택해주세요.");
+    throw new Error("자동 번역을 실행할 외국어를 먼저 선택해 주세요.");
   }
 
   const startedAt = Date.now();
@@ -2128,7 +2128,7 @@ export async function runMenuTranslationUpdate(
             ? { ...protectedText, ...(await translateTextUnits(locale, translatableTextUnits)) }
             : protectedText;
         if (Object.keys(translatedText).length === 0) {
-          throw new Error("번역 API 결과가 비어 있습니다.");
+          throw new Error("번역 API 결과가 비어 있어요.");
         }
         logTranslationStage("validation start", { mode: "update", menuSiteId, locale });
         validateTranslatedTextUnits(locale, translatableTextUnits, translatedText);
@@ -2193,7 +2193,7 @@ export async function runMenuTranslationDraft(
   targetLocales: readonly TargetTranslationLocale[] = TARGET_TRANSLATION_LOCALES
 ): Promise<MenuTranslationDraftResult> {
   if (targetLocales.length === 0) {
-    throw new Error("자동 번역을 실행할 외국어를 먼저 선택해주세요.");
+    throw new Error("자동 번역을 실행할 외국어를 먼저 선택해 주세요.");
   }
 
   const startedAt = Date.now();
@@ -2262,7 +2262,7 @@ export async function runMenuTranslationDraft(
           : protectedText;
 
       if (Object.keys(translatedText).length === 0) {
-        throw new Error("번역 API 결과가 비어 있습니다.");
+        throw new Error("번역 API 결과가 비어 있어요.");
       }
 
       const missingWarningCount = await retryMissingTextUnits(locale, translatableTextUnits, translatedText);

@@ -117,14 +117,14 @@ export default function OrderPointOperationDialog({ operation, order, orders, po
   // Store-operations C dialog (2026-12-13): the ops AmDialog with renewal fields; same form names, intents and checks.
   return (
     <AmDialog open onOpenChange={open => { if (!open) close(); }} busy={pending || busy} size="sm" surface="ops" onCloseAutoFocus={onCloseAutoFocus}
-      title={payment ? `${pointLabel} 결제` : refund ? "환불 후 주문취소" : "주문취소"}
+      title={payment ? `${pointLabel} 결제` : refund ? "환불 후 주문 취소" : "주문 취소"}
       subtitle={payment ? `미결제 ${batch ? batchOrders.length : 1}건을 결제했다고 기록해요` : <>{pointLabel}{order && ` · 주문 #${order.orderNumber}`}</>}
       footer={<>
-        <AmButton disabled={pending || busy} onClick={close}>{payment ? "취소" : "닫기"}</AmButton>
+        <AmButton disabled={pending || busy} onClick={close}>{payment ? "취소" : "돌아가기"}</AmButton>
         <AmButton type="submit" form={formId} name="intent" value={batch ? "manual-payment-batch" : payment ? "manual-payment" : refund ? "refund" : "cancel"}
           disabled={pending || busy || !allowed} variant={payment ? "primary" : "danger-fill"} data-ops-key={payment || undefined}>
           {payment ? (card.pending ? "결제 앱에서 결제 중…" : viaTerminal ? "카드 단말기로 결제" : "결제했어요")
-            : refund ? cardRefundButtonLabel(cardCancel, "환불하고 취소") : "주문취소"}
+            : refund ? cardRefundButtonLabel(cardCancel, "환불하고 취소") : "주문 취소"}
         </AmButton>
       </>}>
       <form id={formId} action={submit} onSubmit={onSubmit} className="am-pp-form">

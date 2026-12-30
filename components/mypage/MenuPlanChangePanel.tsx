@@ -16,7 +16,7 @@ export default function MenuPlanChangePanel({ subscriptionId }: { subscriptionId
     const controller = new AbortController();
     fetch(endpoint, { cache: 'no-store', signal: controller.signal }).then(async response => {
       const result = await response.json();
-      if (!response.ok || !result.ok) throw new Error(result.message || '변경 예약을 불러오지 못했습니다.');
+      if (!response.ok || !result.ok) throw new Error(result.message || '변경 예약을 불러오지 못했어요.');
       setDetail(result.detail ?? { options: [], pending: null });
     }).catch(error => { if (error.name !== 'AbortError') setError(error.message); });
     return () => controller.abort();
@@ -27,12 +27,12 @@ export default function MenuPlanChangePanel({ subscriptionId }: { subscriptionId
     try {
       const response = await fetch(endpoint, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ changeId: detail.pending.id }) });
       const result = await response.json();
-      if (!response.ok || !result.ok || !result.detail) throw new Error(result.message || '변경 예약을 취소하지 못했습니다.');
-      setDetail(result.detail); setNotice('변경 예약을 취소했습니다.');
-    } catch (error) { setError(error instanceof Error ? error.message : '변경 예약을 취소하지 못했습니다.'); }
+      if (!response.ok || !result.ok || !result.detail) throw new Error(result.message || '변경 예약을 취소하지 못했어요.');
+      setDetail(result.detail); setNotice('변경 예약을 취소했어요.');
+    } catch (error) { setError(error instanceof Error ? error.message : '변경 예약을 취소하지 못했어요.'); }
     finally { setBusy(false); }
   }
-  if (!detail && !error) return <p className="am-fine" role="status">변경 예약을 불러오고 있습니다.</p>;
+  if (!detail && !error) return <p className="am-fine" role="status">변경 예약을 불러오고 있어요.</p>;
   const pending = detail?.pending;
   return <>
     {pending ? <>
@@ -44,7 +44,7 @@ export default function MenuPlanChangePanel({ subscriptionId }: { subscriptionId
       />
       <AmKv rows={[{ label: '적용 시작일', value: date(pending.effectiveAt) }]} />
       {pending.canCancel && pending.state !== 'processing' ? <div className="am-row-actions"><button type="button" className={amButtonClass({ variant: 'danger' })} disabled={busy} onClick={() => void cancel()}>변경 예약 취소</button></div> : null}
-    </> : detail && !notice ? <p className="am-fine">등록된 변경 예약이 없습니다.</p> : null}
+    </> : detail && !notice ? <p className="am-fine">등록된 변경 예약이 없어요.</p> : null}
     {notice && <AmNotice tone="success" role="status">{notice}</AmNotice>}{error && <AmNotice tone="error" role="alert">{error}</AmNotice>}
   </>;
 }

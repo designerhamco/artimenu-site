@@ -44,17 +44,17 @@ export async function createStaffInvitationAction(
   formData: FormData,
 ): Promise<StaffInvitationActionState> {
   if (!isStaffManagementAvailable()) {
-    return { status: "error", message: "현재 직원 관리 기능은 제공하지 않습니다." };
+    return { status: "error", message: "현재 직원 관리 기능은 제공하지 않아요." };
   }
 
   const supabase = await createClient();
   const { data: { user }, error: userError } = await supabase.auth.getUser();
 
   if (userError || !user || isDeletedAccountStatus(user.app_metadata)) {
-    return { status: "error", message: "로그인 정보를 확인할 수 없습니다. 다시 로그인해 주세요." };
+    return { status: "error", message: "로그인 정보를 확인할 수 없어요. 다시 로그인해 주세요." };
   }
   if (!user.email || !user.email_confirmed_at) {
-    return { status: "error", message: "확인된 이메일 계정만 직원을 초대할 수 있습니다." };
+    return { status: "error", message: "확인된 이메일 계정만 직원을 초대할 수 있어요." };
   }
 
   // 보안 3단계 (2026-12-10): 직원 초대는 본인 확인을 마친 세션만 (직원 관리 묶음은 1시간, 2026-12-16).
@@ -89,14 +89,14 @@ export async function createStaffInvitationAction(
     revalidatePath("/mypage/staff");
     return {
       status: "success",
-      message: `${result.invitationCount.toLocaleString("ko-KR")}개 메뉴판의 직원 초대 이메일을 보냈습니다.`,
+      message: `${result.invitationCount.toLocaleString("ko-KR")}개 메뉴판의 직원 초대 이메일을 보냈어요.`,
     };
   } catch (error) {
     if (error instanceof StaffInvitationError) {
       return { status: "error", message: error.message };
     }
 
-    return { status: "error", message: "직원 초대를 처리하지 못했습니다. 잠시 후 다시 시도해 주세요." };
+    return { status: "error", message: "직원 초대를 처리하지 못했어요. 잠시 후 다시 시도해 주세요." };
   }
 }
 
@@ -265,11 +265,11 @@ export async function updateStaffNicknameAction(
   _previousState: StaffNicknameActionState,
   formData: FormData,
 ): Promise<StaffNicknameActionState> {
-  if (!isStaffManagementAvailable()) return { status: "error", message: "현재 직원 관리 기능은 제공하지 않습니다." };
+  if (!isStaffManagementAvailable()) return { status: "error", message: "현재 직원 관리 기능은 제공하지 않아요." };
   const supabase = await createClient();
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user || isDeletedAccountStatus(user.app_metadata)) {
-    return { status: "error", message: "로그인 정보를 확인할 수 없습니다. 다시 로그인해 주세요." };
+    return { status: "error", message: "로그인 정보를 확인할 수 없어요. 다시 로그인해 주세요." };
   }
   const userId = getFormString(formData, "userId");
   const inviteBatchId = getFormString(formData, "inviteBatchId");

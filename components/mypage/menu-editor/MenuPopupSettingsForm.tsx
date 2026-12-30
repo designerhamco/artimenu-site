@@ -45,7 +45,7 @@ export default function MenuPopupSettingsForm({ menuId, settings, disabled, basi
   };
   const imageInput = (image: typeof images[number], index: number) => (
     <ImageUploadField key={image.key} label={`광고 이미지 ${index + 1}`} editorLayout={basic} hidePreview={basic} onUploadPendingChange={basic ? setUploadPending : undefined} menuId={menuId} target="menu-popup-image-draft" fileGuidance={AD_IMAGE_GUIDANCE} recordId={String(index)} currentUrl={image.imageUrl}
-      uploadSuccessMessage="광고 이미지가 임시 업로드되었습니다. 저장을 눌러 반영하세요."
+      uploadSuccessMessage="광고 이미지가 임시 업로드됐어요. 저장을 눌러 반영하세요."
       onDraftImageChange={(draft) => setImages((current) => current.map((entry) => entry.key === image.key ? { ...entry, imageUrl: draft.imageUrl ?? "", imagePath: draft.imagePath } : entry))} />
   );
 
@@ -155,14 +155,14 @@ export default function MenuPopupSettingsForm({ menuId, settings, disabled, basi
       <input type="hidden" name="menuId" value={menuId} />
       <input type="hidden" name="popup_images" value={payload} />
       <label className="flex items-center gap-2 text-copy font-medium"><input type="checkbox" name="popup_enabled" checked={enabled} onChange={e => setEnabled(e.target.checked)} className="h-4 w-4 accent-zinc-950" />광고 사용</label>
-      <p className="text-copy leading-relaxed text-zinc-600">메뉴판을 열면 처음에 표시됩니다. 이미지는 최대 3개이며 광고창 너비에 맞춰 표시됩니다. 화면 높이를 넘는 긴 이미지는 일부 잘릴 수 있으므로 미리보기에서 확인해주세요.</p>
+      <p className="text-copy leading-relaxed text-zinc-600">메뉴판을 열면 처음에 표시돼요. 이미지는 최대 3개이며 광고창 너비에 맞춰 표시돼요. 화면 높이를 넘는 긴 이미지는 일부 잘릴 수 있으므로 미리보기에서 확인해 주세요.</p>
       {images.map((image, index) => <div key={image.key} className="space-y-2">
         {imageInput(image, index)}
-        <button type="button" className="site-button site-button-secondary" onClick={() => setImages(current => current.filter(entry => entry.key !== image.key))}>이미지 {index + 1} 제외</button>
+        <button type="button" className="am-btn" onClick={() => setImages(current => current.filter(entry => entry.key !== image.key))}>이미지 {index + 1} 제외</button>
       </div>)}
-      {images.length < MAX_MENU_POPUP_IMAGES ? <button type="button" className="site-button site-button-secondary" onClick={addImage}>광고 이미지 추가 ({images.length}/3)</button> : null}
-      <p className="text-support text-zinc-600">등록 순서대로 표시됩니다. 이미지는 저장 후 공개 메뉴판에 반영됩니다.</p>
-      <MenuEditorActionBar><DirtySubmitButton formId="menu-popup-settings-form" className="site-button site-button-primary">광고 설정 저장</DirtySubmitButton><MenuEditorSaveFeedback error={finalSaveError} /></MenuEditorActionBar>
+      {images.length < MAX_MENU_POPUP_IMAGES ? <button type="button" className="am-btn" onClick={addImage}>광고 이미지 추가 ({images.length}/3)</button> : null}
+      <p className="text-support text-zinc-600">등록 순서대로 표시돼요. 이미지는 저장 후 공개 메뉴판에 반영돼요.</p>
+      <MenuEditorActionBar><DirtySubmitButton formId="menu-popup-settings-form" className="am-btn am-btn-primary">광고 설정 저장</DirtySubmitButton><MenuEditorSaveFeedback error={finalSaveError} /></MenuEditorActionBar>
     </fieldset>
   </form>;
 }

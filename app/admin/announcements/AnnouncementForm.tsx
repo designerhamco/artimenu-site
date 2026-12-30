@@ -107,7 +107,7 @@ export default function AnnouncementForm({
       <div>
         <button
           type="submit"
-          className="site-button site-button-primary"
+          className="am-btn am-btn-primary"
           disabled={pending || unavailable || uploading}
         >
           {pending ? "저장 중…" : "공지사항 저장"}

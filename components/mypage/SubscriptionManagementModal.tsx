@@ -1,5 +1,6 @@
 "use client";
 
+import { useAmAsk } from "@/components/renewal/AmAsk";
 import { useRouter } from "next/navigation";
 import MenuPlanChangeModal from "./MenuPlanChangeModal";
 import ServiceTierChangeDialog from "./ServiceTierChangeDialog";
@@ -95,7 +96,7 @@ async function parseApiResult(response: Response) {
   const result = (await response.json().catch(() => ({}))) as ApiResult;
 
   if (!response.ok || !result.ok) {
-    throw new Error(result.message || "요청 처리에 실패했습니다.");
+    throw new Error(result.message || "요청 처리에 실패했어요.");
   }
 
   return result;
@@ -146,6 +147,7 @@ export default function SubscriptionManagementModal({
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const stepUp = useStepUp();
+  const { ask, dialog: askDialog } = useAmAsk();
   const [tierDialogOpen, setTierDialogOpen] = useState(Boolean(tierChange?.autoOpen));
   const [tierDialogKey, setTierDialogKey] = useState(0);
   const [isConfirmingCancel, setIsConfirmingCancel] = useState(false);
@@ -182,7 +184,7 @@ export default function SubscriptionManagementModal({
       const result = (await response.json().catch(() => ({}))) as ApiResult & { quote?: RefundQuote };
 
       if (!response.ok || !result.ok || !result.quote) {
-        throw new Error(result.message || "예상 환불금액을 계산하지 못했습니다.");
+        throw new Error(result.message || "예상 환불금액을 계산하지 못했어요.");
       }
 
       setRefundQuoteState({ status: "success", quote: result.quote, message: null });
@@ -190,7 +192,7 @@ export default function SubscriptionManagementModal({
       setRefundQuoteState({
         status: "error",
         quote: null,
-        message: quoteError instanceof Error ? quoteError.message : "예상 환불금액을 계산하지 못했습니다.",
+        message: quoteError instanceof Error ? quoteError.message : "예상 환불금액을 계산하지 못했어요.",
       });
     }
   }
@@ -211,7 +213,7 @@ export default function SubscriptionManagementModal({
       closeModal();
       router.refresh();
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "구독 해지 예약에 실패했습니다.");
+      setError(submitError instanceof Error ? submitError.message : "구독 해지 예약에 실패했어요.");
     } finally {
       setIsSubmitting(false);
     }
@@ -229,7 +231,7 @@ export default function SubscriptionManagementModal({
       closeModal();
       router.refresh();
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "해지 예약 취소에 실패했습니다.");
+      setError(submitError instanceof Error ? submitError.message : "해지 예약 취소에 실패했어요.");
     } finally {
       setIsSubmitting(false);
     }
@@ -240,15 +242,19 @@ export default function SubscriptionManagementModal({
     if (!refundConfirmEnabled) {
       setRefundConfirmState({
         status: "error",
-        message: "연결제 자동 환불 기능은 현재 QA 준비 중입니다.",
+        message: "연결제 자동 환불 기능은 현재 QA 준비 중이에요.",
         finalRefundAmount: null,
       });
       return;
     }
 
-    const ok = window.confirm(
-      `최종 예상 환불금액 ${formatKrwLabel(refundQuoteState.quote.estimatedRefundAmount)}으로 환불을 진행합니다.\n\n잔여 환불 가능액에서 중도해지 수수료 10%가 공제됩니다. 환불 처리가 완료되면 메뉴판은 보관 상태로 전환되고, 실제 카드 취소 반영은 결제수단에 따라 영업일 기준 3~7일이 걸릴 수 있습니다.`
-    );
+    const amountLabel = formatKrwLabel(refundQuoteState.quote.estimatedRefundAmount);
+    const ok = await ask({
+      title: "환불을 진행할까요?",
+      message: `예상 환불금액은 ${amountLabel}이에요. 잔여 환불 가능액에서 중도해지 수수료 10%를 뺀 금액이에요. 환불이 끝나면 메뉴판은 보관 상태로 바뀌고, 카드 취소는 결제수단에 따라 영업일 기준 3~7일이 걸릴 수 있어요.`,
+      confirmLabel: "환불 진행",
+      tone: "danger",
+    });
 
     if (!ok) return;
     // 보안 3단계 (2026-12-10): 환불 전 본인 확인. 서버도 같은 확인을 다시 본다.
@@ -270,13 +276,13 @@ export default function SubscriptionManagementModal({
       const result = (await response.json().catch(() => ({}))) as ApiResult;
 
       if (!response.ok || !result.ok) {
-        throw new Error(result.message || "환불 처리에 실패했습니다.");
+        throw new Error(result.message || "환불 처리에 실패했어요.");
       }
 
       if (result.status === "completed") {
         setRefundConfirmState({
           status: "completed",
-          message: result.message || "환불 처리가 접수되었습니다.",
+          message: result.message || "환불 처리가 접수됐어요.",
           finalRefundAmount: typeof result.finalRefundAmount === "number" ? result.finalRefundAmount : refundQuoteState.quote.estimatedRefundAmount,
         });
         router.refresh();
@@ -285,14 +291,14 @@ export default function SubscriptionManagementModal({
 
       setRefundConfirmState({
         status: "needs_review",
-        message: result.message || "자동 환불 처리 확인이 필요합니다.",
+        message: result.message || "자동 환불 처리 확인이 필요해요.",
         finalRefundAmount: typeof result.finalRefundAmount === "number" ? result.finalRefundAmount : null,
       });
       router.refresh();
     } catch (confirmError) {
       setRefundConfirmState({
         status: "error",
-        message: confirmError instanceof Error ? confirmError.message : "환불 처리에 실패했습니다.",
+        message: confirmError instanceof Error ? confirmError.message : "환불 처리에 실패했어요.",
         finalRefundAmount: null,
       });
     }
@@ -365,6 +371,7 @@ export default function SubscriptionManagementModal({
   return (
     <>
       {stepUp.dialog}
+      {askDialog}
       <button type="button" onClick={openModal} className={amButtonClass({ size: "sm" })} aria-haspopup="dialog">
         구독 관리
       </button>
@@ -398,7 +405,7 @@ export default function SubscriptionManagementModal({
             {restoredNotice ? (
               <AmNotice tone="success">
                 <strong>{restoredNotice.title}</strong><br />
-                {restoredNotice.message} 이 결제 기록은 환불 처리 완료 내역으로 보관되며, 현재 이용 중인 새 구독은 별도 줄에서 확인할 수 있습니다.
+                {restoredNotice.message} 이 결제 기록은 환불 처리 완료 내역으로 보관되며, 현재 이용 중인 새 구독은 별도 줄에서 확인할 수 있어요.
               </AmNotice>
             ) : null}
             <AmSummary
@@ -431,14 +438,14 @@ export default function SubscriptionManagementModal({
             ]} />
             <AmNotice tone={cancelAtPeriodEnd ? "warning" : "info"}>
               {restoredNotice
-                ? "기존 결제/환불 내역과 새 구독 내역은 분리되어 보관됩니다."
+                ? "기존 결제/환불 내역과 새 구독 내역은 분리되어 보관돼요."
                 : isYearlyBilling
-                  ? "연결제는 매년 자동결제되는 연 정기결제 상품입니다. 해지 예약 시 다음 연간 결제일부터 자동결제가 중단되며, 이미 결제된 이용 기간까지 계속 사용할 수 있습니다."
-                  : "구독을 해지하면 다음 결제일부터 결제가 중단됩니다. 이미 결제된 이용기간은 종료일까지 계속 이용할 수 있습니다. 이용기간 종료 후 메뉴판은 비공개 처리되며, 종료 후 90일이 지나면 메뉴판 데이터와 업로드 이미지가 삭제될 수 있습니다."}
+                  ? "연결제는 매년 자동결제되는 연 정기결제 상품이에요. 해지 예약 시 다음 연간 결제일부터 자동결제가 중단되며, 이미 결제된 이용 기간까지 계속 사용할 수 있어요."
+                  : "구독을 해지하면 다음 결제일부터 결제가 중단돼요. 이미 결제된 이용기간은 종료일까지 계속 이용할 수 있어요. 이용기간 종료 후 메뉴판은 비공개 처리되며, 종료 후 90일이 지나면 메뉴판 데이터와 업로드 이미지가 삭제될 수 있어요."}
             </AmNotice>
             {isYearlyBilling && !restoredNotice ? (
               <p className="am-fine">
-                중도해지 및 환불이 필요한 경우 별도로 요청할 수 있습니다. 사용한 기간은 월결제 기준 금액으로 재정산되며, 잔여 환불 가능액에서 중도해지 수수료 10%가 공제됩니다. 환불 요청 후 처리 전까지는 환불 요청 취소가 가능할 수 있으며, 환불 처리 완료 후 메뉴판은 보관 상태로 전환됩니다.
+                중도해지 및 환불이 필요한 경우 별도로 요청할 수 있어요. 사용한 기간은 월결제 기준 금액으로 재정산되며, 잔여 환불 가능액에서 중도해지 수수료 10%가 공제돼요. 환불 요청 후 처리 전까지는 환불 요청 취소가 가능할 수 있으며, 환불 처리 완료 후 메뉴판은 보관 상태로 전환돼요.
               </p>
             ) : null}
             {error ? <AmNotice tone="error" role="alert">{error}</AmNotice> : null}
@@ -448,9 +455,9 @@ export default function SubscriptionManagementModal({
         {view === "cancel" ? (
           <>
             <AmPoints>
-              <li>해지해도 <strong>이미 결제된 이용기간은 종료일까지</strong> 사용할 수 있습니다.</li>
-              <li>{isYearlyBilling ? "다음 연간 결제일부터 결제는 중단됩니다." : "다음 결제일부터 결제는 중단됩니다."}</li>
-              <li>이용기간 종료 후 메뉴판은 비공개 처리되며, 종료 후 90일 이내 다시 구독하면 기존 데이터를 계속 사용할 수 있습니다. 90일이 지나면 메뉴판 데이터와 업로드 이미지가 삭제될 수 있습니다.</li>
+              <li>해지해도 <strong>이미 결제된 이용기간은 종료일까지</strong> 사용할 수 있어요.</li>
+              <li>{isYearlyBilling ? "다음 연간 결제일부터 결제는 중단돼요." : "다음 결제일부터 결제는 중단돼요."}</li>
+              <li>이용기간 종료 후 메뉴판은 비공개 처리되며, 종료 후 90일 이내 다시 구독하면 기존 데이터를 계속 사용할 수 있어요. 90일이 지나면 메뉴판 데이터와 업로드 이미지가 삭제될 수 있어요.</li>
             </AmPoints>
             <div className="am-field">
               <div className="am-label-row">
@@ -465,12 +472,12 @@ export default function SubscriptionManagementModal({
 
         {view === "refund" ? (
           <>
-            {refundQuoteState.status === "loading" ? <p className="am-fine" role="status">예상 환불금액을 계산하고 있습니다.</p> : null}
+            {refundQuoteState.status === "loading" ? <p className="am-fine" role="status">예상 환불금액을 계산하고 있어요.</p> : null}
 
             {refundQuoteState.status === "error" ? (
               <AmNotice tone="error" role="alert">
-                <strong>자동 계산이 어렵습니다</strong><br />
-                {refundQuoteState.message} 실제 환불은 실행되지 않았습니다. 결제번호와 메뉴판명을 고객지원 채널로 알려주시면 확인을 도와드릴 수 있습니다.
+                <strong>자동 계산이 어려워요</strong><br />
+                {refundQuoteState.message} 실제 환불은 실행되지 않았어요. 결제번호와 메뉴판명을 고객지원 채널로 알려주시면 확인을 도와드릴 수 있어요.
               </AmNotice>
             ) : null}
 
@@ -494,7 +501,7 @@ export default function SubscriptionManagementModal({
                 />
                 <p className="am-fine">{quote.customerNotice}</p>
                 {quote.reasonIfNotRefundable ? <AmNotice tone="warning">{quote.reasonIfNotRefundable}</AmNotice> : null}
-                {!refundConfirmEnabled ? <AmNotice tone="info">연결제 자동 환불 기능은 현재 QA 준비 중입니다. 예상 환불금액만 확인할 수 있습니다.</AmNotice> : null}
+                {!refundConfirmEnabled ? <AmNotice tone="info">연결제 자동 환불 기능은 현재 QA 준비 중이에요. 예상 환불금액만 확인할 수 있어요.</AmNotice> : null}
                 <div className="am-field">
                   <div className="am-label-row">
                     <span className="am-label"><label htmlFor={`refund-reason-${subscriptionId}`}>요청 사유 (선택)</label></span>
@@ -506,20 +513,20 @@ export default function SubscriptionManagementModal({
             ) : null}
 
             <AmNotice tone="warning">
-              환불금액은 요청일을 기준으로 산정됩니다. 사용한 기간은 월결제 기준 금액으로 재정산되며, 잔여 환불 가능액에서 중도해지 수수료 10%가 공제됩니다.
+              환불금액은 요청일을 기준으로 산정돼요. 사용한 기간은 월결제 기준 금액으로 재정산되며, 잔여 환불 가능액에서 중도해지 수수료 10%가 공제돼요.
               <details>
                 <summary className="am-text-link">자세히</summary>
-                <p>연결제는 매년 자동결제되는 연 정기결제 상품입니다. 중도해지/환불을 요청하면 환불금액은 요청일을 기준으로 산정됩니다.</p>
-                <p>환불 요청 후 처리 전까지는 환불 요청 취소가 가능할 수 있으며, 환불 처리가 시작되면 고객지원 확인이 필요합니다.</p>
-                <p>고객 최종 확인 후 자동 환불 처리를 진행하며, 카드사 또는 결제수단에 따라 실제 취소 반영까지 영업일 기준 3~7일이 걸릴 수 있습니다. 환불 처리 완료 후 메뉴판은 보관 상태로 전환되며, 보관 기간 내 재구독하면 기존 메뉴판을 복구할 수 있습니다.</p>
+                <p>연결제는 매년 자동결제되는 연 정기결제 상품이에요. 중도해지/환불을 요청하면 환불금액은 요청일을 기준으로 산정돼요.</p>
+                <p>환불 요청 후 처리 전까지는 환불 요청 취소가 가능할 수 있으며, 환불 처리가 시작되면 고객지원 확인이 필요해요.</p>
+                <p>고객 최종 확인 후 자동 환불 처리를 진행하며, 카드사 또는 결제수단에 따라 실제 취소 반영까지 영업일 기준 3~7일이 걸릴 수 있어요. 환불 처리 완료 후 메뉴판은 보관 상태로 전환되며, 보관 기간 내 재구독하면 기존 메뉴판을 복구할 수 있어요.</p>
               </details>
             </AmNotice>
 
-            {refundBusy ? <p className="am-fine" role="status">환불 처리를 진행하고 있습니다. 창을 닫지 말고 잠시만 기다려주세요.</p> : null}
+            {refundBusy ? <p className="am-fine" role="status">환불 처리를 진행하고 있어요. 창을 닫지 말고 잠시만 기다려주세요.</p> : null}
 
             {refundConfirmState.status === "completed" ? (
               <AmNotice tone="success" role="status">
-                <strong>환불 처리가 접수되었습니다</strong><br />
+                <strong>환불 처리가 접수됐어요</strong><br />
                 {refundConfirmState.message}
                 {typeof refundConfirmState.finalRefundAmount === "number" ? ` 환불금액: ${formatKrwLabel(refundConfirmState.finalRefundAmount)}` : ""}
               </AmNotice>
@@ -527,15 +534,15 @@ export default function SubscriptionManagementModal({
 
             {refundConfirmState.status === "needs_review" ? (
               <AmNotice tone="warning" role="status">
-                <strong>고객지원 확인이 필요합니다</strong><br />
+                <strong>고객지원 확인이 필요해요</strong><br />
                 {refundConfirmState.message} 추가 결제나 재요청 없이 아티메뉴 고객지원 안내를 기다려주세요.
               </AmNotice>
             ) : null}
 
             {refundConfirmState.status === "error" ? (
               <AmNotice tone="error" role="alert">
-                <strong>환불 처리에 실패했습니다</strong><br />
-                {refundConfirmState.message} 추가 결제나 재요청 없이 고객지원으로 문의해주세요.
+                <strong>환불 처리에 실패했어요</strong><br />
+                {refundConfirmState.message} 추가 결제나 재요청 없이 고객지원으로 문의해 주세요.
               </AmNotice>
             ) : null}
           </>

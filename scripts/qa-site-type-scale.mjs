@@ -77,7 +77,7 @@ try {
       assert.ok(overflow <= 1, `${route} ${width}px has ${overflow}px horizontal overflow`);
 
       if (width >= 1024) {
-        const primaryActions = page.locator('main :is(.site-button-lg.site-button-primary, .site-button[data-purpose="primary-action"]):visible');
+        const primaryActions = page.locator('main :is(.am-btn-lg.am-btn-primary, .am-btn[data-purpose="primary-action"]):visible');
         if (["/apply", "/pricing", "/sign-in", "/templates/cafe_mocha_forest_a"].includes(route)) {
           await expect(primaryActions.first(), `${route} has a visible primary action`).toBeVisible();
         }

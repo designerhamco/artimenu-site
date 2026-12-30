@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { toast } from "sonner";
 import { ChevronDown, ChevronLeft, ChevronRight } from "@/app/components/ui/site-arrow";
+import { Download, PrinterFill } from "@/app/components/ui/site-icon";
 import { SALES_CUSTOM_MAX_DAYS, SALES_PERIOD_KINDS, SALES_PERIOD_LABELS, type SalesPeriodKind } from "@/lib/sales-period";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -114,4 +117,62 @@ export function SalesRankTabs({ best, worst, note }: { best: ReactNode; worst: R
     </div>
     <div data-rank={tab}>{tab === "best" ? best : worst}</div>
   </>;
+}
+
+/**
+ * 출력 · 엑셀 (2026-12-30) in the page head, before 주문 내역 보기. 출력 mounts the page's print sheet into body, opens
+ * the browser's print window and takes the sheet away afterwards, so nothing else on the page (and no receipt print)
+ * is affected. 엑셀 asks the server for the .xlsx of the same period; the server checks the permission again.
+ */
+export function SalesExportTools({ exportHref, ordersHref, children }: {
+  /** /api/sales/export with the site and the period's query. */
+  exportHref: string;
+  ordersHref?: string;
+  /** The print sheet (SalesPrintSheet). */
+  children: ReactNode;
+}) {
+  const [printing, setPrinting] = useState(false);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (!printing) return;
+    const done = () => setPrinting(false);
+    window.addEventListener("afterprint", done);
+    // Two frames: the sheet must be laid out before the print window reads the page.
+    let second = 0;
+    const first = requestAnimationFrame(() => { second = requestAnimationFrame(() => window.print()); });
+    return () => { window.removeEventListener("afterprint", done); cancelAnimationFrame(first); cancelAnimationFrame(second); };
+  }, [printing]);
+
+  const download = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const response = await fetch(exportHref, { cache: "no-store", credentials: "same-origin" });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(body?.error || "엑셀 파일을 받지 못했어요. 잠시 뒤 다시 해 주세요.");
+      }
+      const named = /filename\*=UTF-8''([^;]+)/i.exec(response.headers.get("Content-Disposition") ?? "");
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = named ? decodeURIComponent(named[1]) : "매출.xlsx";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      toast.success("엑셀 파일을 내려받았어요.");
+    } catch (error) {
+      toast.error(error instanceof Error && error.message ? error.message : "엑셀 파일을 받지 못했어요. 잠시 뒤 다시 해 주세요.");
+    } finally { setSaving(false); }
+  };
+
+  return <div className="am-sl-tools">
+    <button type="button" className="am-sl-tool" data-print="" onClick={() => setPrinting(true)} disabled={printing}><PrinterFill aria-hidden="true" />출력</button>
+    <button type="button" className="am-sl-tool" onClick={download} disabled={saving} aria-busy={saving || undefined} aria-label="엑셀 내려받기" title="엑셀 내려받기">
+      <Download aria-hidden="true" /><span>{saving ? "만드는 중" : "엑셀"}</span>
+    </button>
+    {ordersHref ? <Link href={ordersHref} className="am-sl-orders">주문 내역 보기</Link> : null}
+    {printing ? createPortal(<div className="am-sl-print" data-sales-print=""><style>{"@page { size: A4 portrait; margin: 12mm; }"}</style>{children}</div>, document.body) : null}
+  </div>;
 }

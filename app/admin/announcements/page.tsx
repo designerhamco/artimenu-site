@@ -66,11 +66,11 @@ export default async function AnnouncementAdmin({
               <h1 className="type-page-title mt-3">공지사항 관리</h1>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link className="site-button site-button-secondary" href="/admin">
+              <Link className="am-btn" href="/admin">
                 관리자 홈
               </Link>
               <Link
-                className="site-button site-button-primary"
+                className="am-btn am-btn-primary"
                 href="/admin/announcements"
               >
                 새 공지 작성
@@ -111,7 +111,7 @@ export default async function AnnouncementAdmin({
                 {page > 1 ? (
                   <Link
                     href={`/admin/announcements?page=${page - 1}`}
-                    className="site-button site-button-secondary"
+                    className="am-btn"
                   >
                     이전
                   </Link>
@@ -119,7 +119,7 @@ export default async function AnnouncementAdmin({
                 {page * 15 < (list.count ?? 0) ? (
                   <Link
                     href={`/admin/announcements?page=${page + 1}`}
-                    className="site-button site-button-secondary"
+                    className="am-btn"
                   >
                     다음
                   </Link>

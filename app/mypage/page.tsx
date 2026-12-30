@@ -2,7 +2,7 @@ import { isActiveBusinessFreeTrial } from "@/lib/business-free-trial";
 import AvatarStack from "@/components/account/AvatarStack";
 import { loadMenuSiteStaff, type MenuSiteStaffPerson } from "@/lib/server/menu-site-people";
 import { getMenuPlanRenewalAmount } from "@/lib/menu-plan-pricing";
-import { Button } from "@/app/components/ui/button";
+import { AmButton, amButtonClass } from "@/components/renewal/button";
 import { ContentPanel } from "@/app/components/ui/content-panel";
 import MenuCardList from "@/components/mypage/MenuCardList";
 import MenuSummaryCard from "@/components/mypage/MenuSummaryCard";
@@ -652,7 +652,7 @@ function getBillingPaymentStatusFromRefund(refundRequest: RefundRequestRecord | 
       bucket: "needs_review" as const,
       label: "처리확인 필요",
       tone: "warning" as const,
-      message: "자동 처리 확인이 필요합니다. 추가 결제나 재요청 없이 고객지원에서 확인 후 안내드리겠습니다.",
+      message: "자동 처리 확인이 필요해요. 추가 결제나 재요청 없이 고객지원에서 확인 후 안내해 드릴게요.",
     };
   }
 
@@ -661,7 +661,7 @@ function getBillingPaymentStatusFromRefund(refundRequest: RefundRequestRecord | 
       bucket: "refund_processing" as const,
       label: "환불처리중",
       tone: "warning" as const,
-      message: "환불 처리를 진행 중입니다.",
+      message: "환불 처리를 진행 중이에요.",
     };
   }
 
@@ -670,7 +670,7 @@ function getBillingPaymentStatusFromRefund(refundRequest: RefundRequestRecord | 
       bucket: "refunded" as const,
       label: "환불 처리 완료",
       tone: "warning" as const,
-      message: "카드사 또는 결제수단에 따라 실제 취소 반영까지 영업일 기준 3~7일이 걸릴 수 있습니다.",
+      message: "카드사 또는 결제수단에 따라 실제 취소 반영까지 영업일 기준 3~7일이 걸릴 수 있어요.",
     };
   }
 
@@ -722,7 +722,7 @@ function getBillingServiceStatus({
       bucket: "needs_review",
       label: "처리확인 필요",
       tone: "warning",
-      message: "자동 처리 확인이 필요합니다. 추가 결제나 재요청 없이 고객지원에서 확인 후 안내드리겠습니다.",
+      message: "자동 처리 확인이 필요해요. 추가 결제나 재요청 없이 고객지원에서 확인 후 안내해 드릴게요.",
     };
   }
 
@@ -731,7 +731,7 @@ function getBillingServiceStatus({
       bucket: "refund_processing",
       label: "환불처리중",
       tone: "warning",
-      message: "환불 처리를 진행 중입니다.",
+      message: "환불 처리를 진행 중이에요.",
     };
   }
 
@@ -745,7 +745,7 @@ function getBillingServiceStatus({
         bucket: "restored",
         label: "재구독 완료",
         tone: "success",
-        message: "기존 메뉴판이 새 구독으로 복구되었습니다.",
+        message: "기존 메뉴판이 새 구독으로 복구됐어요.",
       };
     }
 
@@ -762,7 +762,7 @@ function getBillingServiceStatus({
       bucket: "unrecoverable",
       label: "복구불가",
       tone: "neutral",
-      message: "보관 기간이 지나 메뉴판을 복구할 수 없습니다.",
+      message: "보관 기간이 지나 메뉴판을 복구할 수 없어요.",
     };
   }
 
@@ -774,8 +774,8 @@ function getBillingServiceStatus({
       label: needsInternalReview ? "결제 상태 확인 중" : "결제수단 확인 필요",
       tone: "warning",
       message: needsInternalReview
-        ? `${formatDate(subscription?.renewal_grace_ends_at ?? null)}까지 서비스는 계속 이용할 수 있습니다. 추가 결제 없이 확인 결과를 기다려 주세요.`
-        : `${formatDate(subscription?.renewal_grace_ends_at ?? null)}까지 서비스는 계속 이용할 수 있습니다. 등록된 결제수단을 확인해 주세요.`,
+        ? `${formatDate(subscription?.renewal_grace_ends_at ?? null)}까지 서비스는 계속 이용할 수 있어요. 추가 결제 없이 확인 결과를 기다려 주세요.`
+        : `${formatDate(subscription?.renewal_grace_ends_at ?? null)}까지 서비스는 계속 이용할 수 있어요. 등록된 결제수단을 확인해 주세요.`,
     };
   }
 
@@ -784,7 +784,7 @@ function getBillingServiceStatus({
       bucket: "active",
       label: "갱신 처리 중",
       tone: "warning",
-      message: "자동 결제를 처리 중입니다. 편집과 공개는 계속 이용할 수 있습니다.",
+      message: "자동 결제를 처리 중이에요. 편집과 공개는 계속 이용할 수 있어요.",
     };
   }
 
@@ -793,7 +793,7 @@ function getBillingServiceStatus({
       bucket: "needs_review",
       label: "갱신 확인 필요",
       tone: "warning",
-      message: "자동 갱신 처리가 지연되고 있습니다. 추가 결제나 재구독 없이 구독/결제 내역에서 상태를 확인해 주세요.",
+      message: "자동 갱신 처리가 지연되고 있어요. 추가 결제나 재구독 없이 구독/결제 내역에서 상태를 확인해 주세요.",
     };
   }
 
@@ -802,7 +802,7 @@ function getBillingServiceStatus({
       bucket: "cancel_scheduled",
       label: "해지예약중",
       tone: "warning",
-      message: "다음 결제일부터 자동결제가 중단될 예정이며, 현재는 이용할 수 있습니다.",
+      message: "다음 결제일부터 자동결제가 중단될 예정이며, 현재는 이용할 수 있어요.",
     };
   }
 
@@ -811,7 +811,7 @@ function getBillingServiceStatus({
       bucket: "needs_review",
       label: "처리확인 필요",
       tone: "warning",
-      message: "결제 상태 확인이 필요합니다. 추가 결제나 재요청 전에 고객지원 안내를 확인해주세요.",
+      message: "결제 상태 확인이 필요해요. 추가 결제나 재요청 전에 고객지원 안내를 확인해 주세요.",
     };
   }
 
@@ -838,7 +838,7 @@ function getBillingServiceStatus({
       bucket: "unrecoverable",
       label: "복구불가",
       tone: "neutral",
-      message: "현재 확인 가능한 이용기간 또는 보관기간이 끝나 메뉴판을 복구할 수 없습니다.",
+      message: "현재 확인 가능한 이용기간 또는 보관기간이 끝나 메뉴판을 복구할 수 없어요.",
     };
   }
 
@@ -846,7 +846,7 @@ function getBillingServiceStatus({
     bucket: "needs_review",
     label: "처리확인 필요",
     tone: "warning",
-    message: "연결된 이용권 또는 구독 정보를 확인하지 못했습니다. 추가 결제 없이 고객지원에서 상태를 확인해주세요.",
+    message: "연결된 이용권 또는 구독 정보를 확인하지 못했어요. 추가 결제 없이 고객지원에서 상태를 확인해 주세요.",
   };
 }
 
@@ -903,8 +903,8 @@ function getRestoreSubscriptionOptions(
         ? "결제 완료일로부터 1개월 후"
         : "결제 완료일로부터 1년 후",
       renewalDescription: product.billingCycle === "monthly"
-        ? "새 구독은 결제 완료일 기준으로 시작되며, 다음 결제 예정일은 결제 완료일로부터 1개월 후입니다."
-        : "새 구독은 결제 완료일 기준으로 시작되며, 다음 결제 예정일은 결제 완료일로부터 1년 후입니다.",
+        ? "새 구독은 결제 완료일 기준으로 시작되며, 다음 결제 예정일은 결제 완료일로부터 1개월 후예요."
+        : "새 구독은 결제 완료일 기준으로 시작되며, 다음 결제 예정일은 결제 완료일로부터 1년 후예요.",
     }));
 }
 
@@ -1142,7 +1142,7 @@ function getArchivedDisplayState({
       key: "deleted",
       label: "종료됨",
 
-      message: "보관 기간이 종료되어 복구할 수 없습니다.",
+      message: "보관 기간이 종료되어 복구할 수 없어요.",
       cta: null,
       ddayInfo: null,
     };
@@ -1150,9 +1150,9 @@ function getArchivedDisplayState({
 
   if (hasPaymentIssue) {
     const message = getRetentionDdayMessage(
-      "자동 결제가 완료되지 않아 공개와 편집이 제한되었습니다.",
+      "자동 결제가 완료되지 않아 공개와 편집이 제한됐어요.",
       ddayInfo,
-      "오늘까지 결제를 정상화하면 기존 메뉴판을 복구할 수 있습니다.",
+      "오늘까지 결제를 정상화하면 기존 메뉴판을 복구할 수 있어요.",
     );
 
     return {
@@ -1167,9 +1167,9 @@ function getArchivedDisplayState({
 
   if (isCancelScheduledEnded) {
     const message = getRetentionDdayMessage(
-      "해지 예약에 따라 이용이 종료되어 보관 중입니다.",
+      "해지 예약에 따라 이용이 종료되어 보관 중이에요.",
       ddayInfo,
-      "오늘까지 결제하면 기존 메뉴판을 복구할 수 있습니다.",
+      "오늘까지 결제하면 기존 메뉴판을 복구할 수 있어요.",
     );
 
     return {
@@ -1184,9 +1184,9 @@ function getArchivedDisplayState({
 
   if (isTrialEnded) {
     const message = getRetentionDdayMessage(
-      "무료 체험 기간이 종료되어 보관 중입니다.",
+      "무료 체험 기간이 종료되어 보관 중이에요.",
       ddayInfo,
-      "오늘까지 월 구독으로 전환하면 기존 메뉴판을 유지할 수 있습니다.",
+      "오늘까지 월 구독으로 전환하면 기존 메뉴판을 유지할 수 있어요.",
     );
 
     return {
@@ -1206,7 +1206,7 @@ function getArchivedDisplayState({
       key: "admin-archived",
       label: "관리자 보관",
 
-      message: "관리자에 의해 보관 처리된 메뉴판입니다.",
+      message: "관리자에 의해 보관 처리된 메뉴판이에요.",
       cta: null,
       ddayInfo: null,
     };
@@ -1217,7 +1217,7 @@ function getArchivedDisplayState({
       key: "archived-fallback",
       label: "보관 중",
 
-      message: "현재 보관 상태입니다.",
+      message: "현재 보관 상태예요.",
       cta: null,
       ddayInfo,
     };
@@ -1245,7 +1245,7 @@ async function getServiceEntitlementsForMenuSites(
   if (!result) {
     return {
       data: [] as ServiceEntitlement[],
-      error: { message: "이용 상태 정보를 불러오는 데 시간이 오래 걸려 건너뛰었습니다." },
+      error: { message: "이용 상태 정보를 불러오는 데 시간이 오래 걸려 건너뛰었어요." },
     };
   }
 
@@ -1274,7 +1274,7 @@ async function getServiceEntitlementsForMenuSites(
   if (!fallbackResult) {
     return {
       data: [] as ServiceEntitlement[],
-      error: { message: "이용 상태 정보를 불러오는 데 시간이 오래 걸려 건너뛰었습니다." },
+      error: { message: "이용 상태 정보를 불러오는 데 시간이 오래 걸려 건너뛰었어요." },
     };
   }
 
@@ -1298,25 +1298,25 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   const requestedTier = getSearchParamString(requestedTierParam);
   const messageCode = getSearchParamString(message);
   const mypageNotice = messageCode === "staff-invitation-accepted"
-    ? "직원 초대를 수락했습니다. 배정된 메뉴판을 확인해 주세요."
+    ? "직원 초대를 수락했어요. 배정된 메뉴판을 확인해 주세요."
     : messageCode === "table-management-locked"
-      ? "테이블 관리는 상품 활성화 정책이 확정될 때까지 안전하게 잠겨 있습니다."
+      ? "테이블 관리는 상품 활성화 정책이 확정될 때까지 안전하게 잠겨 있어요."
       : messageCode === "order-dashboard-locked"
-        ? "주문관리는 상품과 운영 활성화 전까지 안전하게 잠겨 있습니다."
+        ? "주문관리는 상품과 운영 활성화 전까지 안전하게 잠겨 있어요."
       : messageCode === "call-dashboard-locked"
-        ? "호출관리는 상품과 운영 활성화 전까지 안전하게 잠겨 있습니다."
+        ? "호출관리는 상품과 운영 활성화 전까지 안전하게 잠겨 있어요."
       : messageCode === "sales-dashboard-locked"
-        ? "매출 요약은 주문관리 상품과 운영 활성화 전까지 안전하게 잠겨 있습니다."
+        ? "매출 요약은 주문관리 상품과 운영 활성화 전까지 안전하게 잠겨 있어요."
       : messageCode === "owner-commerce-permission-required"
-        ? "구독과 결제 내역은 메뉴판 사장만 관리할 수 있습니다."
+        ? "구독과 결제 내역은 메뉴판 사장만 관리할 수 있어요."
       : messageCode === "owner-menu-lifecycle-permission-required"
-        ? "보관·종료된 메뉴판은 메뉴판 사장만 관리할 수 있습니다."
+        ? "보관·종료된 메뉴판은 메뉴판 사장만 관리할 수 있어요."
       : messageCode === "staff-management-permission-required"
-        ? "직원 관리는 소유한 메뉴판의 사장만 사용할 수 있습니다."
+        ? "직원 관리는 소유한 메뉴판의 사장만 사용할 수 있어요."
       : messageCode === "menu-edit-permission-required"
-        ? "현재 직원 역할에는 메뉴 편집 권한이 없습니다. 사장에게 역할 변경을 요청해 주세요."
+        ? "현재 직원 역할에는 메뉴 편집 권한이 없어요. 사장에게 역할 변경을 요청해 주세요."
       : messageCode === "qr-manage-permission-required"
-        ? "현재 직원 역할에는 QR 다운로드 권한이 없습니다. 사장에게 역할 변경을 요청해 주세요."
+        ? "현재 직원 역할에는 QR 다운로드 권한이 없어요. 사장에게 역할 변경을 요청해 주세요."
       : null;
   const shouldAutoOpenSubscriptionModal = activeTab === "payments" && requestedModal === "subscription-management" && Boolean(requestedSubscriptionId);
   const supabase = await createClient();
@@ -1331,7 +1331,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
 
   if (isDeletedAccountStatus(user.app_metadata)) {
     await supabase.auth.signOut();
-    redirect(`/sign-in?error=${encodeURIComponent("탈퇴 처리된 계정입니다.")}`);
+    redirect(`/sign-in?error=${encodeURIComponent("탈퇴 처리된 계정이에요.")}`);
   }
 
   const menuSitesResult = await runMypageQuery(
@@ -1346,7 +1346,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   const menuSitesError = menuSitesResult?.error ?? (
     menuSitesResult
       ? null
-      : { message: "메뉴판 목록을 불러오는 데 시간이 오래 걸려 건너뛰었습니다." }
+      : { message: "메뉴판 목록을 불러오는 데 시간이 오래 걸려 건너뛰었어요." }
   );
 
   const sites = (menuSites ?? []) as MenuSite[];
@@ -1496,7 +1496,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       AccessibleMenuSiteListItem & { isOwner: false; memberRole: MenuSiteMemberRole }
     >;
   const staffMenuSitesError = accessibleMenuSitesResult === null
-    ? { message: "직원으로 참여한 메뉴판 목록을 불러오는 데 시간이 오래 걸려 건너뛰었습니다." }
+    ? { message: "직원으로 참여한 메뉴판 목록을 불러오는 데 시간이 오래 걸려 건너뛰었어요." }
     : null;
   // 내 메뉴판 썸네일 (2026-12-07): the saved-menu pictures; a missing or older one asks for a new capture.
   const menuThumbnailById = new Map<string, { thumbnail: MenuThumbnail | null; stale: boolean; tone: string }>();
@@ -1621,7 +1621,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
     inquiryTotalCount = inquiryCount ?? 0;
     inquiriesErrorMessage = isMissingOptionalMypageRelation(inquiriesError)
       ? null
-      : inquiriesError?.message ?? (inquiriesResult ? null : "문의 목록을 불러오는 데 시간이 오래 걸려 건너뛰었습니다.");
+      : inquiriesError?.message ?? (inquiriesResult ? null : "문의 목록을 불러오는 데 시간이 오래 걸려 건너뛰었어요.");
   }
 
   const inquiryTotalPages = Math.max(1, Math.ceil(inquiryTotalCount / inquiryPageSize));
@@ -1677,7 +1677,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
 
   if (!businessSubscriptionsForCardsResult && shouldLoadBusinessSubscriptions) {
     if (activeTab === "payments") {
-      paymentsErrors.push("구독 정보를 불러오는 데 시간이 오래 걸려 건너뛰었습니다.");
+      paymentsErrors.push("구독 정보를 불러오는 데 시간이 오래 걸려 건너뛰었어요.");
     }
   } else if (!businessSubscriptionsForCardsResult?.error) {
     businessSubscriptions = (businessSubscriptionsForCardsResult?.data ?? []) as unknown as BusinessSubscription[];
@@ -1692,7 +1692,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
     );
     businessSubscriptions = (fallbackResult?.data ?? []) as unknown as BusinessSubscription[];
     if (activeTab === "payments") {
-      paymentsErrors.push("구독 관리 컬럼 migration 적용 전이라 해지 예약 기능은 비활성화됩니다.");
+      paymentsErrors.push("구독 관리 컬럼 migration 적용 전이라 해지 예약 기능은 비활성화돼요.");
     }
   } else if (!isMissingRelationError(businessSubscriptionsForCardsResult.error, "business_subscriptions")) {
     console.error("[mypage] business subscription query failed", {
@@ -1701,7 +1701,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       message: businessSubscriptionsForCardsResult.error.message,
     });
     if (activeTab === "payments") {
-      paymentsErrors.push("구독 정보를 불러오는 중 문제가 발생했습니다. 잠시 후 다시 시도해주세요.");
+      paymentsErrors.push("구독 정보를 불러오는 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.");
     }
   }
 
@@ -1748,40 +1748,40 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       ]);
 
       if (!paymentsResult) {
-        paymentsErrors.push("결제 내역을 불러오는 데 시간이 오래 걸려 건너뛰었습니다.");
+        paymentsErrors.push("결제 내역을 불러오는 데 시간이 오래 걸려 건너뛰었어요.");
       } else if (paymentsResult.error) {
         console.error("[mypage/payments] payments query failed", {
           userId: user.id,
           code: paymentsResult.error.code,
           message: paymentsResult.error.message,
         });
-        paymentsErrors.push("결제 내역을 불러오는 중 문제가 발생했습니다. 잠시 후 다시 시도해주세요.");
+        paymentsErrors.push("결제 내역을 불러오는 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.");
       }
 
       if (!ordersResult) {
-        paymentsErrors.push("주문 내역을 불러오는 데 시간이 오래 걸려 건너뛰었습니다.");
+        paymentsErrors.push("주문 내역을 불러오는 데 시간이 오래 걸려 건너뛰었어요.");
       } else if (ordersResult.error) {
         console.error("[mypage/payments] orders query failed", {
           userId: user.id,
           code: ordersResult.error.code,
           message: ordersResult.error.message,
         });
-        paymentsErrors.push("결제 내역을 불러오는 중 문제가 발생했습니다. 잠시 후 다시 시도해주세요.");
+        paymentsErrors.push("결제 내역을 불러오는 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.");
       }
 
       if (!aiCreditTransactionsResult) {
-        paymentsErrors.push("AI 크레딧 충전/사용 내역을 불러오는 데 시간이 오래 걸려 건너뛰었습니다.");
+        paymentsErrors.push("AI 크레딧 충전/사용 내역을 불러오는 데 시간이 오래 걸려 건너뛰었어요.");
       } else if (aiCreditTransactionsResult.error && !isMissingRelationError(aiCreditTransactionsResult.error, "ai_credit_transactions")) {
         console.error("[mypage/payments] AI credit transaction query failed", {
           userId: user.id,
           code: aiCreditTransactionsResult.error.code,
           message: aiCreditTransactionsResult.error.message,
         });
-        paymentsErrors.push("AI 크레딧 충전/사용 내역을 불러오는 중 문제가 발생했습니다. 잠시 후 다시 시도해주세요.");
+        paymentsErrors.push("AI 크레딧 충전/사용 내역을 불러오는 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.");
       }
 
       if (!refundRequestsResult) {
-        paymentsErrors.push("환불 처리 상태를 불러오는 데 시간이 오래 걸려 건너뛰었습니다.");
+        paymentsErrors.push("환불 처리 상태를 불러오는 데 시간이 오래 걸려 건너뛰었어요.");
       } else if (isMissingRelationError(refundRequestsResult.error, "refund_requests")) {
         refundRequests = [];
       } else if (refundRequestsResult.error) {
@@ -1790,7 +1790,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
           code: refundRequestsResult.error.code,
           message: refundRequestsResult.error.message,
         });
-        paymentsErrors.push("환불 처리 상태를 불러오는 중 문제가 발생했습니다. 잠시 후 다시 시도해주세요.");
+        paymentsErrors.push("환불 처리 상태를 불러오는 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.");
       } else {
         refundRequests = (refundRequestsResult.data ?? []) as unknown as RefundRequestRecord[];
       }
@@ -1803,7 +1803,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
         userId: user.id,
         message: paymentsError instanceof Error ? paymentsError.message : "unknown",
       });
-      paymentsErrors.push("결제 정보를 불러오는 중 문제가 발생했습니다. 잠시 후 다시 시도해주세요.");
+      paymentsErrors.push("결제 정보를 불러오는 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.");
     }
   }
 
@@ -2195,7 +2195,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
               restoredNotice: serviceStatus.bucket === "restored"
                 ? {
                     title: "재구독 완료",
-                    message: "기존 메뉴판이 새 구독으로 복구되었습니다.",
+                    message: "기존 메뉴판이 새 구독으로 복구됐어요.",
                   }
                 : null,
             }
@@ -2308,16 +2308,16 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
         : "active";
     const visibility = section === "active" ? getMenuCardVisibility(site.status, site.published_at, canOpenPublicPage) : null;
     const unavailableActionReason = lifecycle.isRenewalOverdue
-      ? "자동 갱신 상태를 확인하는 동안에는 사용할 수 없습니다. 추가 결제 없이 구독/결제 내역을 확인해 주세요."
+      ? "자동 갱신 상태를 확인하는 동안에는 사용할 수 없어요. 추가 결제 없이 구독/결제 내역을 확인해 주세요."
       : isTrialPendingDelete
-      ? "복구 가능 기간이 종료되어 사용할 수 없습니다."
+      ? "복구 가능 기간이 종료되어 사용할 수 없어요."
       : section === "deleted"
-        ? "종료된 메뉴판은 사용할 수 없습니다."
+        ? "종료된 메뉴판은 사용할 수 없어요."
         : isAccessRestricted || hasPaymentIssue
-        ? "보관 중에는 사용할 수 없습니다. 보관 기간 안에 재구독하면 다시 사용할 수 있습니다."
-        : "현재 상태에서는 사용할 수 없습니다.";
-    const unpublishedActionReason = "메뉴판을 공개하면 사용할 수 있습니다.";
-    const noMenuSiteReason = "메뉴판 정보를 확인할 수 없어 사용할 수 없습니다.";
+        ? "보관 중에는 사용할 수 없어요. 보관 기간 안에 재구독하면 다시 사용할 수 있어요."
+        : "현재 상태에서는 사용할 수 없어요.";
+    const unpublishedActionReason = "메뉴판을 공개하면 사용할 수 있어요.";
+    const noMenuSiteReason = "메뉴판 정보를 확인할 수 없어 사용할 수 없어요.";
     const isBusinessFreeTrial = isActiveBusinessFreeTrial(activeBusinessSubscription);
     let accessLabel: string | null = null;
     if (lifecycle.isPaymentGraceActive) {
@@ -2339,12 +2339,12 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
     if (lifecycle.isPaymentGraceActive) {
       primaryMessage = lifecycleSubscription?.renewal_failure_kind === "technical_unknown"
         || lifecycleSubscription?.renewal_failure_kind === "persistence"
-        ? `${formatDate(lifecycleSubscription?.renewal_grace_ends_at ?? null)}까지 서비스는 계속 이용할 수 있습니다. 추가 결제 없이 확인 결과를 기다려 주세요.`
-        : `${formatDate(lifecycleSubscription?.renewal_grace_ends_at ?? null)}까지 편집과 공개를 계속 이용할 수 있습니다. 등록된 결제수단을 확인해 주세요.`;
+        ? `${formatDate(lifecycleSubscription?.renewal_grace_ends_at ?? null)}까지 서비스는 계속 이용할 수 있어요. 추가 결제 없이 확인 결과를 기다려 주세요.`
+        : `${formatDate(lifecycleSubscription?.renewal_grace_ends_at ?? null)}까지 편집과 공개를 계속 이용할 수 있어요. 등록된 결제수단을 확인해 주세요.`;
     } else if (isRenewalProcessing) {
-      primaryMessage = "자동 결제를 처리 중입니다. 편집과 공개는 계속 이용할 수 있습니다.";
+      primaryMessage = "자동 결제를 처리 중이에요. 편집과 공개는 계속 이용할 수 있어요.";
     } else if (lifecycle.isRenewalOverdue) {
-      primaryMessage = "자동 갱신 처리가 지연되고 있습니다. 추가 결제나 재구독 없이 구독/결제 내역에서 상태를 확인해 주세요.";
+      primaryMessage = "자동 갱신 처리가 지연되고 있어요. 추가 결제나 재구독 없이 구독/결제 내역에서 상태를 확인해 주세요.";
     } else if (archivedDisplayState && !isCancelScheduledActive) {
       primaryMessage = archivedDisplayState.message;
       if (retentionEndDate && section === "deleted") {
@@ -2358,9 +2358,9 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       }
     } else if (activeBusinessSubscription) {
       primaryMessage = isCancelScheduledActive
-        ? "해지 예약된 메뉴판입니다. 이용 종료일까지 편집과 공개가 가능합니다."
+        ? "해지 예약된 메뉴판이에요. 이용 종료일까지 편집과 공개가 가능해요."
         : isBusinessFreeTrial
-          ? "30일 무료체험으로 이용 중입니다. 종료일에 첫 월결제가 진행됩니다."
+          ? "30일 무료체험으로 이용 중이에요. 종료일에 첫 월결제가 진행돼요."
           : "";
       if (cancelAtPeriodEnd && periodEnd) {
         billingDates.push({ label: "이용 종료 예정일", value: formatDate(periodEnd) });
@@ -2370,18 +2370,18 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
         billingDates.push({ label: "이용 기간 종료일", value: formatDate(periodEnd) });
       }
     } else if (isPersonalTrial && !isTrialExpired) {
-      primaryMessage = "무료 체험으로 이용 중입니다.";
+      primaryMessage = "무료 체험으로 이용 중이에요.";
       if (accessExpiresAt) {
         billingDates.push({ label: "체험 종료일", value: formatDate(accessExpiresAt) });
       }
     } else if (isTrialExpired) {
       primaryMessage = isRetentionEnded
-        ? "보관 기간이 종료되어 복구할 수 없습니다."
+        ? "보관 기간이 종료되어 복구할 수 없어요."
         : trialDisplayInfo?.source === "service_entitlements" && dataRetentionUntil && isRetentionActive
-          ? "이용 기간이 종료되어 보관 중입니다. 보관 기간 안에 다시 구독하면 기존 메뉴판을 이어서 사용할 수 있습니다."
+          ? "이용 기간이 종료되어 보관 중이에요. 보관 기간 안에 다시 구독하면 기존 메뉴판을 이어서 사용할 수 있어요."
           : isPersonalTrial
-            ? "무료 체험 기간이 종료되어 편집과 공개가 제한됩니다."
-            : "이용 기간이 종료되어 공개와 편집이 제한되었습니다.";
+            ? "무료 체험 기간이 종료되어 편집과 공개가 제한돼요."
+            : "이용 기간이 종료되어 공개와 편집이 제한됐어요.";
       if (trialDisplayInfo?.source === "service_entitlements" && dataRetentionUntil) {
         billingDates.push({ label: "보관 종료일", value: formatDate(dataRetentionUntil) });
       } else if (accessExpiresAt) {
@@ -2389,11 +2389,11 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       }
     } else {
       primaryMessage = hasPaymentIssue
-        ? "자동 결제가 완료되지 않았습니다. 결제 확인 후 다시 이용할 수 있습니다."
+        ? "자동 결제가 완료되지 않았어요. 결제 확인 후 다시 이용할 수 있어요."
         : isAccessRestricted
           ? isCancelScheduledEnded
-            ? "해지 예약에 따라 이용이 종료되었습니다. 보관 기간 안에 재구독하면 기존 링크와 QR을 다시 사용할 수 있습니다."
-            : "보관 기간 동안 미리보기만 가능하며, 재구독하면 기존 메뉴판을 복구할 수 있습니다."
+            ? "해지 예약에 따라 이용이 종료됐어요. 보관 기간 안에 재구독하면 기존 링크와 QR을 다시 사용할 수 있어요."
+            : "보관 기간 동안 미리보기만 가능하며, 재구독하면 기존 메뉴판을 복구할 수 있어요."
           : "";
       if (trialDisplayInfo?.source === "service_entitlements" && dataRetentionUntil && isAccessRestricted) {
         billingDates.push({ label: "보관 종료일", value: formatDate(dataRetentionUntil) });
@@ -2446,16 +2446,16 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
         publicDisabledReason: canOpenPublicPage
           ? null
           : !slug
-            ? "공개 주소가 없어 사용할 수 없습니다."
+            ? "공개 주소가 없어 사용할 수 없어요."
             : !isPublished && !isAccessRestricted && !hasPaymentIssue
               ? unpublishedActionReason
               : unavailableActionReason,
         qrDisabledReason: canOpenPublicPage
           ? null
           : !slug
-            ? "공개 주소가 없어 QR을 만들 수 없습니다."
+            ? "공개 주소가 없어 QR을 만들 수 없어요."
             : !isPublished && !isAccessRestricted && !hasPaymentIssue
-              ? "메뉴판을 공개한 뒤 대표 QR을 다운로드할 수 있습니다."
+              ? "메뉴판을 공개한 뒤 대표 QR을 다운로드할 수 있어요."
               : unavailableActionReason,
       },
       subscription: activeBusinessSubscription,
@@ -2507,9 +2507,9 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       canEdit,
       canManageQr: canManageQr && site.status === "published" && Boolean(site.slug),
       qrDisabledReason: !canManageQr
-        ? "현재 직원 역할에는 QR 다운로드 권한이 없습니다."
+        ? "현재 직원 역할에는 QR 다운로드 권한이 없어요."
         : site.status !== "published" || !site.slug
-          ? "메뉴판을 공개한 뒤 대표 QR을 다운로드할 수 있습니다."
+          ? "메뉴판을 공개한 뒤 대표 QR을 다운로드할 수 있어요."
           : null,
       canManageTables,
       canManageOrders,
@@ -2530,8 +2530,8 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   const activeNavigationKey: MypageNavigationKey = activeTab;
   const billingTabs = (
     <AmSegTabs label="구독/결제 내역 탭" items={[
-      { label: "결제내역", href: "/mypage?tab=payments&billingTab=history", active: activeBillingTab === "history", disabledReason: canShowOwnerCommerce ? undefined : "구독과 결제 내역은 사장 계정에서 관리합니다." },
-      { label: "AI 크레딧", href: "/mypage?tab=payments&billingTab=ai-credits", active: activeBillingTab === "ai-credits", disabledReason: canShowOwnerCommerce ? undefined : "AI 충전·사용내역은 사장 계정에서 관리합니다." },
+      { label: "결제내역", href: "/mypage?tab=payments&billingTab=history", active: activeBillingTab === "history", disabledReason: canShowOwnerCommerce ? undefined : "구독과 결제 내역은 사장 계정에서 관리해요." },
+      { label: "AI 크레딧", href: "/mypage?tab=payments&billingTab=ai-credits", active: activeBillingTab === "ai-credits", disabledReason: canShowOwnerCommerce ? undefined : "AI 충전·사용내역은 사장 계정에서 관리해요." },
       { label: "알림톡", href: "/mypage?tab=payments&billingTab=alimtalk", active: activeBillingTab === "alimtalk" },
     ]} />
   );
@@ -2553,12 +2553,12 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
   }) {
     const content = <>{icon}<span>{label}</span></>;
     if (enabled && href) return (
-      <Button asChild buttonWidth="full" variant={primary ? "default" : "outline"}>
-        <Link href={href} aria-label={accessibleLabel === label ? undefined : accessibleLabel} target={newWindow ? "_blank" : undefined} rel={newWindow ? "noopener noreferrer" : undefined}>{content}</Link>
-      </Button>
+      
+        <Link className={amButtonClass({ variant: primary ? "primary" : "outline", block: true })} href={href} aria-label={accessibleLabel === label ? undefined : accessibleLabel} target={newWindow ? "_blank" : undefined} rel={newWindow ? "noopener noreferrer" : undefined}>{content}</Link>
+      
     );
-    const reason = disabledReason ?? "현재 상태에서는 사용할 수 없습니다.";
-    return <Button type="button" variant="outline" buttonWidth="full" disabled title={reason} aria-label={`${accessibleLabel} 비활성화: ${reason}`}>{content}</Button>;
+    const reason = disabledReason ?? "현재 상태에서는 사용할 수 없어요.";
+    return <AmButton block disabled title={reason} aria-label={`${accessibleLabel} 비활성화: ${reason}`}>{content}</AmButton>;
   }
 
   function getMenuConnectionSummary(siteId: string | null, connections: MenuConnection[]) {
@@ -2601,7 +2601,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
         <MenuRecoveryGuide menuName={card.title} deadlineLabel={card.recoveryDeadlineLabel} message={card.primaryMessage}
           billingHref={menuBillingHref(card.publicPath, card.title)} />
       ) : card.section === "deleted" ? (
-        <Link href={menuBillingHref(card.publicPath, card.title)} className="site-button site-button-outline">결제내역</Link>
+        <Link href={menuBillingHref(card.publicPath, card.title)} className="am-btn">결제내역</Link>
       ) : undefined}
       primaryAction={card.section === "active" ? renderActionButton({ label: "편집하기", href: card.siteId ? `/mypage/menus/${card.siteId}/edit` : null, enabled: card.actions.canEdit, disabledReason: card.actions.editDisabledReason, primary: true, icon: <EditIcon /> }) : undefined}
       secondaryActions={card.section === "deleted" ? undefined : <>
@@ -2618,10 +2618,10 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       thumbnail={renderMenuThumbnail(card.siteId, card.title, <TemplateThumbnail template={card.template} design={card.design} />, true)}
       chips={<Badge>{card.visibility ? MENU_CARD_VISIBILITY_LABELS[card.visibility] : "공개 상태 확인 필요"}</Badge>}
       details={[{ label: "사용 가능한 기능", value: card.permissionSummary }]}
-      primaryAction={renderActionButton({ label: "메뉴 편집", href: `/mypage/menus/${card.siteId}/edit`, enabled: card.canEdit, disabledReason: "현재 직원 역할에는 메뉴 편집 권한이 없습니다.", primary: true, icon: <EditIcon /> })}
+      primaryAction={renderActionButton({ label: "메뉴 편집", href: `/mypage/menus/${card.siteId}/edit`, enabled: card.canEdit, disabledReason: "현재 직원 역할에는 메뉴 편집 권한이 없어요.", primary: true, icon: <EditIcon /> })}
       secondaryActions={<>
         {renderActionButton({ label: "미리보기", href: `/mypage/menus/${card.siteId}/preview`, enabled: true, newWindow: true, icon: <Eye aria-hidden="true" /> })}
-        {renderActionButton({ label: "공개 메뉴판", accessibleLabel: "공개 메뉴판 보기", href: card.publicPath, enabled: card.canViewPublic, disabledReason: "현재 메뉴판이 공개되지 않아 손님용 페이지를 열 수 없습니다.", newWindow: true, icon: <Globe aria-hidden="true" /> })}
+        {renderActionButton({ label: "공개 메뉴판", accessibleLabel: "공개 메뉴판 보기", href: card.publicPath, enabled: card.canViewPublic, disabledReason: "현재 메뉴판이 공개되지 않아 손님용 페이지를 열 수 없어요.", newWindow: true, icon: <Globe aria-hidden="true" /> })}
         <MenuQrDownloadModal menuSiteId={card.siteId} menuName={card.title} disabled={!card.canManageQr} disabledReason={card.qrDisabledReason} />
       </>} />;
   }
@@ -2677,7 +2677,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                 <MenuCardList key={activeMenuTab} allowVisibilityFilter={activeMenuTab === "active"}
                   tabs={<NavigationTabs label="메뉴판 이용 상태 필터" purpose="state" size="lg" items={[
                     { label: "이용 중", href: "/mypage?tab=menus&menuTab=active", active: activeMenuTab === "active", count: activeMenuCardCount },
-                    { label: "복구 가능", href: "/mypage?tab=menus&menuTab=holding", active: activeMenuTab === "holding", count: holdingMenuCards.length, disabledReason: canShowOwnerCommerce ? undefined : "복구 가능한 메뉴판은 사장만 관리할 수 있습니다." },
+                    { label: "복구 가능", href: "/mypage?tab=menus&menuTab=holding", active: activeMenuTab === "holding", count: holdingMenuCards.length, disabledReason: canShowOwnerCommerce ? undefined : "복구 가능한 메뉴판은 사장만 관리할 수 있어요." },
                   ]} />}
                   cards={[
                     ...visibleMenuCards.map(card => ({ key: card.key, title: card.title, serviceCategory: card.service.category, visibility: card.visibility, content: renderMenuCard(card) })),
@@ -2686,16 +2686,16 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                   notices={<>
                     {pendingStaffInvitation ? <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm">직원 초대가 와 있어요 · {pendingStaffInvitation.menuNames.join(", ") || "메뉴판"} <Link href="/staff/invitations/review">초대 확인하기</Link></p></ContentPanel> : null}
                     {mypageNotice && messageCode !== "staff-invitation-accepted" ? <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm">{mypageNotice}</p></ContentPanel> : null}
-                    {menuSitesError ? <ContentPanel as="aside" surface="danger" density="compact"><p className="type-body-sm" role="alert">메뉴판 목록을 불러오지 못했습니다: {menuSitesError.message}</p></ContentPanel> : null}
-                    {shouldLoadMenuConnections && !menuConnectionsAvailable ? <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm" role="alert">메뉴판 연결 상태를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p></ContentPanel> : null}
-                    {serviceEntitlementsError ? <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm">이용 상태 정보를 불러오지 못해 일부 메뉴판은 기존 저장값 기준으로 표시됩니다: {serviceEntitlementsError.message}</p></ContentPanel> : null}
+                    {menuSitesError ? <ContentPanel as="aside" surface="danger" density="compact"><p className="type-body-sm" role="alert">메뉴판 목록을 불러오지 못했어요: {menuSitesError.message}</p></ContentPanel> : null}
+                    {shouldLoadMenuConnections && !menuConnectionsAvailable ? <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm" role="alert">메뉴판 연결 상태를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p></ContentPanel> : null}
+                    {serviceEntitlementsError ? <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm">이용 상태 정보를 불러오지 못해 일부 메뉴판은 기존 저장값 기준으로 표시돼요: {serviceEntitlementsError.message}</p></ContentPanel> : null}
                     {staffMenuSitesError ? <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm">{staffMenuSitesError.message}</p></ContentPanel> : null}
                   </>}
                   description={activeMenuTab === "holding"
-                    ? "복구 기한 안에는 미리보기와 재구독 복구를 이용할 수 있습니다. 편집과 공개는 복구 후 사용할 수 있습니다."
+                    ? "복구 기한 안에는 미리보기와 재구독 복구를 이용할 수 있어요. 편집과 공개는 복구 후 사용할 수 있어요."
                     : undefined}
-                  emptyState={<EmptyState headingLevel={2} icon={<PanelsTopLeft />} title={activeMenuTab === "active" ? "현재 이용 중인 메뉴판이 없습니다" : "복구 가능한 메뉴판이 없습니다"}
-                    description={activeMenuTab === "active" ? "상품을 선택하고 신청을 완료하면 이곳에서 메뉴판을 편집하고 관리할 수 있습니다." : "복구 기한 안의 메뉴판이 생기면 이곳에 표시됩니다."} />}
+                  emptyState={<EmptyState headingLevel={2} icon={<PanelsTopLeft />} title={activeMenuTab === "active" ? "현재 이용 중인 메뉴판이 없어요" : "복구 가능한 메뉴판이 없어요"}
+                    description={activeMenuTab === "active" ? "상품을 선택하고 신청을 완료하면 이곳에서 메뉴판을 편집하고 관리할 수 있어요." : "복구 기한 안의 메뉴판이 생기면 이곳에 표시돼요."} />}
                 />
               </section>
             ) : null}
@@ -2817,17 +2817,17 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                                 </dl>
                                 {isPersonalTrial ? (
                                   <p className="mt-3 break-keep text-support font-normal leading-relaxed text-amber-700">
-                                    체험 종료 전 월 구독으로 전환하면 현재 메뉴판을 이어서 사용할 수 있습니다.
+                                    체험 종료 전 월 구독으로 전환하면 현재 메뉴판을 이어서 사용할 수 있어요.
                                   </p>
                                 ) : null}
                                 {isBusinessFreeTrial ? (
                                   <p className="mt-3 break-keep text-support font-normal leading-relaxed text-emerald-700">
-                                    결제수단이 등록되어 있습니다. 체험 종료 전 해지하면 첫 결제 없이 종료일까지 이용할 수 있습니다.
+                                    결제수단이 등록되어 있어요. 체험 종료 전 해지하면 첫 결제 없이 종료일까지 이용할 수 있어요.
                                   </p>
                                 ) : null}
                                 {isBusinessSubscription ? (
                                   <div className="site-section mt-3 p-3 text-support font-medium leading-relaxed text-zinc-600">
-                                    구독을 해지하면 다음 결제일부터 결제가 중단됩니다. 이미 결제된 이용기간은 종료일까지 계속 이용할 수 있으며, 이용기간 종료 후 메뉴판은 비공개 처리되고 90일 보관 기간이 지나면 메뉴판 데이터와 업로드 이미지가 삭제될 수 있습니다.
+                                    구독을 해지하면 다음 결제일부터 결제가 중단돼요. 이미 결제된 이용기간은 종료일까지 계속 이용할 수 있으며, 이용기간 종료 후 메뉴판은 비공개 처리되고 90일 보관 기간이 지나면 메뉴판 데이터와 업로드 이미지가 삭제될 수 있어요.
                                   </div>
                                 ) : null}
                               </div>
@@ -2869,7 +2869,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                                   />
                                 ) : null}
                                 {menuSite?.id ? (
-                                  <Link href={`/mypage/menus/${menuSite.id}/edit`} className="site-button site-button-outline inline-flex items-center justify-center">
+                                  <Link href={`/mypage/menus/${menuSite.id}/edit`} className="am-btn">
                                     연결 메뉴판 보기
                                   </Link>
                                 ) : null}
@@ -2880,7 +2880,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                       })}
                     </div>
                   ) : (
-                    <EmptyState headingLevel={4} icon={<PanelsTopLeft />} title="현재 이용 중인 서비스가 없습니다" description={<>메뉴판을 만들면 이곳에 표시됩니다.</>} />
+                    <EmptyState headingLevel={4} icon={<PanelsTopLeft />} title="현재 이용 중인 서비스가 없어요" description={<>메뉴판을 만들면 이곳에 표시돼요.</>} />
                   )}
                 </section>
                   </>
@@ -2896,8 +2896,8 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                       </h3>
                       <p className="mt-2 max-w-2xl break-keep text-copy font-normal leading-relaxed text-amber-700">
                         {activeBillingTab === "holding"
-                          ? "이용이 종료되었지만 보관 기간 안에 있는 메뉴판입니다. 보관 만료 D-Day까지 복구할 수 있습니다."
-                          : "보관 기간이 끝났거나 복구 가능한 보관 기준을 확인할 수 없는 메뉴판입니다."}
+                          ? "이용이 종료되었지만 보관 기간 안에 있는 메뉴판이에요. 보관 만료 D-Day까지 복구할 수 있어요."
+                          : "보관 기간이 끝났거나 복구 가능한 보관 기준을 확인할 수 없는 메뉴판이에요."}
                       </p>
                     </div>
                     {(activeBillingTab === "holding" ? holdingServiceItems : deletedServiceItems).length > 6 ? (
@@ -2999,13 +2999,13 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                                   </div>
                                 </dl>
                                 <div className={`site-notice mt-4   p-4 text-support font-medium leading-relaxed ${isDeletedTab ? "site-notice-info" : "site-notice-warning"}`}>
-                                  <p>{archivedDisplayState?.message ?? "이 메뉴판의 이용기간이 종료되어 비공개 처리되었습니다."}</p>
+                                  <p>{archivedDisplayState?.message ?? "이 메뉴판의 이용기간이 종료되어 비공개 처리됐어요."}</p>
                                   {isDeletedTab ? (
-                                    <p className="mt-2">결제 기록은 관련 법령 및 운영 정책에 따라 보관될 수 있습니다.</p>
+                                    <p className="mt-2">결제 기록은 관련 법령 및 운영 정책에 따라 보관될 수 있어요.</p>
                                   ) : (
                                     <>
-                                      <p className="mt-2">보관 기간 안에 실제 연결된 결제 또는 전환 흐름이 있는 경우 기존 메뉴판을 이어서 사용할 수 있습니다.</p>
-                                      <p className="mt-2">보관 기간이 종료되면 메뉴판 데이터와 업로드 이미지는 정책에 따라 삭제될 수 있습니다.</p>
+                                      <p className="mt-2">보관 기간 안에 실제 연결된 결제 또는 전환 흐름이 있는 경우 기존 메뉴판을 이어서 사용할 수 있어요.</p>
+                                      <p className="mt-2">보관 기간이 종료되면 메뉴판 데이터와 업로드 이미지는 정책에 따라 삭제될 수 있어요.</p>
                                     </>
                                   )}
                                   {dataDeletionScheduledAt ? (
@@ -3015,7 +3015,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                               </div>
                               <div className="flex shrink-0 flex-wrap gap-2 lg:flex-col">
                                 {!isDeletedTab && archivedDisplayState?.cta ? (
-                                  <Link href={archivedDisplayState.cta.href} className="site-button site-button-outline inline-flex items-center justify-center">
+                                  <Link href={archivedDisplayState.cta.href} className="am-btn">
                                     {archivedDisplayState.cta.label}
                                   </Link>
                                 ) : null}
@@ -3033,7 +3033,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                                   />
                                 ) : null}
                                 {!isDeletedTab && menuSite?.id ? (
-                                  <Link href={`/mypage/menus/${menuSite.id}/preview`} className="site-button site-button-outline inline-flex items-center justify-center">
+                                  <Link href={`/mypage/menus/${menuSite.id}/preview`} className="am-btn">
                                     연결 메뉴판 보기
                                   </Link>
                                 ) : null}
@@ -3044,10 +3044,10 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                       })}
                     </div>
                   ) : (
-                    <EmptyState headingLevel={4} icon={<PanelsTopLeft />} title={activeBillingTab === "holding" ? "보관 중인 메뉴판이 없습니다" : "종료된 메뉴판이 없습니다"} description={<>
+                    <EmptyState headingLevel={4} icon={<PanelsTopLeft />} title={activeBillingTab === "holding" ? "보관 중인 메뉴판이 없어요" : "종료된 메뉴판이 없어요"} description={<>
                         {activeBillingTab === "holding"
-                          ? "복구 가능한 보관 기간 안의 서비스가 생기면 이곳에 표시됩니다."
-                          : "복구 가능 기간이 지난 서비스가 생기면 이곳에 표시됩니다."}
+                          ? "복구 가능한 보관 기간 안의 서비스가 생기면 이곳에 표시돼요."
+                          : "복구 가능 기간이 지난 서비스가 생기면 이곳에 표시돼요."}
                       </>} />
                   )}
                 </section>
@@ -3070,14 +3070,14 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                 ) : (
                   <section className="am-card">
                     <AmBalance label="보유 AI 크레딧" value="0" unit="개" />
-                    <p className="am-fine">충전한 AI 크레딧은 내 계정의 모든 메뉴판에서 사용할 수 있습니다.</p>
+                    <p className="am-fine">충전한 AI 크레딧은 내 계정의 모든 메뉴판에서 사용할 수 있어요.</p>
                   </section>
                 )}
                 <section className="am-card" data-flush="" aria-labelledby="ai-credit-history-title">
                   <div className="am-row-between am-card-bar">
                     <AmSectionTitle id="ai-credit-history-title">
                       <span className="sr-only">AI 크레딧 충전/사용 내역</span><span aria-hidden="true">충전·사용 내역</span>
-                      <InfoTooltip label="AI 크레딧 환불 안내"><p>AI 크레딧은 계정 공용으로 충전되며, 지급 후 단순 변심에 따른 취소/환불이 제한됩니다. 중복 결제 또는 미지급 건은 고객지원으로 문의해주세요.</p></InfoTooltip>
+                      <InfoTooltip label="AI 크레딧 환불 안내"><p>AI 크레딧은 계정 공용으로 충전되며, 지급 후 단순 변심에 따른 취소/환불이 제한돼요. 중복 결제 또는 미지급 건은 고객지원으로 문의해 주세요.</p></InfoTooltip>
                     </AmSectionTitle>
                     {aiCreditTransactions.length > displayedAiCreditTransactions.length ? (
                       <span className="am-count">최근 {displayedAiCreditTransactions.length.toLocaleString("ko-KR")}건 표시</span>
@@ -3140,8 +3140,8 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                     </div>
                   ) : (
                     <div className="am-blank">
-                      <b>아직 AI 크레딧 내역이 없습니다</b>
-                      <span>AI 크레딧을 지급받거나 충전·사용하면 이곳에 기록됩니다.</span>
+                      <b>아직 AI 크레딧 내역이 없어요</b>
+                      <span>AI 크레딧을 지급받거나 충전·사용하면 이곳에 기록돼요.</span>
                     </div>
                   )}
                 </section>

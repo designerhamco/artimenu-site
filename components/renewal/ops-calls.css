@@ -14,7 +14,7 @@
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-vr { flex: none; width: 1px; height: 20px; background: #e2e2e2; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-n { color: #777; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-n strong { margin-left: 4px; font-weight: 700; color: #000; font-variant-numeric: tabular-nums; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-n[data-accent] strong { color: #ff4600; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-n[data-accent] strong { color: var(--ds-accent); }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-rooms { display: flex; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-rooms > .am-ops-view.am-ops-view {
   display: inline-flex; flex: none; gap: 0; height: 40px; padding: 0; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff;
@@ -64,12 +64,12 @@
 /* call cards */
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; align-items: start; min-width: 0; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-card { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 16px; border-radius: 4px; background: #fff; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-card[data-waiting] { box-shadow: inset 0 0 0 2px #ff4600; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-card[data-waiting] { box-shadow: inset 0 0 0 2px var(--ds-accent); }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-top b { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: #000; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-top small { overflow: hidden; font-size: 13px; color: #777; text-overflow: ellipsis; white-space: nowrap; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-top .am-cl-ago { flex: none; margin-left: auto; font-size: 13px; font-weight: 600; color: #777; font-variant-numeric: tabular-nums; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-card[data-waiting] .am-cl-ago { color: #ff4600; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-card[data-waiting] .am-cl-ago { color: var(--ds-accent); }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-req { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.4; letter-spacing: -.02em; color: #000; overflow-wrap: anywhere; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-req[data-long] { font-size: 17px; letter-spacing: 0; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-req[data-clamped] { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
@@ -80,9 +80,9 @@
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: #777; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-dl { --d: #999; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-style: normal; font-weight: 600; color: #000; white-space: nowrap; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-dl::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--d); }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-dl[data-status="pending"] { --d: #ff4600; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-dl[data-status="acknowledged"] { --d: #1f6fe5; }
-.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-dl[data-status="completed"] { --d: #0a8a4a; }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-dl[data-status="pending"] { --d: var(--ds-accent); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-dl[data-status="acknowledged"] { --d: var(--ds-info); }
+.am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-dl[data-status="completed"] { --d: var(--ds-success); }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-dl[data-status="cancelled"] { color: #777; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-who { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: #333; white-space: nowrap; }
 .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-cl-who .site-profile-avatar { width: 22px; height: 22px; font-size: 11px; }

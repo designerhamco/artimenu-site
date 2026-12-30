@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { Button } from "@/app/components/ui/button";
+import { AmButton } from "@/components/renewal/button";
 import AlimtalkWalletSettings from "@/components/mypage/AlimtalkWalletSettings";
 import type { AlimtalkWalletAction, AlimtalkWalletEntry, AlimtalkWalletView } from "@/lib/alimtalk-wallet";
 import { ALIMTALK_BILLING_TERMS_VERSION } from "@/lib/alimtalk-billing-policy";
@@ -51,12 +51,12 @@ export default function WalletDemo() {
   return <div className="site-stack-group">
     <p className="type-body-sm">로컬 체험 화면입니다. 카드 결제·카카오톡 발송·운영 데이터 변경은 없습니다.</p>
     <div className="site-action-row">
-      <Button variant="outline" onClick={() => simulate("sent")}>발송 성공 체험</Button>
-      <Button variant="outline" onClick={() => simulate("failed")}>발송 실패 체험</Button>
-      <Button variant="outline" onClick={() => simulate("pending")}>결과 확인 중 체험</Button>
-      <Button variant="outline" onClick={()=>refund("processing")}>환불 처리 시작 체험</Button>
-      <Button variant="outline" onClick={()=>refund("completed")}>환불 완료 체험</Button>
-      <Button variant="outline" onClick={() => { wallet.current = empty(); hold.current = false; setError(""); setSnapshot(empty()); setRevision(n => n + 1); }}>체험 초기화</Button>
+      <AmButton onClick={() => simulate("sent")}>발송 성공 체험</AmButton>
+      <AmButton onClick={() => simulate("failed")}>발송 실패 체험</AmButton>
+      <AmButton onClick={() => simulate("pending")}>결과 확인 중 체험</AmButton>
+      <AmButton onClick={()=>refund("processing")}>환불 처리 시작 체험</AmButton>
+      <AmButton onClick={()=>refund("completed")}>환불 완료 체험</AmButton>
+      <AmButton onClick={() => { wallet.current = empty(); hold.current = false; setError(""); setSnapshot(empty()); setRevision(n => n + 1); }}>체험 초기화</AmButton>
     </div>
     {error && <p role="alert" className="type-body-sm">{error}</p>}
     <AlimtalkWalletSettings key={revision} initial={snapshot} action={action} menuId="local-wallet" />

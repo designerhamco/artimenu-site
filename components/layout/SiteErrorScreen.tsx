@@ -30,7 +30,7 @@ export default function SiteErrorScreen({ code, title, description, children }: 
 export function SiteErrorBackButton() {
   const router = useRouter();
   return (
-    <button type="button" className="site-button site-button-outline" onClick={() => {
+    <button type="button" className="am-btn" onClick={() => {
       if (history.length > 1) router.back();
       else router.push("/");
     }}>이전으로</button>
@@ -38,5 +38,5 @@ export function SiteErrorBackButton() {
 }
 
 export function SiteErrorHomeLink({ label = "홈으로" }: { label?: string }) {
-  return <Link href="/" className="site-button site-button-primary">{label}</Link>;
+  return <Link href="/" className="am-btn am-btn-primary">{label}</Link>;
 }

@@ -175,7 +175,7 @@ async function requireMenuImageAccess(menuId: string) {
     }
 
     return {
-      error: jsonError("메뉴판 권한을 확인하지 못했습니다.", 500),
+      error: jsonError("메뉴판 권한을 확인하지 못했어요.", 500),
       menuSite: null,
       supabase: null,
     };
@@ -190,11 +190,11 @@ async function requireMenuImageAccess(menuId: string) {
     .maybeSingle();
 
   if (error) {
-    return { error: jsonError(`메뉴판 권한 확인에 실패했습니다: ${error.message}`, 500), menuSite: null, supabase: null };
+    return { error: jsonError(`메뉴판 권한 확인에 실패했어요: ${error.message}`, 500), menuSite: null, supabase: null };
   }
 
   if (!menuSite) {
-    return { error: jsonError("메뉴판을 찾을 수 없거나 권한이 없습니다.", 404), menuSite: null, supabase: null };
+    return { error: jsonError("메뉴판을 찾을 수 없거나 권한이 없어요.", 404), menuSite: null, supabase: null };
   }
 
   return { error: null, menuSite, supabase };
@@ -294,7 +294,7 @@ async function getTargetRecord(
   }
 
   if (!recordId) {
-    return { record: null, error: jsonError("recordId가 없습니다.") };
+    return { record: null, error: jsonError("recordId가 없어요.") };
   }
 
   if (target === "menu-item") {
@@ -306,11 +306,11 @@ async function getTargetRecord(
       .maybeSingle();
 
     if (error) {
-      return { record: null, error: jsonError(`메뉴 아이템 확인에 실패했습니다: ${error.message}`, 500) };
+      return { record: null, error: jsonError(`메뉴 아이템 확인에 실패했어요: ${error.message}`, 500) };
     }
 
     return {
-      error: data ? null : jsonError("메뉴 아이템을 찾을 수 없습니다.", 404),
+      error: data ? null : jsonError("메뉴 아이템을 찾을 수 없어요.", 404),
       record: data ? { menuId, slug: menuSite.slug, imageUrl: data.image_url, imagePath: data.image_path } : null,
     };
   }
@@ -324,11 +324,11 @@ async function getTargetRecord(
       .maybeSingle();
 
     if (error) {
-      return { record: null, error: jsonError(`이벤트 확인에 실패했습니다: ${error.message}`, 500) };
+      return { record: null, error: jsonError(`이벤트 확인에 실패했어요: ${error.message}`, 500) };
     }
 
     return {
-      error: data ? null : jsonError("이벤트를 찾을 수 없습니다.", 404),
+      error: data ? null : jsonError("이벤트를 찾을 수 없어요.", 404),
       record: data ? { menuId, slug: menuSite.slug, imageUrl: data.event_image_url, imagePath: data.event_image_path } : null,
     };
   }
@@ -341,11 +341,11 @@ async function getTargetRecord(
     .maybeSingle();
 
   if (error) {
-    return { record: null, error: jsonError(`셰프/인물 확인에 실패했습니다: ${error.message}`, 500) };
+    return { record: null, error: jsonError(`셰프/인물 확인에 실패했어요: ${error.message}`, 500) };
   }
 
   return {
-    error: data ? null : jsonError("셰프/인물 정보를 찾을 수 없습니다.", 404),
+    error: data ? null : jsonError("셰프/인물 정보를 찾을 수 없어요.", 404),
     record: data ? { menuId, slug: menuSite.slug, imageUrl: data.chef_image_url, imagePath: data.chef_image_path } : null,
   };
 }
@@ -405,19 +405,19 @@ export async function POST(request: Request) {
   const file = formData.get("file");
 
   if (!isImageTarget(target)) {
-    return jsonError("이미지 대상이 올바르지 않습니다.");
+    return jsonError("이미지 대상이 올바르지 않아요.");
   }
 
   if (!menuId) {
-    return jsonError("menuId가 없습니다.");
+    return jsonError("menuId가 없어요.");
   }
 
   if (!isSafeDraftRecordId(recordId)) {
-    return jsonError("이미지 대상 ID가 올바르지 않습니다.");
+    return jsonError("이미지 대상 ID가 올바르지 않아요.");
   }
 
   if (!(file instanceof File)) {
-    return jsonError("업로드할 파일이 없습니다.");
+    return jsonError("업로드할 파일이 없어요.");
   }
 
   const validationMessage = validateImageUploadFile(file, target);
@@ -431,12 +431,12 @@ export async function POST(request: Request) {
   if (access.error || !access.menuSite || !access.supabase) return access.error;
   const { supabase, menuSite } = access;
   if (patternUpload && !supportsMenuPatternBands(menuSite.template_key, menuSite.settings)) {
-    return jsonError("이 템플릿은 패턴 띠를 지원하지 않습니다.");
+    return jsonError("이 템플릿은 패턴 띠를 지원하지 않아요.");
   }
   const { record, error } = await getTargetRecord(supabase, menuSite, target, menuId, recordId);
 
   if (error || !record) {
-    return error ?? jsonError("이미지 정보를 찾을 수 없습니다.", 404);
+    return error ?? jsonError("이미지 정보를 찾을 수 없어요.", 404);
   }
 
   const expectedPrefix = getPathPrefix(target, menuId, recordId);
@@ -448,7 +448,7 @@ export async function POST(request: Request) {
 
   const original = await file.arrayBuffer();
   const bytes = patternUpload ? await prepareMenuPatternBandImage(original) : original;
-  if (!bytes) return jsonError("정사각형 정지 이미지를 선택해주세요.");
+  if (!bytes) return jsonError("정사각형 정지 이미지를 선택해 주세요.");
   const { error: uploadError } = await supabase.storage.from(BUCKET).upload(nextPath, bytes, {
     cacheControl: "31536000",
     contentType: patternUpload ? "image/webp" : file.type,
@@ -456,7 +456,7 @@ export async function POST(request: Request) {
   });
 
   if (uploadError) {
-    return jsonError(`이미지 업로드에 실패했습니다: ${uploadError.message}`, 500);
+    return jsonError(`이미지 업로드에 실패했어요: ${uploadError.message}`, 500);
   }
 
   const {
@@ -477,7 +477,7 @@ export async function POST(request: Request) {
       await supabase.storage.from(BUCKET).remove([nextPath]);
     }
 
-    return jsonError(`이미지 정보 저장에 실패했습니다: ${updateError.message}`, 500);
+    return jsonError(`이미지 정보 저장에 실패했어요: ${updateError.message}`, 500);
   }
 
   if (safePreviousPath && safePreviousPath !== nextPath) {
@@ -500,19 +500,19 @@ export async function DELETE(request: Request) {
   const recordId = typeof body?.recordId === "string" ? body.recordId.trim() : "";
 
   if (!isImageTarget(target)) {
-    return jsonError("이미지 대상이 올바르지 않습니다.");
+    return jsonError("이미지 대상이 올바르지 않아요.");
   }
 
   if (!menuId) {
-    return jsonError("menuId가 없습니다.");
+    return jsonError("menuId가 없어요.");
   }
 
   if (!isSafeDraftRecordId(recordId)) {
-    return jsonError("이미지 대상 ID가 올바르지 않습니다.");
+    return jsonError("이미지 대상 ID가 올바르지 않아요.");
   }
 
   if (isDraftImageTarget(target)) {
-    return jsonError("임시 이미지는 저장 전 삭제 API를 사용하지 않습니다.");
+    return jsonError("임시 이미지는 저장 전 삭제 API를 사용하지 않아요.");
   }
 
   const access = await requireMenuImageAccess(menuId);
@@ -521,24 +521,24 @@ export async function DELETE(request: Request) {
   const { record, error } = await getTargetRecord(supabase, menuSite, target, menuId, recordId);
 
   if (error || !record) {
-    return error ?? jsonError("이미지 정보를 찾을 수 없습니다.", 404);
+    return error ?? jsonError("이미지 정보를 찾을 수 없어요.", 404);
   }
 
   if (record.imagePath) {
     if (!record.imagePath.startsWith(getPathPrefix(target, menuId, recordId))) {
-      return jsonError("저장된 이미지 경로가 해당 메뉴판에 속하지 않습니다.", 409);
+      return jsonError("저장된 이미지 경로가 해당 메뉴판에 속하지 않아요.", 409);
     }
     const { error: removeError } = await supabase.storage.from(BUCKET).remove([record.imagePath]);
 
     if (removeError) {
-      return jsonError(`Storage 이미지 삭제에 실패했습니다: ${removeError.message}`, 500);
+      return jsonError(`Storage 이미지 삭제에 실패했어요: ${removeError.message}`, 500);
     }
   }
 
   const { error: updateError } = await updateImageRecord(supabase, target, menuId, recordId, null, null);
 
   if (updateError) {
-    return jsonError(`이미지 정보 삭제에 실패했습니다: ${updateError.message}`, 500);
+    return jsonError(`이미지 정보 삭제에 실패했어요: ${updateError.message}`, 500);
   }
 
   revalidateMenuPaths(menuId, record.slug);

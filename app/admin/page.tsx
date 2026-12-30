@@ -120,14 +120,14 @@ function getErrorMessage(error?: string) {
 
 function getAdminActionButtonClassName(tone: "primary" | "secondary" | "danger") {
   if (tone === "primary") {
-    return "site-button site-button-primary";
+    return "am-btn am-btn-primary";
   }
 
   if (tone === "danger") {
-    return "site-button site-button-outline-danger";
+    return "am-btn am-btn-danger";
   }
 
-  return "site-button site-button-secondary";
+  return "am-btn";
 }
 
 async function getTableCount(
@@ -188,7 +188,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/mypage"
-                className="site-button site-button-primary flex items-center justify-center"
+                className="am-btn am-btn-primary flex"
               >
                 마이페이지로 이동
               </Link>
@@ -317,11 +317,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
           </div>
 
           <div className="site-action-row">
-            <Link href="/admin/announcements" className="site-button site-button-secondary">공지사항 관리</Link>
-            <Link href="/admin/alimtalk-refunds" className="site-button site-button-secondary">알림톡 환불 관리</Link>
+            <Link href="/admin/announcements" className="am-btn">공지사항 관리</Link>
+            <Link href="/admin/alimtalk-refunds" className="am-btn">알림톡 환불 관리</Link>
             <Link
               href="/mypage"
-              className="site-button site-button-outline"
+              className="am-btn"
             >
               마이페이지
             </Link>
@@ -423,7 +423,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                   <Link
                     key={filter.value}
                     href={href}
-                    className={`site-button ${isActive ? "site-button-primary" : "site-button-secondary"}`}
+                    className={`am-btn ${isActive ? "am-btn-primary" : ""}`}
                   >
                     {filter.label}
                   </Link>
@@ -475,7 +475,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                         이전
                       </Link>
                     ) : (
-                <button type="button" disabled className="site-button site-button-outline">
+                <button type="button" disabled className="am-btn">
                         이전
                 </button>
                     )}
@@ -490,7 +490,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                         다음
                       </Link>
                     ) : (
-                <button type="button" disabled className="site-button site-button-outline">
+                <button type="button" disabled className="am-btn">
                         다음
                 </button>
                     )}

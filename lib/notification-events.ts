@@ -18,18 +18,18 @@ export const LONG_INACTIVE_ACCOUNT_NOTICE = {
   enabled: false,
   inactiveAfterDays: 365,
   eventType: "account_inactive_1year_notice",
-  basis: "가입 후 1년이 아니라 auth.users.last_sign_in_at 기준 1년 이상 미접속 계정을 검토합니다.",
+  basis: "가입 후 1년이 아니라 auth.users.last_sign_in_at 기준 1년 이상 미접속 계정을 검토해요.",
   exclusions: [
     "active 유료 구독 계정",
     "active 개인 체험 계정",
     "active 메뉴판 또는 서비스 권한이 있는 계정",
   ],
-  todo: "장기 미접속 1년 고지는 event_type/DB 정책 확정 후 dry-run부터 활성화합니다.",
+  todo: "장기 미접속 1년 고지는 event_type/DB 정책 확정 후 dry-run부터 활성화해요.",
 } as const;
 
 export const ACCOUNT_DELETION_RETENTION_POLICY = {
   enabled: false,
-  todo: "회원탈퇴 후 데이터 파기 기준일은 탈퇴 기능/보관 정책 확정 후 연결합니다.",
+  todo: "회원탈퇴 후 데이터 파기 기준일은 탈퇴 기능/보관 정책 확정 후 연결해요.",
 } as const;
 
 export type NotificationEventType =

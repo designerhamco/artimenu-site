@@ -1,5 +1,5 @@
 import type { OrderPointKind } from "./order-point-policy";
-export const ORDER_POINT_DUPLICATE_NAME_MESSAGE = "이미 사용 중인 이름입니다. 다른 이름으로 변경해 주세요.";
+export const ORDER_POINT_DUPLICATE_NAME_MESSAGE = "이미 사용 중인 이름이에요. 다른 이름으로 변경해 주세요.";
 export type OrderPointLabelError = { value: string; message: string };
 type NamedPoint = { id: string; label: string; kind?: OrderPointKind };
 export const orderPointNameKey = (name: string) => name.trim().toLowerCase();

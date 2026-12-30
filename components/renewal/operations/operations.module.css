@@ -3,7 +3,7 @@
  * sections, price band, last cards). Colours, corners and type come from tokens.css and typography.css; places and
  * stage sizes are the canvas's own numbers.
  */
-.page { --view:calc(100svh / var(--home-zoom)); --line:#d6d6d6; --going:#1f6fe5; }
+.page { --view:calc(100svh / var(--home-zoom)); --line:#d6d6d6; --going:var(--ds-info); }
 .page .hero h1 { color:#fff; }
 .page [data-hit="true"] { transform:scale(.95); filter:brightness(.86); }
 
@@ -43,7 +43,7 @@
 .step[data-day-step="결제"] { --wait:1.6s; }
 .page .step > p { margin-bottom:24px; font-size:var(--site-type-20); line-height:1.5; font-weight:var(--ds-fw-bold); }
 .box { position:relative; width:394px; box-sizing:border-box; padding:22px 24px; border-radius:var(--ds-radius); background:#fff; box-shadow:0 0 0 1px #e8e8e8,0 16px 40px rgb(0 0 0 / 10%); font-size:var(--site-type-16); text-align:left; zoom:1.32; }
-.step[data-day-step="주문"] .box { box-shadow:inset 4px 0 0 var(--ds-accent),0 0 0 1px #e8e8e8,0 16px 40px rgb(0 0 0 / 10%); }
+.step[data-day-step="주문"] .box { border-top-left-radius:0; border-bottom-left-radius:0; box-shadow:inset 4px 0 0 var(--ds-accent),0 0 0 1px #e8e8e8,0 16px 40px rgb(0 0 0 / 10%); }
 .row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .row b { font-size:var(--site-type-24); line-height:1.35; letter-spacing:var(--ds-ls-title); font-weight:var(--ds-fw-heavy); }
 .row b[data-size="price"] { font-size:var(--site-type-20); }
@@ -71,7 +71,7 @@
 .page .lines p { display:flex; gap:9px; font-size:var(--site-type-16); line-height:1.75; font-weight:var(--ds-fw-bold); }
 .late { display:flex; align-items:center; justify-content:space-between; margin-top:16px; padding-top:14px; border-top:1px solid #ececec; }
 .late b { font-size:var(--site-type-18); font-weight:var(--ds-fw-heavy); }
-.late span { padding:6px 12px; border-radius:var(--ds-radius); background:#fdeeee; color:#e00000; line-height:1.5; font-weight:var(--ds-fw-bold); }
+.late span { padding:6px 12px; border-radius:var(--ds-radius); background:#fdeeee; color:var(--ds-error); line-height:1.5; font-weight:var(--ds-fw-bold); }
 .page .request { margin:10px 0 8px; font-size:var(--site-type-26); line-height:1.4; letter-spacing:var(--ds-ls-title); font-weight:var(--ds-fw-heavy); }
 .waiter { display:grid; width:26px; height:26px; place-items:center; border-radius:50%; background:var(--going); color:#fff; font-size:var(--site-type-13); font-style:normal; font-weight:var(--ds-fw-heavy); }
 

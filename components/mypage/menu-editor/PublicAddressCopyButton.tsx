@@ -13,10 +13,10 @@ export default function PublicAddressCopyButton({ url, appearance }: { url: stri
     try {
       await navigator.clipboard.writeText(new URL(url, window.location.origin).toString());
       setCopied(true);
-      toast.success("공개 주소를 복사했습니다.");
+      toast.success("공개 주소를 복사했어요.");
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      toast.error("주소를 복사하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      toast.error("주소를 복사하지 못했어요. 잠시 후 다시 시도해 주세요.");
     }
   }
 
@@ -24,7 +24,7 @@ export default function PublicAddressCopyButton({ url, appearance }: { url: stri
     <button
       type="button"
       onClick={copy}
-      className={appearance === "renewal" ? "am-btn am-btn-icon" : "site-button site-button-outline site-button-icon"}
+      className={appearance === "renewal" ? "am-btn am-btn-icon" : "am-btn am-btn-icon am-btn-ghost"}
       data-icon-size={appearance === "renewal" ? undefined : "compact"}
       aria-label={copied ? "공개 주소 복사 완료" : "공개 주소 복사"}
     >

@@ -35,5 +35,4 @@ test("semantic site sections remain visible without adding shadows", () => {
   const styles = readSource("../styles/ui-system.css");
 
   assert.match(styles, /\.site-section,\s*\.site-card \{[\s\S]*?border: 1px solid var\(--ui-border\);[\s\S]*?border-radius: var\(--ui-radius-surface\);[\s\S]*?background: var\(--ui-surface\);[\s\S]*?box-shadow: none;/);
-  assert.match(styles, /\.site-card-empty \{[\s\S]*?border-style: dashed;[\s\S]*?background: var\(--ui-surface\) !important;/);
 });

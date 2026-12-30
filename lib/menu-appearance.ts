@@ -98,11 +98,11 @@ export function menuAppearanceFromForm(form: Pick<FormData,"get">): MenuAppearan
   for (const key of IMAGE_RADIUS_KEYS) {
     const value = form.get(`image_radius_${key}`);
     if (value == null || value === "") continue;
-    if (typeof value !== "string" || !/^\d+$/.test(value) || Number(value) > MAX_IMAGE_RADIUS) throw new Error(`이미지 라운드는 0~${MAX_IMAGE_RADIUS}px 정수로 입력해주세요.`);
+    if (typeof value !== "string" || !/^\d+$/.test(value) || Number(value) > MAX_IMAGE_RADIUS) throw new Error(`이미지 라운드는 0~${MAX_IMAGE_RADIUS}px 정수로 입력해 주세요.`);
     radii[key] = Number(value);
   }
   const chipShape = form.get("chip_shape"), albumImageRatio = form.get("album_image_ratio");
-  if (!CHIP_SHAPES.includes(chipShape as ChipShape) || !ALBUM_IMAGE_RATIOS.includes(albumImageRatio as AlbumImageRatio)) throw new Error("이미지·텍스트칩 모양 선택값이 올바르지 않습니다.");
+  if (!CHIP_SHAPES.includes(chipShape as ChipShape) || !ALBUM_IMAGE_RATIOS.includes(albumImageRatio as AlbumImageRatio)) throw new Error("이미지·텍스트칩 모양 선택값이 올바르지 않아요.");
   return normalizeMenuAppearance({ imageRadii: radii, chipShape, albumImageRatio });
 }
 export function menuAppearanceStyle(appearance: MenuAppearance, supportsShapes: boolean, album: boolean): CSSProperties {

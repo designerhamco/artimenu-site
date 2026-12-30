@@ -192,9 +192,9 @@ export default async function ConvertPersonalTrialPage({ params }: PageProps) {
       <main className="site-management-scope site-gutter site-page-spacing-compact min-h-screen bg-white text-zinc-950">
         <div className="mx-auto w-full max-w-[var(--site-content-width)]">
           <SitePageHeader title="월 구독 전환" descriptionPurpose="content"
-            description="새 메뉴판을 만들지 않고, 기존 개인 체험 메뉴판을 그대로 이어서 월 구독으로 전환합니다."
+            description="새 메뉴판을 만들지 않고, 기존 개인 체험 메뉴판을 그대로 이어서 월 구독으로 전환해요."
             breadcrumbs={[{ label: "마이페이지", href: "/mypage" }, { label: "내 메뉴판", href: "/mypage?tab=menus" }, { label: "월 구독 전환" }]}
-            actions={<Link href="/mypage" className="site-button site-button-secondary">마이페이지로 돌아가기</Link>} />
+            actions={<Link href="/mypage" className="am-btn">마이페이지로 돌아가기</Link>} />
 
           <section className="site-card mb-6 p-5 sm:p-7">
             <div className="flex flex-col justify-between gap-5 md:flex-row md:items-start">
@@ -214,18 +214,18 @@ export default async function ConvertPersonalTrialPage({ params }: PageProps) {
             </dl>
             {entitlementsError && (
               <p className="site-notice site-notice-warning mt-4 p-4">
-                이용 상태 정보를 완전히 불러오지 못해 일부 정보는 메뉴판 저장값 기준으로 표시됩니다: {entitlementsError.message}
+                이용 상태 정보를 완전히 불러오지 못해 일부 정보는 메뉴판 저장값 기준으로 표시돼요: {entitlementsError.message}
               </p>
             )}
           </section>
 
           {isPendingDelete ? (
             <section className="rounded-none bg-amber-50 p-8 text-center">
-              <h2 className="type-subsection-title text-amber-900">고객지원 문의가 필요합니다</h2>
+              <h2 className="type-subsection-title text-amber-900">고객지원 문의가 필요해요</h2>
               <p className="mx-auto mt-3 max-w-2xl break-keep text-copy font-medium leading-relaxed text-amber-800">
-                복구 가능 기간이 종료되었습니다. 데이터 복구 가능 여부는 고객지원으로 문의해주세요.
+                복구 가능 기간이 종료됐어요. 데이터 복구 가능 여부는 고객지원으로 문의해 주세요.
               </p>
-              <Link href="/mypage/inquiries" className="site-button site-button-outline mt-6 inline-flex items-center justify-center">
+              <Link href="/mypage/inquiries" className="am-btn mt-6">
                 고객지원 문의
               </Link>
             </section>

@@ -9,7 +9,7 @@
 .am-qp-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #777; white-space: nowrap; }
 .am-qp-dot > i { width: 6px; height: 6px; border-radius: 50%; background: #999; }
 .am-qp-dot[data-on] { color: #000; }
-.am-qp-dot[data-on] > i { background: #0a8a4a; }
+.am-qp-dot[data-on] > i { background: var(--ds-success); }
 .am-qp-rep > .am-qr-preview { justify-self: stretch; display: grid; place-items: center; width: auto; height: auto; aspect-ratio: 1; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; }
 .am-qp-rep > .am-qr-preview > img { width: 72%; height: auto; }
 .am-qp-rep > .am-qr-preview[data-disabled] { opacity: .35; }

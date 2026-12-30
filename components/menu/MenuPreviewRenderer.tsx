@@ -108,7 +108,7 @@ function DetailList({ rows }: { rows: { label: string; value: string | null | un
   const visibleRows = rows.filter((row) => row.value);
 
   if (visibleRows.length === 0) {
-    return <EmptyState>입력된 상세 정보가 없습니다.</EmptyState>;
+    return <EmptyState>입력된 상세 정보가 없어요.</EmptyState>;
   }
 
   return (
@@ -287,7 +287,7 @@ function MenuPagesSection({ data, capabilities }: { data: MenuPreviewRendererPro
   return (
     <PreviewSection title="메뉴">
       {!hasVisibleMenu ? (
-        <EmptyState>표시할 메뉴 페이지, 카테고리 또는 아이템이 없습니다.</EmptyState>
+        <EmptyState>표시할 메뉴 페이지, 카테고리 또는 아이템이 없어요.</EmptyState>
       ) : (
         <div className="space-y-8">
           {data.pages.map((page) => {

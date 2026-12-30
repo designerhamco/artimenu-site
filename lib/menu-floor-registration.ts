@@ -4,11 +4,11 @@ export type RegisteredFloorPoint = { pointId: string; roomId: string; operationI
 
 /** Persist only an explicit restoration; ordinary creations use the draft-only helper below. */
 export async function saveRegisteredFloorPoint(saved: FloorPlanSnapshot, point: RegisteredFloorPoint, save: (revision: number, document: FloorDocument) => Promise<FloorSaveResult>): Promise<FloorSaveResult> {
-  if (!saved.available || !saved.document.rooms.some(room => room.id === point.roomId)) return { status: "error", message: "등록할 룸을 확인하지 못했습니다. 룸을 저장한 뒤 다시 시도해 주세요." };
+  if (!saved.available || !saved.document.rooms.some(room => room.id === point.roomId)) return { status: "error", message: "등록할 룸을 확인하지 못했어요. 룸을 저장한 뒤 다시 시도해 주세요." };
   const existing = saved.document.placements.find(placement => placement.pointId === point.pointId);
   const placementBase = existing && existing.roomId !== point.roomId ? removeFloorPlacement(saved.document, point.pointId) : saved.document;
   const document = placeNewFloorPoints(readableFloorDocument(placementBase), [point.pointId], point.roomId);
-  if (!document.placements.some(item => item.pointId === point.pointId)) return { status: "error", message: "배치할 수 있는 항목 수를 초과했습니다." };
+  if (!document.placements.some(item => item.pointId === point.pointId)) return { status: "error", message: "배치할 수 있는 항목 수를 초과했어요." };
   if (document === saved.document) return { status: "success", document, revision: saved.revision };
   return save(saved.revision, document);
 }

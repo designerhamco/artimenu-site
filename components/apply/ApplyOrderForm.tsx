@@ -2646,7 +2646,7 @@ export default function ApplyOrderForm({
 
         {isMenuService && (<section className="order-3 site-checkout-section">
           <h2 className="type-subsection-title">디자인 선택</h2>
-          <div className="my-5 flex flex-wrap gap-2">{(["standard", "designer"] as const).map(kind => <button type="button" key={kind} className="site-button site-button-outline" aria-pressed={selectedDesignKind === kind} onClick={() => {
+          <div className="my-5 flex flex-wrap gap-2">{(["standard", "designer"] as const).map(kind => <button type="button" key={kind} className="am-btn" aria-pressed={selectedDesignKind === kind} onClick={() => {
             const design = catalogDesigns.find(d => d.service === (activeDiningTier === "multi" ? "dining" : "basic") && d.kind === kind);
             if (!design) return; setSelectedMenuDesignId(design.id); setAppliedPromotion(undefined);
             setForm(current => ({...current, template_key: design.templateKey as TemplateKey, template_category: getTemplateCategoryFromKey(design.templateKey) ?? current.template_category}));
@@ -2953,7 +2953,7 @@ export default function ApplyOrderForm({
                       type="button"
                       onClick={handleBusinessVerificationCheck}
                       disabled={businessVerificationState.type === "checking"}
-                      className="site-button site-button-primary inline-flex shrink-0 items-center justify-center"
+                      className="am-btn am-btn-primary shrink-0"
                     >
                       {businessVerificationState.type === "checking" ? <LoadingSpinner className="h-3.5 w-3.5" /> : null}
                       {businessVerificationState.type === "checking" ? "확인 중..." : "사업자 정보 확인"}
@@ -3046,7 +3046,7 @@ export default function ApplyOrderForm({
                     <button
                       type="button"
                       onClick={handleApplyPromotionCode}
-                      className="site-button site-button-primary shrink-0"
+                      className="am-btn am-btn-primary shrink-0"
                     >
                       {isOpenPromotionApplied ? "적용됨" : "적용"}
                     </button>
@@ -3119,7 +3119,7 @@ export default function ApplyOrderForm({
                       <button
                         type="button"
                         onClick={() => setActiveAgreement(key)}
-                        className="site-button site-button-link site-consent-detail"
+                        className="am-btn am-btn-link site-consent-detail"
                       >
                         자세히 보기
                       </button>
@@ -3189,7 +3189,7 @@ export default function ApplyOrderForm({
                   !normalizeRecoverablePaymentId(recoveryPaymentIdInput || pendingPaymentCompletion?.paymentId || "") ||
                   (isSubscriptionProduct && !recoverySubscriptionIdInput.trim())
                 }
-                className="site-button site-button-outline mt-3"
+                className="am-btn mt-3"
               >
                 결제창 없이 후처리만 재시도
               </button>
@@ -3211,8 +3211,7 @@ export default function ApplyOrderForm({
             type="button"
             onClick={handlePayment}
             disabled={paymentButtonDisabled}
-            data-purpose="primary-action"
-            data-button-width="full" className="site-button site-button-primary mt-6"
+            data-purpose="primary-action" className="am-btn am-btn-block am-btn-primary mt-6"
           >
             {activeProduct.product_key === personalTrialBasicProduct.product_key && paymentButtonLabel.includes("신청") ? "동의하고 첫 달 체험 시작하기" : isFormReady && !isLoading ? "동의하고 메뉴판 생성하기" : paymentButtonLabel}
           </button>
@@ -3475,7 +3474,7 @@ function TermsModal({ title, details, onClose }: { title: string; details: strin
         <div className="border-b border-zinc-100 p-6">
           <div className="flex items-start justify-between gap-4">
             <h3 className="type-subsection-title text-zinc-950">{title}</h3>
-            <button type="button" onClick={onClose} className="site-button site-button-outline">
+            <button type="button" onClick={onClose} className="am-btn">
               닫기
             </button>
           </div>
@@ -3489,7 +3488,7 @@ function TermsModal({ title, details, onClose }: { title: string; details: strin
           ))}
         </div>
         <div className="border-t border-zinc-100 p-6">
-          <button type="button" onClick={onClose} className="site-button site-button-primary">
+          <button type="button" onClick={onClose} className="am-btn am-btn-primary">
             확인
           </button>
         </div>

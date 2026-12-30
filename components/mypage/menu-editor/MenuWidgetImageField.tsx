@@ -90,14 +90,14 @@ export default function MenuWidgetImageField({
       const result = await response.json().catch(() => ({} as WidgetImageUploadResponse));
 
       if (!response.ok || !result.imageUrl || !result.imagePath) {
-        setError(result.message || result.error || "위젯 이미지를 업로드하지 못했습니다.");
+        setError(result.message || result.error || "위젯 이미지를 업로드하지 못했어요.");
         return;
       }
 
       setFileName(file.name);
       onChange({ imageUrl: result.imageUrl, imagePath: result.imagePath });
     } catch {
-      setError("위젯 이미지를 업로드하지 못했습니다.");
+      setError("위젯 이미지를 업로드하지 못했어요.");
     } finally {
       setIsUploading(false);
       onPendingChange?.(false);
@@ -120,11 +120,11 @@ export default function MenuWidgetImageField({
         const result = await response.json().catch(() => ({} as WidgetImageUploadResponse));
 
         if (!response.ok) {
-          setError(result.message || result.error || "임시 이미지를 삭제하지 못했습니다.");
+          setError(result.message || result.error || "임시 이미지를 삭제하지 못했어요.");
           return;
         }
       } catch {
-        setError("임시 이미지를 삭제하지 못했습니다.");
+        setError("임시 이미지를 삭제하지 못했어요.");
         return;
       } finally {
         setIsRemoving(false);
@@ -142,7 +142,7 @@ export default function MenuWidgetImageField({
         <span className="am-label">
           <label htmlFor={fileNameId}>위젯 이미지</label>
           <InfoTooltip label="위젯 이미지 안내">
-            PNG, JPG, WebP · 최대 5MB. 업로드된 이미지는 화면에 맞게 자동 최적화될 수 있습니다. 본인이 촬영했거나 사용 권한이 있는 이미지만 업로드해 주세요.
+            PNG, JPG, WebP · 최대 5MB. 업로드된 이미지는 화면에 맞게 자동 최적화될 수 있어요. 본인이 촬영했거나 사용 권한이 있는 이미지만 업로드해 주세요.
           </InfoTooltip>
         </span>
       </div>
@@ -168,7 +168,7 @@ export default function MenuWidgetImageField({
       <div className="site-action-row">
         <label htmlFor={fileNameId} className="type-label">위젯 이미지</label>
         <HelpTooltip label="위젯 이미지 업로드 주의사항" hover>
-          본인이 촬영했거나 사용 권한이 있는 이미지만 업로드해 주세요. 타인의 사진, 로고, 캐릭터, 상표를 무단으로 사용할 경우 서비스 이용이 제한될 수 있습니다.
+          본인이 촬영했거나 사용 권한이 있는 이미지만 업로드해 주세요. 타인의 사진, 로고, 캐릭터, 상표를 무단으로 사용할 경우 서비스 이용이 제한될 수 있어요.
         </HelpTooltip>
       </div>
       <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
@@ -176,18 +176,18 @@ export default function MenuWidgetImageField({
         onChange={event => { const file = event.currentTarget.files?.[0]; if (file) void uploadImage(file); }} />
       <div className="site-editor-file-row">
         <input id={fileNameId} aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined} className="site-field site-input" readOnly value={hasImage ? fileName || "등록된 이미지" : ""} placeholder="선택한 파일 없음" />
-        <button id={`${fileNameId}-choose`} aria-describedby={invalid ? errorId : undefined} type="button" className="site-button site-button-primary" disabled={isUploading || isRemoving}
+        <button id={`${fileNameId}-choose`} aria-describedby={invalid ? errorId : undefined} type="button" className="am-btn am-btn-primary" disabled={isUploading || isRemoving}
           onClick={() => fileInputRef.current?.click()}>{isUploading ? "업로드 중…" : hasImage ? "이미지 교체" : "파일 선택"}</button>
       </div>
       {hasImage && <div className="site-editor-image-preview">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {imageUrl && <img src={imageUrl} alt="" />}
-        <button type="button" className="site-button site-button-outline site-button-icon" data-icon-size="compact"
+        <button type="button" className="am-btn am-btn-icon am-btn-ghost" data-icon-size="compact"
           aria-label="위젯 이미지 삭제" disabled={isUploading || isRemoving} onClick={() => void removeImage()}><X /></button>
       </div>}
       <div className="site-stack-detail type-caption site-copy-muted">
         <p>메뉴판에 표시할 위젯 이미지를 등록하세요.</p>
-        <p>PNG, JPG, WebP · 최대 5MB. 업로드된 이미지는 화면에 맞게 자동 최적화될 수 있습니다.</p>
+        <p>PNG, JPG, WebP · 최대 5MB. 업로드된 이미지는 화면에 맞게 자동 최적화될 수 있어요.</p>
       </div>
       {localError && <p role="alert" className="site-notice site-notice-error type-body-sm">{localError}</p>}
     </div>;
@@ -207,7 +207,7 @@ export default function MenuWidgetImageField({
         <div className="min-w-0 flex-1">
           <label className="block text-support font-medium text-zinc-600">위젯 이미지</label>
           <p className="mt-1 break-keep text-support font-medium leading-relaxed text-zinc-600">
-            JPG, PNG, WebP 이미지를 업로드할 수 있습니다. 실제 공개 반영은 하단의 최종 저장 후 진행됩니다.
+            JPG, PNG, WebP 이미지를 업로드할 수 있어요. 실제 공개 반영은 하단의 최종 저장 후 진행돼요.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <input
@@ -221,7 +221,7 @@ export default function MenuWidgetImageField({
               }}
               className="hidden"
             />
-            <button type="button" disabled={isUploading || isRemoving} className="site-button site-button-primary" onClick={() => fileInputRef.current?.click()}>
+            <button type="button" disabled={isUploading || isRemoving} className="am-btn am-btn-primary" onClick={() => fileInputRef.current?.click()}>
               {isUploading ? "업로드 중…" : hasImage ? "이미지 교체" : "파일 선택"}
             </button>
             {hasImage && (
@@ -229,14 +229,14 @@ export default function MenuWidgetImageField({
                 type="button"
                 onClick={() => void removeImage()}
                 disabled={isUploading || isRemoving}
-                className="site-button site-button-outline"
+                className="am-btn"
               >
                 이미지 제거
               </button>
             )}
           </div>
           {currentImageIsUnsaved && (
-            <p className="mt-2 text-support font-medium text-amber-600">새 이미지가 임시 업로드되었습니다. 최종 저장 전까지는 공개 메뉴판에 반영되지 않습니다.</p>
+            <p className="mt-2 text-support font-medium text-amber-600">새 이미지가 임시 업로드됐어요. 최종 저장 전까지는 공개 메뉴판에 반영되지 않아요.</p>
           )}
           {localError && (
             <p className="site-notice site-notice-error mt-2 break-keep px-3 py-2 text-support font-medium leading-relaxed">{localError}</p>

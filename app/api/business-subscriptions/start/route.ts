@@ -201,8 +201,8 @@ async function createBusinessPaymentPaidNotification({
     const result = await createInAppNotificationOnce({
       userId,
       eventType: "payment_paid",
-      title: "결제가 완료되었습니다.",
-      message: "결제가 정상적으로 완료되었습니다. 결제/구독 내역에서 상세 내용을 확인할 수 있습니다.",
+      title: "결제가 완료됐어요.",
+      message: "결제가 정상적으로 완료됐어요. 결제/구독 내역에서 상세 내용을 확인할 수 있어요.",
       href: "/mypage?tab=payments",
       periodKey: `payment_paid:${paymentId}`,
       metadata: {
@@ -621,7 +621,7 @@ async function ensureBillingTables(adminSupabase: ReturnType<typeof createAdminC
     throw new BusinessSubscriptionRouteError(
       "business_subscription_insert",
       "BUSINESS_SUBSCRIPTIONS_TABLE_MISSING",
-      "business_subscriptions 테이블 migration 적용이 필요합니다.",
+      "business_subscriptions 테이블 migration 적용이 필요해요.",
       500,
       getSupabaseSafeDebug(subscriptionCheck.error)
     );
@@ -631,7 +631,7 @@ async function ensureBillingTables(adminSupabase: ReturnType<typeof createAdminC
     throw new BusinessSubscriptionRouteError(
       "business_subscription_insert",
       "BUSINESS_SUBSCRIPTIONS_TABLE_CHECK_FAILED",
-      "business_subscriptions 확인에 실패했습니다.",
+      "business_subscriptions 확인에 실패했어요.",
       500,
       getSupabaseSafeDebug(subscriptionCheck.error)
     );
@@ -643,7 +643,7 @@ async function ensureBillingTables(adminSupabase: ReturnType<typeof createAdminC
     throw new BusinessSubscriptionRouteError(
       "service_entitlement_insert",
       "SERVICE_ENTITLEMENTS_TABLE_MISSING",
-      "service_entitlements 테이블 migration 적용이 필요합니다.",
+      "service_entitlements 테이블 migration 적용이 필요해요.",
       500,
       getSupabaseSafeDebug(entitlementCheck.error)
     );
@@ -653,7 +653,7 @@ async function ensureBillingTables(adminSupabase: ReturnType<typeof createAdminC
     throw new BusinessSubscriptionRouteError(
       "service_entitlement_insert",
       "SERVICE_ENTITLEMENTS_TABLE_CHECK_FAILED",
-      "service_entitlements 확인에 실패했습니다.",
+      "service_entitlements 확인에 실패했어요.",
       500,
       getSupabaseSafeDebug(entitlementCheck.error)
     );
@@ -676,7 +676,7 @@ async function getVerifiedBusinessProfile(
     throw new BusinessSubscriptionRouteError(
       "business_profile_check",
       "BUSINESS_PROFILE_QUERY_FAILED",
-      "사업자 인증 정보 확인에 실패했습니다.",
+      "사업자 인증 정보 확인에 실패했어요.",
       500,
       getSupabaseSafeDebug(error)
     );
@@ -743,7 +743,7 @@ async function createPendingSubscription({
       throw new BusinessSubscriptionRouteError(
         "business_subscription_insert",
         "PURCHASE_ATTEMPT_ALREADY_EXISTS",
-        "동일 구매 시도가 이미 처리 중입니다. 새 결제를 시작하지 말고 잠시 후 기존 결과를 확인해주세요.",
+        "동일 구매 시도가 이미 처리 중이에요. 새 결제를 시작하지 말고 잠시 후 기존 결과를 확인해 주세요.",
         409,
         { subscriptionId }
       );
@@ -752,7 +752,7 @@ async function createPendingSubscription({
     throw new BusinessSubscriptionRouteError(
       "business_subscription_insert",
       "BUSINESS_SUBSCRIPTION_INSERT_FAILED",
-      "구독 준비 기록 생성에 실패했습니다.",
+      "구독 준비 기록 생성에 실패했어요.",
       500,
       getSupabaseSafeDebug(error)
     );
@@ -790,7 +790,7 @@ async function getCompletedBusinessProvisioning({
     throw new BusinessSubscriptionRouteError(
       "business_subscription_insert",
       "PURCHASE_ATTEMPT_QUERY_FAILED",
-      "기존 구매 처리 상태 확인에 실패했습니다.",
+      "기존 구매 처리 상태 확인에 실패했어요.",
       500,
       getSupabaseSafeDebug(error)
     );
@@ -820,7 +820,7 @@ async function getCompletedBusinessProvisioning({
     throw new BusinessSubscriptionRouteError(
       "business_subscription_insert",
       "PURCHASE_ATTEMPT_CONTEXT_MISMATCH",
-      "같은 구매 시도 ID가 다른 상품에 연결되어 있습니다. 관리자 확인이 필요합니다.",
+      "같은 구매 시도 ID가 다른 상품에 연결되어 있어요. 관리자 확인이 필요해요.",
       409,
       { subscriptionId, paymentId }
     );
@@ -834,7 +834,7 @@ async function getCompletedBusinessProvisioning({
     throw new BusinessSubscriptionRouteError(
       "business_subscription_insert",
       "PURCHASE_ATTEMPT_INCOMPLETE",
-      "동일 구매 시도가 이미 진행됐지만 완료되지 않았습니다. 새 결제를 시작하지 말고 기존 결제 후처리를 복구해주세요.",
+      "동일 구매 시도가 이미 진행됐지만 완료되지 않았어요. 새 결제를 시작하지 말고 기존 결제 후처리를 복구해 주세요.",
       409,
       {
         subscriptionId,
@@ -863,7 +863,7 @@ async function getCompletedBusinessProvisioning({
     throw new BusinessSubscriptionRouteError(
       "final_response",
       "PURCHASE_ATTEMPT_COMPLETION_QUERY_FAILED",
-      "기존 구매 결과 확인에 실패했습니다.",
+      "기존 구매 결과 확인에 실패했어요.",
       500,
       getSupabaseSafeDebug(relationError)
     );
@@ -887,7 +887,7 @@ async function getCompletedBusinessProvisioning({
     throw new BusinessSubscriptionRouteError(
       "final_response",
       "PURCHASE_ATTEMPT_REQUIRES_RECOVERY",
-      "결제는 확인되었지만 일부 연결 정보가 완료되지 않았습니다. 새 결제를 시작하지 말고 기존 결제 후처리를 복구해주세요.",
+      "결제는 확인되었지만 일부 연결 정보가 완료되지 않았어요. 새 결제를 시작하지 말고 기존 결제 후처리를 복구해 주세요.",
       409,
       {
         subscriptionId,
@@ -978,7 +978,7 @@ async function getRecoverableSubscription({
     throw new BusinessSubscriptionRouteError(
       "business_subscription_insert",
       "RECOVERY_SUBSCRIPTION_QUERY_FAILED",
-      "복구할 구독 준비 기록 확인에 실패했습니다.",
+      "복구할 구독 준비 기록 확인에 실패했어요.",
       500,
       getSupabaseSafeDebug(error)
     );
@@ -999,7 +999,7 @@ async function getRecoverableSubscription({
     throw new BusinessSubscriptionRouteError(
       "business_subscription_insert",
       "RECOVERY_SUBSCRIPTION_NOT_RECOVERABLE",
-      "복구 가능한 구독 기록을 찾지 못했습니다.",
+      "복구 가능한 구독 기록을 찾지 못했어요.",
       409,
       {
         hasSubscription: Boolean(subscription),
@@ -1039,7 +1039,7 @@ async function ensureNoConflictingPaymentRecords({
     throw new BusinessSubscriptionRouteError(
       "business_subscription_insert",
       "RECOVERY_CONFLICT_CHECK_FAILED",
-      "기존 결제 연결 확인에 실패했습니다.",
+      "기존 결제 연결 확인에 실패했어요.",
       500,
       getSupabaseSafeDebug(error)
     );
@@ -1054,7 +1054,7 @@ async function ensureNoConflictingPaymentRecords({
     throw new BusinessSubscriptionRouteError(
       "business_subscription_insert",
       "RECOVERY_PAYMENT_CONTEXT_CONFLICT",
-      "결제가 다른 구독 또는 메뉴판에 연결되어 있어 관리자 확인이 필요합니다.",
+      "결제가 다른 구독 또는 메뉴판에 연결되어 있어 관리자 확인이 필요해요.",
       409,
       {
         hasOrder: Boolean(order),
@@ -1109,7 +1109,7 @@ async function markSubscriptionActive({
     throw new BusinessSubscriptionRouteError(
       "business_subscription_insert",
       "BUSINESS_SUBSCRIPTION_ACTIVATE_FAILED",
-      "구독 기록 활성화에 실패했습니다.",
+      "구독 기록 활성화에 실패했어요.",
       500,
       getSupabaseSafeDebug(error)
     );
@@ -1123,7 +1123,7 @@ async function ensureSlugAvailable(adminSupabase: ReturnType<typeof createAdminC
     throw new BusinessSubscriptionRouteError(
       "menu_site_slug_validation",
       "MENU_SITE_SLUG_QUERY_FAILED",
-      "메뉴판 주소 확인에 실패했습니다.",
+      "메뉴판 주소 확인에 실패했어요.",
       500,
       getSupabaseSafeDebug(error)
     );
@@ -1133,7 +1133,7 @@ async function ensureSlugAvailable(adminSupabase: ReturnType<typeof createAdminC
     throw new BusinessSubscriptionRouteError(
       "menu_site_slug_validation",
       "MENU_SITE_SLUG_ALREADY_EXISTS",
-      "이미 사용 중인 공개 메뉴판 주소입니다.",
+      "이미 사용 중인 공개 메뉴판 주소예요.",
       409,
       { hasExistingMenuSite: true }
     );
@@ -1206,7 +1206,7 @@ async function createBusinessMenuSite({
         throw new BusinessSubscriptionRouteError(
           "menu_site_create",
           "MENU_SITE_PROVISIONING_QUERY_FAILED",
-          "동일 구독의 메뉴판 생성 상태 확인에 실패했습니다.",
+          "동일 구독의 메뉴판 생성 상태 확인에 실패했어요.",
           500,
           getSupabaseSafeDebug(existingProvisionedMenuError)
         );
@@ -1216,7 +1216,7 @@ async function createBusinessMenuSite({
         throw new BusinessSubscriptionRouteError(
           "menu_site_create",
           "MENU_SITE_PROVISIONING_IN_PROGRESS",
-          "동일 구독의 메뉴판 생성이 이미 진행 중입니다.",
+          "동일 구독의 메뉴판 생성이 이미 진행 중이에요.",
           409,
           { subscriptionId, menuSiteId: existingProvisionedMenu.id }
         );
@@ -1226,7 +1226,7 @@ async function createBusinessMenuSite({
         throw new BusinessSubscriptionRouteError(
           "menu_site_create",
           "MENU_SITE_SLUG_ALREADY_EXISTS",
-          "이미 사용 중인 공개 메뉴판 주소입니다.",
+          "이미 사용 중인 공개 메뉴판 주소예요.",
           409
         );
       }
@@ -1264,7 +1264,7 @@ async function createBusinessMenuSite({
           throw new BusinessSubscriptionRouteError(
             "menu_site_create",
             "MENU_SITE_PROVISIONING_IN_PROGRESS",
-            "동일 구독의 메뉴판 생성이 이미 진행 중입니다.",
+            "동일 구독의 메뉴판 생성이 이미 진행 중이에요.",
             409,
             { subscriptionId, menuSiteId: existingProvisionedMenu.id }
           );
@@ -1274,7 +1274,7 @@ async function createBusinessMenuSite({
       throw new BusinessSubscriptionRouteError(
         "menu_site_create",
         "MENU_SITE_CREATE_FAILED",
-        "사업자 메뉴판 생성에 실패했습니다.",
+        "사업자 메뉴판 생성에 실패했어요.",
         500,
         {
           ...getSupabaseSafeDebug(finalError),
@@ -1298,7 +1298,7 @@ async function createBusinessMenuSite({
     throw new BusinessSubscriptionRouteError(
       "menu_site_create",
       "MENU_SITE_CREATE_FAILED",
-      "사업자 메뉴판 생성에 실패했습니다.",
+      "사업자 메뉴판 생성에 실패했어요.",
       500,
       {
         insertPayloadKeys: Object.keys(insertPayload).join(","),
@@ -1328,7 +1328,7 @@ async function createBusinessMenuSite({
     throw new BusinessSubscriptionRouteError(
       "starter_preset_create",
       "STARTER_PRESET_CREATE_FAILED",
-      error instanceof Error ? error.message : "스타터 메뉴 데이터 생성에 실패했습니다.",
+      error instanceof Error ? error.message : "스타터 메뉴 데이터 생성에 실패했어요.",
       500,
       { menuSiteId: menuSite.id }
     );
@@ -1349,7 +1349,7 @@ async function getConvertibleMenuSite(adminSupabase: ReturnType<typeof createAdm
     throw new BusinessSubscriptionRouteError(
       "new_or_convert_precheck",
       "CONVERT_MENU_SITE_QUERY_FAILED",
-      "전환 대상 메뉴판 확인에 실패했습니다.",
+      "전환 대상 메뉴판 확인에 실패했어요.",
       500,
       getSupabaseSafeDebug(error)
     );
@@ -1368,7 +1368,7 @@ async function getEntitlements(adminSupabase: ReturnType<typeof createAdminClien
     throw new BusinessSubscriptionRouteError(
       "new_or_convert_precheck",
       "CONVERT_ENTITLEMENTS_QUERY_FAILED",
-      "이용 상태 확인에 실패했습니다.",
+      "이용 상태 확인에 실패했어요.",
       500,
       getSupabaseSafeDebug(error)
     );
@@ -1446,7 +1446,7 @@ async function updateConvertedMenuSite({
     throw new BusinessSubscriptionRouteError(
       "menu_site_create",
       "CONVERT_MENU_SITE_UPDATE_FAILED",
-      "기존 메뉴판 전환 상태 저장에 실패했습니다.",
+      "기존 메뉴판 전환 상태 저장에 실패했어요.",
       500,
       getSupabaseSafeDebug(error)
     );
@@ -1467,7 +1467,7 @@ async function archivePersonalTrialEntitlements(adminSupabase: ReturnType<typeof
     throw new BusinessSubscriptionRouteError(
       "service_entitlement_insert",
       "PERSONAL_TRIAL_ARCHIVE_FAILED",
-      "개인 체험 보관 상태 처리에 실패했습니다.",
+      "개인 체험 보관 상태 처리에 실패했어요.",
       500,
       getSupabaseSafeDebug(error)
     );
@@ -1503,7 +1503,7 @@ async function createBusinessEntitlement({
     throw new BusinessSubscriptionRouteError(
       "service_entitlement_insert",
       "BUSINESS_ENTITLEMENT_QUERY_FAILED",
-      "기존 사업자 이용 상태 확인에 실패했습니다.",
+      "기존 사업자 이용 상태 확인에 실패했어요.",
       500,
       getSupabaseSafeDebug(existingEntitlementError)
     );
@@ -1549,7 +1549,7 @@ async function createBusinessEntitlement({
     throw new BusinessSubscriptionRouteError(
       "service_entitlement_insert",
       "BUSINESS_ENTITLEMENT_INSERT_FAILED",
-      "사업자 이용 상태 생성에 실패했습니다.",
+      "사업자 이용 상태 생성에 실패했어요.",
       500,
       getSupabaseSafeDebug(error)
     );
@@ -1601,7 +1601,7 @@ async function createOrderAndPaymentRecords({
     throw new BusinessSubscriptionRouteError(
       "final_response",
       "ORDER_RECORD_QUERY_FAILED",
-      "기존 사업자 주문 기록 확인에 실패했습니다.",
+      "기존 사업자 주문 기록 확인에 실패했어요.",
       500,
       getSupabaseSafeDebug(existingOrderError)
     );
@@ -1618,7 +1618,7 @@ async function createOrderAndPaymentRecords({
       throw new BusinessSubscriptionRouteError(
         "final_response",
         "ORDER_RECORD_CONTEXT_MISMATCH",
-        "동일 결제의 주문 연결 정보가 일치하지 않아 관리자 확인이 필요합니다.",
+        "동일 결제의 주문 연결 정보가 일치하지 않아 관리자 확인이 필요해요.",
         409,
         { paymentId, menuSiteId }
       );
@@ -1636,7 +1636,7 @@ async function createOrderAndPaymentRecords({
         throw new BusinessSubscriptionRouteError(
           "final_response",
           "ORDER_RECORD_LINK_FAILED",
-          "기존 사업자 주문과 메뉴판 연결에 실패했습니다.",
+          "기존 사업자 주문과 메뉴판 연결에 실패했어요.",
           500,
           getSupabaseSafeDebug(orderLinkError)
         );
@@ -1681,7 +1681,7 @@ async function createOrderAndPaymentRecords({
           throw new BusinessSubscriptionRouteError(
             "final_response",
             "ORDER_RECORD_UNIQUE_CONFLICT",
-            "동일 결제의 주문 연결을 재확인할 수 없어 관리자 확인이 필요합니다.",
+            "동일 결제의 주문 연결을 재확인할 수 없어 관리자 확인이 필요해요.",
             409,
             { paymentId, menuSiteId }
           );
@@ -1690,7 +1690,7 @@ async function createOrderAndPaymentRecords({
         throw new BusinessSubscriptionRouteError(
           "final_response",
           "ORDER_RECORD_INSERT_FAILED",
-          "사업자 주문 기록 저장에 실패했습니다.",
+          "사업자 주문 기록 저장에 실패했어요.",
           500,
           getSupabaseSafeDebug(orderError)
         );
@@ -1710,7 +1710,7 @@ async function createOrderAndPaymentRecords({
     throw new BusinessSubscriptionRouteError(
       "final_response",
       "PAYMENT_RECORD_QUERY_FAILED",
-      "기존 사업자 결제 기록 확인에 실패했습니다.",
+      "기존 사업자 결제 기록 확인에 실패했어요.",
       500,
       getSupabaseSafeDebug(existingPaymentError)
     );
@@ -1725,7 +1725,7 @@ async function createOrderAndPaymentRecords({
       throw new BusinessSubscriptionRouteError(
         "final_response",
         "PAYMENT_RECORD_CONTEXT_MISMATCH",
-        "동일 결제의 주문 연결 정보가 일치하지 않아 관리자 확인이 필요합니다.",
+        "동일 결제의 주문 연결 정보가 일치하지 않아 관리자 확인이 필요해요.",
         409,
         { paymentId, orderId }
       );
@@ -1742,7 +1742,7 @@ async function createOrderAndPaymentRecords({
         throw new BusinessSubscriptionRouteError(
           "final_response",
           "PAYMENT_RECORD_LINK_FAILED",
-          "기존 사업자 결제와 주문 연결에 실패했습니다.",
+          "기존 사업자 결제와 주문 연결에 실패했어요.",
           500,
           getSupabaseSafeDebug(paymentLinkError)
         );
@@ -1781,7 +1781,7 @@ async function createOrderAndPaymentRecords({
         throw new BusinessSubscriptionRouteError(
           "final_response",
           "PAYMENT_RECORD_UNIQUE_CONFLICT",
-          "동일 결제의 결제 기록 연결을 재확인할 수 없어 관리자 확인이 필요합니다.",
+          "동일 결제의 결제 기록 연결을 재확인할 수 없어 관리자 확인이 필요해요.",
           409,
           { paymentId, orderId }
         );
@@ -1790,7 +1790,7 @@ async function createOrderAndPaymentRecords({
       throw new BusinessSubscriptionRouteError(
         "final_response",
         "PAYMENT_RECORD_INSERT_FAILED",
-        "사업자 결제 기록 저장에 실패했습니다.",
+        "사업자 결제 기록 저장에 실패했어요.",
         500,
         getSupabaseSafeDebug(paymentError)
       );
@@ -1810,7 +1810,7 @@ export async function POST(request: Request) {
     return jsonStepError({
       step: "auth_user_check",
       debugCode: "AUTH_REQUIRED",
-      message: "로그인이 필요합니다.",
+      message: "로그인이 필요해요.",
       status: 401,
     });
   }
@@ -1823,7 +1823,7 @@ export async function POST(request: Request) {
     return jsonStepError({
       step: "request_body_parse",
       debugCode: "INVALID_JSON_BODY",
-      message: "요청 본문이 올바른 JSON이 아닙니다.",
+      message: "요청 본문이 올바른 JSON이 아니에요.",
       status: 400,
       userId: user.id,
     });
@@ -1855,7 +1855,7 @@ export async function POST(request: Request) {
     return jsonStepError({
       step: "product_key_validation",
       debugCode: "INVALID_SUBSCRIPTION_PRODUCT",
-      message: "사업자 월/연 상품만 구독 결제로 처리할 수 있습니다.",
+      message: "사업자 월/연 상품만 구독 결제로 처리할 수 있어요.",
       status: 400,
       userId: user.id,
       mode,
@@ -1869,7 +1869,7 @@ export async function POST(request: Request) {
     return jsonStepError({
       step: "mode_validation",
       debugCode: "INVALID_MODE",
-      message: "구독 시작 모드가 올바르지 않습니다.",
+      message: "구독 시작 모드가 올바르지 않아요.",
       status: 400,
       userId: user.id,
       mode,
@@ -1886,7 +1886,7 @@ export async function POST(request: Request) {
     return jsonStepError({
       step: "free_trial_eligibility_check",
       debugCode: "FREE_TRIAL_PRODUCT_NOT_ELIGIBLE",
-      message: "30일 무료체험은 신규 월 구독 상품에만 적용할 수 있습니다.",
+      message: "30일 무료체험은 신규 월 구독 상품에만 적용할 수 있어요.",
       status: 400,
       userId: user.id,
       mode,
@@ -1900,7 +1900,7 @@ export async function POST(request: Request) {
     return jsonStepError({
       step: "new_or_convert_precheck",
       debugCode: "LEGACY_PRODUCT_NEW_PURCHASE_NOT_ALLOWED",
-      message: "기존 고객 전용 상품은 새로 신청할 수 없습니다. 현재 판매 중인 월 구독 상품을 선택해주세요.",
+      message: "기존 고객 전용 상품은 새로 신청할 수 없어요. 현재 판매 중인 월 구독 상품을 선택해 주세요.",
       status: 409,
       userId: user.id,
       mode,
@@ -1914,7 +1914,7 @@ export async function POST(request: Request) {
     return jsonStepError({
       step: "billing_key_presence_check",
       debugCode: "RECOVERY_PAYMENT_CONTEXT_MISSING",
-      message: "후처리 복구에는 paymentId와 실패 구독 기록 ID가 모두 필요합니다.",
+      message: "후처리 복구에는 paymentId와 실패 구독 기록 ID가 모두 필요해요.",
       status: 400,
       userId: user.id,
       mode,
@@ -1928,7 +1928,7 @@ export async function POST(request: Request) {
     return jsonStepError({
       step: "request_body_parse",
       debugCode: "PURCHASE_ATTEMPT_ID_REQUIRED",
-      message: "구매 시도 식별자가 없습니다. 결제창을 다시 열지 말고 신청 화면을 새로고침한 뒤 다시 진행해주세요.",
+      message: "구매 시도 식별자가 없어요. 결제창을 다시 열지 말고 신청 화면을 새로고침한 뒤 다시 진행해 주세요.",
       status: 400,
       userId: user.id,
       mode,
@@ -1947,7 +1947,7 @@ export async function POST(request: Request) {
     return jsonStepError({
       step: "product_key_validation",
       debugCode: "BILLING_CYCLE_MISMATCH",
-      message: "상품과 결제 주기가 일치하지 않습니다.",
+      message: "상품과 결제 주기가 일치하지 않아요.",
       status: 400,
       userId: user.id,
       mode,
@@ -1961,7 +1961,7 @@ export async function POST(request: Request) {
     return jsonStepError({
       step: "new_or_convert_precheck",
       debugCode: "DISPLAY_CONVERT_NOT_ALLOWED",
-      message: "아티메뉴 디스플레이 플랜은 기존 아티메뉴 다이닝 체험 메뉴판에서 바로 전환할 수 없습니다. 아티메뉴 디스플레이는 신규 신청으로 이용해주세요.",
+      message: "아티메뉴 디스플레이 플랜은 기존 아티메뉴 다이닝 체험 메뉴판에서 바로 전환할 수 없어요. 아티메뉴 디스플레이는 신규 신청으로 이용해 주세요.",
       status: 409,
       userId: user.id,
       mode,
@@ -1975,7 +1975,7 @@ export async function POST(request: Request) {
     return jsonStepError({
       step: "new_or_convert_precheck",
       debugCode: "DISPLAY_NEW_NOT_READY",
-      message: "아티메뉴 디스플레이 신규 사업자 신청은 전용 템플릿 준비 후 제공됩니다.",
+      message: "아티메뉴 디스플레이 신규 사업자 신청은 전용 템플릿 준비 후 제공돼요.",
       status: 409,
       userId: user.id,
       mode,
@@ -1989,7 +1989,7 @@ export async function POST(request: Request) {
     return jsonStepError({
       step: "business_profile_check",
       debugCode: "BUSINESS_PROFILE_ID_MISSING",
-      message: "사업자 인증 정보가 필요합니다.",
+      message: "사업자 인증 정보가 필요해요.",
       status: 400,
       userId: user.id,
       mode,
@@ -2009,7 +2009,7 @@ export async function POST(request: Request) {
       error,
       fallbackStep: "business_subscription_insert",
       fallbackDebugCode: "BILLING_TABLE_PRECHECK_FAILED",
-      fallbackMessage: "구독 결제 설정을 확인해주세요.",
+      fallbackMessage: "구독 결제 설정을 확인해 주세요.",
       userId: user.id,
       mode,
       productKey: product.productKey,
@@ -2027,7 +2027,7 @@ export async function POST(request: Request) {
       error,
       fallbackStep: "business_profile_check",
       fallbackDebugCode: "BUSINESS_PROFILE_QUERY_FAILED",
-      fallbackMessage: "사업자 인증 정보 확인에 실패했습니다.",
+      fallbackMessage: "사업자 인증 정보 확인에 실패했어요.",
       userId: user.id,
       mode,
       productKey: product.productKey,
@@ -2040,7 +2040,7 @@ export async function POST(request: Request) {
     return jsonStepError({
       step: "business_profile_check",
       debugCode: "BUSINESS_PROFILE_NOT_FOUND",
-      message: "사업자 인증 정보를 확인할 수 없습니다.",
+      message: "사업자 인증 정보를 확인할 수 없어요.",
       status: 404,
       userId: user.id,
       mode,
@@ -2054,7 +2054,7 @@ export async function POST(request: Request) {
     return jsonStepError({
       step: "business_profile_verified_check",
       debugCode: "BUSINESS_PROFILE_NOT_VERIFIED",
-      message: "인증 완료된 사업자 정보가 필요합니다.",
+      message: "인증 완료된 사업자 정보가 필요해요.",
       status: 403,
       userId: user.id,
       mode,
@@ -2079,8 +2079,8 @@ export async function POST(request: Request) {
           step: "free_trial_eligibility_check",
           debugCode: eligibility.reason,
           message: eligibility.reason === "FEATURE_DISABLED"
-            ? "30일 무료체험은 현재 신청할 수 없습니다. 일반 월결제를 이용해주세요."
-            : "30일 무료체험은 계정당 최초 1회만 이용할 수 있습니다.",
+            ? "30일 무료체험은 현재 신청할 수 없어요. 일반 월결제를 이용해 주세요."
+            : "30일 무료체험은 계정당 최초 1회만 이용할 수 있어요.",
           status: 409,
           userId: user.id,
           mode,
@@ -2094,7 +2094,7 @@ export async function POST(request: Request) {
         error,
         fallbackStep: "free_trial_eligibility_check",
         fallbackDebugCode: "FREE_TRIAL_ELIGIBILITY_CHECK_FAILED",
-        fallbackMessage: "30일 무료체험 이용 가능 여부를 확인하지 못했습니다.",
+        fallbackMessage: "30일 무료체험 이용 가능 여부를 확인하지 못했어요.",
         userId: user.id,
         mode,
         productKey: product.productKey,
@@ -2123,7 +2123,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         ok: true,
         step: "final_response",
-        message: "이미 처리된 구독 결제입니다.",
+        message: "이미 처리된 구독 결제예요.",
         mode,
         ...completedProvisioning,
         alreadyProcessed: true,
@@ -2140,7 +2140,7 @@ export async function POST(request: Request) {
         error,
         fallbackStep: "business_subscription_insert",
         fallbackDebugCode: "PURCHASE_ATTEMPT_QUERY_FAILED",
-        fallbackMessage: "기존 구매 처리 상태 확인에 실패했습니다.",
+        fallbackMessage: "기존 구매 처리 상태 확인에 실패했어요.",
         userId: user.id,
         mode,
         productKey: product.productKey,
@@ -2158,7 +2158,7 @@ export async function POST(request: Request) {
     return jsonStepError({
       step: "billing_key_presence_check",
       debugCode: "BILLING_KEY_MISSING",
-      message: "빌링키가 없습니다.",
+      message: "빌링키가 없어요.",
       status: 400,
       userId: user.id,
       mode,
@@ -2179,7 +2179,7 @@ export async function POST(request: Request) {
         return jsonStepError({
           step: "new_or_convert_precheck",
           debugCode: "DISPLAY_BUSINESS_BUYER_REQUIRED",
-          message: "아티메뉴 디스플레이는 사업자 전용 상품입니다.",
+          message: "아티메뉴 디스플레이는 사업자 전용 상품이에요.",
           status: 400,
           userId: user.id,
           mode,
@@ -2198,7 +2198,7 @@ export async function POST(request: Request) {
           .eq("id", recoverSubscriptionId).eq("user_id", user.id).maybeSingle();
         const contract = saved as unknown as {amount: number;initial_design_id:string|null;product_key:string;business_profile_id:string;menu_design_access:string|null;menu_plan_version:string|null} | null;
         if (savedError || !contract || contract.product_key !== product.productKey || contract.business_profile_id !== businessProfile.id) {
-          throw new BusinessSubscriptionRouteError("business_subscription_insert", "RECOVERY_CONTRACT_MISSING", "기존 구독 계약을 확인할 수 없습니다.", 409);
+          throw new BusinessSubscriptionRouteError("business_subscription_insert", "RECOVERY_CONTRACT_MISSING", "기존 구독 계약을 확인할 수 없어요.", 409);
         }
         recoveryContract = { amount: contract.amount, designId: contract.initial_design_id };
         recoveredMenuPlanContract = getRecoveredMenuPlanSnapshot(contract);
@@ -2209,7 +2209,7 @@ export async function POST(request: Request) {
         return jsonStepError({
           step: "new_or_convert_precheck",
           debugCode: "INVALID_NEW_ORDER_PAYLOAD",
-          message: "사업자 신청 정보가 올바르지 않습니다.",
+          message: "사업자 신청 정보가 올바르지 않아요.",
           status: 400,
           userId: user.id,
           mode,
@@ -2235,7 +2235,7 @@ export async function POST(request: Request) {
         return jsonStepError({
           step: "new_or_convert_precheck",
           debugCode: "MENU_SITE_ID_MISSING",
-          message: "전환할 메뉴판 정보가 없습니다.",
+          message: "전환할 메뉴판 정보가 없어요.",
           status: 400,
           userId: user.id,
           mode,
@@ -2251,7 +2251,7 @@ export async function POST(request: Request) {
         return jsonStepError({
           step: "new_or_convert_precheck",
           debugCode: "CONVERT_MENU_SITE_NOT_FOUND",
-          message: "전환할 수 있는 메뉴판을 찾지 못했습니다.",
+          message: "전환할 수 있는 메뉴판을 찾지 못했어요.",
           status: 404,
           userId: user.id,
           mode,
@@ -2267,7 +2267,7 @@ export async function POST(request: Request) {
         return jsonStepError({
           step: "new_or_convert_precheck",
           debugCode: "ALREADY_BUSINESS_PLAN",
-          message: "이미 월 구독으로 전환된 메뉴판입니다.",
+          message: "이미 월 구독으로 전환된 메뉴판이에요.",
           status: 409,
           userId: user.id,
           mode,
@@ -2281,7 +2281,7 @@ export async function POST(request: Request) {
         return jsonStepError({
           step: "new_or_convert_precheck",
           debugCode: "PERSONAL_TRIAL_NOT_CONVERTIBLE",
-          message: "개인 체험에서 전환 가능한 상태가 아닙니다.",
+          message: "개인 체험에서 전환 가능한 상태가 아니에요.",
           status: 409,
           userId: user.id,
           mode,
@@ -2296,7 +2296,7 @@ export async function POST(request: Request) {
       error,
       fallbackStep: "new_or_convert_precheck",
       fallbackDebugCode: "PRECHECK_FAILED",
-      fallbackMessage: "구독 결제 전 검증에 실패했습니다.",
+      fallbackMessage: "구독 결제 전 검증에 실패했어요.",
       userId: user.id,
       mode,
       productKey: product.productKey,
@@ -2317,7 +2317,7 @@ export async function POST(request: Request) {
     return jsonStepError({
       step: "product_key_validation",
       debugCode: "INVALID_PROMOTION_SNAPSHOT",
-      message: "프로모션 정보를 확인할 수 없습니다. 화면을 새로고침한 뒤 다시 시도해주세요.",
+      message: "프로모션 정보를 확인할 수 없어요. 화면을 새로고침한 뒤 다시 시도해 주세요.",
       status: 400,
       userId: user.id,
       mode,
@@ -2375,7 +2375,7 @@ export async function POST(request: Request) {
         throw new BusinessSubscriptionRouteError(
           "menu_site_create",
           "RECOVERY_MENU_SITE_QUERY_FAILED",
-          "구독과 연결된 복구 대상 메뉴판 확인에 실패했습니다.",
+          "구독과 연결된 복구 대상 메뉴판 확인에 실패했어요.",
           500,
           getSupabaseSafeDebug(recoveredMenuSiteError)
         );
@@ -2385,7 +2385,7 @@ export async function POST(request: Request) {
         throw new BusinessSubscriptionRouteError(
           "menu_site_create",
           "RECOVERY_LINKED_MENU_SITE_NOT_FOUND",
-          "구독에 연결된 메뉴판 기록을 찾지 못해 자동 복구할 수 없습니다.",
+          "구독에 연결된 메뉴판 기록을 찾지 못해 자동 복구할 수 없어요.",
           409,
           { subscriptionId: recoverableSubscription.id }
         );
@@ -2406,7 +2406,7 @@ export async function POST(request: Request) {
         error,
         fallbackStep: "business_subscription_insert",
         fallbackDebugCode: error instanceof BusinessSubscriptionRouteError ? error.debugCode : "RECOVERY_SUBSCRIPTION_CHECK_FAILED",
-        fallbackMessage: "복구할 구독 결제 상태 확인에 실패했습니다.",
+        fallbackMessage: "복구할 구독 결제 상태 확인에 실패했어요.",
         userId: user.id,
         mode,
         productKey: product.productKey,
@@ -2445,7 +2445,7 @@ export async function POST(request: Request) {
             return NextResponse.json({
               ok: true,
               step: "final_response",
-              message: "이미 처리된 구독 결제입니다.",
+              message: "이미 처리된 구독 결제예요.",
               mode,
               ...concurrentCompletion,
               alreadyProcessed: true,
@@ -2456,7 +2456,7 @@ export async function POST(request: Request) {
             error: replayError,
             fallbackStep: "business_subscription_insert",
             fallbackDebugCode: "PURCHASE_ATTEMPT_REPLAY_FAILED",
-            fallbackMessage: "동일 구매 시도의 완료 결과 확인에 실패했습니다.",
+            fallbackMessage: "동일 구매 시도의 완료 결과 확인에 실패했어요.",
             userId: user.id,
             mode,
             productKey: product.productKey,
@@ -2470,7 +2470,7 @@ export async function POST(request: Request) {
         error,
         fallbackStep: "business_subscription_insert",
         fallbackDebugCode: "BUSINESS_SUBSCRIPTION_INSERT_FAILED",
-        fallbackMessage: "구독 준비 기록 생성에 실패했습니다.",
+        fallbackMessage: "구독 준비 기록 생성에 실패했어요.",
         userId: user.id,
         mode,
         productKey: product.productKey,
@@ -2560,7 +2560,7 @@ export async function POST(request: Request) {
       error,
       fallbackStep: getPortOneStep(error),
       fallbackDebugCode: getPortOneDebugCode(error),
-      fallbackMessage: "빌링키 첫 결제에 실패했습니다.",
+      fallbackMessage: "빌링키 첫 결제에 실패했어요.",
       fallbackStatus: 502,
       userId: user.id,
       mode,
@@ -2654,7 +2654,7 @@ export async function POST(request: Request) {
         throw new BusinessSubscriptionRouteError(
           "final_response",
           "AI_CREDIT_GRANT_TABLE_MISSING",
-          "AI 크레딧 테이블 migration 적용이 필요합니다.",
+          "AI 크레딧 테이블 migration 적용이 필요해요.",
           500,
           { menuSiteId: menuSite.id, productKey: product.productKey, serviceType: product.serviceType }
         );
@@ -2709,10 +2709,10 @@ export async function POST(request: Request) {
       ok: true,
       step: "final_response",
       message: startsWithFreeTrial
-        ? "결제수단 등록이 완료되어 30일 무료체험이 시작되었습니다."
+        ? "결제수단 등록이 완료되어 30일 무료체험이 시작됐어요."
         : mode === "convert"
-          ? "기존 메뉴판이 월 구독으로 전환되었습니다."
-          : "아티메뉴 다이닝 메뉴판이 생성되었습니다.",
+          ? "기존 메뉴판이 월 구독으로 전환됐어요."
+          : "아티메뉴 다이닝 메뉴판이 생성됐어요.",
       mode,
       menuSiteId: menuSite.id,
       slug: menuSite.slug,
@@ -2737,7 +2737,7 @@ export async function POST(request: Request) {
           return NextResponse.json({
             ok: true,
             step: "final_response",
-            message: "이미 처리된 구독 결제입니다.",
+            message: "이미 처리된 구독 결제예요.",
             mode,
             ...concurrentCompletion,
             alreadyProcessed: true,
@@ -2748,7 +2748,7 @@ export async function POST(request: Request) {
           error: replayError,
           fallbackStep: "final_response",
           fallbackDebugCode: "MENU_SITE_PROVISIONING_REPLAY_FAILED",
-          fallbackMessage: "동일 구독의 메뉴판 완료 결과 확인에 실패했습니다.",
+          fallbackMessage: "동일 구독의 메뉴판 완료 결과 확인에 실패했어요.",
           userId: user.id,
           mode,
           productKey: product.productKey,
@@ -2762,7 +2762,7 @@ export async function POST(request: Request) {
       error,
       fallbackStep: "final_response",
       fallbackDebugCode: "POST_PAYMENT_PERSISTENCE_FAILED",
-      fallbackMessage: "구독 결제 후 저장 처리에 실패했습니다. 관리자 확인이 필요합니다.",
+      fallbackMessage: "구독 결제 후 저장 처리에 실패했어요. 관리자 확인이 필요해요.",
       userId: user.id,
       mode,
       productKey: product.productKey,

@@ -45,7 +45,7 @@ function parseBody(value: unknown) {
 
 export async function POST(request: Request) {
   if (!isYearlyRefundConfirmQaEnabled()) {
-    return jsonError("YEARLY_REFUND_CONFIRM_QA_DISABLED", "연결제 자동 환불 기능은 현재 QA 준비 중입니다.", 503);
+    return jsonError("YEARLY_REFUND_CONFIRM_QA_DISABLED", "연결제 자동 환불 기능은 현재 QA 준비 중이에요.", 503);
   }
 
   const supabase = await createClient();
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return jsonError("UNAUTHORIZED", "로그인이 필요합니다.", 401);
+    return jsonError("UNAUTHORIZED", "로그인이 필요해요.", 401);
   }
 
   // 보안 3단계 (2026-12-10): 환불은 10분 안에 본인 확인을 마친 세션만.
@@ -71,11 +71,11 @@ export async function POST(request: Request) {
 
   const { subscriptionId, customerReason, acceptedRefundQuote } = parseBody(body);
   if (!subscriptionId) {
-    return jsonError("SUBSCRIPTION_ID_REQUIRED", "구독 정보를 확인할 수 없습니다.");
+    return jsonError("SUBSCRIPTION_ID_REQUIRED", "구독 정보를 확인할 수 없어요.");
   }
 
   if (!acceptedRefundQuote) {
-    return jsonError("REFUND_QUOTE_CONFIRMATION_REQUIRED", "예상 환불금액과 환불 기준을 확인해주세요.");
+    return jsonError("REFUND_QUOTE_CONFIRMATION_REQUIRED", "예상 환불금액과 환불 기준을 확인해 주세요.");
   }
 
   try {
@@ -91,6 +91,6 @@ export async function POST(request: Request) {
       return jsonError(error.code, error.message, error.status);
     }
 
-    return jsonError("REFUND_CONFIRM_FAILED", "환불 처리에 실패했습니다. 추가 결제나 재요청 없이 고객지원으로 문의해주세요.", 500);
+    return jsonError("REFUND_CONFIRM_FAILED", "환불 처리에 실패했어요. 추가 결제나 재요청 없이 고객지원으로 문의해 주세요.", 500);
   }
 }

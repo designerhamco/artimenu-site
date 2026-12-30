@@ -22,7 +22,6 @@ test("사이트 페이지·섹션·그리드 간격은 반응형 공통 토큰�
 
   assert.match(globalsSource, /\.site-page-spacing \{[\s\S]*?padding-block: var\(--site-page-heading-top\) var\(--site-page-space\)/);
   assert.match(globalsSource, /\.site-page-spacing-compact \{[\s\S]*?padding-block: var\(--site-page-heading-top\) var\(--site-page-space-compact\)/);
-  assert.match(globalsSource, /\.site-card-grid \{[\s\S]*?gap: var\(--site-grid-gap\)/);
 });
 
 test("주요 공개·인증·고객지원 화면은 공통 페이지 간격을 사용한다", () => {
@@ -93,9 +92,6 @@ test("메뉴 편집기의 탭과 구조 편집 패널도 공통 무그림자 표
   assert.match(management, /<section className=\{basicEditor \? "am-menu-root" : "site-card site-editor-panel p-5 sm:p-6"\}>/);
   assert.match(management, /<section className=\{basicEditor \? "am-menu-editor" : "site-card site-editor-panel site-card-compact min-w-0 p-4 lg:p-6"\}>/);
   assert.match(management, /function FinalActionRow[\s\S]*?<MenuEditorActionBar>/);
-  assert.match(uiSystemSource, /\.site-editor-action-row \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\)/);
-  assert.match(uiSystemSource, /\.site-editor-action-row > :is\(button, a\) \{[\s\S]*?width: 100%/);
-  assert.match(uiSystemSource, /@media \(min-width: 640px\) \{[\s\S]*?\.site-editor-action-row \{[\s\S]*?display: flex/);
   assert.doesNotMatch(navigation, /shadow-(?:sm|md|lg|xl|2xl)/);
   assert.doesNotMatch(management, /shadow-(?:sm|md|lg|xl|2xl)/);
 });
@@ -104,8 +100,8 @@ test("메뉴 편집기 상단 바로가기는 모바일에서 사용 가능한 �
   const editor = readSource("../app/mypage/menus/[menuId]/edit/page.tsx");
 
   assert.match(editor, /className="site-editor-header-actions"/);
-  assert.match(editor, /className="site-button site-button-primary"/);
-  assert.match(editor, /className="site-button site-button-secondary"/);
+  assert.match(editor, /className="am-btn am-btn-primary"/);
+  assert.match(editor, /className="am-btn"/);
   assert.match(uiSystemSource, /\.site-editor-header-actions \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\)[\s\S]*?width: 100%/);
   assert.match(uiSystemSource, /\.site-editor-header-actions > :is\(button, a\) \{[\s\S]*?width: 100%/);
   assert.match(uiSystemSource, /@media \(min-width: 640px\) \{[\s\S]*?\.site-editor-header-actions \{[\s\S]*?display: flex[\s\S]*?width: auto/);
@@ -131,7 +127,6 @@ test("shared mobile stacks own sibling gaps without duplicate child margins", ()
   for (const role of ["detail", "copy", "block", "group", "content"]) {
     assert.ok(source.includes(`.site-stack-${role} { gap: var(--site-space-${role}); }`));
   }
-  assert.match(source, /site-stack-section > \* \{ margin-block: 0; \}/);
   const footer = readSource("../app/components/layout/Footer.module.css");
   assert.match(footer, /\.mobileSections \{ display: grid; margin-top: 1\.25rem/);
   assert.match(footer, /@media \(max-width: 767px\) \{[\s\S]*?\.content \{ padding-block: 1\.75rem 1\.25rem; \}/);

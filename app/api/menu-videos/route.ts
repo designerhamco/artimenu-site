@@ -43,22 +43,22 @@ function getStorageUploadClientMessage(error: unknown) {
   const message = getErrorMessage(error).toLowerCase();
 
   if (message.includes("bucket") && (message.includes("not found") || message.includes("does not exist"))) {
-    return "menu-videos 저장소 버킷을 찾을 수 없습니다.";
+    return "menu-videos 저장소 버킷을 찾을 수 없어요.";
   }
 
   if (message.includes("row-level security") || message.includes("unauthorized") || message.includes("permission")) {
-    return "동영상 저장소 업로드 권한을 확인해주세요.";
+    return "동영상 저장소 업로드 권한을 확인해 주세요.";
   }
 
   if (message.includes("mime") || message.includes("content type")) {
-    return "MP4 파일만 업로드할 수 있습니다.";
+    return "MP4 파일만 업로드할 수 있어요.";
   }
 
   if (message.includes("size") || message.includes("too large")) {
-    return `동영상 파일은 최대 ${DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB}MB까지 업로드할 수 있습니다.`;
+    return `동영상 파일은 최대 ${DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB}MB까지 업로드할 수 있어요.`;
   }
 
-  return "동영상 업로드 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.";
+  return "동영상 업로드 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.";
 }
 
 function isAcceptedMp4File(file: { name: string; type: string }) {
@@ -103,23 +103,23 @@ export async function POST(request: Request) {
   const size = typeof body?.size === "number" && Number.isFinite(body.size) ? body.size : -1;
 
   if (!menuId) {
-    return jsonError("menuId가 없습니다.");
+    return jsonError("menuId가 없어요.");
   }
 
   if (!pageId) {
-    return jsonError("pageId가 없습니다.");
+    return jsonError("pageId가 없어요.");
   }
 
   if (!fileName || size <= 0) {
-    return jsonError("업로드할 파일이 없습니다.");
+    return jsonError("업로드할 파일이 없어요.");
   }
 
   if (!isAcceptedMp4File({ name: fileName, type: contentType })) {
-    return jsonError("MP4 파일만 업로드할 수 있습니다.");
+    return jsonError("MP4 파일만 업로드할 수 있어요.");
   }
 
   if (size > MAX_FILE_SIZE_BYTES) {
-    return jsonError(`동영상 파일은 최대 ${DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB}MB까지 업로드할 수 있습니다.`, 413);
+    return jsonError(`동영상 파일은 최대 ${DISPLAY_VIDEO_UPLOAD_MAX_FILE_SIZE_MB}MB까지 업로드할 수 있어요.`, 413);
   }
 
   let writeAccess: Awaited<ReturnType<typeof requireMenuSiteWriteAccess>>;
@@ -129,7 +129,7 @@ export async function POST(request: Request) {
     if (error instanceof MenuSiteAccessError) {
       return jsonError(error.message, error.status);
     }
-    return jsonError("메뉴판 권한을 확인하지 못했습니다.", 500);
+    return jsonError("메뉴판 권한을 확인하지 못했어요.", 500);
   }
 
   const { supabase, accessState } = writeAccess;
@@ -141,11 +141,11 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (menuSiteError) {
-    return jsonError(`메뉴판 권한 확인에 실패했습니다: ${menuSiteError.message}`, 500);
+    return jsonError(`메뉴판 권한 확인에 실패했어요: ${menuSiteError.message}`, 500);
   }
 
   if (!menuSite) {
-    return jsonError("메뉴판을 찾을 수 없거나 권한이 없습니다.", 404);
+    return jsonError("메뉴판을 찾을 수 없거나 권한이 없어요.", 404);
   }
 
   const { data: orderData, error: orderError } = await supabase
@@ -157,7 +157,7 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (orderError) {
-    return jsonError(`구독 상품 확인에 실패했습니다: ${orderError.message}`, 500);
+    return jsonError(`구독 상품 확인에 실패했어요: ${orderError.message}`, 500);
   }
 
   const videoUploadAccess = getDisplayVideoUploadAccess({
@@ -167,7 +167,7 @@ export async function POST(request: Request) {
   });
 
   if (!videoUploadAccess.canUse) {
-    return jsonError("활성 아티메뉴 디스플레이 메뉴판에서만 동영상 파일을 업로드할 수 있습니다.", 403);
+    return jsonError("활성 아티메뉴 디스플레이 메뉴판에서만 동영상 파일을 업로드할 수 있어요.", 403);
   }
 
   const { data: page, error: pageError } = await supabase
@@ -178,11 +178,11 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (pageError) {
-    return jsonError(`메뉴판 페이지 확인에 실패했습니다: ${pageError.message}`, 500);
+    return jsonError(`메뉴판 페이지 확인에 실패했어요: ${pageError.message}`, 500);
   }
 
   if (!page) {
-    return jsonError("해당 메뉴판 페이지를 찾을 수 없습니다.", 404);
+    return jsonError("해당 메뉴판 페이지를 찾을 수 없어요.", 404);
   }
 
   const { data: pagesData, error: pagesError } = await supabase
@@ -191,14 +191,14 @@ export async function POST(request: Request) {
     .eq("menu_site_id", menuId);
 
   if (pagesError) {
-    return jsonError(`동영상 업로드 개수 확인에 실패했습니다: ${pagesError.message}`, 500);
+    return jsonError(`동영상 업로드 개수 확인에 실패했어요: ${pagesError.message}`, 500);
   }
 
   const storedUploadedVideoCount = countStoredUploadedVideos((pagesData ?? []) as MenuPageRow[]);
   const currentPageUploadPath = getStoredUploadPathForPage(page as MenuPageRow);
 
   if (storedUploadedVideoCount >= DISPLAY_VIDEO_UPLOAD_MAX_ACTIVE_FILES && !currentPageUploadPath) {
-    return jsonError("이 메뉴판에 업로드할 수 있는 동영상 수를 초과했습니다.", 400);
+    return jsonError("이 메뉴판에 업로드할 수 있는 동영상 수를 초과했어요.", 400);
   }
 
   const path = getVideoPath(menuId, pageId);
