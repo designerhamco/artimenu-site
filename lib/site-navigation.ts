@@ -15,7 +15,7 @@ export const SITE_SERVICE_LINKS: readonly SiteNavLink[] = [
 export const SITE_NAV_ITEMS: readonly SiteNavItem[] = [
   { label: "서비스", path: "/#home-services", activePaths: Object.values(SERVICE_HOME_HREFS), links: SITE_SERVICE_LINKS },
   { label: "주문·주방 관리", path: OPERATIONS_HREF },
-  { label: "디자인 템플릿", path: "/templates", activePaths: ["/templates"], chip: { label: "만들기", tone: "create" } },
+  { label: "디자인 템플릿", path: "/templates", activePaths: ["/templates"], chip: { label: "시작하기", tone: "create" } },
   { label: "요금", path: "/pricing" },
   { label: "고객센터", path: "/faq", activePaths: ["/faq", "/guides", "/support/chat"], links: SITE_SUPPORT_LINKS },
 ];

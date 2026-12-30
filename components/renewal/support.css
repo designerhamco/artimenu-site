@@ -4,9 +4,10 @@
 .am .am-sup-wrap { box-sizing: border-box; width: 100%; max-width: var(--site-column-max); margin: 0 auto; padding: 0 var(--site-gutter); }
 
 /* Top band */
-/* The gray band holds the centred kicker, title, search and popular questions. The tabs get their own
+/* The photo band (2026-12-30; was gray) holds the centred kicker, title, search and popular questions. The tabs get their own
    white bar below it, left-aligned to the content and set off by a gray line above and below (2026-12-05 follow-up). */
-.am .am-sup-hero { background: #f6f6f6; }
+.am .am-sup-hero { background: linear-gradient(rgb(0 0 0 / 54%), rgb(0 0 0 / 54%)), var(--am-sup-photo) 50% 45% / cover, #2b2522; }
+.am .am-sup-hero :is(h1, .am-sup-kicker, .am-sup-lead, .am-sup-hot > span) { color: #fff; }
 .am .am-sup-hero > .am-sup-wrap { display: grid; justify-items: center; padding: 72px var(--site-gutter); text-align: center; }
 .am .am-sup-tabbar { border-top: 1px solid #e2e2e2; border-bottom: 1px solid #e2e2e2; background: #fff; }
 .am .am-sup-kicker { color: var(--am-muted); font-size: 15px; font-weight: 600; }
