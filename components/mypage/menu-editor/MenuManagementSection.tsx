@@ -9256,7 +9256,7 @@ export default function MenuManagementSection({
     }
 
     setIsSampleResetApplying(true);
-    if (starterPreset.template_key === "cafe_design_a" || starterPreset.template_key === "cafe_mocha_forest_a" || starterPreset.template_key === "cafe_sunday_line_a" || starterPreset.template_key === "cafe_van_gogh_a" || starterPreset.template_key === "restaurant_aonami_a" || starterPreset.template_key === "restaurant_hanago_a" || starterPreset.template_key === "fast_food_pauls_burger_a" || starterPreset.template_key === "restaurant_gnq_a" || starterPreset.template_key === "cafe_round_focus_a" || starterPreset.template_key === "fast_food_loop_bagel_a") {
+    if (starterPreset.template_key === "cafe_design_a" || starterPreset.template_key === "cafe_mocha_forest_a" || starterPreset.template_key === "cafe_sunday_line_a" || starterPreset.template_key === "cafe_van_gogh_a" || starterPreset.template_key === "restaurant_aonami_a" || starterPreset.template_key === "restaurant_hanago_a" || starterPreset.template_key === "fast_food_pauls_burger_a" || starterPreset.template_key === "restaurant_gnq_a" || starterPreset.template_key === "restaurant_toriclub_a" || starterPreset.template_key === "cafe_round_focus_a" || starterPreset.template_key === "fast_food_loop_bagel_a") {
       try {
         resetCafeAMenuManagementToStarterDraft(fixedPageId);
       } finally {

@@ -57,6 +57,7 @@ export const TEMPLATE_CATEGORIES = [
     templates: [
       { key: "restaurant_aonami_a", label: "AONAMI", design: "design_a" },
       { key: "restaurant_hanago_a", label: "HANAGO", design: "design_a" },
+      { key: "restaurant_toriclub_a", label: "TORICLUB", design: "design_a" },
     ],
   },
   {
@@ -255,6 +256,7 @@ const templateDescriptionByKey: Partial<Record<string, string>> = {
   restaurant_hanago_a: "메뉴마다 큰 사진을 보여주는 앨범형 일식 메뉴판입니다. 흰 지면과 남색 글자, 위아래 물결무늬 띠에 금색 국화 로고를 더해 사시미와 스시, 덮밥을 먹음직스럽게 담아냅니다.",
   fast_food_pauls_burger_a: "빨간 상단에 흰 필기체 로고를 얹은 앨범형 버거 메뉴판입니다. 하얀 지면에 빨간 접시에 담은 버거와 사이드 사진을 크게 보여주는 미국식 레트로 스타일입니다.",
   restaurant_gnq_a: "아이보리 지면에 빨간 붓글씨 간판과 초록 겹선을 얹은 앨범형 메뉴판입니다. 딤섬과 면, 덮밥 사진을 큼직하게 보여주는 홍콩·대만 식당 스타일입니다.",
+  restaurant_toriclub_a: "하얀 지면에 검은 손글씨 로고와 펜 그림을 얹은 앨범형 메뉴판입니다. 가는 선으로 나눈 인쇄물 같은 구성으로 꼬치와 안주, 술을 담백하게 보여줍니다.",
   cafe_round_focus_a: "오렌지 그라데이션 브랜드 영역을 중앙 축에 두고 칵테일과 하이볼, 바 푸드를 좌우로 나누는 바·주점 메뉴판입니다.",
   fast_food_loop_bagel_a: "블루 체커보드 포인트와 베이글 사진을 중심으로 구성한 밝고 경쾌한 패스트푸드 메뉴판입니다.",
   cafe_brew_chapter_a: "메뉴 페이지를 장처럼 넘기며 보는 멀티 페이지 카페 메뉴판입니다.",
@@ -281,6 +283,7 @@ const availableTemplateKeys = [
   "restaurant_hanago_a",
   "fast_food_pauls_burger_a",
   "restaurant_gnq_a",
+  "restaurant_toriclub_a",
   "fast_food_loop_bagel_a",
   "dining_aube_table_a",
   "dining_aube_table_b",

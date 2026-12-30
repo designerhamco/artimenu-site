@@ -133,3 +133,11 @@ ONUE(`restaurant_onue_a`)와 기본 좌상단(`basic-upper-left`)은 패턴 띠�
 - 메뉴 이름 아래 한자(번체)는 보조 언어명 칸을 쓴다. 사진 왼쪽 위의 작은 도장 두 개(鮮 신선함, 香 향긋함)는 예시 사진 파일에 그려 넣은 그림이라 메뉴 데이터가 아니다. 점주가 자기 사진을 올리면 도장은 나오지 않는다.
 - 로고의 한자는 港台小館(홍콩·대만 작은 식당)이다. 스타터는 `lib/template-demo-data/gnq.ts`(5개 분류 · 20개 메뉴), 번역은 `gnq-translations.ts`, 사진·로고·겹선은 `public/menu-templates/restaurant_gnq_a/`에 있다. 음식 사진과 붓글씨는 Adobe Firefly로 만든 예시다.
 - 판매 전에 `supabase/migrations/20261230090000_add_gnq_template.sql`을 운영 DB에 먼저 적용해야 한다. (2026-12-30 현재 미적용)
+
+## TORICLUB 앨범형 야키토리 템플릿 (2026-12-30)
+
+- 베이직 디자이너 템플릿 `restaurant_toriclub_a`는 HANAGO와 같은 상단행 고정형 · 앨범형이다(`DESIGNER_ALBUMS` 등록). 새 배치나 새 데이터는 없고 앨범형 공통 제한도 같다.
+- 흰 바탕과 검정(#111111)만 쓴다. 장식은 카테고리 사이 구분선 1px 하나이고 기본 패턴 띠는 없다. 영문은 RocknRoll One, 한글은 Pretendard, 사진 비율은 4:5다.
+- 메뉴 이름 아래 일본어는 보조 언어명 칸을 쓴다. 예시 그림은 사진 대신 검은 펜 그림이며 점주가 자기 사진으로 바꿀 수 있다. 로고의 작은 글씨는 炭火焼鳥(숯불 닭꼬치)다.
+- 스타터는 `lib/template-demo-data/toriclub.ts`(5개 분류 · 20개 메뉴), 번역은 `toriclub-translations.ts`, 그림·로고는 `public/menu-templates/restaurant_toriclub_a/`에 있다. 그림과 로고 글씨는 Adobe Firefly로 만든 예시다.
+- 판매 전에 `supabase/migrations/20261230100000_add_toriclub_template.sql`을 운영 DB에 먼저 적용해야 한다. (2026-12-30 현재 미적용)

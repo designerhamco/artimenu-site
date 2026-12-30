@@ -48,6 +48,7 @@ const designerFacets: Readonly<Record<string, CatalogFacets>> = {
   restaurant_hanago_a: { industries: ["japanese"], moods: ["elegant", "modern"], colors: ["blue", "white"] },
   fast_food_pauls_burger_a: { searchNames: ["폴스버거", "pauls burger", "수제버거"], moods: ["lively", "vintage"], colors: ["red", "white"] },
   restaurant_gnq_a: { searchNames: ["지엔큐", "gnq", "딤섬", "중식", "홍콩", "대만"], moods: ["lively", "vintage"], colors: ["red", "green", "beige"] },
+  restaurant_toriclub_a: { industries: ["japanese"], searchNames: ["토리클럽", "tori club", "야키토리", "꼬치", "이자카야"], moods: ["minimal", "modern"], colors: ["black", "white"] },
   restaurant_onue_a: { searchNames: ["ONUE TABLE"], moods: ["elegant", "cozy", "minimal"], colors: ["brown", "beige", "white"] },
   cafe_round_focus_a: { moods: ["lively", "modern"], colors: ["orange", "white"] },
   fast_food_loop_bagel_a: { searchNames: ["LOOP BAGEL"], moods: ["lively", "vintage"], colors: ["blue", "white"] },

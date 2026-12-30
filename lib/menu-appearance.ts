@@ -38,6 +38,7 @@ export const TEMPLATE_SHAPE_DEFAULTS = [
   { key: "restaurant_hanago_a", label: "HANAGO", preset: "square" },
   { key: "fast_food_pauls_burger_a", label: "PAUL'S BURGER", preset: "square" },
   { key: "restaurant_gnq_a", label: "GNQ", preset: "square" },
+  { key: "restaurant_toriclub_a", label: "TORICLUB", preset: "square" },
   { key: "restaurant_onue_a", label: "온유 테이블", preset: "square" },
   { key: "cafe_round_focus_a", label: "ROSY ORANGE", preset: "square" },
   { key: "fast_food_loop_bagel_a", label: "루프베이글", preset: "rounded" },
@@ -47,7 +48,7 @@ export const TEMPLATE_SHAPE_DEFAULTS = [
 ] as const;
 
 /** Photo ratio a designer album starts from; every other design starts from 1:1. */
-const TEMPLATE_ALBUM_IMAGE_RATIOS: Readonly<Record<string, AlbumImageRatio>> = { restaurant_hanago_a: "5:4", fast_food_pauls_burger_a: "1:1", restaurant_gnq_a: "1:1" };
+const TEMPLATE_ALBUM_IMAGE_RATIOS: Readonly<Record<string, AlbumImageRatio>> = { restaurant_hanago_a: "5:4", fast_food_pauls_burger_a: "1:1", restaurant_gnq_a: "1:1", restaurant_toriclub_a: "4:5" };
 
 /** One contract for catalog, initial provisioning, renderer, editor and reset. */
 export function getTemplateMenuAppearance(templateKey?: string | null, designId?: string | null): MenuAppearance {

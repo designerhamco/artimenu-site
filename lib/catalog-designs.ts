@@ -142,6 +142,12 @@ const catalogGalleries: Readonly<Partial<Record<string, readonly CatalogImage[]>
     { src: '/template-previews/restaurant_gnq_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
     { src: '/template-previews/restaurant_gnq_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
   ],
+  restaurant_toriclub_a: [
+    { src: '/template-previews/restaurant_toriclub_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
+    { src: '/template-previews/restaurant_toriclub_a-desktop-20261230.jpg', label: 'PC 메뉴 모니터' },
+    { src: '/template-previews/restaurant_toriclub_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
+    { src: '/template-previews/restaurant_toriclub_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
+  ],
   fast_food_loop_bagel_a: [
     { src: '/template-previews/fast_food_loop_bagel_a-mobile-20261229b.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/fast_food_loop_bagel_a-desktop-20261229b.jpg', label: 'PC 메뉴 모니터' },

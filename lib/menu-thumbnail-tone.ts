@@ -16,6 +16,7 @@ const TEMPLATE_COLORS: Readonly<Record<string, string>> = {
   restaurant_hanago_a: "#234A73", // HANAGO
   fast_food_pauls_burger_a: "#C4161C", // PAUL'S BURGER
   restaurant_gnq_a: "#C81E26", // GNQ
+  restaurant_toriclub_a: "#111111", // TORICLUB
   cafe_round_focus_a: "#D9692F", // ROSY ORANGE
   fast_food_loop_bagel_a: "#4354EF", // LOOP BAGEL
   restaurant_onue_a: "#713F36", // ONUE TABLE

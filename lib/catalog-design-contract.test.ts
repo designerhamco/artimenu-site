@@ -59,7 +59,7 @@ test('same-service templates share the promotion amount while forged prices rema
 });
 
 test('public catalog, checkout and filter identities are complete and unique',()=>{
-  assert.equal(catalogDesigns.length,25);assert.equal(new Set(catalogDesigns.map(d=>d.id)).size,25);
+  assert.equal(catalogDesigns.length,26);assert.equal(new Set(catalogDesigns.map(d=>d.id)).size,26);
   assert.equal(filterCatalogDesigns('basic','standard').length,6);
   assert.equal(getCatalogDesign('basic-top-row-left-logo')?.name,'상단행 고정형(왼쪽 로고) · 리스트형');
   assert.equal(canSelectMenuDesign('basic','standard','basic-top-row-left-logo'),true);
@@ -88,7 +88,7 @@ test('layout and industry filters intersect without adding unsupported designs',
     assert.deepEqual(filterCatalogDesigns(service,'designer','cafe_bakery','album'),industry.filter(design=>design.itemLayout==='album'));
     assert.deepEqual(filterCatalogDesigns(service,'designer','all','all'),filterCatalogDesigns(service,'designer'));
     assert.deepEqual(filterCatalogDesigns(service,'designer','japanese','list').map(design=>design.id),service==='basic'?['restaurant_aonami_a']:[]);
-    assert.deepEqual(filterCatalogDesigns(service,'designer','japanese','album').map(design=>design.id),service==='basic'?['restaurant_hanago_a']:[]);
+    assert.deepEqual(filterCatalogDesigns(service,'designer','japanese','album').map(design=>design.id),service==='basic'?['restaurant_hanago_a','restaurant_toriclub_a']:[]);
   }
   assert.equal(normalizeCatalogLayoutFilter('album'),'album');
   assert.equal(normalizeCatalogLayoutFilter('list'),'list');

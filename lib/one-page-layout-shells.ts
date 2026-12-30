@@ -14,6 +14,7 @@ const TEMPLATE_FIXED_ONE_PAGE_LAYOUT_SHELLS = {
   restaurant_hanago_a: "brand_top_band",
   fast_food_pauls_burger_a: "brand_top_band",
   restaurant_gnq_a: "brand_top_band",
+  restaurant_toriclub_a: "brand_top_band",
   cafe_round_focus_a: "brand_center_column",
   fast_food_loop_bagel_a: "brand_left_rail",
 } as const satisfies Record<string, OnePageLayoutShell>;

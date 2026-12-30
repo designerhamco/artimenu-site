@@ -8,6 +8,7 @@ export const CATALOG_TEMPLATE_NAMES: Readonly<Record<string, { english: string; 
   restaurant_hanago_a: { english: "HANAGO", korean: "하나고" },
   fast_food_pauls_burger_a: { english: "PAUL'S BURGER", korean: "폴스버거" },
   restaurant_gnq_a: { english: "GNQ", korean: "지엔큐" },
+  restaurant_toriclub_a: { english: "TORICLUB", korean: "토리클럽" },
   cafe_round_focus_a: { english: "ROSY ORANGE", korean: "로지오렌지" },
   fast_food_loop_bagel_a: { english: "LOOP BAGEL", korean: "루프베이글" },
   restaurant_onue_a: { english: "ONUE TABLE", korean: "온유 테이블" },

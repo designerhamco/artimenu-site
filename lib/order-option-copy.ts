@@ -130,6 +130,13 @@ export const ORDER_OPTION_COPY: Record<string, readonly [string, string, string]
   "달걀 추가": ["Add egg", "卵を追加", "加蛋"],
   "곱빼기": ["Large portion", "大盛り", "加大份"],
   "펄 추가": ["Extra pearls", "タピオカ追加", "加珍珠"],
+  // TORICLUB
+  "양념": ["Seasoning", "味付け", "调味"],
+  "소금": ["Salt (shio)", "塩", "盐味"],
+  "타레": ["Sweet soy (tare)", "たれ", "酱汁味"],
+  "달걀노른자": ["Egg yolk", "卵黄", "蛋黄"],
+  "레몬 추가": ["Extra lemon", "レモン追加", "加柠檬"],
+  "마요네즈": ["Mayonnaise", "マヨネーズ", "蛋黄酱"],
 };
 
 /** A priced 코스 as an order line ("시그니처 · 코스"); a translated name that already says it is not doubled ("招牌套餐"). */

@@ -135,6 +135,16 @@ const TEMPLATE_OPTIONS: Record<string, Record<string, StarterCategoryOrderOption
       "bubble-tea": { groups: [SWEETNESS, group("추가", [["펄 추가", 500]])] },
     } },
   },
+  restaurant_toriclub_a: {
+    tori: { allowRequest: true, groups: [group("양념", [["소금", 0], ["타레", 0]], { required: true })], items: { tsukune: { groups: [group("추가", [["달걀노른자", 1000]])] } } },
+    grill: { groups: [group("양념", [["소금", 0], ["타레", 0]], { required: true })] },
+    sides: { allowRequest: true, groups: [], items: { karaage: { groups: [group("추가", [["레몬 추가", 500], ["마요네즈", 500]], { max: 2 })] } } },
+    rice: { allowRequest: true, groups: [], items: {
+      oyakodon: { groups: [group("추가", [["밥 추가", 2000], ["온천 달걀", 1500], ["미소국", 2000]], { max: 3 })] },
+      "tori-ramen": { groups: [group("추가", [["면 사리 추가", 2000], ["온천 달걀", 1500]], { max: 2 })] },
+    } },
+    drinks: { groups: [ICE], items: { "draft-beer": null, sake: { groups: [group("온도", [["따뜻하게", 0], ["차갑게", 0]], { required: true })] } } },
+  },
   fast_food_loop_bagel_a: {
     "classic-bagels": { groups: [
       group("베이글 옵션", [["토스팅", 0], ["반으로 커팅", 0]], { max: 2 }),
