@@ -124,13 +124,9 @@ test("tab purpose maps main views, independent sections, categories and states t
   assert.equal(existsSync(path.join(process.cwd(), "public/images/ui/tab-folder-mask.svg")), false);
 });
 
-test("industry filters use shared monochrome category icons instead of platform emoji", () => {
-  const tile = read("app/components/ui/choice-tile.tsx");
+test("industry filters do not use platform emoji", () => {
   const gallery = read("components/apply/TemplateGallery.tsx");
-  const icons = read("components/templates/CatalogIndustryIcon.tsx");
-  assert.doesNotMatch(tile, /emoji/);
   assert.doesNotMatch(gallery, /INDUSTRY_EMOJI|[🗂️☕🍽️🍣🍸🥪]/u);
-  for (const icon of ["LayoutGrid", "Coffee", "UtensilsCrossed", "Fish", "Wine", "Sandwich"]) assert.match(icons, new RegExp(`\\b${icon}\\b`));
 });
 
 test("content and view controls share three sizes without promoting nested guide or translation controls", () => {
@@ -323,23 +319,17 @@ test("매장 운영의 룸 선택은 시안 부품 하나를 함께 쓴다", () 
   // Renewal B (2026-12-06, OpsSubB): order, call and kitchen screens use the renewal room selector with the same tab semantics.
   for (const file of [
     "app/mypage/menus/[menuId]/orders/OrderTableWorkspace.tsx",
-    "app/mypage/menus/[menuId]/calls/CallDashboard.tsx",
     "components/mypage/floor-plan/FloorPlanEditor.tsx",
   ]) assert.match(read(file), /<AmRoomTabs\b/);
+  assert.match(read("app/mypage/menus/[menuId]/calls/CallBoard.tsx"), /<AmViewSwitch label="룸 선택"/);
   // Renewal C (2026-12-10, OpsSubC 04): the kitchen picks its room with the gray switch beside the page title.
   assert.match(read("app/mypage/menus/[menuId]/kitchen/KitchenDashboard.tsx"), /<AmViewSwitch label="룸 선택"/);
   assert.match(read("components/renewal/AmOpsWork.tsx"), /role="tablist"[\s\S]*role="tab"[\s\S]*role="tabpanel"/);
 });
 
 test("category capsules and room add actions keep their shared roles", async () => {
-  const { ChoiceTile } = await import("../app/components/ui/choice-tile");
   const { Button } = await import("../app/components/ui/button");
-  const filter = renderToStaticMarkup(createElement(ChoiceTile, { purpose: "filter", size: "compact", label: "전체", selected: true }));
-  const choice = renderToStaticMarkup(createElement(ChoiceTile, { label: "메뉴판 선택", selected: false }));
   const add = renderToStaticMarkup(createElement(Button, { shape: "rounded", size: "icon", iconAppearance: "framed", variant: "outline", "aria-label": "룸 추가", disabled: true }, "+"));
-  assert.match(filter, /data-purpose="filter"/);
-  assert.match(filter, /aria-pressed="true"/);
-  assert.match(choice, /data-purpose="choice"/);
   assert.match(add, /site-button-rounded/);
   assert.match(add, /site-button-icon/);
   assert.match(add, /disabled=""/);

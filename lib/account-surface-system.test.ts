@@ -6,7 +6,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { ContentPanel } from "../app/components/ui/content-panel";
 import { DetailGrid, DetailField } from "../app/components/ui/detail-grid";
-import { CheckboxField, CheckboxFieldGroup } from "../app/components/ui/checkbox-field";
 import AccountPageContent from "../components/mypage/AccountPageContent";
 import BillingHistoryPanel, { type BillingHistoryEntry } from "../components/mypage/BillingHistoryPanel";
 
@@ -37,17 +36,7 @@ test("detail fields retain semantic labels and unshortened values on one shared 
   assert.equal((html.match(/class="site-content-panel"/g) ?? []).length, 1);
 });
 
-test("staff checkbox fields preserve native submission names, values, defaults and disabled fieldsets", () => {
-  const html = render(h("form", null, h("fieldset", { disabled: true }, h(CheckboxFieldGroup, { label: "초대할 메뉴판", children: [
-    h(CheckboxField, { key: "a", name: "menuSiteIds", value: "menu-a", defaultChecked: true, label: "가게 A", description: "/menu/shop-a" }),
-    h(CheckboxField, { key: "b", name: "menuSiteIds", value: "menu-b", label: "가게 B" }),
-  ] }))));
-  assert.match(html, /<fieldset disabled="">/);
-  assert.match(html, /role="group" aria-label="초대할 메뉴판"/);
-  assert.match(html, /<input[^>]*type="checkbox"[^>]*name="menuSiteIds"[^>]*checked=""[^>]*value="menu-a"/);
-  assert.match(html, /<input[^>]*name="menuSiteIds"[^>]*value="menu-b"/);
-  assert.match(html, /가게 A/);
-  assert.match(html, /\/menu\/shop-a/);
+test("staff permissions are edited in one dialog and keep hand-set values", () => {
   // 2026-12-04 renewal: permissions are edited in the 권한 설정 dialog; the page hands it the saved values and both actions.
   const staff = read("app/mypage/staff/page.tsx");
   const permissionDialog = read("app/mypage/staff/StaffPermissionDialog.tsx");

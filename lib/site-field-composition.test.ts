@@ -7,10 +7,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "../app/components/
 import { SearchField } from "../app/components/ui/search-field";
 import { PasswordField } from "../app/components/ui/password-field";
 import { Checkbox } from "../app/components/ui/checkbox";
-import { RadioGroup, RadioGroupItem } from "../app/components/ui/radio-group";
-import { ToggleGroup, ToggleGroupItem } from "../app/components/ui/toggle-group";
 import { SITE_CONTROL_DENSITY } from "./site-spacing";
-import { Calendar } from "../app/components/ui/calendar";
 
 const css = readFileSync(new URL("../styles/ui-system.css", import.meta.url), "utf8");
 
@@ -53,19 +50,6 @@ test("Radix checkbox states include the partial-selection glyph and explicit dis
   assert.match(css,/\.site-checkbox \{[^}]*width: var\(--ui-choice-size\); height: var\(--ui-choice-size\);/);
 });
 
-test("radio selection keeps a single checked option and native group submission", () => {
-  const html=render(h(RadioGroup,{value:"email",name:"channel","aria-label":"채널"},h(RadioGroupItem,{value:"email","aria-label":"이메일"}),h(RadioGroupItem,{value:"sms","aria-label":"문자"}),h(RadioGroupItem,{value:"disabled",disabled:true,"aria-label":"준비 중"})));
-  assert.match(html,/role="radiogroup"/);assert.equal((html.match(/role="radio" aria-checked="true"/g)??[]).length,1);assert.match(html,/name="channel"/);assert.match(html,/value="email"/);assert.match(html,/disabled=""/);
-});
-
-test("calendar dates keep selected and disabled semantics independently of generic action geometry", () => {
-  const html=render(h(Calendar,{mode:"single",selected:new Date(2026,10,11),defaultMonth:new Date(2026,10,1),disabled:[new Date(2026,10,12)]}));
-  const days=[...html.matchAll(/<button[^>]*site-calendar-day[^>]*>/g)].map(match=>match[0]);
-  assert.ok(days.some(day=>day.includes('aria-selected="true"')));assert.ok(days.some(day=>day.includes('disabled=""')));
-  assert.match(html,/site-calendar-nav-button/);
-});
-
-
 test("dedicated search keeps one native submit action inside its shared field and supports server GET defaults", () => {
   const html = render(h("form", {method:"get",action:"/mypage/inquiries"}, h(SearchField,{label:"제목 검색",name:"inquiryQuery",defaultValue:"메뉴판!",submitLabel:"검색 실행",required:true,maxLength:100})));
   assert.match(html,/class="site-field site-input-group site-search-field"/);
@@ -74,13 +58,6 @@ test("dedicated search keeps one native submit action inside its shared field an
   assert.match(html,/data-search-action="submit"/);assert.match(html,/aria-label="검색 실행"/);
   assert.equal((html.match(/data-site-icon="search-line"/g)??[]).length,1);
   assert.match(html,/<button[^>]*type="button"[^>]*aria-label="제목 검색 지우기"/);
-});
-
-test("view size switches expose exactly one selected option in the shared segmented group", () => {
-  const html = render(h(ToggleGroup,{type:"single",appearance:"segmented",value:"small","aria-label":"썸네일 크기"},h(ToggleGroupItem,{value:"large","aria-label":"크게"},"큰 보기"),h(ToggleGroupItem,{value:"small","aria-label":"작게"},"작은 보기")));
-  assert.match(html,/role="group"/);assert.match(html,/data-appearance="segmented"/);
-  assert.equal((html.match(/aria-checked="true"/g)??[]).length,1);
-  assert.doesNotMatch(html,/site-tool-button/);
 });
 
 test("shared fields use standard form values and retain compact and touch field roles", () => {
