@@ -84,7 +84,7 @@
 
 - Home과 베이직을 독립 주소로 분리하고 메인/베이직/다이닝/디스플레이/고객센터를 사용자 기획의 구성에 맞춰 기존 디자인 시스템으로 재구성했다. 메인 히어로와 기능 시각 자료는 정적이며 장면 애니메이션은 후속이다. Display 소개는 완성하되 신규 신청은 준비 중으로 유지한다.
 - 고객센터 검색·공지/FAQ 탭·분류·페이지 이동, 기존 1:1/AI 상담과 관리자 공지 작성·수정·게시/비공개·고정을 연결했다. 기존 관리자 권한과 세션을 사용하며 신규 공지 테이블의 RLS/수정 충돌은 격리 PostgreSQL과 실제 브라우저에서 검수했다.
-- 사용자 승인 후 공지사항 SQL 한 건의 운영 적용·정책/권한 검증과 generated types 갱신을 완료했다. 기존 5개 표 행 수는 불변이며 운영 테스트 공지는 생성하지 않았다. PR #316으로 출시한다. 구현/검수: `docs/marketing-renewal-20261023.md`, 적용 범위: `docs/runbooks/support-announcements-migration.md`.
+- 사용자 승인 후 공지사항 SQL 한 건의 운영 적용·정책/권한 검증과 generated types 갱신을 완료했다. 기존 5개 표 행 수는 불변이며 운영 테스트 공지는 생성하지 않았다. PR #316으로 출시한다. 구현/검수: `docs/archive/design/marketing-renewal-20261023.md`, 적용 범위: `docs/runbooks/support-announcements-migration.md`.
 
 ## 2026-10-22 사용자 결제창·신규 메뉴판 검수와 한국시간 표시
 

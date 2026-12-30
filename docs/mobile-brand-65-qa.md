@@ -10,7 +10,7 @@ All seven active dining single-page mobile templates: REAL MATCHA, KOHI, Mocha F
 - Name/price 16px, descriptions/category descriptions 14px and secondary names 12px remain. KOHI category descriptions keep their existing 800 weight. PC/tablet KOHI category descriptions retain the existing item-name-linked formula, not a new fixed 14px rule.
 - Keep 20px item, 24px heading and 48px section boundaries, upper box/stroke edge semantics and notice anchors. Only brand font size responds to width; do not reintroduce viewport/menu-density scaling for mobile body copy.
 
-Current implementation and future-work instructions are `docs/template-spacing-contract.md` and `AGENTS.md`. The older 80% pilot, fixed 44px fallback and previous numeric exceptions are historical, not active policy.
+Current implementation and future-work instructions are `docs/template-spacing-contract.md` and `docs/rules/customer-menu.md`. The older 80% pilot, fixed 44px fallback and previous numeric exceptions are historical, not active policy.
 
 ## Completed local checks
 

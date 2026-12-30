@@ -4,7 +4,8 @@
 
 ## 현행 기준 진입점
 
-- 공식 사이트 UI: [디자인 규칙](design-rules.md) — 색·모서리·글자·크기·부품의 유일한 기준(시트 ①–⑬). 옛 디자인 가이드는 2026-12-06에 삭제.
+- 공식 사이트 디자인: [디자인 한 장](design-rules.md) — 꼭 지킬 것 여덟 가지. 없는 것은 자유롭게 그린다.
+- 기능 규칙: [매장 운영](rules/store-operations.md), [내 메뉴판·편집기](rules/my-page-editor.md), [공식 사이트](rules/public-site.md), [손님 메뉴판](rules/customer-menu.md)
 - 메뉴판 템플릿: [템플릿 문서 인덱스](template-docs-index.md), [간격 계약](template-spacing-contract.md), [아키텍처](menu-template-architecture.md)
 - 서비스·구독: [서비스·요금](service-pricing-contract.md), [구독·결제 상태](subscription-payment-state-contract.md)
 - 정책·운영: [법적 정책 검토](legal-policy-review.md), [데이터 생명주기](supabase-data-lifecycle-guide.md), `runbooks/`
