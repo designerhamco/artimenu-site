@@ -1,6 +1,8 @@
 .shell {
   position: fixed;
   inset: 0 0 auto;
+  /* Below the promo band while it is on screen (AmPromoBand measures it); 0 once it has scrolled away. */
+  top: var(--site-promo-offset, 0px);
   z-index: 50;
   height: var(--site-header-height);
   background: transparent;

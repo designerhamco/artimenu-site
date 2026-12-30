@@ -20,7 +20,8 @@ test("initial hero renders no nested applications and one capture per venue scre
  assert.match(markup,/<a class="secondary" data-hero-templates="true" href="\/templates">템플릿 둘러보기<\/a>/);
  // The first word is visible before any script runs.
  assert.doesNotMatch(markup,/data-hero-word="true" style="opacity:0/);
- assert.match(markup,/href="#device-platform"[^>]*data-hero-scroll-cue="true"/);
+ // No scroll hint under the first screen (2026-12-30).
+ assert.doesNotMatch(markup,/data-hero-scroll-cue|아래로 내려 보기/);
  assert.doesNotMatch(markup,/data-hero-dots|ARTIMENU ·/);
  assert.equal((markup.match(/data-hero-capture="true"/g)??[]).length,4);
  assert.doesNotMatch(markup,/hero-cafe-v2|expanded\.webp|data-hero-expanded/);

@@ -2,13 +2,13 @@
 
 import { useEffect, useRef } from "react";
 
-const STORAGE_KEY = "artimenu:custom-inquiry-draft";
+const CUSTOM_STORAGE_KEY = "artimenu:custom-inquiry-draft";
 
 /**
  * Anyone can read and fill in the custom inquiry; sending needs an account. When a visitor who is not signed in presses send,
  * the answers stay in this tab (sessionStorage) and come back after signing in. The copy is deleted once a signed-in form has it.
  */
-export default function InquiryDraftKeeper({ signedIn }: { signedIn: boolean }) {
+export default function InquiryDraftKeeper({ signedIn, storageKey: STORAGE_KEY = CUSTOM_STORAGE_KEY }: { signedIn: boolean; /** Each inquiry form keeps its own draft. */ storageKey?: string }) {
   const marker = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -37,7 +37,7 @@ export default function InquiryDraftKeeper({ signedIn }: { signedIn: boolean }) 
     };
     form.addEventListener("submit", save);
     return () => form.removeEventListener("submit", save);
-  }, [signedIn]);
+  }, [signedIn, STORAGE_KEY]);
 
   return <span ref={marker} hidden />;
 }
