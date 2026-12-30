@@ -1,5 +1,6 @@
 "use client";
 
+import { josa } from "@/lib/korean-particle";
 import * as PortOne from "@portone/browser-sdk/v2";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -132,7 +133,7 @@ function getBusinessNumberError(value: string) {
 }
 
 function getRequiredError(label: string, value: string) {
-  return value.trim() ? null : `${label}을 입력해 주세요.`;
+  return value.trim() ? null : `${josa(label, "을")} 입력해 주세요.`;
 }
 
 export default function BusinessPlanConvertPanel({ menuSiteId, storeId, billingChannelKey }: BusinessPlanConvertPanelProps) {

@@ -1,5 +1,6 @@
 "use server";
 
+import { josa } from "@/lib/korean-particle";
 import { applyBasicEditorPreviewDesign } from "@/lib/basic-editor-preview-design";
 import { readSharedSaleChip, saveBadgeStyleDrafts, withoutSharedSaleChip, withSharedSaleChip } from "@/lib/menu-chip-colors";
 import { planPriceOptionSave } from "@/lib/price-option-save";
@@ -486,7 +487,7 @@ function parseFeaturedSlidesPayload(menuId: string, formData: FormData, maxSlide
       ["이미지 경로", imagePath],
     ] as const) {
       if (value && value.length > 2048) {
-        redirectToTabEditWithError(menuId, "cover", `대표 슬라이드 ${label}이 너무 길어요.`);
+        redirectToTabEditWithError(menuId, "cover", `대표 슬라이드 ${josa(label, "이")} 너무 길어요.`);
       }
     }
 
@@ -814,17 +815,17 @@ function getMenuWidgetFinalSaveActionErrorMessage(error: MenuWidgetFinalSaveErro
 
 function validateRequiredText(menuId: string, value: string, label: string, maxLength: number, tab = "menu") {
   if (!value) {
-    redirectToTabEditWithError(menuId, tab, `${label}은 필수 입력이에요.`);
+    redirectToTabEditWithError(menuId, tab, `${josa(label, "은")} 필수 입력이에요.`);
   }
 
   if (value.length > maxLength) {
-    redirectToTabEditWithError(menuId, tab, `${label}은 최대 ${maxLength}자까지 입력 가능해요.`);
+    redirectToTabEditWithError(menuId, tab, `${josa(label, "은")} 최대 ${maxLength}자까지 입력 가능해요.`);
   }
 }
 
 function validateOptionalText(menuId: string, value: string | null, label: string, maxLength: number, tab = "menu") {
   if (value && value.length > maxLength) {
-    redirectToTabEditWithError(menuId, tab, `${label}은 최대 ${maxLength}자까지 입력 가능해요.`);
+    redirectToTabEditWithError(menuId, tab, `${josa(label, "은")} 최대 ${maxLength}자까지 입력 가능해요.`);
   }
 }
 
@@ -1053,7 +1054,7 @@ function isMissingBadgeLabelColumnError(error: { message: string; code?: string 
 
 function validateRequiredPhone(menuId: string, value: string | null, label: string, tab = "about") {
   if (!value) {
-    redirectToTabEditWithError(menuId, tab, `${label}은 필수 입력이에요.`);
+    redirectToTabEditWithError(menuId, tab, `${josa(label, "은")} 필수 입력이에요.`);
   }
 
   if (!isValidRestaurantPhone(value)) {
@@ -6114,7 +6115,7 @@ async function saveCafeAStarterResetCoverAndFeaturedAfterMenuDraftSave({
 function parseTimeSaleDateTime(menuId: string, value: unknown, label: string) {
   const rawValue = normalizeDraftString(value);
   if (!rawValue) {
-    redirectToMenuEditWithError(menuId, `${label}를 입력해 주세요.`);
+    redirectToMenuEditWithError(menuId, `${josa(label, "을")} 입력해 주세요.`);
   }
 
   const hasTimezone = /(?:z|[+-]\d{2}:\d{2})$/i.test(rawValue);

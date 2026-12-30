@@ -118,13 +118,13 @@ export default function KitchenNowPanel({ orders, served, menuFilter, canManage,
       <button type="button" className="am-kn-served" onClick={() => setServedOpen(true)} disabled={!served.length}>
         <span>오늘 서빙 완료</span><b>{served.length.toLocaleString("ko-KR")}건</b>
       </button>
-      <AmDialog open={servedOpen} onOpenChange={setServedOpen} title="오늘 서빙 완료" subtitle={`${served.length.toLocaleString("ko-KR")}건 · 서빙까지 끝나 보드에서 빠진 주문이에요`}>
+      <AmDialog open={servedOpen} onOpenChange={setServedOpen} surface="ops" title="오늘 서빙 완료" subtitle={`${served.length.toLocaleString("ko-KR")}건 · 서빙까지 끝나 보드에서 빠진 주문이에요`}>
         <ul className="am-kn-served-list">
           {[...served].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).map(order => (
             <li key={order.id}>
               <b>#{order.orderNumber}</b>
               <span className="am-kn-served-table">{order.tableLabel}</span>
-              <span className="am-kn-served-items">{order.items.map(item => `${item.quantity}× ${item.name}`).join(", ")}</span>
+              <span className="am-kn-served-items">{order.items.map(item => `${item.quantity} × ${item.name}`).join(", ")}</span>
               <span className="am-ops-muted">{formatKoreanClockTime(order.createdAt)?.slice(0, 5)} 주문</span>
             </li>
           ))}

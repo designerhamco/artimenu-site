@@ -57,7 +57,7 @@
 }
 
 /* Sheet ⑤ NEW band (2026-12-06): an orange 24px text band on the photo's top-left corner, above the carousel. */
-.am .am-tcard-badge { position: absolute; top: 0; left: 0; z-index: 4; display: inline-flex; align-items: center; height: 24px; padding: 0 8px; background: var(--ds-accent); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .06em; pointer-events: none; }
+.am .am-tcard-badge { position: absolute; top: 0; left: 0; z-index: 4; display: inline-flex; align-items: center; height: 24px; padding: 0 8px; background: var(--ds-ink); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .06em; pointer-events: none; }
 
 /* Compact grid (editor 디자인 tab, 2026-12-07): the editor only needs to recognise and swap a template. */
 .am .am-tcard-grid[data-size="compact"] { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }

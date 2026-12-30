@@ -1,5 +1,6 @@
 "use client";
 
+import { josa } from "@/lib/korean-particle";
 import { useId, useRef, useState, useTransition } from "react";
 import { AmButton, AmField, AmNotice, AmSelect } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
@@ -56,7 +57,7 @@ export default function OrderMoveDialog({ source, destinations, menuSiteId, muta
 
   return (
     <AmDialog open onOpenChange={open => { if (!open) close(); }} busy={pending} size="sm" surface="ops" onCloseAutoFocus={onCloseAutoFocus}
-      title={showConfirmation && destination ? `${destination.label}이 비어 있는지 확인하셨나요?` : "테이블 이동"}
+      title={showConfirmation && destination ? `${josa(destination.label, "이")} 비어 있는지 확인하셨나요?` : "테이블 이동"}
       subtitle={showConfirmation ? undefined : `${source.label} · ${orderTileState(source.status, true).label}`}
       footer={<>
         <AmButton disabled={pending} onClick={() => {

@@ -411,3 +411,27 @@
 .am.am-pp .am-pp-foot .am-btn.am-btn-primary[data-ops-key]:not(:disabled):hover,
 .am.am-pp .am-pps-foot > .am-btn[data-pos-submit]:not(:disabled):hover,
 .am.am-pp .am-ops-dfoot-row > .am-btn.am-ops-dfoot-main:not(:disabled):hover { border-color: var(--ds-accent-strong); background: var(--ds-accent-strong); }
+
+/* 테이블 주문 팝업은 카운터 서랍과 같은 버튼을 쓴다: 접수하기 주황, 주문 취소 빨간 글자, 모서리 4px. */
+.am.am-pp :is(.am-ops-acc, .am-ops-dfoot-row) .am-btn.am-btn { border-radius: var(--ds-radius); }
+.am.am-pp .am-ops-acc .am-btn.am-ops-btn-accent.am-ops-btn-accent.am-ops-btn-accent:not(:disabled) { border-color: var(--ds-accent); background: var(--ds-accent); color: #fff; }
+.am.am-pp .am-ops-acc .am-btn.am-ops-btn-accent.am-ops-btn-accent.am-ops-btn-accent:not(:disabled):hover { border-color: var(--ds-accent-strong); background: var(--ds-accent-strong); }
+.am.am-pp .am-ops-acc .am-btn[data-danger][data-danger][data-danger]:not(:disabled) { color: var(--ds-error); }
+.am.am-pp .am-ops-detail-head > p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.am.am-pp .am-ops-dfoot > .am-ops-dfoot-row { display: grid; }
+
+/* 오늘 서빙 완료 (주방): one row per order; on phones the menus take their own line. */
+.am.am-pp .am-kn-served-list { display: grid; margin: 0; padding: 0; border-top: 1px solid #000; list-style: none; }
+.am.am-pp .am-kn-served-list > li { display: grid; grid-template-columns: 64px 72px minmax(0, 1fr) max-content; align-items: baseline; gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid #e2e2e2; font-size: 14px; line-height: 1.5; }
+.am.am-pp .am-kn-served-list > li > b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.am.am-pp .am-kn-served-table { font-weight: 600; overflow-wrap: anywhere; }
+.am.am-pp .am-kn-served-items { overflow-wrap: anywhere; }
+.am.am-pp .am-kn-served-list .am-ops-muted { color: var(--ds-ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 639px) {
+  .am.am-pp .am-kn-served-list > li { grid-template-columns: max-content minmax(0, 1fr) max-content; }
+  .am.am-pp .am-kn-served-items { grid-column: 1 / -1; order: 1; }
+  /* 오늘 처리 이력: the 등록 time gives way so 다시 부르기 fits. */
+  .am.am-pp .am-pp-table :is(th, td) { padding-inline: 6px; }
+  .am.am-pp .am-pp-table :is(th, td):nth-child(3) { display: none; }
+}

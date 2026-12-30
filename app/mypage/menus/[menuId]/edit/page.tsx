@@ -1,3 +1,4 @@
+import { josa } from "@/lib/korean-particle";
 import SiteBreadcrumb from "@/components/layout/SiteBreadcrumb";
 import { readPreviewDesign, serializePreviewDesign } from "@/lib/menu-preview-design";
 import { getMenuItemImageVisibility } from "@/lib/menu-item-image-visibility";
@@ -2133,7 +2134,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     name: "menu_cover_enabled",
     label: coverToggleLabel,
     defaultChecked: menuCoverEnabled,
-    inactiveMessage: `${coverToggleLabel}을 켜면 아래 설정을 편집할 수 있어요. 꺼도 기존 입력값은 삭제되지 않아요.`,
+    inactiveMessage: `${josa(coverToggleLabel, "을")} 켜면 아래 설정을 편집할 수 있어요. 꺼도 기존 입력값은 삭제되지 않아요.`,
   };
   const coverFields = (
     <>
@@ -2827,7 +2828,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     label={coverToggleLabel}
                     defaultChecked={menuCoverEnabled}
                     basic={useBasicEditorLayout}
-                    inactiveMessage={`${coverToggleLabel}을 켜면 아래 설정을 편집할 수 있어요. 꺼도 기존 입력값은 삭제되지 않아요.`}
+                    inactiveMessage={`${josa(coverToggleLabel, "을")} 켜면 아래 설정을 편집할 수 있어요. 꺼도 기존 입력값은 삭제되지 않아요.`}
                     devices={useBasicEditorLayout && supportsMenuCoverDeviceVisibility ? (
                       <CoverDeviceVisibilityFields
                         basic
