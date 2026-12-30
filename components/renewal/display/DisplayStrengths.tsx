@@ -34,7 +34,7 @@ function Kinds() {
 function Pages() {
   const scene = useScene(PAGES_SCENE), on = Number(scene.step.k);
   return (
-    <Strength title="TV 8대까지" lines={["메뉴판 하나에 8페이지까지 넣어", "모두 다른 화면을 띄워요."]} art={scene.ref as Ref<HTMLDivElement>}>
+    <Strength title="페이지 8개" lines={["페이지를 8개까지 만들고", "원하는 페이지를 골라 띄워요."]} art={scene.ref as Ref<HTMLDivElement>}>
       <ul className={styles.wall}>{DISPLAY_PAGES.map((picture, index) => <li key={picture} data-on={index < on || undefined}><Tv hung={index < 4} pictures={[picture]} now={index < on ? 0 : -1} />{index + 1}</li>)}</ul>
     </Strength>
   );

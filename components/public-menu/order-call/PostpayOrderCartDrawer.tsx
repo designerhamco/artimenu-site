@@ -738,11 +738,14 @@ export default function PostpayOrderCartDrawer({
       }
     };
     const old = document.body.style.overflow;
+    const scrolled = window.scrollY;
     document.body.style.overflow = "hidden";
     document.addEventListener("keydown", onKey);
     return () => {
       cancelAnimationFrame(frame);
       document.body.style.overflow = old;
+      // A phone keyboard may have pushed the menu up behind the sheet.
+      if (window.scrollY !== scrolled) window.scrollTo({ top: scrolled, behavior: "instant" });
       document.removeEventListener("keydown", onKey);
       previous?.focus();
     };

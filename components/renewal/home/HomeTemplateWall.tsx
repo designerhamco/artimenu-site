@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
-import { HOME_ASSETS, WALL_TEMPLATES } from "@/lib/home-story";
+import { homePicture, WALL_TEMPLATES } from "@/lib/home-story";
 import { prefersStill, usePinned } from "./usePinned";
 import { createWall } from "./wall-renderer";
 import styles from "./home.module.css";
@@ -35,7 +35,7 @@ export default function HomeTemplateWall() {
         for (const picture of pictures) picture.loading = "eager";
         await Promise.all(pictures.map(picture => picture.decode()));
         if (stopped) return;
-        wall = createWall(view, pictures);
+        wall = createWall(view, pictures, window.innerWidth < 768);
         if (!wall) return flat();
         shown = goal.current;
         wall.draw(shown, window.innerWidth < 768);
@@ -65,7 +65,7 @@ export default function HomeTemplateWall() {
         </div>
         <div className={styles.wallView}>
           <div ref={row} className={styles.wallRow}>
-            {WALL_TEMPLATES.map(([file, name]) => <img key={file} src={`${HOME_ASSETS}wall-${file}.webp`} width={1280} height={800} alt={`${name} 템플릿`} loading="lazy" />)}
+            {WALL_TEMPLATES.map(([file, name]) => <img key={file} {...homePicture(`wall-${file}`, 1280, 640)} width={1280} height={800} alt={`${name} 템플릿`} loading="lazy" />)}
           </div>
           <canvas ref={canvas} aria-hidden="true" />
         </div>

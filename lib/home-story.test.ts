@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { heldPosition, HOME_ASSETS, HOME_SERVICES, LOOK_STEPS, lookValuesAt, pinnedPosition, TURN_DEVICES, TURN_FRAMES, turnFrame, WALL_TEMPLATES } from "./home-story";
+import { heldPosition, HOME_ASSETS, HOME_SERVICES, LOOK_STEPS, lookValuesAt, pinnedPosition, TURN_DEVICES, TURN_FRAMES, TURN_PHONE_STEP, turnFrame, WALL_TEMPLATES } from "./home-story";
 
 const asset = (name: string) => existsSync(new URL(`../public${HOME_ASSETS}${name}.webp`, import.meta.url));
 
@@ -17,6 +17,9 @@ test("pinned sections turn scroll into steps, both ways, whatever the zoom", () 
 test("every picture the home story names exists", () => {
   for (let i = 0; i < TURN_FRAMES; i++) assert.ok(asset(`turn/${String(i).padStart(2, "0")}`), `turn ${i}`);
   for (let i = 0; i < TURN_DEVICES; i++) assert.ok(asset(`turn/rest-${i}`));
+  assert.equal((TURN_FRAMES - 1) % TURN_PHONE_STEP, 0);
+  for (let i = 0; i <= (TURN_FRAMES - 1) / TURN_PHONE_STEP; i++) assert.ok(asset(`phone/turn/${String(i).padStart(2, "0")}`), `phone turn ${i}`);
+  for (const file of [...Array.from({ length: TURN_DEVICES }, (_, i) => `turn/rest-${i}`), ...LOOK_STEPS.map((_, i) => `look-${String(i).padStart(2, "0")}`), ...WALL_TEMPLATES.map(([name]) => `wall-${name}`)]) assert.ok(asset(`phone/${file}`), `phone ${file}`);
   for (const { id } of HOME_SERVICES) for (const n of [1, 2, 3]) assert.ok(asset(`service-${id}-${n}`));
   for (const [file] of WALL_TEMPLATES) assert.ok(asset(`wall-${file}`));
   LOOK_STEPS.forEach((_, index) => assert.ok(asset(`look-${String(index).padStart(2, "0")}`)));

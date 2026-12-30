@@ -16,7 +16,7 @@ test("the pages on the wall are as many as one menu can hold, each different", (
   assert.equal(DISPLAY_PAGES.length, MENU_LIMITS.maxPagesPerSite);
   assert.equal(new Set(DISPLAY_PAGES).size, DISPLAY_PAGES.length);
   assert.equal(PAGES_SCENE.at(-1)!.k, String(DISPLAY_PAGES.length));
-  assert.match(read("components/renewal/display/DisplayStrengths.tsx"), new RegExp(`TV ${MENU_LIMITS.maxPagesPerSite}대까지[\\s\\S]*${MENU_LIMITS.maxPagesPerSite}페이지까지`));
+  assert.match(read("components/renewal/display/DisplayStrengths.tsx"), new RegExp(`페이지를 ${MENU_LIMITS.maxPagesPerSite}개까지`));
   assert.equal(VIDEO_SCENE.at(-1)!.k, "video");
 });
 

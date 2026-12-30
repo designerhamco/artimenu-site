@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- Cropped captures of a real menu. */
 import type { CSSProperties, ReactNode } from "react";
-import { HOME_ASSETS } from "@/lib/home-story";
+import { HOME_ASSETS, homePicture } from "@/lib/home-story";
 import styles from "./home.module.css";
 
 const shot = (name: string) => `${HOME_ASSETS}${name}.webp`;
@@ -18,7 +18,7 @@ function Card({ title, lines, screens, phoneTop, popTop, tight = false, extra, c
       <div className={styles.featureWindow} aria-hidden="true">
         <div className={styles.featureScene} data-tight={tight || undefined}>
           <div className={styles.phone} style={{ top: phoneTop }}>
-            <div>{screens.map((file, index) => <img key={file} src={shot(file)} alt="" loading="lazy" decoding="async" className={screens.length > 1 ? styles.language : undefined} style={{ "--turn": index } as CSSProperties} />)}</div>
+            <div>{screens.map((file, index) => <img key={file} {...(file.startsWith("phone-") ? homePicture(file, 1080, 640) : { src: shot(file) })} alt="" loading="lazy" decoding="async" className={screens.length > 1 ? styles.language : undefined} style={{ "--turn": index } as CSSProperties} />)}</div>
             <i />
           </div>
           <div className={styles.lifted} style={{ top: popTop }}>{children}</div>

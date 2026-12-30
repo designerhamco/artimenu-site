@@ -1,5 +1,7 @@
 /** Home page story (2026-12-29, canvas "토스오더 스타일"): copy, pictures and scroll maths. See docs/home-page.md. */
 export const HOME_ASSETS = "/assets/home-v1/";
+/** A picture and its smaller phone copy (`home-v1/phone/`), picked by the browser; `phoneWidth` is the copy's real width. */
+export const homePicture = (file: string, width: number, phoneWidth: number) => ({ src: `${HOME_ASSETS}${file}.webp`, srcSet: `${HOME_ASSETS}phone/${file}.webp ${phoneWidth}w, ${HOME_ASSETS}${file}.webp ${width}w`, sizes: `(max-width: 767px) ${Math.floor(phoneWidth / 3)}px, ${width}px` });
 
 /** Pinned sections read their place from rect ratios, so CSS zoom never changes the result. */
 export function pinnedPosition(sectionTop: number, sectionHeight: number, pinHeight: number, steps: number) {
@@ -15,6 +17,8 @@ export function heldPosition(position: number, rest: number, smooth = false) {
 
 export const TURN_DEVICES = 4;
 export const TURN_FRAMES = 73;
+/** Phones have little memory: every second frame, from the smaller pictures in `phone/`. */
+export const TURN_PHONE_STEP = 2;
 const FRAMES_PER_DEVICE = (TURN_FRAMES - 1) / (TURN_DEVICES - 1);
 export const turnFrame = (position: number) => Math.max(0, Math.min(TURN_FRAMES - 1, Math.round(position * FRAMES_PER_DEVICE)));
 
