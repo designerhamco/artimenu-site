@@ -1,7 +1,7 @@
 /* 헤더 위 홍보 띠 (AmPromoBand, 2026-12-30). 홍보물이라 색은 띠마다 따로 정하고 사이트 색을 따르지 않는다.
    --am-promo-bg 바탕 · -fg 글자 · -hot 강조 · -cta-bg / -cta-fg 버튼. */
 .am-promo {
-  position: relative; display: flex; align-items: center; justify-content: center; min-height: 72px; padding: 0 56px; overflow: hidden;
+  position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: center; min-height: 72px; padding: 0 56px; overflow: hidden;
   background: var(--am-promo-bg); color: var(--am-promo-fg); font-family: var(--ds-font, inherit); line-height: 1.4; word-break: keep-all;
 }
 .am-promo[data-promo-band="open-sale"] { --am-promo-bg: linear-gradient(90deg, #f6f6f6 0%, #fff 38%, #ffd8c0 62%, #ff9a61 100%); --am-promo-fg: #141414; --am-promo-hot: #d9430a; --am-promo-cta-bg: #141414; --am-promo-cta-fg: #fff; }
@@ -12,7 +12,11 @@
 /* 오늘 닫은 띠. app/layout.tsx의 스크립트가 첫 그림 전에 <html>에 적는다. */
 html[data-promo-off~="open-sale"] .am-promo[data-promo-band="open-sale"],
 html[data-promo-off~="design-request"] .am-promo[data-promo-band="design-request"] { display: none; }
-/* 스크립트가 띠의 아래 끝을 재기 전까지의 헤더 자리. */
+/* 띠가 고정이라 본문을 대신 미는 빈 자리. */
+.am-promo-space { height: var(--site-promo-offset, 0px); }
+/* 헤더 아래에 붙는 것들(옆 메뉴 · 탭 · 바로가기 여백)이 띠까지 비켜 서게 한다. */
+html:has(.am-promo) .site-header-spacer ~ * { --site-header-height: calc(var(--site-header-bar) + var(--site-promo-offset, 0px)); }
+/* 스크립트가 띠 높이를 재기 전까지의 헤더 자리. */
 html:has(.am-promo) { --site-promo-offset: 72px; }
 html[data-promo-off~="open-sale"]:has(.am-promo[data-promo-band="open-sale"]),
 html[data-promo-off~="design-request"]:has(.am-promo[data-promo-band="design-request"]) { --site-promo-offset: 0px; }

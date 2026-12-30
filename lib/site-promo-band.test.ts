@@ -44,7 +44,8 @@ test("the band reads the price and the end date from the price list, and the hea
   assert.match(band, /isOpenDiscountPeriod\(\)/);
   assert.doesNotMatch(band, /4,900|2027년/);
   assert.match(read("app/components/layout/Navbar.module.css"), /top: var\(--site-promo-offset, 0px\)/);
-  // The header is tied to the scroll position by the browser where it can, so it does not drag behind the band.
-  assert.match(read("app/components/layout/Navbar.module.css"), /animation-timeline: scroll\(root\); animation-range: 0 var\(--site-promo-offset, 0px\)/);
-  assert.match(band, /if \(!scrollLinked\) window\.addEventListener\("scroll"/);
+  // The band stays fixed above the header and a spacer of the same height pushes the page.
+  assert.match(read("components/renewal/promo-band.css"), /\.am-promo \{\s*position: fixed; inset: 0 0 auto;/);
+  assert.match(read("components/renewal/promo-band.css"), /\.am-promo-space \{ height: var\(--site-promo-offset, 0px\); \}/);
+  assert.match(band, /className="am-promo-space"/);
 });
