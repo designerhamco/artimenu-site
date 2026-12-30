@@ -59,7 +59,7 @@ test('same-service templates share the promotion amount while forged prices rema
 });
 
 test('public catalog, checkout and filter identities are complete and unique',()=>{
-  assert.equal(catalogDesigns.length,24);assert.equal(new Set(catalogDesigns.map(d=>d.id)).size,24);
+  assert.equal(catalogDesigns.length,25);assert.equal(new Set(catalogDesigns.map(d=>d.id)).size,25);
   assert.equal(filterCatalogDesigns('basic','standard').length,6);
   assert.equal(getCatalogDesign('basic-top-row-left-logo')?.name,'상단행 고정형(왼쪽 로고) · 리스트형');
   assert.equal(canSelectMenuDesign('basic','standard','basic-top-row-left-logo'),true);

@@ -8,6 +8,7 @@ export const ONE_PAGE_QA_TEMPLATES = [
   { key: "restaurant_aonami_a", name: "AONAMI" },
   { key: "restaurant_hanago_a", name: "HANAGO" },
   { key: "fast_food_pauls_burger_a", name: "PAUL'S BURGER" },
+  { key: "restaurant_gnq_a", name: "GNQ" },
   { key: "cafe_round_focus_a", name: "ROSY ORANGE" },
   { key: "fast_food_loop_bagel_a", name: "LOOP BAGEL" },
   { key: "restaurant_onue_a", name: "ONUE TABLE" },

@@ -138,6 +138,7 @@ const BASIC_TIME_SALE_TEMPLATE_LIMITS = new Map<string, number>([
   ["restaurant_aonami_a", MAX_TIME_SALES_PER_MENU_SITE],
   ["restaurant_hanago_a", MAX_TIME_SALES_PER_MENU_SITE],
   ["fast_food_pauls_burger_a", MAX_TIME_SALES_PER_MENU_SITE],
+  ["restaurant_gnq_a", MAX_TIME_SALES_PER_MENU_SITE],
   ["cafe_round_focus_a", MAX_TIME_SALES_PER_MENU_SITE],
   ["fast_food_loop_bagel_a", MAX_TIME_SALES_PER_MENU_SITE],
   ["cafe_brew_chapter_a", MAX_TIME_SALES_PER_MENU_SITE],

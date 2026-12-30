@@ -60,6 +60,7 @@ export default function MenuTemplateRenderer(props: PublicMenuTemplateProps) {
       return withPublicMenuShell(<RealMatchaPaged {...props} />);
     case "restaurant_hanago_a":
     case "fast_food_pauls_burger_a":
+    case "restaurant_gnq_a":
       return withPublicMenuShell(<RealMatchaPaged {...props} />);
     case "cafe_mocha_forest_a":
       return withPublicMenuShell(<CafeMochaForestA {...props} />);

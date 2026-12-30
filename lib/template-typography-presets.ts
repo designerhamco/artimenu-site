@@ -207,6 +207,18 @@ export const TEMPLATE_TYPOGRAPHY_PRESETS: Record<string, Partial<TypographySetti
       price: { ...createDefaultTypographyRoleSettings().price, color: "#C4161C" },
     },
   },
+  restaurant_gnq_a: {
+    korean_font_key: "pretendard",
+    english_font_key: getDefaultEnglishFontForTemplate("restaurant_gnq_a").value,
+    font_size_scale_key: "m",
+    typography_roles: {
+      brand: { ...createDefaultTypographyRoleSettings().brand, color: "#C81E26" },
+      category: { ...createDefaultTypographyRoleSettings().category, color: "#C81E26" },
+      itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#C81E26" },
+      supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#C81E26" },
+      price: { ...createDefaultTypographyRoleSettings().price, color: "#C81E26" },
+    },
+  },
   cafe_round_focus_a: {
     korean_font_key: "pretendard",
     english_font_key: "aboreto",
@@ -277,6 +289,7 @@ function usesCafeARoleTypographyPolicy(templateKey?: string | null) {
     templateKey === "restaurant_aonami_a" ||
     templateKey === "restaurant_hanago_a" ||
     templateKey === "fast_food_pauls_burger_a" ||
+    templateKey === "restaurant_gnq_a" ||
     templateKey === "cafe_round_focus_a" ||
     templateKey === "fast_food_loop_bagel_a" ||
     templateKey === "cafe_brew_chapter_a"

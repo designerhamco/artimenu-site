@@ -122,6 +122,19 @@ const TEMPLATE_OPTIONS: Record<string, Record<string, StarterCategoryOrderOption
       "strawberry-shake": { groups: [group("추가 옵션", [["생크림", 1000]])] },
     } },
   },
+  restaurant_gnq_a: {
+    dimsum: { groups: [group("소스", [["간장 소스", 0], ["고추기름", 0]], { max: 2 })] },
+    noodles: { allowRequest: true, groups: [
+      group("맵기", [["순한맛", 0], ["보통맛", 0], ["매운맛", 0]]),
+      group("추가", [["면 사리 추가", 2000], ["고수 추가", 500]], { max: 2 }),
+    ], items: { "beef-noodle": { groups: [group("추가", [["소고기 추가", 4000], ["면 사리 추가", 2000], ["고수 추가", 500]], { max: 3 })] } } },
+    mains: { allowRequest: true, groups: [group("추가", [["공깃밥", 1000], ["꽃빵 튀김", 4000]], { max: 2 })] },
+    rice: { groups: [group("추가", [["달걀 추가", 1000], ["곱빼기", 2000]], { max: 2 })] },
+    sweets: { groups: [], items: {
+      "milk-tea": { groups: [group("온도", [["따뜻하게", 0], ["차갑게", 500]], { required: true })] },
+      "bubble-tea": { groups: [SWEETNESS, group("추가", [["펄 추가", 500]])] },
+    } },
+  },
   fast_food_loop_bagel_a: {
     "classic-bagels": { groups: [
       group("베이글 옵션", [["토스팅", 0], ["반으로 커팅", 0]], { max: 2 }),

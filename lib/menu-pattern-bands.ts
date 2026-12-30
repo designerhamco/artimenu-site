@@ -10,6 +10,7 @@ const NATIVE_PATTERN_BANDS: Readonly<Record<string, { label: string; imageUrl?: 
   fast_food_loop_bagel_a: { label: "기본 체크무늬" },
   restaurant_aonami_a: { label: "기본 물결무늬", imageUrl: "/menu-templates/restaurant_aonami_a/seigaiha.png", thickness: 28 },
   restaurant_hanago_a: { label: "기본 물결무늬", imageUrl: "/menu-templates/restaurant_hanago_a/seigaiha.png", thickness: 28 },
+  restaurant_gnq_a: { label: "기본 초록 겹선", imageUrl: "/menu-templates/restaurant_gnq_a/green-lines.png", thickness: 16 },
 };
 export function getNativePatternBand(templateKey: string | null | undefined) {
   return templateKey ? NATIVE_PATTERN_BANDS[templateKey] : undefined;

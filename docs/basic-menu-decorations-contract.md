@@ -125,3 +125,11 @@ ONUE(`restaurant_onue_a`)와 기본 좌상단(`basic-upper-left`)은 패턴 띠�
 - 빨간 상단행은 보조 배경색(#C4161C), 흰 글자는 가게명·대표 영역·안내 글자색이다. 본문은 흰 바탕, 분류명·메뉴명은 빨강, 가격은 검정이다. 영문은 Lilita One, 한글은 Pretendard, 사진 비율은 1:1, 장식은 카테고리 사이 구분선 1px만 쓴다. 기본 패턴 띠는 없다.
 - 스타터는 `lib/template-demo-data/pauls-burger.ts`(5개 분류 · 20개 메뉴), 번역은 `pauls-burger-translations.ts`, 사진·로고는 `public/menu-templates/fast_food_pauls_burger_a/`에 있다. 음식 사진과 로고 글씨는 Adobe Firefly로 만든 예시다.
 - 판매 전에 `supabase/migrations/20261230080000_add_pauls_burger_template.sql`을 운영 DB에 먼저 적용해야 한다. (2026-12-30 현재 미적용)
+
+## GNQ 앨범형 홍콩·대만 템플릿 (2026-12-30)
+
+- 베이직 디자이너 템플릿 `restaurant_gnq_a`는 HANAGO와 같은 상단행 고정형 · 앨범형이다(`DESIGNER_ALBUMS` 등록). 새 배치나 새 데이터는 없고 앨범형 공통 제한도 같다.
+- 지면은 아이보리(#F3EDDF), 분류명·메뉴명은 빨강, 가격은 검정이다. 상·하단 띠는 템플릿 기본 패턴(초록 겹선, 16px)이고 카테고리 사이 구분선은 초록 2px다. 영문은 Viga, 한글은 Pretendard, 사진 비율은 1:1이다.
+- 메뉴 이름 아래 한자(번체)는 보조 언어명 칸을 쓴다. 사진 왼쪽 위의 작은 도장 두 개(鮮 신선함, 香 향긋함)는 예시 사진 파일에 그려 넣은 그림이라 메뉴 데이터가 아니다. 점주가 자기 사진을 올리면 도장은 나오지 않는다.
+- 로고의 한자는 港台小館(홍콩·대만 작은 식당)이다. 스타터는 `lib/template-demo-data/gnq.ts`(5개 분류 · 20개 메뉴), 번역은 `gnq-translations.ts`, 사진·로고·겹선은 `public/menu-templates/restaurant_gnq_a/`에 있다. 음식 사진과 붓글씨는 Adobe Firefly로 만든 예시다.
+- 판매 전에 `supabase/migrations/20261230090000_add_gnq_template.sql`을 운영 DB에 먼저 적용해야 한다. (2026-12-30 현재 미적용)

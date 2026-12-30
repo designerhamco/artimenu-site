@@ -116,6 +116,20 @@ export const ORDER_OPTION_COPY: Record<string, readonly [string, string, string]
   "빼기": ["Leave out", "抜き", "不要"],
   "피클 빼기": ["No pickles", "ピクルス抜き", "不要酸黄瓜"],
   "양파 빼기": ["No onion", "玉ねぎ抜き", "不要洋葱"],
+  // GNQ
+  "간장 소스": ["Soy sauce", "醤油だれ", "酱油"],
+  "고추기름": ["Chili oil", "ラー油", "辣油"],
+  "맵기": ["Spice level", "辛さ", "辣度"],
+  "순한맛": ["Mild", "甘口", "微辣"],
+  "보통맛": ["Medium", "普通", "中辣"],
+  "매운맛": ["Hot & spicy", "辛口", "特辣"],
+  "면 사리 추가": ["Extra noodles", "麺を追加", "加面"],
+  "고수 추가": ["Add cilantro", "パクチー追加", "加香菜"],
+  "소고기 추가": ["Extra beef", "牛肉を追加", "加牛肉"],
+  "꽃빵 튀김": ["Fried mantou buns", "揚げ花巻", "炸银丝卷"],
+  "달걀 추가": ["Add egg", "卵を追加", "加蛋"],
+  "곱빼기": ["Large portion", "大盛り", "加大份"],
+  "펄 추가": ["Extra pearls", "タピオカ追加", "加珍珠"],
 };
 
 /** A priced 코스 as an order line ("시그니처 · 코스"); a translated name that already says it is not doubled ("招牌套餐"). */
