@@ -93,5 +93,6 @@ test("standard designs use only layout and search; Display follows the same kind
 test("the newest release comes first and undated designs keep their registered order after it", () => {
   const list = ids(filterCatalogDesigns("basic", "designer")), dates = list.map(id => TEMPLATE_RELEASE_DATES[id] ?? "");
   assert.deepEqual(dates, [...dates].sort().reverse());
+  assert.equal(list[0], "restaurant_aged_hanwoo_a", "on the same day the line added last comes first");
   assert.deepEqual(list.filter(id => !TEMPLATE_RELEASE_DATES[id]), ["cafe_design_a", "cafe_mocha_forest_a", "cafe_sunday_line_a", "cafe_van_gogh_a", "restaurant_onue_a", "fast_food_loop_bagel_a"]);
 });

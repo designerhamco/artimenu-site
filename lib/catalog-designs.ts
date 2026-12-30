@@ -2,7 +2,7 @@ import { TEMPLATE_RELEASE_DATES } from './template-release';
 import { getFixedOnePageLayoutShell, getOnePageTopRowAlignment, type OnePageLayoutShell } from "./one-page-layout-shells";
 import { getCatalogTemplateName } from "./catalog-template-names";
 import { getCatalogFacets, normalizeCatalogSearch, normalizeCatalogSelections, CATALOG_MOODS, CATALOG_COLORS, type CatalogFacets, type CatalogMoodFilter, type CatalogColorFilter } from "./catalog-facets";
-import { DEFAULT_DESIGN_REVIEWS, MENU_LAYOUTS, RETIRED_STANDARD_DESIGN_IDS, getDefaultDesignReviewUrl, isAlbumMenuDesign, type MenuLayoutId } from './menu-design-policy';
+import { DEFAULT_DESIGN_REVIEWS, MENU_LAYOUTS, RETIRED_STANDARD_DESIGN_IDS, getDefaultDesignReviewUrl, getDesignerAlbumLayout, isAlbumMenuDesign, type MenuLayoutId } from './menu-design-policy';
 import { getDiningTemplateTier } from './dining-product-tiers';
 import { getMenuPlanMonthlyPrice } from './menu-plan-pricing';
 import { getTemplatePreviewRouteKey, templateCatalog, type TemplateCategoryKey } from './templates';
@@ -57,7 +57,7 @@ function designerStructureLabel(templateKey: string, service: CatalogService) {
   if (service === "display") return "TV·모니터형";
   if (service === "dining") {
     const design = DEFAULT_DESIGN_REVIEWS.find(item => item.renderer === templateKey);
-    return design ? MENU_LAYOUTS[design.layout].label : "페이지형";
+    return MENU_LAYOUTS[(design ?? getDesignerAlbumLayout(templateKey))?.layout ?? "dining-full-page"].label;
   }
   const shell = getFixedOnePageLayoutShell(templateKey);
   const layout = shell === "brand_top_band" && getOnePageTopRowAlignment(templateKey) === "left" ? "basic-top-row-left-logo" : shellLayouts[shell];
@@ -192,10 +192,11 @@ const availableRendererKeys = new Set<string>(templateCatalog.filter(template =>
 
 // Newest release first; designs without a date (released before the list existed) keep the registered order after them.
 const releaseDate = (id: string) => TEMPLATE_RELEASE_DATES[id] ?? '';
+const releaseOrder = Object.keys(TEMPLATE_RELEASE_DATES);
 export const catalogDesigns = registeredDesigns.filter(design =>
   availableRendererKeys.has(design.templateKey) && !RETIRED_STANDARD_DESIGN_IDS.has(design.id),
 )
-  .sort((a, b) => releaseDate(b.id).localeCompare(releaseDate(a.id)));
+  .sort((a, b) => releaseDate(b.id).localeCompare(releaseDate(a.id)) || releaseOrder.indexOf(b.id) - releaseOrder.indexOf(a.id));
 
 function findCatalogDesign(designs: readonly CatalogDesign[], id: unknown) {
   if (typeof id !== "string") return null;

@@ -69,6 +69,12 @@ export function getDiningNativeColors(templateKey: string | null | undefined): D
   return DINING_NATIVE_COLORS[templateKey?.trim().toLowerCase() as keyof typeof DINING_NATIVE_COLORS] ?? DINING_NATIVE_COLORS[AUBE_TABLE_TEMPLATE_KEY];
 }
 
+/** Starter cover tint: SALADIA and SUACHU show the cover photo without a colour over it. */
+export function getDiningStarterCoverOpacity(templateKey: string | null | undefined) {
+  const key = templateKey?.trim().toLowerCase();
+  return key === "dining_saladia_a" || key === "dining_suachu_a" ? 0 : AUBE_TABLE_DEFAULT_COVER_BACKGROUND_OPACITY;
+}
+
 export function getAubeTableDefaultCoverBackgroundColor(templateKey: string | null | undefined) {
   return getDiningNativeColors(templateKey).cover;
 }

@@ -141,3 +141,17 @@ ONUE(`restaurant_onue_a`)와 기본 좌상단(`basic-upper-left`)은 패턴 띠�
 - 메뉴 이름 아래 일본어는 보조 언어명 칸을 쓴다. 예시 그림은 사진 대신 검은 펜 그림이며 점주가 자기 사진으로 바꿀 수 있다. 로고의 작은 글씨는 炭火焼鳥(숯불 닭꼬치)다.
 - 스타터는 `lib/template-demo-data/toriclub.ts`(5개 분류 · 20개 메뉴), 번역은 `toriclub-translations.ts`, 그림·로고는 `public/menu-templates/restaurant_toriclub_a/`에 있다. 그림과 로고 글씨는 Adobe Firefly로 만든 예시다.
 - 템플릿 허용 목록 `supabase/migrations/20261230080122_add_toriclub_template.sql`은 2026-12-30에 운영 DB에 적용했다.
+
+## AGED HANWOO 앨범형 숙성한우 템플릿 (2026-12-30)
+
+- 베이직 디자이너 템플릿 `restaurant_aged_hanwoo_a`는 1열 고정형 · 앨범형이다(`DESIGNER_ALBUMS` 등록). 새 배치나 새 데이터는 없고 앨범형 공통 제한도 같다.
+- 검은 대표열, 아이보리 본문, 구리색 하나를 쓴다. 장식은 카테고리 밑줄이다. 한글은 고운바탕, 영문은 Lora, 사진 비율은 1:1이다.
+- 대표 이미지는 3장이고 각각 대표 상품과 이어진다. 기간할인 두 개는 문구 하나, 남은 시간 하나다.
+- 스타터는 `lib/template-demo-data/aged-hanwoo.ts`(3개 분류 · 16개 메뉴), 번역은 `aged-hanwoo-translations.ts`, 그림은 `public/menu-templates/restaurant_aged_hanwoo_a/`에 있다. 그림은 Adobe Firefly로 만든 예시다.
+
+## SALADIA · SUACHU 다이닝 앨범형 템플릿 (2026-12-30)
+
+- `dining_saladia_a`는 좌측 내비게이션 · 앨범형, `dining_suachu_a`는 전면 페이지형 · 앨범형이다. 둘 다 `DiningAubeTableA` renderer를 쓰고 색은 `getDiningNativeColors`와 `DiningAubeTableA.css`에 같은 값으로 둔다.
+- 다이닝 앨범형이므로 가격이 있는 코스는 사진을 쓰지 않는다. 기간할인은 다이닝에 없다.
+- SALADIA의 커버는 글씨가 든 그림 한 장이다. 편집기 `커버 글자 표시`(`page_settings.cover_text_visible`)를 끈 상태로 시작한다. SUACHU는 그림 위에 가게명과 설명을 쓴다. 둘 다 커버 배경색 진하기는 0이다.
+- 글꼴은 SALADIA가 Pretendard + Figtree, SUACHU가 본명조 + EB Garamond다. 그림은 Adobe Firefly로 만든 예시다.

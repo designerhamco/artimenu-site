@@ -1,7 +1,7 @@
 import { getDefaultDesignReview } from "./menu-design-policy";
 import { menuSurfaceRecord, withMenuSurfaceSettings } from "./menu-design-surfaces";
 import type { Json } from "./supabase/types";
-import { isAubeTableTemplate, getAubeTableDefaultCoverBackgroundColor } from "./aube-table";
+import { isAubeTableTemplate, getAubeTableDefaultCoverBackgroundColor, getDiningStarterCoverOpacity } from "./aube-table";
 import { getCatalogDesign } from './catalog-designs';
 import { TYPOGRAPHY_ROLE_KEYS } from './template-typography-presets';
 import { BADGE_STYLE_KEYS } from './template-badge-styles';
@@ -32,7 +32,7 @@ export function buildMenuDesignReset(templateKey: string, savedSettings: unknown
   // Dining 커버 배경색 진하기 belongs to the design editor (2026-12-03): restore the starter value with the colours.
   if (isAubeTableTemplate(templateKey)) {
     const designId = menuSurfaceRecord(savedSettings).menu_design_id;
-    pageSettings.multi_page_cover_background_opacity = getDefaultDesignReview(typeof designId === "string" ? designId : undefined, templateKey) ? 90 : 75;
+    pageSettings.multi_page_cover_background_opacity = getDefaultDesignReview(typeof designId === "string" ? designId : undefined, templateKey) ? 90 : getDiningStarterCoverOpacity(templateKey);
   }
 
   delete settings.badge_styles;

@@ -88,7 +88,7 @@ test('layout and industry filters intersect without adding unsupported designs',
     assert.deepEqual(filterCatalogDesigns(service,'designer','cafe_bakery','album'),industry.filter(design=>design.itemLayout==='album'));
     assert.deepEqual(filterCatalogDesigns(service,'designer','all','all'),filterCatalogDesigns(service,'designer'));
     assert.deepEqual(filterCatalogDesigns(service,'designer','japanese','list').map(design=>design.id),service==='basic'?['restaurant_aonami_a']:[]);
-    assert.deepEqual(filterCatalogDesigns(service,'designer','japanese','album').map(design=>design.id),service==='basic'?['restaurant_hanago_a','restaurant_toriclub_a']:[]);
+    assert.deepEqual(filterCatalogDesigns(service,'designer','japanese','album').map(design=>design.id),service==='basic'?['restaurant_toriclub_a','restaurant_hanago_a']:[]);
   }
   assert.equal(normalizeCatalogLayoutFilter('album'),'album');
   assert.equal(normalizeCatalogLayoutFilter('list'),'list');
