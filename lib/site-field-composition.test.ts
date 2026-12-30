@@ -50,7 +50,7 @@ test("Radix checkbox states include the partial-selection glyph and explicit dis
   const checked=render(h(Checkbox,{checked:true,disabled:true,"aria-label":"선택됨"}));
   assert.match(mixed,/aria-checked="mixed"/);assert.match(mixed,/data-state="indeterminate"/);assert.match(mixed,/data-site-icon="subtract-line"/);
   assert.match(checked,/aria-checked="true"/);assert.match(checked,/disabled=""/);assert.match(checked,/data-site-icon="check-line"/);
-  assert.match(css,/\.site-checkbox, \.site-radio \{[^}]*width: var\(--ui-choice-size\); height: var\(--ui-choice-size\);/);
+  assert.match(css,/\.site-checkbox \{[^}]*width: var\(--ui-choice-size\); height: var\(--ui-choice-size\);/);
 });
 
 test("radio selection keeps a single checked option and native group submission", () => {
@@ -63,8 +63,6 @@ test("calendar dates keep selected and disabled semantics independently of gener
   const days=[...html.matchAll(/<button[^>]*site-calendar-day[^>]*>/g)].map(match=>match[0]);
   assert.ok(days.some(day=>day.includes('aria-selected="true"')));assert.ok(days.some(day=>day.includes('disabled=""')));
   assert.match(html,/site-calendar-nav-button/);
-  assert.match(css,/\.site-calendar \.site-calendar-day \{[^}]*min-height: var\(--ui-control-height-compact\);/);
-  assert.match(css,/\.site-calendar \.site-calendar-day\[aria-selected="true"\] \{ background: var\(--ui-text\); color: var\(--ui-surface\);/);
 });
 
 

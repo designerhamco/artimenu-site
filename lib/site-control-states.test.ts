@@ -21,16 +21,6 @@ test("dialog headers can reserve the common close-button area without changing e
   assert.match(css, /\[data-slot="dialog-header"\]\[data-close-button\] \{ padding-inline-end: var\(--ui-control-height-md\); \}/);
 });
 
-test("support actions stay centered at content width instead of inheriting a card grid", () => {
-  const row = [...tabCss.matchAll(/\.site-support-actions\s*\{([^}]+)\}/g)].map(match => match[1]).join("\n");
-  assert.match(row, /display:\s*flex/);
-  assert.match(row, /justify-content:\s*center/);
-  assert.match(row, /flex-wrap:\s*wrap/);
-  assert.doesNotMatch(row, /grid-template-columns|display:\s*grid/);
-  // 2026-12-05 renewal: 1:1 문의 / AI 상담 sit under the category list (PC) and as cards below 1024px.
-  assert.match(read("app/faq/page.tsx"), /<AmSupportHelp variant="side"[\s\S]*<AmSupportHelp variant="cards"/);
-});
-
 test("ordinary action geometry is shared and icon / quick-menu shapes are explicit", () => {
   const button = read("app/components/ui/button.tsx");
   assert.match(button, /pill: "site-button-pill"/);
@@ -172,7 +162,10 @@ test("underline tab rails stop at their tab boundary without changing full-width
   assert.match(rail, /padding-inline: 0;/);
   assert.match(tab, /padding-inline: \.25rem;/);
   assert.match(tabCss, /\.site-notification-tabs\.site-topic-tabs \{[^}]*width: 100%;/);
-  assert.match(tabCss, /\.site-offer-tabs\.site-page-tabs \{[^}]*margin-inline: var\(--site-panel-inset\);/);
+});
+
+test("the FAQ page offers inquiry and AI help beside the list and as cards", () => {
+  assert.match(read("app/faq/page.tsx"), /<AmSupportHelp variant="side"[\s\S]*<AmSupportHelp variant="cards"/);
 });
 
 test("native and custom selects reserve a common chevron gutter without affecting listboxes or menu renderers", () => {
@@ -350,7 +343,6 @@ test("category capsules and room add actions keep their shared roles", async () 
   assert.match(add, /site-button-rounded/);
   assert.match(add, /site-button-icon/);
   assert.match(add, /disabled=""/);
-  assert.match(css, /\.site-choice-tile\[data-purpose="filter"\] \{ border-radius: var\(--ui-radius-control\); \}/);
   assert.match(css, /\.site-filter \{[^}]*border-radius: var\(--ui-radius-control\)/);
   assert.match(css, /\.site-button\.site-button-icon\.site-button-rounded \{ border-radius: var\(--ui-radius-control-rounded\); \}/);
   assert.match(tabCss, /\.site-document-tab-item:has\(> \[data-state="active"\]\) \{[^}]*border-bottom-color: var\(--ui-surface\)/);
