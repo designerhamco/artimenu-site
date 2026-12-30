@@ -1,3 +1,4 @@
+import { TEMPLATE_RELEASE_DATES } from './template-release';
 import { getFixedOnePageLayoutShell, getOnePageTopRowAlignment, type OnePageLayoutShell } from "./one-page-layout-shells";
 import { getCatalogTemplateName } from "./catalog-template-names";
 import { getCatalogFacets, normalizeCatalogSearch, normalizeCatalogSelections, CATALOG_MOODS, CATALOG_COLORS, type CatalogFacets, type CatalogMoodFilter, type CatalogColorFilter } from "./catalog-facets";
@@ -125,26 +126,26 @@ const catalogGalleries: Readonly<Partial<Record<string, readonly CatalogImage[]>
     { src: '/template-previews/restaurant_aonami_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
   ],
   restaurant_hanago_a: [
+    { src: '/template-previews/restaurant_hanago_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
     { src: '/template-previews/restaurant_hanago_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/restaurant_hanago_a-desktop-20261230.jpg', label: 'PC 메뉴 모니터' },
     { src: '/template-previews/restaurant_hanago_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
-    { src: '/template-previews/restaurant_hanago_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
   ],
   fast_food_pauls_burger_a: [
+    { src: '/template-previews/fast_food_pauls_burger_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
     { src: '/template-previews/fast_food_pauls_burger_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/fast_food_pauls_burger_a-desktop-20261230.jpg', label: 'PC 메뉴 모니터' },
-    { src: '/template-previews/fast_food_pauls_burger_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
     { src: '/template-previews/fast_food_pauls_burger_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
   ],
   restaurant_gnq_a: [
-    { src: '/template-previews/restaurant_gnq_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/restaurant_gnq_a-desktop-20261230.jpg', label: 'PC 메뉴 모니터' },
+    { src: '/template-previews/restaurant_gnq_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/restaurant_gnq_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
     { src: '/template-previews/restaurant_gnq_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
   ],
   restaurant_toriclub_a: [
-    { src: '/template-previews/restaurant_toriclub_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/restaurant_toriclub_a-desktop-20261230.jpg', label: 'PC 메뉴 모니터' },
+    { src: '/template-previews/restaurant_toriclub_a-mobile-20261230.jpg', label: '모바일 QR 메뉴' },
     { src: '/template-previews/restaurant_toriclub_a-tablet-stand-20261230.jpg', label: '태블릿 스탠드' },
     { src: '/template-previews/restaurant_toriclub_a-tablet-kiosk-20261230.jpg', label: '태블릿 키오스크' },
   ],
@@ -177,9 +178,12 @@ const designers: CatalogDesign[]=templateCatalog.filter(t=>t.status==='available
 const registeredDesigns: readonly CatalogDesign[] = [...standards, ...designers];
 const availableRendererKeys = new Set<string>(templateCatalog.filter(template => template.status === "available").map(template => template.key));
 
+// Newest release first; designs without a date (released before the list existed) keep the registered order after them.
+const releaseDate = (id: string) => TEMPLATE_RELEASE_DATES[id] ?? '';
 export const catalogDesigns = registeredDesigns.filter(design =>
   availableRendererKeys.has(design.templateKey) && !RETIRED_STANDARD_DESIGN_IDS.has(design.id),
-);
+)
+  .sort((a, b) => releaseDate(b.id).localeCompare(releaseDate(a.id)));
 
 function findCatalogDesign(designs: readonly CatalogDesign[], id: unknown) {
   if (typeof id !== "string") return null;
