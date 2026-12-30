@@ -15,7 +15,7 @@ type CoverBackgroundOpacityFieldProps = {
   id?: string;
 };
 
-type CoverResetDetail = { formId?: string; draft?: { coverBackgroundColor?: string; coverBackgroundOpacity?: number; coverImageVisible?: boolean } };
+type CoverResetDetail = { formId?: string; draft?: { coverBackgroundColor?: string; coverBackgroundOpacity?: number; coverImageVisible?: boolean; coverTextVisible?: boolean } };
 
 /** Calls back when "샘플로 되돌리기" applies the template sample to this cover form. */
 function useCoverSampleReset(apply: (draft: NonNullable<CoverResetDetail["draft"]>) => void) {
@@ -43,6 +43,16 @@ export function CoverImageVisibleSwitch({ defaultChecked }: { defaultChecked: bo
   const [state, setState] = useState({ checked: defaultChecked, version: 0 });
   useCoverSampleReset(useCallback((draft) => { if (typeof draft.coverImageVisible === "boolean") setState((current) => ({ checked: draft.coverImageVisible as boolean, version: current.version + 1 })); }, []));
   return <AmSwitchField key={state.version} name="cover_image_visible" size="sm" label="이미지 표시" defaultChecked={state.checked} />;
+}
+
+/** 글자 표시 switch: off leaves only the cover picture (title, description and logo hidden). */
+export function CoverTextVisibleSwitch({ defaultChecked }: { defaultChecked: boolean }) {
+  const [state, setState] = useState({ checked: defaultChecked, version: 0 });
+  useCoverSampleReset(useCallback((draft) => { if (typeof draft.coverTextVisible === "boolean") setState((current) => ({ checked: draft.coverTextVisible as boolean, version: current.version + 1 })); }, []));
+  return <>
+    <input type="hidden" name="cover_text_visible_present" value="on" />
+    <AmSwitchField key={state.version} name="cover_text_visible" size="sm" label="커버 글자 표시" defaultChecked={state.checked} />
+  </>;
 }
 
 export default function CoverBackgroundOpacityField({ defaultValue, renewal = false, id }: CoverBackgroundOpacityFieldProps) {

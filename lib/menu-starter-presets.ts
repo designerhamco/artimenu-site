@@ -19,6 +19,8 @@ import { PAULS_BURGER_STARTER } from "@/lib/template-demo-data/pauls-burger";
 import { GNQ_STARTER } from "@/lib/template-demo-data/gnq";
 import { TORICLUB_STARTER } from "@/lib/template-demo-data/toriclub";
 import { AGED_HANWOO_STARTER } from "@/lib/template-demo-data/aged-hanwoo";
+import { SALADIA_STARTER } from "@/lib/template-demo-data/saladia";
+import { SUACHU_STARTER } from "@/lib/template-demo-data/suachu";
 import type { MenuDecorations } from "@/lib/menu-decorations";
 import { DISPLAY_STARTER_COUNTDOWN_MINUTES, buildDisplayMenuAPreviewData } from "@/lib/template-demo-data/display-menu-a";
 import { getNeutralDesignAppearance } from "@/lib/menu-design-mutation";
@@ -266,7 +268,7 @@ export type StarterPreset = {
   /** Template starter's own preview-settable design values (colours, fonts, chips) saved into page_settings.design. */
   design_overrides?: Record<string, Json>;
   /** Dining cover colour layer (the 디자인 편집 커버 배경색 / 진하기); omitted = template default. */
-  cover_background?: { color: string; opacity: number; image_visible?: boolean };
+  cover_background?: { color: string; opacity: number; image_visible?: boolean; text_visible?: boolean; };
   chefs: StarterChef[];
   events: StarterEvent[];
   socialLinks: StarterSocialLink[];
@@ -357,6 +359,7 @@ const STARTER_PAGE_SETTINGS = {
   menu_cover_visible_tablet: true,
   menu_cover_visible_mobile: true,
   cover_image_visible: true,
+  cover_text_visible: true,
   set_menu_enabled: true,
   main_menu_enabled: true,
   dessert_drink_enabled: true,
@@ -378,6 +381,7 @@ const MENU_SCREEN_STARTER_PAGE_SETTINGS = {
   menu_cover_visible_tablet: true,
   menu_cover_visible_mobile: true,
   cover_image_visible: true,
+  cover_text_visible: true,
   set_menu_enabled: true,
   main_menu_enabled: true,
   dessert_drink_enabled: true,
@@ -2259,6 +2263,8 @@ const templateStarterPresets: Partial<Record<string, StarterPreset>> = {
   cafe_brew_chapter_a: cafeBrewChapterStarterPreset,
   dining_aube_table_a: diningAubeTableStarterPreset,
   dining_aube_table_b: diningAubeTableBStarterPreset,
+  dining_saladia_a: SALADIA_STARTER,
+  dining_suachu_a: SUACHU_STARTER,
   cafe_noir_a: cafeNoirAStarterPreset,
 };
 
@@ -3038,7 +3044,7 @@ export function getStarterPageSettings(preset: StarterPreset, serviceType: Start
       ? { multi_page_cover_background_color: getAubeTableDefaultCoverBackgroundColor(preset.template_key) }
       : {}),
     ...(preset.cover_background && !preset.design_id
-      ? { multi_page_cover_background_color: preset.cover_background.color, multi_page_cover_background_opacity: preset.cover_background.opacity, ...(preset.cover_background.image_visible === false ? { cover_image_visible: false } : {}) }
+      ? { multi_page_cover_background_color: preset.cover_background.color, multi_page_cover_background_opacity: preset.cover_background.opacity, ...(preset.cover_background.image_visible === false ? { cover_image_visible: false } : {}), ...(preset.cover_background.text_visible === false ? { cover_text_visible: false } : {}) }
       : {}),
   };
 }

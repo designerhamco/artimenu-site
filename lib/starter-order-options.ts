@@ -158,6 +158,26 @@ const TEMPLATE_OPTIONS: Record<string, Record<string, StarterCategoryOrderOption
       "pear-tea": { groups: [group("온도", [["따뜻하게", 0], ["차갑게", 0]], { required: true })] },
     } },
   },
+  dining_saladia_a: {
+    signature: { allowRequest: true, groups: [group("드레싱", [["발사믹", 0], ["시저", 0], ["오리엔탈", 0]], { required: true }), group("추가 토핑", [["아보카도", 2500], ["그릴 치킨", 3500]], { max: 2 })] },
+    brunch: { allowRequest: true, groups: [group("추가", [["베이컨", 3000], ["아보카도", 2500]], { max: 2 })], items: {
+      "french-toast": { groups: [group("추가", [["바닐라 아이스크림", 2500]])] },
+      "ricotta-pancakes": { groups: [group("추가", [["바닐라 아이스크림", 2500]])] },
+    } },
+    sides: { groups: [], items: { "tomato-soup": { groups: [group("빵 추가", [["포카치아", 2500]])] } } },
+    drinks: { groups: [ICE], items: { americano: { groups: [COFFEE_EXTRA, ICE] }, "matcha-latte": { groups: [MILK, ICE] } } },
+  },
+  dining_suachu_a: {
+    cold: { allowRequest: true, groups: [] },
+    seafood: { allowRequest: true, groups: [], items: { "chili-shrimp": { groups: [group("추가", [["꽃빵 튀김", 4000]])] } } },
+    meat: { allowRequest: true, groups: [], items: { "dongpo-pork": { groups: [group("추가", [["꽃빵 튀김", 4000]])] } } },
+    rice: { allowRequest: true, groups: [], items: {
+      jjamppong: { groups: [group("맵기", [["순한맛", 0], ["보통맛", 0], ["매운맛", 0]], { required: true }), group("추가", [["곱빼기", 3000]])] },
+      jajangmyeon: { groups: [group("추가", [["곱빼기", 3000], ["계란 프라이", 1000]], { max: 2 })] },
+      "mapo-tofu": { groups: [group("추가", [["공깃밥", 1000]])] },
+    } },
+    "suachu-course": { groups: [], course: { allowRequest: true, groups: [group("식사 선택", [["유니짜장", 0], ["해물 짬뽕", 0]], { required: true })] } },
+  },
   fast_food_loop_bagel_a: {
     "classic-bagels": { groups: [
       group("베이글 옵션", [["토스팅", 0], ["반으로 커팅", 0]], { max: 2 }),

@@ -82,6 +82,10 @@ export default function MenuTemplateRenderer(props: PublicMenuTemplateProps) {
       return withPublicMenuShell(<DiningAubeTableA {...props} />);
     case "dining_aube_table_b":
       return withPublicMenuShell(<DiningAubeTableB {...props} />);
+    case "dining_saladia_a":
+      return withPublicMenuShell(<DiningAubeTableA {...props} layoutVariant="sidebar" themeVariant="saladia" />);
+    case "dining_suachu_a":
+      return withPublicMenuShell(<DiningAubeTableA {...props} themeVariant="suachu" />);
     case "cafe_noir_a":
       return withPublicMenuShell(<CafeDesignA {...props} />);
     case "display_menu_a":

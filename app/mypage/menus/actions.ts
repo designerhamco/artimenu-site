@@ -3722,6 +3722,10 @@ export async function updateMenuCoverAction(formData: FormData) {
   const coverImageVisible = supportsCoverImageVisibility
     ? getBoolean(formData, "cover_image_visible")
     : currentSettings.cover_image_visible !== false;
+  // 커버 글자 표시 (2026-12-30): a form without the switch keeps the saved choice.
+  const coverTextVisible = supportsCoverImageVisibility && getBoolean(formData, "cover_text_visible_present")
+    ? getBoolean(formData, "cover_text_visible")
+    : currentSettings.cover_text_visible !== false;
   const templateType = getTemplateType(menuSite.template_key);
   const canUseFeaturedItem = templateType === "menu" && menuCoverCapabilities.usesFeaturedItem;
   const canUseFeaturedSlides = canUseFeaturedItem && getTemplateCapabilities(menuSite.template_key).featuredItemCarousel === true;
@@ -3766,6 +3770,7 @@ export async function updateMenuCoverAction(formData: FormData) {
       menu_cover_enabled: menuCoverEnabled,
       ...menuCoverDeviceVisibilitySettings,
       cover_image_visible: coverImageVisible,
+      cover_text_visible: coverTextVisible,
       featured_item_enabled: featuredSlidesEnabled,
       featured_item_id: firstLinkedSlide?.featured_item_id ?? null,
       [FEATURED_SLIDES_PAGE_SETTINGS_KEY]: featuredSlides,
@@ -3837,6 +3842,7 @@ export async function updateMenuCoverAction(formData: FormData) {
         menu_cover_enabled: true,
         ...menuCoverDeviceVisibilitySettings,
         cover_image_visible: coverImageVisible,
+      cover_text_visible: coverTextVisible,
         featured_item_enabled: featuredItemEnabled,
         featured_item_id: featuredItemEnabled ? featuredItemId : null,
       }
@@ -3847,6 +3853,7 @@ export async function updateMenuCoverAction(formData: FormData) {
         menu_cover_enabled: false,
         ...menuCoverDeviceVisibilitySettings,
         cover_image_visible: coverImageVisible,
+      cover_text_visible: coverTextVisible,
       }
     : {
         ...pageSettingsRecord,
@@ -3854,6 +3861,7 @@ export async function updateMenuCoverAction(formData: FormData) {
         menu_cover_enabled: menuCoverEnabled,
         ...menuCoverDeviceVisibilitySettings,
         cover_image_visible: coverImageVisible,
+      cover_text_visible: coverTextVisible,
         featured_item_enabled: false,
         featured_item_id: null,
       };

@@ -59,7 +59,7 @@ type OpenItemImage = (preview: CafeMenuImagePreview, trigger: HTMLElement) => vo
 
 type CourseWithItems = PublicMenuCategory & { items: PublicMenuItem[] };
 export type DiningAubeTableLayoutVariant = "paged" | "sidebar";
-export type DiningAubeTableThemeVariant = "aube" | "maison-marais";
+export type DiningAubeTableThemeVariant = "aube" | "maison-marais" | "saladia" | "suachu";
 type DiningAubeTableProps = PublicMenuTemplateProps & {
   layoutVariant?: DiningAubeTableLayoutVariant;
   themeVariant?: DiningAubeTableThemeVariant;
@@ -193,6 +193,8 @@ function MenuItemRow({
   const options = !showPrice || item.price_visible === false ? [] : getPriceOptions(item, priceOptions, locale);
   const price = !showPrice || item.price_visible === false ? "" : options.length ? options.map(option => option.text).join(" · ") : formatMenuPrice(item);
   const chipStyle = useDiningChipStyle(item);
+  // An English menu would repeat the English secondary name under the same name.
+  const secondaryName = item.set_name?.trim().toLowerCase() === item.name.trim().toLowerCase() ? null : item.set_name;
   // 텍스트칩 (2026-12-04): the badge saved in the editor sits beside the menu name; built-in labels follow the language.
   const badge = getMenuItemBadgeLabel(item, locale);
   return (
@@ -218,7 +220,7 @@ function MenuItemRow({
             {showPrice && !item.is_sold_out ? <MenuOrderAddButton itemId={item.id} itemName={item.name} /> : null}
           </div>
         </div>
-        {item.set_name ? <p className="aube-table-item-secondary"><ScriptAwareText text={item.set_name} /></p> : null}
+        {secondaryName ? <p className="aube-table-item-secondary"><ScriptAwareText text={secondaryName} /></p> : null}
         {item.description ? <p className="aube-table-item-description"><ScriptAwareText text={item.description} /></p> : null}
         {item.is_sold_out ? <span className="aube-table-sold-out"><ScriptAwareText text={t("품절")} /></span> : null}
       </div>
@@ -413,7 +415,9 @@ export default function DiningAubeTableA({
   const storeName = data.menuSite.restaurant_name || data.menuSite.business_name || data.menuSite.name;
   const coverTitle = data.menuSite.menu_cover_title || data.menuSite.restaurant_name || data.menuSite.name;
   const coverDescription = data.menuSite.menu_cover_description || data.menuSite.brand_description || data.menuSite.description;
-  const useCoverLogo = shouldUseAubeTableCoverLogo(data.menuSite.logo_url, failedCoverLogoUrl);
+  // 커버 글자 표시 off (2026-12-30): the picture stands alone; the title stays for screen readers and the page buttons.
+  const coverTextVisible = data.pageSettings.cover_text_visible !== false;
+  const useCoverLogo = coverTextVisible && shouldUseAubeTableCoverLogo(data.menuSite.logo_url, failedCoverLogoUrl);
   const coverNotices = getMenuNoticeRows(data.menuSite);
   // Observe the mounted cover; fixed pagination never moves with notice length.
   const measureCoverBottom = useCallback((bottom: HTMLDivElement | null) => {
@@ -589,8 +593,9 @@ export default function DiningAubeTableA({
                 />
               </motion.div>
             ) : null}
-            {coverTitle && !(defaultDesign && useCoverLogo) ? <motion.h1 variants={AUBE_TABLE_COVER_REVEAL_ITEM}><ScriptAwareText text={coverTitle} /></motion.h1> : null}
-            {coverDescription ? <motion.p data-menu-store-description className="aube-table-cover-description" variants={AUBE_TABLE_COVER_REVEAL_ITEM}><ScriptAwareText text={coverDescription} /></motion.p> : null}
+            {!coverTextVisible && coverTitle ? <h1 className="sr-only">{coverTitle}</h1> : null}
+            {coverTextVisible && coverTitle && !(defaultDesign && useCoverLogo) ? <motion.h1 variants={AUBE_TABLE_COVER_REVEAL_ITEM}><ScriptAwareText text={coverTitle} /></motion.h1> : null}
+            {coverTextVisible && coverDescription ? <motion.p data-menu-store-description className="aube-table-cover-description" variants={AUBE_TABLE_COVER_REVEAL_ITEM}><ScriptAwareText text={coverDescription} /></motion.p> : null}
           </motion.div>
           {coverNotices.length ? <div className="aube-table-cover-bottom" ref={measureCoverBottom}>
             <div className="aube-table-cover-notices" data-dining-cover-notices data-notice-count={coverNotices.length}>

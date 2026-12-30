@@ -1,3 +1,4 @@
+import { getDiningNativeColors } from "./aube-table";
 import { normalizeBackgroundColor } from "./template-background-colors";
 import { menuSurfaceRecord } from "./menu-design-surfaces";
 import { menuColorContrast } from "./menu-interaction-theme";
@@ -12,9 +13,8 @@ export function getMenuTextColorGroups(dining = false): readonly MenuTextColorGr
 }
 /** Native fallbacks shared by the editor and preview when a page is unmounted. */
 export function getDiningTextColorDefaults(templateKey?: string | null, neutral = false) {
-  return { pageTitle: neutral ? "#191C1B" : templateKey === "dining_aube_table_b" ? "#A66D52" : "#C5A165",
-    price: neutral ? "#191C1B" : templateKey === "dining_aube_table_b" ? "#A66D52" : "#C5A165",
-    sectionDescription: templateKey === "dining_aube_table_b" ? "#756B68" : "#72757D" };
+  const native = getDiningNativeColors(templateKey);
+  return { pageTitle: neutral ? "#191C1B" : native.pageTitle, price: neutral ? "#191C1B" : native.price, sectionDescription: native.description };
 }
 export const MENU_TEXT_COLOR_LABELS: Record<MenuTextColorGroup, string> = {
   price: "가격", pageTitle: "페이지 제목", sectionDescription: "페이지·카테고리 설명", brand: "가게명", category: "카테고리명", product: "메뉴명", representative: "가게 설명·안내", supporting: "메뉴 설명", information: "하단 안내·위젯",

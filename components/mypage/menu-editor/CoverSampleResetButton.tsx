@@ -19,6 +19,7 @@ export type CoverSampleDraft = {
   coverBackgroundColor?: string;
   coverBackgroundOpacity?: number;
   coverImageVisible?: boolean;
+  coverTextVisible?: boolean;
   featuredSlides?: Array<{
     id: string;
     imageUrl: string | null;

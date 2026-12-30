@@ -232,6 +232,10 @@
 }
 .shell[data-presentation="aube"][data-device="mobile"][data-mobile-header="true"]:has(:global([data-cover-active="true"])) :global(.aube-table-mobile-page-tabs button) { color: var(--menu-dining-tools-ink, #fff); }
 .shell[data-presentation="aube"][data-device="mobile"][data-mobile-header="true"]:has(:global([data-cover-active="true"])) :global(.aube-table-mobile-page-tabs button[data-active="true"]) { border-bottom-color: var(--menu-dining-tools-ink, #fff); }
+/* SALADIA covers are a bright photo without a tint, so its page tabs keep their own bar. */
+.shell[data-presentation="aube"][data-device="mobile"][data-mobile-header="true"]:has(:global([data-cover-active="true"])) :global([data-theme="saladia"] .aube-table-mobile-page-tabs.aube-table-mobile-page-tabs) { background: var(--menu-design-sidebar, var(--aube-sidebar)); }
+.shell[data-presentation="aube"][data-device="mobile"][data-mobile-header="true"]:has(:global([data-cover-active="true"])) :global([data-theme="saladia"] .aube-table-mobile-page-tabs.aube-table-mobile-page-tabs button) { color: var(--aube-sidebar-text); }
+.shell[data-presentation="aube"][data-device="mobile"][data-mobile-header="true"]:has(:global([data-cover-active="true"])) :global([data-theme="saladia"] .aube-table-mobile-page-tabs.aube-table-mobile-page-tabs button[data-active="true"]) { border-bottom-color: var(--aube-sidebar-active, var(--aube-accent)); }
 .shell[data-presentation="aube"][data-device="mobile"][data-mobile-header="true"]:has(:global([data-cover-active="true"])) :global(.aube-table-root[data-layout="sidebar"] .aube-table-stage),
 .shell[data-presentation="aube"][data-device="mobile"][data-mobile-header="true"]:has(:global([data-cover-active="true"])) :global(.aube-table-root[data-layout="sidebar"] .aube-table-cover) { min-height: 100dvh; }
 

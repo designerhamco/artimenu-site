@@ -2,6 +2,8 @@ export const AUBE_TABLE_TEMPLATE_KEY = "dining_aube_table_a" as const;
 export const AUBE_TABLE_TEMPLATE_KEYS = [
   AUBE_TABLE_TEMPLATE_KEY,
   "dining_aube_table_b",
+  "dining_saladia_a",
+  "dining_suachu_a",
 ] as const;
 export const AUBE_TABLE_MAX_MENU_PAGES = 10;
 export const AUBE_TABLE_DEFAULT_COVER_BACKGROUND_COLOR = "#0D172A";
@@ -49,10 +51,26 @@ export function isAubeTableTemplate(templateKey: string | null | undefined) {
   return AUBE_TABLE_TEMPLATE_KEYS.some((key) => key === normalizedTemplateKey);
 }
 
+/** Left navigation (메종 마레, SALADIA); every other Dining template turns whole pages. */
+export function isDiningSidebarTemplate(templateKey: string | null | undefined) {
+  const key = templateKey?.trim().toLowerCase();
+  return key === "dining_aube_table_b" || key === "dining_saladia_a";
+}
+
+export type DiningNativeColors = { page: string; cover: string; coverDescription: string; pageTitle: string; price: string; description: string; chipInk: string; sidebar: string; sidebarActive: string; sidebarText: string };
+/** Colours a Dining template shows until the owner saves their own (DiningAubeTableA.css draws the same values). */
+const DINING_NATIVE_COLORS: Record<(typeof AUBE_TABLE_TEMPLATE_KEYS)[number], DiningNativeColors> = {
+  dining_aube_table_a: { page: "#FFFFFF", cover: AUBE_TABLE_DEFAULT_COVER_BACKGROUND_COLOR, coverDescription: "#FFFFFF", pageTitle: "#C5A165", price: "#C5A165", description: "#72757D", chipInk: "#70737A", sidebar: "#401E24", sidebarActive: "#A66D52", sidebarText: "#F8F1E8" },
+  dining_aube_table_b: { page: "#F7F2EA", cover: AUBE_TABLE_B_DEFAULT_COVER_BACKGROUND_COLOR, coverDescription: "#FFFFFF", pageTitle: "#A66D52", price: "#A66D52", description: "#756B68", chipInk: "#756A66", sidebar: "#401E24", sidebarActive: "#A66D52", sidebarText: "#F8F1E8" },
+  dining_saladia_a: { page: "#F3F5E8", cover: "#F3F5E8", coverDescription: "#1D2B1F", pageTitle: "#1B1B18", price: "#1B1B18", description: "#2F4F3C", chipInk: "#2F4F3C", sidebar: "#E4EAD2", sidebarActive: "#DDE650", sidebarText: "#1D2B1F" },
+  dining_suachu_a: { page: "#EBE4D8", cover: "#7A1318", coverDescription: "#F6E7CE", pageTitle: "#BC3820", price: "#BC3820", description: "#5B4E45", chipInk: "#5B4E45", sidebar: "#7A1318", sidebarActive: "#BC3820", sidebarText: "#F6E7CE" },
+};
+export function getDiningNativeColors(templateKey: string | null | undefined): DiningNativeColors {
+  return DINING_NATIVE_COLORS[templateKey?.trim().toLowerCase() as keyof typeof DINING_NATIVE_COLORS] ?? DINING_NATIVE_COLORS[AUBE_TABLE_TEMPLATE_KEY];
+}
+
 export function getAubeTableDefaultCoverBackgroundColor(templateKey: string | null | undefined) {
-  return templateKey?.trim().toLowerCase() === "dining_aube_table_b"
-    ? AUBE_TABLE_B_DEFAULT_COVER_BACKGROUND_COLOR
-    : AUBE_TABLE_DEFAULT_COVER_BACKGROUND_COLOR;
+  return getDiningNativeColors(templateKey).cover;
 }
 
 export function normalizeAubeTableLayoutColumns(value: unknown): AubeTablePageLayoutColumns {

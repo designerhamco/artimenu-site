@@ -1,3 +1,4 @@
+import { isAubeTableTemplate } from "./aube-table";
 import { getDesignerAlbumLayout } from "./menu-design-policy";
 import { usesOnePageProportionPolicy } from "./one-page-proportion-policy";
 import type { MenuPreviewDevice } from "./menu-preview-devices";
@@ -35,7 +36,7 @@ export function readMenuDecorations(pageSettings: unknown): MenuDecorations {
 }
 
 /** Dining (오브테이블 / 메종 마레) shares the decoration data with Basic single-page menus (2026-12-04). */
-export const isDiningDecorationTemplate = (templateKey: string | null | undefined) => templateKey?.startsWith("dining_aube_table_") === true;
+export const isDiningDecorationTemplate = (templateKey: string | null | undefined) => isAubeTableTemplate(templateKey);
 
 /** 썸머블루 (2026-12-29): 카테고리명 아래 선 and 메뉴명–가격 연결선 only; drawn by DisplayMenuA itself. */
 export const isDisplayDecorationTemplate = (templateKey: string | null | undefined) => templateKey === "display_menu_a";

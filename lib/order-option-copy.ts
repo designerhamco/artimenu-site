@@ -137,6 +137,10 @@ export const ORDER_OPTION_COPY: Record<string, readonly [string, string, string]
   "달걀노른자": ["Egg yolk", "卵黄", "蛋黄"],
   "레몬 추가": ["Extra lemon", "レモン追加", "加柠檬"],
   "마요네즈": ["Mayonnaise", "マヨネーズ", "蛋黄酱"],
+  // SUACHU
+  "식사 선택": ["Choose a main", "お食事を選ぶ", "选择主食"],
+  "유니짜장": ["Jajangmyeon", "ユニジャージャー麺", "肉末炸酱面"],
+  "해물 짬뽕": ["Seafood jjamppong", "海鮮ちゃんぽん", "海鲜辣汤面"],
 };
 
 /** A priced 코스 as an order line ("시그니처 · 코스"); a translated name that already says it is not doubled ("招牌套餐"). */

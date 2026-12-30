@@ -35,6 +35,8 @@ export type PageSettings = {
   menu_cover_visible_tablet: boolean;
   menu_cover_visible_mobile: boolean;
   cover_image_visible: boolean;
+  /** Dining cover: false leaves the picture alone (title, description and logo hidden). Missing means shown. */
+  cover_text_visible: boolean;
   set_menu_enabled: boolean;
   main_menu_enabled: boolean;
   dessert_drink_enabled: boolean;
@@ -94,6 +96,7 @@ export const DEFAULT_PAGE_SETTINGS: PageSettings = {
   menu_cover_visible_tablet: true,
   menu_cover_visible_mobile: true,
   cover_image_visible: true,
+  cover_text_visible: true,
   set_menu_enabled: true,
   main_menu_enabled: true,
   dessert_drink_enabled: true,
@@ -113,6 +116,7 @@ const PAGE_SETTING_BOOLEAN_KEYS = [
   "menu_cover_visible_tablet",
   "menu_cover_visible_mobile",
   "cover_image_visible",
+  "cover_text_visible",
   "set_menu_enabled",
   "main_menu_enabled",
   "dessert_drink_enabled",

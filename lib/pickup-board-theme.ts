@@ -86,6 +86,8 @@ const NATIVE_ACCENTS: Readonly<Record<string, readonly string[]>> = {
   restaurant_onue_a: ["#713F36"], // ONUE TABLE
   dining_aube_table_a: ["#C5A165", "#0D172A"], // AUBE TABLE: gold on navy
   dining_aube_table_b: ["#A66D52", "#401E24"], // MAISON MARAIS: copper on wine
+  dining_saladia_a: ["#DDE650", "#1D2B1F"], // SALADIA: lime on deep green
+  dining_suachu_a: ["#BC3820", "#7A1318"], // SUACHU: vermilion on wine red
 };
 const LIGHT_BOARD = { canvas: "#F5F5F3", surface: "#FFFFFF", text: "#191C1B", mutedText: "#6B6B6B", inverseText: "#FFFFFF" } as const;
 const NEUTRAL_ACCENT = "#191C1B";

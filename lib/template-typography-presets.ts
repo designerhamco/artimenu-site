@@ -123,6 +123,30 @@ export const TEMPLATE_TYPOGRAPHY_PRESETS: Record<string, Partial<TypographySetti
     english_font_key: "cormorant-garamond",
     font_size_scale_key: "m",
   },
+  dining_saladia_a: {
+    korean_font_key: "pretendard",
+    english_font_key: "figtree",
+    font_size_scale_key: "m",
+    typography_roles: {
+      brand: { ...createDefaultTypographyRoleSettings().brand, color: "#1B1B18" },
+      category: { ...createDefaultTypographyRoleSettings().category, color: "#1B1B18" },
+      itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#1B1B18" },
+      supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#2F4F3C" },
+      price: { ...createDefaultTypographyRoleSettings().price, color: "#1B1B18" },
+    },
+  },
+  dining_suachu_a: {
+    korean_font_key: "noto-serif-kr",
+    english_font_key: "eb-garamond",
+    font_size_scale_key: "m",
+    typography_roles: {
+      brand: { ...createDefaultTypographyRoleSettings().brand, color: "#F6E7CE" },
+      category: { ...createDefaultTypographyRoleSettings().category, color: "#BC3820" },
+      itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#1E1916" },
+      supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#5B4E45" },
+      price: { ...createDefaultTypographyRoleSettings().price, color: "#BC3820" },
+    },
+  },
   cafe_design_a: {
     korean_font_key: "pretendard",
     english_font_key: "oswald",

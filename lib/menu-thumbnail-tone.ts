@@ -23,6 +23,8 @@ const TEMPLATE_COLORS: Readonly<Record<string, string>> = {
   restaurant_onue_a: "#713F36", // ONUE TABLE
   dining_aube_table_a: "#C5A165", // AUBE TABLE
   dining_aube_table_b: "#6E2A35", // MAISON MARAIS
+  dining_saladia_a: "#8FA62E", // SALADIA
+  dining_suachu_a: "#BC3820", // SUACHU
   display_menu_a: "#007C89", // SUMMER BLUE
 };
 const LIGHTNESS = 0.87;

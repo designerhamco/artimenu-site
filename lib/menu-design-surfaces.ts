@@ -1,6 +1,6 @@
 import { CORNER_PANEL_BACKGROUND } from "./one-page-panel-flow";
 import { getTemplateCapabilities } from "./template-capabilities";
-import { getAubeTableDefaultCoverBackgroundColor, isAubeTableTemplate } from "./aube-table";
+import { getAubeTableDefaultCoverBackgroundColor, getDiningNativeColors, isAubeTableTemplate, isDiningSidebarTemplate } from "./aube-table";
 import { getFixedOnePageLayoutShell, getOnePageTopRowAlignment } from "./one-page-layout-shells";
 import { getDefaultDesignReview, getDesignerAlbumLayout } from "./menu-design-policy";
 import { MOCHA_FOREST_PANEL_COLORS } from "./mocha-forest-panels";
@@ -14,7 +14,7 @@ export type MenuSurfaceSettings = {
 };
 export const menuSurfaceRecord = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? { ...value as Record<string, unknown> } : {};
 export function menuSurfaceSupport(templateKey: string) {
-  return { basic: getTemplateCapabilities(templateKey).menuCover.coverMode === "section", dining: isAubeTableTemplate(templateKey), sidebar: templateKey === "dining_aube_table_b" };
+  return { basic: getTemplateCapabilities(templateKey).menuCover.coverMode === "section", dining: isAubeTableTemplate(templateKey), sidebar: isDiningSidebarTemplate(templateKey) };
 }
 /** The three-cell desktop/tablet header has template-owned alignment. */
 export function getFixedHeaderIdentityAlignment(templateKey: string, settings: unknown = {}): "left" | "center" | undefined {
@@ -44,9 +44,10 @@ export function readMenuSurfaceSettings(pageSettings: unknown): MenuSurfaceSetti
 }
 export function menuSurfaceDefaults(templateKey: string, settings: unknown = {}) {
   const raw = menuSurfaceRecord(settings), neutral = Boolean(getDefaultDesignReview(typeof raw.menu_design_id === "string" ? raw.menu_design_id : undefined, templateKey));
-  const page = raw.menu_design_id === "basic-upper-left" ? CORNER_PANEL_BACKGROUND : neutral ? "#FFFFFF" : templateKey === "cafe_mocha_forest_a" ? MOCHA_FOREST_PANEL_COLORS.ivory : templateKey === "dining_aube_table_b" ? "#F7F2EA" : getTemplateDefaultBackgroundColor(templateKey);
+  const dining = getDiningNativeColors(templateKey);
+  const page = raw.menu_design_id === "basic-upper-left" ? CORNER_PANEL_BACKGROUND : neutral ? "#FFFFFF" : templateKey === "cafe_mocha_forest_a" ? MOCHA_FOREST_PANEL_COLORS.ivory : isAubeTableTemplate(templateKey) ? getDiningNativeColors(templateKey).page : getTemplateDefaultBackgroundColor(templateKey);
   return { pageBackground: page, auxiliaryBackground: raw.menu_design_id === "basic-upper-left" ? "#FFFFFF" : templateKey === "cafe_mocha_forest_a" && !neutral ? MOCHA_FOREST_PANEL_COLORS.brown : templateKey === "cafe_round_focus_a" && !neutral ? page : null,
-    coverBackground: neutral ? "#FFFFFF" : getAubeTableDefaultCoverBackgroundColor(templateKey), sidebarBackground: neutral ? "#F4F5F3" : "#401E24", sidebarActive: neutral ? "#191C1B" : "#A66D52", sidebarText: neutral ? "#191C1B" : "#F8F1E8", coverDescriptionColor: neutral ? "#606561" : "#FFFFFF" };
+    coverBackground: neutral ? "#FFFFFF" : getAubeTableDefaultCoverBackgroundColor(templateKey), sidebarBackground: neutral ? "#F4F5F3" : dining.sidebar, sidebarActive: neutral ? "#191C1B" : dining.sidebarActive, sidebarText: neutral ? "#191C1B" : dining.sidebarText, coverDescriptionColor: neutral ? "#606561" : dining.coverDescription };
 }
 /** Older forms do not clear optional surfaces. Only submitted controls can edit them. */
 export function menuSurfaceSettingsFromForm(form: Pick<FormData, "get">, templateKey: string): MenuSurfaceSettings | undefined {

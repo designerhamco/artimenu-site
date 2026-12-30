@@ -45,11 +45,13 @@ export const TEMPLATE_SHAPE_DEFAULTS = [
   { key: "fast_food_loop_bagel_a", label: "루프베이글", preset: "rounded" },
   { key: "dining_aube_table_a", label: "오브 테이블", preset: "soft" },
   { key: "dining_aube_table_b", label: "메종 마레", preset: "soft" },
+  { key: "dining_saladia_a", label: "SALADIA", preset: "rounded" },
+  { key: "dining_suachu_a", label: "SUACHU", preset: "square" },
   { key: "display_menu_a", label: "썸머 블루", preset: "square" },
 ] as const;
 
 /** Photo ratio a designer album starts from; every other design starts from 1:1. */
-const TEMPLATE_ALBUM_IMAGE_RATIOS: Readonly<Record<string, AlbumImageRatio>> = { restaurant_hanago_a: "5:4", fast_food_pauls_burger_a: "1:1", restaurant_gnq_a: "1:1", restaurant_toriclub_a: "4:5", restaurant_aged_hanwoo_a: "1:1" };
+const TEMPLATE_ALBUM_IMAGE_RATIOS: Readonly<Record<string, AlbumImageRatio>> = { restaurant_hanago_a: "5:4", fast_food_pauls_burger_a: "1:1", restaurant_gnq_a: "1:1", restaurant_toriclub_a: "4:5", restaurant_aged_hanwoo_a: "1:1", dining_saladia_a: "1:1", dining_suachu_a: "1:1" };
 
 /** One contract for catalog, initial provisioning, renderer, editor and reset. */
 export function getTemplateMenuAppearance(templateKey?: string | null, designId?: string | null): MenuAppearance {

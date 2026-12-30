@@ -9,8 +9,12 @@ import type { MenuPageData } from "@/lib/menu-page-data";
 import type { SupportedLocale } from "@/lib/locales";
 import { getStarterPreset } from "@/lib/menu-starter-presets";
 import { getSinglePageStarterTranslations, type SinglePageStarterTranslationLocale } from "@/lib/template-demo-data/single-page-starter-translations";
+import { SALADIA_COPY } from "@/lib/template-demo-data/saladia-translations";
+import { SUACHU_COPY } from "@/lib/template-demo-data/suachu-translations";
 
 type PreviewTextLocale = Exclude<SupportedLocale, "ko">;
+
+const DINING_ALBUM_COPY: Partial<Record<string, Record<PreviewTextLocale, Record<string, string>>>> = { dining_saladia_a: SALADIA_COPY, dining_suachu_a: SUACHU_COPY };
 
 const COMMON_LABELS: Record<PreviewTextLocale, Record<string, string>> = {
   en: {
@@ -410,6 +414,8 @@ export function applyStarterPreviewLocalization(data: MenuPageData, locale: Supp
   if (data.menuSite.template_key === "dining_aube_table_b") {
     return applyTextMap(localizedBase, locale, typeof (data.menuSite.settings as Record<string, unknown> | null)?.menu_design_id === "string" && String((data.menuSite.settings as Record<string, unknown>).menu_design_id).startsWith("dining-") ? AUBE_TABLE_COPY[locale] : MARAIS_COPY[locale]);
   }
+  const diningAlbumCopy = DINING_ALBUM_COPY[data.menuSite.template_key ?? ""]?.[locale];
+  if (diningAlbumCopy) return applyTextMap(localizedBase, locale, diningAlbumCopy);
   if (data.menuSite.template_key === "display_menu_a") {
     return applyDisplayCopy(localizedBase, locale);
   }
