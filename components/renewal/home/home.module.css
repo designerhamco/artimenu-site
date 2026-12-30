@@ -15,10 +15,10 @@
 .cardText { font-size:var(--site-type-18); line-height:1.6; font-weight:500; color:var(--ds-ink-2); }
 .section { padding-block:140px; }
 .pin { position:sticky; top:0; height:var(--view); overflow:hidden; }
-.quietButton,.darkButton { display:inline-flex; align-items:center; height:52px; padding:0 22px; border-radius:var(--ds-radius); background:var(--ds-bg-2); color:var(--ds-ink-2); font-size:var(--site-type-17); font-weight:var(--ds-fw-bold); transition:background .2s; }
-.quietButton:hover { background:#eee; }
-.darkButton { background:#333; color:#fff; }
-.darkButton:hover { background:#444; }
+.quietButton,.darkButton { display:inline-flex; align-items:center; height:52px; padding:0 22px; box-sizing:border-box; border:var(--ds-border-strong); border-radius:var(--ds-radius); background:var(--ds-bg); color:var(--ds-ink); font-size:var(--site-type-17); font-weight:var(--ds-fw-bold); transition:background .2s; }
+.quietButton:hover { background:var(--ds-bg-2); }
+.darkButton { border-color:#fff; background:transparent; color:#fff; }
+.darkButton:hover { background:rgb(255 255 255 / 12%); }
 .story :is(a,button):focus-visible { outline:var(--ds-focus-ring); outline-offset:3px; }
 .ops :is(a,button):focus-visible,.start a:focus-visible { outline-color:#fff; }
 
@@ -323,8 +323,8 @@ a.card[data-card="basic"] { grid-column:1/-1; height:396px; scroll-margin-top:ca
   .lookScreen img { left:8px; top:8px; width:calc(100% - 16px); height:calc(100% - 16px); }
   .lookPanel { height:200px; box-sizing:border-box; overflow:hidden; border:var(--ds-border); border-radius:var(--ds-radius); }
   .lookChips { position:relative; display:flex; gap:6px; padding:14px 16px 0; overflow-x:auto; scrollbar-width:none; }
-  .lookChips button { height:36px; flex:none; padding:0 14px; border:0; border-radius:var(--ds-radius); background:var(--ds-bg-2); color:var(--muted); font-size:var(--site-type-14); font-weight:var(--ds-fw-bold); transition:background .25s,color .25s; }
-  .lookChips [aria-pressed="true"] { background:var(--ds-ink); color:#fff; }
+  .lookChips button { height:36px; flex:none; padding:0 14px; border:var(--ds-border); border-radius:var(--ds-radius); background:var(--ds-bg); color:var(--ds-ink-2); font-size:var(--site-type-14); font-weight:var(--ds-fw-bold); transition:background .25s,color .25s; }
+  .lookChips [aria-pressed="true"] { border-color:var(--ds-ink); background:var(--ds-ink); color:#fff; }
   .lookOptions { width:auto; height:148px; transform:none; border:0; background:none; font-size:var(--site-type-15); }
   .lookHead,.lookTabs,.lookPage h6,.lookOption > b,.lookSelect,.lookOption[data-now="false"] { display:none; }
   .lookPage,.lookPage[data-on="true"] { height:100%; box-sizing:border-box; align-content:center; gap:0; padding:0 16px; }
