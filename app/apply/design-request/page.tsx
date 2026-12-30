@@ -13,10 +13,10 @@ type PageProps = {
 
 export const metadata: Metadata = {
   title: "아티메뉴 디자인 의뢰 | ArtiMenu",
-  description: "메뉴판 맨 위 대표 이미지와 커버 페이지 이미지를 대신 만들어 드리는 디자인 의뢰 페이지입니다.",
+  description: "메뉴판 대표 이미지와 커버 페이지 이미지를 대신 만들어 드리는 디자인 의뢰 페이지입니다.",
 };
 
-const imageOptions = ["대표 이미지 (메뉴판 맨 위)", "커버 페이지 이미지 (다이닝)"];
+const imageOptions = ["대표 이미지 (대표 영역)", "커버 페이지 이미지 (다이닝)"];
 const moodOptions = ["고급스러운", "미니멀한", "감각적인", "따뜻한", "발랄한", "아직 미정"];
 
 function Field({ label, name, placeholder, required, type = "text" }: { label: string; name: string; placeholder?: string; required?: boolean; type?: string }) {
@@ -63,7 +63,7 @@ export default async function ApplyDesignPage({ searchParams }: PageProps) {
 
   // Reading and filling in is open to everyone; createConsultingApplyAction asks for the sign-in.
   return (
-    <SitePage title="아티메뉴 디자인 의뢰" descriptionPurpose="content" description="메뉴판 맨 위 대표 이미지와 커버 페이지 이미지를 사장님 대신 만들어 드려요." column="gallery">
+    <SitePage title="아티메뉴 디자인 의뢰" descriptionPurpose="content" description="메뉴판 대표 이미지와 커버 페이지 이미지를 사장님 대신 만들어 드려요." column="gallery">
           <DesignWorks />
           <div className="site-section p-6"><p className="type-content-title">이렇게 진행해요</p><p className="type-body-sm mt-3 text-zinc-500">의뢰를 보내면 담당자가 내용을 확인하고 가격과 작업 기간을 안내해 드려요. 이 페이지에서는 결제하지 않아요.</p></div>
 
