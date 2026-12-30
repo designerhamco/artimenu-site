@@ -34,9 +34,13 @@ export const WILD_CRUST_STARTER: StarterPreset = {
     logo_url: asset("logo"),
     logo_path: null,
     settings: {
-      footer_notice_1: "",
-      footer_notice_2: "",
-      footer_notice_3: "",
+      footer_notice_1: "빵이 떨어지면 일찍 문을 닫아요",
+      footer_notice_2: "포장 주문도 할 수 있어요",
+      footer_notice_3: "알레르기가 있으면 직원에게 말씀해 주세요",
+      // Off while the cover picture speaks for itself; the owner switches each one on under 안내 문구.
+      footer_notice_1_visible: false,
+      footer_notice_2_visible: false,
+      footer_notice_3_visible: false,
       typography: { korean_font_key: "pretendard", english_font_key: "walter-turncoat", font_size_scale_key: "m" },
     },
   },

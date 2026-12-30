@@ -1,6 +1,9 @@
 /** Catalog preview copy of WILD_CRUST: the exact Korean text of the starter and its translation. */
 export const WILD_CRUST_COPY: Record<"en" | "zh" | "ja", Record<string, string>> = {
   en: {
+    "빵이 떨어지면 일찍 문을 닫아요": "We close early once the bread is gone",
+    "포장 주문도 할 수 있어요": "Takeaway is available",
+    "알레르기가 있으면 직원에게 말씀해 주세요": "Please tell our staff about any allergies",
     "겉은 거칠고 속은 촉촉한 포카치아로 만드는 샌드위치 카페예요.": "A sandwich cafe built on focaccia, rough outside and soft inside.",
     "매일 아침 구운 포카치아에 신선한 재료를 가득 채워요.": "Fresh fillings packed into focaccia baked every morning.",
     "거친 크러스트, 더 거침없는 속재료": "Wild crust, wilder inside",
@@ -68,6 +71,9 @@ export const WILD_CRUST_COPY: Record<"en" | "zh" | "ja", Record<string, string>>
     "향신료와 레몬 껍질로 끓인 콜라 시럽": "Cola syrup simmered with spice and lemon peel",
   },
   zh: {
+    "빵이 떨어지면 일찍 문을 닫아요": "面包售罄后提前打烊",
+    "포장 주문도 할 수 있어요": "可打包外带",
+    "알레르기가 있으면 직원에게 말씀해 주세요": "如有过敏请告知店员",
     "겉은 거칠고 속은 촉촉한 포카치아로 만드는 샌드위치 카페예요.": "以外酥内润的佛卡夏制作三明治的咖啡馆。",
     "매일 아침 구운 포카치아에 신선한 재료를 가득 채워요.": "每日清晨现烤佛卡夏，夹入满满新鲜食材。",
     "거친 크러스트, 더 거침없는 속재료": "狂野外皮，更狂野的内馅",
@@ -135,6 +141,9 @@ export const WILD_CRUST_COPY: Record<"en" | "zh" | "ja", Record<string, string>>
     "향신료와 레몬 껍질로 끓인 콜라 시럽": "以香料与柠檬皮熬制的可乐糖浆",
   },
   ja: {
+    "빵이 떨어지면 일찍 문을 닫아요": "パンがなくなり次第閉店します",
+    "포장 주문도 할 수 있어요": "お持ち帰りもできます",
+    "알레르기가 있으면 직원에게 말씀해 주세요": "アレルギーのある方はスタッフにお知らせください",
     "겉은 거칠고 속은 촉촉한 포카치아로 만드는 샌드위치 카페예요.": "外はざっくり中はしっとりのフォカッチャで作るサンドイッチカフェです。",
     "매일 아침 구운 포카치아에 신선한 재료를 가득 채워요.": "毎朝焼くフォカッチャに新鮮な具材をたっぷり。",
     "거친 크러스트, 더 거침없는 속재료": "ワイルドなクラスト、もっとワイルドな中身",

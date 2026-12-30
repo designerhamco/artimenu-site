@@ -1,5 +1,6 @@
 import type { DefaultDesignOptionKey } from "./default-design-options";
 import type { MenuPageData } from "./menu-page-data";
+import { MENU_NOTICE_KEYS, getMenuNoticeVisibleKey } from "./menu-notices";
 import type { TemplatePreviewQuery } from "./menu-preview-devices";
 import { getTemplateCapabilities } from "./template-capabilities";
 import { getTemplatePreviewOptionGroups, getTemplatePreviewOptionOverride } from "./template-preview-options";
@@ -57,6 +58,8 @@ export function applyTemplatePreviewOptions(source: MenuPageData, query: Templat
     }
   }
   if (enabled("coverImagesPreview") !== undefined) data.pageSettings.cover_image_visible = enabled("coverImagesPreview")!;
+  // A starter whose picture carries its own words keeps its notices switched off; without the picture the example shows them.
+  if (enabled("coverImagesPreview") === false) for (const key of MENU_NOTICE_KEYS) delete settings[getMenuNoticeVisibleKey(key)];
   if (enabled("imagesPreview") === false) data.items.forEach(item => { item.image_url = null; });
   if (enabled("imagesPreview") === true) ordinary.forEach(item => { item.image_url ||= image; });
   if (enabled("pageDescriptionsPreview") !== undefined) data.pages.forEach(page => { page.description_visible = enabled("pageDescriptionsPreview")!; if (page.description_visible) page.description ||= copy.category; });

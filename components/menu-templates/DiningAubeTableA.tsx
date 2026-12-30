@@ -418,7 +418,9 @@ export default function DiningAubeTableA({
   const coverTitle = data.menuSite.menu_cover_title || data.menuSite.restaurant_name || data.menuSite.name;
   const coverDescription = data.menuSite.menu_cover_description || data.menuSite.brand_description || data.menuSite.description;
   // 커버 글자 표시 off (2026-12-30): the picture stands alone; the title stays for screen readers and the page buttons.
-  const coverTextVisible = data.pageSettings.cover_text_visible !== false;
+  // Without a picture there is nothing to stand alone, so the text shows and the cover is never an empty colour.
+  const coverImageShown = data.pageSettings.cover_image_visible !== false && Boolean(data.menuSite.cover_image_url);
+  const coverTextVisible = data.pageSettings.cover_text_visible !== false || !coverImageShown;
   const useCoverLogo = coverTextVisible && shouldUseAubeTableCoverLogo(data.menuSite.logo_url, failedCoverLogoUrl);
   const coverNotices = getMenuNoticeRows(data.menuSite);
   // Observe the mounted cover; fixed pagination never moves with notice length.
@@ -505,7 +507,7 @@ export default function DiningAubeTableA({
         data-spacing-contract="editorial-scroll"
         data-theme={themeVariant}
         data-cover-active={activeUnit.type === "cover" ? "true" : undefined}
-        data-cover-image-active={activeUnit.type === "cover" && data.pageSettings.cover_image_visible !== false && Boolean(data.menuSite.cover_image_url) ? "true" : undefined}
+        data-cover-image-active={activeUnit.type === "cover" && coverImageShown ? "true" : undefined}
       >
       <div className="aube-table-language-control" data-aube-table-language-control="">
         <DiningMenuToolbar>

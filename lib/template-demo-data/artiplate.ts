@@ -34,9 +34,13 @@ export const ARTIPLATE_STARTER: StarterPreset = {
     logo_url: null,
     logo_path: null,
     settings: {
-      footer_notice_1: "",
-      footer_notice_2: "",
-      footer_notice_3: "",
+      footer_notice_1: "마지막 주문은 저녁 8시 30분이에요",
+      footer_notice_2: "달걀 익힘 정도는 주문할 때 알려 주세요",
+      footer_notice_3: "알레르기가 있으면 직원에게 말씀해 주세요",
+      // Off while the cover picture speaks for itself; the owner switches each one on under 안내 문구.
+      footer_notice_1_visible: false,
+      footer_notice_2_visible: false,
+      footer_notice_3_visible: false,
       typography: { korean_font_key: "pretendard", english_font_key: "young-serif", font_size_scale_key: "m" },
     },
   },
