@@ -138,6 +138,9 @@ export const ORDER_OPTION_COPY: Record<string, readonly [string, string, string]
   "달걀노른자": ["Egg yolk", "卵黄", "蛋黄"],
   "레몬 추가": ["Extra lemon", "レモン追加", "加柠檬"],
   "마요네즈": ["Mayonnaise", "マヨネーズ", "蛋黄酱"],
+  // ARTIPLATE
+  "레어": ["Rare", "レア", "一分熟"],
+  "훈제 연어": ["Smoked salmon", "スモークサーモン", "烟熏三文鱼"],
   // SUACHU
   "식사 선택": ["Choose a main", "お食事を選ぶ", "选择主食"],
   "유니짜장": ["Jajangmyeon", "ユニジャージャー麺", "肉末炸酱面"],

@@ -64,7 +64,7 @@
   --aube-sidebar-text: #f8f1e8;
   --aube-sidebar-active-text: #35171d;
 }
-/* SALADIA and SUACHU borrow the standard album layout, so their colours must outrank its neutral ones. */
+/* The designer albums (SALADIA, SUACHU, ARTIPLATE, WILD CRUST) borrow the standard album layout, so their colours must outrank its neutral ones. */
 [data-default-design] .aube-table-root.aube-table-root[data-theme="saladia"] {
   --aube-accent: #1b1b18;
   --aube-surface: #f3f5e8;
@@ -93,7 +93,46 @@
   --aube-rule: rgba(188, 56, 32, .4);
   --aube-leader-dot: rgba(188, 56, 32, .45);
 }
-[data-default-design] .aube-table-root[data-theme="suachu"] .aube-table-cover-description { text-wrap: balance; word-break: keep-all; }
+[data-default-design] .aube-table-root.aube-table-root[data-theme="artiplate"] {
+  --aube-accent: #cb3d0c;
+  --aube-surface: #f6f0e6;
+  --aube-ink: #231512;
+  --aube-muted: #6b5148;
+  --aube-subtle: #6b5148;
+  --aube-course-copy: #6b5148;
+  --aube-item-copy: #6b5148;
+  --aube-rule: rgba(74, 23, 14, .24);
+  --aube-leader-dot: rgba(74, 23, 14, .4);
+  --aube-sidebar: #4a170e;
+  --aube-sidebar-hover: #5c2317;
+  --aube-sidebar-border: rgba(246, 227, 207, .16);
+  --aube-sidebar-text: #f6e3cf;
+  --aube-sidebar-active: #cb3d0c;
+  --aube-sidebar-active-text: #ffffff;
+}
+[data-default-design] .aube-table-root.aube-table-root[data-theme="wild-crust"] {
+  --aube-accent: #121212;
+  --aube-surface: #ffffff;
+  --aube-ink: #121212;
+  --aube-muted: #4b4b4b;
+  --aube-subtle: #4b4b4b;
+  --aube-course-copy: #4b4b4b;
+  --aube-item-copy: #4b4b4b;
+  --aube-rule: rgba(18, 18, 18, .3);
+  --aube-leader-dot: rgba(18, 18, 18, .45);
+}
+.aube-table-root[data-theme="maison-hazel"] {
+  --aube-accent: #1f1c19;
+  --aube-surface: #f4f2ed;
+  --aube-ink: #1f1c19;
+  --aube-muted: #5c554e;
+  --aube-subtle: #5c554e;
+  --aube-course-copy: #5c554e;
+  --aube-item-copy: #5c554e;
+  --aube-rule: rgba(31, 28, 25, .3);
+  --aube-leader-dot: rgba(31, 28, 25, .5);
+}
+.aube-table-root:is([data-theme="suachu"], [data-theme="artiplate"], [data-theme="maison-hazel"], [data-theme="wild-crust"]) .aube-table-cover-description { text-wrap: balance; word-break: keep-all; }
 [data-public-menu-entry-layer] .aube-table-root[data-layout="sidebar"] { --aube-sidebar-mobile-top: calc(56px + env(safe-area-inset-top)); }
 .aube-table-root.cafe-a-typography .cafe-a-script-ko { font-family: var(--cafe-a-script-ko-font, var(--menu-font-ko)), "Pretendard", sans-serif; }
 .aube-table-root.cafe-a-typography .cafe-a-script-en { font-family: var(--cafe-a-script-en-font, var(--menu-font-en)), "Tenor Sans", var(--menu-font-ko), sans-serif; }

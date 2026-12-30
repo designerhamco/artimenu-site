@@ -318,6 +318,7 @@ const CLASSIC_ENGLISH_FONT_LABELS = [
   "Tenor Sans",
   "Uncial Antiqua",
   "Yeseva One",
+  "Young Serif",
 ] as const;
 
 const HANDWRITING_ENGLISH_FONT_LABELS = [
@@ -535,6 +536,9 @@ export const TEMPLATE_DEFAULT_KOREAN_FONTS: Record<string, KoreanFontValue> = {
   dining_aube_table_b: "noto-serif-kr",
   dining_saladia_a: "pretendard",
   dining_suachu_a: "noto-serif-kr",
+  dining_artiplate_a: "pretendard",
+  dining_maison_hazel_a: "nanum-myeongjo",
+  dining_wild_crust_a: "pretendard",
   cafe_design_a: "pretendard",
   cafe_mocha_forest_a: "pretendard",
   cafe_sunday_line_a: "pretendard",
@@ -567,6 +571,9 @@ export const TEMPLATE_DEFAULT_ENGLISH_FONTS: Record<string, EnglishFontValue> = 
   dining_aube_table_b: "cormorant-garamond",
   dining_saladia_a: "figtree",
   dining_suachu_a: "eb-garamond",
+  dining_artiplate_a: "young-serif",
+  dining_maison_hazel_a: "forum",
+  dining_wild_crust_a: "walter-turncoat",
   cafe_design_a: "alata",
   cafe_mocha_forest_a: "poetsen-one",
   cafe_sunday_line_a: "alata",

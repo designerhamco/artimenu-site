@@ -59,7 +59,7 @@ type OpenItemImage = (preview: CafeMenuImagePreview, trigger: HTMLElement) => vo
 
 type CourseWithItems = PublicMenuCategory & { items: PublicMenuItem[] };
 export type DiningAubeTableLayoutVariant = "paged" | "sidebar";
-export type DiningAubeTableThemeVariant = "aube" | "maison-marais" | "saladia" | "suachu";
+export type DiningAubeTableThemeVariant = "aube" | "maison-marais" | "saladia" | "suachu" | "artiplate" | "maison-hazel" | "wild-crust";
 type DiningAubeTableProps = PublicMenuTemplateProps & {
   layoutVariant?: DiningAubeTableLayoutVariant;
   themeVariant?: DiningAubeTableThemeVariant;

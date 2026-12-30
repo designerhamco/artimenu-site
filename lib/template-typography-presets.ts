@@ -147,6 +147,42 @@ export const TEMPLATE_TYPOGRAPHY_PRESETS: Record<string, Partial<TypographySetti
       price: { ...createDefaultTypographyRoleSettings().price, color: "#BC3820" },
     },
   },
+  dining_artiplate_a: {
+    korean_font_key: "pretendard",
+    english_font_key: "young-serif",
+    font_size_scale_key: "m",
+    typography_roles: {
+      brand: { ...createDefaultTypographyRoleSettings().brand, color: "#CB3D0C" },
+      category: { ...createDefaultTypographyRoleSettings().category, color: "#231512" },
+      itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#231512" },
+      supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#6B5148" },
+      price: { ...createDefaultTypographyRoleSettings().price, color: "#231512" },
+    },
+  },
+  dining_maison_hazel_a: {
+    korean_font_key: "nanum-myeongjo",
+    english_font_key: "forum",
+    font_size_scale_key: "m",
+    typography_roles: {
+      brand: { ...createDefaultTypographyRoleSettings().brand, color: "#F1E4D3" },
+      category: { ...createDefaultTypographyRoleSettings().category, color: "#1F1C19" },
+      itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#1F1C19" },
+      supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#5C554E" },
+      price: { ...createDefaultTypographyRoleSettings().price, color: "#1F1C19" },
+    },
+  },
+  dining_wild_crust_a: {
+    korean_font_key: "pretendard",
+    english_font_key: "walter-turncoat",
+    font_size_scale_key: "m",
+    typography_roles: {
+      brand: { ...createDefaultTypographyRoleSettings().brand, color: "#121212" },
+      category: { ...createDefaultTypographyRoleSettings().category, color: "#121212" },
+      itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#121212" },
+      supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#4B4B4B" },
+      price: { ...createDefaultTypographyRoleSettings().price, color: "#121212" },
+    },
+  },
   cafe_design_a: {
     korean_font_key: "pretendard",
     english_font_key: "oswald",

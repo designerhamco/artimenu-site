@@ -42,7 +42,7 @@ for (const design of catalogDesigns) {
     const widgets = client.rows.get("menu_widgets") ?? [];
     assert.equal(widgets.length, preset.widgets?.length ?? 0, "registered starter widgets must be saved too");
     assert.ok(widgets.every(widget => (client.rows.get("menu_pages") ?? []).some(page => page.id === widget.menu_page_id)));
-    assert.equal(widgets.filter(widget => widget.visible).length, design.id === "cafe_mocha_forest_a" ? widgets.length : 0);
+    assert.equal(widgets.filter(widget => widget.visible).length, ["cafe_mocha_forest_a", "dining_maison_hazel_a", "dining_wild_crust_a"].includes(design.id) ? widgets.length : 0);
     const parsedWidgets = parseMenuWidgetRows(widgets as MenuWidgetRow[]);
     assert.deepEqual(parsedWidgets.issues, []);
     assert.equal(parsedWidgets.widgets.length, widgets.length);
