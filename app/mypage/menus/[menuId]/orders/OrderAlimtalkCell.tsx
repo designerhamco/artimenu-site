@@ -91,7 +91,7 @@ export default function OrderAlimtalkCell({ details, orderId, orderNumber, order
             title={`조리완료 알림톡 ${sendLabel}`}
             subtitle={<>주문 #{orderNumber} · {details?.maskedPhone}{attempt ? ` · 이전 ${labels[attempt.status]}` : ""}</>}
             footer={<>
-              <AmButton disabled={working} onClick={() => setConfirm(false)}>닫기</AmButton>
+              <AmButton disabled={working} onClick={() => setConfirm(false)}>취소</AmButton>
               <AmButton variant="primary" disabled={working} aria-busy={working} onClick={() => update("send")}>{working ? "발송 요청 중" : sendLabel}</AmButton>
             </>}>
             {error ? <AmNotice tone="error" role="alert">{error}</AmNotice>

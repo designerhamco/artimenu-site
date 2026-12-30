@@ -124,11 +124,11 @@ export type AccessibleMenuSiteListItem = {
 };
 
 export const MENU_SITE_INACTIVE_EDIT_MESSAGE =
-  "서비스 이용 기간이 종료되었거나 결제 확인이 필요해 편집과 공개가 제한되었습니다. 보관 기간 안에 재구독하거나 결제를 정상화하면 기존 메뉴판을 이어서 사용할 수 있습니다.";
+  "서비스 이용 기간이 종료되었거나 결제 확인이 필요해 편집과 공개가 제한됐어요. 보관 기간 안에 재구독하거나 결제를 정상화하면 기존 메뉴판을 이어서 사용할 수 있어요.";
 export const MENU_SITE_INACTIVE_PUBLISH_MESSAGE =
-  "서비스 이용 기간이 종료되었거나 결제 확인이 필요해 공개 상태를 변경할 수 없습니다. 보관 기간 안에 재구독하거나 결제를 정상화한 뒤 다시 이용해주세요.";
+  "서비스 이용 기간이 종료되었거나 결제 확인이 필요해 공개 상태를 변경할 수 없어요. 보관 기간 안에 재구독하거나 결제를 정상화한 뒤 다시 이용해 주세요.";
 export const MENU_SITE_INACTIVE_AI_MESSAGE =
-  "현재 메뉴판은 서비스 이용 기간이 종료되어 AI 기능을 사용할 수 없습니다.";
+  "현재 메뉴판은 서비스 이용 기간이 종료되어 AI 기능을 사용할 수 없어요.";
 
 const PERSONAL_TRIAL_PLAN_TYPES = new Set(["personal_trial", "personal_trial_basic_1month"]);
 const BUSINESS_PLAN_TYPES = new Set(["business_basic", "business_display"]);
@@ -308,7 +308,7 @@ function buildLifecycleAccessState(menuSite: MenuSiteRow, entitlements: ServiceE
       isReadOnly: true,
       isPendingDelete: true,
       statusLabel: "종료됨",
-      message: "보관 기간이 종료되어 미리보기를 사용할 수 없습니다. 복구 가능 기간이 종료되었습니다.",
+      message: "보관 기간이 종료되어 미리보기를 사용할 수 없어요. 복구 가능 기간이 종료됐어요.",
       ctaLabel: null,
       lifecycleState: "pending_delete",
       reason: "personal_trial_pending_delete",
@@ -340,8 +340,8 @@ function buildLifecycleAccessState(menuSite: MenuSiteRow, entitlements: ServiceE
       isPendingDelete: false,
       statusLabel: isRenewalOverdue ? "갱신 확인 필요" : "결제 확인 필요",
       message: isRenewalOverdue
-        ? "자동 갱신 처리가 지연되고 있습니다. 추가 결제나 재구독을 진행하지 말고 구독/결제 내역에서 상태를 확인해 주세요."
-        : "결제 상태를 확인하는 동안 편집과 공개가 제한됩니다. 추가 결제를 진행하지 말고 구독/결제 내역에서 상태를 확인해 주세요.",
+        ? "자동 갱신 처리가 지연되고 있어요. 추가 결제나 재구독을 진행하지 말고 구독/결제 내역에서 상태를 확인해 주세요."
+        : "결제 상태를 확인하는 동안 편집과 공개가 제한돼요. 추가 결제를 진행하지 말고 구독/결제 내역에서 상태를 확인해 주세요.",
       ctaLabel: null,
       lifecycleState: "payment_issue",
       reason: isRenewalOverdue ? "renewal_overdue" : "inactive_entitlement",
@@ -373,7 +373,7 @@ function buildLifecycleAccessState(menuSite: MenuSiteRow, entitlements: ServiceE
         isReadOnly: true,
         isPendingDelete: true,
         statusLabel: "종료됨",
-        message: "보관 기간이 종료되어 미리보기를 사용할 수 없습니다. 복구 가능 기간이 종료되었습니다.",
+        message: "보관 기간이 종료되어 미리보기를 사용할 수 없어요. 복구 가능 기간이 종료됐어요.",
         ctaLabel: null,
         lifecycleState,
         reason: isArchivedMenuSite ? "archived_menu_site" : isPersonalTrial ? "personal_trial_pending_delete" : "inactive_entitlement",
@@ -433,9 +433,9 @@ function buildLifecycleAccessState(menuSite: MenuSiteRow, entitlements: ServiceE
           ? "작성중"
           : "보관 중",
     message: lifecycle.isPaymentGraceActive
-      ? "결제가 완료되지 않았지만 7일 유예 기간에는 편집과 공개를 계속 이용할 수 있습니다. 구독/결제 내역에서 상태를 확인해 주세요."
+      ? "결제가 완료되지 않았지만 7일 유예 기간에는 편집과 공개를 계속 이용할 수 있어요. 구독/결제 내역에서 상태를 확인해 주세요."
       : lifecycle.isRenewalProcessing
-        ? "자동 결제를 처리 중입니다. 편집과 공개는 계속 이용할 수 있습니다."
+        ? "자동 결제를 처리 중이에요. 편집과 공개는 계속 이용할 수 있어요."
       : null,
     ctaLabel: null,
     lifecycleState: "active",
@@ -629,7 +629,7 @@ function accessCheckFailed(operation: string, error: { code?: string; message?: 
   });
   throw new MenuSiteAccessError(
     "MENU_SITE_ACCESS_CHECK_FAILED",
-    "메뉴판 권한을 확인하지 못했습니다. 잠시 후 다시 시도해주세요.",
+    "메뉴판 권한을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.",
     500,
   );
 }
@@ -648,7 +648,7 @@ async function requireAuthenticatedAccessClient() {
         message: error.message,
       });
     }
-    throw new MenuSiteAccessError("AUTH_REQUIRED", "로그인이 필요합니다.", 401);
+    throw new MenuSiteAccessError("AUTH_REQUIRED", "로그인이 필요해요.", 401);
   }
 
   return { supabase, user };
@@ -734,7 +734,7 @@ export async function requireMenuSiteWriteAccess(
   if (!accessState) {
     throw new MenuSiteAccessError(
       "MENU_SITE_NOT_FOUND",
-      "메뉴판을 찾을 수 없거나 접근 권한이 없습니다.",
+      "메뉴판을 찾을 수 없거나 접근 권한이 없어요.",
       404,
     );
   }
@@ -765,7 +765,7 @@ export async function requireMenuSiteWriteAccess(
     if (auditError) {
       throw new MenuSiteAccessError(
         "MENU_SITE_ACCESS_CHECK_FAILED",
-        "직원 작업 감사 기록을 만들지 못해 작업을 시작할 수 없습니다.",
+        "직원 작업 감사 기록을 만들지 못해 작업을 시작할 수 없어요.",
         500,
       );
     }

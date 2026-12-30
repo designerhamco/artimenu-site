@@ -239,7 +239,7 @@ export default function OrderPrepaySettings({ menuId, initial, actions, testResu
       </StCard>
     </aside>
     <AmDialog open={confirmOff} onOpenChange={setConfirmOff} title={live ? "선결제 연결을 끊을까요?" : "테스트 연결을 끊을까요?"} size="sm" surface="ops" busy={busy}
-      footer={<><button type="button" className={amButtonClass()} disabled={busy} onClick={() => setConfirmOff(false)}>돌아가기</button><button type="button" className={amButtonClass({ variant: "danger-fill" })} disabled={busy} aria-busy={busy} onClick={disconnect}>{busy ? "끊는 중" : "연결 끊기"}</button></>}>
+      footer={<><button type="button" className={amButtonClass()} disabled={busy} onClick={() => setConfirmOff(false)}>취소</button><button type="button" className={amButtonClass({ variant: "danger-fill" })} disabled={busy} aria-busy={busy} onClick={disconnect}>{busy ? "끊는 중" : "연결 끊기"}</button></>}>
       <ul className="am-st-prepay-help">{live ? <li>손님은 지금부터 <b>나중에 결제</b>로 주문해요</li> : <li>아직 손님 결제에 쓰지 않는 시험용 연결이라 손님 주문은 그대로예요</li>}<li>저장한 키는 지워져요. 다시 쓰려면 키를 새로 넣어요</li><li>지난 결제와 취소 기록은 남아요</li></ul>
     </AmDialog>
   </section>;

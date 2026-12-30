@@ -20,6 +20,7 @@ import { fitMenuPreviewFrame } from "@/lib/menu-preview-fit";
 import PreviewDeviceIcon, { PreviewOrientationIcon } from "@/components/menu/PreviewDeviceIcon";
 import { normalizePcTabletLayoutMode, supportsPcTabletLayoutMode } from "@/lib/menu-layout-modes";
 import MenuPreviewOptionsPanel from "./MenuPreviewOptionsPanel";
+import { useAmAsk } from "@/components/renewal/AmAsk";
 import styles from "./MenuPreviewDeviceFrame.module.css";
 import { readPreviewDesign, serializePreviewDesign, type PreviewDesign, type PreviewDesignDefaults } from "@/lib/menu-preview-design";
 import { hasFixedHeaderAlignment } from "@/lib/menu-design-surfaces";
@@ -149,6 +150,7 @@ export default function MenuPreviewDeviceFrame(
   const supportsTabletOrientation = shouldUseMenuPreviewDeviceFrame(templateKey);
   const orientation = supportsTabletOrientation ? props.orientation : "landscape";
   const router = useRouter();
+  const { ask: askClose, dialog: closeDialog } = useAmAsk();
   const designSaved = Boolean(designEditor?.saved);
   useEffect(() => {
     if (!designSaved) return;
@@ -290,7 +292,7 @@ export default function MenuPreviewDeviceFrame(
       });
     }
 
-    throw new Error("미리보기 대상을 확인할 수 없습니다.");
+    throw new Error("미리보기 대상을 확인할 수 없어요.");
   };
   const changeFeature = (kind: "call" | "order", enabled: boolean) => {
     const next = { ...features, [kind]: enabled };
@@ -400,10 +402,16 @@ export default function MenuPreviewDeviceFrame(
             {designEditor && (
               <Link href={designEditorHref(designEditor.backHref, designEditor.returnDraft)} className="site-preview-control"
                 tabIndex={showToolbar ? undefined : -1} onClick={event => {
-                  if (serializedEditorDraft !== designEditor.returnDraft
-                    && !window.confirm("저장하지 않은 디자인 변경이 있어요. 닫을까요?")) { event.preventDefault(); return; }
                   // Opened from the 디자인 tab in its own window: close it and return to that tab.
-                  if (window.opener && !window.opener.closed) { event.preventDefault(); window.opener.focus(); window.close(); }
+                  const closesWindow = Boolean(window.opener && !window.opener.closed);
+                  const closeWindow = () => { window.opener?.focus(); window.close(); };
+                  if (serializedEditorDraft !== designEditor.returnDraft) {
+                    event.preventDefault();
+                    void askClose({ title: "저장하지 않고 닫을까요?", message: "저장하지 않은 디자인 변경이 사라져요.", confirmLabel: "저장하지 않고 닫기", cancelLabel: "계속 편집" })
+                      .then(ok => { if (!ok) return; if (closesWindow) closeWindow(); else router.push(designEditorHref(designEditor.backHref, designEditor.returnDraft)); });
+                    return;
+                  }
+                  if (closesWindow) { event.preventDefault(); closeWindow(); }
                 }}>
                 닫기
               </Link>
@@ -553,6 +561,7 @@ export default function MenuPreviewDeviceFrame(
           {toolbarIdentity?.startHref ? <Link href={toolbarIdentity.startHref} className="site-preview-control" data-preview-start="">{startLabel}</Link> : null}
         </div>
       ) : null}
+      {closeDialog}
     </main>
   );
 }

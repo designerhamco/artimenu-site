@@ -159,25 +159,25 @@ function getNextBillingDescription(billingCycle: "monthly" | "yearly") {
 function getReasonMessage(reasonCode: RestoreReasonCode) {
   switch (reasonCode) {
     case "MENU_SITE_NOT_FOUND":
-      return "복구할 메뉴판을 찾을 수 없습니다.";
+      return "복구할 메뉴판을 찾을 수 없어요.";
     case "MENU_SITE_NOT_ARCHIVED":
-      return "보관 중인 메뉴판만 재구독으로 복구할 수 있습니다.";
+      return "보관 중인 메뉴판만 재구독으로 복구할 수 있어요.";
     case "RETENTION_EXPIRED":
-      return "보관 기간이 지나 메뉴판을 복구할 수 없습니다.";
+      return "보관 기간이 지나 메뉴판을 복구할 수 없어요.";
     case "ACTIVE_SERVICE_EXISTS":
-      return "이미 이용 중인 구독 또는 권한이 있어 재구독 복구가 필요하지 않습니다.";
+      return "이미 이용 중인 구독 또는 권한이 있어 재구독 복구가 필요하지 않아요.";
     case "REFUND_REVIEW_REQUIRED":
-      return "환불 처리 중이거나 확인이 필요한 상태라 재구독 복구를 진행할 수 없습니다.";
+      return "환불 처리 중이거나 확인이 필요한 상태라 재구독 복구를 진행할 수 없어요.";
     case "INVALID_PRODUCT":
-      return "복구할 구독 상품을 확인할 수 없습니다.";
+      return "복구할 구독 상품을 확인할 수 없어요.";
     case "SERVICE_TYPE_MISMATCH":
-      return "보관 중인 메뉴판과 선택한 구독 상품의 서비스 유형이 일치하지 않습니다.";
+      return "보관 중인 메뉴판과 선택한 구독 상품의 서비스 유형이 일치하지 않아요.";
     case "TEMPLATE_TIER_MISMATCH":
-      return "보관 중인 메뉴판과 같은 서비스(베이직·다이닝)의 상품을 선택해주세요.";
+      return "보관 중인 메뉴판과 같은 서비스(베이직·다이닝)의 상품을 선택해 주세요.";
     case "UNKNOWN_SERVICE_TYPE":
-      return "메뉴판의 서비스 유형을 확인할 수 없습니다.";
+      return "메뉴판의 서비스 유형을 확인할 수 없어요.";
     case "OK":
-      return "보관 기간 안에 재구독하면 기존 메뉴판을 다시 사용할 수 있습니다.";
+      return "보관 기간 안에 재구독하면 기존 메뉴판을 다시 사용할 수 있어요.";
   }
 }
 
@@ -273,7 +273,7 @@ export async function getRestorePreflightSummary({
     .maybeSingle();
 
   if (menuSiteError) {
-    throw new MenuSiteRestorePreflightError("MENU_SITE_QUERY_FAILED", "복구 대상 메뉴판 확인에 실패했습니다.", 500);
+    throw new MenuSiteRestorePreflightError("MENU_SITE_QUERY_FAILED", "복구 대상 메뉴판 확인에 실패했어요.", 500);
   }
 
   const menuSite = menuSiteData as MenuSiteRestoreRow | null;
@@ -306,7 +306,7 @@ export async function getRestorePreflightSummary({
 
   const queryError = entitlementsResult.error ?? subscriptionsResult.error ?? refundsResult.error;
   if (queryError) {
-    throw new MenuSiteRestorePreflightError("RESTORE_CONTEXT_QUERY_FAILED", "복구 가능 상태 확인에 실패했습니다.", 500);
+    throw new MenuSiteRestorePreflightError("RESTORE_CONTEXT_QUERY_FAILED", "복구 가능 상태 확인에 실패했어요.", 500);
   }
 
   const entitlements = (entitlementsResult.data ?? []) as ServiceEntitlementRestoreRow[];
@@ -446,7 +446,7 @@ export async function validateRestorableMenuSiteForPayment({
 }): Promise<RestorableMenuSiteForPayment> {
   const product = getSubscriptionProduct(selectedProductKey);
   if (!product || product.paymentType !== "subscription") {
-    throw new MenuSiteRestorePreflightError("INVALID_PRODUCT", "복구할 구독 상품을 확인할 수 없습니다.", 400);
+    throw new MenuSiteRestorePreflightError("INVALID_PRODUCT", "복구할 구독 상품을 확인할 수 없어요.", 400);
   }
 
   const preflight = await getRestorePreflightSummary({
@@ -479,12 +479,12 @@ export async function validateRestorableMenuSiteForPayment({
 
   const queryError = menuSiteResult.error ?? entitlementsResult.error ?? subscriptionsResult.error;
   if (queryError) {
-    throw new MenuSiteRestorePreflightError("RESTORE_CONTEXT_QUERY_FAILED", "복구 대상 상태 확인에 실패했습니다.", 500);
+    throw new MenuSiteRestorePreflightError("RESTORE_CONTEXT_QUERY_FAILED", "복구 대상 상태 확인에 실패했어요.", 500);
   }
 
   const menuSite = menuSiteResult.data as MenuSiteRestoreRow | null;
   if (!isOwnerRuntimeActor(userId, menuSite)) {
-    throw new MenuSiteRestorePreflightError("MENU_SITE_NOT_FOUND", "복구할 메뉴판을 찾을 수 없습니다.", 404);
+    throw new MenuSiteRestorePreflightError("MENU_SITE_NOT_FOUND", "복구할 메뉴판을 찾을 수 없어요.", 404);
   }
 
   const entitlements = (entitlementsResult.data ?? []) as ServiceEntitlementRestoreRow[];
@@ -494,11 +494,11 @@ export async function validateRestorableMenuSiteForPayment({
   const serviceType = getRestoreServiceType({ menuSite, entitlement: latestEntitlement, subscription: latestSubscription });
 
   if (!serviceType || product.serviceType !== serviceType) {
-    throw new MenuSiteRestorePreflightError("SERVICE_TYPE_MISMATCH", "보관 중인 메뉴판과 선택한 구독 상품의 서비스 유형이 일치하지 않습니다.", 409);
+    throw new MenuSiteRestorePreflightError("SERVICE_TYPE_MISMATCH", "보관 중인 메뉴판과 선택한 구독 상품의 서비스 유형이 일치하지 않아요.", 409);
   }
 
   if (serviceType === "basic" && !isDiningProductCompatibleWithTemplate(product.productKey, menuSite.template_key)) {
-    throw new MenuSiteRestorePreflightError("TEMPLATE_TIER_MISMATCH", "보관 중인 메뉴판과 같은 서비스(베이직·다이닝)의 상품을 선택해주세요.", 409);
+    throw new MenuSiteRestorePreflightError("TEMPLATE_TIER_MISMATCH", "보관 중인 메뉴판과 같은 서비스(베이직·다이닝)의 상품을 선택해 주세요.", 409);
   }
 
   return {

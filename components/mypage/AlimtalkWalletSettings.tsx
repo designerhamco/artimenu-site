@@ -202,7 +202,7 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
         <AmTermsList items={ALIMTALK_BILLING_TERMS} />
       </AmDialog>
       <AmDialog open={Boolean(refundQuote)} onOpenChange={open=>{if(!open)setRefundQuote(undefined);}} busy={busy} size="sm" title="미사용 잔액 환불 신청" subtitle="이 계정의 모든 메뉴판에서 함께 쓰는 미사용 잔액 전체를 환불 신청해요."
-        footer={<><button type="button" className={amButtonClass()} disabled={busy} onClick={()=>setRefundQuote(undefined)}>돌아가기</button>
+        footer={<><button type="button" className={amButtonClass()} disabled={busy} onClick={()=>setRefundQuote(undefined)}>취소</button>
           <button type="button" className={amButtonClass({ variant: "primary" })} disabled={busy || !refundQuote} onClick={()=>void requestRefund()}>환불 신청</button></>}>
         <AmKv rows={[{ label: "신청 잔액", value: won(refundQuote?.amount??0) }, { label: "환불 수수료", value: "0원" }]} total={{ label: "환불 예정 금액", value: won(refundQuote?.amount??0) }} />
         <AmNotice tone="info">신청 금액은 처리 중 사용할 수 없어요. 원래 결제수단으로 환불하며, 관리자가 처리를 시작하기 전까지 신청을 취소할 수 있어요.</AmNotice>
@@ -292,7 +292,7 @@ export default function AlimtalkWalletSettings({ initial, action, menuId,allowCh
           <div className="site-content-heading-row"><dt className="type-label">환불 예정 금액</dt><dd className="type-content-title">{won(refundQuote?.amount??0)}</dd></div></dl>
         <p className="type-body-sm">신청 금액은 처리 중 사용할 수 없어요. 원래 결제수단으로 환불하며, 관리자가 처리를 시작하기 전까지 신청을 취소할 수 있어요.</p>
         {error && <FieldMessage role="alert">{error}</FieldMessage>}
-        <DialogFooter><Button type="button" variant="outline" disabled={busy} onClick={()=>setRefundQuote(undefined)}>돌아가기</Button>
+        <DialogFooter><Button type="button" variant="outline" disabled={busy} onClick={()=>setRefundQuote(undefined)}>취소</Button>
           <Button type="button" disabled={busy || !refundQuote} onClick={()=>void requestRefund()}>환불 신청</Button></DialogFooter>
       </DialogContent>
     </Dialog>

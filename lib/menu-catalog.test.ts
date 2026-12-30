@@ -35,10 +35,10 @@ test("linked copy contract separates common menu copy from channel settings", ()
 test("catalog import result copy is deterministic", () => {
   assert.equal(
     getMenuCatalogImportResultMessage({ mode: "linked", itemCount: 12 }),
-    "메뉴 12개를 가져오고 공통 메뉴 연결을 시작했습니다.",
+    "메뉴 12개를 가져오고 공통 메뉴 연결을 시작했어요.",
   );
   assert.equal(
     getMenuCatalogImportResultMessage({ mode: "independent", itemCount: Number.NaN }),
-    "메뉴 0개를 독립 복사본으로 가져왔습니다.",
+    "메뉴 0개를 독립 복사본으로 가져왔어요.",
   );
 });

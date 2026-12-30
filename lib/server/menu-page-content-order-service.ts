@@ -41,7 +41,7 @@ export async function saveMenuPageContentOrderForOwner(args: {
   try {
     supabase = createAdminClient();
   } catch {
-    return serviceError("DATABASE_ERROR", "콘텐츠 순서 저장 환경을 확인하지 못했습니다.");
+    return serviceError("DATABASE_ERROR", "콘텐츠 순서 저장 환경을 확인하지 못했어요.");
   }
 
   const rpcBlocks = args.blocks.map((block) => ({
@@ -64,7 +64,7 @@ export async function saveMenuPageContentOrderForOwner(args: {
       code: error.code,
       message: error.message,
     });
-    return serviceError("RPC_FAILED", "콘텐츠 순서를 저장하지 못했습니다.");
+    return serviceError("RPC_FAILED", "콘텐츠 순서를 저장하지 못했어요.");
   }
 
   return parseRpcResult(data, args);
@@ -79,7 +79,7 @@ function parseRpcResult(
   },
 ): MenuPageContentOrderServiceResult {
   if (!isPlainObject(data)) {
-    return serviceError("INVALID_RESPONSE", "콘텐츠 순서 저장 결과를 확인하지 못했습니다.");
+    return serviceError("INVALID_RESPONSE", "콘텐츠 순서 저장 결과를 확인하지 못했어요.");
   }
 
   const updatedCategoryCount = toNonNegativeInteger(data.updated_category_count);
@@ -87,7 +87,7 @@ function parseRpcResult(
   const totalBlockCount = toNonNegativeInteger(data.total_block_count);
 
   if (updatedCategoryCount == null || updatedWidgetCount == null || totalBlockCount == null) {
-    return serviceError("INVALID_RESPONSE", "콘텐츠 순서 저장 결과가 올바르지 않습니다.");
+    return serviceError("INVALID_RESPONSE", "콘텐츠 순서 저장 결과가 올바르지 않아요.");
   }
 
   return {

@@ -83,12 +83,12 @@ async function getSubscription(adminSupabase: AdminClient, subscriptionId: strin
     if (isMissingCancellationColumn(error)) {
       throw new BusinessSubscriptionManagementError(
         "MIGRATION_REQUIRED",
-        "business_subscriptions 구독 관리 컬럼 migration 적용이 필요합니다.",
+        "business_subscriptions 구독 관리 컬럼 migration 적용이 필요해요.",
         500,
       );
     }
 
-    throw new BusinessSubscriptionManagementError("SUBSCRIPTION_QUERY_FAILED", "구독 정보를 불러오지 못했습니다.", 500);
+    throw new BusinessSubscriptionManagementError("SUBSCRIPTION_QUERY_FAILED", "구독 정보를 불러오지 못했어요.", 500);
   }
 
   const subscription = data as unknown as BusinessSubscriptionRow | null;
@@ -136,7 +136,7 @@ export async function getBusinessSubscriptionManagementDetail({
 }): Promise<BusinessSubscriptionManagementDetail> {
   const subscription = await getSubscription(adminSupabase, subscriptionId, userId);
   if (!subscription) {
-    throw new BusinessSubscriptionManagementError("SUBSCRIPTION_NOT_FOUND", "구독을 찾을 수 없습니다.", 404);
+    throw new BusinessSubscriptionManagementError("SUBSCRIPTION_NOT_FOUND", "구독을 찾을 수 없어요.", 404);
   }
 
   const [menuSite, serviceEntitlement] = await Promise.all([
@@ -160,11 +160,11 @@ export async function scheduleBusinessSubscriptionCancellation({
   const subscription = await getSubscription(adminSupabase, subscriptionId, userId);
 
   if (!subscription) {
-    throw new BusinessSubscriptionManagementError("SUBSCRIPTION_NOT_FOUND", "구독을 찾을 수 없습니다.", 404);
+    throw new BusinessSubscriptionManagementError("SUBSCRIPTION_NOT_FOUND", "구독을 찾을 수 없어요.", 404);
   }
 
   if (subscription.status !== "active") {
-    throw new BusinessSubscriptionManagementError("SUBSCRIPTION_NOT_ACTIVE", "이용 중인 구독만 해지 예약할 수 있습니다.");
+    throw new BusinessSubscriptionManagementError("SUBSCRIPTION_NOT_ACTIVE", "이용 중인 구독만 해지 예약할 수 있어요.");
   }
 
   if (subscription.cancel_at_period_end) {
@@ -184,7 +184,7 @@ export async function scheduleBusinessSubscriptionCancellation({
     .eq("user_id" as never, userId as never);
 
   if (error) {
-    throw new BusinessSubscriptionManagementError("CANCELLATION_UPDATE_FAILED", "구독 해지 예약에 실패했습니다.", 500);
+    throw new BusinessSubscriptionManagementError("CANCELLATION_UPDATE_FAILED", "구독 해지 예약에 실패했어요.", 500);
   }
 
   return { alreadyScheduled: false };
@@ -201,7 +201,7 @@ export async function resumeBusinessSubscriptionCancellation({
   const subscription = await getSubscription(adminSupabase, subscriptionId, userId);
 
   if (!subscription) {
-    throw new BusinessSubscriptionManagementError("SUBSCRIPTION_NOT_FOUND", "구독을 찾을 수 없습니다.", 404);
+    throw new BusinessSubscriptionManagementError("SUBSCRIPTION_NOT_FOUND", "구독을 찾을 수 없어요.", 404);
   }
 
   if (!subscription.cancel_at_period_end) {
@@ -219,7 +219,7 @@ export async function resumeBusinessSubscriptionCancellation({
     .eq("user_id" as never, userId as never);
 
   if (error) {
-    throw new BusinessSubscriptionManagementError("RESUME_UPDATE_FAILED", "해지 예약 취소에 실패했습니다.", 500);
+    throw new BusinessSubscriptionManagementError("RESUME_UPDATE_FAILED", "해지 예약 취소에 실패했어요.", 500);
   }
 
   return { alreadyActive: false };

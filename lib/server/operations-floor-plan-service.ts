@@ -27,7 +27,7 @@ export async function loadOperationsFloorPlan(
     document: emptyFloorDocument(),
     points: [],
     unavailableMessage:
-      "배치도를 불러오지 못했습니다. 리스트형에서 내역을 확인하거나 새로고침해 주세요.",
+      "배치도를 불러오지 못했어요. 리스트형에서 내역을 확인하거나 새로고침해 주세요.",
   };
   if (
     !(feature === "orders"

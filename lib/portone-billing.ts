@@ -242,7 +242,7 @@ async function requestPortOne(
   path: string,
   init: RequestInit,
   requestSummary?: PortOneSafeDebug,
-  errorMessage = "PortOne 빌링키 첫 결제 요청에 실패했습니다."
+  errorMessage = "PortOne 빌링키 첫 결제 요청에 실패했어요."
 ) {
   const apiSecret = requirePortOneApiSecret();
   const safeRequestSummary = { ...requestSummary, path: sanitizePortOnePath(path) };
@@ -275,14 +275,14 @@ export async function assertPortOneBillingKeyUsesConfiguredTestChannel({ billing
   } satisfies PortOneSafeDebug;
 
   if (!configuredChannelKey) {
-    throw new PortOneBillingError("PortOne 정기결제 채널 환경변수가 필요합니다.", requestSummary, 500);
+    throw new PortOneBillingError("PortOne 정기결제 채널 환경변수가 필요해요.", requestSummary, 500);
   }
 
   const response = await requestPortOne(
     `/billing-keys/${encodeURIComponent(billingKey)}`,
     { method: "GET" },
     requestSummary,
-    "PortOne 빌링키 채널을 확인하지 못했습니다.",
+    "PortOne 빌링키 채널을 확인하지 못했어요.",
   );
   const payload = (await response.json()) as PortOneBillingKeyInfoResponse;
   const billingKeyInfo = payload.billingKeyInfo ?? payload;
@@ -292,7 +292,7 @@ export async function assertPortOneBillingKeyUsesConfiguredTestChannel({ billing
 
   if (billingKeyInfo.status !== "ISSUED" || configuredChannel?.type !== "TEST") {
     throw new PortOneBillingError(
-      "개별 갱신 검수는 발급 상태의 PortOne TEST 채널 빌링키에서만 실행할 수 있습니다.",
+      "개별 갱신 검수는 발급 상태의 PortOne TEST 채널 빌링키에서만 실행할 수 있어요.",
       {
         ...requestSummary,
         portoneType: configuredChannel?.type ?? "UNKNOWN",
@@ -307,7 +307,7 @@ export function assertPortOnePaymentUsesTestChannel(payment: PortOnePaymentRespo
 
   if (selectedChannel?.type !== "TEST") {
     throw new PortOneBillingError(
-      "개별 갱신 검수 결제가 PortOne TEST 채널인지 확인하지 못했습니다.",
+      "개별 갱신 검수 결제가 PortOne TEST 채널인지 확인하지 못했어요.",
       {
         paymentStatus: payment.status,
         paymentAmount: getPaymentAmount(payment) ?? undefined,
@@ -340,7 +340,7 @@ export async function getPortOnePayment({ paymentId }: { paymentId: string }) {
   const requestSummary = { paymentId } satisfies PortOneSafeDebug;
   const paymentResponse = await requestPortOne(`/payments/${encodeURIComponent(paymentId)}`, {
     method: "GET",
-  }, requestSummary, "PortOne 결제 조회에 실패했습니다.");
+  }, requestSummary, "PortOne 결제 조회에 실패했어요.");
 
   return (await paymentResponse.json()) as PortOnePaymentResponse;
 }
@@ -366,7 +366,7 @@ export async function cancelPortOnePayment({
   } satisfies PortOneSafeDebug;
 
   if (!storeId) {
-    throw new PortOneBillingError("PortOne Store ID 환경변수가 필요합니다.", requestSummary, 500);
+    throw new PortOneBillingError("PortOne Store ID 환경변수가 필요해요.", requestSummary, 500);
   }
 
   logPortOneBillingDebug("portone_payment_cancel_request_start", requestSummary);
@@ -379,7 +379,7 @@ export async function cancelPortOnePayment({
       requester: "CUSTOMER",
       ...(typeof currentCancellableAmount === "number" ? { currentCancellableAmount } : {}),
     }),
-  }, requestSummary, "PortOne 결제 취소 요청에 실패했습니다.");
+  }, requestSummary, "PortOne 결제 취소 요청에 실패했어요.");
   const rawCancellation = (await response.json()) as PortOneCancellationResponse;
   const cancellation = rawCancellation.cancellation ?? {};
   const status = cancellation.status ?? "UNKNOWN";
@@ -446,11 +446,11 @@ export async function payWithBillingKey({
   } satisfies PortOneSafeDebug;
 
   if (!storeId) {
-    throw new PortOneBillingError("PortOne Store ID 환경변수가 필요합니다.", requestSummary, 500);
+    throw new PortOneBillingError("PortOne Store ID 환경변수가 필요해요.", requestSummary, 500);
   }
 
   if (!channelKey) {
-    throw new PortOneBillingError("PortOne 정기결제 채널 환경변수가 필요합니다.", requestSummary, 500);
+    throw new PortOneBillingError("PortOne 정기결제 채널 환경변수가 필요해요.", requestSummary, 500);
   }
 
   logPortOneBillingDebug("portone_first_payment_request_start", requestSummary);

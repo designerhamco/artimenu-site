@@ -86,7 +86,7 @@ function inputError(error: unknown): never {
 function mapDatabaseError(error: DatabaseError, fallbackCode: "TABLE_CREATE_FAILED" | "TABLE_UPDATE_FAILED"): never {
   const message = [error.message, error.details, error.hint].filter(Boolean).join(" ").toLowerCase();
   if (message.includes("menu_table_limit") || message.includes("at most 100") || message.includes("table limit")) {
-    throw new MenuTableManagementError("TABLE_LIMIT_REACHED", "메뉴판 하나에는 테이블과 키오스크를 각각 최대 100개까지 만들 수 있습니다.", 409);
+    throw new MenuTableManagementError("TABLE_LIMIT_REACHED", "메뉴판 하나에는 테이블과 키오스크를 각각 최대 100개까지 만들 수 있어요.", 409);
   }
   if (message.includes("floor_reception_active")) {
     throw new MenuTableManagementError("TABLE_CONFLICT", FLOOR_RECEPTION_LOCK, 409);
@@ -95,20 +95,20 @@ function mapDatabaseError(error: DatabaseError, fallbackCode: "TABLE_CREATE_FAIL
     throw new MenuTableManagementError("TABLE_CONFLICT", "진행 중인 주문이나 결합 주문을 먼저 처리한 뒤 보관해 주세요.", 409);
   }
   if (error.code === "23505") {
-    throw new MenuTableManagementError("TABLE_CONFLICT", "같은 구분의 테이블 또는 키오스크에 같은 이름이 이미 있습니다.", 409);
+    throw new MenuTableManagementError("TABLE_CONFLICT", "같은 구분의 테이블 또는 키오스크에 같은 이름이 이미 있어요.", 409);
   }
   throw new MenuTableManagementError(
     fallbackCode,
     fallbackCode === "TABLE_CREATE_FAILED"
-      ? "테이블을 만들지 못했습니다. 잠시 후 다시 시도해 주세요."
-      : "테이블 정보를 변경하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      ? "테이블을 만들지 못했어요. 잠시 후 다시 시도해 주세요."
+      : "테이블 정보를 변경하지 못했어요. 잠시 후 다시 시도해 주세요.",
     500,
   );
 }
 
 export async function requireMenuTableReadAccess(menuSiteId: string) {
   if (!isTableManagementRuntimeEnabledForSite(menuSiteId)) {
-    throw new MenuTableManagementError("MENU_SITE_UNAVAILABLE", "테이블 관리는 제품 활성화 전까지 안전하게 잠겨 있습니다.", 403);
+    throw new MenuTableManagementError("MENU_SITE_UNAVAILABLE", "테이블 관리는 제품 활성화 전까지 안전하게 잠겨 있어요.", 403);
   }
   const context = await requireMenuSitePermission(menuSiteId, "table.manage");
   const accessState = await getMenuSiteAccessStateForMenuSite({ menuSiteId });
@@ -127,7 +127,7 @@ export async function requireMenuTableReadAccess(menuSiteId: string) {
     .eq("id", menuSiteId)
     .maybeSingle();
   if (error || !menuSite?.slug || !getDiningTemplateFeatures(menuSite.template_key).smartCall) {
-    throw new MenuTableManagementError("MENU_SITE_UNAVAILABLE", "이 메뉴판 유형에서는 테이블 기능을 사용할 수 없습니다.", 403);
+    throw new MenuTableManagementError("MENU_SITE_UNAVAILABLE", "이 메뉴판 유형에서는 테이블 기능을 사용할 수 없어요.", 403);
   }
   return { context, supabase, menuSite };
 }
@@ -159,7 +159,7 @@ export async function listMenuTables(menuSiteId: string, { includeArchived = fal
       .order("created_at", { ascending: true });
 
   if (tablesResult.error) {
-    throw new MenuTableManagementError("MENU_SITE_UNAVAILABLE", "테이블 관리 정보를 불러오지 못했습니다.", 500);
+    throw new MenuTableManagementError("MENU_SITE_UNAVAILABLE", "테이블 관리 정보를 불러오지 못했어요.", 500);
   }
 
   const schemaProbe = !(tablesResult.data?.length) ? await supabase.from("menu_tables").select("point_kind", { head: true }).eq("menu_site_id", normalizedMenuSiteId) : null;
@@ -198,13 +198,13 @@ export async function restoreMenuTable({ menuSiteId, tableId, label, roomId }: {
   try {
     layout = normalizeFloorDocument(room.data?.document);
   } catch {
-    throw new MenuTableManagementError("ROOM_REQUIRED", "복원할 배치도 정보를 확인하지 못했습니다.", 409);
+    throw new MenuTableManagementError("ROOM_REQUIRED", "복원할 배치도 정보를 확인하지 못했어요.", 409);
   }
   const points = await supabase.from("menu_tables").select("id").eq("menu_site_id", normalizedMenuSiteId).neq("point_kind", "counter").in("status", ["active", "disabled"]);
-  if (points.error) throw new MenuTableManagementError("ROOM_REQUIRED", "복원할 룸의 빈 칸을 확인하지 못했습니다.", 409);
+  if (points.error) throw new MenuTableManagementError("ROOM_REQUIRED", "복원할 룸의 빈 칸을 확인하지 못했어요.", 409);
   const occupied = gridFloorDocument(layout, points.data ?? []);
   if (!canPlaceFloorPoint(occupied, normalizedRoomId) || occupied.placements.length >= 200) {
-    throw new MenuTableManagementError("ROOM_REQUIRED", "복원할 룸의 빈 칸이 부족합니다. 다른 룸을 선택해 주세요.", 409);
+    throw new MenuTableManagementError("ROOM_REQUIRED", "복원할 룸의 빈 칸이 부족해요. 다른 룸을 선택해 주세요.", 409);
   }
   // Return to the operating list with all order/call channels off; old visits stay revoked.
   const { data, error } = await supabase.from("menu_tables")
@@ -212,7 +212,7 @@ export async function restoreMenuTable({ menuSiteId, tableId, label, roomId }: {
     .eq("menu_site_id", normalizedMenuSiteId).eq("id", normalizedTableId).eq("status", "archived")
     .select("*").maybeSingle();
   if (error) mapDatabaseError(error, "TABLE_UPDATE_FAILED");
-  if (!data) throw new MenuTableManagementError("TABLE_NOT_FOUND", "보관된 테이블을 찾을 수 없습니다. 목록을 새로고침해 주세요.", 404);
+  if (!data) throw new MenuTableManagementError("TABLE_NOT_FOUND", "보관된 테이블을 찾을 수 없어요. 목록을 새로고침해 주세요.", 404);
   return toMenuTableListItem(data);
 }
 
@@ -227,7 +227,7 @@ export async function resumeMenuTable({ menuSiteId, tableId }: { menuSiteId: str
     .eq("menu_site_id", normalizedMenuSiteId).eq("id", normalizedTableId).eq("status", "disabled")
     .select("*").maybeSingle();
   if (error) mapDatabaseError(error, "TABLE_UPDATE_FAILED");
-  if (!data) throw new MenuTableManagementError("TABLE_CONFLICT", "사용 중지 상태가 변경되었습니다. 목록을 새로고침해 주세요.", 409);
+  if (!data) throw new MenuTableManagementError("TABLE_CONFLICT", "사용 중지 상태가 변경됐어요. 목록을 새로고침해 주세요.", 409);
   return toMenuTableListItem(data);
 }
 
@@ -255,7 +255,7 @@ export async function createMenuTable({
 
   const { context, supabase } = await requireMenuTableWriteAccess(normalizedMenuSiteId, { layoutChange: true });
   const rooms = await supabase.from("menu_floor_plans").select("document").eq("menu_site_id", normalizedMenuSiteId).maybeSingle();
-  if (rooms.error) throw new MenuTableManagementError("TABLE_CREATE_FAILED", "룸 정보를 확인하지 못했습니다. 새로고침 후 다시 시도해 주세요.", 503);
+  if (rooms.error) throw new MenuTableManagementError("TABLE_CREATE_FAILED", "룸 정보를 확인하지 못했어요. 새로고침 후 다시 시도해 주세요.", 503);
   if (!hasMenuTableRegistrationRoom(rooms.data?.document, normalizedRoomId)) throw new MenuTableManagementError("ROOM_REQUIRED", "룸을 먼저 추가한 뒤 테이블·키오스크를 만들어 주세요.", 409);
   const token = createMenuTableTokenMaterial();
   const { data, error } = await supabase
@@ -273,7 +273,7 @@ export async function createMenuTable({
     .select("*")
     .maybeSingle();
 
-  if (error && ["42703", "PGRST204"].includes(error.code)) throw new MenuTableManagementError("MENU_SITE_UNAVAILABLE", "키오스크 설정을 준비 중입니다. 설정 업데이트 후 다시 시도해 주세요.", 503);
+  if (error && ["42703", "PGRST204"].includes(error.code)) throw new MenuTableManagementError("MENU_SITE_UNAVAILABLE", "키오스크 설정을 준비 중이에요. 설정 업데이트 후 다시 시도해 주세요.", 503);
   if (error || !data) mapDatabaseError(error ?? {}, "TABLE_CREATE_FAILED");
   const table = toMenuTableListItem(data);
   return { table, qrPath: table.qrPath };
@@ -325,7 +325,7 @@ export async function updateMenuTable({
   const { data, error } = await query.select("*").maybeSingle();
 
   if (error) mapDatabaseError(error, "TABLE_UPDATE_FAILED");
-  if (!data) throw new MenuTableManagementError("TABLE_NOT_FOUND", "상태가 변경됐거나 이미 보관된 항목입니다. 새로고침 후 다시 시도해 주세요.", 409);
+  if (!data) throw new MenuTableManagementError("TABLE_NOT_FOUND", "상태가 변경됐거나 이미 보관된 항목이에요. 새로고침 후 다시 시도해 주세요.", 409);
   return toMenuTableListItem(data);
 }
 
@@ -350,7 +350,7 @@ export async function rotateMenuTableToken({
     supabase.from("menu_sites").select("status").eq("id", normalizedMenuSiteId).maybeSingle(),
     supabase.from("menu_tables").select("status").eq("menu_site_id", normalizedMenuSiteId).eq("id", normalizedTableId).maybeSingle(),
   ]);
-  if (siteResult.error || pointResult.error || !siteResult.data || !pointResult.data) throw new MenuTableManagementError("TABLE_UPDATE_FAILED", "메뉴판·테이블 상태를 확인하지 못했습니다. 새로고침 후 다시 시도해 주세요.", 409);
+  if (siteResult.error || pointResult.error || !siteResult.data || !pointResult.data) throw new MenuTableManagementError("TABLE_UPDATE_FAILED", "메뉴판·테이블 상태를 확인하지 못했어요. 새로고침 후 다시 시도해 주세요.", 409);
   if (!canRotateTableQr(siteResult.data.status, pointResult.data.status)) throw new MenuTableManagementError("TABLE_UPDATE_FAILED", QR_ROTATION_BLOCKED_MESSAGE, 409);
   const token = createMenuTableTokenMaterial();
   const tokenRotatedAt = new Date().toISOString();
@@ -369,7 +369,7 @@ export async function rotateMenuTableToken({
     .maybeSingle();
 
   if (error) mapDatabaseError(error, "TABLE_UPDATE_FAILED");
-  if (!data) throw new MenuTableManagementError("TABLE_CONFLICT", "테이블 상태가 변경되었습니다. 새로고침 후 다시 확인해 주세요.", 409);
+  if (!data) throw new MenuTableManagementError("TABLE_CONFLICT", "테이블 상태가 변경됐어요. 새로고침 후 다시 확인해 주세요.", 409);
   const table = toMenuTableListItem(data);
   return { table, qrPath: table.qrPath };
 }
@@ -406,26 +406,26 @@ export async function archiveMenuTable({
     .maybeSingle();
 
   if (error) mapDatabaseError(error, "TABLE_UPDATE_FAILED");
-  if (!data) throw new MenuTableManagementError("TABLE_NOT_FOUND", "테이블을 찾을 수 없거나 이미 보관되었습니다.", 404);
+  if (!data) throw new MenuTableManagementError("TABLE_NOT_FOUND", "테이블을 찾을 수 없거나 이미 보관됐어요.", 404);
   return { archived: true } as const;
 }
 
 async function requireOrderPointDeletionAccess(menuSiteId: string) {
   const access = await requireMenuSitePermission(menuSiteId, "table.manage");
-  if (!access.isOwner) throw new MenuTableManagementError("MENU_SITE_UNAVAILABLE", "테이블·키오스크 삭제는 사장님만 할 수 있습니다.", 403);
+  if (!access.isOwner) throw new MenuTableManagementError("MENU_SITE_UNAVAILABLE", "테이블·키오스크 삭제는 사장님만 할 수 있어요.", 403);
   return requireMenuTableWriteAccess(menuSiteId);
 }
 function deletionError(error: DatabaseError): never {
   const message = error.message ?? "";
-  const copy = message.includes("POINT_DELETE_CHANGED") ? "확인 중에 삭제 대상이나 내역이 변경됐습니다. 삭제 범위를 다시 확인해 주세요."
-    : message.includes("POINT_DELETE_HISTORY_EXISTS") ? "사용 이력이 있어 일반 삭제할 수 없습니다. 보관해 주세요."
+  const copy = message.includes("POINT_DELETE_CHANGED") ? "확인 중에 삭제 대상이나 내역이 변경됐어요. 삭제 범위를 다시 확인해 주세요."
+    : message.includes("POINT_DELETE_HISTORY_EXISTS") ? "사용 이력이 있어 일반 삭제할 수 없어요. 보관해 주세요."
     : message.includes("POINT_DELETE_ARCHIVE_FIRST") ? "관련 데이터를 지우려면 먼저 보관해 주세요."
     : message.includes("POINT_DELETE_UNFINISHED") ? "처리 중인 주문·호출 또는 미결제 주문을 먼저 정리해 주세요."
     : message.includes("POINT_DELETE_CONFIRMATION_REQUIRED") ? "삭제할 테이블·키오스크 이름을 정확히 입력해 주세요."
-    : message.includes("POINT_DELETE_OWNER_REQUIRED") ? "테이블·키오스크 삭제는 사장님만 할 수 있습니다."
-    : message.includes("POINT_NOT_FOUND") ? "삭제 대상을 찾을 수 없습니다. 목록을 새로고침해 주세요."
-    : ["PGRST202", "42883"].includes(error.code ?? "") ? "삭제 기능 업데이트를 준비 중입니다. 현재는 보관 기능을 이용해 주세요."
-    : "삭제를 완료하지 못했습니다. 삭제 범위를 다시 확인해 주세요.";
+    : message.includes("POINT_DELETE_OWNER_REQUIRED") ? "테이블·키오스크 삭제는 사장님만 할 수 있어요."
+    : message.includes("POINT_NOT_FOUND") ? "삭제 대상을 찾을 수 없어요. 목록을 새로고침해 주세요."
+    : ["PGRST202", "42883"].includes(error.code ?? "") ? "삭제 기능 업데이트를 준비 중이에요. 현재는 보관 기능을 이용해 주세요."
+    : "삭제를 완료하지 못했어요. 삭제 범위를 다시 확인해 주세요.";
   throw new MenuTableManagementError("TABLE_UPDATE_FAILED", copy, 409);
 }
 export async function previewOrderPointDeletion(input: { menuSiteId: string; tableId: string }) {
@@ -459,7 +459,7 @@ export async function setOrderPointFeature(input: {
   const { context, supabase } = await requireMenuTableWriteAccess(menuSiteId);
   // Feature policies are owner settings, like the store-wide order/call switches.
   const permission = await requireMenuSitePermission(menuSiteId, "menu.edit");
-  if (!permission.isOwner) throw new MenuTableManagementError("MENU_SITE_UNAVAILABLE", "주문·호출 허용 설정은 사장님만 변경할 수 있습니다.", 403);
+  if (!permission.isOwner) throw new MenuTableManagementError("MENU_SITE_UNAVAILABLE", "주문·호출 허용 설정은 사장님만 변경할 수 있어요.", 403);
   // Enabling a shop-device channel requires a current registration for this exact point.
   // OFF and customer QR controls remain available even if a device is disconnected.
   if (input.channel === "terminal" && input.enabled) {
@@ -477,7 +477,7 @@ export async function setOrderPointFeature(input: {
     .eq("menu_site_id", menuSiteId).eq("id", tableId).eq("status", expectedStatus).eq(column, input.expectedEnabled);
   if (input.channel === "customer") query = query.eq("point_kind", "table");
   const { data, error } = await query.select("id").maybeSingle();
-  if (error || !data) throw new MenuTableManagementError("TABLE_UPDATE_FAILED", "설정이 변경됐거나 저장하지 못했습니다. 새로고침 후 다시 시도해 주세요.", 409);
+  if (error || !data) throw new MenuTableManagementError("TABLE_UPDATE_FAILED", "설정이 변경됐거나 저장하지 못했어요. 새로고침 후 다시 시도해 주세요.", 409);
 }
 
 export async function archiveFloorPoints(menuSiteId: string, pointIds: readonly string[]) {

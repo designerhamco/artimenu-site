@@ -96,7 +96,7 @@ export function isMenuWidgetImageVersionPath(args: {
 
 export function validateMenuWidgetImageUploadFile(file: { type: string; size: number }): MenuWidgetImageError | null {
   if (file.size <= 0) {
-    return createMenuWidgetImageError("INVALID_FILE", "빈 이미지 파일은 업로드할 수 없습니다.", "file");
+    return createMenuWidgetImageError("INVALID_FILE", "빈 이미지 파일은 업로드할 수 없어요.", "file");
   }
 
   const validationMessage = validateImageUploadFile(file, MENU_WIDGET_IMAGE_UPLOAD_TARGET);
@@ -149,7 +149,7 @@ export function validateMenuWidgetImageBytes(args: {
 }): MenuWidgetImageError | null {
   const detectedMimeType = detectMenuWidgetImageMimeType(args.bytes);
   if (!detectedMimeType || detectedMimeType !== args.expectedMimeType) {
-    return createMenuWidgetImageError("INVALID_FILE", "이미지 파일만 업로드할 수 있습니다.", "file");
+    return createMenuWidgetImageError("INVALID_FILE", "이미지 파일만 업로드할 수 있어요.", "file");
   }
 
   return null;

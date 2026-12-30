@@ -42,14 +42,14 @@ export default function BackgroundColorSettingsForm({
             />
           </div>
           <p className="mt-2 break-keep text-support font-medium leading-relaxed text-zinc-600">
-            현재 선택된 색상 값입니다. 너무 어둡거나 너무 밝은 색을 선택하면 글자가 잘 보이지 않을 수 있습니다.
+            현재 선택된 색상 값이에요. 너무 어둡거나 너무 밝은 색을 선택하면 글자가 잘 보이지 않을 수 있어요.
           </p>
         </div>
       </div>
 
       {!hasCustomBackgroundColor && (
         <p className="break-keep text-support font-medium leading-relaxed text-zinc-600">
-          현재 템플릿 기본 배경색을 사용 중입니다.
+          현재 템플릿 기본 배경색을 사용 중이에요.
         </p>
       )}
     </div>

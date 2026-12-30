@@ -125,7 +125,7 @@ export function MypageNavigation({
           <NavigationLabel icon={<Users className="site-nav-item-icon" aria-hidden="true" />}>직원 관리</NavigationLabel>
         </Link>
       ) : (
-        <DisabledNavigationItem label="직원 관리" reason="사장 계정만 직원을 초대하고 권한을 관리할 수 있습니다." />
+        <DisabledNavigationItem label="직원 관리" reason="사장 계정만 직원을 초대하고 권한을 관리할 수 있어요." />
       ) : null}
       <Link href="/mypage?tab=inquiries" aria-current={active === "inquiries" ? "page" : undefined} className={getNavigationClassName(active === "inquiries")}>
         <NavigationLabel icon={<MessageSquare className="site-nav-item-icon" aria-hidden="true" />}>문의 내역</NavigationLabel>

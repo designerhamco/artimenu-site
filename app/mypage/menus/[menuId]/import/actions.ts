@@ -38,18 +38,18 @@ function refreshMenuCatalogPaths(menuId: string) {
 
 function getSafeImportErrorMessage(error: { code?: string; message: string }) {
   if (error.code === "PGRST202" || /import_menu_site_content/i.test(error.message)) {
-    return "공통 메뉴 데이터 기반이 아직 적용되지 않았습니다. 관리자에게 migration 적용을 요청해 주세요.";
+    return "공통 메뉴 데이터 기반이 아직 적용되지 않았어요. 관리자에게 migration 적용을 요청해 주세요.";
   }
   if (/must be draft/i.test(error.message)) {
-    return "공개 중인 메뉴판에는 가져올 수 없습니다. 작성 중인 메뉴판에서 다시 시도해 주세요.";
+    return "공개 중인 메뉴판에는 가져올 수 없어요. 작성 중인 메뉴판에서 다시 시도해 주세요.";
   }
   if (/owner access required|permission denied|row-level security/i.test(error.message)) {
-    return "두 메뉴판을 모두 소유한 계정에서만 메뉴를 가져올 수 있습니다.";
+    return "두 메뉴판을 모두 소유한 계정에서만 메뉴를 가져올 수 있어요.";
   }
   if (/has no menu items/i.test(error.message)) {
-    return "원본 메뉴판에 가져올 메뉴가 없습니다.";
+    return "원본 메뉴판에 가져올 메뉴가 없어요.";
   }
-  return "메뉴를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+  return "메뉴를 가져오지 못했어요. 잠시 후 다시 시도해 주세요.";
 }
 
 async function importMenuContent(targetMenuSiteId: string, formData: FormData): Promise<MutationResult> {
@@ -76,18 +76,18 @@ async function importMenuContent(targetMenuSiteId: string, formData: FormData): 
     .select("id, user_id, status")
     .in("id", [sourceMenuSiteId, targetMenuSiteId]);
 
-  if (menuSitesError) return failure("메뉴판 소유권을 확인하지 못했습니다.");
+  if (menuSitesError) return failure("메뉴판 소유권을 확인하지 못했어요.");
 
   const source = menuSites?.find((menuSite) => menuSite.id === sourceMenuSiteId);
   const target = menuSites?.find((menuSite) => menuSite.id === targetMenuSiteId);
   if (!source || !target || source.user_id !== user.id || target.user_id !== user.id) {
-    return failure("두 메뉴판을 모두 소유한 계정에서만 메뉴를 가져올 수 있습니다.");
+    return failure("두 메뉴판을 모두 소유한 계정에서만 메뉴를 가져올 수 있어요.");
   }
   if (!canImportIntoMenuCatalogTarget(target.status)) {
-    return failure("작성 중인 메뉴판에만 기존 메뉴를 가져올 수 있습니다.");
+    return failure("작성 중인 메뉴판에만 기존 메뉴를 가져올 수 있어요.");
   }
 
-  if (source.status === "archived") return failure("보관 중인 메뉴판은 원본으로 선택할 수 없습니다.");
+  if (source.status === "archived") return failure("보관 중인 메뉴판은 원본으로 선택할 수 없어요.");
 
   const [accessState, existingLinks] = await Promise.all([
     getMenuSiteAccessStateForMenuSite({ menuSiteId: targetMenuSiteId, userId: user.id }),
@@ -100,11 +100,11 @@ async function importMenuContent(targetMenuSiteId: string, formData: FormData): 
       .or(`target_menu_site_id.eq.${targetMenuSiteId},source_menu_site_id.eq.${targetMenuSiteId},target_menu_site_id.eq.${sourceMenuSiteId}`)
       .limit(1),
   ]);
-  if (!accessState?.canEdit) return failure("편집할 수 있는 작성 중 메뉴판만 연결할 수 있습니다.");
-  if (existingLinks.error) return failure("메뉴판 연결 상태를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+  if (!accessState?.canEdit) return failure("편집할 수 있는 작성 중 메뉴판만 연결할 수 있어요.");
+  if (existingLinks.error) return failure("메뉴판 연결 상태를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.");
   if (existingLinks.data?.length) {
     revalidatePath("/mypage");
-    return failure("메뉴판 연결 상태가 바뀌었습니다. 목록에서 다시 확인해 주세요.");
+    return failure("메뉴판 연결 상태가 바뀌었어요. 목록에서 다시 확인해 주세요.");
   }
 
   const { data, error } = await supabase.rpc("import_menu_site_content", {
@@ -145,7 +145,7 @@ async function disconnectMenuContent(
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (!target) return failure("메뉴판 소유권을 확인하지 못했습니다.");
+  if (!target) return failure("메뉴판 소유권을 확인하지 못했어요.");
 
   if (expectedSourceId) {
     const { data: activeLink, error } = await supabase
@@ -158,20 +158,20 @@ async function disconnectMenuContent(
       .eq("status", "active")
       .maybeSingle();
 
-    if (error) return failure("메뉴판 연결 상태를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    if (error) return failure("메뉴판 연결 상태를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.");
     if (!activeLink) {
       revalidatePath("/mypage");
-      return failure("메뉴판 연결 상태가 바뀌었습니다. 목록에서 다시 확인해 주세요.");
+      return failure("메뉴판 연결 상태가 바뀌었어요. 목록에서 다시 확인해 주세요.");
     }
   }
 
   const { data, error } = await supabase.rpc("disconnect_menu_site_content", {
     p_target_menu_site_id: targetMenuSiteId,
   });
-  if (error) return failure("메뉴판 연결을 해제하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+  if (error) return failure("메뉴판 연결을 해제하지 못했어요. 잠시 후 다시 시도해 주세요.");
   refreshMenuCatalogPaths(targetMenuSiteId);
-  if (expectedSourceId && !data) return failure("메뉴판 연결 상태가 바뀌었습니다. 목록에서 다시 확인해 주세요.");
-  return { status: "success", message: "공통 메뉴 연결을 해제했습니다. 현재 메뉴 내용은 그대로 유지됩니다." };
+  if (expectedSourceId && !data) return failure("메뉴판 연결 상태가 바뀌었어요. 목록에서 다시 확인해 주세요.");
+  return { status: "success", message: "공통 메뉴 연결을 해제했어요. 현재 메뉴 내용은 그대로 유지돼요." };
 }
 
 export async function manageCardMenuConnectionAction(
@@ -179,7 +179,7 @@ export async function manageCardMenuConnectionAction(
   _previous: MutationResult | null,
   formData: FormData,
 ): Promise<MutationResult> {
-  if (!isUuid(menuSiteId)) return failure("메뉴판을 확인할 수 없습니다.");
+  if (!isUuid(menuSiteId)) return failure("메뉴판을 확인할 수 없어요.");
 
   const intent = formData.get("intent");
   // 2026-12-07: importing (and so connecting) happens only from the editor's 메뉴 가져오기 dialog;

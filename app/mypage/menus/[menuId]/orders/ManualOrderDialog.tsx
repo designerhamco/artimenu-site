@@ -129,7 +129,7 @@ function OptionSheet({ item, remaining, close, add }: { item: PostpayOrderCatalo
     </div>
     <div className="am-pps-sheet-foot">
       <Stepper name={item.name} value={quantity} maximum={Math.min(POSTPAY_ORDER_MAX_LINE_UNITS, remaining)} change={setQuantity} />
-      <button type="button" className={amButtonClass({ variant: "outline" })} onClick={close}>닫기</button>
+      <button type="button" className={amButtonClass({ variant: "outline" })} onClick={close}>취소</button>
       <button type="submit" className={amButtonClass({ variant: "primary" })} disabled={!valid || remaining < quantity}>담기 · {won(unitPrice * quantity)}</button>
     </div>
   </form>;

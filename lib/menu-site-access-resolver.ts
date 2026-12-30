@@ -70,7 +70,7 @@ export function isMenuSiteStaffAccessAllowed(snapshot: MenuSiteLifecycleSnapshot
 function accessDenied() {
   return new MenuSiteAccessError(
     "MENU_SITE_ACCESS_DENIED",
-    "메뉴판을 찾을 수 없거나 접근 권한이 없습니다.",
+    "메뉴판을 찾을 수 없거나 접근 권한이 없어요.",
     404,
   );
 }
@@ -78,7 +78,7 @@ function accessDenied() {
 function menuSiteNotFound() {
   return new MenuSiteAccessError(
     "MENU_SITE_NOT_FOUND",
-    "메뉴판을 찾을 수 없거나 접근 권한이 없습니다.",
+    "메뉴판을 찾을 수 없거나 접근 권한이 없어요.",
     404,
   );
 }
@@ -86,7 +86,7 @@ function menuSiteNotFound() {
 function staffAccessInactive() {
   return new MenuSiteAccessError(
     "MENU_SITE_STAFF_ACCESS_INACTIVE",
-    "현재 서비스 상태에서는 직원 권한으로 메뉴판에 접근할 수 없습니다.",
+    "현재 서비스 상태에서는 직원 권한으로 메뉴판에 접근할 수 없어요.",
     403,
   );
 }
@@ -133,7 +133,7 @@ export async function resolveMenuSiteAccessContextForActor({
   loaders: MenuSiteAccessLoaders;
 }): Promise<MenuSiteAccessContext> {
   if (!actorUserId) {
-    throw new MenuSiteAccessError("AUTH_REQUIRED", "로그인이 필요합니다.", 401);
+    throw new MenuSiteAccessError("AUTH_REQUIRED", "로그인이 필요해요.", 401);
   }
 
   const ownerCandidate = await loaders.findOwnedMenuSite(actorUserId, menuSiteId);
@@ -188,7 +188,7 @@ export async function resolveAccessibleMenuSiteListAccessForActor({
   loaders: AccessibleMenuSiteIdLoaders;
 }): Promise<AccessibleMenuSiteListAccess[]> {
   if (!actorUserId) {
-    throw new MenuSiteAccessError("AUTH_REQUIRED", "로그인이 필요합니다.", 401);
+    throw new MenuSiteAccessError("AUTH_REQUIRED", "로그인이 필요해요.", 401);
   }
 
   const [ownedRows, membershipRows] = await Promise.all([

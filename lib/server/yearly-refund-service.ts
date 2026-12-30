@@ -212,7 +212,7 @@ async function findPaidPayment({
     .limit(1);
 
   if (error) {
-    throw new YearlyRefundError("PAYMENT_QUERY_FAILED", "결제 기록을 확인하지 못해 자동 계산이 어렵습니다.", 500);
+    throw new YearlyRefundError("PAYMENT_QUERY_FAILED", "결제 기록을 확인하지 못해 자동 계산이 어려워요.", 500);
   }
 
   return (data?.[0] ?? null) as PaymentForRefund | null;
@@ -262,24 +262,24 @@ export async function calculateYearlyRefundQuote({
     .maybeSingle();
 
   if (subscriptionError) {
-    throw new YearlyRefundError("SUBSCRIPTION_QUERY_FAILED", "구독 정보를 불러오지 못했습니다.", 500);
+    throw new YearlyRefundError("SUBSCRIPTION_QUERY_FAILED", "구독 정보를 불러오지 못했어요.", 500);
   }
 
   const subscription = subscriptionData as BusinessSubscriptionForRefund | null;
   if (!isOwnerRuntimeActor(userId, subscription)) {
-    throw new YearlyRefundError("SUBSCRIPTION_NOT_FOUND", "구독을 찾을 수 없습니다.", 404);
+    throw new YearlyRefundError("SUBSCRIPTION_NOT_FOUND", "구독을 찾을 수 없어요.", 404);
   }
 
   if (subscription.status !== "active") {
-    throw new YearlyRefundError("SUBSCRIPTION_NOT_ACTIVE", "이용 중인 연 정기결제만 예상 환불금액을 계산할 수 있습니다.", 409);
+    throw new YearlyRefundError("SUBSCRIPTION_NOT_ACTIVE", "이용 중인 연 정기결제만 예상 환불금액을 계산할 수 있어요.", 409);
   }
 
   if (subscription.billing_cycle !== "yearly" || !isYearlyRefundProductKey(subscription.product_key)) {
-    throw new YearlyRefundError("YEARLY_SUBSCRIPTION_REQUIRED", "연 정기결제 상품만 예상 환불금액을 계산할 수 있습니다.", 409);
+    throw new YearlyRefundError("YEARLY_SUBSCRIPTION_REQUIRED", "연 정기결제 상품만 예상 환불금액을 계산할 수 있어요.", 409);
   }
 
   if (!subscription.portone_payment_id) {
-    throw new YearlyRefundError("PAYMENT_ID_REQUIRED", "결제번호를 확인하지 못해 자동 계산이 어렵습니다.", 409);
+    throw new YearlyRefundError("PAYMENT_ID_REQUIRED", "결제번호를 확인하지 못해 자동 계산이 어려워요.", 409);
   }
 
   const productPair = yearlyRefundProductPairs[subscription.product_key];
@@ -290,15 +290,15 @@ export async function calculateYearlyRefundQuote({
   });
 
   if (!payment || payment.status !== "paid") {
-    throw new YearlyRefundError("PAID_PAYMENT_REQUIRED", "결제완료 기록을 확인하지 못해 자동 계산이 어렵습니다.", 409);
+    throw new YearlyRefundError("PAID_PAYMENT_REQUIRED", "결제완료 기록을 확인하지 못해 자동 계산이 어려워요.", 409);
   }
 
   if (payment.product_key && payment.product_key !== subscription.product_key) {
-    throw new YearlyRefundError("PAYMENT_PRODUCT_MISMATCH", "결제 상품 정보가 구독 정보와 일치하지 않아 자동 계산이 어렵습니다.", 409);
+    throw new YearlyRefundError("PAYMENT_PRODUCT_MISMATCH", "결제 상품 정보가 구독 정보와 일치하지 않아 자동 계산이 어려워요.", 409);
   }
 
   if (payment.amount !== subscription.amount) {
-    throw new YearlyRefundError("PAYMENT_AMOUNT_MISMATCH", "결제금액이 구독 금액과 일치하지 않아 자동 계산이 어렵습니다.", 409);
+    throw new YearlyRefundError("PAYMENT_AMOUNT_MISMATCH", "결제금액이 구독 금액과 일치하지 않아 자동 계산이 어려워요.", 409);
   }
 
   const billingStartedAt =
@@ -309,7 +309,7 @@ export async function calculateYearlyRefundQuote({
   const nextBillingAt = parseDate(subscription.next_billing_at) ?? parseDate(subscription.current_period_end);
 
   if (!billingStartedAt || !nextBillingAt || nextBillingAt.getTime() <= billingStartedAt.getTime()) {
-    throw new YearlyRefundError("BILLING_PERIOD_REQUIRED", "이용 기간을 확인하지 못해 자동 계산이 어렵습니다.", 409);
+    throw new YearlyRefundError("BILLING_PERIOD_REQUIRED", "이용 기간을 확인하지 못해 자동 계산이 어려워요.", 409);
   }
 
   const serviceEntitlement = await findServiceEntitlement({
@@ -335,7 +335,7 @@ export async function calculateYearlyRefundQuote({
   const preFeeRefundAmount = Math.max(0, paidAmount - monthlyBasisUsedAmount);
   const midtermCancellationFeeAmount = Math.ceil(preFeeRefundAmount * MIDTERM_CANCELLATION_FEE_RATE);
   const estimatedRefundAmount = Math.max(0, preFeeRefundAmount - midtermCancellationFeeAmount);
-  const reasonIfNotRefundable = estimatedRefundAmount > 0 ? null : "사용 기간 기준 재정산 금액과 중도해지 수수료가 결제금액 이상입니다.";
+  const reasonIfNotRefundable = estimatedRefundAmount > 0 ? null : "사용 기간 기준 재정산 금액과 중도해지 수수료가 결제금액 이상이에요.";
 
   return {
     subscriptionId: subscription.id,
@@ -365,9 +365,9 @@ export async function calculateYearlyRefundQuote({
     estimatedRefundAmount,
     canAutoRefundLater: estimatedRefundAmount > 0,
     reasonIfNotRefundable,
-    roundingPolicy: "월결제 기준 사용료와 중도해지 수수료는 원 단위 올림으로 계산합니다.",
+    roundingPolicy: "월결제 기준 사용료와 중도해지 수수료는 원 단위 올림으로 계산해요.",
     customerNotice:
-      "연결제는 월결제 대비 할인된 연 정기결제 상품입니다. 중도해지 시 사용한 기간은 월결제 기준 금액으로 재정산되며, 잔여 환불 가능액에서 중도해지 수수료 10%가 공제됩니다.",
+      "연결제는 월결제 대비 할인된 연 정기결제 상품이에요. 중도해지 시 사용한 기간은 월결제 기준 금액으로 재정산되며, 잔여 환불 가능액에서 중도해지 수수료 10%가 공제돼요.",
     calculationVersion: REFUND_CALCULATION_VERSION,
   } satisfies YearlyRefundQuote;
 }
@@ -380,7 +380,7 @@ async function findExistingRefundRequest(adminSupabase: AdminClient, idempotency
     .maybeSingle();
 
   if (error) {
-    throw new YearlyRefundError("REFUND_REQUEST_QUERY_FAILED", "환불 요청 상태를 확인하지 못했습니다.", 500);
+    throw new YearlyRefundError("REFUND_REQUEST_QUERY_FAILED", "환불 요청 상태를 확인하지 못했어요.", 500);
   }
 
   return data as Pick<RefundRequestRow, "id" | "status" | "final_refund_amount" | "menu_site_id"> | null;
@@ -462,7 +462,7 @@ async function createRefundRequest({
       if (existing) return existing;
     }
 
-    throw new YearlyRefundError("REFUND_REQUEST_CREATE_FAILED", "환불 요청을 생성하지 못했습니다.", 500);
+    throw new YearlyRefundError("REFUND_REQUEST_CREATE_FAILED", "환불 요청을 생성하지 못했어요.", 500);
   }
 
   return data as Pick<RefundRequestRow, "id" | "status">;
@@ -480,7 +480,7 @@ async function updateRefundRequestStatus({
   const { error } = await adminSupabase.from("refund_requests").update(update).eq("id", refundRequestId);
 
   if (error) {
-    throw new YearlyRefundError("REFUND_REQUEST_UPDATE_FAILED", "환불 요청 상태를 저장하지 못했습니다.", 500);
+    throw new YearlyRefundError("REFUND_REQUEST_UPDATE_FAILED", "환불 요청 상태를 저장하지 못했어요.", 500);
   }
 }
 
@@ -514,7 +514,7 @@ async function markNeedsReview({
 
   return {
     status: "needs_review",
-    message: "자동 환불 처리 확인이 필요합니다. 추가 결제나 재요청 없이 고객지원에서 확인 후 안내드리겠습니다.",
+    message: "자동 환불 처리 확인이 필요해요. 추가 결제나 재요청 없이 고객지원에서 확인 후 안내해 드릴게요.",
     refundRequestId,
     finalRefundAmount: null,
     menuSiteId: quote.menuSiteId,
@@ -598,7 +598,7 @@ export async function confirmYearlyRefund({
   const quote = await calculateYearlyRefundQuote({ subscriptionId, userId, adminSupabase });
 
   if (quote.estimatedRefundAmount <= 0 || !quote.canAutoRefundLater) {
-    throw new YearlyRefundError("REFUND_AMOUNT_NOT_POSITIVE", quote.reasonIfNotRefundable ?? "자동 환불 가능한 금액이 없습니다.", 409);
+    throw new YearlyRefundError("REFUND_AMOUNT_NOT_POSITIVE", quote.reasonIfNotRefundable ?? "자동 환불 가능한 금액이 없어요.", 409);
   }
 
   const idempotencyKey = buildIdempotencyKey(quote);
@@ -608,7 +608,7 @@ export async function confirmYearlyRefund({
     if (existing.status === "completed") {
       return {
         status: "completed",
-        message: "이미 환불 처리가 완료된 요청입니다.",
+        message: "이미 환불 처리가 완료된 요청이에요.",
         refundRequestId: existing.id,
         finalRefundAmount: existing.final_refund_amount ?? quote.estimatedRefundAmount,
         menuSiteId: existing.menu_site_id ?? quote.menuSiteId,
@@ -617,7 +617,7 @@ export async function confirmYearlyRefund({
 
     return {
       status: "needs_review",
-      message: "이미 처리 중인 환불 요청이 있습니다. 추가 요청 없이 고객지원 안내를 기다려주세요.",
+      message: "이미 처리 중인 환불 요청이 있어요. 추가 요청 없이 고객지원 안내를 기다려주세요.",
       refundRequestId: existing.id,
       finalRefundAmount: existing.final_refund_amount,
       menuSiteId: existing.menu_site_id ?? quote.menuSiteId,
@@ -660,7 +660,7 @@ export async function confirmYearlyRefund({
       adminSupabase,
       refundRequestId,
       quote,
-      reason: `PortOne 결제 상태가 PAID가 아닙니다: ${portOnePayment.status ?? "unknown"}`,
+      reason: `PortOne 결제 상태가 PAID가 아니에요: ${portOnePayment.status ?? "unknown"}`,
       portOneResponse: portOnePayment,
     });
   }
@@ -670,7 +670,7 @@ export async function confirmYearlyRefund({
       adminSupabase,
       refundRequestId,
       quote,
-      reason: `PortOne 결제 금액이 앱 결제금액과 일치하지 않습니다: ${amountSummary.total ?? amountSummary.paid ?? "unknown"}`,
+      reason: `PortOne 결제 금액이 앱 결제금액과 일치하지 않아요: ${amountSummary.total ?? amountSummary.paid ?? "unknown"}`,
       portOneResponse: portOnePayment,
     });
   }
@@ -680,7 +680,7 @@ export async function confirmYearlyRefund({
       adminSupabase,
       refundRequestId,
       quote,
-      reason: "이미 취소 또는 부분취소된 금액이 있어 자동 환불을 중단했습니다.",
+      reason: "이미 취소 또는 부분취소된 금액이 있어 자동 환불을 중단했어요.",
       portOneResponse: portOnePayment,
     });
   }
@@ -695,7 +695,7 @@ export async function confirmYearlyRefund({
       adminSupabase,
       refundRequestId,
       quote,
-      reason: "예상 환불금액이 PortOne 취소 가능 잔액을 초과합니다.",
+      reason: "예상 환불금액이 PortOne 취소 가능 잔액을 초과해요.",
       portOneResponse: portOnePayment,
     });
   }
@@ -722,7 +722,7 @@ export async function confirmYearlyRefund({
       adminSupabase,
       refundRequestId,
       quote,
-      reason: `PortOne 취소 상태가 즉시 완료되지 않았습니다: ${cancelResult.status}`,
+      reason: `PortOne 취소 상태가 즉시 완료되지 않았어요: ${cancelResult.status}`,
       portOneResponse: cancelResult.rawCancellation,
       portOneCancelId: cancelResult.cancellationId,
     });
@@ -735,7 +735,7 @@ export async function confirmYearlyRefund({
       adminSupabase,
       refundRequestId,
       quote,
-      reason: `환불은 완료됐지만 서비스 보관 전환에 실패했습니다: ${sanitizeFailureReason(error)}`,
+      reason: `환불은 완료됐지만 서비스 보관 전환에 실패했어요: ${sanitizeFailureReason(error)}`,
       portOneResponse: cancelResult.rawCancellation,
       portOneCancelId: cancelResult.cancellationId,
     });
@@ -756,7 +756,7 @@ export async function confirmYearlyRefund({
 
   return {
     status: "completed",
-    message: "환불 처리가 접수되었습니다. 카드사 또는 결제수단에 따라 실제 취소 반영까지 영업일 기준 3~7일이 걸릴 수 있습니다.",
+    message: "환불 처리가 접수됐어요. 카드사 또는 결제수단에 따라 실제 취소 반영까지 영업일 기준 3~7일이 걸릴 수 있어요.",
     refundRequestId,
     finalRefundAmount: quote.estimatedRefundAmount,
     menuSiteId: quote.menuSiteId,

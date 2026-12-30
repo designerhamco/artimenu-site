@@ -87,12 +87,12 @@ export default function ImageUploadField({
   deferredDeleteName,
   draftImageUrlInputName,
   draftImagePathInputName,
-  uploadSuccessMessage = "이미지가 업로드되었습니다.",
-  deleteSuccessMessage = "이미지 삭제가 임시 반영되었습니다. 저장을 눌러야 공개 메뉴판에 반영됩니다.",
+  uploadSuccessMessage = "이미지가 업로드됐어요.",
+  deleteSuccessMessage = "이미지 삭제가 임시 반영됐어요. 저장을 눌러야 공개 메뉴판에 반영돼요.",
   deleteConfirmTitle = "이 이미지를 삭제할까요?",
-  deleteConfirmDescription = "삭제하면 저장 후 공개 메뉴판에 반영됩니다.",
+  deleteConfirmDescription = "삭제하면 저장 후 공개 메뉴판에 반영돼요.",
   fileGuidance,
-  optimizationGuidance = "업로드된 이미지는 화면에 맞게 자동 최적화될 수 있습니다.",
+  optimizationGuidance = "업로드된 이미지는 화면에 맞게 자동 최적화될 수 있어요.",
   onUploadPendingChange,
   emptyPreview,
   onDraftImageChange,
@@ -138,7 +138,7 @@ export default function ImageUploadField({
       setDraftImagePath(detail.imagePath ?? "");
       setIsMarkedForDeferredDelete(Boolean(detail.deleteImage));
       setIsConfirmingDelete(false);
-      setState({ type: "success", message: "샘플 이미지가 임시 반영되었습니다. 저장을 눌러야 공개 메뉴판에 반영됩니다." });
+      setState({ type: "success", message: "샘플 이미지가 임시 반영됐어요. 저장을 눌러야 공개 메뉴판에 반영돼요." });
     }
 
     window.addEventListener(IMAGE_UPLOAD_DRAFT_RESET_EVENT, handleDraftReset);
@@ -160,7 +160,7 @@ export default function ImageUploadField({
     formData.set("file", file);
 
     onUploadPendingChange?.(true);
-    setState({ type: "loading", message: "이미지를 업로드하고 있습니다." });
+    setState({ type: "loading", message: "이미지를 업로드하고 있어요." });
 
     try {
       const response = await fetch("/api/menu-images", {
@@ -170,7 +170,7 @@ export default function ImageUploadField({
       const result = (await response.json()) as { ok?: boolean; message?: string; imageUrl?: string | null; imagePath?: string | null };
 
       if (!response.ok || !result.ok) {
-        throw new Error(result.message ?? "이미지 업로드에 실패했습니다.");
+        throw new Error(result.message ?? "이미지 업로드에 실패했어요.");
       }
 
       setFileName(file.name);
@@ -186,7 +186,7 @@ export default function ImageUploadField({
         router.refresh();
       }
     } catch (error) {
-      setState({ type: "error", message: error instanceof Error ? error.message : "이미지 업로드 중 오류가 발생했습니다." });
+      setState({ type: "error", message: error instanceof Error ? error.message : "이미지 업로드 중 오류가 발생했어요." });
     } finally {
       onUploadPendingChange?.(false);
       if (inputRef.current) {
@@ -209,7 +209,7 @@ export default function ImageUploadField({
       return;
     }
 
-    setState({ type: "loading", message: "이미지를 삭제하고 있습니다." });
+    setState({ type: "loading", message: "이미지를 삭제하고 있어요." });
 
     try {
       const response = await fetch("/api/menu-images", {
@@ -226,17 +226,17 @@ export default function ImageUploadField({
       const result = (await response.json()) as { ok?: boolean; message?: string };
 
       if (!response.ok || !result.ok) {
-        throw new Error(result.message ?? "이미지 삭제에 실패했습니다.");
+        throw new Error(result.message ?? "이미지 삭제에 실패했어요.");
       }
 
       setPreviewUrl("");
       setIsConfirmingDelete(false);
-      setState({ type: "success", message: "이미지가 삭제되었습니다." });
-      toast.success("이미지가 삭제되었습니다.");
+      setState({ type: "success", message: "이미지가 삭제됐어요." });
+      toast.success("이미지가 삭제됐어요.");
       saveMenuEditorScrollPosition(menuId);
       router.refresh();
     } catch (error) {
-      setState({ type: "error", message: error instanceof Error ? error.message : "이미지 삭제 중 오류가 발생했습니다." });
+      setState({ type: "error", message: error instanceof Error ? error.message : "이미지 삭제 중 오류가 발생했어요." });
     }
   }
 
@@ -298,7 +298,7 @@ export default function ImageUploadField({
               <label htmlFor={fileNameId}>{label}</label>
               <HelpTooltip label={`${label} 업로드 주의사항`} hover>
                 {description && <>{description}<br /></>}
-                본인이 촬영했거나 사용 권한이 있는 이미지만 업로드해 주세요. 타인의 사진, 로고, 캐릭터, 상표를 무단으로 사용할 경우 서비스 이용이 제한될 수 있습니다.
+                본인이 촬영했거나 사용 권한이 있는 이미지만 업로드해 주세요. 타인의 사진, 로고, 캐릭터, 상표를 무단으로 사용할 경우 서비스 이용이 제한될 수 있어요.
               </HelpTooltip>
             </span>
             {labelAction && <span className="am-label-action">{labelAction}</span>}
@@ -334,7 +334,7 @@ export default function ImageUploadField({
                     {description && <>{description}<br /></>}
                     {fileGuidance ?? uploadPolicy.label}<br />
                   </>}
-                  본인이 촬영했거나 사용 권한이 있는 이미지만 업로드해 주세요. 타인의 사진, 로고, 캐릭터, 상표를 무단으로 사용할 경우 서비스 이용이 제한될 수 있습니다.
+                  본인이 촬영했거나 사용 권한이 있는 이미지만 업로드해 주세요. 타인의 사진, 로고, 캐릭터, 상표를 무단으로 사용할 경우 서비스 이용이 제한될 수 있어요.
                 </HelpTooltip>
               </div>
               {labelAction}
@@ -392,7 +392,7 @@ export default function ImageUploadField({
               <p className="mt-1 break-keep text-support font-semibold leading-relaxed text-zinc-600">{optimizationGuidance}</p>
             ) : null}
             <p className="mt-2 break-keep text-support font-semibold leading-relaxed text-zinc-600">
-              본인이 촬영했거나 사용 권한이 있는 이미지만 업로드해주세요. 타인의 사진, 로고, 캐릭터, 상표를 무단으로 사용할 경우 서비스 이용이 제한될 수 있습니다.
+              본인이 촬영했거나 사용 권한이 있는 이미지만 업로드해 주세요. 타인의 사진, 로고, 캐릭터, 상표를 무단으로 사용할 경우 서비스 이용이 제한될 수 있어요.
             </p>
 
             <div className="mt-4 flex flex-wrap items-center justify-end gap-3">

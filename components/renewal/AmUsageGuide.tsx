@@ -50,7 +50,7 @@ function VideoFrame({ title, video }: { title: string; video?: GuideVideo }) {
       <video className="am-sup-vid" controls playsInline preload="none" poster={video.poster} aria-label={`${title} 안내 영상`}>
         <source src={video.src} />
         <track kind="captions" src={video.captionsSrc} srcLang="ko" label="한국어 자막" default />
-        브라우저에서 영상을 재생할 수 없습니다. 설명을 확인해 주세요.
+        브라우저에서 영상을 재생할 수 없어요. 설명을 확인해 주세요.
       </video>
     );
   return (
@@ -128,7 +128,7 @@ function GuideArticle({ section, plan, index, os, onOsChange }: {
       <span className="am-sup-no">GUIDE {String(index + 1).padStart(2, "0")}</span>
       <h2 id={titleId}>
         {section.title}
-        {section.id === "fullscreen" && <InfoTooltip label="권장 브라우저 안내">아티메뉴 메뉴판은 Chrome(크롬) 사용을 권장합니다. 아래 브라우저 설정은 컴퓨터용 Chrome 기준입니다.</InfoTooltip>}
+        {section.id === "fullscreen" && <InfoTooltip label="권장 브라우저 안내">아티메뉴 메뉴판은 Chrome(크롬) 사용을 권장해요. 아래 브라우저 설정은 컴퓨터용 Chrome 기준이에요.</InfoTooltip>}
       </h2>
       <p className="am-sup-ds">{section.body}</p>
       <div className="am-sup-gg">

@@ -81,15 +81,15 @@ export function getInquiryNoticeMessage(message?: string | string[]) {
   const value = Array.isArray(message) ? message[0] : message;
 
   if (value === "inquiry-created") {
-    return "문의가 등록되었습니다.";
+    return "문의가 등록됐어요.";
   }
 
   if (value === "inquiry-updated") {
-    return "문의가 수정되었습니다.";
+    return "문의가 수정됐어요.";
   }
 
   if (value === "inquiry-deleted") {
-    return "문의가 삭제되었습니다.";
+    return "문의가 삭제됐어요.";
   }
 
   return null;
@@ -196,7 +196,7 @@ export function InquirySection({
       <ActionFeedbackToast message={errorMessage} tone="error" />
 
       {errorMessage ? <AmNotice tone="error" role="alert">{errorMessage}</AmNotice> : null}
-      {inquiriesErrorMessage ? <AmNotice tone="error" role="alert">문의 목록을 불러오지 못했습니다: {inquiriesErrorMessage}</AmNotice> : null}
+      {inquiriesErrorMessage ? <AmNotice tone="error" role="alert">문의 목록을 불러오지 못했어요: {inquiriesErrorMessage}</AmNotice> : null}
 
       <div className="am-row-between">
         <AmSegTabs label="답변 상태" items={STATUS_FILTERS.map(filter => ({

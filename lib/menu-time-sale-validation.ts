@@ -47,16 +47,16 @@ export function getTimeSaleTargetKey(target: Pick<TimeSaleValidationTarget, "men
 
 export function validateTimeSaleLimit(count: number) {
   if (count <= MAX_TIME_SALES_PER_MENU_SITE) return null;
-  return `한 메뉴판에는 타임세일을 최대 ${MAX_TIME_SALES_PER_MENU_SITE}개까지 등록할 수 있습니다. 사용하지 않는 타임세일을 정리한 후 다시 저장해주세요.`;
+  return `한 메뉴판에는 타임세일을 최대 ${MAX_TIME_SALES_PER_MENU_SITE}개까지 등록할 수 있어요. 사용하지 않는 타임세일을 정리한 후 다시 저장해 주세요.`;
 }
 
 export function validateTimeSaleSchedule(entry: Pick<TimeSaleValidationEntry, "scheduleType" | "startsAt" | "endsAt" | "dailyStartTime" | "dailyEndTime">) {
   const campaign = getCampaignWindow(entry);
-  if (!campaign) return "타임세일 시작/종료 일시를 확인해주세요.";
+  if (!campaign) return "타임세일 시작/종료 일시를 확인해 주세요.";
 
   if (normalizeTimeSaleScheduleType(entry.scheduleType) === "daily_window") {
     const dailyWindow = getDailyWindowSeconds(entry);
-    if (!dailyWindow) return "매일 종료 시간은 시작 시간보다 늦어야 합니다. 자정을 넘기는 반복 할인은 아직 지원하지 않습니다.";
+    if (!dailyWindow) return "매일 종료 시간은 시작 시간보다 늦어야 해요. 자정을 넘기는 반복 할인은 아직 지원하지 않아요.";
   }
 
   return null;
@@ -97,7 +97,7 @@ export function findOverlappingTimeSales(entries: TimeSaleValidationEntry[]) {
     for (const target of entry.targets) {
       const targetKey = getTimeSaleTargetKey(target);
       if (targetKeys.has(targetKey)) {
-        return `“${target.itemName}”의 ${formatTargetLabel(target)}에 같은 타임세일 대상이 중복되어 있습니다.`;
+        return `“${target.itemName}”의 ${formatTargetLabel(target)}에 같은 타임세일 대상이 중복되어 있어요.`;
       }
       targetKeys.add(targetKey);
     }
@@ -124,10 +124,10 @@ export function findOverlappingTimeSales(entries: TimeSaleValidationEntry[]) {
 function formatOverlapMessage(left: TimeSaleValidationEntry, right: TimeSaleValidationEntry, target: TimeSaleValidationTarget) {
   const targetLabel = formatTargetLabel(target);
   if (target.priceColumnId) {
-    return `“${target.itemName}”의 ${targetLabel}에 적용된 “${left.name}”과 “${right.name}”의 시간이 겹칩니다. 시간을 조정한 후 다시 저장해주세요.`;
+    return `“${target.itemName}”의 ${targetLabel}에 적용된 “${left.name}”과 “${right.name}”의 시간이 겹쳐요. 시간을 조정한 후 다시 저장해 주세요.`;
   }
 
-  return `“${target.itemName}”의 타임세일 “${left.name}”과 “${right.name}”의 시간이 겹칩니다. 시간을 조정한 후 다시 저장해주세요.`;
+  return `“${target.itemName}”의 타임세일 “${left.name}”과 “${right.name}”의 시간이 겹쳐요. 시간을 조정한 후 다시 저장해 주세요.`;
 }
 
 function formatTargetLabel(target: TimeSaleValidationTarget) {
