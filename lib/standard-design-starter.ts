@@ -7,6 +7,7 @@ import { getDefaultDesignOptions } from "./default-design-options";
 import { getNeutralDesignAppearance } from "./menu-design-mutation";
 import { diningSampleNames, getStandardDesignCopy, neutralizeDiningSampleText } from "./standard-design-copy";
 import { translateMenuText } from "./menu-ui-copy";
+import { getStarterSamplePhoto } from "./starter-sample-photos";
 import { getSinglePageStarterTranslations } from "./template-demo-data/single-page-starter-translations";
 
 const BASIC_STANDARD_SLIDE_ITEMS = ["grilled-chicken", "mushroom-risotto", "cheesecake"] as const;
@@ -38,7 +39,7 @@ export function buildStandardDesignStarter(source: StarterPreset, designId?: str
   const neutralItem = (item: StarterItem, imageFree: boolean): StarterItem => ({ ...item,
     name: (!basic ? diningSampleNames[item.name]?.[0] : undefined) ?? item.name.replace(/리얼 맛차/g, "말차").replace(/REAL MATCHA/g, "MATCHA"),
     set_name: (!basic ? diningSampleNames[item.name]?.[1] : undefined) ?? item.set_name?.replace(/REAL MATCHA/g, "MATCHA") ?? (!basic ? translateDiningStarterText(source.template_key ?? "", item.name, "en").toUpperCase() : undefined),
-    image_url: imageFree ? null : "/placeholders/starter/default-menu-item.svg",
+    image_url: imageFree ? null : getStarterSamplePhoto(item.name),
     ...(basic ? {price_options: [], price_column_values: []} : {}),
   });
   if (basic) {
@@ -99,7 +100,7 @@ function buildDisplayStandardStarter(preset: StarterPreset, design: DefaultDesig
     pages: getDisplayStandardPages(album).filter(page => page.type === "menu").map((page, index) => ({
       key: `${design.id}-page-${index}`, title: page.title, legacy_section_key: "main_menu",
       categories: page.categories.map(category => ({ ...category, description: null,
-        items: category.items.map(item => ({ ...item, description: "", image_url: album ? "/placeholders/starter/default-menu-item.svg" : null })) })),
+        items: category.items.map(item => ({ ...item, description: "", image_url: album ? item.image_url : null })) })),
     })),
     time_sales: undefined, widgets: undefined, mixed_content_order: undefined, featured_slides: undefined, featured_item_key: undefined, featured_item_name: undefined,
   };

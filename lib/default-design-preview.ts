@@ -1,15 +1,16 @@
 import { buildStarterPreviewData } from "./template-starter-preview";
 import { translateDiningStarterText } from "./template-demo-data/starter-preview-localization";
-import { diningSampleNames, getStandardDesignCopy, neutralizeDiningSampleText } from "./standard-design-copy";
+import { diningSampleNames, getStandardDesignCopy, getStandardDesignSampleTemplateKey, neutralizeDiningSampleText } from "./standard-design-copy";
 import { AUBE_TABLE_DEFAULT_COVER_BACKGROUND_OPACITY } from "./aube-table";
 import { localizeDefaultDesignPreview } from "./default-design-localization";
 import type { MenuPageData } from "./menu-page-data";
 import type { DefaultDesignReview } from "./menu-design-policy";
 import { TYPOGRAPHY_ROLE_KEYS } from "./template-typography-presets";
 import { BADGE_STYLE_KEYS } from "./template-badge-styles";
+import { getStarterPreset } from "./menu-starter-presets";
+import { getStarterPreviewPhotoLookup, STARTER_PHOTO_PLACEHOLDER } from "./starter-sample-photos";
 import { getDefaultDesignOptions, type DefaultDesignOptions } from "./default-design-options";
 
-const image = "/placeholders/starter/default-menu-item.svg";
 const ink = "#191c1b";
 
 
@@ -18,7 +19,7 @@ export function buildDefaultDesignPreview(source: MenuPageData, design: DefaultD
   if (source.menuSite.template_key !== design.renderer) throw new Error("Default design renderer mismatch");
   const basic = design.layout.startsWith("basic-");
   const data = basic ? buildStarterPreviewData(design.renderer, null, design.id) : structuredClone(source);
-  const imageFreeCategories = new Set(basic ? data.categories.filter(category => category.name === "DESSERTS").map(category => category.id) : []);
+  const samplePhoto = getStarterPreviewPhotoLookup((basic ? getStarterPreset(design.renderer, null, null, design.id) : getStarterPreset(getStandardDesignSampleTemplateKey(design))).pages);
   const { coverImage, title, description } = getStandardDesignCopy(design);
   const roles = Object.fromEntries(TYPOGRAPHY_ROLE_KEYS.map(role => [role, {
     font_ko_key: "pretendard", font_en_key: "pretendard", size: "inherit",
@@ -58,7 +59,7 @@ export function buildDefaultDesignPreview(source: MenuPageData, design: DefaultD
   data.items = data.items.map((item, index) => ({
     ...item, name: (!basic ? diningSampleNames[item.name]?.[0] : undefined) ?? item.name.replace(/리얼 맛차/g, "말차").replace(/REAL MATCHA/g, "MATCHA"),
     set_name: (!basic ? diningSampleNames[item.name]?.[1] : undefined) ?? item.set_name?.replace(/REAL MATCHA/g, "MATCHA") ?? (!basic ? translateDiningStarterText(source.menuSite.template_key, item.name, "en").toUpperCase() : null),
-    image_url: options.imagesPreview && !imageFreeCategories.has(item.category_id ?? "") ? image : null,
+    image_url: options.imagesPreview ? samplePhoto(item.id) : null,
     badge: index === 0 ? "추천" : item.badge,
     badge_label: index === 0 ? "추천" : item.badge_label,
   }));
@@ -78,7 +79,7 @@ export function buildDefaultDesignPreview(source: MenuPageData, design: DefaultD
       data.categories = data.categories.map(category => ({ ...category, priceColumns: [] }));
       data.items = data.items.map(item => ({ ...item, priceColumnValues: [] }));
     }
-    data.widgets = [{ id: "default-full-widget", menuSiteId: data.menuSite.id, menuPageId: data.pages[0].id, type: "image_text", title: "매장 이용 안내", description: "모든 음료는 포장할 수 있어요.", imageUrl: image, imagePath: null, sortOrder: 100, visible: true, settings: { schemaVersion: 1, placement: "flow", textAlign: "left", aspectRatio: "3:1", objectFit: "cover", objectPosition: "center", altText: "매장 이용 안내" } }];
+    data.widgets = [{ id: "default-full-widget", menuSiteId: data.menuSite.id, menuPageId: data.pages[0].id, type: "image_text", title: "매장 이용 안내", description: "모든 음료는 포장할 수 있어요.", imageUrl: STARTER_PHOTO_PLACEHOLDER, imagePath: null, sortOrder: 100, visible: true, settings: { schemaVersion: 1, placement: "flow", textAlign: "left", aspectRatio: "3:1", objectFit: "cover", objectPosition: "center", altText: "매장 이용 안내" } }];
   }
   if (!basic && !options.priceOptionsPreview) data.priceOptions = [];
   // One clear sold-out example, away from the first orderable product/course.

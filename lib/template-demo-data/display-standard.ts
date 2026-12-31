@@ -4,9 +4,9 @@ import { getNeutralDesignAppearance } from "../menu-design-mutation";
 import type { MenuPageData } from "../menu-page-data";
 import { getTemplateMenuAppearance } from "../menu-appearance";
 import { getDisplayStandardPages } from "../display-standard-sample";
+import { STARTER_PHOTO_PLACEHOLDER } from "../starter-sample-photos";
 import { buildDisplayMenuAPreviewData, type DisplayMenuAQaCase, DISPLAY_STARTER_COUNTDOWN_MINUTES } from "./display-menu-a";
 
-const ITEM_IMAGE = "/placeholders/starter/default-menu-item.svg";
 const COVER_IMAGE = "/placeholders/starter/default-cover.svg";
 const CHIP_COLOR = "#191C1B";
 
@@ -21,7 +21,7 @@ export function buildDisplayStandardPreviewData(design: DefaultDesignReview, qaC
     settings: { ...getNeutralDesignAppearance(), menu_design_id: design.id } as MenuPageData["menuSite"]["settings"],
   };
   // Layout checks reuse the 썸머블루 quantity cases with this design's look.
-  if (qaCase) return { ...base, menuSite, pageSettings, items: base.items.map((item) => ({ ...item, image_url: album ? ITEM_IMAGE : null })) };
+  if (qaCase) return { ...base, menuSite, pageSettings, items: base.items.map((item) => ({ ...item, image_url: album ? STARTER_PHOTO_PLACEHOLDER : null })) };
   const pages: MenuPageData["pages"] = [], categories: MenuPageData["categories"] = [], items: MenuPageData["items"] = [];
   const itemIdByKey = new Map<string, string>();
 
@@ -48,7 +48,7 @@ export function buildDisplayStandardPreviewData(design: DefaultDesignReview, qaC
         const badge = item.badge_label ?? null;
         items.push({
           ...base.items[0], id, category_id: categoryId, name: item.name, set_name: item.set_name ?? null, price: item.price ?? null, price_label: null,
-          image_url: album ? ITEM_IMAGE : null, badge, badge_label: badge, recommended: false, is_best: false, is_sold_out: false, sort_order: itemIndex + 1,
+          image_url: album ? item.image_url ?? null : null, badge, badge_label: badge, recommended: false, is_best: false, is_sold_out: false, sort_order: itemIndex + 1,
           priceColumnValues: (item.price_column_values ?? []).map((value) => ({ id: `${id}-value-${value.key}`, priceColumnId: columnId(value.key), price: value.price ?? null, priceLabel: null, visible: true })),
         });
       });

@@ -5,6 +5,7 @@ import type { TemplatePreviewQuery } from "./menu-preview-devices";
 import { getTemplateCapabilities } from "./template-capabilities";
 import { getTemplatePreviewOptionGroups, getTemplatePreviewOptionOverride } from "./template-preview-options";
 import { getStarterPreset } from "./menu-starter-presets";
+import { getStarterPreviewPhotoLookup, STARTER_PHOTO_PLACEHOLDER } from "./starter-sample-photos";
 import { applyStarterPreviewLocalization } from "./template-demo-data/starter-preview-localization";
 import { getDefaultDesignReview } from "./menu-design-policy";
 
@@ -25,7 +26,7 @@ export function applyTemplatePreviewOptions(source: MenuPageData, query: Templat
   const courseIds = new Set(data.categories.filter(category => category.course_price != null || category.course_price_label).map(category => category.id));
   const ordinary = data.items.filter(item => item.visible !== false && !courseIds.has(item.category_id ?? ""));
   const sample = ordinary[0];
-  const image = "/placeholders/starter/default-menu-item.svg";
+  const image = STARTER_PHOTO_PLACEHOLDER;
   const copy = {
     ko: { category: "정성껏 준비한 메뉴를 만나보세요.", item: "재료의 풍미와 식감을 살려 준비한 메뉴입니다.", widget: "매장 이용 안내", body: "계절 메뉴와 매장 소식을 확인해 주세요." },
     en: { category: "Discover our carefully prepared selection.", item: "Prepared to bring out the flavour and texture of its ingredients.", widget: "Store information", body: "Discover seasonal menus and news from our store." },
@@ -61,7 +62,14 @@ export function applyTemplatePreviewOptions(source: MenuPageData, query: Templat
   // A starter whose picture carries its own words keeps its notices switched off; without the picture the example shows them.
   if (enabled("coverImagesPreview") === false) for (const key of MENU_NOTICE_KEYS) delete settings[getMenuNoticeVisibleKey(key)];
   if (enabled("imagesPreview") === false) data.items.forEach(item => { item.image_url = null; });
-  if (enabled("imagesPreview") === true) ordinary.forEach(item => { item.image_url ||= image; });
+  if (enabled("imagesPreview") === true) {
+    const templateKey = source.menuSite.template_key;
+    const standard = Boolean(getDefaultDesignReview(designId, templateKey ?? ""));
+    // Standard designs share one sample; every other design shows its own photo set, or the neutral picture without one.
+    const preset = getStarterPreset(templateKey, source.menuSite.restaurant_category, source.menuSite.template_category, designId);
+    const samplePhoto = getStarterPreviewPhotoLookup(preset.pages, standard ? null : templateKey);
+    ordinary.forEach(item => { item.image_url ||= samplePhoto(item.id); });
+  }
   if (enabled("pageDescriptionsPreview") !== undefined) data.pages.forEach(page => { page.description_visible = enabled("pageDescriptionsPreview")!; if (page.description_visible) page.description ||= copy.category; });
   if (enabled("categoryDescriptionsPreview") === false) data.categories.forEach(category => { category.description = null; category.description_visible = false; });
   if (enabled("categoryDescriptionsPreview") === true) {

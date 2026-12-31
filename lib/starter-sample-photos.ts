@@ -1,0 +1,240 @@
+const PHOTO_DIRECTORY = "/menu-templates/standard";
+
+/** Photos made for the shared Basic, Dining and Display sample menus, by the sample's original item name. */
+const STARTER_SAMPLE_PHOTOS: Readonly<Record<string, string>> = {
+  "그릴 치킨 플레이트": "grilled-chicken",
+  "토마토 파스타": "tomato-pasta",
+  "버섯 크림 리조또": "mushroom-risotto",
+  "불고기 라이스": "bulgogi-rice",
+  "그린 샐러드": "green-salad",
+  "바삭한 감자튀김": "fries",
+  "오늘의 수프": "daily-soup",
+  "갈릭 브레드": "garlic-bread",
+  "바닐라 아이스크림": "vanilla-ice-cream",
+  "초콜릿 브라우니": "chocolate-brownie",
+  "치즈 케이크": "cheesecake",
+  "계절 과일": "seasonal-fruit",
+  "레몬 에이드": "lemon-ade",
+  "자몽 에이드": "grapefruit-ade",
+  "아이스티": "iced-tea",
+  "탄산수": "sparkling-water",
+  "Amuse-bouche": "amuse-bouche",
+  "Cold starter": "cold-starter",
+  "Warm starter": "warm-starter",
+  "Fish": "fish",
+  "Main": "main",
+  "Dessert": "dessert",
+  "관자와 시금치": "scallops-spinach",
+  "랍스터 비스크": "lobster-bisque",
+  "제주 옥돔": "jeju-tilefish",
+  "한우 안심": "hanwoo-tenderloin",
+  "금귤과 바닐라": "kumquat-vanilla",
+  "초콜릿과 헤이즐넛": "chocolate-hazelnut",
+  "Champagne": "champagne",
+  "Chardonnay": "chardonnay",
+  "Pinot noir": "pinot-noir",
+  "Cabernet sauvignon": "cabernet-sauvignon",
+  "Seasonal mocktail": "seasonal-mocktail",
+  "Sparkling tea": "sparkling-tea",
+  "Mineral water": "mineral-water",
+  "Kombucha": "kombucha",
+};
+
+/** Each design's own photo set (one background, light and angle per design), by the original item name. */
+const DESIGN_PHOTOS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  cafe_design_a: {
+    "리얼 맛차 크림 라떼": "real-matcha-cream-latte",
+    "너티 크림 라떼": "nutty-cream-latte",
+    "리얼 맛차 라떼": "real-matcha-latte",
+    "코코넛 말차 라떼": "coconut-matcha-latte",
+    "아메리카노": "americano",
+    "카페 라떼": "caffe-latte",
+    "플랫화이트": "flat-white",
+    "바닐라 빈 라떼": "vanilla-bean-latte",
+    "발로나 초코 라떼": "chocolate-latte",
+    "흑임자 라떼": "black-sesame-latte",
+    "얼그레이 밀크티": "earl-grey-milk-tea",
+    "호지차 라떼": "hojicha-latte",
+    "레몬 바질 에이드": "lemon-basil-ade",
+    "자몽 로즈마리 에이드": "grapefruit-rosemary-ade",
+    "청포도 민트 에이드": "green-grape-mint-ade",
+    "패션프루트 에이드": "passion-fruit-ade",
+    "클래식 버터 스콘": "butter-scone",
+    "레몬 마들렌": "lemon-madeleine",
+    "초콜릿 휘낭시에": "chocolate-financier",
+    "버터 크루아상": "butter-croissant",
+    "맛차 테린": "matcha-terrine",
+    "바닐라 휘낭시에": "vanilla-financier",
+  },
+  cafe_mocha_forest_a: {
+    "포레스트 모카": "forest-mocha",
+    "헤이즐넛 크림 라떼": "hazelnut-cream-latte",
+    "말차 클라우드": "matcha-cloud",
+    "솔티드 크림 모카": "salted-cream-mocha",
+    "아메리카노": "americano",
+    "카페 라떼": "caffe-latte",
+    "플랫화이트": "flat-white",
+    "메이플 오트 라떼": "maple-oat-latte",
+    "바닐라 크림 콜드브루": "vanilla-cream-cold-brew",
+    "에스프레소 콘파냐": "espresso-con-panna",
+    "다크 초콜릿 라떼": "dark-chocolate-latte",
+    "솔티드 카라멜 초콜릿": "salted-caramel-chocolate",
+    "카카오 오트 밀크": "cacao-oat-milk",
+    "오렌지 모카 밀크": "orange-mocha-milk",
+    "블랙티 플럼 에이드": "black-tea-plum-ade",
+    "레몬 진저 티": "lemon-ginger-tea",
+    "캐모마일 애플 티": "chamomile-apple-tea",
+    "히비스커스 베리 티": "hibiscus-berry-tea",
+    "다크 초콜릿 브라우니": "dark-chocolate-brownie",
+    "헤이즐넛 휘낭시에": "hazelnut-financier",
+    "포레스트 티라미수": "forest-tiramisu",
+    "헤이즐넛 쿠키": "hazelnut-cookie",
+  },
+  cafe_sunday_line_a: {
+    "멜로우 크림 라떼": "mellow-cream-latte",
+    "솔티드 메이플 라떼": "salted-maple-latte",
+    "오렌지 바닐라 콜드브루": "orange-vanilla-cold-brew",
+    "브라운 슈가 크림 라떼": "brown-sugar-cream-latte",
+    "아메리카노": "americano",
+    "카페 라떼": "caffe-latte",
+    "플랫화이트": "flat-white",
+    "바닐라 라떼": "vanilla-latte",
+    "말차 크림 라떼": "matcha-cream-latte",
+    "다크 초콜릿 밀크": "dark-chocolate-milk",
+    "자몽 로즈마리 에이드": "grapefruit-rosemary-ade",
+    "캐모마일 시트러스 티": "chamomile-citrus-tea",
+    "얼그레이 피치 티": "earl-grey-peach-tea",
+    "레몬 민트 에이드": "lemon-mint-ade",
+    "브라운 버터 스콘": "brown-butter-scone",
+    "레몬 마들렌": "lemon-madeleine",
+    "피칸 카라멜 타르트": "pecan-caramel-tart",
+    "바닐라 푸딩": "vanilla-pudding",
+    "당근 크림치즈 케이크": "carrot-cream-cheese-cake",
+    "피스타치오 쿠키": "pistachio-cookie",
+  },
+  dining_maison_hazel_a: {
+    "푸아그라 테린": "foie-gras-terrine",
+    "비프 타르타르": "beef-tartare",
+    "그라탱 어니언 수프": "onion-soup",
+    "부르고뉴 달팽이": "burgundy-snails",
+    "랍스터 테르미도르": "lobster-thermidor",
+    "오리 가슴살 로스트": "duck-breast",
+    "안심 로시니": "tenderloin-rossini",
+    "농어 푸알레": "sea-bass",
+    "치즈 세 가지": "three-cheeses",
+    "치즈 다섯 가지": "five-cheeses",
+    "헤이즐넛 파리 브레스트": "paris-brest",
+    "크렘 브륄레": "creme-brulee",
+    "타르트 타탱": "tarte-tatin",
+    "초콜릿 수플레": "chocolate-souffle",
+    "브뤼 샴페인": "champagne",
+    "샤블리": "chablis",
+    "부르고뉴 피노 누아": "pinot-noir",
+    "생테밀리옹 그랑 크뤼": "saint-emilion",
+  },
+  dining_aube_table_b: {
+    "화이트 아스파라거스": "white-asparagus",
+    "비트와 염소 치즈": "beetroot-goat-cheese",
+    "제주 옥돔과 뵈르 블랑": "tilefish-beurre-blanc",
+    "가리비와 샴페인 소스": "scallops-champagne",
+    "오리 가슴살": "duck-breast",
+    "한우 채끝": "hanwoo-striploin",
+    "Pierre Gimonnet Brut": "champagne",
+    "Chablis Premier Cru": "chablis",
+    "Pinot Noir Vieilles Vignes": "pinot-noir",
+    "Saint-Émilion Grand Cru": "saint-emilion",
+    "Pear & verbena": "pear-verbena",
+    "Fermented tea": "fermented-tea",
+  },
+  restaurant_aonami_a: {
+    "에다마메": "edamame",
+    "타코 와사비": "takowasa",
+    "아게다시 도후": "agedashi-tofu",
+    "나스 덴가쿠": "nasu-dengaku",
+    "자완무시": "chawanmushi",
+    "치킨 가라아게": "karaage",
+    "모둠 사시미": "assorted-sashimi",
+    "연어 사시미": "salmon-sashimi",
+    "광어 우스즈쿠리": "flounder-usuzukuri",
+    "가리비 관자": "scallop-sashimi",
+    "연어": "salmon-nigiri",
+    "광어": "flounder-nigiri",
+    "참치 붉은살": "tuna-nigiri",
+    "참치 뱃살": "tuna-belly-nigiri",
+    "가리비": "scallop-nigiri",
+    "단새우": "sweet-shrimp-nigiri",
+    "장어": "eel-nigiri",
+    "달걀": "egg-nigiri",
+    "연어 아보카도 롤": "salmon-avocado-roll",
+    "스파이시 참치 롤": "spicy-tuna-roll",
+    "새우튀김 롤": "shrimp-tempura-roll",
+    "후토마키": "futomaki",
+    "카이센동": "kaisendon",
+    "사케동": "sakedon",
+    "우나기동": "unagidon",
+    "가츠동": "katsudon",
+    "말차 아이스크림": "matcha-ice-cream",
+    "와라비 모찌": "warabi-mochi",
+    "유자 셔벗": "yuzu-sherbet",
+    "도라야키": "dorayaki",
+    "준마이": "junmai",
+    "준마이 긴조": "junmai-ginjo",
+    "준마이 다이긴조": "junmai-daiginjo",
+    "니고리": "nigori",
+    "생맥주": "draft-beer",
+    "유자 하이볼": "yuzu-highball",
+    "매실주 소다": "plum-wine-soda",
+    "호지차": "hojicha",
+  },
+  restaurant_onue_a: {
+    "버터 관자 구이": "butter-scallops",
+    "아티장 치즈 플레이트": "cheese-plate",
+    "스파이시 치킨 윙": "spicy-chicken-wings",
+    "버섯 크로스티니": "mushroom-crostini",
+    "시트러스 가든 샐러드": "citrus-garden-salad",
+    "부라타 토마토": "burrata-tomato",
+    "오늘의 수프": "daily-soup",
+    "로스트 비트 샐러드": "beet-salad",
+    "슬로우 라구 파스타": "ragu-pasta",
+    "레몬 새우 링귀니": "lemon-shrimp-linguine",
+    "포르치니 리소토": "porcini-risotto",
+    "채끝 스테이크": "striploin-steak",
+    "트러플 프라이": "truffle-fries",
+    "사워도우 & 버터": "sourdough-butter",
+    "제철 채소 구이": "roasted-vegetables",
+    "마늘 버섯 볶음": "garlic-mushrooms",
+    "클래식 티라미수": "tiramisu",
+    "바닐라 판나코타": "vanilla-panna-cotta",
+  },
+};
+
+export const STARTER_DESIGN_PHOTO_KEYS = Object.keys(DESIGN_PHOTOS);
+
+export const STARTER_PHOTO_PLACEHOLDER = "/placeholders/starter/default-menu-item.svg";
+
+/** The design's own photo, or null when its photo set has none for this item. */
+export function getDesignStarterPhoto(templateKey: string | null | undefined, originalName: string): string | null {
+  const file = templateKey ? DESIGN_PHOTOS[templateKey]?.[originalName] : undefined;
+  return file ? `/menu-templates/${templateKey}/items/${file}.webp` : null;
+}
+
+/** The sample's own photo, or the neutral picture when the sample has none. */
+export function getStarterSamplePhoto(originalName: string | null | undefined): string {
+  const file = originalName ? STARTER_SAMPLE_PHOTOS[originalName] : undefined;
+  return file ? `${PHOTO_DIRECTORY}/${file}.webp` : STARTER_PHOTO_PLACEHOLDER;
+}
+
+type StarterPages = readonly { categories: readonly { items: readonly { name: string; image_url?: string | null }[] }[] }[];
+
+const samplePhotoFor = (templateKey: string | null | undefined, name: string) => templateKey && templateKey !== "dining_aube_table_a"
+  ? getDesignStarterPhoto(templateKey, name) ?? STARTER_PHOTO_PLACEHOLDER
+  : getStarterSamplePhoto(name);
+
+/** Preview item ids end with page-category-item positions, so a translated name still finds its photo. */
+export function getStarterPreviewPhotoLookup(pages: StarterPages, templateKey?: string | null) {
+  const photos = new Map<string, string>();
+  pages.forEach((page, pageIndex) => page.categories.forEach((category, categoryIndex) => category.items.forEach((item, itemIndex) => {
+    photos.set(`${pageIndex}-${categoryIndex}-${itemIndex}`, item.image_url ?? samplePhotoFor(templateKey, item.name));
+  })));
+  return (itemId: string) => photos.get(itemId.match(/-item-(\d+-\d+-\d+)$/)?.[1] ?? "") ?? STARTER_PHOTO_PLACEHOLDER;
+}
