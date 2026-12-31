@@ -83,7 +83,7 @@
 .am .am-cres { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .am .am-cres-count { margin: 0; color: var(--am-muted); font-size: 15px; }
 .am .am-cres-count > b { color: var(--am-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
-.am .am-cres-chip { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px 0 10px; border-radius: var(--ds-radius); background: var(--am-line-2); color: var(--am-ink-2); font-size: 13px; font-weight: 600; }
+.am .am-cres-chip { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px 0 10px; border: 1px solid var(--am-line); border-radius: var(--ds-radius); background: #fff; color: var(--am-ink-2); font-size: 13px; font-weight: 600; }
 .am .am-cres-chip > button { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--am-muted); cursor: pointer; }
 .am .am-cres-chip > button:hover { background: var(--am-line); color: var(--am-ink); }
 .am .am-cres-chip > button > svg { width: 14px; height: 14px; }

@@ -31,7 +31,7 @@
 .am .am-apply-step-head > span > b, .am .am-apply-label b, .am .am-apply-verify-copy b > b { color: #d92d20; font-weight: 700; }
 .am .am-apply-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
 .am .am-apply-sub { display: flex; align-items: center; gap: 8px; margin: 0; padding-top: 22px; border-top: 1px solid var(--am-line); color: var(--am-ink); font-family: var(--am-font); font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
-.am .am-apply-sub > span { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 0; background: var(--am-line-2); color: var(--am-ink-3); font-size: 13px; font-weight: 600; }
+.am .am-apply-sub > span { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border: 1px solid var(--am-line); border-radius: var(--ds-radius); background: transparent; color: #707070; font-size: 13px; font-weight: 500; }
 
 /* Field */
 .am .am-apply-field { display: grid; min-width: 0; gap: 8px; align-content: start; }
@@ -177,8 +177,8 @@
 .am .am-apply-tier-items > li > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
 .am .am-apply-tier-items > li[data-kind="plus"] { font-weight: 600; }
 .am .am-apply-tier-items > li[data-kind="no"] { color: var(--am-faint); }
-.am .am-apply-tier-note { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 14px 16px; border-radius: var(--ds-radius); background: #f3f5f8; color: var(--am-ink-2); font-size: 14px; line-height: 1.6; }
-.am .am-apply-tier-note > svg { flex: none; width: 18px; height: 18px; margin-top: 3px; color: var(--am-ink-3); }
+.am .am-apply-tier-note { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 14px 16px; border-radius: var(--ds-radius); background: var(--ds-notice-info); color: var(--am-ink-2); font-size: 14px; line-height: 1.6; }
+.am .am-apply-tier-note > svg { flex: none; width: 18px; height: 18px; margin-top: 3px; color: #1f6fe5; }
 .am .am-apply-tier-note b { color: var(--am-ink); font-weight: 700; }
 @media (max-width: 767px) {
   .am .am-apply-tiers { grid-template-columns: minmax(0, 1fr); gap: 8px; }
