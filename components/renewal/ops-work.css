@@ -124,7 +124,7 @@
 .am-ops-dfoot { display: grid; gap: var(--ds-sp-3); padding: var(--ds-sp-4); border-top: var(--ds-border); background: var(--ds-bg); }
 .am-ops-dfoot .am-ops-dtotal { padding-top: 0; border-top: 0; }
 .am-ops-dfoot .am-ops-dtotal > b { font-size: var(--ds-fs-17); }
-.am-ops-note { margin: 0; padding: 10px var(--ds-sp-3); border-radius: var(--ds-radius); background: var(--ds-bg-2); font-size: var(--ds-fs-13); color: var(--ds-ink-2); overflow-wrap: anywhere; }
+.am-ops-note { margin: 0; padding: 10px var(--ds-sp-3); border-radius: var(--ds-radius); border: 1px solid var(--ds-line, #e2e2e2); background: #fff; font-size: var(--ds-fs-13); color: var(--ds-ink-2); overflow-wrap: anywhere; }
 .am-ops-alert { margin: 0; font-size: var(--ds-fs-13); color: var(--ds-error); }
 
 /* ---------- History filters ---------- */
@@ -462,7 +462,7 @@
 .am .am-ops-oitems > li { display: grid; gap: 2px; min-width: 0; }
 .am .am-ops-oitems > li > b { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .am .am-ops-oitems > li > span { font-size: 13px; line-height: 1.5; color: #6b6b6b; overflow-wrap: anywhere; }
-.am .am-ops-odetail-note { margin: 0; padding: 10px 12px; border-radius: var(--ds-radius); background: #f7f7f7; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.am .am-ops-odetail-note { margin: 0; padding: 10px 12px; border-radius: var(--ds-radius); border: 1px solid var(--ds-line, #e2e2e2); background: #fff; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
 .am .am-ops-odetail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .am .am-ops-odetail-form { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid #ececec; }
 .am-ops-detail-group > h3, .am-ops-dorder-head > h3 { line-height: 1.4; letter-spacing: 0; }
@@ -497,7 +497,7 @@
 
 /* Table/kiosk registration outside the floor toolbar (2026-12-13) */
 .am.am-ops-regrow { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; align-items: end; gap: 8px; }
-.am.am-ops-regbox { display: grid; gap: 8px; padding: 16px; border-radius: 14px; background: #f7f7f7; }
+.am.am-ops-regbox { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--ds-line, #e2e2e2); border-radius: var(--ds-radius, 4px); background: #fff; }
 @media (max-width: 639px) { .am.am-ops-regrow { grid-template-columns: minmax(0, 1fr) auto; } .am.am-ops-regrow > .am-field:first-of-type { grid-column: 1 / -1; } }
 
 /* Floor editor body: the same 24px column the old stack gave (2026-12-13) */

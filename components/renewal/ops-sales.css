@@ -294,7 +294,7 @@
 .am.am-ops-shell[data-look="editorial"] .am-sl-hr[data-none] { color: #999; }
 .am.am-ops-shell[data-look="editorial"] .am-sl-hr[data-none] > .am-sl-ham { font-weight: 400; }
 .am.am-ops-shell[data-look="editorial"] .am-sl-hr[data-none] > .am-sl-hmn { color: #999; }
-.am.am-ops-shell[data-look="editorial"] .am-sl-all { margin: 0 0 12px; padding: 16px 20px 18px; border-radius: 4px; background: #f6f6f6; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-all { margin: 0 0 12px; padding: 16px 20px 18px; border-radius: 4px; border: 1px solid var(--ds-line, #e2e2e2); background: #fff; }
 .am.am-ops-shell[data-look="editorial"] .am-sl-all > p:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 0 8px; font-size: 13px; color: #777; }
 .am.am-ops-shell[data-look="editorial"] .am-sl-all > p:first-child > b { font-size: 14px; font-weight: 700; color: #000; }
 .am.am-ops-shell[data-look="editorial"] .am-sl-all ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin: 0; padding: 0; list-style: none; }
@@ -311,7 +311,7 @@
 /* only the best list's first row is orange; 적게 팔린 메뉴 stays gray */
 .am.am-ops-shell[data-look="editorial"] .am-sl > .am-sl-side .am-sl-box [data-rank="best"] > .am-sl-top:first-of-type > li:first-child > i { color: var(--ds-accent); }
 .am.am-ops-shell[data-look="editorial"] .am-sl > .am-sl-side .am-sl-box [data-rank="best"] > .am-sl-top:first-of-type > li:first-child .am-sl-bar > u { background: var(--ds-accent); }
-.am.am-ops-shell[data-look="editorial"] .am-sl-zero { margin-top: 14px; padding: 12px 14px; border-radius: 4px; background: #f6f6f6; font-size: 13px; line-height: 1.6; color: #333; }
+.am.am-ops-shell[data-look="editorial"] .am-sl-zero { margin-top: 14px; padding: 12px 14px; border-radius: 4px; background: var(--ds-notice-info); font-size: 13px; line-height: 1.6; color: #333; }
 .am.am-ops-shell[data-look="editorial"] .am-sl-zero > b { display: block; font-weight: 700; color: #000; }
 .am.am-ops-shell[data-look="editorial"] .am-sl-note { margin: 10px 0 0; font-size: 12px; line-height: 1.6; color: #999; }
 .am.am-ops-shell[data-look="editorial"] .am-sl-note:empty { display: none; }

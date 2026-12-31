@@ -9,7 +9,6 @@
 .am .am-imp-box b { overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .am .am-imp-box span { overflow: hidden; font-size: 13px; color: var(--ds-ink-3, #777); text-overflow: ellipsis; white-space: nowrap; }
 .am .am-imp-box[data-role="from"] { border-color: var(--ds-ink, #000); }
-.am .am-imp-box[data-role="me"] { border-color: var(--ds-bg-2, #f6f6f6); background: var(--ds-bg-2, #f6f6f6); }
 .am .am-imp-box[data-role="empty"] { opacity: .45; }
 .am .am-imp-box[data-role="empty"] b { font-weight: 400; color: var(--ds-ink-4, #999); }
 .am .am-imp-arrow { display: grid; place-items: center; color: var(--ds-ink, #000); }

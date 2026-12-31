@@ -64,7 +64,7 @@
 .am .am-qrd-empty > p { margin: 0 0 8px; color: var(--ds-ink-3, #777); font-size: 13px; }
 
 /* 대표 메뉴 QR: one quiet gray line. */
-.am .am-qrd-rep { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 14px; border-radius: var(--ds-radius); background: var(--ds-bg-2, #f6f6f6); color: var(--ds-ink-3, #777); font-size: 13px; }
+.am .am-qrd-rep { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 14px; border-radius: var(--ds-radius); border: 1px solid var(--ds-line, #e2e2e2); background: #fff; color: var(--ds-ink-3, #777); font-size: 13px; }
 .am .am-qrd-rep > b { color: var(--ds-ink-2, #333); font-weight: 600; white-space: nowrap; }
 .am .am-qrd-rep > span { flex: 1; min-width: 0; }
 .am .am-qrd-rep > button, .am .am-qrd-rep > a { padding: 2px 0; border: 0; background: none; color: var(--ds-ink-2, #333); font: inherit; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
