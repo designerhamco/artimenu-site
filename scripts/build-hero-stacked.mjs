@@ -1,5 +1,6 @@
 /** Phone and portrait hero photos: a sharp cut of each full source photo with the scene's first menu screen already in it.
  * The opening goes on above and below the photo with its softened edge rows (no generated picture).
+ * The bottom already fades into the stage's floor colour (#17110e), so the page needs no mask over the photo.
  * Usage: node scripts/build-hero-stacked.mjs */
 import { createRequire } from 'node:module';
 import { mkdir, readFile } from 'node:fs/promises';
@@ -31,7 +32,7 @@ await Promise.all(Object.entries(HERO_STACKED_PHOTOS).map(async ([scene, box]) =
   // Rows of the photo's own edge, smoothed sideways and drawn over the missing height.
   const edge = async (top, rows) => `data:image/png;base64,${(await sharp(source).extract({ left: 0, top, width: 4344, height: rows }).resize(576, 1, { fit: 'fill' }).blur(14).png().toBuffer()).toString('base64')}`;
   const extend = scene !== 'venue' ? '' : put(await edge(0, 10), -1536, box.y, 4608, -256 - box.y + 160) + put(await edge(1400, 48), -1536, 1000, 4608, box.y + box.height - 1000);
-  await page.setContent(`<style>html,body{margin:0;overflow:hidden}.c{position:absolute;left:${-box.x}px;top:${-box.y}px}.c img,.s,.w,.m{position:absolute;max-width:none}.s{left:0;top:0;transform-origin:0 0;overflow:hidden;background:#f9faf7}.w{overflow:hidden}.m{left:0;top:0;width:1536px;height:1024px;${mask}}.p{left:-1536px;top:-256px;width:4608px;height:1536px${scene === 'venue' ? ';mask-image:linear-gradient(transparent,#000 9%,#000 84%,transparent)' : ''}}</style><div class="c">${extend}<img class="p" src="${await url(source, 'jpeg')}"><div class="m">${screens[scene]}</div></div>`);
+  await page.setContent(`<style>html,body{margin:0;overflow:hidden}.c{position:absolute;left:${-box.x}px;top:${-box.y}px}.c img,.s,.w,.m{position:absolute;max-width:none}.f{position:absolute;inset:0;background:linear-gradient(transparent 80%,#17110e 99%)}.s{left:0;top:0;transform-origin:0 0;overflow:hidden;background:#f9faf7}.w{overflow:hidden}.m{left:0;top:0;width:1536px;height:1024px;${mask}}.p{left:-1536px;top:-256px;width:4608px;height:1536px${scene === 'venue' ? ';mask-image:linear-gradient(transparent,#000 9%,#000 84%,transparent)' : ''}}</style><div class="c">${extend}<img class="p" src="${await url(source, 'jpeg')}"><div class="m">${screens[scene]}</div></div><div class="f"></div>`);
   await page.evaluate(() => Promise.all([...document.images].map(image => image.decode())));
   const target = `public${heroStackedPhoto(scene)}`;
   const info = await sharp(await page.screenshot()).webp({ quality: 82, effort: 6, smartSubsample: true }).toFile(target);

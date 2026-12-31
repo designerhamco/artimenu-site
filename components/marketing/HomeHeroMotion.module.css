@@ -13,8 +13,8 @@
 .canvas { position:absolute; top:0; left:0; width:1536px; height:1024px; transform-origin:0 0; }
 .composition { position:absolute; left:-1536px; top:-256px; width:4608px; height:1536px; max-width:none; }
 /* Mask only projected screens, preserving the approved photograph and fingers. */
-.screenMask { position:absolute; inset:0; mask-size:4608px 1536px; mask-position:-1536px -256px; mask-repeat:no-repeat; }
-.screenMask[data-flat-mask="true"] { mask-size:1536px 1024px; mask-position:0 0; }
+.screenMask { position:absolute; overflow:hidden; mask-repeat:no-repeat; }
+.screenOrigin { position:absolute; left:var(--mask-x); top:var(--mask-y); width:0; height:0; }
 .screen { position:absolute; top:0; left:0; transform-origin:0 0; overflow:hidden; background:#f9faf7; backface-visibility:hidden; }
 .captured { position:absolute; inset:0; display:block; width:100%; height:100%; max-width:none; object-fit:fill; }
 .captured { opacity:1; }
@@ -23,7 +23,7 @@
 /* Stacked photos carry their own frame and the first menu screen, so the screens on top stay clear until their pictures arrive.
    Same query as HERO_STACKED_MEDIA, which picks the file. */
 @media (max-width:767px), (orientation:portrait) {
-  .composition { left:var(--px); top:var(--py); width:var(--pw); height:var(--ph); mask-image:linear-gradient(#000 80%,transparent 99%); }
+  .composition { left:var(--px); top:var(--py); width:var(--pw); height:var(--ph); }
   .screen { background:transparent; }
 }
 /* Stacked (2026-12-31): the photo fills the screen from the top and fades into one dark floor under the copy. */

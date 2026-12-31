@@ -125,6 +125,16 @@ export function isCompleteNewMenuTimeSaleDraft(draft: MenuTimeSaleManagementDraf
   );
 }
 
+/** The 타임 세일 switch: turning it off saves `active: false` and keeps the prices, so both have to be read back. */
+export function isSavedTimeSaleSwitchedOn(timeSale: Pick<MenuEditorTimeSale, "active" | "item">) {
+  return timeSale.active && timeSale.item != null && timeSale.item.visible !== false;
+}
+
+/** The server counts a saved sale toward the limit even while it is switched off. */
+export function countsTowardTimeSaleLimit(draft?: { enabled: boolean; promotionId?: string | null } | null) {
+  return Boolean(draft && (draft.enabled || draft.promotionId));
+}
+
 export function shouldIncludeMenuTimeSaleSaveEntry(draft: MenuTimeSaleManagementDraft) {
   return draft.promotionId ? true : isCompleteNewMenuTimeSaleDraft(draft);
 }

@@ -43,10 +43,7 @@ test("the band reads the price and the end date from the price list, and the hea
   assert.match(band, /PROMOTION_END_DATE/);
   assert.match(band, /isOpenDiscountPeriod\(\)/);
   assert.doesNotMatch(band, /4,900|2027년/);
-  assert.match(read("app/components/layout/Navbar.module.css"), /top: var\(--site-promo-offset, 0px\)/);
-  // The header is tied to the scroll position by the browser where it can, so it does not drag behind the band.
-  assert.match(read("app/components/layout/Navbar.module.css"), /animation-timeline: scroll\(root\); animation-range: 0 var\(--site-promo-offset, 0px\)/);
-  assert.match(band, /if \(!scrollLinked\) window\.addEventListener\("scroll"/);
-  // The page does not bounce at the top while the band shows: only the band would move, not the fixed header.
-  assert.match(read("components/renewal/promo-band.css"), /html:has\(\.am-promo\) \{ overscroll-behavior-y: none; \}/);
+  // The header follows the band by layout alone; a script or a fixed header drags behind it on phones.
+  assert.match(read("app/components/layout/Navbar.module.css"), /html:has\(\.am-promo\)\) \.shell \{ position: sticky;/);
+  assert.doesNotMatch(band, /addEventListener|useEffect/);
 });

@@ -4,10 +4,11 @@ import { Palette, Sparkles, Store } from "@/app/components/ui/site-icon";
 import { useMemo, useRef, useState } from "react";
 import {
   CATALOG_INDUSTRIES,
-  CATALOG_LAYOUT_FILTERS,
   catalogDesigns,
   filterCatalogDesigns,
+  getCatalogLayoutOptions,
   normalizeCatalogFilters,
+  resolveCatalogLayouts,
   type CatalogFilters,
   type CatalogKind,
   type CatalogService,
@@ -42,11 +43,15 @@ const SERVICE_OPTIONS = (["basic", "dining", "display"] as const).map(value => (
 const DEFAULT_FILTERS: CatalogFilters = { industry: [], mood: [], color: [], layout: [] };
 // Industry choices are plain checkboxes (sheet ⑪), without the industry pictograms.
 const industryOptions = CATALOG_INDUSTRIES.map(item => ({ ...item, label: item.key === "all" ? "전체 업종" : item.label }));
-const layoutOptions = CATALOG_LAYOUT_FILTERS.map(option => ({ ...option, icon: <CatalogLayoutIcon layout={option.key} /> }));
 const withoutAll = <T extends { key: string }>(options: readonly T[]) => options.filter(option => option.key !== "all");
 const colorOptions = CATALOG_COLORS.map(item => ({ ...item, icon: item.swatch
   ? <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7" fill={item.swatch} stroke="currentColor" strokeWidth="0.5" /></svg>
   : <Palette aria-hidden="true" /> }));
+
+function tabFilters(input: Parameters<typeof normalizeCatalogFilters>[0], service: CatalogService, kind: CatalogKind): CatalogFilters {
+  const next = normalizeCatalogFilters(input, kind);
+  return { ...next, layout: resolveCatalogLayouts(next.layout, service, kind) };
+}
 
 export default function TemplateGallery({
   initialService = "basic", initialKind = "designer", initialFilter = "all", initialLayoutFilter = "all",
@@ -63,10 +68,10 @@ export default function TemplateGallery({
 }) {
   const [service, setService] = useState(initialService);
   const [kind, setKind] = useState<CatalogKind>(initialKind);
-  const [filters, setFilters] = useState(() => normalizeCatalogFilters({
+  const [filters, setFilters] = useState(() => tabFilters({
     industry: initialFilter, layout: initialLayoutFilter === "all" ? undefined : initialLayoutFilter,
     mood: initialMoodFilter, color: initialColorFilter,
-  }, kind));
+  }, service, kind));
   const [query, setQuery] = useState(initialQuery.slice(0, 100));
   const [thumbnailSize, setThumbnailSize] = useState<CatalogThumbnailSize | undefined>(initialThumbnailSize === "small" || initialThumbnailSize === "large" ? initialThumbnailSize : undefined);
   const isMobile = useIsMobile();
@@ -90,8 +95,10 @@ export default function TemplateGallery({
     history.replaceState(null, "", url);
   }
   function selectService(nextService: CatalogService) {
-    const nextFilters = normalizeCatalogFilters(filters, kind);
-    setService(nextService); setFilters(nextFilters); setPage(1); keepUrl(nextService, kind, nextFilters);
+    if (nextService === service) return;
+    // Another service always opens on 디자인 템플릿, with only the choices it also has.
+    const nextFilters = tabFilters(filters, nextService, "designer");
+    setService(nextService); setKind("designer"); setFilters(nextFilters); setPage(1); keepUrl(nextService, "designer", nextFilters);
   }
   function selectKind(next: CatalogKind) {
     setKind(next); setFilters(DEFAULT_FILTERS); setPage(1); keepUrl(service, next, DEFAULT_FILTERS);
@@ -110,13 +117,14 @@ export default function TemplateGallery({
     setFilters(DEFAULT_FILTERS); setQuery(""); setPage(1); keepUrl(service, kind, DEFAULT_FILTERS, "");
   }
 
+  const layoutOptions = getCatalogLayoutOptions(service, kind).map(({ key, label, itemLayout }) => ({ key, label, icon: <CatalogLayoutIcon layout={itemLayout} /> }));
   const filterDefs = [
     ...(kind !== "standard" ? [
       { key: "industry" as const, label: "업종", icon: <Store aria-hidden="true" />, options: withoutAll(industryOptions), appearance: undefined },
       { key: "mood" as const, label: "분위기", icon: <Sparkles aria-hidden="true" />, options: withoutAll(CATALOG_MOODS), appearance: undefined },
       { key: "color" as const, label: "색상", icon: <Palette aria-hidden="true" />, options: withoutAll(colorOptions), appearance: "swatches" as const },
     ] : []),
-    { key: "layout" as const, label: "레이아웃", icon: <CatalogLayoutIcon layout="all" />, options: withoutAll(layoutOptions), appearance: undefined },
+    { key: "layout" as const, label: "레이아웃", icon: <CatalogLayoutIcon layout="all" />, options: layoutOptions, appearance: undefined },
   ];
   const selectedCount = filterDefs.reduce((total, filter) => total + filters[filter.key].length, 0);
   const chips = [
@@ -147,7 +155,7 @@ export default function TemplateGallery({
             <CatalogFilterSelect label="분위기" presentation="accordion" icon={<Sparkles aria-hidden="true" />} options={CATALOG_MOODS} value={filters.mood} onValueChange={value => selectFilter("mood", value)} />
             <CatalogFilterSelect label="색상" presentation="accordion" appearance="swatches" icon={<Palette aria-hidden="true" />} options={colorOptions} value={filters.color} onValueChange={value => selectFilter("color", value)} />
           </> : null}
-          <CatalogLayoutSelect presentation="accordion" value={filters.layout} onValueChange={value => selectFilter("layout", value)} />
+          <CatalogLayoutSelect presentation="accordion" options={layoutOptions} value={filters.layout} onValueChange={value => selectFilter("layout", value)} />
         </AmCatalogMobileFilters>
         <div className="am-crow">
           <div className="am-cfilters" role="group" aria-label="템플릿 필터">

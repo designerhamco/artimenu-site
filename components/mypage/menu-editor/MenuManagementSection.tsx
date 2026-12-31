@@ -144,6 +144,8 @@ import {
   normalizeTimeSaleBadgeBackgroundColor,
   normalizeTimeSaleDisplayMode,
   parseTimeSalePriceInputToWon,
+  countsTowardTimeSaleLimit,
+  isSavedTimeSaleSwitchedOn,
   shouldIncludeMenuTimeSaleSaveEntry,
   toLocalDateTimeInputValue,
   MENU_TIME_SALE_SAVE_PAYLOAD_SCHEMA_VERSION,
@@ -818,7 +820,7 @@ function toItemTimeSaleDraft(timeSale?: MenuEditorTimeSale | null): ItemTimeSale
   return {
     clientKey: `promotion:${timeSale.id}`,
     promotionId: timeSale.id,
-    enabled: promotionItem.visible !== false,
+    enabled: isSavedTimeSaleSwitchedOn(timeSale),
     name: timeSale.name || "타임세일",
     salePrice: singleTarget?.salePrice ?? "",
     targets,
@@ -6263,15 +6265,15 @@ export default function MenuManagementSection({
     },
     [capabilities.itemPortionLabel, categories, deletedCategoryIds, deletedItemIds, deletedPageIds, isAubeTable, items, itemBasicDrafts]
   );
-  const enabledTimeSaleDraftCount = useMemo(() => {
+  const savedTimeSaleDraftCount = useMemo(() => {
     if (!canManageTimeSales) return 0;
 
     const visibleDraftedItemIds = new Set(draftedItems.map((item) => item.id));
     return Object.entries(itemBasicDrafts).filter(
-      ([itemId, draft]) => visibleDraftedItemIds.has(itemId) && draft.timeSale?.enabled === true
+      ([itemId, draft]) => visibleDraftedItemIds.has(itemId) && countsTowardTimeSaleLimit(draft.timeSale)
     ).length;
   }, [canManageTimeSales, draftedItems, itemBasicDrafts]);
-  const timeSaleLimitExceeded = canManageTimeSales && enabledTimeSaleDraftCount > MAX_TIME_SALES_PER_MENU_SITE;
+  const timeSaleLimitExceeded = canManageTimeSales && savedTimeSaleDraftCount > MAX_TIME_SALES_PER_MENU_SITE;
   const timeSaleLimitMessage = `한 메뉴판에는 타임세일을 최대 ${MAX_TIME_SALES_PER_MENU_SITE}개까지 등록할 수 있어요. 사용하지 않는 타임세일을 정리한 후 다시 저장해 주세요.`;
   const sortedPages = useMemo(() => sortMenuPages(draftedPages), [draftedPages]);
   const firstVisiblePageId = sortedPages.find((page) => page.visible)?.id ?? sortedPages[0]?.id ?? "";

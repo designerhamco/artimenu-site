@@ -536,7 +536,8 @@ body:has(.site-account-page[data-page-canvas="muted"]) { background-color: #f6f6
 .am .am-tierchg-desc { color: var(--am-ink-3); font-size: 13px; }
 .am .am-tierchg-price { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .am .am-tierchg-price > small { color: var(--am-ink-3); font-size: 13px; font-weight: 400; }
-.am .am-tierchg-box { display: grid; gap: 10px; margin-top: 16px; padding: 16px; border-radius: var(--ds-radius); background: #f3f5f8; color: var(--am-ink-2); font-size: 14px; line-height: 1.6; }
+.am .am-tierchg-box { display: grid; gap: 10px; margin-top: 16px; padding: 16px; border-radius: var(--ds-radius); border: 1px solid var(--ds-line); background: #fff; color: var(--am-ink-2); font-size: 14px; line-height: 1.6; }
+.am .am-tierchg-box[data-tone] { border-color: transparent; }
 .am .am-tierchg-box[data-tone="success"] { background: var(--ds-notice-success); }
 .am .am-tierchg-box[data-tone="warning"] { background: var(--ds-accent-tint); }
 .am .am-tierchg-box > strong { display: flex; align-items: center; gap: 6px; color: var(--am-ink); font-size: 15px; font-weight: 700; }
