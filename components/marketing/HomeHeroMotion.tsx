@@ -9,8 +9,8 @@ import styles from "./HomeHeroMotion.module.css";
 import HeroMobileMenu from "./HeroMobileMenu";
 import HeroSaleHighlight from "./HeroSaleHighlight";
 import { HOME_START_EVENT, releaseHomeStart } from "@/lib/service-home-scroll";
-import { HERO_MOBILE_MEDIA, HERO_MOBILE_ASSETS } from "@/lib/hero-mobile-stills";
-import { HERO_COMPOSITIONS, HERO_DEVICE_CENTERS, HERO_RESPONSIVE_COMPOSITIONS, HERO_SCENE_GROWTH, heroDeviceCamera } from "@/lib/hero-background-layout";
+import { HERO_MOBILE_MEDIA, HERO_MOBILE_ASSETS, HERO_SCENE_STILLS } from "@/lib/hero-mobile-stills";
+import { HERO_COMPOSITIONS, HERO_DEVICE_CENTERS, HERO_RESPONSIVE_COMPOSITIONS, HERO_SCENE_GROWTH, HERO_STACKED_PHOTOS, heroDeviceCamera, heroStackedPhoto } from "@/lib/hero-background-layout";
 
 const ASSETS = "/assets/hero-cafe-v1/";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -67,6 +67,19 @@ export default function HomeHeroMotion() {
     void firstPhoto.current?.decode().then(()=>{if(active)setLoaded(true);}).catch(()=>{});
     return()=>{active=false;};
   },[]);
+  // Fetch every later scene's screen pictures in order once the first photo is in; a scene waits for its own (2026-12-31).
+  const ready=useRef<boolean[]>([true]), waited=useRef(0);
+  useEffect(()=>{
+    if(!loaded)return;
+    let active=true;
+    void (async()=>{
+      for(let index=1;index<HERO_SCENE_STILLS.length&&active;index++){
+        await Promise.all(HERO_SCENE_STILLS[index].map(name=>{const image=new Image();image.src=`${HERO_MOBILE_ASSETS}${name}.webp`;return image.decode().catch(()=>{});}));
+        ready.current[index]=true;
+      }
+    })();
+    return()=>{active=false;};
+  },[loaded]);
   const clock=useRef(0), touching=useRef(false), lastScroll=useRef(0);
   const seek=useCallback((ms:number)=>{clock.current=Math.min(HERO_PLAYBACK_MS-1,Math.max(0,ms));setElapsed(clock.current);},[]);
   const sceneTop=useCallback((index:number)=>{
@@ -97,6 +110,10 @@ export default function HomeHeroMotion() {
       const step=Math.min(100,Math.max(0,now-last));last=now;
       const from=heroPlaybackAt(clock.current).chapter,next=clock.current+step;
       if(from===HERO_CAFE_CHAPTERS.length-1||next<heroPlaybackStartMs(from+1)){if(clock.current<HERO_PLAYBACK_MS-1)seek(next);return;}
+      // A slow connection holds the finished scene (8 seconds at most) instead of opening an empty one.
+      const photo=root.current?.querySelector<HTMLImageElement>(`[data-hero-composition="${HERO_CAFE_CHAPTERS[from+1].image}"]`);
+      if(!(ready.current[from+1]&&photo?.complete)&&(waited.current+=step)<8000){seek(heroPlaybackStartMs(from+1)-1);return;}
+      waited.current=0;
       // The person's own scrolling always wins; the last scene stays until they move on.
       if(touching.current||now-lastScroll.current<250){seek(heroPlaybackStartMs(from+1)-1);return;}
       seek(heroPlaybackStartMs(from+1));releaseHomeStart();
@@ -105,9 +122,9 @@ export default function HomeHeroMotion() {
     frame=requestAnimationFrame(tick);
     return()=>cancelAnimationFrame(frame);
   },[playing,seek,sceneTop]);
-  // Request the next scene's photo during the current one, and keep prepared planes mounted for fades.
+  // Request the next scene's photo as soon as the current one shows, and keep prepared planes mounted for fades.
   // Adjusted while rendering (guarded), so no extra effect pass is needed.
-  const missingChapters=[chapter,...(localProgress>=.35?[(chapter+1)%HERO_CAFE_CHAPTERS.length]:[])].filter(index=>!preparedChapters.includes(index));
+  const missingChapters=[chapter,...(loaded?[(chapter+1)%HERO_CAFE_CHAPTERS.length]:[])].filter(index=>!preparedChapters.includes(index));
   if(missingChapters.length)setPreparedChapters([...preparedChapters,...missingChapters]);
   if(chapter!==0&&restart.atStart)setRestart({...restart,atStart:false});
   useEffect(()=>{
@@ -170,9 +187,10 @@ export default function HomeHeroMotion() {
             <div className={styles.framing} data-hero-framing>
             <motion.div className={styles.canvas} data-hero-canvas animate={camera} transition={{duration:reduced?0:.18,ease:[.22,1,.36,1]}}>
               <picture>
+                <source media={HERO_STACKED_MEDIA} srcSet={heroStackedPhoto(image)} data-hero-edge-source="stacked"/>
                 <source media={HERO_MOBILE_MEDIA} srcSet={`${HERO_MOBILE_ASSETS}${image}-background.webp`} data-hero-edge-source="mobile-flat"/>
                 {HERO_RESPONSIVE_COMPOSITIONS.map(source=><source key={source.profile} media={source.media} srcSet={source.sources[image]} data-hero-edge-source={source.profile}/>)}
-                <img ref={image==="venue"?firstPhoto:undefined} src={HERO_COMPOSITIONS[image]} className={styles.composition} data-hero-composition={image} width={4608} height={1536} alt="" fetchPriority={active?"high":"low"} onLoad={()=>{if(image==="venue")setLoaded(true);}}/>
+                <img ref={image==="venue"?firstPhoto:undefined} src={HERO_COMPOSITIONS[image]} className={styles.composition} data-hero-composition={image} width={4608} height={1536} alt="" style={{"--px":`${HERO_STACKED_PHOTOS[image].x}px`,"--py":`${HERO_STACKED_PHOTOS[image].y}px`,"--pw":`${HERO_STACKED_PHOTOS[image].width}px`,"--ph":`${HERO_STACKED_PHOTOS[image].height}px`} as CSSProperties} fetchPriority={active?"high":"low"} onLoad={()=>{if(image==="venue")setLoaded(true);}}/>
               </picture>
               {image==="venue"?<>{HERO_CAFE_SCREENS.televisions.map((quad,i)=><Screen key={i} quad={quad}><CapturedScreen selected={selected}/></Screen>)}<Screen quad={HERO_CAFE_SCREENS.venueTablet}><CapturedScreen selected={selected}/></Screen></>:null}
               {image!=="venue"?<div className={styles.screenMask} style={{maskImage:flat?`url(${HERO_MOBILE_ASSETS}${image}-mask.png)`:`url(/assets/hero-cafe-v7/${image}-screen-mask.png)`}} data-hero-ui-mask={image} data-flat-mask={flat===true}>

@@ -67,6 +67,14 @@ test("활성 테이블 없이 주문·호출 ON을 저장할 수 없으며 상�
   }
 });
 
+test("설정 저장은 위쪽 스위치로 바꾼 주문·호출 받기 값을 되돌리지 않는다", async () => {
+  const f = settingsFixture({ currentOrder: true, currentCall: true });
+  const saved = await f.service.saveMenuOrderSettings(menuId, { ...DEFAULT_MENU_ORDER_SETTINGS, customerPhone: "optional" }, "orders", { keepFeature: true });
+  assert.equal(saved.orderEnabled, true);
+  assert.equal(saved.callEnabled, true);
+  assert.equal(saved.customerPhone, "optional");
+});
+
 test("활성 테이블이 있으면 주문·호출을 독립 저장하며 테이블 범위를 제한한다", async () => {
   const order = settingsFixture({ currentCall: true });
   const saved = await order.service.saveMenuOrderSettings(menuId, { ...DEFAULT_MENU_ORDER_SETTINGS, orderEnabled: true, callEnabled: false }, "orders");
@@ -176,7 +184,7 @@ test("운영 메뉴판 선택은 왼쪽 셀렉트이며 테이블·QR 관리를 
   assert.match(selector, /router.push\(item.href\)/);
   const form = source("app/mypage/menus/[menuId]/order-settings/OrderSettingsForm.tsx");
   assert.match(form, /const canTurnOn = published && activeTablesReady === true && receivingReady === true;/);
-  assert.match(form, /disabled=\{pending \|\| !canTurnOn \|\|/);
+  assert.match(form, /disabled=\{pending \|\| featurePending \|\| !canTurnOn \|\|/);
 });
 
 test("무료 이용권은 설정 활성화 불가이며 유료 메뉴도 주문·호출을 자동으로 켜지 않는다", async () => {

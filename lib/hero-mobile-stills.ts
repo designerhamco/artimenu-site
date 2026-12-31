@@ -30,3 +30,11 @@ export function mobilePhoneAt(t:number) {
   const cart=heroTween(t,42,43),history=heroTween(t,60,62);
   return {offset,item,toast,cart,history,added:t>=35,scrolling:t>=9&&t<20};
 }
+
+/** Every picture a scene's screens need; fetched ahead so a scene never opens with an empty screen (2026-12-31). */
+export const HERO_SCENE_STILLS: readonly (readonly string[])[] = [
+  [],
+  ['counter-identity-1','counter-identity-2','counter-identity-3','counter-menu'],
+  ['dining-cover','dining-page-1','dining-page-2','dining-call','dining-wine','dining-sent'],
+  ['phone-menu-0','phone-menu-1','phone-menu-2','phone-menu-3','phone-order-0','phone-order-1','phone-item','phone-toast','phone-cart','phone-history'],
+];

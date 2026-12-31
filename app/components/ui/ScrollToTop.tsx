@@ -10,7 +10,11 @@ const ScrollToTop = ({ adaptToBackdrop = false, avoidActions }: Props) => {
   const dockRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => setIsVisible(window.scrollY > 200);
+    // A pinned hero is still the top of the page: the button waits until it has moved on, clear of the hero's progress bars.
+    const handleScroll = () => {
+      const hero = document.querySelector("[data-hero-motion]");
+      setIsVisible(window.scrollY > 200 && (!hero || hero.getBoundingClientRect().bottom < window.innerHeight - 40));
+    };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
