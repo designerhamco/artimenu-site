@@ -102,7 +102,7 @@ export function buildMenuPreviewOrderCatalog(
       )
       .sort((a, b) => a.sort_order - b.sort_order)
       .flatMap((option) => {
-        const price = normalizePreviewPrice(option.price);
+        const price = option.price_label?.trim() ? normalizePreviewPrice(option.price) : priceFor(item, option.price, option.id);
         return price != null
           ? [{ id: option.id, name: option.label, price }]
           : [];

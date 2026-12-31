@@ -34,7 +34,6 @@ export function getDetailFeaturePresentation(template: PublicTemplateDetail) {
     cover: !info.display && capabilities.menuCover.coverMode !== "none",
     images: !info.display && capabilities.menuItemImages,
     prices: info.display || (!(album && !info.multiPage) && (capabilities.priceOptions || Boolean(capabilities.supportsBasicPriceColumns))),
-    sale: info.display || capabilities.menuCover.coverMode === "section",
     widgets: !info.display && capabilities.menuWidgets.enabled,
   } };
 }
@@ -77,11 +76,11 @@ export function getTemplateDetailFeatures(template: PublicTemplateDetail): Templ
     supported.cover && { id: "cover", label: "커버 페이지", kind: "frames", title: "첫 화면은 커버 페이지로", description: "매장 이름과 소개를 담은 커버가 먼저 손님을 맞고, 넘기면 메뉴가 나와요.",
       frames: [frame("cover-1", "커버"), ...pages.slice(0, 1)] },
     { id: "pages", label: "페이지 구성", kind: "frames", title: "페이지를 나눠 차례로", description: "코스, 단품, 음료처럼 페이지를 나누고 한 줄이나 두 줄로 보여줘요.", frames: pages },
-    design, supported.images && images, supported.prices && prices("잔과 병처럼 옵션마다 다른 가격"), supported.widgets && widget, ad,
+    design, supported.images && images, supported.prices && prices("잔과 병처럼 옵션마다 다른 가격"), sale, supported.widgets && widget, ad,
   ] : [
     design,
     supported.cover && { id: "cover", label: "대표 영역", kind: "frames", title: "대표 메뉴를 사진으로 먼저", description: "인기 메뉴나 새 메뉴 사진을 메뉴판 앞자리에서 차례로 보여줘요.", frames: run("cover") },
-    supported.images && images, supported.prices && prices("옵션마다 다른 가격을 한 줄에"), supported.sale && sale, supported.widgets && widget, ad,
+    supported.images && images, supported.prices && prices("옵션마다 다른 가격을 한 줄에"), sale, supported.widgets && widget, ad,
   ];
   // A highlight without a measured box, or a feature without its screen, is not shown.
   return features.filter((item): item is TemplateDetailFeature => Boolean(item && item.frames.length && (item.kind !== "spot" && item.kind !== "tap" || item.spot)));

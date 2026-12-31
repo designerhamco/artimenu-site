@@ -6,6 +6,8 @@ import * as orderCustomization from "./menu-order-customization";
 import { getInitialOrderOptionIds } from "./order-cart-options";
 import * as orderOptionCopy from "./order-option-copy";
 import * as orderPriceColumns from "./order-price-column-options";
+import * as timeSaleTargets from "./time-sale-targets";
+import { quoteOrderLines } from "./order-cart-line";
 
 function fixture({ enabled = true, failed = false, scoped = false, priceOptions = [] as unknown[] } = {}) {
   const scopes: [string, unknown][] = [];
@@ -20,6 +22,7 @@ function fixture({ enabled = true, failed = false, scoped = false, priceOptions 
     "@/lib/menu-order-customization": orderCustomization,
     "@/lib/order-price-column-options": orderPriceColumns,
     "@/lib/order-option-copy": orderOptionCopy,
+    "@/lib/time-sale-targets": timeSaleTargets,
     "@/lib/server/table-operations-eligibility-service": { hasPaidTableOperationsAccess: async () => true }, "node:crypto": {},
     "@/lib/menu-time-sale-display": { isMenuTimeSaleActive: () => true },
     "@/lib/postpay-order-runtime": { isPostpayOrderRuntimeEnabledForSite: () => enabled },
@@ -141,4 +144,19 @@ test("가격 옵션(Glass / Bottle)으로 값을 매긴 메뉴는 고른 옵션 
   const single = catalog.find(item => item.id === "standalone");
   assert.equal(single?.price, 90000);
   assert.deepEqual(single?.optionGroups, []);
+});
+
+test("다이닝 가격 옵션 할인은 고른 옵션에만 붙고, 할인이 끝나면 담아 둔 줄의 금액이 정가로 돌아온다", async () => {
+  const option = (id: string, menu_item_id: string, price: number) => ({ id, menu_item_id, label: id, price, price_label: null, sort_order: 0 });
+  const { service } = fixture({ priceOptions: [option("glass", "ordinary", 35000), option("bottle", "ordinary", 210000), option("only", "standalone", 90000)] });
+  const start = Date.UTC(2026, 11, 31), end = start + 3600000;
+  const target = (menuItemId: string, priceColumnId: string, salePrice: number) => ({ id: priceColumnId, menuItemId, priceColumnId, salePrice, salePriceLabel: null, visible: true });
+  const at = (initialNowMs: number) => service.getPostpayOrderCatalog("site", { categories: [{ id: "ordinary", visible: true }], menuSite: { settings: {} }, initialNowMs,
+    timeSales: [{ id: "sale", scheduleType: "once", startsAt: new Date(start).toISOString(), endsAt: new Date(end).toISOString(), timezone: "Asia/Seoul", items: [target("ordinary", "bottle", 180000), target("standalone", "only", 80000)] }],
+  } as unknown as Parameters<typeof service.getPostpayOrderCatalog>[1]);
+  const quote = (id: string, optionValueIds: string[], catalog: Awaited<ReturnType<typeof at>>) => quoteOrderLines([{ menuItemId: id, quantity: 2, optionValueIds }], catalog);
+  const during = await at(start + 1000), after = await at(end + 1000);
+  assert.deepEqual([quote("ordinary", ["bottle"], during), quote("ordinary", ["bottle"], after)], [360000, 420000]);
+  assert.deepEqual([quote("ordinary", ["glass"], during), quote("ordinary", ["glass"], after)], [70000, 70000]);
+  assert.deepEqual([quote("standalone", [], during), quote("standalone", [], after)], [160000, 180000]);
 });

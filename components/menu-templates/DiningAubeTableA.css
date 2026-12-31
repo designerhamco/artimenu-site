@@ -248,6 +248,16 @@
 /* 텍스트칩 (2026-12-04): a quiet outlined label beside the menu name. Background, border and text colours come from
    the design editor; without them it is transparent with the description ink. */
 .aube-table-item-badge { --cafe-a-script-ko-font: var(--menu-role-supporting-font-ko, var(--menu-font-ko)); --cafe-a-script-en-font: var(--menu-role-supporting-font-en, var(--menu-font-en)); display: inline-flex; padding: 3px 7px; border: 1px solid var(--aube-badge-border, color-mix(in srgb, currentColor 40%, transparent)); background: var(--aube-badge-bg, transparent); color: var(--aube-badge-text, var(--aube-description-ink)); font-family: var(--menu-role-supporting-font-family, var(--menu-font-ko)); font-size: clamp(10px, .8vw, 12px); font-weight: var(--menu-role-supporting-font-weight, 500); line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; vertical-align: middle; }
+/* 기간 할인 (2026-12-31): the regular price struck through beside the sale price, and one quiet line under the
+   description with the sale chip and the words or time left. */
+.aube-table-sale-price { display: inline-flex; align-items: baseline; gap: .4em; white-space: nowrap; }
+.aube-table-sale-price del { color: var(--aube-description-ink); font-size: .82em; font-weight: 400; text-decoration-thickness: 1px; }
+.aube-table-sale-line { --cafe-a-script-ko-font: var(--menu-role-supporting-font-ko, var(--menu-font-ko)); --cafe-a-script-en-font: var(--menu-role-supporting-font-en, var(--menu-font-en)); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 21px; overflow-x: clip; margin: clamp(9px, .9vw, 12px) 0 0; color: var(--aube-accent); font-family: var(--menu-role-supporting-font-family, var(--menu-font-ko)); font-size: calc(var(--aube-type-item-body) * var(--aube-item-reading-scale)); font-weight: 500; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.aube-table-sale-chip { max-width: 100%; margin-right: -11px; text-transform: none; }
+/* The divider hangs outside the words, so it is clipped away when a long message pushes the time to a new line. */
+.aube-table-sale-note { min-width: 0; margin-left: -11px; padding-left: 10px; border-left: 1px solid transparent; }
+.aube-table-sale-note + .aube-table-sale-note { border-left-color: color-mix(in srgb, currentColor 40%, transparent); }
+.aube-table-page[data-align="center"] .aube-table-sale-line { justify-content: center; }
 /* The gap belongs to the name, so a chip that wraps to the next line starts at the line edge. */
 .aube-table-item-name { margin-right: .6em; }
 .aube-table-sold-out { --cafe-a-script-ko-font: var(--menu-role-supporting-font-ko, var(--menu-font-ko)); --cafe-a-script-en-font: var(--menu-role-supporting-font-en, var(--menu-font-en)); display: inline-flex; margin-top: 14px; padding: 6px 10px; background: var(--aube-ink); color: var(--aube-surface); font-family: var(--menu-role-supporting-font-ko, var(--menu-font-ko)); font-size: clamp(11px, .9vw, 13px); font-weight: var(--menu-role-supporting-font-weight, 700); letter-spacing: .08em; }
@@ -342,7 +352,9 @@
   .aube-table-item-copy[data-price-options="true"] .aube-table-item-secondary { order: 3; }
   .aube-table-item-copy[data-price-options="true"] .aube-table-item-purchase { order: 2; width: 100%; margin-top: .375rem; }
   .aube-table-item-copy[data-price-options="true"] .aube-table-item-description { order: 4; }
-  .aube-table-item-copy[data-price-options="true"] .aube-table-sold-out { order: 5; }
+  .aube-table-item-copy[data-price-options="true"] .aube-table-sold-out, .aube-table-item-copy[data-price-options="true"] .aube-table-sale-line { order: 5; }
+  .aube-table-page[data-align="center"] .aube-table-sale-note + .aube-table-sale-note { border-left-color: transparent; }
+  .aube-table-root:not([data-item-layout="album"]) .aube-table-item-copy:not([data-price-options="true"]) .aube-table-sale-price { flex-direction: column; align-items: flex-end; gap: .1em; }
   .aube-table-item-heading[data-price-options="true"]::after { display: none; }
   .aube-table-item-heading[data-price-options="true"] h3 { flex: none; max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
   .aube-table-item-heading[data-price-options="true"] .aube-table-item-purchase { flex: none; justify-content: flex-end; }

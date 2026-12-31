@@ -1,4 +1,6 @@
 .surface { position:relative; width:100%; height:100%; overflow:hidden; background:#fff; pointer-events:none; }
+/* The stacked hero photo already shows the first menu screen; keep it visible until these pictures arrive. */
+@media (max-width:767px), (orientation:portrait) { .surface { background:transparent; } }
 .still { position:absolute; top:0; left:0; width:100%; height:100%; max-width:none; display:block; object-fit:fill; }
 .menuWindow { position:absolute; overflow:hidden; }
 .phoneContent { position:absolute; top:0; left:0; width:100%; }

@@ -70,8 +70,11 @@ export async function saveMenuOrderSettings(
   menuId: string,
   input: MenuOrderSettings,
   section: MenuOrderSettingsSection,
+  /** The settings form does not carry 주문 받기 / 호출 받기: keep what is stored now. */
+  { keepFeature = false }: { keepFeature?: boolean } = {},
 ) {
-  return writeMenuOrderSettings(menuId, section, (settings) => mergeMenuOrderSettingsSection(settings, input, section));
+  return writeMenuOrderSettings(menuId, section, (settings) => mergeMenuOrderSettingsSection(settings,
+    keepFeature ? { ...input, orderEnabled: settings.orderEnabled, callEnabled: settings.callEnabled } : input, section));
 }
 
 export async function setMenuOrderFeatureEnabled(

@@ -90,7 +90,7 @@ test("an AI draft for an owner-made name is accepted only with its own id and le
 test("the 다국어 save keeps Display time-sale copy", () => {
   const source = readFileSync(new URL("../app/mypage/menus/actions.ts", import.meta.url), "utf8");
   const display = source.slice(source.indexOf("= isDisplayLocalization ? {"), source.indexOf("} : {", source.indexOf("= isDisplayLocalization ? {")));
-  assert.match(display, /promotion: isBasicTimeSaleTemplate\(templateKey\) \? \["badge_text", "time_display_text"\]/);
+  assert.match(display, /promotion: isTimeSaleTemplate\(templateKey\) \? \["badge_text", "time_display_text"\]/);
 });
 
 test("a Dining menu offers every language the owner turned on, also while some texts are not translated", () => {

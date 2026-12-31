@@ -314,6 +314,8 @@ export default function SubscriptionManagementModal({
   const canResume = status === "active" && cancelAtPeriodEnd && canManage && !restoredNotice;
   const canRequestRefund = isYearlyBilling && status === "active" && canManage && !restoredNotice;
   const needsSupport = (status === "expired" || status === "failed") && !restoredNotice;
+  // Product names may already end with the billing cycle ("아티메뉴 베이직 월결제"); say it once.
+  const planName = productName.endsWith(billingCycleLabel) ? productName.slice(0, -billingCycleLabel.length).replace(/[\s·]+$/, "") || productName : productName;
   const subject = `${menuName} · ${productName}`;
 
   const mainFooter = canCancel || canResume || canRequestRefund || needsSupport ? (
@@ -401,7 +403,7 @@ export default function SubscriptionManagementModal({
               </AmNotice>
             ) : null}
             <AmSummary
-              title={`${productName} · ${billingCycleLabel}`}
+              title={`${planName} · ${billingCycleLabel}`}
               chip={<AmPill tone={cancelAtPeriodEnd ? "warning" : status === "active" ? "success" : "neutral"}>{cancelAtPeriodEnd ? "해지 예약됨" : statusLabel}</AmPill>}
               amount={amountLabel}
             />

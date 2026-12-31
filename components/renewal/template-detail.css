@@ -38,10 +38,10 @@
 .am .am-detail-amount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 0; color: var(--am-ink-2); font-size: 15px; }
 .am .am-detail-amount > strong { color: var(--am-ink); font-size: 30px; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .am .am-detail-amount > del { color: var(--am-faint); font-size: 14px; font-variant-numeric: tabular-nums; }
-.am .am-detail-trial { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: var(--ds-radius); background: #f6f6f6; color: var(--am-ink-2); font-size: 14px; line-height: 1.5; }
-.am .am-detail-trial[data-tone="info"] { background: #f6f6f6; }
+.am .am-detail-trial { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: var(--ds-radius); background: var(--ds-notice-success); color: var(--am-ink-2); font-size: 14px; line-height: 1.5; }
+.am .am-detail-trial[data-tone="info"] { background: var(--ds-notice-info); }
 .am .am-detail-trial > svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--ds-success); }
-.am .am-detail-trial[data-tone="info"] > svg { color: var(--am-muted); }
+.am .am-detail-trial[data-tone="info"] > svg { color: #1f6fe5; }
 .am .am-detail-trial b { display: block; color: var(--am-ink); font-weight: 600; }
 .am .am-detail-actions { display: grid; gap: 8px; }
 .am .am-detail-fine { margin: -6px 0 0; color: var(--am-muted); font-size: 13px; line-height: 1.55; }
@@ -92,7 +92,7 @@
 .am .am-detail-fnav > button:disabled { border-color: var(--am-line); color: #999; cursor: default; }
 .am .am-detail-fnav > button:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 1px; }
 .am .am-detail-fdots { display: none; }
-.am .am-detail-fnote { margin: 0; padding: 12px 14px; border-radius: var(--ds-radius); background: #f6f6f6; color: var(--am-ink-2); font-size: 14px; line-height: 1.5; }
+.am .am-detail-fnote { margin: 0; padding: 12px 14px; border-radius: var(--ds-radius); background: var(--ds-notice-info); color: var(--am-ink-2); font-size: 14px; line-height: 1.5; }
 
 /* Other templates */
 .am .am-detail-related { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }

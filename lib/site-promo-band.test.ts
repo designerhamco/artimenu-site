@@ -47,4 +47,6 @@ test("the band reads the price and the end date from the price list, and the hea
   // The header is tied to the scroll position by the browser where it can, so it does not drag behind the band.
   assert.match(read("app/components/layout/Navbar.module.css"), /animation-timeline: scroll\(root\); animation-range: 0 var\(--site-promo-offset, 0px\)/);
   assert.match(band, /if \(!scrollLinked\) window\.addEventListener\("scroll"/);
+  // The page does not bounce at the top while the band shows: only the band would move, not the fixed header.
+  assert.match(read("components/renewal/promo-band.css"), /html:has\(\.am-promo\) \{ overscroll-behavior-y: none; \}/);
 });

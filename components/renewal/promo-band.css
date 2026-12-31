@@ -16,6 +16,13 @@ html[data-promo-off~="design-request"] .am-promo[data-promo-band="design-request
 html:has(.am-promo) { --site-promo-offset: 72px; }
 html[data-promo-off~="open-sale"]:has(.am-promo[data-promo-band="open-sale"]),
 html[data-promo-off~="design-request"]:has(.am-promo[data-promo-band="design-request"]) { --site-promo-offset: 0px; }
+/* 맨 위에서 화면이 튕기면(맥 트랙패드) 띠만 밀렸다 돌아오고 고정된 헤더는 그대로라 꿀렁거려 보인다. 띠가 보일 때만 튕김을 끈다.
+   휴대폰은 당겨서 새로고침이 함께 꺼지므로 뺀다. */
+@media (hover: hover) and (pointer: fine) {
+  html:has(.am-promo) { overscroll-behavior-y: none; }
+  html[data-promo-off~="open-sale"]:has(.am-promo[data-promo-band="open-sale"]),
+  html[data-promo-off~="design-request"]:has(.am-promo[data-promo-band="design-request"]) { overscroll-behavior-y: auto; }
+}
 
 .am-promo-in { display: flex; align-items: center; justify-content: center; gap: 28px; min-width: 0; min-height: inherit; color: inherit; text-decoration: none; }
 .am-promo-in:focus-visible, .am-promo-close:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }

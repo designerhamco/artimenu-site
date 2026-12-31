@@ -6,6 +6,7 @@ import type { PublicMenuTemplateProps } from "@/components/menu-templates/types"
 import { isMenuTimeSaleActive } from "@/lib/menu-time-sale-display";
 import { getCourseOrderName } from "@/lib/order-option-copy";
 import { getOrderPriceColumnOptions } from "@/lib/order-price-column-options";
+import { findActiveTimeSale } from "@/lib/time-sale-targets";
 import { createHash } from "node:crypto";
 
 import type { PostpayOrderCatalogItem } from "@/components/public-menu/order-call/types";
@@ -61,7 +62,7 @@ export async function getPostpayOrderCatalog(
     supabase.from("menu_categories").select("id, name, allow_course_order_request, course_order_groups")
       .eq("menu_site_id", menuSiteId).limit(500),
     // Menus priced by their own price options (e.g. Dining "Glass / Bottle").
-    supabase.from("menu_item_price_options").select("id, menu_item_id, label, price, sort_order")
+    supabase.from("menu_item_price_options").select("id, menu_item_id, label, price, price_label, sort_order")
       .eq("menu_site_id", menuSiteId).eq("visible", true).order("sort_order").limit(5000),
   ]);
 
@@ -105,7 +106,9 @@ export async function getPostpayOrderCatalog(
     if (typeof option.price !== "number" || !Number.isInteger(option.price) || option.price <= 0) continue;
     const options = priceOptionsByItem.get(option.menu_item_id) ?? [];
     const name = localizedPriceOptions.get(option.id) || option.label;
-    options.push({ id: option.id, name, ...(name !== option.label ? { sourceName: option.label } : {}), price: option.price });
+    const sale = option.price_label?.trim() ? null
+      : findActiveTimeSale(publicData?.timeSales ?? [], option.menu_item_id, option.id, option.price, publicData?.initialNowMs ?? Date.now());
+    options.push({ id: option.id, name, ...(name !== option.label ? { sourceName: option.label } : {}), price: sale?.salePrice ?? option.price });
     priceOptionsByItem.set(option.menu_item_id, options);
   }
 

@@ -273,7 +273,7 @@
 .am.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-important-toggle[aria-pressed="true"] { border-color: #000; background: #000; color: #fff; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-important-toggle svg { width: 14px; height: 14px; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-important > :not(form) { grid-column: 1 / -1; margin-top: 8px; }
-.am.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-tmemo { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 0; border-radius: 4px; background: #f6f6f6; color: #333; font-size: 13px; font-weight: 400; }
+.am.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-tmemo { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 4px; border: 1px solid var(--ds-line, #e2e2e2); background: #fff; color: #333; font-size: 13px; font-weight: 400; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-tmemo > svg { display: none; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-tmemo > span { flex: 1; font-weight: 400; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-sidepanel .am-ops-tmemo-edit { color: #000; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
@@ -408,7 +408,7 @@
 .am.am-ops-shell[data-look="editorial"] .am-ops-soundband p { gap: 2px 10px; font-size: 14px; font-weight: 600; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-soundband p span { color: #bbb; font-size: 13px; font-weight: 400; }
 .am.am-ops-shell[data-look="editorial"] .am-ops-soundband button { height: 36px; padding: 0 14px; border-radius: 4px; font-size: 13px; font-weight: 600; }
-@media (max-width: 639px) { .am.am-ops-shell[data-look="editorial"] .am-ops-soundband { margin: 12px 16px 0; } }
+@media (max-width: 639px) { .am.am-ops-shell[data-look="editorial"] .am-ops-soundband { margin: 12px 16px 0; padding: 14px 16px 16px; } .am.am-ops-shell[data-look="editorial"] .am-ops-soundband button { justify-content: center; } }
 .am.am-ops-shell[data-look="editorial"] .am-ops-page > .am-ops-newband { margin: 16px 32px 0; border-radius: 4px; }
 @media (max-width: 639px) { .am.am-ops-shell[data-look="editorial"] .am-ops-page > .am-ops-newband { margin: 12px 16px 0; } }
 /* 새 호출 · 준비된 번호 띠 (2026-12-17, user: "띠 … 위치좀 페이지별로 제대로 넣어주라"): on 호출 처리 and 픽업 요청 the band
@@ -747,7 +747,7 @@
 
   /* 주문 이력: filters wrap, rows as two-line items (time · table room / menu · amount / state) */
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-hbar { padding: 12px 16px; }
-  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-hfilter > .am-ops-stf { flex-wrap: wrap; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-hfilter > .am-ops-stf { flex-wrap: wrap; margin-right: 0; padding-right: 0; border-right: 0; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-hfilter > .am-ops-stf::after { display: none; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-hfilter > .am-ops-hsearch { width: 100%; margin-left: 0; }
   .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-hfilter > .am-ops-bar-spacer { display: none; }

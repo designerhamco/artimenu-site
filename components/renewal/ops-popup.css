@@ -110,7 +110,7 @@
 .am.am-pp .am-ops-important-toggle[aria-pressed="true"] { border-color: #000; background: #000; color: #fff; }
 .am.am-pp .am-ops-important-toggle svg { width: 14px; height: 14px; }
 .am.am-pp .am-ops-important > :not(form) { grid-column: 1 / -1; margin-top: 8px; }
-.am.am-pp .am-ops-tmemo { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 0; border-radius: 4px; background: #f6f6f6; color: #333; font-size: 13px; font-weight: 400; }
+.am.am-pp .am-ops-tmemo { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 4px; border: 1px solid var(--ds-line, #e2e2e2); background: #fff; color: #333; font-size: 13px; font-weight: 400; }
 .am.am-pp .am-ops-tmemo > svg { display: none; }
 .am.am-pp .am-ops-tmemo > span { flex: 1; font-weight: 400; }
 .am.am-pp .am-ops-tmemo-edit { color: #000; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
@@ -280,11 +280,12 @@
 @media (max-width: 767px) {
   .am.am-pp[data-size="pos"] { height: auto; max-height: 92dvh; }
   .am.am-pp[data-size="pos"] > .am-pp-body { overflow-y: auto; }
-  .am .am-pps { grid-template-columns: minmax(0, 1fr); }
+  /* the sheet body scrolls, so the menu, cart and foot keep their own heights instead of squeezing into it */
+  .am .am-pps { flex: none; grid-template-columns: minmax(0, 1fr); }
   .am .am-pps-menu { min-height: 420px; }
   .am .am-pps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .am .am-pps-cart { border-left: 0; border-top: 1px solid #e2e2e2; overflow: visible; }
-  .am .am-pps-cart-scroll { overflow: visible; }
+  .am .am-pps-cart-scroll { flex: none; overflow: visible; }
   .am .am-pps-sheet-head > .am-ops-muted { display: none; }
 }
 
@@ -327,7 +328,7 @@
 .am .am-pp-ntpop > span > svg { width: 14px; height: 14px; }
 /* 룸 삭제 */
 .am .am-pp-roomdel { display: grid; gap: 16px; }
-.am .am-pp-roomdel > ul { display: grid; gap: 4px; max-height: 180px; margin: 0; padding: 12px 16px; overflow: auto; border-radius: 4px; background: #f6f6f6; font-size: 14px; list-style: none; }
+.am .am-pp-roomdel > ul { display: grid; gap: 4px; max-height: 180px; margin: 0; padding: 12px 16px; overflow: auto; border-radius: 4px; border: 1px solid var(--ds-line, #e2e2e2); background: #fff; font-size: 14px; list-style: none; }
 .am .am-pp-roomdel-opt { display: grid; gap: 8px; }
 .am .am-pp-roomdel-opt > label { font-size: 13px; font-weight: 600; }
 .am .am-pp-roomdel-opt > div { display: flex; gap: 8px; }
