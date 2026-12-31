@@ -111,12 +111,12 @@
   .am .am-svc-seg > button + button { border-left: 1px solid var(--am-line); }
   .am .am-svc { grid-template-columns: minmax(0, 1fr); }
   .am .am-sv { padding: 14px 16px; cursor: default; }
-  .am .am-sv[aria-pressed="true"] { padding: 14px 16px; border: 1px solid var(--am-field-line); box-shadow: none; }
+  .am .am-sv[aria-pressed="true"] { padding: 14px 16px; border: 1px solid var(--am-field-line); border-radius: var(--ds-radius); box-shadow: none; }
   .am .am-sv + .am-sv { margin-left: 0; }
   .am .am-sv-mark { display: none; }
   .am .am-sv:not([aria-pressed="true"]) { display: none; }
   .am .am-sv-top > strong { font-size: 16px; }
-  .am .am-kind { display: grid; gap: 8px; }
+  .am .am-kind { display: grid; flex: 1 1 100%; gap: 8px; }
   .am .am-kind > .am-kseg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .am .am-kind > .am-kseg { gap: 0; border-bottom: 1px solid var(--am-line); }
   .am .am-kind > .am-kseg > button { height: 44px; padding: 0 8px; font-size: 15px; }

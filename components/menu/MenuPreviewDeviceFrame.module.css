@@ -74,11 +74,13 @@
 .toolbar.toolbar[data-phone-bar] { min-height: 3.25rem; padding: .25rem .5rem .25rem .25rem; }
 .toolbar[data-phone-bar] .toolbarContent { flex-wrap: wrap; row-gap: .5rem; padding-inline-end: 0; }
 .toolbar[data-phone-bar][data-phone-tools="open"] .toolbarContent { padding-bottom: .5rem; }
-.toolbar[data-phone-bar] .identity { flex: 0 0 100%; max-width: none; min-height: 2.75rem; padding-inline-end: 6.25rem; border-right: 0; font-size: var(--site-type-15); font-weight: 600; }
+.toolbar[data-phone-bar] .identity { flex: 0 0 100%; justify-content: flex-start; max-width: none; min-height: 2.75rem; padding-inline-end: 6.25rem; border-right: 0; font-size: var(--site-type-15); font-weight: 600; }
 .toolbar[data-phone-bar][data-phone-tools="closed"] .toolbarContent > :not([data-preview-identity]) { display: none; }
 .toolbar[data-phone-bar] :global(:is([data-preview-detached-link], [data-preview-start])) { display: none; }
 .toolbar[data-phone-bar] :global(.site-preview-toolbar-toggle[aria-expanded]) { inset: .25rem .25rem auto auto; width: 2.75rem; height: 2.75rem; min-height: 2.75rem; transform: none; }
 .workspace[data-phone-bar] :global([data-preview-options-panel][data-options-open="false"]) { position: absolute; top: .25rem; right: 3rem; margin: 0; border: 0; box-shadow: none; background: transparent; }
+/* The call/order switches stand on their own row here, so the side rules that part them from neighbours on wide bars go. */
+.toolbar.toolbar[data-phone-bar] :global([data-preview-feature-group]) { padding-inline: .25rem; border-width: 0; }
 .workspace[data-phone-bar] .stage { padding-bottom: calc(var(--preview-gutter) + 4.25rem + env(safe-area-inset-bottom)); }
 .phoneActions { position: fixed; inset: auto 0 0; z-index: 80; display: grid; grid-template-columns: auto 1fr; gap: .5rem; padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--ui-border); background: #ffffff; }
 .phoneActions[data-has-start="false"] { grid-template-columns: 1fr; }
