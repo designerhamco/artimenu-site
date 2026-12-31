@@ -97,12 +97,11 @@
 .am .am-detail-fseek::-moz-range-track { height: 4px; border-radius: 2px; background: rgb(255 255 255 / .35); }
 .am .am-detail-fseek::-moz-range-progress { height: 4px; border-radius: 2px; background: #fff; }
 .am .am-detail-fseek::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; }
-.am .am-detail-ftext { display: grid; align-content: start; gap: 6px; min-height: 68px; padding-right: 168px; }
+.am .am-detail-ftext { display: grid; align-content: start; gap: 6px; min-height: 68px; padding-right: 116px; }
 .am .am-detail-ftext > h3 { margin: 0; color: var(--am-ink); font-family: var(--am-font); font-size: 22px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.4; }
 .am .am-detail-ftext > p { margin: 0; color: var(--am-ink-3); font-size: 16px; line-height: 1.55; }
 .am .am-detail-fnav { position: absolute; right: 0; top: calc(56.25cqw + 18px); display: flex; align-items: center; gap: 8px; }
-.am .am-detail-fnav > span { margin-right: 6px; color: var(--am-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
-.am .am-detail-fnav > span > b { color: var(--am-ink); font-weight: 600; }
+.am .am-detail-fnav > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .am .am-detail-fnav > button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--am-field-line); border-radius: 0; background: #fff; color: var(--am-ink); cursor: pointer; }
 .am .am-detail-fnav > button:hover:not(:disabled) { border-color: var(--am-subtle); }
 .am .am-detail-fnav > button:disabled { border-color: var(--am-line); color: #999; cursor: default; }
