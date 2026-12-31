@@ -226,3 +226,11 @@ a.am-sm-num:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
   .am-sm-mrow { margin: 0 16px; }
   .am-sm-pick { grid-template-columns: 1fr; }
 }
+
+/* Phones: the date on its own line, then 주방 화면 | 고객 대기판 half and half (2026-12-31). */
+@media (max-width: 639px) {
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-main > .am-ops-titlebar:has(> .am-sm-headbtn) { display: flex; flex-wrap: wrap; gap: 12px 8px; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-titlebar:has(> .am-sm-headbtn) > .am-ops-titlebar-meta { flex: 1 0 100%; }
+  .am.am-ops-shell.am-ops-shell[data-look="editorial"] .am-ops-titlebar:has(> .am-sm-headbtn) > :is(.am-ops-spacer, .am-ops-titlebar-slot:empty) { display: none; }
+  .am.am-ops-shell.am-ops-shell .am-ops-titlebar > .am-sm-headbtn { flex: 1 1 0; justify-content: center; height: 44px; }
+}

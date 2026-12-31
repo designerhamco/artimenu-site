@@ -79,3 +79,6 @@
 @media (max-width: 639px) {
   .am-ask-foot > .am-btn.am-btn { width: 100%; height: 48px; }
 }
+
+/* Editor save bar with nothing to save: 저장 looks off like on the other tabs, and turns black with the first change. */
+.am .am-savebar[data-state="saved"] .am-btn.am-btn-primary[data-editor-save-action] { border-color: var(--ds-line, #e2e2e2); background: var(--ds-bg-2, #f6f6f6); color: #999; }

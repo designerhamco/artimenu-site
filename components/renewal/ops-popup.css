@@ -280,11 +280,12 @@
 @media (max-width: 767px) {
   .am.am-pp[data-size="pos"] { height: auto; max-height: 92dvh; }
   .am.am-pp[data-size="pos"] > .am-pp-body { overflow-y: auto; }
-  .am .am-pps { grid-template-columns: minmax(0, 1fr); }
+  /* the sheet body scrolls, so the menu, cart and foot keep their own heights instead of squeezing into it */
+  .am .am-pps { flex: none; grid-template-columns: minmax(0, 1fr); }
   .am .am-pps-menu { min-height: 420px; }
   .am .am-pps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .am .am-pps-cart { border-left: 0; border-top: 1px solid #e2e2e2; overflow: visible; }
-  .am .am-pps-cart-scroll { overflow: visible; }
+  .am .am-pps-cart-scroll { flex: none; overflow: visible; }
   .am .am-pps-sheet-head > .am-ops-muted { display: none; }
 }
 

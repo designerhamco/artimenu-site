@@ -481,6 +481,7 @@ body:has(.site-account-page[data-page-canvas="muted"]) { background-color: #f6f6
   .am .am-pay-narrow { display: grid; }
   .am .am-pay-narrow .am-daterange { width: 100%; }
   .am .am-pay-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; }
+  .am .am-pay-toolbar:not(:has(> .am-text-link)) { grid-template-columns: minmax(0, 1fr) auto; }
   .am .am-pay-toolbar > .am-search { max-width: none; }
   .am .am-pay-toolbar > .am-count { grid-column: 1 / -1; margin-left: 0; }
   .am .am-pay-row { padding: 16px; }
