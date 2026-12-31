@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { won } from "@/lib/basic-page";
 import { DINING_ASSETS, DINING_PASTED, DINING_POURS, POUR_SCENE } from "@/lib/dining-page";
 import shared from "../basic/basic.module.css";
@@ -22,9 +23,9 @@ function OrderCard() {
   );
 }
 
-export default function DiningFeatures() {
+export default function DiningFeatures({ heading }: { heading: ReactNode }) {
   return (
-    <FeatureCards count={6}>
+    <FeatureCards count={6} heading={heading}>
       <AiCard pasted={DINING_PASTED} more={"양갈비 52,000원\n해산물 플래터 68,000원\n샤퀴테리 보드 42,000원\n제철 과일 24,000원\n치즈 플레이트 32,000원"}
         groups={[{ title: "전채", items: [["관자와 시금치", "32,000"], ["랍스터 비스크", "28,000"]] }, { title: "메인", items: [["제주 옥돔", "52,000"], ["한우 안심", "78,000"]] }]} />
       <QrCard menu="오브 테이블" shot={dining("phone-2")} />

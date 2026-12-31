@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { Bell, Check, Download } from "@/app/components/ui/site-icon";
 import { ChevronLeft, ChevronRight } from "@/app/components/ui/site-arrow";
+import { heldPosition } from "@/lib/home-story";
 import { CALL_SCENE, PHOTO_SCENE, QR_SCENE, pasteScene } from "@/lib/basic-page";
 import { useScene } from "./useScene";
 import styles from "./basic.module.css";
@@ -103,16 +104,62 @@ export function CallCard({ shot, choices }: { shot: string; choices: readonly [s
   );
 }
 
-/** Two columns on wide screens; phones swipe one card at a time. */
-export function FeatureCards({ count, children }: { count: number; children: ReactNode }) {
-  const list = useRef<HTMLUListElement>(null);
+/** Phones that hold the section and turn the cards with the page scroll; the same words are in basic.module.css. */
+const HELD = "(max-width: 767px) and (min-height: 480px) and (prefers-reduced-motion: no-preference)";
+/** Share of each step the card rests before it moves on. */
+const REST = .2;
+
+/**
+ * Two columns on wide screens. On phones the heading and the cards stay in place while the page scroll turns them one
+ * by one, and a sideways swipe scrolls to the next one. Short phones and reduced motion keep the plain swipe row.
+ */
+export function FeatureCards({ count, heading, children }: { count: number; heading: ReactNode; children: ReactNode }) {
+  const section = useRef<HTMLDivElement>(null), pin = useRef<HTMLDivElement>(null), list = useRef<HTMLUListElement>(null);
   const [now, setNow] = useState(0);
-  const step = (element: HTMLElement) => (element.children[1] as HTMLElement).offsetLeft - (element.children[0] as HTMLElement).offsetLeft;
   useEffect(() => {
-    const element = list.current;
-    if (!element) return;
-    const read = () => setNow(element.scrollLeft + element.clientWidth >= element.scrollWidth - 4 && element.scrollLeft > 0 ? count - 1 : Math.min(count - 1, Math.round(element.scrollLeft / Math.max(1, step(element)))));
-    element.addEventListener("scroll", read, { passive: true });
+    const root = section.current, held = pin.current, element = list.current;
+    if (!root || !held || !element) return;
+    const mode = window.matchMedia(HELD);
+    let frame = 0, touch: { x: number; y: number } | null = null;
+    const travel = () => root.getBoundingClientRect().height - held.getBoundingClientRect().height;
+    const read = () => {
+      frame = 0;
+      if (!mode.matches) {
+        const first = element.children[0].getBoundingClientRect().left, stride = element.children[1].getBoundingClientRect().left - first;
+        const end = element.scrollLeft > 0 && element.scrollLeft + element.clientWidth >= element.scrollWidth - 4;
+        element.style.transform = "";
+        return setNow(end ? count - 1 : Math.max(0, Math.min(count - 1, Math.round((element.getBoundingClientRect().left - first) / Math.max(1, stride)))));
+      }
+      element.scrollLeft = 0;
+      const length = travel(), passed = held.getBoundingClientRect().top - root.getBoundingClientRect().top;
+      const at = heldPosition(length > 0 ? Math.max(0, Math.min(count - 1, passed / length * (count - 1))) : 0, REST, true);
+      const row = element.getBoundingClientRect(), first = element.children[0].getBoundingClientRect(), second = element.children[1].getBoundingClientRect();
+      const last = element.children[count - 1].getBoundingClientRect(), side = first.left - row.left;
+      const most = last.right - first.left + side * 2 - row.width;
+      // A share of the row's own width: the same at every --home-zoom.
+      element.style.transform = `translateX(${(-Math.min(at * (second.left - first.left), most) / row.width * 100).toFixed(3)}%)`;
+      setNow(Math.round(at));
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(read); };
+    const measure = () => { root.style.setProperty("--pin", `${held.offsetHeight}px`); schedule(); };
+    const down = (event: TouchEvent) => { touch = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null; };
+    const up = (event: TouchEvent) => {
+      if (!touch || !mode.matches) return;
+      const x = event.changedTouches[0].clientX - touch.x, y = event.changedTouches[0].clientY - touch.y, step = travel() / (count - 1);
+      touch = null;
+      if (Math.abs(x) < 40 || Math.abs(x) < Math.abs(y) * 1.5) return;
+      const passed = held.getBoundingClientRect().top - root.getBoundingClientRect().top, to = Math.round(passed / step) - Math.sign(x);
+      if (to >= 0 && to < count) window.scrollBy({ top: to * step - passed, behavior: "smooth" });
+    };
+    const size = new ResizeObserver(measure);
+    size.observe(held);
+    measure();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    element.addEventListener("scroll", schedule, { passive: true });
+    element.addEventListener("touchstart", down, { passive: true });
+    element.addEventListener("touchend", up, { passive: true });
+    mode.addEventListener("change", schedule);
     // Lazy loading waits for each card to be swiped in; fetch them together once the row is near.
     const near = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
@@ -120,22 +167,32 @@ export function FeatureCards({ count, children }: { count: number; children: Rea
       near.disconnect();
     }, { rootMargin: "600px 0px" });
     near.observe(element);
-    return () => { element.removeEventListener("scroll", read); near.disconnect(); };
+    return () => {
+      cancelAnimationFrame(frame); size.disconnect(); near.disconnect();
+      window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule);
+      element.removeEventListener("scroll", schedule); element.removeEventListener("touchstart", down); element.removeEventListener("touchend", up);
+      mode.removeEventListener("change", schedule);
+    };
   }, [count]);
   const go = (to: number) => {
     const element = list.current;
-    if (element) element.scrollTo({ left: step(element) * to, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    if (!element) return;
+    const stride = (element.children[1] as HTMLElement).offsetLeft - (element.children[0] as HTMLElement).offsetLeft;
+    element.scrollTo({ left: stride * to, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   };
   return (
-    <>
-      <ul ref={list} className={styles.cards}>
-        {children}
-      </ul>
-      <div className={styles.pager}>
-        <button type="button" aria-label="이전 기능" disabled={now === 0} onClick={() => go(now - 1)}><ChevronLeft size={20} aria-hidden="true" /></button>
-        <span aria-live="polite"><b>{now + 1}</b> / {count}</span>
-        <button type="button" aria-label="다음 기능" disabled={now === count - 1} onClick={() => go(now + 1)}><ChevronRight size={20} aria-hidden="true" /></button>
+    <div ref={section} className={styles.turn} style={{ "--count": count } as CSSProperties}>
+      <div ref={pin} className={styles.turnPin}>
+        {heading}
+        <ul ref={list} className={styles.cards}>
+          {children}
+        </ul>
+        <div className={styles.pager}>
+          <button type="button" aria-label="이전 기능" disabled={now === 0} onClick={() => go(now - 1)}><ChevronLeft size={20} aria-hidden="true" /></button>
+          <span><b>{now + 1}</b> / {count}</span>
+          <button type="button" aria-label="다음 기능" disabled={now === count - 1} onClick={() => go(now + 1)}><ChevronRight size={20} aria-hidden="true" /></button>
+        </div>
       </div>
-    </>
+    </div>
   );
 }

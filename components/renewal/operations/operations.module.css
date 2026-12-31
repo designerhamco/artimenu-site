@@ -259,3 +259,9 @@
   .staff h2 span { color:#fff; }
   .faces svg,.faces svg[data-on] { width:72px; height:72px; margin:0 -6px; box-shadow:0 0 0 4px #0d0d0e; filter:none; }
 }
+/* Phones that turn the cards with the scroll (basic.module.css .turn): lower cards, so the heading fits above them. */
+@media (max-width:767px) and (min-height:480px) and (prefers-reduced-motion:no-preference) {
+  .kitchen .card,.kitchen .card[data-wide] { height:470px; }
+  .kitchen .window,.kitchen .card[data-wide] .window { height:368px; }
+  .kitchen .card[data-wide] .scene { top:calc(50% + 14px); transform:scale(.66); }
+}

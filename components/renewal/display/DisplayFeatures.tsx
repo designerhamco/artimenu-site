@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type Ref } from "react";
+import { useState, type Ref, type ReactNode } from "react";
 import { Clock, Globe } from "@/app/components/ui/site-icon";
 import { ADDRESS_SCENE, BOARD_SCENE, DISPLAY_ADDRESS, DISPLAY_ASSETS, DISPLAY_COLORS, DISPLAY_PASTED, nextSaleLeft, SALE_LEFT, saleClock, SOLD_SCENE } from "@/lib/display-page";
 import shared from "../basic/basic.module.css";
@@ -74,9 +74,9 @@ function BoardCard() {
   );
 }
 
-export default function DisplayFeatures() {
+export default function DisplayFeatures({ heading }: { heading: ReactNode }) {
   return (
-    <FeatureCards count={6}>
+    <FeatureCards count={6} heading={heading}>
       <AiCard pasted={DISPLAY_PASTED} back={<Back />}
         groups={[{ title: "커피", items: [["아메리카노", "4,500"], ["바닐라 빈 라떼", "5,500"]] }, { title: "베이커리", items: [["버터 스콘", "4,500"], ["바스크 치즈케이크", "7,200"]] }]} />
       <AddressCard />

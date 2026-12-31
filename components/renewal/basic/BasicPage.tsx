@@ -26,8 +26,7 @@ export default function BasicPage() {
         <BasicPlaces />
       </section>
       <section className={styles.section} aria-labelledby="basic-features">
-        <div className={styles.heading}><h2 id="basic-features">만들고, 보여주고, 받는 것까지<br />메뉴판 하나로 돼요</h2></div>
-        <BasicFeatures />
+        <BasicFeatures heading={<div className={styles.heading}><h2 id="basic-features">만들고, 보여주고, 받는 것까지<br />메뉴판 하나로 돼요</h2></div>} />
         <p className={styles.note}>호출과 주문은 고른 요금제에 따라 쓸 수 있어요.</p>
       </section>
       <section className={styles.section} aria-labelledby="basic-looks">

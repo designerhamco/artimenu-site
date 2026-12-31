@@ -35,8 +35,7 @@ export default function DiningPage() {
         <DiningStrengths />
       </section>
       <section className={shared.section} aria-labelledby="dining-features">
-        <div className={shared.heading}><h2 id="dining-features">만들고, 보여주고, 받는 것까지<br />메뉴판 하나로 돼요</h2></div>
-        <DiningFeatures />
+        <DiningFeatures heading={<div className={shared.heading}><h2 id="dining-features">만들고, 보여주고, 받는 것까지<br />메뉴판 하나로 돼요</h2></div>} />
         <p className={shared.note}>호출과 주문은 고른 요금제에 따라 쓸 수 있어요.</p>
       </section>
       <section className={shared.section} aria-labelledby="dining-looks">
