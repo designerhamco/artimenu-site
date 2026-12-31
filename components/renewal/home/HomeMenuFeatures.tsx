@@ -4,11 +4,12 @@ import { HOME_ASSETS, homePicture } from "@/lib/home-story";
 import styles from "./home.module.css";
 
 const shot = (name: string) => `${HOME_ASSETS}${name}.webp`;
-const LANGUAGES = [["phone-ko", "한국어", 106, -434.6], ["phone-en", "English", 82, -435.6], ["phone-ja", "日本語", 88, -434.6], ["phone-zh", "中文", 65, -434.6]] as const;
+const LANGUAGES = [["phone-ko", "한국어", 106], ["phone-en", "English", 82], ["phone-ja", "日本語", 88], ["phone-zh", "中文", 65]] as const;
 
-/** The part of the phone picture that the card lifts out. */
-function Crop({ file, height, width = 387.8, left = -13.9, top = -434.6 }: { file: string; height: number; width?: number; left?: number; top?: number }) {
-  return <div className={styles.crop} style={{ height }}><img src={shot(file)} alt="" loading="lazy" decoding="async" style={{ width, left, top }} /></div>;
+/** The part of the phone picture that the card lifts out, cut beforehand (scripts/build-home-feature-crops.mjs): a tall picture
+    slid inside a clipped box has no height until it loads, so Safari counts it as off screen and never loads it. */
+function Crop({ file, height }: { file: string; height: number }) {
+  return <img className={styles.crop} src={shot(file.replace("phone-", "crop-"))} width={360} height={height} alt="" loading="lazy" decoding="async" />;
 }
 
 function Card({ title, lines, screens, phoneTop, popTop, tight = false, extra, children }: { title: string; lines: readonly [string, string]; screens: readonly string[]; phoneTop: number; popTop: number; tight?: boolean; extra?: ReactNode; children: ReactNode }) {
@@ -44,13 +45,13 @@ export default function HomeMenuFeatures() {
           <Card title="기간 할인" lines={["할인 가격과 남은 시간이", "저절로 보여요."]} screens={["phone-sale"]} phoneTop={-336} popTop={-75}><Crop file="phone-sale" height={109} /></Card>
           <Card title="4개 언어" lines={["외국인 손님도", "자기 말로 골라요."]} screens={LANGUAGES.map(([file]) => file)} phoneTop={-362} popTop={-99}
             extra={<div className={styles.languageNames}>{LANGUAGES.map(([file, name], index) => <span key={file}>{name}<b className={styles.language} style={{ "--turn": index } as CSSProperties}>{name}</b></span>)}</div>}>
-            <div className={styles.languageCrops}>{LANGUAGES.map(([file, , height, top], index) => <div key={file} className={styles.language} style={{ "--turn": index } as CSSProperties}><Crop file={file} height={height} top={top} /></div>)}</div>
+            <div className={styles.languageCrops}>{LANGUAGES.map(([file, , height], index) => <div key={file} className={styles.language} style={{ "--turn": index } as CSSProperties}><Crop file={file} height={height} /></div>)}</div>
           </Card>
           <Card title="광고" lines={["신메뉴와 이벤트를", "먼저 보여줘요."]} screens={["phone-ko"]} phoneTop={-316} popTop={-180} tight>
             <div className={styles.advert}><img src={shot("ad")} alt="" loading="lazy" decoding="async" /><b>새로 나왔어요<br />리얼 맛차 라떼</b></div>
           </Card>
-          <Card title="위젯" lines={["매장 소식을 사진과 함께", "메뉴 사이에 넣어요."]} screens={["phone-widget"]} phoneTop={-494} popTop={-117}><Crop file="phone-widget" height={193} width={410.5} left={-25.3} top={-620.2} /></Card>
-          <Card title="안내사항" lines={["와이파이도 인스타도", "한곳에 적어 두세요."]} screens={["phone-notice"]} phoneTop={-542} popTop={-61}><Crop file="phone-notice" height={83} width={557.1} left={-168.6} top={-1164.3} /></Card>
+          <Card title="위젯" lines={["매장 소식을 사진과 함께", "메뉴 사이에 넣어요."]} screens={["phone-widget"]} phoneTop={-494} popTop={-117}><Crop file="phone-widget" height={193} /></Card>
+          <Card title="안내사항" lines={["와이파이도 인스타도", "한곳에 적어 두세요."]} screens={["phone-notice"]} phoneTop={-542} popTop={-61}><Crop file="phone-notice" height={83} /></Card>
         </div>
       </div>
     </section>
