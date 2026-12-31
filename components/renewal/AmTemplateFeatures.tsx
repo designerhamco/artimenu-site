@@ -209,7 +209,8 @@ export default function AmTemplateFeatures({ features }: { features: readonly Te
         </div>
       </div>
       <div className="am-detail-fnav">
-        <span role="status" aria-live="polite" aria-atomic="true" aria-label={`${features[index]?.label} ${index + 1} / ${count}`}><b>{index + 1}</b> / {count}</span>
+        {/* The black button above already shows where you are, so the place in the row is only read out. */}
+        <span role="status" aria-live="polite" aria-atomic="true">{features[index]?.label} {index + 1} / {count}</span>
         <button type="button" aria-label="이전 기능" disabled={index === 0} onClick={() => api?.scrollPrev()}><ChevronLeft size={20} aria-hidden="true" /></button>
         <button type="button" aria-label="다음 기능" disabled={index === count - 1} onClick={() => api?.scrollNext()}><ChevronRight size={20} aria-hidden="true" /></button>
       </div>
