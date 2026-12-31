@@ -28,8 +28,7 @@ export default function OperationsPage() {
       <p className={`${shared.note} ${styles.note}`}>주문서 인쇄에는 영수증 프린터가 필요해요. <br />알림톡은 한 건에 {alimtalkPerMessage}원이에요.{CARD_READER_READY ? null : <> <br />카드 리더기 바로 결제는 준비하고 있어요.</>}</p>
       <StaffLines />
       <section className={shared.section} aria-labelledby="operations-kitchen">
-        <div className={shared.heading}><h2 id="operations-kitchen">“이거 누가 만들어요?”<br />묻지 않아도 돼요</h2></div>
-        <KitchenCards />
+        <KitchenCards heading={<div className={shared.heading}><h2 id="operations-kitchen">“이거 누가 만들어요?”<br />묻지 않아도 돼요</h2></div>} />
       </section>
       <section className={shared.section} aria-labelledby="operations-price">
         <div className={`${shared.free} ${styles.free}`}>

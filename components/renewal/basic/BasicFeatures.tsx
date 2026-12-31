@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { BASIC_ASSETS, BASIC_ORDER, BASIC_PASTED, ORDER_SCENE, orderTotal, won } from "@/lib/basic-page";
 import { HOME_ASSETS } from "@/lib/home-story";
 import { AiCard, CallCard, Card, Crop, FeatureCards, Phone, PhotoCard, QrCard, Shot } from "./FeatureCards";
@@ -23,9 +24,9 @@ function OrderCard() {
   );
 }
 
-export default function BasicFeatures() {
+export default function BasicFeatures({ heading }: { heading: ReactNode }) {
   return (
-    <FeatureCards count={8}>
+    <FeatureCards count={8} heading={heading}>
       <AiCard pasted={BASIC_PASTED} more={"레몬에이드 5,500원\n크루아상 4,200원\n소금빵 3,500원\n초코 쿠키 3,000원\n자몽티 5,800원"}
         groups={[{ title: "커피", items: [["아메리카노", "4,500"], ["카페라떼", "5,000"]] }, { title: "디저트", items: [["바스크 치즈케이크", "6,500"], ["티라미수", "7,000"]] }]} />
       <QrCard menu="리얼 맛차" shot={basic("look-matcha")} />

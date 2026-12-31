@@ -63,6 +63,6 @@ function FilterCard() {
   );
 }
 
-export default function KitchenCards() {
-  return <div className={styles.kitchen}><FeatureCards count={4}><FixedCard /><SplitCard /><MineCard /><FilterCard /></FeatureCards></div>;
+export default function KitchenCards({ heading }: { heading: ReactNode }) {
+  return <div className={styles.kitchen}><FeatureCards count={4} heading={heading}><FixedCard /><SplitCard /><MineCard /><FilterCard /></FeatureCards></div>;
 }

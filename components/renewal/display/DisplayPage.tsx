@@ -30,8 +30,7 @@ export default function DisplayPage() {
         <DisplayStrengths />
       </section>
       <section className={shared.section} aria-labelledby="display-features">
-        <div className={shared.heading}><h2 id="display-features">만들고, 띄우고, 부르는 것까지<br />메뉴판 하나로 돼요</h2></div>
-        <DisplayFeatures />
+        <DisplayFeatures heading={<div className={shared.heading}><h2 id="display-features">만들고, 띄우고, 부르는 것까지<br />메뉴판 하나로 돼요</h2></div>} />
         <p className={shared.note}>TV마다 인터넷 앱이나 TV 스틱이 하나씩 필요해요.</p>
       </section>
       <section className={shared.section} aria-labelledby="display-looks">
