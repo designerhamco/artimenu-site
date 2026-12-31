@@ -2,7 +2,7 @@
 import "../tokens.css";
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { HOME_ASSETS, HOME_SERVICES } from "@/lib/home-story";
+import { HOME_ASSETS, HOME_SERVICES, homePicture } from "@/lib/home-story";
 import { SERVICE_HOME_SECTIONS } from "@/lib/service-home-navigation";
 import HomeDeviceTurn from "./HomeDeviceTurn";
 import HomeTemplateWall from "./HomeTemplateWall";
@@ -24,7 +24,7 @@ export default function HomeStory() {
             {HOME_SERVICES.map(({ id, name, lines }) => (
               <Link key={id} id={SERVICE_HOME_SECTIONS[id]} href={`/templates?plan=${id}`} className={styles.card} data-card={id}>
                 <div className={styles.cardCopy}><h3 className={styles.cardTitle}>{name}</h3><p className={styles.cardText}>{lines[0]}<br />{lines[1]}</p></div>
-                <div className={styles.serviceArt} aria-hidden="true">{[1, 2, 3].map(n => <img key={n} src={`${HOME_ASSETS}service-${id}-${n}.webp`} alt="" loading="lazy" decoding="async" style={{ "--turn": n - 1 } as CSSProperties} />)}</div>
+                <div className={styles.serviceArt} aria-hidden="true">{[1, 2, 3].map(n => <img key={n} {...homePicture(`service-${id}-${n}`, 1400, 800)} alt="" loading="lazy" decoding="async" style={{ "--turn": n - 1 } as CSSProperties} />)}</div>
               </Link>
             ))}
           </div>

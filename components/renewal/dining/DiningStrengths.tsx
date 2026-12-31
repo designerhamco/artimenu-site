@@ -56,16 +56,12 @@ function Prices() {
 }
 
 function Cover() {
-  const { now, ref } = useTurns(DINING_COVERS.length, 2800, 2), strength = DINING_COVERS[now][1];
+  const { now, ref } = useTurns(DINING_COVERS.length, 3000);
+  const covers = (device: "" | "phone-") => DINING_COVERS.map((name, index) => <img key={name} src={`${DINING_ASSETS}cover-${device}${index}.webp`} alt="" loading="lazy" decoding="async" data-on={index === now || undefined} data-before={index === (now || DINING_COVERS.length) - 1 || undefined} />);
   return (
-    <Strength title="커버 페이지" lines={["메뉴를 펼치기 전에", "가게 분위기부터 전해요."]} art={ref}>
-      <div className={styles.tablet}>{DINING_COVERS.map(([color], index) => <img key={color} src={`${DINING_ASSETS}cover-${index}.webp`} alt="" loading="lazy" decoding="async" data-on={index === now || undefined} />)}</div>
-      <div className={`${styles.paper} ${styles.controls}`}>
-        <p>배경색</p>
-        <div className={styles.colors}>{DINING_COVERS.map(([color], index) => <i key={color} data-on={index === now || undefined} style={{ background: color }} />)}</div>
-        <p>진하기<span>{strength}%</span></p>
-        <div className={styles.range}><i style={{ width: `${strength}%` }} /></div>
-      </div>
+    <Strength title="커버 페이지" lines={["메뉴판 첫 장을", "우리 가게 얼굴로 꾸며요."]} art={ref}>
+      <div className={`${styles.device} ${styles.tablet}`}>{covers("")}</div>
+      <div className={`${styles.device} ${styles.phone}`}>{covers("phone-")}</div>
     </Strength>
   );
 }

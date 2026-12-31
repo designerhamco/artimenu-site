@@ -3,28 +3,16 @@ import type { SceneStep } from "./basic-page";
 /** 디스플레이 소개 페이지 (2026-12-29, canvas Display · DisplayM): copy, pictures and scene timing. See docs/display-page.md. */
 export const DISPLAY_ASSETS = "/assets/display-v1/";
 
-/** What one page of the menu can show; `video` plays promo.mp4. */
-export const DISPLAY_LAYOUTS = [
-  { name: "메뉴", picture: "screen-menu" },
-  { name: "사진과 메뉴", picture: "screen-split" },
-  { name: "사진", picture: "screen-photo" },
-  { name: "영상", picture: "video" },
-] as const;
+/** A video goes up, then plays. `typed` is the percent sent. */
+export const VIDEO_SCENE: readonly SceneStep[] = [{ ms: 900, k: "menu", typed: 0 }, ...[18, 41, 67, 88, 100].map((typed): SceneStep => ({ ms: 300, k: "menu", typed })), { ms: 8000, k: "video", typed: 100 }];
 
-/** Pages 1, 2 and 3 of the same menu, one for each TV. */
-export const DISPLAY_TV_PAGES = ["screen-photo", "screen-split", "screen-menu"] as const;
-export const DISPLAY_TV_NAMES = ["첫 번째 TV", "두 번째 TV", "세 번째 TV"] as const;
-/** `k` is "TV-page", both from 0: each TV in turn is moved on to its own page. */
-export const TV_SCENE: readonly SceneStep[] = DISPLAY_TV_PAGES.flatMap((_, tv) => [
-  { ms: 900, k: `${tv}-0` },
-  ...Array.from({ length: tv }, (__, page): SceneStep[] => [{ ms: 200, k: `${tv}-${page}`, hit: true }, { ms: 750, k: `${tv}-${page + 1}` }]).flat(),
-  { ms: tv === 2 ? 2700 : 500, k: `${tv}-${tv}` },
-]);
-/** The page TV `index` shows while TV `tv` is on `page`; TVs whose turn has not come show the first page. */
-export const tvPage = (index: number, tv: number, page: number) => (index < tv ? index : index === tv ? page : 0);
+/** One TV for each kind of page; "video" plays promo.mp4. */
+export const DISPLAY_KINDS = [["메뉴", "screen-menu"], ["사진", "page-pancake"], ["영상", "video"], ["사진과 메뉴", "page-dessert"]] as const;
 
-/** Size of the drawing for each TV, against the largest. */
-export const DISPLAY_SIZES = [[43, .56], [55, .74], [75, 1]] as const;
+/** Eight pages of one menu, the most it can hold (MENU_LIMITS.maxPagesPerSite), one for each TV. */
+export const DISPLAY_PAGES = ["screen-menu", "screen-split", "page-ade", "page-brunch", "page-pancake", "page-dessert", "promo", "page-set"] as const;
+/** `k` is how many TVs are on. */
+export const PAGES_SCENE: readonly SceneStep[] = [{ ms: 500, k: "0" }, ...DISPLAY_PAGES.map((_, index): SceneStep => ({ ms: index === DISPLAY_PAGES.length - 1 ? 5000 : 380, k: String(index + 1) }))];
 
 export const DISPLAY_ADDRESS = "artimenu-site.vercel.app/menu/summer-blue";
 export const ADDRESS_SCENE: readonly SceneStep[] = [

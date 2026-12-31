@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SlidersHorizontal } from "@/app/components/ui/site-icon";
-import { HOME_ASSETS, LOOK_STEPS, lookValuesAt, type LookKey } from "@/lib/home-story";
+import { homePicture, LOOK_STEPS, lookValuesAt, type LookKey } from "@/lib/home-story";
 import { prefersStill } from "./usePinned";
 import styles from "./home.module.css";
 
@@ -111,7 +111,7 @@ export default function HomeLookOptions() {
       <p key={step} className={`${styles.lead} ${styles.lookSay}`}>{current.say}</p>
       <div className={styles.lookBody}>
         <div className={styles.lookScreen} role="img" aria-label="옵션을 바꿀 때마다 달라지는 리얼 맛차 메뉴판">
-          {LOOK_STEPS.map((_, index) => seen || index === 0 ? <img key={index} src={`${HOME_ASSETS}look-${String(index).padStart(2, "0")}.webp`} width={1520} height={966} alt="" loading="lazy" decoding="async" data-state={index === applied ? "on" : index === previous ? "before" : undefined} /> : null)}
+          {LOOK_STEPS.map((_, index) => seen || index === 0 ? <img key={index} {...homePicture(`look-${String(index).padStart(2, "0")}`, 1520, 760)} width={1520} height={966} alt="" loading="lazy" decoding="async" data-state={index === applied ? "on" : index === previous ? "before" : undefined} /> : null)}
         </div>
         <div className={styles.lookPanel}>
           <div ref={chips} className={styles.lookChips} role="group" aria-label="바꿔 볼 옵션">

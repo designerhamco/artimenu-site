@@ -9,7 +9,7 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 test("every picture the 다이닝 page names exists", () => {
   const features = read("components/renewal/dining/DiningFeatures.tsx");
   const files = [
-    ...["hero", "other-basic"], ...DINING_PAGES.flatMap(page => [`tablet-${page}`, `phone-${page}`]), ...DINING_COVERS.map((_, index) => `cover-${index}`),
+    ...["hero", "other-basic"], ...DINING_PAGES.flatMap(page => [`tablet-${page}`, `phone-${page}`]), ...DINING_COVERS.flatMap((_, index) => [`cover-${index}`, `cover-phone-${index}`]),
     ...[...features.matchAll(/\bdining\("([a-z0-9-]+)"\)/g)].map(match => match[1]),
   ].map(name => `/assets/dining-v1/${name}.webp`);
   for (const file of [...files, ...DINING_LOOKS]) assert.ok(existsSync(new URL(`../public${file}`, import.meta.url)), file);

@@ -26,29 +26,22 @@
 
 /* 2. Three wide cards. */
 .big { left:0; top:56px; width:526px; }
-.layouts { right:14px; bottom:24px; display:grid; width:326px; grid-template-columns:repeat(4,1fr); gap:8px; padding:16px; box-shadow:0 20px 50px rgb(0 0 0 / 30%); }
-.layouts span { color:var(--muted); font-size:var(--site-type-13); line-height:1.5; font-weight:var(--ds-fw-bold); text-align:center; }
-.layouts i { display:block; margin-bottom:6px; border-radius:var(--ds-radius); box-shadow:inset 0 0 0 1px #d6d6d6; transition:box-shadow .25s; }
-.layouts svg { display:block; width:100%; height:auto; }
-.layouts span[data-on] { color:var(--ds-ink); }
-.layouts span[data-on] i { box-shadow:inset 0 0 0 2px var(--ds-ink); }
+.upload { right:14px; bottom:30px; width:300px; padding:18px 20px 20px; box-shadow:0 20px 50px rgb(0 0 0 / 30%); }
+.upload p { display:flex; justify-content:space-between; font-size:var(--site-type-17); line-height:1.5; font-weight:var(--ds-fw-bold); font-variant-numeric:tabular-nums; }
+.upload div { height:6px; margin-top:12px; overflow:hidden; border-radius:3px; background:#e2e2e2; }
+.upload i { display:block; height:100%; background:var(--ds-ink); transform-origin:0 50%; transition:transform .3s; }
 
-.trio { position:absolute; left:0; top:112px; display:grid; width:538px; grid-template-columns:repeat(3,1fr); gap:13px; }
-.trio .hang { position:relative; }
-.trio .tv { border-width:4px; border-bottom-width:5px; outline:3px solid transparent; outline-offset:3px; transition:outline-color .25s; }
-.trio [data-on] > .hang > .tv { outline-color:var(--ds-accent); }
-.turner { left:114px; top:266px; width:310px; padding:18px 20px; box-shadow:0 20px 50px rgb(0 0 0 / 18%); }
-.turner p { font-size:var(--site-type-18); line-height:1.5; font-weight:var(--ds-fw-heavy); }
-.turner div { display:flex; height:52px; align-items:center; justify-content:space-between; margin-top:12px; border-radius:var(--ds-radius); box-shadow:inset 0 0 0 1px #d6d6d6; font-size:var(--site-type-17); font-weight:var(--ds-fw-bold); }
-.turner i { display:grid; width:52px; height:52px; place-items:center; border-radius:var(--ds-radius); transition:background .15s; }
-.turner i[data-hit] { background:#e2e2e2; }
-
-.growing { left:9px; top:70px; width:520px; transform-origin:50% 0; transition:transform .9s cubic-bezier(.3,.75,.2,1); }
-.growing .poles { width:100px; height:240px; margin-left:-50px; }
-.growing :is(.poles::before,.poles::after) { width:5px; }
-.inches { left:50%; bottom:22px; display:flex; padding:6px; transform:translateX(-50%); box-shadow:0 14px 34px rgb(0 0 0 / 16%); white-space:nowrap; }
-.inches b { padding:7px 18px; border-radius:var(--ds-radius); color:var(--muted); font-size:var(--site-type-16); line-height:1.5; font-weight:var(--ds-fw-bold); transition:background .3s,color .3s; }
-.inches b[data-on] { background:var(--ds-ink); color:#fff; }
+/* TVs on a wall: one for each kind of page, then one for each of the eight pages. */
+:is(.kinds,.wall) { position:absolute; left:0; display:grid; width:538px; list-style:none; text-align:center; }
+:is(.kinds,.wall) .hang { position:relative; }
+.kinds { top:42px; grid-template-columns:1fr 1fr; gap:18px 18px; font-size:var(--site-type-16); line-height:1.5; font-weight:var(--ds-fw-bold); }
+.kinds .hang { margin-bottom:8px; }
+.wall { top:140px; grid-template-columns:repeat(4,1fr); gap:22px 12px; color:var(--muted); font-size:var(--site-type-15); line-height:1.5; font-weight:var(--ds-fw-bold); }
+.wall .poles { width:36px; height:150px; margin-left:-18px; }
+.wall li { transition:color .3s; }
+.wall [data-on] { color:var(--ds-ink); }
+.wall .hang { margin-bottom:6px; }
+.wall .tv { border-width:3px; border-bottom-width:4px; box-shadow:0 0 0 1px #3a3c41,0 10px 20px rgb(0 0 0 / 16%); }
 
 /* 3. Feature cards: a dimmed TV behind the lifted part. */
 .back { left:-270px; top:-180px; width:540px; }
@@ -97,12 +90,9 @@
   .row .tv { border-width:4px; border-bottom-width:5px; box-shadow:0 0 0 1px #3a3c41,0 12px 26px rgb(0 0 0 / 16%); }
   .row .poles { width:72px; height:64px; margin-left:-36px; }
   .row :is(.poles::before,.poles::after) { width:4px; }
-  :is(.big,.trio,.growing) .poles { mask-image:linear-gradient(transparent,#000 80%); }
+  :is(.big,.wall) .poles { mask-image:linear-gradient(transparent,#000 80%); }
   .big .poles { height:50px; }
-  .trio .poles { height:70px; }
-  .growing .poles { height:66px; }
-  .trio { top:76px; }
-  .turner { top:236px; }
+  .wall .poles { height:100px; }
   :is(.back,.colored,.board,.browser.browser,.item.item) { left:-206px; width:412px; }
   /* the address is longer since 2026-12-30 (artimenu-site.vercel.app): one step smaller so it fits the narrower window */
   .address { font-size:var(--site-type-15); }

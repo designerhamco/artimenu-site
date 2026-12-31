@@ -125,10 +125,10 @@
   .am .am-ctools > .am-crow:first-child { border-bottom: 0; }
   .am .am-crow-end, .am .am-cfilters { display: none; }
   .am .am-cmobile { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .am .am-cmobile > .am-csearch { flex: 1; width: auto; height: 44px; }
-  .am .am-cmobile > .am-csearch > input { font-size: 16px; }
+  /* An input asks for about 20 letters of width, which differs per phone: let the box shrink below it. */
+  .am .am-cmobile > .am-csearch { flex: 1 1 0; min-width: 0; width: auto; height: 44px; }
+  .am .am-cmobile > .am-csearch > input { width: 0; font-size: 16px; }
   .am .am-cmobile > .am-dd { height: 44px; padding: 0 12px; }
-  .am .am-cmobile > .am-csearch { width: auto; }
   .am.am-cband { margin-top: 40px; padding: 22px 20px; }
   .am.am-cband > .am-btn { width: 100%; }
 }
