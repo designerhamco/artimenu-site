@@ -24,7 +24,7 @@
 .am .am-mfa-qr { display: flex; gap: 16px; align-items: center; margin-top: 12px; }
 .am .am-mfa-qr img { width: 128px; height: 128px; padding: 6px; border: 1px solid var(--ds-line, #e2e2e2); background: #fff; flex: none; }
 .am .am-mfa-key { display: grid; gap: 6px; min-width: 0; font-size: 13px; color: var(--ds-ink-2, #555); }
-.am .am-mfa-key code { display: block; padding: 8px 10px; background: var(--ds-bg-2, #f6f6f6); border-radius: var(--ds-radius, 4px); font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: var(--ds-ink, #000); letter-spacing: .04em; overflow-wrap: anywhere; }
+.am .am-mfa-key code { display: block; padding: 8px 10px; border: 1px solid var(--ds-line, #e2e2e2); background: #fff; border-radius: var(--ds-radius, 4px); font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: var(--ds-ink, #000); letter-spacing: .04em; overflow-wrap: anywhere; }
 .am .am-mfa-code { margin-left: 36px; }
 @media (max-width: 639px) {
   .am .am-code-cell { height: 52px; font-size: 24px; }

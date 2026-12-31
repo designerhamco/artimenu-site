@@ -55,9 +55,7 @@
 .am .am-apply-phone .am-select { padding-right: 32px; background-position: right 10px center; }
 
 /* Business verification */
-.am .am-apply-verify { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 18px 20px; border-radius: var(--ds-radius); background: #f6f6f6; }
-.am .am-apply-verify[data-state="verified"] { background: #f6f6f6; }
-.am .am-apply-verify[data-state="failed"] { background: #f6f6f6; }
+.am .am-apply-verify { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 18px 20px; border-radius: var(--ds-radius); border: 1px solid var(--ds-line, #e2e2e2); background: #fff; }
 .am .am-apply-verify-copy { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
 .am .am-apply-verify-copy > svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--ds-success); }
 .am .am-apply-verify[data-state="failed"] .am-apply-verify-copy > svg { color: var(--am-danger); }
@@ -96,7 +94,7 @@
 .am .am-apply-today { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; }
 .am .am-apply-today > span { color: var(--am-ink); font-size: 15px; font-weight: 600; }
 .am .am-apply-today > strong { color: var(--am-ink); font-size: 30px; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-.am .am-apply-trial { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: var(--ds-radius); background: #f6f6f6; color: var(--am-ink-2); font-size: 14px; line-height: 1.5; }
+.am .am-apply-trial { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: var(--ds-radius); background: var(--ds-notice-success); color: var(--am-ink-2); font-size: 14px; line-height: 1.5; }
 .am .am-apply-trial > svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--ds-success); }
 .am .am-apply-trial b { display: block; color: var(--am-ink); font-weight: 700; }
 .am .am-apply-agree { display: grid; gap: 10px; }

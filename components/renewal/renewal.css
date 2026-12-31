@@ -383,7 +383,7 @@
 .am .am-image-row[data-size="lg"] .am-image-thumb { width: 72px; height: 72px; border-radius: 0; }
 
 /* ---------- Muted panel (master switch) ---------- */
-.am .am-panel { padding: 16px 20px; border-radius: var(--ds-radius); background: var(--am-canvas); }
+.am .am-panel { padding: 16px 20px; border-radius: var(--ds-radius); border: 1px solid var(--ds-line, #e2e2e2); background: #fff; }
 @media (max-width: 639px) { .am .am-panel { padding: 14px 16px; } }
 
 /* ---------- Device tiles ---------- */
@@ -802,7 +802,7 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-edit-title > p { margin: 0; overflow: hidden; font-size: 13px; color: var(--am-muted); text-overflow: ellipsis; white-space: nowrap; }
 .am .am-edit-title > h2 { margin: 0; overflow: hidden; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; text-overflow: ellipsis; white-space: nowrap; }
 .am .am-edit-actions { display: flex; flex: none; align-items: center; gap: 8px; }
-.am .am-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-radius: var(--ds-radius); background: #f6f6f6; color: var(--am-danger); font-size: 14px; }
+.am .am-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-radius: var(--ds-radius); background: var(--ds-notice-error); color: var(--am-danger); font-size: 14px; }
 .am .am-confirm > span { margin-right: auto; }
 
 /* Fields used by the file-local helpers */
@@ -841,7 +841,7 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 .am .am-tile-cell { min-width: 0; }
 .am .am-switch-row[data-variant="tile"] { padding: 12px 16px; border: 1px solid var(--am-line); border-radius: var(--ds-radius); }
-.am .am-switch-row[data-variant="muted"] { padding: 14px 16px; border-radius: var(--ds-radius); background: var(--am-canvas); }
+.am .am-switch-row[data-variant="muted"] { padding: 14px 16px; border-radius: var(--ds-radius); border: 1px solid var(--ds-line, #e2e2e2); background: #fff; }
 
 /* Option / column lists */
 .am .am-option-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -1036,7 +1036,7 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-pagination > button:hover:not(:disabled) { background: var(--am-canvas); }
 .am .am-pagination > button[aria-current="page"] { background: var(--am-ink); color: #fff; font-weight: 600; }
 .am .am-pagination > button:disabled { color: var(--am-faint); cursor: not-allowed; }
-.am .am-confirm-neutral { background: var(--am-canvas); color: var(--am-ink-2); }
+.am .am-confirm-neutral { background: var(--ds-notice-info); color: var(--am-ink-2); }
 
 @media (max-width: 767px) {
   .am .am-design-launch { grid-template-columns: minmax(0, 1fr); }
@@ -1227,7 +1227,7 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-publish-radio { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--am-ink); cursor: inherit; }
 .am .am-publish-option > strong { font-size: 17px; font-weight: 600; }
 .am .am-publish-desc { font-size: 14px; line-height: 1.5; color: var(--am-muted); }
-.am .am-publish-address { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 16px; border-radius: var(--ds-radius); background: var(--am-canvas); }
+.am .am-publish-address { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 16px; border-radius: var(--ds-radius); border: 1px solid var(--ds-line, #e2e2e2); background: #fff; }
 .am .am-publish-address-label { font-size: 13px; color: var(--am-muted); }
 .am .am-publish-address > strong { flex: 1; min-width: 0; overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .am .am-publish-address-actions { display: inline-flex; align-items: center; gap: 8px; }
@@ -1239,8 +1239,8 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-check-mark { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #f6f6f6; color: var(--am-warn-ink); font-size: 13px; font-weight: 700; }
 .am .am-check-row[data-ok] .am-check-mark { background: var(--am-live-bg); color: var(--am-live-ink); }
 .am .am-check-go { margin-left: auto; color: var(--am-ink); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.am .am-tip { display: flex; gap: 10px; margin: 0; padding: 14px 16px; border-radius: var(--ds-radius); background: var(--am-canvas); color: var(--am-ink-3); font-size: 14px; line-height: 1.55; }
-.am .am-tip > svg { flex: none; margin-top: 2px; color: var(--am-subtle); }
+.am .am-tip { display: flex; gap: 10px; margin: 0; padding: 14px 16px; border-radius: var(--ds-radius); background: var(--ds-notice-info); color: var(--am-ink-3); font-size: 14px; line-height: 1.55; }
+.am .am-tip > svg { flex: none; margin-top: 2px; color: #1f6fe5; }
 @media (max-width: 639px) {
   .am .am-publish-options { grid-template-columns: minmax(0, 1fr); }
   .am .am-publish-address > strong { flex-basis: 100%; }
@@ -1280,7 +1280,7 @@ body:has(.am.am-editor) [data-site-header] { background: #fff; box-shadow: none;
 .am .am-dpage-radio { flex: none; width: 18px; height: 18px; border: 1.5px solid #999; border-radius: 50%; box-sizing: border-box; }
 .am .am-dpage-tile[aria-pressed="true"] .am-dpage-radio { border: 5px solid var(--am-ink); }
 .am .am-dpage-tile-desc { font-size: 13px; line-height: 1.5; color: var(--am-muted); }
-.am .am-dpage-sub { display: grid; gap: 16px; padding: 16px; border-radius: var(--ds-radius); background: var(--am-canvas); }
+.am .am-dpage-sub { display: grid; gap: 16px; padding: 16px; border-radius: var(--ds-radius); border: 1px solid var(--ds-line, #e2e2e2); background: #fff; }
 .am .am-dpage-video { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--am-field-line); border-radius: var(--ds-radius); background: #fff; }
 .am .am-dpage-video-copy { display: grid; flex: 1; min-width: 0; gap: 2px; }
 .am .am-dpage-video-copy > strong { font-size: 14px; font-weight: 600; }
