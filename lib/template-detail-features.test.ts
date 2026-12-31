@@ -50,7 +50,7 @@ test("다이닝 상세는 다이닝이 지원하는 기능만 칩으로 보여 �
     if (!detail || !getTemplateDetailInfo(detail).multiPage) continue;
     checked += 1;
     const features = getTemplateDetailFeatures(detail);
-    assert.deepEqual(features.map(feature => feature.id), ["cover", "pages", "images", "prices", "widgets", "ads", "call", "order"], design.id);
+    assert.deepEqual(features.map(feature => feature.id), ["cover", "pages", "images", "prices", "sale", "widgets", "ads", "call", "order"], design.id);
     assert.equal(features[0].label, "커버 페이지", design.id);
     for (const feature of features) {
       assert.ok(feature.slides.length >= (feature.id === "widgets" ? 1 : 2), `${design.id}:${feature.id}`);

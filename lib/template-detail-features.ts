@@ -17,7 +17,7 @@ export function getDetailFeaturePresentation(template: PublicTemplateDetail) {
     cover: !info.display && capabilities.menuCover.coverMode !== "none",
     images: !info.display && capabilities.menuItemImages,
     prices: !info.display && !(album && !info.multiPage) && (capabilities.priceOptions || Boolean(capabilities.supportsBasicPriceColumns)),
-    sale: !info.display && capabilities.menuCover.coverMode === "section",
+    sale: !info.display,
     widgets: !info.display && capabilities.menuWidgets.enabled,
     ads: !info.display,
     call: info.features.smartCall,
@@ -118,6 +118,10 @@ function getDiningDetailFeatures(template: PublicTemplateDetail): TemplateDetail
     { id: "prices", label: "가격 옵션", on: supported.prices, note: null, slides: [
       { title: "잔과 보틀처럼 옵션별 가격", description: "같은 메뉴의 여러 구성을 옵션 이름과 가격으로 나눠 보여주세요.", image: diningShot("drink") },
       { title: "기본 가격은 깔끔하게", description: "옵션이 없는 메뉴는 하나의 가격으로 간결하게 안내해요.", image: diningShot("alacarte") },
+    ] },
+    { id: "sale", label: "기간 할인", on: supported.sale, note: null, slides: [
+      { title: "할인 가격과 남은 시간", description: "정해 둔 시간에만 할인 칩과 남은 시간이 나오고, 정가 옆에 할인 가격이 보여요.", image: diningShot("sale") },
+      { title: "옵션마다 다른 할인 가격", description: "잔과 보틀, R과 L처럼 가격 옵션별로 할인 가격을 정할 수 있어요.", image: diningShot("sale-options") },
     ] },
     { id: "widgets", label: "위젯", on: supported.widgets, note: null, slides: [
       { title: "사진과 글로 매장 소식", description: "메뉴 사이나 페이지 끝에 사진과 제목, 본문을 담은 위젯을 넣을 수 있어요.", image: diningShot("widget") },

@@ -13,7 +13,7 @@ for (const id of ["dining-sidebar", "dining-sidebar-album"] as const) {
       const preset = getStarterPreset(getStandardDesignSampleTemplateKey(design));
       const categories = preset.pages.flatMap((page, pageIndex) => page.categories.map((category, index) => ({...category,id:`category-${pageIndex}-${index}`,menu_page_id:`page-${pageIndex}`,priceColumns:[]})));
       const items = categories.flatMap(category => category.items.map((item,index)=>({...item,id:`${category.id}-item-${index}`,category_id:category.id,priceColumnValues:[]})));
-      const source = {locale,menuSite:{template_key:"dining_aube_table_b",settings:{},page_settings:{}},pageSettings:{},pages:preset.pages.map((page,index)=>({...page,id:`page-${index}`})),categories,items,featuredSlides:[],timeSales:[],priceOptions:[],widgets:[],traits:[],events:[],chefs:[],socialLinks:[]} as unknown as MenuPageData;
+      const source = {locale,initialNowMs:Date.UTC(2026,0,1),menuSite:{template_key:"dining_aube_table_b",settings:{},page_settings:{}},pageSettings:{},pages:preset.pages.map((page,index)=>({...page,id:`page-${index}`})),categories,items,featuredSlides:[],timeSales:[],priceOptions:[],widgets:[],traits:[],events:[],chefs:[],socialLinks:[]} as unknown as MenuPageData;
       const data = buildDefaultDesignPreview(source, design);
       assert.ok(data.items.every(item=>item.set_name),"all neutral sidebar items have English secondary names");
       const copy = JSON.stringify({pages:data.pages.map(p=>({title:p.title,description:p.description})),categories:data.categories.map(c=>({name:c.name,description:c.description}))});

@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { getStarterPreset } from "./menu-starter-presets";
 import { MAX_TIME_SALES_PER_MENU_SITE } from "./menu-time-sale-validation";
-import { getMaxTimeSalesForTemplate, isBasicTimeSaleTemplate } from "./menu-time-sales";
+import { getMaxTimeSalesForTemplate, isTimeSaleTemplate } from "./menu-time-sales";
 import { getCoverDescription, getCoverTabLabel, getCoverToggleLabel, getTemplateCapabilities, type TemplateMenuCoverMode } from "./template-capabilities";
 import { mergeTypographySettings } from "./template-typography-presets";
 import { getTemplateByKey } from "./templates";
@@ -81,16 +81,16 @@ test("launch template typography defaults and Display-only size control stay exp
   assert.equal(displayCapabilities.itemBadges, true);
   assert.equal(displayCapabilities.priceOptions, true);
   assert.equal(displayCapabilities.menuCover.coverMode, "none");
-  assert.equal(isBasicTimeSaleTemplate("display_menu_a"), true);
+  assert.equal(isTimeSaleTemplate("display_menu_a"), true);
   assert.equal(getMaxTimeSalesForTemplate("display_menu_a"), MAX_TIME_SALES_PER_MENU_SITE);
   assert.equal(displayTypography.korean_font_key, "pretendard");
   assert.equal(displayTypography.english_font_key, "alata");
 });
 
 test("active time-sale templates share the same menu-level limit", () => {
-  for (const templateKey of ["display_menu_a", ...Object.keys(BASIC_FEATURE_EXPECTATIONS)]) {
+  for (const templateKey of ["display_menu_a", "dining_aube_table_a", "dining_aube_table_b", ...Object.keys(BASIC_FEATURE_EXPECTATIONS)]) {
     const maxTimeSales = getMaxTimeSalesForTemplate(templateKey);
-    if (isBasicTimeSaleTemplate(templateKey)) {
+    if (isTimeSaleTemplate(templateKey)) {
       assert.equal(maxTimeSales, MAX_TIME_SALES_PER_MENU_SITE, `${templateKey}: time-sale limit`);
     }
   }
