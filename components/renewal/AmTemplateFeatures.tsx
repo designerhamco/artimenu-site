@@ -4,7 +4,7 @@ import "./template-detail.css";
 
 import Image from "next/image";
 import useEmblaCarousel from "embla-carousel-react";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from "react";
 
 import { ChevronLeft, ChevronRight } from "@/app/components/ui/site-arrow";
 import { Pause, Play } from "@/app/components/ui/site-icon";
@@ -13,6 +13,11 @@ import type { DetailSpot, TemplateDetailFeature } from "@/lib/template-detail-fe
 const SIZES = "(min-width: 1200px) 900px, (min-width: 768px) 60vw, 100vw";
 const FRAME_MS = 2200;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const watchCalm = (changed: () => void) => {
+  const query = matchMedia("(prefers-reduced-motion: reduce)");
+  query.addEventListener("change", changed);
+  return () => query.removeEventListener("change", changed);
+};
 
 function PlayButton({ paused, active, onToggle }: { paused: boolean; active: boolean; onToggle: () => void }) {
   return <button type="button" className="am-detail-fplay" aria-label={paused ? "재생" : "정지"} tabIndex={active ? 0 : -1} onClick={onToggle}>
@@ -36,18 +41,27 @@ function spotStyle(spot: DetailSpot): CSSProperties {
   return { left: `${left}%`, top: `${top}%`, width: `${Math.min(100, x + width + padX) - left}%`, height: `${Math.min(100, y + height + padY) - top}%` };
 }
 
+/** Coming closer never pushes the box off the screen: it grows from the side it is near and stops when it fills the screen. */
+function zoomStyle([x, y, width, height]: DetailSpot): CSSProperties {
+  const from = (start: number, size: number) => `${size >= 96 ? 50 : Math.min(100, Math.max(0, start / (100 - size) * 100))}%`;
+  return { "--spot-x": from(x, width), "--spot-y": from(y, height), "--spot-fit": (94 / Math.max(width, height)).toFixed(2) } as CSSProperties;
+}
+
 /** One feature's screen. Everything starts from the plain menu, then changes, highlights or opens by itself. */
 function FeatureStage({ feature, active, visible }: { feature: TemplateDetailFeature; active: boolean; visible: boolean }) {
   const { kind, frames, spot } = feature;
-  const [paused, setPaused] = useState(false);
+  const still = useSyncExternalStore(watchCalm, calm, () => false);
+  const [choice, setChoice] = useState<boolean | null>(null);
   const [frame, setFrame] = useState(0);
   const [lit, setLit] = useState(false);
   const moving = kind === "video" || kind === "tap" || (kind === "frames" && frames.length > 1);
+  // Paused from the start when the device asks for less motion, until the button is pressed.
+  const paused = choice ?? still;
   const running = active && visible && !paused;
+  // Coming to or leaving a feature puts it back to its first screen.
+  const [wasActive, setWasActive] = useState(active);
+  if (wasActive !== active) { setWasActive(active); setFrame(0); setLit(false); setChoice(null); }
 
-  useEffect(() => { if (active && moving && calm()) setPaused(true); }, [active, moving]);
-  // Leaving a feature puts it back to its first screen.
-  useEffect(() => { if (!active) { setFrame(0); setLit(false); setPaused(false); } }, [active]);
   useEffect(() => {
     if (kind !== "spot" || !active || !visible) return;
     const timer = setTimeout(() => setLit(true), calm() ? 0 : 900);
@@ -68,7 +82,7 @@ function FeatureStage({ feature, active, visible }: { feature: TemplateDetailFea
   </span>)}</div>;
 
   const label = frames[frame]?.label;
-  const origin = spot ? { "--spot-x": `${spot[0] + spot[2] / 2}%`, "--spot-y": `${spot[1] + spot[3] / 2}%` } as CSSProperties : undefined;
+  const origin = spot ? zoomStyle(spot) : undefined;
   return <>
     <div className="am-detail-fscene" data-zoom={kind === "spot" && lit ? "" : undefined} style={origin}>
       {kind === "video" ? <FeatureVideo feature={feature} running={running} />
@@ -77,7 +91,7 @@ function FeatureStage({ feature, active, visible }: { feature: TemplateDetailFea
       {kind === "tap" && spot ? <i className="am-detail-ftap" data-on={lit && frame === 0 || undefined} style={{ left: `${spot[0] + spot[2] / 2}%`, top: `${spot[1] + spot[3] / 2}%` }} aria-hidden="true" /> : null}
     </div>
     {label ? <span className="am-detail-flabel" aria-hidden="true">{label}</span> : null}
-    {moving ? <PlayButton paused={paused} active={active} onToggle={() => setPaused(value => !value)} /> : null}
+    {moving ? <PlayButton paused={paused} active={active} onToggle={() => setChoice(!paused)} /> : null}
   </>;
 }
 

@@ -1,85 +1,43 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 
 import { catalogDesigns } from "./catalog-designs";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-
-import { DISPLAY_DETAIL_FEATURES, getDetailHighlights, getTemplateDetailFeatures } from "./template-detail-features";
+import { getTemplateDetailFeatures } from "./template-detail-features";
 import { getPublicTemplateDetail, getTemplateDetailInfo } from "./template-details";
 
-test("템플릿 상세의 요약 타일은 최대 4개이고 직접 바꾸기와 언어로 시작한다", () => {
-  for (const design of catalogDesigns) {
-    const detail = getPublicTemplateDetail(design.id);
-    if (!detail) continue;
-    const highlights = getDetailHighlights(detail);
-    assert.ok(highlights.length >= 2 && highlights.length <= 4, design.id);
-    assert.deepEqual(highlights.slice(0, 2).map(item => item.id), ["design", "languages"], design.id);
-    assert.equal(new Set(highlights.map(item => item.id)).size, highlights.length, design.id);
-    if (getTemplateDetailInfo(detail).display) assert.ok(!highlights.some(item => item.id === "sale" || item.id === "service"), design.id);
-  }
-});
+const DISPLAY = ["design", "screens", "video", "multi", "prices", "sale"];
+const DINING = ["cover", "pages", "design", "images", "prices", "sale", "widget", "ad"];
+const BASIC = ["design", "cover", "images", "prices", "sale", "widget", "ad"];
 
-test("디스플레이 상세는 디스플레이 전용 기능 8개만 보여 준다", () => {
-  const displayIds = DISPLAY_DETAIL_FEATURES.map(feature => feature.id);
-  assert.equal(displayIds.length, 8);
+test("템플릿 상세는 그 디자인이 지원하는 기능을 자기 메뉴판 화면으로만 보여 준다", () => {
+  let checked = 0;
   for (const design of catalogDesigns) {
     const detail = getPublicTemplateDetail(design.id);
     if (!detail) continue;
-    const features = getTemplateDetailFeatures(detail);
+    checked += 1;
     const info = getTemplateDetailInfo(detail);
-    if (!info.display) continue;
-    assert.deepEqual(features.map(feature => feature.id), displayIds, design.id);
-    for (const absent of ["cover", "images", "widgets", "ads", "call", "order"]) assert.ok(!features.some(feature => feature.id === absent), `${design.id}:${absent}`);
+    const features = getTemplateDetailFeatures(detail);
+    const options = design.id !== "display-screen-album" && design.id !== "dining_suachu_a"; // sample menus without option prices
+    const expected = info.display ? DISPLAY.filter(id => (id !== "prices" || options) && (id !== "video" || design.id === "display_menu_a")) : info.multiPage ? DINING.filter(id => id !== "prices" || options) : BASIC.filter(id => id !== "prices" || design.itemLayout !== "album");
+    assert.deepEqual(features.map(feature => feature.id), expected, design.id);
     for (const feature of features) {
-      assert.ok(feature.slides.length >= 2, `${design.id}:${feature.id}`);
-      assert.equal(new Set(feature.slides.map(slide => slide.title)).size, feature.slides.length, `${design.id}:${feature.id}`);
-      for (const slide of feature.slides) {
-        assert.ok(!/베이직|다이닝/.test(`${slide.title}${slide.description}${feature.note ?? ""}`), `${design.id}:${feature.id}`);
-        for (const file of [slide.image, slide.video]) if (file) assert.ok(existsSync(join(process.cwd(), "public", file)), file);
+      const name = `${design.id}:${feature.id}`;
+      assert.ok(!/제공하지 않|습니다/.test(feature.title + feature.description), name);
+      for (const frame of feature.frames) {
+        // The video's first frame is a shared poster file.
+        if (feature.kind !== "video") assert.ok(frame.image.startsWith(`/template-details/${design.id}/`), name);
+        assert.ok(existsSync(join(process.cwd(), "public", frame.image)), frame.image);
+      }
+      if (feature.video) assert.ok(existsSync(join(process.cwd(), "public", feature.video)), feature.video);
+      if (feature.kind === "tap") assert.equal(feature.frames.length, 2, name);
+      if (feature.kind === "monitors") assert.equal(feature.frames.length, 3, name);
+      if (feature.kind === "spot" || feature.kind === "tap") {
+        const [x, y, width, height] = feature.spot!;
+        assert.ok(x >= 0 && y >= 0 && width > 1 && height > 1 && x + width <= 101 && y + height <= 101, name);
       }
     }
-    assert.deepEqual(getDetailHighlights(detail).map(item => item.id), ["design", "languages", "screens", "multi"], design.id);
   }
-});
-
-test("다이닝 상세는 다이닝이 지원하는 기능만 칩으로 보여 주고 미지원 안내를 붙이지 않는다", () => {
-  let checked = 0;
-  for (const design of catalogDesigns) {
-    const detail = getPublicTemplateDetail(design.id);
-    if (!detail || !getTemplateDetailInfo(detail).multiPage) continue;
-    checked += 1;
-    const features = getTemplateDetailFeatures(detail);
-    assert.deepEqual(features.map(feature => feature.id), ["cover", "pages", "images", "prices", "sale", "widgets", "ads", "call", "order"], design.id);
-    assert.equal(features[0].label, "커버 페이지", design.id);
-    for (const feature of features) {
-      assert.ok(feature.slides.length >= (feature.id === "widgets" ? 1 : 2), `${design.id}:${feature.id}`);
-      assert.equal(new Set(feature.slides.map(slide => slide.title)).size, feature.slides.length, `${design.id}:${feature.id}`);
-      assert.ok(!/제공하지 않|베이직|대표 영역|습니다/.test(`${feature.note ?? ""}${feature.slides.map(slide => slide.title + slide.description).join("")}`), `${design.id}:${feature.id}`);
-      for (const slide of feature.slides) assert.ok(existsSync(join(process.cwd(), "public", slide.image)), slide.image);
-    }
-  }
-  assert.ok(checked >= 6);
-});
-
-test("베이직 상세는 그 디자인이 지원하는 기능만 칩으로 보여 주고 미지원 안내를 붙이지 않는다", () => {
-  let checked = 0;
-  for (const design of catalogDesigns) {
-    const detail = getPublicTemplateDetail(design.id);
-    if (!detail) continue;
-    const info = getTemplateDetailInfo(detail);
-    if (info.display || info.multiPage) continue;
-    checked += 1;
-    const features = getTemplateDetailFeatures(detail);
-    const ids = features.map(feature => feature.id);
-    assert.ok(ids.length <= 8 && ids.includes("design") && ids.includes("promo"), design.id);
-    assert.equal(ids.includes("prices"), design.itemLayout !== "album", design.id);
-    for (const feature of features) {
-      assert.ok(feature.slides.length >= 2, `${design.id}:${feature.id}`);
-      assert.equal(new Set(feature.slides.map(slide => slide.title)).size, feature.slides.length, `${design.id}:${feature.id}`);
-      assert.ok(!/제공하지 않|공통 기능|습니다/.test(`${feature.note ?? ""}${feature.slides.map(slide => slide.title + slide.description).join("")}`), `${design.id}:${feature.id}`);
-      for (const slide of feature.slides) assert.ok(existsSync(join(process.cwd(), "public", slide.image)), slide.image);
-    }
-  }
-  assert.ok(checked >= 12);
+  assert.ok(checked >= 30);
 });

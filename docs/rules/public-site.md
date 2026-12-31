@@ -17,7 +17,7 @@
 - 아직 안 되는 것은 된다고 하지 않는다. 카드 리더기 바로 결제는 `CARD_PAYMENT_PROVIDERS`에 `ready`가 생길 때까지 준비 중이다.
 - 가격은 코드의 가격표에서 읽는다(`serviceTierPricebook`, [요금 기준](../service-pricing-contract.md)).
   같은 서비스 안에서는 기본·디자인 템플릿의 가격과 이용 범위가 같다.
-- 템플릿 상세는 그 디자인이 지원하는 기능만 보여 준다(`getTemplateDetailFeatures`). 그림은 실제 메뉴 화면을 찍은 것이다.
+- 템플릿 상세는 그 디자인이 지원하는 기능만, 그 템플릿 자신의 메뉴판을 찍은 화면으로 보여 준다(`getTemplateDetailFeatures`, `lib/template-detail-shots.json`). 템플릿끼리 화면을 나눠 쓰지 않는다. 다국어·호출·주문·픽업 대기판은 넣지 않는다.
   렌더러나 대기판이 바뀌면 다시 찍는다. 찍을 때만 넣은 예시 사진은 스타터에 저장하지 않는다.
 - 기능 칩이 옆으로 넘칠 때(1024px 미만)는 더 있는 쪽에만 넘기기 화살표를 보인다. 키보드로는 칩을 바로 고른다.
 - 새 템플릿은 `lib/template-release.ts`에 날짜를 적으면 30일 동안 NEW가 붙는다.
