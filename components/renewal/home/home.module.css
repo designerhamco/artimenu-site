@@ -284,6 +284,9 @@ a.card[data-card="basic"] { grid-column:1/-1; height:396px; scroll-margin-top:ca
   .cardTitle { font-size:var(--site-type-28); }
 }
 
+/* Away from the screen nothing moves (HomeNear). */
+.story [data-near="false"] *,.story [data-near="false"] *::before,.story [data-near="false"] *::after { animation:none !important; }
+
 @media (max-width:767px) {
   .column,.look { width:auto; margin-inline:20px; }
   .title { font-size:var(--site-type-26); line-height:1.35; }

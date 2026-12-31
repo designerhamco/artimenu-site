@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { HERO_CAFE_CHAPTERS, HERO_CAFE_PHOTOS, HERO_CAFE_SCREENS, HERO_CHAPTER_DURATION_MS, HERO_TEMPLATE_SCREENS, HERO_COUNTER_TIMELINE, HERO_PHONE_TIMELINE, HERO_PLAYBACK_MS, heroTween, heroPlaybackAt, heroPlaybackStartMs, heroSceneAtScroll, heroSceneScroll, heroSegmentProgressAt, heroSaleZoom, heroSaleHighlightAt, heroScreenMatrix, heroScaleQuad, heroTemplateAt, heroPulseAt, type HeroQuad, type HeroScreenRect } from "@/lib/hero-cafe-motion";
+import { HERO_CAFE_CHAPTERS, HERO_CAFE_PHOTOS, HERO_CAFE_SCREENS, HERO_CHAPTER_DURATION_MS, HERO_CHAPTER_PLAYBACK_MS, HERO_TEMPLATE_SCREENS, HERO_COUNTER_TIMELINE, HERO_PHONE_TIMELINE, HERO_PLAYBACK_MS, heroTween, heroPlaybackAt, heroPlaybackStartMs, heroSceneAtScroll, heroSceneScroll, heroSegmentProgressAt, heroSaleZoom, heroSaleHighlightAt, heroScreenMatrix, heroScaleQuad, heroTemplateAt, heroPulseAt, type HeroQuad, type HeroScreenRect } from "@/lib/hero-cafe-motion";
 import styles from "./HomeHeroMotion.module.css";
 import HeroMobileMenu from "./HeroMobileMenu";
 import HeroSaleHighlight from "./HeroSaleHighlight";
@@ -34,11 +34,20 @@ function getServerReducedMotion() {
   return false;
 }
 
-function Screen({ quad, width=1280, height=800, children, phone=false }: { quad: HeroQuad; width?: number; height?: number; children: ReactNode; phone?: boolean }) {
-  return <div className={styles.screen} data-hero-screen style={{width,height,transform:heroScreenMatrix(quad,width,height),borderRadius:phone?0:8}}>{children}</div>;
+/** `shrink` lays the same screen out smaller (phones); the matrix stretches it back onto the photo. */
+function Screen({ quad, width=1280, height=800, children, phone=false, shrink=1 }: { quad: HeroQuad; width?: number; height?: number; children: ReactNode; phone?: boolean; shrink?: number }) {
+  const w=width/shrink,h=height/shrink;
+  return <div className={styles.screen} data-hero-screen style={{width:w,height:h,transform:heroScreenMatrix(quad,w,h),borderRadius:phone?0:8/shrink}}>{shrink===1?children:<div style={{width,height,zoom:1/shrink}}>{children}</div>}</div>;
 }
 function CapturedScreen({ selected }: { selected: number }) {
   return <AnimatePresence initial={false}><motion.img key={selected} data-hero-capture src={`${ASSETS}screen-${HERO_TEMPLATE_SCREENS[selected]}.webp`} width={1280} height={800} alt="" draggable={false} className={styles.captured} initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:.6,ease:"easeOut"}}/></AnimatePresence>;
+}
+
+/** The mask covers only the screen it cuts, not the whole photo: a masked box costs memory for its full size. */
+function maskBox(quad: HeroQuad, flat: boolean, shrink: number) {
+  const xs=quad.map(point=>point[0]),ys=quad.map(point=>point[1]),left=Math.floor(Math.min(...xs))-8,top=Math.floor(Math.min(...ys))-8;
+  const width=Math.ceil(Math.max(...xs))+8-left,height=Math.ceil(Math.max(...ys))+8-top,px=(value:number)=>`${value/shrink}px`;
+  return {left:px(left),top:px(top),width:px(width),height:px(height),maskSize:flat?`${px(1536)} ${px(1024)}`:`${px(4608)} ${px(1536)}`,maskPosition:`${px((flat?0:-1536)-left)} ${px((flat?0:-256)-top)}`,"--mask-x":px(-left),"--mask-y":px(-top)} as CSSProperties;
 }
 
 export default function HomeHeroMotion() {
@@ -74,12 +83,20 @@ export default function HomeHeroMotion() {
     let active=true;
     void (async()=>{
       for(let index=1;index<HERO_SCENE_STILLS.length&&active;index++){
-        await Promise.all(HERO_SCENE_STILLS[index].map(name=>{const image=new Image();image.src=`${HERO_MOBILE_ASSETS}${name}.webp`;return image.decode().catch(()=>{});}));
+        await Promise.all(HERO_SCENE_STILLS[index].map(name=>{const image=new Image();image.src=`${HERO_MOBILE_ASSETS}${name}.webp`;return new Promise<void>(done=>{image.onload=image.onerror=()=>done();});}));
         ready.current[index]=true;
       }
     })();
     return()=>{active=false;};
   },[loaded]);
+  // Phones and portrait screens hold two scenes at most and none once the hero is well past: four scenes of photos and screens
+  // kept 600MB alive below, and a fast swipe through the page made iPhones close it (2026-12-31).
+  const [far,setFar]=useState(false),[settled,setSettled]=useState(0);
+  useEffect(()=>{
+    const observer=new IntersectionObserver(entries=>setFar(!entries[entries.length-1].isIntersecting),{rootMargin:"60% 0px"});
+    if(root.current)observer.observe(root.current);
+    return()=>observer.disconnect();
+  },[]);
   const clock=useRef(0), touching=useRef(false), lastScroll=useRef(0);
   const seek=useCallback((ms:number)=>{clock.current=Math.min(HERO_PLAYBACK_MS-1,Math.max(0,ms));setElapsed(clock.current);},[]);
   const sceneTop=useCallback((index:number)=>{
@@ -126,6 +143,10 @@ export default function HomeHeroMotion() {
   // Adjusted while rendering (guarded), so no extra effect pass is needed.
   const missingChapters=[chapter,...(loaded?[(chapter+1)%HERO_CAFE_CHAPTERS.length]:[])].filter(index=>!preparedChapters.includes(index));
   if(missingChapters.length)setPreparedChapters([...preparedChapters,...missingChapters]);
+  // The one-second fade is over by the scene's own clock, or at once when the hero is away: coming back must not open dark.
+  if(settled!==chapter&&(far||localProgress*HERO_CHAPTER_PLAYBACK_MS[chapter]>1100))setSettled(chapter);
+  // While a scene fades in, the one it came from stays; once settled, the next one waits behind it.
+  const light=stacked||flat===true,held=(index:number)=>!light||(!far&&(index===chapter||index===(settled===chapter?chapter+1:settled)));
   if(chapter!==0&&restart.atStart)setRestart({...restart,atStart:false});
   useEffect(()=>{
     const update=()=>{
@@ -175,30 +196,32 @@ export default function HomeHeroMotion() {
     const zoom=reduced?1:(1+(HERO_SCENE_GROWTH-1)*progressFor(index))*(index===3?1+phoneZoom*.16:1)*(1+(index===1?heroSaleZoom(t,size.width):0));
     return heroDeviceCamera({...size,stacked},item.image,focus,zoom);
   };
+  // Phones lay the scene out at half size and scale it up by as much, so its layers are a quarter of the pixels (2027-01-01).
+  const shrink=flat?2:1,place=(quad:HeroQuad)=>quad.map(([x,y])=>[x/shrink,y/shrink]) as unknown as HeroQuad;
   return <section ref={root} className={styles.story} data-hero-motion data-chapter={chapter} data-presentation={flat===null?"pending":flat?"stills":"photo"} data-autoplay={playing} data-template={selected} data-progress={localProgress.toFixed(3)} data-layout={stacked?"stacked":"side"} data-image-ready={loaded} data-in-view={inView} data-reduced={reduced} aria-label="매장에서 만나는 아티메뉴" style={{"--hero-content-left":`${size.contentLeft}px`,"--hero-content-width":`${size.contentWidth}px`} as CSSProperties}>
     <div ref={stage} className={styles.stage} data-rendering={(inView || elapsed === 0) && visible}>
       <div key={restart.revision} className={styles.scene} aria-hidden="true" inert>
         {HERO_CAFE_CHAPTERS.map(({ image }, index) => {
           const active = index === chapter;
-          if (flat === null ? !active : !preparedChapters.includes(index)) return null;
+          if (flat === null ? !active : !preparedChapters.includes(index) || !held(index)) return null;
           const camera = cameraFor(index);
-          return <motion.div key={image} className={styles.plane} initial={false} animate={{opacity:active?1:0}} transition={{duration:reduced?0:1,ease:"easeInOut"}} style={{zIndex:active?1:0}} data-hero-plane={image} data-active={active}>
+          return <motion.div key={image} className={styles.plane} initial={light&&active&&settled===index+1?{opacity:0}:false} animate={{opacity:active?1:0}} transition={{duration:reduced?0:1,ease:"easeInOut"}} style={{zIndex:active?1:0}} data-hero-plane={image} data-active={active}>
             <img src={flat?`${HERO_MOBILE_ASSETS}ambient.webp`:`${ASSETS}${HERO_CAFE_PHOTOS.venue}`} className={styles.ambient} data-hero-ambient alt=""/>
             <div className={styles.framing} data-hero-framing>
-            <motion.div className={styles.canvas} data-hero-canvas animate={camera} transition={{duration:reduced?0:.18,ease:[.22,1,.36,1]}}>
+            <motion.div className={styles.canvas} data-hero-canvas style={{width:1536/shrink,height:1024/shrink}} animate={{...camera,scale:camera.scale*shrink}} transition={{duration:reduced?0:.18,ease:[.22,1,.36,1]}}>
               <picture>
                 <source media={HERO_STACKED_MEDIA} srcSet={heroStackedPhoto(image)} data-hero-edge-source="stacked"/>
                 <source media={HERO_MOBILE_MEDIA} srcSet={`${HERO_MOBILE_ASSETS}${image}-background.webp`} data-hero-edge-source="mobile-flat"/>
                 {HERO_RESPONSIVE_COMPOSITIONS.map(source=><source key={source.profile} media={source.media} srcSet={source.sources[image]} data-hero-edge-source={source.profile}/>)}
-                <img ref={image==="venue"?firstPhoto:undefined} src={HERO_COMPOSITIONS[image]} className={styles.composition} data-hero-composition={image} width={4608} height={1536} alt="" style={{"--px":`${HERO_STACKED_PHOTOS[image].x}px`,"--py":`${HERO_STACKED_PHOTOS[image].y}px`,"--pw":`${HERO_STACKED_PHOTOS[image].width}px`,"--ph":`${HERO_STACKED_PHOTOS[image].height}px`} as CSSProperties} fetchPriority={active?"high":"low"} onLoad={()=>{if(image==="venue")setLoaded(true);}}/>
+                <img ref={image==="venue"?firstPhoto:undefined} src={HERO_COMPOSITIONS[image]} className={styles.composition} data-hero-composition={image} width={4608} height={1536} alt="" style={{"--px":`${HERO_STACKED_PHOTOS[image].x/shrink}px`,"--py":`${HERO_STACKED_PHOTOS[image].y/shrink}px`,"--pw":`${HERO_STACKED_PHOTOS[image].width/shrink}px`,"--ph":`${HERO_STACKED_PHOTOS[image].height/shrink}px`} as CSSProperties} fetchPriority={active?"high":"low"} onLoad={()=>{if(image==="venue")setLoaded(true);}}/>
               </picture>
-              {image==="venue"?<>{HERO_CAFE_SCREENS.televisions.map((quad,i)=><Screen key={i} quad={quad}><CapturedScreen selected={selected}/></Screen>)}<Screen quad={HERO_CAFE_SCREENS.venueTablet}><CapturedScreen selected={selected}/></Screen></>:null}
-              {image!=="venue"?<div className={styles.screenMask} style={{maskImage:flat?`url(${HERO_MOBILE_ASSETS}${image}-mask.png)`:`url(/assets/hero-cafe-v7/${image}-screen-mask.png)`}} data-hero-ui-mask={image} data-flat-mask={flat===true}>
-                <Screen quad={HERO_CAFE_SCREENS[image]} width={image==="phone"?390:image==="dining"?820:1280} height={image==="phone"?900:image==="dining"?512:800} phone={image==="phone"}>
+              {image==="venue"?<>{HERO_CAFE_SCREENS.televisions.map((quad,i)=><Screen key={i} quad={place(quad)} shrink={flat?3:1}><CapturedScreen selected={selected}/></Screen>)}<Screen quad={place(HERO_CAFE_SCREENS.venueTablet)} shrink={flat?3:1}><CapturedScreen selected={selected}/></Screen></>:null}
+              {image!=="venue"?<div className={styles.screenMask} style={{...maskBox(HERO_CAFE_SCREENS[image],flat===true,shrink),maskImage:flat?`url(${HERO_MOBILE_ASSETS}${image}-mask.png)`:`url(/assets/hero-cafe-v7/${image}-screen-mask.png)`}} data-hero-ui-mask={image} data-flat-mask={flat===true}><div className={styles.screenOrigin}>
+                <Screen quad={place(HERO_CAFE_SCREENS[image])} shrink={flat?(image==="phone"?1.5:2):1} width={image==="phone"?390:image==="dining"?820:1280} height={image==="phone"?900:image==="dining"?512:800} phone={image==="phone"}>
                   <HeroMobileMenu kind={image} seconds={progressFor(index)*HERO_CHAPTER_DURATION_MS[index]/1000} reduced={reduced} onDetail={image==="counter"&&active?onDetail:undefined} onSaleTarget={image==="counter"&&active?onSaleTarget:undefined}/>
                 </Screen>
-              </div>:null}
-              {image==="phone"&&chapter===3?<span className={styles.qrPulse} data-hero-qr-cue aria-hidden="true" style={{transform:heroScreenMatrix(heroScaleQuad(HERO_CAFE_SCREENS.qrCode,1.4),156,80),opacity:qrProgress>=0&&qrProgress<1?.2+.8*heroPulseAt(qrProgress):0}}/>:null}
+              </div></div>:null}
+              {image==="phone"&&chapter===3?<span className={styles.qrPulse} data-hero-qr-cue aria-hidden="true" style={{transform:heroScreenMatrix(place(heroScaleQuad(HERO_CAFE_SCREENS.qrCode,1.4)),156,80),opacity:qrProgress>=0&&qrProgress<1?.2+.8*heroPulseAt(qrProgress):0}}/>:null}
             </motion.div>
             </div>
           </motion.div>;
