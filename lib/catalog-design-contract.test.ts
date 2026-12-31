@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CATALOG_INDUSTRIES, catalogDesigns, filterCatalogDesigns, getCatalogDesign, getCatalogIndustryLabel, getCatalogPricing, normalizeCatalogLayoutFilter } from './catalog-designs';
+import { CATALOG_INDUSTRIES, catalogDesigns, filterCatalogDesigns, getCatalogDesign, getCatalogIndustryLabel, getCatalogLayoutOptions, getCatalogPricing, normalizeCatalogLayoutFilter, resolveCatalogLayouts } from './catalog-designs';
 import { getPublicTemplateDetail, getTemplateDetailInfo } from "./template-details";
 import { canSelectMenuDesign, getMenuPlanSelection, getNewMenuPlanSelection } from './menu-plan-contract';
 import { getOpenPromotionSnapshot, getPromotionAwareChargeAmount, validatePromotionForOrder } from './promotions';
@@ -94,6 +94,20 @@ test('layout and industry filters intersect without adding unsupported designs',
   assert.equal(normalizeCatalogLayoutFilter('list'),'list');
   assert.equal(normalizeCatalogLayoutFilter('unknown'),'all');
   assert.equal(normalizeCatalogLayoutFilter(['album']),'all');
+});
+
+test('the layout filter lists each structure a tab really has',()=>{
+  assert.deepEqual(getCatalogLayoutOptions('basic','standard').map(option=>option.label).sort(),
+    catalogDesigns.filter(d=>d.service==='basic'&&d.kind==='standard').map(d=>d.name).sort());
+  for (const service of ['basic','dining','display'] as const) for (const kind of ['designer','standard'] as const) {
+    const options=getCatalogLayoutOptions(service,kind);
+    const counts=options.map(option=>filterCatalogDesigns(service,kind,'all',option.key).length);
+    assert.ok(counts.every(count=>count>0));
+    assert.equal(counts.reduce((sum,count)=>sum+count,0),filterCatalogDesigns(service,kind).length);
+  }
+  // Older links keep working, and another service's structures are dropped.
+  assert.deepEqual(resolveCatalogLayouts(['album'],'basic','standard'),['basic-first-column-album','basic-top-row-album']);
+  assert.deepEqual(resolveCatalogLayouts(['basic-top-row'],'dining','designer'),[]);
 });
 
 test('switching restores each design appearance without replacing customer content',async()=>{

@@ -13,19 +13,31 @@ export function normalizeCatalogService(value: unknown): CatalogService {
 }
 
 export type CatalogKind = 'standard' | 'designer';
-export const CATALOG_LAYOUT_FILTERS = [
+type CatalogItemLayout = 'list' | 'album';
+/** One choice of the 레이아웃 filter: a structure with its item layout, e.g. "1열 고정형 · 리스트형". */
+export type CatalogLayoutKey = MenuLayoutId | `${MenuLayoutId}-album`;
+export type CatalogLayoutFilter = 'all' | CatalogItemLayout | CatalogLayoutKey;
+export function getCatalogLayoutKey(layout: MenuLayoutId, itemLayout: CatalogItemLayout): CatalogLayoutKey {
+  return itemLayout === 'album' ? `${layout}-album` : layout;
+}
+export function getCatalogLayoutLabel(layout: MenuLayoutId, itemLayout: CatalogItemLayout) {
+  return `${MENU_LAYOUTS[layout].label} · ${itemLayout === 'album' ? '앨범형' : '리스트형'}`;
+}
+// `list` and `album` stay readable: older links (?layout=album) mean every structure of that item layout.
+export const CATALOG_LAYOUT_FILTERS: readonly { key: CatalogLayoutFilter; label: string }[] = [
   {key:'all',label:'전체'},
   {key:'list',label:'리스트형'},
   {key:'album',label:'앨범형'},
-] as const;
-export type CatalogLayoutFilter = typeof CATALOG_LAYOUT_FILTERS[number]['key'];
+  ...(Object.keys(MENU_LAYOUTS) as MenuLayoutId[]).flatMap(layout => (['list', 'album'] as const)
+    .map(itemLayout => ({key:getCatalogLayoutKey(layout, itemLayout),label:getCatalogLayoutLabel(layout, itemLayout)}))),
+];
 export function normalizeCatalogLayoutFilter(value: unknown): CatalogLayoutFilter {
-  return value === 'list' || value === 'album' ? value : 'all';
+  return CATALOG_LAYOUT_FILTERS.find(option => option.key === value)?.key ?? 'all';
 }
 export type CatalogImage = { src: string; label: string; motion?: string };
 export type CatalogDesign = CatalogFacets & {
   id: string; name: string; description: string; service: CatalogService; kind: CatalogKind;
-  templateKey: string; structureLabel: string; itemLayout: 'list' | 'album'; categories: TemplateCategoryKey[];
+  templateKey: string; structureLabel: string; layoutKey: CatalogLayoutKey; itemLayout: CatalogItemLayout; categories: TemplateCategoryKey[];
   categoryLabel: string; image: string; images: readonly CatalogImage[]; previewHref: string; detailHref: string; startHref: string;
 };
 export const CATALOG_INDUSTRIES = [
@@ -53,15 +65,14 @@ const shellLayouts: Record<OnePageLayoutShell, MenuLayoutId> = {
   brand_left_rail: "basic-first-column", brand_top_band: "basic-top-row",
   brand_center_rail: "basic-center-column", brand_center_column: "basic-center-column", brand_panel_flow: "basic-upper-left",
 };
-function designerStructureLabel(templateKey: string, service: CatalogService) {
-  if (service === "display") return "TV·모니터형";
+function designerLayout(templateKey: string, service: CatalogService): MenuLayoutId {
+  if (service === "display") return "display-screen";
   if (service === "dining") {
     const design = DEFAULT_DESIGN_REVIEWS.find(item => item.renderer === templateKey);
-    return MENU_LAYOUTS[(design ?? getDesignerAlbumLayout(templateKey))?.layout ?? "dining-full-page"].label;
+    return (design ?? getDesignerAlbumLayout(templateKey))?.layout ?? "dining-full-page";
   }
   const shell = getFixedOnePageLayoutShell(templateKey);
-  const layout = shell === "brand_top_band" && getOnePageTopRowAlignment(templateKey) === "left" ? "basic-top-row-left-logo" : shellLayouts[shell];
-  return MENU_LAYOUTS[layout].label;
+  return shell === "brand_top_band" && getOnePageTopRowAlignment(templateKey) === "left" ? "basic-top-row-left-logo" : shellLayouts[shell];
 }
 // One thumbnail per standard design on the site's light gray (2026-12-29): Basic = tablet + phone, Dining = a tablet turning its pages.
 function standardThumbnail(id: string, service: string): CatalogImage {
@@ -76,9 +87,9 @@ function standardThumbnail(id: string, service: string): CatalogImage {
 const standards: CatalogDesign[]=DEFAULT_DESIGN_REVIEWS.map(design=>{
   const service=MENU_LAYOUTS[design.layout].service;
   const thumbnail=standardThumbnail(design.id, service);
-  return {...getCatalogFacets(design.renderer, "standard"),id:design.id,name:`${MENU_LAYOUTS[design.layout].label} · ${design.itemLayout==='album'?'앨범형':'리스트형'}`,
+  return {...getCatalogFacets(design.renderer, "standard"),id:design.id,name:getCatalogLayoutLabel(design.layout,design.itemLayout),
     description:design.itemLayout==='album'?'상품 사진을 중심으로 메뉴를 보여주는 기본 디자인입니다. 색상과 서체를 매장에 맞게 꾸며보세요.':'흰 배경과 검정 글자를 바탕으로 메뉴를 정갈하게 보여주는 기본 디자인입니다.',
-    service,kind:'standard',templateKey:design.renderer,structureLabel:MENU_LAYOUTS[design.layout].label,itemLayout:design.itemLayout,categories:[],categoryLabel:'기본 디자인',
+    service,kind:'standard',templateKey:design.renderer,structureLabel:MENU_LAYOUTS[design.layout].label,layoutKey:getCatalogLayoutKey(design.layout,design.itemLayout),itemLayout:design.itemLayout,categories:[],categoryLabel:'기본 디자인',
     image:thumbnail.src,
     images:[thumbnail],previewHref:getDefaultDesignReviewUrl(design),detailHref:`/templates/${design.id}`,
     startHref:getCatalogStartHref(service,design.renderer,design.id)};
@@ -191,9 +202,11 @@ const designers: CatalogDesign[]=templateCatalog.filter(t=>t.status==='available
   const service=t.service==='display'?'display':getDiningTemplateTier(t.key)==='multi'?'dining':'basic';
   const route=getTemplatePreviewRouteKey(t.key);
   const facets=getCatalogFacets(t.key,"designer");
+  const layout=designerLayout(t.key,service);
+  const itemLayout=isAlbumMenuDesign(t.key)?'album':'list';
   const categories=facets.industries?[...facets.industries]:[...t.categories];
   const images=catalogGalleries[route]??[{src:catalogImages[route]??`/template-previews/${route}.jpg`,label:"메뉴판 디자인"}];
-  return {...facets,id:t.key,name:getCatalogTemplateName(t.key,t.name),description:t.description,service,kind:'designer',templateKey:t.key,structureLabel:designerStructureLabel(t.key,service),itemLayout:isAlbumMenuDesign(t.key)?'album':'list',categories,categoryLabel:getCatalogIndustryLabel(categories,t.categoryLabel),
+  return {...facets,id:t.key,name:getCatalogTemplateName(t.key,t.name),description:t.description,service,kind:'designer',templateKey:t.key,structureLabel:MENU_LAYOUTS[layout].label,layoutKey:getCatalogLayoutKey(layout,itemLayout),itemLayout,categories,categoryLabel:getCatalogIndustryLabel(categories,t.categoryLabel),
     image:images[0].src,images,previewHref:`/templates/${route}/preview`,detailHref:`/templates/${route}`,startHref:getCatalogStartHref(service,t.key,t.key)};
 });
 const registeredDesigns: readonly CatalogDesign[] = [...standards, ...designers];
@@ -234,12 +247,24 @@ export function normalizeCatalogFilters(input: { industry?: unknown; layout?: un
     color: kind === "standard" ? [] : normalizeCatalogSelections(input.color, CATALOG_COLORS),
   };
 }
+/** 레이아웃 choices of one catalog tab: only the structures its templates really have. */
+export function getCatalogLayoutOptions(service: CatalogService, kind: CatalogKind) {
+  const used = new Map<string, CatalogItemLayout>(catalogDesigns.filter(design => design.service === service && design.kind === kind).map(design => [design.layoutKey, design.itemLayout]));
+  return CATALOG_LAYOUT_FILTERS.flatMap(({ key, label }) => {
+    const itemLayout = used.get(key);
+    return itemLayout ? [{ key: key as CatalogLayoutKey, label, itemLayout }] : [];
+  });
+}
+/** Keeps only the choices this tab offers; an older `list`/`album` link becomes its structures. */
+export function resolveCatalogLayouts(layout: readonly CatalogLayoutFilter[], service: CatalogService, kind: CatalogKind): CatalogLayoutKey[] {
+  return getCatalogLayoutOptions(service, kind).filter(option => layout.includes(option.key) || layout.includes(option.itemLayout)).map(option => option.key);
+}
 export function filterCatalogDesigns(service: CatalogService, kind: CatalogKind, filter: string | readonly string[] = 'all', layout: CatalogLayoutFilter | readonly CatalogLayoutFilter[] = 'all', facets: { mood?: CatalogMoodFilter | readonly CatalogMoodFilter[]; color?: CatalogColorFilter | readonly CatalogColorFilter[]; query?: string } = {}) {
   const search = normalizeCatalogSearch(facets.query);
   const selections = normalizeCatalogFilters({ industry: filter, layout: layout === "all" ? undefined : layout, ...facets }, kind);
   return catalogDesigns.filter(design => design.service === service && design.kind === kind)
     .filter(design => !selections.industry.length || selections.industry.some(key => CATALOG_INDUSTRIES.find(industry => industry.key === key)!.categories.some(category => design.categories.includes(category as TemplateCategoryKey))))
-    .filter(design => !selections.layout.length || selections.layout.includes(design.itemLayout))
+    .filter(design => !selections.layout.length || selections.layout.includes(design.itemLayout) || selections.layout.includes(design.layoutKey))
     .filter(design => !selections.mood.length || selections.mood.some(mood => design.moods.includes(mood)))
     .filter(design => !selections.color.length || selections.color.some(color => design.colors.includes(color)))
     .filter(design => !search || [design.name, ...(design.searchNames ?? [])].some(name => normalizeCatalogSearch(name).includes(search)));
