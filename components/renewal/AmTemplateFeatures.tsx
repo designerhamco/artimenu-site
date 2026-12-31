@@ -4,7 +4,7 @@ import "./template-detail.css";
 
 import Image from "next/image";
 import useEmblaCarousel from "embla-carousel-react";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 
 import { ChevronLeft, ChevronRight } from "@/app/components/ui/site-arrow";
 import { Pause, Play } from "@/app/components/ui/site-icon";
@@ -12,6 +12,8 @@ import type { DetailSpot, TemplateDetailFeature } from "@/lib/template-detail-fe
 
 const SIZES = "(min-width: 1200px) 900px, (min-width: 768px) 60vw, 100vw";
 const FRAME_MS = 2200;
+/** Product photo: the press shows, the large photo opens, then it stays a while. */
+const TAP_PRESS_MS = 1000, TAP_OPEN_MS = 2000, TAP_SHOW_MS = 2600;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const watchCalm = (changed: () => void) => {
   const query = matchMedia("(prefers-reduced-motion: reduce)");
@@ -19,20 +21,17 @@ const watchCalm = (changed: () => void) => {
   return () => query.removeEventListener("change", changed);
 };
 
-function PlayButton({ paused, active, onToggle }: { paused: boolean; active: boolean; onToggle: () => void }) {
-  return <button type="button" className="am-detail-fplay" aria-label={paused ? "재생" : "정지"} tabIndex={active ? 0 : -1} onClick={onToggle}>
-    {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-  </button>;
-}
-
-/** Muted looping clip; the first frame is its poster. */
-function FeatureVideo({ feature, running }: { feature: TemplateDetailFeature; running: boolean }) {
-  const video = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    if (running) void video.current?.play().catch(() => undefined);
-    else video.current?.pause();
-  }, [running]);
-  return <video ref={video} src={feature.video} poster={feature.frames[0].image} muted loop playsInline preload="none" aria-label={`${feature.title} 예시 영상`} />;
+/** Video-style bar: play/pause and a slider that can be dragged to any moment. `seek` is moved by the stage's clock. */
+function PlayBar({ label, paused, active, length, seek, onToggle, onSeek }: {
+  label: string; paused: boolean; active: boolean; length: number; seek: RefObject<HTMLInputElement | null>; onToggle: () => void; onSeek: (ms: number) => void;
+}) {
+  // Dragging the slider must not turn to the next feature.
+  return <div className="am-detail-fbar" onPointerDown={event => event.stopPropagation()} onMouseDown={event => event.stopPropagation()} onTouchStart={event => event.stopPropagation()}>
+    <button type="button" className="am-detail-fplay" aria-label={paused ? "재생" : "일시정지"} tabIndex={active ? 0 : -1} onClick={onToggle}>
+      {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+    </button>
+    <input ref={seek} type="range" className="am-detail-fseek" min={0} max={length} step={100} defaultValue={0} tabIndex={active ? 0 : -1} aria-label={`${label} 재생 위치`} onInput={event => onSeek(Number(event.currentTarget.value))} />
+  </div>;
 }
 
 function spotStyle(spot: DetailSpot): CSSProperties {
@@ -54,7 +53,10 @@ function FeatureStage({ feature, active, visible }: { feature: TemplateDetailFea
   const [choice, setChoice] = useState<boolean | null>(null);
   const [frame, setFrame] = useState(0);
   const [lit, setLit] = useState(false);
+  const [videoMs, setVideoMs] = useState(0);
+  const video = useRef<HTMLVideoElement>(null), seek = useRef<HTMLInputElement>(null), clock = useRef(0);
   const moving = kind === "video" || kind === "tap" || (kind === "frames" && frames.length > 1);
+  const length = kind === "video" ? videoMs : kind === "tap" ? TAP_OPEN_MS + TAP_SHOW_MS : frames.length * FRAME_MS;
   // Paused from the start when the device asks for less motion, until the button is pressed.
   const paused = choice ?? still;
   const running = active && visible && !paused;
@@ -67,15 +69,42 @@ function FeatureStage({ feature, active, visible }: { feature: TemplateDetailFea
     const timer = setTimeout(() => setLit(true), calm() ? 0 : 900);
     return () => clearTimeout(timer);
   }, [kind, active, visible]);
-  useEffect(() => {
-    if (!running || kind !== "frames" && kind !== "tap" || frames.length < 2) return;
-    if (kind === "tap" && frame === 0) {
-      const press = setTimeout(() => setLit(true), 1000), open = setTimeout(() => { setFrame(1); setLit(false); }, 2000);
-      return () => { clearTimeout(press); clearTimeout(open); };
+
+  /** Puts the screen and the slider at a moment of the loop. */
+  const show = useCallback((ms: number) => {
+    clock.current = ms;
+    if (seek.current) {
+      seek.current.value = String(Math.round(ms));
+      seek.current.style.setProperty("--am-seek", `${length ? Math.min(100, ms / length * 100) : 0}%`);
     }
-    const timer = setTimeout(() => setFrame(current => (current + 1) % frames.length), kind === "tap" ? 2600 : FRAME_MS);
-    return () => clearTimeout(timer);
-  }, [running, kind, frame, frames.length]);
+    if (kind === "frames") setFrame(Math.min(frames.length - 1, Math.floor(ms / FRAME_MS)));
+    if (kind === "tap") { setFrame(ms >= TAP_OPEN_MS ? 1 : 0); setLit(ms >= TAP_PRESS_MS && ms < TAP_OPEN_MS); }
+  }, [kind, length, frames.length]);
+  useEffect(() => {
+    if (active || !moving) return;
+    clock.current = 0;
+    if (video.current) video.current.currentTime = 0;
+    if (seek.current) { seek.current.value = "0"; seek.current.style.setProperty("--am-seek", "0%"); }
+  }, [active, moving]);
+  useEffect(() => {
+    if (!moving || !running) return;
+    const film = video.current;
+    void film?.play().catch(() => undefined);
+    let last = performance.now(), id = 0;
+    const tick = (now: number) => {
+      if (film) show(film.currentTime * 1000);
+      else show((clock.current + Math.min(now - last, 250)) % length);
+      last = now;
+      id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(id); film?.pause(); };
+  }, [moving, running, length, show]);
+  function seekTo(ms: number) {
+    const at = Math.min(ms, Math.max(0, length - 1));
+    if (video.current) video.current.currentTime = at / 1000;
+    show(at);
+  }
 
   if (kind === "monitors") return <div className="am-detail-ftvs">{frames.map((item, index) => <span key={item.image}>
     <Image src={item.image} alt={`TV ${index + 1}번 화면 예시`} fill sizes="(min-width: 768px) 300px, 33vw" draggable={false} />
@@ -85,13 +114,14 @@ function FeatureStage({ feature, active, visible }: { feature: TemplateDetailFea
   const origin = spot ? zoomStyle(spot) : undefined;
   return <>
     <div className="am-detail-fscene" data-zoom={kind === "spot" && lit ? "" : undefined} style={origin}>
-      {kind === "video" ? <FeatureVideo feature={feature} running={running} />
+      {kind === "video" ? <video ref={video} src={feature.video} poster={frames[0].image} muted loop playsInline preload="metadata" aria-label={`${feature.title} 예시 영상`}
+        onLoadedMetadata={event => setVideoMs(event.currentTarget.duration * 1000 || 0)} />
         : frames.map((item, index) => <Image key={item.image} src={item.image} alt={index === 0 ? `${feature.label} 예시 화면` : ""} fill sizes={SIZES} draggable={false} data-on={index === frame || undefined} />)}
       {kind === "spot" && spot ? <i className="am-detail-fspot" data-on={lit || undefined} style={spotStyle(spot)} aria-hidden="true" /> : null}
       {kind === "tap" && spot ? <i className="am-detail-ftap" data-on={lit && frame === 0 || undefined} style={{ left: `${spot[0] + spot[2] / 2}%`, top: `${spot[1] + spot[3] / 2}%` }} aria-hidden="true" /> : null}
     </div>
     {label ? <span className="am-detail-flabel" aria-hidden="true">{label}</span> : null}
-    {moving ? <PlayButton paused={paused} active={active} onToggle={() => setChoice(!paused)} /> : null}
+    {moving ? <PlayBar label={feature.label} paused={paused} active={active} length={length} seek={seek} onToggle={() => setChoice(!paused)} onSeek={seekTo} /> : null}
   </>;
 }
 
@@ -150,7 +180,7 @@ export default function AmTemplateFeatures({ features }: { features: readonly Te
   }, [index]);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target instanceof HTMLInputElement) return;
     if (event.key === "ArrowLeft") { event.preventDefault(); api?.scrollPrev(); }
     if (event.key === "ArrowRight") { event.preventDefault(); api?.scrollNext(); }
   }

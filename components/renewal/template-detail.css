@@ -83,11 +83,20 @@
 .am .am-detail-ftvs { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 1.6cqw; padding: 0 3cqw; background: #f6f6f6; }
 .am .am-detail-ftvs > span { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: .7cqw solid #141414; border-radius: 2px; box-shadow: 0 1.6cqw 2.6cqw rgb(0 0 0 / .18); }
 .am .am-detail-ftvs img { object-fit: cover; }
-.am .am-detail-flabel { position: absolute; left: 12px; bottom: 12px; height: 32px; padding: 0 12px; border-radius: 16px; background: rgb(0 0 0 / .72); color: #fff; font-size: 14px; font-weight: 600; line-height: 32px; pointer-events: none; }
-.am .am-detail-fplay { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / .72); color: #fff; cursor: pointer; }
-.am .am-detail-fplay::after { content: ""; position: absolute; inset: -6px; }
-.am .am-detail-fplay:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
-.am .am-detail-fplay > svg { width: 16px; height: 16px; }
+.am .am-detail-flabel { position: absolute; left: 12px; top: 12px; height: 32px; padding: 0 12px; border-radius: 16px; background: rgb(0 0 0 / .72); color: #fff; font-size: 14px; font-weight: 600; line-height: 32px; pointer-events: none; }
+/* Play bar over the bottom of the screen, as in the 이용가이드 scenes. */
+.am .am-detail-fbar { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 8px; padding: 4px 16px 0 6px; background: linear-gradient(to bottom, rgb(0 0 0 / 0), rgb(0 0 0 / .7)); }
+.am .am-detail-fplay { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
+.am .am-detail-fplay:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.am .am-detail-fplay > svg { width: 18px; height: 18px; }
+.am .am-detail-fseek { flex: 1; min-width: 0; height: 40px; margin: 0; background: none; cursor: pointer; appearance: none; touch-action: none; }
+.am .am-detail-fseek:focus { outline: none; }
+.am .am-detail-fseek:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.am .am-detail-fseek::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, #fff var(--am-seek, 0%), rgb(255 255 255 / .35) var(--am-seek, 0%)); }
+.am .am-detail-fseek::-webkit-slider-thumb { width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #fff; appearance: none; }
+.am .am-detail-fseek::-moz-range-track { height: 4px; border-radius: 2px; background: rgb(255 255 255 / .35); }
+.am .am-detail-fseek::-moz-range-progress { height: 4px; border-radius: 2px; background: #fff; }
+.am .am-detail-fseek::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; }
 .am .am-detail-ftext { display: grid; align-content: start; gap: 6px; min-height: 68px; padding-right: 168px; }
 .am .am-detail-ftext > h3 { margin: 0; color: var(--am-ink); font-family: var(--am-font); font-size: 22px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.4; }
 .am .am-detail-ftext > p { margin: 0; color: var(--am-ink-3); font-size: 16px; line-height: 1.55; }
