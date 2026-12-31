@@ -36,7 +36,7 @@ for (const design of DEFAULT_DESIGN_REVIEWS.filter(design => design.renderer !==
     const rows = client.rows.get("menu_items") ?? [];
     assert.equal(rows.length, preset.pages.reduce((n, p) => n + p.categories.reduce((m, c) => m + c.items.length, 0) + (p.direct_items?.length ?? 0), 0));
     assert.ok(rows.every(row => !/리얼 맛차|REAL MATCHA|오브 테이블/.test(String(row.name))));
-    assert.ok(rows.every(row => row.image_url === null || String(row.image_url).startsWith("/placeholders/starter/")));
+    assert.ok(rows.every(row => row.image_url === null || /^\/menu-templates\/standard\/[a-z-]+\.webp$/.test(String(row.image_url))));
     assert.match(getMenuDesignDisplayName(design.renderer, null, {menu_design_id: design.id}), /^기본 디자인/);
     const snapshot = structuredClone([...client.rows]);
     assert.equal((await createStarterMenuData(client as never, "new-menu", design.renderer, null, null, "business_basic_single_monthly", {designId: design.id})).created, false);

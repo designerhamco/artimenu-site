@@ -78,14 +78,6 @@ export function AmDetailSection({ title, titleId, action, children }: { title: s
   );
 }
 
-export function AmDetailFacts({ items }: { items: readonly { key: string; icon: ReactNode; label: string; value: string }[] }) {
-  return (
-    <ul className="am-detail-facts">
-      {items.map(item => <li key={item.key} className="am-detail-fact">{item.icon}<span>{item.label}</span><b>{item.value}</b></li>)}
-    </ul>
-  );
-}
-
 /** Phones only: price and the two actions, fixed to the bottom. `AmDetailBarSpace` after the footer keeps it clear. */
 export function AmDetailBar({ price, children }: { price?: string; children: ReactNode }) {
   return (

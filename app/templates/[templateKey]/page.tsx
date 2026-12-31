@@ -4,23 +4,21 @@ import { notFound } from "next/navigation";
 
 import Footer from "@/app/components/layout/Footer";
 import { ArrowUpRight } from "@/app/components/ui/site-arrow";
-import { Bell, Eye, Globe, LayoutPanelTop, LayoutTemplate, Megaphone, Monitor, Palette, Timer } from "@/app/components/ui/site-icon";
+import { Eye } from "@/app/components/ui/site-icon";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
 import { AmButton, amButtonClass } from "@/components/renewal";
 import AmTemplateFeatures from "@/components/renewal/AmTemplateFeatures";
-import { AmDetailBar, AmDetailBarSpace, AmDetailBuy, AmDetailFacts, AmDetailPage, AmDetailSection } from "@/components/renewal/AmTemplateDetail";
+import { AmDetailBar, AmDetailBarSpace, AmDetailBuy, AmDetailPage, AmDetailSection } from "@/components/renewal/AmTemplateDetail";
 import { templateCardChips } from "@/components/templates/template-card-copy";
 import TemplateDetailGallery, { TemplateDetailActions, TemplateDetailScrollTop } from "@/components/templates/TemplateDetailGallery";
 import TemplateDetailRelated from "@/components/templates/TemplateDetailRelated";
 import { catalogDesigns, getCatalogDesign } from "@/lib/catalog-designs";
 import { isDisplayCheckoutEnabled } from "@/lib/display-checkout-qa";
 import { formatProductPrice } from "@/lib/public-product-details";
-import { getDetailHighlights, getTemplateDetailFeatures, type DetailHighlight } from "@/lib/template-detail-features";
+import { getTemplateDetailFeatures } from "@/lib/template-detail-features";
 import { getPublicTemplateDetail, getTemplateDetailInfo } from "@/lib/template-details";
 
 type Props = { params: Promise<{ templateKey: string }> };
-
-const HIGHLIGHT_ICONS: Record<DetailHighlight["id"], typeof Palette> = { design: Palette, languages: Globe, sale: Timer, promo: Megaphone, service: Bell, cover: LayoutPanelTop, screens: LayoutTemplate, multi: Monitor };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const template = getPublicTemplateDetail((await params).templateKey);
@@ -40,10 +38,6 @@ export default async function TemplateDetailPage({ params }: Props) {
   const price = formatProductPrice(info.pricing.earlyBirdMonthly);
 
   const features = getTemplateDetailFeatures(template);
-  const highlights = getDetailHighlights(template).map(item => {
-    const Icon = HIGHLIGHT_ICONS[item.id];
-    return { key: item.id, icon: <Icon aria-hidden="true" />, label: item.label, value: item.value };
-  });
   // Up to four other templates of the same service, the same kind first.
   const others = design ? catalogDesigns.filter(item => item.service === design.service && item.id !== design.id) : [];
   const related = [...others.filter(item => item.kind === design?.kind), ...others.filter(item => item.kind !== design?.kind)].slice(0, 4).map(item => item.id);
@@ -85,11 +79,11 @@ export default async function TemplateDetailPage({ params }: Props) {
             <TemplateDetailRelated ids={related} />
           </AmDetailSection> : null}
         >
-          <AmDetailSection title="이 템플릿으로 할 수 있는 것" titleId="template-detail-highlights"><AmDetailFacts items={highlights} /></AmDetailSection>
-          <AmDetailSection title="쓸 수 있는 기능" titleId="template-detail-features"
-            action={<Link href={info.display ? "/guides?plan=display" : "/guides?plan=basic"} target="_blank" rel="noopener noreferrer" aria-label="사용 방법 (새 창)" className="am-detail-link">사용 방법<ArrowUpRight size={16} aria-hidden="true" /></Link>}>
-            <AmTemplateFeatures features={features} wide />
-          </AmDetailSection>
+          {features.length ? <AmDetailSection title="쓸 수 있는 기능" titleId="template-detail-features">
+            <AmTemplateFeatures features={features} />
+            <p className="am-detail-ffoot"><span>화면 속 메뉴와 사진은 예시예요.</span>
+              <Link href={info.previewHref} target="_blank" rel="noopener noreferrer" aria-label={`${previewLabel}에서 직접 바꿔 보기`} className="am-detail-link">미리보기에서 직접 바꿔 보기<ArrowUpRight size={16} aria-hidden="true" /></Link></p>
+          </AmDetailSection> : null}
         </AmDetailPage>
       </div>
     </main>

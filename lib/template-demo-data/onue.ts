@@ -93,7 +93,7 @@ export const ONUE_STARTER: StarterPreset = {
               "set_name": "SEARED SCALLOP",
               "price": 24000,
               "description": "노릇하게 구운 관자와 허브 퓌레",
-              "image_url": "/menu-templates/dining_aube_table_a/aube-table-cover.png",
+              "image_url": "/menu-templates/restaurant_onue_a/items/butter-scallops.webp",
               "badge_label": "SIGNATURE"
             },
             {
@@ -102,7 +102,7 @@ export const ONUE_STARTER: StarterPreset = {
               "set_name": "ARTISAN CHEESE",
               "price": 22000,
               "description": "숙성 치즈와 제철 과일, 크래커",
-              "image_url": "/menu-templates/cafe_round_focus_a/cheese-platter.jpg"
+              "image_url": "/menu-templates/restaurant_onue_a/items/cheese-plate.webp"
             },
             {
               "key": "chicken",
@@ -110,7 +110,7 @@ export const ONUE_STARTER: StarterPreset = {
               "set_name": "SPICY CHICKEN WINGS",
               "price": 21000,
               "description": "매콤한 글레이즈와 바삭한 치킨 윙",
-              "image_url": "/menu-templates/cafe_round_focus_a/spicy-chicken-wings.jpg"
+              "image_url": "/menu-templates/restaurant_onue_a/items/spicy-chicken-wings.webp"
             },
             {
               "key": "mushroom-crostini",
@@ -118,7 +118,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 18000,
               "description": "구운 버섯과 리코타를 올린 바삭한 바게트",
               "set_name": "MUSHROOM CROSTINI",
-              "image_url": "/placeholders/starter/default-menu-item.svg"
+              "image_url": "/menu-templates/restaurant_onue_a/items/mushroom-crostini.webp"
             }
           ]
         },
@@ -134,7 +134,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 14000,
               "description": "어린잎 채소와 오렌지, 레몬 드레싱",
               "set_name": "CITRUS GARDEN SALAD",
-              "image_url": "/placeholders/starter/default-menu-item.svg"
+              "image_url": "/menu-templates/restaurant_onue_a/items/citrus-garden-salad.webp"
             },
             {
               "key": "burrata",
@@ -142,7 +142,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 17000,
               "description": "부라타 치즈와 완숙 토마토, 바질 오일",
               "set_name": "BURRATA & TOMATO",
-              "image_url": "/placeholders/starter/default-menu-item.svg"
+              "image_url": "/menu-templates/restaurant_onue_a/items/burrata-tomato.webp"
             },
             {
               "key": "soup",
@@ -150,7 +150,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 9000,
               "description": "제철 채소로 끓인 수프와 사워도우",
               "set_name": "SOUP OF THE DAY",
-              "image_url": "/placeholders/starter/default-menu-item.svg"
+              "image_url": "/menu-templates/restaurant_onue_a/items/daily-soup.webp"
             },
             {
               "key": "roasted-beet-salad",
@@ -158,7 +158,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 14000,
               "description": "구운 비트와 어린잎 채소, 산뜻한 발사믹 드레싱",
               "set_name": "ROASTED BEET SALAD",
-              "image_url": "/placeholders/starter/default-menu-item.svg"
+              "image_url": "/menu-templates/restaurant_onue_a/items/beet-salad.webp"
             }
           ]
         },
@@ -174,7 +174,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 23000,
               "description": "오래 끓인 소고기 라구와 파르미자노",
               "set_name": "SLOW-COOKED RAGU PASTA",
-              "image_url": "/placeholders/starter/default-menu-item.svg"
+              "image_url": "/menu-templates/restaurant_onue_a/items/ragu-pasta.webp"
             },
             {
               "key": "prawn",
@@ -182,7 +182,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 25000,
               "description": "새우와 레몬 버터 소스, 이탈리안 파슬리",
               "set_name": "LEMON PRAWN LINGUINE",
-              "image_url": "/placeholders/starter/default-menu-item.svg"
+              "image_url": "/menu-templates/restaurant_onue_a/items/lemon-shrimp-linguine.webp"
             },
             {
               "key": "risotto",
@@ -190,7 +190,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 24000,
               "description": "깊은 버섯 향과 크리미한 쌀의 조화",
               "set_name": "PORCINI RISOTTO",
-              "image_url": "/placeholders/starter/default-menu-item.svg"
+              "image_url": "/menu-templates/restaurant_onue_a/items/porcini-risotto.webp"
             },
             {
               "key": "steak",
@@ -198,7 +198,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 42000,
               "description": "그릴 채끝과 구운 채소, 레드와인 소스",
               "set_name": "STRIPLOIN STEAK",
-              "image_url": "/placeholders/starter/default-menu-item.svg"
+              "image_url": "/menu-templates/restaurant_onue_a/items/striploin-steak.webp"
             }
           ]
         },
@@ -212,7 +212,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 9000,
               "description": "트러플 오일과 파르미자노 치즈",
               "set_name": "TRUFFLE FRIES",
-              "image_url": "/placeholders/starter/default-menu-item.svg"
+              "image_url": "/menu-templates/restaurant_onue_a/items/truffle-fries.webp"
             },
             {
               "key": "bread",
@@ -220,7 +220,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 6000,
               "description": "따뜻한 사워도우와 휘핑 버터",
               "set_name": "SOURDOUGH & BUTTER",
-              "image_url": "/placeholders/starter/default-menu-item.svg"
+              "image_url": "/menu-templates/restaurant_onue_a/items/sourdough-butter.webp"
             },
             {
               "key": "grilled-vegetables",
@@ -228,7 +228,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 8000,
               "description": "올리브 오일에 구운 제철 채소와 허브 소금",
               "set_name": "GRILLED SEASONAL VEGETABLES",
-              "image_url": "/placeholders/starter/default-menu-item.svg"
+              "image_url": "/menu-templates/restaurant_onue_a/items/roasted-vegetables.webp"
             },
             {
               "key": "garlic-mushrooms",
@@ -236,7 +236,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 7000,
               "description": "마늘 버터에 볶은 양송이와 표고버섯",
               "set_name": "GARLIC BUTTER MUSHROOMS",
-              "image_url": "/placeholders/starter/default-menu-item.svg"
+              "image_url": "/menu-templates/restaurant_onue_a/items/garlic-mushrooms.webp"
             }
           ]
         },
@@ -250,7 +250,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 9000,
               "description": "에스프레소와 마스카르포네 크림",
               "set_name": "CLASSIC TIRAMISU",
-              "image_url": "/placeholders/starter/default-menu-item.svg"
+              "image_url": "/menu-templates/restaurant_onue_a/items/tiramisu.webp"
             },
             {
               "key": "panna",
@@ -258,7 +258,7 @@ export const ONUE_STARTER: StarterPreset = {
               "price": 8000,
               "description": "바닐라 크림과 계절 과일 콩포트",
               "set_name": "VANILLA PANNA COTTA",
-              "image_url": "/placeholders/starter/default-menu-item.svg"
+              "image_url": "/menu-templates/restaurant_onue_a/items/vanilla-panna-cotta.webp"
             }
           ]
         },

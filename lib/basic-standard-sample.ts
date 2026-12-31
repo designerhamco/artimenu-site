@@ -1,6 +1,7 @@
 import type { StarterCategory } from "./menu-starter-presets";
 import type { SupportedLocale } from "./locales";
 import { translateMenuText } from "./menu-ui-copy";
+import { getStarterSamplePhoto } from "./starter-sample-photos";
 
 export const BASIC_STANDARD_SET_COPY = "(세트 선택 시 오늘의 수프 + 에이드 1잔 추가)";
 
@@ -40,7 +41,7 @@ export function getBasicStandardCategories(withPriceColumns: boolean): StarterCa
       items: group.items.map(([key, name, english, price, description], index) => ({
         key, name, set_name: english, price, price_visible: true,
         description: main ? `${description}\n${BASIC_STANDARD_SET_COPY}` : description,
-        image_url: group.key === "basic-desserts" ? null : "/placeholders/starter/default-menu-item.svg",
+        image_url: getStarterSamplePhoto(name),
         price_note: group.key === "basic-drinks" ? "ICE ONLY" : null,
         price_options: [],
         price_column_values: main ? [{ key: "single", price, visible: true }, { key: "set", price: price + 3000, visible: true }] : [],

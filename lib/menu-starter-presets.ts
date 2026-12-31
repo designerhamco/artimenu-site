@@ -1,3 +1,4 @@
+import { getStarterSamplePhoto } from "./starter-sample-photos";
 import { createCatalogStarterTranslations } from "./starter-translation-provisioning";
 import type { TemplateKey } from "./templates";
 import { CORNER_PANEL_BACKGROUND } from "./one-page-panel-flow";
@@ -332,6 +333,7 @@ export function getStarterLogoUrl(preset: StarterPreset) {
 export function getStarterItemImage(preset: StarterPreset, menuItem: StarterItem) {
   // An explicit null means the starter item has no picture (e.g. ONUE drinks); undefined falls back to the placeholder.
   if (menuItem.image_url === null) return null;
+  if (menuItem.image_url === undefined && preset.template_key === "dining_aube_table_a" && !preset.design_id) return getStarterSamplePhoto(menuItem.name);
   return menuItem.image_url ?? (preset.design_id || getTemplateCapabilities(preset.template_key).menuCover.coverMode === "section" ? null : STARTER_PLACEHOLDERS.item);
 }
 

@@ -25,7 +25,7 @@ for (const id of IDS) {
     assert.equal(client.site.restaurant_name, "고객 매장");
     assert.equal((client.site.settings as Record<string, unknown>).menu_design_id, id);
     const items = client.rows.get("menu_items") ?? [];
-    assert.ok(items.length > 0 && items.every(item => album ? String(item.image_url).startsWith("/placeholders/starter/") : item.image_url === null));
+    assert.ok(items.length > 0 && items.every(item => album ? String(item.image_url).startsWith("/menu-templates/standard/") : item.image_url === null));
     assert.deepEqual((client.rows.get("menu_pages") ?? []).map(page => normalizeMenuPageDisplaySettings(page.display_settings).pageType === "promotion"), album ? [false, false, false, true] : [false, false, true]);
     assert.match(getMenuDesignDisplayName("display_menu_a", null, { menu_design_id: id }), /^기본 디자인/);
   });
