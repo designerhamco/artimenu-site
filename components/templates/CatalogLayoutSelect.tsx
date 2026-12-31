@@ -1,15 +1,18 @@
 "use client";
 
-import { CATALOG_LAYOUT_FILTERS, type CatalogLayoutFilter } from "@/lib/catalog-designs";
+import type { MultiSelectOption } from "@/app/components/ui/multi-select";
+import type { CatalogLayoutFilter } from "@/lib/catalog-designs";
 import CatalogFilterSelect from "./CatalogFilterSelect";
 import CatalogLayoutIcon from "./CatalogLayoutIcon";
 
-export default function CatalogLayoutSelect({ value, onValueChange, presentation }: {
+/** The options are the structures of the open tab (getCatalogLayoutOptions). */
+export default function CatalogLayoutSelect({ options, value, onValueChange, presentation }: {
+  options: readonly MultiSelectOption<Exclude<CatalogLayoutFilter, "all">>[];
   presentation?: "popover" | "accordion";
   value: readonly Exclude<CatalogLayoutFilter, "all">[];
   onValueChange: (value: Exclude<CatalogLayoutFilter, "all">[]) => void;
 }) {
   return <CatalogFilterSelect label="레이아웃" icon={<CatalogLayoutIcon layout="all" />}
     value={value} onValueChange={onValueChange} presentation={presentation}
-    options={CATALOG_LAYOUT_FILTERS.map(option => ({ ...option, label: option.key === "all" ? "전체 레이아웃" : option.label, icon: <CatalogLayoutIcon layout={option.key} /> }))} />;
+    options={options} />;
 }
