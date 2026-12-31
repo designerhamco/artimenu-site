@@ -233,7 +233,7 @@
 .am .am-kv > .am-kv-total { min-height: 56px; border-top: 1px solid var(--am-ink); }
 .am .am-kv > .am-kv-total dt { color: var(--am-ink); font-weight: 600; }
 .am .am-kv > .am-kv-total dd { font-size: 20px; font-weight: 700; }
-.am .am-summary { display: grid; gap: 10px; padding: 18px; border-radius: var(--ds-radius); background: #f6f6f6; }
+.am .am-summary { display: grid; gap: 10px; padding: 18px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius); background: #fff; }
 .am .am-summary-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 600; }
 .am .am-summary-amount { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .am .am-summary-amount > small { margin-left: 4px; color: var(--am-muted); font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
