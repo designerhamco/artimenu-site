@@ -27,8 +27,8 @@ export const DINING_PRICE_SETS: readonly { title: string; options: readonly stri
 export const DINING_COURSE = { name: "시그니처 코스", price: 185000, options: [["와인 페어링", 120000, "+120,000원"], ["메인 굽기", 0, "미디엄 레어"]] } as const;
 export const courseTotal = (picked: number) => DINING_COURSE.options.slice(0, picked).reduce<number>((sum, [, price]) => sum + price, DINING_COURSE.price);
 
-/** Cover colour and 진하기 (%), matching cover-0…3. */
-export const DINING_COVERS = [["#0d1a33", 90], ["#07101f", 35], ["#4a1420", 75], ["#12291f", 85]] as const;
+/** First pages of four menus on sale, matching cover-0…3 and cover-phone-0…3. */
+export const DINING_COVERS = ["SUACHU", "AUBE TABLE", "SALADIA", "MAISON MARAIS"] as const;
 
 export const DINING_PASTED = ["관자와 시금치 32,000원", "랍스터 비스크 28,000원", "제주 옥돔 52,000원", "한우 안심 78,000원"].join("\n");
 export const DINING_POURS = [["Glass", 28000], ["Bottle", 165000]] as const;

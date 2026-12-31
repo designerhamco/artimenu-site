@@ -4,6 +4,9 @@ import { getDiningNativeColors, getDiningStarterCoverOpacity, isDiningSidebarTem
 import { getStarterPageSettings, getStarterPreset } from "./menu-starter-presets";
 import { buildMenuDesignReset } from "./menu-design-mutation";
 import { isAlbumMenuDesign } from "./menu-design-policy";
+import { getMenuNoticeRows } from "./menu-notices";
+import { applyTemplatePreviewOptions } from "./template-preview-data";
+import { buildStarterPreviewData } from "./template-starter-preview";
 
 test("SALADIA is a left-navigation album and SUACHU a full-page album", () => {
   assert.deepEqual(["dining_saladia_a", "dining_suachu_a"].map(isDiningSidebarTemplate), [true, false]);
@@ -35,4 +38,13 @@ test("SUACHU centres its course page and never looks limited to four menus", () 
 
 test("SALADIA food pages hold six menus and its drinks page four", () => {
   assert.deepEqual(getStarterPreset("dining_saladia_a", null).pages.map(page => page.categories.map(category => category.items.length)), [[6], [6], [6], [4]]);
+});
+
+test("a Dining cover without its picture still has a title, a description and three notices", () => {
+  for (const key of ["dining_aube_table_a", "dining_aube_table_b", "dining_suachu_a", "dining_saladia_a", "dining_artiplate_a", "dining_maison_hazel_a", "dining_wild_crust_a"] as const) {
+    const site = applyTemplatePreviewOptions(buildStarterPreviewData(key), { coverImagesPreview: "off" }).menuSite;
+    assert.ok(site.menu_cover_title && site.menu_cover_description, key);
+    assert.equal(getMenuNoticeRows(site).length, 3, key);
+  }
+  assert.deepEqual(getMenuNoticeRows(buildStarterPreviewData("dining_artiplate_a").menuSite), [], "the notices stay off while the picture shows");
 });

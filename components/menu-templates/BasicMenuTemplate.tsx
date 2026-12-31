@@ -18,7 +18,7 @@ import {
   getTemplateLayoutRules,
   type MenuLayoutDensity,
 } from "@/lib/template-layout-rules";
-import { getCustomTypographySettings, getEnglishFontLoadAssets, getKoreanFontLoadAssets, getTypographyCssVariables, mergeTypographySettings } from "@/lib/template-typography-presets";
+import { getCustomTypographySettings, getEnglishFontLoadAssets, getHanFontLoadAssets, getKoreanFontLoadAssets, getTypographyCssVariables, mergeTypographySettings } from "@/lib/template-typography-presets";
 import {
   formatEventPricePair,
   formatMenuPrice,
@@ -528,8 +528,8 @@ export default function BasicMenuTemplate(data: PublicMenuTemplateProps) {
 
   return (
     <>
-      <KoreanFontAssets assets={[koreanFontAssets, englishFontAssets]} />
-      <div id="intro" className="menu-typography text-zinc-950" style={{ ...getTypographyCssVariables(typographySettings), backgroundColor }}>
+      <KoreanFontAssets assets={[koreanFontAssets, englishFontAssets, ...getHanFontLoadAssets(typographySettings, data.locale)]} />
+      <div id="intro" className="menu-typography text-zinc-950" style={{ ...getTypographyCssVariables(typographySettings, null, data.locale), backgroundColor }}>
         {publicCapabilities.introPage && pageSettings.intro_enabled && <IntroSection data={data} />}
         <MenuGnb site={data.menuSite} currentLocale={data.locale} enabledLocales={data.enabledLocales} />
         {menuCover && capabilities.menuCover.coverMode === "section" ? (

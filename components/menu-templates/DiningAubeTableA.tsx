@@ -5,8 +5,6 @@ import CafeAWidgetBlock, { toCafeAWidgetPreview } from "./CafeAWidgetBlock";
 import { resolveMenuToolsInk } from "@/lib/menu-interaction-theme";
 import { resolvedMenuTextColors } from "@/lib/menu-text-colors";
 import { getMenuNoticeRows } from "@/lib/menu-notices";
-import { formatMenuMoney } from "@/lib/menu-ui-copy";
-import type { SupportedLocale } from "@/lib/locales";
 import { useMenuLocale, useMenuText } from "@/components/menu-templates/shared/MenuLocaleScope";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -39,6 +37,7 @@ import {
 import {
   getCustomTypographySettings,
   getEnglishFontLoadAssets,
+  getHanFontLoadAssets,
   getKoreanFontLoadAssets,
   getTypographyCssVariables,
   getTypographyCustomColorRoles,
@@ -59,7 +58,7 @@ type OpenItemImage = (preview: CafeMenuImagePreview, trigger: HTMLElement) => vo
 
 type CourseWithItems = PublicMenuCategory & { items: PublicMenuItem[] };
 export type DiningAubeTableLayoutVariant = "paged" | "sidebar";
-export type DiningAubeTableThemeVariant = "aube" | "maison-marais" | "saladia" | "suachu";
+export type DiningAubeTableThemeVariant = "aube" | "maison-marais" | "saladia" | "suachu" | "artiplate" | "maison-hazel" | "wild-crust";
 type DiningAubeTableProps = PublicMenuTemplateProps & {
   layoutVariant?: DiningAubeTableLayoutVariant;
   themeVariant?: DiningAubeTableThemeVariant;
@@ -145,17 +144,19 @@ const AUBE_TABLE_COURSE_REVEAL_ITEMS = {
   },
 };
 
-function getPriceOptions(item: PublicMenuItem, options: PublicMenuItemPriceOption[], locale: SupportedLocale) {
+/** Menu, size and course prices share one form (₩16,500), whatever the language. */
+const formatWon = (price: number) => formatMenuPrice({ price, price_label: null, price_visible: true }) ?? "";
+
+function getPriceOptions(item: PublicMenuItem, options: PublicMenuItemPriceOption[]) {
   return options
     .filter((option) => option.menu_item_id === item.id && option.visible !== false)
     .sort((left, right) => left.sort_order - right.sort_order)
-    .map((option) => ({ id: option.id, text: `${option.label} ${option.price_label?.trim() || (option.price == null ? "" : formatMenuMoney(option.price, locale))}`.trim() }));
+    .map((option) => ({ id: option.id, text: `${option.label} ${option.price_label?.trim() || (option.price == null ? "" : formatWon(option.price))}`.trim() }));
 }
 
 function CoursePrice({ course }: { course: CourseWithItems }) {
-  const t = useMenuText();
   if (course.course_price_visible === false) return null;
-  const price = course.course_price_label?.trim() || (course.course_price == null ? "" : t("{0}원", course.course_price.toLocaleString("ko-KR")));
+  const price = course.course_price_label?.trim() || (course.course_price == null ? "" : formatWon(course.course_price));
   if (!price) return null;
   return <p className="aube-table-course-price"><ScriptAwareText text={price} /></p>;
 }
@@ -190,7 +191,7 @@ function MenuItemRow({
   const t = useMenuText();
   const locale = useMenuLocale();
   const album = useDefaultAlbum();
-  const options = !showPrice || item.price_visible === false ? [] : getPriceOptions(item, priceOptions, locale);
+  const options = !showPrice || item.price_visible === false ? [] : getPriceOptions(item, priceOptions);
   const price = !showPrice || item.price_visible === false ? "" : options.length ? options.map(option => option.text).join(" · ") : formatMenuPrice(item);
   const chipStyle = useDiningChipStyle(item);
   // An English menu would repeat the English secondary name under the same name.
@@ -283,7 +284,7 @@ export default function DiningAubeTableA({
   const diningChipStyles = readDiningChipStyles(data.menuSite.settings);
   const customTypography = getCustomTypographySettings(data.menuSite.settings, data.menuSite.page_settings);
   const typographySettings = mergeTypographySettings(data.menuSite.template_key, customTypography);
-  const typographyStyle = getTypographyCssVariables(typographySettings, data.menuSite.template_key);
+  const typographyStyle = getTypographyCssVariables(typographySettings, data.menuSite.template_key, data.locale);
   const textColors = resolvedMenuTextColors(data.menuSite.page_settings, true);
   const categoryToolsInk = textColors.category ?? typographySettings.typography_roles.category.color ?? "#191c1b";
   const customColorRoles = getTypographyCustomColorRoles(typographySettings);
@@ -291,6 +292,7 @@ export default function DiningAubeTableA({
     getKoreanFontLoadAssets(typographySettings.korean_font_key),
     getEnglishFontLoadAssets(typographySettings.english_font_key),
     ...getTypographyRoleFontLoadAssets(typographySettings.typography_roles),
+    ...getHanFontLoadAssets(typographySettings, data.locale),
   ];
   const visiblePages = useMemo(
     () => sortAubeTablePages(pages.filter((page) => page.visible !== false)),
@@ -416,7 +418,9 @@ export default function DiningAubeTableA({
   const coverTitle = data.menuSite.menu_cover_title || data.menuSite.restaurant_name || data.menuSite.name;
   const coverDescription = data.menuSite.menu_cover_description || data.menuSite.brand_description || data.menuSite.description;
   // 커버 글자 표시 off (2026-12-30): the picture stands alone; the title stays for screen readers and the page buttons.
-  const coverTextVisible = data.pageSettings.cover_text_visible !== false;
+  // Without a picture there is nothing to stand alone, so the text shows and the cover is never an empty colour.
+  const coverImageShown = data.pageSettings.cover_image_visible !== false && Boolean(data.menuSite.cover_image_url);
+  const coverTextVisible = data.pageSettings.cover_text_visible !== false || !coverImageShown;
   const useCoverLogo = coverTextVisible && shouldUseAubeTableCoverLogo(data.menuSite.logo_url, failedCoverLogoUrl);
   const coverNotices = getMenuNoticeRows(data.menuSite);
   // Observe the mounted cover; fixed pagination never moves with notice length.
@@ -496,13 +500,14 @@ export default function DiningAubeTableA({
         className="aube-table-root cafe-a-typography"
         style={{ ...typographyStyle, ...toolsStyle }}
         data-menu-text-colors={customColorRoles}
+        lang={data.locale === "zh" ? "zh-Hans" : data.locale}
         data-aube-table=""
         data-layout={layoutVariant}
         data-item-layout={album ? "album" : undefined}
         data-spacing-contract="editorial-scroll"
         data-theme={themeVariant}
         data-cover-active={activeUnit.type === "cover" ? "true" : undefined}
-        data-cover-image-active={activeUnit.type === "cover" && data.pageSettings.cover_image_visible !== false && Boolean(data.menuSite.cover_image_url) ? "true" : undefined}
+        data-cover-image-active={activeUnit.type === "cover" && coverImageShown ? "true" : undefined}
       >
       <div className="aube-table-language-control" data-aube-table-language-control="">
         <DiningMenuToolbar>

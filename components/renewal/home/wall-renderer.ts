@@ -17,14 +17,14 @@ void main(){
   vec3 c=textureGrad(T,vec3(uv,float((int(index)%count+count)%count)),vec2(cos(a)*cos(a)*px/width,0.),vec2(0.,-cos(a)*px/height)).rgb;
   color=vec4(mix(vec3(1.),mix(c,vec3(.886),line*.9),cover),1.);
 }`;
-const TEXTURE = { width: 1280, height: 800 };
+const TEXTURE = { wide: { width: 1280, height: 800, levels: 11 }, phone: { width: 640, height: 400, levels: 10 } };
 /** One row on PC and tablet, two smaller rows on phones so several templates show at once. */
 const LAYOUT = {
   wide: { width: 1440, radius: 900, height: 216, gap: 24, rows: 1 },
   phone: { width: 390, radius: 330, height: 108, gap: 10, rows: 2 },
 };
 
-export function createWall(canvas: HTMLCanvasElement, pictures: HTMLImageElement[]) {
+export function createWall(canvas: HTMLCanvasElement, pictures: HTMLImageElement[], phoneSize = false) {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false });
   if (!gl) return null;
   const program = gl.createProgram();
@@ -39,8 +39,14 @@ export function createWall(canvas: HTMLCanvasElement, pictures: HTMLImageElement
   const uniform = { size: at("size"), radius: at("radius"), height: at("height"), gap: at("gap"), offset: at("offset"), density: at("density"), count: at("count"), rows: at("rows") };
   const texture = gl.createTexture(), target = gl.TEXTURE_2D_ARRAY;
   gl.bindTexture(target, texture);
-  gl.texStorage3D(target, 11, gl.RGBA8, TEXTURE.width, TEXTURE.height, pictures.length);
-  pictures.forEach((picture, layer) => gl.texSubImage3D(target, 0, 0, 0, layer, TEXTURE.width, TEXTURE.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, picture));
+  const { width: tw, height: th, levels } = TEXTURE[phoneSize ? "phone" : "wide"];
+  gl.texStorage3D(target, levels, gl.RGBA8, tw, th, pictures.length);
+  // Drawn to one size first: the browser may have picked either copy of a picture.
+  const sheet = document.createElement("canvas"), ink = sheet.getContext("2d");
+  if (!ink) return null;
+  sheet.width = tw; sheet.height = th;
+  pictures.forEach((picture, layer) => { ink.drawImage(picture, 0, 0, tw, th); gl.texSubImage3D(target, 0, 0, 0, layer, tw, th, 1, gl.RGBA, gl.UNSIGNED_BYTE, sheet); });
+  sheet.width = 0;
   gl.generateMipmap(target);
   gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(target, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);

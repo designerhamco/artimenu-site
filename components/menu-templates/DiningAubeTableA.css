@@ -64,7 +64,7 @@
   --aube-sidebar-text: #f8f1e8;
   --aube-sidebar-active-text: #35171d;
 }
-/* SALADIA and SUACHU borrow the standard album layout, so their colours must outrank its neutral ones. */
+/* The designer albums (SALADIA, SUACHU, ARTIPLATE, WILD CRUST) borrow the standard album layout, so their colours must outrank its neutral ones. */
 [data-default-design] .aube-table-root.aube-table-root[data-theme="saladia"] {
   --aube-accent: #1b1b18;
   --aube-surface: #f3f5e8;
@@ -93,7 +93,64 @@
   --aube-rule: rgba(188, 56, 32, .4);
   --aube-leader-dot: rgba(188, 56, 32, .45);
 }
-[data-default-design] .aube-table-root[data-theme="suachu"] .aube-table-cover-description { text-wrap: balance; word-break: keep-all; }
+[data-default-design] .aube-table-root.aube-table-root[data-theme="artiplate"] {
+  --aube-accent: #cb3d0c;
+  --aube-surface: #f6f0e6;
+  --aube-ink: #231512;
+  --aube-muted: #6b5148;
+  --aube-subtle: #6b5148;
+  --aube-course-copy: #6b5148;
+  --aube-item-copy: #6b5148;
+  --aube-rule: rgba(74, 23, 14, .24);
+  --aube-leader-dot: rgba(74, 23, 14, .4);
+  --aube-sidebar: #4a170e;
+  --aube-sidebar-hover: #5c2317;
+  --aube-sidebar-border: rgba(246, 227, 207, .16);
+  --aube-sidebar-text: #f6e3cf;
+  --aube-sidebar-active: #cb3d0c;
+  --aube-sidebar-active-text: #ffffff;
+}
+[data-default-design] .aube-table-root.aube-table-root[data-theme="wild-crust"] {
+  --aube-accent: #121212;
+  --aube-surface: #ffffff;
+  --aube-ink: #121212;
+  --aube-muted: #4b4b4b;
+  --aube-subtle: #4b4b4b;
+  --aube-course-copy: #4b4b4b;
+  --aube-item-copy: #4b4b4b;
+  --aube-rule: rgba(18, 18, 18, .3);
+  --aube-leader-dot: rgba(18, 18, 18, .45);
+}
+.aube-table-root[data-theme="maison-hazel"] {
+  --aube-accent: #1f1c19;
+  --aube-surface: #f4f2ed;
+  --aube-ink: #1f1c19;
+  --aube-muted: #5c554e;
+  --aube-subtle: #5c554e;
+  --aube-course-copy: #5c554e;
+  --aube-item-copy: #5c554e;
+  --aube-rule: rgba(31, 28, 25, .3);
+  --aube-leader-dot: rgba(31, 28, 25, .5);
+}
+/* MAISON HAZEL: the ink accent would vanish on the dark cover, so the page controls take the cover copy colour there. */
+.aube-table-root[data-theme="maison-hazel"][data-cover-active="true"] { --aube-accent: var(--aube-cover-tools-ink); }
+.aube-table-root[data-theme="maison-hazel"][data-cover-active="true"] .aube-table-pagination-direction { color: var(--aube-cover-tools-ink); }
+.aube-table-root:is([data-theme="suachu"], [data-theme="artiplate"], [data-theme="maison-hazel"], [data-theme="wild-crust"]) .aube-table-cover-description { text-wrap: balance; word-break: keep-all; }
+/* Korean copy breaks between words, and no language leaves one lone character on the last line. */
+.aube-table-root:is([data-theme="artiplate"], [data-theme="maison-hazel"], [data-theme="wild-crust"]) :is(.aube-table-item h3, .aube-table-item-secondary, .aube-table-item-description, .aube-table-page-description, .aube-table-course-description, .aube-table-course-price-description) { overflow-wrap: anywhere; text-wrap: pretty; }
+.aube-table-root:is([data-theme="artiplate"], [data-theme="maison-hazel"], [data-theme="wild-crust"]):lang(ko) :is(.aube-table-item h3, .aube-table-item-secondary, .aube-table-item-description, .aube-table-page-description, .aube-table-course-description, .aube-table-course-price-description) { word-break: keep-all; }
+.aube-table-root:is([data-theme="artiplate"], [data-theme="maison-hazel"], [data-theme="wild-crust"]):lang(ja) :is(.aube-table-item h3, .aube-table-item-secondary, .aube-table-item-description, .aube-table-page-description, .aube-table-course-description, .aube-table-course-price-description) { line-break: strict; }
+.aube-table-root:is([data-theme="artiplate"], [data-theme="maison-hazel"], [data-theme="wild-crust"]) .aube-table-item h3 { text-wrap: balance; }
+/* MAISON HAZEL is a price list: the name (and a wrapped chip) starts at the left edge, prices end at the right, on phones too. */
+.aube-table-root[data-theme="maison-hazel"] .aube-table-item-heading h3 { text-align: left; }
+@container aube (max-width: 767px) {
+  .aube-table-root[data-theme="maison-hazel"] .aube-table-item-copy[data-price-options="true"] { display: block; }
+  .aube-table-root[data-theme="maison-hazel"] .aube-table-item-heading[data-price-options="true"] { display: flex; }
+  .aube-table-root[data-theme="maison-hazel"] .aube-table-item-heading[data-price-options="true"]::after { display: block; }
+  .aube-table-root[data-theme="maison-hazel"] .aube-table-item-heading[data-price-options="true"] h3 { flex: 0 1 auto; }
+  .aube-table-root[data-theme="maison-hazel"] .aube-table-item-heading[data-price-options="true"] .aube-table-item-purchase { order: 3; width: auto; margin-top: 0; }
+  .aube-table-root[data-theme="maison-hazel"] .aube-table-item-heading[data-price-options="true"] .aube-table-item-purchase::before { display: none; }
+}
 [data-public-menu-entry-layer] .aube-table-root[data-layout="sidebar"] { --aube-sidebar-mobile-top: calc(56px + env(safe-area-inset-top)); }
 .aube-table-root.cafe-a-typography .cafe-a-script-ko { font-family: var(--cafe-a-script-ko-font, var(--menu-font-ko)), "Pretendard", sans-serif; }
 .aube-table-root.cafe-a-typography .cafe-a-script-en { font-family: var(--cafe-a-script-en-font, var(--menu-font-en)), "Tenor Sans", var(--menu-font-ko), sans-serif; }
@@ -302,7 +359,11 @@
   .aube-table-mobile-page-tabs button[data-active="true"] { border-bottom-color: var(--aube-sidebar-active, var(--aube-accent)); color: var(--aube-ink); }
   .aube-table-mobile-page-tabs button:focus-visible { outline: 1px solid var(--aube-accent); outline-offset: -4px; }
   .aube-table-root[data-layout="sidebar"] .aube-table-stage { position: relative; inset: auto; min-height: calc(var(--aube-viewport-height, 100dvh) - 50px); }
-  .aube-table-root[data-layout="sidebar"] .aube-table-page-scroll { height: calc(var(--aube-viewport-height, 100dvh) - 50px); }
+  /* A menu page takes exactly what the page tabs leave, so the window has nothing to scroll. */
+  .aube-table-root[data-layout="sidebar"]:not([data-cover-active="true"]) { display: flex; flex-direction: column; height: var(--aube-viewport-height, 100dvh); }
+  .aube-table-root[data-layout="sidebar"]:not([data-cover-active="true"]) .aube-table-mobile-page-tabs { flex: none; }
+  .aube-table-root[data-layout="sidebar"]:not([data-cover-active="true"]) .aube-table-stage { flex: 1 1 0; min-height: 0; }
+  .aube-table-root[data-layout="sidebar"] .aube-table-page-scroll { height: 100%; }
   .aube-table-root[data-layout="sidebar"] .aube-table-cover { min-height: calc(var(--aube-viewport-height, 100dvh) - 50px); }
   .aube-table-root[data-layout="sidebar"] .aube-table-page { padding-top: clamp(56px, 17vw, 66px); padding-bottom: clamp(72px, 22vw, 84px); }
 }

@@ -2349,7 +2349,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
             )}
             {coverMode === "page" && <div>
               <CoverTextVisibleSwitch defaultChecked={coverTextVisible} />
-              <p className="am-caption">끄면 커버에 제목·설명·로고 없이 이미지만 보여요. 입력한 내용은 지워지지 않아요.</p>
+              <p className="am-caption">끄면 커버에 제목·설명·로고 없이 이미지만 보여요. 이미지를 표시하지 않을 때는 글자가 보여요. 입력한 내용은 지워지지 않아요.</p>
             </div>}
           </>,
         }}

@@ -10,6 +10,7 @@ import {
   getDefaultEnglishFontForTemplate,
   getEnglishFontOption,
   getFontLoadAssets,
+  getHanFontOption,
   getKoreanFontOption,
   getSafeEnglishFontValueForTemplate,
   getCustomKoreanFontValue,
@@ -145,6 +146,42 @@ export const TEMPLATE_TYPOGRAPHY_PRESETS: Record<string, Partial<TypographySetti
       itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#1E1916" },
       supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#5B4E45" },
       price: { ...createDefaultTypographyRoleSettings().price, color: "#BC3820" },
+    },
+  },
+  dining_artiplate_a: {
+    korean_font_key: "pretendard",
+    english_font_key: "young-serif",
+    font_size_scale_key: "m",
+    typography_roles: {
+      brand: { ...createDefaultTypographyRoleSettings().brand, color: "#CB3D0C" },
+      category: { ...createDefaultTypographyRoleSettings().category, color: "#231512" },
+      itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#231512" },
+      supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#6B5148" },
+      price: { ...createDefaultTypographyRoleSettings().price, color: "#231512" },
+    },
+  },
+  dining_maison_hazel_a: {
+    korean_font_key: "nanum-myeongjo",
+    english_font_key: "forum",
+    font_size_scale_key: "m",
+    typography_roles: {
+      brand: { ...createDefaultTypographyRoleSettings().brand, color: "#F1E4D3" },
+      category: { ...createDefaultTypographyRoleSettings().category, color: "#1F1C19" },
+      itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#1F1C19" },
+      supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#5C554E" },
+      price: { ...createDefaultTypographyRoleSettings().price, color: "#1F1C19" },
+    },
+  },
+  dining_wild_crust_a: {
+    korean_font_key: "pretendard",
+    english_font_key: "walter-turncoat",
+    font_size_scale_key: "m",
+    typography_roles: {
+      brand: { ...createDefaultTypographyRoleSettings().brand, color: "#121212" },
+      category: { ...createDefaultTypographyRoleSettings().category, color: "#121212" },
+      itemName: { ...createDefaultTypographyRoleSettings().itemName, color: "#121212" },
+      supporting: { ...createDefaultTypographyRoleSettings().supporting, color: "#4B4B4B" },
+      price: { ...createDefaultTypographyRoleSettings().price, color: "#121212" },
     },
   },
   cafe_design_a: {
@@ -591,6 +628,12 @@ export function getEnglishFontFamily(fontKey: EnglishFontKey) {
   return getEnglishFontOption(fontKey)?.fontFamily ?? getDefaultEnglishFontForTemplate().fontFamily;
 }
 
+/** Extra fonts a Chinese or Japanese menu needs for the common and per-role Korean fonts. */
+export function getHanFontLoadAssets(settings: TypographySettings, locale: string | null | undefined): FontLoadAssets[] {
+  const keys = [settings.korean_font_key, ...TYPOGRAPHY_ROLE_KEYS.map((role) => settings.typography_roles[role].font_ko_key)];
+  return keys.flatMap((key) => (key ? getHanFontOption(locale, key)?.assets ?? [] : []));
+}
+
 export function getEnglishFontLoadAssets(fontKey: EnglishFontKey): FontLoadAssets {
   return getFontLoadAssets(getEnglishFontOption(fontKey) ?? getDefaultEnglishFontForTemplate());
 }
@@ -619,15 +662,24 @@ export function getTypographyRoleFontLoadAssets(settings: TypographyRoleSettings
   return [...assets.values()];
 }
 
-export function getTypographyCssVariables(settings: TypographySettings, templateKey?: string | null): CSSProperties {
+/** Pass `locale` to draw Chinese and Japanese text with a complete font (see getHanFontOption). */
+export function getTypographyCssVariables(settings: TypographySettings, templateKey?: string | null, locale?: string | null): CSSProperties {
+  const koreanFamily = (fontKey: KoreanFontKey) => [getHanFontOption(locale, fontKey)?.family, getKoreanFontFamily(fontKey)].filter(Boolean).join(", ");
   const timeSaleFont = getBasicTimeSaleFont(settings.korean_font_key);
   const cssVariables: Record<string, string> = {
-    "--menu-font-ko": getKoreanFontFamily(settings.korean_font_key),
+    "--menu-font-ko": koreanFamily(settings.korean_font_key),
     "--menu-font-en": getEnglishFontFamily(settings.english_font_key),
     "--menu-font-size-scale": String(getFontSizeMultiplier(settings.font_size_scale_key, templateKey)),
     "--menu-time-sale-font-weight": String(timeSaleFont.weight),
     "--menu-time-sale-font-family": timeSaleFont.family,
   };
+
+  // Notices always use Pretendard and time-sale copy has its own heavy face, so both take the menu's complete font too.
+  const hanFont = getHanFontOption(locale, settings.korean_font_key);
+  if (hanFont) {
+    cssVariables["--menu-font-han"] = hanFont.family;
+    cssVariables["--menu-time-sale-font-family"] = `${hanFont.family}, ${timeSaleFont.family}`;
+  }
 
   TYPOGRAPHY_ROLE_KEYS.forEach((role) => {
     const setting = settings.typography_roles[role];
@@ -639,7 +691,7 @@ export function getTypographyCssVariables(settings: TypographySettings, template
     cssVariables[`--menu-role-${cssRoleKey}-size-scale`] = usesCafeARoleTypographyPolicy(templateKey)
       ? String(fontOpticalScale)
       : String(getTypographyRoleSizeMultiplier(setting.size) * fontOpticalScale);
-    if (setting.font_ko_key) cssVariables[`--menu-role-${cssRoleKey}-font-ko`] = getKoreanFontFamily(setting.font_ko_key);
+    if (setting.font_ko_key) cssVariables[`--menu-role-${cssRoleKey}-font-ko`] = koreanFamily(setting.font_ko_key);
     if (setting.font_en_key) cssVariables[`--menu-role-${cssRoleKey}-font-en`] = getEnglishFontFamily(setting.font_en_key);
     cssVariables[`--menu-role-${cssRoleKey}-font-family`] =
       `var(--menu-role-${cssRoleKey}-font-en, var(--menu-font-en)), var(--menu-role-${cssRoleKey}-font-ko, var(--menu-font-ko)), system-ui, sans-serif`;
