@@ -122,6 +122,20 @@ export function readSharedSaleChip(pageSettings: unknown): { background?: string
   return definedOnly({ background: chips.saleBackground, text: chips.saleText });
 }
 
+type SaleChip = { background?: string; text?: string };
+/** Colours a new sale starts with: the menu's own sale chips (switched-on ones first, the most used colour), then the template's sample sale. */
+export function pickNewSaleChip({ shared, sales, sampleBackground }: { shared: SaleChip; sales: { enabled: boolean; badgeBackgroundColor: string; badgeTextColor?: string }[]; sampleBackground?: string }): SaleChip {
+  if (shared.background) return shared;
+  const on = sales.filter(sale => sale.enabled), counts = new Map<string, { chip: SaleChip; count: number }>();
+  (on.length ? on : sales).forEach(({ badgeBackgroundColor: background, badgeTextColor: text }) => {
+    if (!background) return;
+    const key = `${background}/${text ?? ""}`.toUpperCase(), entry = counts.get(key);
+    counts.set(key, { chip: { background, text }, count: (entry?.count ?? 0) + 1 });
+  });
+  const used = [...counts.values()].reduce<{ chip: SaleChip; count: number } | null>((best, entry) => !best || entry.count > best.count ? entry : best, null);
+  return definedOnly({ ...(used?.chip ?? { background: sampleBackground }), ...definedOnly({ text: shared.text }) });
+}
+
 /** Sale row settings with the colours the shared sale colour was showing. */
 export function withSharedSaleChip(saleSettings: unknown, shared: { background?: string; text?: string }): Row {
   return { ...record(saleSettings), ...(shared.background ? { badge_background_color: shared.background } : {}), ...(shared.text ? { badge_text_color: shared.text } : {}) };
