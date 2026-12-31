@@ -44,7 +44,7 @@ export function localizeDefaultDesignPreview(data: MenuPageData, source: MenuPag
     timeSales: data.timeSales.map(sale => ({ ...sale,
       name: basic ? t(sale.name) : sales.get(sale.id)?.name ?? sale.name,
       displayText: sale.displayText ? basic ? t(sale.displayText) : sales.get(sale.id)?.displayText ?? sale.displayText : null,
-      badgeText: t(sale.badgeText),
+      badgeText: basic ? t(sale.badgeText) : sales.get(sale.id)?.badgeText ?? t(sale.badgeText),
     })),
     widgets: (data.widgets ?? []).map(widget => {
       if (widget.type === "image") return { ...widget, settings: { ...widget.settings, altText: t(widget.settings.altText ?? "") } };

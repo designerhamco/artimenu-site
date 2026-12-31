@@ -28,7 +28,7 @@ class StarterProvisioningClient {
 
         const result = Promise.resolve({ data: rows, error: null });
         return {
-          select: async () => ({ data: rows, error: null }),
+          select: () => Object.assign(Promise.resolve({ data: rows, error: null }), { single: async () => ({ data: rows[0], error: null }) }),
           then: result.then.bind(result),
         };
       },
@@ -72,6 +72,11 @@ for (const templateKey of ["dining_aube_table_a", "dining_aube_table_b"] as cons
     assert.equal(categories.length, expectedCategories.length);
     assert.equal(items.length, expectedItems.length);
     assert.equal(priceOptions.length, expectedPriceOptions.length);
+    // The one sample 기간할인 is saved switched on, against the real row of the dish it names.
+    const [sale] = preset.time_sales!;
+    assert.deepEqual((client.inserted.get("menu_promotions") ?? []).map(row => [row.name, row.active]), [[sale.name, true]]);
+    assert.deepEqual((client.inserted.get("menu_promotion_items") ?? []).map(row => [row.menu_item_id, row.sale_price]),
+      [[items.find(item => item.name === sale.targets![0].target_item_name)!.id, sale.targets![0].sale_price]]);
 
     assert.equal(
       pages.every(

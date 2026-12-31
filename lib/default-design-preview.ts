@@ -83,7 +83,9 @@ export function buildDefaultDesignPreview(source: MenuPageData, design: DefaultD
     data.widgets = [{ id: "default-full-widget", menuSiteId: data.menuSite.id, menuPageId: data.pages[0].id, type: "image_text", title: "매장 이용 안내", description: "모든 음료는 포장할 수 있어요.", imageUrl: STARTER_PHOTO_PLACEHOLDER, imagePath: null, sortOrder: 100, visible: true, settings: { schemaVersion: 1, placement: "flow", textAlign: "left", aspectRatio: "3:1", objectFit: "cover", objectPosition: "center", altText: "매장 이용 안내" } }];
   }
   if (!basic && !options.priceOptionsPreview) data.priceOptions = [];
-  if (!basic && options.timeSalesPreview) {
+  if (!basic && options.timeSalesPreview && source.timeSales.length) {
+    data.timeSales = source.timeSales.map(sale => ({ ...sale, badgeBackgroundColor: ink }));
+  } else if (!basic && options.timeSalesPreview) {
     const pricedCourses = new Set(data.categories.filter(category => category.course_price != null || category.course_price_label).map(category => category.id));
     const sample = data.items.find(item => item.price && !pricedCourses.has(item.category_id ?? ""));
     if (sample) data.timeSales = [buildPreviewTimeSale(data, sample, ink)];
