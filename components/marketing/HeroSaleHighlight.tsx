@@ -28,11 +28,11 @@ export default function HeroSaleHighlight({stage,target,minimumScale,pulse}: Pro
         const key=[canvas.style.transform,screen.style.transform,frame.style.left,root.clientWidth,root.clientHeight,minimumScale].join("|");
         if(key!==lastKey){
           lastKey=key;
-          const base=canvas.getBoundingClientRect(),origin=root.getBoundingClientRect(),scale=base.width/1536;
+          const base=canvas.getBoundingClientRect(),origin=root.getBoundingClientRect(),scale=base.width/1536,unit=base.width/canvas.offsetWidth;
           const matrix=new DOMMatrix(screen.style.transform);
           const corners=[[target.left,target.top],[target.left+target.width,target.top],[target.left+target.width,target.top+target.height],[target.left,target.top+target.height]].map(([x,y])=>{
             const point=matrix.transformPoint(new DOMPoint(x*screen.offsetWidth,y*screen.offsetHeight));
-            return [base.left-origin.left+point.x/point.w*scale,base.top-origin.top+point.y/point.w*scale];
+            return [base.left-origin.left+point.x/point.w*unit,base.top-origin.top+point.y/point.w*unit];
           });
           const left=Math.min(...corners.map(p=>p[0])),top=Math.min(...corners.map(p=>p[1]));
           host.style.left=`${left-12}px`;host.style.top=`${top-10}px`;

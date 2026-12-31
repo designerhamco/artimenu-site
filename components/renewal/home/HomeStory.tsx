@@ -8,6 +8,7 @@ import HomeDeviceTurn from "./HomeDeviceTurn";
 import HomeTemplateWall from "./HomeTemplateWall";
 import HomeLookOptions from "./HomeLookOptions";
 import HomeMenuFeatures from "./HomeMenuFeatures";
+import HomeNear from "./HomeNear";
 import HomeOpsFlow from "./HomeOpsFlow";
 import styles from "./home.module.css";
 
@@ -15,6 +16,7 @@ import styles from "./home.module.css";
 export default function HomeStory() {
   return (
     <div className={styles.story}>
+      <HomeNear />
       <HomeDeviceTurn />
       <section className={styles.section} aria-labelledby="home-services" data-home-section="services">
         <div className={styles.column}>
