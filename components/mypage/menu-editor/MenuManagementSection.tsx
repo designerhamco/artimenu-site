@@ -1,7 +1,7 @@
 "use client";
 
 import { josa } from "@/lib/korean-particle";
-import { diningChipBorder, type DiningChipEditorColors } from "@/lib/menu-chip-colors";
+import { pickNewSaleChip, diningChipBorder, type DiningChipEditorColors } from "@/lib/menu-chip-colors";
 import { useAmAsk } from "@/components/renewal/AmAsk";
 import AmLayer, { AmLayerSection } from "@/components/renewal/AmLayer";
 import { Info, Sparkles } from "@/app/components/ui/site-icon";
@@ -6051,13 +6051,22 @@ export default function MenuManagementSection({
   );
   const [pendingItemDrafts, setPendingItemDrafts] = useState<Record<string, ItemBasicDraft>>({});
   // A chip colour belongs to its kind, so an unsaved choice shows on every menu with that chip.
-  const { badgeStyles, chipEditor } = useMemo(() => {
+  const { badgeStyles, chipEditor: badgeChipEditor } = useMemo(() => {
     const drafts = Object.values({ ...itemBasicDrafts, ...pendingItemDrafts }).filter(draft => draft?.badgeStyleKey && draft.badgeTextColor);
     if (!drafts.length) return { badgeStyles: savedBadgeStyles, chipEditor: savedChipEditor };
     if (savedChipEditor.dining) return { badgeStyles: savedBadgeStyles, chipEditor: { ...savedChipEditor, dining: { ...savedChipEditor.dining, styles: { ...savedChipEditor.dining.styles,
       ...Object.fromEntries(drafts.map(draft => [draft.badgeStyleKey, { background_color: draft.badgeBackgroundColor || undefined, text_color: draft.badgeTextColor, border_color: draft.badgeBorderColor }])) } } } };
     return { badgeStyles: { ...savedBadgeStyles, ...Object.fromEntries(drafts.map(draft => [draft.badgeStyleKey, { background_color: draft.badgeBackgroundColor, text_color: draft.badgeTextColor }])) } as BadgeStyles, chipEditor: savedChipEditor };
   }, [itemBasicDrafts, pendingItemDrafts, savedBadgeStyles, savedChipEditor]);
+  // A new 타임 세일 starts in the colour this menu's sale chips already have; saved and chosen colours stay as they are.
+  const chipEditor = useMemo(() => ({
+    ...badgeChipEditor,
+    sale: pickNewSaleChip({
+      shared: savedChipEditor.sale,
+      sales: Object.values({ ...itemBasicDrafts, ...pendingItemDrafts }).flatMap(draft => draft?.timeSale ? [draft.timeSale] : []),
+      sampleBackground: starterPreset?.time_sales?.[0]?.badge_background_color,
+    }),
+  }), [badgeChipEditor, itemBasicDrafts, pendingItemDrafts, savedChipEditor, starterPreset]);
   const [menuManagementDirtyState, setMenuManagementDirtyState] = useState({
     dirty: Boolean(finalSaveError && !finalSaveMessage),
     saveMessage: finalSaveMessage ?? null,
