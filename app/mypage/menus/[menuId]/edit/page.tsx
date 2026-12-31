@@ -1,4 +1,5 @@
 import { josa } from "@/lib/korean-particle";
+import { getTimeSaleTargetPriceId } from "@/lib/time-sale-targets";
 import SiteBreadcrumb from "@/components/layout/SiteBreadcrumb";
 import { readPreviewDesign, serializePreviewDesign } from "@/lib/menu-preview-design";
 import { getMenuItemImageVisibility } from "@/lib/menu-item-image-visibility";
@@ -90,7 +91,7 @@ import {
   getTimeSaleBadgeTextFromSettings,
   getTimeSaleDisplayTextFromSettings,
   getTimeSaleDisplayModeFromSettings,
-  isBasicTimeSaleTemplate,
+  isTimeSaleTemplate,
   TIME_SALE_BADGE_TEXT_MAX_LENGTH,
   TIME_SALE_DISPLAY_TEXT_MAX_LENGTH,
   TIME_SALE_TYPE,
@@ -298,7 +299,7 @@ type MenuPromotion = Pick<
 >;
 type MenuPromotionItem = Pick<
   Database["public"]["Tables"]["menu_promotion_items"]["Row"],
-  "id" | "promotion_id" | "menu_item_id" | "price_column_id" | "sale_price" | "sale_price_label" | "visible"
+  "id" | "promotion_id" | "menu_item_id" | "price_column_id" | "price_option_id" | "sale_price" | "sale_price_label" | "visible"
 >;
 type MenuChef = Database["public"]["Tables"]["menu_chefs"]["Row"];
 type MenuEvent = Database["public"]["Tables"]["menu_events"]["Row"];
@@ -816,7 +817,7 @@ async function loadEditorTimeSales(menuId: string, supabase: Awaited<ReturnType<
 
   const { data: promotionItemsData, error: promotionItemsError } = await supabase
     .from("menu_promotion_items")
-    .select("id, promotion_id, menu_item_id, price_column_id, sale_price, sale_price_label, visible")
+    .select("*")
     .in("promotion_id", promotionIds)
     .order("created_at", { ascending: true });
 
@@ -843,7 +844,7 @@ async function loadEditorTimeSales(menuId: string, supabase: Awaited<ReturnType<
     const normalizedItems = promotionItems.map((item) => ({
       id: item.id,
       menuItemId: item.menu_item_id,
-      priceColumnId: item.price_column_id,
+      priceColumnId: getTimeSaleTargetPriceId(item),
       salePrice: item.sale_price,
       salePriceLabel: item.sale_price_label,
       visible: item.visible,
@@ -868,7 +869,7 @@ async function loadEditorTimeSales(menuId: string, supabase: Awaited<ReturnType<
         ? {
             id: promotionItem.id,
             menuItemId: promotionItem.menu_item_id,
-            priceColumnId: promotionItem.price_column_id,
+            priceColumnId: getTimeSaleTargetPriceId(promotionItem),
             salePrice: promotionItem.sale_price,
             salePriceLabel: promotionItem.sale_price_label,
             visible: promotionItem.visible,
@@ -1533,7 +1534,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
     return <CustomEditorUnavailable siteName={site.name} />;
   }
   const basicPricingCapabilities = getBasicPricingCapabilities(site.template_key);
-  const canManageTimeSales = isBasicTimeSaleTemplate(site.template_key, site.template_category);
+  const canManageTimeSales = isTimeSaleTemplate(site.template_key, site.template_category);
   // A sale colour shared by every sale (old 디자인 편집 or a starter) is what customers see, so the editor starts from it.
   const sharedSaleChip = readSharedSaleChip(site.page_settings);
   const editorTimeSales = (canManageTimeSales ? await loadEditorTimeSales(site.id, supabase) : []).map(sale => ({

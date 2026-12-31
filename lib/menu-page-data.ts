@@ -17,7 +17,7 @@ import {
   getTimeSaleBadgeTextFromSettings,
   getTimeSaleDisplayModeFromSettings,
   getTimeSaleDisplayTextFromSettings,
-  isBasicTimeSaleTemplate,
+  isTimeSaleTemplate,
   TIME_SALE_TYPE,
 } from "@/lib/menu-time-sales";
 import {
@@ -38,6 +38,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createPublicReadClient } from "@/lib/supabase/public-read";
 import type { Database, Json } from "@/lib/supabase/types";
 import { isAubeTableTemplate } from "@/lib/aube-table";
+import { getTimeSaleTargetIds, getTimeSaleTargetPriceId } from "@/lib/time-sale-targets";
 import { mergePageSettings, sortMenuPages } from "@/types/menu";
 
 type MenuSite = PublicMenuTemplateProps["menuSite"] &
@@ -105,8 +106,6 @@ const eventSelect =
 const chefSelect = "id, chef_name, chef_role, chef_description, chef_image_url, visible, sort_order";
 const socialLinkSelect = "id, type, label, display_name, url, visible, sort_order";
 const promotionSelect = "id, name, active, schedule_type, starts_at, ends_at, daily_start_time, daily_end_time, timezone, settings";
-const promotionItemSelect = "id, promotion_id, menu_item_id, price_column_id, sale_price, sale_price_label, visible";
-const futurePromotionItemSelect = "promotion_id, menu_item_id, price_column_id, visible";
 
 function shouldLoadMenuWidgets(menuSite: MenuSite) {
   return menuSite.template_key === "cafe_design_a" || menuSite.template_key === "cafe_mocha_forest_a" || menuSite.template_key === "cafe_sunday_line_a" || menuSite.template_key === "cafe_van_gogh_a" || menuSite.template_key === "restaurant_aonami_a" || menuSite.template_key === "restaurant_hanago_a" || menuSite.template_key === "fast_food_pauls_burger_a" || menuSite.template_key === "restaurant_gnq_a" || menuSite.template_key === "restaurant_toriclub_a" || menuSite.template_key === "restaurant_aged_hanwoo_a" || menuSite.template_key === "cafe_round_focus_a" || menuSite.template_key === "fast_food_loop_bagel_a";
@@ -140,7 +139,7 @@ function isMissingTableError(error: { message: string; code?: string | null } | 
 }
 
 function shouldLoadTimeSales(menuSite: MenuSite) {
-  return isBasicTimeSaleTemplate(menuSite.template_key, menuSite.template_category);
+  return isTimeSaleTemplate(menuSite.template_key, menuSite.template_category);
 }
 
 function hasUsableNumericPrice(price: number | null | undefined) {
@@ -187,12 +186,14 @@ async function loadPublicTimeSales({
   menuSite,
   items,
   priceOptions,
+  categories,
   nowMs,
 }: {
   supabase: SupabaseServerClient;
   menuSite: MenuSite;
   items: MenuItem[];
   priceOptions: MenuItemPriceOption[];
+  categories: MenuCategory[];
   nowMs: number;
 }): Promise<PublicMenuTimeSale[]> {
   if (!shouldLoadTimeSales(menuSite) || items.length === 0) {
@@ -200,34 +201,9 @@ async function loadPublicTimeSales({
   }
 
   const now = new Date(nowMs).toISOString();
-  const itemsById = new Map(items.map((item) => [item.id, item]));
-  const priceOptionItemIds = new Set(priceOptions.map((option) => option.menu_item_id));
-  const visibleOptionPriceColumnIdsByItemId = new Map<string, Set<string>>();
+  const targetIdsByItemId = getTimeSaleTargetIds({ items, priceOptions, categories, dining: isAubeTableTemplate(menuSite.template_key) });
 
-  for (const item of items) {
-    if (item.price_visible === false) continue;
-
-    const visibleColumnIds = new Set(
-      item.priceColumnValues
-        .filter((value) => value.visible !== false && hasUsableNumericPrice(value.price))
-        .map((value) => value.priceColumnId),
-    );
-
-    if (visibleColumnIds.size > 0) {
-      visibleOptionPriceColumnIdsByItemId.set(item.id, visibleColumnIds);
-    }
-  }
-
-  const visibleSinglePriceItemIds = new Set(
-    items
-      .filter((item) => item.price_visible !== false)
-      .filter((item) => hasUsableNumericPrice(item.price))
-      .filter((item) => !priceOptionItemIds.has(item.id))
-      .filter((item) => !visibleOptionPriceColumnIdsByItemId.has(item.id))
-      .map((item) => item.id),
-  );
-
-  if (visibleSinglePriceItemIds.size === 0 && visibleOptionPriceColumnIdsByItemId.size === 0) {
+  if (targetIdsByItemId.size === 0) {
     return [];
   }
 
@@ -265,7 +241,8 @@ async function loadPublicTimeSales({
 
   const { data: promotionItemsData, error: promotionItemsError } = await supabase
     .from("menu_promotion_items")
-    .select(promotionItemSelect)
+    // Every column: naming price_option_id would drop all sales on a database without the 2026-12-31 migration.
+    .select("*")
     .in("promotion_id", promotionIds)
     .eq("visible", true);
 
@@ -286,22 +263,8 @@ async function loadPublicTimeSales({
   const itemsByPromotionId = new Map<string, MenuTimeSalePromotionItemRow[]>();
 
   for (const item of (promotionItemsData ?? []) as MenuTimeSalePromotionItemRow[]) {
-    const menuItem = itemsById.get(item.menu_item_id);
-
-    if (!menuItem || menuItem.price_visible === false) {
+    if (!targetIdsByItemId.get(item.menu_item_id)?.has(getTimeSaleTargetPriceId(item))) {
       continue;
-    }
-
-    if (item.price_column_id === null) {
-      if (!visibleSinglePriceItemIds.has(item.menu_item_id)) {
-        continue;
-      }
-    } else {
-      const visibleColumnIds = visibleOptionPriceColumnIdsByItemId.get(item.menu_item_id);
-
-      if (!visibleColumnIds?.has(item.price_column_id)) {
-        continue;
-      }
     }
 
     if (!hasUsableNumericPrice(item.sale_price)) {
@@ -335,7 +298,7 @@ async function loadPublicTimeSales({
         items: promotionItems.map((item) => ({
           id: item.id,
           menuItemId: item.menu_item_id,
-          priceColumnId: item.price_column_id,
+          priceColumnId: getTimeSaleTargetPriceId(item),
           salePrice: item.sale_price,
           salePriceLabel: item.sale_price_label,
           visible: item.visible,
@@ -350,12 +313,14 @@ async function loadNextPublicTimeSaleStartAt({
   menuSite,
   items,
   priceOptions,
+  categories,
   nowMs,
 }: {
   supabase: SupabaseServerClient;
   menuSite: MenuSite;
   items: MenuItem[];
   priceOptions: MenuItemPriceOption[];
+  categories: MenuCategory[];
   nowMs: number;
 }): Promise<string | null> {
   if (!shouldLoadTimeSales(menuSite) || items.length === 0) {
@@ -363,34 +328,9 @@ async function loadNextPublicTimeSaleStartAt({
   }
 
   const now = new Date(nowMs).toISOString();
-  const itemsById = new Map(items.map((item) => [item.id, item]));
-  const priceOptionItemIds = new Set(priceOptions.map((option) => option.menu_item_id));
-  const visibleOptionPriceColumnIdsByItemId = new Map<string, Set<string>>();
+  const targetIdsByItemId = getTimeSaleTargetIds({ items, priceOptions, categories, dining: isAubeTableTemplate(menuSite.template_key) });
 
-  for (const item of items) {
-    if (item.price_visible === false) continue;
-
-    const visibleColumnIds = new Set(
-      item.priceColumnValues
-        .filter((value) => value.visible !== false && hasUsableNumericPrice(value.price))
-        .map((value) => value.priceColumnId),
-    );
-
-    if (visibleColumnIds.size > 0) {
-      visibleOptionPriceColumnIdsByItemId.set(item.id, visibleColumnIds);
-    }
-  }
-
-  const visibleSinglePriceItemIds = new Set(
-    items
-      .filter((item) => item.price_visible !== false)
-      .filter((item) => hasUsableNumericPrice(item.price))
-      .filter((item) => !priceOptionItemIds.has(item.id))
-      .filter((item) => !visibleOptionPriceColumnIdsByItemId.has(item.id))
-      .map((item) => item.id),
-  );
-
-  if (visibleSinglePriceItemIds.size === 0 && visibleOptionPriceColumnIdsByItemId.size === 0) {
+  if (targetIdsByItemId.size === 0) {
     return null;
   }
 
@@ -437,7 +377,7 @@ async function loadNextPublicTimeSaleStartAt({
 
   const { data: promotionItemsData, error: promotionItemsError } = await futurePromotionClient
     .from("menu_promotion_items")
-    .select(futurePromotionItemSelect)
+    .select("*")
     .in("promotion_id", promotionIds)
     .eq("visible", true);
 
@@ -451,24 +391,10 @@ async function loadNextPublicTimeSaleStartAt({
 
   for (const item of (promotionItemsData ?? []) as Pick<
     MenuTimeSalePromotionItemRow,
-    "promotion_id" | "menu_item_id" | "price_column_id" | "visible"
+    "promotion_id" | "menu_item_id" | "price_column_id" | "price_option_id" | "visible"
   >[]) {
-    const menuItem = itemsById.get(item.menu_item_id);
-
-    if (!menuItem || menuItem.price_visible === false) {
+    if (!targetIdsByItemId.get(item.menu_item_id)?.has(getTimeSaleTargetPriceId(item))) {
       continue;
-    }
-
-    if (item.price_column_id === null) {
-      if (!visibleSinglePriceItemIds.has(item.menu_item_id)) {
-        continue;
-      }
-    } else {
-      const visibleColumnIds = visibleOptionPriceColumnIdsByItemId.get(item.menu_item_id);
-
-      if (!visibleColumnIds?.has(item.price_column_id)) {
-        continue;
-      }
     }
 
     validPromotionIds.add(item.promotion_id);
@@ -1089,6 +1015,7 @@ async function normalizeMenuPageData(menuSite: MenuSite, options: MenuPageDataOp
     menuSite,
     items: itemsWithPriceColumnValues,
     priceOptions,
+    categories: categoriesWithPriceColumns,
     nowMs: initialNowMs,
   });
   const nextTimeSaleStartAt = await loadNextPublicTimeSaleStartAt({
@@ -1096,6 +1023,7 @@ async function normalizeMenuPageData(menuSite: MenuSite, options: MenuPageDataOp
     menuSite,
     items: itemsWithPriceColumnValues,
     priceOptions,
+    categories: categoriesWithPriceColumns,
     nowMs: initialNowMs,
   });
   const widgets = await loadPublicMenuWidgets({ supabase, menuSite });

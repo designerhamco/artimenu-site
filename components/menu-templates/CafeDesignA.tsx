@@ -542,7 +542,7 @@ function useTimeSaleBoundaryNowMs(timeSales: PublicMenuTemplateProps["timeSales"
 }
 
 
-function useNextTimeSaleStartRefresh(nextTimeSaleStartAt: string | null | undefined, enabled: boolean) {
+export function useNextTimeSaleStartRefresh(nextTimeSaleStartAt: string | null | undefined, enabled: boolean) {
   const router = useRouter();
   const handledBoundaryRef = useRef<string | null>(null);
 

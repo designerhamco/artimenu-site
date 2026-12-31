@@ -77,9 +77,9 @@
 .scope[data-preview-chip-background] :global(.cafe-a-menu-badge:not(.cafe-a-time-sale-badge):not(.cafe-a-sold-out-chip)),
 .scope[data-preview-chip-background] :global(.cafe-a-featured-badge:not(.cafe-a-time-sale-badge):not(.cafe-a-sold-out-chip)) { background-color: var(--menu-preview-chip-bg) !important; border-color: var(--menu-preview-chip-bg) !important; }
 /* Dining 텍스트칩: background, border and text are three independent colours; a picked background without a border colour borders itself. */
-.scope[data-preview-chip-background] :global(.aube-table-item-badge) { background-color: var(--menu-preview-chip-bg); border-color: var(--menu-preview-chip-bg); }
-.scope[data-preview-chip-border] :global(.aube-table-item-badge) { border-color: var(--menu-preview-chip-border); }
-.scope[data-preview-chip-text] :global(.aube-table-item-badge) { color: var(--menu-preview-chip-text); }
+.scope[data-preview-chip-background] :global(.aube-table-item-badge:not(.aube-table-sale-chip)) { background-color: var(--menu-preview-chip-bg); border-color: var(--menu-preview-chip-bg); }
+.scope[data-preview-chip-border] :global(.aube-table-item-badge:not(.aube-table-sale-chip)) { border-color: var(--menu-preview-chip-border); }
+.scope[data-preview-chip-text] :global(.aube-table-item-badge:not(.aube-table-sale-chip)) { color: var(--menu-preview-chip-text); }
 .scope[data-preview-chip-text] :global(.cafe-a-menu-badge:not(.cafe-a-time-sale-badge):not(.cafe-a-sold-out-chip)),
 .scope[data-preview-chip-text] :global(.cafe-a-featured-badge:not(.cafe-a-time-sale-badge):not(.cafe-a-sold-out-chip)) { color: var(--menu-preview-chip-text) !important; }
 .scope[data-preview-sale-chip-background] :global(.cafe-a-time-sale-badge) { background-color: var(--menu-preview-sale-chip-bg) !important; border-color: var(--menu-preview-sale-chip-bg) !important; }

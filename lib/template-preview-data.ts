@@ -2,6 +2,7 @@ import type { DefaultDesignOptionKey } from "./default-design-options";
 import type { MenuPageData } from "./menu-page-data";
 import { MENU_NOTICE_KEYS, getMenuNoticeVisibleKey } from "./menu-notices";
 import type { TemplatePreviewQuery } from "./menu-preview-devices";
+import { buildPreviewTimeSale } from "./preview-time-sale";
 import { getTemplateCapabilities } from "./template-capabilities";
 import { getTemplatePreviewOptionGroups, getTemplatePreviewOptionOverride } from "./template-preview-options";
 import { getStarterPreset } from "./menu-starter-presets";
@@ -127,9 +128,7 @@ export function applyTemplatePreviewOptions(source: MenuPageData, query: Templat
     }
   }
   if (enabled("timeSalesPreview") === true && !data.timeSales.length && sample?.price) {
-    const column = sample.priceColumnValues[0];
-    const price = column?.price ?? sample.price;
-    data.timeSales = [{ id: "catalog-preview-sale", name: "TIME SALE", scheduleType: "once", startsAt: new Date(data.initialNowMs - 1000).toISOString(), endsAt: new Date(data.initialNowMs + 3600000).toISOString(), dailyStartTime: null, dailyEndTime: null, timezone: "Asia/Seoul", timeDisplayMode: "countdown", displayText: null, badgeText: "TIME SALE", badgeBackgroundColor: data.menuSite.brand_color || "#191c1b", items: [{ id: "catalog-preview-sale-item", menuItemId: sample.id, priceColumnId: column?.priceColumnId ?? null, salePrice: Math.round(price * 0.9 / 100) * 100, salePriceLabel: null, visible: true }] }];
+    data.timeSales = [buildPreviewTimeSale(data, sample, data.menuSite.brand_color || "#191c1b")];
   }
   if (enabled("timeSalesPreview") === false) { data.timeSales = []; data.nextTimeSaleStartAt = null; }
   if (enabled("soldOutPreview") === false) data.items.forEach(item => { item.is_sold_out = false; });

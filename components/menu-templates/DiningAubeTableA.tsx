@@ -7,7 +7,7 @@ import { resolvedMenuTextColors } from "@/lib/menu-text-colors";
 import { getMenuNoticeRows } from "@/lib/menu-notices";
 import { useMenuLocale, useMenuText } from "@/components/menu-templates/shared/MenuLocaleScope";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createContext, use, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "motion/react";
 
 import MenuOrderAddButton from "@/components/public-menu/order-call/MenuOrderAddButton";
@@ -21,7 +21,12 @@ import type {
   PublicMenuItem,
   PublicMenuItemPriceOption,
   PublicMenuTemplateProps,
+  PublicMenuTimeSale,
 } from "@/components/menu-templates/types";
+import { useTimeSaleNow } from "@/components/menu-templates/shared/useTimeSaleNow";
+import { getMenuTimeSaleAuxiliaryLabels } from "@/lib/menu-time-sale-display";
+import { getReadableTextColorForTimeSaleBadge } from "@/lib/menu-time-sales";
+import { findActiveTimeSale } from "@/lib/time-sale-targets";
 import {
   buildAubeTableNavigationUnits,
   getAubeTableSwipeTargetIndex,
@@ -46,7 +51,7 @@ import {
 } from "@/lib/template-typography-presets";
 import { formatMenuPrice } from "@/types/menu";
 import { getMenuImageRadius } from "./shared/menu-image-radius";
-import { CafeMenuImageLightbox } from "./CafeDesignA";
+import { CafeMenuImageLightbox, useNextTimeSaleStartRefresh } from "./CafeDesignA";
 import { useDefaultAlbum, useDefaultDesign, useDefaultDesignLogoImage } from "./defaults/DefaultDesignScope";
 import type { CafeMenuImagePreview } from "./shared/cafe-template-types";
 import { getMenuItemBadgeLabel } from "@/lib/menu-badges";
@@ -151,7 +156,36 @@ function getPriceOptions(item: PublicMenuItem, options: PublicMenuItemPriceOptio
   return options
     .filter((option) => option.menu_item_id === item.id && option.visible !== false)
     .sort((left, right) => left.sort_order - right.sort_order)
-    .map((option) => ({ id: option.id, text: `${option.label} ${option.price_label?.trim() || (option.price == null ? "" : formatWon(option.price))}`.trim() }));
+    .map((option) => ({ id: option.id, label: option.label, price: option.price_label?.trim() ? null : option.price, text: `${option.label} ${option.price_label?.trim() || (option.price == null ? "" : formatWon(option.price))}`.trim() }));
+}
+
+/** 기간 할인 (2026-12-31). The clock lives in its own provider, so each second redraws only the menus on sale. */
+const DiningSalesContext = createContext<PublicMenuTimeSale[]>([]);
+const DiningSaleNowContext = createContext(0);
+function DiningSaleProvider({ timeSales, initialNowMs, children }: { timeSales: PublicMenuTimeSale[]; initialNowMs: number; children: ReactNode }) {
+  const nowMs = useTimeSaleNow(initialNowMs, timeSales.length > 0);
+  return <DiningSalesContext value={timeSales}><DiningSaleNowContext value={nowMs}>{children}</DiningSaleNowContext></DiningSalesContext>;
+}
+
+type SalePrice = { label?: string; regular: string; sale: string };
+function SalePriceText({ price }: { price: SalePrice }) {
+  const t = useMenuText();
+  return <span className="aube-table-sale-price">
+    {price.label ? <ScriptAwareText text={price.label} /> : null}
+    <span className="sr-only">{t("정가")} </span><del><ScriptAwareText text={price.regular} /></del>
+    <span className="sr-only">{t("할인가")} </span><span className="aube-table-sale-now"><ScriptAwareText text={price.sale} /></span>
+  </span>;
+}
+
+/** One quiet line under the description: the sale chip, then the words or the time left. */
+function DiningSaleLine({ sale, nowMs }: { sale: PublicMenuTimeSale; nowMs: number }) {
+  const locale = useMenuLocale();
+  const labels = getMenuTimeSaleAuxiliaryLabels(sale, nowMs, locale);
+  const spoken = getMenuTimeSaleAuxiliaryLabels(sale, nowMs, locale, "words");
+  return <p className="aube-table-sale-line" data-aube-table-sale-line="">
+    {sale.badgeText.trim() ? <span className="aube-table-item-badge aube-table-sale-chip" style={{ "--aube-badge-bg": sale.badgeBackgroundColor, "--aube-badge-border": sale.badgeBackgroundColor, "--aube-badge-text": sale.badgeTextColor ?? getReadableTextColorForTimeSaleBadge(sale.badgeBackgroundColor) } as CSSProperties}><ScriptAwareText text={sale.badgeText} /></span> : null}
+    {labels.map((label, index) => <span className="aube-table-sale-note" key={index}><span aria-hidden={label !== spoken[index] || undefined}><ScriptAwareText text={label} /></span>{label !== spoken[index] ? <span className="sr-only">{spoken[index]}</span> : null}</span>)}
+  </p>;
 }
 
 function CoursePrice({ course }: { course: CourseWithItems }) {
@@ -194,6 +228,18 @@ function MenuItemRow({
   const options = !showPrice || item.price_visible === false ? [] : getPriceOptions(item, priceOptions);
   const price = !showPrice || item.price_visible === false ? "" : options.length ? options.map(option => option.text).join(" · ") : formatMenuPrice(item);
   const chipStyle = useDiningChipStyle(item);
+  const itemSales = useContext(DiningSalesContext).filter(sale => sale.items.some(target => target.menuItemId === item.id));
+  // `use` may be conditional: a menu without a sale never listens to the clock.
+  const nowMs = itemSales.length && price && !item.is_sold_out ? use(DiningSaleNowContext) : null;
+  const saleFor = (priceId: string | null, regular: number | null) => nowMs == null ? null : findActiveTimeSale(itemSales, item.id, priceId, regular, nowMs);
+  const optionSales = new Map(options.map(option => [option.id, saleFor(option.id, option.price)]));
+  const singleSale = options.length || item.price_label?.trim() ? null : saleFor(null, item.price);
+  const activeSale = singleSale ?? options.map(option => optionSales.get(option.id)).find(Boolean) ?? null;
+  const renderOption = (option: { id: string; text: string; label?: string; price?: number | null }) => {
+    const sale = options.length ? optionSales.get(option.id) : singleSale;
+    const regular = options.length ? option.price : item.price;
+    return sale && regular != null ? <SalePriceText price={{ label: option.label, regular: formatWon(regular), sale: formatWon(sale.salePrice) }} /> : <ScriptAwareText text={option.text} />;
+  };
   // An English menu would repeat the English secondary name under the same name.
   const secondaryName = item.set_name?.trim().toLowerCase() === item.name.trim().toLowerCase() ? null : item.set_name;
   // 텍스트칩 (2026-12-04): the badge saved in the editor sits beside the menu name; built-in labels follow the language.
@@ -211,18 +257,19 @@ function MenuItemRow({
             {price && album ? <div className="aube-table-item-price aube-table-album-prices">
               {(options.length ? options : [{ id: item.id, text: price }]).map(option => <div className="aube-table-album-price-row" key={option.id}>
                 <span className="aube-table-album-price-leader" data-album-price-leader aria-hidden="true" />
-                <span className="aube-table-option-price"><ScriptAwareText text={option.text} /></span>
+                <span className="aube-table-option-price">{renderOption(option)}</span>
               </div>)}
             </div> : price ? <p className="aube-table-item-price">{options.length ? options.map((option, index) => <span key={option.id}>
               {index > 0 ? <span className="aube-table-option-separator"><ScriptAwareText text=" · " /></span> : null}
-              <span className="aube-table-option-price"><ScriptAwareText text={option.text} /></span>
-            </span>) : <ScriptAwareText text={price} />}</p> : null}
+              <span className="aube-table-option-price">{renderOption(option)}</span>
+            </span>) : renderOption({ id: item.id, text: price })}</p> : null}
             {/* Inside a priced 코스 the course is what gets ordered, so its menus carry no cart. */}
             {showPrice && !item.is_sold_out ? <MenuOrderAddButton itemId={item.id} itemName={item.name} /> : null}
           </div>
         </div>
         {secondaryName ? <p className="aube-table-item-secondary"><ScriptAwareText text={secondaryName} /></p> : null}
         {item.description ? <p className="aube-table-item-description"><ScriptAwareText text={item.description} /></p> : null}
+        {activeSale && nowMs != null ? <DiningSaleLine sale={activeSale.sale} nowMs={nowMs} /> : null}
         {item.is_sold_out ? <span className="aube-table-sold-out"><ScriptAwareText text={t("품절")} /></span> : null}
       </div>
     </article>
@@ -281,6 +328,7 @@ export default function DiningAubeTableA({
   const defaultDesign = useDefaultDesign();
   const album = useDefaultAlbum();
   const usesSidebarNavigation = layoutVariant === "sidebar";
+  useNextTimeSaleStartRefresh(data.nextTimeSaleStartAt, data.mode === "public");
   const diningChipStyles = readDiningChipStyles(data.menuSite.settings);
   const customTypography = getCustomTypographySettings(data.menuSite.settings, data.menuSite.page_settings);
   const typographySettings = mergeTypographySettings(data.menuSite.template_key, customTypography);
@@ -493,6 +541,7 @@ export default function DiningAubeTableA({
       ) : null;
 
   return (
+    <DiningSaleProvider timeSales={data.timeSales} initialNowMs={data.initialNowMs}>
     <DiningChipStylesContext value={diningChipStyles}>
       <KoreanFontAssets assets={fontAssets} />
       <div className="aube-table-viewport" data-preview-device={data.previewDevice}>
@@ -655,5 +704,6 @@ export default function DiningAubeTableA({
       </div>
       <CafeMenuImageLightbox zIndex={1500} preview={imagePreview} templateKey={data.menuSite.template_key} onClose={closeImage} />
     </DiningChipStylesContext>
+    </DiningSaleProvider>
   );
 }

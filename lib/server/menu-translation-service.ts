@@ -15,7 +15,7 @@ import {
   TIME_SALE_BADGE_TEXT_MAX_LENGTH,
   TIME_SALE_DISPLAY_TEXT_MAX_LENGTH,
   TIME_SALE_TYPE,
-  isBasicTimeSaleTemplate,
+  isTimeSaleTemplate,
 } from "@/lib/menu-time-sales";
 import { getBuiltInTranslation, readCustomTranslations } from "@/lib/menu-custom-translations";
 import { MAX_MENU_WIDGET_DESCRIPTION_LENGTH, MAX_MENU_WIDGET_TITLE_LENGTH } from "@/lib/menu-widgets";
@@ -1314,7 +1314,7 @@ async function loadTranslationEntities(supabase: Supabase, menuSiteId: string) {
   const usesAubeTableLocalization = isAubeTableTemplate(siteResult.data?.template_key);
   const usesBasicVisibleLocalization = localizationStructure === "basic";
   const usesDisplayLocalization = localizationStructure === "display";
-  const usesBasicTimeSaleLocalization = isBasicTimeSaleTemplate(siteResult.data?.template_key, siteResult.data?.template_category);
+  const usesBasicTimeSaleLocalization = isTimeSaleTemplate(siteResult.data?.template_key, siteResult.data?.template_category);
   const menuCoverCapabilities = templateCapabilities.menuCover;
   const siteSettings = getJsonRecord(siteResult.data?.settings);
   const hasFooterNotice1 = Object.prototype.hasOwnProperty.call(siteSettings, "footer_notice_1");

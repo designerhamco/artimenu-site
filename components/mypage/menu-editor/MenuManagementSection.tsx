@@ -3481,7 +3481,13 @@ function MenuItemForm({
   const hasDraftPriceOption = usesLegacyCategoryPriceOptionColumns
     ? effectiveDraftPriceOptions.some((option) => option.visible && (String(option.price).trim() || option.priceLabel.trim()))
     : effectiveDraftPriceOptions.some((option) => option.visible);
-  const hasVisiblePriceColumnValue = effectiveDraftPriceColumnValues.some((value) => value.visible);
+  // Dining: each price option (R / L, Glass / Bottle) takes its own sale price, like a Basic price column.
+  const isDiningSale = canManageTimeSales && capabilities.priceOptions && !canManageCategoryPriceColumns;
+  // Inside a category with R / L columns a menu that leaves them empty still sells at its single price.
+  const usesPriceOptionSales = isDiningSale && isOptionsMode && (!usesLegacyCategoryPriceOptionColumns || hasDraftPriceOption);
+  const saleCategory = isDiningSale ? categories.find((category) => category.id === categoryId) : undefined;
+  const isInsidePricedCourse = Boolean(saleCategory && (saleCategory.course_price != null || saleCategory.course_price_label?.trim()));
+  const hasVisiblePriceColumnValue = usesPriceOptionSales || effectiveDraftPriceColumnValues.some((value) => value.visible);
   const pricedColumnsForProductOptions = currentCategoryPriceColumns.flatMap(column =>
     column.id && column.visible && effectiveDraftPriceColumnValues.some(value => value.priceColumnId === column.id && value.visible)
       ? [{ id: column.id, label: column.label }] : []
@@ -3498,16 +3504,22 @@ function MenuItemForm({
       return ids.length > 0 || priceColumnIds.length === 0 ? { ...group, priceColumnIds: ids } : group;
     }),
   };
-  const visiblePriceColumnTimeSaleRows = effectiveDraftPriceColumnValues
-    .filter((value) => value.visible && normalizeDraftText(value.price))
+  const timeSalePriceRows = usesPriceOptionSales
+    ? effectiveDraftPriceOptions
+        .filter((option) => option.visible && !option.priceLabel.trim())
+        .map((option) => ({ priceColumnId: option.id, label: option.label.trim() || "옵션", price: String(option.price) }))
+    : effectiveDraftPriceColumnValues
+        .filter((value) => value.visible)
+        .map((value) => ({ priceColumnId: value.priceColumnId, label: currentCategoryPriceColumns.find((entry) => entry.id === value.priceColumnId)?.label ?? "옵션", price: value.price }));
+  const visiblePriceColumnTimeSaleRows = timeSalePriceRows
+    .filter((value) => normalizeDraftText(value.price))
     .map((value) => {
-      const column = currentCategoryPriceColumns.find((entry) => entry.id === value.priceColumnId);
       const target = timeSaleTargets.find((entry) => entry.priceColumnId === value.priceColumnId);
       return {
         targetId: target?.targetId ?? null,
         itemId: target?.itemId ?? item?.id ?? "",
         priceColumnId: value.priceColumnId,
-        label: column?.label ?? "옵션",
+        label: value.label,
         originalPrice: Number(value.price),
         salePrice: target?.salePrice ?? "",
       };
@@ -3538,11 +3550,14 @@ function MenuItemForm({
   const effectiveTimeSaleEnabled = timeSaleEnabled && !isDirectPriceTextMode;
   const timeSaleEligible =
     canManageTimeSales &&
-    !isOptionsMode &&
+    !isInsidePricedCourse &&
+    (!isOptionsMode || isDiningSale) &&
     !isDirectPriceTextMode &&
     priceVisibleValue &&
     (hasVisiblePriceColumnValue ? visiblePriceColumnTimeSaleRows.length > 0 : hasNumericBasePrice);
-  const timeSaleBlockedMessage = isOptionsMode
+  const timeSaleBlockedMessage = isInsidePricedCourse
+    ? "가격이 있는 코스 안의 메뉴에는 타임세일을 사용할 수 없어요."
+    : isOptionsMode && !isDiningSale
       ? "옵션 가격이 있는 메뉴에는 타임세일을 사용할 수 없어요."
       : isDirectPriceTextMode
         ? "직접 표시 문구는 할인 계산에 사용할 수 없어 타임세일을 적용할 수 없어요."

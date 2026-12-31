@@ -208,6 +208,8 @@ export const MENU_UI_COPY: Record<string, readonly [string, string, string]> = {
   "한 메뉴는 20개, 장바구니 전체는 50개까지 담을 수 있어요.": ["Up to 20 per item and 50 items per cart.", "1商品20個、カート全体50個までです。", "每种最多20件，购物车最多50件。"],
   "장바구니에는 메뉴 20종, 전체 50개까지 담을 수 있어요.": ["Up to 20 different items and 50 items in total.", "20種類、合計50個まで追加できます。", "最多20种商品，合计50件。"],
   "주문을 전송하지 못했습니다.": ["Unable to send your order.", "注文を送信できませんでした。", "无法提交订单。"],
+  "정가": ["Regular price", "通常価格", "原价"],
+  "할인가": ["Sale price", "割引価格", "优惠价"],
   "품절": ["Sold out", "売り切れ", "售罄"],
   "추천": ["Recommended", "おすすめ", "推荐"],
   "베스트": ["Best seller", "人気", "人气"],
