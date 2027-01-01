@@ -125,3 +125,9 @@
 @media (max-width: 959px) { .workspace[data-display-preview]:not([data-phone-bar]) .displayPages { flex: 1 0 auto; } }
 /* The fold button sits on the name row, so the phone tool row can use the full width for pages, language and help. */
 .workspace[data-display-preview] .toolbar.toolbar[data-phone-bar][data-toolbar-open="true"] .toolbarContent { padding-inline-end: 0; }
+/* Display design editor on the narrowest phones: the page buttons take their own row, away from 저장. */
+@media (max-width: 359px) {
+  .toolbar.toolbar[data-display-editor-toolbar][data-toolbar-open="true"] .displayPages { order: 1; flex: 1 0 100%; }
+  .toolbar.toolbar[data-display-editor-toolbar][data-toolbar-open="true"] :global([data-design-editor-save]) { margin-inline-start: auto; }
+  .toolbar.toolbar[data-display-editor-toolbar][data-toolbar-open="true"] :global([data-preview-detached-link]) { margin-inline-start: 0; }
+}

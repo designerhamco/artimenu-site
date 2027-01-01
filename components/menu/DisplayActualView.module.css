@@ -4,3 +4,6 @@
 .screen { position: relative; flex: none; overflow: hidden; }
 .screen iframe { position: absolute; inset: 0 auto auto 0; border: 0; transform-origin: top left; }
 .controls { display: flex; align-items: center; justify-content: center; gap: .75rem; padding-inline: 1rem; }
+/* The access notice of a saved menu stays clear of the phone's top bar and bottom actions. */
+.notice > * { inset: 3.5rem 0 auto; pointer-events: none; }
+@media (max-width: 639px) { .notice > * { inset: auto 0 calc(4.5rem + env(safe-area-inset-bottom)); } }

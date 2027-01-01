@@ -30,6 +30,7 @@ import {
   getActualMenuPreviewDevice,
   normalizeMenuPreviewOrientation,
   shouldUseMenuPreviewDeviceFrame,
+  buildTemplatePreviewUrl,
 } from "@/lib/menu-preview-devices";
 import {
   DEFAULT_TIME_SALE_BADGE_BACKGROUND_COLOR,
@@ -1224,7 +1225,7 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
     data-preview-secondary={getTemplatePreviewOptionOverride(resolvedSearchParams, "secondaryNamesPreview") === true ? "on" : undefined}
     data-preview-category-description={getTemplatePreviewOptionOverride(resolvedSearchParams, "categoryDescriptionsPreview") === true ? "on" : undefined}>{preview}</div> : preview;
   const shownPreview = isDetachedView && displayPages
-    ? <DisplayActualView templateKey={templateKey} pages={displayPages} locales={data.enabledLocales} query={resolvedSearchParams}>{renderedPreview}</DisplayActualView>
+    ? <DisplayActualView src={buildTemplatePreviewUrl(templateKey, resolvedSearchParams, { actual: true, embedded: true, device: "pc" })} pages={displayPages} locales={data.enabledLocales} query={resolvedSearchParams}>{renderedPreview}</DisplayActualView>
     : renderedPreview;
 
   return <>{shownPreview}{!isActualView ? <MobilePreviewEntryNotice /> : null}{isDetachedView ? <PreviewFullscreenControl displayGuide={templateKey === "display_menu_a"} /> : null}</>;
