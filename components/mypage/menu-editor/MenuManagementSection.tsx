@@ -50,9 +50,11 @@ import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { useUnsavedChanges } from "@/components/ui/useUnsavedChanges";
 import { getOptionColumnFillPrice, getOptionColumnPriceState } from "@/lib/option-column-pricing";
 import type { StarterPreset } from "@/lib/menu-starter-presets";
+import { getStarterItemOrderCustomization } from "@/lib/starter-order-options";
 import {
   buildCafeAStarterResetSnapshot,
   createCafeAStarterResetFinalSavePayload,
+  createStarterWidgetDraft,
   validateCafeAStarterResetSnapshot,
   type CafeAStarterResetIdFactory,
   type CafeAStarterResetSnapshot,
@@ -180,8 +182,7 @@ import {
   type BadgeStyleKey,
   type BadgeStyles,
 } from "@/lib/template-badge-styles";
-import { buildDiningStarterResetDrafts, type DiningStarterSample } from "@/lib/dining-starter-reset";
-import { buildDisplayMenuAPreviewData } from "@/lib/template-demo-data/display-menu-a";
+import { buildStarterSampleResetDrafts, type StarterResetSample } from "@/lib/starter-sample-reset";
 import type { TemplateCapabilities, TemplateMenuWidgetCapabilities } from "@/lib/template-capabilities";
 import { getEditorLabelsByTemplateType, type TemplateEditorLabels } from "@/lib/template-types";
 import { formatMenuPrice, formatPortionLabel, getMenuPageTitle, sortMenuPages } from "@/types/menu";
@@ -277,7 +278,7 @@ type MenuManagementSectionProps = {
   editorLabels?: TemplateEditorLabels;
   starterPreset?: StarterPreset | null;
   /** Dining only: what '템플릿 샘플로 되돌리기' restores (same rows as the catalog preview). */
-  diningStarterSample?: DiningStarterSample | null;
+  starterResetSample?: StarterResetSample | null;
   canConfigurePcTabletLayoutMode?: boolean;
   pcTabletLayoutMode?: PcTabletLayoutMode;
   canUseDisplayVideoUpload?: boolean;
@@ -5929,7 +5930,7 @@ export default function MenuManagementSection({
   displayAlbum = false,
   editorLabels,
   starterPreset,
-  diningStarterSample,
+  starterResetSample,
   canConfigurePcTabletLayoutMode = false,
   pcTabletLayoutMode = DEFAULT_PC_TABLET_LAYOUT_MODE,
   canUseDisplayVideoUpload = false,
@@ -9144,6 +9145,7 @@ export default function MenuManagementSection({
             priceOptions: capabilities.priceOptions && !canManageCategoryPriceColumns ? [] : undefined,
             priceColumnValues,
             isSoldOut: item.isSoldOut,
+            orderCustomization: item.orderCustomization,
           } satisfies ItemBasicDraft,
         ] as const;
       }),
@@ -9257,13 +9259,13 @@ export default function MenuManagementSection({
     setExpandedCategoryIds(new Set(firstCategoryId ? [firstCategoryId] : []));
     markMenuManagementDirty();
     cafeAStarterReset?.applySnapshot(snapshot);
-    toast.success("오브커피 샘플이 임시 상태로 복원됐어요. 메뉴, 대표 영역, 특가세일은 메뉴판 구성 저장 후 반영돼요.");
+    toast.success("메뉴판 구성이 템플릿 샘플로 바뀌었어요. 저장해야 미리보기와 손님 메뉴판에 반영돼요.");
     return true;
   }
 
   function resetCafeAMenuManagementToStarterDraft(fixedPageId = "") {
     if (menuWidgetCapability.enabled && !globalThis.crypto?.randomUUID) {
-      toast.error("브라우저가 위젯 ID 생성을 지원하지 않아 오브커피 샘플을 복원할 수 없어요.");
+      toast.error("브라우저가 위젯 ID 생성을 지원하지 않아 템플릿 샘플을 불러올 수 없어요.");
       return false;
     }
 
@@ -9289,13 +9291,9 @@ export default function MenuManagementSection({
 
   function resetMenuManagementToStarterDraft() {
     if (!starterPreset || isSampleResetApplying) return;
-    // Dining also uses option columns, so the template itself decides which sample comes back.
-    if (isAubeTable) {
-      resetDiningToStarterDraft();
-      return;
-    }
-    if (templateKey === "display_menu_a") {
-      resetDisplayMenuAToPreviewDraft();
+    // Dining and Display share pricing features, so the template itself decides which sample comes back.
+    if (isAubeTable || templateKey === "display_menu_a") {
+      resetToStarterSampleDraft();
       return;
     }
     const fixedPageId = !canManagePages ? selectedPage?.id ?? firstVisiblePageId : "";
@@ -9427,6 +9425,8 @@ export default function MenuManagementSection({
                 }))
               : undefined,
             priceColumnValues,
+            orderCustomization: getStarterItemOrderCustomization(starterPreset.template_key, category, starterItem,
+              (key) => priceColumnDraftIdByCategoryAndKey.get(`${categoryId}:${key}`)) ?? undefined,
           };
         });
       });
@@ -9490,19 +9490,23 @@ export default function MenuManagementSection({
     setCategoryBasicDrafts(nextCategoryDrafts);
     setItemBasicDrafts(nextItemDrafts);
     setPendingItemDrafts({});
-    setWidgetDraftsById({});
-    setContentBlockDraftsByPageId(
-      createCategoryOnlyContentBlockDraftsByPageId({
-        pages: canManagePages ? Object.keys(nextPageDrafts).map((id) => ({ id })) : [{ id: fixedPageId }],
-        categories: Object.entries(nextCategoryDrafts).map(([id, draft]) => ({
-          id,
-          menuPageId: draft.pageId ?? "",
-          sortOrder: draft.sortOrder,
-          visible: draft.visible ?? true,
-        })),
-      })
-    );
-    setDeletedWidgetIds(new Set(Object.keys(widgetDraftsById)));
+    const widgetPageId = fixedPageId || firstPageId;
+    const starterWidgets = menuWidgetCapability.enabled ? (starterPreset.widgets ?? []).map((widget, index) => ({ menuSiteId: menuId, ...createStarterWidgetDraft({
+      widget,
+      templateKey: starterPreset.template_key,
+      widgetId: crypto.randomUUID(),
+      pageId: widgetPageId,
+      sortOrder: widget.sort_order ?? index,
+    }) } as MenuWidget)) : [];
+    const restoredBlocks = createInitialMenuWidgetEditorDraft({
+      pages: canManagePages ? Object.keys(nextPageDrafts).map((id) => ({ id })) : [{ id: fixedPageId }],
+      categories: Object.entries(nextCategoryDrafts).map(([id, draft]) => ({ id, menu_page_id: draft.pageId ?? "", sort_order: draft.sortOrder, visible: draft.visible ?? true })),
+      widgets: starterWidgets,
+      templateKey,
+    });
+    setWidgetDraftsById(restoredBlocks.widgetDraftsById);
+    setContentBlockDraftsByPageId(restoredBlocks.contentBlockDraftsByPageId);
+    setDeletedWidgetIds(new Set(initialMenuWidgets.map((widget) => widget.id)));
     setDeletedPageIds(canManagePages ? new Set(menuPages.map((page) => page.id)) : new Set());
     setDeletedCategoryIds(new Set(categories.map((category) => category.id)));
     setDeletedItemIds(new Set(items.map((item) => item.id)));
@@ -9513,17 +9517,17 @@ export default function MenuManagementSection({
     setExpandedPageIds(new Set(firstPageId ? [firstPageId] : []));
     setExpandedCategoryIds(new Set(firstCategoryId ? [firstCategoryId] : []));
     markMenuManagementDirty();
-    toast.success("메뉴 관리 내용이 샘플 데이터로 임시 변경됐어요. 저장 후 공개 메뉴판에 반영돼요.");
+    toast.success("메뉴판 구성이 템플릿 샘플로 바뀌었어요. 저장해야 미리보기와 손님 메뉴판에 반영돼요.");
     setIsSampleResetApplying(false);
   }
 
-  function resetDiningToStarterDraft() {
-    if (!diningStarterSample || !canManagePages || !globalThis.crypto?.randomUUID) {
+  function resetToStarterSampleDraft() {
+    if (!starterResetSample || !canManagePages || !globalThis.crypto?.randomUUID) {
       toast.error("이 템플릿의 샘플을 불러올 수 없어요. 새로고침한 뒤 다시 시도해 주세요.");
       return;
     }
 
-    const next = buildDiningStarterResetDrafts(diningStarterSample, {
+    const next = buildStarterSampleResetDrafts(starterResetSample, {
       templateKey,
       seed: crypto.randomUUID(),
       createWidgetId: () => crypto.randomUUID(),
@@ -9560,8 +9564,9 @@ export default function MenuManagementSection({
       };
     });
 
-    const firstPageId = Object.keys(next.pages)[0] ?? "";
-    const firstCategoryId = Object.entries(next.categories).find(([, category]) => category.pageId === firstPageId)?.[0] ?? "";
+    // A Display menu can open with a promotion page; start editing at the first page that has menus.
+    const [firstCategoryId, firstCategory] = Object.entries(next.categories)[0] ?? ["", undefined];
+    const firstPageId = firstCategory?.pageId ?? Object.keys(next.pages)[0] ?? "";
     setPageBasicDrafts(next.pages);
     setCategoryBasicDrafts(next.categories);
     setItemBasicDrafts(nextItemDrafts);
@@ -9580,180 +9585,6 @@ export default function MenuManagementSection({
     setExpandedCategoryIds(new Set(firstCategoryId ? [firstCategoryId] : []));
     markMenuManagementDirty();
     toast.success("메뉴판 구성이 템플릿 샘플로 바뀌었어요. 저장해야 미리보기와 손님 메뉴판에 반영돼요.");
-  }
-
-  function resetDisplayMenuAToPreviewDraft() {
-    if (isSampleResetApplying) return;
-
-    setIsSampleResetApplying(true);
-
-    const resetSeed = window.crypto?.randomUUID?.() ?? "display-sample-reset";
-    const previewData = buildDisplayMenuAPreviewData();
-    const sortedPreviewPages = sortMenuPages(previewData.pages.filter((page) => page.visible));
-    const previewPageIdMap = new Map(sortedPreviewPages.map((page, pageIndex) => [page.id, `temp-page-sample-${resetSeed}-${pageIndex + 1}`]));
-    const previewPageOrderById = new Map(sortedPreviewPages.map((page, pageIndex) => [page.id, pageIndex]));
-    const nextPageDrafts: Record<string, PageBasicDraft> = {};
-    const nextCategoryDrafts: Record<string, CategoryBasicDraft> = {};
-    const nextItemDrafts: Record<string, ItemBasicDraft> = {};
-    const priceOptionsByItemId = new Map<string, typeof previewData.priceOptions>();
-    const previewItemsByCategoryId = new Map<string, typeof previewData.items>();
-
-    previewData.priceOptions.forEach((option) => {
-      const options = priceOptionsByItemId.get(option.menu_item_id) ?? [];
-      options.push(option);
-      priceOptionsByItemId.set(option.menu_item_id, options);
-    });
-
-    previewData.items.forEach((item) => {
-      if (!item.category_id) return;
-      const categoryItems = previewItemsByCategoryId.get(item.category_id) ?? [];
-      categoryItems.push(item);
-      previewItemsByCategoryId.set(item.category_id, categoryItems);
-    });
-
-    sortedPreviewPages.forEach((page, pageIndex) => {
-      const draftPageId = previewPageIdMap.get(page.id);
-      if (!draftPageId) return;
-
-      nextPageDrafts[draftPageId] = {
-        isNew: true,
-        title: page.title,
-        description: "",
-        descriptionVisible: false,
-        visible: true,
-        sortOrder: pageIndex,
-        displaySettings: normalizeMenuPageDisplaySettings(page.display_settings),
-      };
-    });
-
-    previewData.categories
-      .filter((category) => category.visible)
-      .sort((left, right) => {
-        const leftPageOrder = previewPageOrderById.get(left.menu_page_id ?? "") ?? Number.MAX_SAFE_INTEGER;
-        const rightPageOrder = previewPageOrderById.get(right.menu_page_id ?? "") ?? Number.MAX_SAFE_INTEGER;
-        return leftPageOrder - rightPageOrder || (left.sort_order ?? 0) - (right.sort_order ?? 0);
-      })
-      .forEach((category) => {
-        const draftPageId = previewPageIdMap.get(category.menu_page_id ?? "");
-        if (!draftPageId) return;
-
-        const categoryIndex = Object.values(nextCategoryDrafts).filter((draft) => draft.pageId === draftPageId).length;
-        const draftCategoryId = `temp-category-sample-${resetSeed}-${category.id}`;
-        const categoryItems = previewItemsByCategoryId.get(category.id) ?? [];
-        const categoryOptionLabelsByKey = new Map<string, { label: string; count: number; firstSortOrder: number }>();
-        categoryItems.forEach((item) => {
-          (priceOptionsByItemId.get(item.id) ?? [])
-            .filter((option) => option.visible)
-            .forEach((option) => {
-              const label = option.label.trim();
-              if (!label) return;
-              const key = label.toLocaleUpperCase("ko-KR");
-              const current = categoryOptionLabelsByKey.get(key);
-              if (current) {
-                current.count += 1;
-                current.firstSortOrder = Math.min(current.firstSortOrder, option.sort_order ?? 0);
-              } else {
-                categoryOptionLabelsByKey.set(key, { label, count: 1, firstSortOrder: option.sort_order ?? 0 });
-              }
-            });
-        });
-        const categoryOptionLabels = normalizeDraftPriceOptionLabels(
-          Array.from(categoryOptionLabelsByKey.values())
-            .sort((left, right) => left.firstSortOrder - right.firstSortOrder || right.count - left.count)
-            .map((option) => option.label),
-          capabilities.maxPriceOptionsPerItem ?? MENU_LIMITS.maxPriceOptionsPerItem
-        );
-
-        nextCategoryDrafts[draftCategoryId] = {
-          isNew: true,
-          pageId: draftPageId,
-          name: category.name,
-          description: "",
-          descriptionVisible: false,
-          visible: true,
-          sortOrder: categoryIndex,
-          priceOptionLabels: categoryOptionLabels,
-        };
-
-        categoryItems
-          .filter((item) => item.visible)
-          .sort((left, right) => (left.sort_order ?? 0) - (right.sort_order ?? 0))
-          .forEach((item, itemIndex) => {
-            const itemOptions = (priceOptionsByItemId.get(item.id) ?? [])
-              .filter((option) => option.visible)
-              .sort((left, right) => (left.sort_order ?? 0) - (right.sort_order ?? 0));
-
-            nextItemDrafts[`temp-item-sample-${resetSeed}-${item.id}`] = {
-              categoryId: draftCategoryId,
-              isNew: true,
-              imageUrl: null,
-              imagePath: null,
-              imageAction: "keep",
-              name: item.name,
-              setName: item.set_name ?? "",
-              description: "",
-              originInfo: "",
-              price: item.price == null ? "" : String(item.price),
-              priceLabel: item.price_label ?? "",
-              priceNote: "",
-              badgeLabel: capabilities.itemBadges ? getMenuItemBadgeLabel(item) ?? "" : "",
-              visible: true,
-              sortOrder: itemIndex,
-              priceVisible: item.price_visible,
-              portionLabel: "",
-              portionVisible: false,
-              traitsVisible: false,
-              traitDrafts: [],
-              priceOptions: itemOptions.length > 0
-                ? itemOptions.slice(0, capabilities.maxPriceOptionsPerItem ?? MENU_LIMITS.maxPriceOptionsPerItem).map((option, optionIndex) => ({
-                    id: `temp-price-option-sample-${resetSeed}-${item.id}-${optionIndex + 1}`,
-                    label: option.label,
-                    price: option.price == null ? "" : String(option.price),
-                    priceLabel: option.price_label ?? "",
-                    visible: true,
-                    sortOrder: option.sort_order ?? optionIndex,
-                  }))
-                : undefined,
-            };
-          });
-      });
-
-    const preferredPreviewPage = sortedPreviewPages.find((page) => {
-      const settings = normalizeMenuPageDisplaySettings(page.display_settings);
-      return settings.pageType === "menu" && settings.menuLayoutType === "full_menu";
-    }) ?? sortedPreviewPages.find((page) => normalizeMenuPageDisplaySettings(page.display_settings).pageType === "menu") ?? sortedPreviewPages[0] ?? null;
-    const firstPageId = preferredPreviewPage ? previewPageIdMap.get(preferredPreviewPage.id) ?? "" : "";
-    const firstCategoryId = Object.entries(nextCategoryDrafts).find(([, draft]) => draft.pageId === firstPageId)?.[0] ?? Object.keys(nextCategoryDrafts)[0] ?? "";
-
-    setPageBasicDrafts(nextPageDrafts);
-    setCategoryBasicDrafts(nextCategoryDrafts);
-    setItemBasicDrafts(nextItemDrafts);
-    setPendingItemDrafts({});
-    setWidgetDraftsById({});
-    setContentBlockDraftsByPageId(
-      createCategoryOnlyContentBlockDraftsByPageId({
-        pages: Object.keys(nextPageDrafts).map((id) => ({ id })),
-        categories: Object.entries(nextCategoryDrafts).map(([id, draft]) => ({
-          id,
-          menuPageId: draft.pageId ?? "",
-          sortOrder: draft.sortOrder,
-          visible: draft.visible ?? true,
-        })),
-      })
-    );
-    setDeletedWidgetIds(new Set(Object.keys(widgetDraftsById)));
-    setDeletedPageIds(new Set(menuPages.map((page) => page.id)));
-    setDeletedCategoryIds(new Set(categories.map((category) => category.id)));
-    setDeletedItemIds(new Set(items.map((item) => item.id)));
-    resetModes();
-    setIsSampleResetConfirming(false);
-    setSelectedPageId(firstPageId);
-    setSelectedCategoryId(firstCategoryId);
-    setExpandedPageIds(new Set(firstPageId ? [firstPageId] : []));
-    setExpandedCategoryIds(new Set(firstCategoryId ? [firstCategoryId] : []));
-    markMenuManagementDirty();
-    toast.success("디스플레이 샘플 데이터가 임시 변경됐어요. 저장 후 미리보기와 공개 메뉴판에 반영돼요.");
-    setIsSampleResetApplying(false);
   }
 
   const selectedPageCopyDisabledReason = selectedPage ? getPageCopyDisabledReason(selectedPage.id) : "";

@@ -3,6 +3,8 @@ import {
   validateMenuWidgetDraft,
   type MenuWidgetDraft,
 } from "@/lib/menu-widgets";
+import type { MenuOrderCustomization } from "@/lib/menu-order-customization";
+import { getStarterItemOrderCustomization } from "@/lib/starter-order-options";
 import type {
   StarterFeaturedSlide,
   StarterItem,
@@ -95,6 +97,7 @@ export type CafeAStarterResetItemDraft = {
   portionVisible: boolean;
   traitsVisible: boolean;
   isSoldOut: boolean;
+  orderCustomization?: MenuOrderCustomization;
   priceColumnValues: CafeAStarterResetItemPriceColumnValueDraft[];
 };
 
@@ -357,6 +360,8 @@ export function buildCafeAStarterResetSnapshot({
           portionVisible: Boolean(starterItem.portion_label),
           traitsVisible: false,
           isSoldOut: starterItem.is_sold_out ?? false,
+          orderCustomization: getStarterItemOrderCustomization(preset.template_key, category, starterItem,
+            key => priceColumnByCompositeKey.get(`${categoryKey}:${key}`)?.id) ?? undefined,
           priceColumnValues,
         };
         items.push(itemDraft);
@@ -371,6 +376,7 @@ export function buildCafeAStarterResetSnapshot({
     const pageKey = widget.page_key ?? pages[0]?.presetKey ?? DEFAULT_PAGE_KEY;
     const widgetDraft = createStarterWidgetDraft({
       widget,
+      templateKey: preset.template_key,
       widgetId: idFactory("widget", `${pageKey}:${widgetKey}`, widgetIndex),
       pageId: referenceMap.page[pageKey] ?? "",
       sortOrder: widget.sort_order ?? widgetIndex,
@@ -738,6 +744,13 @@ function buildStarterMixedContentOrder(args: {
           visible: block.visible !== false,
         } as MenuEditorContentBlockDraft);
       });
+    // A widget the preset leaves out of its order is stored after the listed blocks, as in a new menu.
+    args.widgets.forEach((widget) => {
+      const blocks = blocksByPageId[widget.menuPageId];
+      if (!blocks || blocks.some((block) => block.blockType === "widget" && block.id === widget.id)) return;
+      const last = Math.max(-1, ...blocks.map((block) => block.sortOrder));
+      blocks.push({ blockType: "widget", id: widget.id, menuPageId: widget.menuPageId, sortOrder: last + 1, visible: widget.visible });
+    });
     return normalizeContentBlockDraftsByPageId(blocksByPageId);
   }
 
@@ -763,8 +776,10 @@ function buildStarterMixedContentOrder(args: {
   return normalizeContentBlockDraftsByPageId(blocksByPageId);
 }
 
-function createStarterWidgetDraft(args: {
+/** Same visibility rule as a newly purchased menu. */
+export function createStarterWidgetDraft(args: {
   widget: StarterWidget;
+  templateKey: string | undefined;
   widgetId: string;
   pageId: string;
   sortOrder: number;
@@ -778,7 +793,7 @@ function createStarterWidgetDraft(args: {
     imageUrl: args.widget.image_url ?? null,
     imagePath: args.widget.image_path ?? null,
     sortOrder: args.sortOrder,
-    visible: args.widget.visible !== false,
+    visible: args.widget.visible ?? args.templateKey === "cafe_mocha_forest_a",
     settings: {
       aspectRatio: args.widget.settings?.aspectRatio ?? (args.widget.type === "image" ? "2:1" : "4:3"),
       objectFit: args.widget.settings?.objectFit ?? "cover",
