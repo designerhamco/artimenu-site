@@ -55,6 +55,7 @@ import {
   buildCafeAStarterResetSnapshot,
   createCafeAStarterResetFinalSavePayload,
   createStarterWidgetDraft,
+  keepCafeAStarterResetRows,
   validateCafeAStarterResetSnapshot,
   type CafeAStarterResetIdFactory,
   type CafeAStarterResetSnapshot,
@@ -920,44 +921,15 @@ function toTimeSaleManagementDraftFromItemDraft(
     dailyStartTime: scheduleType === "daily_window" ? normalizeDailyTime(draft.dailyStartTime)?.slice(0, 5) ?? null : null,
     dailyEndTime: scheduleType === "daily_window" ? normalizeDailyTime(draft.dailyEndTime)?.slice(0, 5) ?? null : null,
     timeDisplayMode,
+    // A sample sale keeps the text it was given even while only the countdown shows, as in a newly bought menu.
     displayText:
-      timeDisplayMode === "message" || timeDisplayMode === "message_and_countdown"
+      !draft.promotionId || timeDisplayMode === "message" || timeDisplayMode === "message_and_countdown"
         ? normalizeTimeSaleDisplayTextForDraft(draft.displayText) || null
         : null,
     badgeText: normalizeDraftText(draft.badgeText) || DEFAULT_TIME_SALE_BADGE_TEXT,
     badgeBackgroundColor: normalizeTimeSaleBadgeBackgroundColor(draft.badgeBackgroundColor),
     badgeTextColor: draft.badgeTextColor,
     targets,
-  };
-}
-
-function toTimeSaleManagementDraftFromStarterReset(
-  timeSale: CafeAStarterResetSnapshot["timeSales"][number]
-): MenuTimeSaleManagementDraft {
-  return {
-    clientKey: `starter:${timeSale.presetKey}`,
-    promotionId: null,
-    enabled: true,
-    name: timeSale.name || "타임세일",
-    active: timeSale.active,
-    startsAt: toLocalDateTimeInputValue(timeSale.startsAt),
-    endsAt: toLocalDateTimeInputValue(timeSale.endsAt),
-    scheduleType: normalizeTimeSaleScheduleType(timeSale.scheduleType),
-    dailyStartTime: timeSale.dailyStartTime?.slice(0, 5) ?? null,
-    dailyEndTime: timeSale.dailyEndTime?.slice(0, 5) ?? null,
-    timeDisplayMode: normalizeTimeSaleDisplayMode(timeSale.timeDisplayMode),
-    displayText: timeSale.timeDisplayText ?? null,
-    badgeText: timeSale.badgeText || DEFAULT_TIME_SALE_BADGE_TEXT,
-    badgeBackgroundColor: normalizeTimeSaleBadgeBackgroundColor(timeSale.badgeBackgroundColor),
-    badgeTextColor: timeSale.badgeTextColor,
-    targets: timeSale.targets.map((target) => ({
-      targetId: null,
-      itemId: target.itemId,
-      priceColumnId: target.priceColumnId,
-      salePrice: target.salePrice,
-      salePriceLabel: target.salePriceLabel,
-      visible: target.visible,
-    })),
   };
 }
 
@@ -6695,27 +6667,26 @@ export default function MenuManagementSection({
       })
     );
   }, [contentBlockDraftsByPageId, deletedWidgetIds, menuWidgetCapability.enabled, widgetDraftsById, templateKey]);
+  const cafeAStarterResetSnapshot = cafeAStarterReset?.snapshot ?? null;
+  const clearCafeAStarterResetSnapshot = cafeAStarterReset?.clearSnapshot;
+  // The restored sample lives exactly as long as the drafts it describes.
+  useEffect(() => () => clearCafeAStarterResetSnapshot?.(), [clearCafeAStarterResetSnapshot]);
   const cafeAStarterResetFinalSavePayload = useMemo(() => {
-    if (!cafeAStarterReset?.snapshot) return "";
-    return JSON.stringify(createCafeAStarterResetFinalSavePayload(cafeAStarterReset.snapshot));
-  }, [cafeAStarterReset]);
+    if (!cafeAStarterResetSnapshot) return "";
+    // Menus can be deleted after the restore; describe only what is still going to be saved.
+    return JSON.stringify(createCafeAStarterResetFinalSavePayload(keepCafeAStarterResetRows(cafeAStarterResetSnapshot, {
+      categoryIds: new Set(Object.keys(categoryBasicDrafts).filter((id) => !deletedCategoryIds.has(id))),
+      itemIds: new Set(Object.keys(itemBasicDrafts).filter((id) => !deletedItemIds.has(id))),
+      widgetIds: new Set(Object.keys(widgetDraftsById).filter((id) => !deletedWidgetIds.has(id))),
+    })));
+  }, [cafeAStarterResetSnapshot, categoryBasicDrafts, deletedCategoryIds, deletedItemIds, deletedWidgetIds, itemBasicDrafts, widgetDraftsById]);
   const timeSaleSavePayload = useMemo(() => {
     if (!canManageTimeSales) return "";
 
-    if (cafeAStarterReset?.snapshot) {
-      const payload: MenuTimeSaleSavePayload = {
-        schemaVersion: MENU_TIME_SALE_SAVE_PAYLOAD_SCHEMA_VERSION,
-        mode: "replace",
-        entries: cafeAStarterReset.snapshot.timeSales
-          .map(toTimeSaleManagementDraftFromStarterReset)
-          .filter(shouldIncludeMenuTimeSaleSaveEntry),
-        deletedPromotionIds: [],
-      };
-      return JSON.stringify(payload);
-    }
-
+    // After a restore every saved sale goes away, so only the sales in the current drafts are sent.
+    const replacesSavedSales = Boolean(cafeAStarterResetSnapshot);
     const entriesByKey = new Map<string, MenuTimeSaleManagementDraft>();
-    timeSales.forEach((timeSale) => {
+    if (!replacesSavedSales) timeSales.forEach((timeSale) => {
       const entry = toTimeSaleManagementDraft(timeSale);
       if (!entry) return;
       entriesByKey.set(getTimeSaleManagementEntryKey(entry), entry);
@@ -6730,13 +6701,13 @@ export default function MenuManagementSection({
 
     const payload: MenuTimeSaleSavePayload = {
       schemaVersion: MENU_TIME_SALE_SAVE_PAYLOAD_SCHEMA_VERSION,
-      mode: "merge",
+      mode: replacesSavedSales ? "replace" : "merge",
       entries: Array.from(entriesByKey.values()).filter(shouldIncludeMenuTimeSaleSaveEntry),
       deletedPromotionIds: [],
     };
 
     return JSON.stringify(payload);
-  }, [canManageTimeSales, cafeAStarterReset, itemBasicDrafts, timeSales]);
+  }, [canManageTimeSales, cafeAStarterResetSnapshot, itemBasicDrafts, timeSales]);
 
   useEffect(() => {
     if (hasRestoredBuilderState) return;

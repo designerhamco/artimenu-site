@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   buildCafeAStarterResetSnapshot,
   createCafeAStarterResetFinalSavePayload,
+  keepCafeAStarterResetRows,
   parseCafeAStarterResetFinalSavePayload,
   type CafeAStarterResetIdFactory,
 } from "./cafe-a-starter-reset";
@@ -275,4 +276,43 @@ function createTestStarterWidget(): NonNullable<StarterPreset["widgets"]>[number
       altText: "테스트 이미지",
     },
   };
+}
+
+const resettableBasicSamples: [string, string?][] = [
+  ["cafe_design_a"], ["cafe_mocha_forest_a"], ["cafe_sunday_line_a"], ["cafe_van_gogh_a"],
+  ["restaurant_gnq_a"], ["restaurant_aged_hanwoo_a"], ["restaurant_aonami_a"], ["restaurant_hanago_a"], ["restaurant_toriclub_a"],
+  ["fast_food_loop_bagel_a"], ["fast_food_pauls_burger_a"],
+  ...["basic-first-column", "basic-top-row", "basic-top-row-left-logo", "basic-center-column", "basic-upper-left", "basic-first-column-album", "basic-top-row-album"]
+    .map((designId): [string, string] => ["cafe_design_a", designId]),
+];
+
+for (const [templateKey, designId] of resettableBasicSamples) {
+  test(`${designId ?? templateKey}: a restored sample can still be saved after rows are deleted`, () => {
+    const result = buildCafeAStarterResetSnapshot({ preset: getStarterPreset(templateKey, null, null, designId), idFactory: deterministicIdFactory, now: fixedNow });
+    assert.ok(result.ok);
+    const { snapshot } = result;
+    const ids = {
+      categoryIds: snapshot.categories.map((category) => category.id),
+      itemIds: snapshot.items.map((item) => item.id),
+      widgetIds: snapshot.widgets.map((widget) => widget.id),
+    };
+    const save = (deleted: string[]) => {
+      const kept = (rows: string[]) => new Set(rows.filter((id) => !deleted.includes(id)));
+      const parsed = parseCafeAStarterResetFinalSavePayload(JSON.parse(JSON.stringify(createCafeAStarterResetFinalSavePayload(
+        keepCafeAStarterResetRows(snapshot, { categoryIds: kept(ids.categoryIds), itemIds: kept(ids.itemIds), widgetIds: kept(ids.widgetIds) }),
+      ))));
+      assert.ok(parsed.ok, JSON.stringify(parsed.errors));
+      return parsed.payload.snapshot;
+    };
+
+    assert.deepEqual(save([]), JSON.parse(JSON.stringify({ ...snapshot, timeSales: [] })));
+    for (const id of [...ids.categoryIds, ...ids.itemIds, ...ids.widgetIds]) {
+      const saved = save([id]);
+      assert.ok(![...saved.categories, ...saved.items, ...saved.widgets].some((row) => row.id === id));
+      assert.ok(saved.featuredItemId !== id && saved.featuredSlides.every((slide) => slide.featuredItemId !== id));
+      assert.equal(saved.featuredSlides.length, snapshot.featuredSlides.length);
+    }
+    const emptied = save([...ids.categoryIds, ...ids.itemIds, ...ids.widgetIds]);
+    assert.equal(emptied.categories.length + emptied.items.length + emptied.widgets.length, 0);
+  });
 }
