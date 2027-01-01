@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type * as PortOneSdk from "@portone/browser-sdk/v2";
 
-import { Check } from "@/app/components/ui/site-icon";
+import { Check, FileText } from "@/app/components/ui/site-icon";
 import Image from "next/image";
 import TemplateCatalogMedia from "@/components/templates/TemplateCatalogMedia";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
@@ -104,10 +104,11 @@ import {
   getTemplateTypeLabelByTemplateKey,
 } from "@/lib/template-types";
 import type { PaymentCompleteResponse } from "@/types/payment";
-import {
-  getInitialSubscriptionPaymentId,
-  normalizePurchaseAttemptId,
-} from "@/lib/payment-provisioning-idempotency";
+import { getInitialSubscriptionPaymentId } from "@/lib/payment-provisioning-idempotency";
+import { clearBusinessPurchaseAttempt, getOrCreateBusinessPurchaseAttempt, type PendingBusinessPurchaseAttempt } from "@/lib/business-purchase-attempt";
+import DocumentsDialog, { type DocumentsSubmission } from "@/components/purchase-application/DocumentsDialog";
+import { ApplicationSent, CheckBox, CheckRow } from "@/components/renewal/AmPurchaseApplication";
+import type { PurchaseApplicationView } from "@/lib/purchase-application-view";
 
 type ApplyOrderFormProps = {
   templates: readonly TemplateCatalogItem[];
@@ -127,6 +128,10 @@ type ApplyOrderFormProps = {
   monthlyFreeTrialFirstBillingDate?: string;
   initialRecoverPaymentId?: string;
   initialRecoverSubscriptionId?: string;
+  /** 대표자 확인 (2027-01-01). 꺼져 있으면 지금의 구매 방식 그대로다. */
+  representativeCheckEnabled?: boolean;
+  openApplication?: PurchaseApplicationView | null;
+  initialChanging?: boolean;
 };
 
 type AgreementKey = "terms" | "privacy" | "contentPolicy" | "marketing";
@@ -142,6 +147,9 @@ type BusinessVerificationResponse = {
   verifiedAt?: string | null;
   stopReason?: BusinessStopReason | null;
   message?: string;
+  /** 대표자 확인이 켜졌을 때만 온다. */
+  representativeChecked?: boolean;
+  freeTrialAvailable?: boolean;
 };
 
 type BillingKeyIssueResponse = {
@@ -256,18 +264,11 @@ type PendingPaymentCompletion = {
   savedAt: number;
 };
 
-type PendingBusinessPurchaseAttempt = {
-  purchaseAttemptId: string;
-  contextKey: string;
-  savedAt: number;
-};
-
 const MENU_ADDRESS_HELPER_TEXT =
   "결제 후 변경할 수 없습니다. QR 코드와 공유 링크에 사용되므로 신중하게 입력해주세요. 영문 소문자, 숫자, 하이픈(-)만 사용할 수 있습니다. 예: gangnam-cafe";
 const PERSONAL_TRIAL_LIMIT_MESSAGE =
   "개인 1개월 체험은 계정당 1개만 이용할 수 있습니다. 기존 체험 메뉴판을 월 구독으로 전환하거나 새 메뉴판을 신청해주세요.";
 const DISPLAY_PAYMENT_COMPLETION_STORAGE_KEY = "menulink:display-payment-completion:v1";
-const BUSINESS_PURCHASE_ATTEMPT_STORAGE_KEY = "menulink:business-purchase-attempt:v1";
 
 type PaidApplyProduct = {
   key: string;
@@ -768,52 +769,6 @@ function clearPendingPaymentCompletion() {
   }
 }
 
-function getOrCreateBusinessPurchaseAttempt(
-  contextKey: string,
-  inMemoryAttempt: PendingBusinessPurchaseAttempt | null
-) {
-  if (inMemoryAttempt?.contextKey === contextKey) {
-    const existingId = normalizePurchaseAttemptId(inMemoryAttempt.purchaseAttemptId);
-    if (existingId) return existingId;
-  }
-
-  if (typeof window === "undefined") return crypto.randomUUID();
-
-  try {
-    const rawValue = window.sessionStorage.getItem(BUSINESS_PURCHASE_ATTEMPT_STORAGE_KEY);
-    if (rawValue) {
-      const parsed = JSON.parse(rawValue) as Partial<PendingBusinessPurchaseAttempt>;
-      const existingId = normalizePurchaseAttemptId(parsed.purchaseAttemptId);
-      if (existingId && parsed.contextKey === contextKey) {
-        return existingId;
-      }
-    }
-  } catch {
-    // A fresh attempt remains safe because the server still requires a valid attempt id.
-  }
-
-  const purchaseAttemptId = crypto.randomUUID();
-  try {
-    window.sessionStorage.setItem(
-      BUSINESS_PURCHASE_ATTEMPT_STORAGE_KEY,
-      JSON.stringify({ purchaseAttemptId, contextKey, savedAt: Date.now() } satisfies PendingBusinessPurchaseAttempt)
-    );
-  } catch {
-    // Browser storage is best-effort; the in-memory id still protects this request.
-  }
-  return purchaseAttemptId;
-}
-
-function clearBusinessPurchaseAttempt() {
-  if (typeof window === "undefined") return;
-
-  try {
-    window.sessionStorage.removeItem(BUSINESS_PURCHASE_ATTEMPT_STORAGE_KEY);
-  } catch {
-    // Ignore browser storage failures after a completed provisioning response.
-  }
-}
-
 function getAgreementModalTitle(key: AgreementKey) {
   if (key === "terms") return "서비스 이용약관 및 플랜별 이용 조건";
   if (key === "privacy") return "개인정보 수집 및 이용 동의";
@@ -838,7 +793,13 @@ export default function ApplyOrderForm({
   monthlyFreeTrialFirstBillingDate = "",
   initialRecoverPaymentId = "",
   initialRecoverSubscriptionId = "",
+  representativeCheckEnabled = false,
+  openApplication = null,
+  initialChanging = false,
 }: ApplyOrderFormProps) {
+  // 진행 중인 신청이 있으면 적었던 내용을 채워 둔다. 템플릿은 지금 고른 것이다.
+  const savedOrder = openApplication?.order;
+  const saved = (key: string) => (typeof savedOrder?.[key] === "string" ? savedOrder[key] as string : "");
   const router = useRouter();
   const paymentActionInFlightRef = useRef(false);
   const businessPurchaseAttemptRef = useRef<PendingBusinessPurchaseAttempt | null>(null);
@@ -884,7 +845,7 @@ export default function ApplyOrderForm({
   const selectedDesignKind = selectedMenuDesign?.kind ?? "designer";
   const [selectedBasicProductKey, setSelectedBasicProductKey] = useState<BasicProductKey>(initialBasicProduct.product_key);
   // 이용 범위 (2026-12-10, PlanApply 시안): 체험 30일 동안은 어차피 ③이 다 열리니 ③을 먼저 골라 둔다.
-  const [selectedServiceTier, setSelectedServiceTier] = useState<ServiceTier>("operations");
+  const [selectedServiceTier, setSelectedServiceTier] = useState<ServiceTier>(() => SERVICE_TIERS.find((tier) => tier === saved("serviceTier")) ?? "operations");
   const menuServiceTier = isMenuService ? selectedServiceTier : undefined;
   const [selectedDisplayProductKey, setSelectedDisplayProductKey] = useState<PaymentProductKey>(businessDisplayMonthlyProduct.product_key);
   const activeProduct = useMemo<PaidApplyProduct>(() => {
@@ -899,9 +860,6 @@ export default function ApplyOrderForm({
     }
     return serviceProducts[serviceType];
   }, [isMenuService, isScreenService, selectedBasicProductKey, selectedDisplayProductKey, serviceType, selectedMenuDesignId, selectedServiceTier]);
-  const shouldStartFreeTrial =
-    monthlyFreeTrialAvailable &&
-    isBusinessFreeTrialProduct(activeProduct.product_key);
   const activeDiningTier = isMenuService ? getDiningProductTier(activeProduct.product_key) : null;
   const eligibleServiceTemplates = useMemo(
     () => isMenuService
@@ -917,10 +875,17 @@ export default function ApplyOrderForm({
   const [selectedDisplayTemplateGroup, setSelectedDisplayTemplateGroup] = useState<DisplayTemplateGroupKey>(firstDisplayTemplateGroup);
   const [agreements, setAgreements] = useState(initialAgreements);
   const [activeAgreement, setActiveAgreement] = useState<AgreementKey | null>(null);
-  const [businessVerificationState, setBusinessVerificationState] = useState<BusinessVerificationState>({
-    type: "idle",
-    message: "사업자등록번호, 대표자명, 개업일자, 상호명을 입력한 뒤 확인합니다.",
-  });
+  const [businessVerificationState, setBusinessVerificationState] = useState<BusinessVerificationState>(() => saved("businessProfileId")
+    ? { type: "verified", message: "사업자 인증이 완료되었습니다.", result: { businessProfileId: saved("businessProfileId"), representativeChecked: openApplication?.status === "approved" } }
+    : { type: "idle", message: "사업자등록번호, 대표자명, 개업일자, 상호명을 입력한 뒤 확인합니다." });
+  const businessTrialUsed = businessVerificationState.type === "verified" && businessVerificationState.result.freeTrialAvailable === false;
+  const shouldStartFreeTrial =
+    monthlyFreeTrialAvailable &&
+    !businessTrialUsed &&
+    isBusinessFreeTrialProduct(activeProduct.product_key);
+  const [changingApplication, setChangingApplication] = useState(initialChanging);
+  const [documentsOpen, setDocumentsOpen] = useState(false);
+  const [applicationSent, setApplicationSent] = useState(false);
   const [uiState, setUiState] = useState<UiState>({ type: "idle", message: null });
   const [promotionCodeInput, setPromotionCodeInput] = useState("OPEN");
   const [promotionState, setPromotionState] = useState<PromotionUiState>(() =>
@@ -954,22 +919,22 @@ export default function ApplyOrderForm({
     buyerType: isDisplayBusinessOnly || initialBasicProduct.requires_business_verification ? "business" : "individual",
     template_category: initialFormTemplate?.template_category ?? firstCategory,
     template_key: initialFormTemplate?.key ?? "",
-    menuName: "",
-    desiredSlug: "",
-    restaurantName: "",
-    restaurantAddress: "",
-    restaurantPhone: "",
-    buyerName: "",
-    buyerPhone: "",
-    buyerEmail: userEmail,
+    menuName: saved("menuName"),
+    desiredSlug: saved("desiredSlug"),
+    restaurantName: saved("restaurantName"),
+    restaurantAddress: saved("restaurantAddress"),
+    restaurantPhone: saved("restaurantPhone"),
+    buyerName: saved("buyerName"),
+    buyerPhone: saved("buyerPhone"),
+    buyerEmail: saved("buyerEmail") || userEmail,
     restaurantType: "",
     screenPurpose: DISPLAY_TEMPLATE_CATEGORY_GROUPS[0].label,
     screenTemplateCategory: firstDisplayTemplateGroup,
-    businessName: "",
-    representativeName: "",
-    businessNumber: "",
-    businessOpeningDate: "",
-    businessPhone: "",
+    businessName: saved("businessName"),
+    representativeName: saved("representativeName"),
+    businessNumber: saved("businessNumber"),
+    businessOpeningDate: saved("businessOpeningDate"),
+    businessPhone: saved("businessPhone"),
     tableCount: "",
     posUsage: "",
     paymentPreference: "",
@@ -1815,6 +1780,43 @@ export default function ApplyOrderForm({
     setPromotionState({ type: "success", message: result.message });
   }
 
+  async function sendApplication(extra?: DocumentsSubmission) {
+    const response = await fetch("/api/purchase-application", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...extra,
+        order: payload,
+        consentSnapshot: {
+          terms: agreements.terms,
+          privacy: agreements.privacy,
+          contentPolicy: agreements.contentPolicy,
+          marketing: agreements.marketing,
+          agreedAt: payload.consentAgreedAt,
+        },
+      }),
+    });
+    const result = await response.json().catch(() => null) as { ok?: boolean; message?: string } | null;
+    if (!response.ok || !result?.ok) throw new Error(result?.message ?? "신청을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
+  }
+
+  async function handleDocumentsSubmit(submission: DocumentsSubmission) {
+    await sendApplication(submission);
+    setDocumentsOpen(false);
+    setApplicationSent(true);
+    window.scrollTo({ top: 0 });
+  }
+
+  async function handleApplicationChange() {
+    setUiState({ type: "loading", message: "신청 내용을 바꾸고 있어요." });
+    try {
+      await sendApplication();
+      router.push("/mypage?tab=menus");
+    } catch (error) {
+      setUiState({ type: "error", message: error instanceof Error ? error.message : "신청을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요." });
+    }
+  }
+
   async function handlePayment() {
     if (paymentActionInFlightRef.current) return;
     paymentActionInFlightRef.current = true;
@@ -2156,8 +2158,28 @@ export default function ApplyOrderForm({
     const needsBusinessVerification = activeProductRequiresBusinessVerification && !hasVerifiedBusinessProfile;
     const verifyState = businessVerificationState.type;
     const verifiedResult = businessVerificationState.type === "verified" ? businessVerificationState.result : null;
+    // 대표자 확인 (2027-01-01 시안): 서류 확인이 끝나기 전에는 결제하지 않고, 진행 중인 신청은 내 메뉴판에서 이어 간다.
+    const waitsForApplication = Boolean(openApplication) && !changingApplication;
+    const needsRepresentativeCheck = representativeCheckEnabled && !openApplication && !needsBusinessVerification && !verifiedResult?.representativeChecked;
+    const startDisabled = paymentButtonDisabled || waitsForApplication || needsRepresentativeCheck;
+    const handleStart = openApplication ? handleApplicationChange : handlePayment;
+    const verifyTitle = verifyState === "verified" ? "사업자 인증 완료" : verifyState === "failed" ? businessVerificationState.type === "failed" && businessVerificationState.stopReason ? BUSINESS_NOT_OPERATING_TITLE : "사업자 인증에 실패했어요" : "사업자 인증이 필요해요";
+    const verifyMessage = verifiedResult
+                    ? [verifiedResult.businessStatus, verifiedResult.taxType, verifiedResult.verifiedAt ? `${new Date(verifiedResult.verifiedAt).toLocaleDateString("ko-KR")} 확인` : null].filter(Boolean).join(" · ") || businessVerificationState.message
+                    : verifyState === "idle"
+                      ? "위에 적은 정보로 국세청에 등록된 사업자인지 확인해요. 인증을 마쳐야 시작할 수 있어요."
+                      : businessVerificationState.message;
+    const verifyAction = verifyState === "verified"
+                    ? <AmButton onClick={handleBusinessVerificationCheck}>다시 인증</AmButton>
+                    : <AmButton variant="primary" size="lg" onClick={handleBusinessVerificationCheck} disabled={verifyState === "checking"}>
+                        {verifyState === "checking" ? <LoadingSpinner className="h-4 w-4" /> : null}
+                        {verifyState === "checking" ? "확인 중..." : verifyState === "failed" ? "다시 인증하기" : "사업자 인증하기"}
+                      </AmButton>;
     const startLabel = isLoading
       ? "처리 중..."
+      : waitsForApplication ? "내 메뉴판에서 이어서 해 주세요"
+      : openApplication && isFormReady ? "이 내용으로 바꾸기"
+      : needsRepresentativeCheck ? "대표자 확인 후 시작할 수 있어요"
       : needsBusinessVerification
         ? isBusinessVerificationChecking ? "사업자 인증 확인 중" : "사업자 인증 후 시작할 수 있어요"
         : !isFormReady
@@ -2165,6 +2187,9 @@ export default function ApplyOrderForm({
           : shouldStartFreeTrial ? "동의하고 30일 무료로 시작" : "동의하고 결제하기";
     const barLabel = isLoading
       ? "처리 중..."
+      : waitsForApplication ? "이미 신청했어요"
+      : openApplication && isFormReady ? "이 내용으로 바꾸기"
+      : needsRepresentativeCheck ? "대표자 확인 필요"
       : needsBusinessVerification
         ? "사업자 인증 필요"
         : !isFormReady ? "입력 · 동의 확인" : shouldStartFreeTrial ? "30일 무료로 시작" : "결제하기";
@@ -2186,12 +2211,24 @@ export default function ApplyOrderForm({
       };
     });
 
+    if (applicationSent) return <ApplicationSent />;
+
     return (
       <>
         <AmApplyPage
           title={`${serviceLabel} 메뉴판 만들기`}
           lead={shouldStartFreeTrial ? "두 가지만 채우면 바로 시작할 수 있어요. 첫 30일은 무료예요." : "두 가지만 채우면 바로 시작할 수 있어요."}
           main={<>
+            {openApplication && !changingApplication ? (
+              <CheckBox>
+                <CheckRow mark={<FileText />} state="busy" title="이미 신청한 메뉴판이 있어요" action={<>
+                  <AmButton onClick={() => router.push("/mypage?tab=menus")}>내 메뉴판에서 보기</AmButton>
+                  <AmButton variant="primary" onClick={() => setChangingApplication(true)}>이 템플릿으로 바꾸기</AmButton>
+                </>}>
+                  {openApplication.templateName} 템플릿으로 신청했어요. 지금 고른 {renewalDesign.name} 템플릿으로 바꿀 수도 있어요. 보낸 서류는 그대로 써요.
+                </CheckRow>
+              </CheckBox>
+            ) : null}
             <AmApplyPicked
               image={renewalDesign.image}
               name={renewalDesign.name}
@@ -2266,21 +2303,20 @@ export default function ApplyOrderForm({
                     <MenuPhone label="사업장 연락처" value={form.businessPhone} onChange={(value) => updateField("businessPhone", value)} invalid={Boolean(form.businessPhone.trim() && businessPhoneError)} />
                   </AmApplyField>
                 </AmApplyFields>
-                <AmApplyVerify
-                  state={verifyState}
-                  title={verifyState === "verified" ? "사업자 인증 완료" : verifyState === "failed" ? businessVerificationState.type === "failed" && businessVerificationState.stopReason ? BUSINESS_NOT_OPERATING_TITLE : "사업자 인증에 실패했어요" : "사업자 인증이 필요해요"}
-                  message={verifiedResult
-                    ? [verifiedResult.businessStatus, verifiedResult.taxType, verifiedResult.verifiedAt ? `${new Date(verifiedResult.verifiedAt).toLocaleDateString("ko-KR")} 확인` : null].filter(Boolean).join(" · ") || businessVerificationState.message
-                    : verifyState === "idle"
-                      ? "위에 적은 정보로 국세청에 등록된 사업자인지 확인해요. 인증을 마쳐야 시작할 수 있어요."
-                      : businessVerificationState.message}
-                  action={verifyState === "verified"
-                    ? <AmButton onClick={handleBusinessVerificationCheck}>다시 인증</AmButton>
-                    : <AmButton variant="primary" size="lg" onClick={handleBusinessVerificationCheck} disabled={verifyState === "checking"}>
-                        {verifyState === "checking" ? <LoadingSpinner className="h-4 w-4" /> : null}
-                        {verifyState === "checking" ? "확인 중..." : verifyState === "failed" ? "다시 인증하기" : "사업자 인증하기"}
-                      </AmButton>}
-                />
+                {representativeCheckEnabled ? (
+                  <CheckBox>
+                    <CheckRow mark={1} state={verifyState === "verified" ? "done" : verifyState === "failed" ? "fail" : "now"} title={verifyTitle} action={verifyAction}>{verifyMessage}</CheckRow>
+                    {openApplication ? null : verifiedResult?.representativeChecked ? (
+                      <CheckRow mark={2} state="done" title="대표자 확인 완료">전에 확인했어요. 다시 하지 않아도 돼요.</CheckRow>
+                    ) : verifiedResult ? (
+                      <CheckRow mark={2} state="now" title="대표자 확인" action={<AmButton variant="primary" size="lg" disabled={!isBaseFormReady || isLoading} onClick={() => setDocumentsOpen(true)}>서류로 확인받기</AmButton>}>
+                        {isBaseFormReady ? "대표자가 신청했거나 대표자가 맡긴 신청인지 서류로 확인해요. 한 번만 하면 돼요." : "위의 필수 항목과 약관 동의를 마치면 서류를 보낼 수 있어요."}
+                      </CheckRow>
+                    ) : (
+                      <CheckRow mark={2} state="wait" title="대표자 확인">사업자 확인을 마치면 할 수 있어요.</CheckRow>
+                    )}
+                  </CheckBox>
+                ) : <AmApplyVerify state={verifyState} title={verifyTitle} message={verifyMessage} action={verifyAction} />}
                 <AmApplyFold title="결제·증빙 안내">
                   <p>
                     {shouldStartFreeTrial
@@ -2338,7 +2374,9 @@ export default function ApplyOrderForm({
               ]} />
               <AmApplyToday label="오늘 결제 금액" amount={shouldStartFreeTrial ? "0원" : won(checkoutAmount)} />
               {shouldStartFreeTrial ? (
-                <AmApplyTrial title={`30일 무료 · ${monthlyFreeTrialFirstBillingDate} 첫 결제 ${won(checkoutAmount)}`}>그 전에 해지하면 결제되지 않아요. 계정당 한 번만 적용돼요.</AmApplyTrial>
+                <AmApplyTrial title={`30일 무료 · ${monthlyFreeTrialFirstBillingDate} 첫 결제 ${won(checkoutAmount)}`}>그 전에 해지하면 결제되지 않아요. {representativeCheckEnabled ? "사업자당" : "계정당"} 한 번만 적용돼요.</AmApplyTrial>
+              ) : businessTrialUsed ? (
+                <AmNotice>이 사업자는 무료 체험을 이미 사용했어요. 오늘부터 월 구독으로 시작해요.</AmNotice>
               ) : null}
               <hr />
               <AmApplyAgreements
@@ -2367,7 +2405,7 @@ export default function ApplyOrderForm({
                 </AmNotice>
               ) : null}
               <AmApplyCta note={shouldStartFreeTrial ? "결제수단만 등록하고, 오늘은 결제되지 않아요" : undefined}>
-                <AmButton variant="primary" size="lg" block onClick={handlePayment} disabled={paymentButtonDisabled}>{startLabel}</AmButton>
+                <AmButton variant="primary" size="lg" block onClick={handleStart} disabled={startDisabled}>{startLabel}</AmButton>
               </AmApplyCta>
               <AmApplyFold title="결제 안내">
                 <p>
@@ -2385,8 +2423,12 @@ export default function ApplyOrderForm({
           }
         />
         <AmApplyBar caption={shouldStartFreeTrial ? "오늘 결제 0원" : "오늘 결제"} amount={shouldStartFreeTrial ? `이후 월 ${won(checkoutAmount)}` : won(checkoutAmount)}>
-          <AmButton variant="primary" size="lg" onClick={handlePayment} disabled={paymentButtonDisabled}>{barLabel}</AmButton>
+          <AmButton variant="primary" size="lg" onClick={handleStart} disabled={startDisabled}>{barLabel}</AmButton>
         </AmApplyBar>
+        {documentsOpen ? (
+          <DocumentsDialog open onOpenChange={setDocumentsOpen} subtitle={`${payload.businessName} · 대표자 ${payload.representativeName}`}
+            order={payload as unknown as Record<string, unknown>} onSubmit={handleDocumentsSubmit} />
+        ) : null}
         <AmDialog
           open={activeAgreement !== null}
           onOpenChange={(open) => { if (!open) setActiveAgreement(null); }}

@@ -319,6 +319,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
           <div className="site-action-row">
             <Link href="/admin/announcements" className="am-btn">공지사항 관리</Link>
             <Link href="/admin/alimtalk-refunds" className="am-btn">알림톡 환불 관리</Link>
+            <Link href="/admin/purchase-applications" className="am-btn">서류 확인</Link>
             <Link
               href="/mypage"
               className="am-btn"

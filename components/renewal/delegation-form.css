@@ -1,0 +1,37 @@
+/* 위임장: 화면에서는 A4 한 장처럼, 인쇄와 PDF에서는 종이만 */
+.am.am-df { display: grid; justify-items: center; gap: 20px; background: transparent; word-break: keep-all; }
+.am .am-df-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; max-width: 794px; }
+.am .am-df-bar p { margin: 0; color: #333; font-size: 14px; line-height: 1.55; }
+.am .am-df-bar .am-btn { flex: none; }
+.am .am-df-paper { display: flex; flex-direction: column; width: 100%; max-width: 794px; min-height: 1123px; padding: 56px 72px 44px; border: 1px solid var(--ds-line); background: #fff; color: #000; }
+.am .am-df-paper .am-df-title { margin: 0 0 30px; font-size: 34px; font-weight: 700; letter-spacing: .5em; text-align: center; text-indent: .5em; }
+.am .am-df-paper h3 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+.am .am-df-paper table { width: 100%; margin-bottom: 24px; border-collapse: collapse; table-layout: fixed; font-size: 15px; }
+.am .am-df-paper :is(th, td) { height: 42px; padding: 0 14px; border: 1px solid #999; font-weight: 400; text-align: left; }
+.am .am-df-paper th { width: 150px; font-weight: 600; }
+.am .am-df-paper p { margin: 0 0 12px; font-size: 15px; line-height: 1.75; }
+.am .am-df-paper ol { margin: 0 0 22px; padding: 12px 20px 12px 40px; border: 1px solid #999; font-size: 15px; line-height: 1.9; list-style: decimal; }
+.am .am-df-paper .am-df-date { margin: 10px 0 20px; font-size: 17px; text-align: center; }
+.am .am-df-date span { display: inline-block; width: 56px; }
+.am .am-df-sign { display: flex; align-items: center; justify-content: flex-end; gap: 14px; font-size: 17px; }
+.am .am-df-sign u { display: inline-grid; place-items: center; min-width: 150px; height: 44px; border-bottom: 1px solid #000; text-decoration: none; }
+.am .am-df-sign small { color: #707070; font-size: 13px; }
+.am .am-df-paper .am-df-to { margin: 20px 0 0; font-weight: 600; }
+.am .am-df-paper footer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--ds-line); color: #555; font-size: 13px; line-height: 1.7; }
+@media (max-width: 767px) {
+  .am .am-df-bar { align-items: stretch; flex-direction: column; }
+  .am .am-df-paper { min-height: 0; padding: 32px 16px 24px; }
+  .am .am-df-paper th { width: 110px; }
+  .am .am-df-sign { flex-wrap: wrap; }
+  .am .am-df-paper footer { margin-top: 32px; }
+}
+@media print {
+  @page { size: A4; margin: 14mm 16mm; }
+  body:has(.am-df) > :not(main), body:has(.am-df) .site-page-intro { display: none; }
+  body:has(.am-df) > main, body:has(.am-df) > main :has(.am-df) { min-height: 0; margin: 0; padding: 0; }
+  .am.am-df { display: block; }
+  .am .am-df-bar { display: none; }
+  .am .am-df-paper { max-width: none; min-height: 262mm; padding: 0; border: 0; }
+  .am .am-df-paper :is(th, td) { height: 10mm; }
+  .am .am-df-paper th { width: 40mm; }
+}

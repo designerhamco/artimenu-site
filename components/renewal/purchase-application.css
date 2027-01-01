@@ -1,0 +1,91 @@
+/* 구매 신청과 대표자 확인 (2027-01-01 확정 시안). 이 기능의 부품만 쓰는 이름이다. */
+.am .am-pa-box { border: 1px solid var(--ds-line); border-radius: var(--ds-radius); background: #fff; word-break: keep-all; }
+.am .am-pa-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 20px; }
+.am .am-pa-row + .am-pa-row { border-top: 1px solid var(--ds-line); }
+.am .am-pa-mark { display: grid; place-items: center; align-self: start; width: 28px; height: 28px; border: 1px solid #000; border-radius: 50%; background: #fff; color: #000; font-size: 13px; font-style: normal; font-weight: 700; }
+.am .am-pa-mark svg { width: 16px; height: 16px; }
+.am [data-state="done"] > .am-pa-mark { border-color: var(--ds-success); background: var(--ds-success); color: #fff; }
+.am [data-state="fail"] > .am-pa-mark { border-color: var(--ds-error); color: var(--ds-error); }
+.am [data-state="busy"] > .am-pa-mark { border-color: var(--ds-accent); color: var(--ds-accent-text); }
+.am [data-state="wait"] > .am-pa-mark { border-color: var(--ds-line); color: #707070; }
+.am .am-pa-copy { display: grid; gap: 3px; min-width: 0; }
+.am .am-pa-copy > b { color: #000; font-size: 15px; font-weight: 700; }
+.am .am-pa-copy > span { color: #333; font-size: 14px; line-height: 1.55; }
+.am [data-state="wait"] > .am-pa-copy > * { color: #707070; }
+.am .am-pa-row[data-state="fail"] > .am-pa-copy > span { color: var(--ds-error); }
+.am .am-pa-act { display: grid; gap: 8px; min-width: 150px; }
+
+.am .am-pa-steps { display: grid; margin: 0; padding: 0; list-style: none; word-break: keep-all; }
+.am .am-pa-steps li { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px; padding-bottom: 22px; }
+.am .am-pa-steps li:not(:last-child)::before { content: ""; position: absolute; left: 13.5px; top: 28px; bottom: 0; width: 1px; background: var(--ds-line); }
+.am .am-pa-steps li:last-child { padding-bottom: 0; }
+.am .am-pa-steps .am-pa-copy { padding-top: 3px; }
+
+.am .am-pa-stack { display: grid; gap: 18px; min-width: 0; word-break: keep-all; }
+.am .am-pa-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.am .am-pa-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.am .am-pa-link { min-height: 32px; padding: 0; border: 0; background: none; color: #000; font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.am .am-pa-link[data-quiet] { color: #707070; font-weight: 400; }
+.am .am-pa-link:disabled { color: #999; cursor: not-allowed; }
+.am .am-pa-link:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
+.am .am-pa-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding-top: 14px; border-top: 1px solid var(--ds-line); }
+.am .am-pa-file { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; border: 1px dashed #999; border-radius: var(--ds-radius); background: #fff; }
+.am .am-pa-file[data-on] { border-style: solid; border-color: var(--ds-line); }
+.am .am-pa-file[data-error] { border-color: var(--ds-error); }
+.am .am-pa-file > svg { flex: none; width: 20px; height: 20px; }
+.am .am-pa-file > div { display: grid; flex: 1; gap: 2px; min-width: 0; font-size: 14px; }
+.am .am-pa-file > div > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am .am-pa-file small { color: #707070; font-size: 13px; }
+.am .am-pa-file[data-error] small { color: var(--ds-error); }
+.am .am-pa-docs { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.am .am-pa-docs li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+
+.am.am-pa-sent { display: grid; justify-items: center; gap: 12px; max-width: 560px; margin: 0 auto; padding: 56px 0 64px; background: transparent; text-align: center; word-break: keep-all; }
+.am .am-pa-sent-mark { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--ds-success); color: #fff; }
+.am .am-pa-sent-mark svg { width: 28px; height: 28px; }
+.am.am-pa-sent > h1 { margin: 8px 0 0; font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
+.am.am-pa-sent > p { margin: 0; color: #333; font-size: 15px; line-height: 1.65; }
+.am.am-pa-sent > .am-pa-steps { width: 100%; margin: 24px 0; padding: 28px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius); background: #fff; text-align: left; }
+
+/* 내 메뉴판 카드 */
+/* 내 메뉴판의 신청 카드: 기존 카드와 같은 높이가 되게 안내 한 줄과 버튼 한 줄만 둔다. */
+.am.am-pa-state { background: transparent; }
+.am-pa-note { display: block; overflow: hidden; color: #333; text-overflow: ellipsis; white-space: nowrap; }
+.am-pa-card-actions { display: flex; gap: 6px; min-width: 0; }
+.am-pa-card-actions > .am-btn-primary { flex: 1; }
+.am .am-pa-reason { padding: 10px 12px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius); color: #000; font-size: 14px; line-height: 1.55; word-break: keep-all; }
+
+/* 관리자 */
+.am.am-pa-admin { display: grid; gap: 24px; background: transparent; word-break: keep-all; }
+.am.am-pa-admin > .am-btn-link { justify-self: start; }
+.am .am-pa-split { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 40px; align-items: start; }
+.am .am-pa-split .am-section-title { margin-bottom: 12px; }
+.am .am-pa-facts { margin: 0; border-top: 1px solid #000; }
+.am .am-pa-facts > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--ds-line); font-size: 14px; }
+.am .am-pa-facts dt { color: #707070; }
+.am .am-pa-facts dd { margin: 0; color: #000; font-weight: 600; overflow-wrap: anywhere; }
+.am .am-pa-checks { display: grid; gap: 12px; margin: 24px 0; }
+.am .am-pa-decide { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-bottom: 16px; }
+.am .am-pa-papers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.am .am-pa-paper { display: grid; align-content: start; gap: 10px; min-width: 0; }
+.am .am-pa-paper > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; font-size: 15px; font-weight: 600; }
+.am .am-pa-sheet { display: grid; place-items: center; min-height: 420px; padding: 8px; border: 1px solid var(--ds-line); background: #fff; color: #707070; font-size: 14px; text-align: center; }
+.am .am-pa-sheet img { display: block; width: 100%; height: auto; }
+.am .am-pa-radio { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; cursor: pointer; }
+.am .am-pa-radio input { width: 18px; height: 18px; margin: 0; accent-color: #000; }
+
+@media (max-width: 1023px) {
+  .am .am-pa-split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .am .am-pa-row { grid-template-columns: 28px minmax(0, 1fr); padding: 16px; }
+  .am .am-pa-act { grid-column: 1 / -1; margin-top: 10px; }
+  .am .am-pa-pair { grid-template-columns: minmax(0, 1fr); }
+  .am .am-pa-link { min-height: 44px; }
+  .am.am-pa-sent { padding: 24px 0 40px; }
+  .am.am-pa-sent > h1 { font-size: 26px; }
+  .am.am-pa-sent > .am-pa-steps { padding: 20px 16px; }
+  .am.am-pa-sent > .am-btn { width: 100%; }
+  .am .am-pa-papers { grid-template-columns: minmax(0, 1fr); }
+  .am .am-pa-sheet { min-height: 200px; }
+}

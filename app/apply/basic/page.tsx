@@ -52,6 +52,7 @@ export default async function ApplyBasicPage({
       nextPath={createPathWithQuery("/apply/basic", resolvedSearchParams)}
       initialBasicProductKey={initialBasicProductKey}
       initialMenuDesignId={design.id}
+      initialChanging={resolvedSearchParams.change === "1"}
       initialTemplateKey={design.templateKey}
     />
   );
