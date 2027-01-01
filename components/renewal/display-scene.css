@@ -39,8 +39,6 @@
 .am .am-ds-mon[data-tv] .am-ds-rod { height: 200px; }
 .am .am-ds-front[data-mount="ceiling"] .am-ds-ceil { opacity: 1; transform: none; }
 .am .am-ds-front[data-mount="ceiling"] .am-ds-rod { transform: none; }
-.am .am-ds-cap b:empty { display: none; }
-.am .am-ds-cap:has(b:empty) { padding-left: 20px; }
 
 .am .am-ds-scr { position: absolute; inset: 0; opacity: 0; transition: opacity .45s; }
 .am .am-ds-scr[data-on] { opacity: 1; }
@@ -112,10 +110,6 @@
 .am .am-ds-ok[data-hit] { background: var(--ds-accent); }
 .am .am-ds-rb { position: absolute; left: 22px; width: 52px; height: 14px; border-radius: 7px; background: #3a3d45; }
 
-/* step caption */
-.am .am-ds-cap { position: absolute; top: 28px; left: 32px; z-index: 40; display: flex; align-items: center; gap: 14px; padding: 12px 20px 12px 12px; border: 1px solid #e2e2e2; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); color: #000; font-size: 22px; font-weight: 600; transition: opacity .3s, transform .3s; }
-.am .am-ds-cap b { display: grid; place-items: center; width: 34px; height: 34px; background: #000; color: #fff; font-size: 18px; }
-.am .am-ds-cap[data-swap] { opacity: 0; transform: translateY(-8px); }
 .am .am-ds-ripple { width: 60px; height: 60px; margin: -30px 0 0 -30px; border-width: 3px; }
 
 /* 설정 › 화면 (화면 보호기 · 절전 끄기) */

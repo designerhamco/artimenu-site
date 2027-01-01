@@ -169,48 +169,18 @@
 /* Guide */
 .am .am-sup-plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 40px; }
 .am .am-sup-plan .am-sup-seg > button { height: 44px; padding: 0 22px; font-size: 16px; }
-.am .am-sup-plan > p { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--am-muted); font-size: 15px; }
-.am .am-sup-plan > p > svg { color: var(--am-subtle); }
 .am .am-sup-ga { margin-bottom: 24px; padding: 36px; border: 1px solid #e2e2e2; border-radius: var(--ds-radius); scroll-margin-top: calc(var(--site-header-height, 72px) + 24px); }
 .am .am-sup-ga:focus { outline: none; }
 .am .am-sup-no { color: var(--am-subtle); font-size: 15px; letter-spacing: .04em; }
 .am .am-sup-ga > h2 { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 26px; font-weight: 700; letter-spacing: -0.04em; }
-.am .am-sup-ds { margin: 8px 0 0; color: var(--am-ink-3); font-size: 17px; line-height: 1.6; }
-/* The steps sit beside the video only where both keep 380px; otherwise under it. */
-.am .am-sup-gg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 32px; align-items: start; margin-top: 28px; }
-.am .am-sup-vid { display: grid; place-items: center; align-content: center; gap: 10px; aspect-ratio: 16 / 10; border-radius: 0; background: #f6f6f6; color: var(--am-subtle); font-size: 15px; text-align: center; }
-.am .am-sup-vid > svg { margin: 0 auto; color: var(--am-faint); }
-.am .am-sup-vid > b { color: var(--am-ink-3); font-size: 16px; }
+.am .am-sup-scene { margin-top: 20px; }
+.am .am-sup-vid { aspect-ratio: 16 / 10; background: #f6f6f6; }
 .am video.am-sup-vid { width: 100%; object-fit: cover; }
-.am .am-sup-how { display: grid; gap: 22px; min-width: 0; }
-.am .am-sup-os { display: inline-flex; justify-self: start; gap: 0; padding: 0; border: 1px solid var(--am-line); border-radius: var(--ds-radius); background: #fff; }
+.am .am-sup-os { display: inline-flex; margin-top: 16px; gap: 0; padding: 0; border: 1px solid var(--am-line); border-radius: var(--ds-radius); background: #fff; }
 .am .am-sup-os > button { display: flex; align-items: center; height: 34px; padding: 0 14px; border: 0; border-radius: 0; background: transparent; color: var(--am-muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .am .am-sup-os > button + button { border-left: 1px solid var(--am-line); }
 .am .am-sup-os > button[aria-pressed="true"] { background: var(--am-ink); color: #fff; }
 .am .am-sup-os > button:focus-visible { outline: 2px solid var(--am-focus); outline-offset: -2px; }
-.am .am-sup-how h3 { margin: 0 0 12px; color: var(--am-muted); font-size: 15px; font-weight: 700; }
-.am .am-sup-steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: am-sup-step; }
-.am .am-sup-steps > li { display: flex; gap: 12px; color: var(--am-ink-2); font-size: 16px; line-height: 1.6; counter-increment: am-sup-step; }
-.am .am-sup-steps > li::before { display: grid; flex: none; place-items: center; width: 24px; height: 24px; margin-top: 1px; border-radius: 0; background: var(--am-ink); color: #fff; font-size: 13px; font-weight: 600; line-height: 1; content: counter(am-sup-step); }
-.am .am-sup-kbd { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 28px; height: 28px; margin: 0 2px; padding: 0 8px; border: 1px solid #d3d7dd; border-bottom-width: 2px; border-radius: var(--ds-radius); background: #fff; color: var(--am-ink); font-family: var(--am-font); font-size: 14px; font-weight: 600; line-height: 1; vertical-align: middle; white-space: nowrap; }
-.am .am-sup-keys { display: grid; gap: 10px; margin: 0; }
-.am .am-sup-keys > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 16px; border-radius: var(--ds-radius); border: 1px solid var(--ds-line, #e2e2e2); background: #fff; }
-.am .am-sup-keys dt { color: var(--am-ink); font-size: 16px; font-weight: 500; }
-.am .am-sup-keys dd { display: flex; align-items: center; gap: 4px; margin: 0; color: var(--am-faint); font-size: 14px; }
-.am .am-sup-fold { margin-top: 28px; border-top: 1px solid var(--am-line); }
-.am .am-sup-fold > summary { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 4px; color: var(--am-ink); font-size: 16px; font-weight: 600; list-style: none; cursor: pointer; }
-.am .am-sup-fold > summary::-webkit-details-marker { display: none; }
-.am .am-sup-fold > summary > svg { color: var(--am-subtle); transition: transform .15s; }
-.am .am-sup-fold[open] > summary > svg { transform: rotate(180deg); }
-.am .am-sup-fold > summary:focus-visible { outline: 2px solid var(--am-focus); outline-offset: -2px; }
-.am .am-sup-fold > .am-sup-steps { padding: 4px 4px 20px; }
-.am .am-sup-note { display: flex; align-items: flex-start; gap: 12px; margin-top: 28px; padding: 18px 20px; border-radius: var(--ds-radius); background: var(--ds-notice-info); color: var(--am-ink-2); font-size: 15px; line-height: 1.6; }
-.am .am-sup-fold + .am-sup-note { margin-top: 8px; }
-.am .am-sup-note > svg { flex: none; margin-top: 2px; color: #1f6fe5; }
-.am .am-sup-src { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--am-line); }
-.am .am-sup-src > a { display: inline-flex; align-items: center; gap: 2px; color: var(--am-ink); font-size: 15px; font-weight: 600; text-decoration: underline; text-decoration-color: #999; text-underline-offset: 4px; }
-.am .am-sup-src > a:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
-.am .am-sup-guide-note { display: none; }
 
 /* Tablets and phones: one column, chip rows, help cards at the bottom */
 @media (width < 64rem) {
@@ -230,8 +200,6 @@
   .am .am-sup-toc > a[aria-current="location"] i { color: rgb(255 255 255 / 70%); }
   .am .am-sup-toc i { width: auto; }
   .am .am-sup-help { display: block; }
-  .am .am-sup-plan > p { display: none; }
-  .am .am-sup-guide-note { display: flex; }
 }
 
 @media (width < 48rem) {
@@ -281,16 +249,11 @@
   .am .am-sup-plan .am-sup-seg > button[aria-pressed="true"] { background: var(--am-ink); color: #fff; }
   .am .am-sup-ga { padding: 24px 20px; border-radius: var(--ds-radius); }
   .am .am-sup-ga > h2 { font-size: 22px; }
-  .am .am-sup-ds { font-size: 16px; }
-  .am .am-sup-gg { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 20px; }
 }
 .am .am-sup-ans[hidden] { display: none; }
 .am .am-sup-ans a { display: inline-flex; align-items: center; gap: 2px; justify-self: start; font-size: 15px; }
 
 /* 이용가이드 · 카드 단말기 연결 (2026-12-17): the chosen kind's line drawing in the media slot. */
-.am .am-sup-card-art { color: #000; }
-.am .am-sup-card-art > svg { width: 30%; max-width: 200px; height: auto; color: #000; }
-.am .am-sup-card-art > b { color: #000; font-size: 17px; }
 /* Four kinds (카드 단말기 연결): equal cells, two by two on phones. */
 .am .am-sup-os[data-many] { display: grid; grid-template-columns: repeat(4, auto); }
 .am .am-sup-os[data-many] > button { justify-content: center; white-space: nowrap; }

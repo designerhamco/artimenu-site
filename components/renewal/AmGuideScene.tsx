@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import AmScenePlayer, { sceneEase as ease, type SceneClock, type SceneTimeline } from "./AmScenePlayer";
+import { SceneCaption, SceneKeys, sceneCamera, sceneCaption } from "./SceneCaption";
 
 /**
  * 이용가이드 GUIDE 01·02 장면 (2026-12-07, user-approved draft): a drawn Chrome window plays the guide's steps —
@@ -27,6 +28,14 @@ const LABELS: Record<GuideSceneKind, string> = {
   zoom: "크롬 오른쪽 위 더보기 버튼을 누르고 확대/축소의 축소와 확대 버튼으로 메뉴판 배율을 90%, 100%, 110%로 바꾸는 장면",
   "display-fullscreen": "마우스를 화면 아래로 옮겨 나온 디스플레이 메뉴판의 전체 화면 버튼을 누른 뒤, 아래의 다음 버튼으로 1쪽에서 3쪽까지 넘기는 장면",
 };
+const INTROS: Record<GuideSceneKind, string> = {
+  fullscreen: "메뉴판을 화면 가득 채우려면?",
+  zoom: "글씨가 작아 보이나요?",
+  "display-fullscreen": "화면에 꽉 채우려면?",
+};
+/** The closing tip shows these keys: the fallback for 전체 화면, the quick way for the zoom. */
+const FULLSCREEN_KEYS = { windows: [{ keys: ["F11"] }], mac: [{ keys: ["⌘", "Ctrl", "F"] }] };
+const ZOOM_KEYS = { windows: [{ keys: ["Ctrl", "+"], label: "크게" }, { keys: ["Ctrl", "−"], label: "작게" }], mac: [{ keys: ["⌘", "+"], label: "크게" }, { keys: ["⌘", "−"], label: "작게" }] };
 /** Where the menu's own 다음 button sits on the 1440×900 fullscreen display capture. */
 const DISPLAY_NEXT = { x: 793, y: 855 };
 /** The browser content area on the stage (left 0, width 1440) for each computer. */
@@ -259,8 +268,9 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
       ? { base: `${SHOT_DIR}/${os}-100`, full: `${SHOT_DIR}/fullscreen` }
       : { base: `${SHOT_DIR}/${os}-100`, 90: `${SHOT_DIR}/${os}-90`, 110: `${SHOT_DIR}/${os}-110` };
 
-  const build = ({ stage, scale, tickFor, wait, skipping }: SceneClock): SceneTimeline => {
+  const build = ({ stage, tickFor, wait, skipping }: SceneClock): SceneTimeline => {
     const q = <T extends HTMLElement>(name: string) => stage.querySelector<T>(`[data-gs="${name}"]`)!;
+    const world = q("world"), camera = sceneCamera(stage, world), { say, write, showKeys } = sceneCaption(stage, wait);
     const cursor = q("cursor"), ripple = q("ripple"), menu = q("menu"), kebab = q("kebab"), fade = q("fade");
     const fsButton = q("fullscreen"), minus = q("minus"), plus = q("plus"), zoomValue = q("zoom-value"), zoomChip = q("zoom-chip");
     const zoomPlus = stage.querySelector<SVGPathElement>('[data-gs="zoom-plus"]')!;
@@ -282,7 +292,7 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
       });
     };
     const center = (el: Element): Point => {
-      const k = scale(), r = el.getBoundingClientRect(), s = stage.getBoundingClientRect();
+      const r = el.getBoundingClientRect(), s = world.getBoundingClientRect(), k = s.width / 1440;
       return { x: (r.left - s.left + r.width / 2) / k, y: (r.top - s.top + r.height / 2) / k };
     };
     const click = async () => {
@@ -311,6 +321,7 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
       on(cursor, false, "data-hidden"); setCursor({ x: 760, y: 520 });
       if (loupe) on(loupe, false);
       if (fsLoupe) on(fsLoupe, false);
+      camera.home(); showKeys(false); write(0, INTROS[scene]);
       void stage.offsetWidth;
       if (!skipping()) stage.removeAttribute("data-instant");
       on(fade, false);
@@ -323,21 +334,26 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
       else setZoom(110);
     };
     const openMenu = async () => {
-      await wait(900);
-      await move(center(kebab), 1200);
+      await wait(1300);
+      await say(1, "오른쪽 위 ⋮를 눌러요");
+      const more = center(kebab);
+      camera.to(more.x, more.y, 2);
+      await move(more, 800);
       on(kebab, true);
       await wait(250); await click();
       on(menu, true, "data-open");
-      await wait(700);
+      await wait(300);
     };
     const press = async (button: HTMLElement, after: () => void) => {
       on(button, true);
-      await wait(350); await click(); after(); await wait(900);
+      await wait(350); await click(); after(); await wait(750);
       on(button, false);
     };
-    const end = async () => {
-      on(cursor, true, "data-hidden");
-      await wait(scene === "fullscreen" ? 2200 : 2600);
+    /** The closing tip with its keys, then the loop fades out. */
+    const end = async (tip: string) => {
+      on(cursor, true, "data-hidden"); showKeys(true);
+      await say(0, tip);
+      await wait(2200);
       on(fade, true);
       await wait(450);
     };
@@ -356,18 +372,21 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
     /** Basic: the menu's own 전체 화면 button beside the language button. */
     const playFullscreen = async () => {
       reset();
-      await wait(900);
+      await wait(1300);
+      await say(1, "‘전체 화면으로 보기’를 눌러요");
       const target = { x: BASIC_FS.x, y: CONTENT[os].top + BASIC_FS.y };
-      await move({ x: target.x + 60, y: target.y + 90 }, 1100);
-      await move(target, 400);
-      await wait(400); await click(); await wait(80);
+      camera.to(target.x, target.y, 2);
+      await move(target, 900);
+      await wait(350); await click(); await wait(80);
+      camera.home();
       on(stage, true, "data-fs"); showShot("full");
       await wait(mac ? 650 : 500);
       if (hint) on(hint, true);
-      await move({ x: 900, y: 600 }, 900);
-      await wait(1100);
+      await say(2, "끝낼 때는 Esc를 눌러요");
+      await move({ x: 900, y: 600 }, 700);
+      await wait(1000);
       if (hint) on(hint, false);
-      await end();
+      await end("버튼이 안 되면 이 키를 눌러요");
     };
     const pressNext = () => ringClick(loupeRing);
     /**
@@ -376,7 +395,8 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
      */
     const playDisplay = async () => {
       reset();
-      await wait(900);
+      await wait(1300);
+      await say(1, "마우스를 아래로 내려요");
       const fs = { x: DISPLAY_FS[os].x, y: CONTENT[os].top + DISPLAY_FS[os].y };
       const from = { ...pos };
       await tickFor(1300, raw => {
@@ -385,45 +405,47 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
         if (raw > 0.55) showShot("base-hover");
       });
       if (fsLoupe) on(fsLoupe, true);
-      await wait(1100);
+      await say(2, "전체 화면 버튼을 눌러요");
+      await wait(600);
       await ringClick(fsLoupeRing); await wait(250);
       if (fsLoupe) on(fsLoupe, false);
       await enterFullscreen("p1", 900);
-      await wait(300);
-      await move(DISPLAY_NEXT, 900);
-      await wait(300);
+      await say(3, "‘다음’으로 페이지를 골라요");
+      await move(DISPLAY_NEXT, 700);
       // The buttons sit at the screen's bottom edge, under the player bar: a magnifier shows them above it.
       if (loupe) on(loupe, true);
-      await wait(1100);
+      await wait(800);
       await pressNext(); showShot("p2");
-      await wait(1600);
-      await pressNext(); showShot("p3");
-      await wait(1400);
-      if (loupe) on(loupe, false);
-      await wait(400);
-      await move({ x: 1120, y: 320 }, 900);
       await wait(1200);
+      await pressNext(); showShot("p3");
+      await wait(1100);
+      if (loupe) on(loupe, false);
+      await say(0, "가만히 두면 버튼이 사라져요");
+      await move({ x: 1120, y: 320 }, 700);
+      await wait(500);
       on(cursor, true, "data-hidden");
       showShot("rest");
-      await wait(1800);
-      on(fade, true);
-      await wait(450);
+      await wait(1300);
+      await end("버튼이 안 되면 이 키를 눌러요");
     };
     const playZoom = async () => {
       reset();
       await openMenu();
+      await say(2, "−, +로 크기를 맞춰요");
+      // Close enough to read − and +, with the menu re-flowing beside them.
       const m = center(minus), p = center(plus);
-      await move({ x: m.x - 80, y: m.y + 6 }, 900);
-      await move(m, 350);
+      camera.to(1150, m.y, 2.3); await wait(600);
+      await move(m, 600);
       await press(minus, () => setZoom(90));
       await move(p, 500);
       await press(plus, () => setZoom(100));
       await press(plus, () => setZoom(110));
-      await move({ x: 640, y: 560 }, 900);
+      camera.home();
+      await move({ x: 640, y: 560 }, 700);
       await click();
       on(menu, false, "data-open"); on(kebab, false);
-      await wait(400);
-      await end();
+      await wait(1000);
+      await end("이 키로도 돼요");
     };
     return { play: () => (display ? playDisplay() : scene === "fullscreen" ? playFullscreen() : playZoom()), reset, showResult };
   };
@@ -440,6 +462,7 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
       startPaused={startPaused}
       inPopup={inPopup}
     >
+      <div className="am-sc-world" data-gs="world">
       <div className="am-gs-content" data-gs="content" data-quick={scene === "fullscreen" ? undefined : ""}>
         {Object.entries(shots).map(([key, name]) => (
           // eslint-disable-next-line @next/next/no-img-element -- fixed local guide captures swapped by the timeline
@@ -462,6 +485,9 @@ export default function AmGuideScene({ scene, os, startAt = 0, startPaused = fal
             shots={(["p1", "p2", "p3"] as const).map(key => [key, shots[key]])} />
         </>
       ) : null}
+      </div>
+      <SceneKeys rows={scene === "zoom" ? ZOOM_KEYS[os] : FULLSCREEN_KEYS[os]} />
+      <SceneCaption text={INTROS[scene]} />
       <div className="am-gs-fade" data-gs="fade" />
     </AmScenePlayer>
   );
