@@ -180,6 +180,7 @@ import {
   type BadgeStyleKey,
   type BadgeStyles,
 } from "@/lib/template-badge-styles";
+import { buildDiningStarterResetDrafts, type DiningStarterSample } from "@/lib/dining-starter-reset";
 import { buildDisplayMenuAPreviewData } from "@/lib/template-demo-data/display-menu-a";
 import type { TemplateCapabilities, TemplateMenuWidgetCapabilities } from "@/lib/template-capabilities";
 import { getEditorLabelsByTemplateType, type TemplateEditorLabels } from "@/lib/template-types";
@@ -275,6 +276,8 @@ type MenuManagementSectionProps = {
   chipEditor?: ChipEditor;
   editorLabels?: TemplateEditorLabels;
   starterPreset?: StarterPreset | null;
+  /** Dining only: what '템플릿 샘플로 되돌리기' restores (same rows as the catalog preview). */
+  diningStarterSample?: DiningStarterSample | null;
   canConfigurePcTabletLayoutMode?: boolean;
   pcTabletLayoutMode?: PcTabletLayoutMode;
   canUseDisplayVideoUpload?: boolean;
@@ -5926,6 +5929,7 @@ export default function MenuManagementSection({
   displayAlbum = false,
   editorLabels,
   starterPreset,
+  diningStarterSample,
   canConfigurePcTabletLayoutMode = false,
   pcTabletLayoutMode = DEFAULT_PC_TABLET_LAYOUT_MODE,
   canUseDisplayVideoUpload = false,
@@ -9285,7 +9289,12 @@ export default function MenuManagementSection({
 
   function resetMenuManagementToStarterDraft() {
     if (!starterPreset || isSampleResetApplying) return;
-    if (usesLegacyCategoryPriceOptionColumns) {
+    // Dining also uses option columns, so the template itself decides which sample comes back.
+    if (isAubeTable) {
+      resetDiningToStarterDraft();
+      return;
+    }
+    if (templateKey === "display_menu_a") {
       resetDisplayMenuAToPreviewDraft();
       return;
     }
@@ -9506,6 +9515,71 @@ export default function MenuManagementSection({
     markMenuManagementDirty();
     toast.success("메뉴 관리 내용이 샘플 데이터로 임시 변경됐어요. 저장 후 공개 메뉴판에 반영돼요.");
     setIsSampleResetApplying(false);
+  }
+
+  function resetDiningToStarterDraft() {
+    if (!diningStarterSample || !canManagePages || !globalThis.crypto?.randomUUID) {
+      toast.error("이 템플릿의 샘플을 불러올 수 없어요. 새로고침한 뒤 다시 시도해 주세요.");
+      return;
+    }
+
+    const next = buildDiningStarterResetDrafts(diningStarterSample, {
+      templateKey,
+      seed: crypto.randomUUID(),
+      createWidgetId: () => crypto.randomUUID(),
+      now: new Date(),
+      maxPriceOptions: capabilities.maxPriceOptionsPerItem ?? MENU_LIMITS.maxPriceOptionsPerItem,
+    });
+    const nextItemDrafts: Record<string, ItemBasicDraft> = next.items;
+    next.timeSales.forEach((timeSale) => {
+      const targets = timeSale.items.map((target) => ({
+        targetId: null,
+        itemId: target.menuItemId,
+        priceColumnId: target.priceColumnId,
+        salePrice: String(target.salePrice ?? ""),
+        salePriceLabel: target.salePriceLabel,
+        visible: target.visible,
+      } satisfies ItemTimeSaleTargetDraft));
+      nextItemDrafts[timeSale.ownerItemId].timeSale = {
+        clientKey: `starter:${timeSale.id}`,
+        promotionId: null,
+        enabled: true,
+        name: timeSale.name,
+        salePrice: targets[0].salePrice,
+        targets,
+        startsAt: toLocalDateTimeInputValue(timeSale.startsAt),
+        endsAt: toLocalDateTimeInputValue(timeSale.endsAt),
+        scheduleType: normalizeTimeSaleScheduleType(timeSale.scheduleType),
+        dailyStartTime: timeSale.dailyStartTime?.slice(0, 5) ?? "",
+        dailyEndTime: timeSale.dailyEndTime?.slice(0, 5) ?? "",
+        timeDisplayMode: normalizeTimeSaleDisplayMode(timeSale.timeDisplayMode),
+        displayText: timeSale.displayText ?? "",
+        badgeText: timeSale.badgeText || DEFAULT_TIME_SALE_BADGE_TEXT,
+        badgeBackgroundColor: normalizeTimeSaleBadgeBackgroundColor(timeSale.badgeBackgroundColor),
+        active: true,
+      };
+    });
+
+    const firstPageId = Object.keys(next.pages)[0] ?? "";
+    const firstCategoryId = Object.entries(next.categories).find(([, category]) => category.pageId === firstPageId)?.[0] ?? "";
+    setPageBasicDrafts(next.pages);
+    setCategoryBasicDrafts(next.categories);
+    setItemBasicDrafts(nextItemDrafts);
+    setPendingItemDrafts({});
+    setWidgetDraftsById(next.widgetDraftsById);
+    setContentBlockDraftsByPageId(next.contentBlockDraftsByPageId);
+    setDeletedWidgetIds(new Set(initialMenuWidgets.map((widget) => widget.id)));
+    setDeletedPageIds(new Set(menuPages.map((page) => page.id)));
+    setDeletedCategoryIds(new Set(categories.map((category) => category.id)));
+    setDeletedItemIds(new Set(items.map((item) => item.id)));
+    resetModes();
+    setIsSampleResetConfirming(false);
+    setSelectedPageId(firstPageId);
+    setSelectedCategoryId(firstCategoryId);
+    setExpandedPageIds(new Set(firstPageId ? [firstPageId] : []));
+    setExpandedCategoryIds(new Set(firstCategoryId ? [firstCategoryId] : []));
+    markMenuManagementDirty();
+    toast.success("메뉴판 구성이 템플릿 샘플로 바뀌었어요. 저장해야 미리보기와 손님 메뉴판에 반영돼요.");
   }
 
   function resetDisplayMenuAToPreviewDraft() {

@@ -10,6 +10,7 @@ import { MENU_WIDGET_SETTINGS_VERSION, type MenuWidget } from "./menu-widgets";
 import type { MenuOrderCustomization } from "./menu-order-customization";
 import { getStarterCourseOrderOptions, getStarterItemOrderCustomization } from "./starter-order-options";
 import { getDefaultDesignReview } from "./menu-design-policy";
+import type { DiningStarterSample } from "./dining-starter-reset";
 import { buildDisplayStandardPreviewData } from "./template-demo-data/display-standard";
 import { buildDisplayMenuAPreviewData, normalizeDisplayMenuAQaCase } from "./template-demo-data/display-menu-a";
 
@@ -444,3 +445,8 @@ export function buildStarterPreviewData(templateKey: TemplateKey, qaCase: string
   };
 }
 
+/** The Dining sample the editor restores: exactly the rows and order options the catalog preview shows. */
+export function buildDiningStarterSample(templateKey: TemplateKey, designId?: string): DiningStarterSample {
+  const { pages, categories, items, priceOptions, timeSales, widgets } = buildStarterPreviewData(templateKey, null, designId);
+  return { pages, categories, items, priceOptions, timeSales, widgets: widgets ?? [], orderCustomization: Object.fromEntries(buildStarterPreviewOrderCustomization(templateKey, designId)) };
+}
