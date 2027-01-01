@@ -15,6 +15,7 @@ test("대표 사진은 그 템플릿에 있는 메뉴를 보여 주고, 시작�
     assert.equal(photos.length, 3, key);
     for (const photo of photos) {
       assert.ok(names.includes(photo.menu), `${key}: ${photo.menu}`);
+      assert.ok(photo.chip, photo.menu);
       assert.ok(existsSync(join(process.cwd(), "public", photo.imageUrl)), photo.imageUrl);
     }
   }

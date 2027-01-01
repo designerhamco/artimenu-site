@@ -64,7 +64,9 @@ export function applyTemplatePreviewOptions(source: MenuPageData, query: Templat
     data.featuredSlides = covers.length ? covers.map((cover, index) => {
       // Matched by place in the starter, so translated names keep the right product.
       const at = starterItemPlace(getStarterPreset(source.menuSite.template_key, source.menuSite.restaurant_category, source.menuSite.template_category, designId).pages, cover.menu);
-      return { id: `catalog-preview-cover-${index}`, imageUrl: cover.imageUrl, featuredItemId: withProduct ? data.items.find(item => at && item.id.endsWith(`-item-${at}`))?.id ?? null : null, sortOrder: index };
+      const product = withProduct ? data.items.find(item => at && item.id.endsWith(`-item-${at}`)) : undefined;
+      if (product && !product.badge_label && !product.badge && enabled("badgesPreview") !== false) Object.assign(product, { badge: cover.chip, badge_label: cover.chip });
+      return { id: `catalog-preview-cover-${index}`, imageUrl: cover.imageUrl, featuredItemId: product?.id ?? null, sortOrder: index };
     }) : [{ id: "catalog-preview-cover", imageUrl: data.menuSite.cover_image_url, featuredItemId: data.pageSettings.featured_item_enabled ? sample?.id ?? null : null, sortOrder: 0 }];
   }
   if (enabled("featuredPreview") !== undefined) {
