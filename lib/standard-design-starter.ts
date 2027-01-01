@@ -87,6 +87,7 @@ export function buildStandardDesignStarter(source: StarterPreset, designId?: str
     preset.mixed_content_order = preset.mixed_content_order?.filter(block => block.block_type === "category");
     preset.time_sales = preset.time_sales?.map(sale => ({...sale, badge_background_color: "#191c1b"}));
   } else {
+    preset.time_sales = preset.time_sales?.map(sale => ({...sale, badge_background_color: "#191c1b"}));
     preset.widgets = preset.widgets?.map(widget => ({...widget, image_url: "/placeholders/starter/default-menu-item.svg", image_path: null, visible: false}));
   }
   return preset;

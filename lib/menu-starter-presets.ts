@@ -25,6 +25,7 @@ import { SUACHU_STARTER } from "@/lib/template-demo-data/suachu";
 import { ARTIPLATE_STARTER } from "@/lib/template-demo-data/artiplate";
 import { MAISON_HAZEL_STARTER } from "@/lib/template-demo-data/maison-hazel";
 import { WILD_CRUST_STARTER } from "@/lib/template-demo-data/wild-crust";
+import { DINING_STARTER_SALES } from "@/lib/template-demo-data/dining-sales";
 import type { MenuDecorations } from "@/lib/menu-decorations";
 import { DISPLAY_STARTER_COUNTDOWN_MINUTES, buildDisplayMenuAPreviewData } from "@/lib/template-demo-data/display-menu-a";
 import { getNeutralDesignAppearance } from "@/lib/menu-design-mutation";
@@ -2287,6 +2288,7 @@ for (const key of ["cafe_design_a", "cafe_sunday_line_a", "cafe_van_gogh_a", "ca
     for (const widget of preset.widgets) if (!preset.mixed_content_order.some(block => block.block_type === "widget" && block.widget_key === widget.key)) preset.mixed_content_order.push({ block_type: "widget", page_key: widget.page_key ?? pageKey, widget_key: widget.key, sort_order: 1000 + preset.mixed_content_order.length });
   }
 }
+for (const [key, sales] of Object.entries(DINING_STARTER_SALES)) templateStarterPresets[key]!.time_sales = sales;
 // Van Gogh shows REGULAR/LARGE price columns on its pizzas, with its original cover OFF by default.
 {
   const pizza = cafeVanGoghStarterPreset.pages[0].categories.find(category => category.key === "pizza")!;

@@ -13,6 +13,7 @@ import { SALADIA_COPY } from "@/lib/template-demo-data/saladia-translations";
 import { SUACHU_COPY } from "@/lib/template-demo-data/suachu-translations";
 import { ARTIPLATE_COPY } from "@/lib/template-demo-data/artiplate-translations";
 import { MAISON_HAZEL_COPY } from "@/lib/template-demo-data/maison-hazel-translations";
+import { DINING_SALE_COPY } from "@/lib/template-demo-data/dining-sales";
 import { WILD_CRUST_COPY } from "@/lib/template-demo-data/wild-crust-translations";
 
 type PreviewTextLocale = Exclude<SupportedLocale, "ko">;
@@ -245,7 +246,7 @@ function titleCaseEnglishLabel(value: string) {
 }
 
 function applyTextMap(data: MenuPageData, locale: PreviewTextLocale, copy: Record<string, string>): MenuPageData {
-  const mergedCopy = { ...COMMON_LABELS[locale], ...copy };
+  const mergedCopy = { ...COMMON_LABELS[locale], ...DINING_SALE_COPY[locale], ...copy };
   const designId = (data.menuSite.settings as Record<string, unknown> | null)?.menu_design_id;
   if (typeof designId === "string" && designId.startsWith("dining-")) {
     for (const [original, translated] of Object.entries(copy)) mergedCopy[neutralizeDiningSampleText(original)] = neutralizeDiningSampleText(translated);
