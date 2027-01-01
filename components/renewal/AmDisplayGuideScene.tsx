@@ -1,6 +1,7 @@
 "use client";
 
 import AmScenePlayer, { sceneEase as ease, type SceneClock, type SceneTimeline } from "./AmScenePlayer";
+import { SceneCaption, sceneCaption } from "./SceneCaption";
 import "./display-scene.css";
 
 /**
@@ -18,9 +19,9 @@ export type DisplayGuideScreen = "tv" | "monitor";
 
 const MENU_SHOT = "/guides/display/menu.jpg";
 const ADDRESS = "artimenu-site.vercel.app/menu/summer-blue";
-const MOUNT_CAPTION = "매장에서는 보통 TV를 천장에 달아요";
+const INTRO = "매장 TV에 메뉴판을 띄우려면?";
 const PAGES = [1, 2, 3] as const;
-const MULTI_CAPTION = "TV가 여러 대면 주소 끝에 ?page=2처럼 붙여 TV마다 다른 페이지를 열어요";
+const MULTI_CAPTION = "주소 끝에 ?page=2를 붙여요";
 const KEY_ROWS = ["1234567890", "qwertyuiop", "asdfghjkl/-."] as const;
 const LABELS: Record<DisplayGuideScreen, string> = {
   tv: "받침대에 놓인 TV가 천장에 매단 TV로 바뀐 뒤, 스마트 TV를 켜고 리모컨으로 홈 화면의 인터넷 앱을 연 뒤 메뉴판 주소를 입력해 메뉴판을 TV에 띄우고, 설정에서 화면 보호기와 절전을 끈 뒤, TV 세 대에 주소 끝 ?page=2처럼 페이지 번호를 붙여 TV마다 다른 페이지를 띄우는 장면",
@@ -73,18 +74,13 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
     const setRows = [q("set-1"), q("set-2")];
     const screens = [...stage.querySelectorAll<HTMLElement>('[data-ds="mtv"]')];
     const stick = q<SVGGElement>("stick"), cable = q<SVGPathElement>("cable"), plug = q<SVGGElement>("plug");
-    const caption = q("caption"), captionNumber = q("caption-n"), captionText = q("caption-t");
+    const { say, write } = sceneCaption(stage, wait);
     const query = q("query"), queryHint = q("query-hint"), results = q("results"), app = q("app"), installBar = q("install-bar"), installText = q("install-text");
     const address = q("address"), addressText = q("address-text"), keyboard = q("keyboard"), enter = q("enter"), load = q("load"), menu = q("menu");
     const tiles = [...stage.querySelectorAll<HTMLElement>('[data-ds="tile"]')];
     const keys = new Map([...stage.querySelectorAll<HTMLElement>("[data-key]")].map(key => [key.dataset.key!, key]));
     const remote = { up: q("r-up"), down: q("r-down"), right: q("r-right"), ok: q("r-ok") };
 
-    const setCaption = async (n: number, text: string) => {
-      on(caption, true, "data-swap"); await wait(250);
-      captionNumber.textContent = String(n); captionText.textContent = text;
-      on(caption, false, "data-swap"); await wait(250);
-    };
     const pulse = (x: number, y: number) => {
       if (skipping()) return;
       ripple.style.left = `${x}px`; ripple.style.top = `${y}px`;
@@ -111,7 +107,7 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
       on(keyboard, false); on(menu, false); load.style.width = "0";
       setRows.forEach(row => { on(row, false, "data-focus"); on(row, false, "data-off"); });
       on(multi, false, "data-on"); screens.forEach(tvEl => on(tvEl, false));
-      captionNumber.textContent = ""; captionText.textContent = MOUNT_CAPTION;
+      write(0, INTRO);
       void stage.offsetWidth;
       if (!skipping()) stage.removeAttribute("data-instant");
       on(fade, false);
@@ -121,11 +117,11 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
       stage.setAttribute("data-instant", "");
       on(back, false, "data-on"); on(front, false, "data-on"); mount("ceiling"); on(led, true);
       on(multi, true, "data-on"); screens.forEach(tvEl => on(tvEl, true));
-      captionNumber.textContent = tv ? "6" : "7"; captionText.textContent = MULTI_CAPTION;
+      write(0, MULTI_CAPTION);
     };
 
     const typeAddress = async (n: number) => {
-      await setCaption(n, "리모컨으로 메뉴판 주소를 입력해요");
+      await say(n, "메뉴판 주소를 입력해요");
       on(address, true, "data-focus"); await wait(300); await press("ok");
       on(keyboard, true); await wait(500);
       on(address, true, "data-typed");
@@ -133,22 +129,22 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
         const key = keys.get(ADDRESS[i - 1]);
         if (key) on(key, true, "data-hit");
         addressText.textContent = ADDRESS.slice(0, i);
-        await wait(85);
+        await wait(50);
         if (key) on(key, false, "data-hit");
       }
       await wait(300); on(enter, true, "data-hit"); await press("ok"); on(enter, false, "data-hit");
       on(keyboard, false); on(address, false, "data-focus");
       await tickFor(800, t => { load.style.width = `${ease(t) * 100}%`; });
       on(menu, true); load.style.width = "0";
-      await setCaption(n + 1, tv ? "메뉴판이 TV에 나와요" : "메뉴판이 모니터에 나와요");
-      await wait(2200);
-      await turnOffSleep(n + 2);
-      await showMany(n + 3);
+      await say(0, "메뉴판이 나와요");
+      await wait(1300);
+      await turnOffSleep(n + 1);
+      await showMany();
       on(fade, true); await wait(450);
     };
     /** 설정 › 화면: 화면 보호기 and 절전 (자동 꺼짐) switched off, then back to the menu. */
     const turnOffSleep = async (n: number) => {
-      await setCaption(n, tv ? "TV 설정에서 화면 보호기와 절전을 꺼요" : "TV 스틱 설정에서 화면 보호기와 절전을 꺼요");
+      await say(n, "설정에서 화면 보호기 · 절전을 꺼요");
       show(settings); await wait(700);
       for (const [i, row] of setRows.entries()) {
         if (i > 0) { await press("down"); on(setRows[i - 1], false, "data-focus"); }
@@ -156,15 +152,16 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
         await press("ok"); on(row, true, "data-off"); await wait(650);
       }
       on(setRows[1], false, "data-focus"); await wait(500);
-      show(browser); await wait(1100);
+      show(browser); await wait(700);
     };
     /** TV가 여러 대: zoom out to three ceiling TVs, each opened on its own page. */
-    const showMany = async (n: number) => {
-      await setCaption(n, MULTI_CAPTION);
+    const showMany = async () => {
+      await say(0, "TV마다 다른 페이지도 돼요");
       on(front, true, "data-away"); await wait(400);
       on(front, false, "data-on"); on(front, false, "data-away"); on(multi, true, "data-on");
-      for (const tvEl of screens) { await wait(500); on(tvEl, true); }
-      await wait(3600);
+      for (const tvEl of screens) { await wait(350); on(tvEl, true); }
+      await wait(900);
+      await say(0, MULTI_CAPTION); await wait(2200);
     };
     const openFourthTile = async () => {
       for (let i = 1; i <= 3; i += 1) { await press("right"); focusTile(i); await wait(260); }
@@ -175,17 +172,17 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
     const hang = async () => {
       await wait(900);
       mount("ceiling");
-      await wait(2200);
+      await wait(1300);
     };
 
     const playTv = async () => {
       reset();
       await hang();
-      await setCaption(1, "TV를 켜요");
+      await say(1, "TV를 켜요");
       await wait(300);
       await press("ok"); on(led, true); await wait(400);
       show(home); await wait(900);
-      await setCaption(2, "홈 화면에서 ‘인터넷’ 앱을 열어요");
+      await say(2, "‘인터넷’ 앱을 열어요");
       await openFourthTile();
       show(browser); await wait(700);
       await typeAddress(3);
@@ -195,7 +192,7 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
       await hang();
       on(front, true, "data-away"); await wait(350);
       on(front, false, "data-on"); on(front, false, "data-away"); on(back, true, "data-on");
-      await setCaption(1, "모니터 HDMI 단자에 TV 스틱을 꽂아요");
+      await say(1, "HDMI에 TV 스틱을 꽂아요");
       await wait(500);
       await tickFor(1300, t => stickAt(ease(t)));
       pulse(964, 606); await wait(500);
@@ -205,12 +202,12 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
       on(back, true, "data-leave");
       await wait(250);
       on(front, true);
-      await setCaption(2, "TV 홈 화면에서 앱 스토어를 열어요");
+      await say(2, "앱 스토어를 열어요");
       on(led, true); await wait(500);
       show(home); await wait(1100);
       await openFourthTile();
       show(store); await wait(500);
-      await setCaption(3, "브라우저 앱을 찾아 설치해요");
+      await say(3, "브라우저 앱을 설치해요");
       queryHint.style.display = "none";
       for (const text of ["ㅂ", "브", "브라", "브라우", "브라우저"]) { query.textContent = text; await wait(170); }
       await wait(400); on(results, true); await wait(500);
@@ -361,7 +358,7 @@ export default function AmDisplayGuideScene({ screen, startAt = 0, startPaused =
         ))}
       </div>
 
-      <div className="am-ds-cap" data-ds="caption"><b data-ds="caption-n" /><span data-ds="caption-t">{MOUNT_CAPTION}</span></div>
+      <SceneCaption text={INTRO} />
       <div className="am-gs-ripple am-ds-ripple" data-ds="ripple" />
       <div className="am-gs-fade" data-ds="fade" />
     </AmScenePlayer>

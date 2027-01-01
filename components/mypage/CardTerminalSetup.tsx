@@ -96,7 +96,7 @@ export default function CardTerminalSetup() {
               </button>;
             })}
           </div>
-          <p className="am-st-ct-guide"><Link href="/guides#basic-card" target="_blank" rel="noopener" className="am-st-ct-link">이용가이드 · 카드 단말기 연결<span className="sr-only"> (새 창)</span></Link> ↗</p>
+          <p className="am-st-ct-guide"><Link href="/guides#basic-card" target="_blank" rel="noopener" className="am-st-ct-link">이용가이드 · 카드 단말기로 결제하기<span className="sr-only"> (새 창)</span></Link> ↗</p>
           {unsaved !== null ? <AmNotice tone="warning" role="status">이 브라우저가 저장을 막고 있어요. 새로고침하면 처음 설정으로 돌아가요.</AmNotice> : null}
         </div>
       </StCard>
