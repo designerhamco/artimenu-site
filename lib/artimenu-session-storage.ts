@@ -13,13 +13,6 @@ function createCompatibleKeys(currentPrefix: string, legacyPrefix: string, menuI
 }
 
 export const artimenuSessionStorageKeys = {
-  cafeAStarterReset(menuId: string) {
-    return createCompatibleKeys(
-      "artimenu:cafe-a-starter-reset",
-      "tablescene:cafe-a-starter-reset",
-      menuId,
-    );
-  },
   menuEditorScroll(menuId: string) {
     return createCompatibleKeys(
       "artimenu:menu-editor:scroll",

@@ -687,12 +687,12 @@ function parseCafeAStarterResetFinalSavePayloadFromForm({
   try {
     parsed = JSON.parse(rawValue);
   } catch {
-    redirectToMenuEditWithError(menuId, "오브커피 샘플 저장 정보 형식이 올바르지 않아요.");
+    redirectToMenuEditWithError(menuId, "템플릿 샘플 저장 정보 형식이 올바르지 않아요.");
   }
 
   const parseResult = parseCafeAStarterResetFinalSavePayload(parsed);
   if (!parseResult.ok) {
-    redirectToMenuEditWithError(menuId, parseResult.errors[0]?.message ?? "오브커피 샘플 저장 정보를 확인해 주세요.");
+    redirectToMenuEditWithError(menuId, parseResult.errors[0]?.message ?? "템플릿 샘플 저장 정보를 확인해 주세요.");
   }
 
   return parseResult.payload;
@@ -765,40 +765,6 @@ function parseMenuTimeSaleSavePayloadFromForm(menuId: string, formData: FormData
     mode: payload.mode,
     entries: payload.entries.filter((entry) => !isEmptyNewMenuTimeSalePlaceholder(entry)),
     deletedPromotionIds: payload.deletedPromotionIds,
-  };
-}
-
-function createMenuTimeSaleSavePayloadFromCafeAStarterResetSnapshot(
-  snapshot: CafeAStarterResetSnapshot
-): MenuTimeSaleSavePayload {
-  return {
-    schemaVersion: MENU_TIME_SALE_SAVE_PAYLOAD_SCHEMA_VERSION,
-    mode: "replace",
-    entries: snapshot.timeSales.map((timeSale) => ({
-      clientKey: `starter:${timeSale.presetKey}`,
-      promotionId: null,
-      enabled: true,
-      name: timeSale.name,
-      active: timeSale.active,
-      startsAt: timeSale.startsAt,
-      endsAt: timeSale.endsAt,
-      scheduleType: timeSale.scheduleType,
-      dailyStartTime: timeSale.dailyStartTime,
-      dailyEndTime: timeSale.dailyEndTime,
-      timeDisplayMode: timeSale.timeDisplayMode,
-      displayText: timeSale.timeDisplayText,
-      badgeText: timeSale.badgeText,
-      badgeBackgroundColor: timeSale.badgeBackgroundColor,
-      targets: timeSale.targets.map((target) => ({
-        targetId: null,
-        itemId: target.itemId,
-        priceColumnId: target.priceColumnId,
-        salePrice: target.salePrice,
-        salePriceLabel: target.salePriceLabel,
-        visible: target.visible,
-      })),
-    })),
-    deletedPromotionIds: [],
   };
 }
 
@@ -5936,7 +5902,7 @@ function validateCafeAStarterResetDraftAlignment({
 }) {
   const validation = validateCafeAStarterResetSnapshot(snapshot);
   if (!validation.ok) {
-    redirectToMenuEditWithError(menuId, validation.errors[0]?.message ?? "오브커피 샘플 저장 정보를 확인해 주세요.");
+    redirectToMenuEditWithError(menuId, validation.errors[0]?.message ?? "템플릿 샘플 저장 정보를 확인해 주세요.");
   }
 
   const pageDraftIds = new Set(pageDrafts.map((page) => normalizeDraftString(page.id)).filter(Boolean));
@@ -5947,23 +5913,23 @@ function validateCafeAStarterResetDraftAlignment({
   if (canManageMenuPages) {
     const missingPageId = snapshot.pages.map((page) => page.id).find((pageId) => !pageDraftIds.has(pageId));
     if (missingPageId) {
-      redirectToMenuEditWithError(menuId, "오브커피 샘플 페이지 저장 정보가 누락됐어요.");
+      redirectToMenuEditWithError(menuId, "템플릿 샘플 페이지 저장 정보가 누락됐어요.");
     }
   }
 
   const missingCategoryId = snapshot.categories.map((category) => category.id).find((categoryId) => !categoryDraftIds.has(categoryId));
   if (missingCategoryId) {
-    redirectToMenuEditWithError(menuId, "오브커피 샘플 카테고리 저장 정보가 누락됐어요.");
+    redirectToMenuEditWithError(menuId, "템플릿 샘플 카테고리 저장 정보가 누락됐어요.");
   }
 
   const missingItemId = snapshot.items.map((item) => item.id).find((itemId) => !itemDraftIds.has(itemId));
   if (missingItemId) {
-    redirectToMenuEditWithError(menuId, "오브커피 샘플 메뉴 저장 정보가 누락됐어요.");
+    redirectToMenuEditWithError(menuId, "템플릿 샘플 메뉴 저장 정보가 누락됐어요.");
   }
 
   const missingWidgetId = snapshot.widgets.map((widget) => widget.id).find((widgetId) => !widgetDraftIds.has(widgetId));
   if (missingWidgetId) {
-    redirectToMenuEditWithError(menuId, "오브커피 샘플 위젯 저장 정보가 누락됐어요.");
+    redirectToMenuEditWithError(menuId, "템플릿 샘플 위젯 저장 정보가 누락됐어요.");
   }
 }
 
@@ -5982,10 +5948,10 @@ async function assertCafeAStarterResetDeletedRowsBelongToMenuSite({
       .select("id")
       .eq("menu_site_id", menuId)
       .in("id", snapshot.deletedPageIds);
-    if (error) redirectToMenuEditWithError(menuId, `오브커피 샘플 기존 페이지 확인에 실패했어요: ${error.message}`);
+    if (error) redirectToMenuEditWithError(menuId, `템플릿 샘플 기존 페이지 확인에 실패했어요: ${error.message}`);
     const foundIds = new Set((data ?? []).map((row) => row.id));
     if (snapshot.deletedPageIds.some((id) => !foundIds.has(id))) {
-      redirectToMenuEditWithError(menuId, "오브커피 샘플 삭제 대상 페이지가 현재 메뉴판과 맞지 않아요.");
+      redirectToMenuEditWithError(menuId, "템플릿 샘플 삭제 대상 페이지가 현재 메뉴판과 맞지 않아요.");
     }
   }
 
@@ -5995,10 +5961,10 @@ async function assertCafeAStarterResetDeletedRowsBelongToMenuSite({
       .select("id")
       .eq("menu_site_id", menuId)
       .in("id", snapshot.deletedCategoryIds);
-    if (error) redirectToMenuEditWithError(menuId, `오브커피 샘플 기존 카테고리 확인에 실패했어요: ${error.message}`);
+    if (error) redirectToMenuEditWithError(menuId, `템플릿 샘플 기존 카테고리 확인에 실패했어요: ${error.message}`);
     const foundIds = new Set((data ?? []).map((row) => row.id));
     if (snapshot.deletedCategoryIds.some((id) => !foundIds.has(id))) {
-      redirectToMenuEditWithError(menuId, "오브커피 샘플 삭제 대상 카테고리가 현재 메뉴판과 맞지 않아요.");
+      redirectToMenuEditWithError(menuId, "템플릿 샘플 삭제 대상 카테고리가 현재 메뉴판과 맞지 않아요.");
     }
   }
 
@@ -6008,10 +5974,10 @@ async function assertCafeAStarterResetDeletedRowsBelongToMenuSite({
       .select("id")
       .eq("menu_site_id", menuId)
       .in("id", snapshot.deletedItemIds);
-    if (error) redirectToMenuEditWithError(menuId, `오브커피 샘플 기존 메뉴 확인에 실패했어요: ${error.message}`);
+    if (error) redirectToMenuEditWithError(menuId, `템플릿 샘플 기존 메뉴 확인에 실패했어요: ${error.message}`);
     const foundIds = new Set((data ?? []).map((row) => row.id));
     if (snapshot.deletedItemIds.some((id) => !foundIds.has(id))) {
-      redirectToMenuEditWithError(menuId, "오브커피 샘플 삭제 대상 메뉴가 현재 메뉴판과 맞지 않아요.");
+      redirectToMenuEditWithError(menuId, "템플릿 샘플 삭제 대상 메뉴가 현재 메뉴판과 맞지 않아요.");
     }
   }
 
@@ -6021,10 +5987,10 @@ async function assertCafeAStarterResetDeletedRowsBelongToMenuSite({
       .select("id")
       .eq("menu_site_id", menuId)
       .in("id", snapshot.deletedWidgetIds);
-    if (error) redirectToMenuEditWithError(menuId, `오브커피 샘플 기존 위젯 확인에 실패했어요: ${error.message}`);
+    if (error) redirectToMenuEditWithError(menuId, `템플릿 샘플 기존 위젯 확인에 실패했어요: ${error.message}`);
     const foundIds = new Set((data ?? []).map((row) => row.id));
     if (snapshot.deletedWidgetIds.some((id) => !foundIds.has(id))) {
-      redirectToMenuEditWithError(menuId, "오브커피 샘플 삭제 대상 위젯이 현재 메뉴판과 맞지 않아요.");
+      redirectToMenuEditWithError(menuId, "템플릿 샘플 삭제 대상 위젯이 현재 메뉴판과 맞지 않아요.");
     }
   }
 }
@@ -6109,7 +6075,7 @@ async function saveCafeAStarterResetCoverAndFeaturedAfterMenuDraftSave({
     .eq("id", menuId);
 
   if (error) {
-    redirectToMenuEditWithError(menuId, `오브커피 대표 영역 저장에 실패했어요: ${error.message}`);
+    redirectToMenuEditWithError(menuId, `대표 영역 저장에 실패했어요: ${error.message}`);
   }
 }
 
@@ -7026,7 +6992,7 @@ async function syncMenuTimeSalesFromPayload({
 
   if (payload.mode === "replace" && !cafeAStarterResetFinalSavePayload) {
     stageEnd("error", { reason: "replace-not-allowed" });
-    redirectToMenuEditWithError(menuId, "타임세일 전체 교체는 오브커피 샘플 초기화 저장에서만 사용할 수 있어요.");
+    redirectToMenuEditWithError(menuId, "타임세일 전체 교체는 템플릿 샘플 초기화 저장에서만 사용할 수 있어요.");
   }
 
   const normalizedDrafts = payload.entries.map((entry) => normalizeMenuTimeSaleDraft(menuId, entry));
@@ -7055,7 +7021,7 @@ async function syncMenuTimeSalesFromPayload({
   const promotionIdsInEntries = new Set(normalizedDrafts.map((draft) => draft.promotionId).filter((id): id is string => Boolean(id)));
   const deletedPromotionIds = Array.from(new Set(payload.deletedPromotionIds.map((id) => normalizeDraftString(id)).filter(Boolean)));
   if (payload.mode === "replace" && deletedPromotionIds.length > 0) {
-    redirectToMenuEditWithError(menuId, "오브커피 샘플 초기화에는 개별 타임세일 삭제 요청을 함께 보낼 수 없어요.");
+    redirectToMenuEditWithError(menuId, "템플릿 샘플 초기화에는 개별 타임세일 삭제 요청을 함께 보낼 수 없어요.");
   }
   const invalidDeletedPromotionId = deletedPromotionIds.find((id) => !isUuid(id));
   if (invalidDeletedPromotionId) {
@@ -7820,14 +7786,9 @@ export async function saveMenuManagementBasicDraftAction(formData: FormData) {
     formData,
     menuSite,
   });
-  const parsedMenuTimeSaleSavePayload = parseMenuTimeSaleSavePayloadFromForm(menuId, formData);
-  const menuTimeSaleSavePayload =
-    parsedMenuTimeSaleSavePayload ??
-    (cafeAStarterResetFinalSavePayload
-      ? createMenuTimeSaleSavePayloadFromCafeAStarterResetSnapshot(cafeAStarterResetFinalSavePayload.snapshot)
-      : null);
+  const menuTimeSaleSavePayload = parseMenuTimeSaleSavePayloadFromForm(menuId, formData);
   if (cafeAStarterResetFinalSavePayload && menuTimeSaleSavePayload?.mode !== "replace") {
-    redirectToMenuEditWithError(menuId, "오브커피 샘플 타임세일 저장 방식이 올바르지 않아요.");
+    redirectToMenuEditWithError(menuId, "템플릿 샘플 타임세일 저장 방식이 올바르지 않아요.");
   }
   const maxPriceOptionsPerItem = getMaxPriceOptionsPerItem(templateCapabilities);
   const now = new Date().toISOString();
