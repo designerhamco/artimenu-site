@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 
+import PhoneCheckStates from "./PhoneCheckStates";
+
 import { Badge } from "@/app/components/ui/badge";
 import { EditIcon } from "@/app/components/ui/edit-icon";
 import { Eye, Globe } from "@/app/components/ui/site-icon";
@@ -35,9 +37,9 @@ const payment = { userId: "qa", storeId: null, billingChannelKey: null, trialAva
 
 function Apply({ open, changing = false }: { open?: string; changing?: boolean }) {
   return (
-    <ApplyOrderForm templates={getAvailableTemplatesForService("basic")} userEmail="hana@example.com" userId="qa" storeId="qa" channelKey="qa" billingChannelKey="qa" mockEnabled={false}
+    <ApplyOrderForm templates={getAvailableTemplatesForService("basic")} userEmail="hana@example.com" userId="qa" storeId={process.env.NEXT_PUBLIC_PORTONE_STORE_ID ?? "qa"} channelKey="qa" billingChannelKey="qa" mockEnabled={false}
       initialTemplateKey={other.templateKey} initialMenuDesignId={other.id} monthlyFreeTrialAvailable monthlyFreeTrialFirstBillingDate="2027년 1월 31일"
-      representativeCheckEnabled openApplication={open ? view(open) : null} initialChanging={changing} />
+      representativeCheckEnabled identityChannelKey={process.env.NEXT_PUBLIC_PORTONE_IDENTITY_CHANNEL_KEY ?? null} openApplication={open ? view(open) : null} initialChanging={changing} />
   );
 }
 
@@ -48,7 +50,7 @@ function RegularCard() {
     secondaryActions={<><AmButton block><Eye aria-hidden="true" /><span>미리보기</span></AmButton><AmButton block><Globe aria-hidden="true" /><span>공개 메뉴판</span></AmButton><AmButton block><span>QR</span></AmButton></>} />;
 }
 
-/** 로컬 예시 화면만: 구매 신청과 대표자 확인. 저장하지 않는다. ?view=apply|open|change|sent|cards|account|queue|detail */
+/** 로컬 예시 화면만: 구매 신청과 대표자 확인. 저장하지 않는다. ?view=apply|check|open|change|sent|cards|account|queue|detail */
 export default async function PurchaseApplicationFixture({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (process.env.NODE_ENV === "production") notFound();
   const { view: name = "cards", status = "reviewing" } = await searchParams;
@@ -58,6 +60,7 @@ export default async function PurchaseApplicationFixture({ searchParams }: { sea
     <main data-page-canvas="muted" className="am-apply-page min-h-screen">
       <div className="site-container">
         {name === "apply" ? <Apply /> : null}
+        {name === "check" ? <PhoneCheckStates /> : null}
         {name === "open" ? <Apply open="reviewing" /> : null}
         {name === "change" ? <Apply open="approved" changing /> : null}
         {name === "sent" ? <ApplicationSent /> : null}

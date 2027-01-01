@@ -9,17 +9,18 @@ import { amButtonClass } from "./button";
 
 export type CheckRowState = "now" | "wait" | "busy" | "done" | "fail";
 
-export function CheckBox({ children }: { children: ReactNode }) {
-  return <div className="am-pa-box">{children}</div>;
+export function CheckBox({ id, children }: { id?: string; children: ReactNode }) {
+  return <div id={id} className="am-pa-box">{children}</div>;
 }
 
 /** 사업자 확인, 대표자 확인처럼 순서대로 하는 일 한 줄 */
-export function CheckRow({ mark, state, title, children, action }: { mark: ReactNode; state: CheckRowState; title: string; children: ReactNode; action?: ReactNode }) {
+export function CheckRow({ mark, state, title, children, action, help }: { mark: ReactNode; state: CheckRowState; title: string; children: ReactNode; action?: ReactNode; help?: { text: ReactNode; actions: ReactNode } }) {
   return (
     <div className="am-pa-row" data-state={state}>
       <i className="am-pa-mark" aria-hidden="true">{state === "done" ? <Check /> : state === "fail" ? <AlertCircle /> : mark}</i>
       <div className="am-pa-copy" role="status"><b>{title}</b><span>{children}</span></div>
       {action ? <div className="am-pa-act">{action}</div> : null}
+      {help ? <div className="am-pa-help"><p>{help.text}</p><div>{help.actions}</div></div> : null}
     </div>
   );
 }

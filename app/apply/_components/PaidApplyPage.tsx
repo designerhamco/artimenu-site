@@ -126,6 +126,7 @@ export default async function PaidApplyPage({
       monthlyFreeTrialAvailable={monthlyFreeTrialAvailable}
       monthlyFreeTrialFirstBillingDate={formatBusinessFreeTrialFirstBillingDate(freeTrialPeriod.endsAt)}
       representativeCheckEnabled={representativeCheckEnabled}
+      identityChannelKey={representativeCheckEnabled ? portOneConfig.identityChannelKey : null}
       openApplication={openApplication ? toPurchaseApplicationView(openApplication) : null}
       initialChanging={initialChanging}
       initialRecoverPaymentId={initialRecoverPaymentId}

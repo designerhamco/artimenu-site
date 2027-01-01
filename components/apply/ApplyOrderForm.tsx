@@ -107,6 +107,9 @@ import type { PaymentCompleteResponse } from "@/types/payment";
 import { getInitialSubscriptionPaymentId } from "@/lib/payment-provisioning-idempotency";
 import { clearBusinessPurchaseAttempt, getOrCreateBusinessPurchaseAttempt, type PendingBusinessPurchaseAttempt } from "@/lib/business-purchase-attempt";
 import DocumentsDialog, { type DocumentsSubmission } from "@/components/purchase-application/DocumentsDialog";
+import RepresentativeCheckRow from "@/components/purchase-application/RepresentativeCheckRow";
+import { useRepresentativePhoneCheck } from "@/components/purchase-application/useRepresentativePhoneCheck";
+import { saveApplyDraft, splitIdentityReturn, takeApplyDraft } from "@/lib/apply-form-draft";
 import { ApplicationSent, CheckBox, CheckRow } from "@/components/renewal/AmPurchaseApplication";
 import type { PurchaseApplicationView } from "@/lib/purchase-application-view";
 
@@ -130,6 +133,7 @@ type ApplyOrderFormProps = {
   initialRecoverSubscriptionId?: string;
   /** 대표자 확인 (2027-01-01). 꺼져 있으면 지금의 구매 방식 그대로다. */
   representativeCheckEnabled?: boolean;
+  identityChannelKey?: string | null;
   openApplication?: PurchaseApplicationView | null;
   initialChanging?: boolean;
 };
@@ -149,7 +153,17 @@ type BusinessVerificationResponse = {
   message?: string;
   /** 대표자 확인이 켜졌을 때만 온다. */
   representativeChecked?: boolean;
+  /** 이 화면에서 방금 본인인증을 마친 시각 */
+  representativeCheckedAt?: string;
   freeTrialAvailable?: boolean;
+};
+
+/** 본인인증 화면에 다녀오는 동안 잠깐 두는 내용 */
+type ApplyDraft = {
+  form: FormState;
+  agreements: typeof initialAgreements;
+  serviceTier: ServiceTier;
+  verification: BusinessVerificationState;
 };
 
 type BillingKeyIssueResponse = {
@@ -794,6 +808,7 @@ export default function ApplyOrderForm({
   initialRecoverPaymentId = "",
   initialRecoverSubscriptionId = "",
   representativeCheckEnabled = false,
+  identityChannelKey = null,
   openApplication = null,
   initialChanging = false,
 }: ApplyOrderFormProps) {
@@ -943,6 +958,43 @@ export default function ApplyOrderForm({
     launchTimeline: "",
     additionalRequests: "",
   });
+
+  // 대표자 휴대폰 본인인증 (2027-01-02). 휴대폰에서는 인증 화면으로 나갔다 돌아오므로 적던 내용을 잠깐 둔다.
+  const phoneCheck = useRepresentativePhoneCheck({
+    storeId,
+    channelKey: representativeCheckEnabled ? identityChannelKey : null,
+    onLeave: () => saveApplyDraft<ApplyDraft>(userId, splitIdentityReturn(window.location.href).path, { form, agreements, serviceTier: selectedServiceTier, verification: businessVerificationState }),
+    onStay: () => { takeApplyDraft<ApplyDraft>(userId, ""); },
+    onChecked: (checkedAt) => setBusinessVerificationState((current) => current.type === "verified"
+      ? { ...current, result: { ...current.result, representativeChecked: true, representativeCheckedAt: checkedAt } }
+      : current),
+  });
+  const completePhoneCheckRef = useRef(phoneCheck.complete);
+  useEffect(() => { completePhoneCheckRef.current = phoneCheck.complete; });
+
+  useEffect(() => {
+    if (!representativeCheckEnabled) return;
+    let isActive = true;
+    let scrollTimer: number | undefined;
+    queueMicrotask(() => {
+      if (!isActive) return;
+      const { url, path, returned } = splitIdentityReturn(window.location.href);
+      const draft = takeApplyDraft<ApplyDraft>(userId, path);
+      if (draft) {
+        setForm((current) => ({ ...current, ...draft.form, template_key: current.template_key, template_category: current.template_category }));
+        setAgreements(draft.agreements);
+        setSelectedServiceTier(draft.serviceTier);
+        setBusinessVerificationState(draft.verification);
+      }
+      if (!returned) return;
+      window.history.replaceState(null, "", url);
+      if (!draft) return;
+      void completePhoneCheckRef.current(returned.identityVerificationId, returned.failed);
+      // 채운 내용으로 화면 높이가 바뀐 뒤에 내려간다.
+      scrollTimer = window.setTimeout(() => document.getElementById("representative-check")?.scrollIntoView({ block: "center", behavior: "instant" }), 100);
+    });
+    return () => { isActive = false; window.clearTimeout(scrollTimer); };
+  }, [representativeCheckEnabled, userId]);
 
   useEffect(() => {
     let isActive = true;
@@ -1286,6 +1338,7 @@ export default function ApplyOrderForm({
     }));
 
     if (["businessName", "representativeName", "businessNumber", "businessOpeningDate"].includes(String(key))) {
+      phoneCheck.reset();
       setBusinessVerificationState({
         type: "idle",
         message: "사업자등록번호, 대표자명, 개업일자, 상호명을 입력한 뒤 확인합니다.",
@@ -2179,7 +2232,7 @@ export default function ApplyOrderForm({
       ? "처리 중..."
       : waitsForApplication ? "내 메뉴판에서 이어서 해 주세요"
       : openApplication && isFormReady ? "이 내용으로 바꾸기"
-      : needsRepresentativeCheck ? "대표자 확인 후 시작할 수 있어요"
+      : needsRepresentativeCheck ? phoneCheck.available ? "본인인증 후 시작할 수 있어요" : "대표자 확인 후 시작할 수 있어요"
       : needsBusinessVerification
         ? isBusinessVerificationChecking ? "사업자 인증 확인 중" : "사업자 인증 후 시작할 수 있어요"
         : !isFormReady
@@ -2189,7 +2242,7 @@ export default function ApplyOrderForm({
       ? "처리 중..."
       : waitsForApplication ? "이미 신청했어요"
       : openApplication && isFormReady ? "이 내용으로 바꾸기"
-      : needsRepresentativeCheck ? "대표자 확인 필요"
+      : needsRepresentativeCheck ? phoneCheck.available ? "본인인증 필요" : "대표자 확인 필요"
       : needsBusinessVerification
         ? "사업자 인증 필요"
         : !isFormReady ? "입력 · 동의 확인" : shouldStartFreeTrial ? "30일 무료로 시작" : "결제하기";
@@ -2304,16 +2357,21 @@ export default function ApplyOrderForm({
                   </AmApplyField>
                 </AmApplyFields>
                 {representativeCheckEnabled ? (
-                  <CheckBox>
+                  <CheckBox id="representative-check">
                     <CheckRow mark={1} state={verifyState === "verified" ? "done" : verifyState === "failed" ? "fail" : "now"} title={verifyTitle} action={verifyAction}>{verifyMessage}</CheckRow>
-                    {openApplication ? null : verifiedResult?.representativeChecked ? (
-                      <CheckRow mark={2} state="done" title="대표자 확인 완료">전에 확인했어요. 다시 하지 않아도 돼요.</CheckRow>
-                    ) : verifiedResult ? (
-                      <CheckRow mark={2} state="now" title="대표자 확인" action={<AmButton variant="primary" size="lg" disabled={!isBaseFormReady || isLoading} onClick={() => setDocumentsOpen(true)}>서류로 확인받기</AmButton>}>
-                        {isBaseFormReady ? "대표자가 신청했거나 대표자가 맡긴 신청인지 서류로 확인해요. 한 번만 하면 돼요." : "위의 필수 항목과 약관 동의를 마치면 서류를 보낼 수 있어요."}
-                      </CheckRow>
-                    ) : (
-                      <CheckRow mark={2} state="wait" title="대표자 확인">사업자 확인을 마치면 할 수 있어요.</CheckRow>
+                    {openApplication ? null : (
+                      <RepresentativeCheckRow
+                        phoneAvailable={phoneCheck.available}
+                        phoneState={phoneCheck.state}
+                        businessVerified={Boolean(verifiedResult)}
+                        checked={Boolean(verifiedResult?.representativeChecked)}
+                        checkedAt={verifiedResult?.representativeCheckedAt}
+                        representativeName={form.representativeName.trim()}
+                        canSendDocuments={isBaseFormReady}
+                        busy={isLoading}
+                        onPhone={phoneCheck.start}
+                        onDocuments={() => setDocumentsOpen(true)}
+                      />
                     )}
                   </CheckBox>
                 ) : <AmApplyVerify state={verifyState} title={verifyTitle} message={verifyMessage} action={verifyAction} />}
