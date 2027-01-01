@@ -280,6 +280,8 @@ export type Database = {
           id: string
           last_verified_at: string | null
           opening_date: string | null
+          representative_check_method: string | null
+          representative_checked_at: string | null
           representative_name: string
           tax_type: string | null
           updated_at: string
@@ -296,6 +298,8 @@ export type Database = {
           id?: string
           last_verified_at?: string | null
           opening_date?: string | null
+          representative_check_method?: string | null
+          representative_checked_at?: string | null
           representative_name: string
           tax_type?: string | null
           updated_at?: string
@@ -312,6 +316,8 @@ export type Database = {
           id?: string
           last_verified_at?: string | null
           opening_date?: string | null
+          representative_check_method?: string | null
+          representative_checked_at?: string | null
           representative_name?: string
           tax_type?: string | null
           updated_at?: string
@@ -321,6 +327,96 @@ export type Database = {
           verified_at?: string | null
         }
         Relationships: []
+      }
+      business_purchase_applications: {
+        Row: {
+          applicant_birth_date: string | null
+          applicant_name: string | null
+          applicant_relation: string
+          approved_until: string | null
+          business_profile_id: string
+          business_registration_number: string
+          consent_snapshot: Json | null
+          created_at: string
+          documents: Json
+          id: string
+          menu_site_id: string | null
+          order_payload: Json
+          reject_reason: string | null
+          reminder_sent_at: string | null
+          representative_name: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          slug: string
+          status: string
+          submitted_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          applicant_birth_date?: string | null
+          applicant_name?: string | null
+          applicant_relation: string
+          approved_until?: string | null
+          business_profile_id: string
+          business_registration_number: string
+          consent_snapshot?: Json | null
+          created_at?: string
+          documents?: Json
+          id?: string
+          menu_site_id?: string | null
+          order_payload: Json
+          reject_reason?: string | null
+          reminder_sent_at?: string | null
+          representative_name: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          slug: string
+          status?: string
+          submitted_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          applicant_birth_date?: string | null
+          applicant_name?: string | null
+          applicant_relation?: string
+          approved_until?: string | null
+          business_profile_id?: string
+          business_registration_number?: string
+          consent_snapshot?: Json | null
+          created_at?: string
+          documents?: Json
+          id?: string
+          menu_site_id?: string | null
+          order_payload?: Json
+          reject_reason?: string | null
+          reminder_sent_at?: string | null
+          representative_name?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          slug?: string
+          status?: string
+          submitted_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_purchase_applications_business_profile_id_fkey"
+            columns: ["business_profile_id"]
+            isOneToOne: false
+            referencedRelation: "business_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_purchase_applications_menu_site_id_fkey"
+            columns: ["menu_site_id"]
+            isOneToOne: false
+            referencedRelation: "menu_sites"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       business_subscriptions: {
         Row: {
@@ -355,6 +451,7 @@ export type Database = {
           renewal_next_retry_at: string | null
           status: string
           trial_ends_at: string | null
+          trial_business_number: string | null
           trial_started_at: string | null
           updated_at: string
           user_id: string
@@ -391,6 +488,7 @@ export type Database = {
           renewal_next_retry_at?: string | null
           status?: string
           trial_ends_at?: string | null
+          trial_business_number?: string | null
           trial_started_at?: string | null
           updated_at?: string
           user_id: string
@@ -427,6 +525,7 @@ export type Database = {
           renewal_next_retry_at?: string | null
           status?: string
           trial_ends_at?: string | null
+          trial_business_number?: string | null
           trial_started_at?: string | null
           updated_at?: string
           user_id?: string
@@ -4021,6 +4120,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      review_business_purchase_application: {
+        Args: {
+          p_application_id: string
+          p_reviewer_id: string
+          p_approve: boolean
+          p_reason?: string
+        }
+        Returns: Database["public"]["Tables"]["business_purchase_applications"]["Row"]
+      }
       finalize_paid_subscription_renewal: {
         Args: {
           p_subscription_id: string

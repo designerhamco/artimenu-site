@@ -33,7 +33,7 @@ try {
   const profile = (await one("insert into business_profiles(user_id,business_registration_number,representative_name) values($1,'1234567890','홍길동') returning id", [owner])).id;
   const profile2 = (await one("insert into business_profiles(user_id,business_registration_number,representative_name) values($1,'2234567890','이몽룡') returning id", [other])).id;
   await db.query("insert into business_subscriptions(user_id,business_profile_id,trial_started_at) values($1,$2,now()),($3,$4,null)", [owner, profile, other, profile2]);
-  await db.exec(await readFile(new URL("../supabase/migrations/20270101150000_add_business_purchase_applications.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20270101144130_add_business_purchase_applications.sql", import.meta.url), "utf8"));
 
   // 무료 체험을 쓴 줄에만 번호를 채운다
   const trials = (await db.query("select trial_business_number n from business_subscriptions order by n nulls last")).rows;

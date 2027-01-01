@@ -35,6 +35,7 @@ export const ACCOUNT_DELETION_RETENTION_POLICY = {
 export type NotificationEventType =
   | "inquiry_submitted"
   | "inquiry_answered"
+  | "purchase_application_reviewed"
   | "payment_paid"
   | "subscription_expiring_soon"
   | "subscription_expired"
