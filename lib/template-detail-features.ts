@@ -53,7 +53,7 @@ export function getTemplateDetailFeatures(template: PublicTemplateDetail): Templ
   const pages = run("page", shot.pages);
 
   const design: TemplateDetailFeature = { id: "design", label: "디자인 편집", kind: "frames", title: "색과 글꼴을 우리 매장답게",
-    description: "배경색, 글자색, 한글·영문 글꼴을 직접 골라요. 바꾼 모습을 바로 보면서 정할 수 있어요.", frames: run("design", ["원래 디자인", "배경색 · 글자색", "글꼴", "색과 글꼴 함께"]) };
+    description: "배경색, 글자색, 한글·영문 글꼴을 직접 골라요. 바꾼 모습을 바로 보면서 정할 수 있어요.", frames: run("design", ["원래 디자인", "배경색 · 글자색", "색과 글꼴 함께", "또 다른 색과 글꼴"]) };
   const prices = (title: string): TemplateDetailFeature => ({ id: "prices", label: "가격 옵션", kind: "spot", title,
     description: "같은 메뉴라도 구성마다 다른 가격을 나란히 보여줘요. 옵션 이름은 자유롭게 정해요.", frames: has("prices") ? [frame("prices")] : [], spot: spot("prices") });
   const sale: TemplateDetailFeature = { id: "sale", label: "기간 할인", kind: "spot", title: "정해 둔 시간에만 할인 가격",
