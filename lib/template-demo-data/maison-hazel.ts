@@ -57,7 +57,7 @@ export const MAISON_HAZEL_STARTER: StarterPreset = {
     commonFonts: true,
     textColorGroupsVersion: 2,
     diningTextColorGroupsVersion: 3,
-    textColors: { brand: CREAM, pageTitle: INK, category: INK, product: INK, price: INK, representative: CREAM, supporting: GREY, information: CREAM },
+    textColors: { brand: CREAM, pageTitle: INK, category: INK, product: INK, price: INK, representative: CREAM, supporting: GREY, information: GREY },
     chipColors: { generalBorder: WINE, generalText: WINE },
   },
   decorations: { categorySideLine: { visible: false }, categoryUnderline: { visible: false }, categoryDivider: { visible: false } },

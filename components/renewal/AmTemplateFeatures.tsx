@@ -22,8 +22,8 @@ const watchCalm = (changed: () => void) => {
 };
 
 /** Video-style bar: play/pause and a slider that can be dragged to any moment. `seek` is moved by the stage's clock. */
-function PlayBar({ label, paused, active, length, seek, onToggle, onSeek }: {
-  label: string; paused: boolean; active: boolean; length: number; seek: RefObject<HTMLInputElement | null>; onToggle: () => void; onSeek: (ms: number) => void;
+function PlayBar({ label, caption, paused, active, length, seek, onToggle, onSeek }: {
+  label: string; caption?: string; paused: boolean; active: boolean; length: number; seek: RefObject<HTMLInputElement | null>; onToggle: () => void; onSeek: (ms: number) => void;
 }) {
   // Dragging the slider must not turn to the next feature.
   return <div className="am-detail-fbar" onPointerDown={event => event.stopPropagation()} onMouseDown={event => event.stopPropagation()} onTouchStart={event => event.stopPropagation()}>
@@ -31,6 +31,7 @@ function PlayBar({ label, paused, active, length, seek, onToggle, onSeek }: {
       {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
     </button>
     <input ref={seek} type="range" className="am-detail-fseek" min={0} max={length} step={100} defaultValue={0} tabIndex={active ? 0 : -1} aria-label={`${label} 재생 위치`} onInput={event => onSeek(Number(event.currentTarget.value))} />
+    {caption ? <span className="am-detail-flabel" aria-hidden="true">{caption}</span> : null}
   </div>;
 }
 
@@ -106,13 +107,15 @@ function FeatureStage({ feature, active, visible }: { feature: TemplateDetailFea
     show(at);
   }
 
-  if (kind === "monitors") return <div className="am-detail-ftvs">{frames.map((item, index) => <span key={item.image}>
+  if (kind === "monitors") return <><div className="am-detail-fstage" data-kind={kind}><div className="am-detail-ftvs">{frames.map((item, index) => <span key={item.image}>
     <Image src={item.image} alt={`TV ${index + 1}번 화면 예시`} fill sizes="(min-width: 768px) 300px, 33vw" draggable={false} />
-  </span>)}</div>;
+  </span>)}</div></div><div className="am-detail-fctl" /></>;
 
   const label = frames[frame]?.label;
   const origin = spot ? zoomStyle(spot) : undefined;
+  // The bar and the caption sit under the picture, so they never cover the menu's own words.
   return <>
+    <div className="am-detail-fstage" data-kind={kind}>
     <div className="am-detail-fscene" data-zoom={kind === "spot" && lit ? "" : undefined} style={origin}>
       {kind === "video" ? <video ref={video} src={feature.video} poster={frames[0].image} muted loop playsInline preload="metadata" aria-label={`${feature.title} 예시 영상`}
         onLoadedMetadata={event => setVideoMs(event.currentTarget.duration * 1000 || 0)} />
@@ -120,8 +123,8 @@ function FeatureStage({ feature, active, visible }: { feature: TemplateDetailFea
       {kind === "spot" && spot ? <i className="am-detail-fspot" data-on={lit || undefined} style={spotStyle(spot)} aria-hidden="true" /> : null}
       {kind === "tap" && spot ? <i className="am-detail-ftap" data-on={lit && frame === 0 || undefined} style={{ left: `${spot[0] + spot[2] / 2}%`, top: `${spot[1] + spot[3] / 2}%` }} aria-hidden="true" /> : null}
     </div>
-    {label ? <span className="am-detail-flabel" aria-hidden="true">{label}</span> : null}
-    {moving ? <PlayBar label={feature.label} paused={paused} active={active} length={length} seek={seek} onToggle={() => setChoice(!paused)} onSeek={seekTo} /> : null}
+    </div>
+    <div className="am-detail-fctl">{moving ? <PlayBar label={feature.label} caption={label} paused={paused} active={active} length={length} seek={seek} onToggle={() => setChoice(!paused)} onSeek={seekTo} /> : null}</div>
   </>;
 }
 
@@ -199,10 +202,8 @@ export default function AmTemplateFeatures({ features }: { features: readonly Te
         <div className="am-detail-ftrack">
           {features.map((feature, position) => (
             <div key={feature.id} className="am-detail-fslide" role="group" aria-roledescription="슬라이드" aria-label={`${position + 1} / ${count} ${feature.label}`} aria-hidden={index !== position}>
-              <div className="am-detail-fstage" data-kind={feature.kind}>
-                {/* Only the current screen and its neighbours are loaded. */}
-                {Math.abs(position - index) <= 1 || Math.abs(position - index) === count - 1 ? <FeatureStage feature={feature} active={index === position} visible={visible} /> : null}
-              </div>
+              {/* Only the current screen and its neighbours are loaded. */}
+              {Math.abs(position - index) <= 1 || Math.abs(position - index) === count - 1 ? <FeatureStage feature={feature} active={index === position} visible={visible} /> : <><div className="am-detail-fstage" /><div className="am-detail-fctl" /></>}
               <div className="am-detail-ftext"><h3>{feature.title}</h3><p>{feature.description}</p></div>
             </div>
           ))}
