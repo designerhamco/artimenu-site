@@ -109,7 +109,8 @@ import { clearBusinessPurchaseAttempt, getOrCreateBusinessPurchaseAttempt, type 
 import DocumentsDialog, { type DocumentsSubmission } from "@/components/purchase-application/DocumentsDialog";
 import RepresentativeCheckRow from "@/components/purchase-application/RepresentativeCheckRow";
 import { useRepresentativePhoneCheck } from "@/components/purchase-application/useRepresentativePhoneCheck";
-import { saveApplyDraft, splitIdentityReturn, takeApplyDraft } from "@/lib/apply-form-draft";
+import { saveApplyDraft, splitPortOneReturn, takeApplyDraft, type PortOneReturn } from "@/lib/apply-form-draft";
+import { getBillingKeyWindowFields } from "@/lib/billing-key-window";
 import { ApplicationSent, CheckBox, CheckRow } from "@/components/renewal/AmPurchaseApplication";
 import type { PurchaseApplicationView } from "@/lib/purchase-application-view";
 
@@ -158,13 +159,29 @@ type BusinessVerificationResponse = {
   freeTrialAvailable?: boolean;
 };
 
-/** 본인인증 화면에 다녀오는 동안 잠깐 두는 내용 */
+/** 본인인증·카드 등록·결제 화면에 다녀오는 동안 잠깐 두는 내용 */
 type ApplyDraft = {
   form: FormState;
   agreements: typeof initialAgreements;
   serviceTier: ServiceTier;
   verification: BusinessVerificationState;
+  promotion?: AppliedPromotionSnapshot | null;
+  /** 돌아와서 이어 갈 결제. 동의하고 누른 내용 그대로 보낸다. */
+  checkout?: PendingCheckout;
 };
+
+type SubscriptionStart = {
+  purchaseAttempt: PendingBusinessPurchaseAttempt;
+  businessProfileId: string | null | undefined;
+  productKey: PaymentProductKey | undefined;
+  billingCycle: MenuOrderPayload["billing_cycle"];
+  startWithFreeTrial: boolean;
+  order: DraftMenuOrderPayload;
+};
+
+type PendingCheckout =
+  | { kind: "billing"; start: SubscriptionStart }
+  | { kind: "payment"; paymentId: string; order: DraftMenuOrderPayload };
 
 type BillingKeyIssueResponse = {
   code?: string;
@@ -763,6 +780,10 @@ function readPendingPaymentCompletion() {
   }
 }
 
+function createPendingPaymentCompletion(paymentId: string, order: DraftMenuOrderPayload): PendingPaymentCompletion {
+  return { paymentId, order, savedAt: Date.now() };
+}
+
 function writePendingPaymentCompletion(pendingCompletion: PendingPaymentCompletion) {
   if (typeof window === "undefined") return;
 
@@ -963,38 +984,49 @@ export default function ApplyOrderForm({
   const phoneCheck = useRepresentativePhoneCheck({
     storeId,
     channelKey: representativeCheckEnabled ? identityChannelKey : null,
-    onLeave: () => saveApplyDraft<ApplyDraft>(userId, splitIdentityReturn(window.location.href).path, { form, agreements, serviceTier: selectedServiceTier, verification: businessVerificationState }),
-    onStay: () => { takeApplyDraft<ApplyDraft>(userId, ""); },
+    onLeave: () => keepDraft(),
+    onStay: () => dropDraft(),
     onChecked: (checkedAt) => setBusinessVerificationState((current) => current.type === "verified"
       ? { ...current, result: { ...current.result, representativeChecked: true, representativeCheckedAt: checkedAt } }
       : current),
   });
-  const completePhoneCheckRef = useRef(phoneCheck.complete);
-  useEffect(() => { completePhoneCheckRef.current = phoneCheck.complete; });
+  const resumeReturnRef = useRef<((returned: PortOneReturn, checkout: PendingCheckout | undefined) => Promise<void>) | null>(null);
+
+  // 카드 등록·결제 화면에서 뒤로 돌아오면 멈춰 있던 '처리 중'을 푼다.
+  useEffect(() => {
+    const unfreeze = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      paymentActionInFlightRef.current = false;
+      setUiState({ type: "idle", message: null });
+    };
+    window.addEventListener("pageshow", unfreeze);
+    return () => window.removeEventListener("pageshow", unfreeze);
+  }, []);
 
   useEffect(() => {
-    if (!representativeCheckEnabled) return;
     let isActive = true;
     let scrollTimer: number | undefined;
     queueMicrotask(() => {
       if (!isActive) return;
-      const { url, path, returned } = splitIdentityReturn(window.location.href);
+      const { url, path, returned } = splitPortOneReturn(window.location.href);
       const draft = takeApplyDraft<ApplyDraft>(userId, path);
       if (draft) {
         setForm((current) => ({ ...current, ...draft.form, template_key: current.template_key, template_category: current.template_category }));
         setAgreements(draft.agreements);
         setSelectedServiceTier(draft.serviceTier);
         setBusinessVerificationState(draft.verification);
+        setAppliedPromotion(draft.promotion);
       }
       if (!returned) return;
       window.history.replaceState(null, "", url);
-      if (!draft) return;
-      void completePhoneCheckRef.current(returned.identityVerificationId, returned.failed);
+      if (!draft && returned.kind === "identity") return;
+      void resumeReturnRef.current?.(returned, draft?.checkout);
       // 채운 내용으로 화면 높이가 바뀐 뒤에 내려간다.
-      scrollTimer = window.setTimeout(() => document.getElementById("representative-check")?.scrollIntoView({ block: "center", behavior: "instant" }), 100);
+      const target = returned.kind === "identity" ? "representative-check" : "apply-checkout-message";
+      scrollTimer = window.setTimeout(() => document.getElementById(target)?.scrollIntoView({ block: "center", behavior: "instant" }), 100);
     });
     return () => { isActive = false; window.clearTimeout(scrollTimer); };
-  }, [representativeCheckEnabled, userId]);
+  }, [userId]);
 
   useEffect(() => {
     let isActive = true;
@@ -1500,7 +1532,45 @@ export default function ApplyOrderForm({
 
     clearPendingPaymentCompletion();
     setPendingPaymentCompletion(null);
-    router.push(`/success?${result.menuSiteId ? `menuSiteId=${encodeURIComponent(result.menuSiteId)}` : `slug=${encodeURIComponent(result.slug ?? payload.desiredSlug)}`}`);
+    router.push(`/success?${result.menuSiteId ? `menuSiteId=${encodeURIComponent(result.menuSiteId)}` : `slug=${encodeURIComponent(result.slug ?? orderPayload.desiredSlug)}`}`);
+  }
+
+  function keepDraft(checkout?: PendingCheckout) {
+    saveApplyDraft<ApplyDraft>(userId, splitPortOneReturn(window.location.href).path, {
+      form, agreements, serviceTier: selectedServiceTier, verification: businessVerificationState, promotion: appliedPromotion, checkout,
+    });
+  }
+
+  /** 화면을 떠나지 않고 창만 닫혔을 때 둔 내용을 지운다. */
+  function dropDraft() {
+    takeApplyDraft<ApplyDraft>(userId, "");
+  }
+
+  async function finishSubscription(billingKey: string, start: SubscriptionStart) {
+    // 다시 누르더라도 같은 구매 번호를 쓰게 한다.
+    businessPurchaseAttemptRef.current = start.purchaseAttempt;
+    setUiState({
+      type: "loading",
+      message: start.startWithFreeTrial
+        ? "결제수단을 연결하고 30일 무료체험을 시작하고 있습니다."
+        : "빌링키로 첫 결제를 요청하고 있습니다.",
+    });
+
+    const result = await startBusinessSubscription(billingKey, start);
+
+    clearBusinessPurchaseAttempt();
+    businessPurchaseAttemptRef.current = null;
+    router.push(`/success?${result.menuSiteId ? `menuSiteId=${encodeURIComponent(result.menuSiteId)}` : `slug=${encodeURIComponent(result.slug ?? start.order.desiredSlug)}`}`);
+  }
+
+  async function finishPayment(paymentId: string, order: DraftMenuOrderPayload) {
+    const pendingCompletion = createPendingPaymentCompletion(paymentId, order);
+
+    writePendingPaymentCompletion(pendingCompletion);
+    setPendingPaymentCompletion(pendingCompletion);
+    setRecoveryPaymentIdInput(paymentId);
+    setUiState({ type: "loading", message: "서버에서 결제를 검증하고 신청 정보를 생성하고 있습니다." });
+    await completePayment(paymentId, order);
   }
 
   async function retryApprovedPaymentCompletion() {
@@ -1628,19 +1698,17 @@ export default function ApplyOrderForm({
     return details.length > 0 ? `${baseMessage}\n${details.join("\n")}` : baseMessage;
   }
 
-  async function startBusinessSubscription(billingKey: string, purchaseAttemptId: string) {
+  async function startBusinessSubscription(billingKey: string, start: SubscriptionStart) {
+    const { purchaseAttemptId } = start.purchaseAttempt;
     const requestBody = {
       mode: "new",
       billingKey,
-      businessProfileId:
-        businessVerificationState.type === "verified"
-          ? businessVerificationState.result.businessProfileId
-          : null,
+      businessProfileId: start.businessProfileId,
       purchaseAttemptId,
-      productKey: activeProduct.product_key,
-      billingCycle: activeProduct.billing_cycle,
-      startWithFreeTrial: shouldStartFreeTrial,
-      order: payload,
+      productKey: start.productKey,
+      billingCycle: start.billingCycle,
+      startWithFreeTrial: start.startWithFreeTrial,
+      order: start.order,
     };
     let response = await fetch("/api/business-subscriptions/start", {
       method: "POST",
@@ -1652,7 +1720,7 @@ export default function ApplyOrderForm({
     let result = (await response.json()) as BusinessSubscriptionResponse;
     const canRecoverExistingAttempt =
       !response.ok &&
-      !shouldStartFreeTrial &&
+      !start.startWithFreeTrial &&
       ["PURCHASE_ATTEMPT_INCOMPLETE", "PURCHASE_ATTEMPT_REQUIRES_RECOVERY"].includes(result.debugCode ?? "");
 
     if (canRecoverExistingAttempt) {
@@ -1672,7 +1740,7 @@ export default function ApplyOrderForm({
           billingCycle: requestBody.billingCycle,
           recoverPaymentId: getInitialSubscriptionPaymentId(purchaseAttemptId),
           recoverSubscriptionId: purchaseAttemptId,
-          order: payload,
+          order: start.order,
         }),
       });
       result = (await response.json()) as BusinessSubscriptionResponse;
@@ -1924,10 +1992,15 @@ export default function ApplyOrderForm({
         purchaseAttemptContext,
         businessPurchaseAttemptRef.current
       );
-      businessPurchaseAttemptRef.current = {
-        purchaseAttemptId,
-        contextKey: purchaseAttemptContext,
-        savedAt: Date.now(),
+      const purchaseAttempt = { purchaseAttemptId, contextKey: purchaseAttemptContext, savedAt: Date.now() };
+      businessPurchaseAttemptRef.current = purchaseAttempt;
+      const subscriptionStart: SubscriptionStart = {
+        purchaseAttempt,
+        businessProfileId: businessVerificationState.result.businessProfileId,
+        productKey: activeProduct.product_key,
+        billingCycle: activeProduct.billing_cycle,
+        startWithFreeTrial: shouldStartFreeTrial,
+        order: payload,
       };
 
       const canUseDisplayCheckoutQaMock =
@@ -1938,11 +2011,7 @@ export default function ApplyOrderForm({
           setUiState({ type: "loading", message: "신청 정보를 확인하고 결제를 준비하고 있습니다." });
 
           try {
-            const result = await startBusinessSubscription(createMockDisplayBillingKey(), purchaseAttemptId);
-
-            clearBusinessPurchaseAttempt();
-            businessPurchaseAttemptRef.current = null;
-            router.push(`/success?${result.menuSiteId ? `menuSiteId=${encodeURIComponent(result.menuSiteId)}` : `slug=${encodeURIComponent(result.slug ?? payload.desiredSlug)}`}`);
+            await finishSubscription(createMockDisplayBillingKey(), subscriptionStart);
           } catch (error) {
             setUiState({
               type: "error",
@@ -1963,10 +2032,12 @@ export default function ApplyOrderForm({
 
       try {
         const PortOne = await import("@portone/browser-sdk/v2");
+        keepDraft({ kind: "billing", start: subscriptionStart });
         const issueResponse = await PortOne.requestIssueBillingKey({
           storeId,
           channelKey: billingChannelKey,
           billingKeyMethod: "CARD",
+          ...getBillingKeyWindowFields(activeProduct.name),
           customer: {
             id: userId,
             email: payload.buyerEmail,
@@ -1995,8 +2066,14 @@ export default function ApplyOrderForm({
           },
         } as unknown as Parameters<typeof PortOneSdk.requestIssueBillingKey>[0]);
         const issueResult = issueResponse as BillingKeyIssueResponse | null | undefined;
+        // 화면을 옮겨 가는 방식에서는 결과가 오지 않는다. 돌아온 뒤 resumeReturn이 잇는다.
+        if (!issueResponse) {
+          setUiState({ type: "idle", message: null });
+          return;
+        }
+        dropDraft();
 
-        if (!issueResponse || issueResult?.code) {
+        if (issueResult?.code) {
           throw new Error(issueResult?.message ?? "빌링키 발급이 취소되었거나 실패했습니다.");
         }
 
@@ -2006,19 +2083,9 @@ export default function ApplyOrderForm({
           throw new Error("빌링키 발급 결과를 확인하지 못했습니다.");
         }
 
-        setUiState({
-          type: "loading",
-          message: shouldStartFreeTrial
-            ? "결제수단을 연결하고 30일 무료체험을 시작하고 있습니다."
-            : "빌링키로 첫 결제를 요청하고 있습니다.",
-        });
-
-        const result = await startBusinessSubscription(billingKey, purchaseAttemptId);
-
-        clearBusinessPurchaseAttempt();
-        businessPurchaseAttemptRef.current = null;
-        router.push(`/success?${result.menuSiteId ? `menuSiteId=${encodeURIComponent(result.menuSiteId)}` : `slug=${encodeURIComponent(result.slug ?? payload.desiredSlug)}`}`);
+        await finishSubscription(billingKey, subscriptionStart);
       } catch (error) {
+        dropDraft();
         setUiState({
           type: "error",
           message: error instanceof Error ? error.message : "사업자 자동결제 처리 중 알 수 없는 오류가 발생했습니다.",
@@ -2120,6 +2187,7 @@ export default function ApplyOrderForm({
         totalAmount: checkoutAmount,
         currency: activeProduct.currency,
         payMethod: "CARD",
+        redirectUrl: splitPortOneReturn(window.location.href).url,
         customer: {
           customerId: userId,
           fullName: payload.buyerName,
@@ -2149,36 +2217,57 @@ export default function ApplyOrderForm({
         },
       } as unknown as Parameters<typeof PortOneSdk.requestPayment>[0];
 
+      keepDraft({ kind: "payment", paymentId, order: payload });
       const payment = await PortOne.requestPayment(paymentRequest);
 
+      // 화면을 옮겨 가는 방식에서는 결과가 오지 않는다. 돌아온 뒤 resumeReturn이 잇는다.
       if (!payment) {
-        setUiState({ type: "error", message: "결제가 완료되지 않았습니다. 결제창이 닫혔거나 리디렉션 방식으로 진행 중일 수 있습니다." });
+        setUiState({ type: "idle", message: null });
         return;
       }
+      dropDraft();
 
       if (payment.code) {
         setUiState({ type: "error", message: payment.message ?? "결제가 취소되었거나 실패했습니다." });
         return;
       }
 
-      const pendingCompletion = {
-        paymentId: payment.paymentId,
-        order: payload,
-        savedAt: Date.now(),
-      } satisfies PendingPaymentCompletion;
-
-      writePendingPaymentCompletion(pendingCompletion);
-      setPendingPaymentCompletion(pendingCompletion);
-      setRecoveryPaymentIdInput(payment.paymentId);
-      setUiState({ type: "loading", message: "서버에서 결제를 검증하고 신청 정보를 생성하고 있습니다." });
-      await completePayment(payment.paymentId, payload);
+      await finishPayment(payment.paymentId, payload);
     } catch (error) {
+      dropDraft();
       setUiState({
         type: "error",
         message: error instanceof Error ? error.message : "결제 처리 중 알 수 없는 오류가 발생했습니다.",
       });
     }
   }
+
+  /** 휴대폰에서 포트원 화면에 다녀온 뒤 이어 간다. 이 탭에서 시작한 결제만 잇는다. */
+  async function resumeReturn(returned: PortOneReturn, checkout: PendingCheckout | undefined) {
+    if (returned.kind === "identity") return phoneCheck.complete(returned.id, returned.failed);
+    if (paymentActionInFlightRef.current) return;
+    paymentActionInFlightRef.current = true;
+    try {
+      if (returned.failed) {
+        setUiState({ type: "error", message: returned.kind === "billing" ? "카드 등록을 마치지 않았어요. 결제되지 않았으니 다시 시도해 주세요." : "결제를 마치지 않았어요. 다시 시도해 주세요." });
+      } else if (returned.kind === "billing" && checkout?.kind === "billing") {
+        await finishSubscription(returned.id, checkout.start);
+      } else if (returned.kind === "payment" && checkout?.kind === "payment" && checkout.paymentId === returned.id) {
+        await finishPayment(returned.id, checkout.order);
+      } else if (returned.kind === "billing") {
+        setUiState({ type: "error", message: "적던 내용을 찾지 못해 이어 가지 못했어요. 결제되지 않았으니 내용을 확인하고 다시 시작해 주세요." });
+      } else {
+        setRecoveryPaymentIdInput(normalizeRecoverablePaymentId(returned.id));
+        setUiState({ type: "error", message: "결제 결과를 이어서 처리하지 못했어요. 다시 결제하지 말고 1:1 문의로 알려 주세요." });
+      }
+    } catch (error) {
+      setUiState({ type: "error", message: error instanceof Error ? error.message : "결제 처리 중 알 수 없는 오류가 발생했습니다." });
+    } finally {
+      paymentActionInFlightRef.current = false;
+    }
+  }
+
+  useEffect(() => { resumeReturnRef.current = resumeReturn; });
 
   const activeAgreementLabels = activeProduct.product_key === personalTrialBasicProduct.product_key ? personalTrialAgreementLabels : agreementLabels;
   const activeAgreementDetails = activeProduct.product_key === personalTrialBasicProduct.product_key ? personalTrialAgreementDetails : agreementDetails;
@@ -2459,7 +2548,7 @@ export default function ApplyOrderForm({
               ) : null}
               {uiState.message ? (
                 <AmNotice tone={uiState.type === "error" ? "error" : uiState.type === "success" ? "success" : "info"} role={uiState.type === "error" ? "alert" : "status"}>
-                  <span className="am-apply-message">{uiState.message}</span>
+                  <span id="apply-checkout-message" className="am-apply-message">{uiState.message}</span>
                 </AmNotice>
               ) : null}
               <AmApplyCta note={shouldStartFreeTrial ? "결제수단만 등록하고, 오늘은 결제되지 않아요" : undefined}>
@@ -3250,7 +3339,7 @@ export default function ApplyOrderForm({
           )}
 
           {uiState.message && (
-            <div className={`mt-6 whitespace-pre-line rounded-none border p-4 text-copy font-medium leading-relaxed ${getUiStateClassName(uiState.type)}`}>{uiState.message}</div>
+            <div id="apply-checkout-message" className={`mt-6 whitespace-pre-line rounded-none border p-4 text-copy font-medium leading-relaxed ${getUiStateClassName(uiState.type)}`}>{uiState.message}</div>
           )}
 
           {canShowPaymentCompletionRecovery && (

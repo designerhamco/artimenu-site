@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { AmButton, AmNotice } from "@/components/renewal";
 import { ApplicationSteps } from "@/components/renewal/AmPurchaseApplication";
@@ -10,7 +10,7 @@ import AmDialog from "@/components/renewal/AmDialog";
 import { BUSINESS_DOCUMENT_LABELS, type BusinessDocumentKind } from "@/lib/purchase-application";
 import { formatApplicationDate, type PurchaseApplicationView } from "@/lib/purchase-application-view";
 import DocumentsDialog, { type DocumentsSubmission } from "./DocumentsDialog";
-import PayDialog, { type PurchasePayment } from "./PayDialog";
+import PayDialog, { takeCardReturn, type CardReturn, type PurchasePayment } from "./PayDialog";
 
 type SentDocument = { kind: BusinessDocumentKind; name: string; size: number; url: string | null };
 type Result = { ok?: boolean; message?: string; documents?: SentDocument[] };
@@ -35,7 +35,22 @@ export default function ApplicationActions({ application, payment, place }: {
   const [documents, setDocuments] = useState<SentDocument[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [cardReturn, setCardReturn] = useState<CardReturn | null>(null);
   const { status } = application;
+  const payingUserId = place === "card" && status === "approved" ? payment?.userId : undefined;
+
+  // 휴대폰에서 카드 등록 화면에 다녀오면 결제 창을 다시 열어 이어 간다.
+  useEffect(() => {
+    if (!payingUserId) return;
+    let isActive = true;
+    queueMicrotask(() => {
+      const result = isActive ? takeCardReturn(payingUserId) : null;
+      if (!result) return;
+      setCardReturn(result);
+      setView("pay");
+    });
+    return () => { isActive = false; };
+  }, [payingUserId]);
 
   async function openWithDocuments(next: "documents" | "resend") {
     setBusy(true);
@@ -74,7 +89,7 @@ export default function ApplicationActions({ application, payment, place }: {
   }
 
   const subtitle = `${application.menuName} · ${application.templateName}`;
-  const close = (open: boolean) => { if (!open) setView(null); };
+  const close = (open: boolean) => { if (!open) { setView(null); setCardReturn(null); } };
   return (
     <>
       {place === "card" ? (
@@ -113,7 +128,7 @@ export default function ApplicationActions({ application, payment, place }: {
         <DocumentsDialog open onOpenChange={close} subtitle={subtitle} order={application.order} onSubmit={resend}
           resend={{ relation: application.relation, reason: application.rejectReason, kept: documents ?? [] }} />
       ) : null}
-      {view === "pay" && payment ? <PayDialog open onOpenChange={close} application={application} payment={payment} /> : null}
+      {view === "pay" && payment ? <PayDialog open onOpenChange={close} application={application} payment={payment} cardReturn={cardReturn} /> : null}
       {dialog}
     </>
   );
