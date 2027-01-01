@@ -584,6 +584,46 @@ export function validateCafeAStarterResetSnapshot(
   return errors.length === 0 ? { ok: true, errors: [] } : { ok: false, errors };
 }
 
+/**
+ * The snapshot without the rows the owner deleted after restoring the sample. A menu moved out of a deleted category
+ * is kept under a remaining one: the saved category comes from the drafts, and the cover only needs the menu itself.
+ */
+export function keepCafeAStarterResetRows(
+  snapshot: CafeAStarterResetSnapshot,
+  kept: { categoryIds: ReadonlySet<string>; itemIds: ReadonlySet<string>; widgetIds: ReadonlySet<string> },
+): CafeAStarterResetSnapshot {
+  const categories = snapshot.categories.filter((category) => kept.categoryIds.has(category.id));
+  const categoryIds = new Set(categories.map((category) => category.id));
+  const fallbackCategoryId = categories[0]?.id;
+  const items = snapshot.items.flatMap((item) => {
+    const categoryId = categoryIds.has(item.categoryId) ? item.categoryId : fallbackCategoryId;
+    return kept.itemIds.has(item.id) && categoryId ? [{ ...item, categoryId }] : [];
+  });
+  const itemIds = new Set(items.map((item) => item.id));
+  const widgets = snapshot.widgets.filter((widget) => kept.widgetIds.has(widget.id));
+  const keptItemId = (id: string | null) => (id && itemIds.has(id) ? id : null);
+  const categoryPriceColumns = snapshot.categoryPriceColumns.filter((column) => categoryIds.has(column.categoryId));
+  const priceColumnIds = new Set(categoryPriceColumns.map((column) => column.id));
+  const keptItems = items.map((item) => ({ ...item, priceColumnValues: item.priceColumnValues.filter((value) => priceColumnIds.has(value.priceColumnId)) }));
+
+  return {
+    ...snapshot,
+    categories,
+    categoryPriceColumns,
+    items: keptItems,
+    itemPriceColumnValues: keptItems.flatMap((item) => item.priceColumnValues),
+    widgets,
+    mixedContentOrder: Object.fromEntries(Object.entries(snapshot.mixedContentOrder).map(([pageId, blocks]) => [
+      pageId,
+      blocks.filter((block) => block.blockType === "category" ? categoryIds.has(block.id) : kept.widgetIds.has(block.id)),
+    ])),
+    featuredItemId: keptItemId(snapshot.featuredItemId),
+    featuredSlides: snapshot.featuredSlides.map((slide) => ({ ...slide, featuredItemId: keptItemId(slide.featuredItemId) })),
+    // Sales are saved from the drafts, never from the untouched sample.
+    timeSales: [],
+  };
+}
+
 export function createCafeAStarterResetFinalSavePayload(
   snapshot: CafeAStarterResetSnapshot,
 ): CafeAStarterResetFinalSavePayload {
