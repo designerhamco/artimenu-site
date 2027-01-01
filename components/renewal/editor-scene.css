@@ -1,0 +1,42 @@
+/* 이용가이드 편집기 장면: the real editor parts on a 768px wide page that a camera (data-es="world") enlarges, then the
+   customer's phone. Stage 1440 × 900, shared by the 편집 방법 guides. */
+.am .am-gs-stage[data-kind="editor"] { background: #fff; }
+.am .am-es-world { position: absolute; top: 0; left: 0; width: 768px; padding: 20px 24px 0; box-sizing: border-box; background: #fff; transform-origin: 0 0; transition: transform .58s cubic-bezier(.4, 0, .2, 1); }
+.am .am-es-grid { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; align-items: start; }
+.am .am-es-tree { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius); }
+.am .am-es-tree strong { font-size: 18px; letter-spacing: -.02em; }
+.am .am-es-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0; }
+.am .am-es-grow { flex: 1; min-width: 0; white-space: nowrap; }
+.am .am-es-grip { display: grid; flex: none; gap: 3px; width: 14px; }
+.am .am-es-grip i { height: 1px; background: #b5b5b5; }
+.am .am-es-pane { display: grid; gap: 16px; min-width: 0; }
+.am .am-es-pane .am-edit-head { min-height: 48px; }
+.am .am-es-pane .am-edit-title strong { font-size: 22px; letter-spacing: -.02em; }
+.am .am-es-more { margin: 0; color: #707070; font-size: 14px; }
+.am .am-es-pane [data-es-typing] { border-color: #000; box-shadow: inset 0 0 0 1px #000; }
+.am .am-savebar.am-es-savebar { position: static; display: flex; align-items: center; justify-content: space-between; margin: 20px -24px 0; padding: 14px 24px; border-top: 1px solid var(--ds-line); background: #fff; }
+.am .am-es-savebar .am-btn { padding: 0 28px; }
+.am .am-es-savebar[data-dirty] .am-savebar-status { color: #000; }
+.am .am-es-savebar[data-dirty] .am-savebar-status::before { background: var(--ds-accent); }
+
+/* the customer's phone */
+.am .am-es-phone { position: absolute; inset: 0; display: grid; justify-items: center; background: #f3f1ed; opacity: 0; pointer-events: none; transition: opacity .45s; }
+.am .am-es-phone[data-on] { opacity: 1; }
+.am .am-es-phone-body { width: 390px; height: 780px; margin-top: 120px; padding: 10px; border-radius: 46px; background: #1c1d20; box-shadow: 0 24px 60px rgb(0 0 0 / 22%); box-sizing: content-box; transform-origin: 50% 0; transition: transform .8s cubic-bezier(.4, 0, .2, 1); }
+.am .am-es-phone[data-near] .am-es-phone-body { transform: translateY(-425px) scale(1.45); }
+.am .am-es-screen { position: relative; width: 390px; height: 780px; overflow: hidden; border-radius: 36px; background: #fff; }
+.am .am-es-screen img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s; }
+.am .am-es-screen img[data-on] { opacity: 1; }
+
+/* pointer, finger, ripple */
+.am .am-es-cursor, .am .am-es-finger, .am .am-es-ripple { position: absolute; top: 0; left: 0; pointer-events: none; }
+.am .am-es-cursor { z-index: 50; opacity: 0; filter: drop-shadow(0 3px 6px rgb(0 0 0 / 30%)); transition: transform .32s cubic-bezier(.4, 0, .2, 1), opacity .3s, scale .1s; }
+.am .am-es-cursor[data-on] { opacity: 1; }
+.am .am-es-cursor[data-press] { scale: .92; }
+.am .am-es-finger { z-index: 50; width: 64px; height: 64px; margin: -32px 0 0 -32px; border: 3px solid #fff; border-radius: 50%; background: rgb(0 0 0 / 30%); box-shadow: 0 6px 16px rgb(0 0 0 / 25%); box-sizing: border-box; opacity: 0; transition: transform .38s cubic-bezier(.4, 0, .2, 1), opacity .3s, scale .15s; }
+.am .am-es-finger[data-on] { opacity: 1; }
+.am .am-es-finger[data-press] { scale: .8; }
+.am .am-es-ripple { z-index: 49; width: 84px; height: 84px; margin: -42px 0 0 -42px; }
+.am .am-es-ripple::after { position: absolute; inset: 0; border: 4px solid var(--ds-accent); border-radius: 50%; opacity: 0; content: ""; }
+.am .am-es-ripple[data-go]::after { animation: am-gs-ripple .5s ease-out; }
+.am .am-gs-stage[data-kind="editor"][data-instant] * { transition: none !important; }

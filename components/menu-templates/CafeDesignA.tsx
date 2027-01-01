@@ -366,6 +366,41 @@ function getColumnTimeSalePrice({
 }
 
 
+/** The linked product's selling price while its time sale runs, in the same order as its regular price text. */
+function getFeaturedTimeSalePrice({
+  item,
+  category,
+  data,
+  capabilities,
+  priceDisplayMode = null,
+  nowMs,
+}: {
+  item: MenuItem;
+  category: MenuCategory | null;
+  data: PublicMenuTemplateProps;
+  capabilities: TemplateCapabilities;
+  priceDisplayMode?: CafeDesignAPriceDisplayMode;
+  nowMs: number;
+}) {
+  const templateKey = data.menuSite.template_key;
+  if (!category || item.is_sold_out === true || item.price_visible === false) return "";
+  const timeSale = getTimeSaleByItemId(data.timeSales, templateKey, nowMs).get(item.id);
+  if (!timeSale) return "";
+
+  const { priceTokens, usesPriceColumns } = getItemPriceTokensForCategory(item, category, data.priceOptions, capabilities, priceDisplayMode);
+  if (usesPriceColumns) {
+    const columns = priceTokens.filter((token) => token.price).map((token) => ({
+      price: token.price,
+      salePrice: getColumnTimeSalePrice({ item, token, timeSale, templateKey, priceDisplayMode, nowMs }),
+    }));
+    return columns.some((column) => column.salePrice) ? columns.map((column) => column.salePrice || column.price).join(" / ") : "";
+  }
+
+  // Same conditions as the menu row: one plain price and a saved sale price.
+  return timeSale.item && priceTokens.length === 1 && !item.price_label?.trim() ? getTimeSalePriceDisplay(timeSale.item, priceDisplayMode) : "";
+}
+
+
 function getCategoryPriceRailColumns({
   category,
   items,
@@ -2024,6 +2059,12 @@ function CoverHero({
         getItemPriceDisplay(featuredItem, data.priceOptions, capabilities, { showOptionLabel: false, dedupeSamePrices: true }, priceDisplayMode)
       : getItemPriceDisplay(featuredItem, data.priceOptions, capabilities, { showOptionLabel: false, dedupeSamePrices: true }, priceDisplayMode)
     : null;
+  // The latest of the server time and this browser's last sale start/end, so the price changes with the sale.
+  const initialSaleNowMs = useCafeATimeSaleInitialNowMs();
+  const saleNowMs = Math.max(initialSaleNowMs, useTimeSaleBoundaryNowMs(data.timeSales, data.menuSite.template_key, initialSaleNowMs));
+  const salePrice = featuredItem && price
+    ? getFeaturedTimeSalePrice({ item: featuredItem, category: featuredCategory, data, capabilities, priceDisplayMode, nowMs: saleNowMs })
+    : "";
   const featuredBadgeLabel = featuredItem && !featuredItemSoldOut && capabilities.itemBadges ? getMenuItemBadgeLabel(featuredItem) : "";
   const heroMinHeightClassName = {
     spacious: "min-h-[400px]",
@@ -2265,7 +2306,13 @@ function CoverHero({
                 className={`menu-price cafe-a-featured-price ${getMenuPriceSizeClassName(density)} shrink-0 whitespace-nowrap font-bold leading-none ${featuredItemSoldOut ? "cafe-a-featured-sold-out-text" : ""}`}
                 data-cafe-a-featured-price=""
               >
-                <ScriptAwareText text={price} />
+                {salePrice ? (
+                  // The regular price sits above so the caption keeps its width.
+                  <span className="flex flex-col items-end gap-1" data-cafe-a-featured-sale-price="">
+                    <span className="cafe-a-time-sale-regular-price text-[0.72em] font-bold leading-none line-through decoration-1"><ScriptAwareText text={price} /></span>
+                    <span className="cafe-a-time-sale-price leading-none"><ScriptAwareText text={salePrice} /></span>
+                  </span>
+                ) : <ScriptAwareText text={price} />}
               </p>
             )}
           </div>

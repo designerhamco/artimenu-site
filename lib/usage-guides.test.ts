@@ -50,7 +50,7 @@ test("터치 기기에 PC F11이나 완전한 전체 화면을 약속하지 않�
   for (const device of ["ipad", "android"] as const)
     for (const browser of getGuideBrowsers(device)) {
       const sections = getGuideSections("basic", device, browser);
-      assert.ok(sections[0].note?.includes("QR"));
+      assert.ok(sections.find((section) => section.id === "fullscreen")?.note?.includes("QR"));
       assert.ok(
         !sections
           .flatMap((section) => section.steps)
@@ -103,14 +103,12 @@ test("fullscreen guides say other browsers work too", () => {
   }
 });
 
-test("card terminal guide: Basic · Dining only, four kinds with their own steps", () => {
+test("card terminal guide: Basic · Dining only, the way that needs no connection", () => {
   const basic = getGuideSections("basic", "windows", "chrome");
-  const card = basic.find(section => section.id === "card");
-  assert.ok(card);
-  assert.equal(basic.at(-1)?.id, "card");
-  assert.deepEqual(card.screens?.map(screen => screen.id), ["standalone", "pc", "bluetooth", "terminal"]);
-  assert.ok(card.screens?.every(screen => screen.steps.length >= 3));
-  assert.equal(card.steps, card.screens?.[0]?.steps);
+  const card = basic.at(-1);
+  assert.equal(card?.id, "card");
+  assert.equal(card?.screens, undefined);
+  assert.match(JSON.stringify(card?.steps), /결제하기.*금액을 입력.*결제했어요/);
   assert.ok(getGuideSections("dining", "windows", "chrome").some(section => section.id === "card"));
   assert.equal(getGuideSections("display", "windows", "chrome").some(section => section.id === "card"), false);
 });

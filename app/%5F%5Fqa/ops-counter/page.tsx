@@ -100,7 +100,14 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
     order(now, 1072, "counter", 4, "cooking", [["아이스 라떼", 2, 5500], ["소금빵", 2, 3800]], { serviceMode: "takeout", tableLabel: "포장" }),
     order(now, 1073, "counter", 2, "accepted", [["아메리카노", 1, 4500]], { serviceMode: "here", tableLabel: "매장 · 자리 미정" }),
     order(now, 1069, "counter", 9, "ready", [["딸기 케이크", 1, 7500]], { serviceMode: "takeout", tableLabel: "포장", paymentStatus: "manual_paid", paymentMethod: "manual_card" }),
-  ].filter(() => query.empty !== "1").map(item => ({ ...item, tableLabel: floorPlan.points.find(point => point.id === item.tableId)?.label ?? item.tableLabel }));
+  ].filter(() => query.empty !== "1" && !query.guide).concat(
+    // 이용가이드 카드 결제 장면 (2027-01-02): ?guide=before has one table ready to pay, ?guide=after is the same board once paid.
+    query.guide ? [
+      order(now, 1055, "t5", 6, "cooking", [["라자냐", 1, 21000], ["탄산수", 2, 3000]]),
+      order(now, 1056, "t7", 4, "ready", [["트러플 파스타", 1, 24000]]),
+      ...(query.guide === "before" ? [order(now, 1054, "t2", 9, "served", [["아메리카노", 2, 4500], ["크루아상", 1, 4500]])] : []),
+    ] : [],
+  ).map(item => ({ ...item, tableLabel: floorPlan.points.find(point => point.id === item.tableId)?.label ?? item.tableLabel }));
   const items: AmOpsNavItem[] = [
     { key: "home", label: "요약", group: "home", href: "#" },
     { key: "orders", label: "카운터", group: "live", href: "#", active: true, count: 2 },
@@ -130,6 +137,6 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
       permissions={{ canManage: true, canManageKitchen: true, canCancelUnpaid: true, canMarkManualPayment: true }}
       autoAccept={false} manualOrderActions={{ load: loadSampleCatalog, submit: submitSampleOrder.bind(null, pay) }}
       moveAction={sampleMutation} mutationAction={sampleMutation}
-      settlementGroups={[{ id: "g1", tableIds: ["t9", "t10", "t11"] }]} settlementAction={sampleMutation} />
+      settlementGroups={query.guide ? [] : [{ id: "g1", tableIds: ["t9", "t10", "t11"] }]} settlementAction={sampleMutation} />
   </AmOpsShell>;
 }
