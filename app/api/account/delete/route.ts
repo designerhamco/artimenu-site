@@ -5,6 +5,7 @@ import { isDeletedAccountStatus } from "@/lib/account-status";
 import { buildAccountDeletionRequestedEmail } from "@/lib/notification-email-templates";
 import { STEP_UP_REQUIRED_CODE, STEP_UP_REQUIRED_MESSAGE } from "@/lib/account-step-up";
 import { hasRecentStepUp } from "@/lib/server/account-step-up";
+import { cancelPurchaseApplication } from "@/lib/server/purchase-application-service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -182,6 +183,7 @@ export async function POST(request: NextRequest) {
     await cancelBusinessSubscriptions({ adminSupabase, userId: user.id, nowIso });
     await markServiceEntitlementsPendingDelete({ adminSupabase, userId: user.id, nowIso });
     await archiveMenuSites({ adminSupabase, userId: user.id });
+    await cancelPurchaseApplication(user.id);
     await createAccountDeletionNotification({ adminSupabase, userId: user.id, nowIso });
 
     const { error: userUpdateError } = await adminSupabase.auth.admin.updateUserById(user.id, {

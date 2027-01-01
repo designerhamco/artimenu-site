@@ -7,7 +7,7 @@
 | 계층 | 역할과 확인할 원본 |
 | --- | --- |
 | Database | 메뉴판·페이지·카테고리·상품·번역·위젯·결제/구독·직원·운영 내역. 구조 기록은 [migrations](../supabase/migrations), 앱 타입은 [supabase/types.ts](../lib/supabase/types.ts) |
-| Storage | 이미지의 `menu-images`, Display 영상의 `menu-videos`, 1:1 문의 사진의 비공개 `inquiry-attachments`. 실제 bytes와 DB의 URL/path 참조를 함께 확인 |
+| Storage | 이미지의 `menu-images`, Display 영상의 `menu-videos`, 1:1 문의 사진의 비공개 `inquiry-attachments`, 구매 신청 서류의 비공개 `business-documents`. 실제 bytes와 DB의 URL/path 참조를 함께 확인 |
 | Auth | 로그인 계정·세션·소유자 식별. [서버 클라이언트](../lib/supabase/server.ts), [callback](../app/auth/callback/route.ts), [계정 탈퇴](../app/api/account/delete/route.ts) |
 | 앱 접근 검사 | [현재 권한 정의](../lib/menu-site-permissions.ts), [접근 서비스](../lib/server/menu-site-access-service.ts). 메뉴 편집/공개/주문/결제/삭제 권한은 독립 |
 | DB/RPC/Storage 정책 | 실제 RLS·테이블 grant·함수 실행 권한·소유 경로를 확인. 과거 SQL 파일이나 앱의 화면 숨김만으로 현재 적용/보안을 판정하지 않음 |
@@ -21,6 +21,7 @@ Supabase의 [Storage 접근 제어 안내](https://supabase.com/docs/guides/stor
 - 구매 후 생성은 [purchased-menu-provisioning](../lib/server/purchased-menu-provisioning.ts), 스타터 번역은 [번역 계약](starter-translations-qa.md)을 따른다. 결제 성공과 모든 메뉴/번역 행 생성 완료는 각각 확인하며 중복·부분 실패를 새 구매로 처리하지 않는다. [구독·결제 상태 계약](subscription-payment-state-contract.md)에서 일반 갱신과 예약 전환의 다른 실패 처리도 구분한다.
 - [메뉴 이미지](../app/api/menu-images/route.ts), [위젯 이미지](../app/api/menu-widget-images/route.ts), [동영상](../app/api/menu-videos/route.ts)은 별도 저장/참조 경로다. MIME/용량·소유 경로·DB 참조 갱신/실패 정리를 확인한다. 일반 이미지 API에는 같은 path를 upsert한 경우 이전 파일 복원의 TODO가 있으므로 파일 교체의 모든 실패 보상이 완료됐다고 표현하지 않는다.
 - Display 직접 올린 영상(2026-12-07): 메뉴판당 2개 한도는 업로드 API(저장된 페이지 기준)와 메뉴판 구성 저장(저장 뒤 결과 기준, 예전에 넘긴 메뉴판은 늘리지만 않으면 허용) 양쪽에서 검사한다. 저장할 때 `menu-sites/{id}/draft/display-videos/`에서 어느 페이지에도 쓰이지 않고 하루가 지난 파일을 지운다. 가져오기로 다른 메뉴판이 같은 경로를 쓰면 교체·정리 모두 지우지 않는다. 정리 실패는 저장을 막지 않는다. 길이(5~15초)는 권장만이며 막지 않는다. 파일은 Vercel 함수 요청 한도(기본 4.5MB)를 피하려고 `/api/menu-videos`가 권한·개수·신고 크기를 검사한 뒤 발급한 일회용 업로드 주소(`createSignedUploadUrl`)로 브라우저에서 저장소에 바로 올리며, 실제 크기(30MB)·MP4 형식은 메뉴판 구성 저장 때 저장소 메타데이터로 다시 확인하고 어긋나면 파일을 지우고 저장을 막는다.
+- 구매 신청 서류(2027-01-01, `REPRESENTATIVE_CHECK_ENABLED`가 켜졌을 때만 동작): 신청은 `business_purchase_applications`에, 파일은 비공개 `business-documents`의 `{user_id}/`에 서버만 읽고 쓴다. 화면에는 5분짜리 서명 주소만 준다. 승인·결제 완료·취소·만료 때 파일을 지우고, 반려된 신청은 다시 보낼 때까지(최대 30일) 둔다. 승인된 신청과 주소도 30일 보관한다. 지우지 못한 파일과 신청에 쓰지 않은 하루 지난 파일은 매일 도는 [정리 작업](../app/api/cron/purchase-applications/route.ts)이 다시 지운다.
 - [위젯 이미지 정리](../lib/server/menu-widget-image-cleanup-service.ts)는 유효한 해당 메뉴판/위젯 경로만 대상으로 하고, 아직 참조 중이거나 중복인 경로를 제외한다. 이 보장을 다른 업로드 기능에 자동으로 일반화하지 않는다.
 - [메뉴 가져오기/연결 계약](shared-menu-catalog.md)은 URL 공유와 원본 파일 소유권을 분리한다. 다른 메뉴판이 참조하는 파일을 단순히 대상 메뉴판의 파일로 가정해 삭제하지 않는다.
 

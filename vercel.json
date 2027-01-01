@@ -24,6 +24,10 @@
     {
       "path": "/api/cron/close-prepay-attempts",
       "schedule": "45 20 * * *"
+    },
+    {
+      "path": "/api/cron/purchase-applications",
+      "schedule": "15 21 * * *"
     }
   ]
 }

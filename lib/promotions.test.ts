@@ -62,11 +62,13 @@ test("OPEN is accepted only during the announced KST launch window", () => {
 test("checkout validation, billing, storage, and renewal use the resolved charge amount", () => {
   const applyFormSource = readFileSync(new URL("../components/apply/ApplyOrderForm.tsx", import.meta.url), "utf8");
   const preflightSource = readFileSync(new URL("../app/api/payment/preflight/route.ts", import.meta.url), "utf8");
+  const orderCheckSource = readFileSync(new URL("./server/purchase-order-check.ts", import.meta.url), "utf8");
   const startSource = readFileSync(new URL("../app/api/business-subscriptions/start/route.ts", import.meta.url), "utf8");
   const renewalSource = readFileSync(new URL("../app/api/cron/process-subscriptions/route.ts", import.meta.url), "utf8");
 
   assert.match(applyFormSource, /totalAmount: checkoutAmount/);
-  assert.match(preflightSource, /amount !== expectedAmount/);
+  assert.match(preflightSource, /checkPurchaseOrder\(orderSource/);
+  assert.match(orderCheckSource, /amount !== expectedAmount/);
   assert.match(startSource, /amount: chargeAmount/);
   assert.match(renewalSource, /amount: renewalAmount/);
   assert.doesNotMatch(renewalSource, /amount: product\.amount/);
