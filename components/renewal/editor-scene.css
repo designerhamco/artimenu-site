@@ -19,11 +19,29 @@
 .am .am-es-savebar[data-dirty] .am-savebar-status { color: #000; }
 .am .am-es-savebar[data-dirty] .am-savebar-status::before { background: var(--ds-accent); }
 
+/* drawn fields: same parts as the editor, kept in the PC layout on phones too */
+.am .am-es-item { margin-left: 12px; }
+.am .am-es-pane [hidden] { display: none; }
+.am .am-es-fields { display: grid; gap: 16px; }
+.am .am-es-pane .am-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.am .am-es-pane .am-segment { display: inline-flex; width: auto; justify-self: start; }
+.am .am-es-pane .am-input { padding-inline: 12px; }
+.am .am-es-pane .am-badge-preview { align-self: center; flex: none; }
+.am .am-es-pane .am-es-column { grid-template-columns: minmax(0, 1fr) auto; }
+.am .am-es-modes { position: relative; }
+.am .am-es-select { display: flex; align-items: center; justify-content: space-between; }
+.am .am-es-select::after { width: 8px; height: 8px; margin: -4px 4px 0 0; border: solid #000; border-width: 0 1.5px 1.5px 0; rotate: 45deg; content: ""; }
+.am .am-es-list { position: absolute; top: 100%; right: 0; left: 0; z-index: 2; display: grid; margin-top: 4px; padding: 4px 0; border: 1px solid var(--ds-line); border-radius: var(--ds-radius); background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
+.am .am-es-list span { padding: 10px 12px; font-size: 15px; }
+.am .am-es-list [data-chosen] { background: #f6f6f6; font-weight: 600; }
+
 /* the customer's phone */
 .am .am-es-phone { position: absolute; inset: 0; display: grid; justify-items: center; background: #f3f1ed; opacity: 0; pointer-events: none; transition: opacity .45s; }
 .am .am-es-phone[data-on] { opacity: 1; }
 .am .am-es-phone-body { width: 390px; height: 780px; margin-top: 120px; padding: 10px; border-radius: 46px; background: #1c1d20; box-shadow: 0 24px 60px rgb(0 0 0 / 22%); box-sizing: content-box; transform-origin: 50% 0; transition: transform .8s cubic-bezier(.4, 0, .2, 1); }
 .am .am-es-phone[data-near] .am-es-phone-body { transform: translateY(-425px) scale(1.45); }
+/* close up on the 250px below the category heading, which the price captures keep at 480px */
+.am .am-es-phone[data-close] .am-es-phone-body { transform: translateY(-1106px) scale(2.4); }
 .am .am-es-screen { position: relative; width: 390px; height: 780px; overflow: hidden; border-radius: 36px; background: #fff; }
 .am .am-es-screen img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s; }
 .am .am-es-screen img[data-on] { opacity: 1; }

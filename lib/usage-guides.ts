@@ -2,7 +2,7 @@ export type GuidePlan = "basic" | "dining" | "display";
 export type GuideTabPlan = "basic" | "display";
 export type GuideDevice = "windows" | "mac" | "ipad" | "android";
 export type GuideBrowser = "chrome" | "edge" | "safari" | "samsung";
-export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card" | "order-option";
+export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card" | "order-option" | "time-sale" | "price-column";
 export type GuideVideo = { src: string; captionsSrc: string; poster?: string };
 export type GuideControl = "more" | "fullscreen" | "menu-fullscreen" | "menu-fullscreen-wide" | "zoom-in" | "zoom-out";
 export type GuideStep = string | readonly (string | { control: GuideControl })[];
@@ -55,6 +55,38 @@ export const ORDER_OPTION_GUIDE: GuideSection = {
     "‘저장’을 눌러요.",
   ],
   note: "매장 운영의 ‘주문 받기’가 켜져 있어야 손님에게 나와요.",
+};
+
+/** 단계는 AmTimeSaleScene의 자막과 같은 순서다. */
+export const TIME_SALE_GUIDE: GuideSection = {
+  id: "time-sale",
+  title: "기간할인 넣기",
+  body: "정한 시간 동안만 할인가와 남은 시간, 배지를 메뉴판에 보여줘요.",
+  steps: [
+    "메뉴판 구성에서 할인할 메뉴를 눌러요.",
+    "‘타임 세일’을 켜요.",
+    "시작과 종료 일시를 정해요.",
+    "할인가를 적어요.",
+    "표시 방식에서 남은 시간이나 원하는 문구를 골라요.",
+    "배지 문구를 적어요.",
+    "‘저장’을 눌러요.",
+  ],
+  note: "할인 시간이 끝나면 원래 가격으로 돌아가요.",
+};
+
+/** 단계는 AmPriceColumnScene의 자막과 같은 순서다. */
+export const PRICE_COLUMN_GUIDE: GuideSection = {
+  id: "price-column",
+  title: "옵션 컬럼 넣기",
+  body: "HOT과 ICE, 사이즈처럼 여러 가격을 나란히 보여줘요.",
+  steps: [
+    "메뉴판 구성에서 카테고리를 눌러요.",
+    "가격 옵션 컬럼에 HOT을 적고 ‘추가’를 눌러요.",
+    "ICE도 똑같이 추가해요.",
+    "메뉴마다 눌러 옵션별 가격을 적어요.",
+    "‘저장’을 눌러요.",
+  ],
+  note: "비워 둔 가격은 ‘-’로 보이고 주문할 수 없어요.",
 };
 
 /** 단말기를 연결하지 않는 방법만 안내한다 (2027-01-02). 자동 연결 종류는 열릴 때 추가하고, 그 전에는 설정 › 결제가 안내한다. */
@@ -380,7 +412,7 @@ export function getGuideSections(
       body: "다이닝 메뉴에서 표시할 페이지를 선택한 뒤 전체 화면을 켜세요.",
     };
   // 카드 단말기 연결 (2026-12-17): Basic · Dining only; Display menus take no orders or payments.
-  if (plan !== "display") return [ORDER_OPTION_GUIDE, ...sections, CARD_TERMINAL_GUIDE];
+  if (plan !== "display") return [ORDER_OPTION_GUIDE, TIME_SALE_GUIDE, PRICE_COLUMN_GUIDE, ...sections, CARD_TERMINAL_GUIDE];
   // Display: fullscreen first, then pick the page to show with the menu's own 이전 / 다음 (shown while the mouse moves).
   const fullscreen = sections.findIndex(section => section.id === "fullscreen");
   if (fullscreen >= 0)

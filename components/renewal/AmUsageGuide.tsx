@@ -21,7 +21,10 @@ import AmCardTerminalScene from "./AmCardTerminalScene";
 import AmDisplayGuideScene from "./AmDisplayGuideScene";
 
 // The editor scene carries the real editor card, so it loads only when its guide is on the page.
-const AmOrderOptionScene = dynamic(() => import("./AmOrderOptionScene"), { ssr: false, loading: () => <div className="am-gs" aria-hidden="true" /> });
+const loading = () => <div className="am-gs" aria-hidden="true" />;
+const AmOrderOptionScene = dynamic(() => import("./AmOrderOptionScene"), { ssr: false, loading });
+const AmTimeSaleScene = dynamic(() => import("./AmTimeSaleScene"), { ssr: false, loading });
+const AmPriceColumnScene = dynamic(() => import("./AmPriceColumnScene"), { ssr: false, loading });
 
 const GUIDE_DEVICE = "windows";
 const GUIDE_BROWSER = "chrome";
@@ -62,6 +65,8 @@ function GuideArticle({ section, plan, index, os, onOsChange }: {
       );
     switch (section.id) {
       case "order-option": return <AmOrderOptionScene />;
+      case "time-sale": return <AmTimeSaleScene />;
+      case "price-column": return <AmPriceColumnScene />;
       case "card": return <AmCardTerminalScene />;
       case "connection": return <AmDisplayGuideScene screen={screen} />;
       case "zoom": return <AmGuideScene scene="zoom" os={os} />;
