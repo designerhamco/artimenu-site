@@ -1,5 +1,7 @@
 import "server-only";
 
+import { BUSINESS_STOP_MESSAGES, getBusinessStopReason, type BusinessStopReason } from "@/lib/business-operating-status";
+
 export type BusinessVerificationInput = {
   businessRegistrationNumber: string;
   representativeName: string;
@@ -19,6 +21,8 @@ export type NormalizedBusinessVerificationInput = {
 
 export type NormalizedNtsBusinessVerificationResponse = {
   verified: boolean;
+  /** 정보는 맞지만 휴업·폐업이라 인증하지 않은 이유. */
+  stopReason: BusinessStopReason | null;
   businessStatus: string | null;
   taxType: string | null;
   message: string;
@@ -27,6 +31,7 @@ export type NormalizedNtsBusinessVerificationResponse = {
 
 type NtsBusinessStatus = {
   b_stt?: unknown;
+  b_stt_cd?: unknown;
   tax_type?: unknown;
 };
 
@@ -175,17 +180,23 @@ export function normalizeNtsBusinessVerificationResponse(
   const status = item?.status;
   const validCode = getString(item?.valid);
   const validMessage = getString(item?.valid_msg);
-  const verified = validCode === "01";
+  const matched = validCode === "01";
   const businessStatus = getString(status?.b_stt) || null;
+  const businessStatusCode = getString(status?.b_stt_cd) || null;
+  const stopReason = matched ? getBusinessStopReason(businessStatus, businessStatusCode) : null;
+  const verified = matched && !stopReason;
   const taxType = getString(status?.tax_type) || null;
 
   return {
     verified,
+    stopReason,
     businessStatus,
     taxType,
     message: verified
       ? "사업자 인증이 완료됐어요."
-      : validMessage || "입력한 사업자 정보가 국세청 정보와 일치하지 않아요.",
+      : stopReason
+        ? BUSINESS_STOP_MESSAGES[stopReason]
+        : validMessage || "입력한 사업자 정보가 국세청 정보와 일치하지 않아요.",
     safeRaw: {
       status_code: response.status_code ?? null,
       data: item
@@ -195,6 +206,7 @@ export function normalizeNtsBusinessVerificationResponse(
               valid_msg: item.valid_msg ?? null,
               status: {
                 b_stt: businessStatus,
+                b_stt_cd: businessStatusCode,
                 tax_type: taxType,
               },
             },

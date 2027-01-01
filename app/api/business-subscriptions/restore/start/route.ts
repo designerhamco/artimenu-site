@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { NextResponse } from "next/server";
 
+import { BUSINESS_STOP_MESSAGES, getBusinessStopReason, type BusinessStopReason } from "@/lib/business-operating-status";
 import { payWithBillingKey, PortOneBillingError } from "@/lib/portone-billing";
 import { isRestoreSubscriptionQaEnabled } from "@/lib/restore-subscription-qa";
 import {
@@ -42,6 +43,12 @@ function jsonError(code: string, message: string, status = 400, debug?: Record<s
   );
 }
 
+class BusinessNotOperatingError extends Error {
+  constructor(public reason: BusinessStopReason) {
+    super("BUSINESS_NOT_OPERATING");
+  }
+}
+
 async function getVerifiedBusinessProfile({
   adminSupabase,
   userId,
@@ -53,7 +60,7 @@ async function getVerifiedBusinessProfile({
 }) {
   const { data, error } = await adminSupabase
     .from("business_profiles")
-    .select("id, business_registration_number, business_name, representative_name, verification_status")
+    .select("id, business_registration_number, business_name, representative_name, business_status, verification_status")
     .eq("id", businessProfileId)
     .eq("user_id", userId)
     .maybeSingle();
@@ -62,7 +69,7 @@ async function getVerifiedBusinessProfile({
     throw new Error(`BUSINESS_PROFILE_QUERY_FAILED: ${error.message}`);
   }
 
-  const profile = data as (RestoreBusinessProfile & { verification_status?: string | null }) | null;
+  const profile = data as (RestoreBusinessProfile & { business_status?: string | null; verification_status?: string | null }) | null;
 
   if (!profile) {
     throw new Error("BUSINESS_PROFILE_NOT_FOUND");
@@ -70,6 +77,12 @@ async function getVerifiedBusinessProfile({
 
   if (profile.verification_status !== "verified") {
     throw new Error("BUSINESS_PROFILE_NOT_VERIFIED");
+  }
+
+  const stopReason = getBusinessStopReason(profile.business_status);
+
+  if (stopReason) {
+    throw new BusinessNotOperatingError(stopReason);
   }
 
   return profile;
@@ -211,6 +224,12 @@ export async function POST(request: Request) {
   try {
     businessProfile = await getVerifiedBusinessProfile({ adminSupabase, userId: user.id, businessProfileId });
   } catch (error) {
+    const stopReason = error instanceof BusinessNotOperatingError ? error.reason : null;
+
+    if (stopReason) {
+      return jsonError("BUSINESS_NOT_OPERATING", BUSINESS_STOP_MESSAGES[stopReason], 403, { userId: user.id, businessProfileId });
+    }
+
     return jsonError("BUSINESS_PROFILE_NOT_VERIFIED", "인증 완료된 사업자 정보가 필요해요.", 403, {
       userId: user.id,
       businessProfileId,
