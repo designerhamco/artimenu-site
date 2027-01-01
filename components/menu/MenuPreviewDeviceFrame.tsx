@@ -11,6 +11,7 @@ import PreviewActualView from "./PreviewActualView";
 import { usePreviewRenderedDesign } from "./usePreviewRenderedDesign";
 import DisplayPreviewGuide from "./DisplayPreviewGuide";
 import DisplayBottomControlsGuide from "./DisplayBottomControlsGuide";
+import { useMobilePreviewEntryOpen } from "./MobilePreviewEntryNotice";
 import DisplayLocaleSelect from "./DisplayLocaleSelect";
 import type { SupportedLocale } from "@/lib/locales";
 import { useDiningPreviewNavigation } from "./useDiningPreviewNavigation";
@@ -148,7 +149,8 @@ export default function MenuPreviewDeviceFrame(
   const { device, query, designEditor, toolbarIdentity } = props;
   const isTemplatePreview = typeof props.templateKey === "string";
   const templateKey = props.templateKey ?? props.menuTemplateKey;
-  const isDisplayPreview = isTemplatePreview && templateKey === "display_menu_a";
+  // The catalog Display, and a saved Display opened on a phone (DisplaySavedPreview).
+  const isDisplayPreview = templateKey === "display_menu_a" && !designEditor;
   // Saved Display 디자인 편집 (2026-12-03): same page controls and Display options; every value lives in the draft.
   const isDisplayEditor = !isTemplatePreview && templateKey === "display_menu_a" && Boolean(designEditor);
   const showsDisplayControls = isDisplayPreview || isDisplayEditor;
@@ -293,7 +295,9 @@ export default function MenuPreviewDeviceFrame(
 
     if (typeof props.menuId === "string") {
       const editorPage = options.embedded ? isDisplayEditor ? editorDisplayPage : undefined : undefined;
-      return buildMenuPreviewUrl(props.menuId, (editorPage ? { ...nextQuery, page: String(editorPage) } : nextQuery) as MenuPreviewQuery, {
+      // 실제 화면 보기 opens on the page and language being viewed; the framed menu keeps its own address while pages turn.
+      const viewed = showsDisplayControls && options.detached ? { page: String(displayNavigation.page), lang: displayNavigation.lang } : editorPage ? { page: String(editorPage) } : {};
+      return buildMenuPreviewUrl(props.menuId, { ...nextQuery, ...viewed } as MenuPreviewQuery, {
         ...options,
         designEditor: Boolean(designEditor),
         designReset: designEditor?.reset,
@@ -346,13 +350,15 @@ export default function MenuPreviewDeviceFrame(
     detached: true,
   });
   // Phone bar: the header always stays as a top bar; its fold opens/closes only the tool rows (기기·호출/주문·배치).
-  const phoneBar = useSyncExternalStore(subscribePhoneBar, getPhoneBar, getServerWideOptions) && Boolean(toolbarIdentity);
+  const phoneWidth = useSyncExternalStore(subscribePhoneBar, getPhoneBar, getServerWideOptions);
+  const phoneBar = phoneWidth && Boolean(toolbarIdentity);
   const [phoneToolsOpen, setPhoneToolsOpen] = useState(false);
   const shortScreen = useSyncExternalStore(subscribeShortScreen, getShortScreen, getServerWideOptions);
   // Display on a phone: options open below the menu (upright) or beside it (sideways), so each change stays visible.
-  const displayOptionsLayout = isDisplayPreview && areDisplayOptionsOpen ? shortScreen ? "side" : phoneBar ? "below" : undefined : undefined;
+  const displayOptionsLayout = showsDisplayControls && areDisplayOptionsOpen ? shortScreen ? "side" : phoneWidth ? "below" : undefined : undefined;
   // Beside the options the remaining width is too narrow for a live TV layout; show the whole screen scaled down instead.
   const fittedFrame = fitMenuPreviewFrame({ ...canvasSize, viewportWidth: displayOptionsLayout === "side" ? canvasSize.width : canvasSize.viewportWidth, device }, frame);
+  const entryNoticeOpen = useMobilePreviewEntryOpen();
   const [displayGuideOpen, setDisplayGuideOpen] = useState(true);
   const showToolbar = phoneBar || isToolbarOpen;
   const toolsOpen = phoneBar ? phoneToolsOpen : isToolbarOpen;
@@ -387,6 +393,7 @@ export default function MenuPreviewDeviceFrame(
           data-preview-device-toolbar=""
           data-design-editor-toolbar={designEditor ? "" : undefined}
           data-dining-editor-toolbar={isDiningEditor ? "" : undefined}
+          data-display-editor-toolbar={isDisplayEditor ? "" : undefined}
           data-preview-service-controls={supportsLayoutPreview && device !== "mobile" ? "layout" : supportsCallPreview || supportsOrderPreview ? "services" : undefined}
           data-toolbar-open={showToolbar ? "true" : "false"}
           data-phone-bar={phoneBar ? "" : undefined}
@@ -578,7 +585,7 @@ export default function MenuPreviewDeviceFrame(
           {toolbarIdentity?.startHref ? <Link href={toolbarIdentity.startHref} className="site-preview-control" data-preview-start="">{startLabel}</Link> : null}
         </div>
       ) : null}
-      {isDisplayPreview && displayGuideOpen ? <DisplayBottomControlsGuide phoneTools={phoneBar} onClose={() => setDisplayGuideOpen(false)} /> : null}
+      {isDisplayPreview && displayGuideOpen && (isTemplatePreview || !entryNoticeOpen) ? <DisplayBottomControlsGuide phoneTools={phoneBar} onClose={() => setDisplayGuideOpen(false)} /> : null}
       {closeDialog}
     </main>
   );

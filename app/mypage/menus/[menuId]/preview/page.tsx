@@ -13,6 +13,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import DisplayActualView from "@/components/menu/DisplayActualView";
+import DisplaySavedPreview from "@/components/menu/DisplaySavedPreview";
 import MenuPreviewDeviceFrame from "@/components/menu/MenuPreviewDeviceFrame";
 import PreviewFullscreenControl from "@/components/menu/PreviewFullscreenControl";
 import MobilePreviewEntryNotice from "@/components/menu/MobilePreviewEntryNotice";
@@ -197,6 +199,19 @@ export default async function MenuPreviewPage({ params, searchParams }: PageProp
   const usesDevicePreviewFrame = shouldUseMenuPreviewDeviceFrame(data.menuSite.template_key) || isDisplayDesignEditor;
   const device = isDisplayDesignEditor ? "pc" : normalizeMenuPreviewDevice(requestedDevice, usesDevicePreviewFrame ? "tablet" : "pc");
 
+  const displayPages = templateKey === "display_menu_a"
+    ? sortMenuPages(data.pages.filter((page) => page.visible)).map((page) => ({ id: page.id, title: page.title, split: normalizeMenuPageDisplaySettings(page.display_settings).menuLayoutType === "split_image_menu" }))
+    : undefined;
+
+  // Sheet ⑪ (2026-12-06): saved menus show "‹ 메뉴판 이름" and 편집하기 where the catalog shows 이 템플릿으로 시작.
+  const toolbarIdentity = isDesignEditor ? undefined : {
+    title: data.menuSite.name || "메뉴판",
+    backHref: "/mypage?tab=menus",
+    backLabel: "내 메뉴판으로 돌아가기",
+    startHref: accessState.canEdit && accessState.canUseWriteActions && hasMenuSitePermission(accessContext, "menu.edit") ? `/mypage/menus/${menuId}/edit` : undefined,
+    startLabel: "편집하기",
+  };
+
   if (!isActualView && usesDevicePreviewFrame) {
     return (
       <><MenuPreviewDeviceFrame
@@ -207,7 +222,7 @@ export default async function MenuPreviewPage({ params, searchParams }: PageProp
         menuDesignId={design?.id}
         savedPatternBandsAvailable={!isDesignEditor && Boolean(resolveMenuPatternBands(data.menuSite.template_key, data.menuSite.settings, data.menuSite.page_settings, data.pagePresentation))}
         previewDesignDefaults={isDesignEditor ? previewDesignDefaults(data) : undefined}
-        displayPages={isDisplayDesignEditor ? sortMenuPages(data.pages.filter((page) => page.visible)).map((page) => ({ id: page.id, title: page.title, split: normalizeMenuPageDisplaySettings(page.display_settings).menuLayoutType === "split_image_menu" })) : undefined}
+        displayPages={displayPages}
         designEditor={editorDraft ? {
           initialDraft: editorDraft,
           backHref: designTabHref,
@@ -217,14 +232,7 @@ export default async function MenuPreviewPage({ params, searchParams }: PageProp
           saved: getSearchParamValue(query.designSaved) === "1",
         } : undefined}
         query={previewQuery}
-        // Sheet ⑪ (2026-12-06): saved menus show "‹ 메뉴판 이름" and 편집하기 where the catalog shows 이 템플릿으로 시작.
-        toolbarIdentity={isDesignEditor ? undefined : {
-          title: data.menuSite.name || "메뉴판",
-          backHref: "/mypage?tab=menus",
-          backLabel: "내 메뉴판으로 돌아가기",
-          startHref: accessState.canEdit && accessState.canUseWriteActions && hasMenuSitePermission(accessContext, "menu.edit") ? `/mypage/menus/${menuId}/edit` : undefined,
-          startLabel: "편집하기",
-        }}
+        toolbarIdentity={toolbarIdentity}
       /><MobilePreviewEntryNotice /></>
     );
   }
@@ -234,21 +242,54 @@ export default async function MenuPreviewPage({ params, searchParams }: PageProp
     : undefined;
   const previewOrderCallConfig = buildInteractivePreviewConfig(data, !isDesignEditor && features.call, !isDesignEditor && features.order, orderCustomization);
 
+  const renderedMenu = (
+    <MenuPageRenderer
+      mode="preview"
+      previewDevice={isActualView ? getActualMenuPreviewDevice(requestedDevice) : undefined}
+      debugCafeA={debugCafeA}
+      initialPreviewPageId={getDisplayPreviewInitialPageId(data, requestedPageIndex)}
+      orderCallConfig={previewOrderCallConfig}
+      {...(previewQuery.patternBandsPreview === "off" ? applyPreviewDesign(data, { hidePatternBands: true }, isAlbumMenuDesign(data.menuSite.template_key, design?.id)) : data)}
+    />
+  );
+  const accessNotice = accessContext.isOwner ? (
+    <OwnerPreviewReadOnlyBanner accessState={accessState} />
+  ) : accessContext.memberRole ? (
+    <StaffPreviewReadOnlyBanner role={accessContext.memberRole} />
+  ) : null;
+  // A phone shows a saved Display inside one scaled frame; that inner frame leaves the access banner to this page.
+  const isDisplayPhoneFrame = Boolean(displayPages) && isEmbedded && !isDetachedView;
+  const shownMenu = !displayPages || isDisplayPhoneFrame ? renderedMenu : isActualView ? (
+    <DisplayActualView
+      src={buildMenuPreviewUrl(menuId, previewQuery, { actual: true, embedded: true, device: "pc", designEditor: isDesignEditor, designReset, designPreview: getSearchParamValue(query.designPreview) })}
+      pages={displayPages}
+      locales={data.enabledLocales}
+      query={query}
+      bottomHint
+    >
+      {renderedMenu}
+    </DisplayActualView>
+  ) : (
+    <DisplaySavedPreview
+      notice={accessNotice}
+      device="pc"
+      orientation={orientation}
+      menuId={menuId}
+      menuTemplateKey={templateKey ?? undefined}
+      menuDesignId={design?.id}
+      displayPages={displayPages}
+      displayLocales={data.enabledLocales}
+      query={previewQuery}
+      toolbarIdentity={toolbarIdentity}
+    >
+      {renderedMenu}
+    </DisplaySavedPreview>
+  );
+
   return (
     <>
-      {accessContext.isOwner ? (
-        <OwnerPreviewReadOnlyBanner accessState={accessState} />
-      ) : accessContext.memberRole ? (
-        <StaffPreviewReadOnlyBanner role={accessContext.memberRole} />
-      ) : null}
-      <MenuPageRenderer
-        mode="preview"
-        previewDevice={isActualView ? getActualMenuPreviewDevice(requestedDevice) : undefined}
-        debugCafeA={debugCafeA}
-        initialPreviewPageId={getDisplayPreviewInitialPageId(data, requestedPageIndex)}
-        orderCallConfig={previewOrderCallConfig}
-        {...(previewQuery.patternBandsPreview === "off" ? applyPreviewDesign(data, { hidePatternBands: true }, isAlbumMenuDesign(data.menuSite.template_key, design?.id)) : data)}
-      />
+      {isDisplayPhoneFrame || (displayPages && !isActualView) ? null : accessNotice}
+      {shownMenu}
       {usesDevicePreviewFrame && !isEmbedded ? (
         <Link
           href={buildMenuPreviewUrl(menuId, previewQuery, { device, orientation, designEditor: isDesignEditor, designReset, designPreview: getSearchParamValue(query.designPreview) })}
