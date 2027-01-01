@@ -58,7 +58,10 @@ export const CAFE_DESIGN_A_STITCH_SAMPLE = {
       badge_background_color: REAL_MATCHA_ACCENT,
       time_display_mode: "message",
       time_display_text: "매일 오전 8시부터 10시까지",
-      targets: [{ target_item_key: "americano", target_item_name: "아메리카노", sale_price: 2500 }],
+      targets: [
+        { target_item_key: "americano", target_item_name: "아메리카노", target_price_column_key: "hot", sale_price: 2500 },
+        { target_item_key: "americano", target_item_name: "아메리카노", target_price_column_key: "ice", sale_price: 3000 },
+      ],
     },
     {
       key: "classic-butter-scone-closeout",
