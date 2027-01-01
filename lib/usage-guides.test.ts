@@ -112,3 +112,10 @@ test("card terminal guide: Basic · Dining only, the way that needs no connectio
   assert.ok(getGuideSections("dining", "windows", "chrome").some(section => section.id === "card"));
   assert.equal(getGuideSections("display", "windows", "chrome").some(section => section.id === "card"), false);
 });
+
+test("편집 방법 가이드는 베이직 · 다이닝에만 정한 순서로 나온다", () => {
+  for (const plan of ["basic", "dining"] as const)
+    assert.deepEqual(getGuideSections(plan, "windows", "chrome").slice(0, 3).map(section => section.id), ["order-option", "time-sale", "price-column"]);
+  const display = getGuideSections("display", "windows", "chrome").map(section => section.id) as string[];
+  assert.equal(display.some(id => ["order-option", "time-sale", "price-column"].includes(id)), false);
+});

@@ -7,6 +7,7 @@
 - 가이드 하나는 제목, 필요할 때의 선택(컴퓨터 종류 · 화면 종류), 장면뿐이다. 순서는 장면 안의 자막(`SceneCaption.tsx`)이 말하고, 글은 화면 읽기 프로그램용으로만 남긴다. 드문 문제는 자주 묻는 질문에 둔다.
 - 자막은 한 줄 22자 안쪽. 번호 없는 첫 자막은 질문이나 결과, 번호 없는 마지막 자막은 꼭 알아야 할 것 하나다. 길이는 30초 안쪽을 목표로 한다.
 - 주문 옵션(`AmOrderOptionScene`)은 편집기의 실제 부품과 `scripts/capture-guide-order.mjs` 사진, 카드 결제(`AmCardTerminalScene`)는 `scripts/capture-guide-card.mjs` 사진을 쓴다. 화면이 바뀌면 다시 찍는다.
+- 편집 방법 장면은 공통 틀 `EditorScene.tsx`(구조 목록 · 저장 막대 · 손님 휴대폰 · 마우스)를 쓴다. 기간할인(`AmTimeSaleScene`)과 옵션 컬럼(`AmPriceColumnScene`)의 오른쪽 칸은 `MenuManagementSection`의 카드를 그린 것이라 카드의 이름이나 순서가 바뀌면 같이 고치고, 손님 화면은 `scripts/capture-guide-prices.mjs`로 다시 찍는다.
 - 카드 가이드는 연결하지 않는 방법만 보여 준다. 자동 연결 종류는 열릴 때 추가한다.
 
 ## 구성
