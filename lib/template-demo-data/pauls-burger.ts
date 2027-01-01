@@ -84,7 +84,7 @@ export const PAULS_BURGER_STARTER: StarterPreset = {
     koreanFont: "pretendard",
     englishFont: "lilita-one",
     textColorGroupsVersion: 2,
-    textColors: { brand: "#FFFFFF", category: RED, product: RED, price: "#1F1B1A", representative: "#FFFFFF", supporting: "#4F4746", information: "#FFFFFF" },
+    textColors: { brand: "#FFFFFF", category: RED, product: RED, price: "#1F1B1A", representative: "#FFFFFF", supporting: "#4F4746", information: "#1F1B1A" },
     chipColors: { generalBackground: "#FFFFFF", generalText: RED, saleBackground: RED, saleText: "#FFFFFF" },
   },
   time_sales: [

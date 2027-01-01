@@ -4,19 +4,12 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
 
 import type { CafeAStarterResetSnapshot } from "@/lib/cafe-a-starter-reset";
-import {
-  artimenuSessionStorageKeys,
-  readCompatibleSessionStorage,
-  removeCompatibleSessionStorage,
-  writeCompatibleSessionStorage,
-} from "@/lib/artimenu-session-storage";
 
 type CafeAStarterResetState = {
   snapshot: CafeAStarterResetSnapshot | null;
@@ -28,66 +21,18 @@ type CafeAStarterResetState = {
 
 const CafeAStarterResetContext = createContext<CafeAStarterResetState | null>(null);
 
-function isReloadNavigation() {
-  if (typeof window === "undefined") return false;
-  const navigation = window.performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-  return navigation?.type === "reload";
-}
-
 export function CafeAStarterResetProvider({ menuId, children }: { menuId: string; children: ReactNode }) {
   const [snapshot, setSnapshot] = useState<CafeAStarterResetSnapshot | null>(null);
   const [resetVersion, setResetVersion] = useState(0);
 
-  useEffect(() => {
-    const storageKeys = artimenuSessionStorageKeys.cafeAStarterReset(menuId);
-    if (isReloadNavigation()) {
-      removeCompatibleSessionStorage(window.sessionStorage, storageKeys);
-      return;
-    }
-
-    const stored = readCompatibleSessionStorage(window.sessionStorage, storageKeys);
-    if (!stored) return;
-
-    let frameId = 0;
-    try {
-      const parsed = JSON.parse(stored) as { snapshot?: CafeAStarterResetSnapshot; resetVersion?: number };
-      if (parsed?.snapshot) {
-        frameId = window.requestAnimationFrame(() => {
-          setSnapshot(parsed.snapshot ?? null);
-          setResetVersion(Number.isFinite(parsed.resetVersion) ? Number(parsed.resetVersion) : 1);
-        });
-      }
-    } catch {
-      removeCompatibleSessionStorage(window.sessionStorage, storageKeys);
-    }
-
-    return () => window.cancelAnimationFrame(frameId);
-  }, [menuId]);
-
+  // Kept in memory only. The restored sample belongs to the unsaved 메뉴판 구성 drafts: once those are saved or
+  // discarded it must go too, or the next save would describe rows that no longer exist.
   const applySnapshot = useCallback((nextSnapshot: CafeAStarterResetSnapshot) => {
     setSnapshot(nextSnapshot);
-    setResetVersion((current) => {
-      const nextVersion = current + 1;
-      writeCompatibleSessionStorage(
-        window.sessionStorage,
-        artimenuSessionStorageKeys.cafeAStarterReset(menuId),
-        JSON.stringify({
-          resetVersion: nextVersion,
-          snapshot: nextSnapshot,
-        }),
-      );
-      return nextVersion;
-    });
-  }, [menuId]);
+    setResetVersion((current) => current + 1);
+  }, []);
 
-  const clearSnapshot = useCallback(() => {
-    setSnapshot(null);
-    setResetVersion(0);
-    removeCompatibleSessionStorage(
-      window.sessionStorage,
-      artimenuSessionStorageKeys.cafeAStarterReset(menuId),
-    );
-  }, [menuId]);
+  const clearSnapshot = useCallback(() => setSnapshot(null), []);
 
   const value = useMemo<CafeAStarterResetState>(
     () => ({

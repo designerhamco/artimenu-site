@@ -42,6 +42,7 @@ import {
   normalizePurchaseAttemptId,
 } from "@/lib/payment-provisioning-idempotency";
 import { getOrderServiceTier, type ServiceTier } from "@/lib/service-tiers";
+import { completePurchaseApplication, isRepresentativeCheckEnabled, isSlugHeldByApplication } from "@/lib/server/purchase-application-service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { NEW_MENU_TABLE_ORDER_SETTINGS } from "@/lib/menu-order-settings";
@@ -77,6 +78,7 @@ type BusinessProfile = {
   representative_name: string | null;
   business_status: string | null;
   verification_status: string | null;
+  representative_checked_at: string | null;
 };
 
 type MenuSiteResult = {
@@ -669,7 +671,7 @@ async function getVerifiedBusinessProfile(
 ) {
   const { data, error } = await adminSupabase
     .from("business_profiles")
-    .select("id, user_id, business_registration_number, business_name, representative_name, business_status, verification_status")
+    .select("id, user_id, business_registration_number, business_name, representative_name, business_status, verification_status, representative_checked_at")
     .eq("id", businessProfileId)
     .eq("user_id", userId)
     .maybeSingle();
@@ -692,6 +694,7 @@ async function createPendingSubscription({
   subscriptionId,
   userId,
   businessProfileId,
+  businessNumber,
   billingKey,
   product,
   amount,
@@ -704,6 +707,7 @@ async function createPendingSubscription({
   subscriptionId: string;
   userId: string;
   businessProfileId: string;
+  businessNumber: string | null;
   billingKey: string;
   product: SubscriptionProduct;
   amount: number;
@@ -717,6 +721,7 @@ async function createPendingSubscription({
     ? {
         trial_started_at: trialPeriod.currentPeriodStart,
         trial_ends_at: trialPeriod.currentPeriodEnd,
+        trial_business_number: businessNumber,
       }
     : {};
   const { data, error } = await adminSupabase
@@ -1118,7 +1123,7 @@ async function markSubscriptionActive({
   }
 }
 
-async function ensureSlugAvailable(adminSupabase: ReturnType<typeof createAdminClient>, slug: string) {
+async function ensureSlugAvailable(adminSupabase: ReturnType<typeof createAdminClient>, slug: string, userId: string) {
   const { data, error } = await adminSupabase.from("menu_sites").select("id").eq("slug", slug).maybeSingle();
 
   if (error) {
@@ -1131,7 +1136,7 @@ async function ensureSlugAvailable(adminSupabase: ReturnType<typeof createAdminC
     );
   }
 
-  if (data) {
+  if (data || (isRepresentativeCheckEnabled() && await isSlugHeldByApplication(slug, userId))) {
     throw new BusinessSubscriptionRouteError(
       "menu_site_slug_validation",
       "MENU_SITE_SLUG_ALREADY_EXISTS",
@@ -2082,6 +2087,20 @@ export async function POST(request: Request) {
     });
   }
 
+  if (!isPaymentRecovery && isRepresentativeCheckEnabled() && !businessProfile.representative_checked_at) {
+    return jsonStepError({
+      step: "business_profile_verified_check",
+      debugCode: "REPRESENTATIVE_CHECK_REQUIRED",
+      message: "대표자 확인을 마친 뒤 결제할 수 있어요.",
+      status: 403,
+      userId: user.id,
+      mode,
+      productKey: product.productKey,
+      billingCycle: product.billingCycle,
+      safeDebug: baseDebug,
+    });
+  }
+
   const startsWithFreeTrial = requestedFreeTrial;
 
   if (startsWithFreeTrial) {
@@ -2090,6 +2109,7 @@ export async function POST(request: Request) {
         user.id,
         adminSupabase,
         canonicalSubscriptionId,
+        businessProfile.business_registration_number,
       );
 
       if (!eligibility.eligible) {
@@ -2098,7 +2118,9 @@ export async function POST(request: Request) {
           debugCode: eligibility.reason,
           message: eligibility.reason === "FEATURE_DISABLED"
             ? "30일 무료체험은 현재 신청할 수 없어요. 일반 월결제를 이용해 주세요."
-            : "30일 무료체험은 계정당 최초 1회만 이용할 수 있어요.",
+            : eligibility.reason === "BUSINESS_TRIAL_ALREADY_USED"
+              ? "이 사업자는 30일 무료체험을 이미 이용했어요. 일반 월결제를 이용해 주세요."
+              : "30일 무료체험은 계정당 최초 1회만 이용할 수 있어요.",
           status: 409,
           userId: user.id,
           mode,
@@ -2244,7 +2266,7 @@ export async function POST(request: Request) {
       }
 
       if (!isPaymentRecovery) {
-        await ensureSlugAvailable(adminSupabase, order.desiredSlug);
+        await ensureSlugAvailable(adminSupabase, order.desiredSlug, user.id);
       }
     } else {
       const menuSiteId = getString(body.menuSiteId);
@@ -2439,6 +2461,7 @@ export async function POST(request: Request) {
         subscriptionId,
         userId: user.id,
         businessProfileId: businessProfile.id,
+        businessNumber: businessProfile.business_registration_number,
         billingKey,
         product,
         amount: chargeAmount,
@@ -2722,6 +2745,8 @@ export async function POST(request: Request) {
         mode,
       });
     }
+
+    if (mode === "new" && isRepresentativeCheckEnabled()) await completePurchaseApplication(user.id, menuSite.slug, menuSite.id);
 
     return NextResponse.json({
       ok: true,

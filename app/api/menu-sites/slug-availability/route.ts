@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 
 import { isValidMenuSlug, normalizeMenuSlug } from "@/lib/payments";
+import { isRepresentativeCheckEnabled, isSlugHeldByApplication } from "@/lib/server/purchase-application-service";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -46,7 +48,17 @@ export async function GET(request: Request) {
     return jsonError("주소 확인 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.", 500);
   }
 
-  if (existingSite) {
+  let isHeld = false;
+  if (!existingSite && isRepresentativeCheckEnabled()) {
+    const { data: { user } } = await (await createClient()).auth.getUser();
+    try {
+      isHeld = await isSlugHeldByApplication(slug, user?.id);
+    } catch {
+      return jsonError("주소 확인 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.", 500);
+    }
+  }
+
+  if (existingSite || isHeld) {
     return jsonAvailable(false, "이미 사용 중인 공개 주소예요. 다른 주소를 입력해 주세요.");
   }
 
