@@ -3,7 +3,7 @@
 import { useEffect, useState, type RefObject } from "react";
 import { DISPLAY_PREVIEW_REQUEST, DISPLAY_PREVIEW_SELECT, DISPLAY_PREVIEW_STATE, getDisplayPreviewPageNumber, type DisplayPreviewPage } from "@/lib/display-preview";
 import type { TemplatePreviewQuery } from "@/lib/menu-preview-devices";
-import { SUPPORTED_LOCALES } from "@/lib/locales";
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@/lib/locales";
 
 export function useDisplayPreviewNavigation(iframeRef: RefObject<HTMLIFrameElement | null>, pages: DisplayPreviewPage[] | undefined, query: TemplatePreviewQuery) {
   const source = JSON.stringify(query);
@@ -37,5 +37,15 @@ export function useDisplayPreviewNavigation(iframeRef: RefObject<HTMLIFrameEleme
     if (!target) return;
     iframeRef.current?.contentWindow?.postMessage({ type: DISPLAY_PREVIEW_SELECT, pageId: target.id }, window.location.origin);
   };
-  return { ...current, select, ready: selection?.source === source };
+  /** Reopen the framed menu in another language on the same page; it reports its state again after loading. */
+  const selectLocale = (lang: SupportedLocale) => {
+    const frame = iframeRef.current?.contentWindow;
+    if (!frame || lang === current.lang) return;
+    setSelection({ source, page: current.page, lang });
+    const url = new URL(frame.location.href);
+    url.searchParams.set("page", String(current.page));
+    url.searchParams.set("lang", lang);
+    frame.location.replace(url);
+  };
+  return { ...current, select, selectLocale, ready: selection?.source === source };
 }

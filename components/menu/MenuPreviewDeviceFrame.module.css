@@ -107,3 +107,21 @@
   .toolbarContent:has(> [data-preview-identity]) :global([data-preview-layout-group]) { order: 1; }
   .toolbarContent:has(> [data-preview-identity]) :global([data-preview-feature-group]) { order: 2; border-width: 0 0 0 1px; padding-inline-end: 0; }
 }
+
+/* Display preview on a phone (2027-01-01): the open 보기 옵션 sit low under the menu, or beside it when the phone is held
+   sideways, and the menu moves to the free part. Basic, Dining and wide screens keep the overlay above. */
+.workspace[data-display-options-layout] { --display-options-bottom: .75rem; }
+.workspace[data-display-options-layout][data-phone-bar] { --display-options-bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
+.workspace[data-display-options-layout] :global([data-preview-options-panel]) { position: fixed; bottom: var(--display-options-bottom); display: flex; flex-direction: column; margin: 0; }
+.workspace[data-display-options-layout] :global([data-preview-options-panel] > *) { flex: none; }
+.workspace[data-display-options-layout] :global([data-preview-options-panel] > #preview-display-options) { flex: 0 1 auto; min-height: 0; max-height: none; }
+.workspace[data-display-options-layout="below"] .canvas { place-items: start center; }
+.workspace[data-display-options-layout="below"] :global([data-preview-options-panel]) { inset-inline: .75rem; width: auto; max-height: calc(100dvh - var(--preview-toolbar-space) - 62.5vw - var(--display-options-bottom) - .75rem); }
+.workspace[data-display-options-layout="side"] { --display-options-width: min(20rem, 50vw); }
+.workspace[data-display-options-layout="side"] .stage { padding-inline-end: calc(var(--display-options-width) + 1.5rem); }
+.workspace[data-display-options-layout="side"] :global([data-preview-options-panel]) { top: calc(var(--preview-toolbar-space) + .75rem); right: .75rem; width: var(--display-options-width); }
+/* Between the phone bar and a PC the name gives way first, so the page buttons never slide under 실제 화면 보기. */
+@media (max-width: 959px) { .workspace[data-display-preview]:not([data-phone-bar]) .identity { flex-shrink: 1; min-width: 0; } .workspace[data-display-preview]:not([data-phone-bar]) .identityKicker { display: none; } }
+@media (max-width: 959px) { .workspace[data-display-preview]:not([data-phone-bar]) .displayPages { flex: 1 0 auto; } }
+/* The fold button sits on the name row, so the phone tool row can use the full width for pages, language and help. */
+.workspace[data-display-preview] .toolbar.toolbar[data-phone-bar][data-toolbar-open="true"] .toolbarContent { padding-inline-end: 0; }
