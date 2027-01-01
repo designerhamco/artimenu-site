@@ -9,6 +9,7 @@ import MenuPageRenderer from "@/components/menu/MenuPageRenderer";
 import MenuPreviewDeviceFrame from "@/components/menu/MenuPreviewDeviceFrame";
 import { isDisplayCheckoutEnabled } from "@/lib/display-checkout-qa";
 import { getPublicTemplateDetail, getTemplateDetailHref, getTemplateDetailInfo } from "@/lib/template-details";
+import DisplayActualView from "@/components/menu/DisplayActualView";
 import PreviewFullscreenControl from "@/components/menu/PreviewFullscreenControl";
 import MobilePreviewEntryNotice from "@/components/menu/MobilePreviewEntryNotice";
 import previewDisplayStyles from "@/components/menu/template-preview-display.module.css";
@@ -1173,9 +1174,10 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
   const designDefaults = previewDesignDefaults(data);
   data.menuSite.page_settings = menuAppearancePreview(data.menuSite.page_settings, resolvedSearchParams, isAlbumMenuDesign(templateKey, defaultDesign?.id)) as typeof data.menuSite.page_settings;
   data = applyPreviewDesign(data, getFirstParam(resolvedSearchParams.designPreview), isAlbumMenuDesign(templateKey, defaultDesign?.id));
+  const displayPages = templateKey === "display_menu_a" ? sortMenuPages(data.pages.filter(page => page.visible)).map(page => ({ id: page.id, title: page.title, split: normalizeMenuPageDisplaySettings(page.display_settings).menuLayoutType === "split_image_menu" })) : undefined;
   if (!isActualView && (usesDevicePreviewFrame || templateKey === "display_menu_a")) {
     return <><MenuPreviewDeviceFrame device={device} orientation={orientation} templateKey={templateKey} query={resolvedSearchParams}
-      displayPages={templateKey === "display_menu_a" ? sortMenuPages(data.pages.filter(page => page.visible)).map(page => ({ id: page.id, title: page.title, split: normalizeMenuPageDisplaySettings(page.display_settings).menuLayoutType === "split_image_menu" })) : undefined}
+      displayPages={displayPages} displayLocales={data.enabledLocales}
       previewDesignDefaults={designDefaults} previewDisplayOptions={getTemplatePreviewOptions(localizedData, resolvedSearchParams)} previewDisplayDefaults={getTemplatePreviewOptions(localizedData, {})}
       toolbarIdentity={previewToolbarIdentity(templateKey === "display_menu_a" && defaultDesign ? defaultDesign.id : templateKey)} />{templateKey !== "display_menu_a" ? <MobilePreviewEntryNotice /> : null}</>;
   }
@@ -1221,6 +1223,9 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
   const renderedPreview = defaultDesign ? preview : templateKey !== "display_menu_a" ? <div className={previewDisplayStyles.surface}
     data-preview-secondary={getTemplatePreviewOptionOverride(resolvedSearchParams, "secondaryNamesPreview") === true ? "on" : undefined}
     data-preview-category-description={getTemplatePreviewOptionOverride(resolvedSearchParams, "categoryDescriptionsPreview") === true ? "on" : undefined}>{preview}</div> : preview;
+  const shownPreview = isDetachedView && displayPages
+    ? <DisplayActualView templateKey={templateKey} pages={displayPages} locales={data.enabledLocales} query={resolvedSearchParams}>{renderedPreview}</DisplayActualView>
+    : renderedPreview;
 
-  return <>{renderedPreview}{!isActualView ? <MobilePreviewEntryNotice /> : null}{isDetachedView ? <PreviewFullscreenControl displayGuide={templateKey === "display_menu_a"} /> : null}</>;
+  return <>{shownPreview}{!isActualView ? <MobilePreviewEntryNotice /> : null}{isDetachedView ? <PreviewFullscreenControl displayGuide={templateKey === "display_menu_a"} /> : null}</>;
 }

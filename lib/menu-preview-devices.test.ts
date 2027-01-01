@@ -218,7 +218,7 @@ test("Display preview preserves its bottom-edge pagination independently of the 
   assert.doesNotMatch(displayTemplatePreviewSource, /<MenuPreviewGuide/);
   assert.match(displayTemplateSource, /clientY >= window\.innerHeight \* 0\.82/);
   assert.match(displayTemplateSource, /data-display-preview-pagination=""/);
-  assert.match(displayTemplateSource, /onPointerLeave=\{displayControls\.hide\}/);
+  assert.match(displayTemplateSource, /onPointerLeave=\{displayControls\.leave\}/);
 });
 
 test("device selector is open by default and collapses upward into a compact handle", () => {

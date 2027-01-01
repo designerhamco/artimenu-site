@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getDisplayPreviewPageNumber } from "./display-preview";
+import { readFileSync } from "node:fs";
+import { getDisplayPhoneView, getDisplayPreviewPageNumber } from "./display-preview";
 import { buildStarterPreviewData } from "./template-starter-preview";
 import { applyTemplatePreviewOptions } from "./template-preview-data";
 import { applyPreviewDesign } from "./menu-preview-design";
@@ -48,4 +49,31 @@ test("display actual-view links retain page, locale, sample choices, fonts and i
   for (const [key, value] of Object.entries(query)) assert.equal(url.searchParams.get(key), value);
   assert.equal(url.searchParams.get("view"), "actual");
   assert.equal(url.searchParams.get("detached"), "1");
+});
+
+const source = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+
+test("an upright phone scales the whole landscape Display; sideways phones and other devices keep their own screen", () => {
+  for (const width of [320, 375]) {
+    const view = getDisplayPhoneView(true, width, 812);
+    assert.equal(view.portrait, true);
+    assert.ok(view.width > view.height);
+    assert.ok(Math.abs(view.width * view.scale - width) < 0.001);
+    assert.ok(view.height * view.scale < 812);
+  }
+  assert.deepEqual(getDisplayPhoneView(true, 812, 375), { phone: true, portrait: false, width: 812, height: 375, scale: 1 });
+  assert.equal(getDisplayPhoneView(false, 400, 900).portrait, false);
+});
+
+test("the Display hint is drawn outside the toolbar that phones fold away", () => {
+  const frame = source("../components/menu/MenuPreviewDeviceFrame.tsx");
+  const hint = frame.indexOf("<DisplayBottomControlsGuide"), toolbarEnd = frame.indexOf("</header>");
+  assert.ok(toolbarEnd > 0 && hint > toolbarEnd);
+  assert.doesNotMatch(source("../components/menu/DisplayPreviewGuide.tsx"), /<DisplayBottomControlsGuide/);
+});
+
+test("touch keeps the Display controls for a few seconds while a mouse leaving hides them at once", () => {
+  const renderer = source("../components/menu-templates/DisplayMenuA.tsx");
+  assert.match(renderer, /DISPLAY_TOUCH_CONTROLS_MS = 5_000/);
+  assert.match(renderer, /event\.pointerType === "touch"\) hideLater\(\);\s*else hide\(\);/);
 });

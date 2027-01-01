@@ -10,6 +10,9 @@ import { ChevronDown, ChevronUp } from "@/app/components/ui/site-arrow";
 import PreviewActualView from "./PreviewActualView";
 import { usePreviewRenderedDesign } from "./usePreviewRenderedDesign";
 import DisplayPreviewGuide from "./DisplayPreviewGuide";
+import DisplayBottomControlsGuide from "./DisplayBottomControlsGuide";
+import DisplayLocaleSelect from "./DisplayLocaleSelect";
+import type { SupportedLocale } from "@/lib/locales";
 import { useDiningPreviewNavigation } from "./useDiningPreviewNavigation";
 import { isAubeTableTemplate } from "@/lib/aube-table";
 import { useDisplayPreviewNavigation } from "./useDisplayPreviewNavigation";
@@ -78,6 +81,14 @@ function subscribePhoneBar(onChange: () => void) {
   return () => media.removeEventListener("change", onChange);
 }
 const getPhoneBar = () => window.matchMedia(phoneBarQuery).matches;
+// A phone held sideways: too short for options above the menu, so a Display puts them beside it.
+const shortScreenQuery = "(max-width: 959px) and (max-height: 480px)";
+function subscribeShortScreen(onChange: () => void) {
+  const media = window.matchMedia(shortScreenQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+const getShortScreen = () => window.matchMedia(shortScreenQuery).matches;
 
 function CallPreviewToggle({
   checked,
@@ -132,7 +143,7 @@ function designEditorHref(backHref: string, draft?: string) {
 }
 
 export default function MenuPreviewDeviceFrame(
-  props: MenuPreviewDeviceFrameProps & { supportsCallPreview?: boolean; supportsLayoutPreview?: boolean; previewDisplayOptions?: DefaultDesignOptions; previewDisplayDefaults?: DefaultDesignOptions; previewDesignDefaults?: PreviewDesignDefaults; savedPatternBandsAvailable?: boolean; displayPages?: DisplayPreviewPage[]; designEditor?: DesignEditor; toolbarIdentity?: PreviewToolbarIdentity },
+  props: MenuPreviewDeviceFrameProps & { supportsCallPreview?: boolean; supportsLayoutPreview?: boolean; previewDisplayOptions?: DefaultDesignOptions; previewDisplayDefaults?: DefaultDesignOptions; previewDesignDefaults?: PreviewDesignDefaults; savedPatternBandsAvailable?: boolean; displayPages?: DisplayPreviewPage[]; displayLocales?: SupportedLocale[]; designEditor?: DesignEditor; toolbarIdentity?: PreviewToolbarIdentity },
 ) {
   const { device, query, designEditor, toolbarIdentity } = props;
   const isTemplatePreview = typeof props.templateKey === "string";
@@ -252,7 +263,6 @@ export default function MenuPreviewDeviceFrame(
   const layoutMode = normalizePcTabletLayoutMode(Array.isArray(query.layoutMode) ? query.layoutMode[0] : query.layoutMode, templateKey);
   const frame = getMenuPreviewFrame(device, orientation);
   const previewLabel = showsDisplayControls ? "디스플레이" : frame.label;
-  const fittedFrame = fitMenuPreviewFrame({ ...canvasSize, device }, frame);
   const orientationLabel =
     device === "tablet" ? MENU_PREVIEW_ORIENTATIONS[orientation] : null;
   const nextTabletOrientation: MenuPreviewOrientation =
@@ -338,6 +348,12 @@ export default function MenuPreviewDeviceFrame(
   // Phone bar: the header always stays as a top bar; its fold opens/closes only the tool rows (기기·호출/주문·배치).
   const phoneBar = useSyncExternalStore(subscribePhoneBar, getPhoneBar, getServerWideOptions) && Boolean(toolbarIdentity);
   const [phoneToolsOpen, setPhoneToolsOpen] = useState(false);
+  const shortScreen = useSyncExternalStore(subscribeShortScreen, getShortScreen, getServerWideOptions);
+  // Display on a phone: options open below the menu (upright) or beside it (sideways), so each change stays visible.
+  const displayOptionsLayout = isDisplayPreview && areDisplayOptionsOpen ? shortScreen ? "side" : phoneBar ? "below" : undefined : undefined;
+  // Beside the options the remaining width is too narrow for a live TV layout; show the whole screen scaled down instead.
+  const fittedFrame = fitMenuPreviewFrame({ ...canvasSize, viewportWidth: displayOptionsLayout === "side" ? canvasSize.width : canvasSize.viewportWidth, device }, frame);
+  const [displayGuideOpen, setDisplayGuideOpen] = useState(true);
   const showToolbar = phoneBar || isToolbarOpen;
   const toolsOpen = phoneBar ? phoneToolsOpen : isToolbarOpen;
   const startLabel = toolbarIdentity?.startLabel ?? "이 템플릿으로 시작";
@@ -364,7 +380,7 @@ export default function MenuPreviewDeviceFrame(
   });
 
   return (
-    <main className={`${styles.workspace} h-screen overflow-hidden bg-[var(--ui-surface-muted)] text-black`} data-preview-device={device} data-has-options={hasDisplayOptions ? "true" : "false"} data-options-open={areDisplayOptionsOpen ? "true" : "false"} data-toolbar-open={showToolbar ? "true" : "false"} data-phone-bar={phoneBar ? "" : undefined}
+    <main className={`${styles.workspace} h-screen overflow-hidden bg-[var(--ui-surface-muted)] text-black`} data-preview-device={device} data-has-options={hasDisplayOptions ? "true" : "false"} data-options-open={areDisplayOptionsOpen ? "true" : "false"} data-toolbar-open={showToolbar ? "true" : "false"} data-phone-bar={phoneBar ? "" : undefined} data-display-preview={isDisplayPreview ? "" : undefined} data-display-options-layout={displayOptionsLayout}
       style={{ "--preview-options-top": `${showToolbar ? toolbarHeight + 16 : 44}px`, "--preview-toolbar-space": `${showToolbar ? toolbarHeight : 0}px` } as CSSProperties}>
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[80] flex flex-col items-center">
         <header ref={toolbarRef}
@@ -418,9 +434,9 @@ export default function MenuPreviewDeviceFrame(
             )}
             <div className={styles.zone} data-preview-toolbar-zone="tools">
             {showsDisplayControls ? <nav aria-label="디스플레이 페이지 이동" className={`${styles.displayPages} flex min-w-0 flex-1 items-center justify-center`}>
-              <button type="button" className="site-preview-control" aria-label="이전 페이지" title="이전 페이지" tabIndex={showToolbar ? undefined : -1} disabled={!displayNavigation.ready || displayNavigation.page <= 1 || isPending} onClick={() => displayNavigation.select(displayNavigation.page - 1)}><ChevronLeft className="h-4 w-4" aria-hidden="true" /><span className="hidden min-[640px]:inline">이전 페이지</span></button>
+              <button type="button" className="site-preview-control" aria-label="이전 페이지" title="이전 페이지" tabIndex={showToolbar ? undefined : -1} disabled={!displayNavigation.ready || displayNavigation.page <= 1 || isPending} onClick={() => displayNavigation.select(displayNavigation.page - 1)}><ChevronLeft className="h-4 w-4" aria-hidden="true" /><span className="hidden min-[960px]:inline">이전 페이지</span></button>
               <span role="status" aria-live="polite" aria-label={`전체 ${props.displayPages?.length ?? 0}페이지 중 ${displayNavigation.page}페이지`} className="type-caption tabular-nums" data-display-page-count="">{displayNavigation.page} / {props.displayPages?.length ?? 0}</span>
-              <button type="button" className="site-preview-control" aria-label="다음 페이지" title="다음 페이지" tabIndex={showToolbar ? undefined : -1} disabled={!displayNavigation.ready || displayNavigation.page >= (props.displayPages?.length ?? 0) || isPending} onClick={() => displayNavigation.select(displayNavigation.page + 1)}><span className="hidden min-[640px]:inline">다음 페이지</span><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>
+              <button type="button" className="site-preview-control" aria-label="다음 페이지" title="다음 페이지" tabIndex={showToolbar ? undefined : -1} disabled={!displayNavigation.ready || displayNavigation.page >= (props.displayPages?.length ?? 0) || isPending} onClick={() => displayNavigation.select(displayNavigation.page + 1)}><span className="hidden min-[960px]:inline">다음 페이지</span><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>
             </nav> : <nav
               aria-label="미리보기 기기 선택"
               className={`${styles.deviceNav} site-preview-control-group`}
@@ -466,6 +482,7 @@ export default function MenuPreviewDeviceFrame(
                 </Link>
               ) : null}
             </nav>}
+            {isDisplayPreview && phoneBar ? <DisplayLocaleSelect value={displayNavigation.lang} locales={props.displayLocales ?? []} disabled={!displayNavigation.ready || isPending} onChange={displayNavigation.selectLocale} /> : null}
             {isDiningEditor ? (() => {
               const nav = diningNavigation.state, count = nav?.labels.length ?? 0, index = nav?.index ?? 0;
               const disabled = !diningNavigation.ready || isPending;
@@ -515,7 +532,7 @@ export default function MenuPreviewDeviceFrame(
               <Link href={toolbarIdentity.startHref} className="site-preview-control" data-preview-start=""
                 tabIndex={showToolbar ? undefined : -1}>{startLabel}</Link>
             ) : null}
-            {isDisplayPreview ? <DisplayPreviewGuide tabIndex={showToolbar ? undefined : -1} /> : null}
+            {isDisplayPreview ? <DisplayPreviewGuide tabIndex={showToolbar ? undefined : -1} onOpen={() => setDisplayGuideOpen(true)} /> : null}
             </div>
           </div>
           <button
@@ -561,6 +578,7 @@ export default function MenuPreviewDeviceFrame(
           {toolbarIdentity?.startHref ? <Link href={toolbarIdentity.startHref} className="site-preview-control" data-preview-start="">{startLabel}</Link> : null}
         </div>
       ) : null}
+      {isDisplayPreview && displayGuideOpen ? <DisplayBottomControlsGuide phoneTools={phoneBar} onClose={() => setDisplayGuideOpen(false)} /> : null}
       {closeDialog}
     </main>
   );

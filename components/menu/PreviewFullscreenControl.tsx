@@ -6,6 +6,7 @@ import BrowserZoomGuide from "./MenuPreviewGuide";
 import {getMenuPreviewAccessDevice,subscribeMenuPreviewAccess} from "@/lib/menu-preview-access-device";
 import styles from "./PreviewFullscreenControl.module.css";
 import DisplayBottomControlsGuide from "./DisplayBottomControlsGuide";
+import { useDisplayPhoneView } from "./useDisplayPhoneView";
 
 function subscribeFullscreen(onChange: () => void) {
   document.addEventListener("fullscreenchange", onChange);
@@ -38,7 +39,9 @@ export default function PreviewFullscreenControl({ displayGuide = false }: { dis
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [displayHintDismissed, setDisplayHintDismissed] = useState(false);
-  const displayHint = displayGuide && !displayHintDismissed && environment !== null && (!guideOpen || isFullscreen)
+  // An upright phone shows page and language buttons under the scaled screen, so the bottom-edge hint does not apply.
+  const uprightPhone = useDisplayPhoneView()?.portrait ?? false;
+  const displayHint = displayGuide && !uprightPhone && !displayHintDismissed && environment !== null && (!guideOpen || isFullscreen)
     ? <DisplayBottomControlsGuide onClose={() => setDisplayHintDismissed(true)} /> : null;
 
   useEffect(() => {

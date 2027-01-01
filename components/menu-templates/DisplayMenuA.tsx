@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { Clock3 } from "lucide-react";
 import { useMenuText } from "@/components/menu-templates/shared/MenuLocaleScope";
 import MenuViewerPagination from "@/components/menu/MenuViewerPagination";
@@ -1692,18 +1692,48 @@ function DisplayPageIndicator({
     onPrevious={() => onSelect(pages[index - 1].id)} onNext={() => onSelect(pages[index + 1].id)} />;
 }
 
+/** Lifting a finger counts as leaving the screen, so a touch keeps the controls long enough to press them. */
+const DISPLAY_TOUCH_CONTROLS_MS = 5_000;
+
 function useDisplayBottomControls() {
   const [visible, setVisible] = useState(false);
+  const hideTimerRef = useRef<number | null>(null);
+
+  const cancelHide = useCallback(() => {
+    if (hideTimerRef.current === null) return;
+    window.clearTimeout(hideTimerRef.current);
+    hideTimerRef.current = null;
+  }, []);
 
   const reveal = useCallback(() => {
+    cancelHide();
     setVisible(true);
-  }, []);
+  }, [cancelHide]);
 
   const hide = useCallback(() => {
+    cancelHide();
     setVisible(false);
-  }, []);
+  }, [cancelHide]);
 
-  return { visible, reveal, hide };
+  const hideLater = useCallback(() => {
+    cancelHide();
+    hideTimerRef.current = window.setTimeout(hide, DISPLAY_TOUCH_CONTROLS_MS);
+  }, [cancelHide, hide]);
+
+  const leave = useCallback((event: ReactPointerEvent) => {
+    if (event.pointerType === "touch") hideLater();
+    else hide();
+  }, [hide, hideLater]);
+
+  // A tapped button takes focus after the finger has left: restart that wait instead of showing the controls for good.
+  const focus = useCallback(() => {
+    if (hideTimerRef.current === null) reveal();
+    else hideLater();
+  }, [hideLater, reveal]);
+
+  useEffect(() => cancelHide, [cancelHide]);
+
+  return { visible, reveal, hide, leave, focus };
 }
 
 function useDisplayTimeSaleNowMs(
@@ -1919,8 +1949,8 @@ export default function DisplayMenuA(props: PublicMenuTemplateProps) {
         style={typographyStyle}
         onPointerMove={(event) => syncDisplayControlsToPointer(event.clientY, event.target)}
         onPointerDown={(event) => syncDisplayControlsToPointer(event.clientY, event.target)}
-        onPointerLeave={displayControls.hide}
-        onFocusCapture={displayControls.reveal}
+        onPointerLeave={displayControls.leave}
+        onFocusCapture={displayControls.focus}
         onKeyDown={displayControls.reveal}
         data-display-preview-controls-visible={displayControls.visible ? "true" : "false"}
         data-display-active-page={activePageParam}
