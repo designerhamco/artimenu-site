@@ -1,3 +1,5 @@
+import { getBusinessFreeTrialEligibility } from "@/lib/server/business-free-trial-eligibility";
+import { isRepresentativeCheckEnabled } from "@/lib/server/purchase-application-service";
 import { NextResponse } from "next/server";
 
 import {
@@ -136,6 +138,7 @@ export async function POST(request: Request) {
 
   const adminSupabase = createAdminClient();
   let businessProfileId: string | null = null;
+  let representativeChecked = false;
 
   if (normalizedResponse.verified) {
     const nowIso = new Date().toISOString();
@@ -157,7 +160,7 @@ export async function POST(request: Request) {
       }) as never, {
         onConflict: "user_id",
       })
-      .select("id")
+      .select("id, representative_checked_at")
       .single();
 
     if (profileError || !profile) {
@@ -173,6 +176,7 @@ export async function POST(request: Request) {
     }
 
     businessProfileId = (profile as { id: string }).id;
+    representativeChecked = Boolean((profile as { representative_checked_at: string | null }).representative_checked_at);
 
     // 계정 이름 (2026-12-13): 인증한 상호로 채운다. 본인이 직접 바꾼 이름은 건드리지 않는다. 실패해도 인증은 그대로.
     const businessName = normalizeAccountName(normalizedInput.businessName ?? "");
@@ -221,9 +225,19 @@ export async function POST(request: Request) {
     );
   }
 
+  // 대표자 확인이 켜졌을 때만: 이미 확인한 대표자인지, 이 사업자가 무료 체험을 쓸 수 있는지
+  const check = isRepresentativeCheckEnabled()
+    ? {
+        representativeChecked,
+        freeTrialAvailable: await getBusinessFreeTrialEligibility(user.id, adminSupabase, undefined, normalizedInput.businessRegistrationNumber)
+          .then(result => result.eligible, () => false),
+      }
+    : {};
+
   return NextResponse.json({
     ok: true,
     verified: true,
+    ...check,
     businessProfileId,
     businessName: normalizedInput.businessName,
     representativeName: normalizedInput.representativeName,

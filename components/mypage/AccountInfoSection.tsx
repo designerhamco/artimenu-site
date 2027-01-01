@@ -6,6 +6,11 @@ import { AmNotice, amButtonClass } from "@/components/renewal";
 import { AmPill, AmScope, AmSectionTitle } from "@/components/renewal/account";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 
+import ApplicationActions from "@/components/purchase-application/ApplicationActions";
+import { APPLICATION_TONES } from "@/components/purchase-application/ApplicationCard";
+import { APPLICATION_STATUS_LABELS } from "@/lib/purchase-application";
+import { formatApplicationDate, type PurchaseApplicationView } from "@/lib/purchase-application-view";
+
 import AccountDeletionPanel from "./AccountDeletionPanel";
 import KakaoLinkButton, { KakaoLinkResult } from "@/components/mypage/KakaoLinkButton";
 import AccountIdCopyButton from "./AccountIdCopyButton";
@@ -43,6 +48,8 @@ type AccountInfoSectionProps = {
   lastSignInAt: string;
   business: AccountInfoBusiness | null;
   businessError: boolean;
+  /** 대표자 확인 (2027-01-01). 기능이 꺼져 있으면 넘기지 않는다. */
+  representativeCheck?: { method: string | null; application: PurchaseApplicationView | null };
   contact: { name: string; phone: string; email: string; loadFailed: boolean };
   marketing: { accepted: boolean; consentedAt: string | null; withdrawnAt: string | null };
   deletion: { hasActiveBusinessSubscription: boolean; hasAnyMenuSite: boolean };
@@ -60,7 +67,10 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
  * 광고성 정보 수신 (switch in the head) — and a quiet 회원탈퇴 row. Data loading and every save path are unchanged.
  */
 export default function AccountInfoSection(props: AccountInfoSectionProps) {
-  const { business, contact } = props;
+  const { business, contact, representativeCheck } = props;
+  // 서류를 보고 있거나 반려된 신청만 상태를 바꿔 보여 준다. 확인이 끝나면 평소 화면에 한 줄만 는다.
+  const application = representativeCheck?.application?.status === "approved" ? null : representativeCheck?.application ?? null;
+  const applicationStatus = application?.status as "reviewing" | "rejected" | undefined;
   return (
     <AmScope>
       <section id="account-info" className="am-card" aria-labelledby="account-login-title">
@@ -92,8 +102,10 @@ export default function AccountInfoSection(props: AccountInfoSectionProps) {
             <AmSectionTitle id="account-business-title">사업자 정보</AmSectionTitle>
             <InfoTooltip label="사업자 정보 안내">사업자 인증 정보는 결제와 서비스 이용 기준으로 쓰여요. 여기서는 바꿀 수 없어요.</InfoTooltip>
           </span>
-          {business ? <AmPill tone={business.verified ? "success" : "neutral"}>{business.verificationLabel}</AmPill> : props.businessError ? null : <AmPill>인증 전</AmPill>}
+          {business && applicationStatus ? <AmPill tone={APPLICATION_TONES[applicationStatus]}>{APPLICATION_STATUS_LABELS[applicationStatus]}</AmPill>
+            : business ? <AmPill tone={business.verified ? "success" : "neutral"}>{business.verificationLabel}</AmPill> : props.businessError ? null : <AmPill>인증 전</AmPill>}
         </div>
+        {business && application?.rejectReason ? <div className="am-pa-reason">{application.rejectReason}</div> : null}
         {business ? (
           <dl className="am-acc-rows">
             <Row label="상호">{business.businessName}</Row>
@@ -102,6 +114,9 @@ export default function AccountInfoSection(props: AccountInfoSectionProps) {
             <Row label="사업자 상태">{business.businessStatus}</Row>
             <Row label="과세 유형">{business.taxType}</Row>
             <Row label="인증일">{business.verifiedAt}</Row>
+            {representativeCheck ? <Row label="대표자 확인">{applicationStatus === "reviewing" ? "서류 확인 중" : applicationStatus === "rejected" ? "확인하지 못했어요"
+              : representativeCheck.method === "document" ? "서류로 확인" : representativeCheck.method === "phone" ? "휴대폰으로 확인" : "확인 전"}</Row> : null}
+            {application ? <Row label="서류 보낸 날">{formatApplicationDate(application.submittedAt)}</Row> : null}
           </dl>
         ) : props.businessError ? null : (
           <div className="am-acc-empty">
@@ -111,7 +126,12 @@ export default function AccountInfoSection(props: AccountInfoSectionProps) {
           </div>
         )}
         {props.businessError ? <AmNotice tone="warning">사업자 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</AmNotice> : null}
-        {business ? (
+        {business && application ? (
+          <div className="am-acc-foot">
+            <span>{applicationStatus === "rejected" ? "서류를 다시 보내면 확인을 이어서 해요." : "영업일 1일 안에 알려 드려요."}</span>
+            <ApplicationActions application={application} place="account" />
+          </div>
+        ) : business ? (
           <div className="am-acc-foot">
             <span>사업자 정보를 바꾸려면 고객지원에 문의해 주세요.</span>
             <Link href="/mypage?tab=inquiries" className={amButtonClass({ size: "sm" })}><MessageSquare aria-hidden="true" />1:1 문의</Link>

@@ -27,6 +27,12 @@ import Footer from "@/app/components/layout/Footer";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
 import AiCreditRechargePanel from "@/components/mypage/AiCreditRechargePanel";
 import AccountInfoSection from "@/components/mypage/AccountInfoSection";
+import ApplicationCard from "@/components/purchase-application/ApplicationCard";
+import { formatBusinessFreeTrialFirstBillingDate, getBusinessFreeTrialPeriod } from "@/lib/business-free-trial";
+import { getCatalogDesign } from "@/lib/catalog-designs";
+import { toPurchaseApplicationView } from "@/lib/purchase-application-view";
+import { getBusinessFreeTrialEligibility } from "@/lib/server/business-free-trial-eligibility";
+import { getOpenPurchaseApplication, isRepresentativeCheckEnabled } from "@/lib/server/purchase-application-service";
 import { getAccountAvatarUrl } from "@/lib/account-profile";
 import BillingHistoryPanel, { type BillingHistoryEntry } from "@/components/mypage/BillingHistoryPanel";
 import { AmNotice } from "@/components/renewal";
@@ -263,6 +269,8 @@ type BusinessProfile = {
   verification_status: string | null;
   verified_at: string | null;
   last_verified_at: string | null;
+  representative_check_method?: string | null;
+  representative_checked_at?: string | null;
 };
 
 type UserContactProfile = {
@@ -1405,7 +1413,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
           "business_profiles",
           supabase
             .from("business_profiles")
-            .select("id, business_registration_number, business_name, representative_name, business_status, tax_type, verification_status, verified_at, last_verified_at")
+            .select("id, business_registration_number, business_name, representative_name, business_status, tax_type, verification_status, verified_at, last_verified_at, representative_check_method, representative_checked_at")
             .eq("user_id", user.id)
             .eq("verification_status", "verified")
             .order("last_verified_at", { ascending: false }),
@@ -1518,6 +1526,21 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
 
   const { data: serviceEntitlements, error: serviceEntitlementsError } = serviceEntitlementsResult;
   const portOneConfig = getPublicPortOneConfig();
+  // 구매 신청 (2027-01-01): 기능이 꺼져 있으면 읽지 않는다. 못 읽어도 나머지 화면은 그대로 보여 준다.
+  let purchaseApplicationError = false;
+  const purchaseApplicationRow = isRepresentativeCheckEnabled() && (activeTab === "menus" || activeTab === "account")
+    ? await getOpenPurchaseApplication(user.id).catch(() => { purchaseApplicationError = true; return null; })
+    : null;
+  const purchaseApplication = purchaseApplicationRow ? toPurchaseApplicationView(purchaseApplicationRow) : null;
+  const purchasePayment = purchaseApplicationRow?.status === "approved" && activeTab === "menus"
+    ? await getBusinessFreeTrialEligibility(user.id, undefined, undefined, purchaseApplicationRow.business_registration_number).then(({ eligible }) => ({
+        userId: user.id,
+        storeId: portOneConfig.storeId,
+        billingChannelKey: portOneConfig.billingChannelKey,
+        trialAvailable: eligible,
+        firstBillingDate: formatBusinessFreeTrialFirstBillingDate(getBusinessFreeTrialPeriod().endsAt),
+      }), () => { purchaseApplicationError = true; return undefined; })
+    : undefined;
   const accountAiCreditBalance: AiCreditBalance | null = accountAiCreditBalanceResult;
   const aiCreditContextMenuSite = sites.find((site) => site.id && site.name);
   const businessProfiles = businessProfilesResult?.data ?? [];
@@ -2658,10 +2681,19 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                     { label: "복구 가능", href: "/mypage?tab=menus&menuTab=holding", active: activeMenuTab === "holding", count: holdingMenuCards.length, disabledReason: canShowOwnerCommerce ? undefined : "복구 가능한 메뉴판은 사장만 관리할 수 있어요." },
                   ]} />}
                   cards={[
+                    ...(purchaseApplication && activeMenuTab === "active" ? [{
+                      key: `application-${purchaseApplication.id}`,
+                      title: purchaseApplication.menuName,
+                      serviceCategory: getMenuService({ templateKey: purchaseApplication.templateKey }).category,
+                      visibility: null,
+                      content: <ApplicationCard application={purchaseApplication} payment={purchasePayment}
+                        thumbnail={<TemplateThumbnail template={getTemplateByKey(purchaseApplication.templateKey)} design={getCatalogDesign(purchaseApplication.designId)} />} />,
+                    }] : []),
                     ...visibleMenuCards.map(card => ({ key: card.key, title: card.title, serviceCategory: card.service.category, visibility: card.visibility, content: renderMenuCard(card) })),
                     ...(activeMenuTab === "active" ? staffMenuCardViewModels.map(card => ({ key: card.key, title: card.title, serviceCategory: card.service.category, visibility: card.visibility, content: renderStaffMenuCard(card) })) : []),
                   ]}
                   notices={<>
+                    {purchaseApplicationError ? <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm" role="alert">신청 상태를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p></ContentPanel> : null}
                     {pendingStaffInvitation ? <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm">직원 초대가 와 있어요 · {pendingStaffInvitation.menuNames.join(", ") || "메뉴판"} <Link href="/staff/invitations/review">초대 확인하기</Link></p></ContentPanel> : null}
                     {mypageNotice && messageCode !== "staff-invitation-accepted" ? <ContentPanel as="aside" surface="notice" density="compact"><p className="type-body-sm">{mypageNotice}</p></ContentPanel> : null}
                     {menuSitesError ? <ContentPanel as="aside" surface="danger" density="compact"><p className="type-body-sm" role="alert">메뉴판 목록을 불러오지 못했어요: {menuSitesError.message}</p></ContentPanel> : null}
@@ -3178,6 +3210,10 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                   verifiedAt: formatDate(businessProfile.last_verified_at ?? businessProfile.verified_at),
                 } : null}
                 businessError={Boolean(businessProfilesError)}
+                representativeCheck={isRepresentativeCheckEnabled() ? {
+                  method: businessProfile?.representative_checked_at ? businessProfile.representative_check_method ?? null : null,
+                  application: purchaseApplication,
+                } : undefined}
                 contact={{
                   name: contactName,
                   phone: contactPhone,

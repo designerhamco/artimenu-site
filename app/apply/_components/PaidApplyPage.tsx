@@ -17,6 +17,8 @@ import {
   getBusinessFreeTrialPeriod,
 } from "@/lib/business-free-trial";
 import { getBusinessFreeTrialEligibility } from "@/lib/server/business-free-trial-eligibility";
+import { getOpenPurchaseApplication, isRepresentativeCheckEnabled } from "@/lib/server/purchase-application-service";
+import { toPurchaseApplicationView } from "@/lib/purchase-application-view";
 import { redirect } from "next/navigation";
 
 type PaidApplyService = "menu" | "screen" | "order";
@@ -54,6 +56,8 @@ type PaidApplyPageProps = {
   initialBasicProductKey?: BasicProductKey;
   initialTemplateKey?: string;
   initialMenuDesignId?: string;
+  /** 진행 중인 신청의 내용을 바꾸러 왔는지 */
+  initialChanging?: boolean;
 };
 
 export default async function PaidApplyPage({
@@ -64,6 +68,7 @@ export default async function PaidApplyPage({
   initialBasicProductKey,
   initialTemplateKey,
   initialMenuDesignId,
+  initialChanging = false,
 }: PaidApplyPageProps) {
   const supabase = await createClient();
   const {
@@ -84,11 +89,14 @@ export default async function PaidApplyPage({
     : serviceType === "menu"
       ? getCheckoutTemplatesWithMochaForestQa(availableTemplates, templateServiceType)
       : availableTemplates;
+  // 대표자 확인 (2027-01-01): 꺼져 있으면 신청을 읽지 않고 지금 방식 그대로 산다.
+  const representativeCheckEnabled = (serviceType === "menu" || serviceType === "screen") && isRepresentativeCheckEnabled();
+  const openApplication = representativeCheckEnabled ? await getOpenPurchaseApplication(user.id) : null;
   let monthlyFreeTrialAvailable = false;
 
   if (serviceType === "menu" || serviceType === "screen") {
     try {
-      const eligibility = await getBusinessFreeTrialEligibility(user.id);
+      const eligibility = await getBusinessFreeTrialEligibility(user.id, undefined, undefined, openApplication?.business_registration_number);
       monthlyFreeTrialAvailable = eligibility.eligible;
     } catch (error) {
       console.error("[paid-apply] free trial eligibility check failed", {
@@ -117,6 +125,10 @@ export default async function PaidApplyPage({
       initialMenuDesignId={initialMenuDesignId}
       monthlyFreeTrialAvailable={monthlyFreeTrialAvailable}
       monthlyFreeTrialFirstBillingDate={formatBusinessFreeTrialFirstBillingDate(freeTrialPeriod.endsAt)}
+      representativeCheckEnabled={representativeCheckEnabled}
+      identityChannelKey={representativeCheckEnabled ? portOneConfig.identityChannelKey : null}
+      openApplication={openApplication ? toPurchaseApplicationView(openApplication) : null}
+      initialChanging={initialChanging}
       initialRecoverPaymentId={initialRecoverPaymentId}
       initialRecoverSubscriptionId={initialRecoverSubscriptionId}
     />
