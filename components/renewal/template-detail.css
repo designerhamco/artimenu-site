@@ -104,8 +104,7 @@
 .am .am-detail-fnav { position: absolute; right: 0; top: calc(56.25cqw + 18px); display: flex; align-items: center; gap: 8px; }
 .am .am-detail-fnav > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .am .am-detail-fnav > button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--am-field-line); border-radius: 0; background: #fff; color: var(--am-ink); cursor: pointer; }
-.am .am-detail-fnav > button:hover:not(:disabled) { border-color: var(--am-subtle); }
-.am .am-detail-fnav > button:disabled { border-color: var(--am-line); color: #999; cursor: default; }
+.am .am-detail-fnav > button:hover { border-color: var(--am-subtle); }
 .am .am-detail-fnav > button:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 1px; }
 .am .am-detail-ffoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0; color: var(--am-muted); font-size: 14px; }
 

@@ -127,12 +127,12 @@ function FeatureStage({ feature, active, visible }: { feature: TemplateDetailFea
 
 /**
  * Feature viewer: the buttons on top and one row of screens under them. Every feature is one screen, so 이전 · 다음 walks
- * through all of them without going back to the buttons (swipe on phones, arrow keys anywhere).
+ * through all of them without going back to the buttons (swipe on phones, arrow keys anywhere). After the last one comes the first.
  */
 export default function AmTemplateFeatures({ features }: { features: readonly TemplateDetailFeature[] }) {
   const [index, setIndex] = useState(0);
   const count = features.length;
-  const [viewport, api] = useEmblaCarousel({ loop: false, breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } } });
+  const [viewport, api] = useEmblaCarousel({ loop: true, breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } } });
   const sync = useCallback(() => setIndex(api?.selectedScrollSnap() ?? 0), [api]);
   useEffect(() => {
     if (!api) return;
@@ -201,7 +201,7 @@ export default function AmTemplateFeatures({ features }: { features: readonly Te
             <div key={feature.id} className="am-detail-fslide" role="group" aria-roledescription="슬라이드" aria-label={`${position + 1} / ${count} ${feature.label}`} aria-hidden={index !== position}>
               <div className="am-detail-fstage" data-kind={feature.kind}>
                 {/* Only the current screen and its neighbours are loaded. */}
-                {Math.abs(position - index) <= 1 ? <FeatureStage feature={feature} active={index === position} visible={visible} /> : null}
+                {Math.abs(position - index) <= 1 || Math.abs(position - index) === count - 1 ? <FeatureStage feature={feature} active={index === position} visible={visible} /> : null}
               </div>
               <div className="am-detail-ftext"><h3>{feature.title}</h3><p>{feature.description}</p></div>
             </div>
@@ -211,8 +211,8 @@ export default function AmTemplateFeatures({ features }: { features: readonly Te
       <div className="am-detail-fnav">
         {/* The black button above already shows where you are, so the place in the row is only read out. */}
         <span role="status" aria-live="polite" aria-atomic="true">{features[index]?.label} {index + 1} / {count}</span>
-        <button type="button" aria-label="이전 기능" disabled={index === 0} onClick={() => api?.scrollPrev()}><ChevronLeft size={20} aria-hidden="true" /></button>
-        <button type="button" aria-label="다음 기능" disabled={index === count - 1} onClick={() => api?.scrollNext()}><ChevronRight size={20} aria-hidden="true" /></button>
+        <button type="button" aria-label="이전 기능" onClick={() => api?.scrollPrev()}><ChevronLeft size={20} aria-hidden="true" /></button>
+        <button type="button" aria-label="다음 기능" onClick={() => api?.scrollNext()}><ChevronRight size={20} aria-hidden="true" /></button>
       </div>
     </div>
   </>;
