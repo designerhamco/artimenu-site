@@ -74,7 +74,7 @@ import AboutDraftSections, { EventDraftSections } from "@/components/mypage/menu
 import { MENU_FIELD_LIMITS } from "@/lib/menu-limits";
 import { getTemplateContentLimits } from "@/lib/template-content-limits";
 import type { AiCreditBalance } from "@/lib/ai-credits";
-import { buildDiningStarterSample } from "@/lib/template-starter-preview";
+import { buildStarterResetSample } from "@/lib/template-starter-preview";
 import { getFirstCompleteStarterFeaturedSlide, getStarterPageSettings, getStarterPreset, resolveStarterFeaturedSlides } from "@/lib/menu-starter-presets";
 import CoverDraftToggleSection from "@/components/mypage/menu-editor/CoverDraftToggleSection";
 import CoverDeviceVisibilityFields from "@/components/mypage/menu-editor/CoverDeviceVisibilityFields";
@@ -1647,8 +1647,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   const featuredSlideMaxSlides = Math.max(1, Math.min(5, Math.trunc(templateCapabilities.featuredItemMaxSlides ?? 1)));
   const templateEditorLabels = getTemplateEditorLabels(site.template_key);
   const menuManagementStarterPreset = getStarterPreset(site.template_key, site.restaurant_category, site.template_category, getSavedMenuDesign(site.template_key, site.settings)?.id);
-  const diningStarterSample = isAubeTableTemplate(site.template_key)
-    ? buildDiningStarterSample(site.template_key as Parameters<typeof buildDiningStarterSample>[0], getSavedMenuDesign(site.template_key, site.settings)?.id)
+  const starterResetSample = isAubeTableTemplate(site.template_key) || site.template_key === "display_menu_a"
+    ? buildStarterResetSample(site.template_key as Parameters<typeof buildStarterResetSample>[0], getSavedMenuDesign(site.template_key, site.settings)?.id)
     : null;
   const canConfigurePcTabletLayoutMode = supportsPcTabletLayoutMode(site.template_key);
   const pcTabletLayoutMode = getPcTabletLayoutModeFromPageSettings(site.page_settings, site.template_key);
@@ -2901,7 +2901,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     itemImageVisibility={getMenuItemImageVisibility(site.settings)}
                     editorLabels={menuManagementLabels}
                     starterPreset={menuManagementStarterPreset}
-                    diningStarterSample={diningStarterSample}
+                    starterResetSample={starterResetSample}
                     canConfigurePcTabletLayoutMode={!useBasicEditorLayout && canConfigurePcTabletLayoutMode}
                     pcTabletLayoutMode={pcTabletLayoutMode}
                     canUseDisplayVideoUpload={displayVideoUploadAccess.canUse}
