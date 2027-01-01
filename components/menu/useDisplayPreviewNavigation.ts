@@ -15,8 +15,9 @@ export function useDisplayPreviewNavigation(iframeRef: RefObject<HTMLIFrameEleme
   useEffect(() => {
     if (!pages) return;
     const iframe = iframeRef.current;
+    // A design change in the editor swaps the iframe element, so always listen to the current one.
     const receive = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin || event.source !== iframe?.contentWindow || event.data?.type !== DISPLAY_PREVIEW_STATE) return;
+      if (event.origin !== window.location.origin || event.source !== iframeRef.current?.contentWindow || event.data?.type !== DISPLAY_PREVIEW_STATE) return;
       const index = pages.findIndex(page => page.id === event.data.pageId);
       const locale = event.data.locale;
       if (index < 0 || !SUPPORTED_LOCALES.includes(locale)) return;

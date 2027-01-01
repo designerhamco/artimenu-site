@@ -5,7 +5,7 @@ import { getDisplayPhoneView, getDisplayPreviewPageNumber } from "./display-prev
 import { buildStarterPreviewData } from "./template-starter-preview";
 import { applyTemplatePreviewOptions } from "./template-preview-data";
 import { applyPreviewDesign } from "./menu-preview-design";
-import { buildTemplatePreviewUrl } from "./menu-preview-devices";
+import { buildMenuPreviewUrl, buildTemplatePreviewUrl } from "./menu-preview-devices";
 import { getCustomTypographySettings, mergeTypographySettings } from "./template-typography-presets";
 
 test("display page selection rejects missing, fractional and out-of-range pages", () => {
@@ -76,4 +76,26 @@ test("touch keeps the Display controls for a few seconds while a mouse leaving h
   const renderer = source("../components/menu-templates/DisplayMenuA.tsx");
   assert.match(renderer, /DISPLAY_TOUCH_CONTROLS_MS = 5_000/);
   assert.match(renderer, /event\.pointerType === "touch"\) hideLater\(\);\s*else hide\(\);/);
+});
+
+test("a saved Display opens on a phone in the same preview workspace as the other menus", () => {
+  const page = source("../app/mypage/menus/[menuId]/preview/page.tsx");
+  assert.match(page, /<DisplaySavedPreview[\s\S]*toolbarIdentity=\{toolbarIdentity\}/);
+  assert.match(page, /<DisplayActualView[\s\S]*designEditor: isDesignEditor/);
+  assert.match(source("../components/menu/DisplaySavedPreview.tsx"), /view\.phone[\s\S]*<MenuPreviewDeviceFrame/);
+});
+
+test("the Display design editor keeps its options off the menu and its page buttons away from save on phones", () => {
+  const frame = source("../components/menu/MenuPreviewDeviceFrame.tsx");
+  assert.match(frame, /displayOptionsLayout = showsDisplayControls && areDisplayOptionsOpen \? shortScreen \? "side" : phoneWidth \? "below"/);
+  assert.match(source("../components/menu/MenuPreviewDeviceFrame.module.css"), /max-width: 359px[\s\S]*data-display-editor-toolbar[\s\S]*\.displayPages \{ order: 1; flex: 1 0 100%; \}/);
+});
+
+test("saved Display actual-view links keep the page, language and unsaved design", () => {
+  const url = new URL(buildMenuPreviewUrl("menu", { page: "3", lang: "en" }, { actual: true, embedded: true, detached: true, designEditor: true, designPreview: "{}" }), "https://example.test");
+  assert.deepEqual(["page", "lang", "view", "editDesign", "designPreview"].map(key => url.searchParams.get(key)), ["3", "en", "actual", "1", "{}"]);
+});
+
+test("page state keeps arriving after a design change replaces the framed menu", () => {
+  assert.match(source("../components/menu/useDisplayPreviewNavigation.ts"), /event\.source !== iframeRef\.current\?\.contentWindow/);
 });

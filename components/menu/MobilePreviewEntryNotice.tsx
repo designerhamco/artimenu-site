@@ -17,16 +17,22 @@ function subscribeSeen(onChange:()=>void) {
 }
 const getServerSeenSnapshot=()=>true;
 
-/** Preview workspace only; actual tabs, embedded previews and QR menus omit it. */
-export default function MobilePreviewEntryNotice() {
+/** True while the phone entry notice is still to be closed, so another hint can wait its turn instead of stacking on it. */
+export function useMobilePreviewEntryOpen() {
   const device=useSyncExternalStore(subscribeMenuPreviewAccess,getMenuPreviewAccessDevice,getServerMenuPreviewAccessDevice);
   const seen=useSyncExternalStore(subscribeSeen,getSeenSnapshot,getServerSeenSnapshot);
+  return device==="phone"&&!seen;
+}
+
+/** Preview workspace only; actual tabs, embedded previews and QR menus omit it. */
+export default function MobilePreviewEntryNotice() {
+  const open=useMobilePreviewEntryOpen();
   const dismiss=()=>{
     seenThisVisit=true;
     try {sessionStorage.setItem(SESSION_KEY,"seen");} catch { /* Closing must still work in restricted browsers. */ }
     window.dispatchEvent(new Event(SEEN_EVENT));
   };
-  return <Dialog open={device==="phone"&&!seen} onOpenChange={open=>{if(!open)dismiss();}}>
+  return <Dialog open={open} onOpenChange={next=>{if(!next)dismiss();}}>
     <DialogContent layer="preview" data-preview-mobile-entry="">
       <DialogHeader reserveCloseButton>
         <DialogTitle>PC에서 더 편하게 볼 수 있어요</DialogTitle>
