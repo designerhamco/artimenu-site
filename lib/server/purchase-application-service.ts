@@ -297,11 +297,15 @@ export async function requirePurchaseApplicationAdmin() {
 /** 오래 기다린 신청부터 보여 준다. */
 export async function loadPurchaseApplicationQueue(status: Extract<PurchaseApplicationStatus, "reviewing" | "approved" | "rejected">, page = 1) {
   await requirePurchaseApplicationAdmin();
-  const { data, error, count } = await createAdminClient().from(TABLE)
-    .select("id, status, representative_name, applicant_relation, applicant_name, submitted_at, order_payload, slug", { count: "exact" })
-    .eq("status", status).order("submitted_at").order("id").range((page - 1) * 50, page * 50 - 1);
-  if (error) throw new PurchaseApplicationError("신청 목록을 불러오지 못했어요.", 500);
-  return { rows: data.map(({ order_payload, ...row }) => ({ ...row, menuName: getMenuName({ order_payload, slug: row.slug }) })), total: count ?? 0 };
+  const count = (value: string) => createAdminClient().from(TABLE).select("id", { count: "exact", head: true }).eq("status", value);
+  const [reviewing, approved, rejected, list] = await Promise.all([count("reviewing"), count("approved"), count("rejected"), createAdminClient().from(TABLE)
+    .select("id, status, representative_name, applicant_relation, applicant_name, submitted_at, order_payload, slug, business_profiles(business_name)")
+    .eq("status", status).order("submitted_at").order("id").range((page - 1) * 50, page * 50 - 1)]);
+  if (list.error || reviewing.error || approved.error || rejected.error) throw new PurchaseApplicationError("신청 목록을 불러오지 못했어요.", 500);
+  return {
+    rows: list.data.map(({ order_payload, business_profiles, ...row }) => ({ ...row, businessName: business_profiles?.business_name || getMenuName({ order_payload, slug: row.slug }) })),
+    counts: { reviewing: reviewing.count ?? 0, approved: approved.count ?? 0, rejected: rejected.count ?? 0 },
+  };
 }
 
 export async function loadPurchaseApplicationDetail(id: string) {

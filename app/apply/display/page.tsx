@@ -52,6 +52,7 @@ export default async function ApplyDisplayPage({
         initialRecoverSubscriptionId={getSingleSearchParam(resolvedSearchParams.recoverSubscriptionId)}
         initialTemplateKey={getSingleSearchParam(resolvedSearchParams.template)}
         initialMenuDesignId={getSingleSearchParam(resolvedSearchParams.design)}
+        initialChanging={resolvedSearchParams.change === "1"}
       />
     );
   }

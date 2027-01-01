@@ -18,7 +18,7 @@
 | --- | --- | --- |
 | 결제 연동 방식 | 포트원 V2 SDK·REST. 카드 빌링키 발급(`requestIssueBillingKey`, `billingKeyMethod: "CARD"`) 후 서버가 빌링키로 결제 | `components/apply/ApplyOrderForm.tsx`, `components/mypage/BusinessPlanConvertPanel.tsx`, `lib/portone-billing.ts` |
 | PG사 | NHN KCP (포트원 채널). 약관·개인정보 처리방침에 포트원·NHN KCP를 결제 위탁사로 이미 적어 둠 | `lib/legal-documents.ts`, `app/privacy/page.tsx`, [알림톡 PG 문의](alimtalk-pg-review-request.md) |
-| 환경 변수(이름만) | `NEXT_PUBLIC_PORTONE_STORE_ID`, `NEXT_PUBLIC_PORTONE_CHANNEL_KEY`(일반 결제: AI 크레딧·알림톡 충전 등), `NEXT_PUBLIC_PORTONE_BILLING_CHANNEL_KEY`(정기결제), `PORTONE_API_SECRET`, `PORTONE_MOCK_ENABLED`(운영 외 모의) | `lib/portone.ts` |
+| 환경 변수(이름만) | `NEXT_PUBLIC_PORTONE_STORE_ID`, `NEXT_PUBLIC_PORTONE_CHANNEL_KEY`(일반 결제: AI 크레딧·알림톡 충전 등), `NEXT_PUBLIC_PORTONE_BILLING_CHANNEL_KEY`(정기결제), `NEXT_PUBLIC_PORTONE_IDENTITY_CHANNEL_KEY`(대표자 휴대폰 본인인증, 없으면 서류 확인만), `PORTONE_API_SECRET`, `PORTONE_MOCK_ENABLED`(운영 외 모의) | `lib/portone.ts` |
 | 갱신 청구 | 매일 04:00 KST Cron이 저장된 빌링키로 청구. 실제 청구는 `ENABLE_SUBSCRIPTION_CRON_EXECUTE` 스위치가 따로 결정 | [구독·결제 상태 계약](subscription-payment-state-contract.md) |
 | 30일 무료 | 빌링키만 등록하고 첫 청구는 30일 뒤 | 같은 문서 |
 | 지금까지 확인 | 사용자 직접 결제창 검수: 4,900원 승인·메뉴판 생성, KCP_V2 채널 타입 **TEST** | `docs/task-queue.md` |
