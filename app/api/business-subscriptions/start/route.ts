@@ -3,6 +3,7 @@ import { getDisplayStarterDesignId } from "@/lib/display-starter-design";
 import { initializePurchasedMenuDesign } from "@/lib/server/menu-plan-design-service";
 import { NextResponse } from "next/server";
 
+import { BUSINESS_STOP_MESSAGES, getBusinessStopReason } from "@/lib/business-operating-status";
 import { getSubscriptionProduct, type SubscriptionProduct } from "@/lib/billing-products";
 import { CONSENT_POLICY_VERSION } from "@/lib/consent-records";
 import {
@@ -74,6 +75,7 @@ type BusinessProfile = {
   business_registration_number: string | null;
   business_name: string | null;
   representative_name: string | null;
+  business_status: string | null;
   verification_status: string | null;
 };
 
@@ -667,7 +669,7 @@ async function getVerifiedBusinessProfile(
 ) {
   const { data, error } = await adminSupabase
     .from("business_profiles")
-    .select("id, user_id, business_registration_number, business_name, representative_name, verification_status")
+    .select("id, user_id, business_registration_number, business_name, representative_name, business_status, verification_status")
     .eq("id", businessProfileId)
     .eq("user_id", userId)
     .maybeSingle();
@@ -2061,6 +2063,22 @@ export async function POST(request: Request) {
       productKey: product.productKey,
       billingCycle: product.billingCycle,
       safeDebug: { ...baseDebug, verificationStatus: businessProfile.verification_status },
+    });
+  }
+
+  const businessStopReason = getBusinessStopReason(businessProfile.business_status);
+
+  if (businessStopReason) {
+    return jsonStepError({
+      step: "business_profile_verified_check",
+      debugCode: "BUSINESS_NOT_OPERATING",
+      message: BUSINESS_STOP_MESSAGES[businessStopReason],
+      status: 403,
+      userId: user.id,
+      mode,
+      productKey: product.productKey,
+      billingCycle: product.billingCycle,
+      safeDebug: baseDebug,
     });
   }
 

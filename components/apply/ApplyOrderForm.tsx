@@ -38,6 +38,7 @@ import {
   type AmApplyHint,
 } from "@/components/renewal/AmApply";
 import "./apply-checkout.css";
+import { BUSINESS_NOT_OPERATING_TITLE, type BusinessStopReason } from "@/lib/business-operating-status";
 import { isBusinessFreeTrialProduct } from "@/lib/business-free-trial";
 import {
   getDiningProductTier,
@@ -139,6 +140,7 @@ type BusinessVerificationResponse = {
   businessStatus?: string | null;
   taxType?: string | null;
   verifiedAt?: string | null;
+  stopReason?: BusinessStopReason | null;
   message?: string;
 };
 
@@ -190,7 +192,7 @@ type BusinessVerificationState =
   | { type: "idle"; message: string }
   | { type: "checking"; message: string }
   | { type: "verified"; message: string; result: BusinessVerificationResponse }
-  | { type: "failed"; message: string };
+  | { type: "failed"; message: string; stopReason?: BusinessStopReason | null };
 
 type FormState = {
   buyerType: BuyerType;
@@ -1443,6 +1445,7 @@ export default function ApplyOrderForm({
         setBusinessVerificationState({
           type: "failed",
           message: result.message ?? "입력한 사업자 정보가 국세청 정보와 일치하지 않습니다.",
+          stopReason: result.stopReason,
         });
         return;
       }
@@ -2265,7 +2268,7 @@ export default function ApplyOrderForm({
                 </AmApplyFields>
                 <AmApplyVerify
                   state={verifyState}
-                  title={verifyState === "verified" ? "사업자 인증 완료" : verifyState === "failed" ? "사업자 인증에 실패했어요" : "사업자 인증이 필요해요"}
+                  title={verifyState === "verified" ? "사업자 인증 완료" : verifyState === "failed" ? businessVerificationState.type === "failed" && businessVerificationState.stopReason ? BUSINESS_NOT_OPERATING_TITLE : "사업자 인증에 실패했어요" : "사업자 인증이 필요해요"}
                   message={verifiedResult
                     ? [verifiedResult.businessStatus, verifiedResult.taxType, verifiedResult.verifiedAt ? `${new Date(verifiedResult.verifiedAt).toLocaleDateString("ko-KR")} 확인` : null].filter(Boolean).join(" · ") || businessVerificationState.message
                     : verifyState === "idle"

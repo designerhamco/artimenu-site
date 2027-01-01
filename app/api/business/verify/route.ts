@@ -183,6 +183,19 @@ export async function POST(request: Request) {
     }
   }
 
+  if (normalizedResponse.stopReason) {
+    // 전에 인증한 같은 사업자라면 저장된 상태도 최신으로 맞춘다. 구매·복구 API가 이 값을 다시 본다.
+    const { error } = await adminSupabase
+      .from("business_profiles")
+      .update(({
+        business_status: normalizedResponse.businessStatus ?? (normalizedResponse.stopReason === "closed" ? "폐업자" : "휴업자"),
+        last_verified_at: new Date().toISOString(),
+      }) as never)
+      .eq("user_id", user.id)
+      .eq("business_registration_number", normalizedInput.businessRegistrationNumber);
+    if (error) console.error("[business-verify] status refresh failed", error.message);
+  }
+
   try {
     await recordVerificationHistory({
       userId: user.id,
@@ -201,6 +214,7 @@ export async function POST(request: Request) {
       {
         ok: false,
         verified: false,
+        stopReason: normalizedResponse.stopReason,
         message: normalizedResponse.message,
       },
       { status: 400 }
