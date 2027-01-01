@@ -6,9 +6,18 @@ import { buildPreviewTimeSale } from "./preview-time-sale";
 import { getTemplateCapabilities } from "./template-capabilities";
 import { getTemplatePreviewOptionGroups, getTemplatePreviewOptionOverride } from "./template-preview-options";
 import { getStarterPreset } from "./menu-starter-presets";
+import { getStarterCoverPhotos } from "./starter-cover-photos";
 import { getStarterPreviewPhotoLookup, STARTER_PHOTO_PLACEHOLDER } from "./starter-sample-photos";
 import { applyStarterPreviewLocalization } from "./template-demo-data/starter-preview-localization";
 import { getDefaultDesignReview } from "./menu-design-policy";
+
+function starterItemPlace(pages: ReturnType<typeof getStarterPreset>["pages"], name: string) {
+  for (const [page, { categories }] of pages.entries()) for (const [category, { items }] of categories.entries()) {
+    const item = items.findIndex(entry => entry.name === name);
+    if (item >= 0) return `${page}-${category}-${item}`;
+  }
+  return null;
+}
 
 /** Catalog preview only. Never imported by saved-menu/public customer routes. */
 export function applyTemplatePreviewOptions(source: MenuPageData, query: TemplatePreviewQuery): MenuPageData {
@@ -49,8 +58,14 @@ export function applyTemplatePreviewOptions(source: MenuPageData, query: Templat
     ...(enabled("coverPreview") ? { menu_cover_visible_pc: true, menu_cover_visible_tablet: true, menu_cover_visible_mobile: true } : {}),
   });
   if (enabled("coverPreview") === true && !data.featuredSlides?.length && capabilities.menuCover.coverMode === "section") {
-    data.menuSite.cover_image_url ||= "/placeholders/starter/default-basic-cover.svg";
-    data.featuredSlides = [{ id: "catalog-preview-cover", imageUrl: data.menuSite.cover_image_url, featuredItemId: data.pageSettings.featured_item_enabled ? sample?.id ?? null : null, sortOrder: 0 }];
+    const withProduct = enabled("featuredPreview") ?? data.pageSettings.featured_item_enabled;
+    const covers = getStarterCoverPhotos(source.menuSite.template_key);
+    data.menuSite.cover_image_url ||= covers[0]?.imageUrl ?? "/placeholders/starter/default-basic-cover.svg";
+    data.featuredSlides = covers.length ? covers.map((cover, index) => {
+      // Matched by place in the starter, so translated names keep the right product.
+      const at = starterItemPlace(getStarterPreset(source.menuSite.template_key, source.menuSite.restaurant_category, source.menuSite.template_category, designId).pages, cover.menu);
+      return { id: `catalog-preview-cover-${index}`, imageUrl: cover.imageUrl, featuredItemId: withProduct ? data.items.find(item => at && item.id.endsWith(`-item-${at}`))?.id ?? null : null, sortOrder: index };
+    }) : [{ id: "catalog-preview-cover", imageUrl: data.menuSite.cover_image_url, featuredItemId: data.pageSettings.featured_item_enabled ? sample?.id ?? null : null, sortOrder: 0 }];
   }
   if (enabled("featuredPreview") !== undefined) {
     data.pageSettings.featured_item_enabled = enabled("featuredPreview")!;
