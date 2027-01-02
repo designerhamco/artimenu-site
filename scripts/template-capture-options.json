@@ -1,0 +1,17 @@
+{
+  "looks": {
+    "cream": { "page": "#F4ECDD", "title": "#A3341C", "ink": "#2B211C", "sub": "#6E5F55" },
+    "navy": { "page": "#E8EEF5", "title": "#1D3B6F", "ink": "#1B2431", "sub": "#566273", "font": "serif" },
+    "green": { "page": "#E9EFE4", "title": "#1F4D3A", "ink": "#1D2A24", "sub": "#55655D", "font": "sans" },
+    "pink": { "page": "#FBE9EC", "title": "#8C1F44", "ink": "#2B1D22", "sub": "#73575F", "font": "serif" },
+    "yellow": { "page": "#FBE9A9", "title": "#4A2A12", "ink": "#2B211C", "sub": "#6B5634", "font": "sans" }
+  },
+  "templates": {
+    "cafe_mocha_forest_a": { "auxiliary": "#E9EFE4" },
+    "restaurant_onue_a": { "auxiliary": "#FFFFFF" },
+    "restaurant_aged_hanwoo_a": { "auxiliary": "#FFFFFF" },
+    "fast_food_pauls_burger_a": { "auxiliary": "title" },
+    "restaurant_toriclub_a": { "saleScroll": 34 },
+    "cafe_van_gogh_a": { "looks": ["green", "pink", "yellow"] }
+  }
+}

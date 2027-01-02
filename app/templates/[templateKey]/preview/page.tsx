@@ -84,6 +84,8 @@ type PageProps = {
     logoPreview?: string | string[];
     coverImagesPreview?: string | string[];
     widgetsPreview?: string | string[];
+    capture?: string | string[];
+    captureTop?: string | string[];
     coverPreview?: string | string[];
     featuredPreview?: string | string[];
     imagesPreview?: string | string[];
@@ -1171,6 +1173,7 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
     resolvedSearchParams.localeQa,
   );
   let data = applyTemplatePreviewOptions(localizedData, resolvedSearchParams);
+  if (process.env.TEMPLATE_CAPTURE === "1" && resolvedSearchParams.capture) data = (await import("@/lib/template-capture-data")).prepareTemplateCapture(data, resolvedSearchParams);
   const presentation = isMultiPagePresentationPreview(resolvedSearchParams.pagePresentation) ? "multi" : "one";
   data = { ...data, pagePresentation: presentation };
   const designDefaults = previewDesignDefaults(data);
