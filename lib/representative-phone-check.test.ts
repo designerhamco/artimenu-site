@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { parseApplyDraft, splitIdentityReturn } from "./apply-form-draft";
+import { parseApplyDraft, splitPortOneReturn } from "./apply-form-draft";
 import { createIdentityVerificationId, isIssuedIdentityVerificationId, isSamePersonName, readVerifiedName } from "./representative-phone-check";
 
 const scope = { userId: "user-a", businessProfileId: "profile-a" };
@@ -46,13 +46,13 @@ test("only a finished verification on our own channel gives a name", () => {
 });
 
 test("returning from the phone page keeps the address and reads the result once", () => {
-  const before = splitIdentityReturn("https://example.test/apply/basic?design=a%20b&template=x");
+  const before = splitPortOneReturn("https://example.test/apply/basic?design=a%20b&template=x");
   assert.equal(before.returned, null);
-  const after = splitIdentityReturn(`${before.url}&identityVerificationId=abc&identityVerificationTxId=t&transactionType=IDENTITY_VERIFICATION`);
-  assert.deepEqual(after.returned, { identityVerificationId: "abc", failed: false });
+  const after = splitPortOneReturn(`${before.url}&identityVerificationId=abc&identityVerificationTxId=t&transactionType=IDENTITY_VERIFICATION`);
+  assert.deepEqual(after.returned, { kind: "identity", id: "abc", failed: false });
   assert.equal(after.path, before.path);
   assert.equal(after.url, before.url);
-  const cancelled = splitIdentityReturn(`${before.url}&identityVerificationId=abc&code=FAILURE_TYPE_PG&message=cancel`);
+  const cancelled = splitPortOneReturn(`${before.url}&identityVerificationId=abc&code=FAILURE_TYPE_PG&message=cancel`);
   assert.equal(cancelled.returned?.failed, true);
   assert.equal(cancelled.url, before.url);
 });

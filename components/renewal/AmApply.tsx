@@ -66,7 +66,7 @@ export function AmApplyTiers<K extends string>({ name, value, options, onChange,
           const on = option.key === value;
           return (
             <label key={option.key} className="am-apply-tier" data-on={on || undefined}>
-              <input type="radio" name={name} value={option.key} checked={on} onChange={() => onChange(option.key)} />
+              <input type="radio" data-early="serviceTier" name={name} value={option.key} checked={on} onChange={() => onChange(option.key)} />
               {on ? <span className="am-apply-tier-mark" aria-hidden="true"><Check /></span> : null}
               <span className="am-apply-tier-head">
                 <span className="am-apply-tier-radio" aria-hidden="true" />
@@ -170,12 +170,12 @@ function consentParts(label: string) {
 export function AmApplyAgreements<K extends string>({ allChecked, onToggleAll, items, onToggle, onOpen }: { allChecked: boolean; onToggleAll: (checked: boolean) => void; items: readonly { key: K; label: string; checked: boolean }[]; onToggle: (key: K) => void; onOpen: (key: K) => void }) {
   return (
     <div className="am-apply-agree" role="group" aria-label="약관 동의">
-      <div className="am-apply-check" data-all=""><label><input type="checkbox" checked={allChecked} onChange={event => onToggleAll(event.target.checked)} /><span>전체 동의</span></label></div>
+      <div className="am-apply-check" data-all=""><label><input type="checkbox" data-early="all" checked={allChecked} onChange={event => onToggleAll(event.target.checked)} /><span>전체 동의</span></label></div>
       {items.map(item => {
         const { mark, text } = consentParts(item.label);
         return (
           <div key={item.key} className="am-apply-check">
-            <label><input type="checkbox" checked={item.checked} onChange={() => onToggle(item.key)} /><span>{mark ? <em>{mark}</em> : null}{text}</span></label>
+            <label><input type="checkbox" data-early={item.key} checked={item.checked} onChange={() => onToggle(item.key)} /><span>{mark ? <em>{mark}</em> : null}{text}</span></label>
             <button type="button" onClick={() => onOpen(item.key)} aria-label={`${text} 자세히 보기`}>보기</button>
           </div>
         );

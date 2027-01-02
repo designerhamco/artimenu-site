@@ -109,7 +109,9 @@ import { clearBusinessPurchaseAttempt, getOrCreateBusinessPurchaseAttempt, type 
 import DocumentsDialog, { type DocumentsSubmission } from "@/components/purchase-application/DocumentsDialog";
 import RepresentativeCheckRow from "@/components/purchase-application/RepresentativeCheckRow";
 import { useRepresentativePhoneCheck } from "@/components/purchase-application/useRepresentativePhoneCheck";
-import { saveApplyDraft, splitIdentityReturn, takeApplyDraft } from "@/lib/apply-form-draft";
+import { saveApplyDraft, splitPortOneReturn, takeApplyDraft, type PortOneReturn } from "@/lib/apply-form-draft";
+import { readEarlyInput } from "@/lib/early-form-input";
+import { getBillingKeyWindowFields } from "@/lib/billing-key-window";
 import { ApplicationSent, CheckBox, CheckRow } from "@/components/renewal/AmPurchaseApplication";
 import type { PurchaseApplicationView } from "@/lib/purchase-application-view";
 
@@ -158,13 +160,29 @@ type BusinessVerificationResponse = {
   freeTrialAvailable?: boolean;
 };
 
-/** 본인인증 화면에 다녀오는 동안 잠깐 두는 내용 */
+/** 본인인증·카드 등록·결제 화면에 다녀오는 동안 잠깐 두는 내용 */
 type ApplyDraft = {
   form: FormState;
   agreements: typeof initialAgreements;
   serviceTier: ServiceTier;
   verification: BusinessVerificationState;
+  promotion?: AppliedPromotionSnapshot | null;
+  /** 돌아와서 이어 갈 결제. 동의하고 누른 내용 그대로 보낸다. */
+  checkout?: PendingCheckout;
 };
+
+type SubscriptionStart = {
+  purchaseAttempt: PendingBusinessPurchaseAttempt;
+  businessProfileId: string | null | undefined;
+  productKey: PaymentProductKey | undefined;
+  billingCycle: MenuOrderPayload["billing_cycle"];
+  startWithFreeTrial: boolean;
+  order: DraftMenuOrderPayload;
+};
+
+type PendingCheckout =
+  | { kind: "billing"; start: SubscriptionStart }
+  | { kind: "payment"; paymentId: string; order: DraftMenuOrderPayload };
 
 type BillingKeyIssueResponse = {
   code?: string;
@@ -546,6 +564,18 @@ function normalizePhoneNumberParts(prefix: string, middle: string, last: string)
   return `${safePrefix}-${safeMiddle}-${safeLast}`;
 }
 
+/** 화면이 준비되기 전에 적은 글자를 직접 적은 것과 같은 모양으로 넣는다. */
+function withEarlyInput(form: FormState, text: Record<string, string>): FormState {
+  const next = { ...form };
+  for (const key of ["restaurantName", "menuName", "restaurantAddress", "buyerName", "buyerEmail", "businessName", "representativeName", "businessOpeningDate"] as const) next[key] = text[key] ?? form[key];
+  if (text.desiredSlug !== undefined) next.desiredSlug = normalizeMenuAddressInput(text.desiredSlug);
+  if (text.businessNumber !== undefined) next.businessNumber = formatBusinessNumber(text.businessNumber);
+  for (const key of ["restaurantPhone", "buyerPhone", "businessPhone"] as const) {
+    if (text[`${key}-1`] !== undefined) next[key] = normalizePhoneNumberParts(text[`${key}-0`] ?? "", text[`${key}-1`], text[`${key}-2`] ?? "");
+  }
+  return next;
+}
+
 function validatePhoneNumber(value: string) {
   const { middle, last } = parsePhoneNumber(value);
 
@@ -763,6 +793,10 @@ function readPendingPaymentCompletion() {
   }
 }
 
+function createPendingPaymentCompletion(paymentId: string, order: DraftMenuOrderPayload): PendingPaymentCompletion {
+  return { paymentId, order, savedAt: Date.now() };
+}
+
 function writePendingPaymentCompletion(pendingCompletion: PendingPaymentCompletion) {
   if (typeof window === "undefined") return;
 
@@ -963,38 +997,58 @@ export default function ApplyOrderForm({
   const phoneCheck = useRepresentativePhoneCheck({
     storeId,
     channelKey: representativeCheckEnabled ? identityChannelKey : null,
-    onLeave: () => saveApplyDraft<ApplyDraft>(userId, splitIdentityReturn(window.location.href).path, { form, agreements, serviceTier: selectedServiceTier, verification: businessVerificationState }),
-    onStay: () => { takeApplyDraft<ApplyDraft>(userId, ""); },
+    onLeave: () => keepDraft(),
+    onStay: () => dropDraft(),
     onChecked: (checkedAt) => setBusinessVerificationState((current) => current.type === "verified"
       ? { ...current, result: { ...current.result, representativeChecked: true, representativeCheckedAt: checkedAt } }
       : current),
   });
-  const completePhoneCheckRef = useRef(phoneCheck.complete);
-  useEffect(() => { completePhoneCheckRef.current = phoneCheck.complete; });
+  const resumeReturnRef = useRef<((returned: PortOneReturn, checkout: PendingCheckout | undefined) => Promise<void>) | null>(null);
+
+  // 카드 등록·결제 화면에서 뒤로 돌아오면 멈춰 있던 '처리 중'을 푼다.
+  useEffect(() => {
+    const unfreeze = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      paymentActionInFlightRef.current = false;
+      setUiState({ type: "idle", message: null });
+    };
+    window.addEventListener("pageshow", unfreeze);
+    return () => window.removeEventListener("pageshow", unfreeze);
+  }, []);
 
   useEffect(() => {
-    if (!representativeCheckEnabled) return;
     let isActive = true;
     let scrollTimer: number | undefined;
     queueMicrotask(() => {
       if (!isActive) return;
-      const { url, path, returned } = splitIdentityReturn(window.location.href);
+      const { url, path, returned } = splitPortOneReturn(window.location.href);
       const draft = takeApplyDraft<ApplyDraft>(userId, path);
       if (draft) {
         setForm((current) => ({ ...current, ...draft.form, template_key: current.template_key, template_category: current.template_category }));
         setAgreements(draft.agreements);
         setSelectedServiceTier(draft.serviceTier);
         setBusinessVerificationState(draft.verification);
+        setAppliedPromotion(draft.promotion);
+      } else {
+        const early = readEarlyInput(document);
+        setForm((current) => withEarlyInput(current, early.text));
+        setAgreements((current) => {
+          const next = { ...current };
+          for (const key of Object.keys(agreementLabels) as AgreementKey[]) next[key] = early.checks.all || (early.checks[key] ?? current[key]);
+          return next;
+        });
+        setSelectedServiceTier((current) => SERVICE_TIERS.find((tier) => tier === early.text.serviceTier) ?? current);
       }
       if (!returned) return;
       window.history.replaceState(null, "", url);
-      if (!draft) return;
-      void completePhoneCheckRef.current(returned.identityVerificationId, returned.failed);
+      if (!draft && returned.kind === "identity") return;
+      void resumeReturnRef.current?.(returned, draft?.checkout);
       // 채운 내용으로 화면 높이가 바뀐 뒤에 내려간다.
-      scrollTimer = window.setTimeout(() => document.getElementById("representative-check")?.scrollIntoView({ block: "center", behavior: "instant" }), 100);
+      const target = returned.kind === "identity" ? "representative-check" : "apply-checkout-message";
+      scrollTimer = window.setTimeout(() => document.getElementById(target)?.scrollIntoView({ block: "center", behavior: "instant" }), 100);
     });
     return () => { isActive = false; window.clearTimeout(scrollTimer); };
-  }, [representativeCheckEnabled, userId]);
+  }, [userId]);
 
   useEffect(() => {
     let isActive = true;
@@ -1500,7 +1554,45 @@ export default function ApplyOrderForm({
 
     clearPendingPaymentCompletion();
     setPendingPaymentCompletion(null);
-    router.push(`/success?${result.menuSiteId ? `menuSiteId=${encodeURIComponent(result.menuSiteId)}` : `slug=${encodeURIComponent(result.slug ?? payload.desiredSlug)}`}`);
+    router.push(`/success?${result.menuSiteId ? `menuSiteId=${encodeURIComponent(result.menuSiteId)}` : `slug=${encodeURIComponent(result.slug ?? orderPayload.desiredSlug)}`}`);
+  }
+
+  function keepDraft(checkout?: PendingCheckout) {
+    saveApplyDraft<ApplyDraft>(userId, splitPortOneReturn(window.location.href).path, {
+      form, agreements, serviceTier: selectedServiceTier, verification: businessVerificationState, promotion: appliedPromotion, checkout,
+    });
+  }
+
+  /** 화면을 떠나지 않고 창만 닫혔을 때 둔 내용을 지운다. */
+  function dropDraft() {
+    takeApplyDraft<ApplyDraft>(userId, "");
+  }
+
+  async function finishSubscription(billingKey: string, start: SubscriptionStart) {
+    // 다시 누르더라도 같은 구매 번호를 쓰게 한다.
+    businessPurchaseAttemptRef.current = start.purchaseAttempt;
+    setUiState({
+      type: "loading",
+      message: start.startWithFreeTrial
+        ? "결제수단을 연결하고 30일 무료체험을 시작하고 있습니다."
+        : "빌링키로 첫 결제를 요청하고 있습니다.",
+    });
+
+    const result = await startBusinessSubscription(billingKey, start);
+
+    clearBusinessPurchaseAttempt();
+    businessPurchaseAttemptRef.current = null;
+    router.push(`/success?${result.menuSiteId ? `menuSiteId=${encodeURIComponent(result.menuSiteId)}` : `slug=${encodeURIComponent(result.slug ?? start.order.desiredSlug)}`}`);
+  }
+
+  async function finishPayment(paymentId: string, order: DraftMenuOrderPayload) {
+    const pendingCompletion = createPendingPaymentCompletion(paymentId, order);
+
+    writePendingPaymentCompletion(pendingCompletion);
+    setPendingPaymentCompletion(pendingCompletion);
+    setRecoveryPaymentIdInput(paymentId);
+    setUiState({ type: "loading", message: "서버에서 결제를 검증하고 신청 정보를 생성하고 있습니다." });
+    await completePayment(paymentId, order);
   }
 
   async function retryApprovedPaymentCompletion() {
@@ -1628,19 +1720,17 @@ export default function ApplyOrderForm({
     return details.length > 0 ? `${baseMessage}\n${details.join("\n")}` : baseMessage;
   }
 
-  async function startBusinessSubscription(billingKey: string, purchaseAttemptId: string) {
+  async function startBusinessSubscription(billingKey: string, start: SubscriptionStart) {
+    const { purchaseAttemptId } = start.purchaseAttempt;
     const requestBody = {
       mode: "new",
       billingKey,
-      businessProfileId:
-        businessVerificationState.type === "verified"
-          ? businessVerificationState.result.businessProfileId
-          : null,
+      businessProfileId: start.businessProfileId,
       purchaseAttemptId,
-      productKey: activeProduct.product_key,
-      billingCycle: activeProduct.billing_cycle,
-      startWithFreeTrial: shouldStartFreeTrial,
-      order: payload,
+      productKey: start.productKey,
+      billingCycle: start.billingCycle,
+      startWithFreeTrial: start.startWithFreeTrial,
+      order: start.order,
     };
     let response = await fetch("/api/business-subscriptions/start", {
       method: "POST",
@@ -1652,7 +1742,7 @@ export default function ApplyOrderForm({
     let result = (await response.json()) as BusinessSubscriptionResponse;
     const canRecoverExistingAttempt =
       !response.ok &&
-      !shouldStartFreeTrial &&
+      !start.startWithFreeTrial &&
       ["PURCHASE_ATTEMPT_INCOMPLETE", "PURCHASE_ATTEMPT_REQUIRES_RECOVERY"].includes(result.debugCode ?? "");
 
     if (canRecoverExistingAttempt) {
@@ -1672,7 +1762,7 @@ export default function ApplyOrderForm({
           billingCycle: requestBody.billingCycle,
           recoverPaymentId: getInitialSubscriptionPaymentId(purchaseAttemptId),
           recoverSubscriptionId: purchaseAttemptId,
-          order: payload,
+          order: start.order,
         }),
       });
       result = (await response.json()) as BusinessSubscriptionResponse;
@@ -1924,10 +2014,15 @@ export default function ApplyOrderForm({
         purchaseAttemptContext,
         businessPurchaseAttemptRef.current
       );
-      businessPurchaseAttemptRef.current = {
-        purchaseAttemptId,
-        contextKey: purchaseAttemptContext,
-        savedAt: Date.now(),
+      const purchaseAttempt = { purchaseAttemptId, contextKey: purchaseAttemptContext, savedAt: Date.now() };
+      businessPurchaseAttemptRef.current = purchaseAttempt;
+      const subscriptionStart: SubscriptionStart = {
+        purchaseAttempt,
+        businessProfileId: businessVerificationState.result.businessProfileId,
+        productKey: activeProduct.product_key,
+        billingCycle: activeProduct.billing_cycle,
+        startWithFreeTrial: shouldStartFreeTrial,
+        order: payload,
       };
 
       const canUseDisplayCheckoutQaMock =
@@ -1938,11 +2033,7 @@ export default function ApplyOrderForm({
           setUiState({ type: "loading", message: "신청 정보를 확인하고 결제를 준비하고 있습니다." });
 
           try {
-            const result = await startBusinessSubscription(createMockDisplayBillingKey(), purchaseAttemptId);
-
-            clearBusinessPurchaseAttempt();
-            businessPurchaseAttemptRef.current = null;
-            router.push(`/success?${result.menuSiteId ? `menuSiteId=${encodeURIComponent(result.menuSiteId)}` : `slug=${encodeURIComponent(result.slug ?? payload.desiredSlug)}`}`);
+            await finishSubscription(createMockDisplayBillingKey(), subscriptionStart);
           } catch (error) {
             setUiState({
               type: "error",
@@ -1963,10 +2054,12 @@ export default function ApplyOrderForm({
 
       try {
         const PortOne = await import("@portone/browser-sdk/v2");
+        keepDraft({ kind: "billing", start: subscriptionStart });
         const issueResponse = await PortOne.requestIssueBillingKey({
           storeId,
           channelKey: billingChannelKey,
           billingKeyMethod: "CARD",
+          ...getBillingKeyWindowFields(activeProduct.name),
           customer: {
             id: userId,
             email: payload.buyerEmail,
@@ -1995,8 +2088,14 @@ export default function ApplyOrderForm({
           },
         } as unknown as Parameters<typeof PortOneSdk.requestIssueBillingKey>[0]);
         const issueResult = issueResponse as BillingKeyIssueResponse | null | undefined;
+        // 화면을 옮겨 가는 방식에서는 결과가 오지 않는다. 돌아온 뒤 resumeReturn이 잇는다.
+        if (!issueResponse) {
+          setUiState({ type: "idle", message: null });
+          return;
+        }
+        dropDraft();
 
-        if (!issueResponse || issueResult?.code) {
+        if (issueResult?.code) {
           throw new Error(issueResult?.message ?? "빌링키 발급이 취소되었거나 실패했습니다.");
         }
 
@@ -2006,19 +2105,9 @@ export default function ApplyOrderForm({
           throw new Error("빌링키 발급 결과를 확인하지 못했습니다.");
         }
 
-        setUiState({
-          type: "loading",
-          message: shouldStartFreeTrial
-            ? "결제수단을 연결하고 30일 무료체험을 시작하고 있습니다."
-            : "빌링키로 첫 결제를 요청하고 있습니다.",
-        });
-
-        const result = await startBusinessSubscription(billingKey, purchaseAttemptId);
-
-        clearBusinessPurchaseAttempt();
-        businessPurchaseAttemptRef.current = null;
-        router.push(`/success?${result.menuSiteId ? `menuSiteId=${encodeURIComponent(result.menuSiteId)}` : `slug=${encodeURIComponent(result.slug ?? payload.desiredSlug)}`}`);
+        await finishSubscription(billingKey, subscriptionStart);
       } catch (error) {
+        dropDraft();
         setUiState({
           type: "error",
           message: error instanceof Error ? error.message : "사업자 자동결제 처리 중 알 수 없는 오류가 발생했습니다.",
@@ -2120,6 +2209,7 @@ export default function ApplyOrderForm({
         totalAmount: checkoutAmount,
         currency: activeProduct.currency,
         payMethod: "CARD",
+        redirectUrl: splitPortOneReturn(window.location.href).url,
         customer: {
           customerId: userId,
           fullName: payload.buyerName,
@@ -2149,36 +2239,57 @@ export default function ApplyOrderForm({
         },
       } as unknown as Parameters<typeof PortOneSdk.requestPayment>[0];
 
+      keepDraft({ kind: "payment", paymentId, order: payload });
       const payment = await PortOne.requestPayment(paymentRequest);
 
+      // 화면을 옮겨 가는 방식에서는 결과가 오지 않는다. 돌아온 뒤 resumeReturn이 잇는다.
       if (!payment) {
-        setUiState({ type: "error", message: "결제가 완료되지 않았습니다. 결제창이 닫혔거나 리디렉션 방식으로 진행 중일 수 있습니다." });
+        setUiState({ type: "idle", message: null });
         return;
       }
+      dropDraft();
 
       if (payment.code) {
         setUiState({ type: "error", message: payment.message ?? "결제가 취소되었거나 실패했습니다." });
         return;
       }
 
-      const pendingCompletion = {
-        paymentId: payment.paymentId,
-        order: payload,
-        savedAt: Date.now(),
-      } satisfies PendingPaymentCompletion;
-
-      writePendingPaymentCompletion(pendingCompletion);
-      setPendingPaymentCompletion(pendingCompletion);
-      setRecoveryPaymentIdInput(payment.paymentId);
-      setUiState({ type: "loading", message: "서버에서 결제를 검증하고 신청 정보를 생성하고 있습니다." });
-      await completePayment(payment.paymentId, payload);
+      await finishPayment(payment.paymentId, payload);
     } catch (error) {
+      dropDraft();
       setUiState({
         type: "error",
         message: error instanceof Error ? error.message : "결제 처리 중 알 수 없는 오류가 발생했습니다.",
       });
     }
   }
+
+  /** 휴대폰에서 포트원 화면에 다녀온 뒤 이어 간다. 이 탭에서 시작한 결제만 잇는다. */
+  async function resumeReturn(returned: PortOneReturn, checkout: PendingCheckout | undefined) {
+    if (returned.kind === "identity") return phoneCheck.complete(returned.id, returned.failed);
+    if (paymentActionInFlightRef.current) return;
+    paymentActionInFlightRef.current = true;
+    try {
+      if (returned.failed) {
+        setUiState({ type: "error", message: returned.kind === "billing" ? "카드 등록을 마치지 않았어요. 결제되지 않았으니 다시 시도해 주세요." : "결제를 마치지 않았어요. 다시 시도해 주세요." });
+      } else if (returned.kind === "billing" && checkout?.kind === "billing") {
+        await finishSubscription(returned.id, checkout.start);
+      } else if (returned.kind === "payment" && checkout?.kind === "payment" && checkout.paymentId === returned.id) {
+        await finishPayment(returned.id, checkout.order);
+      } else if (returned.kind === "billing") {
+        setUiState({ type: "error", message: "적던 내용을 찾지 못해 이어 가지 못했어요. 결제되지 않았으니 내용을 확인하고 다시 시작해 주세요." });
+      } else {
+        setRecoveryPaymentIdInput(normalizeRecoverablePaymentId(returned.id));
+        setUiState({ type: "error", message: "결제 결과를 이어서 처리하지 못했어요. 다시 결제하지 말고 1:1 문의로 알려 주세요." });
+      }
+    } catch (error) {
+      setUiState({ type: "error", message: error instanceof Error ? error.message : "결제 처리 중 알 수 없는 오류가 발생했습니다." });
+    } finally {
+      paymentActionInFlightRef.current = false;
+    }
+  }
+
+  useEffect(() => { resumeReturnRef.current = resumeReturn; });
 
   const activeAgreementLabels = activeProduct.product_key === personalTrialBasicProduct.product_key ? personalTrialAgreementLabels : agreementLabels;
   const activeAgreementDetails = activeProduct.product_key === personalTrialBasicProduct.product_key ? personalTrialAgreementDetails : agreementDetails;
@@ -2308,52 +2419,52 @@ export default function ApplyOrderForm({
                 ]}>
                   <div className="am-apply-address" data-state={visibleSlugState.type === "available" ? "ok" : slugFailed ? "error" : undefined}>
                     <span>{publicUrlPrefix}</span>
-                    <input id="apply-slug" value={form.desiredSlug} onChange={(event) => updateField("desiredSlug", event.target.value)} maxLength={40} placeholder="gangnam-cafe" aria-invalid={slugFailed} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+                    <input id="apply-slug" data-early="desiredSlug" value={form.desiredSlug} onChange={(event) => updateField("desiredSlug", event.target.value)} maxLength={40} placeholder="gangnam-cafe" aria-invalid={slugFailed} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
                   </div>
                 </AmApplyField>
                 <AmApplyField label="매장명" htmlFor="apply-store-name" required hints={fieldHints(form.restaurantName, restaurantNameError, "손님이 보는 메뉴판에 표시돼요.")}>
-                  <AmInput id="apply-store-name" value={form.restaurantName} onChange={(event) => updateField("restaurantName", event.target.value)} aria-invalid={Boolean(form.restaurantName.trim() && restaurantNameError)} />
+                  <AmInput id="apply-store-name" data-early="restaurantName" value={form.restaurantName} onChange={(event) => updateField("restaurantName", event.target.value)} aria-invalid={Boolean(form.restaurantName.trim() && restaurantNameError)} />
                 </AmApplyField>
                 <AmApplyField label="관리용 이름" htmlFor="apply-menu-name" required hints={fieldHints(form.menuName, menuNameError, "내 메뉴판 목록에서 나만 보는 이름이에요.")}>
-                  <AmInput id="apply-menu-name" value={form.menuName} onChange={(event) => updateField("menuName", event.target.value)} aria-invalid={Boolean(form.menuName.trim() && menuNameError)} />
+                  <AmInput id="apply-menu-name" data-early="menuName" value={form.menuName} onChange={(event) => updateField("menuName", event.target.value)} aria-invalid={Boolean(form.menuName.trim() && menuNameError)} />
                 </AmApplyField>
                 <AmApplyField label="매장 전화번호" required hints={fieldHints(form.restaurantPhone, restaurantPhoneError)}>
-                  <MenuPhone label="매장 전화번호" value={form.restaurantPhone} onChange={(value) => updateField("restaurantPhone", value)} invalid={Boolean(form.restaurantPhone.trim() && restaurantPhoneError)} />
+                  <MenuPhone name="restaurantPhone" label="매장 전화번호" value={form.restaurantPhone} onChange={(value) => updateField("restaurantPhone", value)} invalid={Boolean(form.restaurantPhone.trim() && restaurantPhoneError)} />
                 </AmApplyField>
                 <AmApplyField label="매장 주소" htmlFor="apply-store-address" hints={restaurantAddressError ? [{ tone: "error", text: restaurantAddressError }] : []}>
-                  <AmInput id="apply-store-address" value={form.restaurantAddress} onChange={(event) => updateField("restaurantAddress", event.target.value)} maxLength={MENU_FIELD_LIMITS.menuSites.restaurantAddress} placeholder="예: 서울 성동구 연무장길 12" aria-invalid={Boolean(restaurantAddressError)} />
+                  <AmInput id="apply-store-address" data-early="restaurantAddress" value={form.restaurantAddress} onChange={(event) => updateField("restaurantAddress", event.target.value)} maxLength={MENU_FIELD_LIMITS.menuSites.restaurantAddress} placeholder="예: 서울 성동구 연무장길 12" aria-invalid={Boolean(restaurantAddressError)} />
                 </AmApplyField>
               </AmApplyFields>
             </AmApplyStep>
             <AmApplyStep number={2 + stepOffset} title="구매자 정보" titleId="apply-step-buyer">
               <AmApplyFields>
                 <AmApplyField label="담당자명" htmlFor="apply-buyer-name" required hints={fieldHints(form.buyerName, buyerNameError)}>
-                  <AmInput id="apply-buyer-name" value={form.buyerName} onChange={(event) => updateField("buyerName", event.target.value)} maxLength={30} autoComplete="name" aria-invalid={Boolean(form.buyerName.trim() && buyerNameError)} />
+                  <AmInput id="apply-buyer-name" data-early="buyerName" value={form.buyerName} onChange={(event) => updateField("buyerName", event.target.value)} maxLength={30} autoComplete="name" aria-invalid={Boolean(form.buyerName.trim() && buyerNameError)} />
                 </AmApplyField>
                 <AmApplyField label="담당자 연락처" required hints={fieldHints(form.buyerPhone, buyerPhoneError)}>
-                  <MenuPhone label="담당자 연락처" value={form.buyerPhone} onChange={(value) => updateField("buyerPhone", value)} invalid={Boolean(form.buyerPhone.trim() && buyerPhoneError)} />
+                  <MenuPhone name="buyerPhone" label="담당자 연락처" value={form.buyerPhone} onChange={(value) => updateField("buyerPhone", value)} invalid={Boolean(form.buyerPhone.trim() && buyerPhoneError)} />
                 </AmApplyField>
                 <AmApplyField label="담당자 이메일" htmlFor="apply-buyer-email" required wide hints={fieldHints(form.buyerEmail, buyerEmailError, "결제 안내를 이 이메일로 보내드려요.")}>
-                  <AmInput id="apply-buyer-email" type="email" value={form.buyerEmail} onChange={(event) => updateField("buyerEmail", event.target.value)} autoComplete="email" aria-invalid={Boolean(form.buyerEmail.trim() && buyerEmailError)} />
+                  <AmInput id="apply-buyer-email" data-early="buyerEmail" type="email" value={form.buyerEmail} onChange={(event) => updateField("buyerEmail", event.target.value)} autoComplete="email" aria-invalid={Boolean(form.buyerEmail.trim() && buyerEmailError)} />
                 </AmApplyField>
               </AmApplyFields>
               {isBusinessBuyer ? <>
                 <AmApplySub title="사업자 정보" chip={activeProductRequiresBusinessVerification ? "사업자 전용 상품" : undefined} />
                 <AmApplyFields>
                   <AmApplyField label="상호명" htmlFor="apply-business-name" required hints={fieldHints(form.businessName, businessNameError)}>
-                    <AmInput id="apply-business-name" value={form.businessName} onChange={(event) => updateField("businessName", event.target.value)} maxLength={50} placeholder="아티메뉴카페" aria-invalid={Boolean(form.businessName.trim() && businessNameError)} />
+                    <AmInput id="apply-business-name" data-early="businessName" value={form.businessName} onChange={(event) => updateField("businessName", event.target.value)} maxLength={50} placeholder="아티메뉴카페" aria-invalid={Boolean(form.businessName.trim() && businessNameError)} />
                   </AmApplyField>
                   <AmApplyField label="대표자명" htmlFor="apply-representative" required hints={fieldHints(form.representativeName, representativeNameError, "사업자등록증에 적힌 대표자명")}>
-                    <AmInput id="apply-representative" value={form.representativeName} onChange={(event) => updateField("representativeName", event.target.value)} maxLength={30} placeholder="홍길동" aria-invalid={Boolean(form.representativeName.trim() && representativeNameError)} />
+                    <AmInput id="apply-representative" data-early="representativeName" value={form.representativeName} onChange={(event) => updateField("representativeName", event.target.value)} maxLength={30} placeholder="홍길동" aria-invalid={Boolean(form.representativeName.trim() && representativeNameError)} />
                   </AmApplyField>
                   <AmApplyField label="사업자등록번호" htmlFor="apply-business-number" required hints={fieldHints(form.businessNumber, businessNumberError)}>
-                    <AmInput id="apply-business-number" value={form.businessNumber} onChange={(event) => updateField("businessNumber", event.target.value)} inputMode="numeric" maxLength={12} placeholder="123-45-67890" aria-invalid={Boolean(form.businessNumber.trim() && businessNumberError)} />
+                    <AmInput id="apply-business-number" data-early="businessNumber" value={form.businessNumber} onChange={(event) => updateField("businessNumber", event.target.value)} inputMode="numeric" maxLength={12} placeholder="123-45-67890" aria-invalid={Boolean(form.businessNumber.trim() && businessNumberError)} />
                   </AmApplyField>
                   <AmApplyField label="개업일자" htmlFor="apply-opening-date" required hints={fieldHints(form.businessOpeningDate, businessOpeningDateError)}>
-                    <AmInput id="apply-opening-date" value={form.businessOpeningDate} onChange={(event) => updateField("businessOpeningDate", event.target.value)} placeholder="2024-01-15 또는 20240115" aria-invalid={Boolean(form.businessOpeningDate.trim() && businessOpeningDateError)} />
+                    <AmInput id="apply-opening-date" data-early="businessOpeningDate" value={form.businessOpeningDate} onChange={(event) => updateField("businessOpeningDate", event.target.value)} placeholder="2024-01-15 또는 20240115" aria-invalid={Boolean(form.businessOpeningDate.trim() && businessOpeningDateError)} />
                   </AmApplyField>
                   <AmApplyField label="사업장 연락처" hints={fieldHints(form.businessPhone, businessPhoneError)}>
-                    <MenuPhone label="사업장 연락처" value={form.businessPhone} onChange={(value) => updateField("businessPhone", value)} invalid={Boolean(form.businessPhone.trim() && businessPhoneError)} />
+                    <MenuPhone name="businessPhone" label="사업장 연락처" value={form.businessPhone} onChange={(value) => updateField("businessPhone", value)} invalid={Boolean(form.businessPhone.trim() && businessPhoneError)} />
                   </AmApplyField>
                 </AmApplyFields>
                 {representativeCheckEnabled ? (
@@ -2459,7 +2570,7 @@ export default function ApplyOrderForm({
               ) : null}
               {uiState.message ? (
                 <AmNotice tone={uiState.type === "error" ? "error" : uiState.type === "success" ? "success" : "info"} role={uiState.type === "error" ? "alert" : "status"}>
-                  <span className="am-apply-message">{uiState.message}</span>
+                  <span id="apply-checkout-message" className="am-apply-message">{uiState.message}</span>
                 </AmNotice>
               ) : null}
               <AmApplyCta note={shouldStartFreeTrial ? "결제수단만 등록하고, 오늘은 결제되지 않아요" : undefined}>
@@ -3250,7 +3361,7 @@ export default function ApplyOrderForm({
           )}
 
           {uiState.message && (
-            <div className={`mt-6 whitespace-pre-line rounded-none border p-4 text-copy font-medium leading-relaxed ${getUiStateClassName(uiState.type)}`}>{uiState.message}</div>
+            <div id="apply-checkout-message" className={`mt-6 whitespace-pre-line rounded-none border p-4 text-copy font-medium leading-relaxed ${getUiStateClassName(uiState.type)}`}>{uiState.message}</div>
           )}
 
           {canShowPaymentCompletionRecovery && (
@@ -3551,16 +3662,16 @@ function PhoneInput({
 }
 
 /** Renewal look of the three-part phone input (Basic · Dining purchase); same value format as PhoneInput. */
-function MenuPhone({ label, value, onChange, invalid }: { label: string; value: string; onChange: (value: string) => void; invalid: boolean }) {
+function MenuPhone({ name, label, value, onChange, invalid }: { name: "restaurantPhone" | "buyerPhone" | "businessPhone"; label: string; value: string; onChange: (value: string) => void; invalid: boolean }) {
   const { prefix, middle, last } = parsePhoneNumber(value);
   const update = (nextPrefix: string, nextMiddle: string, nextLast: string) => onChange(normalizePhoneNumberParts(nextPrefix, nextMiddle, nextLast));
   return (
     <div className="am-apply-phone">
-      <AmSelect value={prefix} aria-label={`${label} 앞자리`} onChange={(event) => update(event.target.value, middle, last)}>
+      <AmSelect data-early={`${name}-0`} value={prefix} aria-label={`${label} 앞자리`} onChange={(event) => update(event.target.value, middle, last)}>
         {phonePrefixes.map((phonePrefix) => <option key={phonePrefix} value={phonePrefix}>{phonePrefix}</option>)}
       </AmSelect>
-      <AmInput value={middle} aria-label={`${label} 중간 번호`} onChange={(event) => update(prefix, getDigits(event.target.value, 4), last)} inputMode="numeric" maxLength={4} placeholder="1234" aria-invalid={invalid} />
-      <AmInput value={last} aria-label={`${label} 끝 번호`} onChange={(event) => update(prefix, middle, getDigits(event.target.value, 4))} inputMode="numeric" maxLength={4} placeholder="5678" aria-invalid={invalid} />
+      <AmInput data-early={`${name}-1`} value={middle} aria-label={`${label} 중간 번호`} onChange={(event) => update(prefix, getDigits(event.target.value, 4), last)} inputMode="numeric" maxLength={4} placeholder="1234" aria-invalid={invalid} />
+      <AmInput data-early={`${name}-2`} value={last} aria-label={`${label} 끝 번호`} onChange={(event) => update(prefix, middle, getDigits(event.target.value, 4))} inputMode="numeric" maxLength={4} placeholder="5678" aria-invalid={invalid} />
     </div>
   );
 }

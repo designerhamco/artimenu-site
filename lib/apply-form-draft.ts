@@ -1,25 +1,38 @@
-/** 휴대폰에서 본인인증 화면에 다녀오는 동안 적던 내용을 이 탭에만 잠깐 둔다. */
+/** 휴대폰에서 본인인증·카드 등록·결제 화면에 다녀오는 동안 적던 내용을 이 탭에만 잠깐 둔다. */
 const STORAGE_KEY = "artimenu:apply-draft:v1";
 const MAX_AGE_MS = 30 * 60 * 1000;
-const RETURN_PARAMS = ["identityVerificationId", "identityVerificationTxId", "transactionType", "code", "message", "pgCode", "pgMessage"];
+const RETURN_PARAMS = ["identityVerificationId", "identityVerificationTxId", "billingKey", "billingIssueToken", "paymentId", "paymentToken", "txId", "transactionType", "code", "message", "pgCode", "pgMessage"];
 
 type Draft<T> = { userId: string; path: string; savedAt: number; value: T };
 
-/** 본인인증이 주소 뒤에 붙인 값을 나눈다. 인증 번호가 없으면 평소 방문이다. */
-export function splitIdentityReturn(href: string) {
+export type PortOneReturn = { kind: "identity" | "billing" | "payment"; id: string; failed: boolean };
+
+/**
+ * 포트원이 주소 뒤에 붙인 값을 나눈다. 번호가 없으면 평소 방문이다.
+ * 카드 등록은 실패해도 billingKey가 함께 오므로 failed를 먼저 봐야 한다.
+ */
+export function splitPortOneReturn(href: string) {
   const url = new URL(href);
-  const identityVerificationId = url.searchParams.get("identityVerificationId");
-  const failed = Boolean(url.searchParams.get("code"));
-  if (identityVerificationId) RETURN_PARAMS.forEach(name => url.searchParams.delete(name));
+  const identity = url.searchParams.get("identityVerificationId");
+  const billing = url.searchParams.get("billingKey");
+  const payment = url.searchParams.get("paymentId");
+  const id = identity || billing || payment;
+  const returned: PortOneReturn | null = id
+    ? { kind: identity ? "identity" : billing ? "billing" : "payment", id, failed: Boolean(url.searchParams.get("code")) }
+    : null;
+  if (returned) RETURN_PARAMS.forEach(name => url.searchParams.delete(name));
+  // 포트원은 돌아올 때 주소 값의 순서를 바꾼다. 늘 같은 순서로 맞춰야 적던 내용을 다시 찾는다.
+  url.searchParams.sort();
   url.search = url.searchParams.toString();
-  return { url: url.toString(), path: url.pathname + url.search, returned: identityVerificationId ? { identityVerificationId, failed } : null };
+  url.hash = "";
+  return { url: url.toString(), path: url.pathname + url.search, returned };
 }
 
 export function saveApplyDraft<T>(userId: string, path: string, value: T) {
   try {
     window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ userId, path, savedAt: Date.now(), value } satisfies Draft<T>));
   } catch {
-    // 저장하지 못해도 인증은 할 수 있다. 돌아온 뒤 다시 적으면 된다.
+    // 저장하지 못해도 인증과 결제 화면은 열 수 있다. 돌아온 뒤 다시 적으면 된다.
   }
 }
 
