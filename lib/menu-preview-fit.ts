@@ -25,20 +25,20 @@ function isSidewaysPhone(width: number, height: number) {
 }
 
 /** The monitor a PC preview stands in (2027-01-03): its bezel, and the stand below it. Measured on the unscaled screen. */
-export const PC_PREVIEW_MONITOR = { bezel: 12, stand: 56 } as const;
+export const PC_PREVIEW_MONITOR = { bezel: 12, wallBezel: 16, stand: 56 } as const;
 
 /** Fit the whole device screen into the canvas; renderer rules stay independent. A wall-mounted Display has no stand. */
 export function fitMenuPreviewFrame(available: { width: number; height: number; viewportWidth?: number; viewportHeight?: number; device?: MenuPreviewDevice; wallMounted?: boolean }, frame: { width: number; height: number }) {
   const viewportWidth = available.viewportWidth ?? available.width;
   let border = 10, stand = 0;
-  // PC shows the whole 1440 by 900 screen scaled, so a low window or the toolbar never crops the design (2027-01-02).
+  // PC shows the whole screen (1440 by 900, a Display 1920 by 1080) scaled, so a low window or the toolbar never crops the design (2027-01-02).
   if (available.device === "pc") {
     if (isSidewaysPhone(viewportWidth, available.viewportHeight ?? available.height)) {
       return { width: available.width, height: available.height, scale: available.width && available.height ? 1 : 0, displayWidth: available.width, displayHeight: available.height, stand };
     }
     // Phones need every pixel: no monitor around the screen.
     const phone = viewportWidth < MENU_PREVIEW_PRESENTATION.compactBreakpoint;
-    border = phone ? 0 : PC_PREVIEW_MONITOR.bezel;
+    border = phone ? 0 : available.wallMounted ? PC_PREVIEW_MONITOR.wallBezel : PC_PREVIEW_MONITOR.bezel;
     stand = phone || available.wallMounted ? 0 : PC_PREVIEW_MONITOR.stand;
   }
   const width = frame.width + border * 2;

@@ -265,7 +265,7 @@ export default function MenuPreviewDeviceFrame(
     });
   };
   const layoutMode = normalizePcTabletLayoutMode(Array.isArray(query.layoutMode) ? query.layoutMode[0] : query.layoutMode, templateKey);
-  const frame = getMenuPreviewFrame(device, orientation);
+  const frame = getMenuPreviewFrame(device, orientation, templateKey);
   const previewLabel = showsDisplayControls ? "디스플레이" : frame.label;
   const orientationLabel =
     device === "tablet" ? MENU_PREVIEW_ORIENTATIONS[orientation] : null;
@@ -359,10 +359,13 @@ export default function MenuPreviewDeviceFrame(
   // Display on a phone: options open below the menu (upright) or beside it (sideways), so each change stays visible.
   const displayOptionsLayout = showsDisplayControls && areDisplayOptionsOpen ? shortScreen ? "side" : phoneWidth ? "below" : undefined : undefined;
   // Beside the options the remaining width is too narrow for a live TV layout; show the whole screen scaled down instead.
-  const fittedFrame = fitMenuPreviewFrame({ ...canvasSize, viewportWidth: displayOptionsLayout === "side" ? canvasSize.width : canvasSize.viewportWidth, device, wallMounted: isDisplayMenuTemplate(templateKey) }, frame);
   const gutter = (canvasSize.viewportWidth - canvasSize.width) / 2;
   const optionsPanelWidth = Math.min(384, Math.max(320, canvasSize.viewportWidth * .22));
-  const optionsOffset = hasDisplayOptions && areDisplayOptionsOpen && wideOptions ? getPreviewOffset(canvasSize.width, fittedFrame.displayWidth, optionsPanelWidth + gutter) : 0;
+  const besideOptions = hasDisplayOptions && areDisplayOptionsOpen && wideOptions;
+  // A 16:9 Display fills the width, so it shrinks beside the open panel instead of hiding menu names under it.
+  const fitWidth = besideOptions && isDisplayMenuTemplate(templateKey) ? Math.max(0, canvasSize.width - optionsPanelWidth - gutter) : canvasSize.width;
+  const fittedFrame = fitMenuPreviewFrame({ ...canvasSize, width: fitWidth, viewportWidth: displayOptionsLayout === "side" ? canvasSize.width : canvasSize.viewportWidth, device, wallMounted: isDisplayMenuTemplate(templateKey) }, frame);
+  const optionsOffset = besideOptions ? getPreviewOffset(canvasSize.width, fittedFrame.displayWidth, optionsPanelWidth + gutter) : 0;
   const entryNoticeOpen = useMobilePreviewEntryOpen();
   const [displayGuideOpen, setDisplayGuideOpen] = useState(true);
   const showToolbar = phoneBar || isToolbarOpen;
@@ -391,7 +394,7 @@ export default function MenuPreviewDeviceFrame(
   });
 
   return (
-    <main className={`${styles.workspace} h-screen overflow-hidden bg-[var(--ui-surface-muted)] text-black`} data-preview-device={device} data-has-options={hasDisplayOptions ? "true" : "false"} data-options-open={areDisplayOptionsOpen ? "true" : "false"} data-toolbar-open={showToolbar ? "true" : "false"} data-phone-bar={phoneBar ? "" : undefined} data-display-preview={isDisplayPreview ? "" : undefined} data-display-options-layout={displayOptionsLayout}
+    <main className={`${styles.workspace} h-screen overflow-hidden bg-[var(--ui-surface-muted)] text-black`} data-preview-device={device} data-preview-wall={isDisplayMenuTemplate(templateKey) ? "" : undefined} data-has-options={hasDisplayOptions ? "true" : "false"} data-options-open={areDisplayOptionsOpen ? "true" : "false"} data-toolbar-open={showToolbar ? "true" : "false"} data-phone-bar={phoneBar ? "" : undefined} data-display-preview={isDisplayPreview ? "" : undefined} data-display-options-layout={displayOptionsLayout}
       style={{ "--preview-options-top": `${showToolbar ? toolbarHeight + 16 : 44}px`, "--preview-toolbar-space": `${showToolbar ? toolbarHeight : 0}px` } as CSSProperties}>
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[80] flex flex-col items-center">
         <header ref={toolbarRef}

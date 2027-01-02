@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fitMenuPreviewFrame, getPreviewOffset } from "./menu-preview-fit";
+import { DISPLAY_TEMPLATE_KEYS } from "./display-template-keys";
 import { getMenuPreviewFrame } from "./menu-preview-devices";
 
 test("tablet and phone fit the canvas with preserved source ratios and a wide-screen ceiling", () => {
@@ -54,10 +55,10 @@ test("unmeasured previews stay hidden and actual source dimensions are never mut
   for(const device of ["pc","tablet","mobile"] as const) assert.equal(fitMenuPreviewFrame({width:0,height:0,viewportWidth:1440,device},getMenuPreviewFrame(device,"landscape")).scale,0);
 });
 
-test("a Display is wall-mounted: the same bezel without the PC stand", () => {
-  const fit=fitMenuPreviewFrame({width:1400,height:700,viewportWidth:1440,viewportHeight:800,device:"pc",wallMounted:true},getMenuPreviewFrame("pc","landscape"));
-  assert.deepEqual([fit.width,fit.height,fit.stand],[1464,924,0]);
-  assert.ok(Math.abs(fit.displayHeight-700)<1e-6);
+test("a Display is a wall-mounted 16:9 TV without the PC stand", () => {
+  const fit=fitMenuPreviewFrame({width:1400,height:700,viewportWidth:1440,viewportHeight:800,device:"pc",wallMounted:true},getMenuPreviewFrame("pc","landscape","display_bakery_a"));
+  assert.deepEqual([fit.width,fit.height,fit.stand],[1952,1112,0]);
+  assert.ok(Math.abs(fit.displayWidth-1400)<1e-6 || Math.abs(fit.displayHeight-700)<1e-6);
 });
 
 test("in one window the PC looks larger than the tablet and the tablet larger than the phone", () => {
@@ -73,4 +74,13 @@ test("every Display template is wall-mounted in the preview, not only the first 
   const source=readFileSync("components/menu/MenuPreviewDeviceFrame.tsx","utf8");
   assert.match(source,/wallMounted: isDisplayMenuTemplate\(templateKey\)/);
   assert.doesNotMatch(source,/"display_menu_a"/);
+});
+
+test("every Display previews at the TV ratio while Basic and Dining keep the PC screen", () => {
+  for (const key of DISPLAY_TEMPLATE_KEYS) {
+    const frame=getMenuPreviewFrame("pc","landscape",key);
+    assert.deepEqual([frame.width,frame.height],[1920,1080]);
+  }
+  const pc=getMenuPreviewFrame("pc","landscape","dining_wild_crust_a");
+  assert.deepEqual([pc.width,pc.height],[1440,900]);
 });
