@@ -332,14 +332,14 @@ div.am-st-prepay-help ol { margin: 0; padding-left: 18px; }
 
 
 /* ---- Part 2: editorial look ---- */
-/* Settings list: white box, chosen row gray with a 2px black left edge (My Page, editor). */
+/* Settings list: white box, chosen row gray with a black left edge (--ds-nav-edge, as in My Page). */
 .am.am-ops-shell.am-ops-shell .am-st.am-st .am-st-setlayout { gap: 20px; }
 .am.am-ops-shell.am-ops-shell .am-st.am-st .am-st-setnav { gap: 0; padding: 8px 0; border-radius: 4px; background: #fff; }
 .am.am-ops-shell.am-ops-shell .am-st.am-st .am-st-setnav-list { gap: 0; }
 .am.am-ops-shell.am-ops-shell .am-st.am-st .am-st-setnav-item { height: 44px; min-height: 44px; padding: 0 16px; border-radius: 0; background: none; box-shadow: none; font-size: 14px; font-weight: 400; color: #333; }
 .am.am-ops-shell.am-ops-shell .am-st.am-st .am-st-setnav-item .am-st-setnav-icon { color: #777; }
 .am.am-ops-shell.am-ops-shell .am-st.am-st .am-st-setnav-item:hover:not([aria-disabled="true"]) { background: #f6f6f6; color: #000; }
-.am.am-ops-shell.am-ops-shell .am-st.am-st .am-st-setnav-item:is([aria-selected="true"], [aria-current="page"]) { background: #f6f6f6; box-shadow: inset 2px 0 #000; color: #000; font-weight: 700; }
+.am.am-ops-shell.am-ops-shell .am-st.am-st .am-st-setnav-item:is([aria-selected="true"], [aria-current="page"]) { background: #f6f6f6; box-shadow: inset var(--ds-nav-edge) 0 #000; color: #000; font-weight: 700; }
 .am.am-ops-shell.am-ops-shell .am-st.am-st .am-st-setnav-item:is([aria-selected="true"], [aria-current="page"]) .am-st-setnav-icon { color: #000; }
 .am.am-ops-shell.am-ops-shell .am-st.am-st .am-st-setnav-item > small { font-size: 12px; font-weight: 400; color: #999; }
 .am.am-ops-shell.am-ops-shell .am-st.am-st .am-st-setnav > :is([role="tablist"], nav) + nav { margin: 8px 16px 0; padding: 8px 0 0; border-top: 1px solid #e2e2e2; border-left: 0; }

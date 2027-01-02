@@ -230,9 +230,9 @@ main[data-page-canvas] { background-color: transparent; }
   .site-account-sidebar[data-sidebar-style="panel"] .site-account-nav { gap: .125rem; border: 0; background: transparent; padding: 0; }
   .site-account-sidebar[data-sidebar-style="panel"] .site-account-nav .site-nav-item { justify-content: flex-start; gap: .75rem; min-height: var(--ui-control-height-md); border-radius: var(--ui-radius-field); padding: .5rem .75rem; }
   .site-account-sidebar[data-sidebar-style="panel"] .site-nav-item-icon { display: block; }
-  /* Design standard ⑬: the selected row is the gray face with a black 2px edge on the left, like the editor step rail. */
+  /* Design standard ⑬: the selected row is the gray face with a black edge on the left (--ds-nav-edge), shared by every side menu. */
   .site-account-sidebar[data-sidebar-style="panel"] .site-account-nav .site-nav-item-active,
-  .site-account-sidebar[data-sidebar-style="panel"] .site-account-nav .site-nav-item-active:hover { border-start-start-radius: 0; border-end-start-radius: 0; background: var(--ui-surface-muted); color: var(--ui-text); box-shadow: inset 2px 0 0 var(--ui-text); }
+  .site-account-sidebar[data-sidebar-style="panel"] .site-account-nav .site-nav-item-active:hover { border-start-start-radius: 0; border-end-start-radius: 0; background: var(--ui-surface-muted); color: var(--ui-text); box-shadow: inset var(--ds-nav-edge) 0 0 var(--ui-text); }
   .site-account-sidebar[data-sidebar-style="panel"] > .site-mypage-sign-out { border-top: 1px solid var(--ui-border-subtle); padding-top: var(--site-space-copy); }
   /* Sheet ⑬: rows are regular #333, only the chosen row is bold. */
   .site-account-sidebar[data-sidebar-style="panel"] .site-account-nav .site-nav-item:not(.site-nav-item-disabled) { font-weight: var(--font-weight-regular); }

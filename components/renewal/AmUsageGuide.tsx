@@ -77,7 +77,6 @@ function GuideSide({ plan, openId }: { plan: GuidePlan; openId?: string }) {
   const sections = sectionsOf(plan);
   return (
     <nav className="am-ug-side" aria-label="가이드 목록">
-      <a href="#guide-list" aria-current={openId ? undefined : "true"}>전체 가이드</a>
       {GUIDE_CATEGORIES.map(category => {
         const guides = sections.filter(section => getGuideCard(plan, section.id).category === category.id);
         if (!guides.length) return null;
@@ -256,7 +255,7 @@ export default function AmUsageGuide({ initialPlan = "basic", help }: { initialP
             <div className="am-ug-main">
               {open ? (
                 <>
-                  <a href="#guide-list" className="am-ug-back"><ChevronLeft size={18} aria-hidden="true" />전체 가이드</a>
+                  <a href="#guide-list" className="am-ug-back"><ChevronLeft size={18} aria-hidden="true" />목록으로</a>
                   <GuideArticle key={open.id} section={open.section} plan={open.plan} os={os} onOsChange={setOs} />
                 </>
               ) : <GuideList plan={plan} />}
