@@ -67,7 +67,7 @@ test("터치 기기에 PC F11이나 완전한 전체 화면을 약속하지 않�
 });
 
 test("display connection guide splits smart TV and 일반 모니터 steps", () => {
-  const connection = getGuideSections("display", "windows", "chrome")[2];
+  const connection = getGuideSections("display", "windows", "chrome").find(section => section.id === "connection")!;
   assert.equal(connection.id, "connection");
   assert.deepEqual(connection.screens?.map(screen => [screen.id, screen.label]), [["tv", "스마트 TV"], ["monitor", "일반 모니터"]]);
   assert.deepEqual(connection.steps, connection.screens?.[0].steps);
@@ -98,8 +98,8 @@ test("display fullscreen button steps add the page buttons, the fallback stays t
 
 test("display tab has no 크기 조정 guide because the menu fits the screen itself", () => {
   const display = getGuideSections("display", "windows", "chrome");
-  assert.deepEqual(display.map(section => section.id), ["publish", "page", "connection", "fullscreen"]);
-  assert.match(display[3].note ?? "", /자동으로 맞춰지므로 브라우저 배율을 바꿀 필요가 없어요/);
+  assert.deepEqual(display.map(section => section.id), ["publish", "page", "design", "language", "connection", "fullscreen"]);
+  assert.match(display[5].note ?? "", /자동으로 맞춰지므로 브라우저 배율을 바꿀 필요가 없어요/);
   assert.ok(getGuideSections("basic", "windows", "chrome").some(section => section.id === "zoom"));
 });
 
@@ -112,7 +112,7 @@ test("fullscreen guides say other browsers work too", () => {
 
 test("card terminal guide: Basic · Dining only, the way that needs no connection", () => {
   const basic = getGuideSections("basic", "windows", "chrome");
-  const card = basic.at(-1);
+  const card = basic.find(section => section.id === "card");
   assert.equal(card?.id, "card");
   assert.equal(card?.screens, undefined);
   assert.match(JSON.stringify(card?.steps), /결제하기.*금액을 입력.*결제했어요/);
@@ -122,19 +122,21 @@ test("card terminal guide: Basic · Dining only, the way that needs no connectio
 
 test("베이직과 다이닝은 탭이 따로이고, 커버 · 페이지 · 코스는 다이닝에만 있다", () => {
   const ids = (plan: "basic" | "dining" | "display") => getGuideSections(plan, "windows", "chrome").map(section => section.id);
-  const common = ["order-option", "time-sale", "price-column", "fullscreen", "zoom", "table", "order-on", "counter", "kitchen", "calls", "card"];
+  const menu = ["order-option", "time-sale", "price-column"], rest = ["fullscreen", "zoom", "table", "order-on", "counter", "kitchen", "calls", "card", "staff"];
   assert.deepEqual(GUIDE_PLANS.map(plan => plan.label), ["베이직", "다이닝", "디스플레이"]);
-  assert.deepEqual(ids("basic"), ["publish", ...common]);
-  assert.deepEqual(ids("dining"), ["publish", "cover", "page", "course", ...common]);
+  assert.deepEqual(ids("basic"), ["publish", ...menu, "design", "featured", "language", ...rest]);
+  assert.deepEqual(ids("dining"), ["publish", "cover", "page", "course", ...menu, "design", "language", ...rest]);
 });
 
 const listed = () => GUIDE_TRACKS.flatMap(track => GUIDE_PLANS.flatMap(plan => getGuideGroups(track.id, plan.id).flatMap(group => group.guides)));
 
-test("세 갈래로 나누고, 베이직 · 다이닝 · 디스플레이는 메뉴판 편집에서만 다르다", () => {
-  assert.deepEqual(GUIDE_TRACKS.map(track => track.label), ["메뉴판 편집", "화면에 띄우기", "매장 운영"]);
-  for (const track of ["screen", "shop"] as const)
+test("갈래로 나누고, 베이직 · 다이닝 · 디스플레이는 메뉴판 편집에서만 다르다", () => {
+  assert.deepEqual(GUIDE_TRACKS.map(track => track.label), ["메뉴판 편집", "화면에 띄우기", "매장 운영", "마이페이지"]);
+  for (const track of ["screen", "shop", "account"] as const)
     assert.deepEqual(getGuideGroups(track, "basic"), getGuideGroups(track, "display"));
-  assert.deepEqual(getGuideGroups("edit", "display").flatMap(group => group.guides), ["display-publish", "display-page"]);
+  // 메뉴판 종류를 고르지 않는 화면에 띄우기는 묶음마다 어느 메뉴판용인지 텍스트칩으로 알린다.
+  assert.deepEqual(getGuideGroups("screen", "basic").map(group => group.plans), [["basic", "dining"], ["display"]]);
+  assert.deepEqual(getGuideGroups("edit", "display").flatMap(group => group.guides), ["display-publish", "display-page", "display-design", "display-language"]);
   for (const track of GUIDE_TRACKS)
     for (const plan of GUIDE_PLANS) assert.ok(getGuideGroups(track.id, plan.id).every(group => group.guides.length > 0));
 });
@@ -143,6 +145,7 @@ test("모든 가이드에 한 줄 소개 · 영상 길이 · 대표 그림이 �
   for (const id of new Set(listed())) {
     const { plan, section } = getGuide(id), card = getGuideCard(plan, section.id);
     assert.ok(card.line.length <= 26, `${id} line`);
+    assert.ok(section.title.length <= 14, `${id}: 왼쪽 메뉴에서 한 줄에 들어가야 한다`);
     assert.match(card.time, /^0:[0-3]\d$/, id);
     assert.ok(existsSync(`public${getGuidePoster(plan, section.id)}`), id);
     if (card.link) assert.equal(findGuide(`#${card.link.guide}`)?.id, card.link.guide, id);

@@ -12,11 +12,12 @@ import "./card-scene.css";
  */
 export type SceneProps = { startAt?: number; startPaused?: boolean; inPopup?: boolean };
 type Point = readonly [number, number];
-/** Centres of the real buttons in the 1440 × 900 captures, printed by capture-guide-shop.mjs and capture-guide-service.mjs. */
+/** Centres of the real buttons in the 1440 × 900 captures, printed by capture-guide-shop.mjs, capture-guide-service.mjs and capture-guide-staff.mjs. */
 const TAPS = {
   room: [52, 161], cell: [132, 280], name: [1195, 359], add: [1359, 359], save: [1297, 812], qr: [1231, 96], zip: [977, 347], switch: [1086, 32],
   cTable: [433, 249], cAccept: [1330, 501], cServe: [1241, 501], cPay: [1336, 816], cPaid: [879, 645], cDirect: [1340, 96],
   kStart: [277, 466], kFlag1: [676, 349], kFlag2: [676, 409], kDone: [628, 478], aCheck: [196, 353], aDone: [196, 360],
+  sInvite: [1344, 118], sCode: [505, 423], sEmail: [720, 213], sRole: [850, 415], sSend: [903, 779],
 } as const satisfies Record<string, Point>;
 
 type Tools = {

@@ -19,12 +19,13 @@ for (const plan of ['basic', 'dining', 'display']) {
   await list.waitForTimeout(1500);
   await collect();
 }
-for (const track of ['화면에 띄우기', '매장 운영']) {
-  await list.getByRole('group', { name: '가이드 종류' }).getByRole('button', { name: track }).click();
+for (const track of (await list.getByRole('group', { name: '가이드 종류' }).getByRole('button').all()).slice(1)) {
+  await track.click();
   await collect();
 }
-// 다이닝의 공통 가이드는 베이직 그림을 함께 쓴다 (만들고 공개하기는 그림이 따로 있다).
-const shared = new Set(ids.filter(id => id.startsWith('basic-') && id !== 'basic-publish').map(id => id.replace('basic-', 'dining-')));
+// 다이닝의 공통 가이드는 베이직 그림을 함께 쓴다 (OWN은 메뉴판 종류마다 그림이 따로 있다).
+const OWN = ['basic-publish', 'basic-design', 'basic-language'];
+const shared = new Set(ids.filter(id => id.startsWith('basic-') && !OWN.includes(id)).map(id => id.replace('basic-', 'dining-')));
 await list.close();
 const shots = [];
 // GUIDE_ONLY=basic-publish,basic-table 처럼 적으면 그 가이드만 찍는다.

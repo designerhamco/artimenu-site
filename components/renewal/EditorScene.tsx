@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { GuidePlan } from "@/lib/usage-guides";
 import type { SceneClock } from "./AmScenePlayer";
 import { SceneCaption, sceneCaption } from "./SceneCaption";
 import "./editor-scene.css";
@@ -59,9 +60,26 @@ export function EditorImageRow({ label, src, fit }: { label: string; src: string
   );
 }
 
+/** 메뉴판 종류마다 편집 화면의 단계 이름 (edit/page.tsx의 visibleEditorTabs). */
+export const EDITOR_STEPS: Readonly<Record<GuidePlan, readonly string[]>> = {
+  basic: ["기본 정보", "대표 영역", "메뉴판 구성", "디자인", "광고", "다국어", "공개 설정"],
+  dining: ["기본 정보", "커버 페이지", "메뉴판 구성", "디자인", "광고", "다국어", "공개 설정"],
+  display: ["기본 정보", "메뉴판 구성", "디자인", "다국어", "공개 설정"],
+};
+export const editorKicker = (plan: GuidePlan, step: string) => `${EDITOR_STEPS[plan].indexOf(step) + 1} / ${EDITOR_STEPS[plan].length} 단계`;
+
+/** The editor's step list, for `side`. Each row is `step-{name}`; `openStep` in editorStage moves between them. */
+export function EditorSteps({ plan }: { plan: GuidePlan }) {
+  return (
+    <ol className="am-steps am-es-tree">
+      {EDITOR_STEPS[plan].map((step, index) => <li key={step}><span className="am-step" data-es={`step-${step}`}><span className="am-step-dot">{index + 1}</span>{step}</span></li>)}
+    </ol>
+  );
+}
+
 const DEFAULT_TOOLS = ["카테고리", "메뉴"] as const;
 
-export function EditorStage({ tree, side, tools = DEFAULT_TOOLS, device = "phone", kicker, title, shots, caption, children }: {
+export function EditorStage({ tree, side, tools = DEFAULT_TOOLS, device = "phone", kicker, title, shots, caption, layer, children }: {
   tree?: readonly EditorTreeRow[];
   /** Shown instead of the 메뉴판 구성 list (other editor tabs). */
   side?: ReactNode;
@@ -73,6 +91,8 @@ export function EditorStage({ tree, side, tools = DEFAULT_TOOLS, device = "phone
   /** Customer screen pictures in public/guides/editor, without .jpg. */
   shots: readonly string[];
   caption: string;
+  /** Another full screen over the editor (a window it opens). */
+  layer?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -105,6 +125,7 @@ export function EditorStage({ tree, side, tools = DEFAULT_TOOLS, device = "phone
           <span className="am-btn am-btn-primary" data-es="save">저장</span>
         </div>
       </div>
+      {layer}
       <div className="am-es-phone" data-es="phone" data-device={device}>
         <div className="am-es-phone-body">
           <div className="am-es-screen" data-es="screen">
@@ -168,12 +189,12 @@ export function editorStage({ stage, scale, tickFor, wait, skipping }: SceneCloc
     on(el, false, "data-es-typing");
   };
   const shot = (name: string) => shots.forEach(item => on(q(`shot-${item}`), item === name));
-  /** Taps a point of the 390 × 780 phone capture. */
-  const touch = async ([x, y]: readonly [number, number], ms = 650) => {
+  /** Taps a point of the customer's screen: 390 × 780 on a phone, or the capture's own `size`. */
+  const touch = async ([x, y]: readonly [number, number], ms = 650, size: readonly [number, number] = [390, 780], pointer = finger) => {
     const r = q("screen").getBoundingClientRect(), s = stage.getBoundingClientRect(), k = scale();
-    on(finger, true);
-    place(finger, (r.left - s.left + (r.width * x) / 390) / k, (r.top - s.top + (r.height * y) / 780) / k);
-    await wait(ms); await press(finger);
+    on(pointer, true);
+    place(pointer, (r.left - s.left + (r.width * x) / size[0]) / k, (r.top - s.top + (r.height * y) / size[1]) / k);
+    await wait(ms); await press(pointer);
   };
   /** Marks one of a group of choice tiles. */
   const choose = (names: readonly string[], chosen: string) => names.forEach(name => q(name).setAttribute("aria-pressed", String(name === chosen)));
@@ -184,6 +205,12 @@ export function editorStage({ stage, scale, tickFor, wait, skipping }: SceneCloc
   const select = (name: string) => {
     stage.querySelectorAll(".am-es-tree [data-active]").forEach(el => on(el, false, "data-active"));
     q(name).setAttribute("data-active", "true");
+  };
+  /** Opens an editor step: its pane is `pane-{step}`, every other pane closes. */
+  const openStep = (plan: GuidePlan, step: string) => {
+    EDITOR_STEPS[plan].forEach(name => { if (name === step) q(`step-${name}`).setAttribute("aria-current", "step"); else q(`step-${name}`).removeAttribute("aria-current"); });
+    stage.querySelectorAll<HTMLElement>('[data-es^="pane-"]').forEach(pane => { pane.hidden = pane.dataset.es !== `pane-${step}`; });
+    q("kicker").textContent = editorKicker(plan, step); q("title").textContent = step;
   };
   const save = async (changes = 1) => {
     on(savebar, true, "data-dirty"); saveState.textContent = `저장하지 않은 변경 ${changes}개`;
@@ -207,5 +234,5 @@ export function editorStage({ stage, scale, tickFor, wait, skipping }: SceneCloc
     on(fade, false);
   };
   const end = async () => { on(fade, true); await tickFor(420); };
-  return { q, on, phone, cursor, finger, say, write, focus, click, type, shot, touch, choose, pick, select, save, reset, end };
+  return { q, on, phone, cursor, finger, say, write, focus, click, type, shot, touch, choose, pick, select, openStep, save, reset, end };
 }
