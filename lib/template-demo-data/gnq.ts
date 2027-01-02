@@ -74,11 +74,6 @@ export const GNQ_STARTER: StarterPreset = {
       typography: { korean_font_key: "pretendard", english_font_key: "viga", font_size_scale_key: "m" },
     },
   },
-  menu_cover_enabled: false,
-  menu_cover_visible_pc: false,
-  menu_cover_visible_tablet: false,
-  menu_cover_visible_mobile: false,
-  featured_slides: [],
   widgets: [],
   // Green rules, like the framed signs of the reference.
   decorations: { categoryUnderline: { visible: false }, categoryDivider: { visible: true, width: 2, color: GREEN } },

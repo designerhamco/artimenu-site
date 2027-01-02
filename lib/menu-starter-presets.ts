@@ -14,6 +14,7 @@ import type { Database, Json, MenuSectionKey } from "@/lib/supabase/types";
 import type { SocialLinkType } from "@/lib/social-links";
 import { CAFE_DESIGN_A_STITCH_SAMPLE } from "@/lib/template-demo-data/cafe-design-a";
 import { ONUE_STARTER } from "@/lib/template-demo-data/onue";
+import { getStarterCoverPhotos, STARTER_COVER_KEYS } from "@/lib/starter-cover-photos";
 import { AONAMI_STARTER } from "@/lib/template-demo-data/aonami";
 import { HANAGO_STARTER } from "@/lib/template-demo-data/hanago";
 import { PAULS_BURGER_STARTER } from "@/lib/template-demo-data/pauls-burger";
@@ -858,26 +859,6 @@ cafeMochaForestStarterPreset.site = {
     footer_notice_3: "디카페인 원두로 변경 가능합니다.",
   },
 };
-// Starts with the representative area off; the photos and their products are ready for when the owner turns it on.
-// 4:5 photos: this design shows the whole picture on phones, so another ratio leaves empty sides.
-cafeMochaForestStarterPreset.featured_item_name = "포레스트 모카";
-cafeMochaForestStarterPreset.featured_item_key = "forest-mocha";
-cafeMochaForestStarterPreset.menu_cover_enabled = false;
-cafeMochaForestStarterPreset.menu_cover_visible_pc = true;
-cafeMochaForestStarterPreset.menu_cover_visible_tablet = true;
-cafeMochaForestStarterPreset.menu_cover_visible_mobile = true;
-cafeMochaForestStarterPreset.featured_slides = ([
-  ["forest-mocha", "포레스트 모카"],
-  ["hazelnut-cream-latte", "헤이즐넛 크림 라떼"],
-  ["dark-chocolate-brownie", "다크 초콜릿 브라우니"],
-] as const).map(([key, name], index) => ({
-  id: `mellow-featured-${key}`,
-  image_url: `/menu-templates/cafe_mocha_forest_a/covers/${key}.webp`,
-  image_path: null,
-  featured_item_key: key,
-  featured_item_name: name,
-  sort_order: index,
-}));
 cafeMochaForestStarterPreset.time_sales = [
   {
     key: "americano-morning-deal",
@@ -1019,7 +1000,7 @@ cafeMochaForestStarterPreset.pages = [
         name: "dessert",
         section_key: "dessert_drink",
         items: [
-          item("다크 초콜릿 브라우니", 4500, "진한 다크 초콜릿을 넣어 촉촉하게 구운 브라우니", { key: "dark-chocolate-brownie", badge_label: "추천" }),
+          item("다크 초콜릿 브라우니", 4500, "진한 다크 초콜릿을 넣어 촉촉하게 구운 브라우니", { key: "dark-chocolate-brownie" }),
           item("헤이즐넛 휘낭시에", 3800, "구운 헤이즐넛과 버터 풍미가 진한 휘낭시에", { key: "hazelnut-financier" }),
           item("포레스트 티라미수", 6200, "에스프레소와 다크 카카오를 층층이 담은 티라미수", { key: "forest-tiramisu" }),
           item("헤이즐넛 쿠키", 3800, "구운 헤이즐넛과 초콜릿을 넣어 바삭하게 구운 쿠키", {key:"hazelnut-cookie"}),
@@ -1477,13 +1458,6 @@ cafeVanGoghStarterPreset.design_overrides = {
     saleText: "#FFFFFF",
   },
 };
-cafeVanGoghStarterPreset.menu_cover_enabled = false;
-cafeVanGoghStarterPreset.menu_cover_visible_pc = false;
-cafeVanGoghStarterPreset.menu_cover_visible_tablet = false;
-cafeVanGoghStarterPreset.menu_cover_visible_mobile = false;
-cafeVanGoghStarterPreset.featured_item_name = undefined;
-cafeVanGoghStarterPreset.featured_item_key = undefined;
-cafeVanGoghStarterPreset.featured_slides = [];
 cafeVanGoghStarterPreset.widgets = [];
 cafeVanGoghStarterPreset.time_sales = [
   {
@@ -2292,6 +2266,21 @@ const templateStarterPresets: Partial<Record<string, StarterPreset>> = {
   dining_wild_crust_a: WILD_CRUST_STARTER,
   cafe_noir_a: cafeNoirAStarterPreset,
 };
+
+// These designs start with the representative area off; its photos and their products are ready for when the owner turns it on.
+for (const key of STARTER_COVER_KEYS) {
+  const preset = templateStarterPresets[key]!;
+  const items = preset.pages.flatMap((page) => page.categories.flatMap((category) => category.items));
+  const slides = getStarterCoverPhotos(key).map(({ imageUrl, menu, chip }, index) => {
+    const product = items.find((candidate) => candidate.name === menu)!;
+    product.badge_label ||= chip;
+    return { id: `${key}-featured-${product.key}`, image_url: imageUrl, image_path: null, featured_item_key: product.key, featured_item_name: menu, sort_order: index };
+  });
+  Object.assign(preset, {
+    menu_cover_enabled: false, menu_cover_visible_pc: true, menu_cover_visible_tablet: true, menu_cover_visible_mobile: true,
+    featured_item_key: slides[0].featured_item_key, featured_item_name: slides[0].featured_item_name, featured_slides: slides,
+  });
+}
 
 // Full feature starters: these examples are provisioned only for new menus.
 // Existing customer data and Mocha's approved character-only widget stay intact.

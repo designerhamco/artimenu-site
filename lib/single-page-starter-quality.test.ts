@@ -334,12 +334,8 @@ test("starter-specific image and promotion presentation stays intentional", () =
   ]);
   assert.ok(vanGogh.pages[0].categories.find(category => category.key === "secondi")!.items.every(item => item.price_note === "WITH SIDE"));
   assert.equal(vanGogh.menu_cover_enabled, false);
-  assert.equal(vanGogh.menu_cover_visible_pc, false);
-  assert.equal(vanGogh.menu_cover_visible_tablet, false);
-  assert.equal(vanGogh.menu_cover_visible_mobile, false);
   assert.equal(vanGogh.site.cover_image_url, "");
-  assert.equal(vanGogh.featured_item_key, undefined);
-  assert.equal(vanGogh.featured_slides?.length, 0);
+  assert.deepEqual(vanGogh.featured_slides?.map((slide) => slide.featured_item_key), ["margherita", "burrata-caprese", "tiramisu"]);
   assert.ok(vanGogh.widgets?.every(widget => widget.type === "image_text"));
   // The renewal lives in preview-settable design values; the native defaults stay for saved menus.
   const vanGoghTypography = mergeTypographySettings("cafe_van_gogh_a");
@@ -350,11 +346,9 @@ test("starter-specific image and promotion presentation stays intentional", () =
   assert.equal(vanGogh.time_sales?.every((sale) => sale.badge_background_color === "#C8191F"), true);
   assert.equal(vanGogh.pages[0]?.categories[0]?.name, "ANTIPASTI");
   assert.equal(vanGogh.pages[0]?.categories[0]?.items[0]?.name, "부라타 카프레제");
-  assert.equal(
-    vanGogh.pages.flatMap((page) => page.categories.flatMap((category) => category.items)).some(
-      (item) => Boolean(item.badge_label?.trim()) || item.recommended === true,
-    ),
-    false,
+  assert.deepEqual(
+    vanGogh.pages.flatMap((page) => page.categories.flatMap((category) => category.items)).filter((item) => item.badge_label).map((item) => item.key),
+    ["burrata-caprese", "margherita", "tiramisu"],
   );
 
   const mochaMorningDeal = mochaForest.time_sales?.find((sale) => sale.key === "americano-morning-deal");
