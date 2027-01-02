@@ -8,17 +8,23 @@ import { AmButton } from "@/components/renewal";
 import { AmPill, AmScope, AmSectionTitle } from "@/components/renewal/account";
 import StaffInvitationForm from "@/app/mypage/staff/StaffInvitationForm";
 import StaffNicknameDialog from "@/app/mypage/staff/StaffNicknameDialog";
+import StaffPermissionDialog from "@/app/mypage/staff/StaffPermissionDialog";
 import AcceptInvitationForm from "@/app/staff/invitations/review/AcceptInvitationForm";
+import { MENU_SITE_MEMBER_ROLES, MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS, describeMenuSiteStaffPermissionChanges, resolvePermissionsForAccessRole, type MenuSiteMemberRole } from "@/lib/menu-site-permissions";
 import { buildStaffInvitationEmail } from "@/lib/staff-invitations";
 
 export const metadata = { title: "Staff fixture", robots: { index: false, follow: false } };
 
 const STAFF = { email: "minji@example.com", nickname: "홀 민지" };
 const MENUS = [{ id: "menu-1", name: "REAL MATCHA", slug: "real-matcha" }];
+const customizable = (role: string) => MENU_SITE_STAFF_CUSTOMIZABLE_PERMISSIONS.filter(permission => resolvePermissionsForAccessRole(role).has(permission));
+const ROLE_DEFAULTS = Object.fromEntries(MENU_SITE_MEMBER_ROLES.map(role => [role, customizable(role)])) as unknown as Record<MenuSiteMemberRole, readonly string[]>;
+/** 저장하지 않는다. */
+async function saveNothing() { "use server"; }
 const columns = (value: string) => ({ "--am-rows-columns": value }) as CSSProperties;
 
 /** 로컬 예시 화면만: 직원 관리와 초대 메일 · 초대 수락. 저장하거나 보내지 않는다. 모양은 app/mypage/staff, app/staff/invitations/review와 같게 둔다.
- *  ?view=empty|sent|joined|mail|review */
+ *  ?view=empty|sent|joined|adjusted|mail|review */
 export default async function StaffFixture({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   if (process.env.NODE_ENV === "production") notFound();
   const { view = "empty" } = await searchParams;
@@ -44,7 +50,7 @@ export default async function StaffFixture({ searchParams }: { searchParams: Pro
     </main>
   );
 
-  const joined = view === "joined", sent = view === "sent";
+  const adjusted = view === "adjusted", joined = adjusted || view === "joined", sent = view === "sent";
   return (
     <>
       <OfficialSiteNavbar showSupportLauncher={false} />
@@ -67,8 +73,8 @@ export default async function StaffFixture({ searchParams }: { searchParams: Pro
                     </div>
                     <span data-cell="hide-narrow">REAL MATCHA</span>
                     <span data-center=""><AmPill>홀 직원</AmPill></span>
-                    <span className="am-count am-staff-perm">역할 기본값</span>
-                    <div className="am-row-actions"><AmButton size="sm">권한 설정</AmButton><AmButton size="sm" variant="danger">접근 회수</AmButton></div>
+                    <span className="am-count am-staff-perm">{adjusted ? describeMenuSiteStaffPermissionChanges("order_staff", new Set([...resolvePermissionsForAccessRole("order_staff"), "sales.read" as const])) : "역할 기본값"}</span>
+                    <div className="am-row-actions"><StaffPermissionDialog membershipId="guide" subject={`${STAFF.nickname} · REAL MATCHA`} role="order_staff" effectivePermissions={ROLE_DEFAULTS.order_staff} roleDefaults={ROLE_DEFAULTS} roleAction={saveNothing} permissionsAction={saveNothing} /><AmButton size="sm" variant="danger">접근 회수</AmButton></div>
                   </article>
                 </div>
               ) : <div className="am-blank"><b>아직 함께 관리하는 직원이 없어요</b><span>이메일로 초대하면 메뉴 편집이나 매장 운영을 나눠 맡길 수 있어요.</span></div>}
