@@ -34,7 +34,7 @@ import { toPurchaseApplicationView } from "@/lib/purchase-application-view";
 import { getBusinessFreeTrialEligibility } from "@/lib/server/business-free-trial-eligibility";
 import { getOpenPurchaseApplication, isRepresentativeCheckEnabled } from "@/lib/server/purchase-application-service";
 import { getAccountAvatarUrl } from "@/lib/account-profile";
-import BillingHistoryPanel, { type BillingHistoryEntry } from "@/components/mypage/BillingHistoryPanel";
+import BillingHistoryPanel, { type BillingHistoryEntry, type UnpaidSubscriptionEntry } from "@/components/mypage/BillingHistoryPanel";
 import { AmNotice } from "@/components/renewal";
 import { AmBalance, AmPill, AmScope, AmSectionTitle, AmSegTabs } from "@/components/renewal/account";
 import NotificationHistorySection, { type MypageNotificationEvent } from "@/components/mypage/NotificationHistorySection";
@@ -2019,6 +2019,60 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
 
   // ?changeTier= 로 들어오면 그 메뉴판의 범위 바꾸기 창을 한 번만 연다(같은 구독의 결제 줄이 여러 개일 수 있다).
   let tierChangeAutoOpened = false;
+  /** The 구독 관리 window of one subscription: payment rows and subscriptions before their first payment share it. */
+  function getSubscriptionManagement({ subscription, menuSite, entitlement, serviceStatus, periodEnd, billingMethod, freeTrial = false }: {
+    subscription: BusinessSubscription & { id: string };
+    menuSite: MenuSite | undefined;
+    entitlement: ServiceEntitlement | undefined;
+    serviceStatus: ReturnType<typeof getBillingServiceStatus>;
+    periodEnd: string | null;
+    billingMethod: "monthly" | "yearly";
+    freeTrial?: boolean;
+  }): NonNullable<BillingHistoryEntry["subscriptionManagement"]> {
+    return {
+      subscriptionId: subscription.id,
+      productName: getServiceName(subscription.plan_type, subscription.billing_cycle, subscription.product_key, menuSite?.template_key),
+      menuName: menuSite?.name ?? "연결된 메뉴판 확인 필요",
+      menuStatus: menuSite?.status ? getStatusLabel(menuSite.status) : "상태 확인 필요",
+      amountLabel: typeof subscription.amount === "number" ? formatKrw(getMenuPlanRenewalAmount({ ...subscription, product_key: subscription.product_key ?? "", billing_cycle: subscription.billing_cycle ?? "" }, subscription.amount)) : "-",
+      billingCycleLabel: getBillingCycleLabel(subscription.billing_cycle),
+      nextBillingLabel: formatDate(subscription.next_billing_at ?? null),
+      periodEndLabel: formatDate(periodEnd),
+      status: subscription.status ?? "",
+      statusLabel: getSubscriptionStatusLabel(subscription.status),
+      cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
+      cancelRequestedLabel: formatDateTime(subscription.cancel_requested_at ?? null),
+      pgLabel: "NHN KCP 카드 정기결제",
+      serviceEntitlementLabel: getEntitlementStatusLabel(entitlement?.status),
+      canManage: Boolean(typeof subscription.cancel_at_period_end === "boolean"),
+      canChangePlan: serviceStatus.bucket === "active" && changeableSubscriptionIds.has(subscription.id),
+      tierChange: menuSite?.id && getServiceTierProductService(subscription.product_key) && subscription.billing_cycle === "monthly" && subscription.status === "active"
+        ? {
+            menuSiteId: menuSite.id,
+            tierLabel: SERVICE_TIER_LABELS[parseServiceTier(subscription.service_tier) ?? LEGACY_SERVICE_TIER].short,
+            scheduledLabel: parseServiceTier(subscription.scheduled_service_tier)
+              ? `${SERVICE_TIER_LABELS[parseServiceTier(subscription.scheduled_service_tier) ?? LEGACY_SERVICE_TIER].short} · ${formatDate(subscription.scheduled_service_tier_at ?? null)}부터`
+              : null,
+            autoOpen: (() => {
+              if (tierChangeAutoOpened || activeTab !== "payments" || requestedTierChangeMenuId !== menuSite.id) return false;
+              tierChangeAutoOpened = true;
+              return true;
+            })(),
+            initialTier: requestedTierChangeMenuId === menuSite.id ? requestedTier || null : null,
+          }
+        : null,
+      defaultOpen: shouldAutoOpenSubscriptionModal && requestedSubscriptionId === subscription.id,
+      billingMethod,
+      freeTrial,
+      refundConfirmEnabled: yearlyRefundConfirmEnabled,
+      restoredNotice: serviceStatus.bucket === "restored"
+        ? {
+            title: "재구독 완료",
+            message: "기존 메뉴판이 새 구독으로 복구됐어요.",
+          }
+        : null,
+    };
+  }
   const billingHistoryEntries: BillingHistoryEntry[] = paymentHistory
     .filter(({ productKey }) => !getSafeString(productKey).startsWith("ai_credit"))
     .map(({ payment, order, productKey, menuSite }) => {
@@ -2162,51 +2216,51 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
         supportMessage,
         restoreSubscription,
         subscriptionManagement: matchingSubscription?.id && (billingMethod === "monthly" || billingMethod === "yearly")
-          ? {
-              subscriptionId: matchingSubscription.id,
-              productName: getServiceName(matchingSubscription.plan_type, matchingSubscription.billing_cycle, matchingSubscription.product_key, resolvedMenuSite?.template_key),
-              menuName: resolvedMenuSite?.name ?? "연결된 메뉴판 확인 필요",
-              menuStatus: resolvedMenuSite?.status ? getStatusLabel(resolvedMenuSite.status) : "상태 확인 필요",
-              amountLabel: typeof matchingSubscription.amount === "number" ? formatKrw(getMenuPlanRenewalAmount({ ...matchingSubscription, product_key: matchingSubscription.product_key ?? "", billing_cycle: matchingSubscription.billing_cycle ?? "" }, matchingSubscription.amount)) : "-",
-              billingCycleLabel: getBillingCycleLabel(matchingSubscription.billing_cycle),
-              nextBillingLabel: formatDate(matchingSubscription.next_billing_at ?? null),
-              periodEndLabel: formatDate(subscriptionPeriodEnd),
-              status: matchingSubscription.status ?? "",
-              statusLabel: getSubscriptionStatusLabel(matchingSubscription.status),
-              cancelAtPeriodEnd: Boolean(matchingSubscription.cancel_at_period_end),
-              cancelRequestedLabel: formatDateTime(matchingSubscription.cancel_requested_at ?? null),
-              pgLabel: "NHN KCP 카드 정기결제",
-              serviceEntitlementLabel: getEntitlementStatusLabel(entitlement?.status),
-              canManage: Boolean(typeof matchingSubscription.cancel_at_period_end === "boolean"),
-              canChangePlan: serviceStatus.bucket === "active" && changeableSubscriptionIds.has(matchingSubscription.id),
-              tierChange: resolvedMenuSite?.id && getServiceTierProductService(matchingSubscription.product_key) && matchingSubscription.billing_cycle === "monthly" && matchingSubscription.status === "active"
-                ? {
-                    menuSiteId: resolvedMenuSite.id,
-                    tierLabel: SERVICE_TIER_LABELS[parseServiceTier(matchingSubscription.service_tier) ?? LEGACY_SERVICE_TIER].short,
-                    scheduledLabel: parseServiceTier(matchingSubscription.scheduled_service_tier)
-                      ? `${SERVICE_TIER_LABELS[parseServiceTier(matchingSubscription.scheduled_service_tier) ?? LEGACY_SERVICE_TIER].short} · ${formatDate(matchingSubscription.scheduled_service_tier_at ?? null)}부터`
-                      : null,
-                    autoOpen: (() => {
-                      if (tierChangeAutoOpened || activeTab !== "payments" || requestedTierChangeMenuId !== resolvedMenuSite.id) return false;
-                      tierChangeAutoOpened = true;
-                      return true;
-                    })(),
-                    initialTier: requestedTierChangeMenuId === resolvedMenuSite.id ? requestedTier || null : null,
-                  }
-                : null,
-              defaultOpen: shouldAutoOpenSubscriptionModal && requestedSubscriptionId === matchingSubscription.id,
-              billingMethod: billingMethod === "yearly" ? "yearly" : billingMethod === "monthly" ? "monthly" : "unknown",
-              refundConfirmEnabled: yearlyRefundConfirmEnabled,
-              restoredNotice: serviceStatus.bucket === "restored"
-                ? {
-                    title: "재구독 완료",
-                    message: "기존 메뉴판이 새 구독으로 복구됐어요.",
-                  }
-                : null,
-            }
+          ? getSubscriptionManagement({ subscription: { ...matchingSubscription, id: matchingSubscription.id }, menuSite: resolvedMenuSite, entitlement, serviceStatus, periodEnd: subscriptionPeriodEnd, billingMethod })
           : null,
       };
     });
+  // 무료체험은 첫 결제 전이라 결제 줄이 없다. 결제 줄로 관리할 수 없는 구독은 따로 한 줄씩 보여,
+  // 이용 중이면 해지하고 보관 중이면 재구독할 수 있게 한다 (2027-01-02).
+  const managedSubscriptionIds = new Set(billingHistoryEntries.map(entry => entry.subscriptionManagement?.subscriptionId));
+  const restorableMenuIds = new Set(billingHistoryEntries.map(entry => entry.restoreSubscription?.menuSiteId));
+  const unpaidSubscriptionEntries: UnpaidSubscriptionEntry[] = businessSubscriptions.flatMap(subscription => {
+    const { id, billing_cycle: billingCycle } = subscription;
+    if (!id || managedSubscriptionIds.has(id) || (billingCycle !== "monthly" && billingCycle !== "yearly")) return [];
+    const menuSite = subscription.menu_site_id ? siteById.get(subscription.menu_site_id) : undefined;
+    const entitlement = (serviceEntitlements ?? []).find(item => item.subscription_id === id) ?? (menuSite?.id ? entitlementByMenuSiteId.get(menuSite.id) : undefined);
+    const serviceStatus = getBillingServiceStatus({ refundRequest: null, subscription, entitlement, menuSite });
+    const active = subscription.status === "active";
+    const restoreSubscription = active || !menuSite?.id || restorableMenuIds.has(menuSite.id) ? null : getRestoreSubscriptionCta({
+      serviceType: getBillingHistoryServiceType(subscription.product_key, menuSite.template_key),
+      serviceStatusBucket: serviceStatus.bucket,
+      menuSite,
+      retentionEndDate: entitlement?.data_retention_until ?? entitlement?.deleted_scheduled_at ?? null,
+      hasActiveSubscription: businessSubscriptions.some(item => item.menu_site_id === menuSite.id && getServiceItemHasActiveSubscription(item)),
+    });
+    if (!active && !restoreSubscription) return [];
+    if (restoreSubscription) restorableMenuIds.add(restoreSubscription.menuSiteId);
+    const canceled = serviceStatus.bucket === "cancel_scheduled";
+    const freeTrial = isActiveBusinessFreeTrial(subscription) && (canceled || (serviceStatus.bucket === "active" && serviceStatus.tone === "success"));
+    const periodEnd = subscription.current_period_end ?? subscription.next_billing_at;
+    const subscriptionManagement = getSubscriptionManagement({ subscription: { ...subscription, id }, menuSite, entitlement, serviceStatus, periodEnd, billingMethod: billingCycle, freeTrial });
+    return [{
+      id,
+      productName: subscriptionManagement.productName,
+      menuName: menuSite?.name ?? null,
+      menuPath: formatPublicMenuPath(menuSite?.slug),
+      amountLabel: subscriptionManagement.amountLabel,
+      dateLabel: freeTrial && !canceled ? "첫 결제 전" : "결제 없음",
+      methodLabel: freeTrial ? "30일 무료 체험" : subscriptionManagement.billingCycleLabel,
+      statusLabel: freeTrial && !canceled ? "무료 체험 중" : serviceStatus.label,
+      statusTone: serviceStatus.tone,
+      message: !freeTrial ? serviceStatus.message
+        : canceled ? `첫 결제는 진행되지 않아요. ${formatDate(periodEnd)}까지 그대로 쓸 수 있어요.`
+        : `첫 결제 예정일은 ${formatDate(subscription.next_billing_at)}이에요. 그 전에 해지하면 결제되지 않아요.`,
+      restoreSubscription,
+      subscriptionManagement: active ? subscriptionManagement : null,
+    }];
+  });
   function getLatestPaymentForService({
     menuSiteId,
     productKey,
@@ -2731,6 +2785,7 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
                     key={requestedBillingQuery}
                     initialQuery={requestedBillingQuery}
                     entries={billingHistoryEntries}
+                    unpaidSubscriptions={unpaidSubscriptionEntries}
                     menuSchedules={menuCardViewModels
                       .filter(card => card.billingDates.length > 0)
                       .map(card => ({ key: card.key, menuName: card.title, menuPath: card.publicPath, dates: card.billingDates }))}

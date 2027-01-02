@@ -89,3 +89,7 @@
 관련 단위/모의 검사: `lib/payment-provisioning-idempotency.test.ts`, `lib/subscription-renewal-policy.test.ts`, `lib/menu-plan-change-policy.test.ts`, `lib/menu-plan-change-cron-policy.test.ts`, `lib/starter-translation-parity.test.ts`. 전환의 격리 DB/모의 결제 검증은 [기존 전환 절차](runbooks/menu-plan-change-reservations.md)에 실행일과 환경을 구분해 기록돼 있다.
 
 실제 카드 승인·실패, 동시 Cron, 알림 전달, 운영 결제수단 교체는 Preview/모의 환경을 거친 뒤 별도 운영 승인으로 확인한다. 운영 활성화는 [구독 갱신 유예·복구 운영 적용 런북](runbooks/subscription-renewal-recovery-rollout.md)에 따라 migration 적용 → 무과금 dry-run이 가능한 코드 배포 → 기존 대상·오류 점검 → 별도 승인을 받은 갱신 Cron 실행 게이트 활성화 순으로 진행하며, 중간 단계가 실패하면 다음 단계로 넘어가지 않는다. migration 파일과 코드 검사가 통과해도 Production SQL 적용이나 실카드 청구가 자동 승인되는 것은 아니다.
+
+## 결제 줄이 없는 구독의 해지 · 재구독 (2027-01-02)
+
+30일 무료체험은 결제수단만 등록하고 `payments` 행 없이 시작한다. 구독/결제 내역은 결제 행으로 줄을 만들기 때문에, 결제 줄로 관리할 수 없는 구독은 `unpaidSubscriptions`(app/mypage/page.tsx)로 따로 한 줄씩 보인다. 이용 중이면 ‘구독 관리’(무료체험은 ‘첫 결제 없이 해지하기’), 보관 중이면 ‘재구독·복구’가 나온다. 해지 · 재구독 API와 갱신 처리는 바뀌지 않았다. 실제 체험 계정으로는 아직 확인하지 않았다.
