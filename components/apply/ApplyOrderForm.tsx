@@ -110,6 +110,7 @@ import DocumentsDialog, { type DocumentsSubmission } from "@/components/purchase
 import RepresentativeCheckRow from "@/components/purchase-application/RepresentativeCheckRow";
 import { useRepresentativePhoneCheck } from "@/components/purchase-application/useRepresentativePhoneCheck";
 import { saveApplyDraft, splitPortOneReturn, takeApplyDraft, type PortOneReturn } from "@/lib/apply-form-draft";
+import { readEarlyInput } from "@/lib/early-form-input";
 import { getBillingKeyWindowFields } from "@/lib/billing-key-window";
 import { ApplicationSent, CheckBox, CheckRow } from "@/components/renewal/AmPurchaseApplication";
 import type { PurchaseApplicationView } from "@/lib/purchase-application-view";
@@ -561,6 +562,18 @@ function normalizePhoneNumberParts(prefix: string, middle: string, last: string)
   }
 
   return `${safePrefix}-${safeMiddle}-${safeLast}`;
+}
+
+/** 화면이 준비되기 전에 적은 글자를 직접 적은 것과 같은 모양으로 넣는다. */
+function withEarlyInput(form: FormState, text: Record<string, string>): FormState {
+  const next = { ...form };
+  for (const key of ["restaurantName", "menuName", "restaurantAddress", "buyerName", "buyerEmail", "businessName", "representativeName", "businessOpeningDate"] as const) next[key] = text[key] ?? form[key];
+  if (text.desiredSlug !== undefined) next.desiredSlug = normalizeMenuAddressInput(text.desiredSlug);
+  if (text.businessNumber !== undefined) next.businessNumber = formatBusinessNumber(text.businessNumber);
+  for (const key of ["restaurantPhone", "buyerPhone", "businessPhone"] as const) {
+    if (text[`${key}-1`] !== undefined) next[key] = normalizePhoneNumberParts(text[`${key}-0`] ?? "", text[`${key}-1`], text[`${key}-2`] ?? "");
+  }
+  return next;
 }
 
 function validatePhoneNumber(value: string) {
@@ -1016,6 +1029,15 @@ export default function ApplyOrderForm({
         setSelectedServiceTier(draft.serviceTier);
         setBusinessVerificationState(draft.verification);
         setAppliedPromotion(draft.promotion);
+      } else {
+        const early = readEarlyInput(document);
+        setForm((current) => withEarlyInput(current, early.text));
+        setAgreements((current) => {
+          const next = { ...current };
+          for (const key of Object.keys(agreementLabels) as AgreementKey[]) next[key] = early.checks.all || (early.checks[key] ?? current[key]);
+          return next;
+        });
+        setSelectedServiceTier((current) => SERVICE_TIERS.find((tier) => tier === early.text.serviceTier) ?? current);
       }
       if (!returned) return;
       window.history.replaceState(null, "", url);
@@ -2397,52 +2419,52 @@ export default function ApplyOrderForm({
                 ]}>
                   <div className="am-apply-address" data-state={visibleSlugState.type === "available" ? "ok" : slugFailed ? "error" : undefined}>
                     <span>{publicUrlPrefix}</span>
-                    <input id="apply-slug" value={form.desiredSlug} onChange={(event) => updateField("desiredSlug", event.target.value)} maxLength={40} placeholder="gangnam-cafe" aria-invalid={slugFailed} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+                    <input id="apply-slug" data-early="desiredSlug" value={form.desiredSlug} onChange={(event) => updateField("desiredSlug", event.target.value)} maxLength={40} placeholder="gangnam-cafe" aria-invalid={slugFailed} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
                   </div>
                 </AmApplyField>
                 <AmApplyField label="매장명" htmlFor="apply-store-name" required hints={fieldHints(form.restaurantName, restaurantNameError, "손님이 보는 메뉴판에 표시돼요.")}>
-                  <AmInput id="apply-store-name" value={form.restaurantName} onChange={(event) => updateField("restaurantName", event.target.value)} aria-invalid={Boolean(form.restaurantName.trim() && restaurantNameError)} />
+                  <AmInput id="apply-store-name" data-early="restaurantName" value={form.restaurantName} onChange={(event) => updateField("restaurantName", event.target.value)} aria-invalid={Boolean(form.restaurantName.trim() && restaurantNameError)} />
                 </AmApplyField>
                 <AmApplyField label="관리용 이름" htmlFor="apply-menu-name" required hints={fieldHints(form.menuName, menuNameError, "내 메뉴판 목록에서 나만 보는 이름이에요.")}>
-                  <AmInput id="apply-menu-name" value={form.menuName} onChange={(event) => updateField("menuName", event.target.value)} aria-invalid={Boolean(form.menuName.trim() && menuNameError)} />
+                  <AmInput id="apply-menu-name" data-early="menuName" value={form.menuName} onChange={(event) => updateField("menuName", event.target.value)} aria-invalid={Boolean(form.menuName.trim() && menuNameError)} />
                 </AmApplyField>
                 <AmApplyField label="매장 전화번호" required hints={fieldHints(form.restaurantPhone, restaurantPhoneError)}>
-                  <MenuPhone label="매장 전화번호" value={form.restaurantPhone} onChange={(value) => updateField("restaurantPhone", value)} invalid={Boolean(form.restaurantPhone.trim() && restaurantPhoneError)} />
+                  <MenuPhone name="restaurantPhone" label="매장 전화번호" value={form.restaurantPhone} onChange={(value) => updateField("restaurantPhone", value)} invalid={Boolean(form.restaurantPhone.trim() && restaurantPhoneError)} />
                 </AmApplyField>
                 <AmApplyField label="매장 주소" htmlFor="apply-store-address" hints={restaurantAddressError ? [{ tone: "error", text: restaurantAddressError }] : []}>
-                  <AmInput id="apply-store-address" value={form.restaurantAddress} onChange={(event) => updateField("restaurantAddress", event.target.value)} maxLength={MENU_FIELD_LIMITS.menuSites.restaurantAddress} placeholder="예: 서울 성동구 연무장길 12" aria-invalid={Boolean(restaurantAddressError)} />
+                  <AmInput id="apply-store-address" data-early="restaurantAddress" value={form.restaurantAddress} onChange={(event) => updateField("restaurantAddress", event.target.value)} maxLength={MENU_FIELD_LIMITS.menuSites.restaurantAddress} placeholder="예: 서울 성동구 연무장길 12" aria-invalid={Boolean(restaurantAddressError)} />
                 </AmApplyField>
               </AmApplyFields>
             </AmApplyStep>
             <AmApplyStep number={2 + stepOffset} title="구매자 정보" titleId="apply-step-buyer">
               <AmApplyFields>
                 <AmApplyField label="담당자명" htmlFor="apply-buyer-name" required hints={fieldHints(form.buyerName, buyerNameError)}>
-                  <AmInput id="apply-buyer-name" value={form.buyerName} onChange={(event) => updateField("buyerName", event.target.value)} maxLength={30} autoComplete="name" aria-invalid={Boolean(form.buyerName.trim() && buyerNameError)} />
+                  <AmInput id="apply-buyer-name" data-early="buyerName" value={form.buyerName} onChange={(event) => updateField("buyerName", event.target.value)} maxLength={30} autoComplete="name" aria-invalid={Boolean(form.buyerName.trim() && buyerNameError)} />
                 </AmApplyField>
                 <AmApplyField label="담당자 연락처" required hints={fieldHints(form.buyerPhone, buyerPhoneError)}>
-                  <MenuPhone label="담당자 연락처" value={form.buyerPhone} onChange={(value) => updateField("buyerPhone", value)} invalid={Boolean(form.buyerPhone.trim() && buyerPhoneError)} />
+                  <MenuPhone name="buyerPhone" label="담당자 연락처" value={form.buyerPhone} onChange={(value) => updateField("buyerPhone", value)} invalid={Boolean(form.buyerPhone.trim() && buyerPhoneError)} />
                 </AmApplyField>
                 <AmApplyField label="담당자 이메일" htmlFor="apply-buyer-email" required wide hints={fieldHints(form.buyerEmail, buyerEmailError, "결제 안내를 이 이메일로 보내드려요.")}>
-                  <AmInput id="apply-buyer-email" type="email" value={form.buyerEmail} onChange={(event) => updateField("buyerEmail", event.target.value)} autoComplete="email" aria-invalid={Boolean(form.buyerEmail.trim() && buyerEmailError)} />
+                  <AmInput id="apply-buyer-email" data-early="buyerEmail" type="email" value={form.buyerEmail} onChange={(event) => updateField("buyerEmail", event.target.value)} autoComplete="email" aria-invalid={Boolean(form.buyerEmail.trim() && buyerEmailError)} />
                 </AmApplyField>
               </AmApplyFields>
               {isBusinessBuyer ? <>
                 <AmApplySub title="사업자 정보" chip={activeProductRequiresBusinessVerification ? "사업자 전용 상품" : undefined} />
                 <AmApplyFields>
                   <AmApplyField label="상호명" htmlFor="apply-business-name" required hints={fieldHints(form.businessName, businessNameError)}>
-                    <AmInput id="apply-business-name" value={form.businessName} onChange={(event) => updateField("businessName", event.target.value)} maxLength={50} placeholder="아티메뉴카페" aria-invalid={Boolean(form.businessName.trim() && businessNameError)} />
+                    <AmInput id="apply-business-name" data-early="businessName" value={form.businessName} onChange={(event) => updateField("businessName", event.target.value)} maxLength={50} placeholder="아티메뉴카페" aria-invalid={Boolean(form.businessName.trim() && businessNameError)} />
                   </AmApplyField>
                   <AmApplyField label="대표자명" htmlFor="apply-representative" required hints={fieldHints(form.representativeName, representativeNameError, "사업자등록증에 적힌 대표자명")}>
-                    <AmInput id="apply-representative" value={form.representativeName} onChange={(event) => updateField("representativeName", event.target.value)} maxLength={30} placeholder="홍길동" aria-invalid={Boolean(form.representativeName.trim() && representativeNameError)} />
+                    <AmInput id="apply-representative" data-early="representativeName" value={form.representativeName} onChange={(event) => updateField("representativeName", event.target.value)} maxLength={30} placeholder="홍길동" aria-invalid={Boolean(form.representativeName.trim() && representativeNameError)} />
                   </AmApplyField>
                   <AmApplyField label="사업자등록번호" htmlFor="apply-business-number" required hints={fieldHints(form.businessNumber, businessNumberError)}>
-                    <AmInput id="apply-business-number" value={form.businessNumber} onChange={(event) => updateField("businessNumber", event.target.value)} inputMode="numeric" maxLength={12} placeholder="123-45-67890" aria-invalid={Boolean(form.businessNumber.trim() && businessNumberError)} />
+                    <AmInput id="apply-business-number" data-early="businessNumber" value={form.businessNumber} onChange={(event) => updateField("businessNumber", event.target.value)} inputMode="numeric" maxLength={12} placeholder="123-45-67890" aria-invalid={Boolean(form.businessNumber.trim() && businessNumberError)} />
                   </AmApplyField>
                   <AmApplyField label="개업일자" htmlFor="apply-opening-date" required hints={fieldHints(form.businessOpeningDate, businessOpeningDateError)}>
-                    <AmInput id="apply-opening-date" value={form.businessOpeningDate} onChange={(event) => updateField("businessOpeningDate", event.target.value)} placeholder="2024-01-15 또는 20240115" aria-invalid={Boolean(form.businessOpeningDate.trim() && businessOpeningDateError)} />
+                    <AmInput id="apply-opening-date" data-early="businessOpeningDate" value={form.businessOpeningDate} onChange={(event) => updateField("businessOpeningDate", event.target.value)} placeholder="2024-01-15 또는 20240115" aria-invalid={Boolean(form.businessOpeningDate.trim() && businessOpeningDateError)} />
                   </AmApplyField>
                   <AmApplyField label="사업장 연락처" hints={fieldHints(form.businessPhone, businessPhoneError)}>
-                    <MenuPhone label="사업장 연락처" value={form.businessPhone} onChange={(value) => updateField("businessPhone", value)} invalid={Boolean(form.businessPhone.trim() && businessPhoneError)} />
+                    <MenuPhone name="businessPhone" label="사업장 연락처" value={form.businessPhone} onChange={(value) => updateField("businessPhone", value)} invalid={Boolean(form.businessPhone.trim() && businessPhoneError)} />
                   </AmApplyField>
                 </AmApplyFields>
                 {representativeCheckEnabled ? (
@@ -3640,16 +3662,16 @@ function PhoneInput({
 }
 
 /** Renewal look of the three-part phone input (Basic · Dining purchase); same value format as PhoneInput. */
-function MenuPhone({ label, value, onChange, invalid }: { label: string; value: string; onChange: (value: string) => void; invalid: boolean }) {
+function MenuPhone({ name, label, value, onChange, invalid }: { name: "restaurantPhone" | "buyerPhone" | "businessPhone"; label: string; value: string; onChange: (value: string) => void; invalid: boolean }) {
   const { prefix, middle, last } = parsePhoneNumber(value);
   const update = (nextPrefix: string, nextMiddle: string, nextLast: string) => onChange(normalizePhoneNumberParts(nextPrefix, nextMiddle, nextLast));
   return (
     <div className="am-apply-phone">
-      <AmSelect value={prefix} aria-label={`${label} 앞자리`} onChange={(event) => update(event.target.value, middle, last)}>
+      <AmSelect data-early={`${name}-0`} value={prefix} aria-label={`${label} 앞자리`} onChange={(event) => update(event.target.value, middle, last)}>
         {phonePrefixes.map((phonePrefix) => <option key={phonePrefix} value={phonePrefix}>{phonePrefix}</option>)}
       </AmSelect>
-      <AmInput value={middle} aria-label={`${label} 중간 번호`} onChange={(event) => update(prefix, getDigits(event.target.value, 4), last)} inputMode="numeric" maxLength={4} placeholder="1234" aria-invalid={invalid} />
-      <AmInput value={last} aria-label={`${label} 끝 번호`} onChange={(event) => update(prefix, middle, getDigits(event.target.value, 4))} inputMode="numeric" maxLength={4} placeholder="5678" aria-invalid={invalid} />
+      <AmInput data-early={`${name}-1`} value={middle} aria-label={`${label} 중간 번호`} onChange={(event) => update(prefix, getDigits(event.target.value, 4), last)} inputMode="numeric" maxLength={4} placeholder="1234" aria-invalid={invalid} />
+      <AmInput data-early={`${name}-2`} value={last} aria-label={`${label} 끝 번호`} onChange={(event) => update(prefix, middle, getDigits(event.target.value, 4))} inputMode="numeric" maxLength={4} placeholder="5678" aria-invalid={invalid} />
     </div>
   );
 }
