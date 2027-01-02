@@ -9,7 +9,7 @@ import { isAiSupportChatEnabled } from "@/lib/ai-support-chat";
 export const metadata: Metadata = {
   title: "이용가이드 | 아티메뉴",
   description:
-    "베이직·다이닝·디스플레이의 화면 연결, 브라우저 전체 화면과 메뉴판 크기 조정 방법을 확인하세요.",
+    "메뉴판 만들기, 매장 화면에 띄우기, 매장 운영 방법을 30초 영상으로 하나씩 확인하세요.",
 };
 export default async function GuidesRoute({
   searchParams,
@@ -25,7 +25,7 @@ export default async function GuidesRoute({
           initialPlan={normalizeGuidePlan(
             typeof plan === "string" ? plan : undefined,
           )}
-          help={<AmSupportHelp variant="side" aiEnabled={isAiSupportChatEnabled()} />}
+          help={<AmSupportHelp variant="cards" aiEnabled={isAiSupportChatEnabled()} />}
         />
       </main>
       <Footer />

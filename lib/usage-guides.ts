@@ -1,5 +1,4 @@
 export type GuidePlan = "basic" | "dining" | "display";
-export type GuideTabPlan = "basic" | "display";
 export type GuideDevice = "windows" | "mac" | "ipad" | "android";
 export type GuideBrowser = "chrome" | "edge" | "safari" | "samsung";
 export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card" | "order-option" | "time-sale" | "price-column" | "cover" | "page" | "course";
@@ -12,8 +11,8 @@ export type GuideShortcut = {
   commands: readonly { label: string; keys: readonly string[] }[];
 };
 /**
- * 화면에는 제목과 장면만 보인다 (2027-01-02, 사용자 요청: 글 대신 영상과 자막). 나머지 글은 화면 읽기 프로그램만 읽고,
- * 드문 문제는 자주 묻는 질문(FAQ.tsx)에 둔다.
+ * 목록과 한 편 보기의 짧은 글은 `CARDS`에 있다 (2027-01-02). 여기의 단계 · 단축키 · note는 한 편 보기의 접힌
+ * ‘순서를 글로 보기’에만 나오고, 드문 문제는 자주 묻는 질문(FAQ.tsx)에 둔다.
  */
 export type GuideSection = {
   id: GuideSectionId;
@@ -32,12 +31,12 @@ export type GuideSection = {
 
 // TV 여러 대 (2026-12-07): one browser device per TV; each TV keeps its own page through ?page=n.
 const DISPLAY_MULTI_TV_STEP: GuideStep =
-  "TV가 여러 대라면 TV마다 이 순서를 반복하고, 각 TV에서 보여줄 페이지로 넘겨 둡니다. 주소 끝에 ‘?page=2’처럼 페이지 번호를 붙여 열면 처음부터 그 페이지가 열립니다.";
+  "TV가 여러 대라면 TV마다 이 순서를 반복하고, 각 TV에서 보여줄 페이지로 넘겨 둬요. 주소 끝에 ‘?page=2’처럼 페이지 번호를 붙여 열면 처음부터 그 페이지가 열려요.";
 
 const DISPLAY_TV_STEPS: readonly GuideStep[] = [
-  "TV를 켜고 홈 화면에서 ‘인터넷’(웹 브라우저) 앱을 엽니다.",
-  "리모컨으로 주소창을 선택하고 공개 메뉴판 주소를 입력합니다.",
-  "TV 설정에서 화면 보호기와 절전(자동 꺼짐)을 끕니다.",
+  "TV를 켜고 홈 화면에서 ‘인터넷’(웹 브라우저) 앱을 열어요.",
+  "리모컨으로 주소창을 선택하고 공개 메뉴판 주소를 입력해요.",
+  "TV 설정에서 화면 보호기와 절전(자동 꺼짐)을 꺼요.",
   DISPLAY_MULTI_TV_STEP,
 ];
 
@@ -92,7 +91,7 @@ export const PRICE_COLUMN_GUIDE: GuideSection = {
 /** 단계는 AmCoverPageScene의 자막과 같은 순서다. */
 export const DINING_COVER_GUIDE: GuideSection = {
   id: "cover",
-  title: "다이닝 커버 페이지 만들기",
+  title: "커버 페이지 만들기",
   body: "손님이 메뉴판을 열면 맨 처음 보이는 화면이에요.",
   steps: [
     "편집 화면에서 ‘커버 페이지’를 눌러요.",
@@ -107,7 +106,7 @@ export const DINING_COVER_GUIDE: GuideSection = {
 /** 단계는 AmDiningPageScene의 자막과 같은 순서다. */
 export const DINING_PAGE_GUIDE: GuideSection = {
   id: "page",
-  title: "다이닝 페이지와 메뉴 넣기",
+  title: "페이지와 메뉴 넣기",
   body: "코스, 단품, 와인처럼 페이지를 나눠 메뉴를 넣어요.",
   steps: [
     "메뉴판 구성에서 ‘+ 페이지’를 눌러요.",
@@ -124,7 +123,7 @@ export const DINING_PAGE_GUIDE: GuideSection = {
 /** 단계는 AmCourseScene의 자막과 같은 순서다. */
 export const DINING_COURSE_GUIDE: GuideSection = {
   id: "course",
-  title: "다이닝 코스 넣기",
+  title: "코스 넣기",
   body: "여러 요리를 묶어 코스 가격 하나로 보여줘요.",
   steps: [
     "메뉴판 구성에서 ‘+ 카테고리’를 눌러요.",
@@ -140,7 +139,7 @@ export const DINING_COURSE_GUIDE: GuideSection = {
 /** 단계는 AmDisplayPageScene의 자막과 같은 순서다. */
 export const DISPLAY_PAGE_GUIDE: GuideSection = {
   id: "page",
-  title: "디스플레이 페이지 만들기",
+  title: "페이지 만들기",
   body: "TV에 보여줄 화면을 하나씩 만들어요.",
   steps: [
     "메뉴판 구성에서 ‘+ 페이지’를 눌러요.",
@@ -168,10 +167,53 @@ export const CARD_TERMINAL_GUIDE: GuideSection = {
   note: "환불할 때는 단말기에서 먼저 취소한 뒤 아티메뉴에서 ‘환불 후 취소’를 눌러요.",
 };
 
+export type GuideCategoryId = "edit" | "screen" | "shop";
+/** 이용가이드의 분류 (2027-01-02, 그림 목록 시안 B). 가이드가 없는 분류는 보이지 않는다. */
+export const GUIDE_CATEGORIES: readonly { id: GuideCategoryId; label: string; lead: string }[] = [
+  { id: "edit", label: "메뉴판 만들기", lead: "편집 화면에서 메뉴와 디자인을 정하는 방법이에요." },
+  { id: "screen", label: "화면에 띄우기", lead: "만든 메뉴판을 태블릿, 컴퓨터, TV에 보여주는 방법이에요." },
+  { id: "shop", label: "매장 운영", lead: "주문을 받고 결제하는 방법이에요." },
+];
+
+/**
+ * 가이드마다 목록에 보이는 것: 분류, 한 줄 소개(`line`), 영상 길이, 한 편 보기의 설명(`text`)과 ‘알아 두세요’(`tip`).
+ * `text` · `tip`이 없으면 가이드의 body · note를 쓴다. 대표 그림은 public/guides/posters/{plan}-{id}.jpg이고,
+ * 그림과 길이는 scripts/capture-guide-posters.mjs가 만든다.
+ */
+export type GuideCard = { category: GuideCategoryId; line: string; time: string; text?: string; tip?: string };
+const FULLSCREEN_CARD: GuideCard = {
+  category: "screen", time: "0:17", line: "주소창을 숨기고 메뉴판만 화면에 꽉 채워요", text: "주소창과 브라우저 메뉴를 숨기고 메뉴판만 화면에 꽉 채워요.",
+  tip: "버튼이 안 보이면 F11(맥은 Command + Ctrl + F)을 눌러요.",
+};
+const CARDS: Readonly<Record<string, GuideCard>> = {
+  "basic-order-option": { category: "edit", time: "0:29", line: "손님이 메뉴를 담을 때 토핑이나 맵기를 골라요", text: "토핑이나 맵기처럼 손님이 메뉴를 담을 때 고르는 항목이에요. 추가 금액도 정할 수 있어요." },
+  "basic-time-sale": { category: "edit", time: "0:30", line: "정한 시간 동안만 할인가를 보여줘요", text: "정한 시간 동안만 할인가를 보여줘요. 남은 시간과 배지도 함께 넣을 수 있어요." },
+  "basic-price-column": { category: "edit", time: "0:25", line: "HOT과 ICE 가격을 나란히 보여줘요" },
+  "dining-cover": { category: "edit", time: "0:23", line: "메뉴판을 열면 맨 처음 보이는 화면이에요", text: "손님이 메뉴판을 열면 맨 처음 보이는 화면이에요. 매장 이름과 분위기를 먼저 보여줘요." },
+  "dining-page": { category: "edit", time: "0:29", line: "코스, 단품, 와인처럼 페이지를 나눠요" },
+  "dining-course": { category: "edit", time: "0:28", line: "여러 요리를 코스 가격 하나로 보여줘요" },
+  "basic-fullscreen": { ...FULLSCREEN_CARD, time: "0:09" },
+  "basic-zoom": { category: "screen", time: "0:14", line: "글씨가 작거나 크게 보일 때 맞춰요", text: "글씨가 작거나 크게 보일 때 브라우저 배율로 맞춰요.", tip: "Ctrl + 0(맥은 Command + 0)을 누르면 원래 크기로 돌아가요." },
+  "basic-card": { category: "shop", time: "0:15", line: "쓰던 카드 단말기를 그대로 써요", text: "쓰던 카드 단말기를 그대로 써요. 따로 연결하지 않아도 돼요." },
+  "display-page": { category: "edit", time: "0:30", line: "TV에 보여줄 화면을 하나씩 만들어요", text: "TV에 보여줄 화면을 하나씩 만들어요. 이미지와 메뉴를 나란히 놓을 수도 있어요." },
+  "display-connection": { category: "screen", time: "0:26", line: "스마트 TV나 일반 모니터에 메뉴판을 띄워요", text: "스마트 TV는 인터넷 앱으로, 일반 모니터는 TV 스틱을 꽂아 메뉴판을 열어요.", tip: "TV가 여러 대면 주소 끝에 ?page=2처럼 붙여 TV마다 다른 화면을 띄워요." },
+  "display-fullscreen": { ...FULLSCREEN_CARD, tip: "마우스를 화면 아래로 옮기면 페이지를 넘기는 버튼이 나와요." },
+};
+
+/** 베이직과 다이닝에 똑같은 가이드. 다이닝 탭은 베이직의 소개와 대표 그림을 함께 쓴다 (2027-01-02, 탭 분리). */
+const SHARED_GUIDES: readonly GuideSectionId[] = ["order-option", "time-sale", "price-column", "fullscreen", "zoom", "card"];
+const sharedId = (plan: GuidePlan, id: GuideSectionId) => `${plan === "dining" && SHARED_GUIDES.includes(id) ? "basic" : plan}-${id}`;
+export const getGuideCard = (plan: GuidePlan, id: GuideSectionId): GuideCard => CARDS[sharedId(plan, id)];
+export const getGuidePoster = (plan: GuidePlan, id: GuideSectionId) => `/guides/posters/${sharedId(plan, id)}.jpg`;
+
 export const GUIDE_PLANS = [
   {
     id: "basic",
-    label: "베이직•다이닝",
+    label: "베이직",
+  },
+  {
+    id: "dining",
+    label: "다이닝",
   },
   {
     id: "display",
@@ -199,8 +241,8 @@ export const GUIDE_BROWSER_LABELS: Record<GuideBrowser, string> = {
 // Example key: basic:mac:safari:fullscreen. Missing footage renders a clear placeholder.
 export const GUIDE_VIDEOS: Readonly<Partial<Record<string, GuideVideo>>> = {};
 
-export function normalizeGuidePlan(value: string | undefined): GuideTabPlan {
-  return value === "display" ? "display" : "basic";
+export function normalizeGuidePlan(value: string | undefined): GuidePlan {
+  return value === "display" || value === "dining" ? value : "basic";
 }
 export function getGuideDevice(
   plan: GuidePlan,
@@ -252,38 +294,38 @@ const versionNote =
   "메뉴 이름과 위치는 운영체제·브라우저 버전에 따라 다를 수 있습니다.";
 
 /** Chrome is recommended, not required (2026-12-07, user request). */
-export const OTHER_BROWSERS_NOTE = "웨일·엣지·사파리 같은 다른 브라우저에서도 메뉴판은 똑같이 보이며, 메뉴 위치와 전체 화면 방법만 조금 다릅니다.";
+export const OTHER_BROWSERS_NOTE = "웨일·엣지·사파리 같은 다른 브라우저에서도 메뉴판은 똑같이 보이며, 메뉴 위치와 전체 화면 방법만 조금 달라요.";
 
 function chromeDesktopSections(): GuideSection[] {
   return [
     {
       id: "fullscreen",
-      title: "전체 화면으로 메뉴판 보기",
+      title: "전체 화면으로 보기",
       body: "메뉴판의 전체 화면 버튼을 눌러 메뉴판을 화면 가득 표시하세요.",
       button: [
-        "컴퓨터의 Chrome에서 공개 메뉴판 주소를 엽니다.",
-        ["메뉴판 맨 위 가운데의 ", { control: "menu-fullscreen-wide" }, " 버튼을 클릭합니다."],
-        "전체 화면이 되면 버튼은 사라집니다. 전체 화면을 끝내려면 Esc 키를 누릅니다.",
+        "컴퓨터의 Chrome에서 공개 메뉴판 주소를 열어요.",
+        ["메뉴판 맨 위 가운데의 ", { control: "menu-fullscreen-wide" }, " 버튼을 클릭해요."],
+        "전체 화면이 되면 버튼은 사라져요. 전체 화면을 끝내려면 Esc 키를 눌러요.",
       ],
       steps: [
-        "컴퓨터의 Chrome에서 공개 메뉴판 주소를 엽니다.",
-        ["오른쪽 위의 ", { control: "more" }, "를 클릭합니다."],
-        ["‘확대/축소’ 옆의 ", { control: "fullscreen" }, "을 클릭합니다."],
+        "컴퓨터의 Chrome에서 공개 메뉴판 주소를 열어요.",
+        ["오른쪽 위의 ", { control: "more" }, "를 클릭해요."],
+        ["‘확대/축소’ 옆의 ", { control: "fullscreen" }, "을 클릭해요."],
       ],
       toolbar: [
         {
           device: "Windows·Linux",
           steps: [
-            "전체 화면을 켠 뒤 마우스를 화면 상단에서 아래로 옮깁니다.",
-            "주소창과 탭 표시줄이 숨겨졌는지 확인합니다. 별도 툴바 설정은 필요하지 않습니다.",
+            "전체 화면을 켠 뒤 마우스를 화면 상단에서 아래로 옮겨요.",
+            "주소창과 탭 표시줄이 숨겨졌는지 확인해요. 별도 툴바 설정은 필요 없어요.",
           ],
         },
         {
           device: "Mac",
           steps: [
-            "전체 화면에서 마우스를 화면 맨 위로 올려 Mac의 메뉴 막대를 표시합니다.",
-            "보기(View) → ‘전체화면에서 툴바 항상 표시’에 체크가 있다면 클릭해 해제합니다.",
-            "마우스를 화면 아래로 옮겨 주소창과 탭 표시줄이 숨겨졌는지 확인합니다. 이미 체크가 없다면 그대로 두세요.",
+            "전체 화면에서 마우스를 화면 맨 위로 올려 Mac의 메뉴 막대를 표시해요.",
+            "보기(View) → ‘전체화면에서 툴바 항상 표시’에 체크가 있다면 클릭해 해제해요.",
+            "마우스를 화면 아래로 옮겨 주소창과 탭 표시줄이 숨겨졌는지 확인해요. 이미 체크가 없다면 그대로 두세요.",
           ],
         },
       ],
@@ -291,17 +333,17 @@ function chromeDesktopSections(): GuideSection[] {
         { device: "Windows·Linux", commands: [{ label: "전체 화면", keys: ["F11"] }] },
         { device: "Mac", commands: [{ label: "전체 화면", keys: ["⌘", "Ctrl", "F"] }] },
       ],
-      note: `버튼이 보이지 않거나 눌러도 화면이 바뀌지 않으면 브라우저 메뉴나 단축키로 켜세요. 단축키로 켠 전체 화면은 같은 단축키를 다시 눌러 끝냅니다. ${OTHER_BROWSERS_NOTE}`,
+      note: `버튼이 보이지 않거나 눌러도 화면이 바뀌지 않으면 브라우저 메뉴나 단축키로 켜세요. 단축키로 켠 전체 화면은 같은 단축키를 다시 눌러 끝내요. ${OTHER_BROWSERS_NOTE}`,
       sources: [chromeSource],
     },
     {
       id: "zoom",
-      title: "메뉴판 크기 조정하기",
+      title: "글씨 크기 맞추기",
       body: "브라우저 배율을 바꿔 메뉴판의 글자와 이미지를 함께 확대하거나 축소하세요.",
       steps: [
-        "컴퓨터의 Chrome에서 공개 메뉴판 주소를 엽니다.",
-        ["오른쪽 위의 ", { control: "more" }, "를 클릭하고 ‘확대/축소’를 찾습니다."],
-        [{ control: "zoom-in" }, " 또는 ", { control: "zoom-out" }, "를 눌러 원하는 크기로 맞춥니다. 기본 크기는 100%입니다."],
+        "컴퓨터의 Chrome에서 공개 메뉴판 주소를 열어요.",
+        ["오른쪽 위의 ", { control: "more" }, "를 클릭하고 ‘확대/축소’를 찾아요."],
+        [{ control: "zoom-in" }, " 또는 ", { control: "zoom-out" }, "를 눌러 원하는 크기로 맞춰요. 기본 크기는 100%예요."],
       ],
       shortcuts: [
         { device: "Windows·Linux", commands: [
@@ -315,7 +357,7 @@ function chromeDesktopSections(): GuideSection[] {
           { label: "기본 크기", keys: ["⌘", "0"] },
         ] },
       ],
-      note: "브라우저 배율은 지금 보는 기기의 표시 크기입니다. 저장된 메뉴 디자인은 바뀌지 않습니다.",
+      note: "브라우저 배율은 지금 보는 기기의 표시 크기예요. 저장된 메뉴 디자인은 바뀌지 않아요.",
       sources: [chromeSource, {
         label: "Chrome 단축키 안내",
         href: "https://support.google.com/chrome/answer/157179?hl=ko",
@@ -477,7 +519,9 @@ export function getGuideSections(
       body: "다이닝 메뉴에서 표시할 페이지를 선택한 뒤 전체 화면을 켜세요.",
     };
   // 카드 단말기 연결 (2026-12-17): Basic · Dining only; Display menus take no orders or payments.
-  if (plan !== "display") return [ORDER_OPTION_GUIDE, TIME_SALE_GUIDE, PRICE_COLUMN_GUIDE, DINING_COVER_GUIDE, DINING_PAGE_GUIDE, DINING_COURSE_GUIDE, ...sections, CARD_TERMINAL_GUIDE];
+  const common = [ORDER_OPTION_GUIDE, TIME_SALE_GUIDE, PRICE_COLUMN_GUIDE];
+  if (plan === "basic") return [...common, ...sections, CARD_TERMINAL_GUIDE];
+  if (plan === "dining") return [DINING_COVER_GUIDE, DINING_PAGE_GUIDE, DINING_COURSE_GUIDE, ...common, ...sections, CARD_TERMINAL_GUIDE];
   // Display: fullscreen first, then pick the page to show with the menu's own 이전 / 다음 (shown while the mouse moves).
   const fullscreen = sections.findIndex(section => section.id === "fullscreen");
   if (fullscreen >= 0)
@@ -485,12 +529,12 @@ export function getGuideSections(
       ...sections[fullscreen],
       body: "메뉴판의 전체 화면 버튼을 먼저 누른 뒤, 메뉴판 아래의 이전 · 다음 버튼으로 보여줄 페이지를 고르세요.",
       button: [
-        "컴퓨터의 Chrome에서 공개 메뉴판 주소를 엽니다.",
-        ["마우스를 화면 아래쪽으로 옮기면 버튼이 나옵니다. 오른쪽 아래의 ", { control: "menu-fullscreen" }, " 버튼을 클릭합니다."],
-        "아래 가운데의 ‘이전 · 1 / 4 · 다음’에서 다음을 눌러 보여줄 페이지로 넘깁니다.",
-        "마우스를 가만히 두면 버튼이 사라지고 메뉴판만 보입니다.",
+        "컴퓨터의 Chrome에서 공개 메뉴판 주소를 열어요.",
+        ["마우스를 화면 아래쪽으로 옮기면 버튼이 나와요. 오른쪽 아래의 ", { control: "menu-fullscreen" }, " 버튼을 클릭해요."],
+        "아래 가운데의 ‘이전 · 1 / 4 · 다음’에서 다음을 눌러 보여줄 페이지로 넘겨요.",
+        "마우스를 가만히 두면 버튼이 사라지고 메뉴판만 보여요.",
       ],
-      note: `버튼이 보이지 않거나 눌러도 화면이 바뀌지 않으면 브라우저 메뉴나 단축키로 켜세요. 단축키로 켠 전체 화면은 같은 단축키를 다시 눌러 끝냅니다. ${OTHER_BROWSERS_NOTE} 디스플레이 메뉴판은 화면 크기에 맞춰 자동으로 맞춰지므로 브라우저 배율을 바꿀 필요가 없습니다.`,
+      note: `버튼이 보이지 않거나 눌러도 화면이 바뀌지 않으면 브라우저 메뉴나 단축키로 켜세요. 단축키로 켠 전체 화면은 같은 단축키를 다시 눌러 끝내요. ${OTHER_BROWSERS_NOTE} 디스플레이 메뉴판은 화면 크기에 맞춰 자동으로 맞춰지므로 브라우저 배율을 바꿀 필요가 없어요.`,
     };
   // Display re-fits every page to the screen, so browser zoom changes nothing visible: no 크기 조정 guide (2026-12-07).
   const shown = sections.filter(section => section.id !== "zoom");
@@ -498,8 +542,8 @@ export function getGuideSections(
     DISPLAY_PAGE_GUIDE,
     {
       id: "connection",
-      title: "매장의 큰 화면에 메뉴판 연결하기",
-      body: "스마트 TV는 TV에 들어 있는 ‘인터넷’ 앱으로, 일반 모니터는 HDMI에 TV 스틱을 꽂아 메뉴판 주소를 엽니다. TV 한 대마다 인터넷 앱이나 TV 스틱이 하나씩 필요하고, TV마다 다른 페이지를 띄울 수 있습니다.",
+      title: "매장 TV에 연결하기",
+      body: "스마트 TV는 TV에 들어 있는 ‘인터넷’ 앱으로, 일반 모니터는 HDMI에 TV 스틱을 꽂아 메뉴판 주소를 열어요. TV 한 대마다 인터넷 앱이나 TV 스틱이 하나씩 필요하고, TV마다 다른 페이지를 띄울 수 있어요.",
       steps: DISPLAY_TV_STEPS,
       screens: [
         { id: "tv", label: "스마트 TV", steps: DISPLAY_TV_STEPS },
@@ -507,15 +551,15 @@ export function getGuideSections(
           id: "monitor",
           label: "일반 모니터",
           steps: [
-            "모니터 뒤 HDMI 단자에 TV 스틱을 꽂고 USB 전원을 연결한 뒤, 모니터 입력을 그 HDMI로 맞춥니다.",
-            "TV 스틱 홈 화면에서 앱 스토어를 열고 웹 브라우저 앱을 찾아 설치합니다.",
-            "설치한 브라우저 앱을 열고 리모컨으로 공개 메뉴판 주소를 입력합니다.",
-            "TV 스틱 설정에서 화면 보호기와 절전(자동 꺼짐)을 끕니다.",
+            "모니터 뒤 HDMI 단자에 TV 스틱을 꽂고 USB 전원을 연결한 뒤, 모니터 입력을 그 HDMI로 맞춰요.",
+            "TV 스틱 홈 화면에서 앱 스토어를 열고 웹 브라우저 앱을 찾아 설치해요.",
+            "설치한 브라우저 앱을 열고 리모컨으로 공개 메뉴판 주소를 입력해요.",
+            "TV 스틱 설정에서 화면 보호기와 절전(자동 꺼짐)을 꺼요.",
             DISPLAY_MULTI_TV_STEP,
           ],
         },
       ],
-      note: "TV에서는 컴퓨터용 크롬 대신 TV에 맞게 만든 브라우저 앱을 씁니다. 메뉴판 가장자리가 잘려 보이면 TV 화면 크기 설정을 ‘원본’이나 ‘화면 맞춤’으로 바꾸세요. 미니 PC나 노트북을 HDMI로 연결해도 됩니다. HDMI 분배기로 TV 스틱 하나를 여러 TV에 나누면 모든 TV에 같은 화면이 나옵니다. 디스플레이 구독 하나로 TV 여러 대를 쓸 수 있습니다.",
+      note: "TV에서는 컴퓨터용 크롬 대신 TV에 맞게 만든 브라우저 앱을 써요. 메뉴판 가장자리가 잘려 보이면 TV 화면 크기 설정을 ‘원본’이나 ‘화면 맞춤’으로 바꾸세요. 미니 PC나 노트북을 HDMI로 연결해도 돼요. HDMI 분배기로 TV 스틱 하나를 여러 TV에 나누면 모든 TV에 같은 화면이 나와요. 디스플레이 구독 하나로 TV 여러 대를 쓸 수 있어요.",
     },
     ...shown,
   ];
