@@ -47,6 +47,8 @@ const AmPublishScene = dynamic(() => import("./AmPublishScene"), { ssr: false, l
 const AmDesignScene = dynamic(() => import("./AmLookScene").then(module => module.AmDesignScene), { ssr: false, loading });
 const AmFeaturedScene = dynamic(() => import("./AmLookScene").then(module => module.AmFeaturedScene), { ssr: false, loading });
 const AmLanguageScene = dynamic(() => import("./AmLookScene").then(module => module.AmLanguageScene), { ssr: false, loading });
+const AmWidgetScene = dynamic(() => import("./AmNoticeScene").then(module => module.AmWidgetScene), { ssr: false, loading });
+const AmAdScene = dynamic(() => import("./AmNoticeScene").then(module => module.AmAdScene), { ssr: false, loading });
 const AmDisplayPageScene = dynamic(() => import("./AmDisplayPageScene"), { ssr: false, loading });
 
 const GUIDE_DEVICE = "windows";
@@ -182,6 +184,8 @@ function GuideArticle({ id, groups, group, os, onOsChange }: {
       case "design": return <AmDesignScene plan={plan} />;
       case "featured": return <AmFeaturedScene />;
       case "language": return <AmLanguageScene plan={plan} />;
+      case "widget": return <AmWidgetScene />;
+      case "ad": return plan === "display" ? null : <AmAdScene plan={plan} />;
       case "table": return <AmTableQrScene />;
       case "order-on": return <AmOrderOnScene />;
       case "counter": return <AmCounterScene />;

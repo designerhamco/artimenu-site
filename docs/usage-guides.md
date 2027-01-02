@@ -9,6 +9,7 @@
 - 가이드 하나는 묶음 이름, 제목, 설명 한두 문장, 필요할 때의 선택, 장면, ‘알아 두세요’ 하나(이어서 볼 가이드 링크를 붙일 수 있음, `card.link`), 이전 · 다음 가이드다. 순서는 장면의 자막이 말한다. 글로 적은 순서는 화면에 보이지 않고 화면 낭독기에만 들린다(사용자 요청). 드문 문제는 자주 묻는 질문에 둔다.
 - 한 줄 소개 · 영상 길이는 `lib/usage-guides.ts`의 `CARDS`에 있다. 베이직과 다이닝에 똑같은 가이드는 베이직 것을 함께 쓴다(`SHARED_GUIDES`). 대표 그림은 `scripts/capture-guide-posters.mjs`로 찍고, 함께 나오는 길이를 맞춰 적는다.
 - 만들고 공개하기(`AmPublishScene`)는 편집기 공통 틀로 세 메뉴판을 그리고, 테이블 · QR과 주문 받기 켜기(`AmShopSetupScene`)는 `scripts/capture-guide-shop.mjs`가 시험용 매장 운영 화면을 실제로 눌러 가며 찍은 사진을 쓴다. 카운터 · 주방 화면 · 호출 처리(`AmShopServiceScene`)는 `scripts/capture-guide-service.mjs`가 시험용 화면을 단계마다 찍은 사진을 쓴다.
+- 위젯 넣기(베이직 · 다이닝 공통) · 광고 띄우기(종류마다 사진이 따로)(`AmNoticeScene`)는 `scripts/capture-guide-notice.mjs`가 만든 광고 그림과 손님 화면을 쓴다. 위젯을 끼운 손님 화면은 시험용 화면 `/__qa/guide-widget`이다.
 - 디자인 바꾸기 · 대표 이미지 넣기(베이직) · 외국어 메뉴판(`AmLookScene`)은 편집기 공통 틀에 `scripts/capture-guide-design.mjs`가 찍은 디자인 편집 창(시험용 화면 `/__qa/design-editor`)과 손님 화면을 쓴다. 디자인 바꾸기와 외국어 메뉴판은 메뉴판 종류마다 사진과 대표 그림이 따로 있다.
 - 자막은 한 줄 22자 안쪽. 번호 없는 첫 자막은 질문이나 결과, 번호 없는 마지막 자막은 꼭 알아야 할 것 하나다. 길이는 30초 안쪽을 목표로 한다.
 - 주문 옵션(`AmOrderOptionScene`)은 편집기의 실제 부품과 `scripts/capture-guide-order.mjs` 사진, 카드 결제(`AmCardTerminalScene`)는 `scripts/capture-guide-card.mjs` 사진을 쓴다. 화면이 바뀌면 다시 찍는다.

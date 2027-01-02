@@ -103,3 +103,6 @@
 .am .am-es-pane .am-slide-row { grid-template-columns: 56px minmax(0, 1fr) auto; padding: 12px; }
 .am .am-es-pane .am-slide-thumb { width: 56px; height: 56px; }
 .am .am-es-pane .am-slide-editor { padding: 16px; }
+.am .am-es-pane .am-ad-row { grid-template-columns: 24px 56px minmax(0, 1fr) auto; }
+.am .am-es-pane .am-ad-thumb { width: 56px; height: 56px; }
+.am .am-es-pane .am-ad-actions { grid-column: auto; }

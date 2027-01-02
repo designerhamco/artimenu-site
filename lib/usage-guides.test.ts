@@ -124,8 +124,8 @@ test("베이직과 다이닝은 탭이 따로이고, 커버 · 페이지 · 코�
   const ids = (plan: "basic" | "dining" | "display") => getGuideSections(plan, "windows", "chrome").map(section => section.id);
   const menu = ["order-option", "time-sale", "price-column"], rest = ["fullscreen", "zoom", "table", "order-on", "counter", "kitchen", "calls", "pickup", "card", "print", "staff", "staff-permission", "billing", "subscription-cancel", "ai-credit", "password", "two-factor"];
   assert.deepEqual(GUIDE_PLANS.map(plan => plan.label), ["베이직", "다이닝", "디스플레이"]);
-  assert.deepEqual(ids("basic"), ["publish", ...menu, "design", "featured", "language", ...rest]);
-  assert.deepEqual(ids("dining"), ["publish", "cover", "page", "course", ...menu, "design", "language", ...rest]);
+  assert.deepEqual(ids("basic"), ["publish", ...menu, "design", "featured", "widget", "ad", "language", ...rest]);
+  assert.deepEqual(ids("dining"), ["publish", "cover", "page", "course", ...menu, "design", "widget", "ad", "language", ...rest]);
 });
 
 const listed = () => GUIDE_TRACKS.flatMap(track => GUIDE_PLANS.flatMap(plan => getGuideGroups(track.id, plan.id).flatMap(group => group.guides)));
