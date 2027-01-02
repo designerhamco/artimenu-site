@@ -155,21 +155,15 @@
 /* Guide */
 .am .am-sup-plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 40px; }
 .am .am-sup-plan .am-sup-seg > button { height: 44px; padding: 0 22px; font-size: 16px; }
-/* 세 갈래 (2027-01-02): joined boxes, the chosen one has a 2px black edge. */
-.am .am-ug-tracks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 40px; }
-.am .am-ug-tracks > button { position: relative; padding: 20px 24px; border: 1px solid var(--am-line); background: #fff; color: #555; font: inherit; text-align: left; cursor: pointer; }
-.am .am-ug-tracks > button + button { margin-left: -1px; }
-.am .am-ug-tracks > button:first-child { border-radius: var(--ds-radius) 0 0 var(--ds-radius); }
-.am .am-ug-tracks > button:last-child { border-radius: 0 var(--ds-radius) var(--ds-radius) 0; }
-.am .am-ug-tracks strong { display: block; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
-.am .am-ug-tracks span { color: var(--am-muted); font-size: 14px; }
-.am .am-ug-tracks > button:hover { color: var(--am-ink); }
-.am .am-ug-tracks > button[aria-pressed="true"] { z-index: 1; border-color: var(--am-ink); box-shadow: inset 0 0 0 1px var(--am-ink); color: var(--am-ink); }
-.am .am-ug-tracks > button:focus-visible { z-index: 2; outline: 2px solid var(--am-focus); outline-offset: 2px; }
+/* 갈래 (2027-01-02): square buttons in one row that can grow; phones scroll it sideways. */
+.am .am-ug-tracks { position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 40px; }
+.am .am-ug-tracks > button { flex: none; height: 48px; padding: 0 22px; border: 1px solid var(--am-line); border-radius: var(--ds-radius); background: #fff; color: #555; font: inherit; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; cursor: pointer; }
+.am .am-ug-tracks > button:hover { border-color: var(--am-ink); color: var(--am-ink); }
+.am .am-ug-tracks > button[aria-pressed="true"] { border-color: var(--am-ink); background: var(--am-ink); color: #fff; }
+.am .am-ug-tracks > button:focus-visible { outline: 2px solid var(--am-focus); outline-offset: 2px; }
 .am .am-ug-tracks:has(+ .am-ug-plan) { margin-bottom: 24px; }
-.am .am-sup-plan.am-ug-plan { justify-content: flex-start; }
+.am .am-ug-plan { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 40px; }
 .am .am-ug-plan > p { margin: 0; font-size: 15px; font-weight: 600; }
-/* Picture list (2027-01-02, 시안 B): one group per category; a card opens its guide. */
 .am .am-ug { scroll-margin-top: calc(var(--site-header-height, 72px) + 24px); }
 .am .am-ug > .am-sup-help { display: block; }
 .am .am-ug-two { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(32px, 4.4vw, 56px); align-items: start; }
@@ -301,13 +295,11 @@
   .am .am-ug-watch > h2 { font-size: 22px; }
   .am .am-ug-text { font-size: 16px; }
   .am .am-ug-watch > .am-notice > strong { display: block; }
-  .am .am-ug-tracks { margin-bottom: 32px; }
-  .am .am-ug-tracks:has(+ .am-ug-plan) { margin-bottom: 20px; }
-  .am .am-ug-tracks > button { padding: 14px 4px; text-align: center; }
-  .am .am-ug-tracks strong { font-size: 16px; }
-  .am .am-ug-tracks span { display: none; }
-  .am .am-sup-plan.am-ug-plan { display: block; margin-bottom: 32px; }
-  .am .am-ug-plan > .am-sup-seg { margin-top: 8px; }
+  .am .am-ug-tracks { flex-wrap: nowrap; margin: 0 calc(var(--site-gutter) * -1) 28px; padding: 0 var(--site-gutter); overflow-x: auto; scrollbar-width: none; }
+  .am .am-ug-tracks::-webkit-scrollbar { display: none; }
+  .am .am-ug-tracks > button { height: 44px; padding: 0 16px; font-size: 15px; }
+  .am .am-ug-tracks > button:focus-visible { outline-offset: -2px; }
+  .am .am-ug-plan { margin-bottom: 32px; }
   .am .am-ug-step { gap: 6px; padding: 12px 10px; }
   .am .am-ug-step > .am-ug-poster { display: none; }
   .am .am-ug-step strong { font-size: 15px; }
