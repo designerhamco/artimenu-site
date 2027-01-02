@@ -29,6 +29,7 @@ import AmCardTerminalScene from "./AmCardTerminalScene";
 import { AmCallsScene, AmCounterScene, AmKitchenScene } from "./AmShopServiceScene";
 import { AmOrderOnScene, AmTableQrScene } from "./AmShopSetupScene";
 import AmDisplayGuideScene from "./AmDisplayGuideScene";
+import AmStaffPermissionScene from "./AmStaffPermissionScene";
 import AmStaffScene from "./AmStaffScene";
 
 // The editor scene carries the real editor card, so it loads only when its guide is on the page.
@@ -184,6 +185,7 @@ function GuideArticle({ id, groups, group, os, onOsChange }: {
       case "kitchen": return <AmKitchenScene />;
       case "calls": return <AmCallsScene />;
       case "staff": return <AmStaffScene />;
+      case "staff-permission": return <AmStaffPermissionScene />;
       case "card": return <AmCardTerminalScene />;
       case "connection": return <AmDisplayGuideScene screen={screen} />;
       case "zoom": return <AmGuideScene scene="zoom" os={os} />;

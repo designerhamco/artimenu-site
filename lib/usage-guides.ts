@@ -1,7 +1,7 @@
 export type GuidePlan = "basic" | "dining" | "display";
 export type GuideDevice = "windows" | "mac" | "ipad" | "android";
 export type GuideBrowser = "chrome" | "edge" | "safari" | "samsung";
-export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card" | "order-option" | "time-sale" | "price-column" | "cover" | "page" | "course" | "publish" | "table" | "order-on" | "counter" | "kitchen" | "calls" | "design" | "featured" | "language" | "staff";
+export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card" | "order-option" | "time-sale" | "price-column" | "cover" | "page" | "course" | "publish" | "table" | "order-on" | "counter" | "kitchen" | "calls" | "design" | "featured" | "language" | "staff" | "staff-permission";
 export type GuideVideo = { src: string; captionsSrc: string; poster?: string };
 export type GuideControl = "more" | "fullscreen" | "menu-fullscreen" | "menu-fullscreen-wide" | "zoom-in" | "zoom-out";
 export type GuideStep = string | readonly (string | { control: GuideControl })[];
@@ -301,6 +301,20 @@ export const STAFF_GUIDE: GuideSection = {
   note: "초대는 7일 동안 쓸 수 있어요. 직원은 초대받은 이메일로 로그인해야 해요.",
 };
 
+export const STAFF_PERMISSION_GUIDE: GuideSection = {
+  id: "staff-permission",
+  title: "직원 권한 정하기",
+  body: "직원마다 볼 수 있는 것과 할 수 있는 일을 정해요.",
+  steps: [
+    "마이페이지의 ‘직원 관리’에서 직원 옆의 ‘권한 설정’을 눌러요. 본인 확인 창이 나오면 코드를 넣어요.",
+    "하는 일에 맞는 역할을 골라요. 매니저, 홀 직원, 주방 직원, 메뉴 편집자가 있어요.",
+    "더 맡기거나 빼고 싶은 일이 있으면 ‘세부 조정’을 펼쳐요.",
+    "‘매출 보기’처럼 맡길 일을 켜거나 꺼요.",
+    "‘권한 저장’을 눌러요.",
+  ],
+  note: "역할을 바꾸면 세부 조정도 새 역할의 기본값으로 돌아가요.",
+};
+
 /** 단말기를 연결하지 않는 방법만 안내한다 (2027-01-02). 자동 연결 종류는 열릴 때 추가하고, 그 전에는 설정 › 결제가 안내한다. */
 export const CARD_TERMINAL_GUIDE: GuideSection = {
   id: "card",
@@ -356,7 +370,7 @@ const SHOP_GROUPS: readonly GuideGroup[] = [
   { label: "주문과 주방", guides: ["basic-counter", "basic-kitchen", "basic-calls"] },
   { label: "결제와 기기", guides: ["basic-card"] },
 ];
-const ACCOUNT_GROUPS: readonly GuideGroup[] = [{ label: "직원", guides: ["basic-staff"] }];
+const ACCOUNT_GROUPS: readonly GuideGroup[] = [{ label: "직원", guides: ["basic-staff", "basic-staff-permission"] }];
 export const getGuideGroups = (track: GuideTrackId, plan: GuidePlan): readonly GuideGroup[] =>
   track === "edit" ? EDIT_GROUPS[plan] : track === "screen" ? SCREEN_GROUPS : track === "shop" ? SHOP_GROUPS : ACCOUNT_GROUPS;
 
@@ -406,6 +420,7 @@ const CARDS: Readonly<Record<string, GuideCard>> = {
   "basic-counter": { time: "0:20", line: "새 주문을 접수하고 결제까지 해요", link: { guide: "basic-card", label: "카드 단말기로 결제하는 방법" } },
   "basic-kitchen": { time: "0:15", line: "만들 주문을 보고 다 되면 알려요" },
   "basic-calls": { time: "0:15", line: "손님이 부르면 확인하고 다녀와요" },
+  "basic-staff-permission": { time: "0:17", line: "역할을 고르고 매출 보기를 켜요" },
   "basic-staff": { time: "0:21", line: "메뉴 편집이나 주문을 나눠 맡아요" },
   "basic-order-option": { time: "0:29", line: "손님이 메뉴를 담을 때 토핑이나 맵기를 골라요", text: "토핑이나 맵기처럼 손님이 메뉴를 담을 때 고르는 항목이에요. 추가 금액도 정할 수 있어요.", link: ORDER_ON_LINK },
   "basic-time-sale": { time: "0:30", line: "정한 시간 동안만 할인가를 보여줘요", text: "정한 시간 동안만 할인가를 보여줘요. 남은 시간과 배지도 함께 넣을 수 있어요." },
@@ -422,7 +437,7 @@ const CARDS: Readonly<Record<string, GuideCard>> = {
 };
 
 /** 베이직과 다이닝에 똑같은 가이드. 다이닝 탭은 베이직의 소개와 대표 그림을 함께 쓴다 (2027-01-02, 탭 분리). */
-const SHARED_GUIDES: readonly GuideSectionId[] = ["order-option", "time-sale", "price-column", "fullscreen", "zoom", "card", "table", "order-on", "counter", "kitchen", "calls", "staff"];
+const SHARED_GUIDES: readonly GuideSectionId[] = ["order-option", "time-sale", "price-column", "fullscreen", "zoom", "card", "table", "order-on", "counter", "kitchen", "calls", "staff", "staff-permission"];
 const sharedId = (plan: GuidePlan, id: GuideSectionId) => `${plan === "dining" && SHARED_GUIDES.includes(id) ? "basic" : plan}-${id}`;
 export const getGuideCard = (plan: GuidePlan, id: GuideSectionId): GuideCard => CARDS[sharedId(plan, id)];
 export const getGuidePoster = (plan: GuidePlan, id: GuideSectionId) => `/guides/posters/${sharedId(plan, id)}.jpg`;
@@ -741,8 +756,8 @@ export function getGuideSections(
     };
   // 카드 단말기 연결 (2026-12-17): Basic · Dining only; Display menus take no orders or payments.
   const common = [ORDER_OPTION_GUIDE, TIME_SALE_GUIDE, PRICE_COLUMN_GUIDE];
-  if (plan === "basic") return [publishGuide(TABLE_QR_NOTE), ...common, DESIGN_GUIDE, FEATURED_GUIDE, LANGUAGE_GUIDE, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, CARD_TERMINAL_GUIDE, STAFF_GUIDE];
-  if (plan === "dining") return [publishGuide(TABLE_QR_NOTE), DINING_COVER_GUIDE, DINING_PAGE_GUIDE, DINING_COURSE_GUIDE, ...common, DESIGN_GUIDE, LANGUAGE_GUIDE, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, CARD_TERMINAL_GUIDE, STAFF_GUIDE];
+  if (plan === "basic") return [publishGuide(TABLE_QR_NOTE), ...common, DESIGN_GUIDE, FEATURED_GUIDE, LANGUAGE_GUIDE, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, CARD_TERMINAL_GUIDE, STAFF_GUIDE, STAFF_PERMISSION_GUIDE];
+  if (plan === "dining") return [publishGuide(TABLE_QR_NOTE), DINING_COVER_GUIDE, DINING_PAGE_GUIDE, DINING_COURSE_GUIDE, ...common, DESIGN_GUIDE, LANGUAGE_GUIDE, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, CARD_TERMINAL_GUIDE, STAFF_GUIDE, STAFF_PERMISSION_GUIDE];
   // Display: fullscreen first, then pick the page to show with the menu's own 이전 / 다음 (shown while the mouse moves).
   const fullscreen = sections.findIndex(section => section.id === "fullscreen");
   if (fullscreen >= 0)
