@@ -31,6 +31,8 @@ export const TEMPLATE_CATEGORIES = [
     label: "디스플레이",
     templates: [
       { key: "display_menu_a", label: "썸머 블루", design: "design_a" },
+      { key: "display_burger_a", label: "RED BUN", design: "design_a" },
+      { key: "display_bakery_a", label: "SLOW OVEN", design: "design_a" },
     ],
   },
   {
@@ -276,6 +278,8 @@ const templateDescriptionByKey: Partial<Record<string, string>> = {
   dining_wild_crust_a: "하얀 지면에 포카치아 샌드위치 사진을 크게 올린 앨범형 다이닝 메뉴판입니다. 손글씨 로고와 영문 글씨로 자유로운 샌드위치 카페 분위기를 담았습니다.",
   cafe_noir_a: "화이트 배경과 절제된 타이포그래피로 구성한 에디토리얼 카페 메뉴판입니다.\n커피와 디저트 메뉴를 여러 열로 정갈하게 보여줍니다.",
   display_menu_a: "시원하고 선명한 화면 구성이 돋보이는 디스플레이 템플릿입니다.\n카페와 베이커리 매장의 메뉴를 TV·모니터에 보기 좋게 보여줍니다.",
+  display_burger_a: "흰 바탕에 빨간 글자와 큼직한 메뉴 사진을 올린 앨범형 디스플레이 템플릿입니다.\n버거와 핫도그, 사이드, 음료를 메뉴 포스터와 함께 경쾌하게 보여줍니다.",
+  display_bakery_a: "가는 글자와 얇은 구분선으로 정돈한 리스트형 디스플레이 템플릿입니다.\n대형 카페와 베이커리, 브런치 매장의 많은 메뉴를 사진과 함께 차분하게 보여줍니다.",
 };
 
 const templatePreviewImageByKey: Partial<Record<string, string>> = {
@@ -283,6 +287,8 @@ const templatePreviewImageByKey: Partial<Record<string, string>> = {
   cafe_design_a: "/menu-templates/cafe_design_a/black-sesame-featured.jpg",
   dining_aube_table_a: "/menu-templates/dining_aube_table_a/aube-table-cover.png",
   display_menu_a: "/menu-templates/display_menu_a/summer-blue-signature.png",
+  display_burger_a: "/menu-templates/display_burger_a/split-hot-dogs.webp",
+  display_bakery_a: "/menu-templates/display_bakery_a/split-brunch.webp",
 };
 
 const availableTemplateKeys = [
@@ -306,6 +312,8 @@ const availableTemplateKeys = [
   "dining_maison_hazel_a",
   "dining_wild_crust_a",
   "display_menu_a",
+  "display_burger_a",
+  "display_bakery_a",
 ] as const satisfies readonly string[];
 const hiddenTemplateKeys = ["cafe_real_matcha_paged_test"] as const satisfies readonly string[];
 // Retired templates keep their renderer keys for saved menus and direct previews.
@@ -330,6 +338,8 @@ const featuredBasicTemplateKeys = [
 
 const featuredDisplayTemplateKeys = [
   "display_menu_a",
+  "display_burger_a",
+  "display_bakery_a",
 ] as const satisfies readonly string[];
 
 function getTemplateCatalogStatus(templateKey: string): TemplateCatalogStatus {

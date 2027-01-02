@@ -22,7 +22,7 @@ export const DEFAULT_MENU_PREVIEW_DEVICE: MenuPreviewDevice = "tablet";
 export const MENU_PREVIEW_DEVICE_ORDER = ["tablet", "pc", "mobile"] as const satisfies readonly MenuPreviewDevice[];
 
 export function shouldUseMenuPreviewDeviceFrame(templateKey: string | null | undefined) {
-  return templateKey !== "display_menu_a";
+  return !isDisplayMenuTemplate(templateKey);
 }
 
 export const MENU_PREVIEW_ORIENTATIONS = {
@@ -220,4 +220,5 @@ export function buildTemplatePreviewUrl(
   const pathname = `/templates/${encodeURIComponent(getTemplatePreviewRouteKey(templateKey))}/preview`;
   return queryString ? `${pathname}?${queryString}` : pathname;
 }
+import { isDisplayMenuTemplate } from "./display-template-keys";
 import { getTemplatePreviewRouteKey } from "@/lib/templates";

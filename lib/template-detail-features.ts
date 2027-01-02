@@ -25,6 +25,13 @@ export type TemplateDetailFeature = {
 type Shots = { frames: string[]; spots: Partial<Record<string, number[]>>; pages: string[] };
 const SHOTS = shots as Record<string, Shots>;
 
+/** The video page of each Display design, played on its detail page. */
+const DISPLAY_VIDEOS: Partial<Record<string, string>> = {
+  display_menu_a: "/menu-templates/display_menu_a/summer-blue-iced-drink.mp4",
+  display_burger_a: "/menu-templates/display_burger_a/burger.mp4",
+  display_bakery_a: "/menu-templates/display_bakery_a/espresso.mp4",
+};
+
 export function getDetailFeaturePresentation(template: PublicTemplateDetail) {
   const info = getTemplateDetailInfo(template);
   const design = getCatalogDesign(template.key);
@@ -65,12 +72,13 @@ export function getTemplateDetailFeatures(template: PublicTemplateDetail): Templ
   const ad: TemplateDetailFeature = { id: "ad", label: "광고", kind: "frames", title: "첫 화면에 띄우는 광고",
     description: "메뉴판을 열면 팝업으로 먼저 알려요. 이미지는 3장까지 차례로 넘어가요.", frames: run("ad") };
 
+  const video = DISPLAY_VIDEOS[template.key];
   const features: (TemplateDetailFeature | false)[] = info.display ? [
     design,
-    { id: "screens", label: "화면 구성", kind: "frames", title: "페이지마다 다른 화면 구성", description: "메뉴만 가득 채우거나, 사진과 반반 나누거나, 이미지 한 장으로 채워요.", frames: template.key === "display_menu_a" ? pages.slice(0, 3) : pages },
-    // Only the template whose own menu has a video page (its still looks like the first page, so the video is shown here instead).
-    template.key === "display_menu_a" && { id: "video", label: "홍보 영상", kind: "video", title: "영상으로 시선을 끌어요", description: "영상 페이지를 넣으면 소리 없이 반복 재생돼요. MP4를 올리거나 링크를 붙여 넣어요.",
-      frames: [{ image: "/template-details/display/page-video.jpg" }], video: "/menu-templates/display_menu_a/summer-blue-dessert-promo.mp4" },
+    { id: "screens", label: "화면 구성", kind: "frames", title: "페이지마다 다른 화면 구성", description: "메뉴만 가득 채우거나, 사진과 반반 나누거나, 이미지 한 장으로 채워요.", frames: pages },
+    // Only the templates whose own menu has a video page (always the last one, after the still pages above).
+    video !== undefined && { id: "video", label: "홍보 영상", kind: "video", title: "영상으로 시선을 끌어요", description: "영상 페이지를 넣으면 소리 없이 반복 재생돼요. MP4를 올리거나 링크를 붙여 넣어요.",
+      frames: [{ image: `/template-details/${template.key}/video.jpg` }], video },
     { id: "multi", label: "TV 여러 대", kind: "monitors", title: "TV마다 다른 페이지를", description: "디스플레이 하나로 TV 여러 대에 페이지를 나눠 띄워요.", frames: pages.slice(0, 3) },
     prices("옵션마다 다른 가격을 한 줄에"), sale,
   ] : info.multiPage ? [

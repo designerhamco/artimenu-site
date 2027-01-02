@@ -10,7 +10,7 @@ const KEY = "display_menu_a";
 const draft: PreviewDesign = {
   pageBackground: "#101820", textColors: { category: "#FFAA00", product: "#FFFFFF", supporting: "#CCCCCC", brand: "#123456" }, textColorGroupsVersion: 2,
   chipColors: { generalBackground: "#222222", saleBackground: "#D90000" }, chipShape: "pill",
-  decorations: { priceLeader: { visible: true, width: 3 }, columnDivider: { visible: true } },
+  decorations: { priceLeader: { visible: true, width: 3 }, columnDivider: { visible: true }, itemDivider: { visible: true } },
 };
 
 test("an untouched or older Display menu keeps the 썸머블루 look, including colours the renderer never used", () => {
@@ -18,6 +18,7 @@ test("an untouched or older Display menu keeps the 썸머블루 look, including 
   assert.deepEqual(readDisplayMenuDesign(old), { textColors: {}, decorations: {} });
   assert.deepEqual(resolveDisplayStroke({}, "categoryUnderline"), { width: "max(2px, 0.18519vh)", style: "solid", color: undefined });
   assert.equal(resolveDisplayStroke({}, "priceLeader"), undefined);
+  assert.equal(resolveDisplayStroke({}, "columnDivider"), undefined);
   const defaults = previewDesignDefaults(buildStarterPreviewData(KEY));
   assert.equal(defaults.colors.page, DISPLAY_NATIVE_COLORS.page);
   assert.equal(defaults.textColorDefaults.price, DISPLAY_NATIVE_COLORS.product);
@@ -43,7 +44,7 @@ test("the preview and the saved editor store the same Display design and only su
   const design = readDisplayMenuDesign(preview);
   assert.equal(design.pageBackground, "#101820");
   assert.deepEqual(design.textColors, { category: "#FFAA00", product: "#FFFFFF", supporting: "#CCCCCC" });
-  assert.deepEqual(design.decorations, { priceLeader: { visible: true, width: 3 } });
+  assert.deepEqual(design.decorations, { columnDivider: { visible: true }, priceLeader: { visible: true, width: 3 } });
   // A later edit of one group keeps the others; an empty decoration snapshot restores the native lines.
   const later = readDisplayMenuDesign(applyBasicEditorPreviewDesign(preview, {}, KEY, { textColors: { price: "#00FF00" }, decorations: {} }, false));
   assert.deepEqual(later.textColors, { category: "#FFAA00", product: "#FFFFFF", price: "#00FF00", supporting: "#CCCCCC" });
@@ -54,5 +55,6 @@ test("the preview and the saved editor store the same Display design and only su
 test("line widths are 1080p values that grow with the TV", () => {
   assert.deepEqual([1, 2, 3].map(displayStrokeWidth), ["max(1px, 0.09259vh)", "max(2px, 0.18519vh)", "max(3px, 0.27778vh)"]);
   assert.deepEqual(resolveDisplayStroke({ priceLeader: { visible: true } }, "priceLeader"), { width: displayStrokeWidth(2), style: "dotted", color: undefined });
+  assert.deepEqual(resolveDisplayStroke({ columnDivider: { visible: true } }, "columnDivider"), { width: displayStrokeWidth(2), style: "solid", color: undefined });
   assert.equal(resolveDisplayStroke({ categoryUnderline: { visible: false } }, "categoryUnderline"), undefined);
 });

@@ -1,3 +1,4 @@
+import { isDisplayMenuTemplate } from "@/lib/display-template-keys";
 import DefaultDesignScope from "@/components/menu-templates/defaults/DefaultDesignScope";
 import defaultDesignStyles from "@/components/menu-templates/defaults/DefaultDesignPreview.module.css";
 import { getDefaultDesignReview, getDesignerAlbumLayout } from "@/lib/menu-design-policy";
@@ -33,12 +34,12 @@ export default function MenuPageRenderer({ mode, ...source }: MenuPageRendererPr
   const design = getDefaultDesignReview(typeof settings?.menu_design_id === "string" ? settings.menu_design_id : undefined, data.menuSite.template_key ?? "");
   const appearance = resolveMenuAppearance(data.menuSite.page_settings, data.menuSite.template_key, design?.id);
   // Display owns manual page selection; a locale update must retain that instance.
-  const rendererKey = data.menuSite.template_key === "display_menu_a"
+  const rendererKey = isDisplayMenuTemplate(data.menuSite.template_key)
     ? "display-viewer"
     : data.initialPreviewPageId ?? "default-preview-page";
   // Only the real public menu on a store screen gets the 전체 화면 button; QR customer views pass previewDevice "mobile".
   const fullscreen = mode === "public" && !data.previewDevice;
-  const menu = <MenuFullscreenScope enabled={fullscreen}><MenuLocaleScope locale={data.locale}><MenuAppearanceScope pageSettings={data.menuSite.page_settings} templateKey={data.menuSite.template_key} designId={design?.id} pagePresentation={data.pagePresentation}><MenuTemplateRenderer key={rendererKey} mode={mode} {...data} />{/* Basic · Dining: one large button floating at the top centre; Display keeps it in its own bottom controls. */}{data.menuSite.template_key !== "display_menu_a" ? <MenuFullscreenButton variant="floating" /> : null}{data.menuSite.template_key !== "display_menu_a" && popup.enabled && popup.images.length > 0 ? <MenuAdvertisementPopup settings={popup} imageRadius={supportsShapes ? appearance.imageRadii.advertisement : undefined} /> : null}</MenuAppearanceScope></MenuLocaleScope></MenuFullscreenScope>;
+  const menu = <MenuFullscreenScope enabled={fullscreen}><MenuLocaleScope locale={data.locale}><MenuAppearanceScope pageSettings={data.menuSite.page_settings} templateKey={data.menuSite.template_key} designId={design?.id} pagePresentation={data.pagePresentation}><MenuTemplateRenderer key={rendererKey} mode={mode} {...data} />{/* Basic · Dining: one large button floating at the top centre; Display keeps it in its own bottom controls. */}{!isDisplayMenuTemplate(data.menuSite.template_key) ? <MenuFullscreenButton variant="floating" /> : null}{!isDisplayMenuTemplate(data.menuSite.template_key) && popup.enabled && popup.images.length > 0 ? <MenuAdvertisementPopup settings={popup} imageRadius={supportsShapes ? appearance.imageRadii.advertisement : undefined} /> : null}</MenuAppearanceScope></MenuLocaleScope></MenuFullscreenScope>;
   const layout = design ?? getDesignerAlbumLayout(data.menuSite.template_key);
   return layout ? <DefaultDesignScope layout={layout.layout} itemLayout={layout.itemLayout}><div className={defaultDesignStyles.surface} data-default-design={layout.id} data-menu-item-layout={layout.itemLayout}>{menu}</div></DefaultDesignScope> : menu;
 }

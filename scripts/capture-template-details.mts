@@ -37,13 +37,19 @@ type Box = { x: number; y: number; width: number; height: number } | null;
 type Kind = "zoom" | "prices" | "sale" | "widget" | "ad" | "cover" | "still";
 const percent = (box: NonNullable<Box>) => [box.x / 12.8, box.y / 7.2, box.width / 12.8, box.height / 7.2].map(value => +value.toFixed(2));
 
+/** The page with the most menus (the first of them): a photo page would hide the colours that change. */
+const fullestPage = (data: ReturnType<typeof buildStarterPreviewData>) => {
+  const counts = data.pages.map(page => data.items.filter(item => data.categories.some(category => category.id === item.category_id && category.menu_page_id === page.id)).length);
+  return counts.indexOf(Math.max(...counts)) + 1;
+};
+
 const targets = ids.map(id => {
   const design = catalogDesigns.find(entry => entry.id === id), detail = getPublicTemplateDetail(id);
   if (!design || !detail) throw new Error(`없는 템플릿이에요: ${id}`);
   const { album, info, supported } = getDetailFeaturePresentation(detail);
   const data = buildStarterPreviewData(design.templateKey as never, null, design.id === design.templateKey ? undefined : design.id);
   const photos = data.items.flatMap(item => { const url = capturePhoto(design.templateKey, item); return url ? [{ name: item.name, url }] : []; }).slice(0, 3);
-  return { id, key: design.templateKey, standard: id !== design.templateKey, name: detail.name, album, info, supported, pages: data.pages.map(page => page.title), photos, hasPrices: hasOptionPrices(data), covers: data.featuredSlides?.length ?? 0, options: OPTIONS[id] ?? {} };
+  return { id, key: design.templateKey, standard: id !== design.templateKey, name: detail.name, album, info, supported, pages: data.pages.map(page => page.title), menuPage: fullestPage(data), photos, hasPrices: hasOptionPrices(data), covers: data.featuredSlides?.length ?? 0, options: OPTIONS[id] ?? {} };
 });
 type Target = typeof targets[number];
 
@@ -62,7 +68,7 @@ function designs(target: Target) {
 
 function scenes(target: Target): [name: string, query: string, kind: Kind][] {
   const { info, supported, pages } = target;
-  const from = info.display ? `&page=${target.standard ? 1 : Math.min(3, pages.length)}` : info.multiPage ? `&page=${Math.min(2, pages.length)}` : "";
+  const from = info.display ? `&page=${target.menuPage}` : info.multiPage ? `&page=${Math.min(2, pages.length)}` : "";
   // A drawing at the top of a page would hide the menu whose colours change.
   const plain = `${from}${info.multiPage ? "&widgetsPreview=off" : ""}`;
   const list: [string, string, Kind][] = [["design-1", plain, "still"], ...designs(target).map((value, index): [string, string, Kind] => [`design-${index + 2}`, `${plain}&designPreview=${value}`, "still"])];
@@ -141,6 +147,8 @@ function measure({ kind, move, album, phrase }: { kind: Kind; move: boolean; alb
   }
   const shown = words.filter(seen), heads = shown.filter(word => /^(HOT|ICE|REGULAR|LARGE|GLASS|BOTTLE|단품|세트|글라스|보틀|1피스|2피스|SINGLE|DOUBLE|\d+ ?(OZ|G|PCS?|ML)|S|M|L|R)$/i.test(word.textContent!.trim())).map(rect).sort((a, b) => a.y - b.y || a.x - b.x);
   if (!heads.length) return null;
+  // Photo cards print the option beside its price: the whole line of cards is the part to look at.
+  if (album) { const line = heads.filter(r => Math.abs(r.y - heads[0].y) < 8); return around([...line, ...shown.filter(word => /^[₩\s]*\d[\d.,]*$/.test(word.textContent!.trim())).map(rect).filter(r => Math.abs(r.y + r.height / 2 - line[0].y - line[0].height / 2) < 10)]); }
   const head = heads.filter(r => Math.abs(r.y - heads[0].y) < 8 && r.x - heads[0].x < 200), span = around(head)!;
   const prices = shown.filter(word => /^[₩R\s]*\d[\d.,]*$|^-$/.test(word.textContent!.trim())).map(rect).filter(r => r.right > span.x - 12 && r.x < span.x + span.width + 12 && r.y > span.y).sort((a, b) => a.y - b.y);
   const table: DOMRect[][] = [];

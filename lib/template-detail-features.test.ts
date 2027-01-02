@@ -48,14 +48,13 @@ test("템플릿 상세는 그 디자인이 지원하는 기능을 자기 메뉴�
     const info = getTemplateDetailInfo(detail);
     const features = getTemplateDetailFeatures(detail);
     const options = hasOptionPrices(starterOf(design));
-    const expected = info.display ? DISPLAY.filter(id => (id !== "prices" || options) && (id !== "video" || design.id === "display_menu_a")) : info.multiPage ? DINING.filter(id => id !== "prices" || options) : BASIC.filter(id => id !== "prices" || design.itemLayout !== "album");
+    const expected = info.display ? DISPLAY.filter(id => (id !== "prices" || options) && (id !== "video" || design.kind === "designer")) : info.multiPage ? DINING.filter(id => id !== "prices" || options) : BASIC.filter(id => id !== "prices" || design.itemLayout !== "album");
     assert.deepEqual(features.map(feature => feature.id), expected, design.id);
     for (const feature of features) {
       const name = `${design.id}:${feature.id}`;
       assert.ok(!/제공하지 않|습니다/.test(feature.title + feature.description), name);
       for (const frame of feature.frames) {
-        // The video's first frame is a shared poster file.
-        if (feature.kind !== "video") assert.ok(frame.image.startsWith(`/template-details/${design.id}/`), name);
+        assert.ok(frame.image.startsWith(`/template-details/${design.id}/`), name);
         assert.ok(existsSync(join(process.cwd(), "public", frame.image)), frame.image);
       }
       if (feature.video) assert.ok(existsSync(join(process.cwd(), "public", feature.video)), feature.video);

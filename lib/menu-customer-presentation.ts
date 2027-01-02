@@ -9,5 +9,6 @@ export function usesCustomerMenuPresentation(
   mode: unknown,
   templateKey: string | null | undefined,
 ) {
-  return mode === "customer" && templateKey !== "display_menu_a";
-}
+  return mode === "customer" && !isDisplayMenuTemplate(templateKey);
+}import { isDisplayMenuTemplate } from "./display-template-keys";
+

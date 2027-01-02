@@ -1,4 +1,5 @@
 "use client";
+import { isDisplayMenuTemplate } from "@/lib/display-template-keys";
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { useDefaultAlbum, useDefaultDesignLayout } from "../defaults/DefaultDesignScope";
 import { getTemplateCapabilities } from "@/lib/template-capabilities";
@@ -21,7 +22,7 @@ export default function MenuAppearanceScope({ pageSettings, templateKey, designI
   const decorationProps = menuDecorationScopeProps(decorations, templateKey, Boolean(defaultLayout), album);
   const squareRepresentative = basic && (templateKey === "restaurant_onue_a" || defaultLayout === "basic-upper-left");
   const supportsShapes = basic || isAubeTableTemplate(templateKey);
-  const supportsCorners = supportsShapes || templateKey === "display_menu_a";
+  const supportsCorners = supportsShapes || isDisplayMenuTemplate(templateKey);
   const scopeRef = useRef<HTMLDivElement>(null);
   const textColors = resolvedMenuTextColors(pageSettings, isAubeTableTemplate(templateKey));
   useRegularPriceColors(scopeRef, JSON.stringify(pageSettings), basic);

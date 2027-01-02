@@ -1,5 +1,6 @@
 "use server";
 
+import { isDisplayMenuTemplate } from "@/lib/display-template-keys";
 import { revalidatePath } from "next/cache";
 import { isUuid } from "@/lib/postpay-order-runtime";
 import { setMenuOrderFeatureEnabled, setMenuStoreType } from "@/lib/server/menu-order-settings-service";
@@ -25,7 +26,7 @@ export async function updateOperationPublication(input: { menuId: string; publis
     for (const section of ["orders", "calls", "orders/settings", "calls/settings", "tables"]) revalidatePath(`/mypage/menus/${input.menuId}/${section}`);
     revalidatePath("/mypage/operations");
     // A Display menu takes no orders or calls, so its message says nothing about them.
-    if (result.templateKey === "display_menu_a") return { status: "success", message: input.published ? "메뉴판을 공개했어요." : "비공개로 바꿨어요. 이제 손님 화면에 보이지 않아요." };
+    if (isDisplayMenuTemplate(result.templateKey)) return { status: "success", message: input.published ? "메뉴판을 공개했어요." : "비공개로 바꿨어요. 이제 손님 화면에 보이지 않아요." };
     return { status: "success", message: input.published ? "메뉴판을 공개했어요. 주문·호출은 직접 켜 주세요." : "비공개로 변경하고 주문·호출을 OFF로 저장했어요. 기존 내역은 유지돼요." };
   } catch (error) {
     revalidatePath("/mypage/operations");

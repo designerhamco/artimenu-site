@@ -1,3 +1,4 @@
+import { isDisplayMenuTemplate } from "./display-template-keys";
 import type { DefaultDesignOptionKey, DefaultDesignOptions } from "./default-design-options";
 import { getDefaultDesignOptions } from "./default-design-options";
 import { isAlbumMenuDesign, type DefaultDesignReview } from "./menu-design-policy";
@@ -11,7 +12,7 @@ export type PreviewOptionGroup = { label: string; choices: [DefaultDesignOptionK
 
 /** The toolbar and data adapter share the template's real supported features. */
 export function getTemplatePreviewOptionGroups(templateKey: string, design?: DefaultDesignReview): PreviewOptionGroup[] {
-  if (templateKey === "display_menu_a") return [
+  if (isDisplayMenuTemplate(templateKey)) return [
     ...(design?.itemLayout === "album" ? [{ label: "영역·이미지", choices: [["imagesPreview", "상품 이미지"]] } satisfies PreviewOptionGroup] : []),
     { label: "메뉴 정보", choices: [["secondaryNamesPreview", "보조 언어명"], ["badgesPreview", "일반 텍스트칩"]] },
     { label: "가격·판매 상태", choices: [["priceOptionsPreview", "가격 옵션"], ["timeSalesPreview", "기간 할인"], ["soldOutPreview", "품절"]] },

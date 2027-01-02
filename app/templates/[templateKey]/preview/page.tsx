@@ -1,3 +1,4 @@
+import { isDisplayMenuTemplate } from "@/lib/display-template-keys";
 import { getCatalogTemplateName } from "@/lib/catalog-template-names";
 import { buildStarterPreviewData as buildPreviewData, buildStarterPreviewOrderCustomization } from "@/lib/template-starter-preview";
 import type { Metadata } from "next";
@@ -288,7 +289,7 @@ function applyActiveTemplateFeatureQaFixture(
   const timeSaleItemIds = new Set(timeSaleItems.map((item) => item.id));
   const featureImageUrl = "/menu-templates/cafe_design_a/malcha.jpg";
   const supportsTimeSale = (
-    templateKey === "display_menu_a" ||
+    isDisplayMenuTemplate(templateKey) ||
     templateKey === "cafe_design_a" ||
     templateKey === "cafe_mocha_forest_a" ||
     templateKey === "cafe_sunday_line_a" ||
@@ -317,7 +318,7 @@ function applyActiveTemplateFeatureQaFixture(
     ? [
         ...data.priceOptions.filter((option) => (
           !primaryItemIds.has(option.menu_item_id) &&
-          !(templateKey === "display_menu_a" && timeSaleItemIds.has(option.menu_item_id))
+          !(isDisplayMenuTemplate(templateKey) && timeSaleItemIds.has(option.menu_item_id))
         )),
         ...primaryItems.flatMap((item) => [
           { id: `${item.id}-feature-qa-option-1`, menu_item_id: item.id, label: "HOT", price: 5500, price_label: "5.5", visible: true, sort_order: 1 },
@@ -336,7 +337,7 @@ function applyActiveTemplateFeatureQaFixture(
         dailyStartTime: null,
         dailyEndTime: null,
         timezone: TIME_SALE_TIMEZONE,
-        timeDisplayMode: templateKey === "display_menu_a" ? "message_and_countdown" : DEFAULT_TIME_SALE_DISPLAY_MODE,
+        timeDisplayMode: isDisplayMenuTemplate(templateKey) ? "message_and_countdown" : DEFAULT_TIME_SALE_DISPLAY_MODE,
         displayText: "출시 기능 확인 세일",
         badgeText: "QA SALE",
         badgeBackgroundColor: DEFAULT_TIME_SALE_BADGE_BACKGROUND_COLOR,
@@ -1109,20 +1110,20 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
   const previewLayoutMode = supportsPcTabletLayoutMode(templateKey)
     ? normalizePcTabletLayoutMode(layoutModeParam, templateKey)
     : undefined;
-  const displayPreviewPageIndex = templateKey === "display_menu_a" || (isAubeTableTemplate(templateKey) && resolvedSearchParams.embedded === "1")
+  const displayPreviewPageIndex = isDisplayMenuTemplate(templateKey) || (isAubeTableTemplate(templateKey) && resolvedSearchParams.embedded === "1")
     ? getDisplayPreviewPageIndex(resolvedSearchParams.page)
     : null;
-  const displayPreviewQaCase = templateKey === "display_menu_a"
+  const displayPreviewQaCase = isDisplayMenuTemplate(templateKey)
     ? Array.isArray(resolvedSearchParams.qaCase)
       ? resolvedSearchParams.qaCase[0] ?? null
       : resolvedSearchParams.qaCase ?? null
     : null;
-  const displayPreviewSplitImagePosition = templateKey === "display_menu_a"
+  const displayPreviewSplitImagePosition = isDisplayMenuTemplate(templateKey)
     ? getDisplayPreviewSplitImagePosition(resolvedSearchParams.displayImagePosition ?? resolvedSearchParams.qaSplitImagePosition)
     : null;
 
   const usesDevicePreviewFrame = shouldUseMenuPreviewDeviceFrame(templateKey);
-  const device = templateKey === "display_menu_a" ? "pc" : normalizeMenuPreviewDevice(
+  const device = isDisplayMenuTemplate(templateKey) ? "pc" : normalizeMenuPreviewDevice(
     getFirstParam(resolvedSearchParams.device),
     usesDevicePreviewFrame ? "tablet" : "pc",
   );
@@ -1180,12 +1181,12 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
   data.menuSite.page_settings = menuAppearancePreview(data.menuSite.page_settings, resolvedSearchParams, isAlbumMenuDesign(templateKey, defaultDesign?.id)) as typeof data.menuSite.page_settings;
   data = applyPreviewDesign(data, getFirstParam(resolvedSearchParams.designPreview), isAlbumMenuDesign(templateKey, defaultDesign?.id));
   data = startPreviewSalesEarlier(data);
-  const displayPages = templateKey === "display_menu_a" ? sortMenuPages(data.pages.filter(page => page.visible)).map(page => ({ id: page.id, title: page.title, split: normalizeMenuPageDisplaySettings(page.display_settings).menuLayoutType === "split_image_menu" })) : undefined;
-  if (!isActualView && (usesDevicePreviewFrame || templateKey === "display_menu_a")) {
+  const displayPages = isDisplayMenuTemplate(templateKey) ? sortMenuPages(data.pages.filter(page => page.visible)).map(page => ({ id: page.id, title: page.title, split: normalizeMenuPageDisplaySettings(page.display_settings).menuLayoutType === "split_image_menu" })) : undefined;
+  if (!isActualView && (usesDevicePreviewFrame || isDisplayMenuTemplate(templateKey))) {
     return <><MenuPreviewDeviceFrame device={device} orientation={orientation} templateKey={templateKey} query={resolvedSearchParams}
       displayPages={displayPages} displayLocales={data.enabledLocales}
       previewDesignDefaults={designDefaults} previewDisplayOptions={getTemplatePreviewOptions(localizedData, resolvedSearchParams)} previewDisplayDefaults={getTemplatePreviewOptions(localizedData, {})}
-      toolbarIdentity={previewToolbarIdentity(templateKey === "display_menu_a" && defaultDesign ? defaultDesign.id : templateKey)} />{templateKey !== "display_menu_a" ? <MobilePreviewEntryNotice /> : null}</>;
+      toolbarIdentity={previewToolbarIdentity(isDisplayMenuTemplate(templateKey) && defaultDesign ? defaultDesign.id : templateKey)} />{!isDisplayMenuTemplate(templateKey) ? <MobilePreviewEntryNotice /> : null}</>;
   }
   if (templateKey === "cafe_real_matcha_paged_test") applyPagedMatchaFixture(data, getFirstParam(resolvedSearchParams.pageTest));
   const requestedRenderMode = Array.isArray(resolvedSearchParams.renderMode)
@@ -1220,18 +1221,18 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
         mode={renderMode}
         previewDevice={isActualView && !inferRhythmDevice ? getActualMenuPreviewDevice(getFirstParam(resolvedSearchParams.device)) : undefined}
         previewLayoutMode={previewLayoutMode}
-        initialPreviewPageId={templateKey === "display_menu_a" || isAubeTableTemplate(templateKey) ? getDisplayPreviewInitialPageId(data, displayPreviewPageIndex) : null}
+        initialPreviewPageId={isDisplayMenuTemplate(templateKey) || isAubeTableTemplate(templateKey) ? getDisplayPreviewInitialPageId(data, displayPreviewPageIndex) : null}
         orderCallConfig={orderCallConfig}
         {...data}
       />
     </>
   );
-  const renderedPreview = defaultDesign ? preview : templateKey !== "display_menu_a" ? <div className={previewDisplayStyles.surface}
+  const renderedPreview = defaultDesign ? preview : !isDisplayMenuTemplate(templateKey) ? <div className={previewDisplayStyles.surface}
     data-preview-secondary={getTemplatePreviewOptionOverride(resolvedSearchParams, "secondaryNamesPreview") === true ? "on" : undefined}
     data-preview-category-description={getTemplatePreviewOptionOverride(resolvedSearchParams, "categoryDescriptionsPreview") === true ? "on" : undefined}>{preview}</div> : preview;
   const shownPreview = isDetachedView && displayPages
     ? <DisplayActualView src={buildTemplatePreviewUrl(templateKey, resolvedSearchParams, { actual: true, embedded: true, device: "pc" })} pages={displayPages} locales={data.enabledLocales} query={resolvedSearchParams}>{renderedPreview}</DisplayActualView>
     : renderedPreview;
 
-  return <>{shownPreview}{!isActualView ? <MobilePreviewEntryNotice /> : null}{isDetachedView ? <PreviewFullscreenControl displayGuide={templateKey === "display_menu_a"} /> : null}</>;
+  return <>{shownPreview}{!isActualView ? <MobilePreviewEntryNotice /> : null}{isDetachedView ? <PreviewFullscreenControl displayGuide={isDisplayMenuTemplate(templateKey)} /> : null}</>;
 }

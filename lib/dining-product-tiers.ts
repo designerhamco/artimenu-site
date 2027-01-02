@@ -1,3 +1,4 @@
+import { isDisplayMenuTemplate } from "./display-template-keys";
 import { isKnownTemplateKey } from "@/lib/templates";
 import { getTemplateCapabilities } from "@/lib/template-capabilities";
 import { DESIGN_MENU_FOCUS_POLICY } from "@/lib/product-focus-policy";
@@ -57,7 +58,7 @@ export function getDiningTierFeatures(tier: DiningTemplateTier): DiningTierFeatu
 }
 
 export function getDiningTemplateFeatures(templateKey: string | null | undefined): DiningTierFeatures {
-  if (!templateKey || templateKey === "display_menu_a" || !isKnownTemplateKey(templateKey)) return { discounts: false, widgets: false, multiPage: false, smartCall: false, order: false };
+  if (!templateKey || isDisplayMenuTemplate(templateKey) || !isKnownTemplateKey(templateKey)) return { discounts: false, widgets: false, multiPage: false, smartCall: false, order: false };
   return getDiningTierFeatures(getDiningTemplateTier(templateKey));
 }
 

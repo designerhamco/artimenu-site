@@ -48,6 +48,8 @@ export const DEFAULT_BADGE_STYLES: BadgeStyles = {
 export const TEMPLATE_BADGE_STYLE_PRESETS: Record<string, Partial<BadgeStyles>> = {
   restaurant_onue_a: Object.fromEntries(BADGE_STYLE_KEYS.map(key => [key, { background_color: "#713F36", text_color: "#FFFFFF" }])) as BadgeStyles,
 
+  display_burger_a: Object.fromEntries(BADGE_STYLE_KEYS.map(key => [key, { background_color: "#1F7A45", text_color: "#FFFFFF" }])) as BadgeStyles,
+  display_bakery_a: Object.fromEntries(BADGE_STYLE_KEYS.map(key => [key, { background_color: "#191C1B", text_color: "#FFFFFF" }])) as BadgeStyles,
   display_menu_a: {
     best: { background_color: "#006A9E", text_color: "#FFFFFF" },
     signature: { background_color: "#006D77", text_color: "#FFFFFF" },

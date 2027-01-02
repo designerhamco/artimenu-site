@@ -1,3 +1,4 @@
+import { isDisplayMenuTemplate } from "@/lib/display-template-keys";
 import { isPrepayReadyForSite } from "@/lib/server/order-prepay-checkout-service";
 import { readPrepayReturn } from "@/lib/order-prepay-checkout";
 import { usesCustomerMenuPresentation } from "@/lib/menu-customer-presentation";
@@ -89,7 +90,7 @@ function getDisplayPageIndex(value: string | string[] | undefined) {
 }
 
 function getDisplayInitialPageId(data: MenuPageData, requestedPageIndex: number | null) {
-  if (data.menuSite.template_key !== "display_menu_a" || requestedPageIndex === null) return null;
+  if (!isDisplayMenuTemplate(data.menuSite.template_key) || requestedPageIndex === null) return null;
 
   return sortMenuPages(data.pages.filter((page) => page.visible))[requestedPageIndex]?.id ?? null;
 }

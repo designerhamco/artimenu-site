@@ -95,7 +95,7 @@ export function previewDesignDefaults(data: MenuPageData) {
   const backgrounds = getMenuDesignBackgrounds(key, data.menuSite.page_settings);
   const savedDesignId = record(data.menuSite.settings).menu_design_id;
   const neutral = data.menuSite.id.startsWith("default-design-preview-") || Boolean(getDefaultDesignReview(typeof savedDesignId === "string" ? savedDesignId : undefined, key ?? ""));
-  const displayNative = getDisplayNativeColors(neutral);
+  const displayNative = getDisplayNativeColors(key, neutral);
   const page = display ? display.pageBackground ?? displayNative.page : backgrounds.page ?? (key === "cafe_mocha_forest_a" ? MOCHA_FOREST_PANEL_COLORS.ivory : !neutral && dining ? native.page : getResolvedBackgroundColor(key, data.menuSite.page_settings));
   const badge = mergeBadgeStyles(key, getCustomBadgeStyles(data.menuSite.settings, data.menuSite.page_settings))[display ? "best" : "default"];
   const savedChips = readPreviewChipColors(record(record(data.menuSite.page_settings).design).chipColors);
@@ -115,7 +115,7 @@ export function previewDesignDefaults(data: MenuPageData) {
       representative: typography.typography_roles.supporting.color ?? "#191C1B",
       supporting: typography.typography_roles.supporting.color ?? "#191C1B",
       information: typography.typography_roles.supporting.color ?? "#191C1B",
-      ...(display ? { category: displayNative.category, product: displayNative.product, price: display.textColors.product ?? displayNative.product, supporting: displayNative.supporting } : {}),
+      ...(display ? { category: displayNative.category, product: displayNative.product, price: display.textColors.product ?? displayNative.price, supporting: displayNative.supporting } : {}),
     },
     fontFamily: { ko: typography.korean_font_key, en: typography.english_font_key },
     chipColors: { generalBackground: savedChips.generalBackground ?? badge.background_color, generalText: savedChips.generalText ?? badge.text_color, saleBackground, saleText: savedChips.saleText ?? getTemplateTimeSaleBadgeTextColor(key, saleBackground) },
@@ -151,7 +151,7 @@ export type PreviewDesignDefaults = ReturnType<typeof previewDesignDefaults>;
 export function applyPreviewDesign(source: MenuPageData, value: unknown, album: boolean): MenuPageData {
   const overrides = readPreviewDesign(value);
   if (!Object.keys(overrides).length) return source;
-  if (source.menuSite.template_key === "display_menu_a") {
+  if (isDisplayMenuTemplate(source.menuSite.template_key)) {
     // The catalog preview and the saved design editor share one rule; Display drops the options it does not have.
     const data = structuredClone(source);
     data.menuSite.page_settings = applyDisplayDesignDraft(data.menuSite.page_settings, overrides) as typeof data.menuSite.page_settings;

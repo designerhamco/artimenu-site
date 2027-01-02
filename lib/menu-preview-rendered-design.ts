@@ -1,6 +1,7 @@
+import { isDisplayMenuTemplate } from "./display-template-keys";
 import { IMAGE_RADIUS_PRESETS, MENU_SHAPE_PRESETS } from "./menu-appearance";
 import { MENU_TEXT_COLOR_GROUPS, type MenuTextColors, type MenuTextColorGroup } from "./menu-text-colors";
-import { getDisplayNativeColors, DISPLAY_NATIVE_STROKES } from "./display-menu-design";
+import { DISPLAY_MENU_TEMPLATE_KEY, getDisplayNativeColors, getDisplayNativeStrokes } from "./display-menu-design";
 import { MENU_DECORATION_STYLES, type MenuDecorationLine, type MenuLineDecoration } from "./menu-decorations";
 
 export type PreviewDesignSelection = { value: string; label?: string };
@@ -128,18 +129,21 @@ export function readPreviewRenderedDesign(doc: Document): PreviewRenderedDesign 
   const win = doc.defaultView;
   if (!root || !win || root.querySelector('[data-native-ready="false"]')) return;
   // Display draws from its own registered palette; stroke widths are the 1080p values, not this frame's scaled pixels.
-  if (root.getAttribute("data-menu-appearance") === "display_menu_a") {
+  if (isDisplayMenuTemplate(root.getAttribute("data-menu-appearance"))) {
     const screen = root.querySelector("[data-display-active-page]");
     if (!screen) return;
-    const native = getDisplayNativeColors(Boolean(doc.querySelector("[data-default-design]")));
+    const templateKey = root.getAttribute("data-menu-appearance");
+    // A designer album borrows the standard album frame but keeps its own colours.
+    const standard = templateKey === DISPLAY_MENU_TEMPLATE_KEY && Boolean(doc.querySelector("[data-default-design]"));
+    const native = getDisplayNativeColors(templateKey, standard);
     const product = previewCssColorHex(win.getComputedStyle(screen).getPropertyValue("--display-text-color").trim());
     const chip = parseFloat(win.getComputedStyle(root).getPropertyValue("--menu-chip-radius")) || 0;
     const shape = Object.entries(MENU_SHAPE_PRESETS).find(([, preset]) => preset.chipRadius === chip)?.[0];
     return {
-      nativeTextColors: { category: native.category, product: native.product, price: product ?? native.product, supporting: native.supporting },
+      nativeTextColors: { category: native.category, product: native.product, price: product ?? native.price, supporting: native.supporting },
       alignment: { value: "current", label: "표시 대상 없음" },
       radius: shape ? { value: shape } : { value: "current", label: `칩 ${chip}px` },
-      decorationStrokes: DISPLAY_NATIVE_STROKES,
+      decorationStrokes: getDisplayNativeStrokes(templateKey, standard),
     };
   }
   const visible = (element: Element) => {

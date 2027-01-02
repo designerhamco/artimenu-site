@@ -3,6 +3,7 @@
  * 베이직 = 태블릿 가로 + 휴대폰, 다이닝 = 태블릿(커버), 디스플레이 = 천장형 TV 3대(앞쪽 페이지 3장).
  * 카드는 이 사진을 CSS 기기 틀 안에 넣어 보여주고, 사진이 없거나 오래되면 템플릿 사진을 쓴다.
  */
+import { isDisplayMenuTemplate } from "./display-template-keys";
 import { isAubeTableTemplate } from "@/lib/aube-table";
 
 export const MENU_THUMBNAIL_VERSION = 1;
@@ -41,7 +42,7 @@ export type MenuThumbnail = {
 };
 
 export function getMenuThumbnailKind(templateKey: string | null | undefined): MenuThumbnailKind {
-  if (templateKey === "display_menu_a") return "display";
+  if (isDisplayMenuTemplate(templateKey)) return "display";
   if (isAubeTableTemplate(templateKey)) return "dining";
   return "basic";
 }

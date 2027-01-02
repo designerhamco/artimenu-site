@@ -1,3 +1,4 @@
+import { isDisplayMenuTemplate } from "./display-template-keys";
 import {
   hasMenuSitePermission,
   type MenuSiteAccessRole,
@@ -38,7 +39,7 @@ function hasOperationPermission(
 
 export function isStoreOperationsTemplate(templateKey: string | null | undefined) {
   return DESIGN_MENU_FOCUS_POLICY.storeOperations
-    && Boolean(templateKey && templateKey !== "display_menu_a" && isKnownTemplateKey(templateKey) && getDiningTemplateFeatures(templateKey).smartCall);
+    && Boolean(templateKey && !isDisplayMenuTemplate(templateKey) && isKnownTemplateKey(templateKey) && getDiningTemplateFeatures(templateKey).smartCall);
 }
 
 /**

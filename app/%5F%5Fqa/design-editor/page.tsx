@@ -1,3 +1,4 @@
+import { isDisplayMenuTemplate } from "@/lib/display-template-keys";
 import { notFound } from "next/navigation";
 import MenuPreviewDeviceFrame from "@/components/menu/MenuPreviewDeviceFrame";
 import { previewDesignDefaults } from "@/lib/menu-preview-design";
@@ -12,7 +13,7 @@ export default async function DesignEditorFixture({ searchParams }: { searchPara
   if (process.env.NODE_ENV === "production") notFound();
   const { template = "cafe_design_a" } = await searchParams;
   const data = buildStarterPreviewData(template as Parameters<typeof buildStarterPreviewData>[0]);
-  const display = template === "display_menu_a";
+  const display = isDisplayMenuTemplate(template);
   return <MenuPreviewDeviceFrame device={display ? "pc" : "tablet"} orientation="landscape" menuId="guide" menuTemplateKey={template} query={{}}
     previewDesignDefaults={previewDesignDefaults(data)} displayPages={display ? data.pages.map(page => ({ id: page.id, title: page.title, split: false })) : undefined}
     designEditor={{ initialDraft: {}, backHref: "/guides", saveAction: noSave }} />;
