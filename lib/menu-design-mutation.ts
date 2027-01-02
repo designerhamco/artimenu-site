@@ -19,7 +19,7 @@ export function buildMenuDesignMutation(input:{settings:unknown;pageSettings:unk
   const starter=!hasSaved&&design.kind==='designer'?getTemplateStarterLook(design.templateKey):null;
   const appearance=hasSaved?{typography:saved.typography,badge_styles:saved.badge_styles}:design.kind==='standard'?getNeutralDesignAppearance():{typography:starter?.typography??null,badge_styles:null};
   return {settings:{...settings,...appearance,menu_design_id:design.id,menu_design_snapshots:snapshots},
-    pageSettings:{...page,...(isAubeTableTemplate(design.templateKey)?{multi_page_cover_background_color:hasSaved && typeof saved.cover_background_color === "string"?saved.cover_background_color:design.kind==='standard'?'#FFFFFF':getAubeTableDefaultCoverBackgroundColor(design.templateKey)}:{}),design:hasSaved?record(saved.design):design.kind==='standard'?{backgroundColor:'#ffffff'}:starter?.design??{}},
+    pageSettings:{...page,...(isAubeTableTemplate(design.templateKey)?{multi_page_cover_background_color:hasSaved && typeof saved.cover_background_color === "string"?saved.cover_background_color:design.kind==='standard'?'#FFFFFF':starter?.coverBackground??getAubeTableDefaultCoverBackgroundColor(design.templateKey)}:{}),design:hasSaved?record(saved.design):design.kind==='standard'?{backgroundColor:'#ffffff'}:starter?.design??{}},
     brandColor:hasSaved?(typeof saved.brand_color==='string'?saved.brand_color:null):design.kind==='standard'?'#191c1b':null};
 }
 
@@ -60,6 +60,8 @@ export function buildMenuDesignReset(templateKey: string, savedSettings: unknown
     const starter = getTemplateStarterLook(templateKey);
     Object.assign(designSettings, starter.design);
     if (starter.typography) settings.typography = starter.typography;
+    if (isAubeTableTemplate(templateKey) && starter.coverBackground) pageSettings.multi_page_cover_background_color = starter.coverBackground;
+    if (isAubeTableTemplate(templateKey) && starter.coverOpacity !== undefined) pageSettings.multi_page_cover_background_opacity = starter.coverOpacity;
   }
   if (Object.keys(designSettings).length > 0) {
     pageSettings.design = designSettings;

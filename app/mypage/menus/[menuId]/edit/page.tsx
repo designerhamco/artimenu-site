@@ -1806,8 +1806,8 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   const visiblePageSettingKeys = pageSettingKeys.filter((key) => key !== "menu_cover_enabled" || supportsMenuCover);
   const useBasicEditorLayout =
     !isAubeTable && editorServiceType !== "screen" && isTemplateSupportedForService(site.template_key, "basic");
-  // The design-editor draft/reset flow is shared by Basic and Display (2026-12-03).
-  const usesDesignEditor = useBasicEditorLayout || isDisplayMenuTemplate(site.template_key);
+  // The design-editor draft/reset flow is shared by Basic, Display and Dining.
+  const usesDesignEditor = useBasicEditorLayout || isAubeTable || isDisplayMenuTemplate(site.template_key);
   const pendingDesign = usesDesignEditor ? serializePreviewDesign(readPreviewDesign(designDraft)) : undefined;
   const pendingDesignReset = usesDesignEditor && !isReadOnly && designReset === "1";
   const savedPatternBands = supportsMenuPatternBands(site.template_key, site.settings)
