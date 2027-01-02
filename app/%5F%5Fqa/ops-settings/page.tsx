@@ -23,10 +23,11 @@ const SITE = "00000000-0000-4000-8000-0000000000c1";
 
 async function noop() { "use server"; return {}; }
 
-/** Local sample data only: 설정 (주문 · 결제 · 알림톡 · 이 기기, ?view=calls for 호출). Saves nothing. */
+/** Local sample data only: 설정 (주문 · 결제 · 알림톡 · 이 기기, ?view=calls for 호출, ?guide=1 as REAL MATCHA for 이용가이드). Saves nothing. */
 export default async function SettingsFixture({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (process.env.NODE_ENV === "production") notFound();
   const query = await searchParams;
+  const guide = query.guide === "1", store = guide ? "REAL MATCHA" : "메종 마레 성수";
   const tab = typeof query.tab === "string" ? query.tab : undefined;
   const items: AmOpsNavItem[] = [
     { key: "home", label: "요약", group: "home", href: "#" },
@@ -62,7 +63,7 @@ export default async function SettingsFixture({ searchParams }: { searchParams: 
         <StSummary rows={[["호출 받기", "켜짐"], ["호출 항목", "5개 사용"]]} />
       </div>
     </AmOpsSettingsLayout>
-    : <OrderSettingsCategories initialCategory={orderSettingsTab(tab)} payMeta="테스트 중" callLinks={callLinks}
+    : <OrderSettingsCategories initialCategory={orderSettingsTab(tab)} payMeta={guide ? undefined : "테스트 중"} callLinks={callLinks}
       payment={<OrderSettingsForm menuId={SITE} section="orders" settings={settings} runtime={{ calls: true, orders: true }} published activeTablesReady receivingReady prepayReady={false}
         extra={<div id="kitchen-assign" className="am-st-anchor"><StCard title="조리 담당" flush tools={<a className="am-link" href="#">담당 표는 주방 화면에서</a>}><p>개발용 화면이라 스위치는 운영 화면에서 확인해요.</p></StCard></div>} />}
       pay={<div className="am-st-pay">
@@ -72,7 +73,7 @@ export default async function SettingsFixture({ searchParams }: { searchParams: 
       </div>}
       notifications={<div className="am-st-device">
         <OperationalSoundSettings menuSiteId={SITE} kinds={["orders", "calls", "pickup"]} acceptReminder={{ autoAccept: false, minutes: 3, href: "#" }} />
-        <ReceiptPrintSettings menuSiteName="메종 마레" kitchenPath="#" />
+        <ReceiptPrintSettings menuSiteName={store} kitchenPath="#" />
       </div>}
       ready={<div className="am-st-readygrid">
         <OrderReadyNotificationSettings initial={{ available: true, connection: null, categories: [] }} action={noop} />
@@ -80,7 +81,7 @@ export default async function SettingsFixture({ searchParams }: { searchParams: 
         <AlimtalkWalletSettings initial={wallet} menuId={SITE} action={noop} foldHistory compact />
       </div>} />;
   return <AmOpsShell canvas="muted" look="editorial" title="설정" meta="주문 · 호출 · 알림을 한곳에서" items={items}
-    brand={<AmOpsBrandMark name="메종 마레 성수" colorKey={SITE} />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}>
+    brand={<AmOpsBrandMark name={store} colorKey={SITE} />} selector={<span className="am-ops-site-name">{store}</span>}>
     <WindowsConnectorBridge />
     <div className="am-st">{body}</div>
   </AmOpsShell>;

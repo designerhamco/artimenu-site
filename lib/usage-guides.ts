@@ -1,7 +1,7 @@
 export type GuidePlan = "basic" | "dining" | "display";
 export type GuideDevice = "windows" | "mac" | "ipad" | "android";
 export type GuideBrowser = "chrome" | "edge" | "safari" | "samsung";
-export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card" | "order-option" | "time-sale" | "price-column" | "cover" | "page" | "course" | "publish" | "table" | "order-on" | "counter" | "kitchen" | "calls" | "design" | "featured" | "language" | "staff" | "staff-permission" | "billing" | "subscription-cancel" | "ai-credit" | "password" | "two-factor";
+export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card" | "order-option" | "time-sale" | "price-column" | "cover" | "page" | "course" | "publish" | "table" | "order-on" | "counter" | "kitchen" | "calls" | "design" | "featured" | "language" | "staff" | "staff-permission" | "billing" | "subscription-cancel" | "ai-credit" | "password" | "two-factor" | "print" | "pickup";
 export type GuideVideo = { src: string; captionsSrc: string; poster?: string };
 export type GuideControl = "more" | "fullscreen" | "menu-fullscreen" | "menu-fullscreen-wide" | "zoom-in" | "zoom-out";
 export type GuideStep = string | readonly (string | { control: GuideControl })[];
@@ -286,6 +286,34 @@ export const CALLS_GUIDE: GuideSection = {
   note: "호출이 오지 않으면 위쪽의 ‘호출 받기’가 켜져 있는지 봐요.",
 };
 
+export const PICKUP_GUIDE: GuideSection = {
+  id: "pickup",
+  title: "픽업 요청 쓰기",
+  body: "음식이 다 되면 번호로 손님을 불러요.",
+  steps: [
+    "‘설정’의 음식 전달 방식에서 ‘손님이 가지러 와요’를 고르고 저장해요.",
+    "주방에서 조리 완료를 누르면 ‘픽업 요청’의 ‘준비됐어요’로 번호가 와요.",
+    "‘대기판에 띄우기’를 눌러요.",
+    "‘고객 대기판 열기’로 연 화면을 TV나 모니터에 띄워 두면 손님이 번호를 보고 와요.",
+    "음식을 주고 ‘픽업 완료’를 눌러요.",
+  ],
+  note: "포스나 전화로 받은 주문은 ‘번호 직접 등록’으로 올려요. 디스플레이 메뉴판도 이 방법으로 써요.",
+};
+
+export const PRINT_GUIDE: GuideSection = {
+  id: "print",
+  title: "영수증 인쇄하기",
+  body: "영수증 프린터로 주방 주문서와 손님 영수증을 뽑아요.",
+  steps: [
+    "‘설정’에서 ‘이 기기’를 눌러요.",
+    "프린터에 넣은 용지 폭을 고르고 ‘시험 인쇄’를 눌러요.",
+    "인쇄 창에서 영수증 프린터를 고르고 ‘인쇄’를 눌러요.",
+    "‘주문이 접수되면 자동 인쇄’를 켜요.",
+    "손님 영수증은 카운터에서 테이블을 누르고 ‘청구서’를 눌러요.",
+  ],
+  note: "프린터가 연결된 기기에서 설정해요. 자동 인쇄는 그 기기에 매장 운영 화면이 켜져 있어야 나와요.",
+};
+
 export const STAFF_GUIDE: GuideSection = {
   id: "staff",
   title: "직원 초대하기",
@@ -408,7 +436,7 @@ export type GuideTrackId = "edit" | "screen" | "shop" | "account";
 export const GUIDE_TRACKS: readonly { id: GuideTrackId; label: string; note?: string }[] = [
   { id: "edit", label: "메뉴판 편집" },
   { id: "screen", label: "화면에 띄우기" },
-  { id: "shop", label: "매장 운영", note: "베이직과 다이닝 메뉴판에서 쓸 수 있어요." },
+  { id: "shop", label: "매장 운영", note: "디스플레이 메뉴판은 매장 운영에서 ‘픽업 요청’만 쓸 수 있어요." },
   { id: "account", label: "마이페이지" },
 ];
 const EDIT_GROUPS: Readonly<Record<GuidePlan, readonly GuideGroup[]>> = {
@@ -433,8 +461,8 @@ const SCREEN_GROUPS: readonly GuideGroup[] = [
 ];
 const SHOP_GROUPS: readonly GuideGroup[] = [
   { label: "처음 준비", guides: ["basic-table", "basic-order-on"] },
-  { label: "주문과 주방", guides: ["basic-counter", "basic-kitchen", "basic-calls"] },
-  { label: "결제와 기기", guides: ["basic-card"] },
+  { label: "주문과 주방", guides: ["basic-counter", "basic-kitchen", "basic-calls", "basic-pickup"] },
+  { label: "결제와 기기", guides: ["basic-card", "basic-print"] },
 ];
 const ACCOUNT_GROUPS: readonly GuideGroup[] = [{ label: "직원", guides: ["basic-staff", "basic-staff-permission"] }, { label: "구독과 결제", guides: ["basic-billing", "basic-subscription-cancel", "basic-ai-credit"] }, { label: "계정과 보안", guides: ["basic-password", "basic-two-factor"] }];
 export const getGuideGroups = (track: GuideTrackId, plan: GuidePlan): readonly GuideGroup[] =>
@@ -486,6 +514,8 @@ const CARDS: Readonly<Record<string, GuideCard>> = {
   "basic-counter": { time: "0:20", line: "새 주문을 접수하고 결제까지 해요", link: { guide: "basic-card", label: "카드 단말기로 결제하는 방법" } },
   "basic-kitchen": { time: "0:15", line: "만들 주문을 보고 다 되면 알려요" },
   "basic-calls": { time: "0:15", line: "손님이 부르면 확인하고 다녀와요" },
+  "basic-pickup": { time: "0:21", line: "다 된 번호를 대기판에 띄워 불러요" },
+  "basic-print": { time: "0:19", line: "주방 주문서와 손님 영수증을 뽑아요" },
   "basic-staff-permission": { time: "0:17", line: "역할을 고르고 매출 보기를 켜요" },
   "basic-billing": { time: "0:14", line: "결제일과 금액, 영수증을 봐요" },
   "basic-subscription-cancel": { time: "0:14", line: "다음 결제일부터 결제를 멈춰요" },
@@ -508,7 +538,7 @@ const CARDS: Readonly<Record<string, GuideCard>> = {
 };
 
 /** 베이직과 다이닝에 똑같은 가이드. 다이닝 탭은 베이직의 소개와 대표 그림을 함께 쓴다 (2027-01-02, 탭 분리). */
-const SHARED_GUIDES: readonly GuideSectionId[] = ["order-option", "time-sale", "price-column", "fullscreen", "zoom", "card", "table", "order-on", "counter", "kitchen", "calls", "staff", "staff-permission", "billing", "subscription-cancel", "ai-credit", "password", "two-factor"];
+const SHARED_GUIDES: readonly GuideSectionId[] = ["order-option", "time-sale", "price-column", "fullscreen", "zoom", "card", "table", "order-on", "counter", "kitchen", "calls", "print", "pickup", "staff", "staff-permission", "billing", "subscription-cancel", "ai-credit", "password", "two-factor"];
 const sharedId = (plan: GuidePlan, id: GuideSectionId) => `${plan === "dining" && SHARED_GUIDES.includes(id) ? "basic" : plan}-${id}`;
 export const getGuideCard = (plan: GuidePlan, id: GuideSectionId): GuideCard => CARDS[sharedId(plan, id)];
 export const getGuidePoster = (plan: GuidePlan, id: GuideSectionId) => `/guides/posters/${sharedId(plan, id)}.jpg`;
@@ -827,8 +857,8 @@ export function getGuideSections(
     };
   // 카드 단말기 연결 (2026-12-17): Basic · Dining only; Display menus take no orders or payments.
   const common = [ORDER_OPTION_GUIDE, TIME_SALE_GUIDE, PRICE_COLUMN_GUIDE];
-  if (plan === "basic") return [publishGuide(TABLE_QR_NOTE), ...common, DESIGN_GUIDE, FEATURED_GUIDE, LANGUAGE_GUIDE, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, CARD_TERMINAL_GUIDE, STAFF_GUIDE, STAFF_PERMISSION_GUIDE, BILLING_GUIDE, SUBSCRIPTION_CANCEL_GUIDE, AI_CREDIT_GUIDE, PASSWORD_GUIDE, TWO_FACTOR_GUIDE];
-  if (plan === "dining") return [publishGuide(TABLE_QR_NOTE), DINING_COVER_GUIDE, DINING_PAGE_GUIDE, DINING_COURSE_GUIDE, ...common, DESIGN_GUIDE, LANGUAGE_GUIDE, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, CARD_TERMINAL_GUIDE, STAFF_GUIDE, STAFF_PERMISSION_GUIDE, BILLING_GUIDE, SUBSCRIPTION_CANCEL_GUIDE, AI_CREDIT_GUIDE, PASSWORD_GUIDE, TWO_FACTOR_GUIDE];
+  if (plan === "basic") return [publishGuide(TABLE_QR_NOTE), ...common, DESIGN_GUIDE, FEATURED_GUIDE, LANGUAGE_GUIDE, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, PICKUP_GUIDE, CARD_TERMINAL_GUIDE, PRINT_GUIDE, STAFF_GUIDE, STAFF_PERMISSION_GUIDE, BILLING_GUIDE, SUBSCRIPTION_CANCEL_GUIDE, AI_CREDIT_GUIDE, PASSWORD_GUIDE, TWO_FACTOR_GUIDE];
+  if (plan === "dining") return [publishGuide(TABLE_QR_NOTE), DINING_COVER_GUIDE, DINING_PAGE_GUIDE, DINING_COURSE_GUIDE, ...common, DESIGN_GUIDE, LANGUAGE_GUIDE, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, PICKUP_GUIDE, CARD_TERMINAL_GUIDE, PRINT_GUIDE, STAFF_GUIDE, STAFF_PERMISSION_GUIDE, BILLING_GUIDE, SUBSCRIPTION_CANCEL_GUIDE, AI_CREDIT_GUIDE, PASSWORD_GUIDE, TWO_FACTOR_GUIDE];
   // Display: fullscreen first, then pick the page to show with the menu's own 이전 / 다음 (shown while the mouse moves).
   const fullscreen = sections.findIndex(section => section.id === "fullscreen");
   if (fullscreen >= 0)

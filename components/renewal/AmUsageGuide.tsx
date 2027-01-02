@@ -31,6 +31,7 @@ import { AmOrderOnScene, AmTableQrScene } from "./AmShopSetupScene";
 import AmDisplayGuideScene from "./AmDisplayGuideScene";
 import { AmCreditScene, AmPasswordScene, AmTwoFactorScene } from "./AmAccountScene";
 import { AmBillingDetailScene, AmSubscriptionCancelScene } from "./AmBillingScene";
+import { AmPickupScene, AmPrintScene } from "./AmPrintPickupScene";
 import AmStaffPermissionScene from "./AmStaffPermissionScene";
 import AmStaffScene from "./AmStaffScene";
 
@@ -193,6 +194,8 @@ function GuideArticle({ id, groups, group, os, onOsChange }: {
       case "ai-credit": return <AmCreditScene />;
       case "password": return <AmPasswordScene />;
       case "two-factor": return <AmTwoFactorScene />;
+      case "print": return <AmPrintScene />;
+      case "pickup": return <AmPickupScene />;
       case "card": return <AmCardTerminalScene />;
       case "connection": return <AmDisplayGuideScene screen={screen} />;
       case "zoom": return <AmGuideScene scene="zoom" os={os} />;
