@@ -58,6 +58,7 @@
   --ds-ai-ink: #c2389b;
   /* 고른 탭 아래 선: 어디서나 한 두께 */
   --ds-tab-line: 2px;
+  --ds-nav-edge: 3px; /* 왼쪽 메뉴에서 고른 줄: #f6f6f6 바탕 + 왼쪽 검정 세로선 (2027-01-02) */
   /* 누를 수 없는 버튼: 어디서나 한 가지 모양 */
   --ds-off-bg: #f6f6f6; --ds-off-line: #e2e2e2; --ds-off-ink: #999;
   --ds-focus: #000; /* 2px outline, offset 2px */
