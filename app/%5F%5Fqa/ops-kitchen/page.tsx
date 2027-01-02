@@ -66,11 +66,19 @@ function sampleNow() {
 }
 
 /** Local sample data only: the 주방 screen (editorial look). Never reads a customer menu. */
-export default async function KitchenFixture({ searchParams }: { searchParams: Promise<{ assign?: string }> }) {
-  const assign = (await searchParams).assign !== "0";
+export default async function KitchenFixture({ searchParams }: { searchParams: Promise<{ assign?: string; guide?: string }> }) {
+  const query = await searchParams;
+  // 이용가이드 주방 장면 (2027-01-02): ?guide=before, then 테이블 2's order at each step (new · cooking · flag · checked · ready).
+  const guide = query.guide;
+  const store = guide ? "REAL MATCHA" : "메종 마레 성수";
+  const assign = query.assign !== "0" && !guide;
   if (process.env.NODE_ENV === "production") notFound();
   const now = sampleNow();
-  const orders = [
+  const checked = guide === "checked" || guide === "ready";
+  const orders = guide ? [
+    ...(guide === "before" ? [] : [order(now, 1056, "t2", 1, guide === "new" ? "accepted" : guide === "ready" ? "ready" : "cooking", [["아메리카노", 2, "샷 추가", checked || guide === "flag"], ["버터 크루아상", 1, undefined, checked]], { tableLabel: "테이블 2" })]),
+    order(now, 1055, "t5", 9, "cooking", [["말차 라떼", 2, undefined, true], ["레몬 마들렌", 1]], { tableLabel: "테이블 5" }),
+  ] : [
     order(now, 1061, "t7", 1, "accepted", [["트러플 파스타", 2, "면 적게"]], { requestText: "한 접시는 치즈 빼 주세요" }),
     order(now, 1063, "t4", 0, "accepted", [["스테이크", 1, "미디엄 레어"], ["구운 감자", 2]], { paymentStatus: "manual_paid", paymentMethod: "manual_card" }),
     order(now, 1052, "t2", 12, "cooking", [["뇨끼", 1, undefined, true], ["리코타 샐러드", 1]]),
@@ -80,16 +88,16 @@ export default async function KitchenFixture({ searchParams }: { searchParams: P
   ];
   const items: AmOpsNavItem[] = [
     { key: "home", label: "요약", group: "home", href: "#" },
-    { key: "orders", label: "카운터", group: "live", href: "#", count: 2 },
-    { key: "kitchen", label: "주방", group: "live", href: "#", active: true, count: 5 },
+    { key: "orders", label: "카운터", group: "live", href: "#", count: guide ? 0 : 2 },
+    { key: "kitchen", label: "주방", group: "live", href: "#", active: true, count: guide ? (guide === "before" || guide === "ready" ? 1 : 2) : 5 },
     { key: "pickup", label: "픽업 요청", group: "live", href: "#" },
-    { key: "calls", label: "호출 처리", group: "live", href: "#", count: 2 },
+    { key: "calls", label: "호출 처리", group: "live", href: "#", count: guide ? 0 : 2 },
     { key: "tables", label: "테이블 배치", group: "manage", href: "#" },
     { key: "sales", label: "매출", group: "manage", href: "#" },
     { key: "settings", label: "설정", group: "manage", href: "#" },
   ];
   return <AmOpsShell canvas="muted" look="editorial" title="주방" items={items}
-    brand={<AmOpsBrandMark name="메종 마레 성수" colorKey={SITE} />}
+    brand={<AmOpsBrandMark name={store} colorKey={SITE} />}
     status={<>
       <OperationsDashboardRefresh live poll={false} renderedAt={now} />
       <AmOpsState on control><OperationFeatureToggle menuId={SITE} feature="orders" enabled canEnable activeTablesReady toolbarLabel="주문 받기" /></AmOpsState>
@@ -97,11 +105,11 @@ export default async function KitchenFixture({ searchParams }: { searchParams: P
       <AmOpsClock />
       <AmOpsFullscreen labelled={false} />
     </>}
-    account={<AmOpsAccount userId="00000000-0000-4000-8000-0000000000aa" email="owner@example.com" name="김사장" avatarUrl={null} owner />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}>
-    <KitchenDashboard menuSiteId={SITE} menuSiteName="메종 마레 성수" orders={assign ? withAssignees(orders) : orders}
+    account={<AmOpsAccount userId="00000000-0000-4000-8000-0000000000aa" email="owner@example.com" name="김사장" avatarUrl={null} owner />} selector={<span className="am-ops-site-name">{store}</span>}>
+    <KitchenDashboard menuSiteId={SITE} menuSiteName={store} orders={assign ? withAssignees(orders) : orders}
       people={assign ? PEOPLE : null} assignmentLoad={sampleSetup} viewerUserId={PEOPLE[0].userId} canManage canCancel canRefund
-      rooms={[{ id: "hall", name: "1층 홀" }, { id: "terrace", name: "테라스" }]}
-      roomIdByTable={{ t1: "hall", t2: "hall", t3: "hall", t4: "hall", t7: "terrace", t8: "hall" }}
+      rooms={guide ? [{ id: "hall", name: "룸 1" }] : [{ id: "hall", name: "1층 홀" }, { id: "terrace", name: "테라스" }]}
+      roomIdByTable={{ t1: "hall", t2: "hall", t3: "hall", t4: "hall", t7: "terrace", t5: "hall", t8: "hall" }}
       mutateAction={sampleMutation} cancelAction={sampleMutation} />
   </AmOpsShell>;
 }

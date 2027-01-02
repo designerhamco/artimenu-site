@@ -122,7 +122,7 @@ test("card terminal guide: Basic · Dining only, the way that needs no connectio
 
 test("베이직과 다이닝은 탭이 따로이고, 커버 · 페이지 · 코스는 다이닝에만 있다", () => {
   const ids = (plan: "basic" | "dining" | "display") => getGuideSections(plan, "windows", "chrome").map(section => section.id);
-  const common = ["order-option", "time-sale", "price-column", "fullscreen", "zoom", "table", "order-on", "card"];
+  const common = ["order-option", "time-sale", "price-column", "fullscreen", "zoom", "table", "order-on", "counter", "kitchen", "calls", "card"];
   assert.deepEqual(GUIDE_PLANS.map(plan => plan.label), ["베이직", "다이닝", "디스플레이"]);
   assert.deepEqual(ids("basic"), ["publish", ...common]);
   assert.deepEqual(ids("dining"), ["publish", "cover", "page", "course", ...common]);

@@ -26,6 +26,7 @@ import { AmNotice } from ".";
 import { AmSupportTop } from "./AmSupport";
 import AmGuideScene from "./AmGuideScene";
 import AmCardTerminalScene from "./AmCardTerminalScene";
+import { AmCallsScene, AmCounterScene, AmKitchenScene } from "./AmShopServiceScene";
 import { AmOrderOnScene, AmTableQrScene } from "./AmShopSetupScene";
 import AmDisplayGuideScene from "./AmDisplayGuideScene";
 
@@ -166,6 +167,9 @@ function GuideArticle({ id, groups, group, os, onOsChange }: {
       case "publish": return <AmPublishScene plan={plan} />;
       case "table": return <AmTableQrScene />;
       case "order-on": return <AmOrderOnScene />;
+      case "counter": return <AmCounterScene />;
+      case "kitchen": return <AmKitchenScene />;
+      case "calls": return <AmCallsScene />;
       case "card": return <AmCardTerminalScene />;
       case "connection": return <AmDisplayGuideScene screen={screen} />;
       case "zoom": return <AmGuideScene scene="zoom" os={os} />;

@@ -37,11 +37,15 @@ function call(now: number, number: number, tableId: string, request: string, sta
 }
 
 /** Local sample data only: the 호출 처리 screen (editorial look). ?view=history for 호출 내역, ?empty=1 without calls. */
-export default async function CallsFixture({ searchParams }: { searchParams: Promise<{ view?: string; empty?: string }> }) {
+export default async function CallsFixture({ searchParams }: { searchParams: Promise<{ view?: string; empty?: string; guide?: string }> }) {
   if (process.env.NODE_ENV === "production") notFound();
   const query = await searchParams;
   const history = query.view === "history";
   const empty = query.empty === "1";
+  // 이용가이드 호출 장면 (2027-01-02): ?guide=before · new · checking · done, 테이블 1의 호출 하나.
+  const guide = query.guide;
+  const store = guide ? "REAL MATCHA" : "메종 마레 성수";
+  const waiting = guide ? (guide === "new" ? 1 : 0) : 2;
   const now = sampleNow();
   const floorPlan: OperationsFloorPlan = {
     available: true, revision: 1,
@@ -53,7 +57,11 @@ export default async function CallsFixture({ searchParams }: { searchParams: Pro
     },
     points: ["t1", "t2", "t3", "t4", "t7", "t9"].map(id => ({ id, label: id.toUpperCase(), kind: "table", status: "active" })),
   };
-  const calls = empty ? [] : [
+  const person = { acknowledgedByLabel: "김매니저" };
+  const calls = guide ? [
+    ...(guide === "before" ? [] : [call(now, 13, "t1", "물 요청", guide === "new" ? "pending" : guide === "checking" ? "acknowledged" : "completed", guide === "done" ? 2 : 1,
+      { tableLabel: "테이블 1", ...(guide === "new" ? {} : person), ...(guide === "done" ? { completedByLabel: "김매니저" } : {}) })]),
+  ] : empty ? [] : [
     call(now, 132, "t4", "물 좀 더 주세요", "pending", 3, { important: { memo: null } }),
     call(now, 131, "t9", "아이 의자 하나랑 앞접시 두 개, 그리고 물티슈도 같이 부탁드려요. 아이가 있어서 조금 빨리 부탁드릴게요. 감사합니다!", "pending", 1),
     call(now, 130, "t2", "계산할게요", "acknowledged", 6),
@@ -67,14 +75,14 @@ export default async function CallsFixture({ searchParams }: { searchParams: Pro
     { key: "orders", label: "카운터", group: "live", href: "#" },
     { key: "kitchen", label: "주방", group: "live", href: "#", count: 1 },
     { key: "pickup", label: "픽업 요청", group: "live", href: "#" },
-    { key: "calls", label: "호출 처리", group: "live", href: "#", active: true, count: 2 },
+    { key: "calls", label: "호출 처리", group: "live", href: "#", active: true, count: waiting },
     { key: "tables", label: "테이블 배치", group: "manage", href: "#" },
     { key: "sales", label: "매출", group: "manage", href: "#" },
     { key: "settings", label: "설정", group: "manage", href: "#" },
   ];
   return <AmOpsShell canvas="muted" look="editorial" title="호출 처리" items={items}
-    brand={<AmOpsBrandMark name="메종 마레 성수" colorKey={SITE} />}
-    tabs={<OperationFeatureNavigation menuId={SITE} feature="calls" settings={false} orderHistory={history} historyAvailable canConfigure count={3} />}
+    brand={<AmOpsBrandMark name={store} colorKey={SITE} />}
+    tabs={<OperationFeatureNavigation menuId={SITE} feature="calls" settings={false} orderHistory={history} historyAvailable canConfigure count={guide ? (guide === "new" || guide === "checking" ? 1 : 0) : 3} />}
     status={<>
       <OperationsDashboardRefresh live poll={false} renderedAt={now} />
       <AmOpsState on control><OperationFeatureToggle menuId={SITE} feature="orders" enabled canEnable activeTablesReady toolbarLabel="주문 받기" /></AmOpsState>
@@ -82,7 +90,7 @@ export default async function CallsFixture({ searchParams }: { searchParams: Pro
       <AmOpsClock />
       <AmOpsFullscreen labelled={false} />
     </>}
-    account={<AmOpsAccount userId={OWNER} email="owner@example.com" name="김사장" avatarUrl={null} owner />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}>
+    account={<AmOpsAccount userId={OWNER} email="owner@example.com" name="김사장" avatarUrl={null} owner />} selector={<span className="am-ops-site-name">{store}</span>}>
     <CallBoard menuSiteId={SITE} calls={calls} floorPlan={floorPlan} view={history ? "history" : "now"} />
   </AmOpsShell>;
 }

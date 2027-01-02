@@ -10,11 +10,13 @@ import "./card-scene.css";
  * 이용가이드 매장 운영 '처음 준비' 장면 둘 (2027-01-02): 테이블 등록하고 QR 받기, 주문 받기 켜기. 화면은 scripts/capture-guide-shop.mjs가 찍은
  * 실제 매장 운영 화면과 REAL MATCHA 휴대폰 화면이고, 마우스가 사진 속 버튼 자리를 누른다.
  */
-type SceneProps = { startAt?: number; startPaused?: boolean; inPopup?: boolean };
+export type SceneProps = { startAt?: number; startPaused?: boolean; inPopup?: boolean };
 type Point = readonly [number, number];
-/** Centres of the real buttons in the 1440 × 900 captures, printed by the capture script. */
+/** Centres of the real buttons in the 1440 × 900 captures, printed by capture-guide-shop.mjs and capture-guide-service.mjs. */
 const TAPS = {
   room: [52, 161], cell: [132, 280], name: [1195, 359], add: [1359, 359], save: [1297, 812], qr: [1231, 96], zip: [977, 347], switch: [1086, 32],
+  cTable: [433, 249], cAccept: [1330, 501], cServe: [1241, 501], cPay: [1336, 816], cPaid: [879, 645], cDirect: [1340, 96],
+  kStart: [277, 466], kFlag1: [676, 349], kFlag2: [676, 409], kDone: [628, 478], aCheck: [196, 353], aDone: [196, 360],
 } as const satisfies Record<string, Point>;
 
 type Tools = {
@@ -22,15 +24,19 @@ type Tools = {
   say: (step: number, text: string) => Promise<void>;
   shot: (name: string) => void;
   camera: ReturnType<typeof sceneCamera>;
+  /** Where a real button sits in the captures. */
+  at: (key: keyof typeof TAPS) => Point;
   tap: (key: keyof typeof TAPS, after?: string) => Promise<void>;
   /** The customer's phone with this picture, or back to the store screen. */
   phone: (name: string | null) => void;
   cursor: (shown: boolean) => void;
 };
 
-function shopScene({ stage, wait, skipping }: SceneClock, { intro, first, result, story }: {
+export function shopScene({ stage, wait, skipping }: SceneClock, { intro, first, firstPhone = null, result, story }: {
   intro: string;
   first: string;
+  /** Start on the customer's phone instead of the store screen. */
+  firstPhone?: string | null;
   result: (tools: Tools, write: (step: number, text: string) => void) => void;
   story: (tools: Tools) => Promise<void>;
 }): SceneTimeline {
@@ -43,6 +49,7 @@ function shopScene({ stage, wait, skipping }: SceneClock, { intro, first, result
   const tools: Tools = {
     wait, say, camera,
     shot: name => show("screen", name),
+    at: key => TAPS[key],
     tap: async (key, after) => {
       place(cursor, TAPS[key]); await wait(600);
       place(ripple, TAPS[key]);
@@ -55,7 +62,7 @@ function shopScene({ stage, wait, skipping }: SceneClock, { intro, first, result
   };
   const reset = () => {
     stage.setAttribute("data-instant", "");
-    show("screen", first); camera.home(); tools.phone(null); place(cursor, [720, 560]); on(cursor, true); on(ripple, false, "data-go");
+    show("screen", first); camera.home(); tools.phone(firstPhone); place(cursor, [720, 560]); on(cursor, true); on(ripple, false, "data-go");
     write(0, intro);
     void stage.offsetWidth;
     if (!skipping()) stage.removeAttribute("data-instant");
@@ -68,7 +75,7 @@ function shopScene({ stage, wait, skipping }: SceneClock, { intro, first, result
   };
 }
 
-function ShopStage({ screens, phones, near, intro, stand }: { screens: readonly string[]; phones: readonly string[]; near?: boolean; intro: string; stand?: string }) {
+export function ShopStage({ screens, phones, near, intro, stand }: { screens: readonly string[]; phones: readonly string[]; near?: boolean; intro: string; stand?: string }) {
   // eslint-disable-next-line @next/next/no-img-element -- fixed local guide captures shown by the timeline
   const picture = (group: "screen" | "phone", name: string) => <img key={name} src={`/guides/shop/${name}.jpg`} alt="" loading="lazy" decoding="async" {...{ [`data-ct-${group}`]: name }} />;
   return (
