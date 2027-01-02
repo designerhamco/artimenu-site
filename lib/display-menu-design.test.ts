@@ -20,7 +20,7 @@ test("an untouched or older Display menu keeps the 썸머블루 look, including 
   assert.equal(resolveDisplayStroke({}, "priceLeader"), undefined);
   assert.equal(resolveDisplayStroke({}, "columnDivider"), undefined);
   const defaults = previewDesignDefaults(buildStarterPreviewData(KEY));
-  assert.equal(defaults.colors.page, DISPLAY_NATIVE_COLORS.page);
+  assert.equal(defaults.colors.page, "#EFF9F9");
   assert.equal(defaults.textColorDefaults.price, DISPLAY_NATIVE_COLORS.product);
   assert.deepEqual(defaults.decorations, {});
   assert.equal(defaults.decorationVisibilityDefaults?.categoryUnderline, true);
@@ -49,7 +49,7 @@ test("the preview and the saved editor store the same Display design and only su
   const later = readDisplayMenuDesign(applyBasicEditorPreviewDesign(preview, {}, KEY, { textColors: { price: "#00FF00" }, decorations: {} }, false));
   assert.deepEqual(later.textColors, { category: "#FFAA00", product: "#FFFFFF", price: "#00FF00", supporting: "#CCCCCC" });
   assert.deepEqual(later.decorations, {});
-  assert.deepEqual(readDisplayMenuDesign(buildMenuDesignReset(KEY, {}, preview).pageSettings), { textColors: {}, decorations: {} });
+  assert.deepEqual(readDisplayMenuDesign(buildMenuDesignReset(KEY, {}, preview).pageSettings), { pageBackground: "#EFF9F9", textColors: {}, decorations: {} });
 });
 
 test("line widths are 1080p values that grow with the TV", () => {

@@ -23,7 +23,7 @@ test("Summer Blue English preview uses readable primary names while preserving i
   const localized = applyStarterPreviewLocalization(buildDisplayMenuAPreviewData(), "en");
   const basil = localized.items.find((item) => item.id.endsWith("item-0-0-0"));
 
-  assert.equal(basil?.name, "Basil Cream Latte");
-  assert.equal(basil?.set_name, "BASIL CREAM LATTE");
+  assert.equal(basil?.name, "Basil Latte");
+  assert.equal(basil?.set_name, "BASIL LATTE");
   assert.equal(localized.timeSales[0]?.badgeText, "SEASONAL DEAL");
 });

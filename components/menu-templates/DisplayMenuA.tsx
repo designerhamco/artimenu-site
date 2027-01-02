@@ -128,6 +128,8 @@ const DisplayTemplateKeyContext = createContext<string>("display_menu_a");
 const DisplayBadgeStylesContext = createContext<Partial<BadgeStyles> | null>(null);
 const DISPLAY_SOLD_OUT_CHIP_STYLE: CSSProperties = { backgroundColor: "#EEF0EE", color: "#3F4945", boxShadow: "inset 0 0 0 1px #C7CCC8" };
 const DISPLAY_FIT_MAX_ITERATIONS = 10;
+/** The last step may have grown past the screen: an overflowing page keeps shrinking, never growing, this many more times. */
+const DISPLAY_FIT_EXTRA_SHRINKS = 12;
 const DISPLAY_FIT_MAX_PHASE = 4;
 const DISPLAY_FIT_MIN_SCALE = 0.08;
 const DISPLAY_COOL_ACCENT_SOFT_COLOR = "#D7F4F3";
@@ -736,7 +738,9 @@ function getNextDisplayFitState({
       return current.status === "settled" ? null : { ...current, status: "settled" };
     }
 
-    return current.status === "maxed" ? null : { ...current, status: "maxed" };
+    if (current.iteration >= DISPLAY_FIT_MAX_ITERATIONS + DISPLAY_FIT_EXTRA_SHRINKS) {
+      return current.status === "maxed" ? null : { ...current, status: "maxed" };
+    }
   }
 
   if (measurement.hasOverflow || measurement.minBottomGap < 0) {

@@ -27,7 +27,7 @@ const SHOTS = shots as Record<string, Shots>;
 
 /** The video page of each Display design, played on its detail page. */
 const DISPLAY_VIDEOS: Partial<Record<string, string>> = {
-  display_menu_a: "/menu-templates/display_menu_a/summer-blue-iced-drink.mp4",
+  display_menu_a: "/menu-templates/display_menu_a/summer-blue-pool-lemon.mp4",
   display_burger_a: "/menu-templates/display_burger_a/burger.mp4",
   display_bakery_a: "/menu-templates/display_bakery_a/espresso.mp4",
 };
