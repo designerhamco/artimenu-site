@@ -86,7 +86,7 @@ test("standard designs use only layout and search; Display follows the same kind
   assert.equal(filterCatalogDesigns("basic", "standard", ["japanese"], ["list", "album"], { mood: ["cozy"], color: ["red"] }).length, 6);
   assert.equal(filterCatalogDesigns("basic", "standard", [], ["list", "album"], { query: "앨범" }).length, 2);
   assert.equal(filterCatalogDesigns("display", "standard", [], [], { color: ["red"] }).length, 2);
-  assert.equal(filterCatalogDesigns("display", "designer", [], [], { color: ["blue", "red"] }).length, 1);
+  assert.equal(filterCatalogDesigns("display", "designer", [], [], { color: ["blue", "red"] }).length, 2);
   assert.deepEqual(filterCatalogDesigns("display", "standard", [], ["album"]).map(design => design.id), ["display-screen-album"]);
 });
 

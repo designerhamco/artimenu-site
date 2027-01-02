@@ -1,3 +1,4 @@
+import { isDisplayMenuTemplate } from "./display-template-keys";
 import type { MenuPageData } from "./menu-page-data";
 import { getTemplateByKey, type TemplateKey } from "./templates";
 import { DEFAULT_LOCALE, DEFAULT_ENABLED_LOCALES } from "./locales";
@@ -12,6 +13,7 @@ import { getStarterCourseOrderOptions, getStarterItemOrderCustomization } from "
 import { getDefaultDesignReview } from "./menu-design-policy";
 import type { StarterResetSample } from "./starter-sample-reset";
 import { buildDisplayStandardPreviewData } from "./template-demo-data/display-standard";
+import { buildDisplayDesignerPreviewData, isDisplayDesignerTemplate } from "./template-demo-data/display-designer-templates";
 import { buildDisplayMenuAPreviewData, normalizeDisplayMenuAQaCase } from "./template-demo-data/display-menu-a";
 
 /**
@@ -20,7 +22,7 @@ import { buildDisplayMenuAPreviewData, normalizeDisplayMenuAQaCase } from "./tem
  */
 export function buildStarterPreviewOrderCustomization(templateKey: TemplateKey, designId?: string): Map<string, MenuOrderCustomization> {
   const result = new Map<string, MenuOrderCustomization>();
-  if (templateKey === "display_menu_a") return result;
+  if (isDisplayMenuTemplate(templateKey)) return result;
   const template = getTemplateByKey(templateKey);
   const preset = getStarterPreset(templateKey, template.categoryLabel, template.template_category, designId);
   const siteId = `template-preview-${template.key}`;
@@ -40,9 +42,10 @@ export function buildStarterPreviewOrderCustomization(templateKey: TemplateKey, 
 
 /** Project the provisioning preset into the public renderer without database writes. */
 export function buildStarterPreviewData(templateKey: TemplateKey, qaCase: string | null = null, designId?: string): MenuPageData {
-  if (templateKey === "display_menu_a") {
+  if (isDisplayMenuTemplate(templateKey)) {
     const design = getDefaultDesignReview(designId, templateKey);
     const qa = normalizeDisplayMenuAQaCase(qaCase);
+    if (isDisplayDesignerTemplate(templateKey)) return buildDisplayDesignerPreviewData(templateKey, qa);
     return design ? buildDisplayStandardPreviewData(design, qa) : buildDisplayMenuAPreviewData(qa);
   }
 

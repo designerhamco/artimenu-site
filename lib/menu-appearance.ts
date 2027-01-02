@@ -51,6 +51,8 @@ export const TEMPLATE_SHAPE_DEFAULTS = [
   { key: "dining_maison_hazel_a", label: "MAISON HAZEL", preset: "square" },
   { key: "dining_wild_crust_a", label: "WILD CRUST", preset: "square" },
   { key: "display_menu_a", label: "썸머 블루", preset: "square" },
+  { key: "display_burger_a", label: "RED BUN", preset: "square" },
+  { key: "display_bakery_a", label: "SLOW OVEN", preset: "square" },
 ] as const;
 
 /** Photo ratio a designer album starts from; every other design starts from 1:1. */

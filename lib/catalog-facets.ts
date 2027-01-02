@@ -61,6 +61,8 @@ const designerFacets: Readonly<Record<string, CatalogFacets>> = {
   dining_maison_hazel_a: { industries: ["restaurant"], searchNames: ["메종헤이즐", "메종 헤이즐", "maison hazel", "프렌치", "파인다이닝"], moods: ["elegant", "vintage"], colors: ["red", "beige"] },
   dining_wild_crust_a: { industries: ["cafe", "bakery"], searchNames: ["와일드크러스트", "와일드 크러스트", "wildcrust", "샌드위치", "브런치"], moods: ["lively", "minimal"], colors: ["white"] },
   display_menu_a: { searchNames: ["SUMMER BLUE"], industries: ["cafe", "bakery", "dessert"], moods: ["lively", "modern"], colors: ["blue", "yellow"] },
+  display_burger_a: { searchNames: ["RED BUN", "레드번", "레드 번", "햄버거", "버거", "핫도그"], industries: ["fast_food"], moods: ["lively", "modern"], colors: ["red", "white"] },
+  display_bakery_a: { searchNames: ["SLOW OVEN", "슬로우오븐", "슬로우 오븐", "브런치", "베이커리", "대형 카페"], industries: ["cafe", "bakery", "brunch"], moods: ["minimal", "cozy", "modern"], colors: ["white", "beige"] },
 };
 // Neutral previews demonstrate configurable shapes, not editorial mood/color facets.
 const standardFacets: CatalogFacets = { moods: [], colors: [] };

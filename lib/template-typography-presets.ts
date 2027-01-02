@@ -348,6 +348,12 @@ export const TEMPLATE_TYPOGRAPHY_PRESETS: Record<string, Partial<TypographySetti
   display_menu_a: {
     english_font_key: "alata",
   },
+  display_burger_a: {
+    english_font_key: "outfit",
+  },
+  display_bakery_a: {
+    english_font_key: "pretendard",
+  },
   fine_dining_design_a: {
     korean_font_key: "noto-serif-kr",
     english_font_key: "playfair-display",

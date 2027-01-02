@@ -13,7 +13,8 @@ const now = "2026-06-03T00:00:00.000Z";
 const siteId = "template-preview-display-menu-a";
 const summerBlueSeasonPromoImageUrl = "/menu-templates/display_menu_a/summer-blue-season-promo.png";
 const summerBlueSignatureImageUrl = "/menu-templates/display_menu_a/summer-blue-signature.png";
-const summerBlueDessertPromoVideoUrl = "/menu-templates/display_menu_a/summer-blue-dessert-promo.mp4";
+const summerBlueDessertImageUrl = "/menu-templates/display_menu_a/summer-blue-dessert.webp";
+const summerBlueDrinkVideoUrl = "/menu-templates/display_menu_a/summer-blue-iced-drink.mp4";
 
 function pageId(index: number) {
   return `${siteId}-page-${index}`;
@@ -108,6 +109,11 @@ const fullCategories: DemoCategory[] = [
 const splitCategories: DemoCategory[] = [
   { pageIndex: 1, categoryIndex: 0, name: "FRESH ADE & JUICE", sortOrder: 1 },
   { pageIndex: 1, categoryIndex: 1, name: "SUMMER TEA", sortOrder: 2 },
+];
+
+const dessertCategories: DemoCategory[] = [
+  { pageIndex: 3, categoryIndex: 0, name: "SUMMER DESSERT", sortOrder: 1 },
+  { pageIndex: 3, categoryIndex: 1, name: "ICE CREAM & JUICE", sortOrder: 2 },
 ];
 
 function hotIce(hot: string, ice: string): DemoOption[] {
@@ -393,6 +399,18 @@ const fullItems: DemoItem[] = [
   {pageIndex:0,categoryIndex:1,itemIndex:6,name:"에스프레소 토닉",setName:"ESPRESSO TONIC",priceLabel:"5.8",options:iceOnly("5.8"),sortOrder:7},
 ];
 
+/** The page with its photo on the right (2027-01-03), so the template shows every Display page type. */
+const dessertItems: DemoItem[] = [
+  { pageIndex: 3, categoryIndex: 0, itemIndex: 0, name: "망고 빙수", setName: "MANGO BINGSU", priceLabel: "14.5", sortOrder: 1, badge: "NEW" },
+  { pageIndex: 3, categoryIndex: 0, itemIndex: 1, name: "우유 팥빙수", setName: "MILK RED BEAN BINGSU", priceLabel: "12.5", sortOrder: 2 },
+  { pageIndex: 3, categoryIndex: 0, itemIndex: 2, name: "요거트 빙수", setName: "YOGURT BINGSU", priceLabel: "13.0", sortOrder: 3 },
+  { pageIndex: 3, categoryIndex: 0, itemIndex: 3, name: "딸기 빙수", setName: "STRAWBERRY BINGSU", priceLabel: "14.0", sortOrder: 4 },
+  { pageIndex: 3, categoryIndex: 1, itemIndex: 0, name: "망고 주스", setName: "MANGO JUICE", priceLabel: "6.5", sortOrder: 1 },
+  { pageIndex: 3, categoryIndex: 1, itemIndex: 1, name: "레몬 소르베", setName: "LEMON SORBET", priceLabel: "5.5", sortOrder: 2 },
+  { pageIndex: 3, categoryIndex: 1, itemIndex: 2, name: "아포가토", setName: "AFFOGATO", priceLabel: "6.5", sortOrder: 3, badge: "BEST" },
+  { pageIndex: 3, categoryIndex: 1, itemIndex: 3, name: "바닐라 젤라또", setName: "VANILLA GELATO", priceLabel: "5.0", sortOrder: 4 },
+];
+
 const splitItems: DemoItem[] = [
   {
     pageIndex: 1,
@@ -576,7 +594,7 @@ function buildStarterItems(items: DemoItem[], selectedKeys: Set<string>) {
 
 const starterFullItems = buildStarterItems(fullItems, STARTER_FULL_ITEM_KEYS);
 const starterSplitItems = buildStarterItems(splitItems, STARTER_SPLIT_ITEM_KEYS);
-const starterItems = [...starterFullItems, ...starterSplitItems];
+const starterItems = [...starterFullItems, ...starterSplitItems, ...dessertItems];
 
 function buildCategory(category: DemoCategory, items: DemoItem[]) {
   const optionColumns = new Map<string, DemoOption>();
@@ -819,7 +837,7 @@ export function buildDisplayMenuAPreviewData(qaCase: DisplayMenuAQaCase | null =
   const nowMs = Date.now();
   const pageSettings = { ...getDefaultPageSettings(), design: { appearance: getTemplateMenuAppearance("display_menu_a"), chipColors: { ...DISPLAY_STARTER_CHIP_COLORS } } };
   const fixture = qaCase ? buildDisplayMenuAQaFixture(qaCase) : null;
-  const categories = fixture?.categories ?? [...fullCategories, ...splitCategories];
+  const categories = fixture?.categories ?? [...fullCategories, ...splitCategories, ...dessertCategories];
   const items = fixture?.items ?? starterItems;
   const starterTimeSales: MenuPageData["timeSales"] = fixture ? [] : [
     {
@@ -986,7 +1004,23 @@ export function buildDisplayMenuAPreviewData(qaCase: DisplayMenuAQaCase | null =
       },
       {
         id: pageId(3),
-        title: "디저트 프로모션",
+        title: "여름 디저트",
+        description: null,
+        description_visible: false,
+        display_settings: serializeMenuPageDisplaySettings({
+          ...DEFAULT_MENU_PAGE_DISPLAY_SETTINGS,
+          menuLayoutType: "split_image_menu",
+          splitImagePosition: "right",
+          splitImage: { url: summerBlueDessertImageUrl, path: null, title: null, description: null, position: "right" },
+        }),
+        legacy_section_key: null,
+        visible: true,
+        sort_order: 3,
+        created_at: now,
+      },
+      {
+        id: pageId(4),
+        title: "음료 영상",
         description: null,
         description_visible: false,
         display_settings: serializeMenuPageDisplaySettings({
@@ -998,14 +1032,14 @@ export function buildDisplayMenuAPreviewData(qaCase: DisplayMenuAQaCase | null =
             mediaType: "video",
             mediaUrl: null,
             mediaPath: null,
-            videoUrl: summerBlueDessertPromoVideoUrl,
+            videoUrl: summerBlueDrinkVideoUrl,
             videoPath: null,
             videoSource: "url",
           },
         }),
         legacy_section_key: null,
         visible: true,
-        sort_order: 3,
+        sort_order: 4,
         created_at: now,
       },
     ],

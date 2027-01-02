@@ -1,3 +1,4 @@
+import { getDisplayTemplateLook, isDisplayMenuTemplate } from "./display-template-keys";
 import { isAubeTableTemplate } from "./aube-table";
 import { getDesignerAlbumLayout } from "./menu-design-policy";
 import { usesOnePageProportionPolicy } from "./one-page-proportion-policy";
@@ -38,8 +39,8 @@ export function readMenuDecorations(pageSettings: unknown): MenuDecorations {
 /** Dining (오브테이블 / 메종 마레) shares the decoration data with Basic single-page menus (2026-12-04). */
 export const isDiningDecorationTemplate = (templateKey: string | null | undefined) => isAubeTableTemplate(templateKey);
 
-/** 썸머블루 (2026-12-29): 카테고리명 아래 선 and 메뉴명–가격 연결선 only; drawn by DisplayMenuA itself. */
-export const isDisplayDecorationTemplate = (templateKey: string | null | undefined) => templateKey === "display_menu_a";
+/** 디스플레이: 카테고리명 아래 선 and, in lists, 열 사이 구분선 (2027-01-02) and 메뉴명–가격 연결선; drawn by DisplayMenuA itself. */
+export const isDisplayDecorationTemplate = (templateKey: string | null | undefined) => isDisplayMenuTemplate(templateKey);
 
 export function supportsMenuDecorations(templateKey: string | null | undefined, presentation?: "one" | "multi") {
   return isDisplayDecorationTemplate(templateKey) || isDiningDecorationTemplate(templateKey) || usesOnePageProportionPolicy(templateKey, presentation);
@@ -47,7 +48,7 @@ export function supportsMenuDecorations(templateKey: string | null | undefined, 
 
 /** 카테고리명 옆 선 exists only in Dining and 메뉴 아이템 사이 구분선 only in Basic; each service has five lines. */
 export function supportsMenuDecorationLine(key: MenuDecorationLine, album: boolean, device?: MenuPreviewDevice, dining = false, display = false) {
-  if (display) return key === "categoryUnderline" || (key === "priceLeader" && !album);
+  if (display) return key === "categoryUnderline" || ((key === "columnDivider" || key === "priceLeader") && !album);
   if (key === "categorySideLine" && !dining) return false;
   // Dining dropped 메뉴 아이템 사이 구분선 (2026-12-04); a saved value is ignored.
   if (key === "itemDivider" && dining) return false;
@@ -58,7 +59,10 @@ export function supportsMenuDecorationLine(key: MenuDecorationLine, album: boole
 /** Native defaults are used only to style an explicitly edited line, never to
  * reconstruct an untouched template. Its original markup/CSS remain authoritative. */
 export function nativeMenuDecorationVisible(key: MenuDecorationLine, templateKey: string, neutral = false) {
-  if (isDisplayDecorationTemplate(templateKey)) return key === "categoryUnderline";
+  if (isDisplayDecorationTemplate(templateKey)) {
+    const { lines } = getDisplayTemplateLook(neutral ? undefined : templateKey);
+    return key === "categoryUnderline" ? Boolean(lines.categoryUnderline) : key === "columnDivider" && Boolean(lines.columnDivider);
+  }
   if (isDiningDecorationTemplate(templateKey)) return key === "categorySideLine" || key === "priceLeader";
   if (neutral || getDesignerAlbumLayout(templateKey)) return false;
   return key === "categoryUnderline" ? templateKey === "cafe_design_a"

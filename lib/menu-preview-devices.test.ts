@@ -353,7 +353,7 @@ test("detached actual previews expose a user-triggered fullscreen control", () =
   assert.match(fullscreenControlSource, /document\.documentElement\.requestFullscreen\(\)/);
   assert.match(fullscreenControlSource, /event\.key === "Escape" && document\.fullscreenElement/);
   assert.match(fullscreenControlSource, /data-preview-fullscreen-control=""/);
-  assert.match(displayTemplatePreviewSource, /isDetachedView \? <PreviewFullscreenControl displayGuide=\{templateKey === "display_menu_a"\} \/> : null/);
+  assert.match(displayTemplatePreviewSource, /isDetachedView \? <PreviewFullscreenControl displayGuide=\{isDisplayMenuTemplate\(templateKey\)\} \/> : null/);
   assert.match(menuPreviewSource, /isDetachedView \? <PreviewFullscreenControl \/> : null/);
   assert.match(buildTemplatePreviewUrl("cafe_design_a", {}, { actual: true, embedded: true, detached: true }), /view=actual&embedded=1&detached=1$/);
 });

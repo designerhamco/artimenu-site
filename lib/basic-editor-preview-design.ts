@@ -1,3 +1,4 @@
+import { isDisplayMenuTemplate } from "./display-template-keys";
 import { normalizeMenuAppearance, readMenuAppearance } from "./menu-appearance";
 import { menuSurfaceRecord, readMenuSurfaceSettings, withMenuSurfaceSettings } from "./menu-design-surfaces";
 import { readPreviewDesign } from "./menu-preview-design";
@@ -13,7 +14,7 @@ export function applyBasicEditorPreviewDesign(pageSettings: unknown, settings: u
   const { chipColors: _chipColors, ...draft } = readPreviewDesign(raw);
   void _chipColors;
   let page = menuSurfaceRecord(pageSettings);
-  if (templateKey === "display_menu_a") {
+  if (isDisplayMenuTemplate(templateKey)) {
     // Fonts, page background, text colours, chip shape and two decorations; the catalog preview uses the same rule.
     return applyDisplayDesignDraft(page, draft);
   }

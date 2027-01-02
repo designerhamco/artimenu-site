@@ -22,7 +22,7 @@ for (const design of catalogDesigns) {
     assert.equal(client.site.restaurant_phone, "고객 전화");
     assert.equal(getSavedMenuDesign(design.templateKey, client.site.settings)?.id, design.id);
     if (design.service === "display") {
-      const display = buildStarterPreviewData("display_menu_a", null, design.id);
+      const display = buildStarterPreviewData(design.templateKey as "display_menu_a", null, design.id);
       assert.deepEqual((client.rows.get("menu_items") ?? []).map(item => item.name), display.items.map(item => item.name));
       assert.equal(client.rows.get("menu_pages")?.length, display.pages.length);
       return;

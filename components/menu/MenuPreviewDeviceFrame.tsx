@@ -1,5 +1,6 @@
 "use client";
 
+import { isDisplayMenuTemplate } from "@/lib/display-template-keys";
 import { useEffect, useOptimistic, useRef, useState, useSyncExternalStore, useTransition, type CSSProperties } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -150,9 +151,9 @@ export default function MenuPreviewDeviceFrame(
   const isTemplatePreview = typeof props.templateKey === "string";
   const templateKey = props.templateKey ?? props.menuTemplateKey;
   // The catalog Display, and a saved Display opened on a phone (DisplaySavedPreview).
-  const isDisplayPreview = templateKey === "display_menu_a" && !designEditor;
+  const isDisplayPreview = isDisplayMenuTemplate(templateKey) && !designEditor;
   // Saved Display 디자인 편집 (2026-12-03): same page controls and Display options; every value lives in the draft.
-  const isDisplayEditor = !isTemplatePreview && templateKey === "display_menu_a" && Boolean(designEditor);
+  const isDisplayEditor = !isTemplatePreview && isDisplayMenuTemplate(templateKey) && Boolean(designEditor);
   const showsDisplayControls = isDisplayPreview || isDisplayEditor;
   // Saved Dining 디자인 편집 (2026-12-03): page buttons turn the framed menu; a design change reopens the same page.
   const isDiningEditor = !isTemplatePreview && isAubeTableTemplate(templateKey) && Boolean(designEditor);
@@ -224,10 +225,10 @@ export default function MenuPreviewDeviceFrame(
     return () => observer.disconnect();
   }, []);
   const supportsCallPreview =
-    isTemplatePreview && (props.supportsCallPreview ?? templateKey !== "display_menu_a");
+    isTemplatePreview && (props.supportsCallPreview ?? !isDisplayMenuTemplate(templateKey));
   const supportsOrderPreview =
     isTemplatePreview && props.supportsCallPreview !== false &&
-    templateKey !== "display_menu_a";
+    !isDisplayMenuTemplate(templateKey);
   const orderPreview =
     (Array.isArray(query.orderPreview)
       ? query.orderPreview[0]

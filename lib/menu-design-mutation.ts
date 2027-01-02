@@ -5,7 +5,7 @@ import { isAubeTableTemplate, getAubeTableDefaultCoverBackgroundColor, getDining
 import { getCatalogDesign } from './catalog-designs';
 import { TYPOGRAPHY_ROLE_KEYS } from './template-typography-presets';
 import { BADGE_STYLE_KEYS } from './template-badge-styles';
-import { DISPLAY_STARTER_CHIP_COLORS, isDisplayMenuTemplate } from './display-menu-design';
+import { DISPLAY_MENU_TEMPLATE_KEY, DISPLAY_STARTER_CHIP_COLORS } from './display-menu-design';
 const record=(value:unknown):Record<string,unknown>=>value&&typeof value==='object'&&!Array.isArray(value)?{...value as Record<string,unknown>}:{};
 export function getNeutralDesignAppearance() {
   const roles=Object.fromEntries(TYPOGRAPHY_ROLE_KEYS.map(role=>[role,{font_ko_key:'pretendard',font_en_key:'pretendard',size:'inherit',weight:role==='brand'||role==='category'?'bold':role==='supporting'?'regular':'medium',color:role==='supporting'?'#606561':'#191c1b'}]));
@@ -42,8 +42,8 @@ export function buildMenuDesignReset(templateKey: string, savedSettings: unknown
   const designSettings = menuSurfaceRecord(pageSettings.design);
   delete designSettings.appearance;
   delete designSettings.chipColors;
-  // 썸머블루 starter chips share one colour.
-  if (isDisplayMenuTemplate(templateKey) && !getDefaultDesignReview(typeof settings.menu_design_id === "string" ? settings.menu_design_id : undefined, templateKey)) designSettings.chipColors = { ...DISPLAY_STARTER_CHIP_COLORS };
+  // 썸머블루 starter chips share one colour; the other Display templates keep theirs in the template badge styles.
+  if (templateKey === DISPLAY_MENU_TEMPLATE_KEY && !getDefaultDesignReview(typeof settings.menu_design_id === "string" ? settings.menu_design_id : undefined, templateKey)) designSettings.chipColors = { ...DISPLAY_STARTER_CHIP_COLORS };
   delete designSettings.patternBands;
   delete designSettings.decorations;
   delete designSettings.backgroundColor;

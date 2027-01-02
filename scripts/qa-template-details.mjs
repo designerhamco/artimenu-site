@@ -19,6 +19,8 @@ const templates = [
   ["dining_aube_table_a", "AUBE TABLE(오브 테이블)", "multi"],
   ["dining_aube_table_b", "MAISON MARAIS(메종 마레)", "multi"],
   ["display_menu_a", "SUMMER BLUE(썸머 블루)", "display"],
+  ["display_burger_a", "RED BUN(레드번)", "display"],
+  ["display_bakery_a", "SLOW OVEN(슬로우 오븐)", "display"],
 ];
 
 async function settle(page) {
