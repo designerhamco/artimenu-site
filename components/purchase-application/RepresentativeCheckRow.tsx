@@ -43,8 +43,12 @@ export default function RepresentativeCheckRow({ phoneAvailable, phoneState, bus
   }
   if (phoneState.type === "idle" || phoneState.type === "checking") {
     const checking = phoneState.type === "checking";
+    const slow = phoneState.type === "checking" && phoneState.slow;
     return (
-      <CheckRow mark={2} state="now" title="대표자 본인인증" action={<AmButton variant="primary" size="lg" disabled={checking || busy} onClick={onPhone}>{checking ? "확인 중..." : "본인인증하기"}</AmButton>}>
+      <CheckRow mark={2} state="now" title="대표자 본인인증" action={<AmButton variant="primary" size="lg" disabled={checking || busy} onClick={onPhone}>{checking ? "확인 중..." : "본인인증하기"}</AmButton>} help={slow ? {
+        text: "인증 창이 안 보이면 다른 창 뒤에 있거나 열리지 않은 거예요. 다시 열어 주세요.",
+        actions: <AmButton variant="primary" disabled={busy} onClick={onPhone}>인증 창 다시 열기</AmButton>,
+      } : undefined}>
         대표자 <b>{representativeName}</b> 님 이름의 휴대폰으로 인증해 주세요. 한 번만 하면 돼요.
       </CheckRow>
     );
