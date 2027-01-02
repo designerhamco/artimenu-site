@@ -21,7 +21,9 @@
 .frame { position: absolute; inset: 0 auto auto 0; transform-origin: top left; overflow: hidden; border: 10px solid #18181b; border-radius: 28px; background: white; box-shadow: 0 16px 40px #18181b26; }
 /* PC stands in a monitor (2027-01-03, user chose "A 모니터"): the tablet's black bezel with squarer corners and a stand, so the
    two read as one set but never as the same device. A Display hangs on the wall without the stand. */
-.workspace[data-preview-device="pc"] .frame { border-width: 12px; border-radius: 10px; }
+.workspace[data-preview-device="pc"] .frame { border-width: var(--preview-bezel, 12px); border-radius: var(--preview-bezel-radius, 10px); }
+/* A TV screen is drawn at a smaller scale than a PC screen, so its bezel is thicker to look the same. */
+.workspace[data-preview-wall] { --preview-bezel: 16px; --preview-bezel-radius: 13px; }
 .monitorStand { position: absolute; left: 0; transform-origin: top left; pointer-events: none; }
 .monitorStand::before, .monitorStand::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); }
 .monitorStand::before { top: 0; width: 220px; height: 42px; background: linear-gradient(#a1a1aa, #d4d4d8); }

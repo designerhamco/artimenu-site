@@ -16,6 +16,9 @@ export const MENU_PREVIEW_DEVICES = {
   },
 } as const;
 
+/** A Display plays on a 16:9 TV, so its preview uses the TV's own size instead of the PC screen (2027-01-03). */
+export const DISPLAY_PREVIEW_SCREEN = { width: 1920, height: 1080 } as const;
+
 export type MenuPreviewDevice = keyof typeof MENU_PREVIEW_DEVICES;
 
 export const DEFAULT_MENU_PREVIEW_DEVICE: MenuPreviewDevice = "tablet";
@@ -74,7 +77,8 @@ export function normalizeMenuPreviewPaymentMode(value: string | undefined): Menu
   return value === "on" ? "on" : "off";
 }
 
-export function getMenuPreviewFrame(device: MenuPreviewDevice, orientation: MenuPreviewOrientation) {
+export function getMenuPreviewFrame(device: MenuPreviewDevice, orientation: MenuPreviewOrientation, templateKey?: string | null) {
+  if (device === "pc" && isDisplayMenuTemplate(templateKey)) return { ...MENU_PREVIEW_DEVICES.pc, ...DISPLAY_PREVIEW_SCREEN };
   const frame = MENU_PREVIEW_DEVICES[device];
 
   if (device !== "tablet" || orientation === "portrait") return frame;
