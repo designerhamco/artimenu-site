@@ -2,9 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import {
-  GUIDE_CATEGORIES,
   GUIDE_DEVICES,
   GUIDE_PLANS,
+  GUIDE_TRACKS,
+  findGuide,
+  getGuide,
+  getGuideGroups,
   getGuideCard,
   getGuideDevice,
   getGuidePoster,
@@ -64,7 +67,7 @@ test("터치 기기에 PC F11이나 완전한 전체 화면을 약속하지 않�
 });
 
 test("display connection guide splits smart TV and 일반 모니터 steps", () => {
-  const connection = getGuideSections("display", "windows", "chrome")[1];
+  const connection = getGuideSections("display", "windows", "chrome")[2];
   assert.equal(connection.id, "connection");
   assert.deepEqual(connection.screens?.map(screen => [screen.id, screen.label]), [["tv", "스마트 TV"], ["monitor", "일반 모니터"]]);
   assert.deepEqual(connection.steps, connection.screens?.[0].steps);
@@ -95,8 +98,8 @@ test("display fullscreen button steps add the page buttons, the fallback stays t
 
 test("display tab has no 크기 조정 guide because the menu fits the screen itself", () => {
   const display = getGuideSections("display", "windows", "chrome");
-  assert.deepEqual(display.map(section => section.id), ["page", "connection", "fullscreen"]);
-  assert.match(display[2].note ?? "", /자동으로 맞춰지므로 브라우저 배율을 바꿀 필요가 없어요/);
+  assert.deepEqual(display.map(section => section.id), ["publish", "page", "connection", "fullscreen"]);
+  assert.match(display[3].note ?? "", /자동으로 맞춰지므로 브라우저 배율을 바꿀 필요가 없어요/);
   assert.ok(getGuideSections("basic", "windows", "chrome").some(section => section.id === "zoom"));
 });
 
@@ -119,19 +122,38 @@ test("card terminal guide: Basic · Dining only, the way that needs no connectio
 
 test("베이직과 다이닝은 탭이 따로이고, 커버 · 페이지 · 코스는 다이닝에만 있다", () => {
   const ids = (plan: "basic" | "dining" | "display") => getGuideSections(plan, "windows", "chrome").map(section => section.id);
-  const common = ["order-option", "time-sale", "price-column", "fullscreen", "zoom", "card"];
+  const common = ["order-option", "time-sale", "price-column", "fullscreen", "zoom", "table", "order-on", "card"];
   assert.deepEqual(GUIDE_PLANS.map(plan => plan.label), ["베이직", "다이닝", "디스플레이"]);
-  assert.deepEqual(ids("basic"), common);
-  assert.deepEqual(ids("dining"), ["cover", "page", "course", ...common]);
+  assert.deepEqual(ids("basic"), ["publish", ...common]);
+  assert.deepEqual(ids("dining"), ["publish", "cover", "page", "course", ...common]);
 });
 
-test("모든 가이드에 분류 · 한 줄 소개 · 영상 길이 · 대표 그림이 있다", () => {
+const listed = () => GUIDE_TRACKS.flatMap(track => GUIDE_PLANS.flatMap(plan => getGuideGroups(track.id, plan.id).flatMap(group => group.guides)));
+
+test("세 갈래로 나누고, 베이직 · 다이닝 · 디스플레이는 메뉴판 편집에서만 다르다", () => {
+  assert.deepEqual(GUIDE_TRACKS.map(track => track.label), ["메뉴판 편집", "화면에 띄우기", "매장 운영"]);
+  for (const track of ["screen", "shop"] as const)
+    assert.deepEqual(getGuideGroups(track, "basic"), getGuideGroups(track, "display"));
+  assert.deepEqual(getGuideGroups("edit", "display").flatMap(group => group.guides), ["display-publish", "display-page"]);
+  for (const track of GUIDE_TRACKS)
+    for (const plan of GUIDE_PLANS) assert.ok(getGuideGroups(track.id, plan.id).every(group => group.guides.length > 0));
+});
+
+test("모든 가이드에 한 줄 소개 · 영상 길이 · 대표 그림이 있고, 안내의 링크가 실제 가이드로 간다", () => {
+  for (const id of new Set(listed())) {
+    const { plan, section } = getGuide(id), card = getGuideCard(plan, section.id);
+    assert.ok(card.line.length <= 26, `${id} line`);
+    assert.match(card.time, /^0:[0-3]\d$/, id);
+    assert.ok(existsSync(`public${getGuidePoster(plan, section.id)}`), id);
+    if (card.link) assert.equal(findGuide(`#${card.link.guide}`)?.id, card.link.guide, id);
+  }
+  assert.equal(getGuideCard("dining", "order-option").link?.guide, "basic-order-on");
+});
+
+test("만든 가이드는 빠짐없이 목록에 있고, 예전 주소도 같은 가이드로 연다", () => {
   for (const plan of GUIDE_PLANS)
-    for (const { id } of getGuideSections(plan.id, "windows", "chrome")) {
-      const card = getGuideCard(plan.id, id);
-      assert.ok(GUIDE_CATEGORIES.some(category => category.id === card.category), id);
-      assert.ok(card.line.length <= 26, `${id} line`);
-      assert.match(card.time, /^0:[0-3]\d$/, id);
-      assert.ok(existsSync(`public${getGuidePoster(plan.id, id)}`), id);
-    }
+    for (const { id } of getGuideSections(plan.id, "windows", "chrome")) assert.ok(findGuide(`#${plan.id}-${id}`), `${plan.id}-${id}`);
+  for (const [old, now, track] of [["basic-cover", "dining-cover", "edit"], ["dining-fullscreen", "basic-fullscreen", "screen"], ["dining-card", "basic-card", "shop"], ["display-connection", "display-connection", "screen"]])
+    assert.deepEqual([findGuide(`#${old}`)?.id, findGuide(`#${old}`)?.track], [now, track]);
+  assert.equal(findGuide("#guide-list"), null);
 });

@@ -81,3 +81,7 @@
 .am .am-es-ripple::after { position: absolute; inset: 0; border: 4px solid var(--ds-accent); border-radius: 50%; opacity: 0; content: ""; }
 .am .am-es-ripple[data-go]::after { animation: am-gs-ripple .5s ease-out; }
 .am .am-gs-stage[data-kind="editor"][data-instant] * { transition: none !important; }
+
+/* 공개 상태 (AmPublishScene): side by side on phones too, like the editor on a PC */
+.am .am-es-pane .am-es-publish { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.am .am-es-pane .am-publish-address > strong { flex-basis: 0; }

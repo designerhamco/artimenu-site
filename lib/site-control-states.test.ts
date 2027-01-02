@@ -99,7 +99,7 @@ test("tab purpose maps main views, independent sections, categories and states t
     assert.match(preview, new RegExp(`id="preview-${value}-tab" aria-controls="preview-${value}-panel"`));
     assert.match(preview, new RegExp(`id="preview-${value}-panel" aria-labelledby="preview-${value}-tab"`));
   }
-  assert.match(read("components/renewal/AmUsageGuide.tsx"), /role="group" aria-label="플랜별 사용가이드"/);
+  assert.match(read("components/renewal/AmUsageGuide.tsx"), /role="group" aria-label="가이드 종류"/);
   assert.match(tabCss, /--site-tab-indicator-width: var\(--ds-tab-line\);/);
   for (const cls of ["site-tab", "site-topic-tab", "site-area-tab"]) {
     assert.match(tabCss, new RegExp(`\\.${cls}:is\\(:focus-visible, \\[data-ui-state="focus"\\]\\)`));

@@ -22,3 +22,9 @@
 .am .am-ct-card { position: absolute; top: 690px; left: 570px; width: 300px; height: 190px; border-radius: 16px; background: #4a7fe0; }
 .am .am-ct-card i { position: absolute; top: 76px; left: 28px; width: 48px; height: 36px; border-radius: 6px; background: #f2c14e; }
 @media (max-width: 639px) { .am .am-ct-body { top: 152px; } }
+/* 매장 운영 처음 준비 장면 (AmShopSetupScene): the customer's phone beside a QR stand on the table. */
+.am .am-ct-phone { z-index: 40; }
+.am .am-ct-phone[data-stand] .am-es-phone-body { translate: 220px 0; }
+.am .am-ct-stand { position: absolute; top: 330px; left: 200px; display: grid; justify-items: center; gap: 20px; width: 340px; padding: 40px 0 32px; border-radius: 16px; background: #fff; box-shadow: 0 24px 50px rgb(0 0 0 / 18%); box-sizing: border-box; }
+.am .am-ct-stand svg { width: 220px; height: 220px; }
+.am .am-ct-stand strong { font-size: 44px; font-weight: 700; }
