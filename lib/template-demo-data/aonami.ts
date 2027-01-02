@@ -98,11 +98,6 @@ export const AONAMI_STARTER: StarterPreset = {
       typography: { korean_font_key: "pretendard", english_font_key: "oswald", font_size_scale_key: "m" },
     },
   },
-  menu_cover_enabled: false,
-  menu_cover_visible_pc: false,
-  menu_cover_visible_tablet: false,
-  menu_cover_visible_mobile: false,
-  featured_slides: [],
   widgets: [],
   decorations: {
     priceLeader: { visible: true, width: 1, style: "dotted", color: "#8C97A3" },

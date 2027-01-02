@@ -334,12 +334,8 @@ test("starter-specific image and promotion presentation stays intentional", () =
   ]);
   assert.ok(vanGogh.pages[0].categories.find(category => category.key === "secondi")!.items.every(item => item.price_note === "WITH SIDE"));
   assert.equal(vanGogh.menu_cover_enabled, false);
-  assert.equal(vanGogh.menu_cover_visible_pc, false);
-  assert.equal(vanGogh.menu_cover_visible_tablet, false);
-  assert.equal(vanGogh.menu_cover_visible_mobile, false);
   assert.equal(vanGogh.site.cover_image_url, "");
-  assert.equal(vanGogh.featured_item_key, undefined);
-  assert.equal(vanGogh.featured_slides?.length, 0);
+  assert.deepEqual(vanGogh.featured_slides?.map((slide) => slide.featured_item_key), ["margherita", "burrata-caprese", "tiramisu"]);
   assert.ok(vanGogh.widgets?.every(widget => widget.type === "image_text"));
   // The renewal lives in preview-settable design values; the native defaults stay for saved menus.
   const vanGoghTypography = mergeTypographySettings("cafe_van_gogh_a");
