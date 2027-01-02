@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fitMenuPreviewFrame, getPreviewOffset } from "./menu-preview-fit";
@@ -66,4 +67,10 @@ test("in one window the PC looks larger than the tablet and the tablet larger th
     assert.ok(pc[0]>tablet[0] && pc[1]>tablet[1]);
     assert.ok(tablet[0]>phone[0]);
   }
+});
+
+test("every Display template is wall-mounted in the preview, not only the first one", () => {
+  const source=readFileSync("components/menu/MenuPreviewDeviceFrame.tsx","utf8");
+  assert.match(source,/wallMounted: isDisplayMenuTemplate\(templateKey\)/);
+  assert.doesNotMatch(source,/"display_menu_a"/);
 });

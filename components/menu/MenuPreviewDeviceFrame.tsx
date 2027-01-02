@@ -359,7 +359,7 @@ export default function MenuPreviewDeviceFrame(
   // Display on a phone: options open below the menu (upright) or beside it (sideways), so each change stays visible.
   const displayOptionsLayout = showsDisplayControls && areDisplayOptionsOpen ? shortScreen ? "side" : phoneWidth ? "below" : undefined : undefined;
   // Beside the options the remaining width is too narrow for a live TV layout; show the whole screen scaled down instead.
-  const fittedFrame = fitMenuPreviewFrame({ ...canvasSize, viewportWidth: displayOptionsLayout === "side" ? canvasSize.width : canvasSize.viewportWidth, device, wallMounted: templateKey === "display_menu_a" }, frame);
+  const fittedFrame = fitMenuPreviewFrame({ ...canvasSize, viewportWidth: displayOptionsLayout === "side" ? canvasSize.width : canvasSize.viewportWidth, device, wallMounted: isDisplayMenuTemplate(templateKey) }, frame);
   const gutter = (canvasSize.viewportWidth - canvasSize.width) / 2;
   const optionsPanelWidth = Math.min(384, Math.max(320, canvasSize.viewportWidth * .22));
   const optionsOffset = hasDisplayOptions && areDisplayOptionsOpen && wideOptions ? getPreviewOffset(canvasSize.width, fittedFrame.displayWidth, optionsPanelWidth + gutter) : 0;
