@@ -7,7 +7,7 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { ContentPanel } from "../app/components/ui/content-panel";
 import { DetailGrid, DetailField } from "../app/components/ui/detail-grid";
 import AccountPageContent from "../components/mypage/AccountPageContent";
-import BillingHistoryPanel, { type BillingHistoryEntry } from "../components/mypage/BillingHistoryPanel";
+import BillingHistoryPanel, { type BillingHistoryEntry, type UnpaidSubscriptionEntry } from "../components/mypage/BillingHistoryPanel";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const render = (element: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(h(AppRouterContext.Provider, { value: { push() {}, refresh() {} } as never }, element));
@@ -53,6 +53,22 @@ test("staff permissions are edited in one dialog and keep hand-set values", () =
 const entry: BillingHistoryEntry = {
   id: "payment-1", productName: "아티메뉴 베이직", productKey: "basic-monthly", serviceType: "basic", serviceTypeLabel: "베이직·다이닝", billingMethod: "monthly", billingMethodLabel: "월결제", paymentMethod: "card", paymentMethodLabel: "카드 결제", statusBucket: "paid", statusLabel: "결제 완료", statusTone: "success", serviceStatusBucket: "active", serviceStatusLabel: "이용 중", serviceStatusTone: "success", paymentStatusBucket: "paid", paymentStatusLabel: "결제 완료", paymentStatusTone: "success", paidAt: "2026-11-01T00:00:00Z", paidAtLabel: "2026. 11. 01.", amountLabel: "₩9,900", originalAmountLabel: "₩9,900", refundAmountLabel: "₩1,000", pgLabel: "PG", paymentIdLabel: "payment-1", menuName: "가게 A", menuSlug: "shop-a", menuPath: "/menu/shop-a", renewalLabel: "다음 결제일", renewalDateLabel: "2026. 12. 01.", supportMessage: "구독 상태 안내",
 };
+
+test("a free trial without a payment can still be managed, and restored after it ended", () => {
+  const trial: UnpaidSubscriptionEntry = {
+    id: "trial-1", productName: "아티메뉴 베이직 월결제", menuName: "가게 B", menuPath: "/menu/shop-b", amountLabel: "₩4,900", dateLabel: "첫 결제 전", methodLabel: "30일 무료 체험",
+    statusLabel: "무료 체험 중", statusTone: "success", message: "그 전에 해지하면 결제되지 않아요.", restoreSubscription: null,
+    subscriptionManagement: { subscriptionId: "trial-1", productName: "아티메뉴 베이직 월결제", menuName: "가게 B", menuStatus: "공개중", amountLabel: "₩4,900", billingCycleLabel: "월결제", nextBillingLabel: "2027.01.20", periodEndLabel: "2027.01.20", status: "active", statusLabel: "이용 중", cancelAtPeriodEnd: false, cancelRequestedLabel: "-", pgLabel: "PG", serviceEntitlementLabel: "이용 중", canManage: true, defaultOpen: false, billingMethod: "monthly", freeTrial: true },
+  };
+  const html = render(h(BillingHistoryPanel, { entries: [], unpaidSubscriptions: [trial] }));
+  for (const text of ["첫 결제 전", "30일 무료 체험", "무료 체험 중", "그 전에 해지하면 결제되지 않아요.", "구독 관리", "1 / 1건"]) assert.ok(html.includes(text), text);
+  assert.doesNotMatch(html, /조건에 맞는 결제내역이 없어요/);
+  const ended = render(h(BillingHistoryPanel, { entries: [], unpaidSubscriptions: [{ ...trial, subscriptionManagement: null, restoreSubscription: { menuSiteId: "b", menuName: "가게 B", menuPath: "/menu/shop-b", serviceTypeLabel: "베이직", retentionLabel: "", options: [] } }] }));
+  assert.ok(ended.includes("재구독·복구"));
+  const page = read("app/mypage/page.tsx");
+  assert.match(page, /unpaidSubscriptions=\{unpaidSubscriptionEntries\}/);
+  assert.match(read("components/mypage/SubscriptionManagementModal.tsx"), /첫 결제 없이 해지하기/);
+});
 
 test("billing records render every existing field and action at management body size instead of catalog card size", () => {
   const html = render(h(BillingHistoryPanel, { entries: [entry] }));

@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { ChevronDown } from "@/app/components/ui/site-arrow";
 import { Info, Search, SlidersHorizontal } from "@/app/components/ui/site-icon";
 import PaymentDetailModal from "@/components/mypage/PaymentDetailModal";
-import SubscriptionManagementModal from "@/components/mypage/SubscriptionManagementModal";
+import SubscriptionManagementModal, { type SubscriptionManagementModalProps } from "@/components/mypage/SubscriptionManagementModal";
 import { AmNotice, AmSelect, amButtonClass } from "@/components/renewal";
 import AmDialog from "@/components/renewal/AmDialog";
 import { AmKv, AmOption, AmPill, AmPoints } from "@/components/renewal/account";
@@ -83,12 +83,30 @@ export type BillingHistoryEntry = {
     canChangePlan?: boolean;
     defaultOpen: boolean;
     billingMethod: "monthly" | "yearly" | "unknown";
+    freeTrial?: boolean;
+    tierChange?: SubscriptionManagementModalProps["tierChange"];
     refundConfirmEnabled?: boolean;
     restoredNotice?: {
       title: string;
       message: string;
     } | null;
   } | null;
+};
+
+/** A subscription without a payment row: the 30-day free trial, which must be cancellable before the first payment and restorable after it ended. */
+export type UnpaidSubscriptionEntry = {
+  id: string;
+  productName: string;
+  menuName: string | null;
+  menuPath: string;
+  amountLabel: string;
+  dateLabel: string;
+  methodLabel: string;
+  statusLabel: string;
+  statusTone: "success" | "warning" | "danger" | "neutral";
+  message: string | null;
+  restoreSubscription: BillingHistoryEntry["restoreSubscription"];
+  subscriptionManagement: BillingHistoryEntry["subscriptionManagement"];
 };
 
 type MenuBillingSchedule = {
@@ -100,6 +118,7 @@ type MenuBillingSchedule = {
 
 type BillingHistoryPanelProps = {
   entries: BillingHistoryEntry[];
+  unpaidSubscriptions?: readonly UnpaidSubscriptionEntry[];
   menuSchedules?: readonly MenuBillingSchedule[];
   initialQuery?: string;
   /** The 결제내역 / AI 크레딧 / 알림톡 segment, drawn on the same line as 결제·환불 안내. */
@@ -475,7 +494,7 @@ function wonLabel(label: string) {
   return match ? `${match[1]}원` : label;
 }
 
-export default function BillingHistoryPanel({ entries, menuSchedules = [], initialQuery = "", restoreCheckoutEnabled = false, restoreCheckoutConfig, tabs }: BillingHistoryPanelProps) {
+export default function BillingHistoryPanel({ entries, unpaidSubscriptions = [], menuSchedules = [], initialQuery = "", restoreCheckoutEnabled = false, restoreCheckoutConfig, tabs }: BillingHistoryPanelProps) {
   const queryId = useId();
   const [filters, setFilters] = useState<FilterState>(() => ({ ...initialFilters, query: initialQuery }));
   const filteredEntries = useMemo(() => {
@@ -510,6 +529,11 @@ export default function BillingHistoryPanel({ entries, menuSchedules = [], initi
   const hasActiveFilters = JSON.stringify(filters) !== JSON.stringify(initialFilters);
   const scheduleQuery = filters.query.trim().toLowerCase();
   const matchingSchedules = menuSchedules.filter(menu => `${menu.menuName} ${menu.menuPath}`.toLowerCase().includes(scheduleQuery));
+
+  // Payment filters (date, method, state) hide subscriptions that have no payment yet; the search still finds them.
+  const onlyQuery = JSON.stringify({ ...filters, query: "" }) === JSON.stringify(initialFilters);
+  const shownUnpaid = onlyQuery ? unpaidSubscriptions.filter(item => `${item.productName} ${item.menuName ?? ""} ${item.menuPath}`.toLowerCase().includes(scheduleQuery)) : [];
+  const shownCount = filteredEntries.length + shownUnpaid.length;
 
   const extraFilterCount = [filters.serviceType, filters.billingMethod, filters.serviceStatus, filters.paymentStatus].filter(value => value !== "all").length;
   const [filterOpen, setFilterOpen] = useState(false);
@@ -571,15 +595,32 @@ export default function BillingHistoryPanel({ entries, menuSchedules = [], initi
           ) : null}
         </div>
         {hasActiveFilters ? <button type="button" className="am-text-link" data-tone="muted" onClick={() => setFilters(initialFilters)}>초기화</button> : null}
-        <span className="am-count" aria-live="polite">{filteredEntries.length.toLocaleString("ko-KR")} / {entries.length.toLocaleString("ko-KR")}건</span>
+        <span className="am-count" aria-live="polite">{shownCount.toLocaleString("ko-KR")} / {(entries.length + unpaidSubscriptions.length).toLocaleString("ko-KR")}건</span>
       </div>
 
       <section className="am-card am-pay-list" data-flush="" aria-label="결제내역">
-        {filteredEntries.length > 0 ? (
+        {shownCount > 0 ? (
           <>
             <div className="am-pay-head" aria-hidden="true">
               <span>결제일</span><span>상품 · 메뉴판</span><span>결제 방식</span><span data-align="end">금액</span><span data-area="status">상태</span><span data-align="end">관리</span>
             </div>
+            {shownUnpaid.map(item => (
+              <article key={item.id} className="am-pay-row">
+                <span className="am-date" data-area="date">{item.dateLabel}</span>
+                <div className="am-two" data-area="prod">
+                  <b>{item.productName}</b>
+                  <span>{item.menuName ?? "연결 메뉴판 없음"}{item.menuPath ? <span className="am-pay-path"> · {item.menuPath}</span> : null}</span>
+                </div>
+                <span data-area="method">{item.methodLabel}</span>
+                <div className="am-two" data-area="amount"><b className="am-num">{wonLabel(item.amountLabel)}</b></div>
+                <div className="am-pills" data-area="status"><AmPill tone={item.statusTone}>{item.statusLabel}</AmPill></div>
+                <div className="am-row-actions" data-area="actions">
+                  {item.restoreSubscription ? <RestoreSubscriptionModal restore={item.restoreSubscription} restoreCheckoutEnabled={restoreCheckoutEnabled} restoreCheckoutConfig={restoreCheckoutConfig} />
+                    : item.subscriptionManagement ? <SubscriptionManagementModal {...item.subscriptionManagement} /> : null}
+                </div>
+                {item.message ? <div className="am-pay-note" data-area="note"><AmNotice tone={item.statusTone === "success" ? "info" : "warning"}>{item.message}</AmNotice></div> : null}
+              </article>
+            ))}
             {filteredEntries.map(entry => (
               <article key={entry.id} className="am-pay-row">
                 <span className="am-date" data-area="date">{compactDate(entry.paidAtLabel)}</span>

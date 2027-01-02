@@ -32,6 +32,8 @@ export type SubscriptionManagementModalProps = {
   defaultOpen?: boolean;
   billingMethod?: "monthly" | "yearly" | "unknown";
   refundConfirmEnabled?: boolean;
+  /** Before the first payment of the 30-day free trial. */
+  freeTrial?: boolean;
   restoredNotice?: {
     title: string;
     message: string;
@@ -133,6 +135,7 @@ export default function SubscriptionManagementModal({
   defaultOpen = false,
   billingMethod = "unknown",
   refundConfirmEnabled = false,
+  freeTrial = false,
   restoredNotice = null,
   tierChange = null,
 }: SubscriptionManagementModalProps) {
@@ -343,7 +346,7 @@ export default function SubscriptionManagementModal({
     <>
       <button type="button" className={amButtonClass()} disabled={isSubmitting} onClick={() => setIsConfirmingCancel(false)}>계속 이용하기</button>
       <button type="button" className={amButtonClass({ variant: "danger-fill" })} disabled={isSubmitting} onClick={() => void submitCancellation()}>
-        {isSubmitting ? "처리 중..." : isYearlyBilling ? "다음 연간 결제일부터 해지하기" : "다음 결제일부터 해지하기"}
+        {isSubmitting ? "처리 중..." : freeTrial ? "첫 결제 없이 해지하기" : isYearlyBilling ? "다음 연간 결제일부터 해지하기" : "다음 결제일부터 해지하기"}
       </button>
     </>
   );
@@ -404,7 +407,7 @@ export default function SubscriptionManagementModal({
             ) : null}
             <AmSummary
               title={`${planName} · ${billingCycleLabel}`}
-              chip={<AmPill tone={cancelAtPeriodEnd ? "warning" : status === "active" ? "success" : "neutral"}>{cancelAtPeriodEnd ? "해지 예약됨" : statusLabel}</AmPill>}
+              chip={<AmPill tone={cancelAtPeriodEnd ? "warning" : status === "active" ? "success" : "neutral"}>{cancelAtPeriodEnd ? "해지 예약됨" : freeTrial ? "무료 체험 중" : statusLabel}</AmPill>}
               amount={amountLabel}
             />
             <AmKv rows={[
@@ -424,7 +427,7 @@ export default function SubscriptionManagementModal({
                   </span>
                 ),
               }] : []),
-              { label: cancelAtPeriodEnd ? "이용 종료 예정일" : "다음 결제 예정일", value: cancelAtPeriodEnd ? periodEndLabel : nextBillingLabel },
+              { label: cancelAtPeriodEnd ? "이용 종료 예정일" : freeTrial ? "첫 결제 예정일" : "다음 결제 예정일", value: cancelAtPeriodEnd ? periodEndLabel : nextBillingLabel },
               ...(cancelAtPeriodEnd ? [{ label: "해지 예약일", value: cancelRequestedLabel }] : []),
               { label: "연결된 메뉴판", value: `${menuName} · ${menuStatus}` },
               { label: "결제수단 / PG", value: pgLabel },
@@ -433,7 +436,11 @@ export default function SubscriptionManagementModal({
             <AmNotice tone={cancelAtPeriodEnd ? "warning" : "info"}>
               {restoredNotice
                 ? "기존 결제/환불 내역과 새 구독 내역은 분리되어 보관돼요."
-                : isYearlyBilling
+                : freeTrial
+                  ? cancelAtPeriodEnd
+                    ? "첫 결제는 진행되지 않아요. 무료 체험이 끝나는 날까지 그대로 쓸 수 있어요. 그 뒤 메뉴판은 비공개로 바뀌고, 90일이 지나면 메뉴판 데이터와 업로드 이미지가 삭제될 수 있어요."
+                    : "첫 결제 예정일 전에 해지하면 결제되지 않아요. 해지해도 무료 체험이 끝나는 날까지 그대로 쓸 수 있어요. 그 뒤 메뉴판은 비공개로 바뀌고, 90일이 지나면 메뉴판 데이터와 업로드 이미지가 삭제될 수 있어요."
+                  : isYearlyBilling
                   ? "연결제는 매년 자동결제되는 연 정기결제 상품이에요. 해지 예약 시 다음 연간 결제일부터 자동결제가 중단되며, 이미 결제된 이용 기간까지 계속 사용할 수 있어요."
                   : "구독을 해지하면 다음 결제일부터 결제가 중단돼요. 이미 결제된 이용기간은 종료일까지 계속 이용할 수 있어요. 이용기간 종료 후 메뉴판은 비공개 처리되며, 종료 후 90일이 지나면 메뉴판 데이터와 업로드 이미지가 삭제될 수 있어요."}
             </AmNotice>
@@ -449,8 +456,8 @@ export default function SubscriptionManagementModal({
         {view === "cancel" ? (
           <>
             <AmPoints>
-              <li>해지해도 <strong>이미 결제된 이용기간은 종료일까지</strong> 사용할 수 있어요.</li>
-              <li>{isYearlyBilling ? "다음 연간 결제일부터 결제는 중단돼요." : "다음 결제일부터 결제는 중단돼요."}</li>
+              <li>{freeTrial ? <>해지해도 <strong>무료 체험이 끝나는 날까지</strong> 사용할 수 있어요.</> : <>해지해도 <strong>이미 결제된 이용기간은 종료일까지</strong> 사용할 수 있어요.</>}</li>
+              <li>{freeTrial ? "첫 결제는 진행되지 않아요." : isYearlyBilling ? "다음 연간 결제일부터 결제는 중단돼요." : "다음 결제일부터 결제는 중단돼요."}</li>
               <li>이용기간 종료 후 메뉴판은 비공개 처리되며, 종료 후 90일 이내 다시 구독하면 기존 데이터를 계속 사용할 수 있어요. 90일이 지나면 메뉴판 데이터와 업로드 이미지가 삭제될 수 있어요.</li>
             </AmPoints>
             <div className="am-field">
