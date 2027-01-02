@@ -21,6 +21,8 @@ export function applyTemplatePreviewOptions(source: MenuPageData, query: Templat
   }));
   if (!overrides.size) return source;
   const data = structuredClone(source);
+  // Sample sales start ten minutes back: a device clock a few seconds behind the server would otherwise show them as not started.
+  for (const sale of data.timeSales) if (sale.startsAt) sale.startsAt = new Date(Date.parse(sale.startsAt) - 10 * 60_000).toISOString();
   const enabled = (key: DefaultDesignOptionKey) => overrides.get(key);
   const settings = data.menuSite.settings && typeof data.menuSite.settings === "object" && !Array.isArray(data.menuSite.settings) ? { ...data.menuSite.settings } : {};
   const capabilities = getTemplateCapabilities(source.menuSite.template_key);
