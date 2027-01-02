@@ -1,7 +1,7 @@
 export type GuidePlan = "basic" | "dining" | "display";
 export type GuideDevice = "windows" | "mac" | "ipad" | "android";
 export type GuideBrowser = "chrome" | "edge" | "safari" | "samsung";
-export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card" | "order-option" | "time-sale" | "price-column" | "cover" | "page" | "course" | "publish" | "table" | "order-on" | "counter" | "kitchen" | "calls";
+export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card" | "order-option" | "time-sale" | "price-column" | "cover" | "page" | "course" | "publish" | "table" | "order-on" | "counter" | "kitchen" | "calls" | "design" | "featured" | "language";
 export type GuideVideo = { src: string; captionsSrc: string; poster?: string };
 export type GuideControl = "more" | "fullscreen" | "menu-fullscreen" | "menu-fullscreen-wide" | "zoom-in" | "zoom-out";
 export type GuideStep = string | readonly (string | { control: GuideControl })[];
@@ -168,6 +168,52 @@ const publishGuide = (note: string): GuideSection => ({
   note,
 });
 
+/** 단계는 AmDesignScene의 자막과 같은 순서다. */
+export const DESIGN_GUIDE: GuideSection = {
+  id: "design",
+  title: "디자인 바꾸기",
+  body: "색과 글꼴을 메뉴판을 보면서 바꿔요.",
+  steps: [
+    "‘디자인’을 눌러요.",
+    "‘디자인 편집 열기’를 눌러요.",
+    "바꿀 색을 눌러요.",
+    "색을 고르고 ‘적용’을 눌러요.",
+    "‘저장’을 눌러요.",
+  ],
+  note: "다른 템플릿으로 바꾸려면 ‘디자인’ 아래쪽의 템플릿 목록에서 골라요.",
+};
+
+/** 단계는 AmFeaturedScene의 자막과 같은 순서다. */
+export const FEATURED_GUIDE: GuideSection = {
+  id: "featured",
+  title: "대표 이미지 넣기",
+  body: "메뉴판 맨 위에 매장 사진이나 추천 메뉴 사진을 보여줘요.",
+  steps: [
+    "‘대표 영역’을 눌러요.",
+    "‘추가’를 눌러요.",
+    "‘파일 선택’에서 사진을 골라요.",
+    "아래의 ‘추가’를 눌러요.",
+    "‘저장’을 눌러요.",
+  ],
+  note: "‘이미지 + 대표 상품’을 고르면 사진 위에 메뉴 이름과 가격도 보여요.",
+};
+
+/** 단계는 AmLanguageScene의 자막과 같은 순서다. */
+export const LANGUAGE_GUIDE: GuideSection = {
+  id: "language",
+  title: "외국어 메뉴판",
+  body: "영어, 중국어, 일본어 메뉴판을 함께 만들어요. 손님이 메뉴판에서 언어를 골라요.",
+  steps: [
+    "‘다국어’를 눌러요.",
+    "보여줄 언어를 골라요.",
+    "‘저장’을 눌러요.",
+    "‘AI 번역’을 눌러요.",
+    "번역을 보고 한 번 더 저장해요.",
+    "손님이 메뉴판의 언어 버튼에서 언어를 골라요.",
+  ],
+  note: "AI 번역은 언어 하나에 1크레딧을 써요. 직접 적어 넣으면 크레딧을 쓰지 않아요.",
+};
+
 const TABLE_QR_NOTE = "테이블에 붙일 QR은 매장 운영에서 받아요.";
 
 /** 단계는 AmTableQrScene의 자막과 같은 순서다. */
@@ -256,7 +302,8 @@ export const CARD_TERMINAL_GUIDE: GuideSection = {
 
 /** 가이드의 주소이자 이름: `#basic-order-option`. */
 export type GuideId = `${GuidePlan}-${GuideSectionId}`;
-export type GuideGroup = { label: string; guides: readonly GuideId[] };
+/** `plans`: 메뉴판 종류를 고르지 않는 갈래에서 묶음 제목 옆에 붙이는 텍스트칩. */
+export type GuideGroup = { label: string; plans?: readonly GuidePlan[]; guides: readonly GuideId[] };
 export type GuideTrackId = "edit" | "screen" | "shop";
 
 /**
@@ -272,16 +319,21 @@ const EDIT_GROUPS: Readonly<Record<GuidePlan, readonly GuideGroup[]>> = {
   basic: [
     { label: "시작하기", guides: ["basic-publish"] },
     { label: "메뉴와 가격", guides: ["basic-order-option", "basic-time-sale", "basic-price-column"] },
+    { label: "디자인과 알리기", guides: ["basic-design", "basic-featured", "basic-language"] },
   ],
   dining: [
     { label: "시작하기", guides: ["dining-publish", "dining-cover", "dining-page"] },
     { label: "메뉴와 가격", guides: ["dining-course", "dining-order-option", "dining-time-sale", "dining-price-column"] },
+    { label: "디자인과 알리기", guides: ["dining-design", "dining-language"] },
   ],
-  display: [{ label: "시작하기", guides: ["display-publish", "display-page"] }],
+  display: [
+    { label: "시작하기", guides: ["display-publish", "display-page"] },
+    { label: "디자인과 알리기", guides: ["display-design", "display-language"] },
+  ],
 };
 const SCREEN_GROUPS: readonly GuideGroup[] = [
-  { label: "태블릿 · PC", guides: ["basic-fullscreen", "basic-zoom"] },
-  { label: "TV", guides: ["display-connection", "display-fullscreen"] },
+  { label: "태블릿 · PC", plans: ["basic", "dining"], guides: ["basic-fullscreen", "basic-zoom"] },
+  { label: "TV", plans: ["display"], guides: ["display-connection", "display-fullscreen"] },
 ];
 const SHOP_GROUPS: readonly GuideGroup[] = [
   { label: "처음 준비", guides: ["basic-table", "basic-order-on"] },
@@ -324,10 +376,14 @@ const FULLSCREEN_CARD: GuideCard = {
   tip: "버튼이 안 보이면 F11(맥은 Command + Ctrl + F)을 눌러요.",
 };
 const PUBLISH_CARD: GuideCard = { time: "0:24", line: "손님이 메뉴판을 볼 수 있게 열어요" };
+const DESIGN_CARD: GuideCard = { time: "0:23", line: "색과 글꼴을 메뉴판을 보면서 바꿔요" };
+const LANGUAGE_CARD: GuideCard = { time: "0:24", line: "영어, 중국어, 일본어로도 보여줘요" };
 const CARDS: Readonly<Record<string, GuideCard>> = {
   "basic-publish": { ...PUBLISH_CARD, link: { guide: "basic-table", label: "테이블 QR 받는 방법" } },
   "dining-publish": { ...PUBLISH_CARD, link: { guide: "basic-table", label: "테이블 QR 받는 방법" } },
   "display-publish": { ...PUBLISH_CARD, link: { guide: "display-connection", label: "TV에 연결하는 방법" } },
+  ...Object.fromEntries(["basic", "dining", "display"].flatMap(plan => [[`${plan}-design`, DESIGN_CARD], [`${plan}-language`, LANGUAGE_CARD]])),
+  "basic-featured": { time: "0:19", line: "메뉴판 맨 위에 사진을 보여줘요" },
   "basic-table": { time: "0:23", line: "테이블마다 QR을 만들어 붙여요" },
   "basic-order-on": { time: "0:15", line: "스위치를 켜면 손님 주문이 들어와요", link: { guide: "basic-table", label: "테이블 등록하는 방법" } },
   "basic-counter": { time: "0:20", line: "새 주문을 접수하고 결제까지 해요", link: { guide: "basic-card", label: "카드 단말기로 결제하는 방법" } },
@@ -344,7 +400,7 @@ const CARDS: Readonly<Record<string, GuideCard>> = {
   "basic-card": { time: "0:15", line: "쓰던 카드 단말기를 그대로 써요", text: "쓰던 카드 단말기를 그대로 써요. 따로 연결하지 않아도 돼요." },
   "display-page": { time: "0:30", line: "TV에 보여줄 화면을 하나씩 만들어요", text: "TV에 보여줄 화면을 하나씩 만들어요. 이미지와 메뉴를 나란히 놓을 수도 있어요." },
   "display-connection": { time: "0:26", line: "스마트 TV나 일반 모니터에 메뉴판을 띄워요", text: "스마트 TV는 인터넷 앱으로, 일반 모니터는 TV 스틱을 꽂아 메뉴판을 열어요.", tip: "TV가 여러 대면 주소 끝에 ?page=2처럼 붙여 TV마다 다른 화면을 띄워요." },
-  "display-fullscreen": { ...FULLSCREEN_CARD, line: "전체 화면으로 바꾸고 페이지를 넘겨요", tip: "마우스를 화면 아래로 옮기면 페이지를 넘기는 버튼이 나와요." },
+  "display-fullscreen": { ...FULLSCREEN_CARD, line: "전체 화면으로 바꾸고 페이지를 넘겨요", text: "메뉴판만 화면에 꽉 채우고, 보여줄 페이지로 넘겨요.", tip: "마우스를 화면 아래로 옮기면 페이지를 넘기는 버튼이 나와요." },
 };
 
 /** 베이직과 다이닝에 똑같은 가이드. 다이닝 탭은 베이직의 소개와 대표 그림을 함께 쓴다 (2027-01-02, 탭 분리). */
@@ -667,14 +723,14 @@ export function getGuideSections(
     };
   // 카드 단말기 연결 (2026-12-17): Basic · Dining only; Display menus take no orders or payments.
   const common = [ORDER_OPTION_GUIDE, TIME_SALE_GUIDE, PRICE_COLUMN_GUIDE];
-  if (plan === "basic") return [publishGuide(TABLE_QR_NOTE), ...common, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, CARD_TERMINAL_GUIDE];
-  if (plan === "dining") return [publishGuide(TABLE_QR_NOTE), DINING_COVER_GUIDE, DINING_PAGE_GUIDE, DINING_COURSE_GUIDE, ...common, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, CARD_TERMINAL_GUIDE];
+  if (plan === "basic") return [publishGuide(TABLE_QR_NOTE), ...common, DESIGN_GUIDE, FEATURED_GUIDE, LANGUAGE_GUIDE, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, CARD_TERMINAL_GUIDE];
+  if (plan === "dining") return [publishGuide(TABLE_QR_NOTE), DINING_COVER_GUIDE, DINING_PAGE_GUIDE, DINING_COURSE_GUIDE, ...common, DESIGN_GUIDE, LANGUAGE_GUIDE, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, CARD_TERMINAL_GUIDE];
   // Display: fullscreen first, then pick the page to show with the menu's own 이전 / 다음 (shown while the mouse moves).
   const fullscreen = sections.findIndex(section => section.id === "fullscreen");
   if (fullscreen >= 0)
     sections[fullscreen] = {
       ...sections[fullscreen],
-      title: "TV에서 꽉 채우고 페이지 넘기기",
+      title: "TV 화면 꽉 채우기",
       body: "메뉴판의 전체 화면 버튼을 먼저 누른 뒤, 메뉴판 아래의 이전 · 다음 버튼으로 보여줄 페이지를 고르세요.",
       button: [
         "컴퓨터의 Chrome에서 공개 메뉴판 주소를 열어요.",
@@ -689,6 +745,8 @@ export function getGuideSections(
   return [
     publishGuide("TV에서는 공개 주소를 열면 돼요."),
     DISPLAY_PAGE_GUIDE,
+    DESIGN_GUIDE,
+    LANGUAGE_GUIDE,
     {
       id: "connection",
       title: "매장 TV에 연결하기",

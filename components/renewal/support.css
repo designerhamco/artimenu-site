@@ -188,6 +188,7 @@
 .am .am-ug-group + .am-ug-group { margin-top: 56px; }
 .am .am-ug-group > h2 { display: flex; align-items: baseline; gap: 8px; margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--am-ink); font-size: 26px; font-weight: 700; letter-spacing: -0.04em; }
 .am .am-ug-group > h2 > i { color: var(--am-subtle); font-size: 15px; font-style: normal; font-weight: 500; }
+.am .am-ug-tags { display: inline-flex; align-self: center; gap: 4px; letter-spacing: 0; }
 .am .am-ug-main > .am-notice { margin-bottom: 32px; font-size: 15px; }
 /* As many pictures as the right column holds: three on a wide PC, two when narrower; phones turn into rows below. */
 .am .am-ug-group > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 36px 20px; margin: 20px 0 0; padding: 0; list-style: none; }
