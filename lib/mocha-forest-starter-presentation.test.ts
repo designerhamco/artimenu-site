@@ -127,7 +127,7 @@ test("MELLOW native starter, catalog controls and provisioning share its logo, p
 });
 
 
-test("MELLOW starts without representative media or secondary names, while both preview options remain available", async () => {
+test("MELLOW starts with its representative area off but ready, and without secondary names", async () => {
   const { existsSync } = await import("node:fs");
   const { buildStarterPreviewData } = await import("./template-starter-preview");
   const { getTemplatePreviewOptions } = await import("./template-preview-options");
@@ -139,15 +139,14 @@ test("MELLOW starts without representative media or secondary names, while both 
   assert.equal(getOnePageTopRowAlignment(data.menuSite.template_key), "left");
   assert.equal(options.coverPreview, false);
   assert.equal(options.secondaryNamesPreview, false);
-  assert.equal(data.menuSite.cover_image_url, "");
-  assert.deepEqual(data.featuredSlides, []);
-  assert.equal(existsSync(new URL("../public/menu-templates/cafe_mocha_forest_a/featured.png", import.meta.url)), false);
+  const products = (slides: typeof data.featuredSlides) => slides?.map(slide => data.items.find(item => item.id === slide.featuredItemId)?.name);
+  const ready = ["포레스트 모카", "헤이즐넛 크림 라떼", "다크 초콜릿 브라우니"];
+  assert.deepEqual(products(data.featuredSlides), ready);
+  for (const slide of data.featuredSlides ?? []) assert.ok(existsSync(new URL(`../public${slide.imageUrl}`, import.meta.url)), slide.imageUrl ?? "");
+  for (const device of ["pc", "tablet", "mobile"] as const) assert.equal(data.pageSettings[`menu_cover_visible_${device}`], true, "one switch is enough to show it");
   const enabled = applyTemplatePreviewOptions(data, { coverPreview: "on", secondaryNamesPreview: "on" });
   assert.equal(enabled.pageSettings.menu_cover_enabled, true);
-  assert.equal(enabled.menuSite.cover_image_url, "/placeholders/starter/default-basic-cover.svg");
-  assert.equal(enabled.featuredSlides?.[0].featuredItemId, data.items[0].id);
-  assert.equal(data.menuSite.cover_image_url, "", "catalog opt-in does not register a photograph in the starter");
-  assert.deepEqual(data.featuredSlides, []);
+  assert.deepEqual(products(enabled.featuredSlides), ready);
   assert.ok(enabled.items.every(item => Boolean(item.set_name)));
   assert.ok(data.items.every(item => !item.set_name));
   const chips = previewDesignDefaults(data).chipColors;

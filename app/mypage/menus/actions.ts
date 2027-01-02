@@ -2,6 +2,7 @@
 
 import { josa } from "@/lib/korean-particle";
 import { applyBasicEditorPreviewDesign } from "@/lib/basic-editor-preview-design";
+import { readMenuCoverDeviceVisibility } from "@/lib/menu-cover-device-visibility";
 import { readSharedSaleChip, saveBadgeStyleDrafts, withoutSharedSaleChip, withSharedSaleChip } from "@/lib/menu-chip-colors";
 import { planPriceOptionSave } from "@/lib/price-option-save";
 import { readMenuDecorations } from "@/lib/menu-decorations";
@@ -3666,19 +3667,10 @@ export async function updateMenuCoverAction(formData: FormData) {
   const pageSettingsRecord = getJsonObject(menuSite.page_settings);
   const currentSettings = mergePageSettings(menuSite.page_settings);
   const supportsMenuCoverDeviceVisibility = menuCoverCapabilities.coverMode === "section";
-  const hasMenuCoverDeviceVisibilityPayload =
-    supportsMenuCoverDeviceVisibility && getBoolean(formData, "menu_cover_device_visibility_present");
-  const menuCoverDeviceVisibilitySettings = {
-    menu_cover_visible_pc: hasMenuCoverDeviceVisibilityPayload
-      ? getBoolean(formData, "menu_cover_visible_pc")
-      : currentSettings.menu_cover_visible_pc,
-    menu_cover_visible_tablet: hasMenuCoverDeviceVisibilityPayload
-      ? getBoolean(formData, "menu_cover_visible_tablet")
-      : currentSettings.menu_cover_visible_tablet,
-    menu_cover_visible_mobile: hasMenuCoverDeviceVisibilityPayload
-      ? getBoolean(formData, "menu_cover_visible_mobile")
-      : currentSettings.menu_cover_visible_mobile,
-  };
+  const menuCoverDeviceVisibilitySettings = readMenuCoverDeviceVisibility(
+    supportsMenuCoverDeviceVisibility ? formData : null,
+    currentSettings,
+  );
   // Dining 커버 배경색·진하기 moved to the design editor (2026-12-03): a cover form without them keeps the saved values.
   const coverBackgroundColor = isAubeTable && formData.has("multi_page_cover_background_color")
     ? normalizeAubeTableCoverBackgroundColor(getString(formData, "multi_page_cover_background_color"))

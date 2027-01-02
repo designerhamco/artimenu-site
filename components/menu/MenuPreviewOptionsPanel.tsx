@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { SlidersHorizontal } from "@/app/components/ui/site-icon";
+import { Link2, SlidersHorizontal } from "@/app/components/ui/site-icon";
 import { ChevronLeft, RefreshCw } from "@/app/components/ui/site-arrow";
 import { getTemplatePreviewOptionGroups } from "@/lib/template-preview-options";
-import type { DefaultDesignOptionKey, DefaultDesignOptions } from "@/lib/default-design-options";
+import { getChainedPreviewOptions, type DefaultDesignOptionKey, type DefaultDesignOptions } from "@/lib/default-design-options";
 import type { PreviewDesign, PreviewDesignDefaults } from "@/lib/menu-preview-design";
 import type { PreviewRenderedDesign } from "@/lib/menu-preview-rendered-design";
 import InfoTooltip from "@/components/ui/InfoTooltip";
@@ -41,6 +41,7 @@ export default function MenuPreviewOptionsPanel({ open, onToggle, tab, onTabChan
 }) {
   const toggle = useRef<HTMLButtonElement>(null);
   const choices = groups.flatMap(group => group.choices);
+  const chained = getChainedPreviewOptions("coverPreview", true, choices.map(([key]) => key)).length > 1;
   const count = choices.filter(([key]) => values[key]).length;
   const decorationsAvailable = Boolean(defaults?.decorations);
   const patternOption = !decorationsAvailable && patternBandsAvailable ? <fieldset data-preview-pattern-bands>
@@ -80,6 +81,7 @@ export default function MenuPreviewOptionsPanel({ open, onToggle, tab, onTabChan
         <div className={styles.groups}>{groups.map(group => <fieldset key={group.label} className={styles.group}>
           <legend>{group.label}</legend><div className={styles.choices}>{group.choices.map(([key, label]) => <label key={key} className={styles.choice}>
             <input type="checkbox" aria-label={`${label} 보기`} checked={values[key]} disabled={pending || ((key === "featuredPreview" || key === "coverImagesPreview") && !values.coverPreview)} onChange={event => onFeatureChange(key, event.target.checked)} />{label}
+            {key === "coverPreview" && chained ? <span className={styles.chain} title="켜면 대표 상품도 같이 켜져요"><Link2 size={14} aria-hidden="true" /><span className="sr-only">켜면 대표 상품도 같이 켜져요</span></span> : null}
           </label>)}</div>
         </fieldset>)}</div>
         {featureContent}

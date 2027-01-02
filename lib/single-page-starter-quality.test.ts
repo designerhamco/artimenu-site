@@ -60,6 +60,7 @@ for (const [templateKey, expectedCategoryCounts] of Object.entries(SINGLE_PAGE_D
         assert.deepEqual(mochaBadges, new Map([
           ["forest-mocha", "시그니처"],
           ["hazelnut-cream-latte", "베스트"],
+          ["dark-chocolate-brownie", "추천"],
         ]));
       } else {
         assert.equal(items.every((item) => Boolean(item.description.trim())), true);
@@ -276,12 +277,12 @@ test("starter-specific image and promotion presentation stays intentional", () =
   assert.equal(mochaForest.widgets?.[0]?.settings?.objectFit, "contain");
   assert.equal(mochaForest.widgets?.[0]?.settings?.objectPosition, "bottom-right");
   assert.equal(mochaForest.widgets?.[0]?.settings?.placement, "flow");
-  assert.equal(mochaForest.featured_item_key, undefined);
-  assert.equal(mochaForest.featured_slides?.length, 0);
-  assert.equal(mochaForest.featured_slides?.[0]?.featured_item_key, undefined);
-  assert.equal(mochaForest.menu_cover_visible_pc, false);
-  assert.equal(mochaForest.menu_cover_visible_tablet, false);
-  assert.equal(mochaForest.menu_cover_visible_mobile, false);
+  assert.equal(mochaForest.menu_cover_enabled, false, "the representative area starts off");
+  assert.equal(mochaForest.featured_item_key, "forest-mocha");
+  assert.deepEqual(mochaForest.featured_slides?.map((slide) => slide.featured_item_key), ["forest-mocha", "hazelnut-cream-latte", "dark-chocolate-brownie"]);
+  assert.equal(mochaForest.menu_cover_visible_pc, true);
+  assert.equal(mochaForest.menu_cover_visible_tablet, true);
+  assert.equal(mochaForest.menu_cover_visible_mobile, true);
   const mochaSignatureItems = mochaForest.pages[0]?.categories.find((category) => category.key === "signature-coffee")?.items ?? [];
   assert.equal(mochaSignatureItems.every((item) => !item.image_url), true);
   assert.equal(mochaSignatureItems.every((item) => Boolean(item.description?.trim())), true);

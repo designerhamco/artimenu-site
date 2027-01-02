@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getDefaultDesignOptions } from "./default-design-options";
+import { getChainedPreviewOptions, getDefaultDesignOptions } from "./default-design-options";
 import { DEFAULT_DESIGN_REVIEWS } from "./menu-design-policy";
 import { buildTemplatePreviewUrl } from "./menu-preview-devices";
 
@@ -36,4 +36,13 @@ test("every top-row representative area defaults OFF and can still be explicitly
     assert.equal(getDefaultDesignOptions({ design, coverPreview: "on" }).coverPreview, true);
     assert.equal(getDefaultDesignOptions({ design, coverPreview: "off" }).coverPreview, false);
   }
+});
+
+test("대표 영역을 켜면 대표 상품도 같이 켜지고, 끌 때는 각자 꺼진다", () => {
+  const basic = ["coverPreview", "featuredPreview"] as const;
+  assert.deepEqual(getChainedPreviewOptions("coverPreview", true, basic), ["coverPreview", "featuredPreview"]);
+  assert.deepEqual(getChainedPreviewOptions("coverPreview", false, basic), ["coverPreview"]);
+  assert.deepEqual(getChainedPreviewOptions("featuredPreview", true, basic), ["featuredPreview"]);
+  assert.deepEqual(getChainedPreviewOptions("featuredPreview", false, basic), ["featuredPreview"]);
+  assert.deepEqual(getChainedPreviewOptions("coverPreview", true, ["coverPreview", "coverImagesPreview"]), ["coverPreview"], "다이닝 커버에는 대표 상품이 없다");
 });
