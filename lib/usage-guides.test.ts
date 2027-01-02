@@ -112,7 +112,7 @@ test("fullscreen guides say other browsers work too", () => {
 
 test("card terminal guide: Basic · Dining only, the way that needs no connection", () => {
   const basic = getGuideSections("basic", "windows", "chrome");
-  const card = basic.at(-1);
+  const card = basic.find(section => section.id === "card");
   assert.equal(card?.id, "card");
   assert.equal(card?.screens, undefined);
   assert.match(JSON.stringify(card?.steps), /결제하기.*금액을 입력.*결제했어요/);
@@ -122,7 +122,7 @@ test("card terminal guide: Basic · Dining only, the way that needs no connectio
 
 test("베이직과 다이닝은 탭이 따로이고, 커버 · 페이지 · 코스는 다이닝에만 있다", () => {
   const ids = (plan: "basic" | "dining" | "display") => getGuideSections(plan, "windows", "chrome").map(section => section.id);
-  const menu = ["order-option", "time-sale", "price-column"], rest = ["fullscreen", "zoom", "table", "order-on", "counter", "kitchen", "calls", "card"];
+  const menu = ["order-option", "time-sale", "price-column"], rest = ["fullscreen", "zoom", "table", "order-on", "counter", "kitchen", "calls", "card", "staff"];
   assert.deepEqual(GUIDE_PLANS.map(plan => plan.label), ["베이직", "다이닝", "디스플레이"]);
   assert.deepEqual(ids("basic"), ["publish", ...menu, "design", "featured", "language", ...rest]);
   assert.deepEqual(ids("dining"), ["publish", "cover", "page", "course", ...menu, "design", "language", ...rest]);
@@ -130,9 +130,9 @@ test("베이직과 다이닝은 탭이 따로이고, 커버 · 페이지 · 코�
 
 const listed = () => GUIDE_TRACKS.flatMap(track => GUIDE_PLANS.flatMap(plan => getGuideGroups(track.id, plan.id).flatMap(group => group.guides)));
 
-test("세 갈래로 나누고, 베이직 · 다이닝 · 디스플레이는 메뉴판 편집에서만 다르다", () => {
-  assert.deepEqual(GUIDE_TRACKS.map(track => track.label), ["메뉴판 편집", "화면에 띄우기", "매장 운영"]);
-  for (const track of ["screen", "shop"] as const)
+test("갈래로 나누고, 베이직 · 다이닝 · 디스플레이는 메뉴판 편집에서만 다르다", () => {
+  assert.deepEqual(GUIDE_TRACKS.map(track => track.label), ["메뉴판 편집", "화면에 띄우기", "매장 운영", "마이페이지"]);
+  for (const track of ["screen", "shop", "account"] as const)
     assert.deepEqual(getGuideGroups(track, "basic"), getGuideGroups(track, "display"));
   // 메뉴판 종류를 고르지 않는 화면에 띄우기는 묶음마다 어느 메뉴판용인지 텍스트칩으로 알린다.
   assert.deepEqual(getGuideGroups("screen", "basic").map(group => group.plans), [["basic", "dining"], ["display"]]);

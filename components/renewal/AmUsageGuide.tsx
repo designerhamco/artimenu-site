@@ -29,6 +29,7 @@ import AmCardTerminalScene from "./AmCardTerminalScene";
 import { AmCallsScene, AmCounterScene, AmKitchenScene } from "./AmShopServiceScene";
 import { AmOrderOnScene, AmTableQrScene } from "./AmShopSetupScene";
 import AmDisplayGuideScene from "./AmDisplayGuideScene";
+import AmStaffScene from "./AmStaffScene";
 
 // The editor scene carries the real editor card, so it loads only when its guide is on the page.
 const loading = () => <div className="am-gs" aria-hidden="true" />;
@@ -182,6 +183,7 @@ function GuideArticle({ id, groups, group, os, onOsChange }: {
       case "counter": return <AmCounterScene />;
       case "kitchen": return <AmKitchenScene />;
       case "calls": return <AmCallsScene />;
+      case "staff": return <AmStaffScene />;
       case "card": return <AmCardTerminalScene />;
       case "connection": return <AmDisplayGuideScene screen={screen} />;
       case "zoom": return <AmGuideScene scene="zoom" os={os} />;

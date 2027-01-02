@@ -19,8 +19,8 @@ for (const plan of ['basic', 'dining', 'display']) {
   await list.waitForTimeout(1500);
   await collect();
 }
-for (const track of ['화면에 띄우기', '매장 운영']) {
-  await list.getByRole('group', { name: '가이드 종류' }).getByRole('button', { name: track }).click();
+for (const track of (await list.getByRole('group', { name: '가이드 종류' }).getByRole('button').all()).slice(1)) {
+  await track.click();
   await collect();
 }
 // 다이닝의 공통 가이드는 베이직 그림을 함께 쓴다 (OWN은 메뉴판 종류마다 그림이 따로 있다).
