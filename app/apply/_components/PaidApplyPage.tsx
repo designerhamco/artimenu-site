@@ -1,9 +1,11 @@
 import SitePageHeader from "@/components/layout/SitePageHeader";
 import Footer from "@/app/components/layout/Footer";
 import ApplyOrderForm from "@/components/apply/ApplyOrderForm";
+import KakaoBrowserNotice from "@/components/apply/KakaoBrowserNotice";
 import { AmApplyBarSpace } from "@/components/renewal/AmApply";
 import OfficialSiteNavbar from "@/components/layout/OfficialSiteNavbar";
 import { getDisplayCheckoutQaTemplates, isDisplayCheckoutQaEnabled } from "@/lib/display-checkout-qa";
+import { isKakaoTalkBrowser } from "@/lib/kakao-in-app-browser";
 import { getPublicPortOneConfig } from "@/lib/portone";
 import {
   getCheckoutTemplatesWithMochaForestQa,
@@ -19,6 +21,7 @@ import {
 import { getBusinessFreeTrialEligibility } from "@/lib/server/business-free-trial-eligibility";
 import { getOpenPurchaseApplication, isRepresentativeCheckEnabled } from "@/lib/server/purchase-application-service";
 import { toPurchaseApplicationView } from "@/lib/purchase-application-view";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 type PaidApplyService = "menu" | "screen" | "order";
@@ -70,6 +73,17 @@ export default async function PaidApplyPage({
   initialMenuDesignId,
   initialChanging = false,
 }: PaidApplyPageProps) {
+  // 로그인하거나 정보를 적기 전에 먼저 알린다.
+  if (isKakaoTalkBrowser((await headers()).get("user-agent"))) {
+    return (
+      <>
+        <OfficialSiteNavbar />
+        <main className="min-h-screen"><div className="site-container"><KakaoBrowserNotice /></div></main>
+        <Footer />
+      </>
+    );
+  }
+
   const supabase = await createClient();
   const {
     data: { user },
