@@ -24,7 +24,7 @@ for (const track of (await list.getByRole('group', { name: '가이드 종류' })
   await collect();
 }
 // 다이닝의 공통 가이드는 베이직 그림을 함께 쓴다 (OWN은 메뉴판 종류마다 그림이 따로 있다).
-const OWN = ['basic-publish', 'basic-design', 'basic-language'];
+const OWN = ['basic-publish', 'basic-design', 'basic-ad', 'basic-language'];
 const shared = new Set(ids.filter(id => id.startsWith('basic-') && !OWN.includes(id)).map(id => id.replace('basic-', 'dining-')));
 await list.close();
 const shots = [];
