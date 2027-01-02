@@ -12,9 +12,11 @@ import { getDefaultPageSettings } from "@/types/menu";
 const now = "2026-06-03T00:00:00.000Z";
 const siteId = "template-preview-display-menu-a";
 const summerBlueSeasonPromoImageUrl = "/menu-templates/display_menu_a/summer-blue-season-promo.png";
-const summerBlueSignatureImageUrl = "/menu-templates/display_menu_a/summer-blue-signature.png";
-const summerBlueDessertImageUrl = "/menu-templates/display_menu_a/summer-blue-dessert.webp";
-const summerBlueDrinkVideoUrl = "/menu-templates/display_menu_a/summer-blue-iced-drink.mp4";
+const summerBlueSignatureImageUrl = "/menu-templates/display_menu_a/summer-blue-grapefruit-ade.webp";
+const summerBlueDessertImageUrl = "/menu-templates/display_menu_a/summer-blue-mango-bingsu.webp";
+/** Pale sky-mint board colour; owners change it in the design editor. */
+const SUMMER_BLUE_BACKGROUND = "#EFF9F9";
+const summerBlueDrinkVideoUrl = "/menu-templates/display_menu_a/summer-blue-pool-lemon.mp4";
 
 function pageId(index: number) {
   return `${siteId}-page-${index}`;
@@ -150,7 +152,7 @@ const fullItems: DemoItem[] = [
     categoryIndex: 0,
     itemIndex: 0,
     name: "바질 크림 라떼",
-    setName: "BASIL CREAM LATTE",
+    setName: "BASIL LATTE",
     priceLabel: "6.5",
     sortOrder: 1,
     badge: "SIGNATURE",
@@ -537,24 +539,20 @@ const splitItems: DemoItem[] = [
 const STARTER_FULL_ITEM_KEYS = new Set([
   "0:0",
   "0:1",
-  "0:2",
   "0:3",
-  "0:5",
+  "0:6",
   "1:0",
   "1:1",
   "1:3",
   "1:4",
   "2:0",
-  "2:1",
   "2:2",
   "2:3",
-  "2:4",
   "2:6",
   "3:0",
   "3:1",
   "3:2",
   "3:3",
-  "0:6",
 ]);
 
 const STARTER_SPLIT_ITEM_KEYS = new Set([
@@ -634,7 +632,8 @@ function buildItem(item: DemoItem) {
     set_name: item.setName,
     description: null,
     price: priceFromLabel(item.priceLabel),
-    price_label: item.priceLabel,
+    // A plain price is a number so sales apply to it; the text is only for menus priced per option.
+    price_label: item.options?.length ? item.priceLabel : null,
     priceNote: null,
     price_visible: true,
     portion_label: null,
@@ -661,7 +660,7 @@ function buildItem(item: DemoItem) {
 }
 
 const qaMenuNames = [
-  ["바질 크림 라떼", "BASIL CREAM LATTE"],
+  ["바질 크림 라떼", "BASIL LATTE"],
   ["오트 너티 라떼", "OAT NUTTY LATTE"],
   ["흑임자 크림 라떼", "BLACK SESAME LATTE"],
   ["솔티드 카라멜 라떼", "SALTED CARAMEL LATTE"],
@@ -835,7 +834,7 @@ export const DISPLAY_STARTER_COUNTDOWN_MINUTES = 60;
 
 export function buildDisplayMenuAPreviewData(qaCase: DisplayMenuAQaCase | null = null): MenuPageData {
   const nowMs = Date.now();
-  const pageSettings = { ...getDefaultPageSettings(), design: { appearance: getTemplateMenuAppearance("display_menu_a"), chipColors: { ...DISPLAY_STARTER_CHIP_COLORS } } };
+  const pageSettings = { ...getDefaultPageSettings(), design: { displayDesignVersion: 1, backgroundColor: SUMMER_BLUE_BACKGROUND, appearance: getTemplateMenuAppearance("display_menu_a"), chipColors: { ...DISPLAY_STARTER_CHIP_COLORS } } };
   const fixture = qaCase ? buildDisplayMenuAQaFixture(qaCase) : null;
   const categories = fixture?.categories ?? [...fullCategories, ...splitCategories, ...dessertCategories];
   const items = fixture?.items ?? starterItems;
@@ -873,8 +872,8 @@ export function buildDisplayMenuAPreviewData(qaCase: DisplayMenuAQaCase | null =
       ],
     },
     {
-      id: `${siteId}-time-sale-cappuccino`,
-      name: "클래식 커피 할인",
+      id: `${siteId}-time-sale-ade`,
+      name: "썸머 에이드 할인",
       scheduleType: "once",
       startsAt: new Date(nowMs).toISOString(),
       endsAt: new Date(nowMs + DISPLAY_STARTER_COUNTDOWN_MINUTES * 60_000).toISOString(),
@@ -883,22 +882,14 @@ export function buildDisplayMenuAPreviewData(qaCase: DisplayMenuAQaCase | null =
       timezone: "Asia/Seoul",
       timeDisplayMode: "countdown",
       displayText: null,
-      badgeText: "커피할인",
+      badgeText: "에이드할인",
       badgeBackgroundColor: "#126CA8",
       items: [
         {
-          id: `${siteId}-time-sale-cappuccino-hot-target`,
-          menuItemId: itemId(0, 1, 4),
-          priceColumnId: priceColumnId(0, 1, "HOT"),
-          salePrice: 4300,
-          salePriceLabel: null,
-          visible: true,
-        },
-        {
-          id: `${siteId}-time-sale-cappuccino-ice-target`,
-          menuItemId: itemId(0, 1, 4),
-          priceColumnId: priceColumnId(0, 1, "ICE"),
-          salePrice: 4300,
+          id: `${siteId}-time-sale-ade-target`,
+          menuItemId: itemId(1, 0, 1),
+          priceColumnId: null,
+          salePrice: 5500,
           salePriceLabel: null,
           visible: true,
         },

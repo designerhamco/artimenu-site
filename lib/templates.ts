@@ -286,7 +286,7 @@ const templatePreviewImageByKey: Partial<Record<string, string>> = {
   restaurant_onue_a: "/menu-templates/dining_aube_table_a/aube-table-cover.png",
   cafe_design_a: "/menu-templates/cafe_design_a/black-sesame-featured.jpg",
   dining_aube_table_a: "/menu-templates/dining_aube_table_a/aube-table-cover.png",
-  display_menu_a: "/menu-templates/display_menu_a/summer-blue-signature.png",
+  display_menu_a: "/menu-templates/display_menu_a/summer-blue-grapefruit-ade.webp",
   display_burger_a: "/menu-templates/display_burger_a/split-hot-dogs.webp",
   display_bakery_a: "/menu-templates/display_bakery_a/split-brunch.webp",
 };

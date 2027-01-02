@@ -28,7 +28,7 @@ const COMMON_LABELS: Record<PreviewTextLocale, Record<string, string>> = {
     "카페": "Cafe",
     "디스플레이": "Display",
     "시즌할인": "SEASONAL DEAL",
-    "커피할인": "COFFEE DEAL",
+    "커피할인": "COFFEE DEAL", "에이드할인": "ADE DEAL",
     "썸머 시그니처 특별가": "Summer signature special",
     "클래식 커피 특별가": "Classic coffee special",
   },
@@ -40,7 +40,7 @@ const COMMON_LABELS: Record<PreviewTextLocale, Record<string, string>> = {
     "NEW": "新品",
     "SIGNATURE": "招牌",
     "시즌할인": "季节优惠",
-    "커피할인": "咖啡优惠",
+    "커피할인": "咖啡优惠", "에이드할인": "气泡饮优惠",
     "썸머 시그니처 특별가": "夏日招牌特价",
     "클래식 커피 특별가": "经典咖啡特价",
     "HOT": "热饮",
@@ -57,7 +57,7 @@ const COMMON_LABELS: Record<PreviewTextLocale, Record<string, string>> = {
     "NEW": "新作",
     "SIGNATURE": "シグネチャー",
     "시즌할인": "季節割引",
-    "커피할인": "コーヒー割引",
+    "커피할인": "コーヒー割引", "에이드할인": "エイド割引",
     "썸머 시그니처 특별가": "サマーシグネチャー特別価格",
     "클래식 커피 특별가": "クラシックコーヒー特別価格",
     "HOT": "ホット",
@@ -231,15 +231,15 @@ const DISPLAY_ITEM_NAMES: Record<PreviewTextLocale, Record<string, string>> = {
 const DISPLAY_COPY: Record<PreviewTextLocale, Record<string, string>> = {
   en: {
     "여름 디저트": "Summer desserts", "음료 영상": "Drink video",
-    "썸머 블루": "Summer Blue", "디스플레이 메뉴보드 미리보기": "Digital menu board preview", "좋은 원두와 정성스러운 디저트로 일상에 작은 여유를 더하는 카페입니다.": "A cafe bringing a little pause to every day with quality coffee and carefully made desserts.", "서울시 예시구 오브로 12": "12 Aube-ro, Yesi-gu, Seoul", "매일 10:00 - 21:00": "Daily 10:00 - 21:00", "시즌 프로모션": "Seasonal Promotion", "시그니처 추천": "Signature Picks", "전체 메뉴": "Full Menu", "디저트 프로모션": "Dessert Promotion", "썸머 시그니처 출시 기념": "Summer Signature Launch", "클래식 커피 할인": "Classic Coffee Deal",
+    "썸머 블루": "Summer Blue", "디스플레이 메뉴보드 미리보기": "Digital menu board preview", "좋은 원두와 정성스러운 디저트로 일상에 작은 여유를 더하는 카페입니다.": "A cafe bringing a little pause to every day with quality coffee and carefully made desserts.", "서울시 예시구 오브로 12": "12 Aube-ro, Yesi-gu, Seoul", "매일 10:00 - 21:00": "Daily 10:00 - 21:00", "시즌 프로모션": "Seasonal Promotion", "시그니처 추천": "Signature Picks", "전체 메뉴": "Full Menu", "디저트 프로모션": "Dessert Promotion", "썸머 시그니처 출시 기념": "Summer Signature Launch", "클래식 커피 할인": "Classic Coffee Deal", "썸머 에이드 할인": "Summer Ade Deal",
   },
   zh: {
     "여름 디저트": "夏日甜点", "음료 영상": "饮品视频", "SUMMER DESSERT": "夏日甜点", "ICE CREAM & JUICE": "冰淇淋与果汁",
-    "썸머 블루": "夏日蓝", "디스플레이 메뉴보드 미리보기": "电子菜单屏预览", "좋은 원두와 정성스러운 디저트로 일상에 작은 여유를 더하는 카페입니다.": "以优质咖啡豆和精心制作的甜点，为日常增添片刻悠闲。", "서울시 예시구 오브로 12": "首尔市示例区 Aube路 12", "매일 10:00 - 21:00": "每日 10:00 - 21:00", "시즌 프로모션": "季节推广", "시그니처 추천": "招牌推荐", "전체 메뉴": "全部菜单", "디저트 프로모션": "甜点推广", "SIGNATURE COFFEE": "招牌咖啡", "CLASSIC COFFEE": "经典咖啡", "NON-COFFEE": "非咖啡饮品", "BAKERY": "烘焙甜点", "FRESH ADE & JUICE": "鲜果气泡饮与果汁", "SUMMER TEA": "夏日茶饮", "썸머 시그니처 출시 기념": "夏日招牌新品纪念", "클래식 커피 할인": "经典咖啡优惠",
+    "썸머 블루": "夏日蓝", "디스플레이 메뉴보드 미리보기": "电子菜单屏预览", "좋은 원두와 정성스러운 디저트로 일상에 작은 여유를 더하는 카페입니다.": "以优质咖啡豆和精心制作的甜点，为日常增添片刻悠闲。", "서울시 예시구 오브로 12": "首尔市示例区 Aube路 12", "매일 10:00 - 21:00": "每日 10:00 - 21:00", "시즌 프로모션": "季节推广", "시그니처 추천": "招牌推荐", "전체 메뉴": "全部菜单", "디저트 프로모션": "甜点推广", "SIGNATURE COFFEE": "招牌咖啡", "CLASSIC COFFEE": "经典咖啡", "NON-COFFEE": "非咖啡饮品", "BAKERY": "烘焙甜点", "FRESH ADE & JUICE": "鲜果气泡饮与果汁", "SUMMER TEA": "夏日茶饮", "썸머 시그니처 출시 기념": "夏日招牌新品纪念", "클래식 커피 할인": "经典咖啡优惠", "썸머 에이드 할인": "夏日气泡饮优惠",
   },
   ja: {
     "여름 디저트": "夏のデザート", "음료 영상": "ドリンク動画", "SUMMER DESSERT": "サマーデザート", "ICE CREAM & JUICE": "アイスクリーム＆ジュース",
-    "썸머 블루": "サマーブルー", "디스플레이 메뉴보드 미리보기": "デジタルメニューボードプレビュー", "좋은 원두와 정성스러운 디저트로 일상에 작은 여유를 더하는 카페입니다.": "上質なコーヒー豆と丁寧に作ったデザートで、日常に小さな余白を届けるカフェです。", "서울시 예시구 오브로 12": "ソウル市イェシ区オーブ路12", "매일 10:00 - 21:00": "毎日 10:00 - 21:00", "시즌 프로모션": "季節のプロモーション", "시그니처 추천": "シグネチャーおすすめ", "전체 메뉴": "全メニュー", "디저트 프로모션": "デザートプロモーション", "SIGNATURE COFFEE": "シグネチャーコーヒー", "CLASSIC COFFEE": "クラシックコーヒー", "NON-COFFEE": "ノンコーヒー", "BAKERY": "ベーカリー", "FRESH ADE & JUICE": "フレッシュエイド＆ジュース", "SUMMER TEA": "サマーティー", "썸머 시그니처 출시 기념": "サマーシグネチャー発売記念", "클래식 커피 할인": "クラシックコーヒー割引",
+    "썸머 블루": "サマーブルー", "디스플레이 메뉴보드 미리보기": "デジタルメニューボードプレビュー", "좋은 원두와 정성스러운 디저트로 일상에 작은 여유를 더하는 카페입니다.": "上質なコーヒー豆と丁寧に作ったデザートで、日常に小さな余白を届けるカフェです。", "서울시 예시구 오브로 12": "ソウル市イェシ区オーブ路12", "매일 10:00 - 21:00": "毎日 10:00 - 21:00", "시즌 프로모션": "季節のプロモーション", "시그니처 추천": "シグネチャーおすすめ", "전체 메뉴": "全メニュー", "디저트 프로모션": "デザートプロモーション", "SIGNATURE COFFEE": "シグネチャーコーヒー", "CLASSIC COFFEE": "クラシックコーヒー", "NON-COFFEE": "ノンコーヒー", "BAKERY": "ベーカリー", "FRESH ADE & JUICE": "フレッシュエイド＆ジュース", "SUMMER TEA": "サマーティー", "썸머 시그니처 출시 기념": "サマーシグネチャー発売記念", "클래식 커피 할인": "クラシックコーヒー割引", "썸머 에이드 할인": "サマーエイド割引",
   },
 };
 
