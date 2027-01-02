@@ -39,12 +39,10 @@
 .wordSlot { display:inline-block; }
 .word { display:inline-block; }
 .actions { display:flex; gap:.625rem; margin-top:1.75rem; }
-.primary,.secondary { display:inline-flex; align-items:center; justify-content:center; height:48px; padding:0 1.25rem; border-radius:4px; font-size:var(--site-type-15); font-weight:var(--font-weight-strong); text-decoration:none; }
+.primary { display:inline-flex; align-items:center; justify-content:center; height:48px; padding:0 1.25rem; border-radius:4px; font-size:var(--site-type-15); font-weight:var(--font-weight-strong); text-decoration:none; }
 .primary { background:var(--ds-accent); color:#fff; }
-.secondary { background:#fff; color:#000; }
 .primary:hover { background:var(--ds-accent-strong); }
-.secondary:hover { background:#f6f6f6; }
-.primary:focus-visible,.secondary:focus-visible,.player :focus-visible { outline:2px solid #fff; outline-offset:3px; }
+.primary:focus-visible,.player :focus-visible { outline:2px solid #fff; outline-offset:3px; }
 .player { position:absolute; z-index:3; left:calc(var(--hero-content-left) - 10px); bottom:32px; display:flex; align-items:center; gap:4px; width:340px; color:#fff; }
 .player button { display:grid; flex:none; place-items:center; width:44px; height:44px; padding:0; border:0; background:none; color:inherit; cursor:pointer; }
 .player input { flex:1; min-width:0; height:44px; margin:0; background:none; cursor:pointer; appearance:none; touch-action:pan-y; }
@@ -55,7 +53,7 @@
 .story[data-layout="stacked"] .sceneCopy { align-items:flex-end; padding-bottom:72px; }
 .story[data-layout="stacked"] .copy { width:100%; max-width:none; }
 .story[data-layout="stacked"] .actions { margin-top:1.5rem; }
-.story[data-layout="stacked"] :is(.primary,.secondary) { flex:1 1 0; height:48px; padding:0; }
+.story[data-layout="stacked"] .primary { flex:1 1 0; height:48px; padding:0; }
 .story[data-layout="stacked"] .player { right:var(--hero-content-left); bottom:14px; width:auto; }
 /* Tablets keep the help button in the corner. */
 @media (min-width:768px) { .story[data-layout="stacked"] .player { right:calc(var(--hero-content-left) + 4.5rem); } }

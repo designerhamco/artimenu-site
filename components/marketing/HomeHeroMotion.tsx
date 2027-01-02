@@ -224,8 +224,7 @@ export default function HomeHeroMotion() {
             <span aria-hidden="true">메뉴판 하나로<br/><span className={styles.wordSlot}><motion.span key={`${restart.revision}-${chapter}`} className={styles.word} data-hero-word initial={reduced||restart.atStart||elapsed===0?false:{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:reduced?0:.6,ease:[.2,.7,.2,1]}}>{HERO_SCENE_WORDS[chapter]}</motion.span></span>까지</span>
           </h1>
           <div className={styles.actions}>
-            <Link href="/templates" className={styles.primary} data-hero-start>30일 무료로 시작</Link>
-            <Link href="/templates" className={styles.secondary} data-hero-templates>템플릿 둘러보기</Link>
+            <Link href="/templates" className={styles.primary} data-hero-templates>템플릿 둘러보기</Link>
           </div>
         </div>
       </div>
