@@ -1,7 +1,7 @@
 export type GuidePlan = "basic" | "dining" | "display";
 export type GuideDevice = "windows" | "mac" | "ipad" | "android";
 export type GuideBrowser = "chrome" | "edge" | "safari" | "samsung";
-export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card" | "order-option" | "time-sale" | "price-column" | "cover" | "page" | "course";
+export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card" | "order-option" | "time-sale" | "price-column" | "cover" | "page" | "course" | "publish" | "table" | "order-on";
 export type GuideVideo = { src: string; captionsSrc: string; poster?: string };
 export type GuideControl = "more" | "fullscreen" | "menu-fullscreen" | "menu-fullscreen-wide" | "zoom-in" | "zoom-out";
 export type GuideStep = string | readonly (string | { control: GuideControl })[];
@@ -11,8 +11,8 @@ export type GuideShortcut = {
   commands: readonly { label: string; keys: readonly string[] }[];
 };
 /**
- * 목록과 한 편 보기의 짧은 글은 `CARDS`에 있다 (2027-01-02). 여기의 단계 · 단축키 · note는 한 편 보기의 접힌
- * ‘순서를 글로 보기’에만 나오고, 드문 문제는 자주 묻는 질문(FAQ.tsx)에 둔다.
+ * 목록과 한 편 보기의 짧은 글은 `CARDS`에 있다 (2027-01-02). 여기의 단계는 화면에 보이지 않고
+ * 화면 낭독기에만 들린다. 드문 문제는 자주 묻는 질문(FAQ.tsx)에 둔다.
  */
 export type GuideSection = {
   id: GuideSectionId;
@@ -153,6 +153,52 @@ export const DISPLAY_PAGE_GUIDE: GuideSection = {
   note: "포스터나 영상만 보여주려면 화면 종류에서 ‘프로모션 페이지’를 골라요.",
 };
 
+/** 단계는 AmPublishScene의 자막과 같은 순서다. */
+const publishGuide = (note: string): GuideSection => ({
+  id: "publish",
+  title: "만들고 공개하기",
+  body: "메뉴를 넣고 ‘공개’로 바꾸면 손님이 볼 수 있어요.",
+  steps: [
+    "‘메뉴판 구성’에서 메뉴를 넣어요.",
+    "‘저장’을 눌러요.",
+    "‘공개 설정’을 눌러요.",
+    "‘공개’를 골라요.",
+    "한 번 더 ‘저장’을 눌러요.",
+  ],
+  note,
+});
+
+const TABLE_QR_NOTE = "테이블에 붙일 QR은 매장 운영에서 받아요.";
+
+/** 단계는 AmTableQrScene의 자막과 같은 순서다. */
+export const TABLE_QR_GUIDE: GuideSection = {
+  id: "table",
+  title: "테이블 등록하고 QR 받기",
+  body: "테이블마다 QR을 만들어 붙이면, 어느 테이블의 주문인지 알 수 있어요.",
+  steps: [
+    "매장 운영의 ‘테이블 배치’에서 룸을 추가해요.",
+    "빈칸의 ‘추가’를 눌러요.",
+    "테이블 이름을 적고 ‘추가’를 눌러요.",
+    "‘배치도 저장’을 눌러요.",
+    "‘QR 모두 받기’를 눌러 QR을 받아요.",
+    "인쇄해서 테이블에 붙여요.",
+  ],
+  note: "‘주문 받기’가 켜져 있으면 배치를 바꿀 수 없어요. 잠시 끄고 바꿔 주세요.",
+};
+
+/** 단계는 AmOrderOnScene의 자막과 같은 순서다. */
+export const ORDER_ON_GUIDE: GuideSection = {
+  id: "order-on",
+  title: "주문 받기 켜기",
+  body: "스위치를 켜면 손님이 메뉴판에서 바로 주문할 수 있어요.",
+  steps: [
+    "‘매장 운영’을 열어요.",
+    "위쪽의 ‘주문 받기’를 켜요.",
+    "손님 메뉴판에 장바구니와 ‘주문하기’가 생겼는지 확인해요.",
+  ],
+  note: "스위치가 눌리지 않으면 메뉴판 공개와 테이블 등록을 먼저 해 주세요.",
+};
+
 /** 단말기를 연결하지 않는 방법만 안내한다 (2027-01-02). 자동 연결 종류는 열릴 때 추가하고, 그 전에는 설정 › 결제가 안내한다. */
 export const CARD_TERMINAL_GUIDE: GuideSection = {
   id: "card",
@@ -167,41 +213,97 @@ export const CARD_TERMINAL_GUIDE: GuideSection = {
   note: "환불할 때는 단말기에서 먼저 취소한 뒤 아티메뉴에서 ‘환불 후 취소’를 눌러요.",
 };
 
-export type GuideCategoryId = "edit" | "screen" | "shop";
-/** 이용가이드의 분류 (2027-01-02, 그림 목록 시안 B). 가이드가 없는 분류는 보이지 않는다. */
-export const GUIDE_CATEGORIES: readonly { id: GuideCategoryId; label: string; lead: string }[] = [
-  { id: "edit", label: "메뉴판 만들기", lead: "편집 화면에서 메뉴와 디자인을 정하는 방법이에요." },
-  { id: "screen", label: "화면에 띄우기", lead: "만든 메뉴판을 태블릿, 컴퓨터, TV에 보여주는 방법이에요." },
-  { id: "shop", label: "매장 운영", lead: "주문을 받고 결제하는 방법이에요." },
-];
+/** 가이드의 주소이자 이름: `#basic-order-option`. */
+export type GuideId = `${GuidePlan}-${GuideSectionId}`;
+export type GuideGroup = { label: string; guides: readonly GuideId[] };
+export type GuideTrackId = "edit" | "screen" | "shop";
 
 /**
- * 가이드마다 목록에 보이는 것: 분류, 한 줄 소개(`line`), 영상 길이, 한 편 보기의 설명(`text`)과 ‘알아 두세요’(`tip`).
+ * 이용가이드의 세 갈래 (2027-01-02, 사용자 확정 시안). 베이직 · 다이닝 · 디스플레이는 메뉴판 편집에서만 나눈다.
+ * 화면에 띄우기와 매장 운영은 어느 메뉴판이나 같은 목록이다. 만든 가이드만 적고, 빈 묶음은 두지 않는다.
+ */
+export const GUIDE_TRACKS: readonly { id: GuideTrackId; label: string; lead: string; note?: string }[] = [
+  { id: "edit", label: "메뉴판 편집", lead: "메뉴와 디자인을 정해요" },
+  { id: "screen", label: "화면에 띄우기", lead: "태블릿, PC, TV에 보여줘요" },
+  { id: "shop", label: "매장 운영", lead: "주문을 받고 처리해요", note: "베이직과 다이닝 메뉴판에서 쓸 수 있어요." },
+];
+const EDIT_GROUPS: Readonly<Record<GuidePlan, readonly GuideGroup[]>> = {
+  basic: [
+    { label: "시작하기", guides: ["basic-publish"] },
+    { label: "메뉴와 가격", guides: ["basic-order-option", "basic-time-sale", "basic-price-column"] },
+  ],
+  dining: [
+    { label: "시작하기", guides: ["dining-publish", "dining-cover", "dining-page"] },
+    { label: "메뉴와 가격", guides: ["dining-course", "dining-order-option", "dining-time-sale", "dining-price-column"] },
+  ],
+  display: [{ label: "시작하기", guides: ["display-publish", "display-page"] }],
+};
+const SCREEN_GROUPS: readonly GuideGroup[] = [
+  { label: "태블릿 · PC", guides: ["basic-fullscreen", "basic-zoom"] },
+  { label: "TV", guides: ["display-connection", "display-fullscreen"] },
+];
+const SHOP_GROUPS: readonly GuideGroup[] = [
+  { label: "처음 준비", guides: ["basic-table", "basic-order-on"] },
+  { label: "결제와 기기", guides: ["basic-card"] },
+];
+export const getGuideGroups = (track: GuideTrackId, plan: GuidePlan): readonly GuideGroup[] =>
+  track === "edit" ? EDIT_GROUPS[plan] : track === "screen" ? SCREEN_GROUPS : SHOP_GROUPS;
+
+/** 주소로 가이드를 찾는다. 예전 주소(`#basic-cover`, `#dining-fullscreen`)도 같은 가이드로 연다. */
+export function findGuide(hash: string): { id: GuideId; track: GuideTrackId; plan: GuidePlan; group: string } | null {
+  const asked = hash.replace(/^#/, "");
+  for (const id of [asked, asked.replace(/^basic-/, "dining-"), asked.replace(/^dining-/, "basic-")])
+    for (const track of GUIDE_TRACKS)
+      for (const plan of GUIDE_PLANS)
+        for (const group of getGuideGroups(track.id, plan.id)) {
+          const found = group.guides.find(guide => guide === id);
+          if (found) return { id: found, track: track.id, plan: plan.id, group: group.label };
+        }
+  return null;
+}
+
+/** 가이드 하나의 내용과 그 가이드가 속한 메뉴판 종류. */
+export function getGuide(id: GuideId): { plan: GuidePlan; section: GuideSection } {
+  const plan = id.slice(0, id.indexOf("-")) as GuidePlan;
+  const section = getGuideSections(plan, "windows", "chrome").find(item => `${plan}-${item.id}` === id);
+  if (!section) throw new Error(`Unknown guide: ${id}`);
+  return { plan, section };
+}
+
+/**
+ * 가이드마다 목록에 보이는 것: 한 줄 소개(`line`), 영상 길이, 한 편 보기의 설명(`text`)과 ‘알아 두세요’(`tip`, 이어서 볼 가이드 `link`).
  * `text` · `tip`이 없으면 가이드의 body · note를 쓴다. 대표 그림은 public/guides/posters/{plan}-{id}.jpg이고,
  * 그림과 길이는 scripts/capture-guide-posters.mjs가 만든다.
  */
-export type GuideCard = { category: GuideCategoryId; line: string; time: string; text?: string; tip?: string };
+export type GuideCard = { line: string; time: string; text?: string; tip?: string; link?: { guide: GuideId; label: string } };
+const ORDER_ON_LINK = { guide: "basic-order-on", label: "주문 받기 켜는 방법" } as const;
 const FULLSCREEN_CARD: GuideCard = {
-  category: "screen", time: "0:17", line: "주소창을 숨기고 메뉴판만 화면에 꽉 채워요", text: "주소창과 브라우저 메뉴를 숨기고 메뉴판만 화면에 꽉 채워요.",
+  time: "0:17", line: "주소창을 숨기고 메뉴판만 화면에 꽉 채워요", text: "주소창과 브라우저 메뉴를 숨기고 메뉴판만 화면에 꽉 채워요.",
   tip: "버튼이 안 보이면 F11(맥은 Command + Ctrl + F)을 눌러요.",
 };
+const PUBLISH_CARD: GuideCard = { time: "0:24", line: "손님이 메뉴판을 볼 수 있게 열어요" };
 const CARDS: Readonly<Record<string, GuideCard>> = {
-  "basic-order-option": { category: "edit", time: "0:29", line: "손님이 메뉴를 담을 때 토핑이나 맵기를 골라요", text: "토핑이나 맵기처럼 손님이 메뉴를 담을 때 고르는 항목이에요. 추가 금액도 정할 수 있어요." },
-  "basic-time-sale": { category: "edit", time: "0:30", line: "정한 시간 동안만 할인가를 보여줘요", text: "정한 시간 동안만 할인가를 보여줘요. 남은 시간과 배지도 함께 넣을 수 있어요." },
-  "basic-price-column": { category: "edit", time: "0:25", line: "HOT과 ICE 가격을 나란히 보여줘요" },
-  "dining-cover": { category: "edit", time: "0:23", line: "메뉴판을 열면 맨 처음 보이는 화면이에요", text: "손님이 메뉴판을 열면 맨 처음 보이는 화면이에요. 매장 이름과 분위기를 먼저 보여줘요." },
-  "dining-page": { category: "edit", time: "0:29", line: "코스, 단품, 와인처럼 페이지를 나눠요" },
-  "dining-course": { category: "edit", time: "0:28", line: "여러 요리를 코스 가격 하나로 보여줘요" },
+  "basic-publish": { ...PUBLISH_CARD, link: { guide: "basic-table", label: "테이블 QR 받는 방법" } },
+  "dining-publish": { ...PUBLISH_CARD, link: { guide: "basic-table", label: "테이블 QR 받는 방법" } },
+  "display-publish": { ...PUBLISH_CARD, link: { guide: "display-connection", label: "TV에 연결하는 방법" } },
+  "basic-table": { time: "0:23", line: "테이블마다 QR을 만들어 붙여요" },
+  "basic-order-on": { time: "0:15", line: "스위치를 켜면 손님 주문이 들어와요", link: { guide: "basic-table", label: "테이블 등록하는 방법" } },
+  "basic-order-option": { time: "0:29", line: "손님이 메뉴를 담을 때 토핑이나 맵기를 골라요", text: "토핑이나 맵기처럼 손님이 메뉴를 담을 때 고르는 항목이에요. 추가 금액도 정할 수 있어요.", link: ORDER_ON_LINK },
+  "basic-time-sale": { time: "0:30", line: "정한 시간 동안만 할인가를 보여줘요", text: "정한 시간 동안만 할인가를 보여줘요. 남은 시간과 배지도 함께 넣을 수 있어요." },
+  "basic-price-column": { time: "0:25", line: "HOT과 ICE 가격을 나란히 보여줘요" },
+  "dining-cover": { time: "0:23", line: "메뉴판을 열면 맨 처음 보이는 화면이에요", text: "손님이 메뉴판을 열면 맨 처음 보이는 화면이에요. 매장 이름과 분위기를 먼저 보여줘요." },
+  "dining-page": { time: "0:29", line: "코스, 단품, 와인처럼 페이지를 나눠요" },
+  "dining-course": { time: "0:28", line: "여러 요리를 코스 가격 하나로 보여줘요" },
   "basic-fullscreen": { ...FULLSCREEN_CARD, time: "0:09" },
-  "basic-zoom": { category: "screen", time: "0:14", line: "글씨가 작거나 크게 보일 때 맞춰요", text: "글씨가 작거나 크게 보일 때 브라우저 배율로 맞춰요.", tip: "Ctrl + 0(맥은 Command + 0)을 누르면 원래 크기로 돌아가요." },
-  "basic-card": { category: "shop", time: "0:15", line: "쓰던 카드 단말기를 그대로 써요", text: "쓰던 카드 단말기를 그대로 써요. 따로 연결하지 않아도 돼요." },
-  "display-page": { category: "edit", time: "0:30", line: "TV에 보여줄 화면을 하나씩 만들어요", text: "TV에 보여줄 화면을 하나씩 만들어요. 이미지와 메뉴를 나란히 놓을 수도 있어요." },
-  "display-connection": { category: "screen", time: "0:26", line: "스마트 TV나 일반 모니터에 메뉴판을 띄워요", text: "스마트 TV는 인터넷 앱으로, 일반 모니터는 TV 스틱을 꽂아 메뉴판을 열어요.", tip: "TV가 여러 대면 주소 끝에 ?page=2처럼 붙여 TV마다 다른 화면을 띄워요." },
-  "display-fullscreen": { ...FULLSCREEN_CARD, tip: "마우스를 화면 아래로 옮기면 페이지를 넘기는 버튼이 나와요." },
+  "basic-zoom": { time: "0:14", line: "글씨가 작거나 크게 보일 때 맞춰요", text: "글씨가 작거나 크게 보일 때 브라우저 배율로 맞춰요.", tip: "Ctrl + 0(맥은 Command + 0)을 누르면 원래 크기로 돌아가요." },
+  "basic-card": { time: "0:15", line: "쓰던 카드 단말기를 그대로 써요", text: "쓰던 카드 단말기를 그대로 써요. 따로 연결하지 않아도 돼요." },
+  "display-page": { time: "0:30", line: "TV에 보여줄 화면을 하나씩 만들어요", text: "TV에 보여줄 화면을 하나씩 만들어요. 이미지와 메뉴를 나란히 놓을 수도 있어요." },
+  "display-connection": { time: "0:26", line: "스마트 TV나 일반 모니터에 메뉴판을 띄워요", text: "스마트 TV는 인터넷 앱으로, 일반 모니터는 TV 스틱을 꽂아 메뉴판을 열어요.", tip: "TV가 여러 대면 주소 끝에 ?page=2처럼 붙여 TV마다 다른 화면을 띄워요." },
+  "display-fullscreen": { ...FULLSCREEN_CARD, line: "전체 화면으로 바꾸고 페이지를 넘겨요", tip: "마우스를 화면 아래로 옮기면 페이지를 넘기는 버튼이 나와요." },
 };
 
 /** 베이직과 다이닝에 똑같은 가이드. 다이닝 탭은 베이직의 소개와 대표 그림을 함께 쓴다 (2027-01-02, 탭 분리). */
-const SHARED_GUIDES: readonly GuideSectionId[] = ["order-option", "time-sale", "price-column", "fullscreen", "zoom", "card"];
+const SHARED_GUIDES: readonly GuideSectionId[] = ["order-option", "time-sale", "price-column", "fullscreen", "zoom", "card", "table", "order-on"];
 const sharedId = (plan: GuidePlan, id: GuideSectionId) => `${plan === "dining" && SHARED_GUIDES.includes(id) ? "basic" : plan}-${id}`;
 export const getGuideCard = (plan: GuidePlan, id: GuideSectionId): GuideCard => CARDS[sharedId(plan, id)];
 export const getGuidePoster = (plan: GuidePlan, id: GuideSectionId) => `/guides/posters/${sharedId(plan, id)}.jpg`;
@@ -520,13 +622,14 @@ export function getGuideSections(
     };
   // 카드 단말기 연결 (2026-12-17): Basic · Dining only; Display menus take no orders or payments.
   const common = [ORDER_OPTION_GUIDE, TIME_SALE_GUIDE, PRICE_COLUMN_GUIDE];
-  if (plan === "basic") return [...common, ...sections, CARD_TERMINAL_GUIDE];
-  if (plan === "dining") return [DINING_COVER_GUIDE, DINING_PAGE_GUIDE, DINING_COURSE_GUIDE, ...common, ...sections, CARD_TERMINAL_GUIDE];
+  if (plan === "basic") return [publishGuide(TABLE_QR_NOTE), ...common, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, CARD_TERMINAL_GUIDE];
+  if (plan === "dining") return [publishGuide(TABLE_QR_NOTE), DINING_COVER_GUIDE, DINING_PAGE_GUIDE, DINING_COURSE_GUIDE, ...common, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, CARD_TERMINAL_GUIDE];
   // Display: fullscreen first, then pick the page to show with the menu's own 이전 / 다음 (shown while the mouse moves).
   const fullscreen = sections.findIndex(section => section.id === "fullscreen");
   if (fullscreen >= 0)
     sections[fullscreen] = {
       ...sections[fullscreen],
+      title: "TV에서 꽉 채우고 페이지 넘기기",
       body: "메뉴판의 전체 화면 버튼을 먼저 누른 뒤, 메뉴판 아래의 이전 · 다음 버튼으로 보여줄 페이지를 고르세요.",
       button: [
         "컴퓨터의 Chrome에서 공개 메뉴판 주소를 열어요.",
@@ -539,6 +642,7 @@ export function getGuideSections(
   // Display re-fits every page to the screen, so browser zoom changes nothing visible: no 크기 조정 guide (2026-12-07).
   const shown = sections.filter(section => section.id !== "zoom");
   return [
+    publishGuide("TV에서는 공개 주소를 열면 돼요."),
     DISPLAY_PAGE_GUIDE,
     {
       id: "connection",
