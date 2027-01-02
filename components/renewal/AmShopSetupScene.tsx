@@ -18,6 +18,7 @@ const TAPS = {
   cTable: [433, 249], cAccept: [1330, 501], cServe: [1241, 501], cPay: [1336, 816], cPaid: [879, 645], cDirect: [1340, 96],
   kStart: [277, 466], kFlag1: [676, 349], kFlag2: [676, 409], kDone: [628, 478], aCheck: [196, 353], aDone: [196, 360],
   sInvite: [1344, 118], sCode: [505, 423], sEmail: [720, 213], sRole: [850, 415], sSend: [903, 779],
+  pOpen: [1258, 320], pFold: [720, 566], pSales: [475, 556], pSave: [931, 721],
 } as const satisfies Record<string, Point>;
 
 type Tools = {

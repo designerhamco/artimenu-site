@@ -1,7 +1,7 @@
 /**
- * 이용가이드 '직원 초대하기' 장면(AmStaffScene)의 사진: 시험용 직원 관리(/__qa/staff)에서 초대 창을 실제로 열고 채워 가며 찍는다.
+ * 이용가이드 '직원 초대하기'(AmStaffScene) · '직원 권한 정하기'(AmStaffPermissionScene)의 사진: 시험용 직원 관리(/__qa/staff)에서 창을 실제로 열고 채워 가며 찍는다.
  * 본인 확인은 가짜 응답을 쓰고, 초대는 보내지 않는다. 화면이 바뀌면 다시 찍고, 출력된 좌표를 AmShopSetupScene의 TAPS에 적는다.
- * Usage: GUIDE_BASE_URL=http://127.0.0.1:3000 node scripts/capture-guide-staff.mjs [outDir]
+ * Usage: GUIDE_BASE_URL=http://127.0.0.1:3000 [GUIDE_ONLY=permission] node scripts/capture-guide-staff.mjs [outDir]
  */
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -54,6 +54,20 @@ async function invite() {
   await center('sRole', role); await role.click(); await page.evaluate(() => document.activeElement?.blur()); await shoot(page, 'staff-role');
   await center('sSend', dialog.getByRole('button', { name: '초대 이메일 보내기' }));
 }
+async function permission() {
+  const page = await open('joined'), dialog = page.getByRole('dialog');
+  const button = page.getByRole('button', { name: '권한 설정' });
+  await center('pOpen', button);
+  await button.click();
+  await dialog.getByRole('textbox').first().click(); await page.keyboard.type('482716');
+  const fold = dialog.locator('summary');
+  await fold.waitFor(); await page.waitForTimeout(600);
+  await center('pFold', fold); await shoot(page, 'staff-perm');
+  await fold.click(); await page.evaluate(() => document.activeElement?.blur()); await shoot(page, 'staff-perm-fold');
+  const sales = dialog.getByRole('checkbox', { name: /^매출 보기/ });
+  await center('pSales', sales); await sales.check(); await page.evaluate(() => document.activeElement?.blur()); await shoot(page, 'staff-perm-sales');
+  await center('pSave', dialog.getByRole('button', { name: '권한 저장' }));
+}
 const list = async view => shoot(await open(view), `staff-${view}`);
 async function phone(view) {
   const page = await open(view, { viewport: { width: 310, height: 620 }, deviceScaleFactor: 2.5, isMobile: true, hasTouch: true });
@@ -61,7 +75,7 @@ async function phone(view) {
   await center(view === 'mail' ? 'phone mail' : 'phone review', target);
   await shoot(page, `staff-${view}`);
 }
-const results = await Promise.allSettled([invite(), list('sent'), list('joined'), phone('mail'), phone('review')]);
+const results = await Promise.allSettled(process.env.GUIDE_ONLY === 'permission' ? [permission(), list('adjusted')] : [invite(), permission(), list('sent'), list('joined'), list('adjusted'), phone('mail'), phone('review')]);
 await browser.close();
 // Written at the end: a file changing in public/ makes the dev server reload the open pages.
 await Promise.all(shots.map(([name, data]) => writeFile(`${out}/${name}.jpg`, data)));
