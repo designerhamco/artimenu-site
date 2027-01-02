@@ -5,6 +5,7 @@ import test from "node:test";
 import {
   getMenuCoverResponsiveVisibilityClassName,
   isMenuCoverVisibleOnDevice,
+  readMenuCoverDeviceVisibility,
 } from "./menu-cover-device-visibility";
 import { mergePageSettings } from "../types/menu";
 
@@ -58,6 +59,31 @@ test("representative-area editor saves three device switches without clearing hi
   assert.match(editorSource, /name="menu_cover_visible_pc"/);
   assert.match(editorSource, /name="menu_cover_visible_tablet"/);
   assert.match(editorSource, /name="menu_cover_visible_mobile"/);
-  assert.match(actionSource, /hasMenuCoverDeviceVisibilityPayload[\s\S]*currentSettings\.menu_cover_visible_pc/);
-  assert.match(actionSource, /menuCoverCapabilities\.coverMode === "section"[\s\S]*menu_cover_visible_mobile/);
+  assert.match(actionSource, /coverMode === "section";[\s\S]*readMenuCoverDeviceVisibility\([\s\S]*?currentSettings,\s*\)/);
+});
+
+test("the submitted device switches are saved, with the marker value the editor really sends", () => {
+  const allOff = { menu_cover_visible_pc: false, menu_cover_visible_tablet: false, menu_cover_visible_mobile: false };
+  const allOn = { menu_cover_visible_pc: true, menu_cover_visible_tablet: true, menu_cover_visible_mobile: true };
+  const markers = [...editorSource.matchAll(/name="menu_cover_device_visibility_present" value="([^"]+)"/g)].map((match) => match[1]);
+  assert.ok(markers.length > 0);
+
+  for (const marker of markers) {
+    const turnedOn = new FormData();
+    turnedOn.set("menu_cover_device_visibility_present", marker);
+    for (const key of Object.keys(allOn)) turnedOn.set(key, "on");
+    assert.deepEqual(readMenuCoverDeviceVisibility(turnedOn, allOff), allOn);
+
+    const phoneOff = new FormData();
+    phoneOff.set("menu_cover_device_visibility_present", marker);
+    phoneOff.set("menu_cover_visible_pc", "on");
+    phoneOff.set("menu_cover_visible_tablet", "on");
+    assert.deepEqual(readMenuCoverDeviceVisibility(phoneOff, allOn), { ...allOn, menu_cover_visible_mobile: false });
+  }
+});
+
+test("a form without the switches keeps the saved device choices", () => {
+  const saved = { menu_cover_visible_pc: true, menu_cover_visible_tablet: false, menu_cover_visible_mobile: true };
+  assert.deepEqual(readMenuCoverDeviceVisibility(new FormData(), saved), saved);
+  assert.deepEqual(readMenuCoverDeviceVisibility(null, saved), saved);
 });

@@ -53,3 +53,5 @@
 .choice input:hover:not(:disabled) { border-color: var(--ui-text); }
 .choice input:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 .choice { word-break: keep-all; overflow-wrap: anywhere; }
+/* 대표 영역 ↔ 대표 상품: turning the area on turns its product on too. */
+.chain { flex: none; display: inline-flex; margin-left: -.25rem; color: var(--ui-text-subtle); }

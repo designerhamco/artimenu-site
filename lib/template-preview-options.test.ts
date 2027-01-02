@@ -244,17 +244,17 @@ test("Dining page-description visibility is independent of category descriptions
 });
 
 
-test("MELLOW opt-ins connect the empty-cover example to an existing localized featured item", () => {
+test("MELLOW opt-ins show its own representative photos with localized featured items", () => {
   const starter = buildStarterPreviewData("cafe_mocha_forest_a");
   const original = structuredClone(starter);
   assert.equal(getTemplatePreviewOptions(starter, {}).coverPreview, false);
   assert.equal(getTemplatePreviewOptions(starter, {}).featuredPreview, true);
-  assert.ok(!starter.menuSite.cover_image_url && !starter.featuredSlides?.length);
+  assert.equal(starter.featuredSlides?.length, 3);
   for (const locale of ["ko", "en", "zh", "ja"] as const) {
     const source = applyStarterPreviewLocalization(starter, locale);
     const before = structuredClone(source);
     const coverOnly = applyTemplatePreviewOptions(source, { coverPreview: "on" });
-    assert.equal(coverOnly.featuredSlides?.[0].imageUrl, "/placeholders/starter/default-basic-cover.svg");
+    assert.equal(coverOnly.featuredSlides?.[0].imageUrl, "/menu-templates/cafe_mocha_forest_a/covers/forest-mocha.webp");
     assert.equal(coverOnly.featuredSlides?.[0].featuredItemId, source.items[0].id);
     const enabled = applyTemplatePreviewOptions(source, { coverPreview: "on", featuredPreview: "on" });
     const item = enabled.items.find(item => item.id === enabled.featuredSlides?.[0].featuredItemId);

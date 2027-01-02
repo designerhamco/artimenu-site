@@ -33,3 +33,21 @@ export function getMenuCoverResponsiveVisibilityClassName(
     "111": "block",
   }[visibilityKey] ?? "block";
 }
+
+/**
+ * 기기별 표시 from a submitted editor form. The switches send nothing while off, so the marker field tells
+ * "all off" from "not sent" (the fieldset is disabled while 대표 영역 is off), which keeps the saved choice.
+ */
+export function readMenuCoverDeviceVisibility(
+  formData: Pick<FormData, "get" | "has"> | null,
+  current: MenuCoverDeviceVisibilitySettings,
+): MenuCoverDeviceVisibilitySettings {
+  const sent = formData?.has("menu_cover_device_visibility_present") ? formData : null;
+  const read = (key: keyof MenuCoverDeviceVisibilitySettings) => (sent ? sent.get(key) === "on" : current[key]);
+
+  return {
+    menu_cover_visible_pc: read("menu_cover_visible_pc"),
+    menu_cover_visible_tablet: read("menu_cover_visible_tablet"),
+    menu_cover_visible_mobile: read("menu_cover_visible_mobile"),
+  };
+}

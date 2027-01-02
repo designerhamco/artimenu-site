@@ -22,3 +22,8 @@ export function withoutTemplatePreviewFeatureOverrides(query: TemplatePreviewQue
   for (const key of DEFAULT_DESIGN_OPTION_KEYS) delete next[key];
   return next;
 }
+
+/** 대표 영역 and 대표 상품 are chained: turning the area on brings its product along. Turning off stays separate. */
+export function getChainedPreviewOptions(key: DefaultDesignOptionKey, enabled: boolean, available: readonly DefaultDesignOptionKey[]): DefaultDesignOptionKey[] {
+  return enabled && key === "coverPreview" && available.includes("featuredPreview") ? [key, "featuredPreview"] : [key];
+}

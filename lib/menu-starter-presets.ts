@@ -858,13 +858,26 @@ cafeMochaForestStarterPreset.site = {
     footer_notice_3: "디카페인 원두로 변경 가능합니다.",
   },
 };
-cafeMochaForestStarterPreset.featured_item_name = undefined;
-cafeMochaForestStarterPreset.featured_item_key = undefined;
+// Starts with the representative area off; the photos and their products are ready for when the owner turns it on.
+// 4:5 photos: this design shows the whole picture on phones, so another ratio leaves empty sides.
+cafeMochaForestStarterPreset.featured_item_name = "포레스트 모카";
+cafeMochaForestStarterPreset.featured_item_key = "forest-mocha";
 cafeMochaForestStarterPreset.menu_cover_enabled = false;
-cafeMochaForestStarterPreset.menu_cover_visible_pc = false;
-cafeMochaForestStarterPreset.menu_cover_visible_tablet = false;
-cafeMochaForestStarterPreset.menu_cover_visible_mobile = false;
-cafeMochaForestStarterPreset.featured_slides = [];
+cafeMochaForestStarterPreset.menu_cover_visible_pc = true;
+cafeMochaForestStarterPreset.menu_cover_visible_tablet = true;
+cafeMochaForestStarterPreset.menu_cover_visible_mobile = true;
+cafeMochaForestStarterPreset.featured_slides = ([
+  ["forest-mocha", "포레스트 모카"],
+  ["hazelnut-cream-latte", "헤이즐넛 크림 라떼"],
+  ["dark-chocolate-brownie", "다크 초콜릿 브라우니"],
+] as const).map(([key, name], index) => ({
+  id: `mellow-featured-${key}`,
+  image_url: `/menu-templates/cafe_mocha_forest_a/covers/${key}.webp`,
+  image_path: null,
+  featured_item_key: key,
+  featured_item_name: name,
+  sort_order: index,
+}));
 cafeMochaForestStarterPreset.time_sales = [
   {
     key: "americano-morning-deal",
@@ -1006,7 +1019,7 @@ cafeMochaForestStarterPreset.pages = [
         name: "dessert",
         section_key: "dessert_drink",
         items: [
-          item("다크 초콜릿 브라우니", 4500, "진한 다크 초콜릿을 넣어 촉촉하게 구운 브라우니", { key: "dark-chocolate-brownie" }),
+          item("다크 초콜릿 브라우니", 4500, "진한 다크 초콜릿을 넣어 촉촉하게 구운 브라우니", { key: "dark-chocolate-brownie", badge_label: "추천" }),
           item("헤이즐넛 휘낭시에", 3800, "구운 헤이즐넛과 버터 풍미가 진한 휘낭시에", { key: "hazelnut-financier" }),
           item("포레스트 티라미수", 6200, "에스프레소와 다크 카카오를 층층이 담은 티라미수", { key: "forest-tiramisu" }),
           item("헤이즐넛 쿠키", 3800, "구운 헤이즐넛과 초콜릿을 넣어 바삭하게 구운 쿠키", {key:"hazelnut-cookie"}),

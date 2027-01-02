@@ -90,7 +90,7 @@ test("buildCafeAStarterResetSnapshot creates a complete CafeA reset snapshot", (
   assert.equal(snapshot.items.every((item) => item.isSoldOut === false), true);
 });
 
-test("Mocha Forest starter preserves a cover image without requiring a featured product", () => {
+test("Mocha Forest starter resets to three representative products with the area still off", () => {
   const result = buildCafeAStarterResetSnapshot({
     preset: getStarterPreset("cafe_mocha_forest_a"),
     idFactory: deterministicIdFactory,
@@ -101,14 +101,15 @@ test("Mocha Forest starter preserves a cover image without requiring a featured 
     assert.fail(result.errors.map((error) => `${error.code}:${error.field}`).join(", "));
   }
 
-  assert.equal(result.snapshot.featuredEnabled, false);
-  assert.equal(result.snapshot.featuredItemId, null);
-  assert.equal(result.snapshot.featuredSlides.length, 0);
-  assert.equal(result.snapshot.coverSettings.coverImageUrl, "");
+  assert.equal(result.snapshot.featuredEnabled, true);
+  assert.equal(result.snapshot.featuredSlides.length, 3);
+  assert.equal(result.snapshot.featuredSlides.every((slide) => Boolean(slide.imageUrl && slide.featuredItemId)), true);
+  assert.equal(result.snapshot.featuredItemId, result.snapshot.featuredSlides[0].featuredItemId);
+  assert.equal(result.snapshot.coverSettings.coverImageUrl, "/menu-templates/cafe_mocha_forest_a/covers/forest-mocha.webp");
   assert.equal(result.snapshot.coverSettings.menuCoverEnabled, false);
-  assert.equal(result.snapshot.coverSettings.menuCoverVisiblePc, false);
-  assert.equal(result.snapshot.coverSettings.menuCoverVisibleTablet, false);
-  assert.equal(result.snapshot.coverSettings.menuCoverVisibleMobile, false);
+  assert.equal(result.snapshot.coverSettings.menuCoverVisiblePc, true);
+  assert.equal(result.snapshot.coverSettings.menuCoverVisibleTablet, true);
+  assert.equal(result.snapshot.coverSettings.menuCoverVisibleMobile, true);
 });
 
 test("buildCafeAStarterResetSnapshot falls back for starters without widgets or mixed order", () => {

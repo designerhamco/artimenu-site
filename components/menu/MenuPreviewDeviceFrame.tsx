@@ -30,7 +30,7 @@ import { readPreviewDesign, serializePreviewDesign, type PreviewDesign, type Pre
 import { hasFixedHeaderAlignment } from "@/lib/menu-design-surfaces";
 import { getDefaultDesignReview, isAlbumMenuDesign } from "@/lib/menu-design-policy";
 import { getTemplatePreviewOptionGroups } from "@/lib/template-preview-options";
-import { DEFAULT_DESIGN_OPTION_KEYS, getDefaultDesignOptions, withoutTemplatePreviewFeatureOverrides, type DefaultDesignOptionKey, type DefaultDesignOptions } from "@/lib/default-design-options";
+import { DEFAULT_DESIGN_OPTION_KEYS, getChainedPreviewOptions, getDefaultDesignOptions, withoutTemplatePreviewFeatureOverrides, type DefaultDesignOptionKey, type DefaultDesignOptions } from "@/lib/default-design-options";
 
 import {
   buildMenuPreviewUrl,
@@ -247,9 +247,10 @@ export default function MenuPreviewDeviceFrame(
   const hasDisplayOptions = Boolean(designEditor) || displayGroups.length > 0 || Boolean(patternBandsAvailable);
   const changeDisplayOption = (key: DefaultDesignOptionKey, enabled: boolean) => {
     if (!hasDisplayOptions) return;
+    const keys = getChainedPreviewOptions(key, enabled, displayGroups.flatMap(group => group.choices.map(([choice]) => choice)));
     startTransition(() => {
-      setDisplayOptions({ ...displayOptions, [key]: enabled });
-      router.push(buildPreviewUrl({ device, orientation }, { ...templateQuery, [key]: enabled ? "on" : "off" }), { scroll: false });
+      setDisplayOptions({ ...displayOptions, ...Object.fromEntries(keys.map(each => [each, enabled])) });
+      router.push(buildPreviewUrl({ device, orientation }, { ...templateQuery, ...Object.fromEntries(keys.map(each => [each, enabled ? "on" : "off"])) }), { scroll: false });
     });
   };
   const canResetFeatures = DEFAULT_DESIGN_OPTION_KEYS.some(key => templateQuery[key] !== undefined) || (isDisplayPreview && templateQuery.displayImagePosition !== undefined);
