@@ -21,7 +21,7 @@ import { useDisplayPreviewNavigation } from "./useDisplayPreviewNavigation";
 import { ChevronLeft, ChevronRight } from "@/app/components/ui/site-arrow";
 import type { DisplayPreviewPage } from "@/lib/display-preview";
 
-import { fitMenuPreviewFrame, getPcPreviewOffset } from "@/lib/menu-preview-fit";
+import { fitMenuPreviewFrame, getPreviewOffset } from "@/lib/menu-preview-fit";
 import PreviewDeviceIcon, { PreviewOrientationIcon } from "@/components/menu/PreviewDeviceIcon";
 import { normalizePcTabletLayoutMode, supportsPcTabletLayoutMode } from "@/lib/menu-layout-modes";
 import MenuPreviewOptionsPanel from "./MenuPreviewOptionsPanel";
@@ -359,10 +359,10 @@ export default function MenuPreviewDeviceFrame(
   // Display on a phone: options open below the menu (upright) or beside it (sideways), so each change stays visible.
   const displayOptionsLayout = showsDisplayControls && areDisplayOptionsOpen ? shortScreen ? "side" : phoneWidth ? "below" : undefined : undefined;
   // Beside the options the remaining width is too narrow for a live TV layout; show the whole screen scaled down instead.
-  const fittedFrame = fitMenuPreviewFrame({ ...canvasSize, viewportWidth: displayOptionsLayout === "side" ? canvasSize.width : canvasSize.viewportWidth, device }, frame);
+  const fittedFrame = fitMenuPreviewFrame({ ...canvasSize, viewportWidth: displayOptionsLayout === "side" ? canvasSize.width : canvasSize.viewportWidth, device, wallMounted: templateKey === "display_menu_a" }, frame);
   const gutter = (canvasSize.viewportWidth - canvasSize.width) / 2;
   const optionsPanelWidth = Math.min(384, Math.max(320, canvasSize.viewportWidth * .22));
-  const pcOffset = device === "pc" && hasDisplayOptions && areDisplayOptionsOpen && wideOptions ? getPcPreviewOffset(canvasSize.width, fittedFrame.displayWidth, optionsPanelWidth + gutter) : 0;
+  const optionsOffset = hasDisplayOptions && areDisplayOptionsOpen && wideOptions ? getPreviewOffset(canvasSize.width, fittedFrame.displayWidth, optionsPanelWidth + gutter) : 0;
   const entryNoticeOpen = useMobilePreviewEntryOpen();
   const [displayGuideOpen, setDisplayGuideOpen] = useState(true);
   const showToolbar = phoneBar || isToolbarOpen;
@@ -574,13 +574,15 @@ export default function MenuPreviewDeviceFrame(
         aria-label={`${previewLabel}${orientationLabel ? ` ${orientationLabel}` : ""} 메뉴판 미리보기`}
       >
         <div ref={canvasRef} className={styles.canvas} data-preview-canvas="">
-          <div className={styles.scaledFrame} style={{ width: fittedFrame.displayWidth, height: fittedFrame.displayHeight, left: pcOffset }}>
+          <div className={styles.scaledFrame} style={{ width: fittedFrame.displayWidth, height: fittedFrame.displayHeight, left: optionsOffset }}>
             <div data-preview-frame-shell="" className={styles.frame}
               style={{ width: fittedFrame.width, height: fittedFrame.height, transform: `scale(${fittedFrame.scale})`, visibility: fittedFrame.scale ? "visible" : "hidden" }}>
               <iframe ref={iframeRef} key={embeddedUrl} src={embeddedUrl}
                 title={`${previewLabel}${orientationLabel ? ` ${orientationLabel}` : ""} 메뉴판 미리보기`}
                 className="h-full w-full border-0 bg-white" referrerPolicy="no-referrer" />
             </div>
+            {fittedFrame.stand ? <div className={styles.monitorStand} aria-hidden="true" data-preview-monitor-stand=""
+              style={{ top: fittedFrame.height * fittedFrame.scale, width: fittedFrame.width, height: fittedFrame.stand, transform: `scale(${fittedFrame.scale})` }} /> : null}
           </div>
         </div>
       </section>
