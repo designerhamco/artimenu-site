@@ -69,7 +69,7 @@ export default function AmNoticeBoard() {
           <li key={item.id}>
             <Link href={`/faq/notices/${item.id}`} data-pinned={item.pinned ? "" : undefined}>
               <span className="am-sup-nl-meta">
-                <span className="am-sup-chip" data-tone={item.category}>{getAnnouncementCategory(item.category)}</span>
+                <span className="am-sup-chip">{getAnnouncementCategory(item.category)}</span>
                 <time dateTime={item.published_at ?? undefined}>{formatAnnouncementDate(item.published_at)}</time>
               </span>
               <span className="am-sup-nl-title">

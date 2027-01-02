@@ -41,7 +41,7 @@ export default async function AnnouncementDetail({
       <OfficialSiteNavbar />
       <main className="am am-sup">
         <div className="am-sup-wrap">
-          <AmNoticeArticle title={data.title} category={data.category} categoryLabel={getAnnouncementCategory(data.category)}
+          <AmNoticeArticle title={data.title} categoryLabel={getAnnouncementCategory(data.category)}
             date={formatAnnouncementDate(data.published_at)} dateTime={data.published_at ?? undefined}
             previous={neighbors.unavailable ? undefined : toNeighbor(neighbors.previous)}
             next={neighbors.unavailable ? undefined : toNeighbor(neighbors.next)}>

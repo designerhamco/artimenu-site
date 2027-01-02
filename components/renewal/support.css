@@ -122,18 +122,16 @@
 .am .am-sup-nl a { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; align-items: center; gap: 20px; min-height: 76px; padding: 16px 20px; border-bottom: 1px solid var(--am-line); color: var(--am-ink); }
 .am .am-sup-nl a:hover .am-sup-nl-title { text-decoration: underline; text-decoration-color: #999; text-underline-offset: 4px; }
 .am .am-sup-nl a:focus-visible { outline: 2px solid var(--am-focus); outline-offset: -2px; }
-.am .am-sup-nl a[data-pinned] { background: #f6f6f6; }
+.am .am-sup-nl a[data-pinned] { background: var(--ds-accent-1); }
 .am .am-sup-nl-meta { display: contents; }
 .am .am-sup-nl-title { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 17px; font-weight: 600; line-height: 1.5; letter-spacing: -0.02em; }
-.am .am-sup-nl-title > svg { color: var(--am-ink); }
+.am .am-sup-nl-title > svg { color: var(--ds-accent); }
 .am .am-sup-nl time { color: var(--am-subtle); font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .am .am-sup-nl-meta > time { grid-column: 3; grid-row: 1; }
 .am .am-sup-status { display: grid; justify-items: center; gap: 16px; padding: 64px 16px; color: var(--am-muted); font-size: 16px; text-align: center; }
 .am .am-sup-status > p { margin: 0; }
 .am .am-sup-pager { display: flex; justify-content: center; margin-top: 40px; }
-.am .am-sup-chip { display: inline-flex; flex: none; align-items: center; width: fit-content; height: 24px; padding: 0 8px; border: 1px solid var(--am-line); border-radius: var(--ds-radius); background: transparent; color: var(--ds-ink); font-size: 13px; font-weight: 600; white-space: nowrap; }
-.am .am-sup-chip[data-tone="update"] { border-color: transparent; background: #e8f6ee; color: var(--ds-success); }
-.am .am-sup-chip[data-tone="maintenance"] { border-color: transparent; background: var(--ds-tint-accent); color: var(--ds-tint-accent-ink); }
+.am .am-sup-chip { display: inline-flex; flex: none; align-items: center; width: fit-content; height: 24px; padding: 0 8px; border: 1px solid #d6d6d6; border-radius: var(--ds-radius); background: #fff; color: #333; font-size: 13px; font-weight: 600; white-space: nowrap; }
 
 /* Notice detail */
 .am .am-sup-detail { max-width: 800px; margin: 0 auto; padding: 40px 0 96px; }
