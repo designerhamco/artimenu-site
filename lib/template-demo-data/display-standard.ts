@@ -57,7 +57,7 @@ export function buildDisplayStandardPreviewData(design: DefaultDesignReview, qaC
 
   const sale = (key: string, name: string, itemKey: string, salePrice: number, countdown: boolean): MenuPageData["timeSales"][number] => ({
     ...base.timeSales[0], id: `${siteId}-time-sale-${key}`, name: `${name} 특별가`, badgeText: "특별가", badgeBackgroundColor: CHIP_COLOR,
-    timeDisplayMode: countdown ? "countdown" : "message", displayText: countdown ? null : "매일 오전 11시부터 오후 2시까지",
+    timeDisplayMode: countdown ? "countdown" : "message", displayText: countdown ? null : "이번 시즌에만",
     ...(countdown ? { startsAt: new Date(base.initialNowMs).toISOString(), endsAt: new Date(base.initialNowMs + DISPLAY_STARTER_COUNTDOWN_MINUTES * 60_000).toISOString() } : {}),
     items: [{ id: `${siteId}-time-sale-${key}-target`, menuItemId: itemIdByKey.get(itemKey)!, priceColumnId: null, salePrice, salePriceLabel: null, visible: true }],
   });

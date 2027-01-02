@@ -38,7 +38,7 @@ export const HANAGO_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "ebi-ten-roll-today": { badgeText: "TODAY" },
-      "katsu-don-lunch": { badgeText: "LUNCH", timeDisplayText: "Weekdays 11:30 AM to 3 PM" },
+      "katsu-don-lunch": { badgeText: "SEASON OFFER", timeDisplayText: "This season only" },
     },
   },
   zh: {
@@ -78,7 +78,7 @@ export const HANAGO_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "ebi-ten-roll-today": { badgeText: "今日限定" },
-      "katsu-don-lunch": { badgeText: "午市", timeDisplayText: "平日中午11点30分至下午3点" },
+      "katsu-don-lunch": { badgeText: "季节特惠", timeDisplayText: "仅限本季" },
     },
   },
   ja: {
@@ -118,7 +118,7 @@ export const HANAGO_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "ebi-ten-roll-today": { badgeText: "本日限り" },
-      "katsu-don-lunch": { badgeText: "ランチ", timeDisplayText: "平日11時30分から15時まで" },
+      "katsu-don-lunch": { badgeText: "シーズン特価", timeDisplayText: "今シーズン限定" },
     },
   },
 };

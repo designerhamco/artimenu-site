@@ -38,7 +38,7 @@ export const GNQ_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "wonton-noodle-today": { badgeText: "TODAY" },
-      "xiaolongbao-dimsum-hour": { badgeText: "DIM SUM HOUR", timeDisplayText: "Weekdays 3 PM to 5 PM" },
+      "xiaolongbao-dimsum-hour": { badgeText: "DIM SUM OFFER", timeDisplayText: "This season only" },
     },
   },
   zh: {
@@ -78,7 +78,7 @@ export const GNQ_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "wonton-noodle-today": { badgeText: "仅限今日" },
-      "xiaolongbao-dimsum-hour": { badgeText: "点心时光", timeDisplayText: "平日下午3点至5点" },
+      "xiaolongbao-dimsum-hour": { badgeText: "点心特惠", timeDisplayText: "仅限本季" },
     },
   },
   ja: {
@@ -118,7 +118,7 @@ export const GNQ_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "wonton-noodle-today": { badgeText: "本日限り" },
-      "xiaolongbao-dimsum-hour": { badgeText: "点心タイム", timeDisplayText: "平日 15時〜17時" },
+      "xiaolongbao-dimsum-hour": { badgeText: "点心特価", timeDisplayText: "今シーズン限定" },
     },
   },
 };

@@ -88,8 +88,8 @@ export const GNQ_STARTER: StarterPreset = {
   time_sales: [
     { key: "wonton-noodle-today", name: "새우 완탕면 오늘 할인", schedule_type: "once", duration_minutes: 90, badge_text: "오늘만", badge_background_color: RED,
       time_display_mode: "countdown", targets: [{ target_item_key: "wonton-noodle", target_item_name: "새우 완탕면", sale_price: 9000 }] },
-    { key: "xiaolongbao-dimsum-hour", name: "샤오롱바오 딤섬 타임", schedule_type: "once", badge_text: "딤섬 타임", badge_background_color: RED,
-      time_display_mode: "message", time_display_text: "평일 오후 3시–5시", targets: [{ target_item_key: "xiaolongbao", target_item_name: "샤오롱바오", sale_price: 6900 }] },
+    { key: "xiaolongbao-dimsum-hour", name: "샤오롱바오 딤섬 특가", schedule_type: "once", badge_text: "딤섬 특가", badge_background_color: RED,
+      time_display_mode: "message", time_display_text: "이번 시즌에만", targets: [{ target_item_key: "xiaolongbao", target_item_name: "샤오롱바오", sale_price: 6900 }] },
   ],
   mixed_content_order: categories.map((category, index) => ({ block_type: "category", page_key: page, category_key: category.key!, sort_order: index, visible: true })),
   chefs: [],

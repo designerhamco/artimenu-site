@@ -130,6 +130,13 @@ export function isSavedTimeSaleSwitchedOn(timeSale: Pick<MenuEditorTimeSale, "ac
   return timeSale.active && timeSale.item != null && timeSale.item.visible !== false;
 }
 
+/** The editor works on the saved amount. Carrying the saved text ("5.7") along left the menu unsaved forever and kept showing the old price after an edit. */
+export function getSavedTimeSalePriceDraft(target: { salePrice: number | null; salePriceLabel?: string | null }) {
+  if (target.salePrice != null) return { salePrice: String(target.salePrice), salePriceLabel: null };
+  const label = target.salePriceLabel?.trim() || null;
+  return { salePrice: label ?? "", salePriceLabel: label };
+}
+
 /** The server counts a saved sale toward the limit even while it is switched off. */
 export function countsTowardTimeSaleLimit(draft?: { enabled: boolean; promotionId?: string | null } | null) {
   return Boolean(draft && (draft.enabled || draft.promotionId));

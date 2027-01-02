@@ -710,12 +710,12 @@ const loopBagelStarterPreset: StarterPreset = {
   time_sales: [
     {
       key: "egg-cheese-morning-deal",
-      name: "에그 햄치즈 베이글 모닝딜",
+      name: "에그 햄치즈 베이글 시즌 특가",
       schedule_type: "once",
       badge_text: "SALE",
       badge_background_color: "#4354EF",
       time_display_mode: "message",
-      time_display_text: "매일 오전 8시부터 10시까지",
+      time_display_text: "이번 시즌에만",
       targets: [{ target_item_key: "egg-cheese-bagel", target_item_name: "에그 햄치즈 베이글", sale_price: 5900 }],
     },
     {
@@ -862,12 +862,12 @@ cafeMochaForestStarterPreset.site = {
 cafeMochaForestStarterPreset.time_sales = [
   {
     key: "americano-morning-deal",
-    name: "아메리카노 모닝딜",
+    name: "아메리카노 시즌 특가",
     schedule_type: "once",
-    badge_text: "모닝딜",
+    badge_text: "시즌 특가",
     badge_background_color: MELLOW_COLORS.ink,
     time_display_mode: "message",
-    time_display_text: "매일 오전 8시부터 10시까지",
+    time_display_text: "이번 시즌에만",
     targets: [
       { target_item_key: "americano", target_item_name: "아메리카노", sale_price: 3000 },
     ],
@@ -1246,12 +1246,12 @@ cafeSundayLineStarterPreset.featured_slides = [
 cafeSundayLineStarterPreset.time_sales = [
   {
     key: "americano-morning-deal",
-    name: "아메리카노 모닝딜",
+    name: "아메리카노 시즌 특가",
     schedule_type: "once",
-    badge_text: "모닝딜",
+    badge_text: "시즌 특가",
     badge_background_color: "#F76A03",
     time_display_mode: "message",
-    time_display_text: "매일 오전 8시부터 10시까지",
+    time_display_text: "이번 시즌에만",
     targets: [
       { target_item_key: "americano", target_item_name: "아메리카노", target_price_column_key: "hot", sale_price: 3500 },
       { target_item_key: "americano", target_item_name: "아메리카노", target_price_column_key: "ice", sale_price: 4000 },
@@ -1462,12 +1462,12 @@ cafeVanGoghStarterPreset.widgets = [];
 cafeVanGoghStarterPreset.time_sales = [
   {
     key: "carbonara-lunch",
-    name: "카르보나라 평일 점심 할인",
+    name: "카르보나라 시즌 특가",
     schedule_type: "once",
-    badge_text: "PRANZO",
+    badge_text: "SPECIALE",
     badge_background_color: VAN_GOGH_RED,
     time_display_mode: "message",
-    time_display_text: "평일 점심 11시 30분부터 2시까지",
+    time_display_text: "이번 시즌에만",
     targets: [
       { target_item_key: "carbonara", target_item_name: "카르보나라", sale_price: 15000 },
     ],
@@ -1602,12 +1602,12 @@ cafeRoundFocusStarterPreset.widgets = [];
 cafeRoundFocusStarterPreset.time_sales = [
   {
     key: "classic-highball-happy-hour",
-    name: "클래식 하이볼 해피아워",
+    name: "클래식 하이볼 시즌 특가",
     schedule_type: "once",
-    badge_text: "HAPPY HOUR",
+    badge_text: "SPECIAL",
     badge_background_color: "#F47A32",
     time_display_mode: "message",
-    time_display_text: "매일 오후 6시부터 8시까지",
+    time_display_text: "이번 시즌에만",
     targets: [
       { target_item_key: "classic-highball", target_item_name: "클래식 하이볼", sale_price: 7000 },
     ],

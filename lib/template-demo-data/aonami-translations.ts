@@ -56,7 +56,7 @@ export const AONAMI_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "salmon-roll-today": { badgeText: "TODAY" },
-      "sake-don-lunch": { badgeText: "LUNCH", timeDisplayText: "Weekdays 11:30 AM to 3 PM" },
+      "sake-don-lunch": { badgeText: "SEASON OFFER", timeDisplayText: "This season only" },
     },
   },
   zh: {
@@ -114,7 +114,7 @@ export const AONAMI_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "salmon-roll-today": { badgeText: "仅限今日" },
-      "sake-don-lunch": { badgeText: "午餐", timeDisplayText: "平日上午11点30分至下午3点" },
+      "sake-don-lunch": { badgeText: "季节特惠", timeDisplayText: "仅限本季" },
     },
   },
   ja: {
@@ -172,7 +172,7 @@ export const AONAMI_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "salmon-roll-today": { badgeText: "本日限り" },
-      "sake-don-lunch": { badgeText: "ランチ", timeDisplayText: "平日11時30分から15時まで" },
+      "sake-don-lunch": { badgeText: "シーズン特価", timeDisplayText: "今シーズン限定" },
     },
   },
 };
