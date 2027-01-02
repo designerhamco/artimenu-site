@@ -1,7 +1,7 @@
 export type GuidePlan = "basic" | "dining" | "display";
 export type GuideDevice = "windows" | "mac" | "ipad" | "android";
 export type GuideBrowser = "chrome" | "edge" | "safari" | "samsung";
-export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card" | "order-option" | "time-sale" | "price-column" | "cover" | "page" | "course" | "publish" | "table" | "order-on" | "counter" | "kitchen" | "calls" | "design" | "featured" | "language" | "staff" | "staff-permission";
+export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card" | "order-option" | "time-sale" | "price-column" | "cover" | "page" | "course" | "publish" | "table" | "order-on" | "counter" | "kitchen" | "calls" | "design" | "featured" | "language" | "staff" | "staff-permission" | "billing" | "subscription-cancel";
 export type GuideVideo = { src: string; captionsSrc: string; poster?: string };
 export type GuideControl = "more" | "fullscreen" | "menu-fullscreen" | "menu-fullscreen-wide" | "zoom-in" | "zoom-out";
 export type GuideStep = string | readonly (string | { control: GuideControl })[];
@@ -315,6 +315,32 @@ export const STAFF_PERMISSION_GUIDE: GuideSection = {
   note: "역할을 바꾸면 세부 조정도 새 역할의 기본값으로 돌아가요.",
 };
 
+export const BILLING_GUIDE: GuideSection = {
+  id: "billing",
+  title: "결제 내역 보기",
+  body: "언제 얼마를 결제했는지 보고 영수증도 열어요.",
+  steps: [
+    "마이페이지의 ‘구독/결제 내역’을 열어요.",
+    "볼 결제의 ‘상세’를 눌러요.",
+    "결제일과 금액을 확인해요.",
+    "‘영수증 보기’를 누르면 영수증이 새 창으로 열려요.",
+  ],
+  note: "구독과 결제 내역은 사장님 계정에서만 보여요.",
+};
+
+export const SUBSCRIPTION_CANCEL_GUIDE: GuideSection = {
+  id: "subscription-cancel",
+  title: "구독 해지하기",
+  body: "다음 결제일부터 결제를 멈춰요. 그 전까지는 그대로 써요.",
+  steps: [
+    "마이페이지의 ‘구독/결제 내역’에서 ‘구독 관리’를 눌러요.",
+    "‘구독 해지 예약’을 눌러요.",
+    "안내를 읽고 ‘다음 결제일부터 해지하기’를 눌러요.",
+    "상태가 ‘해지예약중’으로 바뀌었는지 봐요.",
+  ],
+  note: "이용이 끝나기 전에는 ‘구독 관리’에서 해지 예약을 취소할 수 있어요. 끝나고 90일이 지나면 메뉴판과 사진이 지워질 수 있어요.",
+};
+
 /** 단말기를 연결하지 않는 방법만 안내한다 (2027-01-02). 자동 연결 종류는 열릴 때 추가하고, 그 전에는 설정 › 결제가 안내한다. */
 export const CARD_TERMINAL_GUIDE: GuideSection = {
   id: "card",
@@ -370,7 +396,7 @@ const SHOP_GROUPS: readonly GuideGroup[] = [
   { label: "주문과 주방", guides: ["basic-counter", "basic-kitchen", "basic-calls"] },
   { label: "결제와 기기", guides: ["basic-card"] },
 ];
-const ACCOUNT_GROUPS: readonly GuideGroup[] = [{ label: "직원", guides: ["basic-staff", "basic-staff-permission"] }];
+const ACCOUNT_GROUPS: readonly GuideGroup[] = [{ label: "직원", guides: ["basic-staff", "basic-staff-permission"] }, { label: "구독과 결제", guides: ["basic-billing", "basic-subscription-cancel"] }];
 export const getGuideGroups = (track: GuideTrackId, plan: GuidePlan): readonly GuideGroup[] =>
   track === "edit" ? EDIT_GROUPS[plan] : track === "screen" ? SCREEN_GROUPS : track === "shop" ? SHOP_GROUPS : ACCOUNT_GROUPS;
 
@@ -421,6 +447,8 @@ const CARDS: Readonly<Record<string, GuideCard>> = {
   "basic-kitchen": { time: "0:15", line: "만들 주문을 보고 다 되면 알려요" },
   "basic-calls": { time: "0:15", line: "손님이 부르면 확인하고 다녀와요" },
   "basic-staff-permission": { time: "0:17", line: "역할을 고르고 매출 보기를 켜요" },
+  "basic-billing": { time: "0:14", line: "결제일과 금액, 영수증을 봐요" },
+  "basic-subscription-cancel": { time: "0:14", line: "다음 결제일부터 결제를 멈춰요" },
   "basic-staff": { time: "0:21", line: "메뉴 편집이나 주문을 나눠 맡아요" },
   "basic-order-option": { time: "0:29", line: "손님이 메뉴를 담을 때 토핑이나 맵기를 골라요", text: "토핑이나 맵기처럼 손님이 메뉴를 담을 때 고르는 항목이에요. 추가 금액도 정할 수 있어요.", link: ORDER_ON_LINK },
   "basic-time-sale": { time: "0:30", line: "정한 시간 동안만 할인가를 보여줘요", text: "정한 시간 동안만 할인가를 보여줘요. 남은 시간과 배지도 함께 넣을 수 있어요." },
@@ -437,7 +465,7 @@ const CARDS: Readonly<Record<string, GuideCard>> = {
 };
 
 /** 베이직과 다이닝에 똑같은 가이드. 다이닝 탭은 베이직의 소개와 대표 그림을 함께 쓴다 (2027-01-02, 탭 분리). */
-const SHARED_GUIDES: readonly GuideSectionId[] = ["order-option", "time-sale", "price-column", "fullscreen", "zoom", "card", "table", "order-on", "counter", "kitchen", "calls", "staff", "staff-permission"];
+const SHARED_GUIDES: readonly GuideSectionId[] = ["order-option", "time-sale", "price-column", "fullscreen", "zoom", "card", "table", "order-on", "counter", "kitchen", "calls", "staff", "staff-permission", "billing", "subscription-cancel"];
 const sharedId = (plan: GuidePlan, id: GuideSectionId) => `${plan === "dining" && SHARED_GUIDES.includes(id) ? "basic" : plan}-${id}`;
 export const getGuideCard = (plan: GuidePlan, id: GuideSectionId): GuideCard => CARDS[sharedId(plan, id)];
 export const getGuidePoster = (plan: GuidePlan, id: GuideSectionId) => `/guides/posters/${sharedId(plan, id)}.jpg`;
@@ -756,8 +784,8 @@ export function getGuideSections(
     };
   // 카드 단말기 연결 (2026-12-17): Basic · Dining only; Display menus take no orders or payments.
   const common = [ORDER_OPTION_GUIDE, TIME_SALE_GUIDE, PRICE_COLUMN_GUIDE];
-  if (plan === "basic") return [publishGuide(TABLE_QR_NOTE), ...common, DESIGN_GUIDE, FEATURED_GUIDE, LANGUAGE_GUIDE, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, CARD_TERMINAL_GUIDE, STAFF_GUIDE, STAFF_PERMISSION_GUIDE];
-  if (plan === "dining") return [publishGuide(TABLE_QR_NOTE), DINING_COVER_GUIDE, DINING_PAGE_GUIDE, DINING_COURSE_GUIDE, ...common, DESIGN_GUIDE, LANGUAGE_GUIDE, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, CARD_TERMINAL_GUIDE, STAFF_GUIDE, STAFF_PERMISSION_GUIDE];
+  if (plan === "basic") return [publishGuide(TABLE_QR_NOTE), ...common, DESIGN_GUIDE, FEATURED_GUIDE, LANGUAGE_GUIDE, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, CARD_TERMINAL_GUIDE, STAFF_GUIDE, STAFF_PERMISSION_GUIDE, BILLING_GUIDE, SUBSCRIPTION_CANCEL_GUIDE];
+  if (plan === "dining") return [publishGuide(TABLE_QR_NOTE), DINING_COVER_GUIDE, DINING_PAGE_GUIDE, DINING_COURSE_GUIDE, ...common, DESIGN_GUIDE, LANGUAGE_GUIDE, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, CARD_TERMINAL_GUIDE, STAFF_GUIDE, STAFF_PERMISSION_GUIDE, BILLING_GUIDE, SUBSCRIPTION_CANCEL_GUIDE];
   // Display: fullscreen first, then pick the page to show with the menu's own 이전 / 다음 (shown while the mouse moves).
   const fullscreen = sections.findIndex(section => section.id === "fullscreen");
   if (fullscreen >= 0)
