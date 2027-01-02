@@ -175,11 +175,13 @@
 .am .am-ug-two { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(32px, 4.4vw, 56px); align-items: start; }
 .am .am-ug-main { min-width: 0; }
 .am .am-ug-side { position: sticky; top: calc(var(--site-header-height, 72px) + 24px); }
-/* A black line opens each group, above its title, so it never meets the chosen row's left edge (2027-01-02). */
-.am .am-ug-side > div + div { margin-top: 28px; }
-.am .am-ug-side p { margin: 0; padding: 16px 0 10px; border-top: 1px solid var(--am-ink); font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+/* One thin box split by light lines, with the group names in black over gray guide names, so the menu never repeats the headings and black rules of the
+   pictures beside it (2027-01-02, user pick). */
+.am .am-ug-side { padding: 8px 0; border: 1px solid var(--am-line); border-radius: var(--ds-radius); }
+.am .am-ug-side > div + div { margin-top: 8px; border-top: 1px solid var(--am-line); }
+.am .am-ug-side p { margin: 0; padding: 14px 20px 6px; color: var(--am-ink); font-size: 15px; font-weight: 700; }
 .am .am-ug-side ul { margin: 0; padding: 0; list-style: none; }
-.am .am-ug-side a { display: flex; align-items: center; min-height: 42px; padding: 0 12px; color: #555; font-size: 15px; }
+.am .am-ug-side a { display: flex; align-items: center; min-height: 38px; padding: 0 20px; color: #666; font-size: 15px; }
 .am .am-ug-side a:hover { color: var(--am-ink); text-decoration: underline; text-underline-offset: 4px; }
 .am .am-ug-side a[aria-current] { background: #f6f6f6; box-shadow: inset var(--ds-nav-edge) 0 0 var(--am-ink); color: var(--am-ink); font-weight: 700; }
 .am .am-ug-side a:focus-visible { outline: 2px solid var(--am-focus); outline-offset: -2px; }

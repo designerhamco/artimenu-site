@@ -1,7 +1,7 @@
 export type GuidePlan = "basic" | "dining" | "display";
 export type GuideDevice = "windows" | "mac" | "ipad" | "android";
 export type GuideBrowser = "chrome" | "edge" | "safari" | "samsung";
-export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card" | "order-option" | "time-sale" | "price-column" | "cover" | "page" | "course" | "publish" | "table" | "order-on";
+export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card" | "order-option" | "time-sale" | "price-column" | "cover" | "page" | "course" | "publish" | "table" | "order-on" | "counter" | "kitchen" | "calls";
 export type GuideVideo = { src: string; captionsSrc: string; poster?: string };
 export type GuideControl = "more" | "fullscreen" | "menu-fullscreen" | "menu-fullscreen-wide" | "zoom-in" | "zoom-out";
 export type GuideStep = string | readonly (string | { control: GuideControl })[];
@@ -199,6 +199,47 @@ export const ORDER_ON_GUIDE: GuideSection = {
   note: "스위치가 눌리지 않으면 메뉴판 공개와 테이블 등록을 먼저 해 주세요.",
 };
 
+export const COUNTER_GUIDE: GuideSection = {
+  id: "counter",
+  title: "카운터에서 주문 처리하기",
+  body: "새 주문을 접수하고, 음식을 낸 뒤 결제까지 해요.",
+  steps: [
+    "새 주문이 오면 테이블에 주황색 줄이 생겨요.",
+    "테이블을 눌러 주문을 열어요.",
+    "‘접수하기’를 누르면 주방으로 넘어가요.",
+    "음식을 내준 뒤 ‘픽업·서빙 완료’를 눌러요.",
+    "‘결제하기’를 누르고 결제를 기록해요.",
+  ],
+  note: "‘접수하기’가 안 보이면 자동 접수가 켜져 있어요. 설정 › 주문에서 바꿔요.",
+};
+
+export const KITCHEN_GUIDE: GuideSection = {
+  id: "kitchen",
+  title: "주방 화면 쓰기",
+  body: "들어온 주문을 보고, 만들기 시작할 때와 다 만들었을 때 눌러요.",
+  steps: [
+    "접수한 주문이 ‘조리 전’에 보여요.",
+    "‘조리 시작’을 눌러요.",
+    "다 만든 메뉴는 깃발을 눌러요.",
+    "‘조리 완료’를 눌러요.",
+    "카운터에 ‘서빙 대기’로 보여요.",
+  ],
+  note: "15분이 넘은 주문은 빨간색 ‘늦음’으로 보여요.",
+};
+
+export const CALLS_GUIDE: GuideSection = {
+  id: "calls",
+  title: "호출 처리하기",
+  body: "손님이 메뉴판에서 직원을 부르면 바로 떠요.",
+  steps: [
+    "손님이 메뉴판에서 ‘직원 호출하기’를 눌러요.",
+    "‘호출 처리’에 호출이 바로 떠요.",
+    "‘확인하러’를 누르고 테이블로 가요.",
+    "다녀와서 ‘처리 완료’를 눌러요.",
+  ],
+  note: "호출이 오지 않으면 위쪽의 ‘호출 받기’가 켜져 있는지 봐요.",
+};
+
 /** 단말기를 연결하지 않는 방법만 안내한다 (2027-01-02). 자동 연결 종류는 열릴 때 추가하고, 그 전에는 설정 › 결제가 안내한다. */
 export const CARD_TERMINAL_GUIDE: GuideSection = {
   id: "card",
@@ -244,6 +285,7 @@ const SCREEN_GROUPS: readonly GuideGroup[] = [
 ];
 const SHOP_GROUPS: readonly GuideGroup[] = [
   { label: "처음 준비", guides: ["basic-table", "basic-order-on"] },
+  { label: "주문과 주방", guides: ["basic-counter", "basic-kitchen", "basic-calls"] },
   { label: "결제와 기기", guides: ["basic-card"] },
 ];
 export const getGuideGroups = (track: GuideTrackId, plan: GuidePlan): readonly GuideGroup[] =>
@@ -288,6 +330,9 @@ const CARDS: Readonly<Record<string, GuideCard>> = {
   "display-publish": { ...PUBLISH_CARD, link: { guide: "display-connection", label: "TV에 연결하는 방법" } },
   "basic-table": { time: "0:23", line: "테이블마다 QR을 만들어 붙여요" },
   "basic-order-on": { time: "0:15", line: "스위치를 켜면 손님 주문이 들어와요", link: { guide: "basic-table", label: "테이블 등록하는 방법" } },
+  "basic-counter": { time: "0:20", line: "새 주문을 접수하고 결제까지 해요", link: { guide: "basic-card", label: "카드 단말기로 결제하는 방법" } },
+  "basic-kitchen": { time: "0:15", line: "만들 주문을 보고 다 되면 알려요" },
+  "basic-calls": { time: "0:15", line: "손님이 부르면 확인하고 다녀와요" },
   "basic-order-option": { time: "0:29", line: "손님이 메뉴를 담을 때 토핑이나 맵기를 골라요", text: "토핑이나 맵기처럼 손님이 메뉴를 담을 때 고르는 항목이에요. 추가 금액도 정할 수 있어요.", link: ORDER_ON_LINK },
   "basic-time-sale": { time: "0:30", line: "정한 시간 동안만 할인가를 보여줘요", text: "정한 시간 동안만 할인가를 보여줘요. 남은 시간과 배지도 함께 넣을 수 있어요." },
   "basic-price-column": { time: "0:25", line: "HOT과 ICE 가격을 나란히 보여줘요" },
@@ -303,7 +348,7 @@ const CARDS: Readonly<Record<string, GuideCard>> = {
 };
 
 /** 베이직과 다이닝에 똑같은 가이드. 다이닝 탭은 베이직의 소개와 대표 그림을 함께 쓴다 (2027-01-02, 탭 분리). */
-const SHARED_GUIDES: readonly GuideSectionId[] = ["order-option", "time-sale", "price-column", "fullscreen", "zoom", "card", "table", "order-on"];
+const SHARED_GUIDES: readonly GuideSectionId[] = ["order-option", "time-sale", "price-column", "fullscreen", "zoom", "card", "table", "order-on", "counter", "kitchen", "calls"];
 const sharedId = (plan: GuidePlan, id: GuideSectionId) => `${plan === "dining" && SHARED_GUIDES.includes(id) ? "basic" : plan}-${id}`;
 export const getGuideCard = (plan: GuidePlan, id: GuideSectionId): GuideCard => CARDS[sharedId(plan, id)];
 export const getGuidePoster = (plan: GuidePlan, id: GuideSectionId) => `/guides/posters/${sharedId(plan, id)}.jpg`;
@@ -622,8 +667,8 @@ export function getGuideSections(
     };
   // 카드 단말기 연결 (2026-12-17): Basic · Dining only; Display menus take no orders or payments.
   const common = [ORDER_OPTION_GUIDE, TIME_SALE_GUIDE, PRICE_COLUMN_GUIDE];
-  if (plan === "basic") return [publishGuide(TABLE_QR_NOTE), ...common, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, CARD_TERMINAL_GUIDE];
-  if (plan === "dining") return [publishGuide(TABLE_QR_NOTE), DINING_COVER_GUIDE, DINING_PAGE_GUIDE, DINING_COURSE_GUIDE, ...common, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, CARD_TERMINAL_GUIDE];
+  if (plan === "basic") return [publishGuide(TABLE_QR_NOTE), ...common, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, CARD_TERMINAL_GUIDE];
+  if (plan === "dining") return [publishGuide(TABLE_QR_NOTE), DINING_COVER_GUIDE, DINING_PAGE_GUIDE, DINING_COURSE_GUIDE, ...common, ...sections, TABLE_QR_GUIDE, ORDER_ON_GUIDE, COUNTER_GUIDE, KITCHEN_GUIDE, CALLS_GUIDE, CARD_TERMINAL_GUIDE];
   // Display: fullscreen first, then pick the page to show with the menu's own 이전 / 다음 (shown while the mouse moves).
   const fullscreen = sections.findIndex(section => section.id === "fullscreen");
   if (fullscreen >= 0)

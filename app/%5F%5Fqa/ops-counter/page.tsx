@@ -66,6 +66,9 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
   const query = await searchParams;
   const history = query.view === "history";
   const pay = query.pay === "1";
+  // 이용가이드 카운터 장면 (2027-01-02): ?guide=flow, or flow-new / -accepted / -cooking / -ready / -served with 테이블 2's order at that stage.
+  const flow = typeof query.guide === "string" && query.guide.startsWith("flow") ? query.guide.slice(5) || "none" : null;
+  const store = flow ? "REAL MATCHA" : "메종 마레 성수";
   const now = sampleNow();
   const older = query.days === "year" ? 370 * 1440 : query.days ? 1440 : 0;
   const tables = ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "k1", "t9", "t10", "t11"];
@@ -78,7 +81,7 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
       placements: tables.map((id, index) => ({ pointId: id, roomId: "hall", ...floorCellRect(grid, index % 4, Math.floor(index / 4)) })),
       memberships: tables.map(id => ({ pointId: id, roomId: "hall" })),
     },
-    points: tables.map(id => ({ id, label: id === "k1" ? "키오스크 1" : id.toUpperCase(), kind: id === "k1" ? "kiosk" : "table", status: "active" })),
+    points: tables.map(id => ({ id, label: id === "k1" ? "키오스크 1" : flow ? `테이블 ${id.slice(1)}` : id.toUpperCase(), kind: id === "k1" ? "kiosk" : "table", status: "active" })),
   };
   const orders = [
     order(now, 1060, "t1", 3, "received", [["아메리카노", 2, 4500, "샷 추가 · 얼음 적게"], ["크루아상", 1, 10500]], { acceptStage: "waiting", important: { memo: "단골 · 아메리카노는 연하게" }, requestText: "포크 2개 주세요" }),
@@ -102,7 +105,10 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
     order(now, 1069, "counter", 9, "ready", [["딸기 케이크", 1, 7500]], { serviceMode: "takeout", tableLabel: "포장", paymentStatus: "manual_paid", paymentMethod: "manual_card" }),
   ].filter(() => query.empty !== "1" && !query.guide).concat(
     // 이용가이드 카드 결제 장면 (2027-01-02): ?guide=before has one table ready to pay, ?guide=after is the same board once paid.
-    query.guide ? [
+    flow ? [
+      order(now, 1055, "t5", 9, "cooking", [["말차 라떼", 2, 6000], ["레몬 마들렌", 1, 3000]]),
+      ...(flow === "none" ? [] : [order(now, 1056, "t2", 1, flow === "new" ? "received" : flow, [["아메리카노", 2, 4000, "샷 추가"], ["버터 크루아상", 1, 3800]], flow === "new" ? { acceptStage: "waiting" } : flow === "ready" ? { nextStatus: "served" } : {})]),
+    ] : query.guide ? [
       order(now, 1055, "t5", 6, "cooking", [["라자냐", 1, 21000], ["탄산수", 2, 3000]]),
       order(now, 1056, "t7", 4, "ready", [["트러플 파스타", 1, 24000]]),
       ...(query.guide === "before" ? [order(now, 1054, "t2", 9, "served", [["아메리카노", 2, 4500], ["크루아상", 1, 4500]])] : []),
@@ -110,17 +116,17 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
   ).map(item => ({ ...item, tableLabel: floorPlan.points.find(point => point.id === item.tableId)?.label ?? item.tableLabel }));
   const items: AmOpsNavItem[] = [
     { key: "home", label: "요약", group: "home", href: "#" },
-    { key: "orders", label: "카운터", group: "live", href: "#", active: true, count: 2 },
-    { key: "kitchen", label: "주방", group: "live", href: "#", count: 5 },
+    { key: "orders", label: "카운터", group: "live", href: "#", active: true, count: flow ? (flow === "new" ? 1 : 0) : 2 },
+    { key: "kitchen", label: "주방", group: "live", href: "#", count: flow ? 1 : 5 },
     { key: "pickup", label: "픽업 요청", group: "live", href: "#" },
-    { key: "calls", label: "호출 처리", group: "live", href: "#", count: 2 },
+    { key: "calls", label: "호출 처리", group: "live", href: "#", count: flow ? 0 : 2 },
     { key: "tables", label: "테이블 배치", group: "manage", href: "#" },
     { key: "sales", label: "매출", group: "manage", href: "#" },
     { key: "settings", label: "설정", group: "manage", href: "#" },
   ];
   return <AmOpsShell canvas="muted" look="editorial" title="카운터" items={items}
-    tabs={<OperationFeatureNavigation menuId={SITE} feature="orders" orderHistory={history} historyAvailable canConfigure count={7} />}
-    brand={<AmOpsBrandMark name="메종 마레 성수" colorKey={SITE} />}
+    tabs={<OperationFeatureNavigation menuId={SITE} feature="orders" orderHistory={history} historyAvailable canConfigure count={flow ? (flow === "none" ? 1 : 2) : 7} />}
+    brand={<AmOpsBrandMark name={store} colorKey={SITE} />}
     status={<>
       <OperationsDashboardRefresh live poll={false} renderedAt={now} />
       <AmOpsState on control><OperationFeatureToggle menuId={SITE} feature="orders" enabled canEnable activeTablesReady toolbarLabel="주문 받기" /></AmOpsState>
@@ -128,9 +134,9 @@ export default async function CounterFixture({ searchParams }: { searchParams: P
       <AmOpsClock />
       <AmOpsFullscreen labelled={false} />
     </>}
-    account={<AmOpsAccount userId="00000000-0000-4000-8000-0000000000aa" email="owner@example.com" name="김사장" avatarUrl={null} owner />} selector={<span className="am-ops-site-name">메종 마레 성수</span>}>
+    account={<AmOpsAccount userId="00000000-0000-4000-8000-0000000000aa" email="owner@example.com" name="김사장" avatarUrl={null} owner />} selector={<span className="am-ops-site-name">{store}</span>}>
     <WindowsConnectorBridge />
-    <OrderDashboard menuSiteId={SITE} menuSiteName="메종 마레 성수" orders={orders} floorPlan={floorPlan} autoRefresh={false}
+    <OrderDashboard menuSiteId={SITE} menuSiteName={store} orders={orders} floorPlan={floorPlan} autoRefresh={false}
       view={history
         ? { kind: "history", filters: {} as never, totalCount: orders.length, olderCursor: null, newerCursor: null, tables: [], rooms: [{ id: "hall", name: "1층 홀" }, { id: "terrace", name: "테라스" }], handlers: [] }
         : { kind: "current", filters: {} as never, totalCount: null, olderCursor: null, newerCursor: null, tables: [] }}
