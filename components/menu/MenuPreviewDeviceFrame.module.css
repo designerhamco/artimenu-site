@@ -24,7 +24,7 @@
 .workspace[data-preview-device="pc"] .frame { border-width: 12px; border-radius: 10px; }
 .monitorStand { position: absolute; left: 0; transform-origin: top left; pointer-events: none; }
 .monitorStand::before, .monitorStand::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); }
-.monitorStand::before { top: 0; width: 220px; height: 70px; background: linear-gradient(#a1a1aa, #d4d4d8); }
+.monitorStand::before { top: 0; width: 220px; height: 42px; background: linear-gradient(#a1a1aa, #d4d4d8); }
 .monitorStand::after { bottom: 0; width: 420px; height: 14px; border-radius: 8px 8px 0 0; background: #c4c4ca; }
 /* Phones have no room for a monitor: the screen alone on white. */
 @media (max-width: 767px), (max-width: 959px) and (max-height: 480px) {

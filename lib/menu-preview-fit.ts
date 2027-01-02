@@ -1,4 +1,4 @@
-import type { MenuPreviewDevice } from "./menu-preview-devices";
+import { MENU_PREVIEW_DEVICES, type MenuPreviewDevice } from "./menu-preview-devices";
 
 /** Presentation limits belong to the shared shell, never the menu renderer. */
 export const MENU_PREVIEW_PRESENTATION = {
@@ -25,7 +25,7 @@ function isSidewaysPhone(width: number, height: number) {
 }
 
 /** The monitor a PC preview stands in (2027-01-03): its bezel, and the stand below it. Measured on the unscaled screen. */
-export const PC_PREVIEW_MONITOR = { bezel: 12, stand: 84 } as const;
+export const PC_PREVIEW_MONITOR = { bezel: 12, stand: 56 } as const;
 
 /** Fit the whole device screen into the canvas; renderer rules stay independent. A wall-mounted Display has no stand. */
 export function fitMenuPreviewFrame(available: { width: number; height: number; viewportWidth?: number; viewportHeight?: number; device?: MenuPreviewDevice; wallMounted?: boolean }, frame: { width: number; height: number }) {
@@ -44,7 +44,12 @@ export function fitMenuPreviewFrame(available: { width: number; height: number; 
   const width = frame.width + border * 2;
   const height = frame.height + border * 2;
   const policy = getMenuPreviewPresentation(available.viewportWidth, available.device);
-  const scale = Math.max(0, Math.min(available.width * policy.widthRatio / width, available.height * policy.heightRatio / (height + stand), policy.maxScale));
+  // A tablet or phone is never drawn at a larger scale than the PC in the same window, so the devices keep their real size order.
+  const pcScale = available.device === "pc" || viewportWidth < MENU_PREVIEW_PRESENTATION.compactBreakpoint ? Infinity : Math.min(
+    available.width / (MENU_PREVIEW_DEVICES.pc.width + PC_PREVIEW_MONITOR.bezel * 2),
+    available.height / (MENU_PREVIEW_DEVICES.pc.height + PC_PREVIEW_MONITOR.bezel * 2 + PC_PREVIEW_MONITOR.stand),
+  );
+  const scale = Math.max(0, Math.min(available.width * policy.widthRatio / width, available.height * policy.heightRatio / (height + stand), policy.maxScale, pcScale));
   return { width, height, scale, displayWidth: width * scale, displayHeight: (height + stand) * scale, stand };
 }
 

@@ -3,7 +3,7 @@ import test from "node:test";
 import { fitMenuPreviewFrame, getPreviewOffset } from "./menu-preview-fit";
 import { getMenuPreviewFrame } from "./menu-preview-devices";
 
-test("tablet and phone fill the canvas with preserved source ratios and a wide-screen ceiling", () => {
+test("tablet and phone fit the canvas with preserved source ratios and a wide-screen ceiling", () => {
   for (const device of ["tablet", "mobile"] as const) for (const orientation of ["landscape", "portrait"] as const) {
     const frame=getMenuPreviewFrame(device,orientation), original={...frame};
     for (const [width,height] of [[288,600],[736,900],[1360,856],[2900,1300],[7000,4000]]) {
@@ -11,7 +11,8 @@ test("tablet and phone fill the canvas with preserved source ratios and a wide-s
       assert.ok(fit.displayWidth<=width+1e-6 && fit.displayHeight<=height+1e-6);
       assert.ok(Math.abs(fit.displayWidth/fit.displayHeight-fit.width/fit.height)<1e-6);
       assert.ok(fit.scale<=1.25);
-      assert.ok(Math.abs(fit.displayWidth-width)<1e-6 || Math.abs(fit.displayHeight-height)<1e-6 || fit.scale===1.25);
+      const pc=fitMenuPreviewFrame({width,height,viewportWidth:width,device:"pc"},getMenuPreviewFrame("pc","landscape"));
+      assert.ok(Math.abs(fit.displayWidth-width)<1e-6 || Math.abs(fit.displayHeight-height)<1e-6 || fit.scale===1.25 || Math.abs(fit.scale-pc.scale)<1e-6);
       assert.deepEqual(frame,original);
     }
   }
@@ -21,7 +22,7 @@ test("PC shows the whole 1440 by 900 screen in a monitor in any desktop or table
   const frame=getMenuPreviewFrame("pc","landscape");
   for (const [width,height] of [[768,1180],[1024,700],[1398,643],[1440,900],[3440,1440]]) {
     const fit=fitMenuPreviewFrame({width,height,viewportWidth:width,viewportHeight:height+80,device:"pc"},frame);
-    assert.deepEqual([fit.width,fit.height,fit.stand],[1464,924,84]);
+    assert.deepEqual([fit.width,fit.height,fit.stand],[1464,924,56]);
     assert.ok(fit.displayWidth<=width+1e-6 && fit.displayHeight<=height+1e-6);
     assert.ok(Math.abs(fit.displayWidth-width)<1e-6 || Math.abs(fit.displayHeight-height)<1e-6);
   }
@@ -56,4 +57,13 @@ test("a Display is wall-mounted: the same bezel without the PC stand", () => {
   const fit=fitMenuPreviewFrame({width:1400,height:700,viewportWidth:1440,viewportHeight:800,device:"pc",wallMounted:true},getMenuPreviewFrame("pc","landscape"));
   assert.deepEqual([fit.width,fit.height,fit.stand],[1464,924,0]);
   assert.ok(Math.abs(fit.displayHeight-700)<1e-6);
+});
+
+test("in one window the PC looks larger than the tablet and the tablet larger than the phone", () => {
+  for (const [width,height] of [[744,953],[993,679],[1396,624],[1940,889],[3376,1177]]) {
+    const size=(device:"pc"|"tablet"|"mobile")=>{const fit=fitMenuPreviewFrame({width,height,viewportWidth:width+44,viewportHeight:height+102,device},getMenuPreviewFrame(device,"landscape"));return [fit.width*fit.scale,fit.height*fit.scale];};
+    const pc=size("pc"), tablet=size("tablet"), phone=size("mobile");
+    assert.ok(pc[0]>tablet[0] && pc[1]>tablet[1]);
+    assert.ok(tablet[0]>phone[0]);
+  }
 });
