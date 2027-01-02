@@ -100,8 +100,12 @@ for (const [templateKey, designId] of cases) {
       ...sale, targets: sale.items.map(target => ({ menuItemId: target.menuItemId, itemName: target.menuItemId, priceColumnId: target.priceColumnId })),
     })));
     if (overlap) problems.push(overlap);
+    // A sample sale that runs all day must not promise hours ("매일 오전 11시부터 2시까지"): bought menus show it as is.
+    const claimsHours = (value: string | null | undefined) => /\d|매일|평일|점심|(?<!브)런치|모닝딜|해피아워|every day|daily|weekday|lunch|happy hour|每天|平日|毎日|(?<!ブ)ランチ|ハッピーアワー/i.test(value ?? "");
+    for (const sale of data.timeSales) if (sale.scheduleType === "once" && (claimsHours(sale.displayText) || claimsHours(sale.badgeText))) problems.push(`하루 종일 할인인데 시간 문구: ${sale.badgeText} ${sale.displayText}`);
     for (const locale of TRANSLATABLE_LOCALES) {
       const localized = applyStarterPreviewLocalization(data, locale);
+      for (const sale of localized.timeSales) if (sale.scheduleType === "once" && (claimsHours(sale.displayText) || claimsHours(sale.badgeText))) problems.push(`${locale} 하루 종일 할인인데 시간 문구: ${sale.badgeText} ${sale.displayText}`);
       for (const widget of localized.widgets ?? []) {
         text(`${locale} 위젯 제목`, widget.title, MAX_MENU_WIDGET_TITLE_LENGTH);
         text(`${locale} 위젯 내용`, widget.description, MAX_MENU_WIDGET_DESCRIPTION_LENGTH);

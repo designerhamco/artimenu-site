@@ -52,12 +52,12 @@ export const CAFE_DESIGN_A_STITCH_SAMPLE = {
   time_sales: [
     {
       key: "americano-morning-deal",
-      name: "아메리카노 모닝딜",
+      name: "아메리카노 시즌 특가",
       schedule_type: "once",
-      badge_text: "모닝딜",
+      badge_text: "시즌 특가",
       badge_background_color: REAL_MATCHA_ACCENT,
       time_display_mode: "message",
-      time_display_text: "매일 오전 8시부터 10시까지",
+      time_display_text: "이번 시즌에만",
       targets: [
         { target_item_key: "americano", target_item_name: "아메리카노", target_price_column_key: "hot", sale_price: 2500 },
         { target_item_key: "americano", target_item_name: "아메리카노", target_price_column_key: "ice", sale_price: 3000 },

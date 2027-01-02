@@ -148,6 +148,7 @@ import {
   normalizeTimeSaleDisplayMode,
   parseTimeSalePriceInputToWon,
   countsTowardTimeSaleLimit,
+  getSavedTimeSalePriceDraft,
   isSavedTimeSaleSwitchedOn,
   shouldIncludeMenuTimeSaleSaveEntry,
   toLocalDateTimeInputValue,
@@ -816,8 +817,7 @@ function toItemTimeSaleDraft(timeSale?: MenuEditorTimeSale | null): ItemTimeSale
       targetId: item.id,
       itemId: item.menuItemId,
       priceColumnId: item.priceColumnId,
-      salePrice: item.salePriceLabel?.trim() || (item.salePrice == null ? "" : String(item.salePrice)),
-      salePriceLabel: item.salePriceLabel,
+      ...getSavedTimeSalePriceDraft(item),
       visible: item.visible,
     }));
   const singleTarget = targets.find((target) => target.priceColumnId === null) ?? targets[0];
@@ -850,8 +850,7 @@ function toTimeSaleManagementTargetDraft(
     targetId: target.id,
     itemId: target.menuItemId,
     priceColumnId: target.priceColumnId,
-    salePrice: target.salePriceLabel?.trim() || (target.salePrice == null ? "" : String(target.salePrice)),
-    salePriceLabel: target.salePriceLabel,
+    ...getSavedTimeSalePriceDraft(target),
     visible: target.visible,
   };
 }
@@ -9130,8 +9129,7 @@ export default function MenuManagementSection({
           targetId: null,
           itemId: target.itemId,
           priceColumnId: target.priceColumnId,
-          salePrice: String(target.salePrice),
-          salePriceLabel: target.salePriceLabel ?? null,
+          ...getSavedTimeSalePriceDraft(target),
           visible: target.visible,
         } satisfies ItemTimeSaleTargetDraft));
         ownerItemDraft.timeSale = {
@@ -9511,8 +9509,7 @@ export default function MenuManagementSection({
         targetId: null,
         itemId: target.menuItemId,
         priceColumnId: target.priceColumnId,
-        salePrice: String(target.salePrice ?? ""),
-        salePriceLabel: target.salePriceLabel,
+        ...getSavedTimeSalePriceDraft(target),
         visible: target.visible,
       } satisfies ItemTimeSaleTargetDraft));
       nextItemDrafts[timeSale.ownerItemId].timeSale = {

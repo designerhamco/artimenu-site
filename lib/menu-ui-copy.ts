@@ -56,6 +56,7 @@ export const MENU_UI_COPY: Record<string, readonly [string, string, string]> = {
   "그린 샐러드 특별가": ["Green salad special", "グリーンサラダ特別価格", "田园沙拉特价"],
   "초콜릿 브라우니 특별가": ["Chocolate brownie special", "ブラウニー特別価格", "巧克力布朗尼特价"],
   "특별가": ["SPECIAL", "特別価格", "特价"],
+  "이번 시즌에만": ["This season only", "今シーズン限定", "仅限本季"],
   "매일 오전 11시부터 오후 2시까지": ["Daily from 11 AM to 2 PM", "毎日11時から14時まで", "每天上午11点至下午2点"],
 
   "주문 이용 시간 만료": ["Ordering time expired", "注文受付時間が終了しました", "下单时间已到期"],
@@ -223,6 +224,7 @@ export const MENU_UI_COPY: Record<string, readonly [string, string, string]> = {
   "시그니처": ["Signature", "シグネチャー", "招牌"],
   "SALE": ["SALE", "割引", "优惠"],
   "TIME SALE": ["TIME SALE", "タイムセール", "限时优惠"],
+  "SPECIAL": ["SPECIAL", "スペシャル", "特惠"],
   "HAPPY HOUR": ["HAPPY HOUR", "ハッピーアワー", "欢乐时光"],
   "LAST CALL": ["LAST CALL", "ラストチャンス", "最后优惠"],
   "BEST": ["BEST", "人気", "人气"],

@@ -253,7 +253,7 @@ test("starter-specific image and promotion presentation stays intentional", () =
   const roundBarBites = roundFocus.pages[0]?.categories.find((category) => category.key === "bar-bites");
   assert.equal(roundBarBites?.items.length, 4);
   assert.equal(roundBarBites?.items.every((item) => Boolean(item.image_url)), true);
-  assert.deepEqual(roundFocus.time_sales?.map((sale) => sale.badge_text), ["HAPPY HOUR", "LAST CALL"]);
+  assert.deepEqual(roundFocus.time_sales?.map((sale) => sale.badge_text), ["SPECIAL", "LAST CALL"]);
   assert.equal(roundFocus.time_sales?.every((sale) => sale.badge_background_color === "#F47A32"), true);
   assert.equal(
     Object.values(TEMPLATE_BADGE_STYLE_PRESETS.cafe_round_focus_a ?? {}).every(
@@ -263,7 +263,7 @@ test("starter-specific image and promotion presentation stays intentional", () =
   );
   const roundTranslations = getSinglePageStarterTranslations("cafe_round_focus_a");
   for (const locale of ["en", "zh", "ja"] as const) {
-    assert.equal(roundTranslations?.[locale].promotions["classic-highball-happy-hour"]?.badgeText, translateMenuText("HAPPY HOUR", locale));
+    assert.equal(roundTranslations?.[locale].promotions["classic-highball-happy-hour"]?.badgeText, translateMenuText("SPECIAL", locale));
     assert.equal(roundTranslations?.[locale].promotions["truffle-fries-last-call"]?.badgeText, translateMenuText("LAST CALL", locale));
   }
   const roundFocusLastBlock = roundFocus.mixed_content_order?.at(-1);
@@ -290,7 +290,7 @@ test("starter-specific image and promotion presentation stays intentional", () =
   assert.equal(mochaSignatureItems.find((item) => item.key === "hazelnut-cream-latte")?.badge_label, "베스트");
   const mochaTranslations = getSinglePageStarterTranslations("cafe_mocha_forest_a");
   for (const locale of ["en", "zh", "ja"] as const) {
-    assert.equal(mochaTranslations?.[locale].promotions["americano-morning-deal"]?.badgeText, ({en:"MORNING DEAL",zh:"早晨优惠",ja:"モーニング"} as const)[locale]);
+    assert.equal(mochaTranslations?.[locale].promotions["americano-morning-deal"]?.badgeText, ({en:"SEASON OFFER",zh:"季节特惠",ja:"シーズン特価"} as const)[locale]);
     assert.equal(mochaTranslations?.[locale].promotions["dark-chocolate-brownie-closeout"]?.badgeText, ({en:"LAST BATCH",zh:"即将售罄",ja:"まもなく完売"} as const)[locale]);
   }
   const mochaForestLastBlock = mochaForest.mixed_content_order?.at(-1);

@@ -38,7 +38,7 @@ export const TORICLUB_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "tsukune-today": { badgeText: "TODAY" },
-      "draft-beer-happy-hour": { badgeText: "HAPPY HOUR", timeDisplayText: "Every day 5 PM–7 PM" },
+      "draft-beer-happy-hour": { badgeText: "SEASON OFFER", timeDisplayText: "This season only" },
     },
   },
   zh: {
@@ -78,7 +78,7 @@ export const TORICLUB_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "tsukune-today": { badgeText: "仅限今日" },
-      "draft-beer-happy-hour": { badgeText: "欢乐时光", timeDisplayText: "每天下午5点–7点" },
+      "draft-beer-happy-hour": { badgeText: "季节特惠", timeDisplayText: "仅限本季" },
     },
   },
   ja: {
@@ -118,7 +118,7 @@ export const TORICLUB_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "tsukune-today": { badgeText: "本日限り" },
-      "draft-beer-happy-hour": { badgeText: "ハッピーアワー", timeDisplayText: "毎日 17時〜19時" },
+      "draft-beer-happy-hour": { badgeText: "シーズン特価", timeDisplayText: "今シーズン限定" },
     },
   },
 };

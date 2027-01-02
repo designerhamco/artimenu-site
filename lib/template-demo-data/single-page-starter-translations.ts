@@ -43,13 +43,13 @@ export type SinglePageStarterTranslationBundle = Record<SinglePageStarterTransla
 
 const COMMON_PROMOTIONS = {
   en: {
-    "americano-morning-deal": { badgeText: "MORNING DEAL", timeDisplayText: "Daily from 8 AM to 10 AM" },
+    "americano-morning-deal": { badgeText: "SEASON OFFER", timeDisplayText: "This season only" },
   },
   zh: {
-    "americano-morning-deal": { badgeText: "早晨优惠", timeDisplayText: "每天上午8点至10点" },
+    "americano-morning-deal": { badgeText: "季节特惠", timeDisplayText: "仅限本季" },
   },
   ja: {
-    "americano-morning-deal": { badgeText: "モーニング", timeDisplayText: "毎日午前8時から10時まで" },
+    "americano-morning-deal": { badgeText: "シーズン特価", timeDisplayText: "今シーズン限定" },
   },
 } satisfies Record<SinglePageStarterTranslationLocale, Record<string, StarterPromotionTranslationCopy>>;
 
@@ -244,7 +244,7 @@ const MOCHA_FOREST_TRANSLATIONS: SinglePageStarterTranslationBundle = {
       "hazelnut-cookie": { name: "Hazelnut Cookie", description: "A crisp cookie with toasted hazelnuts and chocolate." },
     },
     promotions: {
-      "americano-morning-deal": { badgeText: "MORNING DEAL", timeDisplayText: "Daily from 8 AM to 10 AM" },
+      "americano-morning-deal": { badgeText: "SEASON OFFER", timeDisplayText: "This season only" },
       "dark-chocolate-brownie-closeout": { badgeText: "LAST BATCH" },
     },
   },
@@ -291,7 +291,7 @@ const MOCHA_FOREST_TRANSLATIONS: SinglePageStarterTranslationBundle = {
       "hazelnut-cookie": { name: "榛子曲奇", description: "加入烤榛子与巧克力的香脆曲奇。" },
     },
     promotions: {
-      "americano-morning-deal": { badgeText: "早晨优惠", timeDisplayText: "每天上午8点至10点" },
+      "americano-morning-deal": { badgeText: "季节特惠", timeDisplayText: "仅限本季" },
       "dark-chocolate-brownie-closeout": { badgeText: "即将售罄" },
     },
   },
@@ -338,7 +338,7 @@ const MOCHA_FOREST_TRANSLATIONS: SinglePageStarterTranslationBundle = {
       "hazelnut-cookie": { name: "ヘーゼルナッツクッキー", description: "ローストナッツとチョコを加えた香ばしいクッキー。" },
     },
     promotions: {
-      "americano-morning-deal": { badgeText: "モーニング", timeDisplayText: "毎日午前8時から10時まで" },
+      "americano-morning-deal": { badgeText: "シーズン特価", timeDisplayText: "今シーズン限定" },
       "dark-chocolate-brownie-closeout": { badgeText: "まもなく完売" },
     },
   },
@@ -497,7 +497,7 @@ const VAN_GOGH_TRANSLATIONS: SinglePageStarterTranslationBundle = {
       espresso: { name: "Espresso", description: "A short, intense Italian espresso, just right at the end of a meal" },
     },
     promotions: {
-      "carbonara-lunch": { badgeText: "PRANZO", timeDisplayText: "Weekdays 11:30 AM to 2 PM" },
+      "carbonara-lunch": { badgeText: "SPECIALE", timeDisplayText: "This season only" },
       "tiramisu-last-call": { badgeText: "LAST CALL" },
     },
   },
@@ -542,7 +542,7 @@ const VAN_GOGH_TRANSLATIONS: SinglePageStarterTranslationBundle = {
       espresso: { name: "浓缩咖啡", description: "适合餐后饮用、浓郁短萃的意式浓缩咖啡" },
     },
     promotions: {
-      "carbonara-lunch": { badgeText: "午餐", timeDisplayText: "平日午餐 11:30 至 14:00" },
+      "carbonara-lunch": { badgeText: "特惠", timeDisplayText: "仅限本季" },
       "tiramisu-last-call": { badgeText: "最后点单" },
     },
   },
@@ -587,7 +587,7 @@ const VAN_GOGH_TRANSLATIONS: SinglePageStarterTranslationBundle = {
       espresso: { name: "エスプレッソ", description: "食後に飲みたい、濃く短いイタリア式のエスプレッソです" },
     },
     promotions: {
-      "carbonara-lunch": { badgeText: "ランチ", timeDisplayText: "平日ランチ 11:30〜14:00" },
+      "carbonara-lunch": { badgeText: "スペシャル", timeDisplayText: "今シーズン限定" },
       "tiramisu-last-call": { badgeText: "ラストオーダー" },
     },
   },
@@ -635,7 +635,7 @@ const ROUND_FOCUS_TRANSLATIONS: SinglePageStarterTranslationBundle = {
       "blood-orange-spritz": { name: "Blood Orange Spritz", description: "Bright blood orange meets crisp sparkling wine." },
     },
     promotions: {
-      "classic-highball-happy-hour": { badgeText: "HAPPY HOUR", timeDisplayText: "Daily from 6 PM to 8 PM" },
+      "classic-highball-happy-hour": { badgeText: "SPECIAL", timeDisplayText: "This season only" },
       "truffle-fries-last-call": { badgeText: "LAST CALL" },
     },
   },
@@ -680,7 +680,7 @@ const ROUND_FOCUS_TRANSLATIONS: SinglePageStarterTranslationBundle = {
       "blood-orange-spritz": { name: "血橙气泡鸡尾酒", description: "血橙果香与清爽气泡酒的相遇。" },
     },
     promotions: {
-      "classic-highball-happy-hour": { badgeText: "欢乐时光", timeDisplayText: "每天晚上6点至8点" },
+      "classic-highball-happy-hour": { badgeText: "特惠", timeDisplayText: "仅限本季" },
       "truffle-fries-last-call": { badgeText: "最后优惠" },
     },
   },
@@ -725,7 +725,7 @@ const ROUND_FOCUS_TRANSLATIONS: SinglePageStarterTranslationBundle = {
       "blood-orange-spritz": { name: "ブラッドオレンジスプリッツ", description: "ブラッドオレンジとスパークリングワインの爽やかな出会い。" },
     },
     promotions: {
-      "classic-highball-happy-hour": { badgeText: "ハッピーアワー", timeDisplayText: "毎日午後6時から8時まで" },
+      "classic-highball-happy-hour": { badgeText: "スペシャル", timeDisplayText: "今シーズン限定" },
       "truffle-fries-last-call": { badgeText: "ラストチャンス" },
     },
   },
@@ -770,7 +770,7 @@ const LOOP_BAGEL_TRANSLATIONS: SinglePageStarterTranslationBundle = {
       "strawberry-cream-cheese": { name: "Strawberry Cream Cheese", description: "" },
     },
     promotions: {
-      "egg-cheese-morning-deal": { badgeText: "SALE", timeDisplayText: "Daily from 8 AM to 10 AM" },
+      "egg-cheese-morning-deal": { badgeText: "SALE", timeDisplayText: "This season only" },
       "plain-cream-cheese-closeout": { badgeText: "SALE", timeDisplayText: "" },
     },
   },
@@ -812,7 +812,7 @@ const LOOP_BAGEL_TRANSLATIONS: SinglePageStarterTranslationBundle = {
       "strawberry-cream-cheese": { name: "草莓奶油奶酪", description: "" },
     },
     promotions: {
-      "egg-cheese-morning-deal": { badgeText: "优惠", timeDisplayText: "每天上午8点至10点" },
+      "egg-cheese-morning-deal": { badgeText: "优惠", timeDisplayText: "仅限本季" },
       "plain-cream-cheese-closeout": { badgeText: "优惠", timeDisplayText: "" },
     },
   },
@@ -854,7 +854,7 @@ const LOOP_BAGEL_TRANSLATIONS: SinglePageStarterTranslationBundle = {
       "strawberry-cream-cheese": { name: "ストロベリークリームチーズ", description: "" },
     },
     promotions: {
-      "egg-cheese-morning-deal": { badgeText: "割引", timeDisplayText: "毎日午前8時から10時まで" },
+      "egg-cheese-morning-deal": { badgeText: "割引", timeDisplayText: "今シーズン限定" },
       "plain-cream-cheese-closeout": { badgeText: "割引", timeDisplayText: "" },
     },
   },

@@ -60,7 +60,7 @@ export function buildStandardDesignStarter(source: StarterPreset, designId?: str
       { key: "basic-dessert-special", name: "초콜릿 브라우니 특별가", item: "chocolate-brownie", itemName: "초콜릿 브라우니", price: 4000 },
     ];
     preset.time_sales = preset.time_sales?.map((sale, index) => ({ ...sale, key: targets[index].key, name: targets[index].name,
-      badge_text: "특별가", time_display_text: "매일 오전 11시부터 오후 2시까지",
+      badge_text: "특별가", time_display_text: "이번 시즌에만",
       targets: [{ target_item_key: targets[index].item, target_item_name: targets[index].itemName, sale_price: targets[index].price }],
     }));
   } else {
