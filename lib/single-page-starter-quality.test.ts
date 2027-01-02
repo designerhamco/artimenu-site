@@ -203,7 +203,8 @@ test("starter-specific image and promotion presentation stays intentional", () =
     assert.equal(loopTranslations?.[locale].promotions["plain-cream-cheese-closeout"]?.badgeText, translateMenuText("SALE", locale));
   }
   assert.deepEqual(loopBagel.time_sales?.[1]?.targets, [
-    { target_item_key: "plain-cream-cheese", target_item_name: "플레인 크림치즈", sale_price: 1000 },
+    { target_item_key: "plain-cream-cheese", target_item_name: "플레인 크림치즈", target_price_column_key: "40g", sale_price: 1000 },
+    { target_item_key: "plain-cream-cheese", target_item_name: "플레인 크림치즈", target_price_column_key: "80g", sale_price: 1500 },
   ]);
   assert.equal(
     loopBagel.featured_slides?.some(
