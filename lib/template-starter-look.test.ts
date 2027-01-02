@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { catalogDesigns } from "./catalog-designs";
 import { isAubeTableTemplate } from "./aube-table";
@@ -24,6 +25,7 @@ function look(key: string, settings: unknown, page: unknown) {
     text: resolvedMenuTextColors(page, isAubeTableTemplate(key)),
     decorations: readMenuDecorations(page),
     shapes: resolveMenuAppearance(page, key),
+    cover: isAubeTableTemplate(key) ? record(page).multi_page_cover_background_color ?? null : null,
     coverText: record(record(page).design).coverDescriptionColor ?? null,
   }));
 }
@@ -38,9 +40,10 @@ test("템플릿을 교체하거나 디자인을 초기화하면 새로 산 메�
     const other = buildStarterPreviewData(from.templateKey as TemplateKey).menuSite;
     const swapped = buildMenuDesignMutation({ settings: { ...record(other.settings), menu_design_id: from.id }, pageSettings: other.page_settings, templateKey: from.templateKey, brandColor: null, targetId: design.id });
     assert.deepEqual(look(key, swapped.settings, swapped.pageSettings), bought, `${design.id} 교체`);
-    const messy = { ...record(site.page_settings), design: { backgroundColor: "#123456", chipColors: { generalBackground: "#FF0000" }, textColors: { category: "#00FF00" } } };
+    const messy = { ...record(site.page_settings), multi_page_cover_background_color: "#123456", multi_page_cover_background_opacity: 33, design: { backgroundColor: "#123456", chipColors: { generalBackground: "#FF0000" }, textColors: { category: "#00FF00" } } };
     const reset = buildMenuDesignReset(key, { menu_design_id: design.id, badge_styles: { best: { background_color: "#FF0000", text_color: "#00FF00" } } }, messy);
     assert.deepEqual(look(key, reset.settings, reset.pageSettings), bought, `${design.id} 초기화`);
+    if (isAubeTableTemplate(key)) assert.equal(record(reset.pageSettings).multi_page_cover_background_opacity, record(site.page_settings).multi_page_cover_background_opacity, `${design.id} 커버 진하기`);
   }
 });
 
@@ -53,4 +56,11 @@ test("직접 고른 색은 다른 템플릿에 다녀와도 그대로다", () =>
 
 test("예전 템플릿 이름이어도 기본 색을 읽을 때 멈추지 않는다", () => {
   for (const key of TEMPLATE_CATEGORIES.flatMap(category => category.templates.map(template => template.key))) assert.ok(getTemplateStarterLook(key).design, key);
+});
+
+test("베이직·다이닝·디스플레이 모두 디자인 초기화 버튼이 저장으로 이어진다", () => {
+  const page = readFileSync("app/mypage/menus/[menuId]/edit/page.tsx", "utf8");
+  assert.match(page, /const usesDesignEditor = useBasicEditorLayout \|\| isAubeTable \|\| isDisplayMenuTemplate\(site\.template_key\);/);
+  // Every tab form passes the pending reset on to its save action.
+  assert.equal(page.match(/pendingDesignReset && <input type="hidden" name="basic_design_reset"/g)?.length, page.match(/<form id="design-settings-form"/g)?.length);
 });
