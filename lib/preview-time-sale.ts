@@ -10,3 +10,18 @@ export function buildPreviewTimeSale(data: MenuPageData, sample: MenuPageData["i
     items: targets.map(({ priceColumnId, price }, index) => ({ id: `catalog-preview-sale-item${index || ""}`, menuItemId: sample.id, priceColumnId, salePrice: Math.round(price * 0.9 / 100) * 100, salePriceLabel: null, visible: true })),
   };
 }
+
+const PREVIEW_SALE_HEAD_START_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Catalog preview page only: a running sample sale counts as started a day ago, so a visitor whose clock is slow
+ * still sees it. The end stays put. Never use it on rows that get saved: a restored sale lasts from its start to its end.
+ */
+export function startPreviewSalesEarlier<T extends Pick<MenuPageData, "timeSales" | "initialNowMs">>(data: T): T {
+  return {
+    ...data,
+    timeSales: data.timeSales.map(sale => Date.parse(sale.startsAt) <= data.initialNowMs
+      ? { ...sale, startsAt: new Date(Math.min(Date.parse(sale.startsAt), data.initialNowMs - PREVIEW_SALE_HEAD_START_MS)).toISOString() }
+      : sale),
+  };
+}

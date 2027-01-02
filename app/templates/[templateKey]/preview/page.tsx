@@ -16,6 +16,7 @@ import previewDisplayStyles from "@/components/menu/template-preview-display.mod
 import { getDefaultDesignReview, isAlbumMenuDesign } from "@/lib/menu-design-policy";
 import { getTemplatePreviewOptionOverride, getTemplatePreviewOptions } from "@/lib/template-preview-options";
 import { applyTemplatePreviewOptions } from "@/lib/template-preview-data";
+import { startPreviewSalesEarlier } from "@/lib/preview-time-sale";
 import type { OrderCallEntryConfig } from "@/components/public-menu/order-call/types";
 import { applyPagedMatchaFixture } from "@/lib/template-demo-data/paged-matcha";
 import { buildInteractivePreviewConfig } from "@/lib/preview-order-config";
@@ -1175,6 +1176,7 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
   const designDefaults = previewDesignDefaults(data);
   data.menuSite.page_settings = menuAppearancePreview(data.menuSite.page_settings, resolvedSearchParams, isAlbumMenuDesign(templateKey, defaultDesign?.id)) as typeof data.menuSite.page_settings;
   data = applyPreviewDesign(data, getFirstParam(resolvedSearchParams.designPreview), isAlbumMenuDesign(templateKey, defaultDesign?.id));
+  data = startPreviewSalesEarlier(data);
   const displayPages = templateKey === "display_menu_a" ? sortMenuPages(data.pages.filter(page => page.visible)).map(page => ({ id: page.id, title: page.title, split: normalizeMenuPageDisplaySettings(page.display_settings).menuLayoutType === "split_image_menu" })) : undefined;
   if (!isActualView && (usesDevicePreviewFrame || templateKey === "display_menu_a")) {
     return <><MenuPreviewDeviceFrame device={device} orientation={orientation} templateKey={templateKey} query={resolvedSearchParams}
