@@ -85,3 +85,21 @@
 /* 공개 상태 (AmPublishScene): side by side on phones too, like the editor on a PC */
 .am .am-es-pane .am-es-publish { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .am .am-es-pane .am-publish-address > strong { flex-basis: 0; }
+
+/* 디자인과 알리기 (AmLookScene): the design editor window over the editor, and the same PC layout on phones */
+.am .am-es-phone[data-top] .am-es-phone-body { transform: scale(1.5); }
+.am .am-es-phone[data-device="tablet"][data-top] .am-es-phone-body { transform: scale(1.22); }
+.am .am-es-phone[data-device="tv"][data-top] .am-es-phone-body { transform: none; }
+.am .am-es-window { position: absolute; inset: 0; background: #f6f6f6; opacity: 0; transition: opacity .3s; }
+.am .am-es-window[data-on] { opacity: 1; }
+.am .am-es-window-world { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; transform-origin: 0 0; transition: transform .6s cubic-bezier(.4, 0, .2, 1); }
+.am .am-es-window-world img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .2s; }
+.am .am-es-window-world img[data-on] { opacity: 1; }
+.am .am-es-window-world i { position: absolute; }
+.am .am-es-pane .am-design-launch { grid-template-columns: 170px minmax(0, 1fr); }
+.am .am-es-pane .am-design-thumb > img { object-position: 50% 0; }
+.am .am-es-pane .am-lang-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.am .am-es-pane .am-l10n-row { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; }
+.am .am-es-pane .am-slide-row { grid-template-columns: 56px minmax(0, 1fr) auto; padding: 12px; }
+.am .am-es-pane .am-slide-thumb { width: 56px; height: 56px; }
+.am .am-es-pane .am-slide-editor { padding: 16px; }
