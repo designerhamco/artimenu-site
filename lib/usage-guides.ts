@@ -310,10 +310,10 @@ export type GuideTrackId = "edit" | "screen" | "shop";
  * 이용가이드의 세 갈래 (2027-01-02, 사용자 확정 시안). 베이직 · 다이닝 · 디스플레이는 메뉴판 편집에서만 나눈다.
  * 화면에 띄우기와 매장 운영은 어느 메뉴판이나 같은 목록이다. 만든 가이드만 적고, 빈 묶음은 두지 않는다.
  */
-export const GUIDE_TRACKS: readonly { id: GuideTrackId; label: string; lead: string; note?: string }[] = [
-  { id: "edit", label: "메뉴판 편집", lead: "메뉴와 디자인을 정해요" },
-  { id: "screen", label: "화면에 띄우기", lead: "태블릿, PC, TV에 보여줘요" },
-  { id: "shop", label: "매장 운영", lead: "주문을 받고 처리해요", note: "베이직과 다이닝 메뉴판에서 쓸 수 있어요." },
+export const GUIDE_TRACKS: readonly { id: GuideTrackId; label: string; note?: string }[] = [
+  { id: "edit", label: "메뉴판 편집" },
+  { id: "screen", label: "화면에 띄우기" },
+  { id: "shop", label: "매장 운영", note: "베이직과 다이닝 메뉴판에서 쓸 수 있어요." },
 ];
 const EDIT_GROUPS: Readonly<Record<GuidePlan, readonly GuideGroup[]>> = {
   basic: [

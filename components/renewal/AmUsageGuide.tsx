@@ -255,6 +255,13 @@ export default function AmUsageGuide({ initialPlan = "basic", help }: { initialP
     }
   }, [openId]);
 
+  // On phones the chosen category stays in sight while the row scrolls sideways.
+  const tracks = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = tracks.current, button = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row && button) row.scrollLeft = button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2;
+  }, [track]);
+
   /** Another track or menu type shows its list. */
   const showList = () => {
     if (!open) return;
@@ -268,17 +275,15 @@ export default function AmUsageGuide({ initialPlan = "basic", help }: { initialP
       <AmSupportTop active="/guides" title="이용가이드" lead="30초 영상으로 하나씩 따라 해 보세요." />
       <div className="am-sup-body">
         <div className="am-sup-wrap am-ug" id="guide-list" ref={top}>
-          <div className="am-ug-tracks" role="group" aria-label="가이드 종류">
+          <div className="am-ug-tracks" ref={tracks} role="group" aria-label="가이드 종류">
             {GUIDE_TRACKS.map(entry => (
-              <button key={entry.id} type="button" aria-pressed={track === entry.id} onClick={() => { setPickedTrack(entry.id); showList(); }}>
-                <strong>{entry.label}</strong><span>{entry.lead}</span>
-              </button>
+              <button key={entry.id} type="button" aria-pressed={track === entry.id} onClick={() => { setPickedTrack(entry.id); showList(); }}>{entry.label}</button>
             ))}
           </div>
           {track === "edit" ? (
-            <div className="am-sup-plan am-ug-plan">
+            <div className="am-ug-plan">
               <p id="guide-plan-label">어떤 메뉴판인가요?</p>
-              <div className="am-sup-seg" role="group" aria-labelledby="guide-plan-label">
+              <div className="am-sup-texttabs" role="group" aria-labelledby="guide-plan-label">
                 {GUIDE_PLANS.map(entry => (
                   <button key={entry.id} type="button" aria-pressed={plan === entry.id} onClick={() => { setPickedPlan(entry.id); showList(); }}>
                     {entry.label}
