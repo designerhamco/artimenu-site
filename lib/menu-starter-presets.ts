@@ -31,7 +31,7 @@ import { DINING_STARTER_SALES } from "@/lib/template-demo-data/dining-sales";
 import type { MenuDecorations } from "@/lib/menu-decorations";
 import { DISPLAY_STARTER_COUNTDOWN_MINUTES, buildDisplayMenuAPreviewData } from "@/lib/template-demo-data/display-menu-a";
 import { buildDisplayDesignerPreviewData, isDisplayDesignerTemplate } from "@/lib/template-demo-data/display-designer-templates";
-import { getNeutralDesignAppearance } from "@/lib/menu-design-mutation";
+import { getNeutralDesignAppearance } from "@/lib/neutral-design-appearance";
 import { buildDisplayStandardPreviewData } from "@/lib/template-demo-data/display-standard";
 import {
   SINGLE_PAGE_STARTER_TRANSLATION_LOCALES,

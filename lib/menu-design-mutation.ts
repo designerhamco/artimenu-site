@@ -3,14 +3,10 @@ import { menuSurfaceRecord, withMenuSurfaceSettings } from "./menu-design-surfac
 import type { Json } from "./supabase/types";
 import { isAubeTableTemplate, getAubeTableDefaultCoverBackgroundColor, getDiningStarterCoverOpacity } from "./aube-table";
 import { getCatalogDesign } from './catalog-designs';
-import { TYPOGRAPHY_ROLE_KEYS } from './template-typography-presets';
-import { BADGE_STYLE_KEYS } from './template-badge-styles';
-import { DISPLAY_MENU_TEMPLATE_KEY, DISPLAY_STARTER_CHIP_COLORS } from './display-menu-design';
+import { getNeutralDesignAppearance } from './neutral-design-appearance';
+import { getTemplateStarterLook } from './template-starter-look';
+export { getNeutralDesignAppearance };
 const record=(value:unknown):Record<string,unknown>=>value&&typeof value==='object'&&!Array.isArray(value)?{...value as Record<string,unknown>}:{};
-export function getNeutralDesignAppearance() {
-  const roles=Object.fromEntries(TYPOGRAPHY_ROLE_KEYS.map(role=>[role,{font_ko_key:'pretendard',font_en_key:'pretendard',size:'inherit',weight:role==='brand'||role==='category'?'bold':role==='supporting'?'regular':'medium',color:role==='supporting'?'#606561':'#191c1b'}]));
-  return {typography:{korean_font_key:'pretendard',english_font_key:'pretendard',font_size_scale_key:'m',typography_roles:roles},badge_styles:Object.fromEntries(BADGE_STYLE_KEYS.map(key=>[key,{background_color:'#191c1b',text_color:'#ffffff'}]))};
-}
 /** Presentation only. Menu items, categories, pages, addresses and subscription
  * fields are deliberately outside this mutation. The caller validates access. */
 export function buildMenuDesignMutation(input:{settings:unknown;pageSettings:unknown;templateKey:string;brandColor:string|null;targetId:string}): {settings:Record<string,unknown>;pageSettings:Record<string,unknown>;brandColor:string|null} {
@@ -19,9 +15,11 @@ export function buildMenuDesignMutation(input:{settings:unknown;pageSettings:unk
   const snapshots=record(settings.menu_design_snapshots);
   snapshots[previous]={design:record(page.design),typography:settings.typography??null,badge_styles:settings.badge_styles??null,brand_color:input.brandColor,...(isAubeTableTemplate(input.templateKey)?{cover_background_color:page.multi_page_cover_background_color}: {})};
   const saved=record(snapshots[design.id]),hasSaved=Object.keys(saved).length>0;
-  const appearance=hasSaved?{typography:saved.typography,badge_styles:saved.badge_styles}:design.kind==='standard'?getNeutralDesignAppearance():{typography:null,badge_styles:null};
+  // First time on a designer template: start with the look of its catalog preview, like a new purchase.
+  const starter=!hasSaved&&design.kind==='designer'?getTemplateStarterLook(design.templateKey):null;
+  const appearance=hasSaved?{typography:saved.typography,badge_styles:saved.badge_styles}:design.kind==='standard'?getNeutralDesignAppearance():{typography:starter?.typography??null,badge_styles:null};
   return {settings:{...settings,...appearance,menu_design_id:design.id,menu_design_snapshots:snapshots},
-    pageSettings:{...page,...(isAubeTableTemplate(design.templateKey)?{multi_page_cover_background_color:hasSaved && typeof saved.cover_background_color === "string"?saved.cover_background_color:design.kind==='standard'?'#FFFFFF':getAubeTableDefaultCoverBackgroundColor(design.templateKey)}:{}),design:hasSaved?record(saved.design):design.kind==='standard'?{backgroundColor:'#ffffff'}:{}},
+    pageSettings:{...page,...(isAubeTableTemplate(design.templateKey)?{multi_page_cover_background_color:hasSaved && typeof saved.cover_background_color === "string"?saved.cover_background_color:design.kind==='standard'?'#FFFFFF':getAubeTableDefaultCoverBackgroundColor(design.templateKey)}:{}),design:hasSaved?record(saved.design):design.kind==='standard'?{backgroundColor:'#ffffff'}:starter?.design??{}},
     brandColor:hasSaved?(typeof saved.brand_color==='string'?saved.brand_color:null):design.kind==='standard'?'#191c1b':null};
 }
 
@@ -42,8 +40,6 @@ export function buildMenuDesignReset(templateKey: string, savedSettings: unknown
   const designSettings = menuSurfaceRecord(pageSettings.design);
   delete designSettings.appearance;
   delete designSettings.chipColors;
-  // 썸머블루 starter chips share one colour; the other Display templates keep theirs in the template badge styles.
-  if (templateKey === DISPLAY_MENU_TEMPLATE_KEY && !getDefaultDesignReview(typeof settings.menu_design_id === "string" ? settings.menu_design_id : undefined, templateKey)) designSettings.chipColors = { ...DISPLAY_STARTER_CHIP_COLORS };
   delete designSettings.patternBands;
   delete designSettings.decorations;
   delete designSettings.backgroundColor;
@@ -58,6 +54,13 @@ export function buildMenuDesignReset(templateKey: string, savedSettings: unknown
   delete designSettings.typography_roles;
   delete designSettings.onePageLayoutShell;
   delete designSettings.one_page_layout_shell;
+  const neutral = getDefaultDesignReview(typeof settings.menu_design_id === "string" ? settings.menu_design_id : undefined, templateKey);
+  // Back to the catalog preview look, the same values a new purchase gets.
+  if (!neutral) {
+    const starter = getTemplateStarterLook(templateKey);
+    Object.assign(designSettings, starter.design);
+    if (starter.typography) settings.typography = starter.typography;
+  }
   if (Object.keys(designSettings).length > 0) {
     pageSettings.design = designSettings;
   } else {
@@ -72,10 +75,10 @@ export function buildMenuDesignReset(templateKey: string, savedSettings: unknown
   delete pageSettings.onePageLayoutShell;
   delete pageSettings.one_page_layout_shell;
 
-  if (getDefaultDesignReview(typeof settings.menu_design_id === "string" ? settings.menu_design_id : undefined, templateKey)) {
-    const neutral = getNeutralDesignAppearance();
-    settings.typography = neutral.typography;
-    settings.badge_styles = neutral.badge_styles;
+  if (neutral) {
+    const appearance = getNeutralDesignAppearance();
+    settings.typography = appearance.typography;
+    settings.badge_styles = appearance.badge_styles;
   }
 
   return { settings: settings as Record<string, Json>, pageSettings: pageSettings as Record<string, Json> };

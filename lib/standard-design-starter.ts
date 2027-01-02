@@ -4,7 +4,7 @@ import type { StarterItem, StarterPreset } from "./menu-starter-presets";
 import { getDefaultDesignReview, type DefaultDesignReview } from "./menu-design-policy";
 import { getDisplayStandardPages, isDisplayStandardDesign } from "./display-standard-sample";
 import { getDefaultDesignOptions } from "./default-design-options";
-import { getNeutralDesignAppearance } from "./menu-design-mutation";
+import { getNeutralDesignAppearance } from "./neutral-design-appearance";
 import { diningSampleNames, getStandardDesignCopy, neutralizeDiningSampleText } from "./standard-design-copy";
 import { translateMenuText } from "./menu-ui-copy";
 import { getStarterSamplePhoto } from "./starter-sample-photos";
