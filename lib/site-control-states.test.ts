@@ -141,7 +141,8 @@ test("content and view controls share three sizes without promoting nested guide
   assert.doesNotMatch(nav, /site-topic-tabs-lg/);
   const guide = read("components/renewal/AmUsageGuide.tsx");
   assert.match(guide, /aria-pressed=\{plan === entry\.id\}/);
-  assert.match(guide, /aria-current=\{current === `\$\{plan\}-\$\{section\.id\}` \? "location" : undefined\}/);
+  // 2027-01-02: the guide list is pictures that open one guide by its address, not a side index.
+  assert.match(guide, /href=\{`#\$\{id\}`\} className="am-ug-card"/);
   assert.doesNotMatch(guide, /className="site-topic-tab"/);
   assert.match(read("components/mypage/menu-editor/LocalizationSection.tsx"), /size="sm" aria-label="번역 항목 선택"/);
   assert.match(read("components/mypage/menu-editor/LocalizationSection.tsx"), /purpose="state"[\s\S]*?purpose="category"/);

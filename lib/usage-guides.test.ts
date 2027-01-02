@@ -1,9 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import {
+  GUIDE_CATEGORIES,
   GUIDE_DEVICES,
   GUIDE_PLANS,
+  getGuideCard,
   getGuideDevice,
+  getGuidePoster,
   getGuideBrowsers,
   getGuideBrowser,
   getGuideSections,
@@ -42,7 +46,7 @@ test("지원하지 않는 기기·브라우저 조합을 안내하지 않는다"
   assert.equal(getGuideDevice("display", "android"), "windows");
   assert.equal(getGuideDevice("display", "ipad"), "windows");
   assert.equal(normalizeGuidePlan("unknown"), "basic");
-  assert.equal(normalizeGuidePlan("dining"), "basic");
+  assert.equal(normalizeGuidePlan("dining"), "dining");
   assert.equal(normalizeGuidePlan("basic"), "basic");
   assert.equal(normalizeGuidePlan("display"), "display");
 });
@@ -92,7 +96,7 @@ test("display fullscreen button steps add the page buttons, the fallback stays t
 test("display tab has no 크기 조정 guide because the menu fits the screen itself", () => {
   const display = getGuideSections("display", "windows", "chrome");
   assert.deepEqual(display.map(section => section.id), ["page", "connection", "fullscreen"]);
-  assert.match(display[2].note ?? "", /자동으로 맞춰지므로 브라우저 배율을 바꿀 필요가 없습니다/);
+  assert.match(display[2].note ?? "", /자동으로 맞춰지므로 브라우저 배율을 바꿀 필요가 없어요/);
   assert.ok(getGuideSections("basic", "windows", "chrome").some(section => section.id === "zoom"));
 });
 
@@ -113,9 +117,21 @@ test("card terminal guide: Basic · Dining only, the way that needs no connectio
   assert.equal(getGuideSections("display", "windows", "chrome").some(section => section.id === "card"), false);
 });
 
-test("편집 방법 가이드는 베이직 · 다이닝에만 정한 순서로 나온다", () => {
-  for (const plan of ["basic", "dining"] as const)
-    assert.deepEqual(getGuideSections(plan, "windows", "chrome").slice(0, 6).map(section => section.id), ["order-option", "time-sale", "price-column", "cover", "page", "course"]);
-  const display = getGuideSections("display", "windows", "chrome").map(section => section.id) as string[];
-  assert.equal(display.some(id => ["order-option", "time-sale", "price-column", "cover", "course"].includes(id)), false);
+test("베이직과 다이닝은 탭이 따로이고, 커버 · 페이지 · 코스는 다이닝에만 있다", () => {
+  const ids = (plan: "basic" | "dining" | "display") => getGuideSections(plan, "windows", "chrome").map(section => section.id);
+  const common = ["order-option", "time-sale", "price-column", "fullscreen", "zoom", "card"];
+  assert.deepEqual(GUIDE_PLANS.map(plan => plan.label), ["베이직", "다이닝", "디스플레이"]);
+  assert.deepEqual(ids("basic"), common);
+  assert.deepEqual(ids("dining"), ["cover", "page", "course", ...common]);
+});
+
+test("모든 가이드에 분류 · 한 줄 소개 · 영상 길이 · 대표 그림이 있다", () => {
+  for (const plan of GUIDE_PLANS)
+    for (const { id } of getGuideSections(plan.id, "windows", "chrome")) {
+      const card = getGuideCard(plan.id, id);
+      assert.ok(GUIDE_CATEGORIES.some(category => category.id === card.category), id);
+      assert.ok(card.line.length <= 26, `${id} line`);
+      assert.match(card.time, /^0:[0-3]\d$/, id);
+      assert.ok(existsSync(`public${getGuidePoster(plan.id, id)}`), id);
+    }
 });

@@ -1,10 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { ChevronDown, ChevronLeft } from "@/app/components/ui/site-arrow";
 import {
+  GUIDE_CATEGORIES,
   GUIDE_PLANS,
   GUIDE_VIDEOS,
+  getGuideCard,
+  getGuidePoster,
   getGuideSections,
   normalizeGuidePlan,
   guideVideoKey,
@@ -12,9 +16,9 @@ import {
   type GuideScreen,
   type GuideStep,
   type GuidePlan,
-  type GuideTabPlan,
   type GuideSection,
 } from "@/lib/usage-guides";
+import { AmNotice } from ".";
 import { AmSupportTop } from "./AmSupport";
 import AmGuideScene from "./AmGuideScene";
 import AmCardTerminalScene from "./AmCardTerminalScene";
@@ -45,19 +49,100 @@ const CONTROL_LABELS: Record<GuideControl, string> = {
 };
 const stepText = (step: GuideStep) => typeof step === "string" ? step : step.map(part => typeof part === "string" ? part : CONTROL_LABELS[part.control]).join("");
 
-/** Title, an optional switch and the scene: its captions say the steps (2027-01-02). Screen readers get them as text. */
-function GuideArticle({ section, plan, index, os, onOsChange }: {
+const sectionsOf = (plan: GuidePlan) => getGuideSections(plan, GUIDE_DEVICE, GUIDE_BROWSER);
+/** `#dining-cover` opens one guide (also as `#basic-cover`, its address while both plans shared a tab); any other hash shows the list. */
+function findGuide(hash: string) {
+  const asked = hash.replace(/^#/, "");
+  for (const id of [asked, asked.replace(/^basic-/, "dining-")])
+    for (const { id: plan } of GUIDE_PLANS) {
+      const section = sectionsOf(plan).find(item => `${plan}-${item.id}` === id);
+      if (section) return { id, plan, section };
+    }
+  return null;
+}
+const subscribeHash = (change: () => void) => { window.addEventListener("hashchange", change); return () => window.removeEventListener("hashchange", change); };
+
+function Poster({ src, time }: { src: string; time?: string }) {
+  return (
+    <span className="am-ug-poster">
+      {/* eslint-disable-next-line @next/next/no-img-element -- fixed local guide picture */}
+      <img src={src} alt="" width={960} height={523} loading="lazy" decoding="async" />
+      {time ? <span className="am-ug-time"><span className="sr-only">영상 길이 </span>{time}</span> : null}
+    </span>
+  );
+}
+
+/** PC only: every guide by category at the left, beside the picture list and beside an open guide. */
+function GuideSide({ plan, openId }: { plan: GuidePlan; openId?: string }) {
+  const sections = sectionsOf(plan);
+  return (
+    <nav className="am-ug-side" aria-label="가이드 목록">
+      <a href="#guide-list" aria-current={openId ? undefined : "true"}>전체 가이드</a>
+      {GUIDE_CATEGORIES.map(category => {
+        const guides = sections.filter(section => getGuideCard(plan, section.id).category === category.id);
+        if (!guides.length) return null;
+        return (
+          <div key={category.id}>
+            <p id={`guide-side-${category.id}`}>{category.label}</p>
+            <ul aria-labelledby={`guide-side-${category.id}`}>
+              {guides.map(section => {
+                const id = `${plan}-${section.id}`;
+                return <li key={id}><a href={`#${id}`} aria-current={openId === id ? "true" : undefined}>{section.title}</a></li>;
+              })}
+            </ul>
+          </div>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** 그림 목록: one group per category, each guide a picture that opens its video. */
+function GuideList({ plan }: { plan: GuidePlan }) {
+  const sections = sectionsOf(plan);
+  return GUIDE_CATEGORIES.map(category => {
+    const guides = sections.filter(section => getGuideCard(plan, section.id).category === category.id);
+    if (!guides.length) return null;
+    return (
+      <section key={category.id} className="am-ug-group" aria-labelledby={`guide-${category.id}`}>
+        <h2 id={`guide-${category.id}`}>{category.label} <i>{guides.length}</i></h2>
+        <p>{category.lead}</p>
+        <ul>
+          {guides.map(section => {
+            const id = `${plan}-${section.id}`, card = getGuideCard(plan, section.id);
+            return (
+              <li key={id}>
+                <a href={`#${id}`} className="am-ug-card" data-guide-card={id}>
+                  <Poster src={getGuidePoster(plan, section.id)} time={card.time} />
+                  <span className="am-ug-copy">
+                    <strong className="am-ug-name">{section.title}</strong>
+                    <span className="am-ug-line">{card.line}</span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    );
+  });
+}
+
+/** One guide: a short text, an optional switch, the scene, one thing to know and the folded written steps. */
+function GuideArticle({ section, plan, os, onOsChange }: {
   section: GuideSection;
   plan: GuidePlan;
-  index: number;
   os: GuideOs;
   onOsChange: (os: GuideOs) => void;
 }) {
+  const id = `${plan}-${section.id}`, card = getGuideCard(plan, section.id);
+  const sections = sectionsOf(plan);
+  const next = sections[sections.findIndex(item => item.id === section.id) + 1];
   const entry = GUIDE_OS.find(item => item.id === os)?.entry;
   const shortcut = section.shortcuts?.find(item => item.device === entry);
-  const titleId = `${plan}-${section.id}-title`;
   const [screen, setScreen] = useState<GuideScreen>(section.screens?.[0]?.id ?? "tv");
   const sectionSteps = section.screens?.find(item => item.id === screen)?.steps ?? section.steps;
+  const tip = card.tip ?? section.note;
   const video = GUIDE_VIDEOS[guideVideoKey(plan, GUIDE_DEVICE, GUIDE_BROWSER, section.id)];
   const scene = () => {
     if (video)
@@ -82,9 +167,10 @@ function GuideArticle({ section, plan, index, os, onOsChange }: {
   };
 
   return (
-    <article id={`${plan}-${section.id}`} className="am-sup-ga" tabIndex={-1} aria-labelledby={titleId} data-guide-article>
-      <span className="am-sup-no">GUIDE {String(index + 1).padStart(2, "0")}</span>
-      <h2 id={titleId}>{section.title}</h2>
+    <article id={id} className="am-ug-watch" tabIndex={-1} aria-labelledby={`${id}-title`} data-guide-article>
+      <p className="am-ug-kicker">{GUIDE_CATEGORIES.find(item => item.id === card.category)?.label}</p>
+      <h2 id={`${id}-title`}>{section.title}</h2>
+      <p className="am-ug-text">{card.text ?? section.body}</p>
       {section.screens ? (
         <div className="am-sup-os" role="group" aria-label="화면 종류">
           {section.screens.map(item => (
@@ -99,76 +185,84 @@ function GuideArticle({ section, plan, index, os, onOsChange }: {
           ))}
         </div>
       ) : null}
-      <div id={plan === "basic" ? `dining-${section.id}` : undefined} className="am-sup-scene" data-guide-media>{scene()}</div>
-      <div className="sr-only">
-        <p>{section.body}</p>
+      <div className="am-sup-scene" data-guide-media>{scene()}</div>
+      {tip ? <AmNotice role="note"><strong>알아 두세요</strong> {tip}</AmNotice> : null}
+      <details className="am-ug-steps">
+        <summary>순서를 글로 보기<ChevronDown size={18} aria-hidden="true" /></summary>
         <ol>{(section.button ?? sectionSteps).map((step, stepIndex) => <li key={stepIndex}>{stepText(step)}</li>)}</ol>
         {shortcut ? <p>단축키: {shortcut.commands.map(command => `${command.label} ${command.keys.join(" + ")}`).join(", ")}</p> : null}
-        {section.note ? <p>{section.note}</p> : null}
-      </div>
+        {card.tip && section.note ? <p>{section.note}</p> : null}
+      </details>
+      {next ? (
+        <a href={`#${plan}-${next.id}`} className="am-ug-next">
+          <Poster src={getGuidePoster(plan, next.id)} />
+          <span><small>다음 가이드</small><strong>{next.title}</strong></span>
+        </a>
+      ) : null}
     </article>
   );
 }
 
-/** 이용가이드 (SupGuide canvas, 2026-12-05): plan segment, sticky guide list with help links, one card per guide. */
+/** 이용가이드 (2027-01-02, 그림 목록 시안 B): plan segment, the guide menu at the left on PC, then the picture list or, with a guide in the address, that one guide. */
 export default function AmUsageGuide({ initialPlan = "basic", help }: { initialPlan?: GuidePlan; help?: ReactNode }) {
-  const [plan, setPlan] = useState<GuideTabPlan>(() => normalizeGuidePlan(initialPlan));
+  const [picked, setPicked] = useState<GuidePlan>(() => normalizeGuidePlan(initialPlan));
   const [os, setOs] = useState<GuideOs>("windows");
-  const sections = getGuideSections(plan, GUIDE_DEVICE, GUIDE_BROWSER);
-  const [current, setCurrent] = useState<string>(`${plan}-${sections[0]?.id}`);
+  const open = findGuide(useSyncExternalStore(subscribeHash, () => window.location.hash, () => ""));
+  const openId = open?.id, plan = open?.plan ?? picked;
+  const top = useRef<HTMLDivElement>(null), last = useRef<string | undefined>(undefined);
 
+  // The list keeps the plan of the guide it was opened from (a link may open a display guide first).
+  const openPlan = open?.plan;
+  if (openPlan && openPlan !== picked) setPicked(openPlan);
+
+  // Opening a guide shows it from its top; going back returns to its picture in the list.
   useEffect(() => {
-    const articles = [...document.querySelectorAll<HTMLElement>("[data-guide-article]")];
-    if (!articles.length) return;
-    const observer = new IntersectionObserver(entries => {
-      const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]) setCurrent(visible[0].target.id);
-    }, { rootMargin: "-20% 0px -60% 0px" });
-    for (const article of articles) observer.observe(article);
-    return () => observer.disconnect();
-  }, [plan]);
+    const before = last.current;
+    last.current = openId;
+    if (openId) {
+      top.current?.scrollIntoView({ behavior: "instant" });
+      document.getElementById(openId)?.focus({ preventScroll: true });
+    } else if (before) {
+      const card = document.querySelector<HTMLElement>(`[data-guide-card="${before}"]`);
+      card?.scrollIntoView({ block: "center", behavior: "instant" });
+      card?.focus({ preventScroll: true });
+    }
+  }, [openId]);
+
+  const choose = (next: GuidePlan) => {
+    setPicked(next);
+    if (!open) return;
+    last.current = undefined;
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- same-page hash; the router does not fire hashchange
+    window.location.assign("#guide-list");
+  };
 
   return (
     <div data-usage-guide>
-      <AmSupportTop active="/guides" title="이용가이드" lead="메뉴판을 만들고, 매장 화면에 띄우고, 기기를 연결하는 방법이에요." />
+      <AmSupportTop active="/guides" title="이용가이드" lead="30초 영상으로 하나씩 따라 해 보세요." />
       <div className="am-sup-body">
-        <div className="am-sup-wrap">
+        <div className="am-sup-wrap am-ug" id="guide-list" ref={top}>
           <div className="am-sup-plan">
             <div className="am-sup-seg" role="group" aria-label="플랜별 사용가이드">
               {GUIDE_PLANS.map(entry => (
-                <button key={entry.id} type="button" aria-pressed={plan === entry.id} onClick={() => { setPlan(entry.id); setCurrent(`${entry.id}-${getGuideSections(entry.id, GUIDE_DEVICE, GUIDE_BROWSER)[0]?.id}`); }}>
-                  {entry.label.replace("•", " · ")}
+                <button key={entry.id} type="button" aria-pressed={plan === entry.id} onClick={() => choose(entry.id)}>
+                  {entry.label}
                 </button>
               ))}
             </div>
           </div>
-          <div className="am-sup-two">
-            <nav className="am-sup-side" aria-label="이 페이지의 가이드">
-              <p className="am-sup-side-title" aria-hidden="true">이 페이지의 가이드</p>
-              {/* Phones pick the guide from one select instead of the button row (2026-12-30). */}
-              <select className="am-select am-sup-toc-select" aria-label="가이드 고르기" value={current} onChange={event => {
-                const id = event.currentTarget.value;
-                setCurrent(id);
-                document.getElementById(id)?.scrollIntoView();
-              }}>
-                {sections.map((section, index) => <option key={section.id} value={`${plan}-${section.id}`}>{`${String(index + 1).padStart(2, "0")} ${section.title}`}</option>)}
-              </select>
-              <div className="am-sup-toc">
-                {sections.map((section, index) => (
-                  <a key={section.id} href={`#${plan}-${section.id}`} aria-current={current === `${plan}-${section.id}` ? "location" : undefined}>
-                    <i>{String(index + 1).padStart(2, "0")}</i>{section.title}
-                  </a>
-                ))}
-                <span aria-disabled="true"><i>+</i>추가 가이드 준비 중</span>
-              </div>
-              {help}
-            </nav>
-            <div>
-              {sections.map((section, index) => (
-                <GuideArticle key={`${plan}-${section.id}`} section={section} plan={plan} index={index} os={os} onOsChange={setOs} />
-              ))}
+          <div className="am-ug-two">
+            <GuideSide plan={plan} openId={openId} />
+            <div className="am-ug-main">
+              {open ? (
+                <>
+                  <a href="#guide-list" className="am-ug-back"><ChevronLeft size={18} aria-hidden="true" />전체 가이드</a>
+                  <GuideArticle key={open.id} section={open.section} plan={open.plan} os={os} onOsChange={setOs} />
+                </>
+              ) : <GuideList plan={plan} />}
             </div>
           </div>
+          {help}
         </div>
       </div>
     </div>
