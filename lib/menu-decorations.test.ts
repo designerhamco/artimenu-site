@@ -25,7 +25,8 @@ test("absent decoration overrides emit no CSS, including every existing native t
   // 썸머블루 (2026-12-29) draws its two lines itself: supported, but never through the shared scope CSS.
   assert.equal(supportsMenuDecorations("display_menu_a"), true);
   assert.deepEqual(menuDecorationScopeProps({ priceLeader: { visible: true } }, "display_menu_a", false, false), { attributes: {}, style: {} });
-  assert.deepEqual(MENU_DECORATION_LINES.filter(key => supportsMenuDecorationLine(key, false, undefined, false, true)), ["categoryUnderline", "priceLeader"]);
+  assert.deepEqual(MENU_DECORATION_LINES.filter(key => supportsMenuDecorationLine(key, false, undefined, false, true)), ["categoryUnderline", "columnDivider", "priceLeader"]);
+  assert.deepEqual(MENU_DECORATION_LINES.filter(key => supportsMenuDecorationLine(key, true, undefined, false, true)), ["categoryUnderline", "columnDivider"]);
   assert.equal(supportsMenuDecorations("cafe_design_a", "multi"), false);
 });
 

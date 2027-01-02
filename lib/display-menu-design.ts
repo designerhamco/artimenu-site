@@ -20,6 +20,7 @@ export const DISPLAY_STARTER_CHIP_COLORS = { generalBackground: "#B8F1EA", gener
 /** 1080p 기준 두께. 화면이 커지면 같은 비율로 굵어진다. */
 export const DISPLAY_NATIVE_STROKES = {
   categoryUnderline: { width: 2, style: "solid" },
+  columnDivider: { width: 2, style: "solid" },
   priceLeader: { width: 2, style: "dotted" },
 } as const satisfies Partial<Record<MenuDecorationLine, Required<Pick<MenuLineDecoration, "width" | "style">>>>;
 
@@ -38,6 +39,7 @@ export function readDisplayMenuDesign(pageSettings: unknown): DisplayMenuDesign 
     textColors: Object.fromEntries(DISPLAY_TEXT_COLOR_GROUPS.flatMap(group => colors[group] ? [[group, colors[group]]] : [])),
     decorations: {
       ...(decorations.categoryUnderline ? { categoryUnderline: decorations.categoryUnderline } : {}),
+      ...(decorations.columnDivider ? { columnDivider: decorations.columnDivider } : {}),
       ...(decorations.priceLeader ? { priceLeader: decorations.priceLeader } : {}),
     },
   };

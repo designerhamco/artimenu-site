@@ -38,7 +38,7 @@ export function readMenuDecorations(pageSettings: unknown): MenuDecorations {
 /** Dining (오브테이블 / 메종 마레) shares the decoration data with Basic single-page menus (2026-12-04). */
 export const isDiningDecorationTemplate = (templateKey: string | null | undefined) => isAubeTableTemplate(templateKey);
 
-/** 썸머블루 (2026-12-29): 카테고리명 아래 선 and 메뉴명–가격 연결선 only; drawn by DisplayMenuA itself. */
+/** 디스플레이: 카테고리명 아래 선, 열 사이 구분선 (2027-01-02) and, in lists, 메뉴명–가격 연결선; drawn by DisplayMenuA itself. */
 export const isDisplayDecorationTemplate = (templateKey: string | null | undefined) => templateKey === "display_menu_a";
 
 export function supportsMenuDecorations(templateKey: string | null | undefined, presentation?: "one" | "multi") {
@@ -47,7 +47,7 @@ export function supportsMenuDecorations(templateKey: string | null | undefined, 
 
 /** 카테고리명 옆 선 exists only in Dining and 메뉴 아이템 사이 구분선 only in Basic; each service has five lines. */
 export function supportsMenuDecorationLine(key: MenuDecorationLine, album: boolean, device?: MenuPreviewDevice, dining = false, display = false) {
-  if (display) return key === "categoryUnderline" || (key === "priceLeader" && !album);
+  if (display) return key === "categoryUnderline" || key === "columnDivider" || (key === "priceLeader" && !album);
   if (key === "categorySideLine" && !dining) return false;
   // Dining dropped 메뉴 아이템 사이 구분선 (2026-12-04); a saved value is ignored.
   if (key === "itemDivider" && dining) return false;
