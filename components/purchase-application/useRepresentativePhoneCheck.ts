@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { splitIdentityReturn } from "@/lib/apply-form-draft";
+import { splitPortOneReturn } from "@/lib/apply-form-draft";
 
 export type PhoneCheckState = { type: "idle" | "checking" | "differs" } | { type: "failed"; message: string };
 
@@ -63,7 +63,7 @@ export function useRepresentativePhoneCheck({ storeId, channelKey, onLeave, onSt
         storeId,
         channelKey,
         identityVerificationId: issued.identityVerificationId,
-        redirectUrl: splitIdentityReturn(window.location.href).url,
+        redirectUrl: splitPortOneReturn(window.location.href).url,
       }).catch((error: unknown) => {
         // 인증 창이 낸 오류 글은 그대로 보여 주지 않는다.
         console.error("[representative-phone-check] window failed", error);

@@ -4,8 +4,14 @@
 .am .am-es-world { position: absolute; top: 0; left: 0; width: 768px; padding: 20px 24px 0; box-sizing: border-box; background: #fff; transform-origin: 0 0; transition: transform .58s cubic-bezier(.4, 0, .2, 1); }
 .am .am-es-grid { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; align-items: start; }
 .am .am-es-tree { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius); }
-.am .am-es-tree strong { font-size: 18px; letter-spacing: -.02em; }
+.am .am-es-tree .am-tree-heading strong { font-size: 18px; letter-spacing: -.02em; }
 .am .am-es-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0; }
+.am .am-es-tools:has(> :nth-child(3)) { grid-template-columns: repeat(3, 1fr); }
+.am .am-es-tools:has(> :nth-child(4)) { grid-template-columns: 1fr 1fr; }
+.am .am-es-tree [data-nested] { margin-left: 14px; }
+.am .am-es-tree .am-es-item[data-nested] { margin-left: 26px; }
+.am .am-es-tree [hidden] { display: none; }
+.am .am-es-tree .am-tree-page { gap: 8px; padding-left: 8px; }
 .am .am-es-grow { flex: 1; min-width: 0; white-space: nowrap; }
 .am .am-es-grip { display: grid; flex: none; gap: 3px; width: 14px; }
 .am .am-es-grip i { height: 1px; background: #b5b5b5; }
@@ -35,6 +41,11 @@
 .am .am-es-list span { padding: 10px 12px; font-size: 15px; }
 .am .am-es-list [data-chosen] { background: #f6f6f6; font-weight: 600; }
 
+.am .am-es-pane .am-dpage-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.am .am-es-pane .am-dpage-tile { align-content: start; }
+.am .am-es-pane .am-image-row .am-image-thumb { width: 36px; height: 36px; }
+.am .am-es-pane [data-locked] { opacity: .45; }
+
 /* the customer's phone */
 .am .am-es-phone { position: absolute; inset: 0; display: grid; justify-items: center; background: #f3f1ed; opacity: 0; pointer-events: none; transition: opacity .45s; }
 .am .am-es-phone[data-on] { opacity: 1; }
@@ -45,6 +56,18 @@
 .am .am-es-screen { position: relative; width: 390px; height: 780px; overflow: hidden; border-radius: 36px; background: #fff; }
 .am .am-es-screen img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s; }
 .am .am-es-screen img[data-on] { opacity: 1; }
+
+/* the store's tablet (1024 × 640 capture) and the TV (1280 × 720 capture); data-close moves in on the page's top centre */
+.am .am-es-phone[data-device="tablet"] :is(.am-es-phone-body, .am-es-screen) { width: 1072px; height: 670px; }
+.am .am-es-phone[data-device="tv"] :is(.am-es-phone-body, .am-es-screen) { width: 1216px; height: 684px; }
+.am .am-es-phone[data-device] .am-es-phone-body { margin-top: 148px; }
+.am .am-es-phone[data-device="phone"] .am-es-phone-body { margin-top: 120px; }
+.am .am-es-phone[data-device="tablet"] .am-es-phone-body { padding: 18px; border-radius: 34px; }
+.am .am-es-phone[data-device="tablet"] .am-es-screen { border-radius: 18px; }
+.am .am-es-phone[data-device="tv"] .am-es-phone-body { padding: 10px; border-radius: 8px; }
+.am .am-es-phone[data-device="tv"] .am-es-screen { border-radius: 2px; }
+.am .am-es-phone:is([data-device="tablet"], [data-device="tv"])[data-near] .am-es-phone-body { transform: none; }
+.am .am-es-phone[data-device="tablet"][data-close] .am-es-phone-body { transform: translateY(-70px) scale(1.42); }
 
 /* pointer, finger, ripple */
 .am .am-es-cursor, .am .am-es-finger, .am .am-es-ripple { position: absolute; top: 0; left: 0; pointer-events: none; }

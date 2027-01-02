@@ -1000,7 +1000,7 @@ cafeMochaForestStarterPreset.pages = [
         name: "dessert",
         section_key: "dessert_drink",
         items: [
-          item("다크 초콜릿 브라우니", 4500, "진한 다크 초콜릿을 넣어 촉촉하게 구운 브라우니", { key: "dark-chocolate-brownie" }),
+          item("다크 초콜릿 브라우니", 4500, "진한 다크 초콜릿을 넣어 촉촉하게 구운 브라우니", { key: "dark-chocolate-brownie", badge_label: "추천" }),
           item("헤이즐넛 휘낭시에", 3800, "구운 헤이즐넛과 버터 풍미가 진한 휘낭시에", { key: "hazelnut-financier" }),
           item("포레스트 티라미수", 6200, "에스프레소와 다크 카카오를 층층이 담은 티라미수", { key: "forest-tiramisu" }),
           item("헤이즐넛 쿠키", 3800, "구운 헤이즐넛과 초콜릿을 넣어 바삭하게 구운 쿠키", {key:"hazelnut-cookie"}),

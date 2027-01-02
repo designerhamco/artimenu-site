@@ -25,6 +25,10 @@ const loading = () => <div className="am-gs" aria-hidden="true" />;
 const AmOrderOptionScene = dynamic(() => import("./AmOrderOptionScene"), { ssr: false, loading });
 const AmTimeSaleScene = dynamic(() => import("./AmTimeSaleScene"), { ssr: false, loading });
 const AmPriceColumnScene = dynamic(() => import("./AmPriceColumnScene"), { ssr: false, loading });
+const AmCoverPageScene = dynamic(() => import("./AmCoverPageScene"), { ssr: false, loading });
+const AmDiningPageScene = dynamic(() => import("./AmDiningPageScene"), { ssr: false, loading });
+const AmCourseScene = dynamic(() => import("./AmCourseScene"), { ssr: false, loading });
+const AmDisplayPageScene = dynamic(() => import("./AmDisplayPageScene"), { ssr: false, loading });
 
 const GUIDE_DEVICE = "windows";
 const GUIDE_BROWSER = "chrome";
@@ -67,6 +71,9 @@ function GuideArticle({ section, plan, index, os, onOsChange }: {
       case "order-option": return <AmOrderOptionScene />;
       case "time-sale": return <AmTimeSaleScene />;
       case "price-column": return <AmPriceColumnScene />;
+      case "cover": return <AmCoverPageScene />;
+      case "page": return plan === "display" ? <AmDisplayPageScene /> : <AmDiningPageScene />;
+      case "course": return <AmCourseScene />;
       case "card": return <AmCardTerminalScene />;
       case "connection": return <AmDisplayGuideScene screen={screen} />;
       case "zoom": return <AmGuideScene scene="zoom" os={os} />;

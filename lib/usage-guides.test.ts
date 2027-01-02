@@ -60,7 +60,7 @@ test("터치 기기에 PC F11이나 완전한 전체 화면을 약속하지 않�
 });
 
 test("display connection guide splits smart TV and 일반 모니터 steps", () => {
-  const connection = getGuideSections("display", "windows", "chrome")[0];
+  const connection = getGuideSections("display", "windows", "chrome")[1];
   assert.equal(connection.id, "connection");
   assert.deepEqual(connection.screens?.map(screen => [screen.id, screen.label]), [["tv", "스마트 TV"], ["monitor", "일반 모니터"]]);
   assert.deepEqual(connection.steps, connection.screens?.[0].steps);
@@ -91,8 +91,8 @@ test("display fullscreen button steps add the page buttons, the fallback stays t
 
 test("display tab has no 크기 조정 guide because the menu fits the screen itself", () => {
   const display = getGuideSections("display", "windows", "chrome");
-  assert.deepEqual(display.map(section => section.id), ["connection", "fullscreen"]);
-  assert.match(display[1].note ?? "", /자동으로 맞춰지므로 브라우저 배율을 바꿀 필요가 없습니다/);
+  assert.deepEqual(display.map(section => section.id), ["page", "connection", "fullscreen"]);
+  assert.match(display[2].note ?? "", /자동으로 맞춰지므로 브라우저 배율을 바꿀 필요가 없습니다/);
   assert.ok(getGuideSections("basic", "windows", "chrome").some(section => section.id === "zoom"));
 });
 
@@ -115,7 +115,7 @@ test("card terminal guide: Basic · Dining only, the way that needs no connectio
 
 test("편집 방법 가이드는 베이직 · 다이닝에만 정한 순서로 나온다", () => {
   for (const plan of ["basic", "dining"] as const)
-    assert.deepEqual(getGuideSections(plan, "windows", "chrome").slice(0, 3).map(section => section.id), ["order-option", "time-sale", "price-column"]);
+    assert.deepEqual(getGuideSections(plan, "windows", "chrome").slice(0, 6).map(section => section.id), ["order-option", "time-sale", "price-column", "cover", "page", "course"]);
   const display = getGuideSections("display", "windows", "chrome").map(section => section.id) as string[];
-  assert.equal(display.some(id => ["order-option", "time-sale", "price-column"].includes(id)), false);
+  assert.equal(display.some(id => ["order-option", "time-sale", "price-column", "cover", "course"].includes(id)), false);
 });
