@@ -12,7 +12,7 @@ import "./card-scene.css";
  */
 export type SceneProps = { startAt?: number; startPaused?: boolean; inPopup?: boolean };
 type Point = readonly [number, number];
-/** Centres of the real buttons in the 1440 × 900 captures, printed by capture-guide-shop.mjs, capture-guide-service.mjs, capture-guide-staff.mjs, capture-guide-billing.mjs and capture-guide-account.mjs. */
+/** Centres of the real buttons in the 1440 × 900 captures, printed by capture-guide-shop.mjs, capture-guide-service.mjs, capture-guide-staff.mjs, capture-guide-billing.mjs, capture-guide-account.mjs and capture-guide-print-pickup.mjs. */
 const TAPS = {
   room: [52, 161], cell: [132, 280], name: [1195, 359], add: [1359, 359], save: [1297, 812], qr: [1231, 96], zip: [977, 347], switch: [1086, 32],
   cTable: [433, 249], cAccept: [1330, 501], cServe: [1241, 501], cPay: [1336, 816], cPaid: [879, 645], cDirect: [1340, 96],
@@ -21,6 +21,8 @@ const TAPS = {
   pOpen: [1258, 320], pFold: [720, 566], pSales: [475, 556], pSave: [931, 721],
   bManage: [1285, 388], bDetail: [1354, 388], bReceipt: [873, 792], bCancel: [544, 734], bConfirm: [844, 625],
   aCharge: [1301, 295], aPack: [720, 358], aAgree: [475, 552], aPay: [904, 644], wReset: [1308, 463], wEmail: [720, 266], wSend: [720, 332], mOn: [1350, 686], mCode: [738, 607],
+  rDevice: [136, 311], rPaper: [836, 611], rTest: [1002, 611], rPrinter: [950, 308], rPrint: [1104, 690], rAuto: [1034, 783], rBill: [1094, 866],
+  uMode: [884, 389], uSave: [1368, 847], uCall: [720, 349], uBoard: [1334, 96], uDone: [1290, 349],
 } as const satisfies Record<string, Point>;
 
 type Tools = {
