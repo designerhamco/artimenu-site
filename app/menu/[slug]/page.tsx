@@ -8,6 +8,7 @@ import { readMenuOrderSettings } from "@/lib/menu-order-settings";
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 
 import MenuPageRenderer from "@/components/menu/MenuPageRenderer";
 import {
@@ -15,7 +16,7 @@ import {
   getPublicOrderCallCapabilityState,
 } from "@/components/public-menu/order-call/types";
 import { isCallRuntimeEnabledForSite } from "@/lib/call-runtime";
-import { normalizeLocale } from "@/lib/locales";
+import { DEFAULT_LOCALE, normalizeLocale, type SupportedLocale } from "@/lib/locales";
 import { getCustomCopy } from "@/lib/menu-custom-translations";
 import { getPublicMenuDataBySlug, type MenuPageData } from "@/lib/menu-page-data";
 import { getNextPriceChangeDelayMs } from "@/lib/order-price-change";
@@ -25,19 +26,29 @@ import {
   createPostpayCartScope,
   getPostpayOrderCatalog,
 } from "@/lib/server/postpay-order-catalog-service";
+import { readMenu } from "@/lib/server/menu-read-retry";
 import { getMenuSiteAccessStateBySlug, type MenuSiteAccessState } from "@/lib/server/menu-site-access-service";
 import { resolveTableVisitSession } from "@/lib/server/table-visit-session-service";
 import { TABLE_VISIT_SESSION_COOKIE } from "@/lib/table-qr-session-tokens";
 import { sortMenuPages } from "@/types/menu";
+
+import PublicMenuRetry from "./PublicMenuRetry";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
   searchParams?: Promise<{ lang?: string | string[]; page?: string | string[]; mode?: string | string[] }>;
 };
 
+// 제목과 화면이 같은 메뉴판을 두 번 읽지 않게 한 번의 요청 안에서 나눠 쓴다.
+const readAccessState = cache((slug: string) => readMenu(() => getMenuSiteAccessStateBySlug(slug)));
+const readPublicMenu = cache((slug: string, locale: SupportedLocale) => readMenu(() => getPublicMenuDataBySlug(slug, { locale })));
+const UNREAD_METADATA: Metadata = { title: "메뉴판 | ArtiMenu", robots: { index: false, follow: false } };
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const accessState = await getMenuSiteAccessStateBySlug(slug);
+  const access = await readAccessState(slug);
+  if (access.failed) return UNREAD_METADATA;
+  const accessState = access.value;
 
   if (!accessState?.canViewPublic) {
     const isActiveDraft = accessState?.entitlementStatus === "active" && accessState.menuSiteStatus === "draft";
@@ -51,7 +62,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
-  const data = await getPublicMenuDataBySlug(slug);
+  const menu = await readPublicMenu(slug, DEFAULT_LOCALE);
+  if (menu.failed) return UNREAD_METADATA;
+  const data = menu.value;
 
   if (!data) {
     return {
@@ -127,7 +140,9 @@ function PublicMenuUnavailable({ accessState }: { accessState: MenuSiteAccessSta
 
 export default async function PublicMenuPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
-  const accessState = await getMenuSiteAccessStateBySlug(slug);
+  const access = await readAccessState(slug);
+  if (access.failed) return <PublicMenuRetry />;
+  const accessState = access.value;
 
   if (!accessState) {
     notFound();
@@ -140,18 +155,22 @@ export default async function PublicMenuPage({ params, searchParams }: PageProps
   const query = searchParams ? await searchParams : {};
   const locale = normalizeLocale(getSearchParamValue(query.lang));
   const requestedPageIndex = getDisplayPageIndex(query.page);
-  const data = await getPublicMenuDataBySlug(slug, { locale });
+  const menu = await readPublicMenu(slug, locale);
+  if (menu.failed) return <PublicMenuRetry />;
+  const data = menu.value;
 
   if (!data) {
     notFound();
   }
 
   const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
-  const tableSession = await resolveTableVisitSession({
+  const visit = await readMenu(() => resolveTableVisitSession({
     expectedMenuSiteId: data.menuSite.id,
     sessionToken: cookieStore.get(TABLE_VISIT_SESSION_COOKIE)?.value,
     userAgent: headerStore.get("user-agent"),
-  });
+  }));
+  if (visit.failed) return <PublicMenuRetry />;
+  const tableSession = visit.value;
   const storeName = data.menuSite.restaurant_name || data.menuSite.business_name || data.menuSite.name;
   const capabilityState = getPublicOrderCallCapabilityState({
     templateKey: data.menuSite.template_key,
@@ -162,12 +181,14 @@ export default async function PublicMenuPage({ params, searchParams }: PageProps
     postpayOrderRuntimeEnabled: isPostpayOrderRuntimeEnabledForSite(data.menuSite.id) && accessAllowsTierFeature(accessState, "orders"),
     callRuntimeEnabled: isCallRuntimeEnabledForSite(data.menuSite.id) && accessAllowsTierFeature(accessState, "calls"),
   });
-  const [orderCatalog, callItems] = await Promise.all([
+  const orderCall = await readMenu(() => Promise.all([
     capabilityState.orderEnabled ? getPostpayOrderCatalog(data.menuSite.id,data) : [],
     capabilityState.callEnabled
       ? listStaffCallItems({ menuSiteId: data.menuSite.id })
       : [],
-  ]);
+  ]));
+  if (orderCall.failed) return <PublicMenuRetry />;
+  const [orderCatalog, callItems] = orderCall.value;
   const orderCallConfig = buildPublicOrderCallEntryConfig({
     capabilityState,
     menuSiteId: data.menuSite.id,

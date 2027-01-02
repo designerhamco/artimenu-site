@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
+import { menuReadFetch } from "@/lib/server/menu-read-retry";
 import { requireSupabaseEnv } from "./env";
 import type { Database } from "./types";
 
@@ -14,5 +15,6 @@ export function createPublicReadClient() {
       autoRefreshToken: false,
       detectSessionInUrl: false,
     },
+    global: { fetch: menuReadFetch },
   });
 }

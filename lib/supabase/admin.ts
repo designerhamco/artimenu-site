@@ -2,6 +2,7 @@ import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
 
+import { menuReadFetch } from "@/lib/server/menu-read-retry";
 import { supabaseUrl } from "./env";
 import type { Database } from "./types";
 
@@ -17,5 +18,6 @@ export function createAdminClient() {
       autoRefreshToken: false,
       persistSession: false,
     },
+    global: { fetch: menuReadFetch },
   });
 }

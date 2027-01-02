@@ -35,6 +35,7 @@ import {
 } from "@/lib/server/menu-site-access-service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { readMenu } from "@/lib/server/menu-read-retry";
 import { createPublicReadClient } from "@/lib/supabase/public-read";
 import type { Database, Json } from "@/lib/supabase/types";
 import { isAubeTableTemplate } from "@/lib/aube-table";
@@ -1055,7 +1056,13 @@ async function normalizeMenuPageData(menuSite: MenuSite, options: MenuPageDataOp
   return { ...localized, menuSite: hideSwitchedOffMenuNotices(localized.menuSite) };
 }
 
+/** 일부만 읽힌 메뉴판(할인 빠진 가격 등)은 돌려주지 않는다. 읽기 실패인지 없는 메뉴판인지는 readMenu로 감싼 쪽이 안다. */
 export async function getPublicMenuPageData(slug: string, options: MenuPageDataOptions = {}) {
+  const read = await readMenu(() => loadPublicMenuPageData(slug, options));
+  return read.failed ? null : read.value;
+}
+
+async function loadPublicMenuPageData(slug: string, options: MenuPageDataOptions) {
   const supabase = createPublicReadClient();
   const primarySiteResult = await supabase
     .from("menu_sites")
