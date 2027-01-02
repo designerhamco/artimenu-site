@@ -35,7 +35,7 @@ export default function PreviewDecorationOptions({ value, defaults, renderedDesi
     categoryDivider: "카테고리와 카테고리 사이에만 표시돼요. 2열 페이지에서는 한 줄 아래에 긴 선으로 표시되며, 위젯 앞뒤와 마지막에는 표시하지 않아요.",
     priceLeader: "메뉴명과 가격이 나란히 놓인 리스트형에 표시돼요.",
   } : display ? {
-    columnDivider: album ? "나란히 놓인 메뉴 사진 사이에 세로로 표시돼요." : "메뉴가 두 열로 나뉜 페이지에서 두 열 사이에 세로로 표시돼요.",
+    columnDivider: "메뉴가 두 열로 나뉜 페이지에서 두 열 사이에 세로로 표시돼요.",
     priceLeader: "메뉴명과 가격 사이에 자리가 남는 줄에만 표시돼요.",
   } : {
     columnDivider: "리스트형 PC·태블릿에서 실제로 이웃한 메뉴 열이 두 개 이상일 때 표시돼요. 대표 영역과 메뉴 영역 사이에는 표시하지 않아요.",

@@ -1462,26 +1462,17 @@ function AlbumList({ categoryBlocks, priceOptions, locale, timeSaleByItemId, now
 }) {
   const [ref, aspect] = useElementAspect(split ? 0.85 : 1.82);
   const underline = resolveDisplayStroke(useContext(DisplayDecorationContext), "categoryUnderline");
-  const columnDivider = resolveDisplayStroke(useContext(DisplayDecorationContext), "columnDivider");
   if (categoryBlocks.length === 0) return <EmptyDisplayPage />;
   const layout = getDisplayAlbumLayout(categoryBlocks.map((group) => group.items.length), aspect);
   // Photo and copy are separate rows, so every photo on the page keeps one size however long the words are.
   const gridTemplateRows = categoryBlocks.map((group) => `auto repeat(${Math.ceil(group.items.length / layout.columns)}, minmax(0, 1fr) auto)`).join(" ");
   const lastGroup = categoryBlocks.at(-1);
-  // Absolutely placed in the cards' own grid rows, so the lines never move a card.
-  const dividerLines = columnDivider ? categoryBlocks.flatMap((group, groupIndex) => {
-    const rowsOf = (block: DisplayCategoryBlock) => Math.ceil(block.items.length / layout.columns) * 2;
-    const start = categoryBlocks.slice(0, groupIndex).reduce((row, block) => row + 1 + rowsOf(block), 2);
-    return Array.from({ length: Math.max(0, Math.min(layout.columns, group.items.length) - 1) }, (_, index) => ({
-      key: `${group.category.id}-${index}`, column: index + 2, rows: `${start} / span ${rowsOf(group)}`, bottom: group === lastGroup ? 0 : `${layout.rowGap}cqh`,
-    }));
-  }) : [];
 
   return (
     <div className="h-full min-h-0 overflow-hidden bg-[var(--display-surface-color)]" data-display-menu-area=""
       style={{ padding: "clamp(24px, 2.5vw, max(46px, 2.396vw)) clamp(33px, 3.45vw, max(62px, 3.229vw))" }}>
       <div ref={ref} className="h-full min-h-0" style={{ containerType: "size" }}>
-        <div className="relative grid h-full min-h-0" data-display-album-grid="" data-display-item-columns={layout.columns}
+        <div className="grid h-full min-h-0" data-display-album-grid="" data-display-item-columns={layout.columns}
           style={{ gridTemplateColumns: `repeat(${layout.columns}, minmax(0, 1fr))`, gridTemplateRows, columnGap: `${layout.columnGap}cqh` }}>
           {categoryBlocks.map((group) => (
             <section key={group.category.id} className="contents" data-display-category-section="">
@@ -1498,9 +1489,6 @@ function AlbumList({ categoryBlocks, priceOptions, locale, timeSaleByItemId, now
               ))}
             </section>
           ))}
-          {columnDivider ? dividerLines.map((line) => (
-            <span key={line.key} aria-hidden="true" data-menu-column-divider="" style={{ ...displayColumnLineStyle(columnDivider, "var(--display-accent-color)"), gridColumn: line.column, gridRow: line.rows, top: 0, bottom: line.bottom, left: `${-layout.columnGap / 2}cqh` }} />
-          )) : null}
         </div>
       </div>
     </div>
