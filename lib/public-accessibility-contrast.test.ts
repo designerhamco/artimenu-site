@@ -61,7 +61,8 @@ test("display starter badges use AA-safe foreground and background pairs", () =>
 test("homepage autoplay previews pause when reduced motion is requested", () => {
   const hero = readSource("../components/marketing/HomeHeroMotion.tsx");
 
-  assert.match(hero, /const playing=loaded&&inView&&visible&&!reduced/);
+  assert.match(hero, /const wanted=choice\?\?!reduced/);
+  assert.match(hero, /const playing=loaded&&inView&&visible&&wanted&&/);
 });
 
 test("Aube swipe attributes stay hydration-stable when reduced motion differs", () => {

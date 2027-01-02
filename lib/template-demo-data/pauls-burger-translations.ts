@@ -38,7 +38,7 @@ export const PAULS_BURGER_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "double-cheeseburger-today": { badgeText: "TODAY" },
-      "hot-dog-happy-hour": { badgeText: "HAPPY HOUR", timeDisplayText: "Every day 3 PM to 5 PM" },
+      "hot-dog-happy-hour": { badgeText: "SEASON OFFER", timeDisplayText: "This season only" },
     },
   },
   zh: {
@@ -78,7 +78,7 @@ export const PAULS_BURGER_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "double-cheeseburger-today": { badgeText: "今日限定" },
-      "hot-dog-happy-hour": { badgeText: "欢乐时光", timeDisplayText: "每天下午3点至5点" },
+      "hot-dog-happy-hour": { badgeText: "季节特惠", timeDisplayText: "仅限本季" },
     },
   },
   ja: {
@@ -118,7 +118,7 @@ export const PAULS_BURGER_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "double-cheeseburger-today": { badgeText: "本日限り" },
-      "hot-dog-happy-hour": { badgeText: "ハッピーアワー", timeDisplayText: "毎日15時から17時まで" },
+      "hot-dog-happy-hour": { badgeText: "シーズン特価", timeDisplayText: "今シーズン限定" },
     },
   },
 };

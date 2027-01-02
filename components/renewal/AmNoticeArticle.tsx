@@ -10,9 +10,8 @@ import { ChevronDown, ChevronLeft, ChevronUp } from "@/app/components/ui/site-ar
 type Neighbor = { href: string; title: string; date: string; dateTime?: string } | null;
 
 /** 공지사항 글 (SupNoticeDetail canvas, 2026-12-05): back link, chip + date, title, body, previous/next rows, 목록으로. */
-export function AmNoticeArticle({ title, category, categoryLabel, date, dateTime, previous, next, children }: {
+export function AmNoticeArticle({ title, categoryLabel, date, dateTime, previous, next, children }: {
   title: string;
-  category: string;
   categoryLabel: string;
   date: string;
   dateTime?: string;
@@ -25,7 +24,7 @@ export function AmNoticeArticle({ title, category, categoryLabel, date, dateTime
     <article className="am-sup-detail">
       <Link href="/faq/notices" className="am-sup-back"><ChevronLeft size={20} aria-hidden="true" />공지사항</Link>
       <div className="am-sup-meta">
-        <span className="am-sup-chip" data-tone={category}>{categoryLabel}</span>
+        <span className="am-sup-chip">{categoryLabel}</span>
         <time dateTime={dateTime}>{date}</time>
       </div>
       <h1>{title}</h1>

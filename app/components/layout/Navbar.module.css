@@ -39,6 +39,10 @@
 .primaryNav { display: none; }
 .actions, .drawerHeaderActions { gap: clamp(.5rem, 1.5vw, 1.25rem); }
 .accountTools { display: contents; }
+/* The drawn lines, not the 40px press area, end on the content edge: 8px of button and 3px of the icon's own margin
+   hang outside (2027-01-02). The close mark's strokes start 5.6px in. */
+.menuTrigger { margin-inline-end: -11px; }
+.drawerHeaderActions > .menuClose { flex: none; max-width: none; margin-inline-end: -13.6px; }
 .quietLink { display: none; min-height: 2.5rem; align-items: center; gap: .125rem; padding-inline: .75rem; border-radius: 0; color: inherit; font-size: var(--type-nav-size); font-weight: var(--font-weight-semibold); line-height: var(--site-leading-control); letter-spacing: var(--site-tracking-copy); white-space: nowrap; transition: opacity 180ms ease; }
 .quietLink:hover { opacity: .68; }
 .quietLink:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
@@ -84,26 +88,33 @@
 .drawerHeader { display:flex; height:var(--site-header-height); flex:none; align-items:center; justify-content:space-between; gap:var(--site-space-copy); }
 .drawerHeaderActions { display:flex; flex-shrink:0; align-items:center; }
 .drawerHeaderActions > :is(a, button) { position:relative; }
-.drawerBody { display:flex; min-height:0; flex:1; flex-direction:column; overflow-y:auto; overscroll-behavior:contain; padding:var(--site-space-group) var(--site-surface-inset) max(var(--site-space-group),env(safe-area-inset-bottom)); }
-.drawerAccount { display:grid; gap:var(--site-space-block); padding-bottom:var(--site-space-group); border-bottom:1px solid var(--ui-border); }
-.drawerAccountHeading { display:flex; align-items:flex-start; gap:var(--site-space-copy); }
+/* Big-letter menu (2027-01-02, mockup B): sign-in or the account first, then the menu, then the quiet links at the bottom. */
+.drawerBody { display:flex; min-height:0; flex:1; flex-direction:column; overflow-y:auto; overscroll-behavior:contain; padding:.75rem var(--site-gutter) max(1rem,env(safe-area-inset-bottom)); --site-nav-chip-fill:var(--ds-accent); --site-nav-chip-ink:#fff; }
+.drawerAccount { display:grid; gap:1rem; padding-bottom:1.25rem; border-bottom:1px solid var(--ui-text); }
+.drawerAccount:has(.drawerGuest) { padding-bottom:0; }
+.drawerAccountHeading { display:flex; align-items:center; gap:.75rem; padding-top:.5rem; }
+.drawerAccountHeading > svg { flex:none; margin-inline-end:-.375rem; }
 .drawerAccountLink { display:grid; min-width:0; flex:1; align-self:center; align-content:start; gap:var(--site-space-detail); }
 .drawerAccountName { display:flex; min-width:0; flex-wrap:wrap; align-items:center; gap:var(--site-space-copy); }
 .drawerAccountLink:focus-visible { outline:2px solid var(--ui-focus); outline-offset:4px; }
 .drawerEmail { width:100%; color:var(--ui-text-muted); font-size:var(--type-body-sm-size); overflow-wrap:anywhere; }
-.drawerGuest { display:grid; gap:var(--site-space-block); }
-.drawerGuest p { color:var(--ui-text-muted); }
-.drawerAccountLinks { display:flex; flex-wrap:wrap; align-items:center; gap:var(--site-space-block); font-size:var(--type-body-size); font-weight:var(--font-weight-medium);  letter-spacing:var(--site-tracking-copy); }
-.drawerAccountLinks > span { color:var(--ui-border-strong); }
-.drawerAccountLinks a { display:inline-flex; min-height:2.75rem; align-items:center; gap:var(--ui-control-gap); }
-.drawerNavigation { display:grid; align-content:start; gap:var(--site-space-copy); padding-block:var(--site-space-group); }
-.drawerNavLink { display:flex; width:100%; min-height:3.5rem; align-items:center; justify-content:space-between; gap:var(--site-space-block); padding:.5rem 0; border:0; background:transparent; color:var(--ui-text); text-align:start; font-family:inherit; font-size:var(--type-subsection-title-size); font-weight:var(--font-weight-semibold); line-height:var(--site-leading-control); cursor:pointer;  letter-spacing:var(--site-tracking-copy); }
-.drawerNavLink:hover { color:var(--ui-text-muted); }
+.drawerGuest { display:flex; align-items:center; gap:.875rem; }
+.drawerGuest a { display:inline-flex; min-height:3.5rem; align-items:center; font-size:var(--site-type-17); font-weight:700; }
+.drawerGuest a:focus-visible { outline:2px solid var(--ui-focus); outline-offset:4px; }
+.drawerGuest span { width:1px; height:.875rem; background:var(--ui-border); }
+.drawerAccountLinks { display:flex; gap:.5rem; }
+.drawerAccountLinks a { flex:1 1 0; min-height:3.25rem; }
+.drawerNavigation { display:grid; align-content:start; padding-block:.75rem 1.5rem; }
+.drawerNavLink { display:flex; width:100%; min-height:4.125rem; align-items:center; justify-content:space-between; gap:var(--site-space-block); padding:.5rem 0; border:0; background:transparent; color:var(--ui-text); text-align:start; font-family:inherit; font-size:var(--site-type-26); font-weight:700; line-height:1.25; cursor:pointer; letter-spacing:-.03em; }
+@media (hover: hover) { .drawerNavLink:hover { color:var(--ui-text-muted); } }
 .drawerNavLink[data-active="true"] { color:var(--ui-text); }
 .drawerNavLink:focus-visible, .drawerSupportLink:focus-visible, .drawerSupportLinks a:focus-visible, .drawerAccountLinks a:focus-visible { outline:2px solid var(--ui-focus); outline-offset:4px; }
-.drawerNavLink svg { flex:none; color:var(--ui-text-subtle); }
-.drawerFooter { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--site-space-block); margin-top:auto; padding-top:var(--site-space-group); border-top:1px solid var(--ui-border); }
+.drawerNavLink svg { flex:none; margin-inline-end:-.25rem; }
+.drawerNavLink :global(.site-nav-label) { gap:.625rem; }
+.drawerNavLink :global(.site-chip) { letter-spacing:0; }
+.drawerFooter { margin-top:auto; padding-top:.5rem; border-top:1px solid var(--ui-border); }
 .drawerSupportLinks { display:flex; flex-wrap:wrap; gap:var(--site-space-block); font-size:var(--type-body-sm-size); color:var(--ui-text-subtle); }
+.drawerSupportLinks button:global(.am-btn[data-purpose="navigation"]) { color:inherit; }
 .drawerSupportLinks a { display:inline-flex; min-height:2.75rem; align-items:center; }
 .drawerSupportLinks a:hover { text-decoration:underline; text-underline-offset:.25rem; }
 @media (max-width: 359px) {
@@ -143,8 +154,8 @@
 .supportLink { display: flex; min-height: var(--ui-control-height-md); align-items: center; border-radius: 0; padding: .5rem 1rem; font-size: var(--type-menu-nav-size); font-weight: var(--font-weight-medium); line-height: var(--site-leading-control); }
 .supportLink:hover, .supportLink[aria-current="page"] { background: var(--ui-surface-soft); color: var(--ui-text); }
 .supportLink:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
-.drawerSupportNavigation { display:grid; margin-bottom:var(--site-space-copy); padding:.375rem 1rem; border-radius:0; background:var(--ui-surface-muted); }
-.drawerSupportLink { display:flex; min-height:2.75rem; align-items:center; color:var(--ui-text-muted); font-size:var(--type-body-size); font-weight:400; }
+.drawerSupportNavigation { display:grid; padding-bottom:.75rem; }
+.drawerSupportLink { display:flex; min-height:2.75rem; align-items:center; color:var(--ui-text-muted); font-size:var(--site-type-17); font-weight:400; }
 .drawerSupportLink:hover, .drawerSupportLink[aria-current="page"] { color:var(--ui-text); text-decoration:underline; text-underline-offset:.25rem; }
 
 .drawerAccountName > span:first-child { min-width:0; overflow-wrap:anywhere; }

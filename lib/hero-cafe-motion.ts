@@ -22,7 +22,7 @@ export const HERO_CAFE_SCREENS = {
 };
 /** Narrative seconds each scene's timeline is authored in (camera, cues, captured states). */
 export const HERO_CHAPTER_DURATION_MS = [12000, 46000, 36000, 66000] as const;
-/** 2026-12-17: the hero plays by itself in one screen; real time per scene, repeating. */
+/** The hero plays once by itself in one screen; real time per scene. */
 export const HERO_CHAPTER_PLAYBACK_MS = [4000, 7000, 7000, 10000] as const;
 export const HERO_PLAYBACK_MS = HERO_CHAPTER_PLAYBACK_MS.reduce((sum, length) => sum + length, 0);
 export function heroPlaybackStartMs(chapter: number) {
@@ -39,18 +39,6 @@ export function heroPlaybackAt(elapsedMs: number) {
     position -= length;
   }
   return { chapter: 0, fraction: 0 };
-}
-/** Pinned scroll distance → scene, in four equal steps. */
-export function heroSceneAtScroll(scrolled: number, travel: number) {
-  if (!(travel > 0) || !Number.isFinite(scrolled)) return 0;
-  return Math.max(0, Math.min(HERO_CAFE_CHAPTERS.length - 1, Math.floor(scrolled / travel * HERO_CAFE_CHAPTERS.length)));
-}
-/**
- * Where the page rests for a scene, as a share of the pinned distance. A third into its step, so a small scroll back
- * (a finger or trackpad settling) does not fall into the scene before and play it again.
- */
-export function heroSceneScroll(chapter: number) {
-  return chapter <= 0 ? 0 : (chapter + 1 / 3) / HERO_CAFE_CHAPTERS.length;
 }
 export const HERO_COUNTER_TIMELINE = { browse: [5, 21], focus: [21, 27], zoom: [28, 36] } as const;
 export const HERO_SALE_HIGHLIGHT = { start: 36.5, end: 45.5, cycles: 3, spread: 14 } as const;
@@ -74,10 +62,6 @@ export function heroTemplateAt(progress: number) { return Math.min(HERO_TEMPLATE
 /** Repeating ripples are sampled from the scene position, so seeking holds/reverses them. */
 export function heroPulseAt(progress: number, cycles = 3) { return progress < 0 || progress >= 1 ? 0 : 1 - (clampHeroProgress(progress) * cycles) % 1; }
 export function heroPhoneValue(seconds: number) { return "01000000000".slice(0, Math.floor(clampHeroProgress((seconds - HERO_PHONE_TIMELINE.typing[0]) / (HERO_PHONE_TIMELINE.typing[1] - HERO_PHONE_TIMELINE.typing[0])) * 11 + 1e-7)); }
-/** Completed chapters stay full; the current one fills with its playback position. */
-export function heroSegmentProgressAt(segment: number, chapter: number, progress: number) {
-  return segment < chapter ? 1 : segment === chapter ? clampHeroProgress(progress) : 0;
-}
 export function heroDemoPhase(kind: "counter" | "dining" | "phone", seconds: number) {
   const boundaries = kind === "dining" ? [6, 11, 18, 25, 31] : kind === "phone" ? [HERO_PHONE_TIMELINE.item[1], HERO_PHONE_TIMELINE.add[1], HERO_PHONE_TIMELINE.cart[1], HERO_PHONE_TIMELINE.typing[1], HERO_PHONE_TIMELINE.order[1]] : [];
   return boundaries.filter(boundary => seconds >= boundary).length;

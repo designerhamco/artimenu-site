@@ -4,20 +4,19 @@ import test from "node:test";
 import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import HomeHeroMotion from "../components/marketing/HomeHeroMotion";
-import { heroSceneAtScroll,heroSceneScroll,HERO_CAFE_CHAPTERS,HERO_CAFE_SCREENS,HERO_CHAPTER_DURATION_MS,HERO_CHAPTER_PLAYBACK_MS,HERO_PLAYBACK_MS,HERO_COUNTER_TIMELINE,HERO_SALE_HIGHLIGHT,HERO_PHONE_TIMELINE,heroTween,heroPlaybackAt,heroPlaybackStartMs,heroScreenMatrix,heroScaleQuad,heroSaleZoom,heroSaleHighlightAt,heroDemoPhase,heroTemplateAt,heroPulseAt,heroPhoneValue,heroSegmentProgressAt,type HeroQuad} from "./hero-cafe-motion";
+import { HERO_CAFE_CHAPTERS,HERO_CAFE_SCREENS,HERO_CHAPTER_DURATION_MS,HERO_CHAPTER_PLAYBACK_MS,HERO_PLAYBACK_MS,HERO_COUNTER_TIMELINE,HERO_SALE_HIGHLIGHT,HERO_PHONE_TIMELINE,heroTween,heroPlaybackAt,heroPlaybackStartMs,heroScreenMatrix,heroScaleQuad,heroSaleZoom,heroSaleHighlightAt,heroDemoPhase,heroTemplateAt,heroPulseAt,heroPhoneValue,type HeroQuad} from "./hero-cafe-motion";
 
 test("initial hero renders no nested applications and one capture per venue screen",()=>{
  const markup=renderToStaticMarkup(createElement(HomeHeroMotion));
  assert.doesNotMatch(markup,/<iframe\b/);
  assert.match(markup,/data-autoplay="false"/);
  assert.doesNotMatch(markup,/data-scroll-driven|data-live-scene|svh/);
- // 2026-12-18 (canvas HeroLeft): one headline whose word follows the scene, two actions, no captions or progress bar.
+ // 2026-12-18 (canvas HeroLeft): one headline whose word follows the scene, one action since 2027-01-02, no captions or progress bar.
  assert.doesNotMatch(markup,/role="progressbar"|data-hero-segment|data-hero-skip/);
  assert.equal((markup.match(/<h1\b/g)??[]).length,1);
  assert.match(markup,/<span class="sr-only">메뉴판 하나로 천장 TV, 카운터, 테이블, 손님 휴대폰까지<\/span>/);
  assert.match(markup,/data-hero-word="true"[^>]*>천장 TV</);
- assert.match(markup,/<a class="primary" data-hero-start="true" href="\/templates">30일 무료로 시작<\/a>/);
- assert.match(markup,/<a class="secondary" data-hero-templates="true" href="\/templates">템플릿 둘러보기<\/a>/);
+ assert.match(markup,/<a class="primary" data-hero-templates="true" href="\/templates">템플릿 둘러보기<\/a>/);
  // The first word is visible before any script runs.
  assert.doesNotMatch(markup,/data-hero-word="true" style="opacity:0/);
  // No scroll hint under the first screen (2026-12-30).
@@ -69,22 +68,23 @@ test("QR enlargement preserves the sticker center and every edge angle",()=>{
   for(let i=0;i<4;i++)assert.ok(Math.abs((outline[(i+1)%4][axis]-outline[i][axis])-(sticker[(i+1)%4][axis]-sticker[i][axis])*1.4)<1e-8);
  }
 });
-test("hero plays by itself with captured menus, follows the scroll one scene per step, and holds the last scene",()=>{
+test("hero plays once like a video, apart from the page scroll, with one pause button and one seek bar",()=>{
  const component=readFileSync(new URL("../components/marketing/HomeHeroMotion.tsx",import.meta.url),"utf8");
  const css=readFileSync(new URL("../components/marketing/HomeHeroMotion.module.css",import.meta.url),"utf8");
  assert.match(component,/requestAnimationFrame\(tick\)/);
  assert.match(component,/Math\.min\(100,/);
- assert.match(component,/const playing=loaded&&inView&&visible&&!reduced&&flat!==null/);
+ assert.match(component,/const playing=loaded&&inView&&visible&&wanted&&!seeking&&!ended&&flat!==null/);
+ // Half of it off screen is enough to pause, so a fast swipe never opens the later scenes.
+ assert.match(component,/>=rect\.height\*\.5/);
+ assert.match(component,/if\(!loaded\|\|!inView\)return;/);
+ assert.doesNotMatch(component,/addEventListener\("scroll"|scrollTo\(|heroSceneAtScroll/);
+ assert.match(component,/data-hero-toggle/);
+ assert.match(component,/type="range"[^>]*aria-label="재생 위치"/);
  assert.doesNotMatch(component,/HeroLiveMenu|<iframe|setInterval|setTimeout/);
- assert.match(component,/heroSceneAtScroll\(/);
- assert.match(component,/touching\.current\|\|now-lastScroll\.current<250/);
- assert.match(component,/HERO_SCENE_WORDS\.map\(\(word,index\)=><button/);
- assert.deepEqual([-50,0,249,250,500,999,1000,NaN].map(y=>heroSceneAtScroll(y,1000)),[0,0,0,1,2,3,3,0]);
- assert.equal(heroSceneAtScroll(100,0),0);
  assert.match(component,/HERO_SCENE_GROWTH-1\)\*progressFor\(index\)/);
  assert.match(component,/const zoom=reduced\?1:/);
- assert.match(css,/\.story \{[^}]*height:280svh/);
- assert.match(css,/prefers-reduced-motion:reduce\) \{\s*\.story \{ height:100svh/);
+ assert.match(css,/\.story \{[^}]*height:100svh/);
+ assert.doesNotMatch(css,/position:sticky/);
  const times=[0,HERO_PHONE_TIMELINE.item[1],HERO_PHONE_TIMELINE.add[1],HERO_PHONE_TIMELINE.cart[1],HERO_PHONE_TIMELINE.typing[1],HERO_PHONE_TIMELINE.order[1],66];
  const forwards=times.map(t=>heroDemoPhase("phone",t));
  const backwards=[...times].reverse().map(t=>heroDemoPhase("phone",t));
@@ -156,23 +156,7 @@ test("tablet browsing plays for over three seconds before sale enlargement start
  assert.equal(heroTween(HERO_COUNTER_TIMELINE.browse[1],...HERO_COUNTER_TIMELINE.browse),1);
 });
 
-test("chapter segments fill completed scenes, seek the current one and rewind together",()=>{
- const at=(chapter:number,progress:number)=>[0,1,2,3].map(index=>heroSegmentProgressAt(index,chapter,progress));
- assert.deepEqual(at(0,0),[0,0,0,0]);
- assert.deepEqual(at(1,.6),[1,.6,0,0]);
- assert.deepEqual(at(3,.9),[1,1,1,.9]);
- assert.deepEqual(at(1,.2),[1,.2,0,0]);
- assert.deepEqual(at(0,.5),[.5,0,0,0]);
- assert.deepEqual(at(3,1),[1,1,1,1]);
- assert.deepEqual(at(1,2),[1,1,0,0]);
- assert.deepEqual(at(1,-1),[1,0,0,0]);
-});
-
-test("each scene plays once: its resting scroll is inside its own step and the hero ends the logo's hold on the top",()=>{
- for(let chapter=0;chapter<4;chapter++)for(const travel of [900,1296,1620.5])
-  for(const drift of chapter?[-60,0,60]:[0,60])assert.equal(heroSceneAtScroll(travel*heroSceneScroll(chapter)+drift,travel),chapter);
- const hero=readFileSync(new URL("../components/marketing/HomeHeroMotion.tsx",import.meta.url),"utf8");
- assert.equal((hero.match(/releaseHomeStart\(\);/g)??[]).length,2);
+test("the three service pictures keep the first device body under the other screens",()=>{
  const css=readFileSync(new URL("../components/renewal/home/home.module.css",import.meta.url),"utf8");
  assert.match(css,/\.serviceArt img:not\(:first-child\) \{ animation:three /);
  assert.doesNotMatch(css,/\.serviceArt img \{ animation/);

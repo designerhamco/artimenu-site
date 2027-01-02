@@ -34,7 +34,7 @@ export const AGED_HANWOO_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "striploin-today": { badgeText: "TODAY'S CUT" },
-      "red-wine-evening": { badgeText: "WEEKDAYS", timeDisplayText: "Weekdays 5 PM–7 PM" },
+      "red-wine-evening": { badgeText: "SEASON OFFER", timeDisplayText: "This season only" },
     },
   },
   zh: {
@@ -70,7 +70,7 @@ export const AGED_HANWOO_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "striploin-today": { badgeText: "今日部位" },
-      "red-wine-evening": { badgeText: "平日优惠", timeDisplayText: "平日下午5点–7点" },
+      "red-wine-evening": { badgeText: "季节特惠", timeDisplayText: "仅限本季" },
     },
   },
   ja: {
@@ -106,7 +106,7 @@ export const AGED_HANWOO_TRANSLATIONS: SinglePageStarterTranslationBundle = {
     },
     promotions: {
       "striploin-today": { badgeText: "本日の部位" },
-      "red-wine-evening": { badgeText: "平日割引", timeDisplayText: "平日 17時〜19時" },
+      "red-wine-evening": { badgeText: "シーズン特価", timeDisplayText: "今シーズン限定" },
     },
   },
 };

@@ -85,8 +85,8 @@ export const AGED_HANWOO_STARTER: StarterPreset = {
   time_sales: [
     { key: "striploin-today", name: "숙성 채끝 오늘 할인", schedule_type: "once", duration_minutes: 120, badge_text: "오늘의 부위", badge_background_color: INK,
       time_display_mode: "countdown", targets: [{ target_item_key: "striploin", target_item_name: "숙성 채끝", sale_price: 44000 }] },
-    { key: "red-wine-evening", name: "하우스 와인 평일 할인", schedule_type: "once", badge_text: "평일 할인", badge_background_color: INK,
-      time_display_mode: "message", time_display_text: "평일 오후 5시–7시", targets: [{ target_item_key: "red-wine", target_item_name: "하우스 레드 와인", sale_price: 12000 }] },
+    { key: "red-wine-evening", name: "하우스 와인 시즌 특가", schedule_type: "once", badge_text: "시즌 특가", badge_background_color: INK,
+      time_display_mode: "message", time_display_text: "이번 시즌에만", targets: [{ target_item_key: "red-wine", target_item_name: "하우스 레드 와인", sale_price: 12000 }] },
   ],
   mixed_content_order: categories.map((category, index) => ({ block_type: "category", page_key: page, category_key: category.key!, sort_order: index, visible: true })),
   chefs: [],

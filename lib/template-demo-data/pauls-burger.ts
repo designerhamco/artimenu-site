@@ -85,8 +85,8 @@ export const PAULS_BURGER_STARTER: StarterPreset = {
   time_sales: [
     { key: "double-cheeseburger-today", name: "더블 치즈버거 오늘 할인", schedule_type: "once", duration_minutes: 90, badge_text: "오늘만", badge_background_color: RED,
       time_display_mode: "countdown", targets: [{ target_item_key: "double-cheeseburger", target_item_name: "더블 치즈버거", sale_price: 9900 }] },
-    { key: "hot-dog-happy-hour", name: "클래식 핫도그 해피아워", schedule_type: "once", badge_text: "해피아워", badge_background_color: RED,
-      time_display_mode: "message", time_display_text: "매일 오후 3시부터 5시까지", targets: [{ target_item_key: "hot-dog", target_item_name: "클래식 핫도그", sale_price: 4900 }] },
+    { key: "hot-dog-happy-hour", name: "클래식 핫도그 시즌 특가", schedule_type: "once", badge_text: "시즌 특가", badge_background_color: RED,
+      time_display_mode: "message", time_display_text: "이번 시즌에만", targets: [{ target_item_key: "hot-dog", target_item_name: "클래식 핫도그", sale_price: 4900 }] },
   ],
   mixed_content_order: categories.map((category, index) => ({ block_type: "category", page_key: page, category_key: category.key!, sort_order: index, visible: true })),
   chefs: [],
