@@ -22,6 +22,12 @@
 .workspace[data-preview-device="pc"] { background: white; }
 .workspace[data-preview-device="pc"] .stage { padding: var(--preview-toolbar-space, 0px) 0 0; }
 .workspace[data-preview-device="pc"] .frame { border: 0; border-radius: 0; box-shadow: none; }
+/* The whole PC screen stands on the same surface as the tablet and phone mockups (2027-01-02). */
+@media (min-width: 960px), (min-width: 768px) and (min-height: 481px) {
+  .workspace[data-preview-device="pc"] { background: var(--ui-surface-muted); }
+  .workspace[data-preview-device="pc"] .stage { padding: calc(.75rem + var(--preview-toolbar-space, 0px)) var(--preview-gutter) .75rem; }
+  .workspace[data-preview-device="pc"] .frame { box-shadow: 0 16px 40px #18181b26; }
+}
 @container (max-width: 800px) {
   .toolbar[data-preview-service-controls="layout"] .toolbarContent { flex-wrap: wrap; }
   .toolbar[data-preview-service-controls="layout"] .deviceNav { flex-basis: 100%; }

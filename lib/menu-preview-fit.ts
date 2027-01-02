@@ -19,11 +19,16 @@ export function getMenuPreviewPresentation(viewportWidth?: number, device?: Menu
   return device === "mobile" ? MENU_PREVIEW_PRESENTATION.mobile : MENU_PREVIEW_PRESENTATION.desktop;
 }
 
-/** Fill a capped mockup or a borderless live PC viewport; renderer rules stay independent. */
-export function fitMenuPreviewFrame(available: { width: number; height: number; viewportWidth?: number; device?: MenuPreviewDevice }, frame: { width: number; height: number }, border = 10) {
-  // PC is a borderless live viewport. Phones retain a scaled desktop overview.
+/** A phone held sideways is too short for a scaled PC screen, so it keeps the menu at its own size. */
+function isSidewaysPhone(width: number, height: number) {
+  return width >= MENU_PREVIEW_PRESENTATION.compactBreakpoint && width < 960 && height <= 480;
+}
+
+/** Fit the whole device screen into the canvas; renderer rules stay independent. */
+export function fitMenuPreviewFrame(available: { width: number; height: number; viewportWidth?: number; viewportHeight?: number; device?: MenuPreviewDevice }, frame: { width: number; height: number }, border = 10) {
+  // PC shows the whole 1440 by 900 screen scaled, so a low window or the toolbar never crops the design (2027-01-02).
   if (available.device === "pc") {
-    if ((available.viewportWidth ?? available.width) >= MENU_PREVIEW_PRESENTATION.compactBreakpoint) {
+    if (isSidewaysPhone(available.viewportWidth ?? available.width, available.viewportHeight ?? available.height)) {
       return { width: available.width, height: available.height, scale: available.width && available.height ? 1 : 0, displayWidth: available.width, displayHeight: available.height };
     }
     border = 0;
@@ -33,4 +38,10 @@ export function fitMenuPreviewFrame(available: { width: number; height: number; 
   const policy = getMenuPreviewPresentation(available.viewportWidth, available.device);
   const scale = Math.max(0, Math.min(available.width * policy.widthRatio / width, available.height * policy.heightRatio / height, policy.maxScale));
   return { width, height, scale, displayWidth: width * scale, displayHeight: height * scale };
+}
+
+/** Move a centred PC screen into its own free margin, away from the open 보기 옵션 panel on the left. Its size never changes. */
+export function getPcPreviewOffset(canvasWidth: number, displayWidth: number, panelRight: number) {
+  const margin = Math.max(0, (canvasWidth - displayWidth) / 2);
+  return Math.min(margin, Math.max(0, panelRight - margin));
 }
