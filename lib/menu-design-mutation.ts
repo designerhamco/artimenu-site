@@ -1,25 +1,31 @@
 import { getDefaultDesignReview } from "./menu-design-policy";
 import { menuSurfaceRecord, withMenuSurfaceSettings } from "./menu-design-surfaces";
 import type { Json } from "./supabase/types";
-import { isAubeTableTemplate, getAubeTableDefaultCoverBackgroundColor, getDiningStarterCoverOpacity } from "./aube-table";
+import { isAubeTableTemplate, getAubeTableDefaultCoverBackgroundColor, getDiningStarterCoverOpacity, normalizeAubeTableCoverBackgroundOpacity } from "./aube-table";
 import { getCatalogDesign } from './catalog-designs';
 import { getNeutralDesignAppearance } from './neutral-design-appearance';
 import { getTemplateStarterLook } from './template-starter-look';
 export { getNeutralDesignAppearance };
 const record=(value:unknown):Record<string,unknown>=>value&&typeof value==='object'&&!Array.isArray(value)?{...value as Record<string,unknown>}:{};
+/** The cover tint strength a design's catalog preview shows. */
+function defaultCoverOpacity(standard: boolean, templateKey: string) {
+  return standard ? 90 : getTemplateStarterLook(templateKey).coverOpacity ?? getDiningStarterCoverOpacity(templateKey);
+}
 /** Presentation only. Menu items, categories, pages, addresses and subscription
  * fields are deliberately outside this mutation. The caller validates access. */
 export function buildMenuDesignMutation(input:{settings:unknown;pageSettings:unknown;templateKey:string;brandColor:string|null;targetId:string}): {settings:Record<string,unknown>;pageSettings:Record<string,unknown>;brandColor:string|null} {
   const design=getCatalogDesign(input.targetId);if(!design)throw new Error('선택한 디자인을 찾을 수 없어요.');
   const settings=record(input.settings),page=record(input.pageSettings),previous=String(settings.menu_design_id??input.templateKey);
   const snapshots=record(settings.menu_design_snapshots);
-  snapshots[previous]={design:record(page.design),typography:settings.typography??null,badge_styles:settings.badge_styles??null,brand_color:input.brandColor,...(isAubeTableTemplate(input.templateKey)?{cover_background_color:page.multi_page_cover_background_color}: {})};
+  snapshots[previous]={design:record(page.design),typography:settings.typography??null,badge_styles:settings.badge_styles??null,brand_color:input.brandColor,...(isAubeTableTemplate(input.templateKey)?{cover_background_color:page.multi_page_cover_background_color,cover_background_opacity:normalizeAubeTableCoverBackgroundOpacity(page.multi_page_cover_background_opacity)}: {})};
   const saved=record(snapshots[design.id]),hasSaved=Object.keys(saved).length>0;
   // First time on a designer template: start with the look of its catalog preview, like a new purchase.
   const starter=!hasSaved&&design.kind==='designer'?getTemplateStarterLook(design.templateKey):null;
+  // 커버 배경 진하기 is kept per design too; snapshots from before 2027-01-03 have none and start from the design's own default.
+  const coverOpacity=()=>typeof saved.cover_background_opacity==='number'?saved.cover_background_opacity:defaultCoverOpacity(design.kind==='standard',design.templateKey);
   const appearance=hasSaved?{typography:saved.typography,badge_styles:saved.badge_styles}:design.kind==='standard'?getNeutralDesignAppearance():{typography:starter?.typography??null,badge_styles:null};
   return {settings:{...settings,...appearance,menu_design_id:design.id,menu_design_snapshots:snapshots},
-    pageSettings:{...page,...(isAubeTableTemplate(design.templateKey)?{multi_page_cover_background_color:hasSaved && typeof saved.cover_background_color === "string"?saved.cover_background_color:design.kind==='standard'?'#FFFFFF':starter?.coverBackground??getAubeTableDefaultCoverBackgroundColor(design.templateKey)}:{}),design:hasSaved?record(saved.design):design.kind==='standard'?{backgroundColor:'#ffffff'}:starter?.design??{}},
+    pageSettings:{...page,...(isAubeTableTemplate(design.templateKey)?{multi_page_cover_background_color:hasSaved && typeof saved.cover_background_color === "string"?saved.cover_background_color:design.kind==='standard'?'#FFFFFF':starter?.coverBackground??getAubeTableDefaultCoverBackgroundColor(design.templateKey),multi_page_cover_background_opacity:coverOpacity()}:{}),design:hasSaved?record(saved.design):design.kind==='standard'?{backgroundColor:'#ffffff'}:starter?.design??{}},
     brandColor:hasSaved?(typeof saved.brand_color==='string'?saved.brand_color:null):design.kind==='standard'?'#191c1b':null};
 }
 
@@ -30,7 +36,7 @@ export function buildMenuDesignReset(templateKey: string, savedSettings: unknown
   // Dining 커버 배경색 진하기 belongs to the design editor (2026-12-03): restore the starter value with the colours.
   if (isAubeTableTemplate(templateKey)) {
     const designId = menuSurfaceRecord(savedSettings).menu_design_id;
-    pageSettings.multi_page_cover_background_opacity = getDefaultDesignReview(typeof designId === "string" ? designId : undefined, templateKey) ? 90 : getDiningStarterCoverOpacity(templateKey);
+    pageSettings.multi_page_cover_background_opacity = defaultCoverOpacity(Boolean(getDefaultDesignReview(typeof designId === "string" ? designId : undefined, templateKey)), templateKey);
   }
 
   delete settings.badge_styles;
@@ -61,7 +67,6 @@ export function buildMenuDesignReset(templateKey: string, savedSettings: unknown
     Object.assign(designSettings, starter.design);
     if (starter.typography) settings.typography = starter.typography;
     if (isAubeTableTemplate(templateKey) && starter.coverBackground) pageSettings.multi_page_cover_background_color = starter.coverBackground;
-    if (isAubeTableTemplate(templateKey) && starter.coverOpacity !== undefined) pageSettings.multi_page_cover_background_opacity = starter.coverOpacity;
   }
   if (Object.keys(designSettings).length > 0) {
     pageSettings.design = designSettings;
