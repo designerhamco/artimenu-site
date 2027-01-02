@@ -436,7 +436,7 @@ const Navbar = () => {
             ) : null}
 
             <Dialog.Trigger asChild><button
-              className={`site-icon-control inline-flex aspect-square shrink-0 items-center justify-center transition-opacity xl:hidden ${menuButtonClass} `}
+              className={`site-icon-control inline-flex aspect-square shrink-0 items-center justify-center transition-opacity xl:hidden ${styles.menuTrigger} ${menuButtonClass} `}
               aria-label={isOpen ? '메뉴 닫기' : '메뉴 열기'}
               aria-expanded={isOpen}
             >
@@ -455,7 +455,7 @@ const Navbar = () => {
               account={accountIdentity} userId={authState.userId}
               accountLoading={Boolean(authState.userId && navigationAccount?.userId !== authState.userId)}
               showOperations={showStoreOperations} unreadCount={unreadCount} close={closeMobileMenu} onNotifications={openNotificationsFromMenu}
-              closeButton={<Dialog.Close className="am-btn am-btn-icon am-btn-ghost" aria-label="메뉴 닫기"><X size={24} aria-hidden="true" /></Dialog.Close>} />
+              closeButton={<Dialog.Close className={`am-btn am-btn-icon am-btn-ghost ${styles.menuClose}`} aria-label="메뉴 닫기"><X size={24} aria-hidden="true" /></Dialog.Close>} />
           </Dialog.Content>
       </Dialog.Portal>
       <NotificationSheet open={isMobile && isNotificationOpen} onOpenChange={setIsNotificationOpen}
