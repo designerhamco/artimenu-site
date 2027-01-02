@@ -1,3 +1,4 @@
+import { isDisplayMenuTemplate } from "../display-template-keys";
 import "server-only";
 import { isPaidTableOperationsEligible } from "@/lib/table-operations-eligibility";
 import { getDiningTemplateTier } from "@/lib/dining-product-tiers";
@@ -124,7 +125,7 @@ async function writeMenuOrderSettings(
   );
   const { site, settings, runtime } = await loadMenuOrderSettings(menuId);
   const next = resolveNext(settings);
-  if (site.template_key === "display_menu_a")
+  if (isDisplayMenuTemplate(site.template_key))
     throw new Error("디스플레이는 주문 기능을 지원하지 않아요.");
   if (section === "orders" && next.orderEnabled && !next.postpayEnabled)
     throw new Error(

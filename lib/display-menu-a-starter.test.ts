@@ -10,15 +10,15 @@ import { buildDisplayMenuAPreviewData } from "./template-demo-data/display-menu-
 test("Summer Blue starter keeps a concise menu and distinct discount copy", () => {
   const data = buildDisplayMenuAPreviewData();
 
-  assert.equal(data.pages.length, 4);
-  assert.equal(data.categories.length, 6);
-  assert.equal(data.items.length, 30);
+  assert.equal(data.pages.length, 5);
+  assert.equal(data.categories.length, 8);
+  assert.equal(data.items.length, 38);
   // 10 menus a column: the most that still reads well from a few metres (the editor notice uses the same number).
   for (const [page, keys] of [[1, ["1-0", "1-1"]], [2, ["0-0", "0-1"]], [2, ["0-2", "0-3"]]] as const) {
     const count = data.items.filter((item) => keys.some((key) => item.category_id?.endsWith(`category-${key}`))).length;
     assert.equal(count, DISPLAY_COLUMN_LIMITS.readableItems, `page ${page + 1} ${keys.join()}`);
   }
-  assert.equal(data.items.filter((item) => item.badge_label).length, 6);
+  assert.equal(data.items.filter((item) => item.badge_label).length, 8);
   assert.equal(data.timeSales.length, 2);
 
   assert.deepEqual(

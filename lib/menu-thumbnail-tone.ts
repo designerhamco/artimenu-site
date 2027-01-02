@@ -29,6 +29,8 @@ const TEMPLATE_COLORS: Readonly<Record<string, string>> = {
   dining_maison_hazel_a: "#5A1F1B", // MAISON HAZEL
   dining_wild_crust_a: "#C98A3A", // WILD CRUST
   display_menu_a: "#007C89", // SUMMER BLUE
+  display_burger_a: "#C4161C", // RED BUN
+  display_bakery_a: "#A8452C", // SLOW OVEN
 };
 const LIGHTNESS = 0.87;
 const NEUTRAL = "#e9e6e1";

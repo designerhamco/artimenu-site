@@ -1,8 +1,10 @@
+import { isDisplayMenuTemplate } from "../display-template-keys";
 import { diningSampleNames, neutralizeDiningSampleText } from "../standard-design-copy";
 import { getMenuItemBadgeLabel } from "../menu-badges";
 import { getStarterTranslationCopy } from "../standard-design-starter";
 import { translateMenuText } from "@/lib/menu-ui-copy";
 import { translateBasicStandardText } from "../basic-standard-sample";
+import { DISPLAY_DESIGNER_COPY, isDisplayDesignerTemplate } from "./display-designer-templates";
 import { DISPLAY_STANDARD_COPY } from "../display-standard-sample";
 import { getDefaultDesignReview } from "../menu-design-policy";
 import type { MenuPageData } from "@/lib/menu-page-data";
@@ -211,12 +213,14 @@ const DISPLAY_ITEM_NAMES: Record<PreviewTextLocale, Record<string, string>> = {
     "패션 오렌지 에이드": "Passion Orange Ade",
   },
   zh: {
+    "망고 빙수": "芒果刨冰", "우유 팥빙수": "牛奶红豆刨冰", "요거트 빙수": "酸奶刨冰", "망고 주스": "芒果汁", "레몬 소르베": "柠檬雪葩", "아포가토": "阿芙佳朵", "딸기 빙수": "草莓刨冰", "바닐라 젤라또": "香草意式冰淇淋",
     "바질 크림 라떼": "罗勒奶油拿铁", "오트 너티 라떼": "燕麦坚果拿铁", "바닐라빈 슈페너": "香草阿芙佳朵咖啡", "솔티드 카라멜 라떼": "海盐焦糖拿铁", "흑임자 아인슈페너": "黑芝麻奶油咖啡", "아메리카노": "美式咖啡", "카페 라떼": "咖啡拿铁", "바닐라 빈 라떼": "香草荚拿铁", "카푸치노": "卡布奇诺", "콜드브루": "冷萃咖啡", "제주 말차 라떼": "济州抹茶拿铁", "말차 에스프레소": "抹茶浓缩咖啡", "발로나 초코 라떼": "法芙娜巧克力拿铁", "딸기 라떼": "草莓拿铁", "흑임자 크림 라떼": "黑芝麻奶油拿铁", "로얄 밀크티": "皇家奶茶", "클래식 버터 스콘": "经典黄油司康", "무화과 휘낭시에": "无花果费南雪", "솔티 초코 휘낭시에": "海盐巧克力费南雪", "바스크 치즈케이크": "巴斯克芝士蛋糕", "자몽 허니 에이드": "葡萄柚蜂蜜气泡饮", "청포도 라임 에이드": "青葡萄青柠气泡饮", "레몬 바질 에이드": "柠檬罗勒气泡饮", "제주 한라봉 주스": "济州汉拿峰果汁", "수박 민트 주스": "西瓜薄荷果汁", "복숭아 아이스티": "蜜桃冰茶", "애플 히비스커스 티": "苹果洛神花茶", "유자 캐모마일 티": "柚子洋甘菊茶", "패션후르츠 블랙티": "百香果红茶",
     "헤이즐넛 크림 라떼": "榛子奶油拿铁",
     "에스프레소 토닉": "浓缩汤力咖啡",
     "패션 오렌지 에이드": "百香橙气泡饮",
   },
   ja: {
+    "망고 빙수": "マンゴーかき氷", "우유 팥빙수": "ミルク小豆かき氷", "요거트 빙수": "ヨーグルトかき氷", "망고 주스": "マンゴージュース", "레몬 소르베": "レモンソルベ", "아포가토": "アフォガート", "딸기 빙수": "いちごかき氷", "바닐라 젤라또": "バニラジェラート",
     "바질 크림 라떼": "バジルクリームラテ", "오트 너티 라떼": "オーツナッツラテ", "바닐라빈 슈페너": "バニラビーンズ・アインシュペナー", "솔티드 카라멜 라떼": "ソルティキャラメルラテ", "흑임자 아인슈페너": "黒ごまアインシュペナー", "아메리카노": "アメリカーノ", "카페 라떼": "カフェラテ", "바닐라 빈 라떼": "バニラビーンズラテ", "카푸치노": "カプチーノ", "콜드브루": "コールドブリュー", "제주 말차 라떼": "済州抹茶ラテ", "말차 에스프레소": "抹茶エスプレッソ", "발로나 초코 라떼": "ヴァローナチョコラテ", "딸기 라떼": "ストロベリーラテ", "흑임자 크림 라떼": "黒ごまクリームラテ", "로얄 밀크티": "ロイヤルミルクティー", "클래식 버터 스콘": "クラシックバタースコーン", "무화과 휘낭시에": "いちじくフィナンシェ", "솔티 초코 휘낭시에": "ソルティチョコフィナンシェ", "바스크 치즈케이크": "バスクチーズケーキ", "자몽 허니 에이드": "グレープフルーツハニーエイド", "청포도 라임 에이드": "青ぶどうライムエイド", "레몬 바질 에이드": "レモンバジルエイド", "제주 한라봉 주스": "済州ハルラボンジュース", "수박 민트 주스": "スイカミントジュース", "복숭아 아이스티": "ピーチアイスティー", "애플 히비스커스 티": "アップルハイビスカスティー", "유자 캐모마일 티": "柚子カモミールティー", "패션후르츠 블랙티": "パッションフルーツブラックティー",
     "헤이즐넛 크림 라떼": "ヘーゼルナッツクリームラテ",
     "에스프레소 토닉": "エスプレッソトニック",
@@ -226,12 +230,15 @@ const DISPLAY_ITEM_NAMES: Record<PreviewTextLocale, Record<string, string>> = {
 
 const DISPLAY_COPY: Record<PreviewTextLocale, Record<string, string>> = {
   en: {
+    "여름 디저트": "Summer desserts", "음료 영상": "Drink video",
     "썸머 블루": "Summer Blue", "디스플레이 메뉴보드 미리보기": "Digital menu board preview", "좋은 원두와 정성스러운 디저트로 일상에 작은 여유를 더하는 카페입니다.": "A cafe bringing a little pause to every day with quality coffee and carefully made desserts.", "서울시 예시구 오브로 12": "12 Aube-ro, Yesi-gu, Seoul", "매일 10:00 - 21:00": "Daily 10:00 - 21:00", "시즌 프로모션": "Seasonal Promotion", "시그니처 추천": "Signature Picks", "전체 메뉴": "Full Menu", "디저트 프로모션": "Dessert Promotion", "썸머 시그니처 출시 기념": "Summer Signature Launch", "클래식 커피 할인": "Classic Coffee Deal",
   },
   zh: {
+    "여름 디저트": "夏日甜点", "음료 영상": "饮品视频", "SUMMER DESSERT": "夏日甜点", "ICE CREAM & JUICE": "冰淇淋与果汁",
     "썸머 블루": "夏日蓝", "디스플레이 메뉴보드 미리보기": "电子菜单屏预览", "좋은 원두와 정성스러운 디저트로 일상에 작은 여유를 더하는 카페입니다.": "以优质咖啡豆和精心制作的甜点，为日常增添片刻悠闲。", "서울시 예시구 오브로 12": "首尔市示例区 Aube路 12", "매일 10:00 - 21:00": "每日 10:00 - 21:00", "시즌 프로모션": "季节推广", "시그니처 추천": "招牌推荐", "전체 메뉴": "全部菜单", "디저트 프로모션": "甜点推广", "SIGNATURE COFFEE": "招牌咖啡", "CLASSIC COFFEE": "经典咖啡", "NON-COFFEE": "非咖啡饮品", "BAKERY": "烘焙甜点", "FRESH ADE & JUICE": "鲜果气泡饮与果汁", "SUMMER TEA": "夏日茶饮", "썸머 시그니처 출시 기념": "夏日招牌新品纪念", "클래식 커피 할인": "经典咖啡优惠",
   },
   ja: {
+    "여름 디저트": "夏のデザート", "음료 영상": "ドリンク動画", "SUMMER DESSERT": "サマーデザート", "ICE CREAM & JUICE": "アイスクリーム＆ジュース",
     "썸머 블루": "サマーブルー", "디스플레이 메뉴보드 미리보기": "デジタルメニューボードプレビュー", "좋은 원두와 정성스러운 디저트로 일상에 작은 여유를 더하는 카페입니다.": "上質なコーヒー豆と丁寧に作ったデザートで、日常に小さな余白を届けるカフェです。", "서울시 예시구 오브로 12": "ソウル市イェシ区オーブ路12", "매일 10:00 - 21:00": "毎日 10:00 - 21:00", "시즌 프로모션": "季節のプロモーション", "시그니처 추천": "シグネチャーおすすめ", "전체 메뉴": "全メニュー", "디저트 프로모션": "デザートプロモーション", "SIGNATURE COFFEE": "シグネチャーコーヒー", "CLASSIC COFFEE": "クラシックコーヒー", "NON-COFFEE": "ノンコーヒー", "BAKERY": "ベーカリー", "FRESH ADE & JUICE": "フレッシュエイド＆ジュース", "SUMMER TEA": "サマーティー", "썸머 시그니처 출시 기념": "サマーシグネチャー発売記念", "클래식 커피 할인": "クラシックコーヒー割引",
   },
 };
@@ -283,7 +290,7 @@ function applyTextMap(data: MenuPageData, locale: PreviewTextLocale, copy: Recor
       description: translateText(category.description, mergedCopy, locale),
       course_price_label: translateText(category.course_price_label, mergedCopy, locale),
       course_price_description: translateText(category.course_price_description, mergedCopy, locale),
-      priceColumns: category.priceColumns.map((column) => ({ ...column, label: translateMenuText(column.label, locale) })),
+      priceColumns: category.priceColumns.map((column) => ({ ...column, label: translateText(column.label, mergedCopy, locale) })),
     })),
     items: data.items.map((item) => ({
       ...item,
@@ -389,6 +396,7 @@ function applyDisplayCopy(data: MenuPageData, locale: PreviewTextLocale): MenuPa
     return applyTextMap(data, locale, { ...DISPLAY_STANDARD_COPY[locale],
       ...Object.fromEntries(["MAIN", "SIDES", "DESSERTS", "DRINKS"].map(name => [name, translateBasicStandardText(name, locale)])) });
   }
+  if (isDisplayDesignerTemplate(data.menuSite.template_key)) return applyTextMap(data, locale, DISPLAY_DESIGNER_COPY[locale]);
   const itemNames = DISPLAY_ITEM_NAMES[locale];
   const copy = { ...DISPLAY_COPY[locale], ...itemNames };
   const withEnglishNames = locale === "en"
@@ -421,7 +429,7 @@ export function applyStarterPreviewLocalization(data: MenuPageData, locale: Supp
   }
   const diningAlbumCopy = DINING_ALBUM_COPY[data.menuSite.template_key ?? ""]?.[locale];
   if (diningAlbumCopy) return applyTextMap(localizedBase, locale, diningAlbumCopy);
-  if (data.menuSite.template_key === "display_menu_a") {
+  if (isDisplayMenuTemplate(data.menuSite.template_key)) {
     return applyDisplayCopy(localizedBase, locale);
   }
 

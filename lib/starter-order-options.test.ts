@@ -9,7 +9,7 @@ import { buildStarterPreviewData, buildStarterPreviewOrderCustomization } from "
 import { getTemplateByKey, type TemplateKey } from "./templates";
 import { StarterClient } from "./test-support/starter-provisioning-client";
 
-const orderable = catalogDesigns.filter(design => design.templateKey !== "display_menu_a");
+const orderable = catalogDesigns.filter(design => design.service !== "display");
 
 for (const design of orderable) test(`${design.id}: starter order options are valid and match the preview`, () => {
   const templateKey = design.templateKey as TemplateKey;

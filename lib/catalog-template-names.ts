@@ -21,6 +21,8 @@ export const CATALOG_TEMPLATE_NAMES: Readonly<Record<string, { english: string; 
   dining_maison_hazel_a: { english: "MAISON HAZEL", korean: "메종 헤이즐" },
   dining_wild_crust_a: { english: "WILD CRUST", korean: "와일드 크러스트" },
   display_menu_a: { english: "SUMMER BLUE", korean: "썸머 블루" },
+  display_burger_a: { english: "RED BUN", korean: "레드번" },
+  display_bakery_a: { english: "SLOW OVEN", korean: "슬로우 오븐" },
 };
 
 export function getCatalogTemplateName(templateKey: string, fallback: string) {

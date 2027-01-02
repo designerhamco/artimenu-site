@@ -1,3 +1,4 @@
+import { isDisplayMenuTemplate } from "@/lib/display-template-keys";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -39,7 +40,7 @@ export default async function MenuCapturePage({ params, searchParams }: PageProp
   const pageIndex = Number.parseInt(value(query.page) ?? "", 10);
   const templateKey = data.menuSite.template_key;
   let initialPreviewPageId: string | null = null;
-  if (templateKey === "display_menu_a" && Number.isInteger(pageIndex) && pageIndex >= 0) {
+  if (isDisplayMenuTemplate(templateKey) && Number.isInteger(pageIndex) && pageIndex >= 0) {
     const pages = sortMenuPages(data.pages.filter(page => page.visible));
     initialPreviewPageId = pages.length ? pages[pageIndex % pages.length].id : null;
   }

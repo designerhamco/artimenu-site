@@ -1,3 +1,4 @@
+import { isDisplayMenuTemplate } from "@/lib/display-template-keys";
 import type { PrepayReturn } from "@/lib/order-prepay-checkout";
 import type { MenuOrderCustomization } from "@/lib/menu-order-customization";
 import { isKnownTemplateKey } from "@/lib/templates";
@@ -120,7 +121,7 @@ export function hasPrepayCheckout(config: Pick<OrderCallEntryConfig, "checkoutMo
 }
 
 export function supportsOrderCallExperienceShell(templateKey: string | null | undefined) {
-  return typeof templateKey === "string" && isKnownTemplateKey(templateKey) && templateKey !== "display_menu_a";
+  return typeof templateKey === "string" && isKnownTemplateKey(templateKey) && !isDisplayMenuTemplate(templateKey);
 }
 
 export function getPublicOrderCallCapabilityState({

@@ -1,5 +1,6 @@
 "use client";
 
+import { isDisplayMenuTemplate } from "@/lib/display-template-keys";
 import { josa } from "@/lib/korean-particle";
 import { pickNewSaleChip, diningChipBorder, type DiningChipEditorColors } from "@/lib/menu-chip-colors";
 import { useAmAsk } from "@/components/renewal/AmAsk";
@@ -9261,7 +9262,7 @@ export default function MenuManagementSection({
   function resetMenuManagementToStarterDraft() {
     if (!starterPreset || isSampleResetApplying) return;
     // Dining and Display share pricing features, so the template itself decides which sample comes back.
-    if (isAubeTable || templateKey === "display_menu_a") {
+    if (isAubeTable || isDisplayMenuTemplate(templateKey)) {
       resetToStarterSampleDraft();
       return;
     }

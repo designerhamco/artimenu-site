@@ -1,3 +1,4 @@
+import { isDisplayMenuTemplate } from "./display-template-keys";
 import { getStarterSamplePhoto } from "./starter-sample-photos";
 import { createCatalogStarterTranslations } from "./starter-translation-provisioning";
 import type { TemplateKey } from "./templates";
@@ -29,6 +30,7 @@ import { WILD_CRUST_STARTER } from "@/lib/template-demo-data/wild-crust";
 import { DINING_STARTER_SALES } from "@/lib/template-demo-data/dining-sales";
 import type { MenuDecorations } from "@/lib/menu-decorations";
 import { DISPLAY_STARTER_COUNTDOWN_MINUTES, buildDisplayMenuAPreviewData } from "@/lib/template-demo-data/display-menu-a";
+import { buildDisplayDesignerPreviewData, isDisplayDesignerTemplate } from "@/lib/template-demo-data/display-designer-templates";
 import { getNeutralDesignAppearance } from "@/lib/menu-design-mutation";
 import { buildDisplayStandardPreviewData } from "@/lib/template-demo-data/display-standard";
 import {
@@ -413,7 +415,7 @@ function getStarterServiceType(productKey?: string | null): StarterServiceType {
 }
 
 function isDisplayMenuATemplateKey(templateKey?: string | null) {
-  return templateKey === "display_menu_a";
+  return isDisplayMenuTemplate(templateKey);
 }
 
 function shouldUseLeanStarterPreset(serviceType: StarterServiceType) {
@@ -2983,7 +2985,7 @@ const starterPresets: Partial<Record<StarterPresetKey, StarterPreset>> & { cafe:
 export function getStarterPreset(templateKey?: string | null, restaurantCategory?: string | null, templateCategory?: string | null, designId?: string | null): StarterPreset {
   const native = getRendererStarterPreset(templateKey, restaurantCategory, templateCategory);
   // Display has no preset of its own, so its key comes from the request, not from the fallback sample.
-  const rendererKey = isDisplayMenuATemplateKey(templateKey) ? "display_menu_a" : native.template_key;
+  const rendererKey = templateKey && isDisplayMenuATemplateKey(templateKey) ? templateKey : native.template_key;
   const design = getDefaultDesignReview(designId ?? undefined, rendererKey ?? "");
   const sample = design ? getRendererStarterPreset(getStandardDesignSampleTemplateKey(design)) : native;
   return buildStandardDesignStarter(sample, designId, rendererKey);
@@ -3151,10 +3153,12 @@ async function applyStarterSiteDefaults(
 async function createDisplayMenuAStarterData(
   supabase: SupabaseClient,
   menuSiteId: string,
+  templateKey: TemplateKey,
   options: CreateStarterMenuDataOptions = {}
 ) {
-  const standardDesign = getDefaultDesignReview(options.designId ?? undefined, "display_menu_a");
-  const previewData = standardDesign ? buildDisplayStandardPreviewData(standardDesign) : buildDisplayMenuAPreviewData();
+  const standardDesign = getDefaultDesignReview(options.designId ?? undefined, templateKey);
+  const designer = isDisplayDesignerTemplate(templateKey) ? buildDisplayDesignerPreviewData(templateKey) : null;
+  const previewData = designer ?? (standardDesign ? buildDisplayStandardPreviewData(standardDesign) : buildDisplayMenuAPreviewData());
   let translationOptions: unknown[] = [];
   const translationPromotions: unknown[] = [];
   const { count, error: countError } = await supabase
@@ -3183,8 +3187,8 @@ async function createDisplayMenuAStarterData(
 
     const sitePayload: MenuSiteUpdate = {
       restaurant_name: valueOrDefault(site?.restaurant_name, previewData.menuSite.restaurant_name ?? "ArtiMenu Display Cafe"),
-      restaurant_category: valueOrDefault(site?.restaurant_category, standardDesign ? "음식점" : "디스플레이"),
-      restaurant_type: valueOrDefault(site?.restaurant_type, standardDesign ? "restaurant" : "cafe"),
+      restaurant_category: valueOrDefault(site?.restaurant_category, designer?.menuSite.restaurant_category ?? (standardDesign ? "음식점" : "디스플레이")),
+      restaurant_type: valueOrDefault(site?.restaurant_type, designer?.menuSite.restaurant_type ?? (standardDesign ? "restaurant" : "cafe")),
       settings: { ...getJsonRecord(site?.settings), ...(standardDesign ? { ...getNeutralDesignAppearance(), menu_design_id: standardDesign.id } : {}), enabled_locales: ["ko", ...SINGLE_PAGE_STARTER_TRANSLATION_LOCALES] },
       restaurant_address: site?.restaurant_address ?? "",
       restaurant_phone: site?.restaurant_phone ?? "",
@@ -3472,7 +3476,7 @@ async function createDisplayMenuAStarterData(
     }
   }
 
-  await createCatalogStarterTranslations({ supabase, menuSiteId, templateKey: "display_menu_a", source: previewData,
+  await createCatalogStarterTranslations({ supabase, menuSiteId, templateKey, source: previewData,
     records: { pages: insertedPages ?? [], categories: insertedCategories ?? [], items: insertedItems ?? [], options: translationOptions, promotions: translationPromotions } });
 
   return {
@@ -3497,7 +3501,7 @@ export async function createStarterMenuData(
   options: CreateStarterMenuDataOptions = {}
 ) {
   if (isDisplayMenuATemplateKey(templateKey)) {
-    return createDisplayMenuAStarterData(supabase, menuSiteId, options);
+    return createDisplayMenuAStarterData(supabase, menuSiteId, templateKey as TemplateKey, options);
   }
 
   const preset = getStarterPreset(templateKey, restaurantCategory, templateCategory, options.designId);

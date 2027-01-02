@@ -124,12 +124,16 @@ const TEMPLATE_SERVICE_ALLOWLIST: Record<TemplateServiceType, readonly string[]>
   ],
   display: [
     "display_menu_a",
+    "display_burger_a",
+    "display_bakery_a",
   ],
 };
 
 const TEMPLATE_TYPE_BY_TEMPLATE_KEY: Record<string, TemplateType> = {
   restaurant_onue_a: "menu",
   display_menu_a: "menu",
+  display_burger_a: "menu",
+  display_bakery_a: "menu",
   cafe_design_a: "menu",
   cafe_mocha_forest_a: "menu",
   cafe_sunday_line_a: "menu",
@@ -383,6 +387,12 @@ export const TEMPLATE_EDIT_CONFIG = {
     heroMode: "featured",
   },
   display_menu_a: {
+    tabs: DISPLAY_MENU_A_EDITOR_TABS,
+  },
+  display_burger_a: {
+    tabs: DISPLAY_MENU_A_EDITOR_TABS,
+  },
+  display_bakery_a: {
     tabs: DISPLAY_MENU_A_EDITOR_TABS,
   },
 } as const satisfies Record<string, { tabs: readonly TemplateEditorTab[]; heroMode?: "featured" | "cover" }>;

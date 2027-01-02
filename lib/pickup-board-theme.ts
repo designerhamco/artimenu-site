@@ -91,6 +91,8 @@ const NATIVE_ACCENTS: Readonly<Record<string, readonly string[]>> = {
   dining_artiplate_a: ["#CB3D0C", "#4A170E"], // ARTIPLATE: orange on maroon
   dining_maison_hazel_a: ["#5A1F1B", "#2A100D"], // MAISON HAZEL: wine red
   dining_wild_crust_a: ["#121212"], // WILD CRUST
+  display_burger_a: ["#C4161C"], // RED BUN
+  display_bakery_a: ["#191C1B"], // SLOW OVEN
 };
 const LIGHT_BOARD = { canvas: "#F5F5F3", surface: "#FFFFFF", text: "#191C1B", mutedText: "#6B6B6B", inverseText: "#FFFFFF" } as const;
 const NEUTRAL_ACCENT = "#191C1B";

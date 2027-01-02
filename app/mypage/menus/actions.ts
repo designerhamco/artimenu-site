@@ -1,5 +1,6 @@
 "use server";
 
+import { isDisplayMenuTemplate } from "@/lib/display-template-keys";
 import { josa } from "@/lib/korean-particle";
 import { applyBasicEditorPreviewDesign } from "@/lib/basic-editor-preview-design";
 import { readMenuCoverDeviceVisibility } from "@/lib/menu-cover-device-visibility";
@@ -2140,7 +2141,7 @@ async function saveEditableTranslationDrafts(
 ) {
   if (draftValues.length === 0) return;
 
-  const isDisplayLocalization = templateKey === "display_menu_a";
+  const isDisplayLocalization = isDisplayMenuTemplate(templateKey);
   const supportsWidgetLocalization = templateKey ? getTemplateCapabilities(templateKey).menuWidgets.enabled : false;
   const allowedFields: Record<TableTranslationDraftValue["entityType"], readonly string[]> = isDisplayLocalization ? {
     site: ["restaurant_name"],
@@ -2726,7 +2727,7 @@ export async function translateMenuItemPartialAction(input: {
       : { data: null };
     const sourceFields = {
       name: item.name,
-      set_name: menuSite.template_key === "display_menu_a" ? item.set_name : null,
+      set_name: isDisplayMenuTemplate(menuSite.template_key) ? item.set_name : null,
       description: templateCapabilities.itemDescription ? item.description : null,
       price_label: item.price_label,
       portion_label: templateCapabilities.itemPortionLabel ? item.portion_label : null,
@@ -2937,7 +2938,7 @@ export async function translateMenuHeroPartialAction(input: {
       ? getJsonString(settings.footer_notice_3)
       : getJsonString(settings.footer_sns_text) || getJsonString(settings.footer_note);
     const sourceFields = {
-      restaurant_name: site.template_key === "display_menu_a" ? site.restaurant_name : menuCoverCapabilities.usesStoreName ? site.restaurant_name : null,
+      restaurant_name: isDisplayMenuTemplate(site.template_key) ? site.restaurant_name : menuCoverCapabilities.usesStoreName ? site.restaurant_name : null,
       brand_description: menuCoverCapabilities.usesStoreDescription ? site.brand_description : null,
       menu_cover_label: menuCoverCapabilities.usesCoverLabel ? site.menu_cover_label : null,
       menu_cover_title: menuCoverCapabilities.usesCoverTitle ? site.menu_cover_title : null,
@@ -3043,7 +3044,7 @@ export async function updateDesignSettingsAction(formData: FormData) {
   const previewDraft = serializePreviewDesign(readPreviewDesign(getString(formData, "basic_design_draft")));
   const isBasicEditor = formData.get("basic_design_editor") === "1";
   const resetDesign = isBasicEditor && formData.get("basic_design_reset") === "1";
-  if ((previewDraft || isBasicEditor) && !isTemplateSupportedForService(menuSite.template_key, "basic") && menuSite.template_key !== "display_menu_a" && !isAubeTableTemplate(menuSite.template_key)) {
+  if ((previewDraft || isBasicEditor) && !isTemplateSupportedForService(menuSite.template_key, "basic") && !isDisplayMenuTemplate(menuSite.template_key) && !isAubeTableTemplate(menuSite.template_key)) {
     redirectToTabEditWithError(menuId, "design", "이 메뉴판은 디자인 편집을 지원하지 않아요.");
   }
   const fail = (message: string): never => {
@@ -4247,7 +4248,7 @@ export async function updatePublishSettingsAction(formData: FormData) {
   revalidatePath("/mypage/operations");
   for (const section of ["orders", "calls", "orders/settings", "calls/settings", "tables"]) revalidatePath(`/mypage/menus/${menuId}/${section}`);
   // A Display menu takes no orders or calls, so its notice says nothing about them (2026-12-14).
-  const notice = templateKey === "display_menu_a"
+  const notice = isDisplayMenuTemplate(templateKey)
     ? (status === "draft" ? "비공개로 바꿨어요. 이제 손님 화면에 보이지 않아요." : "공개 설정을 저장했어요.")
     : (status === "draft" ? "비공개로 변경하고 주문·호출을 OFF로 저장했어요. 기존 접수 내역은 유지돼요." : "공개 설정이 저장됐어요. 주문·호출은 매장 운영에서 직접 켜 주세요.");
   redirectToTabEdit(menuId, "publish", notice);
@@ -10040,7 +10041,7 @@ export async function updateMenuPopupSettingsAction(formData: FormData) {
   const menuId = getString(formData, "menuId");
   if (!menuId) redirect("/mypage?error=missing-menu-id");
   const { supabase, menuSite } = await requireOwnedMenuSite(menuId);
-  if (menuSite.template_key === "display_menu_a") redirectToTabEditWithError(menuId, "advertising", "이 메뉴판은 광고 팝업을 지원하지 않아요.");
+  if (isDisplayMenuTemplate(menuSite.template_key)) redirectToTabEditWithError(menuId, "advertising", "이 메뉴판은 광고 팝업을 지원하지 않아요.");
   let raw: unknown;
   try { raw = JSON.parse(getString(formData, "popup_images") || "[]"); }
   catch { redirectToTabEditWithError(menuId, "advertising", "광고 이미지 정보를 확인해 주세요."); }

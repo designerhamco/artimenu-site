@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { isDisplayMenuTemplate } from "./display-template-keys";
 import { createElement } from "react";
 import * as jsxRuntime from "react/jsx-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -20,6 +21,7 @@ function fixture(failed = false) {
     "@/lib/server/table-terminal-service": { syncTerminalReception: async () => ({ lost: [] }) },
     "@/lib/server/menu-publication-service": { setMenuPublicationStatus: async (...args: unknown[]) => { publicationCalls.push(args); if (failed) throw new Error("다른 화면에서 공개 상태가 변경되었습니다."); return { slug: "test-store" }; } },
     "next/cache": { revalidatePath: (...args: unknown[]) => paths.push(args) },
+    "@/lib/display-template-keys": { isDisplayMenuTemplate },
     "@/lib/postpay-order-runtime": { isUuid },
     "@/lib/server/menu-order-settings-service": { setMenuOrderFeatureEnabled: async (...args: unknown[]) => {
       calls.push(args);

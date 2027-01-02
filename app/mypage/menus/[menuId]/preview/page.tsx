@@ -1,3 +1,4 @@
+import { isDisplayMenuTemplate } from "@/lib/display-template-keys";
 import { isAlbumMenuDesign } from "@/lib/menu-design-policy";
 import { updateDesignSettingsAction } from "@/app/mypage/menus/actions";
 import { applyPreviewDesign, previewDesignDefaults, readPreviewDesign, serializePreviewDesign } from "@/lib/menu-preview-design";
@@ -73,7 +74,7 @@ function getDisplayPreviewInitialPageId(data: MenuPageData, requestedPageIndex: 
   if (requestedPageIndex === null) return null;
   // Dining design editor (2026-12-03): the frame reopens on the page the owner was looking at; no page means the cover.
   if (isAubeTableTemplate(data.menuSite.template_key)) return sortAubeTablePages(data.pages.filter((page) => page.visible !== false))[requestedPageIndex]?.id ?? null;
-  if (data.menuSite.template_key !== "display_menu_a") return null;
+  if (!isDisplayMenuTemplate(data.menuSite.template_key)) return null;
 
   return sortMenuPages(data.pages.filter((page) => page.visible))[requestedPageIndex]?.id ?? null;
 }
@@ -175,7 +176,7 @@ export default async function MenuPreviewPage({ params, searchParams }: PageProp
   const { data, design, features } = buildSavedMenuPreview(savedData);
   const editHref = `/mypage/menus/${menuId}/edit?tab=design`;
   const templateKey = data.menuSite.template_key;
-  const isDisplayDesignEditor = isDesignEditor && templateKey === "display_menu_a";
+  const isDisplayDesignEditor = isDesignEditor && isDisplayMenuTemplate(templateKey);
   // Dining 디자인 편집 (2026-12-03): the same window as Basic; Dining options plus 커버 배경색 진하기.
   const isDiningDesignEditor = isDesignEditor && isAubeTableTemplate(templateKey);
   if (isDesignEditor && (!templateKey || !(isTemplateSupportedForService(templateKey, "basic") || isDisplayDesignEditor || isDiningDesignEditor)
@@ -199,7 +200,7 @@ export default async function MenuPreviewPage({ params, searchParams }: PageProp
   const usesDevicePreviewFrame = shouldUseMenuPreviewDeviceFrame(data.menuSite.template_key) || isDisplayDesignEditor;
   const device = isDisplayDesignEditor ? "pc" : normalizeMenuPreviewDevice(requestedDevice, usesDevicePreviewFrame ? "tablet" : "pc");
 
-  const displayPages = templateKey === "display_menu_a"
+  const displayPages = isDisplayMenuTemplate(templateKey)
     ? sortMenuPages(data.pages.filter((page) => page.visible)).map((page) => ({ id: page.id, title: page.title, split: normalizeMenuPageDisplaySettings(page.display_settings).menuLayoutType === "split_image_menu" }))
     : undefined;
 

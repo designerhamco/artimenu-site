@@ -37,7 +37,7 @@ function provisioningClient() {
 
 const keys = getTemplatesForService("basic").map(template => template.key).filter(key => key.startsWith("dining_") && isAubeTableTemplate(key));
 const neutral = [["dining_aube_table_a", "dining-full-page"], ["dining_aube_table_b", "dining-sidebar"], ["dining_aube_table_a", "dining-full-page-album"], ["dining_aube_table_b", "dining-sidebar-album"]] as const;
-const display = [["display_menu_a", undefined], ["display_menu_a", "display-screen"], ["display_menu_a", "display-screen-album"]] as const;
+const display = [["display_menu_a", undefined], ["display_menu_a", "display-screen"], ["display_menu_a", "display-screen-album"], ["display_burger_a", undefined], ["display_bakery_a", undefined]] as const;
 const orNull = (value: unknown) => (value === "" || value === undefined ? null : value);
 const number = (value: string) => (value === "" ? null : Number(value));
 
@@ -46,7 +46,7 @@ test("every Dining template is covered", () => assert.equal(keys.length, 7));
 for (const [key, design] of [...keys.map(key => [key, undefined] as const), ...neutral, ...display]) {
   test(`${design ?? key}: 템플릿 샘플로 되돌리기 gives what a newly purchased menu stores`, async () => {
     const client = provisioningClient();
-    await createStarterMenuData(client as never, "menu", key, null, null, key === "display_menu_a" ? "display" : "basic", { applySiteDefaults: false, includeAuxiliaryContent: false, designId: design });
+    await createStarterMenuData(client as never, "menu", key, null, null, key.startsWith("display_") ? "display" : "basic", { applySiteDefaults: false, includeAuxiliaryContent: false, designId: design });
     const rows = (table: string) => client.tables.get(table) ?? [];
     const now = new Date("2027-01-01T00:00:00Z");
     let widgetCount = 0;
@@ -147,7 +147,7 @@ test("the editor picks the restored sample by template, never by a shared pricin
   const source = readFileSync("components/mypage/menu-editor/MenuManagementSection.tsx", "utf8");
   const start = source.indexOf("function resetMenuManagementToStarterDraft()");
   const reset = source.slice(start, source.indexOf("setIsSampleResetApplying(true)", start));
-  assert.match(reset, /if \(isAubeTable \|\| templateKey === "display_menu_a"\) \{\s*resetToStarterSampleDraft\(\);\s*return;/);
+  assert.match(reset, /if \(isAubeTable \|\| isDisplayMenuTemplate\(templateKey\)\) \{\s*resetToStarterSampleDraft\(\);\s*return;/);
   assert.doesNotMatch(reset, /usesLegacyCategoryPriceOptionColumns/);
   // ONUE restores without the snapshot; its order options and widget must come back too.
   const direct = source.slice(start, source.indexOf("function resetToStarterSampleDraft()"));

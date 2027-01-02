@@ -5,6 +5,7 @@ import * as serviceTiers from "./service-tiers";
 import ts from "typescript";
 import * as operationPolicy from "./operations-dashboard";
 import { readMenuOrderSettings, mergeMenuOrderSettingsSection, DEFAULT_MENU_ORDER_SETTINGS } from "./menu-order-settings";
+import { isDisplayMenuTemplate } from "./display-template-keys";
 import { isPaidTableOperationsEligible } from "./table-operations-eligibility";
 import { MenuSiteAccessError } from "./menu-site-permissions";
 
@@ -39,6 +40,7 @@ function settingsFixture({ activeTable = true, runtime = true, tableError = fals
     "./order-point-receiving": { loadReceivingReadiness: async (ids: readonly string[]) => new Map(ids.map(id => [id, { orders: true, calls: true }])) },
     "./table-terminal-service": { syncTerminalReception: async () => ({ lost: [] }) },
     "server-only": {},
+    "../display-template-keys": { isDisplayMenuTemplate },
     "@/lib/table-operations-eligibility": { isPaidTableOperationsEligible },
     "@/lib/dining-product-tiers": { getDiningTemplateTier: () => "single" },
     "@/lib/call-runtime": { isCallRuntimeEnabledForSite: () => runtime },

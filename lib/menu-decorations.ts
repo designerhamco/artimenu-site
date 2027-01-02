@@ -1,3 +1,4 @@
+import { getDisplayTemplateLook, isDisplayMenuTemplate } from "./display-template-keys";
 import { isAubeTableTemplate } from "./aube-table";
 import { getDesignerAlbumLayout } from "./menu-design-policy";
 import { usesOnePageProportionPolicy } from "./one-page-proportion-policy";
@@ -39,7 +40,7 @@ export function readMenuDecorations(pageSettings: unknown): MenuDecorations {
 export const isDiningDecorationTemplate = (templateKey: string | null | undefined) => isAubeTableTemplate(templateKey);
 
 /** 디스플레이: 카테고리명 아래 선 and, in lists, 열 사이 구분선 (2027-01-02) and 메뉴명–가격 연결선; drawn by DisplayMenuA itself. */
-export const isDisplayDecorationTemplate = (templateKey: string | null | undefined) => templateKey === "display_menu_a";
+export const isDisplayDecorationTemplate = (templateKey: string | null | undefined) => isDisplayMenuTemplate(templateKey);
 
 export function supportsMenuDecorations(templateKey: string | null | undefined, presentation?: "one" | "multi") {
   return isDisplayDecorationTemplate(templateKey) || isDiningDecorationTemplate(templateKey) || usesOnePageProportionPolicy(templateKey, presentation);
@@ -58,7 +59,10 @@ export function supportsMenuDecorationLine(key: MenuDecorationLine, album: boole
 /** Native defaults are used only to style an explicitly edited line, never to
  * reconstruct an untouched template. Its original markup/CSS remain authoritative. */
 export function nativeMenuDecorationVisible(key: MenuDecorationLine, templateKey: string, neutral = false) {
-  if (isDisplayDecorationTemplate(templateKey)) return key === "categoryUnderline";
+  if (isDisplayDecorationTemplate(templateKey)) {
+    const { lines } = getDisplayTemplateLook(neutral ? undefined : templateKey);
+    return key === "categoryUnderline" ? Boolean(lines.categoryUnderline) : key === "columnDivider" && Boolean(lines.columnDivider);
+  }
   if (isDiningDecorationTemplate(templateKey)) return key === "categorySideLine" || key === "priceLeader";
   if (neutral || getDesignerAlbumLayout(templateKey)) return false;
   return key === "categoryUnderline" ? templateKey === "cafe_design_a"

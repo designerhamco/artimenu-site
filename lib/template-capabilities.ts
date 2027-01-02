@@ -1103,6 +1103,8 @@ export const TEMPLATE_CAPABILITIES: Record<string, TemplateCapabilities> = {
 };
 
 const TEMPLATE_CAPABILITY_ALIASES: Record<string, keyof typeof TEMPLATE_CAPABILITIES> = {
+  display_burger_a: "display_menu_a",
+  display_bakery_a: "display_menu_a",
   restaurant_onue_a: "cafe_design_a",
 
   cafea: "cafe_design_a",

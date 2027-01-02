@@ -1,3 +1,4 @@
+import { isDisplayMenuTemplate } from "@/lib/display-template-keys";
 import { josa } from "@/lib/korean-particle";
 import { getTimeSaleTargetPriceId } from "@/lib/time-sale-targets";
 import SiteBreadcrumb from "@/components/layout/SiteBreadcrumb";
@@ -1616,7 +1617,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   const menuCoverCapabilities = templateCapabilities.menuCover;
   const coverMode = menuCoverCapabilities.coverMode;
   const supportsMenuCover = coverMode !== "none";
-  const supportsBasicBrandDescription = site.template_key !== "display_menu_a";
+  const supportsBasicBrandDescription = !isDisplayMenuTemplate(site.template_key);
   const supportsBrandLogo = templateCapabilities.logoImage || templateCapabilities.brandLogo;
   const supportsBrandLogoReplacesName = templateCapabilities.brandLogo && templateCapabilities.brandLogoReplacesName;
   const usesSeparateLogoSlot = site.template_key === "cafe_noir_a";
@@ -1647,7 +1648,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   const featuredSlideMaxSlides = Math.max(1, Math.min(5, Math.trunc(templateCapabilities.featuredItemMaxSlides ?? 1)));
   const templateEditorLabels = getTemplateEditorLabels(site.template_key);
   const menuManagementStarterPreset = getStarterPreset(site.template_key, site.restaurant_category, site.template_category, getSavedMenuDesign(site.template_key, site.settings)?.id);
-  const starterResetSample = isAubeTableTemplate(site.template_key) || site.template_key === "display_menu_a"
+  const starterResetSample = isAubeTableTemplate(site.template_key) || isDisplayMenuTemplate(site.template_key)
     ? buildStarterResetSample(site.template_key as Parameters<typeof buildStarterResetSample>[0], getSavedMenuDesign(site.template_key, site.settings)?.id)
     : null;
   const canConfigurePcTabletLayoutMode = supportsPcTabletLayoutMode(site.template_key);
@@ -1806,7 +1807,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   const useBasicEditorLayout =
     !isAubeTable && editorServiceType !== "screen" && isTemplateSupportedForService(site.template_key, "basic");
   // The design-editor draft/reset flow is shared by Basic and Display (2026-12-03).
-  const usesDesignEditor = useBasicEditorLayout || site.template_key === "display_menu_a";
+  const usesDesignEditor = useBasicEditorLayout || isDisplayMenuTemplate(site.template_key);
   const pendingDesign = usesDesignEditor ? serializePreviewDesign(readPreviewDesign(designDraft)) : undefined;
   const pendingDesignReset = usesDesignEditor && !isReadOnly && designReset === "1";
   const savedPatternBands = supportsMenuPatternBands(site.template_key, site.settings)
@@ -2530,7 +2531,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   // override the canvas); tabs not yet renewed keep it until they move to components/renewal.
   // Display (2026-12-03): all five tabs (기본 정보 · 메뉴판 구성 · 디자인 · 다국어 · 공개 설정) use the renewal shell; 다국어 and
   // 공개 설정 reuse the Basic forms unchanged.
-  const isDisplayEditor = site.template_key === "display_menu_a";
+  const isDisplayEditor = isDisplayMenuTemplate(site.template_key);
   // Dining (2026-12-03): tabs that match Basic field for field (기본 정보 · 광고 · 다국어 · 공개 설정) use the Basic forms
   // in the renewal shell now; 커버 페이지 (#906), 메뉴판 구성 (2026-12-03, DiningMenu canvas) and 디자인 (DiningDesign canvas) followed.
   const diningSharedTab = isAubeTable;
@@ -2540,7 +2541,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
   const menuManagementLabels = isAubeTable && renewedMenuManagement
     ? { ...templateEditorLabels, pageLabel: "페이지", categoryLabel: "카테고리", categoryPluralLabel: "카테고리", categoryNamePlaceholder: "예: Starters, 시그니처 코스" }
     : templateEditorLabels;
-  const renewedAdsTab = activeTab === "advertising" && site.template_key !== "display_menu_a";
+  const renewedAdsTab = activeTab === "advertising" && !isDisplayMenuTemplate(site.template_key);
   const renewedFormTab = activeTab === "basic" || activeTab === "cover" || activeTab === "design" || renewedAdsTab || activeTab === "localization" || activeTab === "publish";
   // Only 메뉴판 구성 needs the extra width, so only it folds the step card into the rail.
   const renewedWideTab = activeTab === "menu";
@@ -2737,7 +2738,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
               </>
             )}
 
-            {activeTab === "advertising" && site.template_key !== "display_menu_a" ? (
+            {activeTab === "advertising" && !isDisplayMenuTemplate(site.template_key) ? (
               <SectionCard title={useBasicEditorLayout ? "광고 설정" : "광고"}>
                 <MenuPopupSettingsForm key={JSON.stringify(readMenuPopupSettings(site.settings))} menuId={site.id} settings={readMenuPopupSettings(site.settings)} disabled={isReadOnly} basic={useBasicEditorLayout} finalSaveError={finalSaveError} />
               </SectionCard>
@@ -2897,7 +2898,7 @@ export default async function EditMenuPage({ params, searchParams }: PageProps) 
                     aiMenuCleanupUsage={aiUsage.ai_menu_cleanup}
                     badgeStyles={badgeStyles}
                     chipEditor={chipEditor}
-                    displayAlbum={site.template_key === "display_menu_a" && getSavedMenuDesign(site.template_key, site.settings)?.itemLayout === "album"}
+                    displayAlbum={isDisplayMenuTemplate(site.template_key) && isAlbumMenuDesign(site.template_key, savedMenuDesignId)}
                     itemImageVisibility={getMenuItemImageVisibility(site.settings)}
                     editorLabels={menuManagementLabels}
                     starterPreset={menuManagementStarterPreset}

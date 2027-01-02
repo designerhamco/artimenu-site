@@ -4,6 +4,7 @@ import { normalizeDailyTime, normalizeTimeSaleScheduleType, type TimeSaleSchedul
 import { MELLOW_COLORS } from "./mocha-forest-panels";
 import { normalizeTemplateKey } from "@/lib/templates";
 import { AUBE_TABLE_TEMPLATE_KEYS } from "@/lib/aube-table";
+import { DISPLAY_TEMPLATE_KEYS } from "@/lib/display-template-keys";
 
 export const TIME_SALE_TYPE = "time_sale";
 export const TIME_SALE_TIMEZONE = "Asia/Seoul";
@@ -147,7 +148,7 @@ export function shouldIncludeMenuTimeSaleSaveEntry(draft: MenuTimeSaleManagement
 }
 
 const TIME_SALE_TEMPLATE_LIMITS = new Map<string, number>([
-  ["display_menu_a", MAX_TIME_SALES_PER_MENU_SITE],
+  ...DISPLAY_TEMPLATE_KEYS.map((key): [string, number] => [key, MAX_TIME_SALES_PER_MENU_SITE]),
   ["restaurant_onue_a", MAX_TIME_SALES_PER_MENU_SITE],
   ["cafe_design_a", MAX_TIME_SALES_PER_MENU_SITE],
   ["cafe_mocha_forest_a", MAX_TIME_SALES_PER_MENU_SITE],

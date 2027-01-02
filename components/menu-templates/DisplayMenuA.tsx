@@ -5,7 +5,9 @@ import { Clock3 } from "lucide-react";
 import { useMenuText } from "@/components/menu-templates/shared/MenuLocaleScope";
 import MenuViewerPagination from "@/components/menu/MenuViewerPagination";
 import { getDisplayCategoryWeight, splitDisplayColumns } from "@/lib/display-menu-columns";
-import { getDisplayNativeColors, readDisplayMenuDesign, resolveDisplayStroke } from "@/lib/display-menu-design";
+import { getDisplayNativeColors, readDisplayMenuDesign, resolveDisplayStroke, withNativeDisplayLines } from "@/lib/display-menu-design";
+import { getDefaultDesignReview } from "@/lib/menu-design-policy";
+import { getDisplayTemplateLook } from "@/lib/display-template-keys";
 import { getDisplayAlbumLayout } from "@/lib/display-album-layout";
 import { useDefaultAlbum, useDefaultDesign } from "@/components/menu-templates/defaults/DefaultDesignScope";
 import type { MenuDecorations } from "@/lib/menu-decorations";
@@ -121,6 +123,7 @@ const DISPLAY_MAX_PRICE_OPTIONS = 3;
 // (vw for side padding, vh for price columns), so a larger TV keeps the same proportions.
 const DISPLAY_OPTION_GRID_GAP = "clamp(16px, calc(var(--display-row) * 0.4), max(34px, 3.148vh))";
 const DisplayDecorationContext = createContext<MenuDecorations>({});
+const DisplayTemplateKeyContext = createContext<string>("display_menu_a");
 /** 칩 종류별 색 chosen in 메뉴판 구성 › 배지. */
 const DisplayBadgeStylesContext = createContext<Partial<BadgeStyles> | null>(null);
 const DISPLAY_SOLD_OUT_CHIP_STYLE: CSSProperties = { backgroundColor: "#EEF0EE", color: "#3F4945", boxShadow: "inset 0 0 0 1px #C7CCC8" };
@@ -888,7 +891,8 @@ function MenuItemRow({
   const itemPriceOptions = priceOptions.filter((option) => option.menu_item_id === item.id && option.visible);
   const priceRows = getItemPriceRows(item, priceOptions);
   const customBadgeStyles = useContext(DisplayBadgeStylesContext);
-  const badgeStyle = badge ? getBadgeStyleForItem(item, "display_menu_a", customBadgeStyles) : null;
+  const templateKey = useContext(DisplayTemplateKeyContext);
+  const badgeStyle = badge ? getBadgeStyleForItem(item, templateKey, customBadgeStyles) : null;
   const optionPriceByLabel = optionHeaders.length > 0 ? getItemPriceByOptionLabel(item, priceOptions) : null;
   const optionGridStyle = optionHeaders.length > 0 ? getOptionGridStyle(optionHeaders) : null;
   const baseTimeSaleTarget = timeSale && canShowDisplayMenuTimeSale({
@@ -1221,8 +1225,10 @@ function MenuList({
   const priceOptionCount = getVisiblePriceOptionCount(categoryBlocks, priceOptions);
   const fitRootRef = useRef<HTMLDivElement | null>(null);
   const columnDivider = resolveDisplayStroke(useContext(DisplayDecorationContext), "columnDivider");
+  const [refitCount, setRefitCount] = useState(0);
   const fitInputKey = useMemo(() => [
     page.id,
+    refitCount,
     locale,
     columns,
     fontSizeScale,
@@ -1232,7 +1238,7 @@ function MenuList({
       return match ? `${item.id}:${match.promotion.id}` : "";
     }).filter(Boolean).join("|"),
     priceOptionCount,
-  ].join("::"), [categoryBlocks, columns, fontSizeScale, locale, page.id, priceOptionCount, timeSaleByItemId]);
+  ].join("::"), [categoryBlocks, columns, fontSizeScale, locale, page.id, priceOptionCount, refitCount, timeSaleByItemId]);
   const [storedFitState, setStoredFitState] = useState<DisplayFitState>(DISPLAY_FIT_INITIAL_STATE);
   const fitState = storedFitState.key === fitInputKey
     ? storedFitState
@@ -1284,6 +1290,19 @@ function MenuList({
 
     return () => window.cancelAnimationFrame(frameId);
   }, [categoryBlocks.length, fitInputKey, fitState.iteration, fitState.phase, fitState.scale, fitState.status, renderedItemCount]);
+
+  // A font that arrives or is changed after the fit can be taller and push the last menu off the screen: fit once more.
+  // Only a settled page that now overflows is fitted again, so pages that fit keep their size.
+  const isFitSettled = fitState.status === "settled";
+  useEffect(() => {
+    const root = fitRootRef.current;
+    if (!root || !isFitSettled) return undefined;
+    const observer = new ResizeObserver(() => {
+      if (measureDisplayFit(root)?.hasOverflow) setRefitCount((count) => count + 1);
+    });
+    root.querySelectorAll("[data-display-menu-item], [data-display-menu-column-content]").forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [fitInputKey, isFitSettled]);
 
   if (categoryBlocks.length === 0) {
     return <EmptyDisplayPage />;
@@ -1384,7 +1403,8 @@ function AlbumCard({ item, priceOptions, nameSize, startsRow, bottomGap, locale,
 }) {
   const badge = getMenuItemBadgeLabel(item, locale);
   const customBadgeStyles = useContext(DisplayBadgeStylesContext);
-  const badgeStyle = badge ? getBadgeStyleForItem(item, "display_menu_a", customBadgeStyles) : null;
+  const templateKey = useContext(DisplayTemplateKeyContext);
+  const badgeStyle = badge ? getBadgeStyleForItem(item, templateKey, customBadgeStyles) : null;
   const isSoldOut = item.is_sold_out === true;
   const options = item.price_visible === false ? [] : sortByOrder(priceOptions.filter((option) => option.menu_item_id === item.id && option.visible)).slice(0, DISPLAY_MAX_PRICE_OPTIONS);
   const priceRows = getItemPriceRows(item, priceOptions);
@@ -1845,13 +1865,18 @@ export default function DisplayMenuA(props: PublicMenuTemplateProps) {
   const englishFontAssets = getEnglishFontLoadAssets(typographySettings.english_font_key);
   const displayDesign = useMemo(() => readDisplayMenuDesign(props.menuSite.page_settings), [props.menuSite.page_settings]);
   // 기본 디자인 shares this renderer with 썸머블루 and only starts from neutral colours.
-  const nativeColors = getDisplayNativeColors(useDefaultDesign());
+  const templateKey = props.menuSite.template_key ?? "display_menu_a";
+  const savedDesignId = (props.menuSite.settings as Record<string, unknown> | null)?.menu_design_id;
+  const standard = Boolean(getDefaultDesignReview(typeof savedDesignId === "string" ? savedDesignId : undefined, templateKey));
+  const nativeColors = getDisplayNativeColors(templateKey, standard);
+  const nativeWeight = standard ? undefined : getDisplayTemplateLook(templateKey).fontWeight;
+  const decorations = useMemo(() => withNativeDisplayLines(displayDesign.decorations, templateKey, standard), [displayDesign.decorations, templateKey, standard]);
   const typographyStyle = {
     ...getTypographyCssVariables(typographySettings, props.menuSite.template_key, props.locale),
     "--display-surface-color": displayDesign.pageBackground ?? nativeColors.page,
     "--display-text-color": displayDesign.textColors.product ?? nativeColors.product,
     // An unset price follows 메뉴명, as in Basic.
-    "--display-price-color": displayDesign.textColors.price ?? displayDesign.textColors.product ?? nativeColors.product,
+    "--display-price-color": displayDesign.textColors.price ?? displayDesign.textColors.product ?? nativeColors.price,
     "--display-muted-text-color": displayDesign.textColors.supporting ?? nativeColors.supporting,
     "--display-accent-color": displayDesign.textColors.category ?? nativeColors.category,
     "--display-accent-soft-color": DISPLAY_COOL_ACCENT_SOFT_COLOR,
@@ -1972,8 +1997,10 @@ export default function DisplayMenuA(props: PublicMenuTemplateProps) {
         onKeyDown={displayControls.reveal}
         data-display-preview-controls-visible={displayControls.visible ? "true" : "false"}
         data-display-active-page={activePageParam}
+        data-display-weight={nativeWeight}
         data-spacing-contract="canvas-fit"
       >
+        {nativeWeight ? <style>{`[data-display-weight="${nativeWeight}"] [data-display-category-section] * { font-weight: ${nativeWeight} !important; }`}</style> : null}
         <h1 className="sr-only">{displayTitle}</h1>
         <h2 className="sr-only">{activePage.title}</h2>
         {showPreviewSelector && (
@@ -2008,8 +2035,9 @@ export default function DisplayMenuA(props: PublicMenuTemplateProps) {
         }`}>
           <div className="relative flex h-full min-h-0 flex-col">
             <div className="min-h-0 flex-1">
+              <DisplayTemplateKeyContext value={templateKey}>
               <DisplayBadgeStylesContext value={getCustomBadgeStyles(props.menuSite.settings, props.menuSite.page_settings)}>
-              <DisplayDecorationContext value={displayDesign.decorations}>
+              <DisplayDecorationContext value={decorations}>
                 <DisplayPageView
                   renderPage={activeRenderPage}
                   data={resolvedData}
@@ -2019,6 +2047,7 @@ export default function DisplayMenuA(props: PublicMenuTemplateProps) {
                 />
               </DisplayDecorationContext>
               </DisplayBadgeStylesContext>
+              </DisplayTemplateKeyContext>
             </div>
           </div>
         </section>
