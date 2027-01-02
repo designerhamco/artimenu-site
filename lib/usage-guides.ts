@@ -2,7 +2,7 @@ export type GuidePlan = "basic" | "dining" | "display";
 export type GuideTabPlan = "basic" | "display";
 export type GuideDevice = "windows" | "mac" | "ipad" | "android";
 export type GuideBrowser = "chrome" | "edge" | "safari" | "samsung";
-export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card" | "order-option" | "time-sale" | "price-column";
+export type GuideSectionId = "connection" | "fullscreen" | "zoom" | "card" | "order-option" | "time-sale" | "price-column" | "cover" | "page" | "course";
 export type GuideVideo = { src: string; captionsSrc: string; poster?: string };
 export type GuideControl = "more" | "fullscreen" | "menu-fullscreen" | "menu-fullscreen-wide" | "zoom-in" | "zoom-out";
 export type GuideStep = string | readonly (string | { control: GuideControl })[];
@@ -87,6 +87,71 @@ export const PRICE_COLUMN_GUIDE: GuideSection = {
     "‘저장’을 눌러요.",
   ],
   note: "비워 둔 가격은 ‘-’로 보이고 주문할 수 없어요.",
+};
+
+/** 단계는 AmCoverPageScene의 자막과 같은 순서다. */
+export const DINING_COVER_GUIDE: GuideSection = {
+  id: "cover",
+  title: "다이닝 커버 페이지 만들기",
+  body: "손님이 메뉴판을 열면 맨 처음 보이는 화면이에요.",
+  steps: [
+    "편집 화면에서 ‘커버 페이지’를 눌러요.",
+    "커버 페이지를 켜요.",
+    "커버 제목과 설명을 적어요.",
+    "커버 이미지를 골라요.",
+    "‘저장’을 눌러요.",
+  ],
+  note: "커버의 색과 글꼴은 ‘디자인’에서 바꿔요.",
+};
+
+/** 단계는 AmDiningPageScene의 자막과 같은 순서다. */
+export const DINING_PAGE_GUIDE: GuideSection = {
+  id: "page",
+  title: "다이닝 페이지와 메뉴 넣기",
+  body: "코스, 단품, 와인처럼 페이지를 나눠 메뉴를 넣어요.",
+  steps: [
+    "메뉴판 구성에서 ‘+ 페이지’를 눌러요.",
+    "페이지 이름을 적어요.",
+    "PC·태블릿 배치에서 1열이나 2열을 골라요.",
+    "‘+ 카테고리’를 누르고 이름을 적어요.",
+    "‘+ 메뉴’를 누르고 메뉴명과 가격을 적어요.",
+    "나머지 카테고리와 메뉴도 똑같이 더해요.",
+    "‘저장’을 눌러요.",
+  ],
+  note: "휴대폰에서는 항상 1열로 보여요.",
+};
+
+/** 단계는 AmCourseScene의 자막과 같은 순서다. */
+export const DINING_COURSE_GUIDE: GuideSection = {
+  id: "course",
+  title: "다이닝 코스 넣기",
+  body: "여러 요리를 묶어 코스 가격 하나로 보여줘요.",
+  steps: [
+    "메뉴판 구성에서 ‘+ 카테고리’를 눌러요.",
+    "종류에서 ‘코스’를 골라요.",
+    "코스 이름을 적어요.",
+    "코스 가격을 적어요.",
+    "‘+ 메뉴’를 눌러 요리를 차례로 넣어요.",
+    "‘저장’을 눌러요.",
+  ],
+  note: "요리마다 적은 가격은 손님에게 보이지 않고, 주문도 코스 하나로 받아요.",
+};
+
+/** 단계는 AmDisplayPageScene의 자막과 같은 순서다. */
+export const DISPLAY_PAGE_GUIDE: GuideSection = {
+  id: "page",
+  title: "디스플레이 페이지 만들기",
+  body: "TV에 보여줄 화면을 하나씩 만들어요.",
+  steps: [
+    "메뉴판 구성에서 ‘+ 페이지’를 눌러요.",
+    "페이지 이름을 적어요.",
+    "화면 구성에서 전체 메뉴형이나 이미지 + 메뉴 분할형을 골라요.",
+    "분할형이면 이미지를 골라요.",
+    "‘+ 카테고리’를 누르고 이름을 적어요.",
+    "‘+ 메뉴’를 누르고 메뉴명과 가격을 적어요.",
+    "‘저장’을 눌러요.",
+  ],
+  note: "포스터나 영상만 보여주려면 화면 종류에서 ‘프로모션 페이지’를 골라요.",
 };
 
 /** 단말기를 연결하지 않는 방법만 안내한다 (2027-01-02). 자동 연결 종류는 열릴 때 추가하고, 그 전에는 설정 › 결제가 안내한다. */
@@ -412,7 +477,7 @@ export function getGuideSections(
       body: "다이닝 메뉴에서 표시할 페이지를 선택한 뒤 전체 화면을 켜세요.",
     };
   // 카드 단말기 연결 (2026-12-17): Basic · Dining only; Display menus take no orders or payments.
-  if (plan !== "display") return [ORDER_OPTION_GUIDE, TIME_SALE_GUIDE, PRICE_COLUMN_GUIDE, ...sections, CARD_TERMINAL_GUIDE];
+  if (plan !== "display") return [ORDER_OPTION_GUIDE, TIME_SALE_GUIDE, PRICE_COLUMN_GUIDE, DINING_COVER_GUIDE, DINING_PAGE_GUIDE, DINING_COURSE_GUIDE, ...sections, CARD_TERMINAL_GUIDE];
   // Display: fullscreen first, then pick the page to show with the menu's own 이전 / 다음 (shown while the mouse moves).
   const fullscreen = sections.findIndex(section => section.id === "fullscreen");
   if (fullscreen >= 0)
@@ -430,6 +495,7 @@ export function getGuideSections(
   // Display re-fits every page to the screen, so browser zoom changes nothing visible: no 크기 조정 guide (2026-12-07).
   const shown = sections.filter(section => section.id !== "zoom");
   return [
+    DISPLAY_PAGE_GUIDE,
     {
       id: "connection",
       title: "매장의 큰 화면에 메뉴판 연결하기",

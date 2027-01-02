@@ -8,6 +8,7 @@
 - 자막은 한 줄 22자 안쪽. 번호 없는 첫 자막은 질문이나 결과, 번호 없는 마지막 자막은 꼭 알아야 할 것 하나다. 길이는 30초 안쪽을 목표로 한다.
 - 주문 옵션(`AmOrderOptionScene`)은 편집기의 실제 부품과 `scripts/capture-guide-order.mjs` 사진, 카드 결제(`AmCardTerminalScene`)는 `scripts/capture-guide-card.mjs` 사진을 쓴다. 화면이 바뀌면 다시 찍는다.
 - 편집 방법 장면은 공통 틀 `EditorScene.tsx`(구조 목록 · 저장 막대 · 손님 휴대폰 · 마우스)를 쓴다. 기간할인(`AmTimeSaleScene`)과 옵션 컬럼(`AmPriceColumnScene`)의 오른쪽 칸은 `MenuManagementSection`의 카드를 그린 것이라 카드의 이름이나 순서가 바뀌면 같이 고치고, 손님 화면은 `scripts/capture-guide-prices.mjs`로 다시 찍는다.
+- 다이닝 커버 페이지(`AmCoverPageScene`) · 페이지와 메뉴(`AmDiningPageScene`) · 코스(`AmCourseScene`)는 베이직 · 다이닝 탭에, 디스플레이 페이지 만들기(`AmDisplayPageScene`)는 디스플레이 탭 맨 앞에 있다. 같은 공통 틀에 페이지 목록 · 선택 타일 · 이미지 칸과 태블릿 · TV 화면(`device`)을 쓴다. 오른쪽 칸은 `DiningPagePane` · `DisplayPagePane` · 커버 양식 · 카테고리 카드를 그린 것이라 함께 고치고, 손님 화면은 `scripts/capture-guide-pages.mjs`로 다시 찍는다.
 - 카드 가이드는 연결하지 않는 방법만 보여 준다. 자동 연결 종류는 열릴 때 추가한다.
 
 ## 구성
