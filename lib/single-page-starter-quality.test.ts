@@ -346,11 +346,9 @@ test("starter-specific image and promotion presentation stays intentional", () =
   assert.equal(vanGogh.time_sales?.every((sale) => sale.badge_background_color === "#C8191F"), true);
   assert.equal(vanGogh.pages[0]?.categories[0]?.name, "ANTIPASTI");
   assert.equal(vanGogh.pages[0]?.categories[0]?.items[0]?.name, "부라타 카프레제");
-  assert.equal(
-    vanGogh.pages.flatMap((page) => page.categories.flatMap((category) => category.items)).some(
-      (item) => Boolean(item.badge_label?.trim()) || item.recommended === true,
-    ),
-    false,
+  assert.deepEqual(
+    vanGogh.pages.flatMap((page) => page.categories.flatMap((category) => category.items)).filter((item) => item.badge_label).map((item) => item.key),
+    ["burrata-caprese", "margherita", "tiramisu"],
   );
 
   const mochaMorningDeal = mochaForest.time_sales?.find((sale) => sale.key === "americano-morning-deal");
